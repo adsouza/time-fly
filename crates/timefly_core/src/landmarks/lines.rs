@@ -112,9 +112,19 @@ pub enum Build {
     /// of upstanding masonry from stretches lost to quarrying and later roads.
     RomanCurtain,
     RomanBuried,
+    /// [`Build::Masonry`] of pale limestone or buff sandstone, the walkway of the same stone:
+    /// most town walls of Europe, the Mediterranean and the Levant.
+    PaleStone,
+    /// [`Build::Masonry`] of red sandstone (Mughal Delhi).
+    RedStone,
 }
 
 impl Build {
+    /// Whether it is a masonry wall, of whichever stone.
+    pub fn is_masonry(self) -> bool {
+        matches!(self, Build::Masonry | Build::PaleStone | Build::RedStone)
+    }
+
     fn from_u8(v: u8) -> Option<Build> {
         [
             Build::Masonry,
@@ -123,6 +133,8 @@ impl Build {
             Build::Rampart,
             Build::RomanCurtain,
             Build::RomanBuried,
+            Build::PaleStone,
+            Build::RedStone,
         ]
         .get(usize::from(v))
         .copied()
@@ -205,7 +217,9 @@ pub const RESTORATIONS: &[Restoration] = &[
 fn decay_years(build: Build, built: CalendarYear) -> (CalendarYear, CalendarYear) {
     let built = built.get();
     let (worn, ruin) = match build {
-        Build::Masonry | Build::Rampart => (1700.max(built + 150), 1900.max(built + 300)),
+        Build::Masonry | Build::PaleStone | Build::RedStone | Build::Rampart => {
+            (1700.max(built + 150), 1900.max(built + 300))
+        }
         Build::RomanCurtain | Build::RomanBuried => (410, 1066),
         Build::Earth => (built + 150, built + 600),
         Build::Trench => (1234.max(built), 1234.max(built)),
@@ -578,6 +592,8 @@ impl Sections {
                 Build::Rampart => 3,
                 Build::RomanCurtain => 4,
                 Build::RomanBuried => 5,
+                Build::PaleStone => 6,
+                Build::RedStone => 7,
             });
             out.extend((s.built.chronology().clamp(-32768, 32767) as i16).to_le_bytes());
             out.extend((s.points.len() as u32).to_le_bytes());

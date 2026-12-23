@@ -12,7 +12,9 @@
 
 use crate::aviation::{self, Strip};
 use crate::cell_map::CellMap;
+use crate::deep_time::CalendarYear;
 use crate::landmarks::canals;
+use crate::landmarks::enclosure::{self, WallLine};
 use crate::landmarks::lines::{self, Piece, Sections};
 use crate::landmarks::{self, Placed};
 use crate::region::grid::{RegionGrid, RegionSpec};
@@ -39,6 +41,16 @@ pub const WALL_RESERVE_M: f64 = 8.0;
 /// [`WALL_RESERVE_M`] for a Chinese city wall ([`lines::Build::Rampart`]): half its 15 m foot
 /// and its bastions' 10 m, and a few metres more.
 pub const RAMPART_RESERVE_M: f64 = 13.0;
+
+/// How far (m) outside a town's wall no house stands while the wall defends it: its ditch and
+/// the field of fire beyond, and as deep as the half cell of a town's footprint its wall can cut
+/// off, so no fringe of houses is left on the far side.
+pub const WALL_OPEN_GROUND_M: f64 = 75.0;
+/// The last year walls kept that ground open. Railways and rifled guns ended their use, and
+/// towns built over it.
+pub const WALL_OPEN_GROUND_UNTIL: CalendarYear = CalendarYear(1870);
+/// How far (m) across a walled town is looked for its wall.
+const WALLED_TOWN_REACH_M: f64 = 12_000.0;
 
 /// How far (m) from the course of a wall of `build` no plant or house stands.
 pub fn wall_reserve_m(build: lines::Build) -> f64 {
@@ -385,6 +397,47 @@ impl Works {
     pub fn overlaps_landmark(&self, centre: DVec2, axis: DVec2, half: DVec2) -> bool {
         self.overlaps_landmark_where(centre, axis, half, |_| true)
             || self.overlaps_support(centre, axis, half)
+    }
+
+    /// Whether a rectangle (as [`Works::overlaps_landmark`] takes it) reaches the ground a wall
+    /// keeps clear ([`wall_reserve_m`]): a city block's box can straddle a town wall with no
+    /// corner near it.
+    pub fn overlaps_wall(&self, centre: DVec2, axis: DVec2, half: DVec2) -> bool {
+        self.near(centre, half.length()).into_iter().any(|k| {
+            let Work::Wall(piece) = &self.works[k as usize] else {
+                return false;
+            };
+            piece.points.windows(2).any(|w| {
+                let along = w[1] - w[0];
+                let run = DVec2::new(along.length() / 2.0, wall_reserve_m(piece.build));
+                let middle = (w[0] + w[1]) / 2.0;
+                rects_overlap(
+                    (centre, axis, half),
+                    (middle, along.normalize_or(DVec2::X), run),
+                )
+            })
+        })
+    }
+
+    /// Whether `p` stands on the open ground outside a town's wall ([`WALL_OPEN_GROUND_M`]).
+    pub fn on_open_ground(&self, p: DVec2) -> bool {
+        let by_wall = self.near(p, WALL_OPEN_GROUND_M).into_iter().any(|k| {
+            matches!(&self.works[k as usize], Work::Wall(w)
+                if w.inside.is_some() && w.distance(p) < WALL_OPEN_GROUND_M)
+        });
+        by_wall && {
+            let lines: Vec<WallLine> = self
+                .walls()
+                .filter_map(|w| Some((w, w.inside?)))
+                .flat_map(|(w, inside)| {
+                    w.points.windows(2).map(move |e| WallLine {
+                        ends: [e[0], e[1]],
+                        inside,
+                    })
+                })
+                .collect();
+            enclosure::outside(&lines, p, WALLED_TOWN_REACH_M, |_, _| false)
+        }
     }
 
     fn overlaps_support(&self, centre: DVec2, axis: DVec2, half: DVec2) -> bool {
@@ -752,6 +805,82 @@ mod tests {
                 .filter(|r| r.key == "EGLL")
                 .all(|r| r.clearance() == 800.)
         );
+    }
+
+    #[test]
+    fn a_block_straddles_a_wall_with_no_corner_on_it() {
+        use crate::landmarks::lines::{Build, Condition, Era, Look, Piece};
+        let works = Works::of([Work::Wall(Piece {
+            section: 0,
+            era: Era::City,
+            build: Build::RedStone,
+            look: Look {
+                era: Era::City,
+                condition: Condition::Standing,
+                towers: false,
+                caption: String::new(),
+            },
+            points: vec![DVec2::new(-200.0, -200.0), DVec2::new(200.0, 200.0)],
+            start_m: 0.0,
+            before: None,
+            after: None,
+            inside: None,
+        })]);
+        let half = DVec2::new(60.0, 20.0);
+        let over = |x, z| works.overlaps_wall(DVec2::new(x, z), DVec2::X, half);
+        assert!(over(20.0, 0.0) && !works.reserved(20.0, 0.0));
+        for (a, b) in [(1., 1.), (1., -1.), (-1., 1.), (-1., -1.)] {
+            assert!(!works.reserved(20.0 + a * half.x, b * half.y));
+        }
+        assert!(!over(140.0, 0.0));
+    }
+
+    #[test]
+    fn a_town_wall_keeps_the_ground_outside_it_open() {
+        use crate::landmarks::lines::{Build, Condition, Era, Look, Piece};
+        // A square wall 1 km across with a gate in its west side and a palace's wall inside.
+        let piece = |points: Vec<DVec2>| {
+            Work::Wall(Piece {
+                section: 0,
+                era: Era::City,
+                build: Build::Masonry,
+                look: Look {
+                    era: Era::City,
+                    condition: Condition::Standing,
+                    towers: false,
+                    caption: String::new(),
+                },
+                points,
+                start_m: 0.0,
+                before: None,
+                after: None,
+                inside: Some(DVec2::ZERO),
+            })
+        };
+        let v = DVec2::new;
+        let works = Works::of([
+            piece(vec![v(-500., -7.), v(-500., -500.), v(500., -500.)]),
+            piece(vec![
+                v(500., -500.),
+                v(500., 500.),
+                v(-500., 500.),
+                v(-500., 7.),
+            ]),
+            piece(vec![v(100., -100.), v(100., 100.)]),
+        ]);
+        for p in [v(-540., 0.), v(-540., 300.), v(540., -490.), v(0., 570.)] {
+            assert!(works.on_open_ground(p), "{p}");
+        }
+        // Inside it, by the palace, and past the open ground, houses stand.
+        for p in [
+            v(-460., 0.),
+            v(0., 480.),
+            v(140., 0.),
+            v(60., 0.),
+            v(0., 600.),
+        ] {
+            assert!(!works.on_open_ground(p), "{p}");
+        }
     }
 
     #[test]

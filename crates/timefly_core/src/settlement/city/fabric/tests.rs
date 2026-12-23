@@ -990,7 +990,16 @@ fn brownstone_blocks_face_out_and_keep_their_distant_mass() {
     d.per_ha = DENSE_MIN_PER_HA - 1.;
     let mut s = site(Style::Modern, d, 3);
     s.centre = geo_to_render(latlon_to_geo(40.667, -73.981));
-    assert_eq!(regional_layout(&s, YearsBp::of_year(1800)), layout(d, &s));
+    // Before their day the plots are the grid's own (`variety` picks what stands on each).
+    let plots = |l: Layout| l.buildings.iter().map(|b| b.footprint).collect::<Vec<_>>();
+    let before = regional_layout(&s, YearsBp::of_year(1800));
+    assert!(
+        before
+            .buildings
+            .iter()
+            .all(|b| b.form != Design::Brownstone.form())
+    );
+    assert_eq!(plots(before), plots(layout(d, &s)));
     let built = regional_layout(&s, YearsBp::of_year(1900));
     let mut count = 0;
     for b in &built.buildings {

@@ -45,6 +45,7 @@ use std::sync::Arc;
 use super::footprint::{CityFootprint, footprint_of, region_footprints, region_key, wet_at};
 use crate::deep_time::{CalendarYear, YearCe, YearsBp};
 use crate::geo::{geo_to_latlon, geo_to_render, render_to_geo};
+use crate::landmarks::enclosure::{ENCLOSE_RAYS, ENCLOSE_SHARE, WallLine, enclosing_rays, outside};
 use crate::landmarks::lines::{Build, Era, Section, Sections};
 use crate::region::grid::RegionGrid;
 use crate::settlement::Style;
@@ -86,8 +87,8 @@ pub fn wall_rule(style: Style) -> Option<WallRule> {
     let rule = |build, from, until| Some(WallRule { build, from, until });
     match style {
         Style::Wards => rule(Build::Rampart, -1000.0, 1960.0),
-        Style::Medieval => rule(Build::Masonry, 1000.0, 1800.0),
-        Style::Castrum | Style::Hippodamian => rule(Build::Masonry, -800.0, 1800.0),
+        Style::Medieval => rule(Build::PaleStone, 1000.0, 1800.0),
+        Style::Castrum | Style::Hippodamian => rule(Build::PaleStone, -800.0, 1800.0),
         Style::Medina => rule(Build::Earth, 600.0, 1900.0),
         Style::Tell => rule(Build::Earth, -4000.0, 1950.0),
         _ => None,
@@ -108,7 +109,7 @@ fn local_build(rule: WallRule, style: Style, city: &RecordedCity) -> WallRule {
         && (w..=e).contains(&city.lon_deg);
     if stone {
         WallRule {
-            build: Build::Masonry,
+            build: Build::PaleStone,
             ..rule
         }
     } else {
@@ -337,6 +338,8 @@ fn traced_wall(w: &serde_json::Value) -> Result<TracedWall, Fault> {
         },
         build: match w["build"].as_str() {
             Some("masonry") => Build::Masonry,
+            Some("pale-stone") => Build::PaleStone,
+            Some("red-stone") => Build::RedStone,
             Some("earth") => Build::Earth,
             Some("rampart") => Build::Rampart,
             _ => return Err(Fault::Missing("build")),
@@ -472,14 +475,10 @@ pub(super) fn traced_reach_m(city: &RecordedCity, wall: usize) -> f64 {
     dx.hypot(dy)
 }
 
-/// Rays a cell casts to find whether a traced wall encloses it, and the share of them that
-/// must meet the wall: a gap where a stretch fell, or a river or shore the wall left open,
-/// lets a few through.
-const ENCLOSE_RAYS: usize = 24;
-const ENCLOSE_SHARE: f64 = 0.625;
-
 /// The cells of a footprint grid (`cell_m`, `half`, in `frame`) that traced walls `walls`
-/// enclose together, their own cells among them: a cell is enclosed when at least
+/// enclose together: of the cells the walls themselves cross, those whose middle is not
+/// [`outside`], so a town leaves no fringe of houses beyond its wall; of the rest, a cell is
+/// enclosed when at least
 /// [`ENCLOSE_SHARE`] of [`ENCLOSE_RAYS`] rays from it meet a wall, or the drawn water
 /// (`water`, by cell) a walled shore stops at, within `reach_m`. Water cells are never
 /// enclosed. `None` if they enclose fewer cells than they cover (a stretch of wall, not a
@@ -503,11 +502,17 @@ pub(super) fn traced_interior(
     let local = |[lat, lon]: [f64; 2]| {
         frame.dir_to_local(geo_to_render(crate::geo::latlon_to_geo(lat, lon)))
     };
+    let mut lines = Vec::new();
     for (_, s) in traced().1.iter().filter(|(i, _)| walls.contains(i)) {
+        let town = s.inside.and_then(local);
         for w in s.points.windows(2) {
             let (Some(a), Some(b)) = (local(w[0]), local(w[1])) else {
                 continue;
             };
+            lines.extend(town.map(|town| WallLine {
+                ends: [a.into(), b.into()],
+                inside: town.into(),
+            }));
             let steps = ((b.0 - a.0).hypot(b.1 - a.1) / (cell_m / 4.0))
                 .ceil()
                 .max(1.0) as usize;
@@ -524,12 +529,7 @@ pub(super) fn traced_interior(
         return None;
     }
     let need = (ENCLOSE_RAYS as f64 * ENCLOSE_SHARE).ceil() as usize;
-    let dirs: Vec<(f64, f64)> = (0..ENCLOSE_RAYS)
-        .map(|r| {
-            let a = std::f64::consts::TAU * r as f64 / ENCLOSE_RAYS as f64;
-            (a.cos(), a.sin())
-        })
-        .collect();
+    let dirs: Vec<(f64, f64)> = enclosing_rays().map(DVec2::into).collect();
     let step = cell_m / 2.0;
     let steps = (reach_m / step).ceil() as usize;
     // Only cells within the walls' bounding box can be enclosed.
@@ -539,7 +539,23 @@ pub(super) fn traced_interior(
         lo = (lo.0.min(i), lo.1.min(j));
         hi = (hi.0.max(i), hi.1.max(j));
     }
-    let mut inside = mask.clone();
+    let middle = |k: usize| {
+        let (x, z) =
+            super::footprint::cell_centre(cell_m, half, (k % side) as u32, (k / side) as u32);
+        DVec2::new(x, z)
+    };
+    let shore = |p: DVec2, dir: DVec2| {
+        (1..=steps).any(|s| {
+            let q = p + dir * (s as f64 * step);
+            cell(q.x, q.y).is_some_and(|m| water[m])
+        })
+    };
+    let mut inside: Vec<bool> = mask
+        .iter()
+        .enumerate()
+        .map(|(k, on_wall)| *on_wall && !outside(&lines, middle(k), reach_m, shore))
+        .collect();
+    let mut enclosed = 0;
     for j in lo.1..=hi.1 {
         for i in lo.0..=hi.0 {
             let k = j * side + i;
@@ -563,9 +579,9 @@ pub(super) fn traced_interior(
                 hits += usize::from(hit);
             }
             inside[k] = hits >= need;
+            enclosed += usize::from(inside[k]);
         }
     }
-    let enclosed = inside.iter().filter(|m| **m).count() - band;
     (enclosed >= band).then_some(inside)
 }
 

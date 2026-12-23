@@ -10,7 +10,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-use super::{Style, Tier, coverage, recorded, styles};
+use super::{Style, Tier, coverage, layout, recorded, styles};
 use crate::culture::political::{CaptionTile, cell};
 use crate::culture::{Chronology, EntryId, EntryKind, Regions, culture_at, dated_rows, span_of};
 use crate::deep_time::{StopCatalog, YearCe};
@@ -364,4 +364,134 @@ fn a_stop_shows_every_dated_entry() {
         let still = unseen.iter().any(|(n, y)| n == name && *y == from);
         assert!(still, "a stop shows {name} {from}, or it is gone");
     }
+}
+
+/// The commonest way of building among `houses`, form and material, and its share of them.
+fn commonest(houses: &[layout::Building]) -> (String, f64) {
+    use super::architecture::Design;
+    let mut n: BTreeMap<(u16, u16), usize> = BTreeMap::new();
+    for b in houses {
+        *n.entry((b.form.0, b.material.0)).or_default() += 1;
+    }
+    let Some((&(form, material), &most)) = n.iter().max_by_key(|(_, n)| **n) else {
+        return (String::new(), 0.0);
+    };
+    let name = Design::from_form(layout::FormId(form))
+        .map_or_else(|| format!("form {form}"), |d| d.name().to_string());
+    let share = most as f64 / houses.len() as f64;
+    (format!("{name} in material {material}"), share)
+}
+
+/// No recorded city of 20,000 people looks like one building repeated, near or far, at any stop
+/// (Tony, 2026-12-23, on London in 1820 and then on Berlin: "Could there be a general fix for
+/// this class of problem so we don't need to address it individually for each city?"). A new
+/// kit family or street style without a mix of its own (`variety::ways`) fails here.
+#[test]
+fn no_city_is_one_building_repeated() {
+    use super::city::{self, FabricDistrict as District};
+    use super::{KitId, Setting, Site, SiteOrigin, europe};
+    /// The most of a district's houses, and of its distant blocks, built one way.
+    const HOUSES: f64 = 0.72;
+    const BLOCKS: f64 = 0.8;
+    // New York's and Albany's brownstone rows were built alike, and each takes its own stone.
+    let alike_by_design = super::architecture::Design::Brownstone.name();
+    let mut alike: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    let mut read = 0;
+    for stop in StopCatalog::shipped().stops() {
+        let year = stop.age.date();
+        if year < 1.0 {
+            continue;
+        }
+        for c in recorded::shipped_cities() {
+            if c.people_at(stop.age).is_none_or(|people| people < 20_000.0) {
+                continue;
+            }
+            let style = styles::style_at(c.centre, stop.age, Tier::Town);
+            let family = coverage::family_at(c.centre, stop.age, Tier::Town, style);
+            let (main, lanes) = city::fabric::surfaces(style, year);
+            let town = if style == Style::Metro {
+                europe::kept_at(c.lat_deg, c.lon_deg, year)
+            } else {
+                europe::kind_at(c.lat_deg, c.lon_deg, year).filter(|k| k.family() == family)
+            };
+            // The present-day city's thinner districts, and its crowded ones.
+            let densities: &[f32] = match style {
+                Style::Metro | Style::Modern => &[120.0, 260.0],
+                _ => &[200.0],
+            };
+            for &per_ha in densities {
+                let d = District {
+                    mask: (1 << 25) - 1,
+                    core: 60,
+                    cell_m: 100.0,
+                    turn: 0.3,
+                    per_ha,
+                    main,
+                    lanes,
+                    temple: None,
+                    bazaars: 0,
+                    port: false,
+                    carthage: false,
+                    atlas: None,
+                    play: None,
+                    hospital: None,
+                    worship: None,
+                    station: None,
+                    water_tower: false,
+                    homesteads: false,
+                    // As `sites_in` lays the thinner outskirts from the 1950s on.
+                    compact: matches!(style, Style::Metro | Style::Modern)
+                        && !city::fabric::builds_garden_suburbs(&c.country)
+                        && year >= city::fabric::GARDEN_SUBURBS_FROM_CE
+                        && per_ha < city::fabric::DENSE_MIN_PER_HA
+                        && town.is_none(),
+                    town,
+                };
+                let site = Site {
+                    origin: SiteOrigin::Fabric(d),
+                    tier: Tier::Town,
+                    kit: KitId(0),
+                    centre: crate::geo::geo_to_render(c.centre),
+                    seed: 137,
+                    buildings: d.houses_wanted(style).round() as u32,
+                    city: false,
+                    farming: false,
+                    platform_top_m: None,
+                    setting: Setting::OPEN,
+                    style,
+                    room_m: None,
+                };
+                let laid = super::architecture::regional_layout(&site, stop.age);
+                read += 1;
+                for (what, seen, most) in [
+                    ("houses", &laid.buildings, HOUSES),
+                    ("blocks", &laid.masses, BLOCKS),
+                ] {
+                    let (one, share) = commonest(seen);
+                    if share > most && !one.starts_with(alike_by_design) {
+                        alike
+                            .entry(format!("{family} in {style:?}, {what}: {one}"))
+                            .or_default()
+                            .push(format!("{} {year:?} {share:.2}", c.name));
+                    }
+                }
+            }
+        }
+    }
+    assert!(read > 10_000, "{read} districts read");
+    let lines: Vec<String> = alike
+        .iter()
+        .map(|(way, at)| {
+            format!(
+                "{way}: {} times, e.g. {}",
+                at.len(),
+                at[..at.len().min(3)].join("; ")
+            )
+        })
+        .collect();
+    assert!(
+        lines.is_empty(),
+        "one building repeated:\n{}",
+        lines.join("\n")
+    );
 }

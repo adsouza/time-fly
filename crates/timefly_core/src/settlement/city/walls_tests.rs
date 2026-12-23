@@ -292,6 +292,21 @@ fn a_wall_lags_its_city_so_suburbs_spill_past_it() {
 }
 
 #[test]
+fn a_walls_stone_is_its_citys() {
+    let build = |id: &str| {
+        let i = traced().0.iter().position(|w| w.id == id).expect(id);
+        let sections: Vec<_> = traced().1.iter().filter(|(k, _)| *k == i).collect();
+        assert!(!sections.is_empty(), "{id}");
+        // The baked courses and the table agree.
+        assert!(sections.iter().all(|(_, s)| s.build == traced().0[i].build));
+        traced().0[i].build
+    };
+    assert_eq!(build("delhi-shahjahanabad"), Build::RedStone);
+    assert_eq!(build("cairo-ayyubid"), Build::PaleStone);
+    assert_eq!(build("rome"), Build::Masonry);
+}
+
+#[test]
 fn region_walls_are_kept_per_region() {
     let grid = flat_grid(39.9, 116.4, 1776);
     let a = region_walls(&grid);
@@ -555,11 +570,11 @@ fn alexandrias_medieval_wall_stays_with_the_old_city() {
     };
     assert_eq!(
         standing(31.20009, 29.91874, 100),
-        Some(("alexandria-ancient", Build::Masonry))
+        Some(("alexandria-ancient", Build::PaleStone))
     );
     assert_eq!(
         standing(31.20009, 29.91874, 1526),
-        Some(("alexandria-arab", Build::Masonry))
+        Some(("alexandria-arab", Build::PaleStone))
     );
     // Traced wall suppresses procedural ring wall at 1526.
     assert!(
@@ -591,14 +606,11 @@ fn aleppo_walls_in_stone_and_baghdad_in_mud_brick() {
     assert!(
         aleppo
             .iter()
-            .any(|(n, b)| n == "Aleppo" && *b == Build::Masonry),
+            .any(|(n, b)| n == "Aleppo" && *b == Build::PaleStone),
         "{aleppo:?}"
     );
     let baghdad = build(33.34, 44.4);
-    assert!(
-        baghdad.iter().all(|(_, b)| *b != Build::Masonry),
-        "{baghdad:?}"
-    );
+    assert!(baghdad.iter().all(|(_, b)| !b.is_masonry()), "{baghdad:?}");
 }
 
 #[test]
@@ -713,9 +725,9 @@ fn cairo_switches_from_fatimid_to_ayyubid_stone_walls_and_opens_after_1870() {
             .map(|i| (traced().0[i].id.as_str(), traced().0[i].build))
     };
     assert_eq!(standing(1000), None);
-    assert_eq!(standing(1120), Some(("cairo-fatimid", Build::Masonry)));
-    assert_eq!(standing(1526), Some(("cairo-ayyubid", Build::Masonry)));
-    assert_eq!(standing(1857), Some(("cairo-ayyubid", Build::Masonry)));
+    assert_eq!(standing(1120), Some(("cairo-fatimid", Build::PaleStone)));
+    assert_eq!(standing(1526), Some(("cairo-ayyubid", Build::PaleStone)));
+    assert_eq!(standing(1857), Some(("cairo-ayyubid", Build::PaleStone)));
     assert_eq!(standing(1929), None);
     assert!(
         traced_standing(YearCe(2026.0), [30.0494, 31.2602], 2000.0)
@@ -742,14 +754,14 @@ fn damascus_keeps_traced_stone_walls_from_roman_antiquity_to_present() {
     for year in [100, 750, 1526] {
         assert_eq!(
             standing(year),
-            Some(("damascus-walls", Build::Masonry)),
+            Some(("damascus-walls", Build::PaleStone)),
             "{year}"
         );
     }
     // Modern stops (2026) serve traced walls directly from traced_standing regardless of GHSL anchor.
     assert!(
         traced_standing(YearCe(2026.0), [33.511612, 36.309102], 2000.0)
-            .any(|s| s.build == Build::Masonry)
+            .any(|s| s.build == Build::PaleStone)
     );
     assert!(
         !walls(&flat_grid(33.511612, 36.309102, 1526))

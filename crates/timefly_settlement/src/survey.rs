@@ -632,15 +632,16 @@ impl Survey {
     pub fn paint_skyline_roof(
         &mut self,
         rect: &timefly_core::settlement::OrientedRect,
-        material: &crate::kits::KitMaterial,
+        roof: Vec3,
     ) {
         let corners = rect.corners().map(DVec2::from);
-        self.paint_mapped_roof(corners, material);
+        self.paint_mapped_roof(corners, roof);
     }
 
-    pub fn paint_mapped_roof(&mut self, corners: [DVec2; 4], material: &crate::kits::KitMaterial) {
+    /// Paints the ground under a mapped building in its `roof`'s mean colour (linear).
+    pub fn paint_mapped_roof(&mut self, corners: [DVec2; 4], roof: Vec3) {
         self.painted_blocks.insert_outline(&corners);
-        let roof = tinted(material.roof, material.roof_tint);
+        let roof = srgb(roof);
         let raster = Arc::make_mut(&mut self.roofs);
         for tri in [[0, 1, 2], [0, 2, 3]] {
             raster.triangle(tri.map(|i| corners[i]), roof, true);
@@ -1182,7 +1183,17 @@ impl<'a> Batch<'a> {
         // A mapped building in a land of town houses stands in a town of them: the farms round
         // about are seldom mapped.
         let family = |tier, style| family_at(centre_geo, age, tier, style);
-        let town = family(Tier::Town, style_at(centre_geo, age, Tier::Town));
+        let town_style = style_at(centre_geo, age, Tier::Town);
+        let mut town = family(Tier::Town, town_style);
+        // Before the present-day survey the mapped buildings are the old ones, among which
+        // Europe's cities still stood after 1970.
+        let (lat, lon) = geo_to_latlon(centre_geo);
+        if town_style == timefly_core::settlement::Style::Metro
+            && age.date() < OLD_TOWNS_UNTIL
+            && let Some(kept) = europe::kept_at(lat, lon, age.date())
+        {
+            town = kept.family();
+        }
         let kit = source.kits.kits.for_family(if europe::town_family(town) {
             town
         } else {
@@ -1363,6 +1374,12 @@ impl<'a> Batch<'a> {
             let mixed = crate::kits::MATERIAL_NAMES.len() + usize::from(!town);
             &family.materials[(row.id as usize / 4) % mixed]
         };
+        let seed = (row.id ^ (row.id >> 32)) as u32;
+        // A house of a town of town houses stands under a pitched roof, whatever its century.
+        let shape = match (row.roof_shape, form) {
+            (0, 0) if town => 2,
+            (mapped, _) => roof_shape(mapped, point, form, self.style),
+        };
         let top = row.top(form);
         let roof_rise = if row.roof_height > 0. {
             row.roof_height
@@ -1391,7 +1408,7 @@ impl<'a> Batch<'a> {
         let roof = if point && form == 3 {
             wall
         } else {
-            tinted(material.roof, material.roof_tint)
+            srgb(crate::finishes::roof_mean(material, seed, shape == 0))
         };
         if !point {
             survey.painted_blocks.insert_outline(&rings[0]);
@@ -1409,7 +1426,7 @@ impl<'a> Batch<'a> {
             foundation_m,
             form,
             point,
-            roof_shape: roof_shape(row.roof_shape, point, form, self.style),
+            roof_shape: shape,
             roof_rise: roof_rise.min((top - row.min_height) * 0.9),
             facade: if town
                 && (matches!(form, 0 | 5) || (form == 6 && self.year >= PALACES_FROM_CE))
@@ -1417,7 +1434,7 @@ impl<'a> Batch<'a> {
                 // Among town houses, a mapped block has their storeys of sashes, and a church,
                 // alone in the kit's church stone, its tall round-headed lights.
                 Some(Facade {
-                    seed: (row.id ^ (row.id >> 32)) as u32,
+                    seed,
                     material: material.id.0,
                     kit: Some(self.kit),
                 })
@@ -1466,6 +1483,9 @@ fn polygon_reach(row: &Row) -> f64 {
 /// Renaissance's, no longer built to be held.
 const PALACES_FROM_CE: f64 = 1600.;
 
+/// The mapped buildings of a present-day town before this year are its old houses.
+const OLD_TOWNS_UNTIL: f64 = 2000.;
+
 /// The roof drawn for a mapped `shape` (0 when unmapped) of `form`.
 fn roof_shape(shape: u8, point: bool, form: u8, style: timefly_core::settlement::Style) -> u8 {
     use timefly_core::settlement::Style;
@@ -1497,9 +1517,11 @@ pub const CHUNK_M: f64 = 400.;
 pub const MESH_RANGE_M: f64 = 3200.;
 /// `surface` under `tint`, as the shader multiplies them (in linear light), in sRGB.
 fn tinted(surface: crate::textures::Surface, tint: [f32; 3]) -> [u8; 3] {
-    crate::textures::mean_linear(surface, tint)
-        .to_array()
-        .map(timefly_texgen::linear_to_srgb)
+    srgb(crate::textures::mean_linear(surface, tint))
+}
+
+fn srgb(linear: Vec3) -> [u8; 3] {
+    linear.to_array().map(timefly_texgen::linear_to_srgb)
 }
 
 fn convex_quad(points: &[Vec2]) -> bool {

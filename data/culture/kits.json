@@ -131,6 +131,13 @@
           "wall_tint": [1.0, 1.0, 1.0],
           "roof_tint": [1.02, 1.0, 0.96],
           "note": "Houses of bundled reed bent into arches and covered with reed mats, as the marsh villages of southern Iraq built them."
+        },
+        "dressed_stone": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [1.02, 0.98, 0.9],
+          "roof_tint": [0.8, 0.76, 0.68],
+          "note": "The better houses of the towns, rendered in gypsum or lime plaster and washed white or cream, flat roofs plastered with lime."
         }
       },
       "forms": {
@@ -177,6 +184,13 @@
           "wall_tint": [1.0, 1.0, 1.0],
           "roof_tint": [1.0, 1.0, 1.0],
           "note": "Huts and shelters of reed and palm-rib matting, as in the first farming villages and the fields."
+        },
+        "dressed_stone": {
+          "wall": "stone",
+          "roof": "whitewash",
+          "wall_tint": [1.5, 1.36, 1.1],
+          "roof_tint": [0.7, 0.66, 0.58],
+          "note": "The better town houses' lower storeys of yellow limestone (Mamluk and Ottoman Cairo), flat roofs of beams and lime plaster."
         }
       },
       "forms": {
@@ -223,6 +237,13 @@
           "wall_tint": [1.05, 1.03, 1.0],
           "roof_tint": [1.0, 1.0, 1.0],
           "note": "Field huts and shepherds' shelters of dry stone under thatch."
+        },
+        "dressed_stone": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "wall_tint": [1.02, 0.76, 0.5],
+          "roof_tint": [1.04, 1.0, 0.98],
+          "note": "Town houses washed in ochre and earth reds under low tile, as Italy's and New Spain's streets were painted between the white ones."
         }
       },
       "forms": {
@@ -274,6 +295,13 @@
           "wall_tint": [1.0, 1.0, 1.0],
           "roof_tint": [0.94, 0.92, 0.88],
           "note": "Longhouses and outbuildings of split timber under thatch darkened by smoke, from the Linear Pottery longhouses to the Norse and Frisian halls."
+        },
+        "dressed_stone": {
+          "wall": "timber",
+          "roof": "roof_tile",
+          "wall_tint": [0.9, 0.8, 0.68],
+          "roof_tint": [0.86, 0.84, 0.84],
+          "note": "Houses boarded or framed in exposed oak under tile, among the plastered ones."
         }
       },
       "forms": {
@@ -309,7 +337,7 @@
           "wall": "baked_brick",
           "roof": "roof_tile",
           "wall_tint": [0.78, 1.02, 1.25],
-          "roof_tint": [0.6, 1.0, 1.45],
+          "roof_tint": [0.34, 1.08, 2.2],
           "note": "Town houses and halls of grey brick (fired in reduction) on a timber frame, under grey pan-and-cover tile."
         },
         "mud_brick": {
@@ -325,6 +353,13 @@
           "wall_tint": [1.04, 1.0, 0.88],
           "roof_tint": [0.96, 0.94, 0.9],
           "note": "Half-sunken houses of the first farmers (Banpo, Jiangzhai): a floor dug into the loess under a roof of poles, reeds and clay."
+        },
+        "dressed_stone": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "wall_tint": [0.96, 0.95, 0.92],
+          "roof_tint": [0.34, 1.08, 2.2],
+          "note": "Brick or earth walls limewashed white under grey tile, as in Huizhou, Jiangnan and the south."
         }
       },
       "forms": {
@@ -426,6 +461,13 @@
           "wall_tint": [1.0, 1.0, 1.0],
           "roof_tint": [1.0, 1.0, 1.0],
           "note": "Pole-and-cane huts under thatch, as the first villages and the fields' shelters built them."
+        },
+        "dressed_stone": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [1.0, 0.97, 0.9],
+          "roof_tint": [0.86, 0.82, 0.74],
+          "note": "Adobe and stone walls and flat roofs coated and polished with lime stucco, the great houses of central Mexico's cities (Tenochtitlan's shone white, Cortés 1520)."
         }
       },
       "forms": {
@@ -526,6 +568,13 @@
           "wall_tint": [0.88, 0.84, 0.78],
           "roof_tint": [0.84, 0.8, 0.74],
           "note": "Smaller yurts and felt tents of the poorer herders and the summer pastures, their felt older and browner."
+        },
+        "dressed_stone": {
+          "wall": "timber",
+          "roof": "roof_tile",
+          "wall_tint": [0.84, 0.78, 0.7],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "Trading houses of boards or logs in the monastery and caravan towns."
         }
       },
       "forms": {
@@ -575,6 +624,13 @@
           "wall_tint": [0.96, 0.92, 0.86],
           "roof_tint": [0.94, 0.92, 0.88],
           "note": "Field huts and granaries of bamboo on posts under thatch."
+        },
+        "dressed_stone": {
+          "wall": "timber",
+          "roof": "thatch",
+          "wall_tint": [1.06, 0.94, 0.8],
+          "roof_tint": [0.9, 0.88, 0.84],
+          "note": "Better houses walled in planks under thatch."
         }
       },
       "forms": {
@@ -704,6 +760,7 @@
       "climate": "every climate",
       "materials": {
         "baked_brick": {
+          "facade": "windows",
           "wall": "whitewash",
           "roof": "roof_tile",
           "wall_tint": [0.98, 0.96, 0.92],
@@ -711,6 +768,7 @@
           "note": "Rendered or painted brick and concrete, under tile or sheet roofs."
         },
         "mud_brick": {
+          "facade": "windows",
           "wall": "baked_brick",
           "roof": "roof_tile",
           "wall_tint": [1.06, 1.0, 0.96],
@@ -723,6 +781,14 @@
           "wall_tint": [0.94, 0.92, 0.9],
           "roof_tint": [0.86, 0.88, 0.92],
           "note": "Sheds and garages of boards under sheet roofing, drawn as grey coursed stone."
+        },
+        "dressed_stone": {
+          "facade": "windows",
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "wall_tint": [0.98, 0.8, 0.56],
+          "roof_tint": [0.8, 0.76, 0.74],
+          "note": "Rendered or painted houses in ochre and buff between the white ones, under tile."
         }
       },
       "forms": {
@@ -1299,6 +1365,13 @@
           "wall_tint": [1.0, 0.98, 0.93],
           "roof_tint": [0.9, 0.88, 0.84],
           "note": "Temples, mosques, havelis and the better town houses of brick under lime plaster and limewash, flat roof terraces of lime concrete; after independence the painted houses of brick and concrete."
+        },
+        "dressed_stone": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [1.0, 0.86, 0.66],
+          "roof_tint": [0.82, 0.8, 0.74],
+          "note": "Bazaar houses of brick and lime of two or three storeys, limewashed in ochre and pink, under flat terraces."
         }
       },
       "forms": {
@@ -1355,6 +1428,13 @@
           "wall_tint": [1.0, 0.98, 0.93],
           "roof_tint": [0.9, 0.88, 0.84],
           "note": "Temples, mosques, havelis and the better town houses of brick under lime plaster and limewash, flat roof terraces of lime concrete; after independence the painted houses of brick and concrete."
+        },
+        "dressed_stone": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [1.0, 0.86, 0.66],
+          "roof_tint": [0.82, 0.8, 0.74],
+          "note": "Bazaar houses of brick and lime of two or three storeys, limewashed in ochre and pink, under flat terraces."
         }
       },
       "forms": {
@@ -1411,6 +1491,13 @@
           "wall_tint": [1.0, 0.98, 0.93],
           "roof_tint": [0.9, 0.88, 0.84],
           "note": "Pucca houses, temples, mosques and the merchants' houses round the bazaar: small baked brick or stone under lime plaster, flat roof terraces of lime concrete."
+        },
+        "dressed_stone": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [1.0, 0.94, 0.82],
+          "roof_tint": [0.84, 0.8, 0.72],
+          "note": "The merchants' and officers' havelis in the towns: brick and stone plastered with chunam (lime), under flat terraces."
         }
       },
       "forms": {
@@ -2024,6 +2111,13 @@
           "wall_tint": [0.98, 0.96, 0.92],
           "roof_tint": [0.86, 0.84, 0.82],
           "note": "Houses, shops and offices of concrete panels or silicate brick under flat roofs (from 1960)."
+        },
+        "dressed_stone": {
+          "wall": "timber",
+          "roof": "timber",
+          "wall_tint": [0.98, 0.88, 0.74],
+          "roof_tint": [0.92, 0.9, 0.86],
+          "note": "Newer log houses, their walls not yet dark and their roofs of split shingle weathered silver."
         }
       },
       "forms": {
@@ -2081,6 +2175,13 @@
           "wall_tint": [0.98, 0.96, 0.92],
           "roof_tint": [0.86, 0.84, 0.82],
           "note": "Houses, shops and offices of concrete panels or silicate brick under flat roofs (from 1960)."
+        },
+        "dressed_stone": {
+          "wall": "whitewash",
+          "roof": "thatch",
+          "wall_tint": [1.0, 0.84, 0.6],
+          "roof_tint": [0.84, 0.82, 0.78],
+          "note": "Clay-daubed houses washed in yellow ochre under older, greyer thatch."
         }
       },
       "forms": {
@@ -2138,6 +2239,13 @@
           "wall_tint": [0.96, 0.95, 0.92],
           "roof_tint": [0.8, 0.8, 0.8],
           "note": "Not used; modern towns build with the modern family."
+        },
+        "dressed_stone": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "wall_tint": [0.94, 0.93, 0.9],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "The fireproof storehouses and shops (kura, dozo-zukuri) of clay under white plaster and grey tile, spreading along the merchants' streets after the great fires."
         }
       },
       "forms": {
@@ -2251,6 +2359,13 @@
           "wall_tint": [1.0, 0.96, 0.88],
           "roof_tint": [0.86, 0.84, 0.82],
           "note": "Churches, offices and courthouses of coral lime, stone or concrete."
+        },
+        "dressed_stone": {
+          "wall": "timber",
+          "roof": "roof_tile",
+          "wall_tint": [1.3, 1.32, 1.26],
+          "roof_tint": [0.9, 0.8, 0.76],
+          "note": "Boarded houses painted white, under painted iron."
         }
       },
       "forms": {
@@ -2307,6 +2422,13 @@
           "wall_tint": [1.0, 0.96, 0.9],
           "roof_tint": [0.86, 0.84, 0.82],
           "note": "A house of concrete block under a flat roof, painted (from 1960)."
+        },
+        "dressed_stone": {
+          "wall": "timber",
+          "roof": "roof_tile",
+          "wall_tint": [1.3, 1.25, 0.96],
+          "roof_tint": [0.98, 0.86, 0.8],
+          "note": "Boarded houses painted pale yellow and green, under shingle or tile."
         }
       },
       "forms": {
@@ -2357,6 +2479,13 @@
           "wall_tint": [0.96, 0.90, 0.82],
           "roof_tint": [0.98, 0.95, 0.90],
           "note": "Small rural outbuildings and timber-framed shelters."
+        },
+        "dressed_stone": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "wall_tint": [1.0, 0.58, 0.4],
+          "roof_tint": [0.98, 0.9, 0.84],
+          "note": "Timber-framed houses plastered and painted in red ochre (aşı boyası), which the towns' Muslim houses kept beside the white and the bare boards."
         }
       },
       "forms": {
