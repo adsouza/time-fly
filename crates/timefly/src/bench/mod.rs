@@ -44,7 +44,7 @@ use bevy::platform::time::Instant;
 use bevy::prelude::*;
 use bevy::render::renderer::RenderAdapterInfo;
 use bevy::window::{Monitor, PrimaryMonitor, PrimaryWindow};
-use timefly_core::deep_time::{YearsBp, slider_to_years};
+use timefly_core::deep_time::{YearsBp, log_position_to_years};
 use timefly_core::surface::FrameSource;
 
 use crate::data::GlobeData;
@@ -104,12 +104,13 @@ pub fn record_summary(name: &str, summary: &str) -> Option<PathBuf> {
     write_summary_file(Some(Path::new(&dir)), name, summary)
 }
 
-/// The age at `elapsed_secs` into the scrub: linear in slider position, present to 540 Ma over
-/// [`SCRUB_SECS`], then back to the present; clamped outside `[0, 2 * SCRUB_SECS]`.
+/// The age at `elapsed_secs` into the scrub: linear on the log scale (not on the slider, which
+/// bends it, so runs still compare with older ones), present to 540 Ma over [`SCRUB_SECS`], then
+/// back to the present; clamped outside `[0, 2 * SCRUB_SECS]`.
 pub fn scrub_schedule(elapsed_secs: f64) -> YearsBp {
     let t = (elapsed_secs / SCRUB_SECS).clamp(0.0, 2.0);
     let s = if t <= 1.0 { t } else { 2.0 - t };
-    slider_to_years(s)
+    log_position_to_years(s)
 }
 
 /// Frame-time statistics, in milliseconds.

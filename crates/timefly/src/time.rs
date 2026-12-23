@@ -185,10 +185,10 @@ mod tests {
         let at = |y: f64| years_to_slider(YearsBp(y));
         // 30 ka lies between 21 ka and 50 ka; 21 ka is nearer on the slider.
         let (to_21, to_50) = (at(30e3) - at(21e3), at(50e3) - at(30e3));
-        assert!((to_21 - 0.02198).abs() < 5e-5, "{to_21}");
-        assert!((to_50 - 0.03150).abs() < 5e-5, "{to_50}");
+        assert!((to_21 - 0.00997).abs() < 5e-5, "{to_21}");
+        assert!((to_50 - 0.01429).abs() < 5e-5, "{to_50}");
         assert_eq!(nearest_stop(YearsBp(30e3)), YearsBp(21e3));
-        // 400 ka: nearer 100 ka in years but nearer 1 Ma on the (log) slider.
+        // 400 ka: nearer 100 ka in years but nearer 1 Ma on the slider.
         assert!(at(1e6) - at(400e3) < at(400e3) - at(100e3));
         assert_eq!(nearest_stop(YearsBp(400e3)), YearsBp(1e6));
         // Snapshots map to themselves; the ends hold.
