@@ -133,8 +133,8 @@ impl Default for TerrainOptions {
 /// drawn at all.
 pub fn look_for(grid: &RegionGrid, options: TerrainOptions) -> TerrainLook {
     let (era, biome) = crate::scene::region_look(grid);
-    let (zenith, _, _) = crate::scene::sky_tint(era, biome);
-    let z = zenith.to_linear();
+    let (zenith, horizon, _) = crate::scene::sky_tint(era, biome);
+    let [z, h] = [zenith, horizon].map(|c| c.to_linear());
     let mut look = terrain_look(
         Vec3::new(z.red, z.green, z.blue),
         full_sun_illumination(),
@@ -143,6 +143,7 @@ pub fn look_for(grid: &RegionGrid, options: TerrainOptions) -> TerrainLook {
         &grid.spec.frame(),
         options.dunes,
     );
+    look.sky_horizon = Vec4::new(h.red, h.green, h.blue, 0.0);
     look.plants.z = f32::from(era.has_forests());
     look.plants.w = f32::from(metro_roofscape(
         grid.spec.frame().center,

@@ -461,8 +461,9 @@ const MARK_STRENGTH: f32 = 0.85;
 // green water of Amsterdam's grachten and Venice's rii; and its quays' stone edges.
 const CANAL_WATER: vec3<f32> = vec3<f32>(0.035, 0.050, 0.045);
 // A lagoon city's canals (the section's first slot, cells.z 1), which run into the lagoon's own
-// turquoise water: its jade green.
-const LAGOON_WATER: vec3<f32> = vec3<f32>(0.05, 0.30, 0.29);
+// turquoise water: the colour of its real water (`water_tint`) as deep as a dug canal, since the
+// two meet. It is lit as water too (`Paint.water`).
+const LAGOON_WATER: vec3<f32> = vec3<f32>(0.054, 0.355, 0.336);
 // The least half-width (m) of a painted canal that the water dug under a bridge stands for.
 const DUG_CANAL_HALF_M: f32 = 12.0;
 // How far (m) past the end of a dug stretch the paint keeps off: over its bends' outer corners,
@@ -2351,6 +2352,8 @@ struct Paint {
     // grass, moss (of the second), as NATURAL_*'s order.
     natural_a: vec3<f32>,
     natural_b: vec3<f32>,
+    // The share of still water lit as the real water is: a lagoon city's canals.
+    water: f32,
 }
 
 // The painted albedo (linear) at xz for the height of the drawn surface without its detail
@@ -2817,14 +2820,20 @@ fn paint(
         c = mix(c, mix(c, grey, MARK_GREY) * MARK_LIFT, mark);
     }
     c = mix(c, vec3<f32>(0.82, 0.82, 0.74), marks.w * (1.0 - snow));
+    var still_water = 0.0;
     if marks.y + marks.z > 0.0 {
-        // The water's sheen drifts on the scale of a few metres, darker under the far bank.
-        let sheen = 0.88 + 0.24 * brush(xz, 9.0, 0xca7a1u);
         c = mix(c, CANAL_QUAY, marks.z);
-        let canal = select(CANAL_WATER, LAGOON_WATER, terrain.patches[MARK_SLOT].cells.z != 0u);
-        c = mix(c, canal * sheen, marks.y);
+        if terrain.patches[MARK_SLOT].cells.z != 0u {
+            c = mix(c, LAGOON_WATER, marks.y);
+            still_water = marks.y * (1.0 - snow);
+        } else {
+            // The water's sheen drifts on the scale of a few metres, darker under the far bank.
+            let sheen = 0.88 + 0.24 * brush(xz, 9.0, 0xca7a1u);
+            c = mix(c, CANAL_WATER * sheen, marks.y);
+        }
     }
     var p: Paint;
+    p.water = still_water;
     p.albedo = max(c, vec3<f32>(0.0));
     p.snow = snow;
     p.sand = dune_sea * (1.0 - rock) * (1.0 - snow);
@@ -2967,7 +2976,7 @@ struct Texel {
     // rgb: the albedo; a: over a half the snow, under it the gloss (`GROUND_GLOSS_RANGE`).
     @location(0) albedo: vec4<f32>,
     // xy: the shading normal's x and z, without the curvature; z: grass's share; w: 1 where no
-    // natural surface's texture is laid over the paint.
+    // natural surface's texture is laid over the paint. Where the gloss is whole too, it is water.
     @location(1) shape: vec4<f32>,
     // The shares of soil, sand, rock and gravel; moss has the rest.
     @location(2) kinds: vec4<f32>,
@@ -3084,11 +3093,13 @@ fn ground_at(k: i32, texel: vec2<i32>, within: vec2<f32>) -> Texel {
     // minus the rise over run).
     let base_shading = gradient * look.relief.x - relief_gradient;
     let shading = base_shading + bound_dune_tilt(base_shading, painted.dune_gradient);
-    let shading_normal = normalize(vec3<f32>(shading.x, 1.0, shading.y));
+    // Still water lies flat, whatever the ground it is painted on does.
+    let level = shading * (1.0 - painted.water);
+    let shading_normal = normalize(vec3<f32>(level.x, 1.0, level.y));
 
-    // Mineral crust (`bare`) has no loose ground's texture over it.
+    // Mineral crust and water (`bare`) have no loose ground's texture over them.
     let geothermal = geothermal_ground(xz, footprint, painted.albedo);
-    let bare = 0.9 * geothermal.a;
+    let bare = max(0.9 * geothermal.a, painted.water);
     var albedo = geothermal.rgb;
     var roughness = GROUND_ROUGHNESS;
     let tint = volcanic_tint(params, xz, painted.snow);
@@ -3114,6 +3125,8 @@ fn ground_at(k: i32, texel: vec2<i32>, within: vec2<f32>) -> Texel {
     );
     albedo *= 1.0 - STREAM_LINE_DARKEN * stream * (1.0 - painted.snow);
     roughness = mix(roughness, WET_BANK_ROUGHNESS, wet_bank);
+    // Both glossiest and bare: ground.wesl's `still_water`.
+    roughness = mix(roughness, GROUND_ROUGHNESS - GROUND_GLOSS_RANGE, painted.water);
 
     // Ground that is wet or icy has no snow on it, so the two share a channel, a half each.
     let gloss = (GROUND_ROUGHNESS - roughness) / GROUND_GLOSS_RANGE;
