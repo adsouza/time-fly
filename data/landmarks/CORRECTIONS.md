@@ -1670,3 +1670,67 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The shore is today's at every date. The lake once ran further west.
 * The causeway of 1508 on the west side is left out.
 * The hills round the lake are lowered to its banks over 200 m, because the drawn ground smooths them out over it.
+
+### Deyue Pavilion, Black Dragon Pool, Lijiang (rank 1475)
+
+* The pavilion's first year is given as 1876 or as the late Ming. The later one is used.
+* The pool's shore is simplified. The temple halls round it are left out.
+
+### Tianluokeng Tulou Cluster (rank 1476)
+
+* The year of the round Hechang house wasn't found. It is drawn from 1936.
+* The ground is one level terrace. The real houses step down the slope.
+
+### Zili Village Towers, Kaiping (rank 1477)
+
+* Which crown belongs to which tower is a guess.
+* Ten towers are drawn. The village has more towers and villas.
+* The first stage is drawn as in 1925 at each of its dates.
+
+### South Lake, Hongcun (rank 1478)
+
+* The houses north of the lake aren't at their real places.
+* The painted bridge was rebuilt in 1986. It is drawn alike at every date.
+* The Moon Pond lies outside the model.
+
+### Ruins of St Paul's, Macao (rank 1479)
+
+* The church behind the front is a guess.
+* The hill is drawn as a terrace with walls.
+
+### Bagua Mansion, Kulangsu (rank 1480)
+
+* The year in which the house was finished, 1930, is approximate.
+* The columns are fewer than the real ones.
+
+### Kaiyuan Temple and its Twin Pagodas, Quanzhou (rank 1481)
+
+* The wooden pagodas' look is a guess. The west one was built only in 917. The brick towers between the wood and the stone are left out.
+* The main hall is drawn as today's, of the late Ming, at every date.
+
+### Tangya Archway, Tusi Sites (rank 1482)
+
+* The gate's exact place wasn't found. It stands at the coordinates that UNESCO gives for the site.
+* The houses behind the gate are guesses.
+
+### Imperial Kiln, Jingdezhen (rank 1483)
+
+* The museum isn't mapped. It is placed in the open ground of the kiln park, and the vaults' order is a guess.
+* The egg-shaped kilns came late in the Ming. They are drawn from 1369.
+* The works were wrecked in the 1850s and rebuilt. That isn't drawn.
+
+### Duoyishu Rice Terraces, Honghe Hani (rank 1484)
+
+* The start in 750 follows the 1,300 years that UNESCO gives.
+* The terraces are drawn on a round spur. The real ones fill a whole valley.
+* They are drawn full of water, as in winter, at every date.
+
+### Wengji Village, Jingmai Mountain (rank 1485)
+
+* The year 1000 stands for "more than a thousand years".
+* The year in which tiles replaced thatch, 1960, is a guess.
+* The village is drawn on level ground. The real one is on a slope.
+
+### Kulangsu and Xiamen (rank no landmark)
+
+* The coast mask had no Kulangsu, and drew the west side of Xiamen as sea. Both now have today's shore, with today's made land, at every recent date.
