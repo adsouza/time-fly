@@ -52,6 +52,7 @@ pub const ENTERABLE: &[(&str, usize)] = &[
     ("turda-salt-mine", 2),
     ("hallstatt-salt-mine", 4),
     ("iwami-ryugenji-mabu", 3),
+    ("gonabad-qanat", 2),
     ("old-timers-mine", 2),
     ("st-elijah-coober-pedy", 1),
 ];

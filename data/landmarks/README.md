@@ -1219,3 +1219,11 @@ village of Ogimachi, the Tomioka Silk Mill, the coal island of Hashima, the Ryug
 hill of the Sado gold mine and Oura Cathedral at Nagasaki. The models are in
 [`world/yamato/meiji/`](../../crates/timefly_landmarks/src/world/yamato/meiji/mod.rs). The mine is a real tunnel, built
 with the kit of the other mines ([`mine.rs`](../../crates/timefly_landmarks/src/mine.rs)).
+
+**Islamic Iran (ranks 1521 to 1533)** is the twenty-ninth group: the Jameh Mosque of Isfahan, the dome of Soltaniyeh, the
+shrine of Sheikh Safi, the bazaar of Tabriz, Gonbad-e Qabus, the Edifice of the Sun in the Golestan Palace, the monastery
+of Saint Thaddeus, the inn of Deyr-e Gachin, the cave village of Maymand, the qanat of Gonabad, Alamut, Uraman Takht and
+the Veresk Bridge. The models are in
+[`world/persia/later/`](../../crates/timefly_landmarks/src/world/persia/later/mod.rs). The qanat is a real tunnel, built
+with the kit of the mines ([`mine.rs`](../../crates/timefly_landmarks/src/mine.rs)), and a fly can go into the dome of
+Soltaniyeh.

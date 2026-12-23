@@ -1,0 +1,146 @@
+[
+  {
+    "id": "soltaniyeh",
+    "center": [
+      36.4344,
+      48.7958
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "soltaniyeh-dome"
+    ]
+  },
+  {
+    "id": "ardabil",
+    "center": [
+      38.2486,
+      48.2914
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "sheikh-safi-ardabil"
+    ]
+  },
+  {
+    "id": "tabriz",
+    "center": [
+      38.0802,
+      46.295
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "tabriz-bazaar"
+    ]
+  },
+  {
+    "id": "gonbad-e-qabus",
+    "center": [
+      37.258,
+      55.1689
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "gonbad-e-qabus"
+    ]
+  },
+  {
+    "id": "tehran-golestan",
+    "center": [
+      35.6545,
+      51.4205
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "golestan-palace"
+    ]
+  },
+  {
+    "id": "saint-thaddeus",
+    "center": [
+      39.0922,
+      44.5447
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "saint-thaddeus-monastery"
+    ]
+  },
+  {
+    "id": "deyr-e-gachin",
+    "center": [
+      35.0567,
+      51.4228
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "deyr-e-gachin"
+    ]
+  },
+  {
+    "id": "maymand",
+    "center": [
+      30.2315,
+      55.3765
+    ],
+    "half_width_m": 5000,
+    "bare": true,
+    "models": [
+      "maymand"
+    ]
+  },
+  {
+    "id": "gonabad",
+    "center": [
+      34.3358,
+      58.6966
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "gonabad-qanat"
+    ]
+  },
+  {
+    "id": "alamut",
+    "center": [
+      36.4447,
+      50.5863
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "alamut-castle"
+    ]
+  },
+  {
+    "id": "hawraman-takht",
+    "center": [
+      35.2545,
+      46.264
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "hawraman-takht"
+    ]
+  },
+  {
+    "id": "veresk",
+    "center": [
+      35.9032,
+      52.9905
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "veresk-bridge"
+    ]
+  }
+]

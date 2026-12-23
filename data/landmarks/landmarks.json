@@ -163461,6 +163461,3751 @@
           ]
         }
       ]
+    },
+    {
+      "id": "jameh-mosque-isfahan",
+      "outside_city": true,
+      "rank": 1521,
+      "group": "jameh-mosque-isfahan",
+      "name": "Jameh Mosque of Isfahan",
+      "category": "religious sites",
+      "anchor": [
+        32.669781,
+        51.685306
+      ],
+      "yaw_deg": 307,
+      "footprint": {
+        "rect": [
+          148,
+          174
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          32.669781,
+          51.685306
+        ],
+        "rect": [
+          160,
+          186
+        ],
+        "yaw_deg": 307,
+        "sources": [
+          "Builder's estimate: the mosque's own walls"
+        ]
+      },
+      "stages": [
+        {
+          "from": 771,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jameh-mosque-isfahan",
+            "phase": "first"
+          },
+          "caption": "a new kind of big room: a flat roof, a lot of legs and no statues",
+          "top_m": 5.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jameh_Mosque_of_Isfahan",
+            "https://www.iranicaonline.org/articles/isfahan-x-monuments (the first mosque of 771, 52 by 90 m; the second of 840, 88 by 128 m; the south dome of 1086-87 and the north dome of 1088; the fire of 1121; the winter hall and mihrab of 1310)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the pillars and the heights; which side the doors were on; that it lay under the middle of today's mosque"
+          ]
+        },
+        {
+          "from": 840,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jameh-mosque-isfahan",
+            "phase": "halls"
+          },
+          "caption": "they needed more floor, so they built round it",
+          "top_m": 5.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jameh_Mosque_of_Isfahan",
+            "https://whc.unesco.org/en/list/1397 (841 and later; four iwans on the court in the 12th century; the north dome of 1088)",
+            "https://www.iranicaonline.org/articles/isfahan-x-monuments (the first mosque of 771, 52 by 90 m; the second of 840, 88 by 128 m; the south dome of 1086-87 and the north dome of 1088; the fire of 1121; the winter hall and mihrab of 1310)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the pillars and the heights; the court's shape, that of today"
+          ]
+        },
+        {
+          "from": 1088,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jameh-mosque-isfahan",
+            "phase": "domes"
+          },
+          "caption": "one dome at each end, by two men who couldn't stand each other",
+          "top_m": 30.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jameh_Mosque_of_Isfahan",
+            "https://whc.unesco.org/en/list/1397 (841 and later; four iwans on the court in the 12th century; the north dome of 1088)",
+            "https://www.iranicaonline.org/articles/isfahan-x-monuments (the first mosque of 771, 52 by 90 m; the second of 840, 88 by 128 m; the south dome of 1086-87 and the north dome of 1088; the fire of 1121; the winter hall and mihrab of 1310)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights of the roofs; the old hall round them, drawn whole"
+          ]
+        },
+        {
+          "from": 1130,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jameh-mosque-isfahan",
+            "phase": "iwans"
+          },
+          "caption": "four big porches round a yard. Everyone else will copy this",
+          "top_m": 30.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jameh_Mosque_of_Isfahan",
+            "https://whc.unesco.org/en/list/1397 (841 and later; four iwans on the court in the 12th century; the north dome of 1088)",
+            "https://www.iranicaonline.org/articles/isfahan-x-monuments (the first mosque of 771, 52 by 90 m; the second of 840, 88 by 128 m; the south dome of 1086-87 and the north dome of 1088; the fire of 1121; the winter hall and mihrab of 1310)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year for all four; the heights; the court's arches in two floors, which may be later"
+          ]
+        },
+        {
+          "from": 1475,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jameh-mosque-isfahan",
+            "phase": "tiled"
+          },
+          "caption": "twelve hundred years old and still growing extra rooms",
+          "top_m": 36.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jameh_Mosque_of_Isfahan",
+            "https://whc.unesco.org/en/list/1397 (841 and later; four iwans on the court in the 12th century; the north dome of 1088)",
+            "https://www.iranicaonline.org/articles/isfahan-x-monuments (the first mosque of 771, 52 by 90 m; the second of 840, 88 by 128 m; the south dome of 1086-87 and the north dome of 1088; the fire of 1121; the winter hall and mihrab of 1310)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year for all of the tiles, and for the two minarets, which may be later; the number of little domes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "soltaniyeh-dome",
+      "outside_city": true,
+      "rank": 1522,
+      "group": "soltaniyeh-dome",
+      "name": "Dome of Soltaniyeh",
+      "category": "religious sites",
+      "anchor": [
+        36.433927,
+        48.796058
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          46,
+          56
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          36.433927,
+          48.796058
+        ],
+        "rect": [
+          90,
+          100
+        ],
+        "yaw_deg": 270,
+        "sources": [
+          "Builder's estimate: the open ground round the tomb"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1312,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "soltaniyeh-dome",
+            "phase": "new"
+          },
+          "caption": "a blue egg, 49 metres up, with eight candles round it. Go in",
+          "top_m": 50.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dome_of_Soltaniyeh (built 1302 to 1312; about 49 m high; eight sides and eight minarets; a double dome about 200 tons in weight)",
+            "https://whc.unesco.org/en/list/1188 (the tomb of Oljaytu; a 50 m dome covered in turquoise tiles)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the minarets' height; the gallery's arches; where the doors are; the inside, plain here"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "soltaniyeh-dome",
+            "phase": "bare"
+          },
+          "caption": "the tiles fell off, the towers fell off, and the dome didn't care",
+          "top_m": 50.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dome_of_Soltaniyeh (built 1302 to 1312; about 49 m high; eight sides and eight minarets; a double dome about 200 tons in weight)",
+            "https://whc.unesco.org/en/list/1188 (the tomb of Oljaytu; a 50 m dome covered in turquoise tiles)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year; how much of each minaret was left; that the tiles had all gone"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "soltaniyeh-dome",
+            "phase": "new"
+          },
+          "caption": "blue again",
+          "top_m": 50.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dome_of_Soltaniyeh (built 1302 to 1312; about 49 m high; eight sides and eight minarets; a double dome about 200 tons in weight)",
+            "https://whc.unesco.org/en/list/1188 (the tomb of Oljaytu; a 50 m dome covered in turquoise tiles)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year, late in the long repairs that began in 1969; the minarets, drawn whole though most of them still end at the roof"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sheikh-safi-ardabil",
+      "outside_city": true,
+      "rank": 1523,
+      "group": "sheikh-safi-ardabil",
+      "name": "Shrine of Sheikh Safi, Ardabil",
+      "category": "religious sites",
+      "anchor": [
+        38.248402,
+        48.291357
+      ],
+      "yaw_deg": 343,
+      "footprint": {
+        "rect": [
+          86,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          38.248402,
+          48.291357
+        ],
+        "rect": [
+          100,
+          84
+        ],
+        "yaw_deg": 343,
+        "sources": [
+          "Builder's estimate: the shrine's own grounds"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1345,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sheikh-safi-ardabil",
+            "phase": "tower"
+          },
+          "caption": "somebody wrote one word all over a tower, thousands of times",
+          "top_m": 18.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sheikh_Safi_al-Din_Khānegāh_and_Shrine_Ensemble",
+            "https://whc.unesco.org/en/list/1345 (built from the early 16th to the late 18th century, round the tombs of the 14th)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the tower's place in the outline; the hall beside it; the pattern, simpler here"
+          ]
+        },
+        {
+          "from": 1526,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sheikh-safi-ardabil",
+            "phase": "shah"
+          },
+          "caption": "his great-great-great-grandson became a king, and lies next door",
+          "top_m": 18.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sheikh_Safi_al-Din_Khānegāh_and_Shrine_Ensemble",
+            "https://whc.unesco.org/en/list/1345 (built from the early 16th to the late 18th century, round the tombs of the 14th)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the small dome's size; the hall's front"
+          ]
+        },
+        {
+          "from": 1612,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sheikh-safi-ardabil",
+            "phase": "garden"
+          },
+          "caption": "a room full of holes, each one the shape of a pot from China",
+          "top_m": 18.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sheikh_Safi_al-Din_Khānegāh_and_Shrine_Ensemble",
+            "https://whc.unesco.org/en/list/1345 (built from the early 16th to the late 18th century, round the tombs of the 14th)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year the china came; the court's walls; the garden, much shorter here; the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tabriz-bazaar",
+      "outside_city": true,
+      "rank": 1524,
+      "group": "tabriz-bazaar",
+      "name": "Bazaar of Tabriz",
+      "category": "Historic buildings",
+      "anchor": [
+        38.0802,
+        46.295
+      ],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [
+          134,
+          102
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          38.0802,
+          46.295
+        ],
+        "rect": [
+          142,
+          110
+        ],
+        "yaw_deg": 80,
+        "sources": [
+          "Builder's estimate: the lanes round this part of the bazaar"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tabriz-bazaar",
+            "phase": "old"
+          },
+          "caption": "a whole town under one roof, and most of it is lunch",
+          "top_m": 9.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bazaar_of_Tabriz",
+            "https://whc.unesco.org/en/list/1346",
+            "Builder's estimates: the year; the plan, drawn as part of today's; the heights"
+          ]
+        },
+        {
+          "from": 1780,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "tabriz-bazaar",
+            "phase": "quake"
+          },
+          "caption": "the ground shook on a January night. So much brick",
+          "top_m": 7.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bazaar_of_Tabriz",
+            "https://whc.unesco.org/en/list/1346",
+            "Builder's estimates: what was left; the heights"
+          ]
+        },
+        {
+          "from": 1800,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "tabriz-bazaar",
+            "phase": "old"
+          },
+          "caption": "they put the roof back, and the smell of bread too",
+          "top_m": 9.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bazaar_of_Tabriz",
+            "https://whc.unesco.org/en/list/1346",
+            "Builder's estimates: the year; the plan, a simpler one; the heights"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tabriz-bazaar",
+            "phase": "carpets"
+          },
+          "caption": "warm, dark, and carpets to the ceiling. I live here now",
+          "top_m": 18.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bazaar_of_Tabriz",
+            "https://whc.unesco.org/en/list/1346",
+            "Builder's estimates: the year of the carpet sellers' hall, which isn't sure; its domes' number and size; the plan, a simpler one"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gonbad-e-qabus",
+      "outside_city": true,
+      "rank": 1525,
+      "group": "gonbad-e-qabus",
+      "name": "Gonbad-e Qabus",
+      "category": "religious sites",
+      "anchor": [
+        37.258093,
+        55.169013
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          86,
+          86
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          37.258093,
+          55.169013
+        ],
+        "rect": [
+          120,
+          120
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the park round the mound"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1006,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gonbad-e-qabus",
+            "phase": "new"
+          },
+          "caption": "a pencil for a giant, and there's a dead prince in it somewhere",
+          "top_m": 62.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gonbad-e_Qabus_(tower) (1006; ten flanges; about 53 m with its cone, on a mound; 9.67 m across inside)",
+            "https://whc.unesco.org/en/list/1398 (53 m high; the coffin of glass is only a legend)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the mound's shape; the writing, only bands here"
+          ]
+        },
+        {
+          "from": 1975,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gonbad-e-qabus",
+            "phase": "park"
+          },
+          "caption": "still sharp. They grew a town round it",
+          "top_m": 62.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gonbad-e_Qabus_(tower) (1006; ten flanges; about 53 m with its cone, on a mound; 9.67 m across inside)",
+            "https://whc.unesco.org/en/list/1398 (53 m high; the coffin of glass is only a legend)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the steps and trees of the park"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "golestan-palace",
+      "outside_city": true,
+      "rank": 1526,
+      "group": "golestan-palace",
+      "name": "Edifice of the Sun, Golestan Palace",
+      "category": "Historic buildings",
+      "anchor": [
+        35.679442,
+        51.421928
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          86,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          35.679442,
+          51.421928
+        ],
+        "rect": [
+          96,
+          70
+        ],
+        "yaw_deg": 180,
+        "sources": [
+          "Builder's estimate: the palace's own garden"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1867,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "golestan-palace",
+            "phase": "now"
+          },
+          "caption": "the shah saw a postcard and built one with more flowers on",
+          "top_m": 35.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shams-ol-Emareh (1865 to 1867; five floors, 35 m high; two towers and a clock)",
+            "https://whc.unesco.org/en/list/1422",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the front's windows and patterns; the wings' heights; the garden, a small part of the real one"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saint-thaddeus-monastery",
+      "outside_city": true,
+      "rank": 1527,
+      "group": "saint-thaddeus-monastery",
+      "name": "Monastery of Saint Thaddeus",
+      "category": "religious sites",
+      "anchor": [
+        39.092273,
+        44.544395
+      ],
+      "yaw_deg": 84,
+      "footprint": {
+        "rect": [
+          118,
+          74
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          39.092273,
+          44.544395
+        ],
+        "rect": [
+          190,
+          150
+        ],
+        "yaw_deg": 84,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the grass round the walls"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1329,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "saint-thaddeus-monastery",
+            "phase": "black"
+          },
+          "caption": "a small black church in the hills, put together again after a shake",
+          "top_m": 24.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monastery_of_Saint_Thaddeus (the earthquake of 1319, rebuilt by 1329; the white church of 1811 and later)",
+            "https://whc.unesco.org/en/list/1262",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the church's sizes; how much older wall stood beside it; the monks' rooms"
+          ]
+        },
+        {
+          "from": 1820,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "saint-thaddeus-monastery",
+            "phase": "white"
+          },
+          "caption": "then a white one, stuck on the front of the black one",
+          "top_m": 28.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monastery_of_Saint_Thaddeus (the earthquake of 1319, rebuilt by 1329; the white church of 1811 and later)",
+            "https://whc.unesco.org/en/list/1262",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year for all of it; the heights; the church's place inside the walls; the rooms along them"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deyr-e-gachin",
+      "outside_city": true,
+      "rank": 1528,
+      "group": "deyr-e-gachin",
+      "name": "Deyr-e Gachin",
+      "category": "Historic buildings",
+      "anchor": [
+        35.058267,
+        51.420178
+      ],
+      "yaw_deg": 121,
+      "footprint": {
+        "rect": [
+          120,
+          120
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          35.058267,
+          51.420178
+        ],
+        "rect": [
+          240,
+          240
+        ],
+        "yaw_deg": 121,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the desert round the inn, never ploughed"
+        ]
+      },
+      "stages": [
+        {
+          "from": 230,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "deyr-e-gachin",
+            "phase": "fort"
+          },
+          "caption": "four walls and a lot of nothing outside",
+          "top_m": 9.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Deyr-e_Gachin (a Sasanian fort, made into an inn under the Seljuks and mended under the Safavids and the Qajars; four corner towers, four iwans)",
+            "https://whc.unesco.org/en/list/1668",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the huts inside"
+          ]
+        },
+        {
+          "from": 1100,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "deyr-e-gachin",
+            "phase": "inn"
+          },
+          "caption": "camels at the back, people at the front, me everywhere",
+          "top_m": 10.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Deyr-e_Gachin (a Sasanian fort, made into an inn under the Seljuks and mended under the Safavids and the Qajars; four corner towers, four iwans)",
+            "https://whc.unesco.org/en/list/1668",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the number of rooms; the yard's platform"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "deyr-e-gachin",
+            "phase": "worn"
+          },
+          "caption": "the lorries go another way now",
+          "top_m": 8.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Deyr-e_Gachin (a Sasanian fort, made into an inn under the Seljuks and mended under the Safavids and the Qajars; four corner towers, four iwans)",
+            "https://whc.unesco.org/en/list/1668",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year; how worn it was"
+          ]
+        },
+        {
+          "from": 2004,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "deyr-e-gachin",
+            "phase": "inn"
+          },
+          "caption": "mended. No camels, but good crumbs",
+          "top_m": 10.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Deyr-e_Gachin (a Sasanian fort, made into an inn under the Seljuks and mended under the Safavids and the Qajars; four corner towers, four iwans)",
+            "https://whc.unesco.org/en/list/1668",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year of the repairs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maymand",
+      "outside_city": true,
+      "rank": 1529,
+      "group": "maymand",
+      "name": "Maymand",
+      "category": "Historic buildings",
+      "anchor": [
+        30.230557,
+        55.3765
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          126,
+          72
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 2282,
+        "shoulder_m": 14
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            320,
+            60,
+            2358.2,
+            350
+          ],
+          [
+            260,
+            340,
+            2360.5,
+            200
+          ],
+          [
+            380,
+            -240,
+            2299.8,
+            200
+          ],
+          [
+            120,
+            -60,
+            2314.2,
+            150
+          ],
+          [
+            180,
+            -260,
+            2288.5,
+            350
+          ],
+          [
+            280,
+            220,
+            2371.2,
+            110
+          ],
+          [
+            100,
+            180,
+            2323.8,
+            150
+          ],
+          [
+            -120,
+            -360,
+            2282.0,
+            270
+          ],
+          [
+            420,
+            -140,
+            2314.7,
+            110
+          ],
+          [
+            20,
+            540,
+            2322.6,
+            150
+          ],
+          [
+            100,
+            360,
+            2321.7,
+            110
+          ],
+          [
+            60,
+            100,
+            2316.1,
+            60
+          ],
+          [
+            -100,
+            480,
+            2324.3,
+            150
+          ],
+          [
+            60,
+            -160,
+            2298.9,
+            80
+          ],
+          [
+            260,
+            -160,
+            2309.4,
+            110
+          ],
+          [
+            -460,
+            -300,
+            2290.6,
+            110
+          ],
+          [
+            180,
+            240,
+            2344.0,
+            80
+          ],
+          [
+            240,
+            500,
+            2319.9,
+            80
+          ],
+          [
+            440,
+            340,
+            2305.2,
+            80
+          ],
+          [
+            -360,
+            -280,
+            2286.4,
+            150
+          ],
+          [
+            520,
+            -160,
+            2280.8,
+            80
+          ],
+          [
+            -60,
+            -120,
+            2282.0,
+            350
+          ],
+          [
+            140,
+            480,
+            2314.6,
+            150
+          ],
+          [
+            60,
+            40,
+            2306.2,
+            45
+          ],
+          [
+            260,
+            280,
+            2372.3,
+            60
+          ],
+          [
+            -340,
+            -440,
+            2275.9,
+            110
+          ],
+          [
+            20,
+            -100,
+            2292.5,
+            45
+          ],
+          [
+            320,
+            480,
+            2319.2,
+            60
+          ],
+          [
+            -360,
+            -60,
+            2296.3,
+            80
+          ],
+          [
+            160,
+            400,
+            2333.7,
+            60
+          ],
+          [
+            60,
+            -540,
+            2267.5,
+            110
+          ],
+          [
+            400,
+            420,
+            2309.8,
+            60
+          ],
+          [
+            -160,
+            360,
+            2314.9,
+            80
+          ],
+          [
+            100,
+            20,
+            2315.0,
+            45
+          ],
+          [
+            40,
+            80,
+            2313.5,
+            26
+          ],
+          [
+            500,
+            300,
+            2295.9,
+            60
+          ],
+          [
+            -560,
+            -60,
+            2306.0,
+            80
+          ],
+          [
+            380,
+            -420,
+            2266.5,
+            60
+          ],
+          [
+            0,
+            100,
+            2295.6,
+            34
+          ],
+          [
+            -520,
+            -240,
+            2292.3,
+            80
+          ],
+          [
+            400,
+            -80,
+            2329.7,
+            60
+          ],
+          [
+            -460,
+            -20,
+            2303.1,
+            80
+          ],
+          [
+            140,
+            340,
+            2332.9,
+            45
+          ],
+          [
+            160,
+            180,
+            2333.7,
+            45
+          ],
+          [
+            360,
+            -180,
+            2309.6,
+            60
+          ],
+          [
+            40,
+            -220,
+            2293.5,
+            45
+          ],
+          [
+            -320,
+            -120,
+            2289.6,
+            60
+          ],
+          [
+            140,
+            280,
+            2334.1,
+            34
+          ],
+          [
+            60,
+            -480,
+            2273.7,
+            80
+          ],
+          [
+            320,
+            140,
+            2360.2,
+            45
+          ],
+          [
+            40,
+            280,
+            2308.1,
+            60
+          ],
+          [
+            -440,
+            -400,
+            2278.9,
+            60
+          ],
+          [
+            520,
+            -240,
+            2270.2,
+            45
+          ],
+          [
+            60,
+            0,
+            2306.2,
+            34
+          ],
+          [
+            -560,
+            -140,
+            2299.2,
+            60
+          ],
+          [
+            40,
+            -80,
+            2299.8,
+            26
+          ],
+          [
+            120,
+            -160,
+            2297.2,
+            45
+          ],
+          [
+            360,
+            460,
+            2314.6,
+            45
+          ],
+          [
+            400,
+            360,
+            2315.0,
+            45
+          ],
+          [
+            480,
+            -220,
+            2287.5,
+            34
+          ],
+          [
+            440,
+            -400,
+            2259.2,
+            34
+          ],
+          [
+            100,
+            -200,
+            2295.4,
+            34
+          ],
+          [
+            -460,
+            -200,
+            2290.5,
+            110
+          ],
+          [
+            100,
+            280,
+            2317.0,
+            60
+          ],
+          [
+            560,
+            -220,
+            2259.5,
+            34
+          ],
+          [
+            180,
+            460,
+            2321.9,
+            34
+          ],
+          [
+            60,
+            60,
+            2309.2,
+            26
+          ],
+          [
+            0,
+            400,
+            2310.3,
+            45
+          ],
+          [
+            360,
+            -400,
+            2273.2,
+            34
+          ],
+          [
+            420,
+            300,
+            2311.0,
+            34
+          ],
+          [
+            60,
+            -120,
+            2299.0,
+            34
+          ],
+          [
+            300,
+            460,
+            2326.3,
+            34
+          ],
+          [
+            -280,
+            -520,
+            2269.1,
+            60
+          ],
+          [
+            300,
+            520,
+            2312.0,
+            34
+          ],
+          [
+            400,
+            -380,
+            2272.9,
+            34
+          ],
+          [
+            160,
+            360,
+            2337.9,
+            34
+          ],
+          [
+            520,
+            -100,
+            2286.7,
+            34
+          ],
+          [
+            100,
+            60,
+            2315.0,
+            34
+          ],
+          [
+            400,
+            -40,
+            2340.6,
+            34
+          ],
+          [
+            100,
+            -20,
+            2315.0,
+            26
+          ],
+          [
+            -20,
+            -80,
+            2285.6,
+            26
+          ],
+          [
+            300,
+            260,
+            2370.9,
+            26
+          ],
+          [
+            460,
+            400,
+            2296.8,
+            34
+          ],
+          [
+            340,
+            440,
+            2323.4,
+            34
+          ],
+          [
+            200,
+            220,
+            2348.4,
+            26
+          ],
+          [
+            140,
+            380,
+            2335.2,
+            26
+          ],
+          [
+            40,
+            -40,
+            2301.2,
+            26
+          ],
+          [
+            320,
+            180,
+            2363.2,
+            26
+          ],
+          [
+            200,
+            260,
+            2348.8,
+            26
+          ],
+          [
+            120,
+            260,
+            2326.1,
+            26
+          ],
+          [
+            40,
+            40,
+            2304.3,
+            26
+          ],
+          [
+            120,
+            300,
+            2324.1,
+            26
+          ],
+          [
+            120,
+            200,
+            2328.6,
+            26
+          ],
+          [
+            380,
+            420,
+            2315.4,
+            26
+          ],
+          [
+            -20,
+            -120,
+            2284.2,
+            26
+          ],
+          [
+            440,
+            -380,
+            2264.4,
+            26
+          ],
+          [
+            500,
+            -160,
+            2288.1,
+            26
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          30.230557,
+          55.3765
+        ],
+        "rect": [
+          190,
+          150
+        ],
+        "yaw_deg": 180,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the dry slopes of the valley"
+        ]
+      },
+      "stages": [
+        {
+          "from": 300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "maymand",
+            "phase": "lived"
+          },
+          "caption": "warm in winter: the whole house is one hole",
+          "top_m": 18.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Meymand,_Kerman (about 350 houses cut in the rock)",
+            "https://whc.unesco.org/en/list/1423",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the year, for the holes may be much older or younger; where each house is; the slope, steeper here"
+          ]
+        },
+        {
+          "from": 2015,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "maymand",
+            "phase": "lived"
+          },
+          "caption": "a hundred people left, and every one of them has a cave",
+          "top_m": 18.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Meymand,_Kerman (about 350 houses cut in the rock)",
+            "https://whc.unesco.org/en/list/1423",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: where each house is; the slope, steeper here"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gonabad-qanat",
+      "outside_city": true,
+      "rank": 1530,
+      "group": "gonabad-qanat",
+      "name": "Qasabeh Qanat, Gonabad",
+      "category": "Engineering",
+      "anchor": [
+        34.33577,
+        58.6966
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          44,
+          30
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "cut_m": 5,
+        "shoulder_m": 4,
+        "walled": true,
+        "halls_m": 215
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          34.33577,
+          58.6966
+        ],
+        "rect": [
+          90,
+          80
+        ],
+        "yaw_deg": 180,
+        "sources": [
+          "Builder's estimate: the open ground round the way down"
+        ]
+      },
+      "stages": [
+        {
+          "from": -500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gonabad-qanat",
+            "phase": "water"
+          },
+          "caption": "down the steps it's cool and dark, and there's a river nobody told the sun about",
+          "top_m": 6.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Qasabeh_qanat (dug between 700 and 500 BCE; 33 km long; 427 wells; the mother well more than 200 m deep)",
+            "https://whc.unesco.org/en/list/1506",
+            "Builder's estimates: the yard and the steps, moved here to a place where a fly can get in; the tunnel's width and height, more than the real ones; the wells' depth here"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gonabad-qanat",
+            "phase": "now"
+          },
+          "caption": "2,500 years, and nobody has had to pump it once",
+          "top_m": 7.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Qasabeh_qanat (dug between 700 and 500 BCE; 33 km long; 427 wells; the mother well more than 200 m deep)",
+            "https://whc.unesco.org/en/list/1506",
+            "Builder's estimates: the year; the yard and the steps; the tunnel's width and height, more than the real ones; the wells' depth here"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alamut-castle",
+      "outside_city": true,
+      "rank": 1531,
+      "group": "alamut-castle",
+      "name": "Alamut",
+      "category": "Historic buildings",
+      "anchor": [
+        36.444565,
+        50.586356
+      ],
+      "yaw_deg": 145,
+      "footprint": {
+        "rect": [
+          130,
+          34
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 2150,
+        "shoulder_m": 8
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            0,
+            -40,
+            2150.0,
+            150
+          ],
+          [
+            -80,
+            100,
+            2143.3,
+            110
+          ],
+          [
+            80,
+            -140,
+            2124.3,
+            110
+          ],
+          [
+            0,
+            320,
+            2162.1,
+            150
+          ],
+          [
+            -40,
+            20,
+            2147.1,
+            80
+          ],
+          [
+            120,
+            -220,
+            2101.0,
+            110
+          ],
+          [
+            40,
+            -80,
+            2145.2,
+            60
+          ],
+          [
+            -60,
+            480,
+            2166.7,
+            110
+          ],
+          [
+            120,
+            220,
+            2140.9,
+            60
+          ],
+          [
+            -60,
+            220,
+            2130.4,
+            80
+          ],
+          [
+            -100,
+            0,
+            2106.6,
+            45
+          ],
+          [
+            -20,
+            380,
+            2169.1,
+            80
+          ],
+          [
+            20,
+            -200,
+            2073.8,
+            60
+          ],
+          [
+            120,
+            -160,
+            2123.8,
+            60
+          ],
+          [
+            160,
+            -300,
+            2067.6,
+            60
+          ],
+          [
+            0,
+            -120,
+            2125.3,
+            34
+          ],
+          [
+            -60,
+            60,
+            2145.9,
+            45
+          ],
+          [
+            -120,
+            260,
+            2116.4,
+            60
+          ],
+          [
+            60,
+            -100,
+            2142.3,
+            34
+          ],
+          [
+            80,
+            260,
+            2143.7,
+            60
+          ],
+          [
+            -160,
+            540,
+            2147.6,
+            80
+          ],
+          [
+            0,
+            -160,
+            2092.6,
+            34
+          ],
+          [
+            20,
+            -100,
+            2142.9,
+            34
+          ],
+          [
+            -60,
+            560,
+            2158.8,
+            80
+          ],
+          [
+            40,
+            -20,
+            2143.9,
+            34
+          ],
+          [
+            20,
+            -260,
+            2044.4,
+            45
+          ],
+          [
+            160,
+            180,
+            2127.0,
+            34
+          ],
+          [
+            -120,
+            140,
+            2127.5,
+            34
+          ],
+          [
+            -20,
+            80,
+            2126.1,
+            26
+          ],
+          [
+            -120,
+            -40,
+            2075.4,
+            26
+          ],
+          [
+            -120,
+            20,
+            2093.5,
+            34
+          ],
+          [
+            180,
+            -280,
+            2074.0,
+            34
+          ],
+          [
+            -60,
+            160,
+            2125.9,
+            45
+          ],
+          [
+            -200,
+            460,
+            2135.4,
+            60
+          ],
+          [
+            -40,
+            -160,
+            2060.7,
+            34
+          ],
+          [
+            -80,
+            280,
+            2137.3,
+            34
+          ],
+          [
+            80,
+            200,
+            2122.3,
+            34
+          ],
+          [
+            -40,
+            440,
+            2168.5,
+            45
+          ],
+          [
+            120,
+            -320,
+            2047.7,
+            34
+          ],
+          [
+            20,
+            -60,
+            2149.3,
+            34
+          ],
+          [
+            20,
+            0,
+            2145.3,
+            26
+          ],
+          [
+            -40,
+            100,
+            2133.9,
+            26
+          ],
+          [
+            -140,
+            0,
+            2077.7,
+            26
+          ],
+          [
+            0,
+            360,
+            2175.6,
+            34
+          ],
+          [
+            40,
+            20,
+            2126.0,
+            26
+          ],
+          [
+            60,
+            300,
+            2154.7,
+            34
+          ],
+          [
+            140,
+            200,
+            2136.5,
+            34
+          ],
+          [
+            0,
+            -240,
+            2050.5,
+            26
+          ],
+          [
+            -160,
+            280,
+            2108.4,
+            34
+          ],
+          [
+            20,
+            60,
+            2109.1,
+            26
+          ],
+          [
+            -100,
+            40,
+            2114.8,
+            26
+          ],
+          [
+            40,
+            340,
+            2163.2,
+            34
+          ],
+          [
+            140,
+            -200,
+            2112.1,
+            26
+          ],
+          [
+            -120,
+            200,
+            2101.5,
+            45
+          ],
+          [
+            -40,
+            520,
+            2167.3,
+            34
+          ],
+          [
+            -160,
+            140,
+            2095.8,
+            26
+          ],
+          [
+            -100,
+            140,
+            2136.5,
+            26
+          ],
+          [
+            -20,
+            -140,
+            2090.9,
+            26
+          ],
+          [
+            -20,
+            0,
+            2148.9,
+            26
+          ],
+          [
+            20,
+            -160,
+            2097.8,
+            26
+          ],
+          [
+            40,
+            -240,
+            2058.7,
+            34
+          ],
+          [
+            -140,
+            420,
+            2132.2,
+            26
+          ],
+          [
+            80,
+            -100,
+            2133.1,
+            26
+          ],
+          [
+            -140,
+            -20,
+            2069.9,
+            26
+          ],
+          [
+            -160,
+            440,
+            2133.1,
+            34
+          ],
+          [
+            120,
+            180,
+            2124.8,
+            26
+          ],
+          [
+            160,
+            -260,
+            2081.9,
+            34
+          ],
+          [
+            180,
+            180,
+            2124.1,
+            26
+          ],
+          [
+            -220,
+            500,
+            2139.3,
+            45
+          ],
+          [
+            40,
+            -100,
+            2144.2,
+            26
+          ],
+          [
+            -120,
+            580,
+            2148.8,
+            45
+          ],
+          [
+            -60,
+            260,
+            2137.6,
+            34
+          ],
+          [
+            -140,
+            120,
+            2115.2,
+            26
+          ],
+          [
+            -80,
+            420,
+            2153.0,
+            26
+          ],
+          [
+            -120,
+            280,
+            2121.1,
+            26
+          ],
+          [
+            -80,
+            20,
+            2131.1,
+            26
+          ],
+          [
+            100,
+            -300,
+            2051.8,
+            26
+          ],
+          [
+            -140,
+            160,
+            2101.8,
+            26
+          ],
+          [
+            -160,
+            480,
+            2141.1,
+            34
+          ],
+          [
+            60,
+            -40,
+            2136.6,
+            26
+          ],
+          [
+            100,
+            240,
+            2146.2,
+            26
+          ],
+          [
+            100,
+            -140,
+            2128.4,
+            26
+          ],
+          [
+            120,
+            260,
+            2136.2,
+            26
+          ],
+          [
+            -40,
+            480,
+            2171.2,
+            26
+          ],
+          [
+            -120,
+            420,
+            2137.1,
+            26
+          ],
+          [
+            -20,
+            180,
+            2111.2,
+            26
+          ],
+          [
+            100,
+            180,
+            2120.7,
+            26
+          ],
+          [
+            120,
+            -100,
+            2104.9,
+            26
+          ],
+          [
+            -100,
+            120,
+            2140.6,
+            26
+          ],
+          [
+            -20,
+            -180,
+            2061.6,
+            26
+          ],
+          [
+            140,
+            -280,
+            2075.5,
+            26
+          ],
+          [
+            -80,
+            -40,
+            2113.9,
+            26
+          ],
+          [
+            0,
+            400,
+            2168.7,
+            26
+          ],
+          [
+            40,
+            380,
+            2157.9,
+            26
+          ],
+          [
+            140,
+            -140,
+            2120.5,
+            26
+          ],
+          [
+            -100,
+            400,
+            2134.0,
+            26
+          ],
+          [
+            60,
+            -300,
+            2032.3,
+            26
+          ],
+          [
+            20,
+            340,
+            2168.0,
+            26
+          ],
+          [
+            80,
+            -120,
+            2130.3,
+            26
+          ],
+          [
+            -100,
+            260,
+            2123.4,
+            26
+          ],
+          [
+            40,
+            -200,
+            2079.6,
+            26
+          ],
+          [
+            20,
+            -140,
+            2111.2,
+            26
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          36.444565,
+          50.586356
+        ],
+        "rect": [
+          230,
+          130
+        ],
+        "yaw_deg": 145,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the bare rock round the castle"
+        ]
+      },
+      "stages": [
+        {
+          "from": 860,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "alamut-castle",
+            "phase": "fort"
+          },
+          "caption": "only eagles, goats and flies can get up here",
+          "top_m": 18.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Alamut_Castle (built about 860; taken by Hassan-i Sabbah in 1090; given up and burned in 1256)",
+            "https://whc.unesco.org/en/list/1770",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the walls' line and height; the towers; the rooms"
+          ]
+        },
+        {
+          "from": 1090,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "alamut-castle",
+            "phase": "assassins"
+          },
+          "caption": "very quiet people, with knives and a very good library",
+          "top_m": 18.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Alamut_Castle (built about 860; taken by Hassan-i Sabbah in 1090; given up and burned in 1256)",
+            "https://whc.unesco.org/en/list/1770",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the walls' line and height; the towers; where the library was; the small dome"
+          ]
+        },
+        {
+          "from": 1256,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "alamut-castle",
+            "phase": "burnt"
+          },
+          "caption": "the Mongols came, and the books burned for a week",
+          "top_m": 11.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Alamut_Castle (built about 860; taken by Hassan-i Sabbah in 1090; given up and burned in 1256)",
+            "https://whc.unesco.org/en/list/1770",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: how much was left standing"
+          ]
+        },
+        {
+          "from": 2003,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "alamut-castle",
+            "phase": "dug"
+          },
+          "caption": "people with little brushes, looking for a page",
+          "top_m": 11.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Alamut_Castle (built about 860; taken by Hassan-i Sabbah in 1090; given up and burned in 1256)",
+            "https://whc.unesco.org/en/list/1770",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the walls dug out; the roof over them, simpler here"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hawraman-takht",
+      "outside_city": true,
+      "rank": 1532,
+      "group": "hawraman-takht",
+      "name": "Uraman Takht",
+      "category": "Historic buildings",
+      "anchor": [
+        35.253826,
+        46.263615
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          110,
+          70
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 1525,
+        "shoulder_m": 4
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            60,
+            -40,
+            1525.0,
+            350
+          ],
+          [
+            220,
+            340,
+            1590.3,
+            270
+          ],
+          [
+            -20,
+            120,
+            1580.8,
+            150
+          ],
+          [
+            -200,
+            320,
+            1626.6,
+            270
+          ],
+          [
+            380,
+            0,
+            1525.0,
+            270
+          ],
+          [
+            0,
+            440,
+            1574.8,
+            200
+          ],
+          [
+            300,
+            -240,
+            1525.0,
+            270
+          ],
+          [
+            -40,
+            -100,
+            1525.0,
+            350
+          ],
+          [
+            60,
+            120,
+            1580.8,
+            150
+          ],
+          [
+            360,
+            180,
+            1523.8,
+            200
+          ],
+          [
+            80,
+            -380,
+            1525.0,
+            270
+          ],
+          [
+            -80,
+            80,
+            1584.8,
+            110
+          ],
+          [
+            -380,
+            320,
+            1593.2,
+            150
+          ],
+          [
+            220,
+            100,
+            1525.0,
+            200
+          ],
+          [
+            80,
+            400,
+            1584.5,
+            110
+          ],
+          [
+            -160,
+            140,
+            1580.9,
+            80
+          ],
+          [
+            440,
+            340,
+            1454.8,
+            80
+          ],
+          [
+            520,
+            -180,
+            1448.1,
+            80
+          ],
+          [
+            520,
+            200,
+            1439.0,
+            80
+          ],
+          [
+            -300,
+            340,
+            1625.6,
+            80
+          ],
+          [
+            40,
+            60,
+            1578.5,
+            60
+          ],
+          [
+            100,
+            20,
+            1550.1,
+            45
+          ],
+          [
+            -100,
+            560,
+            1514.6,
+            80
+          ],
+          [
+            460,
+            -240,
+            1482.0,
+            80
+          ],
+          [
+            500,
+            280,
+            1430.4,
+            60
+          ],
+          [
+            0,
+            260,
+            1526.1,
+            270
+          ],
+          [
+            300,
+            -480,
+            1469.5,
+            80
+          ],
+          [
+            -20,
+            40,
+            1573.5,
+            80
+          ],
+          [
+            -220,
+            220,
+            1611.8,
+            60
+          ],
+          [
+            380,
+            -120,
+            1525.0,
+            80
+          ],
+          [
+            140,
+            380,
+            1593.7,
+            60
+          ],
+          [
+            540,
+            120,
+            1440.7,
+            60
+          ],
+          [
+            560,
+            -120,
+            1432.2,
+            60
+          ],
+          [
+            -360,
+            440,
+            1560.2,
+            60
+          ],
+          [
+            80,
+            40,
+            1566.4,
+            34
+          ],
+          [
+            -160,
+            540,
+            1518.1,
+            60
+          ],
+          [
+            -420,
+            220,
+            1570.7,
+            34
+          ],
+          [
+            -100,
+            0,
+            1540.8,
+            34
+          ],
+          [
+            -120,
+            -360,
+            1525.0,
+            200
+          ],
+          [
+            480,
+            -160,
+            1472.9,
+            45
+          ],
+          [
+            -220,
+            160,
+            1575.5,
+            45
+          ],
+          [
+            -140,
+            100,
+            1586.6,
+            34
+          ],
+          [
+            480,
+            240,
+            1452.5,
+            45
+          ],
+          [
+            440,
+            -200,
+            1496.0,
+            45
+          ],
+          [
+            400,
+            340,
+            1481.8,
+            45
+          ],
+          [
+            -240,
+            260,
+            1624.0,
+            45
+          ],
+          [
+            -180,
+            200,
+            1600.5,
+            45
+          ],
+          [
+            520,
+            -120,
+            1455.9,
+            45
+          ],
+          [
+            260,
+            -80,
+            1525.0,
+            200
+          ],
+          [
+            520,
+            -280,
+            1434.0,
+            45
+          ],
+          [
+            220,
+            -340,
+            1523.4,
+            80
+          ],
+          [
+            120,
+            580,
+            1457.1,
+            45
+          ],
+          [
+            280,
+            -440,
+            1484.8,
+            60
+          ],
+          [
+            -60,
+            540,
+            1531.6,
+            45
+          ],
+          [
+            20,
+            100,
+            1585.8,
+            34
+          ],
+          [
+            -360,
+            360,
+            1607.7,
+            45
+          ],
+          [
+            580,
+            160,
+            1409.2,
+            34
+          ],
+          [
+            -220,
+            120,
+            1552.1,
+            34
+          ],
+          [
+            -400,
+            240,
+            1581.1,
+            34
+          ],
+          [
+            -260,
+            300,
+            1629.6,
+            45
+          ],
+          [
+            120,
+            60,
+            1551.3,
+            45
+          ],
+          [
+            -220,
+            60,
+            1525.0,
+            350
+          ],
+          [
+            460,
+            280,
+            1452.0,
+            45
+          ],
+          [
+            540,
+            -240,
+            1427.4,
+            34
+          ],
+          [
+            420,
+            400,
+            1445.6,
+            34
+          ],
+          [
+            360,
+            -440,
+            1462.0,
+            60
+          ],
+          [
+            -340,
+            400,
+            1588.6,
+            45
+          ],
+          [
+            -60,
+            40,
+            1580.1,
+            26
+          ],
+          [
+            580,
+            80,
+            1419.9,
+            34
+          ],
+          [
+            480,
+            -320,
+            1447.8,
+            45
+          ],
+          [
+            -100,
+            520,
+            1531.6,
+            45
+          ],
+          [
+            80,
+            300,
+            1542.8,
+            34
+          ],
+          [
+            -80,
+            0,
+            1546.0,
+            26
+          ],
+          [
+            0,
+            80,
+            1583.5,
+            34
+          ],
+          [
+            60,
+            80,
+            1583.5,
+            26
+          ],
+          [
+            480,
+            -120,
+            1478.1,
+            45
+          ],
+          [
+            240,
+            -500,
+            1480.4,
+            60
+          ],
+          [
+            140,
+            20,
+            1536.5,
+            45
+          ],
+          [
+            500,
+            180,
+            1454.6,
+            34
+          ],
+          [
+            -420,
+            440,
+            1543.9,
+            34
+          ],
+          [
+            -40,
+            580,
+            1504.9,
+            34
+          ],
+          [
+            400,
+            380,
+            1470.1,
+            34
+          ],
+          [
+            500,
+            340,
+            1413.7,
+            34
+          ],
+          [
+            100,
+            -20,
+            1531.5,
+            26
+          ],
+          [
+            420,
+            -240,
+            1498.6,
+            45
+          ],
+          [
+            580,
+            -60,
+            1423.5,
+            34
+          ],
+          [
+            -320,
+            480,
+            1544.0,
+            34
+          ],
+          [
+            460,
+            400,
+            1417.8,
+            34
+          ],
+          [
+            -120,
+            120,
+            1584.9,
+            34
+          ],
+          [
+            180,
+            380,
+            1592.4,
+            34
+          ],
+          [
+            160,
+            560,
+            1455.4,
+            34
+          ],
+          [
+            -380,
+            400,
+            1579.4,
+            34
+          ],
+          [
+            -220,
+            560,
+            1509.3,
+            45
+          ],
+          [
+            180,
+            -260,
+            1525.0,
+            150
+          ],
+          [
+            -200,
+            260,
+            1624.2,
+            45
+          ],
+          [
+            60,
+            40,
+            1573.5,
+            26
+          ],
+          [
+            0,
+            400,
+            1581.5,
+            45
+          ],
+          [
+            400,
+            -200,
+            1510.0,
+            45
+          ],
+          [
+            540,
+            260,
+            1412.7,
+            34
+          ],
+          [
+            600,
+            120,
+            1401.9,
+            26
+          ],
+          [
+            -300,
+            260,
+            1600.9,
+            34
+          ],
+          [
+            540,
+            -80,
+            1447.7,
+            34
+          ],
+          [
+            340,
+            -420,
+            1473.2,
+            34
+          ],
+          [
+            80,
+            580,
+            1471.1,
+            34
+          ],
+          [
+            520,
+            100,
+            1455.5,
+            34
+          ],
+          [
+            -320,
+            440,
+            1566.2,
+            34
+          ],
+          [
+            260,
+            -420,
+            1494.7,
+            34
+          ],
+          [
+            140,
+            540,
+            1473.0,
+            34
+          ],
+          [
+            520,
+            140,
+            1449.9,
+            26
+          ],
+          [
+            -20,
+            280,
+            1536.8,
+            34
+          ],
+          [
+            240,
+            -460,
+            1489.5,
+            34
+          ],
+          [
+            20,
+            340,
+            1558.9,
+            26
+          ],
+          [
+            40,
+            100,
+            1585.8,
+            26
+          ],
+          [
+            -120,
+            -20,
+            1529.8,
+            26
+          ],
+          [
+            380,
+            100,
+            1525.0,
+            45
+          ],
+          [
+            120,
+            -20,
+            1529.8,
+            26
+          ],
+          [
+            440,
+            -160,
+            1493.1,
+            34
+          ],
+          [
+            600,
+            40,
+            1409.4,
+            34
+          ],
+          [
+            560,
+            60,
+            1434.7,
+            34
+          ],
+          [
+            -240,
+            180,
+            1585.5,
+            26
+          ],
+          [
+            -60,
+            60,
+            1586.3,
+            26
+          ],
+          [
+            380,
+            360,
+            1491.9,
+            26
+          ],
+          [
+            320,
+            -400,
+            1484.1,
+            34
+          ],
+          [
+            -300,
+            520,
+            1526.0,
+            34
+          ],
+          [
+            -140,
+            520,
+            1526.5,
+            34
+          ],
+          [
+            40,
+            320,
+            1544.5,
+            34
+          ],
+          [
+            180,
+            360,
+            1597.5,
+            26
+          ],
+          [
+            600,
+            -80,
+            1409.2,
+            26
+          ],
+          [
+            -60,
+            520,
+            1542.0,
+            26
+          ],
+          [
+            460,
+            -360,
+            1447.1,
+            34
+          ],
+          [
+            440,
+            -400,
+            1445.1,
+            34
+          ],
+          [
+            -360,
+            500,
+            1526.7,
+            26
+          ],
+          [
+            0,
+            360,
+            1567.0,
+            34
+          ],
+          [
+            -20,
+            560,
+            1517.2,
+            26
+          ],
+          [
+            600,
+            100,
+            1404.4,
+            26
+          ],
+          [
+            160,
+            100,
+            1532.7,
+            26
+          ],
+          [
+            -420,
+            260,
+            1579.8,
+            26
+          ],
+          [
+            440,
+            420,
+            1420.6,
+            26
+          ],
+          [
+            560,
+            -260,
+            1410.6,
+            26
+          ],
+          [
+            100,
+            560,
+            1473.8,
+            26
+          ],
+          [
+            100,
+            280,
+            1540.5,
+            26
+          ],
+          [
+            -420,
+            420,
+            1554.0,
+            26
+          ],
+          [
+            -440,
+            240,
+            1562.7,
+            26
+          ],
+          [
+            600,
+            140,
+            1399.1,
+            26
+          ],
+          [
+            460,
+            -140,
+            1486.1,
+            26
+          ],
+          [
+            -180,
+            220,
+            1609.2,
+            26
+          ],
+          [
+            -340,
+            360,
+            1615.1,
+            26
+          ],
+          [
+            -40,
+            40,
+            1578.6,
+            26
+          ],
+          [
+            580,
+            -220,
+            1405.3,
+            26
+          ],
+          [
+            460,
+            -320,
+            1458.0,
+            26
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          35.253826,
+          46.263615
+        ],
+        "rect": [
+          170,
+          130
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the mountain's side round the village"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hawraman-takht",
+            "phase": "old"
+          },
+          "caption": "walk out of your door and you're on somebody's roof",
+          "top_m": 47.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Uraman_Takht",
+            "https://whc.unesco.org/en/list/1647",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the year, for the village is much older; the houses' places, sizes and colours"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hawraman-takht",
+            "phase": "now"
+          },
+          "caption": "more roofs, more windows, same goats",
+          "top_m": 47.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Uraman_Takht",
+            "https://whc.unesco.org/en/list/1647",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the year; the houses' places, sizes and colours"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "veresk-bridge",
+      "outside_city": true,
+      "rank": 1533,
+      "group": "veresk-bridge",
+      "name": "Veresk Bridge",
+      "category": "Engineering",
+      "anchor": [
+        35.90319,
+        52.99047
+      ],
+      "yaw_deg": 37,
+      "footprint": {
+        "rect": [
+          114,
+          10
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 1810,
+        "shoulder_m": 0
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            -242,
+            77,
+            1863.6,
+            62
+          ],
+          [
+            -218,
+            59,
+            1880.2,
+            62
+          ],
+          [
+            -194,
+            41,
+            1896.0,
+            62
+          ],
+          [
+            -170,
+            23,
+            1911.1,
+            62
+          ],
+          [
+            -146,
+            5,
+            1925.4,
+            62
+          ],
+          [
+            -122,
+            -13,
+            1930.0,
+            62
+          ],
+          [
+            -98,
+            -31,
+            1930.0,
+            62
+          ],
+          [
+            -75,
+            -49,
+            1930.0,
+            62
+          ],
+          [
+            -51,
+            -67,
+            1930.0,
+            62
+          ],
+          [
+            -27,
+            -85,
+            1930.0,
+            62
+          ],
+          [
+            -3,
+            -103,
+            1930.0,
+            62
+          ],
+          [
+            21,
+            -121,
+            1930.0,
+            62
+          ],
+          [
+            45,
+            -139,
+            1926.5,
+            62
+          ],
+          [
+            69,
+            -157,
+            1916.7,
+            62
+          ],
+          [
+            93,
+            -175,
+            1907.8,
+            62
+          ],
+          [
+            117,
+            -193,
+            1899.6,
+            62
+          ],
+          [
+            141,
+            -212,
+            1892.1,
+            62
+          ],
+          [
+            -257,
+            33,
+            1879.8,
+            88
+          ],
+          [
+            -221,
+            6,
+            1905.5,
+            88
+          ],
+          [
+            -185,
+            -21,
+            1929.5,
+            88
+          ],
+          [
+            -149,
+            -48,
+            1942.0,
+            88
+          ],
+          [
+            -113,
+            -75,
+            1942.0,
+            88
+          ],
+          [
+            -77,
+            -102,
+            1942.0,
+            88
+          ],
+          [
+            -41,
+            -129,
+            1942.0,
+            88
+          ],
+          [
+            -5,
+            -156,
+            1942.0,
+            88
+          ],
+          [
+            31,
+            -183,
+            1932.6,
+            88
+          ],
+          [
+            67,
+            -211,
+            1917.1,
+            88
+          ],
+          [
+            103,
+            -238,
+            1903.5,
+            88
+          ],
+          [
+            -306,
+            -7,
+            1876.3,
+            125
+          ],
+          [
+            -242,
+            -55,
+            1923.5,
+            125
+          ],
+          [
+            -178,
+            -104,
+            1950.0,
+            125
+          ],
+          [
+            -114,
+            -152,
+            1950.0,
+            125
+          ],
+          [
+            -50,
+            -200,
+            1950.0,
+            125
+          ],
+          [
+            13,
+            -248,
+            1930.7,
+            125
+          ],
+          [
+            77,
+            -296,
+            1904.6,
+            125
+          ],
+          [
+            -363,
+            -83,
+            1855.8,
+            180
+          ],
+          [
+            -267,
+            -155,
+            1906.3,
+            180
+          ],
+          [
+            -172,
+            -228,
+            1912.6,
+            180
+          ],
+          [
+            -76,
+            -300,
+            1912.3,
+            180
+          ],
+          [
+            20,
+            -372,
+            1889.5,
+            180
+          ],
+          [
+            -141,
+            212,
+            1861.7,
+            62
+          ],
+          [
+            -117,
+            193,
+            1878.7,
+            62
+          ],
+          [
+            -93,
+            175,
+            1895.0,
+            62
+          ],
+          [
+            -69,
+            157,
+            1910.6,
+            62
+          ],
+          [
+            -45,
+            139,
+            1925.3,
+            62
+          ],
+          [
+            -21,
+            121,
+            1930.0,
+            62
+          ],
+          [
+            3,
+            103,
+            1930.0,
+            62
+          ],
+          [
+            27,
+            85,
+            1930.0,
+            62
+          ],
+          [
+            51,
+            67,
+            1930.0,
+            62
+          ],
+          [
+            75,
+            49,
+            1930.0,
+            62
+          ],
+          [
+            98,
+            31,
+            1930.0,
+            62
+          ],
+          [
+            122,
+            13,
+            1930.0,
+            62
+          ],
+          [
+            146,
+            -5,
+            1926.4,
+            62
+          ],
+          [
+            170,
+            -23,
+            1916.1,
+            62
+          ],
+          [
+            194,
+            -41,
+            1906.7,
+            62
+          ],
+          [
+            218,
+            -59,
+            1898.2,
+            62
+          ],
+          [
+            242,
+            -77,
+            1890.3,
+            62
+          ],
+          [
+            -103,
+            238,
+            1877.0,
+            88
+          ],
+          [
+            -67,
+            211,
+            1903.9,
+            88
+          ],
+          [
+            -31,
+            183,
+            1928.9,
+            88
+          ],
+          [
+            5,
+            156,
+            1942.0,
+            88
+          ],
+          [
+            41,
+            129,
+            1942.0,
+            88
+          ],
+          [
+            77,
+            102,
+            1942.0,
+            88
+          ],
+          [
+            113,
+            75,
+            1942.0,
+            88
+          ],
+          [
+            149,
+            48,
+            1942.0,
+            88
+          ],
+          [
+            185,
+            21,
+            1932.0,
+            88
+          ],
+          [
+            221,
+            -6,
+            1915.6,
+            88
+          ],
+          [
+            257,
+            -33,
+            1901.1,
+            88
+          ],
+          [
+            -77,
+            296,
+            1871.6,
+            125
+          ],
+          [
+            -13,
+            248,
+            1921.7,
+            125
+          ],
+          [
+            50,
+            200,
+            1950.0,
+            125
+          ],
+          [
+            114,
+            152,
+            1950.0,
+            125
+          ],
+          [
+            178,
+            104,
+            1950.0,
+            125
+          ],
+          [
+            242,
+            55,
+            1929.1,
+            125
+          ],
+          [
+            306,
+            7,
+            1900.4,
+            125
+          ],
+          [
+            -20,
+            372,
+            1845.9,
+            180
+          ],
+          [
+            76,
+            300,
+            1903.1,
+            180
+          ],
+          [
+            172,
+            228,
+            1909.6,
+            180
+          ],
+          [
+            267,
+            155,
+            1909.1,
+            180
+          ],
+          [
+            363,
+            83,
+            1878.1,
+            180
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          35.90319,
+          52.99047
+        ],
+        "rect": [
+          190,
+          120
+        ],
+        "yaw_deg": 37,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the sides of the gorge"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1936,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "veresk-bridge",
+            "phase": "new"
+          },
+          "caption": "one jump, no steel. The engineer's family had to stand under the first train",
+          "top_m": 111.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Veresk_Bridge (1934 to 1936; an arch of 66 m; 110 m over the valley; masonry without steel)",
+            "https://whc.unesco.org/en/list/1585",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the small arches; the slopes under it. The caption's story is a legend"
+          ]
+        }
+      ]
     }
   ]
 }
