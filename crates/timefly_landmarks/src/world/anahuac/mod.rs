@@ -49,7 +49,7 @@ const THORN: Colour = [140, 132, 88];
 
 impl Site<'_> {
     /// A flat face lying against a wall that looks along `out`, `u` along it and `y` up from `at`.
-    fn patch(&mut self, c: Colour, at: Vec3, out: Vec2, u: [f32; 2], y: [f32; 2]) {
+    pub(super) fn patch(&mut self, c: Colour, at: Vec3, out: Vec2, u: [f32; 2], y: [f32; 2]) {
         let along = point(out.perp(), 0.);
         let p = |i: usize, j: usize| at + along * u[i] + Vec3::Y * y[j];
         let quad = [p(0, 0), p(1, 0), p(1, 1), p(0, 1)];

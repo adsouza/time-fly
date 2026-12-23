@@ -1081,3 +1081,10 @@ of Xochicalco, Paquimé, Mitla, Yagul, the aqueduct of Padre Tembleque, the Purr
 Barragán's house and the distillery at Tequila. The models are in
 [`world/anahuac/`](../../crates/timefly_landmarks/src/world/anahuac/mod.rs). The Wixárika Route is left out: the
 people whose sacred way it is ask that visits to it be strictly regulated.
+
+**The Andes before the Inca (ranks 1347 to 1357)** is the twelfth group: Chavín de Huántar, the fort and the thirteen
+towers of Chankillo, the statues of San Agustín, the painted tombs of Tierradentro, the carved rock of Samaipata, a
+Chinchorro camp and cemetery at Arica, Gran Pajatén, the Pucará de Tilcara, the giant puyas of Huascarán and the
+petroglyphs of Pusharo in Manú. The models are in
+[`world/andes/`](../../crates/timefly_landmarks/src/world/andes/mod.rs), but for Pusharo, which is with the rock art.
+Chankillo's hills and Tilcara's are raised with `relief` knobs, as the game's own ground there is a smooth plain.

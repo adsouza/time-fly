@@ -974,3 +974,60 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The old works are one building round a yard. The factory behind is the survey's.
 * The field of agave lies in what is a garden today. The real fields are outside the town.
+
+### Chavín de Huántar (rank 1347)
+
+* The two courts were sunk into the ground. They are drawn at ground level inside raised rims.
+* The passage to the Lanzón is one straight corridor from the front. The real galleries turn, and there are over thirty.
+* The carved obelisk and the figures on the portal's columns are left out.
+
+### Chankillo Fort (rank 1348)
+
+* The gates in the walls are placed at the middle of each stretch. The real ones have bends and barred doors.
+* Which wall was painted which colour is a guess from traces of white, cream, yellow and ochre plaster.
+
+### Thirteen Towers of Chankillo (rank 1349)
+
+* The two places from which the sun was watched are left out.
+* The towers' heights fall evenly from 6 m to 2.4 m. The real ones vary.
+
+### San Agustín, Mesita B (rank 1350)
+
+* Three mounds stand for the park's many, and about a dozen loose statues for the more than 60 of this terrace.
+* The statues are one simple shape in several colours. Each real one is different.
+
+### Alto de Segovia, Tierradentro (rank 1351)
+
+* Models can't go below the ground, so the hilltop is drawn as a raised block with one tomb open inside it.
+* The stair is a ring of blocks. The real stairs are cut in spirals.
+
+### El Fuerte de Samaipata (rank 1352)
+
+* The carvings are a few channels, pools and seats out of hundreds.
+* The rock's top is drawn flat. The real one slopes and has several levels.
+
+### Chinchorro Cemetery, Arica (rank 1353)
+
+* The mummies are not shown. Low mounds of sand stand for the graves.
+* The camp is a guess. The year the museum opened was not found, only that the graves were found in 2004.
+* The cemetery at the Morro and the village at Camarones are left out.
+
+### Gran Pajatén (rank 1354)
+
+* Fourteen of the 26 buildings are drawn, on four even terraces.
+* The slate pictures are two figures and a zigzag. The real ones are more varied.
+
+### Pucará de Tilcara (rank 1355)
+
+* Only the middle of the town is drawn, on a levelled hilltop. The real one has 15 ha of houses down the slopes.
+* The town stands for the whole Quebrada de Humahuaca.
+
+### Giant Puyas of Huascarán (rank 1356)
+
+* One stage stands for ten thousand years, and the same plants are always in flower.
+* The grove stands for the park. The mountain itself is the game's own terrain.
+
+### Pusharo Petroglyphs, Manú (rank 1357)
+
+* The place comes from a travel map and the wall's bearing is a guess.
+* The carvings' year is not known. Estimates run from 2000 BCE to 1000 CE.

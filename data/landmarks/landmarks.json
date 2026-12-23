@@ -116682,6 +116682,2225 @@
           ]
         }
       ]
+    },
+    {
+      "id": "chavin-de-huantar",
+      "outside_city": true,
+      "rank": 1347,
+      "group": "chavin-de-huantar",
+      "name": "Chavín de Huántar",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -9.594193,
+        -77.177609
+      ],
+      "yaw_deg": 104,
+      "footprint": {
+        "rect": [
+          216,
+          146
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -9.59406,
+          -77.177609
+        ],
+        "rect": [
+          270,
+          210
+        ],
+        "yaw_deg": 104,
+        "sources": [
+          "Builder's estimate: the fenced site between the two rivers"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          -9.59406,
+          -77.177609
+        ],
+        "rect": [
+          240,
+          190
+        ],
+        "yaw_deg": 104,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -950,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chavin-de-huantar",
+            "phase": "old"
+          },
+          "caption": "a stone god in the dark, at the end of a narrow passage",
+          "top_m": 11.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chav%C3%ADn_de_Hu%C3%A1ntar (the old and new temples, the circular plaza, the Lanzón of 4.53 m, the tenon heads, the landslide of 1945)",
+            "https://revistas.pucp.edu.pe/ (Boletín de Arqueología PUCP, Kembel and Rick on Chavín: the Black and White building stage of 900 to 780 BCE and the Janabarriu village)",
+            "https://whc.unesco.org/en/list/330/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; every wall's height; the passage's length"
+          ]
+        },
+        {
+          "from": -750,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chavin-de-huantar",
+            "phase": "new"
+          },
+          "caption": "stone heads with cats' teeth, staring from the temple walls",
+          "top_m": 17.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chav%C3%ADn_de_Hu%C3%A1ntar (the old and new temples, the circular plaza, the Lanzón of 4.53 m, the tenon heads, the landslide of 1945)",
+            "https://revistas.pucp.edu.pe/ (Boletín de Arqueología PUCP, Kembel and Rick on Chavín: the Black and White building stage of 900 to 780 BCE and the Janabarriu village)",
+            "https://whc.unesco.org/en/list/330/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; the heads' number; the courts' depth, drawn as a raised rim"
+          ]
+        },
+        {
+          "from": -400,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chavin-de-huantar",
+            "phase": "village"
+          },
+          "caption": "huts built in the old temple's round court",
+          "top_m": 16.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chav%C3%ADn_de_Hu%C3%A1ntar (the old and new temples, the circular plaza, the Lanzón of 4.53 m, the tenon heads, the landslide of 1945)",
+            "https://revistas.pucp.edu.pe/ (Boletín de Arqueología PUCP, Kembel and Rick on Chavín: the Black and White building stage of 900 to 780 BCE and the Janabarriu village)",
+            "Builder's estimates: the year in a span; each hut's place"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "chavin-de-huantar",
+            "phase": "buried"
+          },
+          "caption": "temples under the mud of a landslide",
+          "top_m": 13.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chav%C3%ADn_de_Hu%C3%A1ntar (the old and new temples, the circular plaza, the Lanzón of 4.53 m, the tenon heads, the landslide of 1945)",
+            "Builder's estimates: how deep the mud lay"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "chavin-de-huantar",
+            "phase": "now"
+          },
+          "caption": "the mud dug away, and the stone god still in his place",
+          "top_m": 13.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chav%C3%ADn_de_Hu%C3%A1ntar (the old and new temples, the circular plaza, the Lanzón of 4.53 m, the tenon heads, the landslide of 1945)",
+            "https://whc.unesco.org/en/list/330/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span of works; every height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chankillo-fort",
+      "outside_city": true,
+      "rank": 1348,
+      "group": "chankillo-fort",
+      "name": "Chankillo Fort",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -9.556872,
+        -78.235961
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          244,
+          300
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 339,
+        "shoulder_m": 25
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            -120,
+            360,
+            252.8,
+            112
+          ],
+          [
+            0,
+            360,
+            250.4,
+            112
+          ],
+          [
+            120,
+            360,
+            232.1,
+            112
+          ],
+          [
+            -300,
+            300,
+            226.9,
+            112
+          ],
+          [
+            -180,
+            300,
+            274.3,
+            112
+          ],
+          [
+            -60,
+            300,
+            293.3,
+            112
+          ],
+          [
+            60,
+            300,
+            274.7,
+            112
+          ],
+          [
+            180,
+            300,
+            230.5,
+            112
+          ],
+          [
+            -240,
+            240,
+            276.0,
+            112
+          ],
+          [
+            -120,
+            240,
+            326.7,
+            112
+          ],
+          [
+            0,
+            240,
+            321.7,
+            112
+          ],
+          [
+            120,
+            240,
+            270.4,
+            112
+          ],
+          [
+            240,
+            240,
+            225.8,
+            112
+          ],
+          [
+            -300,
+            180,
+            269.4,
+            112
+          ],
+          [
+            -180,
+            180,
+            333.0,
+            112
+          ],
+          [
+            -60,
+            180,
+            339.0,
+            112
+          ],
+          [
+            60,
+            180,
+            309.0,
+            112
+          ],
+          [
+            180,
+            180,
+            266.1,
+            112
+          ],
+          [
+            -360,
+            120,
+            253.8,
+            112
+          ],
+          [
+            -240,
+            120,
+            320.8,
+            112
+          ],
+          [
+            -120,
+            120,
+            346.0,
+            112
+          ],
+          [
+            0,
+            120,
+            327.0,
+            112
+          ],
+          [
+            120,
+            120,
+            299.0,
+            112
+          ],
+          [
+            240,
+            120,
+            233.5,
+            112
+          ],
+          [
+            -300,
+            60,
+            295.8,
+            112
+          ],
+          [
+            -180,
+            60,
+            345.0,
+            112
+          ],
+          [
+            -60,
+            60,
+            339.0,
+            112
+          ],
+          [
+            60,
+            60,
+            322.0,
+            112
+          ],
+          [
+            180,
+            60,
+            265.0,
+            112
+          ],
+          [
+            300,
+            60,
+            217.6,
+            112
+          ],
+          [
+            -360,
+            0,
+            266.9,
+            112
+          ],
+          [
+            -240,
+            0,
+            338.2,
+            112
+          ],
+          [
+            -120,
+            0,
+            338.0,
+            112
+          ],
+          [
+            0,
+            0,
+            340.0,
+            112
+          ],
+          [
+            120,
+            0,
+            293.0,
+            112
+          ],
+          [
+            240,
+            0,
+            245.5,
+            112
+          ],
+          [
+            -300,
+            -60,
+            300.9,
+            112
+          ],
+          [
+            -180,
+            -60,
+            336.0,
+            112
+          ],
+          [
+            -60,
+            -60,
+            340.0,
+            112
+          ],
+          [
+            60,
+            -60,
+            319.0,
+            112
+          ],
+          [
+            180,
+            -60,
+            276.0,
+            112
+          ],
+          [
+            300,
+            -60,
+            219.4,
+            112
+          ],
+          [
+            -360,
+            -120,
+            260.4,
+            112
+          ],
+          [
+            -240,
+            -120,
+            310.7,
+            112
+          ],
+          [
+            -120,
+            -120,
+            336.0,
+            112
+          ],
+          [
+            0,
+            -120,
+            331.0,
+            112
+          ],
+          [
+            120,
+            -120,
+            289.0,
+            112
+          ],
+          [
+            240,
+            -120,
+            235.7,
+            112
+          ],
+          [
+            -300,
+            -180,
+            273.4,
+            112
+          ],
+          [
+            -180,
+            -180,
+            316.8,
+            112
+          ],
+          [
+            -60,
+            -180,
+            337.0,
+            112
+          ],
+          [
+            60,
+            -180,
+            300.0,
+            112
+          ],
+          [
+            180,
+            -180,
+            244.5,
+            112
+          ],
+          [
+            -240,
+            -240,
+            270.1,
+            112
+          ],
+          [
+            -120,
+            -240,
+            314.8,
+            112
+          ],
+          [
+            0,
+            -240,
+            311.5,
+            112
+          ],
+          [
+            120,
+            -240,
+            255.2,
+            112
+          ],
+          [
+            -300,
+            -300,
+            234.5,
+            112
+          ],
+          [
+            -180,
+            -300,
+            268.9,
+            112
+          ],
+          [
+            -60,
+            -300,
+            286.5,
+            112
+          ],
+          [
+            60,
+            -300,
+            262.8,
+            112
+          ],
+          [
+            180,
+            -300,
+            225.5,
+            112
+          ],
+          [
+            -120,
+            -360,
+            254.3,
+            112
+          ],
+          [
+            0,
+            -360,
+            256.2,
+            112
+          ],
+          [
+            120,
+            -360,
+            230.7,
+            112
+          ]
+        ],
+        "sources": [
+          "The Copernicus DEM GLO-30, sampled round the site and set on the game's own drawn plain, which is smooth at 1.85 km: the hill keeps its height over its foot, not its elevation."
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -9.556872,
+          -78.235962
+        ],
+        "rect": [
+          340,
+          390
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the bare hilltop round the fort, which is desert"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          -9.556872,
+          -78.235962
+        ],
+        "rect": [
+          300,
+          340
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chankillo-fort",
+            "phase": "whole"
+          },
+          "caption": "three rings of wall on a hilltop, painted cream and yellow",
+          "top_m": 9.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chankillo (built about 250 BCE; the fort's three walls; the thirteen towers, 2 to 6 m high, along a ridge)",
+            "https://whc.unesco.org/document/172302 (Peru's nomination of Chankillo: the walls' thickness and gates, the plaster's colours, the towers' stairs)",
+            "https://whc.unesco.org/en/list/1624/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: which wall took which colour; the rooms in the round towers"
+          ]
+        },
+        {
+          "from": -200,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "chankillo-fort",
+            "phase": "now"
+          },
+          "caption": "a broken fort in the desert, its doors still roofed with old wood",
+          "top_m": 6.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chankillo (built about 250 BCE; the fort's three walls; the thirteen towers, 2 to 6 m high, along a ridge)",
+            "https://whc.unesco.org/document/172302 (Peru's nomination of Chankillo: the walls' thickness and gates, the plaster's colours, the towers' stairs)",
+            "https://whc.unesco.org/en/list/1624/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year; how much of each wall stands"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chankillo-thirteen-towers",
+      "outside_city": true,
+      "rank": 1349,
+      "group": "chankillo-thirteen-towers",
+      "name": "Thirteen Towers of Chankillo",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -9.5602,
+        -78.2273
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          210,
+          42
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 204,
+        "shoulder_m": 0
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            0,
+            160,
+            208.0,
+            62
+          ],
+          [
+            -40,
+            120,
+            209.0,
+            62
+          ],
+          [
+            0,
+            120,
+            212.0,
+            62
+          ],
+          [
+            -40,
+            80,
+            212.0,
+            62
+          ],
+          [
+            0,
+            80,
+            216.0,
+            62
+          ],
+          [
+            40,
+            80,
+            209.0,
+            62
+          ],
+          [
+            -80,
+            40,
+            210.0,
+            62
+          ],
+          [
+            -40,
+            40,
+            216.0,
+            62
+          ],
+          [
+            0,
+            40,
+            220.0,
+            62
+          ],
+          [
+            40,
+            40,
+            213.0,
+            62
+          ],
+          [
+            -80,
+            0,
+            216.0,
+            62
+          ],
+          [
+            -40,
+            0,
+            224.0,
+            62
+          ],
+          [
+            0,
+            0,
+            228.0,
+            62
+          ],
+          [
+            40,
+            0,
+            220.0,
+            62
+          ],
+          [
+            80,
+            0,
+            215.0,
+            62
+          ],
+          [
+            -80,
+            -40,
+            217.0,
+            62
+          ],
+          [
+            -40,
+            -40,
+            227.0,
+            62
+          ],
+          [
+            0,
+            -40,
+            233.0,
+            62
+          ],
+          [
+            40,
+            -40,
+            225.0,
+            62
+          ],
+          [
+            80,
+            -40,
+            218.0,
+            62
+          ],
+          [
+            120,
+            -40,
+            209.0,
+            62
+          ],
+          [
+            -80,
+            -80,
+            219.0,
+            62
+          ],
+          [
+            -40,
+            -80,
+            231.0,
+            62
+          ],
+          [
+            0,
+            -80,
+            239.0,
+            62
+          ],
+          [
+            40,
+            -80,
+            229.0,
+            62
+          ],
+          [
+            80,
+            -80,
+            222.0,
+            62
+          ],
+          [
+            120,
+            -80,
+            211.0,
+            62
+          ],
+          [
+            -120,
+            -120,
+            216.0,
+            62
+          ],
+          [
+            -80,
+            -120,
+            226.0,
+            62
+          ],
+          [
+            -40,
+            -120,
+            240.0,
+            62
+          ],
+          [
+            0,
+            -120,
+            249.0,
+            62
+          ],
+          [
+            40,
+            -120,
+            238.0,
+            62
+          ],
+          [
+            80,
+            -120,
+            228.0,
+            62
+          ],
+          [
+            120,
+            -120,
+            212.0,
+            62
+          ],
+          [
+            -120,
+            -160,
+            217.0,
+            62
+          ],
+          [
+            -80,
+            -160,
+            229.0,
+            62
+          ],
+          [
+            -40,
+            -160,
+            244.0,
+            62
+          ],
+          [
+            0,
+            -160,
+            252.0,
+            62
+          ],
+          [
+            40,
+            -160,
+            241.0,
+            62
+          ],
+          [
+            80,
+            -160,
+            230.0,
+            62
+          ],
+          [
+            120,
+            -160,
+            212.0,
+            62
+          ],
+          [
+            -120,
+            -200,
+            220.0,
+            62
+          ],
+          [
+            -80,
+            -200,
+            232.0,
+            62
+          ],
+          [
+            -40,
+            -200,
+            246.0,
+            62
+          ],
+          [
+            0,
+            -200,
+            251.0,
+            62
+          ],
+          [
+            40,
+            -200,
+            240.0,
+            62
+          ],
+          [
+            80,
+            -200,
+            227.0,
+            62
+          ],
+          [
+            120,
+            -200,
+            211.0,
+            62
+          ],
+          [
+            -120,
+            -240,
+            221.4,
+            62
+          ],
+          [
+            -80,
+            -240,
+            234.0,
+            62
+          ],
+          [
+            -40,
+            -240,
+            245.0,
+            62
+          ],
+          [
+            0,
+            -240,
+            245.0,
+            62
+          ],
+          [
+            40,
+            -240,
+            234.0,
+            62
+          ],
+          [
+            80,
+            -240,
+            222.0,
+            62
+          ],
+          [
+            120,
+            -240,
+            211.7,
+            62
+          ],
+          [
+            -120,
+            -280,
+            218.8,
+            62
+          ],
+          [
+            -80,
+            -280,
+            224.5,
+            62
+          ],
+          [
+            -40,
+            -280,
+            231.3,
+            62
+          ],
+          [
+            0,
+            -280,
+            235.2,
+            62
+          ],
+          [
+            40,
+            -280,
+            224.3,
+            62
+          ],
+          [
+            80,
+            -280,
+            217.5,
+            62
+          ],
+          [
+            120,
+            -280,
+            211.2,
+            62
+          ]
+        ],
+        "sources": [
+          "The Copernicus DEM GLO-30, sampled round the site and set on the game's own drawn plain, which is smooth at 1.85 km: the hill keeps its height over its foot, not its elevation."
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -9.5602,
+          -78.2273
+        ],
+        "rect": [
+          330,
+          240
+        ],
+        "yaw_deg": 0,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the ridge under the towers, which is desert"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          -9.56047,
+          -78.2273
+        ],
+        "rect": [
+          320,
+          90
+        ],
+        "yaw_deg": 0,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chankillo-thirteen-towers",
+            "phase": "whole"
+          },
+          "caption": "thirteen towers that tell the day of the year by where the sun comes up",
+          "top_m": 43.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chankillo (built about 250 BCE; the fort's three walls; the thirteen towers, 2 to 6 m high, along a ridge)",
+            "https://whc.unesco.org/document/172302 (Peru's nomination of Chankillo: the walls' thickness and gates, the plaster's colours, the towers' stairs)",
+            "https://www3.astronomicalheritage.net/ (case study of the Chankillo solar observatory: the towers' sizes and spacing)",
+            "https://whc.unesco.org/en/list/1624/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: each tower's height and width"
+          ]
+        },
+        {
+          "from": -200,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "chankillo-thirteen-towers",
+            "phase": "now"
+          },
+          "caption": "stone teeth along a ridge, still keeping time with the sun",
+          "top_m": 42.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chankillo (built about 250 BCE; the fort's three walls; the thirteen towers, 2 to 6 m high, along a ridge)",
+            "https://www3.astronomicalheritage.net/ (case study of the Chankillo solar observatory: the towers' sizes and spacing)",
+            "https://whc.unesco.org/en/list/1624/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year; how much of each tower stands"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "san-agustin-mesita-b",
+      "outside_city": true,
+      "rank": 1350,
+      "group": "san-agustin-mesita-b",
+      "name": "San Agustín, Mesita B",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        1.884204,
+        -76.296034
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          110,
+          90
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          1.884205,
+          -76.296035
+        ],
+        "rect": [
+          150,
+          150
+        ],
+        "yaw_deg": 90,
+        "ground": "meadow",
+        "sources": [
+          "Builder's estimate: the mown grass round the three mounds"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          1.884205,
+          -76.296035
+        ],
+        "rect": [
+          120,
+          110
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 150,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "san-agustin-mesita-b",
+            "phase": "painted"
+          },
+          "caption": "bright stone guards with fangs, watching over the graves",
+          "top_m": 10.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/San_Agust%C3%ADn_Archaeological_Park (the statues of 1 to 900 CE; the mesitas; the park of 1935)",
+            "ICANH, the park's guide (Mesita B's three mounds, about 30 m across and 4 m high, and their painted statues)",
+            "https://whc.unesco.org/en/list/744/",
+            "Builder's estimates: the year in a span; each statue's place, size and colours"
+          ]
+        },
+        {
+          "from": 950,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "san-agustin-mesita-b",
+            "phase": "lost"
+          },
+          "caption": "stone faces lost among the trees",
+          "top_m": 10.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/San_Agust%C3%ADn_Archaeological_Park (the statues of 1 to 900 CE; the mesitas; the park of 1935)",
+            "Builder's estimates: the year; every tree"
+          ]
+        },
+        {
+          "from": 1935,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "san-agustin-mesita-b",
+            "phase": "park"
+          },
+          "caption": "grey stone guards, their paint washed off by the rain",
+          "top_m": 10.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/San_Agust%C3%ADn_Archaeological_Park (the statues of 1 to 900 CE; the mesitas; the park of 1935)",
+            "ICANH, the park's guide (Mesita B's three mounds, about 30 m across and 4 m high, and their painted statues)",
+            "https://whc.unesco.org/en/list/744/",
+            "Builder's estimates: the roofs; each statue's place"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tierradentro-segovia",
+      "outside_city": true,
+      "rank": 1351,
+      "group": "tierradentro-segovia",
+      "name": "Alto de Segovia, Tierradentro",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        2.573775,
+        -76.032595
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          80,
+          54
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          2.573775,
+          -76.032595
+        ],
+        "rect": [
+          150,
+          150
+        ],
+        "yaw_deg": 90,
+        "ground": "meadow",
+        "sources": [
+          "Builder's estimate: the grass over the tombs"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          2.573685,
+          -76.03264
+        ],
+        "rect": [
+          180,
+          130
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tierradentro-segovia",
+            "phase": "fresh"
+          },
+          "caption": "painted houses for the dead, cut deep under a hilltop",
+          "top_m": 11.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tierradentro (tombs of 600 to 900 CE, 2.5 to 12 m wide, with pillars and niches painted red and black on white)",
+            "ICANH, the park's guide (the 64 tombs of the Alto de Segovia, and the spiral stairs into them)",
+            "https://whc.unesco.org/en/list/743/",
+            "Builder's estimates: the year in a span; one tomb stands for many, in a hill drawn as a block with straight sides; the huts"
+          ]
+        },
+        {
+          "from": 950,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "tierradentro-segovia",
+            "phase": "lost"
+          },
+          "caption": "tombs forgotten under the bushes",
+          "top_m": 14.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tierradentro (tombs of 600 to 900 CE, 2.5 to 12 m wide, with pillars and niches painted red and black on white)",
+            "Builder's estimates: the year; every tree"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "tierradentro-segovia",
+            "phase": "park"
+          },
+          "caption": "winding steps down to rooms painted red and black",
+          "top_m": 10.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tierradentro (tombs of 600 to 900 CE, 2.5 to 12 m wide, with pillars and niches painted red and black on white)",
+            "ICANH, the park's guide (the 64 tombs of the Alto de Segovia, and the spiral stairs into them)",
+            "https://whc.unesco.org/en/list/743/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the tomb's plan and its patterns; the roofs' sizes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "samaipata-carved-rock",
+      "outside_city": true,
+      "rank": 1352,
+      "group": "samaipata-carved-rock",
+      "name": "El Fuerte de Samaipata",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -18.179305,
+        -63.819557
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          232,
+          272
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -18.179306,
+          -63.819557
+        ],
+        "rect": [
+          330,
+          340
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the fenced ridge, under grass and bushes"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          -18.179306,
+          -63.819557
+        ],
+        "rect": [
+          260,
+          290
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "samaipata-carved-rock",
+            "phase": "carved"
+          },
+          "caption": "a whole hilltop carved with snakes, cats and seats",
+          "top_m": 10.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fuerte_de_Samaipata (the rock carved by about 300 CE; the Inca town; the attacks of the 1520s; the Spanish house left in 1618)",
+            "https://whc.unesco.org/en/list/883/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; each carving's place; the huts"
+          ]
+        },
+        {
+          "from": 1480,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "samaipata-carved-rock",
+            "phase": "inca"
+          },
+          "caption": "an Inca town at the foot of the carved rock",
+          "top_m": 14.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fuerte_de_Samaipata (the rock carved by about 300 CE; the Inca town; the attacks of the 1520s; the Spanish house left in 1618)",
+            "https://whc.unesco.org/en/list/883/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; every height; the houses' roofs"
+          ]
+        },
+        {
+          "from": 1575,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "samaipata-carved-rock",
+            "phase": "spanish"
+          },
+          "caption": "a Spanish house among empty Inca walls",
+          "top_m": 10.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fuerte_de_Samaipata (the rock carved by about 300 CE; the Inca town; the attacks of the 1520s; the Spanish house left in 1618)",
+            "https://whc.unesco.org/en/list/883/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; how much stood"
+          ]
+        },
+        {
+          "from": 1618,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "samaipata-carved-rock",
+            "phase": "now"
+          },
+          "caption": "rain runs down the long carved channels, and no one is home",
+          "top_m": 10.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fuerte_de_Samaipata (the rock carved by about 300 CE; the Inca town; the attacks of the 1520s; the Spanish house left in 1618)",
+            "https://whc.unesco.org/en/list/883/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: each wall's height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chinchorro-colon-10",
+      "rank": 1353,
+      "group": "chinchorro-colon-10",
+      "name": "Chinchorro Cemetery, Arica",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -18.480741,
+        -70.321561
+      ],
+      "yaw_deg": 142,
+      "footprint": {
+        "rect": [
+          36,
+          14
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -5000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chinchorro-colon-10",
+            "phase": "camp"
+          },
+          "caption": "fishers who made mummies long before Egypt did",
+          "top_m": 2.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chinchorro_mummies (mummies made from about 5000 BCE)",
+            "https://whc.unesco.org/en/list/1634/ (the Chinchorro culture, from 5450 to 890 BCE)",
+            "https://whc.unesco.org/document/181015 (Chile's nomination: the cemetery at Colón 10 and its museum)",
+            "Builder's estimates: the year in a span; the camp: its huts, racks and nets; the graves' places"
+          ]
+        },
+        {
+          "from": -890,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "chinchorro-colon-10",
+            "phase": "none"
+          },
+          "caption": "graves asleep under the sand",
+          "sources": [
+            "https://whc.unesco.org/en/list/1634/ (the Chinchorro culture, from 5450 to 890 BCE)",
+            "https://whc.unesco.org/document/181015 (Chile's nomination: the cemetery at Colón 10 and its museum)",
+            "Builder's estimates: when the graves were forgotten: the end of the Chinchorro culture"
+          ]
+        },
+        {
+          "from": 2009,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chinchorro-colon-10",
+            "phase": "museum"
+          },
+          "caption": "a small museum, where a glass floor covers the graves",
+          "top_m": 5.8,
+          "sources": [
+            "https://www.atlasobscura.com/places/museo-de-sitio-in-situ-museum (Colón 10: 32 burials found under a house in 2004, kept where they lay under a glass floor)",
+            "https://whc.unesco.org/document/181015 (Chile's nomination: the cemetery at Colón 10 and its museum)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year it opened; the building's height and windows"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gran-pajaten",
+      "outside_city": true,
+      "rank": 1354,
+      "group": "gran-pajaten",
+      "name": "Gran Pajatén",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -7.649,
+        -77.418
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          118,
+          94
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -7.649,
+          -77.418
+        ],
+        "rect": [
+          220,
+          190
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the cloud forest round the terraces"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1350,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gran-pajaten",
+            "phase": "lived"
+          },
+          "caption": "round houses above the clouds, with stone birds on their walls",
+          "top_m": 20.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gran_Pajat%C3%A9n (26 round buildings on terraces, with slate mosaics; found in 1963, cleared in 1965 and 1966)",
+            "https://whc.unesco.org/en/list/548/",
+            "Builder's estimates: the year in a span; each house's place and size; the roofs"
+          ]
+        },
+        {
+          "from": 1560,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "gran-pajaten",
+            "phase": "lost"
+          },
+          "caption": "a town the forest has swallowed",
+          "top_m": 19.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gran_Pajat%C3%A9n (26 round buildings on terraces, with slate mosaics; found in 1963, cleared in 1965 and 1966)",
+            "https://whc.unesco.org/en/list/548/",
+            "Builder's estimates: the year; every tree"
+          ]
+        },
+        {
+          "from": 1966,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "gran-pajaten",
+            "phase": "now"
+          },
+          "caption": "round walls cut free of the forest, a long walk from any road",
+          "top_m": 14.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gran_Pajat%C3%A9n (26 round buildings on terraces, with slate mosaics; found in 1963, cleared in 1965 and 1966)",
+            "https://whc.unesco.org/en/list/548/",
+            "Builder's estimates: each house's place, size and pictures"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pucara-de-tilcara",
+      "outside_city": true,
+      "rank": 1355,
+      "group": "pucara-de-tilcara",
+      "name": "Pucará de Tilcara",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -23.5862,
+        -65.402637
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          158,
+          106
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 2604,
+        "shoulder_m": 20
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            0,
+            360,
+            2550.6,
+            112
+          ],
+          [
+            120,
+            360,
+            2550.7,
+            112
+          ],
+          [
+            -60,
+            300,
+            2552.4,
+            112
+          ],
+          [
+            60,
+            300,
+            2557.1,
+            112
+          ],
+          [
+            180,
+            300,
+            2555.7,
+            112
+          ],
+          [
+            -120,
+            240,
+            2552.1,
+            112
+          ],
+          [
+            0,
+            240,
+            2562.0,
+            112
+          ],
+          [
+            120,
+            240,
+            2563.7,
+            112
+          ],
+          [
+            240,
+            240,
+            2559.2,
+            112
+          ],
+          [
+            -180,
+            180,
+            2550.8,
+            112
+          ],
+          [
+            -60,
+            180,
+            2556.0,
+            112
+          ],
+          [
+            60,
+            180,
+            2566.0,
+            112
+          ],
+          [
+            180,
+            180,
+            2569.3,
+            112
+          ],
+          [
+            300,
+            180,
+            2560.3,
+            112
+          ],
+          [
+            -120,
+            120,
+            2558.0,
+            112
+          ],
+          [
+            0,
+            120,
+            2587.0,
+            112
+          ],
+          [
+            120,
+            120,
+            2593.0,
+            112
+          ],
+          [
+            240,
+            120,
+            2576.2,
+            112
+          ],
+          [
+            360,
+            120,
+            2553.3,
+            112
+          ],
+          [
+            -180,
+            60,
+            2575.0,
+            112
+          ],
+          [
+            -60,
+            60,
+            2603.0,
+            112
+          ],
+          [
+            60,
+            60,
+            2603.0,
+            112
+          ],
+          [
+            180,
+            60,
+            2596.0,
+            112
+          ],
+          [
+            300,
+            60,
+            2564.5,
+            112
+          ],
+          [
+            -240,
+            0,
+            2592.0,
+            112
+          ],
+          [
+            -120,
+            0,
+            2608.0,
+            112
+          ],
+          [
+            0,
+            0,
+            2606.0,
+            112
+          ],
+          [
+            120,
+            0,
+            2603.0,
+            112
+          ],
+          [
+            240,
+            0,
+            2585.0,
+            112
+          ],
+          [
+            360,
+            0,
+            2555.2,
+            112
+          ],
+          [
+            -300,
+            -60,
+            2557.7,
+            112
+          ],
+          [
+            -180,
+            -60,
+            2584.0,
+            112
+          ],
+          [
+            -60,
+            -60,
+            2606.0,
+            112
+          ],
+          [
+            60,
+            -60,
+            2602.0,
+            112
+          ],
+          [
+            180,
+            -60,
+            2594.0,
+            112
+          ],
+          [
+            300,
+            -60,
+            2562.4,
+            112
+          ],
+          [
+            -240,
+            -120,
+            2562.0,
+            112
+          ],
+          [
+            -120,
+            -120,
+            2580.0,
+            112
+          ],
+          [
+            0,
+            -120,
+            2595.0,
+            112
+          ],
+          [
+            120,
+            -120,
+            2595.0,
+            112
+          ],
+          [
+            240,
+            -120,
+            2562.8,
+            112
+          ],
+          [
+            360,
+            -120,
+            2551.2,
+            112
+          ],
+          [
+            -180,
+            -180,
+            2549.9,
+            112
+          ],
+          [
+            -60,
+            -180,
+            2564.0,
+            112
+          ],
+          [
+            60,
+            -180,
+            2574.0,
+            112
+          ],
+          [
+            180,
+            -180,
+            2560.6,
+            112
+          ],
+          [
+            300,
+            -180,
+            2552.0,
+            112
+          ],
+          [
+            -240,
+            -240,
+            2550.2,
+            112
+          ],
+          [
+            -120,
+            -240,
+            2556.6,
+            112
+          ],
+          [
+            0,
+            -240,
+            2553.0,
+            112
+          ],
+          [
+            120,
+            -240,
+            2553.9,
+            112
+          ],
+          [
+            240,
+            -240,
+            2551.6,
+            112
+          ],
+          [
+            -180,
+            -300,
+            2557.0,
+            112
+          ],
+          [
+            -60,
+            -300,
+            2570.5,
+            112
+          ],
+          [
+            60,
+            -300,
+            2557.7,
+            112
+          ],
+          [
+            180,
+            -300,
+            2550.0,
+            112
+          ],
+          [
+            -120,
+            -360,
+            2554.1,
+            112
+          ],
+          [
+            0,
+            -360,
+            2562.6,
+            112
+          ],
+          [
+            120,
+            -360,
+            2553.8,
+            112
+          ]
+        ],
+        "sources": [
+          "The Copernicus DEM GLO-30, sampled round the site and set on the game's own drawn plain, which is smooth at 1.85 km: the hill keeps its height over its foot, not its elevation."
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -23.5862,
+          -65.402637
+        ],
+        "rect": [
+          320,
+          250
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the hill of the old town, among cactuses"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          -23.5862,
+          -65.402696
+        ],
+        "rect": [
+          420,
+          320
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1150,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pucara-de-tilcara",
+            "phase": "town"
+          },
+          "caption": "a hill town with roofs of cactus wood and mud",
+          "top_m": 6.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pucar%C3%A1_de_Tilcara (a town of the 12th century on about 15 ha; the Inca took it late in the 15th; restored from 1948; the monument of 1935)",
+            "https://www.filo.uba.ar/ (the University of Buenos Aires on the Pucará: the quarters, the roofs of cactus wood and the corrals)",
+            "https://whc.unesco.org/en/list/1116/",
+            "Builder's estimates: the year in a span; the middle of the town only; each house's place"
+          ]
+        },
+        {
+          "from": 1480,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pucara-de-tilcara",
+            "phase": "inca"
+          },
+          "caption": "an Inca temple among the cactus-roofed houses",
+          "top_m": 6.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pucar%C3%A1_de_Tilcara (a town of the 12th century on about 15 ha; the Inca took it late in the 15th; restored from 1948; the monument of 1935)",
+            "https://www.filo.uba.ar/ (the University of Buenos Aires on the Pucará: the quarters, the roofs of cactus wood and the corrals)",
+            "https://whc.unesco.org/en/list/1116/",
+            "Builder's estimates: the year in a span; the temple's plan"
+          ]
+        },
+        {
+          "from": 1595,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "pucara-de-tilcara",
+            "phase": "ruined"
+          },
+          "caption": "tumbled walls with cactuses growing in the rooms",
+          "top_m": 6.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pucar%C3%A1_de_Tilcara (a town of the 12th century on about 15 ha; the Inca took it late in the 15th; restored from 1948; the monument of 1935)",
+            "https://whc.unesco.org/en/list/1116/",
+            "Builder's estimates: the year in a span"
+          ]
+        },
+        {
+          "from": 1948,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "pucara-de-tilcara",
+            "phase": "restored"
+          },
+          "caption": "a few houses roofed again, beside a pyramid that is not old at all",
+          "top_m": 8.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pucar%C3%A1_de_Tilcara (a town of the 12th century on about 15 ha; the Inca took it late in the 15th; restored from 1948; the monument of 1935)",
+            "https://www.filo.uba.ar/ (the University of Buenos Aires on the Pucará: the quarters, the roofs of cactus wood and the corrals)",
+            "https://whc.unesco.org/en/list/1116/",
+            "Builder's estimates: which houses were roofed; the monument's height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "huascaran-puyas",
+      "outside_city": true,
+      "rank": 1356,
+      "group": "huascaran-puyas",
+      "name": "Giant Puyas of Huascarán",
+      "category": "Natural wonders",
+      "anchor": [
+        -9.87998,
+        -77.26967
+      ],
+      "yaw_deg": 60,
+      "footprint": {
+        "rect": [
+          82,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -9.87998,
+          -77.26967
+        ],
+        "rect": [
+          220,
+          190
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the grove's slope, in a national park"
+        ]
+      },
+      "stages": [
+        {
+          "from": -8000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "huascaran-puyas",
+            "phase": "grove"
+          },
+          "caption": "plants that flower once, after waiting a hundred years",
+          "top_m": 10.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Puya_raimondii (up to 15 m high in flower; blooms once after 40 to 100 years)",
+            "https://whc.unesco.org/en/list/333/",
+            "Builder's estimates: the year, early after the ice; each plant's place and age"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pusharo-petroglyphs",
+      "outside_city": true,
+      "rank": 1357,
+      "group": "pusharo-petroglyphs",
+      "name": "Pusharo Petroglyphs, Manú",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -12.58469,
+        -71.48602
+      ],
+      "yaw_deg": 315,
+      "footprint": {
+        "rect": [
+          66,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -12.58469,
+          -71.48602
+        ],
+        "rect": [
+          140,
+          130
+        ],
+        "yaw_deg": 315,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the river bank and the rain forest over the wall"
+        ]
+      },
+      "stages": [
+        {
+          "from": 500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pusharo-petroglyphs",
+            "phase": "fresh"
+          },
+          "caption": "faces like hearts, cut into a cliff in the rain forest",
+          "top_m": 24.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pusharo (the petroglyphs on the Palotoa, seen in 1921: a face over 30 m long and 20 m high)",
+            "https://whc.unesco.org/en/list/402/",
+            "Builder's estimates: the year in a wide span; each figure's place; the wall's bearing"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pusharo-petroglyphs",
+            "phase": "worn"
+          },
+          "caption": "old carved faces that no one can read",
+          "top_m": 24.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pusharo (the petroglyphs on the Palotoa, seen in 1921: a face over 30 m long and 20 m high)",
+            "https://whc.unesco.org/en/list/402/",
+            "Builder's estimates: the year; how far they have faded"
+          ]
+        }
+      ]
     }
   ]
 }
