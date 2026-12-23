@@ -78,6 +78,7 @@ mod sistine;
 mod st_elijah;
 mod st_pancras;
 mod stations;
+mod stupas;
 mod suzhou;
 mod temples;
 #[cfg(test)]
@@ -344,6 +345,7 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| anahuac::build(s, id))
         .or_else(|| andes::build(s, id))
         .or_else(|| indus::build(s, id))
+        .or_else(|| stupas::build(s, id))
         .or_else(|| city::build(s, id))
 }
 

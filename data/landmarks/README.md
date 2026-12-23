@@ -1094,3 +1094,9 @@ the town of Sirkap at Taxila, Takht-i-Bahi, a tomb of Makli, the Alamgiri Gate a
 Sohail Gate of Rohtas Fort, the great mosques of Champaner and Ahmedabad and the stepwell Rani-ki-Vav. The models are in
 [`world/indus/`](../../crates/timefly_landmarks/src/world/indus/mod.rs). Dholavira's tanks and the stepwell go down into
 the ground: each stands in a walled cut (`cut_m`). Takht-i-Bahi's hill is raised with `relief` knobs.
+
+**Buddhist India and Nepal (ranks 1370 to 1379)** is the fourteenth group: the Great Stupa of Sanchi, the Mahabodhi
+Temple, Sarnath, Nalanda, the Ajanta Caves, Lumbini and Paharpur, and three later places in the same country: the
+Moidams of Charaideo, the glass hall of Santiniketan and the Sixty Dome Mosque. The models are in
+[`world/stupas/`](../../crates/timefly_landmarks/src/world/stupas/mod.rs). Ajanta's gorge stands in a walled cut
+(`cut_m`), and its larger caves are real rooms behind their doors.

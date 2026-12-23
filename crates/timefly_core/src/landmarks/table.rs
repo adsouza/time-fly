@@ -78,7 +78,8 @@ use std::sync::LazyLock;
 /// Mexico: 1337–1346.
 /// The Andes before the Inca: 1347–1357.
 /// The Indus and Gujarat: 1358–1369.
-pub const MAX_RANK: u32 = 1369;
+/// Buddhist India and Nepal: 1370–1379.
+pub const MAX_RANK: u32 = 1379;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

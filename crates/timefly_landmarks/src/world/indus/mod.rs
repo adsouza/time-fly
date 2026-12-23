@@ -95,14 +95,28 @@ fn round_holes([x, z, l, w]: [f32; 4], holes: &[[f32; 4]]) -> Vec<[f32; 4]> {
 
 impl Site<'_> {
     /// A slab over `at` with oblong holes through it.
-    fn slab_round(&mut self, c: Colour, at: [f32; 4], holes: &[[f32; 4]], lo: f32, hi: f32) {
+    pub(super) fn slab_round(
+        &mut self,
+        c: Colour,
+        at: [f32; 4],
+        holes: &[[f32; 4]],
+        lo: f32,
+        hi: f32,
+    ) {
         for cell in round_holes(at, holes) {
             self.block(c, cell, lo, hi);
         }
     }
 
     /// Upright teeth from `a` to `b` on a wall's top, each `size` wide, high and thick.
-    fn merlons(&mut self, c: Colour, [a, b]: [Vec2; 2], y: f32, gap: f32, size: [f32; 3]) {
+    pub(super) fn merlons(
+        &mut self,
+        c: Colour,
+        [a, b]: [Vec2; 2],
+        y: f32,
+        gap: f32,
+        size: [f32; 3],
+    ) {
         let way = (b - a).normalize();
         let long = a.distance(b);
         let n = ((long / gap) as usize).max(1);
@@ -118,7 +132,7 @@ impl Site<'_> {
     }
 
     /// A straight wall of any bearing.
-    fn strip(&mut self, c: Colour, [a, b]: [Vec2; 2], y: [f32; 2], thick: f32) {
+    pub(super) fn strip(&mut self, c: Colour, [a, b]: [Vec2; 2], y: [f32; 2], thick: f32) {
         let side = (b - a).normalize().perp() * 0.5 * thick;
         self.polygon(c, &[a + side, b + side, b - side, a - side], y[0], y[1]);
     }
@@ -145,7 +159,14 @@ impl Site<'_> {
     }
 
     /// Blocks of flat-roofed courtyard houses, one to each `gap` over `[x, z, l, w]`.
-    fn dwellings(&mut self, [x, z, l, w]: [f32; 4], lo: f32, gap: f32, h: f32, tones: [Colour; 2]) {
+    pub(super) fn dwellings(
+        &mut self,
+        [x, z, l, w]: [f32; 4],
+        lo: f32,
+        gap: f32,
+        h: f32,
+        tones: [Colour; 2],
+    ) {
         let (n, m) = (
             (l / gap).round().max(1.) as usize,
             (w / gap).round().max(1.) as usize,

@@ -120682,6 +120682,1166 @@
           ]
         }
       ]
+    },
+    {
+      "id": "sanchi-great-stupa",
+      "outside_city": true,
+      "rank": 1370,
+      "group": "sanchi-great-stupa",
+      "name": "Great Stupa of Sanchi",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        23.479405,
+        77.739799
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          116,
+          144
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          23.47976,
+          77.7398
+        ],
+        "rect": [
+          360,
+          360
+        ],
+        "yaw_deg": 90,
+        "ground": "meadow",
+        "sources": [
+          "Builder's estimate: the walled hilltop round the stupas"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          23.47976,
+          77.7398
+        ],
+        "rect": [
+          330,
+          360
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sanchi-great-stupa",
+            "phase": "first"
+          },
+          "caption": "a round hill of brick on a hilltop, made by an emperor who was sorry for his wars",
+          "top_m": 13.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sanchi (a brick stupa of the 3rd century BCE at the core; doubled in the 2nd; four gateways of the 1st century BCE; 16.46 m high and 36.6 m wide; restored between 1912 and 1919)",
+            "https://whc.unesco.org/en/list/524/",
+            "Builder's estimates: the year in a span; the first dome's height; its wooden fence"
+          ]
+        },
+        {
+          "from": -30,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sanchi-great-stupa",
+            "phase": "gates"
+          },
+          "caption": "a stone gate on each side, carved with elephants and trees",
+          "top_m": 21.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sanchi (a brick stupa of the 3rd century BCE at the core; doubled in the 2nd; four gateways of the 1st century BCE; 16.46 m high and 36.6 m wide; restored between 1912 and 1919)",
+            "https://whc.unesco.org/en/list/524/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span: the gates went up one after another; the dome's white coat"
+          ]
+        },
+        {
+          "from": 450,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sanchi-great-stupa",
+            "phase": "temples"
+          },
+          "caption": "a small stone temple beside the dome, one of the first of its kind",
+          "top_m": 21.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sanchi (a brick stupa of the 3rd century BCE at the core; doubled in the 2nd; four gateways of the 1st century BCE; 16.46 m high and 36.6 m wide; restored between 1912 and 1919)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; the monastery's height"
+          ]
+        },
+        {
+          "from": 1250,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "sanchi-great-stupa",
+            "phase": "lost"
+          },
+          "caption": "a green dome in the jungle, and nobody comes to pray",
+          "top_m": 18.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sanchi (a brick stupa of the 3rd century BCE at the core; doubled in the 2nd; four gateways of the 1st century BCE; 16.46 m high and 36.6 m wide; restored between 1912 and 1919)",
+            "Builder's estimates: the year in a span; which gates still stood in view; every bush"
+          ]
+        },
+        {
+          "from": 1919,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "sanchi-great-stupa",
+            "phase": "now"
+          },
+          "caption": "the old dome mended, stone by stone",
+          "top_m": 21.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sanchi (a brick stupa of the 3rd century BCE at the core; doubled in the 2nd; four gateways of the 1st century BCE; 16.46 m high and 36.6 m wide; restored between 1912 and 1919)",
+            "https://whc.unesco.org/en/list/524/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the monastery walls' heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bodh-gaya-mahabodhi",
+      "outside_city": true,
+      "rank": 1371,
+      "group": "bodh-gaya-mahabodhi",
+      "name": "Mahabodhi Temple, Bodh Gaya",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        24.695926,
+        84.99138
+      ],
+      "yaw_deg": 94.2,
+      "footprint": {
+        "rect": [
+          74,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          24.69593,
+          84.99138
+        ],
+        "rect": [
+          180,
+          160
+        ],
+        "yaw_deg": 94.2,
+        "sources": [
+          "Builder's estimate: the sunken temple court"
+        ]
+      },
+      "stages": [
+        {
+          "from": -250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bodh-gaya-mahabodhi",
+            "phase": "throne"
+          },
+          "caption": "a stone seat under a fig tree, where the Buddha sat and thought",
+          "top_m": 15.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mahabodhi_Temple (the diamond throne of about 250 BCE; the railing of about 150 BCE; the brick temple of 55 m, of the 5th or 6th century; restored in the 1880s; its top gilded in 2013)",
+            "https://whc.unesco.org/en/list/1056/",
+            "Builder's estimates: the year in a span; the wooden fence; the tree's size"
+          ]
+        },
+        {
+          "from": -150,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bodh-gaya-mahabodhi",
+            "phase": "shrine"
+          },
+          "caption": "an open gallery built round the tree itself",
+          "top_m": 15.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mahabodhi_Temple (the diamond throne of about 250 BCE; the railing of about 150 BCE; the brick temple of 55 m, of the 5th or 6th century; restored in the 1880s; its top gilded in 2013)",
+            "Builder's estimates: the year in a span; the gallery, drawn after old carvings of it"
+          ]
+        },
+        {
+          "from": 500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bodh-gaya-mahabodhi",
+            "phase": "temple"
+          },
+          "caption": "a tower of brick as tall as an eighteen-storey house, beside the tree",
+          "top_m": 55.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mahabodhi_Temple (the diamond throne of about 250 BCE; the railing of about 150 BCE; the brick temple of 55 m, of the 5th or 6th century; restored in the 1880s; its top gilded in 2013)",
+            "https://whc.unesco.org/en/list/1056/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; the plaster's colour; the small stupas"
+          ]
+        },
+        {
+          "from": 1250,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bodh-gaya-mahabodhi",
+            "phase": "ruin"
+          },
+          "caption": "the tower's top broken off, and rubble up to the door",
+          "top_m": 35.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mahabodhi_Temple (the diamond throne of about 250 BCE; the railing of about 150 BCE; the brick temple of 55 m, of the 5th or 6th century; restored in the 1880s; its top gilded in 2013)",
+            "Builder's estimates: the year in a slow change; how much had fallen"
+          ]
+        },
+        {
+          "from": 1884,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "bodh-gaya-mahabodhi",
+            "phase": "now"
+          },
+          "caption": "the tower whole again, with four small ones at its corners",
+          "top_m": 55.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mahabodhi_Temple (the diamond throne of about 250 BCE; the railing of about 150 BCE; the brick temple of 55 m, of the 5th or 6th century; restored in the 1880s; its top gilded in 2013)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span of repairs; the small stupas"
+          ]
+        },
+        {
+          "from": 2013,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bodh-gaya-mahabodhi",
+            "phase": "gilt"
+          },
+          "caption": "a tip of real gold on the tower, over a grandchild of the Buddha's own tree",
+          "top_m": 55.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mahabodhi_Temple (the diamond throne of about 250 BCE; the railing of about 150 BCE; the brick temple of 55 m, of the 5th or 6th century; restored in the 1880s; its top gilded in 2013)",
+            "https://whc.unesco.org/en/list/1056/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the small stupas"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sarnath-dhamek",
+      "outside_city": true,
+      "rank": 1372,
+      "group": "sarnath-dhamek",
+      "name": "Dhamek Stupa, Sarnath",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        25.380934,
+        83.023761
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          200,
+          120
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          25.38093,
+          83.02376
+        ],
+        "rect": [
+          250,
+          250
+        ],
+        "yaw_deg": 90,
+        "ground": "meadow",
+        "sources": [
+          "Builder's estimate: the fenced ruins and their lawns"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          25.38093,
+          83.02376
+        ],
+        "rect": [
+          240,
+          170
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sarnath-dhamek",
+            "phase": "ashoka"
+          },
+          "caption": "a shining pillar with four lions on top, in a park full of deer",
+          "top_m": 16.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sarnath (Ashoka's pillar and stupas; the Dharmarajika stupa taken down for its bricks in 1794; dug from 1904)",
+            "Builder's estimates: the year in a span; the first stupa's size and place; every tree"
+          ]
+        },
+        {
+          "from": 500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sarnath-dhamek",
+            "phase": "great"
+          },
+          "caption": "a stone drum carved with flowers, and a tower for the monks to pray in",
+          "top_m": 46.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dhamek_Stupa (28 m wide and 43.6 m high with its foundations; rebuilt about 500; Sarnath sacked at the end of the 12th century)",
+            "https://en.wikipedia.org/wiki/Sarnath (Ashoka's pillar and stupas; the Dharmarajika stupa taken down for its bricks in 1794; dug from 1904)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; the great shrine's height and place; the monasteries' heights; the dome over the drum"
+          ]
+        },
+        {
+          "from": 1194,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "sarnath-dhamek",
+            "phase": "burnt"
+          },
+          "caption": "roofless halls among the trees, and one great drum too thick to knock down",
+          "top_m": 34.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dhamek_Stupa (28 m wide and 43.6 m high with its foundations; rebuilt about 500; Sarnath sacked at the end of the 12th century)",
+            "https://en.wikipedia.org/wiki/Sarnath (Ashoka's pillar and stupas; the Dharmarajika stupa taken down for its bricks in 1794; dug from 1904)",
+            "Builder's estimates: the year, about 1194; each wall's height"
+          ]
+        },
+        {
+          "from": 1794,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sarnath-dhamek",
+            "phase": "stripped"
+          },
+          "caption": "one stupa carted away for its bricks, and the deer park quiet",
+          "top_m": 34.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dhamek_Stupa (28 m wide and 43.6 m high with its foundations; rebuilt about 500; Sarnath sacked at the end of the 12th century)",
+            "https://en.wikipedia.org/wiki/Sarnath (Ashoka's pillar and stupas; the Dharmarajika stupa taken down for its bricks in 1794; dug from 1904)",
+            "Builder's estimates: each wall's height; the ring's place"
+          ]
+        },
+        {
+          "from": 1905,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "sarnath-dhamek",
+            "phase": "dug"
+          },
+          "caption": "the pillar's stump found, with its lions lying beside it",
+          "top_m": 33.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dhamek_Stupa (28 m wide and 43.6 m high with its foundations; rebuilt about 500; Sarnath sacked at the end of the 12th century)",
+            "https://en.wikipedia.org/wiki/Sarnath (Ashoka's pillar and stupas; the Dharmarajika stupa taken down for its bricks in 1794; dug from 1904)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: each wall's height; the ring's place"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nalanda",
+      "outside_city": true,
+      "rank": 1373,
+      "group": "nalanda",
+      "name": "Nalanda",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        25.137087,
+        85.442948
+      ],
+      "yaw_deg": 97.3,
+      "footprint": {
+        "rect": [
+          240,
+          560
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          25.13709,
+          85.44295
+        ],
+        "rect": [
+          330,
+          640
+        ],
+        "yaw_deg": 97.3,
+        "sources": [
+          "Builder's estimate: the fenced ruins"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          25.13709,
+          85.443049
+        ],
+        "rect": [
+          320,
+          620
+        ],
+        "yaw_deg": 97.3,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 427,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nalanda",
+            "phase": "first"
+          },
+          "caption": "a school for monks, with a room for each and a yard to talk in",
+          "top_m": 22.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nalanda_mahavihara (founded in the 5th century, a great school to about 1200; eight monasteries and the temples facing them; Temple 3 built over seven times; dug from 1915 to 1937)",
+            "https://whc.unesco.org/en/list/1502/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a reign; which halls came first; every height"
+          ]
+        },
+        {
+          "from": 630,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nalanda",
+            "phase": "great"
+          },
+          "caption": "thousands of students, from as far away as China and Korea",
+          "top_m": 41.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nalanda_mahavihara (founded in the 5th century, a great school to about 1200; eight monasteries and the temples facing them; Temple 3 built over seven times; dug from 1915 to 1937)",
+            "https://whc.unesco.org/en/list/1502/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; every height; the towers' shapes; the plaster's colour"
+          ]
+        },
+        {
+          "from": 1200,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "nalanda",
+            "phase": "burnt"
+          },
+          "caption": "black walls, and a great library gone up in smoke",
+          "top_m": 21.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nalanda_mahavihara (founded in the 5th century, a great school to about 1200; eight monasteries and the temples facing them; Temple 3 built over seven times; dug from 1915 to 1937)",
+            "Builder's estimates: the year, about 1200; each wall's height; how it was burnt is told by later writers"
+          ]
+        },
+        {
+          "from": 1300,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "nalanda",
+            "phase": "lost"
+          },
+          "caption": "a row of grassy hills, with a great school asleep inside",
+          "top_m": 18.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nalanda_mahavihara (founded in the 5th century, a great school to about 1200; eight monasteries and the temples facing them; Temple 3 built over seven times; dug from 1915 to 1937)",
+            "Builder's estimates: the year in a span; each hill's shape"
+          ]
+        },
+        {
+          "from": 1937,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "nalanda",
+            "phase": "dug"
+          },
+          "caption": "room after little room, dug out in a long straight row",
+          "top_m": 21.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nalanda_mahavihara (founded in the 5th century, a great school to about 1200; eight monasteries and the temples facing them; Temple 3 built over seven times; dug from 1915 to 1937)",
+            "https://whc.unesco.org/en/list/1502/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: each wall's height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ajanta-caves",
+      "outside_city": true,
+      "rank": 1374,
+      "group": "ajanta-caves",
+      "name": "Ajanta Caves",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        20.552635,
+        75.701019
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          482,
+          298
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12,
+        "cut_m": 50,
+        "walled": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          20.55263,
+          75.70102
+        ],
+        "rect": [
+          900,
+          700
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the gorge and the dry hills round it, which bear no fields"
+        ]
+      },
+      "stages": [
+        {
+          "from": -100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ajanta-caves",
+            "phase": "first"
+          },
+          "caption": "a prayer hall cut into the cliff, with stone ribs like a wooden roof",
+          "top_m": 52.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ajanta_Caves (the old caves of the 2nd and 1st centuries BCE; the later ones of about 480; found by a British officer on 28 April 1819)",
+            "https://ignca.gov.in/ (the caves of Ajanta, each one's plan and size)",
+            "Builder's estimates: the year in a span; the cliff's shape, simplified; the caves' places along it"
+          ]
+        },
+        {
+          "from": 480,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ajanta-caves",
+            "phase": "painted"
+          },
+          "caption": "painted halls cut into the rock, bright as a story book",
+          "top_m": 52.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ajanta_Caves (the old caves of the 2nd and 1st centuries BCE; the later ones of about 480; found by a British officer on 28 April 1819)",
+            "https://ignca.gov.in/ (the caves of Ajanta, each one's plan and size)",
+            "https://whc.unesco.org/en/list/242/",
+            "Contains modified Copernicus Sentinel data 2025 (the places, from a Sentinel-2 picture)",
+            "Builder's estimates: the year in a span; the cliff's shape, simplified; which caves can be entered; the smaller caves' insides"
+          ]
+        },
+        {
+          "from": 750,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ajanta-caves",
+            "phase": "lost"
+          },
+          "caption": "bushes over the doors, and bats in the painted dark",
+          "top_m": 52.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ajanta_Caves (the old caves of the 2nd and 1st centuries BCE; the later ones of about 480; found by a British officer on 28 April 1819)",
+            "Builder's estimates: the year in a span; every bush"
+          ]
+        },
+        {
+          "from": 1819,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "ajanta-caves",
+            "phase": "now"
+          },
+          "caption": "found by a hunter, with the paint still on the walls",
+          "top_m": 52.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ajanta_Caves (the old caves of the 2nd and 1st centuries BCE; the later ones of about 480; found by a British officer on 28 April 1819)",
+            "https://ignca.gov.in/ (the caves of Ajanta, each one's plan and size)",
+            "https://whc.unesco.org/en/list/242/",
+            "Contains modified Copernicus Sentinel data 2025 (the places, from a Sentinel-2 picture)",
+            "Builder's estimates: the cliff's shape, simplified; which caves can be entered; the smaller caves' insides; the lookout"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lumbini-maya-devi",
+      "outside_city": true,
+      "rank": 1375,
+      "group": "lumbini-maya-devi",
+      "name": "Maya Devi Temple, Lumbini",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        27.469531,
+        83.275821
+      ],
+      "yaw_deg": 95.8,
+      "footprint": {
+        "rect": [
+          84,
+          100
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          27.46953,
+          83.27582
+        ],
+        "rect": [
+          260,
+          260
+        ],
+        "yaw_deg": 95.8,
+        "ground": "meadow",
+        "sources": [
+          "Builder's estimate: the sacred garden's lawns"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          27.46953,
+          83.27582
+        ],
+        "rect": [
+          130,
+          130
+        ],
+        "yaw_deg": 95.8,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -550,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lumbini-maya-devi",
+            "phase": "timber"
+          },
+          "caption": "a tree with a fence round it, for a baby born underneath",
+          "top_m": 10.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Maya_Devi_Temple,_Lumbini (a timber shrine round a tree of about 550 BCE, dug in 2013; brick temples over it; the shelter of 2003)",
+            "Builder's estimates: the year in a span; the fence's size: only post holes were found"
+          ]
+        },
+        {
+          "from": -249,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lumbini-maya-devi",
+            "phase": "pillar"
+          },
+          "caption": "a pillar to say an emperor came here himself, to honour the Buddha's birthplace",
+          "top_m": 12.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lumbini (Ashoka's pillar of 249 BCE, found again in 1896)",
+            "https://en.wikipedia.org/wiki/Maya_Devi_Temple,_Lumbini (a timber shrine round a tree of about 550 BCE, dug in 2013; brick temples over it; the shelter of 2003)",
+            "https://whc.unesco.org/en/list/666/",
+            "Builder's estimates: the horse on the pillar's top; the brick shrine's size; the pillar's and pool's places"
+          ]
+        },
+        {
+          "from": 1400,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "lumbini-maya-devi",
+            "phase": "lost"
+          },
+          "caption": "a small hill in the forest, and a broken pillar with its name forgotten",
+          "top_m": 10.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lumbini (Ashoka's pillar of 249 BCE, found again in 1896)",
+            "Builder's estimates: the year in a span; every tree"
+          ]
+        },
+        {
+          "from": 1939,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "lumbini-maya-devi",
+            "phase": "found"
+          },
+          "caption": "a white shrine on the old bricks, and the pool dug square",
+          "top_m": 8.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lumbini (Ashoka's pillar of 249 BCE, found again in 1896)",
+            "https://en.wikipedia.org/wiki/Maya_Devi_Temple,_Lumbini (a timber shrine round a tree of about 550 BCE, dug in 2013; brick temples over it; the shelter of 2003)",
+            "Builder's estimates: the shrine's height; the pillar's and pool's places; each wall's height"
+          ]
+        },
+        {
+          "from": 2003,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lumbini-maya-devi",
+            "phase": "now"
+          },
+          "caption": "a white house built to keep the rain off the oldest bricks",
+          "top_m": 15.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Maya_Devi_Temple,_Lumbini (a timber shrine round a tree of about 550 BCE, dug in 2013; brick temples over it; the shelter of 2003)",
+            "https://whc.unesco.org/en/list/666/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height; the pillar's and pool's places; the small stupas'"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paharpur-somapura",
+      "outside_city": true,
+      "rank": 1376,
+      "group": "paharpur-somapura",
+      "name": "Somapura Mahavihara, Paharpur",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        25.03119,
+        88.976969
+      ],
+      "yaw_deg": 96,
+      "footprint": {
+        "rect": [
+          276,
+          276
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          25.03119,
+          88.97697
+        ],
+        "rect": [
+          330,
+          330
+        ],
+        "yaw_deg": 96,
+        "ground": "meadow",
+        "sources": [
+          "Builder's estimate: the fenced ruins"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          25.03119,
+          88.97697
+        ],
+        "rect": [
+          310,
+          310
+        ],
+        "yaw_deg": 96,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paharpur-somapura",
+            "phase": "great"
+          },
+          "caption": "a hundred and seventy-seven little rooms round a temple like a mountain",
+          "top_m": 48.0,
+          "sources": [
+            "https://en.banglapedia.org/index.php/Paharpur (177 cells in a square of 274 m; the cross-shaped temple of 108 by 96 m in three terraces, still 21 m high; dug from 1923 to 1934)",
+            "https://whc.unesco.org/en/list/322/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a reign; everything above the second terrace: nobody knows how the temple was topped"
+          ]
+        },
+        {
+          "from": 1200,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "paharpur-somapura",
+            "phase": "lost"
+          },
+          "caption": "a hill in flat rice fields, and nobody remembers why",
+          "top_m": 23.0,
+          "sources": [
+            "https://en.banglapedia.org/index.php/Paharpur (177 cells in a square of 274 m; the cross-shaped temple of 108 by 96 m in three terraces, still 21 m high; dug from 1923 to 1934)",
+            "Builder's estimates: the year in a span; the hill's shape; every tree"
+          ]
+        },
+        {
+          "from": 1934,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "paharpur-somapura",
+            "phase": "dug"
+          },
+          "caption": "clay animals marching round the foot of the walls",
+          "top_m": 21.0,
+          "sources": [
+            "https://en.banglapedia.org/index.php/Paharpur (177 cells in a square of 274 m; the cross-shaped temple of 108 by 96 m in three terraces, still 21 m high; dug from 1923 to 1934)",
+            "https://whc.unesco.org/en/list/322/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: each wall's height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "charaideo-moidams",
+      "outside_city": true,
+      "rank": 1377,
+      "group": "charaideo-moidams",
+      "name": "Moidams of Charaideo",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        26.93664,
+        94.877738
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          164,
+          190
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          26.93664,
+          94.87774
+        ],
+        "rect": [
+          300,
+          300
+        ],
+        "yaw_deg": 90,
+        "ground": "meadow",
+        "sources": [
+          "Builder's estimate: the mown ground round the mounds"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "charaideo-moidams",
+            "phase": "early"
+          },
+          "caption": "kings asleep under round green hills",
+          "top_m": 16.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Moidam (burial mounds of the Ahom kings: a vault, a hill of earth, an eight-sided wall and an open pavilion on top)",
+            "https://whc.unesco.org/en/list/1711/",
+            "Builder's estimates: the year in a span; which hills came first; each one's size and place"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "charaideo-moidams",
+            "phase": "great"
+          },
+          "caption": "bigger hills for later kings, each with a little house on top",
+          "top_m": 22.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Moidam (burial mounds of the Ahom kings: a vault, a hill of earth, an eight-sided wall and an open pavilion on top)",
+            "https://whc.unesco.org/en/list/1711/",
+            "Contains modified Copernicus Sentinel data 2025 (the places, from a Sentinel-2 picture)",
+            "Builder's estimates: the year in a span; each hill's size; three of the five places"
+          ]
+        },
+        {
+          "from": 1840,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "charaideo-moidams",
+            "phase": "grown"
+          },
+          "caption": "trees on the kings' hills, and holes where robbers dug",
+          "top_m": 19.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Moidam (burial mounds of the Ahom kings: a vault, a hill of earth, an eight-sided wall and an open pavilion on top)",
+            "Builder's estimates: the year in a span; every tree and hole"
+          ]
+        },
+        {
+          "from": 2002,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "charaideo-moidams",
+            "phase": "now"
+          },
+          "caption": "one hill opened, with a door into its round brick room",
+          "top_m": 22.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Moidam (burial mounds of the Ahom kings: a vault, a hill of earth, an eight-sided wall and an open pavilion on top)",
+            "https://asiguwahaticircle.gov.in/excavation6.html (Archaeological Survey of India: Mound 2 dug between 2000 and 2002, a brick vault with an arched door on the west)",
+            "Contains modified Copernicus Sentinel data 2025 (the places, from a Sentinel-2 picture)",
+            "https://whc.unesco.org/en/list/1711/",
+            "Builder's estimates: each hill's size; three of the five places"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "santiniketan-glass-hall",
+      "outside_city": true,
+      "rank": 1378,
+      "group": "santiniketan-glass-hall",
+      "name": "Glass Hall, Santiniketan",
+      "category": "Historic buildings",
+      "anchor": [
+        23.681562,
+        87.686163
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          76,
+          138
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1863,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "santiniketan-glass-hall",
+            "phase": "house"
+          },
+          "caption": "a house on an empty red plain, beside two shady trees",
+          "top_m": 10.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Santiniketan (Debendranath Tagore's house of 1863 and the glass prayer hall of 1891)",
+            "https://whc.unesco.org/en/list/1375/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: its height; the trees"
+          ]
+        },
+        {
+          "from": 1891,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "santiniketan-glass-hall",
+            "phase": "hall"
+          },
+          "caption": "a prayer hall of coloured glass, that lights up like a lantern",
+          "top_m": 14.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Santiniketan (Debendranath Tagore's house of 1863 and the glass prayer hall of 1891)",
+            "https://www.acsforum.org/ (Sinha on the Upasana Griha: a hall of 60 by 30 feet, cast iron, coloured glass and a tiled roof, open on every side)",
+            "https://whc.unesco.org/en/list/1375/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: its height; the order of the colours; the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bagerhat-sixty-dome",
+      "outside_city": true,
+      "rank": 1379,
+      "group": "bagerhat-sixty-dome",
+      "name": "Sixty Dome Mosque, Bagerhat",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        22.674501,
+        89.741821
+      ],
+      "yaw_deg": 95.7,
+      "footprint": {
+        "rect": [
+          64,
+          82
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          22.6745,
+          89.74182
+        ],
+        "rect": [
+          150,
+          150
+        ],
+        "yaw_deg": 95.7,
+        "ground": "meadow",
+        "sources": [
+          "Builder's estimate: the mosque's walled garden"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1459,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bagerhat-sixty-dome",
+            "phase": "new"
+          },
+          "caption": "called sixty domes, but there are really eighty-one: count them",
+          "top_m": 12.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sixty_Dome_Mosque (built for Khan Jahan Ali by 1459: 77 domes and four more on the towers, 60 pillars, 11 doors on the east)",
+            "https://whc.unesco.org/en/list/321/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; every height"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bagerhat-sixty-dome",
+            "phase": "lost"
+          },
+          "caption": "trees growing out of the domes",
+          "top_m": 12.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sixty_Dome_Mosque (built for Khan Jahan Ali by 1459: 77 domes and four more on the towers, 60 pillars, 11 doors on the east)",
+            "Builder's estimates: the year in a span; which domes fell; every tree"
+          ]
+        },
+        {
+          "from": 1929,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "bagerhat-sixty-dome",
+            "phase": "now"
+          },
+          "caption": "the domes mended, and a forest of pillars inside",
+          "top_m": 12.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sixty_Dome_Mosque (built for Khan Jahan Ali by 1459: 77 domes and four more on the towers, 60 pillars, 11 doors on the east)",
+            "https://whc.unesco.org/en/list/321/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span of repairs; every height"
+          ]
+        }
+      ]
     }
   ]
 }
