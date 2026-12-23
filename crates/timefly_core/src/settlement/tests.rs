@@ -3963,8 +3963,9 @@ fn modern_town_civic_places_worship_stations_and_water_towers() {
         .collect::<Vec<_>>();
     assert!(delhi.contains(&Design::Shikhara));
 
-    // Before 1700: no modern town civic restyling.
-    assert!(check(40.73, -73.96, 1650, Tier::Town, 150, 1).is_empty());
+    // Before 1700: town houses, but no modern town civic restyling.
+    let early = check(40.73, -73.96, 1650, Tier::Town, 150, 1);
+    assert!(early.iter().all(|&d| europe::town_house(d.form())));
 }
 
 #[test]
@@ -4433,6 +4434,7 @@ fn garden_suburbs_keep_a_few_yard_trees_and_no_wild_cover() {
         station: None,
         water_tower: false,
         homesteads: false,
+        town: None,
     };
     let basis = g.spec.frame().basis();
     let count = |lanes: Surface| {
@@ -4750,8 +4752,10 @@ fn a_recorded_city_is_drawn_as_its_districts() {
     let laid: Vec<Layout> = districts.iter().map(|s| layout(s)).collect();
     let houses: usize = laid.iter().map(|l| l.buildings.len()).sum();
     let need = fp.people / fabric::PEOPLE_PER_HOUSE;
+    // Its terraces stand unbroken, with mews behind them, so there are more buildings than its
+    // people need for houses.
     assert!(
-        (0.6 * need..1.3 * need).contains(&(houses as f64)),
+        (0.6 * need..1.7 * need).contains(&(houses as f64)),
         "{houses} houses for {need}"
     );
     // The middle band: a box per street block, a few dozen a district, far fewer than houses.
@@ -5171,6 +5175,7 @@ fn a_bazaar_citys_districts_raise_their_own_temples_alone() {
         station: None,
         water_tower: false,
         homesteads: false,
+        town: None,
     };
     let mut site = a_site(Tier::Town, 5, 0, false);
     site.style = Style::TempleTown;
@@ -5233,6 +5238,7 @@ fn a_ringed_citys_temple_district_alone_raises_the_vimana_and_gopuram() {
         station: None,
         water_tower: false,
         homesteads: false,
+        town: None,
     };
     let mut site = a_site(Tier::Town, 5, 0, false);
     site.style = Style::TempleTown;
@@ -6193,6 +6199,7 @@ fn partial_district_emits_only_built_cell_runs() {
         station: None,
         water_tower: false,
         homesteads: false,
+        town: None,
     };
     let mut site = a_site(Tier::Town, 5, 0, false);
     site.style = Style::Modern;

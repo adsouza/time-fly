@@ -668,6 +668,32 @@ fn caps_rank_again_only_when_the_tiles_or_the_camera_change() {
 }
 
 #[test]
+fn a_street_block_is_drawn_in_full_only_near_the_camera() {
+    use super::pools::{SLOT_KEEP_M, SettlementAssets, StreetBlock};
+    use super::tiles::STREET_BLOCK_DETAIL_M;
+    let grid = plain();
+    let mut app = app(unbounded());
+    look_from(&mut app, &grid, 0.0, 0.0);
+    app.update();
+    let skyline = super::meshes::Skyline::Low;
+    let [near, distant] =
+        app.world().resource::<SettlementAssets>().street_blocks[skyline as usize].clone();
+    let x = STREET_BLOCK_DETAIL_M + 20.0;
+    let block = StreetBlock::new(skyline, Vec3::new(x, 110.0, 0.0));
+    let block = app.world_mut().spawn((block, Mesh3d(distant.clone()))).id();
+    let mut from = |camera_x: f32| {
+        look_from(&mut app, &grid, f64::from(camera_x), 0.0);
+        app.update();
+        app.world().get::<Mesh3d>(block).expect("a mesh").0.clone()
+    };
+    assert_eq!(from(0.0), distant);
+    assert_eq!(from(100.0), near);
+    // It keeps its detail a little past the range it gained it at.
+    assert_eq!(from(20.0 - 0.5 * SLOT_KEEP_M), near);
+    assert_eq!(from(-2.0 * SLOT_KEEP_M), distant);
+}
+
+#[test]
 fn leaving_the_region_despawns_every_building() {
     let grid = plain();
     let mut app = app(unbounded());
@@ -1436,8 +1462,9 @@ fn regional_mesh_and_finish_indices_round_trip() {
         for climate in Climate::ALL {
             assert_eq!(family.mesh(design.form(), climate), mesh);
         }
-        let finish = Finish::of(design);
-        assert_eq!(Finish::ALL[finish as usize], finish);
+        if let Some(finish) = Finish::of(design) {
+            assert_eq!(Finish::ALL[finish as usize], finish);
+        }
     }
 }
 

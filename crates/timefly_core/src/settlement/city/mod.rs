@@ -44,8 +44,8 @@ pub use building_uses::BuildingUse;
 pub use civic::Ground as CivicGround;
 pub use fabric::District as FabricDistrict;
 pub use fabric::{
-    BlockSurvey, DISTRICT_CELLS, STATIONS_FROM_CE, SiteBazaar, StreetBlock, Surface, grain,
-    on_ground, site_bazaars, temples_held,
+    BlockSurvey, DISTRICT_CELLS, Grain, STATIONS_FROM_CE, SiteBazaar, StreetBlock, Surface, grain,
+    on_ground, site_bazaars, site_grain, temples_held,
 };
 pub(in crate::settlement) use fabric::{has_historic_quarter_at, layout_with_brownstones};
 pub use footprint::{CELL_M, CITY_CLEARANCE_M, density_per_ha, lay};

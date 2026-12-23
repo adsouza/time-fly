@@ -163,6 +163,18 @@ pub const KIT_FAMILIES: &[(&str, &str)] = &[
         "Ottoman timber-framed upper storeys (ahşap) under tile",
     ),
     ("european-timber", "Temperate European timber and thatch"),
+    (
+        "georgian-brick",
+        "Brick terraces of Britain and its settlers",
+    ),
+    (
+        "canal-brick",
+        "Gabled brick of the Low Countries and the Baltic",
+    ),
+    (
+        "european-town",
+        "European town houses of stone, render and timber",
+    ),
     ("egyptian-mud-brick", "Egyptian riverside mud brick"),
     ("chinese-earth-timber", "Chinese rammed earth and timber"),
     ("african-round-house", "Sub-Saharan thatch round houses"),
@@ -376,8 +388,19 @@ pub fn shipped_profiles() -> &'static [RegionProfile] {
 /// coverage row of the smallest region holding the centre of the site's
 /// [`STYLE_CELL_DEG`](super::styles::STYLE_CELL_DEG) cell (or, off a simplified shore, its
 /// coarser cell's, or the nearest settled region's: `styles::style_regions`) that has one for
-/// its band; camps where no region does.
+/// its band; camps where no region does. From 1500 the towns of Europe and its settlers' lands
+/// build their own houses ([`super::europe`]).
 pub fn family_at(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'static str {
+    let row = regional_family(geo, age, tier, style);
+    if matches!(tier, Tier::MarketTown | Tier::Town) {
+        super::europe::family_for(row, geo, age, style)
+    } else {
+        row
+    }
+}
+
+/// [`family_at`] before Europe's towns take their own houses' ([`super::europe`]).
+fn regional_family(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'static str {
     if tier == Tier::Camp {
         let row = row_family(geo, age);
         if MODERN_VILLAGE_ROWS.contains(&row) && age.0 <= MODERN_VILLAGES_FROM {
@@ -2855,7 +2878,11 @@ mod tests {
         // A modern town builds modern blocks; its villages keep the band's family until 1950,
         // then build modern houses where that family is timber and thatch (Natick, today:
         // suburban houses), but not where rural building kept its own (the Nile delta).
-        assert_eq!(at(51.5, -0.1, -1900.0, Tier::Town, Style::Modern), "modern");
+        assert_eq!(at(35.7, 51.4, -1900.0, Tier::Town, Style::Modern), "modern");
+        assert_eq!(
+            at(51.5, -0.1, -1900.0, Tier::Town, Style::Modern),
+            "georgian-brick"
+        );
         assert_eq!(at(51.5, -0.1, -2000.0, Tier::Town, Style::Metro), "metro");
         assert_eq!(
             at(51.5, -0.1, -1900.0, Tier::Village, Style::Grid),

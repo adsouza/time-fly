@@ -4,6 +4,7 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use super::*;
 use crate::test_support::flat_source_at;
 use crate::tiles::PlacedBuilding;
+use timefly_core::settlement::layout::MATERIAL_MONUMENT;
 
 // Beside the Space Needle, whose curated model displaces mapped outlines.
 const LAT: f64 = 47.6205;
@@ -208,6 +209,57 @@ fn buildings_without_a_true_building_year_wait_for_1900() {
             "{} in {year}",
             row.id
         );
+    }
+}
+
+/// In London in 1820 a mapped building is drawn with the town houses' kit: their brick or
+/// stucco, their slate or brown tile, and their windows. By 2026, and in Seattle, it is not.
+#[test]
+fn a_mapped_building_among_town_houses_takes_their_walls_and_windows() {
+    let family = |lat, lon, year| {
+        let mut source = flat_source_at(lat, lon, 10.);
+        let grid = Arc::get_mut(&mut source.grid).expect("one owner");
+        grid.spec.snapshot = YearsBp::of_year(year);
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let batch = Batch::new(&source, key, Layer::Buildings);
+        assert_eq!(source.kits.family(batch.kit).id, batch.family.id);
+        let town = europe::town_family(&batch.family.id);
+        // The last is a church mapped as a point, drawn as a square.
+        for (id, form) in [(0, 0), (1, 0), (2, 0), (3, 5), (4, 5)]
+            .into_iter()
+            .filter(|_| town)
+        {
+            let mut row = row_at(lat, lon, 4 * id);
+            if id < 4 {
+                row = mapped(row, 12., 8.);
+            }
+            row.form = form;
+            let site = batch.site(&row, (form, 0)).expect("in reach");
+            assert_eq!(site.point, id == 4);
+            let solid = batch.solid(&row, &site, house_at(0.), None, &mut Survey::default());
+            let facade = solid.facade.expect("windows");
+            assert_eq!(facade.kit, Some(batch.kit));
+            // Only a church is of its stone, by which the shader knows its windows.
+            assert_eq!(facade.material == MATERIAL_MONUMENT.0, form == 5);
+            // The bright red of a flat tiled slab, or a slate gone blue.
+            let [r, g, b] = solid.roof.map(i32::from);
+            let grey = (r - b).abs().max((r - g).abs()) < 60;
+            assert!(batch.family.id != "georgian-brick" || grey, "{r} {g} {b}");
+        }
+        batch.family.id.clone()
+    };
+    assert_eq!(family(51.51, -0.1, 1820), "georgian-brick");
+    assert_eq!(family(51.51, -0.1, 1526), "european-town");
+    assert_ne!(family(51.51, -0.1, 2026), "georgian-brick");
+    assert_ne!(family(LAT, LON, 2026), "georgian-brick");
+}
+
+/// A row anchored at (`lat`, `lon`).
+fn row_at(lat: f64, lon: f64, id: u64) -> Row {
+    Row {
+        lat: e7(lat),
+        lon: e7(lon),
+        ..row(id, 0., 0.)
     }
 }
 
