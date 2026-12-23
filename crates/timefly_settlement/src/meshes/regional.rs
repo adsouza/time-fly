@@ -95,8 +95,9 @@ const FRIARY: [([f32; 2], [f32; 2], f32, f32); 4] = [
 ];
 /// Where its bell turret rises through the church's roof, and how wide it is.
 const FRIARY_TURRET: ([f32; 2], f32) = ([0.24, 0.33], 0.1);
-/// Its church door's surround, just proud of the street front.
-const FRIARY_DOOR: Solid = Solid::new([-0.2, 0.485], [0.06, 0.015], [0., 0.26]);
+/// Its church door's surround, just proud of the street front. It stands in the middle, since a
+/// doorway is painted near a face's middle, and is narrow enough for the gap between two windows.
+const FRIARY_DOOR: Solid = Solid::new([0., 0.485], [0.03, 0.015], [0., 0.18]);
 
 /// The segments of an arena's or a theatre's ring of seating, `n` of twelve round the centre.
 const RING_SEGMENT: Solid = Solid::new([0., 0.367], [0.1025, 0.11], [0., 1.]);
@@ -509,7 +510,8 @@ fn civic(design: Design, b: &mut Builder) {
             cap.hip([1.2 * w; 2], [0.01; 2], 0.87, 1., Roof);
             b.append(cap, x, z);
             b.openings = Openings::Door;
-            b.block([-0.2, 0., 0.485], FRIARY_DOOR.size(), Wall);
+            let [x, z] = FRIARY_DOOR.centre;
+            b.block([x, 0., z], FRIARY_DOOR.size(), Wall);
         }
         FuelStation => {
             // The canopy on its posts over the pumps, the kiosk behind: an open form
