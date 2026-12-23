@@ -96,6 +96,7 @@ pub(super) fn load(sites: &mut Vec<DocumentedSite>) -> (Vec<DatedFootprint>, Ove
                 ice_free_centre: false,
                 ohm_id: Some(id),
                 pleiades_id: None,
+                friary_town: None,
                 culture: String::new(),
                 names: Vec::new(),
                 phases: vec![(YearsBp(age(start)), YearsBp(age(end).next_up()))],

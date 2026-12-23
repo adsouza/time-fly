@@ -102,6 +102,12 @@ and ODbL 1.0). `timefly_core::landmarks::lighthouses` compiles each light into a
 group `lighthouses` that never captions. The generic model stands on whatever the terrain draws
 there: a tower on land, a rock or a pier in the sea.
 
+## Medieval monasteries
+
+`monasteries/` holds the Cistercian abbeys and Franciscan friaries of Boranbay & Guerriero (2019).
+The abbeys are generic landmarks. The friaries stand inside their towns. The authors' tables are
+CC BY-NC-ND, so never edit them. [Monasteries guide](monasteries/README.md)
+
 ## Stadiums
 
 `timefly_core::landmarks::stadiums` compiles each row of `stadiums.json` into a rank 0

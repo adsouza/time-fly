@@ -179,6 +179,18 @@ For the P3 dam valleys, approach from below the wall and cross the crest. The re
 
 From the globe, find the black spades: Hallstatt's from 850 to 420 BCE and again from 1776, Wieliczka's from 1655, Khewra's, Turda's and the Old Timers Mine's from 1929, and Zipaquirá's and St Elijah's at the Present. Descend on one. The spade stands over the mine, with no star or purple eye beside it. From about 2.5 km it comes down before the entrance and an arrow bounces over it, pointing down. Both fade from 105 m and are gone at 80 m, just before the doors open. From inside, no spade hangs over the way out.
 
+### Medieval monasteries
+
+The Cistercian abbeys of [Boranbay & Guerriero's table](../../data/landmarks/monasteries/README.md) stand in the countryside from their founding, without a name or a star. The Franciscans' friaries stand in the towns.
+
+| House and flight centre | Stops and flight |
+|---|---|
+| Rievaulx, 54.25750, -1.11670 | At 1200 to 1526 a grey abbey under slate, its church facing east. Fly down into the cloister and out through the gatehouse to the west. From 1600 a ruin, with the nave's piers standing in the grass. |
+| Chorin, 52.89280, 13.88360 | At 1250 to 1526 a brick abbey. Gone from 1600. |
+| Casamari, 41.69500, 13.42500 | Pale stone under clay tiles at every stop from 1200 to the Present. |
+| Lichfield, 52.68406, -1.82715 | At 1350 to 1526 a grey friary near the edge of the town, its church along a street and a small cloister behind. Houses stand there from 1600. |
+| Florence, 43.77, 11.255 | At 1250 to 1857 white friaries with red roofs among the city's blocks. |
+
 ### Prehistoric rock art
 
 From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and Cosquer), 11,995 (with Qurta and Jebel Misma), 6720 BCE (with Cueva de las Manos, Sefar, Boqueirão da Pedra Furada and Gobustan) and the Present (all twenty-six). Descend on one: the square grows, starts to fade about 3 km out and is gone as the figures appear at 900 m.

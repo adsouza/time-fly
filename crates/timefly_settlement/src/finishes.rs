@@ -68,10 +68,10 @@ impl Finish {
             Mausoleum | Helipad | PoliceStation | WaterTower => Self::Granite,
             ParkHouse => Self::Granite,
             Factory => Self::FactoryBrick,
-            Silo | Maya | Aztec | BallCourt | RoundChurch => Self::Lime,
+            Silo | Maya | Aztec | BallCourt | RoundChurch | Friary => Self::Lime,
             Bagan | Basilica | Aqueduct | Byzantine | RockChurch => Self::Brick,
             StonePagoda | SplitGate | Borobudur | Kancha | Terrace | Theatre | Arena | Gothic
-            | Romanesque | Castle | Enclosure | ConicalTower => Self::Granite,
+            | Romanesque | Castle | Enclosure | ConicalTower | Greyfriars => Self::Granite,
         }
     }
 

@@ -3470,6 +3470,8 @@ mod stream_tests {
             Design::WaterTower,
             Design::Hospital,
             Design::WardHospital,
+            Design::Friary,
+            Design::Greyfriars,
         ] {
             assert!(city_landmark(&b(d.form())), "{d:?}");
         }
