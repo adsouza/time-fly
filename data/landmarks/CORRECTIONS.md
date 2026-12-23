@@ -1145,3 +1145,117 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The curved roofs over the middle aisle are drawn simply.
 * Which domes fell before the repairs is a guess.
+
+### Temples of Khajuraho (rank 1380)
+
+* Seven of the western temples are drawn. Matangeshvara, still in use, and the eastern and southern temples are left out.
+* Kandariya Mahadeva has about twenty small spires for its eighty-four.
+* The thousands of figures are plain blocks.
+* What stood on the site between the temples is not known. Trees are drawn.
+
+### Virupaksha Temple, Hampi (rank 1381)
+
+* The first shrine's size is a guess.
+* How much of the towers was broken in 1565 is not known.
+
+### Vittala Temple, Hampi (rank 1382)
+
+* The stone chariot stands at an estimated place. Its brick tower was taken down in the 19th century and is drawn gone from 1565.
+* The long market street is left out.
+
+### Great Temple of Thanjavur (rank 1383)
+
+* The gates' heights are estimates.
+* The outer wall and moat of the fort are left out.
+
+### Shore Temple, Mahabalipuram (rank 1384)
+
+* The colour of the first plaster is a guess.
+* The stepped court and round shrine stand at estimated places.
+
+### Five Rathas, Mahabalipuram (rank 1385)
+
+* The animals stand at estimated places.
+* How deep the sand lay is a guess.
+
+### Temples of Pattadakal (rank 1386)
+
+* Papanatha, to the south, is left out.
+* The village that stood among the temples until it was moved is left out.
+
+### Great Cave of Elephanta (rank 1387)
+
+* The hill is drawn 17 m high, lower than the real one.
+* The cave's place is known to about 20 m.
+* The carved scenes are drawn as simple figures.
+* The smaller caves are left out.
+
+### Keshava Temple, Somanathapura (rank 1388)
+
+* Which parts were broken in the raids is not known in detail.
+
+### Ramappa Temple (rank 1389)
+
+* The tower's lost top and the side temples' roofs are guesses.
+
+### Basilica of Bom Jesus, Goa (rank 1390)
+
+* The heights are estimates.
+* The saint's tomb is left out.
+
+### Sé Cathedral, Goa (rank 1391)
+
+* The heights are estimates.
+* How far the walls had risen at each date is a guess.
+
+### Great Mosque of Fatehpur Sikri (rank 1392)
+
+* The ground is flat, so the Gate of Victory has fewer than its 42 steps.
+* The heights inside the court are estimates.
+
+### Palace of Fatehpur Sikri (rank 1393)
+
+* The Panch Mahal has 176 columns, on an even grid.
+* What stood in 1571 is not known in detail. The finished palace is drawn from its first year.
+* The outer mint, baths and long city walls are left out.
+
+### Hawa Mahal, Jaipur (rank 1394)
+
+* Not every one of the 953 windows is drawn.
+* The courts behind are simplified.
+
+### Jantar Mantar, Jaipur (rank 1395)
+
+* The instruments' sizes are from the nomination file. Most of their places were worked out from the lawns and paths.
+* How worn they were before 1901 is a guess.
+
+### Sindhudurg Fort (rank 1396)
+
+* The islet's height is an estimate, and the shore rocks are simple blocks.
+* Which houses stood inside in 1667 is not known.
+* Raigad and the other forts of the same World Heritage site are left out.
+
+### Batasia Loop, Darjeeling (rank 1397)
+
+* The memorial's shape is simplified.
+* The hill beyond the bridge is a plain block.
+
+### Arched Bridge at Kanoh (rank 1398)
+
+* The four rows have 5, 8, 10 and 11 arches. Only the total of 34 is on record.
+* The Nilgiri railway is left out.
+
+### Keoladeo Bird Sanctuary (rank 1399)
+
+* The water's edge is drawn at one level all year.
+* The birds in the trees are still figures.
+
+### Kaziranga (rank 1400)
+
+* The high ground's place is an example, not a surveyed one.
+* The game's rhino has two horns. The Indian one has one.
+
+### Mathanguri Lodge, Manas (rank 1401)
+
+* The harm done to this house in the fighting is a guess.
+* The lodge's height and roof are estimates.

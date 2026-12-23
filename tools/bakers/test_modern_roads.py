@@ -82,7 +82,7 @@ def _nearby_street(index, lon, lat, *, path=False):
 def test_shipped_district_roads_and_coverage():
     pins = json.loads((DATA / "tiles.json").read_bytes())
     tiles = {(x, y) for x, y, _ in pins}
-    assert len(tiles) == len(pins) == 44_191
+    assert len(tiles) == len(pins) == 44_673
     assert (DATA / "coverage.bin").read_bytes() == b"".join(
         struct.pack("<I", x << 16 | y) for x, y in sorted(tiles)
     )
@@ -180,6 +180,10 @@ def test_model_streets_in_shipped_packs():
         # A desert ridge, and terraces in the cloud forest of eastern Peru.
         "chankillo-thirteen-towers",
         "gran-pajaten",
+        # An islet's fort, a bank between flooded fields, and a forest lodge.
+        "sindhudurg-fort",
+        "keoladeo-heronry",
+        "manas-mathanguri",
     }
     index = json.loads((DATA / "index.json").read_bytes())
     catalog = ROOT / "data/landmarks"

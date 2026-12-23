@@ -1,0 +1,113 @@
+[
+  {
+    "id": "khajuraho",
+    "center": [
+      24.8533,
+      79.9211
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "khajuraho-western-temples"
+    ]
+  },
+  {
+    "id": "hampi",
+    "center": [
+      15.339,
+      76.467
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "hampi-virupaksha",
+      "hampi-vittala"
+    ]
+  },
+  {
+    "id": "thanjavur",
+    "center": [
+      10.7828,
+      79.132
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "thanjavur-brihadisvara"
+    ]
+  },
+  {
+    "id": "mahabalipuram",
+    "center": [
+      12.6125,
+      80.193
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "mahabalipuram-shore-temple",
+      "mahabalipuram-five-rathas"
+    ]
+  },
+  {
+    "id": "pattadakal",
+    "center": [
+      15.9498,
+      75.8162
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "pattadakal"
+    ]
+  },
+  {
+    "id": "elephanta",
+    "center": [
+      18.9631,
+      72.9315
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "elephanta-great-cave"
+    ]
+  },
+  {
+    "id": "somanathapura",
+    "center": [
+      12.2758,
+      76.8815
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "somanathapura-keshava"
+    ]
+  },
+  {
+    "id": "ramappa",
+    "center": [
+      18.2592,
+      79.9433
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "ramappa-temple"
+    ]
+  },
+  {
+    "id": "old-goa",
+    "center": [
+      15.5023,
+      73.9116
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "goa-bom-jesus",
+      "goa-se-cathedral"
+    ]
+  }
+]

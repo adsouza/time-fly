@@ -220,6 +220,11 @@
       "id": "kerkuane",
       "name": "Cap Bon's east coast at Kerkuane, whose ruins stand on the shore",
       "bbox": [11.0, 36.86, 11.18, 37.03]
+    },
+    {
+      "id": "mahabalipuram",
+      "name": "The shore of Mahabalipuram, whose temple stands on the beach",
+      "bbox": [80.1, 12.52, 80.26, 12.72]
     }
   ]
 }

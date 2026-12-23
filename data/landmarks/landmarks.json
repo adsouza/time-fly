@@ -121842,6 +121842,2486 @@
           ]
         }
       ]
+    },
+    {
+      "id": "khajuraho-western-temples",
+      "outside_city": true,
+      "rank": 1380,
+      "group": "khajuraho-western-temples",
+      "name": "Temples of Khajuraho",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        24.853269,
+        79.921099
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          348,
+          284
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          24.85327,
+          79.9211
+        ],
+        "rect": [
+          420,
+          360
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the park round the western temples, which was forest from the 13th century to the 19th"
+        ]
+      },
+      "stages": [
+        {
+          "from": 950,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "khajuraho-western-temples",
+            "phase": "first"
+          },
+          "caption": "a stone temple shaped like a mountain, with a small one at each corner",
+          "top_m": 30.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lakshmana_Temple,_Khajuraho (about 930 to 950; a small shrine at each corner of its platform)",
+            "https://en.wikipedia.org/wiki/Khajuraho_Group_of_Monuments (each temple's date; in use to the end of the 12th century, then overgrown; seen by T. S. Burt in 1838)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the towers' curves; the trees"
+          ]
+        },
+        {
+          "from": 1002,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "khajuraho-western-temples",
+            "phase": "vishva"
+          },
+          "caption": "a second mountain of stone, and a bull with its own little house",
+          "top_m": 30.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vishvanatha_Temple,_Khajuraho (999 or 1002; 27.5 by 13.7 m; two of its four corner shrines are left)",
+            "https://en.wikipedia.org/wiki/Khajuraho_Group_of_Monuments (each temple's date; in use to the end of the 12th century, then overgrown; seen by T. S. Burt in 1838)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the towers' curves; the trees"
+          ]
+        },
+        {
+          "from": 1040,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "khajuraho-western-temples",
+            "phase": "great"
+          },
+          "caption": "the tallest of all: one big spire with eighty-four little ones climbing it",
+          "top_m": 37.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kandariya_Mahadeva_Temple (about 1030; 31 m high on a platform of 4 m, with 84 smaller spires)",
+            "https://en.wikipedia.org/wiki/Khajuraho_Group_of_Monuments (each temple's date; in use to the end of the 12th century, then overgrown; seen by T. S. Burt in 1838)",
+            "https://whc.unesco.org/en/list/240/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the towers' curves, with fewer small spires; the trees"
+          ]
+        },
+        {
+          "from": 1400,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "khajuraho-western-temples",
+            "phase": "lost"
+          },
+          "caption": "stone mountains hidden in a real forest",
+          "top_m": 37.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Khajuraho_Group_of_Monuments (each temple's date; in use to the end of the 12th century, then overgrown; seen by T. S. Burt in 1838)",
+            "Builder's estimates: the year in a span; every tree"
+          ]
+        },
+        {
+          "from": 1904,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "khajuraho-western-temples",
+            "phase": "now"
+          },
+          "caption": "the forest cleared, and thousands of carved people back in the sun",
+          "top_m": 37.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Khajuraho_Group_of_Monuments (each temple's date; in use to the end of the 12th century, then overgrown; seen by T. S. Burt in 1838)",
+            "https://en.wikipedia.org/wiki/Kandariya_Mahadeva_Temple (about 1030; 31 m high on a platform of 4 m, with 84 smaller spires)",
+            "https://whc.unesco.org/en/list/240/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span of repairs; the small carvings, drawn as plain blocks; the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hampi-virupaksha",
+      "outside_city": true,
+      "rank": 1381,
+      "group": "hampi-virupaksha",
+      "name": "Virupaksha Temple, Hampi",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        15.335018,
+        76.459162
+      ],
+      "yaw_deg": 94.9,
+      "footprint": {
+        "rect": [
+          194,
+          98
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hampi-virupaksha",
+            "phase": "early"
+          },
+          "caption": "a small stone shrine by a river, among giant boulders",
+          "top_m": 12.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Virupaksha_Temple,_Hampi (a small shrine grew into a great temple; the pillared hall of 1510; the east gate of nine storeys, 50 m; its towers mended early in the 19th century)",
+            "Builder's estimates: the year in a span; the first shrine's size and shape"
+          ]
+        },
+        {
+          "from": 1510,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hampi-virupaksha",
+            "phase": "great"
+          },
+          "caption": "a gate as tall as a fifteen-storey house, for the temple of a great city",
+          "top_m": 50.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Virupaksha_Temple,_Hampi (a small shrine grew into a great temple; the pillared hall of 1510; the east gate of nine storeys, 50 m; its towers mended early in the 19th century)",
+            "https://whc.unesco.org/en/list/241/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height but the great gate's; the inner halls' pillars"
+          ]
+        },
+        {
+          "from": 1565,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hampi-virupaksha",
+            "phase": "sacked"
+          },
+          "caption": "the great city burnt down round it, and still people came to pray",
+          "top_m": 34.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hampi (the city sacked in 1565; the Vittala temple with its stone chariot and pillars that ring when tapped)",
+            "https://en.wikipedia.org/wiki/Virupaksha_Temple,_Hampi (a small shrine grew into a great temple; the pillared hall of 1510; the east gate of nine storeys, 50 m; its towers mended early in the 19th century)",
+            "Builder's estimates: how much of the towers was broken"
+          ]
+        },
+        {
+          "from": 1830,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "hampi-virupaksha",
+            "phase": "now"
+          },
+          "caption": "the towers mended, with monkeys climbing on them",
+          "top_m": 50.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Virupaksha_Temple,_Hampi (a small shrine grew into a great temple; the pillared hall of 1510; the east gate of nine storeys, 50 m; its towers mended early in the 19th century)",
+            "https://whc.unesco.org/en/list/241/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; every height but the great gate's"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hampi-vittala",
+      "outside_city": true,
+      "rank": 1382,
+      "group": "hampi-vittala",
+      "name": "Vittala Temple, Hampi",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        15.342265,
+        76.47547
+      ],
+      "yaw_deg": 88.9,
+      "footprint": {
+        "rect": [
+          160,
+          98
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          15.34262,
+          76.475843
+        ],
+        "rect": [
+          300,
+          340
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the temple's court and the ruined market street before it, which bear no houses"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          15.342665,
+          76.475843
+        ],
+        "rect": [
+          280,
+          340
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1513,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hampi-vittala",
+            "phase": "great"
+          },
+          "caption": "stone pillars that ring like bells, and a cart made of rock",
+          "top_m": 15.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hampi (the city sacked in 1565; the Vittala temple with its stone chariot and pillars that ring when tapped)",
+            "https://whc.unesco.org/en/list/241/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; every height; the towers of brick; the chariot's place"
+          ]
+        },
+        {
+          "from": 1565,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "hampi-vittala",
+            "phase": "now"
+          },
+          "caption": "the roof fallen in, but the stone cart still waits on its wheels",
+          "top_m": 9.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hampi (the city sacked in 1565; the Vittala temple with its stone chariot and pillars that ring when tapped)",
+            "https://whc.unesco.org/en/list/241/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: each wall's height; the chariot's place; its brick tower was really taken down later"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thanjavur-brihadisvara",
+      "outside_city": true,
+      "rank": 1383,
+      "group": "thanjavur-brihadisvara",
+      "name": "Great Temple of Thanjavur",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        10.782824,
+        79.132011
+      ],
+      "yaw_deg": 69.4,
+      "footprint": {
+        "rect": [
+          326,
+          122
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1010,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "thanjavur-brihadisvara",
+            "phase": "new"
+          },
+          "caption": "a tower of granite thirteen steps high, in a flat land with no rock of its own",
+          "top_m": 61.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Brihadisvara_Temple,_Thanjavur (built between 1003 and 1010; the tower of thirteen tiers on a square base of about 30 m; the later shrines and the bull's pavilion of the 16th and 17th centuries)",
+            "https://whc.unesco.org/en/list/250/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the gates' heights; the cloister's pillars"
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "thanjavur-brihadisvara",
+            "phase": "later"
+          },
+          "caption": "a house for the great stone bull, and new shrines round the tower",
+          "top_m": 61.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Brihadisvara_Temple,_Thanjavur (built between 1003 and 1010; the tower of thirteen tiers on a square base of about 30 m; the later shrines and the bull's pavilion of the 16th and 17th centuries)",
+            "https://whc.unesco.org/en/list/250/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span: the shrines came one after another; their heights; the gates' heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mahabalipuram-shore-temple",
+      "outside_city": true,
+      "rank": 1384,
+      "group": "mahabalipuram-shore-temple",
+      "name": "Shore Temple, Mahabalipuram",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        12.616477,
+        80.19924
+      ],
+      "yaw_deg": 104.6,
+      "footprint": {
+        "rect": [
+          52,
+          40
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          12.61648,
+          80.19924
+        ],
+        "rect": [
+          170,
+          130
+        ],
+        "yaw_deg": 104.6,
+        "sources": [
+          "Builder's estimate: the open beach and lawn round the temple"
+        ]
+      },
+      "stages": [
+        {
+          "from": 720,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mahabalipuram-shore-temple",
+            "phase": "new"
+          },
+          "caption": "two towers on the beach, to show sailors the way home",
+          "top_m": 18.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shore_Temple (about 700 to 728; a tower of 18 m on a platform of 15 m that faces the sea, a smaller one behind; what the sand and the wave of 2004 laid bare)",
+            "https://whc.unesco.org/en/list/249/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the plaster's colour; the walls' heights"
+          ]
+        },
+        {
+          "from": 1100,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mahabalipuram-shore-temple",
+            "phase": "old"
+          },
+          "caption": "stone bulls on the wall, worn smooth by salt and wind",
+          "top_m": 18.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shore_Temple (about 700 to 728; a tower of 18 m on a platform of 15 m that faces the sea, a smaller one behind; what the sand and the wave of 2004 laid bare)",
+            "Builder's estimates: the year in a slow change; which bulls were lost"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "mahabalipuram-shore-temple",
+            "phase": "now"
+          },
+          "caption": "a tiny round shrine dug out of the sand beside it",
+          "top_m": 18.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shore_Temple (about 700 to 728; a tower of 18 m on a platform of 15 m that faces the sea, a smaller one behind; what the sand and the wave of 2004 laid bare)",
+            "https://whc.unesco.org/en/list/249/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the stepped court's size and place"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mahabalipuram-five-rathas",
+      "outside_city": true,
+      "rank": 1385,
+      "group": "mahabalipuram-five-rathas",
+      "name": "Five Rathas, Mahabalipuram",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        12.608877,
+        80.189615
+      ],
+      "yaw_deg": 32.9,
+      "footprint": {
+        "rect": [
+          74,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          12.60888,
+          80.18962
+        ],
+        "rect": [
+          140,
+          130
+        ],
+        "yaw_deg": 32.9,
+        "sources": [
+          "Builder's estimate: the fenced sand round the five rocks"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          12.60888,
+          80.18962
+        ],
+        "rect": [
+          110,
+          110
+        ],
+        "yaw_deg": 32.9,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 668,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mahabalipuram-five-rathas",
+            "phase": "new"
+          },
+          "caption": "five little temples, each carved from one big rock, from the top down",
+          "top_m": 11.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pancha_Rathas (five shrines each cut from one rock in the 7th century, never finished; an elephant, a lion and a bull beside them)",
+            "https://en.wikipedia.org/wiki/Bhima_Ratha (12.8 m long, 7.3 m wide and 7.6 m high under a barrel roof)",
+            "https://whc.unesco.org/en/list/249/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year a king died and the work stopped; the smaller shrines' heights"
+          ]
+        },
+        {
+          "from": 1200,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "mahabalipuram-five-rathas",
+            "phase": "sand"
+          },
+          "caption": "up to their knees in the sand",
+          "top_m": 11.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pancha_Rathas (five shrines each cut from one rock in the 7th century, never finished; an elephant, a lion and a bull beside them)",
+            "Builder's estimates: the year in a span; how deep the sand lay"
+          ]
+        },
+        {
+          "from": 1820,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "mahabalipuram-five-rathas",
+            "phase": "now"
+          },
+          "caption": "dug out again, with a stone elephant that never moved",
+          "top_m": 11.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pancha_Rathas (five shrines each cut from one rock in the 7th century, never finished; an elephant, a lion and a bull beside them)",
+            "https://en.wikipedia.org/wiki/Bhima_Ratha (12.8 m long, 7.3 m wide and 7.6 m high under a barrel roof)",
+            "https://whc.unesco.org/en/list/249/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; the smaller shrines' heights; the animals' places"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pattadakal",
+      "outside_city": true,
+      "rank": 1386,
+      "group": "pattadakal",
+      "name": "Temples of Pattadakal",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        15.949809,
+        75.816207
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          112,
+          164
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 745,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pattadakal",
+            "phase": "new"
+          },
+          "caption": "pointed towers from the south and round ones from the north, side by side",
+          "top_m": 17.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pattadakal (Virupaksha of 740 to 745, Sangameshwara of 720 to 733, and temples with curved towers)",
+            "https://whc.unesco.org/en/list/239/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the smaller temples' dates and heights; the porches"
+          ]
+        },
+        {
+          "from": 1300,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pattadakal",
+            "phase": "now"
+          },
+          "caption": "red stone temples by a river that turns to run north",
+          "top_m": 17.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pattadakal (Virupaksha of 740 to 745, Sangameshwara of 720 to 733, and temples with curved towers)",
+            "https://whc.unesco.org/en/list/239/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a slow change; each wall's height; the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elephanta-great-cave",
+      "outside_city": true,
+      "rank": 1387,
+      "group": "elephanta-great-cave",
+      "name": "Great Cave of Elephanta",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        18.963104,
+        72.931547
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          134,
+          130
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          18.9631,
+          72.93155
+        ],
+        "rect": [
+          320,
+          320
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the wooded hill over the cave"
+        ]
+      },
+      "stages": [
+        {
+          "from": 550,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "elephanta-great-cave",
+            "phase": "new"
+          },
+          "caption": "a hall cut into an island's hill, with a giant of three faces inside",
+          "top_m": 23.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Elephanta_Caves (a hall of 39.6 m square with rows of six pillars, open on three sides; the three-headed Shiva of 5.45 m; damaged from 1534; mended in the 1970s)",
+            "https://whc.unesco.org/en/list/244/",
+            "Contains modified Copernicus Sentinel data 2025 (the places, from a Sentinel-2 picture)",
+            "Builder's estimates: the year in a span; the hill's shape and height; the hall's place under it; the smaller carvings"
+          ]
+        },
+        {
+          "from": 1534,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "elephanta-great-cave",
+            "phase": "broken"
+          },
+          "caption": "pillars and statues broken by soldiers, but the three faces still calm",
+          "top_m": 23.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Elephanta_Caves (a hall of 39.6 m square with rows of six pillars, open on three sides; the three-headed Shiva of 5.45 m; damaged from 1534; mended in the 1970s)",
+            "Builder's estimates: the year in a span; which pillars and arms were lost"
+          ]
+        },
+        {
+          "from": 1975,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "elephanta-great-cave",
+            "phase": "now"
+          },
+          "caption": "the pillars mended, and the giant still thinking in the dark",
+          "top_m": 23.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Elephanta_Caves (a hall of 39.6 m square with rows of six pillars, open on three sides; the three-headed Shiva of 5.45 m; damaged from 1534; mended in the 1970s)",
+            "https://whc.unesco.org/en/list/244/",
+            "Contains modified Copernicus Sentinel data 2025 (the places, from a Sentinel-2 picture)",
+            "Builder's estimates: the year in a span of repairs; the hill's shape and height; the hall's place under it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "somanathapura-keshava",
+      "outside_city": true,
+      "rank": 1388,
+      "group": "somanathapura-keshava",
+      "name": "Keshava Temple, Somanathapura",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        12.275767,
+        76.881498
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          70,
+          56
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1258,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "somanathapura-keshava",
+            "phase": "new"
+          },
+          "caption": "a stone star with three towers, and rows of tiny elephants marching round it",
+          "top_m": 14.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chennakesava_Temple,_Somanathapura (1258; three towers on a star-shaped platform in a court of 64 cells; damaged in 1311 and 1326; repaired in the 16th century)",
+            "https://whc.unesco.org/en/list/1670/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height; the elephants round the platform"
+          ]
+        },
+        {
+          "from": 1326,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "somanathapura-keshava",
+            "phase": "hurt"
+          },
+          "caption": "one tower's top gone, and part of the court fallen",
+          "top_m": 14.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chennakesava_Temple,_Somanathapura (1258; three towers on a star-shaped platform in a court of 64 cells; damaged in 1311 and 1326; repaired in the 16th century)",
+            "Builder's estimates: which parts were broken"
+          ]
+        },
+        {
+          "from": 1550,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "somanathapura-keshava",
+            "phase": "now"
+          },
+          "caption": "the towers mended, and every elephant still in line",
+          "top_m": 14.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chennakesava_Temple,_Somanathapura (1258; three towers on a star-shaped platform in a court of 64 cells; damaged in 1311 and 1326; repaired in the 16th century)",
+            "https://whc.unesco.org/en/list/1670/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; every height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ramappa-temple",
+      "outside_city": true,
+      "rank": 1389,
+      "group": "ramappa-temple",
+      "name": "Ramappa Temple",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        18.259227,
+        79.943266
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          92,
+          110
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          18.25923,
+          79.94327
+        ],
+        "rect": [
+          200,
+          220
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the walled court and the garden round it"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1213,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ramappa-temple",
+            "phase": "new"
+          },
+          "caption": "a tower of bricks so light that they float on water",
+          "top_m": 16.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ramappa_Temple (1213; a star-edged platform of 2 m; bricks that float; later overgrown; mended between 1914 and 1931)",
+            "https://whc.unesco.org/en/list/1570/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height; the side temples"
+          ]
+        },
+        {
+          "from": 1400,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ramappa-temple",
+            "phase": "lost"
+          },
+          "caption": "trees in the dancing hall, and a stone bull waiting for the music",
+          "top_m": 13.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ramappa_Temple (1213; a star-edged platform of 2 m; bricks that float; later overgrown; mended between 1914 and 1931)",
+            "Builder's estimates: the year in a span; every tree; how much of the tower was gone"
+          ]
+        },
+        {
+          "from": 1931,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "ramappa-temple",
+            "phase": "now"
+          },
+          "caption": "black stone dancers still leaping under the roof",
+          "top_m": 16.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ramappa_Temple (1213; a star-edged platform of 2 m; bricks that float; later overgrown; mended between 1914 and 1931)",
+            "https://whc.unesco.org/en/list/1570/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height; the broken pillars' heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "goa-bom-jesus",
+      "outside_city": true,
+      "rank": 1390,
+      "group": "goa-bom-jesus",
+      "name": "Basilica of Bom Jesus, Goa",
+      "category": "Historic buildings",
+      "anchor": [
+        15.500763,
+        73.911324
+      ],
+      "yaw_deg": 106,
+      "footprint": {
+        "rect": [
+          122,
+          84
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1605,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "goa-bom-jesus",
+            "phase": "white"
+          },
+          "caption": "a tall white church with a front of dark stone, and gold inside",
+          "top_m": 26.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_of_Bom_Jesus (begun in 1594 and consecrated in 1605; a front of dark stone in three storeys)",
+            "https://whc.unesco.org/en/list/234/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height; the golden altar, which is a little later"
+          ]
+        },
+        {
+          "from": 1952,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "goa-bom-jesus",
+            "phase": "bare"
+          },
+          "caption": "its white coat taken off, and red stone underneath",
+          "top_m": 26.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_of_Bom_Jesus (begun in 1594 and consecrated in 1605; a front of dark stone in three storeys)",
+            "https://www.sahapedia.org/ (on the Basilica of Bom Jesus: the lime plaster taken off in the 1950s)",
+            "https://whc.unesco.org/en/list/234/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in the 1950s; every height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "goa-se-cathedral",
+      "outside_city": true,
+      "rank": 1391,
+      "group": "goa-se-cathedral",
+      "name": "Sé Cathedral, Goa",
+      "category": "Historic buildings",
+      "anchor": [
+        15.503784,
+        73.912187
+      ],
+      "yaw_deg": 72,
+      "footprint": {
+        "rect": [
+          92,
+          78
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1562,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "goa-se-cathedral",
+            "phase": "begun"
+          },
+          "caption": "red walls rising, for a church that took a lifetime to build",
+          "top_m": 10.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Se_Cathedral (built from 1562 to 1619; 76 by 55 m; one of its two towers fell in 1776)",
+            "Builder's estimates: how far the walls had risen"
+          ]
+        },
+        {
+          "from": 1619,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "goa-se-cathedral",
+            "phase": "towers"
+          },
+          "caption": "two bell towers, one on each side of the door",
+          "top_m": 30.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Se_Cathedral (built from 1562 to 1619; 76 by 55 m; one of its two towers fell in 1776)",
+            "https://whc.unesco.org/en/list/234/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height"
+          ]
+        },
+        {
+          "from": 1776,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "goa-se-cathedral",
+            "phase": "now"
+          },
+          "caption": "one tower fell down, and nobody ever put it back",
+          "top_m": 30.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Se_Cathedral (built from 1562 to 1619; 76 by 55 m; one of its two towers fell in 1776)",
+            "https://whc.unesco.org/en/list/234/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fatehpur-sikri-mosque",
+      "outside_city": true,
+      "rank": 1392,
+      "group": "fatehpur-sikri-mosque",
+      "name": "Great Mosque of Fatehpur Sikri",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        27.094679,
+        77.662835
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          198,
+          172
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1572,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fatehpur-sikri-mosque",
+            "phase": "first"
+          },
+          "caption": "a court for ten thousand people, in a city that was brand new",
+          "top_m": 33.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jama_Mosque,_Fatehpur_Sikri (1571 to 1572; the tomb of Salim Chishti, finished in 1581, in white marble)",
+            "https://en.wikipedia.org/wiki/Fatehpur_Sikri (founded in 1571; the court left in 1585; the palace of five storeys on 84, 56, 20, 12 and 4 columns)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: every height; the first south gate"
+          ]
+        },
+        {
+          "from": 1580,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fatehpur-sikri-mosque",
+            "phase": "now"
+          },
+          "caption": "the Gate of Victory, taller than fifteen storeys, and a tomb of marble lace",
+          "top_m": 56.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Buland_Darwaza (the gate of about 1575: about 54 m high from the ground outside, 42 steps, thirteen small kiosks and three large ones on top)",
+            "https://en.wikipedia.org/wiki/Jama_Mosque,_Fatehpur_Sikri (1571 to 1572; the tomb of Salim Chishti, finished in 1581, in white marble)",
+            "https://whc.unesco.org/en/list/255/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the year in a span; the heights inside the court; the platform, drawn on flat ground, so the stair is shorter than the real one"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fatehpur-sikri-palace",
+      "outside_city": true,
+      "rank": 1393,
+      "group": "fatehpur-sikri-palace",
+      "name": "Palace of Fatehpur Sikri",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        27.097078,
+        77.665711
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          304,
+          208
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1571,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fatehpur-sikri-palace",
+            "phase": "new"
+          },
+          "caption": "a palace of red stone, with a tower for catching the breeze",
+          "top_m": 21.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fatehpur_Sikri (founded in 1571; the court left in 1585; the palace of five storeys on 84, 56, 20, 12 and 4 columns)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the year the work began; every height; the gardens"
+          ]
+        },
+        {
+          "from": 1585,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fatehpur-sikri-palace",
+            "phase": "left"
+          },
+          "caption": "the emperor gone, and an empty city left to the parrots",
+          "top_m": 21.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fatehpur_Sikri (founded in 1571; the court left in 1585; the palace of five storeys on 84, 56, 20, 12 and 4 columns)",
+            "Builder's estimates: the pool dry and the courts bare: how fast the gardens went is not known"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "fatehpur-sikri-palace",
+            "phase": "now"
+          },
+          "caption": "red palaces with nobody home, swept clean for visitors",
+          "top_m": 21.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fatehpur_Sikri (founded in 1571; the court left in 1585; the palace of five storeys on 84, 56, 20, 12 and 4 columns)",
+            "https://whc.unesco.org/en/list/255/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the year in a span of repairs; every height; which columns stand where"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jaipur-hawa-mahal",
+      "outside_city": true,
+      "rank": 1394,
+      "group": "jaipur-hawa-mahal",
+      "name": "Hawa Mahal, Jaipur",
+      "category": "Historic buildings",
+      "anchor": [
+        26.923856,
+        75.826705
+      ],
+      "yaw_deg": 104,
+      "footprint": {
+        "rect": [
+          48,
+          78
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1799,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jaipur-hawa-mahal",
+            "phase": "new"
+          },
+          "caption": "a wall of 953 little windows, for watching parades without being seen",
+          "top_m": 23.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hawa_Mahal (1799; five storeys and 953 small windows; the top three storeys one room deep; mended in 2006)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: how many bays each storey has; the wings; the courts behind"
+          ]
+        },
+        {
+          "from": 2006,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "jaipur-hawa-mahal",
+            "phase": "now"
+          },
+          "caption": "freshly painted pink, and still whistling when the wind blows",
+          "top_m": 23.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hawa_Mahal (1799; five storeys and 953 small windows; the top three storeys one room deep; mended in 2006)",
+            "https://whc.unesco.org/en/list/1605/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: how many bays each storey has; the wings; the courts behind"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jaipur-jantar-mantar",
+      "outside_city": true,
+      "rank": 1395,
+      "group": "jaipur-jantar-mantar",
+      "name": "Jantar Mantar, Jaipur",
+      "category": "Historic buildings",
+      "anchor": [
+        26.924727,
+        75.824509
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          208,
+          140
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1734,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jaipur-jantar-mantar",
+            "phase": "new"
+          },
+          "caption": "a giant's toy box: sundials and star bowls as big as houses",
+          "top_m": 26.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jantar_Mantar,_Jaipur (1728 to 1734; nineteen instruments; the great sundial 27 m high)",
+            "https://whc.unesco.org/document/152416 (each instrument's size)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: where most of the instruments stand, worked out from the lawns and paths; the smaller ones' shapes"
+          ]
+        },
+        {
+          "from": 1840,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jaipur-jantar-mantar",
+            "phase": "worn"
+          },
+          "caption": "the king gone, and nobody asking the stones for the time",
+          "top_m": 22.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jantar_Mantar,_Jaipur (1728 to 1734; nineteen instruments; the great sundial 27 m high)",
+            "Builder's estimates: the year in a slow change; what had worn away"
+          ]
+        },
+        {
+          "from": 1901,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "jaipur-jantar-mantar",
+            "phase": "now"
+          },
+          "caption": "the biggest sundial in the world, right to two seconds",
+          "top_m": 26.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jantar_Mantar,_Jaipur (1728 to 1734; nineteen instruments; the great sundial 27 m high)",
+            "https://whc.unesco.org/document/152416 (each instrument's size)",
+            "https://whc.unesco.org/en/list/1338/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: where most of the instruments stand, worked out from the lawns and paths; the smaller ones' shapes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sindhudurg-fort",
+      "outside_city": true,
+      "rank": 1396,
+      "group": "sindhudurg-fort",
+      "name": "Sindhudurg Fort",
+      "category": "Historic buildings",
+      "anchor": [
+        16.04232,
+        73.459448
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          524,
+          756
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1667,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sindhudurg-fort",
+            "phase": "new"
+          },
+          "caption": "a fort on a rock in the sea, with a gate that nobody can find",
+          "top_m": 17.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sindhudurg_Fort (25 November 1664 to 1667; 48 acres; a wall of 9.1 m, 3.7 m thick, some 3 km round with its bends; the hidden gate; the temple of Shivaji; three sweet wells)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the bastions; the houses; the rock's height"
+          ]
+        },
+        {
+          "from": 1818,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sindhudurg-fort",
+            "phase": "now"
+          },
+          "caption": "palm trees and a few families, inside a wall in the waves",
+          "top_m": 17.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sindhudurg_Fort (25 November 1664 to 1667; 48 acres; a wall of 9.1 m, 3.7 m thick, some 3 km round with its bends; the hidden gate; the temple of Shivaji; three sweet wells)",
+            "https://whc.unesco.org/en/list/1739/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the year the British came for a slow change; which stretches of wall have fallen; the houses' heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "batasia-loop",
+      "outside_city": true,
+      "rank": 1397,
+      "group": "batasia-loop",
+      "name": "Batasia Loop, Darjeeling",
+      "category": "Engineering",
+      "anchor": [
+        27.016637,
+        88.247171
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          158,
+          122
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 2003,
+        "shoulder_m": 25,
+        "lawn": true
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            112,
+            -78,
+            2018,
+            58
+          ],
+          [
+            142,
+            -104,
+            2022,
+            62
+          ],
+          [
+            104,
+            -122,
+            2018,
+            52
+          ],
+          [
+            156,
+            -58,
+            2019,
+            52
+          ],
+          [
+            176,
+            -90,
+            2025,
+            60
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1919,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "batasia-loop",
+            "phase": "new"
+          },
+          "caption": "a toy-sized train line that climbs over its own back",
+          "top_m": 19.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Batasia_Loop (1919; the garden, and the memorial to the Gorkha soldiers in its middle)",
+            "https://en.wikipedia.org/wiki/Mountain_railways_of_India (Darjeeling's line of 610 mm gauge; Shimla's of 762 mm, opened in 1903)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the bank's height at each place; the cedars"
+          ]
+        },
+        {
+          "from": 1995,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "batasia-loop",
+            "phase": "now"
+          },
+          "caption": "a garden inside the loop, and a stone soldier with his head bowed",
+          "top_m": 19.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Batasia_Loop (1919; the garden, and the memorial to the Gorkha soldiers in its middle)",
+            "https://en.wikipedia.org/wiki/Mountain_railways_of_India (Darjeeling's line of 610 mm gauge; Shimla's of 762 mm, opened in 1903)",
+            "https://whc.unesco.org/en/list/944/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the memorial's shape and size; the flower beds; the cedars"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kanoh-bridge",
+      "outside_city": true,
+      "rank": 1398,
+      "group": "kanoh-bridge",
+      "name": "Arched Bridge at Kanoh",
+      "category": "Engineering",
+      "anchor": [
+        30.991725,
+        77.1176
+      ],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [
+          56,
+          16
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 1563,
+        "shoulder_m": 0
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            -240,
+            -60,
+            1582.4,
+            95
+          ],
+          [
+            -240,
+            0,
+            1585.0,
+            95
+          ],
+          [
+            -240,
+            60,
+            1582.4,
+            95
+          ],
+          [
+            -180,
+            -180,
+            1574.3,
+            95
+          ],
+          [
+            -180,
+            -120,
+            1586.5,
+            95
+          ],
+          [
+            -180,
+            -60,
+            1585.3,
+            95
+          ],
+          [
+            -180,
+            0,
+            1588.5,
+            95
+          ],
+          [
+            -180,
+            60,
+            1607.4,
+            95
+          ],
+          [
+            -180,
+            120,
+            1613.2,
+            95
+          ],
+          [
+            -180,
+            180,
+            1593.4,
+            95
+          ],
+          [
+            -120,
+            -180,
+            1592.2,
+            95
+          ],
+          [
+            -120,
+            -120,
+            1588.3,
+            95
+          ],
+          [
+            -120,
+            -60,
+            1578.6,
+            95
+          ],
+          [
+            -120,
+            0,
+            1589.6,
+            95
+          ],
+          [
+            -120,
+            60,
+            1619.5,
+            95
+          ],
+          [
+            -120,
+            120,
+            1649.5,
+            95
+          ],
+          [
+            -120,
+            180,
+            1622.3,
+            95
+          ],
+          [
+            -60,
+            -180,
+            1590.9,
+            82
+          ],
+          [
+            -60,
+            -120,
+            1590.4,
+            67
+          ],
+          [
+            -60,
+            0,
+            1585.3,
+            39
+          ],
+          [
+            -60,
+            60,
+            1599.7,
+            66
+          ],
+          [
+            -60,
+            120,
+            1629.3,
+            95
+          ],
+          [
+            -60,
+            180,
+            1619.5,
+            95
+          ],
+          [
+            -60,
+            240,
+            1592.7,
+            95
+          ],
+          [
+            0,
+            60,
+            1597.4,
+            53
+          ],
+          [
+            0,
+            120,
+            1619.9,
+            95
+          ],
+          [
+            0,
+            180,
+            1624.2,
+            95
+          ],
+          [
+            0,
+            240,
+            1597.5,
+            95
+          ],
+          [
+            60,
+            -60,
+            1558.6,
+            26
+          ],
+          [
+            60,
+            0,
+            1585.3,
+            39
+          ],
+          [
+            60,
+            60,
+            1600.8,
+            66
+          ],
+          [
+            60,
+            120,
+            1629.8,
+            95
+          ],
+          [
+            60,
+            180,
+            1630.8,
+            95
+          ],
+          [
+            60,
+            240,
+            1589.1,
+            95
+          ],
+          [
+            120,
+            -120,
+            1567.5,
+            71
+          ],
+          [
+            120,
+            -60,
+            1585.3,
+            86
+          ],
+          [
+            120,
+            0,
+            1585.3,
+            95
+          ],
+          [
+            120,
+            60,
+            1618.7,
+            95
+          ],
+          [
+            120,
+            120,
+            1650.9,
+            95
+          ],
+          [
+            120,
+            180,
+            1611.4,
+            95
+          ],
+          [
+            180,
+            -120,
+            1562.7,
+            95
+          ],
+          [
+            180,
+            -60,
+            1585.3,
+            95
+          ],
+          [
+            180,
+            0,
+            1590.5,
+            95
+          ],
+          [
+            180,
+            60,
+            1623.0,
+            95
+          ],
+          [
+            180,
+            120,
+            1620.3,
+            95
+          ],
+          [
+            180,
+            180,
+            1573.5,
+            95
+          ],
+          [
+            240,
+            -60,
+            1557.0,
+            95
+          ],
+          [
+            240,
+            0,
+            1570.8,
+            95
+          ],
+          [
+            240,
+            60,
+            1569.3,
+            95
+          ],
+          [
+            -90,
+            30,
+            1613.2,
+            48
+          ],
+          [
+            -90,
+            60,
+            1626.8,
+            48
+          ],
+          [
+            -60,
+            30,
+            1603.2,
+            47
+          ],
+          [
+            -60,
+            60,
+            1614.6,
+            48
+          ],
+          [
+            -30,
+            30,
+            1595.1,
+            27
+          ],
+          [
+            -30,
+            60,
+            1603.9,
+            48
+          ],
+          [
+            0,
+            30,
+            1593.6,
+            25
+          ],
+          [
+            0,
+            60,
+            1597.4,
+            48
+          ],
+          [
+            30,
+            30,
+            1595.8,
+            27
+          ],
+          [
+            30,
+            60,
+            1601.9,
+            48
+          ],
+          [
+            60,
+            30,
+            1605.0,
+            47
+          ],
+          [
+            60,
+            60,
+            1613.4,
+            48
+          ],
+          [
+            90,
+            30,
+            1616.6,
+            48
+          ],
+          [
+            90,
+            60,
+            1630.4,
+            48
+          ],
+          [
+            -37,
+            -7,
+            1585.3,
+            24
+          ],
+          [
+            -59,
+            -22,
+            1585.3,
+            38
+          ],
+          [
+            -80,
+            -36,
+            1585.3,
+            38
+          ],
+          [
+            -102,
+            -51,
+            1585.3,
+            38
+          ],
+          [
+            -125,
+            -56,
+            1584.4,
+            38
+          ],
+          [
+            -149,
+            -54,
+            1581.9,
+            38
+          ],
+          [
+            -174,
+            -61,
+            1578.8,
+            38
+          ],
+          [
+            35,
+            -10,
+            1585.3,
+            22
+          ],
+          [
+            56,
+            -28,
+            1585.3,
+            38
+          ],
+          [
+            80,
+            -38,
+            1585.3,
+            38
+          ],
+          [
+            108,
+            -40,
+            1585.3,
+            38
+          ],
+          [
+            134,
+            -42,
+            1582.4,
+            38
+          ],
+          [
+            152,
+            -53,
+            1576.5,
+            38
+          ],
+          [
+            162,
+            -74,
+            1571.5,
+            38
+          ],
+          [
+            174,
+            -92,
+            1564.9,
+            38
+          ],
+          [
+            191,
+            -109,
+            1556.7,
+            38
+          ],
+          [
+            215,
+            -127,
+            1544.6,
+            38
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          30.991725,
+          77.1176
+        ],
+        "rect": [
+          220,
+          220
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the ravine's steep sides, under trees"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1898,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kanoh-bridge",
+            "phase": "now"
+          },
+          "caption": "thirty-four arches piled up four high, for a very small train",
+          "top_m": 23.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bridge_No._541 (1898; 34 arches in four rows, 52.9 m long and 23 m high, on a curve)",
+            "https://en.wikipedia.org/wiki/Mountain_railways_of_India (Darjeeling's line of 610 mm gauge; Shimla's of 762 mm, opened in 1903)",
+            "https://whc.unesco.org/en/list/944/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: how many arches each row has; each row's height; the ravine's depth on the drawn ground"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "keoladeo-heronry",
+      "outside_city": true,
+      "rank": 1399,
+      "group": "keoladeo-heronry",
+      "name": "Keoladeo Bird Sanctuary",
+      "category": "Natural wonders",
+      "anchor": [
+        27.165347,
+        77.525539
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          216,
+          216
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          27.16535,
+          77.52554
+        ],
+        "rect": [
+          420,
+          420
+        ],
+        "yaw_deg": 90,
+        "ground": "meadow",
+        "sources": [
+          "Builder's estimate: this part of the marsh, which bears wet grass and no fields"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1902,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "keoladeo-heronry",
+            "phase": "shoot"
+          },
+          "caption": "a marsh made on purpose, so that princes could shoot ducks",
+          "top_m": 10.0,
+          "sources": [
+            "https://www.sahapedia.org/keoladeo-national-park-overview (flooded from 1901; the first great shoot in 1902; made a sanctuary in 1956; the temple; the pillar that lists the shoots)",
+            "https://en.wikipedia.org/wiki/Keoladeo_National_Park (a reserve for shooting ducks, then a sanctuary, then a national park in 1982; the last Siberian cranes in the winter of 2001 to 2002)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the trees; the screens the hunters hid behind; the water's edge, which moves each year"
+          ]
+        },
+        {
+          "from": 1956,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "keoladeo-heronry",
+            "phase": "storks"
+          },
+          "caption": "no more guns, and cranes flying in from Siberia for the winter",
+          "top_m": 10.0,
+          "sources": [
+            "https://www.sahapedia.org/keoladeo-national-park-overview (flooded from 1901; the first great shoot in 1902; made a sanctuary in 1956; the temple; the pillar that lists the shoots)",
+            "https://en.wikipedia.org/wiki/Keoladeo_National_Park (a reserve for shooting ducks, then a sanctuary, then a national park in 1982; the last Siberian cranes in the winter of 2001 to 2002)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the trees and nests; the water's edge; how many cranes, and where"
+          ]
+        },
+        {
+          "from": 2003,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "keoladeo-heronry",
+            "phase": "now"
+          },
+          "caption": "trees so full of storks that they look snowed on",
+          "top_m": 13.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Keoladeo_National_Park (a reserve for shooting ducks, then a sanctuary, then a national park in 1982; the last Siberian cranes in the winter of 2001 to 2002)",
+            "https://www.sahapedia.org/keoladeo-national-park-overview (flooded from 1901; the first great shoot in 1902; made a sanctuary in 1956; the temple; the pillar that lists the shoots)",
+            "https://whc.unesco.org/en/list/340/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the year after the last cranes; the trees and nests; the water's edge; the lookout's height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kaziranga-high-ground",
+      "outside_city": true,
+      "rank": 1400,
+      "group": "kaziranga-high-ground",
+      "name": "Kaziranga",
+      "category": "Natural wonders",
+      "anchor": [
+        26.61,
+        93.4
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          154,
+          154
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          26.61,
+          93.4
+        ],
+        "rect": [
+          1400,
+          1400
+        ],
+        "yaw_deg": 90,
+        "ground": "meadow",
+        "sources": [
+          "Builder's estimate: the tall grass of the river plain, inside the national park"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1950,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kaziranga-high-ground",
+            "phase": "wood"
+          },
+          "caption": "grass taller than an elephant, and rhinos somewhere inside it",
+          "top_m": 14.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kaziranga_National_Park (a reserve from 1905, a sanctuary in 1950, a national park in 1974; high ground built up for the floods)",
+            "Builder's estimates: the lookout and the stand for mounting elephants; the grass; the exact place"
+          ]
+        },
+        {
+          "from": 1999,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kaziranga-high-ground",
+            "phase": "now"
+          },
+          "caption": "hills built for the animals, to climb when the river floods",
+          "top_m": 18.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kaziranga_National_Park (a reserve from 1905, a sanctuary in 1950, a national park in 1974; high ground built up for the floods)",
+            "https://whc.unesco.org/en/list/337/",
+            "Builder's estimates: the year in a span; the shape, size and place of the high ground; the lookout"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manas-mathanguri",
+      "outside_city": true,
+      "rank": 1401,
+      "group": "manas-mathanguri",
+      "name": "Mathanguri Lodge, Manas",
+      "category": "Natural wonders",
+      "anchor": [
+        26.7826,
+        90.9579
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          66,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 150,
+        "shoulder_m": 14,
+        "lawn": true
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            200,
+            200,
+            146.5,
+            88
+          ],
+          [
+            150,
+            150,
+            161.2,
+            88
+          ],
+          [
+            250,
+            150,
+            154.4,
+            88
+          ],
+          [
+            100,
+            100,
+            159.0,
+            88
+          ],
+          [
+            200,
+            100,
+            183.0,
+            88
+          ],
+          [
+            300,
+            100,
+            142.1,
+            88
+          ],
+          [
+            50,
+            50,
+            165.0,
+            88
+          ],
+          [
+            150,
+            50,
+            194.0,
+            88
+          ],
+          [
+            250,
+            50,
+            168.0,
+            88
+          ],
+          [
+            0,
+            0,
+            150.0,
+            88
+          ],
+          [
+            100,
+            0,
+            185.0,
+            88
+          ],
+          [
+            200,
+            0,
+            186.8,
+            88
+          ],
+          [
+            300,
+            0,
+            144.5,
+            88
+          ],
+          [
+            -50,
+            -50,
+            142.0,
+            88
+          ],
+          [
+            50,
+            -50,
+            159.0,
+            88
+          ],
+          [
+            150,
+            -50,
+            182.0,
+            88
+          ],
+          [
+            250,
+            -50,
+            160.7,
+            88
+          ],
+          [
+            -100,
+            -100,
+            136.0,
+            88
+          ],
+          [
+            0,
+            -100,
+            147.0,
+            88
+          ],
+          [
+            100,
+            -100,
+            150.0,
+            88
+          ],
+          [
+            200,
+            -100,
+            151.6,
+            88
+          ],
+          [
+            300,
+            -100,
+            131.9,
+            88
+          ],
+          [
+            -50,
+            -150,
+            149.0,
+            88
+          ],
+          [
+            50,
+            -150,
+            153.0,
+            88
+          ],
+          [
+            150,
+            -150,
+            137.8,
+            88
+          ],
+          [
+            250,
+            -150,
+            133.1,
+            88
+          ],
+          [
+            -100,
+            -200,
+            139.1,
+            88
+          ],
+          [
+            0,
+            -200,
+            156.6,
+            88
+          ],
+          [
+            100,
+            -200,
+            141.8,
+            88
+          ],
+          [
+            200,
+            -200,
+            128.6,
+            88
+          ],
+          [
+            -150,
+            -250,
+            127.3,
+            88
+          ],
+          [
+            -50,
+            -250,
+            129.8,
+            88
+          ],
+          [
+            50,
+            -250,
+            138.1,
+            88
+          ],
+          [
+            0,
+            -300,
+            127.4,
+            88
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          26.7826,
+          90.9579
+        ],
+        "rect": [
+          280,
+          280
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the wooded hill round the lodge, inside the national park"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1935,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "manas-mathanguri",
+            "phase": "lodge"
+          },
+          "caption": "a house on a hill, looking over a river to another country",
+          "top_m": 17.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Manas_National_Park (a sanctuary in 1928; buildings burnt and rhinos lost in the fighting from the late 1980s; in danger from 1992 to 2011)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the year, some time after the sanctuary began; the house's shape and height; every tree"
+          ]
+        },
+        {
+          "from": 1989,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "manas-mathanguri",
+            "phase": "hurt"
+          },
+          "caption": "the forest too dangerous to visit, and the rhinos gone",
+          "top_m": 17.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Manas_National_Park (a sanctuary in 1928; buildings burnt and rhinos lost in the fighting from the late 1980s; in danger from 1992 to 2011)",
+            "Builder's estimates: the harm to this house: camps in the park were burnt, but which parts of this one is not known"
+          ]
+        },
+        {
+          "from": 2011,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "manas-mathanguri",
+            "phase": "now"
+          },
+          "caption": "rhinos brought back, and golden monkeys in the trees",
+          "top_m": 17.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Manas_National_Park (a sanctuary in 1928; buildings burnt and rhinos lost in the fighting from the late 1980s; in danger from 1992 to 2011)",
+            "https://whc.unesco.org/en/list/338/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the house's shape and height; the lookout; every tree"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -412,3 +412,25 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1377 | Moidams of Charaideo, 26.93664, 94.877738 | At 1450 to 1655 three round green mounds with little pavilions. At 1728 and 1776 five. At 1857 to 1991 trees on them. In 2026 one is cut open: fly into the brick dome. |
 | 1378 | Glass Hall, Santiniketan, 23.681562, 87.686163 | From 1929 a hall of coloured glass by a cream house and two wide trees. |
 | 1379 | Sixty Dome Mosque, Bagerhat, 22.674501, 89.741821 | At 1526 to 1655 a red brick hall covered with small domes. At 1728 to 1857 trees on it and gaps in the roof. From 1929 mended. Fly in through any of the arches. |
+| 1380 | Temples of Khajuraho, 24.853269, 79.921099 | At 1026 stone temples on platforms among trees. At 1200 and 1350 seven, the tallest at the west. At 1450 to 1857 the same in thick forest. From 1929 cleared, with a white domed one added. |
+| 1381 | Virupaksha Temple, Hampi, 15.335018, 76.459162 | At 1026 to 1450 one small shrine. At 1526 a walled court with a very tall pale gate on the east. At 1600 to 1776 its top broken off. From 1857 whole. |
+| 1382 | Vittala Temple, Hampi, 15.342265, 76.47547 | At 1526 pillared halls round a long temple, with red brick towers and a stone chariot. From 1600 the tower tops gone and a hole in the middle hall's roof. |
+| 1383 | Great Temple of Thanjavur, 10.782824, 79.132011 | At 1026 a tall grey pyramid tower in a long walled court, with two pale gates and a black bull. From 1600 the bull has a roof and there are small shrines. |
+| 1384 | Shore Temple, Mahabalipuram, 12.616477, 80.19924 | From 750 two stepped towers on a beach, with sea to the east and dry ground under them. Pale at first, then brown. From 1991 a small round shrine on its north side. |
+| 1385 | Five Rathas, Mahabalipuram, 12.608877, 80.189615 | From 750 five small stone shrines in a row, with an elephant. At 1200 to 1776 low dunes round their feet. From 1857 clear again. |
+| 1386 | Temples of Pattadakal, 15.949809, 75.816207 | From 750 stepped towers and curved ones side by side. From 1350 darker, with trees. |
+| 1387 | Great Cave of Elephanta, 18.963104, 72.931547 | From 640 a low green hill with a wide dark mouth on its north side. Fly in between the pillars to the three-faced giant at the back. At 1600 to 1950 some pillars broken. The hill must meet the land with no gap. |
+| 1388 | Keshava Temple, Somanathapura, 12.275767, 76.881498 | At 1350 to 1526 one of three towers cut short and one side of the court in ruins. From 1600 whole. |
+| 1389 | Ramappa Temple, 18.259227, 79.943266 | At 1350 a stepped pale tower on a star-edged platform. At 1450 to 1929 trees all round it. From 1950 cleared, with a black bull on a roofless platform. |
+| 1390 | Basilica of Bom Jesus, Goa, 15.500763, 73.911324 | At 1655 to 1950 a white church with dark stone lines on its front. From 1991 red-brown. Fly in at the west doors to the golden altar. |
+| 1391 | Sé Cathedral, Goa, 15.503784, 73.912187 | At 1600 unfinished red walls. At 1655 to 1728 a white church with two towers. From 1776 only the south one. Fly in at the east doors. |
+| 1392 | Great Mosque of Fatehpur Sikri, 27.094679, 77.662835 | At 1600 to now a walled red court with a small white tomb in it and a very tall gate on the south, with steps down from it. |
+| 1393 | Palace of Fatehpur Sikri, 27.097078, 77.665711 | At 1600 to 1857 red pavilions in bare courts, with a tower of five shrinking storeys on columns and a dry pool. From 1929 the pool is full and there are lawns. |
+| 1394 | Hawa Mahal, Jaipur, 26.923856, 75.826705 | From 1857 a tall pink screen of little bay windows, on the street side of two small courts. |
+| 1395 | Jantar Mantar, Jaipur, 26.924727, 75.824509 | At 1776 a yard of stone instruments round one very tall triangle with stairs up its slope. At 1857 its top kiosk gone. From 1929 whole, with lawns. |
+| 1396 | Sindhudurg Fort, 16.04232, 73.459448 | From 1728 an islet ringed by a wavy grey wall, with sea all round. Houses and palms inside. From 1857 gaps in the wall. |
+| 1397 | Batasia Loop, Darjeeling, 27.016637, 88.247171 | From 1929 a narrow railway that loops round a hollow and crosses over itself on a short bridge. From 2026 a grey pillar and flower beds in the middle. No second track beside it. |
+| 1398 | Arched Bridge at Kanoh, 30.991725, 77.1176 | From 1929 a curved stone bridge of four rows of arches in a ravine. The rails run on to the ground at both ends with no gap or drop. |
+| 1399 | Keoladeo Bird Sanctuary, 27.165347, 77.525539 | At 1929 and 1950 shallow pools between earth banks, with a small white temple. At 1991 white birds in the trees and tall cranes. Today no cranes, and a lookout. |
+| 1400 | Kaziranga, 26.61, 93.4 | At 1950 and 1991 tall grass with a timber lookout. Today a long earth mound and a concrete tower. Look for a rhino. |
+| 1401 | Mathanguri Lodge, Manas, 26.7826, 90.9579 | At 1950 a lodge on a wooded hill above a river on its west. At 1991 burnt and roofless in part. Today mended. The hill has no cliffs or holes. |
