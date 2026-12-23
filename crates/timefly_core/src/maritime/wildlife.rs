@@ -344,6 +344,45 @@ fn fill_pool(leaders: Vec<Encounter>) -> Vec<Encounter> {
     pool
 }
 
+/// A dolphin's height (m) and climb (m/s) at `t` (s) of its `period`: two leaps, thrown as free
+/// falls peaking 1.12 s either side of 2 s, a dip between them, and a dive after them that curves
+/// down, runs level and curves up into the next pair. Its climb never jumps, so its body, which
+/// lies along its way, never does (2026-12-23: it swam its dives snout down).
+fn dolphin_track(t: f64, period: f64) -> (f64, f64) {
+    const APART: f64 = 1.12;
+    /// A leap is a free fall this long (s) either side of its peak: into the water and out of it.
+    const FALL: f64 = 0.7;
+    /// The dive's curve down, and up again (s).
+    const CURVE: f64 = 1.6;
+    let edge = 1.55 - 4.905 * FALL * FALL;
+    let climb = 9.81 * FALL;
+    // From the middle between the leaps, the shorter way round: the track is the same both ways.
+    let from = (t - 2.).rem_euclid(period);
+    let (from, way) = if from <= period / 2. {
+        (from, 1.)
+    } else {
+        (period - from, -1.)
+    };
+    let after = from - APART - FALL;
+    let (height, rise) = if from < APART - FALL {
+        let half = APART - FALL;
+        (
+            edge - climb * (half * half - from * from) / (2. * half),
+            climb * from / half,
+        )
+    } else if after < 0. {
+        let leap = from - APART;
+        (1.55 - 4.905 * leap * leap, -9.81 * leap)
+    } else {
+        let left = (1. - after / CURVE).max(0.);
+        (
+            edge - climb * CURVE / 3. * (1. - left.powi(3)),
+            -climb * left * left,
+        )
+    };
+    (height, way * rise)
+}
+
 impl Encounter {
     fn group_size(self) -> u8 {
         match self.animal {
@@ -476,8 +515,9 @@ impl Encounter {
                 // Two successive leaps, then a longer dive.
                 let dt = (t - 2.).abs() - 1.12;
                 let local = if t < 2. { -dt } else { dt };
-                pose.height = (1.55 - 4.905 * local * local).max(-3.);
-                pose.pitch = (-9.81 * local).atan2(speed);
+                let (height, climb) = dolphin_track(t, period);
+                pose.height = height;
+                pose.pitch = climb.atan2(speed);
                 let splash = local - 0.49;
                 pose.spray = (0.0..0.45).contains(&splash).then_some(splash / 0.45);
                 pose.foam = (1. - pose.height.abs() / 1.25).max(0.);
@@ -559,6 +599,47 @@ mod tests {
             assert!(peak - trough > 0.9);
             if animal == Animal::Dolphin {
                 assert!(peak > 1.5 && trough < -2.);
+            }
+        }
+    }
+
+    /// 2026-12-23: dolphins swam their dives standing on their snouts. Whatever leaps or dives
+    /// steeply lies along its way, turns smoothly, and swims level at the bottom.
+    #[test]
+    fn divers_lie_along_their_way() {
+        for animal in [
+            Animal::Dolphin,
+            Animal::Boto,
+            Animal::SouthAsianDolphin,
+            Animal::Plesiosaur,
+            Animal::Mosasaur,
+        ] {
+            let e = Encounter {
+                member: 0,
+                animal,
+                centre: DVec2::ZERO,
+                seed: 589,
+            };
+            let step = 0.001;
+            let mut level = 0;
+            for i in 0..50_000 {
+                let t = f64::from(i) * step;
+                let (a, p, b) = (e.pose(t - step), e.pose(t), e.pose(t + step));
+                let along = b.position.distance(a.position);
+                let way = (b.height - a.height).atan2(along);
+                assert!(
+                    (p.pitch - way).abs() < 0.02,
+                    "{animal:?} at {t}: {p:?} {way}"
+                );
+                assert!((b.pitch - p.pitch).abs() < 0.02, "{animal:?} at {t}");
+                if animal == Animal::Dolphin && p.height < -3. {
+                    assert!(p.pitch.abs() < 0.6, "at {t}: {p:?}");
+                    level += usize::from(p.pitch.abs() < 0.05);
+                }
+            }
+            // About a third of a dolphin's time is a level swim.
+            if animal == Animal::Dolphin {
+                assert!(level > 15_000, "{level}");
             }
         }
     }
@@ -847,6 +928,6 @@ mod tests {
             (gap - 2.24).abs() < 0.1 || (gap - 7.76).abs() < 0.1,
             "{gap}"
         );
-        assert_eq!(deepest, -3.);
+        assert!((deepest + 4.52).abs() < 0.01, "{deepest}");
     }
 }
