@@ -1241,3 +1241,10 @@ Qaryat al-Faw, Qasr Ibrahim in Hofuf and the carved rocks of Jubbah and Hima. Th
 [`world/persia/later/arabia/`](../../crates/timefly_landmarks/src/world/persia/later/arabia/mod.rs), Shibam and Salwa
 from their real plans, and the rocks in
 [`world/rock_art/arabian.rs`](../../crates/timefly_landmarks/src/world/rock_art/arabian.rs). A fly can go into Qasr al-Farid.
+
+**The Gulf and Oman (ranks 1558 to 1569)** are the thirty-second group: Bahla Fort, the beehive tombs of Al-Ayn,
+Sumhuram, Falaj Daris, the tomb of Bibi Maryam at Qalhat, Qal'at al-Bahrain, Bu Mahir Fort at the start of the pearling
+path, a royal mound at A'ali, Al Zubarah Fort, the Grand Tomb at Hili, the rock shelter of Jebel Faya and the falls of
+Wadi Wurayah. The models are in
+[`world/persia/later/gulf/`](../../crates/timefly_landmarks/src/world/persia/later/gulf/mod.rs), the big forts and
+Sumhuram from their real outlines.
