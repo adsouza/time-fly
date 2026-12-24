@@ -1513,6 +1513,9 @@ cells of the city's frame, gives each cell to the nearest city, keeps cells at l
 built (10 % in the 1990 epoch, whose layer rates the same leafy suburb lower: at 15 % Detroit's
 and St. Louis's 1990 suburbs went missing, and Atlanta's 1990 outline was a third of its 2020 one; 8 % in the 1975 epoch, lower again, and there
 only on ground the 1990 outline builds too, so no town shrinks as the years pass, while a recorded town that layer misses keeps its 1990 outline) in pieces of 25 ha or more that come within 8 km of the point (or reach 300 ha), and
+where an epoch takes open ground for built, keeps only the places known to have stood there
+([`culture/cities/early_extents.json`](culture/cities/early_extents.json): the 1975 layer builds 5,265 ha of the bare plateau round El Alto,
+where the 1976 census found 95,450 people, and leaves La Paz 9,773 ha against a recorded 5,800; 17 neighbourhoods' founding dates cut it to 5,688), and
 gathers them into the game's footprint cells (100 m, or a whole multiple for the biggest
 cities) with a coreness from their mean share (1975's in steps of 16, which takes 3.5 MB off the
 file). Run from the repository root (it reads the blocks it needs of each epoch's 2.3 GB file in the
