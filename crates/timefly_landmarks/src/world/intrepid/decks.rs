@@ -1,9 +1,7 @@
 //! Who stands where. Positions on the flight deck are the ship's own (from amidships, `+x` to the
 //! bow, `+z` to starboard), and on the pier the landmark's. A nose at 0° points to the bow and at
 //! 90° to starboard.
-use super::aeroplanes as jets;
-use super::airframes::{Airframe, Paint, Parked};
-use super::helicopters as helis;
+use crate::aircraft::{Airframe, Paint, Parked, aeroplanes as jets, helicopters as helis};
 use crate::world::Colour;
 
 const WHITE: Colour = [232, 233, 230];

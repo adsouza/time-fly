@@ -68,6 +68,7 @@ pub mod underwater;
 mod volcano;
 pub mod voxel;
 pub mod warmup;
+mod warplanes;
 pub mod water;
 mod wildlife;
 /// Every land animal model with its coat material (the `animal_sheet` example).
@@ -401,7 +402,11 @@ pub fn app(
             railways::RailwayPlugin,
             aerialways::AerialwaysPlugin,
             airports::AirportsPlugin,
-            (airships::AirshipsPlugin, balloons::BalloonsPlugin),
+            (
+                airships::AirshipsPlugin,
+                balloons::BalloonsPlugin,
+                warplanes::WarplanesPlugin,
+            ),
             landmarks::LandmarksPlugin,
             volcano::VolcanoPlugin,
             plants::PlantPlugin,

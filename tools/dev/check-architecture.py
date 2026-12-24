@@ -284,7 +284,7 @@ ADAPTERS = ("asset_retry", "data", "discoveries", "downloads", "geolocation", "g
             "storage", "window_memory", "work")
 PRESENTATION = ("aerialways", "airports", "airships", "art", "audio", "balloons", "boulders", "cloud", "clusters", "creature",
                 "globe", "idle_views", "landmarks", "plants", "railways", "scatter", "scene", "settlement", "ships", "sky", "spotting", "terrain",
-                "textures", "ui", "underwater", "volcano", "voxel", "warmup", "water", "wildlife")
+                "textures", "ui", "underwater", "volcano", "voxel", "warmup", "warplanes", "water", "wildlife")
 SHELL_SUPPORT = ("args", "bench", "build_features", "check_data", "diagnostics", "gpu", "hydro_check",
                  "ridged_bake", "tables", "task_pools", "world_consistency")
 SHELL_LAYERS = set(STATE_LAYER) | set(ADAPTERS) | set(PRESENTATION) | set(SHELL_SUPPORT)
