@@ -119,6 +119,7 @@ pub struct Tables {
     pub dodo: Vec<Area>,
     pub electric_eel: Vec<Area>,
     pub manatee: Vec<Area>,
+    pub firefly_squid: Vec<Area>,
 }
 
 pub fn load(json: &str) -> Result<Tables, ReadError> {
@@ -187,6 +188,7 @@ mod tests {
             ("dodo", &t.dodo),
             ("electric_eel", &t.electric_eel),
             ("manatee", &t.manatee),
+            ("firefly_squid", &t.firefly_squid),
         ];
         for (name, areas) in lists {
             assert!(!areas.is_empty(), "{name} is empty");

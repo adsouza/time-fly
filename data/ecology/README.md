@@ -67,6 +67,9 @@ A spot is in a range when any of its boxes holds it.
   the oldest *Trichechus* fossil for South America (5.3 million years), the latest that the African line can have
   parted (3.8), and the West Indian species' parting from the Amazon's (1.34) for the Caribbean. North of it they start with the
   oldest [Ice Age finds from Texas](https://www.jsg.utexas.edu/news/?p=14716).
+- `animals.json`, `firefly_squid`: the seas round Japan and Korea, within the bounds
+  [SeaLifeBase](https://www.sealifebase.ca/summary/SpeciesSummary.php?id=57618) gives. They keep to the dark water
+  20 m down and more, where [they spend the night](https://en.wikipedia.org/wiki/Firefly_squid): the game has no night.
 - The other lists in `animals.json`, `crops.json` and `plants.json` are plain ranges. The
   code combines them: for example, crops first check `farming`, then `americas` (maize, then colonial
   wheat; the `colonial_` lists count only where and once settlers farm, by the first area of
