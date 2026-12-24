@@ -570,24 +570,6 @@ fn hatches(boat: &Boat) -> Builder {
     b
 }
 
-/// The iron hoops round a wooden hull.
-fn hoops(boat: &Boat) -> Builder {
-    let mut b = Builder::default();
-    for share in [-0.6, -0.3, 0.0, 0.3, 0.6] {
-        let x = share * boat.half_l;
-        b.sheet(1, 24, |s, t| {
-            let (sin, cos) = (TAU * (t % 1.0)).sin_cos();
-            let full = boat.fullness(x) + 0.02;
-            Vec3::new(
-                x + 0.06 * (s - 0.5),
-                boat.axis() + boat.d.height / 2.0 * full * sin,
-                boat.half_b * full * cos,
-            )
-        });
-    }
-    b
-}
-
 /// The fin with its planes, the bow planes and the stern's planes and rudders.
 fn fins(b: &mut Builder, boat: &Boat) {
     let d = boat.d;
@@ -705,10 +687,6 @@ pub fn below(type_id: &str, h: &Hull) -> Option<Below> {
         let paint = if p.y > middle { d.upper } else { d.lower };
         paint * (0.85 + 0.3 * plate)
     });
-    if d.upper == OAK {
-        hull.merge(&painted(&hoops(&boat), |_| BLACK))
-            .expect("the parts share their attributes");
-    }
     let lids = hatches(&boat);
     if !lids.is_empty() {
         hull.merge(&painted(&lids, |_| d.upper.lerp(GREY, 0.5)))

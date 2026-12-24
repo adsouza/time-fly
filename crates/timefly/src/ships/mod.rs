@@ -1348,19 +1348,27 @@ type WakeQuery<'w, 's> = Query<
     (Without<Ship>, Without<ShipSail>, Without<ShipStroke>),
 >;
 
-/// How high (m) the swell raises the sea near a boat at `pose`, by the region-local place, seen
-/// from the render-space `camera`.
+/// How high (m) the swell raises the drawn sea near a boat at `pose`, by the region-local place,
+/// seen from the render-space `camera`. Nothing from under the water, whose surface is drawn
+/// level there (`crate::underwater`): the Turtle hung out of it by half her hull.
 fn swell_about(
     grid: &RegionGrid,
     time: &Time<Virtual>,
     origin: &RenderOrigin,
     camera: Option<Vec3>,
+    submerged: bool,
     pose: &BoatPose,
 ) -> impl Fn(DVec2) -> f32 + use<> {
     let over = camera.map_or(0.0, |c| origin.to_local(c).y as f32 - pose.level_m);
     let swell = Swell::new(grid, time.elapsed_secs_wrapped(), over);
     let depth_m = blended_water(grid, pose.at_m.x, pose.at_m.z).thickness_m;
-    move |at| swell.height_m(at, depth_m)
+    move |at| {
+        if submerged {
+            0.0
+        } else {
+            swell.height_m(at, depth_m)
+        }
+    }
 }
 
 /// The foam and the shape over a submarine follow the swell while the camera is this near (m);
@@ -1396,7 +1404,7 @@ fn ride_swell(
         };
         let v = &shipped_vessels()[shown.vessel];
         let pose = boat_pose(grid, &shown.path, v, ship, time.elapsed_secs_f64());
-        let swell = swell_about(grid, &time, &origin, Some(camera), &pose);
+        let swell = swell_about(grid, &time, &origin, Some(camera), false, &pose);
         let starboard = DVec2::new(-pose.heading.y, pose.heading.x);
         submarine::lay_on(&mut mesh, |p| {
             let (ahead, across) = (f64::from(p.x), f64::from(p.y));
@@ -1419,8 +1427,10 @@ pub fn pose_ships(
     mut moving: ResMut<MovingObstacles>,
     cameras: Query<&GlobalTransform, With<RegionCamera>>,
     moored: Query<&harbour::Moored>,
+    dive: Option<Res<DiveState>>,
 ) {
     let fly = fly.spot();
+    let submerged = dive.is_some_and(|d| d.submerged());
     let Some(grid) = ships.grid.as_ref() else {
         return;
     };
@@ -1438,7 +1448,7 @@ pub fn pose_ships(
         let v = &vessels[shown.vessel];
         let mut pose = boat_pose(grid, &shown.path, v, ship, elapsed);
         if submarine::is_awash(&v.type_id) {
-            let swell = swell_about(grid, &time, &origin, camera, &pose);
+            let swell = swell_about(grid, &time, &origin, camera, submerged, &pose);
             pose.at_m.y += f64::from(swell(pose.at_m.xz()));
         }
         let yaw = Quat::from_rotation_y(pose.yaw());

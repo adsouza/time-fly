@@ -983,3 +983,49 @@ fn a_submarine_shows_its_periscope_above_and_its_hull_below() {
         vec![index("ocean-med")]
     );
 }
+
+/// The Turtle rides the swell the sea is drawn with from the air, and floats at the level surface
+/// a nymph looks up at (she hung half out of it: picture of 2026-12-24).
+#[test]
+fn an_awash_boat_floats_at_the_surface_drawn_above_and_below() {
+    let grid = river_grid(YearsBp(250.0));
+    let basis = grid.spec.frame().basis();
+    let points = (0..=8)
+        .map(|k| {
+            basis
+                .local_to_dir(104_000.0 + 1_000.0 * f64::from(k), 0.0)
+                .0
+        })
+        .collect();
+    let mut app = app();
+    app.insert_resource(PlantView {
+        grid: grid.clone(),
+        settings: LodSettings::region(),
+        camera_local_m: DVec3::new(108_000.0, 5.0, 0.0),
+        heading: DVec2::X,
+    });
+    let turtle = shipped_vessels()
+        .iter()
+        .position(|v| v.id == "sub-turtle")
+        .unwrap();
+    app.insert_resource(VesselRoutes {
+        age: Some(grid.spec.snapshot),
+        routes: vec![(turtle, Ok(Route::new(points, true)))],
+    });
+    finish_tracing(&mut app);
+    // How far she stands off the sea's level (m).
+    let off_level = |app: &mut App| {
+        app.update();
+        let world = app.world_mut();
+        let at = world.query::<(&Ship, &Transform)>().iter(world).next();
+        at.expect("the Turtle").1.translation.y.abs()
+    };
+    let above = off_level(&mut app);
+    assert!(above > 0.1, "{above}");
+    app.insert_resource(DiveState {
+        dive: timefly_core::flight::dive::Dive::Under { held_s: 0.0 },
+        ..default()
+    });
+    let under = off_level(&mut app);
+    assert!(under < 0.06, "{under}");
+}
