@@ -10,6 +10,8 @@ use timefly_core::settlement::city::survey::{MappedBlocks, SurveyGround};
 use timefly_core::settlement::layout::{FORM_MOUND, FORM_PALISADE, FORM_SPHERE, OrientedRect};
 use timefly_core::settlement::{Building, Layout, Site, SiteCarry, SiteOrigin, Style, europe};
 
+use crate::street_fronts::{StreetFronts, lines_streets};
+
 const CELL: f64 = 64.;
 const FRONT_YARD: f64 = 19.;
 const SETBACK: f64 = 1.;
@@ -283,17 +285,22 @@ pub struct StreetFit {
     of_rows: Vec<usize>,
     transforms: Vec<(OrientedRect, OrientedRect)>,
     next: usize,
+    /// The rows still being laid along the streets, whether there are any, and how many houses
+    /// the district wants in all.
+    fronts: Option<Box<StreetFronts>>,
+    lined: bool,
+    wanted: usize,
     occupied: SurveyGround,
     moved: SurveyGround,
     /// The distant blocks placed so far.
     built: SurveyGround,
 }
 impl StreetFit {
-    pub fn eligible(site: &Site, streets: &StreetFrontages) -> bool {
+    pub fn eligible(site: &Site, streets: &StreetFrontages, year: YearCe) -> bool {
         !streets.streets.is_empty()
             && !site.city
             && !matches!(site.origin, SiteOrigin::Skyline(_))
-            && matches!(
+            && (matches!(
                 site.style,
                 Style::Grid
                     | Style::Packed
@@ -304,14 +311,39 @@ impl StreetFit {
                     | Style::Colonial
                     | Style::Medieval
                     | Style::Medina
-            )
+            ) || (site.style == Style::Wards && lines_streets(site, year)))
     }
-    pub fn new(site: Site, mut layout: Layout, carry: SiteCarry) -> Self {
+    pub fn new(
+        site: Site,
+        mut layout: Layout,
+        carry: SiteCarry,
+        streets: &StreetFrontages,
+        basis: &FrameBasis,
+        year: YearCe,
+    ) -> Self {
         let masses = std::mem::take(&mut layout.masses);
         let houses = std::mem::take(&mut layout.buildings);
         // Its blocks turn to the mapped streets, which carry their own pavements.
         layout.street_blocks.clear();
+        let (mut occupied, mut dealt) = (SurveyGround::default(), Vec::new());
+        if lines_streets(&site, year) {
+            for b in &houses {
+                if !stays_put(b) {
+                    dealt.push(*b);
+                } else if let Some(b) = carry.building(basis, b) {
+                    keep_lot(&mut occupied, &b.footprint);
+                }
+            }
+            if dealt.iter().any(|b| europe::town_house(b.form)) {
+                dealt.retain(|b| europe::town_house(b.form));
+            }
+        }
+        let wanted = houses.len();
+        let fronts = StreetFronts::new(&site, dealt, &carry, streets, basis, year).map(Box::new);
         Self {
+            lined: fronts.is_some(),
+            fronts,
+            wanted,
             site,
             layout,
             carry,
@@ -321,7 +353,7 @@ impl StreetFit {
             houses,
             transforms: Vec::new(),
             next: 0,
-            occupied: SurveyGround::default(),
+            occupied,
             moved: SurveyGround::default(),
             built: SurveyGround::default(),
         }
@@ -332,6 +364,9 @@ impl StreetFit {
         basis: &FrameBasis,
         budget: usize,
     ) -> bool {
+        if self.step_fronts(survey, basis, budget) {
+            return false;
+        }
         let end = (self.next + budget).min(self.masses.len() + self.houses.len());
         while self.next < end {
             let i = self.next;
@@ -351,43 +386,18 @@ impl StreetFit {
             } else {
                 self.houses[i - self.masses.len()]
             };
-            if !mass
-                && (crate::tiles::city_landmark(&b)
-                    || matches!(b.form, FORM_MOUND | FORM_PALISADE | FORM_SPHERE))
-            {
+            if !mass && stays_put(&b) {
                 self.layout.buildings.push(b);
                 continue;
             }
             let Some(original) = self.carry.building(basis, &b).map(|v| v.footprint) else {
                 continue;
             };
-            let inherited = (!mass)
-                .then(|| {
-                    self.transforms
-                        .iter()
-                        .find(|(old, _)| old.contains(original.centre[0], original.centre[1], 0.02))
-                })
-                .flatten();
-            // A town house stands wall to wall with its row: it goes with its block, or stays
-            // where it was laid. Turned to a street by itself it would show its blank sides.
-            let in_row = !mass && europe::town_house(b.form);
-            let fit = match inherited {
-                // Beside a block that only shrank, a house stays where it was laid: perhaps on
-                // the street the block shrank from.
-                Some((old, new)) if !survey.blocks.overlaps(&original) => {
-                    Some(transformed(original, old, new)).filter(|r| !reserved(r))
-                }
-                Some(_) => None,
-                None if in_row => (!reserved(&original)
-                    && !survey.blocks.overlaps(&original)
-                    && !self.occupied.overlaps(&original))
-                .then_some(original),
-                None => survey.streets.fit(original, grounds, &survey.blocks),
-            };
             let fit = if mass {
-                self.block_fit(survey, basis, grounds, original, fit)
+                let turned = survey.streets.fit(original, grounds, &survey.blocks);
+                self.block_fit(survey, basis, grounds, original, turned)
             } else {
-                fit
+                self.house_fit(survey, grounds, &b, original)
             };
             let Some(fit) = fit else {
                 // A block too big for the room between the mapped lanes stands in pieces
@@ -424,6 +434,40 @@ impl StreetFit {
         done
     }
 
+    /// Where house `b`, laid at `original`, stands: moved with its block, or to the nearest
+    /// street; `None` where it has no room, or the rows along the streets stand in its place.
+    fn house_fit(
+        &self,
+        survey: &crate::survey::Survey,
+        grounds: &[&SurveyGround],
+        b: &Building,
+        original: OrientedRect,
+    ) -> Option<OrientedRect> {
+        if self.fronted(b, &original, &survey.streets) {
+            return None;
+        }
+        let reserved = |r: &OrientedRect| grounds.iter().any(|g| g.overlaps(r));
+        let inherited = self
+            .transforms
+            .iter()
+            .find(|(old, _)| old.contains(original.centre[0], original.centre[1], 0.02));
+        match inherited {
+            // A block that only shrank leaves its houses where they were laid, some of them on
+            // the street it shrank from.
+            Some((old, new)) if !survey.blocks.overlaps(&original) => {
+                Some(transformed(original, old, new)).filter(|r| !reserved(r))
+            }
+            Some(_) => None,
+            // A town house stands wall to wall with its row: it goes with its block, or stays
+            // where it was laid. Turned to a street by itself it would show its blank sides.
+            None if europe::town_house(b.form) => (!reserved(&original)
+                && !survey.blocks.overlaps(&original)
+                && !self.occupied.overlaps(&original))
+            .then_some(original),
+            None => survey.streets.fit(original, grounds, &survey.blocks),
+        }
+    }
+
     /// Places its `i`th building (its blocks, then its houses) at `fit`, `moved` there from
     /// where it was laid.
     fn place(&mut self, i: usize, b: Building, fit: &OrientedRect, moved: bool) {
@@ -444,12 +488,54 @@ impl StreetFit {
     /// Keeps the lot of a house at `fit` its own, `moved` there from where it was laid:
     /// neighbouring blocks rotate independently. Slightly inset, so party walls may meet.
     fn occupy(&mut self, fit: &OrientedRect, moved: bool) {
-        for half in guard(fit) {
-            self.occupied.insert(half);
-            if moved {
-                self.moved.insert(half);
+        keep_lot(&mut self.occupied, fit);
+        if moved {
+            keep_lot(&mut self.moved, fit);
+        }
+    }
+
+    /// One batch of the rows along the streets; whether there are more.
+    fn step_fronts(
+        &mut self,
+        survey: &crate::survey::Survey,
+        basis: &FrameBasis,
+        budget: usize,
+    ) -> bool {
+        let Some(mut fronts) = self.fronts.take() else {
+            return false;
+        };
+        for _ in 0..budget {
+            let Some(front) = fronts.next_front() else {
+                return true;
+            };
+            let free = |lot: &&OrientedRect| {
+                !survey.ground.overlaps(lot)
+                    && !survey.lanes.overlaps(lot)
+                    && !survey.blocks.overlaps(lot)
+                    && !self.occupied.overlaps(lot)
+            };
+            let lot = front.lots.iter().find(free).copied();
+            let local = lot.and_then(|lot| Some((lot, self.carry.local_footprint(basis, &lot)?)));
+            fronts.took(local.is_some());
+            if let Some((lot, footprint)) = local {
+                self.occupy(&lot, true);
+                self.layout.buildings.push(Building {
+                    footprint,
+                    ..front.house
+                });
             }
         }
+        self.fronts = Some(fronts);
+        true
+    }
+
+    /// Whether the rows along the streets stand in place of house `b`, laid at `original`: a
+    /// town house near a street, or any once the district has the houses it wants.
+    fn fronted(&self, b: &Building, original: &OrientedRect, streets: &StreetFrontages) -> bool {
+        self.lined
+            && (self.layout.buildings.len() >= self.wanted
+                || (europe::town_house(b.form)
+                    && StreetFronts::replaces(streets, DVec2::from(original.centre))))
     }
 
     /// Where the distant block laid at `original` stands: turned to its street (`fit`) where
@@ -527,6 +613,18 @@ fn guard(fit: &OrientedRect) -> [[DVec2; 3]; 2] {
     [[a, b, c], [a, c, d]]
 }
 
+/// Whether `b` stands where its district laid it, whatever streets are mapped there.
+fn stays_put(b: &Building) -> bool {
+    crate::tiles::city_landmark(b) || matches!(b.form, FORM_MOUND | FORM_PALISADE | FORM_SPHERE)
+}
+
+/// Marks the lot `fit` in `ground`, slightly inset, so party walls may meet.
+fn keep_lot(ground: &mut SurveyGround, fit: &OrientedRect) {
+    for half in guard(fit) {
+        ground.insert(half);
+    }
+}
+
 /// How far (m) past a town house's side wall its neighbour in the row is looked for.
 const NEIGHBOUR_M: f64 = 1.;
 
@@ -586,7 +684,10 @@ mod tests {
         }
         .basis();
         let carry = SiteCarry::new(&basis, &site).unwrap();
-        (StreetFit::new(site, layout, carry), basis)
+        let streets = StreetFrontages::default();
+        let year = YearCe::PRESENT;
+        let fit = StreetFit::new(site, layout, carry, &streets, &basis, year);
+        (fit, basis)
     }
 
     fn building(centre: [f64; 2], half: [f64; 2], form: u16) -> Building {

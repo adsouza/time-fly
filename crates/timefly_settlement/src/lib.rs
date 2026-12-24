@@ -26,6 +26,7 @@ pub mod reach;
 pub mod remote;
 pub mod roads;
 pub mod street_detail;
+pub mod street_fronts;
 pub mod suburbs;
 pub mod survey;
 pub mod surveyed_city;

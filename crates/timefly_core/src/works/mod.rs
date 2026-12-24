@@ -111,6 +111,14 @@ fn hits_canal(c: &canals::Piece, p: DVec2, bank_margin: f64) -> bool {
     })
 }
 
+/// Whether the straight lines between the ends of `p` and of `q` cross.
+fn segments_cross(p: [DVec2; 2], q: [DVec2; 2]) -> bool {
+    let parts = |[a, b]: [DVec2; 2], [c, d]: [DVec2; 2]| {
+        (b - a).perp_dot(c - a) * (b - a).perp_dot(d - a) < 0.0
+    };
+    parts(p, q) && parts(q, p)
+}
+
 /// Whether the segment `a`–`b` comes within `r` of a rectangle (`centre`, unit `axis` of its
 /// first side, `half` sizes): it meets the rectangle widened by `r` (corners square).
 pub fn segment_meets_rect(
@@ -418,6 +426,16 @@ impl Works {
                 )
             })
         })
+    }
+
+    /// Whether the straight way from `a` to `b` runs through a wall, not by one of its gates.
+    pub fn walled_across(&self, a: DVec2, b: DVec2) -> bool {
+        self.near((a + b) * 0.5, a.distance(b) * 0.5)
+            .into_iter()
+            .any(|k| {
+                matches!(&self.works[k as usize], Work::Wall(w)
+                    if w.points.windows(2).any(|run| segments_cross([a, b], [run[0], run[1]])))
+            })
     }
 
     /// Whether `p` stands on the open ground outside a town's wall ([`WALL_OPEN_GROUND_M`]).
@@ -872,6 +890,10 @@ mod tests {
         for p in [v(-540., 0.), v(-540., 300.), v(540., -490.), v(0., 570.)] {
             assert!(works.on_open_ground(p), "{p}");
         }
+        // A street leaves by the gate, not through the wall.
+        assert!(!works.walled_across(v(-520., 0.), v(-480., 0.)));
+        assert!(works.walled_across(v(-520., 40.), v(-480., 40.)));
+        assert!(!works.walled_across(v(-480., 40.), v(-440., 40.)));
         // Inside it, by the palace, and past the open ground, houses stand.
         for p in [
             v(-460., 0.),

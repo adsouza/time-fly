@@ -10,7 +10,8 @@ use timefly_core::region::noise::hash3;
 use timefly_core::settlement::architecture::{Design, brownstone_share};
 use timefly_core::settlement::city::fabric::{District, Surface};
 use timefly_core::settlement::city::playgrounds::{self, Era, Playground};
-use timefly_core::settlement::city::survey::{SurveyGround, TODAYS_STREETS_FROM_CE};
+use timefly_core::settlement::city::replanned::TODAYS_STREETS_FROM_CE;
+use timefly_core::settlement::city::survey::SurveyGround;
 use timefly_core::settlement::city::{civic, water_tower, worship};
 use timefly_core::settlement::layout::{
     FORM_HOUSE, MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK, MATERIAL_REED,
@@ -923,7 +924,7 @@ mod tests {
         let axis = DVec2::new(3., 4.).normalize();
         Arc::make_mut(&mut survey.streets).insert(1, -axis * 110., axis * 110., 4.);
         let at = |year| scene_at(32.716, -117.161, &survey, None, 55, YearCe(year));
-        let (old, then, now) = (at(1950.), at(1991.), at(2026.));
+        let (old, then, now) = (at(1776.), at(1991.), at(2026.));
         assert!(now.paths.is_empty() && then.paths.is_empty());
         assert!(!old.paths.is_empty());
         assert!(then.buildings.len() >= now.buildings.len());
