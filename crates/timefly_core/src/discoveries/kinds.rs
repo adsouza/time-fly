@@ -15,6 +15,7 @@ use crate::fauna::{Camel, Creature};
 use crate::geo::{EARTH_RADIUS_KM, RenderDir, latlon_to_geo};
 use crate::landmarks::table::{self, Entry};
 use crate::landmarks::types::LandmarkType;
+use crate::landmarks::wrecks::{self, Ship};
 use crate::maritime::{shipped_table, wildlife::Animal as SeaAnimal};
 use crate::region::fine_relief::{self, FINE_RELIEF_MAX_YEARS};
 use crate::region::volcano::{self, ActivityKind};
@@ -34,6 +35,7 @@ pub enum Section {
     Aircraft,
     Phenomena,
     Volcanoes,
+    Shipwrecks,
     Landmarks(LandmarkType),
 }
 
@@ -71,7 +73,8 @@ impl Chapter {
             Chapter::Phenomena => vec![Section::Phenomena],
             Chapter::Landmarks => {
                 let types = LandmarkType::ALL.map(Section::Landmarks);
-                types.into_iter().chain([Section::Volcanoes]).collect()
+                let more = [Section::Shipwrecks, Section::Volcanoes];
+                types.into_iter().chain(more).collect()
             }
         }
     }
@@ -87,6 +90,7 @@ impl Section {
             Section::Aircraft => "Aircraft",
             Section::Phenomena => Chapter::Phenomena.name(),
             Section::Volcanoes => "Volcanoes",
+            Section::Shipwrecks => "Shipwrecks",
             Section::Landmarks(kind) => kind.name(),
         }
     }
@@ -220,6 +224,11 @@ impl Find {
     pub fn landmark(entry: &Entry) -> Option<Find> {
         let whole = entry.part_of.as_ref().unwrap_or(&entry.id);
         Find::by_id(&format!("landmark/{whole}"))
+    }
+
+    /// The famous wreck of `ship`.
+    pub fn wreck(ship: Ship) -> Find {
+        Find::known(&wreck_id(ship))
     }
 }
 
@@ -745,7 +754,14 @@ impl Catalogue {
         for (id, name) in volcano::named() {
             self.add(format!("volcano/{id}"), name, Section::Volcanoes);
         }
+        for wreck in wrecks::shipped() {
+            self.add(wreck_id(wreck.ship), &wreck.name, Section::Shipwrecks);
+        }
     }
+}
+
+fn wreck_id(ship: Ship) -> String {
+    variant_id("wreck", ship)
 }
 
 fn apart_km(a: &Entry, b: &Entry) -> f64 {

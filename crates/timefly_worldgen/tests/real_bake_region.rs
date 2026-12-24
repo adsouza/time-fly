@@ -22,6 +22,8 @@ use timefly_worldgen::generate::{RegionGenerator, RegionSpec};
 
 #[path = "real_bake_region/lighthouse_shores.rs"]
 mod lighthouse_shores;
+#[path = "real_bake_region/wreck_beds.rs"]
+mod wreck_beds;
 
 /// The real bake: `TIMEFLY_REAL_DATA` (a worktree has none; point it at the main checkout's
 /// `crates/timefly/assets/data`), else this checkout's.
@@ -6451,4 +6453,18 @@ fn lighthouses_stand_on_their_own_side_of_the_drawn_shore() {
 #[ignore = "by hand: rewrites moved.json from the real bake and climate"]
 fn rewrite_the_lighthouse_moves() {
     lighthouse_shores::rewrite(drawn_round);
+}
+
+/// Of the wrecks' beds, those the height map is furthest from: an abyss off a headland, a strait
+/// 4 m deep, and a slope.
+#[test]
+#[ignore = "reads the real bake and climate"]
+fn wrecks_lie_under_water_at_their_charted_depths() {
+    use timefly_core::landmarks::wrecks::{Ship, shipped};
+    for ship in [Ship::Uluburun, Ship::Vasa, Ship::PresidentCoolidge] {
+        let wreck = shipped().iter().find(|w| w.ship == ship).unwrap();
+        let mut drawn = drawn_round(wreck.anchor, YearsBp(0.0));
+        timefly_worldgen::generate::finalize_grid(&mut drawn.grid, None);
+        wreck_beds::check(wreck, &drawn);
+    }
 }

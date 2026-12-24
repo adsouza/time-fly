@@ -28,7 +28,7 @@
 //!   so going back across a date cancels its caption.
 //! - **Landmarks** (landmark plan D7, ruling L3): in a region, within a landmark's caption radius
 //!   (scaled by its size), its name and the stage shown, *Great Pyramid of Khufu · built around
-//!   2560 BCE*. After every culture caption, nearest first, once per stay.
+//!   2560 BCE*. A famous wreck's names the year it sank. After every culture caption, nearest first, once per stay.
 //! - **The centred line.** While "Descending…" or "Reconstructing the world as it was…" shows,
 //!   nothing starts, and a caption in flight is cancelled and may show again afterwards.
 
@@ -809,7 +809,7 @@ impl Queue<'_> {
 /// footprint, captions within its own reach of the nearest stretch, in the look there; ground
 /// marks (the Nazca lines) within theirs of the nearest mark.
 fn landmark_captions(input: &CaptionInput) -> Vec<Caption> {
-    use crate::landmarks::{canals, lines, marks};
+    use crate::landmarks::{canals, lines, marks, wrecks};
     let (geo, age) = (input.geo, input.age);
     let mut near: Vec<(f64, Caption)> = crate::landmarks::near(geo, age)
         .into_iter()
@@ -845,6 +845,8 @@ fn landmark_captions(input: &CaptionInput) -> Vec<Caption> {
     if let Some((site, text, d)) = marks::near([lat, lon], age, marks::CAPTION_RADIUS_M) {
         near.push((d, landmark_caption(site.id.as_str(), text)));
     }
+    let lying = wrecks::near(geo, age, wrecks::CAPTION_RADIUS_M);
+    near.extend(lying.map(|(wreck, d)| (d, landmark_caption(&wreck.name, wreck.caption()))));
     near.sort_by(|a, b| a.0.total_cmp(&b.0));
     near.into_iter().map(|(_, c)| c).collect()
 }

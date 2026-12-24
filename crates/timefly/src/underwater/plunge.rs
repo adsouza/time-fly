@@ -1,16 +1,21 @@
 //! Which painted canal the fly in the air is shown it can dive into
 //! ([`timefly_core::flight::plunge`]). `landmarks::eyes` draws the sign, a blue eye over a bouncing
-//! arrow that points down at the water.
+//! arrow that points down at the water. And the tiny ships that float over the famous wrecks
+//! ([`timefly_core::landmarks::wrecks`]).
 
 use bevy::math::{DVec2, DVec3, Vec3Swizzles};
 use bevy::prelude::*;
+
 use timefly_core::flight::plunge::{seek, strength};
+use timefly_core::landmarks::wrecks::{lying, place as wreck_place};
+use timefly_core::region::grid::RegionSpec;
+use timefly_core::terrain::curvature_drop_m;
 use timefly_landmarks::beckon::Sign;
 
 use crate::application::dive::{DiveState, Waters};
 use crate::application::flight::FlyEye;
 use crate::application::view::{Canals, DrawnRegion};
-use crate::landmarks::eyes::{Beckon, WaterBeckon};
+use crate::landmarks::eyes::{Beckon, WaterBeckon, WreckBeckons};
 use crate::scene::RegionCamera;
 
 /// It looks for its place this often (s).
@@ -78,6 +83,56 @@ pub(super) fn show_canal(
             sign: Sign::Water,
         })
     });
+}
+
+/// Its arrow bounces over a wreck's ship once the fly is within this distance (m).
+const WRECK_ARROW_M: [f32; 2] = [2_500.0, 1_500.0];
+
+/// Floats a ship over each famous wreck of the region, for the fly to see from any height.
+pub(super) fn show_wrecks(
+    fly: FlyEye,
+    region: Option<Res<DrawnRegion>>,
+    mut held: Local<Option<(RegionSpec, Vec<DVec3>)>>,
+    signs: Option<ResMut<WreckBeckons>>,
+) {
+    let Some(mut signs) = signs else {
+        return;
+    };
+    let Some((spot, region)) = fly.spot().zip(region) else {
+        *held = None;
+        if !signs.0.is_empty() {
+            signs.0.clear();
+        }
+        return;
+    };
+    let spec = region.grid.spec;
+    if held.as_ref().is_none_or(|(of, _)| *of != spec) {
+        let floats = lying(spec.snapshot).filter_map(|(wreck, _)| {
+            let at = wreck_place(wreck, &spec)?;
+            let level_m = Waters::new(&region.grid, None, at).column(at)?.level_m;
+            Some(DVec3::new(at.x, level_m, at.y))
+        });
+        *held = Some((spec, floats.collect()));
+    }
+    let floats = held.iter().flat_map(|(_, floats)| floats);
+    let now = floats.map(|&at| {
+        let away = at - spot.pos_m;
+        let t = away.length() as f32;
+        // The Earth curves away under it.
+        let drop_m = curvature_drop_m(away.xz().length());
+        Beckon {
+            at: at - DVec3::Y * drop_m,
+            shows: 1.0,
+            arrow: 1.0 - smoothstep(WRECK_ARROW_M[1], WRECK_ARROW_M[0], t),
+            sign: Sign::Wreck,
+        }
+    });
+    signs.0 = now.collect();
+}
+
+fn smoothstep(from: f32, to: f32, x: f32) -> f32 {
+    let t = ((x - from) / (to - from)).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
 }
 
 #[cfg(test)]
@@ -161,5 +216,39 @@ mod tests {
         assert_eq!(sign(300.0, Dive::default()), None, "too high to matter");
         assert_eq!(sign(12.0, Dive::Under { held_s: 0.0 }), None);
         assert!(sign(12.0, Dive::default()).is_some(), "back in the air");
+    }
+
+    #[test]
+    fn a_ship_floats_over_the_thistlegorm_from_the_year_she_sank() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<WreckBeckons>()
+            .add_systems(Update, show_wrecks);
+        let mut signs = |year: i32, off_m: f64| {
+            let mut grid = region(27.814167, 33.92, year, |_, _| -30.0);
+            let sea = std::sync::Arc::get_mut(&mut grid).unwrap();
+            sea.inner.water_level_m_mut().fill(0.0);
+            app.insert_resource(FlyState {
+                pos_m: DVec3::new(off_m, 200.0, 0.0),
+                ..FlyState::default()
+            })
+            .insert_resource(DrawnRegion {
+                grid,
+                camera: Entity::PLACEHOLDER,
+                settings: LodSettings::region(),
+                holds_cloud: false,
+            });
+            app.update();
+            app.world().resource::<WreckBeckons>().0.clone()
+        };
+        assert_eq!(signs(1929, 0.0), []);
+        let [near] = signs(2026, 0.0)[..] else {
+            panic!("one wreck here");
+        };
+        assert_eq!((near.sign, near.shows, near.arrow), (Sign::Wreck, 1.0, 1.0));
+        assert!(near.at.length() < 1.0, "on the water over her: {near:?}");
+        let far = signs(2026, 40_000.0)[0];
+        assert_eq!((far.shows, far.arrow), (1.0, 0.0));
+        assert!(far.at.y < -100.0, "under the curve of the Earth: {far:?}");
     }
 }

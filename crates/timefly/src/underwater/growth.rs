@@ -12,12 +12,14 @@ use timefly_core::flight::bed::BedMix;
 use timefly_core::flight::dive::{Water, downstream};
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
+use timefly_core::landmarks::wrecks::footprints;
 use timefly_core::region::grid::RegionSpec;
 use timefly_core::vegetation::bed_life::{Grown, Growth, Habitat, Plot, growths, plots_round};
 
 use super::bed::{TileFloor, cells, in_sight_of_bed, rise};
 use super::growth_models::{Shapes, Stand, Trunk};
 use super::submerged::{SubmergedMaterial, growth_material};
+use super::wrecks::SunkenWreck;
 use crate::application::dive::{DiveState, Waters};
 use crate::application::flight::FlyEye;
 use crate::application::view::{BedHere, BedObstacles, BedView, Canals, DrawnRegion};
@@ -39,6 +41,8 @@ const BRISK_LEAN: f32 = 1.1;
 const SLOW_LEAN: f32 = 0.45;
 /// The solid things within this distance (m) of the nymph are in its way.
 const IN_THE_WAY_M: f64 = 12.0;
+/// The same for a wreck's plates, which are many and are found wherever they come near.
+const WRECK_IN_THE_WAY_M: f32 = 5.0;
 
 /// A tile of what grows on the bed.
 #[derive(Component, Clone, Debug)]
@@ -134,7 +138,11 @@ pub(super) fn holds_on(
     const SURE: f32 = 0.7;
     let side = Plot::Small.tile_m();
     let floor = TileFloor::read(waters, tile.as_dvec2() * side, side);
+    let wrecks = footprints(&region.grid.spec);
     let poorer = |p| {
+        if wrecks.iter().any(|w| w.holds(p)) {
+            return None;
+        }
         let (mix, depth) = ground_at(&floor, bed, region, p)?;
         Some((mix.map(|share| share * SURE), depth))
     };
@@ -281,6 +289,11 @@ pub(super) fn plant_bed(
     }
     let mut missing: Vec<_> = wanted.into_iter().collect();
     missing.sort_by(|a, b| a.1.total_cmp(&b.1));
+    let wrecks = if missing.is_empty() {
+        Vec::new()
+    } else {
+        footprints(&spec)
+    };
     let material = planting
         .material
         .get_or_insert_with(|| materials.add(growth_material()));
@@ -289,6 +302,9 @@ pub(super) fn plant_bed(
         let floor = TileFloor::read(&waters, tile.as_dvec2() * side, side);
         let middle = (tile.as_dvec2() + 0.5) * side;
         let all = growths(tile, plot, &read.here, |p| {
+            if wrecks.iter().any(|w| w.holds(p)) {
+                return None;
+            }
             ground_at(&floor, &bed, &region, p).filter(|_| !waters.too_salt(p))
         });
         let planted = plant(&all, &floor, middle, read.drift);
@@ -319,7 +335,12 @@ pub(super) fn plant_bed(
 }
 
 /// Gathers what is solid near the nymph for its next stroke.
-pub(super) fn gather_solid(fly: FlyEye, grown: Query<&GrowthTile>, mut near: ResMut<BedObstacles>) {
+pub(super) fn gather_solid(
+    fly: FlyEye,
+    grown: Query<&GrowthTile>,
+    wrecks: Query<&SunkenWreck>,
+    mut near: ResMut<BedObstacles>,
+) {
     let eye = fly.spot().map(|s| s.pos_m);
     let close = |o: &&Obstacle| {
         let at = match **o {
@@ -329,8 +350,12 @@ pub(super) fn gather_solid(fly: FlyEye, grown: Query<&GrowthTile>, mut near: Res
         };
         eye.is_some_and(|eye| at.distance(eye) < IN_THE_WAY_M)
     };
-    let all = grown.iter().flat_map(|t| &t.solid).filter(close);
-    near.set_if_neq(BedObstacles(all.copied().collect()));
+    let growth = grown.iter().flat_map(|t| &t.solid).filter(close).copied();
+    let plates = eye.into_iter().flat_map(|eye| {
+        let wrecks = wrecks.iter();
+        wrecks.flat_map(move |w| w.obstacles(eye, WRECK_IN_THE_WAY_M))
+    });
+    near.set_if_neq(BedObstacles(growth.chain(plates).collect()));
 }
 
 #[cfg(test)]

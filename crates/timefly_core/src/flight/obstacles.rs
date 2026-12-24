@@ -15,6 +15,8 @@
 //!   or roof ([`ShellPiece`]): it leans as the drawn shell does, so neither the fly nor the camera
 //!   behind it ends up inside a dome's skin.
 //! - A **road deck** uses sloped triangular slabs with vertical sides and a solid underside.
+//! - A **plate** of a wreck is a triangle in space with a little thickness, [`Obstacle::Plate`]:
+//!   a hull lies at any angle, and the nymph may swim along either side of its plating.
 //! - A **rock feature** of the voxel tier is an [`Obstacle::Rock`]: its signed distance
 //!   ([`RockFeature::distance_m`]), the same one its mesh is made from. A sphere is in contact
 //!   where the distance over its gradient's length (a first-order estimate of the true
@@ -39,6 +41,9 @@ pub const ROCK_SWEEP_TOL_M: f64 = 1e-3;
 /// ...or after this many steps, each at least [`ROCK_MIN_STEP_M`] long.
 pub const ROCK_SWEEP_STEPS: u32 = 256;
 pub const ROCK_MIN_STEP_M: f64 = 0.004;
+/// A plate sweep stops once the sphere's gap is under this (m), or after so many steps.
+const PLATE_SWEEP_TOL_M: f64 = 1e-3;
+const PLATE_SWEEP_STEPS: u32 = 128;
 
 /// An obstacle: a trunk, a boulder, or a building or hull (module docs).
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -78,6 +83,11 @@ pub enum Obstacle {
     },
     /// One upward-wound surface triangle extruded vertically downwards.
     Slab { top: [Vec3; 3], bottom: SlabBottom },
+    /// A thin triangle at any angle, `half_thick_m` to either side of its face.
+    Plate {
+        corners_m: [Vec3; 3],
+        half_thick_m: f32,
+    },
     /// A rock feature of the voxel tier.
     Rock(RockFeature),
 }
@@ -193,6 +203,30 @@ impl SlabBottom {
     }
 }
 
+/// The point of the triangle `corners` nearest `p`.
+fn nearest_on(corners: [Vec3; 3], p: DVec3) -> DVec3 {
+    let [a, b, c] = corners.map(|q| q.as_dvec3());
+    let normal = (b - a).cross(c - a);
+    let edges = [(a, b), (b, c), (c, a)];
+    let over = |(q, r): &(DVec3, DVec3)| normal.cross(*r - *q).dot(p - *q) >= 0.0;
+    if normal != DVec3::ZERO && edges.iter().all(over) {
+        return p - normal * ((p - a).dot(normal) / normal.length_squared());
+    }
+    let on_edge = edges.map(|(q, r)| {
+        let along = r - q;
+        let long = along.length_squared().max(1e-12);
+        q + along * ((p - q).dot(along) / long).clamp(0.0, 1.0)
+    });
+    let nearer = |x: DVec3, y: DVec3| {
+        if p.distance_squared(y) < p.distance_squared(x) {
+            y
+        } else {
+            x
+        }
+    };
+    nearer(nearer(on_edge[0], on_edge[1]), on_edge[2])
+}
+
 /// A rock's bounding sphere: its local box's centre in region space and half diagonal (m).
 fn rock_sphere(f: &RockFeature) -> (DVec3, f64) {
     let (lo, hi) = f.local_bounds();
@@ -292,7 +326,9 @@ impl Obstacle {
             Obstacle::Sphere { centre_m, .. }
             | Obstacle::OrientedBox { centre_m, .. }
             | Obstacle::MovingBox { centre_m, .. } => centre_m.xz(),
-            Obstacle::Shell { .. } | Obstacle::Slab { .. } => self.anchor().xz(),
+            Obstacle::Shell { .. } | Obstacle::Slab { .. } | Obstacle::Plate { .. } => {
+                self.anchor().xz()
+            }
             Obstacle::Rock(f) => f.seat_m.xz(),
         }
     }
@@ -338,6 +374,11 @@ impl Obstacle {
                 );
                 out.max(DVec2::ZERO).length()
             }
+            Obstacle::Plate { corners_m, .. } => {
+                let flat = corners_m.map(|p| Vec3::new(p.x, 0.0, p.z));
+                let at = DVec3::new(at.x, 0.0, at.y);
+                nearest_on(flat, at).distance(at)
+            }
             Obstacle::Rock(f) => f.ground_distance_m(at),
             _ => (self.xz() - at).length(),
         }
@@ -362,6 +403,14 @@ impl Obstacle {
                     .fold(0., f64::max)
                     .sqrt()
             }
+            Obstacle::Plate {
+                corners_m,
+                half_thick_m,
+            } => {
+                let centre = self.anchor();
+                let far = |p: Vec3| p.as_dvec3().distance(centre);
+                corners_m.map(far).into_iter().fold(0.0, f64::max) + f64::from(half_thick_m)
+            }
             Obstacle::Rock(f) => rock_sphere(&f).1,
         }
     }
@@ -383,6 +432,9 @@ impl Obstacle {
                     .sum::<DVec3>()
                     / 6.
             }
+            Obstacle::Plate { corners_m, .. } => {
+                corners_m.map(|p| p.as_dvec3()).into_iter().sum::<DVec3>() / 3.0
+            }
             Obstacle::Rock(f) => rock_sphere(&f).0,
         }
     }
@@ -402,6 +454,10 @@ impl Obstacle {
             } => centre_m.y + f64::from(half_m.y),
             Obstacle::Shell { axis_m, piece, .. } => axis_m.y + f64::from(piece.half_height_m),
             Obstacle::Slab { top, .. } => f64::from(top[0].y.max(top[1].y).max(top[2].y)),
+            Obstacle::Plate {
+                corners_m: [a, b, c],
+                half_thick_m,
+            } => f64::from(a.y.max(b.y).max(c.y) + half_thick_m),
             Obstacle::Rock(f) => f.top_m(),
         }
     }
@@ -511,6 +567,21 @@ impl Obstacle {
                     ..c
                 })
             }
+            Obstacle::Plate {
+                corners_m,
+                half_thick_m,
+            } => {
+                let out = p - nearest_on(corners_m, p);
+                let (dist, reach) = (out.length(), f64::from(half_thick_m) + radius_m);
+                (dist < reach).then(|| {
+                    let [a, b, c] = corners_m;
+                    let face = (b - a).cross(c - a).as_dvec3().normalize_or(DVec3::Y);
+                    Contact {
+                        normal: out.try_normalize().unwrap_or(face),
+                        depth_m: reach - dist,
+                    }
+                })
+            }
             Obstacle::Rock(f) => {
                 let (centre, reach) = rock_sphere(&f);
                 if p.distance(centre) >= reach + radius_m {
@@ -593,8 +664,35 @@ impl Obstacle {
                 let l = box_local(from - axis_m, yaw);
                 sweep_faces(l, box_local(d, yaw), radius_m, &piece.faces())
             }
+            Obstacle::Plate { .. } => self.sweep_plate(from, d, radius_m),
             Obstacle::Rock(f) => sweep_rock(&f, from, d, radius_m),
         }
+    }
+
+    /// [`Obstacle::sweep`] for a plate: the sphere goes on by its gap until there is none.
+    fn sweep_plate(&self, from: DVec3, d: DVec3, radius_m: f64) -> Option<f64> {
+        let Obstacle::Plate {
+            corners_m,
+            half_thick_m,
+        } = *self
+        else {
+            return None;
+        };
+        let (long, reach) = (d.length(), f64::from(half_thick_m) + radius_m);
+        let mut gone = 0.0;
+        for _ in 0..PLATE_SWEEP_STEPS {
+            let p = from + d * (gone / long.max(1e-9));
+            let gap = nearest_on(corners_m, p).distance(p) - reach;
+            if gap <= PLATE_SWEEP_TOL_M {
+                // One that starts in it is let out, as from every other shape.
+                return (gone > 0.0).then_some(gone / long);
+            }
+            gone += gap;
+            if gone > long {
+                return None;
+            }
+        }
+        Some(gone / long)
     }
 
     /// Whether a sphere of `radius_m` moving by `d` from `from` stays out of the sphere round a
@@ -804,7 +902,7 @@ pub fn clear_height_m(p: DVec3, radius_m: f64, obstacles: &[Obstacle]) -> f64 {
                     let h2 = (at.xz() - centre_m.xz()).length_squared();
                     centre_m.y + (reach * reach - h2).max(0.0).sqrt() + 2.0 * CONTACT_SLOP_M
                 }
-                Obstacle::Shell { .. } | Obstacle::Slab { .. } => {
+                Obstacle::Shell { .. } | Obstacle::Slab { .. } | Obstacle::Plate { .. } => {
                     o.top_m() + radius_m + 2. * CONTACT_SLOP_M
                 }
                 Obstacle::OrientedBox { .. } | Obstacle::MovingBox { .. } => {
@@ -959,6 +1057,40 @@ mod tests {
         assert!((0.25..0.4).contains(&y), "{y}");
         let low = DVec3::new(-0.2, 0.3, 0.0);
         assert!(!crown.holds(low, 0.05));
+    }
+
+    /// A hull's plate leaning over the sand: solid from above and below, open past its edges.
+    #[test]
+    fn a_plate_at_any_angle_stops_on_both_faces() {
+        let plate = Obstacle::Plate {
+            corners_m: [
+                Vec3::new(0.0, -20.0, 0.0),
+                Vec3::new(8.0, -20.0, 0.0),
+                Vec3::new(0.0, -14.0, 6.0),
+            ],
+            half_thick_m: 0.05,
+        };
+        let normal = DVec3::new(0.0, 1.0, -1.0).normalize();
+        let on = DVec3::new(2.0, -18.0, 2.0);
+        for side in [1.0, -1.0] {
+            let (from, to) = (on + normal * 2.0 * side, on - normal * 2.0 * side);
+            let t = plate.sweep(from, to, 0.1).expect("it is in the way");
+            let at = from.lerp(to, t);
+            assert!((at.distance(on) - 0.15).abs() < 0.02, "{at}");
+            assert!(!plate.holds(at, 0.1));
+            let hit = plate.contact(on + normal * 0.06 * side, 0.1).expect("in");
+            assert!(hit.normal.dot(normal) * side > 0.99, "{hit:?}");
+            assert!((hit.depth_m - 0.09).abs() < 1e-3, "{hit:?}");
+        }
+        // Along it, and past its slanting edge.
+        let along = DVec3::X * 3.0;
+        let over = on + normal * 0.2;
+        assert_eq!(plate.sweep(over, over + along, 0.1), None);
+        let past = DVec3::new(6.0, -16.0, 4.0);
+        assert_eq!(plate.sweep(past + normal, past - normal, 0.1), None);
+        assert!(plate.contact(past, 0.1).is_none());
+        assert_eq!(plate.ground_distance_m(DVec2::new(1.0, 1.0)), 0.0);
+        assert!((plate.ground_distance_m(DVec2::new(1.0, -3.0)) - 3.0).abs() < 0.06);
     }
 
     #[test]

@@ -73,7 +73,7 @@ impl Plugin for SettlementMarkersPlugin {
                 ),
             )
             .expect("fixed shader handle");
-        crate::landmarks::eyes::add_spade_shader(app);
+        crate::landmarks::eyes::add_shape_shaders(app);
         app.add_plugins(MaterialPlugin::<MarkerMaterial>::default())
             .add_systems(Startup, spawn)
             .add_systems(
@@ -174,6 +174,8 @@ enum Glyph {
     Accent,
     /// The black spade of a mine the fly may enter (`spade.wesl`).
     Spade,
+    /// The tiny ship of a famous wreck on the bed (`ship.wesl`; owner's request, 2026-12-24).
+    Ship,
 }
 
 impl MarkerDot {
@@ -206,7 +208,7 @@ impl MarkerDot {
 fn marker_mesh(dots: &[MarkerDot]) -> Mesh {
     // Three co-located vertices. UV_0 carries the billboard corner index and signed size
     // (negative marks the accent: a detailed city's yellow-spike halo, or rock art's square).
-    // A spade's corners are numbered from 3.
+    // A spade's corners are numbered from 3, a ship's from 6.
     let positions: Vec<_> = dots
         .iter()
         .flat_map(|dot| [dot.centre.to_array(); 3])
@@ -218,6 +220,7 @@ fn marker_mesh(dots: &[MarkerDot]) -> Mesh {
                 Glyph::Plain => (0., dot.size),
                 Glyph::Accent => (0., -dot.size),
                 Glyph::Spade => (3., dot.size),
+                Glyph::Ship => (6., dot.size),
             };
             [0., 1., 2.].map(|corner| [first + corner, size])
         })
@@ -583,6 +586,7 @@ mod tests {
             MarkerDot::single(Vec3::ZERO).with_accent(true),
             MarkerDot::single(Vec3::X),
             MarkerDot::single(Vec3::Y).with_glyph(Glyph::Spade),
+            MarkerDot::single(Vec3::Z).with_glyph(Glyph::Ship),
         ]);
         let Some(bevy::mesh::VertexAttributeValues::Float32x2(uvs)) =
             mesh.attribute(Mesh::ATTRIBUTE_UV_0)
@@ -592,6 +596,6 @@ mod tests {
         assert!(uvs[..3].iter().all(|uv| uv[1] == -1.));
         assert!(uvs[3..].iter().all(|uv| uv[1] == 1.));
         let corners: Vec<_> = uvs.iter().map(|uv| uv[0]).collect();
-        assert_eq!(corners, [0., 1., 2., 0., 1., 2., 3., 4., 5.]);
+        assert_eq!(corners, [0., 1., 2., 0., 1., 2., 3., 4., 5., 6., 7., 8.]);
     }
 }

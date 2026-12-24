@@ -49,7 +49,8 @@ fn the_water_darkens_and_takes_its_own_hue_with_depth() {
     assert!(light(50.0).x < 0.3 * light(50.0).z);
     assert!(light(0.0).x > 0.6 * light(0.0).z);
     let (_, deep) = water_look(&at_depth(Water::Sea, 50.0));
-    assert!(deep.brightness < 0.15 * REGION_AMBIENT);
+    let (_, shallow) = water_look(&at_depth(Water::Sea, 0.0));
+    assert!(deep.brightness < 0.4 * shallow.brightness);
 }
 
 /// The painterly materials never shade a surface below a share of the full sun's light: that share

@@ -24,6 +24,8 @@ struct SubmergedLook {
     // What beats its wings (`Flap`): how far (m) their tips go, how long they are (m), how far
     // (radians) the tips lag and how many beats there are a second. All 0 for what doesn't.
     flap: vec4<f32>,
+    // x: the least light a surface shows where it faces the eye, in the same measure.
+    facing: vec4<f32>,
 }
 
 struct SubmergedVertexOutput {
@@ -203,8 +205,10 @@ fn fragment(
     let albedo = pbr_input.material.base_color.rgb;
     var color = apply_pbr_lighting(pbr_input);
     let net = mix(1.0, caustics(in.world_position.xyz, pbr_input.N), look.light.y);
+    let toward = abs(dot(normalize(pbr_input.N), pbr_input.V));
+    let least = max(look.light.x, look.facing.x * toward);
     color = vec4<f32>(
-        max(color.rgb * net, albedo * look.light.x * daylight_share()), color.a,
+        max(color.rgb * net, albedo * least * daylight_share()), color.a,
     );
     var out: FragmentOutput;
     out.color = main_pass_post_lighting_processing(pbr_input, color);

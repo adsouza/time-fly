@@ -577,13 +577,15 @@ pub fn murk(water: Water, depth_m: f64) -> Murk {
     }
 }
 
-/// The depth (m) over which daylight falls to a third.
+/// The depth (m) over which daylight falls to a third...
 const DAYLIGHT_DEPTH_M: f64 = 16.0;
+/// ...but never below this share: the nymph's eyes open to the dim, or it would pass a ship on the
+/// deepest beds unseen.
+const DIM_SHARE: f64 = 0.35;
 
-/// The daylight left `depth_m` below the surface, over that at the surface: almost none at
-/// [`MAX_DEPTH_M`].
+/// The daylight the nymph sees `depth_m` below the surface, over that at the surface.
 pub fn daylight(depth_m: f64) -> f64 {
-    (-depth_m.max(0.0) / DAYLIGHT_DEPTH_M).exp()
+    DIM_SHARE + (1.0 - DIM_SHARE) * (-depth_m.max(0.0) / DAYLIGHT_DEPTH_M).exp()
 }
 
 #[cfg(test)]
@@ -876,7 +878,7 @@ mod tests {
             level_m: 0.0,
         };
         assert_eq!(abyss.floor_m(), -MAX_DEPTH_M);
-        assert!(daylight(MAX_DEPTH_M) < 0.05 && daylight(0.0) == 1.0);
+        assert!(daylight(MAX_DEPTH_M) < 0.4 && daylight(0.0) == 1.0);
         // Water it may dive into, it can swim in.
         const { assert!(DIVE_MIN_DEPTH_M > SWIM_MIN_DEPTH_M) };
         const { assert!(SWIM_MIN_DEPTH_M > BED_CLEARANCE_M + SURFACE_CLEARANCE_M) };

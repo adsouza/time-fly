@@ -2,11 +2,13 @@
 // beneath it, a solid one that points up and forward (landmarks/eyes.rs): two billboards of a
 // steady size on screen, turned to the viewer. The mesh's tag says how strongly each shows. A mine
 // has a black spade for its eye, and the arrow bounces over it, pointing down. A canal to dive into
-// has a blue eye, and its arrow points down at the water.
+// has a blue eye, and its arrow points down at the water. Over a famous wreck a tiny ship floats, and the arrow
+// bounces over it, pointing down.
 
 import bevy_pbr::render::mesh_functions::{get_world_from_local, get_tag};
 import bevy_pbr::render::mesh_view_bindings::{view, globals};
 import bevy_pbr::render::view_transformations::position_world_to_clip;
+import package::ship::draw_ship;
 import package::spade::draw_spade;
 
 struct EyeLook {
@@ -35,6 +37,8 @@ struct Billboard {
     @location(3) @interpolate(flat) spade: f32,
     // 1 for the eye over a canal and its arrow.
     @location(4) @interpolate(flat) water: f32,
+    // 1 for a wreck's ship and its arrow.
+    @location(5) @interpolate(flat) ship: f32,
 }
 
 @vertex
@@ -44,10 +48,11 @@ fn vertex(v: Vertex) -> Billboard {
     let arrow_shows = f32((tag >> 8u) & 255u) / 255.0;
     let spade = f32((tag >> 16u) & 1u);
     let water = f32((tag >> 17u) & 1u);
+    let ship = f32((tag >> 18u) & 1u);
     let is_arrow = v.corner.z > 0.5;
     let shows = look.pace.z * select(eye_shows, eye_shows * arrow_shows, is_arrow);
     if shows <= 0.002 {
-        return Billboard(vec4<f32>(0.0, 0.0, -1.0, 1.0), v.corner.xy, v.corner.z, 0.0, spade, water);
+        return Billboard(vec4<f32>(0.0, 0.0, -1.0, 1.0), v.corner.xy, v.corner.z, 0.0, spade, water, ship);
     }
     var p = get_world_from_local(v.instance)[3].xyz;
     let range_m = distance(p, view.world_position);
@@ -62,17 +67,19 @@ fn vertex(v: Vertex) -> Billboard {
     // The eye rises as its arrow comes, to leave it room above the ground. A spade stands on its
     // tip, and its arrow comes over it.
     // An arrow over water stands on its tip.
-    let lift = mix(2.35 * arrow_shows, 1.0, spade) + 1.2 * water;
+    // A ship floats, its waterline on the sea.
+    let over = max(spade, ship);
+    let lift = mix(2.35 * arrow_shows, mix(1.0, 0.56, ship), over) + 1.2 * water;
     var offset = v.corner.xy * radius + vec2<f32>(0.0, radius * lift);
     if is_arrow {
         // Falling and rebounding, like a ball: quick at the foot, slow at the top, just short
-        // of the eye, or of the spade's grip.
+        // of the eye, or of the spade's grip or the ship's funnels.
         let bounce = abs(sin(3.14159265 * globals.time * look.pace.x));
-        let foot = mix(-2.35, 2.2, spade);
+        let foot = mix(-2.35, mix(2.2, 1.85, ship), over);
         offset = v.corner.xy * radius * 1.1 + vec2<f32>(0.0, radius * (lift + foot + 0.7 * bounce));
     }
     let at = clip.xy + 2.0 * clip.w * offset / viewport;
-    return Billboard(vec4<f32>(at, clip.zw), v.corner.xy, v.corner.z, shows, spade, water);
+    return Billboard(vec4<f32>(at, clip.zw), v.corner.xy, v.corner.z, shows, spade, water, ship);
 }
 
 // A colour of the spectrum, `turn` of the way round it (linear).
@@ -155,9 +162,14 @@ fn fragment(in: Billboard) -> @location(0) vec4<f32> {
     let border = max(0.12, 1.4 * px);
 
     if in.arrow > 0.5 {
-        let up = 1.0 - 2.0 * max(in.spade, in.water);
+        let up = 1.0 - 2.0 * max(max(in.spade, in.ship), in.water);
         let a = draw_arrow(p, px, border, spectrum(globals.time * look.pace.y), up);
         return vec4<f32>(a.rgb, in.shows * a.a);
+    }
+
+    if in.ship > 0.5 {
+        let s = draw_ship(p, px);
+        return vec4<f32>(s.rgb, in.shows * s.a);
     }
 
     if in.spade > 0.5 {

@@ -721,6 +721,23 @@ fn the_nazca_lines_caption_over_the_condor() {
 }
 
 #[test]
+fn a_wreck_captions_from_the_year_it_sank_till_it_was_raised() {
+    let at = |place, year| landmark_lines(place, YearsBp::of_year(year), true);
+    let thistlegorm = (27.814167, 33.92);
+    assert_eq!(at(thistlegorm, 2026), ["SS Thistlegorm · sank in 1941"]);
+    assert!(at(thistlegorm, 1929).is_empty());
+    assert!(at((27.83, 33.92), 2026).is_empty(), "a mile off");
+    let mary_rose = (50.763904, -1.104232);
+    assert_eq!(at(mary_rose, 1728), ["Mary Rose · sank in 1545"]);
+    assert!(at(mary_rose, 1991).is_empty());
+    let uluburun = (36.1376, 29.6886);
+    assert_eq!(
+        landmark_lines(uluburun, bce(1200.0), true),
+        ["Uluburun ship · sank around 1320 BCE"]
+    );
+}
+
+#[test]
 fn landmark_captions_one_at_a_time() {
     let mut fly = Fly::new(KHUFU, YearsBp(0.0), true);
     let mut starts = Vec::new();

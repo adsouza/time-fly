@@ -658,6 +658,7 @@ fn a_fast_descent_onto_a_boulder_or_trunk_never_tunnels() {
                 Obstacle::MovingBox { .. }
                 | Obstacle::Shell { .. }
                 | Obstacle::Slab { .. }
+                | Obstacle::Plate { .. }
                 | Obstacle::OrientedBox { .. }
                 | Obstacle::Rock(_) => {
                     unreachable!("no boxes or rock here")
@@ -3805,7 +3806,7 @@ mod chase {
         let y = app.world().resource::<FlyState>().pos_m.y;
         assert!((y + MAX_DEPTH_M).abs() < 0.5, "{y}");
         let water = app.world().resource::<DiveState>().view().unwrap();
-        assert!(water.daylight() < 0.05);
+        assert!(water.daylight() < 0.4);
     }
 
     #[test]

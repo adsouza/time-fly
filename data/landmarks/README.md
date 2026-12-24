@@ -110,6 +110,25 @@ and ODbL 1.0). `timefly_core::landmarks::lighthouses` compiles each light into a
 group `lighthouses` that never captions. The generic model stands on whatever the terrain draws
 there: a tower on land, a rock or a pier in the sea.
 
+## Shipwrecks
+
+`wrecks.json` lists the famous wrecks the nymph can dive to, by the year they sank.
+`timefly_core::landmarks::wrecks` reads it, and `timefly`'s `underwater/wrecks/` has a model for each.
+Only wrecks within the nymph's 50 m are here: no *Titanic* and no *Andrea Doria* (owner's ruling,
+2026-12-24).
+
+| Field | Meaning |
+|---|---|
+| `ship` | The model, a variant of `Ship` in kebab case |
+| `anchor`, `moved_m` | `[lat, lon]` of the hull's middle, and how far (m) that is from the real place where the map has land or an abyss there |
+| `bow_deg`, `list_deg` | The bow's bearing, and how far the ship leans to starboard (to port below 0) |
+| `depth_m`, `falls_m` | The charted depth of the bed under the middle, and how much deeper the stern lies than the bow. The terrain is set to this along the hull, as the height map is far too coarse |
+| `room_m` | How far round the hull the bed is laid flat, for what lies beside it |
+| `length_m`, `beam_m` | The hull's size |
+| `stages` | What the sea has left from each year on: `whole`, `broken` or `mound`. The first is the sinking |
+| `raised` | The year it was raised or dug up: it is gone from then on |
+| `source` | Where the facts come from, and what is the game's own choice |
+
 ## Medieval monasteries
 
 `monasteries/` holds the Cistercian abbeys and Franciscan friaries of Boranbay & Guerriero (2019).

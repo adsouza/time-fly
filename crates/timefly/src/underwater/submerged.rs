@@ -25,6 +25,8 @@ pub struct SubmergedLook {
     pub wave: Vec4,
     /// What beats broad soft wings ([`Flap`]); all 0 for what doesn't.
     pub flap: Vec4,
+    /// x: the least light a surface shows where it faces the eye.
+    pub facing: Vec4,
 }
 
 /// The waves along a body that swims like an eel, in its own measures. A vertex swings to the side
@@ -101,6 +103,7 @@ pub fn submerged_material(roughness: f32) -> SubmergedMaterial {
                 light: Vec4::new(BOULDER_SHADE_FLOOR * full_sun_illumination(), 1.0, 0.0, 0.0),
                 wave: Vec4::ZERO,
                 flap: Vec4::ZERO,
+                facing: Vec4::ZERO,
             },
         },
     }

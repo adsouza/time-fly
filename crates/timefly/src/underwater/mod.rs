@@ -2,7 +2,7 @@
 //! [`DiveState::view`] says the nymph is below the surface.
 //!
 //! The region stays the region: the bed, the hulls and the rocks keep their places and their
-//! materials, and what is above the water is hidden behind it. Eight things change.
+//! materials, and what is above the water is hidden behind it. Nine things change.
 //!
 //! - **The light and the murk** ([`flood_view`]). Every region material already fades into the
 //!   camera's `DistanceFog`, so the water is that fog: its colour the water's, dimmed with the
@@ -17,6 +17,7 @@
 //!   ([`submerged`]).
 //! - **What grows on it** ([`growth`]): plants, corals and sunken trunks, in the shapes of
 //!   [`growth_models`].
+//! - **The famous wrecks** ([`wrecks`]), each where it lies and since the year it sank.
 //! - **What swims there** ([`animals`]): fish, crabs, a turtle, penguins by their colony, and what
 //!   lived in older seas.
 //! - **The channels of a city's painted canals** ([`canal`]), with what was lost in them
@@ -47,6 +48,7 @@ mod plunge;
 mod sea_star;
 mod seahorse;
 pub mod submerged;
+mod wrecks;
 
 use bevy::asset::{RenderAssetUsages, uuid_handle};
 use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
@@ -350,11 +352,13 @@ pub(crate) fn add_underwater_systems(app: &mut App) {
             bed::read_bed,
             bed::lay_stones,
             growth::plant_bed,
+            wrecks::lay_wrecks,
             growth::gather_solid,
             animals::stock,
             animals::swim_about,
             canal::dig_channels,
             plunge::show_canal,
+            plunge::show_wrecks,
             reveal,
             drowned::drown,
         )
