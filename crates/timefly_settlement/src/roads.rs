@@ -14,7 +14,10 @@ use crate::reach::SITE_REACH_M;
 use crate::survey::{CHUNK_M, Survey};
 use crate::tiles::{SettlementSource, SettlementTileKey};
 use timefly_core::settlement::Style;
-use timefly_core::settlement::city::survey::TODAYS_STREETS_FROM_CE;
+use timefly_core::settlement::city::fabric::{self, Surface};
+use timefly_core::settlement::city::replanned::{
+    CAR_STREETS_FROM_CE, TODAYS_STREETS_FROM_CE, todays_plan,
+};
 use timefly_core::settlement::city::{footprint, street_detail};
 use timefly_core::settlement::sites::drawn_water;
 use timefly_core::works::Clearance;
@@ -314,12 +317,34 @@ const BRIDGE_BANK_M: f64 = 600.0;
 /// block fell into about eight pieces, which used up the drawn blocks a kilometre out.
 const BLOCK_STREET_M: f64 = 8.0;
 
-/// Whether a city had built the ground at `p`, or within `margin_m` of it, by the region's date.
+/// The widths (m) the survey gives a road by its class that only cars brought: a service lane, a
+/// slip road and a motorway (`bake_ohm_roads.py`'s `WIDTHS`).
+const CAR_AGE_WIDTHS_M: [f64; 3] = [4.0, 5.0, 12.0];
+
+/// The longest (m) of today's bridges drawn before [`CAR_STREETS_FROM_CE`]: over a canal or a
+/// stream. A great river's were mostly built since, and the older ones are landmarks.
+const SHORT_BRIDGE_M: f64 = 80.0;
+
+/// The city whose streets lay at `p`, or within `margin_m` of it, where today's do by the
+/// region's date: it had built there, and hasn't been laid out afresh since ([`todays_plan`]).
 /// Not Venice or a temple town, which lay out their own streets.
-fn built_by_then(source: &SettlementSource, p: DVec2, margin_m: f64) -> bool {
+fn built_by_then(
+    source: &SettlementSource,
+    p: DVec2,
+    margin_m: f64,
+) -> Option<&footprint::CityFootprint> {
     let dir = source.grid.spec.frame().local_to_dir(p.x, p.y);
-    footprint::covering(&source.city_footprints, dir, margin_m)
-        .is_some_and(|fp| !matches!(fp.style, Style::Lagoon | Style::TempleTown))
+    footprint::covering(&source.city_footprints, dir, margin_m).filter(|fp| {
+        let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+        !matches!(fp.style, Style::Lagoon | Style::TempleTown)
+            && todays_plan(lat, lon, source.grid.spec.snapshot.date())
+    })
+}
+
+/// Whether a town's wall keeps today's street from `a` to `b` out: it runs through the wall, or
+/// over the open ground outside it.
+fn walled_off(source: &SettlementSource, a: DVec2, b: DVec2) -> bool {
+    source.works.walled_across(a, b) || source.works.on_open_ground((a + b) * 0.5)
 }
 
 /// Whether the `prior` survey already holds the segment `a`–`b`: it covers the centreline
@@ -364,6 +389,25 @@ impl Road {
             && self.path == 0
             && self.crossing <= 1
             && self.freeway.is_none()
+            && (year >= CAR_STREETS_FROM_CE || !CAR_AGE_WIDTHS_M.contains(&self.width))
+    }
+
+    /// The paint of one of today's streets in a city of `style` in `year`, before the
+    /// Present: as the city paved its main streets and its lanes then, once it had asphalt as
+    /// the survey says.
+    fn early_colour(&self, style: Style, year: YearCe) -> [u8; 3] {
+        let (main, lanes) = fabric::surfaces(style, year);
+        match if self.width < BLOCK_STREET_M {
+            lanes
+        } else {
+            main
+        } {
+            _ if year >= CAR_STREETS_FROM_CE => self.colour(year),
+            Surface::Earth => [157, 136, 111],
+            Surface::Cobbles | Surface::Setts | Surface::Stone => [147, 140, 128],
+            Surface::Plaster => [178, 170, 152],
+            _ => [120, 116, 111],
+        }
     }
 
     /// Projects one segment: a street's frontage, the ground it reserves, and its edge in the
@@ -440,7 +484,11 @@ impl Road {
             && self.width <= CALLE_FROM_M
             && self.points.first().is_some_and(on_foot))
         .then(|| Road {
-            width: self.width.min(CALLE_M),
+            width: if self.crossing == 1 {
+                self.width.clamp(PONTE_M, CALLE_M)
+            } else {
+                self.width.min(CALLE_M)
+            },
             surface: 2,
             path: STEPPED_PATH,
             ..self.clone()
@@ -457,14 +505,42 @@ impl Road {
     ) -> bool {
         let bank = |p: Option<&[i32; 2]>| {
             p.and_then(|&p| local(p))
-                .is_some_and(|p| built_by_then(source, p, BRIDGE_BANK_M))
+                .is_some_and(|p| built_by_then(source, p, BRIDGE_BANK_M).is_some())
         };
+        let ends = || Some(local(*self.points.first()?)?.distance(local(*self.points.last()?)?));
+        if source.grid.spec.snapshot.date() < CAR_STREETS_FROM_CE
+            && ends().is_none_or(|m| m > SHORT_BRIDGE_M)
+        {
+            return false;
+        }
         let k = self.points.len() / 2;
         let over_water = (k > 0)
             .then(|| Some((local(self.points[k - 1])? + local(self.points[k])?) * 0.5))
             .flatten()
             .is_some_and(|p| drawn_water(&source.grid, p.x, p.y).is_some());
         over_water && bank(self.points.first()) && bank(self.points.last())
+    }
+
+    /// The paint of its stretch between `ends` at the region's date, or `None` where it wasn't
+    /// there yet: one of today's streets (`early`), on ground not built or walled off then.
+    fn stands(
+        &self,
+        source: &SettlementSource,
+        early: bool,
+        [start, end]: [DVec2; 2],
+        year: YearCe,
+    ) -> Option<[u8; 3]> {
+        if !early {
+            return Some(self.colour(year));
+        }
+        let bridge = self.crossing == 1;
+        let margin = if bridge { BRIDGE_BANK_M } else { 0.0 };
+        let city = built_by_then(source, (start + end) * 0.5, margin);
+        if bridge {
+            return Some(city.map_or(self.colour(year), |c| self.early_colour(c.style, year)));
+        }
+        city.filter(|_| !walled_off(source, start, end))
+            .map(|c| self.early_colour(c.style, year))
     }
 
     /// Its sides, where they are drawn with it: a present-day street on the ground carries its
@@ -523,7 +599,6 @@ impl Road {
         let rect = key.rect();
         let lo = DVec2::from(rect.min_m);
         let hi = lo + rect.size_m;
-        let colour = self.colour(source.grid.spec.snapshot.date());
         let present = source.grid.spec.snapshot.year() == CalendarYear::PRESENT;
         let street = self.sides_drawn(survey, network, year);
         let style = network.street_style();
@@ -533,14 +608,13 @@ impl Road {
         if early && self.crossing == 1 && !self.bridged_by_then(source, &local) {
             return;
         }
-        let on_built = !early || self.crossing == 1;
         let mut prev = None;
         for (idx, &point) in self.points.iter().enumerate() {
             let next = local(point);
             if let (Some(start), Some(end)) = (prev, next)
                 && let Some((a, b)) = clip(start, end, lo - SITE_REACH_M, hi + SITE_REACH_M)
                 && let Some(axis) = (b - a).try_normalize()
-                && (on_built || built_by_then(source, (start + end) * 0.5, 0.0))
+                && let Some(colour) = self.stands(source, early, [start, end], year)
             {
                 let segments = if mask_modern {
                     outside_modern(a, b, &|p| {
@@ -603,6 +677,9 @@ impl Road {
 const STEPPED_PATH: u8 = 2;
 /// A calle's drawn width (m): most of Venice's are 2 to 4 m across.
 const CALLE_M: f64 = 3.0;
+/// The narrowest (m) a bridge of Venice is drawn: the survey gives most of its footways one
+/// guessed width of 1.5 m.
+const PONTE_M: f64 = 2.4;
 /// The widest (m) surveyed street of Venice drawn as one: the survey's 6 m pedestrian streets,
 /// not its roads.
 const CALLE_FROM_M: f64 = 6.5;
@@ -870,7 +947,7 @@ mod tests {
     /// Today's streets stand at 1974 and 1991 where the city had built by then (Bangkok's
     /// centre, not the rice fields east of it), with a bridge over water between two built banks;
     /// never an expressway raised over the city, a footway, a freeway's profile, or any at a stop
-    /// before 1960.
+    /// before 1800.
     #[test]
     fn todays_streets_stand_early_on_ground_built_by_then() {
         let street = |lat: f64, lon: f64, path: u8, crossing: u8| {
@@ -921,8 +998,16 @@ mod tests {
         let survey = laid(city, 1991, lane, 2.);
         assert!(survey.ground.is_empty() && !survey.lanes.is_empty());
         let early = |r: Road, year: f64| r.early(YearCe(year));
-        assert!(early(street(13.75, 100.51, 0, 0), 1960.));
-        assert!(!early(street(13.75, 100.51, 0, 0), 1959.9));
+        assert!(early(street(13.75, 100.51, 0, 0), 1800.));
+        assert!(!early(street(13.75, 100.51, 0, 0), 1799.9));
+        // A service lane, a slip road and a motorway came with the cars.
+        for width in CAR_AGE_WIDTHS_M {
+            let road = || Road {
+                width,
+                ..street(13.75, 100.51, 0, 0)
+            };
+            assert!(early(road(), 1974.) && !early(road(), 1929.), "{width}");
+        }
         assert!(!early(street(13.75, 100.51, 0, 0), 2026.));
         assert!(!early(street(13.75, 100.51, 1, 0), 1991.));
         // A dated source's street keeps its own dates.
@@ -931,6 +1016,182 @@ mod tests {
             ..street(13.75, 100.51, 0, 0)
         };
         assert!(!dated.early(YearCe(1991.)));
+    }
+
+    /// Before the cars, today's streets stand in the city of the day, paved as it was, and a
+    /// town rebuilt since keeps its made-up ones.
+    #[test]
+    fn an_old_city_takes_todays_streets_as_it_paved_them() {
+        let laid = |(lat, lon): (f64, f64), year: i32, crossing: u8, metres: f64| {
+            let at = |east: f64| [((lon + east) * 1e7) as i32, (lat * 1e7) as i32];
+            let road = Road {
+                id: 10,
+                start: 2026.,
+                end: 2027.,
+                width: 8.,
+                surface: 1,
+                crossing,
+                conjectural: 0,
+                path: 0,
+                points: vec![at(0.0002), at(0.0002 + metres / 111_200.)],
+                freeway: None,
+            };
+            let flat =
+                |height| crate::test_support::flat_source_in(lat, lon, height, CalendarYear(year));
+            let mut source = flat(2.);
+            source.grid = flat(if crossing == 1 { -4. } else { 2. }).grid;
+            let mut survey = Survey::default();
+            let mut network = Network::default();
+            let key = SettlementTileKey { ix: 0, iz: 0 };
+            road.project(&source, key, &mut survey, &mut network, false, None);
+            !survey.ground.is_empty()
+        };
+        let (mexico, paris) = ((19.4335, -99.1330), (48.8600, 2.3450));
+        for year in [1820, 1857, 1900, 1950] {
+            assert!(laid(mexico, year, 0, 60.), "{year}");
+            assert!(laid(mexico, year, 1, 60.), "{year}: a short bridge");
+            assert!(!laid(mexico, year, 1, 200.), "{year}: a long one");
+        }
+        assert_eq!(
+            [1820, 1857, 1900].map(|y| laid(paris, y, 0, 60.)),
+            [false, false, true]
+        );
+        let road = |width| {
+            Road {
+            width,
+            ..serde_json::from_str::<Road>(
+                r#"{"id":1,"start":2026,"end":2027,"width":8,"surface":1,"crossing":0,"conjectural":0,"path":0,"points":[]}"#,
+            )
+            .unwrap()
+        }
+        };
+        let paint = |width, style, year| road(width).early_colour(style, YearCe(year));
+        assert_eq!(paint(9., Style::Medina, 1820.), [157, 136, 111]);
+        assert_eq!(
+            paint(9., Style::Medieval, 1820.),
+            paint(6., Style::Medieval, 1900.)
+        );
+        assert_eq!(paint(9., Style::Medieval, 1900.), [120, 116, 111]);
+        assert_eq!(paint(9., Style::Medieval, 1974.), [91, 91, 89]);
+    }
+
+    /// The steps of a little bridge of Venice stand at its foot, in short strips, and its
+    /// footway runs level along the quay up to them; elsewhere a footbridge has a long ramp.
+    /// (The one by the Rialto was a slab along the quay, 2026-12-23.)
+    #[test]
+    fn venices_bridges_have_steps_at_their_feet() {
+        let raised = |lat: f64, lon: f64| {
+            let source = crate::test_support::flat_source_at(lat, lon, 2.);
+            let way = |crossing: u8, width: f64, from: f64, to: f64| {
+                let at = |east: f64| [((lon + east) * 1e7) as i32, ((lat - 0.0005) * 1e7) as i32];
+                Road {
+                    id: 10,
+                    start: 2026.,
+                    end: 2027.,
+                    width,
+                    surface: 1,
+                    crossing,
+                    conjectural: 0,
+                    path: 1,
+                    points: vec![at(from), at(to)],
+                    freeway: None,
+                }
+            };
+            let bridge = way(1, 1.5, 0.0010, 0.0011);
+            let year = source.grid.spec.snapshot.date();
+            let width = bridge.calle(year).map(|r| r.width);
+            let mut survey = Survey::default();
+            let mut network = Network::default();
+            let key = SettlementTileKey { ix: 0, iz: 0 };
+            for road in [way(0, 3., 0.0002, 0.0010), bridge] {
+                road.project(&source, key, &mut survey, &mut network, false, None);
+            }
+            while network.pending() {
+                network.step(&source, key, &mut survey);
+            }
+            // How far west of the bridge (its foot 78.0 m east) the footway starts to climb.
+            let level = 2. + 0.3;
+            let west = survey
+                .chunks
+                .values()
+                .flat_map(|c| &c.freeways)
+                .flat_map(|s| s.corners)
+                .filter(|c| c.y > level)
+                .map(|c| c.x)
+                .fold(f32::MAX, f32::min);
+            (78.0 - west, width)
+        };
+        let (steps_m, width) = raised(45.4372, 12.3320);
+        assert!((2. ..6.).contains(&steps_m), "{steps_m} m of steps");
+        // The survey's guess of 1.5 m is too narrow for a bridge of the city.
+        assert_eq!(width, Some(PONTE_M));
+        let (ramp_m, width) = raised(45.4900, 12.2420);
+        assert!(ramp_m > 1.4 * steps_m, "{ramp_m} m of ramp");
+        assert_eq!(width, None);
+    }
+
+    /// The Accademia's bridge, mapped in three pieces, stays level from quay to quay over the dug
+    /// Grand Canal and its banks (it dipped to each bank, 2026-12-23).
+    #[test]
+    fn a_stepped_bridge_stays_level_over_a_dug_canal() {
+        use timefly_core::region::ground_feature::{GroundFeature, GroundShape};
+        let (lat, lon) = (45.4372, 12.3320);
+        let mut source = crate::test_support::flat_source_at(lat, lon, 1.25);
+        // A canal 40 m wide that runs north and south, 58 to 98 m east of the middle.
+        let ends = [[78., -200.], [78., 200.]];
+        std::sync::Arc::get_mut(&mut source.grid)
+            .unwrap()
+            .inner
+            .ground_features_mut()
+            .extend([
+                GroundFeature {
+                    centre: [78., 0.],
+                    half_span_m: 200.,
+                    elevation_m: -3.,
+                    shape: GroundShape::Bed {
+                        yaw_rad: std::f32::consts::FRAC_PI_2,
+                        half_width_m: 16.,
+                        shoulder_m: 5.,
+                    },
+                },
+                GroundFeature::gorge_water(ends[0], ends[1], [0.; 2], 26.),
+            ]);
+        let mut survey = Survey::default();
+        let mut network = Network::default();
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        for [from, to] in [[50., 62.], [62., 92.], [92., 106.]] {
+            let at = |east: f64| {
+                let east = east / (111_195. * lat.to_radians().cos());
+                [((lon + east) * 1e7) as i32, ((lat - 0.0005) * 1e7) as i32]
+            };
+            let piece = Road {
+                id: 10,
+                start: 2026.,
+                end: 2027.,
+                width: 1.6,
+                surface: 1,
+                crossing: 1,
+                conjectural: 0,
+                path: 1,
+                points: vec![at(from), at(to)],
+                freeway: None,
+            };
+            piece.project(&source, key, &mut survey, &mut network, false, None);
+        }
+        while network.pending() {
+            network.step(&source, key, &mut survey);
+        }
+        let heights: Vec<f32> = survey
+            .chunks
+            .values()
+            .flat_map(|c| &c.freeways)
+            .flat_map(|s| s.corners)
+            .map(|c| c.y)
+            .collect();
+        assert!(heights.len() > 40, "{} corners", heights.len());
+        for y in heights {
+            assert!((y - 3.45).abs() < 0.15, "{y}");
+        }
     }
 
     #[test]

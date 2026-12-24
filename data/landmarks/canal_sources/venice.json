@@ -10,6 +10,7 @@
       "depth_m": 5.0,
       "level_m": 0.0,
       "painted": true,
+      "dug": true,
       "narrows": [
         {
           "at": [

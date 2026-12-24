@@ -17,8 +17,9 @@
 //!
 //! The game's shore is coarser than the real one, by up to 3 km at a headland. A light it would put
 //! on the wrong side of the shore is moved to the nearest place on its own side. The moves are
-//! worked out ahead, in `moved.json`, since landmarks don't reach into hydrology: the
-//! `lighthouse_shores` test finds them, checks the file and rewrites it.
+//! worked out ahead, in `moved.json`, from the ground that regions draw, which only the terrain
+//! generator knows: its `rewrite_the_lighthouse_moves` test writes the file, and
+//! `lighthouses_stand_on_their_own_side_of_the_drawn_shore` checks it.
 //!
 //! Like the generic stadiums ([`super::stadiums`]) they are not named landmarks: they don't
 //! caption and carry no rank. A light that a named landmark covers is left to the landmark.

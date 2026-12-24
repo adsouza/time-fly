@@ -79,11 +79,11 @@ use crate::scatter::{
     scatter_material,
 };
 use crate::scene::BOULDER_SHADE_FLOOR;
-use crate::scene::ScatterRange;
 use crate::scene::full_sun_illumination;
+use crate::scene::{ScatterRange, WATER_F0};
 use crate::terrain::material::{PaletteKind, palette_image};
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
-use crate::water::{WATER_DEPTH_PULL, WATER_F0, WATER_PULL_M, WHITE_WATER, scene_water};
+use crate::water::{WATER_DEPTH_PULL, WATER_PULL_M, WHITE_WATER, scene_water};
 use bevy::render::storage::ShaderBuffer;
 
 /// Boulders are drawn out to this distance from the camera (m).

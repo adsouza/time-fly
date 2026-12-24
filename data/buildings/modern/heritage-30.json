@@ -1,0 +1,158 @@
+[
+  {
+    "id": "bukhara",
+    "center": [
+      39.77595,
+      64.4148
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "po-i-kalyan"
+    ]
+  },
+  {
+    "id": "shakhrisyabz",
+    "center": [
+      39.06046,
+      66.82949
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "ak-saray"
+    ]
+  },
+  {
+    "id": "merv",
+    "center": [
+      37.66422,
+      62.16378
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "sultan-sanjar-mausoleum"
+    ]
+  },
+  {
+    "id": "kunya-urgench",
+    "center": [
+      42.30861,
+      59.1419
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "kutlug-timur-minaret"
+    ]
+  },
+  {
+    "id": "nisa",
+    "center": [
+      37.95145,
+      58.21051
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "old-nisa"
+    ]
+  },
+  {
+    "id": "turkistan",
+    "center": [
+      43.29771,
+      68.27094
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "yasawi-mausoleum"
+    ]
+  },
+  {
+    "id": "rabat-i-malik",
+    "center": [
+      40.1226,
+      65.1481
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "rabat-i-malik"
+    ]
+  },
+  {
+    "id": "sarazm",
+    "center": [
+      39.50826,
+      67.45998
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "sarazm"
+    ]
+  },
+  {
+    "id": "hulbuk",
+    "center": [
+      37.77776,
+      69.55673
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "hulbuk-palace"
+    ]
+  },
+  {
+    "id": "jam",
+    "center": [
+      34.39648,
+      64.51573
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "minaret-of-jam"
+    ]
+  },
+  {
+    "id": "osh",
+    "center": [
+      40.5304,
+      72.7862
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "sulaiman-too"
+    ]
+  },
+  {
+    "id": "shakpak-ata",
+    "center": [
+      44.43342,
+      51.13891
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "shakpak-ata"
+    ]
+  },
+  {
+    "id": "tashkent-chorsu",
+    "center": [
+      41.32678,
+      69.23511
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "chorsu-bazaar"
+    ]
+  }
+]

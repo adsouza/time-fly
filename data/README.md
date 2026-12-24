@@ -2155,8 +2155,9 @@ of the Canal Grande (`waterway=canal`), read from the [Overture Maps](https://ov
 base theme (release 2026-11-18.0, `type=water` lines of class `canal` so named in the historic
 city), chained from the Bacino di San Marco to Santa Chiara, resampled every 10 m and simplified
 to 5 m: 36 points, 4.3 km (2026-12-09). It is a still canal at sea level (`level_m` 0), 60 m
-wide (the median of OpenStreetMap's water across it) and `painted`, as the rii are; the harbour
-bake leaves Venice's narrow canals out of the shore. `bake_venice.py` replaces
+wide (the median of OpenStreetMap's water across it) and `painted`, as the rii are, and also `dug`:
+real water fills a bed cut into the terrain at its true width, and the paint stands for it only
+from afar. The harbour bake leaves Venice's narrow canals out of the shore. `bake_venice.py` replaces
 `venice-canal-grande` and keeps the rest:
 
 ```sh

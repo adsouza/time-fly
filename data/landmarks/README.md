@@ -1227,3 +1227,17 @@ the Veresk Bridge. The models are in
 [`world/persia/later/`](../../crates/timefly_landmarks/src/world/persia/later/mod.rs). The qanat is a real tunnel, built
 with the kit of the mines ([`mine.rs`](../../crates/timefly_landmarks/src/mine.rs)), and a fly can go into the dome of
 Soltaniyeh.
+
+**The Silk Road's oases (ranks 1534 to 1546)** are the thirtieth group: Po-i-Kalyan in Bukhara, Ak-Saray, the tomb of
+Sultan Sanjar in Merv, the minaret of Kutlug Timur, Old Nisa, the mausoleum of Khoja Ahmed Yasawi, Rabat-i Malik, Sarazm,
+the palace of Hulbuk, the minaret of Jam, the mosque on Sulaiman-Too, the rock mosque of Shakpak-Ata and the Chorsu
+bazaar in Tashkent. The models are in
+[`world/persia/later/oases/`](../../crates/timefly_landmarks/src/world/persia/later/oases/mod.rs). A fly can go into the
+tombs of Sanjar and Yasawi, Old Nisa's round hall, Shakpak-Ata and the bazaar.
+
+**Old Arabia (ranks 1547 to 1557)** is the thirty-first group: the tower houses of Sana'a, Shibam, the Great Mosque of
+Zabid, the Barran temple at Marib, the Nasseef House in Jeddah, Salwa Palace at At-Turaif, Qasr al-Farid at Hegra,
+Qaryat al-Faw, Qasr Ibrahim in Hofuf and the carved rocks of Jubbah and Hima. The towns are in
+[`world/persia/later/arabia/`](../../crates/timefly_landmarks/src/world/persia/later/arabia/mod.rs), Shibam and Salwa
+from their real plans, and the rocks in
+[`world/rock_art/arabian.rs`](../../crates/timefly_landmarks/src/world/rock_art/arabian.rs). A fly can go into Qasr al-Farid.

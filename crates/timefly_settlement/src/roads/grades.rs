@@ -14,10 +14,15 @@ pub const PATH_GRADE: f64 = 0.18;
 // Even the largest possible MR2 lift (255 fifths of a metre) runs out
 // inside the halo. Neighbours solve the same heights at a tile boundary.
 const HALO: f64 = 51. / GRADE + 2.;
+/// How steeply (rise over run) the steps of a stepped footway climb to its bridges: treads of
+/// 30 cm and risers of 13, as Venice's.
+const STEPPED_GRADE: f64 = 0.45;
 const ROAD_LIFT: f64 = 6.4;
 const PATH_LIFT: f64 = 3.2;
 /// A stepped footbridge's lift (m) over a street of Venice: a boat's height over the water.
 const STEPPED_LIFT: f64 = 2.0;
+/// How high (m) Venice's quays stand over its water.
+const STEPPED_QUAY_M: f32 = 1.25;
 const ROAD_RISE: f32 = 0.23;
 const PATH_ROAD_RISE: f32 = 0.19;
 
@@ -61,12 +66,23 @@ struct Node {
     lift: f64,
     has_level_edge: bool,
     has_road_edge: bool,
+    /// Whether a way that isn't stepped ([`Edge::stepped`]) meets here.
+    has_smooth_edge: bool,
     neighbours: Vec<(DVec2, f64)>,
 }
 
 impl Node {
     fn all_path_edges(&self) -> bool {
         !self.has_road_edge && !self.neighbours.is_empty()
+    }
+
+    /// The grade of the ramps up to the bridges here.
+    fn grade(&self) -> f64 {
+        match (self.all_path_edges(), self.has_smooth_edge) {
+            (false, _) => GRADE,
+            (true, true) => PATH_GRADE,
+            (true, false) => STEPPED_GRADE,
+        }
     }
 }
 
@@ -117,7 +133,9 @@ impl Network {
 
     pub fn profile(&mut self, segment: freeway::Segment) {
         for end in [segment.start, segment.end] {
-            self.nodes.entry(node(end)).or_default().has_road_edge = true;
+            let n = self.nodes.entry(node(end)).or_default();
+            n.has_road_edge = true;
+            n.has_smooth_edge = true;
         }
         self.connect(segment.start, segment.end, segment.lifts);
         self.seed(segment.start, segment.clearance.at(0.));
@@ -145,6 +163,11 @@ impl Network {
         if road.path == 0 {
             for end in [a, b] {
                 self.nodes.entry(node(end)).or_default().has_road_edge = true;
+            }
+        }
+        if road.path != super::STEPPED_PATH {
+            for end in [a, b] {
+                self.nodes.entry(node(end)).or_default().has_smooth_edge = true;
             }
         }
         if road.crossing != 3 {
@@ -429,13 +452,14 @@ impl Network {
             let Some(p) = self.queue.pop_front() else {
                 break;
             };
-            let (lift, has_level, degree, all_path) = {
+            let (lift, has_level, degree, all_path, grade) = {
                 let n = &self.nodes[&p];
                 (
                     n.lift,
                     n.has_level_edge,
                     n.neighbours.len(),
                     n.all_path_edges(),
+                    n.grade(),
                 )
             };
             // Stop ramp propagation where a ramp meets a level cross-path:
@@ -444,7 +468,6 @@ impl Network {
             if lift <= 0.0 || (degree >= 3 && has_level && (lift <= 1.2 || all_path)) {
                 continue;
             }
-            let grade = if all_path { PATH_GRADE } else { GRADE };
             for i in 0..degree {
                 let (q, length) = self.nodes[&p].neighbours[i];
                 self.seed(q, lift - grade * length);
@@ -704,7 +727,13 @@ impl Drawn<'_> {
         // up by that hair, and any rise draws the strip as a deck with parapets.
         let t = self.along(p).clamp(0., self.length);
         let [a, b] = self.lifts;
-        let grade = if self.edge.path { PATH_GRADE } else { GRADE };
+        let grade = if self.edge.stepped {
+            STEPPED_GRADE
+        } else if self.edge.path {
+            PATH_GRADE
+        } else {
+            GRADE
+        };
         let base = if self.edge.crossing == 1 {
             a + (b - a) * (t / self.length)
         } else {
@@ -730,9 +759,9 @@ impl Drawn<'_> {
         freeway::join(self.axis, other, 0)
     }
 
-    /// The strips' length: short in a terraced valley, then near the shore, then raised.
+    /// The strips' length: short in a terraced valley and on steps, then near the shore, then raised.
     fn spacing(&self, raised: bool) -> f64 {
-        if self.in_valley {
+        if self.in_valley || (raised && self.edge.stepped) {
             1.5
         } else if self.near_shore {
             5.
@@ -829,7 +858,7 @@ impl Drawn<'_> {
         let y = if self.edge.crossing == 3 {
             h.max(self.surface(q)).max(bank)
         } else if lift > 0. {
-            let grade = self.ground(p).max(self.surface(p));
+            let grade = self.springing(p);
             h.max(bank).lerp(grade, lift.min(1.)) + lift
         } else {
             h.max(bank)
@@ -839,6 +868,27 @@ impl Drawn<'_> {
         } else {
             ROAD_RISE
         }
+    }
+
+    /// The height a raised way is lifted from at `p`: the ground or the water there; for a
+    /// stepped bridge and its steps the quays' height, the highest near `p`, so that it doesn't dip
+    /// to the canal or its banks between them.
+    fn springing(&self, p: DVec2) -> f32 {
+        if !self.edge.stepped {
+            return self.ground(p).max(self.surface(p));
+        }
+        let quay = |q: DVec2| {
+            // Against the exact ground: the drawn one is a little off it on a bank.
+            let surface = self.surface(q);
+            if surface > blended_height_m(&self.source.grid, q.x, q.y) {
+                surface + STEPPED_QUAY_M
+            } else {
+                self.ground(q)
+            }
+        };
+        (-2..=2)
+            .map(|k| quay(p + self.axis * (4. * f64::from(k))))
+            .fold(f32::MIN, f32::max)
     }
 
     /// The ground at `q`, raised over coarser terrain LODs (which can span dips or crests from

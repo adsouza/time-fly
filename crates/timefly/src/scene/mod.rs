@@ -45,6 +45,9 @@ pub const FLY_LAYER: usize = 6;
 /// The render layer the cloud draws on; the region and globe cameras both see it.
 pub const CLOUD_LAYER: usize = 7;
 
+/// Schlick's reflectance at normal incidence for water.
+pub const WATER_F0: f32 = 0.02;
+
 /// Direction toward the region's sun: west-south-west, about 26° up, so relief reads across a
 /// north-facing view *(call)*.
 pub const REGION_SUN_DIRECTION: Vec3 = Vec3::new(-0.72, 0.42, 0.52);

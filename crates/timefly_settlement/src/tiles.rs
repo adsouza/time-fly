@@ -1063,7 +1063,12 @@ impl crate::street_detail::Ground for PaintedGround<'_> {
 /// walls allow for the `uphill_m` ground and a doorway still fits below the eaves.
 fn drawn_height_m(b: &Building, band: Band, mesh: u16, above_ground_m: f32, uphill_m: f32) -> f32 {
     if band == Band::Mapped {
-        b.height_m + BUILDING_EMBED_M + above_ground_m
+        let least_m = if mesh == crate::meshes::HIPPED_MESH {
+            crate::meshes::HIPPED_LEAST_M
+        } else {
+            0.0
+        };
+        b.height_m.max(least_m) + BUILDING_EMBED_M + above_ground_m
     } else if crate::meshes::MESHES[usize::from(mesh)] == "round_house" {
         crate::meshes::round_house_height(b.height_m, uphill_m)
     } else if matches!(b.form, FORM_MOUND | FORM_SPHERE) {
@@ -1483,10 +1488,18 @@ impl TileJob {
             ));
         }
         let laid = regional_layout(&site, age);
-        if StreetFit::eligible(&site, &self.survey.streets)
+        let year = age.date();
+        if StreetFit::eligible(&site, &self.survey.streets, year)
             && let Some(carry) = SiteCarry::new(basis, &site)
         {
-            Stage::Frontages(Box::new(StreetFit::new(site, laid, carry)))
+            Stage::Frontages(Box::new(StreetFit::new(
+                site,
+                laid,
+                carry,
+                &self.survey.streets,
+                basis,
+                year,
+            )))
         } else {
             Stage::Fit(site, WaterFit::new(&site, laid))
         }
@@ -4308,6 +4321,31 @@ mod stream_tests {
             (mapped_h - (8.0 + BUILDING_EMBED_M + 5.0)).abs() < 1e-4,
             "mapped hillside building roof must clear highest corner"
         );
+    }
+
+    /// Venice's lowest surveyed house, 2.9 m tall, seemed a roof without walls (2026-12-23).
+    #[test]
+    fn a_low_hipped_house_still_has_a_floor_under_its_eaves() {
+        let b = |height_m| Building {
+            form: FORM_HOUSE,
+            material: timefly_core::settlement::layout::MATERIAL_BAKED_BRICK,
+            height_m,
+            footprint: timefly_core::settlement::OrientedRect {
+                centre: [0.0; 2],
+                half: [13.0, 12.0],
+                yaw: 0.0,
+            },
+        };
+        let drawn = |h, mesh| drawn_height_m(&b(h), Band::Mapped, mesh, 0.0, 0.0);
+        let hipped = crate::meshes::HIPPED_MESH;
+        assert_eq!(
+            drawn(2.9, hipped),
+            drawn(crate::meshes::HIPPED_LEAST_M, hipped)
+        );
+        assert!(drawn(2.9, hipped) * 0.75 > 2.6);
+        assert_eq!(drawn(12.0, hipped), 12.0 + BUILDING_EMBED_M);
+        let flat = crate::meshes::LOW_RISE_MESH;
+        assert_eq!(drawn(2.9, flat), 2.9 + BUILDING_EMBED_M);
     }
 
     #[test]

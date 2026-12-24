@@ -30,6 +30,8 @@ const SITES: &[(&str, &[&str])] = &[
     ("tsagaan-salaa", &["begun", "fresh", "worn"]),
     ("manda-gueli", &["begun", "fresh", "worn"]),
     ("uan-muhuggiag", &["begun", "herds", "fresh", "worn"]),
+    ("jubbah-petroglyphs", &["herds", "caravans", "worn"]),
+    ("hima-petroglyphs", &["herds", "caravans", "worn"]),
     ("lascaux", &["painted", "choked", "shown", "closed"]),
     ("cosquer", &["painted", "sealed", "flooded"]),
 ];
@@ -49,6 +51,7 @@ fn solid(boxes: &[Collider], p: Vec3) -> bool {
 fn every_outline_fills_completely() {
     let figures: Vec<&Figure> = [
         acacus::ALL,
+        arabian::ALL,
         baja::ALL,
         bangudae::ALL,
         beasts::ALL,
@@ -69,7 +72,7 @@ fn every_outline_fills_completely() {
         twyfel::ALL,
     ]
     .concat();
-    assert_eq!(figures.len(), 78);
+    assert_eq!(figures.len(), 79);
     for (f, figure) in figures.iter().enumerate() {
         for outline in figure.fills {
             let points: Vec<Vec2> = outline.iter().map(|p| Vec2::from(*p)).collect();
@@ -117,6 +120,8 @@ fn shelters_are_open_to_the_fly_and_backed_by_rock() {
         ("fate-bell-shelter", "fresh", [0.0, 2.5, 1.0]),
         ("jebel-misma-camels", "fresh", [0.0, 38.0, 9.0]),
         ("qurta-aurochs", "fresh", [0.0, 4.0, 7.0]),
+        ("jubbah-petroglyphs", "worn", [0.0, 4.0, 7.0]),
+        ("hima-petroglyphs", "worn", [0.0, 4.0, 7.0]),
         ("huashan", "fresh", [0.0, 32.0, 23.25]),
         ("cueva-pintada", "fresh", [0.0, 12.0, -1.0]),
         ("cueva-pintada", "fresh", [70.0, 12.0, 0.5]),

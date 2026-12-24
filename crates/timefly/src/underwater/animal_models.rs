@@ -7,7 +7,7 @@ use std::f32::consts::{PI, TAU};
 use bevy::mesh::VertexAttributeValues;
 use bevy::prelude::*;
 use timefly_core::fauna::swimmers::Swimmer;
-use timefly_geom::{Builder, oval, profile, taper};
+use timefly_geom::{Builder, oval, profile, scutes, taper};
 
 use super::electric_eel::electric_eel;
 use super::manatee::manatee;
@@ -815,7 +815,35 @@ fn trilobite(long: f32) -> Model {
     }
 }
 
-/// A sea turtle: a flat smooth shell, great front flippers that row, small ones behind.
+/// How far a sea turtle's plates stand over the seams between them, over its length.
+const SCUTE_THICK: f32 = 0.0025;
+
+/// The colour of its shell's edge and of the seams.
+const SEAM: Vec3 = Vec3::new(0.50, 0.44, 0.29);
+
+/// The top of a sea turtle's shell over its length, from a disc of radius 1 (`+x` ahead): low,
+/// broadest before its middle and narrowing behind.
+fn carapace(p: Vec2) -> Vec3 {
+    let broad = 0.30 * (1.0 + 0.24 * p.x - 0.06 * p.x * p.x);
+    let high = 0.125 * (1.0 - p.length_squared()).max(0.0).powf(0.7);
+    Vec3::new(0.365 * p.x - 0.055, high, broad * p.y)
+}
+
+/// The colour of a sea turtle's plate at `p` (all over its length), which grew from `middle`: dark
+/// brown with streaks of gold that spread from there, no two plates' alike.
+fn scute_paint(p: Vec3, middle: Vec3) -> Vec3 {
+    let out = p - middle;
+    let turn = out.z.atan2(out.x);
+    let own = 40.0 * middle.x + 23.0 * middle.z;
+    let streak = 0.5 * (5.0 * turn + own).sin()
+        + 0.3 * (8.0 * turn - 1.7 * own).sin()
+        + 0.3 * (13.0 * turn + 2.9 * own).sin();
+    let far = (out.length() / 0.05).min(1.0);
+    let (brown, gold) = (Vec3::new(0.085, 0.045, 0.017), Vec3::new(0.34, 0.20, 0.055));
+    brown.lerp(gold, 0.75 * far * smooth(-0.1, 0.9, streak))
+}
+
+/// A sea turtle: a flat smooth shell in plates, great front flippers that row, small ones behind.
 fn sea_turtle(long: f32) -> Model {
     let s = long;
     let skin = |p: Vec3, n: Vec3| {
@@ -824,28 +852,23 @@ fn sea_turtle(long: f32) -> Model {
         let top = Vec3::new(0.13, 0.13, 0.075).lerp(CREAM * 0.8, 0.5 * smooth(0.1, -0.3, scale));
         shaded(top, CREAM, n)
     };
-    let mut shell = Builder::default();
-    profile(
-        &mut shell,
-        &[
-            [-0.42, -0.01, 0.015, 0.03],
-            [-0.32, 0.01, 0.06, 0.15],
-            [-0.12, 0.025, 0.105, 0.26],
-            [0.08, 0.03, 0.115, 0.30],
-            [0.22, 0.02, 0.095, 0.25],
-            [0.31, 0.0, 0.05, 0.13],
-        ]
-        .map(|r| r.map(|v| v * s)),
-        0.0,
-    );
-    let mut body = painted(&shell, |p, n| {
-        let q = p / s;
-        // Thirteen plates, rayed in brown and gold.
-        let plate = ((q.x * 19.0).sin() * (q.z * 15.0).cos()).abs();
-        let ray = 0.5 + 0.5 * (70.0 * q.x + 40.0 * q.z).sin();
-        let top = Vec3::new(0.14, 0.075, 0.025).lerp(Vec3::new(0.36, 0.23, 0.07), 0.6 * ray);
-        shaded(top * smooth(0.02, 0.16, plate).max(0.35), CREAM, n)
+    // The pale edge and seams, then the plates on them, then the flat underside.
+    let mut dome = Builder::default();
+    dome.sheet(8, 32, |around, out| {
+        carapace(out * Vec2::from_angle(TAU * around)) * s
     });
+    let mut body = painted(&dome, |_, _| SEAM);
+    for scute in scutes(0.035, |p| (carapace(p) + SCUTE_THICK * Vec3::Y) * s) {
+        let plate = painted(&scute.plate, |p, _| scute_paint(p / s, scute.middle / s));
+        add(&mut body, &plate);
+    }
+    let mut under = Builder::default();
+    under.sheet(3, 32, |around, out| {
+        let p = out * Vec2::from_angle(-TAU * around);
+        let deep = 0.07 * (1.0 - out * out).max(0.0).powf(0.6);
+        (carapace(p) * Vec3::new(1.0, 0.0, 1.0) - deep * Vec3::Y) * s
+    });
+    add(&mut body, &painted(&under, |_, _| CREAM));
     let mut head = Builder::default();
     taper(
         &mut head,
@@ -1123,7 +1146,7 @@ mod tests {
                 let budget = if kind == Swimmer::Octopus {
                     15_000
                 } else {
-                    9_000
+                    10_000
                 };
                 assert!(corners < budget, "{kind:?} has {corners} corners");
             }
@@ -1198,6 +1221,59 @@ mod tests {
             let bright = |c: &[f32; 4]| c[0].max(c[1]).max(c[2]);
             assert!(eyes().any(|(_, c)| bright(c) < 0.02), "{kind:?}'s pupils");
             assert!(eyes().any(|(_, c)| bright(c) > 0.3), "{kind:?}'s rings");
+        }
+    }
+
+    #[test]
+    fn a_sea_turtles_dark_plates_stand_in_pale_seams() {
+        let body = model(Swimmer::SeaTurtle, 0).body;
+        let (points, normals) = (
+            floats(&body, Mesh::ATTRIBUTE_POSITION),
+            floats(&body, Mesh::ATTRIBUTE_NORMAL),
+        );
+        let Some(VertexAttributeValues::Float32x4(colours)) = body.attribute(Mesh::ATTRIBUTE_COLOR)
+        else {
+            panic!("no colours");
+        };
+        // What shows of the shell from above over the spot `at` on its disc.
+        let long = Swimmer::SeaTurtle.long_m();
+        let seen = |at: Vec2| {
+            let want = carapace(at).xz() * long;
+            let hits = (0..points.len()).step_by(3).filter_map(|k| {
+                let [a, b, c] = [0, 1, 2].map(|j| points[k + j].xz());
+                let whole = (b - a).perp_dot(c - a);
+                let (u, v) = (
+                    (want - a).perp_dot(c - a) / whole,
+                    (b - a).perp_dot(want - a) / whole,
+                );
+                let inside = whole.abs() > 1e-9 && u >= 0.0 && v >= 0.0 && u + v <= 1.0;
+                let high = points[k].y * (1.0 - u - v) + points[k + 1].y * u + points[k + 2].y * v;
+                inside.then_some((high, colours[k], normals[k]))
+            });
+            hits.max_by(|a, b| a.0.total_cmp(&b.0)).unwrap()
+        };
+        let bright = |(_, colour, normal): (f32, [f32; 4], Vec3)| {
+            assert!(normal.y > 0.0, "the shell faces up");
+            colour[0]
+        };
+        let seam = SEAM.x;
+        // Between two plates of the spine, a spine and two side ones, two side ones, and the rim.
+        for at in [
+            Vec2::new(0.17, 0.02),
+            Vec2::new(0.0, 0.30),
+            Vec2::new(-0.02, -0.60),
+            Vec2::new(0.0, 0.83),
+        ] {
+            assert_eq!(bright(seen(at)), seam, "{at}");
+        }
+        for at in [
+            Vec2::new(0.02, 0.03),
+            Vec2::new(0.25, 0.55),
+            Vec2::new(-0.25, -0.55),
+            Vec2::new(-0.70, 0.02),
+            Vec2::new(0.10, 0.92),
+        ] {
+            assert!(bright(seen(at)) < 0.8 * seam, "{at}");
         }
     }
 

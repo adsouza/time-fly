@@ -50,3 +50,14 @@ fn wave_phase(wave: vec4<f32>, xz: vec2<f32>, time_s: f32) -> f32 {
 fn swell_spacing_weight(spacing_m: f32, wavelength_m: f32, min_vertices: f32) -> f32 {
     return 1.0 - smoothstep(wavelength_m / min_vertices, wavelength_m / 3.0, spacing_m);
 }
+
+// The sky (linear) water reflects toward the unit `v` off its surface of unit `normal`.
+fn reflected_sky(normal: vec3<f32>, v: vec3<f32>, zenith: vec3<f32>, horizon: vec3<f32>) -> vec3<f32> {
+    let r = reflect(-v, normal);
+    return mix(horizon, zenith, 1.0 - pow(1.0 - clamp(r.y, 0.0, 1.0), 3.0));
+}
+
+// The share of the light toward the unit `v` that is the sky's: Schlick's, from `f0` straight down.
+fn sky_share(normal: vec3<f32>, v: vec3<f32>, f0: f32) -> f32 {
+    return f0 + (1.0 - f0) * pow(1.0 - clamp(dot(normal, v), 0.0, 1.0), 5.0);
+}

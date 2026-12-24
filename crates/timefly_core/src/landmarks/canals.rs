@@ -26,6 +26,9 @@
 //!   35 m wide and 100 m apart, where one 293 m texel would have to hold three) are not graded.
 //!   [`water_marks`] gives the terrain paint their water as strokes at their true width, with
 //!   stone quay edges, over flat ground.
+//! - **Dig:** a painted canal wide enough for the terrain's own surface ([`Reach::dug`]: Venice's
+//!   Grand Canal) is dug into it instead, as [`dug`]'s records: a bed at its true width under real
+//!   water. From afar, where the ground is drawn too coarsely for it, the paint still shows it.
 //! - **Keep off:** the works index keeps houses and plants off every canal standing at the
 //!   region's age and its banks ([`crate::works::Work::Canal`], [`BANK_M`]).
 
@@ -33,7 +36,10 @@ use crate::deep_time::{CalendarYear, YearsBp};
 use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::landmarks::marks::Mark;
 use crate::region::REGION_SIZE_M;
-use crate::region::grid::{Field, RegionGrid, RegionSpec, decode_river, encode_river};
+use crate::region::grid::{
+    Field, MAX_GRADED_STEP_M, RegionGrid, RegionSpec, decode_river, encode_river,
+};
+use crate::region::ground_feature::{GroundFeature, GroundShape};
 use bevy_math::DVec2;
 use serde::Deserialize;
 use std::collections::HashMap;
@@ -194,6 +200,9 @@ pub struct Reach {
     /// city canal too narrow, and too close to its neighbours, for the texels.
     #[serde(default)]
     pub painted: bool,
+    /// Whether a painted reach is dug into the ground too ([`dug`]).
+    #[serde(default)]
+    pub dug: bool,
     /// Local tapered narrowings along the reach.
     #[serde(default)]
     pub narrows: Vec<Narrow>,
@@ -260,6 +269,10 @@ impl Table {
                 .chain(r.stages.iter().map(|s| s.width_m));
             if sizes.flatten().any(|v| !(v > 0.0 && v < 1_000.0)) {
                 return Err(TableError::BadSize(r.id.clone()));
+            }
+            // Digging needs a level to fill the bed to, and paint for the distance.
+            if r.dug && !(r.painted && r.level_m.is_some()) {
+                return Err(TableError::BadLevel(r.id.clone()));
             }
             if r.level_m.is_some_and(|l| !(-500.0..=5_000.0).contains(&l)) {
                 return Err(TableError::BadLevel(r.id.clone()));
@@ -559,6 +572,173 @@ struct Claim {
 pub fn grade(grid: &mut RegionGrid, courses: &Courses) {
     let pieces = for_region(courses, &grid.spec);
     grade_pieces(&mut grid.inner, &pieces);
+    if grid.inner.spacing_m() <= MAX_GRADED_STEP_M {
+        grid.inner.ground_features_mut().extend(dug(&pieces));
+    }
+}
+
+/// How deep (m) under its level a dug canal's bed is laid, at most: deep enough for the nymph to
+/// dive in, and shallow enough that its banks stay smooth on the ground's mesh.
+const DUG_DEPTH_M: f64 = 3.0;
+/// How wide (m) a dug canal's bank is, from the bed's edge to a metre past the water's.
+const DUG_BANK_M: f64 = 5.0;
+/// How far (m) past a dug canal's edges its water reaches wherever the ground lies under it.
+const DUG_BAND_M: f64 = 6.0;
+/// The longest stretch (m) of a dug canal laid at one width where it narrows.
+const DUG_STEP_M: f64 = 10.0;
+
+/// The floors (m over the water) of the steps by which the ground a canal is painted on sinks from
+/// the quays' level into a dug one, from the dug one inland, each [`MOUTH_STEP_M`] long. The first
+/// opens the dug one's bank, deep enough for the nymph to swim through.
+const MOUTH_FLOORS_M: [f64; 4] = [-2.5, 0.1, 0.45, 0.8];
+const MOUTH_STEP_M: f64 = 4.0;
+/// How wide (m) the smooth bank between those steps, and beside them, is.
+const MOUTH_BANK_M: f64 = 2.5;
+/// How far (m) inside a dug canal's edge a painted one's mouth starts.
+const MOUTH_IN_M: f64 = 3.0;
+/// The widest gap (m) between a painted canal's end and a dug canal's edge that is still its mouth:
+/// the survey draws the narrow ones to the wide one's true bank.
+const MOUTH_GAP_M: f64 = 15.0;
+
+/// The pieces among `pieces` that are dug and hold water ([`Reach::dug`]), and their levels (m).
+fn dug_pieces(pieces: &[Piece]) -> impl Iterator<Item = (&Piece, f64)> {
+    pieces.iter().filter_map(|piece| {
+        let is_dug = table().reach(&piece.reach).is_some_and(|(_, r)| r.dug);
+        let level_m = piece.look.level_m?;
+        (is_dug && piece.look.state == State::Water).then_some((piece, level_m))
+    })
+}
+
+/// How far (m) `p` lies outside `piece`'s water (negative inside it), and the nearest point of its
+/// course.
+fn outside_m(piece: &Piece, p: DVec2) -> (f64, DVec2) {
+    let stretches = piece.points.windows(2).enumerate().map(|(i, w)| {
+        let [from, to] = piece.segment_half_widths(i);
+        let along = w[1] - w[0];
+        let t = ((p - w[0]).dot(along) / along.length_squared().max(1e-9)).clamp(0.0, 1.0);
+        let on = w[0] + along * t;
+        (p.distance(on) - (from + (to - from) * t), on)
+    });
+    stretches
+        .min_by(|a, b| a.0.total_cmp(&b.0))
+        .unwrap_or((f64::INFINITY, p))
+}
+
+/// Where a painted canal runs into a dug one.
+struct Mouth {
+    /// Its course from [`MOUTH_IN_M`] inside the dug one's edge, inland.
+    line: Vec<DVec2>,
+    half_m: f64,
+    level_m: f64,
+}
+
+/// The mouths of the painted canals among `pieces` that end at a dug one.
+fn mouths(pieces: &[Piece]) -> Vec<Mouth> {
+    let mut out = Vec::new();
+    for (wide, level_m) in dug_pieces(pieces) {
+        let narrow = pieces
+            .iter()
+            .filter(|p| p.look.painted && p.look.state == State::Water && p.reach != wide.reach);
+        for piece in narrow {
+            for backward in [false, true] {
+                let mut line = piece.points.clone();
+                if backward {
+                    line.reverse();
+                }
+                if outside_m(wide, line[0]).0 > MOUTH_GAP_M {
+                    continue;
+                }
+                // In short steps, so that the mouth starts at the edge itself.
+                let line = resample(&line, 1.0);
+                let Some(first) = line
+                    .iter()
+                    .position(|p| outside_m(wide, *p).0 > -MOUTH_IN_M)
+                else {
+                    continue;
+                };
+                let (out_m, on) = outside_m(wide, line[first]);
+                let edge = line[first].move_towards(on, (out_m + MOUTH_IN_M).max(0.0));
+                let half_m = piece.half_width(if backward { piece.points.len() - 1 } else { 0 });
+                out.push(Mouth {
+                    line: std::iter::once(edge)
+                        .chain(line[first..].iter().copied())
+                        .collect(),
+                    half_m,
+                    level_m,
+                });
+            }
+        }
+    }
+    out
+}
+
+impl Mouth {
+    /// The point `along_m` in from its start, or its course's end.
+    fn at(&self, along_m: f64) -> DVec2 {
+        let mut left_m = along_m;
+        for w in self.line.windows(2) {
+            let len = w[0].distance(w[1]);
+            if left_m <= len {
+                return w[0].move_towards(w[1], left_m);
+            }
+            left_m -= len;
+        }
+        self.line[self.line.len() - 1]
+    }
+
+    /// The steps its bed sinks by.
+    fn beds(&self) -> impl Iterator<Item = GroundFeature> + '_ {
+        MOUTH_FLOORS_M.iter().enumerate().map(|(k, floor_m)| {
+            let [a, b] = [k, k + 1].map(|k| self.at(k as f64 * MOUTH_STEP_M));
+            bed([a, b], self.level_m + floor_m, self.half_m, MOUTH_BANK_M)
+        })
+    }
+}
+
+/// A stretch of a canal's bed at `floor_m`, `half_m` wide either side of `a`–`b`, and its banks.
+fn bed([a, b]: [DVec2; 2], floor_m: f64, half_m: f64, bank_m: f64) -> GroundFeature {
+    GroundFeature {
+        centre: ((a + b) * 0.5).as_vec2().to_array(),
+        half_span_m: (a.distance(b) * 0.5) as f32,
+        elevation_m: floor_m as f32,
+        shape: GroundShape::Bed {
+            yaw_rad: (b - a).to_angle() as f32,
+            half_width_m: half_m as f32,
+            shoulder_m: bank_m as f32,
+        },
+    }
+}
+
+/// The beds and the water of the dug canals among `pieces` ([`Reach::dug`]), and the mouths of the
+/// painted ones that run into them, whose beds sink to their water.
+pub fn dug(pieces: &[Piece]) -> Vec<GroundFeature> {
+    let mut out: Vec<_> = mouths(pieces).iter().flat_map(Mouth::beds).collect();
+    for (piece, level_m) in dug_pieces(pieces) {
+        let bed_m = level_m - piece.look.depth_m.min(DUG_DEPTH_M);
+        for (i, w) in piece.points.windows(2).enumerate() {
+            let [from, to] = piece.segment_half_widths(i);
+            let steps = if (from - to).abs() < 0.1 {
+                1
+            } else {
+                (w[0].distance(w[1]) / DUG_STEP_M).ceil().max(1.0) as usize
+            };
+            for k in 0..steps {
+                let at = |j: usize| w[0].lerp(w[1], j as f64 / steps as f64);
+                let half = from + (to - from) * (k as f64 + 0.5) / steps as f64;
+                let ends = [at(k), at(k + 1)];
+                let bed_half = (half + 1.0 - DUG_BANK_M).max(0.5);
+                out.push(bed(ends, bed_m, bed_half, DUG_BANK_M));
+                let [a, b] = ends.map(|p| p.as_vec2().to_array());
+                out.push(GroundFeature::gorge_water(
+                    a,
+                    b,
+                    [level_m as f32; 2],
+                    (half + DUG_BAND_M) as f32,
+                ));
+            }
+        }
+    }
+    out
 }
 
 /// [`grade`] for given pieces.
@@ -815,8 +995,16 @@ fn write_claim(f: &mut Field, i: usize, c: &Claim, speed: f64, update_water_fade
 pub const BANK_M: f64 = 8.0;
 
 /// The painted canals' water among `pieces` ([`Reach::painted`], holding water), as strokes for
-/// the terrain paint.
+/// the terrain paint, each narrow one on into the dug canal it ends at ([`Reach::dug`]).
 pub fn water_marks(pieces: &[Piece]) -> Vec<Mark> {
+    let joins = mouths(pieces)
+        .into_iter()
+        .filter(|mouth| mouth.line[0].distance(mouth.line[1]) > 0.1)
+        .map(|mouth| Mark::Water {
+            a: mouth.line[0],
+            b: mouth.line[1],
+            half: [mouth.half_m; 2],
+        });
     pieces
         .iter()
         .filter(|p| p.look.painted && p.look.state == State::Water)
@@ -830,6 +1018,7 @@ pub fn water_marks(pieces: &[Piece]) -> Vec<Mark> {
                     half: p.segment_half_widths(i),
                 })
         })
+        .chain(joins)
         .collect()
 }
 

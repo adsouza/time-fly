@@ -34,8 +34,10 @@ import bevy_pbr::render::view_transformations::position_world_to_clip;
 import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
 import bevy_pbr::render::pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing};
 import bevy_pbr::render::forward_io::{VertexOutput, FragmentOutput};
+import package::waves::{reflected_sky, sky_share};
+import bevy_pbr::render::mesh_view_bindings::view;
 @if(DISTANCE_FOG)
-import bevy_pbr::render::mesh_view_bindings::{fog, view};
+import bevy_pbr::render::mesh_view_bindings::fog;
 @if(DISTANCE_FOG)
 import bevy_pbr::render::mesh_view_types::FOG_MODE_EXPONENTIAL_SQUARED;
 @if(DISTANCE_FOG)
@@ -80,6 +82,9 @@ const SLOTS: i32 = 32;
 // terrain.wesl's.
 const GROUND_ROUGHNESS: f32 = 0.95;
 const GROUND_GLOSS_RANGE: f32 = 0.6;
+// The real water's roughness and reflectance (`water_material`).
+const WATER_ROUGHNESS: f32 = 0.12;
+const WATER_REFLECTANCE: f32 = 0.35355;
 
 // The natural surfaces' detail layers in the shared array (`Natural::detail_layer` in
 // textures.rs), in `Paint.natural`'s order: weights 0 to 5 are layers 0, 2, ... 10.
@@ -462,7 +467,16 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     let cover = (saved.albedo.a * 255.0 - 128.0) / 127.0;
     let snow = max(cover, 0.0);
     var albedo = saved.albedo.rgb;
-    var roughness = GROUND_ROUGHNESS - GROUND_GLOSS_RANGE * max(-cover, 0.0);
+    let gloss = max(-cover, 0.0);
+    // A painted canal is both bare and as glossy as can be; a wet bank is only glossy. Its edge,
+    // where the filter mixes it with the bank, is as smooth as it or as dull as the bank: anything
+    // between spread the sun's glare into a white line along it.
+    let canal = select(min(gloss, saved.shape.w), 0.0, wireframe || under_water());
+    let still_water = smoothstep(0.7, 0.98, canal);
+    var roughness = select(
+        GROUND_ROUGHNESS - GROUND_GLOSS_RANGE * gloss * (1.0 - saved.shape.w), WATER_ROUGHNESS,
+        still_water > 0.0,
+    );
 
     // The saved normal has the ground's slope (exaggerated for shading), relief and dunes; the
     // curvature's tilt d/R goes by the camera. A surveyed shore's flat bank has no slope: the
@@ -471,7 +485,8 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     let lean = saved.shape.xy * 2.0 - 1.0;
     let up = sqrt(max(1.0 - dot(lean, lean), 1e-3));
     let shore = get_tag(in.instance_index) == SURVEY_SHORE_TAG;
-    let tilt = select(lean / up, vec2<f32>(0.0), shore) + d / params.lattice.z;
+    let ground_tilt = select(lean / up, vec2<f32>(0.0), shore);
+    let tilt = ground_tilt * (1.0 - smoothstep(0.4, 0.7, canal)) + d / params.lattice.z;
     var shading_normal = normalize(vec3<f32>(tilt.x, 1.0, tilt.y));
 
     // The natural surfaces' detail, near the camera only, under the snow.
@@ -544,11 +559,20 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
 
     var pbr_input = pbr_input_from_standard_material(mesh, is_front);
     pbr_input.material.perceptual_roughness = roughness;
+    pbr_input.material.reflectance =
+        mix(pbr_input.material.reflectance, vec3<f32>(WATER_REFLECTANCE), still_water);
     pbr_input.material.base_color = vec4<f32>(albedo, 1.0) * pbr_input.material.base_color;
 
     var out: FragmentOutput;
     let lit = apply_pbr_lighting(pbr_input);
     out.color = vec4<f32>(paint_light(lit.rgb, pbr_input.material.base_color.rgb, snow), lit.a);
+    if still_water > 0.0 {
+        // As water.wesl lights the real water, which it runs into.
+        let v = normalize(view.world_position - in.world_position.xyz);
+        let sky = reflected_sky(shading_normal, v, look.sky_zenith.rgb, look.sky_horizon.rgb);
+        let water = mix(lit.rgb, sky, sky_share(shading_normal, v, look.sky_zenith.w));
+        out.color = vec4<f32>(mix(out.color.rgb, water, still_water), lit.a);
+    }
     out.color = vec4<f32>(out.color.rgb * caustics(in.world_position.xyz, shading_normal), out.color.a);
     pbr_input.world_position = vec4<f32>(fog_world, 1.0);
     out.color = main_pass_post_lighting_processing(pbr_input, out.color);

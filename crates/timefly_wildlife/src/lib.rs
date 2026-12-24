@@ -42,7 +42,7 @@ use timefly_core::vegetation::{
     kinds::SizeClass,
     place::{class_tile_m, near_drawn_water},
 };
-use timefly_geom::{Builder, oval, profile, taper};
+use timefly_geom::{Builder, oval, profile, scutes, taper};
 
 /// Rest positions of a plant mesh's full-detail leaf cards (mesh units), for `kind`'s mesh
 /// `variant`: what a browsing giraffe or moose reaches for.
@@ -945,6 +945,15 @@ mod tests {
                     coat.pattern == Pattern::Zebra && coat.skin == Skin::Fur
                 })
         );
+        // A tortoise's legs and head are scaly, the plates of its shell smooth.
+        for name in ["modern_Tortoise", "modern_Turtle"] {
+            let plates = main_colour(&models[name]);
+            for (Painted(_, colour, coat), _) in &models[name] {
+                let shell = Some(*colour) == plates;
+                assert!(!shell || coat.skin == Skin::Smooth, "{name}");
+            }
+            assert!(skins(name).contains(&Skin::Scales), "{name}");
+        }
         // The lion's mane is shaggy.
         assert!(skins("modern_Lion").contains(&Skin::Shag));
         assert!(

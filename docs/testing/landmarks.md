@@ -193,7 +193,7 @@ The Cistercian abbeys of [Boranbay & Guerriero's table](../../data/landmarks/mon
 
 ### Prehistoric rock art
 
-From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and Cosquer), 11,995 (with Qurta and Jebel Misma), 6720 BCE (with Cueva de las Manos, Sefar, Boqueirão da Pedra Furada and Gobustan) and the Present (all twenty-six). Descend on one: the square grows, starts to fade about 3 km out and is gone as the figures appear at 900 m.
+From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and Cosquer), 11,995 (with Qurta and Jebel Misma), 6720 BCE (with Cueva de las Manos, Sefar, Boqueirão da Pedra Furada and Gobustan) and the Present (all twenty-eight). Descend on one: the square grows, starts to fade about 3 km out and is gone as the figures appear at 900 m.
 
 | Rank | Site and flight centre | Stops and flight |
 |---|---|---|
@@ -578,3 +578,27 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1531 | Alamut, 36.444565, 50.586356 | On a narrow ridge high over a valley. At 940 and 1026 a walled castle with three round towers. At 1200 it also has a small turquoise dome. From 1350 broken walls. At 2026 a brown roof on poles over the upper part. |
 | 1532 | Uraman Takht, 35.253826, 46.263615 | From 1600 eleven rows of stone houses climb a steep slope, each roof the yard of the row behind. From 1991 some have an extra room on top, and painted window frames. |
 | 1533 | Veresk Bridge, 35.90319, 52.99047 | From 1950 a pale stone arch high over a gorge, with a railway on it. |
+| 1534 | Po-i-Kalyan, 39.775954, 64.414796 | At 1200 a tall brick minaret beside a low mosque. At 1350 and 1450 the mosque is broken and the minaret whole. At 1526 a big court with a blue dome at one end. From 1600 a school with two blue domes faces it across a square. |
+| 1535 | Ak-Saray, 39.060463, 66.829488 | At 1450 and 1526 a very tall arch between two round towers, covered in blue tiles, with a court behind it. From 1600 only two broken halves. From 1991 a park with trees round them. |
+| 1536 | Tomb of Sultan Sanjar, 37.664224, 62.163779 | At 1200 a big square tomb with a gallery round the top and a blue dome. From 1350 a bare brown dome and broken arches. From 1974 the arches are mended. Fly in by the door. |
+| 1537 | Minaret of Kutlug Timur, 42.30861, 59.1419 | At 1350 a very tall thin brick minaret with a small wooden top. From 1450 it stands alone and its top is gone. |
+| 1538 | Old Nisa, 37.951454, 58.210509 | At 229 BCE nothing yet. At 250 CE to 1974 brown mounds. From 1991 low dug-out walls. For the whole palace use an age between 160 BCE and 224 CE. |
+| 1539 | Mausoleum of Khoja Ahmed Yasawi, 43.297711, 68.270941 | From 1450 a huge brick building with a tall raw front, wooden poles in it, blue-tiled sides and back, a big turquoise dome and a small ribbed one. At 1900 to 1950 mud walls round it. Fly in by the front door. |
+| 1540 | Rabat-i Malik, 40.1226, 65.1481 | At 1200 a square inn with a front like a row of organ pipes and two round towers. At 1820 to 1950 broken. From 1974 only the gate and low lines of walls. |
+| 1541 | Sarazm, 39.50826, 67.45998 | From 3300 to 2000 BCE flat-roofed mud houses round yards and a round wall. Later low humps. From 1991 five metal roofs on posts over the walls. |
+| 1542 | Palace of Hulbuk, 37.777764, 69.556727 | At 1026 a walled palace with round towers, a tall gate, two courts and a pool. At 1200 to 1991 brown mounds. At 2026 new brick walls round low ruins. |
+| 1543 | Minaret of Jam, 34.396479, 64.515725 | At 1200 a very tall tower with a band of turquoise at the bottom of a gorge, with houses round it. From 1350 it stands alone. |
+| 1544 | Sulaiman-Too, 40.5304, 72.786614 | A small house on a sharp rocky peak over the town. From 1526 to 1820 a low old one; from 1857 to 1974 fallen walls; from 1991 a small white-fronted one, with steps and a string of rags. |
+| 1545 | Shakpak-Ata, 44.43342, 51.13891 | At 1200 and later a deep arched door in a pale cliff. Fly in: four rooms in a cross, four pillars and a hole for light overhead. From 1991 there are carpets. |
+| 1546 | Chorsu Bazaar, 41.326776, 69.235107 | From 1991 a wide low dome with a ring of arches and small domes round it. At 2026 the dome is covered in blue and green tiles. Fly in: rows of stalls. |
+| 1547 | Old City of Sana'a, 15.3549, 44.214 | From 1600 a cluster of tall brown brick houses with white icing round every window. From 1974 there are tanks and dishes on the roofs. |
+| 1548 | Shibam, 15.926738, 48.625999 | From 1600 a wall with a white gate on the south, and behind it hundreds of close mud towers with white tops. |
+| 1549 | Great Mosque of Zabid, 14.19594, 43.312647 | At 1026 a low brown mosque round a court. From 1200 a stout minaret and domes too. From 1526 it is all white. |
+| 1550 | Barran Temple, 15.403183, 45.343111 | From 419 BCE to 390 CE a walled court, a stair and six pillars before a hall. From 640 to 1991 sand up to the pillars' waists. At 2026 the court is clear, five pillars whole and one broken. |
+| 1551 | Nasseef House, 21.484271, 39.187841 | From 1900 a tall pale house with brown wooden bays, the biggest over the door, and one tree in front. |
+| 1552 | Salwa Palace, 24.733841, 46.575671 | At 1776 a group of mud palaces with white points on the walls. From 1820 to 1991 broken walls. At 2026 some have roofs again, and a low modern building stands on the north-east. |
+| 1553 | Qasr al-Farid, 26.77399, 37.96121 | From 250 CE a lone rounded rock with a carved front, rough at the foot. Fly in by the door. |
+| 1554 | Qaryat al-Faw, 19.7649, 45.161 | At 229 BCE and 250 CE a walled market with seven towers among flat-roofed houses. From 390 to 1991 low mounds. At 2026 dug-out walls. |
+| 1555 | Qasr Ibrahim, 25.378937, 49.586751 | From 1600 a big square fort with round corner towers, and in it a white mosque with one great dome. |
+| 1556 | Rock Art of Jubbah, 28.009829, 40.929714 | Pale figures on a dark rock at the foot of a hill, looking east: a tall man with a staff, long-horned cattle, ibexes. From 419 BCE camels and letters too. From 1026 they are darker. |
+| 1557 | Rock Art of Hima, 18.24864, 44.451102 | Pale figures on a brown cliff looking east: cattle and people with raised arms. From 419 BCE riders, ostriches and lines of letters. From 1026 they are darker. |

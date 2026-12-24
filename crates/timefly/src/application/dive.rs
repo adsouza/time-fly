@@ -2,13 +2,14 @@
 //! rules are the core's ([`timefly_core::flight::dive`]); the fly camera's systems step them and
 //! everything that draws or steers differently under water reads the result here.
 
-use bevy::math::DVec2;
+use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
-use timefly_core::flight::dive::{Column, Dive, Murk, Swim, Water, daylight, murk};
+use timefly_core::flight::dive::{Bar, Column, Dive, Murk, Swim, Water, bar_ahead, daylight, murk};
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::hydrology::params::RIBBON_NONE_M;
 use timefly_core::landmarks::channels::{Channels, Place};
 use timefly_core::region::grid::RegionGrid;
+use timefly_core::region::ground_feature::GroundFeature;
 use timefly_core::terrain::{LodSettings, WaterSample, blended_height_m, blended_water};
 use timefly_core::vegetation::bed_life::lifeless;
 
@@ -34,6 +35,19 @@ pub struct DiveState {
     pub water: Option<WaterHere>,
     /// How long (s) the nymph has been on its way to another year, behind froth.
     pub travel_s: Option<f64>,
+    /// What keeps the nymph from going the way the player asks.
+    pub barred: Option<Barred>,
+}
+
+/// What stops the nymph, other than the walls it sees.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Barred {
+    /// A beach or a bank, where it comes up.
+    Shore,
+    /// A waterfall or a dam.
+    Fall,
+    /// Sea ice, which it never swims under.
+    Ice,
 }
 
 impl DiveState {
@@ -166,9 +180,33 @@ impl<'a> Waters<'a> {
         })
     }
 
+    /// Whether an ice floe keeps the nymph from `p`.
+    fn iced(&self, p: DVec2) -> bool {
+        self.floes
+            .iter()
+            .any(|(at, radius_m)| at.distance(p) < radius_m + ICE_MARGIN_M)
+    }
+
+    /// What bars the nymph at `p` from swimming along `wish`. The walls of painted canals are
+    /// no way out, and drawn, so they are not told.
+    pub fn barred(&self, p: DVec2, wish: DVec3) -> Option<Barred> {
+        if !self.is_open(p) {
+            return None;
+        }
+        let ice = std::cell::Cell::new(false);
+        let bar = bar_ahead(p, wish, |q| {
+            ice.set(ice.get() || self.iced(q));
+            self.column(q)
+        })?;
+        match bar {
+            Bar::Fall => Some(Barred::Fall),
+            _ if ice.get() => Some(Barred::Ice),
+            Bar::Shore => Some(Barred::Shore),
+        }
+    }
+
     fn sample(&self, p: DVec2) -> Option<WaterSample> {
-        let iced = |(at, radius_m): &(DVec2, f64)| at.distance(p) < radius_m + ICE_MARGIN_M;
-        if self.floes.iter().any(iced) {
+        if self.iced(p) {
             return None;
         }
         Some(blended_water(self.grid, p.x, p.y))
@@ -207,9 +245,18 @@ impl<'a> Waters<'a> {
             .map(|w| f64::from(w.level_m))
     }
 
+    /// Whether `p` lies in a canal's water dug into the ground (Venice's Grand Canal).
+    fn is_dug_canal(&self, p: DVec2) -> bool {
+        let (x, z) = (p.x as f32, p.y as f32);
+        self.canals.is_some_and(|c| c.depth_m(p).is_some())
+            && GroundFeature::gorge_water_at(self.grid.ground_features(), x, z).is_some()
+    }
+
     /// The kind of water at `p` (the sea where there is none).
     pub fn kind(&self, p: DVec2) -> Water {
         match self.sample(p) {
+            // A dug canal's own water, as the painted ones' that open into it.
+            Some(_) if self.is_dug_canal(p) => Water::Canal,
             Some(w) if w.ribbon_m < river_ribbon_max_m() => Water::River {
                 half_width_m: f64::from(w.half_width_m),
             },

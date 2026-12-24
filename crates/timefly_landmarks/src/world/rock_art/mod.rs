@@ -9,6 +9,7 @@ use crate::geometry::Builder;
 
 mod acacus;
 mod altai;
+mod arabian;
 mod baja;
 mod bangudae;
 mod beasts;
@@ -65,7 +66,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "twyfelfontein" => twyfel::lion_man(s),
         "uan-muhuggiag" => acacus::uan_muhuggiag(s),
         "vitlycke-carvings" => engraved::vitlycke(s),
-        _ => return None,
+        _ => return arabian::build(s, id),
     }
     Some(())
 }

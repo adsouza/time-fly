@@ -4,12 +4,14 @@
 use super::*;
 
 mod alamut;
+mod arabia;
 mod ardabil;
 mod gachin;
 mod golestan;
 mod hawraman;
 mod jameh;
 mod maymand;
+mod oases;
 mod qabus;
 pub(in crate::world) mod qanat;
 mod soltaniyeh;
@@ -31,7 +33,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "alamut-castle" => alamut::castle(s),
         "hawraman-takht" => hawraman::village(s),
         "veresk-bridge" => veresk::bridge(s),
-        _ => return None,
+        _ => arabia::build(s, id).or_else(|| oases::build(s, id))?,
     }
     s.m.one_finish_a_colour();
     Some(())

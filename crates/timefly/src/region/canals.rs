@@ -78,4 +78,58 @@ mod tests {
                 .any(|&p| metres(p, [45.4381, 12.3359]) < 80.0)
         );
     }
+
+    /// The nymph swims out of a rio, whose water is painted, into the dug Grand Canal.
+    #[test]
+    fn the_nymph_swims_from_a_rio_into_the_grand_canal() {
+        use crate::application::dive::Waters;
+        use timefly_core::flight::dive::Water;
+
+        let mut grid = crate::terrain::tests::scene::region(45.4372, 12.3320, 2026, |_, _| 1.25);
+        timefly_core::landmarks::canals::grade(std::sync::Arc::make_mut(&mut grid), courses());
+        let pieces = for_region(courses(), &grid.spec);
+        let canals = Canals {
+            channels: Channels::new(&pieces),
+            pieces: pieces.clone(),
+        };
+        let grand = pieces
+            .iter()
+            .find(|p| p.reach == "venice-canal-grande")
+            .expect("the Grand Canal");
+        let mut swum = 0;
+        for rio in pieces.iter().filter(|p| p.reach != grand.reach) {
+            let (first, last) = (rio.points[0], rio.points[rio.points.len() - 1]);
+            for (end, next) in [
+                (first, rio.points[1]),
+                (last, rio.points[rio.points.len() - 2]),
+            ] {
+                // Straight from 20 m up the rio to the middle of the Grand Canal by its mouth.
+                let middle = grand
+                    .points
+                    .windows(2)
+                    .map(|w| {
+                        let along = w[1] - w[0];
+                        let t = (end - w[0]).dot(along) / along.length_squared();
+                        w[0] + along * t.clamp(0.0, 1.0)
+                    })
+                    .min_by(|a, b| a.distance(end).total_cmp(&b.distance(end)))
+                    .unwrap();
+                if middle.distance(end) > 32.0 || end.distance(next) < 20.0 {
+                    continue;
+                }
+                let waters = Waters::new(&grid, None, end).with_canals(Some(&canals));
+                let from = end.move_towards(next, 20.0);
+                let to_end = (0..20).map(|m| from.move_towards(end, f64::from(m)));
+                let out = (0..middle.distance(end) as i32)
+                    .map(|m| end.move_towards(middle, f64::from(m)));
+                for p in to_end.chain(out) {
+                    let deep = waters.column(p).is_some_and(|c| c.divable());
+                    assert!(deep, "{}: {:?} at {p}", rio.reach, waters.column(p));
+                    assert_eq!(waters.kind(p), Water::Canal, "{} at {p}", rio.reach);
+                }
+                swum += 1;
+            }
+        }
+        assert!(swum > 10, "{swum} mouths");
+    }
 }

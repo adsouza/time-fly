@@ -1986,3 +1986,124 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The slopes under the bridge are shaped to fit it.
 * The story that the engineer and his family stood under the first train is told everywhere, but isn't proven.
+
+### Po-i-Kalyan, Bukhara (rank 1534)
+
+* The mosque of 1127 beside the minaret is known from pieces only. Its shape is a guess.
+* The halls of the mosque are closed: a fly can't go in under the 288 domes yet.
+* The town's other monuments aren't modelled yet.
+
+### Ak-Saray, Shakhrisyabz (rank 1535)
+
+* The arch and the towers of 1396 are drawn far above what is left. How high they were is argued about.
+* The court is much shorter than the real one, which was about 240 m long.
+* The statue of Timur, which stands in the park behind it, is left out.
+
+### Tomb of Sultan Sanjar, Merv (rank 1536)
+
+* The mosque and the palace that stood beside it are left out.
+* The height of the blue outer dome is a guess from old writers.
+
+### Minaret of Kutlug Timur, Kunya-Urgench (rank 1537)
+
+* The mosque that stood round it is only a floor and some stumps, for its height isn't known.
+* The other tombs of Kunya-Urgench are left out.
+
+### Old Nisa (rank 1538)
+
+* The dome over the round hall is argued about: it may have had a wooden roof.
+* The rooms are drawn in a simpler plan.
+
+### Mausoleum of Khoja Ahmed Yasawi, Turkistan (rank 1539)
+
+* The writing in the tiles is drawn as lozenges.
+* The great bronze cauldron of the hall was away in Leningrad from 1935 to 1989, but is drawn at every stop.
+
+### Rabat-i Malik (rank 1540)
+
+* The place and the bearing are estimates from the road and the domed cistern across it, some 30 m either way.
+* The rooms behind the front are a guess.
+
+### Sarazm (rank 1541)
+
+* The houses stand closer together than the diggings, which are spread over a kilometre.
+* The heights, the doors and the roofs are guesses.
+
+### Palace of Hulbuk (rank 1542)
+
+* Only the later palace is drawn. The one before it, of about 800 to 950, isn't.
+* The rooms are drawn in a simpler plan.
+
+### Minaret of Jam (rank 1543)
+
+* The houses of 1194 are guesses. Robbers' pits, which cover the slopes today, are left out.
+* The two rivers that meet at its foot are too small for the world's river map, and aren't drawn.
+
+### Sulaiman-Too (rank 1544)
+
+* Only the little mosque on one of the five peaks is modelled. The caves with their museum and the carved rocks are left out.
+* The place on the ridge is an estimate.
+
+### Shakpak-Ata (rank 1545)
+
+* The rooms are a little larger than the real ones, so that a fly can turn round in them.
+* Its date isn't known: it may have been cut at any time from the 10th to the 16th century.
+
+### Chorsu Bazaar, Tashkent (rank 1546)
+
+* It stands for the modern buildings of Tashkent that joined the list together. The others aren't modelled yet, but for the TV tower.
+* The bazaar that stood here for centuries before 1980 isn't drawn.
+
+### Old City of Sana'a (rank 1547)
+
+* Nineteen houses stand for more than 6,000. Their outlines are real, their floors and windows guesses.
+* Towers like these stood here long before 1580, and this corner isn't drawn before then.
+
+### Shibam (rank 1548)
+
+* Each house's outline is real, its height a guess.
+* The town before the flood of 1532 isn't drawn.
+
+### Great Mosque of Zabid (rank 1549)
+
+* The plan is today's at every stop.
+* Where the domes stand is a guess.
+
+### Barran Temple, Marib (rank 1550)
+
+* The six pillars carry a beam in the temple's own time, which is a guess.
+* It stands for the whole of old Marib. The Awwam temple, the dam and the old town aren't modelled yet.
+
+### Nasseef House, Jeddah (rank 1551)
+
+* Where each bay of wood hangs is simpler than on the real front.
+
+### Salwa Palace, At-Turaif (rank 1552)
+
+* The outlines are today's, and the palace of 1770 uses them too.
+* Which parts have roofs today is a guess from the map.
+
+### Qasr al-Farid, Hegra (rank 1553)
+
+* Which way the door looks is an estimate from pictures.
+* The other tombs of Hegra, more than a hundred, aren't modelled yet.
+
+### Qaryat al-Faw (rank 1554)
+
+* The place is an estimate, some 200 m either way, for the diggings aren't on the map.
+* The houses round the market stand in straighter rows than the real ones.
+
+### Qasr Ibrahim, Hofuf (rank 1555)
+
+* It stands for the oasis of Al-Ahsa.
+* The buildings inside, but for the mosque, are placed by guess.
+
+### Rock Art of Jubbah (rank 1556)
+
+* Figures from many panels share one wall, at the foot of the hill. The letters spell nothing.
+* The lake that lay here some 8,000 years ago isn't on the lake map.
+
+### Rock Art of Hima (rank 1557)
+
+* Figures from many panels share one wall. The letters spell nothing.
+* The wells aren't drawn.

@@ -369,14 +369,11 @@ impl Site<'_> {
                 }
             }
             "rialto" => {
-                // Venetian stone quays stand ~1.5 m above the lagoon. Follow the
-                // Grand Canal around both bends, pinching to ~29 m through the
-                // Rialto narrows so the 48 m bridge lands directly on the quays.
+                // Venetian stone quays stand ~1.5 m above the lagoon. Pinch the Grand Canal
+                // to ~29 m through the Rialto narrows so the 48 m bridge lands directly on
+                // the quays. The rest of it is dug along its own course
+                // (`timefly_core::landmarks::canals::dug`).
                 self.bank([-44., 44.], [-28., 28.], 1.5, 12.);
-                self.bed(&[[-155., -115.], [-90., -99.], [-60., -84.]], 28., 4.);
-                self.bed(&[[-9., 93.], [-52., 230.]], 28., 4.);
-                self.bed(&[[-60., -84.], [-10., -40.]], 22., 4.);
-                self.bed(&[[-4., 45.], [-9., 93.]], 22., 4.);
                 self.bed(
                     &[[-10., -40.], [-3.6, -11.3], [0., 0.], [-4., 45.]],
                     13.,
@@ -741,7 +738,7 @@ mod tests {
                 "rialto" => {
                     check(-x, 0., h);
                     check(x, 0., h);
-                    for (x, z) in [(-60., -84.), (-10., -40.), (-9., 93.)] {
+                    for (x, z) in [(-10., -40.), (-4., 45.)] {
                         assert!(wet(x, z), "dry canal at {x},{z}");
                     }
                 }
