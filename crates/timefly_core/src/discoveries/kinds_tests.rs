@@ -150,10 +150,10 @@ fn volcanoes_and_canyons_are_landmarks_where_and_when_they_stand() {
     assert_eq!(at(36.02, -112.10, 0.0), [""; 0]);
     assert_eq!(at(36.105, -112.095, 66e6), [""; 0]);
     for b in &fine_relief::shipped().boxes {
-        let mountain = MOUNTAINS.contains(&b.id.as_str());
+        let unnamed = NOT_CANYONS.contains(&b.id.as_str());
         assert_ne!(
             CANYONS.iter().any(|(id, _)| *id == b.id),
-            mountain,
+            unnamed,
             "{} has no name",
             b.id
         );
