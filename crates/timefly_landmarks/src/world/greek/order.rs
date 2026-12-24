@@ -200,6 +200,7 @@ impl Site<'_> {
         }
         let length = drums as f32 * (thick + 0.35 * r);
         self.m.colliders.push(Collider {
+            shell: None,
             yaw: -way.to_angle(),
             centre: point(p + way * 0.5 * length, lo + 0.8 * r),
             half: Vec3::new(0.5 * length, 0.8 * r, 0.9 * r),

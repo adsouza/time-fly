@@ -130,7 +130,6 @@ pub(super) fn reading_room(s: &mut Site, top: f32) {
         LEAD,
         16,
     );
-    kit::dome_lid(&mut s.m, Vec2::ZERO, READING_ROOM, top, DOME_RISE_M, 8);
     castles::round(
         &mut s.m,
         DESK,

@@ -131,6 +131,9 @@ use timefly_core::terrain::{LodSettings, blended_surface_m, drawn_ground_m};
 use models::{Lod, Model};
 pub use surveyed_ground::{EMBED_M, seat_m};
 
+#[cfg(test)]
+mod camera_tests;
+
 /// The Bevy names the generators use, as `bevy::prelude` gave them in the shell.
 mod prelude {
     pub use bevy_color::prelude::*;
@@ -208,18 +211,15 @@ pub fn yaw_of(p: &Placed) -> f32 {
     -(p.axis.y.atan2(p.axis.x)) as f32
 }
 
-/// Model-space colliders as region boxes for a landmark seated at `base_m`.
+/// Model-space colliders as region obstacles for a landmark seated at `base_m`.
 pub fn obstacles(p: &Placed, base_m: f64, colliders: &[models::Collider]) -> Vec<Obstacle> {
     let yaw = yaw_of(p);
     colliders
         .iter()
         .map(|c| {
             let at = p.point(f64::from(c.centre.x), f64::from(c.centre.z));
-            Obstacle::OrientedBox {
-                centre_m: DVec3::new(at.x, base_m + f64::from(c.centre.y), at.y),
-                half_m: c.half,
-                yaw: yaw + c.yaw,
-            }
+            let centre = DVec3::new(at.x, base_m + f64::from(c.centre.y), at.y);
+            c.obstacle(centre, yaw + c.yaw)
         })
         .collect()
 }

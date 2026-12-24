@@ -20,7 +20,7 @@ use crate::prelude::*;
 
 use super::basilica_interior as interior;
 use super::models::{GROUND_TOP_M, Lod, Model, jitter};
-use super::parts::{block, face, lathe, prism, shell_collide, shell_seg};
+use super::parts::{block, face, lathe, prism, shell_collide_round, shell_seg};
 use crate::geometry::Builder;
 use timefly_core::landmarks::params::basilica::{
     Basilica, Body, Colonnade, Dome, Facade, Old, Piers,
@@ -771,10 +771,11 @@ fn add_hollow_drum_and_cupola(m: &mut Model, c: Vec2, d: &Dome, lod: Lod) {
             true,
         );
     }
+    let drawn = std::f32::consts::TAU / segs as f32;
     for i in 0..16 {
         let a = i as f32 * std::f32::consts::TAU / 16.0;
         let b = (i + 1) as f32 * std::f32::consts::TAU / 16.0;
-        shell_collide(m, c, [a, b], (r_in, r, base), (r_in, r, top));
+        shell_collide_round(m, c, [a, b], (r_in, r, base), (r_in, r, top), drawn);
     }
     // Hollow cupola shell following the surveyed profile stations up to the lantern oculus.
     let shell = &d.shell_m;
@@ -801,7 +802,7 @@ fn add_hollow_drum_and_cupola(m: &mut Model, c: Vec2, d: &Dome, lod: Lod) {
             );
         }
     }
-    // 16 radial × per-band oriented shell colliders (128 total) tightly tracking the cupola curve.
+    // 16 radial × per-band shell colliders (128 total) that lean with the cupola's curve.
     for i in 0..16 {
         let a = i as f32 * std::f32::consts::TAU / 16.0;
         let b = (i + 1) as f32 * std::f32::consts::TAU / 16.0;
@@ -809,7 +810,7 @@ fn add_hollow_drum_and_cupola(m: &mut Model, c: Vec2, d: &Dome, lod: Lod) {
             let ([r0, y0], [r1, y1]) = (w[0], w[1]);
             let s0 = ((r0 - 4.0).max(4.5), r0, y0);
             let s1 = ((r1 - 4.0).max(4.5), r1, y1);
-            shell_collide(m, c, [a, b], s0, s1);
+            shell_collide_round(m, c, [a, b], s0, s1, drawn);
         }
     }
 }

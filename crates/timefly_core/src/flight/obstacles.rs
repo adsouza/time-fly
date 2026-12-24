@@ -11,6 +11,9 @@
 //! - A **building** or a **hull** is an [`Obstacle::OrientedBox`]: a box turned `yaw` about the
 //!   vertical (as `Quat::from_rotation_y`). A sphere outside it is pushed out from the nearest
 //!   point of the box; one whose centre is inside, out through the nearest face.
+//! - A **shell piece** ([`Obstacle::Shell`]) is a wedge of a hollow round or many-sided wall, dome
+//!   or roof ([`ShellPiece`]): it leans as the drawn shell does, so neither the fly nor the camera
+//!   behind it ends up inside a dome's skin.
 //! - A **road deck** uses sloped triangular slabs with vertical sides and a solid underside.
 //! - A **rock feature** of the voxel tier is an [`Obstacle::Rock`]: its signed distance
 //!   ([`RockFeature::distance_m`]), the same one its mesh is made from. A sphere is in contact
@@ -66,10 +69,111 @@ pub enum Obstacle {
         /// Duration of the two poses, which can differ from the input step.
         sample_s: f32,
     },
+    /// A piece of a hollow shell about the vertical through `axis_m`, its middle facing `yaw`
+    /// (radians, as a box's `+x`).
+    Shell {
+        axis_m: DVec3,
+        yaw: f32,
+        piece: ShellPiece,
+    },
     /// One upward-wound surface triangle extruded vertically downwards.
     Slab { top: [Vec3; 3], bottom: SlabBottom },
     /// A rock feature of the voxel tier.
     Rock(RockFeature),
+}
+
+/// A wedge of a hollow shell round a vertical axis: a flat of a drum's wall or of a leaning course
+/// of a dome, between two planes through the axis `half_angle` (radians, under a quarter turn) to
+/// either side of its middle, and level at its foot and head, `half_height_m` below and above the
+/// axis point. `foot` and `head` are how far (m) its inner and outer faces stand from the axis
+/// there, measured along its middle.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct ShellPiece {
+    pub half_angle: f32,
+    pub half_height_m: f32,
+    pub foot: [f32; 2],
+    pub head: [f32; 2],
+}
+
+impl ShellPiece {
+    /// The nearest and farthest it comes to the axis along its middle (m).
+    pub fn reach(&self) -> [f32; 2] {
+        [
+            self.foot[0].min(self.head[0]),
+            self.foot[1].max(self.head[1]),
+        ]
+    }
+
+    /// The upright box round it, in its own axes with the origin on the shell's: the box's middle
+    /// along `+x`, and its half sizes.
+    pub fn bounds(&self) -> (f32, Vec3) {
+        let [near, far] = self.reach();
+        let half = Vec3::new(
+            0.5 * (far - near),
+            self.half_height_m,
+            far * self.half_angle.tan(),
+        );
+        (0.5 * (near + far), half)
+    }
+
+    /// Its six faces, and a plane across each edge between two of them (as [`slab_faces`]' bevels:
+    /// the faces of a flat dome's crown meet in a thin tip), as points and outward normals.
+    fn faces(&self) -> [(DVec3, DVec3); 18] {
+        let h = f64::from(self.half_height_m);
+        let [foot, head] = [self.foot, self.head].map(|r| r.map(f64::from));
+        let (sin, cos) = f64::from(self.half_angle).sin_cos();
+        let lean = |k: usize| (head[k] - foot[k]) / (2.0 * h);
+        let inner = DVec3::new(-1.0, lean(0), 0.0).normalize();
+        let outer = DVec3::new(1.0, -lean(1), 0.0).normalize();
+        let side = |s: f64| DVec3::new(-sin, 0.0, s * cos);
+        // Where the inner (0) or outer (1) face meets the side plane `s` at the foot or head.
+        let corner = |k: usize, top: bool, s: f64| {
+            let r = if top { head[k] } else { foot[k] };
+            DVec3::new(r, if top { h } else { -h }, s * r * sin / cos)
+        };
+        let across = |p: DVec3, a: DVec3, b: DVec3| (p, (a + b).normalize_or_zero());
+        let (up, down) = (DVec3::Y, DVec3::NEG_Y);
+        let (left, right) = (side(-1.0), side(1.0));
+        [
+            (corner(0, false, 1.0), inner),
+            (corner(1, false, 1.0), outer),
+            (DVec3::ZERO, left),
+            (DVec3::ZERO, right),
+            (corner(0, true, 1.0), up),
+            (corner(0, false, 1.0), down),
+            across(corner(0, true, 1.0), inner, up),
+            across(corner(0, false, 1.0), inner, down),
+            across(corner(1, true, 1.0), outer, up),
+            across(corner(1, false, 1.0), outer, down),
+            across(corner(0, false, -1.0), inner, left),
+            across(corner(0, false, 1.0), inner, right),
+            across(corner(1, false, -1.0), outer, left),
+            across(corner(1, false, 1.0), outer, right),
+            across(corner(0, true, -1.0), up, left),
+            across(corner(0, true, 1.0), up, right),
+            across(corner(0, false, -1.0), down, left),
+            across(corner(0, false, 1.0), down, right),
+        ]
+    }
+}
+
+/// The push-out of a sphere of `radius_m` at `p` from the solid within `faces`, through the
+/// nearest of them.
+fn faces_contact(p: DVec3, radius_m: f64, faces: &[(DVec3, DVec3)]) -> Option<Contact> {
+    let mut contact = Contact {
+        normal: DVec3::Y,
+        depth_m: f64::INFINITY,
+    };
+    for &(point, normal) in faces {
+        let depth_m = radius_m - (p - point).dot(normal);
+        if depth_m <= 0. {
+            return None;
+        }
+        if depth_m < contact.depth_m {
+            contact = Contact { normal, depth_m };
+        }
+    }
+    Some(contact)
 }
 
 /// Bridges have a parallel underside. Roofs extend down to a level foundation,
@@ -188,7 +292,7 @@ impl Obstacle {
             Obstacle::Sphere { centre_m, .. }
             | Obstacle::OrientedBox { centre_m, .. }
             | Obstacle::MovingBox { centre_m, .. } => centre_m.xz(),
-            Obstacle::Slab { .. } => self.anchor().xz(),
+            Obstacle::Shell { .. } | Obstacle::Slab { .. } => self.anchor().xz(),
             Obstacle::Rock(f) => f.seat_m.xz(),
         }
     }
@@ -225,6 +329,15 @@ impl Obstacle {
                 }
                 if nearest.is_finite() { nearest } else { 0. }
             }
+            Obstacle::Shell { axis_m, yaw, piece } => {
+                let l = box_local(DVec3::new(at.x - axis_m.x, 0.0, at.y - axis_m.z), yaw);
+                let (mid, half) = piece.bounds();
+                let out = DVec2::new(
+                    (l.x - f64::from(mid)).abs() - f64::from(half.x),
+                    l.z.abs() - f64::from(half.z),
+                );
+                out.max(DVec2::ZERO).length()
+            }
             Obstacle::Rock(f) => f.ground_distance_m(at),
             _ => (self.xz() - at).length(),
         }
@@ -240,6 +353,7 @@ impl Obstacle {
             Obstacle::OrientedBox { half_m, .. } | Obstacle::MovingBox { half_m, .. } => {
                 half_m.as_dvec3().length()
             }
+            Obstacle::Shell { piece, .. } => piece.bounds().1.as_dvec3().length(),
             Obstacle::Slab { top, bottom } => {
                 let centre = self.anchor();
                 top.into_iter()
@@ -260,6 +374,9 @@ impl Obstacle {
             Obstacle::Sphere { centre_m, .. }
             | Obstacle::OrientedBox { centre_m, .. }
             | Obstacle::MovingBox { centre_m, .. } => centre_m,
+            Obstacle::Shell { axis_m, yaw, piece } => {
+                axis_m + box_world(DVec3::X * f64::from(piece.bounds().0), yaw)
+            }
             Obstacle::Slab { top, bottom } => {
                 top.into_iter()
                     .map(|p| p.as_dvec3() + bottom.at(p).as_dvec3())
@@ -283,6 +400,7 @@ impl Obstacle {
             | Obstacle::MovingBox {
                 centre_m, half_m, ..
             } => centre_m.y + f64::from(half_m.y),
+            Obstacle::Shell { axis_m, piece, .. } => axis_m.y + f64::from(piece.half_height_m),
             Obstacle::Slab { top, .. } => f64::from(top[0].y.max(top[1].y).max(top[2].y)),
             Obstacle::Rock(f) => f.top_m(),
         }
@@ -375,20 +493,23 @@ impl Obstacle {
                 {
                     return None;
                 }
-                let mut contact = Contact {
-                    normal: DVec3::Y,
-                    depth_m: f64::INFINITY,
-                };
-                for (point, normal) in slab_faces(top, bottom) {
-                    let depth_m = radius_m - (p - point).dot(normal);
-                    if depth_m <= 0. {
-                        return None;
-                    }
-                    if depth_m < contact.depth_m {
-                        contact = Contact { normal, depth_m };
-                    }
+                faces_contact(p, radius_m, &slab_faces(top, bottom))
+            }
+            Obstacle::Shell { axis_m, yaw, piece } => {
+                if (p.y - axis_m.y).abs() > f64::from(piece.half_height_m) + 2. * radius_m + 0.01 {
+                    return None;
                 }
-                Some(contact)
+                let l = box_local(p - axis_m, yaw);
+                let (mid, half) = piece.bounds();
+                let off = (l - DVec3::X * f64::from(mid)).abs() - half.as_dvec3();
+                if off.max_element() > 2. * radius_m + 0.01 {
+                    return None;
+                }
+                let c = faces_contact(l, radius_m, &piece.faces())?;
+                Some(Contact {
+                    normal: box_world(c.normal, yaw),
+                    ..c
+                })
             }
             Obstacle::Rock(f) => {
                 let (centre, reach) = rock_sphere(&f);
@@ -459,26 +580,42 @@ impl Obstacle {
                     o.length_squared() - reach * reach
                 })
             }
-            Obstacle::OrientedBox { centre_m, .. } | Obstacle::MovingBox { centre_m, .. } => {
-                self.sweep_box(from, d, centre_m, radius_m)
+            Obstacle::OrientedBox { .. } | Obstacle::MovingBox { .. } => {
+                self.sweep_box(from, d, radius_m)
             }
-            Obstacle::Slab { top, bottom } => sweep_slab(from, d, top, bottom, radius_m),
+            Obstacle::Slab { top, bottom } => {
+                sweep_faces(from, d, radius_m, &slab_faces(top, bottom))
+            }
+            Obstacle::Shell { axis_m, yaw, piece } => {
+                if self.sweep_misses(from, d, radius_m) {
+                    return None;
+                }
+                let l = box_local(from - axis_m, yaw);
+                sweep_faces(l, box_local(d, yaw), radius_m, &piece.faces())
+            }
             Obstacle::Rock(f) => sweep_rock(&f, from, d, radius_m),
         }
     }
 
-    /// [`Obstacle::sweep`] for a box centred at `centre_m`.
-    fn sweep_box(&self, from: DVec3, d: DVec3, centre_m: DVec3, radius_m: f64) -> Option<f64> {
-        // The bounding sphere first: a segment that misses it misses the box.
-        let reach = self.extent_m() + radius_m;
-        let o = from - centre_m;
+    /// Whether a sphere of `radius_m` moving by `d` from `from` stays out of the sphere round a
+    /// box or a shell piece, and so clear of it.
+    fn sweep_misses(&self, from: DVec3, d: DVec3, radius_m: f64) -> bool {
+        // A little over: a shell's faces, grown by the radius, meet past its corners.
+        let reach = self.extent_m() + 2.0 * radius_m;
+        let o = from - self.anchor();
         let a = d.length_squared();
         let closest = if a > 0.0 {
             (-o.dot(d) / a).clamp(0.0, 1.0)
         } else {
             0.0
         };
-        if (o + d * closest).length_squared() > reach * reach {
+        (o + d * closest).length_squared() > reach * reach
+    }
+
+    /// [`Obstacle::sweep`] for a box.
+    fn sweep_box(&self, from: DVec3, d: DVec3, radius_m: f64) -> Option<f64> {
+        // The bounding sphere first: a segment that misses it misses the box.
+        if self.sweep_misses(from, d, radius_m) {
             return None;
         }
         // The distance to a convex box is convex along the segment, so its gap to the
@@ -543,16 +680,10 @@ fn sweep_capsule(
     best
 }
 
-/// [`Obstacle::sweep`] for a slab between `top` and `bottom`.
-fn sweep_slab(
-    from: DVec3,
-    d: DVec3,
-    top: [Vec3; 3],
-    bottom: SlabBottom,
-    radius_m: f64,
-) -> Option<f64> {
+/// [`Obstacle::sweep`] for the solid within `faces`.
+fn sweep_faces(from: DVec3, d: DVec3, radius_m: f64, faces: &[(DVec3, DVec3)]) -> Option<f64> {
     let (mut enter, mut leave) = (0_f64, 1_f64);
-    for (point, normal) in slab_faces(top, bottom) {
+    for &(point, normal) in faces {
         let gap = radius_m - (from - point).dot(normal);
         let speed = d.dot(normal);
         if speed < 0. {
@@ -673,7 +804,9 @@ pub fn clear_height_m(p: DVec3, radius_m: f64, obstacles: &[Obstacle]) -> f64 {
                     let h2 = (at.xz() - centre_m.xz()).length_squared();
                     centre_m.y + (reach * reach - h2).max(0.0).sqrt() + 2.0 * CONTACT_SLOP_M
                 }
-                Obstacle::Slab { .. } => o.top_m() + radius_m + 2. * CONTACT_SLOP_M,
+                Obstacle::Shell { .. } | Obstacle::Slab { .. } => {
+                    o.top_m() + radius_m + 2. * CONTACT_SLOP_M
+                }
                 Obstacle::OrientedBox { .. } | Obstacle::MovingBox { .. } => {
                     // Over the box's top where the sphere stands: its radius above a point over
                     // the footprint, less beside it.
@@ -752,6 +885,80 @@ mod tests {
             rail.sweep(DVec3::new(-2., -0.5, -1.), DVec3::new(-2., -0.5, 1.), 0.3)
                 .is_none()
         );
+    }
+
+    /// A course of a dome a third of the way up, leaning in from 9 m to 7 m from its axis.
+    #[test]
+    fn a_shell_piece_stops_a_sphere_on_the_slope_it_draws() {
+        let piece = ShellPiece {
+            half_angle: 0.2,
+            half_height_m: 2.0,
+            foot: [9.0, 10.0],
+            head: [7.0, 8.0],
+        };
+        let (axis_m, yaw) = (DVec3::new(-24_000.0, 771.0, 20_170.0), 0.7);
+        let shell = Obstacle::Shell { axis_m, yaw, piece };
+        let at =
+            |r: f64, y: f64, turn: f64| axis_m + box_world(DVec3::new(r, y, r * turn.tan()), yaw);
+        let lean = 1.25_f64.sqrt() / 2.0;
+        for y in [-1.5, 0.0, 1.5] {
+            for turn in [-0.15, 0.0, 0.15] {
+                // From the axis out onto its inner face, and from outside onto its outer one.
+                for (from, face) in [(0.0, 8.0 - 0.5 * y), (15.0, 9.0 - 0.5 * y)] {
+                    let (a, b) = (at(from, y, turn), at(15.0 - from, y, turn));
+                    let t = shell.sweep(a, b, 0.05).expect("a hit");
+                    let off = box_local(a.lerp(b, t) - axis_m, yaw);
+                    let gap = (off.x - face).abs();
+                    assert!((gap - 0.05 * lean * 2.0).abs() < 1e-6, "{y} {turn}: {gap}");
+                    assert!(!shell.holds(a.lerp(b, t), 0.05));
+                    let hit = shell.contact(a.lerp(b, t + 0.002), 0.05).expect("contact");
+                    assert!(hit.depth_m < 0.05, "{hit:?}");
+                    let out = a.lerp(b, t + 0.002) + hit.normal * (hit.depth_m + CONTACT_SLOP_M);
+                    assert!(!shell.holds(out, 0.05));
+                }
+            }
+        }
+        // Clear past its sides, under its foot and over its head.
+        for p in [
+            at(8.0, 0.0, 0.22),
+            at(8.0, 0.0, -0.22),
+            at(9.5, -2.1, 0.0),
+            at(7.5, 2.1, 0.0),
+            at(7.0, 0.0, 0.0),
+        ] {
+            assert!(!shell.holds(p, 0.05), "{p}");
+        }
+        assert!(shell.holds(at(8.5, 0.0, 0.0), 0.0));
+        assert_eq!(shell.top_m(), 773.0);
+        assert_eq!(shell.ground_distance_m(at(8.0, 0.0, 0.0).xz()), 0.0);
+        assert!((shell.ground_distance_m(at(12.0, 0.0, 0.0).xz()) - 2.0).abs() < 1e-6);
+        assert!(shell.anchor().distance(at(8.5, 0.0, 0.0)) < 1e-6);
+        let over = clear_height_m(at(8.5, 0.0, 0.0), 0.1, &[shell]);
+        assert!((over - 773.1).abs() < 1e-4, "{over}");
+    }
+
+    /// The crown of a dome comes to a thin tip on the axis: a sphere under it stops on its slope,
+    /// not far short of the tip.
+    #[test]
+    fn a_shell_pieces_thin_tip_does_not_reach_past_itself() {
+        let crown = Obstacle::Shell {
+            axis_m: DVec3::ZERO,
+            yaw: 0.0,
+            piece: ShellPiece {
+                half_angle: 0.2,
+                half_height_m: 0.4,
+                foot: [3.7, 4.2],
+                head: [0.0, 0.15],
+            },
+        };
+        let from = DVec3::new(0.05, -3.0, 0.0);
+        let t = crown
+            .sweep(from, from + DVec3::Y * 5.0, 0.05)
+            .expect("the crown");
+        let y = from.y + 5.0 * t;
+        assert!((0.25..0.4).contains(&y), "{y}");
+        let low = DVec3::new(-0.2, 0.3, 0.0);
+        assert!(!crown.holds(low, 0.05));
     }
 
     #[test]
