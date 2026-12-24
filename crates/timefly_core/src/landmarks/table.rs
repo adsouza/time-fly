@@ -108,6 +108,7 @@ use std::sync::LazyLock;
 /// Southern Africa: 1648–1659.
 /// Southern Africa: 1648–1659.
 /// French cathedrals and abbeys: 1660–1669.
+/// French towns and palaces: 1670–1680.
 pub const MAX_RANK: u32 = 2100;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

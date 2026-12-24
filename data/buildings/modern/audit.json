@@ -29991,17 +29991,196 @@
         "fitted": 26,
         "wings": 123
       }
+    },
+    "model-fontainebleau": {
+      "first_pack": 4446,
+      "packs": 1,
+      "buildings": 9549,
+      "heights": {
+        "reported": 1151,
+        "floors": 149,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 8255,
+        "default": 17,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 36,
+        "conflicts": 14,
+        "fitted": 9,
+        "wings": 33
+      }
+    },
+    "model-nancy": {
+      "first_pack": 4447,
+      "packs": 4,
+      "buildings": 52362,
+      "heights": {
+        "reported": 4769,
+        "floors": 2228,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 45391,
+        "default": 18,
+        "part_height": 713,
+        "podium": 41,
+        "part_floors": 111
+      },
+      "street_fits": {
+        "large": 264,
+        "conflicts": 87,
+        "fitted": 62,
+        "wings": 269
+      }
+    },
+    "model-provins": {
+      "first_pack": 4451,
+      "packs": 1,
+      "buildings": 8626,
+      "heights": {
+        "reported": 1122,
+        "floors": 5,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7490,
+        "default": 24,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 31,
+        "conflicts": 8,
+        "fitted": 4,
+        "wings": 20
+      }
+    },
+    "model-le-havre": {
+      "first_pack": 4452,
+      "packs": 3,
+      "buildings": 38702,
+      "heights": {
+        "reported": 450,
+        "floors": 1973,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 36472,
+        "default": 10,
+        "part_floors": 59,
+        "podium": 3,
+        "part_height": 29
+      },
+      "street_fits": {
+        "large": 227,
+        "conflicts": 76,
+        "fitted": 58,
+        "wings": 276
+      }
+    },
+    "model-bordeaux": {
+      "first_pack": 4455,
+      "packs": 8,
+      "buildings": 116703,
+      "heights": {
+        "reported": 13979,
+        "floors": 4893,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 98332,
+        "default": 8,
+        "podium": 44,
+        "part_floors": 220,
+        "part_height": 223
+      },
+      "street_fits": {
+        "large": 563,
+        "conflicts": 225,
+        "fitted": 168,
+        "wings": 763
+      }
+    },
+    "model-saint-emilion": {
+      "first_pack": 4463,
+      "packs": 1,
+      "buildings": 7823,
+      "heights": {
+        "reported": 3659,
+        "floors": 61,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4102,
+        "default": 10
+      },
+      "street_fits": {
+        "large": 19,
+        "conflicts": 4,
+        "fitted": 3,
+        "wings": 12
+      }
+    },
+    "model-vougeot": {
+      "first_pack": 4464,
+      "packs": 1,
+      "buildings": 6551,
+      "heights": {
+        "reported": 725,
+        "floors": 15,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5802,
+        "default": 18,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 22,
+        "conflicts": 4,
+        "fitted": 3,
+        "wings": 13
+      }
+    },
+    "model-arc-et-senans": {
+      "first_pack": 4465,
+      "packs": 1,
+      "buildings": 3868,
+      "heights": {
+        "reported": 394,
+        "floors": 4,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3430,
+        "default": 40
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-fonserannes": {
+      "first_pack": 4466,
+      "packs": 3,
+      "buildings": 34570,
+      "heights": {
+        "reported": 3251,
+        "floors": 116,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 31103,
+        "default": 147,
+        "part_height": 4,
+        "part_floors": 4,
+        "podium": 1
+      },
+      "street_fits": {
+        "large": 129,
+        "conflicts": 23,
+        "fitted": 16,
+        "wings": 67
+      }
     }
   },
-  "buildings": 56999284,
-  "records": 57949639,
-  "bytes": 501103381,
+  "buildings": 57278038,
+  "records": 58230710,
+  "bytes": 503530514,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 322230,
-    "conflicts": 117159,
-    "fitted": 88753,
-    "wings": 414234
+    "large": 323525,
+    "conflicts": 117600,
+    "fitted": 89076,
+    "wings": 415687
   }
 }

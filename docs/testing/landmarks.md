@@ -715,3 +715,14 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1667 | Saint-Savin Abbey Church, 46.56479, 0.866003 | From 1200 a tower with a low roof, and a ceiling full of pictures. From 1450 a very tall stone spire. |
 | 1668 | Sainte-Foy Church, Conques, 44.599214, 2.398071 | From 1200 a short, high church in a steep valley. From 1526 an eight-sided tower in the middle. Today two pointed front towers and white windows. |
 | 1669 | Albi Cathedral, 43.928472, 2.142562 | From 1450 a red brick church like a fort, with a low tower. From 1526 a tall tower and a white porch, and blue and gold inside. From 1900 higher walls. |
+| 1670 | Fontainebleau Palace, 48.401984, 2.69837 | From 1655 a stair like a horseshoe before a long front. From 1776 a longer wing on one side. From 1820 a railing at the open end. |
+| 1671 | Place Stanislas, Nancy, 48.693758, 6.183134 | From 1776 a pale square with gold gates and a king in the middle. From 1820 a figure with wings. From 1857 a man who points. Today yellow paving with a dark X. |
+| 1672 | Caesar's Tower, Provins, 48.561378, 3.290116 | From 1200 a tower, square below and eight-sided above, with four turrets. From 1450 a round wall at its foot. From 1600 a tall pointed roof. |
+| 1673 | Saint Joseph's Church, Le Havre, 49.490976, 0.101231 | From 1974 one very tall concrete tower. Inside, coloured glass all the way up. The sea lies to the south and west. |
+| 1674 | Place de la Bourse, Bordeaux, 44.841519, -0.569861 | From 1776 two pale palaces, a small one between them, and a statue. From 1820 a tree, from 1857 a column, from 1900 a fountain. Today a wide sheet of water toward the river. |
+| 1675 | Monolithic Church, Saint-Émilion, 44.893263, -0.156297 | From 1200 doors in a cliff with a church behind them. From 1526 a tall spire on top of the cliff. Today iron belts round the pillars. |
+| 1676 | Hotel Negresco, Nice, 43.69471, 7.258019 | From 1929 a white hotel by the sea with a pink dome on one corner. |
+| 1677 | Château du Clos de Vougeot, 47.174802, 4.955114 | From 1200 low barns round a court, among vines. From 1600 a big house with corner towers. |
+| 1678 | Pommery Chalk Cellars, Reims, 49.2436, 4.051 | From 250 a stair into white chalk, and rooms like pyramids. From 1900 a red front with two turrets, and walls of green bottles. |
+| 1679 | Royal Saltworks, Arc-et-Senans, 47.032875, 5.777804 | From 1820 half a circle of houses round one with pillars, and smoke holes on two long roofs. In 1929 some roofs are gone. Today they are back. |
+| 1680 | Fonserannes Locks, Canal du Midi, 43.330685, 3.199895 | From 1728 eight pools going down a hill like stairs, with water falling at each gate. Today white boats. |

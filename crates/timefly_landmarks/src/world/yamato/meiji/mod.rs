@@ -62,7 +62,13 @@ impl Site<'_> {
 
     /// A pitched roof over `[x, z, l, w]` with its ridge along the longer side and its eaves at
     /// `eaves`.
-    fn ridged(&mut self, c: Colour, [x, z, l, w]: [f32; 4], eaves: f32, rise: f32) {
+    pub(in crate::world) fn ridged(
+        &mut self,
+        c: Colour,
+        [x, z, l, w]: [f32; 4],
+        eaves: f32,
+        rise: f32,
+    ) {
         let cap = if l >= w { [l, 0.1] } else { [0.1, w] };
         self.taper(c, [x, z, l, w], eaves, eaves + rise, cap);
     }

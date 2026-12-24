@@ -370,6 +370,7 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| old_timers::build(s, id))
         .or_else(|| st_elijah::build(s, id))
         .or_else(|| yamato::meiji::silver::build(s, id))
+        .or_else(|| europe::cellar::build(s, id))
         .or_else(|| persia::later::qanat::build(s, id))
         .or_else(|| yogini::build(s, id))
         .or_else(|| greek::build(s, id))
@@ -412,6 +413,7 @@ pub(super) fn mouth(site: &str) -> Option<super::Mouth> {
         old_timers::ID => Some(old_timers::mouth()),
         st_elijah::ID => Some(st_elijah::mouth()),
         yamato::meiji::silver::ID => Some(yamato::meiji::silver::mouth()),
+        europe::cellar::ID => Some(europe::cellar::mouth()),
         persia::later::qanat::ID => Some(persia::later::qanat::mouth()),
         _ => None,
     }

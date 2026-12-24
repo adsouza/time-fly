@@ -169,6 +169,8 @@ BOXES = [
     ("moroni", "Moroni", -11.76, 43.21, -11.65, 43.32, None),
     # Meintjieskop, the ridge in Pretoria that the Union Buildings sit against.
     ("meintjieskop", "Meintjieskop", -25.79, 28.16, -25.69, 28.27, None),
+    # The slope that the Canal du Midi comes down by eight locks, west of Beziers.
+    ("fonserannes", "Fonserannes", 43.28, 3.14, 43.38, 3.26, None),
 ]
 
 
