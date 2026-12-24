@@ -285,8 +285,8 @@ STATE_LAYER = ("clock", "time", "render_origin", "application", "region", "fligh
 ADAPTERS = ("asset_retry", "data", "discoveries", "downloads", "geolocation", "grid_load", "hydro", "landuse", "resume", "settings",
             "storage", "window_memory", "work")
 PRESENTATION = ("aerialways", "airports", "airships", "art", "audio", "balloons", "boulders", "cloud", "clusters", "creature",
-                "globe", "idle_views", "landmarks", "plants", "railways", "scatter", "scene", "settlement", "ships", "sky", "spotting", "terrain",
-                "textures", "ui", "underwater", "volcano", "voxel", "warmup", "warplanes", "water", "wildlife")
+                "globe", "gpu_table", "idle_views", "landmarks", "plants", "railways", "scatter", "scene", "settlement", "ships", "sky", "spotting", "terrain",
+                "textures", "ui", "underwater", "volcano", "voxel", "warmup", "warplanes", "water", "webgl", "wildlife")
 SHELL_SUPPORT = ("args", "bench", "build_features", "check_data", "diagnostics", "gpu", "hydro_check",
                  "ridged_bake", "tables", "task_pools", "world_consistency")
 SHELL_LAYERS = set(STATE_LAYER) | set(ADAPTERS) | set(PRESENTATION) | set(SHELL_SUPPORT)

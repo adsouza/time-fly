@@ -17,13 +17,6 @@ use bevy::prelude::*;
 
 use crate::diagnostics::{self, ProbeMode, Session};
 
-/// What a web build draws with.
-pub const WEB_API: &str = if cfg!(feature = "webgl") {
-    "WebGL2"
-} else {
-    "WebGPU"
-};
-
 /// What the pre-flight check found.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum GpuCheck {
@@ -64,7 +57,7 @@ pub fn browser_check(answer: BrowserAnswer) -> GpuCheck {
             detail: format!("the request failed: {e}"),
         },
         BrowserAnswer::Adapter => GpuCheck::Ready {
-            adapter: WEB_API.to_string(),
+            adapter: diagnostics::WEB_API.to_string(),
         },
     }
 }

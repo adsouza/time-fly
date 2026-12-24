@@ -190,7 +190,7 @@ pub fn save_log(shared: &Shared) -> Result<(), SessionError> {
         .map_or("unavailable", String::as_str);
     let header = format!(
         "Browser: {browser}\n{} adapter limits: {limits}\n\n",
-        crate::gpu::WEB_API
+        super::WEB_API
     );
     let tail = newest_bytes(&text, MAX_LOG_BYTES.saturating_sub(header.len()));
     set(&log_key(&id), &(header + tail))

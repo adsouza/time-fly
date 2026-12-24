@@ -153,6 +153,7 @@ mod textures {
     pub(crate) struct TablePlugin;
 
     impl Plugin for TablePlugin {
+        #[tracing::instrument(name = "TablePlugin::build", level = "debug", skip_all)]
         fn build(&self, app: &mut App) {
             app.world_mut()
                 .resource_mut::<Assets<Shader>>()

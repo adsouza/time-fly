@@ -12,6 +12,7 @@ use bevy::render::{Render, RenderApp, RenderSystems};
 pub struct WebGlPlugin;
 
 impl Plugin for WebGlPlugin {
+    #[tracing::instrument(name = "WebGlPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.add_systems(
             PostUpdate,
