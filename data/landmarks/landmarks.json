@@ -185145,6 +185145,894 @@
           ]
         }
       ]
+    },
+    {
+      "id": "chartres-cathedral",
+      "outside_city": true,
+      "rank": 1660,
+      "group": "chartres-cathedral",
+      "name": "Chartres Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        48.447865,
+        1.487927
+      ],
+      "yaw_deg": 45.5,
+      "footprint": {
+        "rect": [
+          138,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 144,
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          48.447865,
+          1.487927
+        ],
+        "rect": [
+          160,
+          96
+        ],
+        "yaw_deg": 45.5,
+        "sources": [
+          "Builder's estimate: the cathedral's close"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1220,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chartres-cathedral",
+            "phase": "early"
+          },
+          "caption": "the glass is so blue that the floor is blue too. I was blue for a bit",
+          "top_m": 105.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chartres_Cathedral (130 m long; the vault about 37 m up; towers of 105 m and 113 m; begun again after the fire of 1194 and roofed by 1220; the north spire rebuilt by 1513; the roof burnt in 1836 and was replaced in copper)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the north tower's first top"
+          ]
+        },
+        {
+          "from": 1513,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chartres-cathedral",
+            "phase": "built"
+          },
+          "caption": "two pointy towers now, and they don't match. I like the lacy one",
+          "top_m": 112.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chartres_Cathedral (130 m long; the vault about 37 m up; towers of 105 m and 113 m; begun again after the fire of 1194 and roofed by 1220; the north spire rebuilt by 1513; the roof burnt in 1836 and was replaced in copper)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights"
+          ]
+        },
+        {
+          "from": 1841,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chartres-cathedral",
+            "phase": "copper"
+          },
+          "caption": "the old roof burnt so they made a metal one. It's gone green, like a frog",
+          "top_m": 112.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chartres_Cathedral (130 m long; the vault about 37 m up; towers of 105 m and 113 m; begun again after the fire of 1194 and roofed by 1220; the north spire rebuilt by 1513; the roof burnt in 1836 and was replaced in copper)",
+            "https://whc.unesco.org/en/list/81",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the year is the new roof's end"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reims-cathedral",
+      "outside_city": true,
+      "rank": 1661,
+      "group": "reims-cathedral",
+      "name": "Reims Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        49.253802,
+        4.033878
+      ],
+      "yaw_deg": 59,
+      "footprint": {
+        "rect": [
+          154,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 87.8,
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          49.253802,
+          4.033878
+        ],
+        "rect": [
+          172,
+          90
+        ],
+        "yaw_deg": 59,
+        "sources": [
+          "Builder's estimate: the cathedral and its square"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1275,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "reims-cathedral",
+            "phase": "begun"
+          },
+          "caption": "this is where kings get their hats. Everyone has to be quiet",
+          "top_m": 54.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Reims_Cathedral (149 m long; the vault 38 m up; towers 81 m; 1211 to 1275 and later; the roof burnt in 1481; shelled from September 1914; open again in 1938)",
+            "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_Notre-Dame_de_Reims",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; how much of the front stood"
+          ]
+        },
+        {
+          "from": 1475,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "reims-cathedral",
+            "phase": "now"
+          },
+          "caption": "there's an angel by the door who's smiling. Nobody knows what at",
+          "top_m": 81.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Reims_Cathedral (149 m long; the vault 38 m up; towers 81 m; 1211 to 1275 and later; the roof burnt in 1481; shelled from September 1914; open again in 1938)",
+            "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_Notre-Dame_de_Reims",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the year of the towers' tops"
+          ]
+        },
+        {
+          "from": 1914,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "reims-cathedral",
+            "phase": "shelled"
+          },
+          "caption": "there's no roof. You can fly straight out of the top, and I'd rather not be able to",
+          "top_m": 81.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Reims_Cathedral (149 m long; the vault 38 m up; towers 81 m; 1211 to 1275 and later; the roof burnt in 1481; shelled from September 1914; open again in 1938)",
+            "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_Notre-Dame_de_Reims",
+            "Builder's estimates: the windows' number and shapes; most heights; how much was broken"
+          ]
+        },
+        {
+          "from": 1938,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "reims-cathedral",
+            "phase": "now"
+          },
+          "caption": "they put the roof back, and they gave the angel her head back too",
+          "top_m": 81.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Reims_Cathedral (149 m long; the vault 38 m up; towers 81 m; 1211 to 1275 and later; the roof burnt in 1481; shelled from September 1914; open again in 1938)",
+            "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_Notre-Dame_de_Reims",
+            "https://whc.unesco.org/en/list/601",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amiens-cathedral",
+      "outside_city": true,
+      "rank": 1662,
+      "group": "amiens-cathedral",
+      "name": "Amiens Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        49.894581,
+        2.302113
+      ],
+      "yaw_deg": 113.8,
+      "footprint": {
+        "rect": [
+          150,
+          72
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 42.4,
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          49.894581,
+          2.302113
+        ],
+        "rect": [
+          172,
+          96
+        ],
+        "yaw_deg": 113.8,
+        "sources": [
+          "Builder's estimate: the cathedral and its square"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1270,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "amiens-cathedral",
+            "phase": "begun"
+          },
+          "caption": "the ceiling is so high there's weather in here",
+          "top_m": 56.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Amiens_Cathedral (145 m long; the vault 42.3 m up; begun in 1220 and the nave and choir done by 1270; the west towers later, uneven; the thin spire of 1533, 112.7 m)",
+            "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_Notre-Dame_d%27Amiens",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; how much of the front stood"
+          ]
+        },
+        {
+          "from": 1533,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "amiens-cathedral",
+            "phase": "now"
+          },
+          "caption": "one tower's taller than the other. And there's a thin spike in the middle, in case",
+          "top_m": 112.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Amiens_Cathedral (145 m long; the vault 42.3 m up; begun in 1220 and the nave and choir done by 1270; the west towers later, uneven; the thin spire of 1533, 112.7 m)",
+            "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_Notre-Dame_d%27Amiens",
+            "https://whc.unesco.org/en/list/162",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bourges-cathedral",
+      "outside_city": true,
+      "rank": 1663,
+      "group": "bourges-cathedral",
+      "name": "Bourges Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        47.082172,
+        2.39923
+      ],
+      "yaw_deg": 104,
+      "footprint": {
+        "rect": [
+          126,
+          72
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 135.8,
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          47.082172,
+          2.39923
+        ],
+        "rect": [
+          146,
+          92
+        ],
+        "yaw_deg": 104,
+        "sources": [
+          "Builder's estimate: the cathedral and its square"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1255,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bourges-cathedral",
+            "phase": "built"
+          },
+          "caption": "five front doors! I used all of them",
+          "top_m": 53.4,
+          "sources": [
+            "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_Saint-%C3%89tienne_de_Bourges (1195 to about 1255; the vault 37.15 m up; aisles of 21.3 m and 8.6 m; no transept; five doors; the north tower fell on 31 December 1506 and was built again, 65 m)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the towers' first tops"
+          ]
+        },
+        {
+          "from": 1542,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bourges-cathedral",
+            "phase": "now"
+          },
+          "caption": "the north tower fell down on New Year's Eve, so they made a fancier one",
+          "top_m": 65.4,
+          "sources": [
+            "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_Saint-%C3%89tienne_de_Bourges (1195 to about 1255; the vault 37.15 m up; aisles of 21.3 m and 8.6 m; no transept; five doors; the north tower fell on 31 December 1506 and was built again, 65 m)",
+            "https://en.wikipedia.org/wiki/Bourges_Cathedral",
+            "https://whc.unesco.org/en/list/635",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strasbourg-cathedral",
+      "outside_city": true,
+      "rank": 1664,
+      "group": "strasbourg-cathedral",
+      "name": "Strasbourg Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        48.581856,
+        7.750979
+      ],
+      "yaw_deg": 60.5,
+      "footprint": {
+        "rect": [
+          114,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 140.8,
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          48.581856,
+          7.750979
+        ],
+        "rect": [
+          134,
+          84
+        ],
+        "yaw_deg": 60.5,
+        "sources": [
+          "Builder's estimate: the cathedral and its square"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1275,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "strasbourg-cathedral",
+            "phase": "begun"
+          },
+          "caption": "all pink stone. The front isn't on yet",
+          "top_m": 50.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Strasbourg_Cathedral (the nave 1240 to 1275; the front from 1277; the platform 66 m up; the spire 142 m in 1439, the tallest building in the world from 1647 to 1874; shelled in 1870 and a new dome over the crossing)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; what stood at the west end"
+          ]
+        },
+        {
+          "from": 1439,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "strasbourg-cathedral",
+            "phase": "spire"
+          },
+          "caption": "one spire, all holes. They forgot the other one",
+          "top_m": 141.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Strasbourg_Cathedral (the nave 1240 to 1275; the front from 1277; the platform 66 m up; the spire 142 m in 1439, the tallest building in the world from 1647 to 1874; shelled in 1870 and a new dome over the crossing)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights"
+          ]
+        },
+        {
+          "from": 1879,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "strasbourg-cathedral",
+            "phase": "now"
+          },
+          "caption": "a new green hat over the middle. Still only one spire",
+          "top_m": 141.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Strasbourg_Cathedral (the nave 1240 to 1275; the front from 1277; the platform 66 m up; the spire 142 m in 1439, the tallest building in the world from 1647 to 1874; shelled in 1870 and a new dome over the crossing)",
+            "https://whc.unesco.org/en/list/495",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vezelay-basilica",
+      "outside_city": true,
+      "rank": 1665,
+      "group": "vezelay-basilica",
+      "name": "Vézelay Basilica",
+      "category": "Religious buildings",
+      "anchor": [
+        47.466385,
+        3.748536
+      ],
+      "yaw_deg": 81,
+      "footprint": {
+        "rect": [
+          126,
+          34
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 204.6,
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          47.466385,
+          3.748536
+        ],
+        "rect": [
+          146,
+          60
+        ],
+        "yaw_deg": 81,
+        "sources": [
+          "Builder's estimate: the basilica and its square"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1190,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vezelay-basilica",
+            "phase": "built"
+          },
+          "caption": "stripy arches, all the way down. On midsummer day the sun walks up the middle",
+          "top_m": 35.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/V%C3%A9zelay_Abbey (the nave of 1120 to 1150; the choir from 1185; mended by Viollet-le-Duc from 1840)",
+            "https://fr.wikipedia.org/wiki/Basilique_Sainte-Marie-Madeleine_de_V%C3%A9zelay (the vault 18.55 m up; the tower of Saint-Michel 38 m; the gable of the front from the 13th century)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the front's first top"
+          ]
+        },
+        {
+          "from": 1250,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "vezelay-basilica",
+            "phase": "tower"
+          },
+          "caption": "a tall tower and a big wavy window with saints in it",
+          "top_m": 38.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/V%C3%A9zelay_Abbey (the nave of 1120 to 1150; the choir from 1185; mended by Viollet-le-Duc from 1840)",
+            "https://fr.wikipedia.org/wiki/Basilique_Sainte-Marie-Madeleine_de_V%C3%A9zelay (the vault 18.55 m up; the tower of Saint-Michel 38 m; the gable of the front from the 13th century)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights"
+          ]
+        },
+        {
+          "from": 1859,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "vezelay-basilica",
+            "phase": "mended"
+          },
+          "caption": "it was nearly falling down, and then a man with a lot of pencils came and saved it",
+          "top_m": 38.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/V%C3%A9zelay_Abbey (the nave of 1120 to 1150; the choir from 1185; mended by Viollet-le-Duc from 1840)",
+            "https://fr.wikipedia.org/wiki/Basilique_Sainte-Marie-Madeleine_de_V%C3%A9zelay (the vault 18.55 m up; the tower of Saint-Michel 38 m; the gable of the front from the 13th century)",
+            "https://whc.unesco.org/en/list/84",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fontenay-abbey",
+      "outside_city": true,
+      "rank": 1666,
+      "group": "fontenay-abbey",
+      "name": "Fontenay Abbey",
+      "category": "Religious buildings",
+      "anchor": [
+        47.640174,
+        4.389235
+      ],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [
+          74,
+          78
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 303.5,
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          47.640174,
+          4.389235
+        ],
+        "rect": [
+          96,
+          96
+        ],
+        "yaw_deg": 68,
+        "sources": [
+          "Builder's estimate: the abbey's church and cloister"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1147,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fontenay-abbey",
+            "phase": "monks"
+          },
+          "caption": "nobody's talking. I buzzed and they all looked",
+          "top_m": 21.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abbey_of_Fontenay (founded in 1118; the church done in 1147, 66 m long; the refectory taken down in 1745; a paper mill from 1820 to 1906; mended from 1906 to 1911)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the monks' other houses"
+          ]
+        },
+        {
+          "from": 1820,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fontenay-abbey",
+            "phase": "mill"
+          },
+          "caption": "the monks went, and now it's full of wet paper",
+          "top_m": 24.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abbey_of_Fontenay (founded in 1118; the church done in 1147, 66 m long; the refectory taken down in 1745; a paper mill from 1820 to 1906; mended from 1906 to 1911)",
+            "Builder's estimates: the windows' number and shapes; most heights; the chimney; how much was changed"
+          ]
+        },
+        {
+          "from": 1911,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "fontenay-abbey",
+            "phase": "now"
+          },
+          "caption": "no more paper. The square garden's back, and it's very square",
+          "top_m": 21.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abbey_of_Fontenay (founded in 1118; the church done in 1147, 66 m long; the refectory taken down in 1745; a paper mill from 1820 to 1906; mended from 1906 to 1911)",
+            "https://whc.unesco.org/en/list/165",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the garden"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saint-savin-abbey",
+      "outside_city": true,
+      "rank": 1667,
+      "group": "saint-savin-abbey",
+      "name": "Saint-Savin Abbey Church",
+      "category": "Religious buildings",
+      "anchor": [
+        46.56479,
+        0.866003
+      ],
+      "yaw_deg": 103.2,
+      "footprint": {
+        "rect": [
+          82,
+          36
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 103.3,
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          46.56479,
+          0.866003
+        ],
+        "rect": [
+          94,
+          50
+        ],
+        "yaw_deg": 103.2,
+        "sources": [
+          "Builder's estimate: the church and its square"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1115,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "saint-savin-abbey",
+            "phase": "built"
+          },
+          "caption": "the whole ceiling's a picture book. Noah's boat is my favourite, it has room for two of me",
+          "top_m": 43.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abbey_Church_of_Saint-Savin-sur-Gartempe (76 m long; the vault 17 m up; paintings of the late 11th and early 12th century)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; each picture; the tower's first top"
+          ]
+        },
+        {
+          "from": 1450,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "saint-savin-abbey",
+            "phase": "spire"
+          },
+          "caption": "there's a great big stone spike on the tower now. The pictures are still inside",
+          "top_m": 77.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abbey_Church_of_Saint-Savin-sur-Gartempe (76 m long; the vault 17 m up; paintings of the late 11th and early 12th century)",
+            "https://fr.wikipedia.org/wiki/Abbaye_de_Saint-Savin-sur-Gartempe (the spire of the 14th and 15th centuries, 77 m)",
+            "https://whc.unesco.org/en/list/230",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; each picture; the year of the spire"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conques-sainte-foy",
+      "outside_city": true,
+      "rank": 1668,
+      "group": "conques-sainte-foy",
+      "name": "Sainte-Foy Church, Conques",
+      "category": "Religious buildings",
+      "anchor": [
+        44.599214,
+        2.398071
+      ],
+      "yaw_deg": 97.2,
+      "footprint": {
+        "rect": [
+          58,
+          42
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 394,
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          44.599214,
+          2.398071
+        ],
+        "rect": [
+          74,
+          54
+        ],
+        "yaw_deg": 97.2,
+        "sources": [
+          "Builder's estimate: the church and its square"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1120,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "conques-sainte-foy",
+            "phase": "built"
+          },
+          "caption": "people walk here for weeks, and it's not even where they're going",
+          "top_m": 30.0,
+          "sources": [
+            "https://fr.wikipedia.org/wiki/Abbatiale_Sainte-Foy_de_Conques (begun about 1041; the vault 22.1 m up; the front's towers finished in 1881; the windows by Pierre Soulages of 1994)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the front's first top"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "conques-sainte-foy",
+            "phase": "lantern"
+          },
+          "caption": "over the door there's a picture of where bad people go. It's very busy",
+          "top_m": 44.4,
+          "sources": [
+            "https://fr.wikipedia.org/wiki/Abbatiale_Sainte-Foy_de_Conques (begun about 1041; the vault 22.1 m up; the front's towers finished in 1881; the windows by Pierre Soulages of 1994)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the year of the middle tower"
+          ]
+        },
+        {
+          "from": 1994,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "conques-sainte-foy",
+            "phase": "now"
+          },
+          "caption": "new windows, all white with lines. They took years to decide on no colours",
+          "top_m": 44.4,
+          "sources": [
+            "https://fr.wikipedia.org/wiki/Abbatiale_Sainte-Foy_de_Conques (begun about 1041; the vault 22.1 m up; the front's towers finished in 1881; the windows by Pierre Soulages of 1994)",
+            "https://whc.unesco.org/en/list/868",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "albi-cathedral",
+      "outside_city": true,
+      "rank": 1669,
+      "group": "albi-cathedral",
+      "name": "Albi Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        43.928472,
+        2.142562
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          114,
+          54
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 170.6,
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          43.928472,
+          2.142562
+        ],
+        "rect": [
+          134,
+          70
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the cathedral and its square"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1390,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "albi-cathedral",
+            "phase": "begun"
+          },
+          "caption": "it's a church, but it looks as if it's expecting a fight",
+          "top_m": 40.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Albi_Cathedral (113.5 m long and 35 m wide; 1282 to 1480; the tower of 78 m finished in 1492; the vault painted from 1509 to 1512)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; how much of the tower stood"
+          ]
+        },
+        {
+          "from": 1512,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "albi-cathedral",
+            "phase": "built"
+          },
+          "caption": "every bit of the ceiling is painted blue and gold. Not one bit missed. I checked",
+          "top_m": 77.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Albi_Cathedral (113.5 m long and 35 m wide; 1282 to 1480; the tower of 78 m finished in 1492; the vault painted from 1509 to 1512)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "albi-cathedral",
+            "phase": "now"
+          },
+          "caption": "they made the walls taller. It was already very tall",
+          "top_m": 77.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Albi_Cathedral (113.5 m long and 35 m wide; 1282 to 1480; the tower of 78 m finished in 1492; the vault painted from 1509 to 1512)",
+            "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_Sainte-C%C3%A9cile_d%27Albi",
+            "https://whc.unesco.org/en/list/1337",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; how much the walls were raised"
+          ]
+        }
+      ]
     }
   ]
 }

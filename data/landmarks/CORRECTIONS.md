@@ -2619,3 +2619,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The people write their name ǂKhomani. The game's lettering has no ǂ, so the name on the map leaves it out.
 * Camps move, so the place is a guess, in the dunes in the south of the park.
+
+### Chartres Cathedral (rank 1660)
+
+* The windows' number and shapes and most of the heights are guesses. The statues are only hinted at.
+* The big porches on the north and south sides aren't modelled.
+
+### Reims Cathedral (rank 1661)
+
+* The windows' number and shapes and most of the heights are guesses. The statues are only hinted at.
+* How much of the front stood in 1275, and how much was broken in 1914, are guesses. The Palace of Tau and Saint-Remi aren't modelled.
+
+### Amiens Cathedral (rank 1662)
+
+* The windows' number and shapes and most of the heights are guesses. The statues are only hinted at.
+* How much of the front stood in 1270 is a guess.
+
+### Bourges Cathedral (rank 1663)
+
+* The windows' number and shapes and most of the heights are guesses. The statues are only hinted at.
+* The north tower looked different before it fell in 1506. The game shows both towers low until 1542.
+
+### Strasbourg Cathedral (rank 1664)
+
+* The windows' number and shapes and most of the heights are guesses. The statues are only hinted at.
+* The dome over the middle dates from after 1870. The year 1879 is a guess. The cap of tin that hid the cross in the 1790s falls between two of the game's dates.
+
+### Vézelay Basilica (rank 1665)
+
+* The windows' number and shapes and most of the heights are guesses. The statues are only hinted at.
+* The Gothic choir is drawn with round arches and as high as the nave.
+
+### Fontenay Abbey (rank 1666)
+
+* The church and cloister follow the map. The forge and the other houses aren't modelled.
+* The mill's chimney and what the mill changed are guesses.
+
+### Saint-Savin Abbey Church (rank 1667)
+
+* The ceiling's pictures are in the style of the real ones, not copies.
+* The year of the spire is a guess: 1450. The abbey's houses aren't modelled.
+
+### Sainte-Foy Church, Conques (rank 1668)
+
+* The windows' number and shapes and most of the heights are guesses. The statues are only hinted at.
+* The front's towers got their tops in 1881, but the game shows them from 1994 with the new windows.
+* The site is a set of roads with dozens of churches. Only this one is modelled.
+
+### Albi Cathedral (rank 1669)
+
+* The windows and most of the heights are guesses. How much the walls were raised in the 19th century is a guess.
+* The bishops' palace isn't modelled.

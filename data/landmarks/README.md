@@ -1336,3 +1336,10 @@ and [`world/rock_art/southern.rs`](../../crates/timefly_landmarks/src/world/rock
 shore of its own in [`islands.json`](../hydrology/islands.json), and Meintjieskop, the Union Buildings' hill, a box in
 [`fine_relief.bin`](../terrain/fine_relief.bin). The site called Human Rights, Liberation and Reconciliation is shown by
 the Union Buildings, and the Pleistocene sites of modern human behaviour by Sibudu.
+
+**French cathedrals and abbeys (ranks 1660 to 1669)** is the forty-first group: the cathedrals of Chartres, Reims,
+Amiens, Bourges, Strasbourg and Albi, the basilica of Vézelay, Fontenay Abbey, the abbey church of Saint-Savin, and
+Sainte-Foy in Conques. The models are in [`world/europe/`](../../crates/timefly_landmarks/src/world/europe/mod.rs),
+where `church.rs` is a kit for a long church: a nave between aisles, a transept, a choir, a round end with chapels,
+flying arches and vaults, all hollow. The fly can go into every one of them. Conques also stands for the roads to
+Santiago in France, and Strasbourg's cathedral for the city's two old quarters.

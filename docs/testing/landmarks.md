@@ -705,3 +705,13 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1657 | Sibudu Cave, -29.52264, 31.08589 | Before 1000 BCE an empty hollow in a cliff over a river. Then fires and grass beds. Today a dug pit with sandbags. |
 | 1658 | Nama Camp, Richtersveld, -28.44, 16.99 | From 520 round huts of reed mats and a thorn pen. Today a few of them with patches of cloth. |
 | 1659 | Khomani San Camp, Kalahari, -26.42, 20.56 | From 1026 half-round grass shelters by a fire, on red sand, with a huge birds' nest in a tree. Today the same camp with newer things. |
+| 1660 | Chartres Cathedral, 48.447865, 1.487927 | From 1350 a huge grey church with a low north tower. From 1526 two pointed towers that don't match. From 1857 a green roof. Inside, deep blue and red glass. |
+| 1661 | Reims Cathedral, 49.253802, 4.033878 | From 1350 a long church without towers. From 1526 two equal towers without spires. From 1929 no roof. From 1950 the roof is back. |
+| 1662 | Amiens Cathedral, 49.894581, 2.302113 | From 1350 a very high church with a low front. From 1600 two uneven towers and a thin spire in the middle. |
+| 1663 | Bourges Cathedral, 47.082172, 2.39923 | From 1350 a long church without arms and with five front doors. From 1600 the north tower is higher and richer than the south one. |
+| 1664 | Strasbourg Cathedral, 48.581856, 7.750979 | From 1350 a pink church without a front tower. From 1450 one very tall open spire. From 1900 a green dome over the middle as well. |
+| 1665 | Vézelay Basilica, 47.466385, 3.748536 | From 1200 a long church with striped arches inside. From 1350 one tall front tower and a big wavy window. |
+| 1666 | Fontenay Abbey, 47.640174, 4.389235 | From 1200 a plain church beside a square cloister. From 1820 a mill chimney. From 1929 a lawn with small trees. |
+| 1667 | Saint-Savin Abbey Church, 46.56479, 0.866003 | From 1200 a tower with a low roof, and a ceiling full of pictures. From 1450 a very tall stone spire. |
+| 1668 | Sainte-Foy Church, Conques, 44.599214, 2.398071 | From 1200 a short, high church in a steep valley. From 1526 an eight-sided tower in the middle. Today two pointed front towers and white windows. |
+| 1669 | Albi Cathedral, 43.928472, 2.142562 | From 1450 a red brick church like a fort, with a low tower. From 1526 a tall tower and a white porch, and blue and gold inside. From 1900 higher walls. |

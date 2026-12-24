@@ -31,6 +31,7 @@ mod cordoba;
 mod crossings;
 mod damascus;
 mod delhi;
+mod europe;
 mod falls;
 mod famous;
 mod florence;
@@ -374,6 +375,7 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| greek::build(s, id))
         .or_else(|| anatolia::build(s, id))
         .or_else(|| persia::build(s, id))
+        .or_else(|| europe::build(s, id))
         .or_else(|| levant::build(s, id))
         .or_else(|| holy_land::build(s, id))
         .or_else(|| jordan::build(s, id))
