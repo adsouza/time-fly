@@ -4,7 +4,7 @@
 //! An id is `family/name`: a landmark's, a volcano's or a vessel type's own table id, or an enum's variant
 //! in lower case. Saved sightings refer to it, so an id never changes; a name may.
 
-use crate::aviation::{Model, airships::AirshipClass};
+use crate::aviation::{Model, airships::AirshipClass, warplanes::Warplane};
 use crate::deep_time::YearsBp;
 use crate::fauna::ancient::Ancient;
 use crate::fauna::cenozoic::{self, Species};
@@ -205,6 +205,10 @@ impl Find {
 
     pub fn balloon() -> Find {
         Find::known("balloon/hotair")
+    }
+
+    pub fn warplane(class: Warplane) -> Find {
+        Find::known(&variant_id("warplane", class))
     }
 
     pub fn phenomenon(what: Phenomenon) -> Find {
@@ -695,6 +699,10 @@ impl Catalogue {
             "Hot-air balloon",
             Section::Aircraft,
         );
+        for class in Warplane::all() {
+            let id = variant_id("warplane", class);
+            self.add(id, class.frame().name, Section::Aircraft);
+        }
     }
 
     fn landmarks(&mut self) {

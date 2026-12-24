@@ -11,6 +11,7 @@
 
 pub mod abbey;
 mod abu_simbel;
+pub mod aircraft;
 pub mod ancient_monuments;
 pub mod arches;
 pub mod baroque;
