@@ -948,7 +948,9 @@ and a test checks every string the UI draws against each font's glyphs.
 
 `diagnostics/` records each session (build, platform, adapter, outcome) with a lock, keeps a log
 file natively and `localStorage` records on the web, holds a ring buffer of recent events, and
-shows a "didn't close normally" notice on the next launch after a crash. Nothing is uploaded.
+shows a "didn't close normally" notice on the next launch after a crash. Nothing is uploaded. When
+the browser takes WebGL away from the page (`webglcontextlost`), the game stops, says so, and
+reloads once the player closes that notice: wgpu would draw on into nothing.
 
 ### Sound
 

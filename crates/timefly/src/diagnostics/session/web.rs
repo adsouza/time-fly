@@ -27,6 +27,8 @@ pub fn crash_key(id: &str) -> String {
 
 thread_local! {
     static TAB_STORAGE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// Set once the game can't draw any more and the player has been told.
+    static STOPPED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 fn scope() -> crate::storage::Scope {
@@ -212,17 +214,30 @@ pub(crate) fn report_render_error(
     world: &mut World,
     _: &mut World,
 ) -> bevy::render::error_handler::RenderErrorPolicy {
-    let shared = &world.resource::<DiagnosticsHandle>().0;
-    let text = format!(
-        "Time Fly stopped rendering ({:?}). {}",
-        error.ty, error.description
+    stop_with_notice(
+        &world.resource::<DiagnosticsHandle>().0,
+        format!(
+            "Time Fly stopped rendering ({:?}). {}",
+            error.ty, error.description
+        ),
+        || {},
     );
+    world.write_message(AppExit::error());
+    bevy::render::error_handler::RenderErrorPolicy::StopRendering
+}
+
+/// Records that the game can't draw any more, saves the log and tells the player, once.
+/// `on_dismiss` runs when the player closes the notice.
+fn stop_with_notice(shared: &Arc<Shared>, text: String, on_dismiss: impl FnOnce() + 'static) {
     error!("{text}");
     shared.update_record(|record| {
         record.status = finish_status(record.status, &AppExit::error());
     });
     if let Err(e) = save_log(shared) {
         shared.problem(e.to_string());
+    }
+    if STOPPED.replace(true) {
+        return;
     }
     let notice = {
         let record = crate::diagnostics::lock(&shared.record);
@@ -238,9 +253,43 @@ pub(crate) fn report_render_error(
         fn stop_startup();
     }
     stop_startup();
-    crate::diagnostics::notice::show_web_notice(shared.clone(), notice, || {});
-    world.write_message(AppExit::error());
-    bevy::render::error_handler::RenderErrorPolicy::StopRendering
+    crate::diagnostics::notice::show_web_notice(shared.clone(), notice, on_dismiss);
+}
+
+/// Browsers take WebGL away from a page whose drawing holds the graphics card for too long. wgpu
+/// doesn't notice: every later call does nothing, and its queue grows by 45 MB a second
+/// (2026-12-24). So the game stops, says so, and reloads the page when the player closes the notice.
+pub(crate) fn install_lost_context_notice(shared: Arc<Shared>) {
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    let on_lost = Closure::<dyn FnMut()>::new(move || {
+        stop_with_notice(
+            &shared,
+            "Your browser stopped Time Fly's graphics (the WebGL context was lost). \
+             Dismiss this to reload the page."
+                .into(),
+            || {
+                if let Some(window) = web_sys::window() {
+                    let _ = window.location().reload();
+                }
+            },
+        );
+    });
+    // The event doesn't bubble up from the canvas, but the window sees it on its way down.
+    let _ = window.add_event_listener_with_callback_and_bool(
+        "webglcontextlost",
+        on_lost.as_ref().unchecked_ref(),
+        true,
+    );
+    on_lost.forget();
+}
+
+/// Ends the app after [`install_lost_context_notice`]'s notice.
+pub(crate) fn exit_when_stopped(mut exits: MessageWriter<AppExit>) {
+    if STOPPED.get() {
+        exits.write(AppExit::error());
+    }
 }
 
 /// Records browser shader diagnostics even if the renderer stops updating the app.
