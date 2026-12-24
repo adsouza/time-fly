@@ -1,5 +1,5 @@
 //! Dated landing areas, the aircraft that use them and their schedules, the airships, the
-//! hot-air balloons and the military aircraft.
+//! balloons and the military aircraft.
 //! All distances are metres.
 pub mod airships;
 pub mod balloons;

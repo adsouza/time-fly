@@ -1,4 +1,4 @@
-//! Hot-air balloon models: +Y up, the origin on the balloon's axis at its widest.
+//! Balloon models: +Y up, the origin on the balloon's axis at its widest.
 use bevy::asset::RenderAssetUsages;
 use bevy::mesh::PrimitiveTopology;
 use bevy::prelude::*;
@@ -10,16 +10,26 @@ const WICKER: [u8; 3] = [150, 104, 58];
 const LEATHER: [u8; 3] = [74, 48, 32];
 const STEEL: [u8; 3] = [150, 154, 158];
 const CABLE: [u8; 3] = [58, 58, 60];
+const HEMP: [u8; 3] = [112, 92, 62];
+const CANVAS: [u8; 3] = [176, 164, 134];
 
 /// Gores (the envelope's upright strips) round it, and the rows of cloth down it.
 const GORES: usize = 24;
 const ROWS: usize = 18;
 /// The rows from the crown to the widest ring; the rest narrow to the mouth.
 const CROWN_ROWS: usize = 7;
+/// A gas balloon's rows down its ball; the rest are its neck, the open tube below.
+const BALL_ROWS: usize = 15;
+/// How far (rad) round from the crown the ball goes before the neck.
+const BALL_TURN: f32 = 2.85;
+/// How far (m) a gas balloon's trail rope hangs below its basket.
+const TRAIL_M: f32 = 30.;
 
 /// A size of balloon, in metres.
 #[derive(Clone, Copy)]
 pub(super) struct Shape {
+    /// Whether it is a ball of gas in a net, not a hot-air balloon.
+    gas: bool,
     pub(super) radius: f32,
     /// From the widest ring up to the crown, and down to the mouth.
     crown: f32,
@@ -32,24 +42,28 @@ pub(super) struct Shape {
 impl Shape {
     pub(super) fn of(class: BalloonClass) -> Shape {
         let radius = class.radius_m() as f32;
+        let gas = class.is_gas();
         Shape {
+            gas,
             radius,
-            crown: 0.86 * radius,
-            mouth: 1.38 * radius,
-            mouth_radius: 0.19 * radius,
+            crown: if gas { radius } else { 0.86 * radius },
+            mouth: if gas { 1.22 * radius } else { 1.38 * radius },
+            mouth_radius: if gas { 0.05 } else { 0.19 } * radius,
             basket: match class {
+                BalloonClass::Coal => Vec3::new(1.3, 1.0, 1.1),
+                BalloonClass::Race => Vec3::new(1.6, 1.1, 1.3),
                 BalloonClass::Sport => Vec3::new(1.35, 1.1, 1.15),
                 BalloonClass::Ride => Vec3::new(4.2, 1.2, 1.7),
             },
         }
     }
 
-    /// How far the burner hangs below the mouth.
+    /// How far the burner, or the hoop, hangs below the mouth.
     fn hang(&self) -> f32 {
-        0.12 * self.radius
+        self.radius * if self.gas { 0.3 } else { 0.12 }
     }
 
-    /// The burner's height.
+    /// The height of the burner, or of the hoop that a gas balloon's net and basket hang from.
     pub(super) fn burner_y(&self) -> f32 {
         -self.mouth - self.hang()
     }
@@ -66,6 +80,12 @@ impl Shape {
 
     /// The envelope's radius and height at `row` rows down from the crown.
     fn ring(&self, row: usize) -> Vec2 {
+        if self.gas {
+            let (s, c) = (BALL_TURN * row.min(BALL_ROWS) as f32 / BALL_ROWS as f32).sin_cos();
+            let ball = Vec2::new(s, c) * self.radius;
+            let u = row.saturating_sub(BALL_ROWS) as f32 / (ROWS - BALL_ROWS) as f32;
+            return ball.lerp(Vec2::new(self.mouth_radius, -self.mouth), u);
+        }
         if row <= CROWN_ROWS {
             let (s, c) = (FRAC_PI_2 * row as f32 / CROWN_ROWS as f32).sin_cos();
             return Vec2::new(self.radius * s, self.crown * c);
@@ -78,7 +98,7 @@ impl Shape {
 
 /// How an envelope's cloth is laid out in its colours.
 #[derive(Clone, Copy, Debug)]
-enum Pattern {
+pub(super) enum Pattern {
     /// Upright stripes, two gores wide.
     Stripes,
     /// Stripes winding down round it.
@@ -104,8 +124,11 @@ const WHITE: [u8; 3] = [240, 238, 230];
 const BLACK: [u8; 3] = [34, 34, 38];
 const MAROON: [u8; 3] = [122, 26, 40];
 
-/// The envelopes about: a pattern and its colours, the first the ground's.
-const LOOKS: [(Pattern, &[[u8; 3]]); 14] = [
+/// A pattern and its colours, the first the ground's.
+pub(super) type Look = (Pattern, &'static [[u8; 3]]);
+
+/// The hot-air envelopes about.
+const LOOKS: [Look; 14] = [
     (Pattern::Stripes, &[RED, YELLOW]),
     (Pattern::Spiral, &[NAVY, SKY, WHITE]),
     (Pattern::Zigzag, &[RED, ORANGE, YELLOW, WHITE]),
@@ -124,8 +147,39 @@ const LOOKS: [(Pattern, &[[u8; 3]]); 14] = [
     (Pattern::Zigzag, &[BLACK, RED, YELLOW]),
     (Pattern::Belt, &[WHITE, RED, SKY]),
 ];
-/// How many looks there are.
-pub(super) const LOOK_COUNT: usize = LOOKS.len();
+
+/// Varnished silk and cotton, and the paint of the showmen's balloons.
+const VARNISH: [u8; 3] = [198, 158, 88];
+const OCHRE: [u8; 3] = [168, 118, 58];
+const LINEN: [u8; 3] = [222, 206, 168];
+const CRIMSON: [u8; 3] = [158, 40, 42];
+const COAL_LOOKS: [Look; 6] = [
+    (Pattern::Stripes, &[VARNISH]),
+    (Pattern::Stripes, &[LINEN, CRIMSON]),
+    (Pattern::Stripes, &[OCHRE, VARNISH]),
+    (Pattern::Stripes, &[LINEN]),
+    (Pattern::Stripes, &[VARNISH, NAVY, LINEN, NAVY]),
+    (Pattern::Belt, &[OCHRE, LINEN]),
+];
+/// Rubbered cotton, plain or under aluminium paint.
+const ALUMINIUM: [u8; 3] = [186, 190, 192];
+const RUBBER: [u8; 3] = [214, 176, 74];
+const RACE_LOOKS: [Look; 5] = [
+    (Pattern::Stripes, &[RUBBER]),
+    (Pattern::Stripes, &[ALUMINIUM]),
+    (Pattern::Stripes, &[LINEN]),
+    (Pattern::Belt, &[RUBBER, ALUMINIUM]),
+    (Pattern::Stripes, &[ALUMINIUM, RUBBER]),
+];
+
+/// The looks a class of balloon comes in.
+pub(super) fn looks(class: BalloonClass) -> &'static [Look] {
+    match class {
+        BalloonClass::Coal => &COAL_LOOKS,
+        BalloonClass::Race => &RACE_LOOKS,
+        BalloonClass::Sport | BalloonClass::Ride => &LOOKS,
+    }
+}
 
 impl Pattern {
     /// Which of `n` colours the cloth at `row` and `gore` takes.
@@ -145,7 +199,13 @@ impl Pattern {
 }
 
 /// The envelope's cloth, open at the mouth. Each gore bulges between its seams.
-fn envelope(shape: &Shape, (pattern, colours): (Pattern, &[[u8; 3]])) -> Mesh {
+fn envelope(shape: &Shape, (pattern, colours): Look) -> Mesh {
+    // Gas under its net keeps the cloth taut.
+    let (seam_in, seam_lean) = if shape.gas {
+        (0.995, 0.06)
+    } else {
+        (0.975, 0.22)
+    };
     let linear: Vec<[f32; 4]> = colours
         .iter()
         .map(|&[r, g, b]| Color::srgb_u8(r, g, b).to_linear().to_f32_array())
@@ -168,12 +228,12 @@ fn envelope(shape: &Shape, (pattern, colours): (Pattern, &[[u8; 3]])) -> Mesh {
                 let seam = (side + on).is_multiple_of(2);
                 let angle = TAU * (side + on) as f32 / (2 * GORES) as f32;
                 let (s, c) = angle.sin_cos();
-                let r = ring.x * if seam { 0.975 } else { 1. };
+                let r = ring.x * if seam { seam_in } else { 1. };
                 // The bulge turns the cloth at a seam towards its own gore's middle.
                 let lean = match (seam, side % 2) {
                     (false, _) => 0.,
-                    (true, 0) => -0.22,
-                    (true, _) => 0.22,
+                    (true, 0) => -seam_lean,
+                    (true, _) => seam_lean,
                 };
                 let (ls, lc) = (angle + lean).sin_cos();
                 let n = slope(row + down);
@@ -202,12 +262,11 @@ fn envelope(shape: &Shape, (pattern, colours): (Pattern, &[[u8; 3]])) -> Mesh {
     .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, cloth)
 }
 
-/// The basket, its burner on uprights and the cables from the mouth.
-fn basket(shape: &Shape) -> Mesh {
-    let [mut wicker, mut leather, mut steel, mut cable] =
-        std::array::from_fn(|_| Builder::default());
+/// The basket's wicker and its leather trim.
+fn basket(shape: &Shape) -> [Builder; 2] {
+    let [mut wicker, mut leather] = std::array::from_fn(|_| Builder::default());
     let Vec3 { x: l, y: h, z: w } = shape.basket;
-    let (floor, rim, burner) = (shape.floor_y(), shape.floor_y() + h, shape.burner_y());
+    let (floor, rim) = (shape.floor_y(), shape.floor_y() + h);
     let flat = Quat::IDENTITY;
     wicker.cuboid(Vec3::new(0., floor + 0.05, 0.), Vec3::new(l, 0.1, w), flat);
     for side in [-1., 1.] {
@@ -223,6 +282,15 @@ fn basket(shape: &Shape) -> Mesh {
             flat,
         );
     }
+    [wicker, leather]
+}
+
+/// A hot-air balloon's basket, its burner on uprights and the cables from the mouth.
+fn burner_rig(shape: &Shape) -> Mesh {
+    let [wicker, mut leather] = basket(shape);
+    let [mut steel, mut cable] = std::array::from_fn(|_| Builder::default());
+    let Vec3 { x: l, y: h, z: w } = shape.basket;
+    let (rim, burner) = (shape.floor_y() + h, shape.burner_y());
     let frame = Vec2::new(0.5, 0.4);
     for (x, z) in [(-1., -1.), (1., -1.), (1., 1.), (-1., 1.)] {
         let top = Vec3::new(x * frame.x, burner, z * frame.y);
@@ -247,12 +315,84 @@ fn basket(shape: &Shape) -> Mesh {
     ])
 }
 
+/// How many meshes of the net go round the ball, and how many rows of them down to where its
+/// ropes leave it for the hoop.
+const NET_ROUND: usize = 16;
+const NET_ROWS: usize = 7;
+const NET_TURN: f32 = 1.9;
+
+/// A gas balloon's net from the valve down to the hoop, and the basket hung from that with its
+/// sandbags and its trail rope.
+fn net_rig(shape: &Shape) -> Mesh {
+    let [wicker, leather] = basket(shape);
+    let [mut hemp, mut canvas, mut wood] = std::array::from_fn(|_| Builder::default());
+    let round = |k: f32, n: usize| Vec2::from_angle(TAU * k / n as f32);
+    // Half a mesh on at every other row.
+    let knot = |row: usize, k: usize| {
+        let on = round(k as f32 + 0.5 * (row % 2) as f32, NET_ROUND);
+        let (s, c) = (NET_TURN * (row + 1) as f32 / (NET_ROWS + 1) as f32).sin_cos();
+        // Far enough out that the straight ropes between knots stay outside the cloth.
+        Vec3::new(on.x * s, c, on.y * s) * shape.radius * 1.015
+    };
+    let valve = Vec3::Y * shape.radius;
+    wood.prism(valve, valve + Vec3::Y * 0.12, 0.45);
+    let hoop = |on: Vec2| Vec3::new(on.x * 0.5, shape.burner_y(), on.y * 0.5);
+    // A flat ribbon lying along the cloth: there are too many to draw round.
+    let mut rope = |a: Vec3, b: Vec3| {
+        let across = (a + b).cross(a - b).normalize() * 0.025;
+        hemp.add(
+            &[a - across, a + across, b + across, b - across],
+            &[[0, 1, 2], [0, 2, 3]],
+        );
+    };
+    for k in 0..NET_ROUND {
+        rope(valve, knot(0, k));
+        for row in 1..NET_ROWS {
+            // The two knots above it.
+            let left = k + row % 2;
+            rope(knot(row, k), knot(row - 1, left % NET_ROUND));
+            rope(
+                knot(row, k),
+                knot(row - 1, (left + NET_ROUND - 1) % NET_ROUND),
+            );
+        }
+    }
+    for k in 0..NET_ROUND {
+        let last = knot(NET_ROWS - 1, k);
+        hemp.prism(last, hoop(round(k as f32, NET_ROUND)), 0.02);
+    }
+    let Vec3 { x: l, y: h, z: w } = shape.basket;
+    let (floor, rim) = (shape.floor_y(), shape.floor_y() + h);
+    for k in 0..8 {
+        let on = round(k as f32 + 0.5, 8);
+        wood.prism(hoop(on), hoop(round(k as f32 + 1.5, 8)), 0.05);
+        // Out to the basket's edge.
+        let out = on / (on.x / (l / 2.)).abs().max((on.y / (w / 2.)).abs());
+        hemp.prism(hoop(on), Vec3::new(out.x, rim, out.y), 0.025);
+        let bag = Vec3::new(out.x, 0., out.y) * 1.12;
+        canvas.prism(bag.with_y(rim - 0.55), bag.with_y(rim - 0.1), 0.12);
+    }
+    let foot = Vec3::new(l / 2. + 0.05, floor, 0.);
+    hemp.prism(foot.with_y(rim), foot.with_y(floor - TRAIL_M), 0.03);
+    coloured_mesh([
+        (wicker, WICKER),
+        (leather, LEATHER),
+        (hemp, HEMP),
+        (canvas, CANVAS),
+        (wood, OCHRE),
+    ])
+}
+
 /// A whole balloon in the look `look`.
 pub(super) fn balloon(class: BalloonClass, look: usize) -> Mesh {
     let shape = Shape::of(class);
-    let mut mesh = envelope(&shape, LOOKS[look]);
-    mesh.merge(&basket(&shape))
-        .expect("the parts share attributes");
+    let mut mesh = envelope(&shape, looks(class)[look]);
+    let rig = if shape.gas {
+        net_rig(&shape)
+    } else {
+        burner_rig(&shape)
+    };
+    mesh.merge(&rig).expect("the parts share attributes");
     mesh
 }
 

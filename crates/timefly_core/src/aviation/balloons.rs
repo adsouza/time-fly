@@ -1,5 +1,5 @@
-//! Hot-air balloons by the years they flew: fairs, clubs and sightseeing flights since the modern
-//! burner of the 1960s. The table is `data/aviation/balloons.json`; its README section gives the
+//! Balloons by the years they flew: the gas balloons of showmen, clubs and races, and the hot-air
+//! balloons of fairs and sightseeing flights since the modern burner of the 1960s. The table is `data/aviation/balloons.json`; its README section gives the
 //! sources.
 //!
 //! A balloon goes only where the wind does, and pilots steer by height: the wind low down often
@@ -15,9 +15,14 @@ use crate::{
 use bevy_math::{DVec2, DVec3};
 use std::{f64::consts::TAU, sync::OnceLock};
 
-/// How big a balloon is.
+/// What lifts a balloon, and how big it is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
 pub enum BalloonClass {
+    /// A showman's or a club's, of varnished silk or cotton filled from the town's gasworks
+    /// (1,200 m³).
+    Coal,
+    /// A gas balloon of the long-distance races, of rubbered cotton (the 80,000 ft³ class).
+    Race,
     /// A club's or a fair's balloon, for three or four.
     Sport,
     /// A sightseeing company's, for twenty.
@@ -25,11 +30,23 @@ pub enum BalloonClass {
 }
 
 impl BalloonClass {
-    pub const ALL: [BalloonClass; 2] = [BalloonClass::Sport, BalloonClass::Ride];
+    pub const ALL: [BalloonClass; 4] = [
+        BalloonClass::Coal,
+        BalloonClass::Race,
+        BalloonClass::Sport,
+        BalloonClass::Ride,
+    ];
+
+    /// Whether gas lifts it: it has no burner.
+    pub fn is_gas(self) -> bool {
+        matches!(self, BalloonClass::Coal | BalloonClass::Race)
+    }
 
     /// The envelope's radius (m) at its widest.
     pub fn radius_m(self) -> f64 {
         match self {
+            BalloonClass::Coal => 6.6,
+            BalloonClass::Race => 8.1,
             BalloonClass::Sport => 8.8,
             BalloonClass::Ride => 13.2,
         }
@@ -227,8 +244,11 @@ impl Balloon {
         (own * TAU + now * 0.03 * (own - 0.5)).rem_euclid(TAU)
     }
 
-    /// Whether its burner is lit at `now` (s): in bursts, longer ones to climb.
+    /// Whether its burner, if it has one, is lit at `now` (s): in bursts, longer ones to climb.
     pub fn burning(&self, now: f64) -> bool {
+        if self.site.class.is_gas() {
+            return false;
+        }
         let climb = -self.turn(now).cos();
         let share = BURN_SHARE * (1. + 0.7 * climb);
         (now / BURN_EVERY_S + self.site.share(self.index, 5)).rem_euclid(1.) < share
@@ -256,11 +276,12 @@ mod tests {
     }
 
     #[test]
-    fn every_site_is_seen_at_a_stop_and_none_before_the_modern_burner() {
+    fn every_site_is_seen_at_a_stop_and_no_burner_before_the_modern_one() {
         let ids: HashSet<_> = shipped().iter().map(|s| &s.id).collect();
         assert_eq!(ids.len(), shipped().len());
         for site in shipped() {
-            assert!((1960..=site.until).contains(&site.from), "{}", site.id);
+            let first = if site.class.is_gas() { 1845 } else { 1960 };
+            assert!((first..=site.until).contains(&site.from), "{}", site.id);
             assert!(site.low_m >= 40. && site.high_m >= site.low_m + 150.);
             let seen = StopCatalog::shipped()
                 .stops()
@@ -281,6 +302,11 @@ mod tests {
             (38.6, 34.8, 2026, Some(("cappadocia", 80))),
             (21.2, 94.9, 1991, None),
             (21.2, 94.9, 2026, Some(("bagan", 10))),
+            (51.48, -0.18, 1820, None),
+            (51.48, -0.18, 1857, Some(("cremorne", 1))),
+            (52.5, 13.4, 1900, Some(("berlin", 2))),
+            (40.4, -80., 1929, Some(("pittsburgh-race", 12))),
+            (40.4, -80., 1950, None),
             (48.9, 2.3, 2026, None),
         ] {
             let found = at(lat, lon, year);
@@ -341,7 +367,9 @@ mod tests {
     }
 
     #[test]
-    fn burners_burn_in_bursts_and_longer_to_climb() {
+    fn burners_burn_in_bursts_and_longer_to_climb_and_gas_needs_none() {
+        let gas = &at(48.83, 2.415, 1900)[0];
+        assert!((0..600).all(|now| !gas.burning(f64::from(now))));
         let b = &at(38.655, 34.845, 2026)[0];
         let quarter = TAU * b.site.loop_m / DRIFT_MPS / 4.;
         let share = |from: f64| {

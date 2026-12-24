@@ -203,8 +203,9 @@ impl Find {
         Find::known(&variant_id("airship", class))
     }
 
-    pub fn balloon() -> Find {
-        Find::known("balloon/hotair")
+    /// A balloon lifted by gas, or by hot air.
+    pub fn balloon(gas: bool) -> Find {
+        Find::known(if gas { "balloon/gas" } else { "balloon/hotair" })
     }
 
     pub fn warplane(class: Warplane) -> Find {
@@ -717,6 +718,7 @@ impl Catalogue {
             let id = variant_id("airship", class);
             self.add(id, class.frame().name, Section::Aircraft);
         }
+        self.add("balloon/gas".into(), "Gas balloon", Section::Aircraft);
         self.add(
             "balloon/hotair".into(),
             "Hot-air balloon",
