@@ -855,6 +855,32 @@ fn climbs_away(nav: &mut Navigation, leave: bool, diving: bool) -> bool {
     leaves && !nav.leaves_water
 }
 
+/// What brought about the hold of `phase`, entered from `before`; `held` is what the last frame
+/// named. Keeps the original region's age (`snapshot`) through the swap. A queued slider pick
+/// belongs to the next trip, and a dive remains a descent even if it snaps the slider. `refresh`
+/// is a region redrawn for its late water.
+fn reconstruction_motion(
+    before: NavPhase,
+    phase: NavPhase,
+    refresh: bool,
+    snapshot: Option<YearsBp>,
+    held: ReconstructionMotion,
+) -> ReconstructionMotion {
+    match (before, phase) {
+        (_, NavPhase::Diving { .. }) => ReconstructionMotion::Dive,
+        (NavPhase::Flying, NavPhase::ChangingSnapshot { .. }) if refresh => {
+            ReconstructionMotion::LateWater
+        }
+        (NavPhase::Flying, NavPhase::ChangingSnapshot { .. }) => snapshot.map_or(
+            ReconstructionMotion::SameEra,
+            ReconstructionMotion::TimeTravelFrom,
+        ),
+        (_, NavPhase::ChangingSnapshot { .. }) => held,
+        (_, NavPhase::Hopping { .. }) => ReconstructionMotion::Hop,
+        _ => ReconstructionMotion::SameEra,
+    }
+}
+
 /// Gathers input, events and the region; decides with [`step_nav`]; applies the actions and
 /// the phase's view (which camera, the cloud, the caption).
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -1093,21 +1119,13 @@ fn navigate(
             None,
         );
     let show_notice = fallback_notice_shown(nav.fallback_since, now_s, shown && !climbing);
-    // Keep the original region's age through the swap. A queued slider pick belongs
-    // to the next trip, and a dive remains a descent even if it snaps the slider.
-    let motion = match (before, phase) {
-        (_, NavPhase::Diving { .. }) => ReconstructionMotion::Dive,
-        (NavPhase::Flying, NavPhase::ChangingSnapshot { .. }) if refresh => {
-            ReconstructionMotion::LateWater
-        }
-        (NavPhase::Flying, NavPhase::ChangingSnapshot { .. }) => inputs.region_snapshot.map_or(
-            ReconstructionMotion::SameEra,
-            ReconstructionMotion::TimeTravelFrom,
-        ),
-        (_, NavPhase::ChangingSnapshot { .. }) => notices.motion,
-        (_, NavPhase::Hopping { .. }) => ReconstructionMotion::Hop,
-        _ => ReconstructionMotion::SameEra,
-    };
+    let motion = reconstruction_motion(
+        before,
+        phase,
+        refresh,
+        inputs.region_snapshot,
+        notices.motion,
+    );
     notices.set_if_neq(NavigationNotices {
         caption: show_caption,
         notice: show_notice,
