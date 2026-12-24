@@ -1,6 +1,6 @@
 //! The large rare animals under the water, sought ahead of the camera so they can be marked from
-//! the air, and under the water from beyond where the nymph sees ([`super::marks`]): manta rays and
-//! manatees ([`Swimmer::ROAMERS`]). They are the same that swim there when the fly dives
+//! the air, and under the water from beyond where the nymph sees ([`super::marks`]): manta rays,
+//! manatees, swordfish and hammerheads ([`Swimmer::ROAMERS`]). They are the same that swim there when the fly dives
 //! ([`crate::underwater`]).
 
 use std::collections::HashMap;
@@ -99,6 +99,8 @@ pub fn look(kind: Swimmer) -> marks::Look {
     let long = f64::from(kind.long_m());
     let (color, half_len_m, half_width_m) = match kind {
         Swimmer::MantaRay => (Srgba::new(0.64, 0.68, 0.74, 0.95), 0.69 * long, 0.27 * long),
+        Swimmer::Swordfish => (Srgba::new(0.52, 0.56, 0.70, 0.95), 0.5 * long, 0.06 * long),
+        Swimmer::Hammerhead => (Srgba::new(0.70, 0.69, 0.60, 0.95), 0.5 * long, 0.10 * long),
         _ => (Srgba::new(0.66, 0.61, 0.55, 0.95), 0.5 * long, 0.15 * long),
     };
     marks::Look {
@@ -212,8 +214,8 @@ mod tests {
             level_m: 0.0,
         };
         let found = roamers(DVec2::splat(-2_500.0), 5_000.0, |_| sea, |_| Some(column));
-        assert!(found.iter().all(|s| s.kind == Swimmer::MantaRay));
-        found.into_iter().map(|s| (s, 0.0)).collect()
+        let rays = found.into_iter().filter(|s| s.kind == Swimmer::MantaRay);
+        rays.map(|s| (s, 0.0)).collect()
     }
 
     #[test]

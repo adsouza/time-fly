@@ -503,6 +503,10 @@ fn swimmer_kind(swimmer: Swimmer) -> Named {
         MantaRay => ("Manta ray", Living),
         Octopus => ("Octopus", Living),
         Manatee => ("Manatee", Living),
+        Swordfish => ("Swordfish", Living),
+        Hammerhead => ("Hammerhead shark", Living),
+        CombJelly => ("Comb jelly", Living),
+        FireflySquid => ("Firefly squid", Living),
         // The same animals as the ones ashore.
         SeaTurtle => return creature_kind(Creature::Living(Animal::Turtle)),
         Penguin => return creature_kind(Creature::Living(Animal::Penguin)),
