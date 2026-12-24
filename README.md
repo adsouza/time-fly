@@ -87,6 +87,7 @@ The first launch writes it with the defaults. Set `"controls"` to `"minecraft"` 
 - Drag with one finger to turn the dragonfly and tilt the camera.
 - Spread two fingers to fly forward. Pinch them together to fly backward.
 - Drag with two fingers to fly sideways, climb (drag up), or descend (drag down). Descend from the globe to enter a region, or climb from a region to return to the globe.
+- Tap `Descend`, at the right edge, to go down automatically to about 50 m above the ground, from the globe or in a region. On the way you can still turn, fly forward and sideways, or double-tap a spot to come down there. Tap `Stop`, or drag up with two fingers, to stay where you are.
 - Double-tap (or double-click) the globe or terrain within the current region to fly toward that spot fast. A touch, click or key press takes over.
 
 ## Desktop data and desktop packages

@@ -15,7 +15,7 @@ pub mod copyable;
 pub mod crash_notice;
 pub mod credits;
 pub mod crosshair;
-
+mod descend;
 pub mod fps;
 pub mod key_strip;
 pub mod measured_speed;
@@ -146,6 +146,7 @@ impl Plugin for GameUiPlugins {
         .add_plugins(own_place::OwnPlacePlugin {
             button: cfg!(target_arch = "wasm32"),
         })
+        .add_plugins(descend::DescendPlugin)
         .init_resource::<PointerOverUi>()
         .add_systems(PreUpdate, track_pointer_over_ui);
     }

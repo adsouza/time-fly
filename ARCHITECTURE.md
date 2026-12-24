@@ -613,7 +613,10 @@ low-flight bench lets it adapt and reports it.
 flight models and navigation read. Keys map in `flight_input::keyboard`, touch gestures in
 `flight_input::touch`, and a double-tap or double-click target in `flight_input::target`. The keys
 set two throttles (cruise and climb, `Throttles`), which keep their speed with no key held; the
-modes that take over the controls (a dive, a globe swap, a destination) stop them. Region hops
+modes that take over the controls (a dive, a globe swap, a destination) stop them. The touchscreens'
+`Descend` button (`ui::descend`) sets `AutoDescent`, and `flight_input::auto_descent` then asks for
+the climb each frame until about 50 m above the ground, waiting out the clouds and any flight to a
+place. Region hops
 reset climb and carry cruise through the clouds at up to 3×. Turnbacks stop both. Input over UI
 is ignored for flight. The HUD's `Cruise` and `Climb` lines show the fly's measured speeds
 (`ui::measured_speed`), not the throttles: each frame the meter samples the fly in the world on

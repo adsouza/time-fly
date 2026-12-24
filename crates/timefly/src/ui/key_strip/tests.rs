@@ -1,6 +1,8 @@
 //! The strip laid out by Bevy's UI (with the real fonts and the slider), the variant's input
 //! tracking, and the pointer passing through it (key strip plan, Task 1).
 
+mod descend;
+
 use std::time::Duration;
 
 use bevy::camera::{ComputedCameraValues, RenderTargetInfo};
@@ -89,6 +91,7 @@ impl Fixture {
             crate::navigation::TimeSelectionPlugin,
             KeyStripPlugin,
             ToastUiPlugin,
+            crate::ui::descend::DescendPlugin,
         ))
         .insert_resource(TimeUpdateStrategy::ManualDuration(STEP))
         .insert_resource(FlyPlace(Some(place(World::Globe))))

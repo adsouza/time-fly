@@ -27,6 +27,7 @@ use crate::ui::bug_shot::{NOTHING_TO_SHOOT_TEXT, shot_not_saved_text, shot_saved
 use crate::ui::copyable::{COPIED_LABEL, COPY_LABEL};
 use crate::ui::crash_notice::NoticeButton;
 use crate::ui::credits::{CREDITS_TEXT, CREDITS_TITLE};
+use crate::ui::descend;
 use crate::ui::fps::{
     fps_label, model_lod_label, noise_label, polygons_label, render_scale_label, window_size_label,
 };
@@ -309,6 +310,9 @@ fn drawn() -> Vec<Drawn> {
         "toast",
         shot_not_saved_text("permission denied (os error 13)"),
     );
+    for word in [descend::DESCEND_TEXT, descend::STOP_TEXT] {
+        add(Ui, "descend button", word.to_string());
+    }
     // The sound level (`ui::sound_level`).
     for volume in 0..=crate::audio::mix::VOLUME_STEPS {
         for muted in [false, true] {
@@ -654,6 +658,7 @@ fn the_files_that_spawn_text_are_all_in_the_coverage_list() {
             "ui/copyable.rs",
             "ui/crash_notice.rs",
             "ui/credits.rs",
+            "ui/descend.rs",
             "ui/fps.rs",
             "ui/key_strip/mod.rs",
             "ui/notices.rs",

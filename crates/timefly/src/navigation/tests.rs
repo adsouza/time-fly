@@ -2625,10 +2625,16 @@ fn fake_job(
     mut generated: MessageWriter<RegionGenerated>,
     mut next: ResMut<NextState<RegionState>>,
 ) {
-    // Neighbours are `FakeNeighbours`' (the region job keeps them apart too).
+    // Neighbours are `FakeNeighbours`' (the region job keeps them apart too), and an approach is
+    // not shown: the dive asks for its region again.
     if let Some(&r) = requests
         .read()
-        .filter(|r| r.purpose != RequestPurpose::Neighbour)
+        .filter(|r| {
+            !matches!(
+                r.purpose,
+                RequestPurpose::Neighbour | RequestPurpose::Approach
+            )
+        })
         .last()
     {
         job.pending = Some((r, job.after));
@@ -3091,6 +3097,36 @@ fn flight_input_touch_can_dive_into_and_climb_out_of_a_region() {
     app.world_mut().resource_mut::<FlyState>().pos_m.y = f64::from(CLIMB_OUT_M) - 100.0;
     drag(&mut app, -100.0);
     run_until(&mut app, 60, |a| phase(a) == NavPhase::Globe);
+}
+
+/// Owner, 2026-12-24, on a phone: "allow some kind of 'automatic' descent (to around 50m off the
+/// ground)". One tap over the globe, and the fly is there.
+#[test]
+fn one_tap_descends_from_the_globe_to_fifty_metres() {
+    use crate::flight_input::AutoDescent;
+
+    let mut app = worlds_app();
+    app.world_mut().resource_mut::<GlobeFlightState>().0 = GlobeFlight {
+        dir: ON_PLATE,
+        heading: DVec3::Y,
+        altitude_km: 4_000.0,
+    };
+    app.update();
+    let descent = |app: &App| *app.world().resource::<AutoDescent>();
+    assert!(descent(&app).offered() && !descent(&app).on());
+    app.world_mut().resource_mut::<AutoDescent>().toggle();
+    run_until(&mut app, 2_000, |a| phase(a) == NavPhase::Flying);
+    assert!(descent(&app).on(), "it goes on below the clouds");
+    run_until(&mut app, 2_000, |a| !descent(a).on());
+    let agl = |app: &App| app.world().resource::<FlyState>().pos_m.y - 500.0;
+    assert!((49.9..=51.1).contains(&agl(&app)), "{} m", agl(&app));
+    // It hovers there, with nothing left to offer.
+    let there = agl(&app);
+    for _ in 0..20 {
+        app.update();
+    }
+    assert_eq!((agl(&app), phase(&app)), (there, NavPhase::Flying));
+    assert!(!descent(&app).offered());
 }
 
 #[test]

@@ -2526,6 +2526,128 @@ mod chase {
         assert_eq!(*app.world().resource::<FlyState>(), arrived);
     }
 
+    /// An app flying over flat ground at 500 m with a touch window, the descent under way.
+    fn descending() -> (App, Entity) {
+        use crate::flight_input::AutoDescent;
+        use crate::flight_input::tests::spawn_touch_window;
+
+        let grid = grid(|_, _| 500.0);
+        let mut app = app(&grid, FlyState::start(&grid));
+        app.init_resource::<Navigation>();
+        app.world_mut().resource_mut::<Navigation>().phase = crate::navigation::NavPhase::Flying;
+        let window = spawn_touch_window(&mut app);
+        // The offer needs the height, which the first step reads.
+        app.update();
+        app.world_mut().resource_mut::<AutoDescent>().toggle();
+        app.update();
+        assert!(app.world().resource::<AutoDescent>().on());
+        (app, window)
+    }
+
+    fn descends(app: &App) -> bool {
+        app.world()
+            .resource::<crate::flight_input::AutoDescent>()
+            .on()
+    }
+
+    #[test]
+    fn the_descent_leaves_the_view_and_the_flight_forward_to_the_player() {
+        use bevy::input::touch::TouchPhase::{Ended, Moved, Started};
+
+        use crate::flight_input::tests::send;
+
+        let (mut app, window) = descending();
+        let start = *app.world().resource::<FlyState>();
+        let (a, b) = (Vec2::new(150.0, 300.0), Vec2::new(250.0, 300.0));
+        let drag = Vec2::new(60.0, 30.0);
+        send(&mut app, window, &[(0, Started, a), (0, Moved, a + drag)]);
+        let turned = *app.world().resource::<FlyState>();
+        assert!(turned.yaw < start.yaw && turned.pos_m.y < start.pos_m.y);
+        send(&mut app, window, &[(0, Ended, a + drag)]);
+        // Two fingers never spread quite level.
+        send(&mut app, window, &[(1, Started, a), (2, Started, b)]);
+        let apart = Vec2::new(50.0, 4.0);
+        send(
+            &mut app,
+            window,
+            &[
+                (1, Moved, a - apart),
+                (2, Moved, b + apart - Vec2::Y * 12.0),
+            ],
+        );
+        let forward = *app.world().resource::<FlyState>();
+        assert!(forward.pos_m.xz().distance(turned.pos_m.xz()) > 1.0);
+        assert!(forward.pos_m.y < turned.pos_m.y);
+        assert!(descends(&app));
+        // A drag up is the player's own climb.
+        let up = Vec2::Y * -80.0;
+        send(
+            &mut app,
+            window,
+            &[(1, Moved, a - apart + up), (2, Moved, b + apart + up)],
+        );
+        assert!(!descends(&app));
+        let height = app.world().resource::<FlyState>().pos_m.y;
+        app.update();
+        assert_eq!(app.world().resource::<FlyState>().pos_m.y, height);
+    }
+
+    #[test]
+    fn a_double_tap_during_the_descent_goes_to_the_place_and_then_on_down() {
+        use bevy::input::touch::TouchPhase::{Ended, Started};
+
+        use crate::flight_input::tests::{SIZE, prepare_camera, send};
+
+        let (mut app, window) = descending();
+        let center = SIZE.as_vec2() * 0.5;
+        let target = Vec3::new(4_000.0, 500.0, -6_000.0);
+        for id in [0, 1] {
+            let pose = Transform::from_xyz(0.0, 10_000.0, 1_000.0).looking_at(target, Vec3::Y);
+            let world = app.world_mut();
+            let (mut camera, projection, mut transform) = world
+                .query_filtered::<(&mut Camera, &Projection, &mut GlobalTransform), With<RegionCamera>>()
+                .single_mut(world)
+                .unwrap();
+            prepare_camera(&mut camera, projection);
+            *transform = GlobalTransform::from(pose);
+            send(
+                &mut app,
+                window,
+                &[(id, Started, center), (id, Ended, center)],
+            );
+        }
+        let off = *app.world().resource::<FlyState>();
+        app.update();
+        let height = |app: &App| app.world().resource::<FlyState>().pos_m.y;
+        assert_eq!(height(&app), off.pos_m.y, "first to the place");
+        for _ in 0..1_000 {
+            app.update();
+        }
+        let there = *app.world().resource::<FlyState>();
+        let aside = (there.pos_m.xz() - target.xz().as_dvec2()).length();
+        assert!(aside <= 2.0, "{aside} m off");
+        assert!((549.9..=551.1).contains(&there.pos_m.y), "{there:?}");
+        assert!(!descends(&app));
+    }
+
+    /// Over a tower the descent stops that far above its roof, not on it.
+    #[test]
+    fn the_descent_ends_above_a_roof() {
+        let (mut app, _) = descending();
+        let p = app.world().resource::<FlyState>().pos_m;
+        app.insert_resource(NearObstacles(vec![Obstacle::OrientedBox {
+            centre_m: DVec3::new(p.x, 650.0, p.z),
+            half_m: Vec3::new(15.0, 150.0, 15.0),
+            yaw: 0.0,
+        }]));
+        for _ in 0..1_000 {
+            app.update();
+        }
+        let y = app.world().resource::<FlyState>().pos_m.y;
+        assert!(!descends(&app));
+        assert!((810.0..=852.0).contains(&y), "{y} m, the roof at 800 m");
+    }
+
     #[test]
     fn the_region_camera_chases_the_fly() {
         let grid = grid(|_, _| 500.0);

@@ -1,5 +1,6 @@
 //! Translates device input into one flight intent, consumed by both flight models and navigation.
 
+mod auto_descent;
 mod clicks;
 mod keyboard;
 pub mod minecraft;
@@ -30,11 +31,13 @@ pub use crate::application::flight::{
     CLIMB_AXIS_RANGE, CLIMB_RANGE, CRUISE_RANGE, FlightAxes, clamp_axes,
 };
 
+pub use self::auto_descent::AutoDescent;
 pub use self::keyboard::{
     KEY_PITCH_DEG_PER_S, KeyActivity, REPEAT_DELAY_S, REPEAT_EVERY_S, THROTTLE_STEP, Throttles,
     altitude_modifiers, altitude_modifiers_here, is_mac_platform, platform_is_mac, throttle_step,
 };
 
+use self::auto_descent::Descending;
 use self::clicks::Clicks;
 use self::minecraft::{MinecraftKeys, limit_cruise, speed_up_climb};
 use self::target::{Destination, TargetWorld};
@@ -164,6 +167,7 @@ impl Plugin for FlightInputPlugin {
             .init_resource::<FlightIntent>()
             .init_resource::<Throttles>()
             .init_resource::<ThrottleLimits>()
+            .init_resource::<AutoDescent>()
             .init_resource::<ControlScheme>()
             .init_resource::<MouseGrab>()
             .add_systems(
@@ -257,6 +261,8 @@ struct InputState {
     gestures: Gestures,
     clicks: Clicks,
     destination: Option<Destination>,
+    /// The descent that flies itself, between frames.
+    descending: Descending,
     /// Whether the flight keys went to a focused copyable message last frame.
     keys_were_in_text: bool,
     /// The Minecraft keys' sprint and double tap.
@@ -332,6 +338,8 @@ struct Asked {
     climb_held: f32,
     /// Where to pick a flight to a place, if anywhere.
     pick_at: Option<Vec2>,
+    /// The climb multiple of the descent that flies itself ([`AutoDescent`]), over the keys'.
+    descent: Option<f32>,
 }
 
 /// What decides which keys and drags steer, and whether a nymph is steered.
@@ -354,7 +362,7 @@ fn gather_intent(
     mut throttles: ResMut<Throttles>,
     limits: Res<ThrottleLimits>,
     (scheme, grab, dive): Steering,
-    mut output: ResMut<FlightIntent>,
+    (mut auto_descent, mut output): (ResMut<AutoDescent>, ResMut<FlightIntent>),
 ) {
     let no_keys = ButtonInput::<KeyCode>::default();
     let frame = read_frame(
@@ -369,7 +377,8 @@ fn gather_intent(
     );
     let mut asked = decide_intent(&mut state, &frame, *throttles, *limits);
     // Under the water there is no flight to a place: what is on screen lies in the murk.
-    if dive.is_some_and(|d| d.holds_navigation()) {
+    let in_water = dive.is_some_and(|d| d.holds_navigation());
+    if in_water {
         state.destination = None;
         asked.pick_at = None;
     }
@@ -382,7 +391,13 @@ fn gather_intent(
             asked.throttles.stop();
         }
     }
-    let (next, mut intent) = finish_intent(asked, &frame, state.destination.is_some(), *limits);
+    let drop_m = target_world.drop_m(frame.view).filter(|_| !in_water);
+    let to_place = state.destination.is_some();
+    let descent = state
+        .descending
+        .step(*auto_descent, &frame, &mut asked, drop_m, to_place);
+    auto_descent.set_if_neq(descent);
+    let (next, mut intent) = finish_intent(asked, &frame, to_place, *limits);
     if *throttles != next {
         *throttles = next;
     }
@@ -640,6 +655,7 @@ fn decide_intent(
         pick_at: (can_target && !interrupted)
             .then(|| f.touch.double_tap.or(f.double_click))
             .flatten(),
+        descent: None,
     }
 }
 
@@ -658,6 +674,7 @@ fn finish_intent(
         scroll_lines,
         leave,
         climb_held,
+        descent,
         ..
     } = asked;
     if f.minecraft {
@@ -672,6 +689,9 @@ fn finish_intent(
         // The axes carry the throttles as stopped and limited this frame.
         held.move_local.y = next.climb();
         held.move_local.z = -next.cruise();
+    }
+    if let Some(multiple) = descent {
+        held.move_local.y = multiple;
     }
     let (movement, dt_s) = combine_movement(held, travel_s, f.dt_s);
     (
