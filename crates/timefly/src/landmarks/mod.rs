@@ -378,9 +378,13 @@ pub struct BaskingRock {
 #[derive(Component, Debug)]
 pub struct BaskingRocks(pub Vec<BaskingRock>);
 
-/// The rocks round the dug lakes of a park.
-fn basking_rocks(params: &timefly_core::landmarks::params::modern::Park) -> Vec<BaskingRock> {
-    pools::dug(params)
+/// The rocks round the dug lakes of a park drawn in full; `None` where there are none.
+fn basking_rocks(params: &Params, lod: Lod) -> Option<BaskingRocks> {
+    let Params::Park(stage) = params else {
+        return None;
+    };
+    let rocks: Vec<BaskingRock> = pools::dug(stage)
+        .filter(|_| lod == Lod::Full)
         .flat_map(|(outline, _)| pools::rocks(outline))
         .map(|rock| BaskingRock {
             top: Vec3::new(rock.at.x, park::rock_top_y(&rock), rock.at.y),
@@ -388,7 +392,8 @@ fn basking_rocks(params: &timefly_core::landmarks::params::modern::Park) -> Vec<
             toward: rock.toward,
             seed: rock.seed,
         })
-        .collect()
+        .collect();
+    (!rocks.is_empty()).then_some(BaskingRocks(rocks))
 }
 
 fn animate_eye(time: Res<Time<Virtual>>, mut moving: Query<(&EyePart, &mut Transform)>) {
@@ -693,13 +698,8 @@ fn sync(
                 {
                     commands.entity(e).insert(trees);
                 }
-                if lod == Lod::Full
-                    && let Params::Park(park_params) = &p.stage.params
-                {
-                    let rocks = basking_rocks(park_params);
-                    if !rocks.is_empty() {
-                        commands.entity(e).insert(BaskingRocks(rocks));
-                    }
+                if let Some(rocks) = basking_rocks(&p.stage.params, lod) {
+                    commands.entity(e).insert(rocks);
                 }
                 spawn_meshes(
                     &mut commands,
