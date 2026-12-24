@@ -12,7 +12,7 @@
 //! | binding | resource |
 //! |---|---|
 //! | 100 (D P) | read-only storage buffer: [`TerrainParams`] then [`PatchInstance`]s, indexed by `MeshTag` |
-//! | 101, 102 (D P) | inner and apron heights, `R32Float`, read with `textureLoad`; mips 1 and up hold river floors ([`height_image`]) |
+//! | 101, 102 (D P) | inner heights with what shapes their rivers' banks, `Rgba32Float`, and apron heights, `R32Float`, read with `textureLoad`; mips 1 and up hold river floors ([`banked_height_image`], [`height_image`]) |
 //! | 103, 104 (P) | inner and apron surface codes, `Rgba8Unorm` ([`surface_image`]), `textureLoad` |
 //! | 105 (P) | the palette, `Rgba8UnormSrgb` ([`palette_texels`]: ground, canopy, rock per era and biome) |
 //! | 106 (D P) | uniform [`TerrainLook`]: the painterly light (shadow hue, ramp, brush, snowline latitude, snow shading), the region frame and wind (planet position, dunes) and the region sun's direction (the dune tilt bound) |
@@ -69,6 +69,7 @@ use timefly_core::region::biome::{
 use timefly_core::region::frame::{EARTH_RADIUS_M, RegionFrame};
 use timefly_core::region::grid::{Field, RegionGrid};
 use timefly_core::region::wind::wind_axis;
+use timefly_core::terrain::river_bank::BankTap;
 use timefly_core::terrain::river_floor::river_floor_levels;
 use timefly_core::terrain::{BLEND_APRON_TEXELS, LodSettings, Patch};
 pub use timefly_core::vegetation::place::{DUNE_SLOPE, SAND_SEA_SCALE_M};
@@ -108,6 +109,9 @@ pub const WAVES_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3
 /// `stream.wesl`: running water up close (`crate::water::stream`), imported as
 /// `package::stream` by the water's shader and the scatter's.
 pub const STREAM_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e53");
+/// `surf.wesl`: the surf at the water's edge up close, imported as `package::surf` by the
+/// water's shader.
+pub const SURF_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e54");
 
 /// How strongly shadowed light takes the sky's cool, era-tinted hue (0 = not at all).
 pub const SHADOW_HUE_STRENGTH: f32 = 0.30;
@@ -952,20 +956,48 @@ pub(super) fn write_patch_slots(slots: &mut [u8], instances: &[PatchInstance], p
 /// them, and nothing samples this texture with a filter. Render-world only: the CPU copy stays
 /// in the region grid.
 pub fn height_image(field: &Field) -> Image {
+    texel_image(field, TextureFormat::R32Float, |i| [field.elevation_m()[i]])
+}
+
+/// The bytes of a texel of [`banked_height_image`].
+pub const BANKED_HEIGHT_TEXEL_BYTES: usize = 16;
+
+/// The inner field's heights as [`height_image`]'s, each with what the ground beside a river is
+/// shaped from ([`BankTap`]): `Rgba32Float`, `[height, water level, half-width, centreline
+/// offset]`. The heights carry it, rather than the ground reading the water's texture, so that
+/// the banks change in the very frame the heights do ([`super::begin_replace`]) and WebGL2's
+/// textures suffice. The mips' floors stand in the first channel.
+pub fn banked_height_image(field: &Field) -> Image {
+    texel_image(field, TextureFormat::Rgba32Float, |i| {
+        let tap = BankTap::of(field, i);
+        [tap.h_m, tap.level_m, tap.half_width_m, tap.offset_m]
+    })
+}
+
+/// A texture of a field's texels and its river floors ([`height_image`]).
+fn texel_image<const N: usize>(
+    field: &Field,
+    format: TextureFormat,
+    texel: impl Fn(usize) -> [f32; N],
+) -> Image {
     let levels = river_floor_levels(field);
     // One allocation of exactly the texture's size (ruling R13-3): a clone grown by the mips and
     // then copied left ~15 MB of oddly sized blocks per field, which macOS keeps resident, so
     // every region entered crept the footprint by about 5.5 MiB (`tests/height_image_alloc.rs`).
     let texels = field.elevation_m().len() + levels.iter().map(Vec::len).sum::<usize>();
-    let mut bytes: Vec<u8> = Vec::with_capacity(texels * size_of::<f32>());
-    bytes.extend_from_slice(bytemuck::cast_slice(field.elevation_m()));
-    for level in &levels {
-        bytes.extend_from_slice(bytemuck::cast_slice(level));
+    let mut bytes: Vec<u8> = Vec::with_capacity(texels * N * size_of::<f32>());
+    for i in 0..field.elevation_m().len() {
+        bytes.extend_from_slice(bytemuck::cast_slice(&texel(i)));
+    }
+    for floor in levels.iter().flatten() {
+        let mut texel = [0.0f32; N];
+        texel[0] = *floor;
+        bytes.extend_from_slice(bytemuck::cast_slice(&texel));
     }
     let mut image = Image::new_uninit(
         field_extent(field),
         TextureDimension::D2,
-        TextureFormat::R32Float,
+        format,
         RenderAssetUsages::RENDER_WORLD,
     );
     image.data = Some(bytes);
@@ -1633,7 +1665,8 @@ pub fn no_rail_cuts() -> ShaderBuffer {
 /// asset root. `terrain_cdlod.wesl` registers as the WESL module `package::terrain_cdlod`,
 /// `noise.wesl` as `package::noise` (`import package::noise::gradient_noise3;`) and
 /// `snowline.wesl` as `package::snowline`, `planet.wesl` as `package::planet`, `waves.wesl`
-/// as `package::waves`, `stream.wesl` as `package::stream` and `bed.wesl` as `package::bed`.
+/// as `package::waves`, `stream.wesl` as `package::stream`, `surf.wesl` as `package::surf` and
+/// `bed.wesl` as `package::bed`.
 pub fn add_terrain_shaders(shaders: &mut Assets<Shader>) {
     add_noise_shader(shaders);
     crate::scene::add_daylight_shader(shaders);
@@ -1661,6 +1694,10 @@ pub fn add_terrain_shaders(shaders: &mut Assets<Shader>) {
         include_str!("../../assets/shaders/stream.wesl"),
         "embedded://timefly/stream.wesl",
     );
+    let surf = Shader::from_wesl(
+        include_str!("../../assets/shaders/surf.wesl"),
+        "embedded://timefly/surf.wesl",
+    );
     let cdlod = Shader::from_wesl(
         include_str!("../../assets/shaders/terrain_cdlod.wesl"),
         "embedded://timefly/terrain_cdlod.wesl",
@@ -1682,6 +1719,7 @@ pub fn add_terrain_shaders(shaders: &mut Assets<Shader>) {
     let _ = shaders.insert(SNOWLINE_SHADER.id(), snowline);
     let _ = shaders.insert(WAVES_SHADER.id(), waves);
     let _ = shaders.insert(STREAM_SHADER.id(), stream);
+    let _ = shaders.insert(SURF_SHADER.id(), surf);
     let _ = shaders.insert(TERRAIN_CDLOD_SHADER.id(), cdlod);
     let _ = shaders.insert(TERRAIN_TABLE_SHADER.id(), table);
     let _ = shaders.insert(TERRAIN_SHADER.id(), terrain);

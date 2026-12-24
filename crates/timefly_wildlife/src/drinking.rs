@@ -11,9 +11,18 @@ pub const BASE: usize = modern::BASE + modern::ALL.len();
 pub struct Site {
     pub at: DVec3,
     pub yaw: f32,
+    /// How far (rad) it leans down the bank it stands on.
+    pub lean: f32,
+    /// How far (rad) its neck or trunk turns from the model's own dip.
     pub angle: f32,
     pub model: usize,
 }
+
+/// The steepest bank (rad) an animal goes down to drink: a river's own
+/// ([`timefly_core::terrain::river_bank::BANK_SLOPE`]) and a little more.
+const MAX_LEAN: f32 = 0.23;
+/// How far (m) a foot may stand off the plane of the four.
+const FOOT_SLACK_M: f32 = 0.085;
 
 struct Drinker {
     pivot: Vec3,
@@ -40,15 +49,18 @@ impl Drinker {
             _ => unreachable!(),
         }
     }
-    // Rotation at which the bottom of the muzzle just breaks the surface.
-    fn dip(&self, drop: f32) -> Option<(f32, f64)> {
+    // Rotation at which the bottom of the muzzle just breaks the surface, of an animal
+    // leaning down its bank.
+    fn dip(&self, drop: f32, lean: f32) -> Option<(f32, f64)> {
         let arm = Vec3::X * self.reach - self.pivot;
-        let target = -self.pivot.y - drop - 0.012;
-        let angle = (target / arm.length()).asin() - arm.y.atan2(arm.x);
+        let pivot = Quat::from_rotation_z(-lean) * self.pivot;
+        let target = -pivot.y - drop - 0.012;
+        let turn = (target / arm.length()).asin() - arm.y.atan2(arm.x);
+        let angle = turn + lean;
         if !angle.is_finite() || angle.abs() > 0.19 {
             return None;
         }
-        let tip = self.pivot + Quat::from_rotation_z(angle) * arm;
+        let tip = pivot + Quat::from_rotation_z(turn) * arm;
         Some((angle, f64::from(tip.x)))
     }
 }
@@ -116,25 +128,40 @@ pub fn find(
                 let pos = land
                     - axis
                         * (f64::from(drinker.reach) - if animal == Elephant { 0.85 } else { 0.39 });
-                let Some(h) = dry(pos) else { continue };
+                if dry(pos).is_none() {
+                    continue;
+                }
                 if cleared(pos.x, pos.y)
                     || clearance(pos, axis, modern::BASE + animal as usize, trees) < 1.6
                 {
                     continue;
                 }
+                // The plane its feet stand on: its height at `pos` and its fall a metre.
+                let pair = |x: f64| {
+                    let mid = pos + axis * x;
+                    (ground(mid - axis.perp() * width) + ground(mid + axis.perp() * width)) * 0.5
+                };
+                let (rear, front) = (pair(-length), pair(length));
+                let h = (rear + front) * 0.5;
+                let fall = (rear - front) / (2. * length) as f32;
+                let lean = fall.atan();
+                if !(-0.05..=MAX_LEAN).contains(&lean) {
+                    continue;
+                }
                 let feet_ok = [-length, length].into_iter().all(|x| {
                     [-width, width].into_iter().all(|z| {
                         let foot = pos + axis * x + axis.perp() * z;
-                        [foot, foot + axis * radius, foot - axis * radius]
-                            .into_iter()
-                            .all(|q| dry(q).is_some_and(|y| (y - h).abs() < 0.085))
+                        [-radius, 0., radius].into_iter().all(|r| {
+                            let plane = h - fall * (x + r) as f32;
+                            dry(foot + axis * r).is_some_and(|y| (y - plane).abs() < FOOT_SLACK_M)
+                        })
                     })
                 });
                 if !feet_ok {
                     continue;
                 }
                 let level = water(waterward).level_m;
-                let Some((angle, reach)) = drinker.dip(h - level) else {
+                let Some((angle, reach)) = drinker.dip(h - level, lean) else {
                     continue;
                 };
                 let tip = pos + axis * reach;
@@ -145,6 +172,7 @@ pub fn find(
                 return Some(Site {
                     at: DVec3::new(pos.x, h as f64, pos.y),
                     yaw: (-axis.y).atan2(axis.x) as f32,
+                    lean,
                     angle,
                     model: drinker.model,
                 });
@@ -168,7 +196,15 @@ mod tests {
                 let d = Drinker::new(animal);
                 let tip =
                     d.pivot + Quat::from_rotation_z(site.angle) * (Vec3::X * d.reach - d.pivot);
-                let world = site.at + (Quat::from_rotation_y(site.yaw) * tip).as_dvec3();
+                let stands = Quat::from_rotation_y(site.yaw) * Quat::from_rotation_z(-site.lean);
+                let world = site.at + (stands * tip).as_dvec3();
+                // Its feet stand on the bank it leans down.
+                for x in [-d.stance[0], d.stance[0]] {
+                    let foot = site.at + (stands * Vec3::X * x as f32).as_dvec3();
+                    let ground = drawn_ground_m(&v.grid, &v.settings, foot.x, foot.z, 0);
+                    assert!((foot.y - f64::from(ground)).abs() < 0.1);
+                }
+                assert_eq!(river, site.lean > 0.05, "{}", site.lean);
                 let w = blended_water(&v.grid, world.x, world.z);
                 assert!(freshwater(w));
                 assert!((world.y - f64::from(w.level_m)).abs() < 0.02);

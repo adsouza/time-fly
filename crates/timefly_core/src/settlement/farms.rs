@@ -5,12 +5,21 @@ use crate::deep_time::{YearCe, YearsBp};
 use crate::{
     ranges::{self, Area},
     spatial::blended_byte,
-    terrain::{blended_height_m, blended_surface_m},
+    terrain::{
+        blended_height_m, blended_surface_m, blended_water, river_bank::on_bank, river_taps_near,
+    },
 };
 
 use std::sync::LazyLock;
 
 pub const YARD_M: f64 = 34.;
+
+/// Whether region-local `(x, z)` is under water or on a river's bare bank, where nothing is
+/// built, tilled or driven over.
+fn waterside(grid: &RegionGrid, x: f64, z: f64) -> bool {
+    blended_surface_m(grid, x, z) > blended_height_m(grid, x, z) + 0.05
+        || (river_taps_near(grid, x, z) && on_bank(&blended_water(grid, x, z), 1.0))
+}
 
 /// Animals a farm keeps in its stockyard.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize)]
@@ -287,7 +296,7 @@ impl FarmGround<'_> {
                 let h = blended_height_m(grid, x, z);
                 if grid.volcanic_at(x, z).excluded()
                     || h < 1.5
-                    || blended_surface_m(grid, x, z) > h + 0.05
+                    || waterside(grid, x, z)
                     || blended_byte(grid, x, z, |f, i| f.surface()[i][2]) > 0.1
                 {
                     return None;
@@ -295,8 +304,7 @@ impl FarmGround<'_> {
                 heights = [heights[0].min(h), heights[1].max(h)];
                 if u > YARD_M && v != 0. {
                     let (x, z) = (x + s * v * 90., z + c * v * 90.);
-                    let level = blended_surface_m(grid, x, z);
-                    water |= level > 0.01 && level > blended_height_m(grid, x, z) + 0.05;
+                    water |= blended_surface_m(grid, x, z) > 0.01 && waterside(grid, x, z);
                 }
             }
         }
@@ -309,9 +317,9 @@ impl FarmGround<'_> {
         let steps = (run / PATH_PROBE_M).ceil() as usize;
         (1..steps).all(|k| {
             let at = Self::at(edge, yaw, run * k as f64 / steps as f64, 0.);
-            self.carry.point(self.basis, at).is_some_and(|(x, z)| {
-                blended_surface_m(self.grid, x, z) <= blended_height_m(self.grid, x, z) + 0.05
-            })
+            self.carry
+                .point(self.basis, at)
+                .is_some_and(|(x, z)| !waterside(self.grid, x, z))
         })
     }
 
@@ -445,7 +453,7 @@ fn tracks(
             let h = blended_height_m(grid, x, z);
             if grid.volcanic_at(x, z).excluded()
                 || h < 1.5
-                || blended_surface_m(grid, x, z) > h + 0.05
+                || waterside(grid, x, z)
                 || last.is_some_and(|l: f32| (h - l).abs() > TRACK_MAX_GRADE * (next - u) as f32)
             {
                 break;
@@ -529,7 +537,7 @@ fn farmyard(
             .chain([b.footprint.centre])
         {
             let (x, z) = carry.point(basis, p)?;
-            if blended_surface_m(grid, x, z) > blended_height_m(grid, x, z) + 0.05 {
+            if waterside(grid, x, z) {
                 return None;
             }
         }

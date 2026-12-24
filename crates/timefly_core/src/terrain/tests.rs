@@ -675,14 +675,20 @@ fn blended_water_mirrors_blended_height() {
         let (es, ns) = (texels_of(f, east), texels_of(f, north));
         let river: Vec<_> = (0..offsets.len())
             .map(|i| {
-                let o = if river { offsets[i] } else { 0.0 };
+                // As far as a generated river's texels reach: an f16 holds no 150 km.
+                let o = if river {
+                    offsets[i].clamp(-30_000.0, 30_000.0)
+                } else {
+                    0.0
+                };
                 let ribbon = if river { 11.0 - o.abs() } else { 1000.0 };
                 encode_river(ribbon, es[i], ns[i], o)
             })
             .collect();
         f.river_mut().copy_from_slice(&river);
     }
-    // A grid whose heights are each quantity: blended_water must match blended_height_m on it.
+    // A grid whose heights are each quantity: blended_water must match
+    // `blended_height_m` without the river's banks on it.
     let mirror = |pick: &dyn Fn(&Field, usize) -> f32| {
         let mut m = grid.clone();
         for f in [&mut m.inner, &mut m.apron] {
@@ -712,18 +718,12 @@ fn blended_water_mirrors_blended_height() {
         let w = blended_water(&grid, x, z);
         assert_eq!(
             w.level_m.to_bits(),
-            blended_height_m(&levels, x, z).to_bits(),
+            lit_height_m(&levels, x, z).to_bits(),
             "({x}, {z})"
         );
         assert_eq!(w.thickness_m, w.level_m - blended_height_m(&grid, x, z));
-        assert_eq!(
-            w.flow[0].to_bits(),
-            blended_height_m(&easts, x, z).to_bits()
-        );
-        assert_eq!(
-            w.flow[1].to_bits(),
-            blended_height_m(&norths, x, z).to_bits()
-        );
+        assert_eq!(w.flow[0].to_bits(), lit_height_m(&easts, x, z).to_bits());
+        assert_eq!(w.flow[1].to_bits(), lit_height_m(&norths, x, z).to_bits());
         assert_eq!(
             blended_surface_m(&grid, x, z),
             blended_height_m(&grid, x, z).max(w.level_m)

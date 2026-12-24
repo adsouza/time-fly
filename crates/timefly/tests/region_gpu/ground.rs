@@ -1,5 +1,6 @@
 use super::morph::{
-    MORPH_ORIGINS, MorphRig, cdlod_wgsl, morph_grid, r32_texture, render_origin, rough_field, ulp,
+    MORPH_ORIGINS, MorphRig, cdlod_wgsl, height_textures, morph_grid, render_origin, rough_field,
+    ulp,
 };
 use super::noise::NOISE;
 use super::*;
@@ -730,7 +731,9 @@ pub(super) fn gorge_grid() -> (RegionGrid, Vec<(usize, usize)>) {
 #[test]
 #[ignore = "needs a GPU adapter; run with --ignored"]
 fn wesl_river_floors_match_rust() {
+    use timefly_core::terrain::detail::FINEST_QUAD_M;
     use timefly_core::terrain::drawn_ground::vertex_ground_m;
+    use timefly_core::terrain::quad_height_m;
     use timefly_core::terrain::river_floor::river_floor_m;
     let (grid, river) = gorge_grid();
     let settings = LodSettings::region();
@@ -810,7 +813,8 @@ fn wesl_river_floors_match_rust() {
         );
         worst = worst.max(d);
         // The fragment paints by the height before the lowering: the drop is exactly it.
-        let h = blended_height_m(&grid, x, z);
+        let lod_quad = FINEST_QUAD_M * (1u32 << patch.lod) as f32;
+        let h = quad_height_m(&grid, x, z, lod_quad);
         let want_drop = h - h.min(river_floor_m(&grid.inner, &settings, cell, patch.lod));
         assert!(
             (drop - want_drop).abs() <= 1e-4f32.max(2.0 * ulp(h)),
@@ -856,7 +860,7 @@ fn wesl_river_floors_match_rust() {
         if !unblended(x, z) {
             continue;
         }
-        let h = blended_height_m(&grid, x, z);
+        let h = quad_height_m(&grid, x, z, FINEST_QUAD_M * step as f32 * (1.0 + *k));
         let own = h.min(river_floor_m(&grid.inner, &settings, cell, patch.lod));
         let slid = [cell[0] - odd[0] * step, cell[1] - odd[1] * step];
         let next = h.min(river_floor_m(&grid.inner, &settings, slid, patch.lod + 1));
@@ -986,8 +990,7 @@ fn wesl_normal_matches_rust() {
         compilation_options: Default::default(),
         cache: None,
     });
-    let inner = r32_texture(&device, &queue, &grid.inner);
-    let apron = r32_texture(&device, &queue, &grid.apron);
+    let [inner, apron] = height_textures(&device, &queue, &grid);
     let storage = |label, data: &[u8]| {
         device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some(label),

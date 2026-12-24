@@ -867,7 +867,8 @@ impl Shore<'_, '_> {
         let (radius, tolerance) = match kind {
             Dodo => (0.46, 0.064),
             Tortoise => (0.62, 0.086),
-            Turtle => (0.16, 0.023),
+            // As steep as a river's bank (`BANK_SLOPE`): it lies pressed into the sand.
+            Turtle => (0.16, 0.036),
             _ => (0.31, 0.049),
         };
         if self

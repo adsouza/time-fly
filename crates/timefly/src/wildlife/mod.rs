@@ -99,6 +99,8 @@ struct Surveyed;
 pub(super) struct Pose {
     at: DVec3,
     yaw: f32,
+    /// How far (rad) it leans down the bank it drinks from.
+    lean: f32,
     scale: f32,
     phase: f32,
     motion: Motion,
@@ -369,6 +371,7 @@ fn populate(
                     at,
                     yaw,
                     seed,
+                    lean,
                     angle,
                 } => spawn_parts(
                     &mut commands,
@@ -379,7 +382,7 @@ fn populate(
                     yaw,
                     1.,
                     seed,
-                    angle,
+                    [lean, angle],
                 ),
             }
         }
@@ -455,7 +458,7 @@ fn spawn(
         yaw,
         scale,
         seed,
-        0.,
+        [0.; 2],
     );
 }
 /// What seeing the model `kind` counts as.
@@ -489,7 +492,7 @@ fn spawn_parts(
     yaw: f32,
     scale: f32,
     seed: u32,
-    dip: f32,
+    [lean, dip]: [f32; 2],
 ) {
     let watcher = Attention::new(parts, at, yaw, scale, voices::of_kind(kind))
         .map(|a| commands.spawn((ChildOf(parent), a)).id());
@@ -534,6 +537,7 @@ fn spawn_parts(
             Pose {
                 at,
                 yaw,
+                lean,
                 scale,
                 phase: (seed % 631) as f32 * 0.01 + (scale - 1.) * 5.,
                 attention: if matches!(
@@ -579,7 +583,7 @@ fn animate(
     let origin = origin.as_deref().copied().unwrap_or_default();
     for (pose, mut transform) in &mut parts {
         let mut t = Transform::from_translation(origin.to_render(pose.at))
-            .with_rotation(Quat::from_rotation_y(pose.yaw))
+            .with_rotation(Quat::from_rotation_y(pose.yaw) * Quat::from_rotation_z(-pose.lean))
             .with_scale(Vec3::splat(pose.scale));
         let clock = time.elapsed_secs();
         let watch = pose.attention.and_then(|id| animals.get(id).ok());

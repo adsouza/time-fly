@@ -2624,10 +2624,13 @@ mod water {
                 field.water_level_m_mut()[k] = x.water_level_m;
                 field.river_mut()[k] = x.river;
             }
+            // An apron so fine that the blend toward it (which has no river banks) takes none of
+            // the cell.
+            let apron = Field::dry(2, 1e-6 * t, vec![0.0; 4], vec![[0; 4]; 4]);
             let grid = RegionGrid {
                 spec: *g.spec(),
-                inner: field.clone(),
-                apron: field,
+                inner: field,
+                apron,
                 boulders: Vec::new(),
             };
             blended_water(&grid, (u - j0 - 0.5) * t, (v - i0 - 0.5) * t)
