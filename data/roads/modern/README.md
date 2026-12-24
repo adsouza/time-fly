@@ -14,6 +14,14 @@ Map data © OpenStreetMap contributors, ODbL. Tiles are provided by OpenFreeMap 
 uv run tools/bakers/bake_metro_roads.py /tmp/timefly-metro-road-tiles
 ```
 
+## Old city centres
+
+[old-cities.json](old-cities.json) lists 955 places of 20,000 people or more in 1820, 1857 or 1900 ([cities.json](../../culture/cities/cities.json)) whose old middle no building survey covers. Each window is sized by the largest of its three populations at 150 people a hectare, with a quarter more on each side, and spans 2 to 10 km. The windows add 5,933 tiles in street packs 7660–8446 (46 MB). The game draws these streets today and also in the past, from 1800 on, where a city had been built by then.
+
+No buildings are surveyed there, so the game's own houses stand along the streets. Alleys, driveways, tracks, cycleways and footpaths run between buildings the game doesn't have, and kept its houses off their ground. The bake leaves them out of these tiles. The 69 cities marked `every_way` keep them: a World Heritage building survey is planned within 8 km. Signals, crossings and bus stops come from the infrastructure of Overture's `2026-11-18.0` base theme.
+
+A new group of building windows goes after the old cities in `MODEL_FILES`, so that it never renumbers their packs.
+
 ## Modern road frames
 
 The 6,857 TRD1 packs contain 218,830 independently compressed frames. The 24,570,604 clipped lines split into 27,292,375 short records for streaming. A frame without freeway profiles has a Zstandard payload beginning with `MR1`, a one-byte record count (1–128), then two tables in little-endian byte planes. The first table holds each road's u64 source ID, f64 width in metres and five bytes for surface, crossing, conjectural status, path flag and vertex count (2–32). The second holds pairs of i32 longitude and latitude deltas in ten-millionths of a degree. The first point in a frame is absolute. Deltas continue across records and reset at frame boundaries. All records cover 2026 up to the start of 2027. Dated historical packs retain their JSON payloads.

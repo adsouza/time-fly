@@ -37,6 +37,25 @@ EXTRA = [
     (37.78185, -122.40085),
 ]
 
+HERITAGE = sorted(
+    p.name for p in (PROJECT / "data/buildings/modern").glob("heritage-*.json")
+)
+# The middles of old cities, for their streets alone. No buildings are surveyed there, and the
+# ways between buildings would keep the game's own houses off: its packs hold only the streets,
+# unless the row says `every_way` (a building survey is planned there).
+OLD_CITIES = DATA / "old-cities.json"
+WAYS_BETWEEN_BUILDINGS = {
+    "service",
+    "path",
+    "track",
+    "footway",
+    "steps",
+    "cycleway",
+    "bridleway",
+    "raceway",
+}
+# The last heritage group whose packs come before the old cities'.
+OLD_CITIES_AFTER = "heritage-40.json"
 
 MODEL_FILES = (
     "models.json",
@@ -58,8 +77,40 @@ MODEL_FILES = (
     "mines-2.json",
     "yogini.json",
     # One file per group of World Heritage sites, so a new group never renumbers an older pack.
-    *(p.name for p in sorted((PROJECT / "data/buildings/modern").glob("heritage-*.json"))),
+    *(name for name in HERITAGE if name <= OLD_CITIES_AFTER),
+    # An absolute path stands for itself beside the building survey's names.
+    OLD_CITIES,
+    *(name for name in HERITAGE if name > OLD_CITIES_AFTER),
 )
+
+
+def _window_tiles(windows):
+    """The tiles that touch the squares `((lat, lon), half-width in metres)`."""
+
+    def tile(lat, lon):
+        return int((lon + 180) / 360 * 16384), int(
+            (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * 16384
+        )
+
+    result = set()
+    for (lat, lon), margin in windows:
+        dy = math.degrees(margin / 6371000)
+        dx = dy / math.cos(math.radians(lat))
+        a, b = tile(lat + dy, lon - dx)
+        c, d = tile(lat - dy, lon + dx)
+        result.update((x, y) for x in range(a, c + 1) for y in range(b, d + 1))
+    return result
+
+
+@cache
+def _streets_only():
+    """The tiles the old cities bring that hold only their streets."""
+    before = MODEL_FILES[: MODEL_FILES.index(OLD_CITIES)]
+    rows = json.loads(OLD_CITIES.read_bytes())
+    every_way = _window_tiles(
+        (r["center"], r["half_width_m"]) for r in rows if r.get("every_way")
+    )
+    return set(_tiles((OLD_CITIES,))) - set(_tiles(before)) - every_way
 
 
 def _tiles(model_files=MODEL_FILES):
@@ -71,12 +122,6 @@ def _tiles(model_files=MODEL_FILES):
         c[k] for m in metros for c in m["centres"] for k in ("target", "eye", "core")
     ] + EXTRA
 
-    def tile(lat, lon):
-        return int((lon + 180) / 360 * 16384), int(
-            (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * 16384
-        )
-
-    result = set()
     districts = json.loads(
         (PROJECT / "data/buildings/modern/districts.json").read_bytes()
     )
@@ -87,13 +132,7 @@ def _tiles(model_files=MODEL_FILES):
     for filename in model_files:
         models = json.loads((PROJECT / "data/buildings/modern" / filename).read_bytes())
         windows.extend((m["center"], m["half_width_m"]) for m in models)
-    for (lat, lon), margin in windows:
-        dy = math.degrees(margin / 6371000)
-        dx = dy / math.cos(math.radians(lat))
-        a, b = tile(lat + dy, lon - dx)
-        c, d = tile(lat - dy, lon + dx)
-        result.update((x, y) for x in range(a, c + 1) for y in range(b, d + 1))
-    return sorted(result)
+    return sorted(_window_tiles(windows))
 
 
 def _groups():
@@ -234,6 +273,8 @@ def _bake_group(directory, coords, output, pins, repin=False):
                     "busway",
                     "raceway",
                 }:
+                    continue
+                if kind in WAYS_BETWEEN_BUILDINGS and (x, y) in _streets_only():
                     continue
                 tags = dict(props)
                 if props.get("brunnel") in ("bridge", "tunnel", "ford"):

@@ -82,7 +82,7 @@ def _nearby_street(index, lon, lat, *, path=False):
 def test_shipped_district_roads_and_coverage():
     pins = json.loads((DATA / "tiles.json").read_bytes())
     tiles = {(x, y) for x, y, _ in pins}
-    assert len(tiles) == len(pins) == 51_949
+    assert len(tiles) == len(pins) == 57_882
     assert (DATA / "coverage.bin").read_bytes() == b"".join(
         struct.pack("<I", x << 16 | y) for x, y in sorted(tiles)
     )
@@ -109,6 +109,7 @@ def test_shipped_district_roads_and_coverage():
     models += json.loads((tables / "yogini.json").read_bytes())
     for path in sorted(tables.glob("heritage-*.json")):
         models += json.loads(path.read_bytes())
+    models += json.loads((DATA / "old-cities.json").read_bytes())
     for district in districts + models:
         lat, lon = district["center"]
         dy = math.degrees(district["half_width_m"] / 6371000)
