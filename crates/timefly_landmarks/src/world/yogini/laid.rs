@@ -197,6 +197,7 @@ pub fn hold(s: &mut Site, r: [f32; 2], arc: [f32; 2], y: [f32; 2]) {
         let a = arc[0] + half * (2 * i + 1) as f32;
         let mid = Vec2::from_angle(a) * (r[0] + r[1]) / 2.;
         s.m.colliders.push(crate::models::Collider {
+            shell: None,
             yaw: -a,
             centre: point(mid, (y[0] + y[1]) / 2.),
             half: Vec3::new(r[1] - r[0], y[1] - y[0], 2. * r[1] * half.tan()) / 2.,

@@ -240,6 +240,7 @@ fn a_steel_bridge_stands_on_painted_legs_and_struts() {
     let towers: Vec<Collider> = steel_tower_boxes(&br, x)
         .into_iter()
         .map(|(lo, hi)| Collider {
+            shell: None,
             yaw: 0.,
             centre: (lo + hi) / 2.0,
             half: (hi - lo) / 2.0,

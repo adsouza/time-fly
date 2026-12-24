@@ -67,8 +67,8 @@ fn the_shells_stay_solid() {
         assert!(volume(&m) > 0.0, "{year}");
         for (what, q) in [
             ("drum over the north arch", p(cx, 29.0, az + 16.4)),
-            ("inner dome's crown", p(cx, 65.2, az)),
-            ("inner dome's haunch", p(cx + 10.0, 62.6, az)),
+            ("inner dome's crown", p(cx, 64.95, az)),
+            ("inner dome's haunch", p(cx + 10.0, 61.9, az)),
             ("nave vault's crown", p(-50.0, 29.2, az)),
             ("nave's north wall", p(-50.0, 10.0, az + 18.2)),
             ("west wall beside the door", p(-82.9, 6.0, az + 6.0)),

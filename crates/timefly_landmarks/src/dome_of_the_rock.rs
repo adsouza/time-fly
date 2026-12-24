@@ -13,7 +13,7 @@ use super::castles::{Colour, segment};
 use super::doors::{BRONZE, Door};
 use super::historic_sanctuaries::sides;
 use super::models::{Lod, Model};
-use super::parts::{hollow_dome, lathe, prism, shell_collide, shell_seg};
+use super::parts::{hollow_dome, lathe, prism, shell_collide, shell_collide_round, shell_seg};
 use crate::prelude::*;
 
 /// Floor clearance above `GROUND_TOP_M` (0.55 m) and the shared Haram terrace paving.
@@ -520,12 +520,13 @@ fn add_drum_and_dome(m: &mut Model, ext_upper: Colour, dome_c: Colour, lod: Lod)
         let a = i as f32 * TAU / 16.0;
         let b = (i + 1) as f32 * TAU / 16.0;
         let wt = 0.5 * (a + b);
-        shell_collide(
+        shell_collide_round(
             m,
             Vec2::ZERO,
             [a, b],
             (r_in, r_out, 13.0),
             (r_in, r_out, 21.8),
+            TAU / drum_segs as f32,
         );
         for rad in [12.28_f32, 10.52] {
             let wp = Vec2::from_angle(wt) * rad;
@@ -627,17 +628,7 @@ mod tests {
     use crate::models::Collider;
 
     fn collider_hits(colliders: &[Collider], p: Vec3, radius: f32) -> bool {
-        colliders.iter().any(|c| {
-            let d = p - c.centre;
-            let (sin, cos) = (-c.yaw).sin_cos();
-            let u = Vec2::new(cos, sin);
-            let v = Vec2::new(-sin, cos);
-            let d2 = Vec2::new(d.x, d.z);
-            let dx = (d2.dot(u).abs() - c.half.x).max(0.0);
-            let dy = (d.y.abs() - c.half.y).max(0.0);
-            let dz = (d2.dot(v).abs() - c.half.z).max(0.0);
-            dx * dx + dy * dy + dz * dz < radius * radius
-        })
+        colliders.iter().any(|c| c.hits(p, radius))
     }
 
     fn volume(m: &Model) -> f32 {
@@ -722,7 +713,7 @@ mod tests {
             }
             // Foundation Stone, diagonal outer wall, and dome shell must collide.
             assert!(collider_hits(&m.colliders, Vec3::new(0.0, 1.5, 0.0), 0.1));
-            assert!(collider_hits(&m.colliders, Vec3::new(18.0, 4.0, 18.0), 0.1));
+            assert!(collider_hits(&m.colliders, Vec3::new(16.7, 4.0, 16.7), 0.1));
             assert!(collider_hits(&m.colliders, Vec3::new(10.5, 25.0, 0.0), 0.1));
         }
     }

@@ -302,16 +302,7 @@ fn tribune(m: &mut Model, d: Vec2) {
                 j == 0,
                 false,
             );
-            for t in 0..3 {
-                let at = |t: f32| {
-                    (
-                        r0 + (r1 - r0) * t - 0.4,
-                        r0 + (r1 - r0) * t,
-                        y0 + (y1 - y0) * t,
-                    )
-                };
-                shell_collide(m, c, [a, b], at(t as f32 / 3.0), at((t + 1) as f32 / 3.0));
-            }
+            shell_collide(m, c, [a, b], lo, hi);
         }
     }
 }
@@ -342,20 +333,7 @@ fn dome(m: &mut Model, painted: bool) {
                 j == 0,
                 j == 3,
             );
-            // Short boxes up each sail keep the colliders close to its slope.
-            let steps = 4;
-            for k in 0..steps {
-                let t0 = k as f32 / steps as f32;
-                let t1 = (k + 1) as f32 / steps as f32;
-                // Across each flat sail the shell stands at its apothem, not its corners' radius.
-                let flat = (PI / 8.0).cos();
-                let at = |t: f32| {
-                    let r = r0 + (r1 - r0) * t;
-                    let r_in = (r - DOME_THICK_M).max(0.5);
-                    (r_in * flat, r * flat, y0 + (y1 - y0) * t)
-                };
-                shell_collide(m, c, [a, b], at(t0), at(t1));
-            }
+            shell_collide(m, c, [a, b], lo, hi);
         }
     }
 }
