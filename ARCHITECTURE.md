@@ -960,6 +960,9 @@ credits. Benches, headless tools and capture tours never open the audio device
 (`audio::plays_sound`). On the web `web_startup.js` resumes the audio context at the first
 click or key press, as browsers require; it finds the context through the Web Audio
 prototype, since the generated loader keeps its own copy of the `AudioContext` constructor.
+The browser's sound is made on the page's main thread, which a long frame holds up, and more so with
+WebGL, so `web_startup.js` also queues it (`installAudioQueue`): 0.1 to 0.35 s ahead, as long as the
+latest hold-ups were, with no two blocks at once.
 A sound file that fails to load for a passing reason (a 503 from Pages) is asked for again
 (`audio::retry`), and the ambience fades in over 6 s when its first bed starts.
 
