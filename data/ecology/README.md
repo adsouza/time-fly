@@ -55,8 +55,8 @@ A spot is in a range when any of its boxes holds it.
   (`name`, `lat`, `lon`, optional `note`), each inside the `penguin` range. When the range is active,
   a large group gathers on the nearest shore that suits penguins (within
   8 km), and the region marks it with black dots that show from altitude.
-- `animals.json`, `electric_eel`: where the eels under the water live, in quiet rivers and lakes of warm
-  lands (not in canals or brisk rivers). The boxes follow the basins that [de Santana et al. (2019)](https://pmc.ncbi.nlm.nih.gov/articles/PMC6736962/)
+- `animals.json`, `electric_eel`: where the eels under the water live, in rivers and lakes of warm
+  lands (not in canals): the lowlands' slow ones, and the shields' with their rapids. The boxes follow the basins that [de Santana et al. (2019)](https://pmc.ncbi.nlm.nih.gov/articles/PMC6736962/)
   give for the three species: the Amazon's lowlands and the rivers of the Brazilian and Guiana Shields. The
   Orinoco's plains are added because Humboldt met them there, at Calabozo, in 1800. The boxes start 7.1 million years ago, when today's species parted, so the 5 Ma stop has them. The other
   swimmers' ages, waters and depths are in `crates/timefly_core/src/fauna/swimmers.rs`.

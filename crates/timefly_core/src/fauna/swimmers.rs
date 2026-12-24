@@ -362,10 +362,10 @@ impl Swimmer {
             && within(ways.warmth_c, here.warmth_c())
             && match self {
                 Swimmer::Penguin => by_colony,
+                // In the lowlands' slow rivers, and in the shields' swift ones too.
                 Swimmer::ElectricEel => {
                     let areas = &RANGES.electric_eel;
-                    // It likes the quiet water, over mud.
-                    !here.brisk && ranges::any(areas, here.age, here.lat_deg, here.lon_deg)
+                    ranges::any(areas, here.age, here.lat_deg, here.lon_deg)
                 }
                 Swimmer::Manatee => {
                     ranges::any(&RANGES.manatee, here.age, here.lat_deg, here.lon_deg)
@@ -1040,7 +1040,7 @@ mod tests {
     }
 
     #[test]
-    fn electric_eels_live_only_in_quiet_warm_water_in_south_america() {
+    fn electric_eels_live_only_in_warm_wild_water_in_south_america() {
         let eels = |here: Habitat| kinds(&here, false).contains(&Swimmer::ElectricEel);
         let river = Water::River { half_width_m: 40.0 };
         let at = |lat_deg, lon_deg| Habitat {
@@ -1069,11 +1069,11 @@ mod tests {
             ..amazon()
         };
         assert!(eels(ages(5.0)) && !eels(ages(10.0)));
+        assert!(eels(Habitat {
+            brisk: true,
+            ..at(-3.5, -52.0)
+        }));
         for not in [
-            Habitat {
-                brisk: true,
-                ..at(-3.5, -52.0)
-            },
             Habitat {
                 water: Water::Sea,
                 ..amazon()
