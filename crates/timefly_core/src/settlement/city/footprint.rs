@@ -22,7 +22,9 @@
 //!   the compass instead, [`WARDS_ASPECT`] times wider east to west than north to south, its dry
 //!   cells built.
 //! - **Coreness**: each cell keeps how near the core it lies (255 at the centre, falling to 1 at
-//!   the edge), which later steps read for the houses' height and the streets' grain.
+//!   the edge), which later steps read for the number of houses, their height and the streets'
+//!   grain. Here a crossing costs only the walk to a bridge or ferry ([`CROSSING_FACTOR`]), so
+//!   the bank across from the centre (Southwark from the City of London) is no outskirt.
 //! - **Land use** ([`paint_landuse`]): each inner texel takes the share of its area the cells
 //!   cover as cleared, and as built times the city's roof fill ([`CityFootprint::roof_fill`]: a
 //!   thinly settled city paints thin roofs), and loses that share of its cropland and pasture, so
@@ -70,6 +72,9 @@ const SLOPE_BASELINE_M: f64 = 50.0;
 const SLOPE_COST: f64 = 25.0;
 /// Crossing a water cell costs this many times a dry one (bridges, ferries).
 pub const WATER_FACTOR: f64 = 25.0;
+/// What a cell of water costs a step instead when it's asked how near the core a cell lies: a
+/// little more than its width, for the way round by the bridge or the ferry.
+const CROSSING_FACTOR: f64 = 3.0;
 /// Dry ground within [`BANK_REACH_M`] of water costs this share of the distance.
 pub const BANK_FACTOR: f64 = 0.55;
 const BANK_REACH_M: f64 = 500.0;
@@ -358,6 +363,8 @@ fn grow(
         ground,
     };
     let mut cost = vec![f64::INFINITY; n];
+    // The same way's cost with its water at [`CROSSING_FACTOR`]: how far off the core lies.
+    let mut far = vec![0.0; n];
     let mut taken = Vec::with_capacity(cells_wanted);
     let mut heap = BinaryHeap::new();
     for k in g.starts(secondary) {
@@ -401,14 +408,17 @@ fn grow(
             let Some(step) = g.step_cost(k, m, (i, j), (di, dj)) else {
                 continue;
             };
-            let c = cost[k] + step;
+            let c = cost[k] + step.growing;
             if c < cost[m] {
                 cost[m] = c;
+                far[m] = far[k] + step.going;
                 // Costs are positive, so their bits order as the values do.
                 heap.push(Reverse((c.to_bits(), m)));
             }
         }
     }
+    // Stable: without water between, the order the cells were taken in.
+    taken.sort_by(|&a, &b| f64::total_cmp(&far[a], &far[b]));
     let mut cells = vec![0u8; n];
     let total = taken.len().max(1) as f64;
     for (rank, &k) in taken.iter().enumerate() {
@@ -417,6 +427,14 @@ fn grow(
             .clamp(1.0, 255.0) as u8;
     }
     cells
+}
+
+/// A step's cost from one cell to the next.
+struct StepCost {
+    /// To the city's growth.
+    growing: f64,
+    /// To its people, who cross water by the bridge or the ferry.
+    going: f64,
 }
 
 /// A growing footprint's grid ([`grow`]): each cell's ground, read once when first needed.
@@ -475,7 +493,7 @@ impl<G: FnMut(f64, f64) -> Ground> Growth<'_, G> {
         m: usize,
         (i, j): (i64, i64),
         (di, dj): (i64, i64),
-    ) -> Option<f64> {
+    ) -> Option<StepCost> {
         let diagonal = di != 0 && dj != 0;
         let step = if diagonal {
             std::f64::consts::SQRT_2
@@ -492,14 +510,15 @@ impl<G: FnMut(f64, f64) -> Ground> Growth<'_, G> {
             let b = (nj * side + i) as usize;
             matches!(self.ground_of(a), Ground::Water) || matches!(self.ground_of(b), Ground::Water)
         };
-        let factor = match self.ground_of(m) {
+        let (growing, going) = match self.ground_of(m) {
             Ground::Off => return None,
-            Ground::Water => WATER_FACTOR,
-            Ground::Dry { .. } if corner_wet => WATER_FACTOR,
+            Ground::Water => (WATER_FACTOR, CROSSING_FACTOR),
+            Ground::Dry { .. } if corner_wet => (WATER_FACTOR, CROSSING_FACTOR),
             Ground::Dry { slope, bank } => {
                 let steep = 1.0 + f64::from((slope - MAX_BUILT_SLOPE).max(0.0)) * SLOPE_COST;
                 let bank = if bank { BANK_FACTOR } else { 1.0 };
-                steep * bank * (1.0 + EDGE_NOISE * edge_noise(self.seed, x, z))
+                let dry = steep * bank * (1.0 + EDGE_NOISE * edge_noise(self.seed, x, z));
+                (dry, dry)
             }
         };
         // Within a traced wall the city fills its enclosure first; leaving it costs.
@@ -510,7 +529,10 @@ impl<G: FnMut(f64, f64) -> Ground> Growth<'_, G> {
                 (true, false) => LEAVE_WALL_FACTOR,
                 (false, false) => 1.0,
             });
-        Some(step * factor * walled)
+        Some(StepCost {
+            growing: step * growing * walled,
+            going: step * going * walled,
+        })
     }
 }
 
@@ -1959,6 +1981,26 @@ mod tests {
             }
         }
         assert!(east > 200 && west > 200, "{east} {west}");
+    }
+
+    #[test]
+    fn the_far_bank_opposite_the_centre_is_no_outskirt() {
+        // The centre on the west bank of a river one cell wide.
+        let river = |x: f64, _z: f64| {
+            if (300.0..400.0).contains(&x) {
+                Ground::Water
+            } else {
+                Ground::Dry {
+                    slope: 0.0,
+                    bank: false,
+                }
+            }
+        };
+        let cells = grow(CELL_M, 40, 3_500, 3, None, None, river);
+        let across = cells[40 * 80 + 45];
+        assert!(across > 220, "{across}");
+        // It still counts as farther off than ground at the same distance on the near bank.
+        assert!(across < cells[40 * 80 + 34], "{across}");
     }
 
     #[test]
