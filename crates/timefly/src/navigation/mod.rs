@@ -29,12 +29,15 @@
 //!   waits for it ([`Navigation::held_entry`]), then swaps in with the fly at its saved place;
 //!   and the caption reads [`RESUME_CAPTION_TEXT`].
 //! - **"Descending..."** shows only after a region has been generating for
-//!   [`CAPTION_DELAY_S`]. A hop descends nowhere: once it has held at full cover for its
-//!   neighbour that long ([`NavPhase::hop_hold_s`]) its own line shows instead ([`line_shown`]).
+//!   [`CAPTION_DELAY_S`], and never for a snapshot change. A hop descends nowhere:
+//!   once it has held at full cover for its neighbour that long ([`NavPhase::hop_hold_s`]) its own
+//!   line shows instead ([`line_shown`]).
 //! - **"Reconstructing the world as it was …"** ([`reconstruct_text`]) replaces it, centred, once
 //!   a hold inside the opaque cloud (a dive waiting, a snapshot change at full cover) has lasted
 //!   [`RECONSTRUCT_DELAY_S`]; it hides the frame the hold ends. A hop held for its neighbour
 //!   keeps its date, so its line reads **"Charting the land ahead…"** ([`HOP_PHRASES`]) instead.
+//!   So does a region redrawn where it stands because its water came late: **"Filling the rivers
+//!   and lakes…"** ([`WATER_PHRASES`]), over a running faucet.
 //! - **"terrain detail unavailable here"** ([`FALLBACK_NOTICE_TEXT`]) shows for
 //!   [`FALLBACK_NOTICE_S`] after a region appears (`RegionEntered`, a hop's swap included, or
 //!   `RegionSnapshotChanged`) that fell back (a tile it needs is missing or corrupt, so part of
@@ -347,13 +350,24 @@ pub fn hop_text() -> String {
     format!("{} {}", HOP_PHRASES.0, HOP_PHRASES.1)
 }
 
-/// The centred line's two phrases for a hold building `age`, brought about by `motion`: a hop's
-/// own line ([`HOP_PHRASES`]), or the reconstruction's ([`reconstruct_phrases`]).
+/// The line for a region redrawn at its own date once its rivers and lakes are ready (it was
+/// first shown without them, because their pass took too long).
+pub const WATER_PHRASES: (&str, &str) = ("Filling the rivers", "and lakes\u{2026}");
+
+/// [`WATER_PHRASES`] as one line.
+pub fn water_text() -> String {
+    format!("{} {}", WATER_PHRASES.0, WATER_PHRASES.1)
+}
+
+/// The centred line's two phrases for a hold building `age`, brought about by `motion`: the line
+/// of a hop ([`HOP_PHRASES`]) or of late water ([`WATER_PHRASES`]), which both keep their date,
+/// or the reconstruction's ([`reconstruct_phrases`]).
 pub(crate) fn line_phrases(age: YearsBp, motion: ReconstructionMotion) -> (&'static str, String) {
-    if motion == ReconstructionMotion::Hop {
-        return (HOP_PHRASES.0, HOP_PHRASES.1.into());
+    match motion {
+        ReconstructionMotion::Hop => (HOP_PHRASES.0, HOP_PHRASES.1.into()),
+        ReconstructionMotion::LateWater => (WATER_PHRASES.0, WATER_PHRASES.1.into()),
+        _ => reconstruct_phrases(age),
     }
-    reconstruct_phrases(age)
 }
 
 /// The reconstruction caption's two phrases, which the UI can lay out on separate lines.
@@ -841,6 +855,32 @@ fn climbs_away(nav: &mut Navigation, leave: bool, diving: bool) -> bool {
     leaves && !nav.leaves_water
 }
 
+/// What brought about the hold of `phase`, entered from `before`; `held` is what the last frame
+/// named. Keeps the original region's age (`snapshot`) through the swap. A queued slider pick
+/// belongs to the next trip, and a dive remains a descent even if it snaps the slider. `refresh`
+/// is a region redrawn for its late water.
+fn reconstruction_motion(
+    before: NavPhase,
+    phase: NavPhase,
+    refresh: bool,
+    snapshot: Option<YearsBp>,
+    held: ReconstructionMotion,
+) -> ReconstructionMotion {
+    match (before, phase) {
+        (_, NavPhase::Diving { .. }) => ReconstructionMotion::Dive,
+        (NavPhase::Flying, NavPhase::ChangingSnapshot { .. }) if refresh => {
+            ReconstructionMotion::LateWater
+        }
+        (NavPhase::Flying, NavPhase::ChangingSnapshot { .. }) => snapshot.map_or(
+            ReconstructionMotion::SameEra,
+            ReconstructionMotion::TimeTravelFrom,
+        ),
+        (_, NavPhase::ChangingSnapshot { .. }) => held,
+        (_, NavPhase::Hopping { .. }) => ReconstructionMotion::Hop,
+        _ => ReconstructionMotion::SameEra,
+    }
+}
+
 /// Gathers input, events and the region; decides with [`step_nav`]; applies the actions and
 /// the phase's view (which camera, the cloud, the caption).
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -1067,7 +1107,10 @@ fn navigate(
         .as_deref()
         .filter(|_| phase == NavPhase::Globe)
         .map(|d| (d.elapsed_s, d.caption_text()));
+    // Nor does a snapshot change descend: its fly stays where it is.
+    let changing = matches!(phase, NavPhase::ChangingSnapshot { .. });
     let show_caption = !climbing
+        && !changing
         && !show_reconstruct
         && caption_shown(
             nav.generating_since
@@ -1076,18 +1119,13 @@ fn navigate(
             None,
         );
     let show_notice = fallback_notice_shown(nav.fallback_since, now_s, shown && !climbing);
-    // Keep the original region's age through the swap. A queued slider pick belongs
-    // to the next trip, and a dive remains a descent even if it snaps the slider.
-    let motion = match (before, phase) {
-        (_, NavPhase::Diving { .. }) => ReconstructionMotion::Dive,
-        (NavPhase::Flying, NavPhase::ChangingSnapshot { .. }) => inputs.region_snapshot.map_or(
-            ReconstructionMotion::SameEra,
-            ReconstructionMotion::TimeTravelFrom,
-        ),
-        (_, NavPhase::ChangingSnapshot { .. }) => notices.motion,
-        (_, NavPhase::Hopping { .. }) => ReconstructionMotion::Hop,
-        _ => ReconstructionMotion::SameEra,
-    };
+    let motion = reconstruction_motion(
+        before,
+        phase,
+        refresh,
+        inputs.region_snapshot,
+        notices.motion,
+    );
     notices.set_if_neq(NavigationNotices {
         caption: show_caption,
         notice: show_notice,
@@ -1111,6 +1149,9 @@ pub enum ReconstructionMotion {
     /// A hop to the neighbouring region at the same date: its line names the land ahead
     /// ([`HOP_PHRASES`]), not an age.
     Hop,
+    /// The region redrawn at its own date once its late water pass is ready
+    /// ([`WATER_PHRASES`]).
+    LateWater,
     #[default]
     SameEra,
 }
@@ -1125,7 +1166,7 @@ pub struct NavigationNotices {
     pub notice: bool,
     /// The age the reconstruction line names ([`reconstruct_text`]), while it shows.
     pub age: Option<YearsBp>,
-    /// What brought the hold about; a hop's line names no age ([`line_phrases`]).
+    /// What brought the hold about; a hop's line, and late water's, name no age ([`line_phrases`]).
     pub motion: ReconstructionMotion,
     /// Whether navigation's cloud covers any of the view (its density is above zero).
     pub clouded: bool,

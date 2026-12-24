@@ -58,9 +58,12 @@ pub(super) fn animate(
 ) {
     let shown = (notices.age.is_some() && notices.motion == ReconstructionMotion::Dive)
         || notices.resume_held;
-    // Give the caption and either glass (a dive's, or a time step's) room to centre together
-    // above the flight controls.
-    let bounds = if shown || super::time_glass::step_shown(&notices).is_some() {
+    // Give the caption and its picture (a dive's glass, a time step's, or late water's faucet)
+    // room to centre together above the flight controls.
+    let pictured = shown
+        || super::time_glass::step_shown(&notices).is_some()
+        || super::faucet::shown(&notices);
+    let bounds = if pictured {
         (px(0), percent(12))
     } else {
         (percent(40), Val::Auto)

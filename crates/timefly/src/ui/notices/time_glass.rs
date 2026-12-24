@@ -9,7 +9,9 @@
 //! turn slowly west to east ([`SPIN_RAD_PER_S`]).
 //!
 //! A step has no known length, so the glass drains on a curve: 90 % of the world has passed when
-//! the last step's hold would have ended ([`drained`]), and the rest only creeps on.
+//! the last step's hold would have ended ([`drained`]) and 99 % after as long again. Then the last
+//! of it runs out and the trickle stops, leaving the whole globe turning (owner's ask,
+//! 2026-12-24).
 
 use std::f64::consts::LN_10;
 
@@ -50,6 +52,8 @@ const FIRST_EXPECTED_S: f64 = if cfg!(target_arch = "wasm32") {
 };
 /// The range a timed step may set the next one's expectation to (s).
 const EXPECTED_RANGE_S: (f64, f64) = (2.0, 40.0);
+/// Twice the expected hold in, when 99 % has passed, the rest runs out over this (s).
+const RUN_OUT_S: f64 = 0.6;
 /// The glass fades in over this (s).
 const FADE_IN_S: f64 = 0.3;
 /// How fast the globes turn west to east from their facing point (rad/s): a full turn in about
@@ -177,9 +181,13 @@ pub(super) fn step_shown(notices: &NavigationNotices) -> Option<(YearsBp, YearsB
 }
 
 /// The share of the world through the neck `elapsed_s` into a step expected to hold for
-/// `expected_s`: 90 % at the expected time, approaching but never reaching all of it.
+/// `expected_s`: 90 % at the expected time, 99 % after as long again, and all of it
+/// [`RUN_OUT_S`] later.
 pub fn drained(elapsed_s: f64, expected_s: f64) -> f32 {
-    (1.0 - (-LN_10 * elapsed_s.max(0.0) / expected_s).exp()) as f32
+    let creeping_s = elapsed_s.clamp(0.0, 2.0 * expected_s);
+    let left = (-LN_10 * creeping_s / expected_s).exp();
+    let run_out = ((elapsed_s - creeping_s).max(0.0) / RUN_OUT_S).min(1.0);
+    (1.0 - left * (1.0 - run_out)) as f32
 }
 
 /// The share of the world in the lower (newer) bulb: a step forward (to a smaller age) fills
@@ -341,12 +349,22 @@ mod tests {
     use timefly_core::surface::timeline::{FrameMeta, FrameSource};
 
     #[test]
-    fn the_glass_drains_to_ninety_percent_by_the_expected_time_and_never_empties() {
+    fn the_glass_drains_to_ninety_percent_by_the_expected_time_then_empties_for_good() {
         assert_eq!(drained(0.0, 6.0), 0.0);
         assert!((drained(6.0, 6.0) - 0.9).abs() < 1e-6);
         assert!((drained(3.0, 6.0) - (1.0 - 0.1f32.sqrt())).abs() < 1e-6);
-        assert!(drained(60.0, 6.0) <= 1.0);
-        assert!(drained(7.0, 6.0) > drained(6.0, 6.0));
+        assert!((drained(12.0, 6.0) - 0.99).abs() < 1e-6);
+        let shares: Vec<f32> = (0..200)
+            .map(|i| drained(f64::from(i) / 10.0, 6.0))
+            .collect();
+        assert!(shares.is_sorted(), "{shares:?}");
+        // Exactly all of it, either way up: the shader stops the trickle there.
+        let (old, new) = (YearsBp(21_000.), YearsBp(0.));
+        for elapsed_s in [12.0 + RUN_OUT_S, 60.0, 600.0] {
+            let all = drained(elapsed_s, 6.0);
+            assert_eq!(lower_share(old, new, all), 1.0);
+            assert_eq!(lower_share(new, old, all), 0.0);
+        }
     }
 
     #[test]
