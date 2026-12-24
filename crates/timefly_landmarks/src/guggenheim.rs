@@ -112,6 +112,7 @@ fn roof_ring(m: &mut Model, ring: &[Vec2], n: usize, lo: f32, hi: f32) {
         let a = TAU * (k as f32 + 0.5) / 24.;
         let r = (18.1 + 9.15) * 0.5;
         m.colliders.push(super::models::Collider {
+            shell: None,
             yaw: -a,
             centre: at(ROTUNDA + Vec2::from_angle(a) * r, (lo + hi) * 0.5),
             half: Vec3::new((18.1 - 9.15) * 0.5, (hi - lo) * 0.5, r * TAU / 48. + 0.3),

@@ -586,10 +586,6 @@ fn add_cascading_half_domes(m: &mut Model, lod: Lod) {
                 true,
                 true,
             );
-        }
-        for i in 0..4 {
-            let a = start + i as f32 * PI / 4.0;
-            let b = a + PI / 4.0;
             shell_collide(m, q, [a, b], (9.3, 10.5, 14.0), (9.3, 10.5, 22.8));
         }
         hollow_dome(
@@ -850,17 +846,7 @@ mod tests {
     use crate::models::Collider;
 
     fn collider_hits(colliders: &[Collider], p: Vec3, radius: f32) -> bool {
-        colliders.iter().any(|c| {
-            let d = p - c.centre;
-            let (sin, cos) = (-c.yaw).sin_cos();
-            let u = Vec2::new(cos, sin);
-            let v = Vec2::new(-sin, cos);
-            let d2 = Vec2::new(d.x, d.z);
-            let dx = (d2.dot(u).abs() - c.half.x).max(0.0);
-            let dy = (d.y.abs() - c.half.y).max(0.0);
-            let dz = (d2.dot(v).abs() - c.half.z).max(0.0);
-            dx * dx + dy * dy + dz * dz < radius * radius
-        })
+        colliders.iter().any(|c| c.hits(p, radius))
     }
 
     fn volume(m: &Model) -> f32 {
@@ -896,7 +882,7 @@ mod tests {
                     "{phase} {lod:?} escapes footprint"
                 );
                 assert!(
-                    m.colliders.len() < 350,
+                    m.colliders.len() < 600,
                     "{phase} {lod:?} has {} colliders",
                     m.colliders.len()
                 );

@@ -9,6 +9,13 @@ use bevy::prelude::*;
 use timefly_core::fauna::swimmers::Swimmer;
 use timefly_geom::{Builder, oval, profile, scutes, taper};
 
+use super::electric_eel::electric_eel;
+use super::manatee::manatee;
+use super::manta::{self, manta};
+use super::octopus::{self, octopus};
+use super::sea_star::{self, sea_star};
+use super::seahorse::{self, seahorse};
+
 /// A part that turns about its joint.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) struct Limb {
@@ -42,6 +49,10 @@ pub(super) fn coats(kind: Swimmer) -> usize {
         Swimmer::ReefFish => 5,
         Swimmer::Tetra | Swimmer::Ammonite | Swimmer::Jellyfish => 3,
         Swimmer::Crab => 2,
+        Swimmer::Seahorse => seahorse::COATS,
+        Swimmer::SeaStar => sea_star::COATS,
+        Swimmer::MantaRay => manta::COATS,
+        Swimmer::Octopus => octopus::COATS,
         _ => 1,
     }
 }
@@ -74,6 +85,12 @@ pub(super) fn scales(kind: Swimmer) -> Option<Scales> {
         | Swimmer::SeaTurtle
         | Swimmer::Crab
         | Swimmer::Penguin
+        | Swimmer::Seahorse
+        | Swimmer::ElectricEel
+        | Swimmer::SeaStar
+        | Swimmer::MantaRay
+        | Swimmer::Octopus
+        | Swimmer::Manatee
         | Swimmer::PondTurtle => return None,
     };
     Some(Scales { along, shimmer })
@@ -101,7 +118,7 @@ const BLACK: Vec3 = Vec3::new(0.012, 0.013, 0.016);
 const WHITE: Vec3 = Vec3::new(0.80, 0.80, 0.77);
 
 /// `b` smoothly shaded, painted by each corner's place and the way it faces.
-fn painted(b: &Builder, paint: impl Fn(Vec3, Vec3) -> Vec3) -> Mesh {
+pub(super) fn painted(b: &Builder, paint: impl Fn(Vec3, Vec3) -> Vec3) -> Mesh {
     let mut mesh = b.smooth_mesh();
     let read = |a| match mesh.attribute(a) {
         Some(VertexAttributeValues::Float32x3(v)) => v.clone(),
@@ -126,7 +143,7 @@ fn shaded(back: Vec3, belly: Vec3, n: Vec3) -> Vec3 {
 }
 
 /// A thin fin over the outline `points` (its root first), a little thick at its root.
-fn fin(b: &mut Builder, points: &[Vec3], thick: Vec3) {
+pub(super) fn fin(b: &mut Builder, points: &[Vec3], thick: Vec3) {
     let middle = points.iter().copied().sum::<Vec3>() / points.len() as f32;
     let n = points.len();
     let mut all = points.to_vec();
@@ -141,7 +158,7 @@ fn fin(b: &mut Builder, points: &[Vec3], thick: Vec3) {
 
 /// An eye of radius `r` lying on the skin at `at`, which faces `out`: a low dome with a black pupil
 /// in a ring of the colour `iris`, dark at its rim.
-fn eye(at: Vec3, out: Vec3, r: f32, iris: Vec3) -> Mesh {
+pub(super) fn eye(at: Vec3, out: Vec3, r: f32, iris: Vec3) -> Mesh {
     // How far out each ring is and how high it stands, in radii. The last goes under the skin.
     const RINGS: [[f32; 2]; 5] = [
         [0.60, 0.19],
@@ -333,7 +350,7 @@ fn fish(f: &Fish, jointed: bool, paint: impl Fn(Vec3, Vec3) -> Vec3) -> Model {
     }
 }
 
-fn add(whole: &mut Mesh, part: &Mesh) {
+pub(super) fn add(whole: &mut Mesh, part: &Mesh) {
     whole.merge(part).expect("the parts share their attributes");
 }
 
@@ -442,6 +459,12 @@ pub(super) fn model(kind: Swimmer, coat: usize) -> Model {
         Swimmer::SeaTurtle => sea_turtle(long),
         Swimmer::Crab => crab(coat, long),
         Swimmer::Penguin => penguin(long),
+        Swimmer::Seahorse => seahorse(coat, long),
+        Swimmer::ElectricEel => electric_eel(long),
+        Swimmer::SeaStar => sea_star(coat, long),
+        Swimmer::MantaRay => manta(coat, long),
+        Swimmer::Octopus => octopus(coat, long),
+        Swimmer::Manatee => manatee(long),
         Swimmer::PondTurtle => pond_turtle(long),
     }
 }
@@ -475,12 +498,12 @@ fn pond_turtle(long: f32) -> Model {
 }
 
 /// 1 at 0, falling smoothly to 0 at ±1.
-fn bump(x: f32) -> f32 {
+pub(super) fn bump(x: f32) -> f32 {
     let t = (1.0 - x * x).max(0.0);
     t * t
 }
 
-fn smooth(from: f32, to: f32, x: f32) -> f32 {
+pub(super) fn smooth(from: f32, to: f32, x: f32) -> f32 {
     let t = ((x - from) / (to - from)).clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
 }
@@ -1091,7 +1114,7 @@ fn penguin(long: f32) -> Model {
 }
 
 /// A bubble: eight faces are enough for something so small.
-fn b_bubble(b: &mut Builder, at: Vec3, r: f32) {
+pub(super) fn b_bubble(b: &mut Builder, at: Vec3, r: f32) {
     let p = [Vec3::X, Vec3::Y, Vec3::Z].map(|a| [at + a * r, at - a * r]);
     let [[x, nx], [y, ny], [z, nz]] = p;
     b.add(
@@ -1149,7 +1172,13 @@ mod tests {
                     (0.8 * long..slack * long).contains(&most),
                     "{kind:?}: {most}"
                 );
-                assert!(corners < 10_000, "{kind:?} has {corners} corners");
+                // An octopus has eight arms, and is alone.
+                let budget = if kind == Swimmer::Octopus {
+                    15_000
+                } else {
+                    10_000
+                };
+                assert!(corners < budget, "{kind:?} has {corners} corners");
             }
         }
     }

@@ -88,7 +88,11 @@ mod tests {
         use timefly_core::flight::dive::Water;
 
         let mut grid = crate::terrain::tests::scene::region(45.4372, 12.3320, 2026, |_, _| 1.25);
-        timefly_core::landmarks::canals::grade(std::sync::Arc::make_mut(&mut grid), courses());
+        timefly_core::landmarks::canals::grade(
+            std::sync::Arc::make_mut(&mut grid),
+            courses(),
+            &timefly_core::terrain::drawn::sounding,
+        );
         let pieces = for_region(courses(), &grid.spec);
         let canals = Canals {
             channels: Channels::new(&pieces),

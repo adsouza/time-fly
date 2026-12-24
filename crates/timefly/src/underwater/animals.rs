@@ -15,11 +15,13 @@ use timefly_core::fauna::swimmers::{
 use timefly_core::region::grid::RegionSpec;
 
 use super::animal_models::{Limb, coats, model, scales};
-use super::growth::HabitatHere;
+use super::electric_eel;
+use super::growth::{HabitatHere, holds_on};
+use super::manta;
 use super::submerged::{SubmergedMaterial, submerged_material};
 use crate::application::dive::{DiveState, Waters};
 use crate::application::flight::FlyEye;
-use crate::application::view::{Canals, DrawnRegion};
+use crate::application::view::{BedHere, Canals, DrawnRegion};
 use crate::render_origin::RenderOrigin;
 use crate::scene::TERRAIN_LAYER;
 use crate::spotting::Spottable;
@@ -84,6 +86,12 @@ fn coat_material(kind: Swimmer) -> SubmergedMaterial {
         light.z = scales.along / kind.long_m();
         light.w = scales.shimmer;
     }
+    let look = &mut material.extension.look;
+    match kind {
+        Swimmer::ElectricEel => look.wave = electric_eel::wave(kind.long_m()).into(),
+        Swimmer::MantaRay => look.flap = manta::flap(kind.long_m()).into(),
+        _ => {}
+    }
     material
 }
 
@@ -93,6 +101,7 @@ pub(super) fn stock(
     mut commands: Commands,
     dive: Res<DiveState>,
     habitat: Res<HabitatHere>,
+    bed: Res<BedHere>,
     fly: FlyEye,
     region: Option<Res<DrawnRegion>>,
     canals: Option<Res<Canals>>,
@@ -135,7 +144,11 @@ pub(super) fn stock(
                 Visibility::default(),
             ))
             .id();
-        for shoal in shoals(tile, &here, by_colony, |p| waters.column(p)) {
+        let plants = |plot| {
+            let bed = bed.0.as_ref();
+            bed.map_or_else(Vec::new, |bed| holds_on(&waters, &here, bed, &region, plot))
+        };
+        for shoal in shoals(tile, &here, by_colony, |p| waters.living(p), plants) {
             let count = if cfg!(target_arch = "wasm32") {
                 shoal.count.min(WEB_SHOAL)
             } else {
@@ -194,7 +207,17 @@ fn placed(kind: Swimmer, pose: &SwimPose, at: Vec3, size: f32) -> Transform {
         | Swimmer::PondTurtle
         | Swimmer::Penguin
         | Swimmer::Crab
-        | Swimmer::Trilobite => {}
+        | Swimmer::Trilobite
+        | Swimmer::Seahorse
+        | Swimmer::ElectricEel
+        | Swimmer::SeaStar
+        | Swimmer::MantaRay
+        | Swimmer::Manatee => {}
+        // It breathes: its body fills and empties.
+        Swimmer::Octopus => {
+            let breath = 0.035 * (2.0 * beat).sin();
+            scale *= Vec3::new(1.0 - 0.5 * breath, 1.0 + breath, 1.0 - 0.5 * breath);
+        }
         // The head swings a little against the tail; small fish bend all over.
         fish => {
             let sway = if fish.long_m() < 0.12 { 0.22 } else { 0.06 };

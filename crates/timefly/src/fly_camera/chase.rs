@@ -36,7 +36,26 @@ pub const CHASE_ARM_EASE_S: f64 = 0.5;
 /// The region camera's near plane (m) for an eye `eye_to_fly_m` from the fly: 5% of that,
 /// between 2 cm and [`REGION_NEAR_M`](crate::application::view::REGION_NEAR_M).
 pub fn region_near_m(eye_to_fly_m: f64) -> f32 {
-    (0.05 * eye_to_fly_m as f32).clamp(0.02, crate::application::view::REGION_NEAR_M)
+    (0.05 * eye_to_fly_m as f32).clamp(NEAR_LEAST_M, crate::application::view::REGION_NEAR_M)
+}
+
+/// The least the near plane is (m): its corners then lie nearer the eye than the arm's
+/// [`CHASE_ARM_RADIUS_M`], so an eye against a wall sees the wall whole.
+const NEAR_LEAST_M: f32 = 0.02;
+/// The near plane's corners are at most this many times as far from the eye as its middle: a
+/// screen 21:9 at the region's field of view.
+const NEAR_CORNER: f32 = 1.8;
+
+/// [`region_near_m`] for an eye at `eye`, or [`NEAR_LEAST_M`] where that would cut into one of
+/// `obstacles`: from metres behind the fly, an eye beside a wall looked through it.
+pub(super) fn clear_near_m(eye: DVec3, eye_to_fly_m: f64, obstacles: &[Obstacle]) -> f32 {
+    let near_m = region_near_m(eye_to_fly_m);
+    let reach = f64::from(near_m * NEAR_CORNER);
+    if obstacles.iter().any(|o| o.holds(eye, reach)) {
+        NEAR_LEAST_M
+    } else {
+        near_m
+    }
 }
 
 /// The chase camera's spring arm (ruling R11-1): how much of the fly→eye line the camera may
@@ -540,8 +559,9 @@ pub(crate) fn apply_fly(
         });
         chase.follow_fly(&fly, &ground, landing.as_deref(), obstacles, dt)
     };
-    // The near plane follows the eye's distance to the fly (reverse-Z makes a small one cheap).
-    let near_m = region_near_m((shown.eye - fly_m).length());
+    // The near plane follows the eye's distance to the fly, and keeps out of what is beside the
+    // eye (reverse-Z makes a small one cheap).
+    let near_m = clear_near_m(shown.eye, (shown.eye - fly_m).length(), obstacles);
     if let Some(mut projection) = projection
         && let Projection::Perspective(p) = projection.as_ref()
         && (p.near != near_m || p.near_clip_plane.w != -near_m)

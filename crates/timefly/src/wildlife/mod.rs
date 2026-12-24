@@ -14,6 +14,7 @@ pub(crate) mod colonies;
 mod desert;
 mod llama;
 pub(crate) mod marks;
+pub(crate) mod roamers;
 pub(crate) mod sightings;
 mod voices;
 use crate::plants::PlantTiles;
@@ -67,11 +68,13 @@ pub(super) fn install(app: &mut App) {
     // The sound plugin reads these; register them here too for launches that make no sound.
     app.add_message::<crate::audio::SoundAt>();
     app.init_resource::<sightings::Sightings>();
+    app.init_resource::<roamers::Roamers>();
     app.add_systems(Startup, setup).add_systems(
         PostUpdate,
         (
             colonies::update.after(PlantTileSystems),
             sightings::update,
+            roamers::seek,
             populate.after(PlantTileSystems),
             attention::update,
             llama::animate_spit.after(RenderOriginSystems),

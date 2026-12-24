@@ -321,6 +321,11 @@ const BLOCK_STREET_M: f64 = 8.0;
 /// slip road and a motorway (`bake_ohm_roads.py`'s `WIDTHS`).
 const CAR_AGE_WIDTHS_M: [f64; 3] = [4.0, 5.0, 12.0];
 
+/// Whether a road `width` metres wide is of a class that only cars brought.
+pub fn for_cars(width: f64) -> bool {
+    CAR_AGE_WIDTHS_M.contains(&width)
+}
+
 /// The longest (m) of today's bridges drawn before [`CAR_STREETS_FROM_CE`]: over a canal or a
 /// stream. A great river's were mostly built since, and the older ones are landmarks.
 const SHORT_BRIDGE_M: f64 = 80.0;
@@ -389,7 +394,7 @@ impl Road {
             && self.path == 0
             && self.crossing <= 1
             && self.freeway.is_none()
-            && (year >= CAR_STREETS_FROM_CE || !CAR_AGE_WIDTHS_M.contains(&self.width))
+            && (year >= CAR_STREETS_FROM_CE || !for_cars(self.width))
     }
 
     /// The paint of one of today's streets in a city of `style` in `year`, before the

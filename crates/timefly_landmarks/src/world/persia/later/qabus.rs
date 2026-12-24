@@ -71,6 +71,7 @@ fn star(s: &mut Site, c: Colour, [lo, hi]: [f32; 2], scale: f32) {
     for turn in 0..3 {
         s.m.colliders
             .push(super::super::super::super::models::Collider {
+                shell: None,
                 yaw: turn as f32 * PI / 6.,
                 centre: Vec3::Y * 0.5 * (lo + hi),
                 half: Vec3::new(8.1, 0.5 * (hi - lo), 5.4),
