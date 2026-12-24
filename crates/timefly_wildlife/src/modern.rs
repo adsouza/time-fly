@@ -78,10 +78,12 @@ pub fn skin(s: Animal) -> coat::Skin {
     match s {
         // Feathers. The kangaroo takes the cenozoic one's fur.
         Peacock | Penguin | Ostrich | Emu | Dodo | Roo => Smooth,
+        // The plates of their shells; the scales on their legs and heads are `fauna::turtle`'s.
+        Tortoise | Turtle => Smooth,
         Grizzly | Polar | Gorilla | Orangutan | Llama | Panda | GiantAnteater | SnowLeopard => Shag,
         Giraffe | Zebra | Moose | Tiger | Lion | Leopard => Fur,
         Elephant | Rhino | Tapir | Walrus | Armadillo => Hide,
-        Dragon | Tortoise | LandIguana | MarineIguana | Turtle | Python | Boa => Scales,
+        Dragon | LandIguana | MarineIguana | Python | Boa => Scales,
     }
 }
 
