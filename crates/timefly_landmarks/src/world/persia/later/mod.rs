@@ -11,6 +11,7 @@ mod golestan;
 mod gulf;
 mod hawraman;
 mod jameh;
+mod maghreb;
 mod maymand;
 mod oases;
 mod qabus;
@@ -36,6 +37,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "veresk-bridge" => veresk::bridge(s),
         _ => arabia::build(s, id)
             .or_else(|| gulf::build(s, id))
+            .or_else(|| maghreb::build(s, id))
             .or_else(|| oases::build(s, id))?,
     }
     s.m.one_finish_a_colour();

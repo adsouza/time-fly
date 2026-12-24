@@ -15,7 +15,7 @@ use timefly_core::terrain::{blended_surface_m, blended_water, drawn_ground_m};
 use crate::quays::{self, DECK_M};
 use crate::reach::SHORE_HEIGHT_M;
 use crate::reach::SITE_REACH_M;
-use crate::survey::{CHUNK_M, Survey};
+use crate::survey::{CHUNK_M, Survey, in_canal_city};
 use crate::tiles::{Band, SettlementSource, SettlementTileKey};
 use timefly_geom::Builder;
 
@@ -224,6 +224,7 @@ pub fn project(
         hi,
         pier_shore: form == PIER_SHORE,
         colour: works_colour(form, inactive),
+        wall: wall_colour(source, rings[0][0]),
         factory_zone: form == 8
             && mapped_area
             && !inactive
@@ -267,6 +268,7 @@ pub fn project_quay(
         pier_shore: false,
         factory_zone: false,
         colour: works_colour(15, false),
+        wall: wall_colour(source, ring[0]),
     };
     if let Some(quay) = quay {
         area.deck(survey, quay);
@@ -298,6 +300,20 @@ struct Works<'a> {
     pier_shore: bool,
     factory_zone: bool,
     colour: [u8; 3],
+    /// The colour of its walls down into the water.
+    wall: [u8; 3],
+}
+
+/// The pale stone (Istrian) of the walls of a canal city's quays.
+pub const QUAY_STONE: [u8; 3] = [148, 140, 126];
+
+/// The colour of a quay's wall at `p`: a canal city's stone, elsewhere wet concrete.
+fn wall_colour(source: &SettlementSource, p: DVec2) -> [u8; 3] {
+    if in_canal_city(source, p) {
+        QUAY_STONE
+    } else {
+        [92, 88, 82]
+    }
 }
 
 impl Works<'_> {
@@ -427,7 +443,7 @@ impl Works<'_> {
         if !part.iter().any(|p| self.wash_level(*p).is_none()) {
             return;
         }
-        let wall_colour = Some([92, 88, 82]);
+        let wall_colour = Some(self.wall);
         for (a, b) in [(part[0], part[1]), (part[1], part[2]), (part[2], part[0])] {
             if self.wash_level(a).is_none() || self.wash_level(b).is_none() {
                 continue;
@@ -508,7 +524,7 @@ impl Works<'_> {
             return;
         }
         let grid = &self.source.grid;
-        let wall_colour = Some([92, 88, 82]);
+        let wall_colour = Some(self.wall);
         for (r, ring) in rings.iter().enumerate() {
             if ring.len() < 3 {
                 continue;

@@ -191,7 +191,12 @@ fn volcanic_range(xz: vec2<f32>) -> vec3<u32> {
     let bin = volcanic_features[1u + u32(b.y) * 64u + u32(b.x)];
     if bin.z == 0.0 { return vec3<u32>(0u); }
     let sub = clamp(floor((xz - (b - vec2<f32>(32.0)) * 8192.0) / 512.0), vec2<f32>(0.0), vec2<f32>(15.0));
-    return vec3<u32>(volcanic_features[u32(bin.z) + u32(sub.y) * 16u + u32(sub.x)].xyz);
+    let span = volcanic_features[u32(bin.z) + u32(sub.y) * 16u + u32(sub.x)];
+    if span.w == 0.0 { return vec3<u32>(span.xyz); }
+    // A crowded sub-bin splits into 64 m cells.
+    let corner = (b - vec2<f32>(32.0)) * 8192.0 + sub * 512.0;
+    let cell = clamp(floor((xz - corner) / 64.0), vec2<f32>(0.0), vec2<f32>(7.0));
+    return vec3<u32>(volcanic_features[u32(span.w) + u32(cell.y) * 8u + u32(cell.x)].xyz);
 }
 
 // One selected patch (`PatchInstance` in terrain/material.rs), indexed by the entity's MeshTag.

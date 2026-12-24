@@ -1,0 +1,110 @@
+[
+  {
+    "id": "ait-benhaddou",
+    "center": [
+      31.047661,
+      -7.129543
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "ait-benhaddou"
+    ]
+  },
+  {
+    "id": "meknes",
+    "center": [
+      33.892557,
+      -5.56457
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "bab-mansour"
+    ]
+  },
+  {
+    "id": "rabat",
+    "center": [
+      34.023292,
+      -6.822355
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "hassan-tower"
+    ]
+  },
+  {
+    "id": "essaouira",
+    "center": [
+      31.50991,
+      -9.773684
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "skala-du-port"
+    ]
+  },
+  {
+    "id": "tetouan",
+    "center": [
+      35.57045,
+      -5.36375
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "bab-el-okla"
+    ]
+  },
+  {
+    "id": "el-jadida",
+    "center": [
+      33.256626,
+      -8.502661
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "mazagan-cistern"
+    ]
+  },
+  {
+    "id": "algiers",
+    "center": [
+      36.785091,
+      3.06076
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "ketchaoua-mosque"
+    ]
+  },
+  {
+    "id": "ghardaia",
+    "center": [
+      32.488656,
+      3.67454
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "ghardaia"
+    ]
+  },
+  {
+    "id": "beni-hammad",
+    "center": [
+      35.820936,
+      4.789463
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "beni-hammad-mosque"
+    ]
+  }
+]
