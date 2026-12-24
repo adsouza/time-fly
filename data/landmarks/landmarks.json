@@ -179742,6 +179742,1163 @@
           ]
         }
       ]
+    },
+    {
+      "id": "askia-tomb",
+      "outside_city": true,
+      "rank": 1606,
+      "group": "askia-tomb",
+      "name": "Tomb of Askia, Gao",
+      "category": "Religious buildings",
+      "anchor": [
+        16.289378,
+        -0.04485
+      ],
+      "yaw_deg": 82,
+      "footprint": {
+        "rect": [
+          58,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          16.289378,
+          -0.04485
+        ],
+        "rect": [
+          64,
+          66
+        ],
+        "yaw_deg": 82,
+        "sources": [
+          "Builder's estimate: the tomb's walled yard"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "askia-tomb",
+            "phase": "built"
+          },
+          "caption": "a mud hill full of sticks. Every stick is a seat. I tried them all",
+          "top_m": 17.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tomb_of_Askia (the end of the 15th century; a pyramid 17 m high, two flat-roofed mosques, a graveyard; the mosque made bigger in the 1960s and 1970s; a wall of 1999)",
+            "https://whc.unesco.org/en/list/1139",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the steps' sizes; the first mosque's size"
+          ]
+        },
+        {
+          "from": 1965,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "askia-tomb",
+            "phase": "now"
+          },
+          "caption": "they climb the sticks to put new mud on. It's the only ladder",
+          "top_m": 17.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tomb_of_Askia (the end of the 15th century; a pyramid 17 m high, two flat-roofed mosques, a graveyard; the mosque made bigger in the 1960s and 1970s; a wall of 1999)",
+            "https://whc.unesco.org/en/list/1139",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the steps' sizes; the pillars' number"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agadez-mosque",
+      "outside_city": true,
+      "rank": 1607,
+      "group": "agadez-mosque",
+      "name": "Grand Mosque of Agadez",
+      "category": "Religious buildings",
+      "anchor": [
+        16.974165,
+        7.988395
+      ],
+      "yaw_deg": 67.5,
+      "footprint": {
+        "rect": [
+          102,
+          86
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          16.974165,
+          7.988395
+        ],
+        "rect": [
+          110,
+          92
+        ],
+        "yaw_deg": 67.5,
+        "sources": [
+          "Builder's estimate: the mosque's yard and lanes"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1515,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "agadez-mosque",
+            "phase": "built"
+          },
+          "caption": "the last tall thing before a lot of sand",
+          "top_m": 27.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Agadez_Mosque (1515; rebuilt in 1844; the minaret of mud brick, 27 m)",
+            "https://whc.unesco.org/en/list/1268",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the first hall's size; the tower shown as the later one"
+          ]
+        },
+        {
+          "from": 1844,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "agadez-mosque",
+            "phase": "now"
+          },
+          "caption": "thirteen rows of wood poke out. I use them as stairs",
+          "top_m": 27.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Agadez_Mosque (1515; rebuilt in 1844; the minaret of mud brick, 27 m)",
+            "https://whc.unesco.org/en/list/1268",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the tower's place in the plan; the hall's heights; the number of rows"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kong-great-mosque",
+      "outside_city": true,
+      "rank": 1608,
+      "group": "kong-great-mosque",
+      "name": "Great Mosque of Kong",
+      "category": "Religious buildings",
+      "anchor": [
+        9.149187,
+        -4.609438
+      ],
+      "yaw_deg": 83.6,
+      "footprint": {
+        "rect": [
+          28,
+          22
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          9.149187,
+          -4.609438
+        ],
+        "rect": [
+          44,
+          38
+        ],
+        "yaw_deg": 83.6,
+        "sources": [
+          "Builder's estimate: the sand round the mosque"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1741,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kong-great-mosque",
+            "phase": "built"
+          },
+          "caption": "fat buttresses with pointed hats, and wood sticking out everywhere",
+          "top_m": 14.8,
+          "sources": [
+            "https://whc.unesco.org/en/list/1648 (Kong's mosques, with straight buttresses, two towers and no court)",
+            "https://en.wikipedia.org/wiki/Sudanese_style_mosques_in_northern_C%C3%B4te_d%27Ivoire",
+            "https://whc.unesco.org/document/189281 (the great mosque of the middle of the 18th century; destroyed in Samory Touré's wars; rebuilt early in the 20th)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the first mosque shown as the later one; every height"
+          ]
+        },
+        {
+          "from": 1897,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "kong-great-mosque",
+            "phase": "burnt"
+          },
+          "caption": "an army burnt the town. The mud is going back to the ground",
+          "top_m": 6.4,
+          "sources": [
+            "https://whc.unesco.org/document/189281 (the great mosque of the middle of the 18th century; destroyed in Samory Touré's wars; rebuilt early in the 20th)",
+            "Builder's estimates: how much stood"
+          ]
+        },
+        {
+          "from": 1910,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "kong-great-mosque",
+            "phase": "now"
+          },
+          "caption": "they made it again out of the same ground",
+          "top_m": 14.8,
+          "sources": [
+            "https://whc.unesco.org/en/list/1648 (Kong's mosques, with straight buttresses, two towers and no court)",
+            "https://en.wikipedia.org/wiki/Sudanese_style_mosques_in_northern_C%C3%B4te_d%27Ivoire",
+            "https://whc.unesco.org/document/189281 (the great mosque of the middle of the 18th century; destroyed in Samory Touré's wars; rebuilt early in the 20th)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; every height; the number of buttresses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "teli-bandiagara",
+      "outside_city": true,
+      "rank": 1609,
+      "group": "teli-bandiagara",
+      "name": "Teli, Cliff of Bandiagara",
+      "category": "Historic buildings",
+      "anchor": [
+        14.163,
+        -3.5666
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          160,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 325,
+        "shoulder_m": 0
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            40,
+            140,
+            440.0,
+            110
+          ],
+          [
+            -80,
+            160,
+            434.8,
+            110
+          ],
+          [
+            120,
+            140,
+            440.0,
+            110
+          ],
+          [
+            260,
+            120,
+            440.0,
+            80
+          ],
+          [
+            -260,
+            120,
+            420.8,
+            80
+          ],
+          [
+            -180,
+            140,
+            426.0,
+            80
+          ],
+          [
+            -40,
+            120,
+            438.6,
+            60
+          ],
+          [
+            340,
+            140,
+            434.3,
+            80
+          ],
+          [
+            200,
+            140,
+            440.0,
+            80
+          ],
+          [
+            -320,
+            160,
+            420.0,
+            110
+          ],
+          [
+            0,
+            180,
+            440.0,
+            110
+          ],
+          [
+            -100,
+            120,
+            430.6,
+            60
+          ],
+          [
+            -220,
+            200,
+            428.0,
+            150
+          ],
+          [
+            100,
+            100,
+            440.0,
+            45
+          ],
+          [
+            400,
+            180,
+            429.3,
+            80
+          ],
+          [
+            180,
+            100,
+            440.0,
+            45
+          ],
+          [
+            300,
+            160,
+            440.0,
+            110
+          ],
+          [
+            20,
+            100,
+            439.3,
+            34
+          ],
+          [
+            -420,
+            140,
+            409.4,
+            80
+          ],
+          [
+            60,
+            100,
+            440.0,
+            34
+          ],
+          [
+            140,
+            100,
+            440.0,
+            45
+          ],
+          [
+            -140,
+            100,
+            415.7,
+            45
+          ],
+          [
+            160,
+            200,
+            440.0,
+            150
+          ],
+          [
+            -100,
+            220,
+            435.1,
+            110
+          ],
+          [
+            0,
+            100,
+            435.2,
+            34
+          ],
+          [
+            -320,
+            100,
+            409.8,
+            45
+          ],
+          [
+            460,
+            220,
+            427.3,
+            60
+          ],
+          [
+            220,
+            100,
+            440.0,
+            34
+          ],
+          [
+            -180,
+            100,
+            415.6,
+            34
+          ],
+          [
+            300,
+            100,
+            440.0,
+            34
+          ],
+          [
+            -20,
+            240,
+            440.0,
+            110
+          ],
+          [
+            -380,
+            200,
+            419.3,
+            80
+          ],
+          [
+            -360,
+            100,
+            403.0,
+            34
+          ],
+          [
+            400,
+            220,
+            435.9,
+            45
+          ],
+          [
+            -480,
+            120,
+            404.4,
+            45
+          ],
+          [
+            -460,
+            180,
+            414.2,
+            45
+          ],
+          [
+            80,
+            100,
+            440.0,
+            34
+          ],
+          [
+            80,
+            180,
+            440.0,
+            110
+          ],
+          [
+            -340,
+            220,
+            422.8,
+            45
+          ],
+          [
+            440,
+            240,
+            435.0,
+            34
+          ],
+          [
+            360,
+            200,
+            437.0,
+            34
+          ],
+          [
+            -380,
+            120,
+            408.9,
+            34
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 digital elevation model, ESA: the height of the plateau over the cliff"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          14.163,
+          -3.5666
+        ],
+        "rect": [
+          170,
+          210
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the cliff and the rocks under it"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1050,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "teli-bandiagara",
+            "phase": "tellem"
+          },
+          "caption": "little round granaries in a hole in the cliff. How did they get up here? Not like me",
+          "top_m": 113.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bandiagara_Escarpment (the Tellem's granaries high in the cliff from the 11th century; the Dogon from the 14th)",
+            "https://en.wikipedia.org/wiki/Tellem",
+            "https://whc.unesco.org/en/list/516",
+            "Builder's estimates: the year; the hollow's shape; the number and size of the granaries"
+          ]
+        },
+        {
+          "from": 1450,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "teli-bandiagara",
+            "phase": "dogon"
+          },
+          "caption": "now there's a village on the rocks below, with square towers for the millet",
+          "top_m": 113.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bandiagara_Escarpment (the Tellem's granaries high in the cliff from the 11th century; the Dogon from the 14th)",
+            "https://www.amusingplanet.com/2018/07/the-dogon-villages-on-bandiagara.html (Teli's people moved from the cliff to the plain)",
+            "https://whc.unesco.org/en/list/516",
+            "Builder's estimates: the year; every house"
+          ]
+        },
+        {
+          "from": 1950,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "teli-bandiagara",
+            "phase": "now"
+          },
+          "caption": "everyone moved down to be near the well. Straw hats on all the granaries",
+          "top_m": 113.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bandiagara_Escarpment (the Tellem's granaries high in the cliff from the 11th century; the Dogon from the 14th)",
+            "https://www.amusingplanet.com/2018/07/the-dogon-villages-on-bandiagara.html (Teli's people moved from the cliff to the plain)",
+            "https://whc.unesco.org/en/list/516",
+            "Builder's estimates: the year; every house"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tiebele-royal-court",
+      "outside_city": true,
+      "rank": 1610,
+      "group": "tiebele-royal-court",
+      "name": "Royal Court of Tiébélé",
+      "category": "Historic buildings",
+      "anchor": [
+        11.095224,
+        -0.963611
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          120,
+          118
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          11.095224,
+          -0.963611
+        ],
+        "rect": [
+          130,
+          128
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the court's outer wall"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1550,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tiebele-royal-court",
+            "phase": "early"
+          },
+          "caption": "the walls have triangles on them. The doors are my size, not theirs",
+          "top_m": 10.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Court_of_Ti%C3%A9b%C3%A9l%C3%A9 (the 16th century; painted by the women)",
+            "https://whc.unesco.org/document/208500 (houses in the shape of an eight, square and round; the wall; the fig tree and the stones under it)",
+            "Builder's estimates: the year; which houses came first; the patterns"
+          ]
+        },
+        {
+          "from": 1800,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tiebele-royal-court",
+            "phase": "now"
+          },
+          "caption": "they paint every wall again after the rain. I kept my feet off",
+          "top_m": 10.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Court_of_Ti%C3%A9b%C3%A9l%C3%A9 (the 16th century; painted by the women)",
+            "https://whc.unesco.org/document/208500 (houses in the shape of an eight, square and round; the wall; the fig tree and the stones under it)",
+            "https://whc.unesco.org/en/list/1713",
+            "Overture Maps buildings (ODbL 1.0; the outlines)",
+            "Builder's estimates: the year; which houses have which shape; the patterns; the wall's line"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "loropeni",
+      "outside_city": true,
+      "rank": 1611,
+      "group": "loropeni",
+      "name": "Ruins of Loropéni",
+      "category": "Historic buildings",
+      "anchor": [
+        10.310196,
+        -3.563001
+      ],
+      "yaw_deg": 93,
+      "footprint": {
+        "rect": [
+          116,
+          118
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          10.310196,
+          -3.563001
+        ],
+        "rect": [
+          150,
+          150
+        ],
+        "yaw_deg": 93,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the wood round the walls"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1050,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "loropeni",
+            "phase": "lived"
+          },
+          "caption": "a big wall with huts inside. There's gold about, and nobody's saying where",
+          "top_m": 6.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ruins_of_Lorop%C3%A9ni (walls up to 6 m high; from the 11th century; at its height from the 14th to the 17th; left early in the 19th)",
+            "https://whc.unesco.org/en/list/1225",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the huts inside; the inner walls' heights"
+          ]
+        },
+        {
+          "from": 1830,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "loropeni",
+            "phase": "now"
+          },
+          "caption": "trees live here now. Nobody can tell me who built it",
+          "top_m": 10.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ruins_of_Lorop%C3%A9ni (walls up to 6 m high; from the 11th century; at its height from the 14th to the 17th; left early in the 19th)",
+            "https://whc.unesco.org/en/list/1225",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; how high each wall still stands"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tiwega-furnaces",
+      "outside_city": true,
+      "rank": 1612,
+      "group": "tiwega-furnaces",
+      "name": "Tiwêga Iron Furnaces",
+      "category": "Engineering",
+      "anchor": [
+        13.087814,
+        -1.1447
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          50,
+          54
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          13.087814,
+          -1.1447
+        ],
+        "rect": [
+          64,
+          66
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the slag heaps' field"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tiwega-furnaces",
+            "phase": "fire"
+          },
+          "caption": "three clay chimneys, very hot. The wind goes in at the bottom by itself",
+          "top_m": 3.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ancient_Ferrous_Metallurgy_Sites_of_Burkina_Faso (three furnaces at Tiwêga, 2.6 m high)",
+            "https://whc.unesco.org/en/list/1602",
+            "Builder's estimates: the year; the three furnaces' places; the slag"
+          ]
+        },
+        {
+          "from": 1750,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "tiwega-furnaces",
+            "phase": "now"
+          },
+          "caption": "cold now. The ground crunches. That's the bit of iron they didn't want",
+          "top_m": 2.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ancient_Ferrous_Metallurgy_Sites_of_Burkina_Faso (three furnaces at Tiwêga, 2.6 m high)",
+            "https://whc.unesco.org/en/list/1602",
+            "Builder's estimates: the year; the three furnaces' places; the slag"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "besease-shrine",
+      "outside_city": true,
+      "rank": 1613,
+      "group": "besease-shrine",
+      "name": "Besease Shrine, Ejisu",
+      "category": "Religious buildings",
+      "anchor": [
+        6.726388,
+        -1.444791
+      ],
+      "yaw_deg": 77,
+      "footprint": {
+        "rect": [
+          26,
+          26
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          6.726388,
+          -1.444791
+        ],
+        "rect": [
+          42,
+          42
+        ],
+        "yaw_deg": 77,
+        "sources": [
+          "Builder's estimate: the shrine's lawn"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "besease-shrine",
+            "phase": "built"
+          },
+          "caption": "four rooms round a yard, and drums in one of them",
+          "top_m": 7.0,
+          "sources": [
+            "https://muziyemi.blogspot.com/2022/09/ejisu-besease-shrine.html (about 1850; the roof mended in 1998)",
+            "https://en.wikipedia.org/wiki/Asante_Traditional_Buildings",
+            "https://www.icomos.org/public/monumentum/vol8/vol8_5.pdf (the shrine at Asawasi: the platforms' heights, red clay below and white above)",
+            "Overture Maps buildings (ODbL 1.0; the outlines)",
+            "Builder's estimates: which outline is the shrine; every size; the patterns"
+          ]
+        },
+        {
+          "from": 1998,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "besease-shrine",
+            "phase": "now"
+          },
+          "caption": "a new roof of palm leaf. It smells very good up here",
+          "top_m": 7.0,
+          "sources": [
+            "https://muziyemi.blogspot.com/2022/09/ejisu-besease-shrine.html (about 1850; the roof mended in 1998)",
+            "https://en.wikipedia.org/wiki/Asante_Traditional_Buildings",
+            "https://www.icomos.org/public/monumentum/vol8/vol8_5.pdf (the shrine at Asawasi: the platforms' heights, red clay below and white above)",
+            "https://whc.unesco.org/en/list/35",
+            "Overture Maps buildings (ODbL 1.0; the outlines)",
+            "Builder's estimates: which outline is the shrine; every size; the patterns"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "abomey-palaces",
+      "outside_city": true,
+      "rank": 1614,
+      "group": "abomey-palaces",
+      "name": "Royal Palaces of Abomey",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        7.186261,
+        1.988558
+      ],
+      "yaw_deg": 77,
+      "footprint": {
+        "rect": [
+          124,
+          132
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          7.186261,
+          1.988558
+        ],
+        "rect": [
+          136,
+          144
+        ],
+        "yaw_deg": 77,
+        "sources": [
+          "Builder's estimate: the palace walls"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1645,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "abomey-palaces",
+            "phase": "first"
+          },
+          "caption": "every new king builds his house next to his father's",
+          "top_m": 9.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Palaces_of_Abomey (palaces from 1645; burnt in 1892; the museum in the palaces of Guezo and Glele)",
+            "https://whc.unesco.org/en/list/323",
+            "Builder's estimates: which halls came first; every height"
+          ]
+        },
+        {
+          "from": 1820,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "abomey-palaces",
+            "phase": "guezo"
+          },
+          "caption": "there's a buffalo on the wall, and a ship, and a lot of swords",
+          "top_m": 9.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Palaces_of_Abomey (palaces from 1645; burnt in 1892; the museum in the palaces of Guezo and Glele)",
+            "https://www.getty.edu/conservation/publications_resources/pdf_publications/pdf/palace3.pdf (the reliefs and their colours)",
+            "https://whc.unesco.org/en/list/323",
+            "Overture Maps buildings (ODbL 1.0; the outlines)",
+            "Builder's estimates: the year; which outlines are halls of the palace; the wall's line; the pictures"
+          ]
+        },
+        {
+          "from": 1892,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "abomey-palaces",
+            "phase": "burnt"
+          },
+          "caption": "the king burnt it himself, so the soldiers couldn't have it",
+          "top_m": 3.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Palaces_of_Abomey (palaces from 1645; burnt in 1892; the museum in the palaces of Guezo and Glele)",
+            "Builder's estimates: how much stood"
+          ]
+        },
+        {
+          "from": 1944,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "abomey-palaces",
+            "phase": "now"
+          },
+          "caption": "a museum with a tin roof. The lions are still on the pillars",
+          "top_m": 9.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Palaces_of_Abomey (palaces from 1645; burnt in 1892; the museum in the palaces of Guezo and Glele)",
+            "https://www.getty.edu/conservation/publications_resources/pdf_publications/pdf/palace3.pdf (the reliefs and their colours)",
+            "https://whc.unesco.org/en/list/323",
+            "Overture Maps buildings (ODbL 1.0; the outlines)",
+            "Builder's estimates: which outlines are halls of the palace; the wall's line; the pictures"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "koutammakou",
+      "outside_city": true,
+      "rank": 1615,
+      "group": "koutammakou",
+      "name": "Koutammakou",
+      "category": "Historic buildings",
+      "anchor": [
+        10.06682,
+        1.134533
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          100,
+          104
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 278,
+        "shoulder_m": 40
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          10.06682,
+          1.134533
+        ],
+        "rect": [
+          130,
+          130
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the fields of the hamlet"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "koutammakou",
+            "phase": "early"
+          },
+          "caption": "a castle for one family. The cows live downstairs",
+          "top_m": 12.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Koutammakou",
+            "https://wmf.org/node/17657 (about eight mud towers joined by one wall; towers for sleeping and for grain; the Batammariba came in the 17th or 18th century)",
+            "Builder's estimates: the year; the houses' places and sizes"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "koutammakou",
+            "phase": "now"
+          },
+          "caption": "they sleep on the roof, in the towers, next to the grain. Good idea",
+          "top_m": 12.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Koutammakou",
+            "https://wmf.org/node/17657 (about eight mud towers joined by one wall; towers for sleeping and for grain; the Batammariba came in the 17th or 18th century)",
+            "https://whc.unesco.org/en/list/1140",
+            "Builder's estimates: the year; the houses' places and sizes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chinguetti-mosque",
+      "outside_city": true,
+      "rank": 1616,
+      "group": "chinguetti-mosque",
+      "name": "Chinguetti Mosque",
+      "category": "Religious buildings",
+      "anchor": [
+        20.454822,
+        -12.36354
+      ],
+      "yaw_deg": 99,
+      "footprint": {
+        "rect": [
+          38,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          20.454822,
+          -12.36354
+        ],
+        "rect": [
+          46,
+          58
+        ],
+        "yaw_deg": 99,
+        "sources": [
+          "Builder's estimate: the sand round the mosque"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chinguetti-mosque",
+            "phase": "built"
+          },
+          "caption": "five eggs on top of the tower, and none of them will hatch",
+          "top_m": 12.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chinguetti_Mosque (the 13th or 14th century; split stone with no mortar; the square tower with ostrich eggs; a floor of sand)",
+            "https://whc.unesco.org/en/list/750",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; every height; the houses round it"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chinguetti-mosque",
+            "phase": "now"
+          },
+          "caption": "the sand comes in at the houses. They sweep it out of the mosque, and leave some for the floor",
+          "top_m": 12.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chinguetti_Mosque (the 13th or 14th century; split stone with no mortar; the square tower with ostrich eggs; a floor of sand)",
+            "https://whc.unesco.org/en/list/750",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; every height; the houses round it"
+          ]
+        }
+      ]
     }
   ]
 }

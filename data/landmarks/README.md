@@ -1276,3 +1276,11 @@ region draws it: their ground kind is `fixed`, and each model holds the drawn he
 to the terrain there means taking those heights again. Mtskheta, Geghard, Haghpat, Ushguli, Khinalig and Derbent have
 boxes in [`fine_relief.bin`](../terrain/fine_relief.bin). The Maiden Tower lies in the window of the Heydar Aliyev
 Centre.
+
+**West Africa's earth builders (ranks 1606 to 1616)** is the thirty-sixth group: the Tomb of Askia, the mosques of
+Agadez, Kong and Chinguetti, Teli under the cliff of Bandiagara, the court of Tiébélé, Loropéni, the furnaces of
+Tiwêga, the shrine at Besease, the palaces of Abomey and Koutammakou. The models are in
+[`world/persia/later/savanna/`](../../crates/timefly_landmarks/src/world/persia/later/savanna/mod.rs). Teli stands on
+the ground as the region draws it: its ground kind is `fixed`, and the model holds the drawn heights under it (a
+`Lie`), so a change to the terrain there means taking those heights again. The cliff has a box in
+[`fine_relief.bin`](../terrain/fine_relief.bin).

@@ -651,3 +651,14 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1603 | Palace of the Shaki Khans, 41.204415, 47.197594 | From 1820 a long low palace with coloured windows, two tall niches, a wide roof and two big trees. |
 | 1604 | Khinalig, 41.1783, 48.128 | From 1200 flat-roofed stone houses on a ridge, one over another. From 1728 many more, down both sides. |
 | 1605 | Naryn-Kala, Derbent, 42.052835, 48.274191 | At 520 a low mud wall round a hilltop. From 640 high stone walls with towers. At 1776 and 1820 red roofs inside. From 1857 low ruined rooms and a guardhouse. |
+| 1606 | Tomb of Askia, Gao, 16.289378, -0.04485 | From 1526 a stepped hill of mud full of sticks, with a small mosque. From 1974 long low halls on both sides and a wall. |
+| 1607 | Grand Mosque of Agadez, 16.974165, 7.988395 | From 1526 a tall thin mud tower with rows of wood through it, over low halls inside a wall. |
+| 1608 | Great Mosque of Kong, 9.149187, -4.609438 | From 1776 a square mud mosque with pointed buttresses and two towers. At 1900 broken walls. From 1929 whole again. |
+| 1609 | Teli, Cliff of Bandiagara, 14.163, -3.5666 | From 1200 a cliff with round granaries in a hollow. From 1526 square ones too, and a village on the rocks. From 1950 the village is on the flat, under straw hats. |
+| 1610 | Royal Court of Tiébélé, 11.095224, -0.963611 | From 1600 painted mud houses, some shaped like an eight, inside a wall. From 1820 more of them. |
+| 1611 | Ruins of Loropéni, 10.310196, -3.563001 | From 1200 to 1820 a high square wall with straw roofs inside. From 1857 broken walls and trees. |
+| 1612 | Tiwêga Iron Furnaces, 13.087814, -1.1447 | From 1526 to 1728 three clay furnaces with glowing holes. From 1776 three cold ones in a ring of black slag. |
+| 1613 | Besease Shrine, Ejisu, 6.726388, -1.444791 | From 1857 four rooms under steep straw roofs round a small yard, red below and white above. |
+| 1614 | Royal Palaces of Abomey, 7.186261, 1.988558 | From 1655 long straw halls inside a high red wall. From 1820 more of them, with pictures on the pillars. At 1900 burnt walls. From 1950 tin roofs. |
+| 1615 | Koutammakou, 10.06682, 1.134533 | From 1728 four small castles of mud with straw hats on their towers. From 1857 six. |
+| 1616 | Chinguetti Mosque, 20.454822, -12.36354 | From 1350 a low stone mosque with a square tower and white eggs on top. From 1857 the houses beside it are open to the sand. |
