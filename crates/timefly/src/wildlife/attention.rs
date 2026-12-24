@@ -351,6 +351,7 @@ mod tests {
         let pose = |motion| Pose {
             at: base.as_dvec3(),
             yaw,
+            lean: 0.,
             scale,
             phase: 0.,
             attention: None,

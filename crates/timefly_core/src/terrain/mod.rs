@@ -15,6 +15,7 @@ mod cdlod;
 pub mod detail;
 pub mod drawn;
 pub mod drawn_ground;
+pub mod river_bank;
 pub mod river_floor;
 pub mod strata;
 pub mod swash;
@@ -29,6 +30,7 @@ use crate::hydrology::params::{NO_WATER_DROP_M, RIBBON_NONE_M};
 use crate::region::frame::EARTH_RADIUS_M;
 use crate::region::grid::decode_river;
 use crate::region::grid::{Field, RegionGrid};
+use river_bank::{BankTap, banked_m};
 
 /// Quads per patch side (17 × 17 vertices; 32 until M4 Task 2's ruling R2-3 halved it to cut
 /// the fine levels' vertex cost, with one more level keeping the finest quad).
@@ -64,20 +66,37 @@ pub const DRY_BELOW_M: f32 = -(NO_WATER_DROP_M as f32) / 2.0;
 /// So `h` is the inner field exactly for `a ≤ e0` and the apron (to f32 rounding) for `a ≥ e1`;
 /// beyond the apron it holds the apron's edge value.
 pub fn blended_height_m(grid: &RegionGrid, x_m: f64, z_m: f64) -> f32 {
-    height_with(grid, x_m, z_m, true)
+    quad_height_m(grid, x_m, z_m, detail::FINEST_QUAD_M)
 }
 
-/// [`blended_height_m`] without the landmark pads: the ground [`surface_normal`] lights, so a
-/// pad's bank is lit as the land it was cut from (`terrain_cdlod.wesl`'s `lit_height`).
+/// [`blended_height_m`] as quads `quad_m` wide draw it: only the banks of rivers narrower than a
+/// quad or two differ ([`river_bank`]).
+pub fn quad_height_m(grid: &RegionGrid, x_m: f64, z_m: f64, quad_m: f32) -> f32 {
+    height_with(grid, x_m, z_m, Some(quad_m), true)
+}
+
+/// [`blended_height_m`] without the landmark pads and the rivers' banks: the ground
+/// [`surface_normal`] lights, so a pad's bank is lit as the land it was cut from
+/// (`terrain_cdlod.wesl`'s `lit_height`).
 pub fn lit_height_m(grid: &RegionGrid, x_m: f64, z_m: f64) -> f32 {
-    height_with(grid, x_m, z_m, false)
+    height_with(grid, x_m, z_m, None, false)
 }
 
-/// The blended fields, then the craters, then (with `pads`) the landmark pads: the order the
-/// shader's records keep (`volcanic_rows`), so the lit ground never reads a pad.
-fn height_with(grid: &RegionGrid, x_m: f64, z_m: f64, pads: bool) -> f32 {
+/// The blended fields, the inner one with its rivers' banks as quads `banks` wide draw them, then
+/// the craters, then (with `pads`) the landmark pads: the order the shader's records keep
+/// (`volcanic_rows`), so the lit ground never reads a pad.
+fn height_with(grid: &RegionGrid, x_m: f64, z_m: f64, banks: Option<f32>, pads: bool) -> f32 {
     let s = blend_weight(grid, x_m, z_m);
-    let hi = sample_clamped(&grid.inner, x_m, z_m);
+    let inner = &grid.inner;
+    let at = taps(inner, x_m, z_m);
+    let mut hi = mix_taps(at, |i| inner.elevation_m()[i]);
+    if let Some(quad) = banks
+        && s < 1.0
+        && at.0.iter().any(|&i| inner.is_river(i))
+    {
+        let t = at.0.map(|i| BankTap::of(inner, i));
+        hi = banked_m(hi, &t, at.1, at.2, inner.spacing_m() as f32, quad);
+    }
     let blended = if s > 0.0 {
         hi + (sample_clamped(&grid.apron, x_m, z_m) - hi) * s
     } else {
@@ -102,11 +121,19 @@ pub fn nearby_height_bound_m(grid: &RegionGrid, x: f64, z: f64, radius: f64) -> 
         let first = taps(field, x - radius, z - radius).0[0];
         let last = taps(field, x + radius, z + radius).0[3];
         let n = field.res() as usize;
+        let high = |i: usize| {
+            let h = field.elevation_m()[i];
+            // A river's bank stands over its water.
+            if field.is_river(i) {
+                h.max(field.water_level_m()[i] + river_bank::BANK_RISE_MAX_M)
+            } else {
+                h
+            }
+        };
         (first / n..=last / n)
             .map(|row| {
-                field.elevation_m()[row * n + first % n..=row * n + last % n]
-                    .iter()
-                    .copied()
+                (row * n + first % n..=row * n + last % n)
+                    .map(high)
                     .fold(f32::NEG_INFINITY, f32::max)
             })
             .fold(f32::NEG_INFINITY, f32::max)

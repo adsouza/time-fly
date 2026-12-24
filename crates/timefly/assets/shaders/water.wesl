@@ -81,6 +81,7 @@ import package::stream::{
     CHOP_SCALE_M, HALF_GRAVITY_MPS2, flow_jitter, froth_cover, froth_weights, riffle_at, splash_path, splash_rise,
     splash_spatter, splash_unit, stream_chop, stream_froth, stream_life,
 };
+import package::surf::{SURF_PROBE_M, SURF_TONGUE_M, SURF_TONGUE_SLOPE, surf_at, surf_bays, surf_near, wash_place};
 import bevy_pbr::render::mesh_functions::get_tag;
 import bevy_pbr::render::mesh_view_bindings::{view, globals, lights};
 import bevy_pbr::render::view_transformations::position_world_to_clip;
@@ -924,16 +925,34 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     var floor_slope_m = 0.0;
     var amplitude = 0.0;
     var level = 0.0;
+    var gradient = vec2<f32>(0.0);
     if flowing < 1.0 && depth < max(look.swash.z, look.deep.w) {
-        let gradient = floor_gradient(params, xz);
+        gradient = floor_gradient(params, xz);
         floor_slope_m = length(gradient);
         amplitude = swash_amplitude_m(floor_slope_m);
         if depth < look.swash.z {
             level = swash_level_at(params, xz, depth, gradient, floor_slope_m, amplitude, flowing, t);
         }
     }
-    // The water's thickness over the floor; land wherever the floor is above the water level.
-    let water = depth + level;
+    // The water's thickness over the floor; land wherever the floor is above the water level. Up
+    // close its edge runs in tongues (`surf_bays`).
+    var water = depth + level;
+    let surf_w = surf_near(footprint) * (1.0 - flowing);
+    let surfs = surf_w > 0.0 && water > 0.0 && water < look.deep.w && !drop;
+    var washed = vec2<f32>(0.0);
+    var bays = 0.0;
+    // The floor's slope right here, where `floor_slope_m` is its mean over a texel or two.
+    var beach_slope = 0.0;
+    var seaward = vec2<f32>(0.0);
+    if surfs {
+        seaward = -gradient / max(floor_slope_m, 1e-6);
+        let farther = water_at(params, xz + seaward * SURF_PROBE_M).thickness;
+        beach_slope = clamp((farther - depth) / SURF_PROBE_M, 0.25 * floor_slope_m, 4.0 * floor_slope_m);
+        beach_slope = max(beach_slope, 0.002);
+        washed = wash_place(render_xz, seaward, beach_slope, level);
+        bays = surf_bays(washed, origin_local(params));
+        water -= surf_w * SURF_TONGUE_M * bays * min(beach_slope, SURF_TONGUE_SLOPE);
+    }
     if water <= 0.0 && !drop {
         discard;
     }
@@ -1063,7 +1082,7 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     // Foam: a band where the water is less than FOAM_DEPTH_M thick, kept within FOAM_WIDTH_M of
     // the edge on gentle coasts (`foam_band_depth_m`), broken up by noise, faded to nothing
     // where its texture can't be resolved; and a thin line riding the swash's moving edge, where
-    // the water is thinnest (`swash_line_depth_m`: a couple of metres or pixels wide).
+    // the water is thinnest (`swash_line_depth_m`: a couple of metres or pixels wide), with gaps.
     var shore_foam = 0.0;
     if flowing < 1.0 && !drop {
         let band_depth = clamp(look.swash.w * floor_slope_m, FOAM_MIN_DEPTH_M, look.deep.w);
@@ -1077,9 +1096,21 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
             let n = brush(xz, 25.0, t * 0.15, 89u) * w25 + 0.6 * brush(xz, 6.0, t * 0.3, 97u) * w6;
             shore_foam = max(
                 smoothstep(0.45, 0.6, band * (0.8 + n)),
-                smoothstep(0.5, 0.75, line * (0.9 + n)),
+                0.85 * smoothstep(0.5, 0.75, line * (0.75 + 1.8 * n)),
             ) * w25 * (1.0 - flowing);
         }
+    }
+    // Up close the band and the line give way to the surf's bubbles.
+    var bubbles = 1.0;
+    if surfs {
+        let phase = 2.0 * TAU * brush(xz, look.swash.y, 0.0, 101u);
+        let surge = cos(TAU * fract(t / look.swash.x) + phase);
+        let surf = surf_at(
+            washed, origin_local(params), water / beach_slope, bays, surge, -seaward, t, footprint,
+        );
+        shore_foam = mix(shore_foam, surf.cover * (1.0 - flowing), surf_w);
+        bubbles = mix(1.0, surf.shade, surf_w);
+        normal = normalize(vec3<f32>(normal.x - surf_w * surf.tilt.x, normal.y, normal.z - surf_w * surf.tilt.y));
     }
     let foam = select(max(shore_foam, white), 0.9, drop);
 
@@ -1114,7 +1145,7 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     }
     // Light comes through a crest and leaves a trough dark.
     let own = mix(tidal, river_tint(water, length(w.flow)), river_w) * (1.0 + 0.45 * crest);
-    let foam_colour = mix(vec3<f32>(0.85, 0.88, 0.86), WHITE_WATER, river_w);
+    let foam_colour = mix(vec3<f32>(0.85, 0.88, 0.86) * bubbles, WHITE_WATER, river_w);
     let albedo = mix(own, foam_colour, foam);
     pbr_input.material.base_color = vec4<f32>(albedo, 1.0) * pbr_input.material.base_color;
     pbr_input.material.perceptual_roughness = mix(pbr_input.material.perceptual_roughness, 0.9, foam);
