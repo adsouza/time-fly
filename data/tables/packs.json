@@ -11,6 +11,7 @@
   "hydrology/coast_mask.bin": {"bytes": 685016, "sha256": "2481c96e5b28dfc106e774573cdf395bdea54af88b9f87062ba456070d755f7d"},
   "hydrology/harbours.bin": {"bytes": 2495568, "sha256": "dcfd96b62bf82e7d5d2a9c7bf38cc8dfd12b8eafbf67ef4ed51e9d67eb2348a1"},
   "hydrology/islands.bin": {"bytes": 7342872, "sha256": "978786009bf9a4445b954fa5a7821930a65f9ac35d3c5a0872d800d09a6761b5"},
+  "hydrology/lake_outlines.bin": {"bytes": 3860907, "sha256": "467b3f15c6f62d661bc872ff037828bc0999aac6aead5a04b034af52700ab0d7"},
   "hydrology/ohm/waterways.bin": {"bytes": 3624855, "sha256": "3a1c2bc4a5047f4a424d84471c31d7824af41fad49303c8b9a9ff58054d1ebcf"},
   "hydrology/rivers_hybrid.json": {"bytes": 10223151, "sha256": "32bb2fd2560a3ea200c27f06363e2edc08482519ae96754b1c4f3ee7162c8369"},
   "landuse/ohm/polygons.bin": {"bytes": 9699953, "sha256": "29d688a844cd7a99cc7aed42697e53f12cb1a97f816afab55f05cb4844f63129"},
