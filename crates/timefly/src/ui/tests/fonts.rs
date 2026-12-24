@@ -11,6 +11,7 @@ use ttf_parser::Face;
 
 use bevy::prelude::*;
 
+use crate::application::dive::Barred;
 use crate::bench::region::banner::{BannerKey, banner_lines_for};
 use crate::bench::region::{BENCH_REGIONS, PathKind, Segment};
 use crate::diagnostics::notice::{notice_text, saved_phrase};
@@ -36,6 +37,7 @@ use crate::ui::slider::{OLDEST_CAPTION, PRESENT_CAPTION, slider_labels};
 use crate::ui::status::{
     BUILDING_PLATES_TEXT, LOADING_TEXT, loading_progress_text, status_message,
 };
+use crate::ui::swim_note;
 use crate::ui::throttle::{ThrottleKind, throttle_line};
 
 /// A string the UI draws: the font role it draws in, where it comes from, the text.
@@ -274,6 +276,8 @@ fn drawn() -> Vec<Drawn> {
         own_place::UNAVAILABLE_TEXT,
         own_place::TIMED_OUT_TEXT,
         own_place::FAILED_TEXT,
+        swim_note::note(Barred::Fall).unwrap(),
+        swim_note::note(Barred::Ice).unwrap(),
     ] {
         add(Ui, "toast", text.to_string());
     }

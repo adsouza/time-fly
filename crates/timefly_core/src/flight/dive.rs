@@ -11,7 +11,8 @@
 //! **Swimming** ([`swim`]) is slow, in strokes: a push, then a glide ([`stroke_push`]). The nymph
 //! stays between the bed and the surface of the water it is in. Dry ground, water too shallow to
 //! swim in and a sudden change of level (a dam, a waterfall) are walls: it slides along them and
-//! can never leave the water sideways.
+//! can never leave the water sideways. A shore is the way out: a nymph that swims on into a beach
+//! or a bank ([`bar_ahead`]) comes up as if it had pushed at the surface.
 
 use bevy_math::{DVec2, DVec3, Vec3Swizzles};
 
@@ -124,7 +125,7 @@ pub struct DiveInputs {
     pub dt_s: f64,
     /// The fly hovers right on water it may dive into and asks to descend.
     pub pressing_down: bool,
-    /// The nymph is as high as it swims and asks to climb.
+    /// The nymph is as high as it swims and asks to climb, or swims on into a shore.
     pub pressing_up: bool,
     /// Something only the air allows was asked for (the globe), or this water has no more room for
     /// the nymph: come up first.
@@ -431,6 +432,45 @@ fn substep(
     .unwrap_or(at)
 }
 
+/// How far ahead of the nymph (m) [`bar_ahead`] looks.
+const BAR_LOOK_M: f64 = 0.3;
+
+/// What bars the nymph's way in the water.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum Bar {
+    /// The water ahead is too shallow to swim in, or ends: a beach or a bank.
+    Shore,
+    /// The water's level changes ahead: a waterfall or a dam.
+    Fall,
+}
+
+/// What bars the way of the nymph at `at` that swims along `wish` ([`swim_wish`]); `None` in the
+/// clear, when it only brushes past, and when it does not ask to go along.
+pub fn bar_ahead(at: DVec2, wish: DVec3, water: impl Fn(DVec2) -> Option<Column>) -> Option<Bar> {
+    let way = wish.xz().try_normalize()?;
+    let here_m = water(at)?.level_m;
+    let look = |way: DVec2| {
+        let mut level = here_m;
+        let steps = (BAR_LOOK_M / SWIM_SUBSTEP_M).round() as u32;
+        for k in 1..=steps {
+            let p = at + way * (SWIM_SUBSTEP_M * f64::from(k));
+            let Some(next) = water(p).filter(Column::swimmable) else {
+                return Some(Bar::Shore);
+            };
+            if (next.level_m - level).abs() > LEVEL_STEP_M {
+                return Some(Bar::Fall);
+            }
+            level = next.level_m;
+        }
+        None
+    };
+    let bar = look(way)?;
+    // Barred on either hand too, so it heads into it and doesn't slide along.
+    let aside = DVec2::from_angle(std::f64::consts::FRAC_PI_4);
+    (look(aside.rotate(way)).is_some() && look(DVec2::new(aside.x, -aside.y).rotate(way)).is_some())
+        .then_some(bar)
+}
+
 /// How much of the line from the nymph at `from` out to `to` stays over water at least `depth_m`
 /// deep (0 to 1), looked at every [`SWIM_SUBSTEP_M`]: the camera behind it never sits in a bank.
 pub fn wet_share(
@@ -703,6 +743,33 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn a_beach_a_bank_and_a_fall_bar_the_way() {
+        // A bed that rises 1 m in 10 to a beach at x = 0, a fall of 2 m at x = -100 and a steep
+        // bank at z = 50.
+        let water = |p: DVec2| {
+            let level_m = if p.x < -100.0 { 2.0 } else { 0.0 };
+            Some(Column {
+                bed_m: 0.1 * p.x,
+                level_m,
+            })
+            .filter(|c| c.depth_m() > 0.0 && p.y < 50.0)
+        };
+        let bar = |x: f64, z: f64, wish: DVec3| bar_ahead(DVec2::new(x, z), wish, water);
+        let ashore = DVec3::new(1.0, 0.0, 0.4);
+        assert_eq!(bar(-10.05, 0.0, DVec3::X), Some(Bar::Shore));
+        assert_eq!(bar(-10.05, 0.0, ashore), Some(Bar::Shore));
+        assert_eq!(bar(-12.0, 0.0, DVec3::X), None, "not there yet");
+        // Back out, along the beach, nearly along it, up, or at rest: it isn't going ashore.
+        let along = DVec3::new(0.4, 0.0, 1.0);
+        for wish in [DVec3::NEG_X, DVec3::Z, along, DVec3::Y, DVec3::ZERO] {
+            assert_eq!(bar(-10.05, 0.0, wish), None, "{wish}");
+        }
+        assert_eq!(bar(-40.0, 49.95, DVec3::Z), Some(Bar::Shore));
+        assert_eq!(bar(-99.95, 0.0, DVec3::NEG_X), Some(Bar::Fall));
+        assert_eq!(bar(-100.05, 0.0, DVec3::X), Some(Bar::Fall));
     }
 
     #[test]

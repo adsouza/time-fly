@@ -3645,7 +3645,7 @@ mod chase {
 
     // Diving under the water and swimming there ([`super::super::swim`]).
 
-    use crate::application::dive::DiveState;
+    use crate::application::dive::{Barred, DiveState};
     use crate::application::view::{CloudDensity, IceFloes, add_cloud_density};
     use crate::navigation::NavPhase;
     use timefly_core::flight::dive::{Dive, MAX_DEPTH_M};
@@ -3864,7 +3864,11 @@ mod chase {
             climb: 0.0,
         };
         for _ in 0..260 {
-            hold(&mut app, along, 1.0);
+            let frames = hold(&mut app, along, 1.0);
+            assert_swaps_hidden(&frames);
+            if frames.iter().any(|f| !f.0) {
+                break;
+            }
             let eye = camera(&mut app).translation.as_dvec3();
             let bed = |p: DVec3| {
                 f64::from(timefly_core::terrain::drawn_ground_m(
@@ -3884,9 +3888,50 @@ mod chase {
                 bed(fly)
             );
         }
-        // It swam in until the water was too shallow, and stopped there.
+        // It swam in until the water was too shallow, and came up there.
+        assert!(!app.world().resource::<DiveState>().submerged());
         let x = app.world().resource::<FlyState>().pos_m.x;
-        assert!((2_300.0..2_420.0).contains(&x), "{x}");
+        assert!((2_300.0..2_450.0).contains(&x), "{x}");
+        // The same key flies it on over the beach.
+        hold(&mut app, along, 90.0);
+        let fly = app.world().resource::<FlyState>().pos_m;
+        assert!(fly.x > 3_010.0, "{fly}");
+        assert_eq!(dive_of(&app), Dive::Dry { held_s: 0.0 });
+    }
+
+    #[test]
+    fn sea_ice_is_told_and_keeps_the_nymph_under() {
+        let mut app = dive_app(&sea(30.0));
+        app.insert_resource(IceFloes(vec![(bevy::math::DVec2::new(0.0, -30.0), 20.0)]));
+        hold(&mut app, DOWN, 3.0);
+        assert!(app.world().resource::<DiveState>().submerged());
+        assert_eq!(app.world().resource::<DiveState>().barred, None);
+        let along = Hold {
+            cruise: 2.0,
+            climb: 0.0,
+        };
+        hold(&mut app, along, 10.0);
+        assert_eq!(
+            app.world().resource::<DiveState>().barred,
+            Some(Barred::Ice)
+        );
+        assert!(app.world().resource::<DiveState>().submerged());
+    }
+
+    #[test]
+    fn the_regions_edge_does_not_stop_the_nymph() {
+        let mut app = dive_app(&sea(30.0));
+        hold(&mut app, DOWN, 3.0);
+        let edge = f64::from(EDGE_M);
+        app.world_mut().resource_mut::<FlyState>().pos_m.z = 5.0 - edge;
+        let along = Hold {
+            cruise: 2.0,
+            climb: 0.0,
+        };
+        hold(&mut app, along, 10.0);
+        let z = app.world().resource::<FlyState>().pos_m.z;
+        assert!(z < -edge - 5.0, "{z}");
+        assert_eq!(app.world().resource::<DiveState>().barred, None);
     }
 }
 
