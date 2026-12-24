@@ -12,21 +12,20 @@
 //!   along its shore.
 //! - `lawns`: `[x, z, length, width]`: an oval meadow, mown lighter.
 //! - `lawn_outlines`: `{name, ring}`: a meadow's surveyed edge, as `water_outlines`.
-//! - `woods`: `[x, z, length, width, trees]`: an oval wood of `trees` crowns.
-//! - `scatter`: trees spread over the rest of the park, off the water and the meadows.
-//! - `edge_trees_m`: the spacing (m) of the trees along the park's walls, inside its edge
-//!   (`half_m` `[length / 2, width / 2]` gives the edge).
-//! - `seed`: the trees' scatter.
+//! - `trees`: the table of where each tree stands ([`timefly_core::landmarks::park_trees`]).
+//! - `half_m`: `[length / 2, width / 2]`: the park's edge.
+//! - `seed`: the trees' sizes and shapes.
 //!
 //! The water is drawn just over the pad, so it never shows through the lawn; the crowns stand
 //! on short trunks. Far off only the water and the woods' crowns remain.
 
 use crate::prelude::*;
 use timefly_core::landmarks::params::modern::{Outline, Park};
+use timefly_core::landmarks::park_trees::TreeMap;
 use timefly_core::landmarks::pools::{Rock, dug, rocks};
 
 use super::models::{Finish, Lod, Model, jitter};
-use super::parts::{crown, prism, unit_of, within};
+use super::parts::{crown, prism, unit_of};
 use crate::geometry::Builder;
 
 /// Lake and reservoir water, dark and a little green.
@@ -112,19 +111,6 @@ fn outlines(outlines: &[Outline]) -> Vec<(Vec<Vec2>, bool)> {
         .collect()
 }
 
-/// How far `p` lies from `ring`'s edge.
-fn edge_distance(ring: &[Vec2], p: Vec2) -> f32 {
-    let n = ring.len();
-    (0..n)
-        .map(|i| {
-            let (a, b) = (ring[i], ring[(i + 1) % n]);
-            let e = b - a;
-            let t = ((p - a).dot(e) / e.length_squared().max(1e-6)).clamp(0.0, 1.0);
-            p.distance(a + e * t)
-        })
-        .fold(f32::INFINITY, f32::min)
-}
-
 /// `ring` (anticlockwise from `+x` towards `+z`) moved out by `d` at every corner.
 fn grown(ring: &[Vec2], d: f32) -> Vec<Vec2> {
     let n = ring.len();
@@ -163,11 +149,8 @@ pub struct ParkTree {
     pub seed: u32,
 }
 
-/// All full-detail tree placements for `params`, keeping clear of water and park edges.
+/// All full-detail tree placements for `params`.
 pub fn tree_placements(params: &Park) -> Vec<ParkTree> {
-    let half = Vec2::from(params.half_m);
-    let shores = outlines(&params.water_outlines);
-    let meadows = outlines(&params.lawn_outlines);
     let wet: Vec<(Vec2, Vec2, f32)> = params
         .waters
         .iter()
@@ -179,31 +162,36 @@ pub fn tree_placements(params: &Park) -> Vec<ParkTree> {
             )
         })
         .collect();
-    tree_spots(params, &meadows, Lod::Full)
-        .into_iter()
+    planted(params, &wet, 1).collect()
+}
+
+/// Every `keep`-th tree of the park's table. The table keeps off the surveyed shores itself; an
+/// oval of water that is gone today (`wet`, as [`ponds`] gives them) it does not know.
+fn planted(
+    params: &Park,
+    wet: &[(Vec2, Vec2, f32)],
+    keep: usize,
+) -> impl Iterator<Item = ParkTree> {
+    let spots = params.trees.into_iter().flat_map(TreeMap::trees);
+    spots
         .enumerate()
-        .filter_map(|(k, p)| {
-            let k = k as u32;
-            let r = CROWN_M * (1.0 + CROWN_VARY * (2.0 * unit_of(params.seed ^ 0x51ed, k) - 1.0));
-            (dry(p, &wet, &shores) && p.x.abs() <= half.x - r && p.y.abs() <= half.y - r).then_some(
-                ParkTree {
-                    local_xz: p,
-                    crown_r_m: r,
-                    // Mix index bits into the upper seed bits so `ScatterInstance::shape`
-                    // (which shifts right by 12) spreads trees across all variants.
-                    seed: (params.seed ^ k).wrapping_mul(0x9E37_79B9),
-                },
-            )
+        .step_by(keep)
+        .map(|(k, p)| (k as u32, Vec2::from(p)))
+        .filter(|&(_, p)| dry(p, wet))
+        .map(|(k, p)| ParkTree {
+            local_xz: p,
+            crown_r_m: CROWN_M
+                * (1.0 + CROWN_VARY * (2.0 * unit_of(params.seed ^ 0x51ed, k) - 1.0)),
+            // Mix index bits into the upper seed bits so `ScatterInstance::shape`
+            // (which shifts right by 12) spreads trees across all variants.
+            seed: (params.seed ^ k).wrapping_mul(0x9E37_79B9),
         })
-        .collect()
 }
 
 /// The park (module docs).
 pub fn park(params: &Park, lod: Lod) -> Option<Model> {
-    let half = Vec2::from(params.half_m);
     let mut m = Model::default();
     let wet = ponds(&mut m, &params.waters, lod);
-    let shores = outlines(&params.water_outlines);
     for (outline, _) in dug(params) {
         let ring: Vec<Vec2> = outline.ring.iter().copied().map(Vec2::from).collect();
         let finish = m.set_finish(Finish::Pond);
@@ -228,19 +216,16 @@ pub fn park(params: &Park, lod: Lod) -> Option<Model> {
             rim(m.part(RIM), ring, &grown(ring, RIM_M[1]));
         }
     }
-    let meadows = outlines(&params.lawn_outlines);
-    // Keep meadows/lawns as tree-free clearings on the textured terrain underneath rather
-    // than covering them with raised untextured solid green prisms.
-    // At Lod::Full the shell spawns real BroadleafTree scatter pools from `tree_placements`.
-    if lod != Lod::Full {
-        let spots = tree_spots(params, &meadows, lod);
-        for (k, p) in spots.into_iter().enumerate() {
-            let k = k as u32;
-            let r = CROWN_M * (1.0 + CROWN_VARY * (2.0 * unit_of(params.seed ^ 0x51ed, k) - 1.0));
-            if !dry(p, &wet, &shores) || p.x.abs() > half.x - r || p.y.abs() > half.y - r {
-                continue;
-            }
-            tree(&mut m, p, r, params.seed ^ k, lod);
+    // The meadows are clearings on the textured terrain, not raised solid green prisms.
+    // At Lod::Full the shell spawns real BroadleafTree scatter pools from `tree_placements`;
+    // farther off a few broader crowns stand for them all.
+    if let Some((keep, broader)) = match lod {
+        Lod::Full => None,
+        Lod::Mid => Some((6, 1.6)),
+        Lod::Far => Some((40, 2.4)),
+    } {
+        for t in planted(params, &wet, keep) {
+            tree(&mut m, t.local_xz, broader * t.crown_r_m, t.seed, lod);
         }
     }
     // No boxes but the rocks': the fly bounces off the trunks of the trees the shell plants, as
@@ -329,82 +314,14 @@ fn ponds(m: &mut Model, waters: &[[f32; 6]], lod: Lod) -> Vec<(Vec2, Vec2, f32)>
     wet
 }
 
-/// Whether `p` keeps clear of every pond and shore.
-fn dry(p: Vec2, wet: &[(Vec2, Vec2, f32)], shores: &[(Vec<Vec2>, bool)]) -> bool {
+/// Whether `p` keeps clear of every oval pond.
+fn dry(p: Vec2, wet: &[(Vec2, Vec2, f32)]) -> bool {
     wet.iter().all(|&(c, h, turn)| {
         let (s, co) = turn.sin_cos();
         let d = p - c;
         let q = Vec2::new(d.x * co + d.y * s, -d.x * s + d.y * co) / h;
         q.length_squared() > 1.0
-    }) && shores
-        .iter()
-        .all(|(ring, _)| !within(ring, p) && edge_distance(ring, p) > WATER_CLEAR_M)
-}
-
-/// Where trees may stand: the woods everywhere, and nearer than the far tier the trees
-/// scattered over open ground and the rows along the walls. Farther tiers keep fewer.
-fn tree_spots(params: &Park, meadows: &[(Vec<Vec2>, bool)], lod: Lod) -> Vec<Vec2> {
-    let half = Vec2::from(params.half_m);
-    let seed = params.seed;
-    let keep = match lod {
-        Lod::Full => 1,
-        Lod::Mid => 2,
-        Lod::Far => 4,
-    };
-    let mut spots: Vec<Vec2> = Vec::new();
-    for (i, &[x, z, l, w, n]) in params.woods.iter().enumerate() {
-        for k in (0..n as u32).step_by(keep) {
-            let key = (i as u32) << 16 | k;
-            let r = unit_of(seed, 2 * key).sqrt();
-            let a = std::f32::consts::TAU * unit_of(seed, 2 * key + 1);
-            spots.push(Vec2::new(
-                x + 0.5 * l * r * a.cos(),
-                z + 0.5 * w * r * a.sin(),
-            ));
-        }
-    }
-    if lod == Lod::Far {
-        return spots;
-    }
-    let open = |p: Vec2| {
-        params.lawns.iter().all(|&[x, z, l, w]| {
-            let q = (p - Vec2::new(x, z)) / (Vec2::new(l, w) / 2.0);
-            q.length_squared() > 1.0
-        }) && meadows.iter().all(|(ring, _)| !within(ring, p))
-    };
-    for k in (0..params.scatter).step_by(keep) {
-        let key = 0x00ff_0000 | k;
-        let p = Vec2::new(
-            (2.0 * unit_of(seed, 2 * key) - 1.0) * half.x,
-            (2.0 * unit_of(seed, 2 * key + 1) - 1.0) * half.y,
-        );
-        if open(p) {
-            spots.push(p);
-        }
-    }
-    if let Some(step) = params.edge_trees_m {
-        edge_rows(&mut spots, half, step);
-    }
-    spots
-}
-
-/// Rows of trees `step` apart just inside the park's walls.
-fn edge_rows(spots: &mut Vec<Vec2>, half: Vec2, step: f32) {
-    let inset = CROWN_M + 2.0;
-    let along = (2.0 * (half.x - inset) / step).floor() as i32;
-    for k in 0..=along {
-        let x = -half.x + inset + k as f32 * step;
-        for z in [-half.y + inset, half.y - inset] {
-            spots.push(Vec2::new(x, z));
-        }
-    }
-    let across = (2.0 * (half.y - inset) / step).floor() as i32;
-    for k in 1..across {
-        let z = -half.y + inset + k as f32 * step;
-        for x in [-half.x + inset, half.x - inset] {
-            spots.push(Vec2::new(x, z));
-        }
-    }
+    })
 }
 
 /// A tree at `p` with crown radius `r` (`seed` shades it), its trunk at full detail.
@@ -440,11 +357,9 @@ mod tests {
         serde_json::json!({
             "half_m": [2050.0, 415.0],
             "seed": 7,
-            "edge_trees_m": 14.0,
+            "trees": "central_park",
             "waters": [[400.0, -30.0, 880.0, 600.0, 0.0, 0.0], [-100.0, 0.0, 280.0, 160.0, 0.0, 1.0]],
-            "lawns": [[-600.0, 0.0, 300.0, 200.0]],
-            "woods": [[1600.0, 0.0, 500.0, 600.0, 200.0]],
-            "scatter": 300
+            "lawns": [[-600.0, 0.0, 300.0, 200.0]]
         })
         .as_object()
         .unwrap()
@@ -546,10 +461,7 @@ mod tests {
         let trees = tree_placements(&p);
         assert!(!trees.is_empty());
         for t in &trees {
-            assert!(
-                t.local_xz.x.abs() <= 2050.0 - t.crown_r_m
-                    && t.local_xz.y.abs() <= 415.0 - t.crown_r_m
-            );
+            assert!(t.local_xz.x.abs() < 2050.0 && t.local_xz.y.abs() < 415.0);
             assert!(
                 Vec2::new(
                     (t.local_xz.x - 400.0) / 440.0,
@@ -570,7 +482,7 @@ mod tests {
     }
 
     #[test]
-    fn surveyed_shores_and_meadows_keep_the_trees_off() {
+    fn a_surveyed_lake_fills_its_outline_and_a_meadow_is_open_ground() {
         // An L-shaped lake (its inner corner concave) with a rim, and a square meadow.
         let lake = [
             [-600.0, -200.0],
@@ -589,8 +501,6 @@ mod tests {
         let mut params = params();
         params.insert("waters".into(), serde_json::json!([]));
         params.insert("lawns".into(), serde_json::json!([]));
-        params.insert("woods".into(), serde_json::json!([]));
-        params.insert("scatter".into(), serde_json::json!(3000));
         params.insert(
             "water_outlines".into(),
             serde_json::json!([{ "name": "lake", "ring": lake, "rim": true }]),
@@ -609,8 +519,6 @@ mod tests {
             !colours.contains(&MEADOW),
             "meadows should let textured terrain show"
         );
-        let lake: Vec<Vec2> = lake.iter().map(|&[x, z]| Vec2::new(x, z)).collect();
-        let meadow: Vec<Vec2> = meadow.iter().map(|&[x, z]| Vec2::new(x, z)).collect();
         let tris: Vec<_> = m.triangles().collect();
         // The water's surface covers the L and not its notch, facing up.
         let surface: f32 = tris
@@ -623,22 +531,6 @@ mod tests {
             })
             .sum();
         assert!((surface - 160_000.0).abs() < 1.0, "{surface}");
-        // No crown in the water, the notch keeps its trees, none on the meadow.
-        let crowns: Vec<Vec2> = tree_placements(&parsed)
-            .into_iter()
-            .map(|t| t.local_xz)
-            .collect();
-        assert!(!crowns.iter().any(|&p| within(&lake, p)));
-        assert!(
-            !crowns
-                .iter()
-                .any(|&p| within(&meadow, p) && edge_distance(&meadow, p) > 10.0)
-        );
-        assert!(
-            crowns
-                .iter()
-                .any(|&p| p.x > -380.0 && p.x < -20.0 && p.y > 20.0)
-        );
     }
 
     #[test]

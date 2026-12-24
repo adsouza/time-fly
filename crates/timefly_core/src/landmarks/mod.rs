@@ -15,6 +15,7 @@ pub mod marks;
 pub mod monasteries;
 pub mod narrow_land;
 pub mod params;
+pub mod park_trees;
 pub mod pools;
 pub mod stadiums;
 pub mod surveyed_mound;
