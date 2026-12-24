@@ -97,6 +97,22 @@ pub fn nearby_modern_building_packs(lat: f64, lon: f64, dy: f64, year: YearCe) -
     frames_in(&BUILDINGS, lat, lon, dy, year)
 }
 
+/// Whether the present-day building survey covers `(lat, lon)`: it lies in one of the windows the
+/// survey was cut to. A pack's own bounds reach over ground that no window covers.
+pub fn in_building_window(lat: f64, lon: f64) -> bool {
+    static WINDOWS: std::sync::LazyLock<FrameIndex> = std::sync::LazyLock::new(|| {
+        let bytes = include_bytes!(concat!(env!("OUT_DIR"), "/survey_windows.bin"));
+        let window = |b: &[u8; 16]| {
+            let edge = |i: usize| f64::from(i32::from_le_bytes(b.as_chunks::<4>().0[i]));
+            [edge(0), edge(1), edge(2), edge(3), 2026., 2027.]
+        };
+        let windows: Vec<_> = bytes.as_chunks::<16>().0.iter().map(window).collect();
+        FrameIndex::from(windows)
+    });
+    examined("building windows", &WINDOWS.bands[band(lat)])
+        .any(|&id| frame_covers(&WINDOWS.bounds[id], lat, lon, 0., YearCe::PRESENT))
+}
+
 /// Latitude bands keep queries local without splitting wrapped longitudes.
 /// IDs retain manifest order because consumers resolve overlaps in that order.
 #[derive(serde::Deserialize)]
@@ -138,6 +154,16 @@ fn frames_in(index: &FrameIndex, lat: f64, lon: f64, dy: f64, year: YearCe) -> V
         ids.sort_unstable();
     }
     ids
+}
+
+#[cfg(test)]
+#[test]
+fn a_building_window_ends_where_the_survey_was_cut() {
+    // The west edge of Lucknow's windows, south of the middle, and a World Heritage site's.
+    assert!(in_building_window(26.835, 80.9255));
+    assert!(!in_building_window(26.835, 80.9240));
+    assert!(in_building_window(26.855, 80.9240));
+    assert!(!in_building_window(0., -150.));
 }
 
 #[cfg(test)]
