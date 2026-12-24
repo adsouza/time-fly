@@ -303,3 +303,52 @@ the diameters of the L and WDL 1B; the AS700's fins. One ship stands for each Na
 Not shown: the Airship Industries Skyships and other advertising blimps of 1991, and Douglas
 Leigh's of the late 1940s, whose places at those stops are not confirmed; and every airship that
 flew only between stops (the Hindenburg, the ships of the First World War).
+
+## Hot-air balloons
+
+[balloons.json](balloons.json) lists the places where hot-air balloons fly, and
+`timefly_core::aviation::balloons` reads it. A place shows its balloons in every calendar year in
+which they flew (`from` to `until`; 9999 is still flying). Sport ballooning began with the modern
+propane burner of the 1960s, so they appear at the 1974, 1991 and present stops only.
+
+Each balloon drifts round a box: out on the low wind (`drift_deg`), up, back on the high wind and
+down again, as pilots do over Albuquerque. All stay aloft; there are no launches or landings.
+`count` is how many are up at once, and it is at most 80 where hundreds flew.
+
+Sources for who flew where and when:
+
+* **Albuquerque.** 13 balloons in 1972 and 138 at the State Fairgrounds in 1973
+  ([Albuquerque Historical Society](https://albuqhistsoc.org/SecondSite/pkfiles/pk206%20ballooning.htm)),
+  the [third fiesta in February 1974](https://www.abqjournal.com/lifestyle/a-step-back-in-time-albuquerque-international-balloon-fiestas-from-the-past-51-years/295001),
+  over 500 a year now, and [the box](https://en.wikipedia.org/wiki/Albuquerque_International_Balloon_Fiesta).
+* **Indianola, Iowa.** The US championships from 1970, and the
+  [National Balloon Classic](https://en.wikipedia.org/wiki/National_Balloon_Classic) since.
+* **Bristol.** [Cameron Balloons](https://en.wikipedia.org/wiki/Cameron_Balloons) from 1971 and the
+  [fiesta](https://www.bristolballoonfiesta.co.uk/about/history) from 1979.
+* **Château-d'Oex** from [1979](https://www.festivaldeballons.ch/en/aboutus), **Saga** from
+  [1980](https://www.sibf.jp/en/history/) (110 balloons in 1991, 124 in 2025),
+  **Saint-Jean-sur-Richelieu** from [1984](https://www.montgolfieres.com/en/history-of-the-festival)
+  and **León**, with [200](https://mexiconewsdaily.com/lifestyle/surprisingly-long-history-hot-air-ballooning-mexico/).
+* **Sightseeing flights.** The Masai Mara from
+  [1976](https://m.csmonitor.com/1985/0308/qhota.html), Napa from
+  [1978](https://donapa.com/napa-valley-balloons/), Alice Springs from
+  [1986](https://northernterritory.com/alice-springs-and-surrounds/tour/outback-ballooning), Luxor from
+  [1988](https://en.wikipedia.org/wiki/Hot_air_ballooning_in_Luxor)
+  ([53 on one morning in 2024](https://english.ahram.org.eg/News/517556.aspx)), the Serengeti from
+  [1989](https://balloonsafaris.com/our-story), Sossusvlei from
+  [1991](https://www.info-namibia.com/activities-and-places-of-interest/sossusvlei/hot-air-ballooning-sossusvlei),
+  Cappadocia from [1991](https://en.tellerrandstories.de/kappadokien-ballon/)
+  ([over 150 at once now](https://www.dailysabah.com/turkiye/turkiyes-cappadocia-leads-global-hot-air-balloon-tourism-last-year/news)),
+  Melbourne and the Yarra Valley from
+  [1992](https://www.globalballooning.com.au/the-milestones-that-shaped-global-ballooning-australia/),
+  Bagan from [1999](https://www.ttrweekly.com/site/2019/12/balloons-over-bagan-celebrate-20/),
+  [Vang Vieng](https://www.alexinwanderland.com/hot-air-ballooning-vang-vieng) by 2012,
+  [Pamukkale](https://www.tourismjournal.com.tr/haberleri/hot-air-balloon) and
+  [Teotihuacán](https://mexiconewsdaily.com/lifestyle/surprisingly-long-history-hot-air-ballooning-mexico/).
+
+Estimates: the counts where no number is given above, the exact ground, winds (but Albuquerque's),
+heights and sizes, the colours, and the first years at Teotihuacán, León and Pamukkale. The burner's
+roar is the fumarole's recording, pitched up.
+
+Not shown: fairs that lasted a few years, most of the world's smaller operators, balloons in special
+shapes, and the hydrogen and coal-gas balloons that flew from 1783 on.
