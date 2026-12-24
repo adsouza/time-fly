@@ -2940,6 +2940,7 @@ fn keep_beside(
     let (Some(scene), Some(mut fly), Some(mut dive)) = (scene, fly, dive) else {
         return;
     };
+    let afar = under.depth_m > 0.0 && beside.away_m > 20.0;
     let canals = canals.as_deref();
     let origin = origin.as_deref().copied().unwrap_or_default();
     let place = *looked / WAIT;
@@ -2958,6 +2959,10 @@ fn keep_beside(
     let away = |at: &DVec3| at.distance_squared(near);
     let found = seen.min_by(|(_, _, a), (_, _, b)| away(a).total_cmp(&away(b)));
     let Some((turned, beam_m, at)) = found else {
+        // From afar only its mark shows: the nymph stays where it can see that.
+        if afar && met.0.is_some() {
+            return;
+        }
         // One that was here comes back while the nymph waits for it.
         let aloft = under.depth_m < 0.0;
         if let Some(at) = *chosen
@@ -2997,7 +3002,7 @@ fn keep_beside(
     };
     // Off its flank and a little ahead, looking at it past the nymph's own side. From afar, for its
     // mark, the nymph stays where it is as the animal turns.
-    let ahead = if beside.away_m > 20.0 {
+    let ahead = if afar {
         DVec3::X
     } else {
         (turned.right().as_dvec3().with_y(0.0)).normalize_or(DVec3::X)
