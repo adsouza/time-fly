@@ -22,6 +22,7 @@ pub mod falls;
 pub mod glass;
 pub mod lamps;
 pub mod paintings;
+pub mod pond;
 pub mod surface;
 pub mod wall_scene;
 
@@ -29,13 +30,14 @@ use std::collections::HashMap;
 use std::sync::{Arc, Weak};
 
 use bevy::camera::visibility::RenderLayers;
+use bevy::light::NotShadowCaster;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use timefly_core::discoveries::Find;
 use timefly_core::discoveries::watch::visit_margin_m;
 use timefly_core::flight::underground::Cavity;
 use timefly_core::landmarks::params::Params;
-use timefly_core::landmarks::{self, Placed};
+use timefly_core::landmarks::{self, Placed, pools};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::curvature_drop_m;
 use timefly_landmarks::models::{Finish, Lod, Look};
@@ -60,6 +62,7 @@ impl Plugin for LandmarksPlugin {
     #[tracing::instrument(name = "LandmarksPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         falls::register(app);
+        pond::register(app);
         glass::register(app);
         surface::register(app);
         lamps::register(app);
@@ -220,13 +223,14 @@ type ColourMeshes = Vec<(Look, Handle<Mesh>)>;
 /// A model's meshes before upload, by colour alone (for the colour-keyed water blends).
 type ColourParts = [([u8; 3], Mesh)];
 
-/// The meshes and the five kinds of material the landmarks draw with, and the server of their
+/// The meshes and the six kinds of material the landmarks draw with, and the server of their
 /// paintings' pictures.
 type ModelAssets<'w> = (
     ResMut<'w, Assets<Mesh>>,
     ResMut<'w, Assets<StandardMaterial>>,
     ResMut<'w, Assets<glass::GlassMaterial>>,
     ResMut<'w, Assets<falls::FallsMaterial>>,
+    ResMut<'w, Assets<pond::PondMaterial>>,
     ResMut<'w, Assets<surface::SurfaceMaterial>>,
     ResMut<'w, Assets<lamps::LampMaterial>>,
     Option<Res<'w, AssetServer>>,
@@ -249,6 +253,7 @@ struct Materials {
     afloat: HashMap<[u8; 3], Handle<StandardMaterial>>,
     glass: HashMap<[u8; 3], Handle<glass::GlassMaterial>>,
     falls: HashMap<[u8; 3], Handle<falls::FallsMaterial>>,
+    pond: HashMap<[u8; 3], Handle<pond::PondMaterial>>,
     /// Textured looks, afloat (with [`AFLOAT_DEPTH_BIAS`]) or not.
     surface: HashMap<(Look, bool), Handle<surface::SurfaceMaterial>>,
     /// Matte looks lit by a landmark's lamps, by the landmark's place in the region's list.
@@ -357,6 +362,35 @@ pub struct ParkTrees {
     pub instances: Vec<ParkTreeInstance>,
 }
 
+/// A rock at the water's edge that turtles may sun themselves on, in the space of the entity that
+/// draws it.
+#[derive(Copy, Clone, Debug)]
+pub struct BaskingRock {
+    /// The middle of its flat top.
+    pub top: Vec3,
+    pub half_m: f32,
+    /// The way to the open water, along `x` and `z`.
+    pub toward: Vec2,
+    pub seed: u32,
+}
+
+/// The rocks along the shore this entity draws, for `crate::wildlife::basking`.
+#[derive(Component, Debug)]
+pub struct BaskingRocks(pub Vec<BaskingRock>);
+
+/// The rocks round the dug lakes of a park.
+fn basking_rocks(params: &timefly_core::landmarks::params::modern::Park) -> Vec<BaskingRock> {
+    pools::dug(params)
+        .flat_map(|(outline, _)| pools::rocks(outline))
+        .map(|rock| BaskingRock {
+            top: Vec3::new(rock.at.x, park::rock_top_y(&rock), rock.at.y),
+            half_m: rock.half_m,
+            toward: rock.toward,
+            seed: rock.seed,
+        })
+        .collect()
+}
+
 fn animate_eye(time: Res<Time<Virtual>>, mut moving: Query<(&EyePart, &mut Transform)>) {
     let phase = london_eye::phase(time.elapsed_secs_f64());
     for (part, mut transform) in &mut moving {
@@ -410,11 +444,13 @@ fn afloat(params: &Params) -> bool {
     }
 }
 
-/// Where the materials of each finish are kept: matte, glass, falling water, surfaces, lamplight.
+/// Where the materials of each finish are kept: matte, glass, falling water, lakes, surfaces,
+/// lamplight.
 type Finishes<'a> = (
     &'a mut Assets<StandardMaterial>,
     &'a mut Assets<glass::GlassMaterial>,
     &'a mut Assets<falls::FallsMaterial>,
+    &'a mut Assets<pond::PondMaterial>,
     &'a mut Assets<surface::SurfaceMaterial>,
     &'a mut Assets<lamps::LampMaterial>,
 );
@@ -425,7 +461,7 @@ fn spawn_meshes(
     parts: &ColourMeshes,
     dress: Dress,
     looks: &mut Materials,
-    (matte, glass, falls, surface, lamplit): Finishes,
+    (matte, glass, falls, pond, surface, lamplit): Finishes,
 ) {
     for (look, mesh) in parts {
         let mut child = commands.spawn((
@@ -477,6 +513,16 @@ fn spawn_meshes(
                     .entry(colour)
                     .or_insert_with(|| falls.add(falls::material(colour)))
                     .clone(),
+            )),
+            (Finish::Pond, _) => child.insert((
+                MeshMaterial3d(
+                    looks
+                        .pond
+                        .entry(colour)
+                        .or_insert_with(|| pond.add(pond::material(colour)))
+                        .clone(),
+                ),
+                NotShadowCaster,
             )),
             (finish, _) => child.insert(MeshMaterial3d(
                 looks
@@ -538,7 +584,7 @@ fn sync(
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
     fly: FlyEye,
-    (mut meshes, mut materials, mut glass, mut falls, mut surface, mut lamplit, pictures): ModelAssets,
+    (mut meshes, mut materials, mut glass, mut falls, mut pond, mut surface, mut lamplit, pictures): ModelAssets,
     mut state: Local<Scene>,
     (
         mut obstacles_out,
@@ -647,6 +693,14 @@ fn sync(
                 {
                     commands.entity(e).insert(trees);
                 }
+                if lod == Lod::Full
+                    && let Params::Park(park_params) = &p.stage.params
+                {
+                    let rocks = basking_rocks(park_params);
+                    if !rocks.is_empty() {
+                        commands.entity(e).insert(BaskingRocks(rocks));
+                    }
+                }
                 spawn_meshes(
                     &mut commands,
                     e,
@@ -665,6 +719,7 @@ fn sync(
                         &mut materials,
                         &mut glass,
                         &mut falls,
+                        &mut pond,
                         &mut surface,
                         &mut lamplit,
                     ),
@@ -694,6 +749,7 @@ fn sync(
                                 &mut materials,
                                 &mut glass,
                                 &mut falls,
+                                &mut pond,
                                 &mut surface,
                                 &mut lamplit,
                             ),
@@ -733,6 +789,7 @@ fn sync(
                                 &mut materials,
                                 &mut glass,
                                 &mut falls,
+                                &mut pond,
                                 &mut surface,
                                 &mut lamplit,
                             ),
@@ -829,6 +886,7 @@ mod tests {
         let mut app = scene_app(grid);
         app.init_asset::<glass::GlassMaterial>()
             .init_asset::<falls::FallsMaterial>()
+            .init_asset::<pond::PondMaterial>()
             .init_asset::<surface::SurfaceMaterial>()
             .init_resource::<LandmarkObstacles>()
             .init_resource::<LandmarkRooms>()

@@ -190,7 +190,11 @@ fn placed(kind: Swimmer, pose: &SwimPose, at: Vec3, size: f32) -> Transform {
             let squeeze = 0.13 * beat.sin();
             scale *= Vec3::new(1.0 - squeeze, 1.0 + squeeze, 1.0 - squeeze);
         }
-        Swimmer::SeaTurtle | Swimmer::Penguin | Swimmer::Crab | Swimmer::Trilobite => {}
+        Swimmer::SeaTurtle
+        | Swimmer::PondTurtle
+        | Swimmer::Penguin
+        | Swimmer::Crab
+        | Swimmer::Trilobite => {}
         // The head swings a little against the tail; small fish bend all over.
         fish => {
             let sway = if fish.long_m() < 0.12 { 0.22 } else { 0.06 };

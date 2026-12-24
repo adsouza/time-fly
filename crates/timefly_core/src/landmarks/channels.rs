@@ -14,6 +14,7 @@ use serde::Deserialize;
 
 use crate::deep_time::CalendarYear;
 use crate::landmarks::canals::{Piece, State};
+use crate::landmarks::pools::Pool;
 
 /// What a city's canal walls are built of.
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
@@ -168,20 +169,33 @@ pub struct Place {
     pub inside_m: f64,
     /// How deep (m) the water is there.
     pub depth_m: f64,
-    /// The reach's piece in the region ([`Channels::reach`]).
-    pub piece: u32,
-    city: u32,
+    of: Of,
+}
+
+/// What a [`Place`] is in, by its index in the region's [`Channels`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Of {
+    /// A canal's reach, and its city in the table.
+    Reach { piece: u32, city: u32 },
+    /// A park's pool.
+    Pool(u32),
 }
 
 impl Place {
-    pub fn city(&self) -> &'static City {
-        &cities()[self.city as usize]
+    /// The city whose canal it is in; `None` in a park's pool, whose shore has no wall.
+    pub fn city(&self) -> Option<&'static City> {
+        match self.of {
+            Of::Reach { city, .. } => Some(&cities()[city as usize]),
+            Of::Pool(_) => None,
+        }
     }
 }
 
-/// A region's canals that can be dived into, as they stand at its year.
+/// A region's canals that can be dived into, and its parks' [`pools`](super::pools), as they stand
+/// at its year.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Channels {
+    pools: Vec<Pool>,
     stretches: Vec<Stretch>,
     cells: HashMap<IVec2, Vec<u32>>,
     reaches: Vec<String>,
@@ -214,6 +228,11 @@ impl Channels {
         out
     }
 
+    /// With a region's `pools`.
+    pub fn with_pools(self, pools: Vec<Pool>) -> Channels {
+        Channels { pools, ..self }
+    }
+
     fn file(&mut self, stretch: Stretch) {
         let index = self.stretches.len() as u32;
         let grow = DVec2::splat(stretch.half[0].max(stretch.half[1]) + REACH_M);
@@ -229,17 +248,40 @@ impl Channels {
     }
 
     pub fn is_empty(&self) -> bool {
-        self.stretches.is_empty()
+        self.stretches.is_empty() && self.pools.is_empty()
     }
 
-    /// The id of the reach a [`Place::piece`] is of.
-    pub fn reach(&self, piece: u32) -> &str {
-        &self.reaches[piece as usize]
+    /// The id of the reach `place` is in; `None` in a pool.
+    pub fn reach(&self, place: &Place) -> Option<&str> {
+        match place.of {
+            Of::Reach { piece, .. } => Some(&self.reaches[piece as usize]),
+            Of::Pool(_) => None,
+        }
+    }
+
+    /// The pool that holds `p`.
+    pub fn pool(&self, p: DVec2) -> Option<&Pool> {
+        let holds = |pool: &&Pool| pool.inside_m(p, 0.0).is_some_and(|m| m > 0.0);
+        self.pools.iter().find(holds)
     }
 
     /// The channel at `p`, the one `p` is deepest inside where several meet; `None` farther than
     /// [`REACH_M`] from every one.
     pub fn at(&self, p: DVec2) -> Option<Place> {
+        let pools = self.pools.iter().enumerate();
+        let pool = pools.filter_map(|(k, pool)| {
+            let inside_m = pool.inside_m(p, REACH_M)?;
+            Some(Place {
+                inside_m,
+                depth_m: pool.depth_at(inside_m),
+                of: Of::Pool(k as u32),
+            })
+        });
+        let deepest = |a: &Place, b: &Place| a.inside_m.total_cmp(&b.inside_m);
+        pool.chain(self.canal_at(p)).max_by(deepest)
+    }
+
+    fn canal_at(&self, p: DVec2) -> Option<Place> {
         let near = self.cells.get(&(p / CELL_M).floor().as_ivec2())?;
         let mut best: Option<Place> = None;
         let mut depth_m = 0.0f64;
@@ -255,8 +297,10 @@ impl Channels {
                 best = Some(Place {
                     inside_m,
                     depth_m: stretch.depth_m,
-                    piece: stretch.piece,
-                    city: stretch.city,
+                    of: Of::Reach {
+                        piece: stretch.piece,
+                        city: stretch.city,
+                    },
                 });
             }
         }
@@ -311,7 +355,7 @@ pub fn finds(channels: &Channels, tile: IVec2, year: CalendarYear) -> Vec<Lost> 
     let corner = tile.as_dvec2() * FINDS_TILE_M;
     let Some(city) = channels
         .at(corner + FINDS_TILE_M / 2.0)
-        .map(|place| place.city())
+        .and_then(|place| place.city())
     else {
         return Vec::new();
     };
@@ -387,8 +431,8 @@ mod tests {
             assert!(c.depth_m(DVec2::new(0.0, f64::from(z))).is_some(), "{z}");
         }
         assert_eq!(
-            c.reach(c.at(DVec2::new(0.0, 60.0)).unwrap().piece),
-            "amsterdam-b"
+            c.reach(&c.at(DVec2::new(0.0, 60.0)).unwrap()),
+            Some("amsterdam-b")
         );
         // Just outside, the quay is known; far off, nothing is.
         assert!(c.at(DVec2::new(100.0, 12.0)).unwrap().inside_m < 0.0);

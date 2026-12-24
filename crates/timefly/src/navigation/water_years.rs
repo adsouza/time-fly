@@ -50,6 +50,8 @@ pub(super) struct ReadFor {
     /// Its kind of water, without its width.
     kind: std::mem::Discriminant<Water>,
     reach: Option<String>,
+    /// Whether it is in a park's pool.
+    pool: bool,
 }
 
 /// Reads which years are open to the nymph from the water it is in; every one in the air.
@@ -74,14 +76,16 @@ pub(super) fn read_years(
     }
     let at = DVec2::new(fly.pos_m.x, fly.pos_m.z);
     let pieces = canals.as_deref().map_or(&[][..], |c| &c.pieces);
+    let pool = canals.as_deref().and_then(|c| c.channels.pool(at));
     let now = ReadFor {
         spec: region.grid.spec,
         at,
         kind: std::mem::discriminant(&water.kind),
         reach: reach_at(pieces, at).map(str::to_owned),
+        pool: pool.is_some(),
     };
     let known = last.as_ref().is_some_and(|l| {
-        (l.spec, l.kind, &l.reach) == (now.spec, now.kind, &now.reach)
+        (l.spec, l.kind, &l.reach, l.pool) == (now.spec, now.kind, &now.reach, now.pool)
             && l.at.distance(at) < READ_EVERY_M
     });
     if known {
@@ -91,7 +95,12 @@ pub(super) fn read_years(
     let stop = now.spec.snapshot;
     let elsewhen = |body| YearsHere::only(tables.same().elsewhen(body, here, stop));
     years.set_if_neq(OpenYears(match (&now.reach, water.kind) {
-        (Some(reach), _) => YearsHere::only(canal_years(reach, here, stop)),
+        (Some(reach), _) => {
+            YearsHere::only(years_of(here, stop, |to| holds_water(reach, to.year())))
+        }
+        (None, Water::Lake) if let Some(pool) = pool => {
+            YearsHere::only(years_of(here, stop, |to| pool.stands(to)))
+        }
         (None, Water::River { .. }) => elsewhen(Body::River),
         (None, Water::Lake) => elsewhen(Body::Lake),
         (None, Water::Canal) => YearsHere::Shut,
@@ -100,16 +109,15 @@ pub(super) fn read_years(
     *last = Some(now);
 }
 
-/// The stops at which the canal's `reach` holds water: it never moves.
-fn canal_years(reach: &str, here: RenderDir, now: YearsBp) -> Vec<(YearsBp, Option<RenderDir>)> {
+/// The stops at which a water that people dug `holds` water: it never moves.
+fn years_of(
+    here: RenderDir,
+    now: YearsBp,
+    holds: impl Fn(YearsBp) -> bool,
+) -> Vec<(YearsBp, Option<RenderDir>)> {
     covered_stops()
         .into_iter()
-        .map(|stop| {
-            (
-                stop,
-                (stop == now || holds_water(reach, stop.year())).then_some(here),
-            )
-        })
+        .map(|stop| (stop, (stop == now || holds(stop)).then_some(here)))
         .collect()
 }
 

@@ -1,4 +1,4 @@
-//! The small animals under the water round the nymph: fish in schools, a sea turtle, crabs,
+//! The small animals under the water round the nymph: fish in schools, turtles, crabs,
 //! penguins near their colony, and what swam in older seas. Pure rules and motion; the shell draws
 //! them. The large ones that come up for air are [`crate::maritime::wildlife`].
 //!
@@ -42,6 +42,9 @@ pub enum Swimmer {
     /// A crab that swims with its paddles.
     Crab,
     Penguin,
+    /// A turtle of ponds and rivers, which suns itself on their rocks
+    /// ([`super::basking`]).
+    PondTurtle,
 }
 
 /// Which water a kind lives in.
@@ -86,7 +89,7 @@ struct Ways {
 }
 
 impl Swimmer {
-    pub const ALL: [Swimmer; 16] = [
+    pub const ALL: [Swimmer; 17] = [
         Swimmer::Fry,
         Swimmer::Tetra,
         Swimmer::Perch,
@@ -103,6 +106,7 @@ impl Swimmer {
         Swimmer::SeaTurtle,
         Swimmer::Crab,
         Swimmer::Penguin,
+        Swimmer::PondTurtle,
     ];
 
     /// Its length (m).
@@ -124,6 +128,7 @@ impl Swimmer {
             Swimmer::SeaTurtle => 1.05,
             Swimmer::Crab => 0.17,
             Swimmer::Penguin => 0.68,
+            Swimmer::PondTurtle => 0.28,
         }
     }
 
@@ -241,6 +246,15 @@ impl Swimmer {
                 loop_m: 11.0,
                 speed_mps: 2.6,
                 ..fish([0.0, 40.0], Home::Sea, [4, 8], 0.5)
+            },
+            Swimmer::PondTurtle => Ways {
+                level: Level::Breathes,
+                warmth_c: [7.0, 45.0],
+                depth_m: [0.9, 15.0],
+                spread_m: 1.6,
+                loop_m: 4.5,
+                speed_mps: 0.3,
+                ..fish([0.0, 66.0], Home::Wild, [1, 3], 0.34)
             },
         }
     }
@@ -528,6 +542,7 @@ impl Swimmer {
             Swimmer::Jellyfish => 2.6,
             Swimmer::Ammonite => 2.2,
             Swimmer::SeaTurtle => 2.8,
+            Swimmer::PondTurtle => 1.3,
             Swimmer::Penguin => 0.55,
             Swimmer::Crab => 0.4,
             Swimmer::Trilobite => 1.0,
@@ -586,7 +601,7 @@ mod tests {
             assert!(!reef.contains(&k), "{k:?}");
         }
         let lake = kinds(&here(Water::Lake, 0.0, 50.0), false);
-        assert_eq!(lake, HashSet::from([Fry, Perch, Carp, Trout]));
+        assert_eq!(lake, HashSet::from([Fry, Perch, Carp, Trout, PondTurtle]));
         let canal = kinds(&here(Water::Canal, 0.0, 50.0), false);
         assert_eq!(canal, HashSet::from([Fry, Perch, Carp]));
         let chalk = kinds(&here(Water::Sea, 100.0, 10.0), false);

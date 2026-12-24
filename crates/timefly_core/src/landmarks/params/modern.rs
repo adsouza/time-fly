@@ -188,6 +188,10 @@ pub struct Outline {
     /// A stone rim round a pond.
     #[serde(default)]
     pub rim: bool,
+    /// How deep (m) a water is dug that the nymph can dive into ([`crate::landmarks::pools`]);
+    /// without it the water is only drawn.
+    #[serde(default)]
+    pub depth_m: Option<f64>,
 }
 
 /// The lattice (m) a light's drawn ground is sampled on.

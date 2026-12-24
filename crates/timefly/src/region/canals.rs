@@ -6,6 +6,7 @@
 use bevy::prelude::*;
 use timefly_core::landmarks::canals::{Courses, for_region};
 use timefly_core::landmarks::channels::Channels;
+use timefly_core::landmarks::pools;
 use timefly_core::region::grid::RegionSpec;
 
 use super::ActiveRegion;
@@ -16,7 +17,7 @@ pub fn courses() -> &'static Courses {
     timefly_core::landmarks::canals::shipped_courses()
 }
 
-/// Traces a new region's canals, for the nymph that dives into them.
+/// Traces a new region's canals and its parks' pools, for the nymph that dives into them.
 pub(crate) fn trace_channels(
     region: Option<Res<ActiveRegion>>,
     mut canals: ResMut<Canals>,
@@ -28,7 +29,8 @@ pub(crate) fn trace_channels(
     }
     let pieces = spec.map_or_else(Vec::new, |spec| for_region(courses(), &spec));
     *canals = Canals {
-        channels: Channels::new(&pieces),
+        channels: Channels::new(&pieces)
+            .with_pools(spec.as_ref().map(pools::for_region).unwrap_or_default()),
         pieces,
     };
     *traced = spec;

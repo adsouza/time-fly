@@ -4,7 +4,8 @@
 //!
 //! A tile is a lattice of points that know how far they are inside the water. Its triangles are cut
 //! where that crosses zero: what is inside is bed, and the cut stands up as the wall. Where canals
-//! meet each other or open water there is no cut, so no wall.
+//! meet each other or open water there is no cut, so no wall. A park's pool
+//! ([`timefly_core::landmarks::pools`]) has a shore that slopes up to the surface and no wall.
 
 use std::collections::HashMap;
 
@@ -72,6 +73,8 @@ struct Corner {
     inside: f32,
     /// The water's level over the tile's base (m).
     level: f32,
+    /// How the bed climbs along `x` and `z` (m per m), but for its unevenness.
+    climb: Vec2,
 }
 
 impl Corner {
@@ -80,6 +83,7 @@ impl Corner {
             at: self.at.lerp(other.at, t),
             inside: self.inside + (other.inside - self.inside) * t,
             level: self.level + (other.level - self.level) * t,
+            climb: self.climb.lerp(other.climb, t),
         }
     }
 }
@@ -88,7 +92,7 @@ impl Corner {
 #[derive(Default)]
 struct Shape {
     /// The bed's triangles.
-    bed: Vec<[Vec3; 3]>,
+    bed: Vec<[Corner; 3]>,
     /// The foot of each piece of wall, the water on its left as one looks from the first end to
     /// the second from above, and the water's level at each end.
     walls: Vec<[(Vec3, f32); 2]>,
@@ -110,9 +114,7 @@ fn cut(shape: &mut Shape, corners: [Corner; 3]) {
         }
     }
     for k in 2..inside.len() {
-        shape
-            .bed
-            .push([inside[0].at, inside[k - 1].at, inside[k].at]);
+        shape.bed.push([inside[0], inside[k - 1], inside[k]]);
     }
     if let [a, b] = edge[..] {
         // From where the triangle's rim leaves the water to where it comes back in: with the
@@ -156,7 +158,7 @@ fn bump(p: DVec2) -> f64 {
 /// The tile's lattice, its heights over `base_m`.
 fn lattice(waters: &Waters, tile: IVec2, base_m: f64) -> Vec<Option<Corner>> {
     let corner = tile.as_dvec2() * TILE_M;
-    (0..POINTS * POINTS)
+    let mut corners: Vec<Option<Corner>> = (0..POINTS * POINTS)
         .map(|k| {
             let off = DVec2::new((k % POINTS) as f64, (k / POINTS) as f64) * STEP_M;
             let p = corner + off;
@@ -173,9 +175,34 @@ fn lattice(waters: &Waters, tile: IVec2, base_m: f64) -> Vec<Option<Corner>> {
                 at: DVec3::new(off.x, y, off.y).as_vec3(),
                 inside: inside_m as f32,
                 level: (level_m - base_m) as f32,
+                climb: Vec2::ZERO,
             })
         })
-        .collect()
+        .collect();
+    let climbs: Vec<Vec2> = (0..corners.len()).map(|k| climb(&corners, k)).collect();
+    for (corner, climb) in corners.iter_mut().zip(climbs) {
+        if let Some(corner) = corner {
+            corner.climb = climb;
+        }
+    }
+    corners
+}
+
+/// How the bed climbs at the lattice's point `k`, from its neighbours in the water. A canal's is
+/// level across; a pool's climbs to its shore.
+fn climb(corners: &[Option<Corner>], k: usize) -> Vec2 {
+    let (i, j) = (k % POINTS, k / POINTS);
+    let along = |here: usize, step: usize| {
+        let low = if here > 0 { k - step } else { k };
+        let high = if here + 1 < POINTS { k + step } else { k };
+        let ends = corners[low].zip(corners[high]);
+        ends.filter(|(a, b)| a.inside > 0.0 && b.inside > 0.0)
+            .map_or(0.0, |(a, b)| {
+                let run = (high - low) as f32 / step as f32 * STEP_M as f32;
+                (b.at.y - a.at.y) / run
+            })
+    };
+    Vec2::new(along(i, 1), along(j, POINTS))
 }
 
 /// The bed's mesh, painted by its own unevenness; `corner` is the tile's place.
@@ -183,15 +210,11 @@ fn bed_mesh(shape: &Shape, corner: DVec2) -> Option<Mesh> {
     if shape.bed.is_empty() {
         return None;
     }
-    let positions: Vec<Vec3> = shape.bed.iter().flatten().copied().collect();
-    let normals: Vec<[f32; 3]> = positions
-        .iter()
-        .map(|p| {
-            let at =
-                |x: f64, z: f64| bump(corner + DVec2::new(f64::from(p.x) + x, f64::from(p.z) + z));
-            const E: f64 = 0.05;
-            let slope = DVec2::new(at(E, 0.0) - at(-E, 0.0), at(0.0, E) - at(0.0, -E)) / (2.0 * E);
-            Vec3::new(-slope.x as f32, 1.0, -slope.y as f32)
+    let corners = || shape.bed.iter().flatten();
+    let positions: Vec<Vec3> = corners().map(|c| c.at).collect();
+    let normals: Vec<[f32; 3]> = corners()
+        .map(|c| {
+            Vec3::new(-c.climb.x, 1.0, -c.climb.y)
                 .normalize()
                 .to_array()
         })
@@ -350,11 +373,12 @@ pub(super) fn dig_channels(
                 NotShadowCaster,
             ));
         }
-        let [foot, head] = wall_finish(place.city().wall);
-        let parts = if foot == head {
-            vec![(foot, [0.0, 1.0])]
-        } else {
-            vec![(foot, [0.0, ISTRIAN_FOOT]), (head, [ISTRIAN_FOOT, 1.0])]
+        let parts = match place.city().map(|city| wall_finish(city.wall)) {
+            None => Vec::new(),
+            Some([foot, head]) if foot == head => vec![(foot, [0.0, 1.0])],
+            Some([foot, head]) => {
+                vec![(foot, [0.0, ISTRIAN_FOOT]), (head, [ISTRIAN_FOOT, 1.0])]
+            }
         };
         for ((finish, colour), share) in parts {
             let Some(mesh) = wall_mesh(&shape, local_m, share) else {
@@ -413,14 +437,20 @@ mod tests {
                     at: Vec3::new(x, -2.0, z),
                     inside: inside(x, z),
                     level: 0.0,
+                    climb: Vec2::ZERO,
                 })
             })
             .collect()
     }
 
     fn area(shape: &Shape) -> f32 {
-        let up = |t: &[Vec3; 3]| 0.5 * (t[1] - t[0]).cross(t[2] - t[0]).y;
         shape.bed.iter().map(up).sum()
+    }
+
+    /// The area of a piece of bed seen from above.
+    fn up(t: &[Corner; 3]) -> f32 {
+        let [a, b, c] = t.map(|c| c.at);
+        0.5 * (b - a).cross(c - a).y
     }
 
     #[test]
@@ -433,7 +463,7 @@ mod tests {
         assert!((length - 2.0 * side).abs() < 0.1, "{length}");
         // Every piece of bed looks up.
         for t in &shape.bed {
-            assert!((t[1] - t[0]).cross(t[2] - t[0]).y >= -1e-6);
+            assert!(up(t) >= -1e-6);
         }
     }
 
@@ -462,6 +492,17 @@ mod tests {
             let [a, b, c] = [t[0], t[1], t[2]].map(|i| Vec3::from_array(p[i as usize]));
             let face = (b - a).cross(c - a);
             assert!(face.dot(Vec3::from_array(n[t[0] as usize])) >= 0.0);
+        }
+    }
+
+    #[test]
+    fn a_sloping_bed_is_lit_as_a_slope() {
+        let mut lattice = field(|_, _| 1.0);
+        for corner in lattice.iter_mut().flatten() {
+            corner.at.y = 0.6 * corner.at.x;
+        }
+        for k in [0, POINTS + 3, POINTS * POINTS - 1] {
+            assert!(climb(&lattice, k).abs_diff_eq(Vec2::new(0.6, 0.0), 1e-4));
         }
     }
 

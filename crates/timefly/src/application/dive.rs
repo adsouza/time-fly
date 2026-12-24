@@ -145,7 +145,8 @@ impl<'a> Waters<'a> {
         }
     }
 
-    /// The painted canal at or near `p` and its level (m), for whoever draws its channel; `None`
+    /// The painted canal or the park's pool at or near `p` and its level (m), for whoever draws its
+    /// channel; `None`
     /// far from one.
     pub fn channel(&self, p: DVec2) -> Option<(Place, f64)> {
         let place = self.canals?.at(p)?;
@@ -162,7 +163,12 @@ impl<'a> Waters<'a> {
         self.sample(p).is_some()
     }
 
-    /// The painted canal's water at `p`: its surface is the flat ground it is painted on.
+    /// Whether `p` is in a park's pool: standing water with a shore, not a canal between walls.
+    fn in_pool(&self, p: DVec2) -> bool {
+        self.canals.is_some_and(|c| c.pool(p).is_some())
+    }
+
+    /// The painted canal's or the pool's water at `p`: its surface is the flat ground it lies on.
     fn canal(&self, p: DVec2) -> Option<Column> {
         let depth_m = self.canals?.depth_m(p)?;
         let level_m = self.ground_m(p);
@@ -182,7 +188,7 @@ impl<'a> Waters<'a> {
     /// What bars the nymph at `p` from swimming along `wish`. The walls of painted canals are
     /// no way out, and drawn, so they are not told.
     pub fn barred(&self, p: DVec2, wish: DVec3) -> Option<Barred> {
-        if !self.is_open(p) {
+        if !self.is_open(p) && !self.in_pool(p) {
             return None;
         }
         let ice = std::cell::Cell::new(false);
@@ -243,6 +249,7 @@ impl<'a> Waters<'a> {
                 half_width_m: f64::from(w.half_width_m),
             },
             Some(w) if w.level_m.abs() > SEA_LEVEL_SLACK_M => Water::Lake,
+            None if self.in_pool(p) => Water::Lake,
             None if self.canal(p).is_some() => Water::Canal,
             _ => Water::Sea,
         }
