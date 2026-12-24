@@ -11,7 +11,6 @@
 //! [`SUPPORT_MARGIN_M`] round it.
 
 use crate::aviation::{self, Strip};
-use crate::cell_map::CellMap;
 use crate::deep_time::CalendarYear;
 use crate::landmarks::canals;
 use crate::landmarks::enclosure::{self, WallLine};
@@ -21,6 +20,8 @@ use crate::region::grid::{RegionGrid, RegionSpec};
 use bevy_math::DVec2;
 
 mod clearance;
+mod index;
+use index::Index;
 pub mod gorges;
 pub use clearance::Clearance;
 mod rails;
@@ -71,9 +72,6 @@ fn widened(a: &landmarks::Area, by: f64) -> landmarks::Area {
         ..*a
     }
 }
-
-/// The bucket side (m).
-const BUCKET_M: f64 = 500.0;
 
 /// What a work is.
 #[derive(Clone, Debug, PartialEq)]
@@ -264,19 +262,9 @@ pub fn clear_airport_grounds(grid: &mut RegionGrid) {
     }
 }
 
-/// A region's works, bucketed.
+/// A region's works, filed under squares of the ground.
 #[derive(Clone, Debug, Default, PartialEq)]
-pub struct Works {
-    works: Vec<Work>,
-    buckets: CellMap<(i64, i64), Vec<u32>>,
-}
-
-fn bucket(p: DVec2) -> (i64, i64) {
-    (
-        (p.x / BUCKET_M).floor() as i64,
-        (p.y / BUCKET_M).floor() as i64,
-    )
-}
+pub struct Works(Index);
 
 impl Works {
     /// The works of the region at its age: its airport strips, its grass-era airfields and its
@@ -323,7 +311,8 @@ impl Works {
             .map(Work::Canal);
         let water = landmarks::waterways::for_region(spec);
         Works::of(
-            self.works
+            self.0
+                .into_works()
                 .into_iter()
                 .chain(pieces)
                 .chain(water.works().cloned().map(Work::Canal)),
@@ -333,7 +322,8 @@ impl Works {
     /// These works and the ground the region's ropeways stand on.
     pub fn with_supports(self, supports: impl IntoIterator<Item = landmarks::Area>) -> Works {
         Works::of(
-            self.works
+            self.0
+                .into_works()
                 .into_iter()
                 .chain(supports.into_iter().map(Work::Support)),
         )
@@ -341,28 +331,21 @@ impl Works {
 
     /// An index of `works`, in the order given.
     pub fn of(works: impl IntoIterator<Item = Work>) -> Works {
-        let mut out = Works::default();
+        let mut index = Index::default();
         for w in works {
-            let id = out.works.len() as u32;
-            let (lo, hi) = w.bounds();
-            let (i0, j0) = bucket(lo);
-            let (i1, j1) = bucket(hi);
-            for j in j0..=j1 {
-                for i in i0..=i1 {
-                    out.buckets.entry((i, j)).or_default().push(id);
-                }
-            }
-            out.works.push(w);
+            index.push(w);
         }
-        out
+        Works(index)
     }
 
     pub fn is_empty(&self) -> bool {
-        self.works.is_empty()
+        self.works().is_empty()
     }
 
+    /// Every work, for what goes through the whole region once: no lookup asked at each plant or
+    /// house may walk it ([`crate::lookup`]).
     pub fn works(&self) -> &[Work] {
-        &self.works
+        self.0.as_slice()
     }
 
     /// Whether region-local `(x, z)` is taken by a work: no plant, boulder, crop or house there.
@@ -374,28 +357,20 @@ impl Works {
     /// ([`Works::within_canal`]).
     pub fn reserved_ashore(&self, x: f64, z: f64) -> bool {
         let p = DVec2::new(x, z);
-        self.candidates(p, 0.0)
-            .map(|k| &self.works[k as usize])
+        self.candidates("reserved_ashore", p, 0.0)
             .any(|w| !matches!(w, Work::Canal(_)) && w.holds(p, 0.0))
     }
 
     /// Whether region-local `(x, z)` lies within `margin` metres of a work's reserved ground.
     pub fn within(&self, x: f64, z: f64, margin: f64) -> bool {
         let p = DVec2::new(x, z);
-        self.candidates(p, margin)
-            .any(|k| self.works[k as usize].holds(p, margin))
+        self.candidates("within", p, margin)
+            .any(|w| w.holds(p, margin))
     }
 
-    /// The works whose buckets come within `r` of `centre`, one in several buckets as often: a
-    /// walk without a list, since placement asks for every plant and boulder.
-    fn candidates(&self, centre: DVec2, r: f64) -> impl Iterator<Item = u32> {
-        let (i0, j0) = bucket(centre - r);
-        let (i1, j1) = bucket(centre + r);
-        (j0..=j1)
-            .flat_map(move |j| (i0..=i1).map(move |i| (i, j)))
-            .filter_map(|at| self.buckets.get(&at))
-            .flatten()
-            .copied()
+    /// The works whose squares come within `r` of `centre`, one in several squares as often.
+    fn candidates(&self, name: &'static str, centre: DVec2, r: f64) -> impl Iterator<Item = &Work> {
+        self.0.round(name, centre - r, centre + r).map(|(_, w)| w)
     }
 
     /// Whether a rectangle (region-local `centre`, unit `axis` of its first side, `half` sizes)
@@ -412,38 +387,43 @@ impl Works {
     /// keeps clear ([`wall_reserve_m`]): a city block's box can straddle a town wall with no
     /// corner near it.
     pub fn overlaps_wall(&self, centre: DVec2, axis: DVec2, half: DVec2) -> bool {
-        self.near(centre, half.length()).into_iter().any(|k| {
-            let Work::Wall(piece) = &self.works[k as usize] else {
-                return false;
-            };
-            piece.points.windows(2).any(|w| {
-                let along = w[1] - w[0];
-                let run = DVec2::new(along.length() / 2.0, wall_reserve_m(piece.build));
-                let middle = (w[0] + w[1]) / 2.0;
-                rects_overlap(
-                    (centre, axis, half),
-                    (middle, along.normalize_or(DVec2::X), run),
-                )
+        self.near("overlaps_wall", centre, half.length())
+            .into_iter()
+            .any(|w| {
+                let Work::Wall(piece) = w else {
+                    return false;
+                };
+                piece.points.windows(2).any(|w| {
+                    let along = w[1] - w[0];
+                    let run = DVec2::new(along.length() / 2.0, wall_reserve_m(piece.build));
+                    let middle = (w[0] + w[1]) / 2.0;
+                    rects_overlap(
+                        (centre, axis, half),
+                        (middle, along.normalize_or(DVec2::X), run),
+                    )
+                })
             })
-        })
     }
 
     /// Whether the straight way from `a` to `b` runs through a wall, not by one of its gates.
     pub fn walled_across(&self, a: DVec2, b: DVec2) -> bool {
-        self.near((a + b) * 0.5, a.distance(b) * 0.5)
+        self.near("walled_across", (a + b) * 0.5, a.distance(b) * 0.5)
             .into_iter()
-            .any(|k| {
-                matches!(&self.works[k as usize], Work::Wall(w)
+            .any(|w| {
+                matches!(w, Work::Wall(w)
                     if w.points.windows(2).any(|run| segments_cross([a, b], [run[0], run[1]])))
             })
     }
 
     /// Whether `p` stands on the open ground outside a town's wall ([`WALL_OPEN_GROUND_M`]).
     pub fn on_open_ground(&self, p: DVec2) -> bool {
-        let by_wall = self.near(p, WALL_OPEN_GROUND_M).into_iter().any(|k| {
-            matches!(&self.works[k as usize], Work::Wall(w)
+        let by_wall = self
+            .near("on_open_ground", p, WALL_OPEN_GROUND_M)
+            .into_iter()
+            .any(|w| {
+                matches!(w, Work::Wall(w)
                 if w.inside.is_some() && w.distance(p) < WALL_OPEN_GROUND_M)
-        });
+            });
         by_wall && {
             let lines: Vec<WallLine> = self
                 .walls()
@@ -460,12 +440,14 @@ impl Works {
     }
 
     fn overlaps_support(&self, centre: DVec2, axis: DVec2, half: DVec2) -> bool {
-        self.near(centre, half.length()).into_iter().any(|k| {
-            matches!(&self.works[k as usize], Work::Support(a) if {
-                let a = widened(a, SUPPORT_MARGIN_M);
-                rects_overlap((centre, axis, half), (a.centre, a.axis, a.half))
+        self.near("overlaps_support", centre, half.length())
+            .into_iter()
+            .any(|w| {
+                matches!(w, Work::Support(a) if {
+                    let a = widened(a, SUPPORT_MARGIN_M);
+                    rects_overlap((centre, axis, half), (a.centre, a.axis, a.half))
+                })
             })
-        })
     }
 
     /// [`Works::overlaps_landmark`] for a mapped building: an island drawn as narrow land
@@ -478,19 +460,19 @@ impl Works {
 
     /// The height (m above the sea) of the narrow island at region-local `p`, if one is there.
     pub fn island_ground_m(&self, p: DVec2) -> Option<f32> {
-        self.candidates(p, 0.)
-            .find_map(|k| match &self.works[k as usize] {
+        self.candidates("island_ground_m", p, 0.)
+            .find_map(|w| match w {
                 Work::Landmark(l) => landmarks::narrow_land::island_ground_m(l, p),
                 _ => None,
             })
     }
 
-    /// The works whose buckets come within `r` of `centre`, each once.
-    fn near(&self, centre: DVec2, r: f64) -> Vec<u32> {
-        let mut ids: Vec<u32> = self.candidates(centre, r).collect();
-        ids.sort_unstable();
-        ids.dedup();
-        ids
+    /// The works whose squares come within `r` of `centre`, each once.
+    fn near(&self, name: &'static str, centre: DVec2, r: f64) -> Vec<&Work> {
+        let mut found: Vec<_> = self.0.round(name, centre - r, centre + r).collect();
+        found.sort_unstable_by_key(|(k, _)| *k);
+        found.dedup_by_key(|(k, _)| *k);
+        found.into_iter().map(|(_, w)| w).collect()
     }
 
     /// Whether a playing field (as [`Works::overlaps_landmark`] takes it) lies in a park whose
@@ -525,8 +507,8 @@ impl Works {
         half: DVec2,
         counts: impl Fn(&Placed) -> bool,
     ) -> bool {
-        let ids = self.near(centre, half.length());
-        ids.iter().any(|&k| match &self.works[k as usize] {
+        let near = self.near("overlaps_landmark", centre, half.length());
+        near.into_iter().any(|w| match w {
             Work::Landmark(l) => {
                 counts(l)
                     && rects_overlap(
@@ -552,8 +534,8 @@ impl Works {
     /// Whether a rectangle (as [`Works::overlaps_landmark`] takes it) comes within `bank_m` of a
     /// canal's water (negative: that far into it).
     pub fn within_canal(&self, centre: DVec2, axis: DVec2, half: DVec2, bank_m: f64) -> bool {
-        let ids = self.near(centre, half.length());
-        ids.iter().any(|&k| match &self.works[k as usize] {
+        let near = self.near("within_canal", centre, half.length());
+        near.into_iter().any(|w| match w {
             Work::Canal(c) => c.points.windows(2).enumerate().any(|(i, w)| {
                 let hw = c.segment_half_widths(i);
                 segment_meets_rect(w[0], w[1], (centre, axis, half), hw[0].max(hw[1]) + bank_m)
@@ -564,7 +546,7 @@ impl Works {
 
     /// Whether any work reaches the region-local square `[lo, hi]`.
     pub fn touches(&self, lo: DVec2, hi: DVec2) -> bool {
-        self.works.iter().any(|w| {
+        self.0.round("touches", lo, hi).any(|(_, w)| {
             let (a, b) = w.bounds();
             a.x <= hi.x && b.x >= lo.x && a.y <= hi.y && b.y >= lo.y
         })
@@ -574,30 +556,34 @@ impl Works {
     /// ground round a ground mark, where no house stands.
     pub fn in_precinct(&self, x: f64, z: f64) -> bool {
         let p = DVec2::new(x, z);
-        self.landmarks()
-            .filter_map(|l| l.precinct)
-            .chain(self.open_areas().copied())
-            .any(|a| a.contains(p))
+        self.candidates("in_precinct", p, 0.).any(|w| match w {
+            Work::Landmark(l) => l.precinct.is_some_and(|a| a.contains(p)),
+            Work::Open(a) => a.contains(p),
+            Work::Strip(_) | Work::Wall(_) | Work::Canal(_) | Work::Support(_) => false,
+        })
     }
 
     /// Whether region-local `(x, z)` lies in a precinct of open ground or the open ground round
     /// a ground mark, where no tree stands either; a wild precinct keeps its trees.
     pub fn in_open_precinct(&self, x: f64, z: f64) -> bool {
         let p = DVec2::new(x, z);
-        self.landmarks().any(|l| l.treeless(p)) || self.open_areas().any(|a| a.contains(p))
+        self.candidates("in_open_precinct", p, 0.).any(|w| match w {
+            Work::Landmark(l) => l.treeless(p),
+            Work::Open(a) => a.contains(p),
+            Work::Strip(_) | Work::Wall(_) | Work::Canal(_) | Work::Support(_) => false,
+        })
     }
 
     /// Whether region-local `p` lies on a landmark's excavated ruins, whose surveyed outlines are
     /// no houses.
     pub fn in_ruins(&self, p: DVec2) -> bool {
-        self.landmarks()
-            .filter_map(|l| l.ruins)
-            .any(|a| a.contains(p))
+        self.candidates("in_ruins", p, 0.)
+            .any(|w| matches!(w, Work::Landmark(l) if l.ruins.is_some_and(|a| a.contains(p))))
     }
 
     /// The wall pieces among the works (the Great Wall standing at the region's age).
     pub fn walls(&self) -> impl Iterator<Item = &Piece> {
-        self.works.iter().filter_map(|w| match w {
+        self.0.walls().filter_map(|w| match w {
             Work::Wall(p) => Some(p),
             Work::Strip(_)
             | Work::Landmark(_)
@@ -609,7 +595,7 @@ impl Works {
 
     /// The open ground round the ground marks among the works.
     pub fn open_areas(&self) -> impl Iterator<Item = &landmarks::Area> {
-        self.works.iter().filter_map(|w| match w {
+        self.0.open().filter_map(|w| match w {
             Work::Open(a) => Some(a),
             Work::Strip(_)
             | Work::Landmark(_)
@@ -621,7 +607,7 @@ impl Works {
 
     /// The landmarks among the works.
     pub fn landmarks(&self) -> impl Iterator<Item = &Placed> {
-        self.works.iter().filter_map(|w| match w {
+        self.0.landmarks().filter_map(|w| match w {
             Work::Landmark(l) => Some(l),
             Work::Strip(_) | Work::Wall(_) | Work::Open(_) | Work::Canal(_) | Work::Support(_) => {
                 None

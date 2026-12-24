@@ -445,7 +445,7 @@ impl StreetFronts {
 
     /// Whether the rows along `streets` stand in place of a town house laid at `p`.
     pub fn replaces(streets: &StreetFrontages, p: DVec2) -> bool {
-        streets.nearby(p, BEHIND_ROWS_M).any(|(a, b, half)| {
+        streets.beside(p, BEHIND_ROWS_M).any(|(a, b, half)| {
             let d = b - a;
             let along = ((p - a).dot(d) / d.length_squared()).clamp(0.0, 1.0);
             p.distance(a + d * along) < half + BEHIND_ROWS_M
