@@ -1,5 +1,5 @@
 //! The large rare animals under the water, sought ahead of the camera so they can be marked from
-//! the air ([`super::marks`]): manta rays and manatees ([`Swimmer::ROAMERS`]). They are the same
+//! the air, and under the water from beyond where the nymph sees ([`super::marks`]): manta rays and manatees ([`Swimmer::ROAMERS`]). They are the same
 //! that swim there when the fly dives ([`crate::underwater`]).
 
 use std::collections::HashMap;
@@ -93,12 +93,12 @@ pub(super) fn seek(
 }
 
 /// How one of a party's mark looks from the air: in its own colour, paler so that a dark back shows
-/// on dark water. A ray's runs from wing tip to wing tip.
+/// on dark water: a ray's is nearer its white shoulders'. A ray's runs from wing tip to wing tip.
 pub fn look(kind: Swimmer) -> marks::Look {
     let long = f64::from(kind.long_m());
     let (color, half_len_m, half_width_m) = match kind {
-        Swimmer::MantaRay => (Srgba::new(0.42, 0.45, 0.51, 0.95), 0.69 * long, 0.27 * long),
-        _ => (Srgba::new(0.64, 0.60, 0.55, 0.95), 0.5 * long, 0.15 * long),
+        Swimmer::MantaRay => (Srgba::new(0.64, 0.68, 0.74, 0.95), 0.69 * long, 0.27 * long),
+        _ => (Srgba::new(0.66, 0.61, 0.55, 0.95), 0.5 * long, 0.15 * long),
     };
     marks::Look {
         dots: 1,
@@ -123,11 +123,30 @@ pub fn under(kind: Swimmer) -> marks::Look {
     }
 }
 
-/// One animal to mark: its kind, its place on the water, and the way its mark runs (radians).
+/// Under the water their marks show this far (m), fading over the last stretch.
+const REACH_UNDER_M: f64 = 1_000.0;
+const FADE_UNDER_M: f64 = 650.0;
+
+/// How one's mark looks to a nymph that sees `sight_m` and is `away_m` from it: a dash that swells
+/// to the animal's size and goes as the animal itself comes out of the murk. `None` out of reach.
+pub fn from_under(kind: Swimmer, sight_m: f64, away_m: f64) -> Option<marks::Look> {
+    let far = ((REACH_UNDER_M - away_m) / (REACH_UNDER_M - FADE_UNDER_M)).clamp(0.0, 1.0) as f32;
+    let look = look(kind);
+    (far > 0.0).then(|| marks::Look {
+        color: look.color.mix(&Srgba::WHITE, 0.4).with_alpha(0.75 * far),
+        near_m: 0.55 * sight_m,
+        fade_m: 0.95 * sight_m,
+        ..look
+    })
+}
+
+/// One animal to mark: its kind, its place, the level (m) of the water over it, and the way its
+/// mark runs (radians).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Marked {
     pub kind: Swimmer,
     pub at: DVec3,
+    pub level_m: f64,
     pub yaw: f32,
 }
 
@@ -148,7 +167,8 @@ pub fn marked<'a>(
         }
         Marked {
             kind: shoal.kind,
-            at: pose.at.with_y(level),
+            at: pose.at,
+            level_m: level,
             yaw: (-way.y).atan2(way.x) as f32,
         }
     };
@@ -219,9 +239,26 @@ mod tests {
         let eye = party.0.home.extend(900.0).xzy();
         let mark = marked([party], eye, 12.0, 1)[0];
         let pose = party.0.pose(0, 12.0, None, |_| None);
-        assert_eq!(mark.at, pose.at.with_y(0.0));
+        assert_eq!((mark.at, mark.level_m), (pose.at, 0.0));
         let along = marks::heading(mark.yaw, 0);
         assert!(along.xz().dot(pose.heading).abs() < 1e-5);
+    }
+
+    #[test]
+    fn a_nymph_sees_the_mark_until_it_sees_the_animal() {
+        for kind in Swimmer::ROAMERS {
+            for sight in [5.0, 40.0] {
+                let opacity = |away: f64| {
+                    let look = from_under(kind, sight, away);
+                    look.map_or(0.0, |l| f64::from(l.color.alpha) * marks::opacity(l, away))
+                };
+                assert_eq!(opacity(0.5 * sight), 0.0);
+                assert!(opacity(sight) > 0.7);
+                assert!(opacity(600.0) > 0.7);
+                assert!(opacity(850.0) > 0.0 && opacity(850.0) < 0.5);
+                assert_eq!(opacity(1_000.0), 0.0);
+            }
+        }
     }
 
     #[test]

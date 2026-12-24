@@ -103,7 +103,7 @@
 //! them), or ship's hull (`HullBelow`), once one has come in, and keeps it there, facing it. With
 //! none at hand it goes to the nearest home of one, or looks further and further round. The shaded
 //! shot waits for it as for a boat. With a `DEPTH` below 0 the fly is held in the air south of that
-//! home, half again as far as it is high, facing it. A `region tour beside` line logs where.
+//! home, half again as far as it is high, facing it. Nothing of the UI is drawn over these shots. A `region tour beside` line logs where.
 //!
 //! `--render-scale=S`, anywhere among the arguments, pins the region view's render scale at `S`
 //! (0.25 to 1) as the game's flag does (M4 Task 13d); absent, it adapts to the load. Every saved
@@ -2827,13 +2827,14 @@ impl BesideMet {
 fn nearest_home(
     animal: &str,
     from: DVec2,
-    grid: &RegionGrid,
+    scene: &TerrainScene,
     canals: Option<&Canals>,
     biome: BiomeClass,
 ) -> Option<DVec2> {
     /// How far (m) it looks for one of the common ones and for one of the rare.
-    const COMMON_M: f64 = 500.0;
+    const COMMON_M: f64 = 1_500.0;
     const RARE_M: f64 = 6_000.0;
+    let grid = &scene.grid;
     let kind = (Swimmer::ALL.into_iter()).find(|kind| format!("{kind:?}") == animal)?;
     let waters = Waters::new(grid, None, from).with_canals(canals);
     let here = |p: DVec2| {
@@ -2846,7 +2847,7 @@ fn nearest_home(
             lat_deg,
             lon_deg,
             clear: true,
-            brisk: false,
+            brisk: scene.brisk.at(&grid.inner, p.x, p.y),
         }
     };
     let column = |p| waters.column(p);
@@ -2934,8 +2935,7 @@ fn keep_beside(
         }
         // It waits at the nearest home it knows of.
         if let Some(sky) = sky.filter(|_| *looked == 1)
-            && let Some(home) =
-                nearest_home(&beside.animal, held.xz(), &scene.grid, canals, sky.biome)
+            && let Some(home) = nearest_home(&beside.animal, held.xz(), &scene, canals, sky.biome)
             && let Some(column) = Waters::new(&scene.grid, None, home)
                 .with_canals(canals)
                 .column(home)
@@ -2979,6 +2979,15 @@ fn keep_beside(
     });
 }
 
+/// Takes the UI off the view while `--beside` shows an animal.
+fn hide_ui(mut roots: Query<&mut Node, Without<ChildOf>>) {
+    for mut root in &mut roots {
+        if root.display != Display::None {
+            root.display = Display::None;
+        }
+    }
+}
+
 /// Holds the nymph `depth_m` under the water at `at`, or the fly over it (see `--beside`).
 fn swim_at(
     fly: &mut FlyState,
@@ -2995,6 +3004,7 @@ fn swim_at(
     if depth_m < 0.0 {
         fly.pos_m = at.with_y(column.level_m - depth_m) - 1.5 * depth_m * DVec3::Z;
         fly.yaw = 0.0;
+        fly.pitch = -(1.0f32 / 1.5).atan();
         *dive = default();
         return;
     }
@@ -3912,6 +3922,13 @@ fn main() -> AppExit {
         app.insert_resource(ShotFolder(Some(first.out.clone())));
     }
     app.init_resource::<BesideMet>();
+    app.add_systems(
+        PostUpdate,
+        hide_ui
+            .run_if(resource_exists::<Beside>)
+            .after(bevy::ui::UiSystems::Content)
+            .before(bevy::ui::UiSystems::Layout),
+    );
     app.insert_resource(tour_for(&first, batch, 0.0))
         .add_systems(
             Update,

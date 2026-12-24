@@ -11,10 +11,10 @@ use super::animal_models::{Limb, Model, add, b_bubble, bump, eye, painted, smoot
 /// Its body from the snout (0) to the root of the tail (1): how far along, its middle's height,
 /// and its half height and breadth, in its lengths.
 const SECTIONS: [[f32; 4]; 13] = [
-    [0.0, -0.044, 0.004, 0.004],
-    [0.010, -0.043, 0.032, 0.036],
-    [0.035, -0.038, 0.048, 0.050],
-    [0.075, -0.026, 0.056, 0.055],
+    [0.0, -0.046, 0.0004, 0.0006],
+    [0.008, -0.045, 0.034, 0.043],
+    [0.035, -0.040, 0.050, 0.056],
+    [0.075, -0.027, 0.057, 0.058],
     [0.120, -0.012, 0.066, 0.064],
     [0.170, -0.004, 0.080, 0.082],
     [0.235, 0.0, 0.104, 0.112],
@@ -97,8 +97,8 @@ pub(super) fn manatee(long: f32) -> Model {
     for side in [-1.0f32, 1.0] {
         oval(
             &mut lips,
-            Vec3::new(0.478, -0.058, 0.021 * side) * long,
-            Vec3::new(0.024, 0.027, 0.024) * long,
+            Vec3::new(0.476, -0.064, 0.025 * side) * long,
+            Vec3::new(0.025, 0.022, 0.025) * long,
         );
     }
     let lips = painted(&lips, |p, n| {
@@ -110,7 +110,7 @@ pub(super) fn manatee(long: f32) -> Model {
     add(&mut body, &lips);
     let mut nostrils = Builder::default();
     for side in [-1.0f32, 1.0] {
-        let at = Vec3::new(0.489, -0.020, 0.015 * side) * long;
+        let at = Vec3::new(0.493, -0.022, 0.015 * side) * long;
         b_bubble(&mut nostrils, at, 0.0065 * long);
     }
     add(
@@ -137,8 +137,8 @@ pub(super) fn manatee(long: f32) -> Model {
         let root = section(0.5 - JOINT);
         let spread = smooth(0.0, 0.55, k);
         let round = (1.0 - ((k - 0.55) / 0.45).max(0.0).powi(2)).max(0.0).sqrt();
-        let broad = (root[2] + (0.118 - root[2]) * spread) * round;
-        let high = root[1] * (1.0 - smooth(0.0, 0.45, k)) + 0.011 * round * (1.0 - 0.5 * k);
+        let broad = (0.9 * root[2] + (0.118 - 0.9 * root[2]) * spread) * round;
+        let high = 0.72 * root[1] * (1.0 - smooth(0.0, 0.45, k)) + 0.011 * round * (1.0 - 0.5 * k);
         Vec3::new(-TAIL * k, high * c, -broad * s) * long
     });
     let tail = Limb {

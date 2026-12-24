@@ -1,6 +1,6 @@
 //! Marks that show rare animals and boats from the air: penguin colonies and walrus haulouts
 //! ([`super::colonies`]), rare land animals of every era ([`super::sightings`]), the sea's animals
-//! ([`super::aquatic`], and [`super::roamers`] under it) and the boats on coasts and sea lanes ([`crate::ships`]).
+//! ([`super::aquatic`], and [`super::roamers`] under it, for the nymph too) and the boats on coasts and sea lanes ([`crate::ships`]).
 //!
 //! Wildlife exists only within a few hundred metres of the camera and draws only within about
 //! 110 m (sea animals 1.4 km, boats 8 km), so from the air they are invisible or lost on the
@@ -363,6 +363,7 @@ struct Mark {
     level: Option<f64>,
     under: Option<f64>,
     far_fade: bool,
+    shadow: bool,
 }
 
 impl Mark {
@@ -374,6 +375,7 @@ impl Mark {
             level: None,
             under: None,
             far_fade: false,
+            shadow: true,
         }
     }
 
@@ -423,6 +425,22 @@ impl Marked<'_, '_> {
             self.push_boats(&mut marks, ships, grid, elapsed);
         }
         marks
+    }
+
+    /// The marks a nymph at `eye` sees, which sees `sight_m`: the large rare animals, where they swim.
+    fn under_water(&self, grid: &Arc<RegionGrid>, eye: DVec3, sight_m: f64) -> Vec<Mark> {
+        let elapsed = self.time.elapsed_secs_f64();
+        let parties = self.roamers.iter().flat_map(|r| r.on(grid));
+        roamers::marked(parties, eye, elapsed, MAX_AERIAL_SEA_MARKS)
+            .into_iter()
+            .filter_map(|m| {
+                let look = roamers::from_under(m.kind, sight_m, eye.distance(m.at))?;
+                Some(Mark {
+                    shadow: false,
+                    ..Mark::on_water(m.at, look, m.yaw)
+                })
+            })
+            .collect()
     }
 
     /// The marks of the boats on the region's routes.
@@ -506,15 +524,16 @@ fn push_animal(
 /// that has faded.
 fn push_roamer(marks: &mut Vec<Mark>, m: &roamers::Marked, eye: DVec3) {
     let look = roamers::look(m.kind);
-    let shown = 1.0 - opacity(look, eye.distance(m.at));
+    let at = m.at.with_y(m.level_m);
+    let shown = 1.0 - opacity(look, eye.distance(at));
     let shape = Mark {
         under: Some(shown),
-        ..Mark::on_water(m.at, roamers::under(m.kind), m.yaw)
+        ..Mark::on_water(at, roamers::under(m.kind), m.yaw)
     };
     marks.extend((shown > 0.01).then_some(shape));
     marks.push(Mark {
         far_fade: true,
-        ..Mark::on_water(m.at, look, m.yaw)
+        ..Mark::on_water(at, look, m.yaw)
     });
 }
 
@@ -545,7 +564,7 @@ fn draw_mark(
         return;
     };
     let fade = |c: Srgba| c.with_alpha(c.alpha * opacity);
-    if mark.under.is_none() {
+    if mark.under.is_none() && mark.shadow {
         let px = eye.distance(mark.at) * PX_DEG.to_radians().tan();
         let away = shadow_offset(sun, px);
         let moved = strokes.iter().map(|s| s.moved(away));
@@ -554,7 +573,8 @@ fn draw_mark(
     put_all(gizmos, render, strokes.into_iter(), fade(mark.look.color));
 }
 
-/// Draws every mark for the region camera; none under the water, whose murk would not dim them.
+/// Draws every mark for the region camera. Under the water, whose murk doesn't dim them, only the
+/// large rare animals have one.
 fn draw(
     dive: Option<Res<DiveState>>,
     marked: Marked,
@@ -564,7 +584,7 @@ fn draw(
     mut gizmos: Gizmos<MarkGizmos>,
     mut shadows: Gizmos<MarkShadowGizmos>,
 ) {
-    let Some(view) = view.filter(|_| !dive.is_some_and(|d| d.submerged())) else {
+    let Some(view) = view else {
         return;
     };
     let eye = view.camera_local_m;
@@ -575,7 +595,13 @@ fn draw(
         .iter()
         .next()
         .map_or(REGION_SUN_DIRECTION, |t| -t.forward().as_vec3());
-    for mark in marked.all(&view.grid, eye) {
+    let marks = match dive.filter(|d| d.submerged()) {
+        None => marked.all(&view.grid, eye),
+        Some(dive) => dive.view().map_or_else(Vec::new, |water| {
+            marked.under_water(&view.grid, eye, water.murk.sight_m)
+        }),
+    };
+    for mark in marks {
         draw_mark(&mark, eye, &ground, render, sun, &mut gizmos, &mut shadows);
     }
 }

@@ -80,7 +80,7 @@ pub(super) fn electric_eel(long: f32) -> Model {
         let wide = (p.z / long).abs() / broad;
         let mouth = smooth(0.045, 0.030, t) * smooth(0.22, 0.05, (up + 0.18).abs());
         let pits = smooth(0.13, 0.04, (up - 0.22).abs()) * smooth(0.5, 1.0, (400.0 * t).sin());
-        skin.lerp(back * 0.35, 0.8 * mouth * wide.min(1.0).max(0.6))
+        skin.lerp(back * 0.35, 0.8 * mouth * wide.clamp(0.6, 1.0))
             .lerp(belly, 0.25 * pits * smooth(0.05, 0.1, t))
     });
 

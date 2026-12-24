@@ -341,7 +341,7 @@ impl Swimmer {
                 spread_m: 3.5,
                 loop_m: 9.0,
                 speed_mps: 0.6,
-                ..fish([0.0, 10.0], Home::Any, [1, 3], 1.5e-3)
+                ..fish([0.0, 10.0], Home::Any, [1, 3], 6.0e-4)
             },
         }
     }

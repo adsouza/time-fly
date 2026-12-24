@@ -74,7 +74,7 @@ fn arm(k: usize, long: f32, coat: [Vec3; 3]) -> Mesh {
     /// How far (m a length) the water moves the tip.
     const GIVE: f32 = 0.035;
     let own = (k as f32 * 0.618).fract();
-    let (rows, sides) = (24, 8);
+    let (rows, sides) = (22, 8);
     let mut b = Builder::default();
     let at = |t: f32| arm_at(t, own);
     b.sheet(rows, sides, |around, t| {
@@ -89,8 +89,8 @@ fn arm(k: usize, long: f32, coat: [Vec3; 3]) -> Mesh {
     });
     // Suckers in two rows underneath, seen where the arm lifts.
     let mut cups = Builder::default();
-    for j in 0..14 {
-        let t = 0.10 + 0.8 * j as f32 / 14.0;
+    for j in 0..11 {
+        let t = 0.10 + 0.8 * j as f32 / 11.0;
         let (middle, r) = at(t);
         let way = (at(t + 0.01).0 - at(t - 0.01).0).normalize();
         let side = way.cross(Vec3::Y).normalize() * if j % 2 == 0 { 1.0 } else { -1.0 };
@@ -141,7 +141,7 @@ pub(super) fn octopus(coat: usize, long: f32) -> Model {
         [-0.288, 0.138, 0.010, 0.012],
     ];
     let mut bag = Builder::default();
-    let (rows, sides) = (27, 18);
+    let (rows, sides) = (24, 16);
     bag.sheet(rows, sides, |around, k| {
         let x = k * (BAG.len() - 1) as f32;
         let i = (x as usize).min(BAG.len() - 2);
