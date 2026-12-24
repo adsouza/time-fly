@@ -1852,9 +1852,6 @@ when they arrive.
 
 Reference files:
 
-- `reference/draft/bevy-hybrid-lod-architecture-v4.md`: architecture draft (v4).
-- `reference/draft/terrain_cdlod.wesl`: draft CDLOD terrain shader.
-- `reference/draft/voxel_surface_nets.wesl`: draft voxel surface nets shader.
 - `data/culture/civilizations.csv`: source chronology of global human civilizations, copied unchanged.
 
 ## Aerial tramways and gondolas
