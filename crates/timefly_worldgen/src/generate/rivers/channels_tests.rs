@@ -88,3 +88,18 @@ fn along_a_dams_canyon_the_region_cuts_no_bed() {
     let (bed, _, _) = eased(foot, 160.0);
     assert!((f64::from(bed) - (foot.floor_m() + 3.0 + TERRACE_M)).abs() < 0.01);
 }
+
+/// The fine steps into a channel are kept to courses of the shipped lattices' lengths: a test's
+/// coarse lattice has courses of a thousand kilometres, which took seconds each to draw.
+#[test]
+fn only_a_course_of_a_shipped_lattices_length_takes_fine_steps() {
+    // The Spree north of the Reichstag, and points due north of it.
+    let on = at(52.5210, 13.3763);
+    let up = |deg: f64| at(52.5210 + deg, 13.3763);
+    let step = |path: &[DVec3]| course_step_m(path, 500.0, YearsBp(0.0));
+    assert_eq!(step(&[up(0.2), on]), CHANNEL_SUBPOINT_M);
+    let long = step(&[up(2.25), on]);
+    assert!((long - 250.0).abs() < 2.0, "{long} m on a course of 250 km");
+    assert_eq!(step(&[up(20.0), on]), 500.0);
+    assert_eq!(step(&[up(2.25), up(2.0)]), 500.0, "away from any channel");
+}

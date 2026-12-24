@@ -30,11 +30,15 @@ use timefly_core::hydrology::gorges::{Gorge, Point, Water, shipped};
 use timefly_core::hydrology::surveyed_reaches::{self, HOLD_M, locate};
 use timefly_core::region::frame::EARTH_RADIUS_M;
 
-use super::{Phase, RiverBuilder, SubPoint};
+use super::{Phase, RiverBuilder, SubPoint, angle};
 
 /// How far apart (m) a river's points lie on a course that runs into a channel: under half an
 /// inner texel, so the drawn river meets the channel's end.
 const CHANNEL_SUBPOINT_M: f64 = 125.0;
+/// How long (m) a course line may be to take those steps; a longer one's steps are longer in
+/// proportion. The shipped lattice's nodes lie some 10 km apart; on a test's coarse one a course
+/// runs to over a thousand kilometres, and the work to draw it grows with the square of its points.
+const CHANNEL_COURSE_M: f64 = 125_000.0;
 /// How far (m) into a channel the region's river runs on: its last texels fade out, and without
 /// this it stopped about 85 m short of the channel.
 const OVERLAP_M: f64 = 75.0;
@@ -177,11 +181,13 @@ fn standing(year: YearCe) -> Vec<&'static Channel> {
 }
 
 /// How far apart (m) the points of the course line `path` lie at `age`: `subpoint_m`, or at most
-/// [`CHANNEL_SUBPOINT_M`] where it runs into a channel.
+/// [`CHANNEL_SUBPOINT_M`] where it runs into a channel (more on one over [`CHANNEL_COURSE_M`]).
 pub(super) fn course_step_m(path: &[DVec3], subpoint_m: f64, age: YearsBp) -> f64 {
     let meets = |c: &&Channel| path.iter().any(|&p| c.holds(p));
     if standing(age.date()).iter().any(meets) {
-        subpoint_m.min(CHANNEL_SUBPOINT_M)
+        let steps = path.windows(2).map(|w| angle(w[0], w[1]) * EARTH_RADIUS_M);
+        let longer = (steps.sum::<f64>() / CHANNEL_COURSE_M).max(1.0);
+        subpoint_m.min(CHANNEL_SUBPOINT_M * longer)
     } else {
         subpoint_m
     }
