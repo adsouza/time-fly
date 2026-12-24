@@ -1109,11 +1109,15 @@ The same code builds for both targets. The main differences are:
   OSM and OpenHistoricalMap roads, industry, piers and political geography. They download
   modern streets, buildings, world tables, terrain grids and rail files as needed.
   Only the slim Flatpak adds network permission.
-- **Mac download.** `mac-package.yml`, run by hand on main, builds the game on a Mac, stages the
-  slim tree on Linux, packs it with `packaging/macos/package.sh` and swaps the files of the `mac`
-  release (`packaging/macos/publish.sh`). It then runs the README's install command, the only `zsh`
-  block there, on a Mac. The program has only the linker's ad-hoc signature, which macOS accepts
-  because `curl` sets no quarantine mark.
+- **Mac download.** `mac-package.yml`, run by hand on main, cross-compiles the game on Linux with
+  `packaging/macos/cross.sh`: stub libraries made from the names in
+  `packaging/macos/system-symbols.txt` stand in for Apple's SDK, so a system function that is not
+  listed fails the link. It packs the slim tree with `packaging/macos/package.sh`, and
+  `packaging/macos/publish.sh` gives every build a release of its own, which is never changed. The
+  README's install command, the only `zsh` block there, resolves the latest release once; the
+  script runs it against the new release before that becomes the latest. So no other release of
+  this repository may be marked as the latest. The program has only the linker's ad-hoc signature,
+  which macOS accepts because `curl` sets no quarantine mark.
 - **Terrain and railway pins.** Pages and slim package staging check these pins.
   After an intentional dataset update, verify
   the raw bake with `python3 packaging/check_railways.py crates/timefly/assets/railways`.

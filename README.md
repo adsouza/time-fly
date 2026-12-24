@@ -14,13 +14,14 @@ When flying high over a region, look for small coloured dots and dashes. Descend
 
 ## Download for Mac
 
-On a Mac with Apple silicon (M1 or later) and macOS 13 or later, paste this into Terminal. It downloads the game, checks that the file arrived whole and unpacks it into `time-fly-mac` in your home folder.
+On a Mac with Apple silicon (M1 or later) and macOS 13 or later, paste this into Terminal. It downloads the newest version, checks that the file arrived whole and unpacks it into `time-fly-mac` in your home folder.
 
 ```zsh
 (
   cd ~ &&
-  url=https://github.com/adsouza/time-fly/releases/download/mac/time-fly-mac.tar.xz &&
-  curl -fL --fail-early -O $url -O $url.sha256 &&
+  url=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/adsouza/time-fly/releases/latest) &&
+  url=${url/releases\/tag/releases\/download} &&
+  curl -fL --fail-early -O $url/time-fly-mac.tar.xz -O $url/time-fly-mac.tar.xz.sha256 &&
   shasum -a 256 -c time-fly-mac.tar.xz.sha256 &&
   rm -rf time-fly-mac &&
   tar -xf time-fly-mac.tar.xz &&
@@ -34,7 +35,7 @@ Then start the game:
 ~/time-fly-mac/time-fly
 ```
 
-To update, paste the first command again. Your settings and saved flight are kept elsewhere, so they stay. Get the game this way rather than from the release page: the program isn't notarized by Apple, so macOS blocks a copy that a browser downloaded. Like the slim Linux packages [below](#desktop-data-and-desktop-packages), it downloads the world tables (about 111 MB) at first launch, and more as you explore.
+To update, paste the first command again. Your settings and saved flight are kept elsewhere, so they stay. Get the game this way rather than from the [release page](https://github.com/adsouza/time-fly/releases): the program isn't notarized by Apple, so macOS blocks a copy that a browser downloaded. Like the slim Linux packages [below](#desktop-data-and-desktop-packages), it downloads the world tables (about 111 MB) at first launch, and more as you explore.
 
 ## Keyboard and mouse controls
 
@@ -101,7 +102,7 @@ The Linux packaging workflow produces the slim Debian package and Flatpak by def
 - **Full** (opt-in via the `full` workflow input) includes the world tables, regional terrain, railways and all survey packs. Choose this for fully offline play, benchmarks and headless tools.
 - **Slim** (`~slim` in the Debian filename or `-slim.flatpak`) omits the world tables, terrain grids, railway tiles, about 756 MB of surveyed buildings and 416 MB of modern streets. Dated OSM and OpenHistoricalMap roads are included. First launch needs internet access for the world tables (about 111 MB, with a small window showing the progress). The game also downloads the terrain overview (about 10 MB) and fetches regional tiles, railways, modern streets and nearby building packs as you explore. Only the slim Flatpak has network permission.
 
-The [Mac download](#download-for-mac) holds the same data as the slim Linux packages. The `mac-package` workflow builds and publishes it, run by hand on `main`. Its `full-opt` input optimizes the game fully, which takes over an hour to build.
+The [Mac download](#download-for-mac) holds the same data as the slim Linux packages. The `mac-package` workflow, run by hand on `main`, builds it on Linux and publishes each build as a release of its own. Its `full-opt` input optimizes the game fully, which takes much longer to build.
 
 The desktop game checks installed files first. Missing world tables come from [the web game](https://tf.adsouza.net/) or, when a table has changed, the matching source revision on `raw.githubusercontent.com`. Every required table must match the build before play starts. The game streams buildings, streets, industry, piers and political boundaries from [Time Fly Data](https://github.com/adsouza/time-fly-data). Modern surveys, dated OpenStreetMap surveys and OpenHistoricalMap surveys each use a separately pinned revision. These requests can reveal which areas you visit.
 
