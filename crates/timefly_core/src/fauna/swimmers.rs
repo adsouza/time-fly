@@ -428,6 +428,8 @@ impl Swimmer {
             Home::Sea => here.water == Water::Sea,
             Home::Reef => here.water == Water::Sea && here.has_reefs(),
             Home::Fresh => here.water != Water::Sea,
+            // Turtles of the river go down it into the brackish water.
+            Home::Wild if here.tidal && self == Swimmer::PondTurtle => true,
             Home::Wild => !matches!(here.water, Water::Sea | Water::Canal),
             Home::Any => true,
         };
@@ -949,6 +951,7 @@ mod tests {
             lon_deg: 0.0,
             clear: true,
             brisk: false,
+            tidal: false,
         }
     }
 
@@ -1005,6 +1008,13 @@ mod tests {
         }
         let lake = kinds(&here(Water::Lake, 0.0, 50.0), false);
         assert_eq!(lake, HashSet::from([Fry, Perch, Carp, Trout, PondTurtle]));
+        let hudson = Habitat {
+            tidal: true,
+            ..here(Water::Sea, 0.0, 40.8)
+        };
+        let mut sea = kinds(&here(Water::Sea, 0.0, 40.8), false);
+        assert!(sea.insert(PondTurtle));
+        assert_eq!(kinds(&hudson, false), sea);
         let canal = kinds(&here(Water::Canal, 0.0, 50.0), false);
         assert_eq!(canal, HashSet::from([Fry, Perch, Carp]));
         let chalk = kinds(&here(Water::Sea, 100.0, 10.0), false);

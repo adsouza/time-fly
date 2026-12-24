@@ -85,6 +85,7 @@ RUN=(
   "timefly_worldgen real_bake_region every_penguin_colony_has_a_shore_on_the_real_bake"
   "timefly_worldgen real_bake_region the_great_walrus_haulouts_have_shores_on_the_real_bake"
   "timefly_worldgen real_bake_region shores_are_rock_shingle_or_sand_on_the_real_bake"
+  "timefly_worldgen real_bake_region the_hudson_has_turtles_on_its_rocks_and_whales_and_dolphins_on_the_real_bake"
   "timefly_worldgen real_bake_region sea_animals_marked_from_the_air_are_the_ones_met_up_close"
   "timefly_worldgen real_bake_region every_vessel_sails_its_water_in_its_era_and_not_outside_it"
   "timefly_worldgen real_bake_region fine_ground_reads_the_same_cold_cached_and_from_a_neighbour"

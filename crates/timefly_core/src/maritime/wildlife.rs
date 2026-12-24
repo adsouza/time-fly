@@ -10,6 +10,7 @@ use bevy_math::DVec2;
 use std::f64::consts::TAU;
 
 mod crocodilians;
+mod tidal;
 
 const CELL: f64 = 560.;
 const SALT: u32 = 0x0cea_71fe;
@@ -325,6 +326,7 @@ fn leaders(
         }
     }
     crocodilians::scan(grid, tile, &ocean, &keep, &mut encounters);
+    tidal::scan(grid, tile, &ocean, &keep, &mut encounters);
     encounters
 }
 

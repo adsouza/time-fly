@@ -21,6 +21,7 @@ pub mod land_cover;
 pub mod noise;
 pub mod shore;
 pub mod strata;
+pub mod tidal_rivers;
 pub(crate) mod tiled;
 pub mod tiles;
 pub mod volcano;

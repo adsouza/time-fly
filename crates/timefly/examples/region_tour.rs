@@ -355,12 +355,13 @@ use timefly::water::RegionWater;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::fauna::swimmers::{HOME_M, Shoal, Swimmer, roamers, shoals};
 use timefly_core::flight::altitudes::{CLOUD_TOP_KM, GLOBE_MAX_ALTITUDE_KM};
-use timefly_core::flight::dive::{Column, Dive};
+use timefly_core::flight::dive::{Column, Dive, Water};
 use timefly_core::flight::globe::{GLOBE_MIN_ALTITUDE_KM, GlobeFlight};
 use timefly_core::geo::{RenderDir, geo_to_latlon, render_to_geo};
 use timefly_core::region::biome::BiomeClass;
 use timefly_core::region::frame::RegionFrame;
 use timefly_core::region::grid::{RIBBON_NONE_M, RegionGrid, RegionSpec};
+use timefly_core::region::tidal_rivers;
 use timefly_core::terrain::{blended_surface_m, blended_water};
 use timefly_core::vegetation::bed_life::Habitat;
 use timefly_core::vegetation::kinds::SizeClass;
@@ -2901,14 +2902,16 @@ fn nearest_home(
     let here = |p: DVec2| {
         let dir = grid.spec.frame().local_to_dir(p.x, p.y);
         let (lat_deg, lon_deg) = geo_to_latlon(render_to_geo(dir));
+        let water = waters.kind(p);
         Habitat {
-            water: waters.kind(p),
+            water,
             age: grid.spec.snapshot,
             biome,
             lat_deg,
             lon_deg,
             clear: true,
             brisk: scene.brisk.at(&grid.inner, p.x, p.y),
+            tidal: water == Water::Sea && tidal_rivers::holds(grid.spec.snapshot, lat_deg, lon_deg),
         }
     };
     let column = |p| waters.column(p);

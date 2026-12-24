@@ -205,6 +205,37 @@ fn boulder_shape(k: usize, levels: u32) -> (Vec<Vec3>, Vec<[u32; 3]>) {
     (points, faces)
 }
 
+/// The upper sides of the field boulders' fine shapes, for what lies on them.
+pub struct BoulderTops([(Vec<Vec3>, Vec<[u32; 3]>); BOULDER_SHAPES]);
+
+impl Default for BoulderTops {
+    fn default() -> Self {
+        BoulderTops(std::array::from_fn(|k| boulder_shape(k, 2)))
+    }
+}
+
+impl BoulderTops {
+    /// How high the top of the boulder `i` is at `off` (m) from its middle, along the region's
+    /// axes, over that middle (m); `None` beside it.
+    pub fn height_m(&self, i: &ScatterInstance, off: Vec2) -> Option<f32> {
+        let (points, faces) = &self.0[i.shape(BOULDER_SHAPES)];
+        let p = Quat::from_rotation_y(-i.yaw) * Vec3::new(off.x, 0.0, off.y) / i.scale;
+        faces
+            .iter()
+            .filter_map(|f| {
+                let [a, b, c] = f.map(|k| points[k as usize]);
+                let n = (b - a).cross(c - a);
+                // The faces that look up, wound outward: `p` inside all three edges from above.
+                let inside = [(a, b), (b, c), (c, a)]
+                    .iter()
+                    .all(|&(from, to)| (to - from).cross(p - from).y >= 0.0);
+                (n.y > 1e-6 && inside).then(|| a.y - (n.x * (p.x - a.x) + n.z * (p.z - a.z)) / n.y)
+            })
+            .max_by(f32::total_cmp)
+            .map(|y| y * i.scale)
+    }
+}
+
 /// A unit icosahedron (12 vertices, 20 faces).
 fn icosahedron() -> (Vec<Vec3>, Vec<[u32; 3]>) {
     let t = (1.0 + 5.0f32.sqrt()) / 2.0;

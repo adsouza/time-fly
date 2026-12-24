@@ -80,6 +80,7 @@ pub(super) fn install(app: &mut App) {
             llama::animate_spit.after(RenderOriginSystems),
             bears::scratch,
             basking::settle,
+            basking::settle_on_boulders.after(PlantTileSystems),
             animate.after(RenderOriginSystems),
         )
             .chain()
