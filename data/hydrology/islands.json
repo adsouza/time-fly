@@ -245,6 +245,25 @@
       "id": "xiamen",
       "name": "Xiamen and Kulangsu, whose hills stand across the harbour from one another",
       "bbox": [118.02, 24.4, 118.24, 24.6]
+    },
+    {
+      "id": "cidade-velha",
+      "name": "Santiago's shore at Cidade Velha, under the plateau of the fort",
+      "bbox": [-23.65, 14.885, -23.55, 14.965],
+      "cell_arcsec": 2
+    },
+    {
+      "id": "saloum",
+      "name": "The mangrove islands of the Saloum round Dioron Boumak",
+      "bbox": [-16.54, 13.79, -16.45, 13.88],
+      "cell_arcsec": 2,
+      "wetland_land": true
+    },
+    {
+      "id": "grand-bassam",
+      "name": "Grand-Bassam's spit between the lagoon and the sea",
+      "bbox": [-3.8, 5.16, -3.68, 5.24],
+      "cell_arcsec": 2
     }
   ]
 }

@@ -2412,3 +2412,56 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The houses round it are guesses.
 * Ouadane, Tichitt and Oualata, the other three towns, aren't modelled yet.
+
+### Gorée Island (rank 1617)
+
+* The houses' outlines are real. Which stood in 1776, how high they are and their colours are guesses.
+* The island's shape above the water is a simple one: low sand, and a hill in the south.
+
+### Kunta Kinteh Island (rank 1618)
+
+* The island's old edge is a guess from UNESCO's word that a sixth is left.
+* The other six places of the site on the river's banks aren't modelled yet.
+
+### Fort of São Filipe, Cidade Velha (rank 1619)
+
+* The walls' line is real. Their height and everything inside are guesses.
+
+### Governor's Palace, Grand-Bassam (rank 1620)
+
+* The outline is real. The veranda, stairs and roof follow descriptions, not drawings.
+
+### Água Izé Hospital (rank 1621)
+
+* The map doesn't name the hospital. The likeliest outline was taken.
+* The other five plantations of the site aren't modelled yet.
+
+### Stone Circles of Wassu (rank 1622)
+
+* Eleven rings are right. Where each one stands inside the fence is a guess.
+* Kerbatch, Wanar and Sine Ngayène, the site's other three places, aren't modelled yet.
+
+### Iwol, Bedik Village (rank 1623)
+
+* The houses' outlines are real. Which are stores or homes is read from their size.
+
+### Dioron Boumak, Saloum Delta (rank 1624)
+
+* The model is the heap's high southern part, about 150 m of 400.
+* Each burial mound stands in a guessed place.
+
+### Osun-Osogbo Sacred Grove (rank 1625)
+
+* The shrines stand closer together than in the real grove.
+* The river itself isn't in the game there.
+
+### Hidi's Palace, Sukur (rank 1626)
+
+* The palace's place on the plateau is a guess, on the flat ground the game draws.
+* The courts and houses are guesses. No plan was used.
+
+### Diy-Gid-Biy (rank 1627)
+
+* The stronghold is moved about 500 m, on to the ridge as the game draws it.
+* The platforms' plan is a guess from the descriptions.
+* The other fifteen strongholds aren't modelled yet.

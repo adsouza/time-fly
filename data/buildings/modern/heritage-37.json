@@ -1,0 +1,134 @@
+[
+  {
+    "id": "goree",
+    "center": [
+      14.6672,
+      -17.3986
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "goree-island"
+    ]
+  },
+  {
+    "id": "albreda",
+    "center": [
+      13.31749,
+      -16.36143
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "kunta-kinteh-island"
+    ]
+  },
+  {
+    "id": "cidade-velha",
+    "center": [
+      14.9161,
+      -23.60188
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "cidade-velha-fort"
+    ]
+  },
+  {
+    "id": "grand-bassam",
+    "center": [
+      5.196145,
+      -3.736923
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "grand-bassam-palace"
+    ]
+  },
+  {
+    "id": "agua-ize",
+    "center": [
+      0.218847,
+      6.728535
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "agua-ize-hospital"
+    ]
+  },
+  {
+    "id": "wassu",
+    "center": [
+      13.6915,
+      -14.8731
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "wassu-stone-circles"
+    ]
+  },
+  {
+    "id": "bandafassi",
+    "center": [
+      12.526378,
+      -12.3820025
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "iwol-village"
+    ]
+  },
+  {
+    "id": "saloum",
+    "center": [
+      13.8357,
+      -16.498
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "dioron-boumak"
+    ]
+  },
+  {
+    "id": "osogbo",
+    "center": [
+      7.7557,
+      4.5522
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "osun-osogbo-grove"
+    ]
+  },
+  {
+    "id": "sukur",
+    "center": [
+      10.7344,
+      13.5727
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "sukur-hidi-palace"
+    ]
+  },
+  {
+    "id": "mokolo",
+    "center": [
+      10.9015,
+      13.7933
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "diy-gid-biy"
+    ]
+  }
+]

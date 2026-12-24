@@ -1303,3 +1303,12 @@ Tiwêga, the shrine at Besease, the palaces of Abomey and Koutammakou. The model
 the ground as the region draws it: its ground kind is `fixed`, and the model holds the drawn heights under it (a
 `Lie`), so a change to the terrain there means taking those heights again. The cliff has a box in
 [`fine_relief.bin`](../terrain/fine_relief.bin).
+
+**West Africa's coast and rivers (ranks 1617 to 1627)** is the thirty-seventh group: Gorée, Kunta Kinteh Island, the
+fort over Cidade Velha, the governor's palace at Grand-Bassam, the hospital of Água Izé, the stone circles of Wassu,
+Iwol, Dioron Boumak, the grove of Osun, the Hidi's palace at Sukur and Diy-Gid-Biy. The models are in
+[`world/persia/later/coast/`](../../crates/timefly_landmarks/src/world/persia/later/coast/mod.rs). Gorée and Kunta
+Kinteh are too narrow for the region's mesh, so each model brings its own island and stands at the sea's height. Iwol
+stands on the ground as the region draws it: its ground kind is `fixed`, and the model holds the drawn heights under it
+(a `Lie`). Cidade Velha, Sukur and the ridges of Diy-Gid-Biy have boxes in
+[`fine_relief.bin`](../terrain/fine_relief.bin).

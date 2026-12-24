@@ -7,6 +7,7 @@ mod alamut;
 mod arabia;
 mod ardabil;
 mod caucasus;
+mod coast;
 mod gachin;
 mod golestan;
 mod gulf;
@@ -44,7 +45,8 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
             .or_else(|| maghreb::build(s, id))
             .or_else(|| oases::build(s, id))
             .or_else(|| rumelia::build(s, id))
-            .or_else(|| savanna::build(s, id))?,
+            .or_else(|| savanna::build(s, id))
+            .or_else(|| coast::build(s, id))?,
     }
     s.m.one_finish_a_colour();
     Some(())
