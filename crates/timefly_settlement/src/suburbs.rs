@@ -159,6 +159,10 @@ impl Plan {
     }
 }
 
+/// How far (m) the present-day survey's buildings may stand from open ground inside its windows,
+/// a park or a lake.
+const SURVEY_GAP_M: f64 = 1_000.0;
+
 #[derive(Clone)]
 struct Lots {
     district: District,
@@ -173,13 +177,16 @@ struct Lots {
 
 impl Lots {
     fn modern_covered(&self, p: DVec2) -> bool {
-        if self.modern_coverage.is_empty() {
-            return false;
-        }
+        self.near_modern(p, 0.0)
+    }
+
+    /// Whether `p` lies within `reach_m` of a loaded box of the present-day building survey,
+    /// along each axis.
+    fn near_modern(&self, p: DVec2, reach_m: f64) -> bool {
         let q = self.region_origin + self.region_rot.rotate(p);
         self.modern_coverage
             .iter()
-            .any(|&[lo, hi]| q.x >= lo.x && q.x <= hi.x && q.y >= lo.y && q.y <= hi.y)
+            .any(|&[lo, hi]| q.cmpge(lo - reach_m).all() && q.cmple(hi + reach_m).all())
     }
 
     fn inside(&self, p: DVec2) -> bool {
@@ -476,9 +483,12 @@ impl Infill {
         self
     }
 
-    /// Whether district-local `p` lies in a tile the modern survey's buildings stand in.
+    /// Whether district-local `p` lies in a tile the modern survey's buildings stand in. The
+    /// survey of an old city's middle is of its streets alone.
     fn surveyed(&self, p: DVec2) -> bool {
-        self.survey_stands && surveyed(self.tile + p / self.metres)
+        self.survey_stands
+            && surveyed(self.tile + p / self.metres)
+            && self.lots.near_modern(p, SURVEY_GAP_M)
     }
 
     /// Whether district-local `p` lies in a tile whose streets are today's mapped ones.
@@ -972,7 +982,7 @@ mod tests {
     #[test]
     fn suburbs_lay_civic_lots_clear_of_their_houses() {
         let survey = Survey::default();
-        for (lat, lon, car) in [(44.37, -100.35, true), (52.95, -1.2, false)] {
+        for (lat, lon, car) in [(44.37, -100.35, true), (52.95, -0.9, false)] {
             let mut seen = std::collections::HashSet::new();
             for seed in 0..160 {
                 let layout = scene_seeded(lat, lon, &survey, Some(Era::Painted), seed * 977 + 5);
@@ -1116,7 +1126,7 @@ mod tests {
     #[test]
     fn civic_lots_front_their_own_lanes_without_mapped_streets() {
         let survey = Survey::default();
-        for (lat, lon) in [(44.37, -100.35), (52.95, -1.2)] {
+        for (lat, lon) in [(44.37, -100.35), (52.95, -0.9)] {
             let (mut lots, mut fronting) = (0, 0);
             for seed in 0..60 {
                 let layout = scene_seeded(lat, lon, &survey, None, seed * 977 + 5);

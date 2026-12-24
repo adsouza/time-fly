@@ -1921,6 +1921,59 @@ fn venice_stands_low_over_its_lagoon() {
     });
 }
 
+/// The nymph swims from Venice's side canals straight out into the lagoon, over the shoal along
+/// its shore: it was under a metre deep off these mouths, which shut them.
+#[test]
+#[ignore = "needs the real bake and tiles under assets/"]
+fn venices_canals_open_on_the_lagoon() {
+    use bevy_math::DVec2;
+    use timefly_core::flight::dive::{DIVE_MIN_DEPTH_M, SWIM_MIN_DEPTH_M};
+    use timefly_core::landmarks::canals;
+    use timefly_core::terrain::drawn::sounding;
+    use timefly_worldgen::generate::RegionPrep;
+    let (lat, lon) = (45.4372, 12.3320);
+    with_real_region(lat, lon, YearsBp(0.0).myr(), |hydro, field, spec| {
+        let mut grid = RegionPrep::new(spec, field, Some(hydro), None)
+            .finish()
+            .finish();
+        canals::grade(&mut grid, canals::shipped_courses(), &sounding);
+        let pieces = canals::for_region(canals::shipped_courses(), &grid.spec);
+        let depth_m = |p: DVec2| sounding(&grid, p).map_or(0.0, |[_, depth_m]| depth_m);
+        for (rio, from_start) in [
+            ("rio-de-la-croce-1", false),
+            ("rio-de-la-pieta-1", true),
+            ("rio-de-le-toresele-1", true),
+            ("rio-de-san-nicolo-dei-mendicoli-1", false),
+            ("rio-de-santa-giustina-1", true),
+            ("rio-dei-greci-1", false),
+            ("rio-del-vin-1", false),
+            ("rio-dell-arsenale-1", true),
+            ("rio-santa-eufemia-1", true),
+            ("rio-santa-eufemia-1", false),
+        ] {
+            let id = format!("venice-rii-{rio}");
+            let mut points = pieces
+                .iter()
+                .find(|p| p.reach == id)
+                .unwrap()
+                .points
+                .clone();
+            if from_start {
+                points.reverse();
+            }
+            let end = points[points.len() - 1];
+            let ahead = (end - points[points.len() - 2]).normalize();
+            let depths: Vec<f64> = (0..100)
+                .map(|m| depth_m(end + ahead * f64::from(m)))
+                .collect();
+            let least = depths.iter().copied().fold(f64::INFINITY, f64::min);
+            println!("{rio}: at least {least:.2} m deep");
+            assert!(least >= SWIM_MIN_DEPTH_M, "{rio}: {depths:.1?}");
+            assert!(depths[99] >= DIVE_MIN_DEPTH_M - 0.1, "{rio}: {depths:.1?}");
+        }
+    });
+}
+
 /// Both a documented coastal town and the harbour district of a recorded city
 /// produce a usable landing on Beirut's drawn shoreline.
 #[test]
