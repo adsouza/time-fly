@@ -2,6 +2,7 @@
 //! Trees whose crowns would reach the track, and buildings on a surveyed track, are not placed.
 use crate::aviation::Strip;
 use crate::cell_map::CellMap;
+use crate::lookup::examined;
 use bevy_math::{DVec2, DVec3, Vec3Swizzles};
 
 /// The widest a drawn track bed reaches either side of its centreline (m).
@@ -88,13 +89,8 @@ impl RailClearance {
         let half = DVec2::from(half);
         let radius = (half + 3.).length();
         let axis = DVec2::new(yaw.cos(), -yaw.sin());
-        Self::bins_for(centre - radius, centre + radius).any(|key| {
-            self.bins.get(&key).is_some_and(|edges| {
-                edges.iter().any(|edge| {
-                    edge.surveyed
-                        && super::segment_meets_rect(edge.a, edge.b, (centre, axis, half), 3.)
-                })
-            })
+        examined("rail under a building", self.segments_round(centre, radius)).any(|edge| {
+            edge.surveyed && super::segment_meets_rect(edge.a, edge.b, (centre, axis, half), 3.)
         })
     }
 
@@ -109,15 +105,20 @@ impl RailClearance {
         }
         let p = position.xz();
         let radius = MAX_HALF_WIDTH + CROWN_SHARE * f64::from(height);
-        !Self::bins_for(p - radius, p + radius).any(|key| {
-            self.bins.get(&key).is_some_and(|edges| {
-                edges.iter().any(|&RailSegment { a, b, .. }| {
-                    let d = b - a;
-                    let t = ((p - a).dot(d) / d.length_squared()).clamp(0., 1.);
-                    p.distance_squared(a + t * d) <= radius * radius
-                })
-            })
-        })
+        !examined("rail by a tree", self.segments_round(p, radius)).any(
+            |&RailSegment { a, b, .. }| {
+                let d = b - a;
+                let t = ((p - a).dot(d) / d.length_squared()).clamp(0., 1.);
+                p.distance_squared(a + t * d) <= radius * radius
+            },
+        )
+    }
+
+    /// The track in the bins within `radius` of `p`, a segment in several bins as often.
+    fn segments_round(&self, p: DVec2, radius: f64) -> impl Iterator<Item = &RailSegment> {
+        Self::bins_for(p - radius, p + radius)
+            .filter_map(|key| self.bins.get(&key))
+            .flatten()
     }
 }
 
