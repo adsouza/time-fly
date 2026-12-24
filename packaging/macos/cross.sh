@@ -32,7 +32,8 @@ uv venv -q "$work/venv"
 uv pip install -q --python "$work/venv/bin/python" --require-hashes -r "$here/zig.txt"
 zig=$(echo "$work"/venv/lib/python*/site-packages/ziglang/zig)
 
-# The compiler that build scripts call: zig, without the flags that only Apple's clang takes.
+# The compiler that build scripts call: zig, without the flags that only Apple's clang takes, and
+# with the stack protection that Apple's turns on by itself.
 cat >"$work/bin/cc" <<WRAPPER
 #!/usr/bin/env bash
 mode=\$(basename "\$0")
@@ -45,7 +46,8 @@ while [ \$# -gt 0 ]; do
   esac
   shift
 done
-exec "$zig" "\$mode" -target aarch64-macos.$MACOSX_DEPLOYMENT_TARGET -g0 -fno-sanitize=undefined "\${args[@]}"
+exec "$zig" "\$mode" -target aarch64-macos.$MACOSX_DEPLOYMENT_TARGET -g0 -fno-sanitize=undefined \\
+  -fstack-protector-strong "\${args[@]}"
 WRAPPER
 printf '#!/bin/sh\nexec "%s" ar "$@"\n' "$zig" >"$work/bin/ar"
 printf '#!/bin/sh\nexec "%s" ranlib "$@"\n' "$zig" >"$work/bin/ranlib"

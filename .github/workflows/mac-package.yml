@@ -54,7 +54,8 @@ jobs:
       # `prune-caches` the superseded copies.
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          key: ${{ env.PROFILE }}
+          # Cargo doesn't rebuild the C code when the compiler wrapper in cross.sh changes.
+          key: ${{ env.PROFILE }}-${{ hashFiles('packaging/macos/cross.sh', 'packaging/macos/zig.txt') }}
           cache-on-failure: true
 
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
