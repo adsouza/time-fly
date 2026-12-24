@@ -1,0 +1,86 @@
+[
+  {
+    "id": "kinondo",
+    "center": [
+      -4.395,
+      39.5453
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "kaya-kinondo"
+    ]
+  },
+  {
+    "id": "macalder",
+    "center": [
+      -0.8911,
+      34.3254
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "thimlich-ohinga"
+    ]
+  },
+  {
+    "id": "gisozi",
+    "center": [
+      -1.9312,
+      30.0606
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "kigali-genocide-memorial"
+    ]
+  },
+  {
+    "id": "kolo",
+    "center": [
+      -4.7245,
+      35.8339
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "kolo-rock-shelter"
+    ]
+  },
+  {
+    "id": "moroni",
+    "center": [
+      -11.70373,
+      43.2516
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "moroni-old-friday-mosque"
+    ]
+  },
+  {
+    "id": "ambohimanga",
+    "center": [
+      -18.76045,
+      47.5623
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "ambohimanga-rova"
+    ]
+  },
+  {
+    "id": "le-morne",
+    "center": [
+      -20.4523,
+      57.3143
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "le-morne-slave-route"
+    ]
+  }
+]

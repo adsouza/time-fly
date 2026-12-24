@@ -183328,6 +183328,842 @@
           ]
         }
       ]
+    },
+    {
+      "id": "gedi-ruins",
+      "outside_city": true,
+      "rank": 1638,
+      "group": "gedi-ruins",
+      "name": "Gedi",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -3.3099,
+        40.0171
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          96,
+          100
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -3.3099,
+          40.0171
+        ],
+        "rect": [
+          100,
+          106
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the ruins and the trees round them"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1450,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gedi-ruins",
+            "phase": "built"
+          },
+          "caption": "white walls, wells and a bathroom in every house. Very modern",
+          "top_m": 10.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ruins_of_Gedi (the walls, the great mosque's three rows of pillars, the palace, the pillar tombs; left by the middle 17th century; dug 1948 to 1958)",
+            "https://whc.unesco.org/en/list/1720",
+            "Builder's estimates: the plan: the buildings stand closer together than the real ones; every height"
+          ]
+        },
+        {
+          "from": 1650,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "gedi-ruins",
+            "phase": "lost"
+          },
+          "caption": "everybody left. The trees moved in and nobody told them not to",
+          "top_m": 20.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ruins_of_Gedi (the walls, the great mosque's three rows of pillars, the palace, the pillar tombs; left by the middle 17th century; dug 1948 to 1958)",
+            "https://whc.unesco.org/en/list/1720",
+            "Builder's estimates: the plan; how much stood; the trees"
+          ]
+        },
+        {
+          "from": 1958,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gedi-ruins",
+            "phase": "now"
+          },
+          "caption": "there's a tree standing on a wall like a bird. The monkeys live in the palace",
+          "top_m": 20.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ruins_of_Gedi (the walls, the great mosque's three rows of pillars, the palace, the pillar tombs; left by the middle 17th century; dug 1948 to 1958)",
+            "https://whc.unesco.org/en/list/1720",
+            "Builder's estimates: the plan; each wall's height; the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kaya-kinondo",
+      "outside_city": true,
+      "rank": 1639,
+      "group": "kaya-kinondo",
+      "name": "Kaya Kinondo",
+      "category": "parks & attractions",
+      "anchor": [
+        -4.395,
+        39.5453
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          134,
+          136
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -4.395,
+          39.5453
+        ],
+        "rect": [
+          140,
+          142
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the middle of the holy wood"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kaya-kinondo",
+            "phase": "built"
+          },
+          "caption": "a village right inside a wood. You have to know which path",
+          "top_m": 24.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kaya_(Mijikenda) (two paths through gates of wood and stone to a clearing with the elders' house between a fig and a baobab)",
+            "https://whc.unesco.org/en/list/1231",
+            "Builder's estimates: the year; the houses' number and places; the paths; each tree"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kaya-kinondo",
+            "phase": "left"
+          },
+          "caption": "the people moved out but the wood is still theirs. Nobody cuts a stick",
+          "top_m": 24.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kaya_(Mijikenda) (two paths through gates of wood and stone to a clearing with the elders' house between a fig and a baobab)",
+            "https://whc.unesco.org/en/list/1231",
+            "Builder's estimates: the year; the paths; each tree"
+          ]
+        },
+        {
+          "from": 2001,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kaya-kinondo",
+            "phase": "now"
+          },
+          "caption": "visitors tie on a black cloth and talk quietly. So I'm flying quietly",
+          "top_m": 24.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kaya_(Mijikenda) (two paths through gates of wood and stone to a clearing with the elders' house between a fig and a baobab)",
+            "https://whc.unesco.org/en/list/1231",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the clearing's place in the wood; the paths; the benches. The graves are left out on purpose"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thimlich-ohinga",
+      "outside_city": true,
+      "rank": 1640,
+      "group": "thimlich-ohinga",
+      "name": "Thimlich Ohinga",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -0.8911,
+        34.3254
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          158,
+          142
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -0.8911,
+          34.3254
+        ],
+        "rect": [
+          164,
+          148
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the ground round the walls"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1450,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "thimlich-ohinga",
+            "phase": "built"
+          },
+          "caption": "stones on stones with no glue. The cows sleep in the middle, where the lions can't go",
+          "top_m": 8.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Thimlich_Ohinga (dry stone walls 1 to 4.2 m high; gates with lintels; houses and pens inside; lived in again until the 20th century)",
+            "https://whc.unesco.org/en/list/1450",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the rings inside; each house"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "thimlich-ohinga",
+            "phase": "again"
+          },
+          "caption": "new people, same walls. They mended the thin bits",
+          "top_m": 8.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Thimlich_Ohinga (dry stone walls 1 to 4.2 m high; gates with lintels; houses and pens inside; lived in again until the 20th century)",
+            "https://whc.unesco.org/en/list/1450",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the rings inside; each house"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "thimlich-ohinga",
+            "phase": "now"
+          },
+          "caption": "only rings of stones where the houses were. The candle trees are still on guard",
+          "top_m": 9.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Thimlich_Ohinga (dry stone walls 1 to 4.2 m high; gates with lintels; houses and pens inside; lived in again until the 20th century)",
+            "https://whc.unesco.org/en/list/1450",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the rings inside; each house's place; the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kasubi-tombs",
+      "outside_city": true,
+      "rank": 1641,
+      "group": "kasubi-tombs",
+      "name": "Kasubi Tombs",
+      "category": "Historic buildings",
+      "anchor": [
+        0.32913,
+        32.5533
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          182,
+          234
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          0.32913,
+          32.5533
+        ],
+        "rect": [
+          186,
+          238
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the tombs' grounds"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1882,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kasubi-tombs",
+            "phase": "built"
+          },
+          "caption": "the biggest straw house I've ever landed on. Kings are asleep in it",
+          "top_m": 10.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kasubi_Tombs (a palace of 1882, a burial ground from 1884; burnt on 16 March 2010; restored by 2023)",
+            "https://whc.unesco.org/en/list/1022 (the house of poles and straw, 31 m across and 7.5 m high)",
+            "Overture Maps buildings (ODbL 1.0; the outlines)",
+            "Builder's estimates: the roof's exact shape; which houses round the court stood then"
+          ]
+        },
+        {
+          "from": 2023,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "kasubi-tombs",
+            "phase": "now"
+          },
+          "caption": "it burnt down to the ground and they tied every straw on again",
+          "top_m": 10.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kasubi_Tombs (a palace of 1882, a burial ground from 1884; burnt on 16 March 2010; restored by 2023)",
+            "https://whc.unesco.org/en/list/1022 (the house of poles and straw, 31 m across and 7.5 m high)",
+            "Overture Maps buildings (ODbL 1.0; the outlines)",
+            "Builder's estimates: the roof's exact shape; the fence's line; the houses' heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kigali-genocide-memorial",
+      "outside_city": true,
+      "rank": 1642,
+      "group": "kigali-genocide-memorial",
+      "name": "Kigali Genocide Memorial",
+      "category": "monuments & public art",
+      "anchor": [
+        -1.9312,
+        30.0606
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          178,
+          136
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -1.9312,
+          30.0606
+        ],
+        "rect": [
+          182,
+          140
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the memorial's gardens"
+        ]
+      },
+      "stages": [
+        {
+          "from": 2004,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kigali-genocide-memorial",
+            "phase": "now"
+          },
+          "caption": "more than 250,000 people are buried here. There are roses, and a wall for names",
+          "top_m": 8.8,
+          "sources": [
+            "https://whc.unesco.org/document/205680 (the nomination: the graves at Gisozi, the brick house, the wall of names, the flame, the gardens and the amphitheatre)",
+            "https://www.e-architect.com/africa/kigali-genocide-memorial-in-rwanda (the amphitheatre of 2014)",
+            "https://whc.unesco.org/en/list/1586",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Overture Maps buildings (ODbL 1.0; the outlines)",
+            "Builder's estimates: every height; the gardens; the flame's place. The amphitheatre is of 2014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kolo-rock-shelter",
+      "outside_city": true,
+      "rank": 1643,
+      "group": "kolo-rock-shelter",
+      "name": "Kolo Painted Shelter",
+      "category": "rock art",
+      "anchor": [
+        -4.7245,
+        35.8339
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          52,
+          40
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -4.7245,
+          35.8339
+        ],
+        "rect": [
+          60,
+          48
+        ],
+        "yaw_deg": 0,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the rock and the ground before it"
+        ]
+      },
+      "stages": [
+        {
+          "from": -3000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kolo-rock-shelter",
+            "phase": "red"
+          },
+          "caption": "thin red people with big hair, all dancing. It's crowded under here",
+          "top_m": 14.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kondoa_Rock-Art_Sites (Kolo's fine red figures of people and animals; later white signs; boulders that lean out over flat walls)",
+            "https://whc.unesco.org/document/151973 (the order of the paintings; shelters that look east)",
+            "https://whc.unesco.org/en/list/1183",
+            "Builder's estimates: the year; the rock's shape and size; each figure"
+          ]
+        },
+        {
+          "from": 500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kolo-rock-shelter",
+            "phase": "now"
+          },
+          "caption": "someone came later and drew circles in white. I like the red ones",
+          "top_m": 14.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kondoa_Rock-Art_Sites (Kolo's fine red figures of people and animals; later white signs; boulders that lean out over flat walls)",
+            "https://whc.unesco.org/document/151973 (the order of the paintings; shelters that look east)",
+            "https://whc.unesco.org/en/list/1183",
+            "Builder's estimates: the year; the rock's shape and size; each figure"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moroni-old-friday-mosque",
+      "outside_city": true,
+      "rank": 1644,
+      "group": "moroni-old-friday-mosque",
+      "name": "Old Friday Mosque, Moroni",
+      "category": "Religious buildings",
+      "anchor": [
+        -11.70373,
+        43.25157
+      ],
+      "yaw_deg": 267.6,
+      "footprint": {
+        "rect": [
+          40,
+          22
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 2.4,
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -11.70373,
+          43.25157
+        ],
+        "rect": [
+          40,
+          24
+        ],
+        "yaw_deg": 267.6,
+        "sources": [
+          "Builder's estimate: the mosque's terrace"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1427,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "moroni-old-friday-mosque",
+            "phase": "built"
+          },
+          "caption": "a small white house by the sea where everybody goes on Friday",
+          "top_m": 9.7,
+          "sources": [
+            "https://www.archnet.org/sites/15056 (the date stone of 831 AH, 1427; the minaret of 1921; on the harbour)",
+            "https://halshs.archives-ouvertes.fr/hal-00613621v1/file/MosqueesPouvoirNgazidja.pdf (square and with one floor about 1898)",
+            "Overture Maps buildings (ODbL 1.0; the outlines)",
+            "Builder's estimates: the first mosque's size, doors and height"
+          ]
+        },
+        {
+          "from": 1921,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "moroni-old-friday-mosque",
+            "phase": "now"
+          },
+          "caption": "arches on arches. You can sit in the shade and watch the boats",
+          "top_m": 20.4,
+          "sources": [
+            "https://www.archnet.org/sites/15056 (the date stone of 831 AH, 1427; the minaret of 1921; on the harbour)",
+            "Overture Maps buildings (ODbL 1.0; the outlines)",
+            "https://whc.unesco.org/en/list/1768",
+            "Builder's estimates: the year of the arcades; the arches' number; the minaret's height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ambohimanga-rova",
+      "outside_city": true,
+      "rank": 1645,
+      "group": "ambohimanga-rova",
+      "name": "Royal City of Ambohimanga",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        -18.76045,
+        47.5623
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          76,
+          72
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 1424,
+        "shoulder_m": 35
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -18.76045,
+          47.5623
+        ],
+        "rect": [
+          84,
+          80
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the royal court's wall"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1790,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ambohimanga-rova",
+            "phase": "king"
+          },
+          "caption": "the king's house is one black room. If a stranger came in he hid up in the roof",
+          "top_m": 13.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ambohimanga (the king's house with its 10 m pillar, the pavilions of 1862 and 1871, the wall of about 1830, the gates and their stone discs; the tombs rebuilt in 2008)",
+            "https://whc.unesco.org/document/154669 (the tombs' small wooden houses; razed after 1897)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the fence's height; each building's exact place"
+          ]
+        },
+        {
+          "from": 1830,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ambohimanga-rova",
+            "phase": "wall"
+          },
+          "caption": "the wall is made of lime and egg. Millions of eggs. The chickens were tired",
+          "top_m": 13.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ambohimanga (the king's house with its 10 m pillar, the pavilions of 1862 and 1871, the wall of about 1830, the gates and their stone discs; the tombs rebuilt in 2008)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the wall's height; each building's exact place"
+          ]
+        },
+        {
+          "from": 1897,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ambohimanga-rova",
+            "phase": "queen"
+          },
+          "caption": "the queens' houses have glass windows. The French took the dead kings away",
+          "top_m": 13.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ambohimanga (the king's house with its 10 m pillar, the pavilions of 1862 and 1871, the wall of about 1830, the gates and their stone discs; the tombs rebuilt in 2008)",
+            "https://whc.unesco.org/document/154669 (the tombs' small wooden houses; razed after 1897)",
+            "Overture Maps buildings (ODbL 1.0; the outlines)",
+            "Builder's estimates: which outline is which pavilion; every height"
+          ]
+        },
+        {
+          "from": 2008,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "ambohimanga-rova",
+            "phase": "now"
+          },
+          "caption": "the kings' little wooden houses are back. People still bring honey",
+          "top_m": 13.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ambohimanga (the king's house with its 10 m pillar, the pavilions of 1862 and 1871, the wall of about 1830, the gates and their stone discs; the tombs rebuilt in 2008)",
+            "https://whc.unesco.org/document/154669 (the tombs' small wooden houses; razed after 1897)",
+            "Overture Maps buildings (ODbL 1.0; the outlines)",
+            "Builder's estimates: which outline is which pavilion; every height; the tombs' places"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aapravasi-ghat",
+      "outside_city": true,
+      "rank": 1646,
+      "group": "aapravasi-ghat",
+      "name": "Aapravasi Ghat",
+      "category": "Historic buildings",
+      "anchor": [
+        -20.1586,
+        57.503
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          50,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 3,
+        "shoulder_m": 18
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -20.1586,
+          57.503
+        ],
+        "rect": [
+          52,
+          50
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the old depot's yard"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1849,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "aapravasi-ghat",
+            "phase": "first"
+          },
+          "caption": "people come off the ships here to cut sugar. They think it's for a little while",
+          "top_m": 7.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Aapravasi_Ghat (begun in 1849; the gateway of 1865; 14 steps; about 15% is left)",
+            "https://whc.unesco.org/en/list/1227",
+            "Builder's estimates: the sheds' places and heights"
+          ]
+        },
+        {
+          "from": 1865,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aapravasi-ghat",
+            "phase": "depot"
+          },
+          "caption": "fourteen steps up, a name in a book, and then the cane fields",
+          "top_m": 7.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Aapravasi_Ghat (begun in 1849; the gateway of 1865; 14 steps; about 15% is left)",
+            "https://whc.unesco.org/en/list/1227",
+            "Builder's estimates: the sheds' places and heights; the washrooms"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "aapravasi-ghat",
+            "phase": "left"
+          },
+          "caption": "a road went through most of it",
+          "top_m": 5.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Aapravasi_Ghat (begun in 1849; the gateway of 1865; 14 steps; about 15% is left)",
+            "Builder's estimates: the year; how much stood"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "aapravasi-ghat",
+            "phase": "now"
+          },
+          "caption": "just the steps, really. People come and stand on them and think of somebody",
+          "top_m": 7.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Aapravasi_Ghat (begun in 1849; the gateway of 1865; 14 steps; about 15% is left)",
+            "https://whc.unesco.org/en/list/1227",
+            "Overture Maps buildings (ODbL 1.0; the outlines)",
+            "Builder's estimates: the year; how much stands; the roof over the sheds' floors"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "le-morne-slave-route",
+      "outside_city": true,
+      "rank": 1647,
+      "group": "le-morne-slave-route",
+      "name": "Le Morne and the Slave Route Monument",
+      "category": "monuments & public art",
+      "anchor": [
+        -20.4523,
+        57.3143
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          56,
+          56
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 12,
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -20.4523,
+          57.3143
+        ],
+        "rect": [
+          58,
+          58
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the monument's lawn"
+        ]
+      },
+      "stages": [
+        {
+          "from": 2009,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "le-morne-slave-route",
+            "phase": "now"
+          },
+          "caption": "people who ran away lived right up there on top. Nobody could catch them",
+          "top_m": 9.1,
+          "sources": [
+            "https://www.atlasobscura.com/places/le-morne-slave-route-monument (2009; a middle sculpture and others round it for many countries)",
+            "https://en.wikipedia.org/wiki/Le_Morne_Brabant (556 m)",
+            "https://whc.unesco.org/en/list/1259",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: each sculpture's shape; the middle one; how many there are"
+          ]
+        }
+      ]
     }
   ]
 }

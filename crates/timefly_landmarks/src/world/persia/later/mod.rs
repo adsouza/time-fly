@@ -25,6 +25,7 @@ mod soltaniyeh;
 mod tabriz;
 mod thaddeus;
 mod veresk;
+mod zanj;
 
 pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     match id {
@@ -48,7 +49,8 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
             .or_else(|| rumelia::build(s, id))
             .or_else(|| savanna::build(s, id))
             .or_else(|| coast::build(s, id))
-            .or_else(|| horn::build(s, id))?,
+            .or_else(|| horn::build(s, id))
+            .or_else(|| zanj::build(s, id))?,
     }
     s.m.one_finish_a_colour();
     Some(())

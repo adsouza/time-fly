@@ -29488,17 +29488,143 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-kinondo": {
+      "first_pack": 4399,
+      "packs": 1,
+      "buildings": 6309,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 6296,
+        "ghsl_2018": 21,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 10
+      }
+    },
+    "model-macalder": {
+      "first_pack": 4400,
+      "packs": 1,
+      "buildings": 4740,
+      "heights": {
+        "reported": 0,
+        "floors": 3,
+        "open_buildings_2023": 4736,
+        "ghsl_2018": 1,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-gisozi": {
+      "first_pack": 4401,
+      "packs": 7,
+      "buildings": 104519,
+      "heights": {
+        "reported": 21,
+        "floors": 3874,
+        "open_buildings_2023": 100177,
+        "ghsl_2018": 507,
+        "default": 2
+      },
+      "street_fits": {
+        "large": 89,
+        "conflicts": 21,
+        "fitted": 17,
+        "wings": 79
+      }
+    },
+    "model-kolo": {
+      "first_pack": 4408,
+      "packs": 1,
+      "buildings": 1478,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 1475,
+        "ghsl_2018": 1,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-moroni": {
+      "first_pack": 4409,
+      "packs": 2,
+      "buildings": 27977,
+      "heights": {
+        "reported": 4,
+        "floors": 3558,
+        "open_buildings_2023": 24356,
+        "ghsl_2018": 60,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 8,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 2
+      }
+    },
+    "model-ambohimanga": {
+      "first_pack": 4411,
+      "packs": 1,
+      "buildings": 12708,
+      "heights": {
+        "reported": 0,
+        "floors": 9,
+        "open_buildings_2023": 12664,
+        "ghsl_2018": 37,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 3
+      }
+    },
+    "model-le-morne": {
+      "first_pack": 4412,
+      "packs": 1,
+      "buildings": 1516,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "open_buildings_2023": 1510,
+        "ghsl_2018": 11,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 7,
+        "conflicts": 2,
+        "fitted": 1,
+        "wings": 8
+      }
     }
   },
-  "buildings": 56549045,
-  "records": 57495750,
-  "bytes": 497137682,
+  "buildings": 56708292,
+  "records": 57655078,
+  "bytes": 498523873,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 320286,
-    "conflicts": 116593,
-    "fitted": 88320,
-    "wings": 412117
+    "large": 320395,
+    "conflicts": 116619,
+    "fitted": 88341,
+    "wings": 412219
   }
 }
