@@ -2053,3 +2053,57 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * It stands for the modern buildings of Tashkent that joined the list together. The others aren't modelled yet, but for the TV tower.
 * The bazaar that stood here for centuries before 1980 isn't drawn.
+
+### Old City of Sana'a (rank 1547)
+
+* Nineteen houses stand for more than 6,000. Their outlines are real, their floors and windows guesses.
+* Towers like these stood here long before 1580, and this corner isn't drawn before then.
+
+### Shibam (rank 1548)
+
+* Each house's outline is real, its height a guess.
+* The town before the flood of 1532 isn't drawn.
+
+### Great Mosque of Zabid (rank 1549)
+
+* The plan is today's at every stop.
+* Where the domes stand is a guess.
+
+### Barran Temple, Marib (rank 1550)
+
+* The six pillars carry a beam in the temple's own time, which is a guess.
+* It stands for the whole of old Marib. The Awwam temple, the dam and the old town aren't modelled yet.
+
+### Nasseef House, Jeddah (rank 1551)
+
+* Where each bay of wood hangs is simpler than on the real front.
+
+### Salwa Palace, At-Turaif (rank 1552)
+
+* The outlines are today's, and the palace of 1770 uses them too.
+* Which parts have roofs today is a guess from the map.
+
+### Qasr al-Farid, Hegra (rank 1553)
+
+* Which way the door looks is an estimate from pictures.
+* The other tombs of Hegra, more than a hundred, aren't modelled yet.
+
+### Qaryat al-Faw (rank 1554)
+
+* The place is an estimate, some 200 m either way, for the diggings aren't on the map.
+* The houses round the market stand in straighter rows than the real ones.
+
+### Qasr Ibrahim, Hofuf (rank 1555)
+
+* It stands for the oasis of Al-Ahsa.
+* The buildings inside, but for the mosque, are placed by guess.
+
+### Rock Art of Jubbah (rank 1556)
+
+* Figures from many panels share one wall, at the foot of the hill. The letters spell nothing.
+* The lake that lay here some 8,000 years ago isn't on the lake map.
+
+### Rock Art of Hima (rank 1557)
+
+* Figures from many panels share one wall. The letters spell nothing.
+* The wells aren't drawn.

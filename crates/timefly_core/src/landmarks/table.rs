@@ -95,7 +95,8 @@ use std::sync::LazyLock;
 /// modern and rural Japan: 1514–1520.
 /// Islamic Iran: 1521–1533.
 /// The Silk Road's oases: 1534–1546.
-pub const MAX_RANK: u32 = 1546;
+/// Old Arabia: 1547–1557.
+pub const MAX_RANK: u32 = 1557;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on
