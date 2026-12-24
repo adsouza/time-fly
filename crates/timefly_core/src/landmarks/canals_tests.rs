@@ -281,7 +281,7 @@ fn the_rii_run_between_quays_into_the_grand_canal() {
         for end in [piece.points[0], piece.points[piece.points.len() - 1]] {
             let gap_m = nearest(end, &grand);
             assert!(
-                !(0.0..15.0).contains(&gap_m),
+                !(0.0..MOUTH_GAP_M).contains(&gap_m),
                 "{} stops {gap_m} m short",
                 piece.reach
             );
@@ -314,6 +314,40 @@ fn the_rii_run_between_quays_into_the_grand_canal() {
             "a quay in the water at {middle}"
         );
     }
+}
+
+/// A rio that opens on a shoal has a bed out to deep water, straight ahead; one that opens on deep
+/// water needs none, and one that ends at land, at another level's water or where the shoal goes on
+/// too far gets none.
+#[test]
+fn a_rios_bed_runs_out_over_the_shoal_at_its_mouth() {
+    let (_, bytes) = shipped_parts();
+    let courses = Courses::parse(bytes).unwrap();
+    let pieces: Vec<_> = for_region(&courses, &spec(45.438036, 12.3359744, 2026))
+        .into_iter()
+        .filter(|p| p.reach == "venice-rii-rio-dei-greci-1")
+        .collect();
+    let end = *pieces[0].points.last().unwrap();
+    // South of the rio's end the sea bed falls by 1 m in `run_m` from half a metre down.
+    let beds = |run_m: f64, level_m: f64| {
+        dredged(&pieces, &|p| {
+            let off_m = p.y - end.y;
+            (off_m > 0.0).then_some([level_m, 0.5 + off_m / run_m])
+        })
+    };
+    let shoal = beds(40.0, 0.0);
+    assert_eq!(shoal.len(), 1, "the other end is ashore");
+    let depth_m = |off_m: f64| {
+        let natural = -(0.5 + off_m / 40.0) as f32;
+        -shoal[0].height(end.x as f32, (end.y + off_m) as f32, natural)
+    };
+    for off_m in 0..60 {
+        assert!(depth_m(f64::from(off_m)) >= 1.5, "{off_m} m off the end");
+    }
+    assert_eq!(beds(1.0, 0.0), [], "deep right off the end");
+    assert_eq!(beds(400.0, 0.0), [], "no deep water within reach");
+    assert_eq!(beds(40.0, 2.0), [], "a lake over the canal");
+    assert_eq!(dredged(&pieces, &|_| None), [], "land");
 }
 
 /// Venice's rii are painted from their survey and dated: open since de' Barbari's view of 1500
