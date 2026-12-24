@@ -167,6 +167,8 @@ BOXES = [
     ("port-louis", "Port Louis", -20.21, 57.45, -20.12, 57.55, None),
     # Moroni's shore under Karthala, which the coarse ground lifts 100 m.
     ("moroni", "Moroni", -11.76, 43.21, -11.65, 43.32, None),
+    # Meintjieskop, the ridge in Pretoria that the Union Buildings sit against.
+    ("meintjieskop", "Meintjieskop", -25.79, 28.16, -25.69, 28.27, None),
 ]
 
 

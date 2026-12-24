@@ -32,6 +32,9 @@ const SITES: &[(&str, &[&str])] = &[
     ("uan-muhuggiag", &["begun", "herds", "fresh", "worn"]),
     ("jubbah-petroglyphs", &["herds", "caravans", "worn"]),
     ("hima-petroglyphs", &["herds", "caravans", "worn"]),
+    ("chentcherere-shelter", &["begun", "fresh", "worn"]),
+    ("nswatugi-cave", &["fresh", "worn"]),
+    ("tsodilo-hills", &["fresh", "worn"]),
     ("lascaux", &["painted", "choked", "shown", "closed"]),
     ("cosquer", &["painted", "sealed", "flooded"]),
 ];
@@ -68,11 +71,12 @@ fn every_outline_fills_completely() {
         painted::ALL,
         pintado::ALL,
         pinturas::ALL,
+        southern::ALL,
         tamgaly::ALL,
         twyfel::ALL,
     ]
     .concat();
-    assert_eq!(figures.len(), 79);
+    assert_eq!(figures.len(), 80);
     for (f, figure) in figures.iter().enumerate() {
         for outline in figure.fills {
             let points: Vec<Vec2> = outline.iter().map(|p| Vec2::from(*p)).collect();

@@ -1327,3 +1327,12 @@ City of Ambohimanga, Aapravasi Ghat, and Le Morne with its Slave Route Monument.
 [`world/persia/later/zanj/`](../../crates/timefly_landmarks/src/world/persia/later/zanj/mod.rs). Ambohimanga, Le Morne,
 Port Louis and Moroni have boxes in [`fine_relief.bin`](../terrain/fine_relief.bin), and the last three have shores in
 [`islands.json`](../hydrology/islands.json). The memorial in Kigali is shown only as it stands today.
+
+**Southern Africa (ranks 1648 to 1659)** is the fortieth group: Mapungubwe Hill, the Khami Hill Complex, Nswatugi Cave,
+the Tsodilo Hills, the Chentcherere Rock Shelter, Kulumbimbi in Mbanza Kongo, Robben Island Prison, the Union
+Buildings, the Sterkfontein Caves, Sibudu Cave, a Nama camp in the Richtersveld and a ǂKhomani camp in the Kalahari.
+The models are in [`world/persia/later/limpopo/`](../../crates/timefly_landmarks/src/world/persia/later/limpopo/mod.rs)
+and [`world/rock_art/southern.rs`](../../crates/timefly_landmarks/src/world/rock_art/southern.rs). Robben Island has a
+shore of its own in [`islands.json`](../hydrology/islands.json), and Meintjieskop, the Union Buildings' hill, a box in
+[`fine_relief.bin`](../terrain/fine_relief.bin). The site called Human Rights, Liberation and Reconciliation is shown by
+the Union Buildings, and the Pleistocene sites of modern human behaviour by Sibudu.

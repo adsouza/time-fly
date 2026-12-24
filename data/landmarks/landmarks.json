@@ -184164,6 +184164,999 @@
           ]
         }
       ]
+    },
+    {
+      "id": "mapungubwe-hill",
+      "outside_city": true,
+      "rank": 1648,
+      "group": "mapungubwe-hill",
+      "name": "Mapungubwe Hill",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -22.21148,
+        29.38813
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          320,
+          228
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -22.21148,
+          29.38813
+        ],
+        "rect": [
+          320,
+          230
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the hill and the ground at its foot"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1220,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mapungubwe-hill",
+            "phase": "town"
+          },
+          "caption": "the king lives up there and hardly anyone gets to see him. I just flew up and looked",
+          "top_m": 37.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mapungubwe (the capital moved to the hill about 1220; left about 1300; found again in 1933)",
+            "https://www.worldhistory.org/Mapungubwe (30 m high; the king's houses and stone walls on top; huts of mud and straw below)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the houses' number and places; the climb's place; the hill's exact shape"
+          ]
+        },
+        {
+          "from": 1300,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "mapungubwe-hill",
+            "phase": "left"
+          },
+          "caption": "everyone moved out and left a gold rhino behind. It fits in one hand",
+          "top_m": 32.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mapungubwe (the capital moved to the hill about 1220; left about 1300; found again in 1933)",
+            "https://www.worldhistory.org/Mapungubwe (30 m high; the king's houses and stone walls on top; huts of mud and straw below)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: which walls stood; the hill's exact shape"
+          ]
+        },
+        {
+          "from": 2004,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mapungubwe-hill",
+            "phase": "now"
+          },
+          "caption": "there's a wooden stair now. A long way up, if you've only got legs",
+          "top_m": 32.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mapungubwe (the capital moved to the hill about 1220; left about 1300; found again in 1933)",
+            "https://whc.unesco.org/en/list/1099",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the stair's place; which walls stand; the hill's exact shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "khami-hill-complex",
+      "outside_city": true,
+      "rank": 1649,
+      "group": "khami-hill-complex",
+      "name": "Khami Hill Complex",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -20.1462,
+        28.3766
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          110,
+          94
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 35
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -20.1462,
+          28.3766
+        ],
+        "rect": [
+          116,
+          100
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the hill of ruins"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1450,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "khami-hill-complex",
+            "phase": "built"
+          },
+          "caption": "walls like knitting: checks, then a stripe, then more checks. The king's at the top",
+          "top_m": 19.0,
+          "sources": [
+            "https://www.zimfieldguide.com/node/53 (the hill's platforms one over another; the passage; the cross set in cement in 1938)",
+            "https://en.wikipedia.org/wiki/Khami (from about 1450 to 1683; walls with checks and cords)",
+            "https://whc.unesco.org/en/list/365",
+            "Builder's estimates: the plan; the platforms' number and heights; the houses; the exact hill"
+          ]
+        },
+        {
+          "from": 1683,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "khami-hill-complex",
+            "phase": "left"
+          },
+          "caption": "the straw roofs burnt. The stone knitting didn't",
+          "top_m": 13.4,
+          "sources": [
+            "https://www.zimfieldguide.com/node/53 (the hill's platforms one over another; the passage; the cross set in cement in 1938)",
+            "https://en.wikipedia.org/wiki/Khami (from about 1450 to 1683; walls with checks and cords)",
+            "Builder's estimates: the plan; how much of each wall stands; the exact hill"
+          ]
+        },
+        {
+          "from": 1938,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "khami-hill-complex",
+            "phase": "now"
+          },
+          "caption": "somebody laid a stone cross flat on a rock. Lizards lie on it",
+          "top_m": 13.4,
+          "sources": [
+            "https://www.zimfieldguide.com/node/53 (the hill's platforms one over another; the passage; the cross set in cement in 1938)",
+            "https://whc.unesco.org/en/list/365",
+            "Builder's estimates: the plan; how much of each wall stands; the cross's place; the exact hill"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nswatugi-cave",
+      "outside_city": true,
+      "rank": 1650,
+      "group": "nswatugi-cave",
+      "name": "Nswatugi Cave",
+      "category": "rock art",
+      "anchor": [
+        -20.53562,
+        28.47496
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          70,
+          70
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -20.53562,
+          28.47496
+        ],
+        "rect": [
+          80,
+          80
+        ],
+        "yaw_deg": 0,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the bare hill round the cave"
+        ]
+      },
+      "stages": [
+        {
+          "from": -6000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nswatugi-cave",
+            "phase": "fresh"
+          },
+          "caption": "two giraffes with shading, like someone knew where the sun was. And hunters having a nap",
+          "top_m": 23.7,
+          "sources": [
+            "https://www.zimfieldguide.com/node/48 (5.5 m wide at the mouth and 14 m deep; two shaded giraffes, six kudu, hunters asleep; dug in 1932 or 1933)",
+            "https://whc.unesco.org/en/list/306",
+            "Builder's estimates: the year; which way the cave looks; the hill's shape; each figure"
+          ]
+        },
+        {
+          "from": 1932,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nswatugi-cave",
+            "phase": "worn"
+          },
+          "caption": "still here! The giraffes haven't moved at all",
+          "top_m": 23.7,
+          "sources": [
+            "https://www.zimfieldguide.com/node/48 (5.5 m wide at the mouth and 14 m deep; two shaded giraffes, six kudu, hunters asleep; dug in 1932 or 1933)",
+            "https://whc.unesco.org/en/list/306",
+            "Builder's estimates: which way the cave looks; the hill's shape; each figure"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tsodilo-hills",
+      "outside_city": true,
+      "rank": 1651,
+      "group": "tsodilo-hills",
+      "name": "Tsodilo Hills",
+      "category": "rock art",
+      "anchor": [
+        -18.760469,
+        21.74056
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          82,
+          70
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -18.760469,
+          21.74056
+        ],
+        "rect": [
+          90,
+          80
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the foot of the cliff"
+        ]
+      },
+      "stages": [
+        {
+          "from": 900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tsodilo-hills",
+            "phase": "fresh"
+          },
+          "caption": "red cows with horns, high up on the rock. How did they reach? I didn't have to",
+          "top_m": 40.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tsodilo (more than 4,500 paintings; the panel named after Laurens van der Post, who wrote of the hills in 1958)",
+            "https://whc.unesco.org/en/list/1021",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the cliff's shape; each figure"
+          ]
+        },
+        {
+          "from": 1955,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tsodilo-hills",
+            "phase": "worn"
+          },
+          "caption": "a man came with a film camera and it kept breaking, so he wrote the hill a letter to say sorry",
+          "top_m": 40.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tsodilo (more than 4,500 paintings; the panel named after Laurens van der Post, who wrote of the hills in 1958)",
+            "https://malcolmsanomalies.blogspot.com/2012/10/the-taboos-of-tsodilo.html (Laurens van der Post's cameras failed there in 1955, and he buried a letter to say sorry)",
+            "https://whc.unesco.org/en/list/1021",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the cliff's shape; each figure"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chentcherere-shelter",
+      "outside_city": true,
+      "rank": 1652,
+      "group": "chentcherere-shelter",
+      "name": "Chentcherere Rock Shelter",
+      "category": "rock art",
+      "anchor": [
+        -14.29,
+        34.28
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          50,
+          42
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -14.29,
+          34.28
+        ],
+        "rect": [
+          60,
+          52
+        ],
+        "yaw_deg": 0,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the ground before the shelter"
+        ]
+      },
+      "stages": [
+        {
+          "from": -500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chentcherere-shelter",
+            "phase": "begun"
+          },
+          "caption": "red ladders that don't go anywhere, and rings in rings",
+          "top_m": 15.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chongoni_Rock_Art_Area (127 shelters; red signs by the BaTwa, then white figures by the Chewa; five open since 1969)",
+            "https://whc.unesco.org/en/list/476",
+            "Builder's estimates: the year; the exact place; the shelter's shape; each figure"
+          ]
+        },
+        {
+          "from": 1450,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chentcherere-shelter",
+            "phase": "fresh"
+          },
+          "caption": "now there are fat white creatures all over the ladders. The women paint them for the girls",
+          "top_m": 15.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chongoni_Rock_Art_Area (127 shelters; red signs by the BaTwa, then white figures by the Chewa; five open since 1969)",
+            "https://whc.unesco.org/en/list/476",
+            "Builder's estimates: the year; the exact place; the shelter's shape; each figure"
+          ]
+        },
+        {
+          "from": 1969,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chentcherere-shelter",
+            "phase": "worn"
+          },
+          "caption": "the white ones are flaking a bit. The red ones underneath are winning",
+          "top_m": 15.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chongoni_Rock_Art_Area (127 shelters; red signs by the BaTwa, then white figures by the Chewa; five open since 1969)",
+            "https://whc.unesco.org/en/list/476",
+            "Builder's estimates: the exact place; the shelter's shape; each figure"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kulumbimbi",
+      "outside_city": true,
+      "rank": 1653,
+      "group": "kulumbimbi",
+      "name": "Kulumbimbi, Mbanza Kongo",
+      "category": "Religious buildings",
+      "anchor": [
+        -6.264646,
+        14.245634
+      ],
+      "yaw_deg": 174.8,
+      "footprint": {
+        "rect": [
+          36,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -6.264646,
+          14.245634
+        ],
+        "rect": [
+          44,
+          56
+        ],
+        "yaw_deg": 174.8,
+        "sources": [
+          "Builder's estimate: the lawn round the walls"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1549,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kulumbimbi",
+            "phase": "church"
+          },
+          "caption": "they say angels built it in one night. That's fast. I'd have needed at least two",
+          "top_m": 16.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cathedral_of_the_Holy_Saviour_of_Congo (begun in 1491; burnt by 1570 and built again; a cathedral from 1596; in ruins from 1678)",
+            "https://engrxiv.org/preprint/download/3363 (31 m by 15 m in a drawing of 1711; the choir is about 7 m by 6 m)",
+            "https://whc.unesco.org/en/list/1511",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the front, the roof and every height"
+          ]
+        },
+        {
+          "from": 1678,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "kulumbimbi",
+            "phase": "lost"
+          },
+          "caption": "the soldiers left and the grass came in. Trees sit where the people sat",
+          "top_m": 8.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cathedral_of_the_Holy_Saviour_of_Congo (begun in 1491; burnt by 1570 and built again; a cathedral from 1596; in ruins from 1678)",
+            "https://engrxiv.org/preprint/download/3363 (31 m by 15 m in a drawing of 1711; the choir is about 7 m by 6 m)",
+            "Builder's estimates: how much stood; the trees"
+          ]
+        },
+        {
+          "from": 1992,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kulumbimbi",
+            "phase": "now"
+          },
+          "caption": "one big arch is left, for walking through. Or flying, if you can",
+          "top_m": 6.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cathedral_of_the_Holy_Saviour_of_Congo (begun in 1491; burnt by 1570 and built again; a cathedral from 1596; in ruins from 1678)",
+            "https://engrxiv.org/preprint/download/3363 (31 m by 15 m in a drawing of 1711; the choir is about 7 m by 6 m)",
+            "https://whc.unesco.org/en/list/1511",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: how much of each wall stands; every height; the lawn"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "robben-island-prison",
+      "outside_city": true,
+      "rank": 1654,
+      "group": "robben-island-prison",
+      "name": "Robben Island Prison",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        -33.800331,
+        18.371867
+      ],
+      "yaw_deg": 58.4,
+      "footprint": {
+        "rect": [
+          266,
+          186
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 13,
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -33.800331,
+          18.371867
+        ],
+        "rect": [
+          270,
+          190
+        ],
+        "yaw_deg": 58.4,
+        "sources": [
+          "Builder's estimate: the ground inside the outer fence"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1964,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "robben-island-prison",
+            "phase": "built"
+          },
+          "caption": "the men in here cut this stone themselves. I can get in and out. They can't",
+          "top_m": 9.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Robben_Island (the prison closed in 1991 and is a museum)",
+            "https://sahris.sahra.org.za/sites/default/files/heritagereports/2013-11-05%20RIM%20MSP%20A%20sect%20final.pdf (walls of the island's blue stone; the yards and towers)",
+            "https://whc.unesco.org/en/list/916",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height; the windows; the fences' lines; the towers' places"
+          ]
+        },
+        {
+          "from": 1997,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "robben-island-prison",
+            "phase": "now"
+          },
+          "caption": "the doors are open, and the tomatoes are still growing in the yard",
+          "top_m": 9.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Robben_Island (the prison closed in 1991 and is a museum)",
+            "https://sahris.sahra.org.za/sites/default/files/heritagereports/2013-11-05%20RIM%20MSP%20A%20sect%20final.pdf (walls of the island's blue stone; the yards and towers)",
+            "https://whc.unesco.org/en/list/916",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height; the windows; the fences' lines; the towers' places"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "union-buildings",
+      "outside_city": true,
+      "rank": 1655,
+      "group": "union-buildings",
+      "name": "Union Buildings, Pretoria",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        -25.740647,
+        28.211873
+      ],
+      "yaw_deg": 103.5,
+      "footprint": {
+        "rect": [
+          290,
+          156
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 1386,
+        "shoulder_m": 45
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -25.740647,
+          28.211873
+        ],
+        "rect": [
+          292,
+          158
+        ],
+        "yaw_deg": 103.5,
+        "sources": [
+          "Builder's estimate: the building and its terraces"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1913,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "union-buildings",
+            "phase": "built"
+          },
+          "caption": "so many windows, and one long curved porch. There's an echo in the middle",
+          "top_m": 58.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Union_Buildings (1910 to 1913; 285 m long and 60 m high; two wings of three floors; the statue of Nelson Mandela, 9 m high, of 2013)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height but the whole; the windows; the terraces' lines"
+          ]
+        },
+        {
+          "from": 2013,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "union-buildings",
+            "phase": "now"
+          },
+          "caption": "a man of bronze with his arms wide open. I landed on one hand. He didn't mind",
+          "top_m": 58.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Union_Buildings (1910 to 1913; 285 m long and 60 m high; two wings of three floors; the statue of Nelson Mandela, 9 m high, of 2013)",
+            "https://whc.unesco.org/en/list/1676",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height but the whole; the terraces' lines; the statue stands nearer to the building than the real one"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sterkfontein-caves",
+      "outside_city": true,
+      "rank": 1656,
+      "group": "sterkfontein-caves",
+      "name": "Sterkfontein Caves",
+      "category": "wild landmarks",
+      "anchor": [
+        -26.0165,
+        27.7343
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          96,
+          84
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -26.0165,
+          27.7343
+        ],
+        "rect": [
+          100,
+          90
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the hill over the cave"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1896,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sterkfontein-caves",
+            "phase": "mine"
+          },
+          "caption": "men with ladders are after the white rock. They throw the bones away!",
+          "top_m": 16.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sterkfontein (lime miners from the 1890s; Mrs Ples in 1947; Little Foot from 1994 to 1997)",
+            "Builder's estimates: the cave's shape and size; which way the mouth looks; the ladder"
+          ]
+        },
+        {
+          "from": 1947,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sterkfontein-caves",
+            "phase": "dig"
+          },
+          "caption": "they found a lady called Mrs Ples. She's two and a half million years old at least",
+          "top_m": 16.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sterkfontein (lime miners from the 1890s; Mrs Ples in 1947; Little Foot from 1994 to 1997)",
+            "Builder's estimates: the cave's shape and size; the strings; where each find lay"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sterkfontein-caves",
+            "phase": "now"
+          },
+          "caption": "there's someone very small and very old asleep in the red rock",
+          "top_m": 16.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sterkfontein (lime miners from the 1890s; Mrs Ples in 1947; Little Foot from 1994 to 1997)",
+            "https://whc.unesco.org/en/list/915",
+            "Builder's estimates: the cave's shape and size; the path; where each find lay"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sibudu-cave",
+      "outside_city": true,
+      "rank": 1657,
+      "group": "sibudu-cave",
+      "name": "Sibudu Cave",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -29.52264,
+        31.08589
+      ],
+      "yaw_deg": 160,
+      "footprint": {
+        "rect": [
+          90,
+          74
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -29.52264,
+          31.08589
+        ],
+        "rect": [
+          96,
+          80
+        ],
+        "yaw_deg": 160,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the cliff and the ground before it"
+        ]
+      },
+      "stages": [
+        {
+          "from": -23974,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sibudu-cave",
+            "phase": "empty"
+          },
+          "caption": "nobody home. It smells of very old smoke",
+          "top_m": 34.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sibudu_Cave (a floor 55 m by 18 m in a cliff of sandstone, 10 m over the river; people from about 77,000 to 38,000 years ago and about 1000 BC)",
+            "Builder's estimates: the cliff's shape; the trees"
+          ]
+        },
+        {
+          "from": -1000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sibudu-cave",
+            "phase": "iron"
+          },
+          "caption": "fires and grass beds. Somebody's back!",
+          "top_m": 34.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sibudu_Cave (a floor 55 m by 18 m in a cliff of sandstone, 10 m over the river; people from about 77,000 to 38,000 years ago and about 1000 BC)",
+            "Builder's estimates: the cliff's shape; each fire and bed; the trees"
+          ]
+        },
+        {
+          "from": 1998,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sibudu-cave",
+            "phase": "dig"
+          },
+          "caption": "people with tiny brushes. They found a bed 77,000 years old and nobody has made it",
+          "top_m": 34.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sibudu_Cave (a floor 55 m by 18 m in a cliff of sandstone, 10 m over the river; people from about 77,000 to 38,000 years ago and about 1000 BC)",
+            "https://whc.unesco.org/en/list/1723",
+            "Builder's estimates: the cliff's shape; the pit's place; the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "richtersveld-camp",
+      "outside_city": true,
+      "rank": 1658,
+      "group": "richtersveld-camp",
+      "name": "Nama Camp, Richtersveld",
+      "category": "Vernacular architecture",
+      "anchor": [
+        -28.44,
+        16.99
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          54,
+          44
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -28.44,
+          16.99
+        ],
+        "rect": [
+          64,
+          56
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the ground of the camp"
+        ]
+      },
+      "stages": [
+        {
+          "from": 500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "richtersveld-camp",
+            "phase": "first"
+          },
+          "caption": "houses made of mats. You can roll one up and put it on an ox",
+          "top_m": 5.1,
+          "sources": [
+            "https://southafrica.co.za/haru-oms-in-the-richtersveld.html (bent branches under mats sewn from reeds)",
+            "https://whc.unesco.org/en/list/1265",
+            "Builder's estimates: the year; the place; the camp's plan"
+          ]
+        },
+        {
+          "from": 2007,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "richtersveld-camp",
+            "phase": "now"
+          },
+          "caption": "the goats go home by themselves. The houses still smell of reeds",
+          "top_m": 5.1,
+          "sources": [
+            "https://southafrica.co.za/haru-oms-in-the-richtersveld.html (bent branches under mats sewn from reeds)",
+            "https://whc.unesco.org/en/list/1265",
+            "Builder's estimates: the place; the camp's plan; the patches on the mats"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "khomani-camp",
+      "outside_city": true,
+      "rank": 1659,
+      "group": "khomani-camp",
+      "name": "Khomani San Camp, Kalahari",
+      "category": "Vernacular architecture",
+      "anchor": [
+        -26.42,
+        20.56
+      ],
+      "yaw_deg": 130,
+      "footprint": {
+        "rect": [
+          92,
+          90
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -26.42,
+          20.56
+        ],
+        "rect": [
+          96,
+          94
+        ],
+        "yaw_deg": 130,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the hollow between the dunes"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "khomani-camp",
+            "phase": "camp"
+          },
+          "caption": "half a house each, all looking at the fire. The birds in the tree have built a bigger one",
+          "top_m": 9.0,
+          "sources": [
+            "https://whc.unesco.org/en/list/1545 (the ǂKhomani San's land of dunes, and the Imbewu bush school)",
+            "Builder's estimates: the year; the place; the dunes' shape; the camp's plan"
+          ]
+        },
+        {
+          "from": 2017,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "khomani-camp",
+            "phase": "now"
+          },
+          "caption": "the old people show the young ones what each footprint says. Mine doesn't say much",
+          "top_m": 9.0,
+          "sources": [
+            "https://whc.unesco.org/en/list/1545 (the ǂKhomani San's land of dunes, and the Imbewu bush school)",
+            "Builder's estimates: the place; the dunes' shape; the camp's plan"
+          ]
+        }
+      ]
     }
   ]
 }

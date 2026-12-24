@@ -693,3 +693,15 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1645 | Royal City of Ambohimanga, -18.76045, 47.5623 | From 1820 a tall black house with crossed horns inside a wooden fence. From 1857 a stone wall. From 1900 two pavilions with glass windows. Today four small tomb houses too. |
 | 1646 | Aapravasi Ghat, -20.1586, 57.503 | From 1857 sheds by the quay. From 1900 a stone gateway and steps. From 1950 ruins. Today the steps again, and a white roof over the old floors. |
 | 1647 | Le Morne and the Slave Route Monument, -20.4523, 57.3143 | Only today: stone sculptures in a ring near the beach, with the great square mountain behind them. |
+| 1648 | Mapungubwe Hill, -22.21148, 29.38813 | From 1220 a flat-topped hill with round straw houses on top and more below. From 1350 only low walls. Today a wooden stair on the side. |
+| 1649 | Khami Hill Complex, -20.1462, 28.3766 | From 1450 three stone platforms one over another, with checks and stripes in the walls and straw houses on top. From 1728 broken walls. From 1950 a stone cross lying on a rock. |
+| 1650 | Nswatugi Cave, -20.53562, 28.47496 | From 5000 BCE or so a round hollow in a grey hill, with two big shaded giraffes and a row of kudu on the back wall. From 1950 the same, paler. |
+| 1651 | Tsodilo Hills, -18.760469, 21.74056 | From 940 a tall reddish cliff with red cattle, a rhino and a giraffe high on it. From 1974 the same, paler. |
+| 1652 | Chentcherere Rock Shelter, -14.29, 34.28 | From 390 BCE or so red ladders and rings under a leaning rock. From 1450 fat white creatures over them. From 1974 both, worn. |
+| 1653 | Kulumbimbi, Mbanza Kongo, -6.264646, 14.245634 | From 1600 a white church with a straw roof. From 1728 broken walls with trees. Today a tidy ruin with one big arch, on a lawn. |
+| 1654 | Robben Island Prison, -33.800331, 18.371867 | From 1974 low grey stone blocks round yards, with fences and towers, on a flat island. Today a small garden in a yard as well. |
+| 1655 | Union Buildings, Pretoria, -25.740647, 28.211873 | From 1929 a long curved building with two domed towers, over steep terraces. Today a bronze man with open arms in front. |
+| 1656 | Sterkfontein Caves, -26.0165, 27.7343 | From 1900 a hole in a hill with ladders. From 1950 strings in squares. Today a path with rails, and a lit patch of red rock. |
+| 1657 | Sibudu Cave, -29.52264, 31.08589 | Before 1000 BCE an empty hollow in a cliff over a river. Then fires and grass beds. Today a dug pit with sandbags. |
+| 1658 | Nama Camp, Richtersveld, -28.44, 16.99 | From 520 round huts of reed mats and a thorn pen. Today a few of them with patches of cloth. |
+| 1659 | Khomani San Camp, Kalahari, -26.42, 20.56 | From 1026 half-round grass shelters by a fire, on red sand, with a huge birds' nest in a tree. Today the same camp with newer things. |

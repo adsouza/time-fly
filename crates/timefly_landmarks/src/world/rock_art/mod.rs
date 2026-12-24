@@ -32,6 +32,7 @@ mod pintado;
 mod pinturas;
 mod pusharo;
 mod rock;
+mod southern;
 mod tamgaly;
 #[cfg(test)]
 mod tests;
@@ -66,7 +67,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "twyfelfontein" => twyfel::lion_man(s),
         "uan-muhuggiag" => acacus::uan_muhuggiag(s),
         "vitlycke-carvings" => engraved::vitlycke(s),
-        _ => return arabian::build(s, id),
+        _ => return arabian::build(s, id).or_else(|| southern::build(s, id)),
     }
     Some(())
 }

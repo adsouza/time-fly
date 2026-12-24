@@ -122,7 +122,13 @@ fn herd(s: &mut Site, wall: &Wall, which: std::ops::Range<usize>, inks: [Colour;
 }
 
 /// An eland in rust shading into cream: white neck, belly and legs, a dark line down its back.
-fn eland(s: &mut Site, wall: &Wall, at: Pose, dying: bool, [rust, cream, dark]: [Colour; 3]) {
+pub(super) fn eland(
+    s: &mut Site,
+    wall: &Wall,
+    at: Pose,
+    dying: bool,
+    [rust, cream, dark]: [Colour; 3],
+) {
     let (neck, legs) = if dying {
         (&HEAD_DOWN, &LEGS_CROSSED)
     } else {

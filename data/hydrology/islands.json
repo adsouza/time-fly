@@ -282,6 +282,12 @@
       "name": "Port Louis's harbour, with the quay of Aapravasi Ghat",
       "bbox": [57.46, -20.19, 57.53, -20.12],
       "cell_arcsec": 2
+    },
+    {
+      "id": "robben-island",
+      "name": "Robben Island, in Table Bay",
+      "bbox": [18.33, -33.84, 18.41, -33.77],
+      "cell_arcsec": 2
     }
   ]
 }

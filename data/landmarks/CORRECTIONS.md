@@ -2562,3 +2562,60 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The sculptures' shapes and number are guesses.
 * Nobody has found the runaways' camps on the top, so none is drawn.
+
+### Mapungubwe Hill (rank 1648)
+
+* The model brings the hill with it, because the game's ground is flat there. Its shape is simpler than the real one.
+
+### Khami Hill Complex (rank 1649)
+
+* The hill's exact place is a guess: the knoll north of the museum. The platforms are simpler than the real ones.
+* The site's other ruins aren't modelled.
+
+### Nswatugi Cave (rank 1650)
+
+* The mouth is wider than the real one, so that the fly can see the wall. The figures are in the style of Nswatugi's, not copies.
+* The year of the paintings isn't known. The game says 6000 BCE. The hills' other shelters aren't modelled.
+
+### Tsodilo Hills (rank 1651)
+
+* One painted cliff stands for more than 4,500 paintings. The figures are in their style, not copies.
+* The year of the paintings is a guess: 900.
+
+### Chentcherere Rock Shelter (rank 1652)
+
+* The place is only near the real one, and the shelter's shape is a guess. The years of both sets of paintings are guesses.
+* The site's other shelters aren't modelled.
+
+### Kulumbimbi (rank 1653)
+
+* Nobody knows what the front and roof looked like. The church is as long and wide as in a drawing of 1711.
+* The town's other places aren't modelled.
+
+### Robben Island Prison (rank 1654)
+
+* The blocks follow the map's outlines, simplified. The heights, windows and fences are guesses.
+* The island's lighthouse, village and quarries aren't modelled.
+
+### Union Buildings (rank 1655)
+
+* The statue stands nearer to the building than the real one. The terraces are simpler.
+
+### Sterkfontein Caves (rank 1656)
+
+* One open chamber stands for miles of passages. The site's other caves aren't modelled.
+* Mrs Ples and Little Foot are only strings and a lit patch of red rock.
+
+### Sibudu Cave (rank 1657)
+
+* People slept here long before the game's oldest date, so the game starts with an empty cave.
+* The site's other caves (Diepkloof and Pinnacle Point) aren't modelled.
+
+### Richtersveld camp (rank 1658)
+
+* Nama camps move, so the place is a guess, near Kuboes.
+
+### Khomani San camp (rank 1659)
+
+* The people write their name ǂKhomani. The game's lettering has no ǂ, so the name on the map leaves it out.
+* Camps move, so the place is a guess, in the dunes in the south of the park.

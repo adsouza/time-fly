@@ -29614,17 +29614,197 @@
         "fitted": 1,
         "wings": 8
       }
+    },
+    "model-mapungubwe": {
+      "first_pack": 4413,
+      "packs": 1,
+      "buildings": 205,
+      "heights": {
+        "reported": 1,
+        "floors": 0,
+        "open_buildings_2023": 204,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-khami": {
+      "first_pack": 4414,
+      "packs": 1,
+      "buildings": 255,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 252,
+        "ghsl_2018": 3,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-maleme": {
+      "first_pack": 4415,
+      "packs": 1,
+      "buildings": 390,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 378,
+        "ghsl_2018": 7,
+        "default": 5
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-tsodilo": {
+      "first_pack": 4416,
+      "packs": 1,
+      "buildings": 47,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 46,
+        "ghsl_2018": 1,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-chongoni": {
+      "first_pack": 4417,
+      "packs": 1,
+      "buildings": 3970,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 3966,
+        "ghsl_2018": 4,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-mbanza-kongo": {
+      "first_pack": 4418,
+      "packs": 1,
+      "buildings": 14048,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 14039,
+        "ghsl_2018": 8,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-sterkfontein": {
+      "first_pack": 4419,
+      "packs": 1,
+      "buildings": 4115,
+      "heights": {
+        "reported": 2,
+        "floors": 0,
+        "open_buildings_2023": 4065,
+        "ghsl_2018": 52,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 44,
+        "conflicts": 5,
+        "fitted": 4,
+        "wings": 9
+      }
+    },
+    "model-sibudu": {
+      "first_pack": 4420,
+      "packs": 1,
+      "buildings": 10267,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 10259,
+        "ghsl_2018": 16,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 16,
+        "conflicts": 4,
+        "fitted": 3,
+        "wings": 12
+      }
+    },
+    "model-richtersveld": {
+      "first_pack": 4421,
+      "packs": 1,
+      "buildings": 325,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 325,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-twee-rivieren": {
+      "first_pack": 4422,
+      "packs": 1,
+      "buildings": 1,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 1,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 56708292,
-  "records": 57655078,
-  "bytes": 498523873,
+  "buildings": 56741915,
+  "records": 57688715,
+  "bytes": 498810899,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 320395,
-    "conflicts": 116619,
-    "fitted": 88341,
-    "wings": 412219
+    "large": 320460,
+    "conflicts": 116628,
+    "fitted": 88348,
+    "wings": 412240
   }
 }
