@@ -66,6 +66,7 @@
     {"id": "nuuk", "name": "Nuuk peninsula, Nuussuaq and Malenebugten", "bbox": [-51.85, 64.12, -51.58, 64.24], "widen_channels": false},
     {"id": "zanzibar", "name": "Zanzibar's Stone Town and its harbour", "bbox": [39.16, -6.21, 39.24, -6.11], "widen_channels": false},
     {"id": "miyajima", "name": "Miyajima and the strait before its shrine", "bbox": [132.2, 34.21, 132.42, 34.36], "widen_channels": false, "named_seas": false},
-    {"id": "bay-of-kotor", "name": "Bay of Kotor from the open sea to the town", "bbox": [18.47, 42.36, 18.8, 42.535], "widen_channels": false}
+    {"id": "bay-of-kotor", "name": "Bay of Kotor from the open sea to the town", "bbox": [18.47, 42.36, 18.8, 42.535], "widen_channels": false},
+    {"id": "le-havre", "name": "Le Havre and the mouth of the Seine", "bbox": [0.02, 49.45, 0.22, 49.54], "widen_channels": false}
   ]
 }

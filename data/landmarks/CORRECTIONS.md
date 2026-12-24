@@ -2670,3 +2670,57 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The windows and most of the heights are guesses. How much the walls were raised in the 19th century is a guess.
 * The bishops' palace isn't modelled.
+
+### Fontainebleau Palace (rank 1670)
+
+* The windows' number and shapes and most of the heights are guesses.
+* Only the White Horse Court is modelled, not the courts and gardens behind it. The older wings round the court are guesses.
+
+### Place Stanislas, Nancy (rank 1671)
+
+* The windows' number and shapes and most of the heights are guesses.
+* The arch and the two smaller squares aren't modelled. The statues' shapes are guesses.
+
+### Caesar's Tower, Provins (rank 1672)
+
+* The year 1180 and the heights are guesses. The bells came in 1689, but the game has no other look for them.
+* The town's walls and cellars aren't modelled.
+
+### Saint Joseph's Church, Le Havre (rank 1673)
+
+* The order and number of the coloured panes are guesses. The blocks round it come from the survey.
+
+### Place de la Bourse, Bordeaux (rank 1674)
+
+* The windows' number and shapes and most of the heights are guesses.
+* The water mirror is plain water: it doesn't show the houses upside down. It lies nearer to the square than the real one.
+
+### Monolithic Church, Saint-Émilion (rank 1675)
+
+* The pillars, the houses on the cliff and the years 1480 and 1994 are guesses.
+* The vineyards round the town aren't modelled.
+
+### Hotel Negresco, Nice (rank 1676)
+
+* The windows' number and shapes and most of the heights are guesses.
+* One hotel stands for the whole winter resort.
+
+### Château du Clos de Vougeot (rank 1677)
+
+* The windows' number and shapes and most of the heights are guesses.
+* One house stands for more than a thousand vineyards. The year 1160 is a guess.
+
+### Pommery Chalk Cellars, Reims (rank 1678)
+
+* Eight pits stand for 120, and their places are guesses. The Romans went down through a hole in the top. The game has a stair from the start, so that the fly can go in.
+* The years 120 and 420 are guesses.
+
+### Royal Saltworks, Arc-et-Senans (rank 1679)
+
+* The windows' number and shapes and most of the heights are guesses.
+* Which roofs were gone in 1926 is a guess. The salt works at Salins aren't modelled.
+
+### Fonserannes Locks, Canal du Midi (rank 1680)
+
+* The gates, the boats and the height of the water in each lock are guesses. All the locks are drawn full.
+* The water slope beside the locks and the rest of the canal aren't modelled.

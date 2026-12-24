@@ -6,9 +6,11 @@ use super::greek::order::spread;
 use super::*;
 
 mod albi;
+pub(super) mod cellar;
 mod church;
 mod fronts;
 mod gothic;
+mod palaces;
 mod romanesque;
 
 use church::{Church, Look};
@@ -25,7 +27,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "fontenay-abbey" => romanesque::fontenay(s),
         "saint-savin-abbey" => romanesque::savin(s),
         "conques-sainte-foy" => romanesque::conques(s),
-        _ => return None,
+        _ => return palaces::build(s, id),
     }
     s.m.one_finish_a_colour();
     Some(())

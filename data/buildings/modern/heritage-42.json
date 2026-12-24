@@ -1,0 +1,110 @@
+[
+  {
+    "id": "fontainebleau",
+    "center": [
+      48.40198416295697,
+      2.69837039482586
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "fontainebleau-palace"
+    ]
+  },
+  {
+    "id": "nancy",
+    "center": [
+      48.693758,
+      6.183133968426783
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "place-stanislas"
+    ]
+  },
+  {
+    "id": "provins",
+    "center": [
+      48.561378,
+      3.290116
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "provins-tour-cesar"
+    ]
+  },
+  {
+    "id": "le-havre",
+    "center": [
+      49.490976,
+      0.101231
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "saint-joseph-le-havre"
+    ]
+  },
+  {
+    "id": "bordeaux",
+    "center": [
+      44.84151853500607,
+      -0.5698610448896779
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "place-de-la-bourse"
+    ]
+  },
+  {
+    "id": "saint-emilion",
+    "center": [
+      44.893263,
+      -0.156297
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "saint-emilion-monolithic-church"
+    ]
+  },
+  {
+    "id": "vougeot",
+    "center": [
+      47.174802,
+      4.955114
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "clos-de-vougeot"
+    ]
+  },
+  {
+    "id": "arc-et-senans",
+    "center": [
+      47.032875,
+      5.777804
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "arc-et-senans-saltworks"
+    ]
+  },
+  {
+    "id": "fonserannes",
+    "center": [
+      43.330685,
+      3.199895
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "fonserannes-locks"
+    ]
+  }
+]

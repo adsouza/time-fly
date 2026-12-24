@@ -177,6 +177,13 @@ fn the_meintjieskop_box_raises_the_ridge_behind_the_union_buildings() {
     assert!(ridge > 20.0, "Meintjieskop: {ridge} m");
 }
 
+#[test]
+fn the_fonserannes_box_gives_the_locks_their_slope() {
+    let r = shipped();
+    let [top, foot] = [(43.3300, 3.1983), (43.3313, 3.2015)].map(|(a, o)| r.residual_m(a, o));
+    assert!(top - foot > 4.0, "Fonserannes: {top} m, {foot} m");
+}
+
 /// Boxes for a spur or a cliff in low country, where the coarse ground is out by less.
 const LOW_HILLS: [&str; 8] = [
     "derbent",
@@ -194,7 +201,7 @@ const LOW_HILLS: [&str; 8] = [
 #[test]
 fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
     let r = shipped();
-    assert_eq!(r.boxes.len(), 35);
+    assert_eq!(r.boxes.len(), 36);
     for b in &r.boxes {
         let deepest = b.resid().iter().copied().min().unwrap_or(0);
         let least = if LOW_HILLS.contains(&b.id.as_str()) {
@@ -205,8 +212,10 @@ fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
         // A box may instead put back a ridge that the coarse ground smooths away.
         let highest = b.resid().iter().copied().max().unwrap_or(0);
         let ridge = b.id == "meintjieskop" && highest > 150;
+        // Or a gentle slope that eight locks stand on, where a few metres count.
+        let slope = b.id == "fonserannes" && highest > 30;
         assert!(
-            deepest < least || ridge,
+            deepest < least || ridge || slope,
             "{}: deepest {deepest} m, highest {highest} m",
             b.id
         );
