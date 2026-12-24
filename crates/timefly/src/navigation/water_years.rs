@@ -8,19 +8,19 @@ use timefly_core::flight::dive::Water;
 use timefly_core::flight::years_here::YearsHere;
 use timefly_core::geo::RenderDir;
 use timefly_core::hydrology::open_sea::{SeaMap, shipped_sea};
-use timefly_core::hydrology::same_water::{Body, SameWater, covered_stops, shipped_same_water};
+use timefly_core::hydrology::same_water::{
+    Body, HOLDS_NYMPH_M, SameWater, covered_stops, deep_width_m, shipped_same_water,
+};
 use timefly_core::landmarks::canals::{holds_water, reach_at};
 use timefly_core::region::grid::RegionSpec;
 
-use crate::application::dive::DiveState;
+use crate::application::dive::{DiveState, WaterHere};
 use crate::application::view::{Canals, DrawnRegion, OpenYears};
 use crate::fly_camera::FlyState;
 
-// The tables hold the waters that are deep enough to dive in.
-const _: () = assert!(
-    timefly_core::hydrology::same_water::HOLDS_NYMPH_M
-        == timefly_core::flight::dive::DIVE_MIN_DEPTH_M
-);
+// The tables hold the rivers that are this deep, with room all round the nymph. It dives into
+// smaller ones too ([`in_no_table`]).
+const _: () = assert!(HOLDS_NYMPH_M == timefly_core::flight::dive::ROOMY_DEPTH_M);
 
 /// The water is looked up afresh once the nymph has swum this far (m).
 const READ_EVERY_M: f64 = 400.0;
@@ -52,6 +52,15 @@ pub(super) struct ReadFor {
     reach: Option<String>,
     /// Whether it is in a park's pool.
     pool: bool,
+    /// Whether it is in a river too small for the tables.
+    small: bool,
+}
+
+/// Whether the nymph's `water` is a river that carries too little for the tables of where each
+/// river is at other times: the nearest river they hold is then another one.
+fn in_no_table(water: &WaterHere) -> bool {
+    matches!(water.kind, Water::River { half_width_m }
+        if 2.0 * half_width_m < deep_width_m() && water.bed_depth_m < HOLDS_NYMPH_M)
 }
 
 /// Reads which years are open to the nymph from the water it is in; every one in the air.
@@ -83,9 +92,11 @@ pub(super) fn read_years(
         kind: std::mem::discriminant(&water.kind),
         reach: reach_at(pieces, at).map(str::to_owned),
         pool: pool.is_some(),
+        small: in_no_table(&water),
     };
     let known = last.as_ref().is_some_and(|l| {
-        (l.spec, l.kind, &l.reach, l.pool) == (now.spec, now.kind, &now.reach, now.pool)
+        (l.spec, l.kind, &l.reach, (l.pool, l.small))
+            == (now.spec, now.kind, &now.reach, (now.pool, now.small))
             && l.at.distance(at) < READ_EVERY_M
     });
     if known {
@@ -101,6 +112,7 @@ pub(super) fn read_years(
         (None, Water::Lake) if let Some(pool) = pool => {
             YearsHere::only(years_of(here, stop, |to| pool.stands(to)))
         }
+        (None, Water::River { .. }) if now.small => YearsHere::Shut,
         (None, Water::River { .. }) => elsewhen(Body::River),
         (None, Water::Lake) => elsewhen(Body::Lake),
         (None, Water::Canal) => YearsHere::Shut,
@@ -202,5 +214,23 @@ mod tests {
             offered += usize::from(open.open(YearsBp(250.0)));
         }
         assert!(offered > 5, "{offered} canals go back to 1776");
+    }
+
+    /// The tables hold no small river, only its bigger neighbours, which are other rivers.
+    #[test]
+    fn only_a_shallow_and_narrow_river_is_in_no_table() {
+        let water = |kind, depth_m: f64| {
+            let column = Column {
+                bed_m: -depth_m,
+                level_m: 0.0,
+            };
+            in_no_table(&WaterHere::new(column, kind, -0.2))
+        };
+        let river = |half_width_m| Water::River { half_width_m };
+        assert!(water(river(11.0), 0.87));
+        // A deep narrow one, a wide one's edge, and other waters.
+        assert!(!water(river(11.0), 3.0));
+        assert!(!water(river(60.0), 0.6));
+        assert!(!water(Water::Lake, 0.6) && !water(Water::Sea, 0.6));
     }
 }

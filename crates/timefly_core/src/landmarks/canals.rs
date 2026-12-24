@@ -639,8 +639,8 @@ const MOUTH_GAP_M: f64 = 18.0;
 const DREDGE_M: f64 = 80.0;
 /// How finely (m) the shoal ahead of a side canal's end is sounded.
 const DREDGE_STEP_M: f64 = 4.0;
-/// How deep (m) the water is where that bed ends: enough for the nymph to dive in
-/// ([`DIVE_MIN_DEPTH_M`](crate::flight::dive::DIVE_MIN_DEPTH_M)).
+/// How deep (m) the water is where that bed ends: room for the nymph
+/// ([`ROOMY_DEPTH_M`](crate::flight::dive::ROOMY_DEPTH_M)).
 const DREDGE_DEPTH_M: f64 = 1.5;
 /// Water within this (m) of a canal's level is the same water.
 const SAME_LEVEL_M: f64 = 0.3;

@@ -35,13 +35,15 @@ pub struct DiveState {
     pub water: Option<WaterHere>,
     /// How long (s) the nymph has been on its way to another year, behind froth.
     pub travel_s: Option<f64>,
-    /// What keeps the nymph from going the way the player asks.
+    /// What keeps the nymph or the fly from going the way the player asks.
     pub barred: Option<Barred>,
 }
 
-/// What stops the nymph, other than the walls it sees.
+/// What stops the nymph, other than the walls it sees, or keeps the fly from diving.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Barred {
+    /// The water under the fly is too shallow to dive into.
+    Shallow,
     /// A beach or a bank, where it comes up.
     Shore,
     /// A waterfall or a dam.
@@ -91,6 +93,8 @@ pub struct WaterHere {
     pub level_m: f64,
     /// The nymph's depth below it (m).
     pub depth_m: f64,
+    /// Its bed's depth (m).
+    pub bed_depth_m: f64,
     pub murk: Murk,
 }
 
@@ -100,6 +104,7 @@ impl WaterHere {
             kind,
             level_m: column.level_m,
             depth_m: (column.level_m - y_m).max(0.0),
+            bed_depth_m: column.depth_m(),
             murk: murk(kind, column.depth_m()),
         }
     }

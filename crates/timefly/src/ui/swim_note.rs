@@ -1,5 +1,5 @@
-//! Says why the nymph stops where nothing drawn shows it ([`Barred`]), or the player takes it for
-//! the end of the world. The note is the bug shot's toast.
+//! Says why the nymph stops, or the fly doesn't dive, where nothing drawn shows it ([`Barred`]), or
+//! the player takes it for the end of the world or a fault. The note is the bug shot's toast.
 
 use bevy::prelude::*;
 
@@ -15,6 +15,7 @@ const FORGET_AFTER_S: f32 = 2.0;
 pub(super) const fn note(barred: Barred) -> Option<&'static str> {
     match barred {
         Barred::Shore => None,
+        Barred::Shallow => Some("Too shallow to dive here"),
         Barred::Fall => Some("The water level changes here: surface to go on"),
         Barred::Ice => Some("Sea ice ahead: surface to go on"),
     }
