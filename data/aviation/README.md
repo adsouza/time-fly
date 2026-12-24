@@ -269,6 +269,49 @@ through its `round` points at `speed_ms`, `above_m` over the highest ground belo
 There are no landings, masts or sheds, and no lettering on the hulls. A region exists only at a
 slider stop, so the table holds only ships that flew in 1900, 1929, 1950, 1974, 1991 or 2026.
 
+### Gas balloons
+
+`from` and `until` are the years the sources give, not the whole time a place was in use.
+
+* **1857.** Ascents at [Cremorne Gardens](https://www.gutenberg.org/files/43526/43526-h/43526-h.htm),
+  London, from 1845 to 1874; John Steiner from
+  [Erie](https://sova.si.edu/record/NASM.XXXX.0617) on 18 June 1857; Samuel King from
+  [New Haven](https://newenglandaviationhistory.com/tag/new-england-balloon-history/) in August 1857
+  and from [Providence](https://en.wikipedia.org/wiki/Samuel_Archer_King) in 1856-57;
+  [Eugène Godard](https://en.wikipedia.org/wiki/Eug%C3%A8ne_Godard) at Cincinnati and St. Louis on
+  his American tour of 1855-58.
+* **1900.** The races at the
+  [Vincennes annexe](https://stadium.museedusport.fr/stadium/fr/content/les-epreuves-daerostation-des-jeux-olympiques-de-1900)
+  of the Paris Exposition (156 flights by 48 balloons on 15 days); the Aéro-Club de France's park at
+  [Saint-Cloud](https://www.hydroretro.net/etudegh/Georges_Besancon_Perpetuel_sinon_Immortel.pdf)
+  (48 ascents in 1899, 160 in 1901); the
+  [Berlin society's flights](https://en.wikipedia.org/wiki/Berlin_scientific_balloon_flights) from
+  1888; [Strasbourg](https://www.luftfahrt-bibliothek.de/deutsche-luftfahrer-zeitschrift-1900.htm)
+  in autumn 1899, taken to have gone on in 1900; Viktor Silberer's
+  [establishment in Vienna](https://austria-forum.org/af/AustriaWiki/Viktor_Silberer) from 1885 and the
+  [club ground in the Prater](https://www.geschichtewiki.wien.gv.at/%C3%96sterreichischer_Aero-Club)
+  from 1901; the [Crystal Palace](http://www.e7-nowandthen.org/2024/03/aeronauts-in-forest-gate.html).
+* **1929.** Nine balloons in the
+  [Gordon Bennett race](https://www-2025.fai.org/node/24354) from Manion Park, St. Louis, and twelve in
+  the [national race](https://time.com/archive/6662829/aeronautics-floaters/) from Pitt Stadium,
+  Pittsburgh; the Army's school at
+  [Scott Field](https://www.scott.af.mil/News/Features/Display/Article/1179063/scott-history-1917-1930/)
+  and the Navy's at [Lakehurst](https://www.usni.org/magazines/proceedings/1929/april/airship-personnel);
+  seven in the club race at [Bitterfeld](https://ballon-bitterfeld.de/bivfl/doku.php/chronik/1929), and
+  the German final from Nünchritz; an international race from
+  [Berlin-Tempelhof](https://de.wikipedia.org/wiki/Wilhelm_Prehm);
+  [Düsseldorf](https://www.ballon-duesseldorf.de/geschichte/) from its Volksgarten ground, and a
+  contest at Gelsenkirchen.
+
+Estimates: how many are up at once where no number is given above (at Vincennes, 14), the exact
+grounds in every town but Pittsburgh, winds, heights, envelope sizes (1,200 m³ up to 1900 and the
+races' 80,000 cubic feet in 1929) and colours. Races are shown all year.
+
+Not shown: captive balloons (Lowe's at Hoboken in 1857, the armies'), ascents before 1845 or between
+stops, and many towns' single ascents. In Copenhagen both of Victor Granberg's tries of 1857 failed.
+
+### Hot-air balloons
+
 Sources for who flew where and when:
 
 * **1900.** Santos-Dumont flew his No. 4 almost daily at Saint-Cloud that August and September
@@ -304,12 +347,13 @@ Not shown: the Airship Industries Skyships and other advertising blimps of 1991,
 Leigh's of the late 1940s, whose places at those stops are not confirmed; and every airship that
 flew only between stops (the Hindenburg, the ships of the First World War).
 
-## Hot-air balloons
+## Balloons
 
-[balloons.json](balloons.json) lists the places where hot-air balloons fly, and
+[balloons.json](balloons.json) lists the places where balloons fly, and
 `timefly_core::aviation::balloons` reads it. A place shows its balloons in every calendar year in
-which they flew (`from` to `until`; 9999 is still flying). Sport ballooning began with the modern
-propane burner of the 1960s, so they appear at the 1974, 1991 and present stops only.
+which they flew (`from` to `until`; 9999 is still flying). Gas balloons (`Coal`, `Race`) appear at
+the 1857, 1900 and 1929 stops. Hot-air sport ballooning began with the modern propane burner of
+the 1960s, so those (`Sport`, `Ride`) appear at the 1974, 1991 and present stops only.
 
 Each balloon drifts round a box: out on the low wind (`drift_deg`), up, back on the high wind and
 down again, as pilots do over Albuquerque. All stay aloft; there are no launches or landings.
@@ -350,5 +394,5 @@ Estimates: the counts where no number is given above, the exact ground, winds (b
 heights and sizes, the colours, and the first years at Teotihuacán, León and Pamukkale. The burner's
 roar is the fumarole's recording, pitched up.
 
-Not shown: fairs that lasted a few years, most of the world's smaller operators, balloons in special
-shapes, and the hydrogen and coal-gas balloons that flew from 1783 on.
+Not shown: fairs that lasted a few years, most of the world's smaller operators, and balloons in
+special shapes.

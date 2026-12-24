@@ -585,7 +585,7 @@ argv and the query string into one `LaunchArgs`.
 | `WildlifePlugin` | `wildlife` | Land, air and sea animals over the plant tiles and beside the boats, and their coat material. |
 | `AirportsPlugin` | `airports` | Local airfields: strips, aprons and buildings, and aircraft flying the field's schedule. |
 | `AirshipsPlugin` | `airships` | The airships of the year over their home towns, each flying its round by the clock. |
-| `BalloonsPlugin` | `balloons` | The hot-air balloons of the year over the places they flew, each drifting round its box by the clock. |
+| `BalloonsPlugin` | `balloons` | The gas and hot-air balloons of the year over the places they flew, each drifting round its box by the clock. |
 | `LandmarksPlugin` | `landmarks` | The landmarks reaching the region, in their stage, in three tiers by distance, with colliders. |
 | `VolcanoPlugin` | `volcano` | Dated volcanic activity (eruption plumes, fumarole steam, lava lakes, sulfur glow) that follows the region grid across stop changes. |
 | `VoxelRockPlugin` | `voxel` | Streams rock tiles near the camera and meshes each feature off the main thread. |
@@ -882,11 +882,11 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   is a smooth closed curve and a ship's place on it is a function of the clock, so nothing is saved
   when the fly leaves. The shell draws one mesh per type and trim, turns its propellers with the
   aircraft's, and gives the hull short solid stretches the fly bounces off.
-- **Hot-air balloons** (`balloons/`): `timefly_core::aviation::balloons` lays out each site's
-  balloons from the [balloons' table](data/aviation/README.md#hot-air-balloons), far enough apart
-  never to touch, and gives each one's place and whether its burner is lit as functions of the
-  clock. The shell draws one mesh per size and look, and shows the flame, which carries the
-  burner's roar, while it burns.
+- **Balloons** (`balloons/`): `timefly_core::aviation::balloons` lays out each site's
+  balloons from the [balloons' table](data/aviation/README.md#balloons), far enough apart
+  never to touch, and gives each one's place, and whether a hot-air balloon's burner is lit, as
+  functions of the clock. The shell draws one mesh per size and look, and shows the flame, which
+  carries the burner's roar, while it burns. A gas balloon has a net and a trail rope instead.
 - **Volcanoes** (`volcano.rs`): the dated landform is already in the terrain; the shell adds the
   activity of the stop (at most eight plumes per region, plus lava lakes and sulfur glow) and
   swaps it with the grid.

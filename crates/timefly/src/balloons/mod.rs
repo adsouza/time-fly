@@ -1,6 +1,6 @@
-//! Hot-air balloons over the places they flew, in their years
-//! ([`timefly_core::aviation::balloons`]). Each drifts round its box by the clock, its burner
-//! roaring in bursts.
+//! Balloons over the places they flew, in their years
+//! ([`timefly_core::aviation::balloons`]). Each drifts round its box by the clock, a
+//! hot-air balloon's burner roaring in bursts.
 mod model;
 #[cfg(test)]
 mod tests;
@@ -54,8 +54,8 @@ struct Flame;
 struct Aloft {
     balloon: Balloon,
     top_ground_m: f64,
-    /// The balloon and its flame, while drawn.
-    drawn: Option<(Entity, Entity)>,
+    /// The balloon and its flame, if it has one, while drawn.
+    drawn: Option<(Entity, Option<Entity>)>,
 }
 
 #[derive(Default)]
@@ -106,7 +106,7 @@ fn sync(
             ScatterAnchor { local_m: at },
             Transform::from_rotation(Quat::from_rotation_y(a.balloon.yaw(now) as f32)),
         ));
-        if let Ok(mut shown) = flames.get_mut(flame) {
+        if let Some(mut shown) = flame.and_then(|flame| flames.get_mut(flame).ok()) {
             shown.set_if_neq(lit(&a.balloon, now));
         }
     }
@@ -141,25 +141,21 @@ impl Fleet {
             .collect();
     }
 
-    /// A new balloon with its flame and what the fly can hit. Gives the two entities.
+    /// A new balloon with what the fly can hit, and its flame if it has a burner. Gives the
+    /// entities.
     fn launch(
         &mut self,
         balloon: &Balloon,
         commands: &mut Commands,
         meshes: &mut Assets<Mesh>,
         materials: &mut Assets<StandardMaterial>,
-    ) -> (Entity, Entity) {
+    ) -> (Entity, Option<Entity>) {
         let class = balloon.site.class;
-        let look = balloon.look as usize % model::LOOK_COUNT;
+        let look = balloon.look as usize % model::looks(class).len();
         let mesh = self
             .models
             .entry((class, look))
             .or_insert_with(|| meshes.add(model::balloon(class, look)))
-            .clone();
-        let flame = self
-            .flames
-            .entry(class)
-            .or_insert_with(|| meshes.add(model::flame(class)))
             .clone();
         let cloth = self.cloth.get_or_insert_with(|| {
             materials.add(StandardMaterial {
@@ -172,12 +168,6 @@ impl Fleet {
                 ..default()
             })
         });
-        let fire = self.fire.get_or_insert_with(|| {
-            materials.add(StandardMaterial {
-                unlit: true,
-                ..default()
-            })
-        });
         let (envelope, (basket, basket_half)) = model::solids(class);
         let layer = RenderLayers::layer(TERRAIN_LAYER);
         let height = model::Shape::of(class).height();
@@ -186,7 +176,7 @@ impl Fleet {
                 Mesh3d(mesh),
                 MeshMaterial3d(cloth.clone()),
                 layer.clone(),
-                Spottable::flat(Find::balloon(), height),
+                Spottable::flat(Find::balloon(class.is_gas()), height),
                 Body::boxes(envelope),
             ))
             .with_child((
@@ -195,6 +185,20 @@ impl Fleet {
                 Body::boxes([basket_half]),
             ))
             .id();
+        if class.is_gas() {
+            return (ship, None);
+        }
+        let flame = self
+            .flames
+            .entry(class)
+            .or_insert_with(|| meshes.add(model::flame(class)))
+            .clone();
+        let fire = self.fire.get_or_insert_with(|| {
+            materials.add(StandardMaterial {
+                unlit: true,
+                ..default()
+            })
+        });
         let flame = commands
             .spawn((
                 Flame,
@@ -210,6 +214,6 @@ impl Fleet {
                 ChildOf(ship),
             ))
             .id();
-        (ship, flame)
+        (ship, Some(flame))
     }
 }
