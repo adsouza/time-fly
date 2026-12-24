@@ -11,6 +11,9 @@
 //! with naga instead of making a GPU module. The shader defs are the ones each material's
 //! pipelines used in a real run (`fixtures/shader_defs.txt`); the shared libraries (`noise`,
 //! `terrain_cdlod`, ...) are also compiled on their own, with no defs.
+//!
+//! Each variant is also compiled for the web's WebGL2 build, and written as the GLSL ES 3.00 its
+//! driver gets ([`Backend::WebGl2`]).
 
 use std::borrow::Cow;
 use std::cell::RefCell;
@@ -261,19 +264,103 @@ fn app_shader_files() -> Vec<(String, String)> {
     files
 }
 
+/// What a shader is compiled for.
+#[derive(Clone, Copy, PartialEq)]
+enum Backend {
+    /// WebGPU and the native ones.
+    WebGpu,
+    /// The web's fallback (the `webgl` feature).
+    WebGl2,
+}
+
+/// A WebGPU pipeline's `defs` as Bevy gives them to the same pipeline on `backend`, with
+/// `gpu_table::TablePlugin`'s.
+fn defs_on(backend: Backend, mut defs: Vec<ShaderDefVal>) -> Vec<ShaderDefVal> {
+    if backend == Backend::WebGl2 {
+        // They need arrays of bindings.
+        const NOT_THERE: [&str; 3] = [
+            "MULTIPLE_LIGHT_PROBES_IN_ARRAY",
+            "MULTIPLE_LIGHTMAPS_IN_ARRAY",
+            "IRRADIANCE_VOLUMES_ARE_USABLE",
+        ];
+        defs.retain(|def| !matches!(def, ShaderDefVal::Bool(n, _) if NOT_THERE.contains(&&**n)));
+        defs.extend(
+            [
+                "WEBGL2",
+                "NO_ARRAY_TEXTURES_SUPPORT",
+                "NO_CUBE_ARRAY_TEXTURES_SUPPORT",
+                "SIXTEEN_BYTE_ALIGNMENT",
+                timefly::gpu_table::TABLE_TEXTURES,
+            ]
+            .map(ShaderDefVal::from),
+        );
+        // Without storage buffers, the meshes' uniforms come in arrays of what a buffer holds.
+        defs.push(ShaderDefVal::UInt(
+            "PER_OBJECT_BUFFER_BATCH_SIZE".into(),
+            64,
+        ));
+    }
+    defs
+}
+
+/// Writes each entry point of a composed shader as wgpu does for WebGL2, which refuses what GLSL
+/// ES 3.00 doesn't have, and counts the textures it reads: WebGL2 promises 16.
+fn check_glsl(wgsl: &str) -> Result<(), String> {
+    use naga::back::glsl;
+    let module = naga::front::wgsl::parse_str(wgsl).map_err(|e| e.emit_to_string(wgsl))?;
+    let info = naga::valid::Validator::new(
+        naga::valid::ValidationFlags::all(),
+        naga::valid::Capabilities::all(),
+    )
+    .validate(&module)
+    .map_err(|e| e.emit_to_string(wgsl))?;
+    let options = glsl::Options {
+        version: glsl::Version::Embedded {
+            version: 300,
+            is_webgl: true,
+        },
+        writer_flags: glsl::WriterFlags::ADJUST_COORDINATE_SPACE,
+        ..Default::default()
+    };
+    for entry in &module.entry_points {
+        let pipeline = glsl::PipelineOptions {
+            shader_stage: entry.stage,
+            entry_point: entry.name.clone(),
+            multiview: None,
+        };
+        let mut glsl = String::new();
+        let read = glsl::Writer::new(
+            &mut glsl,
+            &module,
+            &info,
+            &options,
+            &pipeline,
+            naga::proc::BoundsCheckPolicies::default(),
+        )
+        .and_then(|mut writer| writer.write())
+        .map_err(|e| format!("{}: {e}", entry.name))?;
+        let textures = read.texture_mapping.len();
+        if textures > 16 {
+            return Err(format!("{}: {textures} textures", entry.name));
+        }
+    }
+    Ok(())
+}
+
 /// Compiles each of `files` (name, source) with Bevy's shaders: its pipeline variants' defs,
 /// and with none (the libraries, and every shader once). Returns each failure.
 fn compile_all(
     bevy: &[(AssetId<Shader>, Shader)],
     files: &[(String, String)],
 ) -> (usize, Vec<String>) {
-    compile_all_collecting(bevy, files, &mut |_, _, _| {})
+    compile_all_collecting(bevy, files, Backend::WebGpu, &mut |_, _, _| {})
 }
 
 /// `compile_all`, handing `collect` each variant's shader file, defs and composed WGSL.
 fn compile_all_collecting(
     bevy: &[(AssetId<Shader>, Shader)],
     files: &[(String, String)],
+    backend: Backend,
     collect: &mut dyn FnMut(&str, &[ShaderDefVal], &str),
 ) -> (usize, Vec<String>) {
     let mut cache: ShaderCache<(), ()> = ShaderCache::new((), validate);
@@ -306,6 +393,7 @@ fn compile_all_collecting(
             runs.push(Vec::new());
         }
         for defs in runs {
+            let defs = defs_on(backend, defs);
             compiled += 1;
             LAST_COMPOSED.with(|c| *c.borrow_mut() = None);
             if let Err(e) = cache.get(pipeline, *id, &defs) {
@@ -346,6 +434,25 @@ fn every_wesl_shader_compiles_and_validates() {
         files.len()
     );
     assert!(failures.is_empty(), "{}", failures.join("\n\n"));
+    assert!(compiled >= 20, "{compiled} compilations");
+}
+
+#[test]
+fn every_wesl_shader_compiles_for_webgl() {
+    let files = app_shader_files();
+    let mut refused = Vec::new();
+    let (compiled, failures) = compile_all_collecting(
+        bevy_shaders(),
+        &files,
+        Backend::WebGl2,
+        &mut |name, defs, wgsl| {
+            if let Err(e) = check_glsl(wgsl) {
+                refused.push(format!("{name} with {} defs: {e}", defs.len()));
+            }
+        },
+    );
+    assert!(failures.is_empty(), "{}", failures.join("\n\n"));
+    assert!(refused.is_empty(), "{}", refused.join("\n\n"));
     assert!(compiled >= 20, "{compiled} compilations");
 }
 
@@ -481,14 +588,19 @@ fn the_plant_shader_has_variant_lines() {
 fn solid_ground_compiles_without_a_discard() {
     let files = app_shader_files();
     let mut discards = Vec::new();
-    let (_, failures) = compile_all_collecting(bevy_shaders(), &files, &mut |name, defs, wgsl| {
-        if name == "ground.wesl" {
-            let solid = defs
-                .iter()
-                .any(|d| matches!(d, ShaderDefVal::Bool(n, true) if n == "SOLID_GROUND"));
-            discards.push((solid, wgsl.contains("discard")));
-        }
-    });
+    let (_, failures) = compile_all_collecting(
+        bevy_shaders(),
+        &files,
+        Backend::WebGpu,
+        &mut |name, defs, wgsl| {
+            if name == "ground.wesl" {
+                let solid = defs
+                    .iter()
+                    .any(|d| matches!(d, ShaderDefVal::Bool(n, true) if n == "SOLID_GROUND"));
+                discards.push((solid, wgsl.contains("discard")));
+            }
+        },
+    );
     assert!(failures.is_empty(), "{}", failures.join("\n\n"));
     discards.sort_unstable();
     assert_eq!(discards, [(false, true), (true, false)]);
@@ -623,15 +735,16 @@ fn dump_composed_wgsl() {
     let files = app_shader_files();
     let mut dumped: Vec<(String, String, Vec<String>)> = Vec::new();
     let mut count_by_shader = std::collections::BTreeMap::<String, usize>::new();
-    let (_, failures) = compile_all_collecting(bevy, &files, &mut |name, defs, wgsl| {
-        let stem = name.trim_end_matches(".wesl");
-        let n = count_by_shader.entry(stem.to_string()).or_insert(0);
-        let file = format!("{stem}-{n}.wgsl");
-        *n += 1;
-        std::fs::write(dir.join(&file), wgsl).unwrap();
-        let defs = defs.iter().map(|d| format!("{d:?}")).collect();
-        dumped.push((file, format!("assets/shaders/{name}"), defs));
-    });
+    let (_, failures) =
+        compile_all_collecting(bevy, &files, Backend::WebGpu, &mut |name, defs, wgsl| {
+            let stem = name.trim_end_matches(".wesl");
+            let n = count_by_shader.entry(stem.to_string()).or_insert(0);
+            let file = format!("{stem}-{n}.wgsl");
+            *n += 1;
+            std::fs::write(dir.join(&file), wgsl).unwrap();
+            let defs = defs.iter().map(|d| format!("{d:?}")).collect();
+            dumped.push((file, format!("assets/shaders/{name}"), defs));
+        });
     let json_str = |s: &str| format!("{s:?}");
     let entries: Vec<String> = dumped
         .iter()

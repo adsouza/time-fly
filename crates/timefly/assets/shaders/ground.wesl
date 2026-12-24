@@ -21,9 +21,12 @@
 // with Bevy's the pass stays within the 16 a stage that every WebGPU device has.
 
 import package::terrain_cdlod::{
-    SURVEY_SHORE_TAG, TerrainBuffer, TerrainLook, TerrainParams, cdlod_vertex, fog_position,
+    SURVEY_SHORE_TAG, TerrainLook, TerrainParams, cdlod_vertex, fog_position,
     grid_index_of, origin_cells, to_local,
 };
+import package::terrain_table::{terrain_params, terrain_patch};
+@if(TABLE_TEXTURES)
+import package::table::table_floats;
 import package::bed::{BedGround, BedPoint, bed_look};
 import package::daylight::{caustics, daylight_share, under_water, water_depth};
 import package::natural::{
@@ -43,7 +46,6 @@ import bevy_pbr::render::mesh_view_types::FOG_MODE_EXPONENTIAL_SQUARED;
 @if(DISTANCE_FOG)
 import bevy_pbr::render::pbr_types::{pbr_input_new, STANDARD_MATERIAL_FLAGS_FOG_ENABLED_BIT};
 
-@group(constants::MATERIAL_BIND_GROUP) @binding(100) var<storage, read> terrain: TerrainBuffer;
 @group(constants::MATERIAL_BIND_GROUP) @binding(101) var inner_height: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(102) var apron_height: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(106) var<uniform> look: TerrainLook;
@@ -52,12 +54,26 @@ import bevy_pbr::render::pbr_types::{pbr_input_new, STANDARD_MATERIAL_FLAGS_FOG_
 // The natural surfaces' generated textures (M5 Task 12a, `textures.rs`).
 @group(constants::MATERIAL_BIND_GROUP) @binding(110) var natural_textures: texture_2d_array<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(111) var natural_sampler: sampler;
+@if(!TABLE_TEXTURES) {
 @group(constants::MATERIAL_BIND_GROUP) @binding(114) var<storage, read> rail_cuts: array<vec4<f32>>;
+
+fn rail_cut(row: u32) -> vec4<f32> {
+    return rail_cuts[row];
+}
+}
+@if(TABLE_TEXTURES) {
+@group(constants::MATERIAL_BIND_GROUP) @binding(114) var rail_cuts: texture_2d<u32>;
+
+fn rail_cut(row: u32) -> vec4<f32> {
+    return table_floats(rail_cuts, row);
+}
+}
 // The tiles' pages, PAGES_A_SIDE squared to a layer (terrain.wesl's `Texel` says what they hold).
 @group(constants::MATERIAL_BIND_GROUP) @binding(116) var saved_albedo: texture_2d_array<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(117) var saved_shape: texture_2d_array<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(118) var saved_kinds: texture_2d_array<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(119) var saved_sampler: sampler;
+@if(!TABLE_TEXTURES) {
 struct SavedTable {
     // The view's `Detail` (select.rs): x: the levels coarser than its size a pixel reads; y: how many
     // times longer than a texel its stretch of ground may be, seen aslant.
@@ -67,6 +83,33 @@ struct SavedTable {
     slots: array<vec2<u32>, 18432>,
 }
 @group(constants::MATERIAL_BIND_GROUP) @binding(120) var<storage, read> saved_table: SavedTable;
+
+fn saved_lens() -> vec2<f32> {
+    return saved_table.lens.xy;
+}
+
+fn saved_slot(i: i32) -> vec2<u32> {
+    return saved_table.slots[i];
+}
+}
+// WebGL2 has no storage buffers, and the ground's textures are as many as it can bind: the table is
+// the last layer of `saved_kinds`, its bytes four to a texel (`ground_tiles/render.rs`).
+@if(TABLE_TEXTURES) {
+fn saved_word(i: i32) -> u32 {
+    let side = PAGES_A_SIDE * PAGE;
+    let layer = i32(textureNumLayers(saved_kinds)) - 1;
+    let bytes = vec4<u32>(round(255.0 * textureLoad(saved_kinds, vec2<i32>(i % side, i / side), layer, 0)));
+    return bytes.x | (bytes.y << 8u) | (bytes.z << 16u) | (bytes.w << 24u);
+}
+
+fn saved_lens() -> vec2<f32> {
+    return bitcast<vec2<f32>>(vec2<u32>(saved_word(0), saved_word(1)));
+}
+
+fn saved_slot(i: i32) -> vec2<u32> {
+    return vec2<u32>(saved_word(4 + 2 * i), saved_word(5 + 2 * i));
+}
+}
 
 const LUMA: vec3<f32> = vec3<f32>(0.2126, 0.7152, 0.0722);
 
@@ -128,7 +171,7 @@ struct TerrainVertexOutput {
 
 @vertex
 fn vertex(in: Vertex) -> TerrainVertexOutput {
-    let params = terrain.params;
+    let params = terrain_params();
     let tag = get_tag(in.instance_index);
     if tag == SURVEY_SHORE_TAG {
         // Keep the surveyed outline and height, but evaluate the same ground
@@ -142,7 +185,7 @@ fn vertex(in: Vertex) -> TerrainVertexOutput {
         bank.grid = bank.cells;
         return bank;
     }
-    let inst = terrain.patches[tag];
+    let inst = terrain_patch(tag);
     let grid_index = grid_index_of(in.position, params);
     let v = cdlod_vertex(
         grid_index, inst, params, inner_height, apron_height, inner_ecology, apron_ecology, true,
@@ -293,16 +336,16 @@ fn use_fog_only(fog_world: vec3<f32>) -> bool {
 
 // Match railways/mountain.rs. Preserve the hillside above a lined bore.
 fn in_rail_cut(xz: vec2<f32>, height: f32) -> bool {
-    let header = rail_cuts[0];
+    let header = rail_cut(0);
     if header.z == 0.0 { return false; }
     let p = xz - header.xy;
     let cell = floor(p / header.w) + vec2<f32>(header.z * 0.5);
     if any(cell < vec2<f32>(0.0)) || any(cell >= vec2<f32>(header.z)) { return false; }
-    let bin = rail_cuts[1u + u32(cell.y * header.z + cell.x)];
+    let bin = rail_cut(1u + u32(cell.y * header.z + cell.x));
     for (var i = 0u; i < u32(bin.y); i += 1u) {
         let k = u32(bin.x) + 2u*i;
-        let a = rail_cuts[k];
-        let b = rail_cuts[k+1u];
+        let a = rail_cut(k);
+        let b = rail_cut(k+1u);
         let axis = b.xz - a.xz;
         let t = dot(p-a.xz, axis) / max(dot(axis, axis), 0.0001);
         if t < 0.0 || t > 1.0 { continue; }
@@ -362,7 +405,7 @@ fn pixel_ground(dx: vec2<f32>, dy: vec2<f32>) -> PixelGround {
     let sum = dot(dx, dx) + dot(dy, dy);
     let area = abs(dx.x * dy.y - dx.y * dy.x);
     let long = max(sqrt(0.5 * (sum + sqrt(max(sum * sum - 4.0 * area * area, 0.0)))), 1e-6);
-    return PixelGround(dx, dy, long, length(vec2<f32>(area / long, long / saved_table.lens.y)));
+    return PixelGround(dx, dy, long, length(vec2<f32>(area / long, long / saved_lens().y)));
 }
 
 // The finest level from `k` up that holds a place.
@@ -375,7 +418,7 @@ fn saved_place(first: i32, cell: vec2<i32>, offset: vec2<f32>, pixel: PixelGroun
         let span = PAGE_OWN << u32(k - FINEST);
         let tile = place / span;
         let slot = tile & vec2<i32>(SLOTS - 1);
-        let entry = saved_table.slots[((k - FINEST) * SLOTS + slot.y) * SLOTS + slot.x];
+        let entry = saved_slot(((k - FINEST) * SLOTS + slot.y) * SLOTS + slot.x);
         let high = vec2<u32>(tile / SLOTS);
         if (entry.x & 0xffffu) != 0u && entry.y == (high.x | (high.y << 16u)) {
             out.fade = f32(entry.x >> 16u) / 255.0;
@@ -407,7 +450,7 @@ fn saved_read(at: SavedPlace, near: bool) -> Saved {
 
 fn saved_at(cell: vec2<i32>, offset: vec2<f32>, pixel: PixelGround, near: bool) -> Saved {
     let wanted = clamp(
-        log2(max(pixel.texel, 1e-3)) + saved_table.lens.x,
+        log2(max(pixel.texel, 1e-3)) + saved_lens().x,
         f32(FINEST), f32(COARSEST),
     );
     let k = i32(floor(wanted));
@@ -434,7 +477,7 @@ fn saved_at(cell: vec2<i32>, offset: vec2<f32>, pixel: PixelGround, near: bool) 
 
 @fragment
 fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
-    let params = terrain.params;
+    let params = terrain_params();
     let wireframe = params.shading.x > 0.0;
     let fog_world = fog_position(params, in.world_position.xyz);
     // Take derivatives before the per-pixel branch so all lanes in a quad participate.

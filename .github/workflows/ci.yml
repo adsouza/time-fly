@@ -197,6 +197,10 @@ jobs:
       - name: wasm32 build check
         run: cargo check --locked -p timefly -p timefly_worker --target wasm32-unknown-unknown
 
+      # The site's fallback build, for browsers without WebGPU.
+      - name: wasm32 build check, WebGL
+        run: cargo check --locked -p timefly --target wasm32-unknown-unknown --no-default-features --features webgl
+
       - name: No trace spans on wasm (ruling R29)
         run: tools/dev/test-check-wasm-spans.sh
 

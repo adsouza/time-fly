@@ -35,13 +35,13 @@ const VEIL_SIZE: u32 = 256;
 const VEIL_FLY_DISTANCE: f32 = 10.0;
 const VEIL_DENSITY: f32 = 0.5;
 
-/// WESL conditional compilation for this test: `src` with each `@if(EXPR)` resolved against
+/// WESL conditional compilation for these tests: `src` with each `@if(EXPR)` resolved against
 /// `features` (every flag the source names must be listed). Handles the two forms `cloud.wesl`
 /// uses: `@if(EXPR)` on its own line before one declaration (through its `;` or its balanced
 /// braces), and `@if(EXPR) {` ... `}` around several. EXPR is flags joined by `&&` or `||`
 /// (not mixed), each optionally negated with `!`. Panics on anything else, so a new form fails
 /// here rather than compiling the wrong variant.
-fn resolve_wesl_ifs(src: &str, features: &[(&str, bool)]) -> String {
+pub(super) fn resolve_wesl_ifs(src: &str, features: &[(&str, bool)]) -> String {
     assert!(!src.contains("@else"), "an @else this test can't resolve");
     let flag = |name: &str| -> bool {
         let (neg, name) = match name.trim().strip_prefix('!') {

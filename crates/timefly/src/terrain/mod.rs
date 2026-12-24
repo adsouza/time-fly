@@ -42,6 +42,7 @@ pub mod material;
 mod noise_quality;
 pub mod overlays;
 mod patch_upload;
+mod plain_material;
 pub mod render_scale;
 pub mod view;
 
@@ -67,6 +68,7 @@ use crate::application::flight::FlyEye;
 use crate::application::view::{BedHere, DrawnRegion};
 pub use crate::application::view::{RegionViewSystems, TerrainSceneSystems, TerrainSettings};
 use crate::diagnostics::aspects::DiagnosticsAppExt;
+use crate::gpu_table::table;
 use crate::region::ActiveRegion;
 use crate::render_origin::{RenderOrigin, add_render_origin};
 use crate::scene::{RegionCamera, TERRAIN_LAYER, full_sun_illumination};
@@ -971,7 +973,7 @@ fn build_scene(
         &palette,
         &buffer,
         no_rail_cuts.clone(),
-        volcanic_features.clone(),
+        &volcanic_features,
         look_for(grid, options),
     );
     let material = materials.add(terrain_material(&paint, &SavedImages::default()));
@@ -1046,13 +1048,13 @@ pub(crate) fn ground_paint(
     palette: &Handle<Image>,
     buffer: &Handle<ShaderBuffer>,
     rail_cuts: Handle<ShaderBuffer>,
-    volcanic_features: Handle<ShaderBuffer>,
+    volcanic_features: &Handle<ShaderBuffer>,
     look: TerrainLook,
 ) -> GroundPaint {
     GroundPaint {
-        patches: buffer.clone(),
+        patches: table(buffer),
         rail_cuts,
-        volcanic_features,
+        volcanic_features: table(volcanic_features),
         inner_height: fields.inner_height.clone(),
         apron_height: fields.apron_height.clone(),
         inner_surface: fields.inner_surface.clone(),
@@ -1061,7 +1063,7 @@ pub(crate) fn ground_paint(
         look,
         inner_ecology: fields.inner_ecology.clone(),
         apron_ecology: fields.apron_ecology.clone(),
-        coarse_paint_noise: COARSE_PAINT_NOISE,
+        coarse_paint_noise: table(&COARSE_PAINT_NOISE),
         landuse: fields.landuse.clone(),
         inner_water: fields.inner_water.clone(),
     }

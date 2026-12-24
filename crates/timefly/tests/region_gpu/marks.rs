@@ -4,6 +4,7 @@ use timefly::terrain::marks::{MARK_SLOTS, mark_slots};
 use timefly_core::landmarks::marks::Mark;
 
 const TERRAIN: &str = include_str!("../../assets/shaders/terrain.wesl");
+const TABLE: &str = include_str!("../../assets/shaders/terrain_table.wesl");
 
 /// The marks' section first, then the queries: `morph` = (x, z, footprint, dug).
 const MARKS_ENTRY: &str = r#"
@@ -37,6 +38,8 @@ fn wesl_paints_no_canal_where_it_is_dug() {
         src += &format!("{}\n", wesl_const(TERRAIN, c));
     }
     src += &wesl_struct(TERRAIN, "GroundMarks");
+    src += &wesl_fn(TABLE, "terrain_patch");
+    src += &wesl_fn(TABLE, "patch_cell");
     src += &wesl_fn(TERRAIN, "ground_marks");
     src += MARKS_ENTRY;
 

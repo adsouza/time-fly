@@ -11,14 +11,14 @@
 // without the relief's (the terrain's cameras run no normal prepass).
 
 import package::terrain_cdlod::{
-    SURVEY_SHORE_TAG, TerrainBuffer, TerrainParams, cdlod_vertex, grid_index_of, terrain_normal, to_local,
+    SURVEY_SHORE_TAG, TerrainParams, cdlod_vertex, grid_index_of, terrain_normal, to_local,
 };
+import package::terrain_table::{terrain_params, terrain_patch};
 import bevy_pbr::render::mesh_functions::{get_tag, get_world_from_local};
 import bevy_pbr::render::mesh_view_bindings::view;
 import bevy_pbr::render::view_transformations::position_world_to_clip;
 import bevy_pbr::prepass::io::VertexOutput;
 
-@group(constants::MATERIAL_BIND_GROUP) @binding(100) var<storage, read> terrain: TerrainBuffer;
 @group(constants::MATERIAL_BIND_GROUP) @binding(101) var inner_height: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(102) var apron_height: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(107) var inner_ecology: texture_2d<f32>;
@@ -44,7 +44,7 @@ struct Vertex {
 
 @vertex
 fn vertex(in: Vertex) -> VertexOutput {
-    let params = terrain.params;
+    let params = terrain_params();
     let tag = get_tag(in.instance_index);
     var grid_index: vec2<u32>;
     var out: VertexOutput;
@@ -53,7 +53,7 @@ fn vertex(in: Vertex) -> VertexOutput {
     } else {
         grid_index = grid_index_of(in.position, params);
         let v = cdlod_vertex(
-            grid_index, terrain.patches[tag], params, inner_height, apron_height, inner_ecology,
+            grid_index, terrain_patch(tag), params, inner_height, apron_height, inner_ecology,
             apron_ecology, draws_relief(params),
         );
         out.world_position = vec4<f32>(v.world, 1.0);

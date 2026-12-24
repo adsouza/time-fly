@@ -90,6 +90,7 @@ fn take_parts(mut main: ResMut<MainWorld>, mut waiting: ResMut<PartsToWrite>) {
     }
 }
 
+#[cfg(not(feature = "webgl"))]
 fn write_parts(
     mut waiting: ResMut<PartsToWrite>,
     buffers: Res<RenderAssets<GpuShaderBuffer>>,
@@ -101,6 +102,18 @@ fn write_parts(
         };
         queue.write_buffer(&gpu.buffer, part.at as u64, &part.bytes);
         false
+    });
+}
+
+/// [`write_parts`] into the buffer's texture ([`crate::gpu_table`]).
+#[cfg(feature = "webgl")]
+fn write_parts(
+    mut waiting: ResMut<PartsToWrite>,
+    images: Res<RenderAssets<bevy::render::texture::GpuImage>>,
+    queue: Res<RenderQueue>,
+) {
+    waiting.0.retain(|part| {
+        !crate::gpu_table::write_part(&queue, &images, part.buffer, part.at, &part.bytes)
     });
 }
 

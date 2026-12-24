@@ -49,6 +49,7 @@ use crate::data::{GlobeData, GlobeLoadError, GlobeLoadState};
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::diagnostics::{DiagnosticsContext, FirstInteractiveFrame};
 use crate::globe_flight::{GlobeFlightState, GlobeLook};
+use crate::gpu_table::table;
 use crate::region::tiles::TileCache;
 use crate::scene::CLOUD_LAYER;
 use crate::scene::FLY_LAYER;
@@ -655,6 +656,15 @@ fn assemble_globe(
     let paint =
         paint::PaintImages::placeholder(|image| queue_scene_asset(&mut scene, &images, image));
 
+    // `globe.wesl` has the layers' order.
+    #[cfg(feature = "webgl")]
+    scene.insert_resource(crate::gpu_table::TableStack(vec![
+        plate_patch_buffer.clone(),
+        plates_buffer.clone(),
+        list_buffer.clone(),
+        footprint_buffer.clone(),
+        era_plates.clone(),
+    ]));
     let plate = queue_scene_asset(
         &mut scene,
         &plates_m,
@@ -668,7 +678,7 @@ fn assemble_globe(
             clip_fine: clip[0].clone(),
             clip_coarse: clip[1].clone(),
             tile_weights: tile_weights.clone(),
-            patches: plate_patch_buffer.clone(),
+            patches: table(&plate_patch_buffer),
             footprints: footprint_buffer,
             seams,
             era_plates: era_plates.clone(),
@@ -703,7 +713,7 @@ fn assemble_globe(
             clip_fine: clip[0].clone(),
             clip_coarse: clip[1].clone(),
             tile_weights: tile_weights.clone(),
-            patches: patch_buffer.clone(),
+            patches: table(&patch_buffer),
             lakes: water.lakes.clone(),
             river_index: water.river_index.clone(),
             river_points: water.river_points.clone(),

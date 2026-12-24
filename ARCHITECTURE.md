@@ -54,7 +54,7 @@ The main components are listed below.
    with no dependencies, which the shell's ground and plant textures share.
 9. **`timefly`** (Rust, Bevy 0.20) is the game: the imperative shell that loads the assets, runs
    the core's functions from Bevy systems, renders with WESL shaders, and handles input, UI and
-   diagnostics. It builds natively and for the web (WebGPU on `wasm32-unknown-unknown`).
+   diagnostics. It builds natively and for the web (`wasm32-unknown-unknown`, once for WebGPU and once for WebGL2).
 10. **`timefly_score`** (Rust) holds the game's music, MIDI files, and the sampler that performs
    it: the score's events, the orchestra's table, voices, the hall and the player that fades,
    rests and starts over. It has no Bevy and does not allocate while playing; the shell's
@@ -1089,6 +1089,15 @@ The same code builds for both targets. The main differences are:
   `crates/timefly` serves the app locally through `wasm-server-runner`. The Pages workflow builds
   the same profile, runs `wasm-bindgen`, and assembles `packaging/web/index.html` with the baked
   assets.
+- **Two graphics backends.** Bevy has room for one in a build, so the workflow builds the game
+  twice: `timefly` with the `webgpu` feature (the default) and `timefly_webgl` with `webgl` in its
+  place. The page asks for a WebGPU adapter and loads the one that fits; `?graphics=webgl` (or
+  `webgpu`) asks for one by name. WebGL2 has no storage buffers, so under `webgl` `gpu_table`
+  keeps each one's bytes in a texture and gives the shaders the `TABLE_TEXTURES` def, under which
+  they read it there. It also promises only 16 textures to a pipeline (the ground, the globe and
+  the scatter use all of them, so a new one there needs a place), one sampler to a texture, one
+  shadow cascade and one sun, no sample masks or depth prepass, and levels of detail that change
+  at once, not in a crossfade (`webgl`).
 - **Survey streaming.** The game uses local indexes to choose packs by location and date.
   For WebGPU, `lib.rs` registers three Bevy asset sources. `modern://`, `osm://` and `ohm://`
   resolve to the corresponding [pinned commits](data/README.md#survey-storage) on
@@ -1151,7 +1160,8 @@ with `cargo test --locked -p timefly --lib -- --ignored --exact downloads::tests
 - **Browser shader check:** `tools/dev/tint-check.sh` compiles every composed shader variant with
   Tint, Chrome's WebGPU shader compiler, through Dawn's Node bindings (`tools/shader-check/`, no GPU
   needed). Tint enforces rules `naga` skips (fragment-stage uniformity for derivatives, f32 literal
-  range), and one shader it rejects leaves the web build black.
+  range), and one shader it rejects leaves the web build black. For WebGL2, `shader_compile` writes
+  every variant as the GLSL that wgpu hands the browser.
 - **GPU tests** (`region_gpu`, the globe fixture's render test) are `#[ignore]`d and need an
   adapter. CI runs them all on Mesa Vulkan but `the_gpu_frame_time_is_measured_on_this_gpu`, which
   needs a real GPU's timestamps.

@@ -53,6 +53,7 @@ use bevy::render::storage::ShaderBuffer;
 use bevy::shader::ShaderRef;
 use bevy::transform::TransformSystems;
 
+use crate::gpu_table::{Table, table};
 use crate::render_origin::{RenderOrigin, RenderOriginSystems, add_render_origin};
 use crate::scene::ScatterRange;
 use crate::scene::TERRAIN_LAYER;
@@ -437,13 +438,14 @@ impl ScatterLook {
 #[derive(Asset, AsBindGroup, Reflect, Debug, Clone)]
 pub struct ScatterExtension {
     /// `palette_image()` (`Rgba8UnormSrgb`, read with `textureLoad`).
-    #[texture(100, sample_type = "float", filterable = false)]
+    #[texture(102, sample_type = "float", filterable = false)]
     pub palette: Handle<Image>,
     #[uniform(101)]
     pub look: ScatterLook,
     /// `TerrainScene::buffer` (its header's field layout).
-    #[storage(102, read_only)]
-    pub patches: Handle<ShaderBuffer>,
+    #[cfg_attr(not(feature = "webgl"), storage(100, read_only))]
+    #[cfg_attr(feature = "webgl", texture(100, sample_type = "u_int"))]
+    pub patches: Table,
     /// `TerrainScene::inner_water` (`Rgba32Uint`, read with `textureLoad`).
     #[texture(103, sample_type = "u_int")]
     pub inner_water: Handle<Image>,
@@ -459,7 +461,7 @@ pub struct ScatterExtension {
 /// The region water a scatter material binds ([`ScatterExtension`]'s last three).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ScatterWater {
-    pub patches: Handle<ShaderBuffer>,
+    pub patches: Table,
     pub inner_water: Handle<Image>,
     pub apron_water: Handle<Image>,
 }
@@ -483,7 +485,7 @@ impl ScatterWater {
         );
         buffer.buffer_usage = BufferUsages::STORAGE | BufferUsages::COPY_DST;
         ScatterWater {
-            patches: buffers.map(|b| b.add(buffer)).unwrap_or_default(),
+            patches: buffers.map(|b| table(&b.add(buffer))).unwrap_or_default(),
             inner_water: images.add(water_image(&dry)),
             apron_water: images.add(water_image(&dry)),
         }
@@ -496,7 +498,7 @@ impl ScatterWater {
         apron_water: &Handle<Image>,
     ) -> Self {
         ScatterWater {
-            patches: patches.clone(),
+            patches: table(patches),
             inner_water: inner_water.clone(),
             apron_water: apron_water.clone(),
         }

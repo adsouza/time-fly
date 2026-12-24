@@ -8,7 +8,7 @@ name = "region_tour"
 test = true
 
 [features]
-default = ["system-spans"]
+default = ["system-spans", "webgpu"]
 # Bevy's `trace` feature wraps every system and schedule in a span (spec §20); `debug` gives the
 # spans their system names. Task 10 measures the cost. Native only (ruling R29): on wasm,
 # bevy_log's tracing-wasm layer writes a `performance.mark` and `performance.measure` for every
@@ -17,6 +17,13 @@ default = ["system-spans"]
 # `bevy_internal` (what `bevy/trace` and `bevy/debug` enable; already in the tree under `bevy`):
 # its features unify with bevy's natively and do not exist on wasm.
 system-spans = ["dep:bevy_internal", "bevy_internal/trace", "bevy_internal/debug"]
+# What the web build draws with. Bevy has room for one of the two in a build, so the site has two
+# apps and its page picks one (`packaging/web/index.html`): this and, where the browser has no
+# WebGPU, `--no-default-features --features webgl`. Neither changes what a native build draws with.
+webgpu = ["bevy/webgpu"]
+# WebGL2 has no storage buffers: this also puts the shaders' tables in textures (`gpu_table`), on
+# every target, so `cargo run --no-default-features --features webgl` shows the same shaders.
+webgl = ["bevy/webgl2"]
 
 [dependencies]
 ruzstd = "0.9"
@@ -28,9 +35,8 @@ half = "2"
 # Bevy's default features minus what the game never uses, to keep the web build under Pages'
 # 100 MB per file: Bevy's audio (the game plays sound through Kira, below), gamepads (gilrs),
 # glTF, scenes and world serialization, morph targets, sprites, mesh and sprite picking, SMAA,
-# post-processing, custom cursors, the system-info plugin and the WebGL2 backend (the web build
-# needs WebGPU; `gpu::probe_browser` refuses to start without `navigator.gpu`). Each was worth
-# 0.3-3 MB of wasm.
+# post-processing, custom cursors and the system-info plugin. Each was worth 0.3-3 MB of wasm. The
+# web's backend, WebGPU or WebGL2, is a feature of this crate's.
 bevy = { version = "0.20", default-features = false, features = [
     # Bevy's `default_app`.
     "async_executor",
@@ -38,7 +44,7 @@ bevy = { version = "0.20", default-features = false, features = [
     "bevy_log",
     "bevy_state",
     "reflect_auto_register",
-    # Bevy's `default_platform`, less gilrs, WebGL2, custom cursors and sysinfo.
+    # Bevy's `default_platform`, less gilrs, custom cursors, WebGL2 (`webgl` above) and sysinfo.
     "std",
     "bevy_winit",
     "default_font",
@@ -112,6 +118,9 @@ bevy = { version = "0.20", default-features = false, features = ["basis-universa
 # Bevy's internal crate (one copy in the lock file, under `bevy`), only to carry `system-spans`
 # (see [features]).
 bevy_internal = { version = "0.20", default-features = false, optional = true }
+# Only for `tests/shader_compile.rs`, which writes the web's WebGL2 shaders with it. As a
+# dev-dependency's feature it would build naga, wgpu and Bevy twice, for the tests and for the game.
+naga = { version = "30.0.2", default-features = false, features = ["glsl-out"] }
 # The appender's non-blocking writer runs a worker thread, which wasm32 does not have; the web
 # keeps its log in localStorage instead.
 tracing-appender = "0.2"
@@ -129,7 +138,6 @@ rfd = "0.18"
 libc = "0.2"
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-bevy = { version = "0.20", default-features = false, features = ["webgpu"] }
 futures-channel = "0.3"
 console_error_panic_hook = "0.1"
 wasm-bindgen = "0.2"
@@ -143,6 +151,8 @@ web-sys = { version = "0.3", features = [
     "Element",
     "HtmlElement",
     "HtmlAnchorElement",
+    # The WebGL2 build's check for a context (`gpu::probe_browser`).
+    "HtmlCanvasElement",
     "Storage",
     # `?scrub-bench` and the other launch flags come from the page URL.
     "Location",

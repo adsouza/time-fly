@@ -2300,7 +2300,7 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
             "    let seat = 1.0 - smoothstep(reach * (1.0 - field.x), reach, metric);",
             "    return seat * (1.0 - smoothstep(field.y * (1.0 - field.z), field.y, along));",
             "    if radius >= reach_radius.z {\n        lod_reach = reach_m.w;",
-            "            terrain.params.camera.xyz,\n            terrain.params.origin.z,",
+            "            terrain_params().camera.xyz,\n            terrain_params().origin.z,",
             "    let biome = min(tag >> 27u, 11u);",
             "    let era = min((tag >> 24u) & 7u, 5u);",
             "        vec2<i32>(i32(biome * 3u + look.texel.x), i32(era)),",

@@ -2,9 +2,7 @@
 
 use bevy::ecs::system::{StaticSystemParam, SystemParamItem};
 use bevy::prelude::*;
-use bevy::render::render_resource::binding_types::{
-    storage_buffer_read_only_sized, uniform_buffer,
-};
+use bevy::render::render_resource::binding_types::{uniform_buffer, uniform_buffer_sized};
 use bevy::render::render_resource::*;
 use bevy::render::{
     Extract, ExtractSchedule, Render, RenderApp, RenderStartup, RenderSystems,
@@ -17,9 +15,11 @@ use bevy::render::{
     texture::GpuImage,
 };
 
-use super::pages::{BARE_BUDGET, BUDGET, Job, Pace, Pages};
+#[cfg(not(feature = "webgl"))]
+use super::SAVED_TABLE;
+use super::pages::{BARE_BUDGET, BUDGET, Job, MOST_JOBS, Pace, Pages};
 use super::select::{Detail, PAGE, Tile, Wanted};
-use super::{GroundTiles, PAGES_A_SIDE, Painted, SAVED_FORMATS, SAVED_TABLE, SavedImages};
+use super::{GroundTiles, PAGES_A_SIDE, Painted, SAVED_FORMATS, SavedImages};
 use crate::terrain::TerrainScene;
 use crate::terrain::material::{GroundPaint, TERRAIN_SHADER};
 
@@ -85,6 +85,10 @@ fn extract(
     let kept = drawing.tiles.take().filter(|tiles| {
         tiles.images == ground.images && tiles.paint.inner_height == scene.paint.inner_height
     });
+    if kept.is_none() {
+        // New pages have no table in them yet.
+        drawing.table.clear();
+    }
     let mut pages = kept.map_or_else(|| Pages::new(ground.images.pages), |tiles| tiles.pages);
     for area in &ground.changed {
         pages.spoil(*area);
@@ -117,7 +121,7 @@ fn init_pipeline(mut commands: Commands, cache: Res<PipelineCache>, device: Res<
             ShaderStages::FRAGMENT,
             (
                 (11, uniform_buffer::<GlobalsUniform>(false)),
-                (90, storage_buffer_read_only_sized(false, None)),
+                (90, uniform_buffer_sized(false, None)),
             ),
         ),
     );
@@ -168,6 +172,7 @@ fn plan(
     queue: Res<RenderQueue>,
     fallback: Res<FallbackBuffer>,
     param: StaticSystemParam<PaintParam>,
+    #[cfg(feature = "webgl")] images: Res<RenderAssets<GpuImage>>,
 ) {
     let drawing = &mut *drawing;
     drawing.jobs.clear();
@@ -179,9 +184,13 @@ fn plan(
     else {
         return;
     };
+    #[cfg(not(feature = "webgl"))]
+    let table = buffers.get(&SAVED_TABLE);
+    #[cfg(feature = "webgl")]
+    let table = images.get(&tiles.images.kinds);
     let (Some(_), Some(table), Some(globals)) = (
         cache.get_render_pipeline(pipeline.id),
-        buffers.get(&SAVED_TABLE),
+        table,
         globals.buffer.binding(),
     ) else {
         return;
@@ -227,7 +236,10 @@ fn plan(
     let mut bytes = bytemuck::cast_slice(&[bias as f32, stretch as f32, 0.0, 0.0]).to_vec();
     bytes.extend_from_slice(bytemuck::cast_slice(&tiles.pages.table()));
     if bytes != drawing.table {
+        #[cfg(not(feature = "webgl"))]
         queue.write_buffer(&table.buffer, 0, &bytes);
+        #[cfg(feature = "webgl")]
+        write_table_layer(&queue, &table.texture, &bytes);
         drawing.table = bytes;
     }
     if drawing.jobs.is_empty() {
@@ -241,10 +253,12 @@ fn plan(
     ];
     let mut contents: Vec<u8> = bytemuck::cast_slice(&lens).to_vec();
     contents.extend_from_slice(bytemuck::cast_slice(&drawing.jobs));
+    // A uniform is always whole.
+    contents.resize(size_of_val(&lens) + MOST_JOBS * size_of::<Job>(), 0);
     let jobs = device.create_buffer_with_data(&BufferInitDescriptor {
         label: Some("ground tile jobs"),
         contents: &contents,
-        usage: BufferUsages::STORAGE,
+        usage: BufferUsages::UNIFORM,
     });
     let jobs = device.create_bind_group(
         "ground tile jobs",
@@ -252,6 +266,39 @@ fn plan(
         &BindGroupEntries::with_indices(((11, globals), (90, jobs.as_entire_binding()))),
     );
     drawing.bind_groups = Some([jobs, paint.bind_group]);
+}
+
+/// Writes the table's `bytes` over the pages' last layer, four to a texel (`ground.wesl`'s
+/// `saved_word`).
+#[cfg(feature = "webgl")]
+fn write_table_layer(queue: &RenderQueue, pages: &Texture, bytes: &[u8]) {
+    let side = PAGES_A_SIDE * PAGE;
+    let rows = (bytes.len() as u32).div_ceil(side * 4);
+    let mut texels = bytes.to_vec();
+    texels.resize((rows * side * 4) as usize, 0);
+    queue.write_texture(
+        TexelCopyTextureInfo {
+            texture: pages,
+            mip_level: 0,
+            origin: Origin3d {
+                x: 0,
+                y: 0,
+                z: pages.depth_or_array_layers() - super::TABLE_LAYERS,
+            },
+            aspect: TextureAspect::All,
+        },
+        &texels,
+        TexelCopyBufferLayout {
+            offset: 0,
+            bytes_per_row: Some(side * 4),
+            rows_per_image: None,
+        },
+        Extent3d {
+            width: side,
+            height: rows,
+            depth_or_array_layers: 1,
+        },
+    );
 }
 
 /// Draws this frame's tiles, a pass to each: the layer's other pages are kept.

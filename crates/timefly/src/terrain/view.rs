@@ -14,6 +14,7 @@
 
 use bevy::camera::Exposure;
 use bevy::camera::visibility::RenderLayers;
+#[cfg(not(all(feature = "webgl", target_arch = "wasm32")))]
 use bevy::core_pipeline::prepass::DepthPrepass;
 use bevy::core_pipeline::tonemapping::Tonemapping;
 use bevy::light::cascade::Cascade;
@@ -135,7 +136,18 @@ pub fn fly_view_ranges(fly: Option<&crate::application::flight::FlySpot>) -> Vie
 
 /// The sun's cascades for `ranges`: [`SHADOW_CASCADES`] from
 /// [`ViewRanges::first_cascade_m`] out to [`ViewRanges::shadow_m`].
+///
+/// Bevy draws only one with WebGL2: twice as far as the first here, for shadows a little coarser and
+/// none far off.
 pub fn region_cascades(ranges: &ViewRanges) -> CascadeShadowConfig {
+    if cfg!(all(feature = "webgl", target_arch = "wasm32")) {
+        return CascadeShadowConfigBuilder {
+            num_cascades: 1,
+            maximum_distance: 2.0 * ranges.first_cascade_m(),
+            ..default()
+        }
+        .build();
+    }
     CascadeShadowConfigBuilder {
         num_cascades: SHADOW_CASCADES,
         first_cascade_far_bound: ranges.first_cascade_m(),
@@ -234,15 +246,23 @@ pub(super) fn region_camera() -> Camera {
     }
 }
 
+/// The plants' depth prepass (M4 Task 13c): only plants draw in it, so the canopy's depth is down
+/// before the main pass and the ground under it fails the depth test unshaded. WebGL2 can't read
+/// the multisampled depth that Bevy keeps of it.
+#[cfg(not(all(feature = "webgl", target_arch = "wasm32")))]
+fn depth_prepass() -> impl Bundle {
+    DepthPrepass
+}
+#[cfg(all(feature = "webgl", target_arch = "wasm32"))]
+fn depth_prepass() -> impl Bundle {}
+
 /// Everything on the region camera but its `Camera`, marker and layers: what decides its
 /// render pipelines' keys (with the window it draws to), so the pipeline warm-up
 /// (`crate::warmup`) builds its camera from the same parts.
 pub(crate) fn region_camera_parts(grid: &RegionGrid) -> impl Bundle {
     (
         Camera3d::default(),
-        // The plants' depth prepass (M4 Task 13c): only plants draw in it, so the canopy's depth
-        // is down before the main pass and the ground under it fails the depth test unshaded.
-        DepthPrepass,
+        depth_prepass(),
         // No clustered lights in a region (one directional sun); on WebGPU Bevy 0.20 re-creates
         // the cluster buffers every frame and they are never destroyed (ruling R28).
         ClusterConfig::None,

@@ -1,7 +1,7 @@
 //! The terrain material and the GPU data it binds (design spec §4.2, §6.3).
 //!
 //! Every patch entity shares one grid mesh and one [`TerrainMaterial`]: an
-//! `ExtendedMaterial<StandardMaterial, TerrainExtension>`, so the terrain goes through Bevy's
+//! `ExtendedMaterial<PlainMaterial, TerrainExtension>` (a `StandardMaterial` without textures), so the terrain goes through Bevy's
 //! PBR lighting, shadows and fog. The extension swaps in the CDLOD vertex shaders
 //! (`ground.wesl` for the main pass, `terrain_prepass.wesl` for the depth, normal and shadow
 //! passes; both call `terrain_cdlod.wesl`, so every pass displaces identically).
@@ -74,9 +74,11 @@ use timefly_core::terrain::{BLEND_APRON_TEXELS, LodSettings, Patch};
 pub use timefly_core::vegetation::place::{DUNE_SLOPE, SAND_SEA_SCALE_M};
 
 use super::ground_tiles::{SAVED_TABLE, SavedImages};
+use super::plain_material::PlainMaterial;
 use super::view::ViewRanges;
 
 use crate::application::view::BedView;
+use crate::gpu_table::{Table, table};
 use crate::scene::REGION_SUN_DIRECTION;
 use crate::scene::add_noise_shader;
 
@@ -90,6 +92,9 @@ pub const TERRAIN_PREPASS_SHADER: Handle<Shader> =
 /// `terrain_cdlod.wesl`: the shared CDLOD vertex math (imported by the two above).
 pub const TERRAIN_CDLOD_SHADER: Handle<Shader> =
     uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e13");
+/// `terrain_table.wesl`: the patch buffer's binding, imported as `package::terrain_table`.
+pub const TERRAIN_TABLE_SHADER: Handle<Shader> =
+    uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e2c");
 /// `bed.wesl`: what the ground is under water, imported as `package::bed`.
 pub const BED_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e2b");
 /// `snowline.wesl`: the snowline (`snowline_m`), imported as `package::snowline`.
@@ -305,7 +310,7 @@ pub fn terrain_look(
 }
 
 /// The terrain's material.
-pub type TerrainMaterial = ExtendedMaterial<StandardMaterial, TerrainExtension>;
+pub type TerrainMaterial = ExtendedMaterial<PlainMaterial, TerrainExtension>;
 
 // Match volcanic_range in terrain_cdlod.wesl. Power-of-two bins make edge
 // selection exact in region-local f32 coordinates, including negative xz.
@@ -1446,8 +1451,12 @@ pub fn forest_canopy(canopy: Vec3, conifer: Vec3, broadleaf: Vec3, own: f32, kin
 /// material takes what the drawn ground shares ([`terrain_material`]).
 #[derive(AsBindGroup, Debug, Clone, Default, PartialEq)]
 pub struct GroundPaint {
-    #[storage(100, read_only, visibility(fragment))]
-    pub patches: Handle<ShaderBuffer>,
+    #[cfg_attr(not(feature = "webgl"), storage(100, read_only, visibility(fragment)))]
+    #[cfg_attr(
+        feature = "webgl",
+        texture(100, sample_type = "u_int", visibility(fragment))
+    )]
+    pub patches: Table,
     #[texture(101, sample_type = "float", filterable = false, visibility(fragment))]
     pub inner_height: Handle<Image>,
     #[texture(102, sample_type = "float", filterable = false, visibility(fragment))]
@@ -1464,8 +1473,12 @@ pub struct GroundPaint {
     pub inner_ecology: Handle<Image>,
     #[texture(108, sample_type = "float", filterable = false, visibility(fragment))]
     pub apron_ecology: Handle<Image>,
-    #[storage(109, read_only, visibility(fragment))]
-    pub coarse_paint_noise: Handle<ShaderBuffer>,
+    #[cfg_attr(not(feature = "webgl"), storage(109, read_only, visibility(fragment)))]
+    #[cfg_attr(
+        feature = "webgl",
+        texture(109, sample_type = "u_int", visibility(fragment))
+    )]
+    pub coarse_paint_noise: Table,
     /// Both fields' land use ([`landuse_image`]).
     #[texture(112, sample_type = "float", filterable = false, visibility(fragment))]
     pub landuse: Handle<Image>,
@@ -1473,20 +1486,26 @@ pub struct GroundPaint {
     /// while a replace swaps the water.
     #[texture(113, sample_type = "u_int", visibility(fragment))]
     pub inner_water: Handle<Image>,
-    #[storage(115, read_only, visibility(fragment))]
-    pub volcanic_features: Handle<ShaderBuffer>,
+    #[cfg_attr(not(feature = "webgl"), storage(115, read_only, visibility(fragment)))]
+    #[cfg_attr(
+        feature = "webgl",
+        texture(115, sample_type = "u_int", visibility(fragment))
+    )]
+    pub volcanic_features: Table,
     /// The exposed rail cuttings. The paint doesn't read them: the drawn ground does.
     pub rail_cuts: Handle<ShaderBuffer>,
 }
 
 /// The CDLOD extension of the terrain's `StandardMaterial` (bindings in the module docs).
 ///
-/// WebGPU promises 16 textures a shader stage, and Bevy's own take 10 of the fragment's: what only
-/// the vertices read is not bound there.
+/// WebGL2 promises 16 textures to both shader stages together, tables included
+/// ([`crate::gpu_table`]), and Bevy's view takes 5: these 11 fill it, which is why the base material
+/// binds none ([`PlainMaterial`]).
 #[derive(Asset, AsBindGroup, Reflect, Debug, Clone)]
 pub struct TerrainExtension {
-    #[storage(100, read_only)]
-    pub patches: Handle<ShaderBuffer>,
+    #[cfg_attr(not(feature = "webgl"), storage(100, read_only))]
+    #[cfg_attr(feature = "webgl", texture(100, sample_type = "u_int"))]
+    pub patches: Table,
     #[texture(101, sample_type = "float", filterable = false, visibility(vertex))]
     pub inner_height: Handle<Image>,
     #[texture(102, sample_type = "float", filterable = false, visibility(vertex))]
@@ -1501,10 +1520,15 @@ pub struct TerrainExtension {
     #[texture(110, dimension = "2d_array", visibility(fragment))]
     #[sampler(111, visibility(fragment))]
     pub natural: Handle<Image>,
-    #[storage(114, read_only, visibility(fragment))]
-    pub rail_cuts: Handle<ShaderBuffer>,
-    #[storage(115, read_only)]
-    pub volcanic_features: Handle<ShaderBuffer>,
+    #[cfg_attr(not(feature = "webgl"), storage(114, read_only, visibility(fragment)))]
+    #[cfg_attr(
+        feature = "webgl",
+        texture(114, sample_type = "u_int", visibility(fragment))
+    )]
+    pub rail_cuts: Table,
+    #[cfg_attr(not(feature = "webgl"), storage(115, read_only))]
+    #[cfg_attr(feature = "webgl", texture(115, sample_type = "u_int"))]
+    pub volcanic_features: Table,
     /// The ground's saved paint and the table of its tiles ([`super::ground_tiles`]).
     #[texture(116, dimension = "2d_array", visibility(fragment))]
     #[sampler(119, visibility(fragment))]
@@ -1513,7 +1537,8 @@ pub struct TerrainExtension {
     pub saved_shape: Handle<Image>,
     #[texture(118, dimension = "2d_array", visibility(fragment))]
     pub saved_kinds: Handle<Image>,
-    #[storage(120, read_only, visibility(fragment))]
+    /// WebGL2 has it in the last layer of [`Self::saved_kinds`].
+    #[cfg_attr(not(feature = "webgl"), storage(120, read_only, visibility(fragment)))]
     pub saved_table: Handle<ShaderBuffer>,
 }
 
@@ -1572,11 +1597,13 @@ fn drop_uvs(descriptor: &mut RenderPipelineDescriptor) {
 /// The drawn ground's material: what it shares with `paint`, and the tiles `saved` in.
 pub fn terrain_material(paint: &GroundPaint, saved: &SavedImages) -> TerrainMaterial {
     TerrainMaterial {
-        base: StandardMaterial {
-            base_color: Color::WHITE,
-            perceptual_roughness: 0.95,
-            reflectance: 0.2,
-            ..default()
+        base: PlainMaterial {
+            standard: StandardMaterial {
+                base_color: Color::WHITE,
+                perceptual_roughness: 0.95,
+                reflectance: 0.2,
+                ..default()
+            },
         },
         extension: TerrainExtension {
             patches: paint.patches.clone(),
@@ -1586,7 +1613,7 @@ pub fn terrain_material(paint: &GroundPaint, saved: &SavedImages) -> TerrainMate
             inner_ecology: paint.inner_ecology.clone(),
             apron_ecology: paint.apron_ecology.clone(),
             natural: crate::textures::NATURAL_TEXTURES,
-            rail_cuts: paint.rail_cuts.clone(),
+            rail_cuts: table(&paint.rail_cuts),
             volcanic_features: paint.volcanic_features.clone(),
             saved_albedo: saved.albedo.clone(),
             saved_shape: saved.shape.clone(),
@@ -1613,6 +1640,10 @@ pub fn add_terrain_shaders(shaders: &mut Assets<Shader>) {
     let planet = Shader::from_wesl(
         include_str!("../../assets/shaders/planet.wesl"),
         "embedded://timefly/planet.wesl",
+    );
+    let table = Shader::from_wesl(
+        include_str!("../../assets/shaders/terrain_table.wesl"),
+        "embedded://timefly/terrain_table.wesl",
     );
     let snowline = Shader::from_wesl(
         include_str!("../../assets/shaders/snowline.wesl"),
@@ -1652,6 +1683,7 @@ pub fn add_terrain_shaders(shaders: &mut Assets<Shader>) {
     let _ = shaders.insert(WAVES_SHADER.id(), waves);
     let _ = shaders.insert(STREAM_SHADER.id(), stream);
     let _ = shaders.insert(TERRAIN_CDLOD_SHADER.id(), cdlod);
+    let _ = shaders.insert(TERRAIN_TABLE_SHADER.id(), table);
     let _ = shaders.insert(TERRAIN_SHADER.id(), terrain);
     let _ = shaders.insert(GROUND_SHADER.id(), ground);
     let _ = shaders.insert(TERRAIN_PREPASS_SHADER.id(), prepass);

@@ -33,6 +33,7 @@ pub mod geolocation;
 pub mod globe;
 pub mod globe_flight;
 pub mod gpu;
+pub mod gpu_table;
 mod grid_load;
 pub mod hydro;
 #[cfg(not(target_arch = "wasm32"))]
@@ -70,6 +71,7 @@ pub mod voxel;
 pub mod warmup;
 mod warplanes;
 pub mod water;
+pub mod webgl;
 mod wildlife;
 /// Every land animal model with its coat material (the `animal_sheet` example).
 pub use wildlife::coat::{CoatMaterial, register as register_coat_material};
@@ -359,6 +361,10 @@ pub fn app(
     #[cfg(target_arch = "wasm32")]
     let plugins = plugins.disable::<bevy::app::PanicHandlerPlugin>();
     app.add_plugins(plugins);
+    #[cfg(feature = "webgl")]
+    app.add_plugins(gpu_table::TablePlugin);
+    #[cfg(all(feature = "webgl", target_arch = "wasm32"))]
+    app.add_plugins(webgl::WebGlPlugin);
     // A hidden window is never focused: update as fast as a focused one would, not at the
     // unfocused low-power rate.
     #[cfg(not(target_arch = "wasm32"))]

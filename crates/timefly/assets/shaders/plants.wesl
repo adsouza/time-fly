@@ -56,6 +56,8 @@ import bevy_pbr::render::mesh_functions::{get_world_from_local, get_tag, mesh_no
 import bevy_pbr::render::mesh_functions::get_visibility_range_dither_level;
 import bevy_pbr::render::mesh_view_bindings::view;
 import package::view_capsule::view_capsule_fade;
+@if(TABLE_TEXTURES)
+import package::table::table_floats;
 @if(VISIBILITY_RANGE_DITHER)
 import bevy_pbr::render::pbr_functions::visibility_range_dither;
 // The main pass: the mesh view bindings' globals, and Bevy's PBR path.
@@ -109,7 +111,20 @@ struct PlantLook {
 @group(constants::MATERIAL_BIND_GROUP) @binding(103) var natural_sampler: sampler;
 // The view capsule (ruling R7-1, view_capsule.wesl): xyz the fly (render space), w how far
 // short of it the capsule ends (negative: none). Its radii are look.fade.zw. `PLANT_VIEW_BUFFER`.
+@if(!TABLE_TEXTURES) {
 @group(constants::MATERIAL_BIND_GROUP) @binding(104) var<storage, read> plant_view: vec4<f32>;
+
+fn plant_view_row() -> vec4<f32> {
+    return plant_view;
+}
+}
+@if(TABLE_TEXTURES) {
+@group(constants::MATERIAL_BIND_GROUP) @binding(104) var plant_view: texture_2d<u32>;
+
+fn plant_view_row() -> vec4<f32> {
+    return table_floats(plant_view, 0u);
+}
+}
 
 // Moss, bark and leaf in the shared array (`Natural::detail_layer` in textures.rs).
 const NATURAL_MOSS: u32 = 10u;
@@ -162,7 +177,11 @@ const THIN_SALT: u32 = 0x7a1c3e95u;
 
 // `PLANT_SAMPLES` in plants/material.rs: foliage coverage is dithered over this many samples
 // (the region camera's MSAA; with fewer, the extra bits are ignored).
+@if(!TABLE_TEXTURES)
 const PLANT_SAMPLES: u32 = 4u;
+// WebGL2 has no sample masks: a fragment covers its whole pixel or none of it.
+@if(TABLE_TEXTURES)
+const PLANT_SAMPLES: u32 = 1u;
 
 struct Vertex {
     @builtin(instance_index) instance_index: u32,
@@ -201,11 +220,12 @@ struct PlantVertexOutput {
 // A camera with a depth prepass uses the coverage already stored in depth.
 struct PlantFragmentOutput {
     @location(0) color: vec4<f32>,
-    @if(!PLANT_PREPASSED)
+    @if(!PLANT_PREPASSED && !TABLE_TEXTURES)
     @builtin(sample_mask) mask: u32,
 }
 
 // The prepass's output: the samples the fragment covers, depth only.
+@if(!TABLE_TEXTURES)
 struct PlantPrepassOutput {
     @builtin(sample_mask) mask: u32,
 }
@@ -420,11 +440,21 @@ fn coverage_mask(in: PlantVertexOutput) -> u32 {
     return plant_samples(
         in.part, in.card, in.uv, seed, in.fade, in.world_position.xyz,
         view.world_position, in.position.xy, card_near_band(look.fade, in.card, in.local.w),
-        plant_view,
+        plant_view_row(),
     );
 }
 
-@if(PREPASS_PIPELINE)
+@if(PREPASS_PIPELINE && TABLE_TEXTURES)
+@fragment
+fn fragment(in: PlantVertexOutput) {
+    @if(VISIBILITY_RANGE_DITHER)
+    visibility_range_dither(in.position, in.visibility_range_dither);
+    if coverage_mask(in) == 0u {
+        discard;
+    }
+}
+
+@if(PREPASS_PIPELINE && !TABLE_TEXTURES)
 @fragment
 fn fragment(in: PlantVertexOutput) -> PlantPrepassOutput {
     @if(VISIBILITY_RANGE_DITHER)
@@ -605,7 +635,7 @@ fn fragment(in: PlantVertexOutput, @builtin(front_facing) is_front: bool) -> Pla
     color = vec4<f32>(max(color.rgb, albedo * look.light.x * daylight_share()), color.a);
     var out: PlantFragmentOutput;
     out.color = main_pass_post_lighting_processing(pbr_input, color);
-    @if(!PLANT_PREPASSED)
+    @if(!PLANT_PREPASSED && !TABLE_TEXTURES)
     out.mask = mask;
     return out;
 }

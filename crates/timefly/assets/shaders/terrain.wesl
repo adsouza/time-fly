@@ -37,18 +37,21 @@
 //   main streets between quarters, fading to their mean colour from afar.
 
 import package::terrain_cdlod::{
-    TAP_RIBBON_NONE_M, TerrainBuffer, TerrainLook, TerrainParams, across_span_m, beside_gorge_water, blended_height,
-    cell_octave_noise, detail_coarse_weight, detail_relief_gradient, field_water, lit_height,
+    TAP_RIBBON_NONE_M, TerrainLook, TerrainParams, across_span_m, beside_gorge_water, blended_height,
+    cell_octave_noise, detail_coarse_weight, detail_relief_gradient, field_water, ground_feature,
+    last_feature, lit_height,
     origin_local, strata_datum, strata_rock, strata_terrace, strata_wander, strata_wander_gradient,
     strata_weight, strata_zone, surveyed_land_at, surveyed_roof_cell, surveyed_shares,
-    surveyed_streets, terrain_normal, to_local, vertex_ecology, volcanic_features,
+    surveyed_streets, terrain_normal, to_local, vertex_ecology,
 };
+import package::terrain_table::{patch_cell, terrain_params, terrain_patch};
+@if(TABLE_TEXTURES)
+import package::table::table_word;
 import package::noise::{fade, gradient_noise2, gradient_noise3, hash3, GRADIENTS, NOISE_SCALE};
 import package::planet::planet_position_m;
 import package::snowline::{snowline_m, snowline_raise_from_byte};
 import bevy_pbr::render::mesh_view_bindings::globals;
 
-@group(constants::MATERIAL_BIND_GROUP) @binding(100) var<storage, read> terrain: TerrainBuffer;
 @group(constants::MATERIAL_BIND_GROUP) @binding(101) var inner_height: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(102) var apron_height: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(103) var inner_surface: texture_2d<f32>;
@@ -57,13 +60,22 @@ import bevy_pbr::render::mesh_view_bindings::globals;
 @group(constants::MATERIAL_BIND_GROUP) @binding(106) var<uniform> look: TerrainLook;
 @group(constants::MATERIAL_BIND_GROUP) @binding(107) var inner_ecology: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(108) var apron_ecology: texture_2d<f32>;
-struct CoarsePaintNoise {
-    width: u32,
-    cells: array<u32>,
-}
-
+// Word 0: the lattice's width; then its cells.
+@if(!TABLE_TEXTURES) {
 @group(constants::MATERIAL_BIND_GROUP) @binding(109)
-var<storage, read> coarse_paint_noise: CoarsePaintNoise;
+var<storage, read> coarse_paint_noise: array<u32>;
+
+fn coarse_noise(word: u32) -> u32 {
+    return coarse_paint_noise[word];
+}
+}
+@if(TABLE_TEXTURES) {
+@group(constants::MATERIAL_BIND_GROUP) @binding(109) var coarse_paint_noise: texture_2d<u32>;
+
+fn coarse_noise(word: u32) -> u32 {
+    return table_word(coarse_paint_noise, word);
+}
+}
 // Both fields' land use (M5 Task 9, `landuse_image`): the inner field from column 0, the
 // apron's from column inner.res; `[cropland, pasture, built, clearing]` in 1/254, 255 unknown.
 @group(constants::MATERIAL_BIND_GROUP) @binding(112) var landuse: texture_2d<f32>;
@@ -84,11 +96,26 @@ struct Jobs {
     // x: the levels a pixel reads finer than its size; y: a pixel's side at a metre; z: the
     // camera's height above the ground (m); w: that times the stretch (`Pace::reach`).
     lens: vec4<f32>,
-    list: array<Job>,
+    // pages::MOST_JOBS.
+    list: array<Job, 96>,
 }
-@group(0) @binding(90) var<storage, read> jobs: Jobs;
+@group(0) @binding(90) var<uniform> jobs: Jobs;
 
 const LUMA: vec3<f32> = vec3<f32>(0.2126, 0.7152, 0.0722);
+
+@if(!TABLE_TEXTURES)
+fn ones(bits: u32) -> u32 {
+    return countOneBits(bits);
+}
+
+// WebGL2 has no countOneBits.
+@if(TABLE_TEXTURES)
+fn ones(bits: u32) -> u32 {
+    var n = bits - ((bits >> 1u) & 0x55555555u);
+    n = (n & 0x33333333u) + ((n >> 2u) & 0x33333333u);
+    return (((n + (n >> 4u)) & 0x0f0f0f0fu) * 0x01010101u) >> 24u;
+}
+
 // Linear colours.
 const SNOW: vec3<f32> = vec3<f32>(0.80, 0.84, 0.90);
 const MICROBIAL_MAT: vec3<f32> = vec3<f32>(0.16, 0.19, 0.13);
@@ -1109,7 +1136,7 @@ struct SettlementLand {
 
 fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
     var land: SettlementLand;
-    let head = terrain.patches[CLEARING_SLOT];
+    let head = terrain_patch(CLEARING_SLOT);
     if head.cells.x == 0u {
         return land;
     }
@@ -1119,14 +1146,14 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
         return land;
     }
     let bucket = u32(b.y * n + b.x);
-    var packed = terrain.patches[CLEARING_SLOT + 1u + bucket / 4u].cells[bucket % 4u];
+    var packed = patch_cell(CLEARING_SLOT + 1u + bucket / 4u, bucket % 4u);
     let subs = CLEARING_SLOT + 1u + CLEARING_BUCKET_SLOTS;
     if (packed & 0xffffu) == 0xffffu {
         // A busy bucket (a metro's car parks), split: the sub-bucket's own list.
         let corner = head.morph.xy + vec2<f32>(b) * head.morph.z;
         let s = min(vec2<u32>(floor((xz - corner) / (head.morph.z / f32(CLEARING_SUB)))), vec2<u32>(CLEARING_SUB - 1u));
         let e = (packed >> 16u) * CLEARING_SUB * CLEARING_SUB + s.y * CLEARING_SUB + s.x;
-        packed = terrain.patches[subs + e / 4u].cells[e % 4u];
+        packed = patch_cell(subs + e / 4u, e % 4u);
     }
     let count = packed & 0xffffu;
     if count == 0u {
@@ -1142,8 +1169,8 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
     while k < count {
         let r = start + k;
         k += 1u;
-        let i = terrain.patches[refs + r / 4u].cells[r % 4u];
-        let rect = terrain.patches[rects + i];
+        let i = patch_cell(refs + r / 4u, r % 4u);
+        let rect = terrain_patch(rects + i);
         let d = xz - rect.morph.xy;
         if rect.cells.w == OUTLINE_CODE {
             let fade = clearing_fade(length(d) - outline_radius(rect.cells, rect.morph.z, d) + wobble);
@@ -1302,7 +1329,7 @@ struct GroundMarks {
 
 fn ground_marks(xz: vec2<f32>, footprint: f32, dug: bool) -> GroundMarks {
     let none = GroundMarks(vec4<f32>(0.0), 0.0);
-    let head = terrain.patches[MARK_SLOT];
+    let head = terrain_patch(MARK_SLOT);
     if head.cells.x == 0u {
         return none;
     }
@@ -1312,14 +1339,14 @@ fn ground_marks(xz: vec2<f32>, footprint: f32, dug: bool) -> GroundMarks {
         return none;
     }
     let bucket = u32(b.y * n + b.x);
-    var packed = terrain.patches[MARK_SLOT + 1u + bucket / 4u].cells[bucket % 4u];
+    var packed = patch_cell(MARK_SLOT + 1u + bucket / 4u, bucket % 4u);
     let subs = MARK_SLOT + 1u + MARK_BUCKET_SLOTS;
     if (packed & 0xffffu) == 0xffffu {
         // A busy bucket, split: the sub-bucket's own list.
         let corner = head.morph.xy + vec2<f32>(b) * head.morph.z;
         let s = min(vec2<u32>(floor((xz - corner) / (head.morph.z / f32(MARK_SUB)))), vec2<u32>(MARK_SUB - 1u));
         let e = (packed >> 16u) * MARK_SUB * MARK_SUB + s.y * MARK_SUB + s.x;
-        packed = terrain.patches[subs + e / 4u].cells[e % 4u];
+        packed = patch_cell(subs + e / 4u, e % 4u);
     }
     let count = packed & 0xffffu;
     if count == 0u {
@@ -1336,8 +1363,8 @@ fn ground_marks(xz: vec2<f32>, footprint: f32, dug: bool) -> GroundMarks {
     while k < count {
         let r = start + k;
         k += 1u;
-        let i = terrain.patches[refs + r / 4u].cells[r % 4u];
-        let m = terrain.patches[marks + i];
+        let i = patch_cell(refs + r / 4u, r % 4u);
+        let m = terrain_patch(marks + i);
         let a = m.morph.xy;
         let e = m.morph.zw - a;
         if m.cells.w == 2u {
@@ -1831,8 +1858,8 @@ fn parcel_meets_landmark(centre: vec2<f32>, axis: vec2<f32>, half_size: vec2<f32
     let refs = CLEARING_SLOT + 1u + CLEARING_BUCKET_SLOTS + CLEARING_SUB_SLOTS;
     let side = vec2<f32>(-axis.y, axis.x);
     for (var k = bucket.x; k < bucket.x + bucket.y; k++) {
-        let i = terrain.patches[refs + k / 4u].cells[k % 4u];
-        let rect = terrain.patches[refs + CLEARING_REF_SLOTS + i];
+        let i = patch_cell(refs + k / 4u, k % 4u);
+        let rect = terrain_patch(refs + CLEARING_REF_SLOTS + i);
         if rect.cells.w != 1u && rect.cells.w != LAWN_CODE { continue; }
         let along = vec2<f32>(bitcast<f32>(rect.cells.x), -bitcast<f32>(rect.cells.y));
         let across = vec2<f32>(-along.y, along.x);
@@ -1857,8 +1884,8 @@ fn parcel_meets_town(centre: vec2<f32>, axis: vec2<f32>, half_size: vec2<f32>, b
     let refs = CLEARING_SLOT + 1u + CLEARING_BUCKET_SLOTS + CLEARING_SUB_SLOTS;
     let side = vec2<f32>(-axis.y, axis.x);
     for (var k = bucket.x; k < bucket.x + bucket.y; k++) {
-        let i = terrain.patches[refs + k / 4u].cells[k % 4u];
-        let town = terrain.patches[refs + CLEARING_REF_SLOTS + i];
+        let i = patch_cell(refs + k / 4u, k % 4u);
+        let town = terrain_patch(refs + CLEARING_REF_SLOTS + i);
         if town.cells.w != OUTLINE_CODE { continue; }
         let d = town.morph.xy - centre;
         let local = vec2<f32>(dot(d, axis), dot(d, side));
@@ -2077,14 +2104,14 @@ fn cached_brush(xz: vec2<f32>, scale_m: f32, shift: vec2<u32>) -> vec2<f32> {
     let q = xz / scale_m;
     let base = floor(q);
     let frac = q - base;
-    let width = coarse_paint_noise.width;
+    let width = coarse_noise(0u);
     let cell = vec2<u32>(vec2<i32>(base) + vec2<i32>(i32(width / 2u)));
-    let i = cell.y * width + cell.x;
+    let i = 1u + cell.y * width + cell.x;
     let corners = vec4<u32>(
-        coarse_paint_noise.cells[i],
-        coarse_paint_noise.cells[i + 1u],
-        coarse_paint_noise.cells[i + width],
-        coarse_paint_noise.cells[i + width + 1u],
+        coarse_noise(i),
+        coarse_noise(i + 1u),
+        coarse_noise(i + width),
+        coarse_noise(i + width + 1u),
     );
     let uv = vec2<f32>(fade(frac.x), fade(frac.y));
     let lower = cached_brush_slice(corners, shift, frac, uv, 0.37);
@@ -2833,7 +2860,7 @@ fn paint(
             let far = select(fade, max(fade, pooled), (mapped & 0x20000000u) != 0u);
             let sub = vec2<u32>(floor(fract(xz / 12.0) * 4.0));
             let roof_sample = f32((mask >> (sub.y * 4u + sub.x)) & 1u);
-            let coverage = mix(roof_sample, f32(countOneBits(mask)) / 16.0, smoothstep(2.0, 12.0, footprint));
+            let coverage = mix(roof_sample, f32(ones(mask)) / 16.0, smoothstep(2.0, 12.0, footprint));
             let rgb = vec3<u32>((mapped >> 24u) & 15u, (mapped >> 20u) & 15u, (mapped >> 16u) & 15u);
             let roof = pow(vec3<f32>(rgb) / 15.0, vec3<f32>(2.2));
             c = mix(c, roof, far * coverage);
@@ -2929,7 +2956,7 @@ fn paint(
     var still_water = 0.0;
     if marks.y + marks.z > 0.0 {
         c = mix(c, CANAL_QUAY, marks.z);
-        if terrain.patches[MARK_SLOT].cells.z != 0u {
+        if terrain_patch(MARK_SLOT).cells.z != 0u {
             c = mix(c, LAGOON_WATER, marks.y);
             still_water = marks.y * (1.0 - snow);
         } else {
@@ -2995,20 +3022,20 @@ fn bound_dune_tilt(base: vec2<f32>, dune: vec2<f32>) -> vec2<f32> {
 // See GeyserClearings::append. Interpolate cover weights, never class numbers.
 fn basin_cover(data: u32, cell: vec2<u32>) -> vec3<f32> {
     let i = cell.y * 256u + cell.x;
-    let word = u32(volcanic_features[data + i / 32u][(i / 8u) % 4u]);
+    let word = u32(ground_feature(data + i / 32u)[(i / 8u) % 4u]);
     let kind = (word >> (2u * (i % 8u))) & 3u;
     return select(vec3<f32>(0.0), vec3<f32>(1.0), vec3<u32>(kind) == vec3<u32>(0u, 1u, 2u));
 }
 
 fn geothermal_ground(xz: vec2<f32>, footprint: f32, base: vec3<f32>) -> vec4<f32> {
-    let start = u32(volcanic_features[arrayLength(&volcanic_features) - 1u].y);
+    let start = u32(last_feature().y);
     if start == 0u || footprint > 60.0 { return vec4<f32>(base, 0.0); }
-    let count = u32(volcanic_features[start].x);
+    let count = u32(ground_feature(start).x);
     var h = start + 1u;
     for (var i = 0u; i < count; i += 1u) {
-        let field = volcanic_features[h];
+        let field = ground_feature(h);
         let data = u32(field.z);
-        let east = volcanic_features[h + 1u].xy;
+        let east = ground_feature(h + 1u).xy;
         let south = vec2<f32>(-east.y, east.x);
         let d = xz - field.xy;
         let p = vec2<f32>(dot(d, east), dot(d, south));
@@ -3029,16 +3056,16 @@ fn geothermal_ground(xz: vec2<f32>, footprint: f32, base: vec3<f32>) -> vec4<f32
             mix(basin_cover(data, c + vec2<u32>(0u, 1u)), basin_cover(data, c + vec2<u32>(1u)), w.x),
             w.y,
         );
-        let soil = volcanic_features[h + 2u].rgb;
-        let meadow = volcanic_features[h + 3u].rgb;
+        let soil = ground_feature(h + 2u).rgb;
+        let meadow = ground_feature(h + 3u).rgb;
         let wooded = meadow * vec3<f32>(0.33, 0.52, 0.39);
         var color = soil * cover.x + meadow * cover.y + wooded * cover.z
             + base * max(0.0, 1.0 - dot(cover, vec3<f32>(1.0)));
         color *= 1.0 + 0.42 * broad + 0.18 * streak;
         var sinter = 0.0;
         for (var j = 0u; j < u32(field.w); j += 1u) {
-            let vent = volcanic_features[h + 4u + 2u * j];
-            let shape = volcanic_features[h + 5u + 2u * j];
+            let vent = ground_feature(h + 4u + 2u * j);
+            let shape = ground_feature(h + 5u + 2u * j);
             let v = xz - vent.xy;
             let r = vec2<f32>(dot(v, east), dot(v, south));
             let uv = vec2<f32>(r.x - shape.x * r.y, r.y) / vent.zw;
@@ -3131,7 +3158,7 @@ fn fragment(in: PageVertex) -> Texel {
 // The ground's look before the light, `within` (0 to 1) a `texel` of level `k`, at the texel's own
 // size.
 fn ground_at(k: i32, texel: vec2<i32>, within: vec2<f32>) -> Texel {
-    let params = terrain.params;
+    let params = terrain_params();
     let quad = params.lattice.x;
     var whole: vec2<i32>;
     var offset: vec2<f32>;

@@ -352,7 +352,7 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
         &palette,
         &buffer,
         buffers.add(crate::terrain::material::no_rail_cuts()),
-        volcanic_features.clone(),
+        &volcanic_features,
         // A uniform value doesn't change a pipeline, so the default options warm every one.
         look_for(&grid, TerrainOptions::default()),
     );

@@ -1,8 +1,8 @@
 // CDLOD vertex math for the region terrain (M2 design §6.3), shared by terrain.wesl (the main
 // pass) and terrain_prepass.wesl (depth, normal and shadow passes), so every pass displaces a
 // vertex identically. WGSL with a volcanic feature buffer and one import, the shared noise (for the
-// detail relief): the GPU parity test (tests/region_gpu.rs) compiles it on its own, with
-// noise.wesl in place of the import, and a compute entry point.
+// detail relief), but for WebGL2's table: the GPU parity test (tests/region_gpu.rs) compiles it on
+// its own, with noise.wesl in place of the import, and a compute entry point.
 //
 // It mirrors timefly_core::terrain operation for operation: `cdlod_morph` is `morph_vertex`,
 // `blended_height` is `blended_height_m`, the drop in `cdlod_vertex` is `curvature_drop_m`,
@@ -28,6 +28,8 @@
 // by its morph factor so a fully morphed vertex matches the coarser patch beside it.
 
 import package::noise::{gradient_noise2, gradient_noise2_grad};
+@if(TABLE_TEXTURES)
+import package::table::{table_floats, table_rows};
 
 // Surveyed banks already have world heights and follow the survey chunk's
 // curvature. Their mesh tag is outside the patch buffer (terrain/mod.rs).
@@ -101,7 +103,29 @@ struct TerrainLook {
     sky_horizon: vec4<f32>,
 }
 
+@if(!TABLE_TEXTURES) {
 @group(constants::MATERIAL_BIND_GROUP) @binding(115) var<storage, read> volcanic_features: array<vec4<f32>>;
+
+fn ground_feature(row: u32) -> vec4<f32> {
+    return volcanic_features[row];
+}
+
+fn last_feature() -> vec4<f32> {
+    return volcanic_features[arrayLength(&volcanic_features) - 1u];
+}
+}
+
+@if(TABLE_TEXTURES) {
+@group(constants::MATERIAL_BIND_GROUP) @binding(115) var volcanic_features: texture_2d<u32>;
+
+fn ground_feature(row: u32) -> vec4<f32> {
+    return table_floats(volcanic_features, row);
+}
+
+fn last_feature() -> vec4<f32> {
+    return ground_feature(table_rows(volcanic_features) - 1u);
+}
+}
 
 // The active settlement tiles append sparse roof pages to the terrain feature buffer.
 // Negative directory entries flag mapped surface streets (mapped_roofs::append_atlas).
@@ -109,15 +133,15 @@ fn survey_page(header: u32, bounds: vec4<i32>, page: vec2<i32>) -> f32 {
     let at = page - bounds.xy;
     if any(at < vec2<i32>(0)) || any(at >= bounds.zw) { return 0.0; }
     let i = u32(at.y * bounds.z + at.x);
-    return volcanic_features[header + 1u + i / 4u][i % 4u];
+    return ground_feature(header + 1u + i / 4u)[i % 4u];
 }
 
 // Blend across page boundaries. Give a mapped street its whole block, then
 // let the painted lanes return over the neighbouring unsurveyed blocks.
 fn surveyed_streets(xz: vec2<f32>) -> f32 {
-    let header = u32(volcanic_features[arrayLength(&volcanic_features) - 1u].x);
+    let header = u32(last_feature().x);
     if header == 0u { return 0.0; }
-    let bounds = vec4<i32>(volcanic_features[header]);
+    let bounds = vec4<i32>(ground_feature(header));
     let q = xz / 192.0 - 0.5;
     let p = vec2<i32>(floor(q));
     let f = fract(q);
@@ -134,9 +158,9 @@ fn surveyed_streets(xz: vec2<f32>) -> f32 {
 
 // Each 12 m cell contains sixteen 3 m roof samples, RGB444 and a neighborhood bit.
 fn surveyed_roof_cell(xz: vec2<f32>) -> u32 {
-    let header = u32(volcanic_features[arrayLength(&volcanic_features) - 1u].x);
+    let header = u32(last_feature().x);
     if header == 0u { return 0u; }
-    let bounds = vec4<i32>(volcanic_features[header]);
+    let bounds = vec4<i32>(ground_feature(header));
     let cell = vec2<i32>(floor(xz / 12.0));
     let page = vec2<i32>(floor(xz / 192.0));
     let entry = survey_page(header, bounds, page);
@@ -144,7 +168,7 @@ fn surveyed_roof_cell(xz: vec2<f32>) -> u32 {
     if start == 0u { return 0u; }
     let within = vec2<u32>(cell - 16 * page);
     let j = within.y * 16u + within.x;
-    return bitcast<u32>(volcanic_features[start + j / 4u][j % 4u]);
+    return bitcast<u32>(ground_feature(start + j / 4u)[j % 4u]);
 }
 
 // The rows of the records near xz (`volcanic_rows` in terrain/material.rs): its 8192 m bin,
@@ -153,18 +177,18 @@ fn surveyed_roof_cell(xz: vec2<f32>) -> u32 {
 // the craters alone).
 // The five share vectors precede the tree. The CPU supplies them from Cover::shares.
 fn surveyed_shares(kind: u32) -> vec4<f32> {
-    return volcanic_features[u32(volcanic_features[0].z) - 6u + kind];
+    return ground_feature(u32(ground_feature(0u).z) - 6u + kind);
 }
 
 fn surveyed_land_at(p: vec2<f32>) -> u32 {
-    let header = volcanic_features[0];
+    let header = ground_feature(0u);
     var i = u32(header.z);
     let stop = i + u32(header.w);
     var rank = 1e20;
     var kind = 0u;
     while i < stop {
-        let a = volcanic_features[i];
-        let b = volcanic_features[i + 1u];
+        let a = ground_feature(i);
+        let b = ground_feature(i + 1u);
         if b.z == 0.0 {
             if any(p < a.xy) || any(p > a.zw) {
                 i += u32(b.w);
@@ -186,17 +210,17 @@ fn surveyed_land_at(p: vec2<f32>) -> u32 {
 }
 
 fn volcanic_range(xz: vec2<f32>) -> vec3<u32> {
-    if volcanic_features[0].x == 0.0 { return vec3<u32>(0u); }
+    if ground_feature(0u).x == 0.0 { return vec3<u32>(0u); }
     let b = clamp(floor(xz / 8192.0 + vec2<f32>(32.0)), vec2<f32>(0.0), vec2<f32>(63.0));
-    let bin = volcanic_features[1u + u32(b.y) * 64u + u32(b.x)];
+    let bin = ground_feature(1u + u32(b.y) * 64u + u32(b.x));
     if bin.z == 0.0 { return vec3<u32>(0u); }
     let sub = clamp(floor((xz - (b - vec2<f32>(32.0)) * 8192.0) / 512.0), vec2<f32>(0.0), vec2<f32>(15.0));
-    let span = volcanic_features[u32(bin.z) + u32(sub.y) * 16u + u32(sub.x)];
+    let span = ground_feature(u32(bin.z) + u32(sub.y) * 16u + u32(sub.x));
     if span.w == 0.0 { return vec3<u32>(span.xyz); }
     // A crowded sub-bin splits into 64 m cells.
     let corner = (b - vec2<f32>(32.0)) * 8192.0 + sub * 512.0;
     let cell = clamp(floor((xz - corner) / 64.0), vec2<f32>(0.0), vec2<f32>(7.0));
-    return vec3<u32>(volcanic_features[u32(span.w) + u32(cell.y) * 8u + u32(cell.x)].xyz);
+    return vec3<u32>(ground_feature(u32(span.w) + u32(cell.y) * 8u + u32(cell.x)).xyz);
 }
 
 // One selected patch (`PatchInstance` in terrain/material.rs), indexed by the entity's MeshTag.
@@ -401,11 +425,11 @@ fn gorge_ground(xz: vec2<f32>, h: f32) -> f32 {
     var height = h;
     let span = volcanic_range(xz);
     for (var i = span.x; i < span.z; i += 2u) {
-        let shape = volcanic_features[i + 1u];
+        let shape = ground_feature(i + 1u);
         if shape.w == -5.0 || shape.w == -9.0 {
-            height = gorge_cut(volcanic_features[i], shape, xz, height);
+            height = gorge_cut(ground_feature(i), shape, xz, height);
         } else if shape.w == -8.0 {
-            height = terrace_height(volcanic_features[i], shape, xz, height);
+            height = terrace_height(ground_feature(i), shape, xz, height);
         }
     }
     return height;
@@ -422,9 +446,9 @@ fn gorge_water(xz: vec2<f32>, vertex_margin: f32) -> vec4<f32> {
     var found = vec4<f32>(0.0);
     let span = volcanic_range(xz);
     for (var i = span.x; i < span.z; i += 2u) {
-        let shape = volcanic_features[i + 1u];
+        let shape = ground_feature(i + 1u);
         if shape.w != -6.0 { continue; }
-        let vent = volcanic_features[i];
+        let vent = ground_feature(i);
         let a = gorge_along(vent, shape, xz);
         let inside = a.x < shape.y;
         let g = abs(shape.z);
@@ -445,9 +469,9 @@ fn gorge_water(xz: vec2<f32>, vertex_margin: f32) -> vec4<f32> {
 fn beside_gorge_water(xz: vec2<f32>, past: f32) -> bool {
     let span = volcanic_range(xz);
     for (var i = span.x; i < span.z; i += 2u) {
-        let shape = volcanic_features[i + 1u];
+        let shape = ground_feature(i + 1u);
         if shape.w != -6.0 { continue; }
-        let vent = volcanic_features[i];
+        let vent = ground_feature(i);
         let delta = xz - vent.xy;
         let cs = vec2<f32>(cos(shape.x), sin(shape.x));
         let across = dot(delta, vec2<f32>(-cs.y, cs.x));
@@ -463,8 +487,8 @@ fn crater_height(params: TerrainParams, xz: vec2<f32>, h: f32, pads: bool) -> f3
     let span = volcanic_range(xz);
     let end = select(span.z, span.y, pads);
     for (var i = span.x; i < end; i += 2u) {
-        let shape = volcanic_features[i + 1u];
-        let vent = volcanic_features[i];
+        let shape = ground_feature(i + 1u);
+        let vent = ground_feature(i);
         let r = vent.z;
         let d = length(xz - vent.xy);
         if d >= crater_reach(vent, shape) { continue; }
@@ -619,16 +643,50 @@ struct RiverMip {
     last: vec2<i32>,
 }
 
+@if(!TABLE_TEXTURES) {
+// Which power of two `n` is.
+fn power_of_two(n: u32) -> u32 {
+    return countTrailingZeros(n);
+}
+
+fn height_levels(inner: texture_2d<f32>) -> u32 {
+    return textureNumLevels(inner);
+}
+
+fn water_levels(inner: texture_2d<u32>) -> u32 {
+    return textureNumLevels(inner);
+}
+}
+
+// WebGL2 has neither builtin. The field's textures have all the mip levels their size allows.
+@if(TABLE_TEXTURES) {
+fn power_of_two(n: u32) -> u32 {
+    return u32(round(log2(f32(n))));
+}
+
+fn all_levels(size: u32) -> u32 {
+    return u32(floor(log2(f32(size) + 0.5))) + 1u;
+}
+
+fn height_levels(inner: texture_2d<f32>) -> u32 {
+    return all_levels(textureDimensions(inner).x);
+}
+
+fn water_levels(inner: texture_2d<u32>) -> u32 {
+    return all_levels(textureDimensions(inner).x);
+}
+}
+
 // Inclusive mip footprint. An empty range also handles points outside the field. Mirrored by
 // timefly_core::terrain::river_floor::river_mip.
 fn river_mip(params: TerrainParams, cell: vec2<u32>, lod: u32, levels: u32) -> RiverMip {
     let empty = RiverMip(0u, vec2<i32>(1), vec2<i32>(0));
     let f = field_cells(params, params.inner);
     let per = u32(f.y);
-    if f.y <= 0 || (per & (per - 1u)) != 0u || lod <= countTrailingZeros(per) {
+    if f.y <= 0 || (per & (per - 1u)) != 0u || lod <= power_of_two(per) {
         return empty;
     }
-    let j = lod - countTrailingZeros(per);
+    let j = lod - power_of_two(per);
     if j >= levels { return empty; }
     let res = i32(params.inner.z);
     let n = (vec2<i32>(cell) - vec2<i32>(f.x)) >> vec2<u32>(lod);
@@ -640,7 +698,7 @@ fn river_mip(params: TerrainParams, cell: vec2<u32>, lod: u32, levels: u32) -> R
 }
 
 fn river_floor(inner: texture_2d<f32>, params: TerrainParams, cell: vec2<u32>, lod: u32) -> f32 {
-    let mip = river_mip(params, cell, lod, textureNumLevels(inner));
+    let mip = river_mip(params, cell, lod, height_levels(inner));
     var least = RIVER_FLOOR_NONE;
     for (var y = mip.first.y; y <= mip.last.y; y += 1) {
         for (var x = mip.first.x; x <= mip.last.x; x += 1) {
@@ -653,7 +711,7 @@ fn river_floor(inner: texture_2d<f32>, params: TerrainParams, cell: vec2<u32>, l
 // Bound a dry corner by the lowest wet channel level in its terrain-floor footprint. The CPU
 // twin is timefly_core::terrain::river_floor::river_surface_m (compared in region_gpu.rs).
 fn river_surface(inner_water: texture_2d<u32>, params: TerrainParams, cell: vec2<u32>, lod: u32, height: f32) -> f32 {
-    let mip = river_mip(params, cell, lod, textureNumLevels(inner_water));
+    let mip = river_mip(params, cell, lod, water_levels(inner_water));
     var level = height;
     for (var y = mip.first.y; y <= mip.last.y; y += 1) {
         for (var x = mip.first.x; x <= mip.last.x; x += 1) {
@@ -747,7 +805,7 @@ fn detail_smoothstep(e0: f32, e1: f32, x: f32) -> f32 {
 // ((cell & mask) + offset) x 2^-shift, exact in f32.
 fn cell_octave_noise(cell: vec2<u32>, offset: vec2<f32>, shift: u32, seed: u32) -> f32 {
     let mask = (1u << shift) - 1u;
-    let inv = ldexp(1.0, -i32(shift));
+    let inv = bitcast<f32>((127u - shift) << 23u);
     let index = vec2<i32>(cell >> vec2<u32>(shift));
     let fraction = (vec2<f32>(cell & vec2<u32>(mask)) + offset) * inv;
     return gradient_noise2(index, fraction, seed);
@@ -813,7 +871,7 @@ fn detail_relief_gradient(
             let soft = DETAIL_SOFT_M[k];
             let amp = (soft + (DETAIL_ROUGH_M[k] - soft) * roughness) * fade;
             let mask = (1u << shift) - 1u;
-            let inv = ldexp(1.0, -i32(shift));
+            let inv = bitcast<f32>((127u - shift) << 23u);
             let index = vec2<i32>(cell >> vec2<u32>(shift));
             let fraction = (vec2<f32>(cell & vec2<u32>(mask)) + offset) * inv;
             let n = gradient_noise2_grad(index, fraction, DETAIL_SEED + k);
@@ -857,21 +915,21 @@ struct StrataZone {
 fn strata_zone(xz: vec2<f32>) -> StrataZone {
     var zone: StrataZone;
     zone.weight = 0.0;
-    let first = u32(volcanic_features[0].y);
+    let first = u32(ground_feature(0u).y);
     if first == 0u { return zone; }
-    let count = u32(volcanic_features[first].x);
+    let count = u32(ground_feature(first).x);
     for (var k = 0u; k < count; k = k + 1u) {
         let h = first + 1u + 4u * k;
-        let rect = volcanic_features[h];
-        let shape = volcanic_features[h + 1u];
+        let rect = ground_feature(h);
+        let shape = ground_feature(h + 1u);
         let e = min(min(min(xz.x - rect.x, rect.z - xz.x), xz.y - rect.y), rect.w - xz.y);
         let w = detail_smoothstep(0.0, shape.x, e);
         if w > 0.0 {
             zone.first = first;
             zone.rect = rect;
             zone.shape = shape;
-            zone.datum = volcanic_features[h + 2u];
-            zone.rows = volcanic_features[h + 3u];
+            zone.datum = ground_feature(h + 2u);
+            zone.rows = ground_feature(h + 3u);
             zone.weight = w;
             return zone;
         }
@@ -880,7 +938,7 @@ fn strata_zone(xz: vec2<f32>) -> StrataZone {
 }
 
 fn strata_datum_value(zone: StrataZone, i: u32) -> f32 {
-    return volcanic_features[zone.first + u32(zone.rows.y) + i / 4u][i % 4u];
+    return ground_feature(zone.first + u32(zone.rows.y) + i / 4u)[i % 4u];
 }
 
 // `StrataZone::datum_at`: the datum lattice read bilinearly, the coordinate clamped.
@@ -914,7 +972,7 @@ fn strata_terrace(zone: StrataZone, d: f32, q: f32, slope: f32) -> vec2<f32> {
     var a = repeats * zone.shape.w;
     let units = zone.first + u32(zone.rows.z) + 1u;
     for (var k = 0u; k < u32(zone.rows.w); k = k + 1u) {
-        let unit = volcanic_features[units + 3u * k];
+        let unit = ground_feature(units + 3u * k);
         let t = unit.x;
         if d < a + t {
             let c = unit.y;
@@ -954,7 +1012,7 @@ fn strata_wander_gradient(
     for (var k = 0u; k < 2u; k = k + 1u) {
         let shift = STRATA_WARP_SHIFTS[k];
         let mask = (1u << shift) - 1u;
-        let inv = ldexp(1.0, -i32(shift));
+        let inv = bitcast<f32>((127u - shift) << 23u);
         let index = vec2<i32>(cell >> vec2<u32>(shift));
         let fraction = (vec2<f32>(cell & vec2<u32>(mask)) + offset) * inv;
         g = g + STRATA_WARP_WEIGHTS[k] * inv * gradient_noise2_grad(index, fraction, STRATA_SEED + k).yz;
@@ -996,15 +1054,15 @@ fn strata_offset(
 fn strata_rock(zone: StrataZone, d: f32) -> vec4<f32> {
     if d < 0.0 { return vec4<f32>(0.0); }
     let units = zone.first + u32(zone.rows.z);
-    let basement = vec4<f32>(volcanic_features[units].xyz, 1.0);
+    let basement = vec4<f32>(ground_feature(units).xyz, 1.0);
     if d >= zone.shape.z { return basement; }
     var a = floor(d / zone.shape.w) * zone.shape.w;
     for (var k = 0u; k < u32(zone.rows.w); k = k + 1u) {
-        let unit = volcanic_features[units + 1u + 3u * k];
+        let unit = ground_feature(units + 1u + 3u * k);
         if d < a + unit.x {
             // The unit's cliff colour row follows its own, the slope's the cliff's.
             let row = units + 2u + 3u * k + select(1u, 0u, d - a < unit.y * unit.x);
-            return vec4<f32>(volcanic_features[row].xyz, 1.0);
+            return vec4<f32>(ground_feature(row).xyz, 1.0);
         }
         a = a + unit.x;
     }
@@ -1289,11 +1347,11 @@ fn terrain_normal(
     var e = texel_step(params, xz);
     let span = volcanic_range(xz);
     for (var i = span.x; i < span.z; i += 2u) {
-        let shape = volcanic_features[i + 1u];
+        let shape = ground_feature(i + 1u);
         // Level lava beds keep the terrain's original normal sampling
         // distance, as in surface_normal. Only real cones need a finer step.
         if shape.w == -6.0 || (shape.w == 0.0 && shape.x == 0.0 && shape.y == 0.0) { continue; }
-        let vent = volcanic_features[i];
+        let vent = ground_feature(i);
         let offset = abs(xz - vent.xy);
         if max(offset.x, offset.y) <= crater_reach(vent, shape) {
             e = 8.0;

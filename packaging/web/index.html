@@ -101,8 +101,8 @@
     const build = "__TIMEFLY_BUILD__";
     const tag = build.startsWith("__") ? "" : `?v=${build}`;
     globalThis.timeFlyBuildTag = tag;
-    const wasmUrl = new URL(`./timefly_bg.wasm${tag}`, import.meta.url).href;
     const wasmStage = "WebAssembly download and startup";
+    let wasmUrl;
     let stage;
     let startedAt;
     let wasmResponseEnd;
@@ -191,11 +191,33 @@
       },
     };
 
+    // The engine is built twice, as one build can't draw with both. Its WebGL 2 build is for
+    // browsers without WebGPU, or whose graphics card it can't use. `?graphics=webgl` or
+    // `?graphics=webgpu` asks for one. With neither, the WebGPU build says what's missing.
+    async function chooseEngine() {
+      const asked = new URLSearchParams(location.search).get("graphics");
+      if (asked === "webgl") return "timefly_webgl";
+      if (asked === "webgpu") return "timefly";
+      try {
+        const options = { powerPreference: "high-performance" };
+        if (await navigator.gpu?.requestAdapter(options)) return "timefly";
+      } catch (error) {
+        console.warn("No WebGPU:", error);
+      }
+      const context = document.createElement("canvas").getContext("webgl2");
+      // Browsers keep few contexts at once: leave this one's place to the game.
+      context?.getExtension("WEBGL_lose_context")?.loseContext();
+      return context ? "timefly_webgl" : "timefly";
+    }
+
     const navigation = performance.getEntriesByType("navigation")[0];
     if (navigation?.responseEnd) logTimeFlyStartup("HTML response", navigation.responseEnd);
-    advance("JavaScript bindings", "Loading game code…");
+    advance("graphics check", "Loading game code…");
     try {
-      const { default: init } = await import(`./timefly.js${tag}`);
+      const engine = await chooseEngine();
+      wasmUrl = new URL(`./${engine}_bg.wasm${tag}`, import.meta.url).href;
+      advance("JavaScript bindings");
+      const { default: init } = await import(`./${engine}.js${tag}`);
       advance(wasmStage, "Downloading the game engine…");
       if (globalThis.PerformanceObserver?.supportedEntryTypes?.includes("resource")) {
         resourceObserver = new PerformanceObserver(list => {

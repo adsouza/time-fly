@@ -19,6 +19,8 @@ pub(super) const BUDGET: usize = 6;
 const MOST_BUDGETS: usize = 4;
 /// The tiles drawn a frame while nothing shows yet, behind the cloud.
 pub(super) const BARE_BUDGET: usize = 24;
+/// The most jobs a frame ever has (`terrain.wesl`'s `Jobs`).
+pub(super) const MOST_JOBS: usize = BARE_BUDGET * MOST_BUDGETS;
 /// The samples a texel of a page drawn again to smooth the paint's hard edges (`terrain.wesl`'s
 /// `FINE_SAMPLES`): it counts as so many tiles.
 const FINE: u16 = 4;
