@@ -28,8 +28,9 @@ pub fn stoop(design: Design) -> Option<Stoop> {
         }),
         Design::MarbleRowhouse => Some(Stoop {
             front: 0.41,
-            rise: 0.07,
-            steps: 3,
+            // The sidewalk, laid up to the wall, stands a step deep over the ground.
+            rise: 0.1,
+            steps: 4,
             railed: false,
         }),
         _ => None,

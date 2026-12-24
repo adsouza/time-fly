@@ -1661,7 +1661,8 @@ storeys high and narrower than New York's. The steps follow Baltimore Heritage's
 [Anatomy of a Rowhouse](https://baltimoreheritage.org/resources/anatomy-of-a-rowhouse/), which dates
 them from the 1850s to the 1930s; the oldest neighbourhoods get them from 1840, the first era the
 table knows. Baltimore magazine's history of the city's rowhomes gives the order in which the
-neighbourhoods were built. Densities and radii are again approximations.
+neighbourhoods were built. Densities and radii are again approximations. On these streets the
+sidewalk runs on to the houses' walls, as it does there, unless the houses stand back behind yards.
 
 ## City walls
 

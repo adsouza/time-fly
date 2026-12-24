@@ -1445,6 +1445,7 @@ impl TileJob {
                     // car parks and pitches lie between them.
                     self.seat_mapped_playgrounds(source);
                     self.seat_mapped_grounds(source);
+                    crate::roads::sidewalks_to_walls(source, &mut self.survey);
                 }
                 Stage::MappedNeighbours(sites)
             }

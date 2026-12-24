@@ -144,7 +144,7 @@ const MARBLE_STEP: u32 = 29u;
 const STEP_MARBLE = vec3<f32>(0.60, 0.585, 0.54);
 // The top of a marble-stepped house's stoop and basement, as a share of its height
 // (`meshes::stoop`), and the height (m) under which it has two storeys and not three.
-const MARBLE_LANDING: f32 = 0.07;
+const MARBLE_LANDING: f32 = 0.1;
 const LOW_ROWHOUSE_M: f32 = 8.8;
 const PACKED_LEAST: f32 = 0.56;
 const PACKED_MEAN: f32 = 0.78;

@@ -4,6 +4,7 @@ use super::*;
 use crate::street_detail;
 use timefly_core::cell_map::{CellMap, CellSet};
 use timefly_core::deep_time::{CalendarYear, YearCe};
+use timefly_core::settlement::architecture::{Design, brownstone_share, rowhouse_at};
 mod approaches;
 mod gaps;
 use bevy_math::I64Vec2;
@@ -1067,6 +1068,36 @@ impl street_detail::Ground for StreetGround<'_> {
         recent.0[slot] = (p, road, ground);
         recent.1 = (slot + 1) % STREET_GROUND_KEPT;
         (road, ground)
+    }
+}
+
+/// Runs the tile's sidewalks on to the houses' walls in the neighbourhoods of rowhouses whose
+/// front steps stand on them ([`street_detail::sidewalks_to_walls`]): Baltimore's, with their
+/// marble steps. For once the tile's streets are drawn and its mapped buildings are in.
+pub fn sidewalks_to_walls(source: &SettlementSource, survey: &mut Survey) {
+    if !survey.detail.street() {
+        return;
+    }
+    let spec = &source.grid.spec;
+    let basis = spec.frame().basis();
+    let steps_on_walk = |(x, z): (i32, i32)| {
+        let mid = (DVec2::new(f64::from(x), f64::from(z)) + 0.5) * crate::survey::CHUNK_M;
+        let (lat, lon) = geo_to_latlon(render_to_geo(basis.local_to_dir(mid.x, mid.y)));
+        rowhouse_at(lat) == Design::MarbleRowhouse
+            && brownstone_share(lat, lon, spec.snapshot.date()) > 0.
+    };
+    if !survey.chunks.keys().any(|&cell| steps_on_walk(cell)) {
+        return;
+    }
+    for (&cell, chunk) in Arc::make_mut(&mut survey.chunks) {
+        if steps_on_walk(cell) {
+            street_detail::sidewalks_to_walls(
+                &mut chunk.street,
+                &SourceGround(source),
+                &survey.blocks,
+                &survey.streets,
+            );
+        }
     }
 }
 

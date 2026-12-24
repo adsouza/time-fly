@@ -1752,7 +1752,7 @@ fn marble_steps_are_low_and_leave_the_pavement_open() {
     };
     assert!(blocked(Vec3::new(0., 0.8, 0.39)));
     assert!(blocked(Vec3::new(-0.33, 0.04, 0.45)));
-    assert!(!blocked(Vec3::new(-0.33, 0.12, 0.45)));
+    assert!(!blocked(Vec3::new(-0.33, 0.15, 0.45)));
     assert!(!blocked(Vec3::new(0.25, 0.04, 0.45)));
 }
 
