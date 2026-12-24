@@ -1,5 +1,6 @@
 //! Flight snapshot format, capture from live state, and restoration.
 use crate::application::ReplayTrace;
+use crate::application::flight::lift_over_swell_m;
 use crate::application::placement::{Arrival, FlyPlacements, FlyPlacer};
 use crate::application::position::{FlyPlace, Place, ShotWorld};
 use crate::application::view::DrawnRegion;
@@ -1051,15 +1052,22 @@ fn restore_shot(
             commands.remove_resource::<ResumeDescent>();
             // Over the player's own place the fly is already theirs, and may have been lifted
             // clear of what stands there.
+            let mut camera = pose.camera;
             if let Some((_, Arrival::At(fly))) = pose.region {
                 *worlds.placer.place_in_region() = fly;
                 worlds.fly_chase.reset();
+                // A view saved among the swells opens over them, as its fly does.
+                if let Some(region) = &region {
+                    let lift_m = lift_over_swell_m(&region.grid, fly.pos_m);
+                    camera.eye[1] += lift_m;
+                    camera.target[1] += lift_m;
+                }
             }
             // Changed ground can bury a saved camera. Let the chase reset then.
             if plan.hold_region_camera {
                 commands.insert_resource(HeldCamera {
                     world: ShotWorld::Region,
-                    camera: pose.camera,
+                    camera,
                 });
             }
             info!(
