@@ -2167,3 +2167,65 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The height of the drop is a guess: no source gives it.
 * Which way it falls is an estimate from the slope.
+
+### Aït Benhaddou (rank 1570)
+
+* The hill is part of the model and simpler than the real one.
+* The kasbahs stand in rough places. Their carving is a simpler pattern.
+
+### Bab Mansour, Meknes (rank 1571)
+
+* The tilework is a plain net. The real one is much finer.
+* The granaries, the pool and the rest of the sultan's city aren't modelled yet.
+
+### Hassan Tower, Rabat (rank 1572)
+
+* The columns all have the same height. The real ones were put together from what was found.
+* The mausoleum is a simpler form. The Kasbah of the Udayas and Chellah aren't modelled yet.
+
+### Skala du Port, Essaouira (rank 1573)
+
+* The outline is real. The heights and the number of guns are estimates.
+* The ramparts on the town's sea side aren't modelled yet.
+
+### Bab el-Okla, Tétouan (rank 1574)
+
+* The houses behind the gate stand for the old town, by guess.
+* The first gate, of about 1490, is a plain estimate.
+
+### Cistern of Mazagan, El Jadida (rank 1575)
+
+* The way in is wider than the real stair, so that a fly can find it.
+* The bastions and walls of the fort round it aren't modelled yet.
+
+### Ketchaoua Mosque, Algiers (rank 1576)
+
+* The mosques of 1612 and 1794 are guesses: only words are left of them.
+* It stands for the Casbah, whose streets are the real ones at 1991 and 2026.
+
+### Ghardaïa (rank 1577)
+
+* The nearest 139 houses are real outlines. Their heights, colours and doors are guesses.
+* The other four towns of the valley and the palm groves aren't modelled yet.
+
+### Great Mosque of the Beni Hammad (rank 1578)
+
+* Only the minaret's height is measured. The roof and arches are estimates.
+* The palaces and the keep of the city aren't modelled yet.
+
+### Zaytuna Mosque, Tunis (rank 1579)
+
+* The minarets of 1439 and 1637 are guesses.
+* It stands inside the older Tunis survey, so it has no window of its own.
+* A fly can go into the court, but not into the hall.
+
+### Ribat of Sousse (rank 1580)
+
+* The tower's height is an estimate.
+* It stands inside the survey made for the city's stadium. The great mosque and the kasbah aren't modelled yet.
+
+### Sidi Bou Saïd (rank 1581)
+
+* The nearest 38 houses are real outlines. Their heights, doors and domes are guesses.
+* The cape under it is raised from real heights, for the map had it as flat land by the sea.
+* It stands inside the older Carthage survey.

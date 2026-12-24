@@ -614,3 +614,15 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1567 | Hili Grand Tomb, 24.292237, 55.793828 | At 2000 BCE a round tomb of pale smooth blocks with two doors. From 1200 BCE a heap of stones. At 2026 whole again, but for its roof. |
 | 1568 | Rock Shelter of Jebel Faya, 25.1222, 55.8474 | At 21,000 years ago an empty shelter under a long rock roof. From 6500 to 3500 BCE a fire and skins to sleep on. Then it is empty again. At 2026 a square trench with a white cloth over it. |
 | 1569 | Falls of Wadi Wurayah, 25.3959, 56.2691 | From 3000 BCE a small white waterfall into a green pool between dark rocks. |
+| 1570 | Aït Benhaddou, 31.047661, -7.129543 | At 1200 to 1600 a brown hill with a small walled keep on top. From 1655 a town of mud houses and towers on its south side. At 1950 and 1974 some are broken. From 1991 whole again. |
+| 1571 | Bab Mansour, 33.892557, -5.56457 | From 1776 a great gate with a round arch between two square towers, with a green net of tiles and white columns. |
+| 1572 | Hassan Tower, 34.023292, -6.822355 | From 1200 a square red tower over rows of short columns. From 1776 many columns are gone. From 1950 they stand again. From 1974 a small white tomb with a green roof faces the tower. |
+| 1573 | Skala du Port, 31.50991, -9.773684 | From 1776 two arms of rampart by the sea, a square tower with four little turrets and a gate with a gable. From 1950 blue boats on the quay. |
+| 1574 | Bab el-Okla, 35.57045, -5.36375 | From 1526 a brown wall with a gate and white houses behind. From 1857 the wall is white and the gate has a green frame. |
+| 1575 | Cistern of Mazagan, 33.256626, -8.502661 | At 1526 a square castle with four towers. From 1600 its roof has a round hole. Go in: columns stand in still water. |
+| 1576 | Ketchaoua Mosque, 36.785091, 3.06076 | At 1655 and 1728 a small white mosque. At 1820 a bigger one with a wide dome. From 1900 two striped towers over steps, with a cross up to 1950. |
+| 1577 | Ghardaïa, 32.488656, 3.67454 | At 1200 to 1655 a mosque and a few houses on a bare round hill. From 1728 the whole hill is houses inside a wall. |
+| 1578 | Great Mosque of the Beni Hammad, 35.820936, 4.789463 | At 1026 a long hall with a red roof and a square minaret. From 1200 only low walls and the minaret. |
+| 1579 | Zaytuna Mosque, 36.797355, 10.17124 | At 940 a hall with a dome and an open court. From 1026 arcades all round and a second, striped dome. From 1450 a thin minaret. From 1655 a white porch on the street. From 1900 a tall square minaret. |
+| 1580 | Ribat of Sousse, 35.827654, 10.638744 | From 940 a small square fort with round towers, and a tall thin one on the corner. From 1526 to 1655 the wall's teeth are gone. |
+| 1581 | Sidi Bou Saïd, 36.87114, 10.3483 | At 1350 to 1728 a small white tomb on a green cape. From 1776 a white village. From 1929 its doors and window cages are blue. |

@@ -28354,17 +28354,187 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-ait-benhaddou": {
+      "first_pack": 4314,
+      "packs": 1,
+      "buildings": 1554,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 494,
+        "default": 1060
+      },
+      "street_fits": {
+        "large": 5,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-meknes": {
+      "first_pack": 4315,
+      "packs": 2,
+      "buildings": 27712,
+      "heights": {
+        "reported": 1,
+        "floors": 32,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 26913,
+        "default": 1015,
+        "podium": 2,
+        "part_floors": 1,
+        "part_height": 2
+      },
+      "street_fits": {
+        "large": 276,
+        "conflicts": 116,
+        "fitted": 75,
+        "wings": 326
+      }
+    },
+    "model-rabat": {
+      "first_pack": 4317,
+      "packs": 3,
+      "buildings": 43964,
+      "heights": {
+        "reported": 1717,
+        "floors": 1455,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 40883,
+        "default": 177,
+        "podium": 3,
+        "part_floors": 1,
+        "part_height": 11
+      },
+      "street_fits": {
+        "large": 220,
+        "conflicts": 98,
+        "fitted": 72,
+        "wings": 343
+      }
+    },
+    "model-essaouira": {
+      "first_pack": 4320,
+      "packs": 1,
+      "buildings": 625,
+      "heights": {
+        "reported": 5,
+        "floors": 23,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 622,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 32,
+        "conflicts": 12,
+        "fitted": 8,
+        "wings": 34
+      }
+    },
+    "model-tetouan": {
+      "first_pack": 4321,
+      "packs": 2,
+      "buildings": 17251,
+      "heights": {
+        "reported": 19,
+        "floors": 31,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 16211,
+        "default": 1250,
+        "podium": 1,
+        "part_height": 56
+      },
+      "street_fits": {
+        "large": 196,
+        "conflicts": 110,
+        "fitted": 83,
+        "wings": 367
+      }
+    },
+    "model-el-jadida": {
+      "first_pack": 4323,
+      "packs": 1,
+      "buildings": 10582,
+      "heights": {
+        "reported": 2,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 10632,
+        "default": 18
+      },
+      "street_fits": {
+        "large": 49,
+        "conflicts": 25,
+        "fitted": 20,
+        "wings": 91
+      }
+    },
+    "model-algiers": {
+      "first_pack": 4324,
+      "packs": 2,
+      "buildings": 29354,
+      "heights": {
+        "reported": 16,
+        "floors": 1386,
+        "open_buildings_2023": 27909,
+        "ghsl_2018": 130,
+        "default": 2
+      },
+      "street_fits": {
+        "large": 101,
+        "conflicts": 37,
+        "fitted": 24,
+        "wings": 113
+      }
+    },
+    "model-ghardaia": {
+      "first_pack": 4326,
+      "packs": 2,
+      "buildings": 32263,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 32131,
+        "ghsl_2018": 166,
+        "default": 4
+      },
+      "street_fits": {
+        "large": 63,
+        "conflicts": 32,
+        "fitted": 12,
+        "wings": 50
+      }
+    },
+    "model-beni-hammad": {
+      "first_pack": 4328,
+      "packs": 1,
+      "buildings": 3334,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 3300,
+        "ghsl_2018": 33,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 55848856,
-  "records": 56793945,
-  "bytes": 491058517,
+  "buildings": 56015495,
+  "records": 56961662,
+  "bytes": 492534257,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 318548,
-    "conflicts": 115945,
-    "fitted": 87863,
-    "wings": 410112
+    "large": 319491,
+    "conflicts": 116375,
+    "fitted": 88157,
+    "wings": 411436
   }
 }
