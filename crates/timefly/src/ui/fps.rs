@@ -1,5 +1,5 @@
-//! Top-right readouts for frame rate, window size, polygon count, adaptive noise reduction and
-//! the region view's render scale (M4 Task 13d).
+//! Top-right readouts for frame rate, window size (and on the web the graphics API), polygon count,
+//! adaptive noise reduction and the region view's render scale (M4 Task 13d).
 //!
 //! The rate is frames over real seconds, refreshed every [`FPS_REFRESH_S`]: steady enough to
 //! read, and the text is re-laid out twice a second rather than every frame.
@@ -8,6 +8,7 @@ use bevy::camera::visibility::VisibilitySystems;
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
+use crate::diagnostics::WEB_API;
 use crate::scene::{ModelLodScale, PolygonCount};
 use crate::terrain::NoiseQuality;
 use crate::terrain::render_scale::{RenderScale, ScaledView};
@@ -258,9 +259,21 @@ fn update_noise_status(
     }
 }
 
-/// The window's physical pixel dimensions.
-pub fn window_size_label(window: UVec2) -> String {
-    format!("{} x {}", window.x, window.y)
+/// What the window size readout names after the size: on the web, where the page picks one of two
+/// builds, the API this one draws with.
+const SHOWN_API: Option<&str> = if cfg!(target_arch = "wasm32") {
+    Some(WEB_API)
+} else {
+    None
+};
+
+/// The window's physical pixel dimensions, then the graphics API if it's shown: `1600 x 900 WebGL2`.
+pub fn window_size_label(window: UVec2, api: Option<&str>) -> String {
+    let size = format!("{} x {}", window.x, window.y);
+    match api {
+        Some(api) => format!("{size} {api}"),
+        None => size,
+    }
 }
 
 fn update_window_size(
@@ -276,7 +289,7 @@ fn update_window_size(
         return;
     }
     *shown = Some(size);
-    let label = window_size_label(size);
+    let label = window_size_label(size, SHOWN_API);
     for mut t in &mut text {
         t.0.clone_from(&label);
     }
@@ -376,6 +389,13 @@ mod tests {
         assert_eq!(polygons_label(1_234_567), "1,234,567 polys");
         assert_eq!(noise_label(false), "Simplified noise");
         assert_eq!(noise_label(true), "Simplified noise (pinned)");
+    }
+
+    #[test]
+    fn the_window_size_names_the_web_builds_api() {
+        let size = UVec2::new(1600, 900);
+        assert_eq!(window_size_label(size, None), "1600 x 900");
+        assert_eq!(window_size_label(size, Some("WebGL2")), "1600 x 900 WebGL2");
     }
 
     #[test]

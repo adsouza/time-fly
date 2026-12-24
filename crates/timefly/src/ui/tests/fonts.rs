@@ -227,7 +227,13 @@ fn drawn() -> Vec<Drawn> {
         (3840, 2160),
         (7680, 4320),
     ] {
-        add(Readout, "window size", window_size_label(UVec2::new(w, h)));
+        for api in [None, Some("WebGL2"), Some("WebGPU")] {
+            add(
+                Readout,
+                "window size",
+                window_size_label(UVec2::new(w, h), api),
+            );
+        }
     }
     for count in [
         0_u64,
