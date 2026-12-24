@@ -158,7 +158,8 @@ fn fragment(in: UiVertexOutput) -> @location(0) vec4<f32> {
         var narrow = 1.0;
         if q.y > 0.0 {
             let t = q.y / stretch;
-            narrow = 1.0 + 2.5 * t * t;
+            // At rest it is a round globe again.
+            narrow = 1.0 + 2.5 * moving * t * t;
             q = vec2<f32>(q.x * narrow, t);
         }
         let sd = max((length(q) - 1.0) * upper_r / narrow, inner);
@@ -186,7 +187,9 @@ fn fragment(in: UiVertexOutput) -> @location(0) vec4<f32> {
 
     // The stream through the neck: the moving world's colours, running with the flow.
     if flowing {
-        let sd = stem(p, NECK_Y - 0.01, heap_top + 0.004, 0.0065);
+        // It thins to nothing as the last of the world runs out of its bulb.
+        let left = select(fill, 1.0 - fill, glass.flow.y > 0.0);
+        let sd = stem(p, NECK_Y - 0.01, heap_top + 0.004, 0.0065 * min(left / 0.01, 1.0));
         let a = clamp(0.5 - sd * cover, 0.0, 1.0);
         if a > 0.0 {
             let lat = (p.x - 0.5) * 6.0;

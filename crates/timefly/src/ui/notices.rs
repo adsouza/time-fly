@@ -15,9 +15,11 @@ use crate::navigation::{
 use crate::scene::fonts::FontRole;
 
 mod clock;
+mod faucet;
 mod hourglass;
 mod time_glass;
 
+pub use faucet::{FaucetMaterial, FaucetParams};
 pub use time_glass::{
     FACING_LAT_LON, TimeGlassMaterial, TimeGlassMaterialPlugin, TimeGlassParams, drained,
     era_frame, era_params, facing, lat_lon, lower_share, placeholder_cube,
@@ -36,11 +38,13 @@ impl Plugin for NavNoticeUiPlugin {
                 (
                     present_notices,
                     clock::animate,
+                    faucet::animate,
                     hourglass::animate,
                     time_glass::animate,
                 )
                     .after(NavigationSystems),
             );
+        app.add_plugins(faucet::FaucetMaterialPlugin);
         if !app.is_plugin_added::<TimeGlassMaterialPlugin>() {
             app.add_plugins(TimeGlassMaterialPlugin);
         }
@@ -150,6 +154,7 @@ fn spawn_notices(
     mut commands: Commands,
     mut images: Option<ResMut<Assets<Image>>>,
     mut glass_materials: Option<ResMut<Assets<TimeGlassMaterial>>>,
+    mut faucet_materials: Option<ResMut<Assets<FaucetMaterial>>>,
 ) {
     commands
         .spawn((
@@ -237,6 +242,7 @@ fn spawn_notices(
                         images.as_deref_mut(),
                         glass_materials.as_deref_mut(),
                     );
+                    faucet::spawn(column, faucet_materials.as_deref_mut());
                 });
         });
     // Short and out of the way: near the top, smaller and fainter than the caption.

@@ -361,6 +361,8 @@ fn a_hop_line_names_the_land_ahead_not_an_age() {
     for age in [0.0, 21_000.0, 100e6] {
         let (lead, rest) = line_phrases(YearsBp(age), ReconstructionMotion::Hop);
         assert_eq!(format!("{lead} {rest}"), line);
+        let (lead, rest) = line_phrases(YearsBp(age), ReconstructionMotion::LateWater);
+        assert_eq!(format!("{lead} {rest}"), water_text());
         for motion in [
             ReconstructionMotion::Dive,
             ReconstructionMotion::TimeTravelFrom(YearsBp(1_000.0)),
@@ -2343,6 +2345,20 @@ fn a_late_water_pass_refreshes_the_flying_region_once() {
     assert!(
         matches!(phase(&app), NavPhase::ChangingSnapshot { agl_m, .. } if (agl_m - 400.0).abs() < 0.1)
     );
+
+    // The date holds, so the long hold's line names the water, not a reconstruction, and the fly
+    // stays where it is, so nothing says it descends.
+    app.world_mut()
+        .resource_mut::<NextState<RegionState>>()
+        .set(RegionState::Generating);
+    let mut lines = Vec::new();
+    for _ in 0..40 {
+        app.update();
+        assert!(!app.world().resource::<NavigationNotices>().caption);
+        lines.extend(shown_line(&mut app));
+    }
+    assert!(!lines.is_empty());
+    assert!(lines.iter().all(|line| *line == water_text()), "{lines:?}");
 }
 
 #[test]

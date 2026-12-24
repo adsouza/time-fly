@@ -17,7 +17,7 @@ use crate::bench::region::{BENCH_REGIONS, PathKind, Segment};
 use crate::diagnostics::notice::{notice_text, saved_phrase};
 use crate::navigation::{
     CAPTION_TEXT, FALLBACK_NOTICE_TEXT, OWN_PLACE_CAPTION_TEXT, RESUME_CAPTION_TEXT,
-    SHARED_CAPTION_TEXT, hop_text, reconstruct_text,
+    SHARED_CAPTION_TEXT, hop_text, reconstruct_text, water_text,
 };
 use crate::scene::GlobeRenderStatus;
 use crate::scene::fonts::*;
@@ -361,6 +361,7 @@ fn drawn() -> Vec<Drawn> {
         add(Narrative, "reconstruction line", reconstruct_text(age));
     }
     add(Narrative, "hop line", hop_text());
+    add(Narrative, "late water line", water_text());
     add(Narrative, "resume caption", RESUME_CAPTION_TEXT.to_string());
     add(Narrative, "shared caption", SHARED_CAPTION_TEXT.to_string());
     add(
