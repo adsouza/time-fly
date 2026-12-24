@@ -18,6 +18,7 @@ mod delta;
 mod floodplain;
 pub mod globe_paint;
 pub mod globe_water;
+pub mod gorges;
 mod graph;
 pub mod historical_lakes;
 pub mod lakemap;

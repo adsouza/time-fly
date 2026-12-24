@@ -71,6 +71,7 @@ RUN=(
   "timefly_worldgen real_bake_region qinghai_lakes_water_and_shoals_hold_no_fields"
   "timefly_worldgen real_bake_region rivers_meet_their_reservoir_and_estuary_as_one_water"
   "timefly_worldgen real_bake_region a_river_with_mapped_banks_is_drawn_once"
+  "timefly_worldgen real_bake_region a_dams_river_runs_through_its_canyon_and_on"
   "timefly_worldgen real_bake_region the_mississippi_reaches_the_gulf_past_new_orleans"
   "timefly_worldgen real_bake_region rivers_through_raised_survey_land_keep_their_water"
   "timefly_worldgen real_bake_region narrow_harbours_draw_their_water_and_the_thames_is_drawn_once"

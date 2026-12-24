@@ -17,6 +17,12 @@
 //! region keeps a course line where it lies ([`holds`]): it does not move it onto the
 //! terrain's valley floor.
 //!
+//! **Dam canyons** (2026-12-23, the owner). The canyons cut at dams
+//! ([`super::gorges`]) are surveyed lines too, and the mapped courses missed them by half a
+//! kilometre and more: the canyon's river stopped dead and a second one ran beside it. Each
+//! line is a reach of its own ([`gorge_reaches`]), and the pass seats its course on the canyon's
+//! water ([`super::today_rivers`]).
+//!
 //! The survey is a separate database (OpenStreetMap, ODbL), joined to the tables only here,
 //! as they are read. A reach moves its course by far less than a lattice spacing, so the
 //! ridged steps and course floors baked from the table (stamped with its text's hash) still
@@ -27,6 +33,7 @@ use std::sync::OnceLock;
 use bevy_math::DVec3;
 use serde::Deserialize;
 
+use super::gorges::{self, Gorge};
 use super::rings::METRES_PER_DEG;
 use crate::geo::{RenderDir, geo_to_latlon, render_to_geo};
 use crate::table_read::{Fault, ReadError};
@@ -39,6 +46,13 @@ pub const SURVEYED_REACHES_JSON: &str =
 /// Natural Earth course's vertices lie up to a few kilometres apart, and its chords cut the
 /// bends by up to about 2 km.
 pub const SPLICE_REACH_M: f64 = 2_500.0;
+
+/// [`SPLICE_REACH_M`] for a dam's canyon: some mapped courses end or start at the reservoir,
+/// and pass its line a little further off.
+const GORGE_SPLICE_REACH_M: f64 = 3_200.0;
+/// A canyon's line is cut into reaches of at most this length (m): the Colorado's course is
+/// mapped in three pieces along the 100 km of Black Canyon, and no piece passes both its ends.
+const GORGE_REACH_M: f64 = 25_000.0;
 
 /// How near (m) a reach's centreline a course point keeps its place ([`holds`]): a spliced
 /// course lies on it, so this only has to span the sub-points' rounding and the reach's ends.
@@ -55,6 +69,13 @@ pub struct Reach {
     pub source: String,
     /// `[lat, lon]` degrees, upstream first.
     pub points: Vec<[f64; 2]>,
+    /// How near (m) a course passes both ends to take it.
+    #[serde(skip, default = "splice_reach_m")]
+    pub splice_reach_m: f64,
+}
+
+fn splice_reach_m() -> f64 {
+    SPLICE_REACH_M
 }
 
 #[derive(Deserialize)]
@@ -124,13 +145,74 @@ pub fn shipped() -> &'static [Reach] {
     REACHES.get_or_init(|| parse(SURVEYED_REACHES_JSON).expect("the shipped reaches parse"))
 }
 
-/// Whether render direction `d` lies within [`HOLD_M`] of a shipped reach's centreline: there
+/// The canyons at dams as reaches, less those a shipped reach already follows.
+pub fn gorge_reaches() -> &'static [Reach] {
+    static REACHES: OnceLock<Vec<Reach>> = OnceLock::new();
+    REACHES.get_or_init(|| {
+        let surveyed = |g: &&Gorge| {
+            let near = |r: &Reach| {
+                g.points
+                    .iter()
+                    .all(|p| r.near_line(p.lat(), p.lon(), HOLD_M))
+            };
+            shipped().iter().any(near)
+        };
+        gorges::shipped()
+            .iter()
+            .filter(|g| g.at_dam() && !surveyed(g))
+            .flat_map(reaches_of)
+            .collect()
+    })
+}
+
+/// Every reach a mapped course may take: the shipped ones, then the dams' canyons.
+pub fn all() -> impl Iterator<Item = &'static Reach> {
+    shipped().iter().chain(gorge_reaches())
+}
+
+/// `gorge`'s line as reaches of at most [`GORGE_REACH_M`], each starting where the last ends.
+fn reaches_of(gorge: &Gorge) -> Vec<Reach> {
+    let points: Vec<[f64; 2]> = gorge.points.iter().map(|p| [p.lat(), p.lon()]).collect();
+    let mut cuts = vec![0];
+    let mut run_m = 0.0;
+    for (i, w) in points.windows(2).enumerate() {
+        let step_m = locate(&[w[0], w[0]], (w[1][0], w[1][1])).2;
+        if run_m + step_m > GORGE_REACH_M {
+            cuts.push(i);
+            run_m = 0.0;
+        }
+        run_m += step_m;
+    }
+    cuts.push(points.len() - 1);
+    let range = |k: usize, points: &[[f64; 2]]| {
+        points
+            .iter()
+            .map(|p| p[k])
+            .fold((f64::MAX, f64::MIN), |(lo, hi), x| (lo.min(x), hi.max(x)))
+    };
+    cuts.windows(2)
+        .map(|c| {
+            let points = points[c[0]..=c[1]].to_vec();
+            let ((south, north), (west, east)) = (range(0, &points), range(1, &points));
+            Reach {
+                id: gorge.id.clone(),
+                name: gorge.name.clone(),
+                bbox: [west, south, east, north],
+                source: gorge.source.clone(),
+                points,
+                splice_reach_m: GORGE_SPLICE_REACH_M,
+            }
+        })
+        .collect()
+}
+
+/// Whether render direction `d` lies within [`HOLD_M`] of a reach's centreline: there
 /// the region keeps a course line where it lies. Only near the line, not across its box: the
 /// Seine loops back into the Paris box past Boulogne, and a course held there on the mapped
 /// line kinked against its moved neighbours (2026-12-09 renders).
 pub fn holds(d: DVec3) -> bool {
     let (lat, lon) = geo_to_latlon(render_to_geo(RenderDir(d)));
-    shipped().iter().any(|r| r.near_line(lat, lon, HOLD_M))
+    all().any(|r| r.near_line(lat, lon, HOLD_M))
 }
 
 /// Where `(lat, lon)` falls nearest on `points`: its segment, the fraction along it, and the
@@ -161,11 +243,17 @@ pub fn locate(points: &[impl Copy + Into<[f64; 2]>], (lat, lon): (f64, f64)) -> 
 /// falls, the reach, then the course from the segment after the one where its last end
 /// falls. Whether that changed the course: a reach made of the course's own points only holds
 /// it in place.
-pub fn splice(points: &mut Vec<(f64, f64)>, reaches: &[Reach]) -> bool {
+///
+/// A course that starts or ends beside the reach (one mapped only below its reservoir) starts
+/// or ends with the reach: its own first or last point would send it back past the reach's end.
+pub fn splice<'a>(
+    points: &mut Vec<(f64, f64)>,
+    reaches: impl IntoIterator<Item = &'a Reach>,
+) -> bool {
     let mut any = false;
     for r in reaches {
         // A cheap test first: the course's vertices near the box at all.
-        let near = r.widened(SPLICE_REACH_M / METRES_PER_DEG * 2.0);
+        let near = r.widened(r.splice_reach_m / METRES_PER_DEG * 2.0);
         if points.windows(2).all(|w| {
             let (lo_lat, hi_lat) = (w[0].0.min(w[1].0), w[0].0.max(w[1].0));
             let (lo_lon, hi_lon) = (w[0].1.min(w[1].1), w[0].1.max(w[1].1));
@@ -178,12 +266,16 @@ pub fn splice(points: &mut Vec<(f64, f64)>, reaches: &[Reach]) -> bool {
         let last = r.points[r.points.len() - 1];
         let a = locate(points, (first[0], first[1]));
         let b = locate(points, (last[0], last[1]));
-        if a.2 > SPLICE_REACH_M || b.2 > SPLICE_REACH_M || (a.0, a.1) >= (b.0, b.1) {
+        if a.2.max(b.2) > r.splice_reach_m || (a.0, a.1) >= (b.0, b.1) {
             continue;
         }
-        let mut out: Vec<(f64, f64)> = points[..=a.0].to_vec();
+        let starts = a.0 == 0 && a.1 <= 0.0;
+        let ends = b.0 + 2 == points.len() && b.1 >= 1.0;
+        let before = if starts { 0 } else { a.0 + 1 };
+        let after = if ends { points.len() } else { b.0 + 1 };
+        let mut out: Vec<(f64, f64)> = points[..before].to_vec();
         out.extend(r.points.iter().map(|&[lat, lon]| (lat, lon)));
-        out.extend_from_slice(&points[b.0 + 1..]);
+        out.extend_from_slice(&points[after..]);
         // A course vertex the reach's first point lands on is not repeated.
         out.dedup();
         // A reach on the course's own points only holds it: nothing is spliced.
@@ -207,6 +299,7 @@ mod tests {
             bbox: [2.0, 48.0, 2.2, 48.2],
             source: "test".into(),
             points: vec![[48.0, 2.1], [48.1, 2.15], [48.2, 2.1]],
+            splice_reach_m: SPLICE_REACH_M,
         }
     }
 
@@ -475,6 +568,62 @@ mod tests {
         // One passing near only one end takes nothing.
         let mut tributary = vec![(47.9, 2.3), (48.0, 2.11)];
         assert!(!splice(&mut tributary, &[reach()]));
+    }
+
+    #[test]
+    fn a_course_starting_or_ending_beside_the_reach_starts_or_ends_with_it() {
+        let line = [(48.0, 2.1), (48.1, 2.15), (48.2, 2.1)];
+        // One mapped only from 1 km past the reach's start: its own first point would send the
+        // river back upstream.
+        let mut starts = vec![(48.01, 2.1), (48.15, 2.12), (48.4, 2.1)];
+        assert!(splice(&mut starts, &[reach()]));
+        assert_eq!(starts[..3], line);
+        assert_eq!(starts[3..], [(48.4, 2.1)]);
+        // One mapped only to 1 km before its end.
+        let mut ends = vec![(47.8, 2.1), (48.05, 2.12), (48.19, 2.1)];
+        assert!(splice(&mut ends, &[reach()]));
+        assert_eq!(ends[..1], [(47.8, 2.1)]);
+        assert_eq!(ends[1..], line);
+    }
+
+    #[test]
+    fn the_mapped_rivers_run_through_the_dams_canyons() {
+        use crate::hydrology::today_rivers::{shipped_today_rivers, small_courses};
+        for id in ["gdw-95", "gdw-208", "gdw-163", "gdw-334", "gdw-7209"] {
+            let reach = gorge_reaches().iter().find(|r| r.id == id).expect(id);
+            let line: Vec<_> = reach.points.iter().map(|&[lat, lon]| (lat, lon)).collect();
+            let taking = shipped_today_rivers()
+                .iter()
+                .chain(small_courses())
+                .filter(|r| r.points.windows(line.len()).any(|w| w == line))
+                .count();
+            assert!(taking > 0, "{id}: no course takes the canyon");
+        }
+        // A city's banks are no dam's canyon.
+        assert!(gorge_reaches().iter().all(|r| r.id != "berlin-spreebogen"));
+    }
+
+    #[test]
+    fn a_long_canyon_is_cut_into_reaches_that_join() {
+        let gorge = gorges::shipped()
+            .iter()
+            .find(|g| g.id == "black-canyon")
+            .unwrap();
+        let reaches = reaches_of(gorge);
+        assert!(reaches.len() > 2, "{}", reaches.len());
+        for w in reaches.windows(2) {
+            assert_eq!(w[0].points.last(), w[1].points.first());
+        }
+        let points: usize = reaches.iter().map(|r| r.points.len() - 1).sum();
+        assert_eq!(points + 1, gorge.points.len());
+        for r in &reaches {
+            assert!(r.check().is_ok());
+            let steps = r.points.windows(2);
+            let length_m: f64 = steps
+                .map(|w| locate(&[w[0], w[0]], (w[1][0], w[1][1])).2)
+                .sum();
+            assert!(length_m <= GORGE_REACH_M + 1.0, "{length_m} m");
+        }
     }
 
     #[test]
