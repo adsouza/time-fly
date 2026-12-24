@@ -518,8 +518,8 @@ pub fn shoals(
 }
 
 /// The large rare animals ([`Swimmer::ROAMERS`]) whose home tiles' lower corners lie in the square
-/// of `side_m` from its own lower `corner`: the same that [`shoals`] brings in there, sought ahead so they can be marked from the air. `here` is
-/// the water at a point as what lives in it knows it.
+/// of `side_m` from its own lower `corner`: the same that [`shoals`] brings in there, sought ahead
+/// so they can be marked from the air. `here` is the water at a point as what lives in it knows it.
 pub fn roamers(
     corner: DVec2,
     side_m: f64,

@@ -1,6 +1,7 @@
 //! Marks that show rare animals and boats from the air: penguin colonies and walrus haulouts
 //! ([`super::colonies`]), rare land animals of every era ([`super::sightings`]), the sea's animals
-//! ([`super::aquatic`], and [`super::roamers`] under it, for the nymph too) and the boats on coasts and sea lanes ([`crate::ships`]).
+//! ([`super::aquatic`], and [`super::roamers`] under it, for the nymph too) and the boats on coasts
+//! and sea lanes ([`crate::ships`]).
 //!
 //! Wildlife exists only within a few hundred metres of the camera and draws only within about
 //! 110 m (sea animals 1.4 km, boats 8 km), so from the air they are invisible or lost on the
@@ -427,7 +428,7 @@ impl Marked<'_, '_> {
         marks
     }
 
-    /// The marks a nymph at `eye` sees, which sees `sight_m`: the large rare animals, where they swim.
+    /// The marks for a nymph at `eye` that sees `sight_m`: the large rare animals, where they swim.
     fn under_water(&self, grid: &Arc<RegionGrid>, eye: DVec3, sight_m: f64) -> Vec<Mark> {
         let elapsed = self.time.elapsed_secs_f64();
         let parties = self.roamers.iter().flat_map(|r| r.on(grid));

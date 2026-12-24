@@ -106,7 +106,8 @@
 //! them), or ship's hull (`HullBelow`), once one has come in, and keeps it there, facing it. With
 //! none at hand it goes to the nearest home of one, or looks further and further round. The shaded
 //! shot waits for it as for a boat. With a `DEPTH` below 0 the fly is held in the air south of that
-//! home, half again as far as it is high, facing it. Nothing of the UI is drawn over these shots. A `region tour beside` line logs where.
+//! home, half again as far as it is high, facing it. Nothing of the UI is drawn over these shots.
+//! A `region tour beside` line logs where.
 //!
 //! `--render-scale=S`, anywhere among the arguments, pins the region view's render scale at `S`
 //! (0.25 to 1) as the game's flag does (M4 Task 13d); absent, it adapts to the load. Every saved
@@ -2994,8 +2995,13 @@ fn keep_beside(
         }
         return;
     };
-    // Off its flank and a little ahead, looking at it past the nymph's own side.
-    let ahead = turned.right().as_dvec3().with_y(0.0).normalize_or(DVec3::X);
+    // Off its flank and a little ahead, looking at it past the nymph's own side. From afar, for its
+    // mark, the nymph stays where it is as the animal turns.
+    let ahead = if beside.away_m > 20.0 {
+        DVec3::X
+    } else {
+        (turned.right().as_dvec3().with_y(0.0)).normalize_or(DVec3::X)
+    };
     let flank = DVec3::new(-ahead.z, 0.0, ahead.x);
     let to = at + flank * (beam_m + 0.94 * beside.away_m) + ahead * 0.34 * beside.away_m;
     let waters = Waters::new(&scene.grid, None, to.xz()).with_canals(canals);

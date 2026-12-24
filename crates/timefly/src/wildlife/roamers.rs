@@ -1,6 +1,7 @@
 //! The large rare animals under the water, sought ahead of the camera so they can be marked from
-//! the air, and under the water from beyond where the nymph sees ([`super::marks`]): manta rays and manatees ([`Swimmer::ROAMERS`]). They are the same
-//! that swim there when the fly dives ([`crate::underwater`]).
+//! the air, and under the water from beyond where the nymph sees ([`super::marks`]): manta rays and
+//! manatees ([`Swimmer::ROAMERS`]). They are the same that swim there when the fly dives
+//! ([`crate::underwater`]).
 
 use std::collections::HashMap;
 use std::sync::{Arc, Weak};
