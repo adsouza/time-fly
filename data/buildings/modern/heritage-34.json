@@ -1,0 +1,146 @@
+[
+  {
+    "id": "safranbolu",
+    "center": [
+      41.2445,
+      32.69286
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "safranbolu-houses"
+    ]
+  },
+  {
+    "id": "beysehir",
+    "center": [
+      37.683455,
+      31.718608
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "esrefoglu-mosque"
+    ]
+  },
+  {
+    "id": "visegrad",
+    "center": [
+      43.782399,
+      19.287932
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "mehmed-pasa-bridge"
+    ]
+  },
+  {
+    "id": "berat",
+    "center": [
+      40.70496,
+      19.944585
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "berat-mangalem"
+    ]
+  },
+  {
+    "id": "gjirokastra",
+    "center": [
+      40.073254,
+      20.140034
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "gjirokastra-castle"
+    ]
+  },
+  {
+    "id": "ohrid",
+    "center": [
+      41.111127,
+      20.788763
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "kaneo-church"
+    ]
+  },
+  {
+    "id": "stolac",
+    "center": [
+      43.092083,
+      17.923846
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "radimlja-stecci"
+    ]
+  },
+  {
+    "id": "kotor",
+    "center": [
+      42.424165,
+      18.771543
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "kotor-cathedral"
+    ]
+  },
+  {
+    "id": "sopocani",
+    "center": [
+      43.118051,
+      20.37397
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "sopocani-monastery"
+    ]
+  },
+  {
+    "id": "studenica",
+    "center": [
+      43.486537,
+      20.531653
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "studenica-monastery"
+    ]
+  },
+  {
+    "id": "gracanica",
+    "center": [
+      42.598456,
+      21.193446
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "gracanica-monastery"
+    ]
+  },
+  {
+    "id": "bursa",
+    "center": [
+      40.18392,
+      29.061882
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "bursa-ulu-cami"
+    ]
+  }
+]

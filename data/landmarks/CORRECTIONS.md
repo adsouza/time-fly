@@ -2229,3 +2229,63 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The nearest 38 houses are real outlines. Their heights, doors and domes are guesses.
 * The cape under it is raised from real heights, for the map had it as flat land by the sea.
 * It stands inside the older Carthage survey.
+
+### Grand Mosque of Bursa (rank 2001)
+
+* The earthquake's two last domes and the broken minarets stand in guessed places.
+* The green mosque, the bazaar inns and Cumalıkızık village aren't modelled yet.
+
+### Safranbolu (rank 1583)
+
+* The houses round the mosque are typical ones in guessed places, not the real houses.
+* The inn and the bath aren't modelled yet.
+
+### Eşrefoğlu Mosque, Beyşehir (rank 1584)
+
+* It stands for five wooden mosques. The other four aren't modelled yet.
+* The painted beams are plain wood here.
+
+### Mehmed Paša Sokolović Bridge, Višegrad (rank 1585)
+
+* Three arches fell in 1914 and five in 1943. They are shown as one gap from 1914.
+* The lake of the dam below the town isn't modelled, so the piers stand taller at 1974 and later than they do now.
+
+### Mangalem, Berat (rank 1586)
+
+* The houses are typical ones in guessed places on a hill built into the model.
+* The castle over them isn't modelled yet.
+
+### Gjirokastër Castle (rank 1587)
+
+* The first castle's half of the ridge is a guess.
+* The aqueduct of 1812 isn't shown. The stone houses of the town aren't modelled yet.
+
+### Church of St John at Kaneo, Ohrid (rank 1588)
+
+* The year it was built isn't known. It is shown from about 1290.
+* The painted walls inside aren't modelled, and a fly can't go in.
+
+### Stećci of Radimlja (rank 1589)
+
+* The 133 stones stand in guessed rows. The carving is simpler.
+* It stands for 28 graveyards in four countries.
+
+### Kotor Cathedral (rank 1590)
+
+* The first towers and the ruined front are guesses.
+* The town walls up the mountain aren't modelled yet.
+
+### Sopoćani Monastery (rank 1591)
+
+* How much stood in the ruin is a guess.
+* Stari Ras and St Peter's church aren't modelled yet. The paintings aren't shown.
+
+### Studenica Monastery (rank 1592)
+
+* The lodgings are plain ones in guessed places.
+* The marble carving round the doors is left out.
+
+### Gračanica Monastery (rank 1593)
+
+* It stands for four churches. Dečani, Peć and Ljeviš aren't modelled yet.
+* The heights are estimates.

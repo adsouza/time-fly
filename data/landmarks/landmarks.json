@@ -177295,6 +177295,1395 @@
           ]
         }
       ]
+    },
+    {
+      "id": "bursa-ulu-cami",
+      "outside_city": true,
+      "rank": 2001,
+      "group": "bursa-ulu-cami",
+      "name": "Grand Mosque of Bursa",
+      "category": "Religious buildings",
+      "anchor": [
+        40.18392,
+        29.061882
+      ],
+      "yaw_deg": 263,
+      "footprint": {
+        "rect": [
+          80,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1399,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bursa-ulu-cami",
+            "phase": "new"
+          },
+          "caption": "the sultan promised twenty mosques. This is one mosque with twenty hats",
+          "top_m": 42.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Grand_Mosque_of_Bursa (1396 to 1399; twenty domes in four rows of five on twelve pillars; two minarets; the earthquake of 1855 left few domes standing; opened again in 1889)",
+            "https://whc.unesco.org/en/list/1452",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights"
+          ]
+        },
+        {
+          "from": 1855,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bursa-ulu-cami",
+            "phase": "quake"
+          },
+          "caption": "the ground shook, and eighteen hats came off",
+          "top_m": 34.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Grand_Mosque_of_Bursa (1396 to 1399; twenty domes in four rows of five on twelve pillars; two minarets; the earthquake of 1855 left few domes standing; opened again in 1889)",
+            "Builder's estimates: which domes stood; the minarets' stumps"
+          ]
+        },
+        {
+          "from": 1889,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "bursa-ulu-cami",
+            "phase": "now"
+          },
+          "caption": "all twenty hats back on, and one of them is a window",
+          "top_m": 42.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Grand_Mosque_of_Bursa (1396 to 1399; twenty domes in four rows of five on twelve pillars; two minarets; the earthquake of 1855 left few domes standing; opened again in 1889)",
+            "https://whc.unesco.org/en/list/1452",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "safranbolu-houses",
+      "outside_city": true,
+      "rank": 1583,
+      "group": "safranbolu-houses",
+      "name": "Safranbolu",
+      "category": "Historic buildings",
+      "anchor": [
+        41.2445,
+        32.69286
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          102,
+          106
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1661,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "safranbolu-houses",
+            "phase": "market"
+          },
+          "caption": "a mosque, a bath and a few houses. Everyone here smells of saffron",
+          "top_m": 27.0,
+          "sources": [
+            "https://www.romeartlover.it/Safranbolu.html (Safranbolu: the Köprülü mosque of 1661, the great houses with their upper floors standing out over the street)",
+            "https://whc.unesco.org/en/list/614",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the houses' places and every height"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "safranbolu-houses",
+            "phase": "now"
+          },
+          "caption": "the upstairs leans out to see who's in the street. It's me",
+          "top_m": 27.0,
+          "sources": [
+            "https://www.romeartlover.it/Safranbolu.html (Safranbolu: the Köprülü mosque of 1661, the great houses with their upper floors standing out over the street)",
+            "https://whc.unesco.org/en/list/614",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; every height; windows, doors and roofs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "esrefoglu-mosque",
+      "outside_city": true,
+      "rank": 1584,
+      "group": "esrefoglu-mosque",
+      "name": "Eşrefoğlu Mosque",
+      "category": "Religious buildings",
+      "anchor": [
+        37.683455,
+        31.718608
+      ],
+      "yaw_deg": 253,
+      "footprint": {
+        "rect": [
+          46,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1299,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "esrefoglu-mosque",
+            "phase": "beylik"
+          },
+          "caption": "a forest indoors, and a hole in the roof to let the snow in. On purpose",
+          "top_m": 27.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/E%C5%9Frefo%C4%9Flu_Mosque (1296 to 1299; 31.8 by 46.55 m; 42 columns of cedar 7.5 m high; the portal 7.1 by 10.1 m; the pit for snow under the hole in the roof)",
+            "https://whc.unesco.org/en/list/1694",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the wall's height; the minaret's; the colours"
+          ]
+        },
+        {
+          "from": 1965,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "esrefoglu-mosque",
+            "phase": "now"
+          },
+          "caption": "a glass lid on the hole. 42 trees and not one leaf",
+          "top_m": 27.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/E%C5%9Frefo%C4%9Flu_Mosque (1296 to 1299; 31.8 by 46.55 m; 42 columns of cedar 7.5 m high; the portal 7.1 by 10.1 m; the pit for snow under the hole in the roof)",
+            "https://whc.unesco.org/en/list/1694",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the wall's height; the minaret's; the roof's slope"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mehmed-pasa-bridge",
+      "outside_city": true,
+      "rank": 1585,
+      "group": "mehmed-pasa-bridge",
+      "name": "Mehmed Paša Sokolović Bridge",
+      "category": "bridge",
+      "anchor": [
+        43.782399,
+        19.287932
+      ],
+      "yaw_deg": 307.5,
+      "footprint": {
+        "rect": [
+          174,
+          92
+        ]
+      },
+      "ground": {
+        "kind": "river",
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1577,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mehmed-pasa-bridge",
+            "phase": "ottoman"
+          },
+          "caption": "eleven arches, and a stone sofa in the middle for gossip",
+          "top_m": 23.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mehmed_Pa%C5%A1a_Sokolovi%C4%87_Bridge (1571 to 1577; 179.5 m; eleven arches of 11 to 15 m; the ramp at a right angle; three arches blown up in 1914 and five in 1943)",
+            "https://whc.unesco.org/en/list/1260",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the wooden watch-house's size"
+          ]
+        },
+        {
+          "from": 1914,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "mehmed-pasa-bridge",
+            "phase": "war"
+          },
+          "caption": "the middle is in the river. People shout across",
+          "top_m": 16.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mehmed_Pa%C5%A1a_Sokolovi%C4%87_Bridge (1571 to 1577; 179.5 m; eleven arches of 11 to 15 m; the ramp at a right angle; three arches blown up in 1914 and five in 1943)",
+            "Builder's estimates: both wars' gaps are shown as one"
+          ]
+        },
+        {
+          "from": 1952,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "mehmed-pasa-bridge",
+            "phase": "now"
+          },
+          "caption": "all eleven again. It has seen terrible things. I sit on it and stay quiet",
+          "top_m": 18.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mehmed_Pa%C5%A1a_Sokolovi%C4%87_Bridge (1571 to 1577; 179.5 m; eleven arches of 11 to 15 m; the ramp at a right angle; three arches blown up in 1914 and five in 1943)",
+            "https://whc.unesco.org/en/list/1260",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "berat-mangalem",
+      "outside_city": true,
+      "rank": 1586,
+      "group": "berat-mangalem",
+      "name": "Mangalem, Berat",
+      "category": "Historic buildings",
+      "anchor": [
+        40.70496,
+        19.944585
+      ],
+      "yaw_deg": 115,
+      "footprint": {
+        "rect": [
+          134,
+          94
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 24
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          40.70496,
+          19.944585
+        ],
+        "rect": [
+          170,
+          130
+        ],
+        "yaw_deg": 115,
+        "sources": [
+          "Builder's estimate: the hillside of the quarter"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1780,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "berat-mangalem",
+            "phase": "town"
+          },
+          "caption": "a hill of houses, all staring at the river",
+          "top_m": 38.7,
+          "sources": [
+            "https://albaniatravelguide.net/berat/mangalem (the Mangalem quarter: rows of houses with many windows, one over the other, under the castle)",
+            "https://en.wikipedia.org/wiki/Berat (the town of a thousand windows; the castle over the river Osum)",
+            "https://whc.unesco.org/en/list/569",
+            "Builder's estimates: the year; the houses' places; every size"
+          ]
+        },
+        {
+          "from": 1860,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "berat-mangalem",
+            "phase": "now"
+          },
+          "caption": "they say a thousand windows. I've tried them all, they're shut",
+          "top_m": 38.7,
+          "sources": [
+            "https://albaniatravelguide.net/berat/mangalem (the Mangalem quarter: rows of houses with many windows, one over the other, under the castle)",
+            "https://en.wikipedia.org/wiki/Berat (the town of a thousand windows; the castle over the river Osum)",
+            "https://whc.unesco.org/en/list/569",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the point, through Overture Maps)",
+            "Builder's estimates: the year; the houses' places; every size"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gjirokastra-castle",
+      "outside_city": true,
+      "rank": 1587,
+      "group": "gjirokastra-castle",
+      "name": "Gjirokastër Castle",
+      "category": "Historic buildings",
+      "anchor": [
+        40.073254,
+        20.140034
+      ],
+      "yaw_deg": 46,
+      "footprint": {
+        "rect": [
+          510,
+          94
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 366,
+        "shoulder_m": 30
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            180,
+            180,
+            365.7,
+            110
+          ],
+          [
+            100,
+            120,
+            366.0,
+            80
+          ],
+          [
+            160,
+            80,
+            361.4,
+            60
+          ],
+          [
+            280,
+            260,
+            314.0,
+            80
+          ],
+          [
+            120,
+            180,
+            365.9,
+            45
+          ],
+          [
+            40,
+            80,
+            366.0,
+            80
+          ],
+          [
+            200,
+            120,
+            362.0,
+            45
+          ],
+          [
+            100,
+            40,
+            366.0,
+            60
+          ],
+          [
+            140,
+            200,
+            365.6,
+            45
+          ],
+          [
+            80,
+            160,
+            357.9,
+            34
+          ],
+          [
+            220,
+            140,
+            362.2,
+            45
+          ],
+          [
+            340,
+            320,
+            288.4,
+            80
+          ],
+          [
+            280,
+            -100,
+            345.0,
+            80
+          ],
+          [
+            -100,
+            -380,
+            398.2,
+            60
+          ],
+          [
+            200,
+            -140,
+            358.5,
+            60
+          ],
+          [
+            -20,
+            40,
+            366.0,
+            45
+          ],
+          [
+            360,
+            -60,
+            332.0,
+            80
+          ],
+          [
+            80,
+            -240,
+            375.7,
+            80
+          ],
+          [
+            240,
+            240,
+            321.8,
+            45
+          ],
+          [
+            60,
+            140,
+            358.2,
+            34
+          ],
+          [
+            -240,
+            -420,
+            405.3,
+            80
+          ],
+          [
+            -40,
+            -340,
+            390.3,
+            60
+          ],
+          [
+            40,
+            20,
+            366.0,
+            60
+          ],
+          [
+            140,
+            140,
+            366.0,
+            80
+          ],
+          [
+            240,
+            300,
+            296.2,
+            60
+          ],
+          [
+            60,
+            -300,
+            380.3,
+            60
+          ],
+          [
+            -140,
+            -440,
+            393.6,
+            60
+          ],
+          [
+            260,
+            220,
+            319.2,
+            34
+          ],
+          [
+            -80,
+            300,
+            287.6,
+            60
+          ],
+          [
+            320,
+            280,
+            304.6,
+            45
+          ],
+          [
+            120,
+            80,
+            366.0,
+            45
+          ],
+          [
+            -60,
+            0,
+            366.0,
+            34
+          ],
+          [
+            -140,
+            220,
+            304.5,
+            45
+          ],
+          [
+            -100,
+            260,
+            295.8,
+            45
+          ],
+          [
+            200,
+            280,
+            294.4,
+            34
+          ],
+          [
+            140,
+            -200,
+            361.1,
+            60
+          ],
+          [
+            240,
+            -120,
+            350.7,
+            45
+          ],
+          [
+            -80,
+            -360,
+            398.3,
+            45
+          ],
+          [
+            -20,
+            80,
+            350.7,
+            34
+          ],
+          [
+            -100,
+            -40,
+            366.0,
+            34
+          ],
+          [
+            280,
+            320,
+            292.5,
+            34
+          ],
+          [
+            420,
+            -20,
+            322.9,
+            60
+          ],
+          [
+            -80,
+            -420,
+            388.9,
+            34
+          ],
+          [
+            -20,
+            0,
+            366.0,
+            60
+          ],
+          [
+            20,
+            -300,
+            382.9,
+            60
+          ],
+          [
+            320,
+            -80,
+            339.3,
+            45
+          ],
+          [
+            -300,
+            -420,
+            407.5,
+            60
+          ],
+          [
+            380,
+            380,
+            266.7,
+            34
+          ],
+          [
+            260,
+            360,
+            275.1,
+            34
+          ],
+          [
+            -160,
+            180,
+            311.4,
+            34
+          ],
+          [
+            -140,
+            260,
+            294.0,
+            34
+          ],
+          [
+            120,
+            -300,
+            367.8,
+            34
+          ],
+          [
+            -60,
+            -40,
+            366.0,
+            60
+          ],
+          [
+            0,
+            400,
+            271.1,
+            45
+          ],
+          [
+            -40,
+            360,
+            276.7,
+            45
+          ],
+          [
+            360,
+            280,
+            287.9,
+            34
+          ],
+          [
+            40,
+            -20,
+            366.0,
+            34
+          ],
+          [
+            360,
+            -120,
+            329.7,
+            45
+          ],
+          [
+            340,
+            400,
+            264.8,
+            34
+          ],
+          [
+            -300,
+            -240,
+            383.2,
+            34
+          ],
+          [
+            -180,
+            -480,
+            396.6,
+            60
+          ],
+          [
+            240,
+            -160,
+            347.2,
+            34
+          ],
+          [
+            -140,
+            -80,
+            366.0,
+            34
+          ],
+          [
+            140,
+            -260,
+            364.9,
+            34
+          ],
+          [
+            220,
+            -100,
+            349.7,
+            34
+          ],
+          [
+            -480,
+            -60,
+            401.6,
+            34
+          ],
+          [
+            -440,
+            -60,
+            391.9,
+            34
+          ],
+          [
+            80,
+            80,
+            366.0,
+            80
+          ],
+          [
+            400,
+            360,
+            266.8,
+            34
+          ],
+          [
+            200,
+            340,
+            277.7,
+            34
+          ],
+          [
+            320,
+            -40,
+            331.7,
+            34
+          ],
+          [
+            -140,
+            180,
+            313.2,
+            34
+          ],
+          [
+            200,
+            -200,
+            350.1,
+            34
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the ridge, raised where the drawn ground was too low"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          40.073254,
+          20.140034
+        ],
+        "rect": [
+          560,
+          170
+        ],
+        "yaw_deg": 46,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the rock under the castle"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1336,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gjirokastra-castle",
+            "phase": "zenebisi"
+          },
+          "caption": "a wall round the top of a rock, and a very long way down",
+          "top_m": 13.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gjirokast%C3%ABr_Fortress (before the 12th century; the works of 1812 for Ali Pasha; the aqueduct pulled down in 1932; the clock tower; a prison until 1968; a museum since 1971)",
+            "https://www.castles.nl/gjirokaster-castle (about 500 by 90 m on its ridge)",
+            "Builder's estimates: the year; which part came first; the houses inside"
+          ]
+        },
+        {
+          "from": 1812,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gjirokastra-castle",
+            "phase": "pasha"
+          },
+          "caption": "twice as long. Water comes in over the hills by its own bridge",
+          "top_m": 17.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gjirokast%C3%ABr_Fortress (before the 12th century; the works of 1812 for Ali Pasha; the aqueduct pulled down in 1932; the clock tower; a prison until 1968; a museum since 1971)",
+            "https://www.castles.nl/gjirokaster-castle (about 500 by 90 m on its ridge)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights"
+          ]
+        },
+        {
+          "from": 1971,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gjirokastra-castle",
+            "phase": "now"
+          },
+          "caption": "a clock, a stage, and an aeroplane that can't leave. I can",
+          "top_m": 30.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gjirokast%C3%ABr_Fortress (before the 12th century; the works of 1812 for Ali Pasha; the aqueduct pulled down in 1932; the clock tower; a prison until 1968; a museum since 1971)",
+            "https://www.castles.nl/gjirokaster-castle (about 500 by 90 m on its ridge)",
+            "https://whc.unesco.org/en/list/569",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the halls inside"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kaneo-church",
+      "outside_city": true,
+      "rank": 1588,
+      "group": "kaneo-church",
+      "name": "Church of St John at Kaneo",
+      "category": "Religious buildings",
+      "anchor": [
+        41.111127,
+        20.788763
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          32,
+          26
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          41.111127,
+          20.788763
+        ],
+        "rect": [
+          90,
+          80
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the cliff top round the church"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1290,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kaneo-church",
+            "phase": "new"
+          },
+          "caption": "the smallest church with the biggest view",
+          "top_m": 14.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_St._John_at_Kaneo (before 1447, perhaps before the 14th century; a cross in a square; restored in 1963 and 1964)",
+            "https://whc.unesco.org/en/list/99",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights"
+          ]
+        },
+        {
+          "from": 1964,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "kaneo-church",
+            "phase": "now"
+          },
+          "caption": "everyone photographs it from the same rock. There's a queue",
+          "top_m": 14.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_St._John_at_Kaneo (before 1447, perhaps before the 14th century; a cross in a square; restored in 1963 and 1964)",
+            "https://whc.unesco.org/en/list/99",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "radimlja-stecci",
+      "outside_city": true,
+      "rank": 1589,
+      "group": "radimlja-stecci",
+      "name": "Stećci of Radimlja",
+      "category": "Historic buildings",
+      "anchor": [
+        43.092083,
+        17.923846
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          86,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          43.092083,
+          17.923846
+        ],
+        "rect": [
+          110,
+          90
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the fenced field"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1390,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "radimlja-stecci",
+            "phase": "first"
+          },
+          "caption": "a few big stones in a field. Nobody has signed them yet",
+          "top_m": 8.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Radimlja (133 stones; most of the 1480s to the 16th century; the men with a raised hand)",
+            "https://whc.unesco.org/en/list/1504",
+            "Builder's estimates: the year; how many stood; their places"
+          ]
+        },
+        {
+          "from": 1505,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "radimlja-stecci",
+            "phase": "now"
+          },
+          "caption": "a stone man is waving at me with a very big hand. I wave back",
+          "top_m": 8.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Radimlja (133 stones; most of the 1480s to the 16th century; the men with a raised hand)",
+            "https://whc.unesco.org/en/list/1504",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the point, through Overture Maps)",
+            "Builder's estimates: the year; the stones' places and sizes; the carving, a simpler one"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kotor-cathedral",
+      "outside_city": true,
+      "rank": 1590,
+      "group": "kotor-cathedral",
+      "name": "Kotor Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        42.424165,
+        18.771543
+      ],
+      "yaw_deg": 105,
+      "footprint": {
+        "rect": [
+          48,
+          34
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1166,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kotor-cathedral",
+            "phase": "romanesque"
+          },
+          "caption": "two towers under a very tall mountain. Nobody feels tall here",
+          "top_m": 27.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kotor_Cathedral (hallowed in 1166; the earthquake of 1667; the two new bell towers)",
+            "https://ancient-history-sites.com/sites/kotor-cathedral/ (35.21 by 17.47 m; towers of 33 and 35 m)",
+            "https://whc.unesco.org/en/list/125",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the first towers' shape; the heights"
+          ]
+        },
+        {
+          "from": 1667,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "kotor-cathedral",
+            "phase": "quake"
+          },
+          "caption": "fifteen seconds, and no towers",
+          "top_m": 16.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kotor_Cathedral (hallowed in 1166; the earthquake of 1667; the two new bell towers)",
+            "Builder's estimates: how much of the front fell"
+          ]
+        },
+        {
+          "from": 1671,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "kotor-cathedral",
+            "phase": "now"
+          },
+          "caption": "new towers, not quite the same. They ran out of time or money",
+          "top_m": 35.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kotor_Cathedral (hallowed in 1166; the earthquake of 1667; the two new bell towers)",
+            "https://ancient-history-sites.com/sites/kotor-cathedral/ (35.21 by 17.47 m; towers of 33 and 35 m)",
+            "https://whc.unesco.org/en/list/125",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights but the towers'"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sopocani-monastery",
+      "outside_city": true,
+      "rank": 1591,
+      "group": "sopocani-monastery",
+      "name": "Sopoćani Monastery",
+      "category": "Religious buildings",
+      "anchor": [
+        43.118051,
+        20.37397
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          60,
+          46
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          43.118051,
+          20.37397
+        ],
+        "rect": [
+          110,
+          90
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the lawn round the church"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1265,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sopocani-monastery",
+            "phase": "royal"
+          },
+          "caption": "the king wanted the best painters. The angels look a bit surprised",
+          "top_m": 22.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sopo%C4%87ani (about 1260; the open porch and bell tower of the 14th century; burnt in 1689 and left for over two hundred years; restored in the 1920s)",
+            "https://whc.unesco.org/en/list/96",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights"
+          ]
+        },
+        {
+          "from": 1340,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sopocani-monastery",
+            "phase": "tower"
+          },
+          "caption": "a porch and a bell tower. The bats approve",
+          "top_m": 23.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sopo%C4%87ani (about 1260; the open porch and bell tower of the 14th century; burnt in 1689 and left for over two hundred years; restored in the 1920s)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights"
+          ]
+        },
+        {
+          "from": 1689,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "sopocani-monastery",
+            "phase": "ruin"
+          },
+          "caption": "no roof. The paintings have been out in the rain for ages",
+          "top_m": 13.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sopo%C4%87ani (about 1260; the open porch and bell tower of the 14th century; burnt in 1689 and left for over two hundred years; restored in the 1920s)",
+            "Builder's estimates: how much of the walls was left"
+          ]
+        },
+        {
+          "from": 1929,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "sopocani-monastery",
+            "phase": "now"
+          },
+          "caption": "roof back on. The angels are dry and still surprised",
+          "top_m": 23.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sopo%C4%87ani (about 1260; the open porch and bell tower of the 14th century; burnt in 1689 and left for over two hundred years; restored in the 1920s)",
+            "https://whc.unesco.org/en/list/96",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "studenica-monastery",
+      "outside_city": true,
+      "rank": 1592,
+      "group": "studenica-monastery",
+      "name": "Studenica Monastery",
+      "category": "Religious buildings",
+      "anchor": [
+        43.486537,
+        20.531653
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          126,
+          112
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 24
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          43.486537,
+          20.531653
+        ],
+        "rect": [
+          160,
+          150
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the edge of the round wall"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1196,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "studenica-monastery",
+            "phase": "nemanja"
+          },
+          "caption": "a white church inside a ring. It's like landing on a plate",
+          "top_m": 22.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Studenica_Monastery (founded in 1190; the Church of the Virgin in white marble, with a brick dome; the King's Church of 1314; the round wall)",
+            "https://whc.unesco.org/en/list/389",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the lodgings"
+          ]
+        },
+        {
+          "from": 1314,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "studenica-monastery",
+            "phase": "medieval"
+          },
+          "caption": "another king, another church, a much smaller one",
+          "top_m": 22.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Studenica_Monastery (founded in 1190; the Church of the Virgin in white marble, with a brick dome; the King's Church of 1314; the round wall)",
+            "https://whc.unesco.org/en/list/389",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the lodgings"
+          ]
+        },
+        {
+          "from": 1750,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "studenica-monastery",
+            "phase": "now"
+          },
+          "caption": "marble, monks and bees. The bees and I don't talk",
+          "top_m": 22.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Studenica_Monastery (founded in 1190; the Church of the Virgin in white marble, with a brick dome; the King's Church of 1314; the round wall)",
+            "https://whc.unesco.org/en/list/389",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the lodgings' rooms"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gracanica-monastery",
+      "outside_city": true,
+      "rank": 1593,
+      "group": "gracanica-monastery",
+      "name": "Gračanica Monastery",
+      "category": "Religious buildings",
+      "anchor": [
+        42.598456,
+        21.193446
+      ],
+      "yaw_deg": 75,
+      "footprint": {
+        "rect": [
+          54,
+          42
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          42.598456,
+          21.193446
+        ],
+        "rect": [
+          100,
+          90
+        ],
+        "yaw_deg": 75,
+        "sources": [
+          "Builder's estimate: the monastery's garden"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1321,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gracanica-monastery",
+            "phase": "milutin"
+          },
+          "caption": "roofs on roofs on roofs, and five domes on top of that",
+          "top_m": 25.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gra%C4%8Danica_Monastery (1321; five domes; the outer porch added a few decades later)",
+            "https://whc.unesco.org/en/list/724",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights"
+          ]
+        },
+        {
+          "from": 1383,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gracanica-monastery",
+            "phase": "now"
+          },
+          "caption": "somebody added a porch. The domes haven't noticed",
+          "top_m": 25.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gra%C4%8Danica_Monastery (1321; five domes; the outer porch added a few decades later)",
+            "https://whc.unesco.org/en/list/724",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights"
+          ]
+        }
+      ]
     }
   ]
 }

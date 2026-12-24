@@ -1,10 +1,11 @@
-//! Dated landing areas, the aircraft that use them and their schedules, the airships and
-//! the hot-air balloons.
+//! Dated landing areas, the aircraft that use them and their schedules, the airships, the
+//! hot-air balloons and the military aircraft.
 //! All distances are metres.
 pub mod airships;
 pub mod balloons;
 mod fleet;
 mod schedule;
+pub mod warplanes;
 pub use fleet::{Airframe, Engines, Fleet, Gear, Model, Region, Tail, Tier, Wake, Wing};
 pub use schedule::{DAY, DaySchedule, Flight, Relation, Stand, Turnaround};
 
