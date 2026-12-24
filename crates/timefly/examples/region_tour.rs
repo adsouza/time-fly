@@ -2934,7 +2934,7 @@ fn keep_beside(
             fly.pos_m = held;
         }
         // It waits at the nearest home it knows of.
-        if let Some(sky) = sky.filter(|_| *looked == 1)
+        if let Some(sky) = sky.filter(|_| *looked % WAIT == 1)
             && let Some(home) = nearest_home(&beside.animal, held.xz(), &scene, canals, sky.biome)
             && let Some(column) = Waters::new(&scene.grid, None, home)
                 .with_canals(canals)
