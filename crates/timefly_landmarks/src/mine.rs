@@ -689,6 +689,7 @@ fn round_off(m: &mut Model, hall: &Hall) {
             let turn = std::f32::consts::FRAC_PI_2 * (k as f32 + 0.5);
             let at = c + Vec2::from_angle(turn) * (r + 0.5 * THICK_M);
             m.colliders.push(super::models::Collider {
+                shell: None,
                 yaw: -turn,
                 centre: Vec3::new(at.x, hall.lo.y + 0.5 * (foot + head), at.y),
                 half: Vec3::new(0.5 * THICK_M, 0.5 * (head - foot), half),

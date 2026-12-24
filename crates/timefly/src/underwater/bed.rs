@@ -54,9 +54,10 @@ fn cold(biome: BiomeClass) -> bool {
     )
 }
 
-/// How green stones grow in `water`: fresh still water most.
-fn algae(water: Water) -> f32 {
-    match water {
+/// How green stones grow at `p`: in fresh still water most.
+fn algae(waters: &Waters, p: DVec2) -> f32 {
+    match waters.kind(p) {
+        _ if waters.too_salt(p) => 0.0,
         Water::Sea => 0.35,
         Water::Lake => 0.9,
         Water::Canal => 0.8,
@@ -92,13 +93,13 @@ pub(super) fn read_bed(
             let t = 1.0 - (-time.delta_secs() * 3.0 / TURN_S).exp();
             BedView {
                 ground: was.ground.toward(&ground, t),
-                algae: was.algae + (algae(water) - was.algae) * t,
+                algae: was.algae + (algae(&waters, p) - was.algae) * t,
                 ripples: was.ripples,
             }
         }
         None => BedView {
             ground,
-            algae: algae(water),
+            algae: algae(&waters, p),
             ripples: downstream(p, |q| waters.river_level_m(q))
                 .map_or(STILL_RIPPLES, |way| way.to_angle() as f32),
         },

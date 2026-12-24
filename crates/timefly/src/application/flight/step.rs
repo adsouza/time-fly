@@ -230,6 +230,7 @@ pub fn sweep_fly(
                             Obstacle::Sphere { .. } | Obstacle::Rock(_) => BumpSurface::Rock,
                             Obstacle::MovingBox { .. }
                             | Obstacle::OrientedBox { .. }
+                            | Obstacle::Shell { .. }
                             | Obstacle::Slab { .. } => BumpSurface::Wall,
                         },
                         normal: c.normal.as_vec3(),

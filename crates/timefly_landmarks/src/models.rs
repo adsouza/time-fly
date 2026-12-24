@@ -10,6 +10,8 @@ use std::collections::HashMap;
 
 use super::Seat;
 use crate::prelude::*;
+use bevy_math::{DQuat, DVec3};
+use timefly_core::flight::obstacles::{Obstacle, ShellPiece};
 use timefly_core::flight::underground::Room;
 use timefly_core::landmarks::params::Params;
 use timefly_core::landmarks::params::monuments::{Casing, Pyramid, Sphinx, SphinxSand};
@@ -77,6 +79,34 @@ pub struct Collider {
     pub yaw: f32,
     pub centre: Vec3,
     pub half: Vec3,
+    /// The leaning piece of a round shell that it holds, if it is not the whole box.
+    pub shell: Option<ShellPiece>,
+}
+
+impl Collider {
+    /// What the fly meets, with the box's middle at `centre_m` and its `+x` turned to `yaw`.
+    pub fn obstacle(&self, centre_m: DVec3, yaw: f32) -> Obstacle {
+        let Some(piece) = self.shell else {
+            return Obstacle::OrientedBox {
+                centre_m,
+                half_m: self.half,
+                yaw,
+            };
+        };
+        let out = DQuat::from_rotation_y(f64::from(yaw)) * DVec3::X;
+        Obstacle::Shell {
+            axis_m: centre_m - out * f64::from(piece.bounds().0),
+            yaw,
+            piece,
+        }
+    }
+
+    /// Whether a ball of `radius` at `p` touches it, in model space.
+    #[cfg(test)]
+    pub(crate) fn hits(&self, p: Vec3, radius: f32) -> bool {
+        self.obstacle(self.centre.as_dvec3(), self.yaw)
+            .holds(p.as_dvec3(), f64::from(radius))
+    }
 }
 
 /// How daylight dies away in a mine: its matte parts take the light of its lamps alone beyond
@@ -256,7 +286,7 @@ impl Model {
         let place_box = |c: Collider| Collider {
             centre: place(c.centre),
             yaw: c.yaw - yaw,
-            half: c.half,
+            ..c
         };
         for (b, look, smooth) in other.parts {
             let mut t = Builder::default();
@@ -331,6 +361,7 @@ impl Model {
 
     pub(super) fn collide(&mut self, centre: Vec3, size: Vec3) {
         self.colliders.push(Collider {
+            shell: None,
             yaw: 0.,
             centre,
             half: size / 2.0,

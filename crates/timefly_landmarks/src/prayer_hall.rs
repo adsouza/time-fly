@@ -15,7 +15,7 @@ use super::doors::Door;
 use super::interiors::{Shell, drum, solid_box};
 use super::models::{Lod, Model};
 use super::ornament::{Faces, Panel, Quarter, lining};
-use super::parts::{lathe_sides, shell_collide};
+use super::parts::{lathe_sides, shell_collide_round};
 
 const RED: Colour = [157, 65, 45];
 const LACQUER: Colour = [172, 48, 38];
@@ -139,12 +139,13 @@ fn roof(m: &mut Model, i: usize, tiles: Colour, n: usize) {
         let [(a, lo), (b, hi)] = [band[0], band[1]];
         for k in 0..16 {
             let turn = [k as f32, k as f32 + 1.0].map(|k| k * TAU / 16.0);
-            shell_collide(
+            shell_collide_round(
                 m,
                 Vec2::ZERO,
                 turn,
                 ((b - 0.2).max(0.0), a, lo),
                 ((b - 0.2).max(0.0), a, hi),
+                TAU / n as f32,
             );
         }
     }
@@ -166,7 +167,15 @@ fn ceiling(m: &mut Model, i: usize, lod: Lod) {
     lining(m, cells, &at, Faces::Toward(Vec3::ZERO), &coffer);
     for k in 0..16 {
         let turn = [k as f32, k as f32 + 1.0].map(|k| k * TAU / 16.0);
-        shell_collide(m, Vec2::ZERO, turn, (within, r, y), (within, r, y + 0.5));
+        let ring = |y: f32| (within, r, y);
+        shell_collide_round(
+            m,
+            Vec2::ZERO,
+            turn,
+            ring(y),
+            ring(y + 0.5),
+            TAU / BAYS as f32,
+        );
     }
     if lod != Lod::Full {
         return;

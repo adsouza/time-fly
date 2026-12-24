@@ -14,8 +14,8 @@ use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
 use super::domes::{self, BRICK, Era, Feature, GILT, LEAD, STONE};
 use super::doors::BRONZE;
-use super::models::{Collider, Lod, Model};
-use super::parts::{face, lathe, slab};
+use super::models::{Lod, Model};
+use super::parts::{face, lathe, shell_collide, slab};
 use crate::prelude::*;
 
 mod ceilings;
@@ -217,31 +217,6 @@ fn shell_seg(
             Vec3::new(dir.x, 0.0, dir.y),
         );
     }
-}
-
-/// Add an oriented collider along a shell arc segment so hollow interiors stay clear.
-fn shell_collide(
-    m: &mut Model,
-    c: Vec2,
-    [a, b]: [f32; 2],
-    (r_in0, r_out0, y0): (f32, f32, f32),
-    (r_in1, r_out1, y1): (f32, f32, f32),
-) {
-    let mid_t = (a + b) * 0.5;
-    let r_mid = 0.25 * (r_in0 + r_out0 + r_in1 + r_out1);
-    let thick = 0.5 * ((r_out0 - r_in0) + (r_out1 - r_in1)).max(0.5);
-    let arc = (r_mid * (b - a).abs()).max(0.5);
-    let h = (y1 - y0).abs().max(0.5);
-    let pos = Vec3::new(
-        c.x + r_mid * mid_t.cos(),
-        0.5 * (y0 + y1),
-        c.y + r_mid * mid_t.sin(),
-    );
-    m.colliders.push(Collider {
-        yaw: -mid_t,
-        centre: pos,
-        half: Vec3::new(thick * 0.5, h * 0.5, arc * 0.5),
-    });
 }
 
 /// Gilt Byzantine cross finial.
@@ -1438,9 +1413,7 @@ fn hollow_dome_exact_crown(
                 j == 0,
                 j + 1 == rings,
             );
-            if j == 0 || j == rings / 2 || j + 1 == rings {
-                shell_collide(m, c, [a, b], s0, s1);
-            }
+            shell_collide(m, c, [a, b], s0, s1);
         }
     }
 }

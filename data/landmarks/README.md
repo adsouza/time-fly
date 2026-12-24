@@ -1256,3 +1256,13 @@ Sidi Bou Saïd. The models are in
 [`world/persia/later/maghreb/`](../../crates/timefly_landmarks/src/world/persia/later/maghreb/mod.rs). Essaouira's
 fort and the houses of Ghardaïa and Sidi Bou Saïd stand on their real outlines. A fly can go into the cistern, by its
 door or through the round hole in its roof.
+
+**Ottoman towns and the Balkans (ranks 1583 to 1593, and 2001)** are the thirty-fourth group: the great mosque of
+Bursa, the houses of Safranbolu, the Eşrefoğlu mosque at Beyşehir, the bridge of Višegrad, Mangalem in Berat, the
+castle of Gjirokastër, St John at Kaneo, the stećci of Radimlja, Kotor's cathedral, and the monasteries of Sopoćani,
+Studenica and Gračanica. The models are in
+[`world/persia/later/rumelia/`](../../crates/timefly_landmarks/src/world/persia/later/rumelia/mod.rs). A fly can go
+into the Eşrefoğlu mosque. The Bay of Kotor, the Drina's valley at Višegrad and Gjirokastër's ridge have boxes in
+[`fine_relief.bin`](../terrain/fine_relief.bin); the bay has its real shore in
+[`harbours.json`](../hydrology/harbours.json), and the Drina its real course in
+[`surveyed_reaches.json`](../hydrology/surveyed_reaches.json).

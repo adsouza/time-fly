@@ -29,7 +29,8 @@
 //! - **Dig:** painted canals can be dug into the terrain's own surface too ([`Reach::dug`]:
 //!   Venice's), as [`dug`]'s records: a bed at their true width under real water. From afar, where
 //!   the ground is drawn too coarsely for it, the paint still shows them. A narrow one runs between
-//!   stone quays ([`Reach::walled`], [`quays`]), which hide how coarse its banks are close by.
+//!   stone quays ([`Reach::walled`], [`quays`]), which hide how coarse its banks are close by,
+//!   and its bed runs on over the shoal at its end ([`dredged`]) so that the nymph swims out.
 //! - **Keep off:** the works index keeps houses and plants off every canal standing at the
 //!   region's age and its banks ([`crate::works::Work::Canal`], [`BANK_M`]).
 
@@ -574,13 +575,49 @@ struct Claim {
     raise: bool,
 }
 
-/// Write the region's canals holding water into its inner field ([module docs](self)).
-pub fn grade(grid: &mut RegionGrid, courses: &Courses) {
+/// Write the region's canals holding water into its inner field ([module docs](self)). `sounding`
+/// tells the water off their mouths ([`crate::terrain::drawn::sounding`]).
+pub fn grade(grid: &mut RegionGrid, courses: &Courses, sounding: Sounding) {
     let pieces = for_region(courses, &grid.spec);
     grade_pieces(&mut grid.inner, &pieces);
     if grid.inner.spacing_m() <= MAX_GRADED_STEP_M {
-        grid.inner.ground_features_mut().extend(dug(&pieces));
+        let dredged = dredged(&pieces, &|p| sounding(grid, p));
+        let features = grid.inner.ground_features_mut();
+        features.extend(dug(&pieces));
+        features.extend(dredged);
     }
+}
+
+/// The beds of the walled canals among `pieces` run on out over the shoal at their ends, straight
+/// ahead to where the water is deep enough to dive in: a lagoon too shallow to swim in off a rio's
+/// end would shut the nymph in. None where the end meets land, or no deep water within
+/// [`DREDGE_M`].
+fn dredged(pieces: &[Piece], water: &dyn Fn(DVec2) -> Option<[f64; 2]>) -> Vec<GroundFeature> {
+    let mut out = Vec::new();
+    for (piece, level_m) in dug_pieces(pieces).filter(|(p, _)| is_walled(p)) {
+        let bed_m = level_m - piece.look.depth_m.min(DUG_DEPTH_M);
+        let last = piece.points.len() - 1;
+        for (end, before) in [(0, 1), (last, last - 1)] {
+            let from = piece.points[end];
+            let ahead = (from - piece.points[before]).normalize_or_zero();
+            let half = piece.half_width(end);
+            let steps = ((DREDGE_M - half) / DREDGE_STEP_M) as usize;
+            // The first is just past the canal's own round end.
+            let shoal = (0..steps)
+                .map(|k| from + ahead * (half + 1.0 + k as f64 * DREDGE_STEP_M))
+                .map_while(|p| {
+                    let [level, depth_m] = water(p)?;
+                    ((level - level_m).abs() < SAME_LEVEL_M).then_some((p, depth_m))
+                });
+            let deep = shoal
+                .enumerate()
+                .find(|(_, (_, depth_m))| *depth_m >= DREDGE_DEPTH_M);
+            if let Some((1.., (to, _))) = deep {
+                out.push(bed([from, to], bed_m, half, DUG_BANK_M));
+            }
+        }
+    }
+    out
 }
 
 /// How deep (m) under its level a dug canal's bed is laid, at most: deep enough for the nymph to
@@ -597,7 +634,19 @@ const DUG_STEP_M: f64 = 10.0;
 const MOUTH_IN_M: f64 = 3.0;
 /// The widest gap (m) between a side canal's end and a dug canal's edge that is still its mouth:
 /// the survey draws the narrow ones to the wide one's true bank.
-const MOUTH_GAP_M: f64 = 15.0;
+const MOUTH_GAP_M: f64 = 18.0;
+/// How far (m) past a side canal's end its bed is dredged at most to reach deep water.
+const DREDGE_M: f64 = 80.0;
+/// How finely (m) the shoal ahead of a side canal's end is sounded.
+const DREDGE_STEP_M: f64 = 4.0;
+/// How deep (m) the water is where that bed ends: enough for the nymph to dive in
+/// ([`DIVE_MIN_DEPTH_M`](crate::flight::dive::DIVE_MIN_DEPTH_M)).
+const DREDGE_DEPTH_M: f64 = 1.5;
+/// Water within this (m) of a canal's level is the same water.
+const SAME_LEVEL_M: f64 = 0.3;
+
+/// The level and the depth (m) of the water a region draws at a point; `None` on dry land.
+pub type Sounding<'a> = &'a dyn Fn(&RegionGrid, DVec2) -> Option<[f64; 2]>;
 
 /// The pieces among `pieces` that are dug and hold water ([`Reach::dug`]), and their levels (m).
 fn dug_pieces(pieces: &[Piece]) -> impl Iterator<Item = (&Piece, f64)> {

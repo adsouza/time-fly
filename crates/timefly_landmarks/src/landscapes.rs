@@ -63,6 +63,7 @@ pub(super) fn solid_spans(outline: &[Vec2], floor: f32, top: f32, out: &mut Vec<
             let width = right - left;
             if width > 0.0 {
                 out.push(Collider {
+                    shell: None,
                     yaw: 0.,
                     centre: Vec3::new((left + right) * 0.5, (top + floor) * 0.5, z),
                     half: Vec3::new(width, top - floor, depth) * 0.5,

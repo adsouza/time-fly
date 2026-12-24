@@ -36,10 +36,16 @@ mod animals;
 mod bed;
 mod canal;
 pub mod drowned;
+mod electric_eel;
 mod finds;
 mod growth;
 mod growth_models;
+mod manatee;
+mod manta;
+mod octopus;
 mod plunge;
+mod sea_star;
+mod seahorse;
 pub mod submerged;
 
 use bevy::asset::{RenderAssetUsages, uuid_handle};

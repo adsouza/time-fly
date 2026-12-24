@@ -4,6 +4,7 @@
 use crate::prelude::*;
 
 use crate::geometry::Builder;
+use timefly_core::flight::obstacles::ShellPiece;
 
 /// A hash of `k` under `seed` in `[0, 1)`.
 pub(super) fn unit(seed: u32, k: u32) -> f32 {
@@ -254,6 +255,7 @@ pub(super) fn outline_colliders(
         for [lo, hi] in spans {
             let c = along.rotate(Vec2::new((lo + hi) / 2.0, z));
             m.colliders.push(super::models::Collider {
+                shell: None,
                 // The model's +x toward +z is negative yaw about Bevy's +Y.
                 yaw: -along.to_angle(),
                 centre: Vec3::new(c.x, (bottom + top) / 2.0, c.y),
@@ -523,36 +525,68 @@ pub(super) fn shell_seg(
     }
 }
 
-/// Add an oriented collider along a shell arc segment so hollow interiors stay clear.
+/// The collider of the shell segment [`shell_seg`] draws with the same corners: it leans with it.
 pub(super) fn shell_collide(
     m: &mut super::models::Model,
     c: Vec2,
-    [a, b]: [f32; 2],
-    (r_in0, r_out0, y0): (f32, f32, f32),
-    (r_in1, r_out1, y1): (f32, f32, f32),
+    ab: [f32; 2],
+    lo: (f32, f32, f32),
+    hi: (f32, f32, f32),
 ) {
-    let mid_t = (a + b) * 0.5;
-    let r_mid = 0.25 * (r_in0 + r_out0 + r_in1 + r_out1);
-    let thick = 0.5 * ((r_out0 - r_in0) + (r_out1 - r_in1)).max(0.5);
-    let r_out = r_out0.max(r_out1);
-    let half_ang = (0.5 * (b - a).abs()).min(1.2);
-    let half_arc = (r_out * half_ang.tan()).max(0.25);
-    let h = (y1 - y0).abs().max(0.5);
-    let pos = Vec3::new(
-        c.x + r_mid * mid_t.cos(),
-        0.5 * (y0 + y1),
-        c.y + r_mid * mid_t.sin(),
-    );
+    let flat = (0.5 * (ab[1] - ab[0]).abs()).cos();
+    let to = |(r_in, r_out, y): (f32, f32, f32)| (r_in * flat, r_out * flat, y);
+    shell_flat(m, c, ab, to(lo), to(hi));
+}
+
+/// [`shell_collide`] for a round shell drawn in segments of `drawn` radians, several to a collider:
+/// no part of them lies outside it, so the camera never ends within the shell's skin.
+pub(super) fn shell_collide_round(
+    m: &mut super::models::Model,
+    c: Vec2,
+    ab: [f32; 2],
+    lo: (f32, f32, f32),
+    hi: (f32, f32, f32),
+    drawn: f32,
+) {
+    let span = (ab[1] - ab[0]).abs();
+    if (span - drawn).abs() < 1e-3 {
+        return shell_collide(m, c, ab, lo, hi);
+    }
+    let inner = (0.5 * span).cos();
+    let to = |(r_in, r_out, y): (f32, f32, f32)| (r_in * inner, r_out, y);
+    shell_flat(m, c, ab, to(lo), to(hi));
+}
+
+/// The collider of a flat piece of shell between the bearings `[a, b]` about `c`: how far its inner
+/// and outer faces stand from the axis along its middle, and its height, at one end and the other.
+fn shell_flat(
+    m: &mut super::models::Model,
+    c: Vec2,
+    [a, b]: [f32; 2],
+    lo: (f32, f32, f32),
+    hi: (f32, f32, f32),
+) {
+    let (lo, hi) = if lo.2 <= hi.2 { (lo, hi) } else { (hi, lo) };
+    let piece = ShellPiece {
+        half_angle: (0.5 * (b - a).abs()).min(1.2),
+        half_height_m: (0.5 * (hi.2 - lo.2)).max(0.01),
+        foot: [lo.0, lo.1],
+        head: [hi.0, hi.1],
+    };
+    let mid = 0.5 * (a + b);
+    let (out, half) = piece.bounds();
+    let at = c + Vec2::from_angle(mid) * out;
     m.colliders.push(super::models::Collider {
-        yaw: -mid_t,
-        centre: pos,
-        half: Vec3::new(thick * 0.5, h * 0.5, half_arc),
+        yaw: -mid,
+        centre: Vec3::new(at.x, 0.5 * (lo.2 + hi.2), at.y),
+        half,
+        shell: Some(piece),
     });
 }
 
 /// Thick-walled hollow dome or partial dome whose outer crown reaches `base_y + rise` and inner
 /// crown reaches `base_y + (rise - (r_out - r_in) * 0.7).max(0.5)`. When `collide_segs > 0`,
-/// emits oriented colliders over `collide_segs` radial intervals and at most 4 vertical tiers.
+/// emits colliders over at least `collide_segs` radial intervals that lean with each of the rings.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn hollow_dome(
     m: &mut super::models::Model,
@@ -610,14 +644,19 @@ pub(super) fn hollow_dome(
         }
     }
     if collide_segs > 0 {
-        let c_rings = rings.clamp(1, 4);
+        // Each stops a whole number of the drawn segments, over a sixteenth of a turn at most: a
+        // wider flat would stand well inside the dome.
+        let least = (angle_span * 8.0 / std::f32::consts::PI - 1e-3).ceil() as usize;
+        let collide_segs = (collide_segs.max(least)..segs)
+            .find(|n| segs.is_multiple_of(*n))
+            .unwrap_or(segs);
         for i in 0..collide_segs {
             let a = angle_start + i as f32 * angle_span / collide_segs as f32;
             let b = a + angle_span / collide_segs as f32;
-            for j in 0..c_rings {
-                let s0 = section(j, c_rings);
-                let s1 = section(j + 1, c_rings);
-                shell_collide(m, c, [a, b], s0, s1);
+            for j in 0..rings {
+                let s0 = section(j, rings);
+                let s1 = section(j + 1, rings);
+                shell_collide_round(m, c, [a, b], s0, s1, angle_span / segs as f32);
             }
         }
     }

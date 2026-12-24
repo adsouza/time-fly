@@ -105,7 +105,10 @@
 //! `--beside=ANIMAL,M`, with `--under`, takes the nymph from there to `M` metres off the side of
 //! the nearest animal of that name (`SeaTurtle`, `Mosasaur`: what `Swimmer` and `Animal` call
 //! them), or ship's hull (`HullBelow`), once one has come in, and keeps it there, facing it. With
-//! none at hand it looks further and further round. A `region tour beside` line logs where.
+//! none at hand it goes to the nearest home of one, or looks further and further round. The shaded
+//! shot waits for it as for a boat. With a `DEPTH` below 0 the fly is held in the air south of that
+//! home, half again as far as it is high, facing it. Nothing of the UI is drawn over these shots.
+//! A `region tour beside` line logs where.
 //!
 //! `--render-scale=S`, anywhere among the arguments, pins the region view's render scale at `S`
 //! (0.25 to 1) as the game's flag does (M4 Task 13d); absent, it adapts to the load. Every saved
@@ -289,7 +292,7 @@ use std::path::PathBuf;
 
 use bevy::camera::RenderTarget;
 use bevy::camera::primitives::Aabb;
-use bevy::math::{DVec2, DVec3};
+use bevy::math::{DVec2, DVec3, IVec2, Vec3Swizzles};
 use bevy::mesh::VertexAttributeValues;
 use bevy::prelude::*;
 use bevy::render::render_resource::TextureFormat;
@@ -334,6 +337,7 @@ use timefly::scene::RegionCamera;
 use timefly::scene::obstacles::{NearObstacles, NearTreeTops};
 use timefly::scene::{GlobeCamera, GlobeRenderStatus};
 use timefly::settlement::SettlementTiles;
+use timefly::sky::RegionSky;
 use timefly::terrain::{
     NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainPatch, TerrainScene, TerrainSettings,
     WIREFRAME_KEY, ground_under_m,
@@ -346,13 +350,16 @@ use timefly::ui::bug_shot::{
 };
 use timefly::water::RegionWater;
 use timefly_core::deep_time::YearsBp;
+use timefly_core::fauna::swimmers::{HOME_M, Shoal, Swimmer, roamers, shoals};
 use timefly_core::flight::altitudes::{CLOUD_TOP_KM, GLOBE_MAX_ALTITUDE_KM};
 use timefly_core::flight::dive::{Column, Dive};
 use timefly_core::flight::globe::{GLOBE_MIN_ALTITUDE_KM, GlobeFlight};
-use timefly_core::geo::RenderDir;
+use timefly_core::geo::{RenderDir, geo_to_latlon, render_to_geo};
+use timefly_core::region::biome::BiomeClass;
 use timefly_core::region::frame::RegionFrame;
 use timefly_core::region::grid::{RIBBON_NONE_M, RegionGrid, RegionSpec};
 use timefly_core::terrain::{blended_surface_m, blended_water};
+use timefly_core::vegetation::bed_life::Habitat;
 use timefly_core::vegetation::kinds::SizeClass;
 
 /// Seconds after the region appears before the first shot, so its pipelines compile and the
@@ -867,6 +874,8 @@ type Skim<'w, 's> = (
         Option<Res<'w, AloftFollow>>,
         Option<Res<'w, CampFollow>>,
         Option<Res<'w, UnderView>>,
+        Option<Res<'w, Beside>>,
+        Option<Res<'w, BesideMet>>,
     ),
 );
 
@@ -898,7 +907,9 @@ fn tour(
     skim: Skim<'_, '_>,
 ) {
     let (nav, mut fly, region, time, provenance) = flight;
-    let ((near, tops), mut bumped, plants, (settlements, boat, aloft, camp, under)) = skim;
+    let ((near, tops), mut bumped, plants, (settlements, boat, aloft, camp, under, beside, met)) =
+        skim;
+    let beside = beside.zip(met);
     let bumps: Vec<FlyBumped> = bumped.read().copied().collect();
     for b in &bumps {
         info!(surface = ?b.surface, speed_mps = b.speed_mps, pos = ?fly.pos_m, "region tour bump");
@@ -1020,7 +1031,8 @@ fn tour(
                 && ((settlements.as_deref().is_none_or(SettlementTiles::settled)
                     && boat.as_deref().is_none_or(|b| b.ready(now))
                     && aloft.as_deref().is_none_or(|a| a.ready(now))
-                    && camp.as_deref().is_none_or(|c| c.ready(now)))
+                    && camp.as_deref().is_none_or(|c| c.ready(now))
+                    && beside.as_ref().is_none_or(|(_, met)| met.ready(now)))
                     || now - tour.since >= SETTLE_SECS + SETTLEMENT_WAIT_SECS)
             {
                 shoot(&mut commands, &tour, "shaded");
@@ -2842,6 +2854,64 @@ fn take_beside_flag(argv: &mut Vec<String>) -> Result<Option<Beside>, String> {
     }))
 }
 
+/// When (real seconds) the nymph first came beside its animal.
+#[derive(Resource, Clone, Copy, Debug, Default)]
+struct BesideMet(Option<f32>);
+
+impl BesideMet {
+    /// Whether it has been there long enough for what lives round it to come in.
+    fn ready(self, now: f32) -> bool {
+        self.0.is_some_and(|at| now - at >= 2.0 * BOAT_SETTLE_SECS)
+    }
+}
+
+/// The nearest home of a swimmer called `animal` to `from` (region-local m), but for one that wants
+/// plants or a colony.
+fn nearest_home(
+    animal: &str,
+    from: DVec2,
+    scene: &TerrainScene,
+    canals: Option<&Canals>,
+    biome: BiomeClass,
+) -> Option<DVec2> {
+    /// How far (m) it looks for one of the common ones and for one of the rare.
+    const COMMON_M: f64 = 1_500.0;
+    const RARE_M: f64 = 6_000.0;
+    let grid = &scene.grid;
+    let kind = (Swimmer::ALL.into_iter()).find(|kind| format!("{kind:?}") == animal)?;
+    let waters = Waters::new(grid, None, from).with_canals(canals);
+    let here = |p: DVec2| {
+        let dir = grid.spec.frame().local_to_dir(p.x, p.y);
+        let (lat_deg, lon_deg) = geo_to_latlon(render_to_geo(dir));
+        Habitat {
+            water: waters.kind(p),
+            age: grid.spec.snapshot,
+            biome,
+            lat_deg,
+            lon_deg,
+            clear: true,
+            brisk: scene.brisk.at(&grid.inner, p.x, p.y),
+        }
+    };
+    let column = |p| waters.column(p);
+    let homes: Vec<Shoal> = if Swimmer::ROAMERS.contains(&kind) {
+        roamers(from - RARE_M, 2.0 * RARE_M, here, column)
+    } else {
+        let lo = ((from - COMMON_M) / HOME_M).floor().as_ivec2();
+        let hi = ((from + COMMON_M) / HOME_M).floor().as_ivec2();
+        (lo.y..=hi.y)
+            .flat_map(|y| (lo.x..=hi.x).map(move |x| IVec2::new(x, y)))
+            .flat_map(|tile| {
+                let here = here((tile.as_dvec2() + 0.5) * HOME_M);
+                shoals(tile, &here, false, column, |_| Vec::new())
+            })
+            .collect()
+    };
+    let homes = homes.into_iter().filter(|s| s.kind == kind);
+    let away = |p: &DVec2| p.distance_squared(from);
+    (homes.map(|s| s.home)).min_by(|a, b| away(a).total_cmp(&away(b)))
+}
+
 /// Takes the nymph [`hold_under`] has put under the water to the animal `--beside` names.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn keep_beside(
@@ -2856,6 +2926,7 @@ fn keep_beside(
     // Where the one it is with was last: the animals change places in their pool of entities.
     mut chosen: Local<Option<DVec3>>,
     mut looked: Local<u32>,
+    (sky, real, mut met): (Option<Res<RegionSky>>, Res<Time<Real>>, ResMut<BesideMet>),
 ) {
     /// How many frames it waits at a place for an animal to come in, and how far (m) the places
     /// it looks at wind out from the first.
@@ -2865,10 +2936,13 @@ fn keep_beside(
     // Another shot of the batch looks afresh.
     if beside.is_changed() {
         (*chosen, *looked) = (None, 0);
+        *met = BesideMet(None);
     }
     let (Some(scene), Some(mut fly), Some(mut dive)) = (scene, fly, dive) else {
         return;
     };
+    let afar = under.depth_m > 0.0 && beside.away_m > 20.0;
+    let canals = canals.as_deref();
     let origin = origin.as_deref().copied().unwrap_or_default();
     let place = *looked / WAIT;
     let turn = DVec2::from_angle(2.4 * f64::from(place)) * WIND_M * f64::from(place).sqrt();
@@ -2885,10 +2959,21 @@ fn keep_beside(
     let near = chosen.unwrap_or(held);
     let away = |at: &DVec3| at.distance_squared(near);
     let found = seen.min_by(|(_, _, a), (_, _, b)| away(a).total_cmp(&away(b)));
-    let Some((turned, beam_m, at)) = found else {
+    // From afar only its mark shows: the nymph stays where it can see that.
+    let there = chosen.filter(|_| afar && met.0.is_some());
+    let found = (found.map(|(turned, beam_m, at)| (turned.right(), beam_m, at)))
+        .or(there.map(|at| (Dir3::X, 0.0, at)));
+    let Some((right, beam_m, at)) = found else {
         // One that was here comes back while the nymph waits for it.
-        if chosen.is_some() && *looked < 20 * WAIT {
+        let aloft = under.depth_m < 0.0;
+        if let Some(at) = *chosen
+            && (aloft || *looked < 20 * WAIT)
+        {
             *looked += 1;
+            if aloft {
+                met.0.get_or_insert(real.elapsed_secs());
+            }
+            swim_at(&mut fly, &mut dive, &scene.grid, canals, at, under.depth_m);
             return;
         }
         *chosen = None;
@@ -2896,20 +2981,44 @@ fn keep_beside(
         if place < PLACES {
             fly.pos_m = held;
         }
+        // It waits at the nearest home it knows of.
+        if let Some(sky) = sky.filter(|_| *looked % WAIT == 1)
+            && let Some(home) = nearest_home(&beside.animal, held.xz(), &scene, canals, sky.biome)
+            && let Some(column) = Waters::new(&scene.grid, None, home)
+                .with_canals(canals)
+                .column(home)
+        {
+            info!(
+                animal = beside.animal,
+                ?home,
+                ?column,
+                "region tour's nearest home"
+            );
+            *chosen = Some(home.extend(column.level_m).xzy());
+        }
+        if let Some(at) = *chosen {
+            swim_at(&mut fly, &mut dive, &scene.grid, canals, at, under.depth_m);
+        }
         return;
     };
-    // Off its flank and a little ahead, looking at it past the nymph's own side.
-    let ahead = turned.right().as_dvec3().with_y(0.0).normalize_or(DVec3::X);
+    // Off its flank and a little ahead, looking at it past the nymph's own side. From afar, for its
+    // mark, the nymph stays where it is as the animal turns.
+    let ahead = if afar {
+        DVec3::X
+    } else {
+        (right.as_dvec3().with_y(0.0)).normalize_or(DVec3::X)
+    };
     let flank = DVec3::new(-ahead.z, 0.0, ahead.x);
     let to = at + flank * (beam_m + 0.94 * beside.away_m) + ahead * 0.34 * beside.away_m;
-    let waters = Waters::new(&scene.grid, None, to.xz()).with_canals(canals.as_deref());
+    let waters = Waters::new(&scene.grid, None, to.xz()).with_canals(canals);
     let Some(column) = waters.column(to.xz()) else {
         return;
     };
+    met.0.get_or_insert(real.elapsed_secs());
     let deep = at.y.min(column.level_m - under.depth_m);
     let y = deep.max(column.bed_m + 0.1);
     let look = (at - to).normalize_or(DVec3::NEG_Z);
-    if chosen.is_none() {
+    if chosen.is_none() || *looked > 0 {
         info!(animal = beside.animal, local = ?at, ?column, "region tour beside");
         *looked = 0;
     }
@@ -2921,6 +3030,44 @@ fn keep_beside(
         water: Some(WaterHere::new(column, waters.kind(to.xz()), y)),
         ..default()
     });
+}
+
+/// Takes the UI off the view while `--beside` shows an animal.
+fn hide_ui(mut roots: Query<&mut Node, Without<ChildOf>>) {
+    for mut root in &mut roots {
+        if root.display != Display::None {
+            root.display = Display::None;
+        }
+    }
+}
+
+/// Holds the nymph `depth_m` under the water at `at`, or the fly over it (see `--beside`).
+fn swim_at(
+    fly: &mut FlyState,
+    dive: &mut DiveState,
+    grid: &RegionGrid,
+    canals: Option<&Canals>,
+    at: DVec3,
+    depth_m: f64,
+) {
+    let waters = Waters::new(grid, None, at.xz()).with_canals(canals);
+    let Some(column) = waters.column(at.xz()) else {
+        return;
+    };
+    if depth_m < 0.0 {
+        fly.pos_m = at.with_y(column.level_m - depth_m) - 1.5 * depth_m * DVec3::Z;
+        fly.yaw = 0.0;
+        fly.pitch = -(1.0f32 / 1.5).atan();
+        *dive = default();
+        return;
+    }
+    let y = (column.level_m - depth_m).max(column.bed_m + 0.1);
+    fly.pos_m = at.with_y(y);
+    *dive = DiveState {
+        dive: Dive::Under { held_s: 0.0 },
+        water: Some(WaterHere::new(column, waters.kind(at.xz()), y)),
+        ..default()
+    };
 }
 
 /// How far (m) from the region's centre `--under` looks for water, and between its looks.
@@ -3860,6 +4007,14 @@ fn main() -> AppExit {
         // The game's shots go to the tour's folder.
         app.insert_resource(ShotFolder(Some(first.out.clone())));
     }
+    app.init_resource::<BesideMet>();
+    app.add_systems(
+        PostUpdate,
+        hide_ui
+            .run_if(resource_exists::<Beside>)
+            .after(bevy::ui::UiSystems::Content)
+            .before(bevy::ui::UiSystems::Layout),
+    );
     app.insert_resource(tour_for(&first, batch, 0.0))
         .add_systems(
             Update,
