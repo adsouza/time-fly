@@ -8,6 +8,7 @@ export function finishEngineStartup() {
     advanceStartup(undefined, "Starting the game engine…");
     installPbrCompatibility();
     installAudioUnlock();
+    installAudioQueue();
     return waitForStartupPaint();
 }
 
@@ -24,6 +25,13 @@ export function finishEngineStartup() {
 // context for every block it plays, so a context is known from its first block.
 let audioUnlockInstalled = false;
 
+// The class that has the methods which make audio nodes: `BaseAudioContext`, or an old browser's
+// context itself.
+function audioPrototype(Base) {
+    const base = Object.getPrototypeOf(Base.prototype);
+    return base?.createBuffer ? base : Base.prototype;
+}
+
 export function installAudioUnlock(scope = globalThis) {
     const Base = scope.AudioContext ?? scope.webkitAudioContext;
     if (audioUnlockInstalled || typeof Base !== "function") return;
@@ -39,9 +47,7 @@ export function installAudioUnlock(scope = globalThis) {
         // Made after the page's first gesture: resume it now, not at the next one.
         if (activated()) wake(context);
     };
-    const proto = Object.getPrototypeOf(Base.prototype)?.createBuffer
-        ? Object.getPrototypeOf(Base.prototype)
-        : Base.prototype;
+    const proto = audioPrototype(Base);
     for (const name of ["createBuffer", "createBufferSource", "createGain"]) {
         const original = proto[name];
         if (typeof original !== "function") continue;
@@ -55,6 +61,111 @@ export function installAudioUnlock(scope = globalThis) {
         scope.addEventListener(type, resume, { capture: true, passive: true });
     }
     return contexts;
+}
+
+// The game's sound is made on the page's main thread, a block of 2,048 samples at a time, by cpal.
+// It has two blocks on the way, 0.09 s of sound, and makes the next when one has ended. A frame or
+// a load that holds the page longer leaves a gap, and cpal then plays the late blocks over each
+// other until its clock has caught up, which crackles.
+//
+// So the page queues the blocks itself: each starts where the last one ends, and cpal is asked for
+// the next at once, not when one has ended, until the queue is as long as it should be. That is
+// the longest hold-up of late with a block to spare, for a sound is heard so much later than what
+// makes it.
+const QUEUE_MIN_S = 0.1;
+const QUEUE_MAX_S = 0.35;
+// How fast the queue shortens again (seconds a second).
+const QUEUE_SHRINK = 0.01;
+// After a gap: how soon the sound takes up again, and how long it takes to swell.
+const RESTART_S = 0.03;
+const SWELL_S = 0.01;
+
+let audioQueueInstalled = false;
+
+export function installAudioQueue(scope = globalThis) {
+    const Base = scope.AudioContext ?? scope.webkitAudioContext;
+    if (audioQueueInstalled || typeof Base !== "function") return;
+    audioQueueInstalled = true;
+    const proto = audioPrototype(Base);
+    const { createBufferSource } = proto;
+    const queues = new WeakMap();
+    proto.createBufferSource = function () {
+        const source = createBufferSource.call(this);
+        const { addEventListener } = source;
+        // cpal alone listens for a source's end this way before it starts it.
+        source.addEventListener = (type, listener, ...options) => {
+            if (type !== "ended") return addEventListener.call(source, type, listener, ...options);
+            if (!queues.has(this)) {
+                queues.set(this, new BlockQueue(this, () => createBufferSource.call(this)));
+            }
+            source.start = () => queues.get(this).add(source.buffer, listener);
+        };
+        return source;
+    };
+}
+
+class BlockQueue {
+    constructor(context, createSource) {
+        this.context = context;
+        this.createSource = createSource;
+        // What makes the next blocks, the ends of the queue and of the last filling, how long
+        // the queue should be, and the buffers that have been played.
+        this.makers = [];
+        this.end = 0;
+        this.filled = 0;
+        this.length = QUEUE_MIN_S;
+        this.spare = [];
+        this.filling = false;
+    }
+
+    // Queues a copy of `block`, whose buffer cpal fills again for the next one. `makeNext` makes it.
+    add(block, makeNext) {
+        const { context } = this;
+        const late = this.end <= context.currentTime;
+        const at = late ? context.currentTime + RESTART_S : this.end;
+        const buffer = this.spare.pop()
+            ?? context.createBuffer(block.numberOfChannels, block.length, block.sampleRate);
+        for (let channel = 0; channel < block.numberOfChannels; channel += 1) {
+            const samples = block.getChannelData(channel);
+            if (late) swell(samples, SWELL_S * block.sampleRate);
+            buffer.copyToChannel(samples, channel);
+        }
+        const source = this.createSource();
+        source.buffer = buffer;
+        source.connect(context.destination);
+        source.onended = () => {
+            this.spare.push(buffer);
+            this.fill();
+        };
+        source.start(at);
+        this.end = at + block.length / block.sampleRate;
+        this.makers.push(makeNext);
+        // cpal is still at work on this block here.
+        if (!this.filling) queueMicrotask(() => this.fill());
+    }
+
+    fill() {
+        const now = this.context.currentTime;
+        const since = now - this.filled;
+        this.filled = now;
+        const block = this.spare[0]?.duration ?? 0;
+        this.length = Math.min(
+            QUEUE_MAX_S,
+            Math.max(QUEUE_MIN_S, since + block, this.length - QUEUE_SHRINK * since),
+        );
+        this.filling = true;
+        try {
+            while (this.makers.length > 0 && this.end - this.context.currentTime < this.length) {
+                this.makers.shift()();
+            }
+        } finally {
+            this.filling = false;
+        }
+    }
+}
+
+function swell(samples, over) {
+    for (let i = 0; i < Math.min(over, samples.length); i += 1) samples[i] *= i / over;
 }
 
 // Bevy 0.20.1's non-bindless PBR shaders give each texture and sampler a local
