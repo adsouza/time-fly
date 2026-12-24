@@ -1,6 +1,7 @@
 //! Modern landmarks drawn from their own measurements: towers in setbacks, lattice towers,
 //! shell roofs, parks, stadiums, a radio telescope, open pits and the landmarks whose stages
 //! differ by a few switches.
+use crate::landmarks::park_trees::TreeMap;
 use crate::landmarks::{lighthouses, stadiums};
 use serde::Deserialize;
 
@@ -160,18 +161,13 @@ pub struct Park {
     pub half_m: [f32; 2],
     #[serde(default)]
     pub seed: u32,
-    /// Trees along the edge every so many metres.
+    /// Where its trees stand.
     #[serde(default)]
-    pub edge_trees_m: Option<f32>,
-    /// Trees scattered over the lawns.
-    #[serde(default)]
-    pub scatter: u32,
+    pub trees: Option<TreeMap>,
     #[serde(default)]
     pub waters: Vec<[f32; 6]>,
     #[serde(default)]
     pub lawns: Vec<[f32; 4]>,
-    #[serde(default)]
-    pub woods: Vec<[f32; 5]>,
     #[serde(default)]
     pub water_outlines: Vec<Outline>,
     #[serde(default)]

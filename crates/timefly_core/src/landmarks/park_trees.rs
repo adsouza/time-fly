@@ -1,0 +1,76 @@
+//! Parks whose trees are placed one by one rather than scattered: where each stands, in the
+//! park's model space. Central Park's come from `tools/bakers/bake_park_trees.py`.
+
+use serde::Deserialize;
+
+/// A park with a table of its trees.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum TreeMap {
+    CentralPark,
+}
+
+impl TreeMap {
+    fn table(self) -> &'static [u8] {
+        match self {
+            Self::CentralPark => {
+                include_bytes!("../../../../data/landmarks/central_park_trees.bin")
+            }
+        }
+    }
+
+    /// Where its trees stand (`[x, z]`, m), in random order: every n-th is a fair sample.
+    pub fn trees(self) -> impl Iterator<Item = [f32; 2]> {
+        self.table().as_chunks().0.iter().map(|&[a, b, c, d]| {
+            // Half-metres.
+            [i16::from_le_bytes([a, b]), i16::from_le_bytes([c, d])].map(|v| f32::from(v) / 2.0)
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::landmarks::params::Params;
+    use crate::landmarks::table::shipped;
+
+    #[test]
+    fn central_parks_trees_stand_in_the_park_and_off_its_waters_and_meadows() {
+        let trees: Vec<[f32; 2]> = TreeMap::CentralPark.trees().collect();
+        assert_eq!(trees.len(), 18_000);
+        let within = |ring: &[[f32; 2]], [x, z]: [f32; 2]| {
+            (0..ring.len()).fold(false, |inside, i| {
+                let ([ax, az], [bx, bz]) = (ring[i], ring[(i + 1) % ring.len()]);
+                let crosses = (az > z) != (bz > z) && x < ax + (bx - ax) * (z - az) / (bz - az);
+                inside != crosses
+            })
+        };
+        let entry = shipped().entries.iter().find(|e| e.id == "central-park");
+        for stage in &entry.unwrap().stages {
+            let Params::Park(park) = &stage.params else {
+                panic!("Central Park is a park");
+            };
+            assert_eq!(park.trees, Some(TreeMap::CentralPark));
+            for &t in &trees {
+                assert!(t[0].abs() < park.half_m[0] && t[1].abs() < park.half_m[1]);
+                for o in park.water_outlines.iter().chain(&park.lawn_outlines) {
+                    assert!(!within(&o.ring, t), "{t:?} is in {:?}", o.name);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn the_reservoir_has_trees_all_round_it() {
+        let middle = [450.0f32, -20.0];
+        let mut round = [0; 8];
+        for [x, z] in TreeMap::CentralPark.trees() {
+            let (x, z) = (x - middle[0], z - middle[1]);
+            if x.hypot(z) < 600.0 {
+                let turn = z.atan2(x) / std::f32::consts::TAU + 0.5;
+                round[(turn * 8.0) as usize % 8] += 1;
+            }
+        }
+        assert!(round.iter().all(|&n| n > 20), "{round:?}");
+    }
+}
