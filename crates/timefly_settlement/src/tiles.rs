@@ -579,6 +579,8 @@ pub struct SettlementSource {
     /// The region's mapped grounds ([`timefly_core::settlement::city::mapped_grounds`]), read
     /// with its mapped playgrounds.
     mapped_grounds: Arc<std::sync::OnceLock<Vec<Ground>>>,
+    /// The stone quays of the region's walled canals (Venice's side canals).
+    pub canal_quays: Arc<[timefly_core::landmarks::canals::Quay]>,
 }
 
 impl SettlementSource {
@@ -617,6 +619,10 @@ impl SettlementSource {
             .filter(|p| matches!(p.stage.params, Params::TerracedWater(_)))
             .map(|p| (p.centre, p.half.length() + 150.))
             .collect();
+        let canal_quays = {
+            use timefly_core::landmarks::canals;
+            canals::quays(&canals::for_region(canals::shipped_courses(), &grid.spec)).into()
+        };
         SettlementSource {
             works: Arc::new(works),
             loaded_walls,
@@ -632,6 +638,7 @@ impl SettlementSource {
             documented: shipped_sites(),
             mapped_playgrounds: Default::default(),
             mapped_grounds: Default::default(),
+            canal_quays,
         }
     }
 
@@ -1463,6 +1470,7 @@ impl TileJob {
         basis: &timefly_core::region::frame::FrameBasis,
     ) -> Stage {
         let Some(site) = self.found.pop() else {
+            crate::survey::lay_canal_quays(source, self.key, &mut self.survey);
             return Stage::Field { next: 0 };
         };
         let age = source.grid.spec.snapshot;

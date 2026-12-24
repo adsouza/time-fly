@@ -2199,7 +2199,8 @@ centrelines (`waterway=canal`) in the historic city, the Giudecca and Sant'Elena
 Overture Maps base theme (release 2026-11-18.0) and merged per name, each trimmed to where the
 water across it is narrower than the harbour grid's 200 m (the lagoon's channels and the
 Giudecca canal stay the grid's), and the rii terà, the rii filled in since, traced along the
-streets laid on them: 208 reaches, 845 points, 48.7 km. Every reach is `painted`. Widths are the
+streets laid on them: 208 reaches, 845 points, 48.7 km. Every reach is `painted`, and
+`dug` and `walled` at the lagoon's level: real water between stone quays. Widths are the
 median of OpenStreetMap's water across each centreline, sampled every 10 m. A rio is dated from
 1500 (Jacopo de' Barbari's view), one on later made land
 ([`hydrology/made_land.json`](hydrology/made_land.json)) from that land's year, the Rio Novo from

@@ -244,56 +244,76 @@ fn the_grand_canal_is_dug_from_end_to_end() {
         }
     }
     assert!(walked_m > 3_500.0, "{walked_m} m");
-    // Nothing else is dug, and nothing at a year without it.
-    let rii: Vec<_> = pieces
-        .iter()
-        .filter(|p| p.reach != "venice-canal-grande")
-        .cloned()
-        .collect();
-    assert!(!rii.is_empty() && dug(&rii).is_empty());
+    // Another city's painted canals are not dug.
+    let amsterdam = for_region(&courses, &spec(52.37, 4.89, 2026));
+    assert!(!amsterdam.is_empty() && dug(&amsterdam).is_empty());
 }
 
-/// The painted rii run down into the dug Grand Canal, with no bank left between them.
+/// The rii are real water between stone quays, whose edges hide the ground's bank, and run into
+/// the Grand Canal with no bank or quay across them.
 #[test]
-fn the_rii_open_into_the_dug_grand_canal() {
+fn the_rii_run_between_quays_into_the_grand_canal() {
     let (_, bytes) = shipped_parts();
     let courses = Courses::parse(bytes).unwrap();
     let pieces = for_region(&courses, &spec(45.438036, 12.3359744, 2026));
-    let (records, marks) = (dug(&pieces), water_marks(&pieces));
+    let (records, quays) = (dug(&pieces), quays(&pieces));
     let ground = |p: DVec2| {
         records
             .iter()
             .fold(1.5, |h: f32, r| r.height(p.x as f32, p.y as f32, h))
     };
-    let painted = |p: DVec2| {
-        marks.iter().any(|m| match m {
-            Mark::Water { a, b, half } => {
-                let along = *b - *a;
-                let t = (p - *a).dot(along) / along.length_squared().max(1e-9);
-                p.distance(*a + along * t.clamp(0.0, 1.0)) < half[0].min(half[1])
-            }
-            _ => false,
+    let (grand, rii): (Vec<_>, Vec<_>) = pieces
+        .iter()
+        .partition(|p| p.reach == "venice-canal-grande");
+    assert!(rii.len() > 150 && rii.iter().all(|p| is_walled(p)));
+    let nearest = |p: DVec2, of: &[&Piece]| {
+        let gaps = of.iter().map(|piece| outside_m(piece, p).0);
+        gaps.fold(f64::INFINITY, f64::min)
+    };
+    let all: Vec<_> = pieces.iter().collect();
+    let on_quay = |p: DVec2| {
+        quays.iter().any(|q| {
+            (0..4).all(|i| (q.ring[(i + 1) % 4] - q.ring[i]).perp_dot(p - q.ring[i]) >= -1e-6)
         })
     };
-    let mouths = mouths(&pieces);
-    assert!(mouths.len() > 30, "{} mouths", mouths.len());
-    let mut whole = 0;
-    for mouth in &mouths {
-        assert!(ground(mouth.at(0.0)) < -0.3, "{}", ground(mouth.at(0.0)));
-        let mut last = ground(mouth.at(0.0));
-        for m in 1..=30 {
-            let p = mouth.at(f64::from(m));
-            assert!(painted(p) || ground(p) < 0.0, "a bank at {p}");
-            let h = ground(p);
-            // Over the water it is a slope, not a weir.
-            let step = h.max(0.0) - last.max(0.0);
-            assert!(step.abs() < 0.45, "a step from {last} to {h} at {p}");
-            last = h;
+    let (mut mouths, mut sides, mut bare) = (0, 0, 0);
+    for piece in &rii {
+        for end in [piece.points[0], piece.points[piece.points.len() - 1]] {
+            let gap_m = nearest(end, &grand);
+            assert!(
+                !(0.0..15.0).contains(&gap_m),
+                "{} stops {gap_m} m short",
+                piece.reach
+            );
+            mouths += usize::from(gap_m < 0.0);
         }
-        whole += usize::from(last > 1.45);
+        for (i, w) in piece.points.windows(2).enumerate() {
+            let [from, to] = piece.segment_half_widths(i);
+            let (middle, half) = (w[0].lerp(w[1], 0.5), (from + to) * 0.5);
+            assert!(ground(middle) < -0.9, "{} is dry at {middle}", piece.reach);
+            let side = (w[1] - w[0]).normalize().perp();
+            for out in [side, -side] {
+                let at = |m: f64| middle + out * (half + m);
+                if nearest(at(QUAY_M), &all) < QUAY_M - 0.01 {
+                    continue; // another canal's water beside it
+                }
+                sides += 1;
+                assert!(ground(at(0.3)) < 0.0, "a bank before the quay at {middle}");
+                assert_eq!(ground(at(1.5)), 1.5, "a bank behind the quay at {middle}");
+                bare += usize::from(![0.1, 1.0, 1.9].iter().all(|m| on_quay(at(*m))));
+            }
+        }
     }
-    // All but a few reach the quays' level; those end at another water first.
-    assert!(whole * 10 > mouths.len() * 7, "{whole} of {}", mouths.len());
+    assert!(mouths > 30, "{mouths} mouths");
+    assert!(sides > 700 && bare * 100 < sides, "{bare} of {sides} bare");
+    // No quay stands in a canal's water.
+    for quay in &quays {
+        let middle = quay.ring.iter().sum::<DVec2>() / 4.0;
+        assert!(
+            nearest(middle, &all) > -0.25,
+            "a quay in the water at {middle}"
+        );
+    }
 }
 
 /// Venice's rii are painted from their survey and dated: open since de' Barbari's view of 1500
@@ -433,6 +453,8 @@ fn the_table_refuses_bad_entries() {
     );
     let wide = ok.replace(r#""width_m":30"#, r#""width_m":3000"#);
     assert_eq!(Table::parse(&wide), Err(TableError::BadSize("a".into())));
+    let undug = ok.replace(r#""width_m":30"#, r#""width_m":30,"walled":true"#);
+    assert_eq!(Table::parse(&undug), Err(TableError::BadLevel("a".into())));
 }
 
 #[test]

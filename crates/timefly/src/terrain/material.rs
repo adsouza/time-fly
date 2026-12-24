@@ -323,6 +323,30 @@ fn volcanic_sub_bin(m: f32, bin: usize) -> usize {
     ((m - origin) / VOLCANIC_SUB_M).floor().clamp(0., 15.) as usize
 }
 
+/// The side (m) of the cells a crowded sub-bin splits into, 8 by 8, and how many records crowd it.
+const VOLCANIC_FINE_M: f32 = 64.;
+const VOLCANIC_CROWD: usize = 8;
+/// How far (m) past a water record's band the shader still looks for it: a vertex of the water's
+/// mesh beside it (`gorge_water`'s `vertex_margin`), and the paint past a dug canal's end.
+const VOLCANIC_BESIDE_M: f32 = 32.;
+
+/// How far (m) from its centre the shader looks for `feature`.
+fn volcanic_reach(feature: &timefly_core::region::ground_feature::GroundFeature) -> f32 {
+    feature.reach() + f32::from(feature.is_gorge_water()) * VOLCANIC_BESIDE_M
+}
+
+/// The fine cells, 0 to 7, within the sub-bin from `origin` that `m` ± `reach` touches; none where
+/// it lies outside.
+fn volcanic_fine(m: f32, reach: f32, origin: f32) -> std::ops::Range<usize> {
+    let cell = |m: f32| ((m - origin) / VOLCANIC_FINE_M).floor();
+    let (from, to) = (cell(m - reach).max(0.), cell(m + reach).min(7.));
+    if from > to {
+        0..0
+    } else {
+        from as usize..to as usize + 1
+    }
+}
+
 /// The two WESL rows for one analytic terrain feature.
 fn ground_rows(feature: &timefly_core::region::ground_feature::GroundFeature) -> [[f32; 4]; 2] {
     use timefly_core::region::ground_feature::GroundShape;
@@ -364,16 +388,17 @@ fn ground_rows(feature: &timefly_core::region::ground_feature::GroundFeature) ->
 /// Static per-region storage, in two levels so a fragment walks only the records near it.
 /// Row 0 flags any records. Rows 1..=4096 are the 64 by 64 bins of 8192 m: an empty bin is
 /// `[0, 0, 0, 0]`; a non-empty one holds in `z` the row of its 16 by 16 table of 512 m sub-bins.
-/// Each sub-bin is `[start, end, pads_start, 0]`: the half-open range `[start, end)` of pairs of
+/// Each sub-bin is `[start, end, pads_start, fine]`: the half-open range `[start, end)` of pairs of
 /// rows of the records whose reach touches it, the craters in catalog order and then the
 /// landmark pads from `pads_start` (the order the CPU folds them in, `blended_height_m`), so the
 /// lit ground (`lit_height`) walks `[start, pads_start)` and never reads a pad. Records are duplicated across sub-bins to avoid indirect
-/// reads. Pads cluster round a landmark: one 8192 m bin held all ten of Giza's, which every
+/// reads. Where more than [`VOLCANIC_CROWD`] share a sub-bin (Venice's canals), `fine` is the row
+/// of its 8 by 8 table of [`VOLCANIC_FINE_M`] cells, each such a range, and it has no records of
+/// its own. Pads cluster round a landmark: one 8192 m bin held all ten of Giza's, which every
 /// height tap of every fragment in the bin walked.
 pub fn volcanic_rows(
     vents: &[timefly_core::region::ground_feature::GroundFeature],
 ) -> Vec<[f32; 4]> {
-    use timefly_core::region::ground_feature::GroundFeature;
     if vents.is_empty() {
         return vec![[0.; 4]];
     }
@@ -381,7 +406,7 @@ pub fn volcanic_rows(
         vec![Vec::new(); 64 * 64];
     for vent in vents {
         let [x, z] = vent.centre;
-        let reach = vent.reach();
+        let reach = volcanic_reach(vent);
         for row in volcanic_bin(z - reach)..=volcanic_bin(z + reach) {
             for col in volcanic_bin(x - reach)..=volcanic_bin(x + reach) {
                 let subs = &mut bins[row * 64 + col];
@@ -406,20 +431,48 @@ pub fn volcanic_rows(
         rows[index + 1] = [0., 0., table as f32, 0.];
         rows.extend(std::iter::repeat_n([0.; 4], 256));
         for (k, sub) in subs.into_iter().enumerate() {
-            let start = rows.len();
-            let (pads, craters): (Vec<&GroundFeature>, Vec<&GroundFeature>) =
-                sub.into_iter().partition(|v| v.is_pad());
-            for vent in &craters {
-                rows.extend(ground_rows(vent));
+            if sub.len() <= VOLCANIC_CROWD {
+                rows[table + k] = push_records(&mut rows, &sub);
+                continue;
             }
-            let crater_end = rows.len();
-            for vent in &pads {
-                rows.extend(ground_rows(vent));
+            let fine = rows.len();
+            rows[table + k] = [0., 0., 0., fine as f32];
+            rows.extend(std::iter::repeat_n([0.; 4], 64));
+            let origin =
+                |bin: usize, sub: usize| (bin as f32 - 32.) * 8192. + sub as f32 * VOLCANIC_SUB_M;
+            let [x0, z0] = [origin(index % 64, k % 16), origin(index / 64, k / 16)];
+            let mut cells = vec![Vec::new(); 64];
+            for vent in sub {
+                let [x, z] = vent.centre;
+                let reach = volcanic_reach(vent);
+                for row in volcanic_fine(z, reach, z0) {
+                    for col in volcanic_fine(x, reach, x0) {
+                        cells[row * 8 + col].push(vent);
+                    }
+                }
             }
-            rows[table + k] = [start as f32, rows.len() as f32, crater_end as f32, 0.];
+            for (c, cell) in cells.iter().enumerate() {
+                rows[fine + c] = push_records(&mut rows, cell);
+            }
         }
     }
     rows
+}
+
+/// Appends the records of one bin and returns its range (see [`volcanic_rows`]).
+fn push_records(
+    rows: &mut Vec<[f32; 4]>,
+    records: &[&timefly_core::region::ground_feature::GroundFeature],
+) -> [f32; 4] {
+    let start = rows.len();
+    for vent in records.iter().filter(|v| !v.is_pad()) {
+        rows.extend(ground_rows(vent));
+    }
+    let crater_end = rows.len();
+    for vent in records.iter().filter(|v| v.is_pad()) {
+        rows.extend(ground_rows(vent));
+    }
+    [start as f32, rows.len() as f32, crater_end as f32, 0.]
 }
 
 /// A grid's ground-feature rows: its craters ([`volcanic_rows`]) and then its rock-layer zones
@@ -500,7 +553,15 @@ fn volcanic_span(rows: &[[f32; 4]], x: f32, z: f32) -> (usize, usize) {
     if bin[2] == 0. {
         return (0, 0);
     }
-    let sub = rows[bin[2] as usize + volcanic_sub_bin(z, row) * 16 + volcanic_sub_bin(x, col)];
+    let (sr, sc) = (volcanic_sub_bin(z, row), volcanic_sub_bin(x, col));
+    let mut sub = rows[bin[2] as usize + sr * 16 + sc];
+    if sub[3] > 0. {
+        let cell = |m: f32, bin: usize, sub: usize| {
+            let origin = (bin as f32 - 32.) * 8192. + sub as f32 * VOLCANIC_SUB_M;
+            ((m - origin) / VOLCANIC_FINE_M).floor().clamp(0., 7.) as usize
+        };
+        sub = rows[sub[3] as usize + cell(z, row, sr) * 8 + cell(x, col, sc)];
+    }
     (sub[0] as usize, sub[1] as usize)
 }
 
@@ -601,6 +662,47 @@ fn every_point_within_reach_walks_its_record_and_far_points_walk_few() {
     let rows = volcanic_rows(&edge);
     let (start, end) = volcanic_span(&rows, 270_000., 0.);
     assert!(end > start);
+}
+
+/// Over Venice's hundreds of dug canals the shader walks only the few beside a place, and still
+/// finds all that reach it: its ground, and the water within a vertex's margin.
+#[cfg(test)]
+#[test]
+fn volcanic_bins_split_where_canals_crowd_a_city() {
+    use timefly_core::landmarks::canals;
+    use timefly_core::region::ground_feature::GroundFeature;
+    let centre = timefly_core::geo::latlon_to_geo(45.438036, 12.3359744);
+    let centre = timefly_core::geo::geo_to_render(centre);
+    let age = timefly_core::deep_time::YearsBp::of_year(2026);
+    let spec = timefly_core::region::grid::RegionSpec::new(centre, age, 1);
+    let records = canals::dug(&canals::for_region(canals::shipped_courses(), &spec));
+    let rows = volcanic_rows(&records);
+    let wet = |record: &GroundFeature, x: f32, z: f32| {
+        GroundFeature::gorge_water_at(std::slice::from_ref(record), x, z).is_some()
+    };
+    let reaches = |record: &GroundFeature, x: f32, z: f32| {
+        let beside = [[0., 0.], [20., 0.], [-20., 0.], [0., 20.], [0., -20.]];
+        record.height(x, z, 1.5) != 1.5 || beside.iter().any(|[dx, dz]| wet(record, x + dx, z + dz))
+    };
+    let (mut walked, mut places, mut most) = (0, 0, 0);
+    for x in (-60..60).map(|i| i as f32 * 33.7) {
+        for z in (-60..60).map(|i| i as f32 * 33.7) {
+            let (start, end) = volcanic_span(&rows, x, z);
+            let span = &rows[start..end];
+            for record in records.iter().filter(|r| reaches(r, x, z)) {
+                let packed = ground_rows(record);
+                assert!(span.chunks(2).any(|r| r == packed), "{x} {z}: {record:?}");
+            }
+            walked += span.len() / 2;
+            most = most.max(span.len() / 2);
+            places += 1;
+        }
+    }
+    assert!(records.len() > 1_000, "{} records", records.len());
+    assert!(
+        walked < 8 * places && most < 60,
+        "{walked} over {places}, {most} at most"
+    );
 }
 
 /// Bytes of [`TerrainParams`]: the patch array starts here.
