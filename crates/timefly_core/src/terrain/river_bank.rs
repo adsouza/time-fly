@@ -24,7 +24,7 @@
 
 use crate::region::grid::{Field, RIBBON_NONE_M, decode_river};
 
-use super::{CROSSING_REACH_TEXELS, DRY_BELOW_M, WaterSample, bilerp};
+use super::{CROSSING_REACH_TEXELS, DRY_BELOW_M, TapTexel, WaterSample, bilerp};
 
 /// A bank climbs this much a metre.
 pub const BANK_SLOPE: f32 = 0.2;
@@ -60,9 +60,24 @@ pub struct BankTap {
 impl BankTap {
     /// Texel `i` of `field`.
     pub fn of(field: &Field, i: usize) -> Self {
-        let (h_m, level_m) = (field.elevation_m()[i], field.water_level_m()[i]);
-        let (half_width_m, offset_m) = if field.is_river(i) {
-            let [ribbon, _, _, offset] = decode_river(field.sampled_river(i));
+        Self::from(&TapTexel {
+            h_m: field.elevation_m()[i],
+            level_m: field.water_level_m()[i],
+            river: decode_river(field.sampled_river(i)),
+            is_river: field.is_river(i),
+        })
+    }
+
+    fn standing(&self) -> bool {
+        self.half_width_m >= STANDING_HALF_WIDTH_M
+    }
+}
+
+impl From<&TapTexel> for BankTap {
+    fn from(texel: &TapTexel) -> Self {
+        let &TapTexel { h_m, level_m, .. } = texel;
+        let (half_width_m, offset_m) = if texel.is_river {
+            let [ribbon, _, _, offset] = texel.river;
             (ribbon + offset.abs(), offset)
         } else if level_m - h_m > DRY_BELOW_M {
             (STANDING_HALF_WIDTH_M, 0.0)
@@ -75,10 +90,6 @@ impl BankTap {
             half_width_m,
             offset_m,
         }
-    }
-
-    fn standing(&self) -> bool {
-        self.half_width_m >= STANDING_HALF_WIDTH_M
     }
 }
 

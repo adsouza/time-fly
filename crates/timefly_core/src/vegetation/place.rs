@@ -927,7 +927,7 @@ impl<'a> Stand<'a> {
         let standing = water.ribbon_m >= RIBBON_NONE_M as f32;
         self.class == SizeClass::Ground
             && self.era == VegetationEra::Modern
-            && slope < 0.15
+            && slope < if standing { 0.15 } else { 1.25 * BANK_SLOPE }
             && water.thickness_m >= -0.35
             && seed_unit(self.cell.seed, STREAM_BULRUSH) < 0.65
             && if standing {

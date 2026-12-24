@@ -360,13 +360,22 @@ fn river_taps(t: &[TapTexel; 4]) -> [[f32; 4]; 4] {
 /// The water [`blended_water`] draws at a point of a single field (no apron blend) from the
 /// point's four taps `t` (in [`taps`]' order: `(r0, c0)`, `(r0, c0 + 1)`, `(r0 + 1, c0)`,
 /// `(r0 + 1, c0 + 1)`) and its bilinear weights, texels `spacing_m` apart: exactly what
-/// [`blended_water`] returns over a region whose inner and apron fields are that field. The
+/// [`blended_water`] returns where a region's ground is that field's alone, as its inner field,
+/// with the rivers' banks ([`river_bank`]). The
 /// generator's drawn-water emulation (Task 11c) reads it.
 pub fn water_from_taps(t: &[TapTexel; 4], fu: f32, fv: f32, spacing_m: f64) -> WaterSample {
     let [level_m, hw, offset, east, north] = field_water(t, fu, fv, spacing_m);
+    let ground = banked_m(
+        bilerp(t.map(|x| x.h_m), fu, fv),
+        &t.each_ref().map(BankTap::from),
+        fu,
+        fv,
+        spacing_m as f32,
+        detail::FINEST_QUAD_M,
+    );
     WaterSample {
         level_m,
-        thickness_m: level_m - bilerp(t.map(|x| x.h_m), fu, fv),
+        thickness_m: level_m - ground,
         ribbon_m: hw - offset.abs(),
         half_width_m: hw,
         flow: [east, north],
