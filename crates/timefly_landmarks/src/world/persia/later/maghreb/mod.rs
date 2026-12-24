@@ -45,7 +45,7 @@ const BLUE: Colour = [54, 112, 176];
 
 /// The skin of a hill whose height over the pad is `f`, in squares `cell` wide over `half` each way,
 /// darker where it is steep, and solid underneath.
-fn hillside(
+pub(super) fn hillside(
     s: &mut Site,
     [flat, steep]: [Colour; 2],
     half: Vec2,
@@ -104,7 +104,7 @@ fn sebka(s: &mut Site, c: Colour, at: Vec3, out: Vec2, [wide, high]: [f32; 2], c
 }
 
 /// The four ways out of a square, for things that stand on every side of it.
-const WAYS: [Vec2; 4] = [Vec2::X, Vec2::Y, Vec2::NEG_X, Vec2::NEG_Y];
+pub(super) const WAYS: [Vec2; 4] = [Vec2::X, Vec2::Y, Vec2::NEG_X, Vec2::NEG_Y];
 
 /// A plain white town house: a box with a low wall round its roof, a door and a few small windows
 /// on the side toward `+z`.
