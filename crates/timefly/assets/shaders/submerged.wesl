@@ -228,7 +228,8 @@ fn fragment(
     if in.shimmer >= 4.0 {
         // A ball of lit haze: thickest in the middle, nothing at its rim or on its far side.
         let facing = clamp(dot(normalize(in.world_normal), pbr_input.V), 0.0, 1.0);
-        let thick = (in.shimmer - 4.0) * facing * facing * facing;
+        let soft = facing * facing;
+        let thick = (in.shimmer - 4.0) * soft * soft * soft;
         let light = pbr_input.material.base_color.rgb * look.glow.x;
         var haze: FragmentOutput;
         haze.color = main_pass_post_lighting_processing(pbr_input, vec4<f32>(light, thick));

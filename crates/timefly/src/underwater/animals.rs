@@ -58,6 +58,14 @@ pub struct ShoalMember {
 #[derive(Component, Clone, Copy, Debug)]
 pub struct Beating(Limb);
 
+/// An animal, where it is drawn, its limbs, and when it last flashed if it does.
+type Swimming = (
+    &'static mut ShoalMember,
+    &'static mut Transform,
+    Option<&'static Children>,
+    Option<&'static mut MeshTag>,
+);
+
 /// A body and its limbs, ready to draw.
 type Parts = (Handle<Mesh>, Vec<(Handle<Mesh>, Limb)>);
 
@@ -273,15 +281,7 @@ pub(super) fn swim_about(
     canals: Option<Res<Canals>>,
     origin: Option<Res<RenderOrigin>>,
     time: Res<Time<Virtual>>,
-    mut animals: Query<
-        (
-            &mut ShoalMember,
-            &mut Transform,
-            Option<&Children>,
-            Option<&mut MeshTag>,
-        ),
-        Without<Beating>,
-    >,
+    mut animals: Query<Swimming, Without<Beating>>,
     mut limbs: Query<(&Beating, &mut Transform)>,
 ) {
     let Some(region) = region else {

@@ -65,14 +65,14 @@ pub(super) fn squid_haze(long: f32) -> Mesh {
     let mut haze = submerged::haze(
         Vec3::new(-0.05, -0.10, 0.0) * long,
         Vec3::new(1.5, 1.1, 1.1) * long,
-        Vec3::new(0.0, 0.50, 2.0),
-        0.50,
+        Vec3::new(0.0, 0.30, 1.4),
+        0.16,
     );
     let tips = Vec3::X * 0.46 * long;
-    let blue = Vec3::new(0.05, 0.65, 4.0);
+    let blue = Vec3::new(0.02, 0.40, 2.6);
     add(
         &mut haze,
-        &submerged::haze(tips, Vec3::splat(0.75 * long), blue, 0.80),
+        &submerged::haze(tips, Vec3::splat(0.60 * long), blue, 0.30),
     );
     haze
 }

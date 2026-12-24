@@ -1216,7 +1216,9 @@ mod tests {
             let points = floats(&model(kind, 0).body, Mesh::ATTRIBUTE_POSITION);
             // What its faces hold, which is less than nothing where they look inward.
             let holds: f32 = points
-                .chunks_exact(3)
+                .as_chunks::<3>()
+                .0
+                .iter()
                 .map(|c| c[0].dot(c[1].cross(c[2])))
                 .sum();
             assert!(holds > 0.0, "{kind:?}");

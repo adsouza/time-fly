@@ -189,7 +189,7 @@ pub(super) fn swordfish(long: f32) -> Model {
     add(&mut body, &painted(&marks, |_, _| dark * 0.4));
     // Its great blue eyes.
     for side in [-1.0f32, 1.0] {
-        let on = hull.skin(0.318, 1.42 * side, 0.99);
+        let on = hull.skin(0.32, 1.42 * side, 0.99);
         let out = Vec3::new(0.30, 0.10, side).normalize();
         let iris = Vec3::new(0.05, 0.13, 0.24);
         add(&mut body, &eye(on, out, 0.0135 * long, iris));
