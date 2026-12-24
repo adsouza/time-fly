@@ -59,8 +59,9 @@
 //!   Plants keep out of the strip it washes over
 //!   ([`timefly_core::terrain::swash::swash_crest_m`]).
 //!
-//! The camera never goes below the water (the fly's clearance over `blended_surface_m`), so there
-//! is no underwater view. The water is opaque, the depth tint standing for the floor beneath it,
+//! The camera never goes below the water (the fly's clearance over the highest swell,
+//! `application::flight::flight_surface_m`), so there is no underwater view.
+//! The water is opaque, the depth tint standing for the floor beneath it,
 //! but for the shallows: where it is under [`SHOAL_DEPTH_M`] deep the opaque material leaves it out
 //! and a second one ([`shoal_material`], the same shader, blended) draws it over the bed, thicker
 //! the deeper it is ([`shoal_opacity`]; owner's request, 2026-12-24). On a region swap's first frame the scene holds no water: the water's entity (with
@@ -92,6 +93,7 @@ pub use timefly_core::terrain::swash::{
     SWASH_DEPTH_M, SWASH_MAX_AMPLITUDE_M, SWASH_PROBE_M, SWASH_REACH_M, swash_amplitude_m,
     swash_reach_factor,
 };
+pub use timefly_core::terrain::swell::{SWELL_AMPLITUDE_M, SWELL_COMPONENTS, SWELL_FADE_DEPTH_M};
 
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::gpu_table::{Table, table};
@@ -432,21 +434,16 @@ pub const WATER_DEPTH_SCALE_M: f32 = 28.0;
 
 /// The displaced swell's periods (s): three directional components. Each divides
 /// [`crate::art::TIME_WRAP_S`], so the swell loops seamlessly at the clock's wrap.
-pub const SWELL_PERIODS_S: [f32; 3] = [8.0, 9.0, 10.0];
+pub const SWELL_PERIODS_S: [f32; SWELL_COMPONENTS] = [8.0, 9.0, 10.0];
 /// The swell's wavelengths (m): deep-water dispersion `λ = g·T² / 2π` for
 /// [`SWELL_PERIODS_S`], rounded to the metre.
-pub const SWELL_WAVELENGTHS_M: [f32; 3] = [100.0, 126.0, 156.0];
+pub const SWELL_WAVELENGTHS_M: [f32; SWELL_COMPONENTS] = [100.0, 126.0, 156.0];
 /// Each swell component's direction relative to the region's wind (degrees, turning from `+x`
 /// toward `+z`, so clockwise seen from above with north up): spread within ±25° so the sea
 /// follows the wind without copying it.
-pub const SWELL_SPREAD_DEG: [f32; 3] = [-25.0, 25.0, 5.0];
-/// Each swell component's height amplitude (m): at most 1.5 m when all three crest together.
-pub const SWELL_AMPLITUDE_M: f32 = 0.5;
+pub const SWELL_SPREAD_DEG: [f32; SWELL_COMPONENTS] = [-25.0, 25.0, 5.0];
 /// Camera heights above the sea (m): full displacement below the first, none above the second.
 pub const SWELL_FADE_AGL_M: [f32; 2] = [500.0, 1000.0];
-/// Sea-floor depths (m): no displacement shallower than the first, full deeper than the second,
-/// so the swell doesn't pile up on beaches.
-pub const SWELL_FADE_DEPTH_M: [f32; 2] = [2.0, 10.0];
 /// A displaced component keeps its full height while it has at least this many mesh vertices
 /// per wavelength, and fades to none by three.
 pub const SWELL_MIN_VERTICES: f32 = 4.0;

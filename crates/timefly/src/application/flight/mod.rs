@@ -24,6 +24,7 @@ use timefly_core::flight::globe::GlobeFlight;
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::LodSettings;
+use timefly_core::terrain::swell::swell_crest_m;
 
 use super::view::REGION_FOV_DEG;
 
@@ -269,15 +270,29 @@ pub fn chase_look_pitch_deg(pitch: f32) -> f64 {
 /// The surface the fly flies over and its camera keeps clear of (m): the higher of the drawn
 /// ground (LOD 0's triangles with every octave of detail relief,
 /// [`drawn_ground_m`](timefly_core::terrain::drawn_ground_m), "what the fly hits is what is
-/// drawn") and any drawn water covering that point.
+/// drawn") and any drawn water covering that point, as high as its tallest swell stands
+/// ([`swell_crest_m`]): the water isn't drawn from below, so a crest over the eye showed the bed
+/// as if there were no sea (the owner's shot of 2026-12-24).
 pub fn flight_surface_m(grid: &RegionGrid, settings: &LodSettings, x_m: f64, z_m: f64) -> f64 {
     let ground = drawn_floor_m(grid, settings, x_m, z_m);
     let water = timefly_core::terrain::blended_water(grid, x_m, z_m);
     if water.ribbon_m >= 0.0 && water.thickness_m > 0.0 {
-        ground.max(f64::from(water.level_m))
+        ground.max(f64::from(water.level_m + swell_crest_m(&water)))
     } else {
         ground
     }
+}
+
+/// How far (m) a fly saved at region-local `p` rises to its clearance over the highest swell, if it
+/// was over the water but lower than that (it once flew among the swells); 0 under the water. The
+/// camera saved with it goes up as far, so the view keeps its framing.
+pub fn lift_over_swell_m(grid: &RegionGrid, p: DVec3) -> f64 {
+    let water = timefly_core::terrain::blended_water(grid, p.x, p.z);
+    let (level, crest) = (f64::from(water.level_m), f64::from(swell_crest_m(&water)));
+    if crest <= 0.0 || p.y < level {
+        return 0.0;
+    }
+    (level + crest + f64::from(FLY_CLEARANCE_M) - p.y).max(0.0)
 }
 
 /// The drawn ground alone (m), the water's bed where there is water: the other half of

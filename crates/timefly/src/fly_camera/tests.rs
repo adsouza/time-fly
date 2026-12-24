@@ -2862,7 +2862,9 @@ mod chase {
     fn the_fly_stays_above_a_lake_surface() {
         const LAKE_M: f32 = 3_812.0;
         let grid = wet_grid(|_, _| 3_700.0, |_, _| Some(LAKE_M));
-        let floor = LAKE_M + FLY_CLEARANCE_M;
+        // Over its swells at their highest.
+        let crest = LAKE_M + timefly_core::terrain::swell::SWELL_TALLEST_M;
+        let floor = crest + FLY_CLEARANCE_M;
         // The hazard: the water really stands over the ground, higher than the clearance
         // over the ground alone would keep the fly.
         for (x, z) in [(0.0, 0.0), (5_000.0, -60_000.0), (-149_000.0, 149_000.0)] {
@@ -2884,7 +2886,7 @@ mod chase {
                 fly.y >= floor,
                 "frame {i}: the fly at {fly} is under {floor}"
             );
-            let eye_floor = LAKE_M + CHASE_CLEARANCE_M as f32;
+            let eye_floor = crest + CHASE_CLEARANCE_M as f32;
             assert!(
                 eye.y >= eye_floor - 1e-2,
                 "frame {i}: the camera at {eye} is under {eye_floor}"
@@ -3671,6 +3673,7 @@ mod chase {
     use crate::application::view::{CloudDensity, IceFloes, add_cloud_density};
     use crate::navigation::NavPhase;
     use timefly_core::flight::dive::{Dive, MAX_DEPTH_M};
+    use timefly_core::terrain::swell::SWELL_TALLEST_M;
 
     /// A sea `depth_m` deep over the whole region, its surface at zero.
     fn sea(depth_m: f32) -> Arc<RegionGrid> {
@@ -3700,7 +3703,8 @@ mod chase {
         use crate::flight_input::FlightInputSystems;
 
         let mut start = FlyState::start(grid);
-        start.pos_m = DVec3::new(0.0, f64::from(FLY_CLEARANCE_M), 0.0);
+        let water = flight_surface_m(grid, &LodSettings::region(), 0.0, 0.0);
+        start.pos_m = DVec3::new(0.0, water + f64::from(FLY_CLEARANCE_M), 0.0);
         let mut app = app(grid, start);
         add_cloud_density(&mut app);
         app.init_resource::<Navigation>();
@@ -3773,6 +3777,11 @@ mod chase {
         assert!(down.iter().all(|f| !f.0 && f.1 == 0.0), "too soon");
         let down = hold(&mut app, DOWN, 2.0);
         assert_swaps_hidden(&down);
+        let last_dry = down.iter().rfind(|f| !f.0).unwrap().2.y;
+        assert!(
+            last_dry > f64::from(SWELL_TALLEST_M),
+            "dived from {last_dry} m"
+        );
         assert!(matches!(dive_of(&app), Dive::Under { .. }));
         assert_eq!(down.last().unwrap().1, 0.0, "the froth has cleared");
         // On down to the bed and no further, slowly.
@@ -3794,6 +3803,11 @@ mod chase {
         let rising = hold(&mut app, UP, 40.0);
         assert_swaps_hidden(&rising);
         assert_eq!(dive_of(&app), Dive::Dry { held_s: 0.0 });
+        let first_dry = rising.iter().find(|f| !f.0).unwrap().2.y;
+        assert!(
+            first_dry > f64::from(SWELL_TALLEST_M),
+            "out at {first_dry} m"
+        );
         let up = rising.last().unwrap().2;
         assert!(up.y > 1.0, "{up}");
         assert!(!app.world().resource::<DiveState>().submerged());
@@ -3954,6 +3968,61 @@ mod chase {
         assert_eq!(dive_of(&app), Dive::Dry { held_s: 0.0 });
     }
 
+    /// The owner's shot of 2026-12-24: hovering at 0 m, a swell rose over the camera and the bed
+    /// showed as if there were no sea, whose surface isn't drawn from below.
+    #[test]
+    fn no_swell_covers_the_fly_or_its_camera() {
+        for depth_m in [1.0, 2.5, 4.0, 6.0, 30.0] {
+            let grid = sea(depth_m);
+            let mut app = dive_app(&grid);
+            let mut highest = 0.0f32;
+            for look in [CHASE_LOOK_MIN_DEG, 15.0, CHASE_LOOK_MAX_DEG] {
+                app.world_mut().resource_mut::<FlyState>().pitch =
+                    pitch_for_look_deg(look).to_radians();
+                for cruise in [0.0, 6.0] {
+                    for _ in 0..20 {
+                        // Down on the water, but never long enough at rest to dive.
+                        let climb = if cruise > 0.0 { -1.0 } else { 0.0 };
+                        hold(&mut app, Hold { cruise, climb }, 1.0);
+                        let clock_s = app.world().resource::<Time>().elapsed_secs_wrapped();
+                        let origin = *app.world().resource::<crate::render_origin::RenderOrigin>();
+                        let fly = app.world().resource::<FlyState>().pos_m;
+                        let eye = origin.to_local(render_camera(&mut app).translation);
+                        for (what, at) in [("fly", fly), ("eye", eye)] {
+                            let swell = crate::water::Swell::new(&grid, clock_s, eye.y as f32)
+                                .height_m(at.xz(), depth_m);
+                            highest = highest.max(swell);
+                            let clear_m = at.y - f64::from(swell);
+                            assert!(clear_m > 0.29, "{depth_m} m, look {look}: {what} {clear_m}");
+                        }
+                    }
+                }
+            }
+            // The swell was there to be cleared, and the shallows have none to keep above.
+            let fly = app.world().resource::<FlyState>().pos_m;
+            if depth_m >= 10.0 {
+                assert!(highest > 1.0, "{highest}");
+                assert!((fly.y - 2.0).abs() < 1e-3, "{fly}");
+            } else if depth_m <= 2.0 {
+                assert!((fly.y - 0.5).abs() < 1e-3, "{fly}");
+            }
+        }
+    }
+
+    /// A view saved among the swells opens over them; one from under the water stays there.
+    #[test]
+    fn a_view_saved_among_the_swells_is_raised_over_them() {
+        use crate::application::flight::lift_over_swell_m;
+        let at = |y: f64| DVec3::new(40.0, y, 7.0);
+        let deep = sea(30.0);
+        let crest = f64::from(SWELL_TALLEST_M);
+        assert_eq!(lift_over_swell_m(&deep, at(0.5)), crest);
+        assert_eq!(lift_over_swell_m(&deep, at(1.5)), crest - 1.0);
+        assert_eq!(lift_over_swell_m(&deep, at(5.0)), 0.0);
+        assert_eq!(lift_over_swell_m(&deep, at(-0.4)), 0.0);
+        assert_eq!(lift_over_swell_m(&sea(1.0), at(0.5)), 0.0);
+    }
+
     /// A link shared from under the water opens there, not in the air on the sea floor.
     #[test]
     fn a_fly_put_under_the_water_is_a_nymph_there() {
@@ -3970,6 +4039,10 @@ mod chase {
         let (dive, moved_m) = put(-28.0, 1);
         assert!(matches!(dive, Dive::Under { .. }) && moved_m < 0.01);
         assert_eq!(put(50.0, 2).0, Dive::default(), "over the sea");
+        // Saved among the swells, before the fly kept above them: it rises clear.
+        let (dive, moved_m) = put(0.5, 4);
+        assert_eq!(dive, Dive::default());
+        assert!((moved_m - f64::from(SWELL_TALLEST_M)).abs() < 1e-6);
         assert_eq!(put(-45.0, 3).0, Dive::default(), "under the bed");
     }
 
