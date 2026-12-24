@@ -360,6 +360,9 @@ pub struct Habitat {
     pub clear: bool,
     /// Whether a brisk river sweeps the bed.
     pub brisk: bool,
+    /// Whether the sea here is a tidal river's, brackish between its banks
+    /// ([`crate::region::tidal_rivers`]).
+    pub tidal: bool,
 }
 
 impl Habitat {
@@ -585,6 +588,7 @@ mod tests {
             lon_deg: 0.0,
             clear: true,
             brisk: false,
+            tidal: false,
         }
     }
 

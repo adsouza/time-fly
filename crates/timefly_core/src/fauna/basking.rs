@@ -1,8 +1,15 @@
 //! Freshwater turtles that sun themselves on the rocks at the water's edge: which rocks have some,
 //! and how they lie there. Pure rules; whoever draws rocks tells where they are, and the shell
-//! sets the turtles on them.
+//! sets the turtles on them. A tidal river's boulders have them too ([`boulder_baskers`]).
 
-use bevy_math::Vec2;
+use bevy_math::{DVec2, Vec2};
+
+use crate::geo::{geo_to_latlon, render_to_geo};
+use crate::region::grid::RegionGrid;
+use crate::region::tidal_rivers;
+use crate::terrain::blended_water;
+use crate::vegetation::kinds::PlantKind;
+use crate::vegetation::place::Plant;
 
 /// A rock at least this wide (m, its half-width) has room for turtles...
 pub const BASKING_HALF_M: f32 = 0.7;
@@ -51,6 +58,51 @@ pub fn baskers(half_m: f32, toward: Vec2, seed: u32) -> Vec<Basker> {
             }
         })
         .collect()
+}
+
+/// How much of a boulder's radius its top gives a turtle to lie on.
+const BOULDER_TOP: f32 = 0.8;
+/// One in so many of a tidal river's boulders at the water has turtles come to it.
+const BOULDERS_SOUGHT: u32 = 3;
+/// Turtles climb no higher (m) than this above the water.
+const CLIMB_M: f64 = 1.3;
+/// The water beside a boulder is looked for this far (m) from its middle...
+const BESIDE_M: f64 = 4.0;
+/// ...and is at least this deep (m) there.
+const BESIDE_DEPTH_M: f32 = 0.12;
+
+/// The turtles on a boulder at the edge of a tidal river; none on any other plant.
+pub fn boulder_baskers(grid: &RegionGrid, boulder: &Plant) -> Vec<Basker> {
+    let half_m = BOULDER_TOP * boulder.height_m;
+    if boulder.kind != PlantKind::Boulder
+        || half_m < BASKING_HALF_M
+        || boulder.local_m.y + f64::from(boulder.height_m) > CLIMB_M
+        || !boulder.seed.is_multiple_of(BOULDERS_SOUGHT)
+    {
+        return Vec::new();
+    }
+    let at = DVec2::new(boulder.local_m.x, boulder.local_m.z);
+    let (lat, lon) = geo_to_latlon(render_to_geo(grid.spec.frame().local_to_dir(at.x, at.y)));
+    if !tidal_rivers::holds(grid.spec.snapshot, lat, lon) {
+        return Vec::new();
+    }
+    // The deepest water round it is the open river.
+    let depth = |way: DVec2| {
+        let p = at + BESIDE_M * way;
+        let water = blended_water(grid, p.x, p.y);
+        if water.level_m.abs() < 0.01 {
+            water.thickness_m
+        } else {
+            0.0
+        }
+    };
+    (0..8)
+        .map(|k| DVec2::from_angle(f64::from(k) * std::f64::consts::FRAC_PI_4))
+        .map(|way| (depth(way), way))
+        .max_by(|a, b| a.0.total_cmp(&b.0))
+        .filter(|(deep, _)| *deep >= BESIDE_DEPTH_M)
+        .map(|(_, way)| baskers(half_m, way.as_vec2(), boulder.seed))
+        .unwrap_or_default()
 }
 
 #[cfg(test)]

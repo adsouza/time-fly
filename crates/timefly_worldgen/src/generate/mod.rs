@@ -144,12 +144,18 @@ const SURVEY_HILL_M: f64 = 70.0;
 const BRIDGED_CHANNEL_DEPTH_M: f64 = 3.5;
 
 /// Continue the beach slope underwater. Returning to a shallow shelf offshore
-/// made the foam shader draw a second shoreline across open water.
+/// made the foam shader draw a second shoreline across open water. A named tidal river goes on
+/// down to its channel.
 fn survey_bed_m(dir: RenderDir, year: timefly_core::deep_time::CalendarYear) -> f64 {
-    let reach = SURVEY_RAMP_DEPTH_M / SURVEY_RAMP;
+    let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+    let deepest = timefly_core::region::tidal_rivers::channel_depth_m(lat, lon)
+        .map_or(SURVEY_RAMP_DEPTH_M, |channel| {
+            channel.max(SURVEY_RAMP_DEPTH_M)
+        });
+    let reach = deepest / SURVEY_RAMP;
     let away = timefly_core::hydrology::coastmask::surveyed_coast(dir, reach, year)
         .map_or(reach, |coast| -coast.margin_m);
-    (-SURVEY_RAMP * away).clamp(-SURVEY_RAMP_DEPTH_M, -0.25)
+    (-SURVEY_RAMP * away).clamp(-deepest, -0.25)
 }
 /// Dry interior height of surveyed land the DEM reads as sea floor.
 const SURVEYED_LAND_FLOOR_M: f64 = 1.0;

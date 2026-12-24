@@ -605,15 +605,20 @@ pub struct PlacedTile {
 }
 
 impl PlacedTile {
-    /// Test the nearest tile edge, allowing for crowns beyond the boundary.
-    pub(crate) fn nearby_tree(&self, view: &PlantView, range: f64) -> bool {
-        if !self.shown || self.key.class != SizeClass::Tree {
-            return false;
-        }
+    /// How far along the ground its nearest edge is from `camera` (region-local m).
+    pub(crate) fn nearest_m(&self, camera: DVec3) -> f64 {
         let rect = self.key.rect();
         let min = DVec2::from(rect.min_m);
-        let camera = view.camera_local_m.xz();
-        camera.distance_squared(camera.clamp(min, min + rect.size_m)) < (range + 6.).powi(2)
+        camera
+            .xz()
+            .distance(camera.xz().clamp(min, min + rect.size_m))
+    }
+
+    /// Test the nearest tile edge, allowing for crowns beyond the boundary.
+    pub(crate) fn nearby_tree(&self, view: &PlantView, range: f64) -> bool {
+        self.shown
+            && self.key.class == SizeClass::Tree
+            && self.nearest_m(view.camera_local_m) < range + 6.
     }
 }
 

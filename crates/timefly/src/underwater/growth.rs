@@ -14,6 +14,7 @@ use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::landmarks::wrecks::footprints;
 use timefly_core::region::grid::RegionSpec;
+use timefly_core::region::tidal_rivers;
 use timefly_core::vegetation::bed_life::{Grown, Growth, Habitat, Plot, growths, plots_round};
 
 use super::bed::{TileFloor, cells, in_sight_of_bed, rise};
@@ -105,6 +106,7 @@ fn read(waters: &Waters, at: DVec2, region: &DrawnRegion, sky: &RegionSky, brisk
             lon_deg,
             clear: water == Water::Sea && clear_sea(waters, at),
             brisk,
+            tidal: water == Water::Sea && tidal_rivers::holds(spec.snapshot, lat_deg, lon_deg),
         },
         drift: way.as_vec2() * if brisk { BRISK_LEAN } else { SLOW_LEAN },
     }

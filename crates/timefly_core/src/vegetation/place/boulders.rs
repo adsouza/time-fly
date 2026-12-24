@@ -19,7 +19,8 @@
 //!   is the same from either tile. Neighbours across a cube face's edge are not looked at (a
 //!   cluster there is cut short).
 //! - **Water and rapids.** A boulder whose footprint (its centre and eight points round it at
-//!   its radius) reaches drawn water is not placed, nor one that would overlap a rapids rock
+//!   its radius) reaches drawn water is not placed, but for those off a rocky shore whose tops
+//!   stand clear of the sea ([`clear_of_the_sea`]), nor one that would overlap a rapids rock
 //!   (`RegionGrid::boulders`, whose look is unchanged): their centres must lie at least their
 //!   radii apart ([`RapidsRock`]).
 //! - **Seating, never floating.** A coarser terrain LOD drops relief octaves, so its ground can
@@ -322,6 +323,20 @@ pub fn boulder_centre_m(
     lowest - BOULDER_FIELD_EMBED * 2.0 * radius_m + radius_m
 }
 
+/// A boulder in the shallows off a rocky shore shows at least this much (m) above the sea.
+const SHOWN_IN_SEA_M: f32 = 0.35;
+/// The least share of rock on a shore that has boulders in its shallows.
+const ROCKY_SHORE: f32 = 0.5;
+
+/// Whether a boulder of radius `radius_m` at `(x, z)`, its centre at `centre_m`, stands in the
+/// sea off a rocky shore with its top well out of the water.
+fn clear_of_the_sea(grid: &RegionGrid, x: f64, z: f64, centre_m: f32, radius_m: f32) -> bool {
+    let level = blended_surface_m(grid, x, z);
+    level.abs() < 0.01
+        && centre_m + radius_m >= level + SHOWN_IN_SEA_M
+        && shore_ground(grid, x, z).rock >= ROCKY_SHORE
+}
+
 /// Decides one boulder cell (module docs), `rapids` the rapids rocks near it. `p` is the lone
 /// boulders' keep probability (75% of the cell's expected boulders; its upper bound where the
 /// keep value already exceeds that, unless `exact_p`).
@@ -373,10 +388,12 @@ pub(crate) fn decide_boulder(
     let ([lo, hi], _) = size.class();
     let radius = lo + (hi - lo) * seed_unit(seed, STREAM_HEIGHT) as f32;
     let r = f64::from(radius);
+    let centre = boulder_centre_m(grid, &field.settings, x, z, radius);
     // Drawn water anywhere under it.
     if footprint(x, z, r).iter().any(|&(px, pz)| {
         blended_surface_m(grid, px, pz) > blended_height_m(grid, px, pz) + DRAWN_WATER_M
-    }) {
+    }) && !clear_of_the_sea(grid, x, z, centre, radius)
+    {
         d.in_water = true;
         return d;
     }
@@ -389,7 +406,6 @@ pub(crate) fn decide_boulder(
         return d;
     }
     let yaw = (std::f64::consts::TAU * seed_unit(seed, STREAM_YAW)) as f32;
-    let centre = boulder_centre_m(grid, &field.settings, x, z, radius);
     d.plant = Some(Plant {
         kind: PlantKind::Boulder,
         local_m: DVec3::new(x, f64::from(centre), z),

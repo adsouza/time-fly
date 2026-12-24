@@ -81,6 +81,7 @@ pub(super) fn seek(
             // Neither the mud of a river nor its pace keeps these away.
             clear: false,
             brisk: false,
+            tidal: false,
         }
     };
     let todo = unseen_tiles(&mut seen.tiles, eye, SEA_FADE_END_M, TILE_M);
@@ -208,6 +209,7 @@ mod tests {
             lon_deg: 150.0,
             clear: true,
             brisk: false,
+            tidal: false,
         };
         let column = Column {
             bed_m: -15.0,

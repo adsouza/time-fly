@@ -6611,3 +6611,84 @@ fn wrecks_lie_under_water_at_their_charted_depths() {
         wreck_beds::check(wreck, &drawn);
     }
 }
+
+/// The Hudson beside Manhattan is deep enough for a whale down its middle, has boulders standing
+/// in its shallows with turtles on some of them, and a few whales and pods of dolphins between the
+/// Battery and Yonkers.
+#[test]
+#[ignore = "reads the real bake; run in release"]
+fn the_hudson_has_turtles_on_its_rocks_and_whales_and_dolphins_on_the_real_bake() {
+    use std::collections::HashMap;
+    use timefly_core::fauna::basking::boulder_baskers;
+    use timefly_core::maritime::wildlife::{Animal, sighted};
+    use timefly_core::spatial::TileRect;
+    use timefly_core::terrain::{LodSettings, blended_water};
+    use timefly_core::vegetation::kinds::SizeClass;
+    use timefly_core::vegetation::place::{PlantField, class_tile_m, place_tile};
+    let hydro = past_pass(0.0, true);
+    let (grid, frame, _) = region_grid_with_water(40.8020, -73.9760, 0.0, Some(&hydro), None);
+    let local = |lat, lon| {
+        let dir = geo_to_render(latlon_to_geo(lat, lon));
+        frame.basis().dir_to_local(dir).unwrap()
+    };
+    for (lat, lon) in [
+        (40.7250, -74.0210),
+        (40.8020, -73.9830),
+        (40.8500, -73.9540),
+    ] {
+        let (x, z) = local(lat, lon);
+        let water = blended_water(&grid, x, z);
+        eprintln!("{lat} {lon}: {:.1} m", water.thickness_m);
+        assert!(water.level_m == 0.0 && water.thickness_m > 11.0);
+    }
+
+    // Two kilometres of Riverside Park's bank.
+    let field = PlantField::new(&grid, LodSettings::region());
+    let side = class_tile_m(SizeClass::Boulder);
+    let (mut standing, mut basked, mut turtles) = (0, 0, 0);
+    for (i, j) in (-8..8).flat_map(|j| (-4..8).map(move |i| (i, j))) {
+        let min_m = [f64::from(i) * side, f64::from(j) * side];
+        let tile = TileRect {
+            min_m,
+            size_m: side,
+        };
+        for boulder in place_tile(&field, SizeClass::Boulder, tile) {
+            let at = boulder.local_m;
+            let level = blended_water(&grid, at.x, at.z);
+            if level.thickness_m > 0.05 {
+                standing += 1;
+                assert!(at.y + f64::from(boulder.height_m) > 0.3, "{boulder:?}");
+            }
+            let on_it = boulder_baskers(&grid, &boulder).len();
+            basked += usize::from(on_it > 0);
+            turtles += on_it;
+        }
+    }
+    eprintln!("{standing} boulders in the shallows; {turtles} turtles on {basked}");
+    assert!(standing > 100, "{standing}");
+    assert!((30..300).contains(&turtles), "{turtles}");
+
+    let river = TileRect {
+        min_m: [-12_000.0, -16_000.0],
+        size_m: 32_000.0,
+    };
+    let mut seen: HashMap<&str, usize> = HashMap::new();
+    for e in sighted(&grid, &hydro, river) {
+        let (lat, lon) = geo_to_latlon(render_to_geo(
+            frame.basis().local_to_dir(e.centre.x, e.centre.y),
+        ));
+        if e.member != 0 || !timefly_core::region::tidal_rivers::holds(YearsBp(0.0), lat, lon) {
+            continue;
+        }
+        eprintln!("{:?} at {lat:.4} {lon:.4}", e.animal);
+        let kind = match e.animal {
+            Animal::Whale => "whale",
+            Animal::Dolphin => "dolphins",
+            _ => "other",
+        };
+        *seen.entry(kind).or_default() += 1;
+    }
+    eprintln!("{seen:?}");
+    assert!((1..=6).contains(&seen["whale"]), "{seen:?}");
+    assert!((2..=14).contains(&seen["dolphins"]), "{seen:?}");
+}
