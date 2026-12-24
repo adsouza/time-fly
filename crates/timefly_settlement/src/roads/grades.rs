@@ -1068,6 +1068,10 @@ impl street_detail::Ground for StreetGround<'_> {
         recent.1 = (slot + 1) % STREET_GROUND_KEPT;
         (road, ground)
     }
+
+    fn canal_within(&self, p: DVec2, reach_m: f64) -> bool {
+        self.drawn.source.canal_within(p, reach_m)
+    }
 }
 
 impl street_detail::Ground for SourceGround<'_> {
