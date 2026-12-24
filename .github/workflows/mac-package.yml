@@ -1,30 +1,31 @@
-# The Mac download: builds the game for Apple silicon from main and puts it on the rolling `mac`
+# The Mac download: builds the game for Apple silicon from main and publishes it as a new
 # release, which the README's command fetches. Manual only (workflow_dispatch), to save CI minutes:
 #
 #   gh workflow run mac-package.yml                  # `release` profile
-#   gh workflow run mac-package.yml -f full-opt=true # `dist` profile: over an hour, a faster game
+#   gh workflow run mac-package.yml -f full-opt=true # `dist` profile: much slower to build, a faster game
 #
 # Run it again after a rebake of the terrain or the railways: a slim install downloads those from
 # the web game, which serves only main's.
 #
-# Jobs: `binary` builds on a Mac, for Apple's SDK; `package` stages the slim install tree on Linux,
-# where the other workflows' data caches are; `publish` checks the package on a Mac, publishes it
-# and runs the README's command. No signing secrets: the linker's ad-hoc signature is enough for a
-# program fetched with curl. The tests ran in ci.yml before the merge.
+# Jobs: `binary` cross-compiles on Linux (packaging/macos/cross.sh), as GitHub's Mac runners are
+# often short; `package` stages the slim install tree with the other workflows' data caches;
+# `publish` tries the README's command on the new release and then makes it the latest one. No
+# signing secrets: the linker's ad-hoc signature is enough for a program fetched with curl. Nothing
+# here starts the game, which takes a Mac. The tests ran in ci.yml before the merge.
 name: mac-package
 
 on:
   workflow_dispatch:
     inputs:
       full-opt:
-        description: Optimize fully (over an hour to build; the game runs a little faster)
+        description: Optimize fully (much slower to build; the game runs a little faster)
         type: boolean
         default: false
 
 permissions:
   contents: read
 
-# One at a time, so an older build can't be published over a newer one.
+# One at a time, so an older build can't become the latest release after a newer one.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
@@ -39,11 +40,9 @@ env:
 jobs:
   binary:
     if: github.ref == 'refs/heads/main'
-    runs-on: macos-26
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
-      # The oldest macOS the program starts on, whatever the runner's own version.
-      MACOSX_DEPLOYMENT_TARGET: "13.0"
       PROFILE: ${{ inputs.full-opt && 'dist' || 'release' }}
     steps:
       - uses: actions/checkout@v7
@@ -55,21 +54,23 @@ jobs:
       # `prune-caches` the superseded copies.
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          key: ${{ env.PROFILE }}
+          # Cargo doesn't rebuild the C code when the compiler wrapper in cross.sh changes.
+          key: ${{ env.PROFILE }}-${{ hashFiles('packaging/macos/cross.sh', 'packaging/macos/zig.txt') }}
           cache-on-failure: true
 
-      - name: Optimized build
-        run: |
-          TIMEFLY_GIT_SHA=$(git rev-parse --short=7 HEAD) \
-            cargo build --locked --profile "$PROFILE" -p timefly
-          ls -l "target/$PROFILE/timefly"
-          file "target/$PROFILE/timefly" | grep -F arm64
-          codesign --verify --verbose "target/$PROFILE/timefly"
-          otool -L "target/$PROFILE/timefly"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: packaging/macos/zig.txt
 
       # Artifacts don't keep the executable bit; tar does.
-      - name: Pack the binary
-        run: tar -C "target/$PROFILE" -czf timefly.tar.gz timefly
+      - name: Optimized build
+        run: |
+          TIMEFLY_GIT_SHA=$(git rev-parse --short=7 HEAD) packaging/macos/cross.sh "$PROFILE"
+          out="target/aarch64-apple-darwin/$PROFILE"
+          ls -l "$out/timefly"
+          file "$out/timefly" | grep -F arm64
+          tar -C "$out" -czf timefly.tar.gz timefly
 
       - uses: actions/upload-artifact@v7
         with:
@@ -180,13 +181,10 @@ jobs:
 
   publish:
     needs: package
-    runs-on: macos-26
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v7
 
@@ -195,27 +193,12 @@ jobs:
           name: mac-package
           path: dist
 
-      # Window-less: the game starts, writes its log and ends.
-      - name: Check the package on a Mac
-        run: |
-          (cd dist && shasum -a 256 -c time-fly-mac.tar.xz.sha256)
-          mkdir unpacked
-          tar -C unpacked -xf dist/time-fly-mac.tar.xz
-          codesign --verify --verbose unpacked/time-fly-mac/time-fly
-          TIMEFLY_LOG_DIR="$RUNNER_TEMP/logs" unpacked/time-fly-mac/time-fly --diagnostics-probe=clean
+      - name: Install zsh, the Mac's shell
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends zsh
 
-      - name: Publish
-        run: packaging/macos/publish.sh dist "$GITHUB_SHA"
-
-      # The exact text players copy (the README's only zsh block), in an empty home folder.
-      - name: Run the README's command
-        run: |
-          export HOME="$RUNNER_TEMP/home"
-          mkdir "$HOME"
-          awk '/^```$/ { on = 0 } on; /^```zsh$/ { on = 1 }' README.md >"$RUNNER_TEMP/install.zsh"
-          cat "$RUNNER_TEMP/install.zsh"
-          test -s "$RUNNER_TEMP/install.zsh"
-          zsh "$RUNNER_TEMP/install.zsh"
-          test ! -e "$HOME/time-fly-mac.tar.xz"
-          grep -F "$GITHUB_SHA" "$HOME/time-fly-mac/README.txt"
-          TIMEFLY_LOG_DIR="$RUNNER_TEMP/logs" "$HOME/time-fly-mac/time-fly" --diagnostics-probe=clean
+      # A re-run is a new attempt and so a new version: a published one is never changed.
+      - name: Publish, try the README's command, then make it the latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: packaging/macos/publish.sh dist "$GITHUB_SHA" "mac-$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
