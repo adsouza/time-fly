@@ -1,16 +1,16 @@
 //! The museum's aeroplanes, one table each: published lengths, spans and heights, with the sections
 //! between them read off photographs.
-use super::airframes::{
+use super::{
     Airframe, CANOPY, Egg, Facing, Gear, Ink, PIPE, Panel, Screw, fin, folding, pod, pods, wing,
 };
 use Ink::{Nose, Own, Skin, Trim};
 
-const NO_ROTORS: &[super::airframes::Rotor] = &[];
+const NO_ROTORS: &[super::Rotor] = &[];
 const NO_SCREWS: &[Screw] = &[];
 const TILES: Ink = Own([38, 40, 43]);
 
 /// Northrop T-38 Talon.
-pub(super) const TALON: Airframe = Airframe {
+pub(crate) const TALON: Airframe = Airframe {
     body: &[(
         Skin,
         &[
@@ -36,7 +36,7 @@ pub(super) const TALON: Airframe = Airframe {
 };
 
 /// Mikoyan-Gurevich MiG-21PFM.
-pub(super) const MIG_21: Airframe = Airframe {
+pub(crate) const MIG_21: Airframe = Airframe {
     body: &[
         (
             Skin,
@@ -66,7 +66,7 @@ pub(super) const MIG_21: Airframe = Airframe {
 };
 
 /// Mikoyan-Gurevich MiG-17, built in Poland as the Lim-5.
-pub(super) const MIG_17: Airframe = Airframe {
+pub(crate) const MIG_17: Airframe = Airframe {
     body: &[(
         Skin,
         &[
@@ -90,7 +90,7 @@ pub(super) const MIG_17: Airframe = Airframe {
 };
 
 /// Vought F-8K Crusader: a high wing over a chin intake.
-pub(super) const CRUSADER: Airframe = Airframe {
+pub(crate) const CRUSADER: Airframe = Airframe {
     body: &[
         (
             Skin,
@@ -128,7 +128,7 @@ pub(super) const CRUSADER: Airframe = Airframe {
 };
 
 /// McDonnell F-4N Phantom II.
-pub(super) const PHANTOM: Airframe = Airframe {
+pub(crate) const PHANTOM: Airframe = Airframe {
     body: &[
         (
             Skin,
@@ -167,7 +167,7 @@ pub(super) const PHANTOM: Airframe = Airframe {
 };
 
 /// Douglas F4D-1 Skyray: a broad rounded delta without a tailplane.
-pub(super) const SKYRAY: Airframe = Airframe {
+pub(crate) const SKYRAY: Airframe = Airframe {
     body: &[
         (
             Skin,
@@ -199,7 +199,7 @@ pub(super) const SKYRAY: Airframe = Airframe {
 };
 
 /// General Dynamics F-16A Fighting Falcon.
-pub(super) const FALCON: Airframe = Airframe {
+pub(crate) const FALCON: Airframe = Airframe {
     body: &[
         (
             Skin,
@@ -231,7 +231,7 @@ pub(super) const FALCON: Airframe = Airframe {
 };
 
 /// Israel Aircraft Industries Kfir, a delta with canards.
-pub(super) const KFIR: Airframe = Airframe {
+pub(crate) const KFIR: Airframe = Airframe {
     body: &[(
         Skin,
         &[
@@ -259,7 +259,7 @@ pub(super) const KFIR: Airframe = Airframe {
 };
 
 /// Lockheed A-12, the CIA's spy plane: chines, two great nacelles and canted fins.
-pub(super) const A_12: Airframe = Airframe {
+pub(crate) const A_12: Airframe = Airframe {
     body: &[(
         Skin,
         &[
@@ -295,7 +295,7 @@ pub(super) const A_12: Airframe = Airframe {
 };
 
 /// Beechcraft T-34 Mentor.
-pub(super) const MENTOR: Airframe = Airframe {
+pub(crate) const MENTOR: Airframe = Airframe {
     body: &[
         (
             Skin,
@@ -327,7 +327,7 @@ pub(super) const MENTOR: Airframe = Airframe {
 };
 
 /// Douglas XBT2D-1 Skyraider.
-pub(super) const SKYRAIDER: Airframe = Airframe {
+pub(crate) const SKYRAIDER: Airframe = Airframe {
     body: &[
         (
             Skin,
@@ -365,7 +365,7 @@ pub(super) const SKYRAIDER: Airframe = Airframe {
 };
 
 /// Aermacchi MB-339 of the Frecce Tricolori.
-pub(super) const MB_339: Airframe = Airframe {
+pub(crate) const MB_339: Airframe = Airframe {
     body: &[(
         Skin,
         &[
@@ -390,7 +390,7 @@ pub(super) const MB_339: Airframe = Airframe {
 };
 
 /// McDonnell F3H-2N Demon.
-pub(super) const DEMON: Airframe = Airframe {
+pub(crate) const DEMON: Airframe = Airframe {
     body: &[
         (
             Skin,
@@ -427,7 +427,7 @@ pub(super) const DEMON: Airframe = Airframe {
 };
 
 /// Grumman E-1B Tracer, its wings folded back along its sides under the radar dome.
-pub(super) const TRACER: Airframe = Airframe {
+pub(crate) const TRACER: Airframe = Airframe {
     body: &[
         (
             Skin,
@@ -472,7 +472,7 @@ pub(super) const TRACER: Airframe = Airframe {
 };
 
 /// Grumman S-2 Tracker, its wings folded over its back.
-pub(super) const TRACKER: Airframe = Airframe {
+pub(crate) const TRACKER: Airframe = Airframe {
     body: &[
         (
             Skin,
@@ -520,7 +520,7 @@ pub(super) const TRACKER: Airframe = Airframe {
 };
 
 /// Grumman F9F-8 Cougar.
-pub(super) const COUGAR: Airframe = Airframe {
+pub(crate) const COUGAR: Airframe = Airframe {
     body: &[
         (
             Skin,
@@ -553,7 +553,7 @@ pub(super) const COUGAR: Airframe = Airframe {
 };
 
 /// Grumman F11F-1 Tiger.
-pub(super) const TIGER: Airframe = Airframe {
+pub(crate) const TIGER: Airframe = Airframe {
     body: &[
         (
             Skin,
@@ -583,7 +583,7 @@ pub(super) const TIGER: Airframe = Airframe {
 };
 
 /// Grumman A-6F Intruder: a blunt nose, two seats side by side and long folding wings.
-pub(super) const INTRUDER: Airframe = Airframe {
+pub(crate) const INTRUDER: Airframe = Airframe {
     body: &[
         (
             Skin,
@@ -627,7 +627,7 @@ pub(super) const INTRUDER: Airframe = Airframe {
 };
 
 /// Grumman F-14D Tomcat, its wings swept right back.
-pub(super) const TOMCAT: Airframe = Airframe {
+pub(crate) const TOMCAT: Airframe = Airframe {
     body: &[
         (
             Skin,
@@ -659,7 +659,7 @@ pub(super) const TOMCAT: Airframe = Airframe {
 };
 
 /// Douglas A-3 Skywarrior, the largest jet on the deck.
-pub(super) const SKYWARRIOR: Airframe = Airframe {
+pub(crate) const SKYWARRIOR: Airframe = Airframe {
     body: &[
         (
             Skin,
@@ -701,7 +701,7 @@ pub(super) const SKYWARRIOR: Airframe = Airframe {
 };
 
 /// Supermarine Scimitar of the Royal Navy.
-pub(super) const SCIMITAR: Airframe = Airframe {
+pub(crate) const SCIMITAR: Airframe = Airframe {
     body: &[(
         Skin,
         &[
@@ -736,7 +736,7 @@ pub(super) const SCIMITAR: Airframe = Airframe {
 };
 
 /// North American FJ-3 Fury, the Navy's Sabre.
-pub(super) const FURY: Airframe = Airframe {
+pub(crate) const FURY: Airframe = Airframe {
     body: &[(
         Skin,
         &[
@@ -766,7 +766,7 @@ pub(super) const FURY: Airframe = Airframe {
 };
 
 /// Douglas A-4 Skyhawk.
-pub(super) const SKYHAWK: Airframe = Airframe {
+pub(crate) const SKYHAWK: Airframe = Airframe {
     body: &[
         (
             Skin,
@@ -796,7 +796,7 @@ pub(super) const SKYHAWK: Airframe = Airframe {
 };
 
 /// Republic F-84F Thunderstreak.
-pub(super) const THUNDERSTREAK: Airframe = Airframe {
+pub(crate) const THUNDERSTREAK: Airframe = Airframe {
     body: &[(
         Skin,
         &[
@@ -820,7 +820,7 @@ pub(super) const THUNDERSTREAK: Airframe = Airframe {
 };
 
 /// Aérospatiale-BAC Concorde, G-BOAD.
-pub(super) const CONCORDE: Airframe = Airframe {
+pub(crate) const CONCORDE: Airframe = Airframe {
     body: &[(
         Skin,
         &[
@@ -852,7 +852,7 @@ pub(super) const CONCORDE: Airframe = Airframe {
 };
 
 /// The shuttle Enterprise: white above and black below, with dummy engines.
-pub(super) const ENTERPRISE: Airframe = Airframe {
+pub(crate) const ENTERPRISE: Airframe = Airframe {
     body: &[
         (
             Skin,

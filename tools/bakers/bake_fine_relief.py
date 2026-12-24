@@ -129,6 +129,12 @@ BOXES = [
     ("la-paz-rim", "La Paz", -16.76, -68.30, -16.34, -67.92,
      _lane(5000, 7000, [(-16.42, -68.145), (-16.50, -68.133), (-16.54, -68.08), (-16.60, -68.06)],
               [(-16.575, -68.155), (-16.60, -68.06)])),
+    # The Bay of Kotor and the mountains over it, up to Lovćen and Orjen's foot.
+    ("bay-of-kotor", "Bay of Kotor", 42.34, 18.48, 42.60, 18.90, None),
+    # The Drina's narrow valley at Višegrad.
+    ("visegrad", "Drina at Višegrad", 43.70, 19.16, 43.88, 19.42, None),
+    # The long ridge under Gjirokastër's castle and the slopes on both sides of it.
+    ("gjirokastra", "Gjirokastër", 40.02, 20.06, 40.13, 20.22, None),
 ]
 
 

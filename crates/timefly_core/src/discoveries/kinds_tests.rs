@@ -21,6 +21,8 @@ fn saved_ids_still_name_their_kinds() {
         ("airship/lz127", "Graf Zeppelin"),
         ("airship/gz20", "Goodyear GZ-20 blimp"),
         ("balloon/hotair", "Hot-air balloon"),
+        ("warplane/huey", "Bell Huey helicopter"),
+        ("warplane/mig21", "MiG-21"),
         ("nature/geyser", "Erupting geyser"),
         ("landmark/stonehenge", "Stonehenge"),
     ] {
@@ -74,6 +76,7 @@ fn everything_the_game_draws_has_a_kind() {
     Model::ALL.into_iter().map(Find::aircraft).for_each(drop);
     AirshipClass::all().map(Find::airship).for_each(drop);
     Find::balloon();
+    Warplane::all().map(Find::warplane).for_each(drop);
     [true, false]
         .into_iter()
         .map(Find::aerialway)

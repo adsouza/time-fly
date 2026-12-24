@@ -1,0 +1,125 @@
+{
+  "note": "Military aircraft by the calendar years they are documented at a base, each with the oval it flies near there. See 'Military aircraft' in README.md for sources and for what each field means.",
+  "sorties": [
+    {
+      "id": "va-195-alameda", "name": "Attack Squadron 195, Alameda", "class": "Skyraider",
+      "from": 1948, "until": 1952, "count": 4, "paint": [[34, 48, 82], [232, 234, 232], [34, 48, 82]],
+      "over": [37.8, -122.345], "course": 330, "legs_km": [12, 3], "above_m": 230, "speed_ms": 85
+    },
+    {
+      "id": "sikorsky-bridgeport", "name": "Sikorsky's new helicopter, Bridgeport", "class": "Chickasaw",
+      "from": 1950, "until": 1950, "count": 1, "paint": [[58, 70, 58], [226, 184, 52], [58, 70, 58]],
+      "over": [41.15, -73.17], "course": 80, "legs_km": [7, 1.2], "above_m": 80, "speed_ms": 36
+    },
+    {
+      "id": "blue-angels", "name": "Blue Angels, Pensacola", "class": "Skyhawk",
+      "from": 1974, "until": 1986, "count": 6, "paint": [[24, 44, 104], [232, 186, 44], [24, 44, 104]],
+      "over": [30.335, -87.29], "course": 75, "legs_km": [13, 4.4], "above_m": 150, "speed_ms": 130
+    },
+    {
+      "id": "thunderbirds-talon", "name": "Thunderbirds, Nellis", "class": "Talon",
+      "from": 1974, "until": 1981, "count": 6, "paint": [[236, 237, 234], [34, 66, 140], [190, 40, 44]],
+      "over": [36.25, -115.06], "course": 30, "legs_km": [12, 4.4], "above_m": 170, "speed_ms": 130
+    },
+    {
+      "id": "vf-124-miramar", "name": "Fighter Squadron 124, Miramar", "class": "Tomcat",
+      "from": 1972, "until": 1994, "count": 2, "paint": [[190, 194, 193], [232, 234, 232], [62, 64, 66]],
+      "over": [32.88, -117.2], "course": 280, "legs_km": [14, 4.6], "above_m": 140, "speed_ms": 130
+    },
+    {
+      "id": "vf-121-miramar", "name": "Fighter Squadron 121, Miramar", "class": "Phantom",
+      "from": 1974, "until": 1974, "count": 2, "paint": [[196, 199, 197], [190, 48, 42], [52, 54, 56]],
+      "over": [32.85, -117.23], "course": 350, "legs_km": [15, 5], "above_m": 240, "speed_ms": 140
+    },
+    {
+      "id": "flottille-12f", "name": "Flottille 12F, Landivisiau", "class": "Crusader",
+      "from": 1964, "until": 1999, "count": 2, "paint": [[128, 138, 146], [232, 234, 232], [60, 62, 64]],
+      "over": [48.54, -4.15], "course": 75, "legs_km": [14, 4.6], "above_m": 140, "speed_ms": 135
+    },
+    {
+      "id": "va-128-whidbey", "name": "Attack Squadron 128, Whidbey Island", "class": "Intruder",
+      "from": 1967, "until": 1995, "count": 2, "paint": [[190, 194, 193], [232, 234, 232], [62, 64, 66]],
+      "over": [48.35, -122.69], "course": 140, "legs_km": [14, 4.2], "above_m": 120, "speed_ms": 120
+    },
+    {
+      "id": "vq-2-rota", "name": "Fleet Air Reconnaissance Squadron 2, Rota", "class": "Skywarrior",
+      "from": 1959, "until": 1991, "count": 1, "paint": [[214, 217, 214], [232, 234, 232], [60, 62, 64]],
+      "over": [36.62, -6.35], "course": 110, "legs_km": [16, 5], "above_m": 170, "speed_ms": 120
+    },
+    {
+      "id": "vs-82-alameda", "name": "Air Anti-Submarine Squadron 82, Alameda", "class": "Tracker",
+      "from": 1974, "until": 1974, "count": 2, "paint": [[214, 217, 214], [232, 234, 232], [60, 62, 64]],
+      "over": [37.8, -122.345], "course": 330, "legs_km": [12, 3], "above_m": 230, "speed_ms": 72
+    },
+    {
+      "id": "vaw-121-norfolk", "name": "Airborne Early Warning Squadron 121, Norfolk", "class": "Tracer",
+      "from": 1974, "until": 1974, "count": 1, "paint": [[214, 217, 214], [232, 234, 232], [60, 62, 64]],
+      "over": [36.97, -76.28], "course": 70, "legs_km": [14, 3.2], "above_m": 150, "speed_ms": 72
+    },
+    {
+      "id": "coast-guard-brooklyn", "name": "Coast Guard Air Station Brooklyn", "class": "Seaguard",
+      "from": 1971, "until": 1974, "count": 1, "paint": [[236, 237, 234], [206, 66, 36], [236, 237, 234]],
+      "over": [40.563, -73.93], "course": 80, "legs_km": [15, 1.6], "above_m": 100, "speed_ms": 42
+    },
+    {
+      "id": "fort-rucker", "name": "Army flying school, Fort Rucker", "class": "Huey",
+      "from": 1974, "until": 2026, "count": 2, "paint": [[74, 76, 54], [226, 184, 52], [60, 62, 48]],
+      "over": [31.29, -85.73], "course": 10, "legs_km": [9, 1.6], "above_m": 70, "speed_ms": 45
+    },
+    {
+      "id": "hma-169-pendleton", "name": "Marine helicopter squadron 169, Camp Pendleton", "class": "Cobra",
+      "from": 1971, "until": 1991, "count": 2, "paint": [[84, 90, 66], [60, 62, 56], [84, 90, 66]],
+      "over": [33.24, -117.42], "course": 320, "legs_km": [13, 1.8], "above_m": 70, "speed_ms": 52
+    },
+    {
+      "id": "squadron-31-rissala", "name": "Fighter Squadron 31, Rissala", "class": "MiG21",
+      "from": 1963, "until": 1998, "count": 2, "paint": [[186, 190, 192], [52, 96, 160], [70, 96, 70]],
+      "over": [63.01, 27.79], "course": 150, "legs_km": [13, 4.6], "above_m": 140, "speed_ms": 135
+    },
+    {
+      "id": "jg-71-wittmund", "name": "Fighter Wing 71 Richthofen, Wittmund", "class": "Phantom",
+      "from": 1974, "until": 2013, "count": 2, "paint": [[120, 128, 122], [98, 106, 104], [60, 64, 64]],
+      "over": [53.55, 7.67], "course": 80, "legs_km": [15, 4.8], "above_m": 150, "speed_ms": 135
+    },
+    {
+      "id": "thunderbirds-falcon", "name": "Thunderbirds, Nellis", "class": "Falcon",
+      "from": 1983, "until": 2026, "count": 6, "paint": [[236, 237, 234], [34, 66, 140], [190, 40, 44]],
+      "over": [36.25, -115.06], "course": 30, "legs_km": [12, 4.4], "above_m": 170, "speed_ms": 130
+    },
+    {
+      "id": "volkel", "name": "Royal Netherlands Air Force, Volkel", "class": "Falcon",
+      "from": 1984, "until": 2012, "count": 2, "paint": [[136, 144, 150], [120, 128, 134], [126, 134, 140]],
+      "over": [51.66, 5.7], "course": 60, "legs_km": [14, 4.4], "above_m": 140, "speed_ms": 130
+    },
+    {
+      "id": "palanquero", "name": "Combat Air Command 1, Palanquero", "class": "Kfir",
+      "from": 1989, "until": 2027, "count": 2, "paint": [[138, 146, 150], [112, 120, 124], [90, 96, 100]],
+      "over": [5.48, -74.65], "course": 5, "legs_km": [13, 4.6], "above_m": 150, "speed_ms": 135
+    },
+    {
+      "id": "frecce-tricolori", "name": "Frecce Tricolori, Rivolto", "class": "Mb339",
+      "from": 1982, "until": 2027, "count": 9, "paint": [[28, 62, 138], [226, 228, 226], [28, 62, 138]],
+      "over": [45.97, 13.05], "course": 60, "legs_km": [12, 3.8], "above_m": 160, "speed_ms": 115
+    },
+    {
+      "id": "randolph", "name": "Flying training, Randolph", "class": "Talon",
+      "from": 2024, "until": 2026, "count": 2, "paint": [[150, 158, 164], [58, 70, 92], [60, 66, 76]],
+      "over": [29.53, -98.27], "course": 145, "legs_km": [13, 4.4], "above_m": 160, "speed_ms": 130
+    },
+    {
+      "id": "squadron-338-andravida", "name": "338 Squadron, Andravida", "class": "Phantom",
+      "from": 2019, "until": 2026, "count": 2, "paint": [[118, 128, 138], [98, 108, 118], [70, 76, 82]],
+      "over": [37.91, 21.26], "course": 350, "legs_km": [14, 4.8], "above_m": 150, "speed_ms": 135
+    },
+    {
+      "id": "vf-1-sao-pedro", "name": "Fighter Squadron VF-1, São Pedro da Aldeia", "class": "Skyhawk",
+      "from": 1998, "until": 2030, "count": 2, "paint": [[138, 146, 152], [118, 126, 132], [100, 106, 112]],
+      "over": [-22.85, -42.08], "course": 80, "legs_km": [12, 4], "above_m": 140, "speed_ms": 125
+    },
+    {
+      "id": "obihiro", "name": "1st Anti-Tank Helicopter Squadron, Obihiro", "class": "Cobra",
+      "from": 2026, "until": 2026, "count": 2, "paint": [[82, 88, 58], [92, 72, 50], [54, 58, 46]],
+      "over": [42.89, 143.16], "course": 20, "legs_km": [10, 1.8], "above_m": 80, "speed_ms": 50
+    }
+  ]
+}

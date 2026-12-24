@@ -3,6 +3,7 @@
 use super::replanned::TODAYS_STREETS_FROM_CE;
 use crate::cell_map::CellMap;
 use crate::deep_time::YearCe;
+use crate::lookup::examined;
 
 use crate::settlement::layout::OrientedRect;
 use bevy_math::{DVec2, Vec2};
@@ -417,27 +418,26 @@ impl<T> SurveyGround<T> {
         let (s, c) = rect.yaw.sin_cos();
         let axis_x = Vec2::new(c as f32, -s as f32);
         let axis_y = Vec2::new(s as f32, c as f32);
-        cells(lo, hi)
-            .flat_map(move |key| self.cell_slice(key))
-            .filter_map(move |&i| {
-                let (t, value) = &self.triangles[i as usize];
-                let axes = [
-                    axis_x,
-                    axis_y,
-                    (t[1] - t[0]).perp(),
-                    (t[2] - t[1]).perp(),
-                    (t[0] - t[2]).perp(),
-                ];
-                axes.iter()
-                    .all(|axis| {
-                        let p = t.map(|v| v.dot(*axis));
-                        let q = corners.map(|v| v.dot(*axis));
-                        let min = |a: &[f32]| a.iter().copied().fold(f32::INFINITY, f32::min);
-                        let max = |a: &[f32]| a.iter().copied().fold(f32::NEG_INFINITY, f32::max);
-                        min(&p) <= max(&q) && min(&q) <= max(&p)
-                    })
-                    .then_some(value)
-            })
+        let ids = cells(lo, hi).flat_map(move |key| self.cell_slice(key));
+        examined("survey ground", ids).filter_map(move |&i| {
+            let (t, value) = &self.triangles[i as usize];
+            let axes = [
+                axis_x,
+                axis_y,
+                (t[1] - t[0]).perp(),
+                (t[2] - t[1]).perp(),
+                (t[0] - t[2]).perp(),
+            ];
+            axes.iter()
+                .all(|axis| {
+                    let p = t.map(|v| v.dot(*axis));
+                    let q = corners.map(|v| v.dot(*axis));
+                    let min = |a: &[f32]| a.iter().copied().fold(f32::INFINITY, f32::min);
+                    let max = |a: &[f32]| a.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+                    min(&p) <= max(&q) && min(&q) <= max(&p)
+                })
+                .then_some(value)
+        })
     }
 
     pub fn near(&self, x: f64, z: f64, radius: f64) -> bool {
@@ -626,12 +626,10 @@ impl MappedBlocks {
         let corners = rect.corners().map(DVec2::from);
         let lo = corners.into_iter().fold(corners[0], DVec2::min);
         let hi = corners.into_iter().fold(corners[0], DVec2::max);
-        if cells(lo, hi).any(|key| {
-            self.outline_cells.get(&key).is_some_and(|ids| {
-                ids.iter()
-                    .any(|&i| outline_overlaps(rect, &self.outlines[i]))
-            })
-        }) {
+        let ids = cells(lo, hi)
+            .filter_map(|key| self.outline_cells.get(&key))
+            .flatten();
+        if examined("mapped outlines", ids).any(|&i| outline_overlaps(rect, &self.outlines[i])) {
             return true;
         }
         if !include_infill {

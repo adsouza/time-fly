@@ -16,6 +16,7 @@ mod maymand;
 mod oases;
 mod qabus;
 pub(in crate::world) mod qanat;
+mod rumelia;
 mod soltaniyeh;
 mod tabriz;
 mod thaddeus;
@@ -38,7 +39,8 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         _ => arabia::build(s, id)
             .or_else(|| gulf::build(s, id))
             .or_else(|| maghreb::build(s, id))
-            .or_else(|| oases::build(s, id))?,
+            .or_else(|| oases::build(s, id))
+            .or_else(|| rumelia::build(s, id))?,
     }
     s.m.one_finish_a_colour();
     Some(())

@@ -960,6 +960,7 @@ mod harbour_tests {
             ("Hangzhou", (30.24418, 120.20556), (30.2449, 120.2207)),
             ("Colombo", (6.91593, 79.84771), (6.91593, 79.82)),
             ("Miyajima", (34.2940, 132.3220), (34.2973, 132.3181)),
+            ("Kotor", (42.42417, 18.77154), (42.4275, 18.7670)),
         ] {
             assert!(land_at(lat, lon), "water at {place} tower");
             assert!(!land_at(sea_lat, sea_lon), "land offshore at {place}");

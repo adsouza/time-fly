@@ -415,6 +415,26 @@ impl Model {
         out
     }
 
+    /// Every part in one mesh, its colours in the vertices: for something small that moves, drawn
+    /// with one material.
+    pub fn painted(&self) -> Mesh {
+        let mut layers = self.parts.iter().filter(|(b, ..)| !b.is_empty()).map(
+            |(b, Look { colour, .. }, smooth)| {
+                let mut m = if *smooth { b.smooth_mesh() } else { b.mesh() };
+                m.remove_attribute(Mesh::ATTRIBUTE_UV_1);
+                let [r, g, b] = *colour;
+                let value = Color::srgb_u8(r, g, b).to_linear().to_f32_array();
+                m.insert_attribute(Mesh::ATTRIBUTE_COLOR, vec![value; m.count_vertices()]);
+                m
+            },
+        );
+        let mut mesh = layers.next().expect("a model with parts");
+        for layer in layers {
+            mesh.merge(&layer).expect("parts share attributes");
+        }
+        mesh
+    }
+
     /// [`Model::looks`] by colour alone, for the checks and the colour-keyed passes (a glass
     /// part and a matte part of one colour stay two meshes).
     pub fn meshes(&self) -> Vec<([u8; 3], Mesh)> {

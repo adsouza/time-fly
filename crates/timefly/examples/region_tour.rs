@@ -84,6 +84,9 @@
 //! `--balloon=D[,AZ]` does the same for the hot-air balloon nearest the region's centre, `AZ`
 //! degrees clockwise from north of it (default 0) and `0.1 D` below its basket.
 //!
+//! `--warplane=D[,AZ[,ID]]` does the same for the leader of the military flight `ID` (the
+//! region's first, if none), its azimuth round from astern (default 60).
+//!
 //! `--camp=D[,AZ]`, anywhere among the arguments, keeps the fly `D` metres from the foragers'
 //! camp nearest the region's centre, `AZ` degrees clockwise from north of it (default 180, so
 //! looking north) and `0.35 D` above the ground there, facing it. Camps stand about 20 km apart
@@ -2481,8 +2484,8 @@ fn follow_boat(
     }
 }
 
-/// `--airship=D[,AZ[,ID]]` or `--balloon=D[,AZ]`: the fly held `D` metres from an aircraft that
-/// flies by the clock, a little below it and facing it.
+/// `--airship=D[,AZ[,ID]]`, `--warplane=D[,AZ[,ID]]` or `--balloon=D[,AZ]`: the fly held `D`
+/// metres from an aircraft that flies by the clock, a little below it and facing it.
 #[derive(Resource, Clone, Debug, PartialEq)]
 struct AloftFollow {
     craft: Craft,
@@ -2498,21 +2501,28 @@ enum Craft {
     Airship(Option<String>),
     /// The balloon nearest the region's centre, its azimuth clockwise from north.
     Balloon,
+    /// The leader of the military flight of this id (the region's first, if none), its azimuth
+    /// round from astern.
+    Warplane(Option<String>),
 }
 
 impl AloftFollow {
     /// The argument that asks for one, if `arg` is that.
     fn parse(arg: &str) -> Option<Result<AloftFollow, String>> {
-        let airship = arg.strip_prefix("--airship=");
-        let value = airship.or_else(|| arg.strip_prefix("--balloon="))?;
+        let (kind, value) = arg.strip_prefix("--")?.split_once('=')?;
+        if !["airship", "warplane", "balloon"].contains(&kind) {
+            return None;
+        }
         let raw: Vec<&str> = value.split(',').collect();
         let number = |k: usize| {
             raw.get(k)
                 .map(|v| v.parse::<f64>().ok().filter(|v| v.is_finite()))
         };
-        let (craft, most, azimuth) = match airship {
-            Some(_) => (Craft::Airship(raw.get(2).map(|id| id.to_string())), 3, 60.0),
-            None => (Craft::Balloon, 2, 0.0),
+        let id = raw.get(2).map(|id| id.to_string());
+        let (craft, most, azimuth) = match kind {
+            "airship" => (Craft::Airship(id), 3, 60.0),
+            "warplane" => (Craft::Warplane(id), 3, 60.0),
+            _ => (Craft::Balloon, 2, 0.0),
         };
         let distance = number(0).flatten().filter(|d| *d > 0.0);
         Some(match (distance, number(1).unwrap_or(Some(azimuth))) {
@@ -2523,8 +2533,8 @@ impl AloftFollow {
                 posed_at: None,
             }),
             _ => Err(format!(
-                "bad {arg:?}: want --airship=<metres>[,<degrees>[,<id>]] or \
-                     --balloon=<metres>[,<degrees>]"
+                "bad {arg:?}: want --airship=<metres>[,<degrees>[,<id>]], \
+                     --warplane=<metres>[,<degrees>[,<id>]] or --balloon=<metres>[,<degrees>]"
             )),
         })
     }
@@ -2545,6 +2555,14 @@ impl AloftFollow {
                     .find(|r| id.as_ref().is_none_or(|id| *id == r.ship.id))?;
                 let pose = round.pose(now);
                 let at = pose.position(round.height_m(ground));
+                (at, pose.yaw + std::f64::consts::PI + azimuth)
+            }
+            Craft::Warplane(id) => {
+                let circuit = timefly_core::aviation::warplanes::circuits(&grid.spec)
+                    .into_iter()
+                    .find(|c| id.as_ref().is_none_or(|id| *id == c.sortie.id))?;
+                let pose = circuit.pose(now);
+                let at = pose.position(circuit.height_m(ground), DVec3::ZERO);
                 (at, pose.yaw + std::f64::consts::PI + azimuth)
             }
             Craft::Balloon => {
@@ -3001,8 +3019,9 @@ fn keep_beside(
         return;
     };
     // Off its flank and a little ahead, looking at it past the nymph's own side. From afar, for its
-    // mark, the nymph stays where it is as the animal turns.
-    let ahead = if afar {
+    // mark, the nymph stays where it is as the animal turns, and so it does beside a little one,
+    // whose quick turns the camera can't follow.
+    let ahead = if afar || beside.away_m < 1.5 {
         DVec3::X
     } else {
         (right.as_dvec3().with_y(0.0)).normalize_or(DVec3::X)
@@ -4330,6 +4349,8 @@ mod tests {
         assert_eq!(named.craft, Craft::Airship(Some("graf-zeppelin".into())));
         let balloon = parse("--balloon=40,90").unwrap();
         assert_eq!((balloon.azimuth_deg, balloon.craft), (90.0, Craft::Balloon));
+        let jet = parse("--warplane=40,20,blue-angels").unwrap();
+        assert_eq!(jet.craft, Craft::Warplane(Some("blue-angels".into())));
         for bad in [
             "--airship=",
             "--airship=0",

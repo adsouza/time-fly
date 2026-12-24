@@ -1,14 +1,26 @@
-//! How a parked aircraft is put together: a swept body, flat surfaces for its wings and tail,
-//! tapers for its intakes and tanks, and rotors for a helicopter.
+//! Military aircraft, standing on a museum's deck or in the air: a swept body, flat surfaces for
+//! the wings and tail, tapers for the intakes and tanks, and rotors for a helicopter.
 //!
 //! An airframe stands on its wheels at `y = 0` with its nose along `+x` and its left wing along
 //! `-z`. Sizes are the published ones; the sections between them are read off photographs.
-use super::super::*;
+pub(crate) mod aeroplanes;
+mod aloft;
+pub(crate) mod helicopters;
+
+pub use aloft::{Aloft, Spinner, aloft};
+
+use crate::castles::Colour;
 use crate::geometry::{Builder, oval, profile, taper};
+use crate::models::{Lod, Model};
+use crate::parts::{face, wire};
+use crate::prelude::*;
+use std::f32::consts::TAU;
+
+const DARK: Colour = [49, 53, 55];
 
 /// Which of a machine's paints a part wears.
 #[derive(Clone, Copy)]
-pub(super) enum Ink {
+pub(crate) enum Ink {
     Skin,
     Trim,
     Nose,
@@ -17,7 +29,7 @@ pub(super) enum Ink {
 }
 
 /// A machine's paints: its skin, its trim and its nose.
-pub(super) type Paint = [Colour; 3];
+pub(crate) type Paint = [Colour; 3];
 
 impl Ink {
     fn of(self, paint: &Paint) -> Colour {
@@ -30,13 +42,13 @@ impl Ink {
     }
 }
 
-pub(super) const CANOPY: Ink = Ink::Own([44, 58, 66]);
-pub(super) const PIPE: Ink = Ink::Own([62, 60, 58]);
+pub(crate) const CANOPY: Ink = Ink::Own([44, 58, 66]);
+pub(crate) const PIPE: Ink = Ink::Own([62, 60, 58]);
 const TYRE: Colour = [40, 41, 42];
 const LEG: Colour = [206, 208, 206];
 
 /// A wing, a tailplane or a fin.
-pub(super) struct Panel {
+pub(crate) struct Panel {
     pub ink: Ink,
     /// Its leading and trailing edges' `x`, its height and its `z`, at the root and at the tip.
     pub root: [f32; 4],
@@ -48,7 +60,7 @@ pub(super) struct Panel {
     pub fold: Option<[f32; 2]>,
 }
 
-pub(super) const fn wing(ink: Ink, root: [f32; 4], tip: [f32; 4], thick: f32) -> Panel {
+pub(crate) const fn wing(ink: Ink, root: [f32; 4], tip: [f32; 4], thick: f32) -> Panel {
     Panel {
         ink,
         root,
@@ -58,7 +70,7 @@ pub(super) const fn wing(ink: Ink, root: [f32; 4], tip: [f32; 4], thick: f32) ->
         fold: None,
     }
 }
-pub(super) const fn folding(
+pub(crate) const fn folding(
     ink: Ink,
     root: [f32; 4],
     tip: [f32; 4],
@@ -74,7 +86,7 @@ pub(super) const fn folding(
         fold: Some(fold),
     }
 }
-pub(super) const fn fin(ink: Ink, root: [f32; 3], tip: [f32; 3], thick: f32) -> Panel {
+pub(crate) const fn fin(ink: Ink, root: [f32; 3], tip: [f32; 3], thick: f32) -> Panel {
     Panel {
         ink,
         root: [root[0], root[1], root[2], 0.],
@@ -86,13 +98,13 @@ pub(super) const fn fin(ink: Ink, root: [f32; 3], tip: [f32; 3], thick: f32) -> 
 }
 
 /// A tapered barrel: an intake, a tank, a nacelle, a jet pipe.
-pub(super) struct Pod {
+pub(crate) struct Pod {
     pub ink: Ink,
     pub ends: [[f32; 3]; 2],
     pub radii: [f32; 2],
     pub pair: bool,
 }
-pub(super) const fn pod(ink: Ink, a: [f32; 3], b: [f32; 3], radii: [f32; 2]) -> Pod {
+pub(crate) const fn pod(ink: Ink, a: [f32; 3], b: [f32; 3], radii: [f32; 2]) -> Pod {
     Pod {
         ink,
         ends: [a, b],
@@ -100,7 +112,7 @@ pub(super) const fn pod(ink: Ink, a: [f32; 3], b: [f32; 3], radii: [f32; 2]) -> 
         pair: false,
     }
 }
-pub(super) const fn pods(ink: Ink, a: [f32; 3], b: [f32; 3], radii: [f32; 2]) -> Pod {
+pub(crate) const fn pods(ink: Ink, a: [f32; 3], b: [f32; 3], radii: [f32; 2]) -> Pod {
     Pod {
         ink,
         ends: [a, b],
@@ -110,10 +122,10 @@ pub(super) const fn pods(ink: Ink, a: [f32; 3], b: [f32; 3], radii: [f32; 2]) ->
 }
 
 /// An egg: a canopy, a radome, a blister. Its centre and its radii.
-pub(super) struct Egg(pub Ink, pub [f32; 3], pub [f32; 3]);
+pub(crate) struct Egg(pub Ink, pub [f32; 3], pub [f32; 3]);
 
 /// Blades turning in the level about an upright shaft.
-pub(super) struct Rotor {
+pub(crate) struct Rotor {
     pub hub: [f32; 3],
     /// How far the shaft comes down from the hub.
     pub shaft: f32,
@@ -124,19 +136,19 @@ pub(super) struct Rotor {
 }
 
 /// Blades turning upright beside the tail, or a propeller across the nose.
-pub(super) struct Screw {
+pub(crate) struct Screw {
     pub hub: [f32; 3],
     pub radius: f32,
     pub blades: usize,
     pub facing: Facing,
 }
 #[derive(Clone, Copy, PartialEq)]
-pub(super) enum Facing {
+pub(crate) enum Facing {
     Side,
     Ahead,
 }
 
-pub(super) enum Gear {
+pub(crate) enum Gear {
     /// Each wheel's `x`, `z` (its fellow stands across from it), radius, and the height its leg
     /// reaches.
     Wheels(&'static [[f32; 4]]),
@@ -144,7 +156,7 @@ pub(super) enum Gear {
     Skids([f32; 4]),
 }
 
-pub(super) struct Airframe {
+pub(crate) struct Airframe {
     /// The body's lengths, each in its paint: `[x, centre height, half-height, half-width]`.
     pub body: &'static [(Ink, &'static [[f32; 4]])],
     pub panels: &'static [Panel],
@@ -158,7 +170,7 @@ pub(super) struct Airframe {
 }
 
 /// An airframe where it stands.
-pub(super) struct Parked {
+pub(crate) struct Parked {
     pub craft: &'static Airframe,
     /// Its middle and the bearing of its nose (degrees, from `+x` toward `+z`).
     pub at: [f32; 2],
@@ -168,7 +180,7 @@ pub(super) struct Parked {
 }
 
 /// The airframe alone, on the ground at the origin.
-pub(super) fn build(p: &Parked, lod: Lod) -> Model {
+pub(crate) fn build(p: &Parked, lod: Lod) -> Model {
     let mut d = Draw {
         m: Model::default(),
         lod,
@@ -348,8 +360,8 @@ impl Draw {
                 .collide((foot + hub) / 2., Vec3::new(0.5, r.shaft.max(0.2), 0.5));
             for &[bearing, long, droop] in r.blades {
                 let way = Vec2::from_angle(bearing.to_radians());
-                let to = |t: f32| hub + point(way * (long * t), -droop * t * t);
-                let across = point(way.perp() * r.chord / 2., 0.);
+                let to = |t: f32| hub + (way * (long * t)).extend(-droop * t * t).xzy();
+                let across = (way.perp() * r.chord / 2.).extend(0.).xzy();
                 for (from, till, ink) in [
                     (0., 0.5, Ink::Own(DARK)),
                     (0.5, 0.93, Ink::Own(DARK)),
@@ -372,35 +384,39 @@ impl Draw {
 
     fn screws(&mut self, craft: &Airframe) {
         for s in craft.screws {
-            let hub = Vec3::from(s.hub);
-            let (u, axis) = match s.facing {
-                Facing::Side => (Vec3::X, Vec3::Z),
-                Facing::Ahead => (Vec3::Z, Vec3::X),
-            };
-            let part = self.m.part(DARK);
-            part.prism(hub - axis * 0.12, hub + axis * 0.12, 0.14);
-            for i in 0..s.blades {
-                let (sin, cos) = (TAU * (i as f32 + 0.15) / s.blades as f32).sin_cos();
-                let way = u * cos + Vec3::Y * sin;
-                let across = way.cross(axis) * (0.07 * s.radius + 0.04);
-                let edge = axis * 0.03;
-                let tip = hub + way * s.radius;
-                for out in [edge, -edge] {
-                    face(
-                        part,
-                        &[
-                            hub - across + out,
-                            hub + across + out,
-                            tip + across + out,
-                            tip - across + out,
-                        ],
-                        out,
-                    );
-                }
-            }
-            self.m
-                .collide(hub, (u + Vec3::Y) * 1.5 * s.radius + axis * 0.15);
+            self.screw(s);
         }
+    }
+
+    fn screw(&mut self, s: &Screw) {
+        let hub = Vec3::from(s.hub);
+        let (u, axis) = match s.facing {
+            Facing::Side => (Vec3::X, Vec3::Z),
+            Facing::Ahead => (Vec3::Z, Vec3::X),
+        };
+        let part = self.m.part(DARK);
+        part.prism(hub - axis * 0.12, hub + axis * 0.12, 0.14);
+        for i in 0..s.blades {
+            let (sin, cos) = (TAU * (i as f32 + 0.15) / s.blades as f32).sin_cos();
+            let way = u * cos + Vec3::Y * sin;
+            let across = way.cross(axis) * (0.07 * s.radius + 0.04);
+            let edge = axis * 0.03;
+            let tip = hub + way * s.radius;
+            for out in [edge, -edge] {
+                face(
+                    part,
+                    &[
+                        hub - across + out,
+                        hub + across + out,
+                        tip + across + out,
+                        tip - across + out,
+                    ],
+                    out,
+                );
+            }
+        }
+        self.m
+            .collide(hub, (u + Vec3::Y) * 1.5 * s.radius + axis * 0.15);
     }
 }
 

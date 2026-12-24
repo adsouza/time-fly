@@ -352,3 +352,63 @@ roar is the fumarole's recording, pitched up.
 
 Not shown: fairs that lasted a few years, most of the world's smaller operators, balloons in special
 shapes, and the hydrogen and coal-gas balloons that flew from 1783 on.
+
+## Military aircraft
+
+[warplanes.json](warplanes.json) lists the military flights, and
+`timefly_core::aviation::warplanes` reads it. Each row is one unit's aircraft near its home base.
+They show in every calendar year from `from` to `until`, always aloft: `count` of them in
+formation, going clockwise round an oval of two straight legs (`legs_km`: their length and how far
+apart they lie) about the point `over`, the first leg on compass course `course`, at `speed_ms`,
+`above_m` over the highest ground below. `paint` is the skin's, the trim's and the nose's. They
+carry no weapons, and there are no landings, markings or lettering. A region exists only at a slider
+stop, so the table holds only flights of 1950, 1974, 1991 or 2026.
+
+`from` and `until` bound what the sources below show, not a unit's whole history with the type.
+
+* **1950.** Skyraiders of [VA-195](https://www.seaforces.org/usnair/VA/Attack-Squadron-195.htm)
+  at Alameda, on San Francisco Bay. The
+  [H-19](https://en.wikipedia.org/wiki/Sikorsky_H-19_Chickasaw) was new, so it flies from
+  Sikorsky's plant, which was [then in Bridgeport](https://sikorskyarchives.com/?p=3473).
+* **1974, display teams.** The [Blue Angels](https://www.skyhawk.org/article-unit/blues) at
+  Pensacola flew the Skyhawk from 1974 to 1986, and the
+  [Thunderbirds](https://en.wikipedia.org/wiki/USAF_Thunderbirds) at Nellis the Talon from 1974,
+  then the F-16 from 1983.
+* **1974, US Navy.** The Navy's
+  [allowance list of July 1974](https://www.history.navy.mil/content/dam/nhhc/research/histories/naval-aviation/Naval%20Aeronautical%20Organization/1968-1977/jul1974.pdf)
+  has VF-124's Tomcats and VF-121's Phantoms at Miramar, VS-82's Trackers at Alameda and
+  VAW-121's Tracers at Norfolk. [VF-124](https://en.wikipedia.org/wiki/VF-124) stayed until 1994.
+  [VA-128's Intruders](https://en.wikipedia.org/wiki/List_of_Grumman_A-6_Intruder_operators) were
+  at Whidbey Island at both stops, and [VQ-2's Skywarriors](https://en.wikipedia.org/wiki/VQ-2) at
+  Rota until September 1991.
+* **1974, helicopters.** Four [HH-52As](https://www.helis.com/database/sqd/Coast-Guard-Brooklyn)
+  served at Coast Guard Air Station Brooklyn, on Floyd Bennett Field, from 1971 to 1974. Hueys
+  trained the Army's pilots at Fort Rucker
+  ([1974](https://dvidshub.net/news/472785/first-woman-graduates-army-flight-school-4-jun-1974),
+  [the Army's last in 2011](https://www.army.mil/article/56807/post-honors-uh-1-huey-as-aircraft-retires),
+  and the Air Force's [TH-1H](https://www.helis.com/database/sqd/23-FTS) since).
+  [HMA-169](https://en.wikipedia.org/wiki/HMLA-169) had Cobras at Camp Pendleton from 1971.
+* **1974 and 1991, elsewhere.** French Crusaders of
+  [Flottille 12F](https://en.wikipedia.org/wiki/Flottille_12F)
+  [at Landivisiau](https://seaforces.org/marint/French-Navy/AVIATION/F-8E-FN-Crusader.htm),
+  Finnish [MiG-21s at Rissala](https://migflug.com/air-bases/kuopio-rissala/) and German Phantoms
+  of [JG 71](https://en.wikipedia.org/wiki/Taktisches_Luftwaffengeschwader_71_%22Richthofen%22) at
+  Wittmund.
+* **1991.** Dutch F-16s at [Volkel](https://en.wikipedia.org/wiki/Volkel_Air_Base), Colombia's
+  [Kfirs at Palanquero](https://aerocorner.com/blog/colombian-air-force/), and the
+  [Frecce Tricolori](https://en.wikipedia.org/wiki/Frecce_Tricolori) at Rivolto, whose MB-339s
+  [fly until 2028](https://aviationnews.eu/?p=125525).
+* **2026.** Talons at [Randolph](https://www.airandspaceforces.com/weapons/t-38), the last
+  [Greek Phantoms](https://aerocorner.com/blog/f-4-phantom-still-flying-2026/) at Andravida, the
+  Brazilian Navy's
+  [Skyhawks](https://en.wikipedia.org/wiki/1st_Interceptor_and_Strike_Fighter_Squadron_(Brazil))
+  at São Pedro da Aldeia, and Japan's
+  [last Cobra squadron](https://trafficnews.jp/post/642418) at Obihiro.
+
+Estimates: every oval, height and speed, how many fly together (except the display teams'), and the
+paints, which are a guess at each unit's scheme. One flight stands for a whole unit. One airframe
+stands for each type's later marks: a Huey is always the UH-1A, a Cobra the twin-engined AH-1J.
+
+Not shown: aircraft of the Intrepid's deck that no source puts at a base in one of these years
+(the Tiger, the Demon, the Skyray, the Scimitar, the A-12 and others), and Concorde, which the
+airports' schedule already flies.

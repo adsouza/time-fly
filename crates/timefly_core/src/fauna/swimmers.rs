@@ -57,6 +57,14 @@ pub enum Swimmer {
     Octopus,
     /// It grazes the plants of warm shallows, in the sea and in rivers, and comes up for air.
     Manatee,
+    /// It hunts alone in open water, its upper jaw drawn out to a flat sword.
+    Swordfish,
+    /// A shark whose eyes stand at the ends of its wide flat head.
+    Hammerhead,
+    /// A clear ball that rows with eight combs of hairs, which flash when it is touched.
+    CombJelly,
+    /// No longer than a finger, with lights along its belly and at the tips of two arms.
+    FireflySquid,
     /// A turtle of ponds and rivers, which suns itself on their rocks
     /// ([`super::basking`]).
     PondTurtle,
@@ -77,6 +85,8 @@ enum Home {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Level {
     Middle,
+    /// Down where the daylight fails ([`DARK_M`]).
+    Dark,
     Low,
     /// On the bed.
     Bed,
@@ -108,7 +118,7 @@ struct Ways {
 }
 
 impl Swimmer {
-    pub const ALL: [Swimmer; 23] = [
+    pub const ALL: [Swimmer; 27] = [
         Swimmer::Fry,
         Swimmer::Tetra,
         Swimmer::Perch,
@@ -131,11 +141,20 @@ impl Swimmer {
         Swimmer::MantaRay,
         Swimmer::Octopus,
         Swimmer::Manatee,
+        Swimmer::Swordfish,
+        Swimmer::Hammerhead,
+        Swimmer::CombJelly,
+        Swimmer::FireflySquid,
         Swimmer::PondTurtle,
     ];
 
     /// The large and rare ones, few enough to be marked on the water from the air ([`roamers`]).
-    pub const ROAMERS: [Swimmer; 2] = [Swimmer::MantaRay, Swimmer::Manatee];
+    pub const ROAMERS: [Swimmer; 4] = [
+        Swimmer::MantaRay,
+        Swimmer::Manatee,
+        Swimmer::Swordfish,
+        Swimmer::Hammerhead,
+    ];
 
     /// Its length (m).
     pub fn long_m(self) -> f32 {
@@ -154,6 +173,7 @@ impl Swimmer {
             Swimmer::Ammonite => 0.26,
             Swimmer::Trilobite => 0.09,
             Swimmer::SeaTurtle => 1.05,
+            Swimmer::PondTurtle => 0.28,
             Swimmer::Crab => 0.17,
             Swimmer::Penguin => 0.68,
             Swimmer::Seahorse => 0.16,
@@ -162,7 +182,10 @@ impl Swimmer {
             Swimmer::MantaRay => 2.7,
             Swimmer::Octopus => 0.62,
             Swimmer::Manatee => 3.0,
-            Swimmer::PondTurtle => 0.28,
+            Swimmer::Swordfish => 3.0,
+            Swimmer::Hammerhead => 2.6,
+            Swimmer::CombJelly => 0.09,
+            Swimmer::FireflySquid => 0.075,
         }
     }
 
@@ -174,6 +197,8 @@ impl Swimmer {
             // Flat, but for the beat of its wings.
             Swimmer::MantaRay => 0.75,
             Swimmer::Manatee => 0.42,
+            // Slim, but for the fin on their backs.
+            Swimmer::Swordfish | Swimmer::Hammerhead => 0.55,
             other => 0.5 * f64::from(other.long_m()),
         }
     }
@@ -267,6 +292,15 @@ impl Swimmer {
                 speed_mps: 0.02,
                 ..fish([255.0, 541.0], Home::Sea, [3, 9], 0.40)
             },
+            Swimmer::PondTurtle => Ways {
+                level: Level::Breathes,
+                warmth_c: [7.0, 45.0],
+                depth_m: [0.9, 15.0],
+                spread_m: 1.6,
+                loop_m: 4.5,
+                speed_mps: 0.3,
+                ..fish([0.0, 66.0], Home::Wild, [1, 3], 0.34)
+            },
             Swimmer::SeaTurtle => Ways {
                 level: Level::Breathes,
                 warmth_c: [19.0, 45.0],
@@ -348,14 +382,41 @@ impl Swimmer {
                 speed_mps: 0.6,
                 ..fish([0.0, 10.0], Home::Any, [1, 3], 6.0e-4)
             },
-            Swimmer::PondTurtle => Ways {
-                level: Level::Breathes,
-                warmth_c: [7.0, 45.0],
-                depth_m: [0.9, 15.0],
-                spread_m: 1.6,
-                loop_m: 4.5,
-                speed_mps: 0.3,
-                ..fish([0.0, 66.0], Home::Wild, [1, 3], 0.34)
+            // The oldest known may be from the Middle Miocene. It bears water of 5 to 27 °C, and
+            // comes up to the light only over deep water.
+            Swimmer::Swordfish => Ways {
+                warmth_c: [9.0, 45.0],
+                depth_m: [12.0, 60.0],
+                loop_m: 16.0,
+                speed_mps: 1.6,
+                ..fish([0.0, 15.0], Home::Sea, [1, 1], 2.0e-4)
+            },
+            // The oldest sure ones are Eocene.
+            Swimmer::Hammerhead => Ways {
+                warmth_c: [17.0, 45.0],
+                depth_m: [5.0, 60.0],
+                spread_m: 4.5,
+                loop_m: 12.0,
+                speed_mps: 0.9,
+                ..fish([0.0, 45.0], Home::Sea, [1, 5], 2.0e-4)
+            },
+            // The oldest known are 520 million years old. They live in every sea.
+            Swimmer::CombJelly => Ways {
+                depth_m: [1.5, 60.0],
+                spread_m: 2.2,
+                loop_m: 1.2,
+                speed_mps: 0.04,
+                ..fish([0.0, 520.0], Home::Sea, [3, 9], 0.12)
+            },
+            // Its places are in `data/ecology/animals.json`. No old ones are known, so it is met
+            // only in the ice ages and since.
+            Swimmer::FireflySquid => Ways {
+                level: Level::Dark,
+                depth_m: [DARK_M[0] + 3.0, 60.0],
+                spread_m: 1.2,
+                loop_m: 2.4,
+                speed_mps: 0.16,
+                ..fish([0.0, 2.6], Home::Sea, [14, 30], 0.30)
             },
         }
     }
@@ -383,6 +444,10 @@ impl Swimmer {
                 }
                 Swimmer::Manatee => {
                     ranges::any(&RANGES.manatee, here.age, here.lat_deg, here.lon_deg)
+                }
+                Swimmer::FireflySquid => {
+                    let areas = &RANGES.firefly_squid;
+                    ranges::any(areas, here.age, here.lat_deg, here.lon_deg)
                 }
                 _ => true,
             }
@@ -424,6 +489,8 @@ const ROOMS: [f64; 3] = [1.0, 0.55, 0.3];
 const TRIES: u32 = 4;
 /// Over deep water those of the middle keep within this far (m) of the surface.
 const TOP_M: f64 = 12.0;
+/// Those of the dark water keep between these depths (m), where a firefly squid spends the night.
+const DARK_M: [f64; 2] = [20.0, 48.0];
 
 /// Where a seahorse's tail holds on, ahead of its middle and up from it, in its lengths.
 pub const SEAHORSE_HOLD: DVec2 = DVec2::new(0.045, -0.38);
@@ -607,15 +674,18 @@ fn settle(
         Some((home, room, water, holds))
     })?;
     let [least, most] = ways.depth_m;
-    let middle = ways.level == Level::Middle;
     let half_high = kind.half_high_m();
-    let high_m = level - 0.12 - half_high;
-    let mut low_m = bed + 0.12 + half_high;
-    if middle {
-        low_m = low_m.max(level - TOP_M);
-    }
+    // Those that swim free keep between two depths, however deep the bed is.
+    let free = match ways.level {
+        Level::Middle => Some([0.0, TOP_M]),
+        Level::Dark => Some(DARK_M),
+        _ => None,
+    };
+    let [top_m, foot_m] = free.unwrap_or([0.0, f64::MAX]);
+    let high_m = level - top_m.max(0.12 + half_high);
+    let low_m = (bed + 0.12 + half_high).max(level - foot_m);
     let deep_m = level - bed;
-    if deep_m < least || (deep_m > most && !middle) || high_m - low_m < 0.1 {
+    if deep_m < least || (deep_m > most && free.is_none()) || high_m - low_m < 0.1 {
         return None;
     }
     let count = holds.map_or(company, |(_, count)| count);
@@ -644,9 +714,15 @@ impl Shoal {
         let (s, c) = turn.sin_cos();
         let axis = DVec2::from_angle(TAU * unit(self.seed, 7) + 0.07 * turn);
         let at = self.home + loop_m * (axis * c + axis.perp() * s * long);
-        let slow = (0.35 * turn + TAU * unit(self.seed, 8)).sin();
+        // The dark is a deep layer, so what lives there goes up and down it more slowly.
+        let climb = if ways.level == Level::Dark {
+            0.10
+        } else {
+            0.35
+        };
+        let slow = (climb * turn + TAU * unit(self.seed, 8)).sin();
         let high = match ways.level {
-            Level::Middle => 0.5 + 0.3 * slow,
+            Level::Middle | Level::Dark => 0.5 + 0.3 * slow,
             Level::Low => 0.12 + 0.10 * slow,
             Level::Bed | Level::Held | Level::Creeps => 0.0,
             // Most of the time down, then up for a breath.
@@ -795,6 +871,7 @@ impl Shoal {
             Swimmer::Crab
             | Swimmer::Trilobite
             | Swimmer::Jellyfish
+            | Swimmer::CombJelly
             | Swimmer::Ammonite
             | Swimmer::Octopus => 0.0,
             _ => ahead.y.atan2(level.length().max(0.02)).clamp(-0.9, 0.9),
@@ -845,6 +922,10 @@ impl Swimmer {
             // The fin on its back is a blur.
             Swimmer::Seahorse => 0.14,
             Swimmer::Octopus => 4.5,
+            Swimmer::Swordfish => 1.3,
+            Swimmer::Hammerhead => 2.2,
+            Swimmer::CombJelly => 3.0,
+            Swimmer::FireflySquid => 0.9,
             fish => 0.28 + 0.9 * f64::from(fish.long_m()),
         }
     }
@@ -934,6 +1015,7 @@ mod tests {
             assert!(devonian.contains(&k), "{devonian:?}");
         }
         assert!(!devonian.contains(&Fry) && !devonian.contains(&Crab));
+        assert!(devonian.contains(&CombJelly));
         // The great dying took the trilobites.
         assert!(!kinds(&here(Water::Sea, 250.0, 10.0), false).contains(&Trilobite));
         assert_eq!(
@@ -972,6 +1054,57 @@ mod tests {
         assert_eq!(of(here(Water::Sea, 0.0, 55.0), 15.0), 0);
         assert_eq!(of(here(Water::Sea, 50.0, 12.0), 15.0), 0);
         assert_eq!(of(amazon(), 15.0), 0);
+    }
+
+    #[test]
+    fn swordfish_keep_to_deep_water_and_hammerheads_to_warm() {
+        let of = |kind, ma, lat, deep_m| {
+            let all = roaming(here(Water::Sea, ma, lat), deep_m);
+            all.iter().filter(|s| s.kind == kind).count()
+        };
+        use Swimmer::{Hammerhead, Swordfish};
+        for (kind, ma, lat, deep_m) in [
+            (Swordfish, 0.0, 40.0, 40.0),
+            (Swordfish, 5.0, 12.0, 300.0),
+            (Hammerhead, 0.0, 12.0, 8.0),
+            (Hammerhead, 40.0, 12.0, 300.0),
+        ] {
+            let found = of(kind, ma, lat, deep_m);
+            assert!((8..50).contains(&found), "{kind:?} {ma} {lat}: {found}");
+        }
+        assert_eq!(of(Swordfish, 0.0, 40.0, 8.0), 0);
+        assert_eq!(of(Swordfish, 0.0, 70.0, 40.0), 0);
+        assert_eq!(of(Swordfish, 40.0, 12.0, 40.0), 0);
+        assert_eq!(of(Hammerhead, 0.0, 55.0, 40.0), 0);
+        assert_eq!(of(Hammerhead, 66.0, 12.0, 40.0), 0);
+    }
+
+    #[test]
+    fn firefly_squid_swarm_in_the_dark_round_japan() {
+        let swarms = |lat_deg, lon_deg, deep_m| {
+            let sea = Habitat {
+                lat_deg,
+                lon_deg,
+                ..here(Water::Sea, 0.0, 0.0)
+            };
+            let all = (0..200)
+                .flat_map(|k| shoals(IVec2::new(k, 0), &sea, false, |_| Some(flat(deep_m)), bare));
+            all.filter(|s| s.kind == Swimmer::FireflySquid)
+                .collect::<Vec<_>>()
+        };
+        for deep_m in [30.0, 900.0] {
+            // Toyama Bay.
+            let met = swarms(37.0, 137.3, deep_m);
+            assert!(met.len() > 30, "{}", met.len());
+            for shoal in met.iter().take(10) {
+                for k in 0..200 {
+                    let at = shoal.pose(k % shoal.count, f64::from(k), None, |_| Some(-deep_m));
+                    assert!((-48.0..=-20.0).contains(&at.at.y), "{at:?}");
+                }
+            }
+        }
+        assert!(swarms(37.0, 137.3, 15.0).is_empty());
+        assert!(swarms(37.0, -122.5, 30.0).is_empty());
     }
 
     #[test]
@@ -1239,7 +1372,7 @@ mod tests {
             lon_deg: -80.0,
             ..here(Water::Sea, 0.0, 26.0)
         };
-        let rare = [&seas[0], &florida].map(|h| {
+        let rare = [(&seas[0], 0.0), (&florida, 3.0)].map(|(h, raised_m)| {
             roamers(
                 DVec2::splat(-300.0),
                 3_000.0,
@@ -1247,7 +1380,7 @@ mod tests {
                 |p| {
                     column(p).filter(|_| p.x.abs() < 280.0).map(|c| Column {
                         level_m: c.level_m,
-                        bed_m: c.bed_m + 3.0,
+                        bed_m: c.bed_m + raised_m,
                     })
                 },
             )
