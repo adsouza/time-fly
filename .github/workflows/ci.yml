@@ -6,7 +6,7 @@
 # The jobs run in parallel on separate runners: `bench` runs the two headless bench test files,
 # one per runner (journey_bench and region_bench, about 2.5 and 3 minutes on 2026-12-03),
 # `real-data` runs the #[ignore]d real-bake tests on the baked data set, `test` runs the libs'
-# unit tests in three shards, and `check` runs the timefly crate's other test files. The benches
+# unit tests in four shards, and `check` runs the timefly crate's other test files. The benches
 # gate fixed-step holds that race wall-time jobs, so they get runners of their own instead of
 # sharing the unit tests' 4 vCPUs. Together on one runner they made `bench` the slowest job
 # (about 9 minutes). All the tests on one runner made `check` the slowest (about 19 minutes on
@@ -318,8 +318,11 @@ jobs:
   #          On a runner of their own they no longer share its cores with the other 1,460 tests.
   #          Then the railway coverage check, on the lib test binary this shard built.
   #   lib:   the rest of the timefly lib (plants' fade test, about 66 s, is its longest) and the
-  #          feature crates' (timefly_geom, timefly_landmarks, timefly_railways, timefly_wildlife,
-  #          timefly_settlement, timefly_texgen, timefly_score), which were part of it until they moved out.
+  #          feature crates' (timefly_geom, timefly_railways, timefly_wildlife, timefly_settlement,
+  #          timefly_texgen, timefly_score), which were part of it until they moved out.
+  #   landmarks: timefly_landmarks's, which build every landmark at every stage and took 264 s of
+  #          `lib`'s 972 (2026-12-23). They need the same dependencies as `core`, so they read its
+  #          caches and save none.
   #   core:  timefly_core's, timefly_worldgen's, timefly_flow's and timefly_worker's unit tests and
   #          test files. A new workspace
   #          package's tests need adding here or in `check`.
@@ -342,9 +345,14 @@ jobs:
             save: true
             railways: true
           - shard: lib
-            packages: -p timefly -p timefly_geom -p timefly_landmarks -p timefly_railways -p timefly_wildlife -p timefly_settlement -p timefly_texgen -p timefly_score --lib
+            packages: -p timefly -p timefly_geom -p timefly_railways -p timefly_wildlife -p timefly_settlement -p timefly_texgen -p timefly_score --lib
             filter: "--skip world_consistency::"
             group: lib
+            save: false
+          - shard: landmarks
+            packages: -p timefly_landmarks --lib
+            filter: ""
+            group: core
             save: false
           - shard: core
             packages: -p timefly_core -p timefly_worldgen -p timefly_flow -p timefly_worker --lib --tests
@@ -373,7 +381,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           shared-key: ${{ matrix.group == 'core' && 'test-core' || 'check' }}
-          save-if: ${{ matrix.group == 'core' && github.ref == 'refs/heads/main' }}
+          save-if: ${{ matrix.shard == 'core' && github.ref == 'refs/heads/main' }}
 
       - name: Restore incremental build state
         id: incremental
