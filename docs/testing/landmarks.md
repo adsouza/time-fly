@@ -705,3 +705,32 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1657 | Sibudu Cave, -29.52264, 31.08589 | Before 1000 BCE an empty hollow in a cliff over a river. Then fires and grass beds. Today a dug pit with sandbags. |
 | 1658 | Nama Camp, Richtersveld, -28.44, 16.99 | From 520 round huts of reed mats and a thorn pen. Today a few of them with patches of cloth. |
 | 1659 | Khomani San Camp, Kalahari, -26.42, 20.56 | From 1026 half-round grass shelters by a fire, on red sand, with a huge birds' nest in a tree. Today the same camp with newer things. |
+| 1660 | Chartres Cathedral, 48.447865, 1.487927 | From 1350 a huge grey church with a low north tower. From 1526 two pointed towers that don't match. From 1857 a green roof. Inside, deep blue and red glass. |
+| 1661 | Reims Cathedral, 49.253802, 4.033878 | From 1350 a long church without towers. From 1526 two equal towers without spires. From 1929 no roof. From 1950 the roof is back. |
+| 1662 | Amiens Cathedral, 49.894581, 2.302113 | From 1350 a very high church with a low front. From 1600 two uneven towers and a thin spire in the middle. |
+| 1663 | Bourges Cathedral, 47.082172, 2.39923 | From 1350 a long church without arms and with five front doors. From 1600 the north tower is higher and richer than the south one. |
+| 1664 | Strasbourg Cathedral, 48.581856, 7.750979 | From 1350 a pink church without a front tower. From 1450 one very tall open spire. From 1900 a green dome over the middle as well. |
+| 1665 | Vézelay Basilica, 47.466385, 3.748536 | From 1200 a long church with striped arches inside. From 1350 one tall front tower and a big wavy window. |
+| 1666 | Fontenay Abbey, 47.640174, 4.389235 | From 1200 a plain church beside a square cloister. From 1820 a mill chimney. From 1929 a lawn with small trees. |
+| 1667 | Saint-Savin Abbey Church, 46.56479, 0.866003 | From 1200 a tower with a low roof, and a ceiling full of pictures. From 1450 a very tall stone spire. |
+| 1668 | Sainte-Foy Church, Conques, 44.599214, 2.398071 | From 1200 a short, high church in a steep valley. From 1526 an eight-sided tower in the middle. Today two pointed front towers and white windows. |
+| 1669 | Albi Cathedral, 43.928472, 2.142562 | From 1450 a red brick church like a fort, with a low tower. From 1526 a tall tower and a white porch, and blue and gold inside. From 1900 higher walls. |
+| 1670 | Fontainebleau Palace, 48.401984, 2.69837 | From 1655 a stair like a horseshoe before a long front. From 1776 a longer wing on one side. From 1820 a railing at the open end. |
+| 1671 | Place Stanislas, Nancy, 48.693758, 6.183134 | From 1776 a pale square with gold gates and a king in the middle. From 1820 a figure with wings. From 1857 a man who points. Today yellow paving with a dark X. |
+| 1672 | Caesar's Tower, Provins, 48.561378, 3.290116 | From 1200 a tower, square below and eight-sided above, with four turrets. From 1450 a round wall at its foot. From 1600 a tall pointed roof. |
+| 1673 | Saint Joseph's Church, Le Havre, 49.490976, 0.101231 | From 1974 one very tall concrete tower. Inside, coloured glass all the way up. The sea lies to the south and west. |
+| 1674 | Place de la Bourse, Bordeaux, 44.841519, -0.569861 | From 1776 two pale palaces, a small one between them, and a statue. From 1820 a tree, from 1857 a column, from 1900 a fountain. Today a wide sheet of water toward the river. |
+| 1675 | Monolithic Church, Saint-Émilion, 44.893263, -0.156297 | From 1200 doors in a cliff with a church behind them. From 1526 a tall spire on top of the cliff. Today iron belts round the pillars. |
+| 1676 | Hotel Negresco, Nice, 43.69471, 7.258019 | From 1929 a white hotel by the sea with a pink dome on one corner. |
+| 1677 | Château du Clos de Vougeot, 47.174802, 4.955114 | From 1200 low barns round a court, among vines. From 1600 a big house with corner towers. |
+| 1678 | Pommery Chalk Cellars, Reims, 49.2436, 4.051 | From 250 a stair into white chalk, and rooms like pyramids. From 1900 a red front with two turrets, and walls of green bottles. |
+| 1679 | Royal Saltworks, Arc-et-Senans, 47.032875, 5.777804 | From 1820 half a circle of houses round one with pillars, and smoke holes on two long roofs. In 1929 some roofs are gone. Today they are back. |
+| 1680 | Fonserannes Locks, Canal du Midi, 43.330685, 3.199895 | From 1728 eight pools going down a hill like stairs, with water falling at each gate. Today white boats. |
+| 1681 | Neuf-Brisach, 48.01777, 7.528333 | From 1728 a town with eight sides, all its streets straight, a big square in the middle and pointed earth walls all round. From 1820 a church beside the square. |
+| 1682 | Quéribus Castle, 42.8368, 2.621482 | From 1350 a castle in three steps on a high narrow rock. In the keep one round pillar holds up the ceiling. From 1728 the roofs are gone. Today they are back. |
+| 1683 | Mulberry Harbour, Arromanches, 49.354646, -0.617204 | From 1950 six broken concrete boxes in the sea off the beach. |
+| 1684 | Thiepval Memorial, 50.050554, 2.685674 | From 1950 a very big brick arch with smaller arches on every side, and rows of graves before it: stones on one side, crosses on the other. |
+| 1685 | Cordouan Lighthouse, 45.586318, -1.173326 | From 1655 a round tower with a dome on a rock in the sea. From 1820 it is much taller and plain above. |
+| 1686 | Slag Heaps of Loos-en-Gohelle, 50.444416, 2.780379 | In 1900 a frame with wheels and two chimneys. In 1929 a taller steel frame. In 1974 two dark hills and a concrete tower. From 1991 the hills are twice as high as the tower, with small trees. |
+| 1687 | La Couvertoirade, 43.912348, 3.317049 | From 1200 a tall plain castle and a few houses. From 1450 a wall with round towers and two square gates that the fly can go through. From 1900 the castle is lower. |
+| 1688 | Chauvet Cave, 44.388113, 4.416073 | At 21,975 BCE a cave in a cliff with lions, rhinos and horses in black. Later stops have big rocks before the mouth, with a gap over them. From 2026 a steel walk inside. |

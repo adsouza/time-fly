@@ -2,8 +2,9 @@
 //! arrow (`landmark_eyes.wesl`): one entity a building of the region, where
 //! [`timefly_landmarks::beckon`] puts its eye. A mine has a black spade in place of the eye, and
 //! the canal ahead that the fly can dive into has a blue eye, its arrow pointing down. A tiny ship
-//! floats over each famous wreck. They stand in regions only: from the globe a city's own marker
-//! leads the way, or a spade or a ship among the landmarks' markers.
+//! floats over each famous wreck, and leads the nymph to it under the water. They stand in regions
+//! only: from the globe a city's own marker leads the way, or a spade or a ship among the
+//! landmarks' markers.
 
 use std::collections::HashMap;
 
@@ -167,21 +168,15 @@ pub fn sync(
     {
         m.look = want;
     }
-    // Nothing beckons through the water.
+    // Only the wrecks beckon through the water.
     let under = dive.is_some_and(|d| d.view().is_some());
-    let mut waiting = if under {
-        HashMap::new()
-    } else {
-        let canal = water.and_then(|w| w.0).map(|b| (CANAL, b));
-        let wrecks = wrecks.iter().flat_map(|w| &w.0).enumerate();
-        beckons
-            .0
-            .iter()
-            .map(|(k, b)| (*k, *b))
-            .chain(canal)
-            .chain(wrecks.map(|(k, b)| (CANAL - 1 - k, *b)))
-            .collect()
-    };
+    let canal = water.and_then(|w| w.0).map(|b| (CANAL, b));
+    let above = beckons.0.iter().map(|(k, b)| (*k, *b)).chain(canal);
+    let wrecks = wrecks.iter().flat_map(|w| &w.0).enumerate();
+    let mut waiting: HashMap<_, _> = above
+        .filter(|_| !under)
+        .chain(wrecks.map(|(k, b)| (CANAL - 1 - k, *b)))
+        .collect();
     for (entity, eye, mut anchor, mut shown) in &mut eyes {
         let Some(b) = waiting.remove(&eye.0) else {
             commands.entity(entity).despawn();

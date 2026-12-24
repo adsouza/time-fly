@@ -270,11 +270,12 @@ mod tests {
         };
         assert_eq!(
             squares(YearsBp(21_000.)),
-            ["cosquer", "fariseu-aurochs", "lascaux"]
+            ["chauvet-cave", "cosquer", "fariseu-aurochs", "lascaux"]
         );
         assert_eq!(
             squares(YearsBp(11_995.)),
             [
+                "chauvet-cave",
                 "cosquer",
                 "fariseu-aurochs",
                 "jebel-misma-camels",
@@ -283,7 +284,7 @@ mod tests {
             ]
         );
         // The panel of the Tsodilo Hills, painted about 900 CE, is the last to come.
-        for (age, count) in [(8_745., 10), (3_645., 25), (0., 32)] {
+        for (age, count) in [(8_745., 11), (3_645., 26), (0., 33)] {
             assert_eq!(squares(YearsBp(age)).len(), count, "{age}");
         }
     }
@@ -313,13 +314,16 @@ mod tests {
             let mines = all.iter().filter(|s| s.glyph == Glyph::Spade);
             mines.map(|s| s.rank).collect::<Vec<_>>()
         };
-        assert_eq!(spades(1600), [1530]);
+        assert_eq!(spades(1600), [1530, 1678]);
         assert_eq!(spades(-589), [1191]);
-        assert_eq!(spades(1655), [1187, 1530]);
-        assert_eq!(spades(1991), [1187, 1189, 1190, 1191, 1192, 1518, 1530]);
+        assert_eq!(spades(1655), [1187, 1530, 1678]);
+        assert_eq!(
+            spades(1991),
+            [1187, 1189, 1190, 1191, 1192, 1518, 1530, 1678]
+        );
         assert_eq!(
             spades(2026),
-            [1183, 1187, 1189, 1190, 1191, 1192, 1193, 1518, 1530]
+            [1183, 1187, 1189, 1190, 1191, 1192, 1193, 1518, 1530, 1678]
         );
         // Over the region the mine's own spade stands, and no star beside it.
         let centre = geo_to_render(latlon_to_geo(49.98305, 20.0557));

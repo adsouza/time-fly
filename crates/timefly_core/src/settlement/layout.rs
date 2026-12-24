@@ -548,7 +548,7 @@ fn grid_for(site: &Site) -> Grid {
             material: MATERIAL_BAKED_BRICK,
             ..town_grid()
         },
-        // The present-day town on wide lots: its zones (towers, flats, suburbs) are worked out
+        // The present-day town on wide lots: its zones (centre, suburbs) are worked out
         // plot by plot ([`metro_zone`]); these are its suburbs'.
         Style::Metro if town => Grid {
             plot_m: [12.0, 20.0],
@@ -684,14 +684,14 @@ pub(super) fn house_height([lo, hi]: [f32; 2], draw: f64) -> f32 {
     lo + (hi - lo) * (t * t * (3.0 - 2.0 * t))
 }
 
-/// A present-day town's share of its plots, nearest the centre first, in towers and then in
-/// blocks of flats; the rest are suburbs ([`metro_zone`]).
-pub const METRO_TOWERS: f64 = 0.06;
-pub const METRO_FLATS: f64 = 0.3;
-/// The towers' height (m): from the low end in a small town to the high end in a town of
-/// [`METRO_TALL_AT`] buildings or more.
-pub const METRO_TOWER_M: [f32; 2] = [30.0, 140.0];
-const METRO_TALL_AT: f32 = 400.0;
+/// The share of a present-day town's plots, nearest the centre first, in the blocks of shops
+/// and flats of its centre; the rest are suburbs ([`metro_zone`]).
+pub const METRO_CENTRE: f64 = 0.3;
+/// Those blocks' height (m): two to four storeys. These towns are the lattice's small ones,
+/// some thousand people each; the cities with towers draw their own ground
+/// ([`super::city`]). One plot in 17 used to be a tower, up to 112 m tall in a town of 300
+/// buildings, so high-rises stood among Bagan's temples (2026-12-24).
+pub const METRO_CENTRE_M: [f32; 2] = [6.5, 14.0];
 
 /// How a plot's building is drawn: its fill along and across the plot, height range (m), form
 /// and material.
@@ -704,34 +704,17 @@ struct Zone {
     material: MaterialId,
 }
 
-/// A present-day town's plot `share` of the way out (0 at the centre) in a town of
-/// `buildings`: towers that take most of their lot, taller in a larger town, then blocks of
-/// flats filling theirs round a yard, both of concrete and glass (the kit's
-/// [`MATERIAL_MONUMENT`]); `None` in the suburbs, a detached house in its garden (the grid's
-/// own).
-fn metro_zone(share: f64, buildings: usize) -> Option<Zone> {
-    if share < METRO_TOWERS {
-        let size = (buildings as f32 / METRO_TALL_AT).min(1.0);
-        let [lo, hi] = METRO_TOWER_M;
-        let top = lo + (hi - lo) * size;
-        Some(Zone {
-            fill: [0.8, 0.95],
-            fill_v: [0.6, 0.8],
-            height_m: [lo.max(0.45 * top), top],
-            form: FORM_STEPPED,
-            material: MATERIAL_MONUMENT,
-        })
-    } else if share < METRO_FLATS {
-        Some(Zone {
-            fill: [0.92, 1.0],
-            fill_v: [0.85, 0.95],
-            height_m: [12.0, 26.0],
-            form: FORM_COURTYARD_HOUSE,
-            material: MATERIAL_MONUMENT,
-        })
-    } else {
-        None
-    }
+/// A present-day town's plot `share` of the way out (0 at the centre): low blocks of shops and
+/// flats filling theirs round a yard, of concrete and glass (the kit's [`MATERIAL_MONUMENT`]);
+/// `None` in the suburbs, a detached house in its garden (the grid's own).
+fn metro_zone(share: f64) -> Option<Zone> {
+    (share < METRO_CENTRE).then_some(Zone {
+        fill: [0.92, 1.0],
+        fill_v: [0.85, 0.95],
+        height_m: METRO_CENTRE_M,
+        form: FORM_COURTYARD_HOUSE,
+        material: MATERIAL_MONUMENT,
+    })
 }
 
 /// A building of a town's own in place of a block's houses: its centre and size in grid axes
@@ -1084,7 +1067,7 @@ fn grid_layout(site: &Site) -> Layout {
     let plot_count = plots.len().max(1);
     for (k, plot) in plots.iter().enumerate() {
         let zone = if metro {
-            metro_zone(k as f64 / plot_count as f64, n)
+            metro_zone(k as f64 / plot_count as f64)
         } else {
             None
         };

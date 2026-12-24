@@ -6,10 +6,13 @@ use bevy::prelude::*;
 use timefly_core::landmarks::wrecks::State;
 
 use super::hulk::{Hulk, Lines, Stuff, about, chance, disc, mound, quad, turned};
+use super::stow::{Stow, tries};
 
 /// A two-handled jar for wine or oil, `high` metres tall. Its foot at `foot`, leaning as `lay` says.
+/// Silt fills it to the neck.
 fn jar(h: &mut Hulk, stuff: Stuff, foot: Vec3, lay: Quat, high: f32) {
     let profile = [
+        [0.0, 0.0],
         [0.03, 0.0],
         [0.12, 0.14],
         [0.22, 0.38],
@@ -20,6 +23,7 @@ fn jar(h: &mut Hulk, stuff: Stuff, foot: Vec3, lay: Quat, high: f32) {
         [0.1, 1.0],
         [0.05, 0.99],
         [0.05, 0.86],
+        [0.0, 0.86],
     ]
     .map(|[r, y]| [r * high, y * high]);
     h.solid(stuff, |b| {
@@ -32,17 +36,36 @@ fn jar(h: &mut Hulk, stuff: Stuff, foot: Vec3, lay: Quat, high: f32) {
     });
 }
 
-/// A jar lying, leaning or standing in the silt, by its own chances.
-fn strewn_jar(h: &mut Hulk, stuff: Stuff, at: Vec3, high: f32, seed: usize) {
-    let tip = if chance(seed) < 0.25 { 0.5 } else { 1.45 };
-    let lay = Quat::from_rotation_y(TAU * chance(seed + 1))
-        * Quat::from_rotation_z(tip + about(seed + 2, 0.2));
-    jar(h, stuff, at + Vec3::Y * 0.17 * high, lay, high);
+/// The box round a [`jar`] 1 m high.
+const JAR: [Vec3; 2] = [Vec3::new(-0.23, 0.0, -0.23), Vec3::new(0.23, 1.0, 0.23)];
+
+/// A jar where there is room for it: lying in the silt or against something, or now and then leaning
+/// with its foot sunk in. `spot` says where, by a seed.
+fn strewn_jar(
+    h: &mut Hulk,
+    stow: &mut Stow,
+    stuff: Stuff,
+    high: f32,
+    seed: usize,
+    spot: impl Fn(usize) -> Vec3,
+) {
+    let leans = chance(seed) < 0.25;
+    let (tip, up) = if leans { (0.5, -0.1) } else { (1.45, 0.17) };
+    let spots = tries(seed).map(|s| {
+        let lay = Quat::from_rotation_y(TAU * chance(s + 1))
+            * Quat::from_rotation_z(tip + about(s + 2, 0.2));
+        (spot(s) + Vec3::Y * up * high, lay)
+    });
+    let lift_m = if leans { 0.0 } else { 0.15 };
+    if let Some((foot, lay)) = stow.find(h, JAR.map(|p| p * high), (Vec3::Y, lift_m), spots) {
+        jar(h, stuff, foot, lay, high);
+    }
 }
 
-/// A storage jar as tall as a boy, its mouth broken or whole.
+/// A storage jar as tall as a boy, open at its mouth and hollow.
 fn pithos(h: &mut Hulk, foot: Vec3, lay: Quat) {
     let profile = [
+        [0.0, 0.0],
         [0.2, 0.0],
         [0.38, 0.3],
         [0.52, 0.75],
@@ -52,10 +75,17 @@ fn pithos(h: &mut Hulk, foot: Vec3, lay: Quat) {
         [0.36, 1.45],
         [0.27, 1.44],
         [0.29, 1.3],
-        [0.44, 0.95],
+        [0.44, 1.03],
+        [0.46, 0.75],
+        [0.32, 0.33],
+        [0.16, 0.07],
+        [0.0, 0.06],
     ];
-    h.solid(Stuff::PaleClay, |b| turned(b, foot, lay, &profile, 14));
+    h.solid(Stuff::PaleClay, |b| turned(b, foot, lay, &profile, 24));
 }
+
+/// The box round a [`pithos`].
+const PITHOS: [Vec3; 2] = [Vec3::new(-0.52, 0.0, -0.52), Vec3::new(0.52, 1.45, 0.52)];
 
 /// A copper ingot in the shape of an ox's hide, 0.7 m long.
 fn oxhide(h: &mut Hulk, at: Vec3, turn: Quat) {
@@ -98,12 +128,34 @@ fn stone_anchor(h: &mut Hulk, at: Vec3, turn: Quat) {
     });
 }
 
-/// A plank with a slight twist, half in the silt.
-fn plank(h: &mut Hulk, stuff: Stuff, at: Vec3, yaw: f32, long: f32, seed: usize) {
-    let turn = Quat::from_rotation_y(yaw)
-        * Quat::from_euler(EulerRot::XYZ, about(seed, 0.12), 0.0, about(seed + 1, 0.05));
-    h.block(stuff, at, Vec3::new(long, 0.09, 0.28), turn);
+/// `count` planks half in the silt, each with a slight twist, where there is room for them: `spot`
+/// gives a plank's middle and bearing by its seed, and the whole is `long` metres, more or less.
+fn planks(
+    h: &mut Hulk,
+    stow: &mut Stow,
+    stuff: Stuff,
+    (count, seed): (usize, usize),
+    [long, spread]: [f32; 2],
+    spot: impl Fn(usize) -> (Vec3, f32),
+) {
+    for k in 0..count {
+        let s = seed + 13 * k;
+        let size = Vec3::new(long + about(s + 5, spread), 0.09, 0.28);
+        let spots = tries(s).map(|s| {
+            let (at, yaw) = spot(s);
+            let twist =
+                Quat::from_euler(EulerRot::XYZ, about(s + 6, 0.12), 0.0, about(s + 7, 0.02));
+            (at, Quat::from_rotation_y(yaw) * twist)
+        });
+        let round = [-size / 2.0, size / 2.0];
+        if let Some((at, turn)) = stow.find(h, round, (Vec3::Y, 0.12), spots) {
+            h.block(stuff, at, size, turn);
+        }
+    }
 }
+
+/// The box round a [`statue`], its plinth and all.
+const STATUE: [Vec3; 2] = [Vec3::new(-0.35, -0.06, -0.42), Vec3::new(0.5, 2.0, 0.42)];
 
 /// A marble or bronze figure, larger than life, eaten by the sea: a youth, an arm lost.
 fn statue(h: &mut Hulk, stuff: Stuff, foot: Vec3, lay: Quat, seed: usize) {
@@ -127,6 +179,7 @@ fn statue(h: &mut Hulk, stuff: Stuff, foot: Vec3, lay: Quat, seed: usize) {
             p(0.03, 1.7, 0.0),
             lay,
             &[
+                [0.0, 0.0],
                 [0.05, 0.0],
                 [0.115, 0.09],
                 [0.125, 0.18],
@@ -151,83 +204,11 @@ fn statue(h: &mut Hulk, stuff: Stuff, foot: Vec3, lay: Quat, seed: usize) {
 }
 
 /// The merchantman of the Late Bronze Age: rows of copper ingots, jars and stone anchors, with some
-/// of her cedar planking under them.
+/// of her cedar planks under them.
 pub fn uluburun(state: State) -> Hulk {
     let mut h = Hulk::default();
+    let mut stow = Stow::default();
     let fresh = state == State::Broken;
-    // Four rows of ingots across the hull, laid like shingles.
-    for row in 0..4 {
-        let x = -4.2 + 2.3 * row as f32;
-        for layer in 0..if fresh { 6 } else { 4 } {
-            for k in 0..11 {
-                let s = 500 * row + 50 * layer + k;
-                if chance(s + 3) < 0.1 + 0.06 * layer as f32 {
-                    continue;
-                }
-                let z = 0.36 * (k as f32 - 5.0) + about(s, 0.05);
-                let hollow = 0.018 * z * z;
-                let y = 0.12 + hollow + 0.075 * layer as f32;
-                let turn =
-                    Quat::from_euler(EulerRot::YXZ, FRAC_PI_2 + about(s + 1, 0.12), 0.0, 0.22)
-                        * Quat::from_rotation_x(about(s + 2, 0.06));
-                oxhide(&mut h, Vec3::new(x + about(s + 4, 0.12), y, z), turn);
-            }
-        }
-    }
-    for k in 0..64 {
-        let s = 3000 + 7 * k;
-        let at = Vec3::new(2.0 + about(s, 6.0), 0.05, about(s + 1, 3.6));
-        strewn_jar(
-            &mut h,
-            Stuff::PaleClay,
-            at,
-            0.5 + 0.12 * chance(s + 2),
-            s + 3,
-        );
-    }
-    for (k, [x, z]) in [
-        [5.6, -1.2],
-        [6.4, 1.1],
-        [-6.6, 0.8],
-        [-6.2, -1.6],
-        [7.6, 0.2],
-        [4.4, 2.8],
-    ]
-    .into_iter()
-    .enumerate()
-    {
-        let tip = if k % 3 == 0 { 0.25 } else { 1.3 };
-        let lay = Quat::from_rotation_y(1.9 * k as f32) * Quat::from_rotation_z(tip);
-        pithos(&mut h, Vec3::new(x, 0.35, z), lay);
-    }
-    for k in 0..24 {
-        let s = 4000 + 5 * k;
-        // Eight between the ingots, the rest at the bow.
-        let at = if k < 8 {
-            Vec3::new(-3.0 + 2.3 * (k % 3) as f32, 0.45, about(s, 1.7))
-        } else {
-            Vec3::new(
-                7.6 + about(s, 2.2),
-                0.14 + 0.2 * (k % 2) as f32,
-                about(s + 1, 2.4),
-            )
-        };
-        let turn =
-            Quat::from_rotation_y(TAU * chance(s + 2)) * Quat::from_rotation_z(about(s + 3, 0.25));
-        stone_anchor(&mut h, at, turn);
-    }
-    for k in 0..if fresh { 22 } else { 7 } {
-        let z = 0.3 * (k as f32 - 0.5 * if fresh { 22.0 } else { 7.0 });
-        let at = Vec3::new(about(k + 80, 1.6), 0.03 + 0.02 * z * z, z);
-        plank(
-            &mut h,
-            Stuff::Timber,
-            at,
-            about(k + 90, 0.05),
-            7.5 + about(k + 95, 2.5),
-            k + 97,
-        );
-    }
     if fresh {
         let lines = Lines {
             length: 15.0,
@@ -248,12 +229,92 @@ pub fn uluburun(state: State) -> Hulk {
             },
         );
     }
+    // Four rows of ingots across the hull, laid like shingles: each leans on the one before.
+    let sag = |z: f32| 0.018 * z * z;
+    for row in 0..4 {
+        let x = -4.2 + 2.3 * row as f32;
+        for layer in 0..if fresh { 5 } else { 4 } {
+            for k in 0..10 {
+                let s = 500 * row + 50 * layer + k;
+                if chance(s + 3) < 0.05 + 0.07 * layer as f32 {
+                    continue;
+                }
+                let z = 0.42 * (k as f32 - 4.5) + about(s, 0.02);
+                let y = 0.24 + sag(z) + 0.127 * layer as f32;
+                let turn = Quat::from_euler(
+                    EulerRot::YXZ,
+                    FRAC_PI_2 + about(s + 1, 0.1),
+                    0.0,
+                    0.15 - 0.036 * z,
+                );
+                oxhide(&mut h, Vec3::new(x + about(s + 4, 0.1), y, z), turn);
+            }
+        }
+    }
+    if !fresh {
+        planks(&mut h, &mut stow, Stuff::Timber, (9, 97), [7.0, 2.5], |s| {
+            let z = about(s, 2.4);
+            (Vec3::new(about(s + 1, 1.8), 0.02, z), about(s + 2, 0.06))
+        });
+    }
+    for (k, [x, z]) in [
+        [5.6, -1.4],
+        [6.6, 1.6],
+        [-6.6, 0.8],
+        [-6.2, -1.9],
+        [8.4, 0.2],
+        [4.6, 3.2],
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        // Two stand sunk in the silt, the rest have fallen over.
+        let (tip, up) = if k % 3 == 0 {
+            (0.25, -0.15)
+        } else {
+            (1.4, 0.4)
+        };
+        let spots = tries(6000 + k).map(|s| {
+            let lay = Quat::from_rotation_y(1.9 * k as f32 + about(s + 2, 1.0))
+                * Quat::from_rotation_z(tip);
+            let off = Vec3::new(about(s, 0.8), up, about(s + 1, 0.8));
+            (Vec3::new(x, 0.0, z) + off, lay)
+        });
+        if let Some((foot, lay)) = stow.find(&h, PITHOS, (Vec3::Y, 0.15), spots) {
+            pithos(&mut h, foot, lay);
+        }
+    }
+    let slab = Vec3::new(0.45, 0.12, 0.38);
+    for k in 0..24 {
+        // Eight between the ingots, the rest in a heap at the bow.
+        let spots = tries(4000 + 5 * k).map(|s| {
+            let at = if k < 8 {
+                Vec3::new(-3.05 + 2.3 * (k % 3) as f32, 0.14, about(s, 1.9))
+            } else {
+                Vec3::new(8.0 + about(s, 2.4), 0.14, about(s + 1, 2.6))
+            };
+            let turn = Quat::from_rotation_y(TAU * chance(s + 2))
+                * Quat::from_rotation_z(about(s + 3, 0.05));
+            (at, turn)
+        });
+        if let Some((at, turn)) = stow.find(&h, [-slab, slab], (Vec3::Y, 0.6), spots) {
+            stone_anchor(&mut h, at, turn);
+        }
+    }
+    for k in 0..64 {
+        let s = 3000 + 7 * k;
+        let high = 0.5 + 0.12 * chance(s + 2);
+        strewn_jar(&mut h, &mut stow, Stuff::PaleClay, high, s + 3, |s| {
+            Vec3::new(2.0 + about(s + 4, 7.0), 0.0, about(s + 5, 4.0))
+        });
+    }
     h
 }
 
 /// The Roman freighter: a long mound of jars, with the marbles and bronzes that made it famous.
 pub fn antikythera(state: State) -> Hulk {
     let mut h = Hulk::default();
+    let mut stow = Stow::default();
     if state == State::Broken {
         let lines = Lines {
             length: 40.0,
@@ -277,57 +338,16 @@ pub fn antikythera(state: State) -> Hulk {
             2.2 + 1.8 * chance((x * 2.0 + 80.0) as usize + usize::from(z > 0.0) * 55)
         });
     } else {
-        for k in 0..16 {
-            let at = Vec3::new(about(k + 20, 15.0), 0.06, about(k + 40, 5.5));
-            plank(
-                &mut h,
-                Stuff::BlackOak,
-                at,
-                about(k + 60, 0.3),
-                4.0 + about(k + 70, 2.0),
-                k + 75,
-            );
-        }
-    }
-    mound(&mut h, Stuff::Stone, Vec3::ZERO, [27.0, 7.5, 0.8], 11);
-    for k in 0..170 {
-        let s = 100 + 11 * k;
-        let (x, z) = (about(s, 14.0), about(s + 1, 4.6));
-        let heap = 0.75
-            * ((1.0 - (x / 14.0).powi(2)) * (1.0 - (z / 4.8).powi(2)))
-                .max(0.0)
-                .sqrt();
-        let stuff = if chance(s + 2) < 0.7 {
-            Stuff::Clay
-        } else {
-            Stuff::PaleClay
-        };
-        strewn_jar(
+        planks(
             &mut h,
-            stuff,
-            Vec3::new(x, heap, z),
-            0.75 + 0.3 * chance(s + 3),
-            s + 4,
-        );
-    }
-    // The figures lie as they rolled out, two of them on their feet still.
-    for k in 0..11 {
-        let s = 2600 + 9 * k;
-        let stuff = if k % 3 == 0 {
-            Stuff::Bronze
-        } else {
-            Stuff::Marble
-        };
-        let side = if k % 2 == 0 { 1.0 } else { -1.0 };
-        let at = Vec3::new(-11.0 + 2.2 * k as f32, 0.3, side * (4.6 + 1.6 * chance(s)));
-        let tip = if k == 3 || k == 8 { 0.12 } else { 1.42 };
-        let lay = Quat::from_rotation_y(TAU * chance(s + 1)) * Quat::from_rotation_z(tip);
-        statue(
-            &mut h,
-            stuff,
-            at,
-            lay * Quat::from_rotation_y(TAU * chance(s + 2)),
-            s,
+            &mut stow,
+            Stuff::BlackOak,
+            (16, 75),
+            [4.0, 2.0],
+            |s| {
+                let at = Vec3::new(about(s, 15.0), 0.06, about(s + 1, 5.5));
+                (at, about(s + 2, 0.3))
+            },
         );
     }
     // A horse of the marble team: its trunk, neck and stumps of legs.
@@ -365,6 +385,51 @@ pub fn antikythera(state: State) -> Hulk {
         let at = Vec3::new(-14.0 + 0.7 * k as f32, 0.12, -3.6 + 0.4 * (k % 2) as f32);
         h.drum(Stuff::Stone, at, at + Vec3::new(0.03, 0.24, 0.02), 0.36);
     }
+    // The figures lie as they rolled out, two of them on their feet still.
+    for k in 0..11 {
+        let own = 2600 + 9 * k;
+        let stuff = if k % 3 == 0 {
+            Stuff::Bronze
+        } else {
+            Stuff::Marble
+        };
+        let side = if k % 2 == 0 { 1.0 } else { -1.0 };
+        let (tip, up) = if k == 3 || k == 8 {
+            (0.12, 0.05)
+        } else {
+            (1.5, 0.3)
+        };
+        let spots = tries(own).map(|s| {
+            let at = Vec3::new(
+                -11.0 + 2.2 * k as f32 + about(s + 3, 0.5),
+                up,
+                side * (4.9 + 1.6 * chance(s)),
+            );
+            let lay = Quat::from_rotation_y(TAU * chance(s + 1)) * Quat::from_rotation_z(tip);
+            (at, lay * Quat::from_rotation_y(TAU * chance(s + 2)))
+        });
+        if let Some((at, lay)) = stow.find(&h, STATUE, (Vec3::Y, 0.3), spots) {
+            statue(&mut h, stuff, at, lay, own);
+        }
+    }
+    for k in 0..170 {
+        let s = 100 + 11 * k;
+        let stuff = if chance(s + 2) < 0.7 {
+            Stuff::Clay
+        } else {
+            Stuff::PaleClay
+        };
+        let high = 0.75 + 0.3 * chance(s + 3);
+        strewn_jar(&mut h, &mut stow, stuff, high, s + 4, |s| {
+            let (x, z) = (about(s + 5, 14.0), about(s + 6, 4.6));
+            let heap = ((1.0 - (x / 14.0).powi(2)) * (1.0 - (z / 4.8).powi(2)))
+                .max(0.0)
+                .sqrt();
+            Vec3::new(x, 0.75 * heap, z)
+        });
+    }
+    // The stones and silt under them, last: the jars lie in it.
+    mound(&mut h, Stuff::Stone, Vec3::ZERO, [27.0, 7.5, 0.8], 11);
     h
 }
 
@@ -413,6 +478,7 @@ pub fn nanhai(state: State) -> Hulk {
                     3 if k % 2 == 0 => {
                         h.solid(Stuff::Clay, |b| {
                             let jar = [
+                                [0.0, 0.0],
                                 [0.12, 0.0],
                                 [0.24, 0.2],
                                 [0.26, 0.4],
@@ -436,7 +502,7 @@ pub fn nanhai(state: State) -> Hulk {
                         let lay = Quat::from_rotation_z(about(s + 5, 0.15));
                         h.solid(glaze, |b| {
                             // A stack of bowls, one in another: each lip shows.
-                            let mut stack = vec![[0.05, 0.0]];
+                            let mut stack = vec![[0.0, 0.0], [0.05, 0.0]];
                             for lip in 0..7 {
                                 let y = 0.09 + 0.06 * lip as f32;
                                 stack.extend([[0.12, y], [0.165, y + 0.035]]);
@@ -707,6 +773,7 @@ pub fn vasa(_: State) -> Hulk {
                         foot,
                         Quat::IDENTITY,
                         &[
+                            [0.0, 0.0],
                             [0.5, 0.0],
                             [0.45, 0.3],
                             [0.2, 0.55],
@@ -822,6 +889,9 @@ pub fn vasa(_: State) -> Hulk {
     h
 }
 
+/// The box round a gun 1 m long, its trunnions and all.
+const GUN: [Vec3; 2] = [Vec3::new(-0.07, -0.1, -0.145), Vec3::new(1.0, 0.1, 0.145)];
+
 /// Blackbeard's ship: a hull on a sandbar, then a mound of guns, ballast and anchors.
 pub fn queen_annes_revenge(state: State) -> Hulk {
     let lines = Lines {
@@ -835,6 +905,7 @@ pub fn queen_annes_revenge(state: State) -> Hulk {
         bilge: 0.6,
     };
     let mut h = Hulk::default();
+    let mut stow = Stow::default();
     if state == State::Broken {
         let k = |u: f32, z: f32| (u * 21.0 + 60.0) as usize + usize::from(z > 0.0) * 83;
         h.hull(
@@ -856,17 +927,17 @@ pub fn queen_annes_revenge(state: State) -> Hulk {
             h.spar(Stuff::Timber, Vec3::new(x, 1.0, 0.0), tip, 0.3);
         }
     } else {
-        for k in 0..10 {
-            let at = Vec3::new(-11.0 + about(k + 5, 5.0), 0.05, about(k + 15, 2.4));
-            plank(
-                &mut h,
-                Stuff::BlackOak,
-                at,
-                about(k + 25, 0.15),
-                5.0 + about(k + 35, 2.0),
-                k + 45,
-            );
-        }
+        planks(
+            &mut h,
+            &mut stow,
+            Stuff::BlackOak,
+            (10, 45),
+            [5.0, 2.0],
+            |s| {
+                let at = Vec3::new(-11.0 + about(s, 5.0), 0.05, about(s + 1, 2.4));
+                (at, about(s + 2, 0.15))
+            },
+        );
     }
     mound(
         &mut h,
@@ -875,29 +946,6 @@ pub fn queen_annes_revenge(state: State) -> Hulk {
         [11.0, 5.0, 0.9],
         77,
     );
-    for k in 0..30 {
-        let s = 700 + 9 * k;
-        // Crossed over each other on the mound, or flung out along the bar.
-        let near = k < 19;
-        let (long, wide) = if near { (5.0, 2.2) } else { (15.0, 5.5) };
-        let (x, z) = (1.0 + about(s, long), about(s + 1, wide));
-        let y = if near {
-            0.55 + 0.35 * chance(s + 2)
-        } else {
-            0.16
-        };
-        let way = Vec3::new(
-            about(s + 3, 1.0),
-            about(s + 4, 0.12),
-            about(s + 5, 1.0) + 0.1,
-        );
-        h.cannon(
-            Stuff::Crust,
-            Vec3::new(x, y, z),
-            way,
-            1.9 + 0.7 * chance(s + 6),
-        );
-    }
     for (x, y, z, way, long) in [
         (3.2, 1.3, 0.4, Vec3::new(-0.8, -0.1, 0.6), 3.4),
         (-1.4, 1.2, -0.8, Vec3::new(0.5, -0.12, -0.8), 3.6),
@@ -905,6 +953,27 @@ pub fn queen_annes_revenge(state: State) -> Hulk {
         (-16.0, 0.3, -1.0, Vec3::new(-0.7, -0.02, 0.6), 2.4),
     ] {
         h.anchor(Stuff::Crust, Vec3::new(x, y, z), way, long);
+    }
+    for k in 0..30 {
+        let own = 700 + 9 * k;
+        // Crossed over each other on the mound, or flung out along the bar.
+        let near = k < 19;
+        let long = 1.9 + 0.7 * chance(own + 6);
+        let spots = tries(own).map(|s| {
+            let ([far, wide], y) = if near {
+                ([5.0, 2.2], 0.5)
+            } else {
+                ([15.0, 5.5], 0.16)
+            };
+            let at = Vec3::new(1.0 + about(s, far), y, about(s + 1, wide));
+            let lay = Quat::from_rotation_y(TAU * chance(s + 3))
+                * Quat::from_rotation_z(about(s + 4, 0.08));
+            (at, lay)
+        });
+        let round = GUN.map(|p| p * long);
+        if let Some((at, lay)) = stow.find(&h, round, (Vec3::Y, 0.9), spots) {
+            h.cannon(Stuff::Crust, at, lay * Vec3::X, long);
+        }
     }
     // Rigging irons, barrel hoops and shot in their crusts.
     for k in 0..60 {

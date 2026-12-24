@@ -2619,3 +2619,149 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The people write their name ǂKhomani. The game's lettering has no ǂ, so the name on the map leaves it out.
 * Camps move, so the place is a guess, in the dunes in the south of the park.
+
+### Chartres Cathedral (rank 1660)
+
+* The windows' number and shapes and most of the heights are guesses. The statues are only hinted at.
+* The big porches on the north and south sides aren't modelled.
+
+### Reims Cathedral (rank 1661)
+
+* The windows' number and shapes and most of the heights are guesses. The statues are only hinted at.
+* How much of the front stood in 1275, and how much was broken in 1914, are guesses. The Palace of Tau and Saint-Remi aren't modelled.
+
+### Amiens Cathedral (rank 1662)
+
+* The windows' number and shapes and most of the heights are guesses. The statues are only hinted at.
+* How much of the front stood in 1270 is a guess.
+
+### Bourges Cathedral (rank 1663)
+
+* The windows' number and shapes and most of the heights are guesses. The statues are only hinted at.
+* The north tower looked different before it fell in 1506. The game shows both towers low until 1542.
+
+### Strasbourg Cathedral (rank 1664)
+
+* The windows' number and shapes and most of the heights are guesses. The statues are only hinted at.
+* The dome over the middle dates from after 1870. The year 1879 is a guess. The cap of tin that hid the cross in the 1790s falls between two of the game's dates.
+
+### Vézelay Basilica (rank 1665)
+
+* The windows' number and shapes and most of the heights are guesses. The statues are only hinted at.
+* The Gothic choir is drawn with round arches and as high as the nave.
+
+### Fontenay Abbey (rank 1666)
+
+* The church and cloister follow the map. The forge and the other houses aren't modelled.
+* The mill's chimney and what the mill changed are guesses.
+
+### Saint-Savin Abbey Church (rank 1667)
+
+* The ceiling's pictures are in the style of the real ones, not copies.
+* The year of the spire is a guess: 1450. The abbey's houses aren't modelled.
+
+### Sainte-Foy Church, Conques (rank 1668)
+
+* The windows' number and shapes and most of the heights are guesses. The statues are only hinted at.
+* The front's towers got their tops in 1881, but the game shows them from 1994 with the new windows.
+* The site is a set of roads with dozens of churches. Only this one is modelled.
+
+### Albi Cathedral (rank 1669)
+
+* The windows and most of the heights are guesses. How much the walls were raised in the 19th century is a guess.
+* The bishops' palace isn't modelled.
+
+### Fontainebleau Palace (rank 1670)
+
+* The windows' number and shapes and most of the heights are guesses.
+* Only the White Horse Court is modelled, not the courts and gardens behind it. The older wings round the court are guesses.
+
+### Place Stanislas, Nancy (rank 1671)
+
+* The windows' number and shapes and most of the heights are guesses.
+* The arch and the two smaller squares aren't modelled. The statues' shapes are guesses.
+
+### Caesar's Tower, Provins (rank 1672)
+
+* The year 1180 and the heights are guesses. The bells came in 1689, but the game has no other look for them.
+* The town's walls and cellars aren't modelled.
+
+### Saint Joseph's Church, Le Havre (rank 1673)
+
+* The order and number of the coloured panes are guesses. The blocks round it come from the survey.
+
+### Place de la Bourse, Bordeaux (rank 1674)
+
+* The windows' number and shapes and most of the heights are guesses.
+* The water mirror is plain water: it doesn't show the houses upside down. It lies nearer to the square than the real one.
+
+### Monolithic Church, Saint-Émilion (rank 1675)
+
+* The pillars, the houses on the cliff and the years 1480 and 1994 are guesses.
+* The vineyards round the town aren't modelled.
+
+### Hotel Negresco, Nice (rank 1676)
+
+* The windows' number and shapes and most of the heights are guesses.
+* One hotel stands for the whole winter resort.
+
+### Château du Clos de Vougeot (rank 1677)
+
+* The windows' number and shapes and most of the heights are guesses.
+* One house stands for more than a thousand vineyards. The year 1160 is a guess.
+
+### Pommery Chalk Cellars, Reims (rank 1678)
+
+* Eight pits stand for 120, and their places are guesses. The Romans went down through a hole in the top. The game has a stair from the start, so that the fly can go in.
+* The years 120 and 420 are guesses.
+
+### Royal Saltworks, Arc-et-Senans (rank 1679)
+
+* The windows' number and shapes and most of the heights are guesses.
+* Which roofs were gone in 1926 is a guess. The salt works at Salins aren't modelled.
+
+### Fonserannes Locks, Canal du Midi (rank 1680)
+
+* The gates, the boats and the height of the water in each lock are guesses. All the locks are drawn full.
+* The water slope beside the locks and the rest of the canal aren't modelled.
+
+### Neuf-Brisach (rank 1681)
+
+* The windows' number and shapes and most of the heights are guesses.
+* The outer works are simpler than the real ones, and the year 1702 is a guess. The harm done in 1870 and 1945 isn't drawn.
+* The other eleven places that Vauban fortified aren't modelled.
+
+### Quéribus Castle (rank 1682)
+
+* The year 1280, the walls' heights and how much had fallen by 1820 are guesses. The way in is wider than the real one, so that the fly can use it.
+* Carcassonne has its own entry. The six other castles aren't modelled.
+
+### Mulberry Harbour, Arromanches (rank 1683)
+
+* Seven boxes stand for more than a hundred. The real road ran on to the beach. The boxes at the tides' mean height are drawn as if the sea never moved.
+* The game has no stop between 1929 and 1950, so the harbour at work shows at no stop, and 1950 has the boxes that were left.
+
+### Thiepval Memorial (rank 1684)
+
+* The smaller arches' sizes and the wreaths are guesses. The names aren't drawn.
+* The other cemeteries and memorials aren't modelled.
+
+### Cordouan Lighthouse (rank 1685)
+
+* The old top's shape is a guess. The rock is always bare, as at low tide.
+* The lamp doesn't shine at night.
+
+### Slag Heaps, Loos-en-Gohelle (rank 1686)
+
+* The hills are drawn two thirds done from 1960, though they had only just begun. The first frame's height, the sheds and the chimneys are guesses.
+* The third, flat heap isn't modelled.
+
+### La Couvertoirade (rank 1687)
+
+* The houses, the wall and the gates lie as on the map. Their heights, and which houses stood in 1200, are guesses.
+* The other villages and the sheep's pastures of the Causses aren't modelled.
+
+### Chauvet Cave (rank 1688)
+
+* The paintings are about 8,000 years older than the oldest date that the game knows.
+* The figures are nearer together than the real ones. A gap over the fallen rocks lets the fly in, though the real cave was shut fast.

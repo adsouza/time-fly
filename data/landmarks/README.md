@@ -1336,3 +1336,29 @@ and [`world/rock_art/southern.rs`](../../crates/timefly_landmarks/src/world/rock
 shore of its own in [`islands.json`](../hydrology/islands.json), and Meintjieskop, the Union Buildings' hill, a box in
 [`fine_relief.bin`](../terrain/fine_relief.bin). The site called Human Rights, Liberation and Reconciliation is shown by
 the Union Buildings, and the Pleistocene sites of modern human behaviour by Sibudu.
+
+**French cathedrals and abbeys (ranks 1660 to 1669)** is the forty-first group: the cathedrals of Chartres, Reims,
+Amiens, Bourges, Strasbourg and Albi, the basilica of Vézelay, Fontenay Abbey, the abbey church of Saint-Savin, and
+Sainte-Foy in Conques. The models are in [`world/europe/`](../../crates/timefly_landmarks/src/world/europe/mod.rs),
+where `church.rs` is a kit for a long church: a nave between aisles, a transept, a choir, a round end with chapels,
+flying arches and vaults, all hollow. The fly can go into every one of them. Conques also stands for the roads to
+Santiago in France, and Strasbourg's cathedral for the city's two old quarters.
+
+**French towns and palaces (ranks 1670 to 1680)** is the forty-second group: Fontainebleau Palace, Place Stanislas in
+Nancy, Caesar's Tower in Provins, Saint Joseph's in Le Havre, Place de la Bourse in Bordeaux, the Monolithic Church of
+Saint-Émilion, the Hotel Negresco in Nice, the Clos de Vougeot, Pommery's chalk cellars in Reims, the Royal Saltworks
+at Arc-et-Senans, and the Fonserannes Locks on the Canal du Midi. The models are in
+[`world/europe/palaces/`](../../crates/timefly_landmarks/src/world/europe/palaces/mod.rs), where `range.rs` is a kit
+for long houses with rows of windows, and the cellars in
+[`cellar.rs`](../../crates/timefly_landmarks/src/world/europe/cellar.rs). The fly can go into Saint Joseph's, the
+Monolithic Church and the cellars. Le Havre has its mapped shore in [`harbours.json`](../hydrology/harbours.json), the
+Meurthe at Nancy its real course in [`surveyed_reaches.json`](../hydrology/surveyed_reaches.json), and the hill at
+Fonserannes a box in [`fine_relief.bin`](../terrain/fine_relief.bin).
+
+**French forts and memorials (ranks 1681 to 1688)** is the forty-third group: Neuf-Brisach, Quéribus Castle, the
+Mulberry harbour at Arromanches, the Thiepval Memorial, Cordouan Lighthouse, the slag heaps of Loos-en-Gohelle, La
+Couvertoirade, and the Chauvet Cave. The models are in
+[`world/europe/forts/`](../../crates/timefly_landmarks/src/world/europe/forts/mod.rs), and the cave is in
+[`rock_art/chauvet.rs`](../../crates/timefly_landmarks/src/world/rock_art/chauvet.rs). The fly can go into the keep of
+Quéribus, through the gates of La Couvertoirade, and into the cave. The ridge under Quéribus has a box in
+[`fine_relief.bin`](../terrain/fine_relief.bin).

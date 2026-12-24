@@ -1,7 +1,7 @@
 use proptest::prelude::*;
 
 use super::city::{fabric, footprint, harappan, walls};
-use super::layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, FORM_STEPPED};
+use super::layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER};
 use super::sites::{
     Ground, Refusal, decide_cell, ground_at, lattice_tier, place_documented, seed_unit_at,
     site_salt,
@@ -3624,50 +3624,39 @@ fn colonial_and_modern_towns() {
     }
 }
 
-/// A present-day town has towers at its centre, blocks of flats round them and detached
-/// houses at its edge, the towers taller in a larger town.
+/// A present-day town off the recorded cities has low blocks of shops and flats at its centre
+/// and detached houses round them, and no tower however large it is (Tony, 2026-12-24: Bagan's
+/// towers beside the temples).
 #[test]
-fn metro_towns_have_towers_flats_and_suburbs() {
-    use super::layout::{MATERIAL_MONUMENT, METRO_TOWER_M};
-    let tallest = |n: u32, seed: u32| {
-        let l = layout(&Site {
-            style: Style::Metro,
-            ..a_site(Tier::Town, seed, n, false)
-        });
-        assert_eq!(l.buildings.len(), n as usize);
-        let towers: Vec<_> = l
-            .buildings
-            .iter()
-            .filter(|b| b.form == FORM_STEPPED)
-            .collect();
-        let flats = l
-            .buildings
-            .iter()
-            .filter(|b| b.form == FORM_COURTYARD_HOUSE)
-            .count();
-        let houses: Vec<_> = l
-            .buildings
-            .iter()
-            .filter(|b| b.form == FORM_HOUSE)
-            .collect();
-        assert!(!towers.is_empty() && flats > towers.len(), "{n}");
-        assert!(houses.len() > flats, "{n}");
-        assert!(towers.iter().all(|b| b.material == MATERIAL_MONUMENT));
-        assert!(houses.iter().all(|b| b.height_m <= 8.5));
-        // The towers stand nearer the centre than the suburbs, on average.
-        let mean = |bs: &[&super::Building]| {
-            bs.iter()
-                .map(|b| b.footprint.centre[0].hypot(b.footprint.centre[1]))
-                .sum::<f64>()
-                / bs.len() as f64
-        };
-        assert!(mean(&towers) < mean(&houses), "{n}");
-        towers.iter().map(|b| b.height_m).fold(0.0, f32::max)
-    };
-    for seed in 0..5 {
-        let (small, large) = (tallest(120, seed), tallest(600, seed));
-        assert!(small >= METRO_TOWER_M[0] && large <= METRO_TOWER_M[1]);
-        assert!(large > small + 20.0, "{small} {large}");
+fn metro_towns_are_low_with_suburbs_round_their_centre() {
+    use super::layout::METRO_CENTRE_M;
+    for (tier, n) in [
+        (Tier::MarketTown, 80),
+        (Tier::MarketTown, 300),
+        (Tier::Town, 600),
+    ] {
+        for seed in 0..20 {
+            let l = layout(&Site {
+                style: Style::Metro,
+                ..a_site(tier, seed, n, false)
+            });
+            assert_eq!(l.buildings.len(), n as usize);
+            let of = |form| l.buildings.iter().filter(move |b| b.form == form);
+            let (blocks, houses) = (of(FORM_COURTYARD_HOUSE), of(FORM_HOUSE));
+            assert_eq!(blocks.clone().count() + houses.clone().count(), n as usize);
+            assert!(houses.clone().count() > blocks.clone().count(), "{n}");
+            let [lo, hi] = METRO_CENTRE_M;
+            assert!(hi < 15.0 && blocks.clone().all(|b| (lo..=hi).contains(&b.height_m)));
+            assert!(houses.clone().all(|b| b.height_m <= 8.5));
+            // The blocks stand nearer the centre than the houses, on average.
+            let mean = |bs: Vec<&super::Building>| {
+                bs.iter()
+                    .map(|b| b.footprint.centre[0].hypot(b.footprint.centre[1]))
+                    .sum::<f64>()
+                    / bs.len() as f64
+            };
+            assert!(mean(blocks.collect()) < mean(houses.collect()), "{n}");
+        }
     }
 }
 

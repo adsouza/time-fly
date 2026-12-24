@@ -185145,6 +185145,2573 @@
           ]
         }
       ]
+    },
+    {
+      "id": "chartres-cathedral",
+      "outside_city": true,
+      "rank": 1660,
+      "group": "chartres-cathedral",
+      "name": "Chartres Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        48.447865,
+        1.487927
+      ],
+      "yaw_deg": 45.5,
+      "footprint": {
+        "rect": [
+          138,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 144,
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          48.447865,
+          1.487927
+        ],
+        "rect": [
+          160,
+          96
+        ],
+        "yaw_deg": 45.5,
+        "sources": [
+          "Builder's estimate: the cathedral's close"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1220,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chartres-cathedral",
+            "phase": "early"
+          },
+          "caption": "the glass is so blue that the floor is blue too. I was blue for a bit",
+          "top_m": 105.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chartres_Cathedral (130 m long; the vault about 37 m up; towers of 105 m and 113 m; begun again after the fire of 1194 and roofed by 1220; the north spire rebuilt by 1513; the roof burnt in 1836 and was replaced in copper)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the north tower's first top"
+          ]
+        },
+        {
+          "from": 1513,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chartres-cathedral",
+            "phase": "built"
+          },
+          "caption": "two pointy towers now, and they don't match. I like the lacy one",
+          "top_m": 112.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chartres_Cathedral (130 m long; the vault about 37 m up; towers of 105 m and 113 m; begun again after the fire of 1194 and roofed by 1220; the north spire rebuilt by 1513; the roof burnt in 1836 and was replaced in copper)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights"
+          ]
+        },
+        {
+          "from": 1841,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chartres-cathedral",
+            "phase": "copper"
+          },
+          "caption": "the old roof burnt so they made a metal one. It's gone green, like a frog",
+          "top_m": 112.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chartres_Cathedral (130 m long; the vault about 37 m up; towers of 105 m and 113 m; begun again after the fire of 1194 and roofed by 1220; the north spire rebuilt by 1513; the roof burnt in 1836 and was replaced in copper)",
+            "https://whc.unesco.org/en/list/81",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the year is the new roof's end"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reims-cathedral",
+      "outside_city": true,
+      "rank": 1661,
+      "group": "reims-cathedral",
+      "name": "Reims Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        49.253802,
+        4.033878
+      ],
+      "yaw_deg": 59,
+      "footprint": {
+        "rect": [
+          154,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 87.8,
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          49.253802,
+          4.033878
+        ],
+        "rect": [
+          172,
+          90
+        ],
+        "yaw_deg": 59,
+        "sources": [
+          "Builder's estimate: the cathedral and its square"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1275,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "reims-cathedral",
+            "phase": "begun"
+          },
+          "caption": "this is where kings get their hats. Everyone has to be quiet",
+          "top_m": 54.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Reims_Cathedral (149 m long; the vault 38 m up; towers 81 m; 1211 to 1275 and later; the roof burnt in 1481; shelled from September 1914; open again in 1938)",
+            "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_Notre-Dame_de_Reims",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; how much of the front stood"
+          ]
+        },
+        {
+          "from": 1475,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "reims-cathedral",
+            "phase": "now"
+          },
+          "caption": "there's an angel by the door who's smiling. Nobody knows what at",
+          "top_m": 81.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Reims_Cathedral (149 m long; the vault 38 m up; towers 81 m; 1211 to 1275 and later; the roof burnt in 1481; shelled from September 1914; open again in 1938)",
+            "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_Notre-Dame_de_Reims",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the year of the towers' tops"
+          ]
+        },
+        {
+          "from": 1914,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "reims-cathedral",
+            "phase": "shelled"
+          },
+          "caption": "there's no roof. You can fly straight out of the top, and I'd rather not be able to",
+          "top_m": 81.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Reims_Cathedral (149 m long; the vault 38 m up; towers 81 m; 1211 to 1275 and later; the roof burnt in 1481; shelled from September 1914; open again in 1938)",
+            "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_Notre-Dame_de_Reims",
+            "Builder's estimates: the windows' number and shapes; most heights; how much was broken"
+          ]
+        },
+        {
+          "from": 1938,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "reims-cathedral",
+            "phase": "now"
+          },
+          "caption": "they put the roof back, and they gave the angel her head back too",
+          "top_m": 81.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Reims_Cathedral (149 m long; the vault 38 m up; towers 81 m; 1211 to 1275 and later; the roof burnt in 1481; shelled from September 1914; open again in 1938)",
+            "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_Notre-Dame_de_Reims",
+            "https://whc.unesco.org/en/list/601",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amiens-cathedral",
+      "outside_city": true,
+      "rank": 1662,
+      "group": "amiens-cathedral",
+      "name": "Amiens Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        49.894581,
+        2.302113
+      ],
+      "yaw_deg": 113.8,
+      "footprint": {
+        "rect": [
+          150,
+          72
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 42.4,
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          49.894581,
+          2.302113
+        ],
+        "rect": [
+          172,
+          96
+        ],
+        "yaw_deg": 113.8,
+        "sources": [
+          "Builder's estimate: the cathedral and its square"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1270,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "amiens-cathedral",
+            "phase": "begun"
+          },
+          "caption": "the ceiling is so high there's weather in here",
+          "top_m": 56.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Amiens_Cathedral (145 m long; the vault 42.3 m up; begun in 1220 and the nave and choir done by 1270; the west towers later, uneven; the thin spire of 1533, 112.7 m)",
+            "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_Notre-Dame_d%27Amiens",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; how much of the front stood"
+          ]
+        },
+        {
+          "from": 1533,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "amiens-cathedral",
+            "phase": "now"
+          },
+          "caption": "one tower's taller than the other. And there's a thin spike in the middle, in case",
+          "top_m": 112.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Amiens_Cathedral (145 m long; the vault 42.3 m up; begun in 1220 and the nave and choir done by 1270; the west towers later, uneven; the thin spire of 1533, 112.7 m)",
+            "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_Notre-Dame_d%27Amiens",
+            "https://whc.unesco.org/en/list/162",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bourges-cathedral",
+      "outside_city": true,
+      "rank": 1663,
+      "group": "bourges-cathedral",
+      "name": "Bourges Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        47.082172,
+        2.39923
+      ],
+      "yaw_deg": 104,
+      "footprint": {
+        "rect": [
+          126,
+          72
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 135.8,
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          47.082172,
+          2.39923
+        ],
+        "rect": [
+          146,
+          92
+        ],
+        "yaw_deg": 104,
+        "sources": [
+          "Builder's estimate: the cathedral and its square"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1255,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bourges-cathedral",
+            "phase": "built"
+          },
+          "caption": "five front doors! I used all of them",
+          "top_m": 53.4,
+          "sources": [
+            "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_Saint-%C3%89tienne_de_Bourges (1195 to about 1255; the vault 37.15 m up; aisles of 21.3 m and 8.6 m; no transept; five doors; the north tower fell on 31 December 1506 and was built again, 65 m)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the towers' first tops"
+          ]
+        },
+        {
+          "from": 1542,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bourges-cathedral",
+            "phase": "now"
+          },
+          "caption": "the north tower fell down on New Year's Eve, so they made a fancier one",
+          "top_m": 65.4,
+          "sources": [
+            "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_Saint-%C3%89tienne_de_Bourges (1195 to about 1255; the vault 37.15 m up; aisles of 21.3 m and 8.6 m; no transept; five doors; the north tower fell on 31 December 1506 and was built again, 65 m)",
+            "https://en.wikipedia.org/wiki/Bourges_Cathedral",
+            "https://whc.unesco.org/en/list/635",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strasbourg-cathedral",
+      "outside_city": true,
+      "rank": 1664,
+      "group": "strasbourg-cathedral",
+      "name": "Strasbourg Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        48.581856,
+        7.750979
+      ],
+      "yaw_deg": 60.5,
+      "footprint": {
+        "rect": [
+          114,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 140.8,
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          48.581856,
+          7.750979
+        ],
+        "rect": [
+          134,
+          84
+        ],
+        "yaw_deg": 60.5,
+        "sources": [
+          "Builder's estimate: the cathedral and its square"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1275,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "strasbourg-cathedral",
+            "phase": "begun"
+          },
+          "caption": "all pink stone. The front isn't on yet",
+          "top_m": 50.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Strasbourg_Cathedral (the nave 1240 to 1275; the front from 1277; the platform 66 m up; the spire 142 m in 1439, the tallest building in the world from 1647 to 1874; shelled in 1870 and a new dome over the crossing)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; what stood at the west end"
+          ]
+        },
+        {
+          "from": 1439,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "strasbourg-cathedral",
+            "phase": "spire"
+          },
+          "caption": "one spire, all holes. They forgot the other one",
+          "top_m": 141.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Strasbourg_Cathedral (the nave 1240 to 1275; the front from 1277; the platform 66 m up; the spire 142 m in 1439, the tallest building in the world from 1647 to 1874; shelled in 1870 and a new dome over the crossing)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights"
+          ]
+        },
+        {
+          "from": 1879,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "strasbourg-cathedral",
+            "phase": "now"
+          },
+          "caption": "a new green hat over the middle. Still only one spire",
+          "top_m": 141.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Strasbourg_Cathedral (the nave 1240 to 1275; the front from 1277; the platform 66 m up; the spire 142 m in 1439, the tallest building in the world from 1647 to 1874; shelled in 1870 and a new dome over the crossing)",
+            "https://whc.unesco.org/en/list/495",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vezelay-basilica",
+      "outside_city": true,
+      "rank": 1665,
+      "group": "vezelay-basilica",
+      "name": "Vézelay Basilica",
+      "category": "Religious buildings",
+      "anchor": [
+        47.466385,
+        3.748536
+      ],
+      "yaw_deg": 81,
+      "footprint": {
+        "rect": [
+          126,
+          34
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 204.6,
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          47.466385,
+          3.748536
+        ],
+        "rect": [
+          146,
+          60
+        ],
+        "yaw_deg": 81,
+        "sources": [
+          "Builder's estimate: the basilica and its square"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1190,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vezelay-basilica",
+            "phase": "built"
+          },
+          "caption": "stripy arches, all the way down. On midsummer day the sun walks up the middle",
+          "top_m": 35.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/V%C3%A9zelay_Abbey (the nave of 1120 to 1150; the choir from 1185; mended by Viollet-le-Duc from 1840)",
+            "https://fr.wikipedia.org/wiki/Basilique_Sainte-Marie-Madeleine_de_V%C3%A9zelay (the vault 18.55 m up; the tower of Saint-Michel 38 m; the gable of the front from the 13th century)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the front's first top"
+          ]
+        },
+        {
+          "from": 1250,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "vezelay-basilica",
+            "phase": "tower"
+          },
+          "caption": "a tall tower and a big wavy window with saints in it",
+          "top_m": 38.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/V%C3%A9zelay_Abbey (the nave of 1120 to 1150; the choir from 1185; mended by Viollet-le-Duc from 1840)",
+            "https://fr.wikipedia.org/wiki/Basilique_Sainte-Marie-Madeleine_de_V%C3%A9zelay (the vault 18.55 m up; the tower of Saint-Michel 38 m; the gable of the front from the 13th century)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights"
+          ]
+        },
+        {
+          "from": 1859,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "vezelay-basilica",
+            "phase": "mended"
+          },
+          "caption": "it was nearly falling down, and then a man with a lot of pencils came and saved it",
+          "top_m": 38.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/V%C3%A9zelay_Abbey (the nave of 1120 to 1150; the choir from 1185; mended by Viollet-le-Duc from 1840)",
+            "https://fr.wikipedia.org/wiki/Basilique_Sainte-Marie-Madeleine_de_V%C3%A9zelay (the vault 18.55 m up; the tower of Saint-Michel 38 m; the gable of the front from the 13th century)",
+            "https://whc.unesco.org/en/list/84",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fontenay-abbey",
+      "outside_city": true,
+      "rank": 1666,
+      "group": "fontenay-abbey",
+      "name": "Fontenay Abbey",
+      "category": "Religious buildings",
+      "anchor": [
+        47.640174,
+        4.389235
+      ],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [
+          74,
+          78
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 303.5,
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          47.640174,
+          4.389235
+        ],
+        "rect": [
+          96,
+          96
+        ],
+        "yaw_deg": 68,
+        "sources": [
+          "Builder's estimate: the abbey's church and cloister"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1147,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fontenay-abbey",
+            "phase": "monks"
+          },
+          "caption": "nobody's talking. I buzzed and they all looked",
+          "top_m": 21.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abbey_of_Fontenay (founded in 1118; the church done in 1147, 66 m long; the refectory taken down in 1745; a paper mill from 1820 to 1906; mended from 1906 to 1911)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the monks' other houses"
+          ]
+        },
+        {
+          "from": 1820,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fontenay-abbey",
+            "phase": "mill"
+          },
+          "caption": "the monks went, and now it's full of wet paper",
+          "top_m": 24.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abbey_of_Fontenay (founded in 1118; the church done in 1147, 66 m long; the refectory taken down in 1745; a paper mill from 1820 to 1906; mended from 1906 to 1911)",
+            "Builder's estimates: the windows' number and shapes; most heights; the chimney; how much was changed"
+          ]
+        },
+        {
+          "from": 1911,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "fontenay-abbey",
+            "phase": "now"
+          },
+          "caption": "no more paper. The square garden's back, and it's very square",
+          "top_m": 21.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abbey_of_Fontenay (founded in 1118; the church done in 1147, 66 m long; the refectory taken down in 1745; a paper mill from 1820 to 1906; mended from 1906 to 1911)",
+            "https://whc.unesco.org/en/list/165",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the garden"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saint-savin-abbey",
+      "outside_city": true,
+      "rank": 1667,
+      "group": "saint-savin-abbey",
+      "name": "Saint-Savin Abbey Church",
+      "category": "Religious buildings",
+      "anchor": [
+        46.56479,
+        0.866003
+      ],
+      "yaw_deg": 103.2,
+      "footprint": {
+        "rect": [
+          82,
+          36
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 103.3,
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          46.56479,
+          0.866003
+        ],
+        "rect": [
+          94,
+          50
+        ],
+        "yaw_deg": 103.2,
+        "sources": [
+          "Builder's estimate: the church and its square"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1115,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "saint-savin-abbey",
+            "phase": "built"
+          },
+          "caption": "the whole ceiling's a picture book. Noah's boat is my favourite, it has room for two of me",
+          "top_m": 43.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abbey_Church_of_Saint-Savin-sur-Gartempe (76 m long; the vault 17 m up; paintings of the late 11th and early 12th century)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; each picture; the tower's first top"
+          ]
+        },
+        {
+          "from": 1450,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "saint-savin-abbey",
+            "phase": "spire"
+          },
+          "caption": "there's a great big stone spike on the tower now. The pictures are still inside",
+          "top_m": 77.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abbey_Church_of_Saint-Savin-sur-Gartempe (76 m long; the vault 17 m up; paintings of the late 11th and early 12th century)",
+            "https://fr.wikipedia.org/wiki/Abbaye_de_Saint-Savin-sur-Gartempe (the spire of the 14th and 15th centuries, 77 m)",
+            "https://whc.unesco.org/en/list/230",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; each picture; the year of the spire"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conques-sainte-foy",
+      "outside_city": true,
+      "rank": 1668,
+      "group": "conques-sainte-foy",
+      "name": "Sainte-Foy Church, Conques",
+      "category": "Religious buildings",
+      "anchor": [
+        44.599214,
+        2.398071
+      ],
+      "yaw_deg": 97.2,
+      "footprint": {
+        "rect": [
+          58,
+          42
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 394,
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          44.599214,
+          2.398071
+        ],
+        "rect": [
+          74,
+          54
+        ],
+        "yaw_deg": 97.2,
+        "sources": [
+          "Builder's estimate: the church and its square"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1120,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "conques-sainte-foy",
+            "phase": "built"
+          },
+          "caption": "people walk here for weeks, and it's not even where they're going",
+          "top_m": 30.0,
+          "sources": [
+            "https://fr.wikipedia.org/wiki/Abbatiale_Sainte-Foy_de_Conques (begun about 1041; the vault 22.1 m up; the front's towers finished in 1881; the windows by Pierre Soulages of 1994)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the front's first top"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "conques-sainte-foy",
+            "phase": "lantern"
+          },
+          "caption": "over the door there's a picture of where bad people go. It's very busy",
+          "top_m": 44.4,
+          "sources": [
+            "https://fr.wikipedia.org/wiki/Abbatiale_Sainte-Foy_de_Conques (begun about 1041; the vault 22.1 m up; the front's towers finished in 1881; the windows by Pierre Soulages of 1994)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the year of the middle tower"
+          ]
+        },
+        {
+          "from": 1994,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "conques-sainte-foy",
+            "phase": "now"
+          },
+          "caption": "new windows, all white with lines. They took years to decide on no colours",
+          "top_m": 44.4,
+          "sources": [
+            "https://fr.wikipedia.org/wiki/Abbatiale_Sainte-Foy_de_Conques (begun about 1041; the vault 22.1 m up; the front's towers finished in 1881; the windows by Pierre Soulages of 1994)",
+            "https://whc.unesco.org/en/list/868",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "albi-cathedral",
+      "outside_city": true,
+      "rank": 1669,
+      "group": "albi-cathedral",
+      "name": "Albi Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        43.928472,
+        2.142562
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          114,
+          54
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 170.6,
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          43.928472,
+          2.142562
+        ],
+        "rect": [
+          134,
+          70
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the cathedral and its square"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1390,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "albi-cathedral",
+            "phase": "begun"
+          },
+          "caption": "it's a church, but it looks as if it's expecting a fight",
+          "top_m": 40.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Albi_Cathedral (113.5 m long and 35 m wide; 1282 to 1480; the tower of 78 m finished in 1492; the vault painted from 1509 to 1512)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; how much of the tower stood"
+          ]
+        },
+        {
+          "from": 1512,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "albi-cathedral",
+            "phase": "built"
+          },
+          "caption": "every bit of the ceiling is painted blue and gold. Not one bit missed. I checked",
+          "top_m": 77.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Albi_Cathedral (113.5 m long and 35 m wide; 1282 to 1480; the tower of 78 m finished in 1492; the vault painted from 1509 to 1512)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "albi-cathedral",
+            "phase": "now"
+          },
+          "caption": "they made the walls taller. It was already very tall",
+          "top_m": 77.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Albi_Cathedral (113.5 m long and 35 m wide; 1282 to 1480; the tower of 78 m finished in 1492; the vault painted from 1509 to 1512)",
+            "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_Sainte-C%C3%A9cile_d%27Albi",
+            "https://whc.unesco.org/en/list/1337",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; how much the walls were raised"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fontainebleau-palace",
+      "outside_city": true,
+      "rank": 1670,
+      "group": "fontainebleau-palace",
+      "name": "Fontainebleau Palace",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        48.401984,
+        2.69837
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          152,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 87,
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          48.401984,
+          2.69837
+        ],
+        "rect": [
+          166,
+          204
+        ],
+        "yaw_deg": 180,
+        "sources": [
+          "Builder's estimate: the court and its garden"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1634,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fontainebleau-palace",
+            "phase": "stair"
+          },
+          "caption": "the front stairs are shaped like a horseshoe. I came down both sides",
+          "top_m": 31.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Palace_of_Fontainebleau (the horseshoe stair built again by Jean Androuet du Cerceau in 1632 to 1634; a wing of the court pulled down and built new under Louis XV; Napoleon's railing in place of the west wing, and his farewell on 20 April 1814)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the older wings round the court"
+          ]
+        },
+        {
+          "from": 1774,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fontainebleau-palace",
+            "phase": "wing"
+          },
+          "caption": "a new long wing. Kings can't leave a house alone",
+          "top_m": 31.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Palace_of_Fontainebleau (the horseshoe stair built again by Jean Androuet du Cerceau in 1632 to 1634; a wing of the court pulled down and built new under Louis XV; Napoleon's railing in place of the west wing, and his farewell on 20 April 1814)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the year is the end of Louis XV's works"
+          ]
+        },
+        {
+          "from": 1810,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fontainebleau-palace",
+            "phase": "now"
+          },
+          "caption": "Napoleon said goodbye to his soldiers on these stairs. Everybody cried, even the hats",
+          "top_m": 31.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Palace_of_Fontainebleau (the horseshoe stair built again by Jean Androuet du Cerceau in 1632 to 1634; a wing of the court pulled down and built new under Louis XV; Napoleon's railing in place of the west wing, and his farewell on 20 April 1814)",
+            "https://whc.unesco.org/en/list/160",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "place-stanislas",
+      "outside_city": true,
+      "rank": 1671,
+      "group": "place-stanislas",
+      "name": "Place Stanislas, Nancy",
+      "category": "streets, squares & districts",
+      "anchor": [
+        48.693758,
+        6.183134
+      ],
+      "yaw_deg": 66,
+      "footprint": {
+        "rect": [
+          186,
+          208
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 212.4,
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          48.693758,
+          6.183134
+        ],
+        "rect": [
+          196,
+          216
+        ],
+        "yaw_deg": 66,
+        "sources": [
+          "Builder's estimate: the square and its palaces"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1755,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "place-stanislas",
+            "phase": "louis"
+          },
+          "caption": "all the gates are dipped in gold. The king of France is in the middle, looking pleased",
+          "top_m": 24.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Place_Stanislas (125 m by 106 m; 1752 to 1755; the statue of Louis XV, a winged figure after the Revolution, Stanislas from 1831; paved anew in ochre with dark lines in 2005)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the statue's shape"
+          ]
+        },
+        {
+          "from": 1793,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "place-stanislas",
+            "phase": "wings"
+          },
+          "caption": "no king now. Somebody with wings! At last",
+          "top_m": 24.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Place_Stanislas (125 m by 106 m; 1752 to 1755; the statue of Louis XV, a winged figure after the Revolution, Stanislas from 1831; paved anew in ochre with dark lines in 2005)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the figure's shape; the year"
+          ]
+        },
+        {
+          "from": 1831,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "place-stanislas",
+            "phase": "stanislas"
+          },
+          "caption": "the wings are gone. It's a man called Stanislas, and he points at things",
+          "top_m": 24.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Place_Stanislas (125 m by 106 m; 1752 to 1755; the statue of Louis XV, a winged figure after the Revolution, Stanislas from 1831; paved anew in ochre with dark lines in 2005)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "place-stanislas",
+            "phase": "now"
+          },
+          "caption": "they put yellow stones down and drew a big X on them. He's still pointing",
+          "top_m": 24.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Place_Stanislas (125 m by 106 m; 1752 to 1755; the statue of Louis XV, a winged figure after the Revolution, Stanislas from 1831; paved anew in ochre with dark lines in 2005)",
+            "https://whc.unesco.org/en/list/229",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "provins-tour-cesar",
+      "outside_city": true,
+      "rank": 1672,
+      "group": "provins-tour-cesar",
+      "name": "Caesar's Tower, Provins",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        48.561378,
+        3.290116
+      ],
+      "yaw_deg": 100,
+      "footprint": {
+        "rect": [
+          62,
+          62
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 121,
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          48.561378,
+          3.290116
+        ],
+        "rect": [
+          72,
+          72
+        ],
+        "yaw_deg": 100,
+        "sources": [
+          "Builder's estimate: the tower's mound"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1180,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "provins-tour-cesar",
+            "phase": "built"
+          },
+          "caption": "a square tower that changes its mind half way up. Caesar never saw it",
+          "top_m": 34.4,
+          "sources": [
+            "https://fr.wikipedia.org/wiki/Tour_C%C3%A9sar_(Provins) (the 12th century; a square foot and eight sides above, four turrets; the wall the English put round it after 1432; the roof of the 16th century; the bells of Saint-Quiriace since 1689)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the turrets' tops; the mound"
+          ]
+        },
+        {
+          "from": 1432,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "provins-tour-cesar",
+            "phase": "walled"
+          },
+          "caption": "the English put a round wall at the bottom, for their cannons",
+          "top_m": 34.4,
+          "sources": [
+            "https://fr.wikipedia.org/wiki/Tour_C%C3%A9sar_(Provins) (the 12th century; a square foot and eight sides above, four turrets; the wall the English put round it after 1432; the roof of the 16th century; the bells of Saint-Quiriace since 1689)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the wall's height"
+          ]
+        },
+        {
+          "from": 1571,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "provins-tour-cesar",
+            "phase": "roofed"
+          },
+          "caption": "a big pointed hat, with the church's bells in it, because the church hasn't got a tower",
+          "top_m": 51.0,
+          "sources": [
+            "https://fr.wikipedia.org/wiki/Tour_C%C3%A9sar_(Provins) (the 12th century; a square foot and eight sides above, four turrets; the wall the English put round it after 1432; the roof of the 16th century; the bells of Saint-Quiriace since 1689)",
+            "https://whc.unesco.org/en/list/873",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the roof's height; the bells came in 1689"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saint-joseph-le-havre",
+      "outside_city": true,
+      "rank": 1673,
+      "group": "saint-joseph-le-havre",
+      "name": "Saint Joseph's Church, Le Havre",
+      "category": "Religious buildings",
+      "anchor": [
+        49.490976,
+        0.101231
+      ],
+      "yaw_deg": 93,
+      "footprint": {
+        "rect": [
+          74,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 16.2,
+        "shoulder_m": 15
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          49.490976,
+          0.101231
+        ],
+        "rect": [
+          84,
+          60
+        ],
+        "yaw_deg": 93,
+        "sources": [
+          "Builder's estimate: the church and its forecourt"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1957,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "saint-joseph-le-havre",
+            "phase": "built"
+          },
+          "caption": "inside it's a tower full of nothing but colours. Go up the middle",
+          "top_m": 107.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._Joseph%27s_Church,_Le_Havre (by Auguste Perret, 1951 to 1957; the tower 107 m; 12,768 pieces of coloured glass by Marguerite Huré)",
+            "https://whc.unesco.org/en/list/1181",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the panes' order and number; the pews; the altar"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "place-de-la-bourse",
+      "outside_city": true,
+      "rank": 1674,
+      "group": "place-de-la-bourse",
+      "name": "Place de la Bourse, Bordeaux",
+      "category": "streets, squares & districts",
+      "anchor": [
+        44.841519,
+        -0.569861
+      ],
+      "yaw_deg": 343,
+      "footprint": {
+        "rect": [
+          248,
+          198
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 9,
+        "shoulder_m": 15
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          44.841519,
+          -0.569861
+        ],
+        "rect": [
+          256,
+          206
+        ],
+        "yaw_deg": 343,
+        "sources": [
+          "Builder's estimate: the square and the quay"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1755,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "place-de-la-bourse",
+            "phase": "king"
+          },
+          "caption": "two matching palaces and a king on a horse. The ships all look at him",
+          "top_m": 34.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Place_de_la_Bourse (1730 to 1775, by the Gabriels; the king on his horse melted in the Revolution; a tree of liberty, a column, and the Three Graces from 1869; the water mirror of 2006)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the statue's shape; the year"
+          ]
+        },
+        {
+          "from": 1792,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "place-de-la-bourse",
+            "phase": "bare"
+          },
+          "caption": "they melted the king to make cannons, and planted a tree",
+          "top_m": 34.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Place_de_la_Bourse (1730 to 1775, by the Gabriels; the king on his horse melted in the Revolution; a tree of liberty, a column, and the Three Graces from 1869; the water mirror of 2006)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the tree"
+          ]
+        },
+        {
+          "from": 1828,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "place-de-la-bourse",
+            "phase": "column"
+          },
+          "caption": "a pink column. Nobody minds a column",
+          "top_m": 34.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Place_de_la_Bourse (1730 to 1775, by the Gabriels; the king on his horse melted in the Revolution; a tree of liberty, a column, and the Three Graces from 1869; the water mirror of 2006)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the column's height"
+          ]
+        },
+        {
+          "from": 1869,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "place-de-la-bourse",
+            "phase": "graces"
+          },
+          "caption": "three ladies with water jugs, and they never get tired arms",
+          "top_m": 34.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Place_de_la_Bourse (1730 to 1775, by the Gabriels; the king on his horse melted in the Revolution; a tree of liberty, a column, and the Three Graces from 1869; the water mirror of 2006)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights"
+          ]
+        },
+        {
+          "from": 2006,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "place-de-la-bourse",
+            "phase": "mirror"
+          },
+          "caption": "the whole square is upside down in a puddle! It's only as deep as my knees",
+          "top_m": 34.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Place_de_la_Bourse (1730 to 1775, by the Gabriels; the king on his horse melted in the Revolution; a tree of liberty, a column, and the Three Graces from 1869; the water mirror of 2006)",
+            "https://whc.unesco.org/en/list/1256",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the game's water doesn't show the houses upside down"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saint-emilion-monolithic-church",
+      "outside_city": true,
+      "rank": 1675,
+      "group": "saint-emilion-monolithic-church",
+      "name": "Monolithic Church, Saint-Émilion",
+      "category": "Religious buildings",
+      "anchor": [
+        44.893263,
+        -0.156297
+      ],
+      "yaw_deg": 124,
+      "footprint": {
+        "rect": [
+          76,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 47,
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          44.893263,
+          -0.156297
+        ],
+        "rect": [
+          86,
+          76
+        ],
+        "yaw_deg": 124,
+        "sources": [
+          "Builder's estimate: the cliff and the square before it"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1120,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "saint-emilion-monolithic-church",
+            "phase": "dug"
+          },
+          "caption": "they didn't build this church. They dug it. Go in, there's a whole one in there",
+          "top_m": 39.0,
+          "sources": [
+            "https://www.saint-emilion-tourisme.com/en/ (the church cut from one rock in the early 12th century, 38 m long and 12 m high; the tower of 68 m from the 12th to the 15th century)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the pillars' number and size; the houses on the cliff; the first tower"
+          ]
+        },
+        {
+          "from": 1480,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "saint-emilion-monolithic-church",
+            "phase": "spire"
+          },
+          "caption": "there's a very tall tower standing on the roof of the hole",
+          "top_m": 68.0,
+          "sources": [
+            "https://www.saint-emilion-tourisme.com/en/ (the church cut from one rock in the early 12th century, 38 m long and 12 m high; the tower of 68 m from the 12th to the 15th century)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the windows; the houses on the cliff"
+          ]
+        },
+        {
+          "from": 1994,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "saint-emilion-monolithic-church",
+            "phase": "now"
+          },
+          "caption": "iron belts round the pillars, because the tower's rather heavy",
+          "top_m": 68.0,
+          "sources": [
+            "https://www.saint-emilion-tourisme.com/en/ (the church cut from one rock in the early 12th century, 38 m long and 12 m high; the tower of 68 m from the 12th to the 15th century)",
+            "https://whc.unesco.org/en/list/932",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year of the belts; their number; the red sunshades"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "negresco-nice",
+      "outside_city": true,
+      "rank": 1676,
+      "group": "negresco-nice",
+      "name": "Hotel Negresco, Nice",
+      "category": "hotels, dining & retail",
+      "anchor": [
+        43.69471,
+        7.258019
+      ],
+      "yaw_deg": 72.5,
+      "footprint": {
+        "rect": [
+          78,
+          86
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 12.6,
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          43.69471,
+          7.258019
+        ],
+        "rect": [
+          86,
+          92
+        ],
+        "yaw_deg": 72.5,
+        "sources": [
+          "Builder's estimate: the hotel's block"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1913,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "negresco-nice",
+            "phase": "built"
+          },
+          "caption": "a hotel with a pink dome like a pudding",
+          "top_m": 42.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hotel_Negresco (by Édouard-Jean Niermans, opened in January 1913; the pink dome)",
+            "https://whc.unesco.org/en/list/1635",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clos-de-vougeot",
+      "outside_city": true,
+      "rank": 1677,
+      "group": "clos-de-vougeot",
+      "name": "Château du Clos de Vougeot",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        47.174802,
+        4.955114
+      ],
+      "yaw_deg": 107.5,
+      "footprint": {
+        "rect": [
+          138,
+          130
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 298,
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          47.174802,
+          4.955114
+        ],
+        "rect": [
+          146,
+          138
+        ],
+        "yaw_deg": 107.5,
+        "sources": [
+          "Builder's estimate: the house and the nearest vines"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1160,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "clos-de-vougeot",
+            "phase": "monks"
+          },
+          "caption": "the monks have a machine for squashing grapes as big as a house. They let the smallest one ride on it",
+          "top_m": 20.0,
+          "sources": [
+            "https://www.closdevougeot.fr/en/history/ (the monks of Cîteaux from 1098; the vat house with four presses and the cellar; the manor of 1551; the Tastevin brotherhood and the repairs after 1944)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the windows' number and shapes; most heights; the rows of vines"
+          ]
+        },
+        {
+          "from": 1551,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "clos-de-vougeot",
+            "phase": "manor"
+          },
+          "caption": "the abbot wanted a proper house, so it's half a farm and half a castle",
+          "top_m": 28.4,
+          "sources": [
+            "https://www.closdevougeot.fr/en/history/ (the monks of Cîteaux from 1098; the vat house with four presses and the cellar; the manor of 1551; the Tastevin brotherhood and the repairs after 1944)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the rows of vines"
+          ]
+        },
+        {
+          "from": 1949,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "clos-de-vougeot",
+            "phase": "now"
+          },
+          "caption": "men in red gowns come here to have dinner and sing",
+          "top_m": 28.4,
+          "sources": [
+            "https://www.closdevougeot.fr/en/history/ (the monks of Cîteaux from 1098; the vat house with four presses and the cellar; the manor of 1551; the Tastevin brotherhood and the repairs after 1944)",
+            "https://whc.unesco.org/en/list/1425",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the year; the flag"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pommery-chalk-cellars",
+      "outside_city": true,
+      "rank": 1678,
+      "group": "pommery-chalk-cellars",
+      "name": "Pommery Chalk Cellars, Reims",
+      "category": "Engineering",
+      "anchor": [
+        49.2436,
+        4.051
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          44,
+          30
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "cut_m": 3,
+        "shoulder_m": 4,
+        "walled": true,
+        "halls_m": 260
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          49.2436,
+          4.051
+        ],
+        "rect": [
+          80,
+          60
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the yard before the stair"
+        ]
+      },
+      "stages": [
+        {
+          "from": 120,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pommery-chalk-cellars",
+            "phase": "quarry"
+          },
+          "caption": "they're digging a pyramid, but downwards, and it's made of nothing",
+          "top_m": 8.0,
+          "sources": [
+            "https://www.showcaves.com/english/fr/subterranea/Pommery.html (18 km of galleries dug from 1868 between 120 Gallo-Roman chalk pits 30 m down; 116 steps)",
+            "https://fr.wikipedia.org/wiki/Pommery (Louise Pommery; the works of 1868 to 1878; Gustave Navlet's carvings in the chalk)",
+            "Builder's estimates: the year; the pits' places and number; the way in by a stair, where the Romans had ropes"
+          ]
+        },
+        {
+          "from": 420,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pommery-chalk-cellars",
+            "phase": "empty"
+          },
+          "caption": "nobody's here. A little bit of day comes in at the top",
+          "top_m": 8.0,
+          "sources": [
+            "https://www.showcaves.com/english/fr/subterranea/Pommery.html (18 km of galleries dug from 1868 between 120 Gallo-Roman chalk pits 30 m down; 116 steps)",
+            "Builder's estimates: the year the digging ended; the lamps, so that you can see"
+          ]
+        },
+        {
+          "from": 1878,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pommery-chalk-cellars",
+            "phase": "cellar"
+          },
+          "caption": "twenty million bottles, all asleep. Don't sneeze",
+          "top_m": 15.4,
+          "sources": [
+            "https://www.showcaves.com/english/fr/subterranea/Pommery.html (18 km of galleries dug from 1868 between 120 Gallo-Roman chalk pits 30 m down; 116 steps)",
+            "https://fr.wikipedia.org/wiki/Pommery (Louise Pommery; the works of 1868 to 1878; Gustave Navlet's carvings in the chalk)",
+            "https://whc.unesco.org/en/list/1465",
+            "Builder's estimates: the pits' places and number; the front's shape; the racks; the two carved figures"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arc-et-senans-saltworks",
+      "outside_city": true,
+      "rank": 1679,
+      "group": "arc-et-senans-saltworks",
+      "name": "Royal Saltworks, Arc-et-Senans",
+      "category": "Engineering",
+      "anchor": [
+        47.032875,
+        5.777804
+      ],
+      "yaw_deg": 65,
+      "footprint": {
+        "rect": [
+          294,
+          192
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 240,
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          47.032875,
+          5.777804
+        ],
+        "rect": [
+          304,
+          202
+        ],
+        "yaw_deg": 65,
+        "sources": [
+          "Builder's estimate: the half circle and its gardens"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1779,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "arc-et-senans-saltworks",
+            "phase": "salt"
+          },
+          "caption": "half a circle of houses, so that the boss can see everybody from the middle",
+          "top_m": 35.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Saltworks_at_Arc-et-Senans (by Claude-Nicolas Ledoux, 1775 to 1779; the salt halls 80 m long, 28 m wide and 20 m high; closed in 1895; the chapel burnt by lightning in 1918; part blown up in 1926; mended from 1930)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the smoke holes; the gardens"
+          ]
+        },
+        {
+          "from": 1926,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "arc-et-senans-saltworks",
+            "phase": "broken"
+          },
+          "caption": "somebody blew it up so that nobody could tell them to look after it",
+          "top_m": 28.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Saltworks_at_Arc-et-Senans (by Claude-Nicolas Ledoux, 1775 to 1779; the salt halls 80 m long, 28 m wide and 20 m high; closed in 1895; the chapel burnt by lightning in 1918; part blown up in 1926; mended from 1930)",
+            "Builder's estimates: which roofs were gone"
+          ]
+        },
+        {
+          "from": 1996,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "arc-et-senans-saltworks",
+            "phase": "now"
+          },
+          "caption": "mended, and no salt. There are gardens where the workers' beans were",
+          "top_m": 28.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Saltworks_at_Arc-et-Senans (by Claude-Nicolas Ledoux, 1775 to 1779; the salt halls 80 m long, 28 m wide and 20 m high; closed in 1895; the chapel burnt by lightning in 1918; part blown up in 1926; mended from 1930)",
+            "https://whc.unesco.org/en/list/203",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the year is the end of the repairs; the gardens"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fonserannes-locks",
+      "outside_city": true,
+      "rank": 1680,
+      "group": "fonserannes-locks",
+      "name": "Fonserannes Locks, Canal du Midi",
+      "category": "canal",
+      "anchor": [
+        43.330685,
+        3.199895
+      ],
+      "yaw_deg": 62.5,
+      "footprint": {
+        "rect": [
+          308,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 15,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          43.330685,
+          3.199895
+        ],
+        "rect": [
+          316,
+          66
+        ],
+        "yaw_deg": 62.5,
+        "sources": [
+          "Builder's estimate: the locks and their banks"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1681,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fonserannes-locks",
+            "phase": "barges"
+          },
+          "caption": "a boat going down stairs! Eight of them, all full of water",
+          "top_m": 30.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fonserannes_Locks (eight oval chambers and nine gates, 1681; a rise of 21.5 m over 300 m)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the gates' shape; the water's height in each; the keeper's house; the trees; the barges"
+          ]
+        },
+        {
+          "from": 1983,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fonserannes-locks",
+            "phase": "now"
+          },
+          "caption": "holiday boats now. It takes them ages and nobody minds",
+          "top_m": 30.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fonserannes_Locks (eight oval chambers and nine gates, 1681; a rise of 21.5 m over 300 m)",
+            "https://whc.unesco.org/en/list/770",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the gates' shape; the boats; the water slope beside the locks, left out"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "neuf-brisach",
+      "outside_city": true,
+      "rank": 1681,
+      "group": "neuf-brisach",
+      "name": "Neuf-Brisach",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        48.01777,
+        7.528333
+      ],
+      "yaw_deg": 84.5,
+      "footprint": {
+        "rect": [
+          1182,
+          1182
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 196.2,
+        "shoulder_m": 40
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          48.01777,
+          7.528333
+        ],
+        "rect": [
+          1190,
+          1190
+        ],
+        "yaw_deg": 84.5,
+        "sources": [
+          "Builder's estimate: the town and its outer works"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1702,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "neuf-brisach",
+            "phase": "built"
+          },
+          "caption": "a town with eight corners and spikes all round it, like a snowflake",
+          "top_m": 15.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Neuf-Brisach (begun in 1698 to Vauban's plans, after the peace of 1697; eight sides; a square of four blocks in the middle; shelled from 2 to 10 November 1870)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the year; the ramparts' heights; the outer works are simpler than the real ones"
+          ]
+        },
+        {
+          "from": 1777,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "neuf-brisach",
+            "phase": "church"
+          },
+          "caption": "now there's a church, and you can see it over the walls",
+          "top_m": 34.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Neuf-Brisach (begun in 1698 to Vauban's plans, after the peace of 1697; eight sides; a square of four blocks in the middle; shelled from 2 to 10 November 1870)",
+            "https://whc.unesco.org/en/list/1283",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the year of the church; the harm done in 1870 and 1945, left out"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "queribus-castle",
+      "outside_city": true,
+      "rank": 1682,
+      "group": "queribus-castle",
+      "name": "Quéribus Castle",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        42.8368,
+        2.621482
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          108,
+          54
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 640,
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          42.8368,
+          2.621482
+        ],
+        "rect": [
+          124,
+          76
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the crag"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1280,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "queribus-castle",
+            "phase": "royal"
+          },
+          "caption": "a castle on a tooth. Go in at the top, there's a stone palm tree holding up the roof",
+          "top_m": 40.6,
+          "sources": [
+            "https://www.cucugnan.fr/?p=5493 (named in a will of 1020; on France's frontier from 1258, and built again by the kings in the late 13th and the 14th century; of no more use after the peace of 1659)",
+            "https://en.wikipedia.org/wiki/Ch%C3%A2teau_de_Qu%C3%A9ribus (728 m up; given up in 1255; mended from 1951 and from 1998 to 2002)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the walls' heights; the roofs; the way in, wider than the real one"
+          ]
+        },
+        {
+          "from": 1659,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "queribus-castle",
+            "phase": "ruin"
+          },
+          "caption": "the frontier moved, so everybody went home and left the door open",
+          "top_m": 36.0,
+          "sources": [
+            "https://www.cucugnan.fr/?p=5493 (named in a will of 1020; on France's frontier from 1258, and built again by the kings in the late 13th and the 14th century; of no more use after the peace of 1659)",
+            "Builder's estimates: how much had fallen"
+          ]
+        },
+        {
+          "from": 2002,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "queribus-castle",
+            "phase": "restored"
+          },
+          "caption": "mended. It's always windy. I had to hold on",
+          "top_m": 40.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ch%C3%A2teau_de_Qu%C3%A9ribus (728 m up; given up in 1255; mended from 1951 and from 1998 to 2002)",
+            "https://whc.unesco.org/en/list/1755",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the walls' heights; the roofs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arromanches-mulberry",
+      "outside_city": true,
+      "rank": 1683,
+      "group": "arromanches-mulberry",
+      "name": "Mulberry Harbour, Arromanches",
+      "category": "harbours & waterfronts",
+      "anchor": [
+        49.354646,
+        -0.617204
+      ],
+      "yaw_deg": 298,
+      "footprint": {
+        "rect": [
+          446,
+          722
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          49.354646,
+          -0.617204
+        ],
+        "rect": [
+          460,
+          740
+        ],
+        "yaw_deg": 298,
+        "sources": [
+          "Builder's estimate: the boxes and the road"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1944,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "arromanches-mulberry",
+            "phase": "harbour"
+          },
+          "caption": "they brought a whole harbour with them across the sea, in pieces. It took ten days",
+          "top_m": 64.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mulberry_harbours (Mulberry B at Arromanches, June 1944 to March 1945; hollow boxes of concrete, pier heads on legs, roads on floats)",
+            "https://www.cheminsdememoire.gouv.fr/en/arromanches-harbour (146 boxes sunk in under ten days; two and a half million men could be landed in 100 days)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the number of boxes drawn, a small part of the real row; the ships; the balloons; the length of the road"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "arromanches-mulberry",
+            "phase": "now"
+          },
+          "caption": "a few big boxes are still standing out there with their feet in the water",
+          "top_m": 7.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mulberry_harbours (Mulberry B at Arromanches, June 1944 to March 1945; hollow boxes of concrete, pier heads on legs, roads on floats)",
+            "https://whc.unesco.org/en/list/1581",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how each box leans and what has broken off"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thiepval-memorial",
+      "outside_city": true,
+      "rank": 1684,
+      "group": "thiepval-memorial",
+      "name": "Thiepval Memorial",
+      "category": "monuments & memorials",
+      "anchor": [
+        50.050554,
+        2.685674
+      ],
+      "yaw_deg": 187,
+      "footprint": {
+        "rect": [
+          126,
+          190
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 120.5,
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          50.050554,
+          2.685674
+        ],
+        "rect": [
+          140,
+          200
+        ],
+        "yaw_deg": 187,
+        "sources": [
+          "Builder's estimate: the memorial's lawn"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1932,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "thiepval-memorial",
+            "phase": "now"
+          },
+          "caption": "72,000 names of soldiers nobody could find. I read as many as I could",
+          "top_m": 49.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Thiepval_Memorial (by Edwin Lutyens, 1928 to 1932; 43 m over a platform of 6.1 m; 16 piers; more than 72,000 names; 300 British and 300 French graves)",
+            "https://whc.unesco.org/en/list/1567",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the smaller arches' sizes; the wreaths; the steps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cordouan-lighthouse",
+      "outside_city": true,
+      "rank": 1685,
+      "group": "cordouan-lighthouse",
+      "name": "Cordouan Lighthouse",
+      "category": "lighthouses",
+      "anchor": [
+        45.586318,
+        -1.173326
+      ],
+      "yaw_deg": 62,
+      "footprint": {
+        "rect": [
+          94,
+          94
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          45.586318,
+          -1.173326
+        ],
+        "rect": [
+          104,
+          104
+        ],
+        "yaw_deg": 62,
+        "sources": [
+          "Builder's estimate: the rock"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1611,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cordouan-lighthouse",
+            "phase": "king"
+          },
+          "caption": "a lighthouse with a bedroom for the king. He never came",
+          "top_m": 49.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cordouan_Lighthouse (by Louis de Foix, 1584 to 1611; raised by Joseph Teulère in 1782 to 1789; 67.5 m)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the old top's shape and height; the rock; the pillars' number"
+          ]
+        },
+        {
+          "from": 1789,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cordouan-lighthouse",
+            "phase": "now"
+          },
+          "caption": "they took its hat off and made it much taller. It's the best place to be when the tide comes in",
+          "top_m": 67.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cordouan_Lighthouse (by Louis de Foix, 1584 to 1611; raised by Joseph Teulère in 1782 to 1789; 67.5 m)",
+            "https://whc.unesco.org/en/list/1625",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows; the rock; the pillars' number"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "loos-slag-heaps",
+      "outside_city": true,
+      "rank": 1686,
+      "group": "loos-slag-heaps",
+      "name": "Slag Heaps of Loos-en-Gohelle",
+      "category": "Engineering",
+      "anchor": [
+        50.444416,
+        2.780379
+      ],
+      "yaw_deg": 50.8,
+      "footprint": {
+        "rect": [
+          960,
+          1010
+        ],
+        "clear_m": [
+          960,
+          1010
+        ],
+        "spots_m": [
+          [
+            -198.5,
+            0,
+            262
+          ],
+          [
+            198.5,
+            0,
+            262
+          ],
+          [
+            387,
+            460,
+            48
+          ],
+          [
+            330,
+            440,
+            60
+          ],
+          [
+            292,
+            458,
+            45
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 56.5,
+        "shoulder_m": 40
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          50.444416,
+          2.780379
+        ],
+        "rect": [
+          960,
+          1010
+        ],
+        "yaw_deg": 50.8,
+        "sources": [
+          "Builder's estimate: the heaps and the pit"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1894,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "loos-slag-heaps",
+            "phase": "sunk"
+          },
+          "caption": "a deep hole, and a wheel that lets people down it on a rope",
+          "top_m": 39.4,
+          "sources": [
+            "https://tourisme-lens.fr/content/uploads/2020/08/FOCUS11.19-WEB-20220615.pdf (pit 11 from 1891 and at work from 1894; wrecked in the war; the steel frame of 45 m by 1925; the concrete tower of 66 m, 1958 to 1960; heaps 74 and 74a from 1960, now 186 m above the sea; closed on 31 January 1986)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the first frame's height; the sheds; the chimneys"
+          ]
+        },
+        {
+          "from": 1917,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "loos-slag-heaps",
+            "phase": "shelled"
+          },
+          "caption": "there was a battle here for three years. Even the holes have holes",
+          "top_m": 6.4,
+          "sources": [
+            "https://tourisme-lens.fr/content/uploads/2020/08/FOCUS11.19-WEB-20220615.pdf (pit 11 from 1891 and at work from 1894; wrecked in the war; the steel frame of 45 m by 1925; the concrete tower of 66 m, 1958 to 1960; heaps 74 and 74a from 1960, now 186 m above the sea; closed on 31 January 1986)",
+            "Builder's estimates: what was left standing"
+          ]
+        },
+        {
+          "from": 1925,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "loos-slag-heaps",
+            "phase": "steel"
+          },
+          "caption": "new wheels, up on long steel legs",
+          "top_m": 45.3,
+          "sources": [
+            "https://tourisme-lens.fr/content/uploads/2020/08/FOCUS11.19-WEB-20220615.pdf (pit 11 from 1891 and at work from 1894; wrecked in the war; the steel frame of 45 m by 1925; the concrete tower of 66 m, 1958 to 1960; heaps 74 and 74a from 1960, now 186 m above the sea; closed on 31 January 1986)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the sheds; the chimneys"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "loos-slag-heaps",
+            "phase": "tip"
+          },
+          "caption": "a new tower, and two black hills that grow every day. They're made of what isn't coal",
+          "top_m": 93.1,
+          "sources": [
+            "https://tourisme-lens.fr/content/uploads/2020/08/FOCUS11.19-WEB-20220615.pdf (pit 11 from 1891 and at work from 1894; wrecked in the war; the steel frame of 45 m by 1925; the concrete tower of 66 m, 1958 to 1960; heaps 74 and 74a from 1960, now 186 m above the sea; closed on 31 January 1986)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how high the hills stood by then: the game draws them two thirds done; the track up each"
+          ]
+        },
+        {
+          "from": 1986,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "loos-slag-heaps",
+            "phase": "closed"
+          },
+          "caption": "the pit's shut and birch trees are climbing the black hills. The hills are still warm inside",
+          "top_m": 141.0,
+          "sources": [
+            "https://tourisme-lens.fr/content/uploads/2020/08/FOCUS11.19-WEB-20220615.pdf (pit 11 from 1891 and at work from 1894; wrecked in the war; the steel frame of 45 m by 1925; the concrete tower of 66 m, 1958 to 1960; heaps 74 and 74a from 1960, now 186 m above the sea; closed on 31 January 1986)",
+            "https://whc.unesco.org/en/list/1360",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the trees; the third, flat heap, left out"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "la-couvertoirade",
+      "outside_city": true,
+      "rank": 1687,
+      "group": "la-couvertoirade",
+      "name": "La Couvertoirade",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        43.912348,
+        3.317049
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          152,
+          130
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 794,
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          43.912348,
+          3.317049
+        ],
+        "rect": [
+          160,
+          140
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the walled village"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "la-couvertoirade",
+            "phase": "castle"
+          },
+          "caption": "some knights live here with a lot of sheep",
+          "top_m": 24.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/La_Couvertoirade (the Templars' castle of the 12th and 13th centuries, which lost its two upper floors; the wall of the Knights of St John, 1439 to 1450)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the castle's height; which houses stood; the church"
+          ]
+        },
+        {
+          "from": 1439,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "la-couvertoirade",
+            "phase": "walled"
+          },
+          "caption": "a wall all the way round, to keep the sheep in or the English out",
+          "top_m": 24.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/La_Couvertoirade (the Templars' castle of the 12th and 13th centuries, which lost its two upper floors; the wall of the Knights of St John, 1439 to 1450)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the walls', towers' and houses' heights"
+          ]
+        },
+        {
+          "from": 1880,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "la-couvertoirade",
+            "phase": "now"
+          },
+          "caption": "the castle lost its top, and most of the people went to live somewhere with a river",
+          "top_m": 19.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/La_Couvertoirade (the Templars' castle of the 12th and 13th centuries, which lost its two upper floors; the wall of the Knights of St John, 1439 to 1450)",
+            "https://whc.unesco.org/en/list/1153",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year the castle lost its floors; the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chauvet-cave",
+      "outside_city": true,
+      "rank": 1688,
+      "group": "chauvet-cave",
+      "name": "Chauvet Cave",
+      "category": "rock art",
+      "anchor": [
+        44.388113,
+        4.416073
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          90,
+          88
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 193,
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          44.388113,
+          4.416073
+        ],
+        "rect": [
+          100,
+          100
+        ],
+        "yaw_deg": 180,
+        "sources": [
+          "Builder's estimate: the cliff over the cave"
+        ]
+      },
+      "stages": [
+        {
+          "from": -23974,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chauvet-cave",
+            "phase": "painted"
+          },
+          "caption": "there are lions in here! They're all looking at something tasty. They're only drawings. I checked",
+          "top_m": 24.0,
+          "sources": [
+            "https://worldhistory.org/Chauvet_Cave (the horses' panel; 16 lions after 7 bison; 17 rhinos; hands and dots of red; the bear's skull on a stone; found on 18 December 1994)",
+            "https://whc.unesco.org/en/list/1426",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the figures' places, which are nearer together than the real ones; the cave's shape; the year is the oldest that the game knows, and the paintings are some 8,000 years older"
+          ]
+        },
+        {
+          "from": -19500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chauvet-cave",
+            "phase": "sealed"
+          },
+          "caption": "half the cliff fell down in front of the door. A fly can still squeeze in",
+          "top_m": 24.0,
+          "sources": [
+            "https://worldhistory.org/Chauvet_Cave (the horses' panel; 16 lions after 7 bison; 17 rhinos; hands and dots of red; the bear's skull on a stone; found on 18 December 1994)",
+            "Builder's estimates: the year; the gap over the rocks: the real cave was shut fast"
+          ]
+        },
+        {
+          "from": 1994,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chauvet-cave",
+            "phase": "found"
+          },
+          "caption": "somebody felt a little wind coming out of the rocks, and dug",
+          "top_m": 24.0,
+          "sources": [
+            "https://worldhistory.org/Chauvet_Cave (the horses' panel; 16 lions after 7 bison; 17 rhinos; hands and dots of red; the bear's skull on a stone; found on 18 December 1994)",
+            "https://whc.unesco.org/en/list/1426",
+            "Builder's estimates: the walk of steel; people can't go in, but there's a copy near by"
+          ]
+        }
+      ]
     }
   ]
 }

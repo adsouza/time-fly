@@ -237,6 +237,7 @@ mod tests {
                 "turda-salt-mine",
                 "hallstatt-salt-mine",
                 "iwami-ryugenji-mabu",
+                "pommery-chalk-cellars",
                 "gonabad-qanat",
                 "old-timers-mine",
                 "st-elijah-coober-pedy"

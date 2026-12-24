@@ -342,8 +342,9 @@ pub const METRO_FROM: f64 = 56.0;
 /// town or town where the rule says so. The smallest containing region with a rule for the
 /// age and tier wins, and the first such rule in the table, latest first:
 ///
-/// - **Metro** towns from 1970: towers at the centre, blocks of flats round them, suburbs at
-///   the edge, wherever towns were modern by then.
+/// - **Metro** towns from 1970: low blocks of shops and flats at the centre, suburbs round
+///   them, wherever towns were modern by then; a recorded city's towers are its own
+///   ([`super::city`]).
 /// - **Modern** towns of dense blocks: Europe and the North American east and river valleys from
 ///   1850 (brick row houses filled Boston, New York, Philadelphia, Baltimore and the river
 ///   towns by then; Jackson 1985), the North American West, Australia and New Zealand from

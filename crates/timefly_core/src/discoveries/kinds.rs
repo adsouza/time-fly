@@ -265,7 +265,7 @@ const CANYONS: [(&str, &str); 14] = [
 
 /// The boxes of [`fine_relief`] that sharpen a mountain, a bay, a city's valley or the hills round a
 /// town, no canyon to count.
-const NOT_CANYONS: [&str; 21] = [
+const NOT_CANYONS: [&str; 23] = [
     "mount-olympus",
     "la-paz-rim",
     "bay-of-kotor",
@@ -287,6 +287,8 @@ const NOT_CANYONS: [&str; 21] = [
     "port-louis",
     "moroni",
     "meintjieskop",
+    "fonserannes",
+    "queribus",
 ];
 
 /// `family/variant`, the variant in lower case.

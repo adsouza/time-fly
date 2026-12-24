@@ -6,6 +6,7 @@ use bevy::prelude::*;
 use timefly_core::landmarks::wrecks::State;
 
 use super::hulk::{Hulk, Lines, Stuff, about, chance, mound};
+use super::stow::{Stow, tries};
 
 /// The usual painting: red under the waterline, `above` over it.
 fn painted(waterline: f32, above: Stuff) -> impl Fn(f32) -> Stuff {
@@ -980,22 +981,24 @@ pub fn coolidge(_: State) -> Hulk {
         3.8,
     );
     // The army's jeeps, lorries and guns, tipped down through the holds.
+    // She lies on her port side, so they are heaped toward -z.
     let truck = lorry(5.8, false);
+    let mut stow = Stow::default();
     for (k, hold) in holds.iter().take(3).enumerate() {
         for j in 0..5 {
-            let s = 40 * k + 7 * j;
-            let at = Vec3::new(
-                hold[0] + about(s, 6.0),
-                4.0 + 1.6 * j as f32,
-                -8.0 + about(s + 2, 1.4),
-            );
-            let turn = Quat::from_euler(
-                EulerRot::YXZ,
-                6.0 * chance(s + 3),
-                about(s + 4, 1.4),
-                about(s + 5, 0.6),
-            );
-            set(&mut h, &truck, at, turn);
+            let spots = tries(40 * k + 7 * j).map(|s| {
+                let at = Vec3::new(hold[0] + about(s, 6.0), 7.2 + about(s + 1, 3.2), -8.0);
+                let turn = Quat::from_euler(
+                    EulerRot::YXZ,
+                    6.0 * chance(s + 3),
+                    about(s + 4, 1.4),
+                    about(s + 5, 0.6),
+                );
+                (at, turn)
+            });
+            if let Some((at, turn)) = stow.find(&h, truck.span(), (Vec3::Z, 9.0), spots) {
+                set(&mut h, &truck, at, turn);
+            }
         }
     }
     for z in [-4.0, 4.0] {
@@ -1163,22 +1166,29 @@ pub fn zenobia(_: State) -> Hulk {
             Quat::from_rotation_y(PI * (k % 2) as f32),
         );
     }
+    let mut stow = Stow::default();
     for k in 0..15 {
-        let s = 60 + 9 * k;
-        // Wheels up, down or sideways.
-        let turn = Quat::from_rotation_x(FRAC_PI_2)
-            * Quat::from_rotation_y(6.2 * chance(s + 2))
-            * Quat::from_rotation_x(FRAC_PI_2 * (4.0 * chance(s + 3)).floor() + about(s + 4, 0.2));
-        let lowest = truck
-            .points()
-            .map(|p| (turn * p).z)
-            .fold(f32::INFINITY, f32::min);
-        let at = Vec3::new(
-            20.0 - 6.4 * k as f32,
-            deck + 5.0 + 9.0 * chance(s),
-            -0.5 * lines.beam + 0.6 - lowest,
-        );
-        set(&mut h, &truck, at, turn);
+        let spots = tries(60 + 9 * k).map(|s| {
+            // Wheels up, down or sideways.
+            let turn = Quat::from_rotation_x(FRAC_PI_2)
+                * Quat::from_rotation_y(6.2 * chance(s + 2))
+                * Quat::from_rotation_x(
+                    FRAC_PI_2 * (4.0 * chance(s + 3)).floor() + about(s + 4, 0.2),
+                );
+            let lowest = truck
+                .points()
+                .map(|p| (turn * p).z)
+                .fold(f32::INFINITY, f32::min);
+            let at = Vec3::new(
+                20.0 - 6.4 * k as f32 + about(s + 5, 3.0),
+                deck + 5.0 + 9.0 * chance(s),
+                -0.5 * lines.beam + 0.6 - lowest,
+            );
+            (at, turn)
+        });
+        if let Some((at, turn)) = stow.find(&h, truck.span(), (Vec3::Z, 2.5), spots) {
+            set(&mut h, &truck, at, turn);
+        }
     }
     h
 }
