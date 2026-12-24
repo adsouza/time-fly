@@ -62,7 +62,8 @@ pub fn browser_check(answer: BrowserAnswer) -> GpuCheck {
     }
 }
 
-/// The HTML message shown instead of the game: the page found neither WebGPU nor WebGL2.
+/// The HTML message shown instead of the game when the build the page chose, or was told to, can't
+/// draw. With neither WebGPU nor WebGL2, the page says the same itself and loads no build.
 pub fn web_message(check: &GpuCheck) -> String {
     let why = match check {
         GpuCheck::NoAdapter { .. } => {
@@ -73,10 +74,7 @@ pub fn web_message(check: &GpuCheck) -> String {
             "This browser offers neither, or they are turned off."
         }
     };
-    format!(
-        "Time Fly needs a browser with WebGPU or WebGL 2 (e.g. a recent Chrome, Edge, Firefox or \
-         Safari). {why}"
-    )
+    format!("Hardware graphics acceleration (WebGPU or WebGL 2) required. {why}")
 }
 
 /// The native dialog text; `log` is the session log's location, home directory as `~`.
@@ -270,7 +268,7 @@ mod tests {
     }
 
     #[test]
-    fn the_web_message_asks_for_a_browser_with_graphics() {
+    fn the_web_message_asks_for_hardware_graphics() {
         for check in [
             GpuCheck::NoApi,
             GpuCheck::NoAdapter {
@@ -279,10 +277,7 @@ mod tests {
         ] {
             let text = web_message(&check);
             assert!(
-                text.starts_with(
-                    "Time Fly needs a browser with WebGPU or WebGL 2 (e.g. a recent Chrome, Edge, \
-                     Firefox or Safari)."
-                ),
+                text.starts_with("Hardware graphics acceleration (WebGPU or WebGL 2) required."),
                 "{text}"
             );
         }

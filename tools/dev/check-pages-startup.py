@@ -106,6 +106,29 @@ async def check_failed_start(browser, url):
     await page.close()
 
 
+async def check_no_graphics(browser, url):
+    """A browser with neither API is told so, and downloads no build."""
+    page = await browser.new_page()
+    await page.add_init_script("""
+        Object.defineProperty(Navigator.prototype, "gpu", { value: undefined });
+        const getContext = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
+            return kind === "webgl2" ? null : getContext.call(this, kind, ...rest);
+        };
+    """)
+    asked = []
+    page.on("request", lambda request: asked.append(request.url))
+    await page.goto(url, wait_until="domcontentloaded")
+    await expect(page.get_by_role("status")).to_have_text(
+        "Hardware graphics acceleration (WebGPU or WebGL 2) required."
+    )
+    await expect(page.locator("#startup progress")).to_have_count(0)
+    await expect(page.locator("#startup-gpu")).to_be_visible()
+    builds = [u for u in asked if BINDINGS.search(u) or WEBGL_BINDINGS.search(u)]
+    assert not builds, builds
+    await page.close()
+
+
 async def wait_for_globe(page):
     # A constrained adapter may stop during terrain warm-up. A previous first-frame
     # record alone cannot distinguish a playable globe from a subsequent GPU failure.
@@ -132,15 +155,24 @@ async def check_webgl(browser, url):
         "Object.defineProperty(Navigator.prototype, 'gpu', { value: undefined })"
     )
     errors = []
+    console = []
+
+    def heard(message):
+        console.append(message.text)
+        # The game's own log lines all come through console.log, its errors included.
+        if message.type == "error" or message.text.startswith("%cERROR"):
+            errors.append(message.text)
+
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.on(
-        "console",
-        lambda message: errors.append(message.text) if message.type == "error" else None,
-    )
+    page.on("console", heard)
     async with page.expect_response(WEBGL_BINDINGS) as bindings:
         await page.goto(url, wait_until="commit")
     assert (await bindings.value).ok
-    await wait_for_globe(page)
+    try:
+        await wait_for_globe(page)
+    except PlaywrightTimeoutError:
+        print("No WebGL 2 globe in time. The page's console:", *console, sep="\n")
+        raise
     await expect(page.locator("#startup")).to_have_count(0)
     await expect(page.locator("canvas").first).to_be_visible()
     await expect(page.get_by_text(re.compile(r"^Time Fly stopped"))).to_have_count(0)
@@ -169,6 +201,7 @@ async def check(url, software):
         await check_error(probe, "Time Fly diagnostics probe")
         await probe.close()
         await check_failed_start(browser, url)
+        await check_no_graphics(browser, url)
 
         page = await browser.new_page(viewport={"width": 800, "height": 600})
         # Chrome accepts texture and sampler lets. Exercise the fallback and

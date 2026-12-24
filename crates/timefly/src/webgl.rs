@@ -37,20 +37,25 @@ fn tell_arrays_from_cubes(mut images: ResMut<ExtractedAssets<GpuImage>>) {
     }
 }
 
-/// Gives a square array of 6 layers, or 12, 18..., one more. wgpu takes such an image for a cube, or
-/// an array of cubes, which WebGL2 doesn't have.
+/// Gives an array one more layer where wgpu wouldn't take it for an array: it goes by the layers
+/// alone, and takes one for a plain image, and 6, 12, 18... square ones for a cube or an array of
+/// cubes, which WebGL2 doesn't have.
 fn pad_array(image: &mut Image) {
     let size = &mut image.texture_descriptor.size;
     let layers = size.depth_or_array_layers;
-    let cube = image
+    let view = image
         .texture_view_descriptor
         .as_ref()
-        .is_some_and(|view| view.dimension == Some(TextureViewDimension::Cube));
-    if cube
-        || image.texture_descriptor.dimension != TextureDimension::D2
-        || size.width != size.height
-        || !layers.is_multiple_of(6)
-    {
+        .and_then(|view| view.dimension);
+    let mistaken = match layers {
+        1 => view == Some(TextureViewDimension::D2Array),
+        _ => {
+            size.width == size.height
+                && layers.is_multiple_of(6)
+                && view != Some(TextureViewDimension::Cube)
+        }
+    };
+    if !mistaken || image.texture_descriptor.dimension != TextureDimension::D2 {
         return;
     }
     size.depth_or_array_layers += 1;
@@ -116,7 +121,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn an_array_that_could_be_cubes_gets_a_layer_more() {
+    fn an_array_wgpu_would_mistake_gets_a_layer_more() {
         let image = |side: [u32; 2], layers: u32| {
             Image::new_fill(
                 Extent3d {
@@ -142,12 +147,17 @@ mod tests {
         assert_eq!(padded(image([4, 4], 5)), 5);
         assert_eq!(padded(image([4, 4], 1)), 1);
         assert_eq!(padded(image([4, 2], 6)), 6);
-        let mut cube = image([4, 4], 6);
-        cube.texture_view_descriptor = Some(TextureViewDescriptor {
-            dimension: Some(TextureViewDimension::Cube),
-            ..default()
-        });
+        let seen_as = |mut image: Image, dimension| {
+            image.texture_view_descriptor = Some(TextureViewDescriptor {
+                dimension: Some(dimension),
+                ..default()
+            });
+            image
+        };
+        let cube = seen_as(image([4, 4], 6), TextureViewDimension::Cube);
         assert_eq!(padded(cube), 6);
+        let array = seen_as(image([4, 2], 1), TextureViewDimension::D2Array);
+        assert_eq!(padded(array), 2);
     }
 
     #[test]

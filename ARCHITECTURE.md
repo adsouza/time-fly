@@ -1092,12 +1092,15 @@ The same code builds for both targets. The main differences are:
 - **Two graphics backends.** Bevy has room for one in a build, so the workflow builds the game
   twice: `timefly` with the `webgpu` feature (the default) and `timefly_webgl` with `webgl` in its
   place. The page asks for a WebGPU adapter and loads the one that fits; `?graphics=webgl` (or
-  `webgpu`) asks for one by name. WebGL2 has no storage buffers, so under `webgl` `gpu_table`
-  keeps each one's bytes in a texture and gives the shaders the `TABLE_TEXTURES` def, under which
-  they read it there. It also promises only 16 textures to a pipeline (the ground, the globe and
-  the scatter use all of them, so a new one there needs a place), one sampler to a texture, one
-  shadow cascade and one sun, no sample masks or depth prepass, and levels of detail that change
-  at once, not in a crossfade (`webgl`).
+  `webgpu`) asks for one by name. A browser with neither gets a message and no build. WebGL2 has
+  no storage buffers, so under `webgl` `gpu_table` keeps each one's bytes in a texture and gives
+  the shaders the `TABLE_TEXTURES` def, under which they read it there. It also promises only 16
+  textures to a pipeline (the ground, the globe and the scatter use all of them, so a new one
+  there needs a place), one sampler to a texture, one shadow cascade and one sun, no sample masks
+  or depth prepass, and levels of detail that change at once, not in a crossfade (`webgl`). Where
+  WebGL2 runs without a graphics card, as in the Pages check, the driver builds a shader's machine
+  code at its first draw, so `warmup` makes the region's pipelines there but draws nothing with
+  them.
 - **Survey streaming.** The game uses local indexes to choose packs by location and date.
   For WebGPU, `lib.rs` registers three Bevy asset sources. `modern://`, `osm://` and `ohm://`
   resolve to the corresponding [pinned commits](data/README.md#survey-storage) on
