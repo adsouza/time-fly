@@ -326,6 +326,7 @@ fn shuttle_pavilion(s: &mut Site) {
                 at: Vec3::new(x, ridge - 2., axis),
                 reach_m: 16.,
                 room: crate::models::Collider {
+                    shell: None,
                     yaw: 0.,
                     centre: Vec3::new((x0 + x1) / 2., (FLIGHT_DECK + ridge) / 2., axis),
                     half: Vec3::new((x1 - x0) / 2. - 0.3, (ridge - FLIGHT_DECK) / 2., half - 0.3),
