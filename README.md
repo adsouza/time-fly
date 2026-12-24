@@ -4,13 +4,37 @@
 
 Explore the last 540 million years of Earth's history as a dragonfly flying over an interactive 3D globe. Move the time slider to watch continents drift, coastlines shift, and ice sheets retreat, and descend from the globe into a region to fly low over its terrain.
 
-[Play Time Fly in a WebGPU browser](https://adsouza.github.io/time-fly/).
+[Play Time Fly in a WebGPU browser](https://adsouza.github.io/time-fly/), or [download it for a Mac](#download-for-mac).
 
 Over the last 12,000 years the world has people in it. Between the standard snapshots, `[` and `]` also stop at cultural moments, and a caption in the lower third names the culture that lived below you at that date (or, in deep time, the geologic epoch, such as the Late Cretaceous). Fly low in a region to see farmland laid out where people farmed, villages and towns built in the style and materials of their culture, and boats of their era sailing its rivers, lakes and coasts or moored at its harbours. The settlements, crops and craft follow cited sources: HYDE 3.3 for land use and population, and the archaeological record for sites, buildings and vessels.
 
 The land is alive too. Animals of the age roam the region, from dinosaurs and Ice Age mammals to today's herds, perched birds, penguins and whales, and farms keep crops and livestock of their place and time. Volcanoes rise, smoke and glow at the dates they were active, sea stacks, arches and karst towers stand along coasts and in limestone country, and twentieth-century airfields fly the aircraft of their day. Famous landmarks, such as the pyramids of Giza, the Great Wall and Stonehenge, stand in the stage they were in at each date.
 
 When flying high over a region, look for small coloured dots and dashes. Descend toward one to spot rare wildlife, from Galápagos iguanas and African rhinos to woolly rhinos and dinosaurs. The marks fade as the animals come into view.
+
+## Download for Mac
+
+On a Mac with Apple silicon (M1 or later) and macOS 13 or later, paste this into Terminal. It downloads the game, checks that the file arrived whole and unpacks it into `time-fly-mac` in your home folder.
+
+```zsh
+(
+  cd ~ &&
+  url=https://github.com/adsouza/time-fly/releases/download/mac/time-fly-mac.tar.xz &&
+  curl -fL --fail-early -O $url -O $url.sha256 &&
+  shasum -a 256 -c time-fly-mac.tar.xz.sha256 &&
+  rm -rf time-fly-mac &&
+  tar -xf time-fly-mac.tar.xz &&
+  rm time-fly-mac.tar.xz time-fly-mac.tar.xz.sha256
+)
+```
+
+Then start the game:
+
+```sh
+~/time-fly-mac/time-fly
+```
+
+To update, paste the first command again. Your settings and saved flight are kept elsewhere, so they stay. Get the game this way rather than from the release page: the program isn't notarized by Apple, so macOS blocks a copy that a browser downloaded. Like the slim Linux packages [below](#desktop-data-and-desktop-packages), it downloads the world tables (about 111 MB) at first launch, and more as you explore.
 
 ## Keyboard and mouse controls
 
@@ -70,16 +94,18 @@ The first launch writes it with the defaults. Set `"controls"` to `"minecraft"` 
 - Drag with two fingers to fly sideways, climb (drag up), or descend (drag down). Descend from the globe to enter a region, or climb from a region to return to the globe.
 - Double-tap (or double-click) the globe or terrain within the current region to fly toward that spot fast. A touch, click or key press takes over.
 
-## Desktop data and Linux packages
+## Desktop data and desktop packages
 
 The Linux packaging workflow produces the slim Debian package and Flatpak by default, and builds the full offline packages only when dispatched with the `full` input.
 
 - **Full** (opt-in via the `full` workflow input) includes the world tables, regional terrain, railways and all survey packs. Choose this for fully offline play, benchmarks and headless tools.
 - **Slim** (`~slim` in the Debian filename or `-slim.flatpak`) omits the world tables, terrain grids, railway tiles, about 756 MB of surveyed buildings and 416 MB of modern streets. Dated OSM and OpenHistoricalMap roads are included. First launch needs internet access for the world tables (about 111 MB, with a small window showing the progress). The game also downloads the terrain overview (about 10 MB) and fetches regional tiles, railways, modern streets and nearby building packs as you explore. Only the slim Flatpak has network permission.
 
+The [Mac download](#download-for-mac) holds the same data as the slim Linux packages. The `mac-package` workflow builds and publishes it, run by hand on `main`. Its `full-opt` input optimizes the game fully, which takes over an hour to build.
+
 The desktop game checks installed files first. Missing world tables come from [the web game](https://tf.adsouza.net/) or, when a table has changed, the matching source revision on `raw.githubusercontent.com`. Every required table must match the build before play starts. The game streams buildings, streets, industry, piers and political boundaries from [Time Fly Data](https://github.com/adsouza/time-fly-data). Modern surveys, dated OpenStreetMap surveys and OpenHistoricalMap surveys each use a separately pinned revision. These requests can reveal which areas you visit.
 
-Verified downloads are kept in the system cache under `time-fly/tables` and `time-fly/tiles` (normally under `~/.cache` on Linux). Set `TIMEFLY_OFFLINE=1` to use only installed and cached data. Without cached data, terrain can be coarser and local railways, buildings, streets, piers or political boundaries can be absent. Clearing the tables cache on a slim install means the next launch needs internet access again.
+Verified downloads are kept in the system cache under `time-fly/tables` and `time-fly/tiles` (normally under `~/.cache` on Linux and `~/Library/Caches` on a Mac). Set `TIMEFLY_OFFLINE=1` to use only installed and cached data. Without cached data, terrain can be coarser and local railways, buildings, streets, piers or political boundaries can be absent. Clearing the tables cache on a slim install means the next launch needs internet access again.
 
 ## Run from source
 
