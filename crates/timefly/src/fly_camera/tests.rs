@@ -3921,6 +3921,25 @@ mod chase {
         assert_eq!(dive_of(&app), Dive::Dry { held_s: 0.0 });
     }
 
+    /// A link shared from under the water opens there, not in the air on the sea floor.
+    #[test]
+    fn a_fly_put_under_the_water_is_a_nymph_there() {
+        use crate::application::placement::FlyPlacements;
+        let mut app = dive_app(&sea(30.0));
+        let mut put = |y: f64, count: u32| {
+            app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(40.0, y, 0.0);
+            app.insert_resource(FlyPlacements::fixture(count));
+            let frames = hold(&mut app, Hold::default(), 1.0);
+            assert!(frames.iter().all(|f| f.0 == frames[0].0));
+            let still = frames.iter().map(|f| (f.2.y - y).abs());
+            (dive_of(&app), still.fold(0.0, f64::max))
+        };
+        let (dive, moved_m) = put(-28.0, 1);
+        assert!(matches!(dive, Dive::Under { .. }) && moved_m < 0.01);
+        assert_eq!(put(50.0, 2).0, Dive::default(), "over the sea");
+        assert_eq!(put(-45.0, 3).0, Dive::default(), "under the bed");
+    }
+
     #[test]
     fn sea_ice_is_told_and_keeps_the_nymph_under() {
         let mut app = dive_app(&sea(30.0));

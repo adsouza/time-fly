@@ -2,10 +2,12 @@
 //! comes within reach of it, as it lies at the region's date, and is solid to swim round, along
 //! and into.
 //!
-//! [`hulk`] is what they are built from, [`steel`] and [`timber`] the ships.
+//! [`hulk`] is what they are built from, [`steel`] and [`timber`] the ships, and [`stow`] keeps their
+//! loose cargo apart.
 
 mod hulk;
 mod steel;
+mod stow;
 mod timber;
 
 use std::collections::{HashMap, HashSet};

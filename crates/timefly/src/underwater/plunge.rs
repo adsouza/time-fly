@@ -1,13 +1,13 @@
 //! Which painted canal the fly in the air is shown it can dive into
 //! ([`timefly_core::flight::plunge`]). `landmarks::eyes` draws the sign, a blue eye over a bouncing
 //! arrow that points down at the water. And the tiny ships that float over the famous wrecks
-//! ([`timefly_core::landmarks::wrecks`]).
+//! ([`timefly_core::landmarks::wrecks`]), and lead the nymph to them under the water.
 
 use bevy::math::{DVec2, DVec3, Vec3Swizzles};
 use bevy::prelude::*;
 
 use timefly_core::flight::plunge::{seek, strength};
-use timefly_core::landmarks::wrecks::{lying, place as wreck_place};
+use timefly_core::landmarks::wrecks::{Wreck, lying, place as wreck_place};
 use timefly_core::region::grid::RegionSpec;
 use timefly_core::terrain::curvature_drop_m;
 use timefly_landmarks::beckon::Sign;
@@ -88,11 +88,46 @@ pub(super) fn show_canal(
 /// Its arrow bounces over a wreck's ship once the fly is within this distance (m).
 const WRECK_ARROW_M: [f32; 2] = [2_500.0, 1_500.0];
 
-/// Floats a ship over each famous wreck of the region, for the fly to see from any height.
+/// Under the water a wreck's ship shows from this far off (m), and from there in clearly.
+const WRECK_CALLS_M: [f32; 2] = [5_000.0, 4_000.0];
+/// It is held out this far (m) before the nymph, or a rise in the bed would hide it.
+const HELD_OUT_M: f64 = 10.0;
+/// It leads to this height (m) over the bed at the wreck.
+const WRECK_MIDST_M: f64 = 4.0;
+/// It goes once the wreck's side can be made out: between these shares of how far one sees.
+const WRECK_SEEN: [f32; 2] = [0.5, 0.8];
+
+/// The sign that leads the nymph at `eye`, who sees `sight_m` in the water, to `wreck`, whose
+/// middle is at `middle`.
+fn lead(wreck: &Wreck, middle: DVec2, eye: DVec3, sight_m: f64) -> Beckon {
+    // To the part of the wreck nearest to the nymph: a ship is far longer than one sees.
+    let half_m = wreck.length_m / 2.0;
+    let along_m = (eye.xz() - middle)
+        .dot(wreck.ahead())
+        .clamp(-half_m, half_m);
+    let at = middle + wreck.ahead() * along_m;
+    let away = DVec3::new(at.x, wreck.bed_m(along_m) + WRECK_MIDST_M, at.y) - eye;
+    let away_m = away.length();
+    let sights = ((away_m - wreck.beam_m / 2.0) / sight_m) as f32;
+    let calls = 1.0 - smoothstep(WRECK_CALLS_M[1], WRECK_CALLS_M[0], away_m as f32);
+    Beckon {
+        at: eye + away.normalize_or_zero() * away_m.min(HELD_OUT_M),
+        shows: calls * smoothstep(WRECK_SEEN[0], WRECK_SEEN[1], sights),
+        arrow: 1.0,
+        sign: Sign::Wreck,
+    }
+}
+
+/// A famous wreck of the region, its middle there and the water's level (m) over it.
+type Float = (&'static Wreck, DVec2, f64);
+
+/// Floats a ship over each famous wreck of the region, for the fly to see from any height. The
+/// nymph is led by it until it sees the wreck (owner's request, 2026-12-24).
 pub(super) fn show_wrecks(
     fly: FlyEye,
+    dive: Option<Res<DiveState>>,
     region: Option<Res<DrawnRegion>>,
-    mut held: Local<Option<(RegionSpec, Vec<DVec3>)>>,
+    mut held: Local<Option<(RegionSpec, Vec<Float>)>>,
     signs: Option<ResMut<WreckBeckons>>,
 ) {
     let Some(mut signs) = signs else {
@@ -110,12 +145,17 @@ pub(super) fn show_wrecks(
         let floats = lying(spec.snapshot).filter_map(|(wreck, _)| {
             let at = wreck_place(wreck, &spec)?;
             let level_m = Waters::new(&region.grid, None, at).column(at)?.level_m;
-            Some(DVec3::new(at.x, level_m, at.y))
+            Some((wreck, at, level_m))
         });
         *held = Some((spec, floats.collect()));
     }
     let floats = held.iter().flat_map(|(_, floats)| floats);
-    let now = floats.map(|&at| {
+    let under = dive.and_then(|d| d.view());
+    let now = floats.map(|&(wreck, middle, level_m)| {
+        if let Some(water) = under {
+            return lead(wreck, middle, spot.pos_m, water.murk.sight_m);
+        }
+        let at = DVec3::new(middle.x, level_m, middle.y);
         let away = at - spot.pos_m;
         let t = away.length() as f32;
         // The Earth curves away under it.
@@ -140,12 +180,15 @@ mod tests {
     use std::time::Duration;
 
     use bevy::time::TimeUpdateStrategy;
-    use timefly_core::flight::dive::Dive;
+    use timefly_core::deep_time::YearsBp;
+    use timefly_core::flight::dive::{Column, Dive, Water};
     use timefly_core::landmarks::canals::{State, for_region, shipped_courses};
+    use timefly_core::landmarks::wrecks::Ship;
     use timefly_core::region::frame::RegionFrame;
     use timefly_core::terrain::LodSettings;
 
     use super::*;
+    use crate::application::dive::WaterHere;
     use crate::application::flight::FlyState;
     use crate::region::ActiveRegion;
     use crate::region::canals::trace_channels;
@@ -250,5 +293,67 @@ mod tests {
         let far = signs(2026, 40_000.0)[0];
         assert_eq!((far.shows, far.arrow), (1.0, 0.0));
         assert!(far.at.y < -100.0, "under the curve of the Earth: {far:?}");
+    }
+
+    #[test]
+    fn under_the_water_the_ship_leads_to_the_wreck_until_it_is_in_sight() {
+        let thistlegorm = lying(YearsBp::of_year(2026))
+            .map(|(wreck, _)| wreck)
+            .find(|w| w.ship == Ship::Thistlegorm)
+            .unwrap();
+        let middle = DVec2::new(100.0, -50.0);
+        let (ahead, sight_m) = (thistlegorm.ahead(), 30.0);
+        let beside = |along_m: f64, off_m: f64| {
+            let at = middle + ahead * along_m + ahead.perp() * off_m;
+            DVec3::new(at.x, thistlegorm.bed_m(0.0) + 6.0, at.y)
+        };
+        let sign = |eye: DVec3| lead(thistlegorm, middle, eye, sight_m);
+        // From far off it stands before the nymph, toward her, and shows in full.
+        let far = beside(0.0, 800.0);
+        let led = sign(far);
+        assert_eq!((led.sign, led.shows, led.arrow), (Sign::Wreck, 1.0, 1.0));
+        assert!((led.at.distance(far) - HELD_OUT_M).abs() < 1e-6);
+        assert!((led.at - far).xz().normalize().dot(-ahead.perp()) > 0.99);
+        assert_eq!(sign(beside(0.0, 35.0)).shows, 1.0, "still in the murk");
+        assert_eq!(sign(beside(0.0, 20.0)).shows, 0.0, "she is in sight");
+        assert_eq!(sign(beside(55.0, 20.0)).shows, 0.0, "and so is her bow");
+        assert_eq!(sign(beside(0.0, 6_000.0)).shows, 0.0, "too far to swim");
+    }
+
+    #[test]
+    fn the_nymph_is_led_where_the_fly_saw_the_ship_float() {
+        let mut grid = region(27.814167, 33.92, 2026, |_, _| -30.0);
+        let sea = std::sync::Arc::get_mut(&mut grid).unwrap();
+        sea.inner.water_level_m_mut().fill(0.0);
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<WreckBeckons>()
+            .insert_resource(DrawnRegion {
+                grid,
+                camera: Entity::PLACEHOLDER,
+                settings: LodSettings::region(),
+                holds_cloud: false,
+            })
+            .insert_resource(FlyState {
+                pos_m: DVec3::new(400.0, -10.0, 0.0),
+                ..FlyState::default()
+            })
+            .add_systems(Update, show_wrecks);
+        let mut sign = |dive: Dive| {
+            let column = Column {
+                bed_m: -30.0,
+                level_m: 0.0,
+            };
+            app.insert_resource(DiveState {
+                dive,
+                water: Some(WaterHere::new(column, Water::Sea, -10.0)),
+                ..default()
+            });
+            app.update();
+            app.world().resource::<WreckBeckons>().0[0]
+        };
+        assert!(sign(Dive::default()).at.xz().length() < 1.0);
+        let led = sign(Dive::Under { held_s: 0.0 });
+        assert!(led.shows == 1.0 && led.at.x < 395.0 && led.at.y < -10.0);
     }
 }
