@@ -37,6 +37,7 @@ use timefly_core::settlement::berths_for;
 use timefly_core::settlement::{Landing, Site};
 use timefly_core::terrain::blended_water;
 
+use super::submarine::is_submarine;
 use super::{BoatPose, ShipAssets, Ships, ShownRoute, dropped, inside, spawn_hull};
 use crate::render_origin::RenderOrigin;
 use crate::scene::RegionCamera;
@@ -103,6 +104,7 @@ pub fn harbour_vessels(shown: &[ShownRoute], at: DVec2, standing: bool) -> Vec<u
         let mut found: Vec<(usize, f64)> = shown
             .iter()
             .filter(|r| river == matches!(vessels[r.vessel].water, Water::River { .. }))
+            .filter(|r| !is_submarine(&vessels[r.vessel].type_id))
             .filter_map(|r| {
                 let d = r
                     .path

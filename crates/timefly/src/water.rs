@@ -72,6 +72,7 @@ use std::sync::Arc;
 use bevy::asset::uuid_handle;
 use bevy::camera::primitives::Aabb;
 use bevy::camera::visibility::{NoAutoAabb, RenderLayers, VisibilitySystems};
+use bevy::math::DVec2;
 use bevy::mesh::MeshTag;
 use bevy::pbr::{ExtendedMaterial, MaterialExtension, MaterialPlugin};
 use bevy::prelude::*;
@@ -580,6 +581,48 @@ pub fn water_waves(wind: Vec2) -> [Vec4; 6] {
             wave(BAND_SPREAD_DEG[j], BAND_WAVELENGTHS_M[j], BAND_PERIODS_S[j])
         }
     })
+}
+
+/// The sea's swell over a region at one moment, for what rides it. `water.wesl`'s vertex stage,
+/// near the eye, where the water's mesh carries every component whole.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Swell {
+    waves: [Vec4; 3],
+    time_s: f32,
+    /// What a camera's height leaves of it (m of each component).
+    amplitude_m: f32,
+}
+
+impl Swell {
+    /// The swell of `grid`'s region at `time_s` (the wrapped clock the shaders have), seen from
+    /// `camera_m` over the sea.
+    pub fn new(grid: &RegionGrid, time_s: f32, camera_m: f32) -> Swell {
+        let wind = wind_axis(&grid.spec.frame()).0.as_vec2();
+        let [a, b, c, ..] = water_waves(wind);
+        let [low, high] = SWELL_FADE_AGL_M;
+        let t = ((camera_m - low) / (high - low)).clamp(0.0, 1.0);
+        Swell {
+            waves: [a, b, c],
+            time_s,
+            amplitude_m: SWELL_AMPLITUDE_M * (1.0 - t * t * (3.0 - 2.0 * t)),
+        }
+    }
+
+    /// How high (m) it raises the surface at region-local `xz`, over a floor `depth_m` down.
+    pub fn height_m(&self, xz: DVec2, depth_m: f32) -> f32 {
+        let [none, full] = SWELL_FADE_DEPTH_M;
+        let t = ((depth_m - none) / (full - none)).clamp(0.0, 1.0);
+        let sum: f32 = self
+            .waves
+            .iter()
+            .map(|w| {
+                let along = xz.dot(w.xy().as_dvec2()) / f64::from(w.z);
+                let turns = (along - along.floor()) as f32 - (self.time_s / w.w).fract();
+                (std::f32::consts::TAU * turns).sin()
+            })
+            .sum();
+        self.amplitude_m * t * t * (3.0 - 2.0 * t) * sum
+    }
 }
 
 /// The water's vertex spacing (m) on a terrain patch of LOD `lod` with morph factor `k`: the
@@ -1294,6 +1337,35 @@ mod tests {
         assert_divides_wrap(FLOW_PERIOD_S);
         // Half a period apart, the second phase loops at the wrap too.
         assert_divides_wrap(FLOW_PERIOD_S / 2.0);
+    }
+
+    #[test]
+    fn what_rides_the_swell_moves_with_its_crests() {
+        let grid = look_grid();
+        let swell = |t: f32| Swell::new(&grid, t, 20.0);
+        let tallest = 3.0 * SWELL_AMPLITUDE_M;
+        let (mut high, mut low) = (0.0f32, 0.0f32);
+        for i in 0..2_000 {
+            let at = DVec2::new(f64::from(i) * 7.3, f64::from(i) * -3.1);
+            let y = swell(5.0).height_m(at, 60.0);
+            assert!(y.abs() <= tallest + 1e-4, "{y}");
+            (high, low) = (high.max(y), low.min(y));
+            // All three come round together at the wrap.
+            let later = swell(crate::art::TIME_WRAP_S + 5.0).height_m(at, 60.0);
+            assert!((later - y).abs() < 2e-2, "{later} {y}");
+            // None over a shoal, nor seen from far above.
+            assert_eq!(swell(5.0).height_m(at, 1.0), 0.0);
+            assert_eq!(Swell::new(&grid, 5.0, 1_500.0).height_m(at, 60.0), 0.0);
+        }
+        assert!(high > 0.7 * tallest && low < -0.7 * tallest, "{low} {high}");
+        // The shader's own phase, by hand at the origin.
+        let waves = water_waves(wind_axis(&grid.spec.frame()).0.as_vec2());
+        let by_hand: f32 = waves[..3]
+            .iter()
+            .map(|w| (-std::f32::consts::TAU * (5.0 / w.w).fract()).sin())
+            .sum();
+        let y = swell(5.0).height_m(DVec2::ZERO, 60.0);
+        assert!((y - SWELL_AMPLITUDE_M * by_hand).abs() < 1e-5);
     }
 
     #[test]
