@@ -1,6 +1,7 @@
 //! What grows on the bed round the nymph, and the dead wood on it, laid in tiles as the nymph
 //! comes near. What grows where is the core's ([`timefly_core::vegetation::bed_life`]); the shapes
-//! are [`super::growth_models`]'s.
+//! are [`super::growth_models`]'s. From the air what grows in the shallows shows too
+//! ([`super::looked_into`]).
 
 use std::collections::HashMap;
 
@@ -15,13 +16,14 @@ use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::landmarks::wrecks::footprints;
 use timefly_core::region::grid::RegionSpec;
 use timefly_core::region::tidal_rivers;
-use timefly_core::vegetation::bed_life::{Grown, Growth, Habitat, Plot, growths, plots_round};
+use timefly_core::vegetation::bed_life::{Grown, Growth, Habitat, Plot, growths};
 
-use super::bed::{TileFloor, cells, in_sight_of_bed, rise};
+use super::bed::{TileFloor, bed_view, cells, ground_round, in_sight_of_bed, rise};
 use super::growth_models::{Shapes, Stand, Trunk};
+use super::looked_into::LookedInto;
 use super::submerged::{SubmergedMaterial, growth_material};
 use super::wrecks::SunkenWreck;
-use crate::application::dive::{DiveState, Waters};
+use crate::application::dive::Waters;
 use crate::application::flight::FlyEye;
 use crate::application::view::{BedHere, BedObstacles, BedView, Canals, DrawnRegion};
 use crate::scatter::ScatterAnchor;
@@ -52,6 +54,8 @@ pub struct GrowthTile {
     tile: IVec2,
     /// The region it was planted in.
     spec: RegionSpec,
+    /// Only what shows from the air.
+    from_air: bool,
     /// How long it has stood there (s).
     age_s: f32,
     /// What on it the nymph can't swim through.
@@ -235,9 +239,8 @@ fn plant(all: &[Growth], floor: &TileFloor, middle: DVec2, drift: Vec2) -> Plant
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn plant_bed(
     mut commands: Commands,
-    dive: Res<DiveState>,
+    looked: Res<LookedInto>,
     bed: Res<BedHere>,
-    fly: FlyEye,
     region: Option<Res<DrawnRegion>>,
     terrain: Option<Res<TerrainScene>>,
     sky: Option<Res<RegionSky>>,
@@ -249,8 +252,8 @@ pub(super) fn plant_bed(
     mut materials: ResMut<Assets<SubmergedMaterial>>,
     mut grown: Query<(Entity, &mut GrowthTile, &mut Transform)>,
 ) {
-    let scene = dive.view().zip(bed.0).zip(fly.spot()).zip(region).zip(sky);
-    let Some(((((water, bed), spot), region), sky)) = scene else {
+    let scene = looked.0.zip(region).zip(sky);
+    let Some(((looked, region), sky)) = scene else {
         for (entity, ..) in &grown {
             commands.entity(entity).despawn();
         }
@@ -258,31 +261,35 @@ pub(super) fn plant_bed(
         habitat.set_if_neq(HabitatHere(None));
         return;
     };
-    let eye = DVec2::new(spot.pos_m.x, spot.pos_m.z);
+    let (eye, wet) = (looked.at, looked.wet);
     let spec = region.grid.spec;
     let waters = Waters::new(&region.grid, None, eye).with_canals(canals.as_deref());
-    let fresh = |r: &Read| r.spec == spec && r.at.distance(eye) < READ_EVERY_M;
+    let brisk = terrain.is_some_and(|t| t.brisk.at(&t.grid.inner, wet.x, wet.y));
+    let bed = bed
+        .0
+        .unwrap_or_else(|| bed_view(&waters, wet, ground_round(&waters, wet, brisk, Some(&sky))));
+    let fresh = |r: &Read| r.spec == spec && r.at.distance(wet) < READ_EVERY_M;
     let read = *match planting.read.take().filter(fresh) {
         Some(read) => planting.read.insert(read),
-        None => {
-            let brisk = terrain.is_some_and(|t| t.brisk.at(&t.grid.inner, eye.x, eye.y));
-            planting
-                .read
-                .insert(self::read(&waters, eye, &region, &sky, brisk))
-        }
+        None => planting
+            .read
+            .insert(self::read(&waters, wet, &region, &sky, brisk)),
     };
     habitat.set_if_neq(HabitatHere(Some(read.here)));
     let mut wanted: HashMap<(Plot, IVec2), f64> = HashMap::new();
-    if in_sight_of_bed(&water, spot.pos_m.y, &waters, eye) {
+    if looked.from_air || in_sight_of_bed(&looked.water, looked.y_m, &waters, eye) {
         for plot in Plot::ALL {
-            for tile in plots_round(eye, plot, water.murk.sight_m) {
+            for tile in looked.plots(plot) {
                 let middle = (tile.as_dvec2() + 0.5) * plot.tile_m();
                 wanted.insert((plot, tile), middle.distance(eye));
             }
         }
     }
     for (entity, mut tile, mut transform) in &mut grown {
-        if tile.spec != spec || wanted.remove(&(tile.plot, tile.tile)).is_none() {
+        if tile.spec != spec
+            || tile.from_air != looked.from_air
+            || wanted.remove(&(tile.plot, tile.tile)).is_none()
+        {
             commands.entity(entity).despawn();
         } else if transform.scale.y < 1.0 {
             tile.age_s += time.delta_secs();
@@ -307,8 +314,13 @@ pub(super) fn plant_bed(
             if wrecks.iter().any(|w| w.holds(p)) {
                 return None;
             }
-            ground_at(&floor, &bed, &region, p).filter(|_| !waters.too_salt(p))
+            let ground = ground_at(&floor, &bed, &region, p).filter(|_| !waters.too_salt(p));
+            ground.filter(|(_, depth)| looked.shows(*depth))
         });
+        let all: Vec<_> = all
+            .into_iter()
+            .filter(|g| !looked.from_air || !g.kind.breaks_surface())
+            .collect();
         let planted = plant(&all, &floor, middle, read.drift);
         let mut entity = commands.spawn((
             Name::new("Growth on the bed"),
@@ -316,6 +328,7 @@ pub(super) fn plant_bed(
                 plot,
                 tile,
                 spec,
+                from_air: looked.from_air,
                 age_s: 0.0,
                 solid: planted.solid,
             },

@@ -433,8 +433,9 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 | `terrain` | region terrain geometry, detail relief and the drawn ground | geo, hydrology, region |
 | `works` | the ground built works take in a region: airport strips, landmarks and rail track | shared, aviation, cell_map, hydrology, landmarks, lookup, region |
 | `landuse` | population, cropland, grazing and built-up shares; arrival; field crops | shared, culture, formats, packed, ranges, region, table_read |
+| `shore_walk` | the walk of an animal down the bank into the water and back | region, terrain |
 | `spatial` | the shared settlement and plant lattice | cube, geo, region, terrain |
-| `maritime` | watercraft, their routes, sea life and sea ice | shared, hydrology, packed, region, spatial, terrain, work |
+| `maritime` | watercraft, their routes, sea life and sea ice | shared, hydrology, packed, region, shore_walk, spatial, terrain, work |
 | `settlement` | where people lived at an age and what they built | shared, cell_map, culture, hydrology, landmarks, landuse, lookup, maritime, packed, ranges, region, spatial, table_read, terrain, work, works |
 | `voxel` | the voxel tier's rock features: where they stand, their shapes and meshes | shared, hydrology, region, settlement, spatial, terrain |
 | `flight` | altitudes, cloud density, the chase camera, fly speed, the landing mark, position and compass | shared, globe, region, voxel |

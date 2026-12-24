@@ -4,8 +4,9 @@ use crate::deep_time::YearsBp;
 use crate::geo::{geo_to_latlon, render_to_geo};
 use crate::hydrology::EraHydrology;
 use crate::region::grid::RegionGrid;
+use crate::shore_walk::{ShoreWalk, WalkPose};
 use crate::spatial::{TileRect, blended_byte, lattice_cells_salted, seed_unit};
-use crate::terrain::blended_water;
+use crate::terrain::{LodSettings, blended_water};
 use bevy_math::DVec2;
 use std::f64::consts::TAU;
 
@@ -57,6 +58,8 @@ pub struct Pose {
     /// Normalised age of the breath or splash.
     pub spray: Option<f64>,
     pub foam: f64,
+    /// How it walks, for an animal with legs that is on its way ([`Encounter::walk`]).
+    pub walk: Option<WalkPose>,
 }
 
 // Conservative art windows for modern-looking silhouettes, not first fossil dates.
@@ -423,6 +426,23 @@ impl Encounter {
         (radius, lag, delay)
     }
 
+    /// The walk of an alligator or a crocodile between the bank and the water it lives by, round
+    /// what `clear` says no to; `None` for another animal, or where there is no way.
+    pub fn walk(
+        self,
+        grid: &RegionGrid,
+        settings: &LodSettings,
+        clear: impl Fn(DVec2) -> bool,
+    ) -> Option<ShoreWalk> {
+        matches!(self.animal, Animal::Alligator | Animal::Crocodile)
+            .then(|| crocodilians::walk(grid, settings, self.centre, clear))?
+    }
+
+    /// Where it is on its `walk`, `t` seconds after it was first seen, at rest where it lives.
+    pub fn walking_pose(self, walk: &ShoreWalk, t: f64) -> Pose {
+        crocodilians::walking(self, walk, t)
+    }
+
     pub fn placed_pose(self, grid: &RegionGrid, elapsed: f64) -> Pose {
         let mut p = self.pose(elapsed);
         match self.animal {
@@ -467,6 +487,7 @@ impl Encounter {
             pitch: 0.,
             spray: None,
             foam: 0.,
+            walk: None,
         };
         match self.animal {
             Animal::Alligator | Animal::Crocodile => {
@@ -767,6 +788,33 @@ mod tests {
         assert!(scan(&inland, DVec2::ZERO, |_| true).is_empty());
         coast.inner.elevation_m_mut().fill(9.4);
         coast.apron = coast.inner.clone();
+        assert!(scan(&coast, DVec2::ZERO, |_| true).is_empty());
+    }
+
+    /// They leave the open coast's beaches alone.
+    #[test]
+    fn wildlife_american_alligators_live_in_brackish_marshes() {
+        let marsh = wetland(29.7, -92.3);
+        let seen = scan(&marsh, DVec2::ZERO, |_| true);
+        assert!(!seen.is_empty());
+        assert!(seen.iter().all(|e| e.animal == Animal::Alligator));
+        assert_eq!(seen, scan(&marsh, DVec2::ZERO, |_| false));
+        // The land's own edge, with the sea from it on to the end of the region.
+        let mut coast = test_grid(29.7, -92.3);
+        for field in [&mut coast.inner, &mut coast.apron] {
+            let half = field.size_m as f32 / 2.;
+            for row in 0..65 {
+                for col in 0..65usize {
+                    let x = (col as f32 / 64. * 2. - 1.) * half;
+                    field.elevation_m_mut()[row * 65 + col] = (-0.02 * x).clamp(-300., 0.8);
+                }
+            }
+        }
+        assert!(
+            scan(&coast, DVec2::ZERO, |_| false)
+                .iter()
+                .any(|e| e.animal == Animal::Alligator)
+        );
         assert!(scan(&coast, DVec2::ZERO, |_| true).is_empty());
     }
 

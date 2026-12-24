@@ -164,6 +164,11 @@ impl Grown {
         )
     }
 
+    /// Whether it stands up through the surface, or lies on it.
+    pub fn breaks_surface(self) -> bool {
+        matches!(self, Grown::Reed | Grown::Horsetail | Grown::Lily)
+    }
+
     /// Whether it lives in `water`.
     fn lives_in(self, water: Water) -> bool {
         use Grown::*;
@@ -211,8 +216,8 @@ impl Grown {
             },
         };
         match self {
-            Ribbonweed => fresh([0.0, 110.0], [0.5, 4.5], 2.2, [0.4, 1.6]),
-            Pondweed => fresh([0.0, 100.0], [0.6, 5.0], 1.2, [0.5, 2.2]),
+            Ribbonweed => fresh([0.0, 110.0], [0.12, 4.5], 2.2, [0.4, 1.6]),
+            Pondweed => fresh([0.0, 100.0], [0.3, 5.0], 1.2, [0.5, 2.2]),
             Stonewort => fresh([0.0, 410.0], [1.0, 9.0], 2.6, [0.12, 0.35]),
             Reed => Needs {
                 plot: Plot::Large,
@@ -250,9 +255,10 @@ impl Grown {
                 patch_m: 60.0,
                 plot: Plot::Large,
             },
+            // Up to the edge of the water, where it shows from the air.
             Seagrass => Needs {
                 ma: [0.0, 80.0],
-                depth_m: [1.0, 16.0],
+                depth_m: [0.1, 16.0],
                 warmth_c: [7.0, 40.0],
                 ground: [0.6, 1.0, 0.1, 0.0],
                 per_m2: 4.0,
@@ -262,7 +268,7 @@ impl Grown {
             },
             Seaweed => Needs {
                 ma: [0.0, 550.0],
-                depth_m: [0.8, 18.0],
+                depth_m: [0.08, 18.0],
                 warmth_c: [-2.0, 40.0],
                 ground: FIRM,
                 per_m2: 3.2,
@@ -538,7 +544,9 @@ pub fn growths(
                 Grown::Reed | Grown::Horsetail => tall.max(depth + 0.7),
                 Grown::Lily => depth,
                 Grown::Kelp => tall.min(depth - 0.4),
-                Grown::Pondweed | Grown::Ribbonweed => tall.min(0.85 * depth),
+                Grown::Pondweed | Grown::Ribbonweed | Grown::Seagrass | Grown::Seaweed => {
+                    tall.min(0.85 * depth)
+                }
                 _ => tall,
             };
             out.push(Growth {
@@ -555,8 +563,12 @@ pub fn growths(
 
 /// The tiles of `plot` round `eye` (region-local m) on which something could be seen.
 pub fn plots_round(eye: DVec2, plot: Plot, sight_m: f64) -> Vec<IVec2> {
+    plots_within(eye, plot, plot.reach_m().min(sight_m * 1.3))
+}
+
+/// The tiles of `plot` that come within `reach` m of `eye` (region-local m).
+pub fn plots_within(eye: DVec2, plot: Plot, reach: f64) -> Vec<IVec2> {
     let side = plot.tile_m();
-    let reach = plot.reach_m().min(sight_m * 1.3);
     let lo = ((eye - reach) / side).floor().as_ivec2();
     let hi = ((eye + reach) / side).floor().as_ivec2();
     (lo.y..=hi.y)

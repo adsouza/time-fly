@@ -1,7 +1,8 @@
 //! A fixed pool on the same water surface, clock and snapshot as ships.
 //! Wildlife is decorative. No route, vessel or moving obstacle is created.
-use super::marks;
+use super::{marks, walkers};
 use crate::hydro::{HydroCache, HydroStatus};
+use crate::plants::PlantTiles;
 use crate::render_origin::RenderOrigin;
 use crate::scene::PlantView;
 use crate::scene::TERRAIN_LAYER;
@@ -15,12 +16,14 @@ use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use bevy::transform::TransformSystems;
 use std::collections::HashMap;
+use std::f32::consts::PI;
 use std::sync::{Arc, Weak};
 use timefly_core::discoveries::Find;
 use timefly_core::maritime::wildlife::{
     Animal, CAP, Encounter, Pose, RANGE, SIGHT_REACH_M, nearby, sighted,
 };
 use timefly_core::region::grid::RegionGrid;
+use timefly_core::shore_walk::{CROCODILIAN, ShoreWalk, WalkPose};
 use timefly_core::spatial::TileRect;
 use timefly_core::terrain::blended_water;
 use timefly_landmarks::geometry::{Builder, profile};
@@ -52,6 +55,8 @@ enum Part {
     Tail(Animal),
     /// One of a plesiosaur's four flippers, beating ([`flipper_turn`]).
     Flipper(usize),
+    /// One of a crocodilian's four legs, stepping ([`leg_turn`]).
+    Leg(Animal, usize),
     Spray,
     Foam,
 }
@@ -142,6 +147,51 @@ fn flipper(k: usize) -> Builder {
     b
 }
 
+/// Where a crocodilian's legs join it: the front pair, then the back, right (+z) then left.
+const LEG_ROOTS: [Vec3; 4] = [
+    Vec3::new(0.36, 0., 0.12),
+    Vec3::new(0.36, 0., -0.12),
+    Vec3::new(-0.34, 0., 0.12),
+    Vec3::new(-0.34, 0., -0.12),
+];
+/// How far (radians) a leg swings to the front and to the back, and lifts as it comes forward.
+const LEG_SWING: f32 = 0.42;
+const LEG_LIFT: f32 = 0.3;
+/// How far (m) its foot is out from its root, and how far the leg reaches down as it lifts the
+/// body to walk (radians).
+const FOOT_OUT_M: f32 = 0.26;
+const LEG_DOWN: f32 = 0.19;
+
+/// A crocodilian's leg `k` about its root: bent and splayed, the foot flat on the bank.
+fn leg(k: usize) -> Builder {
+    let side = if k.is_multiple_of(2) { 1. } else { -1. };
+    let reach = if k < 2 { 0.11 } else { -0.13 };
+    let at = |x, y, z: f32| Vec3::new(x, y, z * side);
+    let elbow = at(reach, -0.075, 0.18);
+    let foot = at(reach - 0.13, -0.126, FOOT_OUT_M);
+    let mut b = Builder::default();
+    b.prism(Vec3::ZERO, elbow, 0.065);
+    b.prism(elbow, foot, 0.043);
+    b.cuboid(foot, Vec3::new(0.15, 0.05, 0.075), Quat::IDENTITY);
+    b
+}
+
+/// Leg `k`'s turn about its root as its animal walks `w`: a front leg steps with the back leg of
+/// the other side, on the ground as it goes back and lifted as it comes forward. In the water the
+/// legs trail, and paddle a little.
+fn leg_turn(k: usize, w: &WalkPose) -> Quat {
+    let side = if k.is_multiple_of(2) { 1. } else { -1. };
+    let lag = if matches!(k, 0 | 3) { 0. } else { PI };
+    // One step to and fro takes the body on as far as its feet reach on the ground.
+    let step_m = std::f64::consts::TAU * f64::from(FOOT_OUT_M * LEG_SWING);
+    let turn = (w.walked_m / step_m).rem_euclid(1.) as f32 * std::f32::consts::TAU - lag;
+    let (s, c) = turn.sin_cos();
+    let (moving, wet) = (w.moving as f32, w.afloat as f32);
+    let sweep = moving * LEG_SWING * s * (1. - 0.6 * wet) - 0.55 * wet;
+    let down = moving * (1. - wet) * (LEG_DOWN - LEG_LIFT * c.max(0.)) + 0.25 * wet;
+    Quat::from_rotation_x(side * down) * Quat::from_rotation_y(side * sweep)
+}
+
 /// A body being built in two pieces split at the tail's joint: what lies ahead of it and the
 /// tail behind, which overlap a little so the joint stays closed as the tail swings.
 struct Split {
@@ -195,11 +245,16 @@ fn section_at(sections: &[[f32; 4]], x: f32) -> [f32; 4] {
     std::array::from_fn(|i| a[i] + (b[i] - a[i]) * t)
 }
 
-/// The whole body in one piece (both of [`body_parts`]).
+/// The whole body in one piece (both of [`body_parts`], and its legs).
 #[cfg(test)]
 fn body(animal: Animal) -> Builder {
     let [mut front, tail] = body_parts(animal);
     front.append_shifted(&tail, Vec3::ZERO);
+    if matches!(animal, Animal::Alligator | Animal::Crocodile) {
+        for (k, root) in LEG_ROOTS.into_iter().enumerate() {
+            front.append_shifted(&leg(k), root);
+        }
+    }
     front
 }
 
@@ -432,14 +487,6 @@ fn crocodilian_details(split: &mut Split, animal: Animal) {
     let b = &mut split.front;
     for side in [-1f32, 1.] {
         let at = |x, y, z| Vec3::new(x, y, z * side);
-        // Bent, splayed legs with the feet tucked along the bank.
-        for (x, reach) in [(-0.34, -0.13), (0.36, 0.11)] {
-            let elbow = at(x + reach, -0.075, 0.30);
-            let foot = at(x + reach - 0.13, -0.126, 0.38);
-            b.prism(at(x, 0., 0.12), elbow, 0.065);
-            b.prism(elbow, foot, 0.043);
-            b.cuboid(foot, Vec3::new(0.15, 0.05, 0.075), Quat::IDENTITY);
-        }
         // Paired eye ridges and nostrils just above the waterline.
         b.prism(at(0.62, 0.117, 0.091), at(0.725, 0.122, 0.091), 0.047);
         let nostril = if animal == Animal::Crocodile {
@@ -764,6 +811,9 @@ fn setup(
         if animal == Animal::Plesiosaur {
             parts.extend((0..4).map(|k| (Part::Flipper(k), flipper(k))));
         }
+        if matches!(animal, Animal::Alligator | Animal::Crocodile) {
+            parts.extend((0..4).map(|k| (Part::Leg(animal, k), leg(k))));
+        }
         for (part, model) in parts {
             let mesh = countershaded(&model, colour, belly(animal));
             let body = crate::scene::obstacles::mobile::animal_body(&mesh);
@@ -786,6 +836,39 @@ struct School {
     grid: Weak<RegionGrid>,
     centre: DVec2,
     encounters: Vec<Encounter>,
+    /// The walks laid so far on the grid, by their animals' seeds, and when each set out (s).
+    walks: HashMap<u32, Option<(ShoreWalk, f64)>>,
+}
+
+/// How near (m) an alligator or a crocodile is before its walk is laid.
+const WALK_LAID_M: f64 = 300.;
+
+impl School {
+    /// Lays the walk of the nearest animal that is due one, once the trees round it have been
+    /// placed. It sets out from where it has been lying.
+    fn lay_walks(&mut self, view: &PlantView, tiles: &PlantTiles, now: f64) {
+        let eye = view.camera_local_m.xz();
+        let due = self.encounters.iter().find(|e| {
+            matches!(e.animal, Animal::Alligator | Animal::Crocodile)
+                && !self.walks.contains_key(&e.seed)
+                && e.centre.distance(eye) < WALK_LAID_M
+                && walkers::trees_known(tiles, &view.grid, e.centre)
+        });
+        if let Some(e) = due {
+            let solids = walkers::solids(tiles, e.centre, CROCODILIAN.reach_m);
+            let clear = |p: DVec2| solids.iter().all(|(at, r)| p.distance(*at) > r + 0.45);
+            let walk = e.walk(&view.grid, &view.settings, clear);
+            self.walks.insert(e.seed, walk.map(|w| (w, now)));
+        }
+    }
+
+    /// Where the encounter `e` is on `grid` at `now` (s).
+    fn pose(&self, e: &Encounter, grid: Option<&RegionGrid>, now: f64) -> Pose {
+        if let Some(Some((walk, since))) = self.walks.get(&e.seed) {
+            return e.walking_pose(walk, now - since);
+        }
+        grid.map_or_else(|| e.pose(now), |g| e.placed_pose(g, now))
+    }
 }
 
 /// Where slot `index`'s `part` stands for an `animal` posed `p` at time `t` (s), if it shows.
@@ -805,13 +888,9 @@ fn transform(
     };
     let yaw = Quat::from_rotation_y((-p.heading.y).atan2(p.heading.x) as f32);
     match part {
-        Part::Body(kind) | Part::Tail(kind) if kind == animal => Some(body_transform(
-            part,
-            animal,
-            &p,
-            (&at, camera, yaw),
-            (index, t),
-        )),
+        Part::Body(kind) | Part::Tail(kind) | Part::Leg(kind, _) if kind == animal => Some(
+            body_transform(part, animal, &p, (&at, camera, yaw), (index, t)),
+        ),
         Part::Flipper(_) if animal == Animal::Plesiosaur => Some(body_transform(
             part,
             animal,
@@ -829,7 +908,7 @@ fn transform(
 /// in render space, the camera and the heading's turn: what the parts place themselves by.
 type Placing<'a> = (&'a dyn Fn(DVec2, f64) -> Vec3, Vec3, Quat);
 
-/// The body, or the tail or a flipper turned about its joint in the body's own frame.
+/// The body, or the tail, a flipper or a leg turned about its joint in the body's own frame.
 fn body_transform(
     part: Part,
     animal: Animal,
@@ -857,6 +936,10 @@ fn body_transform(
         Part::Flipper(k) => {
             body * Transform::from_translation(FLIPPER_ROOTS[k])
                 .with_rotation(flipper_turn(k, index, t))
+        }
+        Part::Leg(_, k) => {
+            let turn = p.walk.as_ref().map_or(Quat::IDENTITY, |w| leg_turn(k, w));
+            body * Transform::from_translation(LEG_ROOTS[k]).with_rotation(turn)
         }
         _ => body,
     }
@@ -912,7 +995,7 @@ fn animate(
     time: Res<Time<Virtual>>,
     ships: Res<Ships>,
     hydro: Option<Res<HydroCache>>,
-    view: Option<Res<PlantView>>,
+    (view, tiles): (Option<Res<PlantView>>, Option<Res<PlantTiles>>),
     origin: Option<Res<RenderOrigin>>,
     mut school: Local<School>,
     mut slots: Query<(
@@ -931,9 +1014,11 @@ fn animate(
     if let Some((v, g)) = active {
         camera = origin.to_render(v.camera_local_m);
         let centre = v.camera_local_m.xz();
-        if !school.grid.ptr_eq(&Arc::downgrade(g))
-            || centre.distance_squared(school.centre) > 150. * 150.
-        {
+        let same = school.grid.ptr_eq(&Arc::downgrade(g));
+        if !same {
+            school.walks.clear();
+        }
+        if !same || centre.distance_squared(school.centre) > 150. * 150. {
             school.encounters.clear();
             school.grid = Weak::new();
             if let Some(HydroStatus::Ready(era)) =
@@ -948,12 +1033,13 @@ fn animate(
         *school = School::default();
     }
     let elapsed = time.elapsed_secs_f64();
+    if let Some(((v, _), tiles)) = active.zip(tiles.as_deref()) {
+        school.lay_walks(v, tiles, elapsed);
+    }
     let poses: [Option<_>; CAP] = std::array::from_fn(|i| {
-        school.encounters.get(i).map(|e| {
-            let p =
-                active.map_or_else(|| e.pose(elapsed), |(_, grid)| e.placed_pose(grid, elapsed));
-            (e.animal, p)
-        })
+        let e = school.encounters.get(i)?;
+        let grid = active.map(|(_, grid)| grid.as_ref());
+        Some((e.animal, school.pose(e, grid, elapsed)))
     });
     for (slot, mut pose, mut visibility, body) in &mut slots {
         let target = poses[slot.index].and_then(|(animal, p)| {
@@ -987,14 +1073,15 @@ mod tests {
         app.update();
         let world = app.world_mut();
         let mut q = world.query_filtered::<&Visibility, With<Slot>>();
-        // Eleven bodies with their tails, a plesiosaur's flippers, the spray and the foam.
-        assert_eq!(q.iter(world).count(), 28 * CAP);
+        // Eleven bodies with their tails, a plesiosaur's flippers, two crocodilians' legs, the
+        // spray and the foam.
+        assert_eq!(q.iter(world).count(), 36 * CAP);
         assert!(q.iter(world).all(|v| *v == Visibility::Hidden));
         let mut parts = world.query::<(&Slot, Option<&super::super::Body>)>();
         for (slot, body) in parts.iter(world) {
             assert_eq!(
                 body.is_some(),
-                matches!(slot.part, Part::Body(_) | Part::Tail(_) | Part::Flipper(_))
+                !matches!(slot.part, Part::Spray | Part::Foam)
             );
         }
     }
@@ -1024,6 +1111,48 @@ mod tests {
                 longest > 0.85 * length && longest <= length + 1e-6,
                 "{d}: {longest}"
             );
+        }
+    }
+
+    /// A crocodilian's feet are still on the ground as they carry it on, two at a time, and clear
+    /// of it as they come forward.
+    #[test]
+    fn a_crocodilians_feet_dont_slide() {
+        let pose = |walked_m: f64, moving, afloat| WalkPose {
+            at: DVec2::ZERO,
+            feet_m: 0.,
+            heading: DVec2::X,
+            up: DVec3::Y,
+            afloat,
+            walked_m,
+            moving,
+        };
+        let foot = |k: usize, walked_m: f64| {
+            let side = if k.is_multiple_of(2) { 1. } else { -1. };
+            leg_turn(k, &pose(walked_m, 1., 0.)) * Vec3::new(0., -0.126, FOOT_OUT_M * side)
+        };
+        const STEP: f64 = 0.002;
+        for i in 0..60 {
+            let walked = 0.02 * f64::from(i);
+            let mut planted = 0;
+            for k in 0..4 {
+                let (a, b) = (foot(k, walked), foot(k, walked + STEP));
+                let back = f64::from(a.x - b.x) / STEP;
+                if back > 0.9 {
+                    planted += 1;
+                    assert!(back < 1.1, "{k} {back}");
+                }
+                // Ahead, it is lifted.
+                assert!(back > -0.7 || a.y > -0.15, "{k} {back} {a}");
+            }
+            assert!(planted <= 2);
+        }
+        for k in 0..4 {
+            assert_eq!(
+                leg_turn(k, &pose(1.3, 0., 0.)),
+                leg_turn(k, &pose(0., 0., 0.))
+            );
+            assert!(leg_turn(k, &pose(0., 0., 1.)).angle_between(Quat::IDENTITY) > 0.4);
         }
     }
 
@@ -1203,6 +1332,7 @@ mod tests {
             pitch: 0.,
             spray: None,
             foam: 0.5,
+            walk: None,
         };
         let foam = |animal| foam_transform(animal, &pose, (&at, Vec3::new(0., 5., 0.), yaw));
         for animal in [Animal::Alligator, Animal::Crocodile] {

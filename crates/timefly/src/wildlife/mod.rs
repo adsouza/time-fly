@@ -17,6 +17,7 @@ pub(crate) mod marks;
 pub(crate) mod roamers;
 pub(crate) mod sightings;
 mod voices;
+pub mod walkers;
 use crate::plants::PlantTiles;
 use crate::render_origin::{RenderOrigin, RenderOriginSystems};
 use crate::scene::TERRAIN_LAYER;
@@ -342,6 +343,10 @@ fn populate(
             habitat,
         };
         for placement in survey::decide(&survey) {
+            if let Some(walker) = nesting(&survey.habitat, &tiles, &placement) {
+                commands.spawn((ChildOf(tile.entity), walker));
+                continue;
+            }
             match placement {
                 survey::Placement::Whole {
                     kind,
@@ -379,6 +384,30 @@ fn populate(
             }
         }
     }
+}
+
+/// The turtle of `placement` on its walk, if it is one and has a way to the water. One without
+/// stays where it lies.
+fn nesting(
+    habitat: &herds::Habitat,
+    tiles: &PlantTiles,
+    placement: &survey::Placement,
+) -> Option<walkers::Walker> {
+    let survey::Placement::Whole { kind, at, seed, .. } = *placement else {
+        return None;
+    };
+    if kind != modern::BASE + modern::Animal::Turtle as usize {
+        return None;
+    }
+    let reach_m = timefly_core::shore_walk::SEA_TURTLE.reach_m;
+    let solids = walkers::solids(tiles, at.xz(), reach_m);
+    let (kind, walk) = walkers::turtle_walk(habitat, &solids, at.xz())?;
+    Some(walkers::Walker {
+        kind,
+        walk,
+        seed,
+        scale: 0.85 + (seed % 26) as f32 * 0.01,
+    })
 }
 
 /// The trunks within `half` of `centre` that animals keep clear of: centre and radius (m).

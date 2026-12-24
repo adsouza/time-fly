@@ -102,7 +102,8 @@
 //! nearest water to the region's centre deep enough for it, a painted canal too, as the nymph
 //! (`fly_camera::swim`), heading as `--heading` says, else along the water. With `FROTH_S` the
 //! dive is caught that many seconds in, still under the froth. A `DEPTH` below 0 holds the fly in
-//! the air, that many metres over the water. A `region tour under` line logs where. With `--boat`
+//! the air, that many metres over the water, and from less than 4 m over the nearest shallows, whose
+//! bed shows. A `region tour under` line logs where. With `--boat`
 //! too, the nymph is held that deep beside the boat: a submarine shows its hull.
 //!
 //! `--beside=ANIMAL,M`, with `--under`, takes the nymph from there to `M` metres off the side of
@@ -111,7 +112,8 @@
 //! none at hand it goes to the nearest home of one, or looks further and further round. The shaded
 //! shot waits for it as for a boat. With a `DEPTH` below 0 the fly is held in the air south of that
 //! home, half again as far as it is high, facing it. Nothing of the UI is drawn over these shots.
-//! A `region tour beside` line logs where.
+//! A `region tour beside` line logs where. With a negative `DEPTH` it is seen from the air: one
+//! that walks on the shore is named as `SeaTurtle ashore`.
 //!
 //! `--render-scale=S`, anywhere among the arguments, pins the region view's render scale at `S`
 //! (0.25 to 1) as the game's flag does (M4 Task 13d); absent, it adapts to the load. Every saved
@@ -374,6 +376,8 @@ const LOW_POISE_SECS: f32 = 30.0;
 /// The longest wait after the settle for the settlement tiles to be drawn before the shaded shot
 /// (s): a software renderer places Mohenjo-daro's tiles in about a minute.
 const SETTLEMENT_WAIT_SECS: f32 = 120.0;
+/// It waits this many times as long for the animal of a `--beside` shot.
+const BESIDE_PATIENCE: f32 = 4.0;
 /// `lowpath`: a shot every this many frames (of 1/60 s of path each).
 const LOW_SHOT_FRAMES: u32 = 4;
 /// Frames between a shot and the next change, and between toggling the wireframe and its shot.
@@ -1037,7 +1041,10 @@ fn tour(
                     && aloft.as_deref().is_none_or(|a| a.ready(now))
                     && camp.as_deref().is_none_or(|c| c.ready(now))
                     && beside.as_ref().is_none_or(|(_, met)| met.ready(now)))
-                    || now - tour.since >= SETTLE_SECS + SETTLEMENT_WAIT_SECS)
+                    || now - tour.since
+                        >= SETTLE_SECS
+                            + SETTLEMENT_WAIT_SECS
+                                * beside.as_ref().map_or(1.0, |_| BESIDE_PATIENCE))
             {
                 shoot(&mut commands, &tour, "shaded");
                 tour.step = Step::Shaded;
@@ -2933,6 +2940,52 @@ fn nearest_home(
     (homes.map(|s| s.home)).min_by(|a, b| away(a).total_cmp(&away(b)))
 }
 
+/// Where turtles nest round the region's middle, nearest first.
+fn turtles_round(scene: &TerrainScene) -> Vec<DVec3> {
+    use timefly_core::fauna::modern::Animal;
+    use timefly_core::fauna::sightings::Sight;
+    const CELLS: i32 = 6;
+    let land = timefly_wildlife::Land {
+        grid: &scene.grid,
+        settings: &scene.settings,
+        leaves: |_, _| &[],
+    };
+    let mut nests: Vec<DVec3> = (-CELLS..CELLS)
+        .flat_map(|x| (-CELLS..CELLS).map(move |z| IVec2::new(x, z)))
+        .filter_map(|cell| timefly_wildlife::sightings::scan(&land, cell))
+        .filter(|s| s.sight == Sight::Shore(Animal::Turtle))
+        .map(|s| s.at)
+        .collect();
+    nests.sort_unstable_by(|a, b| a.xz().length_squared().total_cmp(&b.xz().length_squared()));
+    nests
+}
+
+/// Places on the sand from which a crab could walk into the water, [`APART_M`] apart, nearest the
+/// region's middle first.
+fn beaches_round(scene: &TerrainScene) -> Vec<DVec3> {
+    use timefly_core::shore_walk::{CRAB, drawn_spot, seek};
+    use timefly_core::vegetation::place::beach_sand;
+    const APART_M: f64 = 40.0;
+    const LOOK_M: f64 = 5.0;
+    const REACH: i32 = 120;
+    let (grid, settings) = (&scene.grid, &scene.settings);
+    let mut places: Vec<DVec2> = (-REACH..=REACH)
+        .flat_map(|x| (-REACH..=REACH).map(move |z| IVec2::new(x, z).as_dvec2() * LOOK_M))
+        .filter(|p| beach_sand(grid, p.x, p.y))
+        .collect();
+    places.sort_unstable_by(|a, b| a.length_squared().total_cmp(&b.length_squared()));
+    let mut kept: Vec<DVec3> = Vec::new();
+    for p in places {
+        if kept.iter().all(|k| k.xz().distance(p) >= APART_M)
+            && drawn_spot(grid, settings, p).level_m.is_none()
+            && seek(p, &CRAB, |q| Some(drawn_spot(grid, settings, q))).is_some()
+        {
+            kept.push(p.extend(drawn_spot(grid, settings, p).ground_m).xzy());
+        }
+    }
+    kept
+}
+
 /// Takes the nymph [`hold_under`] has put under the water to the animal `--beside` names.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn keep_beside(
@@ -2947,16 +3000,19 @@ fn keep_beside(
     // Where the one it is with was last: the animals change places in their pool of entities.
     mut chosen: Local<Option<DVec3>>,
     mut looked: Local<u32>,
+    mut beaches: Local<Option<Vec<DVec3>>>,
     (sky, real, mut met): (Option<Res<RegionSky>>, Res<Time<Real>>, ResMut<BesideMet>),
 ) {
     /// How many frames it waits at a place for an animal to come in, and how far (m) the places
     /// it looks at wind out from the first.
     const WAIT: u32 = 12;
+    /// Those of the shore come in more slowly.
+    const WAIT_ASHORE: u32 = 60;
     const WIND_M: f64 = 25.0;
     const PLACES: u32 = 40;
     // Another shot of the batch looks afresh.
     if beside.is_changed() {
-        (*chosen, *looked) = (None, 0);
+        (*chosen, *looked, *beaches) = (None, 0, None);
         *met = BesideMet(None);
     }
     let (Some(scene), Some(mut fly), Some(mut dive)) = (scene, fly, dive) else {
@@ -2965,9 +3021,20 @@ fn keep_beside(
     let afar = under.depth_m > 0.0 && beside.away_m > 20.0;
     let canals = canals.as_deref();
     let origin = origin.as_deref().copied().unwrap_or_default();
-    let place = *looked / WAIT;
+    let ashore = beside.animal.ends_with(" ashore");
+    let place = *looked / if ashore { WAIT_ASHORE } else { WAIT };
     let turn = DVec2::from_angle(2.4 * f64::from(place)) * WIND_M * f64::from(place).sqrt();
-    let held = fly.pos_m + DVec3::new(turn.x, 0.0, turn.y);
+    let mut held = fly.pos_m + DVec3::new(turn.x, 0.0, turn.y);
+    // What walks on the shore is looked for along the beaches nearest the region's middle.
+    if ashore {
+        let beach = beaches.get_or_insert_with(|| match beside.animal.as_str() {
+            "SeaTurtle ashore" => turtles_round(&scene),
+            _ => beaches_round(&scene),
+        });
+        if let Some(at) = beach.get(place as usize) {
+            held = *at - under.depth_m * DVec3::Y;
+        }
+    }
     let seen = animals
         .iter()
         .filter(|(name, _, shown, _)| name.as_str() == beside.animal && shown.get())
@@ -3032,6 +3099,22 @@ fn keep_beside(
     };
     let flank = DVec3::new(-ahead.z, 0.0, ahead.x);
     let to = at + flank * (beam_m + 0.94 * beside.away_m) + ahead * 0.34 * beside.away_m;
+    if under.depth_m < 0.0 {
+        // From the air, looking down at it on the shore or in the shallows.
+        met.0.get_or_insert(real.elapsed_secs());
+        if chosen.is_none() || *looked > 0 {
+            info!(animal = beside.animal, local = ?at, "region tour beside, from the air");
+            *looked = 0;
+        }
+        *chosen = Some(at);
+        let to = at + (flank + 0.5 * DVec3::Y) * beside.away_m;
+        let look = (at - to).normalize();
+        fly.pos_m = to;
+        fly.yaw = (-look.x).atan2(-look.z) as f32;
+        fly.pitch = look.y.asin() as f32;
+        *dive = default();
+        return;
+    }
     let waters = Waters::new(&scene.grid, None, to.xz()).with_canals(canals);
     let Some(column) = waters.column(to.xz()) else {
         return;
@@ -3098,18 +3181,28 @@ const UNDER_STEP_M: f64 = 25.0;
 /// The water `--under` keeps below the nymph (m).
 const UNDER_BED_M: f64 = 0.8;
 
-/// The water nearest the centre with room for `depth_m` and a little below it.
+/// From lower over it than this (m), `--under` looks into water whose bed shows.
+const LOW_OVER_M: f64 = 4.0;
+/// How deep that is (m).
+const SEEN_INTO_M: [f64; 2] = [0.3, 0.42];
+
+/// The water nearest the centre with room for a nymph `depth_m` down and a little below it, or,
+/// low over the water, the nearest shallows.
 fn find_water(waters: &Waters, depth_m: f64) -> Option<(DVec2, Column)> {
+    let deep_enough = |c: &Column| {
+        if (-LOW_OVER_M..0.0).contains(&depth_m) {
+            (SEEN_INTO_M[0]..=SEEN_INTO_M[1]).contains(&c.depth_m())
+        } else {
+            c.divable() && c.depth_m() >= depth_m.max(0.0) + UNDER_BED_M
+        }
+    };
     let rings = (UNDER_REACH_M / UNDER_STEP_M) as u32;
     (0..rings).find_map(|ring| {
         let r = f64::from(ring) * UNDER_STEP_M;
         let looks = (8 * ring).clamp(1, 720);
         (0..looks).find_map(|k| {
             let at = DVec2::from_angle(f64::from(k) * TAU / f64::from(looks)) * r;
-            waters
-                .column(at)
-                .filter(|c| c.divable() && c.depth_m() >= depth_m + UNDER_BED_M)
-                .map(|c| (at, c))
+            waters.column(at).filter(deep_enough).map(|c| (at, c))
         })
     })
 }
@@ -3176,7 +3269,7 @@ fn hold_under(
         .is_none_or(|(v, at, canals, _)| *v != *view || *at != spec || *canals != has_canals)
     {
         let waters = Waters::new(&scene.grid, None, DVec2::ZERO).with_canals(canals.as_deref());
-        let held = find_water(&waters, view.depth_m.max(0.0)).map(|(at, column)| {
+        let held = find_water(&waters, view.depth_m).map(|(at, column)| {
             let y = column.level_m - view.depth_m;
             let kind = waters.kind(at);
             info!(local = ?at, ?column, ?kind, "region tour under");

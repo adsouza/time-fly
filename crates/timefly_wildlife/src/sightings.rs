@@ -8,6 +8,7 @@ use timefly_core::fauna::modern::Animal;
 use timefly_core::fauna::sightings::{CELL_M, Sight, land_at, sought};
 use timefly_core::fauna::survey_shores;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
+use timefly_core::shore_walk::{SEA_TURTLE, drawn_spot};
 use timefly_core::terrain::blended_water;
 use timefly_core::vegetation::lattice::seed_unit;
 
@@ -116,7 +117,13 @@ pub fn place(v: &Land<'_>, sight: Sight, p: DVec2, yaw: f32) -> Option<Sighting>
             };
             // The sloping shore a colony accepts: steep Arctic coasts leave few level spots.
             let h = colony_ground(g, v.settings, p.x, p.y, top)?;
-            let at = DVec3::new(p.x, f64::from(h), p.y);
+            let mut at = DVec3::new(p.x, f64::from(h), p.y);
+            // A turtle rests near enough to the sea to go back to it.
+            if animal == Animal::Turtle
+                && let Some(near) = by_the_sea(v, p)
+            {
+                at = near;
+            }
             // Turtles face the sea they came out of.
             let yaw = if animal == Animal::Turtle {
                 sea_heading(g, p).unwrap_or(yaw)
@@ -141,6 +148,25 @@ pub fn place(v: &Land<'_>, sight: Sight, p: DVec2, yaw: f32) -> Option<Sighting>
         }
     };
     Some(Sighting { sight, at, yaw })
+}
+
+/// The dry spot [`SEA_TURTLE`]'s rest from the sea's edge that is on the way there from `p`; `None`
+/// where the sea is no farther than that, or none is near.
+fn by_the_sea(v: &Land<'_>, p: DVec2) -> Option<DVec3> {
+    const STEP_M: f64 = 1.0;
+    let yaw = f64::from(sea_heading(v.grid, p)?);
+    let way = DVec2::new(yaw.cos(), -yaw.sin());
+    let edge = (1..=160).map(|k| STEP_M * f64::from(k)).find(|s| {
+        drawn_spot(v.grid, v.settings, p + way * *s)
+            .level_m
+            .is_some()
+    })?;
+    let rest = edge - SEA_TURTLE.ashore_m;
+    (rest > 0.0).then(|| {
+        let at = p + way * rest;
+        let ground = drawn_spot(v.grid, v.settings, at).ground_m;
+        DVec3::new(at.x, ground, at.y)
+    })
 }
 
 /// The heading (as the turtle survey turns it) toward the open sea nearest `p`, if any.

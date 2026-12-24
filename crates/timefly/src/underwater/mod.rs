@@ -34,6 +34,7 @@
 
 mod animal_models;
 mod animals;
+mod ashore;
 mod bed;
 mod canal;
 mod comb_jelly;
@@ -44,6 +45,7 @@ mod firefly_squid;
 mod growth;
 mod growth_models;
 mod hunters;
+mod looked_into;
 mod manatee;
 mod manta;
 mod octopus;
@@ -346,7 +348,8 @@ impl Plugin for UnderwaterPlugin {
 pub(crate) fn add_underwater_systems(app: &mut App) {
     app.init_resource::<BedHere>()
         .init_resource::<BedObstacles>()
-        .init_resource::<growth::HabitatHere>();
+        .init_resource::<growth::HabitatHere>()
+        .init_resource::<looked_into::LookedInto>();
     app.add_systems(Startup, spawn_parts).add_systems(
         Update,
         (
@@ -354,6 +357,7 @@ pub(crate) fn add_underwater_systems(app: &mut App) {
             draw_parts,
             bed::read_bed,
             bed::lay_stones,
+            looked_into::look,
             growth::plant_bed,
             wrecks::lay_wrecks,
             growth::gather_solid,
@@ -369,6 +373,7 @@ pub(crate) fn add_underwater_systems(app: &mut App) {
             .after(FlySystems::Apply)
             .after(crate::sky::SkySystems),
     );
+    ashore::add_systems(app);
 }
 
 fn spawn_parts(

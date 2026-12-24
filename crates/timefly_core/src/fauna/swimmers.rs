@@ -42,7 +42,7 @@ pub enum Swimmer {
     Ammonite,
     Trilobite,
     SeaTurtle,
-    /// A crab that swims with its paddles.
+    /// A crab, which scuttles over the bed and never swims.
     Crab,
     Penguin,
     /// Upright, its tail wound round a clump of seagrass.
@@ -223,11 +223,13 @@ impl Swimmer {
         match self {
             // Bony fish like today's: small ones from the Jurassic on.
             Swimmer::Fry => Ways {
+                depth_m: [SHOAL_M, 60.0],
                 spread_m: 1.5,
                 loop_m: 5.0,
                 ..fish([0.0, 150.0], Home::Any, [18, 36], 0.30)
             },
             Swimmer::Tetra => Ways {
+                depth_m: [SHOAL_M, 60.0],
                 warmth_c: [18.0, 45.0],
                 spread_m: 0.7,
                 loop_m: 2.5,
@@ -312,10 +314,10 @@ impl Swimmer {
             Swimmer::Crab => Ways {
                 level: Level::Bed,
                 warmth_c: [4.0, 45.0],
-                depth_m: [0.9, 30.0],
-                spread_m: 1.6,
+                depth_m: [0.35, 30.0],
+                spread_m: 1.2,
                 loop_m: 1.4,
-                speed_mps: 0.22,
+                speed_mps: 0.2,
                 ..fish([0.0, 150.0], Home::Sea, [1, 4], 0.16)
             },
             Swimmer::Penguin => Ways {
@@ -484,6 +486,12 @@ fn unit(seed: u32, k: u32) -> f64 {
     }
     f64::from(h ^ (h >> 16)) / f64::from(u32::MAX)
 }
+
+/// The shallowest water (m) the smallest fish swim in.
+const SHOAL_M: f64 = 0.3;
+
+/// How high the middle of something of the bed is over it, for its length: a crab's on its legs.
+const OFF_THE_BED: f64 = 0.155;
 
 /// How wide (share) the loops are that a shoal tries in turn, narrower in a canal or a stream.
 const ROOMS: [f64; 3] = [1.0, 0.55, 0.3];
@@ -656,6 +664,8 @@ fn settle(
     let held = ways.level == Level::Held;
     let (rooms, tries) = match here.water {
         Water::Sea if held => (&ROOMS[..1], TRIES),
+        // The small fry keep along the beach.
+        Water::Sea if kind == Swimmer::Fry => (&ROOMS[..], TRIES),
         Water::Sea => (&ROOMS[..1], 1),
         _ => (&ROOMS[..], TRIES),
     };
@@ -684,8 +694,10 @@ fn settle(
         _ => None,
     };
     let [top_m, foot_m] = free.unwrap_or([0.0, f64::MAX]);
-    let high_m = level - top_m.max(0.12 + half_high);
-    let low_m = (bed + 0.12 + half_high).max(level - foot_m);
+    // It keeps this far off the bed and the surface (m), a small one less.
+    let clear_m = half_high + (1.5 * half_high).min(0.12);
+    let high_m = level - top_m.max(clear_m);
+    let low_m = (bed + clear_m).max(level - foot_m);
     let deep_m = level - bed;
     if deep_m < least || (deep_m > most && free.is_none()) || high_m - low_m < 0.1 {
         return None;
@@ -761,22 +773,25 @@ impl Shoal {
         let at = middle + (around + DVec2::new(drift(3), drift(5))) * spread * 0.8;
         if ways.level == Level::Bed {
             let bed = bed(at).unwrap_or(self.low_m - 0.12);
-            return at.extend(bed + self.off_the_bed(t + 9.0 * own(7))).xzy();
+            return at
+                .extend(bed + OFF_THE_BED * f64::from(self.kind.long_m()))
+                .xzy();
         }
         let deep = 0.6 * spread * (own(8) - 0.5 + drift(9));
         let y = self.low_m + (self.high_m - self.low_m) * high + deep;
         at.extend(y.clamp(self.low_m, self.high_m)).xzy()
     }
 
-    /// How high (m) over the bed something of the bed is: a crab swims up off it and settles
-    /// again.
-    fn off_the_bed(&self, t: f64) -> f64 {
-        const SWIM_S: f64 = 11.0;
-        if self.kind != Swimmer::Crab {
-            return 0.02;
-        }
-        let share = (t / SWIM_S).rem_euclid(1.0);
-        0.05 + 0.75 * (1.35 * (0.5 - 0.5 * (TAU * share).cos()) - 0.2).clamp(0.0, 1.0)
+    /// The clock (s) the `member`th crab goes by: it scuttles a little way, stops, and scuttles
+    /// on, never off the bed.
+    fn scuttles(&self, member: u32, t: f64) -> f64 {
+        /// How long (s) a run and the stop after it take, and the share of that it runs.
+        const TURN_S: f64 = 7.0;
+        const RUNS: f64 = 0.55;
+        let own = unit(self.seed ^ member.wrapping_mul(0x632b_e5ab), 41);
+        let turns = t / TURN_S + own;
+        let run = (turns.rem_euclid(1.0) / RUNS).min(1.0);
+        TURN_S * (turns.floor() + run * run * (3.0 - 2.0 * run))
     }
 
     /// How the `member`th of a held shoal hangs on to its plant at time `t` (s), or swims upright
@@ -861,6 +876,11 @@ impl Shoal {
         if self.kind.ways().level == Level::Creeps {
             return self.creep(member, t, &bed);
         }
+        let t = if self.kind == Swimmer::Crab {
+            self.scuttles(member, t)
+        } else {
+            t
+        };
         let here = self.place(member, t, &bed);
         let ahead = self.place(member, t + AHEAD_S, &bed) - here;
         let level = DVec2::new(ahead.x, ahead.z);
@@ -870,8 +890,13 @@ impl Shoal {
             heading = heading.perp();
         }
         let pitch = match self.kind {
-            Swimmer::Crab
-            | Swimmer::Trilobite
+            Swimmer::Crab => {
+                let reach = 0.5 * f64::from(self.kind.long_m());
+                let at = DVec2::new(here.x, here.z);
+                let fall = bed(at + reach * heading).zip(bed(at - reach * heading));
+                fall.map_or(0.0, |(fore, aft)| ((fore - aft) / (2.0 * reach)).atan())
+            }
+            Swimmer::Trilobite
             | Swimmer::Jellyfish
             | Swimmer::CombJelly
             | Swimmer::Ammonite
@@ -894,6 +919,8 @@ impl Shoal {
         let mut at = here + away;
         if self.kind.ways().level != Level::Bed {
             at.y = at.y.clamp(self.low_m, self.high_m);
+        } else if let Some(bed) = bed(DVec2::new(at.x, at.z)) {
+            at.y = bed + OFF_THE_BED * f64::from(self.kind.long_m());
         }
         // One that lies along the bed keeps its tail off it as it rises, and its head under water.
         let half_long = 0.5 * f64::from(self.kind.long_m());
@@ -919,7 +946,7 @@ impl Swimmer {
             Swimmer::SeaTurtle => 2.8,
             Swimmer::PondTurtle => 1.3,
             Swimmer::Penguin => 0.55,
-            Swimmer::Crab => 0.4,
+            Swimmer::Crab => 0.8,
             Swimmer::Trilobite => 1.0,
             // The fin on its back is a blur.
             Swimmer::Seahorse => 0.14,
@@ -990,6 +1017,44 @@ mod tests {
 
     fn kinds(here: &Habitat, colony: bool) -> HashSet<Swimmer> {
         all(here, colony).iter().map(|s| s.kind).collect()
+    }
+
+    /// 2026-12-24: crabs swam up off the bed, as only a few kinds do.
+    #[test]
+    fn a_crab_scuttles_on_the_bed_and_stops() {
+        let slope = |p: DVec2| -5.0 + 0.1 * p.x;
+        let column = |p: DVec2| {
+            Some(Column {
+                bed_m: slope(p),
+                level_m: 0.0,
+            })
+        };
+        let water = here(Water::Sea, 0.0, 20.0);
+        let homes = (0..400).map(|k| IVec2::new(k % 20, k / 20));
+        let homes = homes.filter(|t| (0..3).contains(&t.x));
+        let crab = homes
+            .flat_map(|t| shoals(t, &water, false, column, |_| Vec::new()))
+            .find(|s| s.kind == Swimmer::Crab)
+            .expect("a crab");
+        let pose = |t| crab.pose(0, t, None, |p| Some(slope(p)));
+        let (mut still, mut quick, mut askew) = (0, 0, 0);
+        for i in 0..1000 {
+            let (a, b) = (pose(f64::from(i) * 0.05), pose(f64::from(i + 1) * 0.05));
+            let over = a.at.y - slope(DVec2::new(a.at.x, a.at.z));
+            assert!((0.0..0.04).contains(&over), "{over}");
+            let went = b.at - a.at;
+            let mps = went.length() / 0.05;
+            assert!(mps < 1.6, "{mps}");
+            still += u32::from(mps < 1e-6);
+            if mps > 0.1 {
+                quick += 1;
+                let way = DVec2::new(went.x, went.z).normalize();
+                // Where it turns on the spot it may be a little off.
+                askew += u32::from(way.dot(a.heading).abs() > 0.35);
+            }
+        }
+        assert!(still > 300 && quick > 200, "{still} {quick}");
+        assert!(20 * askew < quick, "it goes sideways: {askew} of {quick}");
     }
 
     #[test]
@@ -1504,7 +1569,7 @@ mod tests {
         }
         let puddle = |_: DVec2| {
             Some(Column {
-                bed_m: -0.5,
+                bed_m: -0.25,
                 level_m: 0.0,
             })
         };
