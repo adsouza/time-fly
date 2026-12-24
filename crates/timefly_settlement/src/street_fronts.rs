@@ -461,6 +461,7 @@ mod tests {
     use std::f64::consts::FRAC_PI_2;
     use std::sync::Arc;
     use timefly_core::deep_time::CalendarYear;
+    use timefly_core::settlement::architecture::{Design, regional_layout};
 
     /// Looking a house up by squares finds the one a look at every house does.
     #[test]
@@ -484,8 +485,19 @@ mod tests {
     /// `(past its middle, m; direction, radians; half width, m)`: how many houses it wants, and
     /// their lots.
     fn laid(year: i32, streets: &[(DVec2, f64, f64)]) -> (Site, usize, Vec<OrientedRect>, Survey) {
-        let source =
-            crate::test_support::flat_source_in(19.4335, -99.1330, 30., CalendarYear(year));
+        let (site, houses, fitted, survey) = fitted([19.4335, -99.1330], year, streets);
+        let lots = fitted.into_iter().map(|b| b.footprint).collect();
+        (site, houses.len(), lots, survey)
+    }
+
+    /// The first whole district of the city round `at` in `year`: its houses as it lays them, and
+    /// as they stand along `streets` ([`laid`]) in the region's frame.
+    fn fitted(
+        [lat, lon]: [f64; 2],
+        year: i32,
+        streets: &[(DVec2, f64, f64)],
+    ) -> (Site, Vec<Building>, Vec<Building>, Survey) {
+        let source = crate::test_support::flat_source_in(lat, lon, 30., CalendarYear(year));
         let basis = source.grid.spec.frame().basis();
         let tile = crate::tiles::SettlementTileKey { ix: 0, iz: 0 }.rect();
         let full =
@@ -507,21 +519,50 @@ mod tests {
             ground.insert([a + side, b - side, a - side]);
             ground.insert([a + side, b + side, b - side]);
         }
-        let SiteOrigin::Fabric(district) = site.origin else {
-            unreachable!()
-        };
-        let layout = fabric::layout(district, &site);
-        let wanted = layout.buildings.len();
+        let layout = regional_layout(&site, source.grid.spec.snapshot);
+        let houses = layout.buildings.clone();
         let year = source.grid.spec.snapshot.date();
         let mut fit = StreetFit::new(site, layout, carry, &survey.streets, &basis, year);
         while !fit.step(&survey, &basis, 24) {}
-        let lots = fit
+        let stand = fit
             .layout
             .buildings
             .iter()
-            .map(|b| carry.building(&basis, b).unwrap().footprint)
+            .map(|b| carry.building(&basis, b).unwrap())
             .collect();
-        (site, wanted, lots, survey)
+        (site, houses, stand, survey)
+    }
+
+    /// Two sets of five streets 8 m wide, `apart` (m), crossing at right angles.
+    fn grid(apart: f64) -> Vec<(DVec2, f64, f64)> {
+        [0.4, 0.4 + FRAC_PI_2]
+            .into_iter()
+            .flat_map(|angle| (-2..=2).map(move |k| (angle, f64::from(k) * apart)))
+            .map(|(a, off)| (DVec2::from_angle(a).perp() * off, a, 4.0))
+            .collect()
+    }
+
+    /// Fells Point's rowhouses line its mapped streets as often as the district lays them, and
+    /// aren't left out for its town houses.
+    #[test]
+    fn rowhouses_line_the_mapped_streets_too() {
+        let share = |houses: &[Building]| {
+            let marble = |b: &&Building| b.form == Design::MarbleRowhouse.form();
+            houses.iter().filter(marble).count() as f64 / houses.len() as f64
+        };
+        let streets = grid(100.0);
+        let (_, houses, stand, _) = fitted([39.283, -76.593], 1900, &streets);
+        let (laid, lined) = (share(&houses), share(&stand));
+        println!(
+            "{laid:.2} of {} laid, {lined:.2} of {} stand",
+            houses.len(),
+            stand.len()
+        );
+        assert!(
+            laid > 0.5 && lined > laid - 0.15,
+            "{laid} laid, {lined} stand"
+        );
+        assert!(stand.len() * 2 > houses.len());
     }
 
     /// Both sides of a city's mapped streets are rows of houses that face them, on neither the
@@ -570,12 +611,7 @@ mod tests {
     /// as many as the district wants, none of them in another.
     #[test]
     fn courts_fill_the_middle_of_a_block() {
-        let angle = 0.4;
-        let streets: Vec<_> = [0.0, FRAC_PI_2]
-            .into_iter()
-            .flat_map(|turn| (-2..=2).map(move |k| (angle + turn, f64::from(k) * 130.0)))
-            .map(|(a, off)| (DVec2::from_angle(a).perp() * off, a, 4.0))
-            .collect();
+        let streets = grid(130.0);
         let (_, wanted, lots, survey) = laid(1900, &streets);
         let behind = lots
             .iter()
