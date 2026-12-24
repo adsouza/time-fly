@@ -1,11 +1,12 @@
 //! Flight: altitude constants, cloud density, the chase camera, the landing mark and the HUD's
-//! position and compass, a resumed flight's descent, and the arrival over the player's own place
-//! (pure logic).
+//! position and compass, the descent that flies itself, a resumed flight's descent, and the arrival
+//! over the player's own place (pure logic).
 
 pub mod altitudes;
 pub mod bed;
 pub mod chase;
 pub mod cloud;
+pub mod descent;
 pub mod dive;
 pub mod globe;
 pub mod hop;

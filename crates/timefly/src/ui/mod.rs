@@ -10,12 +10,12 @@ pub mod altitude;
 pub mod bug_shot;
 pub mod cancel_flight;
 pub mod caption;
+mod climb_buttons;
 pub(crate) mod controls_key;
 pub mod copyable;
 pub mod crash_notice;
 pub mod credits;
 pub mod crosshair;
-
 pub mod fps;
 pub mod key_strip;
 pub mod measured_speed;
@@ -146,6 +146,7 @@ impl Plugin for GameUiPlugins {
         .add_plugins(own_place::OwnPlacePlugin {
             button: cfg!(target_arch = "wasm32"),
         })
+        .add_plugins(climb_buttons::ClimbButtonsPlugin)
         .init_resource::<PointerOverUi>()
         .add_systems(PreUpdate, track_pointer_over_ui);
     }
