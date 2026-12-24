@@ -161,6 +161,9 @@ jobs:
           name: mac-binary
           path: mac-binary
 
+      - name: Install the icon renderer
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends librsvg2-bin
+
       - name: Stage and pack
         run: |
           tar -C mac-binary -xzf mac-binary/timefly.tar.gz
