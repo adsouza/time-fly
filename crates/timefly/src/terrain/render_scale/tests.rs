@@ -376,3 +376,43 @@ fn variable_gpu_load_preserves_rung_order() {
     }
     assert!(drops > 0 && restores > 0);
 }
+
+#[test]
+fn the_region_camera_knows_its_target_whenever_the_scale_changes() {
+    use bevy::render::camera::camera_system;
+    use bevy::window::{WindowCreated, WindowResized, WindowResolution, WindowScaleFactorChanged};
+
+    let mut app = App::new();
+    app.init_resource::<Assets<Image>>()
+        .init_resource::<bevy::render::texture::ManualTextureViews>()
+        .add_message::<AssetEvent<Image>>()
+        .add_message::<WindowCreated>()
+        .add_message::<WindowResized>()
+        .add_message::<WindowScaleFactorChanged>()
+        .add_systems(PostUpdate, camera_system.in_set(CameraUpdateSystems));
+    add_render_scale(&mut app);
+    app.world_mut().spawn((
+        PrimaryWindow,
+        Window {
+            resolution: WindowResolution::new(1200, 800).with_scale_factor_override(2.0),
+            ..default()
+        },
+    ));
+    let camera = app
+        .world_mut()
+        .spawn((RegionCamera, Camera3d::default()))
+        .id();
+    // A phone's screen: the UI is drawn at the scale factor of the camera that draws it.
+    for (scale, factor, size) in [
+        (1.0, 2.0, UVec2::new(1200, 800)),
+        (0.5, 1.0, UVec2::new(600, 400)),
+        (0.75, 1.0, UVec2::new(900, 600)),
+        (1.0, 2.0, UVec2::new(1200, 800)),
+    ] {
+        app.insert_resource(RenderScale::dynamic_at(scale));
+        app.update();
+        let camera = app.world().get::<Camera>(camera).unwrap();
+        assert_eq!(camera.target_scaling_factor(), Some(factor), "at {scale}");
+        assert_eq!(camera.physical_target_size(), Some(size), "at {scale}");
+    }
+}
