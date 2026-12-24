@@ -21,6 +21,48 @@ pub struct SubmergedLook {
     /// x: the least light a surface shows; y: how much of the net of light it takes; z: a fish's
     /// scales to the metre; w: how much they shimmer, 0 to 1.
     pub light: Vec4,
+    /// What bends in waves as it swims ([`Wave`]); all 0 for what doesn't.
+    pub wave: Vec4,
+    /// What beats broad soft wings ([`Flap`]); all 0 for what doesn't.
+    pub flap: Vec4,
+}
+
+/// The waves along a body that swims like an eel, in its own measures. A vertex swings to the side
+/// by the slow wave of the body, which grows from the snout to the tail, and by the quick ripple
+/// of its fins, as many metres as its colour's alpha falls short of 1.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Wave {
+    /// How far (m) its tail swings either way.
+    pub body_m: f32,
+    /// Its length (m), its middle at the origin.
+    pub long_m: f32,
+    /// How many ripples stand along it, and how many pass a second.
+    pub ripples: f32,
+    pub beats_per_s: f32,
+}
+
+/// Wings that beat up and down together, bending as they do.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Flap {
+    /// How far (m) their tips go either way.
+    pub tip_m: f32,
+    /// From the middle of the body to a tip (m).
+    pub wing_m: f32,
+    /// How far (radians) the tips are behind the body.
+    pub lag: f32,
+    pub beats_per_s: f32,
+}
+
+impl From<Flap> for Vec4 {
+    fn from(f: Flap) -> Vec4 {
+        Vec4::new(f.tip_m, f.wing_m, f.lag, f.beats_per_s)
+    }
+}
+
+impl From<Wave> for Vec4 {
+    fn from(w: Wave) -> Vec4 {
+        Vec4::new(w.body_m, w.long_m, w.ripples, w.beats_per_s)
+    }
 }
 
 #[derive(Asset, AsBindGroup, Reflect, Clone, Debug, Default)]
@@ -57,6 +99,8 @@ pub fn submerged_material(roughness: f32) -> SubmergedMaterial {
         extension: SubmergedExtension {
             look: SubmergedLook {
                 light: Vec4::new(BOULDER_SHADE_FLOOR * full_sun_illumination(), 1.0, 0.0, 0.0),
+                wave: Vec4::ZERO,
+                flap: Vec4::ZERO,
             },
         },
     }

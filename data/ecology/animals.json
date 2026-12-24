@@ -707,5 +707,23 @@
     {"lat": [20, 36], "lon": [105, 121]},
     {"lat": [-36, -16], "lon": [142, 153]}
   ],
-  "dodo": [{"lat": [-20.54, -19.97], "lon": [57.29, 57.81], "since": 100000, "until_ce": 1699, "note": "Mauritius, until about 1700"}]
+  "dodo": [{"lat": [-20.54, -19.97], "lon": [57.29, 57.81], "since": 100000, "until_ce": 1699, "note": "Mauritius, until about 1700"}],
+  "electric_eel": [
+    {"lat": [-13, 0.5], "lon": [-76, -48], "since": 7100000, "note": "The Amazon's lowlands and the Brazilian Shield's rivers that run north to it"},
+    {"lat": [0.5, 6], "lon": [-70, -60], "since": 7100000, "note": "The Rio Negro, the Casiquiare and the upper Orinoco"},
+    {"lat": [5, 10], "lon": [-72, -61], "since": 7100000, "note": "The Orinoco's plains and delta", "except": [{"lat": [8, 10], "lon": [-72, -70.7], "note": "Lake Maracaibo's rivers"}]},
+    {"lat": [0.5, 8.6], "lon": [-61, -50], "since": 7100000, "note": "The Guianas and Amapá"}
+  ],
+  "manatee": [
+    {"lat": [24, 32.5], "lon": [-98, -79.5], "since": 240000, "note": "Florida, the Gulf coast and Georgia"},
+    {"lat": [18, 24], "lon": [-98, -62], "since": 1340000, "note": "Mexico's Gulf and Caribbean coasts, the Bahamas and the Greater Antilles"},
+    {"lat": [15, 18], "lon": [-90, -61], "since": 1340000, "note": "Belize, Guatemala, Honduras and Jamaica"},
+    {"lat": [9.6, 15], "lon": [-84.5, -80], "since": 1340000, "note": "The Mosquito Coast"},
+    {"lat": [9.1, 9.7], "lon": [-82.5, -77.5], "since": 1340000, "note": "Panama's Caribbean side"},
+    {"lat": [7.5, 13], "lon": [-77.5, -60], "since": 5300000, "note": "The Magdalena, Lake Maracaibo and the Orinoco"},
+    {"lat": [0, 8.6], "lon": [-60, -49.5], "since": 5300000, "note": "The Guianas"},
+    {"lat": [-10.5, 2], "lon": [-75.5, -49.5], "since": 5300000, "note": "The Amazon's lowlands"},
+    {"lat": [-11, 0], "lon": [-49.5, -34.5], "since": 5300000, "note": "Brazil's north-east, to Alagoas"},
+    {"lat": [-9.6, 16.8], "lon": [-17.6, 14], "since": 3800000, "note": "West Africa from the Senegal to the Cuanza, and the Niger up to Mali"}
+  ]
 }

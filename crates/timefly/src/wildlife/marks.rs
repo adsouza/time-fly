@@ -1,6 +1,7 @@
 //! Marks that show rare animals and boats from the air: penguin colonies and walrus haulouts
 //! ([`super::colonies`]), rare land animals of every era ([`super::sightings`]), the sea's animals
-//! ([`super::aquatic`]) and the boats on coasts and sea lanes ([`crate::ships`]).
+//! ([`super::aquatic`], and [`super::roamers`] under it, for the nymph too) and the boats on coasts
+//! and sea lanes ([`crate::ships`]).
 //!
 //! Wildlife exists only within a few hundred metres of the camera and draws only within about
 //! 110 m (sea animals 1.4 km, boats 8 km), so from the air they are invisible or lost on the
@@ -157,7 +158,7 @@ pub const SHADOW: Srgba = Srgba::new(0.38, 0.38, 0.4, 0.35);
 const SHADOW_DEPTH_BIAS: f32 = -0.05;
 const DOT_DEPTH_BIAS: f32 = -0.055;
 /// The most fill lines one blob draws.
-const MAX_FILL: usize = 12;
+const MAX_FILL: usize = 40;
 /// The dots' places in the cluster (unit disc), loosely clumped like animals on the ice; a look
 /// with fewer dots takes the first, nearest the middle.
 const DOTS: [[f64; 2]; 18] = [
@@ -310,6 +311,41 @@ pub fn strokes(
     (out, opacity(look, d))
 }
 
+/// Half the length and half the height of a far mark that faces the eye (degrees).
+const FACING_DEG: [f64; 2] = [0.45, 0.2];
+
+/// The mark at `spot` seen from `eye` at about its own height, where one lying flat would show
+/// only its edge: a lens of level lines turned to the eye, and how opaque it is. It keeps its size
+/// on screen, then swells to the animal's.
+pub fn facing(spot: DVec3, eye: DVec3, look: Look) -> (Vec<Stroke>, f64) {
+    let d = eye.distance(spot);
+    let t = growth(look, d);
+    let half = |deg: f64, body: f64| {
+        let far = d * deg.to_radians().tan();
+        far + (body - far).max(0.0) * t
+    };
+    let long = half(FACING_DEG[0], look.body.half_len_m);
+    let high = half(FACING_DEG[1], look.body.half_width_m);
+    let step = FILL_STEP_PX * d * PX_DEG.to_radians().tan();
+    let to_eye = (eye - spot).normalize_or(DVec3::Z);
+    let across = DVec3::Y.cross(to_eye).normalize_or(DVec3::X);
+    let up = to_eye.cross(across);
+    let lines = ((2.0 * high / step).ceil() as usize).clamp(1, MAX_FILL);
+    let strokes = (0..lines).map(|k| {
+        // Each in the middle of its strip, as those of a dash.
+        let o = (2 * k + 1) as f64 / lines as f64 - 1.0;
+        let (c, half) = (
+            spot + up * (high * o),
+            across * (long * (1.0 - o * o).sqrt()),
+        );
+        Stroke::Line {
+            a: c - half,
+            b: c + half,
+        }
+    });
+    (strokes.collect(), opacity(look, d))
+}
+
 pub use timefly_wildlife::herds::heading;
 
 /// Where a mark's shadow falls from it, `px` metres to a pixel, with the sun toward `sun`: along
@@ -347,6 +383,7 @@ struct Marked<'w, 's> {
     colonies: Res<'w, colonies::Colonies>,
     sightings: Res<'w, sightings::Sightings>,
     sea: Option<Res<'w, aquatic::SeaSightings>>,
+    roamers: Option<Res<'w, roamers::Roamers>>,
     ships: Option<Res<'w, Ships>>,
     boats: Query<'w, 's, &'static Ship>,
     time: Res<'w, Time<Virtual>>,
@@ -362,6 +399,8 @@ struct Mark {
     level: Option<f64>,
     under: Option<f64>,
     far_fade: bool,
+    /// Whether it faces the eye and casts no shadow, as under the water ([`facing`]).
+    faces: bool,
 }
 
 impl Mark {
@@ -373,6 +412,7 @@ impl Mark {
             level: None,
             under: None,
             far_fade: false,
+            faces: false,
         }
     }
 
@@ -408,6 +448,12 @@ impl Marked<'_, '_> {
                 push_animal(&mut marks, &e, level, eye, elapsed);
             }
         }
+        if let Some(roamers) = &self.roamers {
+            let parties = roamers.on(grid);
+            for m in roamers::marked(parties, eye, elapsed, MAX_AERIAL_SEA_MARKS) {
+                push_roamer(&mut marks, &m, eye);
+            }
+        }
         if let Some(ships) = self
             .ships
             .as_deref()
@@ -416,6 +462,22 @@ impl Marked<'_, '_> {
             self.push_boats(&mut marks, ships, grid, elapsed);
         }
         marks
+    }
+
+    /// The marks for a nymph at `eye` that sees `sight_m`: the large rare animals, where they swim.
+    fn under_water(&self, grid: &Arc<RegionGrid>, eye: DVec3, sight_m: f64) -> Vec<Mark> {
+        let elapsed = self.time.elapsed_secs_f64();
+        let parties = self.roamers.iter().flat_map(|r| r.on(grid));
+        roamers::marked(parties, eye, elapsed, MAX_AERIAL_SEA_MARKS)
+            .into_iter()
+            .filter_map(|m| {
+                let look = roamers::from_under(m.kind, sight_m, eye.distance(m.at))?;
+                Some(Mark {
+                    faces: true,
+                    ..Mark::on_land(m.at, look, m.yaw)
+                })
+            })
+            .collect()
     }
 
     /// The marks of the boats on the region's routes.
@@ -495,6 +557,23 @@ fn push_animal(
     });
 }
 
+/// The mark of a large animal that keeps under the water: its dash from afar, and its shape once
+/// that has faded.
+fn push_roamer(marks: &mut Vec<Mark>, m: &roamers::Marked, eye: DVec3) {
+    let look = roamers::look(m.kind);
+    let at = m.at.with_y(m.level_m);
+    let shown = 1.0 - opacity(look, eye.distance(at));
+    let shape = Mark {
+        under: Some(shown),
+        ..Mark::on_water(at, roamers::under(m.kind), m.yaw)
+    };
+    marks.extend((shown > 0.01).then_some(shape));
+    marks.push(Mark {
+        far_fade: true,
+        ..Mark::on_water(at, look, m.yaw)
+    });
+}
+
 /// Effective opacity for `mark` seen from `eye`, or `None` once its far fade drops out.
 fn mark_opacity(mark: &Mark, eye: DVec3, opacity: f64) -> Option<f32> {
     let far = if mark.far_fade {
@@ -522,7 +601,7 @@ fn draw_mark(
         return;
     };
     let fade = |c: Srgba| c.with_alpha(c.alpha * opacity);
-    if mark.under.is_none() {
+    if mark.under.is_none() && !mark.faces {
         let px = eye.distance(mark.at) * PX_DEG.to_radians().tan();
         let away = shadow_offset(sun, px);
         let moved = strokes.iter().map(|s| s.moved(away));
@@ -531,7 +610,8 @@ fn draw_mark(
     put_all(gizmos, render, strokes.into_iter(), fade(mark.look.color));
 }
 
-/// Draws every mark for the region camera; none under the water, whose murk would not dim them.
+/// Draws every mark for the region camera. Under the water, whose murk doesn't dim them, only the
+/// large rare animals have one.
 fn draw(
     dive: Option<Res<DiveState>>,
     marked: Marked,
@@ -541,7 +621,7 @@ fn draw(
     mut gizmos: Gizmos<MarkGizmos>,
     mut shadows: Gizmos<MarkShadowGizmos>,
 ) {
-    let Some(view) = view.filter(|_| !dive.is_some_and(|d| d.submerged())) else {
+    let Some(view) = view else {
         return;
     };
     let eye = view.camera_local_m;
@@ -552,7 +632,13 @@ fn draw(
         .iter()
         .next()
         .map_or(REGION_SUN_DIRECTION, |t| -t.forward().as_vec3());
-    for mark in marked.all(&view.grid, eye) {
+    let marks = match dive.filter(|d| d.submerged()) {
+        None => marked.all(&view.grid, eye),
+        Some(dive) => dive.view().map_or_else(Vec::new, |water| {
+            marked.under_water(&view.grid, eye, water.murk.sight_m)
+        }),
+    };
+    for mark in marks {
         draw_mark(&mark, eye, &ground, render, sun, &mut gizmos, &mut shadows);
     }
 }
@@ -560,6 +646,9 @@ fn draw(
 /// A mark's strokes and opacity, standing on its water level or on the drawn `ground`.
 fn mark_strokes(mark: &Mark, eye: DVec3, ground: &impl Fn(f64, f64) -> f64) -> (Vec<Stroke>, f64) {
     let (spot, look, yaw) = (mark.at, mark.look, mark.yaw);
+    if mark.faces {
+        return facing(spot, eye, look);
+    }
     match mark.level {
         Some(level) => strokes(spot, eye, look, yaw, |x, z| {
             let d = DVec2::new(eye.x, eye.z).distance(DVec2::new(x, z));
@@ -584,6 +673,7 @@ fn put_all<G: GizmoConfigGroup>(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use timefly_core::fauna::swimmers::Swimmer;
 
     const FLAT: f64 = 20.;
     fn flat(_: f64, _: f64) -> f64 {
@@ -619,6 +709,32 @@ mod tests {
             assert!(p.y > FLAT + r);
             assert!((p.xz() - spot.xz()).length() <= 20_000. * SPREAD_DEG.to_radians().tan() + 1.);
         }
+    }
+
+    #[test]
+    fn a_mark_under_the_water_faces_the_eye() {
+        let look = roamers::from_under(Swimmer::MantaRay, 30.0, 300.0).expect("in reach");
+        let spot = DVec3::new(4.0, -6.0, 9.0);
+        // Its width and height on screen (degrees), from a nymph as deep as it is.
+        let size = |away: f64| {
+            let eye = spot + DVec3::new(0.6, 0.0, 0.8) * away;
+            let (lines, opaque) = facing(spot, eye, look);
+            assert_eq!(opaque, 1.0);
+            let ends = lines.iter().flat_map(|s| match *s {
+                Stroke::Line { a, b } => [a, b],
+                Stroke::Ring { .. } => unreachable!("lines only"),
+            });
+            let ends: Vec<_> = ends.map(|p| p - spot).collect();
+            assert!(ends.iter().all(|p| p.dot(eye - spot).abs() < 1e-6 * away));
+            let most = |of: &dyn Fn(&DVec3) -> f64| ends.iter().map(of).fold(0.0, f64::max);
+            let half = [most(&|p| p.xz().length()), most(&|p| p.y)];
+            half.map(|m| (2.0 * m / away).atan().to_degrees())
+        };
+        let (near, far) = (size(200.0), size(600.0));
+        assert!((near[0] - far[0]).abs() < 1e-3 && (near[1] - far[1]).abs() < 1e-3);
+        assert!(far[0] > 0.8 && far[1] > 0.2, "{far:?}");
+        // As wide as the ray where it comes in sight.
+        assert!(size(29.0)[0] > 6.0);
     }
 
     #[test]

@@ -8,6 +8,7 @@ use bevy::camera::visibility::RenderLayers;
 use bevy::light::NotShadowCaster;
 use bevy::math::{DVec2, DVec3, IVec2};
 use bevy::prelude::*;
+use timefly_core::flight::bed::BedMix;
 use timefly_core::flight::dive::{Water, downstream};
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
@@ -19,7 +20,7 @@ use super::growth_models::{Shapes, Stand, Trunk};
 use super::submerged::{SubmergedMaterial, growth_material};
 use crate::application::dive::{DiveState, Waters};
 use crate::application::flight::FlyEye;
-use crate::application::view::{BedHere, BedObstacles, Canals, DrawnRegion};
+use crate::application::view::{BedHere, BedObstacles, BedView, Canals, DrawnRegion};
 use crate::scatter::ScatterAnchor;
 use crate::scene::TERRAIN_LAYER;
 use crate::sky::RegionSky;
@@ -87,7 +88,7 @@ fn read(waters: &Waters, at: DVec2, region: &DrawnRegion, sky: &RegionSky, brisk
     let spec = region.grid.spec;
     let water = waters.kind(at);
     let dir = spec.frame().local_to_dir(at.x, at.y);
-    let (lat_deg, _) = geo_to_latlon(render_to_geo(dir));
+    let (lat_deg, lon_deg) = geo_to_latlon(render_to_geo(dir));
     let way = downstream(at, |q| waters.river_level_m(q)).unwrap_or_default();
     Read {
         at,
@@ -97,11 +98,50 @@ fn read(waters: &Waters, at: DVec2, region: &DrawnRegion, sky: &RegionSky, brisk
             age: spec.snapshot,
             biome: sky.biome,
             lat_deg,
+            lon_deg,
             clear: water == Water::Sea && clear_sea(waters, at),
             brisk,
         },
         drift: way.as_vec2() * if brisk { BRISK_LEAN } else { SLOW_LEAN },
     }
+}
+
+/// What the bed `floor` is made of at `p` and its depth (m), `None` out of the water.
+fn ground_at(
+    floor: &TileFloor,
+    bed: &BedView,
+    region: &DrawnRegion,
+    p: DVec2,
+) -> Option<(BedMix, f64)> {
+    let (height, slope, level) = floor.at(p)?;
+    let coarse = timefly_core::flight::bed::patch(cells(&region.settings, p));
+    let depth = level - height;
+    let mix = bed.ground.mix(depth as f32, slope.length() as f32, coarse);
+    Some((mix, depth))
+}
+
+/// What an animal can hold on to on the small plot `tile`: each plant and the height (m) of its
+/// foot.
+pub(super) fn holds_on(
+    waters: &Waters,
+    here: &Habitat,
+    bed: &BedView,
+    region: &DrawnRegion,
+    tile: IVec2,
+) -> Vec<(Growth, f64)> {
+    /// The ground changes a little as the nymph swims on: only the plants that would stand on
+    /// poorer ground too are sure to be there.
+    const SURE: f32 = 0.7;
+    let side = Plot::Small.tile_m();
+    let floor = TileFloor::read(waters, tile.as_dvec2() * side, side);
+    let poorer = |p| {
+        let (mix, depth) = ground_at(&floor, bed, region, p)?;
+        Some((mix.map(|share| share * SURE), depth))
+    };
+    growths(tile, Plot::Small, here, poorer)
+        .into_iter()
+        .filter_map(|g| Some((g, floor.at(g.at)?.0)))
+        .collect()
 }
 
 /// What of `growth`, standing as `s` about `middle` at `base_m`, is in the nymph's way.
@@ -249,11 +289,7 @@ pub(super) fn plant_bed(
         let floor = TileFloor::read(&waters, tile.as_dvec2() * side, side);
         let middle = (tile.as_dvec2() + 0.5) * side;
         let all = growths(tile, plot, &read.here, |p| {
-            let (height, slope, level) = floor.at(p)?;
-            let coarse = timefly_core::flight::bed::patch(cells(&region.settings, p));
-            let depth = level - height;
-            let mix = bed.ground.mix(depth as f32, slope.length() as f32, coarse);
-            Some((mix, depth))
+            ground_at(&floor, &bed, &region, p).filter(|_| !waters.too_salt(p))
         });
         let planted = plant(&all, &floor, middle, read.drift);
         let mut entity = commands.spawn((
