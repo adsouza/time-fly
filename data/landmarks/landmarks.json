@@ -172369,6 +172369,79 @@
           ]
         }
       ]
+    },
+    {
+      "id": "newyorkcity-intrepid",
+      "rank": 1558,
+      "group": "newyorkcity-intrepid",
+      "name": "Intrepid Museum",
+      "category": "museums & galleries",
+      "anchor": [40.764927, -74.000695],
+      "yaw_deg": 118.9,
+      "footprint": {
+        "rect": [312, 118]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1982,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-intrepid",
+            "phase": "opened"
+          },
+          "caption": "aircraft carrier of 1943, a museum since 1982",
+          "top_m": 55,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Intrepid_Museum (opened August 1982 at Pier 86)",
+            "https://en.wikipedia.org/wiki/USS_Intrepid (872 ft long, 820 ft on the waterline, 93 to 103 ft in the beam; angled deck and enclosed bow from the refit of the 1950s)",
+            "Builder's estimates: the heights of the flight deck (17 m), the island and the mast; the carrier's sides between the published sizes"
+          ]
+        },
+        {
+          "from": 1989,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-intrepid",
+            "phase": "moored"
+          },
+          "caption": "joined by the submarine Growler and the destroyer Edson",
+          "top_m": 55,
+          "sources": [
+            "https://en.wikipedia.org/wiki/USS_Growler_(SSG-577) (at the museum from 1989; 317 ft long)",
+            "https://en.wikipedia.org/wiki/USS_Edson (at the museum from 1989 to 2004; 418 ft long)",
+            "U.S. Navy photographs of 2 and 24 May 1989 (public domain, Wikimedia Commons: Growler and the Intrepid from upriver, and USS Intrepid island 1989.jpg): the aircraft and helicopters on deck, the pier's canopy and stair towers",
+            "https://commons.wikimedia.org/wiki/File:Intrepid_N_New_York_07-1987.jpg (the after deck)",
+            "Builder's estimates: where each aircraft stood in 1989, read by eye; the types of three jets and two helicopters seen from far off; which way Edson lay"
+          ]
+        },
+        {
+          "from": 2012,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-intrepid",
+            "phase": "shuttle"
+          },
+          "caption": "space shuttle Enterprise on the flight deck",
+          "top_m": 55,
+          "sources": [
+            "https://intrepidmuseum.org/ (Enterprise on show from July 2012, a Concorde since 2003, the pier rebuilt by 2008)",
+            "USDA NAIP orthophotos of 20 August 2023 and 4 July 2025 (public domain, via Microsoft Planetary Computer): the ship, the pier, the submarine and each aircraft's place",
+            "Photographs of June 2026 on Wikimedia Commons: the type and paint of each aircraft and helicopter",
+            "Published lengths, spans and heights of each aircraft type (Wikipedia)",
+            "Builder's estimates: the heights of the tent, the stair towers and the visitor centre; the tent stands open at its forward end so that the fly can see the shuttle"
+          ]
+        }
+      ]
     }
   ]
 }
