@@ -5,6 +5,8 @@
     "`swings` lists the figures more than four times above or below both neighbours that stand: sieges, sackings and lost capitals, and a few the tables give without one. The bake refuses any other, so a slipped digit can't come in unseen."
   ],
   "revisions": [
+    {"match": ["Abomey-Calavi", "Benin"], "set": {"name": "Abomey"}, "why": "Abomey-Calavi is a suburb of Cotonou, on the lagoon 80 km to the south. The point and the figures are Abomey's, the capital of the kings of Dahomey."},
+    {"match": ["Strasbourg", "France"], "set": {"earlier_centres": [{"at": [48.5818, 7.7482], "until": 1871}], "occupation": {"from": 1150, "interpolate_gaps": true}}, "why": "The point is the railway station's side of the modern city. Until the Germans built the Neustadt from 1871 the town was the Grande Île, with the cathedral at its heart, and a ring of suburbs round it. It was a walled city from its first figure here on, though it passed 20,000 people only about 1470."},
     {"match": ["Algiers", "Algiers"], "remove_pop": [[1925, 2220000]], "add_pop": [[1925, 222000]], "why": "A digit too many: 140,000 in 1900 and 430,000 in 1950."},
     {"match": ["Palermo", "Italy"], "remove_pop": [[1150, 125]], "add_pop": [[1150, 125000]], "why": "Three digits lost: 90,000 in 1100 and 150,000 in 1200."},
     {"match": ["Birmingham", "United States of America"], "remove_pop": [[1970, 2705000]], "why": "The English Birmingham's figure; Alabama's city had 445,000 in 1950 and 679,000 with its suburbs in 1975."},

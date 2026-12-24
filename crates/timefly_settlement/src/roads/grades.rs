@@ -926,8 +926,8 @@ impl Drawn<'_> {
     }
 
     /// Whether the strip at `mid` is left out: a ground road under a raised surface away from
-    /// the shore, a ground footpath across a raised pier deck, or a raised road along a landmark's
-    /// deck.
+    /// the shore, a ground footpath across a raised pier deck, a raised road along a landmark's
+    /// deck, or any street in a mine's yard.
     fn skipped(
         &self,
         shore: &timefly_core::settlement::city::survey::SurveyGround<f32>,
@@ -951,6 +951,7 @@ impl Drawn<'_> {
                 && !self.by_a_quay(mid))
             || (lift > 0. && landmark_span(self.source, mid, self.axis))
             || on_building_landmark
+            || self.source.works.over_halls(mid)
     }
 
     /// Draws the strip `u`–`v` into its chunk: a raised span (with a column where it crosses

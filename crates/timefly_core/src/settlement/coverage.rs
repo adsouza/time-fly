@@ -1451,7 +1451,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         "japan-and-korea",
         Ce1500,
         "japanese-timber",
-        "Machiya wall to wall in the castle towns, under boards and then tile; minka farmhouses under thatch, more under tile each century (`japan::mix`); modern towns from 1950."
+        "Machiya wall to wall in the castle towns, under boards and then tile; minka farmhouses under thatch, more under tile each century (`japan::mix`); modern towns from 1955."
     ),
     // Australia.
     fam!(

@@ -574,6 +574,17 @@ impl Works {
         })
     }
 
+    /// Whether a mapped street at region-local `p` would run over the yard of a landmark with halls
+    /// under its hill (a mine, a cellar) or over the ground kept round it: its walls and banks
+    /// stand where the survey's ground lay, the hill is steeper than the survey's, and it draws
+    /// its own yard.
+    pub fn over_halls(&self, p: DVec2) -> bool {
+        self.candidates("over_halls", p, 0.).any(|w| {
+            matches!(w, Work::Landmark(l) if l.entry.ground.halls_m > 0.
+                && (l.contains(p, 0.) || l.precinct.is_some_and(|a| a.contains(p))))
+        })
+    }
+
     /// Whether region-local `p` lies on a landmark's excavated ruins, whose surveyed outlines are
     /// no houses.
     pub fn in_ruins(&self, p: DVec2) -> bool {
@@ -1065,6 +1076,27 @@ mod tests {
         assert!(field.in_crown_reach(out.x, out.y));
         let far = stones.centre + DVec2::new(2_000.0, 0.0);
         assert!(!field.in_crown_reach(far.x, far.y));
+    }
+
+    #[test]
+    fn no_mapped_street_runs_over_a_mines_yard() {
+        // The way up to Ryugenji Mabu hung over the yard's walls as a dark slab.
+        let works = Works::for_region(&spec(2026, 35.1063, 132.43769));
+        let mine = works
+            .landmarks()
+            .find(|l| l.entry.id == "iwami-ryugenji-mabu")
+            .unwrap();
+        for (along, across) in [(5.0, 5.0), (0.0, mine.half.y + 30.0)] {
+            assert!(works.over_halls(mine.point(along, across)));
+        }
+        assert!(!works.over_halls(mine.point(400.0, 0.0)));
+        // A landmark without halls leaves the streets round it alone.
+        let works = Works::for_region(&spec(2026, 43.878944, -103.458921));
+        let rushmore = works
+            .landmarks()
+            .find(|l| l.entry.id == "mount-rushmore")
+            .unwrap();
+        assert!(!works.over_halls(rushmore.centre));
     }
 
     #[test]

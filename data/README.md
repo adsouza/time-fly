@@ -886,10 +886,12 @@ the [Overture Maps](https://overturemaps.org) base theme (release 2026-11-18.0):
 one of the box's seeds, where the
 [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model)
 surface stands at most 3 m above the box's level (so the Rideau Canal above Kingston Mills, 13 m
-higher, is no part of Lake Ontario). Every other cell is land. Water narrower than 60 m and land
+higher, is no part of Lake Ontario). A box may allow more: the lake
+map holds Lake Ohrid 4 m too low. Every other cell is land. Water narrower than 60 m and land
 narrower than 100 m are left out, as in [Island shores](#island-shores). The boxes are the
 Thousand Islands from Amherst Island to Chippewa Bay, and Toronto's waterfront from Humber Bay to
-Ashbridge's Bay, both at Lake Ontario's 74 m.
+Ashbridge's Bay, both at Lake Ontario's 74 m, and the whole of Lake Ohrid at 689 m, so that the
+church at Kaneo stands on its cliff and not in the water.
 
 Each box stores the signed distance to that shore (positive on land, in 8 m steps, clamped to
 ±1,016 m) on a grid 4 arcseconds apart, zstd-compressed, in the harbour shores' layout under the
@@ -900,15 +902,16 @@ Lands (1929), Front Street's harbour fill (1925), the island airport over Hanlan
 and the Leslie Street Spit (1980), each with its source. They stay out of `made_land.json`,
 which dates the coast mask's sea, because the coast mask counts the lake as land. Run from the
 repository root, with the GLO-30 tiles under the boxes (`Copernicus_DSM_COG_10_N44_00_W077_00_DEM.tif`,
-`..._N44_00_W076_00_...`, `..._N43_00_W080_00_...` from `copernicus-dem-30m.s3.amazonaws.com`) in
+`..._N44_00_W076_00_...`, `..._N43_00_W080_00_...`, `..._N40_00_E020_00_...`, `..._N41_00_E020_00_...` from `copernicus-dem-30m.s3.amazonaws.com`) in
 `DEM_DIR`:
 
 ```sh
 uv run --script tools/bakers/bake_lake_shores.py data/hydrology/lake_shores.json data/hydrology/lake_shores.bin DEM_DIR
 ```
 
-The 65,150-byte output had SHA-256
-`25ae2a5f5a0fa3b0bd3ecc8d2175f6b319a26ceb08491d404feb739bc52ab5f1` (2026-12-11).
+The 75,146-byte output had SHA-256
+`1af53ac278ff6d5bfc8e53b7f361aeda5471a23ab7a05460afcf79b78bfa26c3` (2026-12-24; Lake Ohrid's box joined the two
+of 2026-12-11).
 
 ## Made land
 

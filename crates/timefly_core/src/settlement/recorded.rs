@@ -796,6 +796,24 @@ mod tests {
         }
     }
 
+    /// Strasbourg passed 20,000 people only about 1470, but was a walled city long before: it is
+    /// drawn round its cathedral, and round the later town's middle once the Neustadt stands.
+    #[test]
+    fn strasbourg_is_a_city_round_its_cathedral_before_the_neustadt() {
+        use crate::settlement::city::footprint::eligible_record;
+        let at = |year: i32| {
+            let age = YearsBp::of_year(year);
+            shipped_cities()
+                .iter()
+                .find(|c| c.name == "Strasbourg" && c.people_at(age).is_some())
+                .filter(|c| eligible_record(c, c.people_at(age).unwrap(), age))
+                .map(|c| (c.lat_deg, c.lon_deg))
+        };
+        assert_eq!(at(1200), Some((48.5818, 7.7482)));
+        assert_eq!(at(1450), Some((48.5818, 7.7482)));
+        assert_eq!(at(1900), Some((48.58342, 7.74296)));
+    }
+
     #[test]
     fn the_shipped_table_has_london_and_beijing_in_1776() {
         let all = shipped_cities();

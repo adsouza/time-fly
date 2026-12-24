@@ -206,6 +206,26 @@ FITTED_WINGS = {
     "d3163e6b-9e27-45e6-af6d-7d35a1104ed9": (38, 3.6),  # Victoria Wharf
     "686a1ed1-0fc4-4062-be35-8f57258b5b9a": (-8, 3.6),  # adjoining complex
 }
+# Heights (m) of buildings the maps leave out or get wrong, read from photographs. They count
+# as reported.
+REVIEWED_HEIGHTS = {
+    # Bahla's old Friday mosque: one storey. The raster gives it the fort's height.
+    "d9ff62c4-c368-483c-99cf-5fb6ecf3c90c": 6.0,
+    # The visitors' buildings at Sumhuram, one storey each, on no height map.
+    **dict.fromkeys(
+        (
+            "8b2b6112-5858-45d2-a165-c7a2ed124d2e",
+            "cdea307a-b11a-4e1e-95d0-7f3caa0e1769",
+            "5fecc867-766e-4bbd-9ba9-ea8fb04141d1",
+            "4cdc854f-ed95-490c-80d5-36f64a597953",
+            "8e76c1d3-4110-4a16-bd61-a045e0474c7a",
+            "55eb5e18-2067-4bc5-88d5-0571db5097c7",
+            "9f4cf0cf-d23b-46ff-b020-a2173330f413",
+            "46a7f007-a2ea-469e-a951-ef9bce689075",
+        ),
+        4.0,
+    ),
+}
 RECORD = np.dtype(
     [
         ("lon", "<i4"),
@@ -241,7 +261,9 @@ def heights(rows, lon, lat, grid, default=DEFAULT_HEIGHT_M):
     block = np.asarray(grid["cells"])[
         np.floor((lat - y) / e).astype(int), np.floor((lon - x) / a).astype(int)
     ]
-    reported = np.array([row["height"] for row in rows], dtype=float)
+    reported = np.array(
+        [REVIEWED_HEIGHTS.get(row.get("id"), row["height"]) for row in rows], dtype=float
+    )
     floors = np.array([row["num_floors"] for row in rows], dtype=float) * FLOORS_M
     # Google's map measures the building itself, and the raster only its neighbourhood.
     mapped = np.array([row.get("estimate") or 0 for row in rows], dtype=float)
