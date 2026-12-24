@@ -171,6 +171,8 @@ BOXES = [
     ("meintjieskop", "Meintjieskop", -25.79, 28.16, -25.69, 28.27, None),
     # The slope that the Canal du Midi comes down by eight locks, west of Beziers.
     ("fonserannes", "Fonserannes", 43.28, 3.14, 43.38, 3.26, None),
+    # The sharp ridge that a castle stands on, east of the Fenouillèdes.
+    ("queribus", "Quéribus", 42.79, 2.56, 42.89, 2.69, None),
 ]
 
 

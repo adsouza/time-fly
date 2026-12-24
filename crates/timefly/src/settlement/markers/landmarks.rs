@@ -270,11 +270,12 @@ mod tests {
         };
         assert_eq!(
             squares(YearsBp(21_000.)),
-            ["cosquer", "fariseu-aurochs", "lascaux"]
+            ["chauvet-cave", "cosquer", "fariseu-aurochs", "lascaux"]
         );
         assert_eq!(
             squares(YearsBp(11_995.)),
             [
+                "chauvet-cave",
                 "cosquer",
                 "fariseu-aurochs",
                 "jebel-misma-camels",
@@ -283,7 +284,7 @@ mod tests {
             ]
         );
         // The panel of the Tsodilo Hills, painted about 900 CE, is the last to come.
-        for (age, count) in [(8_745., 10), (3_645., 25), (0., 32)] {
+        for (age, count) in [(8_745., 11), (3_645., 26), (0., 33)] {
             assert_eq!(squares(YearsBp(age)).len(), count, "{age}");
         }
     }

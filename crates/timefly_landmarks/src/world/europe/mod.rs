@@ -8,6 +8,7 @@ use super::*;
 mod albi;
 pub(super) mod cellar;
 mod church;
+mod forts;
 mod fronts;
 mod gothic;
 mod palaces;
@@ -27,7 +28,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "fontenay-abbey" => romanesque::fontenay(s),
         "saint-savin-abbey" => romanesque::savin(s),
         "conques-sainte-foy" => romanesque::conques(s),
-        _ => return palaces::build(s, id),
+        _ => return palaces::build(s, id).or_else(|| forts::build(s, id)),
     }
     s.m.one_finish_a_colour();
     Some(())

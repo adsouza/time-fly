@@ -1,0 +1,98 @@
+[
+  {
+    "id": "neuf-brisach-town",
+    "center": [
+      48.01777,
+      7.528333
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "neuf-brisach"
+    ]
+  },
+  {
+    "id": "queribus",
+    "center": [
+      42.8368,
+      2.621482
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "queribus-castle"
+    ]
+  },
+  {
+    "id": "arromanches",
+    "center": [
+      49.354646,
+      -0.617204
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "arromanches-mulberry"
+    ]
+  },
+  {
+    "id": "thiepval",
+    "center": [
+      50.050554,
+      2.685674
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "thiepval-memorial"
+    ]
+  },
+  {
+    "id": "cordouan",
+    "center": [
+      45.586318,
+      -1.173326
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "cordouan-lighthouse"
+    ]
+  },
+  {
+    "id": "loos-en-gohelle",
+    "center": [
+      50.444416,
+      2.780379
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "loos-slag-heaps"
+    ]
+  },
+  {
+    "id": "couvertoirade",
+    "center": [
+      43.912348,
+      3.317049
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "la-couvertoirade"
+    ]
+  },
+  {
+    "id": "chauvet",
+    "center": [
+      44.388113,
+      4.416073
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "chauvet-cave"
+    ]
+  }
+]

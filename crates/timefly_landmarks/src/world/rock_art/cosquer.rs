@@ -425,7 +425,7 @@ fn tide(s: &mut Site, wall: &Wall, long: f32) {
 }
 
 /// A bison, its hump high over a low bearded head.
-const BISON: Figure = Figure {
+pub(super) const BISON: Figure = Figure {
     fills: &[&[
         [0.0, 0.34],
         [0.02, 0.46],

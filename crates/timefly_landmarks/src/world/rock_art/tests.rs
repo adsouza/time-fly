@@ -37,6 +37,7 @@ const SITES: &[(&str, &[&str])] = &[
     ("tsodilo-hills", &["fresh", "worn"]),
     ("lascaux", &["painted", "choked", "shown", "closed"]),
     ("cosquer", &["painted", "sealed", "flooded"]),
+    ("chauvet-cave", &["painted", "sealed", "found"]),
 ];
 
 fn site(id: &str, phase: &str, lod: Lod) -> Model {
@@ -60,6 +61,7 @@ fn every_outline_fills_completely() {
         beasts::ALL,
         camonica::ALL,
         capivara::ALL,
+        chauvet::ALL,
         cosquer::ALL,
         engraved::ALL,
         ennedi::ALL,
@@ -76,7 +78,7 @@ fn every_outline_fills_completely() {
         twyfel::ALL,
     ]
     .concat();
-    assert_eq!(figures.len(), 80);
+    assert_eq!(figures.len(), 86);
     for (f, figure) in figures.iter().enumerate() {
         for outline in figure.fills {
             let points: Vec<Vec2> = outline.iter().map(|p| Vec2::from(*p)).collect();
@@ -244,10 +246,44 @@ fn cosquer_opens_to_the_fly_from_its_mouth_to_the_chamber_s_end() {
     }
 }
 
+/// The fly goes in at Chauvet's mouth and down the hall at every stage, over the fallen rocks once
+/// they lie there.
+#[test]
+fn chauvet_opens_to_the_fly_from_its_mouth_to_the_hall_s_end() {
+    use crate::interiors::probe;
+    for phase in ["painted", "sealed", "found"] {
+        let model = site("chauvet-cave", phase, Lod::Full);
+        let way = [
+            [0.0, 3.4, 40.0],
+            [0.0, 3.4, 26.0],
+            [0.0, 3.8, 13.0],
+            [0.0, 3.8, -12.0],
+        ]
+        .map(Vec3::from);
+        for leg in way.windows(2) {
+            assert_eq!(probe::blocked(&model, leg[0], leg[1]), None, "{phase}");
+        }
+        let hall = Vec3::new(0.0, 3.8, 2.0);
+        for out in [
+            [-7.6, 3.8, 2.0],
+            [7.6, 3.8, 2.0],
+            [0.0, 12.0, 2.0],
+            [0.0, 3.8, -36.0],
+        ] {
+            let hit = probe::blocked(&model, hall, Vec3::from(out));
+            assert!(hit.is_some(), "{phase}: through the rock to {out:?}");
+        }
+    }
+}
+
 /// Every collider of a cave lies inside the hill that covers it.
 #[test]
 fn nothing_solid_sticks_out_of_the_caves_hills() {
-    for (id, back, front) in [("lascaux", -29.0, 26.0), ("cosquer", -29.0, 30.0)] {
+    for (id, back, front) in [
+        ("lascaux", -29.0, 26.0),
+        ("cosquer", -29.0, 30.0),
+        ("chauvet-cave", -30.0, 29.0),
+    ] {
         let model = site(id, "painted", Lod::Full);
         for b in &model.colliders {
             let z = b.centre.z.clamp(back, front);

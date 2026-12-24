@@ -30170,17 +30170,166 @@
         "fitted": 16,
         "wings": 67
       }
+    },
+    "model-neuf-brisach-town": {
+      "first_pack": 4469,
+      "packs": 1,
+      "buildings": 9946,
+      "heights": {
+        "reported": 4295,
+        "floors": 70,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5633,
+        "default": 7
+      },
+      "street_fits": {
+        "large": 51,
+        "conflicts": 15,
+        "fitted": 11,
+        "wings": 70
+      }
+    },
+    "model-queribus": {
+      "first_pack": 4470,
+      "packs": 1,
+      "buildings": 1540,
+      "heights": {
+        "reported": 296,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1219,
+        "default": 24
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-arromanches": {
+      "first_pack": 4471,
+      "packs": 1,
+      "buildings": 3348,
+      "heights": {
+        "reported": 0,
+        "floors": 4,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3267,
+        "default": 76,
+        "part_height": 4
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-thiepval": {
+      "first_pack": 4472,
+      "packs": 1,
+      "buildings": 4422,
+      "heights": {
+        "reported": 427,
+        "floors": 3,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3960,
+        "default": 36,
+        "part_height": 52
+      },
+      "street_fits": {
+        "large": 18,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 7
+      }
+    },
+    "model-cordouan": {
+      "first_pack": 4473,
+      "packs": 1,
+      "buildings": 3,
+      "heights": {
+        "reported": 1,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-loos-en-gohelle": {
+      "first_pack": 4474,
+      "packs": 4,
+      "buildings": 57217,
+      "heights": {
+        "reported": 12063,
+        "floors": 482,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 44764,
+        "default": 62,
+        "podium": 2,
+        "part_height": 16,
+        "part_floors": 11
+      },
+      "street_fits": {
+        "large": 182,
+        "conflicts": 53,
+        "fitted": 38,
+        "wings": 196
+      }
+    },
+    "model-couvertoirade": {
+      "first_pack": 4478,
+      "packs": 1,
+      "buildings": 636,
+      "heights": {
+        "reported": 101,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 512,
+        "default": 22
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-chauvet": {
+      "first_pack": 4479,
+      "packs": 1,
+      "buildings": 5456,
+      "heights": {
+        "reported": 887,
+        "floors": 23,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4495,
+        "default": 51
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 1,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 57278038,
-  "records": 58230710,
-  "bytes": 503530514,
+  "buildings": 57360606,
+  "records": 58313579,
+  "bytes": 504239455,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 323525,
-    "conflicts": 117600,
-    "fitted": 89076,
-    "wings": 415687
+    "large": 323781,
+    "conflicts": 117671,
+    "fitted": 89127,
+    "wings": 415960
   }
 }

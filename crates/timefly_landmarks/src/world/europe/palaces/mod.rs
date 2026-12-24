@@ -11,7 +11,7 @@ mod locks;
 mod nancy;
 mod negresco;
 mod provins;
-mod range;
+pub(super) mod range;
 mod vougeot;
 
 use range::{Range, Top, Walls};

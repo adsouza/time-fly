@@ -17,6 +17,7 @@ mod bhimbetka;
 mod camonica;
 mod capivara;
 mod cave;
+mod chauvet;
 mod cosquer;
 mod dabous;
 mod engraved;
@@ -45,6 +46,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "boqueirao-da-pedra-furada" => capivara::pedra_furada(s),
         "cerro-azul-lindosa" => lindosa::cerro_azul(s),
         "cerro-pintado" => pintado::dome(s),
+        "chauvet-cave" => chauvet::chauvet(s),
         "cosquer" => cosquer::cosquer(s),
         "cueva-de-las-manos" => pinturas::cueva_de_las_manos(s),
         "cueva-pintada" => baja::cueva_pintada(s),

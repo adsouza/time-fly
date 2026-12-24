@@ -3,7 +3,7 @@ use super::*;
 
 /// The colours of a building.
 #[derive(Clone, Copy)]
-pub(super) struct Walls {
+pub(in super::super) struct Walls {
     pub wall: Colour,
     pub trim: Colour,
     pub roof: Colour,
@@ -11,7 +11,7 @@ pub(super) struct Walls {
 }
 
 #[derive(Clone, Copy, PartialEq)]
-pub(super) enum Top {
+pub(in super::super) enum Top {
     /// Four slopes up to a short ridge.
     Hip,
     /// Two slopes along the range's length.
@@ -23,7 +23,7 @@ pub(super) enum Top {
 }
 
 #[derive(Clone, Copy)]
-pub(super) struct Range<'a> {
+pub(in super::super) struct Range<'a> {
     pub walls: Walls,
     /// Its middle and how long it is along `x` and along `z`.
     pub plan: [f32; 4],
