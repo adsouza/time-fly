@@ -14,34 +14,52 @@
 //! the Spree.) The river's course is followed there in steps of [`CHANNEL_SUBPOINT_M`], so that
 //! it arrives at the channel's ends, and over the last [`LEVEL_EASE_M`] its level eases to the
 //! channel's ([`Channel::level_m`]).
+//!
+//! **A dam's canyon.** Its river is the region's own too: the mapped course follows the canyon's
+//! line ([`surveyed_reaches::gorge_reaches`]). The canyon is cut on its own, and the region cuts no
+//! bed along it: its bed is some two texels wide, and the canyon's water, or the reservoir's from
+//! above the dam, spread out over it. Only over the last [`FOOT_M`] does it come down to the
+//! canyon's water, so that the river goes on from there at the canyon's level.
 
 use std::sync::OnceLock;
 
 use bevy_math::DVec3;
 use timefly_core::deep_time::{CalendarYear, YearCe, YearsBp};
 use timefly_core::geo::{RenderDir, geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
+use timefly_core::hydrology::gorges::{Gorge, Point, Water, shipped};
 use timefly_core::hydrology::surveyed_reaches::{self, HOLD_M, locate};
 use timefly_core::region::frame::EARTH_RADIUS_M;
-use timefly_core::works::gorges::{Gorge, Point, Water, shipped};
 
-use super::{Phase, RiverBuilder, SubPoint};
+use super::{Phase, RiverBuilder, SubPoint, angle};
 
 /// How far apart (m) a river's points lie on a course that runs into a channel: under half an
 /// inner texel, so the drawn river meets the channel's end.
 const CHANNEL_SUBPOINT_M: f64 = 125.0;
+/// How long (m) a course line may be to take those steps; a longer one's steps are longer in
+/// proportion. The shipped lattice's nodes lie some 10 km apart; on a test's coarse one a course
+/// runs to over a thousand kilometres, and the work to draw it grows with the square of its points.
+const CHANNEL_COURSE_M: f64 = 125_000.0;
 /// How far (m) into a channel the region's river runs on: its last texels fade out, and without
 /// this it stopped about 85 m short of the channel.
 const OVERLAP_M: f64 = 75.0;
 /// Over how far (m) from the end of a channel's water the river's level eases to the channel's.
 const LEVEL_EASE_M: f64 = 1_000.0;
 
-/// A stretch of river drawn from its mapped banks.
+/// How far (m) the region's bed stands over the water of a dam's canyon, at least.
+const TERRACE_M: f64 = 1.0;
+/// Over how far (m) from the foot of a dam's canyon the region's bed comes down to its water: it
+/// stands on that over the nearer half, some texels wide, and rises to the ground over the other.
+const FOOT_M: f64 = 600.0;
+
+/// A stretch of river drawn from its mapped banks, or from a dam's canyon.
 #[derive(Clone, Debug)]
 struct Channel {
     /// Its centreline, `[lat, lon]` degrees, upstream first.
     points: Vec<[f64; 2]>,
-    /// The water's level (m) at its first and last point.
-    levels_m: [f64; 2],
+    /// The water's level (m) at each point.
+    levels_m: Vec<f64>,
+    /// Whether it is a dam's canyon, not a river between a city's banks.
+    canyon: bool,
     /// Its half width (m) at its first and last point: its water ends in a half circle there.
     half_widths_m: [f64; 2],
     from: CalendarYear,
@@ -57,7 +75,8 @@ impl Channel {
         let run = &gorge.points[water.first..=water.last];
         let surveyed =
             |r: &surveyed_reaches::Reach| run.iter().all(|p| r.near_line(p.lat(), p.lon(), HOLD_M));
-        if !water.mapped_banks || !surveyed_reaches::shipped().iter().any(surveyed) {
+        let runs = water.depth_m.is_some() && (water.mapped_banks || gorge.at_dam());
+        if !runs || !surveyed_reaches::all().any(surveyed) {
             return None;
         }
         let (first, last) = (&run[0], &run[run.len() - 1]);
@@ -68,7 +87,8 @@ impl Channel {
         let far = dirs.iter().map(|d| d.distance(centre)).fold(0.0, f64::max);
         Some(Self {
             points: run.iter().map(|p| [p.lat(), p.lon()]).collect(),
-            levels_m: [level(first), level(last)],
+            levels_m: run.iter().map(level).collect(),
+            canyon: gorge.at_dam(),
             half_widths_m,
             from: gorge.from,
             water: water.clone(),
@@ -85,17 +105,23 @@ impl Channel {
         year >= f64::from(self.from) && self.water.stands_at(year)
     }
 
-    /// Whether the river at render direction `d` is this channel's: within [`HOLD_M`] of its
-    /// centreline, between its ends.
-    fn holds(&self, d: DVec3) -> bool {
+    /// The channel's level (m) at render direction `d`, where the river there is this channel's:
+    /// within [`HOLD_M`] of its centreline, between its ends.
+    fn held_level_m(&self, d: DVec3) -> Option<f64> {
         if !self.near(d) {
-            return false;
+            return None;
         }
         let (segment, t, distance_m) =
             locate(&self.points, geo_to_latlon(render_to_geo(RenderDir(d))));
         let before = segment == 0 && t <= 0.0;
         let past = segment + 2 == self.points.len() && t >= 1.0;
-        distance_m <= HOLD_M && !before && !past
+        let (a, b) = (self.levels_m[segment], self.levels_m[segment + 1]);
+        (distance_m <= HOLD_M && !before && !past).then_some(a + (b - a) * t)
+    }
+
+    /// Whether the river at `d` is this channel's ([`Self::held_level_m`]).
+    fn holds(&self, d: DVec3) -> bool {
+        self.held_level_m(d).is_some()
     }
 
     /// Whether the river at `d` is left to this channel: it [holds](Self::holds) it, and `d`
@@ -107,18 +133,22 @@ impl Channel {
     /// The level (m) of the river at `d` that stands at `level_m` away from here: this
     /// channel's along it and to the end of its water, easing back over [`LEVEL_EASE_M`].
     fn level_m(&self, d: DVec3, level_m: f64) -> f64 {
-        if !self.near(d) {
-            return level_m;
+        if let Some(held) = self.held_level_m(d) {
+            return held;
         }
-        let away = self.ends().map(|e| metres(e, d));
-        let nearest = usize::from(away[1] < away[0]);
-        let t = if self.holds(d) {
-            0.0
-        } else {
-            ((away[nearest] - self.half_widths_m[nearest]) / LEVEL_EASE_M).clamp(0.0, 1.0)
-        };
+        let (end, past_m) = self.past_end_m(d);
+        let t = (past_m / LEVEL_EASE_M).clamp(0.0, 1.0);
         let eased = t * t * (3.0 - 2.0 * t);
-        self.levels_m[nearest] + (level_m - self.levels_m[nearest]) * eased
+        let end_m = self.levels_m[end * (self.levels_m.len() - 1)];
+        end_m + (level_m - end_m) * eased
+    }
+
+    /// The channel's end nearest to `d` (0 its first point's, 1 its last's), and how far (m) `d`
+    /// lies past the end of its water.
+    fn past_end_m(&self, d: DVec3) -> (usize, f64) {
+        let away = self.ends().map(|e| metres(e, d));
+        let end = usize::from(away[1] < away[0]);
+        (end, away[end] - self.half_widths_m[end])
     }
 
     /// The render directions of its first and last point.
@@ -151,22 +181,41 @@ fn standing(year: YearCe) -> Vec<&'static Channel> {
 }
 
 /// How far apart (m) the points of the course line `path` lie at `age`: `subpoint_m`, or at most
-/// [`CHANNEL_SUBPOINT_M`] where it runs into a channel.
+/// [`CHANNEL_SUBPOINT_M`] where it runs into a channel (more on one over [`CHANNEL_COURSE_M`]).
 pub(super) fn course_step_m(path: &[DVec3], subpoint_m: f64, age: YearsBp) -> f64 {
     let meets = |c: &&Channel| path.iter().any(|&p| c.holds(p));
     if standing(age.date()).iter().any(meets) {
-        subpoint_m.min(CHANNEL_SUBPOINT_M)
+        let steps = path.windows(2).map(|w| angle(w[0], w[1]) * EARTH_RADIUS_M);
+        let longer = (steps.sum::<f64>() / CHANNEL_COURSE_M).max(1.0);
+        subpoint_m.min(CHANNEL_SUBPOINT_M * longer)
     } else {
         subpoint_m
     }
 }
 
-/// Eases `p`'s water to the level of each channel nearby, its bed with it.
+/// Sets `p`'s water to the level of the channel it lies in, or else eases it to the nearest
+/// one's, its bed with it.
 fn ease(p: &mut SubPoint, channels: &[&Channel]) {
-    for c in channels {
-        let level = c.level_m(p.dir, f64::from(p.level_m)) as f32;
-        p.bed_m += level - p.level_m;
-        p.level_m = level;
+    let near = channels.iter().filter(|c| c.near(p.dir));
+    let past_m = |c: &&&Channel| {
+        if c.holds(p.dir) {
+            f64::NEG_INFINITY
+        } else {
+            c.past_end_m(p.dir).1
+        }
+    };
+    let Some(c) = near.min_by(|a, b| past_m(a).total_cmp(&past_m(b))) else {
+        return;
+    };
+    let level = c.level_m(p.dir, f64::from(p.level_m)) as f32;
+    p.bed_m += level - p.level_m;
+    p.level_m = level;
+    if c.canyon && c.holds(p.dir) {
+        let low = f64::from(p.level_m) + TERRACE_M;
+        let up = (2.0 * metres(c.ends()[1], p.dir) / FOOT_M - 1.0).clamp(0.0, 1.0);
+        p.bed_m = (low + (p.coarse_m - low).max(0.0) * up) as f32;
+        p.level_m = p.bed_m;
+        p.depth_m = 0.0;
     }
 }
 

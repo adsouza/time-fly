@@ -28,9 +28,11 @@ use bevy_math::DVec3;
 use serde_json::Value;
 
 use super::course_floor::shipped_course_floors;
+use super::gorges::Gorge;
 use super::params::{DEPRESSION_EPS_M, TODAY_RIVER_BURN_M};
+use super::surveyed_reaches;
 use super::{CubeLattice, HydroGraph, MappedLake, NodeSource};
-use crate::deep_time::{CalendarYear, PRESENT_YEAR_CE, YearsBp};
+use crate::deep_time::{CalendarYear, PRESENT_YEAR_CE, YearCe, YearsBp};
 use crate::geo::{RenderDir, geo_to_render, latlon_to_geo};
 use crate::table_read::{Fault, ReadError, list, rows, text};
 
@@ -204,12 +206,15 @@ pub fn small_course_stamp() -> u64 {
 }
 
 /// The shipped stretches as courses, built once: each a stretch of its hybrid course's points
-/// as the table holds them.
+/// as the table holds them, through the dams' canyons on it.
 pub fn small_courses() -> &'static [TodayRiver] {
     static SMALL: OnceLock<Vec<TodayRiver>> = OnceLock::new();
     SMALL.get_or_init(|| {
         let index = SmallCourses::parse(small_courses_bytes()).expect("the small courses parse");
         courses_of(&index.stretches)
+            .into_iter()
+            .map(through_gorges)
+            .collect()
     })
 }
 
@@ -225,12 +230,23 @@ fn courses_of(stretches: &[(u32, u32, u32)]) -> Vec<TodayRiver> {
             at += 1;
         }
         let r = current.as_ref().expect("a small course's hybrid course");
-        out.push(TodayRiver {
-            points: r.points[first as usize..=end as usize].to_vec(),
-            ..r.clone()
-        });
+        out.push(stretch_of(r, first, end));
     }
     out
+}
+
+/// Points `first..=end` of the hybrid course `r`.
+fn stretch_of(r: &TodayRiver, first: u32, end: u32) -> TodayRiver {
+    TodayRiver {
+        points: r.points[first as usize..=end as usize].to_vec(),
+        ..r.clone()
+    }
+}
+
+/// `small`, a small course as the table holds it, through the dams' canyons on it.
+fn through_gorges(mut small: TodayRiver) -> TodayRiver {
+    surveyed_reaches::splice(&mut small.points, surveyed_reaches::gorge_reaches());
+    small
 }
 
 /// The small courses by the rule (what `small_courses.bin` holds): every hybrid course that is
@@ -239,8 +255,9 @@ fn courses_of(stretches: &[(u32, u32, u32)]) -> Vec<TodayRiver> {
 /// course and at the shores of mapped lakes ([`off_mapped_lakes`]), less any stretch a surveyed
 /// reach would splice (so a stretch reads the same raw or spliced).
 pub fn small_course_rule() -> SmallCourses {
+    let curated = rivers_past_canyons(curated_json()).expect("the shipped rivers parse");
     let mut protected: Vec<&[(f64, f64)]> = Vec::new();
-    protected.extend(curated_rivers().iter().map(|r| r.points.as_slice()));
+    protected.extend(curated.iter().map(|r| r.points.as_slice()));
     protected.extend(
         shipped_past_rivers()
             .iter()
@@ -278,7 +295,7 @@ pub fn small_course_rule() -> SmallCourses {
         .filter(|&(c, first, end)| {
             let course = &courses[index.binary_search(&c).expect("an indexed course")];
             let mut points = course.points[first as usize..=end as usize].to_vec();
-            !super::surveyed_reaches::splice(&mut points, super::surveyed_reaches::shipped())
+            !surveyed_reaches::splice(&mut points, surveyed_reaches::shipped())
         })
         .collect();
     SmallCourses {
@@ -577,18 +594,29 @@ fn river_from(r: &Value) -> Result<TodayRiver, Fault> {
 /// check the rest of the document ([`parse_today_rivers`] does).
 pub struct TodayRiverReader<'a> {
     text: &'a str,
-    /// Whether the surveyed reaches are spliced in.
-    splice: bool,
+    /// Which surveyed reaches are spliced in.
+    splice: Splice,
     /// Where the next element starts, once the array is found.
     pos: Option<usize>,
     done: bool,
     count: usize,
 }
 
+/// The surveyed reaches a reader splices into its courses.
+#[derive(Clone, Copy, PartialEq)]
+enum Splice {
+    None,
+    /// The shipped reaches alone, as the small courses were cut against
+    /// ([`small_course_rule`]).
+    Shipped,
+    /// Those and the dams' canyons.
+    All,
+}
+
 impl<'a> TodayRiverReader<'a> {
     pub fn new(text: &'a str) -> Self {
         Self {
-            splice: true,
+            splice: Splice::All,
             ..Self::raw(text)
         }
     }
@@ -597,7 +625,7 @@ impl<'a> TodayRiverReader<'a> {
     pub fn raw(text: &'a str) -> Self {
         Self {
             text,
-            splice: false,
+            splice: Splice::None,
             pos: None,
             done: false,
             count: 0,
@@ -657,8 +685,14 @@ impl<'a> TodayRiverReader<'a> {
             .map_err(|f| f.at(&row))?;
         let mut river = river_from(&value).map_err(|f| f.at(&row))?;
         // A surveyed reach replaces the mapped course through a landmark city.
-        if self.splice {
-            super::surveyed_reaches::splice(&mut river.points, super::surveyed_reaches::shipped());
+        match self.splice {
+            Splice::None => {}
+            Splice::Shipped => {
+                surveyed_reaches::splice(&mut river.points, surveyed_reaches::shipped());
+            }
+            Splice::All => {
+                surveyed_reaches::splice(&mut river.points, surveyed_reaches::all());
+            }
         }
         self.count += 1;
         let at = self.skip_ws(pos + values.byte_offset());
@@ -687,6 +721,16 @@ pub fn parse_today_rivers(json: &str) -> Result<Vec<TodayRiver>, ReadError> {
         );
     }
     Ok(out)
+}
+
+/// The rivers of `json` as mapped past the dams' canyons, with the shipped reaches alone (for the
+/// bakes that compare the two).
+pub fn rivers_past_canyons(json: &str) -> Result<Vec<TodayRiver>, ReadError> {
+    let mut reader = TodayRiverReader {
+        splice: Splice::Shipped,
+        ..TodayRiverReader::raw(json)
+    };
+    std::iter::from_fn(|| reader.next_river().transpose()).collect()
 }
 
 /// The shipped table, parsed once. Its tests guarantee it parses.
@@ -1202,8 +1246,48 @@ pub struct RiverNodes {
     /// Each node's position in `nodes`.
     at: HashMap<u32, usize>,
     /// Each node's anchor so far: the nearest point to its centre on the polyline segments
-    /// whose samples fell in it, and that point's angle from the centre.
-    anchors: HashMap<u32, (f64, DVec3)>,
+    /// whose samples fell in it, that point's angle from the centre, and its segment.
+    anchors: HashMap<u32, (f64, DVec3, usize)>,
+    /// The dams' canyons the course runs through.
+    gorges: Vec<OnCourse>,
+}
+
+/// A dam's canyon on a course: the course's point `point` is the canyon's line's `gorge_point`,
+/// and those before it are the line's too, back to where the reach they belong to starts.
+struct OnCourse {
+    gorge: &'static Gorge,
+    point: usize,
+    gorge_point: usize,
+}
+
+/// The dams' canyons whose reaches ([`surveyed_reaches::gorge_reaches`]) `points` takes.
+fn gorges_on(points: &[(f64, f64)]) -> Vec<OnCourse> {
+    static LAST: OnceLock<HashMap<[u64; 2], (&'static Gorge, usize)>> = OnceLock::new();
+    let bits = |lat: f64, lon: f64| [lat.to_bits(), lon.to_bits()];
+    let last = LAST.get_or_init(|| {
+        let found = |&[lat, lon]: &[f64; 2]| {
+            super::gorges::shipped().iter().find_map(|g| {
+                let at = g
+                    .points
+                    .iter()
+                    .rposition(|p| (p.lat(), p.lon()) == (lat, lon));
+                at.map(|k| (bits(lat, lon), (g, k)))
+            })
+        };
+        surveyed_reaches::gorge_reaches()
+            .iter()
+            .filter_map(|r| r.points.last().and_then(found))
+            .collect()
+    });
+    let on = |(point, &(lat, lon)): (usize, &(f64, f64))| {
+        let &(gorge, gorge_point) = last.get(&bits(lat, lon))?;
+        Some(OnCourse {
+            gorge,
+            point,
+            gorge_point,
+        })
+    };
+    points.iter().enumerate().filter_map(on).collect()
 }
 
 /// The point of the minor arc `a`–`b` nearest to `c` (unit vectors).
@@ -1241,9 +1325,7 @@ const REACH_CORNER_SPACINGS: f64 = 0.5;
 fn reach_corner(lattice: &CubeLattice, v: u32) -> bool {
     let (lat, lon) = crate::geo::geo_to_latlon(crate::geo::render_to_geo(lattice.dir(v)));
     let reach_m = REACH_CORNER_SPACINGS * lattice.mean_spacing_m();
-    super::surveyed_reaches::shipped()
-        .iter()
-        .any(|r| r.near_line(lat, lon, reach_m))
+    surveyed_reaches::all().any(|r| r.near_line(lat, lon, reach_m))
 }
 
 impl RiverNodes {
@@ -1261,7 +1343,43 @@ impl RiverNodes {
             nodes: Vec::new(),
             at: HashMap::new(),
             anchors: HashMap::new(),
+            gorges: gorges_on(&river.points),
         }
+    }
+
+    /// The level (m) in `year` of the water in the dams' canyons at the course's nodes on them,
+    /// and at the nodes either side of where each canyon's river ends: the 1' ground there
+    /// stands tens to hundreds of metres over the canyon, and a course seated on it flowed
+    /// beside the dam's river and far above it. The course runs on from that level
+    /// ([`course_levels`]'s running minimum).
+    fn gorge_levels(&self, year: YearCe) -> HashMap<u32, f32> {
+        let mut out: HashMap<u32, f32> = HashMap::new();
+        let mut lower = |v: u32, level_m: f64| {
+            let l = out.entry(v).or_insert(f32::INFINITY);
+            *l = l.min(level_m as f32);
+        };
+        for on in &self.gorges {
+            for &v in &self.nodes {
+                let anchor = RenderDir(self.anchors[&v].1);
+                let at = crate::geo::geo_to_latlon(crate::geo::render_to_geo(anchor));
+                if let Some(level_m) = on.gorge.river_level_m(at, year) {
+                    lower(v, level_m);
+                }
+            }
+            let Some((foot, level_m)) = on.gorge.foot(year).filter(|f| f.0 <= on.gorge_point)
+            else {
+                continue;
+            };
+            // The first node past the river's end, and the one before it.
+            let foot = on.point.saturating_sub(on.gorge_point - foot);
+            let past = |v: &u32| self.anchors[v].2 >= foot;
+            let k = self.nodes.iter().position(past);
+            let k = k.unwrap_or(self.nodes.len());
+            for &v in self.nodes.iter().take(k + 1).skip(k.saturating_sub(1)) {
+                lower(v, level_m);
+            }
+        }
+        out
     }
 
     /// Offers the segment `a`–`b` as `v`'s anchor: kept when it passes nearer `v`'s centre
@@ -1273,11 +1391,11 @@ impl RiverNodes {
         match self.anchors.entry(v) {
             Entry::Occupied(mut o) => {
                 if angle < o.get().0 {
-                    o.insert((angle, p));
+                    o.insert((angle, p, self.seg));
                 }
             }
             Entry::Vacant(e) => {
-                e.insert((angle, p));
+                e.insert((angle, p, self.seg));
             }
         }
     }
@@ -1355,7 +1473,7 @@ impl RiverNodes {
         24 * self.dirs.capacity()
             + 4 * self.nodes.capacity()
             + 16 * self.at.capacity()
-            + 36 * self.anchors.capacity()
+            + 44 * self.anchors.capacity()
     }
 }
 
@@ -1539,6 +1657,7 @@ pub fn course_beds<S: NodeSource>(
     for (k, river) in rivers.iter().enumerate() {
         let mut course = RiverNodes::new(lattice, river);
         while !course.step(lattice, u32::MAX).0 {}
+        let canyons = course.gorge_levels(YearsBp(0.0).date());
         let nodes = course.finish_with_anchors();
         let own: Vec<(f32, bool)> = nodes.iter().map(|&(v, _)| sampled(v)).collect();
         let routed = |v: u32, e: f32| strait.get(&v).map_or(e, |&l| e.min(l));
@@ -1557,6 +1676,7 @@ pub fn course_beds<S: NodeSource>(
             let near = lake_surface_near(lattice, v, &mut lake);
             let floored = floors.map_or(own[i].0, |f| f.floored(v, own[i].0));
             let e = course_height(routed(v, floored), near, start.filter(|_| i == 0));
+            let e = canyons.get(&v).map_or(e, |&l| e.min(l));
             let pinned = below_sea && e >= 0.0;
             below_sea |= e < 0.0;
             levels.push((v, e, pinned));
@@ -2082,10 +2202,7 @@ impl SmallReader {
             self.current = Some((k, r));
         }
         let (_, r) = self.current.as_ref().expect("the course just read");
-        Some(TodayRiver {
-            points: r.points[first as usize..=end as usize].to_vec(),
-            ..r.clone()
-        })
+        Some(through_gorges(stretch_of(r, first, end)))
     }
 }
 
@@ -2272,6 +2389,10 @@ impl TodayBurn {
                     continue;
                 }
                 let (course, start) = self.course.take().expect("a course");
+                let canyons = match table {
+                    TodayTable::Shipped => course.gorge_levels(self.age.date()),
+                    TodayTable::Given(_) => HashMap::new(),
+                };
                 let nodes = course.finish_with_anchors();
                 used += LEVEL_UNITS * nodes.len() as u32;
                 // The shipped courses read their nodes' floors where the lattice is theirs.
@@ -2302,7 +2423,8 @@ impl TodayBurn {
                         let start = start.filter(|_| Some(v) == first);
                         let e = elevation[v as usize];
                         let e = floors.map_or(e, |f| f.floored(v, e));
-                        course_height(e, near, start)
+                        let e = course_height(e, near, start);
+                        canyons.get(&v).map_or(e, |&l| e.min(l))
                     },
                     burnable,
                     |a, b| lattice.distance_m(a, b),
@@ -2781,7 +2903,11 @@ mod tests {
             let courses = era_courses(bce_to_bp(1.0 - year));
             let indus: Vec<&TodayRiver> = courses
                 .iter()
-                .filter(|r| r.name == "Indus" && r.points.first() == Some(&(34.086, 72.707)))
+                .filter(|r| {
+                    // From the head of Tarbela Dam's canyon, or from the mapped course's own.
+                    let head = r.points.first().copied().unwrap();
+                    r.name == "Indus" && patch_km((34.086, 72.707), head) < 3.0
+                })
                 .collect();
             assert_eq!(indus.len(), 1, "{year}: one course runs from Attock");
             let pts = &indus[0].points;

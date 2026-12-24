@@ -42,4 +42,6 @@ Eurasian channels using mapped water and channel continuity. See the
 The fine relief boxes (`data/terrain/fine_relief.bin`) join the 60″ ground the floors and
 ridged steps read. After a box changes, `cargo run --release -p timefly_core --example
 hybrid_terrain -- DIR --relief-patch` moves the four shipped tables by what the boxes change
-and writes them into DIR to copy over `data/hydrology/`.
+and writes them into DIR to copy over `data/hydrology/`. After a dam's gorge is added or moved in
+`data/hydrology/gorges.json`, `--canyon-patch` does the same for what the canyons change: the
+mapped courses run through them.

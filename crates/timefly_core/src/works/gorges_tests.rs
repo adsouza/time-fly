@@ -280,3 +280,23 @@ fn no_landmark_stands_in_a_mapped_city_river() {
         assert!(checked.contains(&id), "{id} is checked");
     }
 }
+
+#[test]
+fn a_river_fills_its_canyon_and_leaves_it_in_its_own_channel() {
+    // Manicouagan 2's: 240 m wide on its floor, 3 m deep, walls 480 m wide either side.
+    let gorge = shipped().iter().find(|g| g.id == "gdw-95").unwrap();
+    let point = |i: usize| [gorge.points[i].lat(), gorge.points[i].lon()];
+    let foot = gorge.waters[2].last;
+    let s = spec(point(foot)[0], point(foot)[1], 2026);
+    let cuts = records(&s);
+    let wet_beside = |i: usize, off_m: f32| {
+        let ([ax, az], [bx, bz]) = (local(&s, point(i)), local(&s, point(i + 1)));
+        let along = (bx - ax).hypot(bz - az);
+        let (nx, nz) = ((az - bz) / along, (bx - ax) / along);
+        let (x, z) = (0.5 * (ax + bx) + nx * off_m, 0.5 * (az + bz) + nz * off_m);
+        GroundFeature::gorge_water_at(&cuts, x, z).is_some()
+    };
+    let middle = (gorge.waters[2].first + foot) / 2;
+    assert!(wet_beside(middle, 0.0) && wet_beside(middle, 400.0));
+    assert!(wet_beside(foot - 1, 0.0) && !wet_beside(foot - 1, 200.0));
+}

@@ -6398,9 +6398,7 @@ fn rivers_meet_their_reservoir_and_estuary_as_one_water() {
 #[ignore = "needs the real bake, tiles and climate under assets/"]
 fn a_river_with_mapped_banks_is_drawn_once() {
     use bevy_math::DVec2;
-    use timefly_core::region::ground_feature::GroundFeature;
-    use timefly_core::terrain::blended_water;
-    use timefly_core::works::gorges;
+    use timefly_core::hydrology::gorges;
     /// How far (m) from an end's round bank the region's river joins the channel.
     const JOIN_M: f64 = 120.0;
     let h = past_pass(0.0, true);
@@ -6411,24 +6409,9 @@ fn a_river_with_mapped_banks_is_drawn_once() {
         let (mut grid, frame, _) =
             region_grid_with_water(mid.lat(), mid.lon(), 0.0, Some(&h), Some(&climate));
         timefly_worldgen::generate::finalize_grid(&mut grid, None);
-        let line: Vec<DVec2> = gorge
-            .points
-            .iter()
-            .map(|p| {
-                let dir = geo_to_render(latlon_to_geo(p.lat(), p.lon()));
-                frame.dir_to_local(dir).unwrap().into()
-            })
-            .collect();
-        let channel_level = |p: DVec2| {
-            GroundFeature::gorge_water_at(grid.ground_features(), p.x as f32, p.y as f32)
-                .map(|(level, _)| level)
-        };
-        // The level of the region's own river at `p`.
-        let river_level = |p: DVec2| {
-            let w = blended_water(&grid, p.x, p.y);
-            (channel_level(p).is_none() && w.thickness_m > 0.0 && w.ribbon_m > 0.0)
-                .then_some(w.level_m)
-        };
+        let line = gorge_line(gorge, &frame);
+        let channel_level = |p: DVec2| channel_level_m(&grid, p);
+        let river_level = |p: DVec2| river_level_m(&grid, p);
         let last = line.len() - 1;
         let ends = [0, last].map(|i| (line[i], gorge.points[i].floor_half_m() + JOIN_M));
         let (mut sections, mut hidden, mut doubled) = (0, 0, Vec::new());
@@ -6470,6 +6453,109 @@ fn a_river_with_mapped_banks_is_drawn_once() {
             assert!(gap < 0.1, "{id}: a gap of {gap} m at {end}");
         }
     }
+}
+
+/// Below a dam the river runs through its canyon and on from its end. The mapped rivers missed the
+/// canyons by half a kilometre and more: the canyon's river stopped dead and a second one ran
+/// beside it (2026-12-23, the owner). Manicouagan 2, Agua Vermelha and Sardar Sarovar were among
+/// the worst.
+#[test]
+#[ignore = "needs the real bake, tiles and climate under assets/"]
+fn a_dams_river_runs_through_its_canyon_and_on() {
+    use bevy_math::DVec2;
+    use timefly_core::deep_time::YearCe;
+    use timefly_core::hydrology::gorges;
+    /// How far (m) round the canyon's end the region's river takes over.
+    const END_M: f64 = 700.0;
+    let h = past_pass(0.0, true);
+    let climate = baked_region_climate(0.0);
+    for id in ["gdw-95", "gdw-208", "gdw-334"] {
+        let gorge = gorges::shipped().iter().find(|g| g.id == id).unwrap();
+        let river = |i: usize| {
+            let p = &gorge.points[i];
+            gorge.river_level_m((p.lat(), p.lon()), YearCe(2026.0))
+        };
+        let (foot, _) = gorge.foot(YearCe(2026.0)).unwrap();
+        let end = &gorge.points[foot];
+        let (mut grid, frame, _) =
+            region_grid_with_water(end.lat(), end.lon(), 0.0, Some(&h), Some(&climate));
+        timefly_worldgen::generate::finalize_grid(&mut grid, None);
+        let line = gorge_line(gorge, &frame);
+        let (mut sections, mut doubled) = (0, Vec::new());
+        for i in (0..foot).filter(|&i| river(i).is_some()) {
+            let (a, b) = (line[i], line[i + 1]);
+            if b.distance(line[foot]) < END_M {
+                continue;
+            }
+            let p = 0.5 * (a + b);
+            sections += 1;
+            assert!(channel_level_m(&grid, p).is_some(), "{id}: dry at {p}");
+            let side = (b - a).normalize().perp();
+            let beside = (-50..=50).map(|k| p + side * 20.0 * f64::from(k));
+            doubled.extend(
+                beside
+                    .filter(|&q| river_level_m(&grid, q).is_some())
+                    .take(1),
+            );
+        }
+        println!(
+            "{id}: of {sections} sections, a second river at {}",
+            doubled.len()
+        );
+        assert!(sections > 5, "{id}: {sections} sections");
+        assert!(doubled.is_empty(), "{id}: a second river at {doubled:?}");
+        // The region's river goes on from the canyon's end, near its level.
+        let level = channel_level_m(&grid, line[foot - 1]).unwrap();
+        let nearest = around(line[foot], END_M)
+            .filter_map(|p| Some((p.distance(line[foot]), river_level_m(&grid, p)?)))
+            .min_by(|a: &(f64, f32), b| a.0.total_cmp(&b.0));
+        let (away, on) = nearest.expect("a river past the canyon's end");
+        println!("{id}: the river goes on {away:.0} m from the end, {on} m after {level} m");
+        assert!(
+            away < 300.0,
+            "{id}: the river goes on {away} m from the end"
+        );
+        assert!((on - level).abs() < 3.0, "{id}: {on} m after {level} m");
+        // Every 13 m round a circle: some of these rivers are narrow.
+        let far = (0..720).map(|k| {
+            let turn = DVec2::from_angle(f64::from(k).to_radians() / 2.0);
+            line[foot] + turn * 1_500.0
+        });
+        let runs_on = far.filter(|&p| river_level_m(&grid, p).is_some()).count();
+        assert!(runs_on > 0, "{id}: no river 1.5 km past the end");
+    }
+}
+
+/// `gorge`'s line in the region frame.
+fn gorge_line(
+    gorge: &timefly_core::hydrology::gorges::Gorge,
+    frame: &RegionFrame,
+) -> Vec<bevy_math::DVec2> {
+    let local = |p: &timefly_core::hydrology::gorges::Point| {
+        let dir = geo_to_render(latlon_to_geo(p.lat(), p.lon()));
+        frame.dir_to_local(dir).unwrap().into()
+    };
+    gorge.points.iter().map(local).collect()
+}
+
+/// The level (m) of a gorge's water at `p`.
+fn channel_level_m(
+    grid: &timefly_core::region::grid::RegionGrid,
+    p: bevy_math::DVec2,
+) -> Option<f32> {
+    use timefly_core::region::ground_feature::GroundFeature;
+    GroundFeature::gorge_water_at(grid.ground_features(), p.x as f32, p.y as f32)
+        .map(|(level, _)| level)
+}
+
+/// The level (m) of the region's own river at `p`.
+fn river_level_m(
+    grid: &timefly_core::region::grid::RegionGrid,
+    p: bevy_math::DVec2,
+) -> Option<f32> {
+    let w = timefly_core::terrain::blended_water(grid, p.x, p.y);
+    (channel_level_m(grid, p).is_none() && w.thickness_m > 0.0 && w.ribbon_m > 0.0)
+        .then_some(w.level_m)
 }
 
 /// The points of a 5 m grid within `radius_m` of `p`.

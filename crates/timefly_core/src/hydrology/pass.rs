@@ -1112,7 +1112,9 @@ impl HydroPrep {
 
     /// The ridged steps routing forbids (Task 11g, [`super::ridged`]): the shipped ones where the
     /// lattice is theirs and the shipped courses burn (tests may give their own), each kept only
-    /// where this era burnt its course node.
+    /// where this era burnt its course node and not its feeder: a past course may run through a
+    /// feeder of the shipped ones, and a blocked step to its own successor would leave it no way
+    /// down.
     fn blocked_steps(&self) -> Vec<(u32, u32)> {
         let shipped = || {
             let s = if super::today_rivers::uses_hybrid(self.age) {
@@ -1131,7 +1133,7 @@ impl HydroPrep {
             steps
                 .iter()
                 .copied()
-                .filter(|&(_, c)| self.beds.get(c).is_some())
+                .filter(|&(u, c)| self.beds.get(c).is_some() && self.beds.get(u).is_none())
                 .collect()
         })
     }
@@ -4103,8 +4105,8 @@ mod tests {
     }
 
     /// Task 11g fix round 1: the pass applies the shipped ridged steps where the lattice is
-    /// theirs and the shipped courses burn, each only where this era burnt its course node; on
-    /// another lattice or with other courses, none.
+    /// theirs and the shipped courses burn, each only where this era burnt its course node and not
+    /// its feeder; on another lattice or with other courses, none.
     #[test]
     fn the_shipped_ridged_steps_apply_on_their_lattice_to_burnt_nodes() {
         use crate::hydrology::ridged::shipped_ridged_steps;
@@ -4121,7 +4123,7 @@ mod tests {
         let want: Vec<(u32, u32)> = shipped
             .iter()
             .copied()
-            .filter(|&(_, c)| burnt.binary_search(&c).is_ok())
+            .filter(|&(u, c)| burnt.binary_search(&c).is_ok() && burnt.binary_search(&u).is_err())
             .collect();
         assert!(
             !steps.is_empty() && steps.len() < shipped.len(),
@@ -4129,6 +4131,13 @@ mod tests {
             steps.len()
         );
         assert_eq!(steps, want);
+        // A course that runs through a step's feeder keeps its way down.
+        let (feeder, node) = want[0];
+        let mut course = burnt.clone();
+        course.push(feeder);
+        course.sort_unstable();
+        prep.beds = BurntNodes::of_nodes(&course);
+        assert!(!prep.blocked_steps().contains(&(feeder, node)));
         // Another lattice, or other courses: none.
         let mut other = HydroPrep::new(CubeLattice { n: 180 }, PRESENT);
         other.beds = beds();

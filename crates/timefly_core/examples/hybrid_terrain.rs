@@ -14,6 +14,10 @@
 //! `data/hydrology/` by that difference (steps added and dropped, floors set where the two
 //! bakes differ), writing the results into DIR. A whole rebake from freshly baked tiles also
 //! moves a handful of floors far from any box (tile bake and table drift), which a box needn't.
+//!
+//! `hybrid_terrain DIR --canyon-patch` (2026-12-23) does the same for what the dams' canyons
+//! change ([`timefly_core::hydrology::surveyed_reaches`]): both tables with the mapped courses
+//! run through the canyons, and as mapped past them. Run it when a dam's gorge is added or moved.
 use std::{fs, path::Path};
 use timefly_core::{
     formats::read_tfgrid,
@@ -24,8 +28,8 @@ use timefly_core::{
         params::*,
         ridged::*,
         today_rivers::{
-            hybrid_cut_at_lakes, parse_today_rivers, past_table_json, past_table_json_of,
-            small_course_rule,
+            TodayRiver, hybrid_cut_at_lakes, parse_today_rivers, past_table_json,
+            past_table_json_of, rivers_past_canyons, small_course_rule,
         },
     },
     region::tiles::TileSet,
@@ -34,10 +38,17 @@ fn main() {
     let dir = std::env::args().nth(1).unwrap();
     let mode = std::env::args().nth(2);
     let out = Path::new(&dir);
-    if mode.as_deref() == Some("--relief-patch") {
+    let canyons = mode.as_deref() == Some("--canyon-patch");
+    if canyons || mode.as_deref() == Some("--relief-patch") {
         let hybrid = fs::read_to_string("data/hydrology/rivers_hybrid.json").unwrap();
         for (json, prefix) in [(hybrid.as_str(), ""), (past_table_json(), "historical_")] {
-            relief_patch(out, json, prefix);
+            let rivers = parse_today_rivers(json).unwrap();
+            let base = if canyons {
+                bake(&rivers_past_canyons(json).unwrap(), true)
+            } else {
+                bake(&rivers, false)
+            };
+            patch(out, json, prefix, base, bake(&rivers, true));
         }
         return;
     }
@@ -55,18 +66,20 @@ fn main() {
         cut
     };
     let prefix = if historical { "historical_" } else { "" };
-    let (steps, floors) = bake(&json, true);
+    let (steps, floors) = bake(&parse_today_rivers(&json).unwrap(), true);
     let (n, hash) = (HYDRO_RECENT_N, table_hash(&json));
     write(out, prefix, n, hash, steps, floors);
 }
 
-/// The shipped `{prefix}` tables of the course table `json` moved by what the relief boxes
-/// change, written into `out`.
-fn relief_patch(out: &Path, json: &str, prefix: &str) {
+/// The shipped `{prefix}` tables of the course table `json` moved by the difference from `base`
+/// to `with`, written into `out`. (A shipped step a fresh bake no longer finds stays, unless its
+/// nodes are no longer a feeder and a course's.)
+fn patch(out: &Path, json: &str, prefix: &str, base: Tables, with: Tables) {
     use std::collections::{BTreeMap, BTreeSet};
     let (n, hash) = (HYDRO_RECENT_N, table_hash(json));
-    let (base_steps, base_floors) = bake(json, false);
-    let (steps, floors) = bake(json, true);
+    let course = course_nodes(&CubeLattice { n }, &parse_today_rivers(json).unwrap());
+    let on_course = |v: &u32| course.binary_search(v).is_ok();
+    let ((base_steps, base_floors), (steps, floors)) = (base, with);
     let shipped = |f: &str| fs::read(format!("data/hydrology/{prefix}{f}")).unwrap();
     let old_steps = RidgedSteps::parse(&shipped("ridged_steps.bin")).unwrap();
     let old_floors = CourseFloors::parse(&shipped("course_floors.bin")).unwrap();
@@ -83,6 +96,9 @@ fn relief_patch(out: &Path, json: &str, prefix: &str) {
     for &s in with.difference(&base) {
         added += usize::from(new_steps.insert(s));
     }
+    let before = new_steps.len();
+    new_steps.retain(|(u, c)| !on_course(u) && on_course(c));
+    dropped += before - new_steps.len();
     let (base, with): (BTreeMap<_, _>, BTreeMap<_, _>) = (
         base_floors.into_iter().collect(),
         floors.into_iter().collect(),
@@ -99,6 +115,7 @@ fn relief_patch(out: &Path, json: &str, prefix: &str) {
             };
         }
     }
+    new_floors.retain(|v, _| on_course(v));
     println!("{prefix}tables: {added} steps added, {dropped} dropped; {moved} floors moved");
     write(
         out,
@@ -141,13 +158,12 @@ fn write(
     .unwrap();
 }
 
-/// The ridged steps and course floors of a course table, from the region tiles, with the fine
-/// relief boxes added to the 60″ ground when `relief`.
 /// A table's ridged steps (`(feeder, course node)`) and course floors (`(node, m)`).
 type Tables = (Vec<(u32, u32)>, Vec<(u32, f32)>);
 
-fn bake(json: &str, relief: bool) -> Tables {
-    let rivers = parse_today_rivers(json).unwrap();
+/// The ridged steps and course floors of `rivers`, from the region tiles, with the fine relief
+/// boxes added to the 60″ ground when `relief`.
+fn bake(rivers: &[TodayRiver], relief: bool) -> Tables {
     let root = Path::new("crates/timefly/assets/data/tiles");
     let manifest: serde_json::Value =
         serde_json::from_slice(&fs::read(root.join("manifest.json")).unwrap()).unwrap();
@@ -189,8 +205,8 @@ fn bake(json: &str, relief: bool) -> Tables {
             .0 as f64
             + if relief { boxes.residual_m(y, x) } else { 0.0 }
     };
-    let nodes = course_nodes(&l, &rivers);
+    let nodes = course_nodes(&l, rivers);
     let steps = ridged_steps(&l, &nodes, &coarse, &fine, JOIN_RIDGE_M);
-    let floors = course_floors(&l, &rivers, &nodes, &coarse, &fine);
+    let floors = course_floors(&l, rivers, &nodes, &coarse, &fine);
     (steps, floors)
 }
