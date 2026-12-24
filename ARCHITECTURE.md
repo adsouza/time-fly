@@ -258,7 +258,7 @@ job. `flight_input` turns the devices into intent, `fly_camera` and `globe_fligh
 |---|---|
 | State and use cases | `clock`, `time`, `render_origin`, `application`, `region`, `flight_input`, `fly_camera`, `globe_flight`, `navigation`, `session` |
 | Adapters | `asset_retry`, `data`, `discoveries`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `window_memory`, `work` |
-| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `boulders`, `cloud`, `clusters`, `creature`, `globe`, `idle_views`, `landmarks`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `terrain`, `textures`, `ui`, `underwater`, `volcano`, `voxel`, `warmup`, `water`, `wildlife` |
+| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `boulders`, `cloud`, `clusters`, `creature`, `globe`, `idle_views`, `landmarks`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `terrain`, `textures`, `ui`, `underwater`, `volcano`, `voxel`, `warmup`, `warplanes`, `water`, `wildlife` |
 | Support & tools | `args`, `bench`, `build_features`, `check_data`, `diagnostics`, `gpu`, `hydro_check`, `ridged_bake`, `tables`, `task_pools`, `world_consistency` |
 <!-- /layers -->
 
@@ -586,6 +586,7 @@ argv and the query string into one `LaunchArgs`.
 | `AirportsPlugin` | `airports` | Local airfields: strips, aprons and buildings, and aircraft flying the field's schedule. |
 | `AirshipsPlugin` | `airships` | The airships of the year over their home towns, each flying its round by the clock. |
 | `BalloonsPlugin` | `balloons` | The hot-air balloons of the year over the places they flew, each drifting round its box by the clock. |
+| `WarplanesPlugin` | `warplanes` | The military aircraft of the year near their bases, each flight going round its oval by the clock. |
 | `LandmarksPlugin` | `landmarks` | The landmarks reaching the region, in their stage, in three tiers by distance, with colliders. |
 | `VolcanoPlugin` | `volcano` | Dated volcanic activity (eruption plumes, fumarole steam, lava lakes, sulfur glow) that follows the region grid across stop changes. |
 | `VoxelRockPlugin` | `voxel` | Streams rock tiles near the camera and meshes each feature off the main thread. |
@@ -887,6 +888,11 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   never to touch, and gives each one's place and whether its burner is lit as functions of the
   clock. The shell draws one mesh per size and look, and shows the flame, which carries the
   burner's roar, while it burns.
+- **Military aircraft** (`warplanes/`): `timefly_core::aviation::warplanes` holds each type's size
+  and, from the [military aircraft's table](data/aviation/README.md#military-aircraft), which unit
+  flew what near which base in which years. A flight's place, turn and lean on its oval are
+  functions of the clock. The models are `timefly_landmarks::aircraft`, the ones that stand on the
+  Intrepid's deck, with their wheels up and their blades turning.
 - **Volcanoes** (`volcano.rs`): the dated landform is already in the terrain; the shell adds the
   activity of the stop (at most eight plumes per region, plus lava lakes and sulfur glow) and
   swaps it with the grid.

@@ -640,6 +640,29 @@ impl SeaSightings {
 pub const SEA_TILE_M: f64 = 2_000.;
 const SEA_TILES_PER_FRAME: usize = 6;
 
+/// The tiles of `side_m` within `reach_m` of `eye` that aren't in `seen`, nearest first; forgets
+/// those left behind.
+pub(super) fn unseen_tiles<T>(
+    seen: &mut HashMap<IVec2, T>,
+    eye: DVec2,
+    reach_m: f64,
+    side_m: f64,
+) -> Vec<IVec2> {
+    let reach = (reach_m / side_m).ceil() as i32;
+    let here = (eye / side_m).floor().as_ivec2();
+    seen.retain(|t, _| (*t - here).abs().max_element() <= reach + 1);
+    let mut todo: Vec<(f64, IVec2)> = (-reach..=reach)
+        .flat_map(|j| (-reach..=reach).map(move |i| here + IVec2::new(i, j)))
+        .filter(|t| !seen.contains_key(t))
+        .filter_map(|t| {
+            let d = ((t.as_dvec2() + 0.5) * side_m).distance(eye);
+            (d <= reach_m + side_m).then_some((d, t))
+        })
+        .collect();
+    todo.sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
+    todo.into_iter().map(|(_, t)| t).collect()
+}
+
 /// Seeks the sea animals of the tiles near the camera not yet looked at, nearest first, once the
 /// shown region's era has its continental pass; forgets tiles left behind.
 fn seek(
@@ -671,20 +694,8 @@ fn seek(
         return;
     };
     let eye = view.camera_local_m.xz();
-    let reach = (SIGHT_REACH_M / SEA_TILE_M).ceil() as i32;
-    let here = (eye / SEA_TILE_M).floor().as_ivec2();
-    seen.tiles
-        .retain(|t, _| (*t - here).abs().max_element() <= reach + 1);
-    let mut todo: Vec<(f64, IVec2)> = (-reach..=reach)
-        .flat_map(|j| (-reach..=reach).map(move |i| here + IVec2::new(i, j)))
-        .filter(|t| !seen.tiles.contains_key(t))
-        .filter_map(|t| {
-            let d = ((t.as_dvec2() + 0.5) * SEA_TILE_M).distance(eye);
-            (d <= SIGHT_REACH_M + SEA_TILE_M).then_some((d, t))
-        })
-        .collect();
-    todo.sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
-    for &(_, t) in todo.iter().take(SEA_TILES_PER_FRAME) {
+    let todo = unseen_tiles(&mut seen.tiles, eye, SIGHT_REACH_M, SEA_TILE_M);
+    for t in todo.into_iter().take(SEA_TILES_PER_FRAME) {
         let tile = TileRect {
             min_m: (t.as_dvec2() * SEA_TILE_M).to_array(),
             size_m: SEA_TILE_M,

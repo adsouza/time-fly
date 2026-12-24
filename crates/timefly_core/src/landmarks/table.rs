@@ -97,7 +97,11 @@ use std::sync::LazyLock;
 /// The Silk Road's oases: 1534–1546.
 /// Old Arabia: 1547–1557.
 /// The Gulf and Oman: 1558–1569.
-pub const MAX_RANK: u32 = 1569;
+/// Towns of the Maghreb: 1570–1581.
+/// The Intrepid Museum: 1582.
+/// Ottoman towns and the Balkans: 1583–1593, and 2001.
+/// the Caucasus: 1594–1605.
+pub const MAX_RANK: u32 = 2100;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

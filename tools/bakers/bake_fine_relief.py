@@ -61,6 +61,8 @@ LOW_WINDOW_M = 3000.0
 # The band (m) inside a box's edge over which its relief fades in.
 FEATHER_M = 3000.0
 GLO_URL = "https://copernicus-dem-30m.s3.amazonaws.com/{n}/{n}.tif"
+# Armenia and Azerbaijan are left out of the public 30 m set; the 90 m one has them.
+GLO90_URL = "https://copernicus-dem-90m.s3.amazonaws.com/{n}/{n}.tif"
 ETOPO_URL = (
     "https://www.ngdc.noaa.gov/thredds/dodsC/global/ETOPO2022/60s/60s_surface_elev_netcdf/"
     "ETOPO_2022_v1_60s_N90W180_surface.nc"
@@ -123,6 +125,30 @@ BOXES = [
               [(38.62, -110.15), (38.19, -109.89)])),
     # Mount Olympus: the ring of peaks round Mytikas, the Kazania cirque and the Mavrolongos gorge.
     ("mount-olympus", "Mount Olympus", 40.02, 22.24, 40.16, 22.48, None),
+    # The bowl La Paz lies in, under the edge of the plateau El Alto stands on: down the
+    # Choqueyapu from above the city to Mallasa and the Valley of the Moon, and the Achocalla
+    # basin beside it.
+    ("la-paz-rim", "La Paz", -16.76, -68.30, -16.34, -67.92,
+     _lane(5000, 7000, [(-16.42, -68.145), (-16.50, -68.133), (-16.54, -68.08), (-16.60, -68.06)],
+              [(-16.575, -68.155), (-16.60, -68.06)])),
+    # The Bay of Kotor and the mountains over it, up to Lovćen and Orjen's foot.
+    ("bay-of-kotor", "Bay of Kotor", 42.34, 18.48, 42.60, 18.90, None),
+    # The Drina's narrow valley at Višegrad.
+    ("visegrad", "Drina at Višegrad", 43.70, 19.16, 43.88, 19.42, None),
+    # The long ridge under Gjirokastër's castle and the slopes on both sides of it.
+    ("gjirokastra", "Gjirokastër", 40.02, 20.06, 40.13, 20.22, None),
+    # The meeting of the Mtkvari and the Aragvi, and the hill of the Jvari church over it.
+    ("mtskheta", "Mtskheta", 41.79, 44.65, 41.89, 44.81, None),
+    # The ravine of the Azat round Geghard.
+    ("geghard", "Geghard", 40.10, 44.76, 40.18, 44.88, None),
+    # The shelf of Haghpat over the gorge of the Debed.
+    ("haghpat", "Haghpat", 41.04, 44.62, 41.14, 44.78, None),
+    # The high valley of Ushguli under Shkhara.
+    ("ushguli", "Ushguli", 42.86, 42.92, 43.00, 43.12, None),
+    # The hill of Khinalig among its valleys.
+    ("khinalig", "Khinalig", 41.12, 48.04, 41.24, 48.22, None),
+    # The spur of Derbent's citadel, at the narrow place between the hills and the sea.
+    ("derbent", "Derbent", 42.01, 48.18, 42.11, 48.32, None),
 ]
 
 
@@ -137,14 +163,30 @@ class Glo:
     def __init__(self, cache: str):
         self.cache, self.tiles, self.used = cache, {}, []
 
+    @staticmethod
+    def fetch(url: str, name: str, path: str):
+        if not os.path.exists(path):
+            urllib.request.urlretrieve(url.format(n=name), path + ".part")
+            os.replace(path + ".part", path)
+
+    @staticmethod
+    def coarse_only(name: str) -> bool:
+        return name.split("COG_10_")[1] in {
+            f"N{a}_00_E0{o}_00_DEM" for a in range(38, 42) for o in range(43, 51)
+        } - {f"N{a}_00_E043_00_DEM" for a in range(38, 42)}
+
     def tile(self, a: int, o: int):
         if (a, o) not in self.tiles:
             name = tile_name(a, o)
             path = os.path.join(self.cache, name + ".tif")
-            if not os.path.exists(path):
-                urllib.request.urlretrieve(GLO_URL.format(n=name), path + ".part")
-                os.replace(path + ".part", path)
-            self.tiles[(a, o)] = tifffile.imread(path).astype(np.float64)
+            if self.coarse_only(name):
+                name = name.replace("COG_10", "COG_30")
+                path = os.path.join(self.cache, name + ".tif")
+                self.fetch(GLO90_URL, name, path)
+                self.tiles[(a, o)] = thrice(tifffile.imread(path).astype(np.float64))
+            else:
+                self.fetch(GLO_URL, name, path)
+                self.tiles[(a, o)] = tifffile.imread(path).astype(np.float64)
             self.used.append(name)
         return self.tiles[(a, o)]
 
@@ -167,6 +209,16 @@ class Glo:
                 c = lon_as[mj] - o * 3600
                 out[np.ix_(mi, mj)] = t[np.ix_(r, c)]
         return out
+
+
+@traced
+def thrice(t: np.ndarray) -> np.ndarray:
+    """A 90 m tile (pixel centres on whole 3 arc-seconds) read bilinearly at every arc-second."""
+    at = np.arange(3 * t.shape[0]) / 3.0
+    i = np.minimum(at.astype(int), t.shape[0] - 2)
+    f = np.minimum(at - i, 1.0)
+    rows = t[i] * (1 - f)[:, None] + t[i + 1] * f[:, None]
+    return rows[:, i] * (1 - f) + rows[:, i + 1] * f
 
 
 @traced

@@ -1077,8 +1077,12 @@ impl Inputs {
             let Some(level) = pier_level(water) else {
                 return;
             };
-            let stage = outline.area_m2() < STAGE_AREA_M2 && batch.in_canal_city(site.anchor);
-            let pier = Pier { level, stage };
+            let kind = match in_canal_city(batch.source, site.anchor) {
+                true if outline.area_m2() < STAGE_AREA_M2 => PierKind::Stage,
+                true => PierKind::Quay,
+                false => PierKind::Deck,
+            };
+            let pier = Pier { level, kind };
             self.pier_levels.insert(row.id, pier);
             pier
         } else if let Some(&pier) = self.pier_levels.get(&row.group) {
@@ -1114,19 +1118,27 @@ const STAGE_AREA_M2: f64 = 600.;
 /// How high (m) a landing stage floats over the still water of a canal: a step up from a boat.
 const STAGE_FREEBOARD_M: f32 = 0.8;
 
-/// A mapped pier as it is drawn: the water's level (m) under it, and whether it is a wooden
-/// landing stage afloat on a canal (Venice's for its water buses and gondolas) or a quay's
-/// stone deck.
+/// A mapped pier as it is drawn: the water's level (m) under it, and what it is.
 #[derive(Clone, Copy, Debug)]
 struct Pier {
     level: f32,
-    stage: bool,
+    kind: PierKind,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum PierKind {
+    /// A harbour's deck.
+    Deck,
+    /// A canal's quay of pale stone (Venice's fondamente).
+    Quay,
+    /// A wooden landing stage afloat on a canal (Venice's for its water buses and gondolas).
+    Stage,
 }
 
 impl Pier {
     /// How far (m) its deck stands over the water.
     fn freeboard_m(self) -> f32 {
-        if self.stage {
+        if self.kind == PierKind::Stage {
             STAGE_FREEBOARD_M
         } else {
             crate::quays::DECK_M
@@ -1135,10 +1147,10 @@ impl Pier {
 
     /// The colours of its deck's sides and top.
     fn colours(self) -> ([u8; 3], [u8; 3]) {
-        if self.stage {
-            ([74, 57, 41], [134, 109, 80])
-        } else {
-            ([84, 79, 73], [157, 149, 134])
+        match self.kind {
+            PierKind::Deck => ([84, 79, 73], [157, 149, 134]),
+            PierKind::Quay => (crate::industry::QUAY_STONE, [157, 149, 134]),
+            PierKind::Stage => ([74, 57, 41], [134, 109, 80]),
         }
     }
 }
@@ -1153,6 +1165,55 @@ fn push_solid(survey: &mut Survey, anchor: DVec2, solid: Solid) {
         .or_default()
         .buildings
         .push(solid);
+}
+
+/// How far (m) a canal's quay stands over the paving behind it, so that the ground's mesh doesn't
+/// show through, and over a mapped pier's deck or shore it edges; and how far its foot is under water.
+const QUAY_RISE_M: f32 = 0.12;
+const QUAY_OVER_DECK_M: f32 = 0.02;
+const QUAY_FOOT_M: f32 = 2.;
+/// How far (m) into the canal a quay may run on to edge a mapped shore that juts out over it, and in
+/// what steps.
+const QUAY_JUT_M: f64 = 2.5;
+const QUAY_JUT_STEP_M: f64 = 0.5;
+
+/// Lays the quays of the walled canals ([`SettlementSource::canal_quays`]) whose middles `key`'s
+/// tile holds, once its mapped piers are in.
+pub fn lay_canal_quays(source: &SettlementSource, key: SettlementTileKey, survey: &mut Survey) {
+    let rect = key.rect();
+    let lo = DVec2::from(rect.min_m);
+    for quay in source.canal_quays.iter() {
+        let middle = quay.ring.iter().sum::<DVec2>() / 4.;
+        if middle.cmplt(lo).any() || middle.cmpge(lo + rect.size_m).any() {
+            continue;
+        }
+        let level = quay.level_m as f32;
+        let street = quay.ring[2..].iter();
+        let ground = street
+            .map(|p| timefly_core::terrain::blended_height_m(&source.grid, p.x, p.y) as f32)
+            .fold(f32::MIN, f32::max);
+        // Out in the lagoon the canal is a channel between shoals.
+        if ground <= level {
+            continue;
+        }
+        let paved = ground + QUAY_RISE_M;
+        let top = [&survey.pier_decks, &survey.shore]
+            .into_iter()
+            .filter_map(|decks| decks.height_near(middle.x, middle.y, 1.))
+            .fold(paved, |top, deck| top.max(deck + QUAY_OVER_DECK_M))
+            - level;
+        let [a, b, c, d] = quay.ring;
+        let water = -(b - a).perp().normalize_or_zero();
+        // Corner by corner, so that a slab meets the next.
+        let [a, b] = [a, b].map(|p| {
+            let covered = (0..(QUAY_JUT_M / QUAY_JUT_STEP_M) as usize)
+                .map(|k| p + water * (k as f64 * QUAY_JUT_STEP_M + 0.1))
+                .take_while(|p| survey.shore.near(p.x, p.y, 0.));
+            p + water * (covered.count() as f64 * QUAY_JUT_STEP_M)
+        });
+        let ring = [a, b, c, d];
+        push_solid(survey, middle, Solid::quay(ring, level, top));
+    }
 }
 
 /// One batch of a building frame: its tile, date and the kit its rows are drawn with.
@@ -1215,13 +1276,15 @@ impl Outline {
     }
 }
 
-impl<'a> Batch<'a> {
-    /// Whether `p` lies in a city of canals ([`timefly_core::settlement::city::venice`]).
-    fn in_canal_city(&self, p: DVec2) -> bool {
-        let (lat, lon) = geo_to_latlon(render_to_geo(self.basis.local_to_dir(p.x, p.y)));
-        timefly_core::settlement::city::venice::on_foot(lat, lon, self.year)
-    }
+/// Whether `p` lies in a city of canals ([`timefly_core::settlement::city::venice`]).
+pub fn in_canal_city(source: &SettlementSource, p: DVec2) -> bool {
+    let spec = &source.grid.spec;
+    let geo = render_to_geo(spec.frame().basis().local_to_dir(p.x, p.y));
+    let (lat, lon) = geo_to_latlon(geo);
+    timefly_core::settlement::city::venice::on_foot(lat, lon, spec.snapshot.date())
+}
 
+impl<'a> Batch<'a> {
     fn new(source: &'a SettlementSource, key: SettlementTileKey, layer: Layer) -> Self {
         let rect = key.rect();
         let lo = DVec2::from(rect.min_m);
@@ -1668,6 +1731,26 @@ impl Solid {
         }
     }
 
+    /// A slab of a canal's stone quay, its top `top` (m) over the water at `level`.
+    fn quay(ring: [DVec2; 4], level: f32, top: f32) -> Self {
+        let deck = Pier {
+            level,
+            kind: PierKind::Quay,
+        };
+        Self {
+            top,
+            foundation_m: level - QUAY_FOOT_M,
+            ..Self::pier(
+                0,
+                vec![ring.to_vec()],
+                vec![[0, 1, 2], [0, 2, 3]],
+                true,
+                0.,
+                deck,
+            )
+        }
+    }
+
     pub fn draw(
         &self,
         origin: DVec2,
@@ -2038,7 +2121,7 @@ mod tests {
     fn quay(level: f32) -> Pier {
         Pier {
             level,
-            stage: false,
+            kind: PierKind::Deck,
         }
     }
 

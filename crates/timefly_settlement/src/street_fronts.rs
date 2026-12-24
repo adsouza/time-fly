@@ -1,4 +1,4 @@
-//! Rows of houses along the mapped streets of an old city.
+//! Rows of houses along the mapped streets of a city.
 //!
 //! A district is laid on a plan of its own, and its blocks are then moved to the mapped streets
 //! ([`crate::frontages::StreetFit`]). That fits a few surveyed streets, or outlying ones a
@@ -6,13 +6,16 @@
 //! ([`timefly_core::settlement::city::replanned`]) the two plans' blocks never match, and the
 //! houses that survived stood about in fragments (Mexico City 1900 renders, 2026-12-23). So the
 //! district's own houses are first dealt out along the streets, wall to wall on both sides,
-//! each beside those it was laid with; the rest then fill in behind them.
+//! each beside those it was laid with. The rest stand behind them, in rows along the same
+//! streets that look at one another over a court or share a yard (London 1820 renders,
+//! 2026-12-24: the middles of its blocks lay bare).
 
-use bevy_math::DVec2;
+use bevy_math::{DVec2, IVec2};
+use timefly_core::cell_map::CellMap;
 use timefly_core::deep_time::YearCe;
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::settlement::city::fabric::{self, District};
-use timefly_core::settlement::city::replanned::{CAR_STREETS_FROM_CE, TODAYS_STREETS_FROM_CE};
+use timefly_core::settlement::city::replanned::TODAYS_STREETS_FROM_CE;
 use timefly_core::settlement::city::street_detail;
 use timefly_core::settlement::layout::OrientedRect;
 use timefly_core::settlement::sites::seed_unit_at;
@@ -29,6 +32,8 @@ const RUN_M: f64 = 45.0;
 /// How far (m) from its place along a street a house may have been laid, before the run goes on
 /// with houses laid nearer by.
 const NEIGHBOURHOOD_M: f64 = 60.0;
+/// The side (m) of the squares its houses are looked up in.
+const LAID_CELL_M: f64 = 32.0;
 /// How much of a street's side holds houses where every run stands: the rest is crossings and
 /// corners.
 const FRONTED_SHARE: f64 = 0.75;
@@ -37,6 +42,18 @@ const MIN_STANDING: f64 = 0.4;
 /// How near (m) a mapped street a town house laid on the district's own plan is left out: the
 /// rows along the street stand there.
 const BEHIND_ROWS_M: f64 = 45.0;
+/// The width (m) of the yards between two rows that back on to each other.
+const YARD_M: f64 = 8.0;
+/// The width (m) of the court between two rows that look at each other.
+const COURT_M: f64 = 6.0;
+/// The most rows one behind another on a side of a street.
+const DEEPEST_ROW: usize = 5;
+/// The shortest stretch (m) of a street a row stands behind.
+const BACK_ROW_M: f64 = 25.0;
+/// How much of the line of the back rows has room for houses: the rest is other rows.
+const BACK_SHARE: f64 = 0.4;
+/// The clear ground (m) kept before and behind a house in a back row.
+const LIGHT_M: f64 = 3.0;
 /// The part of a house's depth it keeps where its whole depth has no room.
 const SHALLOW: f64 = 0.6;
 /// The random stream of the runs that stand.
@@ -50,8 +67,18 @@ struct Side {
     axis: DVec2,
     out: DVec2,
     length: f64,
+    /// Whether its houses turn their backs on the street, to a court behind.
+    inward: bool,
     /// Whether it carries on from the side before it, round a bend of one street.
     follows: bool,
+}
+
+/// The kerb of a side of a mapped street, from `a` to `b`, and the unit normal toward its houses.
+#[derive(Clone, Copy, Debug)]
+struct Kerb {
+    a: DVec2,
+    b: DVec2,
+    out: DVec2,
 }
 
 /// A district's ground in the region's frame: its middle, and the turn from the frame to its
@@ -86,6 +113,38 @@ impl Ground {
                 .all(|&c| self.plan(c.into()).abs().max_element() <= half)
     }
 
+    /// The sides of the streets along `kerbs`, `back` m behind them.
+    fn sides(&self, kerbs: &[Kerb], back: f64, inward: bool) -> Vec<Side> {
+        let mut before = None;
+        kerbs
+            .iter()
+            .filter_map(|k| {
+                let set_back = k.out * back;
+                let follows = before == Some(k.a);
+                let clipped = self.clip(k.a + set_back, k.b + set_back);
+                before = clipped.map(|_| k.b);
+                let (from, to) = clipped?;
+                Some(Side {
+                    from,
+                    axis: (k.b - k.a).normalize(),
+                    out: k.out,
+                    length: from.distance(to),
+                    inward,
+                    follows,
+                })
+            })
+            .collect()
+    }
+
+    /// The length (m) of `sides` on ground the district builds.
+    fn front_m(&self, sides: &[Side]) -> f64 {
+        sides
+            .iter()
+            .filter(|s| self.built(s.from + s.axis * (s.length * 0.5)))
+            .map(|s| s.length)
+            .sum()
+    }
+
     /// The part of the line from `a` to `b` inside the district.
     fn clip(&self, a: DVec2, b: DVec2) -> Option<(DVec2, DVec2)> {
         let half = DVec2::splat(self.district.side_m() * 0.5);
@@ -95,15 +154,72 @@ impl Ground {
     }
 }
 
+/// Where a district laid its houses, in the region's frame.
+#[derive(Clone)]
+struct Laid {
+    at: Vec<DVec2>,
+    /// The houses in each square of [`LAID_CELL_M`], and the first and last square.
+    cells: CellMap<(i32, i32), Vec<usize>>,
+    bounds: (IVec2, IVec2),
+}
+
+impl Laid {
+    fn new(at: Vec<DVec2>) -> Self {
+        let mut cells: CellMap<(i32, i32), Vec<usize>> = CellMap::default();
+        let mut bounds = (IVec2::MAX, IVec2::MIN);
+        for (k, &p) in at.iter().enumerate() {
+            let cell = Self::cell(p);
+            cells.entry((cell.x, cell.y)).or_default().push(k);
+            bounds = (bounds.0.min(cell), bounds.1.max(cell));
+        }
+        Self { at, cells, bounds }
+    }
+
+    fn cell(p: DVec2) -> IVec2 {
+        (p / LAID_CELL_M).floor().as_ivec2()
+    }
+
+    /// The house laid nearest to `p`, the first of them where several are.
+    fn nearest(&self, p: DVec2) -> Option<usize> {
+        let middle = Self::cell(p);
+        let (lo, hi) = self.bounds;
+        let last = (middle - lo).max(hi - middle).max_element();
+        let mut best: Option<(f64, usize)> = None;
+        for ring in 0..=last {
+            // Every house further out is at least this far.
+            let clear = f64::from(ring - 1).max(0.0) * LAID_CELL_M;
+            if best.is_some_and(|(d, _)| d < clear * clear) {
+                break;
+            }
+            for x in -ring..=ring {
+                let step = if x.abs() == ring { 1 } else { 2 * ring.max(1) };
+                for y in (-ring..=ring).step_by(step as usize) {
+                    let cell = (middle.x + x, middle.y + y);
+                    for &k in self.cells.get(&cell).into_iter().flatten() {
+                        let d = self.at[k].distance_squared(p);
+                        if best.is_none_or(|b| (d, k) < b) {
+                            best = Some((d, k));
+                        }
+                    }
+                }
+            }
+        }
+        best.map(|(_, k)| k)
+    }
+}
+
 /// The rows of one district being laid.
 #[derive(Clone)]
 pub struct StreetFronts {
     ground: Ground,
     seed: u32,
-    /// The district's houses, in the order it laid them, and the middle of each in the region's
-    /// frame.
+    /// The district's houses, in the order it laid them, and where.
     houses: Vec<Building>,
-    at: Vec<DVec2>,
+    laid: Laid,
+    kerbs: Vec<Kerb>,
+    /// How many rows stand between the one being laid and its street.
+    row: usize,
+    placed: usize,
     sides: Vec<Side>,
     side: usize,
     along: f64,
@@ -116,12 +232,24 @@ pub struct StreetFronts {
 pub struct Front {
     pub house: Building,
     pub lots: [OrientedRect; 2],
+    /// Whether it stands behind another row.
+    pub back: bool,
+}
+
+impl Front {
+    /// The ground `lot` needs free of other houses: a back row keeps light before and behind.
+    pub fn needs(&self, lot: &OrientedRect) -> OrientedRect {
+        let light = if self.back { LIGHT_M } else { 0.0 };
+        OrientedRect {
+            half: [lot.half[0], lot.half[1] + light],
+            ..*lot
+        }
+    }
 }
 
 /// Whether `site`'s district lines the mapped streets in calendar `year`.
 pub fn lines_streets(site: &Site, year: YearCe) -> bool {
-    matches!(site.origin, SiteOrigin::Fabric(_))
-        && (TODAYS_STREETS_FROM_CE..CAR_STREETS_FROM_CE).contains(&year)
+    matches!(site.origin, SiteOrigin::Fabric(_)) && year >= TODAYS_STREETS_FROM_CE
 }
 
 impl StreetFronts {
@@ -151,6 +279,8 @@ impl StreetFronts {
         let mut lines: Vec<_> = streets
             .nearby(centre, district.side_m() * 0.75)
             .filter(|&(a, b, _)| a.distance_squared(b) > 1.0)
+            // No house looks onto a service lane or a slip road.
+            .filter(|&(_, _, half)| !crate::roads::for_cars(2.0 * half))
             .collect();
         // The main streets' corners are theirs. Stable, so a street's bends keep their order.
         lines.sort_by(|a, b| b.2.total_cmp(&a.2));
@@ -159,67 +289,88 @@ impl StreetFronts {
             centre,
             turn: DVec2::from_angle(carry.turn + f64::from(district.turn)),
         };
-        let mut sides = Vec::with_capacity(2 * lines.len());
-        for sign in [1.0, -1.0] {
-            let mut before = None;
-            for &(a, b, half) in &lines {
-                let axis = (b - a).normalize();
-                let out = axis.perp() * sign;
+        let kerbs: Vec<_> = [1.0, -1.0]
+            .into_iter()
+            .flat_map(|sign| lines.iter().map(move |&line| (sign, line)))
+            .map(|(sign, (a, b, half))| {
+                let out = (b - a).normalize().perp() * sign;
                 let pavement = street_detail::sidewalk_m(2.0 * half, false)
                     .filter(|_| kerbed)
                     .unwrap_or(0.0);
                 let kerb = out * (half + pavement.max(DOORSTEP_M));
-                let Some((from, to)) = ground.clip(a + kerb, b + kerb) else {
-                    before = None;
-                    continue;
-                };
-                sides.push(Side {
-                    from,
-                    axis,
+                Kerb {
+                    a: a + kerb,
+                    b: b + kerb,
                     out,
-                    length: from.distance(to),
-                    follows: before == Some(a),
-                });
-                before = Some(b);
-            }
-        }
+                }
+            })
+            .collect();
+        let sides = ground.sides(&kerbs, 0.0, false);
+        let front_m = ground.front_m(&sides);
         let mut rows = Self {
             ground,
             seed: site.seed,
             houses,
-            at,
-            sides: Vec::new(),
+            laid: Laid::new(at),
+            kerbs,
+            row: 0,
+            placed: 0,
+            sides,
             side: 0,
             along: 0.0,
             next_house: None,
             standing: 1.0,
         };
-        let front_m: f64 = sides
-            .iter()
-            .filter(|s| ground.built(s.from + s.axis * (s.length * 0.5)))
-            .map(|s| s.length)
-            .sum();
-        let house_m = 2.0 * rows.houses.iter().map(|b| b.footprint.half[0]).sum::<f64>()
-            / rows.houses.len().max(1) as f64;
-        let room = FRONTED_SHARE * front_m / house_m.max(1.0);
-        rows.standing = (rows.houses.len() as f64 / room.max(1.0)).clamp(MIN_STANDING, 1.0);
-        rows.sides = sides;
-        (front_m > 0.0 && !rows.houses.is_empty()).then_some(rows)
+        if front_m == 0.0 || rows.houses.is_empty() {
+            return None;
+        }
+        rows.standing = rows.share(FRONTED_SHARE * front_m).clamp(MIN_STANDING, 1.0);
+        Some(rows)
     }
 
-    /// The house laid nearest to `p`.
-    fn nearest(&self, p: DVec2) -> Option<usize> {
-        (0..self.at.len()).min_by(|&a, &b| {
-            let d = |k: usize| self.at[k].distance_squared(p);
-            d(a).total_cmp(&d(b))
-        })
+    /// The mean of its houses' measure along `axis` (0: width, 1: depth), m.
+    fn mean_m(&self, axis: usize) -> f64 {
+        2.0 * self
+            .houses
+            .iter()
+            .map(|b| b.footprint.half[axis])
+            .sum::<f64>()
+            / self.houses.len() as f64
+    }
+
+    /// The part of a row `room_m` long that its houses still to be placed fill.
+    fn share(&self, room_m: f64) -> f64 {
+        let left = self.houses.len().saturating_sub(self.placed);
+        left as f64 / (room_m / self.mean_m(0).max(1.0)).max(1.0)
+    }
+
+    /// Goes on to the rows behind those just laid; whether there are any.
+    fn next_row(&mut self) -> bool {
+        self.row += 1;
+        if self.row >= DEEPEST_ROW || self.placed >= self.houses.len() {
+            return false;
+        }
+        // Rows stand in pairs over a court, the first of each with its back to a yard.
+        let gaps = self.row.div_ceil(2) as f64 * YARD_M + (self.row / 2) as f64 * COURT_M;
+        let back = self.row as f64 * self.mean_m(1) + gaps;
+        self.sides = self.ground.sides(&self.kerbs, back, self.row % 2 == 1);
+        self.sides.retain(|s| s.length > BACK_ROW_M);
+        let room = BACK_SHARE * self.ground.front_m(&self.sides);
+        self.standing = self.share(room).min(1.0);
+        (self.side, self.along, self.next_house) = (0, 0.0, None);
+        true
     }
 
     /// The next place to try along the streets; `None` once every side is done. Say whether the
     /// house took it with [`Self::took`].
     pub fn next_front(&mut self) -> Option<Front> {
         loop {
-            let side = *self.sides.get(self.side)?;
+            let Some(&side) = self.sides.get(self.side) else {
+                if self.next_row() {
+                    continue;
+                }
+                return None;
+            };
             let run = (self.along / RUN_M).floor();
             let p = side.from + side.axis * self.along;
             if self.along < side.length && !self.ground.built(p) {
@@ -227,8 +378,12 @@ impl StreetFronts {
                 continue;
             }
             let k = match self.next_house {
-                Some(k) if k < self.at.len() && self.at[k].distance(p) < NEIGHBOURHOOD_M => k,
-                _ => self.nearest(p)?,
+                Some(k)
+                    if k < self.houses.len() && self.laid.at[k].distance(p) < NEIGHBOURHOOD_M =>
+                {
+                    k
+                }
+                _ => self.laid.nearest(p)?,
             };
             self.next_house = Some(k);
             let house = self.houses[k];
@@ -239,14 +394,14 @@ impl StreetFronts {
                 self.end_side(side);
                 continue;
             }
-            let key = (self.side as u64) << 16 | run as u64;
+            let key = (self.row as u64) << 48 | (self.side as u64) << 16 | run as u64;
             let middle = p + side.axis * w;
             if seed_unit_at(self.seed, STREAM_RUN, key) >= self.standing {
                 self.along = (run + 1.0) * RUN_M;
                 continue;
             }
-            // Its front (+z) looks at the street.
-            let look = -side.out;
+            // Its front (+z) looks at the street, or at a court.
+            let look = if side.inward { side.out } else { -side.out };
             let lot = |depth: f64| OrientedRect {
                 centre: (middle + side.out * depth).to_array(),
                 half: [w, depth],
@@ -257,7 +412,11 @@ impl StreetFronts {
                 self.along += TRY_M;
                 continue;
             }
-            return Some(Front { house, lots });
+            return Some(Front {
+                house,
+                lots,
+                back: self.row > 0,
+            });
         }
     }
 
@@ -267,6 +426,7 @@ impl StreetFronts {
             Some(k) if stands => {
                 self.along += 2.0 * self.houses[k].footprint.half[0];
                 self.next_house = Some(k + 1);
+                self.placed += 1;
             }
             _ => self.along += TRY_M,
         }
@@ -285,7 +445,7 @@ impl StreetFronts {
 
     /// Whether the rows along `streets` stand in place of a town house laid at `p`.
     pub fn replaces(streets: &StreetFrontages, p: DVec2) -> bool {
-        streets.nearby(p, BEHIND_ROWS_M).any(|(a, b, half)| {
+        streets.beside(p, BEHIND_ROWS_M).any(|(a, b, half)| {
             let d = b - a;
             let along = ((p - a).dot(d) / d.length_squared()).clamp(0.0, 1.0);
             p.distance(a + d * along) < half + BEHIND_ROWS_M
@@ -298,12 +458,32 @@ mod tests {
     use super::*;
     use crate::frontages::StreetFit;
     use crate::survey::Survey;
+    use std::f64::consts::FRAC_PI_2;
     use std::sync::Arc;
     use timefly_core::deep_time::CalendarYear;
 
-    /// Mexico City's districts in `year` and the first of them laid along two streets that cross
-    /// in its middle at an angle to its plan.
-    fn laid(year: i32) -> (Site, Vec<OrientedRect>, Survey) {
+    /// Looking a house up by squares finds the one a look at every house does.
+    #[test]
+    fn the_nearest_house_is_found_by_squares() {
+        let place = |k: u64| {
+            let along = |n: u64| (seed_unit_at(7, 3, 2 * k + n) - 0.5) * 900.0;
+            DVec2::new(along(0), along(1))
+        };
+        let laid = Laid::new((0..400).map(place).collect());
+        for p in (400..900).map(|k| place(k) * 1.5) {
+            let all = (0..400).min_by(|&a, &b| {
+                let d = |k: usize| laid.at[k].distance_squared(p);
+                d(a).total_cmp(&d(b))
+            });
+            assert_eq!(laid.nearest(p), all, "{p}");
+        }
+        assert_eq!(Laid::new(Vec::new()).nearest(DVec2::ZERO), None);
+    }
+
+    /// Mexico City's districts in `year` and the first of them laid along `streets`, each
+    /// `(past its middle, m; direction, radians; half width, m)`: how many houses it wants, and
+    /// their lots.
+    fn laid(year: i32, streets: &[(DVec2, f64, f64)]) -> (Site, usize, Vec<OrientedRect>, Survey) {
         let source =
             crate::test_support::flat_source_in(19.4335, -99.1330, 30., CalendarYear(year));
         let basis = source.grid.spec.frame().basis();
@@ -318,20 +498,20 @@ mod tests {
         let carry = SiteCarry::new(&basis, &site).unwrap();
         let centre = DVec2::from(carry.point(&basis, [0.0; 2]).unwrap());
         let mut survey = Survey::default();
-        let mut street = |id, axis: DVec2, half: f64| {
-            let (a, b) = (centre - axis * 300.0, centre + axis * 300.0);
+        for (id, &(past, angle, half)) in (1..).zip(streets) {
+            let (middle, axis) = (centre + past, DVec2::from_angle(angle));
+            let (a, b) = (middle - axis * 300.0, middle + axis * 300.0);
             Arc::make_mut(&mut survey.streets).insert(id, a, b, half);
             let side = axis.perp() * half;
             let ground = Arc::make_mut(&mut survey.ground);
             ground.insert([a + side, b - side, a - side]);
             ground.insert([a + side, b + side, b - side]);
-        };
-        street(1, DVec2::from_angle(0.4), 4.5);
-        street(2, DVec2::from_angle(1.9), 3.0);
+        }
         let SiteOrigin::Fabric(district) = site.origin else {
             unreachable!()
         };
         let layout = fabric::layout(district, &site);
+        let wanted = layout.buildings.len();
         let year = source.grid.spec.snapshot.date();
         let mut fit = StreetFit::new(site, layout, carry, &survey.streets, &basis, year);
         while !fit.step(&survey, &basis, 24) {}
@@ -341,18 +521,19 @@ mod tests {
             .iter()
             .map(|b| carry.building(&basis, b).unwrap().footprint)
             .collect();
-        (site, lots, survey)
+        (site, wanted, lots, survey)
     }
 
-    /// Both sides of an old city's mapped streets are rows of houses that face them, on neither
-    /// the streets nor one another; from the cars on, its blocks are only moved to them.
+    /// Both sides of a city's mapped streets are rows of houses that face them, on neither the
+    /// streets nor one another. No row looks onto a service lane (4 m wide).
     #[test]
-    fn an_old_city_lines_its_mapped_streets_with_rows() {
+    fn a_city_lines_its_mapped_streets_with_rows() {
         let fronted = |year| {
-            let (site, lots, survey) = laid(year);
-            assert_eq!(lines_streets(&site, YearCe(f64::from(year))), year < 1960);
+            let streets = [(0.4, 4.5), (1.9, 3.0), (1.15, 2.0)].map(|(a, h)| (DVec2::ZERO, a, h));
+            let (site, _, lots, survey) = laid(year, &streets);
+            assert!(lines_streets(&site, YearCe(f64::from(year))));
             assert!(!lots.iter().any(|l| survey.ground.overlaps(l)), "{year}");
-            let mut metres = [[0.0; 2]; 2];
+            let mut metres = [[0.0; 2]; 3];
             for lot in &lots {
                 let (p, look) = (
                     DVec2::from(lot.centre),
@@ -363,21 +544,55 @@ mod tests {
                     let off = (p - a).dot(axis.perp());
                     let gap = off.abs() - half - lot.half[1];
                     if look.dot(axis.perp()) * off.signum() < -0.999 && gap < 5.0 {
-                        metres[usize::from(half < 4.0)][usize::from(off > 0.0)] +=
-                            2.0 * lot.half[0];
+                        let street = [4.5, 3.0, 2.0].iter().position(|&h| h == half);
+                        metres[street.unwrap()][usize::from(off > 0.0)] += 2.0 * lot.half[0];
                     }
                 }
             }
             (lots, metres)
         };
-        let (lots, metres) = fronted(1900);
-        // The district is 500 m across.
-        assert!(metres.iter().flatten().all(|&m| m > 330.0), "{metres:?}");
+        for year in [1900, 1974, 2026] {
+            let (lots, [streets @ .., lane]) = fronted(year);
+            println!("{year}: {streets:?} {lane:?}");
+            // The district is 500 m across.
+            assert!(
+                streets.iter().flatten().all(|&m| m > 330.0),
+                "{year}: {streets:?}"
+            );
+            assert!(lane.iter().all(|&m| m < 60.0), "{year}: {lane:?}");
+            for (k, a) in lots.iter().enumerate() {
+                let inside = |b: &OrientedRect| b.contains(a.centre[0], a.centre[1], -0.1);
+                assert!(!lots[k + 1..].iter().any(inside), "{year}: {a:?}");
+            }
+        }
+    }
+    /// The middle of a block 130 m across holds rows of houses too, behind those on its streets,
+    /// as many as the district wants, none of them in another.
+    #[test]
+    fn courts_fill_the_middle_of_a_block() {
+        let angle = 0.4;
+        let streets: Vec<_> = [0.0, FRAC_PI_2]
+            .into_iter()
+            .flat_map(|turn| (-2..=2).map(move |k| (angle + turn, f64::from(k) * 130.0)))
+            .map(|(a, off)| (DVec2::from_angle(a).perp() * off, a, 4.0))
+            .collect();
+        let (_, wanted, lots, survey) = laid(1900, &streets);
+        let behind = lots
+            .iter()
+            .filter(|l| {
+                let p = DVec2::from(l.centre);
+                !survey.streets.nearby(p, 60.0).any(|(a, b, half)| {
+                    let off = (p - a).dot((b - a).normalize().perp()).abs();
+                    off < half + 2.0 * l.half[1] + 3.0
+                })
+            })
+            .count();
+        println!("{} of {wanted} houses, {behind} behind", lots.len());
+        assert!(lots.len() * 10 >= wanted * 8, "{} of {wanted}", lots.len());
+        assert!(behind * 5 > lots.len(), "{behind} of {}", lots.len());
         for (k, a) in lots.iter().enumerate() {
             let inside = |b: &OrientedRect| b.contains(a.centre[0], a.centre[1], -0.1);
             assert!(!lots[k + 1..].iter().any(inside), "{a:?}");
         }
-        let (_, later) = fronted(1974);
-        assert!(later.iter().flatten().any(|&m| m < 330.0), "{later:?}");
     }
 }

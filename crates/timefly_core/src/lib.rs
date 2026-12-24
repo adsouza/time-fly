@@ -15,6 +15,7 @@ pub mod globe;
 pub mod hydrology;
 pub mod landmarks;
 pub mod landuse;
+pub mod lookup;
 pub mod maritime;
 pub mod packed;
 pub mod ranges;

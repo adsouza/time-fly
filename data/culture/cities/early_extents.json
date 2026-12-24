@@ -1,0 +1,43 @@
+{
+  "why": "Ground a satellite epoch counts as built that the records say was still open. For each entry, bake_ghsl_cities.py keeps the epoch's built cells inside `doubtful` (a [lat, lon] ring) only within about `reach_m` of the `places` that stood by then.",
+  "extents": [
+    {
+      "city": "La Paz",
+      "country": "Bolivia",
+      "epoch": 1975,
+      "why": "GHSL's 1975 layer builds 5,265 ha of the plateau round El Alto airport, over half of a 9,773 ha city. The 1976 census found 95,450 people up there, and La Paz and El Alto together covered 5,800 ha. The bare plateau reads as built.",
+      "sources": [
+        "https://www.memoireonline.com/12/05/59/m_evolution-la-paz-el-alto2.html",
+        "https://elaltodigital.com/calendario-de-aniversarios-y-fiestas-de-el-alto/",
+        "https://boliviateca.com/lapaz/historia-de-el-alto/",
+        "http://elaltobolivia.blogspot.com/2009/01/resumen-historico-de-la-ciudad-de-el.html"
+      ],
+      "places_from": "Overture Maps divisions 2026-12-16.0 (OpenStreetMap, ODbL)",
+      "reach_m": 700,
+      "doubtful": [
+        [-16.75, -68.147], [-16.54, -68.147], [-16.52, -68.15], [-16.513, -68.157],
+        [-16.505, -68.163], [-16.498, -68.167], [-16.48, -68.168], [-16.46, -68.163],
+        [-16.4, -68.15], [-16.25, -68.15], [-16.25, -68.4], [-16.75, -68.4]
+      ],
+      "places": [
+        ["Villa Dolores, 1942", -16.5138, -68.1582],
+        ["12 de Octubre, 1951", -16.5121, -68.1629],
+        ["Bolívar A, by 1962", -16.5101, -68.1655],
+        ["Bolívar B, before D of July 1974", -16.5179, -68.1715],
+        ["Bolívar C, before D of July 1974", -16.5177, -68.177],
+        ["Tejada Rectangular, 1963", -16.5185, -68.1546],
+        ["Tejada Triangular, taken with Rectangular", -16.5247, -68.1604],
+        ["Ciudad Satélite, Plan 561, 1966", -16.523, -68.1501],
+        ["16 de Julio 1, 1950", -16.4999, -68.1686],
+        ["16 de Julio 2", -16.495, -68.1704],
+        ["16 de Julio 3", -16.4964, -68.1775],
+        ["Ballivián 1, by 1962", -16.4921, -68.1779],
+        ["Ballivián 2", -16.4903, -68.1854],
+        ["Alto Lima 1, 1948", -16.4811, -68.1711],
+        ["Alto Lima 2", -16.4826, -68.1765],
+        ["Villa Esperanza, 1967", -16.489, -68.1981],
+        ["Tupak Katari, 1971", -16.4857, -68.1955]
+      ]
+    }
+  ]
+}

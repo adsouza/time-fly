@@ -7,6 +7,7 @@ use std::collections::HashMap;
 use bevy::camera::visibility::RenderLayers;
 use bevy::light::NotShadowCaster;
 use bevy::math::{DVec2, IVec2};
+use bevy::mesh::MeshTag;
 use bevy::prelude::*;
 use timefly_core::discoveries::Find;
 use timefly_core::fauna::swimmers::{
@@ -15,11 +16,15 @@ use timefly_core::fauna::swimmers::{
 use timefly_core::region::grid::RegionSpec;
 
 use super::animal_models::{Limb, coats, model, scales};
-use super::growth::HabitatHere;
-use super::submerged::{SubmergedMaterial, submerged_material};
+use super::comb_jelly;
+use super::electric_eel;
+use super::firefly_squid;
+use super::growth::{HabitatHere, holds_on};
+use super::manta;
+use super::submerged::{SubmergedMaterial, clear_material, submerged_material};
 use crate::application::dive::{DiveState, Waters};
 use crate::application::flight::FlyEye;
-use crate::application::view::{Canals, DrawnRegion};
+use crate::application::view::{BedHere, Canals, DrawnRegion};
 use crate::render_origin::RenderOrigin;
 use crate::scene::TERRAIN_LAYER;
 use crate::spotting::Spottable;
@@ -53,6 +58,14 @@ pub struct ShoalMember {
 #[derive(Component, Clone, Copy, Debug)]
 pub struct Beating(Limb);
 
+/// An animal, where it is drawn, its limbs, and when it last flashed if it does.
+type Swimming = (
+    &'static mut ShoalMember,
+    &'static mut Transform,
+    Option<&'static Children>,
+    Option<&'static mut MeshTag>,
+);
+
 /// A body and its limbs, ready to draw.
 type Parts = (Handle<Mesh>, Vec<(Handle<Mesh>, Limb)>);
 
@@ -61,6 +74,8 @@ type Parts = (Handle<Mesh>, Vec<(Handle<Mesh>, Limb)>);
 pub(super) struct Menagerie {
     models: HashMap<(Swimmer, usize), Parts>,
     materials: HashMap<Swimmer, Handle<SubmergedMaterial>>,
+    /// The haze a firefly squid lights round it.
+    haze: Option<(Handle<Mesh>, Handle<SubmergedMaterial>)>,
 }
 
 impl Menagerie {
@@ -74,15 +89,39 @@ impl Menagerie {
     }
 }
 
+/// The haze round a firefly squid and its material.
+fn squid_haze(
+    meshes: &mut Assets<Mesh>,
+    materials: &mut Assets<SubmergedMaterial>,
+) -> (Handle<Mesh>, Handle<SubmergedMaterial>) {
+    let mut material = clear_material(1.0);
+    material.extension.look.glow = firefly_squid::GLOW.into();
+    let mesh = firefly_squid::squid_haze(Swimmer::FireflySquid.long_m());
+    (meshes.add(mesh), materials.add(material))
+}
+
 /// The animals' material: their dark flanks catch more of the light the water scatters than the
 /// stones do, so they stand out from the murk. A fish's scales shimmer.
 fn coat_material(kind: Swimmer) -> SubmergedMaterial {
-    let mut material = submerged_material(0.45);
+    let mut material = match kind {
+        Swimmer::CombJelly => clear_material(0.45),
+        _ => submerged_material(0.45),
+    };
     let light = &mut material.extension.look.light;
     light.x *= FLANK_LIGHT;
     if let Some(scales) = scales(kind) {
         light.z = scales.along / kind.long_m();
         light.w = scales.shimmer;
+    }
+    let look = &mut material.extension.look;
+    match kind {
+        Swimmer::ElectricEel => look.wave = electric_eel::wave(kind.long_m()).into(),
+        Swimmer::MantaRay => look.flap = manta::flap(kind.long_m()).into(),
+        Swimmer::FireflySquid => look.glow = firefly_squid::GLOW.into(),
+        Swimmer::CombJelly => {
+            look.glow = comb_jelly::GLOW.into();
+        }
+        _ => {}
     }
     material
 }
@@ -93,6 +132,7 @@ pub(super) fn stock(
     mut commands: Commands,
     dive: Res<DiveState>,
     habitat: Res<HabitatHere>,
+    bed: Res<BedHere>,
     fly: FlyEye,
     region: Option<Res<DrawnRegion>>,
     canals: Option<Res<Canals>>,
@@ -135,7 +175,11 @@ pub(super) fn stock(
                 Visibility::default(),
             ))
             .id();
-        for shoal in shoals(tile, &here, by_colony, |p| waters.column(p)) {
+        let plants = |plot| {
+            let bed = bed.0.as_ref();
+            bed.map_or_else(Vec::new, |bed| holds_on(&waters, &here, bed, &region, plot))
+        };
+        for shoal in shoals(tile, &here, by_colony, |p| waters.living(p), plants) {
             let count = if cfg!(target_arch = "wasm32") {
                 shoal.count.min(WEB_SHOAL)
             } else {
@@ -147,8 +191,13 @@ pub(super) fn stock(
             let material = material
                 .or_insert_with(|| materials.add(coat_material(shoal.kind)))
                 .clone();
+            let haze = (shoal.kind == Swimmer::FireflySquid).then(|| {
+                let haze = &mut menagerie.haze;
+                haze.get_or_insert_with(|| squid_haze(&mut meshes, &mut materials))
+                    .clone()
+            });
             for member in 0..count {
-                let drawn = |mesh: &Handle<Mesh>| {
+                let shown = |mesh: &Handle<Mesh>, material: &Handle<SubmergedMaterial>| {
                     (
                         Mesh3d(mesh.clone()),
                         MeshMaterial3d(material.clone()),
@@ -156,6 +205,7 @@ pub(super) fn stock(
                         NotShadowCaster,
                     )
                 };
+                let drawn = |mesh| shown(mesh, &material);
                 let animal = commands
                     .spawn((
                         Name::new(format!("{:?}", shoal.kind)),
@@ -171,6 +221,12 @@ pub(super) fn stock(
                         ChildOf(home),
                     ))
                     .id();
+                if shoal.kind == Swimmer::CombJelly {
+                    commands.entity(animal).insert(MeshTag::default());
+                }
+                if let Some((mesh, material)) = &haze {
+                    commands.spawn((shown(mesh, material), Transform::IDENTITY, ChildOf(animal)));
+                }
                 for (mesh, limb) in &limbs {
                     commands.spawn((Beating(*limb), drawn(mesh), limb.at(0.0), ChildOf(animal)));
                 }
@@ -190,7 +246,22 @@ fn placed(kind: Swimmer, pose: &SwimPose, at: Vec3, size: f32) -> Transform {
             let squeeze = 0.13 * beat.sin();
             scale *= Vec3::new(1.0 - squeeze, 1.0 + squeeze, 1.0 - squeeze);
         }
-        Swimmer::SeaTurtle | Swimmer::Penguin | Swimmer::Crab | Swimmer::Trilobite => {}
+        Swimmer::SeaTurtle
+        | Swimmer::CombJelly
+        | Swimmer::FireflySquid
+        | Swimmer::Penguin
+        | Swimmer::Crab
+        | Swimmer::Trilobite
+        | Swimmer::Seahorse
+        | Swimmer::ElectricEel
+        | Swimmer::SeaStar
+        | Swimmer::MantaRay
+        | Swimmer::Manatee => {}
+        // It breathes: its body fills and empties.
+        Swimmer::Octopus => {
+            let breath = 0.035 * (2.0 * beat).sin();
+            scale *= Vec3::new(1.0 - 0.5 * breath, 1.0 + breath, 1.0 - 0.5 * breath);
+        }
         // The head swings a little against the tail; small fish bend all over.
         fish => {
             let sway = if fish.long_m() < 0.12 { 0.22 } else { 0.06 };
@@ -210,7 +281,7 @@ pub(super) fn swim_about(
     canals: Option<Res<Canals>>,
     origin: Option<Res<RenderOrigin>>,
     time: Res<Time<Virtual>>,
-    mut animals: Query<(&mut ShoalMember, &mut Transform, Option<&Children>), Without<Beating>>,
+    mut animals: Query<Swimming, Without<Beating>>,
     mut limbs: Query<(&Beating, &mut Transform)>,
 ) {
     let Some(region) = region else {
@@ -221,10 +292,14 @@ pub(super) fn swim_about(
     let waters = Waters::new(&region.grid, None, near).with_canals(canals.as_deref());
     let origin = origin.as_deref().copied().unwrap_or_default();
     let t = time.elapsed_secs_f64();
-    for (mut animal, mut transform, parts) in &mut animals {
+    for (mut animal, mut transform, parts, tag) in &mut animals {
         animal.age_s += time.delta_secs();
         let bed = |p| waters.column(p).map(|c| c.bed_m);
         let pose = animal.shoal.pose(animal.member, t, eye, bed);
+        if let Some((mut tag, eye)) = tag.zip(eye) {
+            let away_m = pose.at.distance(eye);
+            comb_jelly::flash(&mut tag, away_m, time.elapsed_secs_wrapped());
+        }
         let size = (animal.age_s / COME_S).clamp(0.02, 1.0);
         *transform = placed(animal.shoal.kind, &pose, origin.to_render(pose.at), size);
         for part in parts.into_iter().flatten() {

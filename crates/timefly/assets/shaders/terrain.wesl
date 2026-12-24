@@ -1085,8 +1085,12 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
     let refs = subs + CLEARING_SUB_SLOTS;
     let rects = refs + CLEARING_REF_SLOTS;
     let wobble = CLEARING_WOBBLE_M * brush(xz, CLEARING_WOBBLE_SCALE_M, 0x5e771eu);
-    for (var k = 0u; k < count; k++) {
+    // `k` steps before the body: stepped by a `for` past a `continue`, it stayed 0 for good on
+    // Mesa's software renderer (London 1820, 2026-12-24).
+    var k = 0u;
+    while k < count {
         let r = start + k;
+        k += 1u;
         let i = terrain.patches[refs + r / 4u].cells[r % 4u];
         let rect = terrain.patches[rects + i];
         let d = xz - rect.morph.xy;
@@ -1277,8 +1281,10 @@ fn ground_marks(xz: vec2<f32>, footprint: f32, dug: bool) -> GroundMarks {
     var cover = vec4<f32>(0.0);
     var fill = 0.0;
     var pond = 0.0;
-    for (var k = 0u; k < count; k++) {
+    var k = 0u;
+    while k < count {
         let r = start + k;
+        k += 1u;
         let i = terrain.patches[refs + r / 4u].cells[r % 4u];
         let m = terrain.patches[marks + i];
         let a = m.morph.xy;

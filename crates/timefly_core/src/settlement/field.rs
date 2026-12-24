@@ -13,6 +13,7 @@ use super::params::{
     CLEARING_MARGIN_M, CROWN_CLEARANCE_M, RESERVE_MARGIN_M, TOWN_PARCEL_MARGIN_M, URBAN_MARGIN_M,
 };
 use super::{Site, Tier};
+use crate::lookup::examined;
 use crate::region::frame::{FrameBasis, RegionFrame};
 
 /// A town's or a city's built-up ground in its own frame: the bounds of its buildings'
@@ -579,9 +580,8 @@ impl SettlementField {
         if self.surveyed_land.at(x, z).is_some() {
             return false;
         }
-        self.farm_buckets
-            .get(&bucket(x, z))
-            .is_some_and(|ids| ids.iter().any(|&i| self.farms[i].area.contains(x, z, 0.)))
+        let ids = self.farm_buckets.get(&bucket(x, z)).into_iter().flatten();
+        examined("cultivated", ids).any(|&i| self.farms[i].area.contains(x, z, 0.))
     }
 
     fn cover(&mut self, lo: [f64; 2], hi: [f64; 2], id: u32) {
@@ -627,10 +627,8 @@ impl SettlementField {
             (x / GARDEN_BUCKET_M).floor() as i64,
             (z / GARDEN_BUCKET_M).floor() as i64,
         );
-        self.garden_buckets
-            .get(&key)
-            .into_iter()
-            .flatten()
+        let ids = self.garden_buckets.get(&key).into_iter().flatten();
+        examined("planted", ids)
             .filter(move |&&k| self.gardens[k as usize].contains(x, z, 0.0))
             .map(|&k| self.garden_plantings[k as usize])
     }
@@ -638,13 +636,12 @@ impl SettlementField {
     /// Whether region-local `(x, z)` lies within `margin_m` (at most [`YARD_TREE_CLEAR_M`]) of a
     /// building's walls.
     pub fn near_building(&self, x: f64, z: f64, margin_m: f64) -> bool {
-        self.buckets.get(&bucket(x, z)).is_some_and(|ids| {
-            ids.iter().any(|&id| {
-                id % 2 == 0
-                    && self.buildings[(id / 2) as usize]
-                        .footprint
-                        .contains(x, z, margin_m)
-            })
+        let ids = self.buckets.get(&bucket(x, z)).into_iter().flatten();
+        examined("near_building", ids).any(|&id| {
+            id % 2 == 0
+                && self.buildings[(id / 2) as usize]
+                    .footprint
+                    .contains(x, z, margin_m)
         })
     }
 
@@ -706,10 +703,8 @@ impl SettlementField {
         if self.surveyed_open(x, z) {
             return false;
         }
-        let Some(ids) = self.buckets.get(&bucket(x, z)) else {
-            return false;
-        };
-        ids.iter().any(|&id| {
+        let ids = self.buckets.get(&bucket(x, z)).into_iter().flatten();
+        examined("reserved", ids).any(|&id| {
             let k = (id / 2) as usize;
             if id % 2 == 0 {
                 self.buildings[k].footprint.contains(x, z, RESERVE_MARGIN_M)
@@ -723,7 +718,7 @@ impl SettlementField {
     /// Whether region-local `(x, z)` lies on a town's or a city's built-up ground.
     pub fn urban(&self, x: f64, z: f64) -> bool {
         self.surveyed_land.at(x, z).map_or_else(
-            || self.urban.iter().any(|r| r.contains(x, z, 0.0)),
+            || examined("urban", &self.urban).any(|r| r.contains(x, z, 0.0)),
             |c| c == crate::region::land_cover::Cover::Urban,
         )
     }
@@ -740,9 +735,8 @@ impl SettlementField {
         if self.surveyed_open(x, z) {
             return false;
         }
-        self.clearing_buckets
-            .get(&bucket(x, z))
-            .is_some_and(|ids| ids.iter().any(|&k| self.in_clearing(k as usize, x, z, 0.0)))
+        examined("cleared", self.clearings_at(x, z))
+            .any(|&k| self.in_clearing(k as usize, x, z, 0.0))
     }
 
     /// Whether a tree standing at region-local `(x, z)` would reach a site's houses: within
@@ -762,10 +756,8 @@ impl SettlementField {
         if self.surveyed_open(x, z) {
             return false;
         }
-        self.clearing_buckets.get(&bucket(x, z)).is_some_and(|ids| {
-            ids.iter()
-                .any(|&k| self.in_clearing(k as usize, x, z, CROWN_CLEARANCE_M))
-        })
+        examined("in_crown_reach", self.clearings_at(x, z))
+            .any(|&k| self.in_clearing(k as usize, x, z, CROWN_CLEARANCE_M))
     }
 
     /// Whether the field parcel under region-local `(x, z)` comes within
@@ -773,11 +765,7 @@ impl SettlementField {
     /// (a wild parcel turns to pasture, `terrain.wesl`'s `parcel_meets_town`), so no tree or
     /// shrub stands on it.
     pub fn grazes_parcel(&self, x: f64, z: f64) -> bool {
-        let Some(ids) = self.clearing_buckets.get(&bucket(x, z)) else {
-            return false;
-        };
-        let mut towns = ids
-            .iter()
+        let mut towns = examined("grazes_parcel", self.clearings_at(x, z))
             .filter_map(|&k| self.outlines[k as usize].filter(|_| self.painted[k as usize]))
             .peekable();
         if towns.peek().is_none() {
@@ -792,6 +780,14 @@ impl SettlementField {
                 TOWN_PARCEL_MARGIN_M,
             )
         })
+    }
+
+    /// The clearings filed under the square region-local `(x, z)` lies in.
+    fn clearings_at(&self, x: f64, z: f64) -> impl Iterator<Item = &u32> {
+        self.clearing_buckets
+            .get(&bucket(x, z))
+            .into_iter()
+            .flatten()
     }
 
     /// Whether `(x, z)` lies within `margin` of clearing `k`: its outline where it has one,

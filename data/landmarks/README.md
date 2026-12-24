@@ -1248,3 +1248,31 @@ path, a royal mound at A'ali, Al Zubarah Fort, the Grand Tomb at Hili, the rock 
 Wadi Wurayah. The models are in
 [`world/persia/later/gulf/`](../../crates/timefly_landmarks/src/world/persia/later/gulf/mod.rs), the big forts and
 Sumhuram from their real outlines.
+
+**Towns of the Maghreb (ranks 1570 to 1581)** are the thirty-third group: Aït Benhaddou, Bab Mansour in Meknes, the
+Hassan tower in Rabat, the harbour fort of Essaouira, Tétouan's Bab el-Okla, the cistern of Mazagan, the Ketchaoua
+mosque in Algiers, Ghardaïa, the great mosque of the Beni Hammad, the Zaytuna mosque in Tunis, the ribat of Sousse and
+Sidi Bou Saïd. The models are in
+[`world/persia/later/maghreb/`](../../crates/timefly_landmarks/src/world/persia/later/maghreb/mod.rs). Essaouira's
+fort and the houses of Ghardaïa and Sidi Bou Saïd stand on their real outlines. A fly can go into the cistern, by its
+door or through the round hole in its roof.
+
+**Ottoman towns and the Balkans (ranks 1583 to 1593, and 2001)** are the thirty-fourth group: the great mosque of
+Bursa, the houses of Safranbolu, the Eşrefoğlu mosque at Beyşehir, the bridge of Višegrad, Mangalem in Berat, the
+castle of Gjirokastër, St John at Kaneo, the stećci of Radimlja, Kotor's cathedral, and the monasteries of Sopoćani,
+Studenica and Gračanica. The models are in
+[`world/persia/later/rumelia/`](../../crates/timefly_landmarks/src/world/persia/later/rumelia/mod.rs). A fly can go
+into the Eşrefoğlu mosque. The Bay of Kotor, the Drina's valley at Višegrad and Gjirokastër's ridge have boxes in
+[`fine_relief.bin`](../terrain/fine_relief.bin); the bay has its real shore in
+[`harbours.json`](../hydrology/harbours.json), and the Drina its real course in
+[`surveyed_reaches.json`](../hydrology/surveyed_reaches.json).
+
+**The Caucasus (ranks 1594 to 1605)** is the thirty-fifth group: Svetitskhoveli and Jvari at Mtskheta, Gelati,
+Chazhashi in Ushguli, Haghpat, Geghard, Etchmiadzin, Zvartnots, the Maiden Tower of Baku, the palace of Sheki,
+Khinalig and Naryn-Kala at Derbent. The models are in
+[`world/persia/later/caucasus/`](../../crates/timefly_landmarks/src/world/persia/later/caucasus/mod.rs). A fly can go
+into Geghard's rooms in the rock and Haghpat's great hall. Chazhashi, Khinalig and Naryn-Kala stand on the ground as the
+region draws it: their ground kind is `fixed`, and each model holds the drawn heights under it (a `Lie`), so a change
+to the terrain there means taking those heights again. Mtskheta, Geghard, Haghpat, Ushguli, Khinalig and Derbent have
+boxes in [`fine_relief.bin`](../terrain/fine_relief.bin). The Maiden Tower lies in the window of the Heydar Aliyev
+Centre.

@@ -9,7 +9,8 @@ The rii are 5 to 60 m wide and the region's texels 293 m apart, so the harbour b
 out of the shore (`min_water_m` in `data/hydrology/harbours.json`) and every reach is `painted`:
 the terrain paint draws it as water at its true width
 (`timefly_core::landmarks::canals::water_marks`) and the works index keeps houses and plants off
-it, as Amsterdam's grachten are (`bake_amsterdam.py`). Before, the lagoon city's districts laid
+it, as Amsterdam's grachten are (`bake_amsterdam.py`). Close by they are `dug` and `walled`: real
+water between stone quays (`canals::dug`, `canals::quays`). Before, the lagoon city's districts laid
 generic canal strips between their blocks instead.
 
 **Courses.** OpenStreetMap's canal centrelines (`waterway=canal`) as Overture Maps' base theme
@@ -311,7 +312,8 @@ def main(made_path):
     venice.SIMPLIFY_M = SIMPLIFY_M
     new = reaches(made_path)
     metadata = [
-        {"id": rid, "name": name, "width_m": float(w), "depth_m": DEPTH_M, "painted": True, "stages": stages}
+        {"id": rid, "name": name, "width_m": float(w), "depth_m": DEPTH_M, "level_m": 0.0,
+         "painted": True, "dug": True, "walled": True, "stages": stages}
         for rid, name, w, stages, _ in new
     ]
     canal_sources.update("venice-rii", [(rid, pts) for rid, _, _, _, pts in new], metadata)

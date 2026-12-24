@@ -285,6 +285,7 @@ fn crown(s: &mut Site) {
             let [near, far] = [r(lo[0]).min(r(hi[0])), r(lo[1]).max(r(hi[1]))];
             let mid = d * 0.5 * (near + far);
             s.m.colliders.push(Collider {
+                shell: None,
                 yaw: -a,
                 centre: point(mid, 0.5 * (lo[0].y + hi[0].y)),
                 half: v(0.5 * (far - near), 0.5 * (hi[0].y - lo[0].y), 0.5),

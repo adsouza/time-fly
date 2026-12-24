@@ -1,7 +1,9 @@
 // What lies, grows and swims under water (`underwater/submerged.rs`): the plain painted surface,
 // under the net of light the ripples cast. What is soft gives way to the water: a vertex sways by
 // up to as many metres as its colour's alpha falls short of 1 (`Shapes::push`). A fish has scales
-// that shimmer where its colour's alpha is over 1 (`scaly`).
+// that shimmer where its colour's alpha is over 1 (`scaly`). An eel bends in waves (`Wave`), and a
+// manta ray beats its wings (`Flap`). Where the alpha is 3 and more it is a light (`Glow`): a firefly
+// squid's, or a comb jelly's comb. At 5 and more it is the haze round one.
 
 import bevy_pbr::render::mesh_functions;
 import bevy_pbr::render::forward_io::Vertex;
@@ -17,6 +19,15 @@ struct SubmergedLook {
     // x: the least light a surface shows, over the full sun's (`BOULDER_SHADE_FLOOR`); y: how much
     // of the net of light it takes; z: a fish's scales to the metre; w: how much they shimmer.
     light: vec4<f32>,
+    // What bends as it swims (`Wave`): how far (m) its tail swings, its length (m), how many
+    // ripples stand along it and how many pass a second. All 0 for what doesn't.
+    wave: vec4<f32>,
+    // What beats its wings (`Flap`): how far (m) their tips go, how long they are (m), how far
+    // (radians) the tips lag and how many beats there are a second. All 0 for what doesn't.
+    flap: vec4<f32>,
+    // What shines of itself (`Glow`): the light its lights always give, how much its combs split
+    // the daylight, the light of their flash, and how clear its body is. All 0 for what doesn't.
+    glow: vec4<f32>,
 }
 
 struct SubmergedVertexOutput {
@@ -31,6 +42,8 @@ struct SubmergedVertexOutput {
     @location(5) shimmer: f32,
 @if(VERTEX_OUTPUT_INSTANCE_INDEX)
     @location(6) @interpolate(flat) instance_index: u32,
+    // When it last flashed, by `globals.time`; 0 for never.
+    @location(7) @interpolate(flat) flashed: f32,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> look: SubmergedLook;
@@ -44,15 +57,52 @@ fn sway(p: vec3<f32>, t: f32) -> vec2<f32> {
     return vec2<f32>(0.7 * swell + 0.16 * flutter, 0.5 * across + 0.16 * flutter);
 }
 
+// How far to its side (m) an eel's body is at `t` along it, 0 the snout and 1 the tail, and how
+// fast that changes with `t`. `give` is how far a fin's edge ripples there.
+fn swing(t: f32, give: f32, time: f32) -> vec2<f32> {
+    let body = 6.2831853 * (1.1 * t - 0.22 * look.wave.w * time);
+    let ripple = 6.2831853 * (look.wave.z * t - look.wave.w * time);
+    let far = look.wave.x * (0.12 + 0.88 * t * t);
+    return vec2<f32>(
+        far * sin(body) + give * sin(ripple),
+        6.2831853 * (1.1 * far * cos(body) + look.wave.z * give * cos(ripple)),
+    );
+}
+
+// How high (m) a wing is at `z` along it, and how fast that changes with `z`. The body sinks a
+// little as the wings go up. `phase` sets one animal apart from the next.
+fn beat(z: f32, phase: f32, time: f32) -> vec2<f32> {
+    let t = abs(z) / look.flap.y;
+    let turn = 6.2831853 * look.flap.w * time + phase - look.flap.z * t;
+    let far = look.flap.x * (t * t - 0.10);
+    let steep = look.flap.x * 2.0 * t * sin(turn) - far * look.flap.z * cos(turn);
+    return vec2<f32>(far * sin(turn), sign(z) * steep / look.flap.y);
+}
+
 @vertex
 fn vertex(in: Vertex) -> SubmergedVertexOutput {
     var out: SubmergedVertexOutput;
     let world_from_local = mesh_functions::get_world_from_local(in.instance_index);
+    let give = max(1.0 - in.color.a, 0.0);
+    let bends = look.wave.y > 0.0;
+    var position = in.position;
+    var normal = in.normal;
+    if bends {
+        let bend = swing(0.5 - position.x / look.wave.y, give, globals.time);
+        position.z += bend.x;
+        // The skin leans with the bend.
+        normal = normalize(normal + vec3<f32>(normal.z * bend.y / look.wave.y, 0.0, 0.0));
+    }
+    if look.flap.y > 0.0 {
+        let middle = world_from_local[3];
+        let wing = beat(position.z, 0.25 * (middle.x + middle.z), globals.time);
+        position.y += wing.x;
+        normal = normalize(normal - vec3<f32>(0.0, 0.0, normal.y * wing.y));
+    }
     var world = mesh_functions::mesh_position_local_to_world(
-        world_from_local, vec4<f32>(in.position, 1.0),
+        world_from_local, vec4<f32>(position, 1.0),
     );
-    let give = 1.0 - in.color.a;
-    if give > 0.0 {
+    if give > 0.0 && !bends {
         let moved = give * sway(world.xyz, globals.time);
         world.x += moved.x;
         world.z += moved.y;
@@ -61,11 +111,12 @@ fn vertex(in: Vertex) -> SubmergedVertexOutput {
     }
     out.world_position = world;
     out.position = position_world_to_clip(world.xyz);
-    out.world_normal = mesh_functions::mesh_normal_local_to_world(in.normal, in.instance_index);
+    out.world_normal = mesh_functions::mesh_normal_local_to_world(normal, in.instance_index);
     out.color = vec4<f32>(in.color.rgb, 1.0);
     out.local = in.position.xy;
     out.ahead = world_from_local[0].xyz;
     out.shimmer = max(in.color.a - 1.0, 0.0);
+    out.flashed = bitcast<f32>(mesh_functions::get_tag(in.instance_index));
 @if(VERTEX_OUTPUT_INSTANCE_INDEX)
     out.instance_index = in.instance_index;
     return out;
@@ -139,6 +190,24 @@ fn scaled(
     return fish;
 }
 
+// The colours a comb's beating hairs split the light into, `along` it: bands that run down it, each
+// from violet to red.
+fn comb_bands(along: f32, turn: f32) -> vec3<f32> {
+    let run = 2.3 * along - 0.55 * globals.time + 0.6 * turn;
+    let hue = 0.5 + 0.5 * cos(6.2831853 * (run + vec3<f32>(0.0, 0.33, 0.67)));
+    let band = 0.5 + 0.5 * cos(6.2831853 * (2.0 * run + 0.25));
+    return mix(vec3<f32>(0.55, 0.60, 0.64), hue * hue, 0.25 + 0.55 * band);
+}
+
+// How bright a comb is `along` it in its flash, which runs down it and dies away behind.
+fn comb_flash(along: f32, flashed: f32) -> f32 {
+    let since = globals.time - flashed - 0.45 * along;
+    if flashed <= 0.0 || since < 0.0 || since > 4.0 {
+        return 0.0;
+    }
+    return smoothstep(0.0, 0.06, since) * exp(-2.6 * since);
+}
+
 @fragment
 fn fragment(
     in: SubmergedVertexOutput, @builtin(front_facing) is_front: bool,
@@ -156,11 +225,42 @@ fn fragment(
     if in.shimmer * look.light.w > 0.0 {
         pbr_input = scaled(pbr_input, q, max(steps.x, steps.y), in.ahead, in.shimmer);
     }
+    if in.shimmer >= 4.0 {
+        // A ball of lit haze: thickest in the middle, nothing at its rim or on its far side.
+        let facing = clamp(dot(normalize(in.world_normal), pbr_input.V), 0.0, 1.0);
+        let soft = facing * facing;
+        let thick = (in.shimmer - 4.0) * soft * soft * soft;
+        let light = pbr_input.material.base_color.rgb * look.glow.x;
+        var haze: FragmentOutput;
+        haze.color = main_pass_post_lighting_processing(pbr_input, vec4<f32>(light, thick));
+        return haze;
+    }
+    // A light's place along it, below 0 for what is none.
+    let along = in.shimmer - 2.0;
+    let turn = 1.0 - abs(dot(pbr_input.N, pbr_input.V));
+    var shine = vec3<f32>(0.0);
+    if along >= 0.0 {
+        let paint = pbr_input.material.base_color.rgb;
+        let flash = comb_flash(along, in.flashed);
+        // Its flash outshines the daylight on it.
+        let bands = comb_bands(along, turn) * (1.0 - 0.9 * flash);
+        pbr_input.material.base_color = vec4<f32>(mix(paint, bands, look.glow.y), 1.0);
+        // The squid's sparks flicker, each group in its own time.
+        let flicker = 0.80 + 0.20 * sin(3.1 * globals.time + 9.0 * along + 2.0 * in.ahead.x);
+        shine = paint * look.glow.x * flicker
+            + vec3<f32>(0.0, 0.85, 0.55) * look.glow.z * flash;
+    } else if look.glow.w > 0.0 {
+        // A clear body shows most at its rim.
+        pbr_input.material.base_color.a = 1.0 - look.glow.w * (1.0 - 0.7 * turn * turn);
+    } else {
+        // The sparks under a squid light its belly.
+        shine = vec3<f32>(0.0, 0.10, 0.34) * look.glow.x * smoothstep(-0.1, 1.0, -pbr_input.N.y);
+    }
     let albedo = pbr_input.material.base_color.rgb;
     var color = apply_pbr_lighting(pbr_input);
     let net = mix(1.0, caustics(in.world_position.xyz, pbr_input.N), look.light.y);
     color = vec4<f32>(
-        max(color.rgb * net, albedo * look.light.x * daylight_share()), color.a,
+        max(color.rgb * net, albedo * look.light.x * daylight_share()) + shine, color.a,
     );
     var out: FragmentOutput;
     out.color = main_pass_post_lighting_processing(pbr_input, color);

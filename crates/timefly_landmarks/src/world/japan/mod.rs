@@ -123,6 +123,7 @@ fn finished(m: &mut Model, finish: Finish, f: impl FnOnce(&mut Model)) {
 fn bar(m: &mut Model, a: Vec2, b: Vec2, lo: f32, hi: f32, thick: f32) {
     let d = b - a;
     m.colliders.push(super::super::models::Collider {
+        shell: None,
         yaw: (-d.y).atan2(d.x),
         centre: point((a + b) * 0.5, (lo + hi) * 0.5),
         half: Vec3::new(d.length() * 0.5, (hi - lo) * 0.5, thick * 0.5),

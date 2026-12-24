@@ -614,3 +614,40 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1567 | Hili Grand Tomb, 24.292237, 55.793828 | At 2000 BCE a round tomb of pale smooth blocks with two doors. From 1200 BCE a heap of stones. At 2026 whole again, but for its roof. |
 | 1568 | Rock Shelter of Jebel Faya, 25.1222, 55.8474 | At 21,000 years ago an empty shelter under a long rock roof. From 6500 to 3500 BCE a fire and skins to sleep on. Then it is empty again. At 2026 a square trench with a white cloth over it. |
 | 1569 | Falls of Wadi Wurayah, 25.3959, 56.2691 | From 3000 BCE a small white waterfall into a green pool between dark rocks. |
+| 1570 | Aït Benhaddou, 31.047661, -7.129543 | At 1200 to 1600 a brown hill with a small walled keep on top. From 1655 a town of mud houses and towers on its south side. At 1950 and 1974 some are broken. From 1991 whole again. |
+| 1571 | Bab Mansour, 33.892557, -5.56457 | From 1776 a great gate with a round arch between two square towers, with a green net of tiles and white columns. |
+| 1572 | Hassan Tower, 34.023292, -6.822355 | From 1200 a square red tower over rows of short columns. From 1776 many columns are gone. From 1950 they stand again. From 1974 a small white tomb with a green roof faces the tower. |
+| 1573 | Skala du Port, 31.50991, -9.773684 | From 1776 two arms of rampart by the sea, a square tower with four little turrets and a gate with a gable. From 1950 blue boats on the quay. |
+| 1574 | Bab el-Okla, 35.57045, -5.36375 | From 1526 a brown wall with a gate and white houses behind. From 1857 the wall is white and the gate has a green frame. |
+| 1575 | Cistern of Mazagan, 33.256626, -8.502661 | At 1526 a square castle with four towers. From 1600 its roof has a round hole. Go in: columns stand in still water. |
+| 1576 | Ketchaoua Mosque, 36.785091, 3.06076 | At 1655 and 1728 a small white mosque. At 1820 a bigger one with a wide dome. From 1900 two striped towers over steps, with a cross up to 1950. |
+| 1577 | Ghardaïa, 32.488656, 3.67454 | At 1200 to 1655 a mosque and a few houses on a bare round hill. From 1728 the whole hill is houses inside a wall. |
+| 1578 | Great Mosque of the Beni Hammad, 35.820936, 4.789463 | At 1026 a long hall with a red roof and a square minaret. From 1200 only low walls and the minaret. |
+| 1579 | Zaytuna Mosque, 36.797355, 10.17124 | At 940 a hall with a dome and an open court. From 1026 arcades all round and a second, striped dome. From 1450 a thin minaret. From 1655 a white porch on the street. From 1900 a tall square minaret. |
+| 1580 | Ribat of Sousse, 35.827654, 10.638744 | From 940 a small square fort with round towers, and a tall thin one on the corner. From 1526 to 1655 the wall's teeth are gone. |
+| 1581 | Sidi Bou Saïd, 36.87114, 10.3483 | At 1350 to 1728 a small white tomb on a green cape. From 1776 a white village. From 1929 its doors and window cages are blue. |
+| 1582 | Intrepid Museum, 40.764927, -74.000695 | At 1991 a grey aircraft carrier beside a pier on the Hudson, with a submarine and a destroyer across the pier, jets down the port side and four helicopters on deck, one with a rotor at each end. At 2026 the destroyer is gone, a Concorde stands on the pier, a black spy plane and four other helicopters stand forward, and a white tent covers the stern. Fly into the tent from its forward end: the shuttle Enterprise is inside. |
+| 1583 | Safranbolu, 41.2445, 32.69286 | At 1728 to 1820 a domed mosque and a few white houses with red roofs. From 1857 many more, their upper floors standing out over the street. |
+| 1584 | Eşrefoğlu Mosque, 37.683455, 31.718608 | From 1350 a low stone mosque with a tall carved gate on its corner and one minaret. Go in by the gate: rows of wooden columns. From 1974 the roof is grey and sloping. |
+| 1585 | Mehmed Paša Sokolović Bridge, 43.782399, 19.287932 | From 1600 eleven stone arches over the river, a seat in the middle and a ramp that turns at one end. At 1929 and 1950 a gap in the middle. From 1974 whole again. |
+| 1586 | Mangalem, Berat, 40.70496, 19.944585 | At 1820 and 1857 rows of white houses with red roofs climb a hill. From 1900 more of them, with more windows, and a small mosque at the foot. |
+| 1587 | Gjirokastër Castle, 40.073254, 20.140034 | At 1350 to 1776 a walled castle on half the ridge. From 1820 it is about 500 m long. From 1974 a clock tower, a stage and a small aeroplane. |
+| 1588 | Church of St John at Kaneo, 41.111127, 20.788763 | From 1350 a small stone church with an eight-sided tower over the lake. |
+| 1589 | Stećci of Radimlja, 43.092083, 17.923846 | At 1450 a few big stones in a field. From 1526 more than a hundred, some shaped like houses, some with a man raising a big hand. |
+| 1590 | Kotor Cathedral, 42.424165, 18.771543 | From 1200 a pale church with two square towers under a mountain by the sea. From 1728 the towers are taller, with small domes, and an arch joins them. |
+| 1591 | Sopoćani Monastery, 43.118051, 20.37397 | At 1350 to 1655 a pale church with a dome, an open porch and a tall bell tower. From 1728 to 1900 bare walls. From 1929 it is whole again. |
+| 1592 | Studenica Monastery, 43.486537, 20.531653 | From 1200 a white church with a red dome inside a round wall. From 1350 a small second church. From 1776 longer lodgings. |
+| 1593 | Gračanica Monastery, 42.598456, 21.193446 | From 1350 a church of striped stone and brick with five domes. From 1450 a lower porch in front. |
+| 2001 | Grand Mosque of Bursa, 40.18392, 29.061882 | From 1450 a long stone mosque with four rows of five grey domes, one of them pale glass, and two minarets. At 1857 most of the domes are gone. From 1900 they are back. |
+| 1594 | Svetitskhoveli Cathedral, 41.842446, 44.72101 | At 520 to 940 a plain long church. At 1200 and 1350 a great church with a very tall pointed dome. At 1450 to 1655 no dome. From 1728 a shorter dome, and from 1820 a wall with eight towers. |
+| 1595 | Jvari Monastery, 41.838402, 44.733382 | At 640 to 1200 a stone church with an eight-sided dome on a hill over two rivers, and a small one beside it. From 1350 the small one is broken. |
+| 1596 | Gelati Monastery, 42.29466, 42.768046 | At 1200 one big church with a green roof and a long school. From 1350 three more small buildings. From 1776 to 1991 the school has no roof. |
+| 1597 | Chazhashi, Ushguli, 42.914834, 43.008377 | From 940 stone towers with a wider top, in a high valley. From 1200 more of them and more houses. |
+| 1598 | Haghpat Monastery, 41.093792, 44.711619 | At 1026 and 1200 two dark stone churches. From 1350 a tall bell tower, big halls and a wall. Go into the hall at the west: four columns and a hole in the roof. |
+| 1599 | Geghard Monastery, 40.14044, 44.8185 | From 1350 a grey church against a cliff. Go in by the west door of the hall, then through the doors in the cliff: rooms cut in the rock, each with one hole of light. |
+| 1600 | Etchmiadzin Cathedral, 40.161843, 44.291103 | At 520 to 1655 a square church with a round end on every side and a dome. From 1728 a red tower at the west and three little red belfries. From 1900 a low building at the back. |
+| 1601 | Zvartnots Cathedral, 40.160302, 44.336647 | At 750 a round church in three steps, very tall. From 1026 to 1900 a low hill with stones. From 1929 broken walls and grey columns. |
+| 1602 | Maiden Tower, 40.366148, 49.837211 | From 750 a round tower with a long flat beak. From 1200 it is twice as high, with bands of stone. From 1974 a glass lid on top. |
+| 1603 | Palace of the Shaki Khans, 41.204415, 47.197594 | From 1820 a long low palace with coloured windows, two tall niches, a wide roof and two big trees. |
+| 1604 | Khinalig, 41.1783, 48.128 | From 1200 flat-roofed stone houses on a ridge, one over another. From 1728 many more, down both sides. |
+| 1605 | Naryn-Kala, Derbent, 42.052835, 48.274191 | At 520 a low mud wall round a hilltop. From 640 high stone walls with towers. At 1776 and 1820 red roofs inside. From 1857 low ruined rooms and a guardhouse. |

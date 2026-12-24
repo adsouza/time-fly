@@ -5,6 +5,7 @@ use bevy_math::DVec2;
 use std::f64::consts::{FRAC_PI_2, FRAC_PI_4};
 use timefly_core::cell_map::CellMap;
 use timefly_core::deep_time::YearCe;
+use timefly_core::lookup::examined;
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::settlement::city::survey::{MappedBlocks, SurveyGround};
 use timefly_core::settlement::layout::{FORM_MOUND, FORM_PALISADE, FORM_SPHERE, OrientedRect};
@@ -58,17 +59,29 @@ impl StreetFrontages {
         }
     }
 
+    /// The streets in the cells within `reach` of `p`, one in several cells as often.
+    fn round(&self, p: DVec2, reach: f64) -> impl Iterator<Item = usize> {
+        cells(p - reach, p + reach)
+            .filter_map(|key| self.cells.get(&key))
+            .flatten()
+            .copied()
+    }
+
+    /// The streets round the spot `p`, as [`round`](Self::round) lists them.
+    pub fn beside(&self, p: DVec2, reach: f64) -> impl Iterator<Item = (DVec2, DVec2, f64)> {
+        examined("streets beside", self.round(p, reach)).map(|i| {
+            let s = self.streets[i];
+            (s.a, s.b, s.half)
+        })
+    }
+
     /// Surface streets in the district, once per segment even across index cells.
     pub fn nearby(
         &self,
         centre: DVec2,
         radius: f64,
     ) -> impl Iterator<Item = (DVec2, DVec2, f64)> + '_ {
-        let mut ids: Vec<_> = cells(centre - radius, centre + radius)
-            .filter_map(|key| self.cells.get(&key))
-            .flatten()
-            .copied()
-            .collect();
+        let mut ids: Vec<_> = self.round(centre, radius).collect();
         ids.sort_unstable();
         ids.dedup();
         ids.into_iter().map(|i| {
@@ -81,7 +94,7 @@ impl StreetFrontages {
     /// carriageway on the side `out` points to (unit, across it): a street alongside, the ground
     /// between them under [`MEDIAN_M`] wide.
     pub fn divided(&self, p: DVec2, axis: DVec2, half: f64, out: DVec2) -> bool {
-        self.nearby(p, half + MEDIAN_M).any(|(a, b, other)| {
+        self.beside(p, half + MEDIAN_M).any(|(a, b, other)| {
             let d = b - a;
             let along = (p - a).dot(d) / d.length_squared();
             let gap = (a + d * along - p).dot(out) - half - other;
@@ -125,10 +138,8 @@ impl StreetFrontages {
         }
         let front = DVec2::new(lot.yaw.sin(), lot.yaw.cos());
         let reach = depth + 12.;
-        let (sign, id, _) = cells(p - reach, p + reach)
-            .filter_map(|key| self.cells.get(&key))
-            .flatten()
-            .filter_map(|&i| {
+        let (sign, id, _) = examined("brownstone", self.round(p, reach))
+            .filter_map(|i| {
                 let s = self.streets[i];
                 let axis = (s.b - s.a).normalize();
                 let along = (p - s.a).dot(axis);
@@ -166,12 +177,7 @@ impl StreetFrontages {
             |r: &OrientedRect| !reservations.iter().any(|g| g.overlaps(r)) && !blocks.overlaps(r);
         let p = DVec2::from(original.centre);
         let reach = FRONT_YARD + original.half[0].hypot(original.half[1]);
-        let mut ids = Vec::new();
-        for cell in cells(p - reach, p + reach) {
-            if let Some(i) = self.cells.get(&cell) {
-                ids.extend_from_slice(i);
-            }
-        }
+        let mut ids: Vec<_> = examined("frontage", self.round(p, reach)).collect();
         ids.sort_unstable();
         ids.dedup();
         let mut options = Vec::new();
@@ -512,13 +518,16 @@ impl StreetFit {
                 !survey.ground.overlaps(lot)
                     && !survey.lanes.overlaps(lot)
                     && !survey.blocks.overlaps(lot)
-                    && !self.occupied.overlaps(lot)
+                    && !self.occupied.overlaps(&front.needs(lot))
             };
             let lot = front.lots.iter().find(free).copied();
             let local = lot.and_then(|lot| Some((lot, self.carry.local_footprint(basis, &lot)?)));
             fronts.took(local.is_some());
             if let Some((lot, footprint)) = local {
                 self.occupy(&lot, true);
+                if front.back && europe::town_house(front.house.form) {
+                    self.of_rows.push(self.layout.buildings.len());
+                }
                 self.layout.buildings.push(Building {
                     footprint,
                     ..front.house

@@ -9,6 +9,16 @@ use bevy::prelude::*;
 use timefly_core::fauna::swimmers::Swimmer;
 use timefly_geom::{Builder, oval, profile, scutes, taper};
 
+use super::comb_jelly::comb_jelly;
+use super::electric_eel::electric_eel;
+use super::firefly_squid::firefly_squid;
+use super::hunters::{hammerhead, swordfish};
+use super::manatee::manatee;
+use super::manta::{self, manta};
+use super::octopus::{self, octopus};
+use super::sea_star::{self, sea_star};
+use super::seahorse::{self, seahorse};
+
 /// A part that turns about its joint.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) struct Limb {
@@ -42,6 +52,10 @@ pub(super) fn coats(kind: Swimmer) -> usize {
         Swimmer::ReefFish => 5,
         Swimmer::Tetra | Swimmer::Ammonite | Swimmer::Jellyfish => 3,
         Swimmer::Crab => 2,
+        Swimmer::Seahorse => seahorse::COATS,
+        Swimmer::SeaStar => sea_star::COATS,
+        Swimmer::MantaRay => manta::COATS,
+        Swimmer::Octopus => octopus::COATS,
         _ => 1,
     }
 }
@@ -73,7 +87,17 @@ pub(super) fn scales(kind: Swimmer) -> Option<Scales> {
         | Swimmer::Trilobite
         | Swimmer::SeaTurtle
         | Swimmer::Crab
-        | Swimmer::Penguin => return None,
+        | Swimmer::Penguin
+        | Swimmer::Seahorse
+        | Swimmer::ElectricEel
+        | Swimmer::SeaStar
+        | Swimmer::MantaRay
+        | Swimmer::Octopus
+        | Swimmer::Manatee
+        | Swimmer::Swordfish
+        | Swimmer::Hammerhead
+        | Swimmer::CombJelly
+        | Swimmer::FireflySquid => return None,
     };
     Some(Scales { along, shimmer })
 }
@@ -100,7 +124,7 @@ const BLACK: Vec3 = Vec3::new(0.012, 0.013, 0.016);
 const WHITE: Vec3 = Vec3::new(0.80, 0.80, 0.77);
 
 /// `b` smoothly shaded, painted by each corner's place and the way it faces.
-fn painted(b: &Builder, paint: impl Fn(Vec3, Vec3) -> Vec3) -> Mesh {
+pub(super) fn painted(b: &Builder, paint: impl Fn(Vec3, Vec3) -> Vec3) -> Mesh {
     let mut mesh = b.smooth_mesh();
     let read = |a| match mesh.attribute(a) {
         Some(VertexAttributeValues::Float32x3(v)) => v.clone(),
@@ -119,13 +143,13 @@ fn painted(b: &Builder, paint: impl Fn(Vec3, Vec3) -> Vec3) -> Mesh {
 }
 
 /// Dark above, pale below, as nearly everything that swims is.
-fn shaded(back: Vec3, belly: Vec3, n: Vec3) -> Vec3 {
+pub(super) fn shaded(back: Vec3, belly: Vec3, n: Vec3) -> Vec3 {
     let t = ((0.35 - n.y) / 0.9).clamp(0.0, 1.0);
     back.lerp(belly, t * t * (3.0 - 2.0 * t))
 }
 
 /// A thin fin over the outline `points` (its root first), a little thick at its root.
-fn fin(b: &mut Builder, points: &[Vec3], thick: Vec3) {
+pub(super) fn fin(b: &mut Builder, points: &[Vec3], thick: Vec3) {
     let middle = points.iter().copied().sum::<Vec3>() / points.len() as f32;
     let n = points.len();
     let mut all = points.to_vec();
@@ -140,7 +164,7 @@ fn fin(b: &mut Builder, points: &[Vec3], thick: Vec3) {
 
 /// An eye of radius `r` lying on the skin at `at`, which faces `out`: a low dome with a black pupil
 /// in a ring of the colour `iris`, dark at its rim.
-fn eye(at: Vec3, out: Vec3, r: f32, iris: Vec3) -> Mesh {
+pub(super) fn eye(at: Vec3, out: Vec3, r: f32, iris: Vec3) -> Mesh {
     // How far out each ring is and how high it stands, in radii. The last goes under the skin.
     const RINGS: [[f32; 2]; 5] = [
         [0.60, 0.19],
@@ -332,7 +356,7 @@ fn fish(f: &Fish, jointed: bool, paint: impl Fn(Vec3, Vec3) -> Vec3) -> Model {
     }
 }
 
-fn add(whole: &mut Mesh, part: &Mesh) {
+pub(super) fn add(whole: &mut Mesh, part: &Mesh) {
     whole.merge(part).expect("the parts share their attributes");
 }
 
@@ -441,16 +465,49 @@ pub(super) fn model(kind: Swimmer, coat: usize) -> Model {
         Swimmer::SeaTurtle => sea_turtle(long),
         Swimmer::Crab => crab(coat, long),
         Swimmer::Penguin => penguin(long),
+        Swimmer::Seahorse => seahorse(coat, long),
+        Swimmer::ElectricEel => electric_eel(long),
+        Swimmer::SeaStar => sea_star(coat, long),
+        Swimmer::MantaRay => manta(coat, long),
+        Swimmer::Octopus => octopus(coat, long),
+        Swimmer::Manatee => manatee(long),
+        Swimmer::Swordfish => swordfish(long),
+        Swimmer::Hammerhead => hammerhead(long),
+        Swimmer::CombJelly => comb_jelly(long),
+        Swimmer::FireflySquid => firefly_squid(long),
     }
 }
 
+/// What the last three of each of `sections` are at `t`, on a smooth curve through them: a body's
+/// middle's height and its half height and breadth. The first of each is where it stands, from the
+/// snout (0) to the tail (1).
+pub(super) fn along(sections: &[[f32; 4]], t: f32) -> [f32; 3] {
+    let last = sections.len() - 1;
+    let k = sections.windows(2).position(|w| t <= w[1][0]);
+    let k = k.unwrap_or(last - 1);
+    let (a, b) = (sections[k], sections[k + 1]);
+    let (before, after) = (sections[k.saturating_sub(1)], sections[(k + 2).min(last)]);
+    let wide = b[0] - a[0];
+    let f = ((t - a[0]) / wide).clamp(0.0, 1.0);
+    let (f2, f3) = (f * f, f * f * f);
+    std::array::from_fn(|j| {
+        let j = j + 1;
+        let into = (b[j] - before[j]) / (b[0] - before[0]) * wide;
+        let out = (after[j] - a[j]) / (after[0] - a[0]) * wide;
+        (2.0 * f3 - 3.0 * f2 + 1.0) * a[j]
+            + (f3 - 2.0 * f2 + f) * into
+            + (3.0 * f2 - 2.0 * f3) * b[j]
+            + (f3 - f2) * out
+    })
+}
+
 /// 1 at 0, falling smoothly to 0 at ±1.
-fn bump(x: f32) -> f32 {
+pub(super) fn bump(x: f32) -> f32 {
     let t = (1.0 - x * x).max(0.0);
     t * t
 }
 
-fn smooth(from: f32, to: f32, x: f32) -> f32 {
+pub(super) fn smooth(from: f32, to: f32, x: f32) -> f32 {
     let t = ((x - from) / (to - from)).clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
 }
@@ -1061,7 +1118,7 @@ fn penguin(long: f32) -> Model {
 }
 
 /// A bubble: eight faces are enough for something so small.
-fn b_bubble(b: &mut Builder, at: Vec3, r: f32) {
+pub(super) fn b_bubble(b: &mut Builder, at: Vec3, r: f32) {
     let p = [Vec3::X, Vec3::Y, Vec3::Z].map(|a| [at + a * r, at - a * r]);
     let [[x, nx], [y, ny], [z, nz]] = p;
     b.add(
@@ -1082,6 +1139,7 @@ fn b_bubble(b: &mut Builder, at: Vec3, r: f32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::underwater::submerged::LIGHT_ALPHA;
 
     fn floats(mesh: &Mesh, a: bevy::mesh::MeshVertexAttribute) -> Vec<Vec3> {
         let v = mesh.attribute(a).and_then(|v| v.as_float3()).unwrap();
@@ -1109,8 +1167,8 @@ mod tests {
                 let most = span(|p| p.x).max(span(|p| p.y)).max(span(|p| p.z));
                 let long = kind.long_m();
                 let slack = match kind {
-                    // Its bubbles trail far behind it.
-                    Swimmer::Penguin => 3.2,
+                    // Its bubbles, or its threads, trail far behind it.
+                    Swimmer::Penguin | Swimmer::CombJelly => 3.2,
                     // Its legs reach out to the sides.
                     Swimmer::Crab => 1.8,
                     _ => 1.5,
@@ -1119,7 +1177,13 @@ mod tests {
                     (0.8 * long..slack * long).contains(&most),
                     "{kind:?}: {most}"
                 );
-                assert!(corners < 10_000, "{kind:?} has {corners} corners");
+                // An octopus has eight arms, and is alone.
+                let budget = if kind == Swimmer::Octopus {
+                    15_000
+                } else {
+                    10_000
+                };
+                assert!(corners < budget, "{kind:?} has {corners} corners");
             }
         }
     }
@@ -1141,6 +1205,27 @@ mod tests {
     }
 
     #[test]
+    fn no_closed_body_is_inside_out() {
+        // Not a jellyfish or a trilobite, which are open below and so hold nothing.
+        for kind in [
+            Swimmer::Swordfish,
+            Swimmer::Hammerhead,
+            Swimmer::CombJelly,
+            Swimmer::FireflySquid,
+        ] {
+            let points = floats(&model(kind, 0).body, Mesh::ATTRIBUTE_POSITION);
+            // What its faces hold, which is less than nothing where they look inward.
+            let holds: f32 = points
+                .as_chunks::<3>()
+                .0
+                .iter()
+                .map(|c| c[0].dot(c[1].cross(c[2])))
+                .sum();
+            assert!(holds > 0.0, "{kind:?}");
+        }
+    }
+
+    #[test]
     fn only_fish_shimmer_and_their_eyes_do_not() {
         for kind in Swimmer::ALL {
             let body = model(kind, 0).body;
@@ -1156,7 +1241,8 @@ mod tests {
             if fish {
                 assert!(shares(0.0), "{kind:?}'s eyes");
             } else {
-                assert!(colours.iter().all(|c| c[3] <= 1.0), "{kind:?} shimmers");
+                let shimmers = |a: f32| a > 1.0 && a < LIGHT_ALPHA;
+                assert!(!colours.iter().any(|c| shimmers(c[3])), "{kind:?} shimmers");
             }
         }
     }

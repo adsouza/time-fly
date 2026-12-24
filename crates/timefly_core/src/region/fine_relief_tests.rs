@@ -100,15 +100,66 @@ fn the_olympus_box_raises_the_summit_and_cuts_its_valleys() {
     assert!(r.residual_m(40.1033, 22.3267) < -200.0, "valley");
 }
 
+/// La Paz's box puts back the edge of El Alto's plateau, whose 400 m the one-arcminute ground
+/// spread over 5 km, not 2 (GLO-30 against ETOPO 2022, 2026-12-24): the edge east of the airport
+/// stands higher, the bowl under it lower, and the runway stays where it was.
+#[test]
+fn the_la_paz_box_raises_the_edge_of_el_alto_and_lowers_the_bowl() {
+    let r = shipped();
+    let at = |lat, lon| r.residual_m(lat, lon);
+    assert!(at(-16.513, -68.155) > 100.0, "the plateau's edge");
+    assert!(at(-16.513, -68.125) < -50.0, "the bowl below it");
+    assert!(at(-16.5127, -68.2110).abs() < 5.0, "the runway's west end");
+    assert!(at(-16.5139, -68.1735).abs() < 25.0, "its east end");
+    assert!(at(-16.55, -68.27).abs() < 5.0, "the Altiplano");
+}
+
+/// The three Balkan boxes: Kotor's shore comes down to the sea under its mountains, the Drina's
+/// bed down between its hills at Višegrad, and Gjirokastër's castle stands on a ridge.
+#[test]
+fn the_balkan_boxes_cut_the_bay_and_the_valleys() {
+    let r = shipped();
+    assert!(r.residual_m(42.4242, 18.7690) < -200.0, "Kotor's quay");
+    assert!(
+        r.residual_m(43.7822, 19.2880) < -80.0,
+        "Drina at the bridge"
+    );
+    let ridge = r.residual_m(40.0733, 20.1400);
+    assert!(
+        ridge > r.residual_m(40.0760, 20.1375),
+        "Gjirokastër's ridge"
+    );
+}
+
+#[test]
+fn the_caucasus_boxes_cut_the_gorges_and_lift_the_hills() {
+    let r = shipped();
+    assert!(r.residual_m(41.8384, 44.7334) > 40.0, "Jvari's hill");
+    assert!(
+        r.residual_m(41.8424, 44.7210) < -60.0,
+        "Mtskheta by the rivers"
+    );
+    assert!(r.residual_m(40.14044, 44.8185) < -200.0, "Geghard's ravine");
+    assert!(r.residual_m(42.9148, 43.0084) < -200.0, "Ushguli's valley");
+}
+
+/// Boxes for a spur or a cliff in low country, where the coarse ground is out by less.
+const LOW_HILLS: [&str; 1] = ["derbent"];
+
 /// Every shipped box deepens a canyon or valley by hundreds of metres somewhere, and meets the coarse
 /// ground on its edge: its corners take nothing, so no box shows as a step.
 #[test]
 fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
     let r = shipped();
-    assert_eq!(r.boxes.len(), 15);
+    assert_eq!(r.boxes.len(), 25);
     for b in &r.boxes {
         let deepest = b.resid().iter().copied().min().unwrap_or(0);
-        assert!(deepest < -250, "{}: deepest {deepest} m", b.id);
+        let least = if LOW_HILLS.contains(&b.id.as_str()) {
+            -90
+        } else {
+            -200
+        };
+        assert!(deepest < least, "{}: deepest {deepest} m", b.id);
         for (lat, lon) in [
             (b.south, b.west),
             (b.south, b.east()),

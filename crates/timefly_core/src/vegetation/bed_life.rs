@@ -336,6 +336,17 @@ fn wooded(biome: BiomeClass) -> bool {
     )
 }
 
+/// Whether nothing but microbes can live in `water` here: the Dead Sea, nearly ten times as salt as
+/// the ocean. The basin has held a salt lake ever since it was cut off from the Mediterranean, late
+/// in the Pliocene ([Katz and Starinsky 2009](https://cris.huji.ac.il/en/publications/geochemical-history-of-the-dead-sea/)),
+/// at times up to near the Sea of Galilee; the Jordan that runs into it is fresh.
+pub fn lifeless(water: Water, age: YearsBp, lat_deg: f64, lon_deg: f64) -> bool {
+    water == Water::Lake
+        && age.0 <= 2.6e6
+        && within([30.6, 32.6], lat_deg)
+        && within([35.2, 35.75], lon_deg)
+}
+
 /// The water round the nymph as what grows in it knows it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Habitat {
@@ -344,6 +355,7 @@ pub struct Habitat {
     /// Of the land beside it.
     pub biome: BiomeClass,
     pub lat_deg: f64,
+    pub lon_deg: f64,
     /// Whether the sea is clear here: no river's mud reaches it.
     pub clear: bool,
     /// Whether a brisk river sweeps the bed.
@@ -351,6 +363,11 @@ pub struct Habitat {
 }
 
 impl Habitat {
+    /// Whether it is too salt for plants and animals ([`lifeless`]).
+    pub fn lifeless(&self) -> bool {
+        lifeless(self.water, self.age, self.lat_deg, self.lon_deg)
+    }
+
     /// The water's mean warmth (°C).
     pub fn warmth_c(&self) -> f64 {
         if self.water == Water::Sea {
@@ -381,6 +398,9 @@ impl Habitat {
 
     /// The kinds that live here, with how many of each a square metre holds where they thrive.
     pub fn kinds(&self, plot: Plot) -> Vec<(Grown, f32)> {
+        if self.lifeless() {
+            return Vec::new();
+        }
         let (ma, warmth, reefs) = (self.age.myr(), self.warmth_c(), self.has_reefs());
         let lives = |g: &Grown| {
             let needs = g.needs();
@@ -562,6 +582,7 @@ mod tests {
             age: YearsBp(ma * 1e6),
             biome: BiomeClass::HotDesert,
             lat_deg,
+            lon_deg: 0.0,
             clear: true,
             brisk: false,
         }
@@ -586,6 +607,41 @@ mod tests {
             }
         }
         out
+    }
+
+    /// The Dead Sea off Ein Gedi.
+    fn dead_sea() -> Habitat {
+        Habitat {
+            lat_deg: 31.45,
+            lon_deg: 35.45,
+            ..fresh(Water::Lake, 0.0, BiomeClass::HotDesert)
+        }
+    }
+
+    #[test]
+    fn nothing_grows_in_the_dead_sea() {
+        let stops = StopCatalog::shipped().stops().iter().map(|s| s.age);
+        for age in stops.filter(|a| a.0 <= 2e6) {
+            for mix in [SAND, MUD, ROCK] {
+                let here = Habitat { age, ..dead_sea() };
+                assert_eq!(found(&here, mix, 2.0), HashSet::new(), "{age:?}");
+            }
+        }
+        // The Jordan does have plants, and so do the Sea of Galilee and the Red Sea.
+        let river = Water::River { half_width_m: 12.0 };
+        for (water, lat_deg, lon_deg) in [
+            (river, 31.78, 35.54),
+            (Water::Lake, 32.8, 35.6),
+            (Water::Sea, 29.5, 34.95),
+        ] {
+            let here = Habitat {
+                water,
+                lat_deg,
+                lon_deg,
+                ..dead_sea()
+            };
+            assert!(!found(&here, SAND, 2.0).is_empty(), "{water:?}");
+        }
     }
 
     #[test]

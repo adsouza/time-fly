@@ -4,7 +4,7 @@
 //! An id is `family/name`: a landmark's, a volcano's or a vessel type's own table id, or an enum's variant
 //! in lower case. Saved sightings refer to it, so an id never changes; a name may.
 
-use crate::aviation::{Model, airships::AirshipClass};
+use crate::aviation::{Model, airships::AirshipClass, warplanes::Warplane};
 use crate::deep_time::YearsBp;
 use crate::fauna::ancient::Ancient;
 use crate::fauna::cenozoic::{self, Species};
@@ -207,6 +207,10 @@ impl Find {
         Find::known("balloon/hotair")
     }
 
+    pub fn warplane(class: Warplane) -> Find {
+        Find::known(&variant_id("warplane", class))
+    }
+
     pub fn phenomenon(what: Phenomenon) -> Find {
         Find::known(phenomenon_kind(what).0)
     }
@@ -225,7 +229,7 @@ pub fn natural_landmarks(dir: RenderDir, age: YearsBp) -> impl Iterator<Item = F
     let canyon = (age.0 <= FINE_RELIEF_MAX_YEARS)
         .then(|| fine_relief::shipped().canyon_at(dir))
         .flatten()
-        .filter(|id| !MOUNTAINS.contains(id));
+        .filter(|id| !NOT_CANYONS.contains(id));
     volcano::standing_on(dir, age)
         .map(|id| Find::known(&format!("volcano/{id}")))
         .chain(canyon.map(|id| Find::known(&format!("canyon/{id}"))))
@@ -249,8 +253,21 @@ const CANYONS: [(&str, &str); 14] = [
     ("canyonlands", "Canyonlands"),
 ];
 
-/// The boxes of [`fine_relief`] that sharpen a mountain, whose gorges are no canyon to count.
-const MOUNTAINS: [&str; 1] = ["mount-olympus"];
+/// The boxes of [`fine_relief`] that sharpen a mountain, a bay, a city's valley or the hills round a
+/// town, no canyon to count.
+const NOT_CANYONS: [&str; 11] = [
+    "mount-olympus",
+    "la-paz-rim",
+    "bay-of-kotor",
+    "visegrad",
+    "gjirokastra",
+    "mtskheta",
+    "geghard",
+    "haghpat",
+    "ushguli",
+    "khinalig",
+    "derbent",
+];
 
 /// `family/variant`, the variant in lower case.
 fn variant_id(family: &str, variant: impl std::fmt::Debug) -> String {
@@ -477,6 +494,16 @@ fn swimmer_kind(swimmer: Swimmer) -> Named {
         Ammonite => ("Ammonite", Extinct),
         Trilobite => ("Trilobite", Extinct),
         Crab => ("Crab", Living),
+        Seahorse => ("Seahorse", Living),
+        ElectricEel => ("Electric eel", Living),
+        SeaStar => ("Sea star", Living),
+        MantaRay => ("Manta ray", Living),
+        Octopus => ("Octopus", Living),
+        Manatee => ("Manatee", Living),
+        Swordfish => ("Swordfish", Living),
+        Hammerhead => ("Hammerhead shark", Living),
+        CombJelly => ("Comb jelly", Living),
+        FireflySquid => ("Firefly squid", Living),
         // The same animals as the ones ashore.
         SeaTurtle => return creature_kind(Creature::Living(Animal::Turtle)),
         Penguin => return creature_kind(Creature::Living(Animal::Penguin)),
@@ -695,6 +722,10 @@ impl Catalogue {
             "Hot-air balloon",
             Section::Aircraft,
         );
+        for class in Warplane::all() {
+            let id = variant_id("warplane", class);
+            self.add(id, class.frame().name, Section::Aircraft);
+        }
     }
 
     fn landmarks(&mut self) {

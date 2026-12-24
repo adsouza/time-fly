@@ -507,6 +507,42 @@ fn a_canal_citys_landing_stages_float_low() {
     assert_eq!(deck([43., 5.], [20., 8.]), (quay, stone));
 }
 
+/// Venice's side canals run between pale stone quays a little over the paving, level with a mapped
+/// quay's deck where one stands there, and out in the lagoon between shoals alone.
+#[test]
+fn a_walled_canals_quays_stand_over_its_paving() {
+    const PAVING_M: f32 = 1.2;
+    let laid = |height_m: f32, deck_m: Option<f32>| {
+        let source = flat_source_at(45.4371, 12.3349, height_m);
+        assert!(!source.canal_quays.is_empty());
+        let mut survey = Survey::default();
+        if let Some(deck_m) = deck_m {
+            let everywhere = [[-9e3, -9e3], [9e3, -9e3], [0., 9e3]].map(DVec2::from);
+            Arc::make_mut(&mut survey.pier_decks).insert_with(everywhere, deck_m);
+        }
+        for (ix, iz) in [(0, 0), (-1, 0), (0, -1), (-1, -1)] {
+            lay_canal_quays(&source, SettlementTileKey { ix, iz }, &mut survey);
+        }
+        let solids = solids(&survey);
+        let tops: Vec<f32> = solids.iter().map(|s| s.ground_m + s.top).collect();
+        assert!(solids.iter().all(|s| s.form == 15 && s.foundation_m < -1.));
+        (solids.len(), tops)
+    };
+    let (count, tops) = laid(PAVING_M, None);
+    assert!(count > 1_000, "{count} slabs");
+    assert!(
+        tops.iter()
+            .all(|t| (t - PAVING_M - QUAY_RISE_M).abs() < 0.01)
+    );
+    let (beside_a_deck, tops) = laid(PAVING_M, Some(2.25));
+    assert_eq!(beside_a_deck, count);
+    assert!(
+        tops.iter()
+            .all(|t| (t - 2.25 - QUAY_OVER_DECK_M).abs() < 0.01)
+    );
+    assert_eq!(laid(-5., None).0, 0);
+}
+
 /// [`flat_source_at`] with the shore at x = 0: the sea east of it, a metre deeper every metre.
 fn shore_source() -> SettlementSource {
     let mut source = flat_source_at(LAT, LON, -5.);

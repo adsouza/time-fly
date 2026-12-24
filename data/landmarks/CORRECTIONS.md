@@ -2167,3 +2167,185 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The height of the drop is a guess: no source gives it.
 * Which way it falls is an estimate from the slope.
+
+### Aït Benhaddou (rank 1570)
+
+* The hill is part of the model and simpler than the real one.
+* The kasbahs stand in rough places. Their carving is a simpler pattern.
+
+### Bab Mansour, Meknes (rank 1571)
+
+* The tilework is a plain net. The real one is much finer.
+* The granaries, the pool and the rest of the sultan's city aren't modelled yet.
+
+### Hassan Tower, Rabat (rank 1572)
+
+* The columns all have the same height. The real ones were put together from what was found.
+* The mausoleum is a simpler form. The Kasbah of the Udayas and Chellah aren't modelled yet.
+
+### Skala du Port, Essaouira (rank 1573)
+
+* The outline is real. The heights and the number of guns are estimates.
+* The ramparts on the town's sea side aren't modelled yet.
+
+### Bab el-Okla, Tétouan (rank 1574)
+
+* The houses behind the gate stand for the old town, by guess.
+* The first gate, of about 1490, is a plain estimate.
+
+### Cistern of Mazagan, El Jadida (rank 1575)
+
+* The way in is wider than the real stair, so that a fly can find it.
+* The bastions and walls of the fort round it aren't modelled yet.
+
+### Ketchaoua Mosque, Algiers (rank 1576)
+
+* The mosques of 1612 and 1794 are guesses: only words are left of them.
+* It stands for the Casbah, whose streets are the real ones at 1991 and 2026.
+
+### Ghardaïa (rank 1577)
+
+* The nearest 139 houses are real outlines. Their heights, colours and doors are guesses.
+* The other four towns of the valley and the palm groves aren't modelled yet.
+
+### Great Mosque of the Beni Hammad (rank 1578)
+
+* Only the minaret's height is measured. The roof and arches are estimates.
+* The palaces and the keep of the city aren't modelled yet.
+
+### Zaytuna Mosque, Tunis (rank 1579)
+
+* The minarets of 1439 and 1637 are guesses.
+* It stands inside the older Tunis survey, so it has no window of its own.
+* A fly can go into the court, but not into the hall.
+
+### Ribat of Sousse (rank 1580)
+
+* The tower's height is an estimate.
+* It stands inside the survey made for the city's stadium. The great mosque and the kasbah aren't modelled yet.
+
+### Sidi Bou Saïd (rank 1581)
+
+* The nearest 38 houses are real outlines. Their heights, doors and domes are guesses.
+* The cape under it is raised from real heights, for the map had it as flat land by the sea.
+* It stands inside the older Carthage survey.
+
+### Grand Mosque of Bursa (rank 2001)
+
+* The earthquake's two last domes and the broken minarets stand in guessed places.
+* The green mosque, the bazaar inns and Cumalıkızık village aren't modelled yet.
+
+### Safranbolu (rank 1583)
+
+* The houses round the mosque are typical ones in guessed places, not the real houses.
+* The inn and the bath aren't modelled yet.
+
+### Eşrefoğlu Mosque, Beyşehir (rank 1584)
+
+* It stands for five wooden mosques. The other four aren't modelled yet.
+* The painted beams are plain wood here.
+
+### Mehmed Paša Sokolović Bridge, Višegrad (rank 1585)
+
+* Three arches fell in 1914 and five in 1943. They are shown as one gap from 1914.
+* The lake of the dam below the town isn't modelled, so the piers stand taller at 1974 and later than they do now.
+
+### Mangalem, Berat (rank 1586)
+
+* The houses are typical ones in guessed places on a hill built into the model.
+* The castle over them isn't modelled yet.
+
+### Gjirokastër Castle (rank 1587)
+
+* The first castle's half of the ridge is a guess.
+* The aqueduct of 1812 isn't shown. The stone houses of the town aren't modelled yet.
+
+### Church of St John at Kaneo, Ohrid (rank 1588)
+
+* The year it was built isn't known. It is shown from about 1290.
+* The painted walls inside aren't modelled, and a fly can't go in.
+
+### Stećci of Radimlja (rank 1589)
+
+* The 133 stones stand in guessed rows. The carving is simpler.
+* It stands for 28 graveyards in four countries.
+
+### Kotor Cathedral (rank 1590)
+
+* The first towers and the ruined front are guesses.
+* The town walls up the mountain aren't modelled yet.
+
+### Sopoćani Monastery (rank 1591)
+
+* How much stood in the ruin is a guess.
+* Stari Ras and St Peter's church aren't modelled yet. The paintings aren't shown.
+
+### Studenica Monastery (rank 1592)
+
+* The lodgings are plain ones in guessed places.
+* The marble carving round the doors is left out.
+
+### Gračanica Monastery (rank 1593)
+
+* It stands for four churches. Dečani, Peć and Ljeviš aren't modelled yet.
+* The heights are estimates.
+
+### Svetitskhoveli Cathedral, Mtskheta (rank 1594)
+
+* The first basilica is a guess.
+* Samtavro, the third church of the site, isn't modelled yet.
+
+### Jvari Monastery (rank 1595)
+
+* The wooden cross and its foot are guesses.
+* Which wall fell when isn't known. The small church is shown broken from 1300.
+
+### Gelati Monastery (rank 1596)
+
+* The mosaic and the paintings inside aren't modelled, and a fly can't go in.
+* The south gate with King David's grave lies outside the model.
+
+### Chazhashi, Ushguli (rank 1597)
+
+* Which buildings are towers is taken from their size on the map.
+* The other three hamlets aren't modelled yet.
+
+### Haghpat Monastery (rank 1598)
+
+* The wall's line is a guess.
+* Sanahin, the other half of the site, isn't modelled yet.
+
+### Geghard Monastery (rank 1599)
+
+* The rooms in the rock are in the right order, but their sizes are guesses.
+* The cliff is a plain one, without its many small caves.
+
+### Etchmiadzin Cathedral (rank 1600)
+
+* The first dome is shown as the later one, since nobody knows its shape.
+* St Hripsime, St Gayane and Shoghakat aren't modelled yet.
+
+### Zvartnots Cathedral (rank 1601)
+
+* The upper half follows Toramanian's drawing, which some scholars doubt.
+* The palace beside it isn't modelled yet.
+
+### Maiden Tower, Baku (rank 1602)
+
+* Its age is argued over. The foot is shown from about 700 and the top from 1150.
+* The palace of the Shirvanshahs and the town wall aren't modelled yet.
+
+### Palace of the Shaki Khans (rank 1603)
+
+* The glass and the wall paintings are far simpler than the real ones.
+* The rooms inside aren't modelled.
+
+### Khinalig (rank 1604)
+
+* The map has only some of the houses. The rest stand in guessed places.
+* The sheep road of the site's name isn't shown.
+
+### Naryn-Kala, Derbent (rank 1605)
+
+* The two long walls down to the sea aren't modelled yet.
+* The first mud wall and the khan's palace are guesses.
