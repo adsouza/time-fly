@@ -6,7 +6,7 @@ use std::f32::consts::TAU;
 use bevy::prelude::*;
 use timefly_geom::{Builder, oval};
 
-use super::animal_models::{Limb, Model, add, b_bubble, bump, eye, painted, smooth};
+use super::animal_models::{Limb, Model, add, along, b_bubble, bump, eye, painted, smooth};
 
 /// Its body from the snout (0) to the root of the tail (1): how far along, its middle's height,
 /// and its half height and breadth, in its lengths.
@@ -29,26 +29,9 @@ const SECTIONS: [[f32; 4]; 13] = [
 const JOINT: f32 = -0.265;
 const TAIL: f32 = 0.235;
 
-/// The middle's height and the half height and breadth at `t` from the snout, on a smooth curve
-/// through the [`SECTIONS`].
+/// Its middle's height and its half height and breadth at `t` from the snout.
 fn section(t: f32) -> [f32; 3] {
-    let last = SECTIONS.len() - 1;
-    let k = SECTIONS.windows(2).position(|w| t <= w[1][0]);
-    let k = k.unwrap_or(last - 1);
-    let (a, b) = (SECTIONS[k], SECTIONS[k + 1]);
-    let (before, after) = (SECTIONS[k.saturating_sub(1)], SECTIONS[(k + 2).min(last)]);
-    let wide = b[0] - a[0];
-    let f = ((t - a[0]) / wide).clamp(0.0, 1.0);
-    let (f2, f3) = (f * f, f * f * f);
-    std::array::from_fn(|j| {
-        let j = j + 1;
-        let into = (b[j] - before[j]) / (b[0] - before[0]) * wide;
-        let out = (after[j] - a[j]) / (after[0] - a[0]) * wide;
-        (2.0 * f3 - 3.0 * f2 + 1.0) * a[j]
-            + (f3 - 2.0 * f2 + f) * into
-            + (3.0 * f2 - 2.0 * f3) * b[j]
-            + (f3 - f2) * out
-    })
+    along(&SECTIONS, t)
 }
 
 /// Its wrinkled grey hide at `q` (in its lengths) where it faces `n`: green with algae on the

@@ -3001,8 +3001,9 @@ fn keep_beside(
         return;
     };
     // Off its flank and a little ahead, looking at it past the nymph's own side. From afar, for its
-    // mark, the nymph stays where it is as the animal turns.
-    let ahead = if afar {
+    // mark, the nymph stays where it is as the animal turns, and so it does beside a little one,
+    // whose quick turns the camera can't follow.
+    let ahead = if afar || beside.away_m < 1.5 {
         DVec3::X
     } else {
         (right.as_dvec3().with_y(0.0)).normalize_or(DVec3::X)
