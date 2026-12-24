@@ -4,14 +4,17 @@
 //!
 //! The bed is ruled into home tiles; a tile may hold one [`Shoal`] of each kind that lives in the
 //! water there ([`shoals`]). A shoal swims a loop about its home for ever ([`Shoal::pose`]), a pure
-//! function of time, and parts round the nymph.
+//! function of time, and parts round the nymph. Seahorses hold on to the seagrass instead
+//! ([`Shoal::hang`]).
 
 use std::f64::consts::TAU;
 
 use bevy_math::{DVec2, DVec3, IVec2, Vec3Swizzles};
 
+use super::ranges::RANGES;
 use crate::flight::dive::{Column, Water};
-use crate::vegetation::bed_life::Habitat;
+use crate::ranges;
+use crate::vegetation::bed_life::{Grown, Growth, Habitat, Plot};
 
 /// Something that swims or crawls under the water.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -42,6 +45,18 @@ pub enum Swimmer {
     /// A crab that swims with its paddles.
     Crab,
     Penguin,
+    /// Upright, its tail wound round a clump of seagrass.
+    Seahorse,
+    /// A knifefish of South America's rivers, long as a man, that comes up for air.
+    ElectricEel,
+    /// Five arms, flat on the bed.
+    SeaStar,
+    /// Wider than it is long, on wings.
+    MantaRay,
+    /// It crawls on its eight arms.
+    Octopus,
+    /// It grazes the plants of warm shallows, in the sea and in rivers, and comes up for air.
+    Manatee,
 }
 
 /// Which water a kind lives in.
@@ -64,6 +79,10 @@ enum Level {
     Bed,
     /// Over the whole depth, coming up to breathe.
     Breathes,
+    /// Holding on to a plant.
+    Held,
+    /// On the bed, creeping too slowly to see.
+    Creeps,
 }
 
 struct Ways {
@@ -86,7 +105,7 @@ struct Ways {
 }
 
 impl Swimmer {
-    pub const ALL: [Swimmer; 16] = [
+    pub const ALL: [Swimmer; 22] = [
         Swimmer::Fry,
         Swimmer::Tetra,
         Swimmer::Perch,
@@ -103,7 +122,16 @@ impl Swimmer {
         Swimmer::SeaTurtle,
         Swimmer::Crab,
         Swimmer::Penguin,
+        Swimmer::Seahorse,
+        Swimmer::ElectricEel,
+        Swimmer::SeaStar,
+        Swimmer::MantaRay,
+        Swimmer::Octopus,
+        Swimmer::Manatee,
     ];
+
+    /// The large and rare ones, few enough to be marked on the water from the air ([`roamers`]).
+    pub const ROAMERS: [Swimmer; 2] = [Swimmer::MantaRay, Swimmer::Manatee];
 
     /// Its length (m).
     pub fn long_m(self) -> f32 {
@@ -124,6 +152,24 @@ impl Swimmer {
             Swimmer::SeaTurtle => 1.05,
             Swimmer::Crab => 0.17,
             Swimmer::Penguin => 0.68,
+            Swimmer::Seahorse => 0.16,
+            Swimmer::ElectricEel => 1.6,
+            Swimmer::SeaStar => 0.22,
+            Swimmer::MantaRay => 2.7,
+            Swimmer::Octopus => 0.62,
+            Swimmer::Manatee => 3.0,
+        }
+    }
+
+    /// The water (m) it needs over and under its middle.
+    fn half_high_m(self) -> f64 {
+        match self {
+            // It lies level along the bed, for all its length.
+            Swimmer::ElectricEel => 0.13,
+            // Flat, but for the beat of its wings.
+            Swimmer::MantaRay => 0.75,
+            Swimmer::Manatee => 0.42,
+            other => 0.5 * f64::from(other.long_m()),
         }
     }
 
@@ -242,6 +288,61 @@ impl Swimmer {
                 speed_mps: 2.6,
                 ..fish([0.0, 40.0], Home::Sea, [4, 8], 0.5)
             },
+            // The oldest known are 13 million years old. They reach the south of England.
+            Swimmer::Seahorse => Ways {
+                level: Level::Held,
+                warmth_c: [11.0, 45.0],
+                depth_m: [1.0, 20.0],
+                spread_m: 2.4,
+                loop_m: 0.5,
+                speed_mps: 0.12,
+                ..fish([0.0, 13.0], Home::Sea, [1, 2], 0.6)
+            },
+            // Its ages and places are in `data/ecology/animals.json`.
+            Swimmer::ElectricEel => Ways {
+                level: Level::Breathes,
+                warmth_c: [20.0, 45.0],
+                depth_m: [0.9, 12.0],
+                loop_m: 3.0,
+                speed_mps: 0.18,
+                ..fish([0.0, 10.0], Home::Wild, [1, 1], 0.16)
+            },
+            // The oldest known are 480 million years old. They live in every sea.
+            Swimmer::SeaStar => Ways {
+                level: Level::Creeps,
+                spread_m: 2.2,
+                loop_m: 0.3,
+                speed_mps: 0.003,
+                ..fish([0.0, 480.0], Home::Sea, [1, 5], 0.45)
+            },
+            // Rays that sift plankton are known from the last 30 million years. They keep to
+            // warm seas.
+            Swimmer::MantaRay => Ways {
+                warmth_c: [21.0, 45.0],
+                depth_m: [5.0, 60.0],
+                spread_m: 3.0,
+                loop_m: 10.0,
+                speed_mps: 0.9,
+                ..fish([0.0, 28.0], Home::Sea, [1, 3], 2.5e-4)
+            },
+            // The oldest sure ones are Jurassic.
+            Swimmer::Octopus => Ways {
+                level: Level::Bed,
+                depth_m: [1.2, 60.0],
+                loop_m: 1.1,
+                speed_mps: 0.05,
+                ..fish([0.0, 165.0], Home::Sea, [1, 1], 0.22)
+            },
+            // Its ages and places are in `data/ecology/animals.json`. Water under 20 °C kills it.
+            Swimmer::Manatee => Ways {
+                level: Level::Breathes,
+                warmth_c: [20.0, 45.0],
+                depth_m: [1.4, 10.0],
+                spread_m: 3.5,
+                loop_m: 9.0,
+                speed_mps: 0.6,
+                ..fish([0.0, 10.0], Home::Any, [1, 3], 6.0e-4)
+            },
         }
     }
 
@@ -256,9 +357,21 @@ impl Swimmer {
             Home::Any => true,
         };
         water
+            && !here.lifeless()
             && within(ways.ma, here.age.myr())
             && within(ways.warmth_c, here.warmth_c())
-            && (self != Swimmer::Penguin || by_colony)
+            && match self {
+                Swimmer::Penguin => by_colony,
+                // In the lowlands' slow rivers, and in the shields' swift ones too.
+                Swimmer::ElectricEel => {
+                    let areas = &RANGES.electric_eel;
+                    ranges::any(areas, here.age, here.lat_deg, here.lon_deg)
+                }
+                Swimmer::Manatee => {
+                    ranges::any(&RANGES.manatee, here.age, here.lat_deg, here.lon_deg)
+                }
+                _ => true,
+            }
     }
 }
 
@@ -298,6 +411,19 @@ const TRIES: u32 = 4;
 /// Over deep water those of the middle keep within this far (m) of the surface.
 const TOP_M: f64 = 12.0;
 
+/// Where a seahorse's tail holds on, ahead of its middle and up from it, in its lengths.
+pub const SEAHORSE_HOLD: DVec2 = DVec2::new(0.045, -0.38);
+/// The least height (m) of the seagrass it holds on to, and how far up it does (share).
+const HOLD_TALL_M: f32 = 0.24;
+const HOLD_UP: f64 = 0.35;
+/// How long (s) it holds on to one clump before it swims to the next.
+const HOLD_S: f64 = 28.0;
+/// The most of them in a shoal.
+const HANGERS: usize = 2;
+
+/// Where the members of a held shoal hold on: each goes between two places (region-local m).
+type Holds = [[DVec3; 2]; HANGERS];
+
 /// One school, or one animal on its own.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Shoal {
@@ -311,6 +437,8 @@ pub struct Shoal {
     /// Between these heights (m) there is water all along its loop.
     low_m: f64,
     high_m: f64,
+    /// For those that hold on to plants.
+    holds: Option<Holds>,
 }
 
 /// How one of a shoal swims at a moment.
@@ -326,83 +454,167 @@ pub struct SwimPose {
     pub beat: f64,
 }
 
-/// The shoals at home in `tile`. `column` is the water at a point.
+/// The places near `home` where a shoal of up to `count` can hold on, and how many find one.
+/// `plants` gives what grows on a small plot and the height (m) of its foot.
+fn holds_near(
+    home: DVec2,
+    count: u32,
+    reach_m: f64,
+    plants: &impl Fn(IVec2) -> Vec<(Growth, f64)>,
+) -> Option<(Holds, u32)> {
+    let side = Plot::Small.tile_m();
+    let lo = ((home - reach_m) / side).floor().as_ivec2();
+    let hi = ((home + reach_m) / side).floor().as_ivec2();
+    let plots = (lo.y..=hi.y).flat_map(|y| (lo.x..=hi.x).map(move |x| IVec2::new(x, y)));
+    let mut places: Vec<DVec3> = plots
+        .flat_map(plants)
+        .filter(|(g, _)| g.kind == Grown::Seagrass && g.tall_m >= HOLD_TALL_M)
+        .filter(|(g, _)| g.at.distance(home) < reach_m)
+        .map(|(g, foot_m)| g.at.extend(foot_m + HOLD_UP * f64::from(g.tall_m)).xzy())
+        .collect();
+    // The nearest to `from` of those left.
+    let mut nearest = |from: DVec2| {
+        let away = |p: &DVec3| p.xz().distance_squared(from);
+        let k = (0..places.len()).min_by(|a, b| away(&places[*a]).total_cmp(&away(&places[*b])))?;
+        Some(places.swap_remove(k))
+    };
+    let mut pair = || {
+        let first = nearest(home)?;
+        Some([first, nearest(first.xz())?])
+    };
+    let first = pair()?;
+    let more = (count > 1).then(pair).flatten();
+    Some((
+        [first, more.unwrap_or(first)],
+        1 + u32::from(more.is_some()),
+    ))
+}
+
+impl Swimmer {
+    /// The seed of this kind's shoal in `tile`, if the tile is one of its homes.
+    fn at_home(self, tile: IVec2) -> Option<u32> {
+        let tag = (self as u32 + 1).wrapping_mul(0x85eb_ca6b);
+        let seed = (tile.x as u32).wrapping_mul(0x9e37_79b1)
+            ^ (tile.y as u32).wrapping_mul(0xc2b2_ae3d).rotate_left(11)
+            ^ tag;
+        (unit(seed, 0) < self.ways().share).then_some(seed)
+    }
+}
+
+/// The shoals at home in `tile`. `column` is the water at a point; `plants` gives what grows on a
+/// small plot ([`Plot::Small`]) with the height (m) of its foot.
 pub fn shoals(
     tile: IVec2,
     here: &Habitat,
     by_colony: bool,
     column: impl Fn(DVec2) -> Option<Column>,
+    plants: impl Fn(IVec2) -> Vec<(Growth, f64)>,
 ) -> Vec<Shoal> {
-    let mut found = Vec::new();
-    for kind in Swimmer::ALL {
-        if !kind.lives(here, by_colony) {
-            continue;
-        }
-        let ways = kind.ways();
-        let tag = (kind as u32 + 1).wrapping_mul(0x85eb_ca6b);
-        let seed = (tile.x as u32).wrapping_mul(0x9e37_79b1)
-            ^ (tile.y as u32).wrapping_mul(0xc2b2_ae3d).rotate_left(11)
-            ^ tag;
-        if unit(seed, 0) >= ways.share {
-            continue;
-        }
-        // Water all along the loop and as wide as the shoal, or it lives elsewhere.
-        let water_round = |home: DVec2, room: f64| {
-            let reach = room * (ways.loop_m + ways.spread_m);
-            let ring = |n: u32, r: f64| {
-                (0..n).map(move |k| home + r * DVec2::from_angle(f64::from(k) / f64::from(n) * TAU))
-            };
-            let looks = [home]
-                .into_iter()
-                .chain(ring(10, reach))
-                .chain(ring(5, 0.5 * reach));
-            looks
-                .map(&column)
-                .try_fold((f64::MIN, f64::MAX), |(bed, level), c| {
-                    let c = c?;
-                    Some((bed.max(c.bed_m), level.min(c.level_m)))
-                })
+    Swimmer::ALL
+        .into_iter()
+        .filter(|kind| kind.lives(here, by_colony))
+        .filter_map(|kind| settle(kind, kind.at_home(tile)?, tile, here, &column, &plants))
+        .collect()
+}
+
+/// The large rare animals ([`Swimmer::ROAMERS`]) whose home tiles' lower corners lie in the square
+/// of `side_m` from its own lower `corner`: the same that [`shoals`] brings in there, sought ahead
+/// so they can be marked from the air. `here` is the water at a point as what lives in it knows it.
+pub fn roamers(
+    corner: DVec2,
+    side_m: f64,
+    here: impl Fn(DVec2) -> Habitat,
+    column: impl Fn(DVec2) -> Option<Column>,
+) -> Vec<Shoal> {
+    let lo = corner / HOME_M;
+    let hi = lo + side_m / HOME_M;
+    let (lo, hi) = (lo.ceil().as_ivec2(), hi.ceil().as_ivec2());
+    let tiles = (lo.y..hi.y).flat_map(|y| (lo.x..hi.x).map(move |x| IVec2::new(x, y)));
+    tiles
+        .flat_map(|tile| Swimmer::ROAMERS.map(|kind| (tile, kind)))
+        .filter_map(|(tile, kind)| {
+            let seed = kind.at_home(tile)?;
+            let here = here((tile.as_dvec2() + 0.5) * HOME_M);
+            if !kind.lives(&here, false) {
+                return None;
+            }
+            settle(kind, seed, tile, &here, &column, &|_| Vec::new())
+        })
+        .collect()
+}
+
+/// The shoal of `kind` grown from `seed` in its home `tile`, where there is room for it.
+fn settle(
+    kind: Swimmer,
+    seed: u32,
+    tile: IVec2,
+    here: &Habitat,
+    column: &impl Fn(DVec2) -> Option<Column>,
+    plants: &impl Fn(IVec2) -> Vec<(Growth, f64)>,
+) -> Option<Shoal> {
+    let ways = kind.ways();
+    // Water all along the loop and as wide as the shoal, or it lives elsewhere.
+    let water_round = |home: DVec2, room: f64| {
+        let reach = room * (ways.loop_m + ways.spread_m);
+        let ring = |n: u32, r: f64| {
+            (0..n).map(move |k| home + r * DVec2::from_angle(f64::from(k) / f64::from(n) * TAU))
         };
-        let (rooms, tries) = if here.water == Water::Sea {
-            (&ROOMS[..1], 1)
+        let looks = [home]
+            .into_iter()
+            .chain(ring(10, reach))
+            .chain(ring(5, 0.5 * reach));
+        looks
+            .map(column)
+            .try_fold((f64::MIN, f64::MAX), |(bed, level), c| {
+                let c = c?;
+                Some((bed.max(c.bed_m), level.min(c.level_m)))
+            })
+    };
+    let held = ways.level == Level::Held;
+    let (rooms, tries) = match here.water {
+        Water::Sea if held => (&ROOMS[..1], TRIES),
+        Water::Sea => (&ROOMS[..1], 1),
+        _ => (&ROOMS[..], TRIES),
+    };
+    let [few, many] = ways.together;
+    let company = few + (unit(seed, 3) * f64::from(many - few + 1)) as u32;
+    let places = rooms
+        .iter()
+        .flat_map(|room| (0..tries).map(move |k| (*room, k)));
+    let (home, room, (bed, level), holds) = places.into_iter().find_map(|(room, k)| {
+        let within = DVec2::new(unit(seed, 1 + 100 * k), unit(seed, 2 + 100 * k));
+        let home = (tile.as_dvec2() + within) * HOME_M;
+        let water = water_round(home, room)?;
+        let holds = if held {
+            Some(holds_near(home, company, ways.spread_m, plants)?)
         } else {
-            (&ROOMS[..], TRIES)
+            None
         };
-        let places = rooms
-            .iter()
-            .flat_map(|room| (0..tries).map(move |k| (*room, k)));
-        let Some((home, room, (bed, level))) = places.into_iter().find_map(|(room, k)| {
-            let within = DVec2::new(unit(seed, 1 + 100 * k), unit(seed, 2 + 100 * k));
-            let home = (tile.as_dvec2() + within) * HOME_M;
-            water_round(home, room).map(|water| (home, room, water))
-        }) else {
-            continue;
-        };
-        let [least, most] = ways.depth_m;
-        let middle = ways.level == Level::Middle;
-        let half_long = 0.5 * f64::from(kind.long_m());
-        let high_m = level - 0.12 - half_long;
-        let mut low_m = bed + 0.12 + half_long;
-        if middle {
-            low_m = low_m.max(level - TOP_M);
-        }
-        let deep_m = level - bed;
-        if deep_m < least || (deep_m > most && !middle) || high_m - low_m < 0.1 {
-            continue;
-        }
-        let [few, many] = ways.together;
-        found.push(Shoal {
-            kind,
-            home,
-            count: (room * f64::from(few + (unit(seed, 3) * f64::from(many - few + 1)) as u32))
-                .ceil() as u32,
-            seed,
-            room,
-            low_m,
-            high_m,
-        });
+        Some((home, room, water, holds))
+    })?;
+    let [least, most] = ways.depth_m;
+    let middle = ways.level == Level::Middle;
+    let half_high = kind.half_high_m();
+    let high_m = level - 0.12 - half_high;
+    let mut low_m = bed + 0.12 + half_high;
+    if middle {
+        low_m = low_m.max(level - TOP_M);
     }
-    found
+    let deep_m = level - bed;
+    if deep_m < least || (deep_m > most && !middle) || high_m - low_m < 0.1 {
+        return None;
+    }
+    let count = holds.map_or(company, |(_, count)| count);
+    Some(Shoal {
+        kind,
+        home,
+        count: (room * f64::from(count)).ceil() as u32,
+        seed,
+        room,
+        low_m,
+        high_m,
+        holds: holds.map(|(holds, _)| holds),
+    })
 }
 
 impl Shoal {
@@ -422,16 +634,18 @@ impl Shoal {
         let high = match ways.level {
             Level::Middle => 0.5 + 0.3 * slow,
             Level::Low => 0.12 + 0.10 * slow,
-            Level::Bed => 0.0,
+            Level::Bed | Level::Held | Level::Creeps => 0.0,
             // Most of the time down, then up for a breath.
             Level::Breathes => {
-                let period = if self.kind == Swimmer::Penguin {
-                    14.0
-                } else {
-                    45.0
+                // How often it comes up (s), how short its breath is, and how low it swims.
+                let (period, brief, low) = match self.kind {
+                    Swimmer::Penguin => (14.0, 2, 0.15),
+                    Swimmer::ElectricEel => (120.0, 10, 0.02),
+                    Swimmer::Manatee => (70.0, 3, 0.10),
+                    _ => (45.0, 2, 0.15),
                 };
                 let phase = TAU * (t / period + unit(self.seed, 9));
-                (0.5 + 0.5 * phase.cos()).powi(2) * 0.85 + 0.15
+                (0.5 + 0.5 * phase.cos()).powi(brief) * (1.0 - low) + low
             }
         };
         (at, high)
@@ -473,6 +687,73 @@ impl Shoal {
         0.05 + 0.75 * (1.35 * (0.5 - 0.5 * (TAU * share).cos()) - 0.2).clamp(0.0, 1.0)
     }
 
+    /// How the `member`th of a held shoal hangs on to its plant at time `t` (s), or swims upright
+    /// from one of its two to the other. It trusts to its looks: it doesn't give way.
+    fn hang(&self, holds: &Holds, member: u32, t: f64) -> SwimPose {
+        /// The share of the way it takes to turn into it, and out of it again.
+        const TURN: f64 = 0.35;
+        let own = |k: u32| unit(self.seed ^ member.wrapping_mul(0x632b_e5ab), 20 + k);
+        let [a, b] = holds[member as usize % HANGERS];
+        let swim_s = a.distance(b) / self.kind.ways().speed_mps + 7.0;
+        let turns = t / (HOLD_S + swim_s) + 2.0 * own(0);
+        let (from, to) = if turns.rem_euclid(2.0) < 1.0 {
+            (a, b)
+        } else {
+            (b, a)
+        };
+        // How far on its way it is: 0 while it holds on.
+        let held = HOLD_S / (HOLD_S + swim_s);
+        let way = ((turns.rem_euclid(1.0) - held) / (1.0 - held)).max(0.0);
+        let ease = |x: f64| {
+            let x = x.clamp(0.0, 1.0);
+            x * x * (3.0 - 2.0 * x)
+        };
+        // It looks about slowly while it holds on, and ahead when it swims.
+        let rest = TAU * own(1);
+        let looks = 0.7 * (0.13 * t + TAU * own(2)).sin();
+        let along = (to - from).xz();
+        let turn = (along.to_angle() - rest + 0.5 * TAU).rem_euclid(TAU) - 0.5 * TAU;
+        let swims = ease(way / TURN) * ease((1.0 - way) / TURN);
+        let heading = DVec2::from_angle(rest + swims * turn + (1.0 - swims) * looks);
+        // The swell rocks it on its hold; it leans into its way.
+        let pitch = 0.07 * (0.9 * t + TAU * own(3)).sin() - 0.22 * swims;
+        let tail = from.lerp(to, ease(way)) + DVec3::Y * 0.10 * (0.5 * TAU * way).sin();
+        let hold = DVec2::from_angle(pitch).rotate(SEAHORSE_HOLD * f64::from(self.kind.long_m()));
+        SwimPose {
+            at: tail - (heading * hold.x).extend(hold.y).xzy(),
+            heading,
+            pitch,
+            beat: TAU * (t / self.kind.beat_s() + own(4)),
+        }
+    }
+
+    /// How the `member`th of those that creep lies on the bed at time `t` (s): flat on its slope,
+    /// and too slow to give way.
+    fn creep(&self, member: u32, t: f64, bed: &impl Fn(DVec2) -> Option<f64>) -> SwimPose {
+        const NEAR_M: f64 = 0.3;
+        let ways = self.kind.ways();
+        let own = |k: u32| unit(self.seed ^ member.wrapping_mul(0x632b_e5ab), 20 + k);
+        let place = DVec2::from_angle(TAU * own(0)) * own(1).sqrt() * ways.spread_m;
+        let place = self.home + self.room * place;
+        let round = TAU * own(2) + ways.speed_mps / ways.loop_m * t;
+        let at = place + self.room * ways.loop_m * DVec2::from_angle(round);
+        let height = |p| bed(p).unwrap_or(self.low_m - 0.12);
+        let rise = |way: DVec2| (height(place + NEAR_M * way) - height(place - NEAR_M * way)) / 2.0;
+        let slope = DVec2::new(rise(DVec2::X), rise(DVec2::Y)) / NEAR_M;
+        // It faces up the slope, if there is one.
+        let heading = if slope.length() > 0.03 {
+            slope.normalize()
+        } else {
+            DVec2::from_angle(TAU * own(3))
+        };
+        SwimPose {
+            at: at.extend(height(at) + 0.01).xzy(),
+            heading,
+            pitch: slope.length().atan().min(0.9),
+            beat: 0.0,
+        }
+    }
+
     /// How the `member`th swims at time `t` (s), giving way to the nymph at `eye`.
     pub fn pose(
         &self,
@@ -482,6 +763,12 @@ impl Shoal {
         bed: impl Fn(DVec2) -> Option<f64>,
     ) -> SwimPose {
         const AHEAD_S: f64 = 0.25;
+        if let Some(holds) = &self.holds {
+            return self.hang(holds, member, t);
+        }
+        if self.kind.ways().level == Level::Creeps {
+            return self.creep(member, t, &bed);
+        }
         let here = self.place(member, t, &bed);
         let ahead = self.place(member, t + AHEAD_S, &bed) - here;
         let level = DVec2::new(ahead.x, ahead.z);
@@ -491,7 +778,11 @@ impl Shoal {
             heading = heading.perp();
         }
         let pitch = match self.kind {
-            Swimmer::Crab | Swimmer::Trilobite | Swimmer::Jellyfish | Swimmer::Ammonite => 0.0,
+            Swimmer::Crab
+            | Swimmer::Trilobite
+            | Swimmer::Jellyfish
+            | Swimmer::Ammonite
+            | Swimmer::Octopus => 0.0,
             _ => ahead.y.atan2(level.length().max(0.02)).clamp(-0.9, 0.9),
         };
         let room = ROOM_M + 0.5 * f64::from(self.kind.long_m());
@@ -511,6 +802,11 @@ impl Shoal {
         if self.kind.ways().level != Level::Bed {
             at.y = at.y.clamp(self.low_m, self.high_m);
         }
+        // One that lies along the bed keeps its tail off it as it rises, and its head under water.
+        let half_long = 0.5 * f64::from(self.kind.long_m());
+        let clear = (at.y - self.low_m).min(self.high_m - at.y).max(0.0) + self.kind.half_high_m();
+        let steepest = (clear / half_long).min(1.0).asin();
+        let pitch = pitch.clamp(-steepest, steepest);
         let own = unit(self.seed ^ member.wrapping_mul(0x632b_e5ab), 40);
         SwimPose {
             at,
@@ -531,6 +827,9 @@ impl Swimmer {
             Swimmer::Penguin => 0.55,
             Swimmer::Crab => 0.4,
             Swimmer::Trilobite => 1.0,
+            // The fin on its back is a blur.
+            Swimmer::Seahorse => 0.14,
+            Swimmer::Octopus => 4.5,
             fish => 0.28 + 0.9 * f64::from(fish.long_m()),
         }
     }
@@ -543,6 +842,7 @@ mod tests {
     use super::*;
     use crate::deep_time::{StopCatalog, YearsBp};
     use crate::region::biome::BiomeClass;
+    use crate::vegetation::bed_life::growths;
 
     fn here(water: Water, ma: f64, lat_deg: f64) -> Habitat {
         Habitat {
@@ -550,9 +850,26 @@ mod tests {
             age: YearsBp(ma * 1e6),
             biome: BiomeClass::TemperateBroadleaf,
             lat_deg,
+            lon_deg: 0.0,
             clear: true,
             brisk: false,
         }
+    }
+
+    /// Seagrass over sand on the bed of [`column`].
+    fn meadow(here: Habitat) -> impl Fn(IVec2) -> Vec<(Growth, f64)> {
+        move |plot| {
+            let bed = |p| column(p).map(|c| c.bed_m);
+            let sand = |p| Some(([0.0, 1.0, 0.0, 0.0], -bed(p)?));
+            growths(plot, Plot::Small, &here, sand)
+                .into_iter()
+                .map(|g| (g, bed(g.at).unwrap()))
+                .collect()
+        }
+    }
+
+    fn bare(_: IVec2) -> Vec<(Growth, f64)> {
+        Vec::new()
     }
 
     /// Water 12 m deep whose bed slopes a little.
@@ -565,7 +882,10 @@ mod tests {
 
     fn all(here: &Habitat, colony: bool) -> Vec<Shoal> {
         (0..900)
-            .flat_map(|k| shoals(IVec2::new(k % 30 - 15, k / 30 - 15), here, colony, column))
+            .flat_map(|k| {
+                let tile = IVec2::new(k % 30 - 15, k / 30 - 15);
+                shoals(tile, here, colony, column, meadow(*here))
+            })
             .collect()
     }
 
@@ -577,7 +897,9 @@ mod tests {
     fn every_kind_keeps_to_its_age_and_water() {
         use Swimmer::*;
         let reef = kinds(&here(Water::Sea, 0.0, 12.0), false);
-        for k in [Fry, ReefFish, Bream, Jellyfish, SeaTurtle, Crab] {
+        for k in [
+            Fry, ReefFish, Bream, Jellyfish, SeaTurtle, Crab, Seahorse, SeaStar, Octopus,
+        ] {
             assert!(reef.contains(&k), "{reef:?}");
         }
         for k in [
@@ -593,7 +915,7 @@ mod tests {
         assert!(chalk.contains(&Ammonite) && chalk.contains(&SeaTurtle));
         assert!(!chalk.contains(&ReefFish) && !chalk.contains(&Trilobite));
         let devonian = kinds(&here(Water::Sea, 400.0, 10.0), false);
-        for k in [Placoderm, Trilobite, Ammonite, Ganoid, Jellyfish] {
+        for k in [Placoderm, Trilobite, Ammonite, Ganoid, Jellyfish, SeaStar] {
             assert!(devonian.contains(&k), "{devonian:?}");
         }
         assert!(!devonian.contains(&Fry) && !devonian.contains(&Crab));
@@ -603,6 +925,269 @@ mod tests {
             kinds(&here(Water::Sea, 540.0, 10.0), false),
             HashSet::from([Jellyfish, Trilobite])
         );
+    }
+
+    /// The rare ones of the 36 km² round the origin, in water `deep_m` deep.
+    fn roaming(here: Habitat, deep_m: f64) -> Vec<Shoal> {
+        roamers(
+            DVec2::splat(-3_000.0),
+            6_000.0,
+            |_| here,
+            |_| Some(flat(deep_m)),
+        )
+    }
+
+    fn flat(deep_m: f64) -> Column {
+        Column {
+            bed_m: -deep_m,
+            level_m: 0.0,
+        }
+    }
+
+    #[test]
+    fn mantas_are_rare_and_roam_warm_seas() {
+        let of = |here, deep_m| {
+            let all = roaming(here, deep_m);
+            all.iter().filter(|s| s.kind == Swimmer::MantaRay).count()
+        };
+        // One party to a square kilometre or so.
+        let reef = of(here(Water::Sea, 0.0, 12.0), 15.0);
+        assert!((15..60).contains(&reef), "{reef}");
+        assert_eq!(of(here(Water::Sea, 0.0, 12.0), 3.0), 0);
+        assert_eq!(of(here(Water::Sea, 0.0, 55.0), 15.0), 0);
+        assert_eq!(of(here(Water::Sea, 50.0, 12.0), 15.0), 0);
+        assert_eq!(of(amazon(), 15.0), 0);
+    }
+
+    #[test]
+    fn manatees_graze_warm_shallows_on_both_sides_of_the_atlantic() {
+        let live = |water, ma, lat, lon_deg, deep_m| {
+            let place = Habitat {
+                biome: BiomeClass::TropicalRainforest,
+                lon_deg,
+                ..here(water, ma, lat)
+            };
+            let all = roaming(place, deep_m);
+            all.iter().any(|s| s.kind == Swimmer::Manatee)
+        };
+        let river = Water::River { half_width_m: 80.0 };
+        // Florida, Belize, the Amazon, the Orinoco, the Gambia, the Niger's delta.
+        for (water, lat, lon) in [
+            (Water::Sea, 27.8, -82.6),
+            (Water::Sea, 17.5, -88.1),
+            (river, -3.2, -60.0),
+            (river, 8.2, -63.5),
+            (river, 13.4, -16.0),
+            (Water::Sea, 4.4, 6.5),
+        ] {
+            assert!(live(water, 0.0, lat, lon, 3.0), "{lat} {lon}");
+            assert!(!live(water, 0.0, lat, lon, 30.0), "{lat} {lon}: too deep");
+            assert!(!live(water, 20.0, lat, lon, 3.0), "{lat} {lon}: too early");
+        }
+        // The Pacific side, Hawaii, the Red Sea, Queensland.
+        for (lat, lon) in [(8.5, -79.8), (21.0, -157.0), (22.0, 38.0), (-18.0, 146.5)] {
+            assert!(!live(Water::Sea, 0.0, lat, lon, 3.0), "{lat} {lon}");
+        }
+        // They were in South America before they reached Florida.
+        assert!(live(river, 5.0, -3.2, -60.0, 3.0));
+        assert!(!live(Water::Sea, 5.0, 27.8, -82.6, 3.0));
+    }
+
+    #[test]
+    fn a_marked_roamer_is_the_one_met_under_the_water() {
+        let sea = here(Water::Sea, 0.0, 12.0);
+        let marked = roaming(sea, 15.0);
+        assert!(marked.len() > 10);
+        for shoal in marked {
+            let tile = (shoal.home / HOME_M).floor().as_ivec2();
+            let met = shoals(tile, &sea, false, |_| Some(flat(15.0)), bare);
+            assert!(met.contains(&shoal), "{shoal:?}");
+        }
+        // Tiles side by side share none and miss none.
+        let part = |x: f64, y: f64| {
+            roamers(DVec2::new(x, y), 3_000.0, |_| sea, |_| Some(flat(15.0))).len()
+        };
+        let parts = part(-3e3, -3e3) + part(0.0, -3e3) + part(-3e3, 0.0) + part(0.0, 0.0);
+        assert_eq!(parts, roaming(sea, 15.0).len());
+    }
+
+    /// A lake of the flood plain near Manaus.
+    fn amazon() -> Habitat {
+        Habitat {
+            biome: BiomeClass::TropicalRainforest,
+            lon_deg: -60.0,
+            ..here(Water::Lake, 0.0, -3.2)
+        }
+    }
+
+    #[test]
+    fn nothing_swims_in_the_dead_sea() {
+        let galilee = Habitat {
+            biome: BiomeClass::HotDesert,
+            lon_deg: 35.6,
+            ..here(Water::Lake, 0.0, 32.8)
+        };
+        assert!(!kinds(&galilee, false).is_empty());
+        for ma in [0.0, 0.021, 1.0] {
+            let dead = Habitat {
+                age: YearsBp(ma * 1e6),
+                lat_deg: 31.45,
+                lon_deg: 35.45,
+                ..galilee
+            };
+            assert!(kinds(&dead, false).is_empty() && roaming(dead, 5.0).is_empty());
+        }
+    }
+
+    #[test]
+    fn electric_eels_live_only_in_warm_wild_water_in_south_america() {
+        let eels = |here: Habitat| kinds(&here, false).contains(&Swimmer::ElectricEel);
+        let river = Water::River { half_width_m: 40.0 };
+        let at = |lat_deg, lon_deg| Habitat {
+            water: river,
+            lat_deg,
+            lon_deg,
+            ..amazon()
+        };
+        assert!(eels(amazon()));
+        // The Orinoco's plains, the Suriname River, the Xingu.
+        for (lat, lon) in [(7.9, -67.5), (5.0, -55.2), (-3.5, -52.0)] {
+            assert!(eels(at(lat, lon)), "{lat} {lon}");
+        }
+        // The Congo, the Mekong, Florida, the Magdalena, the Paraná.
+        for (lat, lon) in [
+            (-1.0, 18.0),
+            (12.0, 105.0),
+            (26.0, -81.0),
+            (8.5, -74.5),
+            (-27.5, -59.0),
+        ] {
+            assert!(!eels(at(lat, lon)), "{lat} {lon}");
+        }
+        let ages = |ma: f64| Habitat {
+            age: YearsBp(ma * 1e6),
+            ..amazon()
+        };
+        assert!(eels(ages(5.0)) && !eels(ages(10.0)));
+        assert!(eels(Habitat {
+            brisk: true,
+            ..at(-3.5, -52.0)
+        }));
+        for not in [
+            Habitat {
+                water: Water::Sea,
+                ..amazon()
+            },
+            Habitat {
+                water: Water::Canal,
+                ..amazon()
+            },
+            Habitat {
+                biome: BiomeClass::Alpine,
+                ..amazon()
+            },
+        ] {
+            assert!(!eels(not), "{not:?}");
+        }
+    }
+
+    #[test]
+    fn an_electric_eel_lies_low_and_comes_up_to_breathe_without_touching_the_bed() {
+        let bed = |p: DVec2| column(p).map(|c| c.bed_m);
+        let eel = all(&amazon(), false)
+            .into_iter()
+            .find(|s| s.kind == Swimmer::ElectricEel)
+            .expect("an eel");
+        let half = 0.5 * f64::from(eel.kind.long_m());
+        let (mut low, mut top) = (0, f64::MIN);
+        for k in 0..1600 {
+            let p = eel.pose(0, f64::from(k) * 0.1, None, bed);
+            let rise = half * p.pitch.sin().abs();
+            assert!(p.at.y - rise > bed(p.at.xz()).unwrap(), "{k}: {p:?}");
+            assert!(p.at.y + rise < 0.0, "{k}: {p:?}");
+            low += u32::from(p.at.y < eel.low_m + 1.0);
+            top = top.max(p.at.y);
+        }
+        assert!(low > 1000, "low for {low} of 1600");
+        assert!(top > -0.5, "{top}");
+    }
+
+    #[test]
+    fn seahorses_hold_on_to_seagrass() {
+        let sea = here(Water::Sea, 0.0, 40.0);
+        let plants = meadow(sea);
+        let found: Vec<_> = all(&sea, false)
+            .into_iter()
+            .filter(|s| s.kind == Swimmer::Seahorse)
+            .collect();
+        assert!(found.len() > 100, "{}", found.len());
+        assert!(found.iter().any(|s| s.count == 1) && found.iter().any(|s| s.count == 2));
+        let bed = |p: DVec2| column(p).map(|c| c.bed_m);
+        for shoal in found.iter().take(12) {
+            let mut held = 0;
+            for k in 0..600 {
+                let pose = shoal.pose(0, f64::from(k) * 0.2, None, bed);
+                let hold = DVec2::from_angle(pose.pitch)
+                    .rotate(SEAHORSE_HOLD * f64::from(shoal.kind.long_m()));
+                let tail = pose.at + (pose.heading * hold.x).extend(hold.y).xzy();
+                let plot = (tail.xz() / Plot::Small.tile_m()).floor().as_ivec2();
+                let near = |(g, foot): &(Growth, f64)| {
+                    let on = tail.y - foot;
+                    g.kind == Grown::Seagrass
+                        && g.at.distance(tail.xz()) < 0.01
+                        && (0.05..f64::from(g.tall_m)).contains(&on)
+                };
+                held += u32::from(plants(plot).iter().any(near));
+            }
+            assert!((300..600).contains(&held), "held {held} of 600");
+        }
+        // None over bare sand, in cold water, or before the oldest known.
+        let none = |here: Habitat| !kinds(&here, false).contains(&Swimmer::Seahorse);
+        assert!(none(self::here(Water::Sea, 0.0, 62.0)));
+        assert!(none(self::here(Water::Sea, 20.0, 10.0)));
+        let bare = (0..400).flat_map(|k| shoals(IVec2::new(k, 0), &sea, false, column, bare));
+        assert!(bare.into_iter().all(|s| s.kind != Swimmer::Seahorse));
+    }
+
+    #[test]
+    fn sea_stars_lie_flat_on_the_bed_and_hardly_move() {
+        let slope = |p: DVec2| Some(-12.0 + 0.2 * p.x + 0.1 * p.y);
+        let stars = all(&here(Water::Sea, 0.0, 62.0), false);
+        let stars: Vec<_> = stars
+            .iter()
+            .filter(|s| s.kind == Swimmer::SeaStar)
+            .collect();
+        assert!(stars.len() > 200, "{}", stars.len());
+        for star in stars.iter().take(30) {
+            for member in 0..star.count {
+                let pose =
+                    |t: f64| star.pose(member, t, Some(star.home.extend(-11.9).xzy()), slope);
+                let (p, later) = (pose(0.0), pose(10.0));
+                assert!((p.at.y - slope(p.at.xz()).unwrap()).abs() < 0.02);
+                assert!(p.at.distance(later.at) < 0.05);
+                assert!((p.pitch.tan() - 0.05f64.sqrt()).abs() < 1e-6, "{p:?}");
+                assert!(p.heading.dot(DVec2::new(2.0, 1.0).normalize()) > 0.999);
+            }
+        }
+    }
+
+    #[test]
+    fn a_seahorse_turns_smoothly() {
+        let sea = here(Water::Sea, 0.0, 30.0);
+        let bed = |p: DVec2| column(p).map(|c| c.bed_m);
+        let shoals = all(&sea, false);
+        let some = shoals.iter().filter(|s| s.kind == Swimmer::Seahorse);
+        for shoal in some.take(20) {
+            for k in 0..1500 {
+                let pose = |k: i32| shoal.pose(0, f64::from(k) * 0.05, None, bed);
+                let (a, b) = (pose(k), pose(k + 1));
+                assert!(
+                    a.heading.angle_to(b.heading).abs() < 0.12,
+                    "{k}: {a:?} {b:?}"
+                );
+                assert!((a.pitch - b.pitch).abs() < 0.03, "{k}");
+            }
+        }
     }
 
     #[test]
@@ -632,13 +1217,35 @@ mod tests {
             here(Water::Sea, 0.0, 12.0),
             here(Water::Lake, 0.0, 50.0),
             here(Water::Sea, 400.0, 10.0),
+            amazon(),
         ];
         let mut seen = HashSet::new();
-        for shoal in seas.iter().flat_map(|h| all(h, true)) {
+        let florida = Habitat {
+            lon_deg: -80.0,
+            ..here(Water::Sea, 0.0, 26.0)
+        };
+        let rare = [&seas[0], &florida].map(|h| {
+            roamers(
+                DVec2::splat(-300.0),
+                3_000.0,
+                |_| *h,
+                |p| {
+                    column(p).filter(|_| p.x.abs() < 280.0).map(|c| Column {
+                        level_m: c.level_m,
+                        bed_m: c.bed_m + 3.0,
+                    })
+                },
+            )
+        });
+        for shoal in seas
+            .iter()
+            .flat_map(|h| all(h, true))
+            .chain(rare.into_iter().flatten())
+        {
             if !seen.insert(shoal.kind) {
                 continue;
             }
-            let half = 0.5 * f64::from(shoal.kind.long_m());
+            let half = shoal.kind.half_high_m();
             for member in [0, shoal.count - 1] {
                 let mut last: Option<SwimPose> = None;
                 for k in 0..1200 {
@@ -659,7 +1266,10 @@ mod tests {
                 }
             }
         }
-        assert!(seen.len() > 12, "{seen:?}");
+        assert!(seen.len() > 17, "{seen:?}");
+        for roamer in Swimmer::ROAMERS {
+            assert!(seen.contains(&roamer), "{roamer:?}");
+        }
     }
 
     #[test]
@@ -689,7 +1299,7 @@ mod tests {
             })
         };
         let shoals: Vec<_> = (0..200)
-            .flat_map(|k| shoals(IVec2::new(k % 2 - 1, k / 2), &town, false, canal))
+            .flat_map(|k| shoals(IVec2::new(k % 2 - 1, k / 2), &town, false, canal, bare))
             .collect();
         assert!(shoals.len() > 40, "{}", shoals.len());
         for kind in [Swimmer::Fry, Swimmer::Perch, Swimmer::Carp] {
@@ -715,7 +1325,7 @@ mod tests {
         };
         let lake = here(Water::Lake, 0.0, 46.0);
         let shoals: Vec<_> = (0..200)
-            .flat_map(|k| shoals(IVec2::new(k, 0), &lake, false, deep))
+            .flat_map(|k| shoals(IVec2::new(k, 0), &lake, false, deep, bare))
             .collect();
         assert!(shoals.iter().any(|s| s.kind == Swimmer::Perch));
         assert!(shoals.iter().all(|s| s.kind != Swimmer::Carp));
@@ -730,7 +1340,7 @@ mod tests {
         let sea = here(Water::Lake, 0.0, 50.0);
         let shore = |p: DVec2| column(p).filter(|_| p.x > 0.0);
         for k in 0..400 {
-            for s in shoals(IVec2::new(k % 4 - 2, k / 4), &sea, false, shore) {
+            for s in shoals(IVec2::new(k % 4 - 2, k / 4), &sea, false, shore, bare) {
                 assert!(s.home.x > s.room * s.kind.ways().loop_m);
             }
         }
@@ -740,6 +1350,6 @@ mod tests {
                 level_m: 0.0,
             })
         };
-        assert!((0..400).all(|k| shoals(IVec2::new(k, 0), &sea, false, puddle).is_empty()));
+        assert!((0..400).all(|k| shoals(IVec2::new(k, 0), &sea, false, puddle, bare).is_empty()));
     }
 }

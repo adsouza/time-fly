@@ -15,7 +15,9 @@
 //!   docs. Fourteen canyons (2026-12-11): the Grand Canyon's box takes the survey whole, over
 //!   a plateau smooth all round it; the others keep it only in a corridor round the canyon's
 //!   floor, fading out over 5–10 km, since a whole box read as a rectangle of sharp ground in
-//!   country that is rugged all round (Colca, the Yarlung Tsangpo).
+//!   country that is rugged all round (Colca, the Yarlung Tsangpo). Two boxes are no canyon:
+//!   Mount Olympus, and the bowl La Paz lies in under the edge of El Alto's plateau (owner,
+//!   2026-12-24, of the airport: "I thought it was on the edge of a cliff above the city!").
 //! - **The rule.** [`FineRelief::residual_m`] is the box's residual read bilinearly, times a
 //!   weight rising from 0 on the box's edge to 1 at its `feather_m` inside it, so the ground
 //!   meets the coarse terrain without a step. The region generator adds it where the inner

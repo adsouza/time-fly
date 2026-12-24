@@ -226,7 +226,7 @@ pub fn natural_landmarks(dir: RenderDir, age: YearsBp) -> impl Iterator<Item = F
     let canyon = (age.0 <= FINE_RELIEF_MAX_YEARS)
         .then(|| fine_relief::shipped().canyon_at(dir))
         .flatten()
-        .filter(|id| !MOUNTAINS.contains(id));
+        .filter(|id| !NOT_CANYONS.contains(id));
     volcano::standing_on(dir, age)
         .map(|id| Find::known(&format!("volcano/{id}")))
         .chain(canyon.map(|id| Find::known(&format!("canyon/{id}"))))
@@ -250,8 +250,8 @@ const CANYONS: [(&str, &str); 14] = [
     ("canyonlands", "Canyonlands"),
 ];
 
-/// The boxes of [`fine_relief`] that sharpen a mountain, whose gorges are no canyon to count.
-const MOUNTAINS: [&str; 1] = ["mount-olympus"];
+/// The boxes of [`fine_relief`] that sharpen a mountain or a city's valley, no canyon to count.
+const NOT_CANYONS: [&str; 2] = ["mount-olympus", "la-paz-rim"];
 
 /// `family/variant`, the variant in lower case.
 fn variant_id(family: &str, variant: impl std::fmt::Debug) -> String {
@@ -478,6 +478,12 @@ fn swimmer_kind(swimmer: Swimmer) -> Named {
         Ammonite => ("Ammonite", Extinct),
         Trilobite => ("Trilobite", Extinct),
         Crab => ("Crab", Living),
+        Seahorse => ("Seahorse", Living),
+        ElectricEel => ("Electric eel", Living),
+        SeaStar => ("Sea star", Living),
+        MantaRay => ("Manta ray", Living),
+        Octopus => ("Octopus", Living),
+        Manatee => ("Manatee", Living),
         // The same animals as the ones ashore.
         SeaTurtle => return creature_kind(Creature::Living(Animal::Turtle)),
         Penguin => return creature_kind(Creature::Living(Animal::Penguin)),

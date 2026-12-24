@@ -1,7 +1,8 @@
 // What lies, grows and swims under water (`underwater/submerged.rs`): the plain painted surface,
 // under the net of light the ripples cast. What is soft gives way to the water: a vertex sways by
 // up to as many metres as its colour's alpha falls short of 1 (`Shapes::push`). A fish has scales
-// that shimmer where its colour's alpha is over 1 (`scaly`).
+// that shimmer where its colour's alpha is over 1 (`scaly`). An eel bends in waves (`Wave`), and a
+// manta ray beats its wings (`Flap`).
 
 import bevy_pbr::render::mesh_functions;
 import bevy_pbr::render::forward_io::Vertex;
@@ -17,6 +18,12 @@ struct SubmergedLook {
     // x: the least light a surface shows, over the full sun's (`BOULDER_SHADE_FLOOR`); y: how much
     // of the net of light it takes; z: a fish's scales to the metre; w: how much they shimmer.
     light: vec4<f32>,
+    // What bends as it swims (`Wave`): how far (m) its tail swings, its length (m), how many
+    // ripples stand along it and how many pass a second. All 0 for what doesn't.
+    wave: vec4<f32>,
+    // What beats its wings (`Flap`): how far (m) their tips go, how long they are (m), how far
+    // (radians) the tips lag and how many beats there are a second. All 0 for what doesn't.
+    flap: vec4<f32>,
 }
 
 struct SubmergedVertexOutput {
@@ -44,15 +51,52 @@ fn sway(p: vec3<f32>, t: f32) -> vec2<f32> {
     return vec2<f32>(0.7 * swell + 0.16 * flutter, 0.5 * across + 0.16 * flutter);
 }
 
+// How far to its side (m) an eel's body is at `t` along it, 0 the snout and 1 the tail, and how
+// fast that changes with `t`. `give` is how far a fin's edge ripples there.
+fn swing(t: f32, give: f32, time: f32) -> vec2<f32> {
+    let body = 6.2831853 * (1.1 * t - 0.22 * look.wave.w * time);
+    let ripple = 6.2831853 * (look.wave.z * t - look.wave.w * time);
+    let far = look.wave.x * (0.12 + 0.88 * t * t);
+    return vec2<f32>(
+        far * sin(body) + give * sin(ripple),
+        6.2831853 * (1.1 * far * cos(body) + look.wave.z * give * cos(ripple)),
+    );
+}
+
+// How high (m) a wing is at `z` along it, and how fast that changes with `z`. The body sinks a
+// little as the wings go up. `phase` sets one animal apart from the next.
+fn beat(z: f32, phase: f32, time: f32) -> vec2<f32> {
+    let t = abs(z) / look.flap.y;
+    let turn = 6.2831853 * look.flap.w * time + phase - look.flap.z * t;
+    let far = look.flap.x * (t * t - 0.10);
+    let steep = look.flap.x * 2.0 * t * sin(turn) - far * look.flap.z * cos(turn);
+    return vec2<f32>(far * sin(turn), sign(z) * steep / look.flap.y);
+}
+
 @vertex
 fn vertex(in: Vertex) -> SubmergedVertexOutput {
     var out: SubmergedVertexOutput;
     let world_from_local = mesh_functions::get_world_from_local(in.instance_index);
+    let give = max(1.0 - in.color.a, 0.0);
+    let bends = look.wave.y > 0.0;
+    var position = in.position;
+    var normal = in.normal;
+    if bends {
+        let bend = swing(0.5 - position.x / look.wave.y, give, globals.time);
+        position.z += bend.x;
+        // The skin leans with the bend.
+        normal = normalize(normal + vec3<f32>(normal.z * bend.y / look.wave.y, 0.0, 0.0));
+    }
+    if look.flap.y > 0.0 {
+        let middle = world_from_local[3];
+        let wing = beat(position.z, 0.25 * (middle.x + middle.z), globals.time);
+        position.y += wing.x;
+        normal = normalize(normal - vec3<f32>(0.0, 0.0, normal.y * wing.y));
+    }
     var world = mesh_functions::mesh_position_local_to_world(
-        world_from_local, vec4<f32>(in.position, 1.0),
+        world_from_local, vec4<f32>(position, 1.0),
     );
-    let give = 1.0 - in.color.a;
-    if give > 0.0 {
+    if give > 0.0 && !bends {
         let moved = give * sway(world.xyz, globals.time);
         world.x += moved.x;
         world.z += moved.y;
@@ -61,7 +105,7 @@ fn vertex(in: Vertex) -> SubmergedVertexOutput {
     }
     out.world_position = world;
     out.position = position_world_to_clip(world.xyz);
-    out.world_normal = mesh_functions::mesh_normal_local_to_world(in.normal, in.instance_index);
+    out.world_normal = mesh_functions::mesh_normal_local_to_world(normal, in.instance_index);
     out.color = vec4<f32>(in.color.rgb, 1.0);
     out.local = in.position.xy;
     out.ahead = world_from_local[0].xyz;

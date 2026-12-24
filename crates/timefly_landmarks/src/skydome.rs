@@ -227,6 +227,7 @@ impl Roof {
                     let lo = p.into_iter().fold(Vec3::INFINITY, Vec3::min) - Vec3::Y * 1.2;
                     let hi = p.into_iter().fold(Vec3::NEG_INFINITY, Vec3::max);
                     out.push(Collider {
+                        shell: None,
                         yaw: 0.0,
                         centre: (lo + hi) / 2.0,
                         half: (hi - lo) / 2.0,

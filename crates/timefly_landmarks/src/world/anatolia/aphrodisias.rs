@@ -285,6 +285,7 @@ pub(super) fn stadium(s: &mut Site) {
         for k in 0..ring.len() {
             let (a, b) = (ring[k], ring[(k + 1) % ring.len()]);
             s.m.colliders.push(crate::models::Collider {
+                shell: None,
                 centre: point((a + b) * 0.5, 0.5 * y),
                 yaw: -(b - a).to_angle(),
                 half: Vec3::new(0.5 * (b - a).length() + 0.4, 0.5 * y, 0.5 * wide),

@@ -222,7 +222,6 @@ fn chamber(m: &mut Model, c: Vec2, floor: f32, roof: f32, colour: [u8; 3], lod: 
         colour,
         12,
     );
-    kit::dome_lid(m, c, r, spring, DOME_RISE_M, 6);
     // Mumtaz Mahal's cenotaph in the middle, Shah Jahan's to its west (`-z`).
     for (dz, len) in [(0.0, 2.6), (-2.4, 2.9)] {
         kit::solid_box(
