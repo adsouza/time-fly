@@ -44,8 +44,12 @@ jobs:
       - name: Rust toolchain (rust-toolchain.toml)
         run: rustup toolchain install && rustc --version
 
-      # No Rust cache: runs are rare, and the repository's 10 GB cache quota is better spent on the
-      # pull request jobs.
+      # The compiled dependencies. GitHub drops a cache unused for 7 days, and ci.yml's
+      # `prune-caches` the superseded copies.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          cache-on-failure: true
+
       - name: Optimized build
         run: |
           TIMEFLY_GIT_SHA=$(git rev-parse --short=7 HEAD) \
