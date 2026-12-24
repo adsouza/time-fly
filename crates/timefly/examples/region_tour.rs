@@ -4193,7 +4193,7 @@ mod tests {
         assert_eq!(named.craft, Craft::Airship(Some("graf-zeppelin".into())));
         let balloon = parse("--balloon=40,90").unwrap();
         assert_eq!((balloon.azimuth_deg, balloon.craft), (90.0, Craft::Balloon));
-        let jet = parse("--warplane=40,20,blue-angels");
+        let jet = parse("--warplane=40,20,blue-angels").unwrap();
         assert_eq!(jet.craft, Craft::Warplane(Some("blue-angels".into())));
         for bad in [
             "--airship=",
