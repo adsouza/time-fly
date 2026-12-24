@@ -151,6 +151,16 @@ fn the_west_african_boxes_lift_the_plateaus() {
     assert!(r.residual_m(10.9015, 13.7933) != 0.0, "Diy-Gid-Biy's ridge");
 }
 
+#[test]
+fn the_simien_box_drops_the_ground_below_the_edge() {
+    let r = shipped();
+    let (edge, foot) = (
+        r.residual_m(13.2455, 38.0778),
+        r.residual_m(13.2455, 38.0700),
+    );
+    assert!(foot < edge - 100.0, "Jinbar: {foot} m under {edge} m");
+}
+
 /// Boxes for a spur or a cliff in low country, where the coarse ground is out by less.
 const LOW_HILLS: [&str; 4] = ["derbent", "bandiagara", "cidade-velha", "sukur"];
 
@@ -159,7 +169,7 @@ const LOW_HILLS: [&str; 4] = ["derbent", "bandiagara", "cidade-velha", "sukur"];
 #[test]
 fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
     let r = shipped();
-    assert_eq!(r.boxes.len(), 29);
+    assert_eq!(r.boxes.len(), 30);
     for b in &r.boxes {
         let deepest = b.resid().iter().copied().min().unwrap_or(0);
         let least = if LOW_HILLS.contains(&b.id.as_str()) {

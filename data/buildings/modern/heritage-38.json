@@ -1,0 +1,122 @@
+[
+  {
+    "id": "aksum",
+    "center": [
+      14.132,
+      38.7192
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "aksum-stelae"
+    ]
+  },
+  {
+    "id": "tiya",
+    "center": [
+      8.4349,
+      38.6122
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "tiya-stelae"
+    ]
+  },
+  {
+    "id": "wonago",
+    "center": [
+      6.30072,
+      38.22822
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "tuto-fela-stelae"
+    ]
+  },
+  {
+    "id": "gamole",
+    "center": [
+      5.3364,
+      37.40734
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "gamole-konso"
+    ]
+  },
+  {
+    "id": "melka-kunture",
+    "center": [
+      8.7038,
+      38.5985
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "melka-kunture"
+    ]
+  },
+  {
+    "id": "hadar",
+    "center": [
+      11.15,
+      40.6
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "hadar-lucy"
+    ]
+  },
+  {
+    "id": "kibish",
+    "center": [
+      5.3128,
+      35.9394
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "omo-kibish"
+    ]
+  },
+  {
+    "id": "asmara",
+    "center": [
+      15.33684,
+      38.94023
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "cinema-impero"
+    ]
+  },
+  {
+    "id": "jinbar",
+    "center": [
+      13.2455,
+      38.07384
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "jinbar-falls"
+    ]
+  },
+  {
+    "id": "habera",
+    "center": [
+      7.0144,
+      39.7241
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "fincha-habera"
+    ]
+  }
+]

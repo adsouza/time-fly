@@ -182514,6 +182514,820 @@
           ]
         }
       ]
+    },
+    {
+      "id": "aksum-stelae",
+      "outside_city": true,
+      "rank": 1628,
+      "group": "aksum-stelae",
+      "name": "Stelae of Aksum",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        14.132,
+        38.7192
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          106,
+          70
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 2168,
+        "shoulder_m": 40
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          14.132,
+          38.7192
+        ],
+        "rect": [
+          124,
+          76
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the field of stones"
+        ]
+      },
+      "stages": [
+        {
+          "from": 360,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "aksum-stelae",
+            "phase": "raised"
+          },
+          "caption": "houses for dead kings. The doors are only drawn on. I checked",
+          "top_m": 26.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Obelisk_of_Axum (24 m; two false doors; it fell long ago; taken to Rome in 1937; back in 2005 and up again in 2008)",
+            "https://en.wikipedia.org/wiki/King_Ezana%27s_Stele (21 m, the last raised; leaning; propped in 2007 and 2008)",
+            "https://www.metmuseum.org/essays/monumental-stelae-of-aksum-3rd-4th-century (the Great Stele, 33 m, fell as it was put up, or soon after)",
+            "https://whc.unesco.org/en/list/15",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; how the broken stone lies; every rough stone; the tombs' doors"
+          ]
+        },
+        {
+          "from": 970,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "aksum-stelae",
+            "phase": "fallen"
+          },
+          "caption": "the second one fell down too. Only one is still trying",
+          "top_m": 23.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Obelisk_of_Axum (24 m; two false doors; it fell long ago; taken to Rome in 1937; back in 2005 and up again in 2008)",
+            "https://en.wikipedia.org/wiki/King_Ezana%27s_Stele (21 m, the last raised; leaning; propped in 2007 and 2008)",
+            "https://www.metmuseum.org/essays/monumental-stelae-of-aksum-3rd-4th-century (the Great Stele, 33 m, fell as it was put up, or soon after)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year the second great stone fell; how the pieces lie"
+          ]
+        },
+        {
+          "from": 1937,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aksum-stelae",
+            "phase": "taken"
+          },
+          "caption": "soldiers took the fallen one away on a ship, in three bits",
+          "top_m": 23.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Obelisk_of_Axum (24 m; two false doors; it fell long ago; taken to Rome in 1937; back in 2005 and up again in 2008)",
+            "https://en.wikipedia.org/wiki/King_Ezana%27s_Stele (21 m, the last raised; leaning; propped in 2007 and 2008)",
+            "https://whc.unesco.org/en/list/15",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how the broken stone lies; every rough stone"
+          ]
+        },
+        {
+          "from": 2008,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "aksum-stelae",
+            "phase": "now"
+          },
+          "caption": "it came home by plane and stood up again. The leaning one has a brace",
+          "top_m": 26.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Obelisk_of_Axum (24 m; two false doors; it fell long ago; taken to Rome in 1937; back in 2005 and up again in 2008)",
+            "https://en.wikipedia.org/wiki/King_Ezana%27s_Stele (21 m, the last raised; leaning; propped in 2007 and 2008)",
+            "https://whc.unesco.org/en/list/15",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the brace's shape; how the broken stone lies; every rough stone"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tiya-stelae",
+      "outside_city": true,
+      "rank": 1629,
+      "group": "tiya-stelae",
+      "name": "Stelae of Tiya",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        8.4349,
+        38.6122
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          64,
+          56
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          8.4349,
+          38.6122
+        ],
+        "rect": [
+          78,
+          66
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the fenced field"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tiya-stelae",
+            "phase": "built"
+          },
+          "caption": "count the swords on a stone. Nobody knows what it's the score of",
+          "top_m": 8.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tiya_(archaeological_site) (46 stones, 32 of them carved, with swords, a sign like a T and a figure with arms akimbo)",
+            "https://whc.unesco.org/en/list/12",
+            "Builder's estimates: the year; each stone's place, size and signs; the low graves"
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "tiya-stelae",
+            "phase": "fallen"
+          },
+          "caption": "the cows walk between them. Most are lying down",
+          "top_m": 8.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tiya_(archaeological_site) (46 stones, 32 of them carved, with swords, a sign like a T and a figure with arms akimbo)",
+            "https://whc.unesco.org/en/list/12",
+            "Builder's estimates: the year; which stones had fallen"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "tiya-stelae",
+            "phase": "now"
+          },
+          "caption": "stood up again in a row, with a fence so that the cows can only look",
+          "top_m": 8.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tiya_(archaeological_site) (46 stones, 32 of them carved, with swords, a sign like a T and a figure with arms akimbo)",
+            "https://whc.unesco.org/en/list/12",
+            "Builder's estimates: the year; each stone's place, size and signs; the fence"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tuto-fela-stelae",
+      "outside_city": true,
+      "rank": 1630,
+      "group": "tuto-fela-stelae",
+      "name": "Stelae of Tuto Fela",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        6.30072,
+        38.22822
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          72,
+          62
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          6.30072,
+          38.22822
+        ],
+        "rect": [
+          80,
+          70
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the mound and the gardens beside it"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1150,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tuto-fela-stelae",
+            "phase": "built"
+          },
+          "caption": "each one has a face, more or less. They all look a bit surprised",
+          "top_m": 8.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gedeo_Cultural_Landscape (the fields of stones and the forest gardens of enset and coffee)",
+            "https://de.wikipedia.org/wiki/Tutu_Fela (a mound of 850 m²; about 230 to 320 stones up to 2.5 m high, with faces or rounded caps)",
+            "https://whc.unesco.org/en/list/1641",
+            "Builder's estimates: the year; the mound's shape; each stone's place and size"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "tuto-fela-stelae",
+            "phase": "fallen"
+          },
+          "caption": "the gardens have grown right up to them",
+          "top_m": 8.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gedeo_Cultural_Landscape (the fields of stones and the forest gardens of enset and coffee)",
+            "https://de.wikipedia.org/wiki/Tutu_Fela (a mound of 850 m²; about 230 to 320 stones up to 2.5 m high, with faces or rounded caps)",
+            "https://whc.unesco.org/en/list/1641",
+            "Builder's estimates: the year; which stones had fallen; the plants"
+          ]
+        },
+        {
+          "from": 1995,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "tuto-fela-stelae",
+            "phase": "now"
+          },
+          "caption": "hundreds of them on one small hill. It's like landing in a crowd",
+          "top_m": 8.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gedeo_Cultural_Landscape (the fields of stones and the forest gardens of enset and coffee)",
+            "https://de.wikipedia.org/wiki/Tutu_Fela (a mound of 850 m²; about 230 to 320 stones up to 2.5 m high, with faces or rounded caps)",
+            "https://whc.unesco.org/en/list/1641",
+            "Builder's estimates: the year; each stone's place and size; the fence"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gamole-konso",
+      "outside_city": true,
+      "rank": 1631,
+      "group": "gamole-konso",
+      "name": "Gamole, Konso Town",
+      "category": "streets, squares & districts",
+      "anchor": [
+        5.3364,
+        37.40734
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          460,
+          540
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 1546,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          5.3364,
+          37.40734
+        ],
+        "rect": [
+          470,
+          560
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the town and its terraces"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gamole-konso",
+            "phase": "early"
+          },
+          "caption": "a town in a wall, and a second wall because the first got full",
+          "top_m": 36.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Konso_Cultural_Landscape (walled towns, terraces, meeting houses, generation poles and waka figures)",
+            "https://whc.unesco.org/document/152402 (the nomination: Gamole's three walls, up to 4 m high, and its public places)",
+            "https://whc.unesco.org/en/list/1333",
+            "Overture Maps buildings (ODbL 1.0; the outlines)",
+            "Builder's estimates: the year; the walls' exact lines; which houses came first"
+          ]
+        },
+        {
+          "from": 1800,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gamole-konso",
+            "phase": "now"
+          },
+          "caption": "one tree trunk on the pole for every eighteen years. You can count how old it is",
+          "top_m": 46.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Konso_Cultural_Landscape (walled towns, terraces, meeting houses, generation poles and waka figures)",
+            "https://whc.unesco.org/document/152402 (the nomination: Gamole's three walls, up to 4 m high, and its public places)",
+            "https://whc.unesco.org/en/list/1333",
+            "Overture Maps buildings (ODbL 1.0; the outlines)",
+            "Builder's estimates: the year; the walls' exact lines; the meeting houses' places; the terraces"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "melka-kunture",
+      "outside_city": true,
+      "rank": 1632,
+      "group": "melka-kunture",
+      "name": "Melka Kunture",
+      "category": "museums & galleries",
+      "anchor": [
+        8.7038,
+        38.5985
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          64,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 2035.5,
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          8.7038,
+          38.5985
+        ],
+        "rect": [
+          72,
+          70
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the museum park"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1965,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "melka-kunture",
+            "phase": "dig"
+          },
+          "caption": "they dig with tiny brushes. A hippo died here, and somebody ate it",
+          "top_m": 7.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Melka_Kunture (found in 1963; digs from 1965; the museum of four round houses and the open floor of Gombore II)",
+            "https://whc.unesco.org/document/208439 (the nomination: the museum park)",
+            "https://whc.unesco.org/en/list/13",
+            "Builder's estimates: the digs' places and sizes; the tents"
+          ]
+        },
+        {
+          "from": 2007,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "melka-kunture",
+            "phase": "now"
+          },
+          "caption": "round houses full of very old stones. People kept coming back for a million years",
+          "top_m": 7.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Melka_Kunture (found in 1963; digs from 1965; the museum of four round houses and the open floor of Gombore II)",
+            "https://whc.unesco.org/document/208439 (the nomination: the museum park)",
+            "https://whc.unesco.org/en/list/13",
+            "Overture Maps buildings (ODbL 1.0; the outlines)",
+            "Builder's estimates: the houses' exact places and sizes; the roof over the dig"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hadar-lucy",
+      "outside_city": true,
+      "rank": 1633,
+      "group": "hadar-lucy",
+      "name": "Lucy's Hill, Hadar",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        11.15,
+        40.6
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          130,
+          116
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 564,
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          11.15,
+          40.6
+        ],
+        "rect": [
+          150,
+          140
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the bare hill"
+        ]
+      },
+      "stages": [
+        {
+          "from": -23974,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hadar-lucy",
+            "phase": "bare"
+          },
+          "caption": "stripes of old lake. There's a small elbow in there somewhere",
+          "top_m": 20.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hadar,_Ethiopia (Lucy, found on 24 November 1974)",
+            "https://www.efossils.org/site/hadar (the layers of clay, sand and ash)",
+            "https://whc.unesco.org/en/list/10",
+            "Copernicus GLO-30 digital elevation model, ESA: the ground round it",
+            "Builder's estimates: the hill, one like many here; its bands"
+          ]
+        },
+        {
+          "from": 1974,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hadar-lucy",
+            "phase": "dig"
+          },
+          "caption": "they found her and played one song all night. So she's called Lucy",
+          "top_m": 20.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hadar,_Ethiopia (Lucy, found on 24 November 1974)",
+            "https://www.efossils.org/site/hadar (the layers of clay, sand and ash)",
+            "https://whc.unesco.org/en/list/10",
+            "Builder's estimates: the hill; the exact place; the camp"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hadar-lucy",
+            "phase": "now"
+          },
+          "caption": "only a stone to say where. Lucy lives in a museum now",
+          "top_m": 20.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hadar,_Ethiopia (Lucy, found on 24 November 1974)",
+            "https://www.efossils.org/site/hadar (the layers of clay, sand and ash)",
+            "https://whc.unesco.org/en/list/10",
+            "Builder's estimates: the year; the hill; the marker"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "omo-kibish",
+      "outside_city": true,
+      "rank": 1634,
+      "group": "omo-kibish",
+      "name": "Kibish Cliffs, Lower Omo",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        5.3128,
+        35.9394
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          140,
+          114
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 430.5,
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          5.3128,
+          35.9394
+        ],
+        "rect": [
+          156,
+          140
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the bare hill"
+        ]
+      },
+      "stages": [
+        {
+          "from": -23974,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "omo-kibish",
+            "phase": "bare"
+          },
+          "caption": "a hill in stripes, like a cake. Something is buried in the bottom layer",
+          "top_m": 25.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Omo_remains (found from 1967 at Kibish; about 233,000 years old)",
+            "https://iugs-geoheritage.org/?p=10716 (the place and the banded layers)",
+            "https://whc.unesco.org/en/list/17",
+            "Copernicus GLO-30 digital elevation model, ESA: the ground round it",
+            "Builder's estimates: the hill, one like many here; its bands"
+          ]
+        },
+        {
+          "from": 1967,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "omo-kibish",
+            "phase": "dig"
+          },
+          "caption": "two skulls. The very oldest people, and one had a chin",
+          "top_m": 25.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Omo_remains (found from 1967 at Kibish; about 233,000 years old)",
+            "https://iugs-geoheritage.org/?p=10716 (the place and the banded layers)",
+            "https://whc.unesco.org/en/list/17",
+            "Builder's estimates: the hill; the exact place; the camp"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "omo-kibish",
+            "phase": "now"
+          },
+          "caption": "nobody here now. The rain digs a little more every year",
+          "top_m": 25.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Omo_remains (found from 1967 at Kibish; about 233,000 years old)",
+            "https://iugs-geoheritage.org/?p=10716 (the place and the banded layers)",
+            "https://whc.unesco.org/en/list/17",
+            "Builder's estimates: the year; the hill; the heap of stones"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cinema-impero",
+      "outside_city": true,
+      "rank": 1635,
+      "group": "cinema-impero",
+      "name": "Cinema Impero, Asmara",
+      "category": "performance & entertainment",
+      "anchor": [
+        15.33684,
+        38.94023
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          22,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 2343.5,
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1937,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cinema-impero",
+            "phase": "built"
+          },
+          "caption": "forty-five round lights. Moths have been coming here for years",
+          "top_m": 17.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cinema_Impero (1937, by Mario Messina; 45 round lights; its name in upright letters)",
+            "https://whc.unesco.org/en/list/1550",
+            "Overture Maps buildings (ODbL 1.0; the outlines)",
+            "Builder's estimates: which outline is the cinema; every height; the hall behind"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jinbar-falls",
+      "outside_city": true,
+      "rank": 1636,
+      "group": "jinbar-falls",
+      "name": "Jinbar Falls, Simien",
+      "category": "Natural wonders",
+      "anchor": [
+        13.2455,
+        38.07384
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          196,
+          190
+        ],
+        "clear_m": [
+          180,
+          174
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 2768,
+        "shoulder_m": 3,
+        "walled": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          13.2455,
+          38.07384
+        ],
+        "rect": [
+          200,
+          210
+        ],
+        "yaw_deg": 180,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the cliff"
+        ]
+      },
+      "stages": [
+        {
+          "from": -23974,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jinbar-falls",
+            "phase": "now"
+          },
+          "caption": "the river falls so far that some of it never gets there",
+          "top_m": 221.0,
+          "sources": [
+            "https://www.wondermondo.com/jinbar-falls/ (more than 500 m, in several drops)",
+            "https://en.wikipedia.org/wiki/Jin_Bahir_Falls",
+            "https://whc.unesco.org/en/list/9",
+            "Copernicus GLO-30 digital elevation model, ESA: the ground round it",
+            "Builder's estimates: the ledges' heights and depths; these are the first 215 m of more than 500; the place, some 750 m north of the real one"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fincha-habera",
+      "outside_city": true,
+      "rank": 1637,
+      "group": "fincha-habera",
+      "name": "Fincha Habera Shelter",
+      "category": "Natural wonders",
+      "anchor": [
+        7.0144,
+        39.7241
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          70,
+          54
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 3507,
+        "shoulder_m": 40
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          7.0144,
+          39.7241
+        ],
+        "rect": [
+          84,
+          70
+        ],
+        "yaw_deg": 270,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the shelter and the ground before it"
+        ]
+      },
+      "stages": [
+        {
+          "from": -23974,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fincha-habera",
+            "phase": "now"
+          },
+          "caption": "people had supper here when there was ice next door. Mole rat, again",
+          "top_m": 11.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fincha_Habera,_Ethiopia (lived in between 47,000 and 31,000 years ago, at 3,469 m; giant mole rats, roasted)",
+            "https://whc.unesco.org/en/list/111",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Copernicus GLO-30 digital elevation model, ESA: the ground round it",
+            "Builder's estimates: the exact place; the shelter's shape and size; which way it looks"
+          ]
+        }
+      ]
     }
   ]
 }

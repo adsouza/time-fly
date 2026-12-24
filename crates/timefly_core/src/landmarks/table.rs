@@ -103,6 +103,7 @@ use std::sync::LazyLock;
 /// the Caucasus: 1594–1605.
 /// West Africa's earth builders: 1606–1616.
 /// West Africa's coast and rivers: 1617–1627.
+/// Ethiopia and the Horn: 1628–1637.
 pub const MAX_RANK: u32 = 2100;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

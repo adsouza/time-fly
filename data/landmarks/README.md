@@ -1312,3 +1312,11 @@ Kinteh are too narrow for the region's mesh, so each model brings its own island
 stands on the ground as the region draws it: its ground kind is `fixed`, and the model holds the drawn heights under it
 (a `Lie`). Cidade Velha, Sukur and the ridges of Diy-Gid-Biy have boxes in
 [`fine_relief.bin`](../terrain/fine_relief.bin).
+
+**Ethiopia and the Horn (ranks 1628 to 1637)** is the thirty-eighth group: the stelae of Aksum, Tiya and Tuto Fela, the
+Konso town of Gamole, Melka Kunture, the hills of Hadar and Kibish, Asmara's Cinema Impero, the Jinbar Falls and the
+shelter of Fincha Habera. The models are in
+[`world/persia/later/horn/`](../../crates/timefly_landmarks/src/world/persia/later/horn/mod.rs). Gamole stands on the
+ground as the region draws it: its ground kind is `fixed`, and the model holds the drawn heights under it (a `Lie`).
+The edge of the Simien Mountains has a box in [`fine_relief.bin`](../terrain/fine_relief.bin), and the model carves the
+upper 215 m of the falls. Hadar and Kibish bring their own hill, because the region draws both places flat.
