@@ -7,6 +7,7 @@ use timefly_core::cell_map::CellMap;
 use timefly_core::deep_time::YearCe;
 use timefly_core::lookup::examined;
 use timefly_core::region::frame::FrameBasis;
+use timefly_core::settlement::architecture::Design;
 use timefly_core::settlement::city::survey::{MappedBlocks, SurveyGround};
 use timefly_core::settlement::layout::{FORM_MOUND, FORM_PALISADE, FORM_SPHERE, OrientedRect};
 use timefly_core::settlement::{Building, Layout, Site, SiteCarry, SiteOrigin, Style, europe};
@@ -107,19 +108,23 @@ impl StreetFrontages {
 
     /// A narrow, low measured house may take the rowhouse finish if a
     /// street identifies its front. Only permute axes and reverse direction,
-    /// preserving all four measured lot corners and the reported height.
+    /// preserving all four measured lot corners and the reported height. The design is the
+    /// neighbourhood's own ([`rowhouse_at`](timefly_core::settlement::architecture::rowhouse_at)).
     pub fn brownstone(
         &self,
         mut lot: OrientedRect,
         height: f32,
         basis: &FrameBasis,
         year: YearCe,
-    ) -> Option<OrientedRect> {
+    ) -> Option<(OrientedRect, Design)> {
         use timefly_core::{
             geo::{geo_to_latlon, render_to_geo},
-            settlement::{architecture::brownstone_share, sites::seed_unit_at},
+            settlement::{
+                architecture::{brownstone_share, rowhouse_at},
+                sites::seed_unit_at,
+            },
         };
-        if self.streets.is_empty() || !(9.0..=15.5).contains(&height) {
+        if self.streets.is_empty() {
             return None;
         }
         if lot.half[0] > lot.half[1] {
@@ -127,11 +132,17 @@ impl StreetFrontages {
             lot.yaw += FRAC_PI_2;
         }
         let [width, depth] = lot.half;
-        if !(2.4..=3.95).contains(&width) || !(6.0..=11.5).contains(&depth) {
-            return None;
-        }
         let p = DVec2::from(lot.centre);
         let (lat, lon) = geo_to_latlon(render_to_geo(basis.local_to_dir(p.x, p.y)));
+        let design = rowhouse_at(lat);
+        // Baltimore's are smaller: some of two storeys, on lots of thirteen feet.
+        let (heights, widths, depths) = match design {
+            Design::MarbleRowhouse => (5.8..=14.0, 1.9..=3.6, 4.5..=11.5),
+            _ => (9.0..=15.5, 2.4..=3.95, 6.0..=11.5),
+        };
+        if !heights.contains(&height) || !widths.contains(&width) || !depths.contains(&depth) {
+            return None;
+        }
         let share = brownstone_share(lat, lon, year);
         if share == 0. {
             return None;
@@ -159,7 +170,7 @@ impl StreetFrontages {
         if sign < 0. {
             lot.yaw += std::f64::consts::PI;
         }
-        Some(lot)
+        Some((lot, design))
     }
 
     /// A corner can have two eligible frontages. Pick the nearest one with room for
@@ -1142,7 +1153,8 @@ mod tests {
         let style = |roads: &StreetFrontages, h, year| roads.brownstone(lot, h, &basis, year);
         assert!(style(&streets, 12., YearCe(2026.)).is_none());
         streets.insert(1, DVec2::new(-15., -50.), DVec2::new(-15., 50.), 4.);
-        let f = style(&streets, 12., YearCe(2026.)).unwrap();
+        let (f, design) = style(&streets, 12., YearCe(2026.)).unwrap();
+        assert_eq!(design, Design::Brownstone);
         assert_eq!(f.half, [3., 8.]);
         assert!(f.yaw.sin() < -0.99);
         assert!(f.corners().iter().all(|&[x, z]| lot.contains(x, z, 0.001)));

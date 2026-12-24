@@ -393,8 +393,9 @@ fn no_city_is_one_building_repeated() {
     /// The most of a district's houses, and of its distant blocks, built one way.
     const HOUSES: f64 = 0.72;
     const BLOCKS: f64 = 0.8;
-    // New York's and Albany's brownstone rows were built alike, and each takes its own stone.
-    let alike_by_design = super::architecture::Design::Brownstone.name();
+    // Rowhouses were built alike, and each takes its own stone or brick.
+    use super::architecture::Design;
+    let alike_by_design = [Design::Brownstone, Design::MarbleRowhouse].map(Design::name);
     let mut alike: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let mut read = 0;
     for stop in StopCatalog::shipped().stops() {
@@ -468,7 +469,7 @@ fn no_city_is_one_building_repeated() {
                     ("blocks", &laid.masses, BLOCKS),
                 ] {
                     let (one, share) = commonest(seen);
-                    if share > most && !one.starts_with(alike_by_design) {
+                    if share > most && !alike_by_design.iter().any(|d| one.starts_with(d)) {
                         alike
                             .entry(format!("{family} in {style:?}, {what}: {one}"))
                             .or_default()

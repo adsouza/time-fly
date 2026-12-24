@@ -291,6 +291,7 @@ impl Site<'_> {
 mod amsterdam;
 mod atlanta;
 mod austin;
+mod baltimore;
 mod barcelona;
 mod berlin;
 mod boston;
@@ -383,6 +384,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
 fn build_more(s: &mut Site, city: &str, name: &str) -> Option<()> {
     match city {
         "istanbul" => istanbul::build(s, name),
+        "baltimore" => baltimore::build(s, name),
         _ => None,
     }
 }

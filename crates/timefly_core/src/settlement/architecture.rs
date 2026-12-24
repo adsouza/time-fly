@@ -113,6 +113,7 @@ designs!(
     MansardHouse,
     TileHouse,
     ParishChurch,
+    MarbleRowhouse,
 );
 
 impl Design {
@@ -125,6 +126,11 @@ impl Design {
         Self::ALL
             .get(usize::from(form.0.checked_sub(Self::FIRST)?))
             .copied()
+    }
+    /// Whether this design is a house of a row whose steps come down to the street
+    /// ([`brownstone_share`]).
+    pub fn is_rowhouse(self) -> bool {
+        matches!(self, Self::Brownstone | Self::MarbleRowhouse)
     }
     /// Whether this design is a standing civic or religious landmark (never thinned out or
     /// replaced by a street-block box).
@@ -785,8 +791,10 @@ fn modern_town_civic(site: &Site, age: YearsBp, out: &mut Layout) {
 /// Neighbourhood centres (degrees), radius (km), first era and peak share.
 /// See NYC LPC's Rowhouse Manual and historic district maps, Boston's South
 /// End, Albany's Center Square and the Spruce Street houses in Philadelphia.
+/// Baltimore's rows ([`rowhouse_at`]) are of brick, dated by style after Baltimore
+/// magazine's history of the rowhome and Baltimore Heritage's anatomy of one.
 pub fn brownstone_share(lat: f64, lon: f64, year: YearCe) -> f64 {
-    if year < 1840. || !(39.8..43.).contains(&lat) || !(-76.0..-70.9).contains(&lon) {
+    if year < 1840. || !(39.2..43.).contains(&lat) || !(-76.7..-70.9).contains(&lon) {
         return 0.;
     }
     let east = 111.2 * lat.to_radians().cos();
@@ -824,6 +832,21 @@ pub fn brownstone_share(lat: f64, lon: f64, year: YearCe) -> f64 {
         (42.653, -73.764, 1.05, 1850., 0.68), // Center Square
         (42.726, -73.690, 0.85, 1860., 0.46),
         (39.948, -75.174, 1.10, 1860., 0.35), // Rittenhouse
+        // Baltimore. Fells Point and Federal Hill are older than the first era here.
+        (39.283, -76.593, 0.95, 1840., 0.75), // Fells Point
+        (39.279, -76.612, 0.85, 1840., 0.80), // Federal Hill
+        (39.298, -76.616, 0.80, 1850., 0.62), // Mount Vernon
+        (39.287, -76.642, 0.95, 1850., 0.82), // Union Square
+        (39.299, -76.639, 1.00, 1850., 0.80), // Franklin, Harlem and Lafayette Squares
+        (39.307, -76.626, 0.90, 1860., 0.80), // Bolton Hill
+        (39.281, -76.634, 0.80, 1860., 0.74), // Pigtown
+        (39.282, -76.576, 0.95, 1860., 0.86), // Canton
+        (39.271, -76.592, 0.75, 1860., 0.72), // Locust Point
+        (39.290, -76.583, 1.00, 1870., 0.88), // Butchers Hill and Patterson Park
+        (39.299, -76.591, 1.10, 1880., 0.84), // north of Patterson Park
+        (39.315, -76.633, 0.80, 1880., 0.68), // Reservoir Hill
+        (39.286, -76.566, 1.00, 1890., 0.86), // Highlandtown
+        (39.325, -76.616, 1.10, 1890., 0.55), // Charles Village
     ] {
         let distance = ((lat - y) * 111.2).hypot((lon - x) * east);
         if year >= start && distance < radius {
@@ -832,6 +855,17 @@ pub fn brownstone_share(lat: f64, lon: f64, year: YearCe) -> f64 {
         }
     }
     share
+}
+
+/// Which rowhouse the neighbourhoods of [`brownstone_share`] built at `lat`: Baltimore's
+/// stand at the pavement's edge in red brick, over a few steps of white marble. The cities
+/// north of it set theirs behind high stoops.
+pub fn rowhouse_at(lat: f64) -> Design {
+    if lat < 39.6 {
+        Design::MarbleRowhouse
+    } else {
+        Design::Brownstone
+    }
 }
 
 #[cfg(test)]

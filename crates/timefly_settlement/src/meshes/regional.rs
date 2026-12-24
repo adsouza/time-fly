@@ -661,7 +661,7 @@ pub fn mesh(design: Design) -> Mesh {
     use Design::*;
     let mut b = Builder::default();
     match design {
-        Brownstone => return super::brownstone(false),
+        Brownstone | MarbleRowhouse => return super::brownstone(design, false),
         TerraceHouse | ParapetHouse | GableHouse | JettyHouse | MansardHouse | TileHouse
         | ParishChurch => return super::town_house(design, false),
         StripMall | School | Chapel | FuelStation | Mausoleum | ParkHouse | Helipad | Hospital

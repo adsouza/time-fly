@@ -2765,3 +2765,29 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The paintings are about 8,000 years older than the oldest date that the game knows.
 * The figures are nearer together than the real ones. A gap over the fallen rocks lets the fly in, though the real cave was shut fast.
+
+### Fort McHenry, Baltimore (rank 2040)
+
+* 1835 stands for "the 1830s", when the barracks got a second storey. The heights of the walls, roofs and flagpole are guesses.
+* The shore battery of 1814 isn't modelled. The garrison flag stays up through the 1814 stage, though it flew only on fair days.
+
+### USS Constellation, Baltimore (rank 2041)
+
+* The masts' heights, the hall on the pier and the gangways are guesses. The gun deck is closed to the fly.
+* The ship lay at another berth from 1955 to 1968, which isn't modelled.
+
+### National Aquarium, Baltimore (rank 2042)
+
+* The halls' heights are guesses. The dolphins' hall on the next pier and the cutter Taney aren't modelled.
+* The submarine Torsk came in 1972, before the aquarium, but shows only with it. The lightship's year here, 1988, is a guess.
+
+### Domino Sugars Refinery, Baltimore (rank 2043)
+
+* Every height but the count of storeys is a guess, and today's sheds and silos stand in for those of 1922.
+
+### Baltimore's towers and halls (ranks 2044–2051)
+
+* Heights between the published sizes are guesses, and so are the windows.
+* The medicine works at the foot of the Bromo-Seltzer Tower isn't modelled. The bottle doesn't turn or shine.
+* The Washington Monument has its iron fence of 1838 from the start.
+* Seven Foot Knoll Light isn't shown at its first place, at the mouth of the Patapsco.

@@ -7,7 +7,7 @@
 //! the water.
 mod carrier;
 mod decks;
-mod hulls;
+pub(super) mod hulls;
 mod pier;
 #[cfg(test)]
 mod tests;

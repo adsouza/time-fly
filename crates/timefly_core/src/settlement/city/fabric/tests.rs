@@ -963,6 +963,11 @@ fn brownstones_follow_neighbourhoods_and_construction_eras() {
         (42.342, -71.074),
         (42.653, -73.764),
         (39.948, -75.174),
+        // Baltimore: Fells Point, Bolton Hill, Canton and Highlandtown.
+        (39.283, -76.593),
+        (39.307, -76.626),
+        (39.282, -76.576),
+        (39.286, -76.566),
     ] {
         assert!(brownstone_share(lat, lon, YearCe(2026.)) >= 0.3);
         assert_eq!(brownstone_share(lat, lon, YearCe(1830.)), 0.);
@@ -2006,6 +2011,21 @@ fn places_of_worship_keep_their_faiths_size() {
         );
         assert!(hi - lo > 0.6 * spread, "{design:?}: {lo} to {hi}");
         println!("{design:?}: {whole} of {built} at full size");
+    }
+}
+
+/// Baltimore's rows stand on marble steps, New York's and Philadelphia's on brownstone stoops.
+#[test]
+fn baltimore_has_a_rowhouse_of_its_own() {
+    use crate::settlement::architecture::{Design, brownstone_share, rowhouse_at};
+    assert_eq!(rowhouse_at(39.283), Design::MarbleRowhouse);
+    for lat in [39.948, 40.667, 42.342] {
+        assert_eq!(rowhouse_at(lat), Design::Brownstone);
+    }
+    assert!(Design::MarbleRowhouse.is_rowhouse() && Design::Brownstone.is_rowhouse());
+    // Washington and Annapolis have no rows here.
+    for (lat, lon) in [(38.913, -77.032), (38.978, -76.489)] {
+        assert_eq!(brownstone_share(lat, lon, YearCe(2026.)), 0.);
     }
 }
 

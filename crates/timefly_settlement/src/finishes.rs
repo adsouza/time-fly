@@ -75,7 +75,7 @@ impl Finish {
             Banco | SahelHouse | Pueblo | WindTower | RoofBadgir | EarthLodge | Mound => {
                 Self::Earth
             }
-            Brownstone | StripMall => Self::Brownstone,
+            Brownstone | MarbleRowhouse | StripMall => Self::Brownstone,
             School => Self::FactoryBrick,
             Chapel | WardHospital => Self::Brick,
             FireStation => Self::CivicBrick,

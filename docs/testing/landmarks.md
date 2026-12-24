@@ -734,3 +734,15 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1686 | Slag Heaps of Loos-en-Gohelle, 50.444416, 2.780379 | In 1900 a frame with wheels and two chimneys. In 1929 a taller steel frame. In 1974 two dark hills and a concrete tower. From 1991 the hills are twice as high as the tower, with small trees. |
 | 1687 | La Couvertoirade, 43.912348, 3.317049 | From 1200 a tall plain castle and a few houses. From 1450 a wall with round towers and two square gates that the fly can go through. From 1900 the castle is lower. |
 | 1688 | Chauvet Cave, 44.388113, 4.416073 | At 21,975 BCE a cave in a cliff with lions, rhinos and horses in black. Later stops have big rocks before the mouth, with a gap over them. From 2026 a steel walk inside. |
+| 2040 | Fort McHenry, 39.2632, -76.5799 | From 1820 a brick star with five points and a very big flag. From 1857 two-storey barracks and guns outside the walls by the water. From 1900 a few of them are much bigger. |
+| 2041 | USS Constellation, 39.28557, -76.61105 | From 1974 a black and white ship with three masts by a pier, with two rows of gun ports. Today one row. |
+| 2042 | National Aquarium, 39.285225, -76.608302 | From 1991 a glass pyramid on a pale hall, a grey submarine and a red ship with CHESAPEAKE on its side. Today a second, square glass hall. |
+| 2043 | Domino Sugars Refinery, 39.274641, -76.595220 | From 1929 a row of big brick buildings on the south shore. From 1974 the red sign on the roof. |
+| 2044 | B&O Railroad Roundhouse, 39.285406, -76.632582 | From 1900 a round brick hall with a slate roof in two steps. |
+| 2045 | Phoenix Shot Tower, 39.290729, -76.605474 | From 1857 a round brick tower that narrows toward a top like a castle's. |
+| 2046 | Bromo-Seltzer Tower, 39.287667, -76.620623 | In 1929 a blue bottle on a clock tower. From 1950 no bottle; the clocks spell BROMO SELTZER. |
+| 2047 | World Trade Center Baltimore, 39.286031, -76.609659 | From 1991 a tower with five equal sides at the edge of the water. |
+| 2048 | Seven Foot Knoll Light, 39.283582, -76.605351 | From 1991 a round red house on iron legs at the end of a pier. |
+| 2049 | Baltimore City Hall, 39.290879, -76.610694 | From 1900 a pale building with grey roofs and a tall dome with gold ribs. |
+| 2050 | Washington Monument, Baltimore, 39.297523, -76.615655 | From 1857 a white column with a man on top, in the middle of a crossing. |
+| 2051 | Baltimore Basilica, 39.294414, -76.616112 | In 1857 a grey church with a low dome and two onion towers. From 1900 a porch of columns. |

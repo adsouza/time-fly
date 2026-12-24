@@ -11,11 +11,11 @@ pub(super) const DECK: Colour = [104, 110, 113];
 
 /// A cut across a hull: where along the ship, and the height and half-width of its side from the
 /// keel to the deck.
-pub(super) struct Station<const N: usize>(pub f32, pub [[f32; 2]; N]);
+pub(in crate::world) struct Station<const N: usize>(pub f32, pub [[f32; 2]; N]);
 
 /// A hull through `stations`, from its stern to its bow (`+x`) about the line `z`, each band
 /// between two of its lines in one of `paint`, under a deck of its own.
-pub(super) fn hull<const N: usize>(
+pub(in crate::world) fn hull<const N: usize>(
     s: &mut Site,
     z: f32,
     stations: &[Station<N>],
