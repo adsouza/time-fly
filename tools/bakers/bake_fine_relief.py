@@ -123,6 +123,12 @@ BOXES = [
               [(38.62, -110.15), (38.19, -109.89)])),
     # Mount Olympus: the ring of peaks round Mytikas, the Kazania cirque and the Mavrolongos gorge.
     ("mount-olympus", "Mount Olympus", 40.02, 22.24, 40.16, 22.48, None),
+    # The bowl La Paz lies in, under the edge of the plateau El Alto stands on: down the
+    # Choqueyapu from above the city to Mallasa and the Valley of the Moon, and the Achocalla
+    # basin beside it.
+    ("la-paz-rim", "La Paz", -16.76, -68.30, -16.34, -67.92,
+     _lane(5000, 7000, [(-16.42, -68.145), (-16.50, -68.133), (-16.54, -68.08), (-16.60, -68.06)],
+              [(-16.575, -68.155), (-16.60, -68.06)])),
 ]
 
 
