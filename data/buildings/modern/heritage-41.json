@@ -1,0 +1,122 @@
+[
+  {
+    "id": "chartres",
+    "center": [
+      48.447865,
+      1.487927
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "chartres-cathedral"
+    ]
+  },
+  {
+    "id": "reims",
+    "center": [
+      49.253802,
+      4.033878
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "reims-cathedral"
+    ]
+  },
+  {
+    "id": "amiens",
+    "center": [
+      49.894581,
+      2.302113
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "amiens-cathedral"
+    ]
+  },
+  {
+    "id": "bourges",
+    "center": [
+      47.082172,
+      2.39923
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "bourges-cathedral"
+    ]
+  },
+  {
+    "id": "strasbourg",
+    "center": [
+      48.581856,
+      7.750979
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "strasbourg-cathedral"
+    ]
+  },
+  {
+    "id": "vezelay",
+    "center": [
+      47.466385,
+      3.748536
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "vezelay-basilica"
+    ]
+  },
+  {
+    "id": "fontenay",
+    "center": [
+      47.640174,
+      4.389235
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "fontenay-abbey"
+    ]
+  },
+  {
+    "id": "saint-savin",
+    "center": [
+      46.56479,
+      0.866003
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "saint-savin-abbey"
+    ]
+  },
+  {
+    "id": "conques",
+    "center": [
+      44.599214,
+      2.398071
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "conques-sainte-foy"
+    ]
+  },
+  {
+    "id": "albi",
+    "center": [
+      43.928472,
+      2.142562
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "albi-cathedral"
+    ]
+  }
+]
