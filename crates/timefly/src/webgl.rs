@@ -3,7 +3,9 @@
 use std::ops::Range;
 
 use bevy::camera::visibility::{RenderLayers, VisibilityRange, VisibilitySystems};
+use bevy::mesh::VertexAttributeValues;
 use bevy::prelude::*;
+use bevy::render::mesh::RenderMesh;
 use bevy::render::render_asset::{ExtractedAssets, prepare_assets};
 use bevy::render::render_resource::{TextureDimension, TextureViewDimension};
 use bevy::render::texture::GpuImage;
@@ -23,9 +25,12 @@ impl Plugin for WebGlPlugin {
         if let Some(render_app) = app.get_sub_app_mut(RenderApp) {
             render_app.add_systems(
                 Render,
-                tell_arrays_from_cubes
-                    .in_set(RenderSystems::PrepareAssets)
-                    .before(prepare_assets::<GpuImage>),
+                (
+                    tell_arrays_from_cubes
+                        .in_set(RenderSystems::PrepareAssets)
+                        .before(prepare_assets::<GpuImage>),
+                    share_metadata.before(RenderSystems::PrepareAssets),
+                ),
             );
         }
     }
@@ -61,6 +66,30 @@ fn pad_array(image: &mut Image) {
     size.depth_or_array_layers += 1;
     if let Some(data) = &mut image.data {
         data.extend_from_within(..data.len() / layers as usize);
+    }
+}
+
+fn share_metadata(mut meshes: ResMut<ExtractedAssets<RenderMesh>>) {
+    for (_, mesh) in &mut meshes.extracted {
+        drop_metadata(mesh);
+    }
+}
+
+/// Takes the bounds off a mesh on its way to the GPU, so it shares Bevy's fallback metadata.
+///
+/// Bevy keeps a mesh's bounds on the GPU to unpack compressed vertices. WebGL2 has no storage
+/// buffers to pack those in, so each mesh gets a buffer of its own, and Bevy makes three bind
+/// groups for every such buffer in every frame, drawn or not: half the globe's frame on a slow
+/// processor (2026-12-24). The shaders read them for compressed vertices alone. The main world's
+/// mesh keeps its bounds for culling, and Bevy works out the centre it sorts by from the positions.
+fn drop_metadata(mesh: &mut Mesh) {
+    let packed = mesh.final_uv_ranges.iter().any(Option::is_some)
+        || !matches!(
+            mesh.try_attribute(Mesh::ATTRIBUTE_POSITION),
+            Ok(VertexAttributeValues::Float32x3(_))
+        );
+    if !packed {
+        mesh.final_aabb = None;
     }
 }
 
@@ -158,6 +187,28 @@ mod tests {
         assert_eq!(padded(cube), 6);
         let array = seen_as(image([4, 2], 1), TextureViewDimension::D2Array);
         assert_eq!(padded(array), 2);
+    }
+
+    #[test]
+    fn only_a_compressed_mesh_keeps_metadata_of_its_own() {
+        use bevy::camera::primitives::MeshAabb;
+
+        let mut kept = Mesh::from(Cuboid::new(1.0, 2.0, 3.0));
+        kept.translate_by(Vec3::new(4.0, 5.0, 6.0));
+        let mut packed = kept.clone();
+
+        let mut sent = kept.take_gpu_data().unwrap();
+        assert!(sent.final_aabb.is_some());
+        drop_metadata(&mut sent);
+        assert!(sent.final_aabb.is_none());
+        // What culls the mesh, and what sorts it, stay as they were.
+        assert!(kept.final_aabb.is_some());
+        assert_eq!(sent.get_aabb().unwrap(), kept.get_aabb().unwrap());
+
+        packed.compress_positions().unwrap();
+        assert!(packed.final_aabb.is_some());
+        drop_metadata(&mut packed);
+        assert!(packed.final_aabb.is_some());
     }
 
     #[test]
