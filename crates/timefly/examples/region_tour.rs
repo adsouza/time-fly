@@ -2958,11 +2958,11 @@ fn keep_beside(
     let near = chosen.unwrap_or(held);
     let away = |at: &DVec3| at.distance_squared(near);
     let found = seen.min_by(|(_, _, a), (_, _, b)| away(a).total_cmp(&away(b)));
-    let Some((turned, beam_m, at)) = found else {
-        // From afar only its mark shows: the nymph stays where it can see that.
-        if afar && met.0.is_some() {
-            return;
-        }
+    // From afar only its mark shows: the nymph stays where it can see that.
+    let there = chosen.filter(|_| afar && met.0.is_some());
+    let found = (found.map(|(turned, beam_m, at)| (turned.right(), beam_m, at)))
+        .or(there.map(|at| (Dir3::X, 0.0, at)));
+    let Some((right, beam_m, at)) = found else {
         // One that was here comes back while the nymph waits for it.
         let aloft = under.depth_m < 0.0;
         if let Some(at) = *chosen
@@ -3005,7 +3005,7 @@ fn keep_beside(
     let ahead = if afar {
         DVec3::X
     } else {
-        (turned.right().as_dvec3().with_y(0.0)).normalize_or(DVec3::X)
+        (right.as_dvec3().with_y(0.0)).normalize_or(DVec3::X)
     };
     let flank = DVec3::new(-ahead.z, 0.0, ahead.x);
     let to = at + flank * (beam_m + 0.94 * beside.away_m) + ahead * 0.34 * beside.away_m;
