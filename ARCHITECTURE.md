@@ -1098,9 +1098,10 @@ The same code builds for both targets. The main differences are:
   textures to a pipeline (the ground, the globe and the scatter use all of them, so a new one
   there needs a place), one sampler to a texture, one shadow cascade and one sun, no sample masks
   or depth prepass, and levels of detail that change at once, not in a crossfade (`webgl`). Where
-  WebGL2 runs without a graphics card, as in the Pages check, the driver builds a shader's machine
-  code at its first draw, so `warmup` makes the region's pipelines there but draws nothing with
-  them.
+  WebGL2 runs without a graphics card, the driver builds a shader's machine code at its first
+  draw, so `warmup` makes the region's pipelines there but draws nothing with them. So the Pages
+  check runs the WebGPU build to a globe, but the WebGL2 one only until it has built the globe's
+  scene.
 - **Survey streaming.** The game uses local indexes to choose packs by location and date.
   For WebGPU, `lib.rs` registers three Bevy asset sources. `modern://`, `osm://` and `ohm://`
   resolve to the corresponding [pinned commits](data/README.md#survey-storage) on
