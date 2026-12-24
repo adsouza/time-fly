@@ -503,16 +503,17 @@ const MARK_STRENGTH: f32 = 0.85;
 const CANAL_WATER: vec3<f32> = vec3<f32>(0.035, 0.050, 0.045);
 // A lagoon city's canals (the section's first slot, cells.z 1), which run into the lagoon's own
 // turquoise water: the colour of its real water (`water_tint`) as deep as a dug canal, since the
-// two meet. It is lit as water too (`Paint.water`).
+// two meet.
 const LAGOON_WATER: vec3<f32> = vec3<f32>(0.054, 0.355, 0.336);
 // Water painted wider than a canal is a lake's (Cairo's Birkat al-Azbakiyya), turning from the one
 // to the other over these half-widths (m).
 const POND_WATER: vec3<f32> = vec3<f32>(0.060, 0.085, 0.085);
 const POND_HALF_M: vec2<f32> = vec2<f32>(48.0, 58.0);
-// The sky in painted water, as the rivers' own surface shows it: little from overhead, most of it
-// at a low angle. A canal's houses hide half of a lake's share.
+// The sky that painted water shows from overhead. A canal's houses hide half of a lake's share.
+// What it shows at a low angle comes with its light (`Paint.water`): painted on, the sun warmed it
+// to the paving's own colour, and a canal faded out 80 m off (Suzhou, 2026-12-24).
 const PAINTED_SKY: vec3<f32> = vec3<f32>(0.42, 0.44, 0.48);
-const PAINTED_SKY_LEAST: f32 = 0.15;
+const PAINTED_SKY_SHARE: f32 = 0.15;
 const CANAL_SKY_SHARE: f32 = 0.5;
 // The least half-width (m) of a painted canal that the water dug under a bridge stands for.
 const DUG_CANAL_HALF_M: f32 = 12.0;
@@ -2514,7 +2515,7 @@ struct Paint {
     // grass, moss (of the second), as NATURAL_*'s order.
     natural_a: vec3<f32>,
     natural_b: vec3<f32>,
-    // The share of still water lit as the real water is: a lagoon city's canals.
+    // The share of still water lit as the real water is: the painted canals and lakes.
     water: f32,
     // A river bank's rise per metre along x and z.
     bank_climb: vec2<f32>,
@@ -3020,18 +3021,15 @@ fn paint(
     var still_water = 0.0;
     if marks.y + marks.z > 0.0 {
         c = mix(c, CANAL_QUAY, marks.z);
+        still_water = marks.y * (1.0 - snow);
         if terrain_patch(MARK_SLOT).cells.z != 0u {
             c = mix(c, LAGOON_WATER, marks.y);
-            still_water = marks.y * (1.0 - snow);
         } else {
-            // The water's sheen drifts on the scale of a few metres, darker under the far bank.
+            // The water's sheen drifts on the scale of a few metres.
             let sheen = 0.88 + 0.24 * brush(xz, 9.0, 0xca7a1u);
-            let aside = distance(params.camera.xz, xz - origin_local(params)) / max(camera_distance, 1.0);
-            let facing = sqrt(max(1.0 - aside * aside, 0.0));
-            let open_sky = mix(PAINTED_SKY_LEAST, 1.0, (1.0 - facing) * (1.0 - facing));
-            let sky = open_sky * mix(CANAL_SKY_SHARE, 1.0, ground_mark.pond);
-            let water = mix(mix(CANAL_WATER, POND_WATER, ground_mark.pond) * sheen, PAINTED_SKY, sky);
-            c = mix(c, water, marks.y);
+            let sky = PAINTED_SKY_SHARE * mix(CANAL_SKY_SHARE, 1.0, ground_mark.pond);
+            let water = mix(CANAL_WATER, POND_WATER, ground_mark.pond) * sheen;
+            c = mix(c, mix(water, PAINTED_SKY, sky), marks.y);
         }
     }
     var p: Paint;
