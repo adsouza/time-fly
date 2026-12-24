@@ -15,6 +15,12 @@
 //! course in the table. A line longer than [`MAX_SINUOSITY`] times the great circle between the
 //! points is refused: that is a course looping back past itself, not one valley.
 //!
+//! **Pulled anchors.** The pass pulls an anchor off its course where that runs far from the node
+//! ([`super::params::TODAY_RIVER_ANCHOR_MAX_SPACINGS`]). Such a point lies on each course within
+//! [`PULLED_M`], at its nearest segment ([`CourseLines::between_within`]). The Niger's below Jebba
+//! Dam lay 531 m off, on no course, and the river ran down the corridor beside the dam's canyon
+//! (2026-12-24).
+//!
 //! **The era's courses.** The lines are the courses the pass burns at the region's age
 //! ([`era_courses`]): today's, each with the era's detour, then the era's whole past courses
 //! (2026-12-04: the old Ravi by Harappa and the Hakra by Ganweriwala, on no line of today's,
@@ -34,13 +40,16 @@ use crate::region::frame::EARTH_RADIUS_M;
 /// A point this close (m) to a course's polyline lies on it: anchors are computed on it, so
 /// only rounding separates them.
 pub const ON_LINE_M: f64 = 5.0;
+/// How far (m) off its course the pass pulls an anchor, at most: up to 2.1 km at present.
+pub const PULLED_M: f64 = 2_200.0;
 /// The longest course line accepted, as a multiple of the great circle between its ends.
 pub const MAX_SINUOSITY: f64 = 3.0;
 /// The bins' side (degrees of latitude and longitude).
 const BIN_DEG: f64 = 0.25;
 /// How far (degrees) a segment's bins reach past its ends' box: a great circle bows poleward
-/// of the box between its ends, by about 0.002° over the table's longest segment (80 km).
-const BIN_MARGIN_DEG: f64 = 0.01;
+/// of the box between its ends, by about 0.002° over the table's longest segment (80 km), and a
+/// point may lie [`PULLED_M`] off it. (Longitudes are divided by the latitude's cosine.)
+const BIN_MARGIN_DEG: f64 = 0.022;
 
 /// Today's courses as unit directions, binned by segment for lookups near a point.
 pub struct CourseLines {
@@ -111,8 +120,10 @@ impl CourseLines {
                     vec![[la.min(lb), la.max(lb), oa.min(ob), oa.max(ob)]]
                 };
                 for [lat0, lat1, lon0, lon1] in boxes {
-                    let (i0, j0) = bin_of(lat0 - BIN_MARGIN_DEG, lon0 - BIN_MARGIN_DEG);
-                    let (i1, j1) = bin_of(lat1 + BIN_MARGIN_DEG, lon1 + BIN_MARGIN_DEG);
+                    let across =
+                        BIN_MARGIN_DEG / lat0.abs().max(lat1.abs()).to_radians().cos().max(0.05);
+                    let (i0, j0) = bin_of(lat0 - BIN_MARGIN_DEG, lon0 - across);
+                    let (i1, j1) = bin_of(lat1 + BIN_MARGIN_DEG, lon1 + across);
                     for i in i0..=i1 {
                         for j in j0..=j1 {
                             bins.entry((i, j)).or_default().push((r as u32, s as u32));
@@ -153,25 +164,34 @@ impl CourseLines {
         }
     }
 
-    /// Every place `p` lies on a course, ascending by course and segment.
-    fn on_lines(&self, p: DVec3) -> Vec<OnLine> {
+    /// Every place `p` lies on a course, ascending by course and segment: within [`ON_LINE_M`], or
+    /// else at the nearest segment of each course within `reach_m`.
+    fn on_lines(&self, p: DVec3, reach_m: f64) -> Vec<OnLine> {
         let (lat, lon) =
             crate::geo::geo_to_latlon(crate::geo::render_to_geo(crate::geo::RenderDir(p)));
-        let cands = self.binned(lat, lon);
-        let tol = ON_LINE_M / EARTH_RADIUS_M;
-        let mut out: Vec<OnLine> = cands
+        let mut near: Vec<(f64, OnLine)> = self
+            .binned(lat, lon)
             .iter()
             .filter_map(|&(course, seg)| {
                 let line = &self.lines[course as usize];
                 let (a, b) = (line[seg as usize], line[seg as usize + 1]);
                 let (f, along) = foot_on_arc(p, a, b);
-                (f.angle_between(p) <= tol).then_some(OnLine {
+                let off_m = f.angle_between(p) * EARTH_RADIUS_M;
+                let on = OnLine {
                     course,
                     seg,
                     along_m: along * EARTH_RADIUS_M,
-                })
+                };
+                (off_m <= reach_m.max(ON_LINE_M)).then_some((off_m, on))
             })
             .collect();
+        if near.iter().any(|n| n.0 <= ON_LINE_M) {
+            near.retain(|n| n.0 <= ON_LINE_M);
+        } else {
+            near.sort_by(|m, n| m.1.course.cmp(&n.1.course).then(m.0.total_cmp(&n.0)));
+            near.dedup_by_key(|n| n.1.course);
+        }
+        let mut out: Vec<OnLine> = near.into_iter().map(|n| n.1).collect();
         out.sort_by_key(|o| (o.course, o.seg));
         out.dedup_by_key(|o| (o.course, o.seg));
         out
@@ -181,11 +201,16 @@ impl CourseLines {
     /// between, `b`. `None` where they share no course, `b` is not downstream of `a`, or the
     /// line winds too far.
     pub fn between(&self, a: DVec3, b: DVec3) -> Option<Vec<DVec3>> {
+        self.between_within(a, b, [ON_LINE_M; 2])
+    }
+
+    /// [`between`](Self::between), where `a` and `b` lie up to `reach_m` off their course.
+    pub fn between_within(&self, a: DVec3, b: DVec3, reach_m: [f64; 2]) -> Option<Vec<DVec3>> {
         let chord_m = a.angle_between(b) * EARTH_RADIUS_M;
         if chord_m < 1.0 {
             return None;
         }
-        let (on_a, on_b) = (self.on_lines(a), self.on_lines(b));
+        let (on_a, on_b) = (self.on_lines(a, reach_m[0]), self.on_lines(b, reach_m[1]));
         let mut best: Option<(f64, u32, Vec<DVec3>)> = None;
         for x in &on_a {
             for y in on_b.iter().filter(|y| y.course == x.course) {
@@ -319,6 +344,28 @@ mod tests {
                 .map(|l| l.len()),
             Some(2)
         );
+    }
+
+    /// An anchor the pass pulled off its course still finds it, from its own point.
+    #[test]
+    fn a_point_pulled_off_its_course_keeps_the_courses_line() {
+        // Two courses 0.03° apart.
+        let near = [(0.0, 0.0), (0.0, 0.1), (0.05, 0.1), (0.05, 0.2)];
+        let lines = CourseLines::new(&[river(&near), river(&[(0.08, 0.0), (0.08, 0.3)])]);
+        let (a, b) = (dir(0.0, 0.02), dir(0.05, 0.18));
+        // 1.1 km south of the start, and 1.6 km north of the end.
+        let (pulled_a, pulled_b) = (dir(-0.01, 0.02), dir(0.0645, 0.18));
+        let bend = [dir(0.0, 0.1), dir(0.05, 0.1)];
+        let pulled = |from, to| lines.between_within(from, to, [PULLED_M; 2]);
+        for (from, to) in [(a, b), (pulled_a, b), (a, pulled_b), (pulled_a, pulled_b)] {
+            let line = pulled(from, to).expect("a line");
+            assert_eq!(line, [from, bend[0], bend[1], to]);
+        }
+        assert!(lines.between(a, pulled_b).is_none(), "not pulled: on none");
+        // Further off than the pass pulls an anchor.
+        assert!(pulled(a, dir(-0.03, 0.18)).is_none());
+        // A point on one course is not on the other as well.
+        assert!(pulled(b, dir(0.08, 0.25)).is_none());
     }
 
     #[test]

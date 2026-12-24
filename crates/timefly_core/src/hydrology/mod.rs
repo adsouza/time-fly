@@ -286,6 +286,20 @@ impl EraHydrology {
             .map(|k| bevy_math::DVec3::from_array(self.anchors[k].1))
     }
 
+    /// How far (m) off its course the anchor `at` of `node` may lie: up to
+    /// [`PULLED_M`](course_lines::PULLED_M) where the pass pulled it toward the node, to the most
+    /// it may lie from there.
+    pub fn anchor_off_course_m(&self, node: u32, at: bevy_math::DVec3) -> f64 {
+        let reach_m = params::TODAY_RIVER_ANCHOR_MAX_SPACINGS * self.lattice.mean_spacing_m();
+        let from_node_m =
+            self.lattice.dir(node).0.angle_between(at) * crate::region::frame::EARTH_RADIUS_M;
+        if from_node_m > reach_m - 1.0 {
+            course_lines::PULLED_M
+        } else {
+            course_lines::ON_LINE_M
+        }
+    }
+
     fn lake_node(&self, node: u32) -> Option<&LakeNode> {
         self.lake_nodes
             .binary_search_by_key(&node, |n| n.node)
