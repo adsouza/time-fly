@@ -1488,10 +1488,18 @@ impl TileJob {
             ));
         }
         let laid = regional_layout(&site, age);
-        if StreetFit::eligible(&site, &self.survey.streets)
+        let year = age.date();
+        if StreetFit::eligible(&site, &self.survey.streets, year)
             && let Some(carry) = SiteCarry::new(basis, &site)
         {
-            Stage::Frontages(Box::new(StreetFit::new(site, laid, carry)))
+            Stage::Frontages(Box::new(StreetFit::new(
+                site,
+                laid,
+                carry,
+                &self.survey.streets,
+                basis,
+                year,
+            )))
         } else {
             Stage::Fit(site, WaterFit::new(&site, laid))
         }

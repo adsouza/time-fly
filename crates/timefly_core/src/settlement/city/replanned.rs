@@ -1,0 +1,113 @@
+//! When a city's streets came to follow today's map. A past stop from
+//! [`TODAYS_STREETS_FROM_CE`] lays today's mapped streets on the ground its cities had built by
+//! then (Tony, 2026-12-23: "use the same street layout as the present but without the area that
+//! wasn't built up back then"). Streets seldom move once a district is built: a fire or a siege
+//! mostly left the plots, and so the streets, where they were. The towns in [`REPLANNED`] are the
+//! exceptions: razed or cut through on a new plan, they keep made-up streets until it was built.
+
+use crate::deep_time::YearCe;
+
+/// The first year whose cities take today's streets at all.
+pub const TODAYS_STREETS_FROM_CE: f64 = 1800.0;
+
+/// The year from which a stop takes today's motorways' feeders and service lanes and its long
+/// bridges too, and a satellite outline says what was built.
+pub const CAR_STREETS_FROM_CE: f64 = 1960.0;
+
+/// Ground laid out on a new plan: its middle (degrees north and east), its radius (km), and the
+/// year by which today's streets stood there.
+struct Replanned {
+    at: [f64; 2],
+    km: f64,
+    from: f64,
+}
+
+const fn replanned(lat: f64, lon: f64, km: f64, from: f64) -> Replanned {
+    Replanned {
+        at: [lat, lon],
+        km,
+        from,
+    }
+}
+
+const REPLANNED: [Replanned; 32] = [
+    // Rebuilt by decree in peacetime.
+    replanned(51.5140, -0.1180, 0.35, 1905.0), // London: Aldwych and Kingsway.
+    replanned(48.8566, 2.3522, 5.0, 1870.0),   // Paris: Haussmann's boulevards, 1853-1870.
+    replanned(50.8480, 4.3500, 0.8, 1872.0),   // Brussels: the Senne covered, 1867-1871.
+    replanned(37.9780, 23.7270, 1.5, 1840.0),  // Athens: the plan of 1833.
+    replanned(37.0740, 22.4300, 1.5, 1840.0),  // Sparta: refounded 1834.
+    replanned(44.4270, 26.1000, 1.2, 1989.0),  // Bucharest: the Civic Centre, 1984-1989.
+    replanned(39.0300, 125.7530, 4.0, 1960.0), // Pyongyang: bombed flat, rebuilt 1953-1960.
+    // Burned, shaken down or drowned, then laid out afresh.
+    replanned(53.5500, 9.9950, 0.7, 1846.0), // Hamburg: the fire of 1842.
+    replanned(40.6360, 22.9430, 0.9, 1925.0), // Thessaloniki: the fire of 1917.
+    replanned(38.4250, 27.1400, 1.0, 1935.0), // Izmir: the fire of 1922.
+    replanned(35.6950, 139.7850, 3.0, 1930.0), // Tokyo: the low city, after 1923's earthquake.
+    replanned(42.0000, 21.4300, 1.5, 1970.0), // Skopje: the earthquake of 1963.
+    replanned(41.3110, 69.2700, 2.5, 1973.0), // Tashkent: the earthquake of 1966.
+    replanned(39.6300, 118.1800, 4.0, 1986.0), // Tangshan: the earthquake of 1976.
+    replanned(12.1500, -86.2700, 2.5, 1980.0), // Managua: the earthquake of 1972.
+    // Destroyed in the Second World War.
+    replanned(52.5190, 13.4080, 1.3, 1969.0), // Berlin: the old town and Alexanderplatz.
+    replanned(51.9220, 4.4800, 1.2, 1955.0),  // Rotterdam.
+    replanned(52.2450, 20.9950, 2.2, 1958.0), // Warsaw: Muranow and the MDM.
+    replanned(51.0500, 13.7400, 1.2, 1969.0), // Dresden.
+    replanned(52.1300, 11.6350, 1.2, 1965.0), // Magdeburg.
+    replanned(50.8330, 12.9220, 0.9, 1969.0), // Chemnitz.
+    replanned(54.7100, 20.5100, 1.8, 1970.0), // Kaliningrad.
+    replanned(53.9000, 27.5600, 2.0, 1957.0), // Minsk.
+    replanned(48.7070, 44.5150, 2.5, 1957.0), // Volgograd.
+    replanned(49.4930, 0.1080, 1.2, 1957.0),  // Le Havre.
+    replanned(48.3880, -4.4880, 1.0, 1957.0), // Brest.
+    replanned(47.7480, -3.3660, 0.9, 1957.0), // Lorient.
+    replanned(50.3710, -4.1430, 0.9, 1957.0), // Plymouth.
+    replanned(52.4080, -1.5100, 0.6, 1957.0), // Coventry.
+    replanned(34.3950, 132.4550, 2.0, 1957.0), // Hiroshima.
+    replanned(35.1700, 136.9000, 2.5, 1957.0), // Nagoya.
+    replanned(47.9200, 106.9170, 3.0, 1960.0), // Ulaanbaatar: felt town to Soviet plan.
+];
+
+/// Whether the streets at `lat`, `lon` (degrees) lay in calendar `year` where today's do, where
+/// a city had built there by then.
+pub fn todays_plan(lat: f64, lon: f64, year: YearCe) -> bool {
+    const KM_PER_DEGREE: f64 = 111.2;
+    year >= TODAYS_STREETS_FROM_CE
+        && !REPLANNED.iter().any(|r| {
+            let north = (lat - r.at[0]) * KM_PER_DEGREE;
+            let east = (lon - r.at[1]) * KM_PER_DEGREE * lat.to_radians().cos();
+            year < r.from && north.hypot(east) < r.km
+        })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_rebuilt_centre_takes_todays_streets_only_once_rebuilt() {
+        let plan = |lat, lon, year| todays_plan(lat, lon, YearCe(year));
+        for year in [1820., 1857., 1900., 1974.] {
+            assert!(plan(19.4326, -99.1332, year), "Mexico City {year}");
+            assert!(plan(28.6562, 77.2410, year), "Delhi {year}");
+        }
+        assert!(!plan(19.4326, -99.1332, 1776.));
+        let paris = [1820., 1857., 1900.].map(|y| plan(48.8606, 2.3376, y));
+        assert_eq!(paris, [false, false, true]);
+        // Berlin's old town went; Kreuzberg's streets are the ones it was built with.
+        assert!(!plan(52.5190, 13.4080, 1929.) && plan(52.4990, 13.4180, 1929.));
+    }
+
+    #[test]
+    fn every_replanned_town_is_a_recorded_city() {
+        for r in &REPLANNED {
+            let near = crate::settlement::recorded::shipped_cities()
+                .iter()
+                .any(|c| {
+                    let here = crate::geo::latlon_to_geo(r.at[0], r.at[1]).0;
+                    c.centre.0.dot(here) > (12.0_f64 / 6371.0).cos()
+                });
+            assert!(near, "{:?}", r.at);
+        }
+    }
+}

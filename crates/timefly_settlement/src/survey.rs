@@ -2496,14 +2496,16 @@ mod tests {
     }
 
     #[test]
-    fn todays_streets_load_from_1960() {
+    fn todays_streets_load_from_1800() {
         use timefly_core::settlement::city::survey::nearby_modern_road_frames;
         let assets =
             std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../timefly/assets/modern-roads");
         let at = |year| nearby_modern_road_frames(37.392, 126.642, 0.01, year);
-        // Today's streets serve the stops from 1960 too, on the ground built by then.
-        assert_eq!(at(YearCe(1991.)), at(YearCe(2026.)));
-        assert!(at(YearCe(1950.)).is_empty());
+        // Today's streets serve the stops from 1800 too, on the ground built by then.
+        for year in [1820., 1950., 1991.] {
+            assert_eq!(at(YearCe(year)), at(YearCe(2026.)));
+        }
+        assert!(at(YearCe(1776.)).is_empty());
         let mut count = 0;
         for id in at(YearCe(2026.)) {
             let bytes = std::fs::read(assets.join(format!("{id}.rds"))).unwrap();
