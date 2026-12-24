@@ -2353,6 +2353,10 @@ pub async fn finalize_grid_sliced(
             &timefly_core::terrain::drawn::sounding,
         );
     }
+    let beds = timefly_core::landmarks::wrecks::beds(&grid.spec, |p| {
+        f64::from(timefly_core::terrain::blended_height_m(grid, p.x, p.y))
+    });
+    grid.inner.ground_features_mut().extend(beds);
     checkpoint.checkpoint().await;
     timefly_core::settlement::city::lay(grid, timefly_core::settlement::recorded::shipped_cities());
     timefly_core::works::clear_airport_grounds(grid);

@@ -1,6 +1,7 @@
 import bevy_pbr::render::mesh_functions::get_world_from_local;
 import bevy_pbr::render::mesh_view_bindings::view;
 import bevy_pbr::render::view_transformations::position_world_to_clip;
+import package::ship::draw_ship;
 import package::spade::draw_spade;
 
 // Scale, opacity, Earth radius, regional fog end. Negative scale selects landmarks.
@@ -19,7 +20,7 @@ struct Marker {
     @location(1) opacity: f32,
     // (dot_r, spike_len) in logical pixels. spike_len == 0 for ordinary dots and landmarks.
     // A landmark's dot_r is -1 where it is rock art, drawn as a blue square, and SPADE where it is
-    // a mine, drawn as a black spade.
+    // a mine, drawn as a black spade. SHIP marks a wreck, drawn as a tiny ship.
     @location(2) halo: vec2<f32>,
 }
 
@@ -28,6 +29,7 @@ struct Marker {
 const SQUARE_FADE: f32 = 3.5;
 const SQUARE_GROWTH: f32 = 25.0;
 const SPADE: f32 = -2.0;
+const SHIP: f32 = -3.0;
 // A spade's half height (logical pixels at 720 lines) from orbit and by the dive, where it is as
 // high as the one that stands over the region (SIZE_PX in landmarks/eyes.rs).
 const SPADE_PX: vec2<f32> = vec2<f32>(8.5, 11.0);
@@ -35,8 +37,9 @@ const SPADE_PX: vec2<f32> = vec2<f32>(8.5, 11.0);
 @vertex
 fn vertex(v: Vertex) -> Marker {
     let corners = array<vec2<f32>, 3>(vec2<f32>(-1.0, -1.0), vec2<f32>(3.0, -1.0), vec2<f32>(-1.0, 3.0));
-    // A spade's corners are numbered from 3.
-    let is_spade = v.glyph.x > 2.5;
+    // A spade's corners are numbered from 3, a ship's from 6.
+    let is_spade = v.glyph.x > 2.5 && v.glyph.x < 5.5;
+    let is_ship = v.glyph.x > 5.5;
     let corner = corners[u32(v.glyph.x) % 3u];
     var p = (get_world_from_local(v.instance) * vec4<f32>(v.centre, 1.0)).xyz;
     let eye = view.world_position;
@@ -75,12 +78,13 @@ fn vertex(v: Vertex) -> Marker {
             halo.x = -1.0;
             radius *= mix(0.22, 0.6, square_growth);
         }
-        if is_spade {
-            halo.x = SPADE;
+        if is_spade || is_ship {
+            halo.x = select(SPADE, SHIP, is_ship);
             let growth = clamp((-style.x - 3.0) * 0.25, 0.0, 1.0);
             radius = mix(SPADE_PX.x, SPADE_PX.y, growth) * min(viewport.x, viewport.y) / 720.0;
-            // It stands on the site on its tip.
-            centre.y += 2.0 * radius * clip.w / viewport.y;
+            // A spade stands on the site on its tip. A ship is as wide as a spade is high, and lies
+            // over its wreck.
+            centre.y += select(2.0 * radius * clip.w / viewport.y, 0.0, is_ship);
         } else if style.w == 0.0 {
             // Reserve a seven-pixel canvas for the growing asterisk. Keep its central
             // sample exactly on a pixel, including on high-DPI displays.
@@ -187,7 +191,13 @@ fn fragment(in: Marker) -> @location(0) vec4<f32> {
         let square = max(abs(p.x), abs(p.y));
         let edge_fw = fwidth(edge);
         let square_fw = fwidth(square);
-        if in.halo.x == SPADE {
+        // Between the marks, not at them: a value that is the same at all three corners need not
+        // come out of the interpolation exactly the same.
+        if in.halo.x < SHIP + 0.5 {
+            let s = draw_ship(in.corner, px);
+            return vec4<f32>(s.rgb, in.opacity * s.a);
+        }
+        if in.halo.x < SPADE + 0.5 {
             let s = draw_spade(in.corner, px);
             return vec4<f32>(s.rgb, in.opacity * s.a);
         }

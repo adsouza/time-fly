@@ -231,7 +231,8 @@ pub fn sweep_fly(
                             Obstacle::MovingBox { .. }
                             | Obstacle::OrientedBox { .. }
                             | Obstacle::Shell { .. }
-                            | Obstacle::Slab { .. } => BumpSurface::Wall,
+                            | Obstacle::Slab { .. }
+                            | Obstacle::Plate { .. } => BumpSurface::Wall,
                         },
                         normal: c.normal.as_vec3(),
                         speed_mps: into as f32,

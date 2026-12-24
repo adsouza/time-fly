@@ -1,9 +1,9 @@
 //! The purple eyes that beckon the fly into the buildings it may enter, each with its bouncing
 //! arrow (`landmark_eyes.wesl`): one entity a building of the region, where
 //! [`timefly_landmarks::beckon`] puts its eye. A mine has a black spade in place of the eye, and
-//! the canal ahead that the fly can dive into has a blue eye, its arrow pointing down. They
-//! stand in regions only: from the globe a city's own marker leads the way, or a spade among the
-//! landmarks' markers.
+//! the canal ahead that the fly can dive into has a blue eye, its arrow pointing down. A tiny ship
+//! floats over each famous wreck. They stand in regions only: from the globe a city's own marker
+//! leads the way, or a spade or a ship among the landmarks' markers.
 
 use std::collections::HashMap;
 
@@ -27,7 +27,10 @@ pub const EYE_SHADER: Handle<Shader> = uuid_handle!("e41f7a92-0c6b-4d35-8b1e-6a2
 /// `spade.wesl`, which the globe's markers draw with too.
 const SPADE_SHADER: Handle<Shader> = uuid_handle!("5b0f3c71-9a2e-4c86-b4d7-1e8a60c3f925");
 
-/// The eye's half width, or the spade's half height (logical pixels at 720 lines) from afar and near by.
+/// `ship.wesl`, likewise.
+const SHIP_SHADER: Handle<Shader> = uuid_handle!("0d6c2f8e-71ab-4e59-9c34-b2f7e5a1d680");
+
+/// The eye's half width, or the spade's half height or ship's half length (logical pixels at 720 lines) from afar and near by.
 const SIZE_PX: [f32; 2] = [11.0, 20.0];
 /// The distances (m) where it starts to grow, and where it has grown.
 const GROWS_M: [f32; 2] = [6_000.0, 400.0];
@@ -89,7 +92,12 @@ pub struct Beckons(pub HashMap<usize, Beckon>);
 #[derive(Resource, Default)]
 pub struct WaterBeckon(pub Option<Beckon>);
 
-/// The eye of the building at this place in the region's list, or [`CANAL`]'s.
+/// The ships over the region's famous wrecks.
+#[derive(Resource, Default)]
+pub struct WreckBeckons(pub Vec<Beckon>);
+
+/// The eye of the building at this place in the region's list, [`CANAL`]'s, or a
+/// wreck's ship, numbered down from it.
 #[derive(Component)]
 pub struct BeckoningEye(usize);
 
@@ -128,14 +136,19 @@ fn tag(b: &Beckon) -> MeshTag {
         Sign::Eye => 0,
         Sign::Spade => 1,
         Sign::Water => 2,
+        Sign::Wreck => 4,
     };
     MeshTag::new(byte(b.shows) | (byte(b.arrow) << 8) | (sign << 16))
 }
 
-/// Draws [`Beckons`] and [`WaterBeckon`]: an eye gliding to where each building's is, fading as the clouds close.
+/// Draws [`Beckons`], [`WreckBeckons`] and [`WaterBeckon`]: an eye gliding to where each building's is, fading as the clouds close.
 pub fn sync(
     mut commands: Commands,
-    (beckons, water): (Res<Beckons>, Option<Res<WaterBeckon>>),
+    (beckons, water, wrecks): (
+        Res<Beckons>,
+        Option<Res<WaterBeckon>>,
+        Option<Res<WreckBeckons>>,
+    ),
     (cloud, dive): (Option<Res<CloudDensity>>, Option<Res<DiveState>>),
     time: Res<Time<Virtual>>,
     mut assets: Local<EyeAssets>,
@@ -160,11 +173,13 @@ pub fn sync(
         HashMap::new()
     } else {
         let canal = water.and_then(|w| w.0).map(|b| (CANAL, b));
+        let wrecks = wrecks.iter().flat_map(|w| &w.0).enumerate();
         beckons
             .0
             .iter()
             .map(|(k, b)| (*k, *b))
             .chain(canal)
+            .chain(wrecks.map(|(k, b)| (CANAL - 1 - k, *b)))
             .collect()
     };
     for (entity, eye, mut anchor, mut shown) in &mut eyes {
@@ -192,16 +207,20 @@ pub fn sync(
     }
 }
 
-/// The spade's shape, for the shaders that import `package::spade`.
-pub fn add_spade_shader(app: &mut App) {
+/// The spade's and the ship's shapes, for the shaders that import `package::spade` and
+/// `package::ship`.
+pub fn add_shape_shaders(app: &mut App) {
     let spade = Shader::from_wesl(
         include_str!("../../assets/shaders/spade.wesl"),
         "embedded://timefly/spade.wesl",
     );
-    let _ = app
-        .world_mut()
-        .resource_mut::<Assets<Shader>>()
-        .insert(SPADE_SHADER.id(), spade);
+    let ship = Shader::from_wesl(
+        include_str!("../../assets/shaders/ship.wesl"),
+        "embedded://timefly/ship.wesl",
+    );
+    let mut shaders = app.world_mut().resource_mut::<Assets<Shader>>();
+    let _ = shaders.insert(SPADE_SHADER.id(), spade);
+    let _ = shaders.insert(SHIP_SHADER.id(), ship);
 }
 
 /// The shader and the material's render plugin.
@@ -209,7 +228,7 @@ pub fn register(app: &mut App) {
     if app.is_plugin_added::<MaterialPlugin<EyeMaterial>>() {
         return;
     }
-    add_spade_shader(app);
+    add_shape_shaders(app);
     let shader = Shader::from_wesl(
         include_str!("../../assets/shaders/landmark_eyes.wesl"),
         "embedded://timefly/landmark_eyes.wesl",
@@ -239,6 +258,8 @@ mod tests {
         assert_eq!(tag(&Beckon { sign, ..b }).value, tag(&b).value | (1 << 16));
         let sign = Sign::Water;
         assert_eq!(tag(&Beckon { sign, ..b }).value, tag(&b).value | (2 << 16));
+        let sign = Sign::Wreck;
+        assert_eq!(tag(&Beckon { sign, ..b }).value, tag(&b).value | (4 << 16));
     }
 
     #[test]

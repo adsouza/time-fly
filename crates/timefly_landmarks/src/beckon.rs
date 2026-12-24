@@ -104,6 +104,9 @@ pub enum Sign {
     /// A blue eye over an arrow that points down, for a canal the fly can dive into (Tony,
     /// 2026-12-23).
     Water,
+    /// A tiny ship under an arrow that points down, for a famous wreck on the bed (Tony,
+    /// 2026-12-24).
+    Wreck,
 }
 
 /// A building's eye this moment, or a mine's spade, in its model space.

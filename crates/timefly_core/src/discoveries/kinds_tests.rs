@@ -26,6 +26,8 @@ fn saved_ids_still_name_their_kinds() {
         ("warplane/mig21", "MiG-21"),
         ("nature/geyser", "Erupting geyser"),
         ("landmark/stonehenge", "Stonehenge"),
+        ("wreck/thistlegorm", "SS Thistlegorm"),
+        ("wreck/queenannesrevenge", "Queen Anne's Revenge"),
     ] {
         let find = Find::by_id(id).unwrap_or_else(|| panic!("{id} is gone"));
         assert_eq!(find.kind().name, name);
@@ -88,6 +90,9 @@ fn everything_the_game_draws_has_a_kind() {
     Find::cable_car(cable::Kind::Hyde);
     for vessel in &shipped_table().types {
         assert!(Find::boat(&vessel.id).is_some(), "{}", vessel.id);
+    }
+    for wreck in wrecks::shipped() {
+        Find::wreck(wreck.ship);
     }
     // A farm's llamas are the llamas of the Andes.
     let llama = Find::creature(Creature::Living(Animal::Llama));

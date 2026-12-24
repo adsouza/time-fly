@@ -20,6 +20,7 @@ pub mod surveyed_mound;
 pub mod table;
 pub mod types;
 pub mod waterways;
+pub mod wrecks;
 
 pub use table::{
     Entry, Footprint, Ground, GroundKind, Kind, Precinct, PrecinctGround, Stage, State, Table,

@@ -28,6 +28,8 @@ struct SubmergedLook {
     // What shines of itself (`Glow`): the light its lights always give, how much its combs split
     // the daylight, the light of their flash, and how clear its body is. All 0 for what doesn't.
     glow: vec4<f32>,
+    // x: the least light a surface shows where it faces the eye, in the same measure.
+    facing: vec4<f32>,
 }
 
 struct SubmergedVertexOutput {
@@ -259,8 +261,10 @@ fn fragment(
     let albedo = pbr_input.material.base_color.rgb;
     var color = apply_pbr_lighting(pbr_input);
     let net = mix(1.0, caustics(in.world_position.xyz, pbr_input.N), look.light.y);
+    let toward = abs(dot(normalize(pbr_input.N), pbr_input.V));
+    let least = max(look.light.x, look.facing.x * toward);
     color = vec4<f32>(
-        max(color.rgb * net, albedo * look.light.x * daylight_share()) + shine, color.a,
+        max(color.rgb * net, albedo * least * daylight_share()) + shine, color.a,
     );
     var out: FragmentOutput;
     out.color = main_pass_post_lighting_processing(pbr_input, color);

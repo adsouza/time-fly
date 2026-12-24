@@ -1,7 +1,7 @@
 //! The fringing reef south of Aqaba. The model stands on the sea: `+x` runs west, out from the
 //! beach, and `+z` north along it. Seen from the air the reef is a pale shelf with coral heads
 //! just breaking the surface, then a sharp blue edge. The *Cedar Pride* lies beyond it, too deep
-//! to see, under its buoy.
+//! to see, under its buoy (`timefly_core::landmarks::wrecks`).
 use super::*;
 
 const SHALLOW: Colour = [104, 176, 170];

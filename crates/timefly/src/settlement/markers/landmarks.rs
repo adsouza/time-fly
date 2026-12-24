@@ -6,7 +6,7 @@ use timefly_core::{
     deep_time::YearsBp,
     flight::altitudes::{CLOUD_TOP_KM, GLOBE_START_ALTITUDE_KM},
     geo::{EARTH_RADIUS_KM, geo_to_render, latlon_to_geo},
-    landmarks::{canals, lines, marks, standing_at, table},
+    landmarks::{canals, lines, marks, standing_at, table, wrecks},
     region::{REGION_SIZE_M, grid::RegionGrid},
     terrain::blended_surface_m,
 };
@@ -34,7 +34,7 @@ struct Site {
     size_m: f64,
     height_m: f64,
     /// A star for most. Rock art of any age has a small blue square, and a mine the fly may enter
-    /// a black spade (owner's request, 2026-12-22).
+    /// a black spade (owner's request, 2026-12-22). A famous wreck has a tiny ship.
     glyph: Glyph,
 }
 
@@ -158,11 +158,21 @@ fn sites(age: YearsBp, wall: Option<&lines::Sections>) -> Vec<Site> {
             });
         }
     }
-    // The few squares and spades come first: a busy neighbour's star must not hide one at altitude.
+    // The mines' and the wrecks' marks are the globe's only: over a region their own signs lead
+    // the way ([`crate::landmarks::eyes`]).
+    sites.extend(wrecks::lying(age).map(|(wreck, _)| Site {
+        rank: 0,
+        anchor: wreck.anchor,
+        size_m: wreck.length_m,
+        height_m: 0.,
+        glyph: Glyph::Ship,
+    }));
+    // The few squares, spades and ships come first: a busy neighbour's star must not hide one at altitude.
     let place = |glyph| match glyph {
         Glyph::Accent => 0,
         Glyph::Spade => 1,
-        Glyph::Plain => 2,
+        Glyph::Ship => 2,
+        Glyph::Plain => 3,
     };
     sites.sort_by_key(|s| (place(s.glyph), s.rank));
     sites
@@ -175,13 +185,13 @@ pub(super) fn globe(age: YearsBp, wall: Option<&lines::Sections>) -> GlobeDots {
     }))
 }
 
-/// The region's stars and squares. A mine has none here: its own spade stands over it at every
-/// height and leads to the way in ([`crate::landmarks::eyes`]).
+/// The region's stars and squares. A mine or a wreck has none here: its own spade or ship stands
+/// over it at every height and leads the way in ([`crate::landmarks::eyes`]).
 pub(super) fn regional(grid: &RegionGrid, wall: Option<&lines::Sections>) -> Vec<MarkerDot> {
     let basis = grid.spec.frame().basis();
     sites(grid.spec.snapshot, wall)
         .iter()
-        .filter(|site| site.glyph != Glyph::Spade)
+        .filter(|site| !matches!(site.glyph, Glyph::Spade | Glyph::Ship))
         .filter_map(|site| {
             let (x, z) = basis.dir_to_local(site.direction())?;
             (x.abs().max(z.abs()) <= REGION_SIZE_M * 0.5).then(|| MarkerDot {
@@ -316,6 +326,25 @@ mod tests {
         let field = |size| Field::dry(2, size, vec![250.; 4], vec![[0; 4]; 4]);
         let grid = RegionGrid {
             spec: RegionSpec::new(centre, YearsBp(0.), 1),
+            inner: field(REGION_SIZE_M),
+            apron: field(REGION_SIZE_M * 8.),
+            boulders: Vec::new(),
+        };
+        let near = |dot: &&MarkerDot| dot.centre.xz().length() < 100.;
+        assert_eq!(regional(&grid, None).iter().find(near), None);
+    }
+
+    #[test]
+    fn a_ship_marks_each_wreck_on_the_globe_while_it_lies_there() {
+        let ships = |year| {
+            let all = sites(YearsBp::of_year(year), None);
+            all.iter().filter(|s| s.glyph == Glyph::Ship).count()
+        };
+        assert_eq!([-3499, 1655, 1900, 2026].map(ships), [0, 5, 7, 9]);
+        let wreck = &wrecks::shipped()[9];
+        let field = |size| Field::dry(2, size, vec![-30.; 4], vec![[0; 4]; 4]);
+        let grid = RegionGrid {
+            spec: RegionSpec::new(wreck.direction(), YearsBp(0.), 1),
             inner: field(REGION_SIZE_M),
             apron: field(REGION_SIZE_M * 8.),
             boulders: Vec::new(),

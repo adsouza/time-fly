@@ -2168,6 +2168,15 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The height of the drop is a guess: no source gives it.
 * Which way it falls is an estimate from the slope.
 
+### Shipwrecks (`wrecks.json`)
+
+* The Uluburun ship, the Antikythera wreck and the Zenobia lie 0.5 to 1.5 km from their real places, where the map has water of about the right depth.
+* The Nanhai One's place isn't published, so it lies somewhere off Yangjiang. Its holds stood under a metre or more of mud, but are open here.
+* The bearing of most hulls is a guess. Those of the Yongala, the Thistlegorm, the President Coolidge and the Cedar Pride are from surveys or the slope they lie on.
+* When each wooden hull fell in is a guess, and so is all that shows of the Uluburun ship and the Antikythera wreck before they were dug.
+* The Thistlegorm's two locomotives lie nearer to her than they do in the Red Sea.
+* The Mary Rose's masts, which stood out of the water after she sank, are cut short.
+
 ### Aït Benhaddou (rank 1570)
 
 * The hill is part of the model and simpler than the real one.

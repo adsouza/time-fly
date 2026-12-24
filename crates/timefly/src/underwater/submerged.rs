@@ -31,6 +31,8 @@ pub struct SubmergedLook {
     pub flap: Vec4,
     /// What shines of itself ([`Glow`]); all 0 for what doesn't.
     pub glow: Vec4,
+    /// x: the least light a surface shows where it faces the eye.
+    pub facing: Vec4,
 }
 
 /// The waves along a body that swims like an eel, in its own measures. A vertex swings to the side
@@ -172,6 +174,7 @@ pub fn submerged_material(roughness: f32) -> SubmergedMaterial {
                 wave: Vec4::ZERO,
                 flap: Vec4::ZERO,
                 glow: Vec4::ZERO,
+                facing: Vec4::ZERO,
             },
         },
     }
