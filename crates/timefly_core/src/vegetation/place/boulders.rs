@@ -5,6 +5,7 @@
 //!   bilinearly from the ecology field (byte 2: the biome's rock exposure and the texel's slope,
 //!   Task 3), so scree slopes and outcrops get boulder fields and meadows few or none. Nothing on
 //!   more ice than [`MAX_ICE`](crate::vegetation::params::MAX_ICE) (the boulders' ground rule).
+//!   A rocky shore adds its own ([`shore_boulder_per_ha`]), so the sea's edge is strewn with them.
 //! - **Sizes.** 70% small (0.3–0.8 m radius), 25% mid-size (0.8–1.6 m) and 5% large (1.6–2.5 m)
 //!   ([`BOULDER_SMALL`], [`BOULDER_MID`], [`BOULDER_LARGE`]), the radius uniform in its class.
 //!   Small and large boulders stand alone: a cell keeps one where its keep value is below 75% of
@@ -45,6 +46,7 @@ use crate::region::frame::EARTH_RADIUS_M;
 use crate::region::grid::RegionGrid;
 use crate::region::grid::{ECOLOGY_CONTINENT, ECOLOGY_ROUGHNESS};
 use crate::region::noise::hash3;
+use crate::spatial::shore_ground;
 use crate::terrain::detail::{DETAIL_ROUGH_M, FINEST_QUAD_M, octave_weight};
 use crate::terrain::{LodSettings, blended_height_m, blended_surface_m, drawn_ground_m};
 use crate::vegetation::continent::Continent;
@@ -52,10 +54,12 @@ use crate::vegetation::kinds::{PlantKind, SizeClass};
 use crate::vegetation::lattice::{
     LatticeCell, TileRect, cell_at, cells_per_face, lattice_salt, seed_unit,
 };
-use crate::vegetation::mix::{boulder_per_ha, ground_factor};
+use crate::vegetation::mix::{
+    BOULDER_MOST_PER_HA, boulder_per_ha, ground_factor, shore_boulder_per_ha,
+};
 use crate::vegetation::params::{
     BOULDER_CELL_M, BOULDER_CLUSTER_SIZE, BOULDER_FIELD_EMBED, BOULDER_LARGE, BOULDER_MID,
-    BOULDER_PER_HA, BOULDER_SAG_M, BOULDER_SEAT_SHARE, BOULDER_SMALL,
+    BOULDER_SAG_M, BOULDER_SEAT_SHARE, BOULDER_SMALL,
 };
 
 use super::DRAWN_WATER_M;
@@ -192,7 +196,7 @@ pub fn rapids_near(field: &PlantField, tile: TileRect) -> Vec<RapidsRock> {
 }
 
 /// A boulder's expected count at local `(x, z)` for a cell of `area_m2`: [`boulder_per_ha`] of
-/// the roughness there, times the boulders' ground rule, over the cell's area. The rule reads
+/// the roughness there and the shore's own, times the boulders' ground rule, over the cell's area. The rule reads
 /// only the ice (boulders lie on any slope, at any height, in any biome), so the slope, height,
 /// snowline, riparian and biome it is given are placeholders.
 fn expected_at(field: &PlantField, x: f64, z: f64, area_m2: f64) -> f64 {
@@ -208,7 +212,13 @@ fn expected_at(field: &PlantField, x: f64, z: f64, area_m2: f64) -> f64 {
         0.0,
         BiomeClass::IceCap,
     );
-    f64::from(boulder_per_ha(roughness) * rule) * area_m2 / 1e4
+    let shore = shore_ground(grid, x, z).rock;
+    let shore = if shore > 0.0 {
+        shore_boulder_per_ha(shore, blended_height_m(grid, x, z))
+    } else {
+        0.0
+    };
+    f64::from((boulder_per_ha(roughness) + shore) * rule) * area_m2 / 1e4
 }
 
 /// Whether the cluster seeded at the cell with seed `seed` takes the cell `offset` from it
@@ -247,7 +257,7 @@ pub fn in_cluster(field: &PlantField, cell: &LatticeCell) -> bool {
     let face = CubeFace::ALL[usize::from(cell.face)];
     let spacing = 2.0 * EARTH_RADIUS_M / n as f64;
     let share = f64::from(BOULDER_MID.1) / mean_cluster();
-    let q_max = share * f64::from(BOULDER_PER_HA) * spacing * spacing / 1e4;
+    let q_max = share * f64::from(BOULDER_MOST_PER_HA) * spacing * spacing / 1e4;
     for dj in -1..=1i64 {
         for di in -1..=1i64 {
             let ij = [cell.ij[0] + di, cell.ij[1] + dj];
@@ -330,7 +340,7 @@ pub(crate) fn decide_boulder(
     let area = cell.area_m2(BOULDER_CELL_M);
     let alone = f64::from(BOULDER_SMALL.1 + BOULDER_LARGE.1);
     let member = in_cluster(field, cell);
-    let bound = alone * f64::from(BOULDER_PER_HA) * area / 1e4;
+    let bound = alone * f64::from(BOULDER_MOST_PER_HA) * area / 1e4;
     if !member && !exact_p && d.keep >= bound {
         d.p = bound;
         return d;

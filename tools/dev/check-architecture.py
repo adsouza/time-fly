@@ -105,7 +105,7 @@ CONTEXTS = {
     "maritime": SHARED | {"hydrology", "packed", "region", "spatial", "terrain", "work"},
     "ranges": {"deep_time", "table_read"},
     "settlement": SHARED | {"cell_map", "culture", "hydrology", "landmarks", "landuse", "maritime", "packed", "ranges", "region", "spatial", "table_read", "terrain", "work", "works"},
-    "vegetation": SHARED | {"cube", "flight", "hydrology", "landuse", "maritime", "packed", "ranges", "region", "settlement", "spatial", "table_read",
+    "vegetation": SHARED | {"cube", "flight", "hydrology", "landuse", "maritime", "packed", "ranges", "region", "settlement", "spatial",
                             "terrain", "voxel"},
     "voxel": SHARED | {"hydrology", "region", "settlement", "spatial", "terrain"},
 }

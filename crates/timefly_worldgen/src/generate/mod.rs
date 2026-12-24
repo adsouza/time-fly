@@ -94,7 +94,8 @@ pub use timefly_core::region::grid::{
     RegionSpec, SURFACE_RAISE_STEPS, SURFACE_SHORE, decode_snowline_raise, encode_snowline_raise,
     foam_sites,
 };
-use timefly_core::region::grid::{encode_continent_mangrove, local_of};
+use timefly_core::region::grid::{encode_continent_mangrove, encode_continent_shore, local_of};
+use timefly_core::region::shore::{self, ShoreLevels};
 
 /// What the globe's continuous detail (`globe.wesl`, `detail_m`) mirrors of the region's
 /// detail noise, so the relief seen from the globe is the relief a dive arrives in.
@@ -259,11 +260,14 @@ pub struct Texel {
     pub volcanic: timefly_core::region::volcano::VolcanicSurface,
     pub water_level_m: f32,
     pub river: [u16; 4],
-    /// The continent of its crust (ecology byte 1's low nibble). The other ecology bytes come
+    /// The continent of its crust (ecology byte 1's low bits). The other ecology bytes come
     /// from the post-pass, so they are no function of the point alone.
     pub continent: Continent,
     /// Its mangrove level (ecology byte 1's high nibble, [`mangroves::texel_level`]).
     pub mangrove: u8,
+    /// What the sea's shore is made of there ([`shore::texel_levels`]): on the coast, off the
+    /// mangroves (ecology byte 1's high nibble instead of theirs).
+    pub shore: Option<ShoreLevels>,
     /// Its forest bytes ([`forests::texel`]; [`forests::FOREST_NONE`] off the present-day map).
     pub forest: [u8; 4],
 }
@@ -1230,7 +1234,10 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
                 out.volcanic.push(t.volcanic);
                 out.ecology.push([
                     0,
-                    encode_continent_mangrove(t.continent as u8, t.mangrove),
+                    match t.shore {
+                        Some(levels) => encode_continent_shore(t.continent as u8, levels),
+                        None => encode_continent_mangrove(t.continent as u8, t.mangrove),
+                    },
                     0,
                     0,
                 ]);
@@ -1345,16 +1352,52 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
         let (carved, water) = self.sampler().texel(kind, era_dir);
         let key = self.field.lattice_key(carved.dir, carved.coarse.kind);
         let (mangrove, forest) = self.mapped_plants(&key, carved.h);
+        let surface = self.surface(carved.dir, carved.h, &carved.coarse, carved.sea);
+        let shore = (mangrove == 0)
+            .then(|| self.shore(kind, &key, &carved, surface))
+            .flatten();
         Texel {
             h: carved.h as f32,
             volcanic: carved.volcanic,
-            surface: self.surface(carved.dir, carved.h, &carved.coarse, carved.sea),
+            surface,
             water_level_m: water.level_m,
             river: water.river,
             continent: continent_of_key(&key),
             mangrove,
+            shore,
             forest,
         }
+    }
+
+    /// What the sea's shore is made of at a texel with surface bytes `surface`: on the coast,
+    /// where its ground could stand as a shore, once plants tell one shore from another (the bare
+    /// land before them is all rock and grit).
+    fn shore(
+        &self,
+        kind: FieldKind,
+        key: &LatticeKey,
+        carved: &Carved,
+        surface: [u8; 4],
+    ) -> Option<ShoreLevels> {
+        let [low, high] = shore::SHORE_GROUND_M;
+        if !carved.sea || !(low..high).contains(&carved.h) || self.era == VegetationEra::Barren {
+            return None;
+        }
+        let biome = BiomeClass::from_u8(surface[0])?;
+        let present = match *key {
+            LatticeKey::Geographic(present) => {
+                Some(geo_to_latlon(render_to_geo(RenderDir(present))))
+            }
+            _ => None,
+        };
+        let sampler = self.sampler();
+        Some(shore::texel_levels(
+            self.spec.snapshot,
+            present,
+            biome,
+            || sampler.relief_behind(kind, carved.dir),
+            carved.dir.0,
+        ))
     }
 
     /// A texel's mangrove level and forest bytes, read from the present-day maps where its
@@ -1590,6 +1633,20 @@ impl<F: CoarseField> Sampler<'_, F> {
             .corner_dirs(dir)
             .map(|d| lattice.elevation(self.field, d));
         (coarse, corners)
+    }
+
+    /// How high the coarse ground stands round a shore (m), [`shore::RELIEF_REACH_M`] away.
+    fn relief_behind(&self, kind: FieldKind, dir: RenderDir) -> f64 {
+        let lattice = &self.lattices[self.layers[kind.index()].lattice];
+        let (north, east) = RegionFrame { center: dir }.north_east();
+        let ways = [north, east, -north, -east];
+        shore::RELIEF_REACH_M
+            .iter()
+            .flat_map(|&d_m| ways.map(|way| (way, d_m / EARTH_RADIUS_M)))
+            .map(|(way, off)| {
+                lattice.elevation(self.field, RenderDir((dir.0 + way * off).normalize()))
+            })
+            .fold(0.0, f64::max)
     }
 
     fn corner_dirs(&self, dir: RenderDir) -> [RenderDir; 4] {

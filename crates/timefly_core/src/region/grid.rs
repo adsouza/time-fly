@@ -14,6 +14,7 @@ use half::f16;
 use crate::deep_time::YearsBp;
 use crate::geo::RenderDir;
 use crate::region::frame::RegionFrame;
+use crate::region::shore::{SHORE_STEPS, ShoreLevels};
 use crate::region::{APRON_RES, REGION_RES};
 
 /// Surface byte 3's top bit: the texel is in the shoreline band (Task 8 tints Barren-era shores
@@ -45,18 +46,34 @@ pub const ECOLOGY_RIPARIAN: usize = 0;
 pub const ECOLOGY_CONTINENT: usize = 1;
 pub const ECOLOGY_ROUGHNESS: usize = 2;
 pub const ECOLOGY_WATER_FADE: usize = 3;
-/// Ecology byte 1 holds two values: the continent (`Continent as u8`) in its low nibble and the
-/// mangrove level ([`crate::vegetation::mangroves`], 0..=15) in its high nibble. The terrain
-/// shader reads the mangroves from it (`terrain.wesl`'s `field_tints`).
-pub const ECOLOGY_CONTINENT_MASK: u8 = 0x0F;
+/// Ecology byte 1 holds the continent (`Continent as u8`) in its low three bits and one of two
+/// levels in its high nibble: the mangroves' ([`crate::vegetation::mangroves`], 0..=15), or,
+/// where [`ECOLOGY_SHORE`] is set, the sea shore's ground ([`super::shore`]: rock in the top two
+/// bits, shingle in the next two). No shore is both. The terrain shader reads them
+/// (`terrain.wesl`'s `ecology_tints` and `shore_shares`).
+pub const ECOLOGY_CONTINENT_MASK: u8 = 0x07;
+/// Ecology byte 1's bit for a texel whose high nibble is the shore's ground.
+pub const ECOLOGY_SHORE: u8 = 0x08;
 /// Where the mangrove level sits in ecology byte 1.
-pub const ECOLOGY_MANGROVE_SHIFT: u8 = 4;
+const ECOLOGY_MANGROVE_SHIFT: u8 = 4;
+/// Where the shore's shares of rock and of shingle sit in it.
+const ECOLOGY_ROCK_SHIFT: u8 = 6;
+const ECOLOGY_SHINGLE_SHIFT: u8 = 4;
 
 /// Ecology byte 1 of a texel with continent code `continent` and mangrove level `mangrove`
 /// (clamped to 15).
 pub fn encode_continent_mangrove(continent: u8, mangrove: u8) -> u8 {
     debug_assert!(continent <= ECOLOGY_CONTINENT_MASK, "continent {continent}");
     (continent & ECOLOGY_CONTINENT_MASK) | (mangrove.min(15) << ECOLOGY_MANGROVE_SHIFT)
+}
+
+/// Ecology byte 1 of a texel of the sea's shore with continent code `continent`.
+pub fn encode_continent_shore(continent: u8, shore: ShoreLevels) -> u8 {
+    debug_assert!(continent <= ECOLOGY_CONTINENT_MASK, "continent {continent}");
+    (continent & ECOLOGY_CONTINENT_MASK)
+        | ECOLOGY_SHORE
+        | (shore.rock.min(SHORE_STEPS) << ECOLOGY_ROCK_SHIFT)
+        | (shore.shingle.min(SHORE_STEPS) << ECOLOGY_SHINGLE_SHIFT)
 }
 
 /// The continent code ecology byte 1 holds.
@@ -66,7 +83,18 @@ pub fn ecology_continent(byte: u8) -> u8 {
 
 /// The share of the ground under mangroves (0..1) ecology byte 1 holds.
 pub fn ecology_mangrove(byte: u8) -> f32 {
+    if byte & ECOLOGY_SHORE != 0 {
+        return 0.0;
+    }
     f32::from(byte >> ECOLOGY_MANGROVE_SHIFT) / 15.0
+}
+
+/// The shore's ground ecology byte 1 holds, if it holds one.
+pub fn ecology_shore(byte: u8) -> Option<ShoreLevels> {
+    (byte & ECOLOGY_SHORE != 0).then_some(ShoreLevels {
+        rock: byte >> ECOLOGY_ROCK_SHIFT,
+        shingle: byte >> ECOLOGY_SHINGLE_SHIFT & SHORE_STEPS,
+    })
 }
 
 /// The land-use bytes' positions in a texel (M5 Task 9): each share as `round(share × 254)`,

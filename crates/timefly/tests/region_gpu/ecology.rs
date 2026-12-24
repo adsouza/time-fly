@@ -1,9 +1,11 @@
 use super::morph::rough_field;
 use super::white_water::wesl_fn;
 use super::*;
+use timefly_core::region::grid::ecology_shore;
+use timefly_core::region::shore::{SHORE_STEPS, ShoreLevels};
 
 // ---------------------------------------------------------------------------------------------
-// The ecology texture (M4 Task 3), as the terrain's fragment reads its two tints
+// The ecology texture (M4 Task 3), as the terrain's fragment reads its tints and the shore's ground
 
 const TERRAIN: &str = include_str!("../../assets/shaders/terrain.wesl");
 
@@ -11,7 +13,7 @@ const ECOLOGY_ENTRY: &str = r#"
 @group(0) @binding(0) var ecology: texture_2d<f32>;
 @group(0) @binding(1) var<storage, read> field: vec4<f32>;          // (size, spacing, res, 0)
 @group(0) @binding(2) var<storage, read> queries: array<vec4<f32>>;  // (local x, z, 0, 0)
-@group(0) @binding(3) var<storage, read_write> out: array<vec2<f32>>;
+@group(0) @binding(3) var<storage, read_write> out: array<array<f32, 5>>;
 
 @compute @workgroup_size(64)
 fn main(@builtin(global_invocation_id) id: vec3<u32>) {
@@ -19,14 +21,17 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
     if (n >= arrayLength(&queries)) {
         return;
     }
-    out[n] = field_tints(ecology, field, queries[n].xy);
+    let tints = field_tints(ecology, field, queries[n].xy);
+    let shore = field_shore_shares(ecology, field, queries[n].xy);
+    out[n] = array<f32, 5>(tints.x, tints.y, shore.x, shore.y, shore.z);
 }
 "#;
 
-/// `terrain.wesl`'s `field_tints`, cut from the shipped shader, reads the shell's `ecology_image`
-/// (`Rgba8Unorm`, `textureLoad`) as the Rust bilinear of the riparian weight (byte 0 / 255) and
-/// the mangrove share (`ecology_mangrove`) at random points over the field and past its edges
-/// (clamped like the surface codes).
+/// `terrain.wesl`'s `field_tints` and `field_shore_shares`, cut from the shipped shader, read the
+/// shell's `ecology_image` (`Rgba8Unorm`, `textureLoad`) as the Rust bilinear of the riparian
+/// weight (byte 0 / 255), the mangrove share (`ecology_mangrove`), and the shore's rock, shingle
+/// and presence (`ecology_shore`), at random points over the field and past its edges (clamped
+/// like the surface codes).
 #[test]
 #[ignore = "needs a GPU adapter; run with --ignored"]
 fn wesl_ecology_tints_match_rust() {
@@ -95,9 +100,11 @@ fn wesl_ecology_tints_match_rust() {
     );
     let view = texture.create_view(&Default::default());
     let src = format!(
-        "{}\n{}\n{ECOLOGY_ENTRY}",
+        "{}\n{}\n{}\n{}\n{ECOLOGY_ENTRY}",
         wesl_fn(TERRAIN, "ecology_tints"),
-        wesl_fn(TERRAIN, "field_tints")
+        wesl_fn(TERRAIN, "field_tints"),
+        wesl_fn(TERRAIN, "shore_shares"),
+        wesl_fn(TERRAIN, "field_shore_shares")
     );
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("ecology tints"),
@@ -121,7 +128,7 @@ fn wesl_ecology_tints_match_rust() {
         contents: bytemuck::cast_slice(&queries),
         usage: wgpu::BufferUsages::STORAGE,
     });
-    let bytes = (queries.len() * 8) as u64;
+    let bytes = (queries.len() * size_of::<[f32; 5]>()) as u64;
     let out_buf = device.create_buffer(&wgpu::BufferDescriptor {
         label: Some("out"),
         size: bytes,
@@ -171,7 +178,7 @@ fn wesl_ecology_tints_match_rust() {
     device
         .poll(wgpu::PollType::wait_indefinitely())
         .expect("poll");
-    let got: Vec<[f32; 2]> =
+    let got: Vec<[f32; 5]> =
         bytemuck::cast_slice(&read_buf.slice(..).get_mapped_range().expect("mapped range"))
             .to_vec();
     let mut worst = 0.0f32;
@@ -179,6 +186,9 @@ fn wesl_ecology_tints_match_rust() {
         let want = [
             rust(q[0], q[1], |e| f32::from(e[0]) / 255.0),
             rust(q[0], q[1], |e| ecology_mangrove(e[1])),
+            rust(q[0], q[1], |e| share(e, |s| s.rock)),
+            rust(q[0], q[1], |e| share(e, |s| s.shingle)),
+            rust(q[0], q[1], |e| share(e, |_| SHORE_STEPS)),
         ];
         for (g, want) in g.iter().zip(want) {
             worst = worst.max((g - want).abs());
@@ -191,4 +201,9 @@ fn wesl_ecology_tints_match_rust() {
         }
     }
     println!("{} ecology reads match, worst {worst:e}", queries.len());
+}
+
+/// The share of a shore's texel that `of` reads from its ecology bytes.
+fn share(e: [u8; 4], of: fn(ShoreLevels) -> u8) -> f32 {
+    ecology_shore(e[1]).map_or(0.0, |s| f32::from(of(s)) / f32::from(SHORE_STEPS))
 }

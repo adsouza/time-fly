@@ -1,4 +1,5 @@
-//! Small details on the lower sandy foreshore, visible only within eight metres.
+//! Small details on the lower foreshore, visible only within eight metres: shells and crabs on
+//! sand, patches of pebbles on shingle.
 use crate::render_origin::{RenderOrigin, RenderOriginSystems};
 use crate::scene::PlantView;
 use crate::scene::{TERRAIN_LAYER, shade_floor_emissive};
@@ -13,7 +14,7 @@ use timefly_core::{
     deep_time::YearsBp,
     region::grid::RegionGrid,
     terrain::{blended_water, drawn_ground_m},
-    vegetation::place::beach_sand,
+    vegetation::place::{beach_sand, beach_shingle},
 };
 use timefly_landmarks::geometry::{Builder, oval, taper};
 
@@ -24,6 +25,13 @@ pub(super) fn install(app: &mut App) {
             .before(TransformSystems::Propagate),
     );
 }
+/// The kinds of detail: a pale shell, a pink one, a crab and a patch of pebbles.
+const KINDS: usize = 4;
+const PEBBLES: usize = 3;
+/// The pebbles in a patch, and its half-width (m): a little over half a cell, so patches meet.
+const PEBBLE_COUNT: i32 = 110;
+const PEBBLE_REACH_M: f32 = 1.7;
+
 #[derive(Component)]
 struct Piece {
     kind: usize,
@@ -124,15 +132,45 @@ fn setup(
     }
     add(2, crab, Color::srgb_u8(189, 76, 42));
     add(2, eyes, Color::srgb_u8(28, 20, 16));
+    for (tone, color) in [
+        Color::srgb_u8(146, 139, 128),
+        Color::srgb_u8(104, 104, 106),
+        Color::srgb_u8(163, 128, 100),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        add(PEBBLES, pebbles(tone as i32), color);
+    }
+}
+
+/// One tone's share of a patch of pebbles: rounded, flattened stones 6 to 26 cm long, small ones
+/// the most, bedded shallowly enough to show over the ground's own unevenness.
+fn pebbles(tone: i32) -> Builder {
+    let mut b = Builder::default();
+    for i in (tone..PEBBLE_COUNT).step_by(3) {
+        let mut random = cell_random(IVec2::new(i, 0x5b1e));
+        let mut unit = || random() as f32;
+        let half = 0.03 + 0.1 * unit() * unit();
+        let at = |u: f32| (2.0 * u - 1.0) * PEBBLE_REACH_M;
+        let radii = Vec3::new(
+            half,
+            half * (0.45 + 0.25 * unit()),
+            half * (0.6 + 0.4 * unit()),
+        );
+        let centre = Vec3::new(at(unit()), radii.y * 0.6, at(unit()));
+        oval(&mut b, centre, radii);
+    }
+    b
 }
 
 #[derive(Default)]
 struct Patch {
     grid: Weak<RegionGrid>,
     cell: IVec2,
-    items: [Vec<(DVec3, Quat, f32)>; 3],
+    items: [Vec<(DVec3, Quat, f32)>; KINDS],
 }
-/// One detail on the sand: where it lies, how it is turned, and its size.
+/// One detail on the shore: where it lies, how it is turned, and its size.
 type Item = (DVec3, Quat, f32);
 
 impl Patch {
@@ -154,8 +192,8 @@ impl Patch {
 
 /// The details of the cells round `cell`: three whole cells beyond it cover the entire fade
 /// radius.
-fn items_round(v: &PlantView, cell: IVec2, age: YearsBp) -> [Vec<Item>; 3] {
-    let mut items: [Vec<Item>; 3] = Default::default();
+fn items_round(v: &PlantView, cell: IVec2, age: YearsBp) -> [Vec<Item>; KINDS] {
+    let mut items: [Vec<Item>; KINDS] = Default::default();
     for dz in -3..=3 {
         for dx in -3..=3 {
             if let Some((kind, item)) = item_in(v, cell + IVec2::new(dx, dz), age) {
@@ -166,29 +204,35 @@ fn items_round(v: &PlantView, cell: IVec2, age: YearsBp) -> [Vec<Item>; 3] {
     items
 }
 
-/// The detail in cell `c` (its kind and placing), if one lies on dry, level beach sand there.
+/// The detail in cell `c` (its kind and placing), if one lies on dry, level sand or on shingle
+/// there.
 fn item_in(v: &PlantView, c: IVec2, age: YearsBp) -> Option<(usize, Item)> {
     let mut random = cell_random(c);
     let x = (f64::from(c.x) + random()) * 3.;
     let z = (f64::from(c.y) + random()) * 3.;
-    if !beach_sand(&v.grid, x, z) {
+    let shingle = beach_shingle(&v.grid, x, z);
+    if !shingle && !beach_sand(&v.grid, x, z) {
         return None;
     }
     let ground = |x, z| drawn_ground_m(&v.grid, &v.settings, x, z, 0);
     let h = ground(x, z);
-    if h <= blended_water(&v.grid, x, z).level_m.max(0.) {
+    // Pebbles lie under the water's edge too.
+    if !shingle && h <= blended_water(&v.grid, x, z).level_m.max(0.) {
         return None;
     }
+    // A patch of pebbles lies along the beach, a shell on the ground under it.
+    let span = if shingle { 1.2 } else { 0.1 };
     let normal = Vec3::new(
-        ground(x - 0.1, z) - ground(x + 0.1, z),
-        0.2,
-        ground(x, z - 0.1) - ground(x, z + 0.1),
+        ground(x - span, z) - ground(x + span, z),
+        2.0 * span as f32,
+        ground(x, z - span) - ground(x, z + span),
     )
     .normalize();
     if normal.y < 0.97 {
         return None;
     }
-    let kind = kind_of(random(), age);
+    let roll = random();
+    let kind = if shingle { PEBBLES } else { kind_of(roll, age) };
     let rot = Quat::from_rotation_arc(Vec3::Y, normal)
         * Quat::from_rotation_y(random() as f32 * std::f32::consts::TAU);
     let size = 0.65 + random() as f32 * 0.55;
@@ -258,7 +302,7 @@ mod tests {
             .init_asset::<StandardMaterial>()
             .add_systems(Startup, setup);
         app.update();
-        let mut counts = [0; 3];
+        let mut counts = [0; KINDS];
         for (piece, vis) in app
             .world_mut()
             .query::<(&Piece, &Visibility)>()
@@ -267,8 +311,18 @@ mod tests {
             counts[piece.kind] += 1;
             assert_eq!(*vis, Visibility::Hidden);
         }
-        // Two shells and a crab; the crab's eyes are a second piece of its kind.
-        assert_eq!(counts, [49, 49, 98]);
+        // Two shells and a crab, whose eyes are a second piece of its kind; the pebbles' three
+        // tones.
+        assert_eq!(counts, [49, 49, 98, 147]);
+    }
+
+    #[test]
+    fn a_patch_of_pebbles_lies_low_and_within_its_reach() {
+        let patches = [0, 1, 2].map(pebbles);
+        for p in patches.iter().flat_map(|b| b.positions()) {
+            assert!(p.x.abs() < PEBBLE_REACH_M + 0.14 && p.z.abs() < PEBBLE_REACH_M + 0.14);
+            assert!((-0.05..0.16).contains(&p.y), "{p}");
+        }
     }
 
     #[test]

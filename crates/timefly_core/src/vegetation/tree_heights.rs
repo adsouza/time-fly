@@ -15,7 +15,7 @@
 
 use std::sync::OnceLock;
 
-use super::tiled::TiledMap;
+use crate::region::tiled::TiledMap;
 
 /// The file's magic: "Time Fly tree heights", version 1.
 const MAGIC: &[u8; 4] = b"TFH1";

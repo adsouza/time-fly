@@ -93,6 +93,19 @@ const LUMA: vec3<f32> = vec3<f32>(0.2126, 0.7152, 0.0722);
 const SNOW: vec3<f32> = vec3<f32>(0.80, 0.84, 0.90);
 const MICROBIAL_MAT: vec3<f32> = vec3<f32>(0.16, 0.19, 0.13);
 const BEACH_SAND: vec3<f32> = vec3<f32>(0.46, 0.38, 0.24);
+// A shingle beach's pebbles, and the wrack and weed that darken rock and stones the tide wets:
+// how far, and the heights (m above the sea) between which that dries out.
+const SHINGLE: vec3<f32> = vec3<f32>(0.31, 0.285, 0.245);
+const TIDE_DARK: f32 = 0.5;
+const TIDE_TOP_M: vec2<f32> = vec2<f32>(0.3, 1.1);
+// Bare rock the waves keep clean.
+const WASHED_ROCK: vec3<f32> = vec3<f32>(0.34, 0.335, 0.33);
+// How far the joints between its blocks darken it.
+const JOINT_DARK: f32 = 0.45;
+// The heights (m) over which a shore's bare rock gives out, moved by the brush noise.
+const LEDGE_TOP_M: vec2<f32> = vec2<f32>(5.0, 13.0);
+// And where a town stands on it.
+const LEDGE_TOWN_M: vec2<f32> = vec2<f32>(3.0, 7.0);
 // Metres per degree of latitude.
 const METRES_PER_DEGREE: f32 = 111195.0;
 // BiomeClass::TemperateBroadleaf, whose canopy colour is the riparian green.
@@ -624,7 +637,45 @@ fn surface_at(params: TerrainParams, xz: vec2<f32>) -> Surface {
 // nibble, `region::grid::ecology_mangrove`), each 0..1.
 fn ecology_tints(texel: vec4<f32>) -> vec2<f32> {
     let byte1 = u32(round(texel.y * 255.0));
-    return vec2<f32>(texel.x, f32(byte1 >> 4u) / 15.0);
+    // A texel of the shore's own ground keeps that in the nibble instead (`shore_shares`).
+    return vec2<f32>(texel.x, select(f32(byte1 >> 4u) / 15.0, 0.0, (byte1 & 8u) != 0u));
+}
+
+// One ecology texel's shore ground (`region::grid::ecology_shore`): the shares of rock and of
+// shingle, and 1 where the texel records them.
+fn shore_shares(texel: vec4<f32>) -> vec3<f32> {
+    let byte1 = u32(round(texel.y * 255.0));
+    let shares = vec3<f32>(f32(byte1 >> 6u) / 3.0, f32((byte1 >> 4u) & 3u) / 3.0, 1.0);
+    return select(vec3<f32>(0.0), shares, (byte1 & 8u) != 0u);
+}
+
+// One field's shore ground at xz, bilinear over its four surrounding texels like field_tints.
+fn field_shore_shares(tex: texture_2d<f32>, field: vec4<f32>, xz: vec2<f32>) -> vec3<f32> {
+    let last = field.z - 1.0;
+    let uv = clamp((xz + vec2<f32>(field.x * 0.5)) / field.y, vec2<f32>(0.0), vec2<f32>(last));
+    let c0 = min(floor(uv), vec2<f32>(last - 1.0));
+    let f = uv - c0;
+    let i = vec2<i32>(c0);
+    let s00 = shore_shares(textureLoad(tex, i, 0));
+    let s10 = shore_shares(textureLoad(tex, i + vec2<i32>(1, 0), 0));
+    let s01 = shore_shares(textureLoad(tex, i + vec2<i32>(0, 1), 0));
+    let s11 = shore_shares(textureLoad(tex, i + vec2<i32>(1, 1), 0));
+    return mix(mix(s00, s10, f.x), mix(s01, s11, f.x), f.y);
+}
+
+// The shares of rock and shingle in the shore at xz, by the texels round it that record them
+// (`spatial::shore_ground`), blended between the fields like tints_at.
+fn shore_ground_at(params: TerrainParams, xz: vec2<f32>) -> vec2<f32> {
+    let a = max(abs(xz.x), abs(xz.y));
+    let s = smoothstep(params.inner.w, params.apron.w, a);
+    var shares = vec3<f32>(0.0);
+    if s < 1.0 {
+        shares += (1.0 - s) * field_shore_shares(inner_ecology, params.inner, xz);
+    }
+    if s > 0.0 {
+        shares += s * field_shore_shares(apron_ecology, params.apron, xz);
+    }
+    return shares.xy / max(shares.z, 1e-3);
 }
 
 // The riparian weight and the mangrove share of one field at xz, bilinear over its four
@@ -2573,7 +2624,35 @@ fn paint(
     let beach_shore = max(shore, shore_weight(params, xz));
     let beach = beach_shore * (1.0 - barren) * (1.0 - smoothstep(1.0, 9.0, height + 6.0 * n60))
         * (1.0 - mangrove);
-    c = mix(c, BEACH_SAND, beach * 0.6);
+    // What that shore is made of: ledges of bare rock, higher and more ragged than any beach and
+    // off built ground above it, then shingle, then sand. Part shares break into patches.
+    var ledge = 0.0;
+    var pebbles = 0.0;
+    if beach_shore > 0.0 {
+        let made = shore_ground_at(params, xz);
+        let ragged = 0.35 * n60 + 0.2 * n9;
+        let up = 1.0 - smoothstep(LEDGE_TOP_M.x, LEDGE_TOP_M.y, height + 6.0 * n60 + 3.0 * n9);
+        let built_over = min(max(settled, smoothstep(0.02, 0.2, lu.z)), 1.0);
+        let strand = 1.0 - smoothstep(LEDGE_TOWN_M.x, LEDGE_TOWN_M.y, height + 3.0 * n60);
+        ledge = smoothstep(0.05, 0.5, beach_shore) * (1.0 - barren) * (1.0 - mangrove) * up
+            * smoothstep(0.38, 0.62, made.x + ragged * made.x * (1.0 - made.x) * 4.0)
+            * max(strand, 1.0 - built_over);
+        let loose = made.y / max(1.0 - made.x, 1e-3);
+        // A shingle bank ends at its crest rather than thinning out into the grass.
+        pebbles = smoothstep(0.35, 0.75, beach) * (1.0 - ledge)
+            * smoothstep(0.35, 0.65, loose - 1.6 * ragged * loose * (1.0 - loose));
+    }
+    // No crop, grass or paving is laid over them.
+    let bared = max(max(beach, ledge), pebbles);
+    c = mix(c, BEACH_SAND, beach * 0.6 * (1.0 - ledge) * (1.0 - pebbles));
+    c = mix(c, SHINGLE * (1.0 + 0.15 * n60 + 0.2 * n9), pebbles * 0.9);
+    // The rock of a biome is a dry slope's, stained by its soil; the sea washes it clean, and
+    // joints and hollows mottle it.
+    let joints = mix(1.0, smoothstep(0.0, 0.1, abs(n9)), JOINT_DARK * fine_detail * octave_weight(footprint, 9.0));
+    let washed = mix(surf.rock, WASHED_ROCK, 0.85) * (1.0 + 0.22 * n60 + 0.3 * n9) * joints;
+    c = mix(c, washed, ledge);
+    let tide = 1.0 - smoothstep(TIDE_TOP_M.x, TIDE_TOP_M.y, height + 0.5 * n9);
+    c *= 1.0 - TIDE_DARK * tide * max(ledge, 0.5 * pebbles);
 
     // Microbial mats: a green-grey tint on Barren-era shores, in patches.
     let near_sea = 1.0 - smoothstep(10.0, 20.0, abs(height));
@@ -2632,7 +2711,7 @@ fn paint(
     // Fields and pasture (M5 Task 9) on open, gentle ground: not under the canopy that is
     // left, on beaches, mats or sand seas, nor on slopes steeper than about 1 in 7, nor at the
     // sea's edge.
-    let farmable = (1.0 - canopy) * (1.0 - beach) * (1.0 - mats) * (1.0 - dune_sea);
+    let farmable = (1.0 - canopy) * (1.0 - bared) * (1.0 - mats) * (1.0 - dune_sea);
     var field_weight = 0.0;
     var field_tilled = 0.0;
     // The field the clearing took away.
@@ -2661,12 +2740,12 @@ fn paint(
     // (the Giza plateau, 2026-12-08).
     if settled > 0.0 {
         let grazed = mix(surf.ground, PASTURE, 0.7) * (0.96 + 0.08 * (n400 + n60));
-        c = mix(c, grazed, field_cleared * (1.0 - beach));
+        c = mix(c, grazed, field_cleared * (1.0 - bared));
         let grassy = smoothstep(CLEARING_GRASS_COVER.x, CLEARING_GRASS_COVER.y, surf.flags.x);
         let removed = smoothstep(0.0, CLEARING_REMOVED_FULL, canopy_cleared);
         let tone = dot(c, LUMA) / max(dot(surf.ground, LUMA), 0.02);
         let green = mix(c, PASTURE * tone, 0.7);
-        c = mix(c, green, grassy * removed * FIELD_STRENGTH * (1.0 - beach));
+        c = mix(c, green, grassy * removed * FIELD_STRENGTH * (1.0 - bared));
         // A campus's grounds are mown whatever they took: in a town, whose built share grows
         // neither wood nor field, the paint above left them bare soil (Waterloo, 2026-12-22).
         // They are the lawn of the garden suburb round them, so no edge shows between the two.
@@ -2733,7 +2812,7 @@ fn paint(
             urban = mix(urban, town_weight(xz, lu.z), lots);
             substrate = mix(substrate, garden_ground, lots);
         }
-        c = mix(c, substrate, urban * (1.0 - max(settled, verge)) * sea_margin * (1.0 - beach));
+        c = mix(c, substrate, urban * (1.0 - max(settled, verge)) * sea_margin * (1.0 - bared));
         let mask = mapped & 65535u;
         if mask != 0u {
             // Mesh chunks end at a horizontal 3.2 km measured to the chunk centre. Paint the
@@ -2826,8 +2905,8 @@ fn paint(
     // Close range: litter and soil under the canopy cover, grain on sand (sand seas, stony plain
     // and beaches), speckle on rock (slopes and strata), less under snow; the canopy floor's shade.
     let close = close_range(
-        cell, offset, params.lattice.x, footprint, cover, max(desert_ground, beach),
-        max(rock, band_weight), snow, relief, canopy_floor_fade(camera_distance), fine_detail,
+        cell, offset, params.lattice.x, footprint, cover, max(desert_ground, beach * (1.0 - ledge)),
+        max(max(rock, band_weight), ledge), snow, relief, canopy_floor_fade(camera_distance), fine_detail,
     );
     c = c * close.factor * (1.0 - close.shade);
     // The ground marks: paler subsoil where the pebbles were cleared, under any snow; a painted
@@ -2870,18 +2949,19 @@ fn paint(
     let ground = surf.ground;
     let green = smoothstep(1.02, 1.25, ground.g / max(max(ground.r, ground.b), 1e-3));
     let sand = max(beach, dune_sea);
-    let rock_face = max(rock, band_weight);
-    let open = (1.0 - canopy) * (1.0 - sand) * (1.0 - stony_ground) * (1.0 - rock_face);
-    let under = canopy * (1.0 - sand) * (1.0 - stony_ground) * (1.0 - rock_face);
+    let rock_face = max(max(rock, band_weight), ledge);
+    let gravel_ground = max(stony_ground, pebbles);
+    let open = (1.0 - canopy) * (1.0 - sand) * (1.0 - gravel_ground) * (1.0 - rock_face);
+    let under = canopy * (1.0 - sand) * (1.0 - gravel_ground) * (1.0 - rock_face);
     // Farmed ground: tilled parcels are soil, crops and pasture grass.
     let farmed = min(field_weight / FIELD_STRENGTH, 1.0);
     let soil_share = mix(1.0 - green, field_tilled, farmed);
     p.natural_a = vec3<f32>(
         open * soil_share,
-        sand * (1.0 - stony_ground) * (1.0 - rock_face),
+        sand * (1.0 - gravel_ground) * (1.0 - rock_face),
         rock_face,
     );
-    p.natural_b = vec3<f32>(stony_ground * (1.0 - rock_face), open * (1.0 - soil_share), under);
+    p.natural_b = vec3<f32>(gravel_ground * (1.0 - rock_face), open * (1.0 - soil_share), under);
     return p;
 }
 

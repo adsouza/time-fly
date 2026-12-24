@@ -81,6 +81,7 @@ RUN=(
   "timefly_worldgen real_bake_region the_bare_shelf_coast_off_hainan_is_not_ruled_straight"
   "timefly_worldgen real_bake_region every_penguin_colony_has_a_shore_on_the_real_bake"
   "timefly_worldgen real_bake_region the_great_walrus_haulouts_have_shores_on_the_real_bake"
+  "timefly_worldgen real_bake_region shores_are_rock_shingle_or_sand_on_the_real_bake"
   "timefly_worldgen real_bake_region sea_animals_marked_from_the_air_are_the_ones_met_up_close"
   "timefly_worldgen real_bake_region every_vessel_sails_its_water_in_its_era_and_not_outside_it"
   "timefly_worldgen real_bake_region fine_ground_reads_the_same_cold_cached_and_from_a_neighbour"
@@ -134,6 +135,7 @@ MANUAL=(
 # time, so the longest one sets its floor.
 DEFAULT_COST=10
 COST=(
+  "shores_are_rock_shingle_or_sand_on_the_real_bake 83"
   "metro_chronology_places_districts_at_the_occupied_site_elsewhere 113"
   "metro_chronology_places_districts_at_the_occupied_site_in_the_levant 99"
   "metro_chronology_places_districts_at_the_occupied_site_in_the_americas_and_asia 92"
