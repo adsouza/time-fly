@@ -531,7 +531,7 @@ fn kit_scene(world: &mut World) -> (usize, usize) {
         city_block: block.clone(),
         round_block: block.clone(),
         detached: block.clone(),
-        brownstone: block.clone(),
+        rowhouses: Default::default(),
         town_houses: Default::default(),
         aerial: Default::default(),
         street_blocks: Vec::new(),

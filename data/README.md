@@ -663,6 +663,14 @@ Lisbon's box reaches down the Tagus to Belém, whose tower the coarse mask left 
 metres out in the river, and a box at Zanzibar puts the House of Wonders back on Stone Town's sea
 front.
 
+Baltimore's box takes in the Inner Harbor, Fells Point, Canton, the Middle Branch and the Patapsco
+past Fort McHenry, all of which the coarse mask left as land. Its channels aren't widened, but
+[an outline](hydrology/baltimore-inner-harbor.json) adds the water between the Inner Harbor's piers
+and goes about 50 m past its west and north quays, whose corner the region's texels round off: the
+ships there lay at the edge of the land. Today's
+shore stands in for every earlier year, so the piers and wharves filled in since the 1700s are
+already land in 1776.
+
 The Abu Dhabi box restores Saadiyat Island's western shore and the channel off Mina Zayed.
 The Guggenheim headland joins the island to the south. For earlier stops the made-land
 outline runs across the base of that point. Its date and the old shore are approximate.
@@ -1629,7 +1637,7 @@ uv run --script tools/bakers/bake_modern_anchors.py GHS_UCDB_THEME_GENERAL_CHARA
 The game lays the 1975 outline from 1960 (where the population tables' footprints stop) to
 1983, the 1990 outline to 2005 and the 2020 outline after (`settlement::ghsl`).
 
-### Northeastern US brownstones
+### Northeastern US rowhouses
 
 The high-stoop model follows the NYC Landmarks Preservation Commission's
 [Rowhouse Manual](https://www.nyc.gov/site/lpc/applications/rowhouse-manual.page)
@@ -1647,6 +1655,14 @@ and [Spruce Street in Philadelphia](https://sah-archipedia.org/buildings/PA-02-P
 Generated blocks use narrow adjoining lots. On mapped streets the game can
 also infer this style for individual low-rise houses from their proportions
 and orientation. The source surveys do not identify sandstone at each address.
+
+Baltimore's rows are red brick with a few steps of white marble at the pavement, two or three
+storeys high and narrower than New York's. The steps follow Baltimore Heritage's
+[Anatomy of a Rowhouse](https://baltimoreheritage.org/resources/anatomy-of-a-rowhouse/), which dates
+them from the 1850s to the 1930s; the oldest neighbourhoods get them from 1840, the first era the
+table knows. Baltimore magazine's history of the city's rowhomes gives the order in which the
+neighbourhoods were built. Densities and radii are again approximations. On these streets the
+sidewalk runs on to the houses' walls, as it does there, unless the houses stand back behind yards.
 
 ## City walls
 

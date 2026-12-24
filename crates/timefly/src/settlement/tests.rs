@@ -1719,6 +1719,43 @@ fn brownstone_stoops_leave_the_front_garden_open() {
     assert!(!blocked(Vec3::new(0.25, 0.11, 0.35)));
 }
 
+/// A fly can rest on a marble step and pass over it, along a front that stands near the pavement.
+#[test]
+fn marble_steps_are_low_and_leave_the_pavement_open() {
+    use timefly_core::settlement::{
+        Building, KitId, OrientedRect, architecture::Design, layout::MATERIAL_BAKED_BRICK,
+    };
+    let b = super::tiles::PlacedBuilding {
+        building: Building {
+            footprint: OrientedRect {
+                centre: [7., -9.],
+                half: [2.2, 6.],
+                yaw: 0.55,
+            },
+            height_m: 8.,
+            form: Design::MarbleRowhouse.form(),
+            material: MATERIAL_BAKED_BRICK,
+        },
+        ground_m: 5.,
+        seed: 0,
+        kit: KitId(0),
+        mesh: super::meshes::regional_index(Design::MarbleRowhouse),
+        platform_base_m: None,
+        stone_platform: false,
+        temperate: true,
+        band: Band::Any,
+    };
+    let world = super::meshes::building_transform(&b.building, b.ground_m);
+    let blocked = |p| {
+        b.obstacles()
+            .any(|o| o.holds(world.transform_point(p).as_dvec3(), 0.))
+    };
+    assert!(blocked(Vec3::new(0., 0.8, 0.39)));
+    assert!(blocked(Vec3::new(-0.33, 0.04, 0.45)));
+    assert!(!blocked(Vec3::new(-0.33, 0.15, 0.45)));
+    assert!(!blocked(Vec3::new(0.25, 0.04, 0.45)));
+}
+
 #[test]
 fn rotated_stilt_houses_and_aqueducts_leave_the_bays_underneath_open() {
     use timefly_core::settlement::{

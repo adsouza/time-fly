@@ -9,7 +9,7 @@
   "culture/sites/ohm.json.zst": {"bytes": 1562782, "sha256": "48053a4abc9cecbc4d3f241be6aa93575dce2f7432b698f4430b9ea6aa546cf1"},
   "culture/sites/pleiades.json": {"bytes": 4011398, "sha256": "640b4518873558a72e88b6e46c401a27132c5b5788508eaa1079eec0ceb6a9c1"},
   "hydrology/coast_mask.bin": {"bytes": 685016, "sha256": "2481c96e5b28dfc106e774573cdf395bdea54af88b9f87062ba456070d755f7d"},
-  "hydrology/harbours.bin": {"bytes": 2495568, "sha256": "dcfd96b62bf82e7d5d2a9c7bf38cc8dfd12b8eafbf67ef4ed51e9d67eb2348a1"},
+  "hydrology/harbours.bin": {"bytes": 2540862, "sha256": "53422db0b799562d3f8ab5b79ccea5113cc2ac0834b7cf15a9f7ec75584e3966"},
   "hydrology/islands.bin": {"bytes": 7342872, "sha256": "978786009bf9a4445b954fa5a7821930a65f9ac35d3c5a0872d800d09a6761b5"},
   "hydrology/lake_outlines.bin": {"bytes": 3860907, "sha256": "467b3f15c6f62d661bc872ff037828bc0999aac6aead5a04b034af52700ab0d7"},
   "hydrology/ohm/waterways.bin": {"bytes": 3624855, "sha256": "3a1c2bc4a5047f4a424d84471c31d7824af41fad49303c8b9a9ff58054d1ebcf"},

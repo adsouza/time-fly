@@ -82,7 +82,8 @@ pub struct SettlementAssets {
     /// A round house's block tier ([`round_block_mesh`]).
     pub round_block: Handle<Mesh>,
     pub detached: Handle<Mesh>,
-    pub brownstone: Handle<Mesh>,
+    /// The rowhouses' block tier, by their mesh's index.
+    pub rowhouses: HashMap<u16, Handle<Mesh>>,
     /// The European town houses' and their church's block tier, by their mesh's index, and
     /// their street blocks' past the houses' own range, by [`Skyline`]: near, then distant.
     pub town_houses: HashMap<u16, Handle<Mesh>>,
@@ -120,7 +121,15 @@ pub(super) fn load_settlement_assets(
         city_block: meshes.add(city_block_mesh()),
         round_block: meshes.add(round_block_mesh()),
         detached: meshes.add(super::meshes::detached_mesh()),
-        brownstone: meshes.add(super::meshes::brownstone(true)),
+        rowhouses: [Design::Brownstone, Design::MarbleRowhouse]
+            .into_iter()
+            .map(|d| {
+                (
+                    regional_index(d),
+                    meshes.add(super::meshes::brownstone(d, true)),
+                )
+            })
+            .collect(),
         town_houses: TOWN_HOUSES
             .into_iter()
             .map(|d| (regional_index(d), meshes.add(town_house(d, true))))
@@ -287,8 +296,8 @@ pub fn spawn_building_scaled(
         // The halls and temples are sparse: keep their tiled eaves and domes instead of red and
         // green cubes.
         (assets.forms[usize::from(b.mesh)].clone(), block_range)
-    } else if block && b.building.form == Design::Brownstone.form() {
-        (assets.brownstone.clone(), block_range)
+    } else if block && let Some(mesh) = assets.rowhouses.get(&b.mesh) {
+        (mesh.clone(), block_range)
     } else if block && b.band == Band::Detached {
         (assets.detached.clone(), block_range)
     } else if block && ROUND_BLOCK_MESHES.contains(&MESHES[usize::from(b.mesh)]) {

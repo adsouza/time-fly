@@ -270,10 +270,9 @@ fn is_friary(b: &Building) -> bool {
 
 impl PlacedBuilding {
     fn style_mapped_house(&mut self, source: &SettlementSource, survey: &crate::survey::Survey) {
-        use timefly_core::settlement::architecture::Design;
         let spec = &source.grid.spec;
         if self.building.form == FORM_HOUSE
-            && let Some(lot) = survey.streets.brownstone(
+            && let Some((lot, design)) = survey.streets.brownstone(
                 self.building.footprint,
                 self.building.height_m,
                 &spec.frame().basis(),
@@ -281,8 +280,8 @@ impl PlacedBuilding {
             )
         {
             self.building.footprint = lot;
-            self.building.form = Design::Brownstone.form();
-            self.mesh = crate::meshes::regional_index(Design::Brownstone);
+            self.building.form = design.form();
+            self.mesh = crate::meshes::regional_index(design);
         }
     }
 
@@ -329,7 +328,7 @@ impl PlacedBuilding {
         };
         // The unbuilt part of the front garden stays flyable beside and
         // above the stoop. The garden is still reserved for plant placement.
-        let brownstone = self.building.form == Design::Brownstone.form();
+        let stoop = Design::from_form(self.building.form).and_then(crate::meshes::stoop);
         let stilts = crate::meshes::MESHES[usize::from(self.mesh)] == "stilt_house";
         let aqueduct = self.mesh == crate::meshes::regional_index(Design::Aqueduct);
         // A hall whose roof overhangs its walls: the walls below its eaves, the roof above
@@ -338,7 +337,7 @@ impl PlacedBuilding {
         // arena): a box per part ([`crate::meshes::open_solids`]) instead.
         let open = crate::meshes::open_solids(self.mesh);
         let eaves = crate::meshes::eaves(self.mesh).filter(|_| {
-            !(stilts || aqueduct || brownstone || passage.is_some() || open.is_some())
+            !(stilts || aqueduct || stoop.is_some() || passage.is_some() || open.is_some())
                 && courtyard_share(self.mesh).is_none()
                 && ![Design::Stockyard, Design::Factory]
                     .into_iter()
@@ -354,8 +353,8 @@ impl PlacedBuilding {
                 .map(|(x, z)| Some(([x * k * hx, z * k * hz], [side * hx, side * hz])))
         } else if aqueduct {
             [-0.87, -0.29, 0.29, 0.87].map(|x| Some(([x * hx, 0.], [0.13 * hx, 0.29 * hz])))
-        } else if brownstone {
-            let end = f64::from(crate::meshes::FRONT);
+        } else if let Some(stoop) = stoop {
+            let end = f64::from(stoop.front);
             [
                 Some(([0., (end - 0.5) * hz], [hx, (end + 0.5) * hz])),
                 None,
@@ -453,14 +452,14 @@ impl PlacedBuilding {
                 yaw: f.yaw as f32,
             }
         });
-        let stoop = brownstone.then(|| {
-            let end = f64::from(crate::meshes::FRONT);
+        let stoop = stoop.map(|stoop| {
+            let end = f64::from(stoop.front);
             part(
                 (
                     [-2. * hx / 3., (end + 0.5) * hz],
                     [0.28 * hx, (0.5 - end) * hz],
                 ),
-                h * (crate::meshes::STOOP + 0.08),
+                h * (stoop.rise + if stoop.railed { 0.08 } else { 0. }),
             )
         });
         // Carry the inclined soffit into the solid channel at y=0.77.
@@ -1456,6 +1455,7 @@ impl TileJob {
                     // car parks and pitches lie between them.
                     self.seat_mapped_playgrounds(source);
                     self.seat_mapped_grounds(source);
+                    crate::roads::sidewalks_to_walls(source, &mut self.survey);
                 }
                 Stage::MappedNeighbours(sites)
             }

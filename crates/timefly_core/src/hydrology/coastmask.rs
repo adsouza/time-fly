@@ -962,6 +962,10 @@ mod harbour_tests {
             ("Miyajima", (34.2940, 132.3220), (34.2973, 132.3181)),
             ("Kotor", (42.42417, 18.77154), (42.4275, 18.7670)),
             ("Le Havre", (49.4910, 0.1012), (49.4910, 0.0750)),
+            ("Baltimore", (39.2870, -76.6120), (39.2835, -76.6105)),
+            ("Fells Point", (39.2830, -76.5925), (39.2795, -76.5930)),
+            ("Fort McHenry", (39.2632, -76.5799), (39.2600, -76.5760)),
+            ("Middle Branch", (39.2700, -76.6130), (39.2560, -76.6200)),
         ] {
             assert!(land_at(lat, lon), "water at {place} tower");
             assert!(!land_at(sea_lat, sea_lon), "land offshore at {place}");

@@ -1493,6 +1493,9 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
         d,
         site,
         share,
+        rowhouse: crate::settlement::architecture::rowhouse_at(
+            geo_to_latlon(render_to_geo(site.centre)).0,
+        ),
         turn,
         sin_cos: turn.sin_cos(),
         lo,
@@ -1524,7 +1527,9 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
 struct GridLay<'s> {
     d: District,
     site: &'s Site,
+    /// The share of its blocks that are rows of `rowhouse`s.
     share: f64,
+    rowhouse: Design,
     g: Grain,
     turn: f64,
     sin_cos: (f64, f64),
@@ -1703,7 +1708,13 @@ impl GridLay<'_> {
     fn slots(&self, b: &GridBlock) -> Vec<Slot> {
         let g = &self.g;
         match g.fill {
-            Fill::Rows if b.brownstones => rows(b.size, [6.3, 16.]),
+            Fill::Rows if b.brownstones => rows(
+                b.size,
+                match self.rowhouse {
+                    Design::MarbleRowhouse => [5., 14.],
+                    _ => [6.3, 16.],
+                },
+            ),
             Fill::Rows => rows(b.size, g.house_m),
             Fill::Packed if self.d.carthage => {
                 carthage_plots(b.size, g.house_m, self.site.seed, b.k)
@@ -1866,8 +1877,12 @@ impl GridLay<'_> {
                 half: [slot.half[0] + PARTY_GAP_M * 0.5 - 0.01, slot.half[1]],
                 yaw: self.turn + b.yaw + flip,
             },
-            height_m: 11.5 + 1.5 * self.unit(STREAM_HEIGHT, b.k) as f32,
-            form: crate::settlement::architecture::Design::Brownstone.form(),
+            height_m: match self.rowhouse {
+                // Two storeys or three to a street.
+                Design::MarbleRowhouse => 7.6 + 3.6 * self.unit(STREAM_HEIGHT, b.k) as f32,
+                _ => 11.5 + 1.5 * self.unit(STREAM_HEIGHT, b.k) as f32,
+            },
+            form: self.rowhouse.form(),
             material: MATERIAL_BAKED_BRICK,
         }
     }
@@ -2592,8 +2607,8 @@ fn street_blocks(
 }
 
 /// A block's least and greatest corner in its own axes, its houses' heights' sum, their count
-/// how many are painted and whether the row is brownstone ([`masses`]).
-type Span = ([f64; 2], [f64; 2], f64, u32, u32, bool);
+/// how many are painted, and the form of the rowhouses if it is a row of them ([`masses`]).
+type Span = ([f64; 2], [f64; 2], f64, u32, u32, Option<FormId>);
 
 /// The middle band's stand-ins: for each block with a house standing, one box in the block's
 /// axes over all its houses, as tall as their mean (the shell draws it as a block-tier box where
@@ -2611,7 +2626,7 @@ fn masses(
 ) -> Vec<Building> {
     // Per block: its least and greatest corner in its own axes, the heights' sum and count,
     // and how many of its houses are painted.
-    let mut spans: Vec<Span> = vec![([f64::MAX; 2], [f64::MIN; 2], 0.0, 0, 0, false); blocks.len()];
+    let mut spans: Vec<Span> = vec![([f64::MAX; 2], [f64::MIN; 2], 0.0, 0, 0, None); blocks.len()];
     for (b, &of) in houses.iter().zip(block_of) {
         let Some(k) = of else { continue };
         let span = &mut spans[k];
@@ -2628,14 +2643,16 @@ fn masses(
         span.2 += f64::from(b.height_m);
         span.3 += 1;
         span.4 += u32::from(b.material == MATERIAL_MUD_BRICK);
-        // Brownstones are chosen by block, before the houses are laid.
-        span.5 |= b.form == Design::Brownstone.form();
+        // Rowhouses are chosen by block, before the houses are laid.
+        if Design::from_form(b.form).is_some_and(Design::is_rowhouse) {
+            span.5 = Some(b.form);
+        }
     }
     blocks
         .iter()
         .zip(&spans)
         .filter(|(_, span)| span.3 > 0)
-        .map(|(block, &(lo, hi, sum, n, painted, brownstone))| {
+        .map(|(block, &(lo, hi, sum, n, painted, rowhouse))| {
             let mid = [(lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0];
             let (s, c) = block.yaw.sin_cos();
             Building {
@@ -2648,11 +2665,7 @@ fn masses(
                     yaw: block.yaw,
                 },
                 height_m: (sum / f64::from(n)) as f32,
-                form: if brownstone {
-                    Design::Brownstone.form()
-                } else {
-                    form
-                },
+                form: rowhouse.unwrap_or(form),
                 material: if by_paint && 2 * painted > n {
                     MATERIAL_MUD_BRICK
                 } else {

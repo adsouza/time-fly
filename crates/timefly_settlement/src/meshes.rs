@@ -60,7 +60,7 @@ use bevy_math::Quat;
 use bevy_math::{Vec2, Vec3};
 use bevy_mesh::{Indices, Mesh, PrimitiveTopology};
 use bevy_transform::components::Transform;
-pub use brownstone::{FRONT, STOOP, brownstone};
+pub use brownstone::{Stoop, brownstone, stoop};
 use timefly_core::settlement::architecture::Design;
 use timefly_core::settlement::layout::{
     FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_MOUND, FORM_PALISADE, FORM_SHELTER, FORM_SPHERE,
@@ -121,6 +121,9 @@ pub enum Openings {
     PackedWall = 26,
     /// A house's wall at aerial distances ([`aerial_meshes`]): its windows as they read from there.
     AerialWall = 27,
+    /// The street front of a rowhouse of brick, trimmed in marble, and its marble steps.
+    MarbleFront = 28,
+    MarbleStep = 29,
 }
 
 /// A face's part, for its surface.

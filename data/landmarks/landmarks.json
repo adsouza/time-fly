@@ -187727,6 +187727,696 @@
           ]
         }
       ]
+    },
+    {
+      "id": "baltimore-fort-mchenry",
+      "rank": 2040,
+      "group": "baltimore-fort-mchenry",
+      "name": "Fort McHenry",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        39.2632,
+        -76.5799
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          198,
+          220
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1802,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-fort-mchenry",
+            "phase": "first"
+          },
+          "caption": "brick fort in the shape of a star, guarding the harbor",
+          "top_m": 27.0,
+          "sources": [
+            "https://www.nps.gov/fomc/ (the star fort of brick, built 1799 to 1802; the ravelin before the gate; second storeys on the barracks and guardhouses by the gate in the 1830s)",
+            "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): the walls, the ravelin, the buildings and the outer battery, traced",
+            "Builder's estimates: the heights of the walls, roofs and flagpole; the colours"
+          ]
+        },
+        {
+          "from": 1814,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-fort-mchenry",
+            "phase": "banner"
+          },
+          "caption": "kept its flag flying through the shelling of 1814",
+          "top_m": 27.0,
+          "sources": [
+            "https://www.nps.gov/fomc/ (bombarded on 13 and 14 September 1814; the garrison flag of 30 by 42 feet, fifteen stars and fifteen stripes)",
+            "https://www.nps.gov/fomc/ (the star fort of brick, built 1799 to 1802; the ravelin before the gate; second storeys on the barracks and guardhouses by the gate in the 1830s)",
+            "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): the walls, the ravelin, the buildings and the outer battery, traced",
+            "Builder's estimates: the heights of the walls, roofs and flagpole; the colours; the big flag stays up through this stage, though it flew only on fair days; the shore battery of 1814 is left out"
+          ]
+        },
+        {
+          "from": 1835,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-fort-mchenry",
+            "phase": "raised"
+          },
+          "caption": "barracks raised to two storeys; new guns outside the walls",
+          "top_m": 27.0,
+          "sources": [
+            "https://www.nps.gov/fomc/ (the outer battery takes its shape in the 1830s and 1840s)",
+            "https://www.nps.gov/fomc/ (the star fort of brick, built 1799 to 1802; the ravelin before the gate; second storeys on the barracks and guardhouses by the gate in the 1830s)",
+            "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): the walls, the ravelin, the buildings and the outer battery, traced",
+            "Builder's estimates: the heights of the walls, roofs and flagpole; the colours; 1835 stands for \"the 1830s\""
+          ]
+        },
+        {
+          "from": 1866,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-fort-mchenry",
+            "phase": "rodman"
+          },
+          "caption": "big Rodman guns in the outer battery",
+          "top_m": 27.0,
+          "sources": [
+            "https://www.nps.gov/fomc/ (Rodman guns of 8, 10 and 15 inches in the outer battery from 1866)",
+            "https://www.nps.gov/fomc/ (the star fort of brick, built 1799 to 1802; the ravelin before the gate; second storeys on the barracks and guardhouses by the gate in the 1830s)",
+            "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): the walls, the ravelin, the buildings and the outer battery, traced",
+            "Builder's estimates: the heights of the walls, roofs and flagpole; the colours; each gun's own size and place"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baltimore-uss-constellation",
+      "rank": 2041,
+      "group": "baltimore-uss-constellation",
+      "name": "USS Constellation",
+      "category": "museums & galleries",
+      "anchor": [
+        39.28557,
+        -76.61105
+      ],
+      "yaw_deg": 87.2,
+      "footprint": {
+        "rect": [
+          52,
+          86
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1968,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-uss-constellation",
+            "phase": "frigate"
+          },
+          "caption": "warship of 1854, then thought to be the frigate of 1797",
+          "top_m": 50.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/USS_Constellation_(1854) (199 ft long, 181 ft on the waterline, 43 ft in the beam; in Baltimore from 1955, at the Inner Harbor from 1968; altered to look like the frigate of 1797)",
+            "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): the berth and the pier",
+            "Builder's estimates: the heights of the masts; the second row of false ports"
+          ]
+        },
+        {
+          "from": 1999,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-uss-constellation",
+            "phase": "restored"
+          },
+          "caption": "sailing warship of 1854, put back to its own shape",
+          "top_m": 50.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/USS_Constellation_(1854) (rebuilt 1996 to 1999; sixteen 8-inch guns and four 32-pounders on the gun deck)",
+            "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): the berth, the pier and its hall",
+            "Builder's estimates: the heights of the masts, the hall and the gangways"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baltimore-national-aquarium",
+      "rank": 2042,
+      "group": "baltimore-national-aquarium",
+      "name": "National Aquarium",
+      "category": "parks & attractions",
+      "anchor": [
+        39.285225,
+        -76.608302
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          94,
+          206
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1981,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-national-aquarium",
+            "phase": "opened"
+          },
+          "caption": "glass pyramid over a rain forest, with the submarine Torsk beside it",
+          "top_m": 44.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/National_Aquarium_(Baltimore) (opened on 8 August 1981)",
+            "https://en.wikipedia.org/wiki/USS_Torsk (95 m by 8.33 m; at Baltimore from 1972)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights"
+          ]
+        },
+        {
+          "from": 1988,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-national-aquarium",
+            "phase": "moored"
+          },
+          "caption": "joined by the lightship Chesapeake",
+          "top_m": 44.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/United_States_lightship_Chesapeake_(LV-116) (40.6 m by 9.1 m; built 1930)",
+            "https://en.wikipedia.org/wiki/USS_Torsk",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): where the ships lie",
+            "Builder's estimates: the heights; the lightship's first year on this pier"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-national-aquarium",
+            "phase": "pavilion"
+          },
+          "caption": "a second glass hall, for Australian animals",
+          "top_m": 44.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/National_Aquarium_(Baltimore) (the glass pavilion opened in December 2005)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): the halls and the pier",
+            "Builder's estimates: the heights; the hall for dolphins on the next pier is left out"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baltimore-domino-sugars",
+      "rank": 2043,
+      "group": "baltimore-domino-sugars",
+      "name": "Domino Sugars Refinery",
+      "category": "other architecture",
+      "anchor": [
+        39.274641,
+        -76.59522
+      ],
+      "yaw_deg": 245.4,
+      "footprint": {
+        "rect": [
+          252,
+          134
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1922,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-domino-sugars",
+            "phase": "refinery"
+          },
+          "caption": "sugar refinery on the harbor",
+          "top_m": 76.4,
+          "sources": [
+            "https://baltimoremagazine.com/section/businessdevelopment/baltimore-domino-sugar-refinery-celebrates-100-years-on-the-harbor (opened in 1922)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): the buildings, silos and stack",
+            "Builder's estimates: every height; today's sheds and silos stand in for those of 1922"
+          ]
+        },
+        {
+          "from": 1951,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-domino-sugars",
+            "phase": "neon"
+          },
+          "caption": "red neon sign, lit on 25 April 1951",
+          "top_m": 76.4,
+          "sources": [
+            "https://www.baltimoremagazine.com/section/community/domino-sugar-sign-history-first-illuminated-1951 (the sign, 120 by 70 feet, first lit on 25 April 1951)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): the buildings and the sign",
+            "Builder's estimates: every height; the shapes of the letters"
+          ]
+        },
+        {
+          "from": 2021,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-domino-sugars",
+            "phase": "relit"
+          },
+          "caption": "new sign like the old one, lit on 4 July 2021",
+          "top_m": 76.4,
+          "sources": [
+            "https://wtop.com/baltimore/2021/07/iconic-domino-sugars-sign-to-be-relit-in-baltimore-july-4 (the sign was remade with LED lights and lit on 4 July 2021)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): the buildings and the sign",
+            "Builder's estimates: every height; the shapes of the letters"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baltimore-roundhouse",
+      "rank": 2044,
+      "group": "baltimore-roundhouse",
+      "name": "B&O Railroad Roundhouse",
+      "category": "stations & transport",
+      "anchor": [
+        39.285406,
+        -76.632582
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          76,
+          76
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1884,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-roundhouse"
+          },
+          "caption": "22 sides round a turntable; a railroad museum since 1953",
+          "top_m": 41.1,
+          "sources": [
+            "https://www.borail.org/collection/roundhouse/ (built 1884; 22 sides, 245 feet across and 135 feet high)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights of the wall, the clerestory and the lantern between the published sizes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baltimore-shot-tower",
+      "rank": 2045,
+      "group": "baltimore-shot-tower",
+      "name": "Phoenix Shot Tower",
+      "category": "other architecture",
+      "anchor": [
+        39.290729,
+        -76.605474
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          16,
+          16
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1828,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-shot-tower"
+          },
+          "caption": "hot lead fell down inside and cooled into round shot",
+          "top_m": 71.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Phoenix_Shot_Tower (built 1828; 234.25 feet; the wall 4.5 feet thick up to 50 feet, and thinner above)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the taper and the windows"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baltimore-bromo-seltzer-tower",
+      "rank": 2046,
+      "group": "baltimore-bromo-seltzer-tower",
+      "name": "Bromo-Seltzer Tower",
+      "category": "towers & skyscrapers",
+      "anchor": [
+        39.287667,
+        -76.620623
+      ],
+      "yaw_deg": 87.2,
+      "footprint": {
+        "rect": [
+          16,
+          16
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1911,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-bromo-seltzer-tower",
+            "phase": "bottle"
+          },
+          "caption": "clock tower under a blue bottle 51 feet high",
+          "top_m": 102.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Emerson_Bromo-Seltzer_Tower (built 1911; 289 feet; the bottle of 51 feet was lit and turned; the clocks spell BROMO SELTZER)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows; the medicine works at its foot is left out"
+          ]
+        },
+        {
+          "from": 1936,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-bromo-seltzer-tower",
+            "phase": "clocks"
+          },
+          "caption": "the bottle is gone; the clocks still spell its name",
+          "top_m": 88.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Emerson_Bromo-Seltzer_Tower (the bottle was taken down in 1936)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows; the medicine works at its foot is left out"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baltimore-world-trade-center",
+      "rank": 2047,
+      "group": "baltimore-world-trade-center",
+      "name": "World Trade Center Baltimore",
+      "category": "towers & skyscrapers",
+      "anchor": [
+        39.286031,
+        -76.609659
+      ],
+      "yaw_deg": 87.2,
+      "footprint": {
+        "rect": [
+          46,
+          46
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1977,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-world-trade-center"
+          },
+          "caption": "five equal sides, with its feet at the water",
+          "top_m": 123.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Baltimore_World_Trade_Center (built 1977; 405 feet; a regular pentagon)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the height of the lobby and the corner piers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baltimore-seven-foot-knoll",
+      "rank": 2048,
+      "group": "baltimore-seven-foot-knoll",
+      "name": "Seven Foot Knoll Light",
+      "category": "lighthouses",
+      "anchor": [
+        39.283582,
+        -76.605351
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          18,
+          20
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1988,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-seven-foot-knoll"
+          },
+          "caption": "lighthouse of 1855 from the mouth of the river",
+          "top_m": 12.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Seven_Foot_Knoll_Light (built 1855 on screw piles at the mouth of the Patapsco; moved to Pier 5 in 1988; 40 feet)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the gallery, the stair and the windows"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baltimore-city-hall",
+      "rank": 2049,
+      "group": "baltimore-city-hall",
+      "name": "Baltimore City Hall",
+      "category": "government & civic",
+      "anchor": [
+        39.290879,
+        -76.610694
+      ],
+      "yaw_deg": 357.2,
+      "footprint": {
+        "rect": [
+          78,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1875,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-city-hall"
+          },
+          "caption": "marble walls and an iron dome",
+          "top_m": 69.2,
+          "sources": [
+            "https://explore.baltimoreheritage.org/items/show/67 (finished 1875; 227 feet)",
+            "https://en.wikipedia.org/wiki/Baltimore_City_Hall",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights of the walls and roofs and the stages of the dome"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baltimore-washington-monument",
+      "rank": 2050,
+      "group": "baltimore-washington-monument",
+      "name": "Washington Monument, Baltimore",
+      "category": "monuments & memorials",
+      "anchor": [
+        39.297523,
+        -76.615655
+      ],
+      "yaw_deg": 87.2,
+      "footprint": {
+        "rect": [
+          30,
+          30
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1829,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-washington-monument"
+          },
+          "caption": "marble column begun in 1815, before the one in Washington",
+          "top_m": 54.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Washington_Monument_(Baltimore) (begun 1815, finished 1829; 178 feet 8 inches; Robert Mills)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the sizes of the base and the statue; the iron fence is of 1838"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baltimore-basilica",
+      "rank": 2051,
+      "group": "baltimore-basilica",
+      "name": "Baltimore Basilica",
+      "category": "religious sites",
+      "anchor": [
+        39.294414,
+        -76.616112
+      ],
+      "yaw_deg": 177.2,
+      "footprint": {
+        "rect": [
+          38,
+          88
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1821,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-basilica",
+            "phase": "opened"
+          },
+          "caption": "first Catholic cathedral of the United States",
+          "top_m": 30.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Baltimore_Basilica (built 1806 to 1821; Benjamin Henry Latrobe)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights"
+          ]
+        },
+        {
+          "from": 1837,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-basilica",
+            "phase": "towers"
+          },
+          "caption": "two towers with onion domes",
+          "top_m": 34.6,
+          "sources": [
+            "https://sah-archipedia.org/buildings/MD-01-BC14 (the towers, 1831 to 1837)",
+            "https://en.wikipedia.org/wiki/Baltimore_Basilica",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights"
+          ]
+        },
+        {
+          "from": 1863,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-basilica",
+            "phase": "porch"
+          },
+          "caption": "a porch of tall columns",
+          "top_m": 34.6,
+          "sources": [
+            "https://sah-archipedia.org/buildings/MD-01-BC14 (the portico, 1863)",
+            "https://en.wikipedia.org/wiki/Baltimore_Basilica",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights"
+          ]
+        }
+      ]
     }
   ]
 }

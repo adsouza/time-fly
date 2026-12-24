@@ -420,7 +420,7 @@ impl Skyline {
         if let Some(skyline) = design.and_then(Self::of) {
             return Some(skyline);
         }
-        if matches!(design, Some(Design::Brownstone)) {
+        if design.is_some_and(Design::is_rowhouse) {
             return None;
         }
         let name = super::MESHES[usize::from(mesh)];
@@ -807,6 +807,7 @@ mod tests {
         }
         assert_eq!(bare("TerraceHouse"), [Some(Skyline::Pitched); 2]);
         assert_eq!(bare("Brownstone"), [None; 2]);
+        assert_eq!(bare("MarbleRowhouse"), [None; 2]);
         assert_eq!(Skyline::Packed.mean(), PACKED_MEAN);
         assert_eq!(Skyline::Flat.mean(), STRETCH_MEAN);
     }

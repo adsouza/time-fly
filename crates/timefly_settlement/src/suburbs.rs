@@ -7,7 +7,7 @@ use bevy_math::DVec2;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::region::noise::hash3;
-use timefly_core::settlement::architecture::{Design, brownstone_share};
+use timefly_core::settlement::architecture::{Design, brownstone_share, rowhouse_at};
 use timefly_core::settlement::city::fabric::{District, Surface};
 use timefly_core::settlement::city::playgrounds::{self, Era, Playground};
 use timefly_core::settlement::city::replanned::TODAYS_STREETS_FROM_CE;
@@ -168,6 +168,7 @@ struct Lots {
     district: District,
     seed: u32,
     brownstones: f64,
+    rowhouse: Design,
     modern_coverage: Vec<[DVec2; 2]>,
     region_origin: DVec2,
     region_rot: DVec2,
@@ -293,7 +294,7 @@ impl Lots {
         self.occupied.insert([a, c, d]);
         self.layout.buildings.push(Building {
             footprint,
-            form: Design::Brownstone.form(),
+            form: self.rowhouse.form(),
             material: MATERIAL_BAKED_BRICK,
             height_m,
         });
@@ -452,6 +453,7 @@ impl Infill {
                 district: d,
                 seed: site.seed,
                 brownstones: brownstone_share(lat, lon, YearCe::PRESENT),
+                rowhouse: rowhouse_at(lat),
                 modern_coverage: Vec::new(),
                 region_origin: DVec2::ZERO,
                 region_rot: DVec2::X,

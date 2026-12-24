@@ -14,12 +14,15 @@
 use std::collections::HashMap;
 use std::f64::consts::PI;
 
+use crate::frontages::StreetFrontages;
 use crate::prelude::*;
 use bevy_math::DVec2;
+use timefly_core::settlement::OrientedRect;
 use timefly_core::settlement::city::street_detail::{
     CYCLE_LANE_M, CYCLE_TRACK_M, Cycle, KERB_M, Kind, Markings, Mounting, Placed, Sides, Sidewalk,
     Style, sidewalk_m,
 };
+use timefly_core::settlement::city::survey::MappedBlocks;
 use timefly_geom::Builder;
 
 /// A street's pieces are built within this distance (m) of the camera and dropped past
@@ -801,6 +804,91 @@ pub fn furnish(
     }
 }
 
+/// The widest ground (m) between a sidewalk as laid and the houses beside it that is paved too:
+/// over it, the houses have front yards. The survey's carriageways are narrower than the real
+/// ones, so this is wider than a sidewalk is.
+const WALK_TO_WALLS_M: f64 = 6.0;
+/// How far (m) such a sidewalk goes on under its houses' lots, whose front steps stand before
+/// the walls.
+const UNDER_STEPS_M: f64 = 2.2;
+/// How high (m) it ends over a road's top there: as low as leaves most of the steps showing,
+/// and still over a sidewalk mapped as a footpath of its own.
+const WALL_FOOT_M: f32 = 0.03;
+
+/// Widens the sidewalks in `pieces` to the nearest of the mapped `houses` beyond each, where no
+/// other street runs between and the houses don't stand back behind yards: the streets of
+/// rowhouses with their front steps on the sidewalk (Baltimore's,
+/// [`Design::MarbleRowhouse`](timefly_core::settlement::architecture::Design::MarbleRowhouse)).
+/// The streets are drawn before the houses are placed, so this follows both.
+pub fn sidewalks_to_walls(
+    pieces: &mut [Piece],
+    ground: &impl Ground,
+    houses: &MappedBlocks,
+    streets: &StreetFrontages,
+) {
+    let flat = |p: Vec3| DVec2::new(f64::from(p.x), f64::from(p.z));
+    for piece in pieces {
+        let Piece::Slab {
+            edge,
+            outer,
+            back,
+            colour: SIDEWALK,
+            ..
+        } = piece
+        else {
+            continue;
+        };
+        let (kerb, far) = (edge.map(flat), outer.map(flat));
+        let outward = |i: usize| (far[i] - kerb[i]).try_normalize();
+        let (Some(axis), Some(n0), Some(n1)) =
+            ((far[1] - far[0]).try_normalize(), outward(0), outward(1))
+        else {
+            continue;
+        };
+        let mid = (far[0] + far[1]) * 0.5;
+        let mut out = axis.perp();
+        if out.dot(n0) < 0.0 {
+            out = -out;
+        }
+        let built = |depth: f64| {
+            houses.overlaps_outline(&OrientedRect {
+                centre: (mid + out * (depth * 0.5)).to_array(),
+                half: [far[0].distance(far[1]) * 0.5, depth * 0.5],
+                yaw: (-axis.y).atan2(axis.x),
+            })
+        };
+        if !built(WALK_TO_WALLS_M) {
+            continue;
+        }
+        let (mut open, mut wall) = (0.0, WALK_TO_WALLS_M);
+        while wall - open > 0.1 {
+            let depth = (open + wall) * 0.5;
+            if built(depth) {
+                wall = depth;
+            } else {
+                open = depth;
+            }
+        }
+        let crossed = streets.beside(mid, WALK_TO_WALLS_M).any(|(a, b, half)| {
+            (0..=4).any(|k| {
+                let p = mid + out * (open * f64::from(k) / 4.0);
+                let along = ((p - a).dot(b - a) / a.distance_squared(b)).clamp(0.0, 1.0);
+                p.distance(a.lerp(b, along)) < half
+            })
+        });
+        if crossed {
+            continue;
+        }
+        let ends = [(far[0], n0), (far[1], n1)].map(|(p, n)| p + n * (open + UNDER_STEPS_M));
+        let beyond = ends.map(|p| ground.road_and_ground(p));
+        *outer = [0, 1].map(|i| v3(ends[i], beyond[i].0 + WALL_FOOT_M));
+        *back = beyond
+            .iter()
+            .map(|(road, under)| road + WALL_FOOT_M - under)
+            .fold(0.0, f32::max);
+    }
+}
+
 /// The longest piece (m) a generated block's pavement is laid in, so it follows the ground.
 const BLOCK_PIECE_M: f64 = 30.0;
 
@@ -1356,6 +1444,51 @@ mod tests {
                 .count();
             assert_eq!(paint, 8, "two lines on each approach");
         }
+    }
+
+    /// On a street of marble steps the sidewalk runs on to the houses' walls, falling a little,
+    /// under the steps. A side with no houses, or with an alley or yards before them, keeps its
+    /// own.
+    #[test]
+    fn a_sidewalk_runs_to_the_walls_under_marble_steps() {
+        let k = kerbs(8.0, Sides::default(), true, Style(2));
+        let seg = (DVec2::ZERO, DVec2::new(8.0, 0.0));
+        let n = DVec2::X.perp();
+        let mut laid = Vec::new();
+        lay_strip(&mut laid, &Flat, seg, [n, n], 4.0, &k, (0.0, 8.0));
+        let widened = |gap: f64, alley: bool| {
+            let front = 4.0 + k.sidewalk_m[1] + gap;
+            let mut houses = MappedBlocks::default();
+            houses.insert_outline(&[
+                DVec2::new(1.0, front),
+                DVec2::new(6.0, front),
+                DVec2::new(6.0, front + 14.0),
+                DVec2::new(1.0, front + 14.0),
+            ]);
+            let mut streets = StreetFrontages::default();
+            let along = |z: f64| [DVec2::new(-50.0, z), DVec2::new(50.0, z)];
+            let [a, b] = along(0.0);
+            streets.insert(1, a, b, 4.0);
+            if alley {
+                let [a, b] = along(front - 2.0);
+                streets.insert(2, a, b, 1.0);
+            }
+            let mut pieces = laid.clone();
+            sidewalks_to_walls(&mut pieces, &Flat, &houses, &streets);
+            pieces
+        };
+        let near = widened(4.5, false);
+        assert_eq!(near[0], laid[0]);
+        let Piece::Slab { edge, outer, .. } = &near[1] else {
+            panic!("a sidewalk: {:?}", near[1])
+        };
+        let reach = 4.0 + k.sidewalk_m[1] + 4.5 + UNDER_STEPS_M;
+        for (kerb, end) in edge.iter().zip(outer) {
+            assert!((f64::from(end.z) - reach).abs() < 0.12, "{end}");
+            assert!(end.y > kerb.y && end.y < kerb.y + KERB_M as f32, "{end}");
+        }
+        assert_eq!(widened(WALK_TO_WALLS_M + 1.0, false), laid);
+        assert_eq!(widened(4.5, true), laid);
     }
 
     #[test]

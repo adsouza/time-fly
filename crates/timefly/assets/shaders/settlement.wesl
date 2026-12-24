@@ -138,6 +138,14 @@ const PACKED_ROOF: u32 = 25u;
 const PACKED_WALL: u32 = 26u;
 // A house's wall in a city's middle band (`Openings::AerialWall`).
 const AERIAL_WALL: u32 = 27u;
+const MARBLE_FRONT: u32 = 28u;
+const MARBLE_STEP: u32 = 29u;
+// Baltimore County marble, scrubbed.
+const STEP_MARBLE = vec3<f32>(0.60, 0.585, 0.54);
+// The top of a marble-stepped house's stoop and basement, as a share of its height
+// (`meshes::stoop`), and the height (m) under which it has two storeys and not three.
+const MARBLE_LANDING: f32 = 0.1;
+const LOW_ROWHOUSE_M: f32 = 8.8;
 const PACKED_LEAST: f32 = 0.56;
 const PACKED_MEAN: f32 = 0.78;
 // The bit of a street block's seed that gives its walls storeys of glazed windows.
@@ -348,14 +356,42 @@ fn band_integral(x: f32, period: f32, lo: f32, hi: f32) -> f32 {
     return k * (hi - lo) + clamp(r - lo, 0.0, hi - lo);
 }
 
+// Where `y`, a share of a marble-stepped rowhouse's height, falls on the high-stoop house's front
+// below, and how much it is stretched there: a lower basement, and two storeys or three.
+fn marble_storeys(y: f32, height: f32) -> vec2<f32> {
+    let two = height < LOW_ROWHOUSE_M;
+    let first = select(0.40, 0.55, two);
+    if y < MARBLE_LANDING {
+        return vec2<f32>(y, 1.0) * 0.16 / MARBLE_LANDING;
+    }
+    if y < first {
+        let k = 0.30 / (first - MARBLE_LANDING);
+        return vec2<f32>(0.16 + (y - MARBLE_LANDING) * k, k);
+    }
+    if two || y >= 0.70 {
+        let from_y = select(0.70, first, two);
+        let k = 0.31 / (1.0 - from_y);
+        return vec2<f32>(0.69 + (y - from_y) * k, k);
+    }
+    let k = 0.23 / (0.70 - first);
+    return vec2<f32>(0.46 + (y - first) * k, k);
+}
+
 // LPC high-stoop rowhouse. The left bay meets the landing at 0.16 of
 // the height. Keep three bays across different lot widths. Distances to
 // sills, lintels and sash bars are filtered in the same space as the wall.
-fn brownstone(p: vec2<f32>, half: f32, height: f32, w: vec2<f32>,
-              seed: u32, front: bool, stone: vec3<f32>) -> vec4<f32> {
+// A `marble` one is of brick with sills, lintels and a base course of marble.
+fn brownstone(p: vec2<f32>, half: f32, tall: f32, w: vec2<f32>, seed: u32, front: bool,
+              marble: bool, stone: vec3<f32>) -> vec4<f32> {
+    var at = vec2<f32>(p.y / tall, 1.0);
+    if marble {
+        at = marble_storeys(at.x, tall);
+    }
+    // Lengths up the wall are measured on the stretched front.
+    let height = tall / at.y;
     let bay = 2.0 * half / 3.0;
     let x = (p.x + half) / bay;
-    let y = p.y / height;
+    let y = at.x;
     let basement = y < 0.16;
     let parlour = y >= 0.16 && y < 0.46;
     let door = front && parlour && x < 1.0;
@@ -369,11 +405,16 @@ fn brownstone(p: vec2<f32>, half: f32, height: f32, w: vec2<f32>,
     let mask = clamp(edge / aa + 0.5, vec2<f32>(0.0), vec2<f32>(1.0));
     var wall = stone * select(1.0, 0.76, basement);
     let detail = 1.0 - smoothstep(0.08, 0.45, max(w.x, w.y));
-    if front {
+    let trim_light = select(stone * 1.45, STEP_MARBLE, marble);
+    if marble && front {
+        if y > 0.135 && y < 0.17 {
+            wall = STEP_MARBLE;
+        }
+    } else if front {
         let courses = filtered_band(p.y, aa.y, select(0.54, 0.34, basement), 0.0, 0.021);
         wall *= 1.0 - select(0.14, 0.35, basement) * courses;
         if abs(y - 0.16) < 0.008 {
-            wall = stone * select(0.55, 1.45, y > 0.16);
+            wall = select(stone * 0.55, trim_light, y > 0.16);
         }
     }
     if edge.x > -0.16 && edge.y > -0.13 {
@@ -381,7 +422,7 @@ fn brownstone(p: vec2<f32>, half: f32, height: f32, w: vec2<f32>,
         wall *= mix(1.0, select(1.26, 0.56, y < foot), detail);
     }
     if dx < radius + 0.23 && y > head && y < head + 0.014 {
-        wall = stone * select(0.57, 1.58, y > head + 0.004);
+        wall = select(stone * 0.57, select(stone * 1.58, STEP_MARBLE, marble), y > head + 0.004);
     }
     let pane = unit(seed ^ (u32(x) + 7u * u32(bottom * 100.0)));
     var glass = vec3<f32>(0.037, 0.063, 0.084) * (0.65 + 1.5 * pane);
@@ -1144,10 +1185,22 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
             albedo = stone * 1.14;
         } else {
             let finish = brownstone(in.face_m, in.openings.y, in.openings.z, face_w,
-                seed, code == BROWNSTONE_FRONT, select(albedo, stone, code == BROWNSTONE_FRONT));
+                seed, code == BROWNSTONE_FRONT, false, select(albedo, stone, code == BROWNSTONE_FRONT));
             albedo = finish.rgb;
             glazing = finish.a;
         }
+    }
+    if code == MARBLE_FRONT {
+        // Pressed brick, no two owners' quite alike.
+        let brick = mix(vec3<f32>(0.215, 0.056, 0.036), vec3<f32>(0.36, 0.125, 0.078),
+                        unit(seed ^ 0xb51c4ae3u)) * jitter * weather;
+        let finish = brownstone(in.face_m, in.openings.y, in.openings.z, face_w, seed, true,
+            true, brick);
+        albedo = finish.rgb;
+        glazing = finish.a;
+    }
+    if code == MARBLE_STEP {
+        albedo = STEP_MARBLE * jitter;
     }
     if town && code < STREET_BLOCK && !roof {
         let head = fract(in.part.y) / HEAD_CODE * in.openings.z;
@@ -1270,7 +1323,8 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     }
     // The brick normal map belongs to the rear and party walls. The
     // dressed stone, wooden cornice and ironwork each have a smooth finish.
-    let smooth_finish = code == BROWNSTONE_FRONT || code == SANDSTONE || code == CORNICE || code == IRON;
+    let smooth_finish = code == BROWNSTONE_FRONT || code == SANDSTONE || code == CORNICE || code == IRON
+            || code == MARBLE_FRONT || code == MARBLE_STEP;
     let normal = select(bent, face, block || smooth_finish || painted || glazing > 0.25);
     let roughness = mix(
         select(nr.w, 0.95, block || smooth_finish || painted),
