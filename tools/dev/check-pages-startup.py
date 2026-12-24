@@ -106,9 +106,17 @@ async def check_failed_start(browser, url):
     await page.close()
 
 
-async def check_no_graphics(browser, url):
+async def check_no_graphics(browser, url, firefox):
     """A browser with neither API is told so, and downloads no build."""
-    page = await browser.new_page()
+    page = await browser.new_page(
+        user_agent="Mozilla/5.0 (X11; Linux x86_64; rv:146.0) Gecko/20100101 Firefox/146.0"
+        if firefox
+        else None
+    )
+    if firefox:
+        await page.add_init_script(
+            "Object.defineProperty(Navigator.prototype, 'userAgentData', { value: undefined })"
+        )
     await page.add_init_script("""
         Object.defineProperty(Navigator.prototype, "gpu", { value: undefined });
         const getContext = HTMLCanvasElement.prototype.getContext;
@@ -123,7 +131,11 @@ async def check_no_graphics(browser, url):
         "Hardware graphics acceleration (WebGPU or WebGL 2) required."
     )
     await expect(page.locator("#startup progress")).to_have_count(0)
-    await expect(page.locator("#startup-gpu")).to_be_visible()
+    report = page.locator("#startup-gpu")
+    await expect(report).to_be_visible()
+    await expect(report.locator("code")).to_have_text(
+        "about:support#graphics" if firefox else "chrome://gpu"
+    )
     builds = [u for u in asked if BINDINGS.search(u) or WEBGL_BINDINGS.search(u)]
     assert not builds, builds
     await page.close()
@@ -201,7 +213,8 @@ async def check(url, software):
         await check_error(probe, "Time Fly diagnostics probe")
         await probe.close()
         await check_failed_start(browser, url)
-        await check_no_graphics(browser, url)
+        for firefox in (False, True):
+            await check_no_graphics(browser, url, firefox)
 
         page = await browser.new_page(viewport={"width": 800, "height": 600})
         # Chrome accepts texture and sampler lets. Exercise the fallback and

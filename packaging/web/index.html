@@ -70,7 +70,7 @@
       <div class="startup-meter">
         <progress aria-labelledby="startup-status"></progress>
       </div>
-      <p id="startup-gpu" hidden>To see why, paste <code>chrome://gpu</code> into the address bar.</p>
+      <p id="startup-gpu" hidden>To see why, paste <code></code> into the address bar.</p>
       <p id="startup-music">♪ <span class="for-touch">Tap</span><span class="for-mouse">Click</span> for music</p>
     </div>
   </div>
@@ -212,14 +212,24 @@
       return context ? "timefly_webgl" : undefined;
     }
 
-    // Said here, so that nobody downloads a build that can't draw. Pages may not link to
-    // chrome:// addresses, so Chrome's report on its graphics is text to copy.
+    // The browser's own report on its graphics. Pages may not link to it, so it's text to copy.
+    function graphicsReport() {
+      if (navigator.userAgentData?.brands.some(({ brand }) => brand === "Chromium")) {
+        return "chrome://gpu";
+      }
+      return navigator.userAgent.includes("Firefox/") ? "about:support#graphics" : undefined;
+    }
+
+    // Said here, so that nobody downloads a build that can't draw.
     function noGraphics() {
       globalThis.timeFlyStartup.fail(
         "Hardware graphics acceleration (WebGPU or WebGL 2) required.",
       );
-      const chromium = navigator.userAgentData?.brands.some(({ brand }) => brand === "Chromium");
-      document.getElementById("startup-gpu").hidden = !chromium;
+      const report = graphicsReport();
+      if (!report) return;
+      const hint = document.getElementById("startup-gpu");
+      hint.querySelector("code").textContent = report;
+      hint.hidden = false;
     }
 
     async function startEngine(engine) {
