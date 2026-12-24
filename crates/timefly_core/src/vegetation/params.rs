@@ -123,8 +123,9 @@ pub const BOULDER_PER_HA: f32 = 40.0;
 pub const BARE_SHORE_M: [f32; 2] = [2.5, 4.5];
 /// Boulders per hectare a wholly rocky shore adds ([`crate::region::shore`]), each with the
 /// heights (m above the sea) between which they thin out to none: those scattered over its ledges,
-/// and those the waves heap at the water's edge.
-pub const SHORE_BOULDERS: [(f32, [f32; 2]); 2] = [(130.0, [4.0, 9.0]), (270.0, [1.2, 2.4])];
+/// and those the waves heap at the water's edge. With [`BOULDER_PER_HA`] they fill the lattice, which
+/// holds 400 a hectare: one to a [`BOULDER_CELL_M`] cell.
+pub const SHORE_BOULDERS: [(f32, [f32; 2]); 2] = [(130.0, [4.0, 9.0]), (230.0, [1.2, 2.4])];
 /// The boulders' size classes, as `(radius range (m), share of the count)`: small, mid-size
 /// (in clusters of [`BOULDER_CLUSTER_SIZE`]) and large (Task 10 brief).
 pub const BOULDER_SMALL: ([f32; 2], f32) = ([0.3, 0.8], 0.70);

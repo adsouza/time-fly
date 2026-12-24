@@ -590,8 +590,8 @@ fn boulder_density_is_forty_times_roughness_squared() {
 #[test]
 fn shore_boulders_gather_on_low_rock() {
     use crate::vegetation::mix::shore_boulder_per_ha;
-    assert_eq!(shore_boulder_per_ha(1.0, 1.0), 400.0);
-    assert_eq!(shore_boulder_per_ha(0.5, 1.0), 200.0);
+    assert_eq!(shore_boulder_per_ha(1.0, 1.0), 360.0);
+    assert_eq!(shore_boulder_per_ha(0.5, 1.0), 180.0);
     assert_eq!(shore_boulder_per_ha(1.0, 3.0), 130.0);
     assert_eq!(shore_boulder_per_ha(1.0, 6.5), 65.0);
     assert_eq!(shore_boulder_per_ha(1.0, 9.0), 0.0);
