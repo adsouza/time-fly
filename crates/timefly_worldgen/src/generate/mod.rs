@@ -2290,7 +2290,11 @@ pub async fn finalize_grid_sliced(
     timefly_core::works::grade(grid, &timefly_core::terrain::drawn::field_wet);
     checkpoint.checkpoint().await;
     if let Some(courses) = canal_courses {
-        timefly_core::landmarks::canals::grade(grid, courses);
+        timefly_core::landmarks::canals::grade(
+            grid,
+            courses,
+            &timefly_core::terrain::drawn::sounding,
+        );
     }
     checkpoint.checkpoint().await;
     timefly_core::settlement::city::lay(grid, timefly_core::settlement::recorded::shipped_cities());
