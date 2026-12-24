@@ -314,6 +314,7 @@ fn flight_colliders(m: &mut Model, f: &Flight) {
     for k in 0..PIECES {
         let c = foot + step * (k as f32 + 0.5);
         m.colliders.push(super::super::models::Collider {
+            shell: None,
             yaw: -run.to_angle(),
             centre: c + Vec3::Y * (RAIL_M - BELLY) * 0.5,
             half: Vec3::new(run.length(), step.y + RAIL_M + BELLY, width) * 0.5,
@@ -328,6 +329,7 @@ fn landing_colliders(m: &mut Model, a: Landing) {
     for r in [outer - quarter, atrium + quarter] {
         let at = Vec2::from_angle(a.bearing()) * r;
         m.colliders.push(super::super::models::Collider {
+            shell: None,
             yaw: -a.bearing(),
             centre: point(at, deck_y(a.level) - BELLY * 0.5),
             half: Vec3::new(quarter, BELLY * 0.5, r * HALF_SPAN.sin()),

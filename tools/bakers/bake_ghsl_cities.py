@@ -20,7 +20,8 @@ reduces it to the footprint grid the game lays (`timefly_core::settlement::city:
    BUILT_SHARE[epoch] or more, and only where the epoch WITHIN names builds too; built pieces under
    MIN_PIECE_HA (hamlets, which the game's villages draw) are left out, and so are pieces
    that come no nearer the point than PIECE_REACH_M unless they reach BIG_PIECE_HA (another
-   town, not the city's suburb).
+   town, not the city's suburb). Where `early_extents.json` says an epoch takes open ground
+   for built (the bare plateau round El Alto in 1975), only the places it names are built.
 3. The fine cells are gathered into the game's cells (`cell_m_for`: FINE_M, or a whole multiple
    of it so no city has more than about MAX_CELLS), built where at least half their fine cells
    are, each with a coreness from its mean share (CORE_SHARE or more is 255), rounded to
@@ -91,6 +92,7 @@ CORE_SHARE = 0.4
 # the mean over a district of 25 cells.
 CORE_STEP = {1975: 16}
 ANCHORS = "modern_anchors.json"
+EXTENTS = "early_extents.json"
 M_PER_DEG = 111_195.0
 PIXEL_DEG = 3.0 / 3600.0
 BASE = "https://s3.eu-central-1.amazonaws.com/jrc-ghsl/ghs-built-s/r2023a/4326/3asec"
@@ -123,6 +125,9 @@ class City:
         self.n = int(2 * REACH_M / FINE_M)
         self.sums = None
         self.counts = None
+        self.country = c.get("country")
+        # The epoch's entry of EXTENTS for it, if there is one.
+        self.extent = None
         # Where a later epoch builds (WITHIN), or None for anywhere.
         self.within = None
         dlat = REACH_M / M_PER_DEG
@@ -175,6 +180,31 @@ class City:
 
 
 @traced
+def in_ring(la, lo, ring):
+    """Which of the points `la`, `lo` lie inside `ring`, a closed line of [lat, lon] corners."""
+    inside = np.zeros(la.shape, bool)
+    for (a_lat, a_lon), (b_lat, b_lon) in zip(ring, ring[1:] + ring[:1]):
+        if a_lat == b_lat:
+            continue
+        crosses = (a_lat > la) != (b_lat > la)
+        inside ^= crosses & (lo < a_lon + (la - a_lat) * (b_lon - a_lon) / (b_lat - a_lat))
+    return inside
+
+
+@traced
+def open_ground(extent, share, la, lo):
+    """Where `extent` (an entry of EXTENTS) says the points `la`, `lo` were still open ground. A
+    place reaches `reach_m` or so: farther over well-built cells (`share`), so its edge follows
+    them instead of a circle."""
+    reach_m = extent["reach_m"] * (0.5 + 0.6 * np.minimum(share / CORE_SHARE, 1.0))
+    near = np.zeros(la.shape, bool)
+    for _, lat, lon in extent["places"]:
+        east = (lo - lon) * math.cos(math.radians(lat))
+        near |= np.hypot(la - lat, east) * M_PER_DEG < reach_m
+    return in_ring(la, lo, extent["doubtful"]) & ~near
+
+
+@traced
 def finish(city, others, epoch):
     """The city's game cells: (cell_m, half, cells) or None if it has too little built."""
     if city.sums is None:
@@ -198,6 +228,8 @@ def finish(city, others, epoch):
     built = share >= BUILT_SHARE[epoch]
     if city.within is not None:
         built &= city.within
+    if city.extent is not None and city.extent["epoch"] == epoch:
+        built &= ~open_ground(city.extent, share, la, lo)
     labels, count = ndimage.label(built, structure=np.ones((3, 3)))
     if count == 0:
         return None
@@ -323,6 +355,13 @@ def main(cities_path, epoch, out_path, cache=None):
     if anchors.exists():
         with open(anchors, encoding="utf-8") as f:
             cities += [City(a, anchor=True) for a in json.load(f)["anchors"]]
+    extents = json.loads(Path(cities_path).with_name(EXTENTS).read_text(encoding="utf-8"))
+    for extent in extents["extents"]:
+        if extent["epoch"] == epoch:
+            [city] = [
+                c for c in cities if (c.name, c.country) == (extent["city"], extent["country"])
+            ]
+            city.extent = extent
     neighbours = {
         id(c): [
             o

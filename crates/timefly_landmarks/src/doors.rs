@@ -141,6 +141,7 @@ impl Door {
                 let way = Vec2::from_angle(self.turn(leaf, open)).rotate(way);
                 let mid = hinge + way * (0.5 * self.half_m);
                 Collider {
+                    shell: None,
                     yaw: -way.to_angle(),
                     centre: Vec3::new(mid.x, 0.5 * (self.y[0] + self.y[1]), mid.y),
                     half: Vec3::new(
@@ -245,6 +246,7 @@ impl Model {
             at: at(3.0, y0 + 0.6 * (y1 - y0)),
             reach_m: 9.0,
             room: Collider {
+                shell: None,
                 yaw: -door.inward.to_angle(),
                 centre: at(-3.0, 0.5 * (y0 + y1)),
                 half: Vec3::new(10.0, 0.5 * (y1 - y0) + 1.0, door.half_m + 5.0),
@@ -264,6 +266,7 @@ impl Model {
             at,
             reach_m,
             room: Collider {
+                shell: None,
                 yaw: 0.0,
                 centre: 0.5 * (lo + hi),
                 half: 0.5 * (hi - lo),

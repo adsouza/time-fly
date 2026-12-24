@@ -163,6 +163,7 @@ fn tower(s: &mut Site, galleries: usize, lean: f32) {
     for (y0, y1, r) in boxes {
         for (l, w) in [(2. * r, 0.9 * r), (1.5 * r, 1.5 * r), (0.9 * r, 2. * r)] {
             s.m.colliders.push(Collider {
+                shell: None,
                 yaw: 0.,
                 centre: place(Vec3::Y * 0.5 * (y0 + y1)),
                 half: Vec3::new(l, y1 - y0, w) * 0.5,

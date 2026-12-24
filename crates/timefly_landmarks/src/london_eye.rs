@@ -51,6 +51,7 @@ fn pod_position(index: usize, phase: f32) -> Vec3 {
 /// The cabins' colliders at `phase`.
 pub fn pod_colliders(phase: f32) -> [Collider; PODS] {
     std::array::from_fn(|i| Collider {
+        shell: None,
         yaw: 0.,
         centre: pod_position(i, phase),
         half: POD_HALF,

@@ -551,8 +551,6 @@ fn crossing(m: &mut Model, era: Era, inner: [u8; 3], walls: [u8; 3]) {
         inner,
         16,
     );
-    let r = [UPPER_DRUM[0] - 1.0, UPPER_DRUM[0]];
-    kit::dome_lid(m, c, r, DOME_SPRING_M, DOME_RISE_M, 8);
 }
 
 /// Corners of a half disc of radius `r` about `c`, from bearing `from` through half a turn.

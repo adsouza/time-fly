@@ -21,12 +21,14 @@ fn a_box_is_cut_back_to_the_slope_under_it() {
         Quat::IDENTITY,
     );
     let shed = Collider {
+        shell: None,
         yaw: 0.0,
         centre: Vec3::new(60.0, 5.0, 0.0),
         half: Vec3::splat(5.0),
     };
     m.colliders = vec![
         Collider {
+            shell: None,
             yaw: 0.6,
             centre: Vec3::Y * 20.0,
             half: Vec3::splat(20.0),

@@ -71,17 +71,7 @@ fn has_colour(m: &Model, colour: [u8; 3]) -> bool {
 }
 
 fn collider_hits(colliders: &[Collider], p: Vec3, radius: f32) -> bool {
-    colliders.iter().any(|c| {
-        let d = p - c.centre;
-        let (sin, cos) = (-c.yaw).sin_cos();
-        let u = Vec2::new(cos, sin);
-        let v = Vec2::new(-sin, cos);
-        let d2 = Vec2::new(d.x, d.z);
-        let dx = (d2.dot(u).abs() - c.half.x).max(0.0);
-        let dy = (d.y.abs() - c.half.y).max(0.0);
-        let dz = (d2.dot(v).abs() - c.half.z).max(0.0);
-        dx * dx + dy * dy + dz * dz < radius * radius
-    })
+    colliders.iter().any(|c| c.hits(p, radius))
 }
 
 fn stage(from: i32) -> Map<String, Value> {

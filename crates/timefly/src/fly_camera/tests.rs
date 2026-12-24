@@ -656,6 +656,7 @@ fn a_fast_descent_onto_a_boulder_or_trunk_never_tunnels() {
                     assert!(axis_m(&o, s.pos_m) >= 0.35 - 1e-6, "{}", s.pos_m);
                 }
                 Obstacle::MovingBox { .. }
+                | Obstacle::Shell { .. }
                 | Obstacle::Slab { .. }
                 | Obstacle::OrientedBox { .. }
                 | Obstacle::Rock(_) => {
@@ -3363,6 +3364,26 @@ mod chase {
         // Never under 2 cm, however close the arm pulls in.
         assert_eq!(region_near_m(0.1), 0.02);
         assert_eq!(region_near_m(1e6), REGION_NEAR_M);
+    }
+
+    /// An eye that comes to rest beside a wall sees it whole: the near plane, 40 cm out from an
+    /// eye 8 m behind the fly, would cut a window in it.
+    #[test]
+    fn the_near_plane_keeps_out_of_a_wall_beside_the_eye() {
+        use crate::fly_camera::chase::clear_near_m;
+        let wall = |x: f64| Obstacle::OrientedBox {
+            centre_m: DVec3::new(x + 0.5, 5.0, 0.0),
+            half_m: Vec3::new(0.5, 5.0, 20.0),
+            yaw: 0.0,
+        };
+        let eye = DVec3::new(0.0, 4.0, 8.0);
+        assert_eq!(clear_near_m(eye, 8.0, &[]), region_near_m(8.0));
+        assert_eq!(clear_near_m(eye, 8.0, &[wall(1.0)]), region_near_m(8.0));
+        let near = clear_near_m(eye, 8.0, &[wall(CHASE_ARM_RADIUS_M)]);
+        // The corners of a 21:9 view.
+        let up = (REGION_FOV_DEG / 2.0).to_radians().tan();
+        let corner = near * Vec3::new(up * 21.0 / 9.0, up, 1.0).length();
+        assert!(f64::from(corner) < CHASE_ARM_RADIUS_M, "{corner}");
     }
 
     #[test]

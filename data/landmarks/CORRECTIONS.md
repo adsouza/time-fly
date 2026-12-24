@@ -2230,7 +2230,7 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The cape under it is raised from real heights, for the map had it as flat land by the sea.
 * It stands inside the older Carthage survey.
 
-### Grand Mosque of Bursa (rank 1582)
+### Grand Mosque of Bursa (rank 2001)
 
 * The earthquake's two last domes and the broken minarets stand in guessed places.
 * The green mosque, the bazaar inns and Cumalıkızık village aren't modelled yet.

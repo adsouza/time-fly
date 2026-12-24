@@ -58,7 +58,7 @@ fn the_tomb_stays_solid_round_its_voids() {
     let m = taj(Lod::Full);
     assert!(volume(&m) > 0.0);
     for (what, q) in [
-        ("inner dome's crown", Vec3::new(C.x, FLOOR + 24.0, C.y)),
+        ("inner dome's crown", Vec3::new(C.x, FLOOR + 23.75, C.y)),
         ("roof slab", Vec3::new(C.x, 31.2, C.y)),
         ("corner mass", Vec3::new(C.x + 20.0, 15.0, C.y + 15.0)),
         ("beside the passage", Vec3::new(C.x - 12.0, 10.0, C.y + 4.0)),
