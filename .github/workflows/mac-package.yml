@@ -87,6 +87,9 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/world-tables
+        with:
+          with-records: 'true'
 
       # Before anything writes into tools/bake, so the keys hash sources only.
       - name: Bake cache keys

@@ -98,7 +98,7 @@ The Linux packaging workflow produces the slim Debian package and Flatpak by def
 
 The [Mac download](#download-for-mac) holds the same data as the slim Linux packages. The `mac-package` workflow, run by hand on `main`, builds it on Linux and publishes each build as a release of its own. Its `full-opt` input optimizes the game fully, which takes much longer to build.
 
-The desktop game checks installed files first. Missing world tables come from [the web game](https://tf.adsouza.net/) or, when a table has changed, the matching source revision on `raw.githubusercontent.com`. Every required table must match the build before play starts. The game streams buildings, streets, industry, piers and political boundaries from [Time Fly Data](https://github.com/adsouza/time-fly-data). Modern surveys, dated OpenStreetMap surveys and OpenHistoricalMap surveys each use a separately pinned revision. These requests can reveal which areas you visit.
+The desktop game checks installed files first. Missing world tables come from [the web game](https://tf.adsouza.net/) or, when a table has changed, the matching revision of this repository or of Time Fly Data on `raw.githubusercontent.com`. Every required table must match the build before play starts. The game streams buildings, streets, industry, piers and political boundaries from [Time Fly Data](https://github.com/adsouza/time-fly-data). Modern surveys, dated OpenStreetMap surveys and OpenHistoricalMap surveys each use a separately pinned revision. These requests can reveal which areas you visit.
 
 Verified downloads are kept in the system cache under `time-fly/tables` and `time-fly/tiles` (normally under `~/.cache` on Linux and `~/Library/Caches` on a Mac). Set `TIMEFLY_OFFLINE=1` to use only installed and cached data. Without cached data, terrain can be coarser and local railways, buildings, streets, piers or political boundaries can be absent. Clearing the tables cache on a slim install means the next launch needs internet access again.
 
@@ -113,7 +113,7 @@ cd time-fly
 
 Time Fly uses Rust and Bevy. With `rustup`, `uv`, Git, Python 3 and curl installed, run these commands from the repository root to fetch the globe and terrain source datasets (about 650 MB), bake the globe, the region tiles and the past climate, and launch the desktop app. The climate bake streams only the parts of its source file it needs, so it downloads about 40 MB more. Railway preparation uses curl to download about 130 MB of compressed source data and produces about 112 MB of local tiles.
 
-For desktop play with on-demand downloads, skip the `timefly-bake tiles`, `tools/bakers/bake_railways.py`, `packaging/fetch_modern.py`, `packaging/fetch_historical.py` and `packaging/fetch_osm_history.py` commands. The globe and climate still need their local bakes. `cargo run` reads world tables straight from the checkout's `data/` directory. For a standalone offline binary, run `python3 packaging/stage_tables.py data PATH_TO_BINARY_DIR/assets/tables` from the matching checkout. For a complete offline installation, run all the commands. The three [survey collections](data/README.md#survey-storage) together add about 1.36 GB for offline play. Web builds stream them directly.
+For desktop play with on-demand downloads, skip the `timefly-bake tiles`, `tools/bakers/bake_railways.py`, `packaging/fetch_modern.py`, `packaging/fetch_historical.py` and `packaging/fetch_osm_history.py` commands. The globe and climate still need their local bakes. `cargo run` reads world tables straight from the checkout's `data/` directory and downloads the [large ones](data/tables/) that Git doesn't keep there. `python3 packaging/fetch_tables.py` fetches those ahead of time, and tests, offline play and web builds need it. For a standalone offline binary, also run `python3 packaging/stage_tables.py data PATH_TO_BINARY_DIR/assets/tables` from the matching checkout. For a complete offline installation, run all the commands. The three [survey collections](data/README.md#survey-storage) together add about 1.36 GB for offline play. Web builds stream them directly.
 
 For [survey tests](data/README.md#survey-tests), fetch modern and OpenHistoricalMap packs. Add `--with-inputs` to the OpenHistoricalMap command below for the survey bundle and political bake tests.
 
@@ -125,6 +125,7 @@ uv run --locked timefly-bake tiles --raw ../../data/raw --out ../../crates/timef
 uv run --locked timefly-bake climate --sources ../../data/sources.json --out ../../crates/timefly/assets/data/climate
 cd ../..
 uv run --script tools/bakers/bake_railways.py
+python3 packaging/fetch_tables.py --with-records
 python3 packaging/fetch_osm_history.py crates/timefly/assets
 python3 packaging/fetch_modern.py crates/timefly/assets
 python3 packaging/fetch_historical.py crates/timefly/assets
@@ -135,14 +136,15 @@ To run the same build in a WebGPU browser, run the following from the repository
 
 ```sh
 cargo install --locked wasm-server-runner
+python3 packaging/fetch_tables.py
 python3 packaging/stage_tables.py data crates/timefly/assets/tables
 cd crates/timefly
 cargo run --locked --profile web-release --target wasm32-unknown-unknown -p timefly
 ```
 
-The web runner serves the staged tables listed in `data/fetched_tables.txt`. Stage them again after a table changes.
+The web runner serves the staged tables listed in `data/fetched_tables.txt`. Fetch and stage them again after a table changes.
 
-The land-use data (HYDE 3.3) and the cultural tables are already committed, so they need no bake step.
+The land-use data (HYDE 3.3) and the cultural tables are already committed or fetched, so they need no bake step.
 
 [data/README.md](data/README.md) describes each dataset and what each bake step writes.
 

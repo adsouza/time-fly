@@ -1127,6 +1127,9 @@ The same code builds for both targets. The main differences are:
   To smoke-test the deployed data with a temporary cache, run
   `cargo test --locked -p timefly --lib downloads::tests::pages_then_offline -- --ignored`.
 - **World tables.** Both targets load the tables in `data/fetched_tables.txt` before play.
+  The large baked ones are kept in Time Fly Data and pinned in `data/tables/`.
+  `packaging/fetch_tables.py` puts them under `data/`, where tests, examples and the packages
+  need them (`data/tables/README.md`).
   The core build script records each path, byte count and SHA-256. The shell supplies bytes
   to `packed::TableBatch`, which verifies them and publishes the complete set atomically, once
   per process: the core's one ambient global (spec §19). Either loader fails with a
@@ -1135,8 +1138,9 @@ The same code builds for both targets. The main differences are:
   dev-only `test-tables` feature. The core does no filesystem or network I/O.
   The browser fetches `assets/tables/` at startup. On desktop, Cargo runs prefer the source
   checkout's `data/` and full packages supply `assets/tables/` beside the executable.
-  For missing files, `tables::native` checks the digest cache, then Pages, then the source
-  repository at the last Git revision touching the tables when known. Only verified downloads
+  For missing files, `tables::native` checks the digest cache, then Pages, then the repository
+  that keeps the table: Time Fly Data at its pinned commit, or this one at the last Git revision
+  touching the tables when known. Only verified downloads
   enter the cache. Tools and benchmarks read local files only. Offline play can use cached files.
   Run `cargo test --locked -p timefly --lib tables::native::tests::cold_start_then_offline -- --ignored`
   to exercise a fresh cache, an offline restart and repair of a corrupt entry.

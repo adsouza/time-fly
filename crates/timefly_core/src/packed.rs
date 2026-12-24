@@ -8,6 +8,8 @@ pub struct Table {
     pub path: &'static str,
     pub bytes: u64,
     pub sha256: &'static str,
+    /// Kept in Time Fly Data at [`TABLES_REVISION`], not in this repository.
+    pub data_repo: bool,
 }
 
 include!(concat!(env!("OUT_DIR"), "/tables.rs"));

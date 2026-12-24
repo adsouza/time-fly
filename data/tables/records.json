@@ -1,0 +1,16 @@
+{
+  "culture/political/areas.jsonl.gz": {"bytes": 1847559, "sha256": "6dfa3000b46c5ab98f3aafb82278aa0825d172645b467e4f0058c0c0d918dc73", "source": "sources/historical/political/areas.jsonl.gz"},
+  "culture/political/credits.jsonl.gz": {"bytes": 2975623, "sha256": "f063a2b87a1a4424109a159543d3711bdc65ead7f8fe5ccedbbfb059b8166ea6", "source": "sources/historical/political/credits.jsonl.gz"},
+  "culture/political/features.jsonl.gz": {"bytes": 23287494, "sha256": "7410d7ba107675b8f4d30f905439ea5644dd81bc9627e0cad229e639c68f7aaf", "source": "sources/historical/political/features.jsonl.gz"},
+  "culture/political/skipped.jsonl.gz": {"bytes": 687050, "sha256": "7cd80a47cd05c4e1bdefbbb7e975dd7750323eb4b4baca6fbd0624e3b1f953ff", "source": "sources/historical/political/skipped.jsonl.gz"},
+  "culture/sites/ohm-sources.jsonl.gz": {"bytes": 4172312, "sha256": "77f98872079e1f56e1ddb8b99c1622e4d2451c3a026ae818d40f81ebda1f7e5b", "source": "sources/historical/settlements/sources.jsonl.gz"},
+  "hydrology/ohm/excluded.jsonl.gz": {"bytes": 2875403, "sha256": "8cf4ff8f97cdeb9bab0a22e6cb40d182ba1d4cab238115ee1fa443a31f811cb1", "source": "sources/historical/waterways/excluded.jsonl.gz"},
+  "hydrology/ohm/sources.jsonl.gz": {"bytes": 432804, "sha256": "eb44a84393af92145e224c73f2cc97334dd09ae20846bf8c6617f23b6b6ca554", "source": "sources/historical/waterways/sources.jsonl.gz"},
+  "industry/modern/sources.jsonl.gz": {"bytes": 987355, "sha256": "d90e6192ed3cdf17d0c52177944d9f038dc6849f35f4d7b7b7c3205153490f4c", "source": "sources/modern/piers/sources.jsonl.gz"},
+  "industry/ohm/sources.jsonl.gz": {"bytes": 592681, "sha256": "5fef0ea46c0a19a789160cd5eeed52ab7d8ed883d037903d6d378542eaf629ee", "source": "sources/historical/industry/sources.jsonl.gz"},
+  "landmarks/ohm/sources.jsonl.gz": {"bytes": 8080696, "sha256": "ef682ea61b503b01a5ca4628be73417aaedce804f6fb6f3850a87f0005739556", "source": "sources/historical/buildings/sources.jsonl.gz"},
+  "landuse/ohm/skipped.jsonl.gz": {"bytes": 1262571, "sha256": "9bb61fb0463eedad52b7b9d90f8a810a5e129d281747d9498cb29023e662c840", "source": "sources/historical/landuse/skipped.jsonl.gz"},
+  "landuse/ohm/sources.jsonl.gz": {"bytes": 1966636, "sha256": "540809d9a68b1926f649997cba1d4dc0dd04cbb0669ef6c05f76bb18c6c97141", "source": "sources/historical/landuse/sources.jsonl.gz"},
+  "roads/historical/sources.jsonl.gz": {"bytes": 16396717, "sha256": "58ae30816658410894b87836d368dcc8b912d8e5ece33f165b4c0a90200017cb", "source": "sources/historical/roads/sources.jsonl.gz"},
+  "roads/modern/tiles.json": {"bytes": 4690194, "sha256": "301ca4ea16792f72aca539aa17b9aed043d43f1777c1aa20cb3181625afecfb2", "source": "sources/modern/roads/tiles.json"}
+}

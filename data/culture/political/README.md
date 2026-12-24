@@ -16,6 +16,8 @@ Names retain their original script and language tags. For a selected date, read 
 
 ## Files
 
+`python3 packaging/fetch_tables.py --with-records` fetches the features, areas, credits and skipped records from Time Fly Data, and `fetch_historical.py --with-inputs` the polygon shards.
+
 | File | Contents |
 | --- | --- |
 | `features.jsonl.gz` | One observation per line with OHM ID, kind, span, raw tags and longitude/latitude label point. Area observations also have a list of component indexes. |

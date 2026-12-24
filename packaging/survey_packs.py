@@ -53,7 +53,9 @@ def write_pins(manifest, root, paths):
 
 @traced
 def fetch(commit, folders, targets):
-    """Each target maps a repository prefix to (local directory, verified pins)."""
+    """Each target maps a repository prefix to (local directory, verified pins).
+
+    `folders` are the repository directories to download, or None for only the pinned files."""
     with tempfile.TemporaryDirectory() as work:
         root = Path(work)
 
@@ -65,7 +67,11 @@ def fetch(commit, folders, targets):
         git("fetch", "--no-tags", "--depth=1", "--filter=blob:none", "origin", commit)
         # Switching trees with sparse checkout batches the missing blobs. A path
         # checkout can issue a separate request per file. Never fetch screenshots.
-        git("sparse-checkout", "set", "--cone", *folders)
+        if folders is None:
+            files = [Path("/") / prefix / name for prefix, (_, pins) in targets.items() for name in pins]
+            git("sparse-checkout", "set", "--no-cone", *map(str, files))
+        else:
+            git("sparse-checkout", "set", "--cone", *folders)
         git("checkout", "-q", "--detach", commit)
         # Reject an incomplete download before replacing any installed files.
         for prefix, (_, pins) in targets.items():

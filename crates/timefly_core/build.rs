@@ -1,5 +1,6 @@
 //! Pin the external data tables for every target. The shell loads them before play
-//! and the core checks the entire set against these sizes and SHA-256 digests. Also embeds the
+//! and the core checks the entire set against these sizes and SHA-256 digests. Those of the
+//! tables kept in Time Fly Data come from `data/tables/packs.json`. Also embeds the
 //! skyline plans and the present-day building survey's windows. (The generation digest is `timefly_worldgen`'s build script.)
 
 #[path = "src/sha256.rs"]
@@ -90,6 +91,33 @@ fn survey_windows(data: &Path, out: &Path) {
     std::fs::write(out.join("survey_windows.bin"), windows).unwrap();
 }
 
+/// The size and SHA-256 of `path`, kept in the data repository and pinned here. The game can
+/// download it, so only tests and examples, which embed it (`test-tables`), need the file. A
+/// local file must be the pinned one: Git doesn't update it with the checkout.
+fn pinned_table(data: &Path, path: &str, pin: &serde_json::Value) -> (u64, String) {
+    const FETCH: &str = "run `python3 packaging/fetch_tables.py` from the repository root";
+    let bytes = pin["bytes"].as_u64().expect("a pin's size");
+    let sha256 = pin["sha256"].as_str().expect("a pin's hash").to_owned();
+    let source = data.join(path);
+    match std::fs::read(&source) {
+        Ok(local) => {
+            println!("cargo::rerun-if-changed={}", source.display());
+            assert!(
+                local.len() as u64 == bytes && sha256::sha256_hex(&local) == sha256,
+                "data/{path} is not the version in data/tables/packs.json: {FETCH}, or with \
+                 `--write-pins` after a new bake"
+            );
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => assert!(
+            std::env::var_os("CARGO_FEATURE_TEST_TABLES").is_none()
+                || std::env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("wasm32"),
+            "tests and examples need data/{path}: {FETCH}"
+        ),
+        Err(e) => panic!("reading {}: {e}", source.display()),
+    }
+    (bytes, sha256)
+}
+
 fn main() {
     // The skyline plans embedded below.
     println!("cargo::rerun-if-changed=../../data/culture");
@@ -101,7 +129,24 @@ fn main() {
     skyline_assets(&data, &out);
     survey_windows(&data, &out);
     let text = std::fs::read_to_string(&list).expect("reading data/fetched_tables.txt");
-    let mut tables = String::from("pub(crate) const TABLES: &[Table] = &[\n");
+    let pins = data.join("tables/packs.json");
+    let revision = data.join("tables/revision.txt");
+    println!("cargo::rerun-if-changed={}", pins.display());
+    println!("cargo::rerun-if-changed={}", revision.display());
+    let pins: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(pins).expect("reading data/tables/packs.json"))
+            .expect("data/tables/packs.json");
+    let revision = std::fs::read_to_string(revision).expect("reading data/tables/revision.txt");
+    let revision = revision.trim();
+    assert!(
+        revision.len() == 40 && revision.bytes().all(|b| b.is_ascii_hexdigit()),
+        "data/tables/revision.txt needs a full commit"
+    );
+    let mut tables = format!(
+        "/// The Time Fly Data commit that holds the tables not in this repository.\n\
+         pub const TABLES_REVISION: &str = {revision:?};\n\
+         pub(crate) const TABLES: &[Table] = &[\n"
+    );
     for path in text.lines().map(str::trim) {
         if path.is_empty() || path.starts_with('#') {
             continue;
@@ -113,15 +158,20 @@ fn main() {
                     .all(|b| b.is_ascii_alphanumeric() || b"/._-".contains(&b)),
             "invalid table path: {path}"
         );
-        let source = data.join(path);
-        println!("cargo::rerun-if-changed={}", source.display());
-        let bytes =
-            std::fs::read(&source).unwrap_or_else(|e| panic!("reading {}: {e}", source.display()));
+        let pin = pins.get(path);
+        let (bytes, sha256) = if let Some(pin) = pin {
+            pinned_table(&data, path, pin)
+        } else {
+            let source = data.join(path);
+            println!("cargo::rerun-if-changed={}", source.display());
+            let bytes = std::fs::read(&source)
+                .unwrap_or_else(|e| panic!("reading {}: {e}", source.display()));
+            (bytes.len() as u64, sha256::sha256_hex(&bytes))
+        };
         writeln!(
             tables,
-            "    Table {{ path: {path:?}, bytes: {}, sha256: {:?} }},",
-            bytes.len(),
-            sha256::sha256_hex(&bytes)
+            "    Table {{ path: {path:?}, bytes: {bytes}, sha256: {sha256:?}, data_repo: {} }},",
+            pin.is_some()
         )
         .expect("a String takes writes");
     }
