@@ -850,6 +850,8 @@ impl Drawn<'_> {
         h: f32,
     ) -> f32 {
         let lift = self.rise(p) as f32;
+        // On from the bridge's mapped end over the rest of the canal.
+        let h = self.quay_level(p).map_or(h, |quay| h.max(quay));
         let bank = if self.near_shore {
             shore.height_near(q.x, q.y, 5.).unwrap_or(h)
         } else {
@@ -877,18 +879,42 @@ impl Drawn<'_> {
         if !self.edge.stepped {
             return self.ground(p).max(self.surface(p));
         }
-        let quay = |q: DVec2| {
-            // Against the exact ground: the drawn one is a little off it on a bank.
+        self.quay_level(p).unwrap_or_else(|| {
+            let along = self.stepped_samples(p).map(|q| self.ground(q));
+            along.into_iter().fold(f32::MIN, f32::max)
+        })
+    }
+
+    /// The places along a stepped way about `p` that its height goes by.
+    fn stepped_samples(&self, p: DVec2) -> [DVec2; 5] {
+        [-8., -4., 0., 4., 8.].map(|m| p + self.axis * m)
+    }
+
+    /// The height of the quays about `p` on a stepped way over or beside a canal's water.
+    fn quay_level(&self, p: DVec2) -> Option<f32> {
+        if !self.edge.stepped {
+            return None;
+        }
+        let samples = self.stepped_samples(p);
+        // Against the exact ground: the drawn one is a little off it on a bank.
+        let water = samples.map(|q| {
             let surface = self.surface(q);
-            if surface > blended_height_m(&self.source.grid, q.x, q.y) {
-                surface + STEPPED_QUAY_M
-            } else {
-                self.ground(q)
-            }
-        };
-        (-2..=2)
-            .map(|k| quay(p + self.axis * (4. * f64::from(k))))
-            .fold(f32::MIN, f32::max)
+            (surface > blended_height_m(&self.source.grid, q.x, q.y)).then_some(surface)
+        });
+        water.iter().flatten().next()?;
+        let levels = samples.into_iter().zip(water).map(|(q, water)| {
+            water.map_or_else(|| self.ground(q), |surface| surface + STEPPED_QUAY_M)
+        });
+        Some(levels.fold(f32::MIN, f32::max))
+    }
+
+    /// Whether a stepped way at `p` is within a few steps of a canal's quay.
+    fn by_a_quay(&self, p: DVec2) -> bool {
+        self.edge.stepped
+            && self
+                .stepped_samples(p)
+                .iter()
+                .any(|q| self.surface(*q) <= blended_height_m(&self.source.grid, q.x, q.y))
     }
 
     /// The ground at `q`, raised over coarser terrain LODs (which can span dips or crests from
@@ -921,7 +947,8 @@ impl Drawn<'_> {
             || (self.edge.crossing == 0
                 && lift < 0.1
                 && self.surface(mid) - blended_height_m(&self.source.grid, mid.x, mid.y) > 1.
-                && !shore.near(mid.x, mid.y, 0.))
+                && !shore.near(mid.x, mid.y, 0.)
+                && !self.by_a_quay(mid))
             || (lift > 0. && landmark_span(self.source, mid, self.axis))
             || on_building_landmark
     }

@@ -175266,6 +175266,1962 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ait-benhaddou",
+      "outside_city": true,
+      "rank": 1570,
+      "group": "ait-benhaddou",
+      "name": "Aït Benhaddou",
+      "category": "Historic buildings",
+      "anchor": [
+        31.047661,
+        -7.129543
+      ],
+      "yaw_deg": 70,
+      "footprint": {
+        "rect": [
+          198,
+          178
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 26
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          31.047661,
+          -7.129543
+        ],
+        "rect": [
+          230,
+          210
+        ],
+        "yaw_deg": 70,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the bare hill and the river's bank"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1080,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ait-benhaddou",
+            "phase": "granary"
+          },
+          "caption": "one wall, one hill, everybody's lunch",
+          "top_m": 58.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/A%C3%AFt_Benhaddou (a fortress here from the 11th century; no building older than the 17th; a granary on the hilltop; a bridge since 2011)",
+            "https://whc.unesco.org/en/list/444",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the point, through Overture Maps)",
+            "Builder's estimates: the year; the walls and every height; the hill's shape"
+          ]
+        },
+        {
+          "from": 1650,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ait-benhaddou",
+            "phase": "ksar"
+          },
+          "caption": "mud houses with better towers than most castles",
+          "top_m": 58.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/A%C3%AFt_Benhaddou (a fortress here from the 11th century; no building older than the 17th; a granary on the hilltop; a bridge since 2011)",
+            "https://whc.unesco.org/en/list/444",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the carving, a simpler one; which houses stood when"
+          ]
+        },
+        {
+          "from": 1950,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ait-benhaddou",
+            "phase": "worn"
+          },
+          "caption": "everyone is moving across the river. The mud is going down to meet them",
+          "top_m": 56.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/A%C3%AFt_Benhaddou (a fortress here from the 11th century; no building older than the 17th; a granary on the hilltop; a bridge since 2011)",
+            "https://whc.unesco.org/en/list/444",
+            "Builder's estimates: the year; which houses fell"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "ait-benhaddou",
+            "phase": "now"
+          },
+          "caption": "it has been so many cities in so many films that it needs a rest",
+          "top_m": 56.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/A%C3%AFt_Benhaddou (a fortress here from the 11th century; no building older than the 17th; a granary on the hilltop; a bridge since 2011)",
+            "https://whc.unesco.org/en/list/444",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the carving, a simpler one"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bab-mansour",
+      "outside_city": true,
+      "rank": 1571,
+      "group": "bab-mansour",
+      "name": "Bab Mansour",
+      "category": "Historic buildings",
+      "anchor": [
+        33.892557,
+        -5.56457
+      ],
+      "yaw_deg": 231,
+      "footprint": {
+        "rect": [
+          68,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1732,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bab-mansour",
+            "phase": "gate"
+          },
+          "caption": "the sultan wanted a door nobody would forget. He died before it was done",
+          "top_m": 16.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bab_Mansur_al-%27Alj (finished in 1732; the towers' marble columns from older ruins; the inscription over the arch)",
+            "https://whc.unesco.org/en/list/793",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the tilework, a simpler pattern"
+          ]
+        },
+        {
+          "from": 1912,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bab-mansour",
+            "phase": "now"
+          },
+          "caption": "the big doors stay shut. Everybody goes round the side",
+          "top_m": 16.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bab_Mansur_al-%27Alj (finished in 1732; the towers' marble columns from older ruins; the inscription over the arch)",
+            "https://whc.unesco.org/en/list/793",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the tilework, a simpler pattern"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hassan-tower",
+      "outside_city": true,
+      "rank": 1572,
+      "group": "hassan-tower",
+      "name": "Hassan Tower",
+      "category": "Religious buildings",
+      "anchor": [
+        34.023292,
+        -6.822355
+      ],
+      "yaw_deg": 67,
+      "footprint": {
+        "rect": [
+          150,
+          230
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1199,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "hassan-tower",
+            "phase": "works"
+          },
+          "caption": "the sultan is dead and the ladders are down. That was the top half gone",
+          "top_m": 44.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hassan_Tower (begun in the 1190s, stopped in 1199; 16 m a side and 44 m high; a mosque of about 183 by 139 m with 348 columns; the earthquake of 1755; the mausoleum of 1971)",
+            "https://whc.unesco.org/en/list/1401",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how much of the hall was up"
+          ]
+        },
+        {
+          "from": 1755,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "hassan-tower",
+            "phase": "quake"
+          },
+          "caption": "the ground shook, and the columns went first",
+          "top_m": 44.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hassan_Tower (begun in the 1190s, stopped in 1199; 16 m a side and 44 m high; a mosque of about 183 by 139 m with 348 columns; the earthquake of 1755; the mausoleum of 1971)",
+            "Builder's estimates: which columns fell"
+          ]
+        },
+        {
+          "from": 1930,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "hassan-tower",
+            "phase": "cleared"
+          },
+          "caption": "they stood the columns up again, all in rows, holding up the sky",
+          "top_m": 44.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hassan_Tower (begun in the 1190s, stopped in 1199; 16 m a side and 44 m high; a mosque of about 183 by 139 m with 348 columns; the earthquake of 1755; the mausoleum of 1971)",
+            "https://whc.unesco.org/en/list/1401",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the columns' heights"
+          ]
+        },
+        {
+          "from": 1971,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hassan-tower",
+            "phase": "now"
+          },
+          "caption": "half a tower, 800 years late, and still the best thing in town",
+          "top_m": 44.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hassan_Tower (begun in the 1190s, stopped in 1199; 16 m a side and 44 m high; a mosque of about 183 by 139 m with 348 columns; the earthquake of 1755; the mausoleum of 1971)",
+            "https://whc.unesco.org/en/list/1401",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the columns' heights; the mausoleum, a simpler form"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skala-du-port",
+      "outside_city": true,
+      "rank": 1573,
+      "group": "skala-du-port",
+      "name": "Skala du Port",
+      "category": "Historic buildings",
+      "anchor": [
+        31.50991,
+        -9.773684
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          204,
+          108
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 4,
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1769,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "skala-du-port",
+            "phase": "fort"
+          },
+          "caption": "guns all along the wall, and wind from everywhere",
+          "top_m": 18.6,
+          "sources": [
+            "https://nomadotravel.app/ (Skala du Port, Essaouira: the two arms of the rampart, the square tower, the guns)",
+            "https://whc.unesco.org/en/list/753",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the number of guns; the south wing's end"
+          ]
+        },
+        {
+          "from": 1950,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "skala-du-port",
+            "phase": "now"
+          },
+          "caption": "the gulls hold the fort. They took it without a shot",
+          "top_m": 18.6,
+          "sources": [
+            "https://nomadotravel.app/ (Skala du Port, Essaouira: the two arms of the rampart, the square tower, the guns)",
+            "https://whc.unesco.org/en/list/753",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the number of guns"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bab-el-okla",
+      "outside_city": true,
+      "rank": 1574,
+      "group": "bab-el-okla",
+      "name": "Bab el-Okla",
+      "category": "Historic buildings",
+      "anchor": [
+        35.57045,
+        -5.36375
+      ],
+      "yaw_deg": 10,
+      "footprint": {
+        "rect": [
+          72,
+          54
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1490,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bab-el-okla",
+            "phase": "wall"
+          },
+          "caption": "people who had to leave Granada, and brought the walls with them",
+          "top_m": 18.1,
+          "sources": [
+            "https://www.romeartlover.it/Tetouan.html (Tétouan's gates and walls; Bab el-Okla)",
+            "https://whc.unesco.org/en/list/837",
+            "Builder's estimates: the year; every size; the houses"
+          ]
+        },
+        {
+          "from": 1830,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bab-el-okla",
+            "phase": "gate"
+          },
+          "caption": "a new gate with guns on top. White paint, for manners",
+          "top_m": 25.1,
+          "sources": [
+            "https://www.romeartlover.it/Tetouan.html (Tétouan's gates and walls; Bab el-Okla)",
+            "https://whc.unesco.org/en/list/837",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the houses"
+          ]
+        },
+        {
+          "from": 1956,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bab-el-okla",
+            "phase": "now"
+          },
+          "caption": "the queen's gate. No queen today, but do come in",
+          "top_m": 25.1,
+          "sources": [
+            "https://www.romeartlover.it/Tetouan.html (Tétouan's gates and walls; Bab el-Okla)",
+            "https://whc.unesco.org/en/list/837",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mazagan-cistern",
+      "outside_city": true,
+      "rank": 1575,
+      "group": "mazagan-cistern",
+      "name": "Cistern of Mazagan",
+      "category": "Historic buildings",
+      "anchor": [
+        33.256626,
+        -8.502661
+      ],
+      "yaw_deg": 65,
+      "footprint": {
+        "rect": [
+          60,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1514,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mazagan-cistern",
+            "phase": "castle"
+          },
+          "caption": "four towers and a store room. Nothing to see downstairs",
+          "top_m": 13.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Portuguese_Cistern_(Mazagan) (the castle of 1514, the cistern of 1541; about 33 by 34 m; 25 columns in five rows; one round opening; found again in 1916)",
+            "https://whc.unesco.org/en/list/1058",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the towers' sizes; every height"
+          ]
+        },
+        {
+          "from": 1541,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mazagan-cistern",
+            "phase": "cistern"
+          },
+          "caption": "they filled the store room with rain. It's quite dark, and I like it",
+          "top_m": 13.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Portuguese_Cistern_(Mazagan) (the castle of 1514, the cistern of 1541; about 33 by 34 m; 25 columns in five rows; one round opening; found again in 1916)",
+            "https://whc.unesco.org/en/list/1058",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the way in, wider here so a fly finds it"
+          ]
+        },
+        {
+          "from": 1916,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "mazagan-cistern",
+            "phase": "now"
+          },
+          "caption": "a grocer knocked through his wall and got very wet",
+          "top_m": 13.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Portuguese_Cistern_(Mazagan) (the castle of 1514, the cistern of 1541; about 33 by 34 m; 25 columns in five rows; one round opening; found again in 1916)",
+            "https://whc.unesco.org/en/list/1058",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the way in, wider here so a fly finds it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ketchaoua-mosque",
+      "outside_city": true,
+      "rank": 1576,
+      "group": "ketchaoua-mosque",
+      "name": "Ketchaoua Mosque",
+      "category": "Religious buildings",
+      "anchor": [
+        36.785091,
+        3.06076
+      ],
+      "yaw_deg": 12,
+      "footprint": {
+        "rect": [
+          36,
+          62
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1612,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ketchaoua-mosque",
+            "phase": "first"
+          },
+          "caption": "a small mosque by a field of goats, and named for them",
+          "top_m": 18.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ketchaoua_Mosque (1612, built anew in 1794, a cathedral from the 1840s, a mosque again since 1962; 23 steps; black-veined columns)",
+            "Builder's estimates: every size; the shape"
+          ]
+        },
+        {
+          "from": 1794,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ketchaoua-mosque",
+            "phase": "pasha"
+          },
+          "caption": "the pasha's turn. Same field, no goats, bigger dome",
+          "top_m": 26.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ketchaoua_Mosque (1612, built anew in 1794, a cathedral from the 1840s, a mosque again since 1962; 23 steps; black-veined columns)",
+            "https://whc.unesco.org/en/list/565",
+            "Builder's estimates: every size; the shape"
+          ]
+        },
+        {
+          "from": 1860,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ketchaoua-mosque",
+            "phase": "cathedral"
+          },
+          "caption": "somebody else's cathedral, in the same clothes",
+          "top_m": 39.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ketchaoua_Mosque (1612, built anew in 1794, a cathedral from the 1840s, a mosque again since 1962; 23 steps; black-veined columns)",
+            "https://whc.unesco.org/en/list/565",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the stripes, a simpler pattern"
+          ]
+        },
+        {
+          "from": 1962,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ketchaoua-mosque",
+            "phase": "now"
+          },
+          "caption": "given back. The towers were told to say something else",
+          "top_m": 39.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ketchaoua_Mosque (1612, built anew in 1794, a cathedral from the 1840s, a mosque again since 1962; 23 steps; black-veined columns)",
+            "https://whc.unesco.org/en/list/565",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the stripes, a simpler pattern"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ghardaia",
+      "outside_city": true,
+      "rank": 1577,
+      "group": "ghardaia",
+      "name": "Ghardaïa",
+      "category": "Historic buildings",
+      "anchor": [
+        32.488656,
+        3.67454
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          228,
+          228
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 18
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1053,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ghardaia",
+            "phase": "first"
+          },
+          "caption": "a mosque, a wall and a few houses. The desert is not impressed yet",
+          "top_m": 39.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gharda%C3%AFa (founded in the 11th century, usually dated 1048 or 1053; houses in rings round the mosque)",
+            "https://whc.unesco.org/en/list/188",
+            "Builder's estimates: every size; the houses' places; the hill's shape"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ghardaia",
+            "phase": "town"
+          },
+          "caption": "one house on top of the next, right up to the mosque",
+          "top_m": 49.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gharda%C3%AFa (founded in the 11th century, usually dated 1048 or 1053; houses in rings round the mosque)",
+            "https://whc.unesco.org/en/list/188",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; every height; the hill's shape"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ghardaia",
+            "phase": "now"
+          },
+          "caption": "no house may take its neighbour's sun. It's the law",
+          "top_m": 49.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gharda%C3%AFa (founded in the 11th century, usually dated 1048 or 1053; houses in rings round the mosque)",
+            "https://whc.unesco.org/en/list/188",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; every height; the hill's shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beni-hammad-mosque",
+      "outside_city": true,
+      "rank": 1578,
+      "group": "beni-hammad-mosque",
+      "name": "Great Mosque of the Beni Hammad",
+      "category": "Religious buildings",
+      "anchor": [
+        35.820936,
+        4.789463
+      ],
+      "yaw_deg": 81,
+      "footprint": {
+        "rect": [
+          62,
+          70
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          35.820936,
+          4.789463
+        ],
+        "rect": [
+          130,
+          140
+        ],
+        "yaw_deg": 81,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the grass of the old city"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1007,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "beni-hammad-mosque",
+            "phase": "mosque"
+          },
+          "caption": "the biggest mosque for a very long way, up where the goats live",
+          "top_m": 30.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Qal%27at_Bani_Hammad (1007; the minaret 24.7 m high and 6.5 m a side, carved on one face; the hall 53.2 by 34.2 m; the court 53.2 by 26.9 m)",
+            "https://whc.unesco.org/en/list/102",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the point, through Overture Maps)",
+            "Builder's estimates: the heights but the minaret's; the roof; the arches"
+          ]
+        },
+        {
+          "from": 1152,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "beni-hammad-mosque",
+            "phase": "ruin"
+          },
+          "caption": "the army left. The goats had been waiting",
+          "top_m": 22.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Qal%27at_Bani_Hammad (1007; the minaret 24.7 m high and 6.5 m a side, carved on one face; the hall 53.2 by 34.2 m; the court 53.2 by 26.9 m)",
+            "https://whc.unesco.org/en/list/102",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the point, through Overture Maps)",
+            "Builder's estimates: how much of each wall was left"
+          ]
+        },
+        {
+          "from": 1974,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "beni-hammad-mosque",
+            "phase": "now"
+          },
+          "caption": "one tower, one good side. It knows which one",
+          "top_m": 24.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Qal%27at_Bani_Hammad (1007; the minaret 24.7 m high and 6.5 m a side, carved on one face; the hall 53.2 by 34.2 m; the court 53.2 by 26.9 m)",
+            "https://whc.unesco.org/en/list/102",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the point, through Overture Maps)",
+            "Builder's estimates: the year; how much of each wall is left"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zaytuna-mosque",
+      "outside_city": true,
+      "rank": 1579,
+      "group": "zaytuna-mosque",
+      "name": "Zaytuna Mosque",
+      "category": "Religious buildings",
+      "anchor": [
+        36.797355,
+        10.17124
+      ],
+      "yaw_deg": 53,
+      "footprint": {
+        "rect": [
+          76,
+          78
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 864,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "zaytuna-mosque",
+            "phase": "hall"
+          },
+          "caption": "160 columns, borrowed from Carthage. Nobody was using it",
+          "top_m": 17.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Al-Zaytuna_Mosque (the hall of 864, the dome and galleries of about 991, the minaret of 1439, the east gallery of 1637, the minaret of 1894, 43 m high)",
+            "https://whc.unesco.org/en/list/36",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the walls' towers, a simpler plan"
+          ]
+        },
+        {
+          "from": 991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "zaytuna-mosque",
+            "phase": "court"
+          },
+          "caption": "a gallery to walk round in the shade, and a striped hat for the door",
+          "top_m": 17.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Al-Zaytuna_Mosque (the hall of 864, the dome and galleries of about 991, the minaret of 1439, the east gallery of 1637, the minaret of 1894, 43 m high)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the arches; the dome, a simpler pattern"
+          ]
+        },
+        {
+          "from": 1439,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "zaytuna-mosque",
+            "phase": "hafsid"
+          },
+          "caption": "a minaret at last. Thin, but polite",
+          "top_m": 27.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Al-Zaytuna_Mosque (the hall of 864, the dome and galleries of about 991, the minaret of 1439, the east gallery of 1637, the minaret of 1894, 43 m high)",
+            "Builder's estimates: the minaret's size and shape"
+          ]
+        },
+        {
+          "from": 1637,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "zaytuna-mosque",
+            "phase": "gallery"
+          },
+          "caption": "a white porch along the street, for sitting on",
+          "top_m": 34.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Al-Zaytuna_Mosque (the hall of 864, the dome and galleries of about 991, the minaret of 1439, the east gallery of 1637, the minaret of 1894, 43 m high)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the minaret's size and shape; the porch's height"
+          ]
+        },
+        {
+          "from": 1894,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "zaytuna-mosque",
+            "phase": "now"
+          },
+          "caption": "third minaret, and the tallest. I land on this one",
+          "top_m": 45.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Al-Zaytuna_Mosque (the hall of 864, the dome and galleries of about 991, the minaret of 1439, the east gallery of 1637, the minaret of 1894, 43 m high)",
+            "https://whc.unesco.org/en/list/36",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights but the minaret's; the net of stone, a simpler pattern"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ribat-sousse",
+      "outside_city": true,
+      "rank": 1580,
+      "group": "ribat-sousse",
+      "name": "Ribat of Sousse",
+      "category": "Historic buildings",
+      "anchor": [
+        35.827654,
+        10.638744
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          50,
+          54
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 796,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ribat-sousse",
+            "phase": "fort"
+          },
+          "caption": "half monks, half soldiers, all day looking at the sea",
+          "top_m": 14.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ribat_of_Sousse (a square of about 38 m; the tower dated 821; the hall of prayer over the gate)",
+            "https://whc.unesco.org/en/list/498",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights"
+          ]
+        },
+        {
+          "from": 821,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ribat-sousse",
+            "phase": "tower"
+          },
+          "caption": "light a fire up here and the next fort lights one too",
+          "top_m": 29.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ribat_of_Sousse (a square of about 38 m; the tower dated 821; the hall of prayer over the gate)",
+            "https://whc.unesco.org/en/list/498",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the tower's height"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ribat-sousse",
+            "phase": "worn"
+          },
+          "caption": "nobody has come by sea for ages. The teeth are falling out",
+          "top_m": 29.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ribat_of_Sousse (a square of about 38 m; the tower dated 821; the hall of prayer over the gate)",
+            "Builder's estimates: the year; how much was left"
+          ]
+        },
+        {
+          "from": 1722,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "ribat-sousse",
+            "phase": "now"
+          },
+          "caption": "mended, with a stair all the way up, for those without wings",
+          "top_m": 29.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ribat_of_Sousse (a square of about 38 m; the tower dated 821; the hall of prayer over the gate)",
+            "https://whc.unesco.org/en/list/498",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the tower's height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sidi-bou-said",
+      "outside_city": true,
+      "rank": 1581,
+      "group": "sidi-bou-said",
+      "name": "Sidi Bou Saïd",
+      "category": "Historic buildings",
+      "anchor": [
+        36.87114,
+        10.3483
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          98,
+          100
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 96,
+        "shoulder_m": 16
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            40,
+            160,
+            121.5,
+            350
+          ],
+          [
+            -120,
+            -100,
+            84.7,
+            350
+          ],
+          [
+            -200,
+            320,
+            118.3,
+            350
+          ],
+          [
+            320,
+            -20,
+            95.3,
+            200
+          ],
+          [
+            -240,
+            -360,
+            72.4,
+            200
+          ],
+          [
+            -400,
+            40,
+            62.0,
+            270
+          ],
+          [
+            180,
+            40,
+            100.7,
+            150
+          ],
+          [
+            -380,
+            -220,
+            60.7,
+            270
+          ],
+          [
+            440,
+            -120,
+            54.2,
+            110
+          ],
+          [
+            0,
+            -120,
+            90.6,
+            110
+          ],
+          [
+            40,
+            480,
+            47.1,
+            150
+          ],
+          [
+            -100,
+            -380,
+            64.6,
+            110
+          ],
+          [
+            360,
+            180,
+            33.9,
+            150
+          ],
+          [
+            -240,
+            60,
+            79.6,
+            200
+          ],
+          [
+            -80,
+            340,
+            128.9,
+            110
+          ],
+          [
+            40,
+            240,
+            129.0,
+            110
+          ],
+          [
+            120,
+            320,
+            95.9,
+            110
+          ],
+          [
+            140,
+            120,
+            117.9,
+            80
+          ],
+          [
+            100,
+            -160,
+            53.4,
+            80
+          ],
+          [
+            -180,
+            120,
+            100.7,
+            80
+          ],
+          [
+            -80,
+            220,
+            123.2,
+            80
+          ],
+          [
+            -60,
+            20,
+            95.0,
+            110
+          ],
+          [
+            -60,
+            460,
+            81.4,
+            80
+          ],
+          [
+            -360,
+            200,
+            82.3,
+            110
+          ],
+          [
+            -80,
+            560,
+            45.5,
+            80
+          ],
+          [
+            160,
+            420,
+            35.8,
+            110
+          ],
+          [
+            400,
+            -60,
+            81.9,
+            80
+          ],
+          [
+            -500,
+            240,
+            43.8,
+            110
+          ],
+          [
+            320,
+            320,
+            22.0,
+            80
+          ],
+          [
+            180,
+            -100,
+            48.7,
+            60
+          ],
+          [
+            360,
+            -140,
+            57.2,
+            80
+          ],
+          [
+            120,
+            -60,
+            73.1,
+            60
+          ],
+          [
+            20,
+            420,
+            72.9,
+            60
+          ],
+          [
+            -120,
+            140,
+            107.9,
+            80
+          ],
+          [
+            240,
+            40,
+            102.2,
+            80
+          ],
+          [
+            -140,
+            500,
+            80.1,
+            60
+          ],
+          [
+            60,
+            0,
+            94.2,
+            80
+          ],
+          [
+            -160,
+            -400,
+            72.5,
+            80
+          ],
+          [
+            280,
+            280,
+            39.1,
+            60
+          ],
+          [
+            -120,
+            440,
+            101.5,
+            60
+          ],
+          [
+            -260,
+            160,
+            94.4,
+            80
+          ],
+          [
+            200,
+            -140,
+            32.6,
+            80
+          ],
+          [
+            240,
+            340,
+            36.8,
+            60
+          ],
+          [
+            540,
+            -140,
+            14.8,
+            60
+          ],
+          [
+            -40,
+            280,
+            130.9,
+            60
+          ],
+          [
+            500,
+            -40,
+            19.3,
+            80
+          ],
+          [
+            180,
+            100,
+            114.0,
+            45
+          ],
+          [
+            300,
+            160,
+            47.5,
+            60
+          ],
+          [
+            40,
+            -180,
+            77.8,
+            34
+          ],
+          [
+            260,
+            420,
+            14.1,
+            60
+          ],
+          [
+            -140,
+            -480,
+            33.2,
+            60
+          ],
+          [
+            -140,
+            400,
+            121.4,
+            45
+          ],
+          [
+            0,
+            -60,
+            91.5,
+            60
+          ],
+          [
+            440,
+            80,
+            29.1,
+            60
+          ],
+          [
+            -140,
+            560,
+            52.6,
+            45
+          ],
+          [
+            -20,
+            580,
+            30.7,
+            60
+          ],
+          [
+            120,
+            260,
+            111.9,
+            60
+          ],
+          [
+            280,
+            -160,
+            38.6,
+            60
+          ],
+          [
+            200,
+            340,
+            59.1,
+            45
+          ],
+          [
+            100,
+            420,
+            49.2,
+            60
+          ],
+          [
+            -440,
+            260,
+            56.6,
+            60
+          ],
+          [
+            220,
+            -80,
+            64.1,
+            34
+          ],
+          [
+            -40,
+            420,
+            94.8,
+            45
+          ],
+          [
+            40,
+            360,
+            89.7,
+            45
+          ],
+          [
+            -80,
+            -140,
+            89.1,
+            60
+          ],
+          [
+            -60,
+            -460,
+            23.9,
+            45
+          ],
+          [
+            100,
+            160,
+            122.1,
+            60
+          ],
+          [
+            300,
+            220,
+            40.3,
+            60
+          ],
+          [
+            -40,
+            -360,
+            54.8,
+            34
+          ],
+          [
+            -40,
+            520,
+            53.9,
+            45
+          ],
+          [
+            360,
+            -100,
+            77.7,
+            45
+          ],
+          [
+            -60,
+            -80,
+            90.4,
+            60
+          ],
+          [
+            380,
+            60,
+            66.9,
+            45
+          ],
+          [
+            140,
+            -200,
+            38.2,
+            34
+          ],
+          [
+            -460,
+            180,
+            52.8,
+            60
+          ],
+          [
+            -100,
+            280,
+            128.3,
+            80
+          ],
+          [
+            -320,
+            220,
+            91.5,
+            60
+          ],
+          [
+            340,
+            260,
+            30.4,
+            60
+          ],
+          [
+            -520,
+            340,
+            29.7,
+            60
+          ],
+          [
+            460,
+            -20,
+            41.6,
+            34
+          ],
+          [
+            -160,
+            60,
+            89.8,
+            45
+          ],
+          [
+            220,
+            500,
+            9.2,
+            60
+          ],
+          [
+            200,
+            140,
+            97.9,
+            34
+          ],
+          [
+            200,
+            280,
+            72.5,
+            34
+          ],
+          [
+            340,
+            120,
+            44.6,
+            60
+          ],
+          [
+            -420,
+            120,
+            66.1,
+            45
+          ],
+          [
+            -140,
+            600,
+            34.3,
+            34
+          ],
+          [
+            -20,
+            240,
+            127.6,
+            60
+          ],
+          [
+            -80,
+            520,
+            59.1,
+            45
+          ],
+          [
+            520,
+            -180,
+            13.4,
+            45
+          ],
+          [
+            380,
+            300,
+            16.1,
+            45
+          ],
+          [
+            -80,
+            420,
+            104.6,
+            34
+          ],
+          [
+            60,
+            400,
+            67.1,
+            34
+          ],
+          [
+            480,
+            40,
+            16.7,
+            45
+          ],
+          [
+            160,
+            -80,
+            60.7,
+            34
+          ],
+          [
+            280,
+            380,
+            17.3,
+            34
+          ],
+          [
+            80,
+            -140,
+            61.6,
+            34
+          ],
+          [
+            160,
+            520,
+            13.7,
+            45
+          ],
+          [
+            -160,
+            360,
+            124.5,
+            60
+          ],
+          [
+            100,
+            -220,
+            40.0,
+            34
+          ],
+          [
+            440,
+            40,
+            38.9,
+            34
+          ],
+          [
+            -60,
+            -340,
+            59.3,
+            34
+          ],
+          [
+            -480,
+            340,
+            38.1,
+            45
+          ],
+          [
+            -100,
+            160,
+            113.7,
+            34
+          ],
+          [
+            -220,
+            180,
+            102.9,
+            60
+          ],
+          [
+            -180,
+            560,
+            49.3,
+            34
+          ],
+          [
+            -300,
+            -300,
+            67.5,
+            80
+          ],
+          [
+            180,
+            -60,
+            69.8,
+            34
+          ],
+          [
+            80,
+            320,
+            101.6,
+            45
+          ],
+          [
+            -160,
+            180,
+            107.6,
+            45
+          ],
+          [
+            220,
+            300,
+            57.9,
+            34
+          ],
+          [
+            0,
+            400,
+            81.2,
+            34
+          ],
+          [
+            540,
+            -100,
+            12.3,
+            34
+          ],
+          [
+            -600,
+            -100,
+            28.5,
+            80
+          ],
+          [
+            20,
+            340,
+            98.4,
+            34
+          ],
+          [
+            -340,
+            -100,
+            64.4,
+            110
+          ],
+          [
+            400,
+            -200,
+            18.7,
+            34
+          ],
+          [
+            400,
+            -120,
+            67.0,
+            34
+          ],
+          [
+            360,
+            -60,
+            89.0,
+            45
+          ],
+          [
+            240,
+            -40,
+            86.8,
+            34
+          ],
+          [
+            140,
+            400,
+            52.2,
+            34
+          ],
+          [
+            20,
+            -160,
+            85.8,
+            34
+          ],
+          [
+            -340,
+            -500,
+            21.7,
+            34
+          ],
+          [
+            -180,
+            600,
+            32.0,
+            34
+          ],
+          [
+            -140,
+            80,
+            96.5,
+            34
+          ],
+          [
+            280,
+            140,
+            54.5,
+            34
+          ],
+          [
+            100,
+            60,
+            105.1,
+            34
+          ],
+          [
+            140,
+            200,
+            105.8,
+            34
+          ],
+          [
+            220,
+            60,
+            104.5,
+            34
+          ],
+          [
+            -100,
+            -460,
+            32.6,
+            34
+          ],
+          [
+            -240,
+            100,
+            90.5,
+            34
+          ],
+          [
+            280,
+            200,
+            46.6,
+            34
+          ],
+          [
+            -80,
+            -500,
+            12.9,
+            34
+          ],
+          [
+            -320,
+            120,
+            79.1,
+            60
+          ],
+          [
+            240,
+            -120,
+            46.1,
+            34
+          ],
+          [
+            -600,
+            200,
+            25.0,
+            60
+          ],
+          [
+            -60,
+            640,
+            12.8,
+            34
+          ],
+          [
+            -100,
+            80,
+            97.7,
+            45
+          ],
+          [
+            200,
+            80,
+            107.8,
+            34
+          ],
+          [
+            -460,
+            320,
+            44.5,
+            34
+          ],
+          [
+            100,
+            20,
+            96.9,
+            34
+          ],
+          [
+            -120,
+            540,
+            58.9,
+            34
+          ],
+          [
+            560,
+            -80,
+            5.9,
+            34
+          ],
+          [
+            520,
+            -120,
+            20.5,
+            34
+          ],
+          [
+            240,
+            400,
+            19.5,
+            34
+          ],
+          [
+            320,
+            40,
+            88.1,
+            34
+          ],
+          [
+            -140,
+            -320,
+            65.3,
+            45
+          ],
+          [
+            -100,
+            400,
+            117.0,
+            34
+          ],
+          [
+            -360,
+            -480,
+            23.2,
+            34
+          ],
+          [
+            -280,
+            -180,
+            65.1,
+            110
+          ],
+          [
+            380,
+            340,
+            9.4,
+            34
+          ],
+          [
+            260,
+            160,
+            56.5,
+            34
+          ],
+          [
+            240,
+            460,
+            12.6,
+            45
+          ],
+          [
+            320,
+            -200,
+            18.9,
+            34
+          ],
+          [
+            -120,
+            620,
+            22.7,
+            34
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1235,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sidi-bou-said",
+            "phase": "tomb"
+          },
+          "caption": "a holy man looked at the sea from here until he died. You would too",
+          "top_m": 7.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sidi_Bou_Said (the holy man died in 1231; the blue and white of the 1920s)",
+            "Builder's estimates: the year; the tomb's shape and place"
+          ]
+        },
+        {
+          "from": 1750,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sidi-bou-said",
+            "phase": "village"
+          },
+          "caption": "summer houses for people who find Tunis too hot",
+          "top_m": 18.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sidi_Bou_Said (the holy man died in 1231; the blue and white of the 1920s)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; every height; doors, windows and roofs; which houses stood"
+          ]
+        },
+        {
+          "from": 1920,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sidi-bou-said",
+            "phase": "now"
+          },
+          "caption": "everything is white and blue. A fly shows up terribly",
+          "top_m": 18.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sidi_Bou_Said (the holy man died in 1231; the blue and white of the 1920s)",
+            "https://whc.unesco.org/en/list/1769",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: every height; the doors, windows and domes; the café's arch, a simpler one"
+          ]
+        }
+      ]
     }
   ]
 }

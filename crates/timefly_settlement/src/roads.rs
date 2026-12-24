@@ -1194,6 +1194,78 @@ mod tests {
         }
     }
 
+    /// A little bridge mapped shorter than its canal is wide carries its footway from quay to quay
+    /// (it stopped over the water and dropped into the bed, 2026-12-23).
+    #[test]
+    fn a_footway_runs_on_over_a_canal_wider_than_its_bridge() {
+        use timefly_core::region::ground_feature::{GroundFeature, GroundShape};
+        let (lat, lon) = (45.4372, 12.3320);
+        let mut source = crate::test_support::flat_source_at(lat, lon, 1.25);
+        // A canal 12 m wide that runs north and south, 72 to 84 m east of the middle.
+        std::sync::Arc::get_mut(&mut source.grid)
+            .unwrap()
+            .inner
+            .ground_features_mut()
+            .extend([
+                GroundFeature {
+                    centre: [78., 0.],
+                    half_span_m: 200.,
+                    elevation_m: -2.,
+                    shape: GroundShape::Bed {
+                        yaw_rad: std::f32::consts::FRAC_PI_2,
+                        half_width_m: 6.6,
+                        shoulder_m: 0.8,
+                    },
+                },
+                GroundFeature::gorge_water([78., -200.], [78., 200.], [0.; 2], 6.5),
+            ]);
+        let mut survey = Survey::default();
+        let mut network = Network::default();
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        for ([from, to], crossing) in [([40., 76.], 0), ([76., 80.], 1), ([80., 116.], 0)] {
+            let at = |east: f64| {
+                let east = east / (111_195. * lat.to_radians().cos());
+                [((lon + east) * 1e7) as i32, ((lat - 0.0005) * 1e7) as i32]
+            };
+            let piece = Road {
+                id: 10,
+                start: 2026.,
+                end: 2027.,
+                width: 1.6,
+                surface: 1,
+                crossing,
+                conjectural: 0,
+                path: 1,
+                points: vec![at(from), at(to)],
+                freeway: None,
+            };
+            piece.project(&source, key, &mut survey, &mut network, false, None);
+        }
+        while network.pending() {
+            network.step(&source, key, &mut survey);
+        }
+        let chunks = survey.chunks.values();
+        let mut spans: Vec<(f32, f32)> = chunks
+            .flat_map(|c| {
+                let raised = c.freeways.iter().map(|s| s.corners);
+                raised.chain(c.roads.iter().map(|s| s.corners))
+            })
+            .map(|corners| {
+                let lowest = corners.iter().map(|c| c.y).fold(f32::MAX, f32::min);
+                assert!(lowest > 1.25, "{corners:?}");
+                let easts = corners.map(|c| c.x);
+                let [west, east] = [f32::min, f32::max].map(|f| easts.into_iter().reduce(f));
+                (west.unwrap(), east.unwrap())
+            })
+            .collect();
+        spans.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let walked = spans.iter().fold(45., |to: f32, (west, east)| {
+            assert!(*west < to + 0.1, "a gap from {to} to {west}");
+            to.max(*east)
+        });
+        assert!(walked > 110., "{walked}");
+    }
+
     #[test]
     fn transverse_walks_belong_to_the_deck_but_crossing_routes_do_not() {
         let source = crate::test_support::flat_source_at(-33.852411, 151.210597, 0.);
