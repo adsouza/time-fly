@@ -1,0 +1,212 @@
+# The Mac download: builds the game for Apple silicon from main and puts it on the rolling `mac`
+# release, which the README's command fetches. Manual only (workflow_dispatch), to save CI minutes:
+#
+#   gh workflow run mac-package.yml
+#
+# Run it again after a rebake of the terrain or the railways: a slim install downloads those from
+# the web game, which serves only main's.
+#
+# Jobs: `binary` builds on a Mac, for Apple's SDK; `package` stages the slim install tree on Linux,
+# where the other workflows' data caches are; `publish` checks the package on a Mac, publishes it
+# and runs the README's command. No signing secrets: the linker's ad-hoc signature is enough for a
+# program fetched with curl. The tests ran in ci.yml before the merge.
+name: mac-package
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci/mac-download]
+
+permissions:
+  contents: read
+
+# One at a time, so an older build can't be published over a newer one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  binary:
+    runs-on: macos-26
+    timeout-minutes: 120
+    env:
+      # The oldest macOS the program starts on, whatever the runner's own version.
+      MACOSX_DEPLOYMENT_TARGET: "13.0"
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Rust toolchain (rust-toolchain.toml)
+        run: rustup toolchain install && rustc --version
+
+      # No Rust cache: runs are rare, and the repository's 10 GB cache quota is better spent on the
+      # pull request jobs.
+      - name: Optimized build
+        run: |
+          TIMEFLY_GIT_SHA=$(git rev-parse --short=7 HEAD) \
+            cargo build --locked --profile dist -p timefly
+          ls -l target/dist/timefly
+          file target/dist/timefly | grep -F arm64
+          codesign --verify --verbose target/dist/timefly
+          otool -L target/dist/timefly
+
+      # Artifacts don't keep the executable bit; tar does.
+      - name: Pack the binary
+        run: tar -C target/dist -czf timefly.tar.gz timefly
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mac-binary
+          path: timefly.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  # The steps up to the staging are linux-package.yml's, with the same cache keys.
+  package:
+    needs: binary
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      # Before anything writes into tools/bake, so the keys hash sources only.
+      - name: Bake cache keys
+        id: keys
+        run: |
+          {
+            echo "globe=$(python3 -I tools/bake/timefly_bake/cache_key.py globe)"
+            echo "tiles=$(python3 -I tools/bake/timefly_bake/cache_key.py tiles)"
+            echo "climate=$(python3 -I tools/bake/timefly_bake/cache_key.py climate)"
+          } >>"$GITHUB_OUTPUT"
+
+      - uses: ./.github/actions/historical-surveys
+      - uses: ./.github/actions/modern-surveys
+
+      - name: Cache baked globe
+        id: bake-cache
+        uses: actions/cache@v6
+        with:
+          path: crates/timefly/assets/data/globe
+          key: ${{ steps.keys.outputs.globe }}
+
+      - name: Cache baked tiles
+        id: tiles-cache
+        uses: actions/cache@v6
+        with:
+          path: crates/timefly/assets/data/tiles
+          key: ${{ steps.keys.outputs.tiles }}
+
+      - name: Cache baked climate
+        id: climate-cache
+        uses: actions/cache@v6
+        with:
+          path: crates/timefly/assets/data/climate
+          key: ${{ steps.keys.outputs.climate }}
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: tools/bake/uv.lock
+
+      - uses: ./.github/actions/railways
+
+      - name: Cache raw data
+        if: steps.bake-cache.outputs.cache-hit != 'true' || steps.tiles-cache.outputs.cache-hit != 'true'
+        uses: actions/cache@v6
+        with:
+          path: data/raw
+          key: raw-data-${{ hashFiles('data/sources.json') }}
+
+      - name: Fetch raw data (pinned, verified)
+        if: steps.bake-cache.outputs.cache-hit != 'true' || steps.tiles-cache.outputs.cache-hit != 'true'
+        working-directory: tools/bake
+        run: uv run --locked timefly-fetch --sources ../../data/sources.json --raw ../../data/raw
+
+      - name: Bake globe data
+        if: steps.bake-cache.outputs.cache-hit != 'true'
+        working-directory: tools/bake
+        run: uv run --locked timefly-bake --raw ../../data/raw --out ../../crates/timefly/assets/data/globe
+
+      - name: Bake region tiles
+        if: steps.tiles-cache.outputs.cache-hit != 'true'
+        working-directory: tools/bake
+        run: uv run --locked timefly-bake tiles --raw ../../data/raw --out ../../crates/timefly/assets/data/tiles
+
+      - name: Bake past climate
+        if: steps.climate-cache.outputs.cache-hit != 'true'
+        working-directory: tools/bake
+        run: uv run --locked timefly-bake climate --sources ../../data/sources.json --out ../../crates/timefly/assets/data/climate
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: mac-binary
+          path: mac-binary
+
+      - name: Stage and pack
+        run: |
+          tar -C mac-binary -xzf mac-binary/timefly.tar.gz
+          python3 packaging/fetch_osm_history.py crates/timefly/assets
+          packaging/linux/stage.sh mac-binary/timefly crates/timefly/assets staged
+          packaging/linux/stage-slim.sh staged staged-slim
+          rm -rf staged
+          du -sh staged-slim staged-slim/lib/time-fly/* staged-slim/lib/time-fly/assets/*
+          packaging/macos/package.sh staged-slim dist "$GITHUB_SHA"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mac-package
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0 # already xz
+
+  publish:
+    needs: package
+    runs-on: macos-26
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: mac-package
+          path: dist
+
+      # Window-less: the game starts, writes its log and ends.
+      - name: Check the package on a Mac
+        run: |
+          (cd dist && shasum -a 256 -c time-fly-mac.tar.xz.sha256)
+          mkdir unpacked
+          tar -C unpacked -xf dist/time-fly-mac.tar.xz
+          codesign --verify --verbose unpacked/time-fly-mac/time-fly
+          TIMEFLY_LOG_DIR="$RUNNER_TEMP/logs" unpacked/time-fly-mac/time-fly --diagnostics-probe=clean
+
+      - name: Publish
+        if: github.ref == 'refs/heads/main'
+        run: packaging/macos/publish.sh dist "$GITHUB_SHA"
+
+      # The exact text players copy (the README's only zsh block), in an empty home folder.
+      - name: Run the README's command
+        if: github.ref == 'refs/heads/main'
+        run: |
+          export HOME="$RUNNER_TEMP/home"
+          mkdir "$HOME"
+          awk '/^```$/ { on = 0 } on; /^```zsh$/ { on = 1 }' README.md >"$RUNNER_TEMP/install.zsh"
+          cat "$RUNNER_TEMP/install.zsh"
+          test -s "$RUNNER_TEMP/install.zsh"
+          zsh "$RUNNER_TEMP/install.zsh"
+          test ! -e "$HOME/time-fly-mac.tar.xz"
+          grep -F "$GITHUB_SHA" "$HOME/time-fly-mac/README.txt"
+          TIMEFLY_LOG_DIR="$RUNNER_TEMP/logs" "$HOME/time-fly-mac/time-fly" --diagnostics-probe=clean

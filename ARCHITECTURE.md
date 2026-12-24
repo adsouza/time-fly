@@ -112,9 +112,9 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | `tools/shader-check/` | The browser shader check's Node script, with its pinned `webgpu` package (`npm ci`). |
 | `data/` | Dataset pins (`sources.json`), dataset documentation (`README.md`) and committed tables used by the game (`hydrology/`, and `culture/`: the chronology, culture regions, human arrival, documented sites, settlement kits and the vessel table). |
 | [Survey manifests](data/README.md#survey-storage) | The game pins three commits of [Time Fly Data](https://github.com/adsouza/time-fly-data). Local copies of the packs under `crates/timefly/assets/` are ignored by Git. |
-| `packaging/` | The web page (`web/index.html`), Linux packages and scripts for fetching surveys, checking railway tiles and staging assets. |
+| `packaging/` | The web page (`web/index.html`), Linux and Mac packages and scripts for fetching surveys, checking railway tiles and staging assets. |
 | `docs/` | Design specs and plans (`superpowers/`), test evidence and performance notes (`testing/`), and developer notes (`dev/`). |
-| `.github/workflows/` | CI (`ci.yml`), the GitHub Pages deploy (`pages.yml`), Linux packages (`linux-package.yml`) and cache cleanup. |
+| `.github/workflows/` | CI (`ci.yml`), the GitHub Pages deploy (`pages.yml`), Linux packages (`linux-package.yml`), the Mac download (`mac-package.yml`) and cache cleanup. |
 
 ## Principles that shape the code
 
@@ -1109,6 +1109,11 @@ The same code builds for both targets. The main differences are:
   OSM and OpenHistoricalMap roads, industry, piers and political geography. They download
   modern streets, buildings, world tables, terrain grids and rail files as needed.
   Only the slim Flatpak adds network permission.
+- **Mac download.** `mac-package.yml`, run by hand on main, builds the game on a Mac, stages the
+  slim tree on Linux, packs it with `packaging/macos/package.sh` and swaps the files of the `mac`
+  release (`packaging/macos/publish.sh`). It then runs the README's install command, the only `zsh`
+  block there, on a Mac. The program has only the linker's ad-hoc signature, which macOS accepts
+  because `curl` sets no quarantine mark.
 - **Terrain and railway pins.** Pages and slim package staging check these pins.
   After an intentional dataset update, verify
   the raw bake with `python3 packaging/check_railways.py crates/timefly/assets/railways`.
