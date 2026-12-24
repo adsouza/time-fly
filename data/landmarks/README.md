@@ -1354,3 +1354,11 @@ for long houses with rows of windows, and the cellars in
 Monolithic Church and the cellars. Le Havre has its mapped shore in [`harbours.json`](../hydrology/harbours.json), the
 Meurthe at Nancy its real course in [`surveyed_reaches.json`](../hydrology/surveyed_reaches.json), and the hill at
 Fonserannes a box in [`fine_relief.bin`](../terrain/fine_relief.bin).
+
+**French forts and memorials (ranks 1681 to 1688)** is the forty-third group: Neuf-Brisach, Quéribus Castle, the
+Mulberry harbour at Arromanches, the Thiepval Memorial, Cordouan Lighthouse, the slag heaps of Loos-en-Gohelle, La
+Couvertoirade, and the Chauvet Cave. The models are in
+[`world/europe/forts/`](../../crates/timefly_landmarks/src/world/europe/forts/mod.rs), and the cave is in
+[`rock_art/chauvet.rs`](../../crates/timefly_landmarks/src/world/rock_art/chauvet.rs). The fly can go into the keep of
+Quéribus, through the gates of La Couvertoirade, and into the cave. The ridge under Quéribus has a box in
+[`fine_relief.bin`](../terrain/fine_relief.bin).

@@ -187002,6 +187002,716 @@
           ]
         }
       ]
+    },
+    {
+      "id": "neuf-brisach",
+      "outside_city": true,
+      "rank": 1681,
+      "group": "neuf-brisach",
+      "name": "Neuf-Brisach",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        48.01777,
+        7.528333
+      ],
+      "yaw_deg": 84.5,
+      "footprint": {
+        "rect": [
+          1182,
+          1182
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 196.2,
+        "shoulder_m": 40
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          48.01777,
+          7.528333
+        ],
+        "rect": [
+          1190,
+          1190
+        ],
+        "yaw_deg": 84.5,
+        "sources": [
+          "Builder's estimate: the town and its outer works"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1702,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "neuf-brisach",
+            "phase": "built"
+          },
+          "caption": "a town with eight corners and spikes all round it, like a snowflake",
+          "top_m": 15.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Neuf-Brisach (begun in 1698 to Vauban's plans, after the peace of 1697; eight sides; a square of four blocks in the middle; shelled from 2 to 10 November 1870)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the year; the ramparts' heights; the outer works are simpler than the real ones"
+          ]
+        },
+        {
+          "from": 1777,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "neuf-brisach",
+            "phase": "church"
+          },
+          "caption": "now there's a church, and you can see it over the walls",
+          "top_m": 34.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Neuf-Brisach (begun in 1698 to Vauban's plans, after the peace of 1697; eight sides; a square of four blocks in the middle; shelled from 2 to 10 November 1870)",
+            "https://whc.unesco.org/en/list/1283",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' number and shapes; most heights; the year of the church; the harm done in 1870 and 1945, left out"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "queribus-castle",
+      "outside_city": true,
+      "rank": 1682,
+      "group": "queribus-castle",
+      "name": "Quéribus Castle",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        42.8368,
+        2.621482
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          108,
+          54
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 640,
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          42.8368,
+          2.621482
+        ],
+        "rect": [
+          124,
+          76
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the crag"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1280,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "queribus-castle",
+            "phase": "royal"
+          },
+          "caption": "a castle on a tooth. Go in at the top, there's a stone palm tree holding up the roof",
+          "top_m": 40.6,
+          "sources": [
+            "https://www.cucugnan.fr/?p=5493 (named in a will of 1020; on France's frontier from 1258, and built again by the kings in the late 13th and the 14th century; of no more use after the peace of 1659)",
+            "https://en.wikipedia.org/wiki/Ch%C3%A2teau_de_Qu%C3%A9ribus (728 m up; given up in 1255; mended from 1951 and from 1998 to 2002)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the walls' heights; the roofs; the way in, wider than the real one"
+          ]
+        },
+        {
+          "from": 1659,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "queribus-castle",
+            "phase": "ruin"
+          },
+          "caption": "the frontier moved, so everybody went home and left the door open",
+          "top_m": 36.0,
+          "sources": [
+            "https://www.cucugnan.fr/?p=5493 (named in a will of 1020; on France's frontier from 1258, and built again by the kings in the late 13th and the 14th century; of no more use after the peace of 1659)",
+            "Builder's estimates: how much had fallen"
+          ]
+        },
+        {
+          "from": 2002,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "queribus-castle",
+            "phase": "restored"
+          },
+          "caption": "mended. It's always windy. I had to hold on",
+          "top_m": 40.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ch%C3%A2teau_de_Qu%C3%A9ribus (728 m up; given up in 1255; mended from 1951 and from 1998 to 2002)",
+            "https://whc.unesco.org/en/list/1755",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the walls' heights; the roofs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arromanches-mulberry",
+      "outside_city": true,
+      "rank": 1683,
+      "group": "arromanches-mulberry",
+      "name": "Mulberry Harbour, Arromanches",
+      "category": "harbours & waterfronts",
+      "anchor": [
+        49.354646,
+        -0.617204
+      ],
+      "yaw_deg": 298,
+      "footprint": {
+        "rect": [
+          446,
+          722
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          49.354646,
+          -0.617204
+        ],
+        "rect": [
+          460,
+          740
+        ],
+        "yaw_deg": 298,
+        "sources": [
+          "Builder's estimate: the boxes and the road"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1944,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "arromanches-mulberry",
+            "phase": "harbour"
+          },
+          "caption": "they brought a whole harbour with them across the sea, in pieces. It took ten days",
+          "top_m": 64.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mulberry_harbours (Mulberry B at Arromanches, June 1944 to March 1945; hollow boxes of concrete, pier heads on legs, roads on floats)",
+            "https://www.cheminsdememoire.gouv.fr/en/arromanches-harbour (146 boxes sunk in under ten days; two and a half million men could be landed in 100 days)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the number of boxes drawn, a small part of the real row; the ships; the balloons; the length of the road"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "arromanches-mulberry",
+            "phase": "now"
+          },
+          "caption": "a few big boxes are still standing out there with their feet in the water",
+          "top_m": 7.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mulberry_harbours (Mulberry B at Arromanches, June 1944 to March 1945; hollow boxes of concrete, pier heads on legs, roads on floats)",
+            "https://whc.unesco.org/en/list/1581",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how each box leans and what has broken off"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thiepval-memorial",
+      "outside_city": true,
+      "rank": 1684,
+      "group": "thiepval-memorial",
+      "name": "Thiepval Memorial",
+      "category": "monuments & memorials",
+      "anchor": [
+        50.050554,
+        2.685674
+      ],
+      "yaw_deg": 187,
+      "footprint": {
+        "rect": [
+          126,
+          190
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 120.5,
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          50.050554,
+          2.685674
+        ],
+        "rect": [
+          140,
+          200
+        ],
+        "yaw_deg": 187,
+        "sources": [
+          "Builder's estimate: the memorial's lawn"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1932,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "thiepval-memorial",
+            "phase": "now"
+          },
+          "caption": "72,000 names of soldiers nobody could find. I read as many as I could",
+          "top_m": 49.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Thiepval_Memorial (by Edwin Lutyens, 1928 to 1932; 43 m over a platform of 6.1 m; 16 piers; more than 72,000 names; 300 British and 300 French graves)",
+            "https://whc.unesco.org/en/list/1567",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the smaller arches' sizes; the wreaths; the steps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cordouan-lighthouse",
+      "outside_city": true,
+      "rank": 1685,
+      "group": "cordouan-lighthouse",
+      "name": "Cordouan Lighthouse",
+      "category": "lighthouses",
+      "anchor": [
+        45.586318,
+        -1.173326
+      ],
+      "yaw_deg": 62,
+      "footprint": {
+        "rect": [
+          94,
+          94
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          45.586318,
+          -1.173326
+        ],
+        "rect": [
+          104,
+          104
+        ],
+        "yaw_deg": 62,
+        "sources": [
+          "Builder's estimate: the rock"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1611,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cordouan-lighthouse",
+            "phase": "king"
+          },
+          "caption": "a lighthouse with a bedroom for the king. He never came",
+          "top_m": 49.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cordouan_Lighthouse (by Louis de Foix, 1584 to 1611; raised by Joseph Teulère in 1782 to 1789; 67.5 m)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the old top's shape and height; the rock; the pillars' number"
+          ]
+        },
+        {
+          "from": 1789,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cordouan-lighthouse",
+            "phase": "now"
+          },
+          "caption": "they took its hat off and made it much taller. It's the best place to be when the tide comes in",
+          "top_m": 67.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cordouan_Lighthouse (by Louis de Foix, 1584 to 1611; raised by Joseph Teulère in 1782 to 1789; 67.5 m)",
+            "https://whc.unesco.org/en/list/1625",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows; the rock; the pillars' number"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "loos-slag-heaps",
+      "outside_city": true,
+      "rank": 1686,
+      "group": "loos-slag-heaps",
+      "name": "Slag Heaps of Loos-en-Gohelle",
+      "category": "Engineering",
+      "anchor": [
+        50.444416,
+        2.780379
+      ],
+      "yaw_deg": 50.8,
+      "footprint": {
+        "rect": [
+          960,
+          1010
+        ],
+        "clear_m": [
+          960,
+          1010
+        ],
+        "spots_m": [
+          [
+            -198.5,
+            0,
+            262
+          ],
+          [
+            198.5,
+            0,
+            262
+          ],
+          [
+            387,
+            460,
+            48
+          ],
+          [
+            330,
+            440,
+            60
+          ],
+          [
+            292,
+            458,
+            45
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 56.5,
+        "shoulder_m": 40
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          50.444416,
+          2.780379
+        ],
+        "rect": [
+          960,
+          1010
+        ],
+        "yaw_deg": 50.8,
+        "sources": [
+          "Builder's estimate: the heaps and the pit"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1894,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "loos-slag-heaps",
+            "phase": "sunk"
+          },
+          "caption": "a deep hole, and a wheel that lets people down it on a rope",
+          "top_m": 39.4,
+          "sources": [
+            "https://tourisme-lens.fr/content/uploads/2020/08/FOCUS11.19-WEB-20220615.pdf (pit 11 from 1891 and at work from 1894; wrecked in the war; the steel frame of 45 m by 1925; the concrete tower of 66 m, 1958 to 1960; heaps 74 and 74a from 1960, now 186 m above the sea; closed on 31 January 1986)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the first frame's height; the sheds; the chimneys"
+          ]
+        },
+        {
+          "from": 1917,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "loos-slag-heaps",
+            "phase": "shelled"
+          },
+          "caption": "there was a battle here for three years. Even the holes have holes",
+          "top_m": 6.4,
+          "sources": [
+            "https://tourisme-lens.fr/content/uploads/2020/08/FOCUS11.19-WEB-20220615.pdf (pit 11 from 1891 and at work from 1894; wrecked in the war; the steel frame of 45 m by 1925; the concrete tower of 66 m, 1958 to 1960; heaps 74 and 74a from 1960, now 186 m above the sea; closed on 31 January 1986)",
+            "Builder's estimates: what was left standing"
+          ]
+        },
+        {
+          "from": 1925,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "loos-slag-heaps",
+            "phase": "steel"
+          },
+          "caption": "new wheels, up on long steel legs",
+          "top_m": 45.3,
+          "sources": [
+            "https://tourisme-lens.fr/content/uploads/2020/08/FOCUS11.19-WEB-20220615.pdf (pit 11 from 1891 and at work from 1894; wrecked in the war; the steel frame of 45 m by 1925; the concrete tower of 66 m, 1958 to 1960; heaps 74 and 74a from 1960, now 186 m above the sea; closed on 31 January 1986)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the sheds; the chimneys"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "loos-slag-heaps",
+            "phase": "tip"
+          },
+          "caption": "a new tower, and two black hills that grow every day. They're made of what isn't coal",
+          "top_m": 93.1,
+          "sources": [
+            "https://tourisme-lens.fr/content/uploads/2020/08/FOCUS11.19-WEB-20220615.pdf (pit 11 from 1891 and at work from 1894; wrecked in the war; the steel frame of 45 m by 1925; the concrete tower of 66 m, 1958 to 1960; heaps 74 and 74a from 1960, now 186 m above the sea; closed on 31 January 1986)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how high the hills stood by then: the game draws them two thirds done; the track up each"
+          ]
+        },
+        {
+          "from": 1986,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "loos-slag-heaps",
+            "phase": "closed"
+          },
+          "caption": "the pit's shut and birch trees are climbing the black hills. The hills are still warm inside",
+          "top_m": 141.0,
+          "sources": [
+            "https://tourisme-lens.fr/content/uploads/2020/08/FOCUS11.19-WEB-20220615.pdf (pit 11 from 1891 and at work from 1894; wrecked in the war; the steel frame of 45 m by 1925; the concrete tower of 66 m, 1958 to 1960; heaps 74 and 74a from 1960, now 186 m above the sea; closed on 31 January 1986)",
+            "https://whc.unesco.org/en/list/1360",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the trees; the third, flat heap, left out"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "la-couvertoirade",
+      "outside_city": true,
+      "rank": 1687,
+      "group": "la-couvertoirade",
+      "name": "La Couvertoirade",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        43.912348,
+        3.317049
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          152,
+          130
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 794,
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          43.912348,
+          3.317049
+        ],
+        "rect": [
+          160,
+          140
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the walled village"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "la-couvertoirade",
+            "phase": "castle"
+          },
+          "caption": "some knights live here with a lot of sheep",
+          "top_m": 24.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/La_Couvertoirade (the Templars' castle of the 12th and 13th centuries, which lost its two upper floors; the wall of the Knights of St John, 1439 to 1450)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the castle's height; which houses stood; the church"
+          ]
+        },
+        {
+          "from": 1439,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "la-couvertoirade",
+            "phase": "walled"
+          },
+          "caption": "a wall all the way round, to keep the sheep in or the English out",
+          "top_m": 24.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/La_Couvertoirade (the Templars' castle of the 12th and 13th centuries, which lost its two upper floors; the wall of the Knights of St John, 1439 to 1450)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the walls', towers' and houses' heights"
+          ]
+        },
+        {
+          "from": 1880,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "la-couvertoirade",
+            "phase": "now"
+          },
+          "caption": "the castle lost its top, and most of the people went to live somewhere with a river",
+          "top_m": 19.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/La_Couvertoirade (the Templars' castle of the 12th and 13th centuries, which lost its two upper floors; the wall of the Knights of St John, 1439 to 1450)",
+            "https://whc.unesco.org/en/list/1153",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year the castle lost its floors; the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chauvet-cave",
+      "outside_city": true,
+      "rank": 1688,
+      "group": "chauvet-cave",
+      "name": "Chauvet Cave",
+      "category": "rock art",
+      "anchor": [
+        44.388113,
+        4.416073
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          90,
+          88
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 193,
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          44.388113,
+          4.416073
+        ],
+        "rect": [
+          100,
+          100
+        ],
+        "yaw_deg": 180,
+        "sources": [
+          "Builder's estimate: the cliff over the cave"
+        ]
+      },
+      "stages": [
+        {
+          "from": -23974,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chauvet-cave",
+            "phase": "painted"
+          },
+          "caption": "there are lions in here! They're all looking at something tasty. They're only drawings. I checked",
+          "top_m": 24.0,
+          "sources": [
+            "https://worldhistory.org/Chauvet_Cave (the horses' panel; 16 lions after 7 bison; 17 rhinos; hands and dots of red; the bear's skull on a stone; found on 18 December 1994)",
+            "https://whc.unesco.org/en/list/1426",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the figures' places, which are nearer together than the real ones; the cave's shape; the year is the oldest that the game knows, and the paintings are some 8,000 years older"
+          ]
+        },
+        {
+          "from": -19500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chauvet-cave",
+            "phase": "sealed"
+          },
+          "caption": "half the cliff fell down in front of the door. A fly can still squeeze in",
+          "top_m": 24.0,
+          "sources": [
+            "https://worldhistory.org/Chauvet_Cave (the horses' panel; 16 lions after 7 bison; 17 rhinos; hands and dots of red; the bear's skull on a stone; found on 18 December 1994)",
+            "Builder's estimates: the year; the gap over the rocks: the real cave was shut fast"
+          ]
+        },
+        {
+          "from": 1994,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chauvet-cave",
+            "phase": "found"
+          },
+          "caption": "somebody felt a little wind coming out of the rocks, and dug",
+          "top_m": 24.0,
+          "sources": [
+            "https://worldhistory.org/Chauvet_Cave (the horses' panel; 16 lions after 7 bison; 17 rhinos; hands and dots of red; the bear's skull on a stone; found on 18 December 1994)",
+            "https://whc.unesco.org/en/list/1426",
+            "Builder's estimates: the walk of steel; people can't go in, but there's a copy near by"
+          ]
+        }
+      ]
     }
   ]
 }

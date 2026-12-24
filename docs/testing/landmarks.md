@@ -726,3 +726,11 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1678 | Pommery Chalk Cellars, Reims, 49.2436, 4.051 | From 250 a stair into white chalk, and rooms like pyramids. From 1900 a red front with two turrets, and walls of green bottles. |
 | 1679 | Royal Saltworks, Arc-et-Senans, 47.032875, 5.777804 | From 1820 half a circle of houses round one with pillars, and smoke holes on two long roofs. In 1929 some roofs are gone. Today they are back. |
 | 1680 | Fonserannes Locks, Canal du Midi, 43.330685, 3.199895 | From 1728 eight pools going down a hill like stairs, with water falling at each gate. Today white boats. |
+| 1681 | Neuf-Brisach, 48.01777, 7.528333 | From 1728 a town with eight sides, all its streets straight, a big square in the middle and pointed earth walls all round. From 1820 a church beside the square. |
+| 1682 | Quéribus Castle, 42.8368, 2.621482 | From 1350 a castle in three steps on a high narrow rock. In the keep one round pillar holds up the ceiling. From 1728 the roofs are gone. Today they are back. |
+| 1683 | Mulberry Harbour, Arromanches, 49.354646, -0.617204 | From 1950 six broken concrete boxes in the sea off the beach. |
+| 1684 | Thiepval Memorial, 50.050554, 2.685674 | From 1950 a very big brick arch with smaller arches on every side, and rows of graves before it: stones on one side, crosses on the other. |
+| 1685 | Cordouan Lighthouse, 45.586318, -1.173326 | From 1655 a round tower with a dome on a rock in the sea. From 1820 it is much taller and plain above. |
+| 1686 | Slag Heaps of Loos-en-Gohelle, 50.444416, 2.780379 | In 1900 a frame with wheels and two chimneys. In 1929 a taller steel frame. In 1974 two dark hills and a concrete tower. From 1991 the hills are twice as high as the tower, with small trees. |
+| 1687 | La Couvertoirade, 43.912348, 3.317049 | From 1200 a tall plain castle and a few houses. From 1450 a wall with round towers and two square gates that the fly can go through. From 1900 the castle is lower. |
+| 1688 | Chauvet Cave, 44.388113, 4.416073 | At 21,975 BCE a cave in a cliff with lions, rhinos and horses in black. Later stops have big rocks before the mouth, with a gap over them. From 2026 a steel walk inside. |

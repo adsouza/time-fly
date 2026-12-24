@@ -201,7 +201,7 @@ const LOW_HILLS: [&str; 8] = [
 #[test]
 fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
     let r = shipped();
-    assert_eq!(r.boxes.len(), 36);
+    assert_eq!(r.boxes.len(), 37);
     for b in &r.boxes {
         let deepest = b.resid().iter().copied().min().unwrap_or(0);
         let least = if LOW_HILLS.contains(&b.id.as_str()) {
@@ -211,7 +211,7 @@ fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
         };
         // A box may instead put back a ridge that the coarse ground smooths away.
         let highest = b.resid().iter().copied().max().unwrap_or(0);
-        let ridge = b.id == "meintjieskop" && highest > 150;
+        let ridge = matches!(b.id.as_str(), "meintjieskop" | "queribus") && highest > 150;
         // Or a gentle slope that eight locks stand on, where a few metres count.
         let slope = b.id == "fonserannes" && highest > 30;
         assert!(

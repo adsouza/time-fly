@@ -2724,3 +2724,44 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The gates, the boats and the height of the water in each lock are guesses. All the locks are drawn full.
 * The water slope beside the locks and the rest of the canal aren't modelled.
+
+### Neuf-Brisach (rank 1681)
+
+* The windows' number and shapes and most of the heights are guesses.
+* The outer works are simpler than the real ones, and the year 1702 is a guess. The harm done in 1870 and 1945 isn't drawn.
+* The other eleven places that Vauban fortified aren't modelled.
+
+### Quéribus Castle (rank 1682)
+
+* The year 1280, the walls' heights and how much had fallen by 1820 are guesses. The way in is wider than the real one, so that the fly can use it.
+* Carcassonne has its own entry. The six other castles aren't modelled.
+
+### Mulberry Harbour, Arromanches (rank 1683)
+
+* Seven boxes stand for more than a hundred. The real road ran on to the beach. The boxes at the tides' mean height are drawn as if the sea never moved.
+* The game has no stop between 1929 and 1950, so the harbour at work shows at no stop, and 1950 has the boxes that were left.
+
+### Thiepval Memorial (rank 1684)
+
+* The smaller arches' sizes and the wreaths are guesses. The names aren't drawn.
+* The other cemeteries and memorials aren't modelled.
+
+### Cordouan Lighthouse (rank 1685)
+
+* The old top's shape is a guess. The rock is always bare, as at low tide.
+* The lamp doesn't shine at night.
+
+### Slag Heaps, Loos-en-Gohelle (rank 1686)
+
+* The hills are drawn two thirds done from 1960, though they had only just begun. The first frame's height, the sheds and the chimneys are guesses.
+* The third, flat heap isn't modelled.
+
+### La Couvertoirade (rank 1687)
+
+* The houses, the wall and the gates lie as on the map. Their heights, and which houses stood in 1200, are guesses.
+* The other villages and the sheep's pastures of the Causses aren't modelled.
+
+### Chauvet Cave (rank 1688)
+
+* The paintings are about 8,000 years older than the oldest date that the game knows.
+* The figures are nearer together than the real ones. A gap over the fallen rocks lets the fly in, though the real cave was shut fast.
