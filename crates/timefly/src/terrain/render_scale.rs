@@ -578,6 +578,19 @@ pub(crate) fn apply_render_scale(
     }
 }
 
+/// Has Bevy read the region camera's new target the frame [`apply_render_scale`] swaps it.
+///
+/// `camera_system` looks for a changed window, image or projection, not a changed target
+/// (Bevy 0.20.1). Back at 1.0 the camera so kept the scaled image's size and its scale factor of
+/// 1, and drew the UI at that: tiny on a phone (2026-12-24).
+fn read_new_target(
+    mut region: Query<&mut Projection, (With<RegionCamera>, Changed<RenderTarget>)>,
+) {
+    for mut projection in &mut region {
+        projection.set_changed();
+    }
+}
+
 /// Back to drawing the region straight to its target: the stretch camera, its node and the image
 /// go, and the UI returns to the region camera if it is active.
 fn unstretch(
@@ -618,7 +631,8 @@ pub(crate) fn add_render_scale(app: &mut App) {
         .add_message::<GpuFrameMeasured>()
         .add_systems(
             PostUpdate,
-            apply_render_scale
+            (apply_render_scale, read_new_target)
+                .chain()
                 .before(CameraUpdateSystems)
                 .before(UiSystems::Prepare),
         );
