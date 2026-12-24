@@ -462,7 +462,7 @@ mod tests {
                 .peekable();
             assert!(reaches.peek().is_some(), "{}", city.reaches);
             assert!(
-                reaches.all(|r| r.depth_m >= crate::flight::dive::DIVE_MIN_DEPTH_M),
+                reaches.all(|r| r.depth_m >= crate::flight::dive::ROOMY_DEPTH_M),
                 "{}",
                 city.reaches
             );

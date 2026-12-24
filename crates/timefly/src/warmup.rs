@@ -98,7 +98,7 @@ use crate::underwater::submerged::{
     SubmergedMaterial, clear_material, growth_material, stand_in_mesh, submerged_material,
 };
 use crate::underwater::{UnderwaterMaterial, UnderwaterPart, surface_mesh};
-use crate::water::{WaterMaterial, water_look, water_material};
+use crate::water::{WaterMaterial, shoal_material, water_look, water_material};
 use tracing::instrument;
 
 /// The warm-up's render layer: its camera, sun, patch, sea, sky, cloud, dragonfly, boulder and
@@ -360,13 +360,15 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
     let terrain = terrain_m.add(terrain_material(&paint, &saved));
     // The sea binds the stand-in's water textures (`Field::dry`: no water, no river), as the
     // region's water binds its own.
-    let water = water_m.add(water_material(
+    let water = water_material(
         &buffer,
         &volcanic_features,
         &fields.inner_water,
         &fields.apron_water,
         water_look(&grid),
-    ));
+    );
+    let shoals = water_m.add(shoal_material(&water));
+    let water = water_m.add(water);
     let mut target = Image::new_target_texture(1, 1, WARMUP_TARGET_FORMAT, None);
     target.asset_usage = RenderAssetUsages::RENDER_WORLD;
     let target = images.add(target);
@@ -542,6 +544,13 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
             .spawn((drawn("Warm-up sea"), MeshMaterial3d(water), MeshTag::new(0)))
             .id(),
         commands
+            .spawn((
+                drawn("Warm-up shallows"),
+                MeshMaterial3d(shoals),
+                MeshTag::new(0),
+            ))
+            .id(),
+        commands
             .spawn((drawn("Warm-up sky"), MeshMaterial3d(sky)))
             .id(),
         commands
@@ -701,18 +710,18 @@ mod tests {
         *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
         app.update();
         let entities = app.world().resource::<RegionWarmup>().entities.clone();
-        assert_eq!(entities.len(), 19);
+        assert_eq!(entities.len(), 20);
         // Its camera has no clusters (ruling R28), without the app-wide observer.
         crate::clusters::assert_no_clusters(app.world_mut());
         // Fourteen textures (six height, surface and ecology fields, the land use, the two water
         // fields the sea binds, the palette, the ground's three saved ones, the 1 x 1 target), nine meshes (a stone on the bed's, the quad, the terrain's quad
         // without holes, the water's surface from below, the dragonfly, a boulder, a fine field boulder, a foam collar and a plant card), three buffers
         // (patches, railway cuts and volcanic features), one of
-        // each material, the transition cloud's included (M3 Task 5), the two of the water from below, the stones' and the plants' on its bed and the jellies' over it, the dragonfly's body and
+        // each material, two of the sea (the see-through shallows are the second), the transition cloud's included (M3 Task 5), the two of the water from below, the stones' and the plants' on its bed and the jellies' over it, the dragonfly's body and
         // wing materials (final review), the boulders', the field boulders' and the collars'
         // (Tasks 9 and 11c, M4 Task 10), and the plants' trunk and foliage materials (M4 Task
         // 7), over the same palette.
-        assert_eq!(asset_counts(&app), [14, 9, 3, 1, 1, 1, 1, 2, 3, 2, 3, 2]);
+        assert_eq!(asset_counts(&app), [14, 9, 3, 1, 2, 1, 1, 2, 3, 2, 3, 2]);
         {
             let world = app.world_mut();
             // Everything on its own layer, none of it the region's camera or sun.
@@ -829,13 +838,13 @@ mod tests {
         let world = app.world_mut();
         let mut seas = world.query::<(Entity, &MeshMaterial3d<WaterMaterial>)>();
         let seas: Vec<_> = seas.iter(world).map(|(e, m)| (e, m.0.clone())).collect();
-        assert_eq!(seas.len(), 1);
-        assert!(entities.contains(&seas[0].0));
-        let material = world
-            .resource::<Assets<WaterMaterial>>()
-            .get(&seas[0].1)
-            .unwrap()
-            .clone();
+        // The solid water, then the see-through shallows: two pipelines.
+        assert_eq!(seas.len(), 2);
+        assert!(seas.iter().all(|(sea, _)| entities.contains(sea)));
+        let materials = world.resource::<Assets<WaterMaterial>>();
+        let [material, shoals] = [0, 1].map(|k| materials.get(&seas[k].1).unwrap().clone());
+        let modes = [&material, &shoals].map(|m| m.base.alpha_mode);
+        assert_eq!(modes, [AlphaMode::Mask(0.0), AlphaMode::Blend]);
         let images = world.resource::<Assets<Image>>();
         let grid = warmup_grid();
         for (handle, field) in [

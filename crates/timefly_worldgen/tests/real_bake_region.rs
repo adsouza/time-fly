@@ -1929,7 +1929,7 @@ fn venice_stands_low_over_its_lagoon() {
 #[ignore = "needs the real bake and tiles under assets/"]
 fn venices_canals_open_on_the_lagoon() {
     use bevy_math::DVec2;
-    use timefly_core::flight::dive::{DIVE_MIN_DEPTH_M, SWIM_MIN_DEPTH_M};
+    use timefly_core::flight::dive::ROOMY_DEPTH_M;
     use timefly_core::landmarks::canals;
     use timefly_core::terrain::drawn::sounding;
     use timefly_worldgen::generate::RegionPrep;
@@ -1970,8 +1970,8 @@ fn venices_canals_open_on_the_lagoon() {
                 .collect();
             let least = depths.iter().copied().fold(f64::INFINITY, f64::min);
             println!("{rio}: at least {least:.2} m deep");
-            assert!(least >= SWIM_MIN_DEPTH_M, "{rio}: {depths:.1?}");
-            assert!(depths[99] >= DIVE_MIN_DEPTH_M - 0.1, "{rio}: {depths:.1?}");
+            assert!(least >= 1.0, "{rio}: {depths:.1?}");
+            assert!(depths[99] >= ROOMY_DEPTH_M - 0.1, "{rio}: {depths:.1?}");
         }
     });
 }

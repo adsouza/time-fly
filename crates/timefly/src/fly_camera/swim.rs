@@ -8,7 +8,7 @@ use bevy::ecs::system::SystemParam;
 use bevy::math::DVec2;
 use timefly_core::flight::chase::orbit_elevation_deg;
 use timefly_core::flight::dive::{
-    Column, DRIFT_MPS, Dive, DiveInputs, SURFACE_CLEARANCE_M, SWIM_MIN_DEPTH_M, Swap, Swim, Water,
+    Column, DRIFT_MPS, Dive, DiveInputs, SURFACE_CLEARANCE_M, Swap, Swim, TIGHTEST, Water,
     downstream, nearest_water, swim, swim_wish, wet_share,
 };
 
@@ -24,8 +24,14 @@ use crate::application::view::{BedObstacles, Canals, CloudDensity, IceFloes};
 pub const SWIM_CHASE_M: f64 = 0.75;
 /// ...this far off the bed...
 const EYE_BED_CLEARANCE_M: f64 = 0.15;
-/// ...and this far under the surface.
+/// ...and this far under the surface, both less in shallow water ([`Column::tightness`])...
 const EYE_SURFACE_CLEARANCE_M: f64 = 0.12;
+/// ...but never so near the surface that the view cuts through it.
+const EYE_SURFACE_NEAREST_M: f64 = 0.07;
+/// The eye keeps over water this deep (m), or over this share of the nymph's own depth of water
+/// where that is less.
+const EYE_DEPTH_M: f64 = 0.5;
+const EYE_DEPTH_SHARE: f64 = 0.7;
 /// Looking down from right under the surface, where the eye can't rise over the nymph, it comes in
 /// no nearer than this (m)...
 const SURFACE_NEAREST_M: f64 = 0.35;
@@ -81,13 +87,15 @@ pub(super) struct DiveWorld<'w> {
     cloud: Option<ResMut<'w, CloudDensity>>,
 }
 
-/// Whether the fly at `p` is right on `water` it may dive into. `surface_m` is what it flies over
-/// there: the water's level, or the ground a city's canal is painted on.
-fn on_water(p: DVec3, water: Option<Column>, surface_m: impl Fn() -> f64) -> bool {
-    water.is_some_and(|w| {
-        w.divable()
-            && p.y - w.level_m.max(surface_m()) <= f64::from(FLY_CLEARANCE_M) + ON_WATER_SLACK_M
-    })
+/// How far (m) under the surface of `w` the eye stays.
+fn eye_depth_m(w: &Column) -> f64 {
+    (EYE_SURFACE_CLEARANCE_M * w.tightness()).max(EYE_SURFACE_NEAREST_M)
+}
+
+/// Whether the fly at `p` is as low as it flies over water of `level_m`. `surface_m` is what it
+/// flies over there: the water's level, or the ground a city's canal is painted on.
+fn hovers_on(p: DVec3, level_m: f64, surface_m: f64) -> bool {
+    p.y - level_m.max(surface_m) <= f64::from(FLY_CLEARANCE_M) + ON_WATER_SLACK_M
 }
 
 /// Whether the player asks down while hovering: a fly on its way only skims.
@@ -115,9 +123,13 @@ fn put_in_water(
     limit_m: f64,
 ) -> Option<DiveState> {
     let was = state.water?;
-    let at = nearest_water(fly.pos_m.xz(), limit_m, |q| {
-        waters.column(q).is_some_and(|c| c.divable()) && same_kind(was.kind, waters.kind(q))
-    })?;
+    let nearest = |holds: fn(&Column) -> bool| {
+        nearest_water(fly.pos_m.xz(), limit_m, |q| {
+            waters.column(q).is_some_and(|c| holds(&c)) && same_kind(was.kind, waters.kind(q))
+        })
+    };
+    // Shallows only where there is nothing better.
+    let at = nearest(Column::roomy).or_else(|| nearest(Column::divable))?;
     let column = waters.column(at)?;
     let y = (column.level_m - was.depth_m)
         .min(column.ceiling_m() - SWAP_PAST_M)
@@ -212,9 +224,11 @@ pub(super) fn step_dive(
     let intent = &*world.intent;
     let dt_s = intent.dt_s.min(f64::from(MAX_STEP_S));
     let up = f64::from(intent.movement.move_local.y + intent.scroll_climb());
-    let on_water = on_water(p, here, || {
-        flight_surface_m(&region.grid, &LodSettings::region(), p.x, p.z)
+    let hovered = here.filter(|w| w.divable() || w.too_shallow()).filter(|w| {
+        let surface_m = flight_surface_m(&region.grid, &LodSettings::region(), p.x, p.z);
+        hovers_on(p, w.level_m, surface_m)
     });
+    let on_water = hovered.is_some_and(|w| w.divable());
     let inputs = DiveInputs {
         dt_s,
         pressing_down: on_water && pressing_down(intent),
@@ -295,7 +309,9 @@ pub(super) fn step_dive(
         });
     } else {
         next.water = None;
-        next.barred = None;
+        // The water is drawn solid, so nothing else tells why a held descent does nothing.
+        let shallow = hovered.is_some_and(|w| w.too_shallow()) && pressing_down(intent);
+        next.barred = shallow.then_some(Barred::Shallow);
     }
     state.set_if_neq(next);
     if let Some(cloud) = world.cloud.as_mut()
@@ -319,13 +335,14 @@ pub(super) fn water_chase_pose(fly: &FlyState, waters: &Waters) -> ChasePose {
     let p = fly.pos_m;
     let forward = (Quat::from_rotation_y(fly.yaw) * Vec3::NEG_Z).as_dvec3();
     let look = chase_look_pitch_deg(fly.pitch);
-    let (bed, level) = waters
-        .column(p.xz())
-        .map_or((p.y, p.y), |w| (w.bed_m, w.level_m));
-    let room = |_: f64| p.y - bed - EYE_BED_CLEARANCE_M;
+    let (lowest, highest) = waters.column(p.xz()).map_or((p.y, p.y), |w| {
+        let off_bed_m = EYE_BED_CLEARANCE_M * w.tightness();
+        (w.bed_m + off_bed_m, w.level_m - eye_depth_m(&w))
+    });
+    let room = |_: f64| p.y - lowest;
     let orbit = orbit_elevation_deg(look);
     let (distance, elevation) = look_up_rig(look, SWIM_CHASE_M, orbit, room);
-    let over = (level - EYE_SURFACE_CLEARANCE_M - p.y).max(0.0);
+    let over = (highest - p.y).max(0.0);
     let (distance, elevation) = under_surface(distance, elevation, look, over);
     chase_pose_at(p, forward, DVec3::Y, distance, elevation, look)
 }
@@ -349,13 +366,14 @@ fn under_surface(distance: f64, elevation_deg: f64, look_deg: f64, over_m: f64) 
 /// `pose` for the nymph at `fly`, its eye drawn in until it is over water again and kept between
 /// the bed and the surface there. The view keeps its direction.
 pub(super) fn keep_eye_in_water(fly: DVec3, pose: ChasePose, waters: &Waters) -> ChasePose {
-    let deep = EYE_BED_CLEARANCE_M + EYE_SURFACE_CLEARANCE_M + 0.1;
-    let deep = deep.max(0.5 * SWIM_MIN_DEPTH_M);
+    let own_m = waters.column(fly.xz()).map_or(0.0, |w| w.depth_m());
+    let deep = EYE_DEPTH_M.min(EYE_DEPTH_SHARE * own_m);
     let share = wet_share(fly.xz(), pose.eye.xz(), deep, |q| waters.column(q));
     let mut eye = fly + (pose.eye - fly) * share;
     if let Some(w) = waters.column(eye.xz()) {
-        let top = w.level_m - EYE_SURFACE_CLEARANCE_M;
-        eye.y = eye.y.min(top).max((w.bed_m + EYE_BED_CLEARANCE_M).min(top));
+        let top = w.level_m - eye_depth_m(&w);
+        let bottom = w.bed_m + EYE_BED_CLEARANCE_M * w.tightness();
+        eye.y = eye.y.min(top).max(bottom.min(top));
     }
     ChasePose {
         eye,
@@ -365,6 +383,7 @@ pub(super) fn keep_eye_in_water(fly: DVec3, pose: ChasePose, waters: &Waters) ->
 }
 
 const _: () = assert!(EYE_SURFACE_CLEARANCE_M < SURFACE_CLEARANCE_M);
+const _: () = assert!(EYE_SURFACE_NEAREST_M < SURFACE_CLEARANCE_M * TIGHTEST);
 
 /// Whether the fly waits for the swap or swims: its own step then does not run.
 pub(super) fn holds_fly(dive: Dive) -> bool {

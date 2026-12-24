@@ -41,8 +41,15 @@ fn light_net(p: vec2<f32>, t: f32, scale: f32, turn: f32, seed: u32) -> f32 {
     return saturate(1.0 - 2.6 * abs(gradient_noise3(vec3<i32>(bent_cell), bent - bent_cell, seed)));
 }
 
+// How bright the nets of light are at `at` (m, on the surface where the light came in), mean 0.45.
+fn light_nets(at: vec2<f32>, t: f32) -> f32 {
+    let a = light_net(at, t, 1.1, 0.3, 71u);
+    let b = light_net(at, t, 1.7, 1.9, 73u);
+    return 0.9 * pow(a, 4.0) + 0.6 * pow(b, 4.0) + 1.2 * a * a * b * b;
+}
+
 // What the ripples of the surface do to the light at `p` (render space) on ground facing `n`: a net
-// of bright lines, sharpest a metre or two down and gone in the deep. A factor of mean 1; 1 in the
+// of bright lines, sharpest from half a metre to two down and gone in the deep. A factor of mean 1; 1 in the
 // air and where the net is too small to see.
 fn caustics(p: vec3<f32>, n: vec3<f32>) -> f32 {
     if !under_water() {
@@ -50,15 +57,11 @@ fn caustics(p: vec3<f32>, n: vec3<f32>) -> f32 {
     }
     let depth = water_depth(p.y);
     let away = distance(p, view.world_position.xyz);
-    let strength = smoothstep(0.05, 1.0, depth) * exp(-depth / 6.0) * saturate(n.y)
+    let strength = smoothstep(0.05, 0.6, depth) * exp(-depth / 6.0) * saturate(n.y)
         * (1.0 - smoothstep(10.0, 28.0, away));
     if strength < 0.01 {
         return 1.0;
     }
-    let at = p.xz - SUN_LEAN * depth;
-    let t = globals.time;
-    let a = light_net(at, t, 1.1, 0.3, 71u);
-    let b = light_net(at, t, 1.7, 1.9, 73u);
-    let net = 0.9 * pow(a, 4.0) + 0.6 * pow(b, 4.0) + 1.2 * a * a * b * b;
+    let net = light_nets(p.xz - SUN_LEAN * depth, globals.time);
     return max(1.0 + 1.1 * strength * (net - 0.45), 0.0);
 }

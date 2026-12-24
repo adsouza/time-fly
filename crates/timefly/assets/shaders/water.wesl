@@ -62,11 +62,15 @@
 //   a fixed reach up the beach and back, with a foam line riding it. The vertex stage raises the
 //   surface by the same level (`swash_level_at`), so the water laid over the beach is drawn at
 //   its own height and the ground and plants in front of it keep it out by the depth test.
+// - Shallows: water under SHOAL_DEPTH_M deep is left out here and drawn by a second, blended
+//   material with this same shader (`draws_shoals`), so the bed shows through it, less the
+//   deeper it lies, with a net of sunlight on it.
 
 import package::terrain_cdlod::{
     GORGE_RIBBON_M, TerrainBuffer, TerrainParams, WaterSample, across_span_m, blended_water, cdlod_morph, cell_local,
     fog_position, gorge_ground, gorge_water, grid_index_of, origin_local, river_surface, texel_step, to_local,
 };
+import package::daylight::{SUN_LEAN, light_nets};
 import package::noise::{gradient_noise2, gradient_noise3, hash3};
 import package::waves::{
     TAU, SWASH_MAX_AMPLITUDE_M, SWASH_PROBE_M, swash_amplitude_m, swash_level_m, swash_reach_factor,
@@ -95,7 +99,8 @@ struct WaterLook {
     // x: constant depth pull (m); y, z: camera heights (m) where the shallow tint starts and
     // finishes calming.
     pull: vec4<f32>,
-    // rgb: the shallow colour seen from altitude.
+    // rgb: the shallow colour seen from altitude; w: 1 where this draws the see-through shallows,
+    // 0 where it draws the rest of the water (`shoal_opacity`).
     shallow_far: vec4<f32>,
     // x: swell amplitude per component (m); y, z: camera heights (m) where the displacement
     // starts and finishes fading out; w: vertices per wavelength for full displacement.
@@ -430,6 +435,29 @@ fn no_vertex(instance_index: u32) -> WaterVertexOutput {
     );
 }
 
+// Water shallower than SHOAL_DEPTH_M is drawn a second time, blended over the bed: `SHOAL_*` and
+// `shoal_opacity` in water.rs.
+const SHOAL_DEPTH_M: f32 = 0.5;
+const SHOAL_CLEAREST: f32 = 0.1;
+const SHOAL_SILT: f32 = 0.7;
+const SHOAL_SILT_DEPTH_M: f32 = 0.15;
+const SHOAL_PULL: f32 = 0.6;
+// The net of light on the bed: how much of a pixel its brightest lines cover, over water this deep
+// (m) or deeper, and how high the sun stands in the water there.
+const SHOAL_NET: f32 = 0.42;
+const SHOAL_NET_DEPTH_M: f32 = 0.25;
+
+// True while this material draws the see-through shallows.
+fn draws_shoals() -> bool {
+    return look.shallow_far.w > 0.5;
+}
+
+// How much of the bed `depth_m` of water hides, of which `silt` (0 to 1) is muddy.
+fn shoal_opacity(depth_m: f32, silt: f32) -> f32 {
+    let clean = mix(SHOAL_CLEAREST, 1.0, smoothstep(0.0, SHOAL_DEPTH_M, depth_m));
+    return mix(clean, 1.0, SHOAL_SILT * silt * smoothstep(0.0, SHOAL_SILT_DEPTH_M, depth_m));
+}
+
 // `surface` (render space) on the screen, its depth pulled toward the camera as the water's.
 fn pulled_clip(surface: vec3<f32>, wet: f32) -> vec4<f32> {
     let ray = surface - view.world_position;
@@ -437,7 +465,10 @@ fn pulled_clip(surface: vec3<f32>, wet: f32) -> vec4<f32> {
     // Near the eye the constant part shrinks with the distance (WATER_NEAR_PULL), so the water
     // never jumps a plant standing a hand's breadth in front of it.
     let constant = min(look.pull.x, WATER_NEAR_PULL * distance);
-    let pull = min((constant + look.sky_horizon.w * distance) * wet, 0.5 * distance);
+    // The see-through shallows lie behind the solid water, which so hides them before they shade
+    // wherever it is drawn.
+    let share = select(1.0, SHOAL_PULL, draws_shoals());
+    let pull = min((constant + look.sky_horizon.w * distance) * wet, 0.5 * distance) * share;
     return position_world_to_clip(surface - ray * (pull / max(distance, 1e-3)));
 }
 
@@ -814,6 +845,23 @@ fn pixel_dither(xy: vec2<f32>) -> f32 {
     return fract(52.982919 * fract(dot(xy, vec2<f32>(0.06711056, 0.00583715))));
 }
 
+// How much the bright lines of the net of light on a bed `depth_m` down cover at `bed_xz` (render
+// space).
+fn light_on_shoal(bed_xz: vec2<f32>, depth_m: f32, footprint: f32) -> f32 {
+    let strength = SHOAL_NET * smoothstep(0.0, SHOAL_NET_DEPTH_M, depth_m) * octave_weight(footprint, 0.5);
+    if strength < 0.01 {
+        return 0.0;
+    }
+    return saturate(strength * light_nets(bed_xz - SUN_LEAN * depth_m, globals.time));
+}
+
+// The light on a white bed where the water of `albedo` is lit to `lit`, in the shade of what stands
+// over it too.
+fn apply_white(lit: vec3<f32>, albedo: vec3<f32>) -> vec3<f32> {
+    let share = max(max(lit.r, lit.g), lit.b) / max(max(max(albedo.r, albedo.g), albedo.b), 1e-3);
+    return vec3<f32>(0.95, 0.93, 0.80) * share;
+}
+
 @fragment
 fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
     let params = terrain.params;
@@ -887,6 +935,10 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     // The water's thickness over the floor; land wherever the floor is above the water level.
     let water = depth + level;
     if water <= 0.0 && !drop {
+        discard;
+    }
+    // The two materials share the water out between them by its depth.
+    if draws_shoals() != (water < SHOAL_DEPTH_M && !drop) {
         discard;
     }
 
@@ -1074,7 +1126,23 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     let sky = reflected_sky(normal, v, look.sky_zenith.rgb, look.sky_horizon.rgb);
     let sheen = water_sheen(water, plume + river_w * river_silt(length(w.flow)));
     let reflection = max(mix(fresnel, 1.0, current), sheen);
-    color = vec4<f32>(mix(color.rgb, sky, reflection * (1.0 - foam)), 1.0);
+    let mirrored = reflection * (1.0 - foam);
+    if draws_shoals() {
+        // What shows of the water's own colour over the bed, then its reflection over both.
+        let silt = saturate(plume + river_w * river_silt(length(w.flow)));
+        let own_share = max(shoal_opacity(water, silt), foam);
+        // The bed's net of sunlight, seen through the bent ray.
+        let ray = refract(-v, normal, 1.0 / 1.333);
+        let bed_xz = render_xz + ray.xz * (water / max(-ray.y, 0.3));
+        let lit = light_on_shoal(bed_xz, water, footprint) * (1.0 - own_share);
+        let sunlit = apply_white(color.rgb, albedo);
+        let below = own_share + lit;
+        color = vec4<f32>((color.rgb * own_share + sunlit * lit) / below, below);
+        let cover = color.a + mirrored * (1.0 - color.a);
+        color = vec4<f32>(mix(color.rgb * color.a, sky, mirrored) / max(cover, 1e-3), cover);
+    } else {
+        color = vec4<f32>(mix(color.rgb, sky, mirrored), 1.0);
+    }
 
     var out: FragmentOutput;
     pbr_input.world_position = vec4<f32>(fog_position(params, pbr_input.world_position.xyz), 1.0);
