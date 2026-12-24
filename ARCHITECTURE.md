@@ -1112,7 +1112,7 @@ The same code builds for both targets. The main differences are:
 - **Mac download.** `mac-package.yml`, run by hand on main, cross-compiles the game on Linux with
   `packaging/macos/cross.sh`: stub libraries made from the names in
   `packaging/macos/system-symbols.txt` stand in for Apple's SDK, so a system function that is not
-  listed fails the link. It packs the slim tree with `packaging/macos/package.sh`, and
+  listed fails the link. It packs the slim tree as `Time Fly.app` with `packaging/macos/package.sh`, and
   `packaging/macos/publish.sh` gives every build a release of its own, which is never changed. The
   README's install command, the only `zsh` block there, resolves the latest release once; the
   script runs it against the new release before that becomes the latest. So no other release of

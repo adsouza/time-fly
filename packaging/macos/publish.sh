@@ -17,14 +17,14 @@ releases="https://github.com/$GH_REPO/releases"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-(cd "$dist" && shasum -a 256 -c time-fly-mac.tar.xz.sha256)
+(cd "$dist" && shasum -a 256 -c time-fly-app.tar.xz.sha256)
 
 notes="For Macs with Apple silicon. Built from [\`${commit:0:7}\`](https://github.com/$GH_REPO/tree/$commit).
 
 Install it with [the Terminal command in the README](https://github.com/$GH_REPO#download-for-mac), not from the links below: macOS blocks this program when a browser downloaded it."
 
 # gh uploads to a hidden draft and publishes it when both files are up.
-gh release create "$version" "$dist/time-fly-mac.tar.xz" "$dist/time-fly-mac.tar.xz.sha256" \
+gh release create "$version" "$dist/time-fly-app.tar.xz" "$dist/time-fly-app.tar.xz.sha256" \
   --prerelease --target "$commit" --title "Time Fly for Mac, $version" --notes "$notes"
 
 # The exact text players copy, the README's only zsh block, with this version for the latest.
@@ -33,9 +33,11 @@ awk '/^```$/ { on = 0 } on; /^```zsh$/ { on = 1 }' "$root/README.md" |
 grep -qF "/releases/tag/$version" "$work/install.zsh"
 mkdir "$work/home"
 HOME="$work/home" zsh "$work/install.zsh"
-grep -qF "$commit" "$work/home/time-fly-mac/README.txt"
-test -x "$work/home/time-fly-mac/time-fly"
-test -z "$(find "$work/home" -maxdepth 1 -name '*.tar.xz*')"
+app="$work/home/Applications/Time Fly.app"
+grep -qF "$commit" "$app/Contents/Info.plist"
+test -x "$app/Contents/MacOS/time-fly"
+test -d "$app/Contents/MacOS/assets/"
+test "$(ls "$work/home/Applications")" = "Time Fly.app"
 
 gh release edit "$version" --prerelease=false --latest
 for _ in 1 2 3 4 5 6; do

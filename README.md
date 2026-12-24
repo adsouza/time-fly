@@ -14,28 +14,22 @@ When flying high over a region, look for small coloured dots and dashes. Descend
 
 ## Download for Mac
 
-On a Mac with Apple silicon (M1 or later) and macOS 13 or later, paste this into Terminal. It downloads the newest version, checks that the file arrived whole and unpacks it into `time-fly-mac` in your home folder.
+On a Mac with Apple silicon (M1 or later) and macOS 13 or later, paste this into Terminal. It downloads the newest version, checks that the file arrived whole and installs `Time Fly.app` into the `Applications` folder in your home folder.
 
 ```zsh
 (
-  cd ~ &&
+  mkdir -p ~/Applications && cd ~/Applications &&
   url=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/adsouza/time-fly/releases/latest) &&
   url=${url/releases\/tag/releases\/download} &&
-  curl -fL --fail-early -O $url/time-fly-mac.tar.xz -O $url/time-fly-mac.tar.xz.sha256 &&
-  shasum -a 256 -c time-fly-mac.tar.xz.sha256 &&
-  rm -rf time-fly-mac &&
-  tar -xf time-fly-mac.tar.xz &&
-  rm time-fly-mac.tar.xz time-fly-mac.tar.xz.sha256
+  curl -fL --fail-early -O $url/time-fly-app.tar.xz -O $url/time-fly-app.tar.xz.sha256 &&
+  shasum -a 256 -c time-fly-app.tar.xz.sha256 &&
+  rm -rf "Time Fly.app" &&
+  tar -xf time-fly-app.tar.xz &&
+  rm time-fly-app.tar.xz time-fly-app.tar.xz.sha256
 )
 ```
 
-Then start the game:
-
-```sh
-~/time-fly-mac/time-fly
-```
-
-To update, paste the first command again. Your settings and saved flight are kept elsewhere, so they stay. Get the game this way rather than from the [release page](https://github.com/adsouza/time-fly/releases): the program isn't notarized by Apple, so macOS blocks a copy that a browser downloaded. Like the slim Linux packages [below](#desktop-data-and-desktop-packages), it downloads the world tables (about 111 MB) at first launch, and more as you explore.
+Then start Time Fly from Spotlight or Finder like any other app. To update, quit the game and paste the command again. Your settings and saved flight are kept elsewhere, so they stay. Get the game this way rather than from the [release page](https://github.com/adsouza/time-fly/releases): the program isn't notarized by Apple, so macOS blocks a copy that a browser downloaded. Like the slim Linux packages [below](#desktop-data-and-desktop-packages), it downloads the world tables (several dozen MB) at first launch, and more as you explore.
 
 ## Keyboard and mouse controls
 
@@ -100,7 +94,7 @@ The first launch writes it with the defaults. Set `"controls"` to `"minecraft"` 
 The Linux packaging workflow produces the slim Debian package and Flatpak by default, and builds the full offline packages only when dispatched with the `full` input.
 
 - **Full** (opt-in via the `full` workflow input) includes the world tables, regional terrain, railways and all survey packs. Choose this for fully offline play, benchmarks and headless tools.
-- **Slim** (`~slim` in the Debian filename or `-slim.flatpak`) omits the world tables, terrain grids, railway tiles, about 756 MB of surveyed buildings and 416 MB of modern streets. Dated OSM and OpenHistoricalMap roads are included. First launch needs internet access for the world tables (about 111 MB, with a small window showing the progress). The game also downloads the terrain overview (about 10 MB) and fetches regional tiles, railways, modern streets and nearby building packs as you explore. Only the slim Flatpak has network permission.
+- **Slim** (`~slim` in the Debian filename or `-slim.flatpak`) omits the world tables, terrain grids, railway tiles, about 756 MB of surveyed buildings and 416 MB of modern streets. Dated OSM and OpenHistoricalMap roads are included. First launch needs internet access for the world tables (several dozen MB, with a small window showing the progress). The game also downloads the terrain overview (about 10 MB) and fetches regional tiles, railways, modern streets and nearby building packs as you explore. Only the slim Flatpak has network permission.
 
 The [Mac download](#download-for-mac) holds the same data as the slim Linux packages. The `mac-package` workflow, run by hand on `main`, builds it on Linux and publishes each build as a release of its own. Its `full-opt` input optimizes the game fully, which takes much longer to build.
 

@@ -2,21 +2,24 @@
 # Packs the Mac download from a slim install tree (packaging/linux/stage.sh, with the Mac binary,
 # then packaging/linux/stage-slim.sh). OUT_DIR gets:
 #
-#   time-fly-mac.tar.xz           one folder, time-fly-mac/, that runs from anywhere:
-#     time-fly                      the game (ad-hoc signed by the linker, which is all that Apple
+#   time-fly-app.tar.xz           one app, "Time Fly.app", that runs from anywhere:
+#     Contents/Info.plist
+#     Contents/MacOS/time-fly       the game (ad-hoc signed by the linker, which is all that Apple
 #                                   silicon asks of a program that no browser downloaded)
-#     assets/                       beside it, where Bevy looks
-#     README.txt, copyright, font and GSHHG licences
-#   time-fly-mac.tar.xz.sha256    for `shasum -a 256 -c`
+#     Contents/MacOS/assets         link to ../Resources/assets: Bevy looks beside the program
+#     Contents/Resources/           assets/, the icon, copyright, font and GSHHG licences
+#   time-fly-app.tar.xz.sha256    for `shasum -a 256 -c`
 #
 # Usage: package.sh SLIM_STAGE OUT_DIR COMMIT
-# Requires bash, coreutils, tar and xz. Runs on Linux, where the data caches are.
+# Requires bash, coreutils, python3, rsvg-convert, tar and xz. Runs on Linux, where the data
+# caches are.
 set -euo pipefail
 
 die() { echo "package.sh: $*" >&2; exit 1; }
 [ $# -eq 3 ] || die "usage: package.sh SLIM_STAGE OUT_DIR COMMIT"
 stage=$1 out=$2 commit=$3
-name=time-fly-mac
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+name=time-fly-app
 
 [ -x "$stage/lib/time-fly/time-fly" ] || die "no game in $stage"
 # Mach-O, 64-bit, little-endian: a Linux binary here would only fail on the player's Mac.
@@ -25,31 +28,52 @@ magic=$(od -An -tx1 -N4 "$stage/lib/time-fly/time-fly" | tr -d ' ')
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-mkdir -p "$out" "$work/$name"
-cp -R "$stage/lib/time-fly/." "$work/$name/"
-cp "$stage"/share/doc/time-fly/{copyright,OFL-Unifont.txt,OFL-Noto.txt,LICENSE-HanaMin.txt,GSHHG-COPYING,GSHHG-COPYING.LESSER} "$work/$name/"
+contents="$work/Time Fly.app/Contents"
+mkdir -p "$out" "$contents/MacOS" "$contents/Resources"
+cp "$stage/lib/time-fly/time-fly" "$contents/MacOS/"
+cp -R "$stage/lib/time-fly/assets" "$contents/Resources/"
+ln -s ../Resources/assets "$contents/MacOS/assets"
+cp "$stage"/share/doc/time-fly/{copyright,OFL-Unifont.txt,OFL-Noto.txt,LICENSE-HanaMin.txt,GSHHG-COPYING,GSHHG-COPYING.LESSER} "$contents/Resources/"
 
-cat >"$work/$name/README.txt" <<README
-Time Fly: Earth through deep time, from 540 million years ago to the present.
-Built from https://github.com/adsouza/time-fly/tree/$commit
+app_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' "$here/../../crates/timefly/Cargo.toml")
+[ -n "$app_version" ] || die "no version in crates/timefly/Cargo.toml"
+cat >"$contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleExecutable</key><string>time-fly</string>
+  <key>CFBundleIconFile</key><string>icon</string>
+  <key>CFBundleIdentifier</key><string>io.github.adsouza.TimeFly</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleName</key><string>Time Fly</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>$app_version</string>
+  <key>CFBundleVersion</key><string>$app_version</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.simulation-games</string>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>TimeFlySourceCommit</key><string>$commit</string>
+</dict>
+</plist>
+PLIST
 
-PLAY
-  Run the time-fly program in this folder from Terminal. Keep it beside assets/.
-  The first launch downloads the world tables (about 111 MB). Terrain, railways,
-  buildings and present-day streets download as you explore, which can reveal the
-  places you visit. Set TIMEFLY_OFFLINE=1 to use only what is already downloaded.
+# An .icns file is a list of PNGs, each after its type and length.
+for size in 128 256 512 1024; do
+  rsvg-convert -w "$size" -h "$size" "$here/icon.svg" -o "$work/$size.png"
+done
+python3 -I - "$work" "$contents/Resources/icon.icns" <<'PYTHON'
+import pathlib, struct, sys
 
-FILES
-  Downloads:         ~/Library/Caches/time-fly
-  Settings:          ~/Library/Application Support/Time Fly/settings.json
+entries = b""
+for kind, size in (b"ic07", 128), (b"ic08", 256), (b"ic09", 512), (b"ic10", 1024):
+    png = pathlib.Path(sys.argv[1], f"{size}.png").read_bytes()
+    entries += kind + struct.pack(">I", len(png) + 8) + png
+pathlib.Path(sys.argv[2]).write_bytes(b"icns" + struct.pack(">I", len(entries) + 8) + entries)
+PYTHON
 
-REMOVE
-  Delete this folder and the downloads above.
-
-Licences and data citations: copyright (in this folder).
-README
-
-tar -C "$work" --owner=0 --group=0 --numeric-owner --sort=name -cf - "$name" |
+tar -C "$work" --owner=0 --group=0 --numeric-owner --sort=name -cf - "Time Fly.app" |
   xz -T0 -6 >"$out/$name.tar.xz"
 (cd "$out" && sha256sum "$name.tar.xz" >"$name.tar.xz.sha256")
 ls -l "$out"
