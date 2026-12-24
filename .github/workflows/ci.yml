@@ -98,7 +98,7 @@ jobs:
             gh api --paginate "repos/$GH_REPO/pulls/$PR/files?per_page=100" --jq '.[].filename' \
               >"$RUNNER_TEMP/files.txt"
             echo "$(wc -l <"$RUNNER_TEMP/files.txt") changed files"
-            if grep -qE '^(\.github/actions/(modern|historical)-surveys/|data/(osm/history/|modern/|historical/)|crates/timefly/src/(downloads|settlement/(survey|roads)|asset_retry.rs)|crates/timefly_settlement/src/(survey|roads)|crates/timefly_core/src/settlement/city/survey|data/(buildings|roads|industry|landmarks/ohm)/|tools/bakers/modern_road_codec.py|packaging/(check_survey_bundles.py|fetch_osm_history.py|fetch_modern.py|fetch_historical.py|survey_packs.py|linux/stage-slim.sh))' "$RUNNER_TEMP/files.txt"; then
+            if grep -qE '^(\.github/actions/(modern|historical)-surveys/|data/(osm/history/|modern/|historical/)|crates/timefly/src/(downloads|settlement/(survey|roads)|asset_retry.rs)|crates/timefly_settlement/src/(survey|roads)|crates/timefly_core/src/settlement/city/survey|data/(buildings|roads|industry|landmarks/ohm|tables)/|tools/bakers/modern_road_codec.py|packaging/(check_survey_bundles.py|fetch_tables.py|fetch_osm_history.py|fetch_modern.py|fetch_historical.py|survey_packs.py|linux/stage-slim.sh))' "$RUNNER_TEMP/files.txt"; then
               surveys=true
             fi
             # The real-data tests of the rivers' older courses (RIVER_HISTORY in
@@ -112,7 +112,7 @@ jobs:
               | grep -qvE '^crates/timefly_core/src/(aviation|culture|fauna|flight|landmarks|maritime|render_scale|transport|voxel|works)(/|\.rs)'; then
               rivers=true
             fi
-            if grep -qE '^(crates/timefly_worldgen/|data/hydrology/|data/sources\.json|data/paleodem_ages\.csv|tools/bake/|tools/dev/real-data-tests\.sh|Cargo\.lock|Cargo\.toml|rust-toolchain\.toml|\.github/workflows/ci\.yml)' "$RUNNER_TEMP/files.txt"; then
+            if grep -qE '^(crates/timefly_worldgen/|data/hydrology/|data/tables/|data/sources\.json|data/paleodem_ages\.csv|tools/bake/|tools/dev/real-data-tests\.sh|Cargo\.lock|Cargo\.toml|rust-toolchain\.toml|\.github/workflows/ci\.yml)' "$RUNNER_TEMP/files.txt"; then
               rivers=true
             fi
             echo "River-history real-data tests: $rivers"
@@ -133,6 +133,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/world-tables
+        with:
+          with-records: 'true'
       - uses: ./.github/actions/historical-surveys
         with:
           with-inputs: 'true'
@@ -149,6 +152,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/world-tables
 
       # Bevy's native build links these (as in linux-package.yml's test job).
       - name: Verify assembled canal catalogue
@@ -221,6 +225,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - uses: ./.github/actions/world-tables
       - uses: ./.github/actions/historical-surveys
       - uses: ./.github/actions/modern-surveys
 
@@ -387,6 +392,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - uses: ./.github/actions/world-tables
       - uses: ./.github/actions/historical-surveys
       - uses: ./.github/actions/modern-surveys
         if: matrix.group == 'lib'
@@ -498,6 +504,7 @@ jobs:
         test: [journey_bench, region_bench]
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/world-tables
       - uses: ./.github/actions/historical-surveys
       - uses: ./.github/actions/modern-surveys
 
@@ -648,6 +655,7 @@ jobs:
         suite: ${{ fromJSON(needs.plan-real-data.outputs.suites || '["all"]') }}
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/world-tables
       - uses: ./.github/actions/historical-surveys
       - uses: ./.github/actions/modern-surveys
         if: (!startsWith(matrix.suite, 'core'))

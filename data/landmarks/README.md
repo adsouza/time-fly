@@ -1282,7 +1282,7 @@ castle of Gjirokastër, St John at Kaneo, the stećci of Radimlja, Kotor's cathe
 Studenica and Gračanica. The models are in
 [`world/persia/later/rumelia/`](../../crates/timefly_landmarks/src/world/persia/later/rumelia/mod.rs). A fly can go
 into the Eşrefoğlu mosque. The Bay of Kotor, the Drina's valley at Višegrad and Gjirokastër's ridge have boxes in
-[`fine_relief.bin`](../terrain/fine_relief.bin); the bay has its real shore in
+[`fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin); the bay has its real shore in
 [`harbours.json`](../hydrology/harbours.json), and the Drina its real course in
 [`surveyed_reaches.json`](../hydrology/surveyed_reaches.json).
 
@@ -1293,7 +1293,7 @@ Khinalig and Naryn-Kala at Derbent. The models are in
 into Geghard's rooms in the rock and Haghpat's great hall. Chazhashi, Khinalig and Naryn-Kala stand on the ground as the
 region draws it: their ground kind is `fixed`, and each model holds the drawn heights under it (a `Lie`), so a change
 to the terrain there means taking those heights again. Mtskheta, Geghard, Haghpat, Ushguli, Khinalig and Derbent have
-boxes in [`fine_relief.bin`](../terrain/fine_relief.bin). The Maiden Tower lies in the window of the Heydar Aliyev
+boxes in [`fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin). The Maiden Tower lies in the window of the Heydar Aliyev
 Centre.
 
 **West Africa's earth builders (ranks 1606 to 1616)** is the thirty-sixth group: the Tomb of Askia, the mosques of
@@ -1302,7 +1302,7 @@ Tiwêga, the shrine at Besease, the palaces of Abomey and Koutammakou. The model
 [`world/persia/later/savanna/`](../../crates/timefly_landmarks/src/world/persia/later/savanna/mod.rs). Teli stands on
 the ground as the region draws it: its ground kind is `fixed`, and the model holds the drawn heights under it (a
 `Lie`), so a change to the terrain there means taking those heights again. The cliff has a box in
-[`fine_relief.bin`](../terrain/fine_relief.bin).
+[`fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin).
 
 **West Africa's coast and rivers (ranks 1617 to 1627)** is the thirty-seventh group: Gorée, Kunta Kinteh Island, the
 fort over Cidade Velha, the governor's palace at Grand-Bassam, the hospital of Água Izé, the stone circles of Wassu,
@@ -1311,21 +1311,21 @@ Iwol, Dioron Boumak, the grove of Osun, the Hidi's palace at Sukur and Diy-Gid-B
 Kinteh are too narrow for the region's mesh, so each model brings its own island and stands at the sea's height. Iwol
 stands on the ground as the region draws it: its ground kind is `fixed`, and the model holds the drawn heights under it
 (a `Lie`). Cidade Velha, Sukur and the ridges of Diy-Gid-Biy have boxes in
-[`fine_relief.bin`](../terrain/fine_relief.bin).
+[`fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin).
 
 **Ethiopia and the Horn (ranks 1628 to 1637)** is the thirty-eighth group: the stelae of Aksum, Tiya and Tuto Fela, the
 Konso town of Gamole, Melka Kunture, the hills of Hadar and Kibish, Asmara's Cinema Impero, the Jinbar Falls and the
 shelter of Fincha Habera. The models are in
 [`world/persia/later/horn/`](../../crates/timefly_landmarks/src/world/persia/later/horn/mod.rs). Gamole stands on the
 ground as the region draws it: its ground kind is `fixed`, and the model holds the drawn heights under it (a `Lie`).
-The edge of the Simien Mountains has a box in [`fine_relief.bin`](../terrain/fine_relief.bin), and the model carves the
+The edge of the Simien Mountains has a box in [`fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin), and the model carves the
 upper 215 m of the falls. Hadar and Kibish bring their own hill, because the region draws both places flat.
 
 **East Africa and the Indian Ocean (ranks 1638 to 1647)** is the thirty-ninth group: Gedi, Kaya Kinondo, Thimlich
 Ohinga, the Kasubi Tombs, the Kigali Genocide Memorial, the Kolo painted shelter, Moroni's Old Friday Mosque, the Royal
 City of Ambohimanga, Aapravasi Ghat, and Le Morne with its Slave Route Monument. The models are in
 [`world/persia/later/zanj/`](../../crates/timefly_landmarks/src/world/persia/later/zanj/mod.rs). Ambohimanga, Le Morne,
-Port Louis and Moroni have boxes in [`fine_relief.bin`](../terrain/fine_relief.bin), and the last three have shores in
+Port Louis and Moroni have boxes in [`fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin), and the last three have shores in
 [`islands.json`](../hydrology/islands.json). The memorial in Kigali is shown only as it stands today.
 
 **Southern Africa (ranks 1648 to 1659)** is the fortieth group: Mapungubwe Hill, the Khami Hill Complex, Nswatugi Cave,
@@ -1334,7 +1334,7 @@ Buildings, the Sterkfontein Caves, Sibudu Cave, a Nama camp in the Richtersveld 
 The models are in [`world/persia/later/limpopo/`](../../crates/timefly_landmarks/src/world/persia/later/limpopo/mod.rs)
 and [`world/rock_art/southern.rs`](../../crates/timefly_landmarks/src/world/rock_art/southern.rs). Robben Island has a
 shore of its own in [`islands.json`](../hydrology/islands.json), and Meintjieskop, the Union Buildings' hill, a box in
-[`fine_relief.bin`](../terrain/fine_relief.bin). The site called Human Rights, Liberation and Reconciliation is shown by
+[`fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin). The site called Human Rights, Liberation and Reconciliation is shown by
 the Union Buildings, and the Pleistocene sites of modern human behaviour by Sibudu.
 
 **French cathedrals and abbeys (ranks 1660 to 1669)** is the forty-first group: the cathedrals of Chartres, Reims,
@@ -1353,7 +1353,7 @@ for long houses with rows of windows, and the cellars in
 [`cellar.rs`](../../crates/timefly_landmarks/src/world/europe/cellar.rs). The fly can go into Saint Joseph's, the
 Monolithic Church and the cellars. Le Havre has its mapped shore in [`harbours.json`](../hydrology/harbours.json), the
 Meurthe at Nancy its real course in [`surveyed_reaches.json`](../hydrology/surveyed_reaches.json), and the hill at
-Fonserannes a box in [`fine_relief.bin`](../terrain/fine_relief.bin).
+Fonserannes a box in [`fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin).
 
 **French forts and memorials (ranks 1681 to 1688)** is the forty-third group: Neuf-Brisach, Quéribus Castle, the
 Mulberry harbour at Arromanches, the Thiepval Memorial, Cordouan Lighthouse, the slag heaps of Loos-en-Gohelle, La
@@ -1361,4 +1361,4 @@ Couvertoirade, and the Chauvet Cave. The models are in
 [`world/europe/forts/`](../../crates/timefly_landmarks/src/world/europe/forts/mod.rs), and the cave is in
 [`rock_art/chauvet.rs`](../../crates/timefly_landmarks/src/world/rock_art/chauvet.rs). The fly can go into the keep of
 Quéribus, through the gates of La Couvertoirade, and into the cave. The ridge under Quéribus has a box in
-[`fine_relief.bin`](../terrain/fine_relief.bin).
+[`fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin).

@@ -76,6 +76,7 @@ jobs:
         shard: ${{ fromJSON(needs.plan.outputs.shards) }}
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/world-tables
       # The core's political and territory tests read the gitignored ohm-political packs, as in
       # ci.yml's core test shard. cargo-mutants copies ignored files into its build directories.
       - uses: ./.github/actions/historical-surveys

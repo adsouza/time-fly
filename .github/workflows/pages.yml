@@ -25,6 +25,10 @@ on:
       - 'packaging/stage_climate.py'
       - 'packaging/stage_landuse.py'
       - 'packaging/stage_tables.py'
+      - 'packaging/fetch_tables.py'
+      - 'packaging/survey_packs.py'
+      - '.github/actions/world-tables/**'
+      - 'data/tables/**'
       - 'packaging/check_survey_bundles.py'
       - 'data/fetched_tables.txt'
       - 'crates/timefly/src/tables.rs'
@@ -80,6 +84,9 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/world-tables
+        with:
+          with-records: 'true'
 
       # The same caches (keys and paths) as linux-package.yml, so the two workflows share them.
       # Before anything writes into tools/bake, so the keys hash sources only. When both bakes

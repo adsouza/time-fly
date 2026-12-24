@@ -13,9 +13,11 @@ use std::path::Path;
 
 // Hash names and contents in canonical order. Directory watches include additions and deletions.
 // A conservative revision is appropriate here: a false mismatch only releases a saved camera.
-fn fingerprint(path: &Path, entries: &mut Vec<u8>) {
+// `pinned` files are kept in Time Fly Data and may not be here: `generation_digest` counts the
+// tables among them by their pins, and generation doesn't read the rest.
+fn fingerprint(path: &Path, pinned: &[String], entries: &mut Vec<u8>) {
     if let Ok(data) = path.strip_prefix("../../data")
-        && !generation_data::included(data)
+        && (!generation_data::included(data) || pinned.iter().any(|p| data == Path::new(p)))
     {
         return;
     }
@@ -27,7 +29,7 @@ fn fingerprint(path: &Path, entries: &mut Vec<u8>) {
             .collect();
         children.sort();
         for child in children {
-            fingerprint(&child, entries);
+            fingerprint(&child, pinned, entries);
         }
     } else if path.extension().is_some_and(|ext| ext != "md") {
         for component in path.components() {
@@ -39,8 +41,22 @@ fn fingerprint(path: &Path, entries: &mut Vec<u8>) {
     }
 }
 
+/// The paths under `data/` of the files kept in Time Fly Data.
+fn pinned_files() -> Vec<String> {
+    let mut paths = Vec::new();
+    for file in ["packs.json", "records.json"] {
+        let file = format!("../../data/tables/{file}");
+        println!("cargo::rerun-if-changed={file}");
+        let pins: serde_json::Map<String, serde_json::Value> =
+            serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+        paths.extend(pins.into_iter().map(|(path, _)| path));
+    }
+    paths
+}
+
 fn main() {
     println!("cargo::rerun-if-changed=build.rs");
+    let pinned = pinned_files();
     let mut inputs = Vec::new();
     for path in [
         "src",
@@ -59,7 +75,7 @@ fn main() {
         "../../Cargo.lock",
     ] {
         println!("cargo::rerun-if-changed={path}");
-        fingerprint(Path::new(path), &mut inputs);
+        fingerprint(Path::new(path), &pinned, &mut inputs);
     }
     println!(
         "cargo::rustc-env=TIMEFLY_GENERATION_DIGEST={}",

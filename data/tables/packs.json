@@ -1,0 +1,22 @@
+{
+  "buildings/modern/building_uses.bin": {"bytes": 1825149, "sha256": "80de0d10f80b3784befcecfbb613766ae5e5934c0a8e0f6c2d9b5c83e094cd35"},
+  "buildings/modern/cemeteries.bin": {"bytes": 301963, "sha256": "ec185e9db465f36197f6dbfde10c28ff0565371ff94882ca45fc0c4236ae4dbf"},
+  "buildings/modern/grounds.bin": {"bytes": 4087494, "sha256": "3f93e5d0a05c56f97d4c589e7ef8d9e440b0b76eedb253f9cd7e3f1fd6b4ab6c"},
+  "buildings/modern/playgrounds.bin": {"bytes": 969180, "sha256": "15a789ed2a7f5eb81f8aae6e474ac75d7213cf069cd833f5c948bcc7fc045c43"},
+  "culture/cities/ghsl_E1975.bin": {"bytes": 5727242, "sha256": "8c536f23c761fcd895f6e7eff0ad6821a5f018fb5219623ea71d05b4c3e2fd4b"},
+  "culture/cities/ghsl_E1990.bin": {"bytes": 10237578, "sha256": "0021a149916e546d65436de812ed7d95cc5bdef40ea99a21e4ae6d93ba133f76"},
+  "culture/cities/ghsl_E2020.bin": {"bytes": 11992353, "sha256": "6bce32d14c8ed13f8ca028ca4e5c6b02c5e9ff6563bac58da7e9523612b52941"},
+  "culture/sites/ohm.json.zst": {"bytes": 1562782, "sha256": "48053a4abc9cecbc4d3f241be6aa93575dce2f7432b698f4430b9ea6aa546cf1"},
+  "culture/sites/pleiades.json": {"bytes": 4011398, "sha256": "640b4518873558a72e88b6e46c401a27132c5b5788508eaa1079eec0ceb6a9c1"},
+  "hydrology/coast_mask.bin": {"bytes": 685016, "sha256": "2481c96e5b28dfc106e774573cdf395bdea54af88b9f87062ba456070d755f7d"},
+  "hydrology/harbours.bin": {"bytes": 2495568, "sha256": "dcfd96b62bf82e7d5d2a9c7bf38cc8dfd12b8eafbf67ef4ed51e9d67eb2348a1"},
+  "hydrology/islands.bin": {"bytes": 7342872, "sha256": "978786009bf9a4445b954fa5a7821930a65f9ac35d3c5a0872d800d09a6761b5"},
+  "hydrology/ohm/waterways.bin": {"bytes": 3624855, "sha256": "3a1c2bc4a5047f4a424d84471c31d7824af41fad49303c8b9a9ff58054d1ebcf"},
+  "hydrology/rivers_hybrid.json": {"bytes": 10223151, "sha256": "32bb2fd2560a3ea200c27f06363e2edc08482519ae96754b1c4f3ee7162c8369"},
+  "landuse/ohm/polygons.bin": {"bytes": 9699953, "sha256": "29d688a844cd7a99cc7aed42697e53f12cb1a97f816afab55f05cb4844f63129"},
+  "terrain/fine_relief.bin": {"bytes": 2432222, "sha256": "e48bc826e37bc4957d63d537cd921e0c61977b65690178f16fe78c9e26e99510"},
+  "terrain/shore_ground.bin": {"bytes": 2802519, "sha256": "3937f406782655efb128805eba0ae8f9d9c08b8ba2c5ad812f63a7274d0ed621"},
+  "vegetation/forests.bin": {"bytes": 21815525, "sha256": "e5451d59d8ad6a0f98a2d80538bba6db803ad7d754bbffbdc50f11d8cc8d2ffe"},
+  "vegetation/mangroves.bin": {"bytes": 1129411, "sha256": "d75499162fb61c3ba77677da91f321412e75b6cba970f1eeac733dbe9deccb6f"},
+  "vegetation/tree_heights.bin": {"bytes": 4973697, "sha256": "c6c76244c168be1a18d036f3ea08dfe37cd85b69b870f4d2bdd3501bb48817e6"}
+}

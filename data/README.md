@@ -2,7 +2,8 @@
 
 ## Survey storage
 
-[Time Fly Data](https://github.com/adsouza/time-fly-data) stores the survey geometry.
+[Time Fly Data](https://github.com/adsouza/time-fly-data) stores the survey geometry and the
+large baked [world tables](tables/), which `python3 packaging/fetch_tables.py` puts under `data/`.
 This repository keeps the spatial and date indexes, audits, attribution and download pins.
 Each collection has its own `revision.txt` with a full data commit ID and a `packs.json`
 with file sizes and SHA-256 checksums. The sizes below cover each complete collection.
@@ -11,6 +12,7 @@ with file sizes and SHA-256 checksums. The sizes below cover each complete colle
 |---|---|---:|---|
 | [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-piers/` | 866 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
 | [Dated OpenStreetMap](osm/history/) | `osm-buildings/`, `osm-roads/` | 247 MB | [Revision](osm/history/revision.txt) · [Checksums](osm/history/packs.json) |
+| [World tables](tables/) | `tables/`, `sources/` | 178 MB | [Revision](tables/revision.txt) · [Checksums](tables/packs.json) |
 | [OpenHistoricalMap](historical/) | `ohm-buildings/`, `historical-roads/`, `ohm-industry/`, `ohm-political/`, `today-districts/` | 309 MB | [Revision](historical/revision.txt) · [Checksums](historical/packs.json) |
 
 The browser streams packs from the pinned revisions. Desktop play prefers installed
@@ -24,11 +26,13 @@ Time Fly Data too. They are for review and never load during play.
 
 ### Survey tests
 
-From the game root, install the packs used by the modern and OpenHistoricalMap tests.
+From the game root, install the world tables and the packs used by the modern and
+OpenHistoricalMap tests.
 The survey bundle and political bake tests also read three [polygon shards](historical/political-inputs.json)
 from `data/culture/political/`. The `--with-inputs` flag restores them for testing and rebuilding.
 
 ```sh
+python3 packaging/fetch_tables.py --with-records
 python3 packaging/fetch_modern.py crates/timefly/assets
 python3 packaging/fetch_historical.py crates/timefly/assets --with-inputs
 python3 packaging/check_survey_bundles.py crates/timefly/assets --remote-osm
@@ -62,7 +66,7 @@ bundle check without `--remote-osm`.
 | Harbour and strait shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Harbour shores](#harbour-shores) | ODbL 1.0, separate database (`hydrology/harbours.bin`) | [Harbour bake](../tools/bakers/bake_harbours.py) |
 | Small-island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Island shores](#island-shores) | ODbL 1.0, separate database (`hydrology/islands.bin`) | [Island bake](../tools/bakers/bake_islands.py) |
 | Mangrove forests (region vegetation, Holocene) | [ESA WorldCover](https://esa-worldcover.org) 2021 (v200) 10 m mangrove class (Zanaga et al. 2022, doi:10.5281/zenodo.7254221) via [Overture Maps](https://overturemaps.org) base theme `type=land_cover`, release 2026-11-18.0; see [Mangrove forests](#mangrove-forests) | CC BY 4.0 (`vegetation/mangroves.bin`) | [Mangrove bake](../tools/bakers/bake_mangroves.py), fetched by the web build |
-| Shore ground (sand, shingle or rock, Holocene) | [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, via [Overture Maps](https://overturemaps.org) base theme `type=land`, release 2026-11-18.0; see [Shore ground](#shore-ground) | ODbL 1.0 ([`terrain/shore_ground.bin`](terrain/shore_ground.bin)) | [Shore ground bake](../tools/bakers/bake_shore_ground.py), fetched by the web build |
+| Shore ground (sand, shingle or rock, Holocene) | [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, via [Overture Maps](https://overturemaps.org) base theme `type=land`, release 2026-11-18.0; see [Shore ground](#shore-ground) | ODbL 1.0 ([`terrain/shore_ground.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/shore_ground.bin)) | [Shore ground bake](../tools/bakers/bake_shore_ground.py), fetched by the web build |
 | Forests and their kind of trees (region vegetation, 1991 and Present; kinds through the Holocene) | ESA Climate Change Initiative Land Cover plant functional type maps v2.0.81, 1992 and 2020 (300 m; Harper et al. 2023, doi:10.5285/26a0f46c95ee4c29b5c650b129aab788) from the [CEDA Archive](https://catalogue.ceda.ac.uk/uuid/313854aedcb04a5eb56f711401a87396); see [Forests](#forests) | Free for educational and scientific use with the credit "© ESA Climate Change Initiative - Land Cover led by UCLouvain (2017)" (`vegetation/forests.bin`) | [Forest bake](../tools/bakers/bake_forests.py), fetched by the web build |
 | Tree heights (region vegetation, Holocene) | Meta and World Resources Institute global 1 m canopy height map (Tolan et al. 2024, doi:10.1016/j.rse.2023.113888; imagery mostly 2018–2020), 10° aggregate tiles' `p95` layer from [AWS open data](https://registry.opendata.aws/dataforgood-fb-forests/); see [Tree heights](#tree-heights) | CC BY 4.0, © Meta and World Resources Institute (`vegetation/tree_heights.bin`) | [Tree height bake](../tools/bakers/bake_tree_heights.py), fetched by the web build |
 | Lake island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0, cut at the lake's level with [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA); Toronto's dates cited per piece; see [Lake shores](#lake-shores) | ODbL 1.0, separate database (`hydrology/lake_shores.bin`, `hydrology/lake_shores.json`) | [Lake shore bake](../tools/bakers/bake_lake_shores.py) |
@@ -87,7 +91,7 @@ bundle check without `--remote-osm`.
 | Nazca lines (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Nazca lines](#nazca-lines) | ODbL 1.0, separate database ([`landmarks/nazca.json`](landmarks/nazca.json)) | [Nazca bake](../tools/bakers/bake_nazca.py) |
 | Surveyed city hills (region terrain) | Knobs fitted to [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA), over the region tiles (ETOPO 2022 60″); summit heights cited per hill in [`landmarks/hills.json`](landmarks/hills.json) | Copernicus DEM licence (free use with the attribution above); the knobs are the project's own fit | [Hill fit](../tools/bakers/fit_hills.py), compiled in |
 | Castle Nick and the Whin Sill crags (region terrain) | [Environment Agency 1 m LiDAR composite DTM](https://www.arcgis.com/home/item.html?id=f9c4694d7d5140638536c4afe4119e6d), bare-earth elevations in metres ODN. Surveyed 8 January 2018 (composite index P_10668), cropped to 2 × 1.05 km and sampled at 2 m. The fit raises the milecastle saddle and its flanking crags in [the hills table](landmarks/hills.json). | © Environment Agency copyright and/or database right 2025. All rights reserved. [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) | Shared analytic ground and terrain mesh |
-| Fine relief boxes (canyon, Olympus, La Paz, Kotor, Višegrad and Gjirokastër terrain) | [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), its 6″ cell means less the region tiles' ETOPO 2022 60″ ground, per box in [`terrain/fine_relief.bin`](terrain/fine_relief.bin) (14 canyons, read 2026-12-11, Mount Olympus, read 2026-12-22, and La Paz's bowl, read 2026-12-24; the tiles the bake lists) | Copernicus DEM licence (free use with the attribution above) | [Fine relief bake](../tools/bakers/bake_fine_relief.py), fetched by the web build |
+| Fine relief boxes (canyon, Olympus, La Paz, Kotor, Višegrad and Gjirokastër terrain) | [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), its 6″ cell means less the region tiles' ETOPO 2022 60″ ground, per box in [`terrain/fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin) (14 canyons, read 2026-12-11, Mount Olympus, read 2026-12-22, and La Paz's bowl, read 2026-12-24; the tiles the bake lists) | Copernicus DEM licence (free use with the attribution above) | [Fine relief bake](../tools/bakers/bake_fine_relief.py), fetched by the web build |
 | Rock layers on canyon walls (canyon terrain) | Hand-written in [`terrain/strata.json`](terrain/strata.json): the Grand Canyon's units from the USGS Bright Angel Trail section, Canyonlands' from the NPS Island in the Sky section, the other eight canyons' dominant layered rock at a typical bed thickness; colours chosen to match photographs | Project data | none (hand-written) |
 | Recorded cities and their populations (city fabric) | Chandler (1987) and Modelski (2003) as digitised by Reba, Reitsma & Seto 2016; see [Recorded cities](#recorded-cities-reba-reitsma-and-seto-2016) | Openly shared with citation (SEDAC, doi:10.7927/H4ZG6QBX); cite Reba, Reitsma & Seto 2016 (Sci Data 3:160034) | `timefly-bake cities` (`timefly_bake.cities`), compiled in |
 | City walls (traced) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; dates in [`culture/cities/walls.json`](culture/cities/walls.json); see [City walls](#city-walls) | ODbL 1.0, separate database (`culture/cities/walls.tfl`) | [City wall bake](../tools/bakers/bake_city_walls.py) |
@@ -604,7 +608,7 @@ uv run --project tools/bake --with rasterio --with shapely --with pyarrow --with
 
 ## Harbour shores
 
-The [harbour database](hydrology/harbours.bin) is distributed under
+The [harbour database](https://github.com/adsouza/time-fly-data/blob/main/tables/hydrology/harbours.bin) is distributed under
 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), separately from the game. It holds
 the shore of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) inside the
 boxes of [`hydrology/harbours.json`](hydrology/harbours.json), read from the
@@ -708,7 +712,7 @@ coastline does. Reclaimed land listed under [Made land](#made-land) is water bef
 
 ## Island shores
 
-The [island database](hydrology/islands.bin) is distributed under
+The [island database](https://github.com/adsouza/time-fly-data/blob/main/tables/hydrology/islands.bin) is distributed under
 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), separately from the game. It holds
 the shore of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) inside the
 boxes of [`hydrology/islands.json`](hydrology/islands.json), read from the
@@ -762,7 +766,7 @@ would place it: 7,155,368 bytes (99 tiles), SHA-256
 
 ## Mangrove forests
 
-The [mangrove map](vegetation/mangroves.bin) is the mangrove class of ESA WorldCover 2021 (v200, 10 m,
+The [mangrove map](https://github.com/adsouza/time-fly-data/blob/main/tables/vegetation/mangroves.bin) is the mangrove class of ESA WorldCover 2021 (v200, 10 m,
 CC BY 4.0: © ESA WorldCover project, contains modified Copernicus Sentinel data processed by the
 ESA WorldCover consortium), as [Overture Maps](https://overturemaps.org) traces it into polygons
 in its base theme's land cover (release 2026-11-18.0, `type=land_cover`, subtype `mangrove`).
@@ -786,7 +790,7 @@ are not drawn back for earlier stops.
 
 ## Shore ground
 
-The [shore ground table](terrain/shore_ground.bin) says what today's sea shores are made of. It comes
+The [shore ground table](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/shore_ground.bin) says what today's sea shores are made of. It comes
 from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0) as [Overture Maps](https://overturemaps.org)
 carries it in its base theme's land (release 2026-11-18.0, `type=land`): bare rock, rocks and scree;
 shingle; and sand and beaches, a beach counting as shingle where its mappers gave it a surface of
@@ -807,7 +811,7 @@ headlands and coves by noise. Manhattan's bank of the Hudson, which the map lack
 
 ## Forests
 
-The [forest map](vegetation/forests.bin) is ESA CCI Land Cover's plant functional type maps
+The [forest map](https://github.com/adsouza/time-fly-data/blob/main/tables/vegetation/forests.bin) is ESA CCI Land Cover's plant functional type maps
 (v2.0.81, 300 m, yearly from 1992; © ESA Climate Change Initiative - Land Cover led by
 UCLouvain (2017); Harper et al. 2023, doi:10.5285/26a0f46c95ee4c29b5c650b129aab788), the
 1992 and 2020 years, downloaded from the CEDA Archive
@@ -843,7 +847,7 @@ forest field (`timefly_core::vegetation::forests`):
 
 ## Tree heights
 
-The [tree height map](vegetation/tree_heights.bin) is Meta and the World Resources Institute's
+The [tree height map](https://github.com/adsouza/time-fly-data/blob/main/tables/vegetation/tree_heights.bin) is Meta and the World Resources Institute's
 global canopy height map (Tolan et al. 2024, Remote Sensing of Environment 300, 113888,
 doi:10.1016/j.rse.2023.113888; CC BY 4.0, © Meta and World Resources Institute), a 1 m map of
 tree heights estimated from Maxar imagery (mostly 2018–2020) by a model trained on airborne and
@@ -1191,7 +1195,7 @@ Run `uv run --script tools/bakers/bake_metro_piers.py /tmp/pier-cache` to rebuil
 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The cache holds local
 inputs keyed by release and survey bounds. The [audit](industry/modern/audit.json)
 lists the areas in [frame order](industry/modern/index.json). Each line in the
-[compressed source ledger](industry/modern/sources.jsonl.gz) links one area's
+[compressed source ledger](https://github.com/adsouza/time-fly-data/blob/main/sources/modern/piers/sources.jsonl.gz) links one area's
 Overture pier IDs to versioned OpenStreetMap records and lists the contributing
 land, water and building IDs.
 
@@ -1524,9 +1528,9 @@ We have not confirmed explicit redistribution terms for derived game data.
 
 ## Modern city outlines
 
-[`culture/cities/ghsl_E1975.bin`](culture/cities/ghsl_E1975.bin),
-[`culture/cities/ghsl_E1990.bin`](culture/cities/ghsl_E1990.bin) and
-[`culture/cities/ghsl_E2020.bin`](culture/cities/ghsl_E2020.bin) hold the built-up outlines of the
+[`culture/cities/ghsl_E1975.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/culture/cities/ghsl_E1975.bin),
+[`culture/cities/ghsl_E1990.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/culture/cities/ghsl_E1990.bin) and
+[`culture/cities/ghsl_E2020.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/culture/cities/ghsl_E2020.bin) hold the built-up outlines of the
 recorded cities still recorded from 1800 on, and of the modern metro anchors in
 [`culture/cities/modern_anchors.json`](culture/cities/modern_anchors.json), from the European Commission Joint Research
 Centre's Global Human Settlement Layer: GHS-BUILT-S R2023A (Pesaresi, M., Politis, P. (2023):

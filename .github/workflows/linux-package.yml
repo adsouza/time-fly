@@ -49,6 +49,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/world-tables
+        with:
+          with-records: 'true'
       - uses: ./.github/actions/historical-surveys
         with:
           with-inputs: 'true'
@@ -92,6 +95,7 @@ jobs:
           - { suite: region_bench, rust: check, state: ci-test-incremental- }
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/world-tables
       - uses: ./.github/actions/historical-surveys
       - uses: ./.github/actions/modern-surveys
 
@@ -194,6 +198,9 @@ jobs:
       PROFILE: ${{ (startsWith(github.ref, 'refs/tags/') || inputs.full-opt) && 'dist' || 'release' }}
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/world-tables
+        with:
+          with-records: 'true'
       - uses: ./.github/actions/historical-surveys
       - uses: ./.github/actions/modern-surveys
 

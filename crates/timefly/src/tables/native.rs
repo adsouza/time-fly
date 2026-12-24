@@ -231,21 +231,32 @@ impl Sources {
             downloads::cached_or_fetch(path.as_deref(), &pin, || self.download(table, url))
         };
         // Pages tracks main. If the deployed table has changed, a published
-        // build can still recover its exact version from the source repository.
+        // build can still recover its exact version from the repository that keeps it.
         let attempt = || {
             let primary = load(&format!("{PAGES}tables/{}", table.path));
-            match (primary, downloads::DATA_REVISION) {
-                (Err(_), Some(revision)) if self.agent.is_some() && !self.progress.stopped() => {
-                    load(&format!(
-                        "https://raw.githubusercontent.com/adsouza/time-fly/{revision}/data/{}",
-                        table.path
-                    ))
+            match (primary, source_url(table)) {
+                (Err(_), Some(url)) if self.agent.is_some() && !self.progress.stopped() => {
+                    load(&url)
                 }
                 (result, _) => result,
             }
         };
         with_retries(|| self.progress.stopped(), std::thread::sleep, attempt)
     }
+}
+
+/// Where this build's exact version of `table` stays for good, when that is known.
+fn source_url(table: &Table) -> Option<String> {
+    const REPOSITORIES: &str = "https://raw.githubusercontent.com/adsouza";
+    let path = table.path;
+    if table.data_repo {
+        let revision = packed::TABLES_REVISION;
+        return Some(format!(
+            "{REPOSITORIES}/time-fly-data/{revision}/tables/{path}"
+        ));
+    }
+    downloads::DATA_REVISION
+        .map(|revision| format!("{REPOSITORIES}/time-fly/{revision}/data/{path}"))
 }
 
 pub fn stop(session: Session, error: &TablesError) -> AppExit {
@@ -388,6 +399,37 @@ mod tests {
             sources.bytes_to_download(),
             all - tables[0].bytes - tables[2].bytes
         );
+    }
+
+    #[test]
+    fn a_changed_table_is_found_in_the_repository_that_keeps_it() {
+        let url = |path: &str| {
+            let table = packed::fetched_tables().iter().find(|t| t.path == path);
+            source_url(table.unwrap())
+        };
+        assert_eq!(
+            url("hydrology/islands.bin").unwrap(),
+            format!(
+                "https://raw.githubusercontent.com/adsouza/time-fly-data/{}/tables/hydrology/islands.bin",
+                packed::TABLES_REVISION
+            )
+        );
+        if let Some(url) = url("culture/regions.json") {
+            assert!(url.starts_with("https://raw.githubusercontent.com/adsouza/time-fly/"));
+            assert!(url.ends_with("/data/culture/regions.json"));
+        }
+    }
+
+    #[test]
+    #[ignore = "downloads the tables kept in Time Fly Data from its pinned commit"]
+    fn the_data_repository_has_every_table_it_keeps() {
+        let agent = downloads::table_agent();
+        for table in packed::fetched_tables().iter().filter(|t| t.data_repo) {
+            let bytes =
+                downloads::fetch(&agent, &source_url(table).unwrap(), table.bytes, |_| Ok(()))
+                    .unwrap();
+            assert_eq!(timefly_core::sha256::sha256_hex(&bytes), table.sha256);
+        }
     }
 
     #[test]

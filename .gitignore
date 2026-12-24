@@ -30,6 +30,41 @@ data/raw/
 crates/timefly/assets/data/
 # The web build's fetched tables, staged for the development runner (packaging/stage_tables.py).
 crates/timefly/assets/tables/
+# Baked world tables and source records fetched from adsouza/time-fly-data (data/tables/).
+/data/buildings/modern/building_uses.bin
+/data/buildings/modern/cemeteries.bin
+/data/buildings/modern/grounds.bin
+/data/buildings/modern/playgrounds.bin
+/data/culture/cities/ghsl_E1975.bin
+/data/culture/cities/ghsl_E1990.bin
+/data/culture/cities/ghsl_E2020.bin
+/data/culture/sites/ohm.json.zst
+/data/culture/sites/pleiades.json
+/data/hydrology/coast_mask.bin
+/data/hydrology/harbours.bin
+/data/hydrology/islands.bin
+/data/hydrology/ohm/waterways.bin
+/data/hydrology/rivers_hybrid.json
+/data/landuse/ohm/polygons.bin
+/data/terrain/fine_relief.bin
+/data/terrain/shore_ground.bin
+/data/vegetation/forests.bin
+/data/vegetation/mangroves.bin
+/data/vegetation/tree_heights.bin
+/data/culture/political/areas.jsonl.gz
+/data/culture/political/credits.jsonl.gz
+/data/culture/political/features.jsonl.gz
+/data/culture/political/skipped.jsonl.gz
+/data/culture/sites/ohm-sources.jsonl.gz
+/data/hydrology/ohm/excluded.jsonl.gz
+/data/hydrology/ohm/sources.jsonl.gz
+/data/industry/modern/sources.jsonl.gz
+/data/industry/ohm/sources.jsonl.gz
+/data/landmarks/ohm/sources.jsonl.gz
+/data/landuse/ohm/skipped.jsonl.gz
+/data/landuse/ohm/sources.jsonl.gz
+/data/roads/historical/sources.jsonl.gz
+/data/roads/modern/tiles.json
 # Optional full offline surveys fetched from adsouza/time-fly-data.
 /crates/timefly/assets/ohm-buildings/
 /crates/timefly/assets/historical-roads/
