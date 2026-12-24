@@ -86,8 +86,8 @@ The first launch writes it with the defaults. Set `"controls"` to `"minecraft"` 
 
 - Swipe left or right with one finger to turn the dragonfly. Swipe up to fly forward and down to fly backward.
 - Swipe up or down with two fingers to tilt the camera, and left or right to fly sideways.
-- Tap `Descend`, at the right edge, to go down automatically to about 50 m above the ground, from the globe through the clouds into a region or from anywhere in one. Tap it again there to go on down to the ground or the water. Right on the water it reads `Plunge` and takes you under, where `Descend` goes down to the bed.
-- Tap `Ascend`, above it, to climb out of a region and back to the globe, or up to the water's surface. Right under the surface it reads `Surface` and takes you out.
+- Tap `Descend`, at the top left below the `Climb` line, to go down automatically to about 50 m above the ground, from the globe through the clouds into a region or from anywhere in one. Tap it again there to go on down to the ground or the water. Right on the water it reads `Plunge` and takes you under, where `Descend` goes down to the bed.
+- Tap `Ascend`, beside it, to climb out of a region and back to the globe, or up to the water's surface. Right under the surface it reads `Surface` and takes you out.
 - A button fades when there is nowhere further to go that way, and both do on the way to a double-tapped spot.
 - On the way up or down you can still turn and fly in any direction. Tap `Stop` to stay at the height you are at.
 - Double-tap the globe or terrain within the current region to fly to that spot fast and come down there, to about 50 m above the ground. Double-click to fly there at the height you are at. A touch, click or key press on the way takes over.

@@ -91,8 +91,15 @@ impl Fixture {
             crate::navigation::TimeSelectionPlugin,
             KeyStripPlugin,
             ToastUiPlugin,
+            // The HUD's column with its lines, for the `Ascend` and `Descend` buttons.
+            crate::ui::altitude::AltitudeOverlayPlugin,
+            crate::ui::throttle::ThrottleOverlayPlugin,
             crate::ui::climb_buttons::ClimbButtonsPlugin,
         ))
+        .add_systems(
+            Startup,
+            crate::ui::position::spawn_position.after(crate::ui::altitude::spawn_altitude),
+        )
         .insert_resource(TimeUpdateStrategy::ManualDuration(STEP))
         .insert_resource(FlyPlace(Some(place(World::Globe))))
         .insert_resource(MacKeys(false));

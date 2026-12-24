@@ -103,7 +103,7 @@ impl ThrottleKind {
 
 /// A speed line's row: the chevron's slot and the text.
 #[derive(Component)]
-struct ThrottleRow;
+pub(super) struct ThrottleRow;
 
 #[derive(Component)]
 struct ThrottleText;

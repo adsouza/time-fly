@@ -2,7 +2,8 @@
 
 use super::*;
 use crate::flight_input::{AutoClimb, Way};
-use crate::ui::climb_buttons::{ClimbButton, ClimbWord, FADED, Part, Pill};
+use crate::ui::altitude::HudColumn;
+use crate::ui::climb_buttons::{ClimbButton, ClimbRow, ClimbWord, FADED, Part, Pill};
 
 /// The fixture flying the globe below its greatest height, where both ways are on offer.
 fn over_the_globe(width: u32, height: u32) -> Fixture {
@@ -33,9 +34,19 @@ fn pill_of(f: &mut Fixture, way: Way) -> Entity {
     all.iter(world).find(|(_, p)| p.way == way).unwrap().0
 }
 
-fn shown(f: &mut Fixture, way: Way) -> bool {
-    let button = button(f, way);
-    f.app.world().get::<Node>(button).unwrap().display != Display::None
+fn shown(f: &mut Fixture) -> bool {
+    let row = f.single::<ClimbRow>();
+    f.app.world().get::<Node>(row).unwrap().display != Display::None
+}
+
+/// The HUD column's row called `name`.
+fn line(f: &mut Fixture, name: &str) -> Entity {
+    let column = f.single::<HudColumn>();
+    let world = f.app.world();
+    let rows = world.get::<Children>(column).unwrap();
+    rows.iter()
+        .find(|e| world.get::<Name>(*e).is_some_and(|n| n.as_str() == name))
+        .unwrap()
 }
 
 fn word(f: &mut Fixture, way: Way) -> String {
@@ -68,13 +79,13 @@ fn a_tap_starts_it_and_another_stops_it() {
         (Way::Down, "Descend", Way::Up),
     ] {
         let mut f = over_the_globe(412, 840);
-        assert!(shown(&mut f, way));
+        assert!(shown(&mut f));
         assert_eq!(word(&mut f, way), reads);
         tap(&mut f, way);
         assert_eq!(going(&f), Some(way));
         assert_eq!(word(&mut f, way), "Stop");
         // The other turns it round.
-        assert!(shown(&mut f, other) && word(&mut f, other) != "Stop");
+        assert_ne!(word(&mut f, other), "Stop");
         tap(&mut f, other);
         assert_eq!(going(&f), Some(other));
         assert_eq!(word(&mut f, way), reads);
@@ -113,7 +124,7 @@ fn a_button_with_nowhere_to_go_fades_and_does_nothing() {
     let faded = look(&mut f, Way::Up);
     assert!((faded.0 - FADED).abs() < 1e-3);
     assert!(faded.1 < 0.5 * clear.1 && faded.2 < 0.5 * clear.2);
-    assert!(shown(&mut f, Way::Up));
+    assert!(shown(&mut f));
     assert_eq!(look(&mut f, Way::Down), clear);
     tap(&mut f, Way::Up);
     assert_eq!(f.app.world().resource::<AutoClimb>().going(), None);
@@ -156,27 +167,39 @@ fn at_the_surface_of_the_water_they_say_so() {
 
 #[test]
 fn they_show_with_the_gestures_only() {
-    let both = |f: &mut Fixture| [Way::Up, Way::Down].map(|w| shown(f, w));
+    let compass_top = |f: &mut Fixture| {
+        let compass = line(f, "Compass rose");
+        f.rect(compass).min.y
+    };
     let mut f = over_the_globe(412, 840);
-    assert_eq!(both(&mut f), [true; 2]);
+    assert!(shown(&mut f));
+    let below_them = compass_top(&mut f);
     f.show(InputKind::Keyboard, World::Globe, false);
-    assert_eq!(both(&mut f), [false; 2]);
+    assert!(!shown(&mut f));
+    // Hidden, they leave the column no gap.
+    assert!(compass_top(&mut f) < below_them - 28.0);
     f.show(InputKind::Touch, World::Globe, false);
-    assert_eq!(both(&mut f), [true; 2]);
+    assert!(shown(&mut f));
     // Under a screen the strip hides, and so do the buttons.
     f.app.insert_resource(CreditsOpen(true));
     f.settle();
-    assert_eq!(both(&mut f), [false; 2]);
+    assert!(!shown(&mut f));
 }
 
 /// On a phone held either way, the buttons take a thumb's tap, cover little (owner, 2026-12-24:
-/// "small enough so they don't obscure too much"), and are clear of each other and of the strip.
+/// "small enough so they don't obscure too much"), and sit "in the top left area, right below the
+/// Climb status", clear of each other, of the compass and of the strip.
 #[test]
-fn they_are_clear_of_the_strip_on_a_phone() {
+fn they_sit_right_below_the_climb_line_on_a_phone() {
     for (w, h) in [(360, 640), (412, 840), (840, 360), (915, 380)] {
         let mut f = over_the_globe(w, h);
         let strip = f.row_rect();
         let screen = Rect::new(0.0, 0.0, w as f32, h as f32);
+        let climb = line(&mut f, "Climb throttle");
+        let climb = f.rect(climb);
+        let compass = line(&mut f, "Compass rose");
+        let compass = f.rect(compass);
+        assert!(!compass.is_empty() && !climb.is_empty());
         let [up, down] = [Way::Up, Way::Down].map(|way| {
             let of = (
                 button(&mut f, way),
@@ -188,14 +211,13 @@ fn they_are_clear_of_the_strip_on_a_phone() {
             assert!(pill.width() <= 80.0 && pill.height() <= 28.0, "{pill:?}");
             assert!(button.contains(pill.min) && button.contains(pill.max));
             assert_eq!(screen.intersect(button), button, "{w}x{h}");
-            assert!(
-                button.max.y < strip.min.y,
-                "{w}x{h}: {button:?} over {strip:?}"
-            );
+            assert!(climb.max.y < pill.min.y && pill.min.y < climb.max.y + 8.0);
+            assert!(pill.max.y < compass.min.y && compass.max.y < strip.min.y);
             // The word fits.
             assert!(word.width() > 0.0 && pill.contains(word.min) && pill.contains(word.max));
-            button
+            (button, pill)
         });
-        assert!(up.max.y <= down.min.y + 0.01, "{up:?} {down:?}");
+        assert!(up.0.max.x <= down.0.min.x + 0.01, "{up:?} {down:?}");
+        assert!((up.1.min.x - climb.min.x).abs() < 0.01, "{up:?} {climb:?}");
     }
 }
