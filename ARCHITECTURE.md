@@ -1106,7 +1106,7 @@ The same code builds for both targets. The main differences are:
   bypass the wrapper and need local packs for surveyed scenery.
 - **Linux packages.** CI builds slim packages by default; full packages are opt-in via the
   `full` `workflow_dispatch` input. Full packages ship all runtime surveys. Slim packages retain dated
-  OSM and OpenHistoricalMap roads, industry, piers and political geography. They download
+  OSM roads, industry, piers and political geography. They download OpenHistoricalMap roads,
   modern streets, buildings, world tables, terrain grids and rail files as needed.
   Only the slim Flatpak adds network permission.
 - **Mac download.** `mac-package.yml`, run by hand on main, cross-compiles the game on Linux with
