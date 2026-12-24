@@ -70,18 +70,26 @@ fn flight_input_touch_controls_the_globe_without_keyboard() {
         .0
         .altitude_km = 5_000.0;
     let start = flight(&app);
+    let look = |app: &App| app.world().resource::<GlobeLook>().offset_deg;
     let a = Vec2::new(120.0, 320.0);
     let b = Vec2::new(280.0, 320.0);
-    send(
-        &mut app,
-        window,
-        &[(0, Started, a), (0, Moved, a + Vec2::splat(20.0))],
-    );
-    assert_ne!(flight(&app).heading, start.heading);
-    assert!(app.world().resource::<GlobeLook>().offset_deg > 0.0);
-    assert_eq!(flight(&app).dir, start.dir);
+    // One finger sideways turns, never quite level...
+    let aside = Vec2::new(40.0, -8.0);
+    send(&mut app, window, &[(0, Started, a), (0, Moved, a + aside)]);
+    let turned = flight(&app);
+    assert_ne!(turned.heading, start.heading);
+    assert_eq!((turned.dir, look(&app)), (start.dir, 0.0));
+    // ...up it flies forward, and down back.
+    let ahead = aside + Vec2::new(8.0, -80.0);
+    send(&mut app, window, &[(0, Moved, a + ahead)]);
+    let forward = flight(&app);
+    assert!((forward.dir - turned.dir).dot(turned.heading) > 0.0);
+    send(&mut app, window, &[(0, Moved, a + aside)]);
+    let back = flight(&app);
+    assert!((back.dir - forward.dir).dot(forward.heading) < 0.0);
+    assert_eq!(back.altitude_km, start.altitude_km);
 
-    let a = a + Vec2::splat(20.0);
+    let a = a + aside;
     send(&mut app, window, &[(1, Started, b)]);
     let before = flight(&app);
     let down = Vec2::new(0.0, 100.0);
@@ -90,13 +98,12 @@ fn flight_input_touch_controls_the_globe_without_keyboard() {
         window,
         &[(0, Moved, a + down), (1, Moved, b + down)],
     );
-    let descended = flight(&app);
-    assert!(descended.altitude_km < before.altitude_km);
-    assert!(
-        descended.dir.distance(before.dir) < 1e-9,
-        "parallel drag must not pinch"
-    );
+    // Two fingers down look further down, and move nothing.
+    let tilted = look(&app);
+    assert!(tilted > 0.0);
+    assert_eq!(flight(&app), before);
 
+    // Spreading or pinching them does nothing.
     let a = a + down;
     let b = b + down;
     let apart = Vec2::new(30.0, 0.0);
@@ -105,17 +112,21 @@ fn flight_input_touch_controls_the_globe_without_keyboard() {
         window,
         &[(0, Moved, a - apart), (1, Moved, b + apart)],
     );
-    let forward = flight(&app);
-    assert!((forward.dir - descended.dir).dot(descended.heading) > 0.0);
-    send(&mut app, window, &[(0, Moved, a), (1, Moved, b)]);
-    let reversed = flight(&app);
-    assert!((reversed.dir - forward.dir).dot(forward.heading) < 0.0);
-    assert_eq!(reversed.altitude_km, descended.altitude_km);
+    assert_eq!((flight(&app), look(&app)), (before, tilted));
+    // Sideways they fly sideways.
+    let right = Vec2::new(80.0, 0.0);
+    send(
+        &mut app,
+        window,
+        &[(0, Moved, a - apart + right), (1, Moved, b + apart + right)],
+    );
+    let aside = flight(&app);
+    assert!(aside.dir.distance(before.dir) > 0.0);
+    assert!((aside.dir - before.dir).dot(before.heading).abs() < 1e-3);
+    assert_eq!(aside.altitude_km, before.altitude_km);
 
-    let look = app.world().resource::<GlobeLook>().offset_deg;
-    send(&mut app, window, &[(1, Ended, b)]);
-    assert_eq!(app.world().resource::<GlobeLook>().offset_deg, look);
-    assert_eq!(flight(&app), reversed);
+    send(&mut app, window, &[(1, Ended, b + apart + right)]);
+    assert_eq!((flight(&app), look(&app)), (aside, tilted));
 }
 
 #[test]
@@ -179,7 +190,7 @@ fn camera_over_a_spot_ahead(app: &mut App) -> bevy::math::DVec3 {
 }
 
 #[test]
-fn flight_input_double_tap_boosts_to_a_globe_spot_and_stops() {
+fn flight_input_double_tap_boosts_to_a_globe_spot_and_comes_down_there() {
     let (mut app, window) = globe_app();
     let start = flight(&app);
     let target = camera_over_a_spot_ahead(&mut app);
@@ -221,14 +232,19 @@ fn flight_input_double_tap_boosts_to_a_globe_spot_and_stops() {
         window,
         &[(4, Started, center), (4, Ended, center)],
     );
-    for _ in 0..60 {
+    let mut frames = 0;
+    while flight(&app).dir.distance(target) >= 1e-5 {
+        assert_eq!(start.altitude_km, flight(&app).altitude_km, "first there");
+        app.update();
+        frames += 1;
+        assert!(frames < 60);
+    }
+    for _ in 0..10 {
         app.update();
     }
-    let arrived = flight(&app);
-    assert!(arrived.dir.distance(target) < 1e-5, "{arrived:?}");
-    assert_eq!(start.altitude_km, arrived.altitude_km);
-    app.update();
-    assert_eq!(flight(&app), arrived);
+    let down = flight(&app);
+    assert!(down.dir.distance(target) < 1e-5, "{down:?}");
+    assert!(down.altitude_km < start.altitude_km, "{down:?}");
 }
 
 /// M4 Task 13d: at a render scale of 0.75 the region camera draws a 300 × 450 image for a

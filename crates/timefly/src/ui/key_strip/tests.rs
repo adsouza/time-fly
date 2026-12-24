@@ -1,7 +1,7 @@
 //! The strip laid out by Bevy's UI (with the real fonts and the slider), the variant's input
 //! tracking, and the pointer passing through it (key strip plan, Task 1).
 
-mod descend;
+mod climb_buttons;
 
 use std::time::Duration;
 
@@ -91,7 +91,7 @@ impl Fixture {
             crate::navigation::TimeSelectionPlugin,
             KeyStripPlugin,
             ToastUiPlugin,
-            crate::ui::descend::DescendPlugin,
+            crate::ui::climb_buttons::ClimbButtonsPlugin,
         ))
         .insert_resource(TimeUpdateStrategy::ManualDuration(STEP))
         .insert_resource(FlyPlace(Some(place(World::Globe))))
@@ -469,7 +469,7 @@ fn the_variant_follows_the_last_input() {
     assert_eq!(f.kind(), InputKind::Touch);
     f.settle();
     assert!(
-        f.texts().contains(&"Turn & look".to_string()),
+        f.texts().contains(&"Forward & back".to_string()),
         "{:?}",
         f.texts()
     );

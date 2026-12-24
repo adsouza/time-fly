@@ -14,9 +14,11 @@ const END_SLACK_M: f32 = 1.0;
 const EASE_S: f32 = 0.6;
 /// ...plus this pace (m/s), so the last metres don't drag on.
 const EASE_FLOOR_MPS: f32 = 3.0;
-/// The multiple of the globe's speed it descends at there *(call)*: about 2 s from the opening
-/// view to the clouds, long enough to see where it is going and to turn.
-pub const GLOBE_DESCENT_MULTIPLE: f32 = 1.5;
+/// The multiple of the globe's speed it descends and climbs at there *(call)*: about 2 s from the
+/// opening view to the clouds, long enough to see where it is going and to turn.
+pub const GLOBE_CLIMB_MULTIPLE: f32 = 1.5;
+/// The multiple of the nymph's speed it sinks and rises at under the water *(call)*.
+pub const SWIM_CLIMB_MULTIPLE: f32 = 2.0;
 
 /// Whether a descent has anywhere to go from `drop_m` above what is under the fly.
 pub fn can_descend(drop_m: f32) -> bool {
