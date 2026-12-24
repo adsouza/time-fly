@@ -406,6 +406,33 @@ mod tests {
         assert!((0.75..0.95).contains(&share), "{share:.2}");
     }
 
+    /// La Paz and El Alto covered 5,800 ha in 1976, with the plateau west of the airport still
+    /// open (`data/culture/cities/early_extents.json`); by 1991 the city stood there.
+    #[test]
+    fn el_altos_plateau_is_mostly_open_in_1974() {
+        let built = |year: f64, lat: f64, lon: f64| {
+            let epoch = epoch_for(YearCe(year)).unwrap();
+            let city = epoch.cities.iter().find(|c| c.name == "La Paz").unwrap();
+            let cell = |m: f64| (m / city.cell_m + f64::from(city.half)).floor() as usize;
+            let east = (lon - city.at[1]) * city.at[0].to_radians().cos() * 111_195.;
+            let south = (city.at[0] - lat) * 111_195.;
+            city.cells()[cell(south) * city.side() as usize + cell(east)] > 0
+        };
+        let early = epoch_for(YearCe(1974.)).unwrap();
+        let la_paz = early.cities.iter().find(|c| c.name == "La Paz").unwrap();
+        let ha = la_paz.built_cells() as f64 * la_paz.cell_m.powi(2) / 1e4;
+        assert!((5_300. ..6_200.).contains(&ha), "{ha:.0} ha");
+        // Villa Dolores and 16 de Julio stood by the rim.
+        assert!(built(1974., -16.5138, -68.1582) && built(1974., -16.4999, -68.1686));
+        // Villa Mercedes and Cosmos 79, south and west of the runway, came later.
+        for (lat, lon) in [(-16.5581, -68.2073), (-16.5315, -68.2177)] {
+            assert!(
+                !built(1974., lat, lon) && built(1991., lat, lon),
+                "{lat}, {lon}"
+            );
+        }
+    }
+
     #[test]
     fn regional_towns_have_independently_named_satellite_grids() {
         for epoch in [
