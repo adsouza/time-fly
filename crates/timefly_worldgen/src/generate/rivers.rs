@@ -1338,9 +1338,10 @@ fn course_line(hydro: &EraHydrology, n: &RiverNode) -> Option<Vec<DVec3>> {
     let Down::River(j) = n.down else {
         return None;
     };
-    let a = hydro.anchor(n.node)?;
-    let b = hydro.anchor(hydro.rivers.nodes()[j as usize].node)?;
-    let line = course_lines_at(hydro.age).between(a, b)?;
+    let down = hydro.rivers.nodes()[j as usize].node;
+    let (a, b) = (hydro.anchor(n.node)?, hydro.anchor(down)?);
+    let off_m = [(n.node, a), (down, b)].map(|(v, at)| hydro.anchor_off_course_m(v, at));
+    let line = course_lines_at(hydro.age).between_within(a, b, off_m)?;
     let stray_m = join_half_m(&hydro.lattice) - COURSE_CORRIDOR_M;
     line.iter()
         .all(|&p| arc_distance(p, a, b).0 <= stray_m)

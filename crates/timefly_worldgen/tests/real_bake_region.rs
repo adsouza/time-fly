@@ -6458,7 +6458,7 @@ fn a_river_with_mapped_banks_is_drawn_once() {
 /// Below a dam the river runs through its canyon and on from its end. The mapped rivers missed the
 /// canyons by half a kilometre and more: the canyon's river stopped dead and a second one ran
 /// beside it (2026-12-23, the owner). Manicouagan 2, Agua Vermelha and Sardar Sarovar were among
-/// the worst.
+/// the worst. Below Jebba the Niger's anchor is pulled off its course.
 #[test]
 #[ignore = "needs the real bake, tiles and climate under assets/"]
 fn a_dams_river_runs_through_its_canyon_and_on() {
@@ -6469,7 +6469,7 @@ fn a_dams_river_runs_through_its_canyon_and_on() {
     const END_M: f64 = 700.0;
     let h = past_pass(0.0, true);
     let climate = baked_region_climate(0.0);
-    for id in ["gdw-95", "gdw-208", "gdw-334"] {
+    for id in ["gdw-95", "gdw-208", "gdw-334", "gdw-379"] {
         let gorge = gorges::shipped().iter().find(|g| g.id == id).unwrap();
         let river = |i: usize| {
             let p = &gorge.points[i];
