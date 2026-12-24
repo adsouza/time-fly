@@ -1496,6 +1496,9 @@ impl TileJob {
             ));
         }
         let laid = regional_layout(&site, age);
+        if self.made_up_among_surveyed(source, basis, &site, &laid) {
+            return Stage::Layout;
+        }
         let year = age.date();
         if StreetFit::eligible(&site, &self.survey.streets, year)
             && let Some(carry) = SiteCarry::new(basis, &site)
@@ -1863,6 +1866,25 @@ impl TileJob {
             let (lat, lon) = timefly_core::geo::geo_to_latlon(render_to_geo(dir));
             timefly_core::settlement::city::survey::in_building_window(lat, lon)
         }
+    }
+
+    /// Whether `site` is a generated camp, village or town with a house, as `laid`, on ground whose
+    /// real buildings the present-day survey knows. It goes whole, with its paths and fields: the
+    /// houses past the survey's edge alone would leave half a village.
+    fn made_up_among_surveyed(
+        &self,
+        source: &SettlementSource,
+        basis: &timefly_core::region::frame::FrameBasis,
+        site: &Site,
+        laid: &Layout,
+    ) -> bool {
+        matches!(site.origin, SiteOrigin::Lattice(_))
+            && SiteCarry::new(basis, site).is_some_and(|carry| {
+                laid.buildings
+                    .iter()
+                    .filter_map(|b| carry.point(basis, b.footprint.centre))
+                    .any(|(x, z)| self.survey_speaks_for(source, [x, z]))
+            })
     }
 
     /// Draws a suburb's access lanes `seat.next.max(structures)..end` (numbered after its
@@ -4219,6 +4241,59 @@ mod stream_tests {
             });
         assert!(job.survey_speaks_for(&source, [60., 0.]));
         assert!(!job.survey_speaks_for(&source, [-60., 0.]));
+    }
+
+    /// Bagan's temples and real houses stood round a made-up low town (Tony, 2026-12-24).
+    #[test]
+    fn no_made_up_village_stands_where_the_survey_knows_the_buildings() {
+        use timefly_core::settlement::{KitId, OrientedRect, Setting, Tier};
+        // On the west edge of a window of Lucknow's survey, which lies to the east.
+        let source = crate::test_support::flat_source_in(26.835, 80.9248, 30., CalendarYear(2026));
+        let basis = source.grid.spec.frame().basis();
+        // Whether a village at `x` is laid, with a surveyed house `roof` metres along.
+        let laid = |generated: bool, x: f64, roof: Option<f64>| {
+            let dir = source.grid.spec.frame().local_to_dir(x, 0.);
+            let cell = timefly_core::spatial::LatticeCell {
+                face: 0,
+                ij: [0; 2],
+                dir,
+                seed: 7,
+            };
+            let site = Site {
+                origin: if generated {
+                    SiteOrigin::Lattice(cell)
+                } else {
+                    SiteOrigin::Documented(0)
+                },
+                tier: Tier::Village,
+                kit: KitId(0),
+                centre: dir,
+                seed: 5,
+                buildings: 40,
+                city: false,
+                farming: true,
+                platform_top_m: None,
+                setting: Setting::OPEN,
+                style: Style::Grid,
+                room_m: None,
+            };
+            let mut job = TileJob::new(&source, SettlementTileKey { ix: 0, iz: 0 });
+            if let Some(roof) = roof {
+                job.surveyed_roofs.insert(&OrientedRect {
+                    centre: [roof, 0.],
+                    half: [5., 5.],
+                    yaw: 0.,
+                });
+            }
+            job.found = vec![site];
+            !matches!(job.step_layout(&source, &basis), Stage::Layout)
+        };
+        assert!(laid(true, 1_000., None), "no surveyed house at all");
+        assert!(!laid(true, 1_000., Some(1_050.)), "among surveyed houses");
+        assert!(laid(true, 1_000., Some(2_000.)), "in a hole in the survey");
+        assert!(!laid(true, 0., Some(50.)), "across the window's edge");
+        assert!(laid(true, -1_000., Some(-1_050.)), "past the window's edge");
+        assert!(laid(false, 1_000., Some(1_050.)), "a recorded place");
     }
 
     #[test]
