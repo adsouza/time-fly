@@ -15,9 +15,10 @@ use timefly_core::settlement::{OrientedRect, Site, SiteOrigin, Style};
 
 /// The cells (m) the surveyed roofs are summed over.
 const CELL_M: f64 = 50.0;
-/// No generated city building stands within about this far (m) of a surveyed one: the survey
-/// knows its own gaps (a yard, a car park, a square). A real hole in it, such as a quarter no map
-/// has drawn yet, is wider, and keeps its filler.
+/// Inside the survey's windows no generated city building stands within about this far (m) of a
+/// surveyed one: the survey knows its own gaps (a yard, a car park, a square). A real hole in it,
+/// such as a quarter no map has drawn yet, is wider, and keeps its filler. Past a window's edge
+/// the survey stops and the city goes on, right up to the last surveyed house.
 const SURVEYED_REACH_M: f64 = 150.0;
 /// How far (m) round a district's middle its city's density is measured: far enough that the
 /// districts of one town's centre agree. Judged each by its own square kilometre, Kitchener's

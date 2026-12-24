@@ -1837,7 +1837,7 @@ impl TileJob {
         }
         if placement.city
             && !matches!(band, Band::Mapped | Band::Detached)
-            && self.surveyed_roofs.near(b.footprint.centre)
+            && self.survey_speaks_for(source, b.footprint.centre)
         {
             return false;
         }
@@ -1853,6 +1853,16 @@ impl TileJob {
         }
         self.buildings.push(placed);
         true
+    }
+
+    /// Whether the present-day survey knows what stands at `p`: a surveyed building is near, and
+    /// `p` lies in the window the survey was cut to.
+    fn survey_speaks_for(&self, source: &SettlementSource, p: [f64; 2]) -> bool {
+        self.surveyed_roofs.near(p) && {
+            let dir = source.grid.spec.frame().local_to_dir(p[0], p[1]);
+            let (lat, lon) = timefly_core::geo::geo_to_latlon(render_to_geo(dir));
+            timefly_core::settlement::city::survey::in_building_window(lat, lon)
+        }
     }
 
     /// Draws a suburb's access lanes `seat.next.max(structures)..end` (numbered after its
@@ -4193,6 +4203,22 @@ mod stream_tests {
         assert_eq!(raised(&source), 0);
         source.works = Default::default();
         assert_eq!(raised(&source), 1);
+    }
+
+    #[test]
+    fn the_survey_speaks_only_inside_the_window_it_was_cut_to() {
+        // On the west edge of a window of Lucknow's survey.
+        let source = crate::test_support::flat_source_in(26.835, 80.9248, 30., CalendarYear(2026));
+        let mut job = TileJob::new(&source, SettlementTileKey { ix: 0, iz: 0 });
+        assert!(!job.survey_speaks_for(&source, [60., 0.]));
+        job.surveyed_roofs
+            .insert(&timefly_core::settlement::OrientedRect {
+                centre: [10., 0.],
+                half: [5., 5.],
+                yaw: 0.,
+            });
+        assert!(job.survey_speaks_for(&source, [60., 0.]));
+        assert!(!job.survey_speaks_for(&source, [-60., 0.]));
     }
 
     #[test]
