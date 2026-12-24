@@ -60,7 +60,8 @@ import bevy_pbr::render::mesh_functions::get_visibility_range_dither_level;
 import bevy_pbr::render::pbr_functions::visibility_range_dither;
 import bevy_pbr::render::mesh_view_bindings::{view, globals, lights};
 import package::noise::gradient_noise3;
-import package::terrain_cdlod::{TerrainBuffer, blended_water, to_local};
+import package::terrain_cdlod::{blended_water, to_local};
+import package::terrain_table::terrain_params;
 import package::waves::TAU;
 import package::stream::{
     HALF_GRAVITY_MPS2, flow_jitter, froth_cover, froth_weights, splash_path, splash_rise, splash_spatter, splash_unit,
@@ -104,11 +105,10 @@ struct ScatterLook {
 const SCATTER_MODE_FOAM: u32 = 1u;
 const SCATTER_MODE_FIELD: u32 = 2u;
 
-@group(constants::MATERIAL_BIND_GROUP) @binding(100) var palette: texture_2d<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(102) var palette: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(101) var<uniform> look: ScatterLook;
 // The region's terrain buffer and water textures, as the water's material binds them: a collar
 // draws only where the water does.
-@group(constants::MATERIAL_BIND_GROUP) @binding(102) var<storage, read> terrain: TerrainBuffer;
 @group(constants::MATERIAL_BIND_GROUP) @binding(103) var inner_water: texture_2d<u32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(104) var apron_water: texture_2d<u32>;
 // The natural surfaces' generated textures (M5 Task 12a, `textures.rs`).
@@ -126,7 +126,11 @@ const NATURAL_RANGE_M = vec2<f32>(0.05, 0.15);
 const COLLAR_SPEED_STEP: f32 = 0.05;
 // `COLLAR_SAMPLES` in boulders.rs: a collar's coverage is dithered over this many samples (the
 // region camera's MSAA; with fewer, the extra bits are ignored).
+@if(!TABLE_TEXTURES)
 const COLLAR_SAMPLES: u32 = 4u;
+// WebGL2 has no sample masks: a fragment covers its whole pixel or none of it.
+@if(TABLE_TEXTURES)
+const COLLAR_SAMPLES: u32 = 1u;
 
 // `SPRAY_DROPS`, `SPRAY_BURST` and `SPRAY_STEP` in boulders.rs: a collar's drops, how many burst
 // together, and the height (radii) in the mesh that tells one drop's quad from the next.
@@ -149,6 +153,7 @@ const COLLAR_NEAR_PULL_M: f32 = 0.25;
 // The fragment's output: the colour, and the samples it covers (a collar's coverage).
 struct ScatterFragmentOutput {
     @location(0) color: vec4<f32>,
+    @if(!TABLE_TEXTURES)
     @builtin(sample_mask) mask: u32,
 }
 
@@ -356,8 +361,8 @@ fn vertex(in: Vertex) -> ScatterVertexOutput {
             look.reach_radius,
             look.reach_m,
             world_from_local[3].xyz,
-            terrain.params.camera.xyz,
-            terrain.params.origin.z,
+            terrain_params().camera.xyz,
+            terrain_params().origin.z,
             out.scale,
         );
     }
@@ -476,6 +481,7 @@ fn fragment(in: ScatterVertexOutput, @builtin(front_facing) is_front: bool) -> S
     }
     var out: ScatterFragmentOutput;
     out.color = solid_fragment(in, is_front).color;
+    @if(!TABLE_TEXTURES)
     out.mask = 0xFFFFFFFFu;
     return out;
 }
@@ -508,8 +514,8 @@ fn foam_fragment(in: ScatterVertexOutput, is_front: bool) -> ScatterFragmentOutp
     }
     // Only where the region's own water is drawn (the water shader's discard), read at the
     // fragment's region-local position (it is drawn in render space).
-    let local = to_local(terrain.params, in.world_position.xz);
-    let water = blended_water(inner_water, apron_water, terrain.params, local);
+    let local = to_local(terrain_params(), in.world_position.xz);
+    let water = blended_water(inner_water, apron_water, terrain_params(), local);
     if !(water.thickness > 0.0 && water.ribbon >= 0.0) && !drop {
         discard;
     }
@@ -581,6 +587,7 @@ fn foam_fragment(in: ScatterVertexOutput, is_front: bool) -> ScatterFragmentOutp
     color = vec4<f32>(max(color.rgb, albedo * look.light.x * daylight_share()), 1.0);
     var out: ScatterFragmentOutput;
     out.color = main_pass_post_lighting_processing(pbr_input, color);
+    @if(!TABLE_TEXTURES)
     out.mask = (1u << min(n, 31u)) - 1u;
     return out;
 }

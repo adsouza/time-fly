@@ -94,6 +94,7 @@ pub use timefly_core::terrain::swash::{
 };
 
 use crate::diagnostics::aspects::DiagnosticsAppExt;
+use crate::gpu_table::{Table, table};
 use crate::scene::{TERRAIN_LAYER, WATER_F0};
 use crate::scene::{region_look, sky_tint};
 use crate::terrain::{TerrainPatch, TerrainPatchSystems, TerrainScene, TerrainSceneSystems};
@@ -697,8 +698,9 @@ pub type WaterMaterial = ExtendedMaterial<StandardMaterial, WaterExtension>;
 /// textures (shared, never copied) and its look.
 #[derive(Asset, AsBindGroup, Reflect, Debug, Clone)]
 pub struct WaterExtension {
-    #[storage(100, read_only)]
-    pub patches: Handle<ShaderBuffer>,
+    #[cfg_attr(not(feature = "webgl"), storage(100, read_only))]
+    #[cfg_attr(feature = "webgl", texture(100, sample_type = "u_int"))]
+    pub patches: Table,
     /// `TerrainScene::inner_water` (`Rgba32Uint`, read with `textureLoad`).
     #[texture(101, sample_type = "u_int")]
     pub inner_water: Handle<Image>,
@@ -708,8 +710,9 @@ pub struct WaterExtension {
     pub look: WaterLook,
     /// The terrain's ground-feature records (`TerrainScene::volcanic_features`), at the
     /// terrain's own binding: a gorge's water and the ground cut under it.
-    #[storage(115, read_only)]
-    pub volcanic_features: Handle<ShaderBuffer>,
+    #[cfg_attr(not(feature = "webgl"), storage(115, read_only))]
+    #[cfg_attr(feature = "webgl", texture(115, sample_type = "u_int"))]
+    pub volcanic_features: Table,
 }
 
 impl MaterialExtension for WaterExtension {
@@ -763,11 +766,11 @@ pub fn water_material(
             ..default()
         },
         extension: WaterExtension {
-            patches: patches.clone(),
+            patches: table(patches),
             inner_water: inner_water.clone(),
             apron_water: apron_water.clone(),
             look,
-            volcanic_features: volcanic_features.clone(),
+            volcanic_features: table(volcanic_features),
         },
     }
 }
@@ -2315,11 +2318,11 @@ mod tests {
     fn the_water_binds_no_more_textures_than_before() {
         use bevy::reflect::structs::Struct;
         let ext = WaterExtension {
-            patches: Handle::default(),
+            patches: Table::default(),
             inner_water: Handle::default(),
             apron_water: Handle::default(),
             look: water_look(&look_grid()),
-            volcanic_features: Handle::default(),
+            volcanic_features: Table::default(),
         };
         let images: Vec<&str> = (0..ext.field_len())
             .filter(|&i| {
@@ -2356,7 +2359,7 @@ mod tests {
             .expect("the vertex stage");
         for line in [
             "let tag = get_tag(in.instance_index);",
-            "let inst = terrain.patches[tag];",
+            "let inst = terrain_patch(tag);",
             "let grid_index = grid_index_of(in.position, params);",
             "let m = cdlod_morph(grid_index, inst, params);",
             "bounded = river_surface(inner_water, params, m.cell, inst.cells.z, level);",

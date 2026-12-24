@@ -5,13 +5,18 @@ const WATER: &str = include_str!("../../assets/shaders/water.wesl");
 pub(super) const SCATTER: &str = include_str!("../../assets/shaders/scatter.wesl");
 
 // Use the same WESL parser as Bevy. Take the original bytes, including nested blocks,
-// without depending on line breaks, comments or indentation.
+// without depending on line breaks, comments or indentation. Of a declaration with a variant for
+// WebGL2, the shaders have the other first.
 fn declaration(src: &str, name: &str, kind: DeclKind) -> String {
     use wgsl_parse::syntax::{GlobalDeclaration, TranslationUnit};
     let module = src.parse::<TranslationUnit>().expect("parse shader");
     let decl = module
         .global_declarations
         .iter()
+        .flat_map(|decl| match decl.node() {
+            GlobalDeclaration::Compound(block) => block.body.iter().collect(),
+            _ => vec![decl],
+        })
         .find(|decl| match decl.node() {
             GlobalDeclaration::Function(f) => kind == DeclKind::Function && *f.ident.name() == name,
             GlobalDeclaration::Declaration(d) => kind == DeclKind::Const && *d.ident.name() == name,
@@ -19,7 +24,12 @@ fn declaration(src: &str, name: &str, kind: DeclKind) -> String {
             _ => false,
         })
         .unwrap_or_else(|| panic!("missing shader declaration {name}"));
-    src[decl.span().range()].to_owned()
+    let text = &src[decl.span().range()];
+    match text.strip_prefix("@if(") {
+        Some(conditional) => conditional.split_once(")\n").expect("a condition").1,
+        None => text,
+    }
+    .to_owned()
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]

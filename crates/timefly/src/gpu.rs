@@ -4,7 +4,9 @@
 //! blank page (web) or a crash record that makes every later launch show the crash notice. So
 //! `main` asks first: on native with the same wgpu backends and environment variables Bevy uses
 //! ([`WgpuSettings`](bevy::render::settings::WgpuSettings): `WGPU_BACKEND`, `WGPU_POWER_PREF`,
-//! `WGPU_FORCE_FALLBACK_ADAPTER`, ...); on the web through `navigator.gpu.requestAdapter()`.
+//! `WGPU_FORCE_FALLBACK_ADAPTER`, ...); on the web through `navigator.gpu.requestAdapter()`, or a
+//! canvas's `webgl2` context in the build that the page loads where that has no answer
+//! (`packaging/web/index.html`).
 //! Without an adapter, [`stop_without_gpu`] says so (a dialog on native, an HTML message on the
 //! web), logs it and records the session as clean instead of starting Bevy.
 //!
@@ -20,7 +22,7 @@ use crate::diagnostics::{self, ProbeMode, Session};
 pub enum GpuCheck {
     /// An adapter exists: start the game.
     Ready { adapter: String },
-    /// No graphics API at all (web: no `navigator.gpu`).
+    /// No graphics API at all (web: no `navigator.gpu`, or no WebGL2).
     NoApi,
     /// The API exists but offers no adapter.
     NoAdapter { detail: String },
@@ -32,10 +34,10 @@ impl GpuCheck {
     }
 }
 
-/// What the browser answered to `navigator.gpu.requestAdapter()`.
+/// What the browser answered to `navigator.gpu.requestAdapter()`, or to a request for WebGL2.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum BrowserAnswer {
-    /// `navigator.gpu` (or its `requestAdapter`) is missing.
+    /// `navigator.gpu` (or its `requestAdapter`) is missing, or a canvas has no WebGL2.
     NoGpuObject,
     /// The promise resolved to `null`: WebGPU exists but offers no adapter here.
     NullAdapter,
@@ -52,26 +54,27 @@ pub fn browser_check(answer: BrowserAnswer) -> GpuCheck {
             detail: "requestAdapter() returned null".to_string(),
         },
         BrowserAnswer::RequestFailed(e) => GpuCheck::NoAdapter {
-            detail: format!("requestAdapter() failed: {e}"),
+            detail: format!("the request failed: {e}"),
         },
         BrowserAnswer::Adapter => GpuCheck::Ready {
-            adapter: "WebGPU".to_string(),
+            adapter: diagnostics::WEB_API.to_string(),
         },
     }
 }
 
-/// The HTML message shown instead of the game.
+/// The HTML message shown instead of the game when the build the page chose, or was told to, can't
+/// draw. With neither WebGPU nor WebGL2, the page says the same itself and loads no build.
 pub fn web_message(check: &GpuCheck) -> String {
     let why = match check {
         GpuCheck::NoAdapter { .. } => {
-            "This browser has WebGPU but offered no graphics adapter; WebGPU may be blocked for \
-             this graphics card or driver."
+            "This browser has WebGPU but offered no graphics adapter, and no WebGL 2 either; they \
+             may be blocked for this graphics card or driver."
         }
         GpuCheck::NoApi | GpuCheck::Ready { .. } => {
-            "This browser doesn't offer WebGPU, or it is turned off."
+            "This browser offers neither, or they are turned off."
         }
     };
-    format!("Time Fly needs a browser with WebGPU (e.g. a recent Chrome or Edge). {why}")
+    format!("Hardware graphics acceleration (WebGPU or WebGL 2) required. {why}")
 }
 
 /// The native dialog text; `log` is the session log's location, home directory as `~`.
@@ -131,8 +134,24 @@ pub fn probe_native() -> GpuCheck {
     }
 }
 
+/// Web: asks for a `webgl2` context, on a canvas of its own.
+#[cfg(all(target_arch = "wasm32", feature = "webgl"))]
+pub async fn probe_browser() -> GpuCheck {
+    use wasm_bindgen::JsCast;
+
+    let canvas = web_sys::window()
+        .and_then(|window| window.document())
+        .and_then(|document| document.create_element("canvas").ok())
+        .and_then(|canvas| canvas.dyn_into::<web_sys::HtmlCanvasElement>().ok());
+    browser_check(match canvas.map(|canvas| canvas.get_context("webgl2")) {
+        Some(Ok(Some(_))) => BrowserAnswer::Adapter,
+        Some(Ok(None)) | None => BrowserAnswer::NoGpuObject,
+        Some(Err(e)) => BrowserAnswer::RequestFailed(format!("{e:?}")),
+    })
+}
+
 /// Web: asks `navigator.gpu.requestAdapter()` with Bevy's power preference.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", not(feature = "webgl")))]
 pub async fn probe_browser() -> GpuCheck {
     use js_sys::{Function, Object, Promise, Reflect};
     use wasm_bindgen::{JsCast, JsValue};
@@ -187,7 +206,7 @@ pub fn stop_without_gpu(session: Session, check: &GpuCheck) -> AppExit {
     };
     let detail = match check {
         GpuCheck::NoAdapter { detail } => detail.as_str(),
-        GpuCheck::NoApi => "no navigator.gpu",
+        GpuCheck::NoApi => "no graphics API",
         GpuCheck::Ready { .. } => "",
     };
     diagnostics::log_error_without_app(&session, &format!("{text} [{detail}]"));
@@ -242,14 +261,14 @@ mod tests {
         assert_eq!(
             browser_check(BrowserAnswer::RequestFailed("OperationError".into())),
             GpuCheck::NoAdapter {
-                detail: "requestAdapter() failed: OperationError".into()
+                detail: "the request failed: OperationError".into()
             }
         );
         assert!(browser_check(BrowserAnswer::Adapter).can_start());
     }
 
     #[test]
-    fn the_web_message_asks_for_a_webgpu_browser() {
+    fn the_web_message_asks_for_hardware_graphics() {
         for check in [
             GpuCheck::NoApi,
             GpuCheck::NoAdapter {
@@ -258,13 +277,11 @@ mod tests {
         ] {
             let text = web_message(&check);
             assert!(
-                text.starts_with(
-                    "Time Fly needs a browser with WebGPU (e.g. a recent Chrome or Edge)."
-                ),
+                text.starts_with("Hardware graphics acceleration (WebGPU or WebGL 2) required."),
                 "{text}"
             );
         }
-        assert!(web_message(&GpuCheck::NoApi).contains("doesn't offer WebGPU"));
+        assert!(web_message(&GpuCheck::NoApi).contains("offers neither"));
         assert!(
             web_message(&GpuCheck::NoAdapter {
                 detail: "null".into()

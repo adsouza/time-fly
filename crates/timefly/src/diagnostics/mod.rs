@@ -33,6 +33,7 @@ use notice::{NoticeRoute, PendingNotice};
 pub use probe::{ProbeMode, run_headless_probe};
 use recorder::{Recorder, RecorderLayer};
 use report::Home;
+pub use session::WEB_API;
 use session::{
     BuildInfo, PlatformInfo, PreviousOutcome, PreviousSession, SessionRecord, SessionStatus,
     UtcTime,

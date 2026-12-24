@@ -56,7 +56,7 @@ fn survey_geometry_bypasses_the_patch_buffer_in_both_terrain_passes() {
         include_str!("../../assets/shaders/ground.wesl"),
         include_str!("../../assets/shaders/terrain_prepass.wesl"),
     ] {
-        let (bank, _) = shader.split_once("terrain.patches[tag]").unwrap();
+        let (bank, _) = shader.split_once("terrain_patch(tag)").unwrap();
         assert!(bank.contains("if tag == SURVEY_SHORE_TAG"));
         assert!(bank.contains("get_world_from_local(in.instance_index)"));
     }
@@ -1694,7 +1694,7 @@ fn sky_and_water_follow_the_scene() {
             .resource::<Assets<WaterMaterial>>()
             .get(&water.drawn.as_ref().unwrap().material)
             .unwrap();
-        assert_eq!(m.extension.patches, scene.buffer);
+        assert_eq!(m.extension.patches, table(&scene.buffer));
         assert_eq!(m.extension.inner_water, scene.inner_water);
         assert_eq!(m.extension.apron_water, scene.apron_water);
         // The region camera carries the era's fog and the sky-coloured ambient light.

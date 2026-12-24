@@ -1,3 +1,4 @@
+use super::clouds::resolve_wesl_ifs;
 use super::ground::ecology_grid;
 use super::noise::NOISE;
 use super::*;
@@ -8,7 +9,7 @@ use super::*;
 const CDLOD: &str = include_str!("../../assets/shaders/terrain_cdlod.wesl");
 
 /// `terrain_cdlod.wesl` as plain WGSL: its one import (the shared noise, for the detail relief)
-/// replaced by `noise.wesl` itself.
+/// replaced by `noise.wesl` itself, and without the variants for WebGL2.
 pub(super) fn cdlod_wgsl() -> String {
     let import = "import package::noise::{gradient_noise2, gradient_noise2_grad};\n";
     assert_eq!(
@@ -16,9 +17,10 @@ pub(super) fn cdlod_wgsl() -> String {
         1,
         "terrain_cdlod.wesl's noise import"
     );
+    let cdlod = resolve_wesl_ifs(CDLOD, &[("TABLE_TEXTURES", false)]);
     format!(
         "{NOISE}\n{}",
-        CDLOD.replace(import, "").replace(
+        cdlod.replace(import, "").replace(
             "@group(constants::MATERIAL_BIND_GROUP) @binding(115)",
             "@group(0) @binding(7)"
         )

@@ -88,8 +88,8 @@ fn main() -> AppExit {
                     diagnostics::run_headless_probe(session, mode);
                     return;
                 }
-                advance_startup("WebGPU adapter check", "Checking graphics support…");
-                session.startup_stage("WebGPU adapter check");
+                advance_startup("graphics adapter check", "Checking graphics support…");
+                session.startup_stage("graphics adapter check");
                 let gpu = timefly::gpu::probe_browser().await;
                 if gpu.can_start() {
                     advance_startup("data tables", "Loading the world’s data…");

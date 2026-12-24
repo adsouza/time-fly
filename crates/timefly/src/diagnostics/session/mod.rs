@@ -57,6 +57,13 @@ fn session_index_distinguishes_missing_from_corrupt() {
     );
 }
 
+/// What a web build draws with.
+pub const WEB_API: &str = if cfg!(feature = "webgl") {
+    "WebGL2"
+} else {
+    "WebGPU"
+};
+
 /// The build that wrote a session, from `build.rs`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BuildInfo {

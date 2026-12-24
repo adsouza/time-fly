@@ -34,6 +34,7 @@
     #startup-status { white-space: pre-line; }
     #startup > div { width: min(100%, 20rem); }
     #startup p { margin: 0 0 0.5rem; }
+    #startup code { user-select: all; -webkit-user-select: all; }
     /* Keeps its place while hidden, so that nothing moves as it comes and goes. */
     #startup #startup-music { visibility: hidden; margin: 1rem 0 0; text-align: center; color: #87c8f5; }
     .for-touch { display: none; }
@@ -69,6 +70,7 @@
       <div class="startup-meter">
         <progress aria-labelledby="startup-status"></progress>
       </div>
+      <p id="startup-gpu" hidden>To see why, paste <code></code> into the address bar.</p>
       <p id="startup-music">♪ <span class="for-touch">Tap</span><span class="for-mouse">Click</span> for music</p>
     </div>
   </div>
@@ -101,8 +103,8 @@
     const build = "__TIMEFLY_BUILD__";
     const tag = build.startsWith("__") ? "" : `?v=${build}`;
     globalThis.timeFlyBuildTag = tag;
-    const wasmUrl = new URL(`./timefly_bg.wasm${tag}`, import.meta.url).href;
     const wasmStage = "WebAssembly download and startup";
+    let wasmUrl;
     let stage;
     let startedAt;
     let wasmResponseEnd;
@@ -183,19 +185,57 @@
         advance();
         removeOverlay();
       },
-      fail() {
+      fail(message = "Time Fly could not start. Reload the page to try again.") {
         failed = true;
         music?.end();
-        advance(undefined, "Time Fly could not start. Reload the page to try again.");
+        advance(undefined, message);
         progress.parentElement?.remove();
       },
     };
 
-    const navigation = performance.getEntriesByType("navigation")[0];
-    if (navigation?.responseEnd) logTimeFlyStartup("HTML response", navigation.responseEnd);
-    advance("JavaScript bindings", "Loading game code…");
-    try {
-      const { default: init } = await import(`./timefly.js${tag}`);
+    // The engine is built twice, as one build can't draw with both. Its WebGL 2 build is for
+    // browsers without WebGPU, or whose graphics card it can't use. `?graphics=webgl` or
+    // `?graphics=webgpu` asks for one. A browser with neither gets no build, only a message.
+    async function chooseEngine() {
+      const asked = new URLSearchParams(location.search).get("graphics");
+      if (asked === "webgl") return "timefly_webgl";
+      if (asked === "webgpu") return "timefly";
+      try {
+        const options = { powerPreference: "high-performance" };
+        if (await navigator.gpu?.requestAdapter(options)) return "timefly";
+      } catch (error) {
+        console.warn("No WebGPU:", error);
+      }
+      const context = document.createElement("canvas").getContext("webgl2");
+      // Browsers keep few contexts at once: leave this one's place to the game.
+      context?.getExtension("WEBGL_lose_context")?.loseContext();
+      return context ? "timefly_webgl" : undefined;
+    }
+
+    // The browser's own report on its graphics. Pages may not link to it, so it's text to copy.
+    function graphicsReport() {
+      if (navigator.userAgentData?.brands.some(({ brand }) => brand === "Chromium")) {
+        return "chrome://gpu";
+      }
+      return navigator.userAgent.includes("Firefox/") ? "about:support#graphics" : undefined;
+    }
+
+    // Said here, so that nobody downloads a build that can't draw.
+    function noGraphics() {
+      globalThis.timeFlyStartup.fail(
+        "Hardware graphics acceleration (WebGPU or WebGL 2) required.",
+      );
+      const report = graphicsReport();
+      if (!report) return;
+      const hint = document.getElementById("startup-gpu");
+      hint.querySelector("code").textContent = report;
+      hint.hidden = false;
+    }
+
+    async function startEngine(engine) {
+      wasmUrl = new URL(`./${engine}_bg.wasm${tag}`, import.meta.url).href;
+      advance("JavaScript bindings");
+      const { default: init } = await import(`./${engine}.js${tag}`);
       advance(wasmStage, "Downloading the game engine…");
       if (globalThis.PerformanceObserver?.supportedEntryTypes?.includes("resource")) {
         resourceObserver = new PerformanceObserver(list => {
@@ -206,6 +246,15 @@
       await init({ module_or_path: wasmUrl });
       // A previously cached build may lack the HTML-to-Bevy handoff.
       if (stage === wasmStage) globalThis.timeFlyStartup.stop();
+    }
+
+    const navigation = performance.getEntriesByType("navigation")[0];
+    if (navigation?.responseEnd) logTimeFlyStartup("HTML response", navigation.responseEnd);
+    advance("graphics check", "Loading game code…");
+    try {
+      const engine = await chooseEngine();
+      if (engine) await startEngine(engine);
+      else noGraphics();
     } catch (error) {
       globalThis.timeFlyStartup?.fail();
       console.error(error);

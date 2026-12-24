@@ -20,6 +20,9 @@ on:
       - 'crates/timefly/src/main.rs'
       - 'crates/timefly/src/diagnostics/**'
       - 'crates/timefly/src/web_startup.js'
+      - 'crates/timefly/src/gpu.rs'
+      - 'crates/timefly/src/gpu_table.rs'
+      - 'crates/timefly/src/webgl.rs'
       - 'crates/timefly/src/ui/status.rs'
       - 'packaging/stage_tiles.py'
       - 'packaging/stage_climate.py'
@@ -80,7 +83,40 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  # The game twice, as one build can't draw with both: with WebGPU, and with WebGL2 for browsers
+  # without it (packaging/web/index.html picks one). Side by side, for each takes many minutes.
+  app:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - name: timefly
+            features: ''
+          - name: timefly_webgl
+            features: --no-default-features --features webgl
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      # Saved from main only: PR runs restore main's cache instead of storing their own copy.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: ${{ matrix.name }}
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Build the app
+        env:
+          FEATURES: ${{ matrix.features }}
+        run: |
+          # shellcheck disable=SC2086 # several words
+          cargo build --locked --profile web-release --target wasm32-unknown-unknown -p timefly $FEATURES
+          mv target/wasm32-unknown-unknown/web-release/timefly.wasm "$RUNNER_TEMP/${{ matrix.name }}.wasm"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ runner.temp }}/${{ matrix.name }}.wasm
+          retention-days: 7
+
   build:
+    needs: app
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -151,8 +187,11 @@ jobs:
       - name: Tests of the page's own scripts
         run: node --test tools/dev/test-*.mjs
 
-      - name: Build the WebGPU app
-        run: cargo build --locked --profile web-release --target wasm32-unknown-unknown -p timefly
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: timefly*
+          path: ${{ runner.temp }}
+          merge-multiple: true
 
       # The region worker (packaging/web/region-worker.js): generation off the page's main thread.
       - name: Build the region worker
@@ -170,10 +209,10 @@ jobs:
           # a swapped file too. A wasm-bindgen update needs its line changed there.
           grep -F "$cli.tar.gz" "$GITHUB_WORKSPACE/packaging/web/wasm-bindgen-cli.sha256" | sha256sum -c -
           tar -xzf "gh-release/$cli.tar.gz"
-          "$cli/wasm-bindgen" --target web --no-typescript --out-dir "$GITHUB_WORKSPACE/_site" \
-            "$GITHUB_WORKSPACE/target/wasm32-unknown-unknown/web-release/timefly.wasm"
-          "$cli/wasm-bindgen" --target web --no-typescript --out-dir "$GITHUB_WORKSPACE/_site" \
-            "$GITHUB_WORKSPACE/target/wasm32-unknown-unknown/web-release/timefly_worker.wasm"
+          for wasm in timefly.wasm timefly_webgl.wasm \
+            "$GITHUB_WORKSPACE/target/wasm32-unknown-unknown/web-release/timefly_worker.wasm"; do
+            "$cli/wasm-bindgen" --target web --no-typescript --out-dir "$GITHUB_WORKSPACE/_site" "$wasm"
+          done
 
       - name: Fetch raw data (pinned, verified)
         if: steps.bake-cache.outputs.cache-hit != 'true' || steps.tiles-cache.outputs.cache-hit != 'true'
@@ -209,7 +248,7 @@ jobs:
           build="${GITHUB_SHA::12}"
           sed -i "s/__TIMEFLY_BUILD__/${build}/g" _site/index.html
           grep -q "const build = \"${build}\"" _site/index.html
-          sed -i -E "s#(from ['\"]\./snippets/[^'\"?]+)(['\"])#\1?v=${build}\2#g" _site/timefly.js _site/timefly_worker.js
+          sed -i -E "s#(from ['\"]\./snippets/[^'\"?]+)(['\"])#\1?v=${build}\2#g" _site/timefly.js _site/timefly_webgl.js _site/timefly_worker.js
           cp packaging/linux/io.github.adsouza.TimeFly.svg _site/favicon.svg
           # Stream map geometry from the pinned data repository. Keep credits and audits here.
           rsync -a --exclude=/osm-buildings/ --exclude=/osm-roads/ \

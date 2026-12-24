@@ -168,7 +168,9 @@ fn wesl_mapped_roofs_match_rust() {
     .collect();
 
     let src = format!(
-        "{}\n{}\n{}\n{ROOF_ENTRY}",
+        "{}\n{}\n{}\n{}\n{}\n{ROOF_ENTRY}",
+        wesl_fn(CDLOD, "ground_feature"),
+        wesl_fn(CDLOD, "last_feature"),
         wesl_fn(CDLOD, "survey_page"),
         wesl_fn(CDLOD, "surveyed_roof_cell"),
         wesl_fn(CDLOD, "surveyed_streets")

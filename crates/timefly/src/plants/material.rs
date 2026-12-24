@@ -49,6 +49,7 @@ use bevy::render::storage::{ShaderBuffer, ShaderBufferData};
 use bevy::shader::ShaderDefVal;
 use bevy::shader::ShaderRef;
 
+use crate::gpu_table::{Table, table};
 use crate::scatter::add_scatter_pool_systems;
 use crate::scene::full_sun_illumination;
 
@@ -402,8 +403,12 @@ pub struct PlantExtension {
     #[sampler(103)]
     pub natural: Handle<Image>,
     /// The view capsule ([`PLANT_VIEW_BUFFER`]).
-    #[storage(104, read_only, visibility(fragment))]
-    pub view: Handle<ShaderBuffer>,
+    #[cfg_attr(not(feature = "webgl"), storage(104, read_only, visibility(fragment)))]
+    #[cfg_attr(
+        feature = "webgl",
+        texture(104, sample_type = "u_int", visibility(fragment))
+    )]
+    pub view: Table,
     /// Its surface (not bound: the material's key, [`specialize_plant_pipeline`]).
     pub surface: PlantSurface,
 }
@@ -521,7 +526,7 @@ pub fn plant_material(palette: &Handle<Image>, surface: PlantSurface) -> PlantMa
             palette: palette.clone(),
             look: plant_look(),
             natural: crate::textures::NATURAL_TEXTURES,
-            view: PLANT_VIEW_BUFFER,
+            view: table(&PLANT_VIEW_BUFFER),
             surface,
         },
     }
@@ -1090,11 +1095,11 @@ mod tests {
             if line.contains("@builtin(sample_mask) mask: u32") || line.starts_with("out.mask = ") {
                 masks += 1;
                 let prepass = (0..i).rev().map(|k| lines[k]).find(|l| {
-                    l.starts_with("@if(PREPASS_PIPELINE)")
+                    l.starts_with("@if(PREPASS_PIPELINE")
                         || l.starts_with("struct PlantPrepassOutput")
                         || l.starts_with("fn fragment")
                 });
-                let guarded = lines[i - 1] == "@if(!PLANT_PREPASSED)";
+                let guarded = lines[i - 1] == "@if(!PLANT_PREPASSED && !TABLE_TEXTURES)";
                 assert!(
                     guarded
                         || prepass.is_some_and(|l| l.contains("Prepass") || l.contains("PREPASS")),
@@ -1110,7 +1115,7 @@ mod tests {
         assert!(PLANTS_WESL.contains("@if(!PLANT_PREPASSED)\n    let mask = coverage_mask(in);"));
         assert!(!PLANTS_WESL.contains("MAY_DISCARD"));
         let (_, prepass_fragment) = PLANTS_WESL
-            .split_once("@if(PREPASS_PIPELINE)\n@fragment\nfn fragment(")
+            .split_once("@if(PREPASS_PIPELINE && !TABLE_TEXTURES)\n@fragment\nfn fragment(")
             .expect("the prepass fragment");
         let (prepass_fragment, _) = prepass_fragment.split_once("\n}\n").unwrap();
         for line in [

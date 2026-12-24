@@ -4,7 +4,7 @@
 
 Explore the last 540 million years of Earth's history as a dragonfly flying over an interactive 3D globe. Move the time slider to watch continents drift, coastlines shift, and ice sheets retreat, and descend from the globe into a region to fly low over its terrain.
 
-[Play Time Fly in a WebGPU browser](https://adsouza.github.io/time-fly/), or [download it for a Mac](#download-for-mac).
+[Play Time Fly in your browser](https://adsouza.github.io/time-fly/), or [download it for a Mac](#download-for-mac). In the browser it draws with WebGPU, or with WebGL 2 where there is none.
 
 Over the last 12,000 years the world has people in it. Between the standard snapshots, `[` and `]` also stop at cultural moments, and a caption in the lower third names the culture that lived below you at that date (or, in deep time, the geologic epoch, such as the Late Cretaceous). Fly low in a region to see farmland laid out where people farmed, villages and towns built in the style and materials of their culture, and boats of their era sailing its rivers, lakes and coasts or moored at its harbours. The settlements, crops and craft follow cited sources: HYDE 3.3 for land use and population, and the archaeological record for sites, buildings and vessels.
 
@@ -141,6 +141,8 @@ python3 packaging/stage_tables.py data crates/timefly/assets/tables
 cd crates/timefly
 cargo run --locked --profile web-release --target wasm32-unknown-unknown -p timefly
 ```
+
+For the build that browsers without WebGPU get, add `--no-default-features --features webgl`.
 
 The web runner serves the staged tables listed in `data/fetched_tables.txt`. Fetch and stage them again after a table changes.
 

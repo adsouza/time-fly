@@ -7,6 +7,8 @@
 //! ([`GlobeRenderStatus::PreparingGpu`], behind the loading screen), a tiny stand-in region is
 //! drawn through a camera built like the region camera:
 //!
+//! - **Without a graphics card.** WebGL's software driver gets stand-ins without triangles
+//!   ([`builds_shaders_slowly_at_first_draw`]).
 //! - **Same keys.** The terrain, sea and sky materials come from the same constructors as the
 //!   real ones; the meshes have the same vertex layout (positions only, and for the terrain also
 //!   the marked layout of a patch without holes, `crate::terrain::holes`) and topology; the camera
@@ -63,9 +65,10 @@ use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
 use bevy::ecs::system::SystemParam;
 use bevy::light::NotShadowCaster;
 use bevy::math::DVec3;
-use bevy::mesh::MeshTag;
+use bevy::mesh::{Indices, MeshTag};
 use bevy::prelude::*;
 use bevy::render::render_resource::TextureFormat;
+use bevy::render::renderer::RenderAdapterInfo;
 use bevy::render::storage::ShaderBuffer;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
@@ -100,6 +103,7 @@ use crate::underwater::submerged::{
 use crate::underwater::{UnderwaterMaterial, UnderwaterPart, surface_mesh};
 use crate::water::{WaterMaterial, shoal_material, water_look, water_material};
 use tracing::instrument;
+use wgpu::{AdapterInfo, Backend, DeviceType};
 
 /// The warm-up's render layer: its camera, sun, patch, sea, sky, cloud, dragonfly, boulder and
 /// plants only.
@@ -129,6 +133,19 @@ pub const SHADOW_MAX_FRAMES: u32 = 600;
 pub const CLEAN_FRAMES: u32 = 3;
 /// Frames between switching the warm-up's camera and shadows off and despawning it.
 pub const RETIRE_FRAMES: u32 = 3;
+
+/// Whether this adapter is OpenGL without a graphics card. Such a driver makes the machine code
+/// of a shader at its first draw, and every later call waits for it: the region's large shaders
+/// held Chrome's software WebGL for about 100 s behind the loading screen, for one pixel each.
+/// There the stand-ins have no triangles, so their pipelines are made and checked as everywhere
+/// else, and each shader's machine code waits for the region that first draws it.
+///
+/// wgpu knows Chrome's and Mesa's software drivers, but not the one Windows has.
+pub fn builds_shaders_slowly_at_first_draw(adapter: &AdapterInfo) -> bool {
+    adapter.backend == Backend::Gl
+        && (adapter.device_type == DeviceType::Cpu
+            || adapter.name.contains("Microsoft Basic Render Driver"))
+}
 
 /// Where a warm-up is.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -261,6 +278,7 @@ fn region_warmup(
     mut commands: Commands,
     status: Option<Res<GlobeRenderStatus>>,
     probe: Option<Res<RenderProbe>>,
+    adapter: Option<Res<RenderAdapterInfo>>,
     warmup: Option<ResMut<RegionWarmup>>,
     mut done: ResMut<WarmupDone>,
     mut assets: WarmupAssets,
@@ -275,10 +293,11 @@ fn region_warmup(
     match warmup_action(&status, phase, done.0, clean_streak) {
         WarmupAction::Wait => {}
         WarmupAction::Start => {
-            let warmup = spawn_warmup(&mut commands, &mut assets);
+            let drawn_at_once = !adapter.is_some_and(|a| builds_shaders_slowly_at_first_draw(&a));
+            let warmup = spawn_warmup(&mut commands, &mut assets, drawn_at_once);
             info!(
                 entities = warmup.entities.len(),
-                "region pipeline warm-up started"
+                drawn_at_once, "region pipeline warm-up started"
             );
             commands.insert_resource(warmup);
         }
@@ -313,7 +332,11 @@ fn region_warmup(
 }
 
 #[instrument(level = "debug", skip_all)]
-fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWarmup {
+fn spawn_warmup(
+    commands: &mut Commands,
+    assets: &mut WarmupAssets,
+    drawn_at_once: bool,
+) -> RegionWarmup {
     let WarmupAssets {
         images,
         meshes,
@@ -341,10 +364,17 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
     let fields = upload_fields(&grid, images);
     let palette = images.add(palette_image());
     let buffer = buffers.add(patch_buffer(&params, &instances));
+    let mut stand_in = |mesh: Mesh| {
+        meshes.add(if drawn_at_once {
+            mesh
+        } else {
+            mesh.with_inserted_indices(Indices::U32(Vec::new()))
+        })
+    };
     // Every mesh of the region has positions only, as triangle lists: one quad stands in.
-    let mesh = meshes.add(grid_mesh(1));
+    let mesh = stand_in(grid_mesh(1));
     // The terrain's own patches have a second layout, and pipeline, where the ground has no holes.
-    let solid_mesh = meshes.add(crate::terrain::holes::solid_mesh(1));
+    let solid_mesh = stand_in(crate::terrain::holes::solid_mesh(1));
     let layer = RenderLayers::layer(WARMUP_LAYER);
     let volcanic_features = crate::terrain::volcanic_buffer(&grid, buffers);
     let paint = ground_paint(
@@ -352,7 +382,7 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
         &palette,
         &buffer,
         buffers.add(crate::terrain::material::no_rail_cuts()),
-        volcanic_features.clone(),
+        &volcanic_features,
         // A uniform value doesn't change a pipeline, so the default options warm every one.
         look_for(&grid, TerrainOptions::default()),
     );
@@ -386,7 +416,7 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
         },
     });
     // The parts under the water share a layout, not a pipeline: one is opaque, one blended.
-    let under_mesh = meshes.add(surface_mesh());
+    let under_mesh = stand_in(surface_mesh());
     let mut under = |name: &'static str, part: UnderwaterPart| {
         (
             Name::new(name),
@@ -402,7 +432,7 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
         under("Warm-up water from below", UnderwaterPart::Surface),
         under("Warm-up specks in the water", UnderwaterPart::Specks),
     ];
-    let bed_mesh = meshes.add(stand_in_mesh());
+    let bed_mesh = stand_in(stand_in_mesh());
     let submerged = [
         ("Warm-up stone on the bed", submerged_material(0.7)),
         ("Warm-up growth on the bed", growth_material()),
@@ -420,7 +450,7 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
         )
     });
     // The fly's vertex layout (with the wing attribute) for both of its materials.
-    let fly_mesh = meshes.add(dragonfly_mesh());
+    let fly_mesh = stand_in(dragonfly_mesh());
     let fly = |name: &'static str, material: Handle<DragonflyMaterial>| {
         (
             Name::new(name),
@@ -448,7 +478,7 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
     let [boulder_mesh, ..] = boulder_meshes();
     let boulder = (
         Name::new("Warm-up boulder"),
-        Mesh3d(meshes.add(boulder_mesh)),
+        Mesh3d(stand_in(boulder_mesh)),
         MeshMaterial3d(scatter_m.add(scatter_material(
             &palette,
             boulder_look(&grid),
@@ -462,7 +492,7 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
     );
     let field_boulder = (
         Name::new("Warm-up field boulder"),
-        Mesh3d(meshes.add(boulder_meshes_fine()[0].clone())),
+        Mesh3d(stand_in(boulder_meshes_fine()[0].clone())),
         MeshMaterial3d(scatter_m.add(field_boulder_material(&palette, &scatter_water))),
         MeshTag::new(0),
         PLANT_WARMUP_RANGE.visibility_range(),
@@ -473,7 +503,7 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
     );
     let collar = (
         Name::new("Warm-up foam collar"),
-        Mesh3d(meshes.add(foam_collar_mesh())),
+        Mesh3d(stand_in(foam_collar_mesh())),
         MeshMaterial3d(scatter_m.add(foam_collar_material(&palette, &scatter_water))),
         MeshTag::new(0),
         Transform::IDENTITY,
@@ -482,7 +512,7 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
         layer.clone(),
     );
     // The plants' vertex layout, with the trunks' and the foliage's materials.
-    let card = meshes.add(plant_card_mesh());
+    let card = stand_in(plant_card_mesh());
     let mut plant = |name: &'static str, surface: PlantSurface| {
         (
             Name::new(name),
@@ -697,6 +727,47 @@ mod tests {
             w.resource::<Assets<ScatterMaterial>>().len(),
             w.resource::<Assets<PlantMaterial>>().len(),
         ]
+    }
+
+    #[test]
+    fn software_webgl_makes_the_pipelines_and_draws_nothing() {
+        let adapter = |backend, device_type, name: &str| AdapterInfo {
+            name: name.into(),
+            ..AdapterInfo::new(device_type, backend)
+        };
+        let chrome = adapter(Backend::Gl, DeviceType::Cpu, "ANGLE (Google, SwiftShader)");
+        let windows = "ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11 vs_5_0 ps_5_0)";
+        let slow = builds_shaders_slowly_at_first_draw;
+        assert!(slow(&chrome));
+        assert!(slow(&adapter(Backend::Gl, DeviceType::Other, windows)));
+        assert!(!slow(&adapter(
+            Backend::Gl,
+            DeviceType::Other,
+            "ANGLE (Apple, M4)"
+        )));
+        assert!(!slow(&adapter(
+            Backend::Vulkan,
+            DeviceType::Cpu,
+            "llvmpipe"
+        )));
+
+        let triangles = |adapter: Option<AdapterInfo>| {
+            let mut app = warmup_app();
+            if let Some(adapter) = adapter {
+                app.insert_resource(RenderAdapterInfo::new(adapter));
+            }
+            *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
+            app.update();
+            let meshes = app.world().resource::<Assets<Mesh>>();
+            let counts = meshes.iter().map(|(_, mesh)| {
+                assert!(mesh.count_vertices() > 0);
+                mesh.indices().map_or(mesh.count_vertices(), Indices::len)
+            });
+            counts.collect::<Vec<_>>()
+        };
+        let drawn = triangles(None);
+        assert!(drawn.len() == 9 && !drawn.contains(&0), "{drawn:?}");
+        assert_eq!(triangles(Some(chrome)), [0; 9]);
     }
 
     /// Review Focus 5's rule for the warm-up: it leaves no entity and no asset behind.

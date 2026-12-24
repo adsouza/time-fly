@@ -36,6 +36,7 @@ use timefly_core::region::clip::{CLIP_SIZE, NodeRect};
 use timefly_core::region::tiles::{TILE_COLS, TILE_ROWS};
 use timefly_worldgen::generate::detail_mirror::tracked_seed;
 
+use crate::gpu_table::Table;
 use crate::region::REGION_SEED;
 
 pub use timefly_core::globe::EARTH_RADIUS_KM;
@@ -390,6 +391,9 @@ fn position_only_layout(
 }
 
 /// The deep-time globe's rigid plates, drawn as level-of-detail patches per plate.
+///
+/// Its five tables, 11 textures and Bevy's 4 are more than WebGL2's 16, so there the tables share
+/// one texture ([`crate::gpu_table::TableStack`]).
 #[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
 pub struct PlateMaterial {
     #[uniform(0)]
@@ -403,10 +407,10 @@ pub struct PlateMaterial {
     #[sampler(4)]
     pub older: Handle<Image>,
     /// `array<Plate>`, one [`PlateGpu`] per plate index.
-    #[storage(5, read_only)]
+    #[cfg_attr(not(feature = "webgl"), storage(5, read_only))]
     pub plates: Handle<ShaderBuffer>,
     /// One flag word per interval list.
-    #[storage(6, read_only)]
+    #[cfg_attr(not(feature = "webgl"), storage(6, read_only))]
     pub list_flags: Handle<ShaderBuffer>,
     /// The 5′ present-day overview ([`overview_image`]), for the endpoints that read ETOPO.
     #[texture(7)]
@@ -425,10 +429,16 @@ pub struct PlateMaterial {
     #[sampler(13)]
     pub tile_weights: Handle<Image>,
     /// The plates' level-of-detail patches (`patches::plate_patch_buffer`).
-    #[storage(14, read_only)]
-    pub patches: Handle<ShaderBuffer>,
+    /// On WebGL2 all five tables, a layer each: these, `plates`, `list_flags`, `footprints` and
+    /// `era_plates`.
+    #[cfg_attr(not(feature = "webgl"), storage(14, read_only))]
+    #[cfg_attr(
+        feature = "webgl",
+        texture(14, dimension = "2d_array", sample_type = "u_int")
+    )]
+    pub patches: Table,
     /// The footprint table (`timefly_core::globe::plate_lod::FootprintTable`'s words).
-    #[storage(15, read_only)]
+    #[cfg_attr(not(feature = "webgl"), storage(15, read_only))]
     pub footprints: Handle<ShaderBuffer>,
     /// The seam weights per footprint cell ([`seam_image`]).
     #[texture(16, dimension = "cube")]
@@ -436,7 +446,7 @@ pub struct PlateMaterial {
     pub seams: Handle<Image>,
     /// The plates that may cover each era-space cell at the current age
     /// (`timefly_core::globe::plate_lod::EraCandidates`' words), rewritten per age.
-    #[storage(18, read_only)]
+    #[cfg_attr(not(feature = "webgl"), storage(18, read_only))]
     pub era_plates: Handle<ShaderBuffer>,
     /// The era's lake levels ([`super::water::lake_image`]), gathered at the four nodes a
     /// bilinear sample reads.
@@ -593,8 +603,9 @@ pub struct RecentGlobeMaterial {
     pub tile_weights: Handle<Image>,
     /// The selected level-of-detail patches ([`super::patches`]): slot `i` is drawn by the
     /// patch entity whose `MeshTag` is `i`.
-    #[storage(14, read_only)]
-    pub patches: Handle<ShaderBuffer>,
+    #[cfg_attr(not(feature = "webgl"), storage(14, read_only))]
+    #[cfg_attr(feature = "webgl", texture(14, sample_type = "u_int"))]
+    pub patches: Table,
     /// The era's lake levels ([`super::water::lake_image`]), gathered at the four nodes a
     /// bilinear sample reads.
     #[texture(19, dimension = "cube")]

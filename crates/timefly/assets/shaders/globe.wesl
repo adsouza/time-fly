@@ -10,6 +10,8 @@ import bevy_pbr::render::mesh_functions;
 import bevy_pbr::render::view_transformations::position_world_to_clip;
 import bevy_pbr::render::mesh_view_bindings::view;
 import package::noise::gradient_noise3;
+@if(TABLE_TEXTURES)
+import package::table::{stacked_floats, stacked_row, stacked_word, table_floats, table_row};
 import package::globe_lod::{GLOBE_PATCH_QUADS, GlobePatch, LodVertex, lod_position, lod_vertex};
 
 struct GlobeParams {
@@ -98,7 +100,40 @@ fn plate_id_color(index: u32) -> vec4<f32> {
 @if(PLATE_PIECES || RECENT_GLOBE) {
 // The selected level-of-detail patches (globe_lod.wesl), slot i drawn by MeshTag i. A plate
 // patch carries its plate index in cells.x >> 4; an empty slot has no cells per face.
+@if(!TABLE_TEXTURES) {
 @group(constants::MATERIAL_BIND_GROUP) @binding(14) var<storage, read> globe_patches: array<GlobePatch>;
+
+fn globe_patch(i: u32) -> GlobePatch {
+    return globe_patches[i];
+}
+}
+}
+
+@if(TABLE_TEXTURES && RECENT_GLOBE) {
+@group(constants::MATERIAL_BIND_GROUP) @binding(14) var globe_patches: texture_2d<u32>;
+
+fn globe_patch(i: u32) -> GlobePatch {
+    return GlobePatch(table_row(globe_patches, 2u * i), table_floats(globe_patches, 2u * i + 1u));
+}
+}
+
+// The plates' five tables take one of WebGL2's 16 textures, a layer each
+// (`PlateMaterial::tables`): bindings 14, 5, 6, 15 and 18 elsewhere.
+@if(TABLE_TEXTURES && PLATE_PIECES) {
+@group(constants::MATERIAL_BIND_GROUP) @binding(14) var plate_tables: texture_2d_array<u32>;
+
+const PATCHES_LAYER: i32 = 0;
+const PLATES_LAYER: i32 = 1;
+const LIST_FLAGS_LAYER: i32 = 2;
+const FOOTPRINTS_LAYER: i32 = 3;
+const ERA_PLATES_LAYER: i32 = 4;
+
+fn globe_patch(i: u32) -> GlobePatch {
+    return GlobePatch(
+        stacked_row(plate_tables, PATCHES_LAYER, 2u * i),
+        stacked_floats(plate_tables, PATCHES_LAYER, 2u * i + 1u),
+    );
+}
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -607,9 +642,30 @@ fn water_texel(i: u32) -> vec2<u32> {
 // The lake level (m, at the era's sea level) at era direction `d`: the highest of the four
 // lattice nodes a bilinear sample reads (GlobeWater::lake_level_at), far below any ground off
 // the lakes.
+@if(!TABLE_TEXTURES)
 fn lake_level_m(d: vec3<f32>) -> f32 {
     let g = textureGather(0, lake_levels, lake_sampler, d);
     return max(max(g.x, g.y), max(g.z, g.w));
+}
+
+// WebGL2 has no textureGather: each node is sampled at its own place on `d`'s cube face.
+@if(TABLE_TEXTURES)
+fn lake_level_m(d: vec3<f32>) -> f32 {
+    let a = abs(d);
+    // The face's axis, and the two across it.
+    let z = a.z >= max(a.x, a.y);
+    let y = !z && a.y >= a.x;
+    let v = select(select(d.xyz, d.yzx, y), d.zxy, z);
+    let n = f32(textureDimensions(lake_levels).x);
+    let node = floor((v.yz / abs(v.x) + 1.0) * 0.5 * n - 0.5);
+    var level = -1e30;
+    for (var i = 0u; i < 4u; i += 1u) {
+        let across = (node + vec2<f32>(vec2<u32>(i & 1u, i >> 1u)) + 0.5) * 2.0 / n - 1.0;
+        let p = vec3<f32>(sign(v.x), across);
+        let at = select(select(p.xyz, p.zxy, y), p.yzx, z);
+        level = max(level, textureSampleLevel(lake_levels, lake_sampler, at, 0.0).r);
+    }
+    return level;
 }
 
 // globe_water::RIVER_RUN_SEGMENTS.
@@ -774,8 +830,36 @@ struct Plate {
     pad_c: u32,
 }
 
+@if(!TABLE_TEXTURES) {
 @group(constants::MATERIAL_BIND_GROUP) @binding(5) var<storage> plates: array<Plate>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(6) var<storage> list_flags: array<u32>;
+
+fn plate_at(i: u32) -> Plate {
+    return plates[i];
+}
+
+fn list_flag(i: u32) -> u32 {
+    return list_flags[i];
+}
+}
+@if(TABLE_TEXTURES) {
+fn plate_at(i: u32) -> Plate {
+    let row = 6u * i;
+    let last = stacked_row(plate_tables, PLATES_LAYER, row + 5u);
+    return Plate(
+        stacked_floats(plate_tables, PLATES_LAYER, row),
+        stacked_floats(plate_tables, PLATES_LAYER, row + 1u),
+        stacked_floats(plate_tables, PLATES_LAYER, row + 2u),
+        stacked_floats(plate_tables, PLATES_LAYER, row + 3u),
+        stacked_floats(plate_tables, PLATES_LAYER, row + 4u),
+        last.x, last.y, last.z, last.w,
+    );
+}
+
+fn list_flag(i: u32) -> u32 {
+    return stacked_word(plate_tables, LIST_FLAGS_LAYER, i);
+}
+}
 
 const PLATE_CURRENT_VALID: u32 = 1u;
 const PLATE_SOURCE0_VALID: u32 = 2u;
@@ -945,7 +1029,17 @@ fn frame_elevation(d: vec3<f32>) -> f32 {
 // The footprints (timefly_core::globe::plate_lod::FootprintTable): footprints[0] is the cube
 // size, footprints[1 + c] .. footprints[2 + c] bound cell c's entries, two words each: the plate
 // index (| FOOTPRINT_SKIRT where the plate only skirts the cell) and its interval list.
+@if(!TABLE_TEXTURES) {
 @group(constants::MATERIAL_BIND_GROUP) @binding(15) var<storage, read> footprints: array<u32>;
+
+fn footprint_word(i: u32) -> u32 {
+    return footprints[i];
+}
+}
+@if(TABLE_TEXTURES)
+fn footprint_word(i: u32) -> u32 {
+    return stacked_word(plate_tables, FOOTPRINTS_LAYER, i);
+}
 // Seam weights per footprint cell (plate_lod::seam_weights), filtered bilinearly: 0 inside one
 // plate, 1 where plates meet or overlap.
 @group(constants::MATERIAL_BIND_GROUP) @binding(16) var seam_map: texture_cube<f32>;
@@ -958,11 +1052,11 @@ const NO_ENTRY: u32 = 0xffffffffu;
 // FootprintTable::entry: the plate's (plate word, list) in the cell of plate-fixed `p`, or
 // (NO_ENTRY, 0) where it neither owns nor skirts the cell.
 fn footprint_entry(plate: u32, p: vec3<f32>) -> vec2<u32> {
-    let cell = footprint_cell(p, footprints[0]);
-    let end = footprints[2u + cell];
-    for (var i = footprints[1u + cell]; i < end; i += 2u) {
-        if (footprints[i] & ~FOOTPRINT_SKIRT) == plate {
-            return vec2<u32>(footprints[i], footprints[i + 1u]);
+    let cell = footprint_cell(p, footprint_word(0u));
+    let end = footprint_word(2u + cell);
+    for (var i = footprint_word(1u + cell); i < end; i += 2u) {
+        if (footprint_word(i) & ~FOOTPRINT_SKIRT) == plate {
+            return vec2<u32>(footprint_word(i), footprint_word(i + 1u));
         }
     }
     return vec2<u32>(NO_ENTRY, 0u);
@@ -971,7 +1065,17 @@ fn footprint_entry(plate: u32, p: vec3<f32>) -> vec2<u32> {
 // The plates that may cover each era-space cell at the current age
 // (timefly_core::globe::plate_lod::EraCandidates): era_plates[0] is the era cube size,
 // era_plates[1 + c] .. era_plates[2 + c] bound cell c's plate indices.
+@if(!TABLE_TEXTURES) {
 @group(constants::MATERIAL_BIND_GROUP) @binding(18) var<storage, read> era_plates: array<u32>;
+
+fn era_word(i: u32) -> u32 {
+    return era_plates[i];
+}
+}
+@if(TABLE_TEXTURES)
+fn era_word(i: u32) -> u32 {
+    return stacked_word(plate_tables, ERA_PLATES_LAYER, i);
+}
 
 // The other plates that draw land at era direction `d` (their own cell valid now, not a skirt,
 // above sea level there), and how many of them `rank` outranks (a higher source-ID rank: the
@@ -982,14 +1086,14 @@ fn footprint_entry(plate: u32, p: vec3<f32>) -> vec2<u32> {
 // plate's straight cell edges never cut the visible plate's noise field.
 fn era_ties(plate_index: u32, rank: u32, d: vec3<f32>) -> vec2<u32> {
     var ties = vec2<u32>(0u);
-    let cell = footprint_cell(d, era_plates[0]);
-    let end = era_plates[2u + cell];
-    for (var i = era_plates[1u + cell]; i < end; i += 1u) {
-        let other_index = era_plates[i];
+    let cell = footprint_cell(d, era_word(0u));
+    let end = era_word(2u + cell);
+    for (var i = era_word(1u + cell); i < end; i += 1u) {
+        let other_index = era_word(i);
         if other_index == plate_index {
             continue;
         }
-        let other = plates[other_index];
+        let other = plate_at(other_index);
         if (other.flags & PLATE_CURRENT_VALID) == 0u {
             continue;
         }
@@ -997,7 +1101,7 @@ fn era_ties(plate_index: u32, rank: u32, d: vec3<f32>) -> vec2<u32> {
         if e.x == NO_ENTRY || (e.x & FOOTPRINT_SKIRT) != 0u {
             continue;
         }
-        let list = list_flags[e.y];
+        let list = list_flag(e.y);
         let w = endpoint_weights(other.flags, list);
         if (list & LIST_VALID_NOW) != 0u && w.x + w.y > 0.0 && era_elevation(other, w, d) > 0.0 {
             ties.x += 1u;
@@ -1027,7 +1131,7 @@ fn skirt_flare_rad(n: u32) -> f32 {
 // entry of its own cell within the skirt's reach (the first probe, along the tangent axes and
 // then the diagonals, that lands in one), or (NO_ENTRY, 0) past the reach.
 fn skirt_source(plate: u32, p: vec3<f32>) -> vec2<u32> {
-    let flare = skirt_flare_rad(footprints[0]);
+    let flare = skirt_flare_rad(footprint_word(0u));
     let frame = tangent_frame(p);
     var steps = array<vec2<f32>, 8>(
         vec2<f32>(1.0, 0.0),
@@ -1062,7 +1166,7 @@ fn seam_at(p: vec3<f32>) -> f32 {
 // fragments stop drawing.
 fn plate_drawn_lift_km(plate: Plate, plate_index: u32, d: vec3<f32>, footprint_m: f32) -> f32 {
     let entry = footprint_entry(plate_index, d);
-    let list = select(LIST_VALID_SOURCE0 | LIST_VALID_SOURCE1, list_flags[entry.y], entry.x != NO_ENTRY);
+    let list = select(LIST_VALID_SOURCE0 | LIST_VALID_SOURCE1, list_flag(entry.y), entry.x != NO_ENTRY);
     let w = endpoint_weights(plate.flags, list);
     if w.x + w.y <= 0.0 {
         return 0.0;
@@ -1104,10 +1208,10 @@ struct PieceFragment {
 @vertex
 fn vertex(v: PatchVertex) -> PieceOut {
     var out: PieceOut;
-    let gp = globe_patches[mesh_functions::get_tag(v.instance_index)];
+    let gp = globe_patch(mesh_functions::get_tag(v.instance_index));
     let plate_index = gp.cells.x >> 4u;
     out.plate = plate_index;
-    let plate = plates[plate_index];
+    let plate = plate_at(plate_index);
     // An empty slot, or a plate without a current rotation, lands outside the clip volume.
     if gp.morph.w <= 0.0 || (plate.flags & PLATE_CURRENT_VALID) == 0u {
         out.clip = vec4<f32>(2.0, 2.0, 2.0, 1.0);
@@ -1193,7 +1297,7 @@ fn surface_depth(d: vec3<f32>, elev: f32) -> f32 {
 fn fragment(in: PieceOut) -> PieceFragment {
     var out: PieceFragment;
     let plate_index = in.plate;
-    let plate = plates[plate_index];
+    let plate = plate_at(plate_index);
     let p = normalize(in.plate_dir);
     // The continuous detail comes first, before any branch: its screen-space derivatives need
     // uniform control flow.
@@ -1212,7 +1316,7 @@ fn fragment(in: PieceOut) -> PieceFragment {
         entry = vec2<u32>(select(NO_ENTRY, entry.x, source.x != NO_ENTRY), source.y);
     }
     let found = entry.x != NO_ENTRY;
-    let list = select(0u, list_flags[entry.y], found);
+    let list = select(0u, list_flag(entry.y), found);
     let w = endpoint_weights(plate.flags, list);
     // The shading's derivatives take every endpoint with a rotation, as the vertices do past
     // the plate's cells: a 2x2 quad that straddles the plate's rim or a change of interval
@@ -1550,7 +1654,7 @@ struct PatchVertex {
 @vertex
 fn vertex(v: PatchVertex) -> SphereOut {
     var out: SphereOut;
-    let gp = globe_patches[mesh_functions::get_tag(v.instance_index)];
+    let gp = globe_patch(mesh_functions::get_tag(v.instance_index));
     let q = f32(GLOBE_PATCH_QUADS);
     let ij = vec2<u32>(round(v.position.xz * q));
     let lod = lod_vertex(gp, ij, view.world_position, params.shape.x);

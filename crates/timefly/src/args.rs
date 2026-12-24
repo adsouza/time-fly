@@ -527,13 +527,14 @@ fn valid_language_tag(v: &str) -> bool {
 
 /// Builds [`LaunchArgs`] from a web URL query string (`location.search`, with or without the
 /// leading `?`). `key=value` becomes `--key=value` and a bare `key` becomes `--key`; keys and
-/// values are percent-decoded (`+` is a space).
+/// values are percent-decoded (`+` is a space). `graphics` is the page's own: it has picked this
+/// build by it (`packaging/web/index.html`).
 pub fn parse_query_args(query: &str) -> LaunchArgs {
     let query = query.strip_prefix('?').unwrap_or(query);
     parse_launch_args(
         query
             .split('&')
-            .filter(|pair| !pair.is_empty())
+            .filter(|pair| !pair.is_empty() && !pair.starts_with("graphics="))
             .map(|pair| match pair.split_once('=') {
                 Some((key, value)) => {
                     format!("--{}={}", percent_decode(key), percent_decode(value))
@@ -977,6 +978,7 @@ mod tests {
             parse_launch_args(args(&["--diagnostics-probe=panic"]))
         );
         assert_eq!(parse_query_args(""), LaunchArgs::default());
+        assert_eq!(parse_query_args("?graphics=webgl"), LaunchArgs::default());
         assert_eq!(parse_query_args("?"), LaunchArgs::default());
     }
 

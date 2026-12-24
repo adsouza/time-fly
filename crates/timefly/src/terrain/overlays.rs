@@ -14,6 +14,7 @@ use timefly_core::region::grid::RegionGrid;
 
 use super::TerrainScene;
 use super::holes::HoleArea;
+use crate::gpu_table::table;
 
 /// A region-scoped GPU overlay buffer handle.
 #[derive(Default, Debug)]
@@ -127,7 +128,8 @@ pub(super) fn apply_to_paint(
     features: Option<&TerrainMappedFeatures>,
 ) {
     let base = [&scene.no_rail_cuts, &scene.volcanic_features];
-    let [cuts, features] = handles_for(&scene.grid, base, rail_cuts, features).map(Clone::clone);
+    let [cuts, features] = handles_for(&scene.grid, base, rail_cuts, features);
+    let (cuts, features) = (cuts.clone(), table(features));
     scene.paint.rail_cuts = cuts;
     scene.paint.volcanic_features = features;
 }

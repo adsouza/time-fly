@@ -65,6 +65,9 @@ const SAVED_FORMATS: [TextureFormat; 3] = [
 ];
 /// The pages lie this many by this many on a layer: WebGPU promises only 256 layers.
 const PAGES_A_SIDE: u32 = 2;
+/// The layers after the pages' of [`SavedImages::kinds`] that hold the table of the tiles: on WebGL2
+/// the ground has no place left for a texture of the table's own ([`crate::gpu_table`]).
+const TABLE_LAYERS: u32 = cfg!(feature = "webgl") as u32;
 /// Pages are added this many at once.
 const PAGE_STEP: u32 = 64;
 /// The fewest and most pages: 100 MB and 400 MB.
@@ -113,8 +116,11 @@ impl SavedImages {
     pub fn new(pages: u32, images: &mut Assets<Image>) -> SavedImages {
         let side = PAGES_A_SIDE * select::PAGE;
         let layers = (pages / PAGES_A_SIDE.pow(2)).max(1);
-        let [albedo, shape, kinds] =
-            SAVED_FORMATS.map(|format| images.add(page_image(side, layers, format)));
+        let [albedo, shape] =
+            [SAVED_FORMATS[0], SAVED_FORMATS[1]].map(|f| images.add(page_image(side, layers, f)));
+        let mut kinds = page_image(side, layers + TABLE_LAYERS, SAVED_FORMATS[2]);
+        kinds.texture_descriptor.usage |= TextureUsages::COPY_DST;
+        let kinds = images.add(kinds);
         SavedImages {
             albedo,
             shape,
@@ -498,6 +504,8 @@ mod tests {
             assert!(ground.contains(&line), "ground.wesl lacks {line}");
         }
         let paint = include_str!("../../assets/shaders/terrain.wesl");
+        let jobs = format!("list: array<Job, {}>", pages::MOST_JOBS);
+        assert!(paint.contains(&jobs), "{jobs}");
         assert!(paint.contains(&format!("const PAGE: i32 = {};", select::PAGE)));
         for name in ["GROUND_ROUGHNESS", "GROUND_GLOSS_RANGE"] {
             let line = |src: &'static str| {

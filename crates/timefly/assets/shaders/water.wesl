@@ -67,9 +67,10 @@
 //   deeper it lies, with a net of sunlight on it.
 
 import package::terrain_cdlod::{
-    GORGE_RIBBON_M, TerrainBuffer, TerrainParams, WaterSample, across_span_m, blended_water, cdlod_morph, cell_local,
+    GORGE_RIBBON_M, TerrainParams, WaterSample, across_span_m, blended_water, cdlod_morph, cell_local,
     fog_position, gorge_ground, gorge_water, grid_index_of, origin_local, river_surface, texel_step, to_local,
 };
+import package::terrain_table::{terrain_params, terrain_patch};
 import package::daylight::{SUN_LEAN, light_nets};
 import package::noise::{gradient_noise2, gradient_noise3, hash3};
 import package::waves::{
@@ -128,7 +129,6 @@ struct WaterLook {
     basins: array<vec4<f32>, 8>,
 }
 
-@group(constants::MATERIAL_BIND_GROUP) @binding(100) var<storage, read> terrain: TerrainBuffer;
 @group(constants::MATERIAL_BIND_GROUP) @binding(101) var inner_water: texture_2d<u32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(102) var apron_water: texture_2d<u32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(103) var<uniform> look: WaterLook;
@@ -403,7 +403,7 @@ fn running_surface(
     jitter: f32,
     t: f32,
 ) -> Running {
-    let chop = lively * stream_chop(p, origin_local(terrain.params), flow, t, jitter, octaves);
+    let chop = lively * stream_chop(p, origin_local(terrain_params()), flow, t, jitter, octaves);
     var height = chop.x;
     var slope = chop.yz;
     var crest = chop.x / max(0.18 * lively, 1e-3);
@@ -594,7 +594,7 @@ fn splash_vertex(in: Vertex, params: TerrainParams) -> WaterVertexOutput {
 
 @vertex
 fn vertex(in: Vertex) -> WaterVertexOutput {
-    let params = terrain.params;
+    let params = terrain_params();
     let tag = get_tag(in.instance_index);
     if tag == SHEET_TAG {
         return sheet_vertex(in, params);
@@ -604,7 +604,7 @@ fn vertex(in: Vertex) -> WaterVertexOutput {
     }
     // The terrain's vertex: its patch, its morph and its place (render space), and its
     // region-local xz from its whole cells, as `vertex_height` reads the heights.
-    let inst = terrain.patches[tag];
+    let inst = terrain_patch(tag);
     let grid_index = grid_index_of(in.position, params);
     let m = cdlod_morph(grid_index, inst, params);
     let rel = m.xz - params.camera.xz;
@@ -864,7 +864,7 @@ fn apply_white(lit: vec3<f32>, albedo: vec3<f32>) -> vec3<f32> {
 
 @fragment
 fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
-    let params = terrain.params;
+    let params = terrain_params();
     let render_xz = in.world_position.xz;
     let xz = to_local(params, render_xz);
     // Derivatives first, while every invocation of the quad is still running.
