@@ -1061,6 +1061,16 @@ impl crate::street_detail::Ground for PaintedGround<'_> {
         let g = self.ground(p);
         (g + 0.02, g)
     }
+    fn canal_within(&self, p: DVec2, reach_m: f64) -> bool {
+        self.0.canal_within(p, reach_m)
+    }
+}
+
+impl SettlementSource {
+    /// Whether a canal's water lies within `reach_m` of `p`.
+    pub(crate) fn canal_within(&self, p: DVec2, reach_m: f64) -> bool {
+        self.works.within_canal(p, DVec2::X, DVec2::ZERO, reach_m)
+    }
 }
 
 /// The height `b` draws (and collides) at with `mesh`: a surveyed height is measured from
@@ -2168,6 +2178,7 @@ impl TileJob {
         }
         if let Some((at, dirs, half)) = fabric::corner_signal(d, site, year)
             && let Some((x, z)) = seat.carry.point(basis, at)
+            && !source.canal_within(DVec2::new(x, z), crate::street_detail::CANAL_CLEAR_M)
             && !self.survey.ground.near(x, z, 1.0)
             && !self.survey.lanes.near(x, z, 1.0)
             && !self

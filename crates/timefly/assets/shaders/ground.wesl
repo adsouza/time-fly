@@ -128,6 +128,10 @@ const GROUND_GLOSS_RANGE: f32 = 0.6;
 // The real water's roughness and reflectance (`water_material`).
 const WATER_ROUGHNESS: f32 = 0.12;
 const WATER_REFLECTANCE: f32 = 0.35355;
+// Over these pixel footprints (m) a canal narrows to less than its paint's texels, and then its
+// water counts by its share of the ground: counted only where it is whole, it dried up a few
+// hundred metres off (Suzhou, 2026-12-24).
+const THIN_WATER_M: vec2<f32> = vec2<f32>(2.0, 10.0);
 
 // The natural surfaces' detail layers in the shared array (`Natural::detail_layer` in
 // textures.rs), in `Paint.natural`'s order: weights 0 to 5 are layers 0, 2, ... 10.
@@ -513,12 +517,13 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     let gloss = max(-cover, 0.0);
     // A painted canal is both bare and as glossy as can be; a wet bank is only glossy. Its edge,
     // where the filter mixes it with the bank, is as smooth as it or as dull as the bank: anything
-    // between spread the sun's glare into a white line along it.
+    // between spread the sun's glare into a white line along it. A thin one far off is all edge.
     let canal = select(min(gloss, saved.shape.w), 0.0, wireframe || under_water());
-    let still_water = smoothstep(0.7, 0.98, canal);
-    var roughness = select(
-        GROUND_ROUGHNESS - GROUND_GLOSS_RANGE * gloss * (1.0 - saved.shape.w), WATER_ROUGHNESS,
-        still_water > 0.0,
+    let thin = smoothstep(THIN_WATER_M.x, THIN_WATER_M.y, footprint);
+    let still_water = mix(smoothstep(0.7, 0.98, canal), canal, thin);
+    let dull = GROUND_ROUGHNESS - GROUND_GLOSS_RANGE * gloss * (1.0 - saved.shape.w);
+    var roughness = mix(
+        select(dull, WATER_ROUGHNESS, canal > 0.7), mix(dull, WATER_ROUGHNESS, still_water), thin,
     );
 
     // The saved normal has the ground's slope (exaggerated for shading), relief and dunes; the

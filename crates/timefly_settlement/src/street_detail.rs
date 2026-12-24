@@ -59,6 +59,14 @@ const SYMBOL_EVERY_M: f64 = 40.0;
 /// least and most it runs (m).
 const BACK_RUN: f32 = 3.0;
 const BACK_RUN_M: std::ops::Range<f32> = 0.3..3.0;
+/// A pavement this near (m) a canal's water ends in a wall: a slope hid the canal's bank, and met
+/// its uneven ground in a ragged line (Suzhou in 1929, 2026-12-24).
+const QUAY_REACH_M: f64 = 12.0;
+/// How far (m) that wall goes on into the ground, which dips between the pavement's ends.
+const QUAY_FOOT_M: f32 = 0.5;
+/// How far (m) from a canal's water a made-up block's pavement stops: at the back of the canal's
+/// own stone edge.
+pub const CANAL_CLEAR_M: f64 = timefly_core::landmarks::marks::QUAY_EDGE_M;
 
 const SIDEWALK: [u8; 3] = [176, 172, 164];
 const KERB: [u8; 3] = [150, 148, 143];
@@ -86,12 +94,14 @@ const BENCH: [u8; 3] = [96, 74, 54];
 pub enum Piece {
     /// A raised strip beside the carriageway (a sidewalk or a cycle track): its kerb's foot
     /// along the carriageway's edge `edge`, its top `rise` (m) above it there, its far side
-    /// `outer` (top), its face dropping to the ground there by `back` (m).
+    /// `outer` (top), its face dropping to the ground there by `back` (m): as a slope, or as a
+    /// stone wall where it is a `quay`.
     Slab {
         edge: [Vec3; 2],
         rise: f32,
         outer: [Vec3; 2],
         back: f32,
+        quay: bool,
         colour: [u8; 3],
     },
     /// Paint on the carriageway, its corners round the quad.
@@ -206,6 +216,10 @@ pub trait Ground {
     fn road_and_ground(&self, p: DVec2) -> (f32, f32) {
         (self.road(p), self.ground(p))
     }
+    /// Whether a canal's water lies within `reach_m` of `p`.
+    fn canal_within(&self, _p: DVec2, _reach_m: f64) -> bool {
+        false
+    }
 }
 
 fn v3(p: DVec2, y: f32) -> Vec3 {
@@ -279,6 +293,7 @@ pub fn lay_strip(
                     rise: 0.08,
                     outer: [v3(outer[0], top[0]), v3(outer[1], top[1])],
                     back: 0.0,
+                    quay: false,
                     colour: kerbs.surface.unwrap_or(TRACK),
                 });
                 out = CYCLE_TRACK_M;
@@ -309,6 +324,7 @@ pub fn lay_strip(
             rise,
             outer: [v3(outer[0], top[0]), v3(outer[1], top[1])],
             back,
+            quay: on_quay(ground, outer),
             colour: SIDEWALK,
         });
     }
@@ -880,6 +896,7 @@ const BLOCK_PIECE_M: f64 = 30.0;
 /// [`timefly_core::settlement::layout::OrientedRect::corners`] order) stand at the backs of
 /// its pavements, `sidewalk_m[k]` m wide outside side `k` (0: none): each side's pavement from
 /// its kerb on the street's paint out to the block, running on over the corners so they meet.
+/// It stops where a canal and its stone edge lie.
 pub fn block_sidewalks(
     pieces: &mut Vec<Piece>,
     ground: &impl Ground,
@@ -887,6 +904,9 @@ pub fn block_sidewalks(
     sidewalk_m: [f32; 4],
 ) {
     let centre = corners.iter().copied().sum::<DVec2>() / 4.0;
+    let widest = f64::from(sidewalk_m.into_iter().fold(0.0, f32::max));
+    let reach = centre.distance(corners[0]) + 2.0 * widest + CANAL_CLEAR_M;
+    let canal = ground.canal_within(centre, reach);
     for k in 0..4 {
         let w = f64::from(sidewalk_m[k]);
         let (a, b) = (corners[k], corners[(k + 1) % 4]);
@@ -901,27 +921,80 @@ pub fn block_sidewalks(
             n = -n;
         }
         let (a, b) = (a - axis * w, b + axis * w);
-        let steps = (a.distance(b) / BLOCK_PIECE_M).ceil().max(1.0) as usize;
-        // One ground sample a point along the side, at the pavement's back by the block: the
-        // pavement is a few metres across, its kerb's foot on the street's paint level with it.
-        let points: Vec<_> = (0..=steps)
-            .map(|i| {
-                let back = a.lerp(b, i as f64 / steps as f64);
-                let (road, under) = ground.road_and_ground(back);
-                let top = road + KERB_M as f32;
-                (back + n * w, road, back, top, top - under)
-            })
-            .collect();
-        for pair in points.windows(2) {
-            let [(k0, b0, o0, t0, d0), (k1, b1, o1, t1, d1)] = [pair[0], pair[1]];
-            pieces.push(Piece::Slab {
-                edge: [v3(k0, b0), v3(k1, b1)],
-                rise: KERB_M as f32,
-                outer: [v3(o0, t0), v3(o1, t1)],
-                back: d0.max(d1).max(0.0),
-                colour: SIDEWALK,
-            });
+        if !canal {
+            lay_block_side(pieces, ground, (a, b), n * w);
+            continue;
         }
+        for run in dry_runs(ground, (a, b), n * w) {
+            lay_block_side(pieces, ground, run, n * w);
+        }
+    }
+}
+
+/// How finely (m) a pavement near a canal is tried for its water, and the shortest left of one.
+const CANAL_STEP_M: f64 = 1.0;
+const SHORTEST_RUN_M: f64 = 2.0;
+
+/// Whether a pavement whose far side runs along `outer` ends in a canal's quay wall.
+fn on_quay(ground: &impl Ground, outer: [DVec2; 2]) -> bool {
+    let middle = (outer[0] + outer[1]) * 0.5;
+    [outer[0], middle, outer[1]]
+        .iter()
+        .any(|&p| ground.canal_within(p, QUAY_REACH_M))
+}
+
+/// The stretches of `a` to `b` that are clear of a canal, as the line `across` from them is.
+fn dry_runs(ground: &impl Ground, (a, b): (DVec2, DVec2), across: DVec2) -> Vec<(DVec2, DVec2)> {
+    let steps = (a.distance(b) / CANAL_STEP_M).ceil().max(1.0) as usize;
+    let at = |i: usize| a.lerp(b, i as f64 / steps as f64);
+    let clear = |p: DVec2| !ground.canal_within(p, CANAL_CLEAR_M);
+    let dry = |i: usize| i <= steps && clear(at(i)) && clear(at(i) + across);
+    let mut runs = Vec::new();
+    let mut from = None;
+    for i in 0..=steps + 1 {
+        match (dry(i), from) {
+            (true, None) => from = Some(i),
+            (false, Some(start)) => {
+                let run = (at(start), at(i - 1));
+                if run.0.distance(run.1) >= SHORTEST_RUN_M {
+                    runs.push(run);
+                }
+                from = None;
+            }
+            _ => {}
+        }
+    }
+    runs
+}
+
+/// Lays a pavement whose back runs from `a` to `b` and whose kerb stands `to_kerb` from it.
+fn lay_block_side(
+    pieces: &mut Vec<Piece>,
+    ground: &impl Ground,
+    (a, b): (DVec2, DVec2),
+    to_kerb: DVec2,
+) {
+    let steps = (a.distance(b) / BLOCK_PIECE_M).ceil().max(1.0) as usize;
+    // One ground sample a point along the side, at the pavement's back by the block: the
+    // pavement is a few metres across, its kerb's foot on the street's paint level with it.
+    let points: Vec<_> = (0..=steps)
+        .map(|i| {
+            let back = a.lerp(b, i as f64 / steps as f64);
+            let (road, under) = ground.road_and_ground(back);
+            let top = road + KERB_M as f32;
+            (back + to_kerb, road, back, top, top - under)
+        })
+        .collect();
+    for pair in points.windows(2) {
+        let [(k0, b0, o0, t0, d0), (k1, b1, o1, t1, d1)] = [pair[0], pair[1]];
+        pieces.push(Piece::Slab {
+            edge: [v3(k0, b0), v3(k1, b1)],
+            rise: KERB_M as f32,
+            outer: [v3(o0, t0), v3(o1, t1)],
+            back: d0.max(d1).max(0.0),
+            quay: on_quay(ground, [o0, o1]),
+            colour: SIDEWALK,
+        });
     }
 }
 
@@ -936,6 +1009,7 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
                 rise,
                 outer,
                 back,
+                quay,
                 colour,
             } => {
                 let [e0, e1] = edge.map(|p| p - o);
@@ -944,7 +1018,11 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
                 quad_up(out.entry(*colour).or_default(), [t0, t1, o1, o0]);
                 // The kerb's face, from the carriageway up to the top.
                 wall(out.entry(KERB).or_default(), [e0, e1], *rise);
-                if *back > 0.02 {
+                if *quay && *back > 0.02 {
+                    let depth = back + QUAY_FOOT_M;
+                    let foot = [o0, o1].map(|p| p - Vec3::Y * depth);
+                    wall(out.entry(KERB).or_default(), foot, depth);
+                } else if *back > 0.02 {
                     // Its back slopes down to the ground beyond rather than standing as a wall
                     // (Governors Island, 2026-12-18: the drop read as low walls in the grass).
                     let away = Vec3::new(o0.x - e0.x, 0.0, o0.z - e0.z).normalize_or_zero();
@@ -1444,6 +1522,78 @@ mod tests {
         );
     }
 
+    /// Flat ground with a canal 5 m wide from north to south at x = 20.
+    struct Canal;
+
+    impl Ground for Canal {
+        fn ground(&self, _: DVec2) -> f32 {
+            10.0
+        }
+        fn canal_within(&self, p: DVec2, reach_m: f64) -> bool {
+            (p.x - 20.0).abs() < 2.5 + reach_m
+        }
+    }
+
+    /// The pavements along the streets that cross a canal stop at its edges, and the others run on.
+    #[test]
+    fn a_blocks_pavements_stop_at_a_canal() {
+        let corners = [
+            DVec2::new(0.0, 0.0),
+            DVec2::new(40.0, 0.0),
+            DVec2::new(40.0, 20.0),
+            DVec2::new(0.0, 20.0),
+        ];
+        let ends = |pieces: Vec<Piece>| {
+            let ends = pieces.iter().map(|p| match p {
+                Piece::Slab { edge, .. } => edge.map(|e| e.x),
+                _ => panic!("{p:?}"),
+            });
+            ends.collect::<Vec<_>>()
+        };
+        let (mut whole, mut cut) = (Vec::new(), Vec::new());
+        block_sidewalks(&mut whole, &Flat, corners, [2.0; 4]);
+        block_sidewalks(&mut cut, &Canal, corners, [2.0; 4]);
+        let (whole, cut) = (ends(whole), ends(cut));
+        let wet = |ends: &[[f32; 2]]| {
+            let over = |e: &&[f32; 2]| e[0].min(e[1]) < 23.9 && e[0].max(e[1]) > 16.1;
+            ends.iter().filter(over).count()
+        };
+        assert!(wet(&whole) >= 2, "{whole:?}");
+        assert_eq!(wet(&cut), 0, "{cut:?}");
+        // Each crossing street's pavement reaches within a step of the canal's edge on both banks,
+        // and both sides that run beside the canal keep theirs.
+        let at = |x: f32| {
+            let ends_there = |e: &&[f32; 2]| e.iter().any(|end| (end - x).abs() <= 0.55);
+            cut.iter().filter(ends_there).count()
+        };
+        assert_eq!((at(15.5), at(24.5)), (2, 2), "{cut:?}");
+        let beside = |x: f32| cut.iter().filter(|e| **e == [x; 2]).count();
+        assert!(beside(-2.0) > 0 && beside(42.0) > 0, "{cut:?}");
+    }
+
+    /// Beside a canal a street's pavement ends in a wall, which leaves the bank bare; elsewhere it
+    /// slopes down to the ground.
+    #[test]
+    fn a_pavement_beside_a_canal_ends_in_a_wall() {
+        let k = kerbs(8.0, Sides::default(), true, Style::default());
+        let furthest = |x: f64| {
+            let mut pieces = Vec::new();
+            let along = (DVec2::new(x, 0.0), DVec2::new(x, 10.0));
+            let n = -DVec2::X;
+            lay_strip(&mut pieces, &Canal, along, [n, n], 4.0, &k, (0.0, 10.0));
+            let tops = pieces.iter().filter_map(|p| match p {
+                Piece::Slab { outer, .. } => Some(outer[0].x.max(outer[1].x)),
+                _ => None,
+            });
+            let top = tops.fold(f32::MIN, f32::max);
+            let points = model(&pieces, DVec2::ZERO);
+            let points = points.values().flat_map(|b| b.faces()).flatten();
+            points.fold(f32::MIN, |a, p| a.max(p.x)) - top
+        };
+        assert!(furthest(8.0).abs() < 1e-4, "{}", furthest(8.0));
+        assert!(furthest(-60.0) > 0.2, "{}", furthest(-60.0));
+    }
+
     /// A generated block's pavements stand outside it, as wide as each side says, the kerb's
     /// foot on the street's paint and the top a kerb above it; a side of 0 lays none.
     #[test]
@@ -1775,6 +1925,7 @@ mod tests {
                 rise: 0.08,
                 outer: [Vec3::new(0.0, 0.08, 1.5), Vec3::new(10.0, 0.08, 1.5)],
                 back: 0.0,
+                quay: false,
                 colour: TRACK,
             }],
             DVec2::ZERO,
