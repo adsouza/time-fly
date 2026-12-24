@@ -4,7 +4,7 @@
 //! An id is `family/name`: a landmark's, a volcano's or a vessel type's own table id, or an enum's variant
 //! in lower case. Saved sightings refer to it, so an id never changes; a name may.
 
-use crate::aviation::{Model, airships::AirshipClass};
+use crate::aviation::{Model, airships::AirshipClass, warplanes::Warplane};
 use crate::deep_time::YearsBp;
 use crate::fauna::ancient::Ancient;
 use crate::fauna::cenozoic::{self, Species};
@@ -208,6 +208,10 @@ impl Find {
         Find::known(if gas { "balloon/gas" } else { "balloon/hotair" })
     }
 
+    pub fn warplane(class: Warplane) -> Find {
+        Find::known(&variant_id("warplane", class))
+    }
+
     pub fn phenomenon(what: Phenomenon) -> Find {
         Find::known(phenomenon_kind(what).0)
     }
@@ -250,8 +254,15 @@ const CANYONS: [(&str, &str); 14] = [
     ("canyonlands", "Canyonlands"),
 ];
 
-/// The boxes of [`fine_relief`] that sharpen a mountain or a city's valley, no canyon to count.
-const NOT_CANYONS: [&str; 2] = ["mount-olympus", "la-paz-rim"];
+/// The boxes of [`fine_relief`] that sharpen a mountain, a bay, a city's valley or the hills round a
+/// town, no canyon to count.
+const NOT_CANYONS: [&str; 5] = [
+    "mount-olympus",
+    "la-paz-rim",
+    "bay-of-kotor",
+    "visegrad",
+    "gjirokastra",
+];
 
 /// `family/variant`, the variant in lower case.
 fn variant_id(family: &str, variant: impl std::fmt::Debug) -> String {
@@ -703,6 +714,10 @@ impl Catalogue {
             "Hot-air balloon",
             Section::Aircraft,
         );
+        for class in Warplane::all() {
+            let id = variant_id("warplane", class);
+            self.add(id, class.frame().name, Section::Aircraft);
+        }
     }
 
     fn landmarks(&mut self) {

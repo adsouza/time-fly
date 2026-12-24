@@ -1,12 +1,10 @@
 //! The museum's military helicopters, one table each: published lengths, rotors and heights, with
 //! the sections between them read off photographs.
-use super::airframes::{
-    Airframe, CANOPY, Egg, Facing, Gear, Ink, PIPE, Rotor, Screw, fin, pod, pods, wing,
-};
+use super::{Airframe, CANOPY, Egg, Facing, Gear, Ink, PIPE, Rotor, Screw, fin, pod, pods, wing};
 use Ink::{Nose, Skin, Trim};
 
 /// Bell UH-1A Iroquois, the first Huey.
-pub(super) const HUEY: Airframe = Airframe {
+pub(crate) const HUEY: Airframe = Airframe {
     body: &[
         (Skin, &[[-6.4, 2.3, 0.2, 0.14], [-4.4, 2.15, 0.26, 0.2]]),
         (Trim, &[[-4.4, 2.15, 0.27, 0.21], [-3.6, 2.1, 0.29, 0.23]]),
@@ -56,7 +54,7 @@ pub(super) const HUEY: Airframe = Airframe {
 };
 
 /// Bell AH-1J SeaCobra: a gunship barely a metre wide.
-pub(super) const COBRA: Airframe = Airframe {
+pub(crate) const COBRA: Airframe = Airframe {
     body: &[
         (
             Skin,
@@ -109,56 +107,56 @@ pub(super) const COBRA: Airframe = Airframe {
 };
 
 /// Sikorsky H-19, flown by the Navy as the HO4S: its engine in the nose under the cockpit.
-pub(super) const CHICKASAW: Airframe = Airframe {
+pub(crate) const CHICKASAW: Airframe = Airframe {
     body: &[
-        (Skin, &[[-6.4, 2.75, 0.2, 0.16], [-4.6, 2.65, 0.3, 0.24]]),
-        (Trim, &[[-4.6, 2.65, 0.31, 0.25], [-3.6, 2.6, 0.38, 0.3]]),
+        (Skin, &[[-7.04, 2.75, 0.2, 0.16], [-5.06, 2.65, 0.3, 0.24]]),
+        (Trim, &[[-5.06, 2.65, 0.31, 0.25], [-3.96, 2.6, 0.38, 0.3]]),
         (
             Skin,
             &[
-                [-3.6, 2.6, 0.37, 0.29],
-                [-1.6, 2.3, 0.75, 0.6],
-                [-1., 1.75, 1.25, 0.85],
-                [2.6, 1.75, 1.35, 0.87],
+                [-3.96, 2.6, 0.37, 0.29],
+                [-1.76, 2.3, 0.75, 0.6],
+                [-1.1, 1.75, 1.25, 0.85],
+                [2.86, 1.75, 1.35, 0.87],
             ],
         ),
         (
             Nose,
             &[
-                [2.6, 1.75, 1.35, 0.87],
-                [4., 1.5, 1.05, 0.8],
-                [4.7, 1.35, 0.5, 0.45],
+                [2.86, 1.75, 1.35, 0.87],
+                [4.4, 1.5, 1.05, 0.8],
+                [5.17, 1.35, 0.5, 0.45],
             ],
         ),
     ],
     panels: &[
-        wing(Skin, [-5.2, -5.9, 2.9, 0.1], [-5.3, -5.9, 2.7, 1.1], 0.08),
-        fin(Skin, [-5.5, -6.4, 2.8], [-6.4, -6.9, 4.], 0.14),
+        wing(Skin, [-5.7, -6.5, 2.9, 0.1], [-5.8, -6.5, 2.7, 1.1], 0.08),
+        fin(Skin, [-6.05, -7.05, 2.8], [-7.05, -7.6, 4.], 0.14),
     ],
     pods: &[],
     eggs: &[
-        Egg(CANOPY, [2.6, 3.1, 0.], [1.1, 0.6, 0.82]),
-        Egg(Skin, [0.2, 3.2, 0.], [2.2, 0.55, 0.6]),
+        Egg(CANOPY, [2.85, 3.1, 0.], [1.2, 0.6, 0.82]),
+        Egg(Skin, [0.2, 3.2, 0.], [2.4, 0.55, 0.6]),
     ],
     panes: &[(CANOPY, [0.4, 2.1, 0.9, 0.25, 0.87])],
     rotors: &[Rotor {
-        hub: [0.5, 4.3, 0.],
+        hub: [0.55, 4.3, 0.],
         shaft: 0.7,
         blades: &[[171., 8.1, 0.7], [180., 8.1, 0.55], [189., 8.1, 0.7]],
         chord: 0.42,
         tips: Trim,
     }],
     screws: &[Screw {
-        hub: [-6.5, 3.9, 0.3],
+        hub: [-7.15, 3.9, 0.3],
         radius: 1.35,
         blades: 2,
         facing: Facing::Side,
     }],
-    gear: Gear::Wheels(&[[3.2, 0.7, 0.3, 1.], [-0.4, 1.65, 0.35, 1.3]]),
+    gear: Gear::Wheels(&[[3.52, 0.7, 0.3, 1.], [-0.44, 1.65, 0.35, 1.3]]),
 };
 
 /// Sikorsky HH-52A Seaguard, the Coast Guard's flying boat of a helicopter.
-pub(super) const SEAGUARD: Airframe = Airframe {
+pub(crate) const SEAGUARD: Airframe = Airframe {
     body: &[
         (Skin, &[[-6.6, 3., 0.22, 0.16], [-4.6, 2.8, 0.36, 0.28]]),
         (Trim, &[[-4.6, 2.8, 0.37, 0.29], [-3.2, 2.6, 0.52, 0.42]]),
@@ -210,7 +208,7 @@ pub(super) const SEAGUARD: Airframe = Airframe {
 };
 
 /// Piasecki H-21 Shawnee, the bent "Flying Banana" with a rotor at each end.
-pub(super) const SHAWNEE: Airframe = Airframe {
+pub(crate) const SHAWNEE: Airframe = Airframe {
     body: &[
         (
             Skin,
@@ -263,7 +261,7 @@ pub(super) const SHAWNEE: Airframe = Airframe {
 };
 
 /// Sikorsky UH-34D Seahorse of the Marines.
-pub(super) const SEAHORSE: Airframe = Airframe {
+pub(crate) const SEAHORSE: Airframe = Airframe {
     body: &[
         (
             Skin,

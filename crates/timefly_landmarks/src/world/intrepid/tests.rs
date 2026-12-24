@@ -1,8 +1,8 @@
 use super::super::tests::{at, occupied};
-use super::airframes::Gear;
 use super::carrier::FLIGHT_DECK;
 use super::decks::{FIRST_YEARS, HELICOPTERS, PIER, TODAY};
 use super::*;
+use crate::aircraft::Gear;
 use crate::interiors::probe::blocked;
 
 const ID: &str = "newyorkcity-intrepid";
@@ -14,7 +14,7 @@ fn aboard(x: f32, y: f32, z: f32) -> Vec3 {
 
 /// The machine alone, standing on the ground at the origin.
 fn alone(p: &Parked) -> Model {
-    airframes::build(p, Lod::Full)
+    aircraft::build(p, Lod::Full)
 }
 
 /// How far a model reaches along each axis.

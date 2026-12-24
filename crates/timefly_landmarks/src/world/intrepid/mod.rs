@@ -5,18 +5,15 @@
 //! NAIP), the aircraft of 1989 from the Navy's photographs of that May. Local `+x` runs along the
 //! pier toward Manhattan (bearing 118.9°), as her bow does, and `+z` downriver. Heights are over
 //! the water.
-mod aeroplanes;
-mod airframes;
 mod carrier;
 mod decks;
-mod helicopters;
 mod hulls;
 mod pier;
 #[cfg(test)]
 mod tests;
 
 use super::*;
-use airframes::Parked;
+use crate::aircraft::{self, Parked};
 use decks::ENTERPRISE_AT;
 
 /// Where the carrier's middle lies in the landmark's frame.
@@ -97,7 +94,7 @@ fn part(s: &Site, draw: impl FnOnce(&mut Site)) -> Model {
 /// Stand each aircraft of `berth` on its deck.
 fn park(s: &mut Site, berth: &Berth) {
     for p in berth.craft {
-        let mut m = airframes::build(p, s.lod);
+        let mut m = aircraft::build(p, s.lod);
         m.raise(berth.deck);
         s.m.extend_placed(m, p.at.into(), p.yaw.to_radians());
     }
