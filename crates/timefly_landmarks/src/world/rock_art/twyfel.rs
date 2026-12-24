@@ -139,7 +139,7 @@ const LION: Figure = Figure {
         (0.03, &[[0.67, 0.04], [0.77, 0.05]]),
     ],
 };
-const RHINO: Figure = Figure {
+pub(super) const RHINO: Figure = Figure {
     fills: &[&[
         [0.0, 0.26],
         [0.03, 0.38],
@@ -167,7 +167,7 @@ const RHINO: Figure = Figure {
         (0.02, &[[0.94, 0.48], [1.0, 0.34]]),
     ],
 };
-const KUDU: Figure = Figure {
+pub(super) const KUDU: Figure = Figure {
     fills: &[&[
         [0.0, 0.78],
         [0.06, 0.86],

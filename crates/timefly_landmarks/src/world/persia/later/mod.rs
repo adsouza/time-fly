@@ -14,6 +14,7 @@ mod gulf;
 mod hawraman;
 mod horn;
 mod jameh;
+mod limpopo;
 mod maghreb;
 mod maymand;
 mod oases;
@@ -50,7 +51,8 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
             .or_else(|| savanna::build(s, id))
             .or_else(|| coast::build(s, id))
             .or_else(|| horn::build(s, id))
-            .or_else(|| zanj::build(s, id))?,
+            .or_else(|| zanj::build(s, id))
+            .or_else(|| limpopo::build(s, id))?,
     }
     s.m.one_finish_a_colour();
     Some(())

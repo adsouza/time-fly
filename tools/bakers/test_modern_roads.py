@@ -82,7 +82,7 @@ def _nearby_street(index, lon, lat, *, path=False):
 def test_shipped_district_roads_and_coverage():
     pins = json.loads((DATA / "tiles.json").read_bytes())
     tiles = {(x, y) for x, y, _ in pins}
-    assert len(tiles) == len(pins) == 51_656
+    assert len(tiles) == len(pins) == 51_949
     assert (DATA / "coverage.bin").read_bytes() == b"".join(
         struct.pack("<I", x << 16 | y) for x, y in sorted(tiles)
     )
@@ -196,6 +196,10 @@ def test_model_streets_in_shipped_packs():
         "yen-tu-bronze-pagoda",
         # A climb in the Diamond Mountains.
         "kuryong-falls",
+        # A flat-topped hill and two painted rocks out in the bush.
+        "mapungubwe-hill",
+        "nswatugi-cave",
+        "tsodilo-hills",
     }
     index = json.loads((DATA / "index.json").read_bytes())
     catalog = ROOT / "data/landmarks"
@@ -230,6 +234,8 @@ def test_model_streets_in_shipped_packs():
         "fincha-habera",
         "hadar-lucy",
         "jinbar-falls",
+        # A camp among the dunes.
+        "khomani-camp",
     }
 
 

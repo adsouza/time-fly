@@ -1,0 +1,122 @@
+[
+  {
+    "id": "mapungubwe",
+    "center": [
+      -22.21148,
+      29.38813
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "mapungubwe-hill"
+    ]
+  },
+  {
+    "id": "khami",
+    "center": [
+      -20.1462,
+      28.3766
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "khami-hill-complex"
+    ]
+  },
+  {
+    "id": "maleme",
+    "center": [
+      -20.53562,
+      28.47496
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "nswatugi-cave"
+    ]
+  },
+  {
+    "id": "tsodilo",
+    "center": [
+      -18.760469,
+      21.74056
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "tsodilo-hills"
+    ]
+  },
+  {
+    "id": "chongoni",
+    "center": [
+      -14.29,
+      34.28
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "chentcherere-shelter"
+    ]
+  },
+  {
+    "id": "mbanza-kongo",
+    "center": [
+      -6.264646,
+      14.245634
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "kulumbimbi"
+    ]
+  },
+  {
+    "id": "sterkfontein",
+    "center": [
+      -26.0165,
+      27.7343
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "sterkfontein-caves"
+    ]
+  },
+  {
+    "id": "sibudu",
+    "center": [
+      -29.52264,
+      31.08589
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "sibudu-cave"
+    ]
+  },
+  {
+    "id": "richtersveld",
+    "center": [
+      -28.44,
+      16.99
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "richtersveld-camp"
+    ]
+  },
+  {
+    "id": "twee-rivieren",
+    "center": [
+      -26.42,
+      20.56
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "khomani-camp"
+    ]
+  }
+]

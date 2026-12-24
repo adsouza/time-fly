@@ -170,6 +170,13 @@ fn the_indian_ocean_boxes_raise_their_hills() {
     assert!(rova > 60.0, "Ambohimanga: {rova} m");
 }
 
+#[test]
+fn the_meintjieskop_box_raises_the_ridge_behind_the_union_buildings() {
+    let r = shipped();
+    let ridge = r.residual_m(-25.7385, 28.2119);
+    assert!(ridge > 20.0, "Meintjieskop: {ridge} m");
+}
+
 /// Boxes for a spur or a cliff in low country, where the coarse ground is out by less.
 const LOW_HILLS: [&str; 8] = [
     "derbent",
@@ -187,7 +194,7 @@ const LOW_HILLS: [&str; 8] = [
 #[test]
 fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
     let r = shipped();
-    assert_eq!(r.boxes.len(), 34);
+    assert_eq!(r.boxes.len(), 35);
     for b in &r.boxes {
         let deepest = b.resid().iter().copied().min().unwrap_or(0);
         let least = if LOW_HILLS.contains(&b.id.as_str()) {
@@ -195,7 +202,14 @@ fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
         } else {
             -200
         };
-        assert!(deepest < least, "{}: deepest {deepest} m", b.id);
+        // A box may instead put back a ridge that the coarse ground smooths away.
+        let highest = b.resid().iter().copied().max().unwrap_or(0);
+        let ridge = b.id == "meintjieskop" && highest > 150;
+        assert!(
+            deepest < least || ridge,
+            "{}: deepest {deepest} m, highest {highest} m",
+            b.id
+        );
         for (lat, lon) in [
             (b.south, b.west),
             (b.south, b.east()),
