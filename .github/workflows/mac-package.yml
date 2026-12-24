@@ -1,7 +1,8 @@
 # The Mac download: builds the game for Apple silicon from main and puts it on the rolling `mac`
 # release, which the README's command fetches. Manual only (workflow_dispatch), to save CI minutes:
 #
-#   gh workflow run mac-package.yml
+#   gh workflow run mac-package.yml                  # `release` profile
+#   gh workflow run mac-package.yml -f full-opt=true # `dist` profile: over an hour, a faster game
 #
 # Run it again after a rebake of the terrain or the railways: a slim install downloads those from
 # the web game, which serves only main's.
@@ -14,6 +15,11 @@ name: mac-package
 
 on:
   workflow_dispatch:
+    inputs:
+      full-opt:
+        description: Optimize fully (over an hour to build; the game runs a little faster)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -38,6 +44,7 @@ jobs:
     env:
       # The oldest macOS the program starts on, whatever the runner's own version.
       MACOSX_DEPLOYMENT_TARGET: "13.0"
+      PROFILE: ${{ inputs.full-opt && 'dist' || 'release' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -48,20 +55,21 @@ jobs:
       # `prune-caches` the superseded copies.
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
+          key: ${{ env.PROFILE }}
           cache-on-failure: true
 
       - name: Optimized build
         run: |
           TIMEFLY_GIT_SHA=$(git rev-parse --short=7 HEAD) \
-            cargo build --locked --profile dist -p timefly
-          ls -l target/dist/timefly
-          file target/dist/timefly | grep -F arm64
-          codesign --verify --verbose target/dist/timefly
-          otool -L target/dist/timefly
+            cargo build --locked --profile "$PROFILE" -p timefly
+          ls -l "target/$PROFILE/timefly"
+          file "target/$PROFILE/timefly" | grep -F arm64
+          codesign --verify --verbose "target/$PROFILE/timefly"
+          otool -L "target/$PROFILE/timefly"
 
       # Artifacts don't keep the executable bit; tar does.
       - name: Pack the binary
-        run: tar -C target/dist -czf timefly.tar.gz timefly
+        run: tar -C "target/$PROFILE" -czf timefly.tar.gz timefly
 
       - uses: actions/upload-artifact@v7
         with:
