@@ -473,6 +473,12 @@ fn swimmer_kind(swimmer: Swimmer) -> Named {
         Ammonite => ("Ammonite", Extinct),
         Trilobite => ("Trilobite", Extinct),
         Crab => ("Crab", Living),
+        Seahorse => ("Seahorse", Living),
+        ElectricEel => ("Electric eel", Living),
+        SeaStar => ("Sea star", Living),
+        MantaRay => ("Manta ray", Living),
+        Octopus => ("Octopus", Living),
+        Manatee => ("Manatee", Living),
         // The same animals as the ones ashore.
         SeaTurtle => return creature_kind(Creature::Living(Animal::Turtle)),
         Penguin => return creature_kind(Creature::Living(Animal::Penguin)),

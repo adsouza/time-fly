@@ -55,6 +55,18 @@ A spot is in a range when any of its boxes holds it.
   (`name`, `lat`, `lon`, optional `note`), each inside the `penguin` range. When the range is active,
   a large group gathers on the nearest shore that suits penguins (within
   8 km), and the region marks it with black dots that show from altitude.
+- `animals.json`, `electric_eel`: where the eels under the water live, in quiet rivers and lakes of warm
+  lands (not in canals or brisk rivers). The boxes follow the basins that [de Santana et al. (2019)](https://pmc.ncbi.nlm.nih.gov/articles/PMC6736962/)
+  give for the three species: the Amazon's lowlands and the rivers of the Brazilian and Guiana Shields. The
+  Orinoco's plains are added because Humboldt met them there, at Calabozo, in 1800. The boxes start 7.1 million years ago, when today's species parted, so the 5 Ma stop has them. The other
+  swimmers' ages, waters and depths are in `crates/timefly_core/src/fauna/swimmers.rs`.
+- `animals.json`, `manatee`: where manatees graze, in warm shallow water, salt and fresh. The three living
+  species' ranges are those in [Wikipedia](https://en.wikipedia.org/wiki/Manatee): the south-eastern United States
+  and the Caribbean to north-eastern Brazil, the Amazon's basin, and West Africa from the Senegal to the
+  Cuanza and up the Niger to Mali. The dates follow [de Souza et al. (2021)](https://pmc.ncbi.nlm.nih.gov/articles/PMC7878490/): the youngest age of
+  the oldest *Trichechus* fossil for South America (5.3 million years), the latest that the African line can have
+  parted (3.8), and the West Indian species' parting from the Amazon's (1.34) for the Caribbean. North of it they start with the
+  oldest [Ice Age finds from Texas](https://www.jsg.utexas.edu/news/?p=14716).
 - The other lists in `animals.json`, `crops.json` and `plants.json` are plain ranges. The
   code combines them: for example, crops first check `farming`, then `americas` (maize, then colonial
   wheat; the `colonial_` lists count only where and once settlers farm, by the first area of

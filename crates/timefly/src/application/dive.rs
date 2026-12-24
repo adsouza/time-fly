@@ -5,10 +5,12 @@
 use bevy::math::DVec2;
 use bevy::prelude::*;
 use timefly_core::flight::dive::{Column, Dive, Murk, Swim, Water, daylight, murk};
+use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::hydrology::params::RIBBON_NONE_M;
 use timefly_core::landmarks::channels::{Channels, Place};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::{LodSettings, WaterSample, blended_height_m, blended_water};
+use timefly_core::vegetation::bed_life::lifeless;
 
 use super::flight::drawn_floor_m;
 use super::view::{Canals, IceFloes};
@@ -105,12 +107,17 @@ pub struct Waters<'a> {
     settings: LodSettings,
     floes: Vec<(DVec2, f64)>,
     canals: Option<&'a Channels>,
+    /// Whether the lake here is one that nothing lives in ([`lifeless`]).
+    salt: bool,
 }
 
 impl<'a> Waters<'a> {
     /// The region's water, but for the ice `floes` within reach of `near`.
     pub fn new(grid: &'a RegionGrid, floes: Option<&IceFloes>, near: DVec2) -> Waters<'a> {
         let floes = floes.map_or(&[][..], |f| &f.0);
+        let spec = grid.spec;
+        let dir = spec.frame().local_to_dir(near.x, near.y);
+        let (lat_deg, lon_deg) = geo_to_latlon(render_to_geo(dir));
         Waters {
             grid,
             settings: LodSettings::region(),
@@ -120,6 +127,7 @@ impl<'a> Waters<'a> {
                 .copied()
                 .collect(),
             canals: None,
+            salt: lifeless(Water::Lake, spec.snapshot, lat_deg, lon_deg),
         }
     }
 
@@ -170,6 +178,16 @@ impl<'a> Waters<'a> {
     /// The water at `p`, from its drawn bed to its surface; `None` on dry ground and under ice.
     pub fn column(&self, p: DVec2) -> Option<Column> {
         self.open(p).or_else(|| self.canal(p))
+    }
+
+    /// The water at `p` if anything can live in it: not the Dead Sea's.
+    pub fn living(&self, p: DVec2) -> Option<Column> {
+        self.column(p).filter(|_| !self.too_salt(p))
+    }
+
+    /// Whether the water at `p` is a lake too salt for plants and animals.
+    pub fn too_salt(&self, p: DVec2) -> bool {
+        self.salt && self.kind(p) == Water::Lake
     }
 
     /// The terrain's own water at `p`.

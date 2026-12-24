@@ -1,6 +1,6 @@
 //! Marks that show rare animals and boats from the air: penguin colonies and walrus haulouts
 //! ([`super::colonies`]), rare land animals of every era ([`super::sightings`]), the sea's animals
-//! ([`super::aquatic`]) and the boats on coasts and sea lanes ([`crate::ships`]).
+//! ([`super::aquatic`], and [`super::roamers`] under it) and the boats on coasts and sea lanes ([`crate::ships`]).
 //!
 //! Wildlife exists only within a few hundred metres of the camera and draws only within about
 //! 110 m (sea animals 1.4 km, boats 8 km), so from the air they are invisible or lost on the
@@ -157,7 +157,7 @@ pub const SHADOW: Srgba = Srgba::new(0.38, 0.38, 0.4, 0.35);
 const SHADOW_DEPTH_BIAS: f32 = -0.05;
 const DOT_DEPTH_BIAS: f32 = -0.055;
 /// The most fill lines one blob draws.
-const MAX_FILL: usize = 12;
+const MAX_FILL: usize = 40;
 /// The dots' places in the cluster (unit disc), loosely clumped like animals on the ice; a look
 /// with fewer dots takes the first, nearest the middle.
 const DOTS: [[f64; 2]; 18] = [
@@ -347,6 +347,7 @@ struct Marked<'w, 's> {
     colonies: Res<'w, colonies::Colonies>,
     sightings: Res<'w, sightings::Sightings>,
     sea: Option<Res<'w, aquatic::SeaSightings>>,
+    roamers: Option<Res<'w, roamers::Roamers>>,
     ships: Option<Res<'w, Ships>>,
     boats: Query<'w, 's, &'static Ship>,
     time: Res<'w, Time<Virtual>>,
@@ -406,6 +407,12 @@ impl Marked<'_, '_> {
         if let Some(sea) = &self.sea {
             for (e, level) in select_sea_marks(sea.on(grid), eye, elapsed) {
                 push_animal(&mut marks, &e, level, eye, elapsed);
+            }
+        }
+        if let Some(roamers) = &self.roamers {
+            let parties = roamers.on(grid);
+            for m in roamers::marked(parties, eye, elapsed, MAX_AERIAL_SEA_MARKS) {
+                push_roamer(&mut marks, &m, eye);
             }
         }
         if let Some(ships) = self
@@ -492,6 +499,22 @@ fn push_animal(
     marks.push(Mark {
         far_fade: true,
         ..Mark::on_water(at, look, yaw)
+    });
+}
+
+/// The mark of a large animal that keeps under the water: its dash from afar, and its shape once
+/// that has faded.
+fn push_roamer(marks: &mut Vec<Mark>, m: &roamers::Marked, eye: DVec3) {
+    let look = roamers::look(m.kind);
+    let shown = 1.0 - opacity(look, eye.distance(m.at));
+    let shape = Mark {
+        under: Some(shown),
+        ..Mark::on_water(m.at, roamers::under(m.kind), m.yaw)
+    };
+    marks.extend((shown > 0.01).then_some(shape));
+    marks.push(Mark {
+        far_fade: true,
+        ..Mark::on_water(m.at, look, m.yaw)
     });
 }
 
