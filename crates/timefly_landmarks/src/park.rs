@@ -7,7 +7,9 @@
 //!   rectangle with rounded corners (`square` 1, a masonry reservoir), its length along `x`
 //!   turned by `turn_deg`.
 //! - `water_outlines`: `{name, ring, rim}`: a water's surveyed shore, `ring` its `[x, z]`
-//!   points (anticlockwise from `+x` towards `+z`), `rim` a masonry edge (a reservoir).
+//!   points (anticlockwise from `+x` towards `+z`), `rim` a masonry edge (a reservoir), `depth_m`
+//!   how deep it is dug ([`timefly_core::landmarks::pools`]): real water that ripples, with rocks
+//!   along its shore.
 //! - `lawns`: `[x, z, length, width]`: an oval meadow, mown lighter.
 //! - `lawn_outlines`: `{name, ring}`: a meadow's surveyed edge, as `water_outlines`.
 //! - `woods`: `[x, z, length, width, trees]`: an oval wood of `trees` crowns.
@@ -21,13 +23,18 @@
 
 use crate::prelude::*;
 use timefly_core::landmarks::params::modern::{Outline, Park};
+use timefly_core::landmarks::pools::{Rock, dug, rocks};
 
-use super::models::{Lod, Model, jitter};
+use super::models::{Finish, Lod, Model, jitter};
 use super::parts::{crown, prism, unit_of, within};
 use crate::geometry::Builder;
 
 /// Lake and reservoir water, dark and a little green.
 const WATER: [u8; 3] = [46, 70, 84];
+/// The deep water of a dug lake (`terrain.wesl`'s `POND_WATER`).
+const DEEP_WATER: [u8; 3] = [69, 82, 82];
+/// The rocks along its shore: the park's grey schist.
+const ROCKS: [[u8; 3]; 3] = [[112, 110, 106], [94, 93, 91], [128, 124, 116]];
 /// A reservoir's masonry rim.
 const RIM: [u8; 3] = [150, 144, 132];
 /// A mown meadow colour (kept for regression tests ensuring meadows stay off the mesh).
@@ -197,7 +204,25 @@ pub fn park(params: &Park, lod: Lod) -> Option<Model> {
     let mut m = Model::default();
     let wet = ponds(&mut m, &params.waters, lod);
     let shores = outlines(&params.water_outlines);
-    for (ring, rimmed) in &shores {
+    for (outline, _) in dug(params) {
+        let ring: Vec<Vec2> = outline.ring.iter().copied().map(Vec2::from).collect();
+        let finish = m.set_finish(Finish::Pond);
+        // Its sides look out over the lawn: from under the water it does not show.
+        prism(m.part(DEEP_WATER), &ring, -SINK_M, WATER_Y, false);
+        m.set_finish(finish);
+        if lod != Lod::Far {
+            for rock in rocks(outline) {
+                lay_rock(&mut m, &rock, lod);
+            }
+        }
+    }
+    let painted: Vec<Outline> = params
+        .water_outlines
+        .iter()
+        .filter(|o| o.depth_m.is_none())
+        .cloned()
+        .collect();
+    for (ring, rimmed) in &outlines(&painted) {
         prism(m.part(WATER), ring, -SINK_M, WATER_Y, false);
         if *rimmed && lod != Lod::Far {
             rim(m.part(RIM), ring, &grown(ring, RIM_M[1]));
@@ -218,8 +243,71 @@ pub fn park(params: &Park, lod: Lod) -> Option<Model> {
             tree(&mut m, p, r, params.seed ^ k, lod);
         }
     }
-    // No boxes: the fly bounces off the trunks of the trees the shell plants, as in any wood.
+    // No boxes but the rocks': the fly bounces off the trunks of the trees the shell plants, as
+    // in any wood.
     Some(m)
+}
+
+/// The fly bounces off rocks at least this wide (m, their half-width).
+const SOLID_ROCK_M: f32 = 0.6;
+
+/// How high (m) in the park's model the flat top of `rock` is.
+pub fn rock_top_y(rock: &Rock) -> f32 {
+    WATER_Y + rock.top_m
+}
+
+/// A rock at the water's edge: broadest under the water, with a flat top over it.
+fn lay_rock(m: &mut Model, rock: &Rock, lod: Lod) {
+    let sides = if lod == Lod::Full { 9 } else { 5 };
+    // Each ring's share of the half-width, and its height.
+    let shoulder = WATER_Y + 0.45 * rock.top_m;
+    let rings = [
+        (0.7, WATER_Y - rock.foot_m),
+        (1.2, WATER_Y - 0.45 * rock.foot_m),
+        (1.0, shoulder),
+        (0.8, rock_top_y(rock)),
+    ];
+    let rough =
+        |ring: usize, k: usize| 1.0 + 0.16 * (unit_of(rock.seed ^ ring as u32, k as u32) - 0.5);
+    let mut points = Vec::with_capacity(rings.len() * sides + 1);
+    for (r, (share, y)) in rings.into_iter().enumerate() {
+        for k in 0..sides {
+            let turn =
+                rock.yaw + std::f32::consts::TAU * (k as f32 + 0.3 * r as f32) / sides as f32;
+            // The top stays as wide as whoever lies on it takes it to be.
+            let out = share * rock.half_m * rough(r, k);
+            let at = rock.at + out * Vec2::from_angle(turn);
+            points.push(Vec3::new(at.x, y, at.y));
+        }
+    }
+    let top = points.len();
+    points.push(Vec3::new(rock.at.x, rock_top_y(rock), rock.at.y));
+    let mut tris = Vec::new();
+    for r in 0..rings.len() - 1 {
+        for k in 0..sides {
+            let j = (k + 1) % sides;
+            let [a, b, c, d] = [
+                r * sides + k,
+                r * sides + j,
+                (r + 1) * sides + j,
+                (r + 1) * sides + k,
+            ];
+            tris.extend([[a, c, b], [a, d, c]]);
+        }
+    }
+    for k in 0..sides {
+        let last = (rings.len() - 1) * sides;
+        tris.push([last + (k + 1) % sides, last + k, top]);
+    }
+    m.part(ROCKS[rock.seed as usize % ROCKS.len()])
+        .add(&points, &tris);
+    if lod == Lod::Full && rock.half_m >= SOLID_ROCK_M {
+        let low = WATER_Y - rock.foot_m;
+        m.collide(
+            Vec3::new(rock.at.x, 0.5 * (low + rock_top_y(rock)), rock.at.y),
+            Vec3::new(1.5 * rock.half_m, rock_top_y(rock) - low, 1.5 * rock.half_m),
+        );
+    }
 }
 
 /// The ponds (`[x, z, length, width, turn°, square]`), rimmed where square, and the ellipses
@@ -361,6 +449,53 @@ mod tests {
         .as_object()
         .unwrap()
         .clone()
+    }
+
+    #[test]
+    fn a_dug_lake_ripples_between_rocks_that_look_outward() {
+        let mut p = params();
+        let ring: Vec<[f32; 2]> = (0..40)
+            .map(|k| Vec2::from_angle(std::f32::consts::TAU * k as f32 / 40.0) * 60.0)
+            .map(|v| v.to_array())
+            .collect();
+        p.insert(
+            "water_outlines".into(),
+            serde_json::json!([{"name": "A lake", "ring": ring, "depth_m": 6.0}]),
+        );
+        let m = park(&typed(p), Lod::Full).unwrap();
+        let ponds = |m: &Model| {
+            m.looks()
+                .iter()
+                .filter(|(l, _)| l.finish == Finish::Pond)
+                .count()
+        };
+        assert_eq!(ponds(&m), 1);
+        assert!(m.colliders.len() > 20, "{}", m.colliders.len());
+        let rock = Rock {
+            at: Vec2::new(3.0, 4.0),
+            half_m: 1.0,
+            top_m: 0.3,
+            foot_m: 1.0,
+            toward: Vec2::X,
+            yaw: 0.4,
+            seed: 9,
+        };
+        let mut alone = Model::default();
+        lay_rock(&mut alone, &rock, Lod::Full);
+        let middle = Vec3::new(3.0, WATER_Y - 0.3, 4.0);
+        for t in alone.triangles() {
+            let n = (t[1] - t[0]).cross(t[2] - t[0]);
+            assert!(n.dot((t[0] + t[1] + t[2]) / 3.0 - middle) > 0.0, "{t:?}");
+        }
+        // It is flat as far out as turtles lie.
+        let tops = alone
+            .triangles()
+            .flatten()
+            .filter(|p| p.y > rock_top_y(&rock) - 1e-4);
+        let rim = tops
+            .map(|p| (Vec2::new(p.x, p.z) - rock.at).length())
+            .filter(|r| *r > 0.01);
+        assert!(rim.fold(f32::MAX, f32::min) > 0.7);
     }
 
     #[test]

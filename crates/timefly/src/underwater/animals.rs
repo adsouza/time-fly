@@ -247,6 +247,7 @@ fn placed(kind: Swimmer, pose: &SwimPose, at: Vec3, size: f32) -> Transform {
             scale *= Vec3::new(1.0 - squeeze, 1.0 + squeeze, 1.0 - squeeze);
         }
         Swimmer::SeaTurtle
+        | Swimmer::PondTurtle
         | Swimmer::CombJelly
         | Swimmer::FireflySquid
         | Swimmer::Penguin

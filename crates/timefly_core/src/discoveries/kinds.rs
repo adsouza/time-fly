@@ -505,6 +505,7 @@ fn swimmer_kind(swimmer: Swimmer) -> Named {
         Ammonite => ("Ammonite", Extinct),
         Trilobite => ("Trilobite", Extinct),
         Crab => ("Crab", Living),
+        PondTurtle => ("Pond turtle", Living),
         Seahorse => ("Seahorse", Living),
         ElectricEel => ("Electric eel", Living),
         SeaStar => ("Sea star", Living),

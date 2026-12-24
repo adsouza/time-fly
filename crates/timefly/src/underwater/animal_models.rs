@@ -86,6 +86,7 @@ pub(super) fn scales(kind: Swimmer) -> Option<Scales> {
         | Swimmer::Ammonite
         | Swimmer::Trilobite
         | Swimmer::SeaTurtle
+        | Swimmer::PondTurtle
         | Swimmer::Crab
         | Swimmer::Penguin
         | Swimmer::Seahorse
@@ -462,7 +463,7 @@ pub(super) fn model(kind: Swimmer, coat: usize) -> Model {
         Swimmer::Jellyfish => jellyfish(coat, long),
         Swimmer::Ammonite => ammonite(coat, long),
         Swimmer::Trilobite => trilobite(long),
-        Swimmer::SeaTurtle => sea_turtle(long),
+        Swimmer::SeaTurtle | Swimmer::PondTurtle => turtle(kind, long),
         Swimmer::Crab => crab(coat, long),
         Swimmer::Penguin => penguin(long),
         Swimmer::Seahorse => seahorse(coat, long),
@@ -499,6 +500,42 @@ pub(super) fn along(sections: &[[f32; 4]], t: f32) -> [f32; 3] {
             + (3.0 * f2 - 2.0 * f3) * b[j]
             + (f3 - f2) * out
     })
+}
+
+fn turtle(kind: Swimmer, long: f32) -> Model {
+    if kind == Swimmer::PondTurtle {
+        pond_turtle(long)
+    } else {
+        sea_turtle(long)
+    }
+}
+
+/// The turtle of the ponds' rocks, afloat: it rows with one front foot and the hind foot across
+/// from it, then with the other two.
+fn pond_turtle(long: f32) -> Model {
+    let sized = |mut mesh: Mesh| {
+        mesh.remove_attribute(Mesh::ATTRIBUTE_UV_0);
+        mesh.scaled_by(Vec3::splat(long))
+    };
+    let (body, feet) = timefly_wildlife::pond_turtle::swimming();
+    let limbs = feet.into_iter().map(|foot| {
+        let limb = Limb {
+            joint: foot.joint * long,
+            axis: Vec3::Y * foot.side,
+            reach: if foot.front { 0.5 } else { 0.6 },
+            rest: -0.1,
+            lag: if foot.front == (foot.side > 0.0) {
+                0.0
+            } else {
+                PI
+            },
+        };
+        (sized(foot.mesh), limb)
+    });
+    Model {
+        limbs: limbs.collect(),
+        body: sized(body),
+    }
 }
 
 /// 1 at 0, falling smoothly to 0 at ±1.

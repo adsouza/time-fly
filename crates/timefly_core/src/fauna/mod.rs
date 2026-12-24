@@ -9,6 +9,7 @@
 //! ([`modern`]).
 
 pub mod ancient;
+pub mod basking;
 pub mod cenozoic;
 pub mod colonies;
 pub mod haulouts;

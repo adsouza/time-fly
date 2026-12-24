@@ -147,6 +147,9 @@ pub enum Finish {
     /// Falling water: white strands that run down the part as time goes by, over darker water. On
     /// a level face it boils, as at a fall's foot. Its colour is the white water's.
     Falls,
+    /// A lake's surface: small ripples that drift over it and mirror the sky at a low view. Its
+    /// colour is the deep water's.
+    Pond,
 }
 
 /// What one of a model's meshes is drawn with: its colour (sRGB) and finish.

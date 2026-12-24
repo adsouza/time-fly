@@ -7,6 +7,7 @@ pub(crate) mod aquatic;
 mod attention;
 pub(crate) mod birds;
 use attention::Attention;
+mod basking;
 mod bears;
 pub(crate) mod coat;
 pub(crate) mod colonies;
@@ -78,6 +79,7 @@ pub(super) fn install(app: &mut App) {
             attention::update,
             llama::animate_spit.after(RenderOriginSystems),
             bears::scratch,
+            basking::settle,
             animate.after(RenderOriginSystems),
         )
             .chain()
