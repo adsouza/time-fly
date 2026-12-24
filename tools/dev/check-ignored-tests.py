@@ -17,6 +17,7 @@ from pathlib import Path
 
 # (file under crates/, test): where it runs.
 RUN_BY = {
+    ("timefly/src/downloads/ahead/tests.rs", "every_pack_downloads_in_one_go"): "by hand, as it downloads about 152 MB",
     ("timefly/src/downloads/tests.rs", "buildings_then_offline"): "ci.yml, when a survey changes",
     ("timefly/src/downloads/tests.rs", "pages_then_offline"): "proptest.yml, nightly",
     ("timefly/src/tables/native.rs", "cold_start_then_offline"): "proptest.yml, nightly",

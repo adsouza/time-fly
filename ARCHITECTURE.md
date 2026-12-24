@@ -1115,12 +1115,15 @@ The same code builds for both targets. The main differences are:
   Six concurrent workers share a connection pool. Downloads and cache reads
   are size-limited and checked against SHA-256. Each cache entry is named by digest and published
   by atomic rename. Existing local files always go through the game's normal loaders.
+  `downloads::ahead` fills the same cache with the OpenHistoricalMap roads and regional borders
+  that a slim install leaves out: four at a time, closest to the fly first. It stands aside while
+  the game waits for a download, holds back after a failure, and carries on at the next launch.
   Set `TIMEFLY_OFFLINE=1` to disable HTTPS. Benchmarks, background captures and headless checks
   bypass the wrapper and need local packs for surveyed scenery.
 - **Linux packages.** CI builds slim packages by default; full packages are opt-in via the
   `full` `workflow_dispatch` input. Full packages ship all runtime surveys. Slim packages retain dated
-  OSM roads, industry, piers and political geography. They download OpenHistoricalMap roads,
-  modern streets, buildings, world tables, terrain grids and rail files as needed.
+  OSM roads, industry, piers and the globe's borders. They download OpenHistoricalMap roads,
+  regional borders, modern streets, buildings, world tables, terrain grids and rail files as needed.
   Only the slim Flatpak adds network permission.
 - **Mac download.** `mac-package.yml`, run by hand on main, cross-compiles the game on Linux with
   `packaging/macos/cross.sh`: stub libraries made from the names in
