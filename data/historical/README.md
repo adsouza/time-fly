@@ -2,7 +2,7 @@
 
 [Time Fly Data](https://github.com/adsouza/time-fly-data/tree/467bae37a801fec2fd83d17031321c9545673e7e/sources/historical) stores geometry for [roads](../roads/historical/), [buildings](../landmarks/ohm/), [industry](../industry/ohm/) and [political boundaries and names](../culture/political/). [Today's districts](../culture/districts/), from Overture Maps under their own licences, travel with them because the same caption line reads both. The game keeps the indexes, attribution and [pack checksums](packs.json). [revision.txt](revision.txt) pins the data commit independently of modern and dated OpenStreetMap surveys.
 
-Web players stream the packs as needed. Desktop players use installed files first, then verified cached copies, then the pinned data repository when online. The full Linux package includes every layer. The slim packages and the Mac download fetch the road and building packs on demand and include the rest.
+Web players stream the packs as needed. Desktop players use installed files first, then verified cached copies, then the pinned data repository when online. The full Linux package includes every layer. The slim packages and the Mac download leave out the road, building and regional border packs. They fetch building packs on demand, and every road and border pack in the background during play, closest to the player first.
 
 ## Offline play and tests
 

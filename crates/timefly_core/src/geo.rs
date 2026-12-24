@@ -41,6 +41,42 @@ impl Coordinates {
     }
 }
 
+/// The ground between two parallels and two meridians (degrees).
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct LatLonBox {
+    south_north: [f64; 2],
+    west_east: [f64; 2],
+}
+impl LatLonBox {
+    pub const WORLD: Self = Self::new([-90.0, 90.0], [-180.0, 180.0]);
+
+    pub const fn new(south_north: [f64; 2], west_east: [f64; 2]) -> Self {
+        Self {
+            south_north,
+            west_east,
+        }
+    }
+
+    /// About how far (km) `(lat, lon)` is from the box, zero inside it: the distance to the box's
+    /// point at the closest latitude and longitude. Good for putting boxes in order.
+    pub fn distance_km(&self, lat: f64, lon: f64) -> f64 {
+        let ([south, north], [west, east]) = (self.south_north, self.west_east);
+        // How far east of the western edge, once round the globe at most.
+        let past_west = (lon - west).rem_euclid(360.0);
+        let past_east = past_west - (east - west);
+        let closest = if past_east <= 0.0 {
+            lon
+        } else if past_east < 360.0 - past_west {
+            east
+        } else {
+            west
+        };
+        let from = latlon_to_geo(lat, lon).0;
+        let to = latlon_to_geo(lat.clamp(south, north), closest).0;
+        from.angle_between(to) * EARTH_RADIUS_KM
+    }
+}
+
 /// Unit direction for a latitude and longitude in degrees.
 pub fn latlon_to_geo(lat_deg: f64, lon_deg: f64) -> GeoDir {
     let (lat, lon) = (lat_deg.to_radians(), lon_deg.to_radians());
@@ -86,6 +122,21 @@ mod tests {
         assert!((geo_to_render(latlon_to_geo(90.0, 0.0)).0 - DVec3::Y).length() < 1e-12); // north is +Y
         let (lat, lon) = geo_to_latlon(latlon_to_geo(-33.9, 151.2));
         assert!((lat + 33.9).abs() < 1e-9 && (lon - 151.2).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_box_is_measured_from_its_closest_side_and_over_the_date_line() {
+        let near = |a: f64, b: f64| (a - b).abs() < 1.0;
+        let fiji = LatLonBox::new([-19.0, -16.0], [177.0, 179.0]);
+        assert_eq!(fiji.distance_km(-17.0, 178.0), 0.0);
+        let degree = EARTH_RADIUS_KM.to_radians();
+        assert!(near(fiji.distance_km(-14.0, 178.0), 2.0 * degree));
+        let at_17 = degree * 17f64.to_radians().cos();
+        // Two degrees over the date line, and two degrees west.
+        assert!(near(fiji.distance_km(-17.0, -179.0), 2.0 * at_17));
+        assert!(near(fiji.distance_km(-17.0, 175.0), 2.0 * at_17));
+        assert_eq!(LatLonBox::WORLD.distance_km(51.5, -0.1), 0.0);
+        assert_eq!(LatLonBox::WORLD.distance_km(-90.0, 180.0), 0.0);
     }
 
     #[test]

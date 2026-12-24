@@ -17,7 +17,10 @@ use std::{
     collections::HashMap,
     io::{self, Read},
     path::{Path, PathBuf},
-    sync::{LazyLock, OnceLock},
+    sync::{
+        Arc, LazyLock, OnceLock,
+        atomic::{AtomicUsize, Ordering},
+    },
     time::Duration,
 };
 use timefly_core::sha256::sha256_hex;
@@ -25,6 +28,9 @@ use timefly_core::sha256::sha256_hex;
 pub(crate) const PAGES: &str = "https://tf.adsouza.net/assets/";
 pub(crate) const DATA_REVISION: Option<&str> = option_env!("TIMEFLY_DATA_REVISION");
 type Index = HashMap<PathBuf, FileEntry>;
+
+mod ahead;
+
 static OHM_PACKS: LazyLock<Index> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../../../data/historical/packs.json"))
         .expect("compiled OpenHistoricalMap pins")
@@ -89,17 +95,44 @@ pub(crate) fn offline() -> bool {
 }
 
 pub(super) fn register(app: &mut App) {
+    let cache = directories::BaseDirs::new().map(|d| d.cache_dir().join("time-fly/tiles"));
+    let wanted_now = InUse::default();
+    if let Some(cache) = cache.clone().filter(|_| !offline()) {
+        ahead::start(app, cache, wanted_now.clone());
+    }
     app.register_asset_source(
         AssetSourceId::Default,
-        AssetSourceBuilder::platform_default("assets", None).with_reader(|| {
-            let cache = directories::BaseDirs::new().map(|d| d.cache_dir().join("time-fly/tiles"));
-            Box::new(TileReader::new(
-                FileAssetReader::new("assets"),
-                cache,
-                !offline(),
-            ))
+        AssetSourceBuilder::platform_default("assets", None).with_reader(move || {
+            Box::new(TileReader {
+                wanted_now: wanted_now.clone(),
+                ..TileReader::new(FileAssetReader::new("assets"), cache.clone(), !offline())
+            })
         }),
     );
+}
+
+/// How many downloads the game is waiting for, so that the ones [`ahead`] of need stand aside.
+#[derive(Clone, Default)]
+struct InUse(Arc<AtomicUsize>);
+
+impl InUse {
+    fn hold(&self) -> Held {
+        self.0.fetch_add(1, Ordering::Relaxed);
+        Held(self.clone())
+    }
+
+    fn any(&self) -> bool {
+        self.0.load(Ordering::Relaxed) > 0
+    }
+}
+
+/// One download the game waits for. An asset dropped mid-load lets go of it too.
+struct Held(InUse);
+
+impl Drop for Held {
+    fn drop(&mut self) {
+        self.0.0.fetch_sub(1, Ordering::Relaxed);
+    }
 }
 
 struct TileReader {
@@ -109,6 +142,7 @@ struct TileReader {
     cache: Option<PathBuf>,
     agent: Option<ureq::Agent>,
     slots: async_lock::Semaphore,
+    wanted_now: InUse,
 }
 
 impl TileReader {
@@ -121,6 +155,7 @@ impl TileReader {
             cache,
             agent: online.then(https_agent),
             slots: async_lock::Semaphore::new(6),
+            wanted_now: InUse::default(),
         }
     }
 
@@ -171,6 +206,7 @@ impl TileReader {
         if let Some(bytes) = held {
             return Ok(bytes);
         }
+        let _held = agent.is_some().then(|| self.wanted_now.hold());
         let _slot = self.slots.acquire().await;
         // Never occupy a Bevy I/O thread waiting on a blocking HTTPS request.
         blocking::unblock(move || {

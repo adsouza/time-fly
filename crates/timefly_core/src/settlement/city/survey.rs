@@ -3,6 +3,7 @@
 use super::replanned::TODAYS_STREETS_FROM_CE;
 use crate::cell_map::CellMap;
 use crate::deep_time::YearCe;
+use crate::geo::LatLonBox;
 use crate::lookup::examined;
 
 use crate::settlement::layout::OrientedRect;
@@ -40,12 +41,26 @@ pub fn nearby_pier_frames(lat: f64, lon: f64, dy: f64, year: YearCe) -> Vec<usiz
     frames_in(&PIERS, lat, lon, dy, year)
 }
 
+static HISTORICAL_ROADS: std::sync::LazyLock<FrameIndex> = std::sync::LazyLock::new(|| {
+    serde_json::from_str(crate::packed::packed_text!("roads/historical/index.json"))
+        .expect("dated roads index")
+});
+
 pub fn nearby_road_frames(lat: f64, lon: f64, dy: f64, year: YearCe) -> Vec<usize> {
-    static ROADS: std::sync::LazyLock<FrameIndex> = std::sync::LazyLock::new(|| {
-        serde_json::from_str(crate::packed::packed_text!("roads/historical/index.json"))
-            .expect("dated roads index")
-    });
-    frames_in(&ROADS, lat, lon, dy, year)
+    frames_in(&HISTORICAL_ROADS, lat, lon, dy, year)
+}
+
+/// What each OpenHistoricalMap road pack spans, by its number.
+pub fn historical_road_boxes() -> impl Iterator<Item = LatLonBox> {
+    HISTORICAL_ROADS
+        .bounds
+        .iter()
+        .map(|&[west, south, east, north, ..]| {
+            LatLonBox::new(
+                [south, north].map(|e7| e7 * 1e-7),
+                [west, east].map(|e7| e7 * 1e-7),
+            )
+        })
 }
 
 /// Dated OSM data fills gaps in the historical surveys. At Present the
