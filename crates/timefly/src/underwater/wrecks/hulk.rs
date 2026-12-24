@@ -309,6 +309,19 @@ impl Hulk {
         self.put(stuff, &b);
     }
 
+    /// The triangles of the parts that the nymph can't swim through.
+    pub fn solid_parts(&self) -> &[[Vec3; 3]] {
+        &self.solid
+    }
+
+    /// The lowest and the highest corner of the box round every part.
+    pub fn span(&self) -> [Vec3; 2] {
+        self.points()
+            .fold([Vec3::INFINITY, Vec3::NEG_INFINITY], |[lo, hi], p| {
+                [lo.min(p), hi.max(p)]
+            })
+    }
+
     /// Adds a part too slight to be in the way.
     pub fn slight(&mut self, stuff: Stuff, build: impl FnOnce(&mut Builder)) {
         let mut b = Builder::default();
@@ -840,8 +853,13 @@ pub fn disc(b: &mut Builder, at: Vec3, out: Vec3, radius: f32) {
 }
 
 /// A shape turned on the wheel about `foot`, leaning as `lay` says: radii and heights from the foot
-/// up, `sides` round.
+/// up, `sides` round. It starts and ends on its axis, so that no hole is left in it.
 pub fn turned(b: &mut Builder, foot: Vec3, lay: Quat, profile: &[[f32; 2]], sides: usize) {
+    debug_assert!(
+        [profile.first(), profile.last()]
+            .iter()
+            .all(|p| p.is_some_and(|p| p[0] == 0.0))
+    );
     let rows = profile.len() - 1;
     b.sheet(rows, sides, |round, along| {
         let [r, y] = profile[(along * rows as f32).round() as usize];

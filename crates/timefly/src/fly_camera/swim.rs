@@ -131,6 +131,20 @@ fn put_in_water(
     })
 }
 
+/// The dive of a fly put at `p`: a view shared from under the water, or a flight left there, opens
+/// in it. None in the air.
+fn put_under(waters: &Waters, p: DVec3) -> Option<DiveState> {
+    let column = waters.column(p.xz()).filter(|c| c.divable())?;
+    // A mine or a cave may run on under the bed.
+    (column.bed_m..=column.ceiling_m())
+        .contains(&p.y)
+        .then(|| DiveState {
+            dive: Dive::Under { held_s: 0.0 },
+            water: Some(WaterHere::new(column, waters.kind(p.xz()), p.y)),
+            ..DiveState::default()
+        })
+}
+
 /// A frame of the nymph's journey to another year: it waits behind the froth, and is put into its
 /// water once the region there is drawn (`arrived`). Without any it is left in the air, where
 /// navigation put it.
@@ -168,14 +182,19 @@ pub(super) fn step_dive(
         return;
     }
     let flying = phase.is_none_or(|p| p.is_flying());
-    let Some(region) = world.region.as_ref().filter(|_| flying && !moved) else {
-        // Put somewhere else, or no region to be in the water of: back in the air.
+    let Some(region) = world.region.as_ref().filter(|_| flying) else {
+        // No region to be in the water of: back in the air.
         state.set_if_neq(DiveState::default());
         return;
     };
     let p = fly.pos_m;
     let waters = Waters::new(&region.grid, world.floes.as_deref(), p.xz())
         .with_canals(world.canals.as_deref());
+    if moved {
+        *drift = Drift::default();
+        state.set_if_neq(put_under(&waters, p).unwrap_or_default());
+        return;
+    }
     let mut here = waters.column(p.xz());
     // The new region's ice is only known now that it is drawn.
     let mut frozen = false;
