@@ -70,7 +70,7 @@ RUN=(
   "timefly_worldgen real_bake_region gallipoli_beach_crosses_sea_level_between_texel_centres"
   "timefly_worldgen real_bake_region sibling_streams_do_not_run_side_by_side"
   "timefly_worldgen real_bake_region the_sea_of_galilee_drains_down_the_jordan"
-  "timefly_worldgen real_bake_region qinghai_lakes_water_and_shoals_hold_no_fields"
+  "timefly_worldgen real_bake_region qinghai_lake_ends_at_its_shore_and_holds_no_fields"
   "timefly_worldgen real_bake_region rivers_meet_their_reservoir_and_estuary_as_one_water"
   "timefly_worldgen real_bake_region a_river_with_mapped_banks_is_drawn_once"
   "timefly_worldgen real_bake_region a_dams_river_runs_through_its_canyon_and_on"

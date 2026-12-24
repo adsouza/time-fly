@@ -70,6 +70,7 @@ bundle check without `--remote-osm`.
 | Forests and their kind of trees (region vegetation, 1991 and Present; kinds through the Holocene) | ESA Climate Change Initiative Land Cover plant functional type maps v2.0.81, 1992 and 2020 (300 m; Harper et al. 2023, doi:10.5285/26a0f46c95ee4c29b5c650b129aab788) from the [CEDA Archive](https://catalogue.ceda.ac.uk/uuid/313854aedcb04a5eb56f711401a87396); see [Forests](#forests) | Free for educational and scientific use with the credit "© ESA Climate Change Initiative - Land Cover led by UCLouvain (2017)" (`vegetation/forests.bin`) | [Forest bake](../tools/bakers/bake_forests.py), fetched by the web build |
 | Tree heights (region vegetation, Holocene) | Meta and World Resources Institute global 1 m canopy height map (Tolan et al. 2024, doi:10.1016/j.rse.2023.113888; imagery mostly 2018–2020), 10° aggregate tiles' `p95` layer from [AWS open data](https://registry.opendata.aws/dataforgood-fb-forests/); see [Tree heights](#tree-heights) | CC BY 4.0, © Meta and World Resources Institute (`vegetation/tree_heights.bin`) | [Tree height bake](../tools/bakers/bake_tree_heights.py), fetched by the web build |
 | Lake island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0, cut at the lake's level with [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA); Toronto's dates cited per piece; see [Lake shores](#lake-shores) | ODbL 1.0, separate database (`hydrology/lake_shores.bin`, `hydrology/lake_shores.json`) | [Lake shore bake](../tools/bakers/bake_lake_shores.py) |
+| Lake outlines (every lake on the lake map) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; Natural Earth 1:10m lakes 5.0.0 (public domain) where OpenStreetMap lacks a lake; see [Lake outlines](#lake-outlines) | ODbL 1.0, separate database (`hydrology/lake_outlines.bin`) | [Lake outline bake](../tools/bakers/bake_lake_outlines.py) |
 | Made land (old harbour shores, Zuiderzee polders, Amsterdam's IJ and lakes, New Orleans' lakefront and canals) | Street lines, boundaries and water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) transportation, divisions and base themes, release 2026-11-18.0, dated from the sources each piece names; see [Made land](#made-land) | ODbL 1.0, separate database (`hydrology/made_land.json`) | [Made land trace](../tools/bakers/trace_made_land.py), [polders](../tools/bakers/trace_polders.py), [islands](../tools/bakers/trace_islands.py), [canals](../tools/bakers/trace_canals.py), [districts](../tools/bakers/trace_districts.py), [Amsterdam](../tools/bakers/trace_amsterdam.py), [New Orleans](../tools/bakers/trace_new_orleans.py) |
 | Gorges cut at dams (Black Canyon at the Hoover Dam; the reservoir table's canyon dams) | Water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; Copernicus GLO-30 and GLO-90 DEMs; Bureau of Reclamation river levels; Global Dam Watch v1.0; see [Gorges at dams](#gorges-at-dams) | ODbL 1.0, separate database (`hydrology/gorges.json`); GLO-30/GLO-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the EU and ESA; Global Dam Watch CC BY 4.0 | Hand-run survey (Black Canyon), [dam gorges](../tools/bakers/bake_dam_gorges.py) |
 | Simple dam walls (the reservoir table's canyon dams) | Global Dam Watch v1.0 (dam names, barrier points, lengths); Copernicus GLO-90 DEM (the wall's line, the gorge's floor); GRanD v1.3 fill years; see [Gorges at dams](#gorges-at-dams) | CC BY 4.0; GLO-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the EU and ESA (`landmarks/dam_walls.json`) | [Dam gorges](../tools/bakers/bake_dam_gorges.py) |
@@ -916,6 +917,36 @@ uv run --script tools/bakers/bake_lake_shores.py data/hydrology/lake_shores.json
 The 75,146-byte output had SHA-256
 `1af53ac278ff6d5bfc8e53b7f361aeda5471a23ab7a05460afcf79b78bfa26c3` (2026-12-24; Lake Ohrid's box joined the two
 of 2026-12-11).
+
+## Lake outlines
+
+The [lake outline database](hydrology/lake_outlines.bin) is distributed under [ODbL
+1.0](https://opendatacommons.org/licenses/odbl/1-0/), separately from the game. The hydrology holds
+each lake of the [lake map](#present-day-lake-map-natural-earth) as nodes 10 km apart, which say
+whether the lake is there and how high it stands but not where its shore runs. Each of the map's
+1,093 lakes has a box holding the shore of [OpenStreetMap
+contributors](https://www.openstreetmap.org/copyright), read from the [Overture
+Maps](https://overturemaps.org) base theme (release 2026-11-18.0): the lake, reservoir and plain
+water areas that lie at least half on Natural Earth's outline of the lake, or that cover at least a
+tenth of it. For 105 lakes (unmapped ones in northern Canada, and salt lakes whose water comes and
+goes) OpenStreetMap's areas cover under 30% of Natural Earth's outline or have under half its area,
+and the box holds Natural Earth's outline. Lakes at one level share their water where their boxes
+overlap.
+
+Each box reaches 22 km past its lake and stores the signed distance to the shore (positive on
+land, in 8 m steps, clamped to ±1,016 m) on a grid 15 arcseconds apart, zstd-compressed, in the
+harbour shores' layout under the magic `TFO1`. The game applies an outline to a lake standing
+within 5 m of the map's level, moved by the era's shift, so an ice age's larger lake keeps its own
+shape. The [lake shore](#lake-shores) boxes are finer and win inside their bounds. The file is kept
+in Time Fly Data ([world tables](tables/README.md)). Run from the repository root, after
+`timefly-fetch`; the fetch reads about 9 GB in two minutes and the bake takes two more:
+
+```sh
+uv run --script tools/bakers/bake_lake_outlines.py data/raw/naturalearth/ne_10m_lakes.zip data/hydrology/lake_outlines.bin [CACHE_DIR]
+```
+
+The 3,860,907-byte output had SHA-256
+`467b3f15c6f62d661bc872ff037828bc0999aac6aead5a04b034af52700ab0d7` (2026-12-24).
 
 ## Made land
 
