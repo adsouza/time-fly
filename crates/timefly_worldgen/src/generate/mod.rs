@@ -2106,17 +2106,30 @@ impl<F: CoarseField> Sampler<'_, F> {
     ) -> f64 {
         let level = |l: u16| self.lake_level(hydro, l);
         let mut h1 = water::lake_bed_m(at.h0, carved.lake.as_ref());
+        // The lake whose cells, spread or dam hold the texel.
+        let mut own = carved.lake;
         // Past a lake's reach its water spreads over lower ground, and is dammed where the
         // spread ends: ground above its level there, and no water.
         if carved.lake.is_none() && !harbour_lakes {
             match water::lake_spread(hydro, at.dir, h1, at.texel_m, level) {
                 water::Spread::Dry => {}
-                water::Spread::Lake(tap) => carved.lake = Some(tap),
-                water::Spread::Dam(tap) => h1 = water::dam_m(h1, &tap),
+                water::Spread::Lake(tap) => {
+                    carved.lake = Some(tap);
+                    own = Some(tap);
+                }
+                water::Spread::Dam(tap) => {
+                    h1 = water::dam_m(h1, &tap);
+                    own = Some(tap);
+                }
             }
         }
         if !hydro.data_lakes {
             return h1;
+        }
+        // A mapped lake's own shoreline in place of its cells' squares.
+        if !harbour_lakes && let Some(o) = self.outlined_lake(at, hydro, own) {
+            h1 = o.ground_m;
+            carved.lake = o.lake;
         }
         // Historical drained lakes (e.g. the Basin of Mexico lake system prior to the Desagüe).
         if let Some(h) = water::historical_lake_ground(at.dir, h1, at.year, &mut carved.lake) {
@@ -2136,6 +2149,35 @@ impl<F: CoarseField> Sampler<'_, F> {
             Some(tap) => water::reservoir_shore_m(at.dir, at.h0, h1, &tap, at.year),
             None => h1,
         }
+    }
+
+    /// The texel by the mapped lakes' shorelines ([`water::outlined_lake`]). On land in one of
+    /// the shore boxes surveyed by hand the lake (`own`) stays, for the box to raise its land.
+    fn outlined_lake(
+        &self,
+        at: &TexelAt,
+        hydro: &EraHydrology,
+        own: Option<LakeTap>,
+    ) -> Option<water::Outlined> {
+        let mut o = water::outlined_lake(
+            hydro,
+            at.dir,
+            at.h0,
+            own,
+            |l| self.lake_level(hydro, l),
+            || {
+                self.field
+                    .coast_shift_m(at.dir, self.sea_level_anomaly_m)
+                    .unwrap_or(0.0)
+            },
+        )?;
+        if o.lake.is_none()
+            && let Some(tap) = own
+        {
+            let (lat, lon) = geo_to_latlon(render_to_geo(at.dir));
+            o.lake = water::fine_shore_m(lat, lon, tap.level_m, at.year).map(|_| tap);
+        }
+        Some(o)
     }
 
     /// The river's carve into `h1`, and its hit.

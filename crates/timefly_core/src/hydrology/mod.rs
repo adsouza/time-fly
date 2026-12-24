@@ -21,6 +21,7 @@ pub mod globe_water;
 pub mod gorges;
 mod graph;
 pub mod historical_lakes;
+pub mod lake_outlines;
 pub mod lakemap;
 mod lakes;
 mod lattice;

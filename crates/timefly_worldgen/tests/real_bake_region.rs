@@ -6221,10 +6221,10 @@ fn new_orleans_draws_its_lakes_and_keeps_the_mississippi() {
 /// The owner's Qinghai Lake shot (2026-12-15, 37.10°N 100.37°E, Present): fields were drawn on
 /// shoals a metre out of the lake beside the fly, and the lake's own texels held HYDE's cropland.
 /// The region as the game builds it today: no texel under drawn water holds cropland or pasture,
-/// nor the shoals, and the shore is still farmed.
+/// the shore is still farmed, and there are no shoals: the lake ends at its mapped shore.
 #[test]
 #[ignore = "reads the real bake"]
-fn qinghai_lakes_water_and_shoals_hold_no_fields() {
+fn qinghai_lake_ends_at_its_shore_and_holds_no_fields() {
     use timefly_core::landuse::LandUseSteps;
     use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
     use timefly_worldgen::generate::landuse::ecology_and_landuse_pass;
@@ -6298,15 +6298,31 @@ fn qinghai_lakes_water_and_shoals_hold_no_fields() {
             shore += 1;
         }
     }
-    // The shoals ahead of the fly (local −76.2 km, −41.1 km), 0.4–1.4 m out of the lake.
-    for (r, c) in [(371, 253), (372, 253), (370, 252), (369, 251), (369, 252)] {
-        let i = r * n + c;
-        assert!(
-            f.water_level_m()[i] <= f.elevation_m()[i],
-            "({r}, {c}) is land"
+    // The lake's water is its real shore's (Tony, 2026-12-24, 37.134°N 100.347°E: ponds, shoals
+    // and right-angled teeth of water on the flat shore, from the lake's 10 km cells).
+    let mut shaped = 0;
+    for i in 0..n * n {
+        let (x, z) = f.local_of((i / n) as u32, (i % n) as u32);
+        let (lat, lon) = timefly_core::geo::geo_to_latlon(timefly_core::geo::render_to_geo(
+            frame.local_to_dir(x, z),
+        ));
+        let Some(shore) = timefly_core::hydrology::lake_outlines::near(lat, lon)
+            .find(|s| s.level_m == 3194.0 && s.distance_m.abs() < 900.0)
+        else {
+            continue;
+        };
+        if f.is_river(i) || shore.distance_m.abs() < 10.0 {
+            continue;
+        }
+        shaped += 1;
+        assert_eq!(
+            f.water_level_m()[i] > f.elevation_m()[i],
+            shore.distance_m < 0.0,
+            "({lat:.4}, {lon:.4}), {:.0} m from the shore",
+            shore.distance_m
         );
-        assert!(!farmed(i), "shoal ({r}, {c}): {:?}", f.landuse()[i]);
     }
+    assert!(shaped > 5_000, "{shaped} texels along the shore");
     println!("{lake} texels under water, {shore} farmed on land");
     assert!(lake > 10_000 && shore > 100_000, "{lake} {shore}");
 }

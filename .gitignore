@@ -43,6 +43,7 @@ crates/timefly/assets/tables/
 /data/hydrology/coast_mask.bin
 /data/hydrology/harbours.bin
 /data/hydrology/islands.bin
+/data/hydrology/lake_outlines.bin
 /data/hydrology/ohm/waterways.bin
 /data/hydrology/rivers_hybrid.json
 /data/landuse/ohm/polygons.bin

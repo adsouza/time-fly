@@ -2,7 +2,7 @@
 
 The game loads the tables in [`fetched_tables.txt`](../fetched_tables.txt) before play. The large ones that a script bakes are kept in [Time Fly Data](https://github.com/adsouza/time-fly-data/tree/main/tables), because Git stores a whole new copy of such a file at every bake. The small, hand-edited ones and those compiled into the game stay in this repository.
 
-- [`packs.json`](packs.json) pins the size and SHA-256 of 20 tables (108 MB). Each is at the same path under `data/` here and under `tables/` there.
+- [`packs.json`](packs.json) pins the size and SHA-256 of 21 tables (112 MB). Each is at the same path under `data/` here and under `tables/` there.
 - [`records.json`](records.json) pins 14 source records (70 MB): the ledgers and tile lists that the bakes write beside their tables. The bake tests and the full packages read them. `source` is each one's path in the data repository.
 - [`revision.txt`](revision.txt) is the data repository's commit for both.
 
