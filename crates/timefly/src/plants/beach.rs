@@ -1,5 +1,5 @@
-//! Small details on the lower foreshore, visible only within eight metres: shells and crabs on
-//! sand, patches of pebbles on shingle.
+//! Small details on the lower foreshore, visible only within eight metres: shells on sand,
+//! patches of pebbles on shingle. The crabs walk ([`crate::underwater`]).
 use crate::render_origin::{RenderOrigin, RenderOriginSystems};
 use crate::scene::PlantView;
 use crate::scene::{TERRAIN_LAYER, shade_floor_emissive};
@@ -11,7 +11,6 @@ use bevy::{
 };
 use std::sync::{Arc, Weak};
 use timefly_core::{
-    deep_time::YearsBp,
     region::grid::RegionGrid,
     terrain::{blended_water, drawn_ground_m},
     vegetation::place::{beach_sand, beach_shingle},
@@ -25,9 +24,9 @@ pub(super) fn install(app: &mut App) {
             .before(TransformSystems::Propagate),
     );
 }
-/// The kinds of detail: a pale shell, a pink one, a crab and a patch of pebbles.
-const KINDS: usize = 4;
-const PEBBLES: usize = 3;
+/// The kinds of detail: a pale shell, a pink one and a patch of pebbles.
+const KINDS: usize = 3;
+const PEBBLES: usize = 2;
 /// The pebbles in a patch, and its half-width (m): a little over half a cell, so patches meet.
 const PEBBLE_COUNT: i32 = 110;
 const PEBBLE_REACH_M: f32 = 1.7;
@@ -89,49 +88,6 @@ fn setup(
         }
         add(kind, b, color);
     }
-    let mut crab = Builder::default();
-    let mut eyes = Builder::default();
-    oval(&mut crab, Vec3::Y * 0.05, Vec3::new(0.085, 0.039, 0.064));
-    for s in [-1., 1.] {
-        let p = |x: f32, y, z| Vec3::new(s * x, y, z);
-        for i in 0..4 {
-            let z = i as f32 * 0.029 - 0.052;
-            let knee = p(0.118, 0.059, z * 1.6);
-            taper(&mut crab, p(0.056, 0.045, z), knee, 0.012, 0.009);
-            taper(&mut crab, knee, p(0.156, 0., z * 2.1), 0.009, 0.003);
-        }
-        taper(
-            &mut crab,
-            p(0.05, 0.04, 0.035),
-            p(0.104, 0.07, 0.09),
-            0.013,
-            0.018,
-        );
-        oval(
-            &mut crab,
-            p(0.104, 0.07, 0.09),
-            Vec3::new(0.031, 0.025, 0.029),
-        );
-        for d in [-1., 1.] {
-            taper(
-                &mut crab,
-                p(0.104 + d * 0.016, 0.07, 0.101),
-                p(0.085 + d * 0.009, 0.085, 0.147),
-                0.013,
-                0.003,
-            );
-        }
-        taper(
-            &mut crab,
-            p(0.03, 0.065, 0.039),
-            p(0.035, 0.095, 0.05),
-            0.008,
-            0.006,
-        );
-        oval(&mut eyes, p(0.035, 0.095, 0.05), Vec3::splat(0.011));
-    }
-    add(2, crab, Color::srgb_u8(189, 76, 42));
-    add(2, eyes, Color::srgb_u8(28, 20, 16));
     for (tone, color) in [
         Color::srgb_u8(146, 139, 128),
         Color::srgb_u8(104, 104, 106),
@@ -185,18 +141,18 @@ impl Patch {
         self.items = if age.0 > 500e6 {
             Default::default()
         } else {
-            items_round(v, cell, age)
+            items_round(v, cell)
         };
     }
 }
 
 /// The details of the cells round `cell`: three whole cells beyond it cover the entire fade
 /// radius.
-fn items_round(v: &PlantView, cell: IVec2, age: YearsBp) -> [Vec<Item>; KINDS] {
+fn items_round(v: &PlantView, cell: IVec2) -> [Vec<Item>; KINDS] {
     let mut items: [Vec<Item>; KINDS] = Default::default();
     for dz in -3..=3 {
         for dx in -3..=3 {
-            if let Some((kind, item)) = item_in(v, cell + IVec2::new(dx, dz), age) {
+            if let Some((kind, item)) = item_in(v, cell + IVec2::new(dx, dz)) {
                 items[kind].push(item);
             }
         }
@@ -206,7 +162,7 @@ fn items_round(v: &PlantView, cell: IVec2, age: YearsBp) -> [Vec<Item>; KINDS] {
 
 /// The detail in cell `c` (its kind and placing), if one lies on dry, level sand or on shingle
 /// there.
-fn item_in(v: &PlantView, c: IVec2, age: YearsBp) -> Option<(usize, Item)> {
+fn item_in(v: &PlantView, c: IVec2) -> Option<(usize, Item)> {
     let mut random = cell_random(c);
     let x = (f64::from(c.x) + random()) * 3.;
     let z = (f64::from(c.y) + random()) * 3.;
@@ -232,7 +188,7 @@ fn item_in(v: &PlantView, c: IVec2, age: YearsBp) -> Option<(usize, Item)> {
         return None;
     }
     let roll = random();
-    let kind = if shingle { PEBBLES } else { kind_of(roll, age) };
+    let kind = if shingle { PEBBLES } else { kind_of(roll) };
     let rot = Quat::from_rotation_arc(Vec3::Y, normal)
         * Quat::from_rotation_y(random() as f32 * std::f32::consts::TAU);
     let size = 0.65 + random() as f32 * 0.55;
@@ -251,16 +207,9 @@ fn cell_random(c: IVec2) -> impl FnMut() -> f64 {
     }
 }
 
-/// The detail a `roll` (0..1) gives: a crab (2) from the Cretaceous on, else a pale or a pink
-/// shell (0, 1).
-fn kind_of(roll: f64, age: YearsBp) -> usize {
-    if roll < 0.14 && age.0 <= 150e6 {
-        2
-    } else if roll < 0.46 {
-        1
-    } else {
-        0
-    }
+/// The detail a `roll` (0..1) gives: a pale or a pink shell (0, 1).
+fn kind_of(roll: f64) -> usize {
+    usize::from(roll < 0.46)
 }
 
 fn draw(
@@ -311,9 +260,8 @@ mod tests {
             counts[piece.kind] += 1;
             assert_eq!(*vis, Visibility::Hidden);
         }
-        // Two shells and a crab, whose eyes are a second piece of its kind; the pebbles' three
-        // tones.
-        assert_eq!(counts, [49, 49, 98, 147]);
+        // Two shells, and the pebbles' three tones.
+        assert_eq!(counts, [49, 49, 147]);
     }
 
     #[test]
@@ -323,14 +271,6 @@ mod tests {
             assert!(p.x.abs() < PEBBLE_REACH_M + 0.14 && p.z.abs() < PEBBLE_REACH_M + 0.14);
             assert!((-0.05..0.16).contains(&p.y), "{p}");
         }
-    }
-
-    #[test]
-    fn crabs_scuttle_only_from_the_cretaceous_on() {
-        assert_eq!(kind_of(0.1, YearsBp(100e6)), 2);
-        assert_eq!(kind_of(0.1, YearsBp(200e6)), 1);
-        assert_eq!(kind_of(0.3, YearsBp(100e6)), 1);
-        assert_eq!(kind_of(0.5, YearsBp(100e6)), 0);
     }
 
     #[test]

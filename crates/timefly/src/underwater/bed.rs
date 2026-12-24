@@ -10,7 +10,9 @@ use bevy::light::NotShadowCaster;
 use bevy::math::{DVec2, DVec3, IVec2};
 use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
-use timefly_core::flight::bed::{BedStone, StoneSize, bed_ground, patch, stones, tiles_round};
+use timefly_core::flight::bed::{
+    BedGround, BedStone, StoneSize, bed_ground, patch, stones, tiles_round,
+};
 use timefly_core::flight::dive::{Water, downstream};
 use timefly_core::region::biome::BiomeClass;
 use timefly_core::region::grid::RegionSpec;
@@ -65,6 +67,26 @@ fn algae(waters: &Waters, p: DVec2) -> f32 {
     }
 }
 
+/// What the bed at `p` is made of.
+pub(super) fn ground_round(
+    waters: &Waters,
+    p: DVec2,
+    brisk: bool,
+    sky: Option<&RegionSky>,
+) -> BedGround {
+    bed_ground(waters.kind(p), brisk, sky.is_some_and(|s| cold(s.biome)))
+}
+
+/// The bed at `p`, made of `ground`.
+pub(super) fn bed_view(waters: &Waters, p: DVec2, ground: BedGround) -> BedView {
+    BedView {
+        ground,
+        algae: algae(waters, p),
+        ripples: downstream(p, |q| waters.river_level_m(q))
+            .map_or(STILL_RIPPLES, |way| way.to_angle() as f32),
+    }
+}
+
 /// Reads what the bed round the nymph is made of.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn read_bed(
@@ -84,9 +106,8 @@ pub(super) fn read_bed(
     };
     let p = DVec2::new(spot.pos_m.x, spot.pos_m.z);
     let waters = Waters::new(&region.grid, None, p).with_canals(canals.as_deref());
-    let water = waters.kind(p);
     let brisk = terrain.is_some_and(|t| t.brisk.at(&t.grid.inner, p.x, p.y));
-    let ground = bed_ground(water, brisk, sky.is_some_and(|s| cold(s.biome)));
+    let ground = ground_round(&waters, p, brisk, sky.as_deref());
     let next = match bed.0 {
         // The ripples keep the way they had when the nymph came down.
         Some(was) => {
@@ -97,12 +118,7 @@ pub(super) fn read_bed(
                 ripples: was.ripples,
             }
         }
-        None => BedView {
-            ground,
-            algae: algae(&waters, p),
-            ripples: downstream(p, |q| waters.river_level_m(q))
-                .map_or(STILL_RIPPLES, |way| way.to_angle() as f32),
-        },
+        None => bed_view(&waters, p, ground),
     };
     bed.set_if_neq(BedHere(Some(next)));
 }

@@ -20,9 +20,10 @@ use super::comb_jelly;
 use super::electric_eel;
 use super::firefly_squid;
 use super::growth::{HabitatHere, holds_on};
+use super::looked_into::LookedInto;
 use super::manta;
 use super::submerged::{SubmergedMaterial, clear_material, submerged_material};
-use crate::application::dive::{DiveState, Waters};
+use crate::application::dive::Waters;
 use crate::application::flight::FlyEye;
 use crate::application::view::{BedHere, Canals, DrawnRegion};
 use crate::render_origin::RenderOrigin;
@@ -44,6 +45,8 @@ const WEB_SHOAL: u32 = 16;
 pub struct HomeTile {
     tile: IVec2,
     spec: RegionSpec,
+    /// Only what shows from the air.
+    from_air: bool,
 }
 
 /// One animal of a shoal.
@@ -73,13 +76,18 @@ type Parts = (Handle<Mesh>, Vec<(Handle<Mesh>, Limb)>);
 #[derive(Default)]
 pub(super) struct Menagerie {
     models: HashMap<(Swimmer, usize), Parts>,
-    materials: HashMap<Swimmer, Handle<SubmergedMaterial>>,
+    pub(super) materials: HashMap<Swimmer, Handle<SubmergedMaterial>>,
     /// The haze a firefly squid lights round it.
     haze: Option<(Handle<Mesh>, Handle<SubmergedMaterial>)>,
 }
 
 impl Menagerie {
-    fn parts(&mut self, kind: Swimmer, coat: usize, meshes: &mut Assets<Mesh>) -> &Parts {
+    pub(super) fn parts(
+        &mut self,
+        kind: Swimmer,
+        coat: usize,
+        meshes: &mut Assets<Mesh>,
+    ) -> &Parts {
         self.models.entry((kind, coat)).or_insert_with(|| {
             let model = model(kind, coat);
             let limbs = model.limbs.into_iter();
@@ -102,7 +110,7 @@ fn squid_haze(
 
 /// The animals' material: their dark flanks catch more of the light the water scatters than the
 /// stones do, so they stand out from the murk. A fish's scales shimmer.
-fn coat_material(kind: Swimmer) -> SubmergedMaterial {
+pub(super) fn coat_material(kind: Swimmer) -> SubmergedMaterial {
     let mut material = match kind {
         Swimmer::CombJelly => clear_material(0.45),
         _ => submerged_material(0.45),
@@ -130,10 +138,9 @@ fn coat_material(kind: Swimmer) -> SubmergedMaterial {
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn stock(
     mut commands: Commands,
-    dive: Res<DiveState>,
+    looked: Res<LookedInto>,
     habitat: Res<HabitatHere>,
     bed: Res<BedHere>,
-    fly: FlyEye,
     region: Option<Res<DrawnRegion>>,
     canals: Option<Res<Canals>>,
     colonies: Option<Res<Colonies>>,
@@ -142,19 +149,19 @@ pub(super) fn stock(
     mut materials: ResMut<Assets<SubmergedMaterial>>,
     stocked: Query<(Entity, &HomeTile)>,
 ) {
-    let scene = dive.view().zip(habitat.0).zip(fly.spot()).zip(region);
-    let Some((((water, here), spot), region)) = scene else {
+    let scene = looked.0.zip(habitat.0).zip(region);
+    let Some(((looked, here), region)) = scene else {
         for (entity, _) in &stocked {
             commands.entity(entity).despawn();
         }
         return;
     };
-    let eye = DVec2::new(spot.pos_m.x, spot.pos_m.z);
+    let eye = looked.at;
     let spec = region.grid.spec;
-    let mut wanted: Vec<IVec2> = homes_round(eye, water.murk.sight_m);
+    let mut wanted: Vec<IVec2> = homes_round(eye, looked.water.murk.sight_m);
     for (entity, home) in &stocked {
         let kept = wanted.iter().position(|t| *t == home.tile);
-        match kept.filter(|_| home.spec == spec) {
+        match kept.filter(|_| home.spec == spec && home.from_air == looked.from_air) {
             Some(k) => {
                 wanted.swap_remove(k);
             }
@@ -170,7 +177,11 @@ pub(super) fn stock(
         let home = commands
             .spawn((
                 Name::new("Home of a shoal"),
-                HomeTile { tile, spec },
+                HomeTile {
+                    tile,
+                    spec,
+                    from_air: looked.from_air,
+                },
                 Transform::IDENTITY,
                 Visibility::default(),
             ))
@@ -179,7 +190,8 @@ pub(super) fn stock(
             let bed = bed.0.as_ref();
             bed.map_or_else(Vec::new, |bed| holds_on(&waters, &here, bed, &region, plot))
         };
-        for shoal in shoals(tile, &here, by_colony, |p| waters.living(p), plants) {
+        let water = |p| waters.living(p).filter(|c| looked.holds(c.depth_m()));
+        for shoal in shoals(tile, &here, by_colony, water, plants) {
             let count = if cfg!(target_arch = "wasm32") {
                 shoal.count.min(WEB_SHOAL)
             } else {

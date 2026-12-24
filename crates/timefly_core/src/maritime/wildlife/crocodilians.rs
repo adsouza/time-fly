@@ -2,6 +2,7 @@
 //! not reconstructions of the exact fossil range or the date of speciation.
 use super::*;
 use crate::maritime::drawn::{DrawnWater, drawn_water_at};
+use crate::shore_walk::{CROCODILIAN, drawn_spot, seek};
 use crate::terrain::blended_height_m;
 
 fn range(YearsBp(age): YearsBp, lat: f64, lon: f64) -> bool {
@@ -26,6 +27,8 @@ enum Habitat {
     Inland,
     Coastal,
     Both,
+    /// Fresh water, and the brackish water of bays and marsh creeks, off the open coast.
+    Marsh,
 }
 
 fn crocodile(YearsBp(age): YearsBp, lat: f64, lon: f64) -> Option<Habitat> {
@@ -88,6 +91,24 @@ fn sample(grid: &RegionGrid, p: DVec2) -> Option<(Site, f64)> {
     (0. ..=120.).contains(&h).then_some((site, h.into()))
 }
 
+/// Whether the shore at `p` faces no open sea: along most ways out from it there is land within
+/// [`FETCH_M`].
+fn sheltered(grid: &RegionGrid, p: DVec2) -> bool {
+    /// Waves raised over less water than this (m) leave a marsh be.
+    const FETCH_M: f64 = 5_000.;
+    const STEP_M: f64 = 250.;
+    const WAYS: u32 = 16;
+    /// A straight coast is open along eight of them.
+    const OPEN_MOST: usize = 5;
+    let wet = |q| drawn_water_at(grid, q) != DrawnWater::Dry;
+    let steps = (FETCH_M / STEP_M) as u32;
+    (0..WAYS)
+        .map(|k| DVec2::from_angle(std::f64::consts::TAU * f64::from(k) / f64::from(WAYS)))
+        .filter(|way| (1..=steps).all(|s| wet(p + *way * STEP_M * f64::from(s))))
+        .count()
+        <= OPEN_MOST
+}
+
 fn suitable(
     grid: &RegionGrid,
     p: DVec2,
@@ -102,6 +123,7 @@ fn suitable(
     if habitat == Habitat::Inland && salt(p) {
         return false;
     }
+    let brackish = |q: DVec2| !salt(q) || sheltered(grid, p);
     // Support the whole resting body. A shallow margin needs dry land nearby,
     // and a basking bank must be close to the level of the adjacent water.
     let dirs = [DVec2::X, DVec2::Y, -DVec2::X, -DVec2::Y];
@@ -117,6 +139,7 @@ fn suitable(
                             Habitat::Inland => !salt(q),
                             Habitat::Coastal => salt(p) || salt(q),
                             Habitat::Both => true,
+                            Habitat::Marsh => brackish(q),
                         }
                 })
             })
@@ -159,10 +182,17 @@ pub(super) fn scan(
         };
         let centre = DVec2::new(x, z);
         if keep(centre) && x.abs().max(z.abs()) + 26. < grid.inner.size_m / 2. {
-            let animal = if gator && suitable(grid, centre, Habitat::Inland, ocean) {
-                Animal::Alligator
-            } else if croc.is_some_and(|habitat| suitable(grid, centre, habitat, ocean)) {
+            // American alligators live in the brackish marshes too, but for the south of
+            // Florida's, which are the crocodile's.
+            let water = if lon < 0. {
+                Habitat::Marsh
+            } else {
+                Habitat::Inland
+            };
+            let animal = if croc.is_some_and(|habitat| suitable(grid, centre, habitat, ocean)) {
                 Animal::Crocodile
+            } else if gator && suitable(grid, centre, water, ocean) {
+                Animal::Alligator
             } else {
                 continue;
             };
@@ -176,11 +206,47 @@ pub(super) fn scan(
     }
 }
 
+/// How high (m) its middle is over the ground it lies on.
+const BELLY_M: f64 = 0.155;
+/// How much farther (m) it lifts itself to walk.
+const LIFTED_M: f64 = 0.05;
+
+/// The way between the bank and the water from `home` ([`Encounter::walk`]).
+pub(super) fn walk(
+    grid: &RegionGrid,
+    settings: &LodSettings,
+    home: DVec2,
+    clear: impl Fn(DVec2) -> bool,
+) -> Option<ShoreWalk> {
+    seek(home, &CROCODILIAN, |p| {
+        clear(p).then(|| drawn_spot(grid, settings, p))
+    })
+}
+
+/// Its pose on its walk ([`Encounter::walking_pose`]).
+pub(super) fn walking(e: Encounter, walk: &ShoreWalk, t: f64) -> Pose {
+    // It has been resting a while, each its own.
+    let w = walk.pose(t + 0.8 * CROCODILIAN.ashore_s * seed_unit(e.seed, 4));
+    let slope = -(w.up.x * w.heading.x + w.up.z * w.heading.y);
+    Pose {
+        position: w.at,
+        heading: w.heading,
+        surface: w.feet_m,
+        height: BELLY_M
+            + LIFTED_M * w.moving * (1. - w.afloat)
+            + 0.009 * w.afloat * (TAU * t / 6.).sin(),
+        pitch: slope.atan2(w.up.y),
+        spray: None,
+        foam: 0.,
+        walk: Some(w),
+    }
+}
+
 pub(super) fn place(grid: &RegionGrid, pose: &mut Pose) {
     if let Some((site, h)) = sample(grid, pose.position) {
         pose.surface = h;
         if site == Site::Bank {
-            pose.height = 0.155;
+            pose.height = BELLY_M;
         }
     }
 }

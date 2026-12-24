@@ -23,6 +23,7 @@ pub mod region;
 pub mod render_scale;
 pub mod settlement;
 pub mod sha256;
+pub mod shore_walk;
 pub mod spatial;
 pub mod surface;
 pub mod table_read;

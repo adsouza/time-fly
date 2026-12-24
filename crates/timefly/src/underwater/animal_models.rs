@@ -1002,7 +1002,7 @@ fn sea_turtle(long: f32) -> Model {
     Model { body, limbs }
 }
 
-/// A swimming crab: its last legs are paddles that whirl over its back.
+/// A shore crab on its eight legs, its claws before it.
 fn crab(coat: usize, long: f32) -> Model {
     let s = long;
     let [top, claw] = [
@@ -1053,23 +1053,12 @@ fn crab(coat: usize, long: f32) -> Model {
             let back = 0.14 - 0.11 * k as f32;
             let knee = Vec3::new(0.35 * back, 0.05, 0.20 * side) * s;
             let foot = Vec3::new(1.1 * back, -0.13, 0.42 * side) * s;
-            if k < 3 {
-                taper(&mut leg, Vec3::ZERO, knee, 0.026 * s, 0.022 * s);
-                taper(&mut leg, knee, foot, 0.022 * s, 0.006 * s);
-            } else {
-                // The paddle.
-                let hip = Vec3::new(-0.10, 0.06, 0.14 * side) * s;
-                taper(&mut leg, Vec3::ZERO, hip, 0.026 * s, 0.022 * s);
-                oval(
-                    &mut leg,
-                    hip + Vec3::new(-0.08, 0.02, 0.05 * side) * s,
-                    Vec3::new(0.10, 0.012, 0.055) * s,
-                );
-            }
+            taper(&mut leg, Vec3::ZERO, knee, 0.026 * s, 0.022 * s);
+            taper(&mut leg, knee, foot, 0.022 * s, 0.006 * s);
             let limb = Limb {
                 joint: Vec3::new(back, -0.03, (0.33 - 0.03 * k as f32) * side) * s,
-                axis: if k < 3 { Vec3::X * -side } else { Vec3::Y },
-                reach: if k < 3 { 0.20 } else { 0.75 },
+                axis: Vec3::X * -side,
+                reach: 0.20,
                 rest: 0.0,
                 lag: 1.4 * k as f32 + if side > 0.0 { 0.0 } else { PI },
             };
