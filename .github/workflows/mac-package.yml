@@ -199,9 +199,8 @@ jobs:
       - name: Install zsh, the Mac's shell
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends zsh
 
-      # A re-run is a new attempt and so a new version: a published one is never changed.
       - name: Publish, try the README's command, then make it the latest
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: packaging/macos/publish.sh dist "$GITHUB_SHA" "mac-$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
+        run: packaging/macos/publish.sh dist "$GITHUB_SHA"
