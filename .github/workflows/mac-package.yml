@@ -14,8 +14,6 @@ name: mac-package
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ci/mac-download]
 
 permissions:
   contents: read
@@ -34,6 +32,7 @@ env:
 
 jobs:
   binary:
+    if: github.ref == 'refs/heads/main'
     runs-on: macos-26
     timeout-minutes: 120
     env:
@@ -194,12 +193,10 @@ jobs:
           TIMEFLY_LOG_DIR="$RUNNER_TEMP/logs" unpacked/time-fly-mac/time-fly --diagnostics-probe=clean
 
       - name: Publish
-        if: github.ref == 'refs/heads/main'
         run: packaging/macos/publish.sh dist "$GITHUB_SHA"
 
       # The exact text players copy (the README's only zsh block), in an empty home folder.
       - name: Run the README's command
-        if: github.ref == 'refs/heads/main'
         run: |
           export HOME="$RUNNER_TEMP/home"
           mkdir "$HOME"
