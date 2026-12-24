@@ -470,7 +470,8 @@ so a place and an age always give the same answer on every region that covers it
   sea lane for an era. `routes` builds and validates a river route on the era's river graph,
   `lanes` coasts, sea lanes and lake loops on the era's water, `drawn` the part a region draws,
   `motion` a boat's place, bob, roll and sway at a clock, and `harbours` where a settlement at
-  water moors boats.
+  water moors boats. A submarine's draft is the depth of its keel with the periscope up, so its
+  lanes keep to water that hides it.
 
 ### Nature, works and landforms
 
@@ -910,7 +911,9 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   river the hull fits (`maritime::drawn::trace_all`) and on out through its estuary, offshore
   along the drawn coast, or round a lake, and boats travel it as a function of the clock, with a wake.
   Wooden hulls carry their planks along the sheer, and spars their grain (`ships::timber`).
-  Settlements at water moor the craft of the nearest route (`ships::harbour`). A date or region
+  Settlements at water moor the craft of the nearest route (`ships::harbour`). Submarines
+  (`ships::submarine`, one row of measures a type) show only their periscope, its foam and a dim
+  shape from the air, and their whole hull to the nymph under the water. A date or region
   change despawns every boat before the new world shows, and `world_consistency.rs` tests that
   settlements and boats always follow the grid on screen.
 - **Flight** (`fly_camera.rs`): the dragonfly's region flight and chase camera. Speed scales with

@@ -106,7 +106,7 @@ const BOOT_TOP: Vec3 = Vec3::new(0.022, 0.024, 0.028);
 const TARRED: Vec3 = Vec3::new(0.095, 0.060, 0.034);
 const OILED: Vec3 = Vec3::new(0.150, 0.095, 0.052);
 const YACHT: Vec3 = Vec3::new(0.030, 0.075, 0.140);
-const BRONZE: Vec3 = Vec3::new(0.36, 0.23, 0.085);
+pub(super) const BRONZE: Vec3 = Vec3::new(0.36, 0.23, 0.085);
 const ZINC: Vec3 = Vec3::new(0.17, 0.045, 0.032);
 
 /// The half-width (m) of the plain hull at height `y` of station `u`: its sides run straight from
@@ -281,7 +281,7 @@ impl Stern {
 }
 
 /// A propeller of `radius` about `x`: `blades` twisted blades on a hub.
-fn screw(radius: f32, blades: u32) -> Builder {
+pub(super) fn screw(radius: f32, blades: u32) -> Builder {
     let mut b = Builder::default();
     let hub = 0.17 * radius;
     b.prism(Vec3::X * -hub, Vec3::X * hub, hub);
@@ -362,7 +362,7 @@ fn fittings(h: &Hull, form: &HullForm, gear: &Gear, stern: &Stern) -> Part {
 }
 
 /// A cheap repeatable number in 0..1 for the course `(i, j)`.
-fn mottle(i: i32, j: i32) -> f32 {
+pub(super) fn mottle(i: i32, j: i32) -> f32 {
     let h = (i as u32).wrapping_mul(0x9E37_79B9) ^ (j as u32).wrapping_mul(0x85EB_CA6B);
     ((h ^ (h >> 15)).wrapping_mul(0xC2B2_AE35) >> 20) as f32 / 4096.0
 }
@@ -385,7 +385,7 @@ fn hull_colour(make: Make, draft: f32, p: Vec3) -> Vec3 {
 }
 
 /// `b` smoothly shaded, each corner painted by its place.
-fn painted(b: &Builder, colour: impl Fn(Vec3) -> Vec3) -> Mesh {
+pub(super) fn painted(b: &Builder, colour: impl Fn(Vec3) -> Vec3) -> Mesh {
     let mesh = b.smooth_mesh();
     let positions = mesh
         .attribute(Mesh::ATTRIBUTE_POSITION)

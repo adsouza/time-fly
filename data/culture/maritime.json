@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "about": "The vessel table (M5 plan D8, Tasks 13 and 19). Corridors reuse later waypoints and densities are estimates. Edo coastal traders use the junk model and Bengali boats use the river barge as visual approximations. Each type gives a vessel's hull, speed, look and the span it was in use; each vessel entry puts a type on one water (a river reach, a lake, a coast or a sea lane) for an era inside the type's span. Eras are years like \"2600 BCE\", \"1950 CE\" or \"present\", both ends included. Sizes the evidence doesn't give are calls, listed with their entry. Coasts and sea lanes are polylines of waypoints at sea; Task 20 validates the whole lane against the era's ocean and depth.",
+  "about": "The vessel table (M5 plan D8, Tasks 13 and 19). Corridors reuse later waypoints and densities are estimates. Edo coastal traders use the junk model and Bengali boats use the river barge as visual approximations. Each type gives a vessel's hull, speed, look and the span it was in use; each vessel entry puts a type on one water (a river reach, a lake, a coast or a sea lane) for an era inside the type's span. Eras are years like \"2600 BCE\", \"1950 CE\" or \"present\", both ends included. Sizes the evidence doesn't give are calls, listed with their entry. A submarine's draft is the depth of its keel with its periscope up. Coasts and sea lanes are polylines of waypoints at sea; Task 20 validates the whole lane against the era's ocean and depth.",
   "types": [
     {
       "id": "harappan-river-boat",
@@ -699,6 +699,473 @@
       ],
       "citations": [
         "Lunniss, R. The Origins of Manteño Sailing Craft and Trade on the Coast of Ecuador. See also https://orias.berkeley.edu/node/267"
+      ]
+    },
+    {
+      "id": "turtle",
+      "name": "Turtle, the first submarine used in war",
+      "era": [
+        "1775 CE",
+        "1776 CE"
+      ],
+      "hull": {
+        "length_m": 3.0,
+        "beam_m": 0.9,
+        "draft_m": 1.72
+      },
+      "speed_mps": 0.9,
+      "look": "A small upright shell of tarred oak bound with iron hoops, a brass lid with little windows just awash, hand-turned screws.",
+      "calls": [
+        "draft: 1.8 m tall, trimmed down until only the lid is out of the water; it had no periscope",
+        "speed: a slow patrol at periscope depth"
+      ],
+      "citations": [
+        "Wikipedia, Turtle (submersible). https://en.wikipedia.org/wiki/USS_Turtle",
+        "Naval History and Heritage Command, Turtle I. https://history.navy.mil/research/histories/ship-histories/danfs/t/turtle-i.html"
+      ]
+    },
+    {
+      "id": "holland-submarine",
+      "name": "Holland submarine",
+      "era": [
+        "1897 CE",
+        "1910 CE"
+      ],
+      "hull": {
+        "length_m": 19.46,
+        "beam_m": 3.15,
+        "draft_m": 3.55
+      },
+      "speed_mps": 2.5,
+      "look": "A stubby grey spindle with a small turret awash and one screw.",
+      "calls": [
+        "draft: trimmed down until only the turret is out of the water; it had no periscope",
+        "speed: a slow patrol at periscope depth"
+      ],
+      "citations": [
+        "Wikipedia, USS Holland (SS-1). https://en.wikipedia.org/wiki/USS_Holland_(SS-1)"
+      ]
+    },
+    {
+      "id": "gustave-zede-submarine",
+      "name": "Gustave Zédé electric submarine",
+      "era": [
+        "1893 CE",
+        "1908 CE"
+      ],
+      "hull": {
+        "length_m": 45.0,
+        "beam_m": 3.0,
+        "draft_m": 7.0
+      },
+      "speed_mps": 2.5,
+      "look": "A long thin bronze spindle with a small kiosk and an early periscope.",
+      "calls": [
+        "draft: the depth of the keel with the periscope up, about 3 m of water over the fin; the class's draft on the surface is less",
+        "speed: a slow patrol at periscope depth"
+      ],
+      "citations": [
+        "Wikipedia, French submarine Gustave Zédé (1893). https://en.wikipedia.org/wiki/French_submarine_Gustave_Z%C3%A9d%C3%A9_(1893)"
+      ]
+    },
+    {
+      "id": "fleet-submarine",
+      "name": "American fleet submarine",
+      "era": [
+        "1943 CE",
+        "present"
+      ],
+      "hull": {
+        "length_m": 95.0,
+        "beam_m": 8.3,
+        "draft_m": 15.3
+      },
+      "speed_mps": 2.8,
+      "look": "A long narrow hull with a flat casing and a rounded fin amidships, two screws.",
+      "calls": [
+        "draft: the depth of the keel with the periscope up, about 3 m of water over the fin; the class's draft on the surface is less",
+        "look: the streamlined fin of the boats rebuilt after the war",
+        "speed: a slow patrol at periscope depth"
+      ],
+      "citations": [
+        "Wikipedia, Balao-class submarine. https://en.wikipedia.org/wiki/Balao-class_submarine",
+        "Wikipedia, Hai Shih-class submarine. https://en.wikipedia.org/wiki/Hai_Shih-class_submarine"
+      ]
+    },
+    {
+      "id": "t-class-submarine",
+      "name": "British T-class submarine",
+      "era": [
+        "1938 CE",
+        "1977 CE"
+      ],
+      "hull": {
+        "length_m": 84.28,
+        "beam_m": 7.77,
+        "draft_m": 13.8
+      },
+      "speed_mps": 2.8,
+      "look": "A narrow hull with a casing and a tall fin amidships, two screws.",
+      "calls": [
+        "draft: the depth of the keel with the periscope up, about 3 m of water over the fin; the class's draft on the surface is less",
+        "speed: a slow patrol at periscope depth"
+      ],
+      "citations": [
+        "Wikipedia, British T-class submarine. https://en.wikipedia.org/wiki/British_T-class_submarine"
+      ]
+    },
+    {
+      "id": "oberon-submarine",
+      "name": "Oberon-class submarine",
+      "era": [
+        "1960 CE",
+        "2000 CE"
+      ],
+      "hull": {
+        "length_m": 90.0,
+        "beam_m": 8.1,
+        "draft_m": 15.5
+      },
+      "speed_mps": 2.8,
+      "look": "A black diesel boat with a long casing and a tall thin fin, two screws.",
+      "calls": [
+        "draft: the depth of the keel with the periscope up, about 3 m of water over the fin; the class's draft on the surface is less",
+        "speed: a slow patrol at periscope depth"
+      ],
+      "citations": [
+        "Wikipedia, Oberon-class submarine. https://en.wikipedia.org/wiki/Oberon-class_submarine"
+      ]
+    },
+    {
+      "id": "foxtrot-submarine",
+      "name": "Foxtrot submarine",
+      "era": [
+        "1958 CE",
+        "2000 CE"
+      ],
+      "hull": {
+        "length_m": 89.9,
+        "beam_m": 7.4,
+        "draft_m": 15.0
+      },
+      "speed_mps": 2.8,
+      "look": "A long black diesel boat with a casing and a long low fin, three screws.",
+      "calls": [
+        "draft: the depth of the keel with the periscope up, about 3 m of water over the fin; the class's draft on the surface is less",
+        "speed: a slow patrol at periscope depth"
+      ],
+      "citations": [
+        "Wikipedia, Foxtrot-class submarine. https://en.wikipedia.org/wiki/Foxtrot-class_submarine"
+      ]
+    },
+    {
+      "id": "type-209-submarine",
+      "name": "Type 209 submarine",
+      "era": [
+        "1971 CE",
+        "present"
+      ],
+      "hull": {
+        "length_m": 56.0,
+        "beam_m": 6.3,
+        "draft_m": 13.8
+      },
+      "speed_mps": 2.5,
+      "look": "A short black diesel boat, its fin near the middle, one big slow screw.",
+      "calls": [
+        "draft: the depth of the keel with the periscope up, about 3 m of water over the fin; the class's draft on the surface is less",
+        "size: the 1200 variant; boats run from 54 to 64 m",
+        "speed: a slow patrol at periscope depth"
+      ],
+      "citations": [
+        "Wikipedia, Type 209 submarine. https://en.wikipedia.org/wiki/Type_209_submarine"
+      ]
+    },
+    {
+      "id": "kilo-submarine",
+      "name": "Kilo submarine",
+      "era": [
+        "1980 CE",
+        "present"
+      ],
+      "hull": {
+        "length_m": 72.6,
+        "beam_m": 9.9,
+        "draft_m": 17.5
+      },
+      "speed_mps": 2.5,
+      "look": "A fat black teardrop with a long low fin, one screw.",
+      "calls": [
+        "draft: the depth of the keel with the periscope up, about 3 m of water over the fin; the class's draft on the surface is less",
+        "speed: a slow patrol at periscope depth"
+      ],
+      "citations": [
+        "Wikipedia, Kilo-class submarine. https://en.wikipedia.org/wiki/Kilo-class_submarine"
+      ]
+    },
+    {
+      "id": "type-212-submarine",
+      "name": "Type 212 submarine",
+      "era": [
+        "2005 CE",
+        "present"
+      ],
+      "hull": {
+        "length_m": 56.0,
+        "beam_m": 7.0,
+        "draft_m": 14.0
+      },
+      "speed_mps": 2.5,
+      "look": "A short smooth hull with planes on its fin and an X-shaped tail.",
+      "calls": [
+        "draft: the depth of the keel with the periscope up, about 3 m of water over the fin; the class's draft on the surface is less",
+        "speed: a slow patrol at periscope depth"
+      ],
+      "citations": [
+        "Wikipedia, Type 212A submarine. https://en.wikipedia.org/wiki/Type_212A_submarine"
+      ]
+    },
+    {
+      "id": "soryu-submarine",
+      "name": "Sōryū-class submarine",
+      "era": [
+        "2009 CE",
+        "present"
+      ],
+      "hull": {
+        "length_m": 84.0,
+        "beam_m": 9.1,
+        "draft_m": 17.0
+      },
+      "speed_mps": 2.8,
+      "look": "A black hull with planes on its fin and an X-shaped tail.",
+      "calls": [
+        "draft: the depth of the keel with the periscope up, about 3 m of water over the fin; the class's draft on the surface is less",
+        "speed: a slow patrol at periscope depth"
+      ],
+      "citations": [
+        "Wikipedia, Sōryū-class submarine. https://en.wikipedia.org/wiki/S%C5%8Dry%C5%AB-class_submarine"
+      ]
+    },
+    {
+      "id": "collins-submarine",
+      "name": "Collins-class submarine",
+      "era": [
+        "1996 CE",
+        "present"
+      ],
+      "hull": {
+        "length_m": 77.42,
+        "beam_m": 7.8,
+        "draft_m": 15.9
+      },
+      "speed_mps": 2.8,
+      "look": "A black hull with planes on its fin and an X-shaped tail.",
+      "calls": [
+        "draft: the depth of the keel with the periscope up, about 3 m of water over the fin; the class's draft on the surface is less",
+        "speed: a slow patrol at periscope depth"
+      ],
+      "citations": [
+        "Wikipedia, Collins-class submarine. https://en.wikipedia.org/wiki/Collins-class_submarine"
+      ]
+    },
+    {
+      "id": "sturgeon-submarine",
+      "name": "Sturgeon-class nuclear submarine",
+      "era": [
+        "1967 CE",
+        "2004 CE"
+      ],
+      "hull": {
+        "length_m": 89.08,
+        "beam_m": 9.65,
+        "draft_m": 18.3
+      },
+      "speed_mps": 3.0,
+      "look": "A round black hull, planes high on a tall fin, one screw.",
+      "calls": [
+        "draft: the depth of the keel with the periscope up, about 3 m of water over the fin; the class's draft on the surface is less",
+        "speed: a slow patrol at periscope depth"
+      ],
+      "citations": [
+        "Wikipedia, Sturgeon-class submarine. https://en.wikipedia.org/wiki/Sturgeon-class_submarine"
+      ]
+    },
+    {
+      "id": "los-angeles-submarine",
+      "name": "Los Angeles-class nuclear submarine",
+      "era": [
+        "1976 CE",
+        "present"
+      ],
+      "hull": {
+        "length_m": 110.0,
+        "beam_m": 10.0,
+        "draft_m": 18.0
+      },
+      "speed_mps": 3.0,
+      "look": "A long round black hull with a small fin far forward, one screw.",
+      "calls": [
+        "draft: the depth of the keel with the periscope up, about 3 m of water over the fin; the class's draft on the surface is less",
+        "speed: a slow patrol at periscope depth"
+      ],
+      "citations": [
+        "Wikipedia, Los Angeles-class submarine. https://en.wikipedia.org/wiki/Los_Angeles-class_submarine"
+      ]
+    },
+    {
+      "id": "rubis-submarine",
+      "name": "Rubis-class nuclear submarine",
+      "era": [
+        "1983 CE",
+        "present"
+      ],
+      "hull": {
+        "length_m": 73.6,
+        "beam_m": 7.6,
+        "draft_m": 15.0
+      },
+      "speed_mps": 3.0,
+      "look": "A small round black hull with planes on its fin, one screw.",
+      "calls": [
+        "draft: the depth of the keel with the periscope up, about 3 m of water over the fin; the class's draft on the surface is less",
+        "speed: a slow patrol at periscope depth"
+      ],
+      "citations": [
+        "Wikipedia, Rubis-class submarine. https://en.wikipedia.org/wiki/Rubis-class_submarine"
+      ]
+    },
+    {
+      "id": "victor-iii-submarine",
+      "name": "Victor III nuclear submarine",
+      "era": [
+        "1979 CE",
+        "2022 CE"
+      ],
+      "hull": {
+        "length_m": 107.1,
+        "beam_m": 10.0,
+        "draft_m": 17.0
+      },
+      "speed_mps": 3.0,
+      "look": "A round black hull with a long low fin and a teardrop pod on its upright tail.",
+      "calls": [
+        "draft: the depth of the keel with the periscope up, about 3 m of water over the fin; the class's draft on the surface is less",
+        "speed: a slow patrol at periscope depth"
+      ],
+      "citations": [
+        "Wikipedia, Victor-class submarine. https://en.wikipedia.org/wiki/Victor-class_submarine"
+      ]
+    },
+    {
+      "id": "lafayette-submarine",
+      "name": "Lafayette-class missile submarine",
+      "era": [
+        "1963 CE",
+        "1994 CE"
+      ],
+      "hull": {
+        "length_m": 130.0,
+        "beam_m": 10.0,
+        "draft_m": 19.0
+      },
+      "speed_mps": 2.5,
+      "look": "A round black hull with planes on its fin and sixteen missile hatches behind it.",
+      "calls": [
+        "draft: the depth of the keel with the periscope up, about 3 m of water over the fin; the class's draft on the surface is less",
+        "speed: a slow patrol at periscope depth"
+      ],
+      "citations": [
+        "Wikipedia, Lafayette-class submarine. https://en.wikipedia.org/wiki/Lafayette-class_submarine"
+      ]
+    },
+    {
+      "id": "ohio-submarine",
+      "name": "Ohio-class missile submarine",
+      "era": [
+        "1981 CE",
+        "present"
+      ],
+      "hull": {
+        "length_m": 170.0,
+        "beam_m": 13.0,
+        "draft_m": 22.0
+      },
+      "speed_mps": 2.5,
+      "look": "A very long round black hull, its fin far forward, and twenty-four missile hatches.",
+      "calls": [
+        "draft: the depth of the keel with the periscope up, about 3 m of water over the fin; the class's draft on the surface is less",
+        "speed: a slow patrol at periscope depth"
+      ],
+      "citations": [
+        "Wikipedia, Ohio-class submarine. https://en.wikipedia.org/wiki/Ohio-class_submarine"
+      ]
+    },
+    {
+      "id": "vanguard-submarine",
+      "name": "Vanguard-class missile submarine",
+      "era": [
+        "1993 CE",
+        "present"
+      ],
+      "hull": {
+        "length_m": 149.9,
+        "beam_m": 12.8,
+        "draft_m": 22.0
+      },
+      "speed_mps": 2.5,
+      "look": "A long round black hull with a raised deck over sixteen missile tubes.",
+      "calls": [
+        "draft: the depth of the keel with the periscope up, about 3 m of water over the fin; the class's draft on the surface is less",
+        "speed: a slow patrol at periscope depth"
+      ],
+      "citations": [
+        "Wikipedia, Vanguard-class submarine. https://en.wikipedia.org/wiki/Vanguard-class_submarine"
+      ]
+    },
+    {
+      "id": "delta-submarine",
+      "name": "Delta missile submarine",
+      "era": [
+        "1972 CE",
+        "present"
+      ],
+      "hull": {
+        "length_m": 167.0,
+        "beam_m": 12.0,
+        "draft_m": 20.0
+      },
+      "speed_mps": 2.5,
+      "look": "A long black hull with a high humped back over its missile tubes, two screws.",
+      "calls": [
+        "draft: the depth of the keel with the periscope up, about 3 m of water over the fin; the class's draft on the surface is less",
+        "size: the Delta IV",
+        "speed: a slow patrol at periscope depth"
+      ],
+      "citations": [
+        "Wikipedia, Delta-class submarine. https://en.wikipedia.org/wiki/Delta-class_submarine"
+      ]
+    },
+    {
+      "id": "typhoon-submarine",
+      "name": "Typhoon missile submarine",
+      "era": [
+        "1981 CE",
+        "2023 CE"
+      ],
+      "hull": {
+        "length_m": 175.0,
+        "beam_m": 23.0,
+        "draft_m": 26.5
+      },
+      "speed_mps": 2.5,
+      "look": "The broadest of all: a flat wide black hull, its missile hatches ahead of a huge fin, two screws.",
+      "calls": [
+        "draft: the depth of the keel with the periscope up, about 3 m of water over the fin; the class's draft on the surface is less",
+        "speed: a slow patrol at periscope depth"
+      ],
+      "citations": [
+        "Wikipedia, Typhoon-class submarine. https://en.wikipedia.org/wiki/Typhoon-class_submarine"
       ]
     }
   ],
@@ -6059,6 +6526,2052 @@
       "citations": [
         "The Bosporan capital exported grain through its harbour. https://www.encyclopediaofukraine.com/display.asp?linkpath=pages%5CP%5CA%5CPanticapaeum",
         "Aubet, M. E. (2001). The Phoenicians and the West: Politics, Colonies and Trade. 2nd ed. Cambridge: Cambridge University Press. (Tyre's trade to Carthage and Gadir.)"
+      ]
+    },
+    {
+      "id": "sub-turtle",
+      "type": "turtle",
+      "culture": "British American",
+      "water": {
+        "kind": "sea_lane",
+        "name": "New York Upper Bay",
+        "points": [
+          [
+            40.683,
+            -74.03
+          ],
+          [
+            40.672,
+            -74.038
+          ],
+          [
+            40.655,
+            -74.044
+          ]
+        ],
+        "note": "From the Battery toward the British fleet's anchorage, which it tried in September 1776."
+      },
+      "era": [
+        "1775 CE",
+        "1776 CE"
+      ],
+      "traffic_per_100km": 1,
+      "citations": [
+        "Wikipedia, Turtle (submersible). https://en.wikipedia.org/wiki/USS_Turtle"
+      ]
+    },
+    {
+      "id": "sub-holland",
+      "type": "holland-submarine",
+      "culture": "American",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off Newport, Narragansett Bay",
+        "points": [
+          [
+            41.43,
+            -71.37
+          ],
+          [
+            41.38,
+            -71.39
+          ],
+          [
+            41.33,
+            -71.37
+          ]
+        ],
+        "note": "She was commissioned at Newport in October 1900. Schematic trial course."
+      },
+      "era": [
+        "1897 CE",
+        "1910 CE"
+      ],
+      "traffic_per_100km": 1,
+      "citations": [
+        "Wikipedia, USS Holland (SS-1). https://en.wikipedia.org/wiki/USS_Holland_(SS-1)"
+      ]
+    },
+    {
+      "id": "sub-gustave-zede",
+      "type": "gustave-zede-submarine",
+      "culture": "French",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Toulon to the Îles d'Hyères",
+        "points": [
+          [
+            43.05,
+            5.95
+          ],
+          [
+            42.98,
+            6.05
+          ],
+          [
+            42.95,
+            6.25
+          ]
+        ],
+        "note": "The passage of December 1898, along a schematic course."
+      },
+      "era": [
+        "1893 CE",
+        "1908 CE"
+      ],
+      "traffic_per_100km": 1,
+      "citations": [
+        "Wikipedia, French submarine Gustave Zédé (1893). https://en.wikipedia.org/wiki/French_submarine_Gustave_Z%C3%A9d%C3%A9_(1893)"
+      ]
+    },
+    {
+      "id": "sub-fleet-new-london",
+      "type": "fleet-submarine",
+      "culture": "American",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off Block Island, from New London",
+        "points": [
+          [
+            41.12,
+            -71.68
+          ],
+          [
+            41.04,
+            -71.55
+          ],
+          [
+            40.9,
+            -71.35
+          ],
+          [
+            40.75,
+            -71.1
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1945 CE",
+        "1966 CE"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Balao-class submarine. https://en.wikipedia.org/wiki/Balao-class_submarine",
+        "Wikipedia, United States Navy submarine bases. https://en.wikipedia.org/wiki/United_States_Navy_submarine_bases"
+      ]
+    },
+    {
+      "id": "sub-sturgeon-new-london",
+      "type": "sturgeon-submarine",
+      "culture": "American",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off Block Island, from New London",
+        "points": [
+          [
+            41.12,
+            -71.68
+          ],
+          [
+            41.04,
+            -71.55
+          ],
+          [
+            40.9,
+            -71.35
+          ],
+          [
+            40.75,
+            -71.1
+          ]
+        ],
+        "note": "The Los Angeles class takes over this patrol later. Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1967 CE",
+        "1984 CE"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Sturgeon-class submarine. https://en.wikipedia.org/wiki/Sturgeon-class_submarine",
+        "Wikipedia, United States Navy submarine bases. https://en.wikipedia.org/wiki/United_States_Navy_submarine_bases"
+      ]
+    },
+    {
+      "id": "sub-los-angeles-new-london",
+      "type": "los-angeles-submarine",
+      "culture": "American",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off Block Island, from New London",
+        "points": [
+          [
+            41.12,
+            -71.68
+          ],
+          [
+            41.04,
+            -71.55
+          ],
+          [
+            40.9,
+            -71.35
+          ],
+          [
+            40.75,
+            -71.1
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1985 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Los Angeles-class submarine. https://en.wikipedia.org/wiki/Los_Angeles-class_submarine",
+        "Wikipedia, United States Navy submarine bases. https://en.wikipedia.org/wiki/United_States_Navy_submarine_bases"
+      ]
+    },
+    {
+      "id": "sub-fleet-norfolk",
+      "type": "fleet-submarine",
+      "culture": "American",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off the Virginia Capes, from Norfolk",
+        "points": [
+          [
+            36.88,
+            -75.5
+          ],
+          [
+            36.75,
+            -75.1
+          ],
+          [
+            36.65,
+            -74.75
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1945 CE",
+        "1966 CE"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Balao-class submarine. https://en.wikipedia.org/wiki/Balao-class_submarine",
+        "Wikipedia, United States Navy submarine bases. https://en.wikipedia.org/wiki/United_States_Navy_submarine_bases"
+      ]
+    },
+    {
+      "id": "sub-sturgeon-norfolk",
+      "type": "sturgeon-submarine",
+      "culture": "American",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off the Virginia Capes, from Norfolk",
+        "points": [
+          [
+            36.88,
+            -75.5
+          ],
+          [
+            36.75,
+            -75.1
+          ],
+          [
+            36.65,
+            -74.75
+          ]
+        ],
+        "note": "The Los Angeles class takes over this patrol later. Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1967 CE",
+        "1984 CE"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Sturgeon-class submarine. https://en.wikipedia.org/wiki/Sturgeon-class_submarine",
+        "Wikipedia, United States Navy submarine bases. https://en.wikipedia.org/wiki/United_States_Navy_submarine_bases"
+      ]
+    },
+    {
+      "id": "sub-los-angeles-norfolk",
+      "type": "los-angeles-submarine",
+      "culture": "American",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off the Virginia Capes, from Norfolk",
+        "points": [
+          [
+            36.88,
+            -75.5
+          ],
+          [
+            36.75,
+            -75.1
+          ],
+          [
+            36.65,
+            -74.75
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1985 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Los Angeles-class submarine. https://en.wikipedia.org/wiki/Los_Angeles-class_submarine",
+        "Wikipedia, United States Navy submarine bases. https://en.wikipedia.org/wiki/United_States_Navy_submarine_bases"
+      ]
+    },
+    {
+      "id": "sub-fleet-san-diego",
+      "type": "fleet-submarine",
+      "culture": "American",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off San Diego",
+        "points": [
+          [
+            32.62,
+            -117.35
+          ],
+          [
+            32.5,
+            -117.6
+          ],
+          [
+            32.65,
+            -117.9
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1945 CE",
+        "1966 CE"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Balao-class submarine. https://en.wikipedia.org/wiki/Balao-class_submarine",
+        "Wikipedia, United States Navy submarine bases. https://en.wikipedia.org/wiki/United_States_Navy_submarine_bases"
+      ]
+    },
+    {
+      "id": "sub-sturgeon-san-diego",
+      "type": "sturgeon-submarine",
+      "culture": "American",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off San Diego",
+        "points": [
+          [
+            32.62,
+            -117.35
+          ],
+          [
+            32.5,
+            -117.6
+          ],
+          [
+            32.65,
+            -117.9
+          ]
+        ],
+        "note": "The Los Angeles class takes over this patrol later. Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1967 CE",
+        "1984 CE"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Sturgeon-class submarine. https://en.wikipedia.org/wiki/Sturgeon-class_submarine",
+        "Wikipedia, United States Navy submarine bases. https://en.wikipedia.org/wiki/United_States_Navy_submarine_bases"
+      ]
+    },
+    {
+      "id": "sub-los-angeles-san-diego",
+      "type": "los-angeles-submarine",
+      "culture": "American",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off San Diego",
+        "points": [
+          [
+            32.62,
+            -117.35
+          ],
+          [
+            32.5,
+            -117.6
+          ],
+          [
+            32.65,
+            -117.9
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1985 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Los Angeles-class submarine. https://en.wikipedia.org/wiki/Los_Angeles-class_submarine",
+        "Wikipedia, United States Navy submarine bases. https://en.wikipedia.org/wiki/United_States_Navy_submarine_bases"
+      ]
+    },
+    {
+      "id": "sub-fleet-pearl-harbor",
+      "type": "fleet-submarine",
+      "culture": "American",
+      "water": {
+        "kind": "sea_lane",
+        "name": "South of Oʻahu, from Pearl Harbor",
+        "points": [
+          [
+            21.24,
+            -157.97
+          ],
+          [
+            21.08,
+            -158.02
+          ],
+          [
+            20.98,
+            -157.7
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1945 CE",
+        "1966 CE"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Balao-class submarine. https://en.wikipedia.org/wiki/Balao-class_submarine",
+        "Wikipedia, United States Navy submarine bases. https://en.wikipedia.org/wiki/United_States_Navy_submarine_bases"
+      ]
+    },
+    {
+      "id": "sub-sturgeon-pearl-harbor",
+      "type": "sturgeon-submarine",
+      "culture": "American",
+      "water": {
+        "kind": "sea_lane",
+        "name": "South of Oʻahu, from Pearl Harbor",
+        "points": [
+          [
+            21.24,
+            -157.97
+          ],
+          [
+            21.08,
+            -158.02
+          ],
+          [
+            20.98,
+            -157.7
+          ]
+        ],
+        "note": "The Los Angeles class takes over this patrol later. Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1967 CE",
+        "1984 CE"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Sturgeon-class submarine. https://en.wikipedia.org/wiki/Sturgeon-class_submarine",
+        "Wikipedia, United States Navy submarine bases. https://en.wikipedia.org/wiki/United_States_Navy_submarine_bases"
+      ]
+    },
+    {
+      "id": "sub-los-angeles-pearl-harbor",
+      "type": "los-angeles-submarine",
+      "culture": "American",
+      "water": {
+        "kind": "sea_lane",
+        "name": "South of Oʻahu, from Pearl Harbor",
+        "points": [
+          [
+            21.24,
+            -157.97
+          ],
+          [
+            21.08,
+            -158.02
+          ],
+          [
+            20.98,
+            -157.7
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1985 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Los Angeles-class submarine. https://en.wikipedia.org/wiki/Los_Angeles-class_submarine",
+        "Wikipedia, United States Navy submarine bases. https://en.wikipedia.org/wiki/United_States_Navy_submarine_bases"
+      ]
+    },
+    {
+      "id": "sub-fleet-key-west",
+      "type": "fleet-submarine",
+      "culture": "American",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Straits of Florida, from Key West",
+        "points": [
+          [
+            24.42,
+            -81.85
+          ],
+          [
+            24.33,
+            -82.1
+          ],
+          [
+            24.3,
+            -82.5
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1945 CE",
+        "1973 CE"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Balao-class submarine. https://en.wikipedia.org/wiki/Balao-class_submarine",
+        "Naval Air Station Key West, History. https://cnrse.cnic.navy.mil/Installations/NAS-Key-West/About/History/"
+      ]
+    },
+    {
+      "id": "sub-fleet-guam",
+      "type": "fleet-submarine",
+      "culture": "American",
+      "water": {
+        "kind": "sea_lane",
+        "name": "West of Guam",
+        "points": [
+          [
+            13.44,
+            144.58
+          ],
+          [
+            13.28,
+            144.5
+          ],
+          [
+            13.12,
+            144.62
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1945 CE",
+        "1966 CE"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Balao-class submarine. https://en.wikipedia.org/wiki/Balao-class_submarine",
+        "Wikipedia, United States Navy submarine bases. https://en.wikipedia.org/wiki/United_States_Navy_submarine_bases"
+      ]
+    },
+    {
+      "id": "sub-los-angeles-guam",
+      "type": "los-angeles-submarine",
+      "culture": "American",
+      "water": {
+        "kind": "sea_lane",
+        "name": "West of Guam",
+        "points": [
+          [
+            13.44,
+            144.58
+          ],
+          [
+            13.28,
+            144.5
+          ],
+          [
+            13.12,
+            144.62
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "2002 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Los Angeles-class submarine. https://en.wikipedia.org/wiki/Los_Angeles-class_submarine",
+        "Wikipedia, United States Navy submarine bases. https://en.wikipedia.org/wiki/United_States_Navy_submarine_bases"
+      ]
+    },
+    {
+      "id": "sub-fleet-yokosuka",
+      "type": "fleet-submarine",
+      "culture": "American",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Sagami Bay, from Yokosuka",
+        "points": [
+          [
+            35.08,
+            139.7
+          ],
+          [
+            34.95,
+            139.62
+          ],
+          [
+            34.88,
+            139.4
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1945 CE",
+        "1966 CE"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Balao-class submarine. https://en.wikipedia.org/wiki/Balao-class_submarine",
+        "Wikipedia, United States Navy submarine bases. https://en.wikipedia.org/wiki/United_States_Navy_submarine_bases"
+      ]
+    },
+    {
+      "id": "sub-fleet-marmara",
+      "type": "fleet-submarine",
+      "culture": "Turkish",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Sea of Marmara, from Gölcük",
+        "points": [
+          [
+            40.75,
+            28.9
+          ],
+          [
+            40.74,
+            28.4
+          ],
+          [
+            40.8,
+            27.95
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1950 CE",
+        "1975 CE"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Balao-class submarine. https://en.wikipedia.org/wiki/Balao-class_submarine",
+        "Wikipedia, Gölcük Naval Base. https://en.wikipedia.org/wiki/G%C3%B6lc%C3%BCk_Naval_Base"
+      ]
+    },
+    {
+      "id": "sub-hai-shih",
+      "type": "fleet-submarine",
+      "culture": "Taiwanese",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off Kaohsiung",
+        "points": [
+          [
+            22.62,
+            120.12
+          ],
+          [
+            22.45,
+            120.1
+          ],
+          [
+            22.28,
+            120.2
+          ]
+        ],
+        "note": "The port is a call. Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1973 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Balao-class submarine. https://en.wikipedia.org/wiki/Balao-class_submarine"
+      ]
+    },
+    {
+      "id": "sub-t-class-gosport",
+      "type": "t-class-submarine",
+      "culture": "British",
+      "water": {
+        "kind": "sea_lane",
+        "name": "South of the Isle of Wight, from Gosport",
+        "points": [
+          [
+            50.5,
+            -1.1
+          ],
+          [
+            50.42,
+            -0.9
+          ],
+          [
+            50.38,
+            -0.55
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1945 CE",
+        "1969 CE"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, British T-class submarine. https://en.wikipedia.org/wiki/British_T-class_submarine",
+        "Wikipedia, HMS Dolphin (shore establishment). https://en.wikipedia.org/wiki/HMS_Dolphin_(shore_establishment)"
+      ]
+    },
+    {
+      "id": "sub-oberon-gosport",
+      "type": "oberon-submarine",
+      "culture": "British",
+      "water": {
+        "kind": "sea_lane",
+        "name": "South of the Isle of Wight, from Gosport",
+        "points": [
+          [
+            50.5,
+            -1.1
+          ],
+          [
+            50.42,
+            -0.9
+          ],
+          [
+            50.38,
+            -0.55
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1960 CE",
+        "1993 CE"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Oberon-class submarine. https://en.wikipedia.org/wiki/Oberon-class_submarine",
+        "Wikipedia, HMS Dolphin (shore establishment). https://en.wikipedia.org/wiki/HMS_Dolphin_(shore_establishment)"
+      ]
+    },
+    {
+      "id": "sub-oberon-sydney",
+      "type": "oberon-submarine",
+      "culture": "Australian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off Sydney",
+        "points": [
+          [
+            -33.86,
+            151.42
+          ],
+          [
+            -34.08,
+            151.36
+          ],
+          [
+            -34.3,
+            151.2
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1967 CE",
+        "1999 CE"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Oberon-class submarine. https://en.wikipedia.org/wiki/Oberon-class_submarine",
+        "Wikipedia, HMAS Platypus (naval base). https://en.wikipedia.org/wiki/HMAS_Platypus_(naval_base)"
+      ]
+    },
+    {
+      "id": "sub-oberon-halifax",
+      "type": "oberon-submarine",
+      "culture": "Canadian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off Halifax",
+        "points": [
+          [
+            44.42,
+            -63.42
+          ],
+          [
+            44.25,
+            -63.25
+          ],
+          [
+            44.1,
+            -62.85
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1965 CE",
+        "2000 CE"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Oberon-class submarine. https://en.wikipedia.org/wiki/Oberon-class_submarine"
+      ]
+    },
+    {
+      "id": "sub-lafayette-clyde",
+      "type": "lafayette-submarine",
+      "culture": "American",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Firth of Clyde, from Holy Loch",
+        "points": [
+          [
+            55.62,
+            -5.02
+          ],
+          [
+            55.45,
+            -4.95
+          ],
+          [
+            55.25,
+            -5.05
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1963 CE",
+        "1992 CE"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Lafayette-class submarine. https://en.wikipedia.org/wiki/Lafayette-class_submarine",
+        "Wikipedia, United States Navy submarine bases. https://en.wikipedia.org/wiki/United_States_Navy_submarine_bases"
+      ]
+    },
+    {
+      "id": "sub-vanguard-clyde",
+      "type": "vanguard-submarine",
+      "culture": "British",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Firth of Clyde, from Faslane",
+        "points": [
+          [
+            55.62,
+            -5.02
+          ],
+          [
+            55.45,
+            -4.95
+          ],
+          [
+            55.25,
+            -5.05
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1993 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Vanguard-class submarine. https://en.wikipedia.org/wiki/Vanguard-class_submarine"
+      ]
+    },
+    {
+      "id": "sub-lafayette-charleston",
+      "type": "lafayette-submarine",
+      "culture": "American",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off Charleston",
+        "points": [
+          [
+            32.4,
+            -79.1
+          ],
+          [
+            32.25,
+            -78.85
+          ],
+          [
+            32.05,
+            -78.6
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1963 CE",
+        "1994 CE"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Lafayette-class submarine. https://en.wikipedia.org/wiki/Lafayette-class_submarine",
+        "Wikipedia, United States Navy submarine bases. https://en.wikipedia.org/wiki/United_States_Navy_submarine_bases"
+      ]
+    },
+    {
+      "id": "sub-ohio-bangor",
+      "type": "ohio-submarine",
+      "culture": "American",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Strait of Juan de Fuca, from Bangor",
+        "points": [
+          [
+            48.23,
+            -123.75
+          ],
+          [
+            48.33,
+            -124.2
+          ],
+          [
+            48.46,
+            -124.7
+          ],
+          [
+            48.45,
+            -125.1
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1982 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Ohio-class submarine. https://en.wikipedia.org/wiki/Ohio-class_submarine",
+        "Wikipedia, United States Navy submarine bases. https://en.wikipedia.org/wiki/United_States_Navy_submarine_bases"
+      ]
+    },
+    {
+      "id": "sub-ohio-kings-bay",
+      "type": "ohio-submarine",
+      "culture": "American",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off Kings Bay",
+        "points": [
+          [
+            30.68,
+            -80.55
+          ],
+          [
+            30.6,
+            -80.2
+          ],
+          [
+            30.45,
+            -79.9
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1989 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Ohio-class submarine. https://en.wikipedia.org/wiki/Ohio-class_submarine",
+        "Wikipedia, United States Navy submarine bases. https://en.wikipedia.org/wiki/United_States_Navy_submarine_bases"
+      ]
+    },
+    {
+      "id": "sub-foxtrot-kola",
+      "type": "foxtrot-submarine",
+      "culture": "Soviet",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off the Kola Inlet",
+        "points": [
+          [
+            69.42,
+            33.65
+          ],
+          [
+            69.58,
+            34.1
+          ],
+          [
+            69.62,
+            34.9
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1958 CE",
+        "1991 CE"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Foxtrot-class submarine. https://en.wikipedia.org/wiki/Foxtrot-class_submarine",
+        "Federation of American Scientists, Northern Fleet. https://nuke.fas.org/guide/russia/agency/mf-north.htm"
+      ]
+    },
+    {
+      "id": "sub-foxtrot-vladivostok",
+      "type": "foxtrot-submarine",
+      "culture": "Soviet",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off Vladivostok",
+        "points": [
+          [
+            42.91,
+            131.8
+          ],
+          [
+            42.75,
+            131.88
+          ],
+          [
+            42.55,
+            132.2
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1960 CE",
+        "1991 CE"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Foxtrot-class submarine. https://en.wikipedia.org/wiki/Foxtrot-class_submarine",
+        "Federation of American Scientists, Pacific Fleet. https://nuke.fas.org/guide/russia/agency/mf-pacific.htm"
+      ]
+    },
+    {
+      "id": "sub-foxtrot-visakhapatnam",
+      "type": "foxtrot-submarine",
+      "culture": "Indian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off Visakhapatnam",
+        "points": [
+          [
+            17.62,
+            83.42
+          ],
+          [
+            17.42,
+            83.6
+          ],
+          [
+            17.22,
+            83.72
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1971 CE",
+        "2000 CE"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Foxtrot-class submarine. https://en.wikipedia.org/wiki/Foxtrot-class_submarine",
+        "Wikipedia, INS Virbahu. https://en.wikipedia.org/wiki/INS_Virbahu"
+      ]
+    },
+    {
+      "id": "sub-victor-kola",
+      "type": "victor-iii-submarine",
+      "culture": "Soviet, then Russian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off the Rybachy Peninsula",
+        "points": [
+          [
+            69.85,
+            33.3
+          ],
+          [
+            69.75,
+            33.9
+          ],
+          [
+            69.72,
+            34.8
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1979 CE",
+        "2022 CE"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Victor-class submarine. https://en.wikipedia.org/wiki/Victor-class_submarine",
+        "Federation of American Scientists, Northern Fleet. https://nuke.fas.org/guide/russia/agency/mf-north.htm"
+      ]
+    },
+    {
+      "id": "sub-delta-kola",
+      "type": "delta-submarine",
+      "culture": "Soviet, then Russian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Barents Sea, from the Kola Inlet",
+        "points": [
+          [
+            69.5,
+            34.5
+          ],
+          [
+            69.62,
+            35.3
+          ],
+          [
+            69.65,
+            36.1
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1972 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Delta-class submarine. https://en.wikipedia.org/wiki/Delta-class_submarine",
+        "Federation of American Scientists, Northern Fleet. https://nuke.fas.org/guide/russia/agency/mf-north.htm"
+      ]
+    },
+    {
+      "id": "sub-delta-kamchatka",
+      "type": "delta-submarine",
+      "culture": "Soviet, then Russian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off Petropavlovsk-Kamchatsky",
+        "points": [
+          [
+            52.78,
+            158.72
+          ],
+          [
+            52.6,
+            158.95
+          ],
+          [
+            52.4,
+            159.2
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1976 CE",
+        "2015 CE"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Delta-class submarine. https://en.wikipedia.org/wiki/Delta-class_submarine",
+        "Federation of American Scientists, Pacific Fleet. https://nuke.fas.org/guide/russia/agency/mf-pacific.htm"
+      ]
+    },
+    {
+      "id": "sub-typhoon-kola",
+      "type": "typhoon-submarine",
+      "culture": "Soviet, then Russian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Barents Sea, from Zapadnaya Litsa",
+        "points": [
+          [
+            70.02,
+            32.0
+          ],
+          [
+            70.12,
+            32.8
+          ],
+          [
+            70.15,
+            33.6
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1981 CE",
+        "2023 CE"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Typhoon-class submarine. https://en.wikipedia.org/wiki/Typhoon-class_submarine",
+        "Wikipedia, Zapadnaya Litsa (naval base). https://en.wikipedia.org/wiki/Zapadnaya_Litsa_(naval_base)"
+      ]
+    },
+    {
+      "id": "sub-kilo-vladivostok",
+      "type": "kilo-submarine",
+      "culture": "Russian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off Vladivostok",
+        "points": [
+          [
+            42.91,
+            131.8
+          ],
+          [
+            42.75,
+            131.88
+          ],
+          [
+            42.55,
+            132.2
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1992 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Kilo-class submarine. https://en.wikipedia.org/wiki/Kilo-class_submarine",
+        "Federation of American Scientists, Pacific Fleet. https://nuke.fas.org/guide/russia/agency/mf-pacific.htm"
+      ]
+    },
+    {
+      "id": "sub-kilo-novorossiysk",
+      "type": "kilo-submarine",
+      "culture": "Russian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off Novorossiysk",
+        "points": [
+          [
+            44.55,
+            37.8
+          ],
+          [
+            44.42,
+            37.95
+          ],
+          [
+            44.25,
+            38.15
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "2014 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Kilo-class submarine. https://en.wikipedia.org/wiki/Kilo-class_submarine"
+      ]
+    },
+    {
+      "id": "sub-kilo-hormuz",
+      "type": "kilo-submarine",
+      "culture": "Iranian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Strait of Hormuz, from Bandar Abbas",
+        "points": [
+          [
+            26.45,
+            56.55
+          ],
+          [
+            26.35,
+            56.75
+          ],
+          [
+            26.0,
+            56.78
+          ],
+          [
+            25.7,
+            56.85
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1992 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Kilo-class submarine. https://en.wikipedia.org/wiki/Kilo-class_submarine"
+      ]
+    },
+    {
+      "id": "sub-kilo-zhoushan",
+      "type": "kilo-submarine",
+      "culture": "Chinese",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off Xiangshan",
+        "points": [
+          [
+            29.35,
+            122.75
+          ],
+          [
+            29.15,
+            122.95
+          ],
+          [
+            28.95,
+            123.15
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1995 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Kilo-class submarine. https://en.wikipedia.org/wiki/Kilo-class_submarine"
+      ]
+    },
+    {
+      "id": "sub-kilo-hainan",
+      "type": "kilo-submarine",
+      "culture": "Chinese",
+      "water": {
+        "kind": "sea_lane",
+        "name": "South of Hainan, from Yulin",
+        "points": [
+          [
+            18.1,
+            109.5
+          ],
+          [
+            17.92,
+            109.62
+          ],
+          [
+            17.75,
+            109.95
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "2005 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Kilo-class submarine. https://en.wikipedia.org/wiki/Kilo-class_submarine"
+      ]
+    },
+    {
+      "id": "sub-kilo-cam-ranh",
+      "type": "kilo-submarine",
+      "culture": "Vietnamese",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off Cam Ranh",
+        "points": [
+          [
+            11.85,
+            109.32
+          ],
+          [
+            11.7,
+            109.42
+          ],
+          [
+            11.5,
+            109.45
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "2013 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Kilo-class submarine. https://en.wikipedia.org/wiki/Kilo-class_submarine",
+        "Wikipedia, Submarine force, Vietnam People's Navy. https://en.wikipedia.org/wiki/Submarine_force,_Vietnam_People%27s_Navy"
+      ]
+    },
+    {
+      "id": "sub-kilo-visakhapatnam",
+      "type": "kilo-submarine",
+      "culture": "Indian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off Visakhapatnam",
+        "points": [
+          [
+            17.62,
+            83.42
+          ],
+          [
+            17.42,
+            83.6
+          ],
+          [
+            17.22,
+            83.72
+          ]
+        ],
+        "note": "The Foxtrots have this patrol before. Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "2001 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Kilo-class submarine. https://en.wikipedia.org/wiki/Kilo-class_submarine",
+        "Wikipedia, INS Virbahu. https://en.wikipedia.org/wiki/INS_Virbahu"
+      ]
+    },
+    {
+      "id": "sub-type-209-mumbai",
+      "type": "type-209-submarine",
+      "culture": "Indian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off Mumbai",
+        "points": [
+          [
+            18.8,
+            72.45
+          ],
+          [
+            18.62,
+            72.25
+          ],
+          [
+            18.45,
+            72.05
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1986 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Type 209 submarine. https://en.wikipedia.org/wiki/Type_209_submarine",
+        "Wikipedia, INS Vajrabahu. https://en.wikipedia.org/wiki/INS_Vajrabahu"
+      ]
+    },
+    {
+      "id": "sub-type-209-salamis",
+      "type": "type-209-submarine",
+      "culture": "Greek",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Saronic Gulf, from Salamis",
+        "points": [
+          [
+            37.82,
+            23.6
+          ],
+          [
+            37.66,
+            23.68
+          ],
+          [
+            37.5,
+            23.8
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1971 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Type 209 submarine. https://en.wikipedia.org/wiki/Type_209_submarine",
+        "Wikipedia, Salamis Naval Base. https://en.wikipedia.org/wiki/Salamis_Naval_Base"
+      ]
+    },
+    {
+      "id": "sub-type-209-marmara",
+      "type": "type-209-submarine",
+      "culture": "Turkish",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Sea of Marmara, from Gölcük",
+        "points": [
+          [
+            40.75,
+            28.9
+          ],
+          [
+            40.74,
+            28.4
+          ],
+          [
+            40.8,
+            27.95
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1976 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Type 209 submarine. https://en.wikipedia.org/wiki/Type_209_submarine",
+        "Wikipedia, Gölcük Naval Base. https://en.wikipedia.org/wiki/G%C3%B6lc%C3%BCk_Naval_Base"
+      ]
+    },
+    {
+      "id": "sub-type-209-mar-del-plata",
+      "type": "type-209-submarine",
+      "culture": "Argentine",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off Mar del Plata",
+        "points": [
+          [
+            -38.15,
+            -57.25
+          ],
+          [
+            -38.35,
+            -57.0
+          ],
+          [
+            -38.55,
+            -56.7
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1974 CE",
+        "2017 CE"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Type 209 submarine. https://en.wikipedia.org/wiki/Type_209_submarine",
+        "Wikipedia, Mar del Plata Naval Base. https://en.wikipedia.org/wiki/Mar_del_Plata_Naval_Base"
+      ]
+    },
+    {
+      "id": "sub-type-209-callao",
+      "type": "type-209-submarine",
+      "culture": "Peruvian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off Callao",
+        "points": [
+          [
+            -12.1,
+            -77.35
+          ],
+          [
+            -12.3,
+            -77.38
+          ],
+          [
+            -12.52,
+            -77.1
+          ]
+        ],
+        "note": "The port is a call. Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1975 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Type 209 submarine. https://en.wikipedia.org/wiki/Type_209_submarine"
+      ]
+    },
+    {
+      "id": "sub-type-209-talcahuano",
+      "type": "type-209-submarine",
+      "culture": "Chilean",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off Talcahuano",
+        "points": [
+          [
+            -36.55,
+            -73.12
+          ],
+          [
+            -36.52,
+            -73.35
+          ],
+          [
+            -36.35,
+            -73.42
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1984 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Type 209 submarine. https://en.wikipedia.org/wiki/Type_209_submarine",
+        "GlobalSecurity, Chile, Force of Submarines. https://www.globalsecurity.org/military/world/chile/navy-submarines.htm"
+      ]
+    },
+    {
+      "id": "sub-type-209-rio",
+      "type": "type-209-submarine",
+      "culture": "Brazilian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off Rio de Janeiro",
+        "points": [
+          [
+            -23.1,
+            -43.13
+          ],
+          [
+            -23.25,
+            -43.2
+          ],
+          [
+            -23.3,
+            -43.65
+          ]
+        ],
+        "note": "The port is a call. Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1989 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Type 209 submarine. https://en.wikipedia.org/wiki/Type_209_submarine"
+      ]
+    },
+    {
+      "id": "sub-type-209-cartagena",
+      "type": "type-209-submarine",
+      "culture": "Colombian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off Cartagena de Indias",
+        "points": [
+          [
+            10.38,
+            -75.72
+          ],
+          [
+            10.28,
+            -75.95
+          ],
+          [
+            10.45,
+            -76.05
+          ]
+        ],
+        "note": "The port is a call. Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1975 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Type 209 submarine. https://en.wikipedia.org/wiki/Type_209_submarine"
+      ]
+    },
+    {
+      "id": "sub-type-209-simons-town",
+      "type": "type-209-submarine",
+      "culture": "South African",
+      "water": {
+        "kind": "sea_lane",
+        "name": "False Bay, from Simon's Town",
+        "points": [
+          [
+            -34.22,
+            18.55
+          ],
+          [
+            -34.4,
+            18.58
+          ],
+          [
+            -34.6,
+            18.5
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "2005 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Type 209 submarine. https://en.wikipedia.org/wiki/Type_209_submarine",
+        "Wikipedia, Heroine-class submarine. https://en.wikipedia.org/wiki/Heroine-class_submarine"
+      ]
+    },
+    {
+      "id": "sub-type-209-jinhae",
+      "type": "type-209-submarine",
+      "culture": "Korean",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Korea Strait, from Jinhae",
+        "points": [
+          [
+            34.88,
+            128.85
+          ],
+          [
+            34.75,
+            128.95
+          ],
+          [
+            34.6,
+            128.9
+          ]
+        ],
+        "note": "The port is a call. Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1993 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Type 209 submarine. https://en.wikipedia.org/wiki/Type_209_submarine",
+        "Wikipedia, Jang Bogo-class submarine. https://en.wikipedia.org/wiki/Jang_Bogo-class_submarine"
+      ]
+    },
+    {
+      "id": "sub-type-209-java",
+      "type": "type-209-submarine",
+      "culture": "Indonesian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Java Sea, from Surabaya",
+        "points": [
+          [
+            -6.65,
+            112.8
+          ],
+          [
+            -6.45,
+            113.2
+          ],
+          [
+            -6.4,
+            113.7
+          ]
+        ],
+        "note": "The port is a call. Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1981 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Type 209 submarine. https://en.wikipedia.org/wiki/Type_209_submarine"
+      ]
+    },
+    {
+      "id": "sub-type-209-alexandria",
+      "type": "type-209-submarine",
+      "culture": "Egyptian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off Alexandria",
+        "points": [
+          [
+            31.35,
+            29.75
+          ],
+          [
+            31.52,
+            29.85
+          ],
+          [
+            31.7,
+            30.05
+          ]
+        ],
+        "note": "The port is a call. Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "2017 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Type 209 submarine. https://en.wikipedia.org/wiki/Type_209_submarine"
+      ]
+    },
+    {
+      "id": "sub-type-212-kiel",
+      "type": "type-212-submarine",
+      "culture": "German",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Kiel Bight, from Eckernförde",
+        "points": [
+          [
+            54.6,
+            10.5
+          ],
+          [
+            54.58,
+            10.85
+          ],
+          [
+            54.61,
+            10.97
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "2005 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Type 212A submarine. https://en.wikipedia.org/wiki/Type_212A_submarine",
+        "Bundeswehr, 1st Submarine Squadron. https://www.bundeswehr.de/en/organization/navy/structure/flotilla-1/1-submarine-squadron"
+      ]
+    },
+    {
+      "id": "sub-type-212-taranto",
+      "type": "type-212-submarine",
+      "culture": "Italian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Gulf of Taranto",
+        "points": [
+          [
+            40.36,
+            17.08
+          ],
+          [
+            40.22,
+            17.02
+          ],
+          [
+            40.05,
+            17.15
+          ]
+        ],
+        "note": "The port is a call. Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "2006 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Type 212A submarine. https://en.wikipedia.org/wiki/Type_212A_submarine"
+      ]
+    },
+    {
+      "id": "sub-rubis-toulon",
+      "type": "rubis-submarine",
+      "culture": "French",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off Toulon",
+        "points": [
+          [
+            43.02,
+            5.9
+          ],
+          [
+            42.9,
+            6.05
+          ],
+          [
+            42.82,
+            6.3
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1983 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Rubis-class submarine. https://en.wikipedia.org/wiki/Rubis-class_submarine"
+      ]
+    },
+    {
+      "id": "sub-soryu-yokosuka",
+      "type": "soryu-submarine",
+      "culture": "Japanese",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Sagami Bay, from Yokosuka",
+        "points": [
+          [
+            35.08,
+            139.7
+          ],
+          [
+            34.95,
+            139.62
+          ],
+          [
+            34.88,
+            139.4
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "2009 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Sōryū-class submarine. https://en.wikipedia.org/wiki/S%C5%8Dry%C5%AB-class_submarine"
+      ]
+    },
+    {
+      "id": "sub-soryu-kure",
+      "type": "soryu-submarine",
+      "culture": "Japanese",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Iyo Nada, from Kure",
+        "points": [
+          [
+            33.72,
+            132.3
+          ],
+          [
+            33.66,
+            132.05
+          ],
+          [
+            33.58,
+            131.9
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "2009 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Sōryū-class submarine. https://en.wikipedia.org/wiki/S%C5%8Dry%C5%AB-class_submarine"
+      ]
+    },
+    {
+      "id": "sub-collins-fremantle",
+      "type": "collins-submarine",
+      "culture": "Australian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Off Fremantle, from Garden Island",
+        "points": [
+          [
+            -32.12,
+            115.32
+          ],
+          [
+            -32.05,
+            115.12
+          ],
+          [
+            -31.9,
+            114.95
+          ]
+        ],
+        "note": "Schematic patrol off the port; real patrols are secret."
+      },
+      "era": [
+        "1996 CE",
+        "present"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Wikipedia, Collins-class submarine. https://en.wikipedia.org/wiki/Collins-class_submarine"
       ]
     }
   ]

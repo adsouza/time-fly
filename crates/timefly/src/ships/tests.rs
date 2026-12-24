@@ -913,7 +913,8 @@ fn a_boat_is_spawned_with_all_its_kit() {
                 .iter()
                 .filter(|e| world.get::<ShipStroke>(**e).is_some());
             let wheels = usize::from(kit.wheel.is_some());
-            assert_eq!(strokes.count(), oars + wheels + screws);
+            let scopes = usize::from(kit.scope.is_some());
+            assert_eq!(strokes.count(), oars + wheels + screws + scopes);
             let sails: Vec<Visibility> = parts
                 .iter()
                 .filter(|e| world.get::<ShipSail>(**e).is_some())
@@ -925,7 +926,7 @@ fn a_boat_is_spawned_with_all_its_kit() {
                 Visibility::Inherited
             };
             assert_eq!(sails, vec![look; kit.sails.len()]);
-            let whole = kit.body.len() + sails.len() + smoke + oars + wheels;
+            let whole = kit.body.len() + sails.len() + smoke + oars + wheels + scopes;
             assert_eq!(parts.len(), whole + below.map_or(0, |_| 1 + screws));
             smoking += usize::from(smoke > 0);
             rowed += usize::from(oars > 0);
@@ -934,4 +935,51 @@ fn a_boat_is_spawned_with_all_its_kit() {
         }
     }
     assert!(smoking > 0 && rowed > 0 && driven > 0);
+}
+
+/// A submarine shows its periscope and the surface over it from the air, its hull only from under
+/// the water; it hardly rocks, and no harbour moors it.
+#[test]
+fn a_submarine_shows_its_periscope_above_and_its_hull_below() {
+    let mut app = app();
+    app.update();
+    let world = app.world_mut();
+    let vessels = shipped_vessels();
+    let assets = world.resource::<ShipAssets>().clone();
+    let mut seen = 0;
+    for (v, kit) in vessels.iter().zip(&assets.kits) {
+        if !submarine::is_submarine(&v.type_id) {
+            continue;
+        }
+        seen += 1;
+        let kit = kit.as_ref().unwrap();
+        assert!(kit.below.is_some() && kit.surface.is_some(), "{}", v.id);
+        assert!(kit.sails.is_empty() && kit.exhaust.is_empty(), "{}", v.id);
+        assert!(v.era.0.0 >= 0.0 && sails(v, v.era.0), "{}", v.id);
+        // Its keel is as deep as its periscope needs, so its water is too.
+        let size = wake_fit(v);
+        assert_eq!((size.size, size.astern_m), (1.0, 0.0), "{}", v.id);
+        assert!(f64::from(size.reach * WAKE_REACH_M) >= v.hull.length_m / 2.0);
+    }
+    assert!(seen > 50, "{seen}");
+    // Turning about its foot, a periscope stays upright.
+    let foot = Vec3::new(3.0, -2.0, 0.0);
+    let turned = ShipStroke::Scope { foot }.pose(2.0);
+    assert_eq!(turned.translation, foot);
+    assert!((turned.rotation * Vec3::Y - Vec3::Y).length() < 1e-6);
+    assert!((turned.rotation * Vec3::X - Vec3::X).length() > 0.1);
+    // Of two routes by a quay, only the ship's moors a vessel there.
+    let index = |id: &str| vessels.iter().position(|v| v.id == id).unwrap();
+    let route = |id: &str| ShownRoute {
+        vessel: index(id),
+        path: Arc::new(DrawnPath::new(
+            vec![DVec2::X * -5_000.0, DVec2::X * 5_000.0],
+            vec![1_000.0; 2],
+        )),
+    };
+    let shown = [route("sub-kilo-hormuz"), route("ocean-med")];
+    assert_eq!(
+        harbour::harbour_vessels(&shown, DVec2::Y * 100.0, true),
+        vec![index("ocean-med")]
+    );
 }

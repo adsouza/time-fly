@@ -15,6 +15,7 @@
 use super::*;
 use crate::application::dive::DiveState;
 use crate::scene::{REGION_SUN_DIRECTION, TerrainSun};
+use crate::ships::submarine::{FEATHER_M, is_submarine};
 use crate::ships::{SHIP_FADE_M, SHIP_RANGE_M, Ship, Ships, boat_pose, kits};
 use std::sync::Arc;
 use timefly_core::fauna::haulouts::Herd;
@@ -76,6 +77,20 @@ pub fn haulout_look(herd: Herd) -> Look {
     }
 }
 
+/// A submarine far off: the short pale streak of foam at its periscope, taking over where that
+/// grows too small to see. It is lost in the distance as the sea's animals are.
+const FEATHER: Look = Look {
+    dots: 1,
+    floor_m: 0.0,
+    color: Srgba::new(0.90, 0.94, 0.95, 0.8),
+    body: Body {
+        half_len_m: FEATHER_M as f64 / 2.0,
+        half_width_m: 1.0,
+    },
+    near_m: 700.0,
+    fade_m: 1_000.0,
+};
+
 /// How a boat at sea looks from the air, by its index into [`shipped_vessels`]: a dash along its
 /// heading the length and beam of its hull, in the colour that covers most of it seen from
 /// above (its sails if it has any, else its largest deckhouse, else its hull), fading out as the
@@ -89,6 +104,9 @@ pub fn ship_look(vessel: usize) -> Option<Look> {
                 .map(|v| {
                     if !matches!(v.water, Water::Coast { .. } | Water::SeaLane { .. }) {
                         return None;
+                    }
+                    if is_submarine(&v.type_id) {
+                        return Some(FEATHER);
                     }
                     let kit = kits::kit(&v.type_id)?;
                     let rigged = kit.masts.iter().any(|m| m.rig != kits::Rig::None);
@@ -430,7 +448,10 @@ impl Marked<'_, '_> {
             };
             let pose = boat_pose(grid, &shown.path, &vessels[shown.vessel], ship, elapsed);
             let at = pose.at_m.with_y(f64::from(pose.level_m));
-            marks.push(Mark::on_water(at, look, pose.yaw()));
+            marks.push(Mark {
+                far_fade: is_submarine(&vessels[shown.vessel].type_id),
+                ..Mark::on_water(at, look, pose.yaw())
+            });
         }
     }
 }
@@ -719,6 +740,10 @@ mod tests {
             assert!(at_sea, "{} is marked off the sea", v.type_id);
             sea += 1;
             assert!(look.body.dash(), "{}", v.type_id);
+            if is_submarine(&v.type_id) {
+                assert_eq!(look, FEATHER);
+                continue;
+            }
             assert_eq!(look.body.half_len_m, v.hull.length_m / 2.);
             assert_eq!(look.fade_m, f64::from(SHIP_RANGE_M));
             assert!(look.near_m < look.fade_m);

@@ -22,6 +22,8 @@
 //!
 //! - **Harbours** ([`harbour`]): settlements at water moor boats of the vessel drawn nearest on
 //!   their water.
+//! - **Submarines** ([`submarine`]) sail the same lanes with only their periscopes out of the
+//!   water. Their foam and the hull's dim shape are their wake; they never moor and make no sound.
 //!
 //! [`ShipsPlugin`] is all of it; [`add_headless_ship_systems`] the same without assets that need
 //! the renderer's material plugin, for tests.
@@ -31,6 +33,7 @@ pub mod harbour;
 mod ice;
 pub mod kits;
 pub mod meshes;
+pub mod submarine;
 pub mod timber;
 pub mod wake;
 
@@ -46,6 +49,7 @@ use std::{
 };
 use timefly_core::work::Checkpoint;
 
+use bevy::asset::AssetEventSystems;
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::light::NotShadowCaster;
 use bevy::math::{DVec2, DVec3};
@@ -87,12 +91,13 @@ use crate::scene::UnderwaterOnly;
 use crate::scene::obstacles::{MovingObstacles, OBSTACLE_REACH_M};
 use crate::scene::shade_floor_emissive;
 use crate::spotting::Spottable;
-use crate::water::water_pull_m;
+use crate::water::{Swell, water_pull_m};
 use timber::WoodImages;
 
-/// Whether `v` sails at `age`: its era holds the age and its type has a kit ([`kits::kit`]).
+/// Whether `v` sails at `age`: its era holds the age and its type has a kit ([`kits::kit`]) or
+/// is a submarine.
 pub fn sails(v: &Vessel, age: YearsBp) -> bool {
-    v.in_era(age) && kits::kit(&v.type_id).is_some()
+    v.in_era(age) && (kits::kit(&v.type_id).is_some() || submarine::is_submarine(&v.type_id))
 }
 
 /// `v`'s route on an era's continental pass: its river's ([`river_route`]), its lane's
@@ -162,6 +167,30 @@ pub fn wake_size(length_m: f64) -> f32 {
 
 /// The largest wake, as a share of the mesh's.
 pub const WAKE_MAX_SIZE: f32 = 10.0;
+
+/// How a vessel's wake lies on the water: how far astern of its middle (m) its origin is, its
+/// mesh's size, and how far it reaches from there in [`WAKE_REACH_M`]s.
+struct WakeFit {
+    astern_m: f64,
+    size: f32,
+    reach: f32,
+}
+
+fn wake_fit(v: &Vessel) -> WakeFit {
+    if let Some(reach_m) = submarine::surface_reach_m(&v.type_id, &v.hull) {
+        return WakeFit {
+            astern_m: 0.0,
+            size: 1.0,
+            reach: reach_m / WAKE_REACH_M,
+        };
+    }
+    let size = wake_size(v.hull.length_m);
+    WakeFit {
+        astern_m: v.hull.length_m / 2.0,
+        size,
+        reach: size,
+    }
+}
 
 /// Each vessel's route on the shown age's rivers, by index into [`shipped_vessels`]: only
 /// vessels whose era holds the age. Tests insert it directly.
@@ -244,6 +273,11 @@ pub struct KitAssets {
     pub wheel: Option<(Handle<Mesh>, Handle<StandardMaterial>, Vec3)>,
     /// What of it is under the water ([`below`]), and its propeller with where each turns.
     below: Option<BelowAssets>,
+    /// A submarine's periscope, which looks round, and where it stands.
+    scope: Option<(Handle<Mesh>, Handle<StandardMaterial>, Vec3)>,
+    /// What the surface shows of a submarine, in place of a wake: each boat lays its own on the
+    /// swell.
+    surface: Option<Mesh>,
 }
 
 #[derive(Clone)]
@@ -272,7 +306,9 @@ pub fn kit_heights() -> &'static [Option<KitHeights>] {
         shipped_vessels()
             .iter()
             .map(|v| {
-                let kit = kits::kit(&v.type_id)?;
+                let Some(kit) = kits::kit(&v.type_id) else {
+                    return submarine::heights(&v.type_id, &v.hull);
+                };
                 let (top_m, top_x_m) = meshes::tallest(&kit, &v.hull);
                 Some(KitHeights {
                     deck_m: kit.form.deck_m,
@@ -360,6 +396,35 @@ fn sail_mesh(sail: &meshes::Sail, cloth: &kits::Paint, spar: &kits::Paint) -> Me
     mesh
 }
 
+/// A submarine's parts: its hull in the `paint` of the bottoms, what stands out of the water in
+/// that of the `scopes`. `None` for a vessel that isn't one.
+fn submarine_assets(
+    v: &Vessel,
+    meshes: &mut Assets<Mesh>,
+    paint: &Handle<StandardMaterial>,
+    scopes: &Handle<StandardMaterial>,
+) -> Option<KitAssets> {
+    let below = submarine::below(&v.type_id, &v.hull)?;
+    let above = submarine::above(&v.type_id, &v.hull)?;
+    let surface = submarine::surface_mesh(&v.type_id, &v.hull)?;
+    Some(KitAssets {
+        exhaust: Vec::new(),
+        body: vec![(meshes.add(above.fixed), scopes.clone())],
+        sails: Vec::new(),
+        oars: None,
+        wheel: None,
+        below: Some(BelowAssets {
+            hull: meshes.add(below.hull),
+            screw: below.screw.map(|(mesh, at)| (meshes.add(mesh), at)),
+            paint: paint.clone(),
+        }),
+        scope: above
+            .scope
+            .map(|(mesh, foot)| (meshes.add(mesh), scopes.clone(), foot)),
+        surface: Some(surface),
+    })
+}
+
 pub(crate) fn load_ship_assets(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
@@ -379,6 +444,12 @@ pub(crate) fn load_ship_assets(
         ..default()
     };
     let bottoms = materials.add(bottom(None));
+    // What stands out of a submarine is painted by its vertices too, and takes the shade's floor.
+    let scopes = materials.add(StandardMaterial {
+        emissive: shade_floor_emissive(Color::srgb(0.3, 0.32, 0.34)),
+        alpha_mode: crate::scene::FADES,
+        ..bottom(None)
+    });
     let planked = Wood::ALL.map(|wood| materials.add(bottom(Some(&woods[wood as usize]))));
     // One material per distinct paint and wood (and per sail paint), shared by every kit.
     type Look = (kits::Paint, bool, Option<Wood>);
@@ -396,7 +467,9 @@ pub(crate) fn load_ship_assets(
     let kits = shipped_vessels()
         .iter()
         .map(|v| {
-            let kit = kits::kit(&v.type_id)?;
+            let Some(kit) = kits::kit(&v.type_id) else {
+                return submarine_assets(v, &mut meshes, &bottoms, &scopes);
+            };
             let geometry = meshes::kit_geometry(&kit, &v.hull);
             Some(KitAssets {
                 exhaust: exhausts(&kit, v.hull.length_m as f32),
@@ -443,6 +516,8 @@ pub(crate) fn load_ship_assets(
                         (meshes.add(mesh), material(cloth, true, None), *foot)
                     })
                     .collect(),
+                scope: None,
+                surface: None,
             })
         })
         .collect();
@@ -487,6 +562,8 @@ pub fn add_headless_ship_systems(app: &mut App) {
         .init_resource::<MovingObstacles>()
         .add_systems(Startup, load_ship_assets)
         .configure_sets(PostUpdate, ShipSystems.before(TransformSystems::Propagate))
+        // The foam's new shape is drawn with this frame's swell, not the last one's.
+        .configure_sets(PostUpdate, ShipSystems.before(AssetEventSystems))
         .add_systems(
             PostUpdate,
             (
@@ -494,6 +571,7 @@ pub fn add_headless_ship_systems(app: &mut App) {
                 stream_ships,
                 harbour::moor_boats,
                 pose_ships,
+                ride_swell,
                 drift_smoke,
                 harbour::pose_moored,
                 lose_far_boats,
@@ -731,6 +809,7 @@ fn stream_ships(
     mut ships: ResMut<Ships>,
     mut snapshots: MessageReader<RegionSnapshotChanged>,
     mut moving: ResMut<MovingObstacles>,
+    mut meshes: ResMut<Assets<Mesh>>,
     landuse: Option<Res<LandUse>>,
 ) {
     let changed_to = snapshots.read().last().map(|m| m.spec);
@@ -827,7 +906,7 @@ fn stream_ships(
             "boats on the drawn water"
         );
         for slot in 0..count {
-            let (root, wake) = spawn_boat(&mut commands, &assets, shown.vessel);
+            let (root, wake) = spawn_boat(&mut commands, &assets, &mut meshes, shown.vessel);
             commands.entity(root).insert(Ship {
                 route: r,
                 slot,
@@ -836,7 +915,12 @@ fn stream_ships(
                 wake,
             });
             if let Some(find) = Find::boat(&v.type_id) {
-                let spottable = Spottable::new(find, v.hull.length_m as f32);
+                let size_m = if submarine::is_submarine(&v.type_id) {
+                    submarine::SEEN_BY_M
+                } else {
+                    v.hull.length_m as f32
+                };
+                let spottable = Spottable::new(find, size_m);
                 commands.entity(root).insert(spottable);
             }
             if let Some(voice) = kits::kit(&v.type_id).and_then(|k| boat_voice(&k, v.hull.length_m))
@@ -884,13 +968,14 @@ pub fn boat_voice(kit: &kits::VesselKit, length_m: f64) -> Option<crate::audio::
 pub struct ShipSail;
 
 /// A part that moves while its boat is under way, a child of its boat: an oar at its thole
-/// (on its side, −1 port or 1 starboard), the stern wheel at its axle, or a propeller on its
-/// shaft.
+/// (on its side, −1 port or 1 starboard), the stern wheel at its axle, a propeller on its shaft,
+/// or a periscope on its foot.
 #[derive(Component, Copy, Clone, Debug)]
 pub enum ShipStroke {
     Oar { thole: Vec3, side: f32 },
     Wheel { axle: Vec3 },
     Screw { shaft: Vec3 },
+    Scope { foot: Vec3 },
 }
 
 /// One stroke of the oars (s): about 26 a minute, a cruising galley's rate.
@@ -903,6 +988,8 @@ const OAR_LIFT: f32 = 0.16;
 const WHEEL_RATE: f32 = 2.1;
 /// A propeller's (radians a second): about 75 turns a minute, a big ship's.
 const SCREW_RATE: f32 = 7.9;
+/// A periscope's, looking round (radians a second): about 3 turns a minute.
+const SCOPE_RATE: f32 = 0.3;
 
 impl ShipStroke {
     /// Its pose `t` seconds into the voyage: an oar sweeps aft through the water, lifts and
@@ -928,6 +1015,9 @@ impl ShipStroke {
                 .with_rotation(Quat::from_rotation_z(-WHEEL_RATE * t)),
             Self::Screw { shaft } => Transform::from_translation(shaft).with_rotation(
                 Quat::from_rotation_x((SCREW_RATE * t) % std::f32::consts::TAU),
+            ),
+            Self::Scope { foot } => Transform::from_translation(foot).with_rotation(
+                Quat::from_rotation_y((SCOPE_RATE * t) % std::f32::consts::TAU),
             ),
         }
     }
@@ -972,11 +1062,21 @@ fn drift_smoke(time: Res<Time<Virtual>>, mut smoke: Query<(&Smoke, &mut Transfor
 
 /// Spawns one boat of vessel `index` (its root, with its kit's body parts and sails as
 /// children) and its wake, both hidden until posed.
-fn spawn_boat(commands: &mut Commands, assets: &ShipAssets, index: usize) -> (Entity, Entity) {
+fn spawn_boat(
+    commands: &mut Commands,
+    assets: &ShipAssets,
+    meshes: &mut Assets<Mesh>,
+    index: usize,
+) -> (Entity, Entity) {
     let root = spawn_hull(commands, assets, index, false);
+    let surface = assets.kits[index]
+        .as_ref()
+        .and_then(|k| k.surface.clone())
+        .map(|mesh| meshes.add(mesh));
+    let submarine = surface.is_some();
     let wake = commands
         .spawn((
-            Mesh3d(assets.wake.clone()),
+            Mesh3d(surface.unwrap_or_else(|| assets.wake.clone())),
             MeshMaterial3d(assets.foam.clone()),
             Transform::default(),
             Visibility::Hidden,
@@ -985,8 +1085,15 @@ fn spawn_boat(commands: &mut Commands, assets: &ShipAssets, index: usize) -> (En
             NotShadowCaster,
         ))
         .id();
+    if submarine {
+        commands.entity(wake).insert(SeenFromAbove);
+    }
     (root, wake)
 }
+
+/// What the surface shows of a submarine: under the water its hull itself is seen instead.
+#[derive(Component)]
+struct SeenFromAbove;
 
 /// Under the water no boat is drawn farther off than this (m): half the longest hull and well past
 /// the clearest water's sight.
@@ -1002,15 +1109,15 @@ fn lose_far_boats(
     cameras: Query<&GlobalTransform, With<RegionCamera>>,
     ships: Query<&Ship>,
     boats: Query<Entity, Afloat>,
-    mut drawn: Query<(&Transform, &mut Visibility)>,
+    mut drawn: Query<(&Transform, &mut Visibility, Has<SeenFromAbove>)>,
 ) {
     let eye = cameras.iter().next().map(GlobalTransform::translation);
     let Some(eye) = eye.filter(|_| dive.is_some_and(|d| d.submerged())) else {
         return;
     };
     for entity in boats.iter().chain(ships.iter().map(|s| s.wake)) {
-        if let Ok((at, mut visibility)) = drawn.get_mut(entity)
-            && at.translation.distance(eye) > UNDER_RANGE_M
+        if let Ok((at, mut visibility, from_above)) = drawn.get_mut(entity)
+            && (from_above || at.translation.distance(eye) > UNDER_RANGE_M)
         {
             *visibility = Visibility::Hidden;
         }
@@ -1076,6 +1183,10 @@ fn spawn_hull(commands: &mut Commands, assets: &ShipAssets, index: usize, furled
             }
             for (mesh, material, axle) in kit.iter().flat_map(|k| &k.wheel) {
                 let stroke = ShipStroke::Wheel { axle: *axle };
+                b.spawn((stroke, part(mesh, material, stroke.pose(0.0))));
+            }
+            for (mesh, material, foot) in kit.iter().flat_map(|k| &k.scope) {
+                let stroke = ShipStroke::Scope { foot: *foot };
                 b.spawn((stroke, part(mesh, material, stroke.pose(0.0))));
             }
             for below in kit.iter().flat_map(|k| &k.below) {
@@ -1194,12 +1305,18 @@ pub fn boat_pose(
     }
     let level_m = blended_water(grid, p.x, p.y).level_m;
     let s = sway(elapsed_s, ship.seed);
+    // Under the waves a hull hardly rocks.
+    let rocks = if submarine::is_submarine(&v.type_id) {
+        submarine::SWAY_SHARE
+    } else {
+        1.0
+    };
     BoatPose {
-        at_m: DVec3::new(p.x, f64::from(level_m) + s.heave_m, p.y),
+        at_m: DVec3::new(p.x, f64::from(level_m) + rocks * s.heave_m, p.y),
         level_m,
         heading,
-        roll: s.roll as f32,
-        pitch: s.pitch as f32,
+        roll: (rocks * s.roll) as f32,
+        pitch: (rocks * s.pitch) as f32,
         sail: s.sail as f32,
     }
 }
@@ -1230,6 +1347,63 @@ type WakeQuery<'w, 's> = Query<
     (&'static mut Transform, &'static mut Visibility),
     (Without<Ship>, Without<ShipSail>, Without<ShipStroke>),
 >;
+
+/// How high (m) the swell raises the sea near a boat at `pose`, by the region-local place, seen
+/// from the render-space `camera`.
+fn swell_about(
+    grid: &RegionGrid,
+    time: &Time<Virtual>,
+    origin: &RenderOrigin,
+    camera: Option<Vec3>,
+    pose: &BoatPose,
+) -> impl Fn(DVec2) -> f32 + use<> {
+    let over = camera.map_or(0.0, |c| origin.to_local(c).y as f32 - pose.level_m);
+    let swell = Swell::new(grid, time.elapsed_secs_wrapped(), over);
+    let depth_m = blended_water(grid, pose.at_m.x, pose.at_m.z).thickness_m;
+    move |at| swell.height_m(at, depth_m)
+}
+
+/// The foam and the shape over a submarine follow the swell while the camera is this near (m);
+/// farther off the whole of it is a streak.
+const RIDE_RANGE_M: f32 = 1_500.0;
+
+/// Lays what the surface shows of the submarines on the swell, which would hide most of a flat
+/// one.
+fn ride_swell(
+    time: Res<Time<Virtual>>,
+    ships: Res<Ships>,
+    origin: Option<Res<RenderOrigin>>,
+    cameras: Query<&GlobalTransform, With<RegionCamera>>,
+    boats: Query<&Ship>,
+    surfaces: Query<(&Mesh3d, &Transform), With<SeenFromAbove>>,
+    mut meshes: ResMut<Assets<Mesh>>,
+) {
+    let (Some(grid), Some(camera)) = (ships.grid.as_ref(), cameras.iter().next()) else {
+        return;
+    };
+    let origin = origin.map(|o| *o).unwrap_or_default();
+    let camera = camera.translation();
+    for ship in &boats {
+        let Ok((mesh, at)) = surfaces.get(ship.wake) else {
+            continue;
+        };
+        if at.translation.distance(camera) > RIDE_RANGE_M {
+            continue;
+        }
+        let (Some(shown), Some(mut mesh)) = (ships.shown.get(ship.route), meshes.get_mut(&mesh.0))
+        else {
+            continue;
+        };
+        let v = &shipped_vessels()[shown.vessel];
+        let pose = boat_pose(grid, &shown.path, v, ship, time.elapsed_secs_f64());
+        let swell = swell_about(grid, &time, &origin, Some(camera), &pose);
+        let starboard = DVec2::new(-pose.heading.y, pose.heading.x);
+        submarine::lay_on(&mut mesh, |p| {
+            let (ahead, across) = (f64::from(p.x), f64::from(p.y));
+            swell(pose.at_m.xz() + pose.heading * ahead + starboard * across)
+        });
+    }
+}
 
 /// Poses every boat for this frame and rewrites [`MovingObstacles`] (module docs).
 #[allow(clippy::too_many_arguments)]
@@ -1262,7 +1436,11 @@ pub fn pose_ships(
             continue;
         };
         let v = &vessels[shown.vessel];
-        let pose = boat_pose(grid, &shown.path, v, ship, elapsed);
+        let mut pose = boat_pose(grid, &shown.path, v, ship, elapsed);
+        if submarine::is_awash(&v.type_id) {
+            let swell = swell_about(grid, &time, &origin, camera, &pose);
+            pose.at_m.y += f64::from(swell(pose.at_m.xz()));
+        }
         let yaw = Quat::from_rotation_y(pose.yaw());
         let at = origin.to_render(pose.at_m);
         let at = camera.map_or(at, |c| dropped(at, c));
@@ -1279,19 +1457,24 @@ pub fn pose_ships(
             }
         }
         if let Ok((mut wake, mut wake_visibility)) = wakes.get_mut(ship.wake) {
-            let stern = pose.at_m
-                - DVec3::new(pose.heading.x, 0.0, pose.heading.y) * (v.hull.length_m / 2.0);
-            let at = DVec3::new(stern.x, f64::from(pose.level_m + WAKE_LIFT_M), stern.z);
+            let WakeFit {
+                astern_m,
+                size,
+                reach,
+            } = wake_fit(v);
+            let apex = pose.at_m - DVec3::new(pose.heading.x, 0.0, pose.heading.y) * astern_m;
+            let at = DVec3::new(apex.x, f64::from(pose.level_m + WAKE_LIFT_M), apex.z);
             let at = origin.to_render(at);
-            let size = wake_size(v.hull.length_m);
-            let (at, scale) = camera.map_or((at, 1.0), |c| wake_placement(dropped(at, c), c, size));
+            let (at, scale) =
+                camera.map_or((at, 1.0), |c| wake_placement(dropped(at, c), c, reach));
             *wake = Transform::from_translation(at)
                 .with_rotation(yaw)
                 .with_scale(Vec3::splat(scale * size));
             *wake_visibility = Visibility::Inherited;
         }
         if let (Some(fly), Some(heights)) = (fly.as_ref(), &kit_heights()[shown.vessel]) {
-            for o in pose.obstacles(v, heights) {
+            let fin = submarine::fin_obstacle(&v.type_id, &v.hull, &pose);
+            for o in pose.obstacles(v, heights).into_iter().chain(fin) {
                 if o.ground_distance_m(fly.pos_m.xz()) <= OBSTACLE_REACH_M {
                     obstacles.push(o);
                 }

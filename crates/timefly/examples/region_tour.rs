@@ -99,7 +99,8 @@
 //! nearest water to the region's centre deep enough for it, a painted canal too, as the nymph
 //! (`fly_camera::swim`), heading as `--heading` says, else along the water. With `FROTH_S` the
 //! dive is caught that many seconds in, still under the froth. A `DEPTH` below 0 holds the fly in
-//! the air, that many metres over the water. A `region tour under` line logs where.
+//! the air, that many metres over the water. A `region tour under` line logs where. With `--boat`
+//! too, the nymph is held that deep beside the boat: a submarine shows its hull.
 //!
 //! `--beside=ANIMAL,M`, with `--under`, takes the nymph from there to `M` metres off the side of
 //! the nearest animal of that name (`SeaTurtle`, `Mosasaur`: what `Swimmer` and `Animal` call
@@ -2959,6 +2960,31 @@ fn along_water(waters: &Waters, at: DVec2, depth_m: f64) -> f32 {
     ways.max_by_key(|yaw| open(*yaw)).unwrap_or(0.0) as f32
 }
 
+/// `--under` with `--boat`: the nymph held that deep where [`follow_boat`] holds the fly.
+fn dive_by_boat(
+    view: Res<UnderView>,
+    follow: Res<BoatFollow>,
+    scene: Option<Res<TerrainScene>>,
+    fly: Option<ResMut<FlyState>>,
+    dive: Option<ResMut<DiveState>>,
+) {
+    let (Some(scene), Some(mut fly), Some(mut dive)) = (scene, fly, dive) else {
+        return;
+    };
+    let at = fly.pos_m.xz();
+    let waters = Waters::new(&scene.grid, None, at);
+    let Some(column) = waters.column(at).filter(|_| follow.posed_at.is_some()) else {
+        return;
+    };
+    let y = (column.level_m - view.depth_m).max(column.bed_m + UNDER_BED_M);
+    fly.pos_m.y = y;
+    dive.set_if_neq(DiveState {
+        dive: Dive::Under { held_s: 0.0 },
+        water: Some(WaterHere::new(column, waters.kind(at), y)),
+        ..default()
+    });
+}
+
 /// The view and the region water was looked for in, whether it had canals to dive into, and where
 /// the nymph goes and looks, if there is any.
 type FoundWater = (UnderView, RegionSpec, bool, Option<(DVec3, f32, DiveState)>);
@@ -3789,8 +3815,14 @@ fn main() -> AppExit {
                 .run_if(resource_exists::<StreamView>)
                 .before(FlySystems::Step),
             // After the dive's own step, which it overrides.
+            dive_by_boat
+                .run_if(resource_exists::<BoatFollow>)
+                .run_if(resource_exists::<UnderView>)
+                .after(FlySystems::Step)
+                .before(FlySystems::Apply),
             hold_under
                 .run_if(resource_exists::<UnderView>)
+                .run_if(not(resource_exists::<BoatFollow>))
                 .after(FlySystems::Step)
                 .before(FlySystems::Apply),
             keep_beside
