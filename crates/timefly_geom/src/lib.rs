@@ -6,6 +6,9 @@ use bevy_color::{Luminance, Mix};
 use bevy_math::prelude::*;
 use bevy_mesh::{Mesh, PrimitiveTopology};
 
+mod scutes;
+pub use scutes::{Scute, scutes};
+
 /// Sides of a regular prism.
 const PRISM_SIDES: usize = 6;
 

@@ -252,6 +252,14 @@ fn main() -> Result<(), String> {
                 brightness: REGION_AMBIENT,
                 ..default()
             },
+            // The coats read the daylight from the fog; it starts far behind the sheet.
+            DistanceFog {
+                falloff: FogFalloff::Linear {
+                    start: 1.0e6,
+                    end: 2.0e6,
+                },
+                ..default()
+            },
             Transform::from_translation(eye).looking_at(centre, Vec3::Y),
         ))
         .id();

@@ -15,31 +15,21 @@ fn layers<const N: usize>(parts: [(Builder, [u8; 3], Motion); N]) -> Model {
         .collect()
 }
 
-// Offset plates on the back of a domed shell. Leave the darker base
-// visible between the plates and around the rim.
-fn shell(b: &mut Builder, centre: V, r: V) {
-    for row in 0..4 {
-        let count = 4 + row * 3;
-        for i in 0..count {
-            let point = |u: f32, t: f32| {
-                let a =
-                    (i as f32 + u + 0.5 * (row % 2) as f32) * std::f32::consts::TAU / count as f32;
-                let angle = (row as f32 + t) * 0.371;
-                centre + r * V::new(a.cos() * angle.sin(), angle.cos(), a.sin() * angle.sin())
-            };
-            for j in 0..4 {
-                let u = 0.035 + j as f32 * 0.232;
-                b.add(
-                    &[
-                        point(u, 0.05),
-                        point(u + 0.232, 0.05),
-                        point(u + 0.232, 0.95),
-                        point(u, 0.95),
-                    ],
-                    &[[0, 1, 2], [0, 2, 3], [0, 2, 1], [0, 3, 2]],
-                );
-            }
-        }
+/// A domed shell's plates, and in `body` the darker dome they lie on, which shows between them and
+/// round the rim.
+fn shell(plates: &mut Builder, body: &mut Builder, centre: V, r: V) {
+    let dome = |p: Vec2| {
+        // Down to just short of level.
+        let (sin, cos) = (1.484 * p.length()).sin_cos();
+        let out = p.normalize_or_zero() * sin;
+        centre + r * V::new(out.x, cos, out.y)
+    };
+    body.sheet(6, 28, |around, out| {
+        let p = dome(out * Vec2::from_angle(std::f32::consts::TAU * around));
+        centre + 0.985 * (p - centre)
+    });
+    for scute in scutes(0.05, dome) {
+        plates.append_shifted(&scute.plate, V::ZERO);
     }
 }
 pub fn turtle(giant: bool) -> Model {
@@ -56,12 +46,7 @@ pub fn turtle(giant: bool) -> Model {
     let centre = p(-0.04, 0.39, 0.);
     let r = p(0.688, if giant { 0.56 } else { 0.315 }, 0.514);
     oval(&mut body, centre, r * V::new(1., 0.49, 1.));
-    oval(
-        &mut body,
-        centre + V::Y * r.y * 0.4,
-        r * V::new(0.88, 0.6, 0.88),
-    );
-    shell(&mut plates, centre, r * 1.045);
+    shell(&mut plates, &mut body, centre, r * 1.045);
     let pivot = p(0.44, 0.397, 0.);
     let skull = if giant {
         p(0.983, 0.682, 0.)
@@ -91,7 +76,7 @@ pub fn turtle(giant: bool) -> Model {
             let foot = p(side * 0.476, 0.084, d * 0.404);
             taper(
                 &mut feet,
-                p(side * 0.32, 0.386, d * 0.266),
+                p(side * 0.32, 0.34, d * 0.25),
                 foot,
                 0.155 * scale,
                 w * scale,
@@ -122,7 +107,7 @@ pub fn turtle(giant: bool) -> Model {
         [118, 137, 65]
     };
     let look = Motion::Head(pivot, Style::Grazer);
-    layers([
+    let mut model = layers([
         (body, [53, 47, 38], Motion::Still),
         (
             plates,
@@ -133,7 +118,14 @@ pub fn turtle(giant: bool) -> Model {
         (head, skin, look),
         (eyes, DARK, look),
         (jaw, skin, Motion::Chew(skull - p(0., 0.08, 0.))),
-    ])
+    ]);
+    // Scales on its legs, neck and head; the shell's plates are smooth.
+    for (Painted(_, colour, coat), _) in &mut model {
+        if *colour == Color::srgb_u8(skin[0], skin[1], skin[2]) {
+            *coat = coat.with_skin(coat::Skin::Scales);
+        }
+    }
+    model
 }
 
 pub fn iguana(marine: bool) -> Model {
