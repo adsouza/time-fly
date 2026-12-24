@@ -9,7 +9,9 @@ use timefly_core::lookup::examined;
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::settlement::architecture::Design;
 use timefly_core::settlement::city::survey::{MappedBlocks, SurveyGround};
-use timefly_core::settlement::layout::{FORM_MOUND, FORM_PALISADE, FORM_SPHERE, OrientedRect};
+use timefly_core::settlement::layout::{
+    FORM_MOUND, FORM_PALISADE, FORM_SPHERE, FormId, OrientedRect,
+};
 use timefly_core::settlement::{Building, Layout, Site, SiteCarry, SiteOrigin, Style, europe};
 
 use crate::street_fronts::{StreetFronts, lines_streets};
@@ -351,8 +353,8 @@ impl StreetFit {
                     keep_lot(&mut occupied, &b.footprint);
                 }
             }
-            if dealt.iter().any(|b| europe::town_house(b.form)) {
-                dealt.retain(|b| europe::town_house(b.form));
+            if dealt.iter().any(|b| terraced(b.form)) {
+                dealt.retain(|b| terraced(b.form));
             }
         }
         let wanted = houses.len();
@@ -477,7 +479,7 @@ impl StreetFit {
             Some(_) => None,
             // A town house stands wall to wall with its row: it goes with its block, or stays
             // where it was laid. Turned to a street by itself it would show its blank sides.
-            None if europe::town_house(b.form) => (!reserved(&original)
+            None if terraced(b.form) => (!reserved(&original)
                 && !survey.blocks.overlaps(&original)
                 && !self.occupied.overlaps(&original))
             .then_some(original),
@@ -536,7 +538,7 @@ impl StreetFit {
             fronts.took(local.is_some());
             if let Some((lot, footprint)) = local {
                 self.occupy(&lot, true);
-                if front.back && europe::town_house(front.house.form) {
+                if front.back && terraced(front.house.form) {
                     self.of_rows.push(self.layout.buildings.len());
                 }
                 self.layout.buildings.push(Building {
@@ -554,7 +556,7 @@ impl StreetFit {
     fn fronted(&self, b: &Building, original: &OrientedRect, streets: &StreetFrontages) -> bool {
         self.lined
             && (self.layout.buildings.len() >= self.wanted
-                || (europe::town_house(b.form)
+                || (terraced(b.form)
                     && StreetFronts::replaces(streets, DVec2::from(original.centre))))
     }
 
@@ -633,6 +635,14 @@ fn guard(fit: &OrientedRect) -> [[DVec2; 3]; 2] {
     [[a, b, c], [a, c, d]]
 }
 
+/// Whether `form` stands wall to wall along its street: a town house, or a rowhouse of the
+/// neighbourhoods of [`brownstone_share`](timefly_core::settlement::architecture::brownstone_share).
+/// The rows along the mapped streets were once dealt town houses alone, which left hardly a
+/// rowhouse in Fells Point (Baltimore 1900 renders, 2026-12-24).
+fn terraced(form: FormId) -> bool {
+    europe::town_house(form) || Design::from_form(form).is_some_and(Design::is_rowhouse)
+}
+
 /// Whether `b` stands where its district laid it, whatever streets are mapped there.
 fn stays_put(b: &Building) -> bool {
     crate::tiles::city_landmark(b) || matches!(b.form, FORM_MOUND | FORM_PALISADE | FORM_SPHERE)
@@ -652,7 +662,7 @@ const NEIGHBOUR_M: f64 = 1.;
 fn joined(houses: &[Building]) -> Vec<bool> {
     let cell = |p: [f64; 2]| (p[0].div_euclid(CELL) as i32, p[1].div_euclid(CELL) as i32);
     let mut cells: CellMap<(i32, i32), Vec<usize>> = CellMap::default();
-    let in_row = |b: &Building| europe::town_house(b.form);
+    let in_row = |b: &Building| terraced(b.form);
     for (k, b) in houses.iter().enumerate().filter(|(_, b)| in_row(b)) {
         cells.entry(cell(b.footprint.centre)).or_default().push(k);
     }
