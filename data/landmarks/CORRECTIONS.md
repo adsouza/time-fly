@@ -2107,3 +2107,63 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Figures from many panels share one wall. The letters spell nothing.
 * The wells aren't drawn.
+
+### Bahla Fort (rank 1558)
+
+* The outline is real. The blocks of the citadel and the palaces inside are placed by guess.
+* The 12 km wall round the oasis isn't drawn.
+
+### Beehive Tombs of Al-Ayn (rank 1559)
+
+* The tombs stand in a straighter row than the real ones.
+* The towers of Bat and Al-Khutm aren't modelled yet.
+
+### Sumhuram, Khor Rori (rank 1560)
+
+* The walls follow the map. The houses are a simpler plan.
+* Al-Baleed, Wadi Dawkah and Shisr, the other parts of the listing, aren't modelled yet.
+
+### Falaj Daris, Nizwa (rank 1561)
+
+* The channel is a straight piece of 90 m, and its bearing is an estimate.
+* The mouth of the tunnel is moved here so that it can be seen. The real one is further up.
+* A fly can't go into the tunnel.
+
+### Tomb of Bibi Maryam, Qalhat (rank 1562)
+
+* The colour and the height of the dome are guesses from the tiles and pieces found.
+* The town round it, today low walls, isn't drawn.
+
+### Qal'at al-Bahrain (rank 1563)
+
+* The walls follow the map. The rooms inside are a simpler plan.
+* The older towns under the fort, and the fort by the shore, aren't drawn.
+
+### Bu Mahir Fort, Muharraq (rank 1564)
+
+* It stands for the pearling path. The merchants' houses along it aren't modelled yet.
+* The plan of 1840, but for the tower that is left, is a guess.
+
+### Royal Mound of A'ali (rank 1565)
+
+* One mound stands for the 17 royal ones and more than 11,000 lesser ones.
+* Its exact middle and its heights are estimates.
+
+### Al Zubarah Fort (rank 1566)
+
+* The town wall and the palace of the 1760s, low ruins by the shore, aren't drawn.
+
+### Hili Grand Tomb (rank 1567)
+
+* Which way its doors look is a guess, and the carving over them is simpler.
+* The other tombs, the towers and the oases of Al Ain aren't modelled yet.
+
+### Rock Shelter of Jebel Faya (rank 1568)
+
+* The place on the ridge is an estimate, some 200 m either way.
+* The game's landmarks don't reach back 125,000 years to the first camp, so only the herders' camp of some 8,500 years ago can be seen.
+
+### Falls of Wadi Wurayah (rank 1569)
+
+* The height of the drop is a guess: no source gives it.
+* Which way it falls is an estimate from the slope.

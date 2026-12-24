@@ -172371,8 +172371,2905 @@
       ]
     },
     {
-      "id": "newyorkcity-intrepid",
+      "id": "bahla-fort",
+      "outside_city": true,
       "rank": 1558,
+      "group": "bahla-fort",
+      "name": "Bahla Fort",
+      "category": "Historic buildings",
+      "anchor": [
+        22.964619,
+        57.300769
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          144,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          22.964619,
+          57.300769
+        ],
+        "rect": [
+          190,
+          200
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the foot of the fort's rock"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bahla-fort",
+            "phase": "citadel"
+          },
+          "caption": "mud, straw and a big rock. Jinn did the rest, people say",
+          "top_m": 31.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bahla_Fort (the citadel is the oldest part; Bait al-Hadith from the Ya'riba, 1624-1743; Bait al-Jabal 18th century; opened again in 2012)",
+            "https://whc.unesco.org/document/216737 (Bahla Fort: mud brick on stone foundations on a rock, round towers, toothed walls)",
+            "https://whc.unesco.org/en/list/433",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; every height; the citadel's blocks. The jinn are a local tale"
+          ]
+        },
+        {
+          "from": 1740,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bahla-fort",
+            "phase": "palaces"
+          },
+          "caption": "two new palaces, leaning on the old wall like cats",
+          "top_m": 31.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bahla_Fort (the citadel is the oldest part; Bait al-Hadith from the Ya'riba, 1624-1743; Bait al-Jabal 18th century; opened again in 2012)",
+            "https://whc.unesco.org/document/216737 (Bahla Fort: mud brick on stone foundations on a rock, round towers, toothed walls)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the palaces' sizes and heights"
+          ]
+        },
+        {
+          "from": 1920,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bahla-fort",
+            "phase": "ruin"
+          },
+          "caption": "rain is not good for mud",
+          "top_m": 22.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bahla_Fort (the citadel is the oldest part; Bait al-Hadith from the Ya'riba, 1624-1743; Bait al-Jabal 18th century; opened again in 2012)",
+            "https://whc.unesco.org/document/216737 (Bahla Fort: mud brick on stone foundations on a rock, round towers, toothed walls)",
+            "Builder's estimates: the year; how much was left"
+          ]
+        },
+        {
+          "from": 2012,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "bahla-fort",
+            "phase": "now"
+          },
+          "caption": "25 years of plastering, and not a jinn in sight",
+          "top_m": 31.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bahla_Fort (the citadel is the oldest part; Bait al-Hadith from the Ya'riba, 1624-1743; Bait al-Jabal 18th century; opened again in 2012)",
+            "https://whc.unesco.org/document/216737 (Bahla Fort: mud brick on stone foundations on a rock, round towers, toothed walls)",
+            "https://whc.unesco.org/en/list/433",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the palaces' sizes and heights; the palms"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "al-ayn-tombs",
+      "outside_city": true,
+      "rank": 1559,
+      "group": "al-ayn-tombs",
+      "name": "Beehive Tombs of Al-Ayn",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        23.214576,
+        56.96215
+      ],
+      "yaw_deg": 62,
+      "footprint": {
+        "rect": [
+          138,
+          36
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          23.214576,
+          56.96215
+        ],
+        "rect": [
+          200,
+          120
+        ],
+        "yaw_deg": 62,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the gravel ridge and its slopes"
+        ]
+      },
+      "stages": [
+        {
+          "from": -3000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "al-ayn-tombs",
+            "phase": "new"
+          },
+          "caption": "stone beehives in a row. No honey. I looked in all of them",
+          "top_m": 9.2,
+          "sources": [
+            "https://whc.unesco.org/document/216740 (Bat, Al-Khutm and Al-Ayn: a row of round tombs of dry stone from the start of the 3rd millennium BCE)",
+            "https://atlasobscura.com/places/beehive-tombs-of-al-ayn-oman (about 19 tombs along a ridge; the place)",
+            "https://whc.unesco.org/en/list/434",
+            "Builder's estimates: the year; the ridge's bearing; the tombs' sizes and places in the row"
+          ]
+        },
+        {
+          "from": 1,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "al-ayn-tombs",
+            "phase": "now"
+          },
+          "caption": "5,000 years, no cement, and most of them still stand",
+          "top_m": 9.1,
+          "sources": [
+            "https://whc.unesco.org/document/216740 (Bat, Al-Khutm and Al-Ayn: a row of round tombs of dry stone from the start of the 3rd millennium BCE)",
+            "https://atlasobscura.com/places/beehive-tombs-of-al-ayn-oman (about 19 tombs along a ridge; the place)",
+            "https://whc.unesco.org/en/list/434",
+            "Builder's estimates: the year; which tombs have fallen"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sumhuram",
+      "outside_city": true,
+      "rank": 1560,
+      "group": "sumhuram",
+      "name": "Sumhuram",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        17.0389,
+        54.4343
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          162,
+          140
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          17.0389,
+          54.4343
+        ],
+        "rect": [
+          200,
+          170
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the hill over the lagoon"
+        ]
+      },
+      "stages": [
+        {
+          "from": -250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sumhuram",
+            "phase": "port"
+          },
+          "caption": "the smell reaches you a mile out. It's worth more than gold",
+          "top_m": 11.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Khor_Rori",
+            "https://whc.unesco.org/document/151528 (Land of Frankincense: Sumhuram, 130 by 70 m; the north side the strongest, with three gates one behind the other; the temple; the well)",
+            "https://whc.unesco.org/en/list/1010",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the houses, a simpler plan"
+          ]
+        },
+        {
+          "from": 420,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "sumhuram",
+            "phase": "ruin"
+          },
+          "caption": "sand shut the harbour, so everyone shut the town",
+          "top_m": 4.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Khor_Rori",
+            "https://whc.unesco.org/document/151528 (Land of Frankincense: Sumhuram, 130 by 70 m; the north side the strongest, with three gates one behind the other; the temple; the well)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; how much of each wall is left; the houses, a simpler plan"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "falaj-daris",
+      "outside_city": true,
+      "rank": 1561,
+      "group": "falaj-daris",
+      "name": "Falaj Daris",
+      "category": "Engineering",
+      "anchor": [
+        22.972806,
+        57.549366
+      ],
+      "yaw_deg": 110,
+      "footprint": {
+        "rect": [
+          28,
+          106
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          22.972806,
+          57.549366
+        ],
+        "rect": [
+          50,
+          120
+        ],
+        "yaw_deg": 110,
+        "sources": [
+          "Builder's estimate: the banks of the channel"
+        ]
+      },
+      "stages": [
+        {
+          "from": 500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "falaj-daris",
+            "phase": "dug"
+          },
+          "caption": "they dug a tunnel to a mountain and brought back a stream",
+          "top_m": 11.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Aflaj_Irrigation_Systems_of_Oman",
+            "https://whc.unesco.org/document/152044 (Aflaj Irrigation Systems of Oman: Falaj Daris at Nizwa)",
+            "https://whc.unesco.org/en/list/1207",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the point, through Overture Maps)",
+            "Builder's estimates: the year; the channel's bearing, width and depth; the palms; the tunnel's mouth, which is moved here to be seen"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "falaj-daris",
+            "phase": "now"
+          },
+          "caption": "your turn at the water is from four until half past",
+          "top_m": 11.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Aflaj_Irrigation_Systems_of_Oman",
+            "https://whc.unesco.org/document/152044 (Aflaj Irrigation Systems of Oman: Falaj Daris at Nizwa)",
+            "https://whc.unesco.org/en/list/1207",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the point, through Overture Maps)",
+            "Builder's estimates: the year; the channel's bearing, width and depth; the bridges; the tunnel's mouth, which is moved here to be seen"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bibi-maryam-mausoleum",
+      "outside_city": true,
+      "rank": 1562,
+      "group": "bibi-maryam-mausoleum",
+      "name": "Tomb of Bibi Maryam",
+      "category": "religious sites",
+      "anchor": [
+        22.696841,
+        59.373086
+      ],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [
+          28,
+          26
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          22.696841,
+          59.373086
+        ],
+        "rect": [
+          140,
+          120
+        ],
+        "yaw_deg": 80,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the bare ground of the old town"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1311,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bibi-maryam-mausoleum",
+            "phase": "blue"
+          },
+          "caption": "blue tiles by boat from Persia, for one grave and a fine view",
+          "top_m": 11.1,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/bibi-maryam-mausoleum/ (8 m a side and 5.8 m high, about 11 m with the dome; a ring of 16 sides; about 1300-1320; Qalhat sacked in 1508)",
+            "https://whc.unesco.org/en/list/1537",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the dome's colour and height; the court round it"
+          ]
+        },
+        {
+          "from": 1508,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bibi-maryam-mausoleum",
+            "phase": "alone"
+          },
+          "caption": "the whole town burned. This is what's left of it",
+          "top_m": 9.3,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/bibi-maryam-mausoleum/ (8 m a side and 5.8 m high, about 11 m with the dome; a ring of 16 sides; about 1300-1320; Qalhat sacked in 1508)",
+            "https://whc.unesco.org/en/list/1537",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: when the dome fell; the walls round it"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bibi-maryam-mausoleum",
+            "phase": "now"
+          },
+          "caption": "poles to hold it up, till someone thinks of something better",
+          "top_m": 9.3,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/bibi-maryam-mausoleum/ (8 m a side and 5.8 m high, about 11 m with the dome; a ring of 16 sides; about 1300-1320; Qalhat sacked in 1508)",
+            "https://whc.unesco.org/en/list/1537",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; where the poles stand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qalat-al-bahrain",
+      "outside_city": true,
+      "rank": 1563,
+      "group": "qalat-al-bahrain",
+      "name": "Qal'at al-Bahrain",
+      "category": "Historic buildings",
+      "anchor": [
+        26.233417,
+        50.520199
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          208,
+          144
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          26.233417,
+          50.520199
+        ],
+        "rect": [
+          330,
+          260
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the mound under the fort"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1561,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "qalat-al-bahrain",
+            "phase": "bastions"
+          },
+          "caption": "three pointy corners, by a man with a book on pointy corners",
+          "top_m": 20.0,
+          "sources": [
+            "https://whc.unesco.org/document/168880 (Qal'at al-Bahrain: the first fort of the early 15th century, enlarged in 1529, bastions from 1561; the keep 20 by 20.5 m and 11.5 m high; the dry moat)",
+            "https://whc.unesco.org/en/list/1192",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the walls' heights; the rooms inside, a simpler plan"
+          ]
+        },
+        {
+          "from": 1750,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "qalat-al-bahrain",
+            "phase": "ruin"
+          },
+          "caption": "a fort on a town on a town on a town. And now sand",
+          "top_m": 12.8,
+          "sources": [
+            "https://whc.unesco.org/document/168880 (Qal'at al-Bahrain: the first fort of the early 15th century, enlarged in 1529, bastions from 1561; the keep 20 by 20.5 m and 11.5 m high; the dry moat)",
+            "Builder's estimates: the year; how much was left"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "qalat-al-bahrain",
+            "phase": "now"
+          },
+          "caption": "4,000 years deep, if you bring a spade",
+          "top_m": 20.0,
+          "sources": [
+            "https://whc.unesco.org/document/168880 (Qal'at al-Bahrain: the first fort of the early 15th century, enlarged in 1529, bastions from 1561; the keep 20 by 20.5 m and 11.5 m high; the dry moat)",
+            "https://whc.unesco.org/en/list/1192",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the walls' heights; the rooms inside, a simpler plan"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bu-mahir-fort",
+      "outside_city": true,
+      "rank": 1564,
+      "group": "bu-mahir-fort",
+      "name": "Bu Mahir Fort",
+      "category": "Historic buildings",
+      "anchor": [
+        26.241258,
+        50.613534
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          54,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          26.241258,
+          50.613534
+        ],
+        "rect": [
+          60,
+          66
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the fort's own ground by the sea"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1840,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bu-mahir-fort",
+            "phase": "fort"
+          },
+          "caption": "the pearl boats leave from here. Four months, one breath at a time",
+          "top_m": 8.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bu_Maher_Fort (1840, four round towers; destroyed in 1868; built again in the 1970s; one tower left)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the plan, but for the tower that is left; the heights"
+          ]
+        },
+        {
+          "from": 1868,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bu-mahir-fort",
+            "phase": "ruin"
+          },
+          "caption": "gunboats came. The pearls hid",
+          "top_m": 2.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bu_Maher_Fort (1840, four round towers; destroyed in 1868; built again in the 1970s; one tower left)",
+            "Builder's estimates: how much was left"
+          ]
+        },
+        {
+          "from": 1978,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "bu-mahir-fort",
+            "phase": "now"
+          },
+          "caption": "one tower back out of four, and a path to follow home",
+          "top_m": 8.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bu_Maher_Fort (1840, four round towers; destroyed in 1868; built again in the 1970s; one tower left)",
+            "https://pearlingpath.bh/en/location/qalat-bu-mahir/",
+            "https://whc.unesco.org/en/list/1364",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the boardwalk, which came later"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aali-royal-mounds",
+      "outside_city": true,
+      "rank": 1565,
+      "group": "aali-royal-mounds",
+      "name": "Royal Mound of A'ali",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        26.15941,
+        50.515686
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          64,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          26.15941,
+          50.515686
+        ],
+        "rect": [
+          68,
+          68
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the fenced foot of the mound"
+        ]
+      },
+      "stages": [
+        {
+          "from": -1800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "aali-royal-mounds",
+            "phase": "tower"
+          },
+          "caption": "a king's grave in two storeys. He took the upstairs with him",
+          "top_m": 12.6,
+          "sources": [
+            "https://whc.unesco.org/document/176123 (Dilmun Burial Mounds: the royal ones up to 50 m across, towers of two storeys like a ziggurat, with a ring wall; about 2050-1750 BCE)",
+            "https://whc.unesco.org/en/list/1542",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the point, through Overture Maps)",
+            "Builder's estimates: the year; the heights; the mound's exact middle; the way in"
+          ]
+        },
+        {
+          "from": -1300,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "aali-royal-mounds",
+            "phase": "mound"
+          },
+          "caption": "the roof fell in, the sand blew over, and now it's a hill",
+          "top_m": 11.4,
+          "sources": [
+            "https://whc.unesco.org/document/176123 (Dilmun Burial Mounds: the royal ones up to 50 m across, towers of two storeys like a ziggurat, with a ring wall; about 2050-1750 BCE)",
+            "Builder's estimates: the year; the hill's height and shape"
+          ]
+        },
+        {
+          "from": 1889,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aali-royal-mounds",
+            "phase": "now"
+          },
+          "caption": "somebody cut a slice to see what's in it. Very little",
+          "top_m": 11.3,
+          "sources": [
+            "https://whc.unesco.org/document/176123 (Dilmun Burial Mounds: the royal ones up to 50 m across, towers of two storeys like a ziggurat, with a ring wall; about 2050-1750 BCE)",
+            "https://whc.unesco.org/en/list/1542",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the point, through Overture Maps)",
+            "Builder's estimates: the year; where the trench runs; the hill's height and shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "al-zubarah-fort",
+      "outside_city": true,
+      "rank": 1566,
+      "group": "al-zubarah-fort",
+      "name": "Al Zubarah Fort",
+      "category": "Historic buildings",
+      "anchor": [
+        25.976955,
+        51.045405
+      ],
+      "yaw_deg": 156,
+      "footprint": {
+        "rect": [
+          48,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          25.976955,
+          51.045405
+        ],
+        "rect": [
+          140,
+          140
+        ],
+        "yaw_deg": 156,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the desert round the fort"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1938,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "al-zubarah-fort",
+            "phase": "now"
+          },
+          "caption": "a new fort to guard an old town with nobody in it",
+          "top_m": 10.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Al_Zubara_Fort (1938; three round towers and a square one; walls 1 m thick; a well in the court)",
+            "https://static.qm.org.qa/media/documents/Al_Zubarah_Visitor_Guide_EN_Nov_22.pdf",
+            "https://whc.unesco.org/en/list/1402",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the rooms round the court"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hili-grand-tomb",
+      "outside_city": true,
+      "rank": 1567,
+      "group": "hili-grand-tomb",
+      "name": "Hili Grand Tomb",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        24.292237,
+        55.793828
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          20,
+          20
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          24.292237,
+          55.793828
+        ],
+        "rect": [
+          60,
+          60
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the lawn round the tomb"
+        ]
+      },
+      "stages": [
+        {
+          "from": -2200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hili-grand-tomb",
+            "phase": "tomb"
+          },
+          "caption": "two oryxes over the door. They have been told to wait",
+          "top_m": 5.5,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=205999 (the Grand Tomb: 12 m across; two doors with people and oryxes; six rooms; about 2300-2000 BCE; restored in 2005)",
+            "https://whc.unesco.org/en/list/1343",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the height; the roof; the carving, a simpler one; which way the doors look"
+          ]
+        },
+        {
+          "from": -1500,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "hili-grand-tomb",
+            "phase": "fallen"
+          },
+          "caption": "a pile of very good stones",
+          "top_m": 2.0,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=205999 (the Grand Tomb: 12 m across; two doors with people and oryxes; six rooms; about 2300-2000 BCE; restored in 2005)",
+            "Builder's estimates: the year; how it fell"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "hili-grand-tomb",
+            "phase": "now"
+          },
+          "caption": "somebody did the jigsaw. The oryxes are still waiting",
+          "top_m": 3.9,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=205999 (the Grand Tomb: 12 m across; two doors with people and oryxes; six rooms; about 2300-2000 BCE; restored in 2005)",
+            "https://whc.unesco.org/en/list/1343",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the carving, a simpler one; which way the doors look"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "faya-rock-shelter",
+      "outside_city": true,
+      "rank": 1568,
+      "group": "faya-rock-shelter",
+      "name": "Rock Shelter of Jebel Faya",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        25.1222,
+        55.8474
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          66,
+          46
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 181,
+        "shoulder_m": 12
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            -300,
+            -20,
+            287.0,
+            270
+          ],
+          [
+            -220,
+            -360,
+            264.8,
+            270
+          ],
+          [
+            -420,
+            -200,
+            269.3,
+            200
+          ],
+          [
+            -120,
+            200,
+            258.4,
+            150
+          ],
+          [
+            0,
+            -120,
+            212.2,
+            80
+          ],
+          [
+            -100,
+            40,
+            215.8,
+            110
+          ],
+          [
+            -100,
+            -100,
+            229.7,
+            80
+          ],
+          [
+            -380,
+            0,
+            308.4,
+            80
+          ],
+          [
+            -240,
+            120,
+            260.4,
+            110
+          ],
+          [
+            40,
+            -120,
+            210.1,
+            80
+          ],
+          [
+            -420,
+            -120,
+            282.0,
+            110
+          ],
+          [
+            -320,
+            60,
+            295.6,
+            80
+          ],
+          [
+            -20,
+            340,
+            203.2,
+            80
+          ],
+          [
+            20,
+            240,
+            203.0,
+            60
+          ],
+          [
+            -180,
+            180,
+            269.6,
+            45
+          ],
+          [
+            -540,
+            -80,
+            214.2,
+            80
+          ],
+          [
+            -420,
+            -380,
+            223.1,
+            80
+          ],
+          [
+            -160,
+            -80,
+            249.0,
+            60
+          ],
+          [
+            -360,
+            -180,
+            285.2,
+            60
+          ],
+          [
+            -520,
+            -140,
+            249.5,
+            45
+          ],
+          [
+            -80,
+            -280,
+            238.1,
+            45
+          ],
+          [
+            -300,
+            120,
+            271.5,
+            60
+          ],
+          [
+            -440,
+            -40,
+            272.8,
+            45
+          ],
+          [
+            80,
+            -180,
+            198.8,
+            60
+          ],
+          [
+            -60,
+            -140,
+            214.2,
+            45
+          ],
+          [
+            -220,
+            -80,
+            277.4,
+            45
+          ],
+          [
+            -260,
+            220,
+            204.6,
+            60
+          ],
+          [
+            0,
+            120,
+            191.7,
+            34
+          ],
+          [
+            -40,
+            260,
+            217.2,
+            60
+          ],
+          [
+            60,
+            -60,
+            198.5,
+            26
+          ],
+          [
+            -360,
+            -380,
+            242.6,
+            60
+          ],
+          [
+            -60,
+            -60,
+            202.9,
+            34
+          ],
+          [
+            40,
+            380,
+            198.5,
+            45
+          ],
+          [
+            -160,
+            -340,
+            269.2,
+            45
+          ],
+          [
+            -380,
+            -140,
+            293.1,
+            45
+          ],
+          [
+            -340,
+            20,
+            306.3,
+            45
+          ],
+          [
+            -480,
+            -40,
+            238.2,
+            34
+          ],
+          [
+            -120,
+            -40,
+            223.5,
+            34
+          ],
+          [
+            -360,
+            -260,
+            262.9,
+            60
+          ],
+          [
+            -160,
+            -300,
+            261.6,
+            45
+          ],
+          [
+            -160,
+            200,
+            266.3,
+            45
+          ],
+          [
+            -60,
+            -240,
+            213.6,
+            34
+          ],
+          [
+            -380,
+            60,
+            280.6,
+            34
+          ],
+          [
+            -400,
+            -40,
+            293.4,
+            45
+          ],
+          [
+            -560,
+            -140,
+            218.4,
+            34
+          ],
+          [
+            -500,
+            -80,
+            236.4,
+            34
+          ],
+          [
+            -60,
+            -20,
+            199.5,
+            34
+          ],
+          [
+            -60,
+            300,
+            209.1,
+            45
+          ],
+          [
+            -480,
+            -140,
+            274.4,
+            34
+          ],
+          [
+            40,
+            -60,
+            199.0,
+            26
+          ],
+          [
+            -120,
+            -280,
+            245.5,
+            34
+          ],
+          [
+            -20,
+            -60,
+            191.2,
+            26
+          ],
+          [
+            -540,
+            0,
+            200.0,
+            80
+          ],
+          [
+            -500,
+            -180,
+            256.4,
+            34
+          ],
+          [
+            -320,
+            200,
+            202.8,
+            45
+          ],
+          [
+            -460,
+            0,
+            242.7,
+            26
+          ],
+          [
+            -380,
+            120,
+            235.6,
+            34
+          ],
+          [
+            -220,
+            200,
+            228.7,
+            34
+          ],
+          [
+            -20,
+            120,
+            194.4,
+            26
+          ],
+          [
+            -40,
+            -120,
+            210.7,
+            45
+          ],
+          [
+            -480,
+            -360,
+            207.2,
+            45
+          ],
+          [
+            -40,
+            -260,
+            207.8,
+            34
+          ],
+          [
+            -440,
+            140,
+            208.3,
+            34
+          ],
+          [
+            -400,
+            80,
+            252.0,
+            34
+          ],
+          [
+            -80,
+            -180,
+            197.1,
+            80
+          ],
+          [
+            -80,
+            -40,
+            207.5,
+            26
+          ],
+          [
+            -280,
+            -200,
+            251.4,
+            34
+          ],
+          [
+            60,
+            -80,
+            200.6,
+            26
+          ],
+          [
+            -240,
+            -60,
+            282.7,
+            34
+          ],
+          [
+            -360,
+            40,
+            305.4,
+            26
+          ],
+          [
+            -140,
+            80,
+            223.2,
+            45
+          ],
+          [
+            -40,
+            -40,
+            190.1,
+            26
+          ],
+          [
+            -20,
+            -240,
+            197.1,
+            34
+          ],
+          [
+            -40,
+            0,
+            197.3,
+            26
+          ],
+          [
+            20,
+            140,
+            190.5,
+            26
+          ],
+          [
+            -420,
+            120,
+            221.2,
+            34
+          ],
+          [
+            -340,
+            160,
+            222.7,
+            26
+          ],
+          [
+            120,
+            -160,
+            191.2,
+            34
+          ],
+          [
+            -520,
+            -100,
+            228.1,
+            26
+          ],
+          [
+            -180,
+            -340,
+            273.8,
+            34
+          ],
+          [
+            -520,
+            -20,
+            209.0,
+            34
+          ],
+          [
+            -60,
+            240,
+            233.2,
+            26
+          ],
+          [
+            -320,
+            -400,
+            249.1,
+            45
+          ],
+          [
+            -180,
+            -80,
+            258.0,
+            26
+          ],
+          [
+            -60,
+            40,
+            211.0,
+            26
+          ],
+          [
+            -440,
+            40,
+            242.8,
+            26
+          ],
+          [
+            80,
+            -140,
+            203.5,
+            26
+          ],
+          [
+            -420,
+            -140,
+            290.2,
+            26
+          ],
+          [
+            -360,
+            120,
+            242.7,
+            26
+          ],
+          [
+            -200,
+            -60,
+            270.9,
+            26
+          ],
+          [
+            -80,
+            -240,
+            218.8,
+            26
+          ],
+          [
+            -480,
+            -60,
+            245.1,
+            26
+          ],
+          [
+            -540,
+            80,
+            193.9,
+            80
+          ],
+          [
+            60,
+            -160,
+            204.2,
+            34
+          ],
+          [
+            0,
+            380,
+            198.1,
+            26
+          ],
+          [
+            -340,
+            -220,
+            267.7,
+            26
+          ],
+          [
+            -320,
+            240,
+            190.2,
+            34
+          ],
+          [
+            -100,
+            -160,
+            205.9,
+            26
+          ],
+          [
+            -220,
+            160,
+            253.7,
+            26
+          ],
+          [
+            -220,
+            -380,
+            270.9,
+            26
+          ],
+          [
+            -600,
+            -120,
+            196.7,
+            34
+          ],
+          [
+            -240,
+            260,
+            194.3,
+            34
+          ],
+          [
+            -500,
+            -160,
+            260.6,
+            26
+          ],
+          [
+            -40,
+            -80,
+            199.2,
+            26
+          ],
+          [
+            -200,
+            220,
+            229.6,
+            26
+          ],
+          [
+            -540,
+            -180,
+            227.3,
+            26
+          ],
+          [
+            -300,
+            -200,
+            255.0,
+            34
+          ],
+          [
+            20,
+            -180,
+            195.0,
+            34
+          ],
+          [
+            -380,
+            -440,
+            218.3,
+            26
+          ],
+          [
+            -460,
+            20,
+            234.8,
+            26
+          ],
+          [
+            -80,
+            280,
+            219.4,
+            26
+          ],
+          [
+            -220,
+            240,
+            206.0,
+            26
+          ],
+          [
+            -260,
+            200,
+            214.2,
+            26
+          ],
+          [
+            -40,
+            20,
+            200.9,
+            26
+          ],
+          [
+            -80,
+            -580,
+            189.6,
+            60
+          ],
+          [
+            -60,
+            -120,
+            215.3,
+            26
+          ],
+          [
+            -120,
+            40,
+            218.2,
+            26
+          ],
+          [
+            80,
+            380,
+            186.3,
+            26
+          ],
+          [
+            0,
+            240,
+            209.2,
+            26
+          ],
+          [
+            20,
+            -440,
+            189.2,
+            45
+          ],
+          [
+            -500,
+            -20,
+            217.2,
+            26
+          ],
+          [
+            60,
+            220,
+            188.8,
+            34
+          ],
+          [
+            100,
+            -160,
+            197.5,
+            26
+          ],
+          [
+            -160,
+            -260,
+            244.0,
+            26
+          ],
+          [
+            -420,
+            200,
+            191.8,
+            45
+          ],
+          [
+            20,
+            280,
+            191.8,
+            34
+          ],
+          [
+            -380,
+            -80,
+            279.1,
+            34
+          ],
+          [
+            -360,
+            140,
+            230.8,
+            26
+          ],
+          [
+            -300,
+            0,
+            293.3,
+            26
+          ],
+          [
+            -360,
+            -240,
+            266.7,
+            26
+          ],
+          [
+            -460,
+            120,
+            205.9,
+            26
+          ],
+          [
+            -580,
+            -160,
+            204.1,
+            26
+          ],
+          [
+            -300,
+            200,
+            206.1,
+            26
+          ],
+          [
+            -480,
+            -340,
+            211.2,
+            26
+          ],
+          [
+            60,
+            280,
+            183.7,
+            26
+          ],
+          [
+            -460,
+            -20,
+            251.0,
+            26
+          ],
+          [
+            -200,
+            -380,
+            269.5,
+            26
+          ],
+          [
+            -160,
+            160,
+            258.1,
+            26
+          ],
+          [
+            -440,
+            -60,
+            273.9,
+            26
+          ],
+          [
+            20,
+            360,
+            198.1,
+            34
+          ],
+          [
+            -340,
+            40,
+            307.0,
+            26
+          ],
+          [
+            -120,
+            -100,
+            236.7,
+            26
+          ],
+          [
+            -60,
+            260,
+            225.9,
+            26
+          ],
+          [
+            -400,
+            140,
+            219.0,
+            26
+          ],
+          [
+            -380,
+            200,
+            195.0,
+            34
+          ],
+          [
+            -380,
+            -420,
+            227.7,
+            26
+          ],
+          [
+            -380,
+            160,
+            211.1,
+            26
+          ],
+          [
+            -520,
+            -40,
+            213.4,
+            26
+          ],
+          [
+            -20,
+            100,
+            187.0,
+            26
+          ],
+          [
+            -40,
+            -280,
+            209.4,
+            26
+          ],
+          [
+            -100,
+            -240,
+            219.9,
+            26
+          ],
+          [
+            -300,
+            100,
+            279.0,
+            26
+          ],
+          [
+            -200,
+            140,
+            257.1,
+            26
+          ],
+          [
+            80,
+            -60,
+            190.9,
+            26
+          ],
+          [
+            -580,
+            -120,
+            204.2,
+            26
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          25.1222,
+          55.8474
+        ],
+        "rect": [
+          130,
+          110
+        ],
+        "yaw_deg": 0,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the foot of the ridge"
+        ]
+      },
+      "stages": [
+        {
+          "from": -23000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "faya-rock-shelter",
+            "phase": "empty"
+          },
+          "caption": "people camped here for 130,000 years. Then the rain stopped, and so did they",
+          "top_m": 15.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jebel_Faya (people from about 210,000 years ago on; the last of the old layers about 80,000)",
+            "https://radar.brookes.ac.uk/radar/file/60ef6e63-5d7c-4c0c-96df-8161b826d765/1/s12520-025-02164-z.pdf (the shelter 20 m wide and 5 m deep)",
+            "https://whc.unesco.org/en/list/1735",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the point, through Overture Maps)",
+            "Builder's estimates: the place on the ridge, some 200 m either way; the rock's shape"
+          ]
+        },
+        {
+          "from": -6500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "faya-rock-shelter",
+            "phase": "herders"
+          },
+          "caption": "somebody is back after 70,000 years, and has brought goats",
+          "top_m": 15.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jebel_Faya (people from about 210,000 years ago on; the last of the old layers about 80,000)",
+            "https://radar.brookes.ac.uk/radar/file/60ef6e63-5d7c-4c0c-96df-8161b826d765/1/s12520-025-02164-z.pdf (the shelter 20 m wide and 5 m deep)",
+            "Builder's estimates: the year, from graves of herders close by; the fire and the skins; the rock's shape"
+          ]
+        },
+        {
+          "from": -3000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "faya-rock-shelter",
+            "phase": "empty"
+          },
+          "caption": "quiet again. There's still ash from the last lot",
+          "top_m": 15.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jebel_Faya (people from about 210,000 years ago on; the last of the old layers about 80,000)",
+            "Builder's estimates: the year; the rock's shape"
+          ]
+        },
+        {
+          "from": 2003,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "faya-rock-shelter",
+            "phase": "now"
+          },
+          "caption": "they are digging for somebody's breakfast, 210,000 years late",
+          "top_m": 15.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jebel_Faya (people from about 210,000 years ago on; the last of the old layers about 80,000)",
+            "https://radar.brookes.ac.uk/radar/file/60ef6e63-5d7c-4c0c-96df-8161b826d765/1/s12520-025-02164-z.pdf (the shelter 20 m wide and 5 m deep)",
+            "https://whc.unesco.org/en/list/1735",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the point, through Overture Maps)",
+            "Builder's estimates: the place on the ridge, some 200 m either way; the rock's shape; the trench and its cloth roof"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wadi-wurayah-falls",
+      "outside_city": true,
+      "rank": 1569,
+      "group": "wadi-wurayah-falls",
+      "name": "Falls of Wadi Wurayah",
+      "category": "Natural wonders",
+      "anchor": [
+        25.3959,
+        56.2691
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          50,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 329,
+        "shoulder_m": 12
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            220,
+            -300,
+            454.8,
+            270
+          ],
+          [
+            -220,
+            140,
+            455.3,
+            200
+          ],
+          [
+            0,
+            440,
+            428.7,
+            200
+          ],
+          [
+            -20,
+            -420,
+            406.7,
+            200
+          ],
+          [
+            -20,
+            -120,
+            365.4,
+            80
+          ],
+          [
+            -280,
+            300,
+            425.3,
+            110
+          ],
+          [
+            200,
+            -100,
+            433.9,
+            60
+          ],
+          [
+            -300,
+            0,
+            423.4,
+            150
+          ],
+          [
+            400,
+            240,
+            370.5,
+            150
+          ],
+          [
+            80,
+            -100,
+            360.2,
+            60
+          ],
+          [
+            -120,
+            -20,
+            359.7,
+            150
+          ],
+          [
+            280,
+            -100,
+            404.0,
+            60
+          ],
+          [
+            -320,
+            -240,
+            386.4,
+            200
+          ],
+          [
+            140,
+            -80,
+            402.1,
+            45
+          ],
+          [
+            360,
+            -100,
+            374.4,
+            60
+          ],
+          [
+            260,
+            200,
+            368.4,
+            150
+          ],
+          [
+            100,
+            80,
+            364.1,
+            45
+          ],
+          [
+            420,
+            -120,
+            358.2,
+            80
+          ],
+          [
+            -40,
+            120,
+            356.1,
+            80
+          ],
+          [
+            240,
+            -80,
+            427.1,
+            45
+          ],
+          [
+            40,
+            -120,
+            357.6,
+            80
+          ],
+          [
+            -80,
+            -200,
+            369.8,
+            110
+          ],
+          [
+            140,
+            100,
+            368.5,
+            60
+          ],
+          [
+            360,
+            80,
+            358.8,
+            45
+          ],
+          [
+            480,
+            120,
+            346.3,
+            80
+          ],
+          [
+            240,
+            -140,
+            418.1,
+            110
+          ],
+          [
+            100,
+            -80,
+            369.8,
+            45
+          ],
+          [
+            400,
+            100,
+            351.7,
+            60
+          ],
+          [
+            320,
+            -80,
+            390.1,
+            45
+          ],
+          [
+            480,
+            -160,
+            346.4,
+            110
+          ],
+          [
+            180,
+            460,
+            360.7,
+            110
+          ],
+          [
+            200,
+            80,
+            362.0,
+            45
+          ],
+          [
+            100,
+            -400,
+            426.5,
+            80
+          ],
+          [
+            300,
+            80,
+            356.6,
+            45
+          ],
+          [
+            -360,
+            240,
+            391.9,
+            80
+          ],
+          [
+            180,
+            -60,
+            426.9,
+            26
+          ],
+          [
+            520,
+            -80,
+            345.0,
+            45
+          ],
+          [
+            -380,
+            340,
+            384.8,
+            110
+          ],
+          [
+            140,
+            160,
+            361.2,
+            80
+          ],
+          [
+            -280,
+            220,
+            445.9,
+            80
+          ],
+          [
+            -180,
+            0,
+            406.5,
+            60
+          ],
+          [
+            -200,
+            -380,
+            361.4,
+            200
+          ],
+          [
+            360,
+            -160,
+            376.2,
+            110
+          ],
+          [
+            540,
+            80,
+            338.0,
+            45
+          ],
+          [
+            120,
+            60,
+            374.3,
+            26
+          ],
+          [
+            20,
+            -60,
+            357.8,
+            26
+          ],
+          [
+            140,
+            -120,
+            392.3,
+            60
+          ],
+          [
+            260,
+            60,
+            366.3,
+            34
+          ],
+          [
+            -80,
+            80,
+            368.7,
+            60
+          ],
+          [
+            -480,
+            -260,
+            374.2,
+            110
+          ],
+          [
+            480,
+            -80,
+            348.8,
+            45
+          ],
+          [
+            340,
+            120,
+            353.3,
+            80
+          ],
+          [
+            0,
+            -80,
+            361.3,
+            45
+          ],
+          [
+            -180,
+            320,
+            370.6,
+            80
+          ],
+          [
+            120,
+            -60,
+            386.6,
+            26
+          ],
+          [
+            400,
+            -60,
+            361.6,
+            34
+          ],
+          [
+            520,
+            180,
+            328.9,
+            80
+          ],
+          [
+            0,
+            80,
+            348.2,
+            45
+          ],
+          [
+            440,
+            60,
+            347.6,
+            34
+          ],
+          [
+            180,
+            -80,
+            428.8,
+            45
+          ],
+          [
+            -260,
+            40,
+            442.6,
+            60
+          ],
+          [
+            560,
+            -100,
+            328.9,
+            60
+          ],
+          [
+            140,
+            -520,
+            346.4,
+            110
+          ],
+          [
+            -400,
+            -80,
+            373.4,
+            80
+          ],
+          [
+            180,
+            300,
+            347.0,
+            60
+          ],
+          [
+            -60,
+            180,
+            370.0,
+            80
+          ],
+          [
+            460,
+            -260,
+            335.7,
+            110
+          ],
+          [
+            40,
+            -80,
+            357.1,
+            45
+          ],
+          [
+            -200,
+            -80,
+            369.3,
+            80
+          ],
+          [
+            280,
+            -60,
+            406.9,
+            26
+          ],
+          [
+            -160,
+            -200,
+            364.4,
+            60
+          ],
+          [
+            160,
+            60,
+            378.6,
+            26
+          ],
+          [
+            140,
+            240,
+            348.4,
+            60
+          ],
+          [
+            500,
+            60,
+            343.7,
+            34
+          ],
+          [
+            -160,
+            540,
+            360.7,
+            80
+          ],
+          [
+            440,
+            -60,
+            353.5,
+            34
+          ],
+          [
+            360,
+            -60,
+            376.6,
+            26
+          ],
+          [
+            400,
+            60,
+            356.0,
+            34
+          ],
+          [
+            240,
+            80,
+            355.4,
+            45
+          ],
+          [
+            340,
+            60,
+            368.8,
+            34
+          ],
+          [
+            40,
+            -440,
+            414.0,
+            60
+          ],
+          [
+            280,
+            320,
+            340.9,
+            60
+          ],
+          [
+            -420,
+            100,
+            366.4,
+            270
+          ],
+          [
+            220,
+            -60,
+            431.7,
+            26
+          ],
+          [
+            -240,
+            180,
+            464.8,
+            60
+          ],
+          [
+            480,
+            180,
+            349.3,
+            45
+          ],
+          [
+            560,
+            120,
+            319.9,
+            60
+          ],
+          [
+            300,
+            -60,
+            399.0,
+            26
+          ],
+          [
+            0,
+            -180,
+            359.3,
+            45
+          ],
+          [
+            -200,
+            260,
+            409.4,
+            45
+          ],
+          [
+            -200,
+            40,
+            428.5,
+            45
+          ],
+          [
+            -460,
+            -360,
+            356.3,
+            60
+          ],
+          [
+            180,
+            60,
+            376.8,
+            26
+          ],
+          [
+            120,
+            460,
+            383.1,
+            60
+          ],
+          [
+            -220,
+            -40,
+            395.0,
+            45
+          ],
+          [
+            80,
+            -60,
+            359.9,
+            26
+          ],
+          [
+            340,
+            -60,
+            385.0,
+            26
+          ],
+          [
+            180,
+            -140,
+            419.9,
+            45
+          ],
+          [
+            -80,
+            140,
+            387.5,
+            45
+          ],
+          [
+            -40,
+            60,
+            353.5,
+            34
+          ],
+          [
+            -80,
+            260,
+            353.7,
+            80
+          ],
+          [
+            460,
+            80,
+            345.3,
+            45
+          ],
+          [
+            580,
+            60,
+            322.2,
+            34
+          ],
+          [
+            220,
+            60,
+            369.4,
+            26
+          ],
+          [
+            560,
+            -60,
+            334.1,
+            34
+          ],
+          [
+            300,
+            60,
+            368.0,
+            26
+          ],
+          [
+            0,
+            220,
+            347.8,
+            60
+          ],
+          [
+            340,
+            -200,
+            396.1,
+            34
+          ],
+          [
+            -20,
+            -60,
+            356.5,
+            26
+          ],
+          [
+            340,
+            200,
+            375.0,
+            60
+          ],
+          [
+            140,
+            -380,
+            436.9,
+            34
+          ],
+          [
+            140,
+            60,
+            379.7,
+            26
+          ],
+          [
+            260,
+            -60,
+            417.5,
+            26
+          ],
+          [
+            100,
+            120,
+            360.5,
+            34
+          ],
+          [
+            220,
+            320,
+            344.3,
+            34
+          ],
+          [
+            500,
+            -60,
+            348.9,
+            34
+          ],
+          [
+            -280,
+            80,
+            446.5,
+            26
+          ],
+          [
+            120,
+            -480,
+            366.6,
+            45
+          ],
+          [
+            60,
+            -60,
+            355.1,
+            26
+          ],
+          [
+            440,
+            160,
+            352.2,
+            80
+          ],
+          [
+            -220,
+            240,
+            431.4,
+            34
+          ],
+          [
+            -380,
+            -40,
+            392.7,
+            45
+          ],
+          [
+            -100,
+            580,
+            357.4,
+            60
+          ],
+          [
+            -220,
+            0,
+            418.5,
+            34
+          ],
+          [
+            200,
+            120,
+            353.1,
+            80
+          ],
+          [
+            160,
+            -60,
+            416.6,
+            26
+          ],
+          [
+            60,
+            100,
+            332.3,
+            60
+          ],
+          [
+            380,
+            -60,
+            366.3,
+            26
+          ],
+          [
+            520,
+            60,
+            345.0,
+            26
+          ],
+          [
+            320,
+            -60,
+            391.5,
+            26
+          ],
+          [
+            460,
+            -360,
+            325.0,
+            60
+          ],
+          [
+            -40,
+            -80,
+            357.7,
+            26
+          ],
+          [
+            -340,
+            300,
+            402.4,
+            45
+          ],
+          [
+            -140,
+            -140,
+            354.0,
+            45
+          ],
+          [
+            420,
+            -240,
+            350.9,
+            45
+          ],
+          [
+            -280,
+            120,
+            450.7,
+            26
+          ],
+          [
+            380,
+            60,
+            359.7,
+            26
+          ],
+          [
+            280,
+            60,
+            367.6,
+            26
+          ],
+          [
+            520,
+            100,
+            343.5,
+            45
+          ],
+          [
+            -100,
+            80,
+            379.2,
+            26
+          ],
+          [
+            -200,
+            480,
+            356.6,
+            150
+          ],
+          [
+            -540,
+            -180,
+            359.9,
+            110
+          ],
+          [
+            -320,
+            400,
+            368.4,
+            60
+          ],
+          [
+            -200,
+            220,
+            436.0,
+            34
+          ],
+          [
+            320,
+            60,
+            368.4,
+            26
+          ],
+          [
+            -200,
+            300,
+            388.0,
+            34
+          ],
+          [
+            600,
+            -60,
+            317.1,
+            34
+          ],
+          [
+            200,
+            60,
+            372.9,
+            26
+          ],
+          [
+            460,
+            -60,
+            351.4,
+            26
+          ],
+          [
+            580,
+            -160,
+            318.1,
+            45
+          ],
+          [
+            540,
+            -60,
+            341.4,
+            26
+          ],
+          [
+            -140,
+            -440,
+            374.6,
+            34
+          ],
+          [
+            420,
+            -80,
+            356.3,
+            45
+          ],
+          [
+            300,
+            460,
+            327.1,
+            80
+          ],
+          [
+            160,
+            80,
+            369.9,
+            34
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          25.3959,
+          56.2691
+        ],
+        "rect": [
+          110,
+          110
+        ],
+        "yaw_deg": 0,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the walls of the wadi"
+        ]
+      },
+      "stages": [
+        {
+          "from": -3000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wadi-wurayah-falls",
+            "phase": "now"
+          },
+          "caption": "the only tap in the desert, and nobody turns it off",
+          "top_m": 15.1,
+          "sources": [
+            "https://whc.unesco.org/document/219643 (Wadi Wurayah: pools, streams and falls all year in dark ocean rock)",
+            "https://tripomatic.com/en/poi/wadi-wurayah-waterfall-poi:16514356 (the place)",
+            "https://whc.unesco.org/en/list/1724",
+            "Builder's estimates: the year, for the falls are far older; the height of the drop; the rock's shape; which way it falls"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-intrepid",
+      "rank": 1570,
       "group": "newyorkcity-intrepid",
       "name": "Intrepid Museum",
       "category": "museums & galleries",

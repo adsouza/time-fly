@@ -28156,17 +28156,215 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-bahla": {
+      "first_pack": 4300,
+      "packs": 1,
+      "buildings": 67,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 68,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 9,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 2
+      }
+    },
+    "model-al-ayn": {
+      "first_pack": 4301,
+      "packs": 1,
+      "buildings": 41,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 41,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-khor-rori": {
+      "first_pack": 4302,
+      "packs": 1,
+      "buildings": 2548,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2358,
+        "default": 192
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 4
+      }
+    },
+    "model-nizwa-daris": {
+      "first_pack": 4303,
+      "packs": 1,
+      "buildings": 396,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 406,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 13,
+        "conflicts": 5,
+        "fitted": 5,
+        "wings": 16
+      }
+    },
+    "model-qalhat": {
+      "first_pack": 4304,
+      "packs": 1,
+      "buildings": 20,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 16,
+        "default": 4
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-qalat-al-bahrain": {
+      "first_pack": 4305,
+      "packs": 2,
+      "buildings": 17673,
+      "heights": {
+        "reported": 2,
+        "floors": 16,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 17631,
+        "default": 89
+      },
+      "street_fits": {
+        "large": 58,
+        "conflicts": 25,
+        "fitted": 23,
+        "wings": 88
+      }
+    },
+    "model-aali": {
+      "first_pack": 4307,
+      "packs": 3,
+      "buildings": 37469,
+      "heights": {
+        "reported": 441,
+        "floors": 300,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 36939,
+        "default": 23
+      },
+      "street_fits": {
+        "large": 271,
+        "conflicts": 98,
+        "fitted": 73,
+        "wings": 307
+      }
+    },
+    "model-al-zubarah": {
+      "first_pack": 4310,
+      "packs": 1,
+      "buildings": 197,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 156,
+        "default": 41
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-hili": {
+      "first_pack": 4311,
+      "packs": 1,
+      "buildings": 2395,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2432,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 23,
+        "conflicts": 6,
+        "fitted": 6,
+        "wings": 44
+      }
+    },
+    "model-jebel-faya": {
+      "first_pack": 4312,
+      "packs": 1,
+      "buildings": 564,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 537,
+        "default": 32
+      },
+      "street_fits": {
+        "large": 12,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 6
+      }
+    },
+    "model-wadi-wurayah": {
+      "first_pack": 4313,
+      "packs": 1,
+      "buildings": 2,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 55787484,
-  "records": 56732217,
-  "bytes": 490516970,
+  "buildings": 55848856,
+  "records": 56793945,
+  "bytes": 491058517,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 318157,
-    "conflicts": 115807,
-    "fitted": 87752,
-    "wings": 409645
+    "large": 318548,
+    "conflicts": 115945,
+    "fitted": 87863,
+    "wings": 410112
   }
 }

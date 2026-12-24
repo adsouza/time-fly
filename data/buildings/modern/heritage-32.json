@@ -1,0 +1,134 @@
+[
+  {
+    "id": "bahla",
+    "center": [
+      22.964619,
+      57.300769
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "bahla-fort"
+    ]
+  },
+  {
+    "id": "al-ayn",
+    "center": [
+      23.214576,
+      56.96215
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "al-ayn-tombs"
+    ]
+  },
+  {
+    "id": "khor-rori",
+    "center": [
+      17.0389,
+      54.4343
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "sumhuram"
+    ]
+  },
+  {
+    "id": "nizwa-daris",
+    "center": [
+      22.972806,
+      57.549366
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "falaj-daris"
+    ]
+  },
+  {
+    "id": "qalhat",
+    "center": [
+      22.696841,
+      59.373086
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "bibi-maryam-mausoleum"
+    ]
+  },
+  {
+    "id": "qalat-al-bahrain",
+    "center": [
+      26.233417,
+      50.520199
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "qalat-al-bahrain"
+    ]
+  },
+  {
+    "id": "aali",
+    "center": [
+      26.15941,
+      50.515686
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "aali-royal-mounds"
+    ]
+  },
+  {
+    "id": "al-zubarah",
+    "center": [
+      25.976955,
+      51.045405
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "al-zubarah-fort"
+    ]
+  },
+  {
+    "id": "hili",
+    "center": [
+      24.292237,
+      55.793828
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "hili-grand-tomb"
+    ]
+  },
+  {
+    "id": "jebel-faya",
+    "center": [
+      25.1222,
+      55.8474
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "faya-rock-shelter"
+    ]
+  },
+  {
+    "id": "wadi-wurayah",
+    "center": [
+      25.3959,
+      56.2691
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "wadi-wurayah-falls"
+    ]
+  }
+]
