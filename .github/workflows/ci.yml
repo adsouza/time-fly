@@ -26,7 +26,11 @@
 # rebuilds them in about 1.5 minutes (app changes) to 2.3 minutes (core changes), measured on a
 # 4-vCPU machine on 2026-12-03. `test`'s shards build other targets and keep their own
 # (ci-test-lib-incremental-, ci-test-core-incremental-). After a push to main, `prune-caches` deletes the superseded
-# copies of each cache on main, so the repository's 10 GB cache quota holds one of each.
+# copies of each cache on main, so the repository's 10 GB cache quota holds one of each. The
+# incremental states are 4 GB of it, so `check` and `test` delete main's old copy themselves just
+# before they save the new one. Two sets at once went over the quota for some minutes after each
+# merge, and GitHub evicted other caches (the Mac package's crates, 2026-12-24). If a save fails,
+# the next run builds our crates from scratch.
 #
 # Merge gate: a ruleset on main requires the `ci-passed` check, so a PR can't merge (not even
 # through auto-merge, and with no bypass for admins) until lint, check, test, bench and
@@ -209,8 +213,14 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-22.04
     timeout-minutes: 45
+    # To delete a superseded cache. Checkout doesn't keep the token for the code under test.
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/historical-surveys
       - uses: ./.github/actions/modern-surveys
 
@@ -301,6 +311,16 @@ jobs:
             ! -newer "$RUNNER_TEMP/incremental-start" -print -exec rm -rf {} +
           du -sh target/ci-test/incremental
 
+      - name: Delete main's old incremental build state
+        if: github.ref == 'refs/heads/main' && steps.incremental.outputs.cache-hit != 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh cache list --ref refs/heads/main --key ci-test-incremental- --json id --jq '.[].id' \
+            | xargs -r -n 1 gh cache delete
+
       - name: Upload incremental build state
         if: github.ref == 'refs/heads/main' && steps.incremental.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
@@ -334,6 +354,10 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-22.04
     timeout-minutes: 45
+    # To delete a superseded cache. Checkout doesn't keep the token for the code under test.
+    permissions:
+      contents: read
+      actions: write
     strategy:
       fail-fast: false
       matrix:
@@ -361,6 +385,8 @@ jobs:
             save: true
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/historical-surveys
       - uses: ./.github/actions/modern-surveys
         if: matrix.group == 'lib'
@@ -442,6 +468,16 @@ jobs:
           find target/ci-test/incremental -mindepth 1 -maxdepth 1 -type d \
             ! -newer "$RUNNER_TEMP/incremental-start" -print -exec rm -rf {} +
           du -sh target/ci-test/incremental
+
+      - name: Delete main's old incremental build state
+        if: matrix.save && github.ref == 'refs/heads/main' && steps.incremental.outputs.cache-hit != 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh cache list --ref refs/heads/main --key ci-test-${{ matrix.group }}-incremental- --json id --jq '.[].id' \
+            | xargs -r -n 1 gh cache delete
 
       - name: Upload incremental build state
         if: matrix.save && github.ref == 'refs/heads/main' && steps.incremental.outputs.cache-hit != 'true'
