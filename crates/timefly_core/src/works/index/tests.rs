@@ -45,6 +45,7 @@ const LOOKUPS: &[(&str, Lookup)] = &[
     ("in_precinct", |w, p| w.in_precinct(p.x, p.y)),
     ("in_open_precinct", |w, p| w.in_open_precinct(p.x, p.y)),
     ("in_ruins", |w, p| w.in_ruins(p)),
+    ("over_halls", |w, p| w.over_halls(p)),
 ];
 
 /// What a region is asked once, not at each spot.

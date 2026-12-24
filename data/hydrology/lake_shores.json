@@ -1,5 +1,5 @@
 {
-  "comment": "Natural lakes, and the rivers leaving them, whose islands the lake map's 3 arc-minute cells (about 5.5 km) cannot hold: each box gets a signed distance to OpenStreetMap's shore of the lake, baked into lake_shores.bin by packaging/bake_lake_shores.py, and the game draws the lake's shore from it inside the box at level_m (which must be the lake map's level for the lake at lake_at, [lat, lon]). bbox is [west, south, east, north]; seeds are [lon, lat] points on the lake's water; cell_arcsec is the grid; min_land_m leaves out land narrower than that (m) in place of the bake's 100 m. pieces date a box's shore: made land in the made land table's schema (data/hydrology/made_land.json), filled pieces water and dug pieces land before made_ce; they are kept out of made_land.json, which dates the sea, because the coast mask counts the lake as land.",
+  "comment": "Natural lakes, and the rivers leaving them, whose islands the lake map's 3 arc-minute cells (about 5.5 km) cannot hold: each box gets a signed distance to OpenStreetMap's shore of the lake, baked into lake_shores.bin by packaging/bake_lake_shores.py, and the game draws the lake's shore from it inside the box at level_m (which must be the lake map's level for the lake at lake_at, [lat, lon]). bbox is [west, south, east, north]; seeds are [lon, lat] points on the lake's water; cell_arcsec is the grid; min_land_m leaves out land narrower than that (m) in place of the bake's 100 m; level_slack_m is how far (m) above level_m the ground survey may show the lake (3 m if not given: Lake Ohrid stands at 693 m, 4 m above the lake map's level). kept_land lists circles, [lon, lat, radius in m], that stay land whatever the survey says: the cliff under a landmark, narrower than the region's texels. pieces date a box's shore: made land in the made land table's schema (data/hydrology/made_land.json), filled pieces water and dug pieces land before made_ce; they are kept out of made_land.json, which dates the sea, because the coast mask counts the lake as land.",
   "release": "2026-11-18.0",
   "cell_arcsec": 4,
   "boxes": [
@@ -32,6 +32,17 @@
         {"id": "toronto-front-street", "name": "Toronto's harbour front, Front Street out to Queens Quay", "made_ce": 1925, "source": "Wikipedia, Front Street (Toronto) (read 2026-12-11): the street was laid out along the shoreline of Lake Ontario as it then stood; Wikipedia, Toronto waterfront (read 2026-12-11): in the 1920s the Toronto Harbour Commission filled the shore south of Harbour Street from Bathurst Street to the Don River. 1925 for the outline (the Esplanade's railway fill, built in the 1850s and complete by 1865 (Wikipedia, The Esplanade (Toronto), read 2026-12-14), is drawn with it, so the 1857 stop, partway through, still shows the shore at Front Street; any year between the 1857 and 1929 stops draws the same). Front Street from OpenStreetMap via Overture Maps 2026-11-18.0.",
          "ring": [[43.6407, -79.4014], [43.6414, -79.3989], [43.6419, -79.3969], [43.6425, -79.395], [43.6431, -79.3926], [43.6435, -79.3911], [43.6438, -79.3894], [43.6447, -79.3852], [43.6451, -79.3836], [43.6454, -79.3818], [43.6457, -79.3802], [43.6461, -79.3786], [43.6468, -79.3771], [43.6469, -79.3768], [43.6482, -79.3742], [43.6492, -79.3722], [43.6498, -79.3704], [43.6502, -79.3687], [43.6506, -79.3672], [43.6512, -79.3641], [43.6518, -79.3617], [43.6523, -79.3595], [43.6527, -79.3579], [43.653, -79.3564], [43.6535, -79.3539], [43.6477, -79.3612], [43.64, -79.365], [43.637, -79.38], [43.6345, -79.395], [43.634, -79.4014]]}
       ]
+    },
+    {
+      "id": "lake-ohrid",
+      "name": "Lake Ohrid, from Struga and Ohrid to Pogradec, whose shore the church at Kaneo stands over",
+      "lake": "Lake Ohrid",
+      "level_m": 689.0,
+      "level_slack_m": 7,
+      "lake_at": [41.05, 20.72],
+      "bbox": [20.6, 40.88, 20.84, 41.2],
+      "seeds": [[20.72, 41.05]],
+      "kept_land": [[20.788763, 41.111127, 130]]
     }
   ]
 }

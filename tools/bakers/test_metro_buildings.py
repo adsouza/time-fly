@@ -761,6 +761,18 @@ def test_a_window_with_sheds_keeps_small_unknown_buildings_low():
         assert sorted(int(r["height"]) for r in rows) == want
 
 
+def test_a_reviewed_height_stands_before_the_maps():
+    grid = dict(transform=[1, 0, -0.5, 0, -1, 0.5], cells=[[15]])
+    mosque = "d9ff62c4-c368-483c-99cf-5fb6ecf3c90c"
+    raw = [
+        dict(id=key, geometry=shapely.box(0, 0, 50 / METRES, 50 / METRES).wkb_hex, height=None, num_floors=None)
+        for key in (mosque, "other")
+    ]
+    rows, counts, _ = proxies(raw, grid, [(-0.1, -0.1, 0.1, 0.1)], [])
+    assert sorted(int(r["height"]) for r in rows) == [60, 150]
+    assert (counts["reported"], counts["ghsl_2018"]) == (1, 1)
+
+
 def test_only_a_bare_window_may_be_empty():
     grid = dict(transform=[1, 0, -0.5, 0, -1, 0.5], cells=[[0]])
     side = 10 / METRES

@@ -228,7 +228,7 @@ Task 17 builds them in this order, after the Indus family of Task 12:
 | Japan | 4000–1000 BCE | Pre-farming camps | family | Jōmon pit-house villages (Sannai-Maruyama; Habu 2004). |
 | Japan | 1000 BCE–500 CE | Pre-farming camps | family | Jōmon and Yayoi pit houses with raised granaries, in moated villages (Yoshinogari). |
 | Japan | 500–1500 CE | Chinese rammed earth and timber | fallback (Steinhardt 1990) | Nara and Heian laid out on Chang'an's plan, in timber on stone bases. |
-| Japan | 1500 CE–present | Japanese machiya and minka | family | Machiya wall to wall in the castle towns, under boards and then tile; minka farmhouses under thatch, more under tile each century (`japan::mix`); modern towns from 1950. |
+| Japan | 1500 CE–present | Japanese machiya and minka | family | Machiya wall to wall in the castle towns, under boards and then tile; minka farmhouses under thatch, more under tile each century (`japan::mix`); modern towns from 1955. |
 | Australia | before farming | Pre-farming camps | family | Aboriginal foragers' shelters (Memmott 2007). |
 | Australia | 4000–1000 BCE | Pre-farming camps | family | Aboriginal shelters of bark, brush and grass. |
 | Australia | 1000 BCE–500 CE | Pre-farming camps | family | Aboriginal shelters; domed huts in the south-east. |
