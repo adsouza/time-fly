@@ -2,8 +2,12 @@
 # full offline variants are opt-in via the `full` workflow_dispatch input.
 # Manual (workflow_dispatch) or on v* tags only, to save CI minutes. No secrets.
 #
+#   gh workflow run linux-package.yml                  # `release` profile
+#   gh workflow run linux-package.yml -f full-opt=true # `dist` profile, as on tags: a longer
+#                                                      # build, a faster game
+#
 # Jobs: `bake-tests` and the `test` matrix run in parallel with `build` (optimized binary: `dist`
-# on tags, `release` otherwise; data; .deb);
+# on tags and with the `full-opt` input, `release` otherwise; data; .deb);
 # `flatpak` needs all three. Caches: Rust targets (tests read CI caches, build saves even on failure, never
 # on tags: a tag's cache is visible only to that tag's runs), uv
 # downloads, the raw data (keyed on data/sources.json), the baked globe, the baked region
@@ -16,6 +20,10 @@ on:
     inputs:
       full:
         description: Also build full offline .deb and Flatpak packages
+        type: boolean
+        default: false
+      full-opt:
+        description: Optimize fully (takes longer to build; the game runs a little faster)
         type: boolean
         default: false
   push:
@@ -170,7 +178,7 @@ jobs:
   build:
     # 22.04 for its older glibc, so the binary runs on more distributions.
     runs-on: ubuntu-22.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     outputs:
       short_sha: ${{ steps.meta.outputs.short_sha }}
     env:
@@ -181,9 +189,9 @@ jobs:
       # since Rust 1.90, the bundled rust-lld (mold-class speed).
       CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS: -C link-arg=-Wl,--compress-debug-sections=zlib
       # Tagged builds ship, so they use the fully optimized `dist` profile (thin LTO, one
-      # codegen unit). Manual test packages use `release`: far faster to link, a little slower
-      # to run, so they understate rather than overstate performance.
-      PROFILE: ${{ startsWith(github.ref, 'refs/tags/') && 'dist' || 'release' }}
+      # codegen unit). Manual test packages use `release` unless `full-opt` is set: far faster to
+      # link, a little slower to run, so they understate rather than overstate performance.
+      PROFILE: ${{ (startsWith(github.ref, 'refs/tags/') || inputs.full-opt) && 'dist' || 'release' }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/historical-surveys
@@ -201,9 +209,11 @@ jobs:
         run: rustup toolchain install && rustc --version
 
       # Keyed on Cargo.lock, the toolchain file and RUST*/CARGO* env; TIMEFLY_GIT_SHA is not
-      # part of the key and only reruns the timefly build script.
+      # part of the key and only reruns the timefly build script. One cache per profile: they
+      # share no compiled dependencies.
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
+          key: ${{ env.PROFILE }}
           cache-on-failure: true
           save-if: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
