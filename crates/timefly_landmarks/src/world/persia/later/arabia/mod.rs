@@ -32,12 +32,12 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
 }
 
 /// The dust of the towns, the mud of their walls, and the white of gypsum and lime.
-const DUST: Colour = [188, 164, 126];
-const CLAY: Colour = [182, 146, 104];
-const GYPSUM: Colour = [232, 226, 212];
+pub(super) const DUST: Colour = [188, 164, 126];
+pub(super) const CLAY: Colour = [182, 146, 104];
+pub(super) const GYPSUM: Colour = [232, 226, 212];
 
 /// A flat patch, `[wide, high]`, on a wall at `at`, the middle of its foot, that looks along `out`.
-fn pane(s: &mut Site, c: Colour, at: Vec3, out: Vec2, [wide, high]: [f32; 2]) {
+pub(super) fn pane(s: &mut Site, c: Colour, at: Vec3, out: Vec2, [wide, high]: [f32; 2]) {
     let across = point(out.perp() * 0.5 * wide, 0.);
     let up = Vec3::Y * high;
     let a = at + point(out * 0.06, 0.);
@@ -67,7 +67,7 @@ fn sides(
 }
 
 /// Lumps of an old mud wall from `a` to `b`, `t` thick and between `low` and `high`.
-fn worn_wall(
+pub(super) fn worn_wall(
     s: &mut Site,
     c: Colour,
     [a, b]: [Vec2; 2],
@@ -89,7 +89,7 @@ fn worn_wall(
 }
 
 /// A roofed ring over `whole` with an open `court`, both `[x, z, l, w]`.
-fn ring(s: &mut Site, c: Colour, whole: [f32; 4], court: [f32; 4], [lo, hi]: [f32; 2]) {
+pub(super) fn ring(s: &mut Site, c: Colour, whole: [f32; 4], court: [f32; 4], [lo, hi]: [f32; 2]) {
     let edge = |[x, z, l, w]: [f32; 4]| [x - 0.5 * l, x + 0.5 * l, z - 0.5 * w, z + 0.5 * w];
     let [x0, x1, z0, z1] = edge(whole);
     let [a0, a1, b0, b1] = edge(court);

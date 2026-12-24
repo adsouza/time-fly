@@ -203,6 +203,10 @@ impl Find {
         Find::known(&variant_id("airship", class))
     }
 
+    pub fn balloon() -> Find {
+        Find::known("balloon/hotair")
+    }
+
     pub fn phenomenon(what: Phenomenon) -> Find {
         Find::known(phenomenon_kind(what).0)
     }
@@ -692,6 +696,11 @@ impl Catalogue {
             let id = variant_id("airship", class);
             self.add(id, class.frame().name, Section::Aircraft);
         }
+        self.add(
+            "balloon/hotair".into(),
+            "Hot-air balloon",
+            Section::Aircraft,
+        );
     }
 
     fn landmarks(&mut self) {

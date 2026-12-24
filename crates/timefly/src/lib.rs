@@ -12,6 +12,7 @@ pub mod args;
 pub mod art;
 mod asset_retry;
 pub mod audio;
+mod balloons;
 pub mod bench;
 pub mod boulders;
 pub mod build_features;
@@ -400,7 +401,7 @@ pub fn app(
             railways::RailwayPlugin,
             aerialways::AerialwaysPlugin,
             airports::AirportsPlugin,
-            airships::AirshipsPlugin,
+            (airships::AirshipsPlugin, balloons::BalloonsPlugin),
             landmarks::LandmarksPlugin,
             volcano::VolcanoPlugin,
             plants::PlantPlugin,

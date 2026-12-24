@@ -81,6 +81,9 @@
 //! `AZ` degrees round from astern (default 60) and `0.1 D` below its axis, facing it, as it
 //! flies its round.
 //!
+//! `--balloon=D[,AZ]` does the same for the hot-air balloon nearest the region's centre, `AZ`
+//! degrees clockwise from north of it (default 0) and `0.1 D` below its basket.
+//!
 //! `--camp=D[,AZ]`, anywhere among the arguments, keeps the fly `D` metres from the foragers'
 //! camp nearest the region's centre, `AZ` degrees clockwise from north of it (default 180, so
 //! looking north) and `0.35 D` above the ground there, facing it. Camps stand about 20 km apart
@@ -866,7 +869,7 @@ type Skim<'w, 's> = (
     (
         Option<Res<'w, SettlementTiles>>,
         Option<Res<'w, BoatFollow>>,
-        Option<Res<'w, AirshipFollow>>,
+        Option<Res<'w, AloftFollow>>,
         Option<Res<'w, CampFollow>>,
         Option<Res<'w, UnderView>>,
         Option<Res<'w, Beside>>,
@@ -902,7 +905,7 @@ fn tour(
     skim: Skim<'_, '_>,
 ) {
     let (nav, mut fly, region, time, provenance) = flight;
-    let ((near, tops), mut bumped, plants, (settlements, boat, airship, camp, under, beside, met)) =
+    let ((near, tops), mut bumped, plants, (settlements, boat, aloft, camp, under, beside, met)) =
         skim;
     let beside = beside.zip(met);
     let bumps: Vec<FlyBumped> = bumped.read().copied().collect();
@@ -1025,7 +1028,7 @@ fn tour(
             } else if now - tour.since >= SETTLE_SECS
                 && ((settlements.as_deref().is_none_or(SettlementTiles::settled)
                     && boat.as_deref().is_none_or(|b| b.ready(now))
-                    && airship.as_deref().is_none_or(|a| a.ready(now))
+                    && aloft.as_deref().is_none_or(|a| a.ready(now))
                     && camp.as_deref().is_none_or(|c| c.ready(now))
                     && beside.as_ref().is_none_or(|(_, met)| met.ready(now)))
                     || now - tour.since >= SETTLE_SECS + SETTLEMENT_WAIT_SECS)
@@ -2477,39 +2480,86 @@ fn follow_boat(
     }
 }
 
-/// `--airship=D[,AZ[,ID]]`: the fly held `D` metres from the airship `id` (the region's first,
-/// if none), `AZ` degrees round from astern and a little below it, facing it.
+/// `--airship=D[,AZ[,ID]]` or `--balloon=D[,AZ]`: the fly held `D` metres from an aircraft that
+/// flies by the clock, a little below it and facing it.
 #[derive(Resource, Clone, Debug, PartialEq)]
-struct AirshipFollow {
+struct AloftFollow {
+    craft: Craft,
     distance_m: f64,
     azimuth_deg: f64,
-    id: Option<String>,
-    /// When (real seconds) the fly was first held by its airship.
+    /// When (real seconds) the fly was first held by it.
     posed_at: Option<f32>,
 }
 
-impl AirshipFollow {
-    /// The flag's value: `D[,AZ[,ID]]`.
-    fn parse(value: &str) -> Option<AirshipFollow> {
-        let mut parts = value.split(',');
-        let number = |v: &str| v.parse::<f64>().ok().filter(|v| v.is_finite());
-        let follow = AirshipFollow {
-            distance_m: number(parts.next()?).filter(|d| *d > 0.0)?,
-            azimuth_deg: parts.next().map_or(Some(60.0), number)?,
-            id: parts.next().map(str::to_owned),
-            posed_at: None,
+#[derive(Clone, Debug, PartialEq)]
+enum Craft {
+    /// The airship of this id (the region's first, if none), its azimuth round from astern.
+    Airship(Option<String>),
+    /// The balloon nearest the region's centre, its azimuth clockwise from north.
+    Balloon,
+}
+
+impl AloftFollow {
+    /// The argument that asks for one, if `arg` is that.
+    fn parse(arg: &str) -> Option<Result<AloftFollow, String>> {
+        let airship = arg.strip_prefix("--airship=");
+        let value = airship.or_else(|| arg.strip_prefix("--balloon="))?;
+        let raw: Vec<&str> = value.split(',').collect();
+        let number = |k: usize| {
+            raw.get(k)
+                .map(|v| v.parse::<f64>().ok().filter(|v| v.is_finite()))
         };
-        parts.next().is_none().then_some(follow)
+        let (craft, most, azimuth) = match airship {
+            Some(_) => (Craft::Airship(raw.get(2).map(|id| id.to_string())), 3, 60.0),
+            None => (Craft::Balloon, 2, 0.0),
+        };
+        let distance = number(0).flatten().filter(|d| *d > 0.0);
+        Some(match (distance, number(1).unwrap_or(Some(azimuth))) {
+            (Some(distance_m), Some(azimuth_deg)) if raw.len() <= most => Ok(AloftFollow {
+                craft,
+                distance_m,
+                azimuth_deg,
+                posed_at: None,
+            }),
+            _ => Err(format!(
+                "bad {arg:?}: want --airship=<metres>[,<degrees>[,<id>]] or \
+                     --balloon=<metres>[,<degrees>]"
+            )),
+        })
     }
 
-    /// Whether the fly has been held by its airship long enough for the shaded shot.
+    /// Whether the fly has been held by it long enough for the shaded shot.
     fn ready(&self, now: f32) -> bool {
         self.posed_at.is_some_and(|at| now - at >= BOAT_SETTLE_SECS)
     }
+
+    /// Where the craft is at `now` (s), and the level way out from it to the fly.
+    fn pose(&self, grid: &RegionGrid, now: f64) -> Option<(DVec3, DVec3)> {
+        let ground = |p: DVec2| f64::from(blended_surface_m(grid, p.x, p.y));
+        let azimuth = self.azimuth_deg.to_radians();
+        let (at, turn) = match &self.craft {
+            Craft::Airship(id) => {
+                let round = timefly_core::aviation::airships::rounds(&grid.spec)
+                    .into_iter()
+                    .find(|r| id.as_ref().is_none_or(|id| *id == r.ship.id))?;
+                let pose = round.pose(now);
+                let at = pose.position(round.height_m(ground));
+                (at, pose.yaw + std::f64::consts::PI + azimuth)
+            }
+            Craft::Balloon => {
+                let near = timefly_core::aviation::balloons::balloons(&grid.spec)
+                    .into_iter()
+                    .min_by(|a, b| a.at(0.0).length().total_cmp(&b.at(0.0).length()))?;
+                let at = near.position(now, near.top_ground_m(ground));
+                (at, std::f64::consts::FRAC_PI_2 - azimuth)
+            }
+        };
+        Some((at, DVec3::new(turn.cos(), 0.0, -turn.sin())))
+    }
 }
 
-fn follow_airship(
-    mut follow: ResMut<AirshipFollow>,
+fn follow_aloft(
+    mut follow: ResMut<AloftFollow>,
     real: Res<Time<Real>>,
     time: Res<Time<Virtual>>,
     scene: Option<Res<timefly::terrain::TerrainScene>>,
@@ -2518,24 +2568,15 @@ fn follow_airship(
     let (Some(mut fly), Some(scene)) = (fly, scene) else {
         return;
     };
-    let grid = &scene.grid;
-    let Some(round) = timefly_core::aviation::airships::rounds(&grid.spec)
-        .into_iter()
-        .find(|r| follow.id.as_ref().is_none_or(|id| *id == r.ship.id))
-    else {
+    let Some((at, out)) = follow.pose(&scene.grid, time.elapsed_secs_f64()) else {
         return;
     };
-    let ground = |p: DVec2| f64::from(blended_surface_m(grid, p.x, p.y));
-    let pose = round.pose(time.elapsed_secs_f64());
-    let at = pose.position(round.height_m(ground));
-    let turn = pose.yaw + std::f64::consts::PI + follow.azimuth_deg.to_radians();
-    let out = DVec3::new(turn.cos(), 0.0, -turn.sin());
     fly.pos_m = at + (out - DVec3::Y * 0.1) * follow.distance_m;
     // The fly's yaw: about +y from north (−z), positive turning west.
     fly.yaw = out.x.atan2(out.z) as f32;
     if follow.posed_at.is_none() {
         follow.posed_at = Some(real.elapsed_secs());
-        info!(id = round.ship.id, local = ?at, "region tour airship");
+        info!(craft = ?follow.craft, local = ?at, "region tour aloft");
     }
 }
 
@@ -3154,7 +3195,7 @@ struct ShotSpec {
     require_water: bool,
     pitch_deg: Option<f32>,
     boat_follow: Option<BoatFollow>,
-    airship_follow: Option<AirshipFollow>,
+    aloft_follow: Option<AloftFollow>,
     camp_follow: Option<CampFollow>,
     stream: Option<StreamView>,
     under: Option<UnderView>,
@@ -3255,15 +3296,17 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
             }
         }
     }
-    let mut airship_follow = None;
-    if let Some(i) = argv.iter().position(|a| a.starts_with("--airship=")) {
-        let flag = argv.remove(i);
-        let follow = AirshipFollow::parse(&flag["--airship=".len()..]);
-        airship_follow =
-            Some(follow.ok_or_else(|| {
-                format!("bad {flag:?}: want --airship=<metres>[,<degrees>[,<id>]]")
-            })?);
-    }
+    let aloft = argv
+        .iter()
+        .enumerate()
+        .find_map(|(i, a)| Some((i, AloftFollow::parse(a)?)));
+    let aloft_follow = match aloft {
+        Some((i, follow)) => {
+            argv.remove(i);
+            Some(follow?)
+        }
+        None => None,
+    };
     let mut camp_follow = None;
     if let Some(i) = argv.iter().position(|a| a.starts_with("--camp=")) {
         let flag = argv.remove(i);
@@ -3485,7 +3528,7 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
         require_water: flag("--require-water"),
         pitch_deg,
         boat_follow,
-        airship_follow,
+        aloft_follow,
         camp_follow,
         stream,
         under,
@@ -3872,8 +3915,8 @@ fn main() -> AppExit {
             follow_boat
                 .run_if(resource_exists::<BoatFollow>)
                 .before(FlySystems::Step),
-            follow_airship
-                .run_if(resource_exists::<AirshipFollow>)
+            follow_aloft
+                .run_if(resource_exists::<AloftFollow>)
                 .before(FlySystems::Step),
             follow_camp
                 .run_if(resource_exists::<CampFollow>)
@@ -3902,7 +3945,7 @@ fn main() -> AppExit {
     if let Some(follow) = first.boat_follow.clone() {
         app.insert_resource(follow);
     }
-    if let Some(follow) = first.airship_follow.clone() {
+    if let Some(follow) = first.aloft_follow.clone() {
         app.insert_resource(follow);
     }
     if let Some(follow) = first.camp_follow.clone() {
@@ -4096,7 +4139,7 @@ fn start_shot(
     commands.remove_resource::<EyeAgl>();
     commands.remove_resource::<Macro>();
     commands.remove_resource::<BoatFollow>();
-    commands.remove_resource::<AirshipFollow>();
+    commands.remove_resource::<AloftFollow>();
     commands.remove_resource::<CampFollow>();
     commands.remove_resource::<StreamView>();
     commands.remove_resource::<UnderView>();
@@ -4119,7 +4162,7 @@ fn start_shot(
     if let Some(view) = shot.under {
         commands.insert_resource(view);
     }
-    if let Some(follow) = &shot.airship_follow {
+    if let Some(follow) = &shot.aloft_follow {
         commands.insert_resource(follow.clone());
     }
     if let Some(follow) = &shot.camp_follow {
@@ -4267,16 +4310,25 @@ mod tests {
     }
 
     #[test]
-    fn an_airship_is_named_by_its_id_or_left_to_the_region() {
-        let parse = AirshipFollow::parse;
-        let near = parse("120").unwrap();
-        assert_eq!((near.azimuth_deg, near.id), (60.0, None));
-        let named = parse("90,-30,graf-zeppelin").unwrap();
+    fn an_airship_is_named_by_its_id_or_left_to_the_region_and_a_balloon_is_the_nearest() {
+        let parse = |arg: &str| AloftFollow::parse(arg).unwrap();
+        let near = parse("--airship=120").unwrap();
+        assert_eq!((near.azimuth_deg, near.craft), (60.0, Craft::Airship(None)));
+        let named = parse("--airship=90,-30,graf-zeppelin").unwrap();
         assert_eq!((named.distance_m, named.azimuth_deg), (90.0, -30.0));
-        assert_eq!(named.id.as_deref(), Some("graf-zeppelin"));
-        for bad in ["", "0", "80,x", "80,90,a,b"] {
-            assert_eq!(parse(bad), None, "{bad}");
+        assert_eq!(named.craft, Craft::Airship(Some("graf-zeppelin".into())));
+        let balloon = parse("--balloon=40,90").unwrap();
+        assert_eq!((balloon.azimuth_deg, balloon.craft), (90.0, Craft::Balloon));
+        for bad in [
+            "--airship=",
+            "--airship=0",
+            "--airship=80,x",
+            "--airship=80,90,a,b",
+            "--balloon=40,90,a",
+        ] {
+            assert!(parse(bad).is_err(), "{bad}");
         }
+        assert_eq!(AloftFollow::parse("--boat=40"), None);
     }
 
     #[test]

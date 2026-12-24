@@ -1,6 +1,8 @@
-//! Dated landing areas, the aircraft that use them and their schedules, and the airships.
+//! Dated landing areas, the aircraft that use them and their schedules, the airships and
+//! the hot-air balloons.
 //! All distances are metres.
 pub mod airships;
+pub mod balloons;
 mod fleet;
 mod schedule;
 pub use fleet::{Airframe, Engines, Fleet, Gear, Model, Region, Tail, Tier, Wake, Wing};
@@ -1157,6 +1159,17 @@ mod tests {
         assert!(!lima(2026).contains(&"LIMATAMBO"));
         assert!(lima(2026).contains(&"SPIM"));
         assert!(lima(2026).contains(&"SPLP"));
+    }
+
+    /// El Alto has rows for 1991 and today only, so the 1974 stop draws it from its opening year.
+    #[test]
+    fn el_alto_flies_at_the_1974_stop() {
+        let el_alto = field(1974, -16.51, -68.19, "SLLP");
+        assert_eq!(el_alto.strips.len(), 1);
+        assert!(el_alto.strips[0].length > 3900.);
+        assert_eq!(el_alto.strips[0].height, 4071.);
+        let week: u32 = (0..7).map(|day| el_alto.schedule(day).movements()).sum();
+        assert!(week > 0, "no plane lands or leaves all week");
     }
 
     #[test]
