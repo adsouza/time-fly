@@ -1266,3 +1266,13 @@ into the Eşrefoğlu mosque. The Bay of Kotor, the Drina's valley at Višegrad a
 [`fine_relief.bin`](../terrain/fine_relief.bin); the bay has its real shore in
 [`harbours.json`](../hydrology/harbours.json), and the Drina its real course in
 [`surveyed_reaches.json`](../hydrology/surveyed_reaches.json).
+
+**The Caucasus (ranks 1594 to 1605)** is the thirty-fifth group: Svetitskhoveli and Jvari at Mtskheta, Gelati,
+Chazhashi in Ushguli, Haghpat, Geghard, Etchmiadzin, Zvartnots, the Maiden Tower of Baku, the palace of Sheki,
+Khinalig and Naryn-Kala at Derbent. The models are in
+[`world/persia/later/caucasus/`](../../crates/timefly_landmarks/src/world/persia/later/caucasus/mod.rs). A fly can go
+into Geghard's rooms in the rock and Haghpat's great hall. Chazhashi, Khinalig and Naryn-Kala stand on the ground as the
+region draws it: their ground kind is `fixed`, and each model holds the drawn heights under it (a `Lie`), so a change
+to the terrain there means taking those heights again. Mtskheta, Geghard, Haghpat, Ushguli, Khinalig and Derbent have
+boxes in [`fine_relief.bin`](../terrain/fine_relief.bin). The Maiden Tower lies in the window of the Heydar Aliyev
+Centre.

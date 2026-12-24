@@ -6,6 +6,7 @@ use super::*;
 mod alamut;
 mod arabia;
 mod ardabil;
+mod caucasus;
 mod gachin;
 mod golestan;
 mod gulf;
@@ -37,6 +38,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "hawraman-takht" => hawraman::village(s),
         "veresk-bridge" => veresk::bridge(s),
         _ => arabia::build(s, id)
+            .or_else(|| caucasus::build(s, id))
             .or_else(|| gulf::build(s, id))
             .or_else(|| maghreb::build(s, id))
             .or_else(|| oases::build(s, id))

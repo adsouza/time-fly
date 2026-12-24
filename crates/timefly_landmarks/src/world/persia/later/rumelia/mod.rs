@@ -46,7 +46,7 @@ const GRASS: Colour = [118, 128, 72];
 const PALE_STONE: Colour = [212, 202, 178];
 
 /// A roof with four slopes over `[x, z, l, w]`, standing out half a metre from the walls.
-fn hip(s: &mut Site, c: Colour, [x, z, l, w]: [f32; 4], eaves: f32, rise: f32) {
+pub(super) fn hip(s: &mut Site, c: Colour, [x, z, l, w]: [f32; 4], eaves: f32, rise: f32) {
     let (l, w) = (l + 1., w + 1.);
     let cap = [(l - w).max(0.1), (w - l).max(0.1)];
     s.block(c, [x, z, l, w], eaves, eaves + 0.14);
@@ -54,7 +54,7 @@ fn hip(s: &mut Site, c: Colour, [x, z, l, w]: [f32; 4], eaves: f32, rise: f32) {
 }
 
 /// A roof with two slopes whose ridge runs along `x`.
-fn saddle(s: &mut Site, c: Colour, [x, z, l, w]: [f32; 4], eaves: f32, rise: f32) {
+pub(super) fn saddle(s: &mut Site, c: Colour, [x, z, l, w]: [f32; 4], eaves: f32, rise: f32) {
     s.taper(
         c,
         [x, z, l + 0.5, w + 0.7],

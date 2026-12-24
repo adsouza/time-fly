@@ -2289,3 +2289,63 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * It stands for four churches. Dečani, Peć and Ljeviš aren't modelled yet.
 * The heights are estimates.
+
+### Svetitskhoveli Cathedral, Mtskheta (rank 1594)
+
+* The first basilica is a guess.
+* Samtavro, the third church of the site, isn't modelled yet.
+
+### Jvari Monastery (rank 1595)
+
+* The wooden cross and its foot are guesses.
+* Which wall fell when isn't known. The small church is shown broken from 1300.
+
+### Gelati Monastery (rank 1596)
+
+* The mosaic and the paintings inside aren't modelled, and a fly can't go in.
+* The south gate with King David's grave lies outside the model.
+
+### Chazhashi, Ushguli (rank 1597)
+
+* Which buildings are towers is taken from their size on the map.
+* The other three hamlets aren't modelled yet.
+
+### Haghpat Monastery (rank 1598)
+
+* The wall's line is a guess.
+* Sanahin, the other half of the site, isn't modelled yet.
+
+### Geghard Monastery (rank 1599)
+
+* The rooms in the rock are in the right order, but their sizes are guesses.
+* The cliff is a plain one, without its many small caves.
+
+### Etchmiadzin Cathedral (rank 1600)
+
+* The first dome is shown as the later one, since nobody knows its shape.
+* St Hripsime, St Gayane and Shoghakat aren't modelled yet.
+
+### Zvartnots Cathedral (rank 1601)
+
+* The upper half follows Toramanian's drawing, which some scholars doubt.
+* The palace beside it isn't modelled yet.
+
+### Maiden Tower, Baku (rank 1602)
+
+* Its age is argued over. The foot is shown from about 700 and the top from 1150.
+* The palace of the Shirvanshahs and the town wall aren't modelled yet.
+
+### Palace of the Shaki Khans (rank 1603)
+
+* The glass and the wall paintings are far simpler than the real ones.
+* The rooms inside aren't modelled.
+
+### Khinalig (rank 1604)
+
+* The map has only some of the houses. The rest stand in guessed places.
+* The sheep road of the site's name isn't shown.
+
+### Naryn-Kala, Derbent (rank 1605)
+
+* The two long walls down to the sea aren't modelled yet.
+* The first mud wall and the khan's palace are guesses.
