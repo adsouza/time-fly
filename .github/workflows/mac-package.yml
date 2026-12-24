@@ -15,6 +15,8 @@
 name: mac-package
 
 on:
+  push:
+    branches: [ci/mac-cross]
   workflow_dispatch:
     inputs:
       full-opt:
@@ -39,7 +41,6 @@ env:
 
 jobs:
   binary:
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
@@ -56,6 +57,7 @@ jobs:
         with:
           key: ${{ env.PROFILE }}
           cache-on-failure: true
+          save-if: false
 
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
@@ -179,6 +181,7 @@ jobs:
           compression-level: 0 # already xz
 
   publish:
+    if: false
     needs: package
     runs-on: ubuntu-24.04
     timeout-minutes: 30
