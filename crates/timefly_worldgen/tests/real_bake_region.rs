@@ -5685,6 +5685,63 @@ fn every_walrus_haulout_has_a_shore_on_the_real_bake() {
     assert_eq!(missing, ["Cape Seryy", "Egg Island", "Fairway Rock"]);
 }
 
+/// Shores known for what they are made of stand so in the drawn region: Nuuk's bare rock and
+/// Manhattan's rocky bank of the Hudson, Brighton's and Dungeness's shingle, Copacabana's and Jones
+/// Beach's sand. What lies on sand keeps to the sand, and pebbles to the shingle.
+#[test]
+#[ignore = "reads the real bake; run in release"]
+fn shores_are_rock_shingle_or_sand_on_the_real_bake() {
+    use timefly_core::spatial::shore_ground;
+    use timefly_core::terrain::blended_height_m;
+    use timefly_core::vegetation::place::{beach_sand, beach_shingle};
+    const SAND: usize = 0;
+    const SHINGLE: usize = 1;
+    const ROCK: usize = 2;
+    // The harbours' water, the Hudson's among it, comes with the era's pass.
+    let hydro = past_pass(0.0, true);
+    for (place, lat, lon, reach_m, want) in [
+        ("Nuuk", 64.1755, -51.7500, 1_500, ROCK),
+        ("Riverside Park", 40.8020, -73.9740, 400, ROCK),
+        ("Brighton", 50.8170, -0.1220, 1_500, SHINGLE),
+        ("Dungeness", 50.9250, 0.9800, 1_000, SHINGLE),
+        ("Copacabana", -22.9715, -43.1825, 1_500, SAND),
+        ("Jones Beach", 40.5930, -73.5100, 1_500, SAND),
+    ] {
+        let (grid, _, _) = region_grid_with_water(lat, lon, 0.0, Some(&hydro), None);
+        let steps = reach_m / 10;
+        let low: Vec<(f64, f64)> = (-steps..=steps)
+            .flat_map(|j| (-steps..=steps).map(move |i| (f64::from(i) * 10.0, f64::from(j) * 10.0)))
+            .filter(|&(x, z)| (0.2..2.0).contains(&blended_height_m(&grid, x, z)))
+            .collect();
+        let sum = low.iter().fold([0.0f32; 3], |sum, &(x, z)| {
+            let g = shore_ground(&grid, x, z);
+            [sum[0] + g.sand, sum[1] + g.shingle, sum[2] + g.rock]
+        });
+        let total: f32 = sum.iter().sum();
+        assert!(total > 100.0, "{place}: {total} points of low shore");
+        let shares = sum.map(|s| s / total);
+        let spots = |on: fn(&timefly_core::region::grid::RegionGrid, f64, f64) -> bool| {
+            low.iter().filter(|&&(x, z)| on(&grid, x, z)).count()
+        };
+        let (sandy, pebbly) = (spots(beach_sand), spots(beach_shingle));
+        eprintln!(
+            "{place}: sand, shingle, rock {shares:.2?}; {sandy} sandy spots, {pebbly} pebbly"
+        );
+        assert!(shares[want] > 0.5, "{place}: {shares:.2?}");
+        match want {
+            SAND => assert!(
+                sandy > 10 * pebbly,
+                "{place}: {sandy} sandy, {pebbly} pebbly"
+            ),
+            SHINGLE => assert!(
+                pebbly > 10 * sandy,
+                "{place}: {sandy} sandy, {pebbly} pebbly"
+            ),
+            _ => assert_eq!(sandy, 0, "{place}"),
+        }
+    }
+}
+
 /// The best-known walrus haulouts, for every CI run: Bristol Bay, the Bering Strait, both sides of
 /// the Chukchi Sea and Wrangel Island.
 #[test]

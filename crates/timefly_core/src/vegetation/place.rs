@@ -34,7 +34,8 @@
 //!    map knows its stand, round the stand's height, [`stand_heights`]); the yaw from a fourth.
 //! 4. **Water.** A point in drawn water (`blended_surface_m > blended_height_m + 0.05`) grows
 //!    nothing, nor does a point the swash washes over at the top of its waves
-//!    ([`swash_crest_m`] above 0), but for the shore plants below. Trees leave half their height plus two metres clear of the river bank
+//!    ([`swash_crest_m`] above 0) nor on a shore's low rock or pebbles, but for the shore plants
+//!    below. Trees leave half their height plus two metres clear of the river bank
 //!    (beside a creek at most two metres plus [`CREEK_CLEARANCE_PER_HALF_WIDTH`] times its
 //!    half-width).
 //!    Microbial mats and the early stalked plants grow only within [`SHORE_REACH_M`] of
@@ -77,8 +78,7 @@ use crate::region::biome::{
 };
 use crate::region::frame::FrameBasis;
 use crate::region::grid::{
-    ECOLOGY_CONTINENT, ECOLOGY_MANGROVE_SHIFT, ECOLOGY_RIPARIAN, ECOLOGY_WATER_FADE,
-    ecology_mangrove,
+    ECOLOGY_CONTINENT, ECOLOGY_RIPARIAN, ECOLOGY_WATER_FADE, ecology_mangrove,
 };
 use crate::region::grid::{Field, RegionGrid, SURFACE_SHORE, decode_snowline_raise};
 use crate::region::grid::{LANDUSE_BUILT, LANDUSE_CLEARING, LANDUSE_CROPLAND, LANDUSE_PASTURE};
@@ -99,7 +99,7 @@ use crate::vegetation::mix::{
     oasis_trees, pick_by_leaf, plant_mix, variant_height_m,
 };
 use crate::vegetation::params::{
-    CREEK_CLEARANCE_PER_HALF_WIDTH, FIELD_BANK_BUFFER_M, GALLERY_FULL_HALF_WIDTH_M,
+    BARE_SHORE_M, CREEK_CLEARANCE_PER_HALF_WIDTH, FIELD_BANK_BUFFER_M, GALLERY_FULL_HALF_WIDTH_M,
     GALLERY_HALF_WIDTH_CAP_M, GALLERY_HEAD_SHARE, GALLERY_REACH_M, GALLERY_REACH_PER_HALF_WIDTH,
     GALLERY_TREE_PER_HA, MANGROVE_WATER_M, OASIS_RIPARIAN, RIPARIAN_GAIN,
 };
@@ -128,7 +128,7 @@ const STREAM_GALLERY: u32 = 8;
 pub const STAND_HEIGHT_SHARES: [f32; 2] = [0.6, 1.05];
 /// Which field (inner or apron) the categories come from, by the blend weight...
 pub use crate::spatial::{STREAM_FIELD, STREAM_TAP};
-use crate::spatial::{blended_byte, pick_texel};
+use crate::spatial::{blended_byte, pick_texel, shore_ground};
 
 /// A class's tile side (m): tiles are squares aligned to multiples of it in region-local
 /// metres (plan Global Constraints).
@@ -335,7 +335,8 @@ pub struct Decision {
     pub keep: f64,
     pub kind: Option<PlantKind>,
     pub in_water: bool,
-    /// Whether the swash washes over the point at its height ([`swash_crest_m`]).
+    /// Whether the swash washes over the point at its height ([`swash_crest_m`]), or storms keep
+    /// its rock or pebbles bare ([`on_bare_shore`]).
     pub in_swash: bool,
     /// Whether the point is near drawn water (shore plants and tree clearances).
     pub near_water: Option<bool>,
@@ -566,8 +567,8 @@ pub(crate) fn decide_cell(
     d
 }
 
-/// Boulders keep off settled ground, off a town's or a city's built-up ground, and off the
-/// roofscape the terrain paints, and out of lava lakes and ground an active vent buries.
+/// Boulders keep off settled ground, off a town's or a city's built-up ground (but for the bare
+/// rock below its waterfront), and off the roofscape the terrain paints, and out of lava lakes and ground an active vent buries.
 fn boulder_cell(
     field: &PlantField,
     cell: &LatticeCell,
@@ -575,10 +576,12 @@ fn boulder_cell(
     exact_p: bool,
 ) -> Decision {
     let settled = |(x, z): (f64, f64)| {
-        field
-            .settlements
-            .is_some_and(|s| s.reserved(x, z) || s.urban(x, z) || s.cultivated(x, z))
-            || town_factor(field.grid, x, z) < 1.0
+        field.settlements.is_some_and(|s| {
+            s.reserved(x, z)
+                || s.cultivated(x, z)
+                || (s.urban(x, z)
+                    && !on_bare_shore(field.grid, x, z, blended_height_m(field.grid, x, z)))
+        }) || town_factor(field.grid, x, z) < 1.0
             || field.grid.volcanic_at(x, z).excluded()
     };
     if field.basis.dir_to_local(cell.dir).is_some_and(settled) {
@@ -855,12 +858,17 @@ impl<'a> Stand<'a> {
         }
         // The beach the swash washes over: no tree, shrub or grass stands in its water at the
         // top of each wave (bug shots of 2026-12-03, a forest on a Lake Erie shore). The
-        // shore's own plants, which grow only by the water, may.
+        // shore's own plants, which grow only by the water, may. Nor does any root in pebbles or
+        // bare rock the storms reach.
         let standing = water.ribbon_m >= RIBBON_NONE_M as f32;
         let bulrush = self.bulrush(&water, ground.slope);
         let shore_plant = matches!(entry.kind, PlantKind::MicrobialMat | PlantKind::EarlyStalk);
         // Standing water only: beside a river the blend of its texels' levels is no shore's.
-        if !shore_plant && !bulrush && !self.mangrove && standing && swash_crest_m(grid, x, z) > 0.0
+        if !shore_plant
+            && !bulrush
+            && !self.mangrove
+            && standing
+            && (swash_crest_m(grid, x, z) > 0.0 || on_bare_shore(grid, x, z, height))
         {
             d.in_swash = true;
             return;
@@ -1288,18 +1296,49 @@ pub fn desert_floor(grid: &RegionGrid, x: f64, z: f64) -> bool {
         ) < 0.2
 }
 
-/// Low, gently sloping sea sand for close-up beach scatter. Require a majority
-/// coastal footprint so the scatter stays inside the terrain paint's shore band.
+/// Low, gently sloping sea sand for close-up beach scatter: none where the shore is shingle or
+/// rock.
 pub fn beach_sand(grid: &RegionGrid, x: f64, z: f64) -> bool {
+    // A coast that records no ground is painted as sand.
+    beach(grid, x, z, SAND_M) && {
+        let ground = shore_ground(grid, x, z);
+        ground.sand >= ground.shingle + ground.rock
+    }
+}
+
+/// Low, gently sloping shingle of the sea's shore, for close-up pebbles.
+pub fn beach_shingle(grid: &RegionGrid, x: f64, z: f64) -> bool {
+    beach(grid, x, z, SHINGLE_M) && shore_ground(grid, x, z).shingle > 0.5
+}
+
+/// Whether ground `h` metres above the sea is a shore's rock or pebbles that storm waves keep bare:
+/// most of it at the water's edge, less of it higher up.
+fn on_bare_shore(grid: &RegionGrid, x: f64, z: f64, h: f32) -> bool {
+    let [full, none] = BARE_SHORE_M;
+    let reached = 1.0 - smoothstep_f32(full, none, h);
+    reached > 0.5 && {
+        let ground = shore_ground(grid, x, z);
+        (ground.rock + ground.shingle) * reached > 0.5
+    }
+}
+
+/// The heights (m above the sea) between which a beach shows its sand and its shingle: storms throw
+/// stones up the higher, and those under the waves' edge show as each draws back.
+const SAND_M: [f32; 2] = [0.015, 2.0];
+const SHINGLE_M: [f32; 2] = [-0.6, 4.0];
+
+/// A gently sloping strip of the sea's shore, between the heights `low` and `top` (m). Require a majority
+/// coastal footprint so the scatter stays inside the terrain paint's shore band.
+fn beach(grid: &RegionGrid, x: f64, z: f64, [low, top]: [f32; 2]) -> bool {
     let h = blended_height_m(grid, x, z);
-    if !(0.015..2.0).contains(&h)
+    if !(low..top).contains(&h)
         || blended_byte(grid, x, z, |f, i| f.surface()[i][3] & SURFACE_SHORE) < 0.251
         || blended_byte(grid, x, z, |f, i| f.surface()[i][2]) > 0.01
     {
         return false;
     }
     let water = blended_water(grid, x, z);
-    if water.ribbon_m < RIBBON_NONE_M as f32 || water.level_m >= h {
+    if water.ribbon_m < RIBBON_NONE_M as f32 || water.level_m >= h.max(SAND_M[0]) {
         return false;
     }
     let dx = blended_height_m(grid, x + 1., z) - blended_height_m(grid, x - 1., z);
@@ -1313,7 +1352,7 @@ pub fn dry_beach_sand(grid: &RegionGrid, x: f64, z: f64) -> bool {
         return false;
     }
     if blended_byte(grid, x, z, |f, i| {
-        (f.ecology()[i][ECOLOGY_CONTINENT] >> ECOLOGY_MANGROVE_SHIFT) * 17
+        (ecology_mangrove(f.ecology()[i][ECOLOGY_CONTINENT]) * 255.0).round() as u8
     }) > 0.1
     {
         return false;

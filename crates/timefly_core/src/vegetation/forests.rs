@@ -24,8 +24,8 @@ use std::sync::OnceLock;
 
 use crate::deep_time::{CalendarYear, YearCe, YearsBp};
 use crate::region::biome::BiomeClass;
+use crate::region::tiled::{TiledMap, u32_at};
 use crate::vegetation::params::tree_per_ha;
-use crate::vegetation::tiled::{TiledMap, u32_at};
 
 /// The file's magic: "Time Fly forests", version 1.
 const MAGIC: &[u8; 4] = b"TFF1";

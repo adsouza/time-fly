@@ -62,6 +62,7 @@ bundle check without `--remote-osm`.
 | Harbour and strait shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Harbour shores](#harbour-shores) | ODbL 1.0, separate database (`hydrology/harbours.bin`) | [Harbour bake](../tools/bakers/bake_harbours.py) |
 | Small-island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Island shores](#island-shores) | ODbL 1.0, separate database (`hydrology/islands.bin`) | [Island bake](../tools/bakers/bake_islands.py) |
 | Mangrove forests (region vegetation, Holocene) | [ESA WorldCover](https://esa-worldcover.org) 2021 (v200) 10 m mangrove class (Zanaga et al. 2022, doi:10.5281/zenodo.7254221) via [Overture Maps](https://overturemaps.org) base theme `type=land_cover`, release 2026-11-18.0; see [Mangrove forests](#mangrove-forests) | CC BY 4.0 (`vegetation/mangroves.bin`) | [Mangrove bake](../tools/bakers/bake_mangroves.py), fetched by the web build |
+| Shore ground (sand, shingle or rock, Holocene) | [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, via [Overture Maps](https://overturemaps.org) base theme `type=land`, release 2026-11-18.0; see [Shore ground](#shore-ground) | ODbL 1.0 ([`terrain/shore_ground.bin`](terrain/shore_ground.bin)) | [Shore ground bake](../tools/bakers/bake_shore_ground.py), fetched by the web build |
 | Forests and their kind of trees (region vegetation, 1991 and Present; kinds through the Holocene) | ESA Climate Change Initiative Land Cover plant functional type maps v2.0.81, 1992 and 2020 (300 m; Harper et al. 2023, doi:10.5285/26a0f46c95ee4c29b5c650b129aab788) from the [CEDA Archive](https://catalogue.ceda.ac.uk/uuid/313854aedcb04a5eb56f711401a87396); see [Forests](#forests) | Free for educational and scientific use with the credit "© ESA Climate Change Initiative - Land Cover led by UCLouvain (2017)" (`vegetation/forests.bin`) | [Forest bake](../tools/bakers/bake_forests.py), fetched by the web build |
 | Tree heights (region vegetation, Holocene) | Meta and World Resources Institute global 1 m canopy height map (Tolan et al. 2024, doi:10.1016/j.rse.2023.113888; imagery mostly 2018–2020), 10° aggregate tiles' `p95` layer from [AWS open data](https://registry.opendata.aws/dataforgood-fb-forests/); see [Tree heights](#tree-heights) | CC BY 4.0, © Meta and World Resources Institute (`vegetation/tree_heights.bin`) | [Tree height bake](../tools/bakers/bake_tree_heights.py), fetched by the web build |
 | Lake island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0, cut at the lake's level with [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA); Toronto's dates cited per piece; see [Lake shores](#lake-shores) | ODbL 1.0, separate database (`hydrology/lake_shores.bin`, `hydrology/lake_shores.json`) | [Lake shore bake](../tools/bakers/bake_lake_shores.py) |
@@ -782,6 +783,27 @@ closed dark canopy on tidal mud there, plant placement stands mangrove trees on 
 (450 per hectare, 3.5–12 m) with nothing below them, and the land use leaves those shares
 unfarmed. The map is today's: mangroves cleared for shrimp ponds and rice in recent decades
 are not drawn back for earlier stops.
+
+## Shore ground
+
+The [shore ground table](terrain/shore_ground.bin) says what today's sea shores are made of. It comes
+from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0) as [Overture Maps](https://overturemaps.org)
+carries it in its base theme's land (release 2026-11-18.0, `type=land`): bare rock, rocks and scree;
+shingle; and sand and beaches, a beach counting as shingle where its mappers gave it a surface of
+pebbles, gravel or cobbles. The bake
+(`uv run --script tools/bakers/bake_shore_ground.py data/terrain/shore_ground.bin CACHE_DIR ETOPO_TIF`)
+fetches only the row groups that hold one of those classes, rasterises 2,332,636 polygons on 1° tiles
+at 1.875″, and keeps for each 15″ cell within 2 arcminutes of the sea the shares of rock and of
+shingle in what is mapped round it, and how far that is known: 4,601 tiles, 4,352,234 known cells.
+Output 2,802,519 bytes, sha256
+3937f406782655efb128805eba0ae8f9d9c08b8ba2c5ad812f63a7274d0ed621, baked 2026-12-23.
+
+The region generator gives each of the sea's Holocene texels between 15 m below and 40 m above it
+those shares, in the ecology field's byte 1 beside the continent (`timefly_core::region::shore`).
+Where nobody has mapped the shore, and in every other age once plants grow, a rule stands in: the
+higher the land close behind, the more rock, and on cold coasts stones between the rocks, broken into
+headlands and coves by noise. Manhattan's bank of the Hudson, which the map lacks, is named by hand
+(boulders and schist ledges; its shares are the builder's estimate).
 
 ## Forests
 

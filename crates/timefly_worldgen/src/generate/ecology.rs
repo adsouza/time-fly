@@ -53,10 +53,11 @@ use super::landuse::{FarmWater, ISLET_MAX_M2, Islets, LAKE_SHORE_FLAT_M};
 use timefly_core::region::biome::{
     BiomeClass, VegetationEra, dryness, era_vegetation, rock_exposure,
 };
-use timefly_core::region::grid::decode_river;
 pub use timefly_core::region::grid::{
     ECOLOGY_CONTINENT, ECOLOGY_RIPARIAN, ECOLOGY_ROUGHNESS, ECOLOGY_WATER_FADE,
 };
+use timefly_core::region::grid::{decode_river, ecology_shore};
+use timefly_core::region::shore::SHORE_STEPS;
 use timefly_core::terrain::detail::DETAIL_WATER_MARGIN_M;
 
 /// The riparian band is this many river widths wide (M4 Global Constraints).
@@ -642,6 +643,10 @@ fn green(surface: [u8; 4]) -> f64 {
     }
 }
 
+/// How bare the rock of a wholly rocky shore lies, as a biome's
+/// [`rock_exposure`](timefly_core::region::biome::rock_exposure).
+const SHORE_ROCK_EXPOSURE: f64 = 0.9;
+
 /// The ecology bytes of a texel with surface bytes `surface`, continent byte `continent` and
 /// riparian value `riparian` (0..1), at `d_m` from the nearest water, on ground of slope `slope`
 /// (rise over run): the module's rules.
@@ -650,10 +655,14 @@ fn texel_bytes(surface: [u8; 4], continent: u8, riparian: f64, d_m: f64, slope: 
     let era = VegetationEra::from_u8(surface[1]);
     let ice = f64::from(surface[2]) / 255.0;
     let water_fade = smoothstep(0.0, DETAIL_WATER_MARGIN_M, d_m);
+    let shore = ecology_shore(continent).map_or(0.0, |s| {
+        SHORE_ROCK_EXPOSURE * f64::from(s.rock) / f64::from(SHORE_STEPS)
+    });
     let rock = match (biome, era) {
         (Some(b), Some(e)) => f64::from(rock_exposure(e, b)),
         _ => 0.0,
-    };
+    }
+    .max(shore);
     let roughness = (0.6 * rock + 0.4 * smoothstep(0.1, 0.6, slope)) * (1.0 + (0.2 - 1.0) * ice);
     let mut out = [0; 4];
     out[ECOLOGY_RIPARIAN] = byte(riparian);

@@ -13,8 +13,8 @@
 
 use std::sync::OnceLock;
 
-use super::tiled::TiledMap;
 use crate::deep_time::{YearCe, YearsBp};
+use crate::region::tiled::TiledMap;
 
 /// The file's magic: "Time Fly mangroves", version 1.
 const MAGIC: &[u8; 4] = b"TFM1";

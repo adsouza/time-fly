@@ -562,11 +562,11 @@ fn field_boulders_never_overlap_rapids_boulders() {
 }
 
 /// The density rule: `40 × roughness²`, clamped to the byte's range, none for NaN; the class's
-/// mix gives its ceiling.
+/// mix gives the ceiling, a rocky shore's own boulders included.
 #[test]
 fn boulder_density_is_forty_times_roughness_squared() {
     use crate::region::biome::VegetationEra;
-    use crate::vegetation::mix::{boulder_per_ha, plant_mix};
+    use crate::vegetation::mix::{boulder_per_ha, plant_mix, shore_boulder_per_ha};
     assert_eq!(boulder_per_ha(1.0), 40.0);
     assert_eq!(boulder_per_ha(0.5), 10.0);
     assert_eq!(boulder_per_ha(0.0), 0.0);
@@ -580,7 +580,22 @@ fn boulder_density_is_forty_times_roughness_squared() {
         YearsBp(0.0),
         B,
     );
-    assert_eq!(mix.per_ha, boulder_per_ha(1.0));
+    assert_eq!(
+        mix.per_ha,
+        boulder_per_ha(1.0) + shore_boulder_per_ha(1.0, 0.0)
+    );
+}
+
+/// A rocky shore's boulders lie at the sea's edge and thin out above it.
+#[test]
+fn shore_boulders_gather_on_low_rock() {
+    use crate::vegetation::mix::shore_boulder_per_ha;
+    assert_eq!(shore_boulder_per_ha(1.0, 1.0), 360.0);
+    assert_eq!(shore_boulder_per_ha(0.5, 1.0), 180.0);
+    assert_eq!(shore_boulder_per_ha(1.0, 3.0), 130.0);
+    assert_eq!(shore_boulder_per_ha(1.0, 6.5), 65.0);
+    assert_eq!(shore_boulder_per_ha(1.0, 9.0), 0.0);
+    assert_eq!(shore_boulder_per_ha(0.0, 1.0), 0.0);
 }
 
 #[test]

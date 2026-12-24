@@ -1159,6 +1159,120 @@ fn no_wild_conifers_south_of_the_sahara() {
     assert_eq!(conifers(&before), 0);
 }
 
+/// What lies on sand asks for a shore mostly of sand, pebbles for one mostly of shingle, and a
+/// rocky shore is strewn with boulders.
+#[test]
+fn sand_pebbles_and_boulders_each_keep_to_their_shore() {
+    use super::{beach_sand, beach_shingle};
+    use crate::region::grid::{SURFACE_SHORE, encode_continent_shore};
+    use crate::region::land_cover::{Cover, Survey};
+    use crate::region::shore::ShoreLevels;
+    use crate::settlement::SettlementField;
+    let shore = |rock: u8, shingle: u8| {
+        let mut g = grid_with(
+            dir(50.8, -0.1),
+            YearsBp(0.0),
+            BiomeClass::TemperateBroadleaf,
+            Continent::Eurasia,
+            0,
+            |_, _| 0.7,
+        );
+        for f in [&mut g.inner, &mut g.apron] {
+            f.surface_mut()
+                .iter_mut()
+                .for_each(|s| s[3] = SURFACE_SHORE);
+            for e in f.ecology_mut() {
+                e[ECOLOGY_CONTINENT] =
+                    encode_continent_shore(Continent::Eurasia as u8, ShoreLevels { rock, shingle });
+            }
+        }
+        g
+    };
+    for (rock, shingle, want) in [
+        (0, 0, (true, false)),
+        (0, 1, (true, false)),
+        (0, 3, (false, true)),
+        (1, 2, (false, true)),
+        (3, 0, (false, false)),
+    ] {
+        let g = shore(rock, shingle);
+        let got = (beach_sand(&g, 5.0, 9.0), beach_shingle(&g, 5.0, 9.0));
+        assert_eq!(got, want, "{rock} rock, {shingle} shingle");
+        let ground = shore_ground(&g, 5.0, 9.0);
+        assert!(
+            (ground.rock - f32::from(rock) / 3.0).abs() < 1e-3,
+            "{ground:?}"
+        );
+        assert!((ground.sand + ground.shingle + ground.rock - 1.0).abs() < 1e-3);
+    }
+    let tile = TileRect {
+        min_m: [-100.0, -100.0],
+        size_m: 200.0,
+    };
+    let boulders = |g: &RegionGrid| place_tile(&field_of(g), SizeClass::Boulder, tile).len();
+    assert_eq!(boulders(&shore(0, 0)), 0);
+    let rocky = boulders(&shore(3, 0));
+    assert!((800..2_400).contains(&rocky), "{rocky}");
+
+    // A town's waterfront keeps the rock below it, but not the boulders its streets displaced.
+    let (corner, urban) = (1e3_f32, f32::from(Cover::Urban as u8));
+    let town = Survey::from_rows(vec![
+        [-corner, -corner, 3.0 * corner, -corner],
+        [-corner, 3.0 * corner, urban, 0.0],
+    ]);
+    let settled = SettlementField::default().with_land_cover(&town);
+    assert!(settled.urban(0.0, 0.0));
+    let in_town = |g: &RegionGrid| {
+        let field = PlantField {
+            settlements: Some(&settled),
+            ..field_of(g)
+        };
+        place_tile(&field, SizeClass::Boulder, tile).len()
+    };
+    assert_eq!(in_town(&shore(3, 0)), rocky);
+    let mut inland = shore(3, 0);
+    for f in [&mut inland.inner, &mut inland.apron] {
+        f.elevation_m_mut().iter_mut().for_each(|h| *h = 6.0);
+    }
+    assert!(boulders(&inland) > 0);
+    assert_eq!(in_town(&inland), 0);
+}
+
+/// No tree, shrub or grass roots in a shore's pebbles or bare rock near the water; behind a sandy
+/// beach, or higher up, they do.
+#[test]
+fn nothing_grows_on_a_shores_low_rock_and_pebbles() {
+    use crate::region::grid::encode_continent_shore;
+    use crate::region::shore::ShoreLevels;
+    let tile = TileRect {
+        min_m: [-60.0, -60.0],
+        size_m: 120.0,
+    };
+    let plants = |h: f32, rock: u8, shingle: u8| {
+        let mut g = grid_with(
+            dir(50.8, -0.1),
+            YearsBp(0.0),
+            BiomeClass::TemperateBroadleaf,
+            Continent::Eurasia,
+            0,
+            |_, _| h,
+        );
+        for f in [&mut g.inner, &mut g.apron] {
+            for e in f.ecology_mut() {
+                e[ECOLOGY_CONTINENT] =
+                    encode_continent_shore(Continent::Eurasia as u8, ShoreLevels { rock, shingle });
+            }
+        }
+        [SizeClass::Tree, SizeClass::Shrub, SizeClass::Ground]
+            .map(|class| place_tile(&field_of(&g), class, tile).len())
+    };
+    assert_eq!(plants(2.0, 2, 1), [0; 3]);
+    assert_eq!(plants(2.0, 0, 3), [0; 3]);
+    let sand = plants(2.0, 0, 0);
+    assert!(sand[0] > 100, "{sand:?}");
+    assert_eq!(plants(8.0, 0, 3), plants(8.0, 0, 0));
+}
+
 #[test]
 fn dry_beach_sand_keeps_off_swash_mangroves_ice_and_polar_shores() {
     use super::dry_beach_sand;

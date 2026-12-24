@@ -1,7 +1,8 @@
-//! The vegetation maps' shared file layout: a byte per cell in one-degree tiles, each a zstd
-//! frame inflated at its first lookup. What a cell's byte means is the map's own
-//! ([`forests`](super::forests), [`mangroves`](super::mangroves),
-//! [`tree_heights`](super::tree_heights)).
+//! The shared file layout of the maps of today's ground: a byte per cell in one-degree tiles, each
+//! a zstd frame inflated at its first lookup. What a cell's byte means is the map's own
+//! ([`shore`](super::shore), and the vegetation's
+//! [`forests`](crate::vegetation::forests), [`mangroves`](crate::vegetation::mangroves) and
+//! [`tree_heights`](crate::vegetation::tree_heights)).
 //!
 //! The bytes are the shipped tables', checked against the manifest's digests before they get
 //! here, so a malformed one is a bug and panics.
@@ -16,7 +17,7 @@ struct Tile {
 }
 
 /// A world map of byte cells.
-pub(super) struct TiledMap {
+pub(crate) struct TiledMap {
     /// What the map holds, for a panic's message.
     what: &'static str,
     /// Cells per degree.
@@ -27,7 +28,7 @@ pub(super) struct TiledMap {
 }
 
 /// The little-endian u32 at byte `at`.
-pub(super) fn u32_at(bytes: &[u8], at: usize) -> usize {
+pub(crate) fn u32_at(bytes: &[u8], at: usize) -> usize {
     u32::from_le_bytes(bytes[at..at + 4].try_into().unwrap()) as usize
 }
 

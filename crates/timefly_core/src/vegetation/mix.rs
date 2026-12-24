@@ -71,7 +71,7 @@ use crate::vegetation::kinds::{PlantKind, SizeClass};
 use crate::vegetation::params::{
     BOULDER_PER_HA, GROUND_SLOPE_FADE, GROUND_SNOW_FADE_M, MAX_ICE, MICROBIAL_MAT_PER_HA,
     PALM_MAX_MA, PROTOTAXITES_MAX_MA, PROTOTAXITES_MIN_MA, PROTOTAXITES_THINNING, RIPARIAN_GAIN,
-    SHRUB_SLOPE_FADE, SHRUB_SNOW_FADE_M, TREE_SLOPE_FADE, TREELINE_FADE_M,
+    SHORE_BOULDERS, SHRUB_SLOPE_FADE, SHRUB_SNOW_FADE_M, TREE_SLOPE_FADE, TREELINE_FADE_M,
     ground_per_ha_before_grass, ground_per_ha_modern, shrub_per_ha, tree_per_ha,
 };
 
@@ -151,8 +151,9 @@ pub fn plant_mix(
             };
             ClassMix::of(per_ha, tables::ground(era, biome))
         }
-        // The ceiling: the roughness at the point scales it ([`boulder_per_ha`]).
-        SizeClass::Boulder => ClassMix::of(BOULDER_PER_HA, tables::BOULDERS),
+        // The ceiling: the roughness and the shore at the point decide ([`boulder_per_ha`],
+        // [`shore_boulder_per_ha`]).
+        SizeClass::Boulder => ClassMix::of(BOULDER_MOST_PER_HA, tables::BOULDERS),
     }
 }
 
@@ -234,9 +235,21 @@ pub fn pick_by_leaf(entries: &[MixEntry], pick: f32, needle: Option<f32>) -> Mix
     })
 }
 
+/// The most boulders a hectare holds: the roughest ground on a wholly rocky shore.
+pub const BOULDER_MOST_PER_HA: f32 = BOULDER_PER_HA + SHORE_BOULDERS[0].0 + SHORE_BOULDERS[1].0;
+
+/// The boulders (per hectare) the sea has left on a shore `rock` (0..1) of which is bare rock,
+/// `h_m` above the sea.
+pub fn shore_boulder_per_ha(rock: f32, h_m: f32) -> f32 {
+    let whole: f32 = SHORE_BOULDERS
+        .iter()
+        .map(|&(per_ha, [full, none])| per_ha * ((none - h_m) / (none - full)).clamp(0.0, 1.0))
+        .sum();
+    whole * rock.clamp(0.0, 1.0)
+}
+
 /// The Boulder class's density (per hectare) on ground of `roughness` (the ecology field's
-/// byte 2 over 255; clamped to 0..1): `40 × roughness²` (Task 10). [`plant_mix`] gives its
-/// ceiling, the density at roughness 1.
+/// byte 2 over 255; clamped to 0..1): `40 × roughness²` (Task 10).
 pub fn boulder_per_ha(roughness: f32) -> f32 {
     let r = if roughness.is_nan() {
         0.0

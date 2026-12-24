@@ -187,6 +187,42 @@ fn texels_on_the_mangrove_map_carry_its_level() {
     assert!(ecology_mangrove(byte) > 0.9, "{byte:#x}");
 }
 
+/// The coast's texels record what the shore is made of in ecology byte 1 in place of the
+/// mangroves' level: Brighton's shingle from the map, nothing on ground too high or too deep to be
+/// a shore, nor on the bare land before plants. A rocky shore's ground is rough.
+#[test]
+fn texels_of_the_coast_carry_their_shores_ground() {
+    use timefly_core::region::frame::EARTH_RADIUS_M;
+    use timefly_core::region::grid::{ecology_continent, ecology_shore};
+    let sample = |h: f64, ma: f64, lat: f64, lon: f64| {
+        let at = dir(lat, lon);
+        // Ground `h` high there, falling to the sea in the south.
+        let field = FnField {
+            f: move |d: RenderDir| h + (d.0 - at.0).y * EARTH_RADIUS_M / 100.0,
+            spacing_m: 1852.0,
+            koppen: Some(15),
+        };
+        let g = RegionGenerator::new(spec_at(at, ma, 129, 33), &field, None);
+        let shore = g.sample_texel_in(FieldKind::Inner, at).shore;
+        let grid = g.finish();
+        (shore, grid.inner.ecology()[(64 * 129 + 64) as usize])
+    };
+    let (brighton, bytes) = sample(1.0, 0.0, 50.8185, -0.1360);
+    assert!(brighton.unwrap().shingle >= 2, "{brighton:?}");
+    let byte = bytes[ecology::ECOLOGY_CONTINENT];
+    assert_eq!(ecology_shore(byte), brighton);
+    assert_eq!(ecology_continent(byte), Continent::Eurasia as u8);
+    for (h, ma) in [(90.0, 0.0), (-40.0, 0.0), (1.0, 600.0)] {
+        assert_eq!(sample(h, ma, 50.8185, -0.1360).0, None, "{h} m, {ma} Ma");
+    }
+    let (hudson, rough) = sample(1.0, 0.0, 40.8020, -73.9740);
+    assert_eq!(hudson.unwrap().rock, 2);
+    assert!(
+        rough[ecology::ECOLOGY_ROUGHNESS] > bytes[ecology::ECOLOGY_ROUGHNESS] + 40,
+        "{rough:?} {bytes:?}"
+    );
+}
+
 /// Texels on land read the forest map (`vegetation::forests`): the Black Forest at Present
 /// carries the 2020 map's closed conifer cover, in 1776 only the 1992 map's kind of trees, and
 /// in the last glacial nothing.
@@ -2798,10 +2834,12 @@ mod water {
     /// coastal land within 350 m keeps `SURFACE_SHORE` (Wollongong shot).
     /// Re-pinned on 2026-12-21: a lowland river's speed reads its bed's fall over up to ±10 km
     /// (`rivers`, Speed; the Xuzhou renders).
+    /// Re-pinned on 2026-12-23: the coast's texels record what the shore is made of, and a rocky
+    /// one is rough. Leaving the shore's ground out reproduces the old hash.
     #[test]
     fn a_region_at_the_2260_bce_stop_is_pinned() {
         const AGE: YearsBp = YearsBp(4285.0);
-        const GOLDEN: u64 = 0x0cfc_f072_9295_853a;
+        const GOLDEN: u64 = 0x1370_0e81_b325_7e48;
         let c0 = DVec3::X;
         let f = move |d: RenderDir| continent(c0, d);
         let table = shipped_table();

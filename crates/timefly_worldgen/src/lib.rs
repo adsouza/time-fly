@@ -42,6 +42,7 @@ fn vegetation_pins_change_the_saved_world_but_survey_packs_do_not() {
         "vegetation/forests.bin",
         "vegetation/mangroves.bin",
         "vegetation/tree_heights.bin",
+        "terrain/shore_ground.bin",
         "roads/modern/index.json",
         "landmarks/ohm/index.json",
     ] {
@@ -49,7 +50,7 @@ fn vegetation_pins_change_the_saved_world_but_survey_packs_do_not() {
         changed.iter_mut().find(|t| t.path == path).unwrap().sha256 = "changed";
         assert_eq!(
             digest_with_tables(&changed) != generation_digest(),
-            path.starts_with("vegetation/")
+            path.starts_with("vegetation/") || path.starts_with("terrain/")
         );
     }
 }

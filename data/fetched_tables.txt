@@ -10,6 +10,7 @@ hydrology/coast_mask.bin
 hydrology/ridged_steps.bin
 hydrology/course_floors.bin
 terrain/fine_relief.bin
+terrain/shore_ground.bin
 vegetation/mangroves.bin
 vegetation/forests.bin
 vegetation/tree_heights.bin

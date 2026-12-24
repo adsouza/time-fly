@@ -17,7 +17,8 @@
 
 use crate::cube::{CubeFace, coords_on_face, face_coords_dir};
 use crate::geo::RenderDir;
-use crate::region::grid::{Field, RegionGrid};
+use crate::region::grid::{ECOLOGY_CONTINENT, Field, RegionGrid, ecology_shore};
+use crate::region::shore::{SHORE_STEPS, ShoreGround, ShoreLevels};
 use crate::terrain::{blend_weight, taps};
 pub const LATTICE_SEED: u32 = 0x7E6E_7A71;
 use crate::region::frame::{EARTH_RADIUS_M, FrameBasis};
@@ -250,6 +251,29 @@ pub fn blended_byte(grid: &RegionGrid, x: f64, z: f64, byte: impl Fn(&Field, usi
     let s = blend_weight(grid, x, z);
     let (hi, ha) = (read(&grid.inner), read(&grid.apron));
     hi + (ha - hi) * s
+}
+
+/// What the sea's shore is made of at a point, by the texels round it that record it
+/// ([`crate::region::shore`]); all 0 where none does.
+pub fn shore_ground(grid: &RegionGrid, x: f64, z: f64) -> ShoreGround {
+    // Levels as whole parts of a byte.
+    const STEP: u8 = 255 / SHORE_STEPS;
+    let read = |byte: fn(ShoreLevels) -> u8| {
+        blended_byte(grid, x, z, |f, i| {
+            ecology_shore(f.ecology()[i][ECOLOGY_CONTINENT]).map_or(0, byte)
+        })
+    };
+    let known = read(|_| 255);
+    if known <= 0.0 {
+        return ShoreGround::default();
+    }
+    let rock = read(|s| s.rock * STEP) / known;
+    let shingle = read(|s| s.shingle * STEP) / known;
+    ShoreGround {
+        sand: (1.0 - rock - shingle).max(0.0),
+        shingle,
+        rock,
+    }
 }
 
 #[cfg(test)]
