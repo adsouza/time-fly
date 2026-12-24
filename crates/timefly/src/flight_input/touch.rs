@@ -1,4 +1,6 @@
-//! Recognizes flight gestures in logical window pixels.
+//! Recognizes flight gestures in logical window pixels (owner, 2026-12-24): one finger turns and
+//! flies forward and back, two tilt the view and fly sideways. How far apart two fingers are
+//! means nothing. Climbing has buttons (`ui::climb_buttons`).
 
 use bevy::input::touch::{TouchInput, TouchPhase};
 use bevy::platform::collections::HashMap;
@@ -8,7 +10,9 @@ pub(super) const TAP_RADIUS_PX: f32 = 10.0;
 pub(super) const DOUBLE_TAP_RADIUS_PX: f32 = 30.0;
 pub(super) const TAP_MAX_S: f64 = 0.25;
 pub(super) const DOUBLE_TAP_MAX_S: f64 = 0.35;
-const MIN_SPAN_PX: f32 = 24.0;
+/// A swipe within this slope of level or upright is only that: a finger never moves quite straight,
+/// and a swipe forward should not turn the fly.
+const STRAIGHT_SLOPE: f32 = 0.3;
 
 #[derive(Clone, Copy)]
 struct Tap {
@@ -36,7 +40,8 @@ impl Contact {
 #[derive(Clone, Copy)]
 enum Shape {
     Single(Vec2),
-    Pair { center: Vec2, span: f32 },
+    /// The middle of two fingers.
+    Pair(Vec2),
 }
 
 #[derive(Default)]
@@ -49,9 +54,10 @@ pub(super) struct Gestures {
 
 #[derive(Default)]
 pub(super) struct TouchIntent {
+    /// How far the view turns and tilts (px).
     pub look: Vec2,
-    pub pan: Vec2,
-    pub pinch: f32,
+    /// How far a swipe flies (px): `x` to the right, `y` back.
+    pub travel: Vec2,
     pub double_tap: Option<Vec2>,
     pub started: bool,
 }
@@ -170,34 +176,56 @@ impl Gestures {
             None => Some(Shape::Single(
                 first.tap.map_or(first.position, |t| t.position),
             )),
-            Some(second) if contacts.next().is_none() => Some(Shape::Pair {
-                center: (first.position + second.position) * 0.5,
-                span: first.position.distance(second.position).max(MIN_SPAN_PX),
-            }),
+            Some(second) if contacts.next().is_none() => {
+                Some(Shape::Pair((first.position + second.position) * 0.5))
+            }
             _ => None,
         }
     }
 
-    // Coalesce moves within a frame so two parallel fingers don't register a pinch just
-    // because the OS delivered the fingers' events serially. Rebase at each finger change.
+    // Rebase at each finger change.
     fn flush(&mut self, intent: &mut TouchIntent) {
         let next = self.shape();
         match (self.baseline, next) {
             (Some(Shape::Single(before)), Some(Shape::Single(after))) => {
-                intent.look += after - before;
+                // Up is forward.
+                let swipe = straighten(after - before);
+                intent.look.x += swipe.x;
+                intent.travel.y += swipe.y;
             }
-            (
-                Some(Shape::Pair { center, span }),
-                Some(Shape::Pair {
-                    center: next_center,
-                    span: next_span,
-                }),
-            ) => {
-                intent.pan += next_center - center;
-                intent.pinch += (next_span / span).ln();
+            (Some(Shape::Pair(before)), Some(Shape::Pair(after))) => {
+                let swipe = straighten(after - before);
+                intent.look.y += swipe.y;
+                intent.travel.x += swipe.x;
             }
             _ => {}
         }
         self.baseline = next;
+    }
+}
+
+/// A finger's motion without its drift across the way it mostly goes: none within
+/// [`STRAIGHT_SLOPE`], all of it at 45°.
+fn straighten(motion: Vec2) -> Vec2 {
+    let share = |along: f32, across: f32| {
+        let kept = (along.abs() - STRAIGHT_SLOPE * across.abs()) / (1.0 - STRAIGHT_SLOPE);
+        kept.clamp(0.0, along.abs()).copysign(along)
+    };
+    Vec2::new(share(motion.x, motion.y), share(motion.y, motion.x))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_swipe_drops_its_drift() {
+        let v = Vec2::new;
+        assert_eq!(straighten(v(4.0, -80.0)), v(0.0, -80.0));
+        assert_eq!(straighten(v(-80.0, 20.0)), v(-80.0, 0.0));
+        assert!((straighten(v(50.0, 50.0)) - v(50.0, 50.0)).length() < 1e-3);
+        let slanted = straighten(v(30.0, 60.0));
+        assert!(slanted.y == 60.0 && slanted.x > 0.0 && slanted.x < 30.0);
+        assert_eq!(straighten(Vec2::ZERO), Vec2::ZERO);
     }
 }

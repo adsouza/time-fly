@@ -37,7 +37,8 @@
 //   main streets between quarters, fading to their mean colour from afar.
 
 import package::terrain_cdlod::{
-    TAP_RIBBON_NONE_M, TerrainLook, TerrainParams, across_span_m, beside_gorge_water, blended_height,
+    BANK_SLOPE, TAP_RIBBON_NONE_M, TerrainLook, TerrainParams, across_span_m, bank_rise,
+    beside_gorge_water, blended_height,
     cell_octave_noise, detail_coarse_weight, detail_relief_gradient, field_water, ground_feature,
     last_feature, lit_height,
     origin_local, strata_datum, strata_rock, strata_terrace, strata_wander, strata_wander_gradient,
@@ -541,12 +542,12 @@ const FIELD_SEA_CHECK_M: f32 = 15.0;
 // stair-stepped dark bands as wide as two quads, 2026-12-04.) Only a damp margin: a 250 m reach
 // laid a dark band the width of the channel's dish along every river over 50 m across, which
 // read as a trench wall from the air (the Morocco and Cameroon renders, 2026-12-16).
-const WET_BANK_REACH_M = vec2<f32>(8.0, 40.0);
+const WET_BANK_REACH_M = vec2<f32>(1.5, 6.0);
 // A river narrower than this half-width (m) wets a bank narrower in proportion, down to
 // WET_BANK_MIN_SHARE of the reach: a stream a few metres across laid the full dark band along
 // its course (the Morocco render, 2026-12-16).
 const WET_BANK_FULL_HALF_WIDTH_M: f32 = 25.0;
-const WET_BANK_MIN_SHARE: f32 = 0.05;
+const WET_BANK_MIN_SHARE: f32 = 0.3;
 const WET_BANK_SLOPE = vec2<f32>(0.3, 0.6);
 // Ribbons this far over 0 are standing water's (`TAP_RIBBON_NONE_M`), not a river's.
 const WET_BANK_STANDING = vec2<f32>(0.3, 0.6);
@@ -840,6 +841,63 @@ fn river_bank_at(params: TerrainParams, xz: vec2<f32>, footprint: f32) -> vec2<f
     let half_pixel = 0.5 * max(footprint, 0.01);
     let fieldless = (1.0 - smoothstep(cut - half_pixel, cut + half_pixel, -ribbon)) * inner;
     return vec2<f32>(gallery, 1.0 - fieldless);
+}
+
+// A river's bare bank (`timefly_core::terrain::river_bank`), from the water's edge to its top, and
+// the bed the shallows show: the share of the pixel it covers, what it is made of, and which way
+// it climbs.
+struct BankFace {
+    cover: f32,
+    colour: vec3<f32>,
+    // How much of it is gravel, for the natural surfaces' textures; the rest is sand and mud.
+    gravel: f32,
+    // The rise per metre along x and z.
+    climb: vec2<f32>,
+}
+
+// A brisk river leaves sand and gravel on its banks, a slow one sand and mud, and mud the more
+// the bigger it is (`timefly_core::flight::bed::bed_ground`).
+const BANK_MUD: vec3<f32> = vec3<f32>(0.215, 0.168, 0.112);
+const BANK_SAND: vec3<f32> = vec3<f32>(0.36, 0.29, 0.185);
+const BANK_GRAVEL: vec3<f32> = vec3<f32>(0.25, 0.232, 0.20);
+// A bank is shaded as if this much less steep, or a low sun drew a black line along it.
+const BANK_SHADING: f32 = 0.5;
+const BANK_BRISK_MPS = vec2<f32>(0.35, 1.2);
+
+fn bank_face_at(params: TerrainParams, xz: vec2<f32>, footprint: f32, ragged: f32) -> BankFace {
+    var out = BankFace(0.0, vec3<f32>(0.0), 0.0, vec2<f32>(0.0));
+    let a = max(abs(xz.x), abs(xz.y));
+    let inner = 1.0 - smoothstep(params.inner.w, params.apron.w, a);
+    if inner <= 0.0 || textureDimensions(inner_water).x != u32(params.inner.z) {
+        return out;
+    }
+    let water = field_water(inner_water, params.inner, xz);
+    let half_width = water.a.z;
+    if water.river <= 0.0 || half_width <= 0.0
+        || half_width > max(water.max_river_half, 0.0) + 50.0 {
+        return out;
+    }
+    let inside = half_width - abs(water.a.w);
+    let height = bank_rise(half_width);
+    let width = height / BANK_SLOPE;
+    // A ragged top, where the grass comes down in tongues.
+    let up = -inside / width + 0.3 * ragged;
+    let blur = 0.18 + 0.5 * footprint / width;
+    let shown = min(1.0, 2.0 * width / max(footprint, 1e-3));
+    out.cover = (1.0 - smoothstep(0.95 - blur, 0.95 + blur, up)) * shown
+        * (1.0 - smoothstep(0.0, 0.5, water.standing)) * inner;
+    let speed = length(water.flow);
+    let brisk = smoothstep(BANK_BRISK_MPS.x, BANK_BRISK_MPS.y, speed);
+    let big = clamp((half_width - 15.0) / 100.0, 0.0, 1.0);
+    let mud = clamp((1.0 - brisk) * (0.45 + 0.3 * big) + 0.5 * ragged, 0.0, 1.0);
+    out.gravel = clamp(brisk * 0.65 + 0.6 * ragged, 0.0, 1.0) * (1.0 - mud);
+    out.colour = mix(mix(BANK_SAND, BANK_GRAVEL, out.gravel), BANK_MUD, mud);
+    if speed > 1e-3 && inside > -width {
+        // Left of the way it flows the offset is positive.
+        let away = vec2<f32>(water.flow.y, -water.flow.x) / speed * sign(water.a.w);
+        out.climb = away * BANK_SLOPE * BANK_SHADING * inner * shown;
+    }
+    return out;
 }
 
 // A river narrower than a pixel draws no water (water.wesl); the ground carries it as a dark
@@ -2458,6 +2516,8 @@ struct Paint {
     natural_b: vec3<f32>,
     // The share of still water lit as the real water is: a lagoon city's canals.
     water: f32,
+    // A river bank's rise per metre along x and z.
+    bank_climb: vec2<f32>,
 }
 
 // The painted albedo (linear) at xz for the height of the drawn surface without its detail
@@ -2675,8 +2735,11 @@ fn paint(
         pebbles = smoothstep(0.35, 0.75, beach) * (1.0 - ledge)
             * smoothstep(0.35, 0.65, loose - 1.6 * ragged * loose * (1.0 - loose));
     }
+    // A river's bank, out of the towns, whose rivers run between quays.
+    let bank_face = bank_face_at(params, xz, footprint, 0.6 * n9 + 0.4 * n60);
+    let bank_cover = bank_face.cover * (1.0 - smoothstep(0.1, 0.4, lu.z)) * (1.0 - ledge);
     // No crop, grass or paving is laid over them.
-    let bared = max(max(beach, ledge), pebbles);
+    let bared = max(max(max(beach, ledge), pebbles), bank_cover);
     c = mix(c, BEACH_SAND, beach * 0.6 * (1.0 - ledge) * (1.0 - pebbles));
     c = mix(c, SHINGLE * (1.0 + 0.15 * n60 + 0.2 * n9), pebbles * 0.9);
     // The rock of a biome is a dry slope's, stained by its soil; the sea washes it clean, and
@@ -2684,6 +2747,7 @@ fn paint(
     let joints = mix(1.0, smoothstep(0.0, 0.1, abs(n9)), JOINT_DARK * fine_detail * octave_weight(footprint, 9.0));
     let washed = mix(surf.rock, WASHED_ROCK, 0.85) * (1.0 + 0.22 * n60 + 0.3 * n9) * joints;
     c = mix(c, washed, ledge);
+    c = mix(c, bank_face.colour * (1.0 + 0.1 * n60 + 0.14 * n9), bank_cover);
     let tide = 1.0 - smoothstep(TIDE_TOP_M.x, TIDE_TOP_M.y, height + 0.5 * n9);
     c *= 1.0 - TIDE_DARK * tide * max(ledge, 0.5 * pebbles);
 
@@ -2976,14 +3040,15 @@ fn paint(
     p.snow = snow;
     p.sand = dune_sea * (1.0 - rock) * (1.0 - snow);
     p.dune_gradient = dune_gradient * p.sand;
+    p.bank_climb = bank_face.climb * bank_cover * (1.0 - snow);
     // The natural surfaces, layered as the colours are: the ground (grass where its colour is
     // green, soil elsewhere) or the canopy's floor (moss and litter), then sand (beaches and the
     // sand seas) and the stony plain's gravel, then rock on slopes and in the strata.
     let ground = surf.ground;
     let green = smoothstep(1.02, 1.25, ground.g / max(max(ground.r, ground.b), 1e-3));
-    let sand = max(beach, dune_sea);
+    let sand = max(max(beach, dune_sea), bank_cover * (1.0 - bank_face.gravel));
     let rock_face = max(max(rock, band_weight), ledge);
-    let gravel_ground = max(stony_ground, pebbles);
+    let gravel_ground = max(max(stony_ground, pebbles), bank_cover * bank_face.gravel);
     let open = (1.0 - canopy) * (1.0 - sand) * (1.0 - gravel_ground) * (1.0 - rock_face);
     let under = canopy * (1.0 - sand) * (1.0 - gravel_ground) * (1.0 - rock_face);
     // Farmed ground: tilled parcels are soil, crops and pasture grass.
@@ -3225,6 +3290,8 @@ fn ground_at(k: i32, texel: vec2<i32>, within: vec2<f32>) -> Texel {
         eye, xz, height, paint_slope, footprint, cell, offset,
         detail_coarse_weight(lod_quad, quad), away, layer_rock,
     );
+    // A river's bank is lit by its own slope.
+    relief_gradient = relief_gradient + painted.bank_climb;
     // The gradient exaggerated; ground.wesl adds the curvature's tilt. The dunes' tilt joins it, so
     // the PBR sun and the ramp light each dune face by its own slope (which face is lit depends on
     // where the sun stands against the wind). It is bounded so a slip face turned from the sun

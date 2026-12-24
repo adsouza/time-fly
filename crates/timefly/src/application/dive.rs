@@ -20,6 +20,11 @@ use super::view::{Canals, IceFloes};
 const ICE_MARGIN_M: f64 = 4.0;
 /// Floes farther than this (m) from the fly are not looked at.
 const ICE_REACH_M: f64 = 60.0;
+/// The nymph this near the surface (m), its altitude still reading 0 m or nearly, comes up out of the
+/// water next.
+const NEAR_SURFACE_M: f64 = 1.0;
+/// ...and this near its lowest (m) it is there.
+const AT_BED_M: f64 = 0.05;
 /// The sea's surface is within this (m) of zero; a lake's is not.
 const SEA_LEVEL_SLACK_M: f32 = 0.05;
 
@@ -77,6 +82,22 @@ impl DiveState {
             Dive::Under { .. } => self.travel_s,
             Dive::Dry { .. } => None,
         }
+    }
+
+    /// Whether the nymph is right under the surface.
+    pub fn near_surface(&self) -> bool {
+        self.view().is_some_and(|w| w.depth_m <= NEAR_SURFACE_M)
+    }
+
+    /// Whether the nymph is as low as it swims here.
+    pub fn at_bed(&self) -> bool {
+        self.view().is_some_and(|w| {
+            let column = Column {
+                bed_m: w.level_m - w.bed_depth_m,
+                level_m: w.level_m,
+            };
+            w.level_m - w.depth_m <= column.floor_m() + AT_BED_M
+        })
     }
 
     /// The water's look for whatever draws under it.

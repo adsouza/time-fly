@@ -82,6 +82,7 @@ use crate::region::grid::{
 };
 use crate::region::grid::{Field, RegionGrid, SURFACE_SHORE, decode_snowline_raise};
 use crate::region::grid::{LANDUSE_BUILT, LANDUSE_CLEARING, LANDUSE_CROPLAND, LANDUSE_PASTURE};
+use crate::terrain::river_bank::{BANK_SLOPE, bank_width_m, on_bank};
 use crate::terrain::strata::smoothstep_f32;
 use crate::terrain::swash::swash_crest_m;
 use crate::terrain::{
@@ -889,6 +890,15 @@ impl<'a> Stand<'a> {
         if tree && self.too_near_water(&water, height_m, d) {
             return;
         }
+        if !tree
+            && !bulrush
+            && !shore_plant
+            && !self.mangrove
+            && on_bare_bank(&water, class, seed_unit(seed, STREAM_YAW))
+        {
+            d.in_water = true;
+            return;
+        }
         if shore_plant {
             let near = near_drawn_water(grid, x, z);
             d.near_water = Some(near);
@@ -917,13 +927,14 @@ impl<'a> Stand<'a> {
         let standing = water.ribbon_m >= RIBBON_NONE_M as f32;
         self.class == SizeClass::Ground
             && self.era == VegetationEra::Modern
-            && slope < 0.15
+            && slope < if standing { 0.15 } else { 1.25 * BANK_SLOPE }
             && water.thickness_m >= -0.35
             && seed_unit(self.cell.seed, STREAM_BULRUSH) < 0.65
             && if standing {
                 water.level_m > 0.0 && near_drawn_water(self.field.grid, self.x, self.z)
             } else {
-                water.ribbon_m >= -5.0 && water.thickness_m > DRAWN_WATER_M
+                // The foot of the bank.
+                water.ribbon_m >= -0.35 / BANK_SLOPE
             }
     }
 
@@ -1108,9 +1119,22 @@ fn tree_entries(
 
 /// How far (m) a tree of `height_m` keeps from the edge of a river `half_width_m` wide: half its
 /// height plus two metres, but beside a creek at most two metres plus
-/// [`CREEK_CLEARANCE_PER_HALF_WIDTH`] times its half-width.
+/// [`CREEK_CLEARANCE_PER_HALF_WIDTH`] times its half-width. It stands clear of the bank's slope.
 fn bank_clearance_m(height_m: f32, half_width_m: f32) -> f32 {
-    (2.0 + 0.5 * height_m).min(2.0 + CREEK_CLEARANCE_PER_HALF_WIDTH * half_width_m.max(0.0))
+    (2.0 + 0.5 * height_m)
+        .min(2.0 + CREEK_CLEARANCE_PER_HALF_WIDTH * half_width_m.max(0.0))
+        .max(bank_width_m(half_width_m) + 1.0)
+}
+
+/// Whether a shrub or a tuft rooted by a seed `pick` (0 to 1) at `water` would stand on the bare
+/// slope of a river's bank ([`crate::terrain::river_bank`]): shrubs keep to its top, and grass
+/// comes a little way down it.
+fn on_bare_bank(water: &WaterSample, class: SizeClass, pick: f64) -> bool {
+    let share = match class {
+        SizeClass::Ground => 0.45 + 0.5 * pick as f32,
+        _ => 1.0,
+    };
+    on_bank(water, share)
 }
 
 /// The factor over a class's density of `per_ha` that makes a full gallery's trees

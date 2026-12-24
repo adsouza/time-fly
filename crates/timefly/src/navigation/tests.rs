@@ -2641,10 +2641,16 @@ fn fake_job(
     mut generated: MessageWriter<RegionGenerated>,
     mut next: ResMut<NextState<RegionState>>,
 ) {
-    // Neighbours are `FakeNeighbours`' (the region job keeps them apart too).
+    // Neighbours are `FakeNeighbours`' (the region job keeps them apart too), and an approach is
+    // not shown: the dive asks for its region again.
     if let Some(&r) = requests
         .read()
-        .filter(|r| r.purpose != RequestPurpose::Neighbour)
+        .filter(|r| {
+            !matches!(
+                r.purpose,
+                RequestPurpose::Neighbour | RequestPurpose::Approach
+            )
+        })
         .last()
     {
         job.pending = Some((r, job.after));
@@ -3071,42 +3077,61 @@ fn dive(app: &mut App) -> usize {
     })
 }
 
+/// Owner, 2026-12-24, on a phone: "allow some kind of 'automatic' descent (to around 50m off the
+/// ground)", and "to ascend we can use a button like we do for descending". One tap over the
+/// globe and the fly is down there; another, and it is back over the globe.
 #[test]
-fn flight_input_touch_can_dive_into_and_climb_out_of_a_region() {
-    use bevy::input::touch::TouchPhase::{Ended, Moved, Started};
-
-    use crate::flight_input::tests::{send, spawn_touch_window};
+fn one_tap_descends_from_the_globe_to_fifty_metres_and_another_climbs_back() {
+    use crate::flight_input::{AutoClimb, Way};
 
     let mut app = worlds_app();
-    let window = spawn_touch_window(&mut app);
     app.world_mut().resource_mut::<GlobeFlightState>().0 = GlobeFlight {
         dir: ON_PLATE,
         heading: DVec3::Y,
-        altitude_km: DIVE_ALTITUDE_KM + 5.0,
+        altitude_km: 4_000.0,
     };
     app.update();
-    let a = Vec2::new(120.0, 300.0);
-    let b = Vec2::new(280.0, 300.0);
-    let drag = |app: &mut App, dy: f32| {
-        let offset = Vec2::Y * dy;
-        send(app, window, &[(0, Started, a), (1, Started, b)]);
-        send(
-            app,
-            window,
-            &[(0, Moved, a + offset), (1, Moved, b + offset)],
-        );
-        send(
-            app,
-            window,
-            &[(0, Ended, a + offset), (1, Ended, b + offset)],
-        );
-    };
+    let climb = |app: &App| *app.world().resource::<AutoClimb>();
+    let tap = |app: &mut App, way| app.world_mut().resource_mut::<AutoClimb>().toggle(way);
+    assert!(climb(&app).offers(Way::Down) && climb(&app).going().is_none());
+    tap(&mut app, Way::Down);
+    run_until(&mut app, 2_000, |a| phase(a) == NavPhase::Flying);
+    assert_eq!(
+        climb(&app).going(),
+        Some(Way::Down),
+        "it goes on below the clouds"
+    );
+    run_until(&mut app, 2_000, |a| climb(a).going().is_none());
+    let agl = |app: &App| app.world().resource::<FlyState>().pos_m.y - 500.0;
+    assert!((49.9..=51.1).contains(&agl(&app)), "{} m", agl(&app));
+    // It hovers there.
+    let there = agl(&app);
+    for _ in 0..20 {
+        app.update();
+    }
+    assert_eq!((agl(&app), phase(&app)), (there, NavPhase::Flying));
 
-    drag(&mut app, 100.0);
-    run_until(&mut app, 60, |a| phase(a) == NavPhase::Flying);
-    app.world_mut().resource_mut::<FlyState>().pos_m.y = f64::from(CLIMB_OUT_M) - 100.0;
-    drag(&mut app, -100.0);
-    run_until(&mut app, 60, |a| phase(a) == NavPhase::Globe);
+    tap(&mut app, Way::Up);
+    run_until(&mut app, 2_000, |a| phase(a) == NavPhase::Globe);
+    assert_eq!(climb(&app).going(), None, "it stops over the globe");
+    // And from there as high as the globe is flown.
+    let altitude = |app: &App| app.world().resource::<GlobeFlightState>().0.altitude_km;
+    let low = altitude(&app);
+    // The harness has no region job to give the region up.
+    app.world_mut()
+        .resource_mut::<NextState<RegionState>>()
+        .set(RegionState::Globe);
+    run_until(&mut app, 5, |a| climb(a).offers(Way::Up));
+    tap(&mut app, Way::Up);
+    app.update();
+    run_until(&mut app, 2_000, |a| climb(a).going().is_none());
+    assert!(altitude(&app) > low);
+    assert_eq!(
+        altitude(&app),
+        timefly_core::flight::altitudes::GLOBE_MAX_ALTITUDE_KM
+    );
+    app.update();
+    assert!(!climb(&app).offers(Way::Up) && climb(&app).offers(Way::Down));
 }
 
 #[test]

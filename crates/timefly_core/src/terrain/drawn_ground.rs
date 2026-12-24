@@ -5,7 +5,7 @@
 //! [`drawn_ground_m`] is LOD `lod`'s triangles, unmorphed: quads of `2^lod` finest cells from
 //! the root's minimum corner, each split on its `(i, j)–(i + 1, j + 1)` diagonal as the patch
 //! mesh splits it, over the corners' heights. A corner's height ([`vertex_ground_m`]) is what the
-//! shader's `cdlod_vertex` gives an unmorphed vertex there: [`blended_height_m`], lowered onto
+//! shader's `cdlod_vertex` gives an unmorphed vertex there: [`quad_height_m`], lowered onto
 //! the vertex's river floor where its quad is wider than a texel ([`super::river_floor`]), plus
 //! [`detail_relief_m`] at that LOD's quad, on the ecology field's roughness and water fade read
 //! like the heights ([`detail_ecology`]). LOD 0 (0.286 m quads, every octave) is the full-detail
@@ -29,7 +29,7 @@ use super::cdlod::LodSettings;
 use super::detail::{FINEST_QUAD_M, detail_relief_m};
 use super::river_floor::river_floor_m;
 use super::strata::{strata_offset_m, zone_at};
-use super::{blend_weight, blended_height_m, mix_taps, taps, terrain_gradient};
+use super::{blend_weight, mix_taps, quad_height_m, taps, terrain_gradient};
 use crate::region::grid::{ECOLOGY_ROUGHNESS, ECOLOGY_WATER_FADE};
 use crate::region::grid::{Field, RegionGrid};
 
@@ -72,7 +72,7 @@ pub fn vertex_ground_m(grid: &RegionGrid, settings: &LodSettings, cell: [u32; 2]
     );
     let [roughness, water_fade] = detail_ecology(grid, x, z);
     let lod_quad = FINEST_QUAD_M * (1u32 << lod) as f32;
-    let blended = blended_height_m(grid, x, z);
+    let blended = quad_height_m(grid, x, z, lod_quad);
     // Summed as the shader sums them: the relief and the rock layers, then the ground.
     let relief = detail_relief_m(cell, [0.0, 0.0], roughness, water_fade, lod_quad)
         + vertex_strata_m(grid, x, z, blended, cell, water_fade, lod_quad);
@@ -146,6 +146,7 @@ mod tests {
     use crate::geo::{geo_to_render, latlon_to_geo};
     use crate::region::grid::RegionSpec;
     use crate::region::{APRON_SIZE_M, REGION_SIZE_M};
+    use crate::terrain::blended_height_m;
     use crate::terrain::detail::{
         DETAIL_OCTAVE_SHIFTS, DETAIL_ROUGH_M, DETAIL_SEED, cell_octave_noise,
     };

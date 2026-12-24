@@ -159,14 +159,26 @@ fn ecology_texture(device: &wgpu::Device, queue: &wgpu::Queue, field: &Field) ->
     texture.create_view(&Default::default())
 }
 
-/// A field's heights as the shell uploads them (`height_image`, `R32Float`), its river-floor
-/// mips included.
-pub(super) fn r32_texture(
+/// A grid's inner and apron heights as the shell uploads them (`banked_height_image`,
+/// `Rgba32Float`, and `height_image`, `R32Float`), their river-floor mips included.
+pub(super) fn height_textures(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    grid: &RegionGrid,
+) -> [wgpu::TextureView; 2] {
+    use timefly::terrain::material::{banked_height_image, height_image};
+    [
+        height_texture(device, queue, &grid.inner, banked_height_image(&grid.inner)),
+        height_texture(device, queue, &grid.apron, height_image(&grid.apron)),
+    ]
+}
+
+fn height_texture(
     device: &wgpu::Device,
     queue: &wgpu::Queue,
     field: &Field,
+    image: bevy::image::Image,
 ) -> wgpu::TextureView {
-    let image = timefly::terrain::material::height_image(field);
     let texture = device.create_texture_with_data(
         queue,
         &wgpu::TextureDescriptor {
@@ -179,7 +191,7 @@ pub(super) fn r32_texture(
             mip_level_count: image.texture_descriptor.mip_level_count,
             sample_count: 1,
             dimension: wgpu::TextureDimension::D2,
-            format: wgpu::TextureFormat::R32Float,
+            format: image.texture_descriptor.format,
             usage: wgpu::TextureUsages::TEXTURE_BINDING,
             view_formats: &[],
         },
@@ -247,8 +259,7 @@ impl MorphRig {
             compilation_options: Default::default(),
             cache: None,
         });
-        let inner = r32_texture(&device, &queue, &grid.inner);
-        let apron = r32_texture(&device, &queue, &grid.apron);
+        let [inner, apron] = height_textures(&device, &queue, grid);
         let inner_ecology = ecology_texture(&device, &queue, &grid.inner);
         let apron_ecology = ecology_texture(&device, &queue, &grid.apron);
         MorphRig {

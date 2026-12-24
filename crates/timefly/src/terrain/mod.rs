@@ -82,8 +82,8 @@ use ground_tiles::SavedImages;
 use holes::HoleArea;
 use material::{
     GroundPaint, MOUTHS, PATCH_INSTANCE_BYTES, PatchInstance, TERRAIN_PARAMS_BYTES, TerrainLook,
-    TerrainMaterial, TerrainParams, add_terrain_shaders, ecology_image, height_image,
-    palette_image, patch_instance, surface_image, terrain_buffer_bytes, terrain_look,
+    TerrainMaterial, TerrainParams, add_terrain_shaders, banked_height_image, ecology_image,
+    height_image, palette_image, patch_instance, surface_image, terrain_buffer_bytes, terrain_look,
     terrain_material, water_image, write_patch_slots,
 };
 pub use noise_quality::{NoiseQuality, NoiseTally, WEB_NOISE_SIMPLIFY_BELOW_FPS};
@@ -743,7 +743,9 @@ pub(crate) struct FieldImages {
 /// more through the queue's staging), and the GPU textures it allocates.
 pub fn field_texture_bytes(grid: &RegionGrid) -> usize {
     let texels = |f: &timefly_core::region::grid::Field| (f.res() as usize).pow(2);
-    let per_texel = 4 + 4 + 4 + material::WATER_TEXEL_BYTES; // height, surface, ecology, water
+    // Height, surface, ecology and water; the inner heights carry their rivers' banks.
+    let per_texel = 4 + 4 + 4 + material::WATER_TEXEL_BYTES;
+    let banks = material::BANKED_HEIGHT_TEXEL_BYTES - 4;
     // The land use: both fields side by side, as tall as the larger, then their volcanic bytes
     // four to a texel, and their forest kinds and covers, two to a texel
     // (`material::landuse_image`).
@@ -759,6 +761,7 @@ pub fn field_texture_bytes(grid: &RegionGrid) -> usize {
     };
     (texels(&grid.inner) + texels(&grid.apron)) * per_texel
         + (floors(&grid.inner) + floors(&grid.apron)) * 4
+        + (texels(&grid.inner) + floors(&grid.inner)) * banks
         + floors(&grid.inner) * material::WATER_TEXEL_BYTES
         + landuse
 }
@@ -809,7 +812,7 @@ fn water_images(grid: &RegionGrid) -> [Image; 2] {
 /// surfaces, inner and apron ecology (12 B a texel), then both fields' land use.
 fn upload_heights(grid: &RegionGrid, images: &mut Assets<Image>) -> [Handle<Image>; 7] {
     [
-        images.add(height_image(&grid.inner)),
+        images.add(banked_height_image(&grid.inner)),
         images.add(height_image(&grid.apron)),
         images.add(surface_image(&grid.inner)),
         images.add(surface_image(&grid.apron)),

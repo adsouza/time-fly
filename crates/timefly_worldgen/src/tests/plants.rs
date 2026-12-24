@@ -203,12 +203,14 @@ fn canopy_samples_real_trees_across_tiles_and_the_river() {
 }
 
 /// The rule is engaged: tiles straddling the shore and the river hold cells in drawn water,
-/// which grow nothing, and plants within a few metres of it.
+/// which grow nothing, and plants a few metres behind the river's bare bank.
 #[test]
 fn the_water_rule_bites_at_the_shore() {
     let g = modern_water_grid();
     let f = field_of(g);
     let class = SizeClass::Shrub;
+    // The river's half-width is 20 m.
+    let near_m = f64::from(timefly_core::terrain::river_bank::bank_width_m(20.0)) + 3.0;
     let (mut wet_cells, mut near_plants) = (0, 0);
     for (x, z) in [
         (10_000.0 + 2_700.0, 0.0),
@@ -230,14 +232,14 @@ fn the_water_rule_bites_at_the_shore() {
                     wet_cells += 1;
                 }
             } else if let Some(p) = d.plant
-                && (-3.0..=3.0).any_within(|dx, dz| in_drawn_water(g, px + dx, pz + dz))
+                && (-near_m..=near_m).any_within(|dx, dz| in_drawn_water(g, px + dx, pz + dz))
             {
                 let _ = p;
                 near_plants += 1;
             }
         }
     }
-    println!("{wet_cells} cells in drawn water, {near_plants} plants within 3 m of it");
+    println!("{wet_cells} cells in drawn water, {near_plants} plants within {near_m} m of it");
     assert!(
         wet_cells > 50 && near_plants > 5,
         "{wet_cells}, {near_plants}"

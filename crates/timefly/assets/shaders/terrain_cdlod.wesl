@@ -550,9 +550,105 @@ fn crater_height(params: TerrainParams, xz: vec2<f32>, h: f32, pads: bool) -> f3
     return height;
 }
 
-// `blended_height_m`'s blend at region-local xz, of the fields read at `inner_uv` and
-// `apron_uv`: a smoothstep on max(|x|, |z|) between e0 and e1. Each side is skipped where its
-// weight is zero.
+// `timefly_core::terrain::river_bank`: the ground beside a river as it is drawn, shelving up to
+// the water's edge and climbing a bank past it, where the texels hold a trough hundreds of metres
+// wide.
+const BANK_SLOPE: f32 = 0.2;
+const SHELF_RUN: f32 = 4.0;
+const BROOK_RISE_M: f32 = 0.4;
+const RISE_PER_HALF_WIDTH: f32 = 0.04;
+const RISE_MORE_M: f32 = 1.6;
+const COARSE_QUADS = vec2<f32>(0.5, 1.0);
+const SUNK_M: f32 = 0.25;
+const SUNK_PER_QUAD: f32 = 0.01;
+const STANDING_HALF_WIDTH_M: f32 = 1.0e6;
+
+// `bank_rise_m`.
+fn bank_rise(half_width: f32) -> f32 {
+    return BROOK_RISE_M + min(RISE_PER_HALF_WIDTH * max(half_width, 0.0), RISE_MORE_M);
+}
+
+// `banked_m` once its taps are read: the ground `h` under or beside a river's water at `level`,
+// `inside` metres in from its edge, a `half_width` from its middle, with a share `standing` of
+// the taps over standing water.
+fn river_banked(
+    h: f32, level: f32, half_width: f32, inside: f32, standing: f32, spacing: f32, quad: f32,
+) -> f32 {
+    let keep = 1.0 - smoothstep(0.0, 0.5, standing);
+    if keep <= 0.0 {
+        return h;
+    }
+    let wide = max(half_width, 0.01);
+    let coarse = smoothstep(COARSE_QUADS.x, COARSE_QUADS.y, quad / wide);
+    let sunk = SUNK_M + SUNK_PER_QUAD * quad;
+    let up = bank_rise(wide);
+    let rise = up - (up + sunk) * coarse;
+    let depth = level - h;
+    var shaped: f32;
+    if inside >= 0.0 {
+        if depth <= 0.0 {
+            return h;
+        }
+        let shelf = max(min(0.5 * wide, SHELF_RUN * depth), 0.01);
+        shaped = level - max(depth * min(inside / shelf, 1.0), min(-rise, depth));
+    } else {
+        let bank = level + min(rise, -BANK_SLOPE * inside);
+        let far = 1.0 - smoothstep(spacing, 2.0 * spacing, -inside);
+        shaped = h + (max(h, bank) - h) * far;
+    }
+    return h + (shaped - h) * keep;
+}
+
+// The height of a field with banks at texel coordinate `at`, clamped as `field_height_at`:
+// `banked_m` over the texture's four channels (`BankTap`: height, water level, half-width,
+// centreline offset).
+fn banked_height_at(tex: texture_2d<f32>, field: vec4<f32>, at: vec2<f32>, quad: f32) -> f32 {
+    let last = field.z - 1.0;
+    let uv = clamp(at, vec2<f32>(0.0), vec2<f32>(last));
+    let c0 = min(floor(uv), vec2<f32>(last - 1.0));
+    let f = uv - c0;
+    let i = vec2<i32>(c0);
+    let t00 = textureLoad(tex, i, 0);
+    let t10 = textureLoad(tex, i + vec2<i32>(1, 0), 0);
+    let t01 = textureLoad(tex, i + vec2<i32>(0, 1), 0);
+    let t11 = textureLoad(tex, i + vec2<i32>(1, 1), 0);
+    let top = t00.xy + (t10.xy - t00.xy) * f.x;
+    let bottom = t01.xy + (t11.xy - t01.xy) * f.x;
+    let ground = top + (bottom - top) * f.y;
+    let widths = vec4<f32>(t00.z, t10.z, t01.z, t11.z);
+    let none = TAP_RIBBON_NONE_M;
+    let still = widths >= vec4<f32>(STANDING_HALF_WIDTH_M);
+    if !any(!still & (widths > vec4<f32>(-none))) {
+        return ground.x;
+    }
+    let offsets = vec4<f32>(t00.w, t10.w, t01.w, t11.w);
+    let w = min(widths, vec4<f32>(none));
+    let lo = min(min(offsets.x, offsets.y), min(offsets.z, offsets.w));
+    let hi = max(max(offsets.x, offsets.y), max(offsets.z, offsets.w));
+    var half_width: f32;
+    var inside: f32;
+    if lo < 0.0 && hi > 0.0 && hi - lo > CROSSING_REACH_TEXELS * field.y {
+        half_width = four_taps(w - abs(offsets), f);
+        inside = half_width;
+    } else {
+        half_width = four_taps(w, f);
+        inside = half_width - abs(four_taps(offsets, f));
+    }
+    let standing = four_taps(select(vec4<f32>(0.0), vec4<f32>(1.0), still), f);
+    return river_banked(ground.x, ground.y, half_width, inside, standing, field.y, quad);
+}
+
+// `bilerp` in timefly_core::terrain.
+fn four_taps(v: vec4<f32>, f: vec2<f32>) -> f32 {
+    let top = v.x + (v.y - v.x) * f.x;
+    let bottom = v.z + (v.w - v.z) * f.x;
+    return top + (bottom - top) * f.y;
+}
+
+// `height_with`'s blend at region-local xz, of the fields read at `inner_uv` and `apron_uv`: a
+// smoothstep on max(|x|, |z|) between e0 and e1. Each side is skipped where its weight is zero.
+// The inner field has its rivers' banks as quads `bank_quad` m wide draw them, or none where that
+// is 0.
 fn blend_fields(
     inner: texture_2d<f32>,
     apron: texture_2d<f32>,
@@ -560,18 +656,26 @@ fn blend_fields(
     xz: vec2<f32>,
     inner_uv: vec2<f32>,
     apron_uv: vec2<f32>,
+    bank_quad: f32,
     pads: bool,
 ) -> f32 {
     let a = max(abs(xz.x), abs(xz.y));
     let s = smoothstep(params.inner.w, params.apron.w, a);
+    var hi = 0.0;
+    if s < 1.0 {
+        if bank_quad > 0.0 {
+            hi = banked_height_at(inner, params.inner, inner_uv, bank_quad);
+        } else {
+            hi = field_height_at(inner, params.inner, inner_uv);
+        }
+    }
     if s <= 0.0 {
-        return crater_height(params, xz, field_height_at(inner, params.inner, inner_uv), pads);
+        return crater_height(params, xz, hi, pads);
     }
     let ha = field_height_at(apron, params.apron, apron_uv);
     if s >= 1.0 {
         return crater_height(params, xz, ha, pads);
     }
-    let hi = field_height_at(inner, params.inner, inner_uv);
     return crater_height(params, xz, hi + (ha - hi) * s, pads);
 }
 
@@ -584,11 +688,12 @@ fn blended_height(
     xz: vec2<f32>,
 ) -> f32 {
     return blend_fields(
-        inner, apron, params, xz, field_uv(params.inner, xz), field_uv(params.apron, xz), true,
+        inner, apron, params, xz, field_uv(params.inner, xz), field_uv(params.apron, xz),
+        params.lattice.x, true,
     );
 }
 
-// `lit_height_m`: `blended_height` without the landmark pads, the ground `terrain_normal` lights.
+// `lit_height_m`: `blended_height` without the landmark pads and the rivers' banks, the ground `terrain_normal` lights.
 fn lit_height(
     inner: texture_2d<f32>,
     apron: texture_2d<f32>,
@@ -596,7 +701,8 @@ fn lit_height(
     xz: vec2<f32>,
 ) -> f32 {
     return blend_fields(
-        inner, apron, params, xz, field_uv(params.inner, xz), field_uv(params.apron, xz), false,
+        inner, apron, params, xz, field_uv(params.inner, xz), field_uv(params.apron, xz), 0.0,
+        false,
     );
 }
 
@@ -608,7 +714,7 @@ fn cell_local(params: TerrainParams, cell: vec2<u32>, slide: vec2<f32>) -> vec2<
     return (vec2<f32>(vec2<i32>(cell) - centre) - slide) * params.lattice.x;
 }
 
-// `blended_height_m` at a morphed vertex, from its whole cells alone: its region-local xz (for
+// `quad_height_m` at a morphed vertex of quads `quad` m wide, from its whole cells alone: its region-local xz (for
 // the blend) and both texel coordinates count from the root's corner, so the height is the same
 // from every render origin.
 fn vertex_height(
@@ -617,12 +723,14 @@ fn vertex_height(
     params: TerrainParams,
     cell: vec2<u32>,
     slide: vec2<f32>,
+    quad: f32,
 ) -> f32 {
     let xz = cell_local(params, cell, slide);
     return blend_fields(
         inner, apron, params, xz,
         cell_uv(params, params.inner, cell, slide),
         cell_uv(params, params.apron, cell, slide),
+        quad,
         true,
     );
 }
@@ -1291,6 +1399,20 @@ fn field_water(tex: texture_2d<u32>, field: vec4<f32>, xz: vec2<f32>) -> FieldWa
     );
 }
 
+// The inner field's water over the ground with its rivers' banks: only its thickness changes.
+fn banked_water(w: FieldWater, params: TerrainParams) -> FieldWater {
+    if w.river <= 0.0 {
+        return w;
+    }
+    var out = w;
+    let ground = river_banked(
+        w.a.x - w.a.y, w.a.x, w.a.z, w.a.z - abs(w.a.w), w.standing, params.inner.y,
+        params.lattice.x,
+    );
+    out.a.y = w.a.x - ground;
+    return out;
+}
+
 // `blended_water`: each field's water, mixed quantity by quantity with `blended_height`'s
 // weight (each side skipped where its weight is zero); then ribbon = half-width - |offset|.
 // The thickness is the blend of each texel's `level - h` (word 1), the level minus the blended
@@ -1305,11 +1427,11 @@ fn blended_water(
     let s = smoothstep(params.inner.w, params.apron.w, a);
     var w: FieldWater;
     if s <= 0.0 {
-        w = field_water(inner, params.inner, xz);
+        w = banked_water(field_water(inner, params.inner, xz), params);
     } else if s >= 1.0 {
         w = field_water(apron, params.apron, xz);
     } else {
-        let wi = field_water(inner, params.inner, xz);
+        let wi = banked_water(field_water(inner, params.inner, xz), params);
         let wa = field_water(apron, params.apron, xz);
         w = FieldWater(
             wi.a + (wa.a - wi.a) * s,
@@ -1402,7 +1524,7 @@ fn cdlod_vertex(
         ecology = vertex_ecology(inner_ecology, apron_ecology, params, m.cell, m.slide);
         relief = detail_relief(m.cell, -m.slide, ecology.x, ecology.y, lod_quad, quad);
     }
-    let blended = vertex_height(inner, apron, params, m.cell, m.slide);
+    let blended = vertex_height(inner, apron, params, m.cell, m.slide, lod_quad);
     let ground = river_lowered(inner, params, blended, m.cell, grid_index, inst, m.k);
     // The rock layers in a canyon's zone, at every LOD and in every pass (they move the ground
     // by tens of metres, which every shadow cascade must see).

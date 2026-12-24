@@ -45,12 +45,13 @@ pub enum Placement {
         scale: f32,
         seed: u32,
     },
-    /// A model whose body dips by `angle` (a drinking animal).
+    /// A drinking animal: it leans down its bank by `lean` and dips its head by `angle`.
     Dipped {
         kind: usize,
         at: DVec3,
         yaw: f32,
         seed: u32,
+        lean: f32,
         angle: f32,
     },
 }
@@ -287,6 +288,7 @@ fn posed(plan: &mut Plan, kind: usize, first: &Plant) -> bool {
             at: site.at,
             yaw: site.yaw,
             seed: first.seed,
+            lean: site.lean,
             angle: site.angle,
         });
         plan.companions(kind, site.at, site.yaw, first.seed);

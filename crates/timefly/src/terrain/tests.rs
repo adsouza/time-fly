@@ -782,10 +782,11 @@ fn the_water_texture_holds_level_thickness_ribbon_and_flow() {
 
 /// The texture carries everything `blended_water` reads: a reader that interpolates the decoded
 /// texels as the shader will (the half-width `ribbon + |offset|` and the offset, then
-/// `half-width − |offset|`) gets the core's sample, inside the inner field.
+/// `half-width − |offset|`) gets the core's sample, inside the inner field. The thickness is over
+/// the texels' own ground: the shader lays the rivers' banks on it (`banked_water`).
 #[test]
 fn the_water_texture_rebuilds_blended_water() {
-    use timefly_core::terrain::{BLEND_APRON_TEXELS, blended_water};
+    use timefly_core::terrain::{BLEND_APRON_TEXELS, blended_water, lit_height_m};
     // An apron fine enough (9.4 km) that the blend toward it starts 112.5 km out.
     let mut grid = (*grid()).clone();
     grid.spec.apron_res = 257;
@@ -823,9 +824,10 @@ fn the_water_texture_rebuilds_blended_water() {
         let flow = [lerp2(&|t| t.1[2]), lerp2(&|t| t.1[3])];
         let want = blended_water(&grid, x, z);
         assert_eq!(level, want.level_m, "({x}, {z})");
+        let bare = want.level_m - lit_height_m(&grid, x, z);
         assert!(
-            (thickness - want.thickness_m).abs() <= 1e-3,
-            "({x}, {z}): {thickness} vs {want:?}"
+            (thickness - bare).abs() <= 1e-3,
+            "({x}, {z}): {thickness} vs {bare} of {want:?}"
         );
         assert_eq!(hw - offset.abs(), want.ribbon_m, "({x}, {z})");
         assert_eq!(flow, [want.flow[0], -want.flow[1]], "({x}, {z})");
@@ -839,7 +841,8 @@ fn the_water_texture_rebuilds_blended_water() {
 /// 1,025² + 513² texels, 35.1 MiB, of which the water is 20.0 MiB and the ecology (M4 Task 3)
 /// 5.0 MiB (M3: 10.0 MiB in all), plus the heights' river-floor mips: 436,906 texels, 1.7 MiB,
 /// and the land use (M5 Task 9), both fields side by side: 1,538 share columns plus 385 packed
-/// deposit columns plus 769 packed forest columns (kind and cover, two texels to one).
+/// deposit columns plus 769 packed forest columns (kind and cover, two texels to one). The inner
+/// heights carry what the rivers' banks need (`BankTap`), 12 B more a texel and mip texel: 16 MiB.
 #[test]
 fn the_field_textures_cost_28_bytes_a_texel() {
     use timefly_core::region::{APRON_RES, REGION_RES};
@@ -867,6 +870,7 @@ fn the_field_textures_cost_28_bytes_a_texel() {
         (33 * 33 + 17 * 17) * 28
             + (341 + 85) * 4
             + 341 * material::WATER_TEXEL_BYTES
+            + (33 * 33 + 341) * (material::BANKED_HEIGHT_TEXEL_BYTES - 4)
             + (33 + 17 + 13 + 25) * 33 * 4
     );
     assert_eq!(
@@ -968,7 +972,7 @@ fn the_bank_beside_a_river_is_painted_wet_along_its_ribbon() {
     let src = include_str!("../../assets/shaders/terrain.wesl");
     for line in [
         "@group(constants::MATERIAL_BIND_GROUP) @binding(113) var inner_water: texture_2d<u32>;",
-        "const WET_BANK_REACH_M = vec2<f32>(8.0, 40.0);",
+        "const WET_BANK_REACH_M = vec2<f32>(1.5, 6.0);",
         "if inner <= 0.0 || textureDimensions(inner_water).x != u32(params.inner.z) {",
         "let water = field_water(inner_water, params.inner, xz);",
         "let ribbon = w.z - abs(w.w);",

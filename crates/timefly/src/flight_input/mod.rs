@@ -1,5 +1,6 @@
 //! Translates device input into one flight intent, consumed by both flight models and navigation.
 
+mod auto_climb;
 mod clicks;
 mod keyboard;
 pub mod minecraft;
@@ -30,11 +31,13 @@ pub use crate::application::flight::{
     CLIMB_AXIS_RANGE, CLIMB_RANGE, CRUISE_RANGE, FlightAxes, clamp_axes,
 };
 
+pub use self::auto_climb::{AutoClimb, Way};
 pub use self::keyboard::{
     KEY_PITCH_DEG_PER_S, KeyActivity, REPEAT_DELAY_S, REPEAT_EVERY_S, THROTTLE_STEP, Throttles,
     altitude_modifiers, altitude_modifiers_here, is_mac_platform, platform_is_mac, throttle_step,
 };
 
+use self::auto_climb::{Around, Climbing};
 use self::clicks::Clicks;
 use self::minecraft::{MinecraftKeys, limit_cruise, speed_up_climb};
 use self::target::{Destination, TargetWorld};
@@ -164,6 +167,7 @@ impl Plugin for FlightInputPlugin {
             .init_resource::<FlightIntent>()
             .init_resource::<Throttles>()
             .init_resource::<ThrottleLimits>()
+            .init_resource::<AutoClimb>()
             .init_resource::<ControlScheme>()
             .init_resource::<MouseGrab>()
             .add_systems(
@@ -257,6 +261,8 @@ struct InputState {
     gestures: Gestures,
     clicks: Clicks,
     destination: Option<Destination>,
+    /// The climb that flies itself, between frames.
+    climbing: Climbing,
     /// Whether the flight keys went to a focused copyable message last frame.
     keys_were_in_text: bool,
     /// The Minecraft keys' sprint and double tap.
@@ -332,6 +338,8 @@ struct Asked {
     climb_held: f32,
     /// Where to pick a flight to a place, if anywhere.
     pick_at: Option<Vec2>,
+    /// The multiple of the climb that flies itself ([`AutoClimb`]), over the keys'.
+    climb: Option<f32>,
 }
 
 /// What decides which keys and drags steer, and whether a nymph is steered.
@@ -354,7 +362,7 @@ fn gather_intent(
     mut throttles: ResMut<Throttles>,
     limits: Res<ThrottleLimits>,
     (scheme, grab, dive): Steering,
-    mut output: ResMut<FlightIntent>,
+    (mut auto_climb, mut output): (ResMut<AutoClimb>, ResMut<FlightIntent>),
 ) {
     let no_keys = ButtonInput::<KeyCode>::default();
     let frame = read_frame(
@@ -368,8 +376,14 @@ fn gather_intent(
         &no_keys,
     );
     let mut asked = decide_intent(&mut state, &frame, *throttles, *limits);
+    let mut climb = *auto_climb;
+    if state.climbing.redirected(climb) {
+        // `Stop`, or a turn the other way, ends the flight to a place as well.
+        state.destination = None;
+    }
     // Under the water there is no flight to a place: what is on screen lies in the murk.
-    if dive.is_some_and(|d| d.holds_navigation()) {
+    let in_water = dive.as_ref().is_some_and(|d| d.holds_navigation());
+    if in_water {
         state.destination = None;
         asked.pick_at = None;
     }
@@ -380,9 +394,22 @@ fn gather_intent(
             // interrupted), so the keys stepped nothing this frame: stopping after their step
             // is stopping before it.
             asked.throttles.stop();
+            if frame.touch.double_tap.is_some() {
+                climb = state.climbing.begin_for_place(climb);
+            }
         }
     }
-    let (next, mut intent) = finish_intent(asked, &frame, state.destination.is_some(), *limits);
+    let around = Around {
+        drop_m: target_world.drop_m(frame.view).filter(|_| !in_water),
+        water: dive.map_or_else(DiveState::default, |d| *d),
+        limits: *limits,
+    };
+    let to_place = state.destination.is_some();
+    let climb = state
+        .climbing
+        .step(climb, &frame, &mut asked, &around, to_place);
+    auto_climb.set_if_neq(climb);
+    let (next, mut intent) = finish_intent(asked, &frame, to_place, *limits);
     if *throttles != next {
         *throttles = next;
     }
@@ -390,6 +417,7 @@ fn gather_intent(
         && !target_world.steer(frame.view, destination, &mut intent)
     {
         state.destination = None;
+        state.climbing.arrived();
     }
     *output = intent;
 }
@@ -589,10 +617,9 @@ fn decide_intent(
     }
     apply_limits(&mut next, limits);
     let leave = keys.just_pressed(LEAVE_KEY);
-    // One screen width of panning is 1.5 seconds of cruise. A doubling of finger spacing
-    // is about half a second of forward travel, regardless of the initial spacing.
-    let pan = f.touch.pan * (1.5 / f.short_side);
-    let travel_s = Vec3::new(pan.x, -pan.y, -f.touch.pinch * 0.75);
+    // A swipe as long as the screen is wide is 1.5 seconds of cruise.
+    let travel = f.touch.travel * (1.5 / f.short_side);
+    let travel_s = Vec3::new(travel.x, 0.0, travel.y);
     // `↑` / `↓` tilt the view as a vertical drag would (dragging down looks further down).
     let key_look_px =
         -held.pitch * KEY_PITCH_DEG_PER_S.to_radians() * dt_s as f32 / LOOK_RADIANS_PER_PX;
@@ -602,7 +629,6 @@ fn decide_intent(
         && !f.lost_focus
         && f.window_focused
         && !keys_active.climb_combo_held
-        && travel_s.y == 0.0
     {
         step_scroll(&mut state.coast_scroll_lines, f.raw_scroll_lines, dt_s)
     } else {
@@ -633,13 +659,14 @@ fn decide_intent(
         look_delta,
         scroll_lines,
         leave,
-        climb_held: [keys_active.climb, travel_s.y, -scroll_lines as f32]
+        climb_held: [keys_active.climb, -scroll_lines as f32]
             .into_iter()
             .find(|c| *c != 0.0)
             .map_or(0.0, f32::signum),
         pick_at: (can_target && !interrupted)
             .then(|| f.touch.double_tap.or(f.double_click))
             .flatten(),
+        climb: None,
     }
 }
 
@@ -657,7 +684,8 @@ fn finish_intent(
         look_delta,
         scroll_lines,
         leave,
-        climb_held,
+        mut climb_held,
+        climb,
         ..
     } = asked;
     if f.minecraft {
@@ -672,6 +700,10 @@ fn finish_intent(
         // The axes carry the throttles as stopped and limited this frame.
         held.move_local.y = next.climb();
         held.move_local.z = -next.cruise();
+    }
+    if let Some(multiple) = climb {
+        held.move_local.y = multiple;
+        climb_held = multiple.signum();
     }
     let (movement, dt_s) = combine_movement(held, travel_s, f.dt_s);
     (

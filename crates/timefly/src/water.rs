@@ -26,7 +26,8 @@
 //!   where standing water is under 4 m thick (within [`FOAM_WIDTH_M`] of the edge on gentle
 //!   coasts, [`foam_band_depth_m`]) broken up by `noise.wesl`, a thin line riding the swash's
 //!   edge ([`swash_line_depth_m`]), Bevy PBR lighting, and a Schlick
-//!   Fresnel blend (f0 = 0.02) toward the sky's colour along the reflected ray.
+//!   Fresnel blend (f0 = 0.02) toward the sky's colour along the reflected ray. Near the fly
+//!   the line gives way to `surf.wesl`'s froth: tongues of bubbles with torn foam behind them.
 //!
 //! Rivers (Task 8): their ripples and foam scroll downstream along the flow, the flow-map
 //! technique with two phases half a period apart ([`flow_phase_weights`], [`FLOW_PERIOD_S`]),

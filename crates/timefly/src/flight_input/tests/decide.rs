@@ -2,7 +2,10 @@
 
 use super::*;
 
-fn frame<'k>(keys: &'k ButtonInput<KeyCode>, view: FlightView) -> Frame<'k> {
+pub(in crate::flight_input) fn frame<'k>(
+    keys: &'k ButtonInput<KeyCode>,
+    view: FlightView,
+) -> Frame<'k> {
     Frame {
         view,
         phase: NavPhase::Globe,

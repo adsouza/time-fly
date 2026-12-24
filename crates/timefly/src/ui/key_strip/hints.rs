@@ -113,12 +113,12 @@ pub fn ctrl_w_closes_tab(mac: bool) -> bool {
     cfg!(target_arch = "wasm32") && !mac
 }
 
-/// The gestures (`crate::flight_input`'s touch controls).
-const TOUCH: [Hint; 6] = [
-    hint(&[Word("1 finger drag")], "Turn & look"),
-    hint(&[Word("Spread")], "Forward"),
-    hint(&[Word("Pinch")], "Back"),
-    hint(&[WordArrows("2 fingers", [Up, Down])], "Climb"),
+/// The gestures (`crate::flight_input`'s touch controls). Climbing has buttons
+/// (`crate::ui::climb_buttons`).
+const TOUCH: [Hint; 5] = [
+    hint(&[WordArrows("1 finger", [Left, Right])], "Turn"),
+    hint(&[WordArrows("1 finger", [Up, Down])], "Forward & back"),
+    hint(&[WordArrows("2 fingers", [Up, Down])], "Tilt"),
     hint(&[WordArrows("2 fingers", [Left, Right])], "Sideways"),
     hint(&[Word("Double-tap")], "Fly to"),
 ];
@@ -294,13 +294,6 @@ mod tests {
             assert!(under.contains(&"Rise/sink"));
             assert_eq!(under.last(), Some(&"Surface"));
         }
-        let touch = words(&hints(
-            InputKind::Touch,
-            World::OnWater,
-            false,
-            KeySet::Classic,
-        ));
-        assert!(touch.contains(&"Climb/dive"));
     }
 
     #[test]
@@ -310,23 +303,15 @@ mod tests {
                 let row = hints(InputKind::Touch, world, mac, KeySet::Classic);
                 assert_eq!(
                     words(&row),
-                    [
-                        "Turn & look",
-                        "Forward",
-                        "Back",
-                        "Climb",
-                        "Sideways",
-                        "Fly to"
-                    ],
+                    ["Turn", "Forward & back", "Tilt", "Sideways", "Fly to"],
                     "{world:?} mac {mac}"
                 );
                 let chips: Vec<&[Chip]> = row.iter().map(|h| h.chips).collect();
                 assert_eq!(
                     chips,
                     [
-                        &[Chip::Word("1 finger drag")][..],
-                        &[Chip::Word("Spread")],
-                        &[Chip::Word("Pinch")],
+                        &[Chip::WordArrows("1 finger", [Left, Right])][..],
+                        &[Chip::WordArrows("1 finger", [Up, Down])],
                         &[Chip::WordArrows("2 fingers", [Up, Down])],
                         &[Chip::WordArrows("2 fingers", [Left, Right])],
                         &[Chip::Word("Double-tap")],

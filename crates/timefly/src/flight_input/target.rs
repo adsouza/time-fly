@@ -5,13 +5,16 @@ use bevy::math::DVec3;
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 use timefly_core::flight::globe::globe_speed_km_s;
+use timefly_core::flight::obstacles::sweep_share;
 use timefly_core::globe::EARTH_RADIUS_KM;
 use timefly_core::terrain::LodSettings;
 
 use crate::application::flight::{
-    EDGE_M, FlyState, GlobeFlightState, LOOK_RADIANS_PER_PX, flight_surface_m, fly_speed,
+    EDGE_M, FLY_RADIUS_M, FlyState, GlobeFlightState, LOOK_RADIANS_PER_PX, flight_surface_m,
+    fly_speed,
 };
 use crate::application::view::GlobeCamera;
+use crate::application::view::NearObstacles;
 use crate::application::view::RegionCamera;
 use crate::application::view::Underground;
 use crate::application::view::window_to_view;
@@ -22,6 +25,9 @@ use super::{CRUISE_RANGE, FlightIntent, FlightView};
 
 const TARGET_TURN_RAD_S: f64 = std::f64::consts::PI * 4.0 / 3.0;
 const SURFACE_SAMPLE_M: f32 = 250.0;
+/// How far below the fly (m) a roof or a treetop is looked for: farther than the descent ends
+/// above one, within what [`NearObstacles`] holds.
+const ROOF_SAMPLE_M: f64 = 60.0;
 
 #[derive(Clone, Copy)]
 pub(super) enum Destination {
@@ -35,6 +41,7 @@ pub(super) struct TargetWorld<'w, 's> {
     fly: Option<Res<'w, FlyState>>,
     region: Option<Res<'w, ActiveRegion>>,
     underground: Option<Res<'w, Underground>>,
+    near: Option<Res<'w, NearObstacles>>,
     /// The region camera draws in render space (M4 Task 1): its rays are taken back to
     /// region-local metres through the origin.
     origin: Option<Res<'w, RenderOrigin>>,
@@ -67,6 +74,30 @@ impl TargetWorld<'_, '_> {
                     flight_surface_m(grid, &settings, x.into(), z.into()) as f32
                 })
                 .map(Destination::Region)
+            }
+            FlightView::Uncontrolled => None,
+        }
+    }
+
+    /// How far (m) the fly is above what is under it: the ground or the water, or a roof or a
+    /// treetop not far down; over the globe, sea level.
+    pub fn drop_m(&self, view: FlightView) -> Option<f32> {
+        match view {
+            FlightView::Globe => Some((self.globe.as_ref()?.0.altitude_km * 1000.0) as f32),
+            FlightView::Region => {
+                let (p, grid) = (self.fly.as_ref()?.pos_m, &self.region.as_ref()?.grid);
+                let ground = Underground::floor_from(self.underground.as_deref(), p, |x, z| {
+                    flight_surface_m(grid, &LodSettings::region(), x, z)
+                })(p.x, p.z);
+                let near = self.near.as_deref().map_or(&[][..], |n| &n.0);
+                let below = p - DVec3::Y * ROOF_SAMPLE_M;
+                let share = sweep_share(p, below, f64::from(FLY_RADIUS_M), near);
+                let roof = if share < 1.0 {
+                    share * ROOF_SAMPLE_M
+                } else {
+                    f64::INFINITY
+                };
+                Some((p.y - ground).min(roof) as f32)
             }
             FlightView::Uncontrolled => None,
         }
