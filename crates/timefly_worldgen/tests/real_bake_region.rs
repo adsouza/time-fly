@@ -6323,6 +6323,12 @@ fn qinghai_lake_ends_at_its_shore_and_holds_no_fields() {
         );
     }
     assert!(shaped > 5_000, "{shaped} texels along the shore");
+    // The survey holds the lake's surface, not its bed: its middle is still deep water.
+    let deepest = (0..n * n)
+        .filter(|&i| f.water_level_m()[i] == 3194.0)
+        .map(|i| f.water_level_m()[i] - f.elevation_m()[i])
+        .fold(0.0, f32::max);
+    assert!(deepest > 45.0, "{deepest} m deep");
     println!("{lake} texels under water, {shore} farmed on land");
     assert!(lake > 10_000 && shore > 100_000, "{lake} {shore}");
 }

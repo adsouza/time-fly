@@ -2127,7 +2127,7 @@ impl<F: CoarseField> Sampler<'_, F> {
             return h1;
         }
         // A mapped lake's own shoreline in place of its cells' squares.
-        if !harbour_lakes && let Some(o) = self.outlined_lake(at, hydro, own) {
+        if !harbour_lakes && let Some(o) = self.outlined_lake(at, h1, hydro, own) {
             h1 = o.ground_m;
             carved.lake = o.lake;
         }
@@ -2151,18 +2151,20 @@ impl<F: CoarseField> Sampler<'_, F> {
         }
     }
 
-    /// The texel by the mapped lakes' shorelines ([`water::outlined_lake`]). On land in one of
-    /// the shore boxes surveyed by hand the lake (`own`) stays, for the box to raise its land.
+    /// The texel by the mapped lakes' shorelines ([`water::outlined_lake`]), over the bed `bed_m`
+    /// that the lattice gives it. On land in one of the shore boxes surveyed by hand the lake
+    /// (`own`) stays, for the box to raise its land.
     fn outlined_lake(
         &self,
         at: &TexelAt,
+        bed_m: f64,
         hydro: &EraHydrology,
         own: Option<LakeTap>,
     ) -> Option<water::Outlined> {
         let mut o = water::outlined_lake(
             hydro,
             at.dir,
-            at.h0,
+            (at.h0, bed_m),
             own,
             |l| self.lake_level(hydro, l),
             || {

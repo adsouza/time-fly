@@ -198,19 +198,20 @@ pub(super) struct Outlined {
 }
 
 /// The water and the ground at a texel by the shorelines of the mapped lakes near it
-/// ([`lake_outlines`]), from its terrain `h0` and the lake its lattice cells lay there (`tap`).
-/// `None` where no outline speaks: no mapped lake near, or `tap` is another lake (an ice age's
-/// larger one, a reservoir).
+/// ([`lake_outlines`]), from its terrain `h0`, the lake its lattice cells lay there (`tap`) and
+/// that lake's bed there (`bed_m`, [`lake_bed_m`]). `None` where no outline speaks: no mapped
+/// lake near, or `tap` is another lake (an ice age's larger one, a reservoir).
 ///
 /// An outline counts only for a lake the pass holds within [`RESERVOIR_WATER_REACH_SPACINGS`] at
 /// about the outline's level moved by the era's `shift_m`. On its water the lake stands over a
-/// bed falling from the shore, wherever the lattice's cells end. On land there is no lake, and
-/// the terrain comes down (or up) to the bank over [`lake_outlines::FAR_M`]: the terrain's
-/// samples lie 1.85 km apart and hold the lake's surface some metres off its level.
+/// bed falling from the shore, wherever the lattice's cells end, to the lattice's own bed
+/// [`lake_outlines::FAR_M`] out. On land there is no lake, and the terrain comes down (or up) to
+/// the bank over the same distance: the terrain's samples lie 1.85 km apart and hold the lake's
+/// surface some metres off its level.
 pub(super) fn outlined_lake(
     hydro: &EraHydrology,
     dir: RenderDir,
-    h0: f64,
+    (h0, bed_m): (f64, f64),
     tap: Option<LakeTap>,
     level: impl Fn(u16) -> Option<f32>,
     shift_m: impl FnOnce() -> f64,
@@ -258,9 +259,10 @@ pub(super) fn outlined_lake(
         if other.is_some_and(|t| t.level_m > lake.level_m) {
             return None;
         }
-        let depth = (-d * OUTLINE_SLOPE).min(DATA_LAKE_MAX_DEPTH_M);
+        let near = h0.min(f64::from(lake.level_m) + d * OUTLINE_SLOPE);
+        let out = (-d / lake_outlines::FAR_M).min(1.0);
         return Some(Outlined {
-            ground_m: h0.min(f64::from(lake.level_m) - depth),
+            ground_m: near + out * out * (bed_m.min(near) - near),
             lake: Some(LakeTap {
                 shore_steps: 0.0,
                 ..lake
@@ -1694,8 +1696,9 @@ mod tests {
             river_hydro(lattice, &[], vec![lake]).with_lake_nodes(&[(node, 0)])
         };
         let lake = hydro_at(3194.0);
-        let ask = |hydro: &EraHydrology, dir, h0, own, shift: f64| {
-            outlined_lake(hydro, dir, h0, own, planned(hydro), || shift)
+        let ask = |hydro: &EraHydrology, dir, h0, own: Option<LakeTap>, shift: f64| {
+            let bed_m = lake_bed_m(h0, own.as_ref());
+            outlined_lake(hydro, dir, (h0, bed_m), own, planned(hydro), || shift)
         };
         let own = Some(tap(3194.0, LakeKind::Data, 0.4));
         let (offshore, inshore) = (at(37.12, 100.33), at(37.134, 100.347));
@@ -1728,6 +1731,13 @@ mod tests {
         assert_eq!(ask(&sunk, offshore, 3165.0, None, 0.0), None);
         let higher = Some(tap(3230.0, LakeKind::Open, 1.0));
         assert_eq!(ask(&hydro_at(3230.0), offshore, 3195.0, higher, 0.0), None);
+        // Well out the bed is the lattice's own, as deep as an unsounded lake's middle; it comes
+        // up to the shore without a step.
+        let deep = Some(tap(3194.0, LakeKind::Data, 9.0));
+        let middle = ask(&lake, offshore, 3195.0, deep, 0.0).unwrap();
+        assert_eq!(middle.ground_m, 3193.0 - DATA_LAKE_MAX_DEPTH_M);
+        let near = ask(&lake, inshore, 3195.0, deep, 0.0).unwrap();
+        assert!((3175.0..3190.0).contains(&near.ground_m), "{near:?}");
         // Far from any mapped lake no outline speaks.
         assert_eq!(ask(&lake, at(36.0, 100.1), 3300.0, own, 0.0), None);
     }
