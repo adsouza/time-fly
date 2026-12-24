@@ -1000,6 +1000,7 @@ impl Stand {
         }
         let mid = self.place(v(0., 0.6, 0.));
         s.m.colliders.push(crate::models::Collider {
+            shell: None,
             yaw: self.toward.x.atan2(self.toward.y),
             centre: mid,
             half: Vec3::new(0.16, 0.6, 0.07) * self.tall / (1. + MOUNT_M),

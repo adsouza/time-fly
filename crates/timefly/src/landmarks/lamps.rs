@@ -157,6 +157,7 @@ mod tests {
             at: Vec3::new(1.0, 2.0, 3.0),
             reach_m: 9.0,
             room: Collider {
+                shell: None,
                 yaw: 0.5,
                 centre: Vec3::new(4.0, 5.0, 6.0),
                 half: Vec3::new(7.0, 8.0, 9.0),

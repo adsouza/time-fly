@@ -166,6 +166,10 @@ pub(crate) fn fit_colliders(m: &mut Model) {
 
 /// `c`, or the boxes that stand for it where the model lies lower.
 fn fitted(c: Collider, tops: &Tops) -> Vec<Collider> {
+    // A shell's pieces are cut to what is drawn already.
+    if c.shell.is_some() {
+        return vec![c];
+    }
     let (top, bottom) = (c.centre.y + c.half.y, c.centre.y - c.half.y);
     let turn = Quat::from_rotation_y(c.yaw);
     let corner = Vec2::new(-c.half.x, -c.half.z);
@@ -212,6 +216,7 @@ fn fitted(c: Collider, tops: &Tops) -> Vec<Collider> {
         let mut centre = c.centre + turn * Vec3::new(mid.x, 0.0, mid.y);
         centre.y = (bottom + high) / 2.0;
         out.push(Collider {
+            shell: None,
             yaw: c.yaw,
             centre,
             half: Vec3::new(hi.x - lo.x, high - bottom, hi.y - lo.y) / 2.0,

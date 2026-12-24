@@ -158,6 +158,7 @@ fn wall(m: &mut Model, c: Vec2, shade: Colour, n: usize) {
             }
             let r = (r0 + r1) * 0.5 - WALL_M * 0.5;
             m.colliders.push(Collider {
+                shell: None,
                 yaw: -mid,
                 centre: Vec3::new(c.x + r * mid.cos(), (y0 + y1) * 0.5, c.y + r * mid.sin()),
                 half: Vec3::new(WALL_M * 0.5 + 0.2, (y1 - y0) * 0.5, r * bs * 0.5 + 0.1),
@@ -248,11 +249,13 @@ fn ramp(m: &mut Model, c: Vec2, n: usize) {
         let slope = RISE_M / per_turn as f32;
         let at = |r: f32, yy: f32| Vec3::new(c.x + r * ang.cos(), yy, c.y + r * ang.sin());
         m.colliders.push(Collider {
+            shell: None,
             yaw: -ang,
             centre: at((ri + ro) * 0.5, y - SLAB_M * 0.5),
             half: Vec3::new((ro - ri) * 0.5, (SLAB_M + slope) * 0.5, arc * 0.6),
         });
         m.colliders.push(Collider {
+            shell: None,
             yaw: -ang,
             centre: at(ri - 0.15, y + 0.5),
             half: Vec3::new(0.15, 0.55 + slope * 0.5, arc * 0.6),

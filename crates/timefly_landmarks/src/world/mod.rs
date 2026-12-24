@@ -45,6 +45,7 @@ mod hattusa;
 mod historic;
 mod holy_land;
 mod indus;
+mod intrepid;
 mod isfahan;
 mod italy;
 mod japan;
@@ -353,6 +354,7 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| medieval::build(s, id))
         .or_else(|| isfahan::build(s, id))
         .or_else(|| vessel::build(s, id))
+        .or_else(|| intrepid::build(s, id))
         .or_else(|| brasilia_cathedral::build(s, id))
         .or_else(|| rock_art::build(s, id))
         .or_else(|| sistine::build(s, id))

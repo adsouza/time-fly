@@ -512,13 +512,16 @@ impl StreetFit {
                 !survey.ground.overlaps(lot)
                     && !survey.lanes.overlaps(lot)
                     && !survey.blocks.overlaps(lot)
-                    && !self.occupied.overlaps(lot)
+                    && !self.occupied.overlaps(&front.needs(lot))
             };
             let lot = front.lots.iter().find(free).copied();
             let local = lot.and_then(|lot| Some((lot, self.carry.local_footprint(basis, &lot)?)));
             fronts.took(local.is_some());
             if let Some((lot, footprint)) = local {
                 self.occupy(&lot, true);
+                if front.back && europe::town_house(front.house.form) {
+                    self.of_rows.push(self.layout.buildings.len());
+                }
                 self.layout.buildings.push(Building {
                     footprint,
                     ..front.house

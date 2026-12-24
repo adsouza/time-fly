@@ -495,6 +495,7 @@ fn gallery(s: &mut Site, age: Age) {
             );
         }
         s.m.colliders.push(crate::models::Collider {
+            shell: None,
             yaw: -(START + BAY * i as f32),
             centre: point(out * (INNER + 0.22), (PLINTH + CEILING) / 2.),
             half: Vec3::new(0.15, (CEILING - PLINTH) / 2., 0.15),
@@ -752,6 +753,7 @@ fn doorways(s: &mut Site, age: Age) {
             let far = if k == 0 { OUTER + 0.4 } else { r + 0.5 };
             stone(b, out, [r, far], [wide; 2], y, [true, true, false]);
             s.m.colliders.push(crate::models::Collider {
+                shell: None,
                 yaw: -middle(i),
                 centre: point(out * (r + far) / 2., y[1] / 2.),
                 half: Vec3::new((far - r) / 2., y[1] / 2., wide / 2.),
@@ -771,6 +773,7 @@ fn doorways(s: &mut Site, age: Age) {
             [true; 3],
         );
         s.m.colliders.push(crate::models::Collider {
+            shell: None,
             yaw: -middle(i),
             centre: point(out * (WALL + OUTER) / 2., (lintel + TOP) / 2.),
             half: Vec3::new((OUTER - WALL) / 2. + 0.1, (TOP - lintel) / 2., 0.75),
@@ -1419,6 +1422,7 @@ fn rails(s: &mut Site) {
         }
         for up in [0.5, 0.9] {
             s.m.colliders.push(crate::models::Collider {
+                shell: None,
                 yaw: -middle(i),
                 centre: point((p + q) / 2., COURT + up),
                 half: Vec3::new(0.03, 0.03, r * BAY / 2.),
