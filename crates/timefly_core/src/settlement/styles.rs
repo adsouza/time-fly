@@ -353,8 +353,9 @@ pub const METRO_FROM: f64 = 56.0;
 ///   Southern Africa from 1935 (the five-year plans' towns; the interwar industry of Buenos
 ///   Aires, Santiago and the Rand), Anatolia and Persia from 1940 (the republican and Pahlavi
 ///   town plans of the 1930s), Mexico, Central America and the Andes from 1945 (import-
-///   substituting industry), Japan from 1950 (the burned cities' rebuilding), the Near East,
-///   the Maghreb and the Caribbean from 1955, China, Korea, India and Southeast Asia from 1960
+///   substituting industry), Japan from 1955 (the housing corporation's first concrete flats:
+///   the burned cities were first rebuilt in timber), the Near East, the Maghreb and the
+///   Caribbean from 1955, China, Korea, India and Southeast Asia from 1960
 ///   (the first plans' blocks and post-independence building), Arabia, Africa south of the
 ///   Sahara and the Pacific islands from 1965 (oil-era and independence-era towns).
 /// - **Colonial** grids round a square: the Spanish Americas from 1521 (the Laws of the Indies
@@ -461,7 +462,7 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("anatolia", 86.0, true, Style::Modern),
     ("china", 66.0, true, Style::Modern),
     ("taiwan", 66.0, true, Style::Modern),
-    ("japan-and-korea", 76.0, true, Style::Modern),
+    ("japan-and-korea", 71.0, true, Style::Modern),
     ("korea", 66.0, true, Style::Modern),
     ("east-africa", 61.0, true, Style::Modern),
     ("swahili-coast", 61.0, true, Style::Modern),

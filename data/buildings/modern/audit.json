@@ -28162,10 +28162,10 @@
       "packs": 1,
       "buildings": 67,
       "heights": {
-        "reported": 0,
+        "reported": 1,
         "floors": 0,
         "open_buildings_2023": 0,
-        "ghsl_2018": 68,
+        "ghsl_2018": 67,
         "default": 0
       },
       "street_fits": {
@@ -28198,11 +28198,11 @@
       "packs": 1,
       "buildings": 2548,
       "heights": {
-        "reported": 0,
+        "reported": 8,
         "floors": 0,
         "open_buildings_2023": 0,
-        "ghsl_2018": 2358,
-        "default": 192
+        "ghsl_2018": 2353,
+        "default": 189
       },
       "street_fits": {
         "large": 3,
@@ -30323,7 +30323,7 @@
   },
   "buildings": 57360606,
   "records": 58313579,
-  "bytes": 504239455,
+  "bytes": 504239458,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,

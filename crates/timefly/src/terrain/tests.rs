@@ -1331,9 +1331,12 @@ fn the_sea_draws_nothing_while_its_water_is_missing() {
         let water = world.resource::<RegionWater>();
         let bound = water.drawn.as_ref().map(|d| {
             let m = materials.get(&d.material).unwrap();
+            let shoals = materials.get(&d.shoals).unwrap();
+            assert_eq!(shoals.extension.inner_water, m.extension.inner_water);
+            assert_eq!(shoals.extension.apron_water, m.extension.apron_water);
             (
                 d.entity,
-                d.material.id(),
+                d.materials().map(Handle::id),
                 m.extension.inner_water.id(),
                 m.extension.apron_water.id(),
             )
@@ -1348,9 +1351,12 @@ fn the_sea_draws_nothing_while_its_water_is_missing() {
     let old = scene_water(&app);
     let (drawn, count, bound, mesh) = sea(&mut app);
     let (entity, old_material, inner, apron) = bound.expect("the water drawn");
-    assert_eq!(drawn.0, BTreeSet::from([(entity, old_material, mesh)]));
+    assert_eq!(
+        drawn.0,
+        BTreeSet::from(old_material.map(|m| (entity, m, mesh)))
+    );
     assert!(drawn.1 > 0);
-    assert_eq!((count, inner, apron), (1, old.0, old.1));
+    assert_eq!((count, inner, apron), (2, old.0, old.1));
     enter_owned(&mut app, wet_grid(500.0));
     // The swap frame: no water entity, no material asset, no handle to the old one.
     app.update();
@@ -1370,14 +1376,14 @@ fn the_sea_draws_nothing_while_its_water_is_missing() {
     let (drawn, count, bound, _) = sea(&mut app);
     let (entity, material, inner, apron) = bound.expect("the new water drawn");
     assert_ne!(material, old_material);
-    assert_eq!(drawn.0, BTreeSet::from([(entity, material, mesh)]));
+    assert_eq!(drawn.0, BTreeSet::from(material.map(|m| (entity, m, mesh))));
     assert!(drawn.1 > 0);
-    assert_eq!((count, inner, apron), (1, new.0, new.1));
+    assert_eq!((count, inner, apron), (2, new.0, new.1));
     // And it stays bound, the same material, through the heights' frames.
     for _ in 0..3 {
         app.update();
         let (_, count, again, _) = sea(&mut app);
-        assert_eq!((count, again), (1, Some((entity, material, new.0, new.1))));
+        assert_eq!((count, again), (2, Some((entity, material, new.0, new.1))));
     }
 }
 
@@ -1414,8 +1420,8 @@ fn the_water_draws_on_every_terrain_patch() {
             .drawn
             .as_ref()
             .expect("drawn");
-        let (parent, material) = (drawn.entity, drawn.material.id());
-        let mut water: BTreeMap<u32, (Visibility, Aabb)> = BTreeMap::new();
+        let (parent, materials) = (drawn.entity, drawn.materials().map(Handle::id));
+        let mut water: BTreeMap<(u32, bool), (Visibility, Aabb)> = BTreeMap::new();
         for (patch, tag, v, a, mesh, m, child_of) in world
             .query::<(
                 &WaterPatch,
@@ -1436,14 +1442,17 @@ fn the_water_draws_on_every_terrain_patch() {
                 grid_mesh,
                 "slot {slot}: not the terrain's mesh"
             );
+            let material = materials[usize::from(patch.shoals)];
             assert_eq!((m.0.id(), child_of.parent()), (material, parent));
             assert_eq!(*v, tv, "slot {slot}");
             let (lo, hi) = (Vec3::from(a.min()), Vec3::from(a.max()));
             assert!(lo.cmple(ta.min().into()).all() && hi.cmpge(ta.max().into()).all());
             assert_eq!(hi.y, (ta.max().y).max(WATER_TOP_M), "slot {slot}");
-            assert!(water.insert(slot, (*v, *a)).is_none(), "slot {slot} twice");
+            let key = (slot, patch.shoals);
+            assert!(water.insert(key, (*v, *a)).is_none(), "slot {slot} twice");
         }
-        assert_eq!(water.len(), terrain.len());
+        // Each slot's solid water, and its see-through shallows.
+        assert_eq!(water.len(), 2 * terrain.len());
         let shown = water
             .values()
             .filter(|(v, _)| *v != Visibility::Hidden)
@@ -1494,20 +1503,21 @@ fn stream_stage(app: &mut App) -> (usize, Vec2) {
     use crate::water::{RegionWater, WaterMaterial, stream::StreamPart};
     let world = app.world_mut();
     let drawn = world.resource::<RegionWater>().drawn.as_ref().unwrap();
-    let (entity, material) = (drawn.entity, drawn.material.clone());
+    let (entity, materials) = (drawn.entity, drawn.materials().map(Clone::clone));
     let parts = world
         .query_filtered::<(&ChildOf, &MeshMaterial3d<WaterMaterial>), With<StreamPart>>()
         .iter(world)
-        .inspect(|(parent, m)| assert_eq!((parent.parent(), &m.0), (entity, &material)))
+        .inspect(|(parent, m)| assert!(parent.parent() == entity && materials.contains(&m.0)))
         .count();
     let look = world.resource::<Assets<WaterMaterial>>();
-    let wind = look.get(&material).unwrap().extension.look.wind;
+    let [wind, shoals] = materials.map(|m| look.get(&m).unwrap().extension.look.wind);
+    assert_eq!(wind, shoals);
     (parts, Vec2::new(wind.z, wind.w))
 }
 
-/// Beside a lively river the moving grid and the splashes hang under the drawn water's entity,
-/// drawn by its material, which knows their size from the frame they appear. Away from it the
-/// material forgets them first, so the patches have the river back before the grid goes: no frame
+/// Beside a lively river the moving grid (its solid water and its see-through shallows) and the
+/// splashes hang under the drawn water's entity, drawn by its materials, which know their size from the frame they appear. Away from it the
+/// materials forget them first, so the patches have the river back before the grid goes: no frame
 /// has a hole. A swap that despawns the water takes them too.
 #[test]
 fn the_moving_water_comes_and_goes_without_a_hole() {
@@ -1525,13 +1535,13 @@ fn the_moving_water_comes_and_goes_without_a_hole() {
     // Down beside the river, both at once.
     set_camera(&mut app, Vec3::new(0.0, level + 2.0, 0.0));
     app.update();
-    assert_eq!(stream_stage(&mut app), (2, STAGE.half_m()));
+    assert_eq!(stream_stage(&mut app), (3, STAGE.half_m()));
     app.update();
-    assert_eq!(stream_stage(&mut app), (2, STAGE.half_m()));
+    assert_eq!(stream_stage(&mut app), (3, STAGE.half_m()));
     // Up again: the look first, then the parts.
     set_camera(&mut app, Vec3::new(0.0, level + 500.0, 0.0));
     app.update();
-    assert_eq!(stream_stage(&mut app), (2, Vec2::ZERO));
+    assert_eq!(stream_stage(&mut app), (3, Vec2::ZERO));
     for _ in 0..8 {
         app.update();
     }
@@ -1539,7 +1549,7 @@ fn the_moving_water_comes_and_goes_without_a_hole() {
     // A slow river keeps its glassy look, and the old water's parts went with it.
     set_camera(&mut app, Vec3::new(0.0, level + 2.0, 0.0));
     app.update();
-    assert_eq!(stream_stage(&mut app).0, 2);
+    assert_eq!(stream_stage(&mut app).0, 3);
     enter_owned(&mut app, river_grid(0.3));
     for _ in 0..3 {
         app.update();
@@ -1571,7 +1581,7 @@ fn a_low_frame_rate_takes_the_moving_water_away() {
         }
         set_camera(&mut app, Vec3::new(0.0, level + 2.0, 0.0));
         pace(&mut app, 16, 60);
-        assert_eq!(stream_stage(&mut app), (2, STAGE.half_m()));
+        assert_eq!(stream_stage(&mut app), (3, STAGE.half_m()));
         pace(&mut app, 100, 40);
         app
     };
@@ -1579,7 +1589,7 @@ fn a_low_frame_rate_takes_the_moving_water_away() {
         let mut app = beside(timer, scale);
         assert_eq!(
             stream_stage(&mut app),
-            (2, STAGE.half_m()),
+            (3, STAGE.half_m()),
             "{timer} {scale:?}"
         );
     }
@@ -1587,7 +1597,7 @@ fn a_low_frame_rate_takes_the_moving_water_away() {
     let (parts, half) = stream_stage(&mut app);
     assert!(parts == 0 && half.max_element() < 0.0, "{parts} {half}");
     pace(&mut app, 16, 600);
-    assert_eq!(stream_stage(&mut app), (2, STAGE.half_m()));
+    assert_eq!(stream_stage(&mut app), (3, STAGE.half_m()));
     // The look says so before the parts go.
     app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
         100,
@@ -1596,7 +1606,7 @@ fn a_low_frame_rate_takes_the_moving_water_away() {
         app.update();
     }
     let (parts, half) = stream_stage(&mut app);
-    assert!(parts == 2 && half.max_element() < 0.0, "{parts} {half}");
+    assert!(parts == 3 && half.max_element() < 0.0, "{parts} {half}");
 }
 
 /// A snapshot change uploads the new grid's water and drops the old textures.

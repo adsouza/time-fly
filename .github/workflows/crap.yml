@@ -40,6 +40,7 @@ jobs:
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/world-tables
       - uses: ./.github/actions/historical-surveys
       - uses: ./.github/actions/modern-surveys
 

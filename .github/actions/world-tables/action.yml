@@ -1,0 +1,23 @@
+name: World tables
+description: Fetch and verify the pinned baked tables that this repository keeps in Time Fly Data.
+inputs:
+  with-records:
+    description: Include the bakes' source records for bake tests and full packages
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    # fetch_tables.py takes any file it finds here by its hash and fetches the rest.
+    - uses: actions/cache@v6
+      with:
+        path: ~/.cache/time-fly/tables
+        key: world-tables-${{ inputs.with-records }}-${{ hashFiles('data/tables/*.json', 'data/tables/revision.txt') }}
+    - shell: bash
+      env:
+        XDG_CACHE_HOME: ''
+        WITH_RECORDS: ${{ inputs.with-records }}
+      run: |
+        args=()
+        if [[ "$WITH_RECORDS" == true ]]; then args+=(--with-records); fi
+        python3 packaging/fetch_tables.py "${args[@]}"
+        python3 packaging/fetch_tables.py --check "${args[@]}"

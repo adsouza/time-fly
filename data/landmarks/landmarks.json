@@ -159321,6 +159321,21 @@
       },
       "tier": 2,
       "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          34.29959,
+          132.31515
+        ],
+        "rect": [
+          700,
+          800
+        ],
+        "yaw_deg": 223,
+        "ground": "wild",
+        "sources": [
+          "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the strait before the great torii, where no rock stands)"
+        ]
+      },
       "stages": [
         {
           "from": 1168,
@@ -163237,8 +163252,8 @@
           132.43769
         ],
         "rect": [
-          90,
-          80
+          180,
+          160
         ],
         "yaw_deg": 270,
         "ground": "wild",
@@ -165582,11 +165597,10 @@
           50.586356
         ],
         "rect": [
-          230,
-          130
+          320,
+          200
         ],
         "yaw_deg": 145,
-        "ground": "wild",
         "sources": [
           "Builder's estimate: the bare rock round the castle"
         ]
@@ -178195,6 +178209,7 @@
       },
       "ground": {
         "kind": "pad",
+        "height_m": 705,
         "shoulder_m": 8
       },
       "tier": 2,

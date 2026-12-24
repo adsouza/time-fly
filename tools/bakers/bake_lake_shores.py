@@ -27,6 +27,10 @@ DEM_DIR holds the GLO-30 tiles under the box, named as on copernicus-dem-30m.s3.
 then land narrower than MIN_LAND_M (or the box's `min_land_m`), as for the island boxes
 (`tools/bakers/bake_islands.py`): the region's texels are about 293 m apart.
 
+A box's `kept_land` lists circles, [lon, lat, radius in m], that stay land whatever the survey
+says: with texels 293 m apart, a landmark on a cliff at the water's edge stood in the lake or on
+the shore by turns, depending on where the region's grid fell.
+
 Layout of `lake_shores.bin`: the harbour shores' layout (`tools/bakers/bake_harbours.py`) under the
 magic b"TFS1", the boxes in the table's order, each with its own cell.
 """
@@ -54,7 +58,8 @@ MAGIC = b"TFS1"
 MIN_WATER_M = 60.0
 # Land narrower than this (m) is left out, unless a box says otherwise.
 MIN_LAND_M = 100.0
-# How far (m) above the box's level the DEM may stand under the lake's water.
+# How far (m) above the box's level the DEM may stand under the lake's water, unless a box says
+# otherwise (`level_slack_m`), as where the lake map's level is a few metres low.
 LEVEL_SLACK_M = 3.0
 # OSM's water areas that can belong to a lake or its river (not ponds, pools or basins).
 WATER_SUBTYPES = {"lake", "river", "canal", "reservoir", "water"}
@@ -162,7 +167,7 @@ def bake_box(box, release, cell, dem_dir, cache=None):
     lats = s0 + np.arange(ny) * r
     lons = w0 + np.arange(nx) * r
     dem = dem_at(dem_dir, lats, lons)
-    wet &= ~(dem > box["level_m"] + LEVEL_SLACK_M)
+    wet &= ~(dem > box["level_m"] + box.get("level_slack_m", LEVEL_SLACK_M))
     labels, _ = ndimage.label(wet)
     keep = set()
     for lon, lat in box["seeds"]:
@@ -175,6 +180,10 @@ def bake_box(box, release, cell, dem_dir, cache=None):
     dy = r * math.pi / 180 * EARTH_RADIUS_M
     dx = dy * math.cos(lat)
     dry = open_narrow(dry, dx, dy, box.get("min_land_m", MIN_LAND_M))
+    for lon, lat, radius_m in box.get("kept_land", []):
+        east = (lons - lon) * math.pi / 180 * EARTH_RADIUS_M * math.cos(math.radians(lat))
+        north = (lats - lat) * math.pi / 180 * EARTH_RADIUS_M
+        dry |= np.hypot(east[None, :], north[:, None]) <= radius_m
     to_water = ndimage.distance_transform_edt(dry, sampling=(dy, dx))
     to_land = ndimage.distance_transform_edt(~dry, sampling=(dy, dx))
     half = 0.5 * min(dx, dy)

@@ -25,7 +25,7 @@ use std::sync::OnceLock;
 use bevy_math::DVec3;
 
 use super::lakemap::{shipped_reservoir_lakes, shipped_reservoir_map};
-use super::params::{DEPTH_COEFF, DEPTH_EXP, HYDRO_RECENT_N};
+use super::params::{DEPTH_COEFF, DEPTH_EXP, HYDRO_RECENT_N, WIDTH_COEFF, WIDTH_EXP};
 use super::today_rivers::{
     TodayRiver, era_detours, historical_rivers, past_rivers_at, shipped_past_rivers,
     shipped_today_rivers, today_river_nodes, uses_hybrid,
@@ -58,14 +58,20 @@ const MATCH_STEP_KM: f64 = 5.0;
 /// ...counting no point as farther than this.
 const MATCH_FAR_KM: f64 = 12.0;
 
-/// Water this deep (m) or deeper holds the nymph: the dive's own least depth
-/// (`flight::dive::DIVE_MIN_DEPTH_M`, which the shell checks it against).
+/// Water this deep (m) or deeper holds the nymph with room all round it
+/// (`flight::dive::ROOMY_DEPTH_M`, which the shell checks it against). It can dive into shallower
+/// rivers, which are not in the table.
 pub const HOLDS_NYMPH_M: f64 = 1.5;
 
 /// The discharge (m³/s) that makes a river deep enough to dive into
 /// ([`HOLDS_NYMPH_M`]).
 pub fn deep_discharge_m3s() -> f64 {
     (HOLDS_NYMPH_M / DEPTH_COEFF).powf(1.0 / DEPTH_EXP)
+}
+
+/// The width (m) of the river that carries that much.
+pub fn deep_width_m() -> f64 {
+    WIDTH_COEFF * deep_discharge_m3s().powf(WIDTH_EXP)
 }
 
 /// The stops the table covers, the present first.

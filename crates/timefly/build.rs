@@ -63,7 +63,8 @@ fn main() {
             .filter(|s| !s.is_empty() && !s.starts_with('#'))
             .map(|s| format!("../../data/{s}"))
             .collect();
-        for path in &paths {
+        // Those kept in Time Fly Data may not be here, and a missing path reruns every build.
+        for path in paths.iter().filter(|p| std::path::Path::new(p).exists()) {
             println!("cargo:rerun-if-changed={path}");
         }
         let mut args = vec!["log", "-1", "--format=%H", "--"];

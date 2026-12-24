@@ -270,6 +270,7 @@ fn app() -> App {
         drawn: Some(DrawnWater {
             entity,
             material: Handle::default(),
+            shoals: Handle::default(),
         }),
     });
     app.update();

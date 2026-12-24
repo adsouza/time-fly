@@ -165,6 +165,7 @@ pub fn carries_tracks(p: &timefly_core::landmarks::Placed) -> bool {
             | "crossing-dom-luis"
             | "long-bien-bridge"
             | "crossing-old-yamuna"
+            | "veresk-bridge"
     ) && p.stage.state != timefly_core::landmarks::State::Begun
 }
 
@@ -223,7 +224,7 @@ const fn straight(
     }
 }
 
-const STRAIGHT: [Straight; 7] = [
+const STRAIGHT: [Straight; 8] = [
     // The model supplies its height, as its approaches are graded.
     straight("williamsburg-bridge", 1113., 2.2, 0., 8.),
     straight("forth-bridge", 1250., 2.4, 51., 14.),
@@ -235,6 +236,8 @@ const STRAIGHT: [Straight; 7] = [
     straight("long-bien-bridge", 929., 0., 12., 25.),
     // Two tracks over the girders, the road between them.
     straight("crossing-old-yamuna", 425., 2.2, 14., 25.),
+    // One track over the arch.
+    straight("veresk-bridge", 57.5, 0., 110., 6.),
 ];
 
 /// The railway tiles store long straight chords. Bring each station onto the
@@ -1150,6 +1153,12 @@ mod tests {
             crossing_track("long-bien-bridge", 900., 9., -1.),
             Some((0., 12.))
         );
+        assert_eq!(
+            crossing_track("veresk-bridge", -50., 0.4, 1.),
+            Some((0., 110.))
+        );
+        // The line's lower loop passes the bridge's foot.
+        assert!(crossing_track("veresk-bridge", -57., -80., 0.98).is_none());
         assert_eq!(
             crossing_track("crossing-dom-luis", 0., 3., -1.),
             Some((-1.8, 60.))

@@ -3817,12 +3817,45 @@ mod chase {
         };
         let mut app = dive_app(&sea(30.0));
         assert!(hold(&mut app, skim, 3.0).iter().all(|f| !f.0 && f.1 == 0.0));
-        let mut app = dive_app(&sea(1.2));
+        let mut app = dive_app(&sea(0.4));
         assert!(!app.world().resource::<DiveState>().on_water);
+        assert_eq!(app.world().resource::<DiveState>().barred, None);
         assert!(hold(&mut app, DOWN, 3.0).iter().all(|f| !f.0));
+        // It says why, until the player lets go.
+        let barred = |app: &App| app.world().resource::<DiveState>().barred;
+        assert_eq!(barred(&app), Some(Barred::Shallow));
+        hold(&mut app, Hold::default(), 0.1);
+        assert_eq!(barred(&app), None);
         let mut app = dive_app(&sea(30.0));
         app.insert_resource(IceFloes(vec![(bevy::math::DVec2::new(3.0, 0.0), 20.0)]));
         assert!(hold(&mut app, DOWN, 3.0).iter().all(|f| !f.0));
+    }
+
+    /// The owner's shot of 2026-12-24: a held descent did nothing over 0.58 m of water.
+    #[test]
+    fn shallow_water_can_be_dived_into_and_keeps_the_view_inside_it() {
+        for depth_m in [0.5, 0.58, 0.8, 1.2] {
+            let mut app = dive_app(&sea(depth_m));
+            assert!(app.world().resource::<DiveState>().on_water, "{depth_m} m");
+            assert_swaps_hidden(&hold(&mut app, DOWN, 3.0));
+            assert!(app.world().resource::<DiveState>().submerged());
+            let along = |climb| Hold { cruise: 1.0, climb };
+            for look in [40.0, 10.0, -20.0, -60.0] {
+                app.world_mut().resource_mut::<FlyState>().pitch =
+                    pitch_for_look_deg(look).to_radians();
+                hold(&mut app, along(-1.0), 2.0);
+                let fly = app.world().resource::<FlyState>().pos_m;
+                let eye = camera(&mut app).translation;
+                let inside = -f64::from(depth_m) + 0.04..-0.06;
+                assert!(inside.contains(&fly.y), "{depth_m} m: fly {fly}");
+                assert!(inside.contains(&f64::from(eye.y)), "{depth_m} m: eye {eye}");
+                let off_m = (eye.as_dvec3() - fly).length();
+                assert!((0.2..0.8).contains(&off_m), "{depth_m} m: {off_m} m off");
+            }
+            // Up and out.
+            hold(&mut app, UP, 5.0);
+            assert_eq!(dive_of(&app), Dive::Dry { held_s: 0.0 });
+        }
     }
 
     /// The nymph's angle below the centre of the view (degrees), swimming at `depth_m` in a sea
@@ -3885,7 +3918,7 @@ mod chase {
             cruise: 4.0,
             climb: 0.0,
         };
-        for _ in 0..260 {
+        for _ in 0..360 {
             let frames = hold(&mut app, along, 1.0);
             assert_swaps_hidden(&frames);
             if frames.iter().any(|f| !f.0) {
@@ -3900,12 +3933,12 @@ mod chase {
             let fly = app.world().resource::<FlyState>().pos_m;
             assert!(app.world().resource::<DiveState>().submerged());
             assert!(
-                eye.y < -0.1 && eye.y > bed(eye),
+                eye.y < -0.06 && eye.y > bed(eye),
                 "eye {eye}, bed {}",
                 bed(eye)
             );
             assert!(
-                fly.y < -0.2 && fly.y > bed(fly),
+                fly.y < -0.09 && fly.y > bed(fly),
                 "fly {fly}, bed {}",
                 bed(fly)
             );
@@ -3913,7 +3946,7 @@ mod chase {
         // It swam in until the water was too shallow, and came up there.
         assert!(!app.world().resource::<DiveState>().submerged());
         let x = app.world().resource::<FlyState>().pos_m.x;
-        assert!((2_300.0..2_450.0).contains(&x), "{x}");
+        assert!((2_700.0..2_800.0).contains(&x), "{x}");
         // The same key flies it on over the beach.
         hold(&mut app, along, 90.0);
         let fly = app.world().resource::<FlyState>().pos_m;

@@ -60,8 +60,10 @@
 //!   ([`timefly_core::terrain::swash::swash_crest_m`]).
 //!
 //! The camera never goes below the water (the fly's clearance over `blended_surface_m`), so there
-//! is no underwater view. The water is opaque: the depth tint already stands for the floor
-//! beneath it. On a region swap's first frame the scene holds no water: the water's entity (with
+//! is no underwater view. The water is opaque, the depth tint standing for the floor beneath it,
+//! but for the shallows: where it is under [`SHOAL_DEPTH_M`] deep the opaque material leaves it out
+//! and a second one ([`shoal_material`], the same shader, blended) draws it over the bed, thicker
+//! the deeper it is ([`shoal_opacity`]; owner's request, 2026-12-24). On a region swap's first frame the scene holds no water: the water's entity (with
 //! its patches) and material are dropped (so the render world frees the old water's bind group
 //! with its textures) and rebuilt the frame after, over the new water textures.
 
@@ -73,10 +75,15 @@ use bevy::asset::uuid_handle;
 use bevy::camera::primitives::Aabb;
 use bevy::camera::visibility::{NoAutoAabb, RenderLayers, VisibilitySystems};
 use bevy::math::DVec2;
-use bevy::mesh::MeshTag;
-use bevy::pbr::{ExtendedMaterial, MaterialExtension, MaterialPlugin};
+use bevy::mesh::{MeshTag, MeshVertexBufferLayoutRef};
+use bevy::pbr::{
+    ExtendedMaterial, MaterialExtension, MaterialExtensionKey, MaterialExtensionPipeline,
+    MaterialPlugin,
+};
 use bevy::prelude::*;
-use bevy::render::render_resource::{AsBindGroup, ShaderType};
+use bevy::render::render_resource::{
+    AsBindGroup, RenderPipelineDescriptor, ShaderType, SpecializedMeshPipelineError,
+};
 use bevy::render::storage::ShaderBuffer;
 use bevy::shader::ShaderRef;
 use timefly_core::region::grid::RegionGrid;
@@ -106,6 +113,33 @@ pub const WATER_PULL_M: f32 = 1.0;
 /// is drawn over it, not under it (the owner's bug shot of 2026-12-03: a river's head drawn over
 /// the shrubs in its path from 1.6 m away). A `water.wesl` and `scatter.wesl` constant.
 pub const WATER_NEAR_PULL: f32 = 0.02;
+
+/// Water shallower than this (m) shows its bed, all but clear at the shore and solid here
+/// ([`shoal_opacity`]). A `water.wesl` constant, as the next four are.
+pub const SHOAL_DEPTH_M: f32 = 0.5;
+/// The share of the bed that the thinnest water hides.
+pub const SHOAL_CLEAREST: f32 = 0.1;
+/// How much of what still shows the muddiest water hides...
+pub const SHOAL_SILT: f32 = 0.7;
+/// ...from this depth (m) on.
+pub const SHOAL_SILT_DEPTH_M: f32 = 0.15;
+/// The see-through water's share of the solid water's depth pull ([`water_pull_m`]): less, so that
+/// the solid water hides it before it shades.
+pub const SHOAL_PULL: f32 = 0.6;
+/// The see-through water is sorted before everything else that is blended: the clouds, the smoke
+/// and the wakes lie over it.
+const SHOAL_ORDER: f32 = -1.0e6;
+
+/// The share of the bed hidden by `depth_m` of water, of which `silt` (0 to 1) is muddy.
+/// `shoal_opacity` in `water.wesl`.
+pub fn shoal_opacity(depth_m: f32, silt: f32) -> f32 {
+    let smooth = |to: f32| {
+        let t = (depth_m / to).clamp(0.0, 1.0);
+        t * t * (3.0 - 2.0 * t)
+    };
+    let clean = SHOAL_CLEAREST + (1.0 - SHOAL_CLEAREST) * smooth(SHOAL_DEPTH_M);
+    clean + (1.0 - clean) * SHOAL_SILT * silt * smooth(SHOAL_SILT_DEPTH_M)
+}
 
 /// How far (m) the water's depth is pulled toward the camera, `distance` metres away along the
 /// view ray, with the `wet` weight: `water.wesl`'s vertex stage,
@@ -487,7 +521,8 @@ pub struct WaterLook {
     pub sky_horizon: Vec4,
     /// `x`: [`WATER_PULL_M`]; `y`: [`WATER_CALM_FROM_M`]; `z`: [`WATER_CALM_TO_M`]; `w`: reserved.
     pub pull: Vec4,
-    /// [`WATER_SHALLOW_FAR`], linear: the shallow colour from altitude (`w` reserved).
+    /// [`WATER_SHALLOW_FAR`], linear: the shallow colour from altitude; `w`: 1 in the material that
+    /// draws the see-through shallows ([`shoal_material`]), 0 in the solid water's.
     pub shallow_far: Vec4,
     /// `x`: [`SWELL_AMPLITUDE_M`]; `y`, `z`: [`SWELL_FADE_AGL_M`]; `w`: [`SWELL_MIN_VERTICES`].
     pub swell: Vec4,
@@ -643,6 +678,8 @@ pub const WATER_TOP_M: f32 = 16.0;
 #[derive(Component, Copy, Clone, Debug, PartialEq, Eq)]
 pub struct WaterPatch {
     pub slot: u32,
+    /// Whether it draws the see-through shallows of the slot, or the rest of its water.
+    pub shoals: bool,
 }
 
 /// How much of a swell component of `wavelength_m` a mesh with `spacing_m` between vertices
@@ -693,6 +730,18 @@ impl MaterialExtension for WaterExtension {
     fn enable_shadows() -> bool {
         false
     }
+    fn specialize(
+        _pipeline: &MaterialExtensionPipeline,
+        descriptor: &mut RenderPipelineDescriptor,
+        _layout: &MeshVertexBufferLayoutRef,
+        _key: MaterialExtensionKey<Self>,
+    ) -> Result<(), SpecializedMeshPipelineError> {
+        // Its depth bias only sorts it ([`SHOAL_ORDER`]): the vertex stage sets its depth.
+        if let Some(depth) = descriptor.depth_stencil.as_mut() {
+            depth.bias = default();
+        }
+        Ok(())
+    }
 }
 
 /// The water's material over the terrain's patch buffer and the fields' water textures (shared
@@ -726,6 +775,15 @@ pub fn water_material(
     }
 }
 
+/// The material that draws what `solid` leaves out: the shallows, see-through.
+pub fn shoal_material(solid: &WaterMaterial) -> WaterMaterial {
+    let mut shoal = solid.clone();
+    shoal.base.alpha_mode = AlphaMode::Blend;
+    shoal.base.depth_bias = SHOAL_ORDER;
+    shoal.extension.look.shallow_far.w = 1.0;
+    shoal
+}
+
 /// The water for the current region (present while the terrain scene is).
 #[derive(Resource, Debug)]
 pub struct RegionWater {
@@ -735,12 +793,21 @@ pub struct RegionWater {
     pub drawn: Option<DrawnWater>,
 }
 
-/// The water's entity and its material, over one set of water textures. The entity holds the
+/// The water's entity and its materials, over one set of water textures. The entity holds the
 /// [`WaterPatch`]es ([`sync_water_patches`]), so despawning it takes them all.
 #[derive(Debug)]
 pub struct DrawnWater {
     pub entity: Entity,
     pub material: Handle<WaterMaterial>,
+    /// The see-through shallows' ([`shoal_material`]).
+    pub shoals: Handle<WaterMaterial>,
+}
+
+impl DrawnWater {
+    /// Both its materials, the solid water's first.
+    pub fn materials(&self) -> [&Handle<WaterMaterial>; 2] {
+        [&self.material, &self.shoals]
+    }
 }
 
 pub struct WaterPlugin;
@@ -812,7 +879,9 @@ fn sync_water(
                       drawn: Option<DrawnWater>| {
         if let Some(d) = drawn {
             commands.entity(d.entity).despawn();
-            materials.remove(&d.material);
+            for material in d.materials() {
+                materials.remove(material);
+            }
         }
     };
     match (action, scene, water) {
@@ -833,10 +902,12 @@ fn sync_water(
         (action @ (SkyAction::Retint | SkyAction::Keep), Some(scene), Some(mut water)) => {
             if action == SkyAction::Retint {
                 water.grid = scene.grid.clone();
-                if let Some(d) = &water.drawn
-                    && let Some(mut m) = materials.get_mut(&d.material)
-                {
-                    m.extension.look = water_look(&scene.grid);
+                for material in water.drawn.iter().flat_map(DrawnWater::materials) {
+                    if let Some(mut m) = materials.get_mut(material) {
+                        let shoals = m.extension.look.shallow_far.w;
+                        m.extension.look = water_look(&scene.grid);
+                        m.extension.look.shallow_far.w = shoals;
+                    }
                 }
             }
             let bound = scene_water(&scene, &images);
@@ -867,13 +938,15 @@ fn draw_water(
     scene: &TerrainScene,
     [inner, apron]: [Handle<Image>; 2],
 ) -> DrawnWater {
-    let material = materials.add(water_material(
+    let solid = water_material(
         &scene.buffer,
         &scene.volcanic_features,
         &inner,
         &apron,
         water_look(&scene.grid),
-    ));
+    );
+    let shoals = materials.add(shoal_material(&solid));
+    let material = materials.add(solid);
     let entity = commands
         .spawn((
             Name::new("Region water"),
@@ -881,7 +954,11 @@ fn draw_water(
             Visibility::Inherited,
         ))
         .id();
-    DrawnWater { entity, material }
+    DrawnWater {
+        entity,
+        material,
+        shoals,
+    }
 }
 
 /// A water patch's bounds: its terrain patch's, raised to hold the sea's surface
@@ -891,11 +968,11 @@ pub fn water_bounds(terrain: Aabb) -> Aabb {
     Aabb::from_min_max(terrain.min().into(), max.with_y(max.y.max(WATER_TOP_M)))
 }
 
-/// Keeps one [`WaterPatch`] under the drawn water's entity for every slot of the terrain's
-/// patch pool, shown and hidden with the terrain's patch there, its bounds that patch's
-/// ([`water_bounds`]). It runs after the terrain's patch update, which grows the pool and shows
-/// and bounds its slots, and before visibility propagates, so a slot's water draws from the
-/// frame its terrain does. A swap despawns the drawn water's entity and with it every patch; the
+/// Keeps two [`WaterPatch`]es, the solid water's and the see-through shallows', under the drawn
+/// water's entity for every slot of the terrain's patch pool, shown and hidden with the terrain's
+/// patch there, its bounds that patch's ([`water_bounds`]). It runs after the terrain's patch
+/// update, which grows the pool and shows and bounds its slots, and before visibility propagates,
+/// so a slot's water draws from the frame its terrain does. A swap despawns the drawn water's entity and with it every patch; the
 /// next drawn water starts again from none.
 fn sync_water_patches(
     mut commands: Commands,
@@ -913,7 +990,7 @@ fn sync_water_patches(
             *slot = Some((*visibility, water_bounds(*aabb)));
         }
     }
-    let mut drawn_slots = vec![false; slots.len()];
+    let mut drawn_slots = vec![[false; 2]; slots.len()];
     for (patch, parent, mut visibility, mut aabb) in &mut patches {
         if parent.parent() != drawn.entity {
             continue;
@@ -922,26 +999,34 @@ fn sync_water_patches(
         if let Some(Some((v, a))) = slots.get(slot) {
             visibility.set_if_neq(*v);
             aabb.set_if_neq(*a);
-            drawn_slots[slot] = true;
+            drawn_slots[slot][usize::from(patch.shoals)] = true;
         }
     }
     for (slot, state) in slots.into_iter().enumerate() {
-        let Some((visibility, aabb)) = state.filter(|_| !drawn_slots[slot]) else {
+        let Some((visibility, aabb)) = state else {
             continue;
         };
-        commands.spawn((
-            Name::new("Region water patch"),
-            WaterPatch { slot: slot as u32 },
-            Mesh3d(scene.mesh.clone()),
-            MeshMaterial3d(drawn.material.clone()),
-            MeshTag::new(slot as u32),
-            Transform::IDENTITY,
-            visibility,
-            NoAutoAabb,
-            aabb,
-            RenderLayers::layer(TERRAIN_LAYER),
-            ChildOf(drawn.entity),
-        ));
+        for (shoals, material) in [false, true].into_iter().zip(drawn.materials()) {
+            if drawn_slots[slot][usize::from(shoals)] {
+                continue;
+            }
+            commands.spawn((
+                Name::new("Region water patch"),
+                WaterPatch {
+                    slot: slot as u32,
+                    shoals,
+                },
+                Mesh3d(scene.mesh.clone()),
+                MeshMaterial3d(material.clone()),
+                MeshTag::new(slot as u32),
+                Transform::IDENTITY,
+                visibility,
+                NoAutoAabb,
+                aabb,
+                RenderLayers::layer(TERRAIN_LAYER),
+                ChildOf(drawn.entity),
+            ));
+        }
     }
 }
 
@@ -2097,6 +2182,46 @@ mod tests {
         assert!(!m.base.double_sided);
         // The terrain stays opaque, so it is drawn first.
         assert_eq!(StandardMaterial::default().alpha_mode, AlphaMode::Opaque);
+        // The see-through shallows come after both, the same but for their flag.
+        let shoals = shoal_material(&m);
+        assert_eq!(shoals.base.alpha_mode, AlphaMode::Blend);
+        let [solid, clear] = [&m, &shoals].map(|m| m.extension.look.shallow_far);
+        assert_eq!((solid.w, clear.w), (0.0, 1.0));
+        assert_eq!(solid.truncate(), clear.truncate());
+    }
+
+    /// The owner's rule (2026-12-24): water under half a metre lets its bed show, less and less
+    /// with depth and with no step on the way, up to the solid water. Mud hides more of it.
+    #[test]
+    fn the_shallows_thicken_with_depth_into_solid_water() {
+        for silt in [0.0, 0.4, 1.0] {
+            let mut last = shoal_opacity(0.0, silt);
+            assert_eq!(last, SHOAL_CLEAREST);
+            for cm in 1..=50 {
+                let now = shoal_opacity(cm as f32 / 100.0, silt);
+                assert!((0.0..0.09).contains(&(now - last)), "{cm} cm: {last} {now}");
+                assert!(now >= shoal_opacity(cm as f32 / 100.0, 0.0));
+                last = now;
+            }
+            assert_eq!((last, shoal_opacity(3.0, silt)), (1.0, 1.0));
+        }
+        assert!(shoal_opacity(0.15, 0.0) < 0.35);
+    }
+
+    /// `water.wesl` draws them by the same numbers.
+    #[test]
+    fn the_shader_splits_the_water_as_the_shell_does() {
+        let wesl = include_str!("../assets/shaders/water.wesl");
+        for (name, value) in [
+            ("SHOAL_DEPTH_M", SHOAL_DEPTH_M),
+            ("SHOAL_CLEAREST", SHOAL_CLEAREST),
+            ("SHOAL_SILT", SHOAL_SILT),
+            ("SHOAL_SILT_DEPTH_M", SHOAL_SILT_DEPTH_M),
+            ("SHOAL_PULL", SHOAL_PULL),
+        ] {
+            let line = format!("const {name}: f32 = {value};");
+            assert!(wesl.contains(&line), "{line}");
+        }
     }
 
     /// Near the eye the water wins depth ties by a share of the distance, not a metre: a plant
@@ -2118,8 +2243,14 @@ mod tests {
         assert!(has_code(WATER_WESL, constant));
         assert!(has_code(
             WATER_WESL,
-            "let pull = min((constant + look.sky_horizon.w * distance) * wet, 0.5 * distance);"
+            "let pull = min((constant + look.sky_horizon.w * distance) * wet, 0.5 * distance) * share;"
         ));
+        // The solid water's whole, the see-through shallows' short of it.
+        assert!(has_code(
+            WATER_WESL,
+            "let share = select(1.0, SHOAL_PULL, draws_shoals());"
+        ));
+        const { assert!(SHOAL_PULL < 1.0) };
         // Rocks above the waterline take the water's own pull, so the water never hides them.
         assert!(has_code(SCATTER_WESL, constant));
         assert!(has_code(
@@ -2166,7 +2297,7 @@ mod tests {
             WATER_WESL,
             "let wet = smoothstep(-DRY_SINK_M, 0.0, w.thickness);"
         ));
-        assert!(has_code(WATER_WESL, "* wet, 0.5 * distance);"));
+        assert!(has_code(WATER_WESL, "* wet, 0.5 * distance) * share;"));
         // The rule, modelled: water level `l`, ground `l − t`.
         let surface = |l: f32, t: f32| l.max(l - t - DRY_SINK_M);
         // Wet: at the level. A bank lower than the sink: at the level. A higher bank: sunk, yet

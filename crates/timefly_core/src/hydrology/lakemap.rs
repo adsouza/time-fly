@@ -849,7 +849,7 @@ mod tests {
     fn lake_shores_hold_their_lakes_at_the_lake_maps_level() {
         let map = shipped_lake_map();
         let ids: Vec<&str> = lake_shores::all().iter().map(|b| b.id.as_str()).collect();
-        assert_eq!(ids, ["thousand-islands", "toronto"]);
+        assert_eq!(ids, ["thousand-islands", "toronto", "lake-ohrid"]);
         for b in lake_shores::all() {
             assert!((map.level(b.lake) - b.level_m).abs() < 0.5, "{}", b.id);
         }
@@ -859,6 +859,16 @@ mod tests {
         let dry = LAKE_SHORES_JSON.replace("[43.7, -77.9]", "[45.0, -75.0]");
         assert_ne!(dry, LAKE_SHORES_JSON);
         assert!(lake_shores::parse(lake_shores::bytes(), &dry).is_err());
+    }
+
+    /// The church at Kaneo stands on a cliff 40 m from the lake: its ground is kept land for more
+    /// than the distance, so it never falls into the water between a region's texels.
+    #[test]
+    fn the_cliff_at_kaneo_is_land_wherever_a_texel_falls() {
+        let shore = |lat, lon| lake_shores::shore_m(lat, lon, 689.0, TODAY).unwrap().0;
+        assert!(shore(41.111127, 20.788763) > 60.0);
+        // The bay below it is still the lake.
+        assert!(shore(41.1080, 20.7880) < 0.0);
     }
 
     /// Land pieces (4-connected) of a box's shore at `year_ce` on a region's 293 m grid over

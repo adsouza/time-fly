@@ -14,27 +14,22 @@ When flying high over a region, look for small coloured dots and dashes. Descend
 
 ## Download for Mac
 
-On a Mac with Apple silicon (M1 or later) and macOS 13 or later, paste this into Terminal. It downloads the game, checks that the file arrived whole and unpacks it into `time-fly-mac` in your home folder.
+On a Mac with Apple silicon (M1 or later) and macOS 13 or later, paste this into Terminal. It downloads the newest version, checks that the file arrived whole and installs `Time Fly.app` into the `Applications` folder in your home folder.
 
 ```zsh
 (
-  cd ~ &&
-  url=https://github.com/adsouza/time-fly/releases/download/mac/time-fly-mac.tar.xz &&
-  curl -fL --fail-early -O $url -O $url.sha256 &&
-  shasum -a 256 -c time-fly-mac.tar.xz.sha256 &&
-  rm -rf time-fly-mac &&
-  tar -xf time-fly-mac.tar.xz &&
-  rm time-fly-mac.tar.xz time-fly-mac.tar.xz.sha256
+  mkdir -p ~/Applications && cd ~/Applications &&
+  url=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/adsouza/time-fly/releases/latest) &&
+  url=${url/releases\/tag/releases\/download} &&
+  curl -fL --fail-early -O $url/time-fly-app.tar.xz -O $url/time-fly-app.tar.xz.sha256 &&
+  shasum -a 256 -c time-fly-app.tar.xz.sha256 &&
+  rm -rf "Time Fly.app" &&
+  tar -xf time-fly-app.tar.xz &&
+  rm time-fly-app.tar.xz time-fly-app.tar.xz.sha256
 )
 ```
 
-Then start the game:
-
-```sh
-~/time-fly-mac/time-fly
-```
-
-To update, paste the first command again. Your settings and saved flight are kept elsewhere, so they stay. Get the game this way rather than from the release page: the program isn't notarized by Apple, so macOS blocks a copy that a browser downloaded. Like the slim Linux packages [below](#desktop-data-and-desktop-packages), it downloads the world tables (about 111 MB) at first launch, and more as you explore.
+Then start Time Fly from Spotlight or Finder like any other app. To update, quit the game and paste the command again. Your settings and saved flight are kept elsewhere, so they stay. Get the game this way rather than from the [release page](https://github.com/adsouza/time-fly/releases): the program isn't notarized by Apple, so macOS blocks a copy that a browser downloaded. Like the slim Linux packages [below](#desktop-data-and-desktop-packages), it downloads the world tables (several dozen MB) at first launch, and more as you explore.
 
 ## Keyboard and mouse controls
 
@@ -45,7 +40,7 @@ To update, paste the first command again. Your settings and saved flight are kep
 - The readout above the compass shows how fast the dragonfly is actually moving forward and up or down, in m/s and km/s, with an arrow for the direction, whatever moves it: the throttles, the scroll wheel, a dive or a climb.
 - Drag with the left mouse button to turn the dragonfly and tilt the camera. Inside a building the view tilts much further up, to see its ceiling.
 - Scroll to descend or climb, over the globe and in a region alike.
-- To dive under a lake, a river or the sea, hover right on the water and keep the descend key held (or keep scrolling down) for half a second. The dragonfly turns into a nymph and swims, much slower than it flies, with the same controls. Climb to the surface to fly again. Picking another year or pressing `Backspace` brings the nymph up first. There is no diving under sea ice. A tiny ship on the globe and over the water marks a famous shipwreck to dive to, from the year it sank until it was raised. Under the water it leads the nymph there, until the wreck itself is in sight.
+- To dive under a lake, a river or the sea, hover right on the water and keep the descend key held (or keep scrolling down) for half a second. The dragonfly turns into a nymph and swims, much slower than it flies, with the same controls. Climb to the surface to fly again. Picking another year or pressing `Backspace` brings the nymph up first. The water must be at least half a metre deep. There is no diving under sea ice. A tiny ship on the globe and over the water marks a famous shipwreck to dive to, from the year it sank until it was raised. Under the water it leads the nymph there, until the wreck itself is in sight.
 - `[` and `]` step to the next older or younger snapshot in time.
 - A faint strip of key hints above the time slider lists the controls for the input you used last (the keys or the touch gestures). Dragging the slider also flashes a `[` Older / `]` Newer hint, until you have used either key.
 - `B` shows or hides historical political borders on the globe. Borders start hidden.
@@ -99,11 +94,11 @@ The first launch writes it with the defaults. Set `"controls"` to `"minecraft"` 
 The Linux packaging workflow produces the slim Debian package and Flatpak by default, and builds the full offline packages only when dispatched with the `full` input.
 
 - **Full** (opt-in via the `full` workflow input) includes the world tables, regional terrain, railways and all survey packs. Choose this for fully offline play, benchmarks and headless tools.
-- **Slim** (`~slim` in the Debian filename or `-slim.flatpak`) omits the world tables, terrain grids, railway tiles, about 756 MB of surveyed buildings and 416 MB of modern streets. Dated OSM and OpenHistoricalMap roads are included. First launch needs internet access for the world tables (about 111 MB, with a small window showing the progress). The game also downloads the terrain overview (about 10 MB) and fetches regional tiles, railways, modern streets and nearby building packs as you explore. Only the slim Flatpak has network permission.
+- **Slim** (`~slim` in the Debian filename or `-slim.flatpak`) omits the world tables, terrain grids, railway tiles, about 756 MB of surveyed buildings and 416 MB of modern streets. Dated OSM and OpenHistoricalMap roads are included. First launch needs internet access for the world tables (several dozen MB, with a small window showing the progress). The game also downloads the terrain overview (about 10 MB) and fetches regional tiles, railways, modern streets and nearby building packs as you explore. Only the slim Flatpak has network permission.
 
-The [Mac download](#download-for-mac) holds the same data as the slim Linux packages. The `mac-package` workflow builds and publishes it, run by hand on `main`. Its `full-opt` input optimizes the game fully, which takes over an hour to build.
+The [Mac download](#download-for-mac) holds the same data as the slim Linux packages. The `mac-package` workflow, run by hand on `main`, builds it on Linux and publishes each build as a release of its own. Its `full-opt` input optimizes the game fully, which takes much longer to build.
 
-The desktop game checks installed files first. Missing world tables come from [the web game](https://tf.adsouza.net/) or, when a table has changed, the matching source revision on `raw.githubusercontent.com`. Every required table must match the build before play starts. The game streams buildings, streets, industry, piers and political boundaries from [Time Fly Data](https://github.com/adsouza/time-fly-data). Modern surveys, dated OpenStreetMap surveys and OpenHistoricalMap surveys each use a separately pinned revision. These requests can reveal which areas you visit.
+The desktop game checks installed files first. Missing world tables come from [the web game](https://tf.adsouza.net/) or, when a table has changed, the matching revision of this repository or of Time Fly Data on `raw.githubusercontent.com`. Every required table must match the build before play starts. The game streams buildings, streets, industry, piers and political boundaries from [Time Fly Data](https://github.com/adsouza/time-fly-data). Modern surveys, dated OpenStreetMap surveys and OpenHistoricalMap surveys each use a separately pinned revision. These requests can reveal which areas you visit.
 
 Verified downloads are kept in the system cache under `time-fly/tables` and `time-fly/tiles` (normally under `~/.cache` on Linux and `~/Library/Caches` on a Mac). Set `TIMEFLY_OFFLINE=1` to use only installed and cached data. Without cached data, terrain can be coarser and local railways, buildings, streets, piers or political boundaries can be absent. Clearing the tables cache on a slim install means the next launch needs internet access again.
 
@@ -118,7 +113,7 @@ cd time-fly
 
 Time Fly uses Rust and Bevy. With `rustup`, `uv`, Git, Python 3 and curl installed, run these commands from the repository root to fetch the globe and terrain source datasets (about 650 MB), bake the globe, the region tiles and the past climate, and launch the desktop app. The climate bake streams only the parts of its source file it needs, so it downloads about 40 MB more. Railway preparation uses curl to download about 130 MB of compressed source data and produces about 112 MB of local tiles.
 
-For desktop play with on-demand downloads, skip the `timefly-bake tiles`, `tools/bakers/bake_railways.py`, `packaging/fetch_modern.py`, `packaging/fetch_historical.py` and `packaging/fetch_osm_history.py` commands. The globe and climate still need their local bakes. `cargo run` reads world tables straight from the checkout's `data/` directory. For a standalone offline binary, run `python3 packaging/stage_tables.py data PATH_TO_BINARY_DIR/assets/tables` from the matching checkout. For a complete offline installation, run all the commands. The three [survey collections](data/README.md#survey-storage) together add about 1.36 GB for offline play. Web builds stream them directly.
+For desktop play with on-demand downloads, skip the `timefly-bake tiles`, `tools/bakers/bake_railways.py`, `packaging/fetch_modern.py`, `packaging/fetch_historical.py` and `packaging/fetch_osm_history.py` commands. The globe and climate still need their local bakes. `cargo run` reads world tables straight from the checkout's `data/` directory and downloads the [large ones](data/tables/) that Git doesn't keep there. `python3 packaging/fetch_tables.py` fetches those ahead of time, and tests, offline play and web builds need it. For a standalone offline binary, also run `python3 packaging/stage_tables.py data PATH_TO_BINARY_DIR/assets/tables` from the matching checkout. For a complete offline installation, run all the commands. The three [survey collections](data/README.md#survey-storage) together add about 1.36 GB for offline play. Web builds stream them directly.
 
 For [survey tests](data/README.md#survey-tests), fetch modern and OpenHistoricalMap packs. Add `--with-inputs` to the OpenHistoricalMap command below for the survey bundle and political bake tests.
 
@@ -130,6 +125,7 @@ uv run --locked timefly-bake tiles --raw ../../data/raw --out ../../crates/timef
 uv run --locked timefly-bake climate --sources ../../data/sources.json --out ../../crates/timefly/assets/data/climate
 cd ../..
 uv run --script tools/bakers/bake_railways.py
+python3 packaging/fetch_tables.py --with-records
 python3 packaging/fetch_osm_history.py crates/timefly/assets
 python3 packaging/fetch_modern.py crates/timefly/assets
 python3 packaging/fetch_historical.py crates/timefly/assets
@@ -140,6 +136,7 @@ To run the same build in a WebGPU browser, run the following from the repository
 
 ```sh
 cargo install --locked wasm-server-runner
+python3 packaging/fetch_tables.py
 python3 packaging/stage_tables.py data crates/timefly/assets/tables
 cd crates/timefly
 cargo run --locked --profile web-release --target wasm32-unknown-unknown -p timefly
@@ -147,9 +144,9 @@ cargo run --locked --profile web-release --target wasm32-unknown-unknown -p time
 
 For the build that browsers without WebGPU get, add `--no-default-features --features webgl`.
 
-The web runner serves the staged tables listed in `data/fetched_tables.txt`. Stage them again after a table changes.
+The web runner serves the staged tables listed in `data/fetched_tables.txt`. Fetch and stage them again after a table changes.
 
-The land-use data (HYDE 3.3) and the cultural tables are already committed, so they need no bake step.
+The land-use data (HYDE 3.3) and the cultural tables are already committed or fetched, so they need no bake step.
 
 [data/README.md](data/README.md) describes each dataset and what each bake step writes.
 

@@ -27,16 +27,27 @@ pub const COVER_S: f64 = 0.4;
 /// ...and clears in this long.
 pub const CLEAR_S: f64 = 0.7;
 
-/// The shallowest water (m) the fly dives into...
-pub const DIVE_MIN_DEPTH_M: f64 = 1.5;
-/// ...and the shallowest the nymph swims in.
-pub const SWIM_MIN_DEPTH_M: f64 = 1.0;
+/// The shallowest water (m) the fly dives into. It was 1.5 m until the owner's shot of
+/// 2026-12-24: over a shelf the sea had just flooded, 0.58 m deep, a held descent did nothing and
+/// nothing said why.
+pub const DIVE_MIN_DEPTH_M: f64 = 0.5;
+/// The shallowest the nymph swims in.
+pub const SWIM_MIN_DEPTH_M: f64 = 0.35;
+/// Water this deep (m) or deeper has room all round the nymph: it is put into such water after a
+/// journey through time, if there is any.
+pub const ROOMY_DEPTH_M: f64 = 1.5;
+/// Water thinner than this (m) is wet ground, which nobody takes for something to dive into.
+const WADING_DEPTH_M: f64 = 0.05;
 /// The deepest the nymph goes below the surface (m), the light almost gone.
 pub const MAX_DEPTH_M: f64 = 50.0;
 /// The nymph's height over the bed (m) at its lowest...
 pub const BED_CLEARANCE_M: f64 = 0.3;
-/// ...and its depth at its highest.
+/// ...and its depth at its highest, both where the water leaves room ([`Column::tightness`]).
 pub const SURFACE_CLEARANCE_M: f64 = 0.25;
+/// In water shallower than this (m) the nymph and its camera keep nearer the bed and the surface...
+const TIGHT_DEPTH_M: f64 = 1.0;
+/// ...down to this share of their usual clearances.
+pub const TIGHTEST: f64 = 0.4;
 /// Its radius (m) against hulls, piers and rocks.
 pub const NYMPH_RADIUS_M: f64 = 0.08;
 /// A change of water level steeper than this over one substep (m) is a fall or a dam: a wall.
@@ -84,6 +95,22 @@ impl Column {
         self.depth_m() >= DIVE_MIN_DEPTH_M
     }
 
+    /// Whether there is water here, but too little for the fly to dive into.
+    pub fn too_shallow(&self) -> bool {
+        (WADING_DEPTH_M..DIVE_MIN_DEPTH_M).contains(&self.depth_m())
+    }
+
+    /// Whether the nymph has room all round it here.
+    pub fn roomy(&self) -> bool {
+        self.depth_m() >= ROOMY_DEPTH_M
+    }
+
+    /// The share (0 to 1) of its clearances from the bed and the surface that the nymph keeps
+    /// here: all of them but in shallow water, where they would leave it no room.
+    pub fn tightness(&self) -> f64 {
+        (self.depth_m() / TIGHT_DEPTH_M).clamp(TIGHTEST, 1.0)
+    }
+
     /// Whether the nymph can be here at all.
     pub fn swimmable(&self) -> bool {
         self.depth_m() >= SWIM_MIN_DEPTH_M
@@ -91,12 +118,12 @@ impl Column {
 
     /// The lowest the nymph swims here: over the bed, or at [`MAX_DEPTH_M`] in deeper water.
     pub fn floor_m(&self) -> f64 {
-        (self.bed_m + BED_CLEARANCE_M).max(self.level_m - MAX_DEPTH_M)
+        (self.bed_m + BED_CLEARANCE_M * self.tightness()).max(self.level_m - MAX_DEPTH_M)
     }
 
     /// The highest it swims here: just under the surface.
     pub fn ceiling_m(&self) -> f64 {
-        self.level_m - SURFACE_CLEARANCE_M
+        self.level_m - SURFACE_CLEARANCE_M * self.tightness()
     }
 }
 
@@ -761,13 +788,13 @@ mod tests {
         };
         let bar = |x: f64, z: f64, wish: DVec3| bar_ahead(DVec2::new(x, z), wish, water);
         let ashore = DVec3::new(1.0, 0.0, 0.4);
-        assert_eq!(bar(-10.05, 0.0, DVec3::X), Some(Bar::Shore));
-        assert_eq!(bar(-10.05, 0.0, ashore), Some(Bar::Shore));
-        assert_eq!(bar(-12.0, 0.0, DVec3::X), None, "not there yet");
+        assert_eq!(bar(-3.55, 0.0, DVec3::X), Some(Bar::Shore));
+        assert_eq!(bar(-3.55, 0.0, ashore), Some(Bar::Shore));
+        assert_eq!(bar(-5.0, 0.0, DVec3::X), None, "not there yet");
         // Back out, along the beach, nearly along it, up, or at rest: it isn't going ashore.
         let along = DVec3::new(0.4, 0.0, 1.0);
         for wish in [DVec3::NEG_X, DVec3::Z, along, DVec3::Y, DVec3::ZERO] {
-            assert_eq!(bar(-10.05, 0.0, wish), None, "{wish}");
+            assert_eq!(bar(-3.55, 0.0, wish), None, "{wish}");
         }
         assert_eq!(bar(-40.0, 49.95, DVec3::Z), Some(Bar::Shore));
         assert_eq!(bar(-99.95, 0.0, DVec3::NEG_X), Some(Bar::Fall));
@@ -881,7 +908,28 @@ mod tests {
         assert!(daylight(MAX_DEPTH_M) < 0.4 && daylight(0.0) == 1.0);
         // Water it may dive into, it can swim in.
         const { assert!(DIVE_MIN_DEPTH_M > SWIM_MIN_DEPTH_M) };
-        const { assert!(SWIM_MIN_DEPTH_M > BED_CLEARANCE_M + SURFACE_CLEARANCE_M) };
+        const { assert!(ROOMY_DEPTH_M > TIGHT_DEPTH_M) };
+    }
+
+    #[test]
+    fn shallow_water_leaves_the_nymph_room_between_its_bed_and_its_surface() {
+        let water = |depth_m: f64| Column {
+            bed_m: 7.0 - depth_m,
+            level_m: 7.0,
+        };
+        for cm in 36..300 {
+            let c = water(f64::from(cm) / 100.0);
+            assert!(c.swimmable());
+            assert!(c.ceiling_m() - c.floor_m() > 0.1, "{cm} cm");
+            // Clear of both.
+            assert!(c.floor_m() - c.bed_m > NYMPH_RADIUS_M, "{cm} cm");
+            assert!(c.level_m - c.ceiling_m() > NYMPH_RADIUS_M, "{cm} cm");
+        }
+        // The owner's spot of 2026-12-24 can be dived into; a puddle is too shallow, and says so.
+        assert!(water(0.58).divable() && !water(0.58).too_shallow());
+        assert!(!water(0.3).divable() && water(0.3).too_shallow());
+        assert!(!water(0.01).too_shallow());
+        assert!(water(0.58).tightness() < 1.0 && water(1.0).tightness() == 1.0);
     }
 
     #[test]

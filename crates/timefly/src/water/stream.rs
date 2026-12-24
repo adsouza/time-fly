@@ -485,12 +485,14 @@ pub(super) fn sync_stream(
     } else {
         Vec2::ZERO
     };
-    let told = materials
-        .get(&drawn.material)
-        .is_some_and(|m| m.extension.look.wind.zw() == half);
-    if !told && let Some(mut m) = materials.get_mut(&drawn.material) {
-        let wind = &mut m.extension.look.wind;
-        *wind = wind.xy().extend(half.x).extend(half.y);
+    for material in drawn.materials() {
+        let told = materials
+            .get(material)
+            .is_some_and(|m| m.extension.look.wind.zw() == half);
+        if !told && let Some(mut m) = materials.get_mut(material) {
+            let wind = &mut m.extension.look.wind;
+            *wind = wind.xy().extend(half.x).extend(half.y);
+        }
     }
     let shown = parts.iter().any(|(_, p)| p.parent() == drawn.entity);
     if on {
@@ -505,15 +507,17 @@ pub(super) fn sync_stream(
                     ]
                 })
                 .clone();
-            for (name, mesh, tag) in [
-                ("Region stream surface", sheet, SHEET_TAG),
-                ("Region stream splashes", splash, SPLASH_TAG),
+            let [solid, shoals] = drawn.materials();
+            for (name, mesh, tag, material) in [
+                ("Region stream surface", sheet.clone(), SHEET_TAG, solid),
+                ("Region stream shallows", sheet, SHEET_TAG, shoals),
+                ("Region stream splashes", splash, SPLASH_TAG, solid),
             ] {
                 commands.spawn((
                     Name::new(name),
                     StreamPart,
                     Mesh3d(mesh),
-                    MeshMaterial3d(drawn.material.clone()),
+                    MeshMaterial3d(material.clone()),
                     MeshTag::new(tag),
                     Transform::IDENTITY,
                     // The vertex stage places every vertex.
