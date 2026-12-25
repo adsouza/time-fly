@@ -8,10 +8,31 @@ fn states() -> impl Iterator<Item = (&'static Wreck, State)> {
         .flat_map(|w| w.stages.iter().map(move |s| (w, s.state)))
 }
 
-fn spread(settled: &Settled) -> [Vec3; 2] {
-    let points = settled.meshes.iter().flat_map(|m| {
-        let at = m.attribute(Mesh::ATTRIBUTE_POSITION).unwrap();
-        at.as_float3().unwrap().iter().map(|p| Vec3::from(*p))
+/// All of a wreck, built at once.
+fn whole(wreck: &'static Wreck, state: State, years: f32) -> Made {
+    let mut made = Made::default();
+    std::thread::scope(|threads| {
+        let jobs = jobs(wreck, state, years);
+        let running: Vec<_> = jobs.into_iter().map(|job| threads.spawn(job)).collect();
+        for job in running {
+            let more = job.join().unwrap();
+            made.parts.extend(more.parts);
+            made.solid.extend(more.solid);
+        }
+    });
+    made
+}
+
+fn corners(made: &Made) -> usize {
+    made.parts.iter().map(|p| p.mesh.count_vertices()).sum()
+}
+
+fn spread(made: &Made) -> [Vec3; 2] {
+    let points = made.parts.iter().flat_map(|part| {
+        let points = part.mesh.attribute(Mesh::ATTRIBUTE_POSITION).unwrap();
+        let points = points.as_float3().unwrap();
+        let each = part.at.iter();
+        each.flat_map(move |at| points.iter().map(|p| at.transform_point(Vec3::from(*p))))
     });
     points.fold([Vec3::INFINITY, Vec3::NEG_INFINITY], |[lo, hi], p| {
         [lo.min(p), hi.max(p)]
@@ -24,17 +45,13 @@ fn every_wreck_has_a_model_of_its_size_that_lies_on_the_bed_in_the_nymphs_reach(
     let mut heavy = Vec::new();
     for (wreck, state) in states() {
         let name = &wreck.name;
-        let settled = settle(wreck, state, 60.0);
+        let settled = whole(wreck, state, 60.0);
         let [lo, hi] = spread(&settled);
         let long = (hi.x - lo.x) as f64;
         println!(
             "{name} {state:?}: {lo} to {hi}, {} plates, {} corners",
             settled.solid.len(),
-            settled
-                .meshes
-                .iter()
-                .map(Mesh::count_vertices)
-                .sum::<usize>()
+            corners(&settled)
         );
         assert!(long > 0.6 * wreck.length_m, "{name}: {long} m long");
         assert!(long < 1.4 * wreck.length_m + 12.0, "{name}: {long} m long");
@@ -43,15 +60,17 @@ fn every_wreck_has_a_model_of_its_size_that_lies_on_the_bed_in_the_nymphs_reach(
             .bed_m(wreck.length_m / 2.0)
             .max(wreck.bed_m(-wreck.length_m / 2.0));
         assert!(-top_m < MAX_DEPTH_M + 2.0, "{name} lies too deep");
+        // Ocean Atlas bears the surface itself.
+        let least_m = if wreck.ship.is_art() { 0.4 } else { 1.0 };
         assert!(
-            f64::from(hi.y) - wreck.depth_m < -1.0,
+            f64::from(hi.y) - wreck.depth_m < -least_m,
             "{name} breaks the surface: {hi}"
         );
-        let corners: usize = settled.meshes.iter().map(Mesh::count_vertices).sum();
+        let corners = corners(&settled);
         if corners >= 420_000 {
             heavy.push(format!("{name}: {corners} corners"));
         }
-        for mesh in &settled.meshes {
+        for mesh in settled.parts.iter().map(|p| &p.mesh) {
             for a in [Mesh::ATTRIBUTE_POSITION, Mesh::ATTRIBUTE_NORMAL] {
                 let v = mesh.attribute(a).unwrap().as_float3().unwrap();
                 assert!(v.iter().flatten().all(|x| x.is_finite()), "{name}");
@@ -143,10 +162,7 @@ fn things_grow_on_a_wreck_as_the_years_pass() {
     assert!(Sea::CORAL.after(1.0).stands < 1.0);
     assert!(Sea::CORAL.after(80.0).stands > 6.5);
     let yongala = shipped().iter().find(|w| w.ship == Ship::Yongala).unwrap();
-    let corners = |years| -> usize {
-        let settled = settle(yongala, State::Whole, years);
-        settled.meshes.iter().map(Mesh::count_vertices).sum()
-    };
+    let corners = |years| corners(&settle(yongala, State::Whole, years));
     assert!(corners(110.0) > corners(0.0));
 }
 

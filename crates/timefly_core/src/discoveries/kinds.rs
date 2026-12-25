@@ -227,7 +227,7 @@ impl Find {
         Find::by_id(&format!("landmark/{whole}"))
     }
 
-    /// The famous wreck of `ship`, or the landmark whose ruins it is.
+    /// The famous wreck of `ship`, the landmark whose ruins it is, or the sculpture.
     pub fn wreck(ship: Ship) -> Find {
         Find::known(&wreck_id(ship))
     }
@@ -782,7 +782,16 @@ impl Catalogue {
         // A sunken town is a landmark already.
         let ships = wrecks::shipped().iter().filter(|w| w.ship.town().is_none());
         for wreck in ships {
-            self.add(wreck_id(wreck.ship), &wreck.name, Section::Shipwrecks);
+            let section = if wreck.ship.is_art() {
+                Section::Landmarks(LandmarkType::Art)
+            } else {
+                Section::Shipwrecks
+            };
+            // The two galleries of one museum are one find.
+            let id = wreck_id(wreck.ship);
+            if !self.by_id.contains_key(&id) {
+                self.add(id, &wreck.name, section);
+            }
         }
     }
 }
@@ -790,6 +799,8 @@ impl Catalogue {
 fn wreck_id(ship: Ship) -> String {
     match ship.town() {
         Some(town) => format!("landmark/{town}"),
+        None if matches!(ship, Ship::MusaManchones | Ship::MusaNizuc) => "sculpture/musa".into(),
+        None if ship.is_art() => variant_id("sculpture", ship),
         None => variant_id("wreck", ship),
     }
 }

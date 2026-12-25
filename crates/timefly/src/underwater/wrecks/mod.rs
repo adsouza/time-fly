@@ -3,17 +3,19 @@
 //! and into.
 //!
 //! [`hulk`] is what they are built from, [`steel`] and [`timber`] the ships, [`towns`] the two towns
-//! that sank, and [`stow`] keeps their loose cargo and fallen blocks apart.
+//! that sank, and [`stow`] keeps their loose cargo and fallen blocks apart. [`art`] is the
+//! sculptures that lie among them in the table.
 
+mod art;
 mod hulk;
 mod steel;
 mod stow;
 mod timber;
 mod towns;
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{HashMap, HashSet, VecDeque};
 
-use bevy::camera::visibility::RenderLayers;
+use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::light::NotShadowCaster;
 use bevy::math::{DVec3, Vec3Swizzles};
 use bevy::prelude::*;
@@ -23,7 +25,7 @@ use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::landmarks::wrecks::{Ship, State, Wreck, lying, place};
 use timefly_core::region::grid::RegionSpec;
 
-use self::hulk::{Hulk, Sea, Settled};
+use self::hulk::{Hulk, Sea};
 use super::submerged::{SubmergedMaterial, growth_material};
 use crate::application::dive::DiveState;
 use crate::application::flight::FlyEye;
@@ -74,11 +76,56 @@ fn build(ship: Ship, state: State) -> (Hulk, Seat, Sea) {
         Ship::CedarPride => (steel::cedar_pride(state), AsBuilt(0.0), Sea::CORAL),
         Ship::ThonisHeracleion => (towns::thonis(), AsBuilt(0.0), Sea::TEMPERATE),
         Ship::Canopus => (towns::canopus(), AsBuilt(0.0), Sea::TEMPERATE),
+        Ship::ChristOfTheAbyss | Ship::OceanAtlas | Ship::MusaManchones | Ship::MusaNizuc => {
+            unreachable!("sculptures are carved ([`art::jobs`])")
+        }
     }
 }
 
-/// `wreck` as it lies `years` after it sank, about its middle on the bed, its bow along `+x`.
-fn settle(wreck: &Wreck, state: State, years: f32) -> Settled {
+/// A mesh of a wreck, and everywhere it stands about the wreck's middle.
+pub(super) struct Part {
+    mesh: Mesh,
+    at: Vec<Transform>,
+    /// Between which distances (m) it is drawn, if not from everywhere.
+    seen_m: Option<[f32; 2]>,
+}
+
+impl Part {
+    fn whole(mesh: Mesh) -> Part {
+        Part {
+            mesh,
+            at: vec![Transform::IDENTITY],
+            seen_m: None,
+        }
+    }
+}
+
+/// A wreck, or some of it, about its middle on the bed, its bow along `+x`: what is drawn, and what
+/// is in the nymph's way.
+#[derive(Default)]
+pub(super) struct Made {
+    parts: Vec<Part>,
+    solid: Vec<[Vec3; 3]>,
+}
+
+/// Builds some of a wreck.
+type Job = Box<dyn FnOnce() -> Made + Send>;
+
+/// What there is to do to build `wreck` as it lies `years` after it sank.
+fn jobs(wreck: &'static Wreck, state: State, years: f32) -> Vec<Job> {
+    let seed = wreck.ship as usize * 10_007;
+    let sea = match wreck.ship {
+        Ship::ChristOfTheAbyss => Sea::TEMPERATE,
+        _ => Sea::CORAL,
+    };
+    if wreck.ship.is_art() {
+        return art::jobs(wreck.ship, sea.after(years), seed);
+    }
+    vec![Box::new(move || settle(wreck, state, years))]
+}
+
+/// The ship or town `wreck` as it lies `years` after it sank.
+fn settle(wreck: &Wreck, state: State, years: f32) -> Made {
     let (hulk, seat, sea) = build(wreck.ship, state);
     let pitch = Quat::from_rotation_z((wreck.falls_m / wreck.length_m).asin() as f32);
     let (lay, down) = match seat {
@@ -189,17 +236,50 @@ fn hull_material() -> SubmergedMaterial {
     material
 }
 
-/// A wreck being built for the bed: its meshes, and its solid parts as they lie in the region.
-pub(super) type Building = Task<(Vec<Mesh>, Plates)>;
+/// A wreck being built for the bed.
+pub(super) struct Building {
+    spec: RegionSpec,
+    waiting: VecDeque<Job>,
+    running: Vec<Task<Made>>,
+    made: Made,
+}
 
-/// Starts to build `wreck` as it lies in the region of `spec`.
-fn start(wreck: &'static Wreck, state: State, spec: &RegionSpec, turn: Quat) -> Building {
-    let years = spec.snapshot.year().0 - wreck.sank().0;
-    AsyncComputeTaskPool::get().spawn(async move {
-        let settled = settle(wreck, state, years as f32);
-        let plates = settled.solid.iter().map(|t| t.map(|p| turn * p)).collect();
-        (settled.meshes, Plates::new(plates))
-    })
+/// The most of a wreck's parts begun in one frame: on the web a task holds up the page's one thread.
+const BEGUN: usize = if cfg!(target_arch = "wasm32") {
+    1
+} else {
+    usize::MAX
+};
+
+impl Building {
+    /// Starts to build `wreck` as it lies in the region of `spec`.
+    fn new(wreck: &'static Wreck, state: State, spec: RegionSpec) -> Building {
+        let years = spec.snapshot.year().0 - wreck.sank().0;
+        Building {
+            spec,
+            waiting: jobs(wreck, state, years as f32).into(),
+            running: Vec::new(),
+            made: Made::default(),
+        }
+    }
+
+    /// Takes in what is ready and begins more. True once all of it is there.
+    fn goes_on(&mut self) -> bool {
+        self.running.retain_mut(|task| {
+            let Some(more) = block_on(poll_once(task)) else {
+                return true;
+            };
+            self.made.parts.extend(more.parts);
+            self.made.solid.extend(more.solid);
+            false
+        });
+        let begun = self.waiting.len().min(BEGUN);
+        let pool = AsyncComputeTaskPool::get();
+        let next = self.waiting.drain(..begun);
+        self.running
+            .extend(next.map(|job| pool.spawn(async move { job() })));
+        self.running.is_empty()
+    }
 }
 
 /// Lays the wrecks near the nymph on the bed, and takes them up when it leaves the water.
@@ -210,7 +290,7 @@ pub(super) fn lay_wrecks(
     fly: FlyEye,
     region: Option<Res<DrawnRegion>>,
     mut material: Local<Option<Handle<SubmergedMaterial>>>,
-    mut building: Local<HashMap<Ship, (RegionSpec, Building)>>,
+    mut building: Local<HashMap<Ship, Building>>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<SubmergedMaterial>>,
     laid: Query<(Entity, &SunkenWreck)>,
@@ -236,17 +316,18 @@ pub(super) fn lay_wrecks(
             commands.entity(entity).despawn();
         }
     }
-    building.retain(|ship, (of, _)| *of == spec && near.contains_key(ship));
+    building.retain(|ship, b| b.spec == spec && near.contains_key(ship));
     for (ship, (wreck, state, at)) in near {
+        let going = building
+            .entry(ship)
+            .or_insert_with(|| Building::new(wreck, state, spec));
+        if !going.goes_on() {
+            continue;
+        }
+        let made = building.remove(&ship).map(|b| b.made).unwrap_or_default();
         let ahead = wreck.ahead();
         let turn = Quat::from_rotation_y(-ahead.y.atan2(ahead.x) as f32);
-        let (_, task) = building
-            .entry(ship)
-            .or_insert_with(|| (spec, start(wreck, state, &spec, turn)));
-        let Some((parts, plates)) = block_on(poll_once(task)) else {
-            continue;
-        };
-        building.remove(&ship);
+        let plates = Plates::new(made.solid.iter().map(|t| t.map(|p| turn * p)).collect());
         let material = material
             .get_or_insert_with(|| materials.add(hull_material()))
             .clone();
@@ -266,13 +347,20 @@ pub(super) fn lay_wrecks(
                 RenderLayers::layer(TERRAIN_LAYER),
             ))
             .with_children(|wreck| {
-                for mesh in parts {
-                    wreck.spawn((
-                        Mesh3d(meshes.add(mesh)),
-                        MeshMaterial3d(material.clone()),
-                        NotShadowCaster,
-                        RenderLayers::layer(TERRAIN_LAYER),
-                    ));
+                for part in made.parts {
+                    let mesh = meshes.add(part.mesh);
+                    for at in part.at {
+                        let mut stands = wreck.spawn((
+                            Mesh3d(mesh.clone()),
+                            MeshMaterial3d(material.clone()),
+                            at,
+                            NotShadowCaster,
+                            RenderLayers::layer(TERRAIN_LAYER),
+                        ));
+                        if let Some([from, to]) = part.seen_m {
+                            stands.insert(VisibilityRange::abrupt(from, to));
+                        }
+                    }
                 }
             });
     }

@@ -107,6 +107,8 @@ pub enum Sign {
     /// A tiny ship under an arrow that points down, for a famous wreck on the bed (Tony,
     /// 2026-12-24).
     Wreck,
+    /// A tiny statue under the same arrow, for sculpture on the bed.
+    Statue,
 }
 
 /// A building's eye this moment, or a mine's spade, in its model space.

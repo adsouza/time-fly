@@ -79,18 +79,80 @@ fn settle(shape: impl Fn(Vec3) -> f32, mut p: Vec3, cell: f32) -> Vec3 {
 /// one point in each cell the surface crosses, where its crossings average (surface nets), drawn
 /// on to the surface so that a crease keeps its edge.
 pub fn surface(shape: impl Fn(Vec3) -> f32, lo: Vec3, hi: Vec3, cell: f32) -> Carving {
-    let n = ((hi - lo) / cell).ceil().as_uvec3() + UVec3::ONE;
-    let [nx, ny, nz] = n.to_array().map(|v| v as usize);
-    let corner = |x: usize, y: usize, z: usize| lo + Vec3::new(x as f32, y as f32, z as f32) * cell;
-    let index = |x: usize, y: usize, z: usize| (y * nz + z) * nx + x;
+    let [nx, ny, nz] = corners(lo, hi, cell);
     let mut field = Vec::with_capacity(nx * ny * nz);
     for y in 0..ny {
         for z in 0..nz {
             for x in 0..nx {
-                field.push(shape(corner(x, y, z)));
+                field.push(shape(corner(lo, cell, [x, y, z])));
             }
         }
     }
+    skin(shape, lo, cell, [nx, ny, nz], &field)
+}
+
+/// How many cells wide the blocks are that [`quick_surface`] passes over, and how far off the skin
+/// the middle of one must be told to lie for that (in half diagonals), and its corners (in half
+/// sides): deep in a melted shape the distances run long.
+const BLOCK: usize = 6;
+const CLEAR: f32 = 1.35;
+const CLEAR_CORNER: f32 = 0.5;
+
+/// [`surface`], for a `shape` that gives fair distances: it asks for no point of a block of cells
+/// that is far from the skin.
+pub fn quick_surface(shape: impl Fn(Vec3) -> f32, lo: Vec3, hi: Vec3, cell: f32) -> Carving {
+    let n = corners(lo, hi, cell);
+    let [nx, ny, nz] = n;
+    let mut field = vec![0.0; nx * ny * nz];
+    let half = 0.5 * BLOCK as f32 * cell;
+    for y0 in (0..ny).step_by(BLOCK) {
+        for z0 in (0..nz).step_by(BLOCK) {
+            for x0 in (0..nx).step_by(BLOCK) {
+                let centre = corner(lo, cell, [x0, y0, z0]) + Vec3::splat(half);
+                let middle = shape(centre);
+                let clear = middle.abs() > CLEAR * 3f32.sqrt() * half
+                    && (0..8).all(|k| {
+                        let to = |bit: usize| if k & bit == 0 { -half } else { half };
+                        let there = shape(centre + Vec3::new(to(1), to(2), to(4)));
+                        there * middle.signum() > CLEAR_CORNER * half
+                    });
+                for y in y0..(y0 + BLOCK).min(ny) {
+                    for z in z0..(z0 + BLOCK).min(nz) {
+                        for x in x0..(x0 + BLOCK).min(nx) {
+                            field[(y * nz + z) * nx + x] = if clear {
+                                middle
+                            } else {
+                                shape(corner(lo, cell, [x, y, z]))
+                            };
+                        }
+                    }
+                }
+            }
+        }
+    }
+    skin(shape, lo, cell, n, &field)
+}
+
+/// How many lattice corners a box takes each way.
+fn corners(lo: Vec3, hi: Vec3, cell: f32) -> [usize; 3] {
+    let n = ((hi - lo) / cell).ceil().as_uvec3() + UVec3::ONE;
+    n.to_array().map(|v| v as usize)
+}
+
+fn corner(lo: Vec3, cell: f32, [x, y, z]: [usize; 3]) -> Vec3 {
+    lo + Vec3::new(x as f32, y as f32, z as f32) * cell
+}
+
+/// The skin where `field`, the shape's value at each corner of the lattice, crosses 0.
+fn skin(
+    shape: impl Fn(Vec3) -> f32,
+    lo: Vec3,
+    cell: f32,
+    [nx, ny, nz]: [usize; 3],
+    field: &[f32],
+) -> Carving {
+    let corner = |x: usize, y: usize, z: usize| corner(lo, cell, [x, y, z]);
+    let index = |x: usize, y: usize, z: usize| (y * nz + z) * nx + x;
     let mut out = Carving::default();
     let mut point_of = vec![usize::MAX; field.len()];
     for y in 0..ny - 1 {
@@ -178,6 +240,25 @@ mod tests {
                 .iter()
                 .all(|(&(i, j), n)| *n == 1 && edges.contains_key(&(j, i)))
         );
+    }
+
+    #[test]
+    fn the_quick_way_carves_the_same_skin() {
+        let shape = |p: Vec3| {
+            let body = egg(p, Vec3::ZERO, Vec3::new(1.0, 2.0, 0.6));
+            let arm = limb(p, Vec3::Y, Vec3::new(2.0, 2.5, 0.0), [0.3, 0.1]);
+            carve(melt(body, arm, 0.3), egg(p, Vec3::X, Vec3::splat(0.4)), 0.1)
+        };
+        let (lo, hi) = (Vec3::new(-1.5, -2.5, -1.0), Vec3::new(2.5, 3.0, 1.0));
+        let asked = std::cell::Cell::new(0);
+        let counted = |p| {
+            asked.set(asked.get() + 1);
+            shape(p)
+        };
+        let whole = surface(counted, lo, hi, 0.05);
+        let all = asked.replace(0);
+        assert_eq!(quick_surface(counted, lo, hi, 0.05), whole);
+        assert!(2 * asked.get() < all, "{} of {all}", asked.get());
     }
 
     #[test]

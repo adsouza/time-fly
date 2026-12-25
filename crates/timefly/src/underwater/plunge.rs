@@ -92,7 +92,7 @@ const WRECK_ARROW_M: [f32; 2] = [2_500.0, 1_500.0];
 const WRECK_CALLS_M: [f32; 2] = [5_000.0, 4_000.0];
 /// It is held out this far (m) before the nymph, or a rise in the bed would hide it.
 const HELD_OUT_M: f64 = 10.0;
-/// It leads to this height (m) over the bed at the wreck.
+/// It leads to this height (m) over the bed at the wreck, or halfway up the water if that is less.
 const WRECK_MIDST_M: f64 = 4.0;
 /// It goes once the wreck's side can be made out: between these shares of how far one sees.
 const WRECK_SEEN: [f32; 2] = [0.5, 0.8];
@@ -106,7 +106,8 @@ fn lead(wreck: &Wreck, middle: DVec2, eye: DVec3, sight_m: f64) -> Beckon {
         .dot(wreck.ahead())
         .clamp(-half_m, half_m);
     let at = middle + wreck.ahead() * along_m;
-    let away = DVec3::new(at.x, wreck.bed_m(along_m) + WRECK_MIDST_M, at.y) - eye;
+    let bed_m = wreck.bed_m(along_m);
+    let away = DVec3::new(at.x, bed_m + WRECK_MIDST_M.min(-0.5 * bed_m), at.y) - eye;
     let away_m = away.length();
     let sights = ((away_m - wreck.beam_m / 2.0) / sight_m) as f32;
     let calls = 1.0 - smoothstep(WRECK_CALLS_M[1], WRECK_CALLS_M[0], away_m as f32);
@@ -114,14 +115,23 @@ fn lead(wreck: &Wreck, middle: DVec2, eye: DVec3, sight_m: f64) -> Beckon {
         at: eye + away.normalize_or_zero() * away_m.min(HELD_OUT_M),
         shows: calls * smoothstep(WRECK_SEEN[0], WRECK_SEEN[1], sights),
         arrow: 1.0,
-        sign: Sign::Wreck,
+        sign: sign_of(wreck),
+    }
+}
+
+/// A ship for a wreck, a statue for sculpture.
+fn sign_of(wreck: &Wreck) -> Sign {
+    if wreck.ship.is_art() {
+        Sign::Statue
+    } else {
+        Sign::Wreck
     }
 }
 
 /// A famous wreck of the region, its middle there and the water's level (m) over it.
 type Float = (&'static Wreck, DVec2, f64);
 
-/// Floats a ship over each famous wreck of the region, for the fly to see from any height. The
+/// Floats a ship over each famous wreck of the region, and a statue over its sculptures, for the fly to see from any height. The
 /// nymph is led by it until it sees the wreck (owner's request, 2026-12-24).
 pub(super) fn show_wrecks(
     fly: FlyEye,
@@ -164,7 +174,7 @@ pub(super) fn show_wrecks(
             at: at - DVec3::Y * drop_m,
             shows: 1.0,
             arrow: 1.0 - smoothstep(WRECK_ARROW_M[1], WRECK_ARROW_M[0], t),
-            sign: Sign::Wreck,
+            sign: sign_of(wreck),
         }
     });
     signs.0 = now.collect();

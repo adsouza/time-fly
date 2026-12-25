@@ -1,5 +1,5 @@
 {
-  "comment": "Famous shipwrecks the nymph can dive to (crates/timefly_core/src/landmarks/wrecks.rs). Only wrecks within its 50 m. Years are the calendar's, negative BCE; raised is the year a wreck was lifted or the last of it dug up. Two are towns that sank (Ship::town), the ruins of landmarks in landmarks.json.",
+  "comment": "Famous shipwrecks the nymph can dive to (crates/timefly_core/src/landmarks/wrecks.rs). Only wrecks within its 50 m. Years are the calendar's, negative BCE; raised is the year a wreck was lifted or the last of it dug up. Two are towns that sank (Ship::town), the ruins of landmarks in landmarks.json. Four are sculptures put down for divers (Ship::is_art), whose first year is the one they were placed in.",
   "wrecks": [
     {
       "ship": "uluburun",
@@ -167,6 +167,18 @@
       "source": "https://en.wikipedia.org/wiki/SS_President_Coolidge (15.5242 S 167.2352 E; mined 26 October 1942; on her port side); https://pacificwrecks.com/ship/usn/president_coolidge.html (bow about 21 m down, stern about 73 m). The bow points up the drawn slope, toward the shore"
     },
     {
+      "ship": "christ-of-the-abyss",
+      "name": "Christ of the Abyss",
+      "anchor": [44.313304, 9.175263],
+      "bow_deg": 180,
+      "list_deg": 0,
+      "depth_m": 17,
+      "length_m": 3,
+      "beam_m": 2.4,
+      "stages": [{"from": 1954, "state": "whole"}],
+      "source": "https://en.wikipedia.org/wiki/Christ_of_the_Abyss (San Fruttuoso, Liguria; Guido Galletti's bronze, 2.5 m high, placed 22 August 1954 in 17 m of water; the place from Wikidata). Taken up for repair in 2003 and back on a new base on 17 July 2004, between two stops of the game. That it faces the open sea is the game's choice"
+    },
+    {
       "ship": "zenobia",
       "name": "MS Zenobia",
       "anchor": [34.8917, 33.66815],
@@ -191,6 +203,42 @@
       "beam_m": 10.4,
       "stages": [{"from": 1985, "state": "whole"}],
       "source": "https://aqaba.jo/EchoBusV3.0/SystemAssets/Wrecks%20of%20Aqaba/Booklet-Edited.pdf (29°25.852' N 34°58.375' E; 74.4 by 10.4 m; on her port side, the bow to the north, 10 to 27 m down; a mast with a crow's nest); sunk 16 November 1985 for divers. Here she lies under the buoy of the landmark aqaba-reef"
+    },
+    {
+      "ship": "musa-nizuc",
+      "name": "Museo Subacuático de Arte",
+      "anchor": [21.02889, -86.77972],
+      "bow_deg": 0,
+      "list_deg": 0,
+      "depth_m": 4,
+      "length_m": 44,
+      "beam_m": 26,
+      "stages": [{"from": 2009, "state": "whole"}],
+      "source": "https://en.wikipedia.org/wiki/Cancun_Underwater_Museum (the Punta Nizuc gallery, 21.02889 N 86.77972 W, about 4 m down; the first works set down in November 2009). Which works stand here differs from guide to guide, and their layout is the game's own"
+    },
+    {
+      "ship": "musa-manchones",
+      "name": "Museo Subacuático de Arte",
+      "anchor": [21.20167, -86.72694],
+      "bow_deg": 0,
+      "list_deg": 0,
+      "depth_m": 8,
+      "length_m": 60,
+      "beam_m": 36,
+      "stages": [{"from": 2010, "state": "whole"}],
+      "source": "https://en.wikipedia.org/wiki/Cancun_Underwater_Museum (the Manchones gallery, 21.20167 N 86.72694 W, about 8 m down; opened 27 November 2010); https://underwatersculpture.com/projects/musa-mexico/ (Jason deCaires Taylor's Silent Evolution, over 400 life-size figures). The layout is the game's own"
+    },
+    {
+      "ship": "ocean-atlas",
+      "name": "Ocean Atlas",
+      "anchor": [25.00556, -77.54944],
+      "bow_deg": 90,
+      "list_deg": 0,
+      "depth_m": 5.5,
+      "length_m": 8,
+      "beam_m": 7,
+      "stages": [{"from": 2014, "state": "whole"}],
+      "source": "https://underwatersculpture.com/projects/ocean-atlas-bahamas/ (Jason deCaires Taylor, 2014; 5 m high and 60 tonnes, off the western coast of New Providence, up to the surface at low tide); the place, 25°00'20\" N 77°32'58\" W, from https://yachtway.com/places-to-go/ocean-atlas/. The bearing is the game's choice, and half a metre of water over it"
     }
   ]
 }

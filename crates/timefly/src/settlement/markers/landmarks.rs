@@ -165,13 +165,17 @@ fn sites(age: YearsBp, wall: Option<&lines::Sections>) -> Vec<Site> {
         anchor: wreck.anchor,
         size_m: wreck.length_m,
         height_m: 0.,
-        glyph: Glyph::Ship,
+        glyph: if wreck.ship.is_art() {
+            Glyph::Statue
+        } else {
+            Glyph::Ship
+        },
     }));
-    // The few squares, spades and ships come first: a busy neighbour's star must not hide one at altitude.
+    // The few squares, spades, ships and statues come first: a busy neighbour's star must not hide one at altitude.
     let place = |glyph| match glyph {
         Glyph::Accent => 0,
         Glyph::Spade => 1,
-        Glyph::Ship => 2,
+        Glyph::Ship | Glyph::Statue => 2,
         Glyph::Plain => 3,
     };
     sites.sort_by_key(|s| (place(s.glyph), s.rank));
@@ -191,7 +195,7 @@ pub(super) fn regional(grid: &RegionGrid, wall: Option<&lines::Sections>) -> Vec
     let basis = grid.spec.frame().basis();
     sites(grid.spec.snapshot, wall)
         .iter()
-        .filter(|site| !matches!(site.glyph, Glyph::Spade | Glyph::Ship))
+        .filter(|site| !matches!(site.glyph, Glyph::Spade | Glyph::Ship | Glyph::Statue))
         .filter_map(|site| {
             let (x, z) = basis.dir_to_local(site.direction())?;
             (x.abs().max(z.abs()) <= REGION_SIZE_M * 0.5).then(|| MarkerDot {
@@ -345,6 +349,11 @@ mod tests {
             all.iter().filter(|s| s.glyph == Glyph::Ship).count()
         };
         assert_eq!([-3499, 1655, 1900, 2026].map(ships), [0, 7, 9, 11]);
+        let statues = |year| {
+            let all = sites(YearsBp::of_year(year), None);
+            all.iter().filter(|s| s.glyph == Glyph::Statue).count()
+        };
+        assert_eq!([1929, 1974, 1991, 2026].map(statues), [0, 1, 1, 4]);
         let wreck = &wrecks::shipped()[9];
         let field = |size| Field::dry(2, size, vec![-30.; 4], vec![[0; 4]; 4]);
         let grid = RegionGrid {
