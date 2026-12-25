@@ -7,6 +7,7 @@ export function finishEngineStartup() {
     // Close the WASM timer at Rust entry, then keep the message through a paint.
     advanceStartup(undefined, "Starting the game engine…");
     installPbrCompatibility();
+    installUnwaitedBuffers();
     installAudioUnlock();
     installAudioQueue();
     return waitForStartupPaint();
@@ -199,6 +200,44 @@ function installPbrCompatibility() {
         return create.call(this, descriptor);
     };
     pbrCompatibilityInstalled = true;
+}
+
+// A buffer made with its first contents (`mappedAtCreation`) lends the page its memory. Safari
+// keeps that memory in its graphics process and the page waits for the answer, behind whatever
+// that process is at: for seconds a time while it prepares shaders. So there the page lends
+// memory of its own, and sends the contents along when the buffer is unmapped.
+const USAGE_MAP = 0x1 | 0x2; // GPUBufferUsage.MAP_READ, MAP_WRITE
+const USAGE_COPY_DST = 0x8;
+
+let unwaitedBuffersInstalled = false;
+
+export function installUnwaitedBuffers(scope = globalThis) {
+    const prototype = scope.GPUDevice?.prototype;
+    if (unwaitedBuffersInstalled || !prototype?.createBuffer ||
+        !scope.navigator?.vendor?.startsWith("Apple")) return;
+    unwaitedBuffersInstalled = true;
+
+    const create = prototype.createBuffer;
+    prototype.createBuffer = function (descriptor) {
+        if (!descriptor?.mappedAtCreation || descriptor.usage & USAGE_MAP) {
+            return create.call(this, descriptor);
+        }
+        const { queue } = this;
+        const usage = descriptor.usage | USAGE_COPY_DST;
+        const buffer = create.call(this, { ...descriptor, usage, mappedAtCreation: false });
+        const lent = [];
+        buffer.getMappedRange = (offset = 0, size = descriptor.size - offset) => {
+            const memory = new ArrayBuffer(size);
+            lent.push([offset, memory]);
+            return memory;
+        };
+        buffer.unmap = () => {
+            delete buffer.getMappedRange;
+            delete buffer.unmap;
+            for (const [offset, memory] of lent) queue.writeBuffer(buffer, offset, memory);
+        };
+        return buffer;
+    };
 }
 
 export function waitForStartupPaint() {
