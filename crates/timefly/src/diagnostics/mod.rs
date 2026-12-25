@@ -735,7 +735,14 @@ impl Plugin for DiagnosticsPlugin {
             app.insert_resource(RenderErrorHandler(session::web::report_render_error))
                 .add_systems(Startup, session::web::record_adapter_limits);
             session::web::install_webgpu_capture(self.shared.clone());
-            app.add_systems(Update, session::web::save_log_periodically);
+            session::web::install_lost_context_notice(self.shared.clone());
+            app.add_systems(
+                Update,
+                (
+                    session::web::save_log_periodically,
+                    session::web::exit_when_stopped,
+                ),
+            );
         }
     }
 }

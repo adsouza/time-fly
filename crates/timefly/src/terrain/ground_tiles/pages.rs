@@ -45,7 +45,7 @@ pub(super) struct Job {
 }
 
 impl Job {
-    fn new(tile: Tile, page: usize, samples: u16) -> Job {
+    pub fn new(tile: Tile, page: usize, samples: u16) -> Job {
         Job {
             origin: (tile.at * OWN - BORDER).to_array(),
             level: tile.level,

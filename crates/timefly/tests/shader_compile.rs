@@ -303,6 +303,24 @@ fn defs_on(backend: Backend, mut defs: Vec<ShaderDefVal>) -> Vec<ShaderDefVal> {
     defs
 }
 
+/// Whether `function` picks between vectors of bools with one `select`: naga writes a `mix` that
+/// GLSL ES 3.00 doesn't have, and only the browser says so.
+fn selects_bool_vectors(
+    module: &naga::Module,
+    function: &naga::Function,
+    info: &naga::valid::FunctionInfo,
+) -> bool {
+    function.expressions.iter().any(|(_, expression)| {
+        let naga::Expression::Select { accept, .. } = *expression else {
+            return false;
+        };
+        matches!(
+            info[accept].ty.inner_with(&module.types),
+            naga::TypeInner::Vector { scalar, .. } if scalar.kind == naga::ScalarKind::Bool
+        )
+    })
+}
+
 /// Writes each entry point of a composed shader as wgpu does for WebGL2, which refuses what GLSL
 /// ES 3.00 doesn't have, and counts the textures it reads: WebGL2 promises 16.
 fn check_glsl(wgsl: &str) -> Result<(), String> {
@@ -314,6 +332,12 @@ fn check_glsl(wgsl: &str) -> Result<(), String> {
     )
     .validate(&module)
     .map_err(|e| e.emit_to_string(wgsl))?;
+    for (handle, function) in module.functions.iter() {
+        if selects_bool_vectors(&module, function, &info[handle]) {
+            let name = function.name.as_deref().unwrap_or("a function");
+            return Err(format!("{name}: a `select` between vectors of bools"));
+        }
+    }
     let options = glsl::Options {
         version: glsl::Version::Embedded {
             version: 300,
@@ -322,7 +346,13 @@ fn check_glsl(wgsl: &str) -> Result<(), String> {
         writer_flags: glsl::WriterFlags::ADJUST_COORDINATE_SPACE,
         ..Default::default()
     };
-    for entry in &module.entry_points {
+    for (i, entry) in module.entry_points.iter().enumerate() {
+        if selects_bool_vectors(&module, &entry.function, info.get_entry_point(i)) {
+            return Err(format!(
+                "{}: a `select` between vectors of bools",
+                entry.name
+            ));
+        }
         let pipeline = glsl::PipelineOptions {
             shader_stage: entry.stage,
             entry_point: entry.name.clone(),
@@ -454,6 +484,23 @@ fn every_wesl_shader_compiles_for_webgl() {
     assert!(failures.is_empty(), "{}", failures.join("\n\n"));
     assert!(refused.is_empty(), "{}", refused.join("\n\n"));
     assert!(compiled >= 20, "{compiled} compilations");
+}
+
+/// What naga writes and a browser then refuses: the `select` the ground's noise had (2026-12-25).
+#[test]
+fn a_select_between_vectors_of_bools_fails_the_webgl_check() {
+    let pick = |ty: &str| {
+        format!(
+            "@fragment fn f(@location(0) v: vec4<f32>) -> @location(0) vec4<f32> {{
+                let a = v > vec4(0.0);
+                let picked = select({ty}(v), {ty}(v.wzyx), a);
+                return vec4<f32>(picked);
+            }}"
+        )
+    };
+    assert_eq!(check_glsl(&pick("vec4<f32>")), Ok(()));
+    let refused = check_glsl(&pick("vec4<bool>")).unwrap_err();
+    assert!(refused.contains("vectors of bools"), "{refused}");
 }
 
 /// The check is not vacuous: a parameter named with a WGSL reserved word (`patch`), a type

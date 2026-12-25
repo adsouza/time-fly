@@ -30,6 +30,11 @@
 //!   frame before. Then the camera stops and the shadows go off, and [`RETIRE_FRAMES`] later the
 //!   entities are despawned and every handle dropped: no asset outlives it. Bevy keeps the
 //!   compiled pipelines, so the first region finds them ready.
+//! - **The ground's tiles.** Their pass has no camera, so it gets the stand-in's paint
+//!   ([`GroundWarmUp`]) and draws one texel with it. Its shader is the longest of all: on a phone
+//!   it held the first region frame until the browser took the page's graphics away. It is drawn
+//!   in the shadow phase, so the globe shows seconds sooner there, [`GROUND_LINE_FRAMES`] after
+//!   the line that explains the wait.
 //! - **The cloud.** The transition cloud (`crate::cloud`) draws in the region camera too, at
 //!   density 0 here (it outputs nothing), so a snapshot change never waits on its pipeline
 //!   while the views must be covered.
@@ -89,9 +94,9 @@ use crate::scene::GlobeRenderStatus;
 use crate::scene::ScatterRange;
 use crate::scene::region_look;
 use crate::sky::{SkyMaterial, distance_fog, sky_params};
-use crate::terrain::ground_tiles::SavedImages;
+use crate::terrain::ground_tiles::{GroundWarmUp, SavedImages};
 use crate::terrain::material::{
-    TerrainMaterial, TerrainParams, palette_image, patch_instances, terrain_material,
+    GroundPaint, TerrainMaterial, TerrainParams, palette_image, patch_instances, terrain_material,
 };
 use crate::terrain::view::{REGION_SKY, region_camera_parts, region_sun, region_sun_parts};
 use crate::terrain::{
@@ -129,6 +134,9 @@ pub const WARMUP_TARGET_FORMAT: TextureFormat = TextureFormat::Rgba8UnormSrgb;
 /// never finishes compiling must not keep the stand-in forever).
 pub const SHADOW_MIN_FRAMES: u32 = 6;
 pub const SHADOW_MAX_FRAMES: u32 = 600;
+/// Frames of the shadow phase before the ground's shader is drawn, fewer than
+/// [`SHADOW_MIN_FRAMES`].
+pub const GROUND_LINE_FRAMES: u32 = 3;
 /// Frames without a pending pipeline that end the shadow phase.
 pub const CLEAN_FRAMES: u32 = 3;
 /// Frames between switching the warm-up's camera and shadows off and despawning it.
@@ -212,6 +220,9 @@ pub struct RegionWarmup {
     pub camera: Entity,
     pub sun: Entity,
     pub phase: WarmupPhase,
+    /// The stand-in's paint, until the shadow phase draws the ground with it ([`GroundWarmUp`]).
+    /// None where nothing is drawn.
+    ground: Option<GroundPaint>,
 }
 
 /// Set once the warm-up has run.
@@ -280,6 +291,7 @@ fn region_warmup(
     probe: Option<Res<RenderProbe>>,
     adapter: Option<Res<RenderAdapterInfo>>,
     warmup: Option<ResMut<RegionWarmup>>,
+    mut ground: Option<ResMut<GroundWarmUp>>,
     mut done: ResMut<WarmupDone>,
     mut assets: WarmupAssets,
     mut cameras: Query<&mut Camera>,
@@ -316,6 +328,16 @@ fn region_warmup(
                 }
                 info!(phase = ?next, "region pipeline warm-up phase");
             }
+            if let WarmupPhase::Shadows { frames } = next {
+                if let Some(paint) = warmup.ground.take() {
+                    commands.insert_resource(GroundWarmUp { paint, due: false });
+                }
+                if let Some(ground) = &mut ground
+                    && frames >= GROUND_LINE_FRAMES
+                {
+                    ground.due = true;
+                }
+            }
             warmup.phase = next;
         }
         WarmupAction::Despawn => {
@@ -325,6 +347,7 @@ fn region_warmup(
                 }
             }
             commands.remove_resource::<RegionWarmup>();
+            commands.remove_resource::<GroundWarmUp>();
             done.0 = true;
             info!(globe = ?*status, "region pipeline warm-up finished");
         }
@@ -605,6 +628,7 @@ fn spawn_warmup(
         camera,
         sun,
         phase: WarmupPhase::MainPass,
+        ground: drawn_at_once.then_some(paint),
     }
 }
 
@@ -758,16 +782,18 @@ mod tests {
             }
             *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
             app.update();
+            let ground = app.world().resource::<RegionWarmup>().ground.is_some();
             let meshes = app.world().resource::<Assets<Mesh>>();
             let counts = meshes.iter().map(|(_, mesh)| {
                 assert!(mesh.count_vertices() > 0);
                 mesh.indices().map_or(mesh.count_vertices(), Indices::len)
             });
-            counts.collect::<Vec<_>>()
+            (counts.collect::<Vec<_>>(), ground)
         };
-        let drawn = triangles(None);
+        let (drawn, ground) = triangles(None);
         assert!(drawn.len() == 9 && !drawn.contains(&0), "{drawn:?}");
-        assert_eq!(triangles(Some(chrome)), [0; 9]);
+        assert!(ground, "the ground's tiles are drawn too");
+        assert_eq!(triangles(Some(chrome)), (vec![0; 9], false));
     }
 
     /// Review Focus 5's rule for the warm-up: it leaves no entity and no asset behind.
@@ -839,8 +865,12 @@ mod tests {
             parts(&app),
             (WarmupPhase::Shadows { frames: 0 }, true, true)
         );
-        for _ in 0..SHADOW_MIN_FRAMES + 1 {
+        // The ground's shader waits until its line has been on the screen.
+        let due = |app: &App| app.world().resource::<GroundWarmUp>().due;
+        assert!(!due(&app));
+        for frame in 1..=SHADOW_MIN_FRAMES + 1 {
             app.update();
+            assert_eq!(due(&app), frame >= GROUND_LINE_FRAMES);
         }
         // Then the camera stops and the shadows go off, the entities still there.
         assert_eq!(
@@ -853,6 +883,7 @@ mod tests {
             app.update();
         }
         assert!(app.world().get_resource::<RegionWarmup>().is_none());
+        assert!(!app.world().contains_resource::<GroundWarmUp>());
         for e in entities {
             assert!(app.world().get_entity(e).is_err());
         }

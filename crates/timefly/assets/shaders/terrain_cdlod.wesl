@@ -669,14 +669,12 @@ fn blend_fields(
             hi = field_height_at(inner, params.inner, inner_uv);
         }
     }
-    if s <= 0.0 {
-        return crater_height(params, xz, hi, pads);
+    if s > 0.0 {
+        let ha = field_height_at(apron, params.apron, apron_uv);
+        hi = select(hi + (ha - hi) * s, ha, s >= 1.0);
     }
-    let ha = field_height_at(apron, params.apron, apron_uv);
-    if s >= 1.0 {
-        return crater_height(params, xz, ha, pads);
-    }
-    return crater_height(params, xz, hi + (ha - hi) * s, pads);
+    // One call: it is long, and drivers write it out at each.
+    return crater_height(params, xz, hi, pads);
 }
 
 // `blended_height_m`: the inner field, the apron, and the blend between them, at region-local
@@ -704,6 +702,26 @@ fn lit_height(
         inner, apron, params, xz, field_uv(params.inner, xz), field_uv(params.apron, xz), 0.0,
         false,
     );
+}
+
+const SIDES = array<vec2<f32>, 4>(
+    vec2<f32>(-1.0, 0.0), vec2<f32>(1.0, 0.0), vec2<f32>(0.0, -1.0), vec2<f32>(0.0, 1.0),
+);
+
+// `lit_height` `e` metres west, east, north and south of xz. One call in a loop: it is long, and
+// drivers write it out at each.
+fn lit_heights_beside(
+    inner: texture_2d<f32>,
+    apron: texture_2d<f32>,
+    params: TerrainParams,
+    xz: vec2<f32>,
+    e: f32,
+) -> vec4<f32> {
+    var heights = vec4<f32>(0.0);
+    for (var i = 0u; i < 4u; i++) {
+        heights[i] = lit_height(inner, apron, params, xz + e * SIDES[i]);
+    }
+    return heights;
 }
 
 // A morphed vertex's region-local xz from its whole cells and its slide (`Morphed`), counted
@@ -1186,12 +1204,8 @@ fn terrain_gradient(
     xz: vec2<f32>,
 ) -> vec2<f32> {
     let e = params.inner.y;
-    let west = lit_height(inner, apron, params, xz - vec2<f32>(e, 0.0));
-    let east = lit_height(inner, apron, params, xz + vec2<f32>(e, 0.0));
-    let north = lit_height(inner, apron, params, xz - vec2<f32>(0.0, e));
-    let south = lit_height(inner, apron, params, xz + vec2<f32>(0.0, e));
-    let e2 = 2.0 * e;
-    return vec2<f32>((east - west) / e2, (south - north) / e2);
+    let sides = lit_heights_beside(inner, apron, params, xz, e);
+    return (sides.yw - sides.xz) / (2.0 * e);
 }
 
 // `WaterSample` in timefly_core::terrain: the water at a point, as drawn.
@@ -1466,7 +1480,12 @@ fn terrain_normal(
     params: TerrainParams,
     xz: vec2<f32>,
 ) -> vec3<f32> {
-    var e = texel_step(params, xz);
+    let e = normal_step(params, xz);
+    return normal_between(params, xz, lit_heights_beside(inner, apron, params, xz, e), e);
+}
+
+// How far to each side of xz `terrain_normal` reads the ground.
+fn normal_step(params: TerrainParams, xz: vec2<f32>) -> f32 {
     let span = volcanic_range(xz);
     for (var i = span.x; i < span.z; i += 2u) {
         let shape = ground_feature(i + 1u);
@@ -1476,20 +1495,20 @@ fn terrain_normal(
         let vent = ground_feature(i);
         let offset = abs(xz - vent.xy);
         if max(offset.x, offset.y) <= crater_reach(vent, shape) {
-            e = 8.0;
-            break;
+            return 8.0;
         }
     }
-    let west = lit_height(inner, apron, params, xz - vec2<f32>(e, 0.0));
-    let east = lit_height(inner, apron, params, xz + vec2<f32>(e, 0.0));
-    let north = lit_height(inner, apron, params, xz - vec2<f32>(0.0, e));
-    let south = lit_height(inner, apron, params, xz + vec2<f32>(0.0, e));
+    return texel_step(params, xz);
+}
+
+// `terrain_normal` from the heights `e` metres to its sides (`lit_heights_beside`).
+fn normal_between(params: TerrainParams, xz: vec2<f32>, sides: vec4<f32>, e: f32) -> vec3<f32> {
     let d = xz - to_local(params, params.camera.xz);
     let r = params.lattice.z;
     return normalize(vec3<f32>(
-        west - east + 2.0 * e * d.x / r,
+        sides.x - sides.y + 2.0 * e * d.x / r,
         2.0 * e,
-        north - south + 2.0 * e * d.y / r,
+        sides.z - sides.w + 2.0 * e * d.y / r,
     ));
 }
 

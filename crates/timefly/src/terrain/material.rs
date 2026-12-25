@@ -2036,7 +2036,7 @@ mod tests {
         let (open, close) = block_after(adjusted, stony_gate + "if d.sea < 1.0 ".len());
         let stony = &adjusted[open..close];
         assert!(stony.contains("d.gravel = smoothstep"));
-        assert!(stony.contains("d.mottle = weighted_planet_noise("));
+        assert!(stony.contains("d.mottle = plain.z + plain.w;"));
         assert!(paint.contains("let sea = desert.sea;"));
         assert!(paint.contains("let plain = desert_ground * (1.0 - sea);"));
     }
@@ -2060,8 +2060,7 @@ mod tests {
             "let sharp_w",
             "let main_w",
             "let small_w",
-            "dune_warp(p)",
-            "dune_small_warp(p)",
+            "dune_warp(p ",
             "dune_profile(u)",
             "let sinc",
         ] {

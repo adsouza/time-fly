@@ -364,15 +364,22 @@ mod tests {
         has(format!(
             "const WOOD_EDGE_SCALE_M: f32 = {WOOD_EDGE_SCALE_M:.1};"
         ));
+        // The three brushes, read together: their scales, and their seeds in the same order.
+        has(
+            "vec4<f32>(BLOCK_WARP_SCALE_M, BLOCK_WARP_SCALE_M, WOOD_EDGE_SCALE_M, 1.0),\n        \
+             vec4<u32>("
+                .into(),
+        );
+        has(format!(
+            "vec4<u32>({:#x}u, {:#x}u, {:#x}u, 0u)",
+            SEED_WARP[0], SEED_WARP[1], SEED_WOOD_EDGE
+        ));
         for (seed, what) in [
-            (SEED_WARP[0], "BLOCK_WARP_SCALE_M"),
-            (SEED_WARP[1], "BLOCK_WARP_SCALE_M"),
             (SEED_ANGLE, "unit_hash(block"),
             (SEED_SIZE, "unit_hash(block"),
             (SEED_WIDTH, "unit_hash(block"),
             (SEED_FARMED, "unit_hash(keyed"),
             (SEED_GROUP, "unit_hash(group"),
-            (SEED_WOOD_EDGE, "WOOD_EDGE_SCALE_M"),
         ] {
             has(format!("{what}, {seed:#x}u)"));
         }

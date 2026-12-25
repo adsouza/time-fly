@@ -37,13 +37,12 @@
 //   main streets between quarters, fading to their mean colour from afar.
 
 import package::terrain_cdlod::{
-    BANK_SLOPE, TAP_RIBBON_NONE_M, TerrainLook, TerrainParams, across_span_m, bank_rise,
-    beside_gorge_water, blended_height,
-    cell_octave_noise, detail_coarse_weight, detail_relief_gradient, field_water, ground_feature,
-    last_feature, lit_height,
-    origin_local, strata_datum, strata_rock, strata_terrace, strata_wander, strata_wander_gradient,
-    strata_weight, strata_zone, surveyed_land_at, surveyed_roof_cell, surveyed_shares,
-    surveyed_streets, terrain_normal, to_local, vertex_ecology,
+    BANK_SLOPE, FieldWater, SIDES, TAP_RIBBON_NONE_M, TerrainLook, TerrainParams, across_span_m,
+    bank_rise, beside_gorge_water, blend_fields, cell_octave_noise, detail_coarse_weight,
+    detail_relief_gradient, field_uv, field_water, ground_feature, last_feature, normal_between,
+    normal_step, origin_local, strata_datum, strata_rock, strata_terrace, strata_wander,
+    strata_wander_gradient, strata_weight, strata_zone, surveyed_land_at, surveyed_roof_cell,
+    surveyed_shares, surveyed_streets, to_local, vertex_ecology,
 };
 import package::terrain_table::{patch_cell, terrain_params, terrain_patch};
 @if(TABLE_TEXTURES)
@@ -633,33 +632,36 @@ fn texel_surface(code: vec4<f32>) -> Surface {
     return mix_surface(dominant, palette_surface(code, min(classes >> 4u, 11u), era), f32(fraction) / 62.0);
 }
 
-// The surface of one field at xz: its four surrounding texels' colours, blended bilinearly in
-// colour space (class blending happens between colours, never between class indices).
-fn field_surface(tex: texture_2d<f32>, field: vec4<f32>, xz: vec2<f32>) -> Surface {
-    let last = field.z - 1.0;
-    let uv = clamp((xz + vec2<f32>(field.x * 0.5)) / field.y, vec2<f32>(0.0), vec2<f32>(last));
-    let c0 = min(floor(uv), vec2<f32>(last - 1.0));
-    let f = uv - c0;
-    let i = vec2<i32>(c0);
-    let s00 = texel_surface(textureLoad(tex, i, 0));
-    let s10 = texel_surface(textureLoad(tex, i + vec2<i32>(1, 0), 0));
-    let s01 = texel_surface(textureLoad(tex, i + vec2<i32>(0, 1), 0));
-    let s11 = texel_surface(textureLoad(tex, i + vec2<i32>(1, 1), 0));
-    return mix_surface(mix_surface(s00, s10, f.x), mix_surface(s01, s11, f.x), f.y);
-}
-
-// The surface at xz, blended between the fields exactly as blended_height blends heights.
+// The surface at xz: the four texels round it in each field, their colours blended bilinearly
+// (class blending happens between colours, never between class indices) and between the fields
+// exactly as blended_height blends heights. One call in a loop: it is long, and drivers write it
+// out at each.
 fn surface_at(params: TerrainParams, xz: vec2<f32>) -> Surface {
-    let a = max(abs(xz.x), abs(xz.y));
-    let s = smoothstep(params.inner.w, params.apron.w, a);
-    if s <= 0.0 {
-        return field_surface(inner_surface, params.inner, xz);
+    let outer = smoothstep(params.inner.w, params.apron.w, max(abs(xz.x), abs(xz.y)));
+    var out: Surface;
+    var whole = 0.0;
+    for (var i = 0u; i < 8u; i++) {
+        let apron = i >= 4u;
+        let field = select(params.inner, params.apron, apron);
+        let last = field.z - 1.0;
+        let uv = clamp((xz + vec2<f32>(field.x * 0.5)) / field.y, vec2<f32>(0.0), vec2<f32>(last));
+        let first = min(floor(uv), vec2<f32>(last - 1.0));
+        let corner = vec2<u32>(i & 1u, (i >> 1u) & 1u);
+        let near = select(1.0 - (uv - first), uv - first, corner == vec2<u32>(1u));
+        let share = near.x * near.y * select(1.0 - outer, outer, apron);
+        if share > 0.0 {
+            let at = vec2<i32>(first) + vec2<i32>(corner);
+            var code: vec4<f32>;
+            if apron {
+                code = textureLoad(apron_surface, at, 0);
+            } else {
+                code = textureLoad(inner_surface, at, 0);
+            }
+            whole += share;
+            out = mix_surface(out, texel_surface(code), share / whole);
+        }
     }
-    let outer = field_surface(apron_surface, params.apron, xz);
-    if s >= 1.0 {
-        return outer;
-    }
-    return mix_surface(field_surface(inner_surface, params.inner, xz), outer, s);
+    return out;
 }
 
 // One ecology texel's tints: the riparian weight (byte 0) and the mangrove share (byte 1's high
@@ -774,18 +776,77 @@ fn shore_weight(params: TerrainParams, xz: vec2<f32>) -> f32 {
     );
 }
 
-// How much of the fields stays at xz on the sea's shore (`parcels::sea_margin`): a smoothstep
-// over FIELD_SEA_CLEARANCE_M of the lowest blended ground at xz and FIELD_SEA_PROBE_M east,
-// west, north and south of it. The landmark pads are left out (`lit_height`): they stand on dry
-// ground, never on the shore, and the five taps then skip their records.
-fn field_sea_margin(params: TerrainParams, xz: vec2<f32>) -> f32 {
-    let r = FIELD_SEA_PROBE_M;
-    var low = lit_height(inner_height, apron_height, params, xz);
-    low = min(low, lit_height(inner_height, apron_height, params, xz + vec2<f32>(r, 0.0)));
-    low = min(low, lit_height(inner_height, apron_height, params, xz - vec2<f32>(r, 0.0)));
-    low = min(low, lit_height(inner_height, apron_height, params, xz + vec2<f32>(0.0, r)));
-    low = min(low, lit_height(inner_height, apron_height, params, xz - vec2<f32>(0.0, r)));
-    return smoothstep(FIELD_SEA_CLEARANCE_M.x, FIELD_SEA_CLEARANCE_M.y, low);
+// The ground at xz as a tile draws it, before its detail relief.
+struct GroundHeights {
+    // `blended_height`.
+    height: f32,
+    // `terrain_normal`.
+    normal: vec3<f32>,
+    // `shore_weight`.
+    shore: f32,
+    // How much of the fields stays on the sea's shore (`parcels::sea_margin`), from 1 off it: a
+    // smoothstep over FIELD_SEA_CLEARANCE_M of the lowest `lit_height` at xz and
+    // FIELD_SEA_PROBE_M west, east, north and south of it. The landmark pads are left out: they
+    // stand on dry ground, never on the shore.
+    sea_margin: f32,
+}
+
+// All of them in one loop, the ground itself first, then the four sides the normal is taken from,
+// then the shore's five: reading the ground is long, and drivers write it out at each call.
+fn ground_heights(params: TerrainParams, xz: vec2<f32>) -> GroundHeights {
+    let e = normal_step(params, xz);
+    var out: GroundHeights;
+    out.shore = shore_weight(params, xz);
+    out.sea_margin = 1.0;
+    var sides = vec4<f32>(0.0);
+    var low = 1.0e9;
+    for (var i = 0u; i < 10u; i++) {
+        if i == 5u && (out.shore <= 0.0 || out.height >= FIELD_SEA_CHECK_M) {
+            break;
+        }
+        var at = xz;
+        if i > 0u && i < 5u {
+            at += e * SIDES[i - 1u];
+        } else if i > 5u {
+            at += FIELD_SEA_PROBE_M * SIDES[i - 6u];
+        }
+        // `blended_height` with the rivers' banks and the pads, `lit_height` without.
+        let h = blend_fields(
+            inner_height, apron_height, params, at, field_uv(params.inner, at), field_uv(params.apron, at),
+            select(0.0, params.lattice.x, i == 0u), i == 0u,
+        );
+        if i == 0u {
+            out.height = h;
+        } else if i < 5u {
+            sides[i - 1u] = h;
+        } else {
+            low = min(low, h);
+        }
+    }
+    out.normal = normal_between(params, xz, sides, e);
+    if low < 1.0e9 {
+        let margin = smoothstep(FIELD_SEA_CLEARANCE_M.x, FIELD_SEA_CLEARANCE_M.y, low);
+        out.sea_margin = mix(1.0, margin, smoothstep(0.0, 0.35, out.shore));
+    }
+    return out;
+}
+
+// The inner field's water at xz, read once for everything the ground shows of its rivers
+// (`field_water` is long, and drivers write it out at each call), and the inner field's share
+// there: none beyond the apron blend, nor while `inner_water` is the stand-in.
+struct RiverNear {
+    water: FieldWater,
+    inner: f32,
+}
+
+fn river_near(params: TerrainParams, xz: vec2<f32>) -> RiverNear {
+    var out: RiverNear;
+    let inner = 1.0 - smoothstep(params.inner.w, params.apron.w, max(abs(xz.x), abs(xz.y)));
+    if inner > 0.0 && textureDimensions(inner_water).x == u32(params.inner.z) {
+        out.water = field_water(inner_water, params.inner, xz);
+        out.inner = inner;
+    }
+    return out;
 }
 
 // How wet the bank is at xz (0..1): 1 at a river's water's edge (and under its water), falling
@@ -793,13 +854,12 @@ fn field_sea_margin(params: TerrainParams, xz: vec2<f32>) -> f32 {
 // it (half-width less |offset|, both interpolated, so the edge is the drawn water's own),
 // faded out over the apron blend. None over standing water or where no river is near (a dry tap
 // beside a river reads -TAP_RIBBON_NONE_M), and none while `inner_water` is the stand-in.
-fn wet_bank_at(params: TerrainParams, xz: vec2<f32>) -> f32 {
-    let a = max(abs(xz.x), abs(xz.y));
-    let inner = 1.0 - smoothstep(params.inner.w, params.apron.w, a);
-    if inner <= 0.0 || textureDimensions(inner_water).x != u32(params.inner.z) {
+fn wet_bank_at(near: RiverNear) -> f32 {
+    if near.inner <= 0.0 {
         return 0.0;
     }
-    let water = field_water(inner_water, params.inner, xz);
+    let inner = near.inner;
+    let water = near.water;
     let w = water.a;
     if water.river <= 0.0 || (water.standing > 0.0 && w.z > max(water.max_river_half, 0.0) + 50.0) {
         return 0.0;
@@ -823,13 +883,12 @@ fn wet_bank_at(params: TerrainParams, xz: vec2<f32>) -> f32 {
 // FIELD_BANK_BUFFER_M past its outer edge, all beyond, cut over the pixel. No gallery and room
 // for crops (0, 1) over standing water, where no river is near, and beyond the inner field
 // (both faded out over the apron blend).
-fn river_bank_at(params: TerrainParams, xz: vec2<f32>, footprint: f32) -> vec2<f32> {
-    let a = max(abs(xz.x), abs(xz.y));
-    let inner = 1.0 - smoothstep(params.inner.w, params.apron.w, a);
-    if inner <= 0.0 || textureDimensions(inner_water).x != u32(params.inner.z) {
+fn river_bank_at(near: RiverNear, footprint: f32) -> vec2<f32> {
+    if near.inner <= 0.0 {
         return vec2<f32>(0.0, 1.0);
     }
-    let w = field_water(inner_water, params.inner, xz).a;
+    let inner = near.inner;
+    let w = near.water.a;
     let ribbon = w.z - abs(w.w);
     if ribbon >= WET_BANK_STANDING.x * TAP_RIBBON_NONE_M {
         return vec2<f32>(0.0, 1.0);
@@ -865,14 +924,13 @@ const BANK_GRAVEL: vec3<f32> = vec3<f32>(0.25, 0.232, 0.20);
 const BANK_SHADING: f32 = 0.5;
 const BANK_BRISK_MPS = vec2<f32>(0.35, 1.2);
 
-fn bank_face_at(params: TerrainParams, xz: vec2<f32>, footprint: f32, ragged: f32) -> BankFace {
+fn bank_face_at(near: RiverNear, footprint: f32, ragged: f32) -> BankFace {
     var out = BankFace(0.0, vec3<f32>(0.0), 0.0, vec2<f32>(0.0));
-    let a = max(abs(xz.x), abs(xz.y));
-    let inner = 1.0 - smoothstep(params.inner.w, params.apron.w, a);
-    if inner <= 0.0 || textureDimensions(inner_water).x != u32(params.inner.z) {
+    if near.inner <= 0.0 {
         return out;
     }
-    let water = field_water(inner_water, params.inner, xz);
+    let inner = near.inner;
+    let water = near.water;
     let half_width = water.a.z;
     if water.river <= 0.0 || half_width <= 0.0
         || half_width > max(water.max_river_half, 0.0) + 50.0 {
@@ -908,19 +966,12 @@ fn bank_face_at(params: TerrainParams, xz: vec2<f32>, footprint: f32, ragged: f3
 // dashes), darkening the albedo by up to STREAM_LINE_DARKEN. Under a wider river the water
 // covers it. None on canals, standing water or beyond the inner field (as `wet_bank_at`).
 const STREAM_LINE_DARKEN: f32 = 0.7;
-fn stream_line_at(
-    params: TerrainParams,
-    xz: vec2<f32>,
-    pixel_dx: vec2<f32>,
-    pixel_dy: vec2<f32>,
-    footprint: f32,
-) -> f32 {
-    let a = max(abs(xz.x), abs(xz.y));
-    let inner = 1.0 - smoothstep(params.inner.w, params.apron.w, a);
-    if inner <= 0.0 || textureDimensions(inner_water).x != u32(params.inner.z) {
+fn stream_line_at(near: RiverNear, pixel_dx: vec2<f32>, pixel_dy: vec2<f32>, footprint: f32) -> f32 {
+    if near.inner <= 0.0 {
         return 0.0;
     }
-    let water = field_water(inner_water, params.inner, xz);
+    let inner = near.inner;
+    let water = near.water;
     let half_width = water.a.z;
     if water.river <= 0.0
         || half_width <= 0.0
@@ -1062,48 +1113,27 @@ struct ForestAt {
     cover: vec2<f32>,
 }
 
-fn forest_texel(params: TerrainParams, ij: vec2<i32>, outer: bool) -> ForestAt {
-    let b = forest_bytes(params, ij, outer);
-    var f: ForestAt;
-    f.kind = forest_kind(b.x);
-    f.cover = forest_cover(b.y);
-    return f;
-}
-
-fn mix_forest(a: ForestAt, b: ForestAt, t: f32) -> ForestAt {
-    var f: ForestAt;
-    f.kind = mix(a.kind, b.kind, t);
-    f.cover = mix(a.cover, b.cover, t);
-    return f;
-}
-
-// The forest map of one field at xz, bilinear over its four surrounding texels like
-// field_landuse.
-fn field_forest(params: TerrainParams, field: vec4<f32>, outer: bool, xz: vec2<f32>) -> ForestAt {
-    let last = field.z - 1.0;
-    let uv = clamp((xz + vec2<f32>(field.x * 0.5)) / field.y, vec2<f32>(0.0), vec2<f32>(last));
-    let c0 = min(floor(uv), vec2<f32>(last - 1.0));
-    let f = uv - c0;
-    let i = vec2<i32>(c0);
-    let a = forest_texel(params, i, outer);
-    let b = forest_texel(params, i + vec2<i32>(1, 0), outer);
-    let c = forest_texel(params, i + vec2<i32>(0, 1), outer);
-    let d = forest_texel(params, i + vec2<i32>(1, 1), outer);
-    return mix_forest(mix_forest(a, b, f.x), mix_forest(c, d, f.x), f.y);
-}
-
-// The forest map at xz, blended between the fields as landuse_at blends.
+// The forest map at xz: bilinear over the four texels round it in each field, and blended between
+// the fields, in one loop as `surface_at` reads the surface.
 fn forest_at(params: TerrainParams, xz: vec2<f32>) -> ForestAt {
-    let a = max(abs(xz.x), abs(xz.y));
-    let s = smoothstep(params.inner.w, params.apron.w, a);
-    if s <= 0.0 {
-        return field_forest(params, params.inner, false, xz);
+    let outer = smoothstep(params.inner.w, params.apron.w, max(abs(xz.x), abs(xz.y)));
+    var out: ForestAt;
+    for (var i = 0u; i < 8u; i++) {
+        let apron = i >= 4u;
+        let field = select(params.inner, params.apron, apron);
+        let last = field.z - 1.0;
+        let uv = clamp((xz + vec2<f32>(field.x * 0.5)) / field.y, vec2<f32>(0.0), vec2<f32>(last));
+        let first = min(floor(uv), vec2<f32>(last - 1.0));
+        let corner = vec2<u32>(i & 1u, (i >> 1u) & 1u);
+        let near = select(1.0 - (uv - first), uv - first, corner == vec2<u32>(1u));
+        let share = near.x * near.y * select(1.0 - outer, outer, apron);
+        if share > 0.0 {
+            let bytes = forest_bytes(params, vec2<i32>(first) + vec2<i32>(corner), apron);
+            out.kind += share * forest_kind(bytes.x);
+            out.cover += share * forest_cover(bytes.y);
+        }
     }
-    let outer = field_forest(params, params.apron, true, xz);
-    if s >= 1.0 {
-        return outer;
-    }
-    return mix_forest(field_forest(params, params.inner, false, xz), outer, s);
+    return out;
 }
 
 // The canopy cover and colour where the map's closed forest passes the biome's own canopy (the
@@ -1221,7 +1251,13 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
     let start = packed >> 16u;
     let refs = subs + CLEARING_SUB_SLOTS;
     let rects = refs + CLEARING_REF_SLOTS;
-    let wobble = CLEARING_WOBBLE_M * brush(xz, CLEARING_WOBBLE_SCALE_M, 0x5e771eu);
+    let wander = brushes(
+        xz,
+        vec4<f32>(CLEARING_WOBBLE_SCALE_M, CLEARING_SWING_SCALE_M, CLEARING_SWING_SCALE_M / 3.0, 1.0),
+        vec4<u32>(0x5e771eu, 0x9a1d5eu, 0x9a1d5fu, 0u),
+        vec4<f32>(CLEARING_WOBBLE_M, 0.7, 0.3, 0.0),
+    );
+    let wobble = wander.x;
     // `k` steps before the body: stepped by a `for` past a `continue`, it stayed 0 for good on
     // Mesa's software renderer (London 1820, 2026-12-24).
     var k = 0u;
@@ -1257,8 +1293,7 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
                 // (`SettlementField::in_crown_reach`), so painted bare ground swung out past it
                 // would carry them.
                 swing = min(CLEARING_SWING_SHARE * wide, CLEARING_SWING_M)
-                    * (0.5 + 0.5 * (0.7 * brush(xz, CLEARING_SWING_SCALE_M, 0x9a1d5eu)
-                        + 0.3 * brush(xz, CLEARING_SWING_SCALE_M / 3.0, 0x9a1d5fu)));
+                    * (0.5 + 0.5 * (wander.y + wander.z));
             }
             if rect.cells.w == 5u {
                 if dist <= 0.0 {
@@ -1567,15 +1602,39 @@ fn bazaar_cell(at: vec4<f32>, footprint: f32) -> BazaarCell {
     return out;
 }
 
-fn town_weight(xz: vec2<f32>, built: f32) -> f32 {
-    let edge = 0.12 * brush(xz, 180.0, 0x70a1u);
-    return smoothstep(TOWN_BUILT.x, TOWN_BUILT.y, built + edge);
+// The brushes a town's ground is painted with: `roofs` its outline's edge and its quarters' and
+// roofs' tones (`town_at`), `lawns` a lawn's mown patches, its tone and the wear on all its ground
+// (`garden_lots`, `city_ground`).
+struct TownBrushes {
+    roofs: vec3<f32>,
+    lawns: vec3<f32>,
 }
 
-fn town_at(xz: vec2<f32>, wander: mat2x2<f32>, built: f32, footprint: f32, land: SettlementLand, camera_distance: f32, streets: f32) -> vec4<f32> {
+fn town_brushes(xz: vec2<f32>) -> TownBrushes {
+    let once = vec4<f32>(1.0, 1.0, 1.0, 0.0);
+    return TownBrushes(
+        brushes(xz, vec4<f32>(180.0, 900.0, 44.0, 1.0), vec4<u32>(0x70a1u, 0x70a7u, 0x70b2u, 0u), once).xyz,
+        brushes(xz, vec4<f32>(7.0, 40.0, 6.0, 1.0), vec4<u32>(0x5ab5u, 0x5ab4u, 0x57e7u, 0u), once).xyz,
+    );
+}
+
+fn town_weight(roofs: vec3<f32>, built: f32) -> f32 {
+    return smoothstep(TOWN_BUILT.x, TOWN_BUILT.y, built + 0.12 * roofs.x);
+}
+
+fn town_at(
+    xz: vec2<f32>,
+    roofs: vec3<f32>,
+    wander: mat2x2<f32>,
+    built: f32,
+    footprint: f32,
+    land: SettlementLand,
+    camera_distance: f32,
+    streets: f32,
+) -> vec4<f32> {
     let ringed = land.ringed;
     let ring = land.ring;
-    let weight = town_weight(xz, built);
+    let weight = town_weight(roofs, built);
     if weight <= 0.0 {
         return vec4<f32>(0.0);
     }
@@ -1587,7 +1646,7 @@ fn town_at(xz: vec2<f32>, wander: mat2x2<f32>, built: f32, footprint: f32, land:
     let street_tone = mix(STREET, METRO_STREET, metro);
     let yard_tone = mix(YARD, METRO_YARD, metro);
     // Quarters differ a little in tone, so the mass of roofs isn't one flat sheet from afar.
-    let quarter = 1.0 + 0.14 * brush(xz, 900.0, 0x70a7u);
+    let quarter = 1.0 + 0.14 * roofs.y;
     let mean_roof = 0.4 * roof_tile + 0.3 * roof_slate + 0.3 * roof_brown;
     let street_share = TOWN_STREET_M * (TOWN_BLOCK_M.x + TOWN_BLOCK_M.y)
         / (TOWN_BLOCK_M.x * TOWN_BLOCK_M.y);
@@ -1630,7 +1689,7 @@ fn town_at(xz: vec2<f32>, wander: mat2x2<f32>, built: f32, footprint: f32, land:
     // it read as brickwork. Keep the quarter's tone and finer grain between
     // the real streets, even where the survey includes no buildings.
     let ground = mix(mean, METRO_ROOF_TAR * quarter, 0.63)
-        * (1.0 + 0.22 * brush(xz, 44.0, 0x70b2u));
+        * (1.0 + 0.22 * roofs.z);
     if streets >= 1.0 {
         return vec4<f32>(ground, weight);
     }
@@ -1704,20 +1763,34 @@ fn town_at(xz: vec2<f32>, wander: mat2x2<f32>, built: f32, footprint: f32, land:
     return vec4<f32>(mix(colour, ground, streets), weight);
 }
 
-// A park's lawn, mown paler in patches.
-fn park_lawn(xz: vec2<f32>) -> vec3<f32> {
-    let mown = smoothstep(-0.4, 0.6, brush(xz, 11.0, 0x1a3au));
-    return mix(PARK_LAWN, PARK_LAWN_PALE, 0.5 * mown);
+// A park's lawn, mown paler in patches (`patches`, a brush).
+fn park_lawn(patches: f32) -> vec3<f32> {
+    return mix(PARK_LAWN, PARK_LAWN_PALE, 0.5 * smoothstep(-0.4, 0.6, patches));
 }
 
 // A city district's street ground at xz (city fabric, near band): the main streets' surface
 // within half their width of the district's edge, the lanes' elsewhere (`fabric::Surface::code`),
 // each with its stones where the pixel is small enough to see them.
-fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, uv: vec2<f32>, footprint: f32) -> vec3<f32> {
+fn city_ground(xz: vec2<f32>, lawns: vec3<f32>, code: u32, inside_m: f32, uv: vec2<f32>, footprint: f32) -> vec3<f32> {
     let main_m = f32((code >> 8u) & 0xffu);
     // A ball field's surround is the turf it is played on.
     let ball = (code & BALL_FIELD) != 0u && ((code >> 4u) & 0xfu) == 12u;
     let surface = select((code >> 4u) & 0xfu, code & 0xfu, inside_m < 0.5 * main_m && !ball);
+    // The surface's own patches: one brush, at its scale and seed.
+    var patch_m = PLANTING_SCALE_M;
+    var patch_seed = 0x9ee7u;
+    switch surface {
+        case 8u, 12u: { patch_m = 11.0; patch_seed = 0x1a3au; }
+        case 9u: { patch_m = 2.5; patch_seed = 0x5a4du; }
+        case 11u, 13u: { patch_m = 4.0; patch_seed = 0x10a1u; }
+        case 14u: { patch_seed = 0x6a7eu; }
+        case 15u: { patch_seed = 0x91a2u; }
+        default: {}
+    }
+    var patches = 0.0;
+    if surface >= 7u {
+        patches = brush(xz, patch_m, patch_seed);
+    }
     var colour = SURFACE_EARTH;
     var stone_m = 0.0;
     switch surface {
@@ -1729,23 +1802,23 @@ fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, uv: vec2<f32>, footprint
         case 6u: {
             // Garden lots under detached houses (`garden_lots`; the terrain fragment calls it
             // itself with the land's dryness).
-            colour = garden_lots(xz, footprint, 1.0, LAWN);
+            colour = garden_lots(lawns, footprint, 1.0, LAWN);
         }
         case 7u: {
             // Beds of shrubs and grass in the paving, softened as the pixel outgrows them.
-            let bed = smoothstep(PLANTING_EDGE.x, PLANTING_EDGE.y, brush(xz, PLANTING_SCALE_M, 0x9ee7u));
+            let bed = smoothstep(PLANTING_EDGE.x, PLANTING_EDGE.y, patches);
             let seen = octave_weight(footprint, PLANTING_SCALE_M);
             colour = mix(SURFACE_GREENWAY, SURFACE_PLANTING, mix(PLANTING_SHARE, bed, seen));
         }
         case 8u: {
             // A park's lawn, a path along its edge.
-            colour = park_lawn(xz);
+            colour = park_lawn(patches);
             let path = 1.0 - smoothstep(PARK_PATH_M - 0.5 * footprint, PARK_PATH_M + 0.5 * footprint, inside_m);
             colour = mix(colour, PARK_PATH, path);
         }
         case 11u, 13u: {
             // A car park's asphalt, a forecourt's concrete; scuffed and stained, a kerb round it.
-            let stain = 0.9 + 0.12 * brush(xz, 4.0, 0x10a1u) * octave_weight(footprint, 4.0);
+            let stain = 0.9 + 0.12 * patches * octave_weight(footprint, 4.0);
             colour = select(LOT_CONCRETE, LOT_ASPHALT, surface == 11u) * stain;
             let into = inside_m - 0.5 * main_m;
             let kerb = 1.0 - smoothstep(LOT_KERB_M - 0.5 * footprint, LOT_KERB_M + 0.5 * footprint, into);
@@ -1754,7 +1827,7 @@ fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, uv: vec2<f32>, footprint
         case 12u: {
             // A ball field lies on its park's lawn, with no edge of its own.
             if ball {
-                colour = ball_field(park_lawn(xz), uv - 0.5 * main_m, (code & BALL_FULL_SIZE) != 0u, footprint);
+                colour = ball_field(park_lawn(patches), uv - 0.5 * main_m, (code & BALL_FULL_SIZE) != 0u, footprint);
                 break;
             }
             // A playing field: turf mown in rounds, its white line in from its surround.
@@ -1767,11 +1840,11 @@ fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, uv: vec2<f32>, footprint
         }
         case 14u: {
             // A cemetery: lawn in rows of headstones (`graves`).
-            colour = graves(xz, uv, footprint);
+            colour = graves(patches, lawns.z, uv, footprint);
         }
         case 15u: {
             // A plaza: slabs (their joints below), a few beds of shrubs and grass.
-            let bed = smoothstep(PLANTING_EDGE.x, PLANTING_EDGE.y, brush(xz, PLANTING_SCALE_M, 0x91a2u) - 0.35);
+            let bed = smoothstep(PLANTING_EDGE.x, PLANTING_EDGE.y, patches - 0.35);
             let seen = octave_weight(footprint, PLANTING_SCALE_M);
             colour = mix(SURFACE_PLAZA, SURFACE_PLANTING, mix(PLAZA_BEDS, bed, seen));
             stone_m = PLAZA_SLAB_M;
@@ -1779,7 +1852,7 @@ fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, uv: vec2<f32>, footprint
         case 9u, 10u: {
             // A play area: sand and gravel, or rubber in one of its tones; a kerb round it.
             if surface == 9u {
-                colour = PLAY_SAND * (0.92 + 0.1 * brush(xz, 2.5, 0x5a4du));
+                colour = PLAY_SAND * (0.92 + 0.1 * patches);
             } else {
                 colour = PLAY_RUBBER[min((code >> PLAY_TONE_SHIFT) & 3u, 2u)];
             }
@@ -1790,7 +1863,7 @@ fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, uv: vec2<f32>, footprint
         default: {}
     }
     // Wear and dirt on the scale of a few metres, whatever the surface.
-    colour *= 0.9 + 0.12 * brush(xz, 6.0, 0x57e7u);
+    colour *= 0.9 + 0.12 * lawns.z;
     if stone_m > 0.0 {
         let seen = octave_weight(footprint, stone_m);
         if seen > 0.0 {
@@ -1846,8 +1919,8 @@ fn ball_field(turf: vec3<f32>, corner: vec2<f32>, full_size: bool, footprint: f3
 // sections between grass paths, rows of headstones along the rect's long side in each, every
 // stone its own tone and a little off its plot's line, some plots empty. Far off, where the
 // stones are too small to see, the lawn takes on their mean.
-fn graves(xz: vec2<f32>, uv: vec2<f32>, footprint: f32) -> vec3<f32> {
-    let mown = smoothstep(-0.4, 0.6, brush(xz, 9.0, 0x6a7eu)) * octave_weight(footprint, 9.0);
+fn graves(patches: f32, wear: f32, uv: vec2<f32>, footprint: f32) -> vec3<f32> {
+    let mown = smoothstep(-0.4, 0.6, patches) * octave_weight(footprint, 9.0);
     let lawn = mix(PARK_LAWN, PARK_LAWN_PALE, 0.35 * mown);
     // The sections and the paths between them.
     let section = vec2<i32>(floor(uv / GRAVE_SECTION_M));
@@ -1881,7 +1954,7 @@ fn graves(xz: vec2<f32>, uv: vec2<f32>, footprint: f32) -> vec3<f32> {
     let row_tone = mix(lawn * (1.0 - GRAVE_SHADOW), 0.5 * (GRAVE_MARBLE + GRAVE_GRANITE), 0.6);
     let far = mix(lawn, row_tone, row);
     let seen = octave_weight(footprint, GRAVE_STONE_M.y);
-    return mix(far, near, seen) * (0.94 + 0.08 * brush(xz, 6.0, 0x57e7u));
+    return mix(far, near, seen) * (0.94 + 0.08 * wear);
 }
 
 // A garden suburb's ground at xz (city fabric, near band, `Surface::Garden`): mown lawn, a
@@ -1891,16 +1964,16 @@ fn graves(xz: vec2<f32>, uv: vec2<f32>, footprint: f32) -> vec3<f32> {
 // where the pads are too small to see, the lawn takes on their mean.
 // `grassy` (0..1, the land's canopy cover read through CLEARING_GRASS_COVER) turns the lawns to
 // gravel and the land's own `ground` where it is too dry for one.
-fn garden_lots(xz: vec2<f32>, footprint: f32, grassy: f32, ground: vec3<f32>) -> vec3<f32> {
-    let mown = smoothstep(-0.4, 0.6, brush(xz, 7.0, 0x5ab5u)) * octave_weight(footprint, 7.0);
-    let tone = brush(xz, 40.0, 0x5ab4u);
+// `lawns` is `town_brushes`'.
+fn garden_lots(lawns: vec3<f32>, footprint: f32, grassy: f32, ground: vec3<f32>) -> vec3<f32> {
+    let mown = smoothstep(-0.4, 0.6, lawns.x) * octave_weight(footprint, 7.0);
     let dry = mix(YARD_GRAVEL, ground, 0.5);
     let lawn_scale = clamp(dot(ground, LUMA) / 0.14, 0.62, 1.08);
-    let yard = mix(dry, mix(LAWN, LAWN_PALE, 0.35 * mown + 0.15 + 0.12 * tone) * lawn_scale, grassy);
+    let yard = mix(dry, mix(LAWN, LAWN_PALE, 0.35 * mown + 0.15 + 0.12 * lawns.y) * lawn_scale, grassy);
     let hard_seen = octave_weight(footprint, HARD_SCALE_M);
     let colour = mix(yard, CONCRETE, HARD_SHARE * (1.0 - hard_seen));
     // Wear and dirt on the scale of a few metres.
-    return colour * (0.92 + 0.1 * brush(xz, 6.0, 0x57e7u));
+    return colour * (0.92 + 0.1 * lawns.z);
 }
 
 // How much of a pixel `footprint` metres across, `dist` metres from the centre line of a line
@@ -2005,10 +2078,13 @@ fn fields_at(
         return out;
     }
     // The warped block lattice (parcels::block_coords).
-    let warp = BLOCK_WARP_M * vec2<f32>(
-        brush(xz, BLOCK_WARP_SCALE_M, 0x51a7e1u),
-        brush(xz, BLOCK_WARP_SCALE_M, 0x51a7e2u),
+    let wander = brushes(
+        xz,
+        vec4<f32>(BLOCK_WARP_SCALE_M, BLOCK_WARP_SCALE_M, WOOD_EDGE_SCALE_M, 1.0),
+        vec4<u32>(0x51a7e1u, 0x51a7e2u, 0x51a7ebu, 0u),
+        vec4<f32>(BLOCK_WARP_M, BLOCK_WARP_M, 1.0, 0.0),
     );
+    let warp = wander.xy;
     let b = (xz + warp) / PARCEL_BLOCK_M;
     let block = vec2<i32>(floor(b));
     let angle = unit_hash(block, 0x51a7e3u) * PI;
@@ -2107,7 +2183,7 @@ fn fields_at(
         0.0, 1.0, parcel_hash(across + block * 4096) < crop + pasture,
     );
     let wild = 1.0 - is_crop - is_pasture;
-    let ragged = WOOD_EDGE_M * (1.0 + brush(xz, WOOD_EDGE_SCALE_M, 0x51a7ebu));
+    let ragged = WOOD_EDGE_M * (1.0 + wander.z);
     let margin = wild * across_farmed * (1.0 - smoothstep(ragged - 1.5, ragged + 1.5, edge_dist))
         * (1.0 - far) * wooded;
     out.cover = mix(wild_cover * wild, out.cover, far) * (1.0 - margin);
@@ -2135,6 +2211,18 @@ fn brush(xz: vec2<f32>, scale_m: f32, seed: u32) -> f32 {
     let q = xz / scale_m;
     let c = floor(q);
     return gradient_noise3(vec3<i32>(i32(c.x), i32(c.y), 0), vec3<f32>(q - c, 0.37), seed);
+}
+
+// Up to four `brush`es at one place, each times its weight and not read where that is none. One
+// call in a loop: the noise is long, and drivers write it out at each call.
+fn brushes(xz: vec2<f32>, scales_m: vec4<f32>, seeds: vec4<u32>, weights: vec4<f32>) -> vec4<f32> {
+    var out = vec4<f32>(0.0);
+    for (var i = 0u; i < 4u; i++) {
+        if weights[i] > 0.0 {
+            out[i] = weights[i] * brush(xz, scales_m[i], seeds[i]);
+        }
+    }
+    return out;
 }
 
 fn cached_brush_corner(
@@ -2203,6 +2291,17 @@ fn stand_noise(xz: vec2<f32>, scale: f32, footprint: f32, seed: u32) -> f32 {
     return weight * gradient_noise2(vec2<i32>(floor(q)), fract(q), seed);
 }
 
+// Up to four `stand_noise`s at one place, as `brushes`: none where a scale is 0.
+fn stand_noises(xz: vec2<f32>, scales: vec4<f32>, footprint: f32, seeds: vec4<u32>) -> vec4<f32> {
+    var out = vec4<f32>(0.0);
+    for (var i = 0u; i < 4u; i++) {
+        if scales[i] > 0.0 {
+            out[i] = stand_noise(xz, scales[i], footprint, seeds[i]);
+        }
+    }
+    return out;
+}
+
 // Gradient noise at a planet-fixed position p (m, from planet_position_m), so the pattern stays
 // put whichever region centre the place is entered from (the sand-sea mask, the dune warp, the
 // stony plain and the band warp; not the dunes' crest phase, see desert_at). |p| is about
@@ -2214,14 +2313,15 @@ fn planet_noise(p: vec3<f32>, scale_m: f32, seed: u32) -> f32 {
     return gradient_noise3(vec3<i32>(c), q - c, seed);
 }
 
-fn weighted_planet_noise(
-    p: vec3<f32>, scale_m: f32, seed: u32, footprint_m: f32, amplitude: f32, detail: f32,
-) -> f32 {
-    let weight = octave_weight(footprint_m, scale_m) * detail;
-    if weight <= 0.0 {
-        return 0.0;
+// Up to four `planet_noise`s at one place, as `brushes`.
+fn planet_noises(p: vec3<f32>, scales_m: vec4<f32>, seeds: vec4<u32>, weights: vec4<f32>) -> vec4<f32> {
+    var out = vec4<f32>(0.0);
+    for (var i = 0u; i < 4u; i++) {
+        if weights[i] > 0.0 {
+            out[i] = weights[i] * planet_noise(p, scales_m[i], seeds[i]);
+        }
     }
-    return amplitude * planet_noise(p, scale_m, seed) * weight;
+    return out;
 }
 
 // The slope at which bands on dry, bare ground reach full weight (BAND_FULL_SLOPE in material.rs);
@@ -2245,16 +2345,21 @@ fn band_layer(h: f32, thickness_m: f32, seed: u32, vertical_m: f32) -> vec2<f32>
 // amplitude look.patterns.z, so the layers dip and fold, the same way on every visit.
 fn band_tint(p: vec3<f32>, height: f32, vertical_m: f32) -> vec3<f32> {
     let warp = look.patterns.z
-        * (0.7 * planet_noise(p, 4000.0, 301u) + 0.3 * planet_noise(p, 1300.0, 303u));
+        * dot(planet_noises(
+            p, vec4<f32>(4000.0, 1300.0, 1.0, 1.0), vec4<u32>(301u, 303u, 0u, 0u), vec4<f32>(0.7, 0.3, 0.0, 0.0),
+        ), vec4<f32>(1.0));
     let h = height + warp;
     let t = look.patterns.y;
-    let l0 = band_layer(h, 0.4 * t, 311u, vertical_m);
-    let l1 = band_layer(h, t, 317u, vertical_m);
-    let l2 = band_layer(h, 1.7 * t, 331u, vertical_m);
-    let v = clamp(0.35 * l0.x + 0.45 * l1.x + 0.55 * l2.x, -1.0, 1.0);
-    let w = clamp(0.35 * l0.y + 0.45 * l1.y + 0.55 * l2.y, -1.0, 1.0);
-    return (1.0 + 0.2 * v)
-        * mix(vec3<f32>(1.03, 1.0, 0.96), vec3<f32>(0.97, 1.0, 1.04), 0.5 + 0.5 * w);
+    let thickness = t * vec3<f32>(0.4, 1.0, 1.7);
+    let seeds = vec3<u32>(311u, 317u, 331u);
+    let shares = vec3<f32>(0.35, 0.45, 0.55);
+    var both = vec2<f32>(0.0);
+    for (var i = 0u; i < 3u; i++) {
+        both += shares[i] * band_layer(h, thickness[i], seeds[i], vertical_m);
+    }
+    both = clamp(both, vec2<f32>(-1.0), vec2<f32>(1.0));
+    return (1.0 + 0.2 * both.x)
+        * mix(vec3<f32>(1.03, 1.0, 0.96), vec3<f32>(0.97, 1.0, 1.04), 0.5 + 0.5 * both.y);
 }
 
 // The sand seas (spec §5.3). The mask is planet-position noise at look.patterns.x (40 km) and a
@@ -2285,15 +2390,14 @@ const DUNE_SLOPE: vec2<f32> = vec2<f32>(0.03, 0.07);
 const DUNE_AWAY_LIMIT: f32 = 0.25;
 const PI: f32 = 3.14159265;
 
-// The static warp of the main crests, in main cycles: crests wander and fork. Planet-fixed and
-// time-independent, so the creep (the phase alone moves) is exactly periodic.
-fn dune_warp(p: vec3<f32>) -> f32 {
-    return 0.75 * planet_noise(p, 5000.0, 227u) + 0.3 * planet_noise(p, 1800.0, 229u);
-}
-
-// The small crests' own warp, in small cycles.
-fn dune_small_warp(p: vec3<f32>) -> f32 {
-    return 0.6 * planet_noise(p, 600.0, 233u);
+// The static warps of the dunes at p: x the main crests', in main cycles, so they wander and
+// fork; y the small crests' own, in small cycles. Planet-fixed and time-independent, so the creep
+// (the phase alone moves) is exactly periodic.
+fn dune_warp(p: vec3<f32>) -> vec2<f32> {
+    let n = planet_noises(
+        p, vec4<f32>(5000.0, 1800.0, 600.0, 1.0), vec4<u32>(227u, 229u, 233u, 0u), vec4<f32>(0.75, 0.3, 0.6, 0.0),
+    );
+    return vec2<f32>(n.x + n.y, n.z);
 }
 
 // The dune profile at phase u (any real; one cycle per crest): x the height (0 in the trough,
@@ -2336,8 +2440,11 @@ fn desert_at(
     worked: f32,
 ) -> Desert {
     var d: Desert;
-    let mask = planet_noise(p, look.patterns.x, 213u)
-        + SAND_SEA_DETAIL * planet_noise(p, look.patterns.x / 3.0, 225u);
+    let seas = planet_noises(
+        p, vec4<f32>(look.patterns.x, look.patterns.x / 3.0, 1.0, 1.0), vec4<u32>(213u, 225u, 0u, 0u),
+        vec4<f32>(1.0, SAND_SEA_DETAIL, 0.0, 0.0),
+    );
+    let mask = seas.x + seas.y;
     let raw_sea = smoothstep(SAND_SEA_EDGE.x, SAND_SEA_EDGE.y, mask)
         * (1.0 - smoothstep(FARMED_ERG_GONE.x, FARMED_ERG_GONE.y, worked));
     d.sea = raw_sea * (1.0 - smoothstep(DUNE_SLOPE.x, DUNE_SLOPE.y, slope));
@@ -2364,11 +2471,17 @@ fn desert_at(
         let main_w = octave_weight(footprint, 0.5 * look.dunes.x);
         let small_w = octave_weight(footprint, 0.2 * look.dunes.y);
         if d.sea > 0.0 && main_w > 0.0 {
-            // The warp and its gradient (forward differences one step east and one step south).
-            let pe = p + east * DUNE_WARP_STEP_M;
-            let ps = p - north * DUNE_WARP_STEP_M;
-            let w0 = dune_warp(p);
-            let warp_grad = vec2<f32>(dune_warp(pe) - w0, dune_warp(ps) - w0) / DUNE_WARP_STEP_M;
+            // The warps, one step east, one step south and here, and their gradients (forward
+            // differences).
+            var warps = mat3x2<f32>();
+            for (var i = 0u; i < 3u; i++) {
+                let aside = select(vec3<f32>(0.0), east, i == 0u) - select(vec3<f32>(0.0), north, i == 1u);
+                warps[i] = dune_warp(p + aside * DUNE_WARP_STEP_M);
+            }
+            let w0 = warps[2].x;
+            let s0 = warps[2].y;
+            let warp_grad = vec2<f32>(warps[0].x - w0, warps[1].x - w0) / DUNE_WARP_STEP_M;
+            let small_warp_grad = vec2<f32>(warps[0].y - s0, warps[1].y - s0) / DUNE_WARP_STEP_M;
             // Angular displacement from the uniform's origin. Using the
             // half-angle formula for latitude retains metre-scale precision.
             let radius = look.frame_center.w;
@@ -2404,12 +2517,10 @@ fn desert_at(
                 d.tone += mix_weight * (big.x - 0.5 * main_w);
                 if small_w > 0.0 {
                     let ratio = look.dunes.x / look.dunes.y;
-                    let s0 = dune_small_warp(p);
-                    let warp2 = vec2<f32>(dune_small_warp(pe) - s0, dune_small_warp(ps) - s0) / DUNE_WARP_STEP_M;
                     let wave2 = look.dune_waves[2u * belt + 1u];
                     let u2 = wave2.z + dot(angles, wave2.xy) + w0 * ratio + s0 - t / look.dunes.w;
                     let small = dune_profile(u2);
-                    let grad2 = vec2<f32>(wave2.x / horizontal, -wave2.y) / radius + warp_grad * ratio + warp2;
+                    let grad2 = vec2<f32>(wave2.x / horizontal, -wave2.y) / radius + warp_grad * ratio + small_warp_grad;
                     d.gradient -= mix_weight * DUNE_SMALL_HEIGHT_M * small_w * small.y * grad2;
                     d.tone += mix_weight * 0.4 * (small.x - 0.5) * small_w;
                 }
@@ -2420,11 +2531,14 @@ fn desert_at(
     // The stony plain: darker gravel patches (desert pavement) at 2.5 km and 700 m, and a
     // mottling at 150 m and 35 m.
     if d.sea < 1.0 {
-        let g = weighted_planet_noise(p, 2500.0, 239u, footprint, 1.0, 1.0)
-            + weighted_planet_noise(p, 700.0, 241u, footprint, 0.35, medium_detail);
-        d.gravel = smoothstep(-0.25, 0.45, g);
-        d.mottle = weighted_planet_noise(p, 150.0, 251u, footprint, 1.0, fine_detail)
-            + weighted_planet_noise(p, 35.0, 257u, footprint, 0.6, fine_detail);
+        let scales = vec4<f32>(2500.0, 700.0, 150.0, 35.0);
+        let seen = 1.0 - smoothstep(vec4<f32>(0.25), vec4<f32>(0.6), footprint / scales);
+        let plain = planet_noises(
+            p, scales, vec4<u32>(239u, 241u, 251u, 257u),
+            seen * vec4<f32>(1.0, 0.35 * medium_detail, fine_detail, 0.6 * fine_detail),
+        );
+        d.gravel = smoothstep(-0.25, 0.45, plain.x + plain.y);
+        d.mottle = plain.z + plain.w;
     }
     return d;
 }
@@ -2521,15 +2635,15 @@ struct Paint {
     bank_climb: vec2<f32>,
 }
 
-// The painted albedo (linear) at xz for the height of the drawn surface without its detail
-// relief (the morphing mesh, as the beach, mat, snow and desert thresholds have used since M2;
-// the strata read the true surface), the flat-terrain slope (rise over run), the pixel footprint
-// (m), the pixel's whole finest cells and fraction (for the close-range colour), the relief's
-// coarsest octave weight there and the pixel's distance from the camera (m).
+// The painted albedo (linear) at xz for the ground there without its detail relief
+// (`ground_heights`), the flat-terrain slope (rise over run), the pixel footprint (m), the
+// pixel's whole finest cells and fraction (for the close-range colour), the relief's coarsest
+// octave weight there, the pixel's distance from the camera (m), the canyon's rock layer and the
+// river there.
 fn paint(
     params: TerrainParams,
     xz: vec2<f32>,
-    height: f32,
+    heights: GroundHeights,
     slope: f32,
     footprint: f32,
     cell: vec2<u32>,
@@ -2537,7 +2651,9 @@ fn paint(
     relief: f32,
     camera_distance: f32,
     strata_rock: vec4<f32>,
+    river: RiverNear,
 ) -> Paint {
+    let height = heights.height;
     // Keep the large patterns in place. Fade the finer octaves first, then the medium ones.
     let reduction = params.origin.w;
     let fine_detail = 1.0 - smoothstep(0.0, 0.65, reduction);
@@ -2547,10 +2663,15 @@ fn paint(
     // warped, so the land and sea stay where the data put them).
     var warp = cached_brush(xz, 3000.0, vec2<u32>(0u, 8u)) * 1100.0;
     let fine_warp_weight = octave_weight(footprint, 600.0) * medium_detail;
-    if fine_warp_weight > 0.0 {
-        warp += vec2<f32>(brush(xz, 600.0, 107u), brush(xz, 600.0, 109u)) * 280.0
-            * fine_warp_weight;
-    }
+    // With the two tones the paint is brushed with below.
+    let strokes = brushes(
+        xz, vec4<f32>(600.0, 600.0, 400.0, 60.0), vec4<u32>(107u, 109u, 11u, 23u),
+        vec4<f32>(
+            vec2<f32>(280.0 * fine_warp_weight), octave_weight(footprint, 400.0) * medium_detail,
+            octave_weight(footprint, 60.0) * fine_detail,
+        ),
+    );
+    warp += strokes.xy;
     var surf = surface_at(params, xz + warp);
     // A canyon's rock layers colour its rock (`strata_rock`, premultiplied by the zone's weight).
     surf.rock = surf.rock * (1.0 - strata_rock.a) + strata_rock.rgb;
@@ -2559,7 +2680,7 @@ fn paint(
     // after it (the strata and rock bands on dry slopes, the desert's sand and stony plain) give
     // way to it by the same weight, so the ribbon reads on a carved valley side as on the flat.
     let tints = tints_at(params, xz);
-    let bank = river_bank_at(params, xz, footprint);
+    let bank = river_bank_at(river, footprint);
     let gallery = bank.x;
     let riparian = max(tints.x, gallery);
     let lush = max(RIPARIAN_TINT * tints.x, GALLERY_TINT * gallery);
@@ -2596,10 +2717,11 @@ fn paint(
     // streets in town_at so the outline costs one more land-use read and no more noise.
     var wander = mat2x2<f32>(vec2<f32>(0.0), vec2<f32>(0.0));
     if lu.z > 0.0 {
-        wander = mat2x2<f32>(
-            vec2<f32>(brush(xz, 1100.0, 0x70a2u), brush(xz, 1100.0, 0x70a3u)),
-            vec2<f32>(brush(xz, 300.0, 0x70abu), brush(xz, 300.0, 0x70acu)),
+        let broad_and_small = brushes(
+            xz, vec4<f32>(1100.0, 1100.0, 300.0, 300.0), vec4<u32>(0x70a2u, 0x70a3u, 0x70abu, 0x70acu),
+            vec4<f32>(1.0),
         );
+        wander = mat2x2<f32>(broad_and_small.xy, broad_and_small.zw);
         // A town of the past keeps close to its houses (PAST_TOWN_EDGE).
         let past = (1.0 - look.plants.w) * (1.0 - look.sun.w);
         let reach = TOWN_EDGE_WARP_M * mix(1.0, PAST_TOWN_WARP_SHARE, past);
@@ -2653,13 +2775,7 @@ fn paint(
     // Off the sea's edge: no field in the strip the swash washes over (the shore flag is read
     // unwarped, so lake shores and low plains inland keep theirs). There the parcels give back
     // the canopy they took, so a removed field leaves no bare outline among its wild neighbours.
-    var sea_margin = 1.0;
-    if height < FIELD_SEA_CHECK_M {
-        let sw = shore_weight(params, xz);
-        if sw > 0.0 {
-            sea_margin = mix(1.0, field_sea_margin(params, xz), smoothstep(0.0, 0.35, sw));
-        }
-    }
+    let sea_margin = heights.sea_margin;
     // Give the canopy back where the slope excludes cultivation, just as on beaches.
     // Nor on a river's gallery strip, where the clearing leaves the bank's wood too.
     let field_margin = sea_margin * (1.0 - gallery) * (1.0 - smoothstep(0.075, 0.16, slope));
@@ -2684,8 +2800,8 @@ fn paint(
     if coarse_brush_weight > 0.0 {
         n2k = cached_brush(xz, 2500.0, vec2<u32>(16u)).x * coarse_brush_weight;
     }
-    let n400 = weighted_brush(xz, 400.0, 11u, footprint, medium_detail);
-    let n60 = weighted_brush(xz, 60.0, 23u, footprint, fine_detail);
+    let n400 = strokes.z;
+    let n60 = strokes.w;
     let n9 = weighted_brush(xz, 9.0, 37u, footprint, fine_detail);
 
     // Canopy over ground in brushy patches: where the patch noise falls under the cover.
@@ -2702,20 +2818,21 @@ fn paint(
     // the ground. The cover gates this layer so open country keeps its palette.
     let stands = look.plants.z * smoothstep(0.32, 0.72, cover) * canopy
         * smoothstep(600.0, 2200.0, camera_distance);
-    if stands > 0.0 {
-        c *= 1.0 + stands * (0.62 * stand_noise(xz, 34.0, footprint, 619u)
-            + 0.36 * stand_noise(xz, 135.0, footprint, 631u));
-    }
+    let mottles = stand_noises(
+        xz, vec4<f32>(select(vec2<f32>(0.0), vec2<f32>(34.0, 135.0), stands > 0.0), 13.0, 0.0),
+        footprint, vec4<u32>(619u, 631u, 641u, 0u),
+    );
+    c *= 1.0 + stands * (0.62 * mottles.x + 0.36 * mottles.y);
 
     // Keep crown-scale contrast as the last tree meshes fade. The simplified tier
     // drops both fine brush octaves, so carry the pattern through to the fields too.
-    let grain = stand_noise(xz, 13.0, footprint, 641u);
+    let grain = mottles.z;
 
     // Sand along non-Barren shores, just above the sea. The shore flag marks texels near sea
     // level in a coast's coarse cells, where the sea may stand (the generator's own sea test),
     // so a low plain inland gets none; it is read through the warp, so the height bounds keep
     // the sand at the coast.
-    let beach_shore = max(shore, shore_weight(params, xz));
+    let beach_shore = max(shore, heights.shore);
     let beach = beach_shore * (1.0 - barren) * (1.0 - smoothstep(1.0, 9.0, height + 6.0 * n60))
         * (1.0 - mangrove);
     // What that shore is made of: ledges of bare rock, higher and more ragged than any beach and
@@ -2737,7 +2854,7 @@ fn paint(
             * smoothstep(0.35, 0.65, loose - 1.6 * ragged * loose * (1.0 - loose));
     }
     // A river's bank, out of the towns, whose rivers run between quays.
-    let bank_face = bank_face_at(params, xz, footprint, 0.6 * n9 + 0.4 * n60);
+    let bank_face = bank_face_at(river, footprint, 0.6 * n9 + 0.4 * n60);
     let bank_cover = bank_face.cover * (1.0 - smoothstep(0.1, 0.4, lu.z)) * (1.0 - ledge);
     // No crop, grass or paving is laid over them.
     let bared = max(max(max(beach, ledge), pebbles), bank_cover);
@@ -2829,6 +2946,11 @@ fn paint(
         let meadow = wild_cleared * grassy * farmable * (1.0 - field_weight);
         c = mix(c, mix(surf.ground, PASTURE, MEADOW_GREEN), meadow * FIELD_STRENGTH);
     }
+    // Built ground, its edges, a laid district and a campus are painted with these.
+    var town_brush: TownBrushes;
+    if lu.z > TOWN_BUILT.x - 0.12 || district.paved > 0.0 || district.lawn > 0.0 {
+        town_brush = town_brushes(xz);
+    }
     // The clearing is the village's own ground, never field or forest (both are gone above).
     // Where it took a field away it is grazed grass, a pasture parcel's colour weighed as the
     // field was, with the field's grain: from afar it has the farmland's tone round it, without
@@ -2848,7 +2970,7 @@ fn paint(
         // neither wood nor field, the paint above left them bare soil (Waterloo, 2026-12-22).
         // They are the lawn of the garden suburb round them, so no edge shows between the two.
         if district.lawn > 0.0 {
-            let lawn = garden_lots(xz, footprint, 1.0 - surf.sand, surf.ground);
+            let lawn = garden_lots(town_brush.lawns, footprint, 1.0 - surf.sand, surf.ground);
             c = mix(c, lawn, smoothstep(0.0, 0.5, district.lawn) * (1.0 - beach));
         }
     }
@@ -2872,15 +2994,26 @@ fn paint(
     var garden_ground = c;
     if garden > 0.0 && lu.z > TOWN_BUILT.x - 0.12 {
         let grassy = smoothstep(CLEARING_GRASS_COVER.x, CLEARING_GRASS_COVER.y, surf.flags.x);
-        garden_ground = garden_lots(xz, footprint, grassy * (1.0 - surf.sand), surf.ground);
+        garden_ground = garden_lots(town_brush.lawns, footprint, grassy * (1.0 - surf.sand), surf.ground);
     }
-    var district_ground = c;
-    if near > 0.0 && lu.z > TOWN_BUILT.x - 0.12 && (mapped == 0u || detached) {
-        if detached {
-            district_ground = garden_ground;
-        } else {
-            district_ground = city_ground(xz, district.street_code, district.paved_inside_m, district.paved_uv, footprint);
-        }
+    // A district paved with stone (cobbles, setts, slabs) is paved so up to its houses' walls,
+    // not to the edge of their 12 m cells.
+    let lane_code = district.street_code & 0xfu;
+    let stones = lane_code >= 1u && lane_code <= 3u;
+    // A playground's park (its lawn and play area, `settlement::playgrounds`) is laid over the
+    // ground round it wherever it reaches, mapped blocks and open land too: the mapped ones
+    // stand between present-day buildings, often in a park.
+    // A civic lot's car park, forecourt or field (`civic`) is wide enough to read from far off.
+    let lot_ground = ((district.street_code >> 4u) & 0xfu) >= 11u;
+    let park_weight = select(near, district.paved, lot_ground)
+        * select(0.0, 1.0, over && lane_code >= 8u && lane_code <= 10u);
+    // The district's own ground, wherever one of the uses below shows it.
+    var district_ground = garden_ground;
+    let laid = !detached && lu.z > TOWN_BUILT.x - 0.12;
+    if park_weight > 0.0 || (near > 0.0 && select(laid, stones, mapped != 0u)) {
+        district_ground = city_ground(
+            xz, town_brush.lawns, district.street_code, district.paved_inside_m, district.paved_uv, footprint,
+        );
     }
     if mapped != 0u {
         // An OHM block's paved/earth substrate between real houses. Do not manufacture roofs,
@@ -2894,12 +3027,8 @@ fn paint(
         var urban = mix(smoothstep(TOWN_BUILT.x - 0.12, TOWN_BUILT.x, lu.z),
             smoothstep(TOWN_BUILT.x, TOWN_BUILT.y, lu.z), paved);
         var substrate = mix(garden_ground, mix(TRACK, METRO_STREET, look.plants.w), paved);
-        // A district paved with stone (cobbles, setts, slabs) is paved so up to its houses' walls,
-        // not to the edge of their 12 m cells.
-        let stones = (district.street_code & 0xfu) >= 1u && (district.street_code & 0xfu) <= 3u;
-        if stones && near > 0.0 {
-            let stone_ground = city_ground(xz, district.street_code, district.paved_inside_m, district.paved_uv, footprint);
-            substrate = mix(substrate, stone_ground, near * paved);
+        if stones {
+            substrate = mix(substrate, district_ground, near * paved);
         }
         // Only a laid garden district: a surveyed skyline's far blocks (Manhattan from across
         // the river) keep their paved substrate in a garden-suburb region. Its close-set cells
@@ -2907,7 +3036,7 @@ fn paint(
         // lawn (Waterloo's church colleges, 2026-12-22).
         let lots = select(0.0, district.paved, detached);
         if lots > 0.0 {
-            urban = mix(urban, town_weight(xz, lu.z), lots);
+            urban = mix(urban, town_weight(town_brush.roofs, lu.z), lots);
             substrate = mix(substrate, garden_ground, lots);
         }
         c = mix(c, substrate, urban * (1.0 - max(settled, verge)) * sea_margin * (1.0 - bared));
@@ -2937,7 +3066,7 @@ fn paint(
         let diagonal = SURVEY_CHUNK_M * sqrt(2.0);
         let road_fade = smoothstep(SURVEY_MESH_M - diagonal, SURVEY_MESH_M + 2.0 * diagonal, range);
         let streets = surveyed_streets(xz) * (1.0 - road_fade);
-        let town = town_at(xz, wander, lu.z, footprint, district, camera_distance, streets);
+        let town = town_at(xz, town_brush.roofs, wander, lu.z, footprint, district, camera_distance, streets);
         var far_colour = town.rgb;
         var weight = town.a;
         if garden > 0.0 {
@@ -2959,29 +3088,18 @@ fn paint(
         let town_colour = mix(far_colour, district_ground, paving);
         c = mix(c, town_colour, weight * (1.0 - max(settled, verge)) * sea_margin * (1.0 - beach));
     }
-    // A playground's park (its lawn and play area, `settlement::playgrounds`) is laid over the
-    // ground round it wherever it reaches, mapped blocks and open land too: the mapped ones
-    // stand between present-day buildings, often in a park.
-    let park_code = district.street_code & 0xfu;
-    // A civic lot's car park, forecourt or field (`civic`) is wide enough to read from far off.
-    let lot_ground = ((district.street_code >> 4u) & 0xfu) >= 11u;
-    let over_weight = select(near, district.paved, lot_ground);
-    if over_weight > 0.0 && (district.street_code & STREET_OVER) != 0u && park_code >= 8u && park_code <= 10u {
-        let park = city_ground(xz, district.street_code, district.paved_inside_m, district.paved_uv, footprint);
-        c = mix(c, park, over_weight * sea_margin * (1.0 - beach));
-    }
+    c = mix(c, district_ground, park_weight * sea_margin * (1.0 - beach));
 
     c = mix(c, TRACK, land.z * octave_weight(footprint, 4.0) * sea_margin * (1.0 - district.open));
     // The rock on steep slopes (its weight is above).
     c = mix(c, surf.rock, rock);
 
-    // The strata. Pixels with no weight evaluate no noise and load no extra heights. The bands
-    // are keyed to the true bilinear surface, not the morphing mesh height (`height`), so 14-60 m
-    // strata don't slide across the LOD morph ring.
+    // The strata. Pixels with no weight evaluate no noise. The bands are keyed to `height`, which
+    // in a tile is the true bilinear surface, so 14-60 m strata don't slide across the LOD morph
+    // ring.
     let band_weight = band_ground * (1.0 - dune_sea);
     if band_weight > 0.0 {
-        let true_height = blended_height(inner_height, apron_height, params, xz);
-        c = mix(c, surf.rock * band_tint(pp, true_height, vertical_m), band_weight);
+        c = mix(c, surf.rock * band_tint(pp, height, vertical_m), band_weight);
     }
 
     // Snow: the ice byte, sharpened per pixel by the snowline at the pixel's latitude (north is
@@ -3107,9 +3225,10 @@ fn geothermal_ground(xz: vec2<f32>, footprint: f32, base: vec3<f32>) -> vec4<f32
             h = data + 2048u;
             continue;
         }
-        let broad = stand_noise(p, 29.0, footprint, 435u);
-        let streak = stand_noise(p, 6.3, footprint, 739u);
-        let fleck = stand_noise(p, 1.3, footprint, 73u);
+        let tones = stand_noises(p, vec4<f32>(29.0, 6.3, 1.3, 0.0), footprint, vec4<u32>(435u, 739u, 73u, 0u));
+        let broad = tones.x;
+        let streak = tones.y;
+        let fleck = tones.z;
         let grain = stand_noise(p + vec2<f32>(fleck, streak) * 0.22, 0.21, footprint, 136u);
         let q = p * 0.1 + 128.0 + vec2<f32>(streak, fleck) * 0.47;
         let c = vec2<u32>(floor(q));
@@ -3200,22 +3319,23 @@ const FINE_SAMPLES = array<vec2<f32>, 4>(
     vec2<f32>(0.375, 0.125), vec2<f32>(0.875, 0.375), vec2<f32>(0.125, 0.625), vec2<f32>(0.625, 0.875),
 );
 
-// One texel of a page.
+// One texel of a page. One call of `ground_at` for both kinds of page: drivers write a function out
+// at each of its calls, and this one is nearly the whole shader.
 @fragment
 fn fragment(in: PageVertex) -> Texel {
     let job = jobs.list[in.job];
     let texel = job.origin + (vec2<i32>(floor(in.position.xy)) & vec2<i32>(PAGE - 1));
-    if (job.page >> 16u) == 1u {
-        return ground_at(job.level, texel, vec2<f32>(0.5));
-    }
+    let single = (job.page >> 16u) == 1u;
+    let samples = select(4u, 1u, single);
     var sum = Texel(vec4<f32>(0.0), vec4<f32>(0.0), vec4<f32>(0.0));
-    for (var i = 0u; i < 4u; i++) {
-        let one = ground_at(job.level, texel, FINE_SAMPLES[i]);
-        sum.albedo += 0.25 * one.albedo;
-        sum.shape += 0.25 * one.shape;
-        sum.kinds += 0.25 * one.kinds;
+    for (var i = 0u; i < samples; i++) {
+        let one = ground_at(job.level, texel, select(FINE_SAMPLES[i], vec2<f32>(0.5), single));
+        sum.albedo += one.albedo;
+        sum.shape += one.shape;
+        sum.kinds += one.kinds;
     }
-    return sum;
+    let share = select(0.25, 1.0, single);
+    return Texel(sum.albedo * share, sum.shape * share, sum.kinds * share);
 }
 
 // The ground's look before the light, `within` (0 to 1) a `texel` of level `k`, at the texel's own
@@ -3252,10 +3372,12 @@ fn ground_at(k: i32, texel: vec2<i32>, within: vec2<f32>) -> Texel {
     eye.camera.x = render_xz.x + sqrt(max(away * away - h * h, 0.0));
     eye.camera.z = render_xz.y;
     let curve = (render_xz - params.camera.xz) / params.lattice.z;
-    let normal = terrain_normal(inner_height, apron_height, params, xz);
+    let heights = ground_heights(params, xz);
+    let height = heights.height;
+    let normal = heights.normal;
+    let river = river_near(params, xz);
     let gradient = normal.xz / max(normal.y, 1e-3) - curve;
     let slope = length(gradient);
-    let height = blended_height(inner_height, apron_height, params, xz);
     let lod_quad = relief_quad(away, quad);
     let ecology = vertex_ecology(inner_ecology, apron_ecology, params, cell, -offset);
     var relief_gradient = detail_relief_gradient(
@@ -3285,8 +3407,8 @@ fn ground_at(k: i32, texel: vec2<i32>, within: vec2<f32>) -> Texel {
         layer_rock = strata_rock(zone, rock_depth) * zone.weight;
     }
     let painted = paint(
-        eye, xz, height, paint_slope, footprint, cell, offset,
-        detail_coarse_weight(lod_quad, quad), away, layer_rock,
+        eye, xz, heights, paint_slope, footprint, cell, offset,
+        detail_coarse_weight(lod_quad, quad), away, layer_rock, river,
     );
     // A river's bank is lit by its own slope.
     relief_gradient = relief_gradient + painted.bank_climb;
@@ -3313,20 +3435,18 @@ fn ground_at(k: i32, texel: vec2<i32>, within: vec2<f32>) -> Texel {
         var deposit_colour = tint.rgb;
         if (code & 128u) != 0u && !ice {
             // Break up ash and scoria at outcrop and gravel scales.
-            let mottling = stand_noise(xz, 118.0, footprint, 1021u)
-                + 0.62 * stand_noise(xz, 26.0, footprint, 1024u)
-                + 0.45 * stand_noise(xz, 4.5, footprint, 1025u);
+            let mottling = dot(vec4<f32>(1.0, 0.62, 0.45, 0.0), stand_noises(
+                xz, vec4<f32>(118.0, 26.0, 4.5, 0.0), footprint, vec4<u32>(1021u, 1024u, 1025u, 0u),
+            ));
             deposit_colour *= clamp(1.0 + 0.38 * mottling, 0.68, 1.35);
         }
         albedo = albedo * (1.0 - tint.a) + deposit_colour;
         roughness = mix(roughness, select(0.94, 0.48, ice), tint.a);
     }
-    let wet_bank = wet_bank_at(params, xz)
+    let wet_bank = wet_bank_at(river)
         * (1.0 - smoothstep(WET_BANK_SLOPE.x, WET_BANK_SLOPE.y, slope)) * (1.0 - painted.snow);
     albedo *= 1.0 - WET_BANK_DARKEN * wet_bank;
-    let stream = stream_line_at(
-        params, xz, vec2<f32>(step, 0.0), vec2<f32>(0.0, step), footprint,
-    );
+    let stream = stream_line_at(river, vec2<f32>(step, 0.0), vec2<f32>(0.0, step), footprint);
     albedo *= 1.0 - STREAM_LINE_DARKEN * stream * (1.0 - painted.snow);
     roughness = mix(roughness, WET_BANK_ROUGHNESS, wet_bank);
     // Both glossiest and bare: ground.wesl's `still_water`.

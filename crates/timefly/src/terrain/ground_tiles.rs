@@ -14,9 +14,11 @@
 //!   until a tile is there its parent shows, and it fades in. Tiles over ground that changed
 //!   ([`GroundChanges`]) keep their old picture until their turn. A new region has nothing to show
 //!   at first: the cloud waits for it ([`GroundTiles::waits`]).
-//! - **How** ([`render`]). A pass draws a tile from the scene's [`GroundPaint`].
+//! - **How** ([`render`]). A pass draws a tile from the scene's [`GroundPaint`]. Its shader is drawn
+//!   once while the game loads ([`first_draw`]).
 
 mod changes;
+mod first_draw;
 mod pages;
 mod render;
 mod select;
@@ -212,6 +214,16 @@ impl GroundTiles {
     }
 }
 
+/// The warm-up's first draw of the ground's shader (`crate::warmup`), while it is under way.
+#[derive(Resource, Debug)]
+pub struct GroundWarmUp {
+    /// The stand-in region's.
+    pub paint: GroundPaint,
+    /// Whether to draw now. On WebGL that can hold the browser for seconds, so the line that says
+    /// so (`crate::ui::notices`) is on the screen first.
+    pub due: bool,
+}
+
 /// Saves the ground's paint, and lends the drawn ground the table of its tiles.
 pub(super) fn add_ground_tiles(app: &mut App) {
     let mut table = ShaderBuffer::new(
@@ -228,6 +240,7 @@ pub(super) fn add_ground_tiles(app: &mut App) {
     stand_in(&mut images);
     let tiles = GroundTiles::default();
     render::add_drawing(app, tiles.painted.clone());
+    first_draw::add_first_draw(app);
     app.insert_resource(tiles)
         .init_resource::<GroundChanges>()
         .add_systems(

@@ -90,6 +90,7 @@ fn wesl_fields_at_matches_rust() {
         "unit_hash",
         "parcel_hash",
         "brush",
+        "brushes",
         "octave_weight",
         "fields_at",
     ] {
