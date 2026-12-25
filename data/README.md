@@ -1708,7 +1708,7 @@ from 1946 to 1960.
 
 The [city wall database](culture/cities/walls.tfl) is distributed under
 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), separately from the game. It holds the
-courses of 31 city walls that still stand largely whole (Xi'an, Nanjing, Seoul, Rome's Aurelian
+courses of 30 city walls that still stand largely whole (Xi'an, Nanjing, Rome's Aurelian
 Wall, the Theodosian Walls, Fez, York, Valletta, Carcassonne and others), traced by
 [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and read from the
 [Overture Maps](https://overturemaps.org) base theme (release 2026-11-18.0, `type=infrastructure`,
@@ -1718,7 +1718,7 @@ the first wall on the site), its build (masonry, earth or the 12 m Chinese rampa
 source. The bake rasterises each box's wall ways and areas on a 3 m grid, thins them to centre
 lines, drops spurs under 45 m (again as cutting one leaves another), pulls links under 20 m
 between two junctions (the knots where bastions meet) to a point, cuts out an entry's `exclude`
-boxes (Seoul's palaces and shrine), drops pieces under 50 m, and simplifies to 3 m, writing TFL1
+boxes, drops pieces under 50 m, and simplifies to 3 m, writing TFL1
 line sections of the city era. In the game a traced wall opens where a region's river crosses it,
 as the walls made by rule do. An entry's `joins` names the city's own wall where it walls in a further
 quarter beside it (Beijing's outer city), so that the city fills both. Run from the repository root:
@@ -1748,8 +1748,12 @@ Nanjing's Southern Tang wall (Jinling, 932 to 1366) is drawn by hand round its f
 west and south sides on the Ming wall's line, which was raised on them, its east and north sides just
 inside the moat that still runs there, and its north-west corner by eye. [Yangtse Evening Post](https://www.yzwb.net/news/jiangsu/nanjing/202511/t20251117_290059.html)
 
-The 87,992-byte output (1,262 sections) has SHA-256
-`b8afa9d93175af225f58af76baa8a287294b4f9e17eab95c89d8b1c237950638`.
+Seoul's wall comes from [OpenHistoricalMap](https://www.openhistoricalmap.org) (CC0), which maps the
+whole 18.8 km circuit. The 4.5 km on the low ground that were pulled down between 1908 and 1938 are an entry
+of their own (`seoul-lost`): rebuilt in stone in 1422, gone from 1913.
+
+The 88,760-byte output (1,257 sections) has SHA-256
+`89bb7edbd6d1048542c6d0a7b336b9785b559ad171ce7559ca2927037823d81a`.
 
 ## Human arrival
 

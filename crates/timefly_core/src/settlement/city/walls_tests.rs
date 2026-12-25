@@ -448,7 +448,7 @@ fn print_walls() {
 #[test]
 fn every_traced_section_belongs_to_a_wall_in_the_table() {
     let (walls, sections) = traced();
-    assert_eq!(walls.len(), 82);
+    assert_eq!(walls.len(), 83);
     let ids: std::collections::HashSet<_> = walls.iter().map(|w| &w.id).collect();
     assert_eq!(ids.len(), walls.len(), "a wall listed twice");
     let all = Sections::parse(include_bytes!(
@@ -570,6 +570,22 @@ fn a_city_fills_its_traced_wall_before_it_spills_past_it() {
 fn seoul_fills_its_circuit_over_the_gaps_where_it_fell() {
     let (seoul_in, _) = walled_shares("Seoul", 37.57, 126.98, 1500);
     assert!(seoul_in > 0.75, "{seoul_in}");
+}
+
+/// Seoul's wall stood in pieces in 1776 too: only the stretches left today were traced (picture,
+/// 2026-12-25). It ran 18.6 km until the low ground's were pulled down for streets and trams.
+#[test]
+fn seouls_wall_runs_all_the_way_round_until_1913() {
+    let km = |year: f64| {
+        let k = 37.57_f64.to_radians().cos();
+        let metres: f64 = traced_standing(YearCe(year), [37.57, 126.985], 100.0)
+            .flat_map(|s| s.points.windows(2))
+            .map(|w| (w[1][0] - w[0][0]).hypot((w[1][1] - w[0][1]) * k) * M_PER_DEG)
+            .sum();
+        metres / 1000.0
+    };
+    assert!((18.0..19.5).contains(&km(1776.0)), "{}", km(1776.0));
+    assert!((13.5..15.0).contains(&km(1950.0)), "{}", km(1950.0));
 }
 
 #[test]
