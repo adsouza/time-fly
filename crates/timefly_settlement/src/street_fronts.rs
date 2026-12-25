@@ -13,9 +13,10 @@
 use bevy_math::{DVec2, IVec2};
 use timefly_core::cell_map::CellMap;
 use timefly_core::deep_time::YearCe;
+use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::settlement::city::fabric::{self, District};
-use timefly_core::settlement::city::replanned::TODAYS_STREETS_FROM_CE;
+use timefly_core::settlement::city::replanned::todays_streets;
 use timefly_core::settlement::city::street_detail;
 use timefly_core::settlement::layout::OrientedRect;
 use timefly_core::settlement::sites::seed_unit_at;
@@ -249,7 +250,8 @@ impl Front {
 
 /// Whether `site`'s district lines the mapped streets in calendar `year`.
 pub fn lines_streets(site: &Site, year: YearCe) -> bool {
-    matches!(site.origin, SiteOrigin::Fabric(_)) && year >= TODAYS_STREETS_FROM_CE
+    let (lat, lon) = geo_to_latlon(render_to_geo(site.centre));
+    matches!(site.origin, SiteOrigin::Fabric(_)) && todays_streets(lat, lon, 0.0, year)
 }
 
 impl StreetFronts {

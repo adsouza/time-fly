@@ -22,6 +22,15 @@ No buildings are surveyed there, so the game's own houses stand along the street
 
 A new group of building windows goes after the old cities in `MODEL_FILES`, so that it never renumbers their packs.
 
+## Old towns before 1800
+
+Suzhou and Nanjing take today's streets at earlier stops too ([replanned.rs](../../../crates/timefly_core/src/settlement/city/replanned.rs), `KEPT`), because old maps show the same plan.
+
+- **Suzhou, from 1150.** The [stone map of 1229](https://atlasobscura.com/places/map-of-pingjiang-suzhou) shows today's long north-south streets, the main streets across them and the lanes between, inside the same moat. The prefect's walled compound stood in the middle until 1367. The lanes there now are later, and the game draws them too early.
+- **Nanjing, from 940 in the south and 1393 in the west and middle.** Its streets [changed little](https://doi.org/10.1186/s40494-024-01400-4) from the Ming to the end of the Qing. Laid over the US Army's plan of 1955 (sheet NI 50-16, University of Texas), today's main streets match the old ones. The ground of the Ming palace in the east keeps made-up streets until 1800.
+
+Avenues cut since would stand in these towns too. [avenues.json](avenues.json) lists them by name with the year each was open and its source; where the year is a guess, it says so. [bake_street_openings.py](../../../tools/bakers/bake_street_openings.py) finds them in the street packs and writes their ids by year to [openings.json](openings.json), and the game leaves each out before its year. Of a street mapped as two carriageways, the second is left out until the street was widened. Run the script again whenever packs over either town are baked again. The street names come from Overture Maps' transportation theme, © OpenStreetMap contributors.
+
 ## Modern road frames
 
 The 6,857 TRD1 packs contain 218,830 independently compressed frames. The 24,570,604 clipped lines split into 27,292,375 short records for streaming. A frame without freeway profiles has a Zstandard payload beginning with `MR1`, a one-byte record count (1–128), then two tables in little-endian byte planes. The first table holds each road's u64 source ID, f64 width in metres and five bytes for surface, crossing, conjectural status, path flag and vertex count (2–32). The second holds pairs of i32 longitude and latitude deltas in ten-millionths of a degree. The first point in a frame is absolute. Deltas continue across records and reset at frame boundaries. All records cover 2026 up to the start of 2027. Dated historical packs retain their JSON payloads.

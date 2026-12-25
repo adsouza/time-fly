@@ -10,7 +10,7 @@ use timefly_core::region::noise::hash3;
 use timefly_core::settlement::architecture::{Design, brownstone_share, rowhouse_at};
 use timefly_core::settlement::city::fabric::{District, Surface};
 use timefly_core::settlement::city::playgrounds::{self, Era, Playground};
-use timefly_core::settlement::city::replanned::TODAYS_STREETS_FROM_CE;
+use timefly_core::settlement::city::replanned::todays_streets;
 use timefly_core::settlement::city::survey::SurveyGround;
 use timefly_core::settlement::city::{civic, water_tower, worship};
 use timefly_core::settlement::layout::{
@@ -405,7 +405,7 @@ pub struct Infill {
     /// Whether the modern survey's own buildings stand (the Present): its tiles are left to
     /// them. At a past stop they hold none, so the suburb lays its houses there too.
     survey_stands: bool,
-    /// Whether today's mapped streets stand ([`TODAYS_STREETS_FROM_CE`]): in the survey's tiles
+    /// Whether today's mapped streets stand ([`todays_streets`]): in the survey's tiles
     /// the suburb's houses line them, and it lays no lanes of its own (Toronto 1991 renders,
     /// 2026-12-23: two street grids lay one over the other).
     streets_stand: bool,
@@ -448,7 +448,7 @@ impl Infill {
             tile: tile_position(lat, lon),
             metres: 40_030_174. / 16384. * lat.to_radians().cos(),
             survey_stands: present,
-            streets_stand: present || year >= TODAYS_STREETS_FROM_CE,
+            streets_stand: present || todays_streets(lat, lon, 0.0, year),
             lots: Lots {
                 district: d,
                 seed: site.seed,

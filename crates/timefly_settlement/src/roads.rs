@@ -15,9 +15,7 @@ use crate::survey::{CHUNK_M, Survey};
 use crate::tiles::{SettlementSource, SettlementTileKey};
 use timefly_core::settlement::Style;
 use timefly_core::settlement::city::fabric::{self, Surface};
-use timefly_core::settlement::city::replanned::{
-    CAR_STREETS_FROM_CE, TODAYS_STREETS_FROM_CE, todays_plan,
-};
+use timefly_core::settlement::city::replanned::{CAR_STREETS_FROM_CE, opened_by, todays_plan};
 use timefly_core::settlement::city::{footprint, street_detail};
 use timefly_core::settlement::sites::drawn_water;
 use timefly_core::works::Clearance;
@@ -385,16 +383,17 @@ impl Road {
         }
     }
 
-    /// Whether it is one of today's streets drawn at `year`, before the Present
-    /// ([`TODAYS_STREETS_FROM_CE`]). Not a footway, nor a freeway, whose deck would break off
+    /// Whether it is one of today's streets drawn at `year`, before the Present, where the plan
+    /// was today's by then ([`todays_plan`]) and it had been cut ([`opened_by`]). Not a footway, nor a freeway, whose deck would break off
     /// where the city ended.
     pub fn early(&self, year: YearCe) -> bool {
-        (TODAYS_STREETS_FROM_CE..self.start).contains(&year)
+        year < self.start
             && self.start == f64::from(PRESENT_YEAR_CE)
             && self.path == 0
             && self.crossing <= 1
             && self.freeway.is_none()
             && (year >= CAR_STREETS_FROM_CE || !for_cars(self.width))
+            && opened_by(self.id, year)
     }
 
     /// The paint of one of today's streets in a city of `style` in `year`, before the
@@ -1004,7 +1003,6 @@ mod tests {
         assert!(survey.ground.is_empty() && !survey.lanes.is_empty());
         let early = |r: Road, year: f64| r.early(YearCe(year));
         assert!(early(street(13.75, 100.51, 0, 0), 1800.));
-        assert!(!early(street(13.75, 100.51, 0, 0), 1799.9));
         // A service lane, a slip road and a motorway came with the cars.
         for width in CAR_AGE_WIDTHS_M {
             let road = || Road {
@@ -1052,6 +1050,12 @@ mod tests {
             !survey.ground.is_empty()
         };
         let (mexico, paris) = ((19.4335, -99.1330), (48.8600, 2.3450));
+        // Suzhou kept its plan of 1229; Mexico City's streets are today's from 1800.
+        let suzhou = (31.3130, 120.6230);
+        for year in [1200, 1450, 1776] {
+            assert!(laid(suzhou, year, 0, 60.), "{year}");
+            assert!(!laid(mexico, year, 0, 60.), "{year}");
+        }
         for year in [1820, 1857, 1900, 1950] {
             assert!(laid(mexico, year, 0, 60.), "{year}");
             assert!(laid(mexico, year, 1, 60.), "{year}: a short bridge");

@@ -1,6 +1,6 @@
 //! Documented roof triangles also describe occupied ground. Holes and separate wings
 //! survive the bake because no triangle spans the empty space between them.
-use super::replanned::TODAYS_STREETS_FROM_CE;
+use super::replanned::todays_streets;
 use crate::cell_map::CellMap;
 use crate::deep_time::YearCe;
 use crate::geo::LatLonBox;
@@ -86,9 +86,10 @@ pub fn nearby_osm_packs(lat: f64, lon: f64, dy: f64, year: YearCe) -> (Vec<usize
 }
 
 /// Today's streets, for the Present and for each earlier stop whose cities take them
-/// ([`TODAYS_STREETS_FROM_CE`]).
+/// ([`todays_streets`]).
 pub fn nearby_modern_road_frames(lat: f64, lon: f64, dy: f64, year: YearCe) -> Vec<usize> {
-    if !(TODAYS_STREETS_FROM_CE..2027.0).contains(&year) {
+    // A box `dy` degrees to each side reaches half as far again at its corners.
+    if year >= 2027.0 || !todays_streets(lat, lon, dy * 111.2 * 1.5, year) {
         return vec![];
     }
     static INDEX: std::sync::LazyLock<FrameIndex> = std::sync::LazyLock::new(|| {
