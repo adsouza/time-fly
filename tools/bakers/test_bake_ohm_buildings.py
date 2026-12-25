@@ -50,6 +50,7 @@ class BuildingEvidence(unittest.TestCase):
             (1900, 1901),
         )
         self.assertEqual(_dates({"end_date": "1810"}), "unknown-start")
+        self.assertEqual(_dates({"start_date": "0"}), "undated")
         start, end = _dates({"source:date": "1860-02~"})
         self.assertAlmostEqual(end - start, 29 / 366)
         self.assertEqual(
