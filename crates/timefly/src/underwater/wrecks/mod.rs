@@ -2,13 +2,14 @@
 //! comes within reach of it, as it lies at the region's date, and is solid to swim round, along
 //! and into.
 //!
-//! [`hulk`] is what they are built from, [`steel`] and [`timber`] the ships, and [`stow`] keeps their
-//! loose cargo apart.
+//! [`hulk`] is what they are built from, [`steel`] and [`timber`] the ships, [`towns`] the two towns
+//! that sank, and [`stow`] keeps their loose cargo and fallen blocks apart.
 
 mod hulk;
 mod steel;
 mod stow;
 mod timber;
+mod towns;
 
 use std::collections::{HashMap, HashSet};
 
@@ -71,6 +72,8 @@ fn build(ship: Ship, state: State) -> (Hulk, Seat, Sea) {
         Ship::PresidentCoolidge => (steel::coolidge(state), Listing(1.5), Sea::CORAL),
         Ship::Zenobia => (steel::zenobia(state), Listing(0.8), Sea::TEMPERATE),
         Ship::CedarPride => (steel::cedar_pride(state), AsBuilt(0.0), Sea::CORAL),
+        Ship::ThonisHeracleion => (towns::thonis(), AsBuilt(0.0), Sea::TEMPERATE),
+        Ship::Canopus => (towns::canopus(), AsBuilt(0.0), Sea::TEMPERATE),
     }
 }
 

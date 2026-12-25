@@ -241,6 +241,9 @@ def test_model_streets_in_shipped_packs():
         "khomani-camp",
         # Concrete boxes standing in the sea.
         "arromanches-mulberry",
+        # Cities under the sea.
+        "canopus",
+        "thonis-heracleion",
     }
 
 

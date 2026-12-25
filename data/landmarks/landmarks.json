@@ -188417,6 +188417,196 @@
           ]
         }
       ]
+    },
+    {
+      "id": "thonis-heracleion",
+      "outside_city": true,
+      "rank": 2060,
+      "group": "thonis-heracleion",
+      "name": "Thonis-Heracleion",
+      "category": "Ancient and medieval monuments",
+      "anchor": [31.31348, 30.12812],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [1200, 990]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [31.31348, 30.12812],
+        "rect": [1206, 996],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the whole site"
+        ]
+      },
+      "stages": [
+        {
+          "from": -700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "thonis-heracleion",
+            "phase": "harbour"
+          },
+          "caption": "mud houses on islands in a lagoon. Ships from the sea stop here before they go up the river",
+          "top_m": 16.3,
+          "sources": [
+            "https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/Egypt-Libya/CanopeThonis-Brocard2024.pdf (Brocard et al. 2024: the ground, the channels, the end of both cities)",
+            "https://doi.org/10.1111/1095-9270.12321 (Robinson 2018, IJNA 47.2, fig. 1: Goddio's plan of the city; the ships)",
+            "https://repository.si.edu/handle/10088/4212 (Stanley et al. 2004: where the two cities lie)",
+            "Builder's estimates: the year (the oldest finds are of the late 8th or the 7th century BCE); the houses, boats and gardens; the shores past the plan's edge"
+          ]
+        },
+        {
+          "from": -450,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "thonis-heracleion",
+            "phase": "city"
+          },
+          "caption": "the streets are water and the ships are as long as three houses. Everybody is on the way to the big temple",
+          "top_m": 22.9,
+          "sources": [
+            "https://www.franckgoddio.org/projects/sunken-civilizations/heracleion/ (the temple of Amun-Gereb, the colossi)",
+            "https://doi.org/10.1111/1095-9270.12321 (Robinson 2018, IJNA 47.2, fig. 1: Goddio's plan of the city; the ships)",
+            "https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/Egypt-Libya/CanopeThonis-Brocard2024.pdf (Brocard et al. 2024: the ground, the channels, the end of both cities)",
+            "Builder's estimates: the year (the temple was founded between 450 and 380 BCE); every height; the temple's rooms; the houses, boats and gardens"
+          ]
+        },
+        {
+          "from": -110,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "thonis-heracleion",
+            "phase": "village"
+          },
+          "caption": "the big temple sank into the mud and fell over. A few people live between the stones",
+          "top_m": 16.3,
+          "sources": [
+            "https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/Egypt-Libya/CanopeThonis-Brocard2024.pdf (Brocard et al. 2024: the ground, the channels, the end of both cities)",
+            "https://www.franckgoddio.org/projects/sunken-civilizations/heracleion/ (the temple of Amun-Gereb, the colossi)",
+            "Builder's estimates: the year (the late 2nd century BCE); how much stood; the houses"
+          ]
+        },
+        {
+          "from": 786,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "thonis-heracleion",
+            "phase": "gone"
+          },
+          "caption": "the sea has it now. Dive down to see what is left",
+          "sources": [
+            "https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/Egypt-Libya/CanopeThonis-Brocard2024.pdf (Brocard et al. 2024: the ground, the channels, the end of both cities)",
+            "The last coins are of 775 to 785"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "canopus",
+      "outside_city": true,
+      "rank": 2061,
+      "group": "canopus",
+      "name": "Canopus",
+      "category": "Ancient and medieval monuments",
+      "anchor": [31.3147, 30.0892],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [400, 300]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 1.6,
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [31.3147, 30.0892],
+        "rect": [406, 306],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the whole site"
+        ]
+      },
+      "stages": [
+        {
+          "from": -600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "canopus",
+            "phase": "town"
+          },
+          "caption": "a small town at the end of the land, with a shrine and a lot of palm trees",
+          "top_m": 13.7,
+          "sources": [
+            "https://repository.si.edu/handle/10088/4212 (Stanley et al. 2004: where the two cities lie)",
+            "https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/Egypt-Libya/CanopeThonis-Brocard2024.pdf (Brocard et al. 2024: the ground, the channels, the end of both cities)",
+            "Builder's estimates: the year; the shrine and every house"
+          ]
+        },
+        {
+          "from": -240,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "canopus",
+            "phase": "serapeum"
+          },
+          "caption": "sick people sleep in the temple and hope to dream of a cure. Next door there's a party",
+          "top_m": 17.4,
+          "sources": [
+            "https://www.franckgoddio.org/projects/sunken-civilizations/canopus/ (the wall, the granite columns, the Christian buildings)",
+            "https://paths-erc.eu/sacri-lapides-aegypti/east-canopus/ (the wall's measures, the sanctuary destroyed in 391, the monastery)",
+            "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/17A2*.html (Strabo 17.1.17: the temple of Serapis, its cures, the feasts at Canopus)",
+            "Builder's estimates: the year (the reign of Ptolemy III); every height; what stood on the wall and the columns that were found; the houses"
+          ]
+        },
+        {
+          "from": 391,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "canopus",
+            "phase": "monastery"
+          },
+          "caption": "monks live in the temple's ruins now. Sick people still come",
+          "top_m": 14.3,
+          "sources": [
+            "https://www.franckgoddio.org/projects/sunken-civilizations/canopus/ (the wall, the granite columns, the Christian buildings)",
+            "https://paths-erc.eu/sacri-lapides-aegypti/east-canopus/ (the wall's measures, the sanctuary destroyed in 391, the monastery)",
+            "Builder's estimates: every height; the plan of the monastery; the houses"
+          ]
+        },
+        {
+          "from": 742,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "canopus",
+            "phase": "gone"
+          },
+          "caption": "the river rose, the ground gave way, and the sea came in",
+          "sources": [
+            "https://repository.si.edu/handle/10088/4212 (Stanley et al. 2004: where the two cities lie)",
+            "https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/Egypt-Libya/CanopeThonis-Brocard2024.pdf (Brocard et al. 2024: the ground, the channels, the end of both cities)",
+            "The last coins are of 729 or 730; the flood is of 741 to 742"
+          ]
+        }
+      ]
     }
   ]
 }

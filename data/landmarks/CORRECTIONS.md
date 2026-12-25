@@ -2176,6 +2176,8 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * When each wooden hull fell in is a guess, and so is all that shows of the Uluburun ship and the Antikythera wreck before they were dug.
 * The Thistlegorm's two locomotives lie nearer to her than they do in the Red Sea.
 * The Mary Rose's masts, which stood out of the water after she sank, are cut short.
+* The ruins of Thonis-Heracleion and Canopus lie mostly under sand and clay, but are drawn laid bare. The walls, the platform, the church and the shrines have their measured sizes. Where each lies beside the others is a guess, and what divers have raised, such as the three colossi, is still there.
+* The ship crushed by temple blocks lies beside the temple of Amun-Gereb, and stands for the more than 70 at Thonis.
 
 ### Aït Benhaddou (rank 1570)
 
@@ -2791,3 +2793,15 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The medicine works at the foot of the Bromo-Seltzer Tower isn't modelled. The bottle doesn't turn or shine.
 * The Washington Monument has its iron fence of 1838 from the start.
 * Seven Foot Knoll Light isn't shown at its first place, at the mouth of the Patapsco.
+
+### Thonis-Heracleion (rank 2060)
+
+* Three years are guesses: 700 BCE for the first town (the oldest finds are of the late 8th or the 7th century), 450 BCE for the temple of Amun-Gereb (founded between 450 and 380), and 110 BCE for its fall (late in the 2nd century).
+* The islands are simplified from the excavators' plan. South of its frame, and under its key, their shores are guesses.
+* The two temples stand where they were found. Their rooms, every height, and all the houses, gardens, jetties and most ships are guesses.
+* The ground stands 2.5 m over the sea at every date, though it was sinking all the time.
+
+### Canopus (rank 2061)
+
+* 600 BCE for the first town and 240 BCE for the temple of Serapis are guesses. The temple is first named late in the 3rd century BCE.
+* Only the sanctuary's west wall, its paved platform, the red granite shafts and the church's length are known. The temple, the porticoes, the sleeping halls, the monastery and every house are the builder's.

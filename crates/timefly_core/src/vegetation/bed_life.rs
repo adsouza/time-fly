@@ -342,6 +342,12 @@ fn wooded(biome: BiomeClass) -> bool {
     )
 }
 
+/// Whether the sea here is the Mediterranean since it refilled 5.3 million years ago: its last coral
+/// reefs died as it dried up, and none has grown there since, warm as it is off Egypt.
+fn mediterranean(age: YearsBp, lat_deg: f64, lon_deg: f64) -> bool {
+    age.0 <= 5.33e6 && within([30.2, 46.0], lat_deg) && within([-5.6, 36.3], lon_deg)
+}
+
 /// Whether nothing but microbes can live in `water` here: the Dead Sea, nearly ten times as salt as
 /// the ocean. The basin has held a salt lake ever since it was cut off from the Mediterranean, late
 /// in the Pliocene ([Katz and Starinsky 2009](https://cris.huji.ac.il/en/publications/geochemical-history-of-the-dead-sea/)),
@@ -392,6 +398,7 @@ impl Habitat {
         self.water == Water::Sea
             && self.clear
             && self.warmth_c() >= REEF_MIN_C
+            && !mediterranean(self.age, self.lat_deg, self.lon_deg)
             && Grown::ALL
                 .iter()
                 .any(|g| g.of_reef() && *g != Grown::Sponge && within(g.needs().ma, ma))
@@ -691,6 +698,13 @@ mod tests {
         // The Great Barrier Reef and the Red Sea have them, the Mediterranean does not.
         assert!(sea(0.0, -20.0).has_reefs() && sea(0.0, 27.0).has_reefs());
         assert!(!sea(0.0, 36.0).has_reefs());
+        let warmed = |ma, lon_deg| Habitat {
+            lon_deg,
+            ..sea(ma, 31.3)
+        };
+        assert!(warmed(0.0, 51.0).has_reefs(), "the north of the Gulf");
+        assert!(!warmed(0.0, 30.1).has_reefs(), "off Alexandria");
+        assert!(!found(&warmed(0.0, 30.1), SAND, 6.0).is_empty());
     }
 
     #[test]

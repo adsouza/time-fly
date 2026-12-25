@@ -7,6 +7,9 @@
 //! by a hundred metres. So the bed under each is set to its charted depth ([`beds`]), and where the
 //! map has land or an abyss at the wreck's own place, the wreck is moved to the nearest water of
 //! about the right depth (`moved` in the table says so).
+//!
+//! Two of them are towns the sea took ([`Ship::town`]): the ruins of a landmark that is gone. Until
+//! then their ground was dry, so their beds are laid only from the year they sank.
 
 use std::sync::OnceLock;
 
@@ -41,6 +44,21 @@ pub enum Ship {
     PresidentCoolidge,
     Zenobia,
     CedarPride,
+    /// The temple of a port at the Nile's mouth, and a ship under its stones.
+    ThonisHeracleion,
+    /// The sanctuary of Serapis in the town next to it.
+    Canopus,
+}
+
+impl Ship {
+    /// The landmark it is the ruins of, if it is no ship but a town that sank.
+    pub fn town(self) -> Option<&'static str> {
+        match self {
+            Ship::ThonisHeracleion => Some("thonis-heracleion"),
+            Ship::Canopus => Some("canopus"),
+            _ => None,
+        }
+    }
 }
 
 /// What the sea has left of a wreck.
@@ -228,12 +246,17 @@ const STEP_FALL_M: f64 = 12.0;
 const RAMP_FALL_M: f64 = 3.0;
 
 /// The beds of the region's wrecks, each at its charted depth: always there, so that the ground
-/// doesn't change when a ship sinks onto it. `ground_m` is the ground's height without them.
+/// doesn't change when a ship sinks onto it, but a town's only once it is under the sea.
+/// `ground_m` is the ground's height without them.
 pub fn beds(spec: &RegionSpec, ground_m: impl Fn(DVec2) -> f64) -> Vec<GroundFeature> {
     if spec.snapshot.0 > FINE_RELIEF_MAX_YEARS {
         return Vec::new();
     }
-    let here = shipped().iter().filter_map(|w| Some((w, place(w, spec)?)));
+    let year = spec.snapshot.year();
+    let here = shipped()
+        .iter()
+        .filter(|w| w.ship.town().is_none() || w.state_in(year).is_some())
+        .filter_map(|w| Some((w, place(w, spec)?)));
     here.flat_map(|(wreck, middle)| bed_of(wreck, middle, &ground_m))
         .collect()
 }
@@ -308,11 +331,9 @@ mod tests {
             assert!(w.stages.is_sorted_by_key(|s| s.from), "{}", w.name);
             assert!(w.raised.is_none_or(|r| r > w.sank()), "{}", w.name);
             assert!((4.0..MAX_DEPTH_M + 1.0).contains(&w.depth_m), "{}", w.name);
-            assert!(
-                w.beam_m < w.depth_m + 12.0 && w.beam_m < w.length_m,
-                "{}",
-                w.name
-            );
+            assert!(w.beam_m < w.length_m, "{}", w.name);
+            let widest_m = w.depth_m + 12.0;
+            assert!(w.ship.town().is_some() || w.beam_m < widest_m, "{}", w.name);
             // Laid on the bed, no hull stands out of the water.
             assert!(-w.bed_m(w.length_m / 2.0) > 4.0, "{}", w.name);
             assert!(-w.bed_m(-w.length_m / 2.0) > 4.0, "{}", w.name);
@@ -329,12 +350,22 @@ mod tests {
         assert_eq!(lying_in(-1200), [Uluburun]);
         assert_eq!(
             lying_in(1655),
-            [Uluburun, Antikythera, NanhaiOne, MaryRose, Vasa]
+            [
+                Uluburun,
+                Antikythera,
+                Canopus,
+                ThonisHeracleion,
+                NanhaiOne,
+                MaryRose,
+                Vasa
+            ]
         );
         assert_eq!(
             lying_in(2026),
             [
                 Antikythera,
+                Canopus,
+                ThonisHeracleion,
                 QueenAnnesRevenge,
                 Rhone,
                 Yongala,
@@ -380,6 +411,30 @@ mod tests {
         }
         let old = RegionSpec::new(wreck(Ship::Rhone).direction(), YearsBp(50_000.0), 1);
         assert_eq!(beds(&old, |_| -20.0), []);
+    }
+
+    #[test]
+    fn a_sunken_town_is_a_landmark_till_the_sea_takes_it_and_its_bed_is_laid_then() {
+        use crate::landmarks::table;
+        for w in shipped() {
+            let Some(town) = w.ship.town() else {
+                continue;
+            };
+            let entries = &table::shipped().entries;
+            let entry = entries.iter().find(|e| e.id == town).expect("a landmark");
+            assert_eq!(entry.name, w.name);
+            let last = entry.stages.last().unwrap();
+            assert!(!last.state.has_footprint(), "{town} still stands");
+            assert_eq!(last.from, w.sank(), "{town}");
+            let beds_in = |year: CalendarYear| {
+                let spec = RegionSpec::new(w.direction(), year.age(), 1);
+                let middle = place(w, &spec).unwrap().as_vec2().to_array();
+                let beds = beds(&spec, |_| 1.0);
+                beds.iter().filter(|b| b.centre == middle).count()
+            };
+            let before = CalendarYear(w.sank().0 - 1);
+            assert_eq!([before, w.sank()].map(beds_in), [0, 1], "{town}");
+        }
     }
 
     #[test]
