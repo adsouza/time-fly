@@ -12,6 +12,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 
+from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import TimeoutError as PlaywrightTimeoutError
 from playwright.async_api import async_playwright, expect
 
@@ -19,6 +20,41 @@ from playwright.async_api import async_playwright, expect
 # must match the whole URL, query included, so a plain `**/timefly.js` misses a tagged request.
 BINDINGS = re.compile(r"/timefly\.js(?:\?|$)")
 WEBGL_BINDINGS = re.compile(r"/timefly_webgl\.js(?:\?|$)")
+# Where the game fetches its map surveys (`survey_assets` in crates/timefly/src/lib.rs). The site
+# itself comes from this machine, so nothing else can be out of service for a moment.
+SURVEYS = "https://raw.githubusercontent.com/**"
+SURVEY_WAITS_S = (1, 3, 9)
+
+
+async def fetch_survey(route):
+    """Asks again while the survey host is out of service, and names a file it never gave."""
+    url = route.request.url
+    for wait in (*SURVEY_WAITS_S, None):
+        try:
+            response = await route.fetch()
+        except PlaywrightError as error:
+            response, trouble = None, error.message
+        else:
+            if response.status < 500:
+                return await route.fulfill(response=response)
+            trouble = f"HTTP {response.status}"
+        if wait is None:
+            break
+        print(f"{trouble} for {url}, asking again in {wait} s", flush=True)
+        await asyncio.sleep(wait)
+    print(f"{trouble} for {url}, given up", flush=True)
+    if response is None:
+        await route.abort()
+    else:
+        await route.fulfill(response=response)
+
+
+def told(message):
+    """A console message, with the address Chrome's "Failed to load resource" leaves out."""
+    address = message.location["url"]
+    if message.text.startswith("Failed to load resource") and address:
+        return f"{message.text} {address}"
+    return message.text
 
 
 async def check_graphics_progress(browser, url):
@@ -167,6 +203,7 @@ async def check_webgl(browser, url):
     # Storage of its own: the other pages have left their sessions in theirs.
     context = await browser.new_context(viewport={"width": 800, "height": 600})
     page = await context.new_page()
+    await page.route(SURVEYS, fetch_survey)
     await page.add_init_script(
         "Object.defineProperty(Navigator.prototype, 'gpu', { value: undefined })"
     )
@@ -174,10 +211,10 @@ async def check_webgl(browser, url):
     console = []
 
     def heard(message):
-        console.append(message.text)
+        console.append(told(message))
         # The game's own log lines all come through console.log, its errors included.
         if message.type == "error" or message.text.startswith("%cERROR"):
-            errors.append(message.text)
+            errors.append(told(message))
 
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.on("console", heard)
@@ -243,9 +280,10 @@ async def check(url, software):
 
         def log_console_error(message):
             if message.type == "error":
-                print(message.text, flush=True)
+                print(told(message), flush=True)
 
         page.on("console", log_console_error)
+        await page.route(SURVEYS, fetch_survey)
         # Stall the module and the first data request independently. A fast local
         # server must not hide an early handoff to a blank canvas.
         bindings = asyncio.Event()

@@ -20,6 +20,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError};
 use std::time::Duration;
 
+use bevy::asset::UntypedAssetLoadFailedEvent;
 use bevy::log::tracing_subscriber::{EnvFilter, Layer as _};
 use bevy::log::{BoxedFmtLayer, BoxedLayer, DEFAULT_FILTER, Level, LogPlugin};
 use bevy::platform::time::Instant;
@@ -707,10 +708,12 @@ impl Plugin for DiagnosticsPlugin {
             .insert_resource(EndOnTeardown(self.shared.clone()))
             .insert_resource(SessionInfo::of(&self.shared))
             .init_resource::<DiagnosticsContext>()
+            .add_message::<UntypedAssetLoadFailedEvent>()
             .add_systems(Startup, log_findings)
             .add_systems(
                 Last,
                 (
+                    name_failed_files,
                     sync_context.run_if(resource_changed::<DiagnosticsContext>),
                     record_app_exits,
                 ),
@@ -751,6 +754,22 @@ impl Plugin for DiagnosticsPlugin {
 /// `crate::ui::crash_notice::add_pending_in_game_notice` shows it.
 #[derive(Resource)]
 pub(crate) struct PendingInGameNotice(pub(crate) PendingNotice);
+
+/// Names the file of a failed load where Bevy's own line leaves it out: a failed request says only
+/// its HTTP status.
+fn name_failed_files(mut failures: MessageReader<UntypedAssetLoadFailedEvent>) {
+    for failure in failures.read() {
+        if let Some(line) = failed_file(failure) {
+            error!("{line}");
+        }
+    }
+}
+
+fn failed_file(failure: &UntypedAssetLoadFailedEvent) -> Option<String> {
+    let (path, error) = (failure.path.to_string(), failure.error.to_string());
+    let bare = failure.path.path().display().to_string();
+    (!error.contains(&bare)).then(|| format!("Could not load {path}: {error}"))
+}
 
 fn log_findings(handle: Res<DiagnosticsHandle>) {
     let shared = &handle.0;
@@ -885,7 +904,28 @@ fn mark_first_frame(
 
 #[cfg(test)]
 pub(crate) mod tests {
+    use bevy::asset::io::AssetReaderError;
+    use bevy::asset::{AssetId, AssetLoadError};
+
     use super::*;
+
+    #[test]
+    fn a_failed_request_names_its_file_once() {
+        let failure = |error: AssetReaderError| UntypedAssetLoadFailedEvent {
+            id: AssetId::<Image>::default().untyped(),
+            path: "ohm://tables/credits.bin".into(),
+            error: AssetLoadError::AssetReaderError(error),
+        };
+        assert_eq!(
+            failed_file(&failure(AssetReaderError::HttpError(503))).as_deref(),
+            Some(
+                "Could not load ohm://tables/credits.bin: \
+                 Encountered HTTP status 503 when loading asset"
+            )
+        );
+        let missing = AssetReaderError::NotFound("tables/credits.bin".into());
+        assert_eq!(failed_file(&failure(missing)), None);
+    }
 
     /// A `Shared` without files: `save_record` has no session directory to write to.
     pub(crate) fn test_shared() -> Arc<Shared> {
