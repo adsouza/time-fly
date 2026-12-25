@@ -245,11 +245,7 @@ pub(super) struct Building {
 }
 
 /// The most of a wreck's parts begun in one frame: on the web a task holds up the page's one thread.
-const BEGUN: usize = if cfg!(target_arch = "wasm32") {
-    1
-} else {
-    usize::MAX
-};
+const BEGUN: usize = if cfg!(target_arch = "wasm32") { 1 } else { 8 };
 
 impl Building {
     /// Starts to build `wreck` as it lies in the region of `spec`.

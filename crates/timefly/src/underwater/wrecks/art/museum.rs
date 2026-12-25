@@ -36,7 +36,7 @@ pub fn cast(k: usize) -> Body {
         beard: !woman && luck(2) < 0.4,
     };
     let mut body = Body::standing(arms, look, dress);
-    if k % 3 != 0 {
+    if !k.is_multiple_of(3) {
         body = body.at_ease();
     }
     body.stout = 0.95 + 0.25 * luck(3) * luck(4);

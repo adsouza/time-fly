@@ -405,13 +405,15 @@ fn reef_balls() -> Piece {
     let ball = |p: Vec3| {
         let dome = egg(p, Vec3::ZERO, v(0.55, 0.62, 0.55)).max(-0.1 - p.y);
         let hollow = egg(p, Vec3::ZERO, v(0.45, 0.52, 0.45));
-        let holes = [0.0, 1.0, 2.0, 3.0, 4.0].map(|k: f32| {
-            let (s, c) = (TAU * k / 5.0).sin_cos();
-            let up = if k as usize % 2 == 0 { 0.2 } else { 0.4 };
-            let out = v(0.55 * c, up, 0.55 * s);
-            egg(p, out, Vec3::splat(0.17))
-        });
-        let holes = holes.into_iter().fold(f32::INFINITY, f32::min);
+        let holes = [0.2, 0.4, 0.2, 0.4, 0.3]
+            .into_iter()
+            .enumerate()
+            .map(|(k, up)| {
+                let (s, c) = (TAU * k as f32 / 5.0).sin_cos();
+                let out = v(0.55 * c, up, 0.55 * s);
+                egg(p, out, Vec3::splat(0.17))
+            });
+        let holes = holes.fold(f32::INFINITY, f32::min);
         carve(carve(dome, hollow, 0.02), holes, 0.03)
     };
     let cuts = vec![cut(ball, [v(-0.7, -0.15, -0.7), v(0.7, 0.75, 0.7)], 0.035)];
