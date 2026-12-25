@@ -213,9 +213,8 @@ export function memoryWaitsForGraphics(scope = globalThis) {
 
 // A buffer made with its first contents (`mappedAtCreation`) lends the page its memory. In Safari
 // the page lends memory of its own, and sends the contents along when the buffer is unmapped.
-const USAGE_MAP = 0x1 | 0x2; // GPUBufferUsage.MAP_READ, MAP_WRITE
-const USAGE_COPY_DST = 0x8;
-const USAGE_RENDER_ATTACHMENT = 0x10; // GPUTextureUsage.RENDER_ATTACHMENT
+const BUFFER_MAP = 0x1 | 0x2; // GPUBufferUsage.MAP_READ, MAP_WRITE
+const BUFFER_COPY_DST = 0x8;
 
 let unwaitedBuffersInstalled = false;
 
@@ -228,11 +227,11 @@ export function installUnwaitedBuffers(scope = globalThis) {
 
     const create = prototype.createBuffer;
     prototype.createBuffer = function (descriptor) {
-        if (!descriptor?.mappedAtCreation || descriptor.usage & USAGE_MAP) {
+        if (!descriptor?.mappedAtCreation || descriptor.usage & BUFFER_MAP) {
             return create.call(this, descriptor);
         }
         const { queue } = this;
-        const usage = descriptor.usage | USAGE_COPY_DST;
+        const usage = descriptor.usage | BUFFER_COPY_DST;
         const buffer = create.call(this, { ...descriptor, usage, mappedAtCreation: false });
         const lent = [];
         buffer.getMappedRange = (offset = 0, size = descriptor.size - offset) => {
@@ -251,9 +250,9 @@ export function installUnwaitedBuffers(scope = globalThis) {
 
 // Nor does a page wait for its shaders by itself: Safari holds one that drew on its canvas until
 // its graphics process has caught up, and that prepares the pipelines a frame asked for one after
-// another, some 40 seconds of them on a first visit. So the frame after one with new pipelines
-// waits until they are ready, while the page and its sound go on. And behind the loading screen,
-// where most of them are made, the game draws beside the canvas.
+// another, some 40 seconds of them on a first visit. So the game draws beside the canvas, and a
+// frame that asked for pipelines is shown, and the next one drawn, when they are ready. The page
+// and its sound go on meanwhile. Behind the loading screen nothing is shown at all.
 let unwaitedPipelinesInstalled = false;
 
 export function installUnwaitedPipelines(scope = globalThis) {
@@ -270,6 +269,7 @@ export function installUnwaitedPipelines(scope = globalThis) {
             return create.call(this, descriptor);
         };
     }
+    const show = drawBesideCanvas(scope, canvas);
 
     const { requestAnimationFrame: request, cancelAnimationFrame: cancel } = scope;
     const current = new Map(); // The browser's newest number of a frame, by the one it was given.
@@ -280,9 +280,13 @@ export function installUnwaitedPipelines(scope = globalThis) {
             if (!queue) {
                 current.delete(id);
                 callback(time);
+                if (!preparing) show();
                 return;
             }
+            const endNotice = noticePreparation(scope);
             const again = () => {
+                endNotice();
+                show();
                 if (current.has(id)) current.set(id, request.call(scope, frame));
             };
             queue.onSubmittedWorkDone().then(again, again);
@@ -295,28 +299,70 @@ export function installUnwaitedPipelines(scope = globalThis) {
         cancel.call(scope, current.get(id) ?? id);
         current.delete(id);
     };
+}
 
+const TEXTURE_COPY_SRC = 0x1; // GPUTextureUsage.COPY_SRC, COPY_DST, RENDER_ATTACHMENT
+const TEXTURE_COPY_DST = 0x2;
+const TEXTURE_RENDER_ATTACHMENT = 0x10;
+
+// Gives the game a texture of the canvas's kind to draw on. Returns what puts it on the canvas.
+function drawBesideCanvas(scope, canvas) {
     const { configure, getCurrentTexture } = canvas;
     const configurations = new WeakMap();
     let beside;
+    let drawn;
     canvas.configure = function (configuration) {
+        const { usage = TEXTURE_RENDER_ATTACHMENT } = configuration;
         configurations.set(this, configuration);
-        return configure.call(this, configuration);
+        return configure.call(this, { ...configuration, usage: usage | TEXTURE_COPY_DST });
     };
     canvas.getCurrentTexture = function () {
-        const configuration = configurations.get(this);
-        if (!scope.timeFlyStartup || !configuration) {
-            beside?.destroy();
-            beside = undefined;
-            return getCurrentTexture.call(this);
-        }
         const { width, height } = this.canvas;
+        const configuration = configurations.get(this);
         if (beside?.width !== width || beside.height !== height) {
             beside?.destroy();
-            const { device, format, viewFormats, usage = USAGE_RENDER_ATTACHMENT } = configuration;
-            beside = device.createTexture({ size: [width, height], format, viewFormats, usage });
+            const { device, format, viewFormats, usage = TEXTURE_RENDER_ATTACHMENT } = configuration;
+            beside = device.createTexture({
+                size: [width, height],
+                format,
+                viewFormats,
+                usage: usage | TEXTURE_COPY_SRC,
+            });
         }
+        drawn = { context: this, device: configuration.device };
         return beside;
+    };
+    return () => {
+        if (!drawn || scope.timeFlyStartup) return;
+        const { context, device } = drawn;
+        drawn = undefined;
+        const texture = getCurrentTexture.call(context);
+        // The canvas may have a new size since: the next frame is drawn for it.
+        if (texture.width !== beside.width || texture.height !== beside.height) return;
+        const encoder = device.createCommandEncoder();
+        encoder.copyTextureToTexture({ texture: beside }, { texture }, [beside.width, beside.height]);
+        device.queue.submit([encoder.finish()]);
+    };
+}
+
+// Says why the picture stands still, if it does for long. The loading screen has words of its own.
+const PREPARING_NOTICE_AFTER_MS = 400;
+
+function noticePreparation(scope) {
+    if (scope.timeFlyStartup) return () => {};
+    let notice;
+    const timer = setTimeout(() => {
+        notice = scope.document.createElement("p");
+        notice.role = "status";
+        notice.textContent = "Preparing graphics…";
+        notice.style.cssText = "position: fixed; inset: auto 0 20%; margin: auto; width: fit-content;"
+            + "padding: 0.5rem 1rem; border-radius: 0.5rem; background: #101c28cc; color: #fff;"
+            + "font: 1rem system-ui, sans-serif; pointer-events: none;";
+        scope.document.body.append(notice);
+    }, PREPARING_NOTICE_AFTER_MS);
+    return () => {
+        clearTimeout(timer);
+        notice?.remove();
     };
 }
 

@@ -2,15 +2,22 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { installUnwaitedPipelines } from "../../crates/timefly/src/web_startup.js";
 
+const COPY_SRC = 0x1;
+const COPY_DST = 0x2;
+const RENDER_ATTACHMENT = 0x10;
+
 // A browser whose frames and graphics queue go on when they are told to.
 function browser(vendor) {
     const frames = new Map();
     let numbered = 0;
     const answers = [];
+    const shown = [];
+    const notices = new Set();
     class GPUDevice {
         constructor() {
             this.queue = {
                 onSubmittedWorkDone: () => new Promise(resolve => answers.push(resolve)),
+                submit: ([copy]) => shown.push(copy),
             };
         }
         createRenderPipeline(descriptor) {
@@ -23,6 +30,13 @@ function browser(vendor) {
             const [width, height] = descriptor.size;
             return { descriptor, width, height, destroy() { this.destroyed = true; } };
         }
+        createCommandEncoder() {
+            let copy;
+            return {
+                copyTextureToTexture: (from, to, size) => { copy = [from.texture, to.texture, size]; },
+                finish: () => copy,
+            };
+        }
     }
     class GPUCanvasContext {
         constructor(canvas) {
@@ -32,13 +46,19 @@ function browser(vendor) {
             this.configuration = configuration;
         }
         getCurrentTexture() {
-            return "the canvas";
+            return { canvas: this.canvas, width: this.canvas.width, height: this.canvas.height };
         }
     }
     return {
         GPUDevice,
         GPUCanvasContext,
         navigator: { vendor },
+        document: {
+            createElement: () => ({ style: {}, remove() { notices.delete(this); } }),
+            body: { append: notice => notices.add(notice) },
+        },
+        shown,
+        notices,
         requestAnimationFrame(callback) {
             frames.set(++numbered, callback);
             return numbered;
@@ -110,24 +130,77 @@ test("a frame waits for the pipelines of the one before", async () => {
     assert.deepEqual(drawn, []);
 });
 
-test("behind the loading screen the game draws beside the canvas", () => {
+test("the game draws beside the canvas, which shows finished frames only", async t => {
     const device = new safari.GPUDevice();
-    const context = new safari.GPUCanvasContext({ width: 8, height: 6 });
+    const canvas = { width: 8, height: 6 };
+    const context = new safari.GPUCanvasContext(canvas);
+    context.configure({ device, format: "bgra8unorm", viewFormats: ["bgra8unorm-srgb"] });
+    assert.deepEqual(context.configuration, {
+        device,
+        format: "bgra8unorm",
+        viewFormats: ["bgra8unorm-srgb"],
+        usage: RENDER_ATTACHMENT | COPY_DST,
+    });
+    let drawn;
+    const draw = (then = () => {}) => {
+        safari.requestAnimationFrame(() => {
+            drawn = context.getCurrentTexture();
+            then();
+        });
+        safari.draw(0);
+    };
+    const { shown, notices } = safari;
+
+    // Behind the loading screen nothing is shown.
     safari.timeFlyStartup = {};
-    assert.equal(context.getCurrentTexture(), "the canvas");
-    const configuration = { device, format: "bgra8unorm", viewFormats: ["bgra8unorm-srgb"], usage: 0x11 };
-    context.configure(configuration);
-    assert.equal(context.configuration, configuration);
-
-    const beside = context.getCurrentTexture();
-    const { device: _, ...look } = configuration;
-    assert.deepEqual(beside.descriptor, { size: [8, 6], ...look });
-    assert.equal(context.getCurrentTexture(), beside);
-    context.canvas.width = 9;
-    const wider = context.getCurrentTexture();
-    assert.deepEqual([wider.width, beside.destroyed, wider.destroyed], [9, true, undefined]);
-
+    draw(() => device.createRenderPipeline({}));
+    assert.deepEqual(drawn.descriptor, {
+        size: [8, 6],
+        format: "bgra8unorm",
+        viewFormats: ["bgra8unorm-srgb"],
+        usage: RENDER_ATTACHMENT | COPY_SRC,
+    });
+    draw();
+    await safari.answer();
+    safari.draw(0);
+    assert.deepEqual(shown, []);
     delete safari.timeFlyStartup;
-    assert.equal(context.getCurrentTexture(), "the canvas");
-    assert.equal(wider.destroyed, true);
+
+    draw();
+    const beside = drawn;
+    assert.equal(shown.length, 1);
+    const [from, to, size] = shown.pop();
+    assert.equal(from, beside);
+    assert.equal(to.canvas, canvas);
+    assert.deepEqual(size, [8, 6]);
+
+    // A frame that asks for pipelines is shown when they are ready, and a long wait explained.
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    draw(() => device.createRenderPipeline({}));
+    draw();
+    assert.deepEqual(shown, []);
+    t.mock.timers.tick(300);
+    assert.equal(notices.size, 0);
+    t.mock.timers.tick(200);
+    assert.deepEqual([...notices].map(notice => notice.textContent), ["Preparing graphics…"]);
+    await safari.answer();
+    assert.equal(notices.size, 0);
+    assert.equal(shown.length, 1);
+    safari.draw(0);
+    assert.equal(shown.length, 2);
+    // A short one is not.
+    draw(() => device.createRenderPipeline({}));
+    draw();
+    await safari.answer();
+    t.mock.timers.tick(1000);
+    assert.equal(notices.size, 0);
+    safari.draw(0);
+
+    // A frame for a canvas that has changed since isn't shown, and the next has its new size.
+    shown.length = 0;
+    draw(() => { canvas.width = 9; });
+    assert.deepEqual(shown, []);
+    draw();
+    assert.equal(beside.destroyed, true);
+    assert.deepEqual(shown.map(([, , wider]) => wider), [[9, 6]]);
 });
