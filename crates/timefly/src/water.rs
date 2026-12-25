@@ -1578,7 +1578,7 @@ mod tests {
         }
         for line in [
             "    let plume = 0.72 * tide_plume(w.tide) * (1.0 - river_w);",
-            "    let sheen = water_sheen(water, plume + river_w * river_silt(length(w.flow)));\n    let reflection = max(mix(fresnel, 1.0, current), sheen);",
+            "    let sheen = water_sheen(water, plume + river_w * river_silt(length(w.flow)));\n    let reflection = mix(max(fresnel, sheen), 1.0, current);",
             "    let silt = river_silt(speed_mps);",
         ] {
             assert!(has_code(WATER_WESL, line), "water.wesl lacks {line:?}");
