@@ -1470,3 +1470,51 @@ fn a_river_s_dry_banks_are_not_water_on_a_field() {
     lake.water_level_m_mut().fill(510.0);
     assert!(drawn::field_wet(&lake, p));
 }
+
+/// `plainly_dry` never contradicts the full reading, on a lake's sloping shore with a river
+/// running into it, and it settles most of the dry ground.
+#[test]
+fn plainly_dry_ground_reads_dry_in_full() {
+    use super::swash::{SWASH_MAX_AMPLITUDE_M, swash_crest_m};
+    use crate::hydrology::params::RIBBON_NONE_M;
+    use crate::region::grid::encode_river;
+    const L: f32 = 100.0;
+    let mut grid = test_grid();
+    let half = 1.5 * grid.inner.spacing_m() as f32;
+    for f in [&mut grid.inner, &mut grid.apron] {
+        let ground: Vec<f32> = texels_of(f, |x, z| (100.0 + 0.004 * (x + 0.3 * z)) as f32);
+        let off_river: Vec<f32> = texels_of(f, |_, z| (z - 4_321.0) as f32);
+        for (i, (&h, &off)) in ground.iter().zip(&off_river).enumerate() {
+            let river = h > L && off.abs() < half;
+            f.elevation_m_mut()[i] = h;
+            f.water_level_m_mut()[i] = match (h < L, river) {
+                (true, _) => L,
+                (_, true) => h + 2.0,
+                _ => h - NO_WATER_DROP_M as f32,
+            };
+            if river {
+                f.river_mut()[i] = encode_river(half - off.abs(), 1.0, 0.0, off);
+            }
+        }
+    }
+    let (mut dry, mut settled) = (0, 0);
+    for k in 0..20_000 {
+        let t = f64::from(k);
+        // Half of them round the river's mouth, half over the whole inner field.
+        let span = if k % 2 == 0 { 3_000.0 } else { REGION_SIZE_M };
+        let (x, z) = (
+            span * ((t * 0.618_034).fract() - 0.5),
+            4_321.0 * f64::from((k + 1) % 2) + span * ((t * 0.754_878).fract() - 0.5),
+        );
+        let w = blended_water(&grid, x, z);
+        let washed = w.thickness_m > -SWASH_MAX_AMPLITUDE_M
+            || f64::from(w.ribbon_m) < RIBBON_NONE_M
+            || swash_crest_m(&grid, x, z) > 0.0;
+        dry += u32::from(!washed);
+        if plainly_dry(&grid, x, z, SWASH_MAX_AMPLITUDE_M) {
+            settled += 1;
+            assert!(!washed, "({x}, {z}): {w:?}");
+        }
+    }
+    assert!(settled * 10 > dry * 7, "{settled} of {dry}");
+}

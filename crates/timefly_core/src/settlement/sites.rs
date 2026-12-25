@@ -94,6 +94,9 @@ pub fn drawn_water(grid: &RegionGrid, x: f64, z: f64) -> Option<f32> {
 /// for navigation, shore probes and landings. Outside a river ribbon the blended
 /// level can extend well beyond the drawn bank.
 pub fn washes_over(grid: &RegionGrid, x: f64, z: f64) -> bool {
+    if crate::terrain::plainly_dry(grid, x, z, crate::terrain::swash::SWASH_MAX_AMPLITUDE_M) {
+        return false;
+    }
     let w = crate::terrain::blended_water(grid, x, z);
     if f64::from(w.ribbon_m) < crate::hydrology::params::RIBBON_NONE_M {
         return w.ribbon_m >= 0. && w.thickness_m > WET_M;
