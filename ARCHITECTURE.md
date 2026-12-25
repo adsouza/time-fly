@@ -1072,8 +1072,9 @@ a climb starts (`NavPhaseChanged`), a soft tick when a slider or key time change
 The same code builds for both targets. The main differences are:
 
 - **Concurrency.** Natively, region generation and the water pass run on Bevy's task pools.
-  Desktop browsers default to a dedicated worker. Phones and tablets default to time-boxed
-  slices on the page. Use `?worker=0` for page slices or `?worker=1` for the worker.
+  Desktop browsers default to a dedicated worker, and so do phones and tablets whose browser
+  reports 8 GB of memory or more. Others default to time-boxed slices on the page. Use
+  `?worker=0` for page slices or `?worker=1` for the worker.
   [The JavaScript pump](packaging/web/region-worker.js) transfers buffers and yields between
   30 ms slices so the engine can receive cancellation. The shell's `region::worker` link
   assigns request IDs to regions and water passes. Refinement names the exact pass whose

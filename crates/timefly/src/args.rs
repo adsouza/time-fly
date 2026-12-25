@@ -141,7 +141,7 @@ pub struct LaunchArgs {
     /// Fixed regional night lighting for flight inspection (web: `?night`).
     pub night: bool,
     /// Web: `?worker=0` makes regions on the page's main thread, `?worker=1` in the region
-    /// worker even on a phone or tablet (`region::worker`); unset, desktop browsers use it.
+    /// worker on any device (`region::worker`); unset, computers and devices with room for it do.
     pub worker: Option<bool>,
     /// `--new-flight` (web: `?new-flight`): start at the usual opening instead of where the
     /// player last left off (`crate::resume`). The saved flight is kept until this one saves
