@@ -13,12 +13,14 @@ const MOST_PROGRAMS = 10;
 const TELLING = [
     ["plants", "sway_offset"],
     ["water", "white_water_foam"],
-    ["ground", "ground_marks"],
+    ["ground", "lod_tint"],
+    ["terrain shadows", "draws_relief"],
     ["rocks", "collar_coverage"],
     ["buildings", "filtered_band"],
     ["dragonfly", "flap_phase"],
     ["clouds", "cloud_depth"],
-    ["bed", "bed_look"],
+    ["sky", "SkyParams"],
+    ["interface", "draw_uinode"],
 ];
 
 export function programLabel(id, source) {
@@ -180,10 +182,16 @@ export function offerFrameCost(scope = globalThis) {
     for (const type of ["pointerdown", "pointerup", "touchstart", "touchend", "mousedown"]) {
         panel.addEventListener(type, event => event.stopPropagation());
     }
+    let copied = false;
     button.addEventListener("click", async () => {
+        if (copied) {
+            panel.remove();
+            return;
+        }
         if (text.value) {
             await scope.navigator.clipboard.writeText(text.value);
-            button.textContent = "Copied";
+            copied = true;
+            button.textContent = "Copied. Close";
             return;
         }
         panel.style.visibility = "hidden";
