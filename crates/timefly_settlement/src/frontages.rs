@@ -5,6 +5,7 @@ use bevy_math::DVec2;
 use std::f64::consts::{FRAC_PI_2, FRAC_PI_4};
 use timefly_core::cell_map::CellMap;
 use timefly_core::deep_time::YearCe;
+use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::lookup::examined;
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::settlement::architecture::Design;
@@ -14,6 +15,7 @@ use timefly_core::settlement::layout::{
 };
 use timefly_core::settlement::{Building, Layout, Site, SiteCarry, SiteOrigin, Style, europe};
 
+use crate::roads::block_street_m;
 use crate::street_fronts::{StreetFronts, lines_streets};
 
 const CELL: f64 = 64.;
@@ -119,12 +121,9 @@ impl StreetFrontages {
         basis: &FrameBasis,
         year: YearCe,
     ) -> Option<(OrientedRect, Design)> {
-        use timefly_core::{
-            geo::{geo_to_latlon, render_to_geo},
-            settlement::{
-                architecture::{brownstone_share, rowhouse_at},
-                sites::seed_unit_at,
-            },
+        use timefly_core::settlement::{
+            architecture::{brownstone_share, rowhouse_at},
+            sites::seed_unit_at,
         };
         if self.streets.is_empty() {
             return None;
@@ -289,6 +288,93 @@ pub fn block_pieces(b: &Building) -> Vec<Building> {
         .collect()
 }
 
+/// The most (m) a street may drift across a block's piece from one end to the other, before the
+/// block is first halved along the street ([`cut_along`]).
+const CUT_DRIFT_M: f64 = 6.0;
+
+/// Block `r` cut along the street from `a` to `b` (`half` m wide to its edge) that runs through
+/// it: on each side with room for one, the larger of a piece turned to the street and one left
+/// as the block lies. Where the street runs so aslant that either would waste much ground, the
+/// block's two halves along it instead, for each to be cut in its turn.
+fn cut_along(r: &OrientedRect, (a, b, half): (DVec2, DVec2, f64)) -> Vec<OrientedRect> {
+    let axis = (b - a).normalize();
+    let yaw = (-axis.y).atan2(axis.x);
+    // The block's side that runs nearest the street's way, and the street's turn from it.
+    let quarters = ((yaw - r.yaw) / FRAC_PI_2).round();
+    let own = r.yaw + quarters * FRAC_PI_2;
+    let (sin, cos) = (yaw - own).sin_cos();
+    let [long, deep] = if quarters.rem_euclid(2.0) == 0.0 {
+        r.half
+    } else {
+        [r.half[1], r.half[0]]
+    };
+    let centre = DVec2::from(r.centre);
+    let way = DVec2::new(own.cos(), -own.sin());
+    let drift = long * sin.abs();
+    if drift > CUT_DRIFT_M && long >= 2.0 * BLOCK_PIECE_MIN_HALF_M {
+        return [-0.5, 0.5]
+            .map(|k| OrientedRect {
+                centre: (centre + way * (long * k)).to_array(),
+                half: [long * 0.5, deep],
+                yaw: own,
+            })
+            .to_vec();
+    }
+    // A piece from the street's edge, `near` m out from the middle, to the block's, `far`.
+    let piece = |across: DVec2, yaw: f64, near: f64, far: f64| {
+        let depth = (far - near.max(-far)) * 0.5;
+        let lost = if yaw == own { 0.0 } else { depth * sin.abs() };
+        OrientedRect {
+            centre: (centre + across * (far - depth)).to_array(),
+            half: [long * if yaw == own { 1.0 } else { cos } - lost, depth],
+            yaw,
+        }
+    };
+    let clear = half + SETBACK + 0.05;
+    let (square, plumb) = (axis.perp(), way.perp());
+    let street = (a - centre).dot(square);
+    [-1.0, 1.0]
+        .into_iter()
+        .filter_map(|side| {
+            let turned = piece(
+                square * side,
+                yaw,
+                street * side + clear,
+                deep * cos - drift * 0.5,
+            );
+            let edge = (street * side + clear + drift) / cos;
+            [turned, piece(plumb * side, own, edge, deep)]
+                .into_iter()
+                .filter(|r| r.half[0].min(r.half[1]) >= BLOCK_PIECE_MIN_HALF_M)
+                .max_by(|a, b| spread(a).total_cmp(&spread(b)))
+        })
+        .collect()
+}
+
+/// A quarter of the ground (m²) `r` covers.
+fn spread(r: &OrientedRect) -> f64 {
+    r.half[0] * r.half[1]
+}
+
+/// How much (m) of the street from `a` to `b`, `half` m wide to its edge, runs within `r`.
+fn length_within(r: &OrientedRect, (a, b, half): (DVec2, DVec2, f64)) -> f64 {
+    let [a, b] = [a, b].map(|p| DVec2::from(r.to_local(p.x, p.y)));
+    let (d, reach) = (b - a, DVec2::from(r.half) + half);
+    let (mut from, mut to) = (0.0_f64, 1.0_f64);
+    for i in 0..2 {
+        if d[i].abs() < 1e-9 {
+            if a[i].abs() >= reach[i] {
+                return 0.0;
+            }
+            continue;
+        }
+        let ends = [(-reach[i] - a[i]) / d[i], (reach[i] - a[i]) / d[i]];
+        from = from.max(ends[0].min(ends[1]));
+        to = to.min(ends[0].max(ends[1]));
+    }
+    (to - from).max(0.0) * d.length()
+}
+
 /// A city block and its near-detail houses get the same rigid transform. A block
 /// spanning an intersection can be left out while eligible individual lots still fit.
 #[derive(Clone)]
@@ -309,6 +395,8 @@ pub struct StreetFit {
     fronts: Option<Box<StreetFronts>>,
     lined: bool,
     wanted: usize,
+    /// The least width (m) of a street that parts its blocks ([`block_street_m`]).
+    parting_m: f64,
     occupied: SurveyGround,
     moved: SurveyGround,
     /// The distant blocks placed so far.
@@ -358,6 +446,8 @@ impl StreetFit {
             }
         }
         let wanted = houses.len();
+        let (lat, lon) = geo_to_latlon(render_to_geo(site.centre));
+        let parting_m = block_street_m(lat, lon, year);
         let fronts = StreetFronts::new(&site, dealt, &carry, streets, basis, year).map(Box::new);
         Self {
             lined: fronts.is_some(),
@@ -372,6 +462,7 @@ impl StreetFit {
             houses,
             transforms: Vec::new(),
             next: 0,
+            parting_m,
             occupied,
             moved: SurveyGround::default(),
             built: SurveyGround::default(),
@@ -422,7 +513,8 @@ impl StreetFit {
                 // A block too big for the room between the mapped lanes stands in pieces
                 // that fit (Granada 1450: the Albaicín's lanes left their blocks bare).
                 if mass && !survey.blocks.overlaps(&original) {
-                    self.masses.extend(block_pieces(&b));
+                    let pieces = self.pieces(survey, basis, &b, &original);
+                    self.masses.extend(pieces);
                 }
                 continue;
             };
@@ -451,6 +543,41 @@ impl StreetFit {
             self.drop_broken_rows();
         }
         done
+    }
+
+    /// The pieces distant block `b`, laid at `original`, is tried again in: cut along the street
+    /// that runs furthest through it, or else in quarters ([`block_pieces`]).
+    fn pieces(
+        &self,
+        survey: &crate::survey::Survey,
+        basis: &FrameBasis,
+        b: &Building,
+        original: &OrientedRect,
+    ) -> Vec<Building> {
+        let reach = original.half[0].hypot(original.half[1]);
+        let street = survey
+            .streets
+            .nearby(original.centre.into(), reach)
+            .filter(|&(_, _, half)| 2.0 * half >= self.parting_m)
+            .map(|street| (length_within(original, street), street))
+            .filter(|&(length, _)| length > 0.0)
+            .max_by(|a, b| a.0.total_cmp(&b.0));
+        let Some((_, street)) = street else {
+            return block_pieces(b);
+        };
+        let cut = cut_along(original, street);
+        // A street that only brushes a corner cuts nothing off.
+        if cut.iter().any(|r| spread(r) > 0.95 * spread(original)) {
+            return block_pieces(b);
+        }
+        cut.iter()
+            .filter_map(|piece| {
+                Some(Building {
+                    footprint: self.carry.local_footprint(basis, piece)?,
+                    ..*b
+                })
+            })
+            .collect()
     }
 
     /// Where house `b`, laid at `original`, stands: moved with its block, or to the nearest
@@ -622,8 +749,8 @@ impl StreetFit {
     }
 }
 
-/// The sizes a distant block is tried at before it is cut in pieces, which cost more to draw.
-const BLOCK_SHRINK: [f64; 2] = [0.85, 0.7];
+/// The size a distant block is tried at before it is cut in pieces, which cost more to draw.
+const BLOCK_SHRINK: [f64; 1] = [0.92];
 
 /// The two triangles of the lot at `fit`, slightly inset, so that walls may meet.
 fn guard(fit: &OrientedRect) -> [[DVec2; 3]; 2] {
@@ -1189,6 +1316,39 @@ mod block_piece_tests {
             form: FormId(3),
             material: MaterialId(1),
         }
+    }
+
+    /// A street straight through a block leaves a piece on each side, clear of it, and little
+    /// other ground bare; one far aslant halves the block first; one along its edge leaves one.
+    #[test]
+    fn a_street_cuts_a_block_along_its_own_line() {
+        let r = block([40., 20.], 0.7).footprint;
+        let street = |turn: f64, off: f64| {
+            let (yaw, c) = (r.yaw + turn, DVec2::from(r.centre));
+            let way = DVec2::new(yaw.cos(), -yaw.sin());
+            let at = c + way.perp() * off;
+            (at - way * 90., at + way * 90., 3.)
+        };
+        let clear = |piece: &OrientedRect, s: (DVec2, DVec2, f64)| {
+            let across = (s.1 - s.0).normalize().perp();
+            let out = piece.corners().map(|p| (DVec2::from(p) - s.0).dot(across));
+            out.iter().all(|&d| d > s.2) || out.iter().all(|&d| d < -s.2)
+        };
+        for turn in [0., 0.1, -0.1, FRAC_PI_2, FRAC_PI_2 + 0.2, -0.2 - FRAC_PI_2] {
+            let s = street(turn, 2.);
+            let cut = cut_along(&r, s);
+            assert_eq!(cut.len(), 2, "{turn}");
+            assert!(cut.iter().all(|p| clear(p, s)), "{turn}: {cut:?}");
+            let left: f64 = cut.iter().map(spread).sum();
+            assert!(left > 0.6 * spread(&r), "{turn}: {left}");
+        }
+        let halves = cut_along(&r, street(0.6, 0.));
+        assert_eq!(halves.len(), 2);
+        assert!((halves.iter().map(spread).sum::<f64>() - spread(&r)).abs() < 1e-6);
+        assert_eq!(cut_along(&r, street(0., 18.)).len(), 1);
+        assert!(
+            length_within(&r, street(0., 0.)) > 80. && length_within(&r, street(0., 24.)) == 0.
+        );
     }
 
     /// A turned block splits into four quarters that tile it exactly; a quarter too narrow to

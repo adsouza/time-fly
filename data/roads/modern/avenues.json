@@ -1,0 +1,84 @@
+{
+ "release": "2026-11-18.0",
+ "towns": [
+  {
+   "id": "nanjing",
+   "box": [118.735, 31.99, 118.84, 32.1],
+   "unnamed_wide": 1980,
+   "second_carriageway": 1960,
+   "avenues": [
+    {
+     "year": 1929,
+     "names": ["中山北路", "中山路", "中山东路"],
+     "source": "Built 1928-1929 for Sun Yat-sen's funeral: https://www.163.com/dy/article/FAK3VR7F0524CPSF.html"
+    },
+    {
+     "year": 1930,
+     "names": ["中山南路"],
+     "north_of": 32.0262,
+     "source": "Zhongzheng Road, named 1930: https://k.sina.cn/article_1653603955_628ffe73020014k33.html"
+    },
+    {
+     "year": 1980,
+     "names": ["中山南路"],
+     "south_of": 32.0262,
+     "source": "Not on the US Army plan of 1955 (NI 50-16, UT Austin); the year is a guess"
+    },
+    {
+     "year": 1931,
+     "names": ["汉中路"],
+     "source": "Under the Capital Plan, after Zhongshan Road (as above); the year is a guess"
+    },
+    {
+     "year": 1934,
+     "names": ["广州路", "上海路", "莫愁路"],
+     "source": "Ordered 1 August 1934 (as above)"
+    },
+    {
+     "year": 1934,
+     "names": ["中央路"],
+     "source": "On the US Army map of 1945 (AMS, UT Austin); the year is a guess"
+    },
+    {
+     "year": 1959,
+     "names": ["北京西路"],
+     "source": "Built 1933-1959: https://zh.wikipedia.org/wiki/北京西路_(南京)"
+    },
+    {
+     "year": 1960,
+     "names": ["进香河路"],
+     "source": "Still a stream on the plan of 1955; the year is a guess"
+    },
+    {
+     "year": 1980,
+     "names": ["洪武北路", "长乐路", "集庆路", "龙蟠中路", "龙蟠路", "龙蟠南路", "应天大街", "内环西线", "内环南线", "内环东线", "内环北线", "凤台路", "凤台南路", "虎踞南路", "虎踞路", "虎踞北路", "九华山隧道", "西安门隧道", "通济门隧道", "水西门隧道", "清凉门隧道", "玄武湖隧道", "红山路隧道", "新模范马路", "江宁路", "水西门大街", "汉中门大街", "鼓楼地下立交", "西城路", "玄武大道", "红山南路", "集庆门大街", "雨花西路", "雨花南路", "大明路", "应天东街", "饮马桥", "宏光路", "王府大街", "South Zhongshan Road"],
+     "source": "Not on the plan of 1955; the year is a guess"
+    }
+   ]
+  },
+  {
+   "id": "suzhou",
+   "box": [120.598, 31.283, 120.645, 31.337],
+   "unnamed_wide": 1980,
+   "second_carriageway": 1960,
+   "avenues": [
+    {
+     "year": 1994,
+     "names": ["竹辉路"],
+     "source": "Complete in 1994 over the vegetable plots of the old South Garden: https://www.sina.cn/weibo/detail/5344925946482371.html"
+    },
+    {
+     "year": 1993,
+     "second_carriageway": true,
+     "names": ["干将东路", "干将西路"],
+     "source": "Lanes joined and widened from October 1992: https://www.163.com/dy/article/L65I71M30556DGM8.html"
+    },
+    {
+     "year": 1980,
+     "names": ["莫邪路", "南园北路", "南园南路", "平齐路", "盘胥路", "北环东路", "北环西路", "北环快速路", "东环路", "东环快速路", "N. Express Ring Rd", "苏站路", "东汇路", "西汇路", "南门路", "北环辅路隧道", "娄江快速路", "广济北路", "广济路", "阊胥路", "盘门路", "翠庭路"],
+     "source": "Along the moat, or over the old north and south gardens; the year is a guess"
+    }
+   ]
+  }
+ ]
+}

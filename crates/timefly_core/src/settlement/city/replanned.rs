@@ -4,10 +4,15 @@
 //! wasn't built up back then"). Streets seldom move once a district is built: a fire or a siege
 //! mostly left the plots, and so the streets, where they were. The towns in [`REPLANNED`] are the
 //! exceptions: razed or cut through on a new plan, they keep made-up streets until it was built.
+//! The towns in [`KEPT`] are exceptions the other way: old maps show today's streets there
+//! centuries before 1800. An avenue cut through an old town later waits for its own year
+//! ([`opened_by`]).
+
+use std::sync::LazyLock;
 
 use crate::deep_time::YearCe;
 
-/// The first year whose cities take today's streets at all.
+/// The first year whose cities take today's streets, outside the [`KEPT`] towns.
 pub const TODAYS_STREETS_FROM_CE: f64 = 1800.0;
 
 /// The year from which a stop takes today's motorways' feeders and service lanes and its long
@@ -68,16 +73,90 @@ const REPLANNED: [Replanned; 32] = [
     replanned(47.9200, 106.9170, 3.0, 1960.0), // Ulaanbaatar: felt town to Soviet plan.
 ];
 
+/// An old town whose streets an old map or a study shows to be today's: its middle (degrees north
+/// and east), its radius (km), and the year from which its plan stood.
+struct Kept {
+    at: [f64; 2],
+    km: f64,
+    from: f64,
+}
+
+const KEPT: [Kept; 3] = [
+    // Suzhou, within its moat. The stone map of 1229 shows today's grid of streets and canals,
+    // laid out again after the sack of 1130.
+    Kept {
+        at: [31.3105, 120.6210],
+        km: 2.8,
+        from: 1150.0,
+    },
+    // Nanjing: the city of the Southern Tang, which the Song and Yuan kept.
+    Kept {
+        at: [32.0290, 118.7820],
+        km: 2.0,
+        from: 940.0,
+    },
+    // And the west and middle of the Ming city, whose streets changed little up to 1910
+    // (doi.org/10.1186/s40494-024-01400-4). Not the palace in its east, a ruin built over since.
+    Kept {
+        at: [32.0450, 118.7700],
+        km: 3.2,
+        from: 1393.0,
+    },
+];
+
+/// How far (km) `lat`, `lon` lies from `at` (degrees north and east).
+fn km_from(at: [f64; 2], lat: f64, lon: f64) -> f64 {
+    const KM_PER_DEGREE: f64 = 111.2;
+    let north = (lat - at[0]) * KM_PER_DEGREE;
+    let east = (lon - at[1]) * KM_PER_DEGREE * lat.to_radians().cos();
+    north.hypot(east)
+}
+
+/// Whether `lat`, `lon` (degrees) lies in or within `reach_km` of a [`KEPT`] town, its plan laid
+/// by calendar `year`.
+pub fn kept_town(lat: f64, lon: f64, reach_km: f64, year: YearCe) -> bool {
+    KEPT.iter()
+        .any(|k| year >= k.from && km_from(k.at, lat, lon) < k.km + reach_km)
+}
+
+/// Whether any city within `reach_km` of `lat`, `lon` (degrees) takes today's streets in calendar
+/// `year`: everywhere from [`TODAYS_STREETS_FROM_CE`], and earlier in a [`KEPT`] town.
+pub fn todays_streets(lat: f64, lon: f64, reach_km: f64, year: YearCe) -> bool {
+    year >= TODAYS_STREETS_FROM_CE || kept_town(lat, lon, reach_km, year)
+}
+
 /// Whether the streets at `lat`, `lon` (degrees) lay in calendar `year` where today's do, where
 /// a city had built there by then.
 pub fn todays_plan(lat: f64, lon: f64, year: YearCe) -> bool {
-    const KM_PER_DEGREE: f64 = 111.2;
-    year >= TODAYS_STREETS_FROM_CE
-        && !REPLANNED.iter().any(|r| {
-            let north = (lat - r.at[0]) * KM_PER_DEGREE;
-            let east = (lon - r.at[1]) * KM_PER_DEGREE * lat.to_radians().cos();
-            year < r.from && north.hypot(east) < r.km
+    todays_streets(lat, lon, 0.0, year)
+        && !REPLANNED
+            .iter()
+            .any(|r| year < r.from && km_from(r.at, lat, lon) < r.km)
+}
+
+/// Today's streets that were cut through or beside an old town, by their survey id, and the year
+/// each stood by (`tools/bakers/bake_street_openings.py`).
+static OPENED: LazyLock<Vec<(u64, f64)>> = LazyLock::new(|| {
+    let years: std::collections::BTreeMap<String, Vec<u64>> = serde_json::from_str(include_str!(
+        "../../../../../data/roads/modern/openings.json"
+    ))
+    .expect("street openings");
+    let mut opened: Vec<_> = years
+        .into_iter()
+        .flat_map(|(year, ids)| {
+            let year = year.parse().expect("a year");
+            ids.into_iter().map(move |id| (id, year))
         })
+        .collect();
+    opened.sort_unstable_by_key(|&(id, _)| id);
+    opened
+});
+
+/// Whether today's street `id` had been cut by calendar `year`, where its city had built.
+pub fn opened_by(id: u64, year: YearCe) -> bool {
+    OPENED
+        .binary_search_by_key(&id, |&(id, _)| id)
+        .map_or(true, |i| year >= OPENED[i].1)
 }
 
 #[cfg(test)]
@@ -99,15 +178,57 @@ mod tests {
     }
 
     #[test]
+    fn a_kept_town_takes_todays_streets_from_its_own_year() {
+        let plan = |lat, lon, year| todays_plan(lat, lon, YearCe(year));
+        // Suzhou's Guanqian Street, the south of Nanjing, and the north of its Ming city.
+        let (suzhou, south, north) = (
+            (31.3130, 120.6230),
+            (32.0200, 118.7830),
+            (32.0600, 118.7750),
+        );
+        for (at, before, from) in [
+            (suzhou, 1100., 1200.),
+            (south, 850., 1200.),
+            (north, 1350., 1450.),
+        ] {
+            assert!(
+                !plan(at.0, at.1, before) && plan(at.0, at.1, from),
+                "{at:?}"
+            );
+            assert!(plan(at.0, at.1, 1776.), "{at:?}");
+        }
+        // Not the Ming palace, nor Hangzhou.
+        assert!(!plan(32.0400, 118.8150, 1776.) && !plan(30.2500, 120.1700, 1776.));
+        // The streets around a kept town load with it.
+        assert!(todays_streets(31.3450, 120.6210, 1.5, YearCe(1450.)));
+    }
+
+    #[test]
+    fn an_avenue_waits_for_its_year() {
+        let ids = |year: f64| {
+            let of = OPENED.iter().filter(move |o| o.1 == year);
+            of.map(|o| o.0).collect::<Vec<_>>()
+        };
+        assert!(OPENED.windows(2).all(|w| w[0].0 < w[1].0), "an id twice");
+        // Nanjing's Zhongshan Road.
+        assert!(!ids(1929.).is_empty());
+        for id in ids(1929.) {
+            assert!(!opened_by(id, YearCe(1900.)) && opened_by(id, YearCe(1929.)));
+        }
+        assert!(opened_by(1, YearCe(1200.)));
+    }
+
+    #[test]
     fn every_replanned_town_is_a_recorded_city() {
-        for r in &REPLANNED {
+        let towns = REPLANNED.iter().map(|r| r.at);
+        for at in towns.chain(KEPT.iter().map(|k| k.at)) {
             let near = crate::settlement::recorded::shipped_cities()
                 .iter()
                 .any(|c| {
-                    let here = crate::geo::latlon_to_geo(r.at[0], r.at[1]).0;
+                    let here = crate::geo::latlon_to_geo(at[0], at[1]).0;
                     c.centre.0.dot(here) > (12.0_f64 / 6371.0).cos()
                 });
-            assert!(near, "{:?}", r.at);
+            assert!(near, "{at:?}");
         }
     }
 }
