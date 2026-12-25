@@ -81,6 +81,7 @@ fn bench_app(config: RegionBenchConfig) -> App {
     .insert_resource(HydroSettings {
         enabled: true,
         sizes: HYDRO_SIZES,
+        ..default()
     })
     .insert_resource(RegionSettings {
         inner_res: 129,

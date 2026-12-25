@@ -92,6 +92,10 @@ pub enum HydroPassNotice {
         age: YearsBp,
         error: crate::region::worker::WorkerError,
     },
+    ShippedRefused {
+        age: YearsBp,
+        error: String,
+    },
     UnplacedLakeLevel {
         age: YearsBp,
         lake: String,
@@ -136,6 +140,12 @@ impl HydroPassNotice {
                 age_years = age.0,
                 error = %error,
                 "the region worker could not run the era's pass; the page runs it"
+            ),
+            Self::ShippedRefused { age, error } => warn!(
+                event,
+                age_years = age.0,
+                error = error.as_str(),
+                "the pass shipped for the era can't be used; it was worked out"
             ),
             // Keep the message text verbatim (`tests/region_loading.rs` checks for it).
             Self::UnplacedLakeLevel { age, lake } => warn!(
