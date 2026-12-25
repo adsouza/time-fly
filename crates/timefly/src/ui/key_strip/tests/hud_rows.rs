@@ -261,6 +261,77 @@ fn the_buttons_are_at_the_top_centre_where_there_is_room() {
     }
 }
 
+/// Owner, 2026-12-25: where the hints take three rows, "left align the 3 hints on the left" and
+/// "align the left sides of all the hints in the right column", or its right sides where the screen
+/// is too narrow for that.
+#[test]
+fn three_rows_of_hints_are_two_columns() {
+    for (w, h, columns) in [
+        (275, 520, None),
+        (317, 600, Some(JustifySelf::End)),
+        (360, 780, Some(JustifySelf::Start)),
+        (412, 780, Some(JustifySelf::Start)),
+        (740, 330, None),
+        (915, 412, None),
+    ] {
+        let mut f = over(SEA, w, h);
+        let strip = f.rect_of::<KeyStrip>();
+        let hints = f.hint_rects();
+        assert_eq!(f.display() == Display::Grid, columns.is_some(), "{w}x{h}");
+        let Some(columns) = columns else {
+            continue;
+        };
+        assert_eq!((hints.len(), f.rows()), (6, 3), "{w}x{h}");
+        let same = |a: f32, b: f32| (a - b).abs() <= 1.0;
+        let edge = hints[1..].iter().step_by(2);
+        let edge = edge.map(|hint| hint.max.x).fold(0.0, f32::max);
+        assert!(same(edge, strip.max.x), "{w}x{h}: {edge}");
+        for pair in hints.chunks(2) {
+            let (left, right) = (pair[0], pair[1]);
+            assert!(same(left.min.x, strip.min.x), "{w}x{h}: {left:?}");
+            assert!(
+                left.max.x + 5.0 < right.min.x,
+                "{w}x{h}: {left:?} {right:?}"
+            );
+            assert!(
+                if columns == JustifySelf::Start {
+                    same(right.min.x, hints[1].min.x)
+                } else {
+                    same(right.max.x, strip.max.x)
+                },
+                "{w}x{h}: {right:?}"
+            );
+        }
+    }
+    // Turning the phone goes back to rows in the middle.
+    let mut f = over(SEA, 412, 780);
+    f.resize(915);
+    f.settle();
+    assert_eq!((f.display(), f.rows()), (Display::Flex, 1));
+}
+
+/// Owner, 2026-12-25: "When the lat/long text needs to wrap then we shouldn't leave unused extra
+/// padding on the right."
+#[test]
+fn a_position_on_two_lines_has_no_empty_room_beside_it() {
+    let mut on_two = 0;
+    for (w, h) in [(275, 520), (317, 600), (412, 780), (704, 255), (915, 332)] {
+        for place in [SEA, COUNTRY, PAST] {
+            let mut f = over(place, w, h);
+            let position = row(&mut f, HudRow::Place)[0];
+            let text = f.single::<PositionText>();
+            let text = f.app.world().get::<Text>(text).unwrap().0.clone();
+            assert_eq!(text.contains('\n'), position.height() > 22.0, "{w}x{h}");
+            if text.contains('\n') {
+                on_two += 1;
+                // As wide as `128.98° W (then)`.
+                assert!(position.width() < 130.0, "{w}x{h}: {position:?}");
+            }
+        }
+    }
+    assert!(on_two > 3, "{on_two}");
+}
+
 /// Owner, 2026-12-25: the compass "at the top", clear of the loudspeaker however long the position
 /// is, and "all the altitude UI is grouped together below the 2D position UI".
 #[test]
@@ -328,7 +399,7 @@ fn held_sideways_the_position_and_cruise_go_beside_the_compass_where_height_is_s
             }
             // `(then)` goes on a second line only where there is no room for it.
             let one_line = position.height() < 22.0;
-            let then = place.at.contains("then") && w < 840;
+            let then = place.at.contains("then") && w <= 840;
             assert_eq!(one_line, !then, "{w}x{h}: {position:?}");
             // The altitude leaves its lines only on the lowest screens.
             let with_them = altitude.min.x == climb.min.x;

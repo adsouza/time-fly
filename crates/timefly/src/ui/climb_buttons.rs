@@ -13,7 +13,7 @@ use bevy::prelude::*;
 
 use super::altitude::HudColumn;
 use super::key_strip::{InputKind, KeyStrip, LastInput};
-use super::position::spawn_position;
+use super::position::{break_readout, spawn_position, update_readout};
 use super::throttle::{Direction, ThrottleKind, ThrottleRow, chevron};
 use super::{BlocksCamera, HUD_READOUT_COLOR, TEXT_COLOR};
 use crate::application::dive::DiveState;
@@ -107,7 +107,9 @@ impl Plugin for ClimbButtonsPlugin {
                 (
                     show_buttons,
                     fade_buttons,
-                    super::hud_rows::keep_off_the_strip,
+                    (super::hud_rows::keep_off_the_strip, break_readout)
+                        .chain()
+                        .after(update_readout),
                 )
                     .before(bevy::ui::UiSystems::Prepare),
             );
