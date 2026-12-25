@@ -2520,18 +2520,6 @@ fn sudden_levels_of_detail_share_no_tree() {
     assert!(held[end_m..].iter().all(|&times| times == 0));
 }
 
-/// The same share of the time on a slow phone as on a computer, and more while trees are missing.
-#[test]
-fn a_slow_frame_gives_plants_a_share_of_it() {
-    let ms = |ms: f64| Duration::from_secs_f64(ms / 1000.0);
-    let paced = |frame, bare| paced_budget(web_plant_budget(), ms(frame), bare).as_secs_f64() * 1e3;
-    assert!((paced(8.0, false) - WEB_PLANT_BUDGET_MS).abs() < 1e-6);
-    assert!((paced(50.0, false) - 5.0).abs() < 1e-6);
-    assert!((paced(50.0, true) - 12.5).abs() < 1e-6);
-    // The first frame after a long hold.
-    assert!((paced(3_000.0, true) - MOST_PLANT_BUDGET_MS).abs() < 1e-6);
-}
-
 #[test]
 fn the_ground_is_bare_until_the_plants_in_sight_stand() {
     let mode = GenMode::Budgeted {

@@ -31,6 +31,23 @@ impl Watch {
     }
 }
 
+/// The share of a long frame that goes to scenery beyond the camera's sight.
+const AHEAD_SHARE: f64 = 0.1;
+/// The share while the ground in sight is still bare: its trees matter more than its frame rate.
+const BARE_SHARE: f64 = 0.25;
+/// No frame gives one kind of scenery more than this (ms), however long the last one took.
+const MOST_PACED_BUDGET_MS: f64 = 16.0;
+
+/// The web's time box for placing scenery in a frame, when the last one took `frame`: a fixed one
+/// would give a phone at 20 fps a third of the plants a second that a computer at 60 gets, and its
+/// forests came seconds after their ground (the owner's Pixel 11, 2026-12-25). `bare`: the ground
+/// in sight misses plants.
+pub(crate) fn paced_budget(least: Duration, frame: Duration, bare: bool) -> Duration {
+    let share = if bare { BARE_SHARE } else { AHEAD_SHARE };
+    let most = Duration::from_secs_f64(MOST_PACED_BUDGET_MS / 1000.0);
+    frame.mul_f64(share).min(most).max(least)
+}
+
 /// A future that is pending once: it hands control back to whoever polls the run, and wakes it
 /// so that an executor (a native task pool) polls it again.
 pub(crate) struct YieldOnce(pub(crate) bool);
@@ -186,6 +203,19 @@ impl FrameWindow {
 #[cfg(test)]
 mod tests {
     use super::*;
+    /// The same share of the time on a slow phone as on a computer, and more while trees are
+    /// missing.
+    #[test]
+    fn a_slow_frame_gives_scenery_a_share_of_it() {
+        let ms = |ms: f64| Duration::from_secs_f64(ms / 1000.0);
+        let paced = |frame, bare| paced_budget(ms(1.5), ms(frame), bare).as_secs_f64() * 1e3;
+        assert!((paced(8.0, false) - 1.5).abs() < 1e-6);
+        assert!((paced(50.0, false) - 5.0).abs() < 1e-6);
+        assert!((paced(50.0, true) - 12.5).abs() < 1e-6);
+        // The first frame after a long hold.
+        assert!((paced(3_000.0, true) - MOST_PACED_BUDGET_MS).abs() < 1e-6);
+    }
+
     #[test]
     fn placement_keeps_room_for_the_next_step() {
         let ms = Duration::from_millis;
