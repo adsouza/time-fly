@@ -2464,7 +2464,8 @@ pub async fn finalize_grid_sliced(
     });
     grid.inner.ground_features_mut().extend(beds);
     checkpoint.checkpoint().await;
-    timefly_core::settlement::city::lay(grid, timefly_core::settlement::recorded::shipped_cities());
+    let cities = timefly_core::settlement::recorded::shipped_cities();
+    timefly_core::settlement::city::lay_sliced(grid, cities, checkpoint).await;
     timefly_core::works::clear_airport_grounds(grid);
     checkpoint.checkpoint().await;
     timefly_core::region::strata::lay(grid);

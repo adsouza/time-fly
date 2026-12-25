@@ -1510,6 +1510,8 @@ fn plainly_dry_ground_reads_dry_in_full() {
         let washed = w.thickness_m > -SWASH_MAX_AMPLITUDE_M
             || f64::from(w.ribbon_m) < RIBBON_NONE_M
             || swash_crest_m(&grid, x, z) > 0.0;
+        let stands = blended_surface_m(&grid, x, z) > blended_height_m(&grid, x, z) + 0.05;
+        assert_eq!(water_stands_over(&grid, x, z, 0.05), stands, "({x}, {z})");
         dry += u32::from(!washed);
         if plainly_dry(&grid, x, z, SWASH_MAX_AMPLITUDE_M) {
             settled += 1;
