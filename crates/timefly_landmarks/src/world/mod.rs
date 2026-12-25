@@ -7,6 +7,7 @@ use crate::prelude::*;
 use std::f32::consts::{PI, TAU};
 #[macro_use]
 mod finished;
+mod abu_qir;
 mod africa;
 mod alexandria;
 mod amarna;
@@ -337,6 +338,7 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| xian::build(s, id))
         .or_else(|| ur::build(s, id))
         .or_else(|| uruk::build(s, id))
+        .or_else(|| abu_qir::build(s, id))
         .or_else(|| babylon::build(s, id))
         .or_else(|| nineveh::build(s, id))
         .or_else(|| hattusa::build(s, id))

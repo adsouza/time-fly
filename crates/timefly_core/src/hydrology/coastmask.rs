@@ -122,6 +122,14 @@ fn unmade(land: f64, lat: f64, lon: f64, year: CalendarYear) -> f64 {
     super::made_land::dated_m(super::made_land::shipped(), land, lat, lon, year)
 }
 
+/// `rise_m`, the height (m) given to land that the elevation grid reads as sea floor, at `dir` in
+/// `year`: no higher than land the sea has since taken stood there
+/// ([`low_land_m`](super::made_land::low_land_m)).
+pub fn lost_land_m(dir: RenderDir, rise_m: f64, year: CalendarYear) -> f64 {
+    let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+    super::made_land::low_land_m(super::made_land::shipped(), rise_m, lat, lon, year)
+}
+
 /// The survey's land function at `dir` in metres, positive on land ([`land_metres`]).
 fn land_m(dir: DVec3, year: CalendarYear) -> f64 {
     let (lat, lon) = geo_to_latlon(render_to_geo(RenderDir(dir)));
@@ -1263,6 +1271,27 @@ mod harbour_tests {
         // Ras Al Khor was always water.
         assert!(water(25.1835, 55.2751, CalendarYear(2010)));
         assert!(water(25.2050, 55.3400, CalendarYear(1929)));
+    }
+
+    /// The land under Abu Qir Bay goes down in steps ([`super::super::made_land`]): the outer plain
+    /// by 500, Canopus after the flood of 741 to 742, Thonis-Heracleion by 786. The lagoon before
+    /// Thonis was always water, and what is shore today always land.
+    #[test]
+    fn canopus_and_thonis_stand_on_ground_until_they_sink() {
+        let dir = |lat: f64, lon: f64| geo_to_render(latlon_to_geo(lat, lon));
+        let water = |at, year| surveyed_water(at, CalendarYear(year));
+        let canopus = dir(31.3147, 30.0892);
+        // Thonis's own islands are its model's: this is the ground by its lagoon.
+        let thonis = dir(31.3280, 30.1240);
+        let plain = dir(31.3560, 30.1000);
+        for (at, sank) in [(plain, 500), (canopus, 742), (thonis, 786)] {
+            assert!(!water(at, -419) && !water(at, sank - 1), "before {sank}");
+            assert!(water(at, sank) && water(at, 2026), "from {sank}");
+            assert!(lost_land_m(at, 13.0, CalendarYear(-419)) < 2.5);
+            assert_eq!(lost_land_m(at, 13.0, CalendarYear(sank)), 13.0);
+        }
+        assert!(water(dir(31.3129, 30.1278), -419));
+        assert!(!water(dir(31.3000, 30.0600), -419) && !water(dir(31.3000, 30.0600), 2026));
     }
 
     /// Boston's filled land is water before it was filled ([`super::super::made_land`]): the

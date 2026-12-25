@@ -1,5 +1,5 @@
 {
-  "comment": "Famous shipwrecks the nymph can dive to (crates/timefly_core/src/landmarks/wrecks.rs). Only wrecks within its 50 m. Years are the calendar's, negative BCE; raised is the year a wreck was lifted or the last of it dug up.",
+  "comment": "Famous shipwrecks the nymph can dive to (crates/timefly_core/src/landmarks/wrecks.rs). Only wrecks within its 50 m. Years are the calendar's, negative BCE; raised is the year a wreck was lifted or the last of it dug up. Two are towns that sank (Ship::town), the ruins of landmarks in landmarks.json.",
   "wrecks": [
     {
       "ship": "uluburun",
@@ -27,6 +27,30 @@
       "beam_m": 11,
       "stages": [{"from": -65, "state": "broken"}, {"from": 300, "state": "mound"}],
       "source": "https://en.wikipedia.org/wiki/Antikythera_wreck (35.8897 N 23.3078 E; sunk 70 to 60 BCE; about 45 to 55 m down; statues, jars and the mechanism raised from 1900 on; hull planks and lead anchors still there). The map has a shelf of 5 to 16 m there; the bearing is the game's choice"
+    },
+    {
+      "ship": "canopus",
+      "name": "Canopus",
+      "anchor": [31.31461, 30.08895],
+      "bow_deg": 0,
+      "list_deg": 0,
+      "depth_m": 5.5,
+      "length_m": 116,
+      "beam_m": 66,
+      "stages": [{"from": 742, "state": "broken"}],
+      "source": "https://www.franckgoddio.org/projects/sunken-civilizations/canopus/ and https://paths-erc.eu/sacri-lapides-aegypti/east-canopus/ (a wall 101 to 103 m long, 3 m wide for 38 m and then 2.2 m; a paved platform of 10 by 10 m 34 m from its south corner; shafts of red granite; a Christian building 30 m long; a round structure 3.5 m across; the Naos of the Decades, 1.78 m high); 4 to 6.5 m down (Brocard et al. 2024). A town that sank, not a ship: bow_deg is the bearing of the wall. How much shows above the sand, and where each find lies beside the wall, are the game's choice"
+    },
+    {
+      "ship": "thonis-heracleion",
+      "name": "Thonis-Heracleion",
+      "anchor": [31.31297, 30.12723],
+      "bow_deg": 81,
+      "list_deg": 0,
+      "depth_m": 6,
+      "length_m": 150,
+      "beam_m": 84,
+      "stages": [{"from": 786, "state": "broken"}],
+      "source": "https://www.franckgoddio.org/projects/sunken-civilizations/heracleion/ and Robinson 2018, International Journal of Nautical Archaeology 47.2 (the temple of Amun-Gereb: limestone walls, a naos of red granite, three colossi of about 5 m; over 70 ships and 700 anchors; a ship under fallen temple blocks); a stele of Ptolemy VIII 6 m high; 5.5 to 6 m down (Brocard et al. 2024). A town that sank, not a ship: bow_deg is the bearing of the temple. How much shows above the sand, and where each find lies, are the game's choice"
     },
     {
       "ship": "nanhai-one",

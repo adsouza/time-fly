@@ -195,11 +195,17 @@
 
     // The engine is built twice, as one build can't draw with both. Its WebGL 2 build is for
     // browsers without WebGPU, or whose graphics card it can't use. `?graphics=webgl` or
-    // `?graphics=webgpu` asks for one. A browser with neither gets no build, only a message.
+    // `?graphics=webgpu` asks for one, and `?graphics=webgl-timed` for WebGL 2 with a button that
+    // times what is drawn. A browser with neither gets no build, only a message.
     async function chooseEngine() {
       const asked = new URLSearchParams(location.search).get("graphics");
       if (asked === "webgl") return "timefly_webgl";
       if (asked === "webgpu") return "timefly";
+      if (asked === "webgl-timed") {
+        const { offerFrameCost } = await import(`./frame-cost.js${tag}`);
+        offerFrameCost();
+        return "timefly_webgl";
+      }
       try {
         const options = { powerPreference: "high-performance" };
         if (await navigator.gpu?.requestAdapter(options)) return "timefly";

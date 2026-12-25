@@ -42,6 +42,11 @@ pub enum Stuff {
     Celadon,
     Porcelain,
     Stone,
+    /// A temple's pale blocks.
+    Limestone,
+    /// The red granite of Aswan.
+    Granite,
+    Basalt,
     /// A lorry's paint.
     Lorry,
     Rubber,
@@ -69,6 +74,9 @@ impl Stuff {
             Stuff::Celadon => [122, 148, 126],
             Stuff::Porcelain => [188, 192, 186],
             Stuff::Stone => [122, 118, 106],
+            Stuff::Limestone => [172, 160, 132],
+            Stuff::Granite => [156, 102, 90],
+            Stuff::Basalt => [66, 66, 68],
             Stuff::Lorry => [126, 98, 62],
             Stuff::Rubber => [34, 34, 34],
             Stuff::Carving => [150, 118, 62],
@@ -80,7 +88,7 @@ impl Stuff {
         match self {
             Stuff::Dark => 0.0,
             Stuff::Bronze | Stuff::Copper | Stuff::Porcelain | Stuff::Celadon => 0.35,
-            Stuff::BlackOak | Stuff::Marble | Stuff::Carving => 0.5,
+            Stuff::BlackOak | Stuff::Marble | Stuff::Granite | Stuff::Carving => 0.5,
             _ => 1.0,
         }
     }

@@ -318,6 +318,8 @@ def write(out_path, pieces):
         points = lambda r: ", ".join(f"[{a:.6f}, {b:.6f}]" for a, b in r)
         ring = points(p["ring"])
         dug = ' "dug": true,' if p.get("dug") else ""
+        if "land_top_m" in p:
+            dug += f' "land_top_m": {p["land_top_m"]},'
         holes = ""
         if p.get("holes"):
             holes = ",\n     \"holes\": [" + ", ".join(f"[{points(h)}]" for h in p["holes"]) + "]"

@@ -94,6 +94,7 @@ fn everything_the_game_draws_has_a_kind() {
     for wreck in wrecks::shipped() {
         Find::wreck(wreck.ship);
     }
+    assert_eq!(Find::wreck(Ship::Canopus).kind().id, "landmark/canopus");
     // A farm's llamas are the llamas of the Andes.
     let llama = Find::creature(Creature::Living(Animal::Llama));
     assert_eq!(Find::livestock(Livestock::Llama), llama);
