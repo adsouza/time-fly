@@ -23,7 +23,7 @@ use crate::session::snapshot::ShotRestore;
 
 /// What a button covers of the world (px): no more than its words need, on a small screen (owner,
 /// 2026-12-24)...
-const PILL_PX: Vec2 = Vec2::new(80.0, PILL_HEIGHT_PX);
+pub(super) const PILL_PX: Vec2 = Vec2::new(80.0, PILL_HEIGHT_PX);
 pub(super) const PILL_HEIGHT_PX: f32 = 28.0;
 /// ...and the room round it that takes a tap, for a thumb. Above and below it reaches over the
 /// column's lines, which take none.

@@ -26,12 +26,13 @@ use bevy::input::keyboard::KeyboardInput;
 use bevy::input::mouse::{MouseButtonInput, MouseWheel};
 use bevy::input::touch::TouchInput;
 use bevy::prelude::*;
-use bevy::ui::UiSystems;
+use bevy::ui::{UiGlobalTransform, UiSystems};
 use bevy::window::CursorMoved;
 
 pub use self::hints::{Chip, Hint, InputKind, KeySet, World, hints};
 use super::OpenScreens;
 use super::bug_shot::ShotPending;
+use super::hud_rows::laid_rect;
 use super::position::{FlyPlace, ShotWorld};
 use super::slider::{IDLE_OPACITY, SliderRoot};
 use super::throttle::{Direction, chevron};
@@ -85,6 +86,10 @@ pub struct NoKeyStrip;
 /// The strip's root.
 #[derive(Component)]
 pub struct KeyStrip;
+
+/// How tall the hints are (logical px) with the window's whole width to themselves.
+#[derive(Component, Default)]
+pub struct FullHeight(pub f32);
 
 /// One hint's node (its chips and word) in the strip.
 #[derive(Component)]
@@ -145,6 +150,7 @@ fn spawn_strip(mut commands: Commands) {
     commands.spawn((
         Name::new("Key strip"),
         KeyStrip,
+        FullHeight::default(),
         Node {
             position_type: PositionType::Absolute,
             left: px(GUTTER_PX),
@@ -318,10 +324,8 @@ fn update_strip(
         });
 }
 
-/// How the right column's hints line up, where hints this wide, wrapped in a strip `room` wide,
-/// would take three rows that two columns fill as well (owner, 2026-12-25: centred, three rows look
-/// "weird"): by their left sides, or against the right edge where the columns are too wide for that.
-fn right_column(widths: &[f32], room: f32) -> Option<JustifySelf> {
+/// The rows that hints this wide wrap into in a strip `room` wide.
+fn rows(widths: &[f32], room: f32) -> usize {
     let mut rows = 1;
     let mut row = 0.0;
     for &width in widths {
@@ -331,6 +335,30 @@ fn right_column(widths: &[f32], room: f32) -> Option<JustifySelf> {
         }
         row += if row > 0.0 { HINT_GAP_PX } else { 0.0 } + width;
     }
+    rows
+}
+
+/// How wide these hints are on one row.
+fn row_width(widths: &[f32]) -> f32 {
+    widths.iter().sum::<f32>() + HINT_GAP_PX * widths.len().saturating_sub(1) as f32
+}
+
+/// Where hints this wide would wrap into two rows in a strip `room` wide: how many go on the first,
+/// for as many on each (owner, 2026-12-25), and the margin at its ends that fills it, so that no
+/// more go there.
+fn even_split(widths: &[f32], room: f32) -> Option<(usize, f32)> {
+    let first = widths.len().div_ceil(2);
+    let (above, below) = widths.split_at(first);
+    let fit = row_width(above).max(row_width(below)) <= room;
+    // Less than it takes to push the last of them down.
+    let margin = ((room - row_width(above)) * 0.5 - 0.5).max(0.0);
+    (rows(widths, room) == 2 && fit).then_some((first, margin))
+}
+
+/// How the right column's hints line up, where hints this wide, wrapped in a strip `room` wide,
+/// would take three rows that two columns fill as well (owner, 2026-12-25: centred, three rows look
+/// "weird"): by their left sides, or against the right edge where the columns are too wide for that.
+fn right_column(widths: &[f32], room: f32) -> Option<JustifySelf> {
     let widest = |side: usize| {
         widths
             .iter()
@@ -340,7 +368,7 @@ fn right_column(widths: &[f32], room: f32) -> Option<JustifySelf> {
             .fold(0.0, f32::max)
     };
     let mut pairs = widths.chunks(2);
-    if rows != 3 || pairs.len() != 3 {
+    if rows(widths, room) != 3 || pairs.len() != 3 {
         None
     } else if widest(0) + HINT_GAP_PX + widest(1) <= room {
         Some(JustifySelf::Start)
@@ -350,16 +378,23 @@ fn right_column(widths: &[f32], room: f32) -> Option<JustifySelf> {
     }
 }
 
+type StripParts = (
+    &'static mut Node,
+    &'static ComputedNode,
+    &'static UiGlobalTransform,
+    &'static mut FullHeight,
+    &'static Children,
+);
 /// The strip's hints, not the strip.
 type HintFilter = (With<StripHint>, Without<KeyStrip>);
 
-/// Sets the strip's rows in the middle or, where [`right_column`] says so, the hints in two
+/// Sets the strip's rows in the middle, as many hints on each of two, or, where [`right_column`] says so, the hints in two
 /// columns, the left one's on the strip's left edge.
 fn arrange_hints(
-    mut strip: Query<(&mut Node, &ComputedNode, &Children), With<KeyStrip>>,
+    mut strip: Query<StripParts, With<KeyStrip>>,
     mut hints: Query<(&mut Node, &ComputedNode), HintFilter>,
 ) {
-    let Ok((mut strip, laid, children)) = strip.single_mut() else {
+    let Ok((mut strip, laid, at, mut full, children)) = strip.single_mut() else {
         return;
     };
     // As last laid out: hints new this frame have no width yet.
@@ -371,17 +406,29 @@ fn arrange_hints(
     if strip.display == Display::None || widths.contains(&0.0) {
         return;
     }
-    let right = right_column(&widths, laid.size.x * laid.inverse_scale_factor);
+    // The HUD's column may have moved its left side in (`super::hud_rows`).
+    let strip_at = laid_rect(laid, at);
+    let rows = rows(&widths, strip_at.max.x - GUTTER_PX) as f32;
+    let height = rows * (CHIP_PX + ROW_GAP_PX) - ROW_GAP_PX;
+    if full.0 != height {
+        full.0 = height;
+    }
+    let right = right_column(&widths, strip_at.width());
     let display = right.map_or(Display::Flex, |_| Display::Grid);
     if strip.display != display {
         strip.display = display;
     }
+    let split = even_split(&widths, strip_at.width());
     for (i, hint) in children.iter().enumerate() {
+        let margin = split.map_or(UiRect::ZERO, |(first, margin)| {
+            let at = |end: usize| if i == end { px(margin) } else { px(0) };
+            UiRect::new(at(0), at(first - 1), px(0), px(0))
+        });
         let side = right.filter(|_| i % 2 == 1).unwrap_or(JustifySelf::Start);
         if let Ok((mut hint, _)) = hints.get_mut(hint)
-            && hint.justify_self != side
+            && (hint.justify_self, hint.margin) != (side, margin)
         {
-            hint.justify_self = side;
+            (hint.justify_self, hint.margin) = (side, margin);
         }
     }
 }

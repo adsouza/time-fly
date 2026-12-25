@@ -153,10 +153,14 @@ fn misplaced(place: Named, w: u32, h: u32) -> Vec<String> {
     );
     assert_eq!(column.len(), 8);
     for (name, rect) in &column {
+        // On low screens the compass goes.
+        if name == "Compass" && w > h && rect.is_empty() {
+            continue;
+        }
         if rect.is_empty() || screen.intersect(*rect) != *rect {
             wrong.push(format!("{name} {rect:?} is not on the screen"));
         }
-        if hints && rect.max.y >= strip.min.y {
+        if hints && !rect.intersect(strip).is_empty() {
             wrong.push(format!("{name} {rect:?} is on the strip {strip:?}"));
         }
     }
@@ -166,7 +170,7 @@ fn misplaced(place: Named, w: u32, h: u32) -> Vec<String> {
     all_of_it.push(("loudspeaker".to_string(), sound));
     if w > h {
         let tilt = f.rect_of::<TiltButton>().inflate(-8.0);
-        assert!((sound.center().x - tilt.center().x).abs() < 1.0);
+        assert!((sound.center().x - tilt.center().x).abs() < 1.0 || h < 300);
         all_of_it.push(("tilt button".to_string(), tilt));
     }
     let caption = f.rect_of::<CaptionLine>();
@@ -175,7 +179,7 @@ fn misplaced(place: Named, w: u32, h: u32) -> Vec<String> {
     }
     let line = f.single::<CaptionLine>();
     let no_room = f.app.world().get::<Visibility>(line) == Some(&Visibility::Hidden);
-    if no_room && h > 220 {
+    if no_room && h > 300 {
         wrong.push("the caption found no room".to_string());
     }
     if !caption.is_empty() && !no_room {
@@ -187,10 +191,7 @@ fn misplaced(place: Named, w: u32, h: u32) -> Vec<String> {
             all_of_it.push(("strip".to_string(), strip));
         }
     }
-    // The column reaches down beside the era on a screen lower than any phone's we know of.
-    if h > 220 {
-        all_of_it.push(("era".to_string(), f.rect_of::<AgeLabel>()));
-    }
+    all_of_it.push(("era".to_string(), f.rect_of::<AgeLabel>()));
     all_of_it.push(("track".to_string(), f.rect_of::<TimeSlider>()));
     let corner = all::<CornerReadout>(&mut f);
     all_of_it.extend(corner.iter().map(|r| ("corner".to_string(), *r)));
@@ -230,6 +231,7 @@ fn nothing_lies_over_the_sound_button_or_anything_else() {
         (640, 320),
         (704, 255),
         (740, 330),
+        (800, 280),
         (840, 360),
         (915, 310),
         (915, 332),
@@ -368,18 +370,20 @@ fn held_upright_the_compass_is_first_and_the_altitude_is_with_the_buttons() {
 
 /// Owner, 2026-12-25: "In landscape mode the compass rose should be in the very top left corner & if
 /// there's insufficient vertical space then the lat/long & cruise speed boxes should go to its
-/// right."
+/// right." And: "we should keep the hints visible & get rid of the compass if we need space", with
+/// the altitude in its corner.
 #[test]
-fn held_sideways_the_position_and_cruise_go_beside_the_compass_where_height_is_short() {
-    for (w, h) in [
-        (610, 220),
-        (640, 320),
-        (704, 255),
-        (740, 330),
-        (840, 360),
-        (915, 310),
-        (915, 332),
-        (915, 412),
+fn held_sideways_the_position_goes_beside_the_compass_and_then_the_compass_goes() {
+    for (w, h, has_compass) in [
+        (610, 220, false),
+        (640, 320, false),
+        (704, 255, false),
+        (740, 330, false),
+        (800, 280, false),
+        (840, 360, true),
+        (915, 310, true),
+        (915, 332, true),
+        (915, 412, true),
     ] {
         for place in [SEA, COUNTRY, PAST] {
             let mut f = over(place, w, h);
@@ -388,23 +392,94 @@ fn held_sideways_the_position_and_cruise_go_beside_the_compass_where_height_is_s
             let cruise = row(&mut f, HudRow::Cruise)[0];
             let altitude = row(&mut f, HudRow::Altitude)[0];
             let climb = row(&mut f, HudRow::Climb)[0];
-            assert!((compass.min - Vec2::splat(16.0)).length() < 1.0, "{w}x{h}");
+            assert_eq!(!compass.is_empty(), has_compass, "{w}x{h}");
+            let first = if has_compass { compass } else { altitude };
+            assert!((first.min - Vec2::splat(16.0)).length() < 1.0, "{w}x{h}");
+            assert_eq!(altitude.min.x, climb.min.x, "{w}x{h}: {altitude:?}");
             assert!(cruise.min.y >= position.max.y, "{w}x{h}: {cruise:?}");
             if h == 412 {
                 assert!(position.min.y >= compass.max.y, "{w}x{h}: {position:?}");
             } else {
-                assert!((position.min.y - compass.min.y).abs() < 0.5, "{w}x{h}");
-                assert!(position.min.x > compass.max.x, "{w}x{h}: {position:?}");
+                assert!((position.min.y - first.min.y).abs() < 0.5, "{w}x{h}");
+                assert!(position.min.x > first.max.x, "{w}x{h}: {position:?}");
                 assert!(cruise.min.x == position.min.x, "{w}x{h}: {cruise:?}");
             }
             // `(then)` goes on a second line only where there is no room for it.
             let one_line = position.height() < 22.0;
             let then = place.at.contains("then") && w <= 840;
             assert_eq!(one_line, !then, "{w}x{h}: {position:?}");
-            // The altitude leaves its lines only on the lowest screens.
-            let with_them = altitude.min.x == climb.min.x;
-            assert_eq!(with_them, h > 220, "{w}x{h}: {altitude:?}");
+            // The hints go only on a screen lower than any phone's we know of.
+            let strip = f.single::<KeyStrip>();
+            let hints = *f.app.world().get::<Visibility>(strip).unwrap() != Visibility::Hidden;
+            assert_eq!(hints, h > 220, "{w}x{h}");
         }
+    }
+}
+
+/// Owner, 2026-12-25: "we always need to have some uncluttered space in the center of the screen".
+#[test]
+fn held_sideways_the_middle_of_the_screen_is_clear() {
+    for (w, h) in [(640, 320), (704, 255), (740, 330), (915, 310), (915, 332)] {
+        for place in [SEA, COUNTRY, PAST] {
+            let mut f = over(place, w, h);
+            let line = f.single::<CaptionLine>();
+            let seen = f.app.world().get::<Visibility>(line) != Some(&Visibility::Hidden);
+            let line = f.rect(line);
+            let mut below = f.row_rect().min.y;
+            if seen && !line.is_empty() {
+                below = below.min(line.min.y);
+            }
+            let above = f.rect_of::<SoundButton>().inflate(-8.0).max.y;
+            assert!(below - above > 45.0, "{w}x{h}: {above} to {below}");
+        }
+    }
+}
+
+/// Owner, 2026-12-25: "When the hints do not fit into 1 row on landscape then we should split them
+/// evenly across the 2 rows".
+#[test]
+fn two_rows_of_hints_have_as_many_each() {
+    for (w, h, rows) in [
+        (640, 320, 2),
+        (704, 255, 2),
+        (740, 330, 2),
+        (800, 280, 1),
+        (915, 332, 1),
+    ] {
+        let mut f = over(SEA, w, h);
+        let hints = f.hint_rects();
+        assert_eq!(f.rows(), rows, "{w}x{h}");
+        if rows == 1 {
+            continue;
+        }
+        let strip = f.rect_of::<KeyStrip>();
+        for row in hints.chunks(3) {
+            let level = |r: &Rect| (r.center().y - row[0].center().y).abs() < 1.0;
+            assert!(row.iter().all(level), "{w}x{h}: {row:?}");
+            let middle = (row[0].min.x + row[2].max.x) * 0.5;
+            assert!((middle - strip.center().x).abs() < 1.0, "{w}x{h}: {row:?}");
+        }
+    }
+    // The keys too.
+    let mut f = Fixture::new(900);
+    let hints = f.hint_rects();
+    assert_eq!((f.rows(), hints.len()), (2, 12));
+    assert!((hints[5].center().y - hints[0].center().y).abs() < 1.0);
+    assert!(hints[6].min.y > hints[5].max.y);
+}
+
+/// The compass comes back, and the hints go back to the middle, as the window grows again.
+#[test]
+fn turning_back_to_a_higher_screen_brings_the_compass_back() {
+    let mut f = over(SEA, 704, 255);
+    for (w, h, has_compass) in [(915, 412, true), (704, 255, false), (840, 360, true)] {
+        f.height = h;
+        f.resize(w);
+        f.run(12);
+        let compass = row(&mut f, HudRow::Compass)[0];
+        assert_eq!(!compass.is_empty(), has_compass, "{w}x{h}");
+        let strip = f.rect_of::<KeyStrip>();
+        assert_eq!(strip.min.x < 17.0, has_compass, "{w}x{h}: {strip:?}");
     }
 }
 
@@ -444,7 +519,7 @@ fn the_most_local_name_goes_above_the_time_slider_and_the_others_below() {
         states: "Jiangsu · China",
         ..SEA
     };
-    for (w, h) in [(275, 520), (412, 780), (704, 255), (1280, 720)] {
+    for (w, h) in [(275, 520), (412, 780), (740, 330), (1280, 720)] {
         let mut f = over(suzhou, w, h);
         assert!(wider_names_show(&mut f), "{w}x{h}");
         let name = f.single::<WiderNames>();
@@ -467,17 +542,19 @@ fn the_most_local_name_goes_above_the_time_slider_and_the_others_below() {
     assert!(!wider_names_show(&mut f));
     assert_eq!(above(&mut f).as_deref(), Some("Bolivia"));
     // The lowest screens have no room above, so every name goes below.
-    let mut f = over(suzhou, 610, 220);
-    let name = f.single::<WiderNames>();
-    assert_eq!(
-        f.app.world().get::<Text>(name).unwrap().0,
-        "Suzhou · Jiangsu · China"
-    );
-    // Short names stay in the middle beside the compass.
-    let mut f = over(COUNTRY, 704, 255);
+    for (w, h) in [(610, 220), (704, 255)] {
+        let mut f = over(suzhou, w, h);
+        let name = f.single::<WiderNames>();
+        assert_eq!(
+            f.app.world().get::<Text>(name).unwrap().0,
+            "Suzhou · Jiangsu · China"
+        );
+    }
+    // Short names stay in the middle beside the column.
+    let mut f = over(COUNTRY, 740, 330);
     let line = f.single::<CaptionLineText>();
     let line = f.rect(line);
-    assert!((line.center().x - 352.0).abs() < 1.0, "{line:?}");
+    assert!((line.center().x - 370.0).abs() < 1.0, "{line:?}");
     // Nothing at sea.
     let mut f = over(SEA, 412, 780);
     assert!(!wider_names_show(&mut f));

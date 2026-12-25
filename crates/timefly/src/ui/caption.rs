@@ -52,6 +52,9 @@ const HISTORY_SCALE: f32 = 0.8;
 const HISTORY_ALPHA: f32 = 0.7;
 /// Between the line and what is beside, above or below it (px).
 pub(super) const CAPTION_GAP_PX: f32 = 8.0;
+/// What stays clear in the middle, between the line and what is at the top: on a screen too low for
+/// that the line goes (owner, 2026-12-25: "always ... some uncluttered space in the center").
+const CLEAR_PX: f32 = 48.0;
 /// The least width (px) that the line is centred in, beside the HUD's column.
 const CENTRED_WIDTH_PX: f32 = 240.0;
 /// Between a place's names, as the survey's lines have it.
@@ -517,7 +520,7 @@ fn place_caption(
         None => (screen.y * CAPTION_TOP_PERCENT / 100., auto()),
     };
     let ceiling = top.iter().filter_map(shown).map(|r| r.max.y);
-    let ceiling = ceiling.fold(0.0, f32::max) + CAPTION_GAP_PX * 0.5;
+    let ceiling = ceiling.fold(0.0, f32::max) + CLEAR_PX;
     let end = from + height;
     let mut hidden = false;
     if from < ceiling && captions.geographic {
@@ -528,7 +531,7 @@ fn place_caption(
         let spare = end - ceiling - names;
         let room = names + (spare / occupier).floor().max(0.0) * occupier;
         (from, max_height) = (end - room, px(room));
-        // On the lowest screens there is no room at all. The names below the slider say it all.
+        // On the lowest screens there is no room for them. The names below the slider say it all.
         hidden = spare < 0.0;
     }
     if captions.geographic && captions.no_room != hidden {
