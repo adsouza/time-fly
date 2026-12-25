@@ -1,18 +1,21 @@
-# Linux x86-64 test packages: slim .deb and Flatpak variants by default from one optimized build;
-# full offline variants are opt-in via the `full` workflow_dispatch input.
+# Linux test packages: slim .deb and Flatpak variants by default from one optimized build; full
+# offline variants are opt-in via the `full` workflow_dispatch input. For x86-64, or for ARM64
+# (aarch64-unknown-linux-gnu) with `arch=arm64`; tags build x86-64 only.
 # Manual (workflow_dispatch) or on v* tags only, to save CI minutes. No secrets.
 #
 #   gh workflow run linux-package.yml                  # `release` profile
+#   gh workflow run linux-package.yml -f arch=arm64    # for ARM64, built on GitHub's ARM64 runners
 #   gh workflow run linux-package.yml -f full-opt=true # `dist` profile, as on tags: a longer
 #                                                      # build, a faster game
 #   gh workflow run linux-package.yml -f tests=true    # the tests too, for a branch CI hasn't run
 #
 # Jobs: `tests` (package-tests.yml; on tags and with the `tests` input only, as ci.yml already runs
-# the same tests on every PR and on main) runs in parallel with `build` (optimized binary: `dist`
-# on tags and with the `full-opt` input, `release` otherwise; data; .deb);
-# `flatpak` needs `build`, and the tests to pass if they run. Caches: Rust targets (tests read CI caches, build saves even on failure, never
-# on tags: a tag's cache is visible only to that tag's runs), uv
-# downloads, the raw data (keyed on data/sources.json), the baked globe, the baked region
+# the same tests on every PR and on main; always on x86-64) runs in parallel with `build`
+# (optimized binary, on a runner of the package's own architecture: `dist` on tags and with the
+# `full-opt` input, `release` otherwise; data; .deb); `flatpak` needs `build`, and the tests to
+# pass if they run; `bakes` runs before an ARM64 `build` only. Caches: Rust targets (tests read CI
+# caches, build saves even on failure, never on tags: a tag's cache is visible only to that tag's
+# runs), uv downloads, the raw data (keyed on data/sources.json), the baked globe, the baked region
 # tiles and the baked past climate (each keyed on its inputs; when the globe and tiles hit,
 # nothing is fetched; the climate bake range-reads its own source).
 name: linux-package
@@ -20,6 +23,11 @@ name: linux-package
 on:
   workflow_dispatch:
     inputs:
+      arch:
+        description: Processor to build for
+        type: choice
+        options: [x86-64, arm64]
+        default: x86-64
       full:
         description: Also build full offline .deb and Flatpak packages
         type: boolean
@@ -39,7 +47,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.arch }}
   cancel-in-progress: true
 
 defaults:
@@ -54,19 +62,39 @@ jobs:
     if: github.event_name == 'push' || inputs.tests
     uses: ./.github/workflows/package-tests.yml
 
+  # The caches of baked data serve every architecture. Were one missing, an ARM64 bake could round
+  # differently and share its result with the other workflows, while slim installs download the web
+  # game's x86-64 bake. So an x86-64 runner makes sure of them first.
+  bakes:
+    if: inputs.arch == 'arm64'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/world-tables
+        with:
+          with-records: 'true'
+      - uses: ./.github/actions/world-bakes
+      - uses: ./.github/actions/railways
+
   build:
+    needs: bakes
+    # Without this, skipped bakes would skip the build too. Failed ones still do.
+    if: ${{ !failure() && !cancelled() }}
     # 22.04 for its older glibc, so the binary runs on more distributions.
-    runs-on: ubuntu-22.04
+    runs-on: ${{ inputs.arch == 'arm64' && 'ubuntu-22.04-arm' || 'ubuntu-22.04' }}
     timeout-minutes: 120
     outputs:
       short_sha: ${{ steps.meta.outputs.short_sha }}
     env:
+      DEB_ARCH: ${{ inputs.arch == 'arm64' && 'arm64' || 'amd64' }}
       # Line tables stay in the binary for panic backtraces (both `release` and `dist`). CI
       # alone compresses the debug sections with zlib, which keeps the packages small (owner
       # decision 2026-11-22: about 123 MB download / 230 MB installed, against 80 / 576 MB
-      # uncompressed); local builds are unaffected. Linking uses rustc's default on this target
-      # since Rust 1.90, the bundled rust-lld (mold-class speed).
+      # uncompressed); local builds are unaffected. Linking uses rustc's default: on x86-64 the
+      # bundled rust-lld (mold-class speed) since Rust 1.90, on ARM64 the system's GNU ld.
       CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS: -C link-arg=-Wl,--compress-debug-sections=zlib
+      CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUSTFLAGS: -C link-arg=-Wl,--compress-debug-sections=zlib
       # Tagged builds ship, so they use the fully optimized `dist` profile (thin LTO, one
       # codegen unit). Manual test packages use `release` unless `full-opt` is set: far faster to
       # link, a little slower to run, so they understate rather than overstate performance.
@@ -260,16 +288,16 @@ jobs:
       - if: inputs.full == true
         uses: actions/upload-artifact@v7
         with:
-          name: time-fly_${{ steps.meta.outputs.version }}_amd64.deb
-          path: dist/time-fly_${{ steps.meta.outputs.version }}_amd64.deb
+          name: time-fly_${{ steps.meta.outputs.version }}_${{ env.DEB_ARCH }}.deb
+          path: dist/time-fly_${{ steps.meta.outputs.version }}_${{ env.DEB_ARCH }}.deb
           if-no-files-found: error
           retention-days: 14
           compression-level: 0 # already xz
 
       - uses: actions/upload-artifact@v7
         with:
-          name: time-fly_${{ steps.meta.outputs.version }}~slim_amd64.deb
-          path: dist/time-fly_${{ steps.meta.outputs.version }}~slim_amd64.deb
+          name: time-fly_${{ steps.meta.outputs.version }}~slim_${{ env.DEB_ARCH }}.deb
+          path: dist/time-fly_${{ steps.meta.outputs.version }}~slim_${{ env.DEB_ARCH }}.deb
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
@@ -311,7 +339,7 @@ jobs:
     strategy:
       matrix:
         suffix: ${{ fromJSON(inputs.full == true && '["", "-slim"]' || '["-slim"]') }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ inputs.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 45
     # The image matches the manifest's runtime branch and ships org.freedesktop.Platform and
     # Sdk 26.08, so flatpak-builder runs without --install-deps-from (no runtime download or
@@ -321,7 +349,8 @@ jobs:
       image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-26.08
       options: --privileged
     env:
-      BUNDLE: time-fly-${{ needs.build.outputs.short_sha }}${{ matrix.suffix }}.flatpak
+      FLATPAK_ARCH: ${{ inputs.arch == 'arm64' && 'aarch64' || 'x86_64' }}
+      BUNDLE: time-fly-${{ needs.build.outputs.short_sha }}${{ inputs.arch == 'arm64' && '-aarch64' || '' }}${{ matrix.suffix }}.flatpak
     steps:
       - uses: actions/checkout@v7
 
@@ -346,12 +375,12 @@ jobs:
         run: |
           flatpak info org.freedesktop.Sdk//26.08 | head -5
           flatpak-builder --repo=repo --disable-rofiles-fuse --force-clean \
-            --default-branch=master --arch=x86_64 \
+            --default-branch=master --arch="$FLATPAK_ARCH" \
             --subject="Built from ${GITHUB_SHA}" \
             build-dir packaging/flatpak/io.github.adsouza.TimeFly.yml
           flatpak build-bundle repo "$BUNDLE" \
             --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
-            --arch=x86_64 io.github.adsouza.TimeFly master
+            --arch="$FLATPAK_ARCH" io.github.adsouza.TimeFly master
           ls -l "$BUNDLE"
 
       - uses: actions/upload-artifact@v7

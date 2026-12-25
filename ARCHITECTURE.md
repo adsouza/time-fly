@@ -1139,7 +1139,9 @@ The same code builds for both targets. The main differences are:
   `full` `workflow_dispatch` input. Full packages ship all runtime surveys. Slim packages retain dated
   OSM roads, industry, piers and the globe's borders. They download OpenHistoricalMap roads,
   regional borders, modern streets, buildings, world tables, terrain grids and rail files as needed.
-  Only the slim Flatpak adds network permission.
+  Only the slim Flatpak adds network permission. The `arch` input picks x86-64 (the default, and
+  what tags build) or ARM64, each built on a GitHub runner of that architecture. The baked data
+  always comes from x86-64, so that every install holds the same bytes as the web game.
 - **Mac download.** `mac-package.yml`, run by hand on main, cross-compiles the game on Linux with
   `packaging/macos/cross.sh`: stub libraries made from the names in
   `packaging/macos/system-symbols.txt` stand in for Apple's SDK, so a system function that is not
