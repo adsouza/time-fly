@@ -2,8 +2,8 @@
 //! (`super::climb_buttons`) leave it too tall for the room above the key strip: held sideways, or
 //! upright with the phone's text set large, which makes the page narrower and shorter.
 //!
-//! Sideways, the position, the `Cruise` line and the location button go to the right of the compass,
-//! which stays in the corner. On lower screens the compass goes, the altitude takes its corner and
+//! Sideways, the position, the `Cruise` line and the location button are to the right of the compass,
+//! which stays in the corner. On low screens the compass goes, the altitude takes its corner and
 //! the hints stay (owner, 2026-12-25), on the lowest to the right of the buttons. Upright the column
 //! stays whole, and the key strip makes room (owner, 2026-12-25).
 use bevy::prelude::*;
@@ -13,6 +13,7 @@ use super::altitude::HudColumn;
 use super::caption::{CAPTION_GAP_PX, CaptionLine};
 use super::climb_buttons::{ClimbButton, PILL_HEIGHT_PX, PILL_PX};
 use super::fps::CornerReadout;
+use super::hints_tab::HintsAway;
 use super::key_strip::{FullHeight, KeyStrip};
 use super::{GUTTER_PX, sound_panel, tilt_button};
 use crate::device_tilt::is_sideways;
@@ -90,16 +91,16 @@ fn fit(height: impl Fn(HudRow) -> f32, sideways: bool, room: f32) -> Fit {
     let taken = |rows: &[HudRow]| rows.iter().map(|&row| height(row)).sum::<f32>() - ROW_GAP_PX;
     let low = taken(&[HudRow::Altitude, HudRow::Climb]);
     let stays = low + height(HudRow::Compass);
-    let aside = taken(&[HudRow::Place, HudRow::Cruise, HudRow::Location]);
     let mut fit = Fit::default();
-    if stays + ROW_GAP_PX + aside < room {
-        return fit;
-    }
     if !sideways {
         // Upright there is height to spare without the strip, and no width.
-        fit.hints = Hints::Hidden;
+        let rest = taken(&[HudRow::Place, HudRow::Cruise, HudRow::Location]);
+        if stays + ROW_GAP_PX + rest >= room {
+            fit.hints = Hints::Hidden;
+        }
         return fit;
     }
+    // However high the screen is (owner, 2026-12-25).
     fit.place_aside = true;
     fit.no_compass = stays >= room;
     fit.hints = if GUTTER_PX + room <= sound_panel::ENDS_PX {
@@ -162,6 +163,7 @@ pub(super) fn keep_off_the_strip(
     mut strip: Query<StripParts, With<KeyStrip>>,
     mut rows: Query<(&HudRow, &mut Node, &ComputedNode), RowNode>,
     mut column: Query<&mut Node, ColumnNode>,
+    away: Option<Res<HintsAway>>,
     mut compass_px: Local<f32>,
 ) {
     let buttons = buttons.iter().filter(|n| n.display != Display::None);
@@ -189,6 +191,8 @@ pub(super) fn keep_off_the_strip(
         _ => size(row).0,
     };
     let lines_px = COMPASS_WIDTH_PX.max(size(HudRow::Climb).1);
+    // The hints' room is the column's once they are in their tab.
+    let away = away.is_some_and(|hints| hints.all_gone());
     let mut fits = Fit::default();
     for (mut node, laid, at, full, mut visibility) in &mut strip {
         let strip = laid_rect(laid, at);
@@ -203,14 +207,15 @@ pub(super) fn keep_off_the_strip(
                 .filter(|(node, _)| !sideways && node.display != Display::None)
                 .map(|(_, laid)| laid.size.y.max(laid.content_size.y) * laid.inverse_scale_factor)
                 .map(|height| height + CAPTION_GAP_PX);
-            let room = strip.max.y - full.0 - GUTTER_PX - caption.sum::<f32>();
+            let hints = if away { 0.0 } else { full.0 };
+            let room = strip.max.y - hints - GUTTER_PX - caption.sum::<f32>();
             fits = fit(height, sideways, room);
         }
         let start = px(GUTTER_PX + fits.hints.start_px(lines_px));
         if node.left != start {
             node.left = start;
         }
-        visibility.set_if_neq(if fits.hints == Hints::Hidden {
+        visibility.set_if_neq(if away || fits.hints == Hints::Hidden {
             Visibility::Hidden
         } else {
             Visibility::Inherited

@@ -8,6 +8,7 @@ use crate::ui::altitude::{Altitude, FlyAltitude, HudColumn};
 use crate::ui::caption::{CaptionLine, CaptionLineText};
 use crate::ui::climb_buttons::ClimbButton;
 use crate::ui::fps::CornerReadout;
+use crate::ui::hints_tab::HintsTab;
 use crate::ui::hud_rows::HudRow;
 use crate::ui::position::{HeadingText, PositionText};
 use crate::ui::slider::AgeLabel;
@@ -106,6 +107,17 @@ fn over(place: Named, width: u32, height: u32) -> Fixture {
     f
 }
 
+/// What shows of the tab that puts the hints away, without the room round it.
+fn tab_rect(f: &mut Fixture) -> Rect {
+    let mut tab = f.rect_of::<HintsTab>();
+    if !tab.is_empty() {
+        assert!(tab.max.y <= f.rect_of::<TimeSlider>().min.y, "{tab:?}");
+        tab.min += Vec2::new(18.0, 14.0);
+        tab.max.y -= 2.0;
+    }
+    tab
+}
+
 fn row(f: &mut Fixture, row: HudRow) -> Vec<Rect> {
     let world = f.app.world_mut();
     let mut rows = world.query::<(Entity, &HudRow)>();
@@ -170,7 +182,9 @@ fn misplaced(place: Named, w: u32, h: u32) -> Vec<String> {
     all_of_it.push(("loudspeaker".to_string(), sound));
     if w > h {
         let tilt = f.rect_of::<TiltButton>().inflate(-8.0);
-        assert!((sound.center().x - tilt.center().x).abs() < 1.0 || h < 300);
+        // Beside it (owner, 2026-12-25), but where the readouts are in the way.
+        let beside = sound.min.x > tilt.max.x && sound.min.y == tilt.min.y;
+        assert_eq!(beside, w > 610, "{w}x{h}: {sound:?} {tilt:?}");
         all_of_it.push(("tilt button".to_string(), tilt));
     }
     let caption = f.rect_of::<CaptionLine>();
@@ -191,8 +205,14 @@ fn misplaced(place: Named, w: u32, h: u32) -> Vec<String> {
             all_of_it.push(("strip".to_string(), strip));
         }
     }
-    all_of_it.push(("era".to_string(), f.rect_of::<AgeLabel>()));
-    all_of_it.push(("track".to_string(), f.rect_of::<TimeSlider>()));
+    // The era is in the track.
+    let track = f.rect_of::<TimeSlider>();
+    let era = f.rect_of::<AgeLabel>();
+    if era.is_empty() || track.intersect(era) != era {
+        wrong.push(format!("the era {era:?} is not in the track {track:?}"));
+    }
+    all_of_it.push(("track".to_string(), track));
+    all_of_it.push(("hints tab".to_string(), tab_rect(&mut f)));
     let corner = all::<CornerReadout>(&mut f);
     all_of_it.extend(corner.iter().map(|r| ("corner".to_string(), *r)));
     for (i, (name, rect)) in all_of_it.iter().enumerate() {
@@ -208,6 +228,9 @@ fn misplaced(place: Named, w: u32, h: u32) -> Vec<String> {
     let sliders = f.rect_of::<SoundPanel>();
     if sliders.is_empty() || screen.intersect(sliders) != sliders {
         wrong.push(format!("the sliders {sliders:?} are not on the screen"));
+    }
+    if w > h && corner.iter().any(|r| !r.intersect(sliders).is_empty()) {
+        wrong.push(format!("the sliders {sliders:?} are on the readouts"));
     }
     if !sliders.intersect(sound).is_empty() {
         wrong.push(format!(
@@ -253,7 +276,11 @@ fn the_buttons_are_at_the_top_centre_where_there_is_room() {
     for (w, h) in [(360, 640), (412, 780), (740, 330), (915, 332), (915, 412)] {
         for place in [SEA, COUNTRY, PAST] {
             let mut f = over(place, w, h);
-            let sound = f.rect_of::<SoundButton>().center();
+            let sound = if w > h {
+                f.rect_of::<TiltButton>().center()
+            } else {
+                f.rect_of::<SoundButton>().center()
+            };
             assert!(
                 (sound.x - w as f32 * 0.5).abs() < 10.0,
                 "{w}x{h}: {sound:?}"
@@ -376,10 +403,10 @@ fn held_upright_the_compass_is_first_and_the_altitude_is_with_the_buttons() {
 fn held_sideways_the_position_goes_beside_the_compass_and_then_the_compass_goes() {
     for (w, h, has_compass) in [
         (610, 220, false),
-        (640, 320, false),
+        (640, 320, true),
         (704, 255, false),
-        (740, 330, false),
-        (800, 280, false),
+        (740, 330, true),
+        (800, 280, true),
         (840, 360, true),
         (915, 310, true),
         (915, 332, true),
@@ -397,21 +424,15 @@ fn held_sideways_the_position_goes_beside_the_compass_and_then_the_compass_goes(
             assert!((first.min - Vec2::splat(16.0)).length() < 1.0, "{w}x{h}");
             assert_eq!(altitude.min.x, climb.min.x, "{w}x{h}: {altitude:?}");
             assert!(cruise.min.y >= position.max.y, "{w}x{h}: {cruise:?}");
-            if h == 412 {
-                assert!(position.min.y >= compass.max.y, "{w}x{h}: {position:?}");
-            } else {
-                assert!((position.min.y - first.min.y).abs() < 0.5, "{w}x{h}");
-                assert!(position.min.x > first.max.x, "{w}x{h}: {position:?}");
-                assert!(cruise.min.x == position.min.x, "{w}x{h}: {cruise:?}");
-            }
+            // However high the screen is.
+            assert!((position.min.y - first.min.y).abs() < 0.5, "{w}x{h}");
+            assert!(position.min.x > first.max.x, "{w}x{h}: {position:?}");
+            assert!(cruise.min.x == position.min.x, "{w}x{h}: {cruise:?}");
             // `(then)` goes on a second line only where there is no room for it.
             let one_line = position.height() < 22.0;
             let then = place.at.contains("then") && w <= 840;
             assert_eq!(one_line, !then, "{w}x{h}: {position:?}");
-            // The hints go only on a screen lower than any phone's we know of.
-            let strip = f.single::<KeyStrip>();
-            let hints = *f.app.world().get::<Visibility>(strip).unwrap() != Visibility::Hidden;
-            assert_eq!(hints, h > 220, "{w}x{h}");
+            assert!(!strip_hidden(&mut f), "{w}x{h}");
         }
     }
 }
@@ -430,7 +451,7 @@ fn held_sideways_the_middle_of_the_screen_is_clear() {
                 below = below.min(line.min.y);
             }
             let above = f.rect_of::<SoundButton>().inflate(-8.0).max.y;
-            assert!(below - above > 45.0, "{w}x{h}: {above} to {below}");
+            assert!(below - above > 75.0, "{w}x{h}: {above} to {below}");
         }
     }
 }
@@ -471,8 +492,8 @@ fn two_rows_of_hints_have_as_many_each() {
 /// The compass comes back, and the hints go back to the middle, as the window grows again.
 #[test]
 fn turning_back_to_a_higher_screen_brings_the_compass_back() {
-    let mut f = over(SEA, 704, 255);
-    for (w, h, has_compass) in [(915, 412, true), (704, 255, false), (840, 360, true)] {
+    let mut f = over(SEA, 610, 220);
+    for (w, h, has_compass) in [(915, 412, true), (610, 220, false), (840, 360, true)] {
         f.height = h;
         f.resize(w);
         f.run(12);
@@ -626,4 +647,54 @@ fn a_name_too_long_for_its_room_shrinks_wraps_and_is_cut() {
     assert_eq!(above(&mut f).as_deref(), Some(longer));
     f.run(60);
     assert_eq!(above(&mut f).as_deref(), Some("Ur"));
+}
+
+fn strip_hidden(f: &mut Fixture) -> bool {
+    let strip = f.single::<KeyStrip>();
+    *f.app.world().get::<Visibility>(strip).unwrap() == Visibility::Hidden
+}
+
+/// Owner, 2026-12-25: a small thing "on the far right of the screen that can be tapped to slide them
+/// to the right so they look like they're flying into it", and out again to "their usual spots".
+#[test]
+fn the_hints_fly_into_their_tab_and_out_again() {
+    for (w, h) in [(317, 600), (412, 780), (704, 255), (740, 330), (915, 332)] {
+        let mut f = over(SEA, w, h);
+        f.app.insert_resource(crate::settings::Settings::default());
+        let places = f.hint_rects();
+        let tab = tab_rect(&mut f);
+        assert_eq!(tab.max.x, w as f32, "{w}x{h}: {tab:?}");
+        let strip = f.rect_of::<KeyStrip>();
+        assert!(tab.min.x >= strip.max.x, "{w}x{h}: {tab:?} {strip:?}");
+        // As tall as the hints (owner, 2026-12-25).
+        let hints = f.row_rect();
+        assert!((tab.min.y - hints.min.y).abs() < 1.0, "{w}x{h}: {tab:?}");
+        assert!((tab.max.y - hints.max.y).abs() < 1.0, "{w}x{h}: {tab:?}");
+
+        sound_panel::tap(&mut f, tab.center());
+        f.run(10);
+        let on_the_way = f.hint_rects();
+        assert!(!strip_hidden(&mut f), "{w}x{h}");
+        for (from, now) in places.iter().zip(&on_the_way) {
+            assert!(now.center().x >= from.center().x - 0.5, "{w}x{h}");
+            assert!(now.center().x <= tab.max.x, "{w}x{h}");
+        }
+        assert!(on_the_way != places, "{w}x{h}");
+        f.run(40);
+        assert!(strip_hidden(&mut f), "{w}x{h}");
+        assert!(!f.app.world().resource::<crate::settings::Settings>().hints);
+        let compass = row(&mut f, HudRow::Compass)[0];
+        // Their room is the column's.
+        assert!(!compass.is_empty() || h == 255, "{w}x{h}");
+        let still = tab_rect(&mut f);
+        assert_eq!(still, tab, "{w}x{h}");
+
+        sound_panel::tap(&mut f, tab.center());
+        f.run(60);
+        assert!(!strip_hidden(&mut f), "{w}x{h}");
+        assert!(f.app.world().resource::<crate::settings::Settings>().hints);
+        for (from, now) in places.iter().zip(&f.hint_rects()) {
+            assert!((from.center() - now.center()).length() < 1.0, "{w}x{h}");
+        }
+    }
 }

@@ -3,7 +3,7 @@
 use super::*;
 use crate::audio::{SoundKind, SoundSettings};
 use crate::settings::{Settings, SettingsStore};
-use crate::ui::sound_panel::{SoundButton, SoundPanel, Thumb, Track};
+use crate::ui::sound_panel::{Piece, SoundButton, SoundPanel, Track};
 use crate::ui::tilt_button::TiltButton;
 
 fn over_the_globe(width: u32, height: u32) -> Fixture {
@@ -56,8 +56,9 @@ fn track(f: &mut Fixture, kind: SoundKind) -> Rect {
 
 fn thumb(f: &mut Fixture, kind: SoundKind) -> Vec2 {
     let world = f.app.world_mut();
-    let mut thumbs = world.query::<(Entity, &Thumb)>();
-    let found = thumbs.iter(world).find(|(_, t)| t.0 == kind).unwrap().0;
+    let mut pieces = world.query::<(Entity, &Piece)>();
+    let is_it = |piece: &Piece| matches!(piece, Piece::Thumb(k) if *k == kind);
+    let found = pieces.iter(world).find(|(_, p)| is_it(p)).unwrap().0;
     f.rect(found).center()
 }
 
@@ -102,6 +103,24 @@ fn each_slider_sets_its_own_volume_and_the_game_remembers() {
     assert_eq!((saved.volume, saved.ambient_volume), (10, Some(5)));
 }
 
+/// Owner, 2026-12-25: "In landscape mode we can have the audio sliders be horizontally oriented."
+#[test]
+fn held_sideways_a_slider_is_louder_to_the_right() {
+    let mut f = over_the_globe(915, 380);
+    tap_button(&mut f);
+    let ambient = track(&mut f, SoundKind::Ambient);
+    let effects = track(&mut f, SoundKind::Effects);
+    assert!(ambient.max.y <= effects.min.y && ambient.min.x == effects.min.x);
+    tap(&mut f, ambient.center());
+    tap(&mut f, effects.center() + Vec2::new(50.0, 3.0));
+    assert_eq!(levels(&f), [5, 10]);
+    let quiet = effects.center() - Vec2::new(40.0, 3.0);
+    tap(&mut f, quiet);
+    assert_eq!(levels(&f), [5, 1]);
+    let at = thumb(&mut f, SoundKind::Effects);
+    assert!((at - quiet).length() < 4.0, "{at:?}");
+}
+
 #[test]
 fn the_sliders_close_on_the_button_or_a_touch_elsewhere() {
     let mut f = over_the_globe(412, 840);
@@ -129,17 +148,18 @@ fn a_launch_without_sound_has_no_button() {
 }
 
 #[test]
-fn it_is_at_the_top_centre_below_the_tilt_button() {
+fn it_is_at_the_top_centre_or_beside_the_tilt_button() {
     for (w, h) in [(360, 740), (412, 840), (667, 375), (915, 380)] {
         let mut f = over_the_globe(w, h);
         let button = f.rect_of::<SoundButton>();
         assert!(button.width() >= 44.0 && button.height() >= 44.0);
-        assert!((button.center().x - w as f32 * 0.5).abs() < 1.0);
         let pill = button.inflate(-8.0);
         if w > h {
             let tilt = f.rect_of::<TiltButton>().inflate(-8.0);
-            assert!(pill.min.y >= tilt.max.y, "{pill:?} {tilt:?}");
+            assert!(pill.min.x > tilt.max.x && pill.min.x < tilt.max.x + 10.0);
+            assert_eq!(pill.min.y, tilt.min.y);
         } else {
+            assert!((button.center().x - w as f32 * 0.5).abs() < 1.0);
             assert!(pill.min.y > 0.0 && pill.max.y < 50.0, "{pill:?}");
         }
         let column = f.single::<crate::ui::altitude::HudColumn>();
@@ -157,7 +177,9 @@ fn it_is_at_the_top_centre_below_the_tilt_button() {
         for kind in [SoundKind::Ambient, SoundKind::Effects] {
             let track = track(&mut f, kind);
             assert!(panel.contains(track.min) && panel.contains(track.max));
-            assert!(track.height() > 2.0 * track.width(), "upright: {track:?}");
+            let upright = track.height() > 2.0 * track.width();
+            let lying = track.width() > 2.0 * track.height();
+            assert_eq!((upright, lying), (w < h, w > h), "{w}x{h}: {track:?}");
         }
         if w >= 412 {
             let children = f.app.world().get::<Children>(column).unwrap().to_vec();

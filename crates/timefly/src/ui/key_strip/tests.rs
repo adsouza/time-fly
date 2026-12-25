@@ -98,6 +98,7 @@ impl Fixture {
             crate::ui::altitude::AltitudeOverlayPlugin,
             crate::ui::throttle::ThrottleOverlayPlugin,
             crate::ui::climb_buttons::ClimbButtonsPlugin,
+            crate::ui::hints_tab::HintsTabPlugin,
             crate::ui::tilt_button::TiltButtonPlugin { button: true },
             crate::ui::sound_panel::SoundPanelPlugin,
             crate::ui::caption::CaptionUiPlugin,

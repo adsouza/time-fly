@@ -1,6 +1,7 @@
-//! The touchscreens' sound controls (owner, 2026-12-24): a loudspeaker at the top centre, below
-//! `Enable tilt to steer` while that shows, that opens an upright slider each for the ambient sound
-//! (the music with it) and the sound effects. Its waves go when nothing is heard.
+//! The touchscreens' sound controls (owner, 2026-12-24): a loudspeaker at the top centre, or to the
+//! right of `Enable tilt to steer` while that shows, that opens a slider each for the ambient sound
+//! (the music with it) and the sound effects: upright side by side, or on a phone held sideways lying
+//! one above the other (owner, 2026-12-25). Its waves go when nothing is heard.
 //!
 //! It shows with the other touch controls, on a launch that makes sound. Another tap on it closes
 //! the sliders, and so does a touch anywhere else.
@@ -30,21 +31,21 @@ const ICON_TEXELS: u32 = 72;
 pub(super) const GAP_PX: f32 = 6.0;
 /// Where the lower of the two buttons at the top centre ends.
 pub(super) const ENDS_PX: f32 = TOP_PX + 2.0 * PILL_HEIGHT_PX + GAP_PX;
-/// On a lower screen the loudspeaker goes to the right of the tilt button, to leave the middle of
-/// the screen clear.
-const BESIDE_BELOW_HEIGHT_PX: f32 = 300.0;
 /// Between the button and what is beside it.
 const BESIDE_GAP_PX: f32 = 4.0;
-/// The lowest sideways screen where the sliders fit between the button and the time slider.
-const SLIDERS_BELOW_HEIGHT_PX: f32 = 373.0;
 const FONT_PX: f32 = 13.0;
-/// A slider's width: both fit between the readouts on a phone held upright.
+/// An upright slider's width: both fit between the readouts on a phone held upright.
 const COLUMN_PX: f32 = 56.0;
 const PANEL_WIDTH_PX: f32 = 2.0 * COLUMN_PX + 4.0;
+/// A lying slider's height, and its label's width.
+const LANE_PX: f32 = 38.0;
+const LANE_LABEL_PX: f32 = 96.0;
+const LANE_PAD_PX: f32 = 10.0;
+const LYING_WIDTH_PX: f32 = LANE_PAD_PX + LANE_LABEL_PX + RAIL_PX + 2.0 * RAIL_ENDS_PX;
 const RAIL_PX: f32 = 100.0;
 const RAIL_WIDTH_PX: f32 = 4.0;
 const THUMB_PX: f32 = 18.0;
-/// What takes a finger above and below the rail.
+/// What takes a finger past the rail's ends.
 const RAIL_ENDS_PX: f32 = 14.0;
 
 const KINDS: [SoundKind; 2] = [SoundKind::Ambient, SoundKind::Effects];
@@ -80,11 +81,87 @@ struct Speaker {
 #[derive(Component, Clone, Copy)]
 pub(super) struct Track(pub(super) SoundKind);
 
-#[derive(Component)]
-struct Fill(SoundKind);
+/// A part of a slider, which [`Piece::node`] lays out.
+#[derive(Component, Clone, Copy)]
+#[require(Node)]
+pub(super) enum Piece {
+    Slider,
+    Label,
+    Track,
+    Rail,
+    Fill(SoundKind),
+    Thumb(SoundKind),
+}
 
-#[derive(Component)]
-pub(super) struct Thumb(pub(super) SoundKind);
+impl Piece {
+    /// Its node in a `lying` or an upright slider, with the thumb of `kind`'s at `along(kind)` px.
+    fn node(self, lying: bool, along: impl Fn(SoundKind) -> f32) -> Node {
+        let bar = |length: f32| Piece::on_the_rail(lying, RAIL_ENDS_PX, length, RAIL_WIDTH_PX);
+        match self {
+            Piece::Slider if lying => Node {
+                height: px(LANE_PX),
+                align_items: AlignItems::Center,
+                ..default()
+            },
+            Piece::Slider => Node {
+                width: px(COLUMN_PX),
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Center,
+                ..default()
+            },
+            Piece::Label if lying => Node {
+                width: px(LANE_LABEL_PX),
+                ..default()
+            },
+            Piece::Label => Node::default(),
+            Piece::Track => {
+                let along = px(RAIL_PX + 2.0 * RAIL_ENDS_PX);
+                let (width, height) = if lying {
+                    (along, percent(100))
+                } else {
+                    (percent(100), along)
+                };
+                Node {
+                    width,
+                    height,
+                    ..default()
+                }
+            }
+            Piece::Rail => bar(RAIL_PX),
+            Piece::Fill(kind) => bar(along(kind)),
+            Piece::Thumb(kind) => {
+                let from = RAIL_ENDS_PX + along(kind) - THUMB_PX * 0.5;
+                Piece::on_the_rail(lying, from, THUMB_PX, THUMB_PX)
+            }
+        }
+    }
+
+    /// `length` along the rail from `from`, and `width` across it in its middle.
+    fn on_the_rail(lying: bool, from: f32, length: f32, width: f32) -> Node {
+        let node = Node {
+            position_type: PositionType::Absolute,
+            border_radius: BorderRadius::MAX,
+            ..default()
+        };
+        if lying {
+            Node {
+                left: px(from),
+                bottom: px((LANE_PX - width) * 0.5),
+                width: px(length),
+                height: px(width),
+                ..node
+            }
+        } else {
+            Node {
+                left: px((COLUMN_PX - width) * 0.5),
+                bottom: px(from),
+                width: px(width),
+                height: px(length),
+                ..node
+            }
+        }
+    }
+}
 
 pub(super) struct SoundPanelPlugin;
 
@@ -131,8 +208,6 @@ fn spawn(mut commands: Commands, mut images: Option<ResMut<Assets<Image>>>) {
                 Node {
                     // The button's reach is above it.
                     margin: UiRect::top(px(GAP_PX - REACH_PX.y)),
-                    // The rail's lower end has its own.
-                    padding: UiRect::new(px(2), px(2), px(8), px(0)),
                     border_radius: BorderRadius::all(px(8)),
                     display: Display::None,
                     ..default()
@@ -196,66 +271,32 @@ fn spawn_button(root: &mut ChildSpawnerCommands, mut images: Option<&mut Assets<
 
 fn spawn_slider(panel: &mut ChildSpawnerCommands, kind: SoundKind) {
     panel
-        .spawn((
-            Node {
-                width: px(COLUMN_PX),
-                flex_direction: FlexDirection::Column,
-                align_items: AlignItems::Center,
-                ..default()
-            },
-            Pickable::IGNORE,
-        ))
-        .with_children(|column| {
-            column.spawn((
+        .spawn((Piece::Slider, Pickable::IGNORE))
+        .with_children(|slider| {
+            slider.spawn((
+                Piece::Label,
                 Text::new(label(kind)),
                 FontRole::Ui.text_font(FONT_PX),
                 TextColor(TEXT_COLOR),
-                // One word to a line.
+                // Upright one word to a line.
                 TextLayout::justify(Justify::Center),
                 Pickable::IGNORE,
             ));
-            column
-                .spawn((
-                    Track(kind),
-                    Pickable::default(),
-                    Node {
-                        width: percent(100),
-                        height: px(RAIL_PX + 2.0 * RAIL_ENDS_PX),
-                        ..default()
-                    },
-                ))
+            slider
+                .spawn((Track(kind), Piece::Track, Pickable::default()))
                 .with_children(|track| {
-                    let bar = |height: f32| Node {
-                        position_type: PositionType::Absolute,
-                        left: px((COLUMN_PX - RAIL_WIDTH_PX) * 0.5),
-                        bottom: px(RAIL_ENDS_PX),
-                        width: px(RAIL_WIDTH_PX),
-                        height: px(height),
-                        border_radius: BorderRadius::MAX,
-                        ..default()
-                    };
                     track.spawn((
-                        bar(RAIL_PX),
+                        Piece::Rail,
                         BackgroundColor(TEXT_COLOR.with_alpha(0.3)),
                         Pickable::IGNORE,
                     ));
                     track.spawn((
-                        Fill(kind),
-                        bar(0.0),
+                        Piece::Fill(kind),
                         BackgroundColor(TEXT_COLOR),
                         Pickable::IGNORE,
                     ));
                     track.spawn((
-                        Thumb(kind),
-                        Node {
-                            position_type: PositionType::Absolute,
-                            left: px((COLUMN_PX - THUMB_PX) * 0.5),
-                            bottom: px(RAIL_ENDS_PX - THUMB_PX * 0.5),
-                            width: px(THUMB_PX),
-                            height: px(THUMB_PX),
-                            border_radius: BorderRadius::MAX,
-                            ..default()
-                        },
+                        Piece::Thumb(kind),
                         BackgroundColor(TEXT_COLOR),
                         Pickable::IGNORE,
                     ));
@@ -285,13 +326,14 @@ fn slide(track: Entity, at: Vec2, tracks: &Tracks, mut levels: SoundLevels) {
     let Ok((&Track(kind), laid, place)) = tracks.get(track) else {
         return;
     };
-    let middle = place.translation.y * laid.inverse_scale_factor;
-    levels.set(kind, level_at(middle - at.y));
+    let from = at - place.translation * laid.inverse_scale_factor;
+    let lying = laid.size.x > laid.size.y;
+    levels.set(kind, level_at(if lying { from.x } else { -from.y }));
 }
 
-/// The level for a finger `up` px above a slider's middle.
-fn level_at(up: f32) -> u8 {
-    let along = (up / RAIL_PX + 0.5).clamp(0.0, 1.0);
+/// The level for a finger `along` px from a slider's middle, up or to the right.
+fn level_at(along: f32) -> u8 {
+    let along = (along / RAIL_PX + 0.5).clamp(0.0, 1.0);
     (along * f32::from(VOLUME_STEPS)).round() as u8
 }
 
@@ -389,17 +431,12 @@ fn place(
         let readouts = corner.iter().filter_map(seen);
         let readouts = readouts.filter(|r| !r.is_empty() && r.min.y < TOP_PX + PILL_HEIGHT_PX);
         let end = readouts.map(|r| r.min.x).fold(width, f32::min);
-        let low = window.height() < BESIDE_BELOW_HEIGHT_PX;
-        (low && x + BUTTON_WIDTH_PX + BESIDE_GAP_PX <= end)
+        (x + BUTTON_WIDTH_PX + BESIDE_GAP_PX <= end)
             .then_some(Vec2::new(x + BUTTON_WIDTH_PX * 0.5, TOP_PX))
     };
-    let mut on_its_own = tilt.is_none();
     let pill = match tilt.map(|n| n.left) {
-        Some(Val::Px(left)) if let Some(pill) = beside_tilt(left) => {
-            on_its_own = true;
-            pill
-        }
-        // Under the middle of the tilt button, wherever that is.
+        Some(Val::Px(left)) if let Some(pill) = beside_tilt(left) => pill,
+        // Under the middle of the tilt button where the readouts leave no room beside it.
         Some(Val::Px(left)) => Vec2::new(
             left + REACH_PX.x + tilt_button::WIDTH_PX * 0.5,
             TOP_PX + PILL_HEIGHT_PX + GAP_PX,
@@ -418,48 +455,52 @@ fn place(
     if (root.top, root.left, root.right) != (px(top), px(left), px(right)) {
         (root.top, root.left, root.right) = (px(top), px(left), px(right));
     }
-    // On a low screen the sliders go beside the buttons.
-    let aside = if sideways && window.height() < SLIDERS_BELOW_HEIGHT_PX {
-        let buttons = if on_its_own {
-            BUTTON_WIDTH_PX
-        } else {
-            tilt_button::WIDTH_PX
-        };
-        let beside = pill.x + buttons * 0.5 + GAP_PX - left;
-        (PositionType::Absolute, px(beside), px(TOP_PX - top))
+    // Under the button, on the screen and sideways clear of the readouts.
+    let half = BESIDE_GAP_PX
+        + 0.5
+            * if sideways {
+                LYING_WIDTH_PX
+            } else {
+                PANEL_WIDTH_PX
+            };
+    let readouts = corner.iter().filter_map(seen).filter(|r| !r.is_empty());
+    let end = if sideways {
+        readouts.map(|r| r.min.x).fold(width, f32::min)
     } else {
-        let half = PANEL_WIDTH_PX * 0.5 + BESIDE_GAP_PX;
-        let middle = pill.x.clamp(half, (width - half).max(half));
-        (PositionType::Relative, px(middle - pill.x), auto())
+        width
     };
-    if (panel.position_type, panel.left, panel.top) != aside {
-        (panel.position_type, panel.left, panel.top) = aside;
+    let middle = pill.x.clamp(half, (end - half).max(half));
+    if panel.left != px(middle - pill.x) {
+        panel.left = px(middle - pill.x);
     }
 }
 
-type FillNode = (With<Fill>, Without<Thumb>, Without<Speaker>);
+type PieceNode = (Without<Speaker>, Without<SoundPanel>);
 
 fn show_levels(
     levels: SoundLevels,
-    mut fills: Query<(&Fill, &mut Node), FillNode>,
-    mut thumbs: Query<(&Thumb, &mut Node), Without<Speaker>>,
-    mut speakers: Query<(&Speaker, &mut Node)>,
+    window: Query<&Window, With<PrimaryWindow>>,
+    mut panel: Single<&mut Node, PanelNode>,
+    mut pieces: Query<(&Piece, &mut Node), PieceNode>,
+    mut speakers: Query<(&Speaker, &mut Node), Without<SoundPanel>>,
 ) {
     let along = |kind| {
         let level = f32::from(levels.level(kind).unwrap_or(0));
         RAIL_PX * level / f32::from(VOLUME_STEPS)
     };
-    for (&Fill(kind), mut node) in &mut fills {
-        let height = px(along(kind));
-        if node.height != height {
-            node.height = height;
-        }
+    let lying = window.single().is_ok_and(is_sideways);
+    // The rail's ends have their own room.
+    let (direction, padding) = if lying {
+        (FlexDirection::Column, UiRect::left(px(LANE_PAD_PX)))
+    } else {
+        let padding = UiRect::new(px(2), px(2), px(8), px(0));
+        (FlexDirection::Row, padding)
+    };
+    if (panel.flex_direction, panel.padding) != (direction, padding) {
+        (panel.flex_direction, panel.padding) = (direction, padding);
     }
-    for (&Thumb(kind), mut node) in &mut thumbs {
-        let bottom = px(RAIL_ENDS_PX + along(kind) - THUMB_PX * 0.5);
-        if node.bottom != bottom {
-            node.bottom = bottom;
-        }
+    for (piece, mut node) in &mut pieces {
+        node.set_if_neq(piece.node(lying, along));
     }
     let heard = KINDS.iter().any(|&kind| along(kind) > 0.0);
     for (speaker, mut node) in &mut speakers {
