@@ -1,7 +1,8 @@
 //! The fly's circles round the dive's hourglass (owner's asks, 2026-12-24). A first descent can
 //! hold in the cloud for half a minute, so while the glass shows the fly comes up close in front
 //! of it, flies a slow circle round behind it and back, turns in place facing the viewer, and
-//! goes round the other way.
+//! goes round the other way. While the late water's faucet shows, it plays its part there
+//! instead ([`waterworks`]).
 //!
 //! The world on screen still flies the fly as ever: this takes the [`FlyPose`] it wrote and
 //! moves it, in shares of the camera's own distance to the fly, so the way back out of the
@@ -12,9 +13,10 @@ use std::f32::consts::{PI, TAU};
 use bevy::prelude::*;
 use timefly_core::flight::chase::fly_scale;
 
-use super::picture::CloudPicture;
+use super::picture::{CloudPicture, Tour};
+use super::waterworks::{self, InFront};
 use super::{DEPTH_PAST_FLY, WorldCamera, WorldCameraFilter};
-use crate::creature::{FlyPose, bank_step};
+use crate::creature::{FlyGuise, FlyPose, Shape, bank_step};
 
 /// The circle's nearest and farthest depths, over the fly's usual one. The nearest draws the fly
 /// about as large as the glass; the farthest stays near its usual place, clear of the ground.
@@ -36,6 +38,16 @@ const LEAVE_S: f32 = 0.9;
 /// The idle bob while it circles, up and down (NDC) and how often (Hz).
 const BOB: f32 = 0.012;
 const BOB_HZ: f32 = 0.4;
+/// The depths the fly keeps between over the faucet, over its usual one: nearer the longer it is
+/// drawn ([`FAUCET_NEAR`] over its length in picture sides). The picture lies past them all, and
+/// what of it is in front of the fly this much nearer than the fly.
+const FAUCET_DEPTHS: [f32; 2] = [0.3, 1.0];
+const FAUCET_NEAR: f32 = 0.25;
+const FAUCET: f32 = 1.1;
+const BEFORE_FLY: f32 = 0.85;
+/// Up for the fly over the faucet (view space): it leans towards the viewer, who sees the block
+/// a little from above and so the fly's back too.
+const FAUCET_UP: Vec3 = Vec3::new(0.0, 0.87, 0.5);
 
 /// Where the fly is on its circles.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
@@ -47,6 +59,10 @@ pub(super) struct FlyCircle {
     bank_rad: f32,
     /// The usual depth of the fly along the view (world units).
     depth: f32,
+    tour: Tour,
+    /// What of the picture is in front of the fly, and at which depth over the fly's usual one.
+    in_front: InFront,
+    front: f32,
 }
 
 impl FlyCircle {
@@ -54,7 +70,34 @@ impl FlyCircle {
     /// then in the middle of its circle.
     pub(super) fn glass_depth(&self) -> Option<f32> {
         let share = ease(self.share);
-        (share > 0.0).then(|| self.depth * DEPTH_PAST_FLY.lerp(GLASS, share))
+        let picture = if self.on_water() { FAUCET } else { GLASS };
+        (share > 0.0).then(|| self.depth * DEPTH_PAST_FLY.lerp(picture, share))
+    }
+
+    /// The parts of the picture in front of the fly, in shares of its width across and down, and
+    /// their view depth.
+    pub(super) fn in_front(&self) -> Option<([Rect; 2], f32)> {
+        let shown = self.on_water() && self.in_front != InFront::Nothing;
+        shown.then(|| (self.in_front.areas(), self.depth * self.front))
+    }
+
+    /// The circle `dt_s` on: further out on `tour`, or on the way back once it is over.
+    fn moved_on(self, tour: Tour, depth: f32, dt_s: f32) -> Self {
+        let mut next = FlyCircle { depth, ..self };
+        if tour == Tour::None {
+            next.share = (next.share - dt_s / LEAVE_S).max(0.0);
+        } else {
+            next.tour = tour;
+            next.share = (next.share + dt_s / ENTER_S).min(1.0);
+        }
+        if next.share == 1.0 {
+            next.clock_s += dt_s;
+        }
+        next
+    }
+
+    fn on_water(&self) -> bool {
+        matches!(self.tour, Tour::Water { .. })
     }
 
     /// The cloud's view depth meanwhile, past the whole circle.
@@ -69,10 +112,11 @@ fn ease(x: f32) -> f32 {
     x * x * (3.0 - 2.0 * x)
 }
 
-/// The view the circle is laid out in: the glass's middle and half width (NDC), the tangent of
-/// half the vertical field of view, and the aspect.
+/// The view the circle is laid out in: the picture's top left corner, the glass's middle and
+/// half width (NDC), the tangent of half the vertical field of view, and the aspect.
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Stage {
+    corner: Vec2,
     middle: Vec2,
     half_width: f32,
     tan: f32,
@@ -113,15 +157,106 @@ impl Stage {
         let bob = BOB * self.tan * (TAU * BOB_HZ * clock_s).sin();
         (self.at(round) + Vec3::Y * bob * GLASS, facing)
     }
+
+    /// The view the glass or faucet of `picture` is laid out in, through `lens`.
+    fn of(picture: &CloudPicture, lens: &PerspectiveProjection) -> Self {
+        let ndc = |at: Vec2| Vec2::new(2.0 * at.x - 1.0, 1.0 - 2.0 * at.y);
+        Stage {
+            corner: ndc(picture.area.min),
+            middle: ndc(picture.area.center()),
+            half_width: picture.area.width(),
+            tan: (0.5 * lens.fov).tan(),
+            aspect: lens.aspect_ratio,
+        }
+    }
+
+    /// Where a flight over the faucet is, in view space over the fly's usual depth.
+    fn over_faucet(&self, flight: &waterworks::Flight) -> Vec3 {
+        let [near, far] = FAUCET_DEPTHS;
+        let depth = (FAUCET_NEAR / flight.length).clamp(near, far);
+        let side = 2.0 * self.half_width * Vec2::new(1.0, -self.aspect);
+        let ndc = self.corner + flight.at * side;
+        Vec3::new(ndc.x * self.aspect * self.tan, ndc.y * self.tan, -1.0) * depth
+    }
+
+    /// The fly `elapsed_s` after the faucet's tap opened.
+    fn on_water(&self, elapsed_s: f32) -> Placed {
+        const STEP: f32 = 0.02;
+        let flight = waterworks::flight(elapsed_s);
+        let at = self.over_faucet(&flight);
+        let path = self.over_faucet(&waterworks::flight(elapsed_s + STEP)) - at;
+        // It keeps fairly level as it climbs and drops, and turns as if the picture were less
+        // deep than the fly's sizes make it.
+        let ahead = Vec3::new(path.x, 0.6 * path.y, 0.35 * path.z).normalize_or(Vec3::Z);
+        let look = flight.look.normalize_or(Vec3::Z);
+        let turned = Quat::IDENTITY.slerp(Quat::from_rotation_arc(ahead, look), flight.look_share);
+        Placed {
+            at,
+            facing: turned * ahead,
+            up: FAUCET_UP,
+            // Its length on screen, at its depth.
+            scale: Some(flight.length * 2.0 * self.half_width * self.aspect * self.tan * -at.z),
+            guise: Some(FlyGuise {
+                shape: if flight.nymph {
+                    Shape::Nymph
+                } else {
+                    Shape::Dragonfly
+                },
+                folded: flight.folded,
+            }),
+            in_front: flight.in_front,
+        }
+    }
+
+    /// The fly on `tour`, `clock_s` after it arrived before the glass.
+    fn placed(&self, tour: Tour, clock_s: f32) -> Placed {
+        if let Tour::Water { elapsed_s } = tour {
+            return self.on_water(elapsed_s);
+        }
+        let (at, facing) = self.fly(clock_s);
+        Placed {
+            at,
+            facing,
+            up: Vec3::Y,
+            scale: None,
+            guise: None,
+            in_front: InFront::Nothing,
+        }
+    }
 }
 
-/// The heading rotation of a fly facing `facing` (view space), the view's up its own.
-fn heading(facing: Vec3) -> Quat {
-    Transform::IDENTITY.looking_to(facing, Vec3::Y).rotation
+/// The fly on its tour: in view space over its usual depth.
+struct Placed {
+    at: Vec3,
+    facing: Vec3,
+    up: Vec3,
+    /// Its size over its usual depth; as large as ever at its distance if `None`.
+    scale: Option<f32>,
+    guise: Option<FlyGuise>,
+    in_front: InFront,
 }
 
-/// Moves the pose the world on screen wrote onto the circle while a circled picture shows, and
-/// lets it go back once it is gone.
+/// What the fly looks like `share` of the way out on its tour: on the way back to its usual
+/// place a nymph is a dragonfly again, its wings unfolding.
+fn guise(placed: &Placed, share: f32, leaving: bool) -> Option<FlyGuise> {
+    let guise = placed.guise?;
+    Some(if leaving {
+        FlyGuise {
+            shape: Shape::Dragonfly,
+            folded: guise.folded * share,
+        }
+    } else {
+        guise
+    })
+}
+
+/// The heading rotation of a fly facing `facing` with `up` over its back (view space).
+fn heading(facing: Vec3, up: Vec3) -> Quat {
+    Transform::IDENTITY.looking_to(facing, up).rotation
+}
+
+/// Moves the pose the world on screen wrote onto its tour while a toured picture shows, and lets
+/// it go back once it is gone.
 pub(super) fn circle_glass(
     picture: Res<CloudPicture>,
     time: Res<Time<Real>>,
@@ -129,74 +264,75 @@ pub(super) fn circle_glass(
     mut circle: ResMut<FlyCircle>,
     mut stage: Local<Option<Stage>>,
     mut pose: ResMut<FlyPose>,
+    mut worn: ResMut<FlyGuise>,
 ) {
-    let circled = picture.image.is_some() && picture.circled;
-    if !circled && circle.share == 0.0 {
+    let tour = picture.image.as_ref().map_or(Tour::None, |_| picture.tour);
+    let touring = tour != Tour::None;
+    if !touring && circle.share == 0.0 {
         return;
     }
     let camera = cameras.iter().filter(|c| c.1.is_active).max_by_key(|c| c.4);
-    let Some((_, _, eye, Projection::Perspective(lens), _)) = camera else {
+    let lens = match camera {
+        Some((_, _, eye, Projection::Perspective(lens), _)) => Some((eye, lens)),
+        _ => None,
+    };
+    let usual = lens.map_or(Vec3::ZERO, |(eye, _)| {
+        eye.rotation.inverse() * (pose.translation - eye.translation)
+    });
+    let depth = -usual.z;
+    let (Some((eye, lens)), true) = (lens, depth.is_finite()) else {
         *circle = FlyCircle::default();
+        worn.set_if_neq(FlyGuise::default());
         return;
     };
     // A stalled frame moves the fly on by no more than a step it could be seen to take.
     let dt_s = time.delta_secs().min(0.1);
-    let tan = (0.5 * lens.fov).tan();
-    if circled {
-        *stage = Some(Stage {
-            middle: Vec2::new(
-                2.0 * picture.area.center().x - 1.0,
-                1.0 - 2.0 * picture.area.center().y,
-            ),
-            half_width: picture.area.width(),
-            tan,
-            aspect: lens.aspect_ratio,
-        });
+    if touring {
+        *stage = Some(Stage::of(&picture, lens));
     }
-    let Some(stage) = &*stage else { return };
-    let from_view = eye.rotation;
-    let usual = from_view.inverse() * (pose.translation - eye.translation);
-    let depth = -usual.z;
-    if !(depth.is_finite() && depth > lens.near) {
+    let next = circle.moved_on(tour, depth, dt_s);
+    let Some(stage) = stage
+        .as_ref()
+        .filter(|_| depth > lens.near && next.share > 0.0)
+    else {
         *circle = FlyCircle::default();
+        worn.set_if_neq(FlyGuise::default());
         return;
-    }
-    let mut next = FlyCircle { depth, ..*circle };
-    if circled {
-        next.share = (next.share + dt_s / ENTER_S).min(1.0);
-    } else {
-        next.share = (next.share - dt_s / LEAVE_S).max(0.0);
-    }
-    if next.share == 0.0 {
-        *circle = FlyCircle::default();
-        return;
-    }
-    if next.share == 1.0 {
-        next.clock_s += dt_s;
-    }
-    let (at, facing) = stage.fly(next.clock_s);
-    let (_, facing_soon) = stage.fly(next.clock_s + 0.05);
-    let turning = if next.share == 1.0 {
-        facing.cross(facing_soon).y.asin() / 0.05
+    };
+    let placed = stage.placed(next.tour, next.clock_s);
+    let arrived = next.share == 1.0;
+    let soon = stage.placed(next.tour.later(0.05), next.clock_s + 0.05);
+    let turning = if arrived {
+        let level = |v: Vec3| Vec3::new(v.x, 0.0, v.z).normalize_or_zero();
+        let turned = level(placed.facing).cross(level(soon.facing)).y;
+        turned.clamp(-1.0, 1.0).asin() / 0.05
     } else {
         0.0
     };
-    next.bank_rad = bank_step(next.bank_rad, turning, dt_s);
+    let bank_rad = bank_step(next.bank_rad, turning, dt_s);
     let share = ease(next.share);
     // Sized for this camera's own distance, as the cloud's hole for it expects: a camera held
     // where a saved flight left it isn't at the chase's.
-    pose.scale = pose.scale.lerp(
-        fly_scale(f64::from(depth), f64::from(lens.fov)) as f32,
-        share,
+    let size = placed.scale.map_or_else(
+        || fly_scale(f64::from(depth), f64::from(lens.fov)) as f32,
+        |scale| scale * depth,
     );
-    pose.translation = eye.translation + from_view * usual.lerp(at * depth, share);
+    let from_view = eye.rotation;
+    pose.scale = pose.scale.lerp(size, share);
+    pose.translation = eye.translation + from_view * usual.lerp(placed.at * depth, share);
     pose.rotation = pose
         .rotation
-        .slerp(from_view * heading(facing), share)
+        .slerp(from_view * heading(placed.facing, placed.up), share)
         .normalize();
-    pose.bank_rad = pose.bank_rad.lerp(next.bank_rad, share);
+    pose.bank_rad = pose.bank_rad.lerp(bank_rad, share);
     pose.pitch_rad = pose.pitch_rad.lerp(0.0, share);
-    *circle = next;
+    worn.set_if_neq(guise(&placed, share, !touring).unwrap_or_default());
+    *circle = FlyCircle {
+        bank_rad,
+        in_front: placed.in_front,
+        front: -placed.at.z * BEFORE_FLY,
+        ..next
+    };
 }
 
 #[cfg(test)]
@@ -204,12 +340,14 @@ mod tests {
     use super::*;
 
     const DESK: Stage = Stage {
+        corner: Vec2::new(-0.15, 0.32),
         middle: Vec2::new(0.0, 0.05),
         half_width: 0.15,
         tan: 0.414,
         aspect: 1.78,
     };
     const PHONE: Stage = Stage {
+        corner: Vec2::new(-0.48, 0.27),
         middle: Vec2::new(0.0, 0.05),
         half_width: 0.48,
         tan: 0.9,
@@ -266,6 +404,40 @@ mod tests {
     }
 
     #[test]
+    fn it_stays_in_view_over_the_faucet_and_never_jumps() {
+        // The faucet's picture as it lies on each view, down to its foot.
+        for (stage, foot) in [(DESK, 0.9), (PHONE, 0.9)] {
+            let mut before = stage.on_water(0.0);
+            const DT: f32 = 0.02;
+            for i in 1..2_000 {
+                let s = i as f32 * DT;
+                let now = stage.on_water(s);
+                let hidden = matches!(now.in_front, InFront::Water(_)) && (6.9..8.5).contains(&s);
+                if !hidden {
+                    assert!(now.at.distance(before.at) < 0.05, "at {s}");
+                    let turned = now.facing.angle_between(before.facing);
+                    assert!(turned < 0.2, "{turned} at {s}");
+                    let at = ndc(stage, now.at);
+                    assert!(at.x.abs() < 0.95 && at.y > -foot, "{at} at {s}");
+                }
+                assert!((now.facing.length() - 1.0).abs() < 1e-3, "at {s}");
+                before = now;
+            }
+        }
+    }
+
+    #[test]
+    fn a_nymph_is_a_dragonfly_again_on_its_way_back() {
+        let nymph = DESK.on_water(10.0);
+        let worn = guise(&nymph, 1.0, false).unwrap();
+        assert_eq!((worn.shape, worn.folded), (Shape::Nymph, 1.0));
+        let worn = guise(&nymph, 0.5, true).unwrap();
+        assert_eq!((worn.shape, worn.folded), (Shape::Dragonfly, 0.5));
+        // Round the hourglass it is what it is.
+        assert_eq!(guise(&DESK.placed(Tour::Glass, 3.0), 1.0, false), None);
+    }
+
+    #[test]
     fn the_fly_comes_round_from_its_usual_pose_and_goes_back_to_it() {
         use bevy::time::TimeUpdateStrategy;
         use std::time::Duration;
@@ -281,6 +453,7 @@ mod tests {
                 50,
             )))
             .init_resource::<FlyCircle>()
+            .init_resource::<FlyGuise>()
             .insert_resource(CloudPicture::default())
             .insert_resource(usual)
             .add_systems(
@@ -300,7 +473,7 @@ mod tests {
             app.insert_resource(CloudPicture {
                 image: shown.then(Handle::default),
                 area: Rect::from_center_size(Vec2::splat(0.5), Vec2::new(0.15, 0.27)),
-                circled: true,
+                tour: Tour::Glass,
             });
             let mut far = Vec::new();
             for _ in 0..updates {

@@ -341,10 +341,19 @@ pub fn nymph_material() -> DragonflyMaterial {
 
 /// Which of the creature's shapes a part belongs to: the dragonfly in the air or the nymph
 /// under the water.
-#[derive(Component, Copy, Clone, Debug, PartialEq, Eq)]
+#[derive(Component, Copy, Clone, Debug, Default, PartialEq, Eq)]
 pub enum Shape {
+    #[default]
     Dragonfly,
     Nymph,
+}
+
+/// What the fly is over a long hold's picture (`crate::cloud`), whatever water it is really
+/// in: a nymph paddling, or a dragonfly with its wings folded away so far (0 to 1).
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
+pub struct FlyGuise {
+    pub shape: Shape,
+    pub folded: f32,
 }
 
 pub struct CreaturePlugin;
@@ -372,13 +381,15 @@ pub struct FollowPose;
 
 /// The systems without the render plugin and shader, for headless tests.
 pub(crate) fn add_creature_systems(app: &mut App) {
-    app.init_resource::<FlyPose>().add_systems(
-        Update,
-        (follow_fly_pose, change_shape, swim_creature)
-            .in_set(FollowPose)
-            .after(FlySystems::Apply)
-            .after(GlobeFlightSystems::Apply),
-    );
+    app.init_resource::<FlyPose>()
+        .init_resource::<FlyGuise>()
+        .add_systems(
+            Update,
+            (follow_fly_pose, change_shape, swim_creature)
+                .in_set(FollowPose)
+                .after(FlySystems::Apply)
+                .after(GlobeFlightSystems::Apply),
+        );
 }
 
 /// Spawns the dragonfly, hidden: a root with the opaque body and the translucent wings, and the
@@ -449,12 +460,16 @@ fn follow_fly_pose(
     }
 }
 
-/// Shows the creature's shape for the side of the water it is on.
-fn change_shape(dive: Option<Res<DiveState>>, mut parts: Query<(&Shape, &mut Visibility)>) {
+/// Shows the creature's shape for the side of the water it is on, or for its guise.
+fn change_shape(
+    dive: Option<Res<DiveState>>,
+    guise: Res<FlyGuise>,
+    mut parts: Query<(&Shape, &mut Visibility)>,
+) {
     let shape = if dive.is_some_and(|d| d.submerged()) {
         Shape::Nymph
     } else {
-        Shape::Dragonfly
+        guise.shape
     };
     for (part, mut visibility) in &mut parts {
         visibility.set_if_neq(if *part == shape {
@@ -488,10 +503,24 @@ pub fn swim_look(dive: &DiveState, t_s: f32) -> Vec4 {
     Vec4::new(leg_sweep(dive.swim.stroke) as f32, beat, strength, fold)
 }
 
+/// How many times a second a nymph in guise kicks its legs, and how hard its tail beats.
+const GUISE_KICK_HZ: f32 = 1.1;
+const GUISE_BEAT: f32 = 0.7;
+
+/// [`DragonflyLook::swim`] for the creature in `guise`, `t_s` into the game.
+fn guise_look(guise: FlyGuise, t_s: f32) -> Vec4 {
+    let kick = (t_s * GUISE_KICK_HZ).fract();
+    match guise.shape {
+        Shape::Dragonfly => Vec4::new(0.0, 0.0, 0.0, guise.folded),
+        Shape::Nymph => Vec4::new(leg_sweep(f64::from(kick)) as f32, kick, GUISE_BEAT, 1.0),
+    }
+}
+
 /// Moves the creature's parts with its swimming. The materials are touched only when that
 /// changes them, so nothing is uploaded in the air.
 fn swim_creature(
     dive: Option<Res<DiveState>>,
+    guise: Res<FlyGuise>,
     time: Option<Res<Time>>,
     parts: Query<&MeshMaterial3d<DragonflyMaterial>, With<Shape>>,
     materials: Option<ResMut<Assets<DragonflyMaterial>>>,
@@ -500,7 +529,12 @@ fn swim_creature(
     let (Some(dive), Some(mut materials)) = (dive, materials) else {
         return;
     };
-    let look = swim_look(&dive, time.map_or(0.0, |t| t.elapsed_secs_wrapped()));
+    let t_s = time.map_or(0.0, |t| t.elapsed_secs_wrapped());
+    let look = if *guise == FlyGuise::default() || dive.submerged() {
+        swim_look(&dive, t_s)
+    } else {
+        guise_look(*guise, t_s)
+    };
     if *drawn == look {
         return;
     }

@@ -202,6 +202,8 @@ WRITERS = {
     # camera, or the globe flight. While a dive's hourglass shows, the cloud moves the pose they
     # wrote onto a circle round it.
     "FlyPose": {"cloud/circle.rs", "fly_camera/chase.rs", "globe_flight.rs"},
+    # Over the faucet the cloud also says whether the fly is a nymph.
+    "FlyGuise": {"cloud/circle.rs"},
     "FlyAltitude": {"fly_camera/chase.rs", "globe_flight.rs"},
     # The read models the HUD reads.
     "FlyPlace": {"application/position.rs"},

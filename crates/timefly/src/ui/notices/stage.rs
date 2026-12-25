@@ -15,7 +15,7 @@ use bevy::ui::{ComputedUiRenderTargetInfo, UiSystems};
 use timefly_core::deep_time::YearsBp;
 
 use super::{NavigationNotices, ReconstructionMotion, faucet, show_node, time_glass};
-use crate::cloud::picture::CloudPicture;
+use crate::cloud::picture::{CloudPicture, Tour};
 
 /// The pictures' side (logical px).
 const SIDE_PX: f32 = 240.0;
@@ -171,6 +171,19 @@ fn framed(
     Some((share, area.size().round().as_uvec2()))
 }
 
+/// What the fly does round the picture that shows.
+fn tour(notices: &NavigationNotices, faucet: &faucet::Faucet) -> Tour {
+    if dive_shown(notices).is_some() {
+        Tour::Glass
+    } else if faucet::shown(notices) {
+        Tour::Water {
+            elapsed_s: faucet.elapsed_s(),
+        }
+    } else {
+        Tour::None
+    }
+}
+
 /// Draws the stage at the frame's size while a picture shows, and hands its image to the 3D view
 /// to lay where the frame is. It reads the last frame's layout.
 fn show_stage(
@@ -184,6 +197,7 @@ fn show_stage(
         ),
         With<PictureFrame>,
     >,
+    faucet: Single<&faucet::Faucet>,
     mut stage: Single<(&mut Camera, &mut RenderTarget, &mut Projection), With<StageCamera>>,
     mut picture: ResMut<CloudPicture>,
     mut images: ResMut<Assets<Image>>,
@@ -214,7 +228,7 @@ fn show_stage(
     picture.set_if_neq(CloudPicture {
         image: Some(image),
         area,
-        circled: dive_shown(&notices).is_some(),
+        tour: tour(&notices, &faucet),
     });
 }
 

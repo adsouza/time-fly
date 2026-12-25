@@ -2,7 +2,8 @@
 //! lakes came late, a brass tap pours into a valley whose lake rises. The redraw has no known
 //! length, so once the lake is full it overflows for as long as the wait lasts, and never starts
 //! again from empty; the overflow falls on to the foot of the view, so the faucet's picture
-//! reaches down there (owner's asks, 2026-12-24). It is painted live (`faucet.wesl`).
+//! reaches down there (owner's asks, 2026-12-24). It is painted live (`faucet.wesl`) from
+//! `crate::cloud::waterworks`, which also flies the fly round it.
 
 use bevy::asset::uuid_handle;
 use bevy::prelude::*;
@@ -12,33 +13,35 @@ use bevy::shader::ShaderRef;
 
 use super::stage::picture_node;
 use super::{NavigationNotices, ReconstructionMotion, show_node};
+use crate::cloud::waterworks::Works;
 
 const SHADER: Handle<Shader> = uuid_handle!("b7f0a4d2-5c1e-4e83-8a96-2d9c60e7f314");
 
-/// How long the lake takes to fill (s).
-const FILL_S: f64 = 8.0;
 /// The faucet fades in over this (s).
 const FADE_IN_S: f64 = 0.3;
 
 /// What the shader draws. `pour`: (how full the lake is, seconds the water has run, opacity,
-/// seconds the overflow has run).
+/// seconds the overflow has run). `turn`: (the cosine and sine of the block's turn, seconds
+/// since the last splash, how far along the block from the stream it was).
 #[derive(ShaderType, Clone, Copy, Debug, Default, PartialEq)]
 pub struct FaucetParams {
     pub pour: Vec4,
+    pub turn: Vec4,
 }
 
 impl FaucetParams {
     /// The faucet `elapsed_s` after it opened.
     pub fn at(elapsed_s: f64) -> Self {
-        let share = |of_s: f64, whole_s: f64| (of_s / whole_s).clamp(0.0, 1.0) as f32;
+        let works = Works::at(elapsed_s as f32);
+        let (sin, cos) = works.turn.sin_cos();
         Self {
             pour: Vec4::new(
-                // The valley widens upward, so an even stream lifts the lake ever slower.
-                share(elapsed_s, FILL_S).powf(0.8),
+                works.fill,
                 elapsed_s as f32,
-                share(elapsed_s, FADE_IN_S),
-                (elapsed_s - FILL_S).max(0.0) as f32,
+                (elapsed_s / FADE_IN_S).clamp(0.0, 1.0) as f32,
+                works.spilled_s,
             ),
+            turn: Vec4::new(cos, sin, works.splashed_s, works.splash_x()),
         }
     }
 }
@@ -59,6 +62,13 @@ impl UiMaterial for FaucetMaterial {
 #[derive(Component, Default, Debug)]
 pub(super) struct Faucet {
     params: FaucetParams,
+}
+
+impl Faucet {
+    /// How long ago its tap opened (s).
+    pub(super) fn elapsed_s(&self) -> f32 {
+        self.params.pour.y
+    }
 }
 
 /// The faucet's shader and material, where there is a renderer.
@@ -142,11 +152,14 @@ fn pour(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::cloud::waterworks;
     use crate::ui::notices::NavNoticeUiPlugin;
     use crate::ui::notices::time_glass::TimeGlass;
     use bevy::time::TimeUpdateStrategy;
     use std::time::Duration;
     use timefly_core::deep_time::YearsBp;
+
+    const FILL_S: f64 = waterworks::FILL_S as f64;
 
     #[test]
     fn the_lake_fills_once_then_overflows_for_good() {

@@ -36,8 +36,33 @@ pub struct CloudPicture {
     pub image: Option<Handle<Image>>,
     /// Where it goes, in shares of the view: (0, 0) the top left, (1, 1) the bottom right.
     pub area: Rect,
-    /// Whether the fly circles it (`super::circle`).
-    pub circled: bool,
+    /// What the fly does round it (`super::circle`).
+    pub tour: Tour,
+}
+
+/// What the fly does while a picture shows.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum Tour {
+    /// It flies on in front of it.
+    #[default]
+    None,
+    /// It circles the dive's hourglass.
+    Glass,
+    /// It plays its part in the faucet's water, whose tap opened so long ago
+    /// ([`super::waterworks`]).
+    Water { elapsed_s: f32 },
+}
+
+impl Tour {
+    /// The same tour `s` later.
+    pub(super) fn later(self, s: f32) -> Self {
+        match self {
+            Tour::Water { elapsed_s } => Tour::Water {
+                elapsed_s: elapsed_s + s,
+            },
+            tour => tour,
+        }
+    }
 }
 
 /// `PictureParams` in `cloud_picture.wesl`.
@@ -46,6 +71,7 @@ struct PictureParams {
     area: Vec4,
     fly: Vec4,
     state: Vec4,
+    in_front: [Vec4; 2],
 }
 
 #[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
@@ -83,11 +109,16 @@ impl Material for PictureMaterial {
     }
 }
 
-/// Marks the picture's quad.
-#[derive(Component)]
-struct PictureQuad;
+/// Marks the picture's quads: the one the fly is in front of, and the one with what is in front
+/// of the fly.
+#[derive(Component, Clone, Copy, Debug, PartialEq)]
+enum PictureQuad {
+    Back,
+    Front,
+}
 
 type Quad = (
+    &'static PictureQuad,
     &'static mut Transform,
     &'static mut Visibility,
     &'static MeshMaterial3d<PictureMaterial>,
@@ -130,7 +161,14 @@ fn ndc_area(area: Rect) -> Vec4 {
     )
 }
 
-/// Shows the quad over the active world while there is a picture, with the cloud's own hole for
+/// `areas` of the picture's square (shares of its width) as `cloud_picture.wesl` reads them:
+/// in the picture's own coordinates, for an `area` of a view `aspect` wide over its height.
+fn in_picture(areas: [Rect; 2], area: Rect, aspect: f32) -> [Vec4; 2] {
+    let down = area.width() * aspect / area.height().max(1e-6);
+    areas.map(|a| Vec4::new(a.min.x, a.min.y * down, a.max.x, a.max.y * down))
+}
+
+/// Shows the quads over the active world while there is a picture, with the cloud's own hole for
 /// the fly: none in the froth, which covers the fly too. A resumed flight's glass can show with
 /// no cloud up, so the hole is then the camera's.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -145,13 +183,13 @@ fn lay_picture(
     cameras: Query<WorldCamera, (WorldCameraFilter, Without<PictureQuad>)>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<PictureMaterial>>,
-    mut quads: Query<Quad, (With<PictureQuad>, Without<Cloud>)>,
+    mut quads: Query<Quad, Without<Cloud>>,
 ) {
     let camera = cameras.iter().filter(|c| c.1.is_active).max_by_key(|c| c.4);
     let (Some(image), Some((_, _, eye, Projection::Perspective(lens), _))) =
         (&picture.image, camera)
     else {
-        for (_, mut visibility, _) in &mut quads {
+        for (_, _, mut visibility, _) in &mut quads {
             visibility.set_if_neq(Visibility::Hidden);
         }
         return;
@@ -176,36 +214,65 @@ fn lay_picture(
                 / DEPTH_PAST_FLY
         }
     };
-    let params = PictureParams {
+    let (in_front, front_depth) = circle
+        .in_front()
+        .map_or((default(), None), |(areas, depth)| (areas, Some(depth)));
+    let params = |quad: PictureQuad, depth: f32, fly: Vec4| PictureParams {
         area: ndc_area(picture.area),
         fly,
-        state: Vec4::new(depth, lens.aspect_ratio, 0.0, 0.0),
+        state: Vec4::new(
+            depth,
+            lens.aspect_ratio,
+            f32::from(quad == PictureQuad::Front),
+            0.0,
+        ),
+        in_front: in_picture(in_front, picture.area, lens.aspect_ratio),
     };
-    let at = eye.translation + eye.forward() * depth;
-    let Ok((mut transform, mut visibility, material)) = quads.single_mut() else {
-        commands.spawn((
-            Name::new("Cloud picture"),
-            PictureQuad,
-            Mesh3d(meshes.add(Rectangle::new(1.0, 1.0))),
-            MeshMaterial3d(materials.add(PictureMaterial {
-                params,
-                image: image.clone(),
-            })),
-            Transform::from_translation(at),
-            Visibility::Inherited,
-            NoFrustumCulling,
-            RenderLayers::layer(CLOUD_LAYER),
-        ));
+    let back = params(PictureQuad::Back, depth, fly);
+    let at = |depth: f32| eye.translation + eye.forward() * depth;
+    if quads.is_empty() {
+        // Both are laid at once, so the front one is ready before the fly first goes behind it.
+        for quad in [PictureQuad::Back, PictureQuad::Front] {
+            commands.spawn((
+                Name::new("Cloud picture"),
+                quad,
+                Mesh3d(meshes.add(Rectangle::new(1.0, 1.0))),
+                MeshMaterial3d(materials.add(PictureMaterial {
+                    params: back,
+                    image: image.clone(),
+                })),
+                Transform::from_translation(at(depth)),
+                if quad == PictureQuad::Back {
+                    Visibility::Inherited
+                } else {
+                    Visibility::Hidden
+                },
+                NoFrustumCulling,
+                RenderLayers::layer(CLOUD_LAYER),
+            ));
+        }
         return;
-    };
-    transform.translation = at;
-    visibility.set_if_neq(Visibility::Inherited);
-    let stale = |m: &PictureMaterial| m.params != params || m.image != *image;
-    if materials.get(&material.0).is_some_and(stale)
-        && let Some(mut material) = materials.get_mut(&material.0)
-    {
-        material.params = params;
-        material.image = image.clone();
+    }
+    for (quad, mut transform, mut visibility, material) in &mut quads {
+        let (depth, params) = match (quad, front_depth) {
+            (PictureQuad::Back, _) => (depth, back),
+            (PictureQuad::Front, Some(depth)) => {
+                (depth, params(*quad, depth, fly.truncate().extend(depth)))
+            }
+            (PictureQuad::Front, None) => {
+                visibility.set_if_neq(Visibility::Hidden);
+                continue;
+            }
+        };
+        transform.translation = at(depth);
+        visibility.set_if_neq(Visibility::Inherited);
+        let stale = |m: &PictureMaterial| m.params != params || m.image != *image;
+        if materials.get(&material.0).is_some_and(stale)
+            && let Some(mut material) = materials.get_mut(&material.0)
+        {
+            material.params = params;
+            material.image = image.clone();
+        }
     }
 }
 
@@ -254,9 +321,10 @@ mod tests {
             app.update();
             let world = app.world_mut();
             let quads: Vec<_> = world
-                .query_filtered::<(&Visibility, &Transform), With<PictureQuad>>()
+                .query::<(&PictureQuad, &Visibility, &Transform)>()
                 .iter(world)
-                .map(|(visibility, at)| (*visibility, -at.translation.z))
+                .filter(|(quad, ..)| **quad == PictureQuad::Back)
+                .map(|(_, visibility, at)| (*visibility, -at.translation.z))
                 .collect();
             assert!(quads.len() <= 1, "{quads:?}");
             quads.first().copied()
@@ -265,7 +333,7 @@ mod tests {
         app.insert_resource(CloudPicture {
             image: Some(Handle::default()),
             area: Rect::new(0.4, 0.4, 0.6, 0.6),
-            circled: false,
+            tour: Tour::None,
         });
         for _ in 0..2 {
             let (visibility, depth) = quad(&mut app).expect("a picture");
@@ -286,6 +354,16 @@ mod tests {
         assert_eq!(params(&app).fly, Vec4::ZERO);
         app.insert_resource(CloudPicture::default());
         assert_eq!(quad(&mut app).unwrap().0, Visibility::Hidden);
+    }
+
+    #[test]
+    fn an_area_in_front_of_the_fly_reads_across_and_down_the_picture() {
+        // A picture a tenth of the view wide and half of it high, in a view twice as wide as high.
+        let area = Rect::new(0.4, 0.5, 0.5, 1.0);
+        let areas = [Rect::new(0.2, 0.5, 0.4, 1.0), Rect::default()];
+        let [first, none] = in_picture(areas, area, 2.0);
+        assert!(first.distance(Vec4::new(0.2, 0.2, 0.4, 0.4)) < 1e-6);
+        assert_eq!(none, Vec4::ZERO);
     }
 
     #[test]
