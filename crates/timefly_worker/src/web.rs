@@ -104,6 +104,13 @@ fn array(engine: &Engine, mut replies: Vec<Vec<u8>>) -> js_sys::Array {
         .collect()
 }
 
+/// Where this build of the game looks for the site's ready rivers, from its asset root. For the
+/// site's build, which puts them there (`tools/dev/rivers-folder.mjs`).
+#[wasm_bindgen]
+pub fn rivers_folder() -> String {
+    timefly_worldgen::ready::folder()
+}
+
 /// Takes one message from the game; the replies to send back at once.
 #[wasm_bindgen]
 pub fn receive(bytes: &[u8]) -> js_sys::Array {

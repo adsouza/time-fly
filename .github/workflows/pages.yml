@@ -31,6 +31,8 @@ on:
       - 'crates/timefly/src/hydro/shipped.rs'
       - 'crates/timefly/src/hydro/saved.rs'
       - 'crates/timefly/src/hydro/saved_passes.js'
+      - 'packaging/rivers_key.py'
+      - 'tools/dev/rivers-folder.mjs'
       - 'packaging/stage_tiles.py'
       - 'packaging/stage_climate.py'
       - 'packaging/stage_landuse.py'
@@ -121,44 +123,83 @@ jobs:
           retention-days: 7
 
   # Every stop's rivers and lakes, worked out here so that a phone needn't (timefly_worldgen's
-  # `ready`): about 4.4 MB a stop, made from the same sources and bakes as the site, whose build
-  # finds only its own.
+  # `ready`): about 4.4 MB a stop. Most changes leave them as they were, so each set is kept under a
+  # key of all it is made from (packaging/rivers_key.py), and a build whose key has a set takes that
+  # one. They are kept as artifacts, for they would push the builds' own caches out of the 10 GB
+  # that GitHub allows those.
   rivers:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      name: ${{ steps.kept.outputs.name }}
+      run: ${{ steps.kept.outputs.run || github.run_id }}
     steps:
       - uses: actions/checkout@v7
+      # Only main's, or the pull request's own: another branch's or a fork's run could hold anything.
+      # One about to expire is made again. If GitHub doesn't answer, so are they.
+      - name: Look for these rivers among earlier builds'
+        id: kept
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          key=$(python3 packaging/rivers_key.py)
+          name="ready-rivers-$key"
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$name&per_page=100" --jq '
+            [.artifacts[]
+              | select(.workflow_run.head_repository_id == .workflow_run.repository_id)
+              | select(.workflow_run.head_branch | . == "main" or . == env.GITHUB_HEAD_REF)
+              | select((.expired | not) and (.expires_at | fromdateiso8601) > now + 86400)]
+            | max_by(.expires_at) | .workflow_run.id // empty') || run=
+          echo "$name: ${run:+kept by run }${run:-to be worked out}"
+          echo "name=$name" >>"$GITHUB_OUTPUT"
+          echo "run=$run" >>"$GITHUB_OUTPUT"
       - uses: ./.github/actions/world-tables
+        if: steps.kept.outputs.run == ''
         with:
           with-records: 'true'
       - uses: ./.github/actions/world-bakes
+        if: steps.kept.outputs.run == ''
       - name: Native build dependencies
+        if: steps.kept.outputs.run == ''
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
       - run: rustup toolchain install
+        if: steps.kept.outputs.run == ''
       # Saved from main only: PR runs restore main's cache instead of storing their own copy.
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: steps.kept.outputs.run == ''
         with:
           key: rivers
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Work out every stop's rivers
+        if: steps.kept.outputs.run == ''
         run: cargo run --locked --release -p timefly --example ready_rivers -- crates/timefly/assets "$RUNNER_TEMP/rivers"
       - name: Compress them
+        if: steps.kept.outputs.run == ''
         run: |
           find "$RUNNER_TEMP/rivers" -name '*.era' -print0 | xargs -0 -P 4 -n 1 zstd -19 -q --rm
           du -sh "$RUNNER_TEMP/rivers"
       - uses: actions/upload-artifact@v7
+        if: steps.kept.outputs.run == ''
         with:
-          name: ready-rivers
+          name: ${{ steps.kept.outputs.name }}
           path: ${{ runner.temp }}/rivers
           if-no-files-found: error
           compression-level: 0
-          retention-days: 1
+          retention-days: 14
+          # A re-run of this job finds its first try's.
+          overwrite: true
 
   build:
     needs: [app, rivers]
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read # another run's rivers
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/world-tables
@@ -209,12 +250,18 @@ jobs:
             "$cli/wasm-bindgen" --target web --no-typescript --out-dir "$GITHUB_WORKSPACE/_site" "$wasm"
           done
 
-      # Beside the climate and the rest, in the folder this build of the game looks in.
+      # Beside the climate and the rest, in the folder this build of the game looks in, whichever
+      # build made them.
+      - name: Where the game looks for its rivers
+        id: folder
+        run: echo "rivers=$(node tools/dev/rivers-folder.mjs _site)" >>"$GITHUB_OUTPUT"
       - name: Take in every stop's rivers
         uses: actions/download-artifact@v8
         with:
-          name: ready-rivers
-          path: _site/assets
+          name: ${{ needs.rivers.outputs.name }}
+          run-id: ${{ needs.rivers.outputs.run }}
+          github-token: ${{ github.token }}
+          path: _site/assets/${{ steps.folder.outputs.rivers }}
 
       # The client fetches the tile manifest, the overview and only the tiles a region needs.
       # stage_climate.py fails unless all 35 climate grids are there and match their manifest:
@@ -248,7 +295,7 @@ jobs:
           test -f _site/assets/data/climate/manifest.json
           test -f _site/assets/landuse/manifest.json
           test -f _site/assets/tables/hydrology/rivers_hybrid.json
-          test -f _site/assets/data/rivers/*/0.era.zst
+          test -f "_site/assets/${{ steps.folder.outputs.rivers }}/0.era.zst"
           mkdir -p _site/assets/{ohm-political,ohm-buildings,ohm-industry,historical-roads,today-districts}
           cp data/culture/districts/audit.json _site/assets/today-districts/
           cp crates/timefly/fonts/{OFL-Unifont.txt,OFL-Noto.txt,LICENSE-HanaMin.txt} _site/assets/ohm-political/
