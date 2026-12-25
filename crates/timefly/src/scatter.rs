@@ -661,10 +661,10 @@ pub fn update_scatter_pools<M: Material>(
     for (entity, set, mut pool, mut visibility) in &mut pools {
         if !Arc::ptr_eq(&set.instances, &pool.target) {
             pool.retarget(set.instances.clone());
-            debug!(kind = ?set.kind, instances = set.instances.len(), "scatter set replaced");
+            trace!(kind = ?set.kind, instances = set.instances.len(), "scatter set replaced");
         }
         if pool.target.is_empty() && !pool.slots.is_empty() {
-            debug!(kind = ?set.kind, slots = pool.slots.len(), "scatter pool released");
+            trace!(kind = ?set.kind, slots = pool.slots.len(), "scatter pool released");
             pool.release(&mut commands);
         }
         if std::mem::take(&mut pool.range_dirty) {
@@ -711,7 +711,7 @@ pub fn update_scatter_pools<M: Material>(
             pool.grow(&mut commands, entity, &writing);
         }
         if pool.slots.len() > existing {
-            debug!(kind = ?set.kind, from = existing, to = pool.slots.len(), "scatter pool grown");
+            trace!(kind = ?set.kind, from = existing, to = pool.slots.len(), "scatter pool grown");
         }
         visited += writing.len();
         changed += pool.slots.len().saturating_sub(existing).min(writing.len());

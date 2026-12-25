@@ -372,6 +372,10 @@ pub fn app(
     if args.background {
         app.insert_resource(bevy::winit::WinitSettings::continuous());
     }
+    // A tap on the page beside the canvas takes its focus, and Bevy then paces the frames by a
+    // timer instead of the display. The browser itself stops a hidden tab.
+    #[cfg(target_arch = "wasm32")]
+    app.insert_resource(bevy::winit::WinitSettings::continuous());
     #[cfg(not(target_arch = "wasm32"))]
     if args.offscreen {
         app.add_plugins(bench::offscreen::OffscreenPlugin);

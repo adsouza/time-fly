@@ -59,7 +59,7 @@ impl FlightPath<'_, '_> {
         let mut list = Cow::Borrowed(near);
         for o in extra {
             if o.top_m() >= low
-                && o.ground_distance_m(from.xz()) <= reach
+                && o.ground_distance_within(from.xz(), reach).is_some()
                 && o.sweep(from, to, radius).is_some()
                 && !list.contains(o)
             {

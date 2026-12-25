@@ -196,6 +196,8 @@ export function offerFrameCost(scope = globalThis) {
         }
         panel.style.visibility = "hidden";
         const canvas = document.querySelector("canvas");
+        // The tap took the focus, and the game paces its frames otherwise without it.
+        canvas?.focus();
         const rows = await time(scope, draws, frames);
         const size = `${canvas?.width}x${canvas?.height}`;
         text.value = report(rows, `${size}, ${scope.navigator.userAgent}`);

@@ -384,6 +384,24 @@ impl Obstacle {
         }
     }
 
+    /// [`Obstacle::ground_distance_m`] where that is `reach_m` or less. A box far beyond it is
+    /// told by its centre alone: a flight asks this of every building of the region.
+    pub fn ground_distance_within(&self, at: DVec2, reach_m: f64) -> Option<f64> {
+        if let Obstacle::OrientedBox {
+            centre_m, half_m, ..
+        }
+        | Obstacle::MovingBox {
+            centre_m, half_m, ..
+        } = self
+        {
+            let far = reach_m + f64::from(half_m.x) + f64::from(half_m.z);
+            if centre_m.xz().distance_squared(at) > far * far {
+                return None;
+            }
+        }
+        Some(self.ground_distance_m(at)).filter(|d| *d <= reach_m)
+    }
+
     /// How far its farthest point lies from [`Obstacle::anchor`] (m), for coarse tests.
     pub fn extent_m(&self) -> f64 {
         match *self {
@@ -1270,6 +1288,41 @@ mod tests {
         assert_eq!(wall(0.0).top_m(), 106.0);
         assert_eq!(wall(0.0).ground_distance_m(DVec2::new(1.0, 0.2)), 0.0);
         assert!((wall(0.0).ground_distance_m(DVec2::new(8.0, 4.5)) - 5.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_distance_within_reach_is_the_exact_one_and_none_beyond() {
+        let (mut within, mut beyond) = (0, 0);
+        for turn in 0..12 {
+            let o = wall(0.5 * turn as f32);
+            for x in -15..=15 {
+                for z in -15..=15 {
+                    let at = DVec2::new(f64::from(x), f64::from(z));
+                    let exact = o.ground_distance_m(at);
+                    let want = (exact <= 4.0).then_some(exact);
+                    assert_eq!(o.ground_distance_within(at, 4.0), want, "{turn} {at}");
+                    *(if want.is_some() {
+                        &mut within
+                    } else {
+                        &mut beyond
+                    }) += 1;
+                }
+            }
+        }
+        assert!(within > 1_000 && beyond > 1_000, "{within} {beyond}");
+        let trunk = Obstacle::Capsule {
+            base_m: DVec3::ZERO,
+            height_m: 9.0,
+            radius_m: 0.4,
+        };
+        assert_eq!(
+            trunk.ground_distance_within(DVec2::new(3.0, 4.0), 5.0),
+            Some(5.0)
+        );
+        assert_eq!(
+            trunk.ground_distance_within(DVec2::new(3.0, 4.0), 4.9),
+            None
+        );
     }
 
     #[test]

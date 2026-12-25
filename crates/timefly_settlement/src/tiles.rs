@@ -191,6 +191,17 @@ pub enum Band {
 }
 
 impl Band {
+    /// Every band, each at its own number.
+    pub const ALL: [Band; 7] = [
+        Band::Any,
+        Band::Mapped,
+        Band::Detached,
+        Band::StreetRow,
+        Band::CityHouse,
+        Band::BesideWall,
+        Band::CityBlock,
+    ];
+
     /// Whether the full tier draws it.
     pub fn full(self) -> bool {
         self != Band::CityBlock
