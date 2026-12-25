@@ -173,7 +173,7 @@ pub(super) fn generate_until_cancelled(
         if cancel.load(Ordering::Relaxed) {
             return Err(GenError::Cancelled);
         }
-        watch.set(prep.stage().player_step().into());
+        watch.set(prep.doing());
         if prep.stage() == PrepStage::Fill {
             let started = Instant::now();
             if !fill_in_parallel(&mut prep, cancel) {

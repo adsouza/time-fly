@@ -4097,6 +4097,39 @@ mod water {
         assert_eq!(all_bits(&prep.finish().finish()), whole);
     }
 
+    /// What the player is told moves on with every step, and counts through the headwaters.
+    #[test]
+    fn the_rivers_are_counted_while_their_headwaters_are_traced() {
+        use timefly_core::work::Doing;
+        let (hydro, floor) = equator_river(150.0, steep_bed, 0.05);
+        let field = FnField {
+            f: floor,
+            spacing_m: 1852.0,
+            koppen: Some(26),
+        };
+        let spec = spec_at(LAT.dir(eq(382)), 0.0, 65, 17);
+        let told = |hydro| {
+            let mut prep = RegionPrep::new(spec, &field, hydro, None);
+            let mut told = vec![prep.doing()];
+            while !prep.step(16) {
+                told.push(prep.doing());
+            }
+            assert!(told.is_sorted(), "{told:?}");
+            told.dedup();
+            told
+        };
+        let with_rivers = told(Some(&hydro));
+        assert_eq!(with_rivers[..2], [Step::Hills.into(), Step::Valleys.into()]);
+        for percent in [1, 20, 40, 60, 80, TRACED_PERCENT] {
+            assert!(
+                with_rivers.contains(&Doing::counted(Step::Valleys, percent, 100)),
+                "{percent}: {with_rivers:?}"
+            );
+        }
+        // Without a pass there is next to nothing to do.
+        assert_eq!(told(None), [Step::Hills.into(), Step::Valleys.into()]);
+    }
+
     /// Plans `prep` and fills it through [`RegionPrep::fill_runs`], sampling the runs last first
     /// (as parallel workers might finish) and adding them in order.
     fn fill_by_runs<F: CoarseField>(prep: &mut RegionPrep<'_, F>, chunk: usize) {

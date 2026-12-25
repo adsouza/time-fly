@@ -681,11 +681,20 @@ struct HeadwaterGrid {
 }
 
 impl HeadwaterGrid {
-    fn new(head: DVec3, up: DVec3, cell_m: f64, max_m: f64) -> Self {
+    /// The rows and columns of the grid of a headwater of at most `max_m`.
+    fn size(cell_m: f64, max_m: f64) -> (usize, usize) {
         let back = (HEADWATER_BACK_M / cell_m).ceil() as usize;
         let half = ((max_m / 3.0).max(HEADWATER_SIDE_MIN_M) / cell_m).ceil() as usize;
-        let rows = back + (max_m / cell_m).ceil() as usize + back + 1;
-        let cols = 2 * half + 1;
+        (
+            back + (max_m / cell_m).ceil() as usize + back + 1,
+            2 * half + 1,
+        )
+    }
+
+    fn new(head: DVec3, up: DVec3, cell_m: f64, max_m: f64) -> Self {
+        let back = (HEADWATER_BACK_M / cell_m).ceil() as usize;
+        let (rows, cols) = Self::size(cell_m, max_m);
+        let half = cols / 2;
         let n = rows * cols;
         HeadwaterGrid {
             head,
@@ -703,6 +712,19 @@ impl HeadwaterGrid {
             order: Vec::with_capacity(n),
             queue: std::collections::BinaryHeap::new(),
         }
+    }
+
+    /// The centres of the cells on its rim.
+    fn rim(&self) -> Vec<RenderDir> {
+        let (rows, cols) = (self.rows, self.cols);
+        let across = (0..cols).flat_map(|c| [c, (rows - 1) * cols + c]);
+        let along = (0..rows).flat_map(|r| [r * cols, r * cols + cols - 1]);
+        across.chain(along).map(|k| RenderDir(self.at(k))).collect()
+    }
+
+    /// Units of work done on it: a read and a flood for each cell.
+    fn units(&self) -> usize {
+        self.height.len() + self.order.len()
     }
 
     /// The centre of cell `k`.
@@ -1897,6 +1919,8 @@ pub struct RiverBuilder<'a> {
     headwaters: Vec<Vec<SubPoint>>,
     /// The one being traced.
     tracing: Option<HeadwaterGrid>,
+    /// The rim of its ground, until [`opened`](Self::opened) hands it over.
+    opened: Option<Vec<RenderDir>>,
     /// Work units done so far.
     units: u64,
 }
@@ -2154,6 +2178,7 @@ impl<'a> RiverBuilder<'a> {
             heads: Vec::new(),
             headwaters: Vec::new(),
             tracing: None,
+            opened: None,
             units: 0,
         }
     }
@@ -2182,10 +2207,36 @@ impl<'a> RiverBuilder<'a> {
         self.units
     }
 
-    /// Does about `budget` units of work (at least one) and returns `true` once the rivers are
-    /// complete. `floor_at` is the field lattice's coarse elevation at the field's level and
-    /// `key_at` the detail noise input of a direction's lattice key; both must be the same on
-    /// every call. The result is the same for any budgets.
+    /// The rim of the ground a headwater's trace has begun to read since the last call, if one
+    /// has: a caller whose `floor_at` samples its field there may keep what it reads
+    /// (a trace reads about 18,000 cells, a few hundred metres apart).
+    pub fn opened(&mut self) -> Option<Vec<RenderDir>> {
+        self.opened.take()
+    }
+
+    /// How much of the headwaters is traced, of how much, once that has begun: nearly all the
+    /// work there is.
+    pub fn traced(&self) -> Option<(u64, u64)> {
+        let units = |heads: &[(usize, usize)]| -> u64 {
+            let cells = heads.iter().map(|&(_, s)| {
+                let (rows, cols) =
+                    HeadwaterGrid::size(self.headwater_cell_m(), self.headwater_m(s));
+                rows * cols
+            });
+            2 * cells.sum::<usize>() as u64
+        };
+        let Phase::Headwaters(i) = self.phase else {
+            return None;
+        };
+        let here = self.tracing.as_ref().map_or(0, HeadwaterGrid::units) as u64;
+        Some((units(&self.heads[..i]) + here, units(&self.heads)))
+    }
+
+    /// Does about `budget` units of work (at least one; fewer than asked where a headwater's
+    /// trace begins, [`opened`](Self::opened)) and returns `true` once the rivers are complete.
+    /// `floor_at` is the field lattice's coarse elevation at the field's level and `key_at` the
+    /// detail noise input of a direction's lattice key; both must be the same on every call. The
+    /// result is the same for any budgets.
     pub fn step(
         &mut self,
         floor_at: &impl Fn(RenderDir) -> f64,
@@ -2278,8 +2329,19 @@ impl<'a> RiverBuilder<'a> {
                         self.phase = Phase::Done;
                         continue;
                     }
+                    let Some(grid) = self.tracing.take() else {
+                        used = used.saturating_add(1);
+                        if let Some(grid) = self.open_head(i) {
+                            self.opened = Some(grid.rim());
+                            self.tracing = Some(grid);
+                            break;
+                        }
+                        self.headwaters.push(Vec::new());
+                        self.phase = Phase::Headwaters(i + 1);
+                        continue;
+                    };
                     let left = budget.saturating_sub(used).max(1);
-                    let (units, done) = self.trace_head(i, floor_at, key_at, fine_at, left);
+                    let (units, done) = self.trace_head(i, grid, floor_at, key_at, fine_at, left);
                     used = used.saturating_add(units);
                     if done {
                         self.phase = Phase::Headwaters(i + 1);
@@ -2900,44 +2962,50 @@ impl<'a> RiverBuilder<'a> {
         headwater_len_m(self.hydro.rivers.nodes()[seg.river as usize].area_km2)
     }
 
-    /// Traces the headwater above `heads[i]`'s head (module docs, Headwaters) into
-    /// `headwaters[i]`: empty where the river leaves a lake or the sea. One unit per ground
-    /// read or cell flooded, at least one: about `budget` of them, going on from there at the
-    /// next call. The units used, and whether it is done.
+    /// The side of a headwater grid's cells (m).
+    fn headwater_cell_m(&self) -> f64 {
+        0.5 * self.subpoint_m
+    }
+
+    /// Whether a headwater ends at `p`: in a lake or the sea.
+    fn drowned(&self, p: DVec3) -> bool {
+        let n = self.hydro.lattice.nearest(RenderDir(p));
+        self.hydro.is_ocean(n) || self.hydro.lake_of(n).is_some()
+    }
+
+    /// The grid of the headwater above `heads[i]`'s head, nothing of it read yet; `None` where
+    /// the river leaves a lake or the sea.
+    fn open_head(&self, i: usize) -> Option<HeadwaterGrid> {
+        let (o, s) = self.heads[i];
+        let own = &self.out[o];
+        let head = self.subpoints[own.first as usize].dir;
+        // Up the valley: away from the river's course below its head. A river leaving a lake
+        // starts at its shore, full width.
+        let below = (own.count > 1).then(|| self.subpoints[own.first as usize + 1].dir)?;
+        let up = -tangent_toward(head, below)?;
+        (!self.drowned(head))
+            .then(|| HeadwaterGrid::new(head, up, self.headwater_cell_m(), self.headwater_m(s)))
+    }
+
+    /// Traces the headwater above `heads[i]`'s head (module docs, Headwaters) on its `grid`
+    /// into `headwaters[i]`. One unit per ground read or cell flooded, at least one: about
+    /// `budget` of them, going on from there at the next call. The units used, and whether it is
+    /// done.
     fn trace_head(
         &mut self,
         i: usize,
+        mut grid: HeadwaterGrid,
         floor_at: &impl Fn(RenderDir) -> f64,
         key_at: &impl Fn(RenderDir) -> (DVec3, u32),
         fine_at: &mut impl FnMut(RenderDir) -> Option<f64>,
         mut budget: u32,
     ) -> (u32, bool) {
         let (o, s) = self.heads[i];
-        let hydro = self.hydro;
-        let stop = |p: DVec3| {
-            let n = hydro.lattice.nearest(RenderDir(p));
-            hydro.is_ocean(n) || hydro.lake_of(n).is_some()
-        };
-        let own = &self.out[o];
-        let head = self.subpoints[own.first as usize];
-        // Up the valley: away from the river's course below its head.
-        let below: Vec<DVec3> = (1..own.count.min(1 + HEADWATER_OWN_SKIP as u32))
-            .map(|k| self.subpoints[(own.first + k) as usize].dir)
-            .collect();
-        let up = below
-            .first()
-            .and_then(|&b| tangent_toward(head.dir, b))
-            .map(|t| -t);
-        // A river leaving a lake starts at its shore, full width.
-        let Some(up) = up.filter(|_| !stop(head.dir)) else {
-            self.headwaters.push(Vec::new());
-            return (1, true);
-        };
+        let head = self.subpoints[self.out[o].first as usize];
         let given = budget;
         let mut ground =
             |d: DVec3| clean(fine_at(RenderDir(d)).unwrap_or_else(|| floor_at(RenderDir(d))));
-        let max_m = self.headwater_m(s);
-        let spacing = 0.5 * self.subpoint_m;
+        let spacing = self.headwater_cell_m();
         let rough = |p: DVec3| {
             let (pos, seed) = key_at(RenderDir(p));
             HEADWATER_ROUGH_M
@@ -2950,13 +3018,11 @@ impl<'a> RiverBuilder<'a> {
                     seed ^ HEADWATER_ROUGH_SALT,
                 ))
         };
-        let mut grid = (self.tracing.take())
-            .unwrap_or_else(|| HeadwaterGrid::new(head.dir, up, spacing, max_m));
         if !grid.step(&mut ground, &rough, &mut budget) {
             self.tracing = Some(grid);
             return (given - budget, false);
         }
-        let course = grid.course(&stop);
+        let course = grid.course(&|p| self.drowned(p));
         let bent: Vec<(DVec3, f64)> = bend_course(head.dir, &course, spacing, key_at)
             .into_iter()
             .map(|d| (d, ground(d)))

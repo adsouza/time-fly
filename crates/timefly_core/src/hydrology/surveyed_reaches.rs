@@ -251,15 +251,12 @@ pub fn splice<'a>(
     reaches: impl IntoIterator<Item = &'a Reach>,
 ) -> bool {
     let mut any = false;
+    let mut course = bounds(points);
     for r in reaches {
-        // A cheap test first: the course's vertices near the box at all.
+        // Cheap tests first: the course's vertices near the box at all. Its own box alone turns
+        // away nearly every one (each of 15,800 courses is offered over 200).
         let near = r.widened(r.splice_reach_m / METRES_PER_DEG * 2.0);
-        if points.windows(2).all(|w| {
-            let (lo_lat, hi_lat) = (w[0].0.min(w[1].0), w[0].0.max(w[1].0));
-            let (lo_lon, hi_lon) = (w[0].1.min(w[1].1), w[0].1.max(w[1].1));
-            let [west, south, east, north] = near;
-            hi_lat < south || lo_lat > north || hi_lon < west || lo_lon > east
-        }) {
+        if apart(course, near) || points.windows(2).all(|w| apart(bounds(w), near)) {
             continue;
         }
         let first = r.points[0];
@@ -281,10 +278,24 @@ pub fn splice<'a>(
         // A reach on the course's own points only holds it: nothing is spliced.
         if out != *points {
             *points = out;
+            course = bounds(points);
             any = true;
         }
     }
     any
+}
+
+/// The box round `points` (`(lat, lon)`): `[west, south, east, north]`.
+fn bounds(points: &[(f64, f64)]) -> [f64; 4] {
+    let none = [f64::MAX, f64::MAX, f64::MIN, f64::MIN];
+    points.iter().fold(none, |[w, s, e, n], &(lat, lon)| {
+        [w.min(lon), s.min(lat), e.max(lon), n.max(lat)]
+    })
+}
+
+/// Whether two boxes share no point.
+fn apart(a: [f64; 4], b: [f64; 4]) -> bool {
+    a[3] < b[1] || a[1] > b[3] || a[2] < b[0] || a[0] > b[2]
 }
 
 #[cfg(test)]
