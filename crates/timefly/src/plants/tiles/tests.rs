@@ -2467,3 +2467,42 @@ fn sudden_levels_of_detail_share_no_tree() {
     assert!(held[..end_m].iter().all(|&times| times == 1));
     assert!(held[end_m..].iter().all(|&times| times == 0));
 }
+
+/// The same share of the time on a slow phone as on a computer, and more while trees are missing.
+#[test]
+fn a_slow_frame_gives_plants_a_share_of_it() {
+    let ms = |ms: f64| Duration::from_secs_f64(ms / 1000.0);
+    let paced = |frame, bare| paced_budget(web_plant_budget(), ms(frame), bare).as_secs_f64() * 1e3;
+    assert!((paced(8.0, false) - WEB_PLANT_BUDGET_MS).abs() < 1e-6);
+    assert!((paced(50.0, false) - 5.0).abs() < 1e-6);
+    assert!((paced(50.0, true) - 12.5).abs() < 1e-6);
+    // The first frame after a long hold.
+    assert!((paced(3_000.0, true) - MOST_PLANT_BUDGET_MS).abs() < 1e-6);
+}
+
+#[test]
+fn the_ground_is_bare_until_the_plants_in_sight_stand() {
+    let mode = GenMode::Budgeted {
+        budget: Duration::ZERO,
+    };
+    let grid = region(
+        geo_to_render(latlon_to_geo(-3.5, -62.0)),
+        YearsBp(0.0),
+        BiomeClass::TropicalRainforest,
+    );
+    let mut app = plant_app(mode);
+    enter(&mut app, &grid);
+    place_camera(&mut app, 0.0, 0.0, 2.0, DVec2::X);
+    let bare = |app: &App| {
+        let settings = app.world().resource::<PlantSettings>();
+        let (needed, _) = needed_by_class(app.world().resource(), settings, DVec2::ZERO);
+        bare_in_sight(app.world().resource(), settings.tier, &needed)
+    };
+    app.update();
+    app.update();
+    assert!(bare(&app));
+    app.world_mut().resource_mut::<PlantSettings>().mode = GenMode::Parallel;
+    app.world_mut().resource_mut::<PlantTiles>().placing.clear();
+    settle(&mut app, 2_000);
+    assert!(!bare(&app));
+}

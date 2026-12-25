@@ -15,8 +15,9 @@
 //! - **Placing.** Natively one [`AsyncComputeTaskPool`] task per tile, at most
 //!   [`MAX_TILES_IN_FLIGHT`] at a time; on the web (or with [`GenMode::Budgeted`]) the nearest
 //!   tiles' [`TilePlacer`]s are stepped a few cells at a time on the main thread until the frame's
-//!   [`WEB_PLANT_BUDGET_MS`] is spent. A plant is a pure function of its cell, so the order and
-//!   the timing never change what grows.
+//!   [`WEB_PLANT_BUDGET_MS`] is spent, or on a slow machine a share of the frame
+//!   ([`paced_budget`]). A plant is a pure function of its cell, so the order and the timing never
+//!   change what grows.
 //! - **Drawing.** A placed tile gets one entity, and under it one
 //!   [`ScatterPool<PlantMaterial>`] per (kind, LOD, material) present in it ([`PoolKey`]) — for
 //!   boulders (M4 Task 10) a [`ScatterPool<ScatterMaterial>`] per LOD, the fine
@@ -128,8 +129,14 @@ use crate::settlement::SettlementTiles;
 use crate::terrain::material::palette_image;
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
 
-/// The web's plant placement budget per frame (ms; plan R8).
+/// The web's plant placement budget per frame (ms; plan R8), at least ([`paced_budget`]).
 pub const WEB_PLANT_BUDGET_MS: f64 = 1.5;
+/// The share of a long frame that goes to plants beyond the camera's sight.
+const AHEAD_SHARE: f64 = 0.1;
+/// The share while the ground in sight is still bare: its trees matter more than its frame rate.
+const BARE_SHARE: f64 = 0.25;
+/// No frame gives plants more than this (ms), however long the last one took.
+const MOST_PLANT_BUDGET_MS: f64 = 16.0;
 /// At most this many tiles are being placed at once.
 pub const MAX_TILES_IN_FLIGHT: usize = 8;
 /// Tiles ahead of the camera's heading count this many times nearer.
@@ -189,6 +196,16 @@ impl Default for PlantSettings {
 /// [`WEB_PLANT_BUDGET_MS`] as a duration.
 pub fn web_plant_budget() -> Duration {
     Duration::from_secs_f64(WEB_PLANT_BUDGET_MS / 1000.0)
+}
+
+/// The web's time box for a frame, when the last one took `frame`: a fixed one would give a phone
+/// at 20 fps a third of the plants a second that a computer at 60 gets, and its forests came
+/// seconds after their ground (the owner's Pixel 11, 2026-12-25). `bare`: the ground in sight
+/// misses plants.
+fn paced_budget(least: Duration, frame: Duration, bare: bool) -> Duration {
+    let share = if bare { BARE_SHARE } else { AHEAD_SHARE };
+    let most = Duration::from_secs_f64(MOST_PLANT_BUDGET_MS / 1000.0);
+    frame.mul_f64(share).min(most).max(least)
 }
 
 /// Domain event: the plant tiles settled after a change, showing `tiles` tiles and drawing
@@ -1201,6 +1218,15 @@ fn within_cap(t: &NeededTile, cap_m: &[f32; 4]) -> bool {
     t.near_m < f64::from(cap_m[t.key.class as usize])
 }
 
+/// Whether ground in sight misses plants: a tile not placed yet, nearer than where its class
+/// fades out.
+fn bare_in_sight(tiles: &PlantTiles, tier: PlantTier, needed: &[NeededTile]) -> bool {
+    needed.iter().any(|t| {
+        let full_m = f64::from((1.0 - PLANT_FADE_SHARE) * tier.range_m(t.key.class));
+        t.near_m < full_m && within_cap(t, &tiles.cap_m) && !tiles.tiles.contains_key(&t.key)
+    })
+}
+
 /// Stamps the placed tiles the camera needs this frame with the frame and their distances.
 fn mark_placed_needed(tiles: &mut PlantTiles, needed: &[NeededTile]) {
     let frame = tiles.frame;
@@ -1276,7 +1302,14 @@ fn stream_plant_tiles(
 
     // Finished placements become tiles: natively as their tasks finish; time-boxed, stepped and
     // installed nearest first within the frame's budget.
-    let worked_cells = match settings.mode {
+    let bare = bare_in_sight(tiles, settings.tier, &needed);
+    let mode = match settings.mode {
+        GenMode::Budgeted { budget } if cfg!(target_arch = "wasm32") => GenMode::Budgeted {
+            budget: paced_budget(budget, time.delta(), bare),
+        },
+        mode => mode,
+    };
+    let worked_cells = match mode {
         #[cfg(not(target_arch = "wasm32"))]
         GenMode::Parallel => {
             tiles.install_finished(&mut commands, &assets, &settings, camera, scale);
@@ -1347,7 +1380,7 @@ fn stream_plant_tiles(
                 .as_deref()
                 .map_or(Some(None), |s| s.field_for(key.rect(), &view.grid))
         },
-        || matches!(settings.mode, GenMode::Budgeted { budget } if new_placers_spent(budget)),
+        || matches!(mode, GenMode::Budgeted { budget } if new_placers_spent(budget)),
     );
     for (key, reserve) in starts {
         let placing = Placing::start(settings.mode, &view, reserve, key, tiles.tile_ms.is_some());
