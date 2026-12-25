@@ -344,7 +344,7 @@ mod tests {
             let all = sites(YearsBp::of_year(year), None);
             all.iter().filter(|s| s.glyph == Glyph::Ship).count()
         };
-        assert_eq!([-3499, 1655, 1900, 2026].map(ships), [0, 5, 7, 9]);
+        assert_eq!([-3499, 1655, 1900, 2026].map(ships), [0, 7, 9, 11]);
         let wreck = &wrecks::shipped()[9];
         let field = |size| Field::dry(2, size, vec![-30.; 4], vec![[0; 4]; 4]);
         let grid = RegionGrid {

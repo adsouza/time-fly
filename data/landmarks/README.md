@@ -117,6 +117,10 @@ there: a tower on land, a rock or a pier in the sea.
 Only wrecks within the nymph's 50 m are here: no *Titanic* and no *Andrea Doria* (owner's ruling,
 2026-12-24).
 
+Two are not ships but towns that sank, Canopus and Thonis-Heracleion (`Ship::town`): the ruins of the
+two landmarks below, from the year each is gone. For them the hull is the part of the ruins that is
+drawn, and `bow_deg` the bearing of its longest wall. Their beds are laid only once they have sunk.
+
 | Field | Meaning |
 |---|---|
 | `ship` | The model, a variant of `Ship` in kebab case |
@@ -1362,3 +1366,10 @@ Couvertoirade, and the Chauvet Cave. The models are in
 [`rock_art/chauvet.rs`](../../crates/timefly_landmarks/src/world/rock_art/chauvet.rs). The fly can go into the keep of
 Quéribus, through the gates of La Couvertoirade, and into the cave. The ridge under Quéribus has a box in
 [`fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin).
+
+**The sunken cities of Abu Qir Bay (ranks 2060 and 2061)** are Thonis-Heracleion, the port at the Nile's Canopic
+mouth, and Canopus, the town of the temple of Serapis beside it (owner's request, 2026-12-25). The models are in
+[`world/abu_qir/`](../../crates/timefly_landmarks/src/world/abu_qir/mod.rs). The terrain is too coarse for the islands
+and canals of Thonis, so they are part of its model. The land they stood on is in
+[`made_land.json`](../hydrology/made_land.json), and goes down with them. What the divers found is on the sea floor
+from then on, in [Shipwrecks](#shipwrecks).

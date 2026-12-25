@@ -735,6 +735,9 @@ fn a_wreck_captions_from_the_year_it_sank_till_it_was_raised() {
         landmark_lines(uluburun, bce(1200.0), true),
         ["Uluburun ship · sank around 1320 BCE"]
     );
+    // A town that sank has one caption, not its landmark's too.
+    let thonis = (31.31297, 30.12723);
+    assert_eq!(at(thonis, 850), ["Thonis-Heracleion · sank around 786"]);
 }
 
 #[test]
