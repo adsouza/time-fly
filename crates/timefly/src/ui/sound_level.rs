@@ -1,8 +1,9 @@
 //! The sound level, shown for a moment at the top centre after `M`, `-` or `=` (sound plan D6):
 //! "Sound 70%" or "Sound off"; after `N`, "Ambient sound off" or "Ambient sound on". Nothing
-//! shows when the launch makes no sound.
+//! shows when the launch makes no sound, or while the sliders do (`super::sound_panel`).
 use bevy::prelude::*;
 
+use super::sound_panel::SoundPanelOpen;
 use super::{PANEL_COLOR, TEXT_COLOR};
 use crate::audio::SoundSettings;
 
@@ -65,6 +66,7 @@ fn spawn(mut commands: Commands) {
 
 fn show(
     settings: Option<Res<SoundSettings>>,
+    sliders: Option<Res<SoundPanelOpen>>,
     time: Res<Time<Real>>,
     mut before: Local<Option<SoundSettings>>,
     mut shown_at: ResMut<ShownAt>,
@@ -75,6 +77,7 @@ fn show(
     if let Some(settings) = &settings
         && settings.is_changed()
         && !settings.is_added()
+        && !sliders.is_some_and(|s| s.0)
     {
         shown_at.0 = Some(now);
         for mut text in &mut text {

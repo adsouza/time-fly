@@ -1,11 +1,13 @@
 //! Sound (design spec §13, sound plan 2026-12-13): the game's sounds play through Kira
-//! (`bevy_kira_audio`) on three channels, effects, ambience and music, at the player's volume.
+//! (`bevy_kira_audio`) at the player's two volumes: one for the ambient beds and the music, one
+//! for every other sound (the placed loops too).
 //!
-//! - **Settings.** `M` mutes and unmutes, `=` and `-` step the volume (ten steps, 70% to start),
+//! - **Settings.** `M` mutes and unmutes, `=` and `-` step both volumes (ten steps, 70% to start),
 //!   and `N` (for noise) turns the ambient beds and the music off and on while every
 //!   other sound plays on. They are remembered between launches as `"sound"` in the player's
 //!   settings file (`crate::settings`); `--ambient=on|off` overrides `N`'s setting for one
-//!   launch. The HUD (`ui::sound_level`) shows the change for a moment.
+//!   launch. The HUD (`ui::sound_level`) shows the change for a moment. Touchscreens have a
+//!   slider for each volume (`ui::sound_panel`).
 //! - **Sounds made in code** ([`synth`]) need no files: the fly's bumps (`FlyBumped`, the soft
 //!   tock of wood, the click of rock, the knock of a wall), louder the harder it hits, panned
 //!   toward the side it struck.
@@ -42,6 +44,7 @@ pub mod streets;
 pub mod synth;
 pub mod underwater;
 
+use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use bevy_kira_audio::prelude::{
     AudioApp, AudioChannel, AudioControl, AudioSource, AudioTrack, AudioTween, Decibels, Frame,
@@ -50,7 +53,7 @@ use bevy_kira_audio::prelude::{
 use std::{sync::Arc, time::Duration};
 
 pub use cues::{Cue, Voice};
-pub use mix::{SoundKey, SoundSettings};
+pub use mix::{SoundKey, SoundKind, SoundSettings};
 pub use place::{Carried, SoundAt, SoundLoop, play_at};
 
 use crate::fly_camera::{BumpSurface, FlyBumped};
@@ -63,6 +66,10 @@ pub struct Effects;
 /// Long, looping beds: wind, water, places.
 #[derive(Resource)]
 pub struct Ambience;
+
+/// What goes on sounding at one place: a train, a ship's engine, a volcano ([`SoundLoop`]).
+#[derive(Resource)]
+pub struct PlacedLoops;
 
 /// Whether a launch makes sound: plain play does; the benches, headless tools and capture
 /// tours don't.
@@ -95,9 +102,12 @@ impl Plugin for SoundPlugin {
         };
         let (effects, effects_muffle, effects_volume) = bus();
         let (ambience, ambience_muffle, ambience_volume) = bus();
+        let (loops, loops_muffle, loops_volume) = bus();
         // Heard in the water, so never muffled by it.
         let mut water = AudioTrack::new();
         let water_volume = water.add_effect(VolumeControlBuilder::new(Decibels(mix::SILENCE_DB)));
+        let mut hush = AudioTrack::new();
+        let hush_volume = hush.add_effect(VolumeControlBuilder::new(Decibels(mix::SILENCE_DB)));
         // The performer makes the music on its track; no sound is played there.
         let mut music = AudioTrack::new();
         let stand = music.add_effect(music::Performer::new());
@@ -107,17 +117,22 @@ impl Plugin for SoundPlugin {
             .add_audio_channel_with_track::<Effects>(effects)
             .add_audio_channel_with_track::<Ambience>(ambience)
             .add_audio_channel_with_track::<music::Music>(music)
+            .add_audio_channel_with_track::<PlacedLoops>(loops)
             .add_audio_channel_with_track::<underwater::InWater>(water)
+            .add_audio_channel_with_track::<underwater::Hushed>(hush)
             .insert_resource(underwater::Muffles::new([
                 effects_muffle,
                 ambience_muffle,
+                loops_muffle,
                 music_muffle,
             ]))
             .insert_resource(Buses {
                 effects: effects_volume,
                 ambience: ambience_volume,
+                loops: loops_volume,
                 music: music_volume,
                 water: water_volume,
+                hush: hush_volume,
                 ambience_open: false,
             })
             .insert_resource(AmbientFlag(self.ambient))
@@ -283,36 +298,80 @@ fn sound_keys(
             file.sound.volume = now.volume;
             file.sound.muted = now.muted;
         }
+        file.sound.ambient_volume = Some(now.ambient_volume);
     }
+    save(&file, store.as_deref());
+}
+
+fn save(file: &crate::settings::Settings, store: Option<&crate::settings::SettingsStore>) {
     if let Some(store) = store
-        && let Err(e) = store.save(&file)
+        && let Err(e) = store.save(file)
     {
         warn!(settings = %store.describe(), error = %e, "sound: the level was not saved");
+    }
+}
+
+/// The two volumes, for the sliders (`crate::ui::sound_panel`): what they set is remembered in
+/// the settings file.
+#[derive(SystemParam)]
+pub struct SoundLevels<'w> {
+    settings: Option<ResMut<'w, SoundSettings>>,
+    file: Option<ResMut<'w, crate::settings::Settings>>,
+    store: Option<Res<'w, crate::settings::SettingsStore>>,
+}
+
+impl SoundLevels<'_> {
+    /// How loud `kind` is, 0 to [`mix::VOLUME_STEPS`], or `None` when the launch makes no sound.
+    pub fn level(&self, kind: SoundKind) -> Option<u8> {
+        self.settings.as_ref().map(|s| s.level(kind))
+    }
+
+    pub fn set(&mut self, kind: SoundKind, level: u8) {
+        let Some(settings) = &mut self.settings else {
+            return;
+        };
+        let next = settings.with_level(kind, level);
+        if !settings.set_if_neq(next) {
+            return;
+        }
+        if let Some(file) = &mut self.file {
+            // Kept by name, so that what this build does not know stays.
+            file.sound.volume = next.volume;
+            file.sound.ambient_volume = Some(next.ambient_volume);
+            file.sound.muted = next.muted;
+            file.sound.ambient = next.ambient;
+            save(file, self.store.as_deref());
+        }
     }
 }
 
 /// How long the ambience takes to fade in when the first bed starts (s).
 pub const AMBIENCE_FADE_IN_S: f32 = 6.0;
 
-/// The volume controls on the channels' tracks. The ambience's stays silent until the first
-/// bed plays, then fades in (`open_ambience`).
+/// The volume controls on the channels' tracks. The ambience's and the loops' stay silent until
+/// the first bed plays, then fade in (`open_ambience`).
 #[derive(Resource)]
 struct Buses {
     effects: VolumeControlHandle,
     ambience: VolumeControlHandle,
+    loops: VolumeControlHandle,
     music: VolumeControlHandle,
     water: VolumeControlHandle,
+    hush: VolumeControlHandle,
     ambience_open: bool,
 }
 
 fn apply_volume(settings: Res<SoundSettings>, mut buses: ResMut<Buses>) {
-    let db = settings.gain_db();
+    let effects = Decibels(settings.gain_db(SoundKind::Effects));
+    let ambient = Decibels(settings.gain_db(SoundKind::Ambient));
     let tween = AudioTween::linear(Duration::from_millis(60));
-    buses.effects.set_volume(Decibels(db), tween);
-    buses.music.set_volume(Decibels(db), tween);
-    buses.water.set_volume(Decibels(db), tween);
+    buses.effects.set_volume(effects, tween);
+    buses.water.set_volume(effects, tween);
+    buses.music.set_volume(ambient, tween);
+    buses.hush.set_volume(ambient, tween);
     if buses.ambience_open {
-        buses.ambience.set_volume(Decibels(db), tween);
+        buses.loops.set_volume(effects, tween);
+        buses.ambience.set_volume(ambient, tween);
     }
 }
 
@@ -329,10 +388,10 @@ fn open_ambience(
         return;
     }
     buses.ambience_open = true;
-    buses.ambience.set_volume(
-        Decibels(settings.gain_db()),
-        AudioTween::linear(Duration::from_secs_f32(AMBIENCE_FADE_IN_S)),
-    );
+    let tween = AudioTween::linear(Duration::from_secs_f32(AMBIENCE_FADE_IN_S));
+    let gain = |kind| Decibels(settings.gain_db(kind));
+    buses.ambience.set_volume(gain(SoundKind::Ambient), tween);
+    buses.loops.set_volume(gain(SoundKind::Effects), tween);
 }
 
 /// A bump's sound: its surface's strike, a variant that changes from bump to bump, as loud as
@@ -442,6 +501,7 @@ mod tests {
         assert!(!app.world().resource::<SoundSettings>().ambient);
         let saved = store.load().unwrap().unwrap();
         assert!(!saved.sound.ambient && saved.sound.muted);
+        assert_eq!(saved.sound.ambient_volume, Some(7));
     }
 
     /// Presses `key` beside whatever is held.

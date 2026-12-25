@@ -35,6 +35,7 @@ use crate::ui::own_place;
 use crate::ui::position::{Place, ShotWorld, THEN_LABEL, write_readout};
 use crate::ui::share_link;
 use crate::ui::slider::{OLDEST_CAPTION, PRESENT_CAPTION, slider_labels};
+use crate::ui::sound_panel;
 use crate::ui::status::{
     BUILDING_PLATES_TEXT, LOADING_TEXT, loading_progress_text, status_message,
 };
@@ -317,13 +318,21 @@ fn drawn() -> Vec<Drawn> {
     for word in tilt_button::WORDS {
         add(Ui, "tilt button", word.to_string());
     }
+    for kind in [
+        crate::audio::SoundKind::Ambient,
+        crate::audio::SoundKind::Effects,
+    ] {
+        add(Ui, "sound sliders", sound_panel::label(kind).to_string());
+        let unlike = crate::audio::SoundSettings::default().with_level(kind, 5);
+        add(Ui, "sound level", unlike.label());
+    }
     // The sound level (`ui::sound_level`).
     for volume in 0..=crate::audio::mix::VOLUME_STEPS {
         for muted in [false, true] {
             let settings = crate::audio::SoundSettings {
                 volume,
                 muted,
-                ambient: true,
+                ..Default::default()
             };
             add(Ui, "sound level", settings.label());
         }
@@ -670,6 +679,7 @@ fn the_files_that_spawn_text_are_all_in_the_coverage_list() {
             "ui/position.rs",
             "ui/slider.rs",
             "ui/sound_level.rs",
+            "ui/sound_panel.rs",
             "ui/status.rs",
             "ui/tally.rs",
             "ui/throttle.rs",
