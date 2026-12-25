@@ -382,7 +382,7 @@
   {"id": "old-jiujiang", "name": "Jiujiang", "center": [29.7051, 115.9872], "half_width_m": 1000},
   {"id": "old-kagoshima", "name": "Kagoshima", "center": [31.5966, 130.5572], "half_width_m": 1369},
   {"id": "old-kahramanmaras", "name": "Kahramanmaras", "center": [37.5833, 36.9333], "half_width_m": 1164},
-  {"id": "old-kaifeng", "name": "Kaifeng", "center": [34.7986, 114.3074], "half_width_m": 1976},
+  {"id": "old-kaifeng", "name": "Kaifeng", "center": [34.797, 114.335], "half_width_m": 3300},
   {"id": "old-kakinada", "name": "Kakinada", "center": [16.93, 82.33], "half_width_m": 1106},
   {"id": "old-kalinjar", "name": "Kalinjar", "center": [25.0116, 80.473], "half_width_m": 1141},
   {"id": "old-kaluga", "name": "Kaluga", "center": [54.5293, 36.2754], "half_width_m": 1141},
