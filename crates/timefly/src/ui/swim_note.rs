@@ -16,6 +16,7 @@ pub(super) const fn note(barred: Barred) -> Option<&'static str> {
     match barred {
         Barred::Shore => None,
         Barred::Shallow => Some("Too shallow to dive here"),
+        Barred::Ebb => Some("Too shallow to dive here when the waves draw back"),
         Barred::Fall => Some("The water level changes here: surface to go on"),
         Barred::Ice => Some("Sea ice ahead: surface to go on"),
     }

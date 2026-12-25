@@ -125,7 +125,7 @@ fn put_in_water(
     let was = state.water?;
     let nearest = |holds: fn(&Column) -> bool| {
         nearest_water(fly.pos_m.xz(), limit_m, |q| {
-            waters.column(q).is_some_and(|c| holds(&c)) && same_kind(was.kind, waters.kind(q))
+            waters.ebbed(q).is_some_and(|c| holds(&c)) && same_kind(was.kind, waters.kind(q))
         })
     };
     // Shallows only where there is nothing better.
@@ -146,7 +146,8 @@ fn put_in_water(
 /// The dive of a fly put at `p`: a view shared from under the water, or a flight left there, opens
 /// in it. None in the air.
 fn put_under(waters: &Waters, p: DVec3) -> Option<DiveState> {
-    let column = waters.column(p.xz()).filter(|c| c.divable())?;
+    waters.ebbed(p.xz()).filter(Column::divable)?;
+    let column = waters.column(p.xz())?;
     // A mine or a cave may run on under the bed.
     (column.bed_m..=column.ceiling_m())
         .contains(&p.y)
@@ -224,11 +225,11 @@ pub(super) fn step_dive(
     let intent = &*world.intent;
     let dt_s = intent.dt_s.min(f64::from(MAX_STEP_S));
     let up = f64::from(intent.movement.move_local.y + intent.scroll_climb());
-    let hovered = here.filter(|w| w.divable() || w.too_shallow()).filter(|w| {
+    let hovered = here.filter(Column::wades).filter(|w| {
         let surface_m = flight_surface_m(&region.grid, &LodSettings::region(), p.x, p.z);
         hovers_on(p, w.level_m, surface_m)
     });
-    let on_water = hovered.is_some_and(|w| w.divable());
+    let on_water = hovered.is_some() && waters.ebbed(p.xz()).is_some_and(|w| w.divable());
     let inputs = DiveInputs {
         dt_s,
         pressing_down: on_water && pressing_down(intent),
@@ -286,7 +287,7 @@ pub(super) fn step_dive(
             wish,
             drift.mps(&waters, from.xz()),
             dt_s,
-            |q| waters.column(q),
+            |q| waters.swum(q),
             &obstacles,
         );
         next.swim = motion;
@@ -310,8 +311,15 @@ pub(super) fn step_dive(
     } else {
         next.water = None;
         // The water is drawn solid, so nothing else tells why a held descent does nothing.
-        let shallow = hovered.is_some_and(|w| w.too_shallow()) && pressing_down(intent);
-        next.barred = shallow.then_some(Barred::Shallow);
+        next.barred = hovered
+            .filter(|_| !on_water && pressing_down(intent))
+            .map(|w| {
+                if w.divable() {
+                    Barred::Ebb
+                } else {
+                    Barred::Shallow
+                }
+            });
     }
     state.set_if_neq(next);
     if let Some(cloud) = world.cloud.as_mut()

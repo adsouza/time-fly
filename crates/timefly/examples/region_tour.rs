@@ -3202,7 +3202,11 @@ fn find_water(waters: &Waters, depth_m: f64) -> Option<(DVec2, Column)> {
         let looks = (8 * ring).clamp(1, 720);
         (0..looks).find_map(|k| {
             let at = DVec2::from_angle(f64::from(k) * TAU / f64::from(looks)) * r;
-            waters.column(at).filter(deep_enough).map(|c| (at, c))
+            waters
+                .column(at)
+                .filter(deep_enough)
+                .filter(|_| depth_m < 0.0 || waters.ebbed(at).is_some_and(|c| c.divable()))
+                .map(|c| (at, c))
         })
     })
 }
