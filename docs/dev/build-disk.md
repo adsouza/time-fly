@@ -12,7 +12,8 @@ cargo never removes stale artifacts. On a laptop with a few GB free this fills t
 - `dev` dependencies: `opt-level = 3`, `debug = false` (no debuginfo for third-party code,
   the largest single saving).
 - `release` is the everyday optimized native build. It keeps line tables for crash reports
-  and uses Cargo's default 16 codegen units without cross-crate LTO.
+  (the Mac download never has them, manual Linux packages only on request) and uses Cargo's
+  default 16 codegen units without cross-crate LTO.
 - `dist` inherits `release` and enables thin LTO with one codegen unit for tagged Linux packages.
 - `web-release` inherits `dist`, disables debug info and strips the wasm for browser delivery.
 - `ci-test` inherits `dev` and builds dependencies at optimization level 0 to reduce CI compile time.

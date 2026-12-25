@@ -7,6 +7,8 @@
 #   gh workflow run linux-package.yml -f arch=arm64    # for ARM64, built on GitHub's ARM64 runners
 #   gh workflow run linux-package.yml -f full-opt=true # `dist` profile, as on tags: a longer
 #                                                      # build, a faster game
+#   gh workflow run linux-package.yml -f line-numbers=true # line numbers in crash backtraces, as on
+#                                                      # tags: about 125 MB more to download
 #   gh workflow run linux-package.yml -f tests=true    # the tests too, for a branch CI hasn't run
 #
 # Jobs: `tests` (package-tests.yml; on tags and with the `tests` input only, as ci.yml already runs
@@ -34,6 +36,10 @@ on:
         default: false
       full-opt:
         description: Optimize fully (takes longer to build; the game runs a little faster)
+        type: boolean
+        default: false
+      line-numbers:
+        description: Line numbers in crash backtraces (about 125 MB more to download)
         type: boolean
         default: false
       tests:
@@ -88,11 +94,14 @@ jobs:
       short_sha: ${{ steps.meta.outputs.short_sha }}
     env:
       DEB_ARCH: ${{ inputs.arch == 'arm64' && 'arm64' || 'amd64' }}
-      # Line tables stay in the binary for panic backtraces (both `release` and `dist`). CI
-      # alone compresses the debug sections with zlib, which keeps the packages small (owner
-      # decision 2026-11-22: about 123 MB download / 230 MB installed, against 80 / 576 MB
-      # uncompressed); local builds are unaffected. Linking uses rustc's default: on x86-64 the
-      # bundled rust-lld (mold-class speed) since Rust 1.90, on ARM64 the system's GNU ld.
+      # Line tables give every step of a panic backtrace its file and line, for about 125 MB of
+      # download, so only tags and the `line-numbers` input keep them. Without them a crash report
+      # still has the panic's own file and line and the backtrace's function names.
+      CARGO_PROFILE_RELEASE_DEBUG: ${{ (startsWith(github.ref, 'refs/tags/') || inputs.line-numbers) && 'line-tables-only' || 'false' }}
+      CARGO_PROFILE_DIST_DEBUG: ${{ (startsWith(github.ref, 'refs/tags/') || inputs.line-numbers) && 'line-tables-only' || 'false' }}
+      # Compresses those tables, which the packages would otherwise install at over twice the size;
+      # local builds are unaffected. Linking uses rustc's default: on x86-64 the bundled rust-lld
+      # (mold-class speed) since Rust 1.90, on ARM64 the system's GNU ld.
       CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS: -C link-arg=-Wl,--compress-debug-sections=zlib
       CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUSTFLAGS: -C link-arg=-Wl,--compress-debug-sections=zlib
       # Tagged builds ship, so they use the fully optimized `dist` profile (thin LTO, one
@@ -190,7 +199,7 @@ jobs:
           readelf -p .comment "target/$PROFILE/timefly" | grep -iE 'lld|mold|GNU ld' || true
           readelf -SW "target/$PROFILE/timefly" | grep -E ' \.(text|rodata|debug_[a-z]+) ' || true
 
-      - name: Smoke test the binary (headless probes, backtrace has file:line)
+      - name: Smoke test the binary (headless probes, a crash report with its lines)
         run: |
           logs="$RUNNER_TEMP/probe-logs"
           TIMEFLY_LOG_DIR="$logs" "target/$PROFILE/timefly" --diagnostics-probe=clean
@@ -199,7 +208,11 @@ jobs:
           fi
           crash=$(find "$logs" -name crash.txt | head -1)
           test -n "$crash"
-          grep -E 'diagnostics/probe\.rs:[0-9]+' "$crash"
+          grep -E '^Location: .*diagnostics/probe\.rs:[0-9]+' "$crash"
+          grep -F 'timefly::diagnostics::probe::probe_system' "$crash"
+          if [[ "$CARGO_PROFILE_RELEASE_DEBUG" != false ]]; then
+            grep -E '^ +at .*diagnostics/probe\.rs:[0-9]+' "$crash"
+          fi
 
       - name: Cache raw data
         if: steps.bake-cache.outputs.cache-hit != 'true' || steps.tiles-cache.outputs.cache-hit != 'true'
