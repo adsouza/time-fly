@@ -649,6 +649,30 @@ mod tests {
         assert!(gorge_reaches().iter().all(|r| r.id != "berlin-spreebogen"));
     }
 
+    /// Before 1776 the Qinhuai ran in a straight line through Nanjing's wall (Tony's question,
+    /// 2026-12-25): the past eras' small courses left out every course that takes a surveyed
+    /// reach.
+    #[test]
+    fn the_past_small_courses_take_the_surveyed_reaches() {
+        use crate::hydrology::today_rivers::small_courses;
+        for (id, at) in [
+            ("nanjing", (31.844, 118.915)),
+            ("berlin-spree", (51.906, 13.931)),
+            ("machu-picchu", (-13.94, -70.977)),
+        ] {
+            let reach = shipped().iter().find(|r| r.id == id).expect(id);
+            let line: Vec<_> = reach.points.iter().map(|&[lat, lon]| (lat, lon)).collect();
+            let course = small_courses()
+                .iter()
+                .find(|r| r.points[0] == at)
+                .unwrap_or_else(|| panic!("{id}: no small course"));
+            assert!(
+                course.points.windows(line.len()).any(|w| w == line),
+                "{id}: off the reach"
+            );
+        }
+    }
+
     #[test]
     fn a_long_canyon_is_cut_into_reaches_that_join() {
         let gorge = gorges::shipped()
