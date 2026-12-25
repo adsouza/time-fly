@@ -8,6 +8,7 @@
 //! centuries before 1800. An avenue cut through an old town later waits for its own year
 //! ([`opened_by`]).
 
+use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
 use crate::deep_time::YearCe;
@@ -35,7 +36,7 @@ const fn replanned(lat: f64, lon: f64, km: f64, from: f64) -> Replanned {
     }
 }
 
-const REPLANNED: [Replanned; 37] = [
+const REPLANNED: [Replanned; 47] = [
     // Rebuilt by decree in peacetime.
     replanned(51.5140, -0.1180, 0.35, 1905.0), // London: Aldwych and Kingsway.
     replanned(48.8566, 2.3522, 5.0, 1870.0),   // Paris: Haussmann's boulevards, 1853-1870.
@@ -51,6 +52,19 @@ const REPLANNED: [Replanned; 37] = [
     replanned(34.2745, 108.9630, 0.33, 1929.0),
     replanned(34.2643, 108.9474, 0.33, 1929.0),
     replanned(34.2643, 108.9630, 0.33, 1929.0),
+    // Rome: the quarters of the new capital, over the meadows of Prati and the Villa Ludovisi.
+    replanned(41.9095, 12.4620, 0.65, 1890.0),
+    replanned(41.9065, 12.4690, 0.40, 1890.0),
+    replanned(41.9085, 12.4905, 0.45, 1890.0),
+    // Cairo: Ismail's new quarters over the gardens and pools in the west, the new Hilmiyya over
+    // the Pool of the Elephant, and the rubbish hills east and south of the city.
+    replanned(30.0500, 31.2400, 0.65, 1870.0),
+    replanned(30.0523, 31.2483, 0.25, 1870.0),
+    replanned(30.0438, 31.2440, 0.30, 1870.0),
+    replanned(30.0388, 31.2425, 0.30, 1880.0),
+    replanned(30.0365, 31.2515, 0.28, 1895.0),
+    replanned(30.0502, 31.2685, 0.40, 1960.0),
+    replanned(30.0252, 31.2497, 0.40, 1930.0),
     // Burned, shaken down or drowned, then laid out afresh.
     replanned(53.5500, 9.9950, 0.7, 1846.0), // Hamburg: the fire of 1842.
     replanned(40.6360, 22.9430, 0.9, 1925.0), // Thessaloniki: the fire of 1917.
@@ -88,7 +102,7 @@ struct Kept {
     from: f64,
 }
 
-const KEPT: [Kept; 4] = [
+const KEPT: [Kept; 6] = [
     // Suzhou, within its moat. The stone map of 1229 shows today's grid of streets and canals,
     // laid out again after the sack of 1130.
     Kept {
@@ -115,6 +129,21 @@ const KEPT: [Kept; 4] = [
         at: [34.2655, 108.9435],
         km: 2.6,
         from: 1378.0,
+    },
+    // Rome, the city within the bends of the Tiber, with Trastevere and the Borgo. Today's streets
+    // lie within some 15 m of Nolli's plan of 1748; Sixtus V cut the last of its long ones by 1590.
+    Kept {
+        at: [41.8995, 12.4765],
+        km: 1.5,
+        from: 1590.0,
+    },
+    // Cairo, the old city from the Husayniyya to Ibn Tulun's mosque. Today's lanes lie within some
+    // 15 m of the French survey of 1798. Al-Maqrizi described its streets and quarters, many of
+    // them by the names they still have, in the early 15th century.
+    Kept {
+        at: [30.0430, 31.2565],
+        km: 1.8,
+        from: 1400.0,
     },
 ];
 
@@ -148,29 +177,53 @@ pub fn todays_plan(lat: f64, lon: f64, year: YearCe) -> bool {
             .any(|r| year < r.from && km_from(r.at, lat, lon) < r.km)
 }
 
-/// Today's streets that were cut through or beside an old town, by their survey id, and the year
-/// each stood by (`tools/bakers/bake_street_openings.py`).
-static OPENED: LazyLock<Vec<(u64, f64)>> = LazyLock::new(|| {
-    let years: std::collections::BTreeMap<String, Vec<u64>> = serde_json::from_str(include_str!(
+/// Today's streets that were cut through or beside an old town and the year each stood by
+/// (`tools/bakers/bake_street_openings.py`): by survey id, or, where one id gathers many short
+/// streets, by the id and first point of a piece.
+#[derive(serde::Deserialize)]
+struct Openings {
+    streets: BTreeMap<String, Vec<u64>>,
+    pieces: BTreeMap<String, Vec<Piece>>,
+}
+
+/// A street's id and the longitude and latitude of a piece's first point.
+type Piece = (u64, i32, i32);
+type Dated<K> = Vec<(K, f64)>;
+
+/// Each key of `years` with its year, in the keys' order.
+fn dated<K: Ord + Copy>(years: BTreeMap<String, Vec<K>>) -> Dated<K> {
+    let mut dated: Vec<_> = years
+        .into_iter()
+        .flat_map(|(year, keys)| {
+            let year = year.parse().expect("a year");
+            keys.into_iter().map(move |key| (key, year))
+        })
+        .collect();
+    dated.sort_unstable_by_key(|&(key, _)| key);
+    dated
+}
+
+static OPENED: LazyLock<(Dated<u64>, Dated<Piece>)> = LazyLock::new(|| {
+    let of: Openings = serde_json::from_str(include_str!(
         "../../../../../data/roads/modern/openings.json"
     ))
     .expect("street openings");
-    let mut opened: Vec<_> = years
-        .into_iter()
-        .flat_map(|(year, ids)| {
-            let year = year.parse().expect("a year");
-            ids.into_iter().map(move |id| (id, year))
-        })
-        .collect();
-    opened.sort_unstable_by_key(|&(id, _)| id);
-    opened
+    (dated(of.streets), dated(of.pieces))
 });
 
-/// Whether today's street `id` had been cut by calendar `year`, where its city had built.
-pub fn opened_by(id: u64, year: YearCe) -> bool {
-    OPENED
-        .binary_search_by_key(&id, |&(id, _)| id)
-        .map_or(true, |i| year >= OPENED[i].1)
+/// Whether today's street `id`, in the piece that starts at `first` (longitude and latitude in
+/// ten-millionths of a degree), had been cut by calendar `year`, where its city had built.
+pub fn opened_by(id: u64, first: [i32; 2], year: YearCe) -> bool {
+    let (streets, pieces) = &*OPENED;
+    let cut = streets
+        .binary_search_by_key(&id, |s| s.0)
+        .map(|i| streets[i].1)
+        .or_else(|_| {
+            pieces
+                .binary_search_by_key(&(id, first[0], first[1]), |p| p.0)
+                .map(|i| pieces[i].1)
+        });
+    cut.map_or(true, |cut| year >= cut)
 }
 
 #[cfg(test)]
@@ -215,6 +268,12 @@ mod tests {
         assert!(!plan(34.2640, 108.9370, 1300.) && plan(34.2640, 108.9370, 1450.));
         assert!(!plan(34.2700, 108.9560, 1776.) && !plan(34.2700, 108.9560, 1900.));
         assert!(plan(34.2700, 108.9560, 1929.));
+        // Rome's Campo Marzio; the meadows of Prati were built over from 1883.
+        assert!(!plan(41.9035, 12.4780, 1500.) && plan(41.9035, 12.4780, 1776.));
+        assert!(!plan(41.9075, 12.4660, 1776.) && plan(41.9075, 12.4660, 1900.));
+        // Cairo's Qasaba; the Hilmiyya was still the Pool of the Elephant.
+        assert!(!plan(30.0480, 31.2612, 1200.) && plan(30.0480, 31.2612, 1450.));
+        assert!(!plan(30.0365, 31.2515, 1857.) && plan(30.0365, 31.2515, 1900.));
         // Not the Ming palace, nor Hangzhou.
         assert!(!plan(32.0400, 118.8150, 1776.) && !plan(30.2500, 120.1700, 1776.));
         // The streets around a kept town load with it.
@@ -223,17 +282,24 @@ mod tests {
 
     #[test]
     fn an_avenue_waits_for_its_year() {
-        let ids = |year: f64| {
-            let of = OPENED.iter().filter(move |o| o.1 == year);
-            of.map(|o| o.0).collect::<Vec<_>>()
-        };
-        assert!(OPENED.windows(2).all(|w| w[0].0 < w[1].0), "an id twice");
+        let (streets, pieces) = &*OPENED;
+        assert!(streets.windows(2).all(|w| w[0].0 < w[1].0), "an id twice");
+        assert!(pieces.windows(2).all(|w| w[0].0 < w[1].0), "a piece twice");
         // Nanjing's Zhongshan Road.
-        assert!(!ids(1929.).is_empty());
-        for id in ids(1929.) {
-            assert!(!opened_by(id, YearCe(1900.)) && opened_by(id, YearCe(1929.)));
+        let mut of_1929 = streets.iter().filter(|s| s.1 == 1929.).peekable();
+        assert!(of_1929.peek().is_some());
+        for &(id, _) in of_1929 {
+            let cut = |year| opened_by(id, [0, 0], YearCe(year));
+            assert!(!cut(1900.) && cut(1929.));
         }
-        assert!(opened_by(1, YearCe(1200.)));
+        // Rome's Via dei Fori Imperiali shares its id with older lanes.
+        let mut of_1932 = pieces.iter().filter(|p| p.1 == 1932.).peekable();
+        assert!(of_1932.peek().is_some());
+        for &((id, lon, lat), _) in of_1932 {
+            let cut = |year| opened_by(id, [lon, lat], YearCe(year));
+            assert!(!cut(1929.) && cut(1932.) && opened_by(id, [0, 0], YearCe(1776.)));
+        }
+        assert!(opened_by(1, [0, 0], YearCe(1200.)));
     }
 
     #[test]

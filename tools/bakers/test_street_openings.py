@@ -30,6 +30,8 @@ def test_each_opening_has_a_dated_and_sourced_avenue():
             assert avenue["source"] and avenue["names"], avenue
             years.add(avenue["year"])
     openings = json.loads((DATA / "openings.json").read_bytes())
-    assert {int(y) for y in openings} == years
-    ids = [i for of in openings.values() for i in of]
-    assert len(ids) == len(set(ids))
+    streets, pieces = openings["streets"], openings["pieces"]
+    assert {int(y) for y in streets} | {int(y) for y in pieces} == years
+    ids = [i for of in streets.values() for i in of]
+    keys = [tuple(k) for of in pieces.values() for k in of]
+    assert len(ids) == len(set(ids)) and len(keys) == len(set(keys))

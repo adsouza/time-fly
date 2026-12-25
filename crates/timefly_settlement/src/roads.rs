@@ -409,7 +409,10 @@ impl Road {
             && self.crossing <= 1
             && self.freeway.is_none()
             && (year >= CAR_STREETS_FROM_CE || !for_cars(self.width))
-            && opened_by(self.id, year)
+            && self
+                .points
+                .first()
+                .is_none_or(|&first| opened_by(self.id, first, year))
     }
 
     /// The paint of one of today's streets in a city of `style` in `year`, before the
