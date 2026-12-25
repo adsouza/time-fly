@@ -301,6 +301,15 @@ fn misdated(layer: Layer, row: &Row, year: YearCe) -> bool {
         && (row.start == REGISTER_UNKNOWN_CE || row.id == FIRST_CHURCH_BOSTON)
 }
 
+/// Whether an OpenHistoricalMap "building" is no building: Berlin's fortress of 1650 is mapped as
+/// two outlines of the whole belt of ramparts and bastions, 53 hectares, which would stand as two
+/// flat-roofed blocks across the Spree (ways 198695171 and 198695172).
+fn earthwork(layer: Layer, row: &Row) -> bool {
+    const WAY: u64 = 1;
+    const BERLIN_FORTRESS: [u64; 2] = [198_695_171 * 4 + WAY, 198_695_172 * 4 + WAY];
+    layer == Layer::Buildings && BERLIN_FORTRESS.contains(&row.id)
+}
+
 /// How far a drawn shore can stand from the mapped one (m): New Amsterdam's coves and the IJ's
 /// bank at Amsterdam run 100 to 250 m off between the terrain's texels.
 const SHORE_SLACK_M: f64 = 250.;
@@ -871,7 +880,8 @@ impl Inputs {
         let end = (self.next + 64).min(rows.len());
         for row in rows[self.next..end]
             .iter()
-            .filter(|r| active(r.start, r.end, batch.year) && !misdated(batch.layer, r, batch.year))
+            .filter(|r| active(r.start, r.end, batch.year))
+            .filter(|r| !misdated(batch.layer, r, batch.year) && !earthwork(batch.layer, r))
         {
             self.project_row(batch, row, survey, placed);
         }

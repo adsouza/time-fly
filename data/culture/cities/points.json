@@ -33,5 +33,22 @@
   {"name": "Campulung Muscel", "country": "Romania", "from": [47.5308, 25.5514], "to": [45.2690, 25.0450], "why": "The point is Câmpulung Moldovenesc in Bukovina; Muscel's Câmpulung, Wallachia's first seat, lies 250 km south."},
   {"name": "Lawrence", "country": "United States of America", "from": [38.9717, -95.2353], "to": [42.7070, -71.1631], "other_to": ["Massachusetts"], "why": "The 71,000 people of 1900 are the mill city's in Massachusetts (62,559 at that census); Lawrence, Kansas had 10,862."},
   {"name": "St. Helens", "country": "United States of America", "from": [45.85944, -122.81694], "to": [53.4539, -2.7369], "country_to": "United Kingdom", "other_to": ["Lancashire"], "why": "The 83,000 people of 1900 are the glass town's in Lancashire (84,410 in 1901); St. Helens, Oregon had 258."},
-  {"name": "Chibiri", "country": "Ghana", "from": [6.82, -2.42], "to": [13.5722, 7.0497], "country_to": "Niger", "why": "Gobir's Hausa capital, Tibiri by Maradi in Niger; the point is in the Ghanaian forest, in Asante country."}
+  {"name": "Chibiri", "country": "Ghana", "from": [6.82, -2.42], "to": [13.5722, 7.0497], "country_to": "Niger", "why": "Gobir's Hausa capital, Tibiri by Maradi in Niger; the point is in the Ghanaian forest, in Asante country."},
+  {"name": "Wuxi", "country": "China", "from": [31.49117, 120.31191], "to": [31.5785, 120.299], "why": "By Lake Tai, 10 km south; the old walled town centres on Chong'an Temple."},
+  {"name": "Guiyang", "country": "China", "from": [26.64766, 106.63015], "to": [26.5818, 106.7095], "why": "In Baiyun, 11 km north-west; the old walled town centres on Dashizi, the crossing of its main streets."},
+  {"name": "Guizhou", "country": "China", "from": [26.59819, 106.70741], "to": [26.5818, 106.7095], "into": "Guiyang", "why": "Guizhou's capital under the province's name (Kweichow), beside Guiyang's own row."},
+  {"name": "Changchun", "country": "China", "from": [43.9, 125.2], "to": [43.8855, 125.335], "why": "11 km west; the walled town of 1865 stood along Damalu, north of the Yitong river's bend and west of the Confucian temple."},
+  {"name": "Kukukhoto", "country": "China", "from": [40.84258, 111.74918], "to": [40.8035, 111.65], "why": "9 km north-east; Guihua, the old walled town, stood between the Great Mosque and Dazhao temple."},
+  {"name": "Wanxian", "country": "China", "from": [30.9, 108.467], "to": [30.8115, 108.38], "why": "In the hills 13 km north-east; the river port stands on the Yangtze by Xishan's clock tower."},
+  {"name": "Aksu", "country": "China", "from": [41.12306, 80.26444], "to": [41.169, 80.259], "why": "In the fields 5 km south of the town."},
+  {"name": "Changteh", "country": "China", "from": [28.228209, 112.938814], "to": [29.03, 111.6925], "other_to": ["Changde"], "why": "In Changsha, 150 km south-east; Changteh is the postal name of Changde, the walled prefecture on the Yuan river."},
+  {"name": "Jingmen", "country": "China", "from": [31.0436, 112.2008], "to": [30.352, 112.19], "why": "77 km north; the row's other name is Shasi/Jingzhou, the walled city on the Yangtze and its port."},
+  {"name": "Songadh", "country": "India", "from": [22.702178, 74.938414], "to": [21.166, 73.563], "why": "By Indore, 220 km north-east; the 60,000 of 1751 are the first capital of the Gaekwads of Baroda, below its hill fort in Gujarat."},
+  {"name": "Tula", "country": "Russian Federation", "from": [54.10772, 37.57326], "to": [54.1945, 37.619], "why": "In the fields 10 km south; the city grew round its kremlin."},
+  {"name": "Karachi", "country": "Pakistan", "from": [24.9056, 67.0822], "to": [24.852, 66.9985], "why": "In Gulshan-e-Iqbal, 10 km north-east; the walled town stood between Kharadar and Mithadar by the harbour."},
+  {"name": "Baku", "country": "Azerbaijan", "from": [40.37767, 49.89201], "to": [40.3664, 49.835], "why": "5 km east; Icherisheher, the walled town, stands on the bay."},
+  {"name": "Sarajevo", "country": "Bosnia and Herzegovina", "from": [43.84864, 18.35644], "to": [43.8593, 18.429], "why": "6 km west down the valley; the Ottoman city centres on Baščaršija."},
+  {"name": "Jodhpur", "country": "India", "from": [26.26841, 73.00594], "to": [26.2945, 73.0225], "why": "3 km south-west; the walled city lies below Mehrangarh, round Sardar Market."},
+  {"name": "Algiers", "country": "Algiers", "from": [36.7525, 3.04197], "to": [36.78488, 3.06105], "why": "In Hydra's hills, 4 km south; the walled city was the Casbah."},
+  {"name": "Grenoble", "country": "France", "from": [45.16667, 5.71667], "to": [45.1918, 5.729], "why": "3 km south; the walled town lay round Place Grenette and the cathedral."}
 ]}
