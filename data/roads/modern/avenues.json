@@ -79,6 +79,39 @@
      "source": "Along the moat, or over the old north and south gardens; the year is a guess"
     }
    ]
+  },
+  {
+   "id": "xian",
+   "box": [108.915, 34.247, 108.972, 34.284],
+   "unnamed_wide": 1980,
+   "second_carriageway": 1960,
+   "avenues": [
+    {
+     "year": 1927,
+     "names": ["东新街", "西新街", "南新街"],
+     "source": "Over the pulled-down Manchu city: https://dfz.shaanxi.gov.cn/zslm/fzzlk/xbsxsxz/xbsxz/xas_16198/201405/P020240923623738451700.pdf"
+    },
+    {
+     "year": 1928,
+     "names": ["尚勤路", "尚俭路", "解放路", "尚德路"],
+     "source": "As above"
+    },
+    {
+     "year": 1929,
+     "names": ["东一路", "东三路", "东五路", "东七路", "东八路", "西五路", "西七路", "西八路"],
+     "source": "As above"
+    },
+    {
+     "year": 1935,
+     "names": ["西北三路"],
+     "source": "Across the north parade ground of the map of 1893 (Library of Congress, g7824x.ct003298); the year is a guess"
+    },
+    {
+     "year": 1980,
+     "names": ["环城东路北段", "环城东路南段", "环城南路东段", "环城南路西段", "环城西路南段", "环城西路北段", "环城北路西段", "环城北路东段", "皇城东路", "皇城西路", "顺城北路东段"],
+     "source": "Not on the map of 1893 (Library of Congress, g7824x.ct003298); the year is a guess"
+    }
+   ]
   }
  ]
 }

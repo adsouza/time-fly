@@ -35,7 +35,7 @@ const fn replanned(lat: f64, lon: f64, km: f64, from: f64) -> Replanned {
     }
 }
 
-const REPLANNED: [Replanned; 32] = [
+const REPLANNED: [Replanned; 37] = [
     // Rebuilt by decree in peacetime.
     replanned(51.5140, -0.1180, 0.35, 1905.0), // London: Aldwych and Kingsway.
     replanned(48.8566, 2.3522, 5.0, 1870.0),   // Paris: Haussmann's boulevards, 1853-1870.
@@ -44,6 +44,13 @@ const REPLANNED: [Replanned; 32] = [
     replanned(37.0740, 22.4300, 1.5, 1840.0),  // Sparta: refounded 1834.
     replanned(44.4270, 26.1000, 1.2, 1989.0),  // Bucharest: the Civic Centre, 1984-1989.
     replanned(39.0300, 125.7530, 4.0, 1960.0), // Pyongyang: bombed flat, rebuilt 1953-1960.
+    // Xi'an: the walled Manchu city in its north-east, pulled down after 1911 and laid out afresh
+    // in 1927-1929. Five rounds cover its quarter and leave out the streets on its edge.
+    replanned(34.2694, 108.9552, 0.87, 1929.0),
+    replanned(34.2745, 108.9474, 0.33, 1929.0),
+    replanned(34.2745, 108.9630, 0.33, 1929.0),
+    replanned(34.2643, 108.9474, 0.33, 1929.0),
+    replanned(34.2643, 108.9630, 0.33, 1929.0),
     // Burned, shaken down or drowned, then laid out afresh.
     replanned(53.5500, 9.9950, 0.7, 1846.0), // Hamburg: the fire of 1842.
     replanned(40.6360, 22.9430, 0.9, 1925.0), // Thessaloniki: the fire of 1917.
@@ -81,7 +88,7 @@ struct Kept {
     from: f64,
 }
 
-const KEPT: [Kept; 3] = [
+const KEPT: [Kept; 4] = [
     // Suzhou, within its moat. The stone map of 1229 shows today's grid of streets and canals,
     // laid out again after the sack of 1130.
     Kept {
@@ -101,6 +108,13 @@ const KEPT: [Kept; 3] = [
         at: [32.0450, 118.7700],
         km: 3.2,
         from: 1393.0,
+    },
+    // Xi'an, within its Ming wall. The survey of 1893 (Library of Congress, g7824x.ct003298) shows
+    // today's streets west and south of the Bell Tower.
+    Kept {
+        at: [34.2655, 108.9435],
+        km: 2.6,
+        from: 1378.0,
     },
 ];
 
@@ -197,6 +211,10 @@ mod tests {
             );
             assert!(plan(at.0, at.1, 1776.), "{at:?}");
         }
+        // Xi'an's Muslim quarter; its north-east was the Manchu city until 1911.
+        assert!(!plan(34.2640, 108.9370, 1300.) && plan(34.2640, 108.9370, 1450.));
+        assert!(!plan(34.2700, 108.9560, 1776.) && !plan(34.2700, 108.9560, 1900.));
+        assert!(plan(34.2700, 108.9560, 1929.));
         // Not the Ming palace, nor Hangzhou.
         assert!(!plan(32.0400, 118.8150, 1776.) && !plan(30.2500, 120.1700, 1776.));
         // The streets around a kept town load with it.

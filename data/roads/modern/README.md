@@ -24,12 +24,13 @@ A new group of building windows goes after the old cities in `MODEL_FILES`, so t
 
 ## Old towns before 1800
 
-Suzhou and Nanjing take today's streets at earlier stops too ([replanned.rs](../../../crates/timefly_core/src/settlement/city/replanned.rs), `KEPT`), because old maps show the same plan.
+Suzhou, Nanjing and Xi'an take today's streets at earlier stops too ([replanned.rs](../../../crates/timefly_core/src/settlement/city/replanned.rs), `KEPT`), because old maps show the same plan.
 
 - **Suzhou, from 1150.** The [stone map of 1229](https://atlasobscura.com/places/map-of-pingjiang-suzhou) shows today's long north-south streets, the main streets across them and the lanes between, inside the same moat. The prefect's walled compound stood in the middle until 1367. The lanes there now are later, and the game draws them too early.
 - **Nanjing, from 940 in the south and 1393 in the west and middle.** Its streets [changed little](https://doi.org/10.1186/s40494-024-01400-4) from the Ming to the end of the Qing. Laid over the US Army's plan of 1955 (sheet NI 50-16, University of Texas), today's main streets match the old ones. The ground of the Ming palace in the east keeps made-up streets until 1800.
+- **Xi'an, from 1378, inside its Ming wall.** Laid over the measured [map of 1893](https://commons.wikimedia.org/wiki/File:Xi%27an_1893.jpg) (Library of Congress), today's streets west and south of the Bell Tower run where the old ones did. The north-east quarter was the walled Manchu city. It was pulled down after 1911, and its new grid was [laid out in 1927 to 1929](https://dfz.shaanxi.gov.cn/zslm/fzzlk/xbsxsxz/xbsxz/xas_16198/201405/P020240923623738451700.pdf), so the game keeps made-up streets there until 1929 (`REPLANNED`).
 
-Avenues cut since would stand in these towns too. [avenues.json](avenues.json) lists them by name with the year each was open and its source; where the year is a guess, it says so. [bake_street_openings.py](../../../tools/bakers/bake_street_openings.py) finds them in the street packs and writes their ids by year to [openings.json](openings.json), and the game leaves each out before its year. Of a street mapped as two carriageways, the second is left out until the street was widened. Run the script again whenever packs over either town are baked again. The street names come from Overture Maps' transportation theme, © OpenStreetMap contributors.
+Avenues cut since would stand in these towns too. [avenues.json](avenues.json) lists them by name with the year each was open and its source; where the year is a guess, it says so. [bake_street_openings.py](../../../tools/bakers/bake_street_openings.py) finds them in the street packs and writes their ids by year to [openings.json](openings.json), and the game leaves each out before its year. Of a street mapped as two carriageways, the second is left out until the street was widened. Run the script again whenever packs over one of these towns are baked again. The street names come from Overture Maps' transportation theme, © OpenStreetMap contributors.
 
 ## Modern road frames
 
