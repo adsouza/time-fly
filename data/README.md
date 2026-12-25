@@ -97,7 +97,7 @@ bundle check without `--remote-osm`.
 | Recorded cities and their populations (city fabric) | Chandler (1987) and Modelski (2003) as digitised by Reba, Reitsma & Seto 2016; see [Recorded cities](#recorded-cities-reba-reitsma-and-seto-2016) | Openly shared with citation (SEDAC, doi:10.7927/H4ZG6QBX); cite Reba, Reitsma & Seto 2016 (Sci Data 3:160034) | `timefly-bake cities` (`timefly_bake.cities`), compiled in |
 | City walls (traced) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; dates in [`culture/cities/walls.json`](culture/cities/walls.json); see [City walls](#city-walls) | ODbL 1.0, separate database (`culture/cities/walls.tfl`) | [City wall bake](../tools/bakers/bake_city_walls.py) |
 | Historical city outlines and blocks (1929) | [Atlas of Urban Expansion](https://atlasofurbanexpansion.org/historical-data), 2016. See [sources and limitations](#atlas-of-urban-expansion-1929) | Redistribution terms for derived data unconfirmed | [Atlas bake](../tools/bakers/bake_atlas_cities.py) |
-| Nanjing's extent about 1950 | US Army Map Service plans of 1955 and 1945, scans courtesy of the [University of Texas Libraries](https://maps.lib.utexas.edu/maps/); see [Nanjing in 1950](#nanjing-in-1950) | Public domain (US government works) | Traced by hand |
+| Nanjing's extent about 1950 | US Army Map Service plan of 1955 and map of 1945 (revised from a British War Office map of 1927), scans courtesy of the [University of Texas Libraries](https://maps.lib.utexas.edu/maps/); see [Nanjing in 1950](#nanjing-in-1950) | Public domain (1955 plan); see the section for the 1945 map | Traced by hand |
 | Modern city outlines (city fabric, 1974, 1991 and Present) | European Commission, Joint Research Centre: [GHS-BUILT-S R2023A](https://human-settlement.emergency.copernicus.eu/ghs_buS2023.php) (Pesaresi & Politis 2023), epochs 1975, 1990 and 2020, WGS84 at 3 arcseconds; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [GHSL bake](../tools/bakers/bake_ghsl_cities.py) |
 | Modern city people (city fabric density, 1974, 1991 and Present) | European Commission, Joint Research Centre: [GHS-POP R2023A](https://human-settlement.emergency.copernicus.eu/ghs_pop2023.php) (Schiavina et al. 2023), epochs 1975, 1990 and 2025, WGS84 at 3 arcseconds; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [People bake](../tools/bakers/bake_ghsl_people.py) |
 | Modern metro anchors (city fabric, 1991 and Present) | European Commission, Joint Research Centre: [GHS-UCDB R2024A](https://human-settlement.emergency.copernicus.eu/ghs_ucdb_2024.php) (Mari Rivero et al. 2024), urban centres of 500,000 people or more in 2025; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [Anchor script](../tools/bakers/bake_modern_anchors.py) |
@@ -1692,9 +1692,11 @@ sidewalk runs on to the houses' walls, as it does there, unless the houses stand
 was fitted to the course of the surviving city wall, to within about 80 m. Only the river port of
 Xiaguan, which the plan leaves unshaded, comes from the
 [1:25,000 map of 1945](https://maps.lib.utexas.edu/maps/ams/china_city_plans/txu-oclc-6566120.jpg).
-Both maps are works of the US government in the public domain. The scans are courtesy of the
-University of Texas Libraries, The University of Texas at Austin. The game spreads the city's
-recorded population over these rings (about 1,600 hectares) from 1946 to 1960.
+The plan is a work of the US government, in the public domain. The 1945 map is a US Army revision
+of one the British War Office compiled in 1927; the library describes most of its scans as public
+domain. The scans are courtesy of the University of Texas Libraries, The University of Texas at
+Austin. The game spreads the city's recorded population over these rings (about 1,600 hectares)
+from 1946 to 1960.
 
 ## City walls
 
