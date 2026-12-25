@@ -165,8 +165,10 @@ note what you saw and attach a bug shot.
   visited. A quick dive never shows it. The web's check is in `chrome-bench.md` (run 3); keep it.
 - [ ] **A smaller line under it says what the region is at** ("Measuring the continents… 42%",
   "Shaping the ground… 40%"), moving on through the wait, on a phone's first descent above all.
-- [ ] **The fly is in front of the hold's picture**, hourglass or faucet, and the faucet's
-  overflow falls out of the bottom of the view.
+- [ ] **The fly flies round the hold's picture**: circles round the hourglass; at the faucet,
+  a circle round the stream and a dive into the lake. The full lake turns its spilling side to
+  the front, its overflow falls out of the bottom of the view, and a nymph comes out, goes over
+  the edge, becomes a dragonfly as it falls and flies eights round the two streams.
 - [ ] **At the present** it reads "Reconstructing the world as it is today…". With the embedded fonts (Task 13e) the
   line ends in the real ellipsis character again, which the old font could not draw.
 - [ ] **A hop held for its neighbour** (fly off a region's edge into unvisited land) reads

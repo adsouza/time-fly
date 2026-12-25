@@ -32,6 +32,7 @@
 mod circle;
 pub mod picture;
 mod render;
+pub mod waterworks;
 
 use bevy::asset::uuid_handle;
 use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
