@@ -1631,10 +1631,27 @@ impl Carved {
 struct TexelAt {
     kind: FieldKind,
     dir: RenderDir,
+    /// `dir`'s latitude and longitude (degrees).
+    lat_lon: (f64, f64),
+    /// Whether it is land where the survey's shore is far away
+    /// ([`settled`](timefly_core::hydrology::coastmask::settled)); `None` nearer one.
+    settled: Option<bool>,
     texel_m: f64,
     h0: f64,
     below_sea: bool,
     year: timefly_core::deep_time::CalendarYear,
+}
+
+impl TexelAt {
+    /// The highest ground the survey's water floods here
+    /// ([`channel_ground_m`](timefly_core::hydrology::coastmask::channel_ground_m)).
+    fn channel_ground_m(&self) -> f64 {
+        use timefly_core::hydrology::coastmask;
+        match self.settled {
+            Some(_) => coastmask::SURVEYED_CHANNEL_GROUND_M,
+            None => coastmask::channel_ground_m(self.dir),
+        }
+    }
 }
 
 /// A texel's ground before any river's carve, and whether it is a beach the sea plane runs
@@ -1965,9 +1982,12 @@ impl<F: CoarseField> Sampler<'_, F> {
             beach: false,
         };
         if let Some(hydro) = self.hydro {
+            let (lat, lon) = geo_to_latlon(render_to_geo(dir));
             let at = TexelAt {
                 kind,
                 dir,
+                lat_lon: (lat, lon),
+                settled: timefly_core::hydrology::coastmask::settled(lat, lon),
                 texel_m: self.layers[kind.index()].texel_m,
                 h0,
                 below_sea,
@@ -2018,6 +2038,7 @@ impl<F: CoarseField> Sampler<'_, F> {
             && correction != Some(true)
             && carved.lake.is_none()
             && carved.h > 0.0
+            && at.settled.is_none()
             && let Some(cap) = self.survey_ramp_m(at.kind, dir, hydro, at.texel_m)
         {
             ground.m = ground.m.min(cap);
@@ -2030,13 +2051,15 @@ impl<F: CoarseField> Sampler<'_, F> {
     /// corner).
     fn harbour_water(&self, at: &TexelAt, hydro: &EraHydrology) -> (bool, bool) {
         use timefly_core::hydrology::coastmask;
-        let dir = at.dir;
+        let (dir, (lat, lon)) = (at.dir, at.lat_lon);
+        if let Some(land) = at.settled
+            && at.texel_m * std::f64::consts::SQRT_2 <= coastmask::SETTLED_REACH_M
+        {
+            return (false, !land);
+        }
         // A harbour box that draws its lakes holds all the standing water here: the
         // hydrology's lakes, three arc-minute lumps, are not drawn.
-        let harbour_lakes = hydro.data_lakes && {
-            let (lat, lon) = geo_to_latlon(render_to_geo(dir));
-            coastmask::harbours::draws_lakes(lat, lon)
-        };
+        let harbour_lakes = hydro.data_lakes && coastmask::harbours::draws_lakes(lat, lon);
         let bridged = hydro.data_lakes
             && !at.below_sea
             && coastmask::harbour_bridge(dir, at.year, |dx, dz| {
@@ -2066,7 +2089,7 @@ impl<F: CoarseField> Sampler<'_, F> {
         // Otherwise all-positive cells are flooded even on hills while neighbouring
         // mixed cells stay dry, cutting a rectangular channel behind the coast.
         let surveyed_water = carved.sea && hydro.data_lakes && self.survey_holds_if(dir, surveyed);
-        let channel_m = coastmask::channel_ground_m(dir);
+        let channel_m = at.channel_ground_m();
         let surveyed_sea = surveyed_water && h0 < channel_m;
         let fading = hit.is_some_and(|r| r.fade > 0.0);
         if surveyed_sea {
@@ -2119,7 +2142,7 @@ impl<F: CoarseField> Sampler<'_, F> {
                 && h0 < 0.0
                 && water::submerged_inlet(hydro, dir, |d| self.terrain(at.kind, d).1))
             || (hydro.data_lakes
-                && h0 < timefly_core::hydrology::coastmask::channel_ground_m(dir)
+                && h0 < at.channel_ground_m()
                 && water::surveyed_inlet(hydro, dir, surveyed)
                 && self.survey_holds_if(dir, surveyed)))
     }
@@ -2161,22 +2184,24 @@ impl<F: CoarseField> Sampler<'_, F> {
             carved.lake = o.lake;
         }
         // Historical drained lakes (e.g. the Basin of Mexico lake system prior to the Desagüe).
-        if let Some(h) = water::historical_lake_ground(at.dir, h1, at.year, &mut carved.lake) {
+        if let Some(h) = water::historical_lake_ground(at.lat_lon, h1, at.year, &mut carved.lake) {
             return h;
         }
         // A reservoir lake's surveyed shore beside a landmark (Abu Simbel's promontory, the
         // High Dam's neck), or a natural lake's round its islands (the Thousand Islands,
         // Toronto's): its water where the survey holds it, even past the lake's reach.
         // It wins over a lower lake's tap there (a pool in the old river's valley).
+        let boxed = water::shore_box_holds(at.lat_lon.0, at.lat_lon.1);
         if !harbour_lakes
+            && boxed
             && let Some(tap) = water::reservoir_water(hydro, at.dir, level, at.year)
             && carved.lake.is_none_or(|t| t.level_m < tap.level_m)
         {
             carved.lake = Some(tap);
         }
         match carved.lake {
-            Some(tap) => water::reservoir_shore_m(at.dir, at.h0, h1, &tap, at.year),
-            None => h1,
+            Some(tap) if boxed => water::reservoir_shore_m(at.dir, at.h0, h1, &tap, at.year),
+            _ => h1,
         }
     }
 
@@ -2193,6 +2218,7 @@ impl<F: CoarseField> Sampler<'_, F> {
         let mut o = water::outlined_lake(
             hydro,
             at.dir,
+            at.lat_lon,
             (at.h0, bed_m),
             own,
             |l| self.lake_level(hydro, l),
@@ -2205,7 +2231,7 @@ impl<F: CoarseField> Sampler<'_, F> {
         if o.lake.is_none()
             && let Some(tap) = own
         {
-            let (lat, lon) = geo_to_latlon(render_to_geo(at.dir));
+            let (lat, lon) = at.lat_lon;
             o.lake = water::fine_shore_m(lat, lon, tap.level_m, at.year).map(|_| tap);
         }
         Some(o)

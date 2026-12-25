@@ -14,6 +14,7 @@ use std::ops::Range;
 
 use super::climate::{Climate, ClimateSource, ClimateTable, SECONDS_PER_YEAR};
 use super::graph::{Down, GraphBuild, RiverGraph};
+use super::lake_blocks::LakeBlocks;
 use super::lakemap::{
     canal_lake_year, shipped_lake_map, shipped_reservoir_lakes, shipped_reservoir_map,
 };
@@ -1408,6 +1409,7 @@ impl HydroPrep {
     /// The pass's result from the finished graph and the packed ocean bits.
     fn assemble(&mut self, acc: KeptLakes, rivers: RiverGraph, ocean: Vec<u64>) -> EraHydrology {
         EraHydrology {
+            lake_blocks: LakeBlocks::of(self.lattice, &acc.lake_nodes),
             coast: std::mem::take(&mut self.biome_coast),
             age: self.age,
             lattice: self.lattice,

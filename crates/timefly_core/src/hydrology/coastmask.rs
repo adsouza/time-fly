@@ -13,6 +13,10 @@ use std::sync::OnceLock;
 
 use crate::geo::{RenderDir, geo_to_latlon, render_to_geo};
 
+mod settled;
+
+pub use settled::{REACH_M as SETTLED_REACH_M, settled};
+
 fn mask() -> &'static [u8] {
     crate::packed::packed_bytes!("hydrology/coast_mask.bin")
 }
@@ -26,20 +30,28 @@ fn offset(row: usize) -> usize {
 
 const LON_UNITS: f64 = 3.0;
 const WORLD: f64 = WIDTH as f64 * LON_UNITS;
+/// The most the land function counts, either way, in [`LON_UNITS`] of longitude.
+const LIMIT: f64 = 4.0 * LON_UNITS;
+
+/// Run `i` of the mask: where its land starts and ends, in [`LON_UNITS`] from 180° W.
+fn run(i: usize) -> (f64, f64) {
+    let p = 8 + 4 * (HEIGHT + 1 + i);
+    let u16_at = |k| f64::from(u16::from_le_bytes([mask()[k], mask()[k + 1]]));
+    (u16_at(p), u16_at(p + 2))
+}
+
+/// The land runs of a row, from west to east.
+fn runs(row: usize) -> impl Iterator<Item = (f64, f64)> {
+    (offset(row)..offset(row + 1)).map(run)
+}
 
 /// Signed east-west distance to the nearest crossing. Limit the interpolation
 /// to a few cells where a ring ends between two scanlines.
 fn edge_distance(row: usize, x: f64) -> f64 {
-    const LIMIT: f64 = 4.0 * LON_UNITS;
     let (first, stop) = (offset(row), offset(row + 1));
     if first == stop {
         return -LIMIT;
     }
-    let run = |i: usize| {
-        let p = 8 + 4 * (HEIGHT + 1 + i);
-        let u16_at = |k| f64::from(u16::from_le_bytes([mask()[k], mask()[k + 1]]));
-        (u16_at(p), u16_at(p + 2))
-    };
     let mut lo = first;
     let mut hi = stop;
     while lo < hi {
@@ -103,7 +115,21 @@ pub const TODAY_CE: CalendarYear = CalendarYear::PRESENT;
 /// each blended across its box's edge; in `year`,
 /// no more than minus the distance into made land not yet made ([`super::made_land`]).
 fn land_metres(lat: f64, lon: f64, year: CalendarYear) -> f64 {
-    let coarse = land_units(lat, lon) * (1852.0 / LON_UNITS) * lat.to_radians().cos().max(0.01);
+    match settled(lat, lon) {
+        Some(true) => coarse_metres(LIMIT, lat),
+        Some(false) => coarse_metres(-LIMIT, lat),
+        None => land_metres_searching(lat, lon, year),
+    }
+}
+
+/// The coast mask's `units` ([`land_units`]) in metres at `lat`.
+fn coarse_metres(units: f64, lat: f64) -> f64 {
+    units * (1852.0 / LON_UNITS) * lat.to_radians().cos().max(0.01)
+}
+
+/// [`land_metres`] where a shore may be near.
+fn land_metres_searching(lat: f64, lon: f64, year: CalendarYear) -> f64 {
+    let coarse = coarse_metres(land_units(lat, lon), lat);
     let blend = |under: f64, over: Option<(f64, f64)>| match over {
         Some((fine, weight)) => under + (fine - under) * weight,
         None => under,
@@ -119,6 +145,9 @@ fn land_metres(lat: f64, lon: f64, year: CalendarYear) -> f64 {
 
 /// The land function `land` at a point, in `year` ([`dated_m`](super::made_land::dated_m)).
 fn unmade(land: f64, lat: f64, lon: f64, year: CalendarYear) -> f64 {
+    if !super::made_land::any_near(lat, lon) {
+        return land;
+    }
     super::made_land::dated_m(super::made_land::shipped(), land, lat, lon, year)
 }
 
@@ -146,6 +175,7 @@ fn land_m(dir: DVec3, year: CalendarYear) -> f64 {
 /// pier) are left out.
 pub mod harbours {
     use super::*;
+    use crate::hydrology::squares::Squares;
 
     /// The file's magic: "Time Fly harbours", version 1.
     const MAGIC: &[u8; 4] = b"TFH1";
@@ -437,6 +467,13 @@ pub mod harbours {
 
     fn setting(lat: f64, lon: f64) -> Option<&'static Setting> {
         let lon = (lon + 180.0).rem_euclid(360.0) - 180.0;
+        static SQUARES: OnceLock<Squares> = OnceLock::new();
+        if !SQUARES
+            .get_or_init(|| Squares::of(settings().iter().map(|b| b.bbox)))
+            .touched(lat, lon)
+        {
+            return None;
+        }
         settings().iter().find(|b| {
             let [w, s, e, n] = b.bbox;
             lat >= s && lat <= n && lon >= w && lon <= e
@@ -478,6 +515,13 @@ pub mod harbours {
     /// holds, with the box's weight: 0 on its edge, 1 from [`BLEND_M`] inside it on.
     pub(crate) fn shore_m(lat: f64, lon: f64) -> Option<(f64, f64)> {
         let lon = (lon + 180.0).rem_euclid(360.0) - 180.0;
+        static SQUARES: OnceLock<Squares> = OnceLock::new();
+        if !SQUARES
+            .get_or_init(|| Squares::of(all().iter().map(Harbour::bbox)))
+            .touched(lat, lon)
+        {
+            return None;
+        }
         all()
             .iter()
             .find_map(|h| h.holds(lat, lon).then(|| h.at(lat, lon)).flatten())

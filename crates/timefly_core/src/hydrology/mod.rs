@@ -21,6 +21,7 @@ pub mod globe_water;
 pub mod gorges;
 mod graph;
 pub mod historical_lakes;
+mod lake_blocks;
 pub mod lake_outlines;
 pub mod lakemap;
 mod lakes;
@@ -34,12 +35,14 @@ pub mod ridged;
 mod rings;
 mod route;
 pub mod same_water;
+mod squares;
 pub mod straits;
 pub mod surveyed_reaches;
 mod today;
 pub mod today_rivers;
 
 pub use graph::{Down, NEAR_BUCKET_TEXELS, RiverGraph, RiverNode};
+pub use lake_blocks::LAKE_NEAR_STEPS;
 pub use lakes::{Lake, LakeKind};
 pub use lattice::{CubeLattice, GridGraph, NEIGHBOUR_STEPS};
 pub use pass::{
@@ -50,6 +53,7 @@ pub use route::{Basin, NO_BASIN, RECEIVER_EXIT, RECEIVER_NONE, Routed, Routing, 
 
 use crate::deep_time::YearsBp;
 use crate::geo::RenderDir;
+use lake_blocks::LakeBlocks;
 use lakes::LakeNode;
 
 /// A channel's `(width, depth)` in metres for a discharge in m³/s: `w = 5·Q^0.5`,
@@ -121,6 +125,8 @@ pub struct EraHydrology {
     ocean: Vec<u64>,
     /// Lake footprint nodes, sorted by node.
     lake_nodes: Vec<LakeNode>,
+    /// Where those nodes are, for the many points with none near.
+    lake_blocks: LakeBlocks,
     /// The river nodes on today's burnt courses ([`today_rivers`]), sorted by node, each with
     /// its anchor: the nearest point on its course (unit, era frame), at most
     /// [`TODAY_RIVER_ANCHOR_MAX_SPACINGS`](params::TODAY_RIVER_ANCHOR_MAX_SPACINGS) mean
@@ -313,6 +319,12 @@ impl EraHydrology {
         self.lake_node(node).map(|n| n.lake)
     }
 
+    /// Whether a lake's footprint may come within [`LAKE_NEAR_STEPS`] columns and rows of
+    /// `node`: if not, no node so near has a lake.
+    pub fn lakes_near(&self, node: u32) -> bool {
+        self.lake_blocks.near(self.lattice, node)
+    }
+
     /// Every lake footprint node with its lake, sorted by node.
     pub fn lake_footprints(&self) -> impl Iterator<Item = (u32, u16)> + '_ {
         self.lake_nodes.iter().map(|n| (n.node, n.lake))
@@ -337,10 +349,12 @@ impl EraHydrology {
         dir: RenderDir,
         level: impl Fn(u16) -> Option<f32>,
     ) -> Option<LakeTap> {
-        let taps = self
-            .lattice
-            .taps(dir)
-            .map(|(node, w)| (self.lake_node(node).filter(|n| level(n.lake).is_some()), w));
+        let taps = self.lattice.taps(dir);
+        if !self.lakes_near(taps[0].0) {
+            return None;
+        }
+        let taps =
+            taps.map(|(node, w)| (self.lake_node(node).filter(|n| level(n.lake).is_some()), w));
         let mut best: Option<(u16, f32)> = None;
         for (n, _) in &taps {
             let Some(n) = n else { continue };
@@ -380,6 +394,7 @@ impl EraHydrology {
             coast: Vec::new(),
             ocean: vec![0; lattice.len().div_ceil(64) as usize],
             lake_nodes: Vec::new(),
+            lake_blocks: LakeBlocks::of(lattice, &[]),
             anchors: Vec::new(),
             basin_routed: Vec::new(),
             course_cycle_cuts: Vec::new(),
@@ -426,6 +441,7 @@ impl EraHydrology {
                 }
             })
             .collect();
+        self.lake_blocks = LakeBlocks::of(self.lattice, &self.lake_nodes);
         self
     }
 
@@ -437,6 +453,7 @@ impl EraHydrology {
             + 2 * self.coast.capacity()
             + 8 * self.ocean.capacity()
             + self.lake_nodes.capacity() * std::mem::size_of::<LakeNode>()
+            + self.lake_blocks.bytes()
             + self.anchors.capacity() * std::mem::size_of::<(u32, [f64; 3])>()
             + 4 * self.basin_routed.capacity()
             + 8 * self.course_cycle_cuts.capacity()
