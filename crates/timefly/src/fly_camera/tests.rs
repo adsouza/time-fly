@@ -2153,7 +2153,7 @@ mod chase {
     use crate::scene::RegionCamera;
     use crate::terrain::add_terrain_systems;
     use crate::terrain::material::TerrainMaterial;
-    use crate::terrain::view::REGION_FOV_DEG;
+    use crate::terrain::view::{REGION_FOV_DEG, REGION_NEAR_M};
     use timefly_core::terrain::{blended_height_m, blended_surface_m, blended_water};
 
     const STEP: std::time::Duration = std::time::Duration::from_micros(16_667);
@@ -3609,7 +3609,6 @@ mod chase {
 
     #[test]
     fn the_near_plane_follows_the_chase() {
-        use crate::terrain::view::REGION_NEAR_M;
         let grid = grid(|_, _| 0.0);
         let mut app = app(&grid, skimming());
         for _ in 0..10 {
@@ -3621,15 +3620,50 @@ mod chase {
         assert!((near - 0.05 * d).abs() < 1e-6, "{near} at {d} m");
         assert!(near < 0.2, "{near}");
         assert_eq!(w, -near, "the clip plane moves with it");
-        // High up, M3's near plane.
+        // High up, 1% of the eye's height over the ground.
         app.world_mut().resource_mut::<FlyState>().pos_m.y = 4_000.0;
-        for _ in 0..3 {
+        for _ in 0..120 {
             app.update();
         }
-        assert_eq!(near_plane(&mut app), (REGION_NEAR_M, -REGION_NEAR_M));
+        let eye_m = camera(&mut app).translation.y;
+        let (near, w) = near_plane(&mut app);
+        assert!((near - 0.01 * eye_m).abs() < 0.01, "{near} at {eye_m} m");
+        assert_eq!(w, -near);
         // Never under 2 cm, however close the arm pulls in.
-        assert_eq!(region_near_m(0.1), 0.02);
-        assert_eq!(region_near_m(1e6), REGION_NEAR_M);
+        assert_eq!(region_near_m(0.1, 0.0), 0.02);
+        // Far behind a high fly, but low itself: something may stand beside the eye.
+        assert_eq!(region_near_m(1e6, 10.0), REGION_NEAR_M);
+    }
+
+    /// The depth OpenGL keeps for `distance_m`, back as a distance. naga writes the clip depth out
+    /// as `2 z - w` for its clip space, and the viewport halves it again.
+    fn depth_read_back_m(near_m: f32, distance_m: f32) -> f32 {
+        let clip = near_m * 2.0 - distance_m;
+        near_m / (0.5 * (clip / distance_m) + 0.5)
+    }
+
+    /// The ground showed through the Amazon in patches on WebGL (13.8 km up, 2026-12-25): its
+    /// depth was rounded by about as much as the water is pulled out in front of the ground.
+    #[test]
+    fn webgls_depth_tells_far_water_from_the_ground_high_up() {
+        use crate::water::water_pull_m;
+        let worst_share = |near_m: f32, distance_m: f32| {
+            (0..1_000)
+                .map(|i| distance_m + 0.37 * i as f32)
+                .map(|d| (depth_read_back_m(near_m, d) - d).abs() / water_pull_m(d, 1.0))
+                .fold(0.0, f32::max)
+        };
+        for agl_m in [1_000.0, 3_000.0, 13_816.0, 40_000.0] {
+            let near_m = region_near_m(chase_distance_m(agl_m), agl_m);
+            for distance_m in [agl_m as f32, 2.0 * agl_m as f32, 4.0 * agl_m as f32] {
+                let share = worst_share(near_m, distance_m);
+                assert!(
+                    share < 0.05,
+                    "{share} of the pull, {distance_m} m off from {agl_m} m up"
+                );
+            }
+        }
+        assert!(worst_share(REGION_NEAR_M, 14_000.0) > 0.25);
     }
 
     /// An eye that comes to rest beside a wall sees it whole: the near plane, 40 cm out from an
@@ -3643,9 +3677,14 @@ mod chase {
             yaw: 0.0,
         };
         let eye = DVec3::new(0.0, 4.0, 8.0);
-        assert_eq!(clear_near_m(eye, 8.0, &[]), region_near_m(8.0));
-        assert_eq!(clear_near_m(eye, 8.0, &[wall(1.0)]), region_near_m(8.0));
-        let near = clear_near_m(eye, 8.0, &[wall(CHASE_ARM_RADIUS_M)]);
+        let near_m = |x: f64| clear_near_m(eye, 8.0, 4.0, &[wall(x)]);
+        let usual = region_near_m(8.0, 4.0);
+        assert_eq!(clear_near_m(eye, 8.0, 4.0, &[]), usual);
+        assert_eq!(near_m(1.0), usual);
+        // High beside a tower: no farther out than it ever was low down.
+        assert!(region_near_m(500.0, 900.0) > 5.0);
+        assert_eq!(clear_near_m(eye, 500.0, 900.0, &[wall(5.0)]), REGION_NEAR_M);
+        let near = near_m(CHASE_ARM_RADIUS_M);
         // The corners of a 21:9 view.
         let up = (REGION_FOV_DEG / 2.0).to_radians().tan();
         let corner = near * Vec3::new(up * 21.0 / 9.0, up, 1.0).length();

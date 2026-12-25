@@ -2349,7 +2349,7 @@ fn macro_eye(
     let local = Vec3::new(az.sin() * el.cos(), el.sin(), az.cos() * el.cos());
     let eye = pose.translation + pose.rotation * local * view.distance_m;
     *camera = Transform::from_translation(eye).looking_at(pose.translation, Vec3::Y);
-    let near = timefly::fly_camera::region_near_m(f64::from(view.distance_m));
+    let near = timefly::fly_camera::region_near_m(f64::from(view.distance_m), 0.0);
     if let Projection::Perspective(p) = &mut *projection
         && p.near != near
     {
