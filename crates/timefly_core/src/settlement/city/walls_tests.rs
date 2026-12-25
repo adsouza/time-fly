@@ -381,7 +381,8 @@ fn a_traced_wall_opens_where_a_river_crosses_it() {
     assert!((100.0..1_500.0).contains(&lost), "{lost} m of wall gone");
 }
 
-/// The Qinhuai's surveyed course is the moat outside Nanjing's wall: it never meets the wall.
+/// The Qinhuai's surveyed course is the moat outside Nanjing's wall, and outside Jinling's before
+/// it, whose south and west sides the Ming wall was raised on: it never meets either wall.
 #[test]
 fn the_qinhuai_runs_outside_nanjings_wall() {
     use crate::hydrology::surveyed_reaches::{locate, shipped};
@@ -389,12 +390,14 @@ fn the_qinhuai_runs_outside_nanjings_wall() {
         .iter()
         .find(|r| r.id == "nanjing")
         .expect("Nanjing");
-    let near = traced_standing(YearCe(1950.0), [32.05, 118.78], 100.0)
-        .filter(|s| s.built == CalendarYear(1366))
-        .flat_map(|s| &s.points)
-        .map(|p| locate(&reach.points, (p[0], p[1])).2)
-        .fold(f64::INFINITY, f64::min);
-    assert!((35.0..80.0).contains(&near), "{near} m");
+    for (year, built) in [(1950.0, 1366), (1200.0, 932)] {
+        let near = traced_standing(YearCe(year), [32.05, 118.78], 100.0)
+            .inspect(|s| assert_eq!(s.built, CalendarYear(built)))
+            .flat_map(|s| &s.points)
+            .map(|p| locate(&reach.points, (p[0], p[1])).2)
+            .fold(f64::INFINITY, f64::min);
+        assert!((35.0..80.0).contains(&near), "{near} m in {year}");
+    }
 }
 
 #[test]
@@ -445,7 +448,7 @@ fn print_walls() {
 #[test]
 fn every_traced_section_belongs_to_a_wall_in_the_table() {
     let (walls, sections) = traced();
-    assert_eq!(walls.len(), 81);
+    assert_eq!(walls.len(), 82);
     let ids: std::collections::HashSet<_> = walls.iter().map(|w| &w.id).collect();
     assert_eq!(ids.len(), walls.len(), "a wall listed twice");
     let all = Sections::parse(include_bytes!(

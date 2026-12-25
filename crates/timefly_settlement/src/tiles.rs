@@ -1391,6 +1391,30 @@ impl TileJob {
         }
     }
 
+    /// One step of finding its sites, before anything else of it; `true` once they are found.
+    pub fn scan(&mut self, source: &SettlementSource) -> bool {
+        self.stage = match std::mem::replace(&mut self.stage, Stage::Done) {
+            Stage::Scan(scan) => self.step_scan(source, scan),
+            stage => stage,
+        };
+        !matches!(self.stage, Stage::Scan(_))
+    }
+
+    /// The centres (region-local) of the towns and city districts among the sites just found
+    /// ([`TileJob::scan`]).
+    pub fn towns(&self, source: &SettlementSource) -> Vec<DVec2> {
+        let basis = source.grid.spec.frame().basis();
+        self.found
+            .iter()
+            .filter(|s| {
+                s.city
+                    || s.tier >= timefly_core::settlement::Tier::MarketTown
+                    || matches!(s.origin, SiteOrigin::Skyline(_) | SiteOrigin::Fabric(_))
+            })
+            .filter_map(|s| basis.dir_to_local(s.centre).map(DVec2::from))
+            .collect()
+    }
+
     /// One step; `true` once the tile is placed ([`TileJob::finish`]).
     pub fn step(&mut self, source: &SettlementSource) -> bool {
         if self.inputs.pending() {

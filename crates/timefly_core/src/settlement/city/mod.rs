@@ -51,7 +51,7 @@ pub use fabric::{
 };
 pub(in crate::settlement) use fabric::{has_historic_quarter_at, layout_with_brownstones};
 pub(in crate::settlement) use footprint::cell_centre;
-pub use footprint::{CELL_M, CITY_CLEARANCE_M, density_per_ha, lay};
+pub use footprint::{CELL_M, CITY_CLEARANCE_M, density_per_ha, lay, lay_sliced};
 pub use ghsl::{ModernCity, prepare_epoch};
 pub use playgrounds::Playground;
 pub use skyline::District as SkylineDistrict;

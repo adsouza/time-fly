@@ -781,12 +781,14 @@ impl Link {
             Some(h) => {
                 let p = pass.filter(|p| p.age == h.age)?;
                 let request = self.pass_request(p, false, &mut put);
-                // Only the input keys matter, not the old job's delivery options.
+                // Only the input keys matter, not the old job's delivery options, nor the shipped
+                // file: the page lets go of it once it is read.
                 if let Some(previous) = &self.pass
                     && *previous
                         == (PassRequest {
                             id: previous.id,
                             send_back: previous.send_back,
+                            ready: previous.ready.clone(),
                             ..request.clone()
                         })
                 {
@@ -1633,7 +1635,8 @@ pub(crate) mod tests {
         assert!(link.poll(id).unwrap().is_ok());
         assert_eq!(state.borrow().0.finished(), 2, "one pass and one region");
 
-        // A pass the site ships is opened there, for the page and the era's regions.
+        // A pass the site ships is opened there, for the page and the era's regions. The page
+        // keeps its inputs without the file.
         let mut shipped = expected;
         shipped.unplaced_lake_levels.push("shipped".to_owned());
         let ready = Some(crate::hydro::job::tests::shipped_file(&shipped));
@@ -1642,7 +1645,11 @@ pub(crate) mod tests {
         let (era, _) = link.take_era(id).expect("in-process").unwrap();
         assert_eq!(*era, shipped);
         region.hydro = Some(era);
-        let id = link.submit(&region, Some(&pass)).unwrap();
+        let read = HydroInputs {
+            ready: None,
+            ..pass
+        };
+        let id = link.submit(&region, Some(&read)).unwrap();
         assert!(link.poll(id).unwrap().is_ok());
         assert_eq!(
             state.borrow().0.finished(),

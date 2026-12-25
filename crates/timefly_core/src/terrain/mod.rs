@@ -424,6 +424,17 @@ pub fn blended_surface_m(grid: &RegionGrid, x_m: f64, z_m: f64) -> f32 {
     }
 }
 
+/// Whether [`blended_surface_m`]'s water stands more than `over_m` (0 or more) above the ground at
+/// local `(x, z)`.
+pub fn water_stands_over(grid: &RegionGrid, x_m: f64, z_m: f64, over_m: f32) -> bool {
+    if plainly_dry(grid, x_m, z_m, 0.0) {
+        return false;
+    }
+    let ground = blended_height_m(grid, x_m, z_m);
+    let water = sample_water(grid, x_m, z_m, ground);
+    water.ribbon_m >= 0.0 && water.level_m > ground + over_m
+}
+
 /// One field's water level at local `(x, z)`: the bilinear level of [`sample_clamped`], except
 /// over standing water. A tap is wet when `level − h > `[`DRY_BELOW_M`]; a tap whose river
 /// texel's ribbon and offset are not [`RIVER_NONE`](crate::region::grid::RIVER_NONE)'s ([`Field::is_river`]) is a river. Where no
