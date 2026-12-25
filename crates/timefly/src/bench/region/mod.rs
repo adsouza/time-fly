@@ -3062,6 +3062,7 @@ mod tests {
                 budget: crate::plants::tiles::web_plant_budget(),
             },
             caps: PlantTier::Web.caps(),
+            crowds: false,
         };
         let lines = plants_lines(&run, Some(&web));
         assert_eq!(
@@ -3073,6 +3074,7 @@ mod tests {
             tier: PlantTier::Native,
             mode: crate::region::GenMode::Parallel,
             caps: PlantTier::Native.caps(),
+            crowds: false,
         };
         let lines = plants_lines(&run, Some(&native));
         assert!(lines[0].starts_with("plants (native tier: ranges tree 1200, shrub 250, ground 35, boulder 400 m; caps tree 12000, shrub 12000, ground 30000, boulder 6000): "));

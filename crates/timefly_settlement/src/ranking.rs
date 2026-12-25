@@ -306,6 +306,7 @@ impl Ranking {
     fn collect(&self, camera: DVec3, scale: f32, below: f32, ranks: &mut Ranks) {
         let camera = self.local(camera);
         let full_reach = full_reach_m(scale);
+        let block_reaches = Band::ALL.map(|band| block_reach(band, scale));
         for (group, keys) in self.groups.iter().zip(self.keys.chunks(GROUP)) {
             let nearest = group.distance(camera);
             if nearest >= full_reach
@@ -318,7 +319,7 @@ impl Ranking {
                 if d < full_reach && k.band.full() {
                     ranks.push_full(k.band, d);
                 }
-                let (inner, outer) = block_reach(k.band, scale);
+                let (inner, outer) = block_reaches[k.band as usize];
                 let rank = d * k.nearness;
                 if d < outer && d > inner && rank < below {
                     ranks.block.push(rank);
@@ -341,6 +342,7 @@ impl Ranking {
         let camera = self.local(camera);
         let full_reach = full_reach_m(scale) + keep_m;
         let block_reach = BUILDING_BLOCK_RANGE_M + keep_m;
+        let tiers = Band::ALL.map(|band| caps.tiers(band, scale));
         for (g, (group, keys)) in self
             .groups
             .iter_mut()
@@ -357,7 +359,7 @@ impl Ranking {
             for (i, k) in keys.iter_mut().enumerate() {
                 let d = k.at.distance(camera);
                 let before = k.held;
-                for (t, tier) in caps.tiers(k.band, scale).into_iter().enumerate() {
+                for (t, tier) in tiers[k.band as usize].into_iter().enumerate() {
                     let rank = if t == 1 { d * k.nearness } else { d };
                     let slot = tier.slot(d, rank, keep_m);
                     let held = k.held & HELD[t] != 0;
@@ -467,6 +469,13 @@ mod tests {
         assert_eq!(slot(1_000., 900. + KEEP_M + 1.), Slot::Dropped);
         assert_eq!(slot(400. - KEEP_M - 1., 100.), Slot::Dropped);
         assert_eq!(slot(2_000. + KEEP_M + 1., 100.), Slot::Dropped);
+    }
+
+    #[test]
+    fn every_band_stands_at_its_own_number() {
+        for (i, band) in Band::ALL.into_iter().enumerate() {
+            assert_eq!(band as usize, i);
+        }
     }
 
     #[test]

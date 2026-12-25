@@ -66,7 +66,7 @@
 
 use bevy::asset::RenderAssetUsages;
 use bevy::camera::RenderTarget;
-use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
+use bevy::camera::visibility::{NoFrustumCulling, RenderLayers, VisibilityRange};
 use bevy::ecs::system::SystemParam;
 use bevy::light::NotShadowCaster;
 use bevy::math::DVec3;
@@ -88,7 +88,9 @@ use crate::boulders::{
 use crate::cloud::{CloudMaterial, CloudParams};
 use crate::creature::{DragonflyMaterial, body_material, dragonfly_mesh, wing_material};
 use crate::globe::RenderProbe;
+use crate::plants::crowds::LoneCrowd;
 use crate::plants::material::{PlantMaterial, PlantSurface, plant_card_mesh, plant_material};
+use crate::plants::tiles::SUDDEN_LODS;
 use crate::scatter::{ScatterMaterial, scatter_material};
 use crate::scene::GlobeRenderStatus;
 use crate::scene::ScatterRange;
@@ -553,6 +555,22 @@ fn spawn_warmup(
         plant("Warm-up plant trunk", PlantSurface::Solid),
         plant("Warm-up plant foliage", PlantSurface::Foliage),
     ];
+    // Drawn in crowds, the plants have pipelines of their own beside those of the crops, canopies
+    // and parks.
+    let crowds = [PlantSurface::Solid, PlantSurface::Foliage]
+        .into_iter()
+        .filter(|_| SUDDEN_LODS)
+        .map(|surface| {
+            let mut material = plant_material(&palette, surface);
+            material.extension.crowd = true;
+            let material = MeshMaterial3d(plant_m.add(material));
+            let mut stand_in = commands.spawn(plants[0].clone());
+            stand_in
+                .insert((Name::new("Warm-up plant crowd"), material, LoneCrowd))
+                .remove::<VisibilityRange>()
+                .id()
+        })
+        .collect::<Vec<_>>();
     let camera = commands
         .spawn((
             Name::new("Warm-up camera"),
@@ -622,6 +640,7 @@ fn spawn_warmup(
     entities.extend(under.map(|p| commands.spawn(p).id()));
     entities.extend(submerged.map(|part| commands.spawn(part).id()));
     entities.extend(plants.map(|p| commands.spawn(p).id()));
+    entities.extend(crowds);
     entities.extend([camera, sun]);
     RegionWarmup {
         entities,

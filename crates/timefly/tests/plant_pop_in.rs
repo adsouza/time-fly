@@ -102,6 +102,7 @@ fn low_path_plant_pop_in() {
             budget: web_plant_budget(),
         },
         caps: PlantTier::Web.caps(),
+        crowds: false,
     };
     let slow_web = PlantSettings {
         mode: GenMode::Budgeted {
