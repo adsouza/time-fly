@@ -103,6 +103,23 @@ pub fn washes_over(grid: &RegionGrid, x: f64, z: f64) -> bool {
             && crate::terrain::swash::swash_crest_m(grid, x, z) > 0.)
 }
 
+/// Whether drawn water reaches into region-local `r`: at its centre, or anywhere along its edge
+/// (probed every [`PATH_PROBE_M`]), which a river crossing it must cut twice.
+pub fn water_crosses(grid: &RegionGrid, r: &super::OrientedRect) -> bool {
+    let corners = r.corners();
+    washes_over(grid, r.centre[0], r.centre[1])
+        || (0..4).any(|i| {
+            let (a, b) = (corners[i], corners[(i + 1) % 4]);
+            let steps = ((b[0] - a[0]).hypot(b[1] - a[1]) / PATH_PROBE_M)
+                .ceil()
+                .max(1.0) as usize;
+            (0..steps).any(|k| {
+                let t = k as f64 / steps as f64;
+                washes_over(grid, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+            })
+        })
+}
+
 /// The climate of the site at region-local `(x, z)` at `age`: the biome of the texel the plants
 /// would read there for `seed` ([`crate::spatial::pick_texel`]), as that era's
 /// vegetation sees it.
@@ -1057,9 +1074,6 @@ impl WaterFit {
                 return None;
             }
         }
-        // A district's block boxes: a few dozen, any wet one left out whole.
-        let mut masses = std::mem::take(&mut self.masses);
-        masses.retain(|m| !wet_rect(&m.footprint));
         // A park with water in it is left out whole.
         let mut playgrounds = std::mem::take(&mut self.playgrounds);
         playgrounds.retain(|p| !wet_rect(&p.park));
@@ -1073,7 +1087,9 @@ impl WaterFit {
             paths: std::mem::take(&mut self.kept_paths),
             fields: std::mem::take(&mut self.kept_fields),
             landing: None,
-            masses,
+            // A district's block boxes stay, wet or not: the dry houses of one that water
+            // crosses stand in for it ([`water_crosses`]).
+            masses: std::mem::take(&mut self.masses),
             playgrounds,
             grounds,
             hard_standing: std::mem::take(&mut self.hard_standing),
