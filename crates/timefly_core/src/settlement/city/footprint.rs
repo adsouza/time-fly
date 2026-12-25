@@ -275,6 +275,16 @@ impl Probe<'_> {
         blended_surface_m(self.grid, rx, rz) > blended_height_m(self.grid, rx, rz) + WET_M
     }
 
+    /// Whether water fills the `cell_m` cell round city-frame `(x, z)`: its centre is wet, and
+    /// so is more than half of it. A narrow river through the middle leaves its banks to build on.
+    fn drowned(&self, x: f64, z: f64, cell_m: f64) -> bool {
+        let wet = |x: f64, z: f64| {
+            self.local(self.city.local_to_dir(x, z))
+                .is_none_or(|(rx, rz)| self.wet_at(rx, rz))
+        };
+        mostly_wet(x, z, cell_m, wet)
+    }
+
     fn ground(&self, x: f64, z: f64) -> Ground {
         let Some((rx, rz)) = self.local(self.city.local_to_dir(x, z)) else {
             return Ground::Off;
@@ -292,6 +302,57 @@ impl Probe<'_> {
         Ground::Dry { slope, bank }
     }
 }
+
+/// How many points a side a cell is probed at for its share of water ([`mostly_wet`]).
+const WET_PROBES: u32 = 5;
+
+/// Whether the `cell_m` cell round `(x, z)` is `wet` at its centre and over more than half of it.
+fn mostly_wet(x: f64, z: f64, cell_m: f64, wet: impl Fn(f64, f64) -> bool) -> bool {
+    if !wet(x, z) {
+        return false;
+    }
+    let at = |i: u32| ((f64::from(i) + 0.5) / f64::from(WET_PROBES) - 0.5) * cell_m;
+    let count = (0..WET_PROBES.pow(2))
+        .filter(|k| wet(x + at(k % WET_PROBES), z + at(k / WET_PROBES)))
+        .count();
+    count * 2 > WET_PROBES.pow(2) as usize
+}
+
+/// Builds the gaps a narrow river leaves in a grown city's `cells`: an empty cell that is
+/// `crossed` by one, with at least [`RIVERSIDE_NEIGHBOURS`] of its eight neighbours built, takes
+/// their mean coreness. Left empty, such a cell had no houses, streets or paving on its dry
+/// banks, only the far roofs' paint: a brown square beside Nanjing's Qinhuai (Tony, 2026-12-25).
+fn build_riversides(cells: &mut [u8], side: u32, mut crossed: impl FnMut(u32, u32) -> bool) {
+    let grown = cells.to_vec();
+    let at = |i: u32, j: u32| {
+        (i < side && j < side)
+            .then(|| grown[(j * side + i) as usize])
+            .filter(|&v| v > 0)
+    };
+    for j in 0..side {
+        for i in 0..side {
+            if at(i, j).is_some() {
+                continue;
+            }
+            let (mut built, mut core) = (0, 0);
+            for dj in [u32::MAX, 0, 1] {
+                for di in [u32::MAX, 0, 1] {
+                    if let Some(v) = at(i.wrapping_add(di), j.wrapping_add(dj)) {
+                        built += 1;
+                        core += u32::from(v);
+                    }
+                }
+            }
+            if built >= RIVERSIDE_NEIGHBOURS && crossed(i, j) {
+                cells[(j * side + i) as usize] = (core / built) as u8;
+            }
+        }
+    }
+}
+
+/// How many of a river cell's eight neighbours are built where it lies in the city
+/// ([`build_riversides`]): a river along the city's edge has three at most on its one side.
+const RIVERSIDE_NEIGHBOURS: u32 = 4;
 
 /// Whether the drawn surface stands over the ground at `dir` in `grid`, as a footprint reads
 /// water; `None` outside its fields.
@@ -754,7 +815,7 @@ fn mapped_footprint(
             let Some((rx, rz)) = probe.local(dir) else {
                 return 0;
             };
-            if probe.wet_at(rx, rz) {
+            if probe.wet_at(rx, rz) && probe.drowned(x, z, c.cell_m) {
                 return 0;
             }
             if super::skyline::claims_fabric(dir, age, c.cell_m) {
@@ -1069,6 +1130,10 @@ pub fn footprint_of(
             ground,
         )
     };
+    build_riversides(&mut cells, half * 2, |i, j| {
+        let (x, z) = cell_centre(cell_m, half, i, j);
+        probe.ground(x, z) == Ground::Water && !probe.drowned(x, z, cell_m)
+    });
     // A skyline standing here (Manhattan's towers by 1929) holds its own ground, as in
     // [`modern_footprints`].
     let side = half * 2;
@@ -1950,6 +2015,38 @@ mod tests {
         assert_eq!(cells.iter().filter(|c| **c > 0).count(), 80);
         assert!(cells[40 * 80 + 40] > 0);
         assert!(cells[46 * 80 + 21] > 0);
+    }
+
+    #[test]
+    fn a_narrow_river_through_a_city_leaves_no_empty_squares() {
+        // A river 25 m wide through the middles of a column of cells, and a lake three cells wide.
+        let river = |x: f64, _z: f64| (x - 250.0).abs() < 12.5;
+        let lake = |x: f64, z: f64| (x + 550.0).abs() < 150.0 && z.abs() < 150.0;
+        let wet = |x: f64, z: f64| river(x, z) || lake(x, z);
+        // A city 2 km across on the dry cells of both banks.
+        let (half, side) = (20, 40);
+        let centre = |k: usize| cell_centre(CELL_M, half, k as u32 % side, k as u32 / side);
+        let grown: Vec<u8> = (0..(side * side) as usize)
+            .map(|k| {
+                let (x, z) = centre(k);
+                let dry = x.hypot(z) < 1_000.0 && !wet(x, z);
+                if dry { 200 } else { 0 }
+            })
+            .collect();
+        let mut cells = grown.clone();
+        build_riversides(&mut cells, side, |i, j| {
+            let (x, z) = cell_centre(CELL_M, half, i, j);
+            wet(x, z) && !mostly_wet(x, z, CELL_M, wet)
+        });
+        for (k, (&now, &was)) in cells.iter().zip(&grown).enumerate() {
+            let (x, z) = centre(k);
+            if river(x, z) && z.abs() < 900.0 {
+                assert_eq!(now, 200, "an empty square at {x}, {z}");
+            } else if !river(x, z) || z.abs() > 1_050.0 {
+                // The lake stays open, and the city goes no farther out along the river.
+                assert_eq!(now, was, "{x}, {z}");
+            }
+        }
     }
 
     #[test]

@@ -182,8 +182,8 @@ pub enum Band {
     StreetRow,
     /// A city district's house: full, then block, out to [`CITY_NEAR_RANGE_M`].
     CityHouse,
-    /// A city district's house whose street block's box would stand across a town wall: the
-    /// house itself draws out to [`BUILDING_BLOCK_RANGE_M`] in the box's place.
+    /// A city district's house whose street block's box would stand across a town wall or over
+    /// water: the house itself draws out to [`BUILDING_BLOCK_RANGE_M`] in the box's place.
     BesideWall,
     /// A city street block's box ([`Layout::masses`]): block only, from [`CITY_NEAR_RANGE_M`]
     /// out to [`BUILDING_BLOCK_RANGE_M`].
@@ -909,7 +909,7 @@ struct Seating {
     next: usize,
     /// Its next driveway or patio ([`Layout::hard_standing`], in its houses' order).
     next_pad: usize,
-    /// Its street blocks' boxes ([`Layout::masses`]) that a town wall runs through.
+    /// Its street blocks' boxes ([`Layout::masses`]) that a town wall or water runs through.
     walled: Vec<usize>,
 }
 
@@ -1683,6 +1683,7 @@ impl TileJob {
                         .works
                         .overlaps_wall(f.centre.into(), axis, f.half.into())
                         || on_open_ground(source, &f)
+                        || timefly_core::settlement::sites::water_crosses(&source.grid, &f)
                 })
             })
             .map(|(j, _)| j)
@@ -4230,6 +4231,62 @@ mod stream_tests {
             Band::BesideWall.block_reach().1,
             Band::CityBlock.block_reach().1
         );
+    }
+
+    #[test]
+    fn no_street_block_stands_over_a_river() {
+        // The far blocks of 1950 Nanjing stood over the Qinhuai, 25 m wide: only their centres
+        // and corners were tested (2026-12-25 renders).
+        let flat = crate::test_support::flat_source_at(32.05, 118.77, 20.);
+        let mut grid = (*flat.grid).clone();
+        grid.spec = timefly_core::region::grid::RegionSpec {
+            inner_res: 3,
+            apron_res: 3,
+            ..timefly_core::region::grid::RegionSpec::new(
+                grid.spec.center,
+                timefly_core::deep_time::YearsBp::of_year(1950),
+                1,
+            )
+        };
+        // A river north to south through the centre, where the grids have a row of points.
+        let half_width = 12.5;
+        for field in [&mut grid.inner, &mut grid.apron] {
+            for i in 0..field.elevation_m().len() {
+                let res = field.res() as usize;
+                let (x, _) = field.local_of((i / res) as u32, (i % res) as u32);
+                let ribbon = half_width - x.abs();
+                field.river_mut()[i] =
+                    timefly_core::region::grid::encode_river(ribbon as f32, 0.0, -0.3, x as f32);
+                field.water_level_m_mut()[i] = field.elevation_m()[i] + 1.0;
+            }
+        }
+        let source = SettlementSource::of(
+            Arc::new(grid),
+            LodSettings::region(),
+            Default::default(),
+            None,
+        );
+        let mut seen = [0; 2];
+        for (ix, iz) in [(-1, -1), (0, -1), (-1, 0), (0, 0)] {
+            let mut job = TileJob::new(&source, SettlementTileKey { ix, iz });
+            while !job.step(&source) {}
+            for b in job.finish().buildings {
+                let f = b.building.footprint;
+                let xs = f.corners().map(|[x, _]| x);
+                let clear =
+                    xs.iter().all(|&x| x > half_width) || xs.iter().all(|&x| x < -half_width);
+                match b.band {
+                    Band::CityBlock => {
+                        assert!(clear, "a block over the river: {f:?}");
+                        seen[0] += 1;
+                    }
+                    Band::BesideWall => seen[1] += 1,
+                    _ => {}
+                }
+            }
+        }
+        // The houses on the banks stand in for the blocks left out.
+        assert!(seen[0] > 50 && seen[1] > 20, "{seen:?}");
     }
 
     #[test]
