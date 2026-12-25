@@ -156,9 +156,6 @@ pub const PLANT_POOL_CHUNK: usize = 8;
 /// WebGL2 has no crossfade between levels of detail (`crate::webgl`): the sets change them at once
 /// themselves, which spares Bevy measuring the distance to every slot in every frame.
 pub(crate) const SUDDEN_LODS: bool = cfg!(all(feature = "webgl", target_arch = "wasm32"));
-/// Whether plants are drawn in [crowds](super::crowds) rather than as an entity each: on the web,
-/// whose page has one thread for every entity.
-pub(crate) const CROWDS: bool = cfg!(target_arch = "wasm32");
 /// Placed tiles kept per class: this many times the class's needed set.
 pub const CACHE_FACTOR: usize = 2;
 /// The classes streamed here: every one (boulders since M4 Task 10).
@@ -178,7 +175,7 @@ pub struct PlantSettings {
     pub mode: GenMode,
     /// The most instances each class shows, by `SizeClass as usize`.
     pub caps: [usize; 4],
-    /// Plants drawn in crowds ([`super::crowds`]) instead of an entity each ([`CROWDS`]).
+    /// Plants drawn in crowds ([`super::crowds`]) instead of an entity each.
     pub crowds: bool,
 }
 
@@ -195,7 +192,7 @@ impl Default for PlantSettings {
                 GenMode::Parallel
             },
             caps: tier.caps(),
-            crowds: CROWDS,
+            crowds: true,
         }
     }
 }

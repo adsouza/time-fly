@@ -2,7 +2,7 @@
 //! and drawn through instanced scatter pools ([`crate::scatter::ScatterPool`]) with their own
 //! material.
 //!
-//! - [`crowds`]: on the web, all the plants of a mesh drawn at once instead of an entity each.
+//! - [`crowds`]: all the plants of a mesh drawn at once instead of an entity each.
 //! - [`material`]: the plants' material and shader (`plants.wesl`): their vertex layout and part
 //!   codes, the instance tag (biome, era and seed), painterly sway, foliage that dithers out near
 //!   the camera, Bevy's dithered LOD crossfade, palette tinting and base darkening.
