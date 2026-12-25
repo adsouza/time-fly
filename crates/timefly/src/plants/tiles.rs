@@ -15,8 +15,9 @@
 //! - **Placing.** Natively one [`AsyncComputeTaskPool`] task per tile, at most
 //!   [`MAX_TILES_IN_FLIGHT`] at a time; on the web (or with [`GenMode::Budgeted`]) the nearest
 //!   tiles' [`TilePlacer`]s are stepped a few cells at a time on the main thread until the frame's
-//!   [`WEB_PLANT_BUDGET_MS`] is spent. A plant is a pure function of its cell, so the order and
-//!   the timing never change what grows.
+//!   [`WEB_PLANT_BUDGET_MS`] is spent, or on a slow machine a share of the frame
+//!   ([`paced_budget`]). A plant is a pure function of its cell, so the order and the timing never
+//!   change what grows.
 //! - **Drawing.** A placed tile gets one entity, and under it one
 //!   [`ScatterPool<PlantMaterial>`] per (kind, LOD, material) present in it ([`PoolKey`]) — for
 //!   boulders (M4 Task 10) a [`ScatterPool<ScatterMaterial>`] per LOD, the fine
@@ -77,7 +78,7 @@ use crate::boulders::{
     boulder_meshes, boulder_meshes_fine, field_boulder_material, scene_scatter_water,
 };
 use crate::diagnostics::aspects::DiagnosticsAppExt;
-use crate::plants::material::{PlantMaterial, PlantSurface, plant_material};
+use crate::plants::material::{PlantMaterial, PlantSurface, SWAY_AMPLITUDE, plant_material};
 use crate::plants::meshes::{PLANT_VARIANTS, plant_lods, plant_meshes};
 use crate::plants::thinning::{class_end_m, drawn_reach_m, far_look, thin_look, thin_start_m};
 use crate::region::{GenMode, RegionSnapshotChanged};
@@ -128,8 +129,14 @@ use crate::settlement::SettlementTiles;
 use crate::terrain::material::palette_image;
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
 
-/// The web's plant placement budget per frame (ms; plan R8).
+/// The web's plant placement budget per frame (ms; plan R8), at least ([`paced_budget`]).
 pub const WEB_PLANT_BUDGET_MS: f64 = 1.5;
+/// The share of a long frame that goes to plants beyond the camera's sight.
+const AHEAD_SHARE: f64 = 0.1;
+/// The share while the ground in sight is still bare: its trees matter more than its frame rate.
+const BARE_SHARE: f64 = 0.25;
+/// No frame gives plants more than this (ms), however long the last one took.
+const MOST_PLANT_BUDGET_MS: f64 = 16.0;
 /// At most this many tiles are being placed at once.
 pub const MAX_TILES_IN_FLIGHT: usize = 8;
 /// Tiles ahead of the camera's heading count this many times nearer.
@@ -147,7 +154,7 @@ const JUMP_M: f64 = 2_000.0;
 pub const PLANT_POOL_CHUNK: usize = 8;
 /// WebGL2 has no crossfade between levels of detail (`crate::webgl`): the sets change them at once
 /// themselves, which spares Bevy measuring the distance to every slot in every frame.
-const SUDDEN_LODS: bool = cfg!(all(feature = "webgl", target_arch = "wasm32"));
+pub(crate) const SUDDEN_LODS: bool = cfg!(all(feature = "webgl", target_arch = "wasm32"));
 /// Placed tiles kept per class: this many times the class's needed set.
 pub const CACHE_FACTOR: usize = 2;
 /// The classes streamed here: every one (boulders since M4 Task 10).
@@ -167,6 +174,9 @@ pub struct PlantSettings {
     pub mode: GenMode,
     /// The most instances each class shows, by `SizeClass as usize`.
     pub caps: [usize; 4],
+    /// Plants drawn in crowds ([`super::crowds`]) instead of an entity each, their LODs changing
+    /// at once: WebGL's way.
+    pub crowds: bool,
 }
 
 impl Default for PlantSettings {
@@ -182,6 +192,7 @@ impl Default for PlantSettings {
                 GenMode::Parallel
             },
             caps: tier.caps(),
+            crowds: SUDDEN_LODS,
         }
     }
 }
@@ -189,6 +200,16 @@ impl Default for PlantSettings {
 /// [`WEB_PLANT_BUDGET_MS`] as a duration.
 pub fn web_plant_budget() -> Duration {
     Duration::from_secs_f64(WEB_PLANT_BUDGET_MS / 1000.0)
+}
+
+/// The web's time box for a frame, when the last one took `frame`: a fixed one would give a phone
+/// at 20 fps a third of the plants a second that a computer at 60 gets, and its forests came
+/// seconds after their ground (the owner's Pixel 11, 2026-12-25). `bare`: the ground in sight
+/// misses plants.
+fn paced_budget(least: Duration, frame: Duration, bare: bool) -> Duration {
+    let share = if bare { BARE_SHARE } else { AHEAD_SHARE };
+    let most = Duration::from_secs_f64(MOST_PLANT_BUDGET_MS / 1000.0);
+    frame.mul_f64(share).min(most).max(least)
 }
 
 /// Domain event: the plant tiles settled after a change, showing `tiles` tiles and drawing
@@ -399,6 +420,17 @@ pub struct PoolKey {
 struct VariantHandles {
     handles: Vec<Handle<Mesh>>,
     present: [bool; PLANT_VARIANTS],
+    /// The least spheres round the meshes from half their height up ([`reach_of_mesh`]).
+    radii: [f32; PLANT_VARIANTS],
+}
+
+/// How far a plant's mesh reaches from the middle of its height, in heights, its sway included.
+fn reach_of_mesh(mesh: &Mesh) -> f32 {
+    let places = mesh.attribute(Mesh::ATTRIBUTE_POSITION);
+    let places = places.and_then(|p| p.as_float3()).unwrap_or_default();
+    let middle = Vec3::new(0.0, 0.5, 0.0);
+    let reach = places.iter().map(|p| Vec3::from(*p).distance(middle));
+    reach.fold(0.0, f32::max) + SWAY_AMPLITUDE
 }
 
 /// Every plant kind's meshes and the two plant materials, built once at startup, and the field
@@ -410,6 +442,8 @@ pub struct PlantAssets {
     /// One material per class and surface: each class has its own thinning, cap and far colour
     /// (`PlantLook::thin`, `PlantLook::far`; ruling R9-1).
     materials: HashMap<(SizeClass, PlantSurface), Handle<PlantMaterial>>,
+    /// The same for the crowds ([`PlantSettings::crowds`]; empty without them).
+    crowd_materials: HashMap<(SizeClass, PlantSurface), Handle<PlantMaterial>>,
     /// The boulders' shapes by [`PlantLod`] (`as usize`): [`boulder_meshes_fine`] for the full
     /// LOD, [`boulder_meshes`] for the low.
     boulder_meshes: [Vec<Handle<Mesh>>; 2],
@@ -434,6 +468,34 @@ impl PlantAssets {
     /// The material of a class's surface.
     pub fn material(&self, class: SizeClass, surface: PlantSurface) -> &Handle<PlantMaterial> {
         &self.materials[&(class, surface)]
+    }
+
+    /// The materials of a class's surface: the slots' and the crowds'.
+    fn materials_of(
+        &self,
+        class: SizeClass,
+        surface: PlantSurface,
+    ) -> impl Iterator<Item = &Handle<PlantMaterial>> {
+        let key = (class, surface);
+        self.materials
+            .get(&key)
+            .into_iter()
+            .chain(self.crowd_materials.get(&key))
+    }
+
+    /// A crowd's material of a class's surface.
+    pub(super) fn crowd_material(
+        &self,
+        class: SizeClass,
+        surface: PlantSurface,
+    ) -> &Handle<PlantMaterial> {
+        &self.crowd_materials[&(class, surface)]
+    }
+
+    /// The mesh of a pool's shape, and how far it reaches from half its height up, in heights.
+    pub(super) fn crowd_mesh(&self, key: &PoolKey, shape: usize) -> (&Handle<Mesh>, f32) {
+        let v = &self.meshes[key];
+        (&v.handles[shape], v.radii[shape])
     }
 
     /// The mesh list of a pool (one per variant, in variant order) and which variants it draws.
@@ -462,14 +524,17 @@ fn load_plant_assets(
         for &lod in plant_lods(kind) {
             let variants = plant_meshes(kind, lod);
             for surface in [PlantSurface::Solid, PlantSurface::Foliage] {
+                let mut radii = [0.0; PLANT_VARIANTS];
                 let parts: Vec<Option<Handle<Mesh>>> = variants
                     .iter()
-                    .map(|v| {
-                        match surface {
+                    .zip(&mut radii)
+                    .map(|(v, radius)| {
+                        let mesh = match surface {
                             PlantSurface::Solid => v.opaque.clone(),
                             PlantSurface::Foliage => v.foliage.clone(),
-                        }
-                        .map(|m| meshes.add(m))
+                        }?;
+                        *radius = reach_of_mesh(&mesh);
+                        Some(meshes.add(mesh))
                     })
                     .collect();
                 let Some(stand_in) = parts.iter().flatten().next().cloned() else {
@@ -485,17 +550,24 @@ fn load_plant_assets(
                     VariantHandles {
                         handles: handles_for,
                         present,
+                        radii,
                     },
                 );
             }
         }
     }
     let mut by_class = HashMap::new();
+    let mut crowd_materials = HashMap::new();
     for class in PLANT_MATERIAL_CLASSES {
         for surface in [PlantSurface::Solid, PlantSurface::Foliage] {
             let mut m = plant_material(&palette, surface);
             m.extension.look.thin = thin_look(thin_start_m(settings.tier, class), NO_CAP_M);
             m.extension.look.far = far_look(settings.tier, class);
+            if settings.crowds {
+                let mut crowd = m.clone();
+                crowd.extension.crowd = true;
+                crowd_materials.insert((class, surface), materials.add(crowd));
+            }
             by_class.insert((class, surface), materials.add(m));
         }
     }
@@ -522,6 +594,7 @@ fn load_plant_assets(
         canopy: materials.add(canopy),
         meshes: handles,
         materials: by_class,
+        crowd_materials,
         boulder_meshes,
         boulder_material,
         boulder_stand_in: stand_in.clone(),
@@ -652,6 +725,7 @@ pub struct PlacedPool {
     /// The type of its pool's material (`ScatterPool<M>`'s `M`): the free list hands a pool
     /// back only to a pool of the same key and material type.
     pub material: TypeId,
+    /// What draws it; [`Entity::PLACEHOLDER`] for a crowd's ([`PlacedPool::crowd`]).
     pub entity: Entity,
     pub instances: Arc<[ScatterInstance]>,
     pub reach: Vec<f32>,
@@ -679,6 +753,8 @@ struct PoolSite {
     camera: Vec3,
     cap_m: f32,
     near_m: f32,
+    /// Whether the LODs change at once ([`SUDDEN_LODS`]).
+    sudden: bool,
 }
 
 /// How far along the ground a placed plant of `class` can show at all (m): a thinned class's
@@ -713,6 +789,20 @@ fn lod_bounds_m(range: ScatterRange, sudden: bool) -> [f32; 2] {
 }
 
 impl PlacedPool {
+    /// A pool of the tile at `site`, its set for the site's camera, nothing drawing it yet.
+    fn placed<M: Material>(
+        site: &PoolSite,
+        key: PoolKey,
+        drawn: Vec<(f32, ScatterInstance)>,
+        range: ScatterRange,
+    ) -> Self {
+        let (reach, instances): (Vec<f32>, Vec<ScatterInstance>) = drawn.into_iter().unzip();
+        let material = TypeId::of::<M>();
+        let mut pool = Self::new(key, material, instances.into(), reach, range, site.sudden);
+        pool.refresh(site.camera, site.cap_m, site.near_m);
+        pool
+    }
+
     fn new(
         key: PoolKey,
         material: TypeId,
@@ -734,6 +824,11 @@ impl PlacedPool {
             slots: Vec::new(),
             slot_of: vec![NO_SLOT; n],
         }
+    }
+
+    /// Whether its plants are drawn by the [crowds](super::crowds), not by slots of its own.
+    pub fn crowd(&self) -> bool {
+        self.entity == Entity::PLACEHOLDER
     }
 
     /// Whether instance `k` can show, within [`SET_SLACK_M`], for a camera at `camera`
@@ -914,7 +1009,7 @@ impl PlantTiles {
         self.tiles
             .values()
             .filter(|t| t.shown)
-            .all(|t| t.pools.iter().all(|p| pool_settled(p.entity)))
+            .all(|t| t.pools.iter().all(|p| p.crowd() || pool_settled(p.entity)))
     }
 
     /// Follows the region: drops the tiles when the snapshot changes or a new grid arrives,
@@ -974,6 +1069,11 @@ impl PlantTiles {
             order: 0,
         };
         self.tiles.insert(key, tile);
+    }
+
+    /// The tiles placed since the last clear.
+    pub(super) fn placed_count(&self) -> u64 {
+        self.placed_count
     }
 
     /// The placed tiles, in no order.
@@ -1201,6 +1301,15 @@ fn within_cap(t: &NeededTile, cap_m: &[f32; 4]) -> bool {
     t.near_m < f64::from(cap_m[t.key.class as usize])
 }
 
+/// Whether ground in sight misses plants: a tile not placed yet, nearer than where its class
+/// fades out.
+fn bare_in_sight(tiles: &PlantTiles, tier: PlantTier, needed: &[NeededTile]) -> bool {
+    needed.iter().any(|t| {
+        let full_m = f64::from((1.0 - PLANT_FADE_SHARE) * tier.range_m(t.key.class));
+        t.near_m < full_m && within_cap(t, &tiles.cap_m) && !tiles.tiles.contains_key(&t.key)
+    })
+}
+
 /// Stamps the placed tiles the camera needs this frame with the frame and their distances.
 fn mark_placed_needed(tiles: &mut PlantTiles, needed: &[NeededTile]) {
     let frame = tiles.frame;
@@ -1276,7 +1385,14 @@ fn stream_plant_tiles(
 
     // Finished placements become tiles: natively as their tasks finish; time-boxed, stepped and
     // installed nearest first within the frame's budget.
-    let worked_cells = match settings.mode {
+    let bare = bare_in_sight(tiles, settings.tier, &needed);
+    let mode = match settings.mode {
+        GenMode::Budgeted { budget } if cfg!(target_arch = "wasm32") => GenMode::Budgeted {
+            budget: paced_budget(budget, time.delta(), bare),
+        },
+        mode => mode,
+    };
+    let worked_cells = match mode {
         #[cfg(not(target_arch = "wasm32"))]
         GenMode::Parallel => {
             tiles.install_finished(&mut commands, &assets, &settings, camera, scale);
@@ -1347,7 +1463,7 @@ fn stream_plant_tiles(
                 .as_deref()
                 .map_or(Some(None), |s| s.field_for(key.rect(), &view.grid))
         },
-        || matches!(settings.mode, GenMode::Budgeted { budget } if new_placers_spent(budget)),
+        || matches!(mode, GenMode::Budgeted { budget } if new_placers_spent(budget)),
     );
     for (key, reserve) in starts {
         let placing = Placing::start(settings.mode, &view, reserve, key, tiles.tile_ms.is_some());

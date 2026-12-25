@@ -1866,6 +1866,7 @@ pub fn hydro_check(
         climate: Some((grids.clone(), w)),
         climate_today: None,
         table: climate_table(),
+        ready: None,
     };
     let pass_out =
         run_parallel(&inputs, &AtomicBool::new(false)).map_err(|e| format!("the pass: {e}"))?;

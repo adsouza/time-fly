@@ -148,6 +148,7 @@ impl PlantTiles {
                 camera: (camera - anchor).as_vec3(),
                 cap_m,
                 near_m,
+                sudden: SUDDEN_LODS || settings.crowds,
             };
             if kind == PlantKind::Boulder {
                 for lod in [PlantLod::Full, PlantLod::Low] {
@@ -185,6 +186,12 @@ impl PlantTiles {
                         continue;
                     }
                     let range = plant_range_scaled(settings.tier, key_class, lod, lod_scale);
+                    if settings.crowds {
+                        let pool =
+                            PlacedPool::placed::<PlantMaterial>(&site, pool_key, shown, range);
+                        pools.push(pool);
+                        continue;
+                    }
                     let meshes = v.handles.clone();
                     let material = assets.material(key_class, surface).clone();
                     pools.push(self.spawn_or_reuse_pool(
@@ -235,11 +242,7 @@ impl PlantTiles {
         range: ScatterRange,
         new_pool: impl FnOnce() -> ScatterPool<M>,
     ) -> PlacedPool {
-        let (reach, instances): (Vec<f32>, Vec<ScatterInstance>) = drawn.into_iter().unzip();
-        let material = TypeId::of::<M>();
-        let mut placed =
-            PlacedPool::new(key, material, instances.into(), reach, range, SUDDEN_LODS);
-        placed.refresh(site.camera, site.cap_m, site.near_m);
+        let mut placed = PlacedPool::placed::<M>(site, key, drawn, range);
         let set = ScatterSet {
             kind: pool_scatter_kind(&key),
             instances: placed.set.clone(),
@@ -247,7 +250,11 @@ impl PlantTiles {
         let at = ScatterAnchor {
             local_m: site.anchor,
         };
-        placed.entity = match self.free.get_mut(&(key, material)).and_then(Vec::pop) {
+        placed.entity = match self
+            .free
+            .get_mut(&(key, placed.material))
+            .and_then(Vec::pop)
+        {
             Some(e) => {
                 commands.entity(e).insert((set, at, ChildOf(site.tile)));
                 e
@@ -264,7 +271,7 @@ impl PlantTiles {
                     new_pool()
                         .with_chunk(PLANT_POOL_CHUNK)
                         .with_sparse_updates()
-                        .with_ranges(!SUDDEN_LODS),
+                        .with_ranges(!site.sudden),
                     PlantPoolLod {
                         class: key.kind.class(),
                         lod: key.lod,
@@ -314,8 +321,10 @@ impl PlantTiles {
                     }
                 } else {
                     for surface in [PlantSurface::Solid, PlantSurface::Foliage] {
-                        if let Some(mut m) = materials.get_mut(assets.material(class, surface)) {
-                            m.extension.look.thin.z = next;
+                        for material in assets.materials_of(class, surface) {
+                            if let Some(mut m) = materials.get_mut(material) {
+                                m.extension.look.thin.z = next;
+                            }
                         }
                     }
                 }
@@ -343,9 +352,9 @@ impl PlantTiles {
                 if t.refreshed_lod_scale != lod_scale {
                     let range =
                         plant_range_scaled(settings.tier, t.key.class, pool.key.lod, lod_scale);
-                    pool.lod_m = lod_bounds_m(range, SUDDEN_LODS);
+                    pool.lod_m = lod_bounds_m(range, SUDDEN_LODS || settings.crowds);
                 }
-                if pool.refresh(at, cap, near) {
+                if pool.refresh(at, cap, near) && !pool.crowd() {
                     commands.entity(pool.entity).insert(ScatterSet {
                         kind: pool_scatter_kind(&pool.key),
                         instances: pool.set.clone(),
@@ -363,7 +372,7 @@ impl PlantTiles {
         for k in keys {
             let t = self.tiles.remove(k).expect("planned from placed tiles");
             let root = self.free_root(commands);
-            for pool in t.pools {
+            for pool in t.pools.into_iter().filter(|p| !p.crowd()) {
                 commands.entity(pool.entity).insert(ChildOf(root));
                 self.free
                     .entry((pool.key, pool.material))

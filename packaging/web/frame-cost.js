@@ -8,6 +8,8 @@
 const SETTLE_MS = 700;
 const TIMED_MS = 3_000;
 const MOST_PROGRAMS = 10;
+// Everything is timed again after this many steps: a phone that warms up slows down on the way.
+const STEPS_BETWEEN = 4;
 
 // A function that only these programs have (assets/shaders).
 const TELLING = [
@@ -115,14 +117,17 @@ export function plan(drawn) {
         .slice(0, MOST_PROGRAMS)
         .map(([label]) => label);
     const everything = { name: "everything", leaveOut: () => false };
-    return [
-        everything,
+    const steps = [
         { name: "nothing drawn", leaveOut: () => true },
         { name: "all in one pixel", leaveOut: () => false, onePixel: true },
         { name: "no plants", leaveOut: label => label.startsWith("plants") },
         ...labels.map(label => ({ name: `no ${label}`, leaveOut: other => other === label, label })),
-        { ...everything, name: "everything again" },
     ];
+    const again = { ...everything, name: "everything again" };
+    return [everything, ...steps.flatMap((step, i) => {
+        const pause = (i + 1) % STEPS_BETWEEN === 0 || i + 1 === steps.length;
+        return pause ? [step, again] : [step];
+    })];
 }
 
 export function report(rows, about) {
@@ -196,9 +201,11 @@ export function offerFrameCost(scope = globalThis) {
         }
         panel.style.visibility = "hidden";
         const canvas = document.querySelector("canvas");
+        // The tap took the focus, and the game paces its frames otherwise without it.
+        canvas?.focus();
         const rows = await time(scope, draws, frames);
         const size = `${canvas?.width}x${canvas?.height}`;
-        text.value = report(rows, `${size}, ${scope.navigator.userAgent}`);
+        text.value = report(rows, `${size}, ${scope.location.search}, ${scope.navigator.userAgent}`);
         text.style.display = "block";
         panel.style.visibility = "visible";
         button.textContent = "Copy the result";

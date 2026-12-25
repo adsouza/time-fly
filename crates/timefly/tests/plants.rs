@@ -131,6 +131,7 @@ fn tiles_fill_nearest_first() {
             budget: Duration::from_nanos(1),
         },
         caps: PlantTier::Native.caps(),
+        crowds: false,
     });
     let grid = rainforest();
     let heading = DVec2::new(1.0, 0.0);
@@ -249,6 +250,7 @@ fn thinning_keeps_the_densest_forest_within_the_cap() {
         tier: PlantTier::Native,
         mode: GenMode::Parallel,
         caps: PlantTier::Native.caps(),
+        crowds: false,
     });
     let grid = rainforest();
     let v = view(&grid, 10.0, 10.0, 5.0, DVec2::X);
@@ -297,6 +299,7 @@ fn the_cap_fades_the_farthest_instances() {
         tier: PlantTier::Native,
         mode: GenMode::Parallel,
         caps,
+        crowds: false,
     });
     let grid = rainforest();
     let v = view(&grid, 10.0, 10.0, 5.0, DVec2::X);
@@ -440,6 +443,7 @@ fn the_densest_boulder_field_stays_within_its_cap() {
             tier,
             mode: GenMode::Parallel,
             caps: tier.caps(),
+            crowds: false,
         });
         let grid = outcrops();
         let v = view(&grid, 10.0, 10.0, 2.0, DVec2::X);
@@ -492,6 +496,7 @@ fn the_boulder_cap_fades_the_farthest() {
         tier: PlantTier::Native,
         mode: GenMode::Parallel,
         caps,
+        crowds: false,
     });
     let grid = outcrops();
     let v = view(&grid, 10.0, 10.0, 2.0, DVec2::X);
@@ -585,6 +590,7 @@ fn both_tiers_limit_visible_shrubs_and_ground_plants() {
             tier,
             mode: GenMode::Parallel,
             caps,
+            crowds: false,
         });
         let grid = rainforest();
         let v = view(&grid, 10.0, 10.0, 2.0, DVec2::X);

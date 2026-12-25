@@ -1,0 +1,83 @@
+name: World bakes
+description: The baked globe, region tiles and past climate in crates/timefly/assets/data, from the caches or baked here. Installs uv.
+outputs:
+  climate-cached:
+    description: Whether the climate came from its cache
+    value: ${{ steps.climate-cache.outputs.cache-hit == 'true' }}
+runs:
+  using: composite
+  steps:
+    # The same caches (keys and paths) as linux-package.yml, so the workflows share them.
+    # Before anything writes into tools/bake, so the keys hash sources only. When both bakes
+    # hit, nothing is fetched or baked.
+    # Each key hashes only its bake's modules, lock and pinned inputs
+    # (tools/bake/timefly_bake/cache_key.py), so other baker changes and the scripts beside
+    # the package (tools/bake/airports.py) don't rebake them. Same keys as ci.yml.
+    - name: Bake cache keys
+      id: keys
+      shell: bash
+      run: |
+        {
+          echo "globe=$(python3 -I tools/bake/timefly_bake/cache_key.py globe)"
+          echo "tiles=$(python3 -I tools/bake/timefly_bake/cache_key.py tiles)"
+          echo "climate=$(python3 -I tools/bake/timefly_bake/cache_key.py climate)"
+        } >>"$GITHUB_OUTPUT"
+
+    - name: Cache baked globe
+      id: bake-cache
+      uses: actions/cache@v6
+      with:
+        path: crates/timefly/assets/data/globe
+        key: ${{ steps.keys.outputs.globe }}
+
+    - name: Cache baked tiles
+      id: tiles-cache
+      uses: actions/cache@v6
+      with:
+        path: crates/timefly/assets/data/tiles
+        key: ${{ steps.keys.outputs.tiles }}
+
+    # Past climate (Beyer et al. 2020, 35 grids, about 2.5 MB): range-read from figshare by the
+    # bake itself, so it needs no raw data.
+    - name: Cache baked climate
+      id: climate-cache
+      uses: actions/cache@v6
+      with:
+        path: crates/timefly/assets/data/climate
+        key: ${{ steps.keys.outputs.climate }}
+
+    - name: Cache raw data
+      if: steps.bake-cache.outputs.cache-hit != 'true' || steps.tiles-cache.outputs.cache-hit != 'true'
+      uses: actions/cache@v6
+      with:
+        path: data/raw
+        key: raw-data-${{ hashFiles('data/sources.json') }}
+
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        enable-cache: true
+        cache-dependency-glob: tools/bake/uv.lock
+
+    - name: Fetch raw data (pinned, verified)
+      if: steps.bake-cache.outputs.cache-hit != 'true' || steps.tiles-cache.outputs.cache-hit != 'true'
+      shell: bash
+      working-directory: tools/bake
+      run: uv run --locked timefly-fetch --sources ../../data/sources.json --raw ../../data/raw
+
+    - name: Bake globe data
+      if: steps.bake-cache.outputs.cache-hit != 'true'
+      shell: bash
+      working-directory: tools/bake
+      run: uv run --locked timefly-bake --raw ../../data/raw --out ../../crates/timefly/assets/data/globe
+
+    - name: Bake region tiles
+      if: steps.tiles-cache.outputs.cache-hit != 'true'
+      shell: bash
+      working-directory: tools/bake
+      run: uv run --locked timefly-bake tiles --raw ../../data/raw --out ../../crates/timefly/assets/data/tiles
+
+    - name: Bake past climate
+      if: steps.climate-cache.outputs.cache-hit != 'true'
+      shell: bash
+      working-directory: tools/bake
+      run: uv run --locked timefly-bake climate --sources ../../data/sources.json --out ../../crates/timefly/assets/data/climate

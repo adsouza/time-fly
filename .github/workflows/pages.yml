@@ -24,6 +24,13 @@ on:
       - 'crates/timefly/src/gpu_table.rs'
       - 'crates/timefly/src/webgl.rs'
       - 'crates/timefly/src/ui/status.rs'
+      - '.github/actions/world-bakes/**'
+      - 'crates/timefly/examples/ready_rivers.rs'
+      - 'crates/timefly/examples/stop_passes/**'
+      - 'crates/timefly_worldgen/src/ready.rs'
+      - 'crates/timefly/src/hydro/shipped.rs'
+      - 'crates/timefly/src/hydro/saved.rs'
+      - 'crates/timefly/src/hydro/saved_passes.js'
       - 'packaging/stage_tiles.py'
       - 'packaging/stage_climate.py'
       - 'packaging/stage_landuse.py'
@@ -115,8 +122,44 @@ jobs:
           path: ${{ runner.temp }}/${{ matrix.name }}.wasm
           retention-days: 7
 
+  # Every stop's rivers and lakes, worked out here so that a phone needn't (timefly_worldgen's
+  # `ready`): about 4.4 MB a stop, made from the same sources and bakes as the site, whose build
+  # finds only its own.
+  rivers:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/world-tables
+        with:
+          with-records: 'true'
+      - uses: ./.github/actions/world-bakes
+      - name: Native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
+      - run: rustup toolchain install
+      # Saved from main only: PR runs restore main's cache instead of storing their own copy.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: rivers
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Work out every stop's rivers
+        run: cargo run --locked --release -p timefly --example ready_rivers -- crates/timefly/assets "$RUNNER_TEMP/rivers"
+      - name: Compress them
+        run: |
+          find "$RUNNER_TEMP/rivers" -name '*.era' -print0 | xargs -0 -P 4 -n 1 zstd -19 -q --rm
+          du -sh "$RUNNER_TEMP/rivers"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ready-rivers
+          path: ${{ runner.temp }}/rivers
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
   build:
-    needs: app
+    needs: [app, rivers]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -124,60 +167,14 @@ jobs:
         with:
           with-records: 'true'
 
-      # The same caches (keys and paths) as linux-package.yml, so the two workflows share them.
-      # Before anything writes into tools/bake, so the keys hash sources only. When both bakes
-      # hit, nothing is fetched or baked.
-      # Each key hashes only its bake's modules, lock and pinned inputs
-      # (tools/bake/timefly_bake/cache_key.py), so other baker changes and the scripts beside
-      # the package (tools/bake/airports.py) don't rebake them. Same keys as ci.yml.
-      - name: Bake cache keys
-        id: keys
-        run: |
-          {
-            echo "globe=$(python3 -I tools/bake/timefly_bake/cache_key.py globe)"
-            echo "tiles=$(python3 -I tools/bake/timefly_bake/cache_key.py tiles)"
-            echo "climate=$(python3 -I tools/bake/timefly_bake/cache_key.py climate)"
-          } >>"$GITHUB_OUTPUT"
-
-      - name: Cache baked globe
-        id: bake-cache
-        uses: actions/cache@v6
-        with:
-          path: crates/timefly/assets/data/globe
-          key: ${{ steps.keys.outputs.globe }}
-
-      - name: Cache baked tiles
-        id: tiles-cache
-        uses: actions/cache@v6
-        with:
-          path: crates/timefly/assets/data/tiles
-          key: ${{ steps.keys.outputs.tiles }}
-
-      # Past climate (Beyer et al. 2020, 35 grids, about 2.5 MB): range-read from figshare by the
-      # bake itself, so it needs no raw data.
-      - name: Cache baked climate
-        id: climate-cache
-        uses: actions/cache@v6
-        with:
-          path: crates/timefly/assets/data/climate
-          key: ${{ steps.keys.outputs.climate }}
-
-      - name: Cache raw data
-        if: steps.bake-cache.outputs.cache-hit != 'true' || steps.tiles-cache.outputs.cache-hit != 'true'
-        uses: actions/cache@v6
-        with:
-          path: data/raw
-          key: raw-data-${{ hashFiles('data/sources.json') }}
+      - uses: ./.github/actions/world-bakes
+        id: bakes
 
       - run: rustup toolchain install
       # Saved from main only: PR runs restore main's cache instead of storing their own copy.
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          enable-cache: true
-          cache-dependency-glob: tools/bake/uv.lock
 
       - uses: ./.github/actions/railways
 
@@ -214,25 +211,12 @@ jobs:
             "$cli/wasm-bindgen" --target web --no-typescript --out-dir "$GITHUB_WORKSPACE/_site" "$wasm"
           done
 
-      - name: Fetch raw data (pinned, verified)
-        if: steps.bake-cache.outputs.cache-hit != 'true' || steps.tiles-cache.outputs.cache-hit != 'true'
-        working-directory: tools/bake
-        run: uv run --locked timefly-fetch --sources ../../data/sources.json --raw ../../data/raw
-
-      - name: Bake globe data
-        if: steps.bake-cache.outputs.cache-hit != 'true'
-        working-directory: tools/bake
-        run: uv run --locked timefly-bake --raw ../../data/raw --out ../../crates/timefly/assets/data/globe
-
-      - name: Bake region tiles
-        if: steps.tiles-cache.outputs.cache-hit != 'true'
-        working-directory: tools/bake
-        run: uv run --locked timefly-bake tiles --raw ../../data/raw --out ../../crates/timefly/assets/data/tiles
-
-      - name: Bake past climate
-        if: steps.climate-cache.outputs.cache-hit != 'true'
-        working-directory: tools/bake
-        run: uv run --locked timefly-bake climate --sources ../../data/sources.json --out ../../crates/timefly/assets/data/climate
+      # Beside the climate and the rest, in the folder this build of the game looks in.
+      - name: Take in every stop's rivers
+        uses: actions/download-artifact@v8
+        with:
+          name: ready-rivers
+          path: _site/assets
 
       # The client fetches the tile manifest, the overview and only the tiles a region needs.
       # stage_climate.py fails unless all 35 climate grids are there and match their manifest:
@@ -241,7 +225,7 @@ jobs:
       # matching its manifest), without which every region would stay natural.
       - name: Assemble the site with the production globe, tiles and climate
         run: |
-          echo "baked climate from cache: ${{ steps.climate-cache.outputs.cache-hit == 'true' }}"
+          echo "baked climate from cache: ${{ steps.bakes.outputs.climate-cached }}"
           cp packaging/web/index.html packaging/web/frame-cost.js packaging/web/region-worker.js packaging/web/loading-music.js packaging/web/loading-music.mp3 .github/social-preview.jpg _site/
           # Tag every engine file with this build, so no cache pairs one deploy's loader with
           # another's wasm (index.html, region-worker.js, and the loaders' snippet imports).
@@ -266,6 +250,7 @@ jobs:
           test -f _site/assets/data/climate/manifest.json
           test -f _site/assets/landuse/manifest.json
           test -f _site/assets/tables/hydrology/rivers_hybrid.json
+          test -f _site/assets/data/rivers/*/0.era.zst
           mkdir -p _site/assets/{ohm-political,ohm-buildings,ohm-industry,historical-roads,today-districts}
           cp data/culture/districts/audit.json _site/assets/today-districts/
           cp crates/timefly/fonts/{OFL-Unifont.txt,OFL-Noto.txt,LICENSE-HanaMin.txt} _site/assets/ohm-political/

@@ -26,7 +26,7 @@ use timefly_core::surface::{FrameMeta, FrameSource, Timeline};
 use timefly_core::work::Doing;
 
 const MAGIC: &[u8; 4] = b"TFWK";
-const VERSION: u32 = 4;
+const VERSION: u32 = 5;
 
 /// A grid's key: the game gives each grid it sends one, and drops it when it no longer holds
 /// the grid.
@@ -60,6 +60,8 @@ pub struct PassRequest {
     /// Whether the game wants the era back ([`FromWorker::PassDone`]'s `era`): it runs no pass
     /// of its own then.
     pub send_back: bool,
+    /// The pass as the site ships it ([`HydroInputs::ready`]).
+    pub ready: Option<Arc<[u8]>>,
 }
 
 /// A region's climate ([`RegionClimate`]) by key.
@@ -286,6 +288,11 @@ fn read_pass(r: &mut Reader) -> Result<PassRequest, GridDecodeError> {
         climate_today: read_key(r)?,
         table: read_table(r)?,
         send_back: flag(r)?,
+        ready: if flag(r)? {
+            Some(r.bytes()?.into())
+        } else {
+            None
+        },
     })
 }
 
@@ -590,6 +597,10 @@ impl ToWorker {
                 write_key(&mut w, p.climate_today);
                 write_table(&mut w, &p.table);
                 w.u8(u8::from(p.send_back));
+                w.u8(u8::from(p.ready.is_some()));
+                if let Some(file) = &p.ready {
+                    w.bytes(file);
+                }
             }
             ToWorker::Generate(g) => {
                 header(&mut w, GENERATE);
@@ -1004,6 +1015,7 @@ impl Inputs {
             climate,
             climate_today: p.climate_today.map(|k| self.grid(k)).transpose()?,
             table: p.table.clone(),
+            ready: p.ready.clone(),
         })
     }
 
@@ -1146,6 +1158,7 @@ mod tests {
                 climate_today: Some(7),
                 table: table(),
                 send_back: true,
+                ready: Some([1, 2, 3].into()),
             }),
             ToWorker::Generate(GenerateRequest {
                 id: 12,

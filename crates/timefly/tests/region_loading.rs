@@ -2453,7 +2453,11 @@ fn add_hydro_sized(app: &mut App, enabled: bool, sizes: LatticeSizes) {
         app.add_plugins(TimePlugin);
     }
     app.add_plugins(HydroPlugin)
-        .insert_resource(HydroSettings { enabled, sizes })
+        .insert_resource(HydroSettings {
+            enabled,
+            sizes,
+            ..default()
+        })
         .init_resource::<HydroSeen>()
         .add_systems(Last, record_hydro);
 }
@@ -2468,6 +2472,73 @@ fn hydro_app(root: &Path, stalls: Option<Stalls>, more: impl FnOnce(&mut App)) -
 
 fn hydro_seen(app: &App) -> &HydroSeen {
     app.world().resource::<HydroSeen>()
+}
+
+/// A game whose site ships passes.
+fn shipping_app(root: &Path, stalls: Option<Stalls>) -> App {
+    hydro_app(root, stalls, |app| {
+        app.world_mut().resource_mut::<HydroSettings>().shipped = true;
+    })
+}
+
+fn todays_pass(app: &mut App) -> EraHydrology {
+    update_until(app, "the 0 ka pass", |app| {
+        !hydro_seen(app).finished().is_empty()
+    });
+    let mut cache = app.world_mut().resource_mut::<HydroCache>();
+    (*cache.get(YearsBp(0.0)).expect("the 0 ka pass")).clone()
+}
+
+/// Ships a pass of the present at `root`, told apart from the worked out one by a name no pass
+/// gives. The worked out one, the shipped one and the shipped file's path.
+fn ship_todays_pass(root: &Path) -> (EraHydrology, EraHydrology, PathBuf) {
+    use timefly_worldgen::ready;
+
+    let worked_out = todays_pass(&mut shipping_app(&tiny_root(), None));
+    let mut shipped = worked_out.clone();
+    shipped.unplaced_lake_levels.push("shipped".to_owned());
+    let path = Path::new(&ready::folder()).join(ready::file_name(YearsBp(0.0)));
+    fs::create_dir_all(root.join(&path).parent().unwrap()).unwrap();
+    let level = ruzstd::encoding::CompressionLevel::Fastest;
+    let file = ruzstd::encoding::compress_to_vec(&shipped.to_bytes()[..], level);
+    fs::write(root.join(&path), file).unwrap();
+    (worked_out, shipped, path)
+}
+
+/// The pass shipped beside the other data is the era's; without one the pass is worked out.
+#[test]
+fn a_pass_shipped_with_the_site_is_used() {
+    let root = tiny_copy("shipped-pass");
+    let (_, shipped, _) = ship_todays_pass(&root);
+    assert!(todays_pass(&mut shipping_app(&root, None)) == shipped);
+    let _ = fs::remove_dir_all(&root);
+}
+
+/// The shipped pass is asked for as the game starts. A prefetch waits for it; a region that needs
+/// the era first gets the pass worked out.
+#[test]
+fn a_region_does_not_wait_for_a_shipped_pass_still_on_its_way() {
+    let root = tiny_copy("late-shipped-pass");
+    let (worked_out, _, path) = ship_todays_pass(&root);
+    let stalls = Stalls::default();
+    stalls.lock().unwrap().push(path.clone());
+    let mut app = shipping_app(&root, Some(stalls.clone()));
+    update_until(&mut app, "the file is asked for", |_| {
+        read_held(&stalls, &path)
+    });
+    assert!(app.world().resource::<HydroCache>().running().is_none());
+    update_until(&mut app, "the prefetch", |app| {
+        app.world().resource::<HydroCache>().running().is_some()
+    });
+    for _ in 0..50 {
+        app.update();
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    assert!(hydro_seen(&app).finished().is_empty());
+    request(&mut app, 0.0, 0.0, 0.0);
+    assert!(todays_pass(&mut app) == worked_out);
+    stalls.lock().unwrap().clear();
+    let _ = fs::remove_dir_all(&root);
 }
 
 /// Updates until `done`, failing after the timeout.
@@ -3667,6 +3738,7 @@ fn real_hydro_inputs(
         climate: Some(([read(&y.path()), read(&o.path())], w)),
         climate_today: climate.today().map(|t| read(&t.path())),
         table: climate_table(),
+        ready: None,
     }
 }
 

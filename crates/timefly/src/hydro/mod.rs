@@ -24,6 +24,9 @@
 //!   [`WEB_GEN_LARGE_BUDGET_MS`](crate::region::WEB_GEN_LARGE_BUDGET_MS) while
 //!   [`LargeGenBudget`](crate::region::LargeGenBudget) says no region is on screen
 //!   ([`job::HydroRun`]).
+//! - **Shipped passes** ([`shipped`]): the site carries every stop's pass worked out ahead
+//!   ([`timefly_worldgen::ready`]). A web run opens its era's file; it works the pass out only
+//!   where there is none, or while a region waits and the file is still on its way.
 //! - **Climate** ([`climate`]): the Beyer et al. 2020 grids up to 120 ka, the zonal rule beyond;
 //!   a missing manifest means zonal for every age. A failed grid affects passes using that file.
 //!
@@ -33,6 +36,9 @@
 pub mod climate;
 mod events;
 pub mod job;
+#[cfg(target_arch = "wasm32")]
+mod saved;
+mod shipped;
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -148,6 +154,9 @@ pub use events::{ClimateFallback, HydroPassMetrics, HydroPassNotice};
 pub struct HydroSettings {
     pub enabled: bool,
     pub sizes: LatticeSizes,
+    /// Whether a run opens the pass shipped for its stop ([`timefly_worldgen::ready`]): on the
+    /// web, whose site carries them.
+    pub shipped: bool,
 }
 
 impl Default for HydroSettings {
@@ -155,6 +164,7 @@ impl Default for HydroSettings {
         HydroSettings {
             enabled: true,
             sizes: LatticeSizes::default(),
+            shipped: cfg!(target_arch = "wasm32"),
         }
     }
 }
@@ -685,6 +695,9 @@ impl Plugin for HydroPlugin {
     fn build(&self, app: &mut App) {
         app.init_asset::<ClimateManifest>()
             .init_asset_loader::<ClimateManifestLoader>()
+            .init_asset::<shipped::ShippedPass>()
+            .init_asset_loader::<shipped::ShippedPassLoader>()
+            .init_resource::<shipped::ShippedFile>()
             .init_resource::<HydroSettings>()
             .init_resource::<HydroCache>()
             .init_resource::<ClimateIndex>()
@@ -709,8 +722,10 @@ impl Plugin for HydroPlugin {
                     climate::poll_climate_manifest,
                     prefetch_settled_era,
                     job::start_hydro_requests,
+                    shipped::fetch_shipped,
                     job::poll_replaced,
                     job::advance_hydro_job,
+                    job::open_late_file,
                     job::poll_hydro_run,
                 )
                     .chain()

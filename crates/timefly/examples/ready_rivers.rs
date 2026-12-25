@@ -1,0 +1,38 @@
+//! Works out every stop's rivers and lakes ahead, for the site to ship (`timefly_worldgen::ready`):
+//! one file per stop, in the folder this build of the game looks in.
+//!
+//! `cargo run --release -p timefly --example ready_rivers -- <asset folder> <out folder>`
+//!
+//! The asset folder holds the full bake (`data/globe`, `data/tiles`, `data/climate`). About 6 s a
+//! stop on four cores. The files are not compressed yet: the game reads `<name>.zst`, which the
+//! site's build makes with `zstd -19` (`.github/workflows/pages.yml`).
+
+#[cfg(not(target_arch = "wasm32"))]
+mod stop_passes;
+
+#[cfg(not(target_arch = "wasm32"))]
+fn main() -> stop_passes::Outcome<()> {
+    use std::path::Path;
+    use timefly_core::hydrology::EraHydrology;
+    use timefly_worldgen::ready;
+
+    let args: Vec<_> = std::env::args_os().skip(1).collect();
+    let [root, out] = &args[..] else {
+        return Err("usage: ready_rivers <asset folder> <out folder>".into());
+    };
+    let folder = Path::new(out).join(ready::folder());
+    std::fs::create_dir_all(&folder)?;
+    stop_passes::each(root.as_ref(), |era| {
+        let bytes = era.to_bytes();
+        if EraHydrology::from_bytes(&bytes)? != *era {
+            return Err(format!("{} years ago does not read back", era.age.0).into());
+        }
+        let name = ready::file_name(era.age);
+        let name = name.strip_suffix(".zst").ok_or("an unexpected name")?;
+        println!("{name}: {} bytes", bytes.len());
+        Ok(std::fs::write(folder.join(name), bytes)?)
+    })
+}
+
+#[cfg(target_arch = "wasm32")]
+fn main() {}
