@@ -92,8 +92,8 @@ test("times the costliest programs between two looks at everything", () => {
     ]);
     const steps = plan(drawn);
     assert.deepEqual(steps.map(({ name }) => name), [
-        "everything", "nothing drawn", "all in one pixel", "no plants",
-        "no plants #1", "no water #3", "everything again",
+        "everything", "nothing drawn", "all in one pixel", "no plants", "no plants #1",
+        "everything again", "no water #3", "everything again",
     ]);
     assert.equal(steps[4].leaveOut("plants #1"), true);
     assert.equal(steps[4].leaveOut("water #3"), false);
