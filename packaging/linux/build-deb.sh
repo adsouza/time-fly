@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds time-fly_<VERSION>_amd64.deb from the tree made by stage.sh:
+# Builds time-fly_<VERSION>_<ARCH>.deb from the tree made by stage.sh, on a machine of the binary's
+# own architecture (amd64 or arm64), as dpkg-shlibdeps reads the libraries installed there:
 #
 #   STAGED/lib/time-fly/*   -> /opt/time-fly/       (binary and assets together)
 #   (generated)             -> /usr/bin/time-fly    (wrapper: exec /opt/time-fly/time-fly "$@")
@@ -20,6 +21,7 @@ staged=$1 version=$2 out=$3
 command -v dpkg-deb >/dev/null || die "dpkg-deb not found"
 command -v dpkg-shlibdeps >/dev/null || die "dpkg-shlibdeps not found (apt install dpkg-dev)"
 
+arch=$(dpkg --print-architecture)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 pkg="$work/root"
@@ -40,7 +42,7 @@ chmod 0755 "$pkg/opt/time-fly/time-fly" "$pkg/usr/bin/time-fly"
 
 # dpkg-shlibdeps wants a debian/control in the current directory.
 mkdir -p "$work/src/debian"
-printf 'Source: time-fly\n\nPackage: time-fly\nArchitecture: amd64\n' >"$work/src/debian/control"
+printf 'Source: time-fly\n\nPackage: time-fly\nArchitecture: %s\n' "$arch" >"$work/src/debian/control"
 shlibs=$(cd "$work/src" && dpkg-shlibdeps -O "$pkg/opt/time-fly/time-fly" 2>"$work/shlibdeps.err") \
   || { cat "$work/shlibdeps.err" >&2; die "dpkg-shlibdeps failed"; }
 shlibs=${shlibs#shlibs:Depends=}
@@ -54,7 +56,7 @@ fi
 cat >"$pkg/DEBIAN/control" <<EOF
 Package: time-fly
 Version: $version
-Architecture: amd64
+Architecture: $arch
 Maintainer: Antonio D'souza <275832+adsouza@users.noreply.github.com>
 Installed-Size: $installed_kb
 Depends: $shlibs, libvulkan1
@@ -71,7 +73,7 @@ Description: $description
 EOF
 
 mkdir -p "$out"
-deb="$out/time-fly_${version}_amd64.deb"
+deb="$out/time-fly_${version}_${arch}.deb"
 # xz rather than the zstd default of Ubuntu's dpkg, so older Debian dpkg can install it too.
 dpkg-deb --root-owner-group -Zxz --build "$pkg" "$deb"
 echo "Depends: $shlibs, libvulkan1"
