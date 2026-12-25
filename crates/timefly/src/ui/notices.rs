@@ -1,6 +1,7 @@
 //! The navigation overlay (M3 design §6.1, §8 A7, Review Focus 2): "Descending...", the
 //! centred reconstruction line and the fallback notice. Navigation decides which show and
 //! publishes [`NavigationNotices`]; this module only draws them, so navigation imports no UI.
+//! On WebGL it also says why the globe stands still while the ground's shader is prepared.
 
 use bevy::asset::RenderAssetUsages;
 use bevy::ecs::system::SystemParam;
@@ -13,6 +14,7 @@ use crate::navigation::{
     ReconstructionMotion, line_phrases,
 };
 use crate::scene::fonts::FontRole;
+use crate::terrain::ground_tiles::GroundWarmUp;
 
 mod clock;
 mod faucet;
@@ -53,6 +55,9 @@ impl Plugin for NavNoticeUiPlugin {
         }
     }
 }
+
+/// The caption while the ground's shader holds the browser ([`GroundWarmUp`]).
+const GROUND_TEXT: &str = "Preparing the ground\u{2026}";
 
 /// The "Descending..." caption.
 #[derive(Component)]
@@ -309,7 +314,23 @@ fn show_node(node: &mut Mut<Node>, shown: bool) {
     }
 }
 
-fn present_notices(notices: Res<NavigationNotices>, mut ui: NavUi) {
+/// The caption: navigation's, or [`GROUND_TEXT`] while the ground's shader holds the browser. That
+/// is at once everywhere but on WebGL.
+fn caption(notices: &NavigationNotices, prepares_ground: bool) -> Option<&'static str> {
+    if notices.caption && !notices.resume_held {
+        Some(notices.resuming.unwrap_or(CAPTION_TEXT))
+    } else if prepares_ground && notices.age.is_none() && !notices.resume_held {
+        Some(GROUND_TEXT)
+    } else {
+        None
+    }
+}
+
+fn present_notices(
+    notices: Res<NavigationNotices>,
+    ground: Option<Res<GroundWarmUp>>,
+    mut ui: NavUi,
+) {
     // A resumed flight whose region is late: its caption moves to the centred line, over the
     // hourglass.
     let line = if notices.resume_held {
@@ -334,14 +355,16 @@ fn present_notices(notices: Res<NavigationNotices>, mut ui: NavUi) {
     for mut node in &mut ui.reconstruct {
         show_node(&mut node, notices.age.is_some() || notices.resume_held);
     }
-    let caption = notices.resuming.unwrap_or(CAPTION_TEXT);
-    for mut text in &mut ui.caption_text {
-        if text.0 != caption {
-            text.0 = caption.to_owned();
+    let caption = caption(&notices, cfg!(feature = "webgl") && ground.is_some());
+    if let Some(caption) = caption {
+        for mut text in &mut ui.caption_text {
+            if text.0 != caption {
+                text.0 = caption.to_owned();
+            }
         }
     }
     for mut node in &mut ui.caption {
-        show_node(&mut node, notices.caption && !notices.resume_held);
+        show_node(&mut node, caption.is_some());
     }
     for mut node in &mut ui.notice {
         show_node(&mut node, notices.notice);
@@ -351,6 +374,29 @@ fn present_notices(notices: Res<NavigationNotices>, mut ui: NavUi) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_grounds_line_gives_way_to_navigations() {
+        let caption = |notices: NavigationNotices| caption(&notices, true);
+        assert_eq!(caption(NavigationNotices::default()), Some(GROUND_TEXT));
+        assert_eq!(super::caption(&NavigationNotices::default(), false), None);
+        let descending = NavigationNotices {
+            caption: true,
+            ..default()
+        };
+        assert_eq!(caption(descending), Some(CAPTION_TEXT));
+        let held = NavigationNotices {
+            caption: true,
+            resume_held: true,
+            ..default()
+        };
+        assert_eq!(caption(held), None);
+        let reconstructing = NavigationNotices {
+            age: Some(timefly_core::deep_time::YearsBp(21_000.0)),
+            ..default()
+        };
+        assert_eq!(caption(reconstructing), None);
+    }
 
     #[test]
     fn the_date_wraps_as_a_phrase_and_rejoins_when_the_view_widens() {

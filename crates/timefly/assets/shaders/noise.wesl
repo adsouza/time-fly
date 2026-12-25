@@ -48,20 +48,32 @@ fn lerp(a: f32, b: f32, t: f32) -> f32 {
     return a + (b - a) * t;
 }
 
+// Four corners of a cell, those of one z: `hash3`'s mixing for each from its x and y (z shared),
+// then the dot of the corner's gradient with the offset (fx, fy, fz) from it to the point. That is
 // dot(GRADIENTS[i], f) without the table: the gradients pair two axes (x and y for 0..3, x and
 // z for 4..7, y and z for 8..11) with bit 0 negating the first and bit 1 the second. Exact, as
 // the table's components are 0 and ±1; a table indexed per pixel is copied into each thread's
 // memory on some backends (Tint's Metal output among them).
-fn gradient_dot(i: u32, f: vec3<f32>) -> f32 {
-    let first = select(f.x, f.y, i >= 8u);
-    let second = select(f.y, f.z, i >= 4u);
-    return select(first, -first, (i & 1u) != 0u) + select(second, -second, (i & 2u) != 0u);
-}
-
-// Dot of the corner's gradient with the offset from that corner to the point.
-fn corner(cell: vec3<i32>, frac: vec3<f32>, d: vec3<i32>, seed: u32) -> f32 {
-    let h = hash3(cell + d, seed);
-    return gradient_dot((h >> 16u) % 12u, frac - vec3<f32>(d));
+//
+// Four at a time because the ground's shader has this noise in it over a hundred times, and a
+// phone's driver took a quarter longer over eight corners one by one.
+fn four_corners(
+    x0: vec4<u32>, y0: vec4<u32>, z0: u32, fx: vec4<f32>, fy: vec4<f32>, fz: f32,
+) -> vec4<f32> {
+    var x = x0 + y0 * z0;
+    var y = y0 + z0 * x;
+    var z = z0 + x * y;
+    x = x ^ (x >> vec4<u32>(16u));
+    y = y ^ (y >> vec4<u32>(16u));
+    z = z ^ (z >> vec4<u32>(16u));
+    x = x + y * z;
+    y = y + z * x;
+    z = z + x * y;
+    let i = ((x ^ y ^ z) >> vec4<u32>(16u)) % 12u;
+    let first = select(fx, fy, i >= vec4<u32>(8u));
+    let second = select(fy, vec4<f32>(fz), i >= vec4<u32>(4u));
+    return select(first, -first, (i & vec4<u32>(1u)) != vec4<u32>(0u))
+        + select(second, -second, (i & vec4<u32>(2u)) != vec4<u32>(0u));
 }
 
 // Gradient noise at `frac` inside `cell`, within +-0.88 (peaks reach about 0.84), as pinned by
@@ -70,26 +82,22 @@ fn gradient_noise3(cell: vec3<i32>, frac: vec3<f32>, seed: u32) -> f32 {
     let u = fade(frac.x);
     let v = fade(frac.y);
     let w = fade(frac.z);
-    let x00 = lerp(corner(cell, frac, vec3<i32>(0, 0, 0), seed), corner(cell, frac, vec3<i32>(1, 0, 0), seed), u);
-    let x10 = lerp(corner(cell, frac, vec3<i32>(0, 1, 0), seed), corner(cell, frac, vec3<i32>(1, 1, 0), seed), u);
-    let x01 = lerp(corner(cell, frac, vec3<i32>(0, 0, 1), seed), corner(cell, frac, vec3<i32>(1, 0, 1), seed), u);
-    let x11 = lerp(corner(cell, frac, vec3<i32>(0, 1, 1), seed), corner(cell, frac, vec3<i32>(1, 1, 1), seed), u);
-    let y0 = lerp(x00, x10, v);
-    let y1 = lerp(x01, x11, v);
-    return lerp(y0, y1, w) * NOISE_SCALE;
+    // `hash3`'s first steps.
+    let xs = bitcast<vec4<u32>>(cell.x + vec4<i32>(0, 1, 0, 1)) ^ vec4<u32>(seed);
+    let ys = bitcast<vec4<u32>>(cell.y + vec4<i32>(0, 0, 1, 1)) ^ vec4<u32>(seed * 747796405u);
+    let zs = bitcast<vec2<u32>>(cell.z + vec2<i32>(0, 1)) ^ vec2<u32>(seed * 2891336453u);
+    let x = xs * 1664525u + 1013904223u;
+    let y = ys * 1664525u + 1013904223u;
+    let z = zs * 1664525u + 1013904223u;
+    let fx = frac.x - vec4<f32>(0.0, 1.0, 0.0, 1.0);
+    let fy = frac.y - vec4<f32>(0.0, 0.0, 1.0, 1.0);
+    let near = four_corners(x, y, z.x, fx, fy, frac.z);
+    let far = four_corners(x, y, z.y, fx, fy, frac.z - 1.0);
+    // Along x, then y, then z.
+    let edges = vec4<f32>(near.xz, far.xz) + (vec4<f32>(near.yw, far.yw) - vec4<f32>(near.xz, far.xz)) * u;
+    let faces = edges.xz + (edges.yw - edges.xz) * v;
+    return lerp(faces.x, faces.y, w) * NOISE_SCALE;
 }
-
-// The eight unit gradients of `gradient_noise2`: the axes and the diagonals.
-const GRADIENTS2 = array<vec2<f32>, 8>(
-    vec2<f32>(1.0, 0.0),
-    vec2<f32>(-1.0, 0.0),
-    vec2<f32>(0.0, 1.0),
-    vec2<f32>(0.0, -1.0),
-    vec2<f32>(0.70710677, 0.70710677),
-    vec2<f32>(-0.70710677, 0.70710677),
-    vec2<f32>(0.70710677, -0.70710677),
-    vec2<f32>(-0.70710677, -0.70710677),
-);
 
 const NOISE2_SCALE: f32 = 1.2;
 
@@ -110,10 +118,40 @@ fn hash2(cell: vec2<i32>, seed: u32) -> u32 {
     return x ^ y;
 }
 
-fn corner2(cell: vec2<i32>, frac: vec2<f32>, d: vec2<i32>, seed: u32) -> f32 {
-    let h = hash2(cell + d, seed);
-    let g = GRADIENTS2[(h >> 16u) % 8u];
-    return dot(g, frac - vec2<f32>(d));
+// The gradients of `gradient_noise2` at a cell's corners, (0, 0), (1, 0), (0, 1), (1, 1): their x
+// and their y. Each is one of eight unit vectors, the axes and then the diagonals. All four at
+// once, and by rule rather than from a table: drivers write a call out where it is made, so a
+// program that reads noise in many places grows by this each time.
+struct Corners2 {
+    x: vec4<f32>,
+    y: vec4<f32>,
+}
+
+fn corners2(cell: vec2<i32>, seed: u32) -> Corners2 {
+    // `hash2`.
+    var x = bitcast<vec4<u32>>(cell.x + vec4<i32>(0, 1, 0, 1)) ^ vec4<u32>(seed);
+    var y = bitcast<vec4<u32>>(cell.y + vec4<i32>(0, 0, 1, 1)) ^ vec4<u32>(seed * 747796405u);
+    x = x * 1664525u + 1013904223u;
+    y = y * 1664525u + 1013904223u;
+    x = x + y * 1664525u;
+    y = y + x * 1664525u;
+    x = x ^ (x >> vec4<u32>(16u));
+    y = y ^ (y >> vec4<u32>(16u));
+    x = x + y * 1664525u;
+    y = y + x * 1664525u;
+    x = x ^ (x >> vec4<u32>(16u));
+    y = y ^ (y >> vec4<u32>(16u));
+    let i = ((x ^ y) >> vec4<u32>(16u)) & vec4<u32>(7u);
+    let diagonal = i >= vec4<u32>(4u);
+    let odd = (i & vec4<u32>(1u)) != vec4<u32>(0u);
+    let second = (i & vec4<u32>(2u)) != vec4<u32>(0u);
+    let along_x = select(select(vec4<f32>(1.0), vec4<f32>(0.0), second), vec4<f32>(0.70710677), diagonal);
+    let along_y = select(select(vec4<f32>(0.0), vec4<f32>(1.0), second), vec4<f32>(0.70710677), diagonal);
+    var out: Corners2;
+    out.x = select(along_x, -along_x, odd);
+    // Not one `select` of the other two's masks: WebGL 2 has none between bools.
+    out.y = select(select(along_y, -along_y, odd), select(along_y, -along_y, second), diagonal);
+    return out;
 }
 
 // 2D gradient noise (`gradient_noise2`): four corners, within +-0.88, zero on the lattice; the
@@ -121,9 +159,10 @@ fn corner2(cell: vec2<i32>, frac: vec2<f32>, d: vec2<i32>, seed: u32) -> f32 {
 fn gradient_noise2(cell: vec2<i32>, frac: vec2<f32>, seed: u32) -> f32 {
     let u = fade(frac.x);
     let v = fade(frac.y);
-    let x0 = lerp(corner2(cell, frac, vec2<i32>(0, 0), seed), corner2(cell, frac, vec2<i32>(1, 0), seed), u);
-    let x1 = lerp(corner2(cell, frac, vec2<i32>(0, 1), seed), corner2(cell, frac, vec2<i32>(1, 1), seed), u);
-    return lerp(x0, x1, v) * NOISE2_SCALE;
+    let g = corners2(cell, seed);
+    let d = g.x * (frac.x - vec4<f32>(0.0, 1.0, 0.0, 1.0)) + g.y * (frac.y - vec4<f32>(0.0, 0.0, 1.0, 1.0));
+    let edges = d.xz + (d.yw - d.xz) * u;
+    return lerp(edges.x, edges.y, v) * NOISE2_SCALE;
 }
 
 // `gradient_noise2` and its gradient with respect to `frac`: (value, d/dfrac.x, d/dfrac.y), in
@@ -133,10 +172,11 @@ fn gradient_noise2(cell: vec2<i32>, frac: vec2<f32>, seed: u32) -> f32 {
 // differences. Shading only (the relief's normal, M4 Task 5): no Rust twin, checked against
 // finite differences of the Rust `gradient_noise2` in tests/region_gpu.rs.
 fn gradient_noise2_grad(cell: vec2<i32>, frac: vec2<f32>, seed: u32) -> vec3<f32> {
-    let g00 = GRADIENTS2[(hash2(cell, seed) >> 16u) % 8u];
-    let g10 = GRADIENTS2[(hash2(cell + vec2<i32>(1, 0), seed) >> 16u) % 8u];
-    let g01 = GRADIENTS2[(hash2(cell + vec2<i32>(0, 1), seed) >> 16u) % 8u];
-    let g11 = GRADIENTS2[(hash2(cell + vec2<i32>(1, 1), seed) >> 16u) % 8u];
+    let g = corners2(cell, seed);
+    let g00 = vec2<f32>(g.x.x, g.y.x);
+    let g10 = vec2<f32>(g.x.y, g.y.y);
+    let g01 = vec2<f32>(g.x.z, g.y.z);
+    let g11 = vec2<f32>(g.x.w, g.y.w);
     let a = dot(g00, frac);
     let b = dot(g10, frac - vec2<f32>(1.0, 0.0));
     let c = dot(g01, frac - vec2<f32>(0.0, 1.0));

@@ -973,19 +973,20 @@ fn the_bank_beside_a_river_is_painted_wet_along_its_ribbon() {
     for line in [
         "@group(constants::MATERIAL_BIND_GROUP) @binding(113) var inner_water: texture_2d<u32>;",
         "const WET_BANK_REACH_M = vec2<f32>(1.5, 6.0);",
-        "if inner <= 0.0 || textureDimensions(inner_water).x != u32(params.inner.z) {",
-        "let water = field_water(inner_water, params.inner, xz);",
+        "if inner > 0.0 && textureDimensions(inner_water).x == u32(params.inner.z) {",
+        "out.water = field_water(inner_water, params.inner, xz);",
         "let ribbon = w.z - abs(w.w);",
         // A stream's bank is as much narrower as the stream (2026-12-16, the Morocco render).
         "let share = clamp(w.z / WET_BANK_FULL_HALF_WIDTH_M, WET_BANK_MIN_SHARE, 1.0);",
         "let reach = mix(WET_BANK_REACH_M * share, CANAL_BANK_REACH_M, canal_share);",
         "let bank = 1.0 - smoothstep(reach.x, reach.y, -ribbon);",
-        "let wet_bank = wet_bank_at(params, xz)",
+        "let wet_bank = wet_bank_at(river)",
         "* (1.0 - smoothstep(WET_BANK_SLOPE.x, WET_BANK_SLOPE.y, slope)) * (1.0 - painted.snow);",
         "albedo *= 1.0 - WET_BANK_DARKEN * wet_bank;",
         "roughness = mix(roughness, WET_BANK_ROUGHNESS, wet_bank);",
         // The ground's own height, not a vertex's with the river floors' lowering.
-        "let height = blended_height(inner_height, apron_height, params, xz);",
+        "let heights = ground_heights(params, xz);",
+        "let height = heights.height;",
     ] {
         assert!(src.contains(line), "terrain.wesl lacks {line:?}");
     }

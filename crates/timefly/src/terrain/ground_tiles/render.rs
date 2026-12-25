@@ -105,10 +105,10 @@ fn extract(
 }
 
 #[derive(Resource)]
-struct DrawingPipeline {
+pub(super) struct DrawingPipeline {
     jobs: BindGroupLayoutDescriptor,
-    paint: BindGroupLayoutDescriptor,
-    id: CachedRenderPipelineId,
+    pub paint: BindGroupLayoutDescriptor,
+    pub id: CachedRenderPipelineId,
 }
 
 /// `terrain.wesl`'s bind group for the paint: the drawing pass has no view or mesh of its own.
@@ -158,7 +158,7 @@ fn init_pipeline(mut commands: Commands, cache: Res<PipelineCache>, device: Res<
 }
 
 /// The GPU's assets the paint's bind group is made from.
-type PaintParam = <GroundPaint as AsBindGroup>::Param;
+pub(super) type PaintParam = <GroundPaint as AsBindGroup>::Param;
 
 /// Plans this frame's tiles once they can be drawn: a planned tile counts as saved.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -251,8 +251,21 @@ fn plan(
         height as f32,
         reach as f32,
     ];
+    let jobs = bind_jobs(&device, &cache, &pipeline, globals, lens, &drawing.jobs);
+    drawing.bind_groups = Some([jobs, paint.bind_group]);
+}
+
+/// The bind group of `jobs`, seen through `lens` (`terrain.wesl`'s `Jobs`).
+pub(super) fn bind_jobs(
+    device: &RenderDevice,
+    cache: &PipelineCache,
+    pipeline: &DrawingPipeline,
+    globals: BindingResource,
+    lens: [f32; 4],
+    jobs: &[Job],
+) -> BindGroup {
     let mut contents: Vec<u8> = bytemuck::cast_slice(&lens).to_vec();
-    contents.extend_from_slice(bytemuck::cast_slice(&drawing.jobs));
+    contents.extend_from_slice(bytemuck::cast_slice(jobs));
     // A uniform is always whole.
     contents.resize(size_of_val(&lens) + MOST_JOBS * size_of::<Job>(), 0);
     let jobs = device.create_buffer_with_data(&BufferInitDescriptor {
@@ -260,12 +273,11 @@ fn plan(
         contents: &contents,
         usage: BufferUsages::UNIFORM,
     });
-    let jobs = device.create_bind_group(
+    device.create_bind_group(
         "ground tile jobs",
         &cache.get_bind_group_layout(&pipeline.jobs),
         &BindGroupEntries::with_indices(((11, globals), (90, jobs.as_entire_binding()))),
-    );
-    drawing.bind_groups = Some([jobs, paint.bind_group]);
+    )
 }
 
 /// Writes the table's `bytes` over the pages' last layer, four to a texel (`ground.wesl`'s
