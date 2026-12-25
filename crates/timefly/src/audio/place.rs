@@ -15,7 +15,7 @@ use std::time::Duration;
 
 use super::cues::{Cue, Voice};
 use super::mix;
-use super::{Ambience, Effects};
+use super::{Effects, PlacedLoops};
 use crate::render_origin::RenderOrigin;
 use crate::scene::PlantView;
 use crate::scene::RegionCamera;
@@ -203,7 +203,7 @@ pub(super) fn run_loops(
     bank: Res<CueBank>,
     mut instances: ResMut<Assets<AudioInstance>>,
     mut loops: ResMut<Loops>,
-    ambience: Res<AudioChannel<Ambience>>,
+    channel: Res<AudioChannel<PlacedLoops>>,
 ) {
     let heard = listener(view, camera).map_or_else(Vec::new, |ear| {
         choose_loops(
@@ -255,7 +255,7 @@ pub(super) fn run_loops(
         };
         let length_s = data.sound.duration().as_secs_f64();
         let start = (f64::from(entity.index_u32() % 97) / 97.0) * length_s;
-        let handle = ambience
+        let handle = channel
             .play(file.clone())
             .looped()
             .start_from(start)

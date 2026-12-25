@@ -63,8 +63,11 @@ impl Default for Settings {
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(default)]
 pub struct SoundLevel {
-    /// 0 (silent) to 10 (full).
+    /// The sound effects' level, 0 (silent) to 10 (full).
     pub volume: u8,
+    /// The level of the ambient beds and the music; as loud as the effects without one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ambient_volume: Option<u8>,
     pub muted: bool,
     /// Whether the ambient beds and the music play (`N` in play); the other sounds play either way.
     pub ambient: bool,
@@ -77,6 +80,7 @@ impl Default for SoundLevel {
     fn default() -> Self {
         SoundLevel {
             volume: 7,
+            ambient_volume: None,
             muted: false,
             ambient: true,
             other: serde_json::Map::new(),

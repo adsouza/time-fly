@@ -27,6 +27,7 @@ pub mod position;
 pub mod share_link;
 pub mod slider;
 mod sound_level;
+mod sound_panel;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod splash;
 pub mod status;
@@ -151,6 +152,7 @@ impl Plugin for GameUiPlugins {
         .add_plugins(tilt_button::TiltButtonPlugin {
             button: crate::device_tilt::offered(),
         })
+        .add_plugins(sound_panel::SoundPanelPlugin)
         .init_resource::<PointerOverUi>()
         .add_systems(PreUpdate, track_pointer_over_ui);
     }

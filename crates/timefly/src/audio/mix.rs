@@ -9,8 +9,10 @@ pub const VOLUME_STEPS: u8 = 10;
 /// remembered between launches.
 #[derive(bevy::prelude::Resource, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SoundSettings {
-    /// 0 to [`VOLUME_STEPS`].
+    /// The sound effects' level, 0 to [`VOLUME_STEPS`].
     pub volume: u8,
+    /// The level of the ambient beds and the music, on the same steps.
+    pub ambient_volume: u8,
     pub muted: bool,
     /// Whether the ambient beds (wind, water, the land's life, towns: `super::beds`) and the
     /// music (`super::music`) play. The other sounds play either way.
@@ -21,10 +23,20 @@ impl Default for SoundSettings {
     fn default() -> Self {
         Self {
             volume: 7,
+            ambient_volume: 7,
             muted: false,
             ambient: true,
         }
     }
+}
+
+/// The two halves of the game's sound that have a level each (owner, 2026-12-24).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SoundKind {
+    /// The ambient beds and the music: what `N` turns off.
+    Ambient,
+    /// Every other sound.
+    Effects,
 }
 
 /// A key's change to the settings.
@@ -32,9 +44,9 @@ impl Default for SoundSettings {
 pub enum SoundKey {
     /// `M`: mute, or unmute.
     ToggleMute,
-    /// `=`: one step louder (and unmuted).
+    /// `=`: one step louder, both kinds (and unmuted).
     Louder,
-    /// `-`: one step quieter.
+    /// `-`: one step quieter, both kinds.
     Quieter,
     /// `N` (for noise): the ambient beds and the music off, or on again.
     ToggleAmbient,
@@ -51,40 +63,87 @@ impl SoundSettings {
             },
             SoundKey::Louder => Self {
                 volume: (self.volume + 1).min(VOLUME_STEPS),
+                ambient_volume: (self.ambient_volume + 1).min(VOLUME_STEPS),
                 muted: false,
                 ..self
             },
             SoundKey::Quieter => Self {
                 volume: self.volume.saturating_sub(1),
+                ambient_volume: self.ambient_volume.saturating_sub(1),
                 ..self
             },
             SoundKey::ToggleAmbient => Self {
                 ambient: !self.ambient,
+                // Turned on, it is heard.
+                ambient_volume: if self.ambient {
+                    self.ambient_volume
+                } else {
+                    self.ambient_volume.max(1)
+                },
                 ..self
             },
         }
     }
 
-    /// The gain every channel plays at (dB). The steps follow a square law, which sounds
-    /// roughly even from step to step; silence is Kira's floor.
-    pub fn gain_db(self) -> f32 {
-        if self.muted || self.volume == 0 {
+    /// How loud `kind` is as the player hears it: 0 while it is muted or off.
+    pub fn level(self, kind: SoundKind) -> u8 {
+        match kind {
+            _ if self.muted => 0,
+            SoundKind::Effects => self.volume,
+            SoundKind::Ambient if self.ambient => self.ambient_volume,
+            SoundKind::Ambient => 0,
+        }
+    }
+
+    /// The settings with `kind` heard at `level` and the other as it was heard: while muted, not
+    /// at all.
+    pub fn with_level(self, kind: SoundKind, level: u8) -> Self {
+        let level = level.min(VOLUME_STEPS);
+        let mut next = self;
+        if self.muted {
+            next.muted = false;
+            next.volume = 0;
+            next.ambient = false;
+        }
+        match kind {
+            SoundKind::Effects => next.volume = level,
+            SoundKind::Ambient => {
+                next.ambient = level > 0;
+                next.ambient_volume = level;
+            }
+        }
+        next
+    }
+
+    /// The gain `kind` plays at (dB). The steps follow a square law, which sounds roughly even
+    /// from step to step; silence is Kira's floor. The beds and the music fade out by
+    /// themselves when they are turned off, so their gain is the level they had.
+    pub fn gain_db(self, kind: SoundKind) -> f32 {
+        let level = match kind {
+            SoundKind::Effects => self.volume,
+            SoundKind::Ambient => self.ambient_volume,
+        };
+        if self.muted || level == 0 {
             return SILENCE_DB;
         }
-        amplitude_db((f32::from(self.volume) / f32::from(VOLUME_STEPS)).powi(2))
+        amplitude_db((f32::from(level) / f32::from(VOLUME_STEPS)).powi(2))
     }
 
-    /// Whether anything at all is heard at this level.
-    pub fn audible(self) -> bool {
-        self.volume > 0 && !self.muted
-    }
-
-    /// What the HUD shows for a moment after a key: "Sound 70%" or "Sound off".
+    /// What the HUD shows for a moment after a key: "Sound 70%", or "Sound off", or each level
+    /// where they differ.
     pub fn label(self) -> String {
-        if self.muted || self.volume == 0 {
+        let percent = |level: u8| u32::from(level) * 10;
+        let (effects, ambient) = (self.volume, self.ambient_volume);
+        if self.muted || effects.max(self.level(SoundKind::Ambient)) == 0 {
             "Sound off".into()
+        } else if effects == ambient || !self.ambient {
+            format!("Sound {}%", percent(effects))
         } else {
-            format!("Sound {}%", u32::from(self.volume) * 10)
+            format!(
+                "Sound effects {}%, ambient sound {}%",
+                percent(effects),
+                percent(ambient)
+            )
         }
     }
 
@@ -104,6 +163,7 @@ impl SoundSettings {
             Some(b)
                 if b.ambient != self.ambient
                     && b.volume == self.volume
+                    && b.ambient_volume == self.ambient_volume
                     && b.muted == self.muted =>
             {
                 self.ambient_label().into()
@@ -118,6 +178,10 @@ impl From<crate::settings::SoundLevel> for SoundSettings {
     fn from(level: crate::settings::SoundLevel) -> Self {
         Self {
             volume: level.volume.min(VOLUME_STEPS),
+            ambient_volume: level
+                .ambient_volume
+                .unwrap_or(level.volume)
+                .min(VOLUME_STEPS),
             muted: level.muted,
             ambient: level.ambient,
         }
@@ -128,6 +192,7 @@ impl From<SoundSettings> for crate::settings::SoundLevel {
     fn from(s: SoundSettings) -> Self {
         Self {
             volume: s.volume,
+            ambient_volume: Some(s.ambient_volume),
             muted: s.muted,
             ambient: s.ambient,
             ..Self::default()
@@ -193,16 +258,18 @@ mod tests {
         );
         assert_eq!(s.after(SoundKey::Louder).volume, 8);
         assert_eq!(s.after(SoundKey::Quieter).volume, 6);
+        assert_eq!(s.after(SoundKey::Louder).ambient_volume, 8);
+        assert_eq!(s.after(SoundKey::Quieter).ambient_volume, 6);
         let full = SoundSettings {
             volume: VOLUME_STEPS,
-            muted: false,
-            ambient: true,
+            ambient_volume: VOLUME_STEPS,
+            ..s
         };
         assert_eq!(full.after(SoundKey::Louder), full);
         let none = SoundSettings {
             volume: 0,
-            muted: false,
-            ambient: true,
+            ambient_volume: 0,
+            ..s
         };
         assert_eq!(none.after(SoundKey::Quieter), none);
         // Louder unmutes; quieter keeps the mute.
@@ -241,23 +308,53 @@ mod tests {
     fn gain_rises_with_each_step_and_mute_is_silent() {
         let at = |volume| SoundSettings {
             volume,
+            ambient_volume: volume,
             muted: false,
             ambient: true,
         };
-        assert_eq!(at(0).gain_db(), SILENCE_DB);
-        assert_eq!(at(10).gain_db(), 0.0);
-        for v in 1..=VOLUME_STEPS {
-            assert!(at(v).gain_db() > at(v - 1).gain_db());
+        for kind in [SoundKind::Ambient, SoundKind::Effects] {
+            assert_eq!(at(0).gain_db(kind), SILENCE_DB);
+            assert_eq!(at(10).gain_db(kind), 0.0);
+            for v in 1..=VOLUME_STEPS {
+                assert!(at(v).gain_db(kind) > at(v - 1).gain_db(kind));
+            }
+            let muted = SoundSettings {
+                muted: true,
+                ..at(10)
+            };
+            assert_eq!(muted.gain_db(kind), SILENCE_DB);
+            assert_eq!(muted.level(kind), 0);
+            assert_eq!(muted.label(), "Sound off");
         }
-        let muted = SoundSettings {
-            volume: 10,
-            muted: true,
-            ambient: true,
-        };
-        assert_eq!(muted.gain_db(), SILENCE_DB);
-        assert_eq!(muted.label(), "Sound off");
-        assert!(at(1).audible() && !at(0).audible() && !muted.audible());
         assert_eq!(at(7).label(), "Sound 70%");
+        assert_eq!(at(0).label(), "Sound off");
+    }
+
+    /// Owner, 2026-12-24: "a pair of volume sliders for ambient sound & sound effects".
+    #[test]
+    fn each_kind_has_a_level_of_its_own() {
+        use SoundKind::{Ambient, Effects};
+        let s = SoundSettings::default();
+        let soft = s.with_level(Ambient, 2);
+        assert_eq!((soft.level(Ambient), soft.level(Effects)), (2, 7));
+        assert!(soft.gain_db(Ambient) < soft.gain_db(Effects));
+        assert_eq!(soft.label(), "Sound effects 70%, ambient sound 20%");
+        let still = s.with_level(Effects, 0);
+        assert_eq!((still.level(Ambient), still.level(Effects)), (7, 0));
+        assert_eq!(still.label(), "Sound effects 0%, ambient sound 70%");
+        // At nothing the beds and the music are off, as `N` has them, and any level has them on.
+        let quiet = s.with_level(Ambient, 0);
+        assert!(!quiet.ambient && quiet.level(Ambient) == 0);
+        assert!(quiet.with_level(Ambient, 1).ambient);
+        // Muted, both are at nothing, and the one that is not moved stays there.
+        let muted = s.after(SoundKey::ToggleMute);
+        for (moved, other) in [(Ambient, Effects), (Effects, Ambient)] {
+            let next = muted.with_level(moved, 5);
+            assert_eq!((next.level(moved), next.level(other)), (5, 0));
+        }
+        assert_eq!(s.with_level(Effects, 99).volume, VOLUME_STEPS);
+        // `N` after the slider was at nothing is heard.
+        assert!(quiet.after(SoundKey::ToggleAmbient).level(Ambient) > 0);
     }
 
     #[test]
@@ -265,10 +362,15 @@ mod tests {
         use crate::settings::SoundLevel;
         let s = SoundSettings {
             volume: 3,
+            ambient_volume: 5,
             muted: true,
             ambient: true,
         };
         assert_eq!(SoundSettings::from(SoundLevel::from(s)), s);
+        // A file from before the two levels has one for both.
+        let older: SoundLevel = serde_json::from_str(r#"{"volume": 4}"#).unwrap();
+        let older = SoundSettings::from(older);
+        assert_eq!((older.volume, older.ambient_volume), (4, 4));
         assert_eq!(
             SoundSettings::from(SoundLevel::default()),
             SoundSettings::default()
@@ -280,7 +382,7 @@ mod tests {
             ..SoundLevel::default()
         };
         let loud = SoundSettings::from(loud);
-        assert_eq!(loud.volume, VOLUME_STEPS);
+        assert_eq!((loud.volume, loud.ambient_volume), (10, 10));
         assert!(!loud.ambient);
     }
 

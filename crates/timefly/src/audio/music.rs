@@ -43,7 +43,7 @@ use timefly_score::{ages, clouds};
 
 use super::age_music::Watch;
 use super::cloud_music::{self, Interlude};
-use super::mix::SoundSettings;
+use super::mix::{SoundKind, SoundSettings};
 use super::retry::SoundRetries;
 use crate::application::view::GlobeRenderStatus;
 use crate::navigation::{Navigation, ResumeDescent};
@@ -460,7 +460,7 @@ pub(super) fn load(
     server: Res<AssetServer>,
     mut orchestra: ResMut<Orchestra>,
 ) {
-    if !settings.ambient || !settings.audible() || orchestra.rate() == 0 {
+    if settings.level(SoundKind::Ambient) == 0 || orchestra.rate() == 0 {
         return;
     }
     let up = globe.is_some_and(|g| matches!(*g, GlobeRenderStatus::Interactive { .. }));
@@ -538,7 +538,7 @@ pub(super) fn take_places(mut orchestra: ResMut<Orchestra>) {
 /// player wants none, or the fly has left the open air over the globe. On the way down to a saved
 /// place it plays on until that place's piece starts.
 fn done_waiting(orchestra: &Orchestra, settings: &SoundSettings, globe_up: bool) -> bool {
-    let to_play = settings.ambient && settings.audible();
+    let to_play = settings.level(SoundKind::Ambient) > 0;
     let waiting =
         orchestra.piece_due || (orchestra.open_air && orchestra.heard == SILENCE) || !globe_up;
     !to_play || !waiting

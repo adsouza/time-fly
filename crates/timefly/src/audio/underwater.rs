@@ -21,6 +21,10 @@ use crate::application::dive::DiveState;
 #[derive(Resource)]
 pub struct InWater;
 
+/// The hush under the water, one of the ambient beds.
+#[derive(Resource)]
+pub struct Hushed;
+
 /// The highest pitch (Hz) that comes through from the air just below the surface...
 const MUFFLED_SHALLOW_HZ: f64 = 750.0;
 /// ...and from [`MAX_DEPTH_M`].
@@ -50,13 +54,13 @@ pub(super) fn open_air() -> FilterBuilder {
 /// The muffling of the channels heard through the surface.
 #[derive(Resource)]
 pub(super) struct Muffles {
-    filters: [FilterHandle; 3],
+    filters: [FilterHandle; 4],
     /// The pitch they let through now; `None` in the air.
     at_hz: Option<f64>,
 }
 
 impl Muffles {
-    pub(super) fn new(filters: [FilterHandle; 3]) -> Muffles {
+    pub(super) fn new(filters: [FilterHandle; 4]) -> Muffles {
         Muffles {
             filters,
             at_hz: None,
@@ -109,7 +113,7 @@ pub(super) struct Hush {
 pub(super) fn hush(
     dive: Option<Res<DiveState>>,
     settings: Res<SoundSettings>,
-    channel: Res<AudioChannel<InWater>>,
+    channel: Res<AudioChannel<Hushed>>,
     mut sources: ResMut<Assets<AudioSource>>,
     mut instances: ResMut<Assets<AudioInstance>>,
     mut hush: Local<Hush>,

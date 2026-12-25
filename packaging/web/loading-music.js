@@ -32,10 +32,10 @@ export function musicLevel(settings, query) {
     } catch {
         // The game starts from the defaults too.
     }
-    const { volume = 7, muted = false, ambient = true } = sound;
+    const { volume = 7, ambient_volume: level = volume, muted = false, ambient = true } = sound;
     const asked = { on: true, off: false }[new URLSearchParams(query).get("ambient")];
     if (muted || !(asked ?? ambient)) return 0;
-    return (Math.min(10, Math.max(0, volume)) / 10) ** 2;
+    return (Math.min(10, Math.max(0, level)) / 10) ** 2;
 }
 
 // Offers the music with `hint`, an element that is shown while a gesture is needed. Returns

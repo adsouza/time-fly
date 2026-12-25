@@ -46,7 +46,7 @@ Then start Time Fly from Spotlight or Finder like any other app. To update, quit
 - `B` shows or hides historical political borders on the globe. Borders start hidden.
 - `Backspace` climbs out of a region back to the globe. On the way to a saved or shared place, or to your own location, `Backspace` or `Esc` calls the flight off.
 - `?` shows or hides a small heading-up map of the land and water for about 1,000 km around you (the region you are flying over and three more on every side), below the compass.
-- `M` mutes or unmutes all sound, and `-` / `=` turn the volume down and up.
+- `M` mutes or unmutes all sound, and `-` / `=` turn the volume down and up, of the ambient sound and the sound effects alike.
 - `N` (for noise) turns the ambient sound of wind, water, wildlife and towns, and the music over the globe, in the clouds and on the web page's loading screen, off or on; the other sounds keep playing.
 - `T` shows or hides a tally of what you have seen: the animals, vehicles in motion, natural phenomena and landmarks, with how many of each there are left to find. Something counts once you are close enough to recognise it. For landmarks it also says which ones you went inside, and in how many different years you have visited. When it is wider than the window, the arrows below it (or `←` and `→`) slide it one column at a time.
 - `C` switches between these controls and the [Minecraft-style ones](#minecraft-style-controls), and back. The dragonfly stops, and the game remembers your choice.
@@ -80,7 +80,7 @@ The game keeps a few settings in a small JSON file that you can edit:
 - Windows: `%APPDATA%\Time Fly\settings.json`
 - Linux: `~/.config/time-fly/settings.json` (or under `$XDG_CONFIG_HOME`)
 
-The first launch writes it with the defaults. Set `"controls"` to `"minecraft"` to always fly with the Minecraft-style controls, or `"classic"` for the usual ones; `C` in the game changes it for you. A launch flag such as `--controls=classic` overrides the file for that launch. Under `"sound"`, `"volume"` (0 to 10) and `"muted"` hold the level that `M`, `-` and `=` set, and `"ambient": false` keeps the ambient sound off, as `N` does; `--ambient=off` or `--ambient=on` (on the web, `?ambient=off`) overrides it for one launch. In the browser the settings are kept in the page's local storage instead, and adding `?controls=minecraft` (or `?controls=classic`) to the address is remembered for later visits.
+The first launch writes it with the defaults. Set `"controls"` to `"minecraft"` to always fly with the Minecraft-style controls, or `"classic"` for the usual ones; `C` in the game changes it for you. A launch flag such as `--controls=classic` overrides the file for that launch. Under `"sound"`, `"volume"` (0 to 10) is how loud the sound effects are and `"ambient_volume"` how loud the ambient sound is, `"muted"` is what `M` sets, and `"ambient": false` keeps the ambient sound off, as `N` does; `--ambient=off` or `--ambient=on` (on the web, `?ambient=off`) overrides it for one launch. In the browser the settings are kept in the page's local storage instead, and adding `?controls=minecraft` (or `?controls=classic`) to the address is remembered for later visits.
 
 ## Touchscreen controls
 
@@ -92,6 +92,7 @@ The first launch writes it with the defaults. Set `"controls"` to `"minecraft"` 
 - A button fades when there is nowhere further to go that way, and both do on the way to a double-tapped spot.
 - On the way up or down you can still turn and fly in any direction. Tap `Stop` to stay at the height you are at. Hold a button down instead to go only for as long as you hold it.
 - In the web game, hold the phone sideways and tap `Enable tilt to steer`, at the top center, to steer by tipping it. Tip it left or right to turn that way, faster the further you tip it, and forward or back to look further down or up. However you hold the phone when you tap is level. Tap `Disable tilt to steer` to stop, and tap again to start from a new level. Turned upright, the phone steers nothing.
+- Tap the loudspeaker at the top center for two upright volume sliders, one for the ambient sound (wind, water, wildlife, towns and the music) and one for the sound effects. Tap it again, or anywhere else, to put them away.
 - Double-tap the globe or terrain within the current region to fly to that spot fast and come down there, to about 50 m above the ground. Double-click to fly there at the height you are at. A touch, click or key press on the way takes over.
 
 ## Desktop data and desktop packages

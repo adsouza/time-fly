@@ -959,12 +959,14 @@ reloads once the player closes that notice: wgpu would draw on into nothing.
 ### Sound
 
 `audio` plays the game's sounds through Kira (`bevy_kira_audio`; Bevy's own audio feature
-stays off) on three channels, effects, ambience and music, each on a track whose volume control is the
-player's volume, so a sound keeps its own level beneath it. `M` mutes, `-` and `=` step the
-volume, `N` turns the ambient beds and the music off and on (the placed loops and
-effects play on), and all of it is remembered as `"sound"` in the player's settings file (`settings`); `--ambient=on|off`
-overrides `N`'s setting for one launch. Short struck sounds are synthesised in code (`audio::synth`);
-recorded sounds are Ogg Vorbis files in `assets/sounds/`, loaded when needed and listed with
+stays off) on channels each on a track whose volume control is one of the player's two volumes, so
+a sound keeps its own level beneath it: the ambient volume for the beds, the hush under water and
+the music, the effects' for the struck sounds, the placed loops and the strokes under water. `M`
+mutes, `-` and `=` step both volumes, the touchscreens' sliders (`ui::sound_panel`) set each, `N`
+turns the ambient beds and the music off and on (the placed loops and effects play on), and all of
+it is remembered as `"sound"` in the player's settings file (`settings`); `--ambient=on|off`
+overrides `N`'s setting for one launch. Short struck sounds are synthesised in code
+(`audio::synth`); recorded sounds are Ogg Vorbis files in `assets/sounds/`, loaded when needed and listed with
 source and licence in `data/sounds/manifest.json`, which a test holds to the files and the
 credits. Benches, headless tools and capture tours never open the audio device
 (`audio::plays_sound`). On the web `web_startup.js` resumes the audio context at the first

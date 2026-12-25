@@ -10,6 +10,7 @@ test("follows the game's own sound settings", () => {
     assert.equal(musicLevel("null", ""), usual);
     assert.equal(at({ volume: 10 }), 1);
     assert.equal(at({ volume: 0 }), 0);
+    assert.equal(at({ volume: 3, ambient_volume: 10 }), 1);
     assert.equal(at({ muted: true }, "?ambient=on"), 0);
     assert.equal(at({ ambient: false }), 0);
     assert.equal(at({ ambient: false }, "?ambient=on"), usual);
