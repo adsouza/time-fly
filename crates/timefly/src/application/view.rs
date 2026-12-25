@@ -253,7 +253,7 @@ pub struct GlobeCameraSync;
 
 /// The region camera's vertical field of view.
 pub const REGION_FOV_DEG: f32 = 60.0;
-/// Near plane (m). Depth is reversed-Z with an infinite far plane, so 1 m costs little.
+/// Near plane (m), but high up, where WebGL's depth needs it farther out (`region_near_m`).
 pub const REGION_NEAR_M: f32 = 1.0;
 
 /// A window position (logical pixels) in a view whose logical size differs from the window's:

@@ -34,9 +34,9 @@
 //! ([`chase::ChaseArm`], ruling R11-1) pulls the eye in toward the fly when a trunk or boulder stands
 //! on the line between them (and eases it back out), and the result is lifted again to
 //! [`CHASE_CLEARANCE_M`], so the camera never enters a hill or looks at the fly through bark.
-//! The near plane follows the eye's distance to the fly ([`region_near_m`]). While the fly's
-//! landing spot ([`LandingSpot`], found after the step) would sit low in the view, the eye drops
-//! lower relative to the fly (still a little above it) and then pulls further back
+//! The near plane follows the eye's distance to the fly and its height ([`region_near_m`]).
+//! While the fly's landing spot ([`LandingSpot`], found after the step) would sit low in the view,
+//! the eye drops lower relative to the fly (still a little above it) and then pulls further back
 //! ([`timefly_core::flight::landing::landing_rig`], eased over [`LANDING_RIG_EASE_S`]), leaving
 //! the view's pitch alone, so the spot's ring stays in sight above the HUD (owner's requests,
 //! 2026-12-08). Under a roof the view tilts on up to [`INDOOR_MAX_PITCH_DEG`], the eye swinging

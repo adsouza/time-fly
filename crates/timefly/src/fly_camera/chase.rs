@@ -3,7 +3,7 @@
 use super::swim::{SWIM_CHASE_M, keep_eye_in_water, water_chase_pose};
 use super::*;
 use crate::application::dive::Waters;
-use crate::application::view::{Canals, IceFloes};
+use crate::application::view::{Canals, IceFloes, REGION_NEAR_M};
 use timefly_core::flight::chase::{CHASE_SINK_OVER_DEG, region_chase_elevation_deg};
 use timefly_core::flight::dive::SWIM_MPS;
 use timefly_core::flight::landing::{LANDING_MIN_ELEVATION_DEG, LandingRig, landing_rig};
@@ -33,12 +33,23 @@ pub const CHASE_ARM_RADIUS_M: f64 = 0.05;
 /// strafing past a row of trunks does not pump the camera in and out.
 pub const CHASE_ARM_EASE_S: f64 = 0.5;
 
-/// The region camera's near plane (m) for an eye `eye_to_fly_m` from the fly: 5% of that,
-/// between 2 cm and [`REGION_NEAR_M`](crate::application::view::REGION_NEAR_M).
-pub fn region_near_m(eye_to_fly_m: f64) -> f32 {
-    (0.05 * eye_to_fly_m as f32).clamp(NEAR_LEAST_M, crate::application::view::REGION_NEAR_M)
+/// The region camera's near plane (m) for an eye `eye_to_fly_m` from the fly and `eye_agl_m` over
+/// the ground: 5% of the first, from 2 cm up to [`REGION_NEAR_M`], or up to [`NEAR_PER_AGL`] of the
+/// second where that is more.
+///
+/// High up it has to be that far. OpenGL's clip space runs from -1 to 1, so there (WebGL 2) the
+/// far end of a reversed depth is rounded in steps of about 3e-8: from 14 km up, a near plane of
+/// 1 m told depths there apart by no less than 6 m, and by tens of metres farther off. The
+/// ground's triangles showed through the rivers in patches that came and went as the camera
+/// turned (Tony's Amazon shot, 2026-12-25).
+pub fn region_near_m(eye_to_fly_m: f64, eye_agl_m: f64) -> f32 {
+    let most = REGION_NEAR_M.max((NEAR_PER_AGL * eye_agl_m) as f32);
+    (0.05 * eye_to_fly_m as f32).clamp(NEAR_LEAST_M, most)
 }
 
+/// How much of the eye's height over the ground the near plane may be: so little that it cuts
+/// into no cliff or tower beside the eye.
+const NEAR_PER_AGL: f64 = 0.01;
 /// The least the near plane is (m): its corners then lie nearer the eye than the arm's
 /// [`CHASE_ARM_RADIUS_M`], so an eye against a wall sees the wall whole.
 const NEAR_LEAST_M: f32 = 0.02;
@@ -46,16 +57,23 @@ const NEAR_LEAST_M: f32 = 0.02;
 /// screen 21:9 at the region's field of view.
 const NEAR_CORNER: f32 = 1.8;
 
-/// [`region_near_m`] for an eye at `eye`, or [`NEAR_LEAST_M`] where that would cut into one of
-/// `obstacles`: from metres behind the fly, an eye beside a wall looked through it.
-pub(super) fn clear_near_m(eye: DVec3, eye_to_fly_m: f64, obstacles: &[Obstacle]) -> f32 {
-    let near_m = region_near_m(eye_to_fly_m);
-    let reach = f64::from(near_m * NEAR_CORNER);
-    if obstacles.iter().any(|o| o.holds(eye, reach)) {
-        NEAR_LEAST_M
-    } else {
-        near_m
-    }
+/// [`region_near_m`] for an eye at `eye`, or less where that would cut into one of `obstacles`:
+/// at most [`REGION_NEAR_M`], or [`NEAR_LEAST_M`] if that still would. From metres behind the fly,
+/// an eye beside a wall looked through it.
+pub(super) fn clear_near_m(
+    eye: DVec3,
+    eye_to_fly_m: f64,
+    eye_agl_m: f64,
+    obstacles: &[Obstacle],
+) -> f32 {
+    let near_m = region_near_m(eye_to_fly_m, eye_agl_m);
+    [near_m, near_m.min(REGION_NEAR_M)]
+        .into_iter()
+        .find(|near_m| {
+            let reach = f64::from(near_m * NEAR_CORNER);
+            !obstacles.iter().any(|o| o.holds(eye, reach))
+        })
+        .unwrap_or(NEAR_LEAST_M)
 }
 
 /// The chase camera's spring arm (ruling R11-1): how much of the fly→eye line the camera may
@@ -394,6 +412,8 @@ impl FlyChase {
 /// The camera's pose this frame and what the fly's drawn motion is measured against.
 struct Followed {
     shown: ChasePose,
+    /// The eye's height over the ground (m), 0 under water.
+    eye_agl_m: f64,
     /// The fly's height over what is under it (m), for its drawn size.
     agl: f64,
     /// The speed (m/s) the climb controls moved it at last frame.
@@ -455,6 +475,7 @@ impl FlyChase {
                 target,
                 up: DVec3::Y,
             },
+            eye_agl_m: eye.y - ground(eye.x, eye.z),
             agl,
             // Against the speed the climb keys flew at from last frame's height.
             climb_mps: fly_speed(self.last.map_or(agl, |last| {
@@ -484,6 +505,7 @@ impl FlyChase {
         };
         Followed {
             shown: keep_eye_in_water(fly_m, pose, waters),
+            eye_agl_m: 0.0,
             agl: 0.0,
             climb_mps: SWIM_MPS as f32,
         }
@@ -548,6 +570,7 @@ pub(crate) fn apply_fly(
     }
     let Followed {
         shown,
+        eye_agl_m,
         agl,
         climb_mps,
     } = if under.is_some() {
@@ -559,9 +582,10 @@ pub(crate) fn apply_fly(
         });
         chase.follow_fly(&fly, &ground, landing.as_deref(), obstacles, dt)
     };
-    // The near plane follows the eye's distance to the fly, and keeps out of what is beside the
-    // eye (reverse-Z makes a small one cheap).
-    let near_m = clear_near_m(shown.eye, (shown.eye - fly_m).length(), obstacles);
+    // The near plane follows the eye's distance to the fly and its height, and keeps out of what is
+    // beside the eye.
+    let eye_to_fly_m = (shown.eye - fly_m).length();
+    let near_m = clear_near_m(shown.eye, eye_to_fly_m, eye_agl_m, obstacles);
     if let Some(mut projection) = projection
         && let Projection::Perspective(p) = projection.as_ref()
         && (p.near != near_m || p.near_clip_plane.w != -near_m)
