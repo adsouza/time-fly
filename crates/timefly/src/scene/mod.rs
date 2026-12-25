@@ -18,6 +18,7 @@ pub mod obstacles;
 pub(crate) mod peck;
 mod plant_ranges;
 mod plant_view;
+mod steady_depth;
 pub(crate) mod stream;
 pub(crate) mod tail;
 mod towns;
@@ -30,6 +31,7 @@ pub(crate) use message_focus::MessageFocus;
 pub use model_lod::*;
 pub use plant_ranges::*;
 pub use plant_view::*;
+pub use steady_depth::SteadyDepthPlugin;
 pub use towns::*;
 
 use bevy::asset::{RenderAssetUsages, uuid_handle};
