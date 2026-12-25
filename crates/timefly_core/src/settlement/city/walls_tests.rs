@@ -1423,3 +1423,29 @@ fn kaifeng_and_hue_stand_inside_their_walls() {
         assert!(walled > built * 0.9, "{name}: {walled} of {built} ha");
     }
 }
+
+/// The Yangtze flows 2.6 km south of Jingzhou's wall. The town filled the fields between them
+/// and left the ends of its walled ground empty (1900 picture, 2026-12-25).
+#[test]
+fn a_river_beyond_the_fields_closes_no_town() {
+    let (city, people) = standing_city("Jingzhou", 1900);
+    let grid = flat_grid(city.lat_deg, city.lon_deg, 1900);
+    let fp = footprint_of(&grid, city, people, YearsBp::of_year(1900));
+    let walls = traced_circuit_for(city, YearCe(1900.0));
+    let reach = walls
+        .iter()
+        .map(|&w| traced_reach_m(city, w))
+        .fold(0.0, f64::max);
+    let side = fp.side();
+    let enclosed = |river_m: f64| {
+        let river: Vec<bool> = (0..side * side)
+            .map(|k| fp.cell_centre(k % side, k / side).1 > river_m)
+            .collect();
+        traced_interior(&walls, &fp.frame, fp.cell_m, fp.half, reach, &river)
+            .expect("a closed circuit")
+            .iter()
+            .filter(|inside| **inside)
+            .count()
+    };
+    assert_eq!(enclosed(2_600.0), enclosed(f64::MAX));
+}

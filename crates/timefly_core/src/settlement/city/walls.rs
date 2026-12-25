@@ -488,12 +488,44 @@ pub(super) fn traced_reach_m(city: &RecordedCity, wall: usize) -> f64 {
     dx.hypot(dy)
 }
 
+/// Water this near (m) a traced wall is a shore the wall stops at.
+const WALLED_SHORE_M: f64 = 300.0;
+
+/// The waters of `water` (by cell, `side` a row) that come within `near` cells of a wall
+/// (`mask`), each whole. A river farther off closes no town: with the Yangtze 2.6 km south of
+/// Jingzhou counted as its south side, the town filled the fields between them (1900 picture,
+/// 2026-12-25).
+fn walled_shores(mask: &[bool], water: &[bool], side: usize, near: usize) -> Vec<bool> {
+    let around = |k: usize, reach: usize| {
+        let (i, j) = (k % side, k / side);
+        let rows = j.saturating_sub(reach)..=(j + reach).min(side - 1);
+        rows.flat_map(move |j| {
+            (i.saturating_sub(reach)..=(i + reach).min(side - 1)).map(move |i| j * side + i)
+        })
+    };
+    let mut shores = vec![false; water.len()];
+    let mut open: Vec<usize> = Vec::new();
+    let mut reach = |k: usize, open: &mut Vec<usize>| {
+        if water[k] && !shores[k] {
+            shores[k] = true;
+            open.push(k);
+        }
+    };
+    for (k, _) in mask.iter().enumerate().filter(|(_, wall)| **wall) {
+        around(k, near).for_each(|m| reach(m, &mut open));
+    }
+    while let Some(k) = open.pop() {
+        around(k, 1).for_each(|m| reach(m, &mut open));
+    }
+    shores
+}
+
 /// The cells of a footprint grid (`cell_m`, `half`, in `frame`) that traced walls `walls`
 /// enclose together: of the cells the walls themselves cross, those whose middle is not
 /// [`outside`], so a town leaves no fringe of houses beyond its wall; of the rest, a cell is
 /// enclosed when at least
 /// [`ENCLOSE_SHARE`] of [`ENCLOSE_RAYS`] rays from it meet a wall, or the drawn water
-/// (`water`, by cell) a walled shore stops at, within `reach_m`. Water cells are never
+/// (`water`, by cell) a walled shore stops at ([`walled_shores`]), within `reach_m`. Water cells are never
 /// enclosed. `None` if they enclose fewer cells than they cover (a stretch of wall, not a
 /// circuit).
 pub(super) fn traced_interior(
@@ -541,6 +573,12 @@ pub(super) fn traced_interior(
     if band == 0 {
         return None;
     }
+    let shores = walled_shores(
+        &mask,
+        water,
+        side,
+        (WALLED_SHORE_M / cell_m).ceil() as usize,
+    );
     let need = (ENCLOSE_RAYS as f64 * ENCLOSE_SHARE).ceil() as usize;
     let dirs: Vec<(f64, f64)> = enclosing_rays().map(DVec2::into).collect();
     let step = cell_m / 2.0;
@@ -560,7 +598,7 @@ pub(super) fn traced_interior(
     let shore = |p: DVec2, dir: DVec2| {
         (1..=steps).any(|s| {
             let q = p + dir * (s as f64 * step);
-            cell(q.x, q.y).is_some_and(|m| water[m])
+            cell(q.x, q.y).is_some_and(|m| shores[m])
         })
     };
     let mut inside: Vec<bool> = mask
@@ -587,7 +625,7 @@ pub(super) fn traced_interior(
                 }
                 let hit = (1..=steps).any(|s| {
                     let d = s as f64 * step;
-                    cell(x + dx * d, z + dz * d).is_some_and(|m| mask[m] || water[m])
+                    cell(x + dx * d, z + dz * d).is_some_and(|m| mask[m] || shores[m])
                 });
                 hits += usize::from(hit);
             }
