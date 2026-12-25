@@ -242,7 +242,7 @@ jobs:
       - name: Assemble the site with the production globe, tiles and climate
         run: |
           echo "baked climate from cache: ${{ steps.climate-cache.outputs.cache-hit == 'true' }}"
-          cp packaging/web/index.html packaging/web/region-worker.js packaging/web/loading-music.js packaging/web/loading-music.mp3 .github/social-preview.jpg _site/
+          cp packaging/web/index.html packaging/web/frame-cost.js packaging/web/region-worker.js packaging/web/loading-music.js packaging/web/loading-music.mp3 .github/social-preview.jpg _site/
           # Tag every engine file with this build, so no cache pairs one deploy's loader with
           # another's wasm (index.html, region-worker.js, and the loaders' snippet imports).
           build="${GITHUB_SHA::12}"
