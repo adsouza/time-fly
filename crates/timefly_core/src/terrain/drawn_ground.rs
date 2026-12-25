@@ -131,10 +131,13 @@ pub fn drawn_ground_m(
     let (i, j) = (i as u32, j as u32);
     let at =
         |di: u32, dj: u32| vertex_ground_m(grid, settings, [(i + di) * step, (j + dj) * step], lod);
-    let (a, b, c, d) = (at(0, 0), at(1, 0), at(0, 1), at(1, 1));
+    // The corner across the diagonal is no part of the triangle, so it is not read.
+    let (a, d) = (at(0, 0), at(1, 1));
     if fu >= fv {
+        let b = at(1, 0);
         a + fu * (b - a) + fv * (d - b)
     } else {
+        let c = at(0, 1);
         a + fv * (c - a) + fu * (d - c)
     }
 }

@@ -220,7 +220,9 @@ fn sample_water(grid: &RegionGrid, x_m: f64, z_m: f64, ground: f32) -> WaterSamp
         let (t, fu, fv) = field_taps(f, x_m, z_m);
         field_water(&t, fu, fv, f.spacing_m())
     };
-    let (i, a) = (read(&grid.inner), read(&grid.apron));
+    let i = read(&grid.inner);
+    // Where the apron has no weight it is not read.
+    let a = if s > 0.0 { read(&grid.apron) } else { i };
     let mix = |k: usize| i[k] + (a[k] - i[k]) * s;
     let level_m = mix(0);
     WaterSample {
@@ -241,6 +243,28 @@ pub fn river_taps_near(grid: &RegionGrid, x_m: f64, z_m: f64) -> bool {
         .into_iter()
         .any(|f| taps(f, x_m, z_m).0.iter().any(|&i| f.is_river(i)))
 }
+
+/// Whether the water at local `(x, z)` lies more than `below_m` under the drawn ground, told from
+/// the four texels round it alone: a cheap test before reading the water itself. `false` says
+/// nothing.
+///
+/// It holds where none of the four is a river texel and each has its own water lower than that
+/// (`level − h`): [`blended_water`] then mixes levels and heights with the same weights, so its
+/// thickness lies between theirs. [`DRY_ROUNDING_M`] covers the mixing's rounding. The band
+/// where the apron blends in and the ground features' reach are left to the full reading.
+pub fn plainly_dry(grid: &RegionGrid, x_m: f64, z_m: f64, below_m: f32) -> bool {
+    let inner = &grid.inner;
+    let (levels, heights) = (inner.water_level_m(), inner.elevation_m());
+    let dry =
+        |&i: &usize| levels[i] - heights[i] < -(below_m + DRY_ROUNDING_M) && !inner.is_river(i);
+    blend_weight(grid, x_m, z_m) <= 0.0
+        && taps(inner, x_m, z_m).0.iter().all(dry)
+        && !grid.ground_features().iter().any(|f| f.near(x_m, z_m, 1.0))
+}
+
+/// More than the mixing of [`plainly_dry`]'s four texels can round (m): an f32 height on Earth
+/// is within half a millimetre.
+const DRY_ROUNDING_M: f32 = 0.05;
 
 /// Within a gorge's water ([`GroundFeature::gorge_water_at`](crate::region::ground_feature::GroundFeature::gorge_water_at)): its level over the drawn ground,
 /// in place of the fields' water, which the texels drew over the land before the gorge was
