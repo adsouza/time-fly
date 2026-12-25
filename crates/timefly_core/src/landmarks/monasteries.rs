@@ -227,8 +227,8 @@ fn entry(h: &House, at: [f64; 2]) -> Entry {
 /// Whether a named landmark stands on an abbey's ground, or on the next plot to it.
 fn covered(e: &Entry, named: &table::Table) -> bool {
     named.entries.iter().any(|n| {
-        let near = super::stadiums::distance_m(e.anchor, n.anchor);
-        near < e.reach_m() + n.reach_m() + LANDMARK_CLEARANCE_M
+        let near = e.reach_m() + n.reach_m() + LANDMARK_CLEARANCE_M;
+        super::stadiums::closer_than(e.anchor, n.anchor, near)
     })
 }
 

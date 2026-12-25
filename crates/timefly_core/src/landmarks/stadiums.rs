@@ -310,10 +310,18 @@ pub fn covered_by(e: &Entry, named: &table::Table) -> bool {
         if n.id == "brasilia" && e.id == "stadium-estadio-nacional-de-brasilia" {
             return false;
         }
-        let d = distance_m(e.anchor, n.anchor);
-        d < reach(e) + reach(n) + LANDMARK_CLEARANCE_M
+        let near = reach(e) + reach(n) + LANDMARK_CLEARANCE_M;
+        closer_than(e.anchor, n.anchor, near)
             && (n.stages.first().is_none_or(|s| s.model() != "world_site") || shares_site(e, n))
     })
+}
+
+/// Whether two `[lat, lon]` points are less than `near_m` apart. Most pairs of a world-wide table
+/// are told apart by their latitudes, which spares the great circle.
+pub(super) fn closer_than(a: [f64; 2], b: [f64; 2], near_m: f64) -> bool {
+    let north_m = (a[0] - b[0]).abs().to_radians() * crate::geo::EARTH_RADIUS_KM * 1_000.0;
+    // A metre covers the rounding.
+    north_m < near_m + 1.0 && distance_m(a, b) < near_m
 }
 
 /// The great-circle distance (m) between two `[lat, lon]` points.

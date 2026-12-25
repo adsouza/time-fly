@@ -243,3 +243,27 @@ fn city_sites_respect_adjacent_venues_and_demolition_dates() {
     site.anchor[1] += c * 180. / (111_195. * stadium.anchor[0].to_radians().cos());
     assert!(!shares_site(&stadium, &site));
 }
+
+#[test]
+fn latitude_only_spares_the_distance_of_places_that_are_apart() {
+    let places: Vec<_> = table::shipped().entries.iter().map(|e| e.anchor).collect();
+    let near = [0.0, 0.004, 0.02].map(|d| [51.5 + d, -0.1 - d]);
+    let across = [
+        [-17.0, 179.99],
+        [-17.0, -179.99],
+        [89.99, 0.0],
+        [89.99, 180.0],
+    ];
+    for a in near.iter().chain(&across).chain(&places[..40]) {
+        for b in near.iter().chain(&across).chain(&places) {
+            let apart = distance_m(*a, *b);
+            for reach in [500.0, 3_000.0, apart - 0.01, apart + 0.01] {
+                assert_eq!(
+                    closer_than(*a, *b, reach),
+                    apart < reach,
+                    "{a:?} {b:?} {reach}"
+                );
+            }
+        }
+    }
+}

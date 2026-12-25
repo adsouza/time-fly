@@ -42,13 +42,16 @@
 
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
+use std::ops::Range;
 use std::sync::Arc;
+
+use futures_lite::future::block_on;
 
 use crate::deep_time::{YearCe, YearsBp};
 use crate::geo::{RenderDir, geo_to_render, latlon_to_geo, render_to_geo};
 use crate::region::frame::{FrameBasis, RegionFrame};
 use crate::region::grid::{
-    LANDUSE_BUILT, LANDUSE_CLEARING, LANDUSE_CROPLAND, LANDUSE_PASTURE, LANDUSE_UNKNOWN,
+    Field, LANDUSE_BUILT, LANDUSE_CLEARING, LANDUSE_CROPLAND, LANDUSE_PASTURE, LANDUSE_UNKNOWN,
     RegionGrid, decode_landuse_share, encode_landuse_share,
 };
 use crate::settlement::params::city_fabric_min_people;
@@ -56,7 +59,8 @@ use crate::settlement::recorded::{RecordedCity, cities_near};
 use crate::settlement::sites::seed_unit_at;
 use crate::settlement::styles::style_at;
 use crate::settlement::{Style, Tier};
-use crate::terrain::{blended_height_m, blended_surface_m};
+use crate::terrain::{blended_height_m, water_stands_over};
+use crate::work::Checkpoint;
 
 /// A footprint cell's side (m): a hectare.
 pub const CELL_M: f64 = 100.0;
@@ -291,7 +295,7 @@ impl Probe<'_> {
     }
 
     fn wet_at(&self, rx: f64, rz: f64) -> bool {
-        blended_surface_m(self.grid, rx, rz) > blended_height_m(self.grid, rx, rz) + WET_M
+        water_stands_over(self.grid, rx, rz, WET_M)
     }
 
     /// Whether water fills the `cell_m` cell round city-frame `(x, z)`: its centre is wet, and
@@ -649,6 +653,15 @@ fn rectangle(
 
 /// Footprints of occupied towns and recorded cities whose ground reaches the inner square.
 pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootprint> {
+    block_on(footprints_sliced(grid, cities, &mut ()))
+}
+
+/// The same, stopping at `checkpoint` between the cities of a present-day region.
+async fn footprints_sliced(
+    grid: &RegionGrid,
+    cities: &[RecordedCity],
+    checkpoint: &mut impl Checkpoint,
+) -> Vec<CityFootprint> {
     let spec = &grid.spec;
     let age: YearsBp = spec.snapshot;
     let region = spec.frame().basis();
@@ -657,15 +670,17 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
     let modern = super::ghsl::epoch_for(age.date());
     let atlas = crate::settlement::atlas::surveys(age.date());
     let mut existing: Vec<_> = if let Some(epoch) = modern {
-        epoch
-            .cities
-            .iter()
-            .filter(|city| reaches(grid, city.at, city.cell_m, city.half, reach, false))
-            .filter_map(|city| {
-                let city = city.unpack();
-                mapped_footprint(grid, &city, reach, None).map(|fp| with_people(fp, &city, epoch))
-            })
-            .collect()
+        let mut standing = Vec::new();
+        for city in &epoch.cities {
+            if !reaches(grid, city.at, city.cell_m, city.half, reach, false) {
+                continue;
+            }
+            let city = city.unpack();
+            let fp = mapped_footprint(grid, &city, reach, None);
+            standing.extend(fp.map(|fp| with_people(fp, &city, epoch)));
+            checkpoint.checkpoint().await;
+        }
+        standing
     } else {
         let centre = render_to_geo(RenderDir(region.center));
         let mut near = cities_near(cities, centre, reach, age, 1.0);
@@ -1247,6 +1262,14 @@ fn keep(key: RegionKey, fps: Arc<Vec<CityFootprint>>) {
 /// found once per region and thread. A footprint reads the drawn ground, not the land use, so
 /// before and after [`paint_landuse`] alike give the same.
 pub fn region_footprints(grid: &RegionGrid) -> Arc<Vec<CityFootprint>> {
+    block_on(region_footprints_sliced(grid, &mut ()))
+}
+
+/// The same, stopping at `checkpoint` on the way.
+async fn region_footprints_sliced(
+    grid: &RegionGrid,
+    checkpoint: &mut impl Checkpoint,
+) -> Arc<Vec<CityFootprint>> {
     let key = region_key(grid);
     let found = KEPT.with(|kept| {
         kept.borrow()
@@ -1257,10 +1280,8 @@ pub fn region_footprints(grid: &RegionGrid) -> Arc<Vec<CityFootprint>> {
     if let Some(fps) = found {
         return fps;
     }
-    let fps = Arc::new(footprints(
-        grid,
-        crate::settlement::recorded::shipped_cities(),
-    ));
+    let cities = crate::settlement::recorded::shipped_cities();
+    let fps = Arc::new(footprints_sliced(grid, cities, checkpoint).await);
     keep(key, fps.clone());
     fps
 }
@@ -1375,52 +1396,83 @@ pub fn enclosed_within(
     near: &[f64],
     wet: impl Fn(u32, u32) -> bool,
 ) -> Vec<bool> {
-    let n = res as i32;
-    let at = |c: i32, r: i32| (r * n + c) as usize;
-    let built = |c: i32, r: i32| covered[at(c, r)] >= ENCLOSED_BUILT_SHARE;
-    let steps = (reach_m / texel_m).ceil().max(1.0) as i32;
-    // Only texels with `near`'s built ground within the reach can be enclosed: a box sum says
-    // which.
-    let mut sum = vec![0u32; ((n + 1) * (n + 1)) as usize];
-    for r in 0..n {
-        for c in 0..n {
-            let k = ((r + 1) * (n + 1) + c + 1) as usize;
-            sum[k] = u32::from(near[at(c, r)] >= ENCLOSED_BUILT_SHARE)
-                + sum[k - 1]
-                + sum[k - (n + 1) as usize]
-                - sum[k - (n + 2) as usize];
+    let mut search = EnclosedSearch::new(res, texel_m, reach_m, covered, near);
+    search.rows(0..res, &wet);
+    search.enclosed
+}
+
+/// [`enclosed_within`], some rows at a time.
+struct EnclosedSearch<'a> {
+    res: i32,
+    /// The rays' length, in texels.
+    steps: i32,
+    covered: &'a [f64],
+    /// How many of the texels above and left of each corner are `near`'s built ground.
+    near_sum: Vec<u32>,
+    /// Rays from neighbouring texels cross repeatedly. The drawn water is sampled only on the
+    /// first visit to an unbuilt texel, and only where a ray actually reaches it.
+    water: Vec<Option<bool>>,
+    enclosed: Vec<bool>,
+}
+
+impl<'a> EnclosedSearch<'a> {
+    fn new(res: u32, texel_m: f64, reach_m: f64, covered: &'a [f64], near: &[f64]) -> Self {
+        let n = res as usize;
+        let mut near_sum = vec![0u32; (n + 1) * (n + 1)];
+        for r in 0..n {
+            for c in 0..n {
+                let k = (r + 1) * (n + 1) + c + 1;
+                near_sum[k] = u32::from(near[r * n + c] >= ENCLOSED_BUILT_SHARE)
+                    + near_sum[k - 1]
+                    + near_sum[k - (n + 1)]
+                    - near_sum[k - (n + 2)];
+            }
+        }
+        Self {
+            res: res as i32,
+            steps: (reach_m / texel_m).ceil().max(1.0) as i32,
+            covered,
+            near_sum,
+            water: vec![None; n * n],
+            enclosed: vec![false; n * n],
         }
     }
-    let near_built = |c: i32, r: i32| {
+
+    /// Only texels with `near`'s built ground within the reach can be enclosed: the box sum says
+    /// which.
+    fn near_built(&self, c: i32, r: i32) -> bool {
+        let (n, steps) = (self.res, self.steps);
         let (c0, r0) = ((c - steps).max(0), (r - steps).max(0));
         let (c1, r1) = ((c + steps + 1).min(n), (r + steps + 1).min(n));
-        let s = |c: i32, r: i32| sum[(r * (n + 1) + c) as usize];
+        let s = |c: i32, r: i32| self.near_sum[(r * (n + 1) + c) as usize];
         s(c1, r1) + s(c0, r0) - s(c0, r1) - s(c1, r0) > 0
-    };
-    let mut out = vec![false; (res * res) as usize];
-    // Rays from neighbouring texels cross repeatedly. Sample the drawn water only on
-    // the first visit to an unbuilt texel, and only where a ray actually reaches it.
-    let mut water = vec![None; out.len()];
-    for r in 0..n {
-        for c in 0..n {
-            if covered[at(c, r)] >= ENCLOSED_BUILT_SHARE || !near_built(c, r) {
-                continue;
-            }
-            out[at(c, r)] = rays_enclose(steps, |dc, dr, s| {
-                let (cc, rr) = (c + dc * s, r + dr * s);
-                if !(0..n).contains(&cc) || !(0..n).contains(&rr) {
-                    Ray::Edge
-                } else if built(cc, rr) {
-                    Ray::Built
-                } else if *water[at(cc, rr)].get_or_insert_with(|| wet(cc as u32, rr as u32)) {
-                    Ray::Water
-                } else {
-                    Ray::Open
+    }
+
+    fn rows(&mut self, rows: Range<u32>, wet: &impl Fn(u32, u32) -> bool) {
+        let (n, covered) = (self.res, self.covered);
+        let at = |c: i32, r: i32| (r * n + c) as usize;
+        for r in rows.start as i32..rows.end as i32 {
+            for c in 0..n {
+                if covered[at(c, r)] >= ENCLOSED_BUILT_SHARE || !self.near_built(c, r) {
+                    continue;
                 }
-            });
+                self.enclosed[at(c, r)] = rays_enclose(self.steps, |dc, dr, s| {
+                    let (cc, rr) = (c + dc * s, r + dr * s);
+                    if !(0..n).contains(&cc) || !(0..n).contains(&rr) {
+                        return Ray::Edge;
+                    }
+                    let k = at(cc, rr);
+                    if covered[k] >= ENCLOSED_BUILT_SHARE {
+                        Ray::Built
+                    } else if *self.water[k].get_or_insert_with(|| wet(cc as u32, rr as u32)) {
+                        Ray::Water
+                    } else {
+                        Ray::Open
+                    }
+                });
+            }
         }
     }
-    out
 }
 
 /// Whether a present-day city encloses the place at `dir` ([`enclosed_farms`]'s rays, cast from
@@ -1464,7 +1516,7 @@ fn encloses_within(grid: &RegionGrid, fps: &[CityFootprint], dir: RenderDir, rea
         });
         if built {
             Ray::Built
-        } else if blended_surface_m(grid, px, pz) > blended_height_m(grid, px, pz) + WET_M {
+        } else if water_stands_over(grid, px, pz, WET_M) {
             Ray::Water
         } else {
             Ray::Open
@@ -1485,23 +1537,76 @@ fn homesteads(fp: &CityFootprint, age: YearsBp) -> bool {
 
 /// Writes the footprints into the inner field's land use (module docs).
 pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
-    let region = grid.spec.frame().basis();
-    let res = grid.inner.res();
-    let size_m = grid.inner.size_m;
-    let last = f64::from(res - 1);
-    let texel_m = size_m / last;
-    let mut covered = vec![0.0f64; (res * res) as usize];
-    // A homestead city's ground: cleared of woods, but no roofscape ([`homesteads`]).
-    let mut cleared = vec![0.0f64; (res * res) as usize];
-    // The built share the paint draws: the covered share times each city's roof fill.
-    let mut roofed = vec![0.0f64; (res * res) as usize];
-    // The metros' share alone, which the wider reach casts its rays from.
-    let mut metro = if footprints.iter().any(CityFootprint::is_metro) {
-        vec![0.0f64; (res * res) as usize]
-    } else {
-        Vec::new()
-    };
+    block_on(paint_landuse_sliced(grid, footprints, &mut ()));
+}
+
+/// The same, stopping at `checkpoint` on the way.
+async fn paint_landuse_sliced(
+    grid: &mut RegionGrid,
+    footprints: &[CityFootprint],
+    checkpoint: &mut impl Checkpoint,
+) {
+    let mut shares = CityShares::new(grid, footprints);
     for fp in footprints {
+        shares.add(fp, grid);
+        checkpoint.checkpoint().await;
+    }
+    // A present-day city's parks and open ground keep no farmland ([`enclosed_farms`]). Not a
+    // garden suburb's in the 1975 and 1990 epochs: those layers miss much of a leafy suburb even
+    // at their lower cut-offs (`tools/bakers/bake_ghsl_cities.py`), so its gaps are mostly unseen houses,
+    // not parks. Taken for parks, they lost HYDE's built share and grew woods up to the cells'
+    // straight edges through Sandy Springs in 1991, lawn beyond.
+    let modern = super::ghsl::epoch_for(grid.spec.snapshot.date())
+        .is_some_and(|epoch| epoch.year > 1990 || !garden_suburb_region(grid));
+    let mut enclosed = Vec::new();
+    if modern && footprints.iter().any(|fp| fp.built().next().is_some()) {
+        enclosed = shares
+            .enclosed(grid, ENCLOSED_REACH_M, &shares.covered, checkpoint)
+            .await;
+        if !shares.metro.is_empty() {
+            let wide = shares
+                .enclosed(grid, METRO_ENCLOSED_REACH_M, &shares.metro, checkpoint)
+                .await;
+            for (e, w) in enclosed.iter_mut().zip(wide) {
+                *e |= w;
+            }
+        }
+    }
+    shares.write(&enclosed, &mut grid.inner);
+}
+
+/// Rows of [`EnclosedSearch`] between two checkpoints.
+const ENCLOSED_ROWS: u32 = 8;
+
+/// What the footprints cover of each of the inner field's texels.
+struct CityShares {
+    covered: Vec<f64>,
+    /// A homestead city's ground: cleared of woods, but no roofscape ([`homesteads`]).
+    cleared: Vec<f64>,
+    /// The built share the paint draws: the covered share times each city's roof fill.
+    roofed: Vec<f64>,
+    /// The metros' share alone, which the wider reach casts its rays from; empty without a metro.
+    metro: Vec<f64>,
+}
+
+impl CityShares {
+    fn new(grid: &RegionGrid, footprints: &[CityFootprint]) -> Self {
+        let none = || vec![0.0f64; (grid.inner.res() * grid.inner.res()) as usize];
+        let metro = footprints.iter().any(CityFootprint::is_metro);
+        Self {
+            covered: none(),
+            cleared: none(),
+            roofed: none(),
+            metro: if metro { none() } else { Vec::new() },
+        }
+    }
+
+    fn add(&mut self, fp: &CityFootprint, grid: &RegionGrid) {
+        let region = grid.spec.frame().basis();
+        let res = grid.inner.res();
+        let size_m = grid.inner.size_m;
+        let last = f64::from(res - 1);
+        let texel_m = size_m / last;
         let side = fp.side();
         let homestead = homesteads(fp, grid.spec.snapshot);
         let fill = fp.roof_fill();
@@ -1536,97 +1641,112 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
                     if w > 0.0 {
                         let k = (r as u32 * res + c as u32) as usize;
                         if homestead {
-                            cleared[k] += w;
+                            self.cleared[k] += w;
                             continue;
                         }
-                        covered[k] += w;
-                        roofed[k] += w * fill;
+                        self.covered[k] += w;
+                        self.roofed[k] += w * fill;
                         if fp.is_metro() {
-                            metro[k] += w;
+                            self.metro[k] += w;
                         }
                     }
                 }
             }
         }
     }
-    // A present-day city's parks and open ground keep no farmland ([`enclosed_farms`]). Not a
-    // garden suburb's in the 1975 and 1990 epochs: those layers miss much of a leafy suburb even
-    // at their lower cut-offs (`tools/bakers/bake_ghsl_cities.py`), so its gaps are mostly unseen houses,
-    // not parks. Taken for parks, they lost HYDE's built share and grew woods up to the cells'
-    // straight edges through Sandy Springs in 1991, lawn beyond.
-    let modern = super::ghsl::epoch_for(grid.spec.snapshot.date())
-        .is_some_and(|epoch| epoch.year > 1990 || !garden_suburb_region(grid));
-    let enclosed = if modern && footprints.iter().any(|fp| fp.built().next().is_some()) {
+
+    /// [`enclosed_within`] of the drawn water, stopping at `checkpoint` on the way.
+    async fn enclosed(
+        &self,
+        grid: &RegionGrid,
+        reach_m: f64,
+        near: &[f64],
+        checkpoint: &mut impl Checkpoint,
+    ) -> Vec<bool> {
+        let (res, size_m) = (grid.inner.res(), grid.inner.size_m);
+        let last = f64::from(res - 1);
         let local = |k: u32| (f64::from(k) / last - 0.5) * size_m;
-        let wet = |c: u32, r: u32| {
-            let (x, z) = (local(c), local(r));
-            blended_surface_m(grid, x, z) > blended_height_m(grid, x, z) + WET_M
-        };
-        let mut enclosed = enclosed_farms(res, texel_m, &covered, wet);
-        if !metro.is_empty() {
-            let wide = enclosed_within(res, texel_m, METRO_ENCLOSED_REACH_M, &covered, &metro, wet);
-            for (e, w) in enclosed.iter_mut().zip(wide) {
-                *e |= w;
+        let wet = |c: u32, r: u32| water_stands_over(grid, local(c), local(r), WET_M);
+        let mut search = EnclosedSearch::new(res, size_m / last, reach_m, &self.covered, near);
+        for first in (0..res).step_by(ENCLOSED_ROWS as usize) {
+            search.rows(first..(first + ENCLOSED_ROWS).min(res), &wet);
+            checkpoint.checkpoint().await;
+        }
+        search.enclosed
+    }
+
+    /// Writes the shares into `field`'s land use, without farmland on `enclosed` texels.
+    fn write(&self, enclosed: &[bool], field: &mut Field) {
+        for (texel, &n) in field.landuse_mut().iter_mut().zip(&self.cleared) {
+            if n > 0.0 {
+                let share = n.min(1.0) as f32;
+                let was = decode_landuse_share(texel[LANDUSE_CLEARING]).unwrap_or(0.0);
+                texel[LANDUSE_CLEARING] = encode_landuse_share(Some(was.max(share)));
             }
         }
-        enclosed
-    } else {
-        Vec::new()
-    };
-    let field = &mut grid.inner;
-    for (texel, &n) in field.landuse_mut().iter_mut().zip(&cleared) {
-        if n > 0.0 {
+        for (k, (texel, &n)) in field
+            .landuse_mut()
+            .iter_mut()
+            .zip(&self.covered)
+            .enumerate()
+        {
+            let roof = self.roofed[k].min(1.0) as f32;
+            if enclosed.get(k).copied().unwrap_or(false) {
+                // GHSL's ground, not HYDE's: its 15′ built share is a whole metro's mean (0.47 over
+                // Montreal at Present), so a park drew as roofs and grew no trees (Mount Royal).
+                let share = encode_landuse_share(Some(n.min(1.0) as f32));
+                texel[LANDUSE_CROPLAND] = encode_landuse_share(Some(0.0));
+                texel[LANDUSE_PASTURE] = encode_landuse_share(Some(0.0));
+                texel[LANDUSE_BUILT] = share;
+                texel[LANDUSE_CLEARING] = share;
+                continue;
+            }
+            if n <= 0.0 {
+                continue;
+            }
             let share = n.min(1.0) as f32;
-            let was = decode_landuse_share(texel[LANDUSE_CLEARING]).unwrap_or(0.0);
-            texel[LANDUSE_CLEARING] = encode_landuse_share(Some(was.max(share)));
+            let keep = |byte: u8| decode_landuse_share(byte).map_or(0.0, |v| v * (1.0 - share));
+            let raise =
+                |byte: u8, share: f32| decode_landuse_share(byte).map_or(share, |v| v.max(share));
+            let unknown = texel.iter().all(|&b| b == LANDUSE_UNKNOWN);
+            let mut out = *texel;
+            out[LANDUSE_CROPLAND] = encode_landuse_share(Some(if unknown {
+                0.0
+            } else {
+                keep(texel[LANDUSE_CROPLAND])
+            }));
+            out[LANDUSE_PASTURE] = encode_landuse_share(Some(if unknown {
+                0.0
+            } else {
+                keep(texel[LANDUSE_PASTURE])
+            }));
+            out[LANDUSE_BUILT] = encode_landuse_share(Some(raise(texel[LANDUSE_BUILT], roof)));
+            out[LANDUSE_CLEARING] =
+                encode_landuse_share(Some(raise(texel[LANDUSE_CLEARING], share)));
+            *texel = out;
         }
-    }
-    for (k, (texel, &n)) in field.landuse_mut().iter_mut().zip(&covered).enumerate() {
-        let roof = roofed[k].min(1.0) as f32;
-        if enclosed.get(k).copied().unwrap_or(false) {
-            // GHSL's ground, not HYDE's: its 15′ built share is a whole metro's mean (0.47 over
-            // Montreal at Present), so a park drew as roofs and grew no trees (Mount Royal).
-            let share = encode_landuse_share(Some(n.min(1.0) as f32));
-            texel[LANDUSE_CROPLAND] = encode_landuse_share(Some(0.0));
-            texel[LANDUSE_PASTURE] = encode_landuse_share(Some(0.0));
-            texel[LANDUSE_BUILT] = share;
-            texel[LANDUSE_CLEARING] = share;
-            continue;
-        }
-        if n <= 0.0 {
-            continue;
-        }
-        let share = n.min(1.0) as f32;
-        let keep = |byte: u8| decode_landuse_share(byte).map_or(0.0, |v| v * (1.0 - share));
-        let raise =
-            |byte: u8, share: f32| decode_landuse_share(byte).map_or(share, |v| v.max(share));
-        let unknown = texel.iter().all(|&b| b == LANDUSE_UNKNOWN);
-        let mut out = *texel;
-        out[LANDUSE_CROPLAND] = encode_landuse_share(Some(if unknown {
-            0.0
-        } else {
-            keep(texel[LANDUSE_CROPLAND])
-        }));
-        out[LANDUSE_PASTURE] = encode_landuse_share(Some(if unknown {
-            0.0
-        } else {
-            keep(texel[LANDUSE_PASTURE])
-        }));
-        out[LANDUSE_BUILT] = encode_landuse_share(Some(raise(texel[LANDUSE_BUILT], roof)));
-        out[LANDUSE_CLEARING] = encode_landuse_share(Some(raise(texel[LANDUSE_CLEARING], share)));
-        *texel = out;
     }
 }
 
 /// Write the catalogue's footprints into land use. Only the build's immutable
 /// catalogue can share the cache used by region_footprints and city walls.
 pub fn lay(grid: &mut RegionGrid, cities: &[RecordedCity]) -> Arc<Vec<CityFootprint>> {
+    block_on(lay_sliced(grid, cities, &mut ()))
+}
+
+/// The same, stopping at `checkpoint` on the way.
+pub async fn lay_sliced(
+    grid: &mut RegionGrid,
+    cities: &[RecordedCity],
+    checkpoint: &mut impl Checkpoint,
+) -> Arc<Vec<CityFootprint>> {
     let fps = if std::ptr::eq(cities, crate::settlement::recorded::shipped_cities()) {
-        region_footprints(grid)
+        region_footprints_sliced(grid, checkpoint).await
     } else {
-        Arc::new(footprints(grid, cities))
+        Arc::new(footprints_sliced(grid, cities, checkpoint).await)
     };
-    paint_landuse(grid, &fps);
+    checkpoint.checkpoint().await;
+    paint_landuse_sliced(grid, &fps, checkpoint).await;
     fps
 }
 
@@ -1722,6 +1842,52 @@ mod tests {
         let then = grid(1929);
         let fps = footprints(&then, crate::settlement::recorded::shipped_cities());
         assert!(!encloses(&then, &fps, park), "Central Park in 1929");
+    }
+
+    /// The browser lays a region's cities between frames, so the work stops often: at least for
+    /// every city and every few rows of the search for parks.
+    #[test]
+    fn a_present_day_region_is_laid_in_many_steps() {
+        use crate::geo::latlon_to_geo;
+        use crate::region::grid::{Field, RegionSpec};
+        use crate::region::{APRON_SIZE_M, REGION_SIZE_M};
+        struct Stops(usize);
+        impl Checkpoint for Stops {
+            async fn checkpoint(&mut self) {
+                self.0 += 1;
+                futures_lite::future::yield_now().await;
+            }
+        }
+        let spec = RegionSpec {
+            inner_res: 257,
+            apron_res: 65,
+            ..RegionSpec::new(
+                geo_to_render(latlon_to_geo(40.78, -73.97)),
+                YearsBp::of_year(2026),
+                1,
+            )
+        };
+        let field = |res: u32, size: f64| {
+            let n = (res * res) as usize;
+            Field::dry(res, size, vec![100.0; n], vec![[0; 4]; n])
+        };
+        let mut grid = RegionGrid {
+            spec,
+            inner: field(257, REGION_SIZE_M),
+            apron: field(65, APRON_SIZE_M),
+            boulders: vec![],
+        };
+        let mut whole = grid.clone();
+        let cities = crate::settlement::recorded::shipped_cities();
+        let mut stops = Stops(0);
+        let fps = block_on(lay_sliced(&mut grid, cities, &mut stops));
+        assert!(fps.len() > 5, "{}", fps.len());
+        // Each city found and painted, and both reaches of the search (New York is a metro).
+        let least = 2 * fps.len() + 2 * 257usize.div_ceil(ENCLOSED_ROWS as usize);
+        assert!(stops.0 >= least, "{} of {least}", stops.0);
+        lay(&mut whole, cities);
+        assert!(grid.inner.landuse() == whole.inner.landuse());
+        assert!(grid.inner.landuse().iter().any(|t| t[LANDUSE_BUILT] > 0));
     }
 
     /// Karachi's gaps (bug shots, 2026-12-14): GHSL leaves its airport, cantonments and the
