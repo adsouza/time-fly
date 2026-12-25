@@ -1,30 +1,8 @@
-name: Prepare railway tiles
-description: Restore or bake the pinned world railway snapshot and check every tile.
+name: Railway tiles
+description: Fetch the pinned world railway tiles from Time Fly Data and check every one.
 runs:
   using: composite
   steps:
-    - uses: actions/cache/restore@v6
-      id: tiles
-      with:
-        path: crates/timefly/assets/railways/*.rail
-        key: railway-tiles-${{ hashFiles('tools/bakers/bake_railways.py', 'data/railways/**', 'tools/bakers/ohm_testbeds.py', 'data/ohm-test-features.ids', 'packaging/check_railways.py', 'crates/timefly/assets/railways/index.bin') }}
-    - if: steps.tiles.outputs.cache-hit != 'true'
-      shell: bash
-      env:
-        OVERPASS_ERRORS: ${{ runner.temp }}/overpass-errors
-      run: uv run --script tools/bakers/bake_railways.py
-    - if: always() && steps.tiles.outputs.cache-hit != 'true'
-      uses: actions/upload-artifact@v7
-      with:
-        name: overpass-errors-${{ github.job }}-${{ github.run_attempt }}
-        path: ${{ runner.temp }}/overpass-errors/*.xml
-        if-no-files-found: ignore
-        retention-days: 7
+    # Not cached: this takes seconds, and the caches are near GitHub's limit for a repository.
     - shell: bash
-      run: python3 packaging/check_railways.py crates/timefly/assets/railways
-    # Share verified tiles immediately, before the rest of the build finishes.
-    - if: steps.tiles.outputs.cache-hit != 'true'
-      uses: actions/cache/save@v6
-      with:
-        path: crates/timefly/assets/railways/*.rail
-        key: ${{ steps.tiles.outputs.cache-primary-key }}
+      run: python3 packaging/fetch_railways.py crates/timefly/assets/railways

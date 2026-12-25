@@ -64,6 +64,7 @@ on:
       - 'data/hydrology/ohm/**'
       - 'crates/timefly/src/settlement/survey.rs'
       - 'crates/timefly_settlement/src/survey.rs'
+      - 'packaging/fetch_railways.py'
       - 'packaging/check_railways.py'
       - 'packaging/stage_railways.py'
       - 'crates/timefly/src/railways.rs'
@@ -73,9 +74,6 @@ on:
       - 'tools/bakers/bake_streetcars.py'
       - 'packaging/native_downloads.py'
       - 'data/native_downloads.json'
-      - 'tools/bakers/bake_railways.py'
-      - 'tools/bakers/ohm_testbeds.py'
-      - 'data/ohm-test-features.ids'
       - '.github/actions/railways/**'
   workflow_dispatch:
 

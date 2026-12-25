@@ -442,8 +442,6 @@ jobs:
       # the timefly lib, whose test binary this shard has just built (`-p timefly --lib` alone,
       # so the features match), and it reads only the railway tiles, not the bake. In the game
       # job it compiled that binary from scratch (about 3 minutes, 2026-12-15) to run 16 s.
-      # It runs after the tests, as it did there, so on a railway-cache miss the concurrent
-      # Pages build has had time to bake and save the tiles first.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         if: matrix.railways
         with:
