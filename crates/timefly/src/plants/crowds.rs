@@ -1,9 +1,10 @@
-//! Plants drawn in crowds, on the web: one entity for all the plants of a (kind, LOD, material,
-//! shape) round the camera, and one buffer a frame with where each stands.
+//! Plants drawn in crowds: one entity for all the plants of a (kind, LOD, material, shape) round
+//! the camera, and one buffer a frame with where each stands.
 //!
-//! A scatter pool has an entity for each plant. A browser's page has one thread for all of them,
-//! and in flight hundreds a frame change their LOD or their tile: each is specialised, queued and
-//! taken out of its bin again. That was the largest part of a slow frame over a forest with WebGPU.
+//! A scatter pool has an entity for each plant. In flight hundreds a frame change their LOD or
+//! their tile: each is specialised, queued and taken out of its bin again. That was the largest
+//! part of a slow frame over a forest with WebGPU, where the page has one thread for all of it, and
+//! low over a forest one native frame in twelve took over 25 ms, which is one in 250 now.
 //! WebGL2 has no storage buffers either, so even plants that stand still are culled, extracted and
 //! batched every frame, and at most 23 fit in a draw.
 //!

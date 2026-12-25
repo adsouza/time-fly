@@ -90,7 +90,6 @@ use crate::creature::{DragonflyMaterial, body_material, dragonfly_mesh, wing_mat
 use crate::globe::RenderProbe;
 use crate::plants::crowds::LoneCrowd;
 use crate::plants::material::{PlantMaterial, PlantSurface, plant_card_mesh, plant_material};
-use crate::plants::tiles::CROWDS;
 use crate::scatter::{ScatterMaterial, scatter_material};
 use crate::scene::GlobeRenderStatus;
 use crate::scene::ScatterRange;
@@ -559,7 +558,6 @@ fn spawn_warmup(
     // and parks.
     let crowds = [PlantSurface::Solid, PlantSurface::Foliage]
         .into_iter()
-        .filter(|_| CROWDS)
         .map(|surface| {
             let mut material = plant_material(&palette, surface);
             material.extension.crowd = true;
@@ -826,7 +824,7 @@ mod tests {
         *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
         app.update();
         let entities = app.world().resource::<RegionWarmup>().entities.clone();
-        assert_eq!(entities.len(), 20);
+        assert_eq!(entities.len(), 22);
         // Its camera has no clusters (ruling R28), without the app-wide observer.
         crate::clusters::assert_no_clusters(app.world_mut());
         // Fourteen textures (six height, surface and ecology fields, the land use, the two water
@@ -836,8 +834,8 @@ mod tests {
         // each material, two of the sea (the see-through shallows are the second), the transition cloud's included (M3 Task 5), the two of the water from below, the stones' and the plants' on its bed and the jellies' over it, the dragonfly's body and
         // wing materials (final review), the boulders', the field boulders' and the collars'
         // (Tasks 9 and 11c, M4 Task 10), and the plants' trunk and foliage materials (M4 Task
-        // 7), over the same palette.
-        assert_eq!(asset_counts(&app), [14, 9, 3, 1, 2, 1, 1, 2, 3, 2, 3, 2]);
+        // 7), each for a plant and for a crowd, over the same palette.
+        assert_eq!(asset_counts(&app), [14, 9, 3, 1, 2, 1, 1, 2, 3, 2, 3, 4]);
         {
             let world = app.world_mut();
             // Everything on its own layer, none of it the region's camera or sun.
@@ -1106,14 +1104,14 @@ mod tests {
                 .get::<bevy::core_pipeline::prepass::DepthPrepass>(camera)
                 .is_some()
         );
-        let mut plants = world.query::<(
+        let mut plants = world.query_filtered::<(
             Entity,
             &Mesh3d,
             &MeshMaterial3d<PlantMaterial>,
             &Transform,
             Has<MeshTag>,
             Option<&VisibilityRange>,
-        )>();
+        ), Without<LoneCrowd>>();
         let plants: Vec<_> = plants
             .iter(world)
             .map(|(e, m, mat, t, tag, range)| {
@@ -1171,6 +1169,34 @@ mod tests {
                 .expect("a palette held by the warm-up plant");
             assert_eq!(palette.data, palette_image().data);
         }
+    }
+
+    /// Plants are drawn in crowds, whose pipelines are others than those of a plant by itself.
+    #[test]
+    fn the_warm_up_draws_a_crowd_of_each_plant_surface() {
+        let mut app = warmup_app();
+        *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
+        app.update();
+        let entities = app.world().resource::<RegionWarmup>().entities.clone();
+        let world = app.world_mut();
+        let mut crowds = world.query_filtered::<(
+            Entity,
+            &MeshMaterial3d<PlantMaterial>,
+            &RenderLayers,
+            Has<bevy::camera::visibility::VisibilityRange>,
+        ), With<LoneCrowd>>();
+        let materials = world.resource::<Assets<PlantMaterial>>();
+        let mut modes = Vec::new();
+        for (e, material, layers, ranged) in crowds.iter(world) {
+            assert!(entities.contains(&e));
+            assert_eq!(*layers, RenderLayers::layer(WARMUP_LAYER));
+            assert!(!ranged, "a crowd fades its plants itself");
+            let material = materials.get(&material.0).unwrap();
+            assert!(material.extension.crowd);
+            modes.push(material.base.alpha_mode);
+        }
+        modes.sort_by_key(|m| format!("{m:?}"));
+        assert_eq!(modes, [AlphaMode::Mask(0.5), AlphaMode::Opaque]);
     }
 
     /// The warm-up cloud's depth is positive, so its plane never projects to an infinite clip

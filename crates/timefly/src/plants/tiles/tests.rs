@@ -78,6 +78,7 @@ pub(in crate::plants) fn finland(age: YearsBp, biome: BiomeClass) -> Arc<RegionG
 
 /// A headless app with the terrain scene (from [`ActiveRegion`]), the scatter and plant pools
 /// and the plants' streaming, placing in `mode`.
+/// Plants as an entity each, whose pools these tests look into; `crowds` tests the drawing in crowds.
 pub(in crate::plants) fn plant_app(mode: GenMode) -> App {
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, AssetPlugin::default()))
@@ -92,7 +93,11 @@ pub(in crate::plants) fn plant_app(mode: GenMode) -> App {
     add_plant_material_systems(&mut app);
     add_plant_tile_systems(&mut app);
     app.add_systems(PostUpdate, sync_plant_view.before(PlantTileSystems));
-    app.insert_resource(PlantSettings { mode, ..default() });
+    app.insert_resource(PlantSettings {
+        mode,
+        crowds: false,
+        ..default()
+    });
     app.world_mut()
         .spawn((GlobeCamera, Camera::default(), IsDefaultUiCamera));
     app
