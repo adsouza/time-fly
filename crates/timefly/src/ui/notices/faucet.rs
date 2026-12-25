@@ -1,7 +1,8 @@
 //! The late water's faucet: while a region is redrawn at its own date because its rivers and
 //! lakes came late, a brass tap pours into a valley whose lake rises. The redraw has no known
 //! length, so once the lake is full it overflows for as long as the wait lasts, and never starts
-//! again from empty (owner's asks, 2026-12-24). It is painted live (`faucet.wesl`).
+//! again from empty; the overflow falls on to the foot of the view, so the faucet's picture
+//! reaches down there (owner's asks, 2026-12-24). It is painted live (`faucet.wesl`).
 
 use bevy::asset::uuid_handle;
 use bevy::prelude::*;
@@ -9,21 +10,18 @@ use bevy::render::RenderApp;
 use bevy::render::render_resource::{AsBindGroup, ShaderType};
 use bevy::shader::ShaderRef;
 
+use super::stage::picture_node;
 use super::{NavigationNotices, ReconstructionMotion, show_node};
 
 const SHADER: Handle<Shader> = uuid_handle!("b7f0a4d2-5c1e-4e83-8a96-2d9c60e7f314");
 
-/// The faucet's side (logical px), as the hourglasses'.
-const SIDE_PX: f32 = 240.0;
 /// How long the lake takes to fill (s).
 const FILL_S: f64 = 8.0;
-/// How long the overflow then takes to run over the bank and off the land (s).
-const SPILL_S: f64 = 1.6;
 /// The faucet fades in over this (s).
 const FADE_IN_S: f64 = 0.3;
 
-/// What the shader draws. `pour`: (how full the lake is, seconds the water has run, opacity, how
-/// far the overflow has run on its way off the land).
+/// What the shader draws. `pour`: (how full the lake is, seconds the water has run, opacity,
+/// seconds the overflow has run).
 #[derive(ShaderType, Clone, Copy, Debug, Default, PartialEq)]
 pub struct FaucetParams {
     pub pour: Vec4,
@@ -39,7 +37,7 @@ impl FaucetParams {
                 share(elapsed_s, FILL_S).powf(0.8),
                 elapsed_s as f32,
                 share(elapsed_s, FADE_IN_S),
-                share(elapsed_s - FILL_S, SPILL_S),
+                (elapsed_s - FILL_S).max(0.0) as f32,
             ),
         }
     }
@@ -94,14 +92,7 @@ pub(super) fn spawn(
     let mut faucet = column.spawn((
         Name::new("Late water faucet"),
         Faucet::default(),
-        Node {
-            display: Display::None,
-            width: px(SIDE_PX),
-            height: px(SIDE_PX),
-            max_width: Val::VMin(48.0),
-            max_height: Val::VMin(48.0),
-            ..default()
-        },
+        picture_node(),
         Pickable::IGNORE,
     ));
     if let Some(materials) = materials {
@@ -152,7 +143,7 @@ fn pour(
 mod tests {
     use super::*;
     use crate::ui::notices::NavNoticeUiPlugin;
-    use crate::ui::notices::hourglass::Hourglass;
+    use crate::ui::notices::time_glass::TimeGlass;
     use bevy::time::TimeUpdateStrategy;
     use std::time::Duration;
     use timefly_core::deep_time::YearsBp;
@@ -170,8 +161,8 @@ mod tests {
             before = now;
         }
         assert_eq!((at(FILL_S).x, at(FILL_S).w), (1.0, 0.0));
-        for s in [FILL_S + SPILL_S, 60.0, 600.0] {
-            assert_eq!((at(s).x, at(s).w), (1.0, 1.0));
+        for s in [60.0, 600.0] {
+            assert_eq!((at(s).x, at(s).w), (1.0, (s - FILL_S) as f32));
         }
     }
 
@@ -191,7 +182,7 @@ mod tests {
                 .map(|(node, faucet)| (node.display, faucet.params.pour))
                 .unwrap();
             let hourglass = world
-                .query_filtered::<&Node, With<Hourglass>>()
+                .query_filtered::<&Node, With<TimeGlass>>()
                 .single(world)
                 .unwrap()
                 .display;

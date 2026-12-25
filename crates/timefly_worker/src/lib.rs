@@ -14,6 +14,7 @@ use std::collections::VecDeque;
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::task::{Context, Poll, Waker};
 
 use timefly_core::deep_time::YearsBp;
@@ -23,7 +24,7 @@ use timefly_core::hydrology::EraHydrology;
 use timefly_core::packed::{InstallError, TableBatch};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::surface::{Timeline, TimelineError};
-use timefly_core::work::Checkpoint;
+use timefly_core::work::{Checkpoint, Doing};
 use timefly_settlement::remote::{City, TileRequest};
 use timefly_settlement::tiles::TileJob;
 use timefly_worldgen::pass::{PassError, run_pass};
@@ -53,8 +54,24 @@ pub fn now_ms() -> f64 {
         * 1e3
 }
 
-/// A checkpoint that always yields once, so [`Engine::run_for`] can stop between any two steps.
-struct Yield;
+/// A checkpoint that always yields once, so [`Engine::run_for`] can stop between any two steps,
+/// and says what the work is doing.
+struct Yield(Watch);
+
+/// What the run is doing ([`Doing::code`]), shared with it. It only moves on: work that comes
+/// back to an earlier step keeps the later one.
+#[derive(Clone, Default)]
+struct Watch(Arc<AtomicU32>);
+
+impl Watch {
+    fn set(&self, doing: Doing) {
+        self.0.fetch_max(doing.code(), Ordering::Relaxed);
+    }
+
+    fn get(&self) -> Option<Doing> {
+        Doing::from_code(self.0.load(Ordering::Relaxed))
+    }
+}
 
 struct YieldOnce(bool);
 
@@ -73,6 +90,10 @@ impl Future for YieldOnce {
 impl Checkpoint for Yield {
     fn checkpoint(&mut self) -> impl Future<Output = ()> + Send {
         YieldOnce(false)
+    }
+
+    fn doing(&mut self, doing: Doing) {
+        self.0.set(doing);
     }
 }
 
@@ -93,6 +114,21 @@ struct Running {
     region: bool,
     future: Pin<Box<dyn Future<Output = Outcome> + Send>>,
     ms: f64,
+    watch: Watch,
+    /// What the game was last told of it.
+    told: Option<Doing>,
+}
+
+impl Running {
+    /// Word for the game of what it does now, if that is news.
+    fn news(&mut self) -> Option<Vec<u8>> {
+        let doing = self.watch.get()?;
+        if self.told == Some(doing) {
+            return None;
+        }
+        self.told = Some(doing);
+        Some(FromWorker::Progress { id: self.id, doing }.to_bytes())
+    }
 }
 
 /// Regions whose grids it keeps for their settlements: the one shown and one made ahead.
@@ -442,11 +478,15 @@ impl Engine {
                     }
                     .to_bytes()
                 })?;
+                let watch = Watch::default();
+                let mut checkpoint = Yield(watch.clone());
                 Ok(Running {
                     id,
                     region: false,
+                    watch,
+                    told: None,
                     future: Box::pin(async move {
-                        let result = run_pass(Arc::new(inputs), &mut Yield).await;
+                        let result = run_pass(Arc::new(inputs), &mut checkpoint).await;
                         let result = result.map(Arc::new);
                         Outcome::Pass(id, age, send_back, result)
                     }),
@@ -470,11 +510,15 @@ impl Engine {
                     .to_bytes()
                 })?;
                 let step = g.prep_step.max(1);
+                let watch = Watch::default();
+                let mut checkpoint = Yield(watch.clone());
                 Ok(Running {
                     id,
                     region: true,
+                    watch,
+                    told: None,
                     future: Box::pin(async move {
-                        let result = run_region(inputs, step, &mut Yield, now_ms).await;
+                        let result = run_region(inputs, step, &mut checkpoint, now_ms).await;
                         Outcome::Region(id, result.map(Box::new))
                     }),
                     ms: 0.0,
@@ -484,7 +528,7 @@ impl Engine {
     }
 
     /// Works through the queue until `budget_ms` has passed on `clock` (milliseconds), plus at
-    /// most one step; the replies of whatever finished.
+    /// most one step; the replies of whatever finished, and word of what the rest is at.
     pub fn run_for(&mut self, budget_ms: f64, clock: &impl Fn() -> f64) -> Vec<Vec<u8>> {
         let started = clock();
         let mut replies = Vec::new();
@@ -556,6 +600,7 @@ impl Engine {
                 ),
             }
         }
+        replies.extend(self.running.as_mut().and_then(Running::news));
         replies
     }
 

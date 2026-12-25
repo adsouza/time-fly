@@ -5,6 +5,8 @@
 use std::sync::Arc;
 use std::time::Duration;
 
+#[cfg(not(target_arch = "wasm32"))]
+use crate::work::Watch;
 use bevy::platform::time::Instant;
 use bevy::prelude::*;
 #[cfg(not(target_arch = "wasm32"))]
@@ -17,6 +19,7 @@ use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::region::grid::RegionSpec;
 use timefly_core::surface::Timeline;
+use timefly_core::work::{Doing, Step};
 use tracing::instrument;
 
 use super::frames::{CpuGrid, FrameCache, FrameLoads, take_grid};
@@ -46,6 +49,7 @@ use crate::clock::{LOAD_CLOCK_MAX_DELTA_S, advance_load_clock};
 use crate::data::{GlobeData, describe_load_error};
 use crate::grid_load::{GridLoad, classify_grid_load_error, load_checked, load_timeout_s};
 use crate::hydro::climate::{ClimateGate, ClimateWait};
+use crate::hydro::job::HydroJob;
 use crate::hydro::{HydroGate, HydroSettings, HydroWait};
 use crate::landuse::{LandUseGate, LandUseWait};
 use timefly_flow::navigate::{EXPECTED_GEN_S, HOLD_MAX_S};
@@ -165,11 +169,24 @@ enum Running {
     Task {
         task: Task<Result<(RegionGrid, PrepTimes), GenError>>,
         _cancel: crate::work::CancelOnDrop,
+        watch: Watch,
     },
     Budgeted(BudgetedRun),
     /// In the web's region worker ([`super::worker`]); back to `Budgeted` if it can't.
     #[cfg(target_arch = "wasm32")]
     Worker(super::worker::WorkerRun),
+}
+
+impl Running {
+    fn doing(&self) -> Option<Doing> {
+        match self {
+            #[cfg(not(target_arch = "wasm32"))]
+            Running::Task { watch, .. } => watch.get(),
+            Running::Budgeted(run) => run.doing(),
+            #[cfg(target_arch = "wasm32")]
+            Running::Worker(run) => run.doing(),
+        }
+    }
 }
 
 /// A region's lattice fill running ahead of its run ([`generate::fill_until_cancelled`]), from
@@ -265,6 +282,20 @@ impl RegionJob {
     }
 }
 
+/// What the region job in flight does now ([`RegionJob::doing`]), for the line shown over a
+/// long hold; `None` without one.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct RegionDoing(pub Option<Doing>);
+
+pub(super) fn publish_doing(
+    job: Option<Res<RegionJob>>,
+    pass: Option<Res<HydroJob>>,
+    mut doing: ResMut<RegionDoing>,
+) {
+    let now = job.map(|job| job.doing(pass.as_deref()));
+    doing.set_if_neq(RegionDoing(now));
+}
+
 /// Snapshot and stage of the in-flight request for diagnostics, without exposing its handles.
 pub fn region_job_progress(world: &World) -> Option<(YearsBp, &'static str)> {
     world
@@ -285,6 +316,23 @@ impl RegionJob {
     /// `snapshot/hydro` (waiting for the era's continental pass) and so on.
     pub(crate) fn describe(&self) -> &'static str {
         JOB_STAGE_NAMES[self.purpose as usize][self.stage_column()]
+    }
+
+    /// What the job does now, for the player waiting on its region: its own loads and run, or
+    /// what the era's `pass` does while it waits for that.
+    fn doing(&self, pass: Option<&HydroJob>) -> Doing {
+        match &self.stage {
+            Stage::Tiles { hydro, .. } if hydro.waiting() => pass
+                .and_then(|job| job.doing(self.spec.snapshot))
+                .unwrap_or(Step::Maps.into()),
+            Stage::Tiles {
+                lake_tiles_asked: true,
+                ..
+            } => Step::LakeBeds.into(),
+            Stage::Frames(_) | Stage::Tiles { .. } => Step::Maps.into(),
+            Stage::Climate { .. } => Step::Climate.into(),
+            Stage::Running { run, .. } => run.doing().unwrap_or(Step::Hills.into()),
+        }
     }
 
     /// The column of [`JOB_STAGE_NAMES`] for the job's stage.
@@ -1451,16 +1499,19 @@ fn start_generation(
                 None => (None, crate::work::CancelOnDrop(Arc::default())),
             };
             let worker_cancel = cancel.0.clone();
+            let watch = Watch::default();
+            let told = watch.clone();
             let task = bevy::tasks::AsyncComputeTaskPool::get().spawn(async move {
                 let early = match fill {
                     Some(fill) => fill.await,
                     None => None,
                 };
-                generate::generate_until_cancelled(&inputs, early, &worker_cancel)
+                generate::generate_until_cancelled(&inputs, early, &worker_cancel, &told)
             });
             Running::Task {
                 task,
                 _cancel: cancel,
+                watch,
             }
         }
         GenMode::Budgeted { budget } => Running::Budgeted(BudgetedRun::new(inputs, budget, probe)),

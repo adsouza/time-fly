@@ -37,7 +37,9 @@
 //!   [`RECONSTRUCT_DELAY_S`]; it hides the frame the hold ends. A hop held for its neighbour
 //!   keeps its date, so its line reads **"Charting the land ahead…"** ([`HOP_PHRASES`]) instead.
 //!   So does a region redrawn where it stands because its water came late: **"Filling the rivers
-//!   and lakes…"** ([`WATER_PHRASES`]), over a running faucet.
+//!   and lakes…"** ([`WATER_PHRASES`]), over a running faucet. Under any of them a smaller line
+//!   says what the region is at, "Shaping the ground… 40%" ([`doing_text`]), since on a phone the
+//!   first descent holds long enough to look hung.
 //! - **"terrain detail unavailable here"** ([`FALLBACK_NOTICE_TEXT`]) shows for
 //!   [`FALLBACK_NOTICE_S`] after a region appears (`RegionEntered`, a hop's swap included, or
 //!   `RegionSnapshotChanged`) that fell back (a tile it needs is missing or corrupt, so part of
@@ -66,6 +68,7 @@ use timefly_core::globe::{
     ranking_surface_km,
 };
 use timefly_core::surface::{FrameSelection, Timeline};
+use timefly_core::work::Doing;
 use tracing::instrument;
 
 use crate::application::dive::DiveState;
@@ -97,6 +100,7 @@ use crate::region::{
 use crate::time::{GlobeTime, GlobeTimeWriter, OLDER_KEY, TimeChangeCause, YOUNGER_KEY, key_step};
 use timefly_core::flight::obstacles::clear_height_m;
 
+pub use doing::{doing_text, step_text};
 use water_years::Below;
 pub use water_years::WaterTables;
 
@@ -768,6 +772,8 @@ struct NavWorld<'w> {
     scene: Option<Res<'w, DrawnRegion>>,
     /// A neighbour ready for a hop.
     pending: Option<Res<'w, PendingRegion>>,
+    /// What the region in flight is at.
+    doing: Option<Res<'w, crate::region::RegionDoing>>,
 }
 
 impl NavWorld<'_> {
@@ -1126,18 +1132,25 @@ fn navigate(
         inputs.region_snapshot,
         notices.motion,
     );
+    let centred = resume_held(
+        show_caption,
+        resume_caption.is_some(),
+        world.resume.as_deref().is_some_and(ResumeDescent::overdue),
+    );
+    let age = building.filter(|_| show_reconstruct);
     notices.set_if_neq(NavigationNotices {
         caption: show_caption,
         notice: show_notice,
-        age: building.filter(|_| show_reconstruct),
+        age,
         motion,
         clouded: nav.density > 0.0,
         resuming: resume_caption.map(|(_, text)| text),
-        resume_held: resume_held(
-            show_caption,
-            resume_caption.is_some(),
-            world.resume.as_deref().is_some_and(ResumeDescent::overdue),
-        ),
+        resume_held: centred.then(|| time.years()),
+        doing: world
+            .doing
+            .as_ref()
+            .and_then(|doing| doing.0)
+            .filter(|_| age.is_some() || centred),
     });
 }
 
@@ -1174,8 +1187,11 @@ pub struct NavigationNotices {
     /// ([`ResumeDescent::caption_text`]).
     pub resuming: Option<&'static str>,
     /// A resumed flight has outlasted its descent's pace and still waits for its region (the
-    /// descent eases on above the cloud): its line shows centred, with the dive's hourglass.
-    pub resume_held: bool,
+    /// descent eases on above the cloud): its line shows centred, with the hourglass at the age
+    /// it descends to, held here.
+    pub resume_held: Option<YearsBp>,
+    /// What the region waited for is at, while a centred line shows ([`doing_text`]).
+    pub doing: Option<Doing>,
 }
 
 /// Where the globe's fly, holding this frame's controls, reaches the dive and in how many
@@ -1485,6 +1501,7 @@ fn reset_fly_chase(flies: &mut Flies) {
     }
 }
 
+mod doing;
 mod events;
 #[cfg(test)]
 mod tests;

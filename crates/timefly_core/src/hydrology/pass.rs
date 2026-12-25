@@ -34,6 +34,7 @@ use crate::geo::{RenderDir, geo_to_latlon, geo_to_render, latlon_to_geo, render_
 use crate::region::coarse::{CoarseField, SnapshotField, snapshot_sea_level_anomaly_m};
 use crate::region::tiles::TileSet;
 use crate::surface::{FrameSelection, Timeline};
+use crate::work::{Doing, Step};
 
 /// What the pass reads at one lattice node.
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -1282,6 +1283,26 @@ impl HydroPrep {
             Stage::Build(..) => "build",
             Stage::Done(_) => "done",
             Stage::Moving => "moving",
+        }
+    }
+
+    /// What the pass does next, for the player waiting on it: its sampling, the longest part,
+    /// is counted.
+    pub fn doing(&self) -> Doing {
+        match &self.stage {
+            Stage::Sample => Doing::counted(
+                Step::Continents,
+                self.elevation.len() as u64,
+                u64::from(self.lattice.len()),
+            ),
+            Stage::Straits | Stage::TodayRivers(_) => Step::Courses.into(),
+            Stage::Route(_) | Stage::Flats(..) => Step::Slopes.into(),
+            Stage::Coast(..) | Stage::Runoff(..) | Stage::Floodplain(..) => Step::Rain.into(),
+            Stage::Walk(..)
+            | Stage::Rivers(..)
+            | Stage::Build(..)
+            | Stage::Done(_)
+            | Stage::Moving => Step::Rivers.into(),
         }
     }
 

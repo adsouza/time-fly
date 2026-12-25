@@ -1,15 +1,16 @@
 // The late water's faucet (ui::notices::faucet): a brass tap pours into a valley cut through the
 // middle, whose lake rises while the region is redrawn with its rivers and lakes. Once full, it
-// spills over the lower bank and off the land for as long as the wait lasts.
+// spills over the lower bank, off the land and down out of the view for as long as the wait
+// lasts.
 //
-// Everything is drawn from signed distances in the node's own square (y down, height 1), so it
-// stays sharp at any UI scale.
+// Everything is drawn from signed distances in a square across the node's top (y down, side 1),
+// so it stays sharp at any UI scale. The node reaches on below the square, to the foot of the
+// view, and only the falling water is drawn there.
 
 import bevy_ui_render::ui_vertex_output::UiVertexOutput;
 
 struct FaucetParams {
-    // (how full the lake is 0 to 1, seconds the water has run, opacity, how far the overflow has
-    // run on its way off the land 0 to 1).
+    // (how full the lake is 0 to 1, seconds the water has run, opacity, seconds it has spilled).
     pour: vec4<f32>,
 }
 
@@ -26,6 +27,11 @@ const BANK_X: f32 = 0.82;
 const BANK_Y: f32 = 0.712;
 const EDGE_X: f32 = 0.9;
 const SPILL_DEPTH: f32 = 0.019;
+// How long the overflow takes from the bank to the land's edge (s), and how it falls from there:
+// its speed over the edge (sides a second) and half its pull (sides a second squared).
+const BANK_RUN_S: f32 = 0.8;
+const FALL_SPEED: f32 = 0.3;
+const FALL_PULL: f32 = 0.75;
 // Drops thrown up where the stream lands, and how long each flies (s).
 const DROPS: i32 = 6;
 const DROP_S: f32 = 0.55;
@@ -90,11 +96,34 @@ fn ground_y(x: f32) -> f32 {
     return mix(land, 0.875, exp(-v * v * v * v));
 }
 
+// The water falling off the land's edge, `dropped` below it: xyz its colour, w its cover. It
+// leaves the edge rounded, hangs as a sheet, and tears into strands and drops as it speeds up.
+fn falling_water(p: vec2<f32>, dropped: f32, fallen: f32, t: f32, cover: f32) -> vec4<f32> {
+    // When the water here left the edge: what is drawn on it so speeds up as it falls.
+    let since = (sqrt(FALL_SPEED * FALL_SPEED + 4.0 * FALL_PULL * max(dropped, 0.0)) - FALL_SPEED) / (2.0 * FALL_PULL);
+    let left_at = t - since;
+    let torn = smoothstep(0.25, 1.1, dropped);
+    let half_width = 0.018 + 0.012 * torn;
+    let sheet_x = EDGE_X + 0.024 * sqrt(clamp(dropped / 0.05, 0.0, 1.0)) + 0.0015 * sin(left_at * 23.0);
+    let across = (p.x - sheet_x) / half_width;
+    let sheet = max((abs(across) - 1.0) * half_width, max(-dropped, dropped - fallen));
+    // Strands side by side, each breaking up in its own time.
+    let strand = floor(across * 2.5 + 0.4 * sin(left_at * 5.0));
+    let strand_mid = cos((across * 2.5 + 0.4 * sin(left_at * 5.0)) * 6.283) * -0.5 + 0.5;
+    let beat = 0.5 + 0.5 * sin(left_at * (15.0 + 2.0 * strand) + strand * 2.4);
+    let whole = mix(1.0, smoothstep(0.35, 0.65, beat) * smoothstep(0.1, 0.5, strand_mid), torn);
+    let streaks = sin(across * 4.7 + 2.0 * sin(left_at * 11.0)) * sin(left_at * 26.0);
+    let color = mix(srgb(92.0, 178.0, 214.0), srgb(214.0, 240.0, 248.0), 0.5 + 0.5 * streaks);
+    let body = clamp(0.5 - sheet * cover, 0.0, 1.0);
+    let edge = clamp(0.5 - (sheet - 0.004) * cover, 0.0, 1.0) * 0.55 * (1.0 - torn);
+    let shaded = mix(srgb(40.0, 96.0, 140.0), color, body);
+    return vec4<f32>(shaded, max(body, edge) * whole * step(0.001, fallen));
+}
+
 @fragment
 fn fragment(in: UiVertexOutput) -> @location(0) vec4<f32> {
-    let cover = in.size.y;
-    // The node's square, centred across a wider node.
-    let p = vec2<f32>(0.5 + (in.uv.x - 0.5) * in.size.x / in.size.y, in.uv.y);
+    let cover = in.size.x;
+    let p = in.uv * in.size / in.size.x;
     let t = faucet.pour.y;
     let outline = srgb(30.0, 38.0, 52.0);
     var out = vec4<f32>(0.0);
@@ -119,8 +148,8 @@ fn fragment(in: UiVertexOutput) -> @location(0) vec4<f32> {
     let lake_y = mix(LAKE_LOW_Y, LAKE_FULL_Y, clamp(faucet.pour.x, 0.0, 1.0));
     let rings = 0.005 * sin(away * 75.0 - t * 11.0) * exp(-away * 9.0);
     // Past the bank's crest the overflow hugs the slope, as far as it has run.
-    let spill = clamp(faucet.pour.w, 0.0, 1.0);
-    let spilled_x = mix(BANK_X, EDGE_X, clamp(spill * 2.0, 0.0, 1.0));
+    let spill = clamp(faucet.pour.w / BANK_RUN_S, 0.0, 1.0);
+    let spilled_x = mix(BANK_X, EDGE_X, spill);
     let ripple = 0.0025 * sin(p.x * 95.0 - t * 16.0) * smoothstep(BANK_X - 0.05, BANK_X + 0.03, p.x);
     let surface = max(lake_y + rings, select(0.0, ground - SPILL_DEPTH, p.x > BANK_X)) + ripple * spill;
     let reach_x = select(BANK_X, spilled_x, spill > 0.0);
@@ -134,18 +163,12 @@ fn fragment(in: UiVertexOutput) -> @location(0) vec4<f32> {
     water += vec3<f32>(0.35) * churn * smoothstep(0.045, 0.0, away) * smoothstep(0.085, 0.0, sunk);
     out = over(out, water, lake_a);
 
-    // Off the land's edge the overflow falls out of the picture.
-    let brink_y = ground_y(EDGE_X) - SPILL_DEPTH;
-    let dropped = p.y - brink_y;
-    let fallen = clamp(spill * 2.0 - 1.0, 0.0, 1.0) * (1.02 - brink_y);
-    // It leaves the edge rounded, then hangs straight.
-    let sheet_x = EDGE_X + 0.024 * sqrt(clamp(dropped / 0.05, 0.0, 1.0)) + 0.0015 * sin(p.y * 70.0 - t * 23.0);
-    let sheet = max(abs(p.x - sheet_x) - 0.018, max(-dropped, dropped - fallen));
-    let sheet_streaks = sin((p.x - sheet_x) * 260.0 + 2.0 * sin(p.y * 24.0 - t * 15.0)) * sin(p.y * 38.0 - t * 26.0);
-    let falling = mix(srgb(92.0, 178.0, 214.0), srgb(214.0, 240.0, 248.0), 0.5 + 0.5 * sheet_streaks);
-    let thinning = smoothstep(0.995, 0.9, p.y) * step(0.001, fallen);
-    out = over(out, srgb(40.0, 96.0, 140.0), clamp(0.5 - (sheet - 0.004) * cover, 0.0, 1.0) * 0.55 * thinning);
-    out = over(out, falling, clamp(0.5 - sheet * cover, 0.0, 1.0) * thinning);
+    // Off the land's edge the overflow falls to the foot of the view.
+    let falls_for = max(faucet.pour.w - BANK_RUN_S, 0.0);
+    let fallen = (FALL_SPEED + FALL_PULL * falls_for) * falls_for;
+    let dropped = p.y - (ground_y(EDGE_X) - SPILL_DEPTH);
+    let falling = falling_water(p, dropped, fallen, t, cover);
+    out = over(out, falling.rgb, falling.a);
 
     // The stream: it narrows as it falls, and its light and dark streaks run down with it.
     let fall = clamp((p.y - SPOUT_Y) / (lake_y + rings - SPOUT_Y), 0.0, 1.0);

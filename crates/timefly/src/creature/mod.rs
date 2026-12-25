@@ -366,11 +366,16 @@ impl Plugin for CreaturePlugin {
     }
 }
 
+/// Draws the creature at its [`FlyPose`]; what moves the pose comes before.
+#[derive(SystemSet, Copy, Clone, Debug, PartialEq, Eq, Hash)]
+pub struct FollowPose;
+
 /// The systems without the render plugin and shader, for headless tests.
 pub(crate) fn add_creature_systems(app: &mut App) {
     app.init_resource::<FlyPose>().add_systems(
         Update,
         (follow_fly_pose, change_shape, swim_creature)
+            .in_set(FollowPose)
             .after(FlySystems::Apply)
             .after(GlobeFlightSystems::Apply),
     );

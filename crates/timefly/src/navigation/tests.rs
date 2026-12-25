@@ -28,10 +28,13 @@ use crate::flight_input::LEAVE_KEY;
 use crate::fly_camera::{CAMERA_CEILING_M, CLIMB_RANGE, Obstacle, fly_speed};
 use crate::globe::EARTH_RADIUS_KM;
 use crate::plants::PlantTiles;
-use crate::region::{RegionGenerated, RegionPlugin, RegionSnapshotChanged, RequestPurpose};
+use crate::region::{
+    RegionDoing, RegionGenerated, RegionPlugin, RegionSnapshotChanged, RequestPurpose,
+};
 use crate::time::{GlobeTime, TimePlugin};
 use crate::ui::notices::{DescendingCaption, FallbackNotice, ReconstructLine, ReconstructLineText};
 use timefly_core::terrain::blended_surface_m;
+use timefly_core::work::{Doing, Step};
 
 // ---------------------------------------------------------------------------------------------
 // Fixtures
@@ -2351,11 +2354,18 @@ fn a_late_water_pass_refreshes_the_flying_region_once() {
     app.world_mut()
         .resource_mut::<NextState<RegionState>>()
         .set(RegionState::Generating);
+    let shaping = Doing::counted(Step::Ground, 40, 100);
+    app.insert_resource(RegionDoing(Some(shaping)));
     let mut lines = Vec::new();
     for _ in 0..40 {
         app.update();
-        assert!(!app.world().resource::<NavigationNotices>().caption);
-        lines.extend(shown_line(&mut app));
+        let notices = app.world().resource::<NavigationNotices>();
+        assert!(!notices.caption);
+        // What the region is at shows with the line, and only then.
+        let doing = notices.doing;
+        let line = shown_line(&mut app);
+        assert_eq!(doing, line.is_some().then_some(shaping));
+        lines.extend(line);
     }
     assert!(!lines.is_empty());
     assert!(lines.iter().all(|line| *line == water_text()), "{lines:?}");

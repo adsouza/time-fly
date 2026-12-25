@@ -29,6 +29,8 @@
 //!   (`crate::warmup`), so the first transition never waits for a pipeline in either
 //!   camera.
 
+mod circle;
+pub mod picture;
 mod render;
 
 use bevy::asset::uuid_handle;
@@ -64,8 +66,9 @@ pub const DEPTH_PAST_FLY: f32 = 1.2;
 /// Octaves of noise in the cloud (`OCTAVES` in `cloud.wesl`).
 pub const CLOUD_OCTAVES: u32 = 4;
 /// A pose further than this factor from the distance its drawn size implies (either way) is not
-/// the active camera's: on a swap frame it can still be the other world's.
-pub const POSE_MISMATCH: f32 = 3.0;
+/// the active camera's: on a swap frame it can still be the other world's. Circling the hold's
+/// hourglass brings the fly to about a quarter of that distance (`circle`).
+pub const POSE_MISMATCH: f32 = 5.0;
 /// Without a usable pose the cloud draws this many near-plane distances out: it covers
 /// everything, the fly included, rather than leaving near ground in front of it.
 pub const FALLBACK_NEAR_PLANES: f32 = 2.0;
@@ -149,19 +152,26 @@ impl Material for CloudMaterial {
         layout: &MeshVertexBufferLayoutRef,
         _key: MaterialPipelineKey<Self>,
     ) -> Result<(), SpecializedMeshPipelineError> {
-        // A clip-space triangle: never culled; depth-tested (the fly stays in front), never
-        // writing depth.
-        descriptor.primitive.cull_mode = None;
-        if let Some(depth) = descriptor.depth_stencil.as_mut() {
-            depth.depth_write_enabled = Some(false);
-        }
-        descriptor.vertex.buffers = vec![
-            layout
-                .0
-                .get_layout(&[Mesh::ATTRIBUTE_POSITION.at_shader_location(0)])?,
-        ];
-        Ok(())
+        draw_in_clip_space(descriptor, layout)
     }
+}
+
+/// The pipeline of a mesh placed in clip space over the view: never culled; depth-tested (the
+/// fly stays in front), never writing depth.
+fn draw_in_clip_space(
+    descriptor: &mut RenderPipelineDescriptor,
+    layout: &MeshVertexBufferLayoutRef,
+) -> Result<(), SpecializedMeshPipelineError> {
+    descriptor.primitive.cull_mode = None;
+    if let Some(depth) = descriptor.depth_stencil.as_mut() {
+        depth.depth_write_enabled = Some(false);
+    }
+    descriptor.vertex.buffers = vec![
+        layout
+            .0
+            .get_layout(&[Mesh::ATTRIBUTE_POSITION.at_shader_location(0)])?,
+    ];
+    Ok(())
 }
 
 /// Marks the cloud's entity.
@@ -199,6 +209,7 @@ impl Plugin for CloudPlugin {
         app.add_plugins(MaterialPlugin::<CloudMaterial>::default());
         render::add_render_systems(app);
         add_cloud_systems(app);
+        picture::add_picture(app);
     }
 }
 
@@ -373,6 +384,8 @@ struct CloudWorld<'w, 's> {
     /// While the fly goes under the water or comes up, and while it travels through time down
     /// there, the cloud is froth.
     dive: Option<Res<'w, DiveState>>,
+    /// While the fly circles the hold's hourglass, the cloud stays past them both.
+    circle: Option<Res<'w, circle::FlyCircle>>,
 }
 
 /// How fast the froth's nearest bubbles rise (view heights a second).
@@ -446,7 +459,8 @@ fn update_cloud(
         Projection::Perspective(p) => (p.fov, p.near, p.aspect_ratio),
         _ => (PerspectiveProjection::default().fov, 0.1, 1.0),
     };
-    let depth = fly_view_depth(eye.translation, &pose, fov, near);
+    let circled = world.circle.as_deref().and_then(|c| c.cloud_depth());
+    let depth = circled.unwrap_or_else(|| fly_view_depth(eye.translation, &pose, fov, near));
     let hole = fly_hole(eye, projection.get_clip_from_view(), &pose, fov, near);
     if d > 0.0 {
         let travelled = match (&world.origin, in_region) {

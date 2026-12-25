@@ -149,7 +149,7 @@ fn run(app: &mut App, frames: usize) -> Vec<Seen> {
         } else {
             None
         };
-        let hourglass = world.resource::<NavigationNotices>().resume_held;
+        let hourglass = world.resource::<NavigationNotices>().resume_held.is_some();
         let drawn = world.resource::<DrawnFrames>().0.last().unwrap();
         seen.push((
             drawn.phase,

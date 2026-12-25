@@ -62,11 +62,11 @@ pub use crate::clock::{LOAD_CLOCK_MAX_DELTA_S, LoadClock, advance_load_clock};
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 pub use crate::grid_load::LOAD_TIMEOUT_S;
 use frames::{CpuGrid, CpuGridLoader, FrameCache};
-pub use job::region_job_progress;
+pub use job::{RegionDoing, region_job_progress};
 pub(crate) use job::{RegionJob, TileIndex, swap_region};
 use job::{
     advance_climate, advance_frames, advance_tiles, cancel_preload, leave_region, poll_generation,
-    poll_overview, poll_tile_manifest, start_region_request,
+    poll_overview, poll_tile_manifest, publish_doing, start_region_request,
 };
 pub use job_events::{RegionDataFallback, RegionGenerationMetrics, RegionJobProgress, TilesReady};
 use tiles::{TileCache, TileManifest, TileManifestLoader};
@@ -534,6 +534,7 @@ impl Plugin for RegionPlugin {
             .init_resource::<globe_tiles::GlobeTileLoads>()
             .init_resource::<RegionSettings>()
             .init_resource::<LargeGenBudget>()
+            .init_resource::<RegionDoing>()
             .init_resource::<PendingRegion>()
             .init_resource::<ShownBiomes>()
             .init_resource::<crate::application::view::Canals>()
@@ -576,6 +577,7 @@ impl Plugin for RegionPlugin {
                     advance_tiles,
                     advance_climate,
                     poll_generation,
+                    publish_doing,
                 )
                     .chain()
                     .in_set(RegionSystems),

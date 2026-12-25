@@ -12,17 +12,21 @@ use crate::work::{SharedBudget, Slice};
 use std::future::Future;
 use std::pin::Pin;
 #[cfg(not(target_arch = "wasm32"))]
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll, Waker};
 use std::time::Duration;
 
+use crate::work::Watch;
 use bevy::platform::time::Instant;
 #[cfg(not(target_arch = "wasm32"))]
 use timefly_core::region::coarse::CoarseField;
 use timefly_core::region::grid::RegionGrid;
 #[cfg(not(target_arch = "wasm32"))]
 use timefly_core::region::tiles::TileSet;
+use timefly_core::work::Doing;
+#[cfg(not(target_arch = "wasm32"))]
+use timefly_core::work::Step;
 #[cfg(not(target_arch = "wasm32"))]
 use timefly_worldgen::generate::{FieldKind, FieldRows, PrepStage, RegionPrep};
 pub use timefly_worldgen::run::{
@@ -58,7 +62,8 @@ pub(crate) fn warn_dropped_boulders(warning: Option<String>) {
 #[cfg(not(target_arch = "wasm32"))]
 #[instrument(level = "debug", skip_all, fields(snapshot_myr = inputs.spec.snapshot.myr(), fallback = inputs.fallback), err)]
 pub fn generate_parallel(inputs: &GenInputs) -> Result<RegionGrid, GenError> {
-    generate_until_cancelled(inputs, None, &std::sync::atomic::AtomicBool::new(false)).map(|g| g.0)
+    let cancel = std::sync::atomic::AtomicBool::new(false);
+    generate_until_cancelled(inputs, None, &cancel, &Watch::default()).map(|g| g.0)
 }
 
 /// Lattice nodes per run of a parallel fill: about 1 to 4 ms of sampling each, and a region's
@@ -143,6 +148,7 @@ pub(super) fn generate_until_cancelled(
     inputs: &GenInputs,
     early: Option<EarlyFill>,
     cancel: &std::sync::atomic::AtomicBool,
+    watch: &Watch,
 ) -> Result<(RegionGrid, PrepTimes), GenError> {
     use bevy::tasks::AsyncComputeTaskPool;
 
@@ -167,6 +173,7 @@ pub(super) fn generate_until_cancelled(
         if cancel.load(Ordering::Relaxed) {
             return Err(GenError::Cancelled);
         }
+        watch.set(prep.stage().player_step().into());
         if prep.stage() == PrepStage::Fill {
             let started = Instant::now();
             if !fill_in_parallel(&mut prep, cancel) {
@@ -189,11 +196,18 @@ pub(super) fn generate_until_cancelled(
     let inner = row_blocks(generator.rows_in(FieldKind::Inner), NATIVE_BLOCK_ROWS);
     let apron = row_blocks(generator.rows_in(FieldKind::Apron), NATIVE_BLOCK_ROWS);
     let inner_blocks = inner.len();
+    let total = (inner_blocks + apron.len()) as u64;
+    let made = &AtomicU64::new(0);
+    watch.set(Doing::counted(Step::Ground, 0, total));
     let blocks = AsyncComputeTaskPool::get().scope(|s| {
         for (kind, ranges) in [(FieldKind::Inner, &inner), (FieldKind::Apron, &apron)] {
             for range in ranges.iter().cloned() {
                 s.spawn(async move {
-                    (!cancel.load(Ordering::Relaxed)).then(|| generator.rows(kind, range))
+                    let rows =
+                        (!cancel.load(Ordering::Relaxed)).then(|| generator.rows(kind, range));
+                    let done = made.fetch_add(1, Ordering::Relaxed) + 1;
+                    watch.set(Doing::counted(Step::Ground, done, total));
+                    rows
                 });
             }
         }
@@ -216,11 +230,13 @@ pub(super) fn generate_until_cancelled(
             if cancel.load(Ordering::Relaxed) {
                 return Err(GenError::Cancelled);
             }
+            watch.set(Step::Fields.into());
             if pass.step(field, inputs, &mut times, &clock_ms) {
                 break;
             }
         }
     }
+    watch.set(Step::Finish.into());
     timefly_worldgen::generate::finalize_grid(&mut grid, Some(crate::region::canals::courses()));
     times.grid_bytes = grid.bytes();
     trace_generation("assembled: grid", || grid.bytes());
@@ -244,9 +260,11 @@ async fn run_budgeted(
     budget: SharedBudget,
     earlier: Duration,
     times: Arc<Mutex<PrepTimes>>,
+    watch: Watch,
 ) -> Result<RegionGrid, GenError> {
     let started = Instant::now();
     let mut slice = Slice::new(budget);
+    slice.watch = watch;
     slice.longest = earlier;
     let run =
         timefly_worldgen::run::run_region(inputs, WEB_PREP_STEP, &mut slice, clock_ms).await?;
@@ -289,6 +307,7 @@ pub struct BudgetedRun {
     budget: SharedBudget,
     /// The prep's time in each stage, once the prep is done.
     times: Arc<Mutex<PrepTimes>>,
+    watch: Watch,
 }
 
 impl BudgetedRun {
@@ -297,16 +316,19 @@ impl BudgetedRun {
     pub fn new(inputs: GenInputs, budget: Duration, earlier: Duration) -> BudgetedRun {
         let shared = SharedBudget::new(budget);
         let times = Arc::new(Mutex::new(PrepTimes::default()));
+        let watch = Watch::default();
         BudgetedRun {
             future: Mutex::new(Box::pin(run_budgeted(
                 inputs,
                 shared.clone(),
                 earlier,
                 times.clone(),
+                watch.clone(),
             ))),
             base: budget,
             budget: shared,
             times,
+            watch,
         }
     }
 
@@ -318,6 +340,11 @@ impl BudgetedRun {
     /// The budget of the slices from the next [`poll_slice`](Self::poll_slice) on.
     pub fn set_budget(&self, budget: Duration) {
         self.budget.set(budget);
+    }
+
+    /// What the run does now; `None` before its first slice.
+    pub fn doing(&self) -> Option<Doing> {
+        self.watch.get()
     }
 
     /// The budget the next slice gets.

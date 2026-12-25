@@ -23,9 +23,10 @@ use timefly_core::region::grid::{RegionGrid, RegionSpec};
 use timefly_core::region::grid_codec::{GridDecodeError, Reader, Writer, read_spec, write_spec};
 use timefly_core::region::tiles::TileSet;
 use timefly_core::surface::{FrameMeta, FrameSource, Timeline};
+use timefly_core::work::Doing;
 
 const MAGIC: &[u8; 4] = b"TFWK";
-const VERSION: u32 = 3;
+const VERSION: u32 = 4;
 
 /// A grid's key: the game gives each grid it sends one, and drops it when it no longer holds
 /// the grid.
@@ -156,6 +157,11 @@ pub enum FromWorker {
     Failed {
         id: u32,
         error: String,
+    },
+    /// What it does for a pass or a region it is still at.
+    Progress {
+        id: u32,
+        doing: Doing,
     },
     /// A settlement tile, as `timefly_settlement::remote` writes it.
     Tile {
@@ -494,6 +500,7 @@ const FAILED: u8 = 4;
 const MEMORY: u8 = 5;
 const TILE_PLACED: u8 = 6;
 const TILE_FAILED: u8 = 7;
+const PROGRESS: u8 = 8;
 
 /// A [`ToWorker::Table`] message from borrowed parts.
 pub fn table_bytes(path: &str, bytes: &[u8]) -> Vec<u8> {
@@ -694,7 +701,8 @@ impl FromWorker {
             DONE | FAILED => Ok(ReplyOwner::Region(reader.u32()?)),
             PASS_DONE => Ok(ReplyOwner::Pass(reader.u32()?)),
             TILE_PLACED | TILE_FAILED => Ok(ReplyOwner::Tile(reader.u32()?)),
-            READY | SETUP_FAILED | MEMORY => Ok(ReplyOwner::Link),
+            // Its request may be over: the game then has no use for it.
+            READY | SETUP_FAILED | MEMORY | PROGRESS => Ok(ReplyOwner::Link),
             _ => Err(GridDecodeError::Header),
         }
     }
@@ -751,6 +759,11 @@ impl FromWorker {
                 w.u32(*id);
                 w.str(error);
             }
+            FromWorker::Progress { id, doing } => {
+                header(&mut w, PROGRESS);
+                w.u32(*id);
+                w.u32(doing.code());
+            }
             FromWorker::Tile { id, ms, tile } => {
                 w.0.reserve(tile.len() + 64);
                 header(&mut w, TILE_PLACED);
@@ -790,6 +803,10 @@ impl FromWorker {
             FAILED => FromWorker::Failed {
                 id: r.u32()?,
                 error: r.string()?,
+            },
+            PROGRESS => FromWorker::Progress {
+                id: r.u32()?,
+                doing: Doing::from_code(r.u32()?).ok_or(GridDecodeError::Invalid("progress"))?,
             },
             TILE_PLACED => FromWorker::Tile {
                 id: r.u32()?,
@@ -1250,6 +1267,10 @@ mod tests {
             FromWorker::Failed {
                 id: 2,
                 error: "grid 3 was never sent".into(),
+            },
+            FromWorker::Progress {
+                id: 3,
+                doing: Doing::counted(timefly_core::work::Step::Ground, 41, 100),
             },
             FromWorker::Tile {
                 id: 5,

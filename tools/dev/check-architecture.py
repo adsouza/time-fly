@@ -199,8 +199,9 @@ WRITERS = {
     # region's centre when it builds a new region.
     "RenderOrigin": {"fly_camera/chase.rs", "terrain/mod.rs"},
     # Each world writes the fly's pose and altitude while it shows the fly: the region's chase
-    # camera, or the globe flight.
-    "FlyPose": {"fly_camera/chase.rs", "globe_flight.rs"},
+    # camera, or the globe flight. While a dive's hourglass shows, the cloud moves the pose they
+    # wrote onto a circle round it.
+    "FlyPose": {"cloud/circle.rs", "fly_camera/chase.rs", "globe_flight.rs"},
     "FlyAltitude": {"fly_camera/chase.rs", "globe_flight.rs"},
     # The read models the HUD reads.
     "FlyPlace": {"application/position.rs"},

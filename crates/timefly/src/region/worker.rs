@@ -31,6 +31,7 @@ use timefly_core::hydrology::EraHydrology;
 use timefly_core::landuse::LandUseSteps;
 use timefly_core::region::grid::{RegionGrid, RegionSpec};
 use timefly_core::region::grid_codec::GridDecodeError;
+use timefly_core::work::Doing;
 use timefly_worldgen::pass::HydroInputs;
 use timefly_worldgen::remote::{
     ClimateKeys, FromWorker, GenerateRequest, GridKey, LandUseKeys, PassRequest, ToWorker,
@@ -307,6 +308,8 @@ pub struct Link {
     in_flight: HashMap<u32, RegionWork>,
     passes: HashMap<u32, PassWork>,
     awaiting: HashMap<u32, Option<EraBack>>,
+    /// What the worker last said it does, and for which pass or region.
+    doing: Option<(u32, Doing)>,
     /// The last regions made there, oldest first: it keeps their grids for their settlements.
     regions: VecDeque<(RegionSpec, u32)>,
     /// Each settlement tile asked for, and its bytes once it is in.
@@ -338,6 +341,7 @@ impl Link {
             in_flight: HashMap::new(),
             passes: HashMap::new(),
             awaiting: HashMap::new(),
+            doing: None,
             regions: VecDeque::new(),
             tiles: HashMap::new(),
             revival: None,
@@ -382,6 +386,7 @@ impl Link {
             self.finished.entry(id).or_insert_with(|| Err(why.clone()));
         }
         self.health = Health::Broken(why);
+        self.doing = None;
         self.keys = GridKeys::default();
         self.pass = None;
         self.passes.clear();
@@ -525,6 +530,10 @@ impl Link {
                 }
                 Ok(())
             }
+            FromWorker::Progress { id, doing } => {
+                self.doing = Some((id, doing));
+                Ok(())
+            }
             FromWorker::Tile { id, ms, tile } => {
                 if let Some(slot) = self.tiles.get_mut(&id) {
                     self.waiting_since = None;
@@ -641,6 +650,14 @@ impl Link {
             table: p.table.clone(),
             send_back,
         }
+    }
+
+    /// What the worker does for pass or region `id`, if it is at it. A region it runs its own
+    /// pass for reads as that pass until the region's turn.
+    pub fn doing(&self, id: u32) -> Option<Doing> {
+        let (at, doing) = self.doing?;
+        let pass = self.in_flight.get(&id).and_then(|region| region.pass_id);
+        (at == id || pass == Some(at)).then_some(doing)
     }
 
     fn allocate_id(&mut self) -> u32 {
@@ -1035,6 +1052,11 @@ pub fn start_pass(p: &HydroInputs) -> Option<u32> {
     LINK.with_borrow_mut(|l| l.as_mut().and_then(|l| l.start_pass(p)))
 }
 
+/// What the worker does for that pass or region ([`Link::doing`]).
+pub fn doing(id: u32) -> Option<Doing> {
+    LINK.with_borrow(|l| l.as_ref()?.doing(id))
+}
+
 /// The era [`start_pass`] asked for, once in ([`Link::take_era`]); an error without a worker.
 pub fn take_era(id: u32) -> Option<EraBack> {
     LINK.with_borrow_mut(|l| match l.as_mut() {
@@ -1350,6 +1372,10 @@ pub fn submit(
 }
 
 impl WorkerRun {
+    pub fn doing(&self) -> Option<Doing> {
+        doing(self.id)
+    }
+
     pub fn poll(&mut self) -> WorkerPoll {
         let Some(outcome) = LINK.with_borrow_mut(|l| match l.as_mut() {
             Some(l) => l.poll(self.id),
@@ -1605,6 +1631,71 @@ pub(crate) mod tests {
         let id = link.submit(&region, Some(&pass)).unwrap();
         assert!(link.poll(id).unwrap().is_ok());
         assert_eq!(state.borrow().0.finished(), 2, "one pass and one region");
+    }
+
+    /// The engine a slice at a time, as in the browser, each slice one step of its work.
+    struct SlicedPort(timefly_worker::Engine);
+
+    impl Port for SlicedPort {
+        fn post(&mut self, bytes: Vec<u8>) {
+            let _ = self.0.receive(&bytes);
+        }
+        fn take(&mut self) -> Vec<Incoming> {
+            let ticks = std::cell::Cell::new(0.0);
+            let clock = || ticks.replace(ticks.get() + 1.0);
+            let replies = self.0.run_for(2.0, &clock);
+            replies.into_iter().map(Incoming::Message).collect()
+        }
+    }
+
+    #[test]
+    fn the_worker_says_what_it_is_at_for_the_pass_and_region_that_wait() {
+        use timefly_core::work::Step;
+
+        let pass = crate::hydro::job::tests::tiny_inputs(
+            0.0,
+            timefly_core::hydrology::LatticeSizes {
+                recent_n: 16,
+                deep_n: 8,
+            },
+        );
+        let port = SlicedPort(timefly_worker::Engine::new());
+        let mut link = Link::new(Box::new(port), tiny_setup(&pass));
+        let steps = |said: &[Doing]| {
+            assert!(said.is_sorted(), "{said:?}");
+            let mut steps: Vec<_> = said.iter().map(|d| d.step).collect();
+            steps.dedup();
+            steps
+        };
+
+        let id = link.start_pass(&pass).unwrap();
+        assert_eq!(link.doing(id), None);
+        let mut said = Vec::new();
+        let era = loop {
+            if let Some(era) = link.take_era(id) {
+                break era.unwrap().0;
+            }
+            said.extend(link.doing(id));
+            assert_eq!(link.doing(id + 1), None, "another run's");
+        };
+        let pass_steps = steps(&said);
+        // So small a pass is through in a slice or two, which one to say so is up to the clock.
+        assert!(!pass_steps.is_empty());
+        assert!(
+            pass_steps.iter().all(|s| *s <= Step::LakeBeds),
+            "{pass_steps:?}"
+        );
+
+        let mut region = tiny_region();
+        region.hydro = Some(era);
+        let id = link.submit(&region, Some(&pass)).unwrap();
+        said.clear();
+        while link.poll(id).is_none() {
+            said.extend(link.doing(id));
+        }
+        let region_steps = steps(&said);
+        assert_eq!(region_steps.first(), Some(&Step::Hills));
+        assert!(region_steps.contains(&Step::Ground), "{region_steps:?}");
     }
 
     #[test]

@@ -1546,6 +1546,41 @@ fn budgeted_generation_matches_parallel() {
     );
 }
 
+/// A player waiting on a region is told what it is at, in order, natively and in the web's
+/// slices, and nothing once it is there.
+#[test]
+fn a_region_in_flight_says_what_it_is_at() {
+    use timefly::region::RegionDoing;
+    use timefly_core::work::Step;
+
+    #[derive(Resource, Default)]
+    struct Said(Vec<timefly_core::work::Doing>);
+    fn hear(doing: Res<RegionDoing>, mut said: ResMut<Said>) {
+        said.0.extend(doing.0);
+    }
+
+    for mode in [GenMode::Parallel, GenMode::web()] {
+        let settings = RegionSettings { mode, ..SMALL };
+        let mut app = region_app_with(&tiny_root(), settings, None, |app| {
+            app.init_resource::<Said>().add_systems(Last, hear);
+        });
+        assert_eq!(app.world().resource::<RegionDoing>().0, None);
+        request(&mut app, 0.0, 0.0, 0.0);
+        run_until(&mut app, RegionState::InRegion);
+        app.update();
+        assert_eq!(app.world().resource::<RegionDoing>().0, None);
+        let said = &app.world().resource::<Said>().0;
+        assert!(said.is_sorted(), "{said:?}");
+        assert_eq!(said[0], Step::Maps.into());
+        if mode != GenMode::Parallel {
+            // Sliced over many frames, the longest step is seen counting up.
+            let ground = said.iter().filter(|d| d.step == Step::Ground);
+            let counts: std::collections::BTreeSet<_> = ground.map(|d| d.percent).collect();
+            assert!(counts.len() > 1, "{said:?}");
+        }
+    }
+}
+
 /// The job applies the large budget to a time-boxed run's slices while `LargeGenBudget` says so
 /// (navigation sets it during first entries and covered snapshot changes).
 #[test]
