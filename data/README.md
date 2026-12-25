@@ -2,8 +2,8 @@
 
 ## Survey storage
 
-[Time Fly Data](https://github.com/adsouza/time-fly-data) stores the survey geometry and the
-large baked [world tables](tables/), which `python3 packaging/fetch_tables.py` puts under `data/`.
+[Time Fly Data](https://github.com/adsouza/time-fly-data) stores the survey geometry, the
+baked [railway tiles](#railway-tracks) and the large baked [world tables](tables/), which `python3 packaging/fetch_tables.py` puts under `data/`.
 This repository keeps the spatial and date indexes, audits, attribution and download pins.
 Each collection has its own `revision.txt` with a full data commit ID and a `packs.json`
 with file sizes and SHA-256 checksums. The sizes below cover each complete collection.
@@ -12,6 +12,7 @@ with file sizes and SHA-256 checksums. The sizes below cover each complete colle
 |---|---|---:|---|
 | [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-piers/` | 866 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
 | [Dated OpenStreetMap](osm/history/) | `osm-buildings/`, `osm-roads/` | 247 MB | [Revision](osm/history/revision.txt) · [Checksums](osm/history/packs.json) |
+| [Railways](#railway-tracks) | `railways/` | 112 MB | [Revision](railways/revision.txt) · [Checksums](railways/packs.json) |
 | [World tables](tables/) | `tables/`, `sources/` | 178 MB | [Revision](tables/revision.txt) · [Checksums](tables/packs.json) |
 | [OpenHistoricalMap](historical/) | `ohm-buildings/`, `historical-roads/`, `ohm-industry/`, `ohm-political/`, `today-districts/` | 309 MB | [Revision](historical/revision.txt) · [Checksums](historical/packs.json) |
 
@@ -1969,11 +1970,17 @@ only nearby tiles. The original RailGlobe and OHM snapshots were fetched Decembe
   or construction states. Historical completeness varies across regions and years.
   [OpenHistoricalMap test feature exclusions](#openhistoricalmap-test-features)
 
-Run from the repository root with uv and curl installed.
+[Time Fly Data](https://github.com/adsouza/time-fly-data/tree/main/railways) keeps the finished tiles.
+From the repository root, fetch and check the pinned ones with
+
+```sh
+python3 packaging/fetch_railways.py crates/timefly/assets/railways
+```
+
+Only a change to the sources or the rules needs the bake itself, with uv and curl installed.
 
 ```sh
 uv run --script tools/bakers/bake_railways.py
-python3 packaging/check_railways.py crates/timefly/assets/railways
 ```
 
 The game embeds the 2,592-byte occupancy index and the derived
@@ -2023,14 +2030,15 @@ visual references including [early steam](https://blog.railwaymuseum.org.uk/pict
 [Shinkansen](https://global.jr-central.co.jp/en/company/ir/factsheets/_pdf/factsheets2025.pdf#page=7)
 and [TGV](https://www.archives.sncf.com/operation-tgv-100/).
 
-Pages, Linux packaging and real-data CI share a cache of the raw bake.
+Pages, the packages and CI fetch the raw tiles from Time Fly Data, so no build asks Overpass.
 `uv run --script packaging/stage_railways.py SOURCE TARGET` checks that bake,
 writes each tile as one Zstandard frame under the same filename in a new
 directory, and checks every round trip. Pages and full Linux packages ship
 those frames. Slim downloads pin the compressed bytes in `data/native_downloads.json`.
 The loader also accepts raw local bakes, whose first directory offset is zero.
-A cold build needs access to GitHub raw content and the OpenHistoricalMap
-Overpass service. The script pins the RailGlobe commit and Overpass date,
+The bake needs access to GitHub raw content and the OpenHistoricalMap
+Overpass service, which refuses a query while it is answering the same one.
+The script pins the RailGlobe commit and Overpass date,
 sorts edges within each cell to normalize response ordering, and verifies the
 aggregate SHA-256 and compiled index before installing any tiles. Use
 `--out DIRECTORY` for a separate verification build. A deliberate snapshot
@@ -2105,7 +2113,10 @@ uv run --script tools/bakers/bake_urban_rail.py SOURCE
 
 Review the updated survey and source hashes before rebuilding the tiles with
 `--write-traffic`. Update the raw digest in `packaging/check_railways.py` and
-the tracked occupancy index if the set of tiles changes. Regenerate the native
+the tracked occupancy index if the set of tiles changes. Pin the new tiles with
+`python3 packaging/fetch_railways.py crates/timefly/assets/railways --write-pins`,
+[publish them](https://github.com/adsouza/time-fly-data/tree/main/railways#publishing-a-new-bake)
+and put their commit in [`revision.txt`](railways/revision.txt). Regenerate the native
 download pins with `python3 packaging/native_downloads.py ASSETS --write` on
 the staged assets.
 
