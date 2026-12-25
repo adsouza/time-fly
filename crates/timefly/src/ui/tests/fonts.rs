@@ -40,6 +40,7 @@ use crate::ui::status::{
 };
 use crate::ui::swim_note;
 use crate::ui::throttle::{ThrottleKind, throttle_line};
+use crate::ui::tilt_button;
 
 /// A string the UI draws: the font role it draws in, where it comes from, the text.
 type Drawn = (FontRole, &'static str, String);
@@ -312,6 +313,9 @@ fn drawn() -> Vec<Drawn> {
     );
     for word in climb_buttons::WORDS {
         add(Ui, "climb buttons", word.to_string());
+    }
+    for word in tilt_button::WORDS {
+        add(Ui, "tilt button", word.to_string());
     }
     // The sound level (`ui::sound_level`).
     for volume in 0..=crate::audio::mix::VOLUME_STEPS {
@@ -669,6 +673,7 @@ fn the_files_that_spawn_text_are_all_in_the_coverage_list() {
             "ui/status.rs",
             "ui/tally.rs",
             "ui/throttle.rs",
+            "ui/tilt_button.rs",
         ],
         "a file now spawns (or no longer spawns) text: update `drawn()` and this list"
     );

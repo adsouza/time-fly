@@ -284,7 +284,7 @@ WRITERS = {
 # (state, system sets, the pure flight step) lives in `application`.
 STATE_LAYER = ("clock", "time", "render_origin", "application", "region", "flight_input", "fly_camera",
                "globe_flight", "navigation", "session")
-ADAPTERS = ("asset_retry", "data", "discoveries", "downloads", "geolocation", "grid_load", "hydro", "landuse", "resume", "settings",
+ADAPTERS = ("asset_retry", "data", "device_tilt", "discoveries", "downloads", "geolocation", "grid_load", "hydro", "landuse", "resume", "settings",
             "storage", "window_memory", "work")
 PRESENTATION = ("aerialways", "airports", "airships", "art", "audio", "balloons", "boulders", "cloud", "clusters", "creature",
                 "globe", "gpu_table", "idle_views", "landmarks", "plants", "railways", "scatter", "scene", "settlement", "ships", "sky", "spotting", "terrain",

@@ -2,6 +2,7 @@
 //! tracking, and the pointer passing through it (key strip plan, Task 1).
 
 mod climb_buttons;
+mod tilt_button;
 
 use std::time::Duration;
 
@@ -95,6 +96,7 @@ impl Fixture {
             crate::ui::altitude::AltitudeOverlayPlugin,
             crate::ui::throttle::ThrottleOverlayPlugin,
             crate::ui::climb_buttons::ClimbButtonsPlugin,
+            crate::ui::tilt_button::TiltButtonPlugin { button: true },
         ))
         .add_systems(
             Startup,

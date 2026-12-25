@@ -257,7 +257,7 @@ job. `flight_input` turns the devices into intent, `fly_camera` and `globe_fligh
 | Layer | Modules |
 |---|---|
 | State and use cases | `clock`, `time`, `render_origin`, `application`, `region`, `flight_input`, `fly_camera`, `globe_flight`, `navigation`, `session` |
-| Adapters | `asset_retry`, `data`, `discoveries`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `window_memory`, `work` |
+| Adapters | `asset_retry`, `data`, `device_tilt`, `discoveries`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `window_memory`, `work` |
 | Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `boulders`, `cloud`, `clusters`, `creature`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `terrain`, `textures`, `ui`, `underwater`, `volcano`, `voxel`, `warmup`, `warplanes`, `water`, `webgl`, `wildlife` |
 | Support & tools | `args`, `bench`, `build_features`, `check_data`, `diagnostics`, `gpu`, `hydro_check`, `ridged_bake`, `tables`, `task_pools`, `world_consistency` |
 <!-- /layers -->
@@ -620,12 +620,14 @@ above the ground, the ground, under the water, the bed; or the water's surface, 
 globe), waiting out the clouds and any flight to a place. A button held down asks for it only until
 it is let go. Two fingers that spread or pinch climb exactly as far as they move. After a swipe the
 fly glides on (`flight_input::swipe`), at a speed set by the swipe's pace and length; the glide is
-kept with the throttles, and stops with them. Region hops reset climb and carry cruise through the
-clouds at up to 3×. Turnbacks stop both. Input over UI is ignored for flight. The HUD's `Cruise` and
-`Climb` lines show the fly's measured speeds (`ui::measured_speed`), not the throttles: each frame
-the meter samples the fly in the world on screen and smooths its forward and vertical speed over
-`Time<Real>`, skipping any frame across a world change or a placement (`FlyPlacements`, recorded by
-navigation, the benches and bug-shot repros, so a hop's ~100 km re-base never reads as speed).
+kept with the throttles, and stops with them. A tipped phone (`device_tilt`, from the browser's
+`deviceorientation` events) turns the fly and tilts the view by `flight_input::tilt`, while
+`ui::tilt_button` has it switched on. Region hops reset climb and carry cruise through the clouds at
+up to 3×. Turnbacks stop both. Input over UI is ignored for flight. The HUD's `Cruise` and `Climb`
+lines show the fly's measured speeds (`ui::measured_speed`), not the throttles: each frame the meter
+samples the fly in the world on screen and smooths its forward and vertical speed over `Time<Real>`,
+skipping any frame across a world change or a placement (`FlyPlacements`, recorded by navigation,
+the benches and bug-shot repros, so a hop's ~100 km re-base never reads as speed).
 
 ### The globe
 

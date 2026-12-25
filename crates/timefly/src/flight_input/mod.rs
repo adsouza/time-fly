@@ -7,6 +7,7 @@ pub mod minecraft;
 mod swipe;
 mod target;
 mod throttle_rules;
+mod tilt;
 mod touch;
 
 use bevy::ecs::system::SystemParam;
@@ -22,6 +23,7 @@ use crate::application::dive::DiveState;
 use crate::application::flight::{LOOK_RADIANS_PER_PX, MAX_STEP_S};
 use crate::application::navigation::{NavPhase, Navigation};
 use crate::application::schedule::{FlySystems, GlobeFlightSystems, NavigationSystems};
+use crate::device_tilt::{Reading, TiltSensor};
 use crate::region::RegionState;
 use crate::ui::OpenScreens;
 use crate::ui::copyable::MessageFocus;
@@ -45,6 +47,7 @@ use self::swipe::{SCREEN_S, Swipe};
 use self::target::{Destination, TargetWorld};
 pub(crate) use self::throttle_rules::ThrottleLimits;
 use self::throttle_rules::{apply_limits, controls_handed_over};
+use self::tilt::Tipped;
 use self::touch::{Gestures, TouchIntent};
 
 /// The writer of [`Throttles`] for everything but the keys (which this module steps itself):
@@ -211,6 +214,7 @@ struct Devices<'w, 's> {
     scroll: Option<Res<'w, AccumulatedMouseScroll>>,
     touch: MessageReader<'w, 's, TouchInput>,
     focus: MessageReader<'w, 's, WindowFocused>,
+    tilt: Option<Res<'w, TiltSensor>>,
     message_focus: MessageFocus<'w, 's>,
 }
 
@@ -265,6 +269,7 @@ struct InputState {
     coast_scroll_lines: f64,
     gestures: Gestures,
     swipe: Swipe,
+    tipped: Tipped,
     clicks: Clicks,
     destination: Option<Destination>,
     /// Whether the camera was below the fly as this pinch began.
@@ -322,6 +327,8 @@ struct Frame<'k> {
     /// The window's shorter side (px).
     short_side: f32,
     touch: TouchIntent,
+    /// How the phone is held, while it steers.
+    tilt: Option<Reading>,
     /// Where a double-click (or the Minecraft right-click) asks to fly.
     double_click: Option<Vec2>,
     dt_s: f64,
@@ -428,6 +435,7 @@ fn gather_intent(
         .climbing
         .step(climb, &frame, &mut asked, &around, to_place);
     auto_climb.set_if_neq(climb);
+    tip(&mut state.tipped, &frame, to_place, &mut asked);
     let (next, mut intent) = finish_intent(asked, &frame, to_place, *limits);
     if *throttles != next {
         *throttles = next;
@@ -586,6 +594,7 @@ fn read_frame<'k>(
         window_focused: window.is_none_or(|(_, w)| w.focused),
         short_side: window.map_or(1.0, |(_, w)| w.width().min(w.height()).max(1.0)),
         touch,
+        tilt: devices.tilt.as_ref().and_then(|t| t.reading()),
         double_click,
         dt_s: time.delta_secs_f64().min(f64::from(MAX_STEP_S)),
         now_s: real.elapsed_secs_f64(),
@@ -698,6 +707,19 @@ fn decide_intent(
             .then(|| f.touch.double_tap.or(f.double_click))
             .flatten(),
         climb: None,
+    }
+}
+
+/// Adds what tipping the phone asks for. A flight to a place turns the fly by itself, but the view
+/// still tilts.
+fn tip(tipped: &mut Tipped, f: &Frame, to_place: bool, asked: &mut Asked) {
+    let steer = tipped.step(f.tilt, f.dt_s as f32);
+    if f.modal || f.view == FlightView::Uncontrolled {
+        return;
+    }
+    asked.look_delta.y -= steer.look_up / LOOK_RADIANS_PER_PX;
+    if !to_place {
+        asked.held.turn = (asked.held.turn + steer.turn).clamp(-1.0, 1.0);
     }
 }
 
