@@ -936,7 +936,7 @@ fn cairo_khalij_and_ponds_follow_their_historical_dates() {
 }
 
 /// The Khalij doesn't stop at Cairo's edge (the owner's bug shot, 2026-12-25): it runs on without
-/// a gap through the fields to al-Khusus, thinning out there.
+/// a gap from the Nile through the fields to al-Khusus, thinning out there.
 #[test]
 fn cairo_khalij_runs_on_through_the_fields() {
     let end = |id: &str, last: bool| {
@@ -950,6 +950,10 @@ fn cairo_khalij_runs_on_through_the_fields() {
     );
     assert_eq!(end(south, true), end(north, false));
     assert_eq!(end(north, true), end(fields, false));
+    // Its mouth lies in the Nile as the regions draw it: 31.213 to 31.216 E here, a kilometre
+    // west of the bank of the time.
+    let [lat, lon] = end(south, false);
+    assert!((30.017..30.020).contains(&lat) && (31.2131..31.2161).contains(&lon));
     let [lat, lon] = end(fields, true);
     assert!(lat > 30.16 && lon > 31.30, "ends at {lat}, {lon}");
 
