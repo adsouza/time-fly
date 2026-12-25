@@ -7,6 +7,7 @@
 //! itself shows. A button with nowhere to go (on the ground, over the globe at its farthest, while
 //! the clouds hold the fly) fades and does nothing, and so do both on the way to a double-tapped
 //! place, where a touch on them ends the flight as one anywhere else does.
+use bevy::ecs::system::SystemParam;
 use bevy::picking::pointer::{PointerId, PointerPressState};
 use bevy::prelude::*;
 
@@ -22,10 +23,11 @@ use crate::session::snapshot::ShotRestore;
 
 /// What a button covers of the world (px): no more than its words need, on a small screen (owner,
 /// 2026-12-24)...
-const PILL_PX: Vec2 = Vec2::new(80.0, 28.0);
+const PILL_PX: Vec2 = Vec2::new(80.0, PILL_HEIGHT_PX);
+pub(super) const PILL_HEIGHT_PX: f32 = 28.0;
 /// ...and the room round it that takes a tap, for a thumb. Above and below it reaches over the
 /// column's lines, which take none.
-const REACH_PX: Vec2 = Vec2::new(8.0, 8.0);
+pub(super) const REACH_PX: Vec2 = Vec2::new(8.0, 8.0);
 const CHEVRON_PX: f32 = 7.0;
 /// The least there is between the column and the strip.
 const GAP_PX: f32 = 4.0;
@@ -260,29 +262,40 @@ fn yield_to_restore(restore: Res<ShotRestore>, mut climb: ResMut<AutoClimb>) {
     }
 }
 
-fn set_display(node: &mut Mut<Node>, shown: bool) {
+pub(super) fn set_display(node: &mut Mut<Node>, shown: bool) {
     let display = if shown { Display::Flex } else { Display::None };
     if node.display != display {
         node.display = display;
     }
 }
 
+/// Whether the touchscreen's own controls show: with the key strip's gestures.
+#[derive(SystemParam)]
+pub(super) struct TouchControls<'w, 's> {
+    last: Option<Res<'w, LastInput>>,
+    restore: Option<Res<'w, ShotRestore>>,
+    strip: Query<'w, 's, &'static Node, With<KeyStrip>>,
+}
+
+impl TouchControls<'_, '_> {
+    pub(super) fn show(&self) -> bool {
+        self.last.as_ref().is_some_and(|l| l.0 == InputKind::Touch)
+            && self.strip.iter().any(|n| n.display != Display::None)
+            && !self.restore.as_ref().is_some_and(|r| r.restoring())
+    }
+}
+
 type ButtonNode = (With<ClimbButton>, Without<Sign>, Without<KeyStrip>);
 
-#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn show_buttons(
     climb: Res<AutoClimb>,
     dive: Option<Res<DiveState>>,
-    last: Option<Res<LastInput>>,
-    restore: Option<Res<ShotRestore>>,
-    strip: Query<&Node, With<KeyStrip>>,
+    touch: TouchControls,
     mut buttons: Query<(&mut Node, &mut Pickable), ButtonNode>,
     mut signs: Query<(&Sign, &mut Node), Without<KeyStrip>>,
     mut words: Query<(&ClimbWord, &mut Text)>,
 ) {
-    let touch = last.is_some_and(|l| l.0 == InputKind::Touch);
-    let strip_shows = strip.iter().any(|n| n.display != Display::None);
-    let restoring = restore.is_some_and(|r| r.restoring());
+    let shown = touch.show();
     // On the way to a place, a touch on a button is the world's.
     let pickable = if climb.to_place() {
         Pickable::IGNORE
@@ -290,7 +303,7 @@ fn show_buttons(
         Pickable::default()
     };
     for (mut node, mut picks) in &mut buttons {
-        set_display(&mut node, touch && strip_shows && !restoring);
+        set_display(&mut node, shown);
         picks.set_if_neq(pickable);
     }
     for (sign, mut node) in &mut signs {

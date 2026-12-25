@@ -22,6 +22,7 @@ pub(in crate::flight_input) fn frame<'k>(
         window_focused: true,
         short_side: 400.0,
         touch: TouchIntent::default(),
+        tilt: None,
         double_click: None,
         dt_s: 0.02,
         now_s: 1.0,
@@ -129,4 +130,36 @@ fn the_minecraft_climb_follows_the_height_and_the_throttle_does_not() {
     );
     // The throttles: a full climb throttle is 1x whatever the height.
     assert_eq!(held(KeyCode::KeyQ, region, 300_000.0, false), 1.0);
+}
+
+#[test]
+fn a_tipped_phone_steers_but_not_the_flight_to_a_place() {
+    let tip_right = |f: &mut Frame, to_place: bool| {
+        let mut state = InputState::default();
+        f.dt_s = 0.02;
+        let mut steer = |f: &mut Frame, beta: f64, gamma: f64| {
+            f.tilt = Reading::new(beta, gamma, 0);
+            let mut asked = decide_intent(
+                &mut state,
+                f,
+                Throttles::default(),
+                ThrottleLimits::default(),
+            );
+            for _ in 0..49 {
+                tip(&mut state.tipped, f, to_place, &mut asked);
+            }
+            (asked.held.turn, asked.look_delta.y)
+        };
+        assert_eq!(steer(f, 40.0, 0.0), (0.0, 0.0), "level");
+        // To the right and forward: a turn right, and the view down.
+        steer(f, 20.0, 40.0)
+    };
+    let keys = ButtonInput::default();
+    let (turn, down) = tip_right(&mut frame(&keys, FlightView::Globe), false);
+    assert!(turn > 0.0 && down > 0.0, "{turn} {down}");
+    let (turn, down) = tip_right(&mut frame(&keys, FlightView::Globe), true);
+    assert!(turn == 0.0 && down > 0.0, "{turn} {down}");
+    let mut covered = frame(&keys, FlightView::Globe);
+    covered.modal = true;
+    assert_eq!(tip_right(&mut covered, false), (0.0, 0.0));
 }

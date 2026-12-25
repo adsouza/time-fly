@@ -33,6 +33,7 @@ pub mod status;
 mod swim_note;
 pub mod tally;
 pub mod throttle;
+mod tilt_button;
 
 use bevy::ecs::system::SystemParam;
 use bevy::picking::hover::Hovered;
@@ -147,6 +148,9 @@ impl Plugin for GameUiPlugins {
             button: cfg!(target_arch = "wasm32"),
         })
         .add_plugins(climb_buttons::ClimbButtonsPlugin)
+        .add_plugins(tilt_button::TiltButtonPlugin {
+            button: crate::device_tilt::offered(),
+        })
         .init_resource::<PointerOverUi>()
         .add_systems(PreUpdate, track_pointer_over_ui);
     }

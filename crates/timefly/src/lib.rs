@@ -23,6 +23,7 @@ pub mod cloud;
 pub mod clusters;
 pub mod creature;
 pub mod data;
+pub mod device_tilt;
 pub mod diagnostics;
 pub mod discoveries;
 #[cfg(not(target_arch = "wasm32"))]
