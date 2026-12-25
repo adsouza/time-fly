@@ -84,6 +84,11 @@ impl MaterialExtension for LampExtension {
     fn fragment_shader() -> ShaderRef {
         LAMP_SHADER.into()
     }
+
+    // The region camera's prepass is the plants'.
+    fn enable_prepass() -> bool {
+        false
+    }
 }
 
 /// The matte material of `colour` (sRGB) in a building lit by `lamps`, in the ground if it has a

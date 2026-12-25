@@ -163,8 +163,6 @@ fn load_bevy_shaders() -> Vec<(AssetId<Shader>, Shader)> {
                 ..default()
             }),
     )
-    // As the game has them.
-    .add_plugins(timefly::scene::SteadyDepthPlugin)
     // The UI material pipeline loads `ui_vertex_output`, which the time glass imports, only
     // once a UI material is registered.
     .add_plugins(bevy::ui_render::UiMaterialPlugin::<
@@ -696,25 +694,6 @@ fn solid_ground_compiles_without_a_discard() {
     assert!(failures.is_empty(), "{}", failures.join("\n\n"));
     discards.sort_unstable();
     assert_eq!(discards, [(false, true), (true, false)]);
-}
-
-/// What the region camera draws in its depth prepass and again in colour must be placed alike to the
-/// bit, or parts of it come and go: Bevy's vertex outputs for the two are marked `@invariant`, as the
-/// plants' own is. The other tests here compile the marked shaders.
-#[test]
-fn bevys_two_passes_place_a_vertex_alike() {
-    let mut positions: Vec<_> = bevy_shaders()
-        .iter()
-        .filter(|(_, s)| s.path.contains("bevy_pbr") && s.path.ends_with("io.wesl"))
-        .map(|(_, s)| {
-            let source = s.source.as_str();
-            let marked = source.matches("@invariant @builtin(position)").count();
-            let name = s.path.rsplit(['/', '\\']).next().unwrap_or_default();
-            (name, marked, source.matches("@builtin(position)").count())
-        })
-        .collect();
-    positions.sort_unstable();
-    assert_eq!(positions, [("forward_io.wesl", 1, 1), ("io.wesl", 1, 1)]);
 }
 
 /// The scatter shader is checked with the field boulders' pipeline too (M4 Task 10): their

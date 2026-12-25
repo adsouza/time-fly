@@ -387,7 +387,7 @@ pub fn app(
             clusters::NoClusteringPlugin,
             idle_views::IdleViewTexturesPlugin,
             scene::EdgesPlugin,
-            scene::SteadyDepthPlugin,
+            scene::DrawnOncePlugin,
         ),
         time::TimePlugin,
         GlobeDataPlugin::default(),

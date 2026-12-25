@@ -43,6 +43,11 @@ impl MaterialExtension for PondExtension {
     fn fragment_shader() -> ShaderRef {
         POND_SHADER.into()
     }
+
+    // The region camera's prepass is the plants'.
+    fn enable_prepass() -> bool {
+        false
+    }
 }
 
 /// The material of a lake whose deep water is of `colour` (sRGB).

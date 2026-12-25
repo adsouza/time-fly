@@ -46,6 +46,11 @@ impl MaterialExtension for SurfaceExtension {
     fn fragment_shader() -> ShaderRef {
         SURFACE_SHADER.into()
     }
+
+    // The region camera's prepass is the plants'.
+    fn enable_prepass() -> bool {
+        false
+    }
 }
 
 /// Maps a landmark surface [`Finish`] to its shared kit [`Surface`], repeat size (m),
