@@ -51,6 +51,7 @@ use bevy::shader::ShaderRef;
 
 use crate::gpu_table::{Table, table};
 use crate::plants::crowds::{PLANT_CROWD_DEF, crowd_layout};
+use crate::plants::tiles::SUDDEN_LODS;
 use crate::scatter::add_scatter_pool_systems;
 use crate::scene::full_sun_illumination;
 
@@ -463,9 +464,13 @@ impl MaterialExtension for PlantExtension {
         descriptor.vertex.buffers = vec![layout.0.get_layout(&attributes)?];
         if key.bind_group_data.crowd {
             descriptor.vertex.buffers.push(crowd_layout());
-            descriptor.vertex.shader_defs.push(PLANT_CROWD_DEF.into());
-            if let Some(fragment) = descriptor.fragment.as_mut() {
-                fragment.shader_defs.push(PLANT_CROWD_DEF.into());
+            // Bevy sets the crossfade's def for an entity with a visibility range, a crowd has none.
+            let fades = (!SUDDEN_LODS).then_some("VISIBILITY_RANGE_DITHER");
+            for def in fades.into_iter().chain([PLANT_CROWD_DEF]) {
+                descriptor.vertex.shader_defs.push(def.into());
+                if let Some(fragment) = descriptor.fragment.as_mut() {
+                    fragment.shader_defs.push(def.into());
+                }
             }
         }
         specialize_plant_pipeline(descriptor, key.bind_group_data.surface);

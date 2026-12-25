@@ -55,7 +55,7 @@
 import bevy_pbr::render::mesh_functions::{get_world_from_local, get_tag, mesh_normal_local_to_world};
 @if(PLANT_CROWD && !PREPASS_PIPELINE)
 import bevy_pbr::render::mesh_types::MESH_FLAGS_SHADOW_RECEIVER_BIT;
-@if(VISIBILITY_RANGE_DITHER)
+@if(VISIBILITY_RANGE_DITHER && !PLANT_CROWD)
 import bevy_pbr::render::mesh_functions::get_visibility_range_dither_level;
 import bevy_pbr::render::mesh_view_bindings::view;
 import package::view_capsule::view_capsule_fade;
@@ -193,13 +193,15 @@ struct Vertex {
     @location(2) uv: vec2<f32>,
     @location(5) color: vec4<f32>,
     // `CrowdInstance` in plants/crowds.rs, one for each plant: where it stands (render space) and
-    // its height (m), its turn about +y (radians), its tag.
+    // its height (m), its turn about +y (radians), its tag, its LOD's dither level.
     @if(PLANT_CROWD)
     @location(6) place: vec4<f32>,
     @if(PLANT_CROWD)
     @location(7) yaw: f32,
     @if(PLANT_CROWD)
     @location(8) tag: u32,
+    @if(PLANT_CROWD)
+    @location(9) dither: i32,
 }
 
 struct PlantVertexOutput {
@@ -413,7 +415,9 @@ fn vertex(in: Vertex) -> PlantVertexOutput {
         out.fade = smoothstep(look.far.x, look.far.y, out.distance)
             * (1.0 - outer) * (f32(tag & 255u) / 255.0);
     }
-    @if(VISIBILITY_RANGE_DITHER)
+    @if(VISIBILITY_RANGE_DITHER && PLANT_CROWD)
+    out.visibility_range_dither = in.dither;
+    @if(VISIBILITY_RANGE_DITHER && !PLANT_CROWD)
     out.visibility_range_dither = get_visibility_range_dither_level(
         in.instance_index,
         world_from_local[3],

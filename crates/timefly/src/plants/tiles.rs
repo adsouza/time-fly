@@ -57,6 +57,7 @@
 
 use std::any::TypeId;
 use std::collections::{BTreeMap, HashMap};
+use std::ops::Range;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -155,6 +156,9 @@ pub const PLANT_POOL_CHUNK: usize = 8;
 /// WebGL2 has no crossfade between levels of detail (`crate::webgl`): the sets change them at once
 /// themselves, which spares Bevy measuring the distance to every slot in every frame.
 pub(crate) const SUDDEN_LODS: bool = cfg!(all(feature = "webgl", target_arch = "wasm32"));
+/// Whether plants are drawn in [crowds](super::crowds) rather than as an entity each: on the web,
+/// whose page has one thread for every entity.
+pub(crate) const CROWDS: bool = cfg!(target_arch = "wasm32");
 /// Placed tiles kept per class: this many times the class's needed set.
 pub const CACHE_FACTOR: usize = 2;
 /// The classes streamed here: every one (boulders since M4 Task 10).
@@ -174,8 +178,7 @@ pub struct PlantSettings {
     pub mode: GenMode,
     /// The most instances each class shows, by `SizeClass as usize`.
     pub caps: [usize; 4],
-    /// Plants drawn in crowds ([`super::crowds`]) instead of an entity each, their LODs changing
-    /// at once: WebGL's way.
+    /// Plants drawn in crowds ([`super::crowds`]) instead of an entity each ([`CROWDS`]).
     pub crowds: bool,
 }
 
@@ -192,7 +195,7 @@ impl Default for PlantSettings {
                 GenMode::Parallel
             },
             caps: tier.caps(),
-            crowds: SUDDEN_LODS,
+            crowds: CROWDS,
         }
     }
 }
@@ -732,6 +735,8 @@ pub struct PlacedPool {
     /// `[near, far]` (m): Bevy's visibility range of the pool's LOD, margins included, or where it
     /// changes ([`SUDDEN_LODS`]).
     pub lod_m: [f32; 2],
+    /// The bands (m) its LOD fades in and out over: the margins of Bevy's visibility range.
+    fade_m: [Range<f32>; 2],
     /// How far (m) past `lod_m` the set holds instances.
     lod_slack_m: f32,
     pub set: Arc<[ScatterInstance]>,
@@ -788,6 +793,12 @@ fn lod_bounds_m(range: ScatterRange, sudden: bool) -> [f32; 2] {
     }
 }
 
+/// The bands ([`PlacedPool::dither_level`]) a pool drawn over `range` fades in and out over.
+fn fade_bands_m(range: ScatterRange) -> [Range<f32>; 2] {
+    let range = range.visibility_range();
+    [range.start_margin, range.end_margin]
+}
+
 impl PlacedPool {
     /// A pool of the tile at `site`, its set for the site's camera, nothing drawing it yet.
     fn placed<M: Material>(
@@ -819,6 +830,7 @@ impl PlacedPool {
             instances,
             reach,
             lod_m: lod_bounds_m(range, sudden),
+            fade_m: fade_bands_m(range),
             lod_slack_m: if sudden { 0.0 } else { SET_SLACK_M },
             set: Arc::from([]),
             slots: Vec::new(),
@@ -829,6 +841,30 @@ impl PlacedPool {
     /// Whether its plants are drawn by the [crowds](super::crowds), not by slots of its own.
     pub fn crowd(&self) -> bool {
         self.entity == Entity::PLACEHOLDER
+    }
+
+    /// Bevy's dither level (`get_visibility_range_dither_level`) of a plant `distance_m` from the
+    /// camera: 0 whole, toward -16 as its LOD fades in, toward 16 as it fades out, none out of the
+    /// range. Whole where the LODs [change at once](SUDDEN_LODS), as the set's members are then.
+    pub fn dither_level(&self, distance_m: f32, sudden: bool) -> Option<i32> {
+        if sudden {
+            return Some(0);
+        }
+        let [fade_in, fade_out] = &self.fade_m;
+        if !(fade_in.start..fade_out.end).contains(&distance_m) {
+            return None;
+        }
+        let level = |band: &Range<f32>| {
+            let share = (distance_m - band.start) / (band.end - band.start);
+            ((share * 16.0).round() as i32).clamp(0, 16)
+        };
+        Some(if distance_m >= fade_out.start {
+            level(fade_out)
+        } else if distance_m >= fade_in.end {
+            0
+        } else {
+            level(fade_in) - 16
+        })
     }
 
     /// Whether instance `k` can show, within [`SET_SLACK_M`], for a camera at `camera`

@@ -1,11 +1,11 @@
-//! Plants drawn in crowds, on WebGL: one entity for all the plants of a (kind, LOD, material,
+//! Plants drawn in crowds, on the web: one entity for all the plants of a (kind, LOD, material,
 //! shape) round the camera, and one buffer a frame with where each stands.
 //!
-//! A scatter pool has an entity for each plant. With storage buffers Bevy draws those that share
-//! a mesh at once, and only what changed costs anything. WebGL2 has none: every entity is culled,
-//! extracted and batched on the page's thread each frame, at most 23 fit in a draw, and in flight
-//! hundreds are specialised and queued again. That took a quarter of a phone's frame over a
-//! forest standing still, and more in flight.
+//! A scatter pool has an entity for each plant. A browser's page has one thread for all of them,
+//! and in flight hundreds a frame change their LOD or their tile: each is specialised, queued and
+//! taken out of its bin again. That was the largest part of a slow frame over a forest with WebGPU.
+//! WebGL2 has no storage buffers either, so even plants that stand still are culled, extracted and
+//! batched every frame, and at most 23 fit in a draw.
 //!
 //! The tiles keep choosing what is drawn ([`PlacedPool::set`]); a crowd's pool only has no
 //! entity ([`Entity::PLACEHOLDER`]). [`gather_crowds`] writes the shown tiles' plants in view to
@@ -13,6 +13,7 @@
 //! (`plants.wesl`, `PLANT_CROWD`), and [`DrawCrowd`] draws a crowd's stretch of it.
 //!
 //! [`PlacedPool::set`]: super::tiles::PlacedPool::set
+//! [`PlacedPool::dither_level`]: super::tiles::PlacedPool::dither_level
 
 use std::collections::HashMap;
 use std::ops::Range;
@@ -55,15 +56,15 @@ use bytemuck::{Pod, Zeroable};
 use timefly_core::vegetation::kinds::PLANT_VARIANTS;
 
 use super::material::PlantMaterial;
-use super::tiles::{PlantAssets, PlantTiles, PoolKey};
+use super::tiles::{PlantAssets, PlantTiles, PoolKey, SUDDEN_LODS};
 use crate::render_origin::RenderOrigin;
-use crate::scene::{DrawnCopies, PlantTileSystems, RegionCamera, TERRAIN_LAYER};
+use crate::scene::{DrawnCopies, PlantTileSystems, PlantView, RegionCamera, TERRAIN_LAYER};
 
 /// `plants.wesl`'s shader def for a crowd's plants, each placed by the instance's attributes.
 pub const PLANT_CROWD_DEF: &str = "PLANT_CROWD";
 
 /// One plant as the shader reads it: where it stands (render space, m), its height (m), its turn
-/// about `+y` (radians) and its [`plant_tag`](crate::plants::material::plant_tag).
+/// about `+y` (radians), its [`plant_tag`](crate::plants::material::plant_tag) and its LOD's fade.
 #[derive(Copy, Clone, Debug, PartialEq, Pod, Zeroable)]
 #[repr(C)]
 pub struct CrowdInstance {
@@ -71,6 +72,8 @@ pub struct CrowdInstance {
     pub height_m: f32,
     pub yaw: f32,
     pub tag: u32,
+    /// How far its LOD is faded: [`PlacedPool::dither_level`].
+    pub dither: i32,
 }
 
 /// [`CrowdInstance`]'s place in the pipeline: the second vertex buffer.
@@ -87,6 +90,7 @@ pub fn crowd_layout() -> VertexBufferLayout {
             attribute(VertexFormat::Float32x4, 0, 6),
             attribute(VertexFormat::Float32, 16, 7),
             attribute(VertexFormat::Uint32, 20, 8),
+            attribute(VertexFormat::Sint32, 24, 9),
         ],
     }
 }
@@ -212,6 +216,7 @@ fn in_view(frustum: Option<&Frustum>, origin: Vec3, height_m: f32, radius: f32) 
 fn gather_crowds(
     tiles: Res<PlantTiles>,
     origin: Res<RenderOrigin>,
+    view: Option<Res<PlantView>>,
     cameras: Query<&Frustum, With<RegionCamera>>,
     lone: Query<(Entity, &GlobalTransform, &MeshTag), With<LoneCrowd>>,
     mut copies: Query<&mut DrawnCopies>,
@@ -224,6 +229,7 @@ fn gather_crowds(
         drawn,
     } = &mut *crowds;
     let frustum = cameras.iter().next();
+    let eye = view.map_or(Vec3::ZERO, |v| origin.to_render(v.camera_local_m));
     for tile in tiles.placed().filter(|t| t.shown) {
         let rect = tile.key.rect();
         let corner = origin.to_render(DVec3::new(rect.min_m[0], 0.0, rect.min_m[1]));
@@ -237,12 +243,16 @@ fn gather_crowds(
                 };
                 let crowd = &mut crowds[crowd];
                 let at = corner + i.translation;
+                let Some(dither) = pool.dither_level(eye.distance(at), SUDDEN_LODS) else {
+                    continue;
+                };
                 if in_view(frustum, at, i.scale, crowd.radius) {
                     crowd.plants.push(CrowdInstance {
                         origin: at.to_array(),
                         height_m: i.scale,
                         yaw: i.yaw,
                         tag: i.tag,
+                        dither,
                     });
                 }
             }
@@ -265,6 +275,7 @@ fn gather_crowds(
             height_m: transform.scale().y,
             yaw: 0.0,
             tag: tag.value,
+            dither: 0,
         };
         drawn.add(entity, &[plant]);
     }
@@ -526,7 +537,7 @@ mod tests {
     use crate::plants::tiles::tests::{enter, finland, place_camera, plant_app, settle};
     use crate::region::GenMode;
     use crate::scatter::{ScatterPool, ScatterSlot};
-    use crate::scene::PlantTier;
+    use crate::scene::{PlantTier, plant_range_scaled};
 
     /// A boreal wood drawn in crowds, seen from 30 m over it.
     fn wood() -> App {
@@ -553,17 +564,25 @@ mod tests {
         out
     }
 
-    /// The same of the shown tiles' sets.
+    /// The same of the shown tiles' sets, those that Bevy would show at their LOD's range.
     fn wanted(app: &App) -> BTreeMap<(u32, [u32; 3], u32), usize> {
         let origin = app.world().resource::<RenderOrigin>();
         let mut out = BTreeMap::new();
         let tiles = app.world().resource::<PlantTiles>();
+        let eye = origin.to_render(app.world().resource::<PlantView>().camera_local_m);
         for t in tiles.placed().filter(|t| t.shown) {
             let [x, z] = t.key.rect().min_m;
             let corner = origin.to_render(DVec3::new(x, 0.0, z));
-            for i in t.pools.iter().filter(|p| p.crowd()).flat_map(|p| &*p.set) {
-                let at = (corner + i.translation).to_array().map(f32::to_bits);
-                *out.entry((i.tag, at, i.scale.to_bits())).or_default() += 1;
+            for pool in t.pools.iter().filter(|p| p.crowd()) {
+                let range = plant_range_scaled(PlantTier::Web, t.key.class, pool.key.lod, 1.0);
+                let range = range.visibility_range();
+                for i in &*pool.set {
+                    let at = corner + i.translation;
+                    if range.is_visible_at_all(eye.distance(at)) {
+                        let at = at.to_array().map(f32::to_bits);
+                        *out.entry((i.tag, at, i.scale.to_bits())).or_default() += 1;
+                    }
+                }
             }
         }
         out
@@ -575,6 +594,24 @@ mod tests {
         let plants = drawn(&app);
         assert!(plants.len() > 500, "{} plants", plants.len());
         assert_eq!(plants, wanted(&app));
+        // A plant in the band between two LODs is drawn in both, its fades those of one plant.
+        let mut fading: HashMap<_, Vec<i32>> = HashMap::new();
+        for p in app.world().resource::<Crowds>().drawn().flat_map(|c| c.1) {
+            let at = p.origin.map(f32::to_bits);
+            fading.entry((p.tag, at)).or_default().push(p.dither);
+        }
+        let ins = |l: &[i32]| l.iter().filter(|&&l| l < 0).count();
+        let outs = |l: &[i32]| l.iter().filter(|&&l| l > 0).count();
+        let crossing = fading.values().filter(|l| ins(l) > 0 && outs(l) > 0);
+        let crossing: Vec<_> = crossing.collect();
+        assert!(crossing.len() > 5, "{} between two LODs", crossing.len());
+        for levels in crossing {
+            let out = levels.iter().find(|&&l| l > 0).unwrap();
+            assert!(
+                levels.iter().all(|l| l == out || *l == out - 16),
+                "{levels:?}"
+            );
+        }
         let world = app.world_mut();
         let mut pools = world.query::<&ScatterPool<PlantMaterial>>();
         assert_eq!(pools.iter(world).count(), 0);
@@ -691,6 +728,7 @@ mod tests {
             height_m: 4.0,
             yaw: 0.0,
             tag: 7,
+            dither: 0,
         };
         assert_eq!(crowds.drawn().collect::<Vec<_>>(), [(e, &[plant][..])]);
     }
@@ -698,7 +736,7 @@ mod tests {
     #[test]
     fn the_instance_buffer_has_a_plants_bytes_and_locations_of_its_own() {
         let layout = crowd_layout();
-        assert_eq!(layout.array_stride, 24);
+        assert_eq!(layout.array_stride, 28);
         assert_eq!(layout.step_mode, VertexStepMode::Instance);
         for a in &layout.attributes {
             assert!(a.offset + a.format.size() <= layout.array_stride);
