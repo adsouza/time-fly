@@ -209,6 +209,11 @@ pub struct Reach {
     /// between banks.
     #[serde(default)]
     pub walled: bool,
+    /// How far (m) on each side a painted reach waters fields, 0 for none: the ecology pass
+    /// greens its banks and gathers a dry land's fields by it, as by a river
+    /// (`timefly_worldgen`'s `EcologyPass::with_canals`).
+    #[serde(default)]
+    pub fields_m: f64,
     /// Local tapered narrowings along the reach.
     #[serde(default)]
     pub narrows: Vec<Narrow>,
@@ -280,6 +285,10 @@ impl Table {
             if r.walled && !r.dug || r.dug && !(r.painted && r.level_m.is_some()) {
                 return Err(TableError::BadLevel(r.id.clone()));
             }
+            // Only the paint's canals are missing from the water that the fields gather by.
+            if !(0.0..=12_000.0).contains(&r.fields_m) || r.fields_m > 0.0 && !r.painted {
+                return Err(TableError::BadSize(r.id.clone()));
+            }
             if r.level_m.is_some_and(|l| !(-500.0..=5_000.0).contains(&l)) {
                 return Err(TableError::BadLevel(r.id.clone()));
             }
@@ -344,6 +353,8 @@ pub struct Look {
     pub embanked: bool,
     /// Whether the paint draws it ([`Reach::painted`]).
     pub painted: bool,
+    /// How far (m) on each side it waters fields ([`Reach::fields_m`]).
+    pub fields_m: f64,
     pub caption: String,
 }
 
@@ -358,6 +369,7 @@ pub fn look_at(reach: &Reach, year: CalendarYear) -> Option<Look> {
         level_m: reach.level_m,
         embanked: reach.embanked,
         painted: reach.painted,
+        fields_m: reach.fields_m,
         caption: stage.caption.clone(),
     })
 }

@@ -2213,6 +2213,9 @@ Each reach's dated stages (dug, rebuilt, dry, gone), widths and depths are in
 [`landmarks/canal_sources`](landmarks/canal_sources), each stage with its sources; figures not yet
 cited are marked "builder's estimate (to cite)". The 2026-12-08 bake: 11 reaches, 2,360 km.
 
+A `painted` reach that waters farmland gives how far it does so on each side as `fields_m`: its
+banks grow green in dry land, and HYDE's fields there are moved to it, as they are to a river.
+
 Each survey updates its own file in `data/landmarks/canal_sources`. After rebuilding any surveys, run
 `PYTHONPATH=tools/bake python3 -m timefly_bake.canal_sources` from the repository root. The assembler
 checks reach IDs and publishes the metadata and TFC1 geometry together in a single TFC2 file.

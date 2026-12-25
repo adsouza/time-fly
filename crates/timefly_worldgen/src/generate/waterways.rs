@@ -283,6 +283,7 @@ mod tests {
                 level_m: None,
                 embanked: false,
                 painted: false,
+                fields_m: 0.0,
                 caption: String::new(),
             },
             points: vec![DVec2::new(-600., 0.), DVec2::new(600., 0.)],

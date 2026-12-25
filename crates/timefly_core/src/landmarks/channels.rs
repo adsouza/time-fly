@@ -407,6 +407,7 @@ mod tests {
                 level_m: None,
                 embanked: false,
                 painted: true,
+                fields_m: 0.0,
                 caption: String::new(),
             },
             points: points.iter().map(|p| DVec2::from_array(*p)).collect(),

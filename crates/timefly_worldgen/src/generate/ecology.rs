@@ -42,6 +42,12 @@
 //!   The biome, era and ice are the texel's surface bytes. A field with no water source gives
 //!   `d = ∞`: no riparian tint and full water fade.
 //!
+//! A canal that only the terrain's paint draws holds no texel's water, so no sweep starts from
+//! it. One that waters fields ([`EcologyPass::with_canals`]) adds a band of its own as the bytes
+//! are written, by the straight distance to it: its banks grow green in dry land and the land-use
+//! pass gathers the fields there (Cairo's Khalij crossed bare sand, the owner's bug shot of
+//! 2026-12-25). Where a river's band reaches as well, the greener of the two holds.
+//!
 //! The pass runs in row strips ([`EcologyPass::step`]), so the web's time-boxed generation
 //! never spends more than a strip of rows in one step. Distances come from each region's own
 //! field, so overlapping regions agree on the distance-derived bytes only where the nearest
@@ -50,6 +56,8 @@
 use super::Field;
 use super::detail::smoothstep;
 use super::landuse::{FarmWater, ISLET_MAX_M2, Islets, LAKE_SHORE_FLAT_M};
+use bevy_math::DVec2;
+use timefly_core::landmarks::canals;
 use timefly_core::region::biome::{
     BiomeClass, VegetationEra, dryness, era_vegetation, rock_exposure,
 };
@@ -117,6 +125,63 @@ pub struct EcologyPass {
     /// The field's patches of land, a row at a time in the forward sweep, for the islets the
     /// land-use pass leaves unfarmed.
     islets: Islets,
+    /// The painted canals that water fields, for the bytes, and those of them whose bands reach
+    /// the row being written or the ones beside it.
+    canals: Vec<WateringCanal>,
+    canals_near: Vec<WateringCanal>,
+}
+
+/// One straight run of a painted canal that waters the fields beside it
+/// ([`Reach::fields_m`](canals::Reach::fields_m)), in the region's local metres.
+#[derive(Copy, Clone)]
+struct WateringCanal {
+    ends: [DVec2; 2],
+    half_widths: [f64; 2],
+    band_m: f64,
+}
+
+impl WateringCanal {
+    /// Whether its band touches the field.
+    fn reaches(&self, field: &Field) -> bool {
+        let (half, [a, b]) = (field.size_m / 2.0, self.ends);
+        a.min(b).max_element() - self.margin_m() < half
+            && a.max(b).min_element() + self.margin_m() > -half
+    }
+
+    /// Whether its band reaches the rows from `z − slack` to `z + slack`.
+    fn reaches_rows(&self, z: f64, slack: f64) -> bool {
+        let ([a, b], margin) = (self.ends, self.margin_m() + slack);
+        a.y.min(b.y) - margin < z && a.y.max(b.y) + margin > z
+    }
+
+    /// How far from its middle line the band ends, at most (m).
+    fn margin_m(&self) -> f64 {
+        self.band_m + self.half_widths[0].max(self.half_widths[1])
+    }
+
+    /// The distance (m) from `p` to its water, and the point of its middle line nearest `p`;
+    /// `None` past its band.
+    fn water_from(self, p: DVec2) -> Option<(f64, DVec2)> {
+        let ([a, b], margin) = (self.ends, self.margin_m());
+        if p.cmplt(a.min(b) - margin).any() || p.cmpgt(a.max(b) + margin).any() {
+            return None;
+        }
+        let along = b - a;
+        let t = ((p - a).dot(along) / along.length_squared().max(1e-9)).clamp(0.0, 1.0);
+        let nearest = a + along * t;
+        let [half_a, half_b] = self.half_widths;
+        let d = (p.distance(nearest) - (half_a + (half_b - half_a) * t)).max(0.0);
+        (d < self.band_m).then_some((d, nearest))
+    }
+}
+
+/// The water that greens a texel and draws a dry land's fields: how far off it is, its floodplain
+/// band, and its level (m).
+#[derive(Copy, Clone)]
+struct Watering {
+    d_m: f64,
+    band_m: f64,
+    level_m: f32,
 }
 
 impl EcologyPass {
@@ -145,7 +210,37 @@ impl EcologyPass {
                 FarmWater::default()
             },
             islets: Islets::new(res),
+            canals: Vec::new(),
+            canals_near: Vec::new(),
         }
+    }
+
+    /// With the fields that the painted canals among `pieces` water: the banks grow green and a
+    /// dry land's fields gather by them, as by a river whose floodplain band is
+    /// [`Look::fields_m`](canals::Look::fields_m). Each stands level with the ground beside it.
+    pub fn with_canals(mut self, field: &Field, pieces: &[canals::Piece]) -> EcologyPass {
+        if self.res == 0 {
+            return self;
+        }
+        self.canals = pieces
+            .iter()
+            .filter(|p| {
+                p.look.painted && p.look.state == canals::State::Water && p.look.fields_m > 0.0
+            })
+            .flat_map(|piece| {
+                piece
+                    .points
+                    .windows(2)
+                    .enumerate()
+                    .map(|(s, ab)| WateringCanal {
+                        ends: [ab[0], ab[1]],
+                        half_widths: piece.segment_half_widths(s),
+                        band_m: piece.look.fields_m,
+                    })
+            })
+            .filter(|canal| canal.reaches(field))
+            .collect();
+        self
     }
 
     /// The pull toward the field's water the bytes phase wrote, for
@@ -187,6 +282,8 @@ impl EcologyPass {
                         self.band = Vec::new();
                         self.level = Vec::new();
                         self.islets = Islets::default();
+                        self.canals = Vec::new();
+                        self.canals_near = Vec::new();
                     } else {
                         self.row += 1;
                     }
@@ -370,18 +467,60 @@ impl EcologyPass {
         }
     }
 
-    /// The riparian value (0..1) the transform gives texel `i`, before ruling R3-2's water rule.
-    fn reach_riparian(&self, field: &Field, i: usize) -> f64 {
-        if self.band[i] == 0 {
-            return 0.0;
+    /// The river or lake whose band governs texel `i`, and the painted canal, where they reach it.
+    fn waterings(&self, field: &Field, i: usize) -> [Option<Watering>; 2] {
+        let swept = (self.band[i] != 0).then(|| Watering {
+            d_m: f64::from(self.reach[i]) / UNITS_PER_M,
+            band_m: f64::from(self.band[i]) / UNITS_PER_M,
+            level_m: self.level[i],
+        });
+        [swept, self.canal_watering(field, i)]
+    }
+
+    /// The painted canal that waters texel `i`: the nearest for its band, level with the ground
+    /// it crosses there.
+    fn canal_watering(&self, field: &Field, i: usize) -> Option<Watering> {
+        if self.canals_near.is_empty() {
+            return None;
         }
-        let d = f64::from(self.reach[i]) / UNITS_PER_M;
-        let flood_band = f64::from(self.band[i]) / UNITS_PER_M;
+        let i = i as u32;
+        let p = DVec2::from(field.local_of(i / self.res, i % self.res));
+        let share = |(canal, (d, _)): &(&WateringCanal, (f64, DVec2))| d / canal.band_m;
+        let (canal, (d_m, nearest)) = self
+            .canals_near
+            .iter()
+            .filter_map(|canal| Some((canal, canal.water_from(p)?)))
+            .min_by(|a, b| share(a).total_cmp(&share(b)))?;
+        let last = f64::from(self.res - 1);
+        let texel = ((nearest + field.size_m / 2.0) / field.spacing_m())
+            .round()
+            .clamp(DVec2::ZERO, DVec2::splat(last));
+        let level = texel.y as usize * self.res as usize + texel.x as usize;
+        Some(Watering {
+            d_m,
+            band_m: canal.band_m,
+            level_m: field.elevation_m()[level],
+        })
+    }
+
+    /// The riparian value (0..1) the water about texel `i` gives it, before ruling R3-2's water
+    /// rule.
+    fn reach_riparian(&self, field: &Field, i: usize) -> f64 {
+        self.waterings(field, i)
+            .into_iter()
+            .flatten()
+            .map(|water| Self::riparian_by(field, i, water))
+            .fold(0.0, f64::max)
+    }
+
+    /// The riparian value (0..1) that `water` gives texel `i`.
+    fn riparian_by(field: &Field, i: usize, water: Watering) -> f64 {
+        let (d, flood_band) = (water.d_m, water.band_m);
         let band = (flood_band / 2.0).clamp(RIPARIAN_MIN_BAND_M, RIPARIAN_MAX_BAND_M);
         let bank = 1.0 - smoothstep(0.0, 1.0, d / band);
         let wide = smoothstep(2.0 * RIPARIAN_MAX_BAND_M, FLOODPLAIN_MAX_BAND_M, flood_band);
         let flood = if wide > 0.0 {
-            let rise = f64::from(field.elevation_m()[i] - self.level[i]);
+            let rise = f64::from(field.elevation_m()[i] - water.level_m);
             wide * (1.0 - smoothstep(0.0, 1.0, d / flood_band))
                 * (1.0 - smoothstep(FLOODPLAIN_RISE_M.0, FLOODPLAIN_RISE_M.1, rise))
         } else {
@@ -418,6 +557,13 @@ impl EcologyPass {
         let n = self.res as usize;
         let r = r as usize;
         let spacing = field.spacing_m();
+        // Drawn water reads the rows beside it too.
+        let (_, z) = field.local_of(r as u32, 0);
+        let near = self
+            .canals
+            .iter()
+            .filter(|c| c.reaches_rows(z, 1.5 * spacing));
+        self.canals_near = near.copied().collect();
         let h = |row: usize, col: usize| f64::from(field.elevation_m()[row * n + col]);
         let mut out = Vec::with_capacity(n);
         let (mut pulls, mut dry) = (Vec::with_capacity(n), Vec::with_capacity(n));
@@ -460,17 +606,21 @@ impl EcologyPass {
         self.farm.set_row(r as u32, &pulls, &dry, &bare);
     }
 
-    /// Texel `i`'s pull toward its river or lake ([`FarmWater::pull_byte`]): 0 under drawn
-    /// water, at sea and where no river or lake reaches.
+    /// Texel `i`'s pull toward its river, lake or painted canal ([`FarmWater::pull_byte`]): 0
+    /// under drawn water, at sea and where none reaches.
     fn farm_pull(&self, field: &Field, i: usize) -> u8 {
-        if self.band[i] == 0 || water_kind(field, i) != WaterKind::Land {
+        if water_kind(field, i) != WaterKind::Land {
             return 0;
         }
-        FarmWater::pull_byte(
-            f64::from(self.reach[i]) / UNITS_PER_M,
-            f64::from(self.band[i]) / UNITS_PER_M,
-            f64::from(field.elevation_m()[i] - self.level[i]),
-        )
+        self.waterings(field, i)
+            .into_iter()
+            .flatten()
+            .map(|water| {
+                let rise = f64::from(field.elevation_m()[i] - water.level_m);
+                FarmWater::pull_byte(water.d_m, water.band_m, rise)
+            })
+            .max()
+            .unwrap_or(0)
     }
 
     /// Whether the bytes are written.
@@ -1382,6 +1532,91 @@ mod tests {
             "16-row strips of 1,025 texels, longest: forward {:?}, backward {:?}, bytes {:?}",
             longest[0], longest[1], longest[2]
         );
+    }
+
+    /// A painted canal down [`flat`]'s centre column to the middle row, in the pieces a region
+    /// hands over.
+    fn painted_canal(fields_m: f64, state: canals::State) -> canals::Piece {
+        canals::Piece {
+            reach: "a-canal".into(),
+            look: canals::Look {
+                state,
+                width_m: 15.0,
+                depth_m: 2.0,
+                level_m: None,
+                embanked: false,
+                painted: true,
+                fields_m,
+                caption: String::new(),
+            },
+            points: vec![DVec2::new(10.0, -9_000.0), DVec2::new(10.0, 0.0)],
+            half_widths: Vec::new(),
+        }
+    }
+
+    /// A desert canal that waters fields greens its banks and draws the fields to them, as far
+    /// as it runs; a dry one, or one that waters none, leaves the field as it was. Strips are
+    /// invisible, and the water fade (for drawn water) doesn't change.
+    #[test]
+    fn a_painted_canal_waters_the_fields_beside_it() {
+        let run = |piece: Option<canals::Piece>, rows: u32| {
+            let mut f = flat(BiomeClass::HotDesert, VegetationEra::Modern, 0);
+            let mut pass = EcologyPass::new(&f).with_canals(&f, piece.as_slice());
+            while !pass.step(&mut f, rows) {}
+            let farm = pass.take_farm_water();
+            (f, farm)
+        };
+        let (bare, no_pull) = run(None, u32::MAX);
+        for piece in [
+            painted_canal(0.0, canals::State::Water),
+            painted_canal(2_000.0, canals::State::Dry),
+        ] {
+            let (f, farm) = run(Some(piece), u32::MAX);
+            assert_eq!(f.ecology(), bare.ecology());
+            assert_eq!(farm, no_pull);
+        }
+        let canal = painted_canal(2_000.0, canals::State::Water);
+        let (f, farm) = run(Some(canal.clone()), u32::MAX);
+        assert_ne!(farm, no_pull);
+        let green = |row: u32, col: u32| f.ecology()[(row * RES + col) as usize][ECOLOGY_RIPARIAN];
+        let mid = RES / 2;
+        assert!(green(20, mid) > 240, "{}", green(20, mid));
+        let across: Vec<u8> = (mid..RES).map(|c| green(20, c)).collect();
+        assert!(across.windows(2).all(|w| w[1] <= w[0]), "{across:?}");
+        assert_eq!(green(20, mid + 25), 0, "past half the fields' reach");
+        assert_eq!(green(RES - 1, mid), 0, "past the canal's end");
+        for (a, b) in f.ecology().iter().zip(bare.ecology()) {
+            assert_eq!(a[ECOLOGY_WATER_FADE], b[ECOLOGY_WATER_FADE]);
+        }
+        for rows in [1, 7, 64] {
+            let (strips, strip_farm) = run(Some(canal.clone()), rows);
+            assert_eq!(strips.ecology(), f.ecology(), "strips of {rows}");
+            assert_eq!(strip_farm, farm, "strips of {rows}");
+        }
+    }
+
+    /// Beside a river, a canal's own narrower band only adds to what the river waters: nothing
+    /// between the two grows drier for it (Cairo's Khalij runs along the Nile's flats).
+    #[test]
+    fn a_painted_canal_dries_nothing_a_river_waters() {
+        let river = || river_field(BiomeClass::HotDesert, VegetationEra::Modern, 300.0);
+        let mut bare = river();
+        ecology_pass(&mut bare);
+        let mut f = river();
+        let canal = painted_canal(1_000.0, canals::State::Water);
+        let mut pass = EcologyPass::new(&f).with_canals(
+            &f,
+            &[canals::Piece {
+                points: vec![DVec2::new(2_500.0, -9_000.0), DVec2::new(2_500.0, 9_000.0)],
+                ..canal
+            }],
+        );
+        while !pass.step(&mut f, 64) {}
+        let green =
+            |f: &Field| -> Vec<u8> { f.ecology().iter().map(|e| e[ECOLOGY_RIPARIAN]).collect() };
+        let (with, without) = (green(&f), green(&bare));
+        assert!(with.iter().zip(&without).all(|(a, b)| a >= b));
+        assert!(with.iter().zip(&without).any(|(a, b)| a > b));
     }
 
     /// The pass keeps the continent byte (set at texel time) and gives the same bytes for any

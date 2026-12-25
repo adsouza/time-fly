@@ -535,8 +535,9 @@ and adds ten triplanar-PBR landmarks (ranks 948–957,
   with gate openings — Badr al-Jamali's Fatimid enclosure (`cairo-fatimid`, 1087–1176 CE) and
   Saladin's expanded Ayyubid ramparts (`cairo-ayyubid`, 1176–1870 CE).
 - **Canal and ponds** (`canal_sources/cairo.json`, compiled into `canals.tfc2`): the painted
-  **Khalij al-Misri** (100–1897 CE), **Birkat al-Fil** (970–1825 CE), and **Birkat al-Azbakiyya**
-  (1476–1869 CE).
+  **Khalij al-Misri** (100–1897 CE), traced from today's Port Said Street and followed on past the
+  city through its fields to al-Khusus, where it thins out, **Birkat al-Fil** (970–1825 CE), and
+  **Birkat al-Azbakiyya** (1476–1869 CE).
 - **Urban fabric** (`crates/timefly_core/src/settlement/city/cairo.rs`): dense neighbourhood mosque
   skyline (`CAIRO_MOSQUE_SHARE = 0.62`) from 970 CE onward, Khedivial Downtown transition to
   `Style::Modern` from 1870 CE, and UNESCO Historic Cairo core preservation (1950, 1991, and 2026

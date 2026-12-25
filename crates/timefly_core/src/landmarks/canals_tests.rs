@@ -569,6 +569,7 @@ fn a_canal_writes_still_water_at_its_true_width() {
             level_m: None,
             embanked: false,
             painted: false,
+            fields_m: 0.0,
             caption: String::new(),
         },
         points: vec![DVec2::new(-10_000.0, 0.0), DVec2::new(12_000.0, 0.0)],
@@ -649,6 +650,7 @@ fn a_surveyed_level_holds_one_pound_cut_through_the_hills() {
             level_m: Some(26.0),
             embanked: false,
             painted: false,
+            fields_m: 0.0,
             caption: String::new(),
         },
         points: vec![DVec2::new(-12_000.0, 0.0), DVec2::new(12_000.0, 0.0)],
@@ -784,6 +786,7 @@ fn painted_canals_go_to_the_paint_not_the_grade() {
             level_m: None,
             embanked: false,
             painted: true,
+            fields_m: 0.0,
             caption: String::new(),
         },
         points: vec![
@@ -831,6 +834,7 @@ fn grade_connected_channels_skips_unlevelled_dry_canals_only() {
             level_m,
             embanked: false,
             painted: false,
+            fields_m: 0.0,
             caption: String::new(),
         },
         points,
@@ -929,6 +933,60 @@ fn cairo_khalij_and_ponds_follow_their_historical_dates() {
     assert_eq!(state("cairo-birkat-al-azbakiyya", 1526), Some(State::Water));
     assert_eq!(state("cairo-birkat-al-azbakiyya", 1929), None);
     assert_eq!(state("cairo-birkat-al-azbakiyya", 2026), None);
+}
+
+/// The Khalij doesn't stop at Cairo's edge (the owner's bug shot, 2026-12-25): it runs on without
+/// a gap through the fields to al-Khusus, thinning out there.
+#[test]
+fn cairo_khalij_runs_on_through_the_fields() {
+    let end = |id: &str, last: bool| {
+        let points = &shipped_courses().get(id).unwrap().points;
+        points[if last { points.len() - 1 } else { 0 }]
+    };
+    let (south, north, fields) = (
+        "cairo-khalij-south",
+        "cairo-khalij-north",
+        "cairo-khalij-fields",
+    );
+    assert_eq!(end(south, true), end(north, false));
+    assert_eq!(end(north, true), end(fields, false));
+    let [lat, lon] = end(fields, true);
+    assert!(lat > 30.16 && lon > 31.30, "ends at {lat}, {lon}");
+
+    let pieces = for_region(shipped_courses(), &spec(30.1, 31.28, 1776));
+    let piece = |id: &str| pieces.iter().find(|p| p.reach == id).unwrap();
+    let (city, fields) = (piece(north), piece(fields));
+    let widths: Vec<f64> = (0..fields.points.len())
+        .map(|i| fields.half_width(i))
+        .collect();
+    assert_eq!(widths[0], city.half_width(0), "one width where they meet");
+    assert!(widths[widths.len() - 1] <= 1.5 + 1e-9);
+    assert!(widths.windows(2).all(|w| w[1] <= w[0] + 1e-9), "{widths:?}");
+    assert!(fields.look.fields_m > 0.0 && city.look.fields_m == 0.0);
+    // Filled in with the rest.
+    let later = for_region(shipped_courses(), &spec(30.1, 31.28, 1929));
+    assert!(later.iter().all(|p| !p.reach.starts_with("cairo-khalij")));
+}
+
+/// Only a canal that the paint draws waters fields, and not farther than a great river does.
+#[test]
+fn the_table_refuses_fields_by_a_graded_canal() {
+    let table = |painted: bool, fields_m: f64| {
+        Table::parse(&format!(
+            r#"{{"version": 1, "canals": [{{"id": "c", "name": "C", "reaches": [{{"id": "r",
+            "name": "R", "width_m": 10, "depth_m": 2, "painted": {painted}, "fields_m": {fields_m},
+            "stages": [{{"from": 100, "state": "water", "caption": "", "sources": ["s"]}}]}}]}}]}}"#
+        ))
+    };
+    assert!(table(true, 3_000.0).is_ok());
+    assert!(table(false, 0.0).is_ok());
+    for bad in [
+        table(false, 3_000.0),
+        table(true, -1.0),
+        table(true, 13_000.0),
+    ] {
+        assert_eq!(bad, Err(TableError::BadSize("r".into())));
+    }
 }
 
 #[test]

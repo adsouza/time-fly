@@ -183,6 +183,7 @@ impl Waterways {
             level_m: None,
             embanked: false,
             painted: false,
+            fields_m: 0.0,
             caption: String::new(),
         };
         let first = target.len();
