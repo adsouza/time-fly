@@ -256,9 +256,11 @@ mod tests {
             shape(p)
         };
         let whole = surface(counted, lo, hi, 0.05);
-        let all = asked.replace(0);
+        let all: usize = asked.replace(0);
         assert_eq!(quick_surface(counted, lo, hi, 0.05), whole);
-        assert!(2 * asked.get() < all, "{} of {all}", asked.get());
+        // Drawing the points on to the skin asks the same of both: the saving is on the lattice.
+        let (saved, lattice) = (all - asked.get(), corners(lo, hi, 0.05).iter().product());
+        assert!(2 * saved > lattice, "{saved} of {lattice}");
     }
 
     #[test]
