@@ -1,5 +1,7 @@
 //! Works out every stop's rivers and lakes ahead, for the site to ship (`timefly_worldgen::ready`):
-//! one file per stop, in the folder this build of the game looks in.
+//! one file per stop. The site's build puts them in the folder its game looks in
+//! ([`ready::folder`](timefly_worldgen::ready::folder)), and keeps them for later builds
+//! (`packaging/rivers_key.py`).
 //!
 //! `cargo run --release -p timefly --example ready_rivers -- <asset folder> <out folder>`
 //!
@@ -20,8 +22,8 @@ fn main() -> stop_passes::Outcome<()> {
     let [root, out] = &args[..] else {
         return Err("usage: ready_rivers <asset folder> <out folder>".into());
     };
-    let folder = Path::new(out).join(ready::folder());
-    std::fs::create_dir_all(&folder)?;
+    let folder = Path::new(out);
+    std::fs::create_dir_all(folder)?;
     stop_passes::each(root.as_ref(), |era| {
         let bytes = era.to_bytes();
         if EraHydrology::from_bytes(&bytes)? != *era {

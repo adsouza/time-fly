@@ -3,8 +3,10 @@
 //!
 //! `cargo run --release -p timefly --example ready_rivers` writes the files, one per stop, and
 //! the site's build compresses them (zstd, about 4.4 MB each). They lie in a folder named after
-//! [`generation_digest`](crate::generation_digest), so a build never reads another's: where its
-//! own are missing, the pass runs as it always did.
+//! [`generation_digest`](crate::generation_digest), so a build of the game never reads those of
+//! another site: where its own are missing, the pass runs as it always did. The site's build keeps
+//! the files, and puts an earlier build's in the folder while all that the pass reads is the same
+//! (`packaging/rivers_key.py`): code the pass comes to depend on must be in reach of that key.
 
 use std::io::{Cursor, Read};
 
