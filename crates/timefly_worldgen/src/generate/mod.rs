@@ -73,6 +73,7 @@ use timefly_core::region::tiles::SourceLevel;
 use timefly_core::region::{APRON_RES, APRON_SIZE_M, REGION_SIZE_M};
 use timefly_core::vegetation::continent::{Continent, continent_of_key};
 use timefly_core::vegetation::{forests, mangroves};
+use timefly_core::work::Step;
 
 mod detail;
 pub mod ecology;
@@ -341,6 +342,14 @@ pub enum PrepStage {
 }
 
 impl PrepStage {
+    /// The step a player waiting for the region sees while it runs.
+    pub fn player_step(self) -> Step {
+        match self {
+            PrepStage::Plan | PrepStage::Fill | PrepStage::Lakes => Step::Hills,
+            _ => Step::Valleys,
+        }
+    }
+
     /// Every stage that does work, in order.
     pub const ALL: [PrepStage; 8] = [
         PrepStage::Plan,

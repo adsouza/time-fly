@@ -27,6 +27,7 @@ use crate::region::tiles::TileCache;
 use crate::region::{LargeGenBudget, TileIndex, gen_budget};
 #[cfg(not(target_arch = "wasm32"))]
 use crate::work::CancelOnDrop;
+use crate::work::Watch;
 use crate::work::{SharedBudget, Slice};
 use bevy::platform::time::Instant;
 use bevy::prelude::*;
@@ -38,6 +39,7 @@ use timefly_core::hydrology::climate::{ClimateSource, ClimateTable};
 use timefly_core::hydrology::{
     EraHydrology, HydroGraph, HydroPrep, NodeSource, SnapshotSource, SourceMode, hydro_lattice_for,
 };
+use timefly_core::work::{Doing, Step};
 pub use timefly_worldgen::pass::{HydroInputs, PassError};
 
 /// Nodes per parallel sampling block on native.
@@ -125,7 +127,7 @@ fn step_native<S: NodeSource, C: ClimateSource>(
     source: &S,
     climate: &C,
     table: &ClimateTable,
-    cancel: &AtomicBool,
+    (cancel, watch): (&AtomicBool, &Watch),
     peak: &mut usize,
     longest: &mut LongestStep,
 ) -> bool {
@@ -134,6 +136,7 @@ fn step_native<S: NodeSource, C: ClimateSource>(
         if cancel.load(Ordering::Relaxed) {
             return false;
         }
+        watch.set(prep.doing());
         let from = prep.stage_name();
         let t = Instant::now();
         let done = prep.step(source, climate, table, NATIVE_STEP_UNITS);
@@ -154,6 +157,16 @@ fn step_native<S: NodeSource, C: ClimateSource>(
 /// the end) or one step.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn run_parallel(inputs: &HydroInputs, cancel: &AtomicBool) -> Result<PassOutput, PassError> {
+    run_watched(inputs, cancel, &Watch::default())
+}
+
+/// [`run_parallel`], telling `watch` what it does.
+#[cfg(not(target_arch = "wasm32"))]
+fn run_watched(
+    inputs: &HydroInputs,
+    cancel: &AtomicBool,
+    watch: &Watch,
+) -> Result<PassOutput, PassError> {
     use bevy::tasks::AsyncComputeTaskPool;
     use timefly_core::hydrology::NodeBlock;
 
@@ -169,6 +182,8 @@ pub fn run_parallel(inputs: &HydroInputs, cancel: &AtomicBool) -> Result<PassOut
     );
     let mut prep = HydroPrep::new(lattice, inputs.age);
     let shared = &source;
+    let sampled = &AtomicU32::new(0);
+    watch.set(prep.doing());
     let blocks = AsyncComputeTaskPool::get().scope(|s| {
         for range in node_blocks(lattice.len(), SAMPLE_BLOCK_NODES) {
             s.spawn(async move {
@@ -183,7 +198,15 @@ pub fn run_parallel(inputs: &HydroInputs, cancel: &AtomicBool) -> Result<PassOut
                         reservoirs: Vec::new(),
                     };
                 }
-                HydroPrep::sample_range(&lattice, shared, range)
+                let nodes = range.end - range.start;
+                let block = HydroPrep::sample_range(&lattice, shared, range);
+                let done = sampled.fetch_add(nodes, Ordering::Relaxed) + nodes;
+                watch.set(Doing::counted(
+                    Step::Continents,
+                    u64::from(done),
+                    u64::from(lattice.len()),
+                ));
+                block
             });
         }
     });
@@ -208,7 +231,7 @@ pub fn run_parallel(inputs: &HydroInputs, cancel: &AtomicBool) -> Result<PassOut
             &source,
             b,
             &inputs.table,
-            cancel,
+            (cancel, watch),
             &mut peak,
             &mut longest,
         ),
@@ -217,7 +240,7 @@ pub fn run_parallel(inputs: &HydroInputs, cancel: &AtomicBool) -> Result<PassOut
             &source,
             &zonal,
             &inputs.table,
-            cancel,
+            (cancel, watch),
             &mut peak,
             &mut longest,
         ),
@@ -329,6 +352,7 @@ async fn step_sliced<S: NodeSource, C: ClimateSource>(
         stepper.longest.observe(from, prep.stage_name(), spent);
         stepper.observe(work, spent);
         stepper.steps += 1;
+        slice.watch.set(prep.doing());
         // The working bytes walk the basins: measured every 16th step and at the end.
         if done || stepper.steps.is_multiple_of(16) {
             stepper.peak = stepper.peak.max(prep.working_bytes());
@@ -343,9 +367,11 @@ async fn step_sliced<S: NodeSource, C: ClimateSource>(
 async fn run_sliced(
     inputs: HydroInputs,
     budget: SharedBudget,
+    watch: Watch,
     now: impl Fn() -> Instant + Sync,
 ) -> Result<PassOutput, PassError> {
     let mut slice = Slice::with_clock(budget.clone(), &now);
+    slice.watch = watch;
     let field = inputs.field()?;
     let (lattice, mode) = inputs.lattice();
     let source = SnapshotSource::new(
@@ -414,6 +440,7 @@ pub struct HydroRun {
     future: Mutex<RunFuture>,
     base: Duration,
     budget: SharedBudget,
+    watch: Watch,
 }
 
 impl HydroRun {
@@ -427,10 +454,17 @@ impl HydroRun {
         now: impl Fn() -> Instant + Send + Sync + 'static,
     ) -> HydroRun {
         let shared = SharedBudget::new(budget);
+        let watch = Watch::default();
         HydroRun {
-            future: Mutex::new(Box::pin(run_sliced(inputs, shared.clone(), now))),
+            future: Mutex::new(Box::pin(run_sliced(
+                inputs,
+                shared.clone(),
+                watch.clone(),
+                now,
+            ))),
             base: budget,
             budget: shared,
+            watch,
         }
     }
 
@@ -467,6 +501,7 @@ enum Run {
     Task {
         task: Task<Result<PassOutput, PassError>>,
         cancel: CancelOnDrop,
+        watch: Watch,
     },
     Sliced(HydroRun),
     /// The web's region worker runs it at full speed and sends the era back; the page runs no
@@ -613,6 +648,30 @@ impl HydroJob {
             Stage::Replaced => "replaced",
         };
         (self.age, stage)
+    }
+
+    /// What the pass of `age` does now, for the player whose region waits on it; `None` for
+    /// another era's.
+    pub(crate) fn doing(&self, age: YearsBp) -> Option<Doing> {
+        if super::key(age) != super::key(self.age) {
+            return None;
+        }
+        let said = match &self.stage {
+            Stage::Running(run) => run.doing(),
+            _ => None,
+        };
+        Some(said.unwrap_or(Step::Maps.into()))
+    }
+}
+
+impl Run {
+    fn doing(&self) -> Option<Doing> {
+        match self {
+            #[cfg(not(target_arch = "wasm32"))]
+            Run::Task { watch, .. } => watch.get(),
+            Run::Sliced(run) => run.watch.get(),
+            Run::Remote(remote) => crate::region::worker::doing(remote.id),
+        }
     }
 }
 
@@ -953,12 +1012,15 @@ fn start_task(inputs: HydroInputs, tasks: &HydroTasks) -> Run {
     let cancel = Arc::new(AtomicBool::new(false));
     let flag = cancel.clone();
     let gauge = tasks.gauge.clone();
+    let watch = Watch::default();
+    let told = watch.clone();
     Run::Task {
         task: bevy::tasks::AsyncComputeTaskPool::get().spawn(async move {
             let _live = Live::enter(gauge);
-            run_parallel(&inputs, &flag)
+            run_watched(&inputs, &flag, &told)
         }),
         cancel: CancelOnDrop(cancel),
+        watch,
     }
 }
 
@@ -1347,6 +1409,32 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn both_passes_say_what_they_are_at_as_they_go() {
+        let sizes = LatticeSizes {
+            recent_n: 16,
+            deep_n: 8,
+        };
+        let mut run = HydroRun::new(tiny_inputs(0.0, sizes), Duration::ZERO);
+        assert_eq!(run.watch.get(), None);
+        let mut said = Vec::new();
+        while run.poll_slice().is_none() {
+            said.extend(run.watch.get());
+        }
+        assert!(said.is_sorted(), "{said:?}");
+        let steps: std::collections::BTreeSet<_> = said.iter().map(|d| d.step).collect();
+        for step in [Step::Continents, Step::Slopes, Step::Rain, Step::Rivers] {
+            assert!(steps.contains(&step), "{step:?}: {steps:?}");
+        }
+        let mut sampling = said.iter().filter(|d| d.step == Step::Continents);
+        assert!(sampling.clone().all(|d| d.percent.is_some()));
+        assert!(sampling.next_back().unwrap().percent > said[0].percent);
+
+        let watch = Watch::default();
+        run_watched(&tiny_inputs(0.0, sizes), &AtomicBool::new(false), &watch).unwrap();
+        assert!(watch.get().unwrap().step > Step::Continents);
+    }
+
+    #[test]
     fn native_and_sliced_passes_preserve_field_errors_through_completion() {
         use std::error::Error;
         let mut inputs = tiny_inputs(
@@ -1489,6 +1577,7 @@ pub(crate) mod tests {
                 stage: Stage::Running(Run::Task {
                     task,
                     cancel: CancelOnDrop(flag),
+                    watch: Watch::default(),
                 }),
                 missing: MissingInputs::default(),
                 inputs: None,

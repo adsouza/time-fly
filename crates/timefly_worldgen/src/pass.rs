@@ -184,7 +184,9 @@ async fn step_to_end<S: NodeSource, C: ClimateSource>(
     table: &ClimateTable,
     checkpoint: &mut impl Checkpoint,
 ) {
+    checkpoint.doing(prep.doing());
     while !prep.step(source, climate, table, PASS_STEP_UNITS) {
+        checkpoint.doing(prep.doing());
         checkpoint.checkpoint().await;
     }
 }

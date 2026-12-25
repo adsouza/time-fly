@@ -31,7 +31,7 @@ use timefly_core::region::coarse::{
 use timefly_core::region::grid_codec::{GridDecodeError, Reader, Writer};
 use timefly_core::region::tiles::{TILE_MARGIN_M, TileSet};
 use timefly_core::surface::Timeline;
-use timefly_core::work::Checkpoint;
+use timefly_core::work::{Checkpoint, Doing, Step};
 
 /// Lattice units per [`RegionPrep::step`] in a time-boxed slice. The largest measured step is
 /// about 0.45 ms on an M4 (Task 4). A lake's flood and a headwater's grid count a unit a node, so
@@ -397,6 +397,7 @@ pub async fn run_region(
     clock: impl Fn() -> f64,
 ) -> Result<RegionRun, GenError> {
     let started = clock();
+    checkpoint.doing(Step::Hills.into());
     let field = inputs.field()?;
     checkpoint.checkpoint().await;
     let mut prep = RegionPrep::new(
@@ -407,6 +408,7 @@ pub async fn run_region(
     );
     let mut times = PrepTimes::default();
     while !times.step(&mut prep, prep_step, &clock) {
+        checkpoint.doing(prep.stage().player_step().into());
         checkpoint.checkpoint().await;
     }
     let prep_ms = clock() - started;
@@ -415,9 +417,12 @@ pub async fn run_region(
     let generator = prep.finish();
     let boulder_warning = dropped_boulders_warning(&generator);
     checkpoint.checkpoint().await;
+    let rows = [FieldKind::Inner, FieldKind::Apron].map(|kind| u64::from(generator.rows_in(kind)));
     let mut done: [Vec<FieldRows>; 2] = [Vec::new(), Vec::new()];
     for (k, kind) in [FieldKind::Inner, FieldKind::Apron].into_iter().enumerate() {
         for range in row_blocks(generator.rows_in(kind), 1) {
+            let made = done.iter().map(|rows| rows.len() as u64).sum();
+            checkpoint.doing(Doing::counted(Step::Ground, made, rows.iter().sum()));
             done[k].push(generator.rows(kind, range));
             checkpoint.checkpoint().await;
         }
@@ -427,10 +432,13 @@ pub async fn run_region(
     checkpoint.checkpoint().await;
     for field in [&mut grid.inner, &mut grid.apron] {
         let mut pass = PostPass::start(field);
+        checkpoint.doing(Step::Fields.into());
         while !pass.step(field, &inputs, &mut times, &clock) {
+            checkpoint.doing(Step::Fields.into());
             checkpoint.checkpoint().await;
         }
     }
+    checkpoint.doing(Step::Finish.into());
     let city_footprints_year =
         timefly_core::settlement::city::prepare_epoch(grid.spec.snapshot.date(), checkpoint).await;
     crate::generate::finalize_grid_sliced(

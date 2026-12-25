@@ -1,16 +1,17 @@
-//! The time step's hourglass: the older world in the upper bulb, the newer below. A step
-//! forward squeezes the upper globe through the neck into the lower bulb; a step back runs the
-//! flow upward. Each globe is painted live (`time_glass.wesl`) from its era's frame in the
+//! The hourglass of a time step's hold and a dive's: the older world in the upper bulb, the newer
+//! below. A dive has the world it descends into in both, flowing down (owner's ask, 2026-12-25), and
+//! the fly circles it (`cloud::circle`). A step forward squeezes the upper globe through the neck
+//! into the lower bulb; a step back runs the flow upward. Each globe is painted live (`time_glass.wesl`) from its era's frame in the
 //! globe's timeline, so a jump into deep time reshapes the continents as they pass through.
 //!
-//! Each step starts with Hainan facing the viewer (owner's ask, 2026-12-15): at its present-day
+//! Each hold starts with Hainan facing the viewer (owner's ask, 2026-12-15): at its present-day
 //! place for recent eras, carried with its crust back to 65 Ma and held at that place for older
 //! eras, so 250 Ma still shows Pangaea ([`facing`], [`FOLLOW_CRUST_MAX_MYR`]). Then the globes
 //! turn slowly west to east ([`SPIN_RAD_PER_S`]).
 //!
-//! A step has no known length, so the glass drains on a curve: 90 % of the world has passed when
-//! the last step's hold would have ended ([`drained`]) and 99 % after as long again. Then the last
-//! of it runs out and the trickle stops, leaving the whole globe turning (owner's ask,
+//! A hold has no known length, so the glass drains on a curve: 90 % of the world has passed when
+//! the last hold of its kind would have ended ([`drained`]) and 99 % after as long again. Then the
+//! last of it runs out and the trickle stops, leaving the whole globe turning (owner's ask,
 //! 2026-12-24).
 
 use std::f64::consts::LN_10;
@@ -29,6 +30,7 @@ use timefly_core::geo::{RenderDir, geo_to_render, latlon_to_geo};
 use timefly_core::geodynamics::CrustModel;
 use timefly_core::surface::timeline::{FrameSelection, Timeline};
 
+use super::stage::{dive_shown, picture_node};
 use super::{NavigationNotices, ReconstructionMotion, show_node};
 use crate::data::GlobeData;
 use crate::navigation::carry_crust_position;
@@ -41,16 +43,15 @@ pub const FOLLOW_CRUST_MAX_MYR: f64 = 65.0;
 
 const SHADER: Handle<Shader> = uuid_handle!("3c5d8f61-2a7e-4b19-9e0d-6f41c2b7a953");
 
-/// The glass's side (logical px), as the dive hourglass's.
-const SIDE_PX: f32 = 240.0;
-/// The hold a first step is expected to take (s), before any step has been timed: the web's
-/// Indus steps took ~14.7 s (2026-12-14 bench), native ones a few seconds.
-const FIRST_EXPECTED_S: f64 = if cfg!(target_arch = "wasm32") {
-    15.0
+/// The hold a first (time step, dive) is expected to take (s), before any has been timed: the
+/// web's Indus steps took ~14.7 s (2026-12-14 bench), native ones a few seconds. A first dive
+/// works out the era's rivers too, so it takes about twice as long.
+const FIRST_EXPECTED_S: (f64, f64) = if cfg!(target_arch = "wasm32") {
+    (15.0, 30.0)
 } else {
-    6.0
+    (6.0, 10.0)
 };
-/// The range a timed step may set the next one's expectation to (s).
+/// The range a timed hold may set the next one's expectation to (s).
 const EXPECTED_RANGE_S: (f64, f64) = (2.0, 40.0);
 /// Twice the expected hold in, when 99 % has passed, the rest runs out over this (s).
 const RUN_OUT_S: f64 = 0.6;
@@ -95,7 +96,7 @@ impl UiMaterial for TimeGlassMaterial {
 #[derive(Component, Default, Debug)]
 pub(super) struct TimeGlass {
     pub params: TimeGlassParams,
-    /// The (older, newer) ages in the bulbs while a step shows.
+    /// The (older, newer) ages in the bulbs while it shows.
     pub eras: Option<(YearsBp, YearsBp)>,
 }
 
@@ -152,14 +153,7 @@ pub(super) fn spawn(
     let mut glass = column.spawn((
         Name::new("Time-step hourglass"),
         TimeGlass::default(),
-        Node {
-            display: Display::None,
-            width: px(SIDE_PX),
-            height: px(SIDE_PX),
-            max_width: Val::VMin(48.0),
-            max_height: Val::VMin(48.0),
-            ..default()
-        },
+        picture_node(),
         Pickable::IGNORE,
     ));
     if let (Some(images), Some(materials)) = (images, materials) {
@@ -172,15 +166,16 @@ pub(super) fn spawn(
     }
 }
 
-/// The (from, to) ages of a time step whose hold shows: the glass shows only for these.
-pub(super) fn step_shown(notices: &NavigationNotices) -> Option<(YearsBp, YearsBp)> {
+/// The (from, to) ages the glass shows: a time step's, or the one a dive descends into twice.
+/// `None` for the other holds.
+pub(super) fn shown(notices: &NavigationNotices) -> Option<(YearsBp, YearsBp)> {
     match (notices.age, notices.motion) {
         (Some(to), ReconstructionMotion::TimeTravelFrom(from)) if from != to => Some((from, to)),
-        _ => None,
+        _ => dive_shown(notices).map(|age| (age, age)),
     }
 }
 
-/// The share of the world through the neck `elapsed_s` into a step expected to hold for
+/// The share of the world through the neck `elapsed_s` into a hold expected to hold for
 /// `expected_s`: 90 % at the expected time, 99 % after as long again, and all of it
 /// [`RUN_OUT_S`] later.
 pub fn drained(elapsed_s: f64, expected_s: f64) -> f32 {
@@ -190,10 +185,10 @@ pub fn drained(elapsed_s: f64, expected_s: f64) -> f32 {
     (1.0 - left * (1.0 - run_out)) as f32
 }
 
-/// The share of the world in the lower (newer) bulb: a step forward (to a smaller age) fills
-/// it; a step back empties it into the upper bulb.
+/// The share of the world in the lower (newer) bulb: a step forward (to a smaller age) or a dive
+/// fills it; a step back empties it into the upper bulb.
 pub fn lower_share(from: YearsBp, to: YearsBp, drained: f32) -> f32 {
-    if to.0 < from.0 {
+    if to.0 <= from.0 {
         drained
     } else {
         1.0 - drained
@@ -252,18 +247,41 @@ pub fn era_params(globe: &GlobeData, older: YearsBp, newer: YearsBp) -> (Vec4, V
     )
 }
 
-/// The step being shown: when it started, and how long the last one held.
+/// The hold being shown, with when it started, and how long the last (time step, dive) held.
 pub(super) struct GlassRun {
-    started_s: Option<f64>,
-    expected_s: f64,
+    shown: Option<((YearsBp, YearsBp), f64)>,
+    expected_s: (f64, f64),
 }
 
 impl Default for GlassRun {
     fn default() -> Self {
         Self {
-            started_s: None,
+            shown: None,
             expected_s: FIRST_EXPECTED_S,
         }
+    }
+}
+
+impl GlassRun {
+    fn expected(&mut self, (from, to): (YearsBp, YearsBp)) -> &mut f64 {
+        if from == to {
+            &mut self.expected_s.1
+        } else {
+            &mut self.expected_s.0
+        }
+    }
+
+    /// Seconds into `hold` at `now`: another hold than the last one starts afresh, and the last
+    /// one's length is what its kind is expected to take from then on.
+    fn elapsed(&mut self, hold: Option<(YearsBp, YearsBp)>, now: f64) -> f64 {
+        if let Some((last, started)) = self.shown.filter(|(last, _)| Some(*last) != hold) {
+            *self.expected(last) = (now - started).clamp(EXPECTED_RANGE_S.0, EXPECTED_RANGE_S.1);
+            self.shown = None;
+        }
+        if self.shown.is_none() {
+            self.shown = hold.map(|hold| (hold, now));
+        }
+        self.shown.map_or(0.0, |(_, started)| now - started)
     }
 }
 
@@ -274,26 +292,22 @@ pub(super) fn animate(
     mut glass: Single<(&mut Node, &mut TimeGlass)>,
 ) {
     let (node, state) = &mut *glass;
-    let step = step_shown(&notices);
-    show_node(node, step.is_some());
-    let now = time.elapsed_secs_f64();
-    let Some((from, to)) = step else {
-        if let Some(started) = run.started_s.take() {
-            run.expected_s = (now - started).clamp(EXPECTED_RANGE_S.0, EXPECTED_RANGE_S.1);
-        }
+    let hold = shown(&notices);
+    show_node(node, hold.is_some());
+    let elapsed = run.elapsed(hold, time.elapsed_secs_f64());
+    let Some((from, to)) = hold else {
         if state.eras.is_some() {
             state.eras = None;
         }
         return;
     };
-    let elapsed = now - *run.started_s.get_or_insert(now);
     let eras = Some((YearsBp(from.0.max(to.0)), YearsBp(from.0.min(to.0))));
     if state.eras != eras {
         state.eras = eras;
     }
-    let down = if to.0 < from.0 { 1.0 } else { -1.0 };
+    let down = if to.0 <= from.0 { 1.0 } else { -1.0 };
     let flow = Vec4::new(
-        lower_share(from, to, drained(elapsed, run.expected_s)),
+        lower_share(from, to, drained(elapsed, *run.expected((from, to)))),
         down,
         (elapsed * SPIN_RAD_PER_S).rem_euclid(std::f64::consts::TAU) as f32,
         (elapsed / FADE_IN_S).min(1.0) as f32,
@@ -343,7 +357,6 @@ pub(super) fn bind_eras(
 mod tests {
     use super::*;
     use crate::ui::notices::NavNoticeUiPlugin;
-    use crate::ui::notices::hourglass::Hourglass;
     use bevy::time::TimeUpdateStrategy;
     use std::time::Duration;
     use timefly_core::surface::timeline::{FrameMeta, FrameSource};
@@ -427,7 +440,7 @@ mod tests {
     }
 
     #[test]
-    fn the_glass_shows_for_a_time_step_only_and_drains_its_way() {
+    fn the_glass_shows_for_a_time_step_or_a_dive_and_drains_its_way() {
         let mut app = App::new();
         app.add_plugins((MinimalPlugins, NavNoticeUiPlugin))
             .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
@@ -441,12 +454,7 @@ mod tests {
                 .single(world)
                 .map(|(node, glass)| (node.display, glass.eras, glass.params.flow))
                 .unwrap();
-            let dive = world
-                .query_filtered::<&Node, With<Hourglass>>()
-                .single(world)
-                .unwrap()
-                .display;
-            (display, eras, flow, dive)
+            (display, eras, flow)
         };
         let (old, new) = (YearsBp(21_000.), YearsBp(0.));
         for (from, to, down) in [(old, new, 1.0), (new, old, -1.0)] {
@@ -456,11 +464,8 @@ mod tests {
                 ..default()
             });
             app.update();
-            let (display, eras, first, dive) = state(&mut app);
-            assert_eq!(
-                (display, eras, dive),
-                (Display::Flex, Some((old, new)), Display::None)
-            );
+            let (display, eras, first) = state(&mut app);
+            assert_eq!((display, eras), (Display::Flex, Some((old, new))));
             assert_eq!(first.y, down);
             // Each step starts with its facing point at the centre, then the globes turn.
             assert_eq!(first.z, 0.0);
@@ -477,19 +482,39 @@ mod tests {
             app.update();
             assert_eq!(state(&mut app).0, Display::None);
         }
-        // A dive keeps its own hourglass; a snapshot change at the same age shows neither.
-        for motion in [
-            ReconstructionMotion::Dive,
-            ReconstructionMotion::TimeTravelFrom(old),
-        ] {
-            app.insert_resource(NavigationNotices {
-                motion,
-                age: Some(old),
-                ..default()
-            });
-            app.update();
-            assert_eq!(state(&mut app).0, Display::None);
-        }
+        // A dive has the world it descends into in both bulbs, flowing down, and a resumed flight
+        // whose region is late runs on with the same glass.
+        let dive = |age, resume_held| NavigationNotices {
+            motion: ReconstructionMotion::Dive,
+            age,
+            resume_held,
+            ..default()
+        };
+        app.insert_resource(dive(Some(old), None));
+        app.update();
+        let (display, eras, first) = state(&mut app);
+        assert_eq!((display, eras), (Display::Flex, Some((old, old))));
+        assert_eq!((first.x, first.y, first.z), (0.0, 1.0, 0.0));
+        app.insert_resource(dive(None, Some(old)));
+        app.update();
+        let (display, eras, second) = state(&mut app);
+        assert_eq!((display, eras), (Display::Flex, Some((old, old))));
+        assert!(second.x > first.x && second.z > first.z, "{second}");
+        // A step straight after it starts afresh, and a snapshot change at the same age shows
+        // none.
+        let step = |from| NavigationNotices {
+            motion: ReconstructionMotion::TimeTravelFrom(from),
+            age: Some(old),
+            ..default()
+        };
+        app.insert_resource(step(new));
+        app.update();
+        let (display, eras, first) = state(&mut app);
+        assert_eq!((display, eras), (Display::Flex, Some((old, new))));
+        assert_eq!((first.x, first.z), (1.0, 0.0));
+        app.insert_resource(step(old));
+        app.update();
+        assert_eq!(state(&mut app).0, Display::None);
     }
 
     #[test]
@@ -525,5 +550,14 @@ mod tests {
         app.update();
         app.update();
         assert!((share(&mut app) - drained(1.0, 4.0)).abs() < 1e-6);
+        // A dive goes by the last dive's length, not a step's.
+        app.insert_resource(NavigationNotices {
+            motion: ReconstructionMotion::Dive,
+            age: Some(YearsBp(0.)),
+            ..default()
+        });
+        app.update();
+        app.update();
+        assert!((share(&mut app) - drained(1.0, FIRST_EXPECTED_S.1)).abs() < 1e-6);
     }
 }

@@ -6,11 +6,31 @@ use std::{
     pin::Pin,
     sync::{
         Arc,
-        atomic::{AtomicU64, Ordering},
+        atomic::{AtomicU32, AtomicU64, Ordering},
     },
     task::{Context, Poll},
     time::Duration,
 };
+
+use timefly_core::work::Doing;
+
+/// What a run on another thread, or in a future, is doing. Its clones share it. It only moves on:
+/// work that comes back to an earlier step keeps the
+/// later one.
+#[derive(Clone, Debug, Default)]
+pub struct Watch(Arc<AtomicU32>);
+
+impl Watch {
+    pub fn set(&self, doing: Doing) {
+        self.0.fetch_max(doing.code(), Ordering::Relaxed);
+    }
+
+    /// `None` until the run says.
+    pub fn get(&self) -> Option<Doing> {
+        Doing::from_code(self.0.load(Ordering::Relaxed))
+    }
+}
+
 /// A future that is pending once: it hands control back to whoever polls the run, and wakes it
 /// so that an executor (a native task pool) polls it again.
 pub(crate) struct YieldOnce(pub(crate) bool);
@@ -63,6 +83,8 @@ pub(crate) struct Slice<N = fn() -> Instant> {
     pub(crate) total: Duration,
     /// The time of the finished slices.
     done: Duration,
+    /// What the run is doing, for the player waiting on it.
+    pub(crate) watch: Watch,
 }
 
 impl Slice {
@@ -74,6 +96,10 @@ impl Slice {
 impl timefly_core::work::Checkpoint for Slice {
     async fn checkpoint(&mut self) {
         self.yield_if_spent().await;
+    }
+
+    fn doing(&mut self, doing: Doing) {
+        self.watch.set(doing);
     }
 }
 
@@ -89,6 +115,7 @@ impl<N: Fn() -> Instant> Slice<N> {
             longest: Duration::ZERO,
             total: Duration::ZERO,
             done: Duration::ZERO,
+            watch: Watch::default(),
         }
     }
 
@@ -176,5 +203,15 @@ mod tests {
         assert!(!worker.load(Ordering::Relaxed));
         drop(running);
         assert!(worker.load(Ordering::Relaxed));
+    }
+    #[test]
+    fn a_watch_only_moves_on() {
+        use timefly_core::work::Step;
+        let watch = Watch::default();
+        assert_eq!(watch.get(), None);
+        let run = watch.clone();
+        run.set(Step::Fields.into());
+        run.set(Step::Ground.into());
+        assert_eq!(watch.get(), Some(Step::Fields.into()));
     }
 }

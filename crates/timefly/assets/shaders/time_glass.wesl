@@ -1,7 +1,7 @@
-// The time step's hourglass (ui::notices::time_glass): the older world in the upper bulb, the
-// newer below. A step forward squeezes the upper globe through the neck into a heap below that
+// The hourglass of a time step and a dive (ui::notices::time_glass): the older world in the upper
+// bulb, the newer below (a dive's world in both). A step forward squeezes the upper globe through the neck into a heap below that
 // grows into the newer globe; a step back runs the same flow upward. Each globe is the era's own
-// frame from the globe's timeline (PaleoDEM or ICE-6G_C cube). Each step starts with Hainan facing
+// frame from the globe's timeline (PaleoDEM or ICE-6G_C cube). Each hold starts with Hainan facing
 // the viewer where its crust lay in that era (back to 65 Ma, held there for older eras), then the
 // globes turn slowly west to east.
 //

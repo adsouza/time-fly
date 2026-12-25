@@ -163,6 +163,10 @@ note what you saw and attach a bug shot.
 - [ ] **A long cloud hold shows one centred line**, "Reconstructing the world as it was 21
   thousand years ago…", after about 1.5 s: use a `[` or `]` snapshot step into a region you have not
   visited. A quick dive never shows it. The web's check is in `chrome-bench.md` (run 3); keep it.
+- [ ] **A smaller line under it says what the region is at** ("Measuring the continents… 42%",
+  "Shaping the ground… 40%"), moving on through the wait, on a phone's first descent above all.
+- [ ] **The fly is in front of the hold's picture**, hourglass or faucet, and the faucet's
+  overflow falls out of the bottom of the view.
 - [ ] **At the present** it reads "Reconstructing the world as it is today…". With the embedded fonts (Task 13e) the
   line ends in the real ellipsis character again, which the old font could not draw.
 - [ ] **A hop held for its neighbour** (fly off a region's edge into unvisited land) reads

@@ -11,14 +11,15 @@ use bevy::prelude::*;
 use super::TEXT_COLOR;
 use crate::navigation::{
     CAPTION_TEXT, FALLBACK_NOTICE_TEXT, NavigationNotices, NavigationSystems, RESUME_CAPTION_TEXT,
-    ReconstructionMotion, line_phrases,
+    ReconstructionMotion, doing_text, line_phrases,
 };
 use crate::scene::fonts::FontRole;
 use crate::terrain::ground_tiles::GroundWarmUp;
+use timefly_core::work::Doing;
 
 mod clock;
 mod faucet;
-mod hourglass;
+mod stage;
 mod time_glass;
 
 pub use faucet::{FaucetMaterial, FaucetParams};
@@ -39,9 +40,10 @@ impl Plugin for NavNoticeUiPlugin {
                 Update,
                 (
                     present_notices,
+                    present_doing,
+                    stage::make_room,
                     clock::animate,
                     faucet::animate,
-                    hourglass::animate,
                     time_glass::animate,
                 )
                     .after(NavigationSystems),
@@ -51,6 +53,7 @@ impl Plugin for NavNoticeUiPlugin {
             app.add_plugins(TimeGlassMaterialPlugin);
         }
         if app.get_sub_app(bevy::render::RenderApp).is_some() {
+            stage::add_stage(app);
             app.add_systems(Update, time_glass::bind_eras.after(time_glass::animate));
         }
     }
@@ -78,6 +81,39 @@ pub enum ReconstructLineText {
     Date,
 }
 
+/// The smaller line under the centred one: what the region waited for is at ([`doing_text`]).
+/// It holds each step for [`STEP_HOLD_S`], so the quick ones don't flicker past.
+#[derive(Component, Default)]
+pub struct DoingLine {
+    shown: Option<Doing>,
+    /// How long the shown step has been up, s.
+    up_s: f32,
+}
+
+/// The size of the centred lines' text, and of [`DoingLine`]'s under them.
+const LINE_FONT_PX: f32 = 24.0;
+const DOING_FONT_PX: f32 = 17.0;
+/// How long a step stays up before the next takes its place, s.
+pub const STEP_HOLD_S: f32 = 0.6;
+
+impl DoingLine {
+    /// The line after `dt_s` more with the work at `now`: a new step waits for the shown one's
+    /// time, a new percentage doesn't.
+    fn advance(&mut self, now: Option<Doing>, dt_s: f32) -> Option<Doing> {
+        self.up_s += dt_s;
+        let same_step = self.shown.map(|d| d.step) == now.map(|d| d.step);
+        if self.shown.is_none() || now.is_none() || self.up_s >= STEP_HOLD_S {
+            if !same_step {
+                self.up_s = 0.0;
+            }
+            self.shown = now;
+        } else if same_step {
+            self.shown = now;
+        }
+        self.shown
+    }
+}
+
 /// The "terrain detail unavailable here" notice.
 #[derive(Component)]
 pub struct FallbackNotice;
@@ -93,9 +129,9 @@ const LINE_SHADOW: Color = Color::srgba(0.0, 0.0, 0.0, 0.6);
 
 /// The style of a centred line ("Descending…" and "Reconstructing the world as it was …"):
 /// narrative text on a rounded, translucent dark backing.
-fn narrative_style() -> impl Bundle {
+fn narrative_style(size_px: f32) -> impl Bundle {
     (
-        FontRole::Narrative.text_font(24.0),
+        FontRole::Narrative.text_font(size_px),
         TextColor(LINE_TEXT),
         TextShadow {
             offset: Vec2::splat(1.0),
@@ -155,6 +191,32 @@ fn cloud_backing(images: Option<&mut Assets<Image>>) -> impl Bundle {
     )
 }
 
+/// The centred line's two phrases, side by side or, in a narrow view, one above the other.
+fn spawn_line(panel: &mut ChildSpawnerCommands) {
+    panel
+        .spawn((
+            Node {
+                max_width: percent(100),
+                flex_wrap: FlexWrap::Wrap,
+                justify_content: JustifyContent::Center,
+                // Source Serif 4's space at 24 px, rounded to a layout pixel.
+                column_gap: px(6),
+                ..default()
+            },
+            Pickable::IGNORE,
+        ))
+        .with_children(|line| {
+            for part in [ReconstructLineText::Lead, ReconstructLineText::Date] {
+                line.spawn((
+                    part,
+                    Text::default(),
+                    narrative_style(LINE_FONT_PX),
+                    TextLayout::justify(Justify::Center),
+                ));
+            }
+        });
+}
+
 fn spawn_notices(
     mut commands: Commands,
     mut images: Option<ResMut<Assets<Image>>>,
@@ -179,7 +241,7 @@ fn spawn_notices(
         .with_child((
             DescendingCaptionText,
             Text::new(CAPTION_TEXT),
-            narrative_style(),
+            narrative_style(LINE_FONT_PX),
             caption_panel(),
             BackgroundColor(LINE_BACKING),
         ));
@@ -203,7 +265,7 @@ fn spawn_notices(
             clock::spawn(overlay);
             overlay
                 .spawn((
-                    hourglass::DiveColumn,
+                    stage::DiveColumn,
                     Node {
                         position_type: PositionType::Absolute,
                         left: px(0),
@@ -222,34 +284,33 @@ fn spawn_notices(
                         .spawn((
                             Node {
                                 max_width: percent(100),
-                                flex_wrap: FlexWrap::Wrap,
-                                justify_content: JustifyContent::Center,
-                                // Source Serif 4's space at 24 px, rounded to a layout pixel.
-                                column_gap: px(6),
+                                flex_direction: FlexDirection::Column,
+                                align_items: AlignItems::Center,
                                 ..caption_panel()
                             },
                             Pickable::IGNORE,
                         ))
-                        .with_children(|line| {
-                            line.spawn(cloud_backing(images.as_deref_mut()));
-                            for part in [ReconstructLineText::Lead, ReconstructLineText::Date] {
-                                line.spawn((
-                                    part,
-                                    Text::default(),
-                                    narrative_style(),
-                                    TextLayout::justify(Justify::Center),
-                                ));
-                            }
+                        .with_children(|panel| {
+                            panel.spawn(cloud_backing(images.as_deref_mut()));
+                            spawn_line(panel);
+                            panel.spawn((
+                                DoingLine::default(),
+                                Text::default(),
+                                narrative_style(DOING_FONT_PX),
+                                TextLayout::justify(Justify::Center),
+                                Node {
+                                    display: Display::None,
+                                    ..default()
+                                },
+                            ));
                         });
-                    column.spawn(hourglass::node(images.as_deref_mut()));
-                    time_glass::spawn(
-                        column,
-                        images.as_deref_mut(),
-                        glass_materials.as_deref_mut(),
-                    );
-                    faucet::spawn(column, faucet_materials.as_deref_mut());
+                    column.spawn(stage::frame());
                 });
         });
+    stage::spawn(&mut commands, images.as_deref_mut()).with_children(|stage| {
+        time_glass::spawn(stage, images.as_deref_mut(), glass_materials.as_deref_mut());
+        faucet::spawn(stage, faucet_materials.as_deref_mut());
+    });
     // Short and out of the way: near the top, smaller and fainter than the caption.
     commands
         .spawn((
@@ -317,9 +378,9 @@ fn show_node(node: &mut Mut<Node>, shown: bool) {
 /// The caption: navigation's, or [`GROUND_TEXT`] while the ground's shader holds the browser. That
 /// is at once everywhere but on WebGL.
 fn caption(notices: &NavigationNotices, prepares_ground: bool) -> Option<&'static str> {
-    if notices.caption && !notices.resume_held {
+    if notices.caption && notices.resume_held.is_none() {
         Some(notices.resuming.unwrap_or(CAPTION_TEXT))
-    } else if prepares_ground && notices.age.is_none() && !notices.resume_held {
+    } else if prepares_ground && notices.age.is_none() && notices.resume_held.is_none() {
         Some(GROUND_TEXT)
     } else {
         None
@@ -333,7 +394,7 @@ fn present_notices(
 ) {
     // A resumed flight whose region is late: its caption moves to the centred line, over the
     // hourglass.
-    let line = if notices.resume_held {
+    let line = if notices.resume_held.is_some() {
         Some((
             notices.resuming.unwrap_or(RESUME_CAPTION_TEXT),
             String::new(),
@@ -353,7 +414,10 @@ fn present_notices(
         }
     }
     for mut node in &mut ui.reconstruct {
-        show_node(&mut node, notices.age.is_some() || notices.resume_held);
+        show_node(
+            &mut node,
+            notices.age.is_some() || notices.resume_held.is_some(),
+        );
     }
     let caption = caption(&notices, cfg!(feature = "webgl") && ground.is_some());
     if let Some(caption) = caption {
@@ -368,6 +432,21 @@ fn present_notices(
     }
     for mut node in &mut ui.notice {
         show_node(&mut node, notices.notice);
+    }
+}
+
+fn present_doing(
+    notices: Res<NavigationNotices>,
+    time: Res<Time<Real>>,
+    mut lines: Query<(&mut DoingLine, &mut Text, &mut Node)>,
+) {
+    for (mut line, mut text, mut node) in &mut lines {
+        let doing = line.advance(notices.doing, time.delta_secs());
+        show_node(&mut node, doing.is_some());
+        let words = doing.map(doing_text).unwrap_or_default();
+        if text.0 != words {
+            text.0 = words;
+        }
     }
 }
 
@@ -387,7 +466,7 @@ mod tests {
         assert_eq!(caption(descending), Some(CAPTION_TEXT));
         let held = NavigationNotices {
             caption: true,
-            resume_held: true,
+            resume_held: Some(timefly_core::deep_time::YearsBp(0.0)),
             ..default()
         };
         assert_eq!(caption(held), None);
@@ -396,6 +475,25 @@ mod tests {
             ..default()
         };
         assert_eq!(caption(reconstructing), None);
+    }
+
+    #[test]
+    fn a_step_stays_up_long_enough_to_read_and_its_percentage_moves_freely() {
+        use timefly_core::work::Step;
+
+        let mut line = DoingLine::default();
+        let ground = |done| Some(Doing::counted(Step::Ground, done, 100));
+        let step = |step: Step| Some(Doing::from(step));
+        // The first step shows at once, and holds against a quick successor.
+        assert_eq!(line.advance(step(Step::Maps), 0.1), step(Step::Maps));
+        assert_eq!(line.advance(step(Step::Climate), 0.1), step(Step::Maps));
+        // Steps that came and went meanwhile are skipped.
+        assert_eq!(line.advance(ground(1), STEP_HOLD_S), ground(1));
+        assert_eq!(line.advance(ground(2), 0.01), ground(2));
+        assert_eq!(line.advance(step(Step::Finish), 0.01), ground(2));
+        // The hold's end takes it away at once, and the next hold starts afresh.
+        assert_eq!(line.advance(None, 0.01), None);
+        assert_eq!(line.advance(step(Step::Maps), 0.01), step(Step::Maps));
     }
 
     #[test]
@@ -421,6 +519,7 @@ mod tests {
         .init_asset::<bevy::image::TextureAtlasLayout>()
         .insert_resource(NavigationNotices {
             age: Some(YearsBp(21_000.)),
+            doing: Some(Doing::counted(timefly_core::work::Step::Ground, 40, 100)),
             ..default()
         });
         let camera = app.world_mut().spawn((Camera2d, IsDefaultUiCamera)).id();
@@ -463,6 +562,15 @@ mod tests {
             } else {
                 assert_eq!(lead, date);
             }
+            // What the region is at reads under both, on one row.
+            let (doing, at, block) = world
+                .query_filtered::<(&Text, &UiGlobalTransform, &ComputedTextBlock), With<DoingLine>>(
+                )
+                .single(world)
+                .unwrap();
+            assert_eq!(doing.0, "Shaping the ground… 40%");
+            assert_eq!(block.buffer().len(), 1);
+            assert!(at.translation.y > date);
         }
     }
 
