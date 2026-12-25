@@ -15,7 +15,9 @@ use crate::survey::{CHUNK_M, Survey};
 use crate::tiles::{SettlementSource, SettlementTileKey};
 use timefly_core::settlement::Style;
 use timefly_core::settlement::city::fabric::{self, Surface};
-use timefly_core::settlement::city::replanned::{CAR_STREETS_FROM_CE, opened_by, todays_plan};
+use timefly_core::settlement::city::replanned::{
+    CAR_STREETS_FROM_CE, kept_town, opened_by, todays_plan,
+};
 use timefly_core::settlement::city::{footprint, street_detail};
 use timefly_core::settlement::sites::drawn_water;
 use timefly_core::works::Clearance;
@@ -310,10 +312,24 @@ struct Segment {
 /// before the Present ([`Road::early`]).
 const BRIDGE_BANK_M: f64 = 600.0;
 
-/// The least width (m) of one of today's streets that parts a city's distant blocks before the
-/// Present. A narrower one parts only its houses ([`Survey::lanes`]): cut at every lane, a
-/// block fell into about eight pieces, which used up the drawn blocks a kilometre out.
-const BLOCK_STREET_M: f64 = 8.0;
+/// The least width (m) of one of today's streets that a city paved as a main street before the
+/// Present.
+const MAIN_STREET_M: f64 = 8.0;
+
+/// The least width (m) of one of today's streets that parts a city's distant blocks in calendar
+/// `year`, before the Present. A narrower one parts only its houses ([`Survey::lanes`]): each
+/// street more takes more blocks to draw. The old main streets of a town that cars found built
+/// are narrower than those laid since, and in an old town that kept its plan every street
+/// counts (Nanjing 1776 renders, 2026-12-25: a made-up grid of blocks hid the real streets).
+pub fn block_street_m(lat: f64, lon: f64, year: YearCe) -> f64 {
+    if year >= CAR_STREETS_FROM_CE {
+        MAIN_STREET_M
+    } else if kept_town(lat, lon, 0.0, year) {
+        0.0
+    } else {
+        7.0
+    }
+}
 
 /// The widths (m) the survey gives a road by its class that only cars brought: a service lane, a
 /// slip road and a motorway (`bake_ohm_roads.py`'s `WIDTHS`).
@@ -401,7 +417,7 @@ impl Road {
     /// the survey says.
     fn early_colour(&self, style: Style, year: YearCe) -> [u8; 3] {
         let (main, lanes) = fabric::surfaces(style, year);
-        match if self.width < BLOCK_STREET_M {
+        match if self.width < MAIN_STREET_M {
             lanes
         } else {
             main
@@ -452,12 +468,18 @@ impl Road {
         );
     }
 
+    /// The least width (m) of a street that parts the distant blocks where it runs.
+    fn parting_m(&self, year: YearCe) -> f64 {
+        let [lon, lat] = self.points.first().map_or([0; 2], |p| *p);
+        block_street_m(f64::from(lat) * 1e-7, f64::from(lon) * 1e-7, year)
+    }
+
     fn reserve(&self, survey: &mut Survey, a: DVec2, b: DVec2, side: DVec2, year: YearCe) {
         // A path can lead inside a building or pass under an overhang. Estimated
         // path and bridge widths should still keep generated lots and trees clear.
         let ground = Arc::make_mut(if year >= 2026. && (self.path != 0 || self.crossing == 1) {
             &mut survey.generated_only
-        } else if self.early(year) && self.width < BLOCK_STREET_M {
+        } else if self.early(year) && self.width < self.parting_m(year) {
             &mut survey.lanes
         } else {
             &mut survey.ground
@@ -996,7 +1018,7 @@ mod tests {
         }
         // Only the houses keep off a narrow one.
         let lane = Road {
-            width: BLOCK_STREET_M - 0.1,
+            width: MAIN_STREET_M - 0.1,
             ..street(city.0, city.1, 0, 0)
         };
         let survey = laid(city, 1991, lane, 2.);
@@ -1019,6 +1041,16 @@ mod tests {
             ..street(13.75, 100.51, 0, 0)
         };
         assert!(!dated.early(YearCe(1991.)));
+    }
+
+    /// Every street parts the blocks of an old town that kept its plan; elsewhere the main
+    /// streets do, narrower ones before the cars.
+    #[test]
+    fn an_old_towns_blocks_part_at_its_narrow_streets() {
+        let nanjing = |year| block_street_m(32.052, 118.767, YearCe(year));
+        let paris = |year| block_street_m(48.8566, 2.3522, YearCe(year));
+        assert!(nanjing(1776.) < 6. && nanjing(1900.) < 6. && nanjing(1991.) == MAIN_STREET_M);
+        assert!(paris(1900.) < paris(1974.) && paris(1900.) > 6.);
     }
 
     /// Before the cars, today's streets stand in the city of the day, paved as it was, and a

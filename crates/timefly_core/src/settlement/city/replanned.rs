@@ -112,13 +112,17 @@ fn km_from(at: [f64; 2], lat: f64, lon: f64) -> f64 {
     north.hypot(east)
 }
 
+/// Whether `lat`, `lon` (degrees) lies in or within `reach_km` of a [`KEPT`] town, its plan laid
+/// by calendar `year`.
+pub fn kept_town(lat: f64, lon: f64, reach_km: f64, year: YearCe) -> bool {
+    KEPT.iter()
+        .any(|k| year >= k.from && km_from(k.at, lat, lon) < k.km + reach_km)
+}
+
 /// Whether any city within `reach_km` of `lat`, `lon` (degrees) takes today's streets in calendar
 /// `year`: everywhere from [`TODAYS_STREETS_FROM_CE`], and earlier in a [`KEPT`] town.
 pub fn todays_streets(lat: f64, lon: f64, reach_km: f64, year: YearCe) -> bool {
-    year >= TODAYS_STREETS_FROM_CE
-        || KEPT
-            .iter()
-            .any(|k| year >= k.from && km_from(k.at, lat, lon) < k.km + reach_km)
+    year >= TODAYS_STREETS_FROM_CE || kept_town(lat, lon, reach_km, year)
 }
 
 /// Whether the streets at `lat`, `lon` (degrees) lay in calendar `year` where today's do, where
