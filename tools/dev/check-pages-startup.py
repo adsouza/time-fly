@@ -26,6 +26,19 @@ SURVEYS = "https://raw.githubusercontent.com/**"
 SURVEY_WAITS_S = (1, 3, 9)
 
 
+class SiteServer(ThreadingHTTPServer):
+    """Serves the site, and says nothing of the files a closed page no longer wants."""
+
+    # The globe loads its frame files concurrently.
+    request_queue_size = 256
+
+    def handle_error(self, request, client_address):
+        # Closing a page drops whatever it was still fetching. A drop that matters fails the check
+        # that was waiting for the file, so the traceback here would only bury real errors.
+        if not isinstance(sys.exception(), ConnectionError):
+            super().handle_error(request, client_address)
+
+
 async def fetch_survey(route):
     """Asks again while the survey host is out of service, and names a file it never gave."""
     url = route.request.url
@@ -384,9 +397,7 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
     handler = partial(SimpleHTTPRequestHandler, directory=args.site.resolve())
-    # The globe loads its frame files concurrently.
-    ThreadingHTTPServer.request_queue_size = 256
-    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+    with SiteServer(("127.0.0.1", 0), handler) as server:
         Thread(target=server.serve_forever, daemon=True).start()
         try:
             asyncio.run(check(f"http://127.0.0.1:{server.server_port}/", args.software))
