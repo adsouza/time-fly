@@ -8,6 +8,7 @@ export function finishEngineStartup() {
     advanceStartup(undefined, "Starting the game engine…");
     installPbrCompatibility();
     installUnwaitedBuffers();
+    installUnwaitedPipelines();
     installAudioUnlock();
     installAudioQueue();
     return waitForStartupPaint();
@@ -214,6 +215,7 @@ export function memoryWaitsForGraphics(scope = globalThis) {
 // the page lends memory of its own, and sends the contents along when the buffer is unmapped.
 const USAGE_MAP = 0x1 | 0x2; // GPUBufferUsage.MAP_READ, MAP_WRITE
 const USAGE_COPY_DST = 0x8;
+const USAGE_RENDER_ATTACHMENT = 0x10; // GPUTextureUsage.RENDER_ATTACHMENT
 
 let unwaitedBuffersInstalled = false;
 
@@ -244,6 +246,77 @@ export function installUnwaitedBuffers(scope = globalThis) {
             for (const [offset, memory] of lent) queue.writeBuffer(buffer, offset, memory);
         };
         return buffer;
+    };
+}
+
+// Nor does a page wait for its shaders by itself: Safari holds one that drew on its canvas until
+// its graphics process has caught up, and that prepares the pipelines a frame asked for one after
+// another, some 40 seconds of them on a first visit. So the frame after one with new pipelines
+// waits until they are ready, while the page and its sound go on. And behind the loading screen,
+// where most of them are made, the game draws beside the canvas.
+let unwaitedPipelinesInstalled = false;
+
+export function installUnwaitedPipelines(scope = globalThis) {
+    const device = scope.GPUDevice?.prototype;
+    const canvas = scope.GPUCanvasContext?.prototype;
+    if (unwaitedPipelinesInstalled || !device || !canvas || !memoryWaitsForGraphics(scope)) return;
+    unwaitedPipelinesInstalled = true;
+
+    let preparing; // The queue that new pipelines hold up.
+    for (const name of ["createRenderPipeline", "createComputePipeline"]) {
+        const create = device[name];
+        device[name] = function (descriptor) {
+            preparing = this.queue;
+            return create.call(this, descriptor);
+        };
+    }
+
+    const { requestAnimationFrame: request, cancelAnimationFrame: cancel } = scope;
+    const current = new Map(); // The browser's newest number of a frame, by the one it was given.
+    scope.requestAnimationFrame = callback => {
+        const frame = time => {
+            const queue = preparing;
+            preparing = undefined;
+            if (!queue) {
+                current.delete(id);
+                callback(time);
+                return;
+            }
+            const again = () => {
+                if (current.has(id)) current.set(id, request.call(scope, frame));
+            };
+            queue.onSubmittedWorkDone().then(again, again);
+        };
+        const id = request.call(scope, frame);
+        current.set(id, id);
+        return id;
+    };
+    scope.cancelAnimationFrame = id => {
+        cancel.call(scope, current.get(id) ?? id);
+        current.delete(id);
+    };
+
+    const { configure, getCurrentTexture } = canvas;
+    const configurations = new WeakMap();
+    let beside;
+    canvas.configure = function (configuration) {
+        configurations.set(this, configuration);
+        return configure.call(this, configuration);
+    };
+    canvas.getCurrentTexture = function () {
+        const configuration = configurations.get(this);
+        if (!scope.timeFlyStartup || !configuration) {
+            beside?.destroy();
+            beside = undefined;
+            return getCurrentTexture.call(this);
+        }
+        const { width, height } = this.canvas;
+        if (beside?.width !== width || beside.height !== height) {
+            beside?.destroy();
+            const { device, format, viewFormats, usage = USAGE_RENDER_ATTACHMENT } = configuration;
+            beside = device.createTexture({ size: [width, height], format, viewFormats, usage });
+        }
+        return beside;
     };
 }
 
