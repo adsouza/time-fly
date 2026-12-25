@@ -9,8 +9,9 @@
 //!   on the drawn ground (the lowest of its centre and corners, less [`BUILDING_EMBED_M`]).
 //!   Natively one [`AsyncComputeTaskPool`] task per tile, at most [`MAX_SETTLEMENT_TILES_IN_FLIGHT`]
 //!   at once. On the web the region worker places them ([`timefly_settlement::remote`]), at most
-//!   [`MAX_AWAITED`] asked for at once; without it the nearest tile is placed on the main thread
-//!   while the frame's [`WEB_SETTLEMENT_BUDGET_MS`] lasts, a step of its job at a time.
+//!   [`MAX_AWAITED`] asked for at once; without it they are placed on the main thread while the
+//!   frame's budget lasts ([`paced_budget`] of [`WEB_SETTLEMENT_BUDGET_MS`]), a step of a job at
+//!   a time and those without a town first where the nearest town is far off ([`super::stepped`]).
 //! - **Stale results.** Every placement carries the generation it was started in; clearing
 //!   (a new grid, a snapshot change, leaving the region) starts a new generation, and a result of
 //!   another generation is dropped ([`SettlementTiles::accepts`]).
@@ -32,7 +33,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use bevy::math::DVec2;
-use bevy::platform::time::Instant;
 use bevy::prelude::*;
 use bevy::tasks::{AsyncComputeTaskPool, Task, block_on, poll_once};
 
@@ -41,11 +41,13 @@ use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::city::footprint;
 use timefly_core::settlement::{SettlementField, SiteOrigin};
 
+use super::stepped::{Placed, StepClock, Stepped, Wanted, reaches_trees};
 use super::{BUILDING_FULL_RANGE_M, CITY_BAND_M, TIER_BAND_M};
 use crate::region::RegionSnapshotChanged;
 use crate::scene::BUILDING_BLOCK_RANGE_M;
 use crate::scene::PlantView;
 use crate::terrain::clearings::{CLEARING_BUCKET_M, TerrainClearings};
+use crate::work::paced_budget;
 use timefly_settlement::remote::{FrameKeys, MAX_AWAITED, SourceParts};
 pub use timefly_settlement::tiles::*;
 
@@ -137,8 +139,8 @@ pub struct SettlementTiles {
     remote: Remote,
     /// Placed but not yet drawn (time-boxed, or a task's result before the install).
     pub(super) ready: Vec<(u64, SettlementTileKey, TileLayout)>,
-    /// The tile being placed a step at a time (time-boxed placement), with its generation.
-    job: Option<(u64, TileJob)>,
+    /// The tiles being placed a step at a time (time-boxed placement).
+    stepped: Stepped,
     /// How long the last frame's time-boxed placement took.
     pub frame_placing: Duration,
     /// The longest time-boxed step of late, decaying by [`STEP_ESTIMATE_DECAY`] a frame.
@@ -425,7 +427,7 @@ impl SettlementTiles {
         self.shown_revision += 1;
         self.placing.clear();
         self.ready.clear();
-        self.job = None;
+        self.stepped.clear();
         self.generation += 1;
         self.draw_dirty = true;
         self.grid = None;
@@ -575,7 +577,7 @@ pub struct SettlementTileSystems;
 pub(super) fn stream_settlement_tiles(
     mut commands: Commands,
     view: Option<Res<PlantView>>,
-    settings: Res<SettlementSettings>,
+    (settings, time): (Res<SettlementSettings>, Res<Time<Real>>),
     mut tiles: ResMut<SettlementTiles>,
     mut snapshots: MessageReader<RegionSnapshotChanged>,
     mut ready: MessageWriter<SettlementsReady>,
@@ -645,7 +647,10 @@ pub(super) fn stream_settlement_tiles(
     // Start or step placements, nearest first.
     match settings.budgeted {
         Some(_) if step_remote(tiles, &mut packs, &source, &needed) => {}
-        Some(budget) => step_budgeted(tiles, &mut packs, &source, &needed, &keep, budget),
+        Some(budget) => {
+            let budget = paced(tiles, &needed, budget, time.delta());
+            step_budgeted(tiles, &mut packs, &source, &needed, camera, budget);
+        }
         None => start_tasks(tiles, &mut packs, &source, &needed),
     }
     let active = active_tile_details(tiles, &needed);
@@ -660,7 +665,7 @@ pub(super) fn stream_settlement_tiles(
     }) && tiles.ready.is_empty()
         && tiles.placing.is_empty()
         && tiles.remote.asked.is_empty()
-        && tiles.job.is_none();
+        && tiles.stepped.is_empty();
     if tiles.dirty {
         tiles.settled = false;
         tiles.dirty = false;
@@ -689,6 +694,30 @@ fn warn_skipped(failures: &[timefly_settlement::survey::FrameFailure]) {
     for failure in failures {
         warn!(pack = %failure.pack, frame = failure.index, error = %failure.reason, "skipping invalid survey frame");
     }
+}
+
+/// The frame's budget, when the last frame took `frame`: on the web a share of it.
+fn paced(
+    tiles: &SettlementTiles,
+    needed: &[(SettlementTileKey, f64)],
+    budget: Duration,
+    frame: Duration,
+) -> Duration {
+    if cfg!(target_arch = "wasm32") {
+        paced_budget(budget, frame, holds_plants_up(tiles, needed))
+    } else {
+        budget
+    }
+}
+
+/// Whether trees in sight wait for a settlement tile ([`SettlementTiles::field_for`]).
+pub(super) fn holds_plants_up(
+    tiles: &SettlementTiles,
+    needed: &[(SettlementTileKey, f64)],
+) -> bool {
+    needed
+        .iter()
+        .any(|(k, d)| reaches_trees(*d) && !tiles.shown.contains_key(k))
 }
 
 /// Lists tiles that are pending, pack-waiting, placing, or upgrading to a higher detail level.
@@ -768,7 +797,7 @@ fn step_remote(
         return false;
     };
     // Whatever the page had begun before the worker could take over.
-    tiles.job = None;
+    tiles.stepped.clear();
     let back = tiles
         .remote
         .asked
@@ -823,68 +852,56 @@ fn step_remote(
     true
 }
 
-/// Steps the nearest pending tile's job while `budget` lasts, stopping before a further step
-/// as long as the longest of late would overrun it.
+/// Steps the pending tiles' jobs while `budget` lasts, in the order [`super::stepped`] says.
 fn step_budgeted(
     tiles: &mut SettlementTiles,
     packs: &mut super::survey::SurveyPacks,
     source: &SettlementSource,
     needed: &[(SettlementTileKey, f64)],
-    keep: &std::collections::HashSet<SettlementTileKey>,
+    camera: DVec2,
     budget: Duration,
 ) {
-    let generation = tiles.generation;
-    // Steps of the nearest pending tile's job while the budget lasts, stopping before a
-    // further step as long as the longest of late would overrun it.
-    let start = Instant::now();
-    let window = crate::work::FrameWindow::new(start, budget);
-    let mut longest = tiles.longest_step.mul_f64(STEP_ESTIMATE_DECAY);
+    let mut waiting: Vec<Wanted> = needed
+        .iter()
+        .map(|&(k, d)| (k, d, wanted_detail(d)))
+        .filter(|(k, _, wanted)| pending(tiles, k, *wanted))
+        .collect();
+    // Out of range, or shown at the detail it wants after all.
+    tiles.stepped.keep_only(&waiting);
+    let mut start = |(key, _, detail): Wanted| {
+        let inputs = packs.for_tile(source, key, detail)?;
+        let mut job = TileJob::with_detail(source, key, detail);
+        job.inputs = inputs;
+        Some(job)
+    };
+    let mut clock = StepClock::new(budget, tiles.longest_step);
+    let near: Vec<Wanted> = waiting
+        .iter()
+        .filter(|(k, d, _)| reaches_trees(*d) && !tiles.shown.contains_key(k))
+        .copied()
+        .collect();
     if tiles
-        .job
-        .as_ref()
-        .is_some_and(|(g, j)| *g != generation || !keep.contains(&j.key()))
+        .stepped
+        .look_through(&near, source, &mut clock, &mut start)
     {
-        tiles.job = None;
-    }
-    let mut stepped = false;
-    'tiles: for (k, d) in needed {
-        let wanted = wanted_detail(*d);
-        let current = tiles.job.as_ref().is_some_and(|(_, j)| j.key() == *k);
-        if !current && (tiles.job.is_some() || !pending(tiles, k, wanted)) {
-            continue;
-        }
-        loop {
-            let spent = start.elapsed();
-            // The frame's first step always runs (unless the budget is nothing).
-            let reserve = if stepped {
-                longest.mul_f64(STEP_HEADROOM)
-            } else {
-                Duration::ZERO
-            };
-            if !window.permits(spent, reserve) {
-                break 'tiles;
-            }
-            if tiles.job.is_none() {
-                let Some(inputs) = packs.for_tile(source, *k, wanted) else {
-                    continue 'tiles;
-                };
-                let mut job = TileJob::with_detail(source, *k, wanted);
-                job.inputs = inputs;
-                tiles.job = Some((generation, job));
-            }
-            stepped = true;
-            let (_, job) = tiles.job.as_mut().expect("pending tile has a job");
-            let done = job.step(source);
-            longest = longest.max(start.elapsed() - spent);
-            if done {
-                let (_, job) = tiles.job.take().expect("the job just stepped");
-                tiles.ready.push((generation, *k, finish_tile(job)));
-                continue 'tiles;
+        tiles.stepped.order(&mut waiting, camera);
+        for tile in waiting {
+            match tiles
+                .stepped
+                .place(tile, source, &mut clock, || start(tile))
+            {
+                Placed::Done(job) => {
+                    tiles
+                        .ready
+                        .push((tiles.generation, tile.0, finish_tile(*job)));
+                }
+                Placed::Waits => {}
+                Placed::Spent => break,
             }
         }
     }
-    tiles.frame_placing = start.elapsed();
-    tiles.longest_step = longest;
+    tiles.frame_placing = clock.spent();
+    tiles.longest_step = clock.longest;
 }
 
 /// Starts a placement task for each pending needed tile, nearest first, up to

@@ -129,15 +129,10 @@ impl PlantPoolLod {
 use crate::settlement::SettlementTiles;
 use crate::terrain::material::palette_image;
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
+use crate::work::paced_budget;
 
 /// The web's plant placement budget per frame (ms; plan R8), at least ([`paced_budget`]).
 pub const WEB_PLANT_BUDGET_MS: f64 = 1.5;
-/// The share of a long frame that goes to plants beyond the camera's sight.
-const AHEAD_SHARE: f64 = 0.1;
-/// The share while the ground in sight is still bare: its trees matter more than its frame rate.
-const BARE_SHARE: f64 = 0.25;
-/// No frame gives plants more than this (ms), however long the last one took.
-const MOST_PLANT_BUDGET_MS: f64 = 16.0;
 /// At most this many tiles are being placed at once.
 pub const MAX_TILES_IN_FLIGHT: usize = 8;
 /// Tiles ahead of the camera's heading count this many times nearer.
@@ -203,16 +198,6 @@ impl Default for PlantSettings {
 /// [`WEB_PLANT_BUDGET_MS`] as a duration.
 pub fn web_plant_budget() -> Duration {
     Duration::from_secs_f64(WEB_PLANT_BUDGET_MS / 1000.0)
-}
-
-/// The web's time box for a frame, when the last one took `frame`: a fixed one would give a phone
-/// at 20 fps a third of the plants a second that a computer at 60 gets, and its forests came
-/// seconds after their ground (the owner's Pixel 11, 2026-12-25). `bare`: the ground in sight
-/// misses plants.
-fn paced_budget(least: Duration, frame: Duration, bare: bool) -> Duration {
-    let share = if bare { BARE_SHARE } else { AHEAD_SHARE };
-    let most = Duration::from_secs_f64(MOST_PLANT_BUDGET_MS / 1000.0);
-    frame.mul_f64(share).min(most).max(least)
 }
 
 /// Domain event: the plant tiles settled after a change, showing `tiles` tiles and drawing

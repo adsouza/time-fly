@@ -577,6 +577,72 @@ fn the_tiers_share_their_band() {
     assert!(blocks > 0);
 }
 
+/// The settlement tiles round `camera` at Mohenjo-daro in the order they would be placed.
+fn placing_order(camera: DVec2) -> Vec<SettlementTileKey> {
+    use super::stepped::{StepClock, Stepped, Wanted, reaches_trees};
+    use super::tiles::{SettlementSource, TileJob, wanted_detail};
+    let source = SettlementSource::of(plain(), LodSettings::region(), default(), None);
+    let mut tiles: Vec<Wanted> = needed_settlement_tiles(camera, f64::from(BUILDING_BLOCK_RANGE_M))
+        .into_iter()
+        .map(|(k, d)| (k, d, wanted_detail(d)))
+        .collect();
+    let mut near = tiles.clone();
+    near.retain(|(_, d, _)| reaches_trees(*d));
+    let mut stepped = Stepped::default();
+    let mut clock = StepClock::new(Duration::from_secs(600), Duration::ZERO);
+    assert!(
+        stepped.look_through(&near, &source, &mut clock, |(k, _, detail)| {
+            Some(TileJob::with_detail(&source, k, detail))
+        })
+    );
+    stepped.order(&mut tiles, camera);
+    tiles.into_iter().map(|(k, ..)| k).collect()
+}
+
+#[test]
+fn a_town_comes_first_only_near_its_houses() {
+    let town = SettlementTileKey { ix: 0, iz: 0 };
+    assert_eq!(placing_order(DVec2::splat(200.0))[0], town);
+    // Over its tile's far corner the ground without a town comes first: trees wait for it.
+    let camera = DVec2::splat(3_500.0);
+    let order = placing_order(camera);
+    let before = order.iter().position(|k| *k == town).unwrap();
+    assert!(before > 0);
+    let far = |k: &SettlementTileKey| k.distance_m(camera);
+    assert!(order[..before].is_sorted_by(|a, b| far(a) <= far(b)));
+    assert!(
+        order[..before]
+            .iter()
+            .all(|k| super::stepped::reaches_trees(far(k)))
+    );
+}
+
+#[test]
+fn trees_wait_only_until_the_towns_near_them_stand() {
+    let grid = plain();
+    let mut app = app(SettlementSettings {
+        budgeted: Some(Duration::ZERO),
+        ..default()
+    });
+    look_from(&mut app, &grid, 0.0, 0.0);
+    app.update();
+    let needed = needed_settlement_tiles(DVec2::ZERO, f64::from(BUILDING_BLOCK_RANGE_M));
+    let held_up = |app: &App| super::tiles::holds_plants_up(app.world().resource(), &needed);
+    assert!(held_up(&app));
+    // The towns too far off to reach a tree in sight hold nothing up.
+    let mut tiles = app.world_mut().resource_mut::<SettlementTiles>();
+    let generation = tiles.generation;
+    let (near, far): (Vec<_>, Vec<_>) = needed.iter().partition(|(_, d)| *d < 3_500.0);
+    assert!(!far.is_empty());
+    for (key, _) in near {
+        tiles.ready.push((generation, key, TileLayout::default()));
+    }
+    for _ in 0..200 {
+        app.update();
+    }
+    assert!(!held_up(&app));
+}
+
 #[test]
 fn caps_hold_and_warn_once() {
     let grid = plain();

@@ -31,6 +31,7 @@ pub mod material;
 pub use timefly_settlement::meshes;
 pub mod pools;
 mod roads;
+mod stepped;
 mod street_detail;
 mod survey;
 pub mod textures;
