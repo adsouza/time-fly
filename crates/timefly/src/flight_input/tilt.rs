@@ -2,6 +2,9 @@
 //! manipulation of direction"), switched on with `crate::ui::tilt_button`.
 //!
 //! - **Level** is however the phone is held as it is switched on, or as the screen turns round.
+//!   Which edge of the phone is up then says which way the page is turned: a browser may not
+//!   ([`Reading::screen_deg`]). Lying flat, the phone steers once it is lifted, unless the browser
+//!   says that the page is turned.
 //! - **Tipped to a side**, or turned like a wheel, it turns the fly that way, faster the further
 //!   it is tipped. The hand's small sways turn nothing.
 //! - **Tipped forward or back**, it tilts the view down or up exactly as far, as if the world
@@ -21,12 +24,18 @@ const SMOOTH_S: f32 = 0.08;
 const SETTLE_S: f32 = 0.4;
 /// Up lies this near the screen's own left or right (of 1): forward and back mean nothing then.
 const ON_EDGE: f32 = 0.3;
+/// The page's top points down by more than this (of 1): it was turned round, though the browser may
+/// not say so.
+const UPSIDE_DOWN: f32 = 0.5;
 
 #[derive(Copy, Clone, Debug)]
 struct Held {
     /// [`Reading::up`], smoothed.
     up: Vec3,
+    /// What the browser says of how the page is turned.
     screen_deg: u16,
+    /// How it is turned.
+    page_deg: u16,
     /// How far to the right it was tipped (radians) when level.
     level: f32,
     settling_s: f32,
@@ -47,22 +56,34 @@ pub(super) struct Steer {
 
 impl Tipped {
     pub fn step(&mut self, reading: Option<Reading>, dt_s: f32) -> Steer {
-        let Some(Reading { up, screen_deg }) = reading else {
+        let Some(reading) = reading else {
             self.0 = None;
             return Steer::default();
         };
+        let screen_deg = reading.screen_deg;
         let held = match &mut self.0 {
-            Some(held) if held.screen_deg == screen_deg => held,
+            Some(held)
+                if held.screen_deg == screen_deg && reading.up(held.page_deg).y > -UPSIDE_DOWN =>
+            {
+                held
+            }
             started => {
-                *started = Some(Held {
-                    up,
-                    screen_deg,
-                    level: to_right(up),
-                    settling_s: SETTLE_S,
+                // Sideways, 0 may mean anything.
+                let said = (screen_deg != 0).then_some(screen_deg);
+                *started = reading.page_deg().or(said).map(|page_deg| {
+                    let up = reading.up(page_deg);
+                    Held {
+                        up,
+                        screen_deg,
+                        page_deg,
+                        level: to_right(up),
+                        settling_s: SETTLE_S,
+                    }
                 });
                 return Steer::default();
             }
         };
+        let up = reading.up(held.page_deg);
         let before = held.up;
         held.up = before
             .lerp(up, 1.0 - (-dt_s / SMOOTH_S).exp())
@@ -121,7 +142,7 @@ mod tests {
 
     #[test]
     fn tipping_to_a_side_turns_that_way_and_faster_the_further() {
-        for beta in [0.0, 40.0, 70.0] {
+        for beta in [20.0, 40.0, 70.0] {
             let turns = [-60.0, -25.0, -12.0, 0.0, 12.0, 25.0, 60.0]
                 .map(|gamma| hold(&mut level(beta, 0.0), beta, gamma, 0, 1.0).0);
             assert!(turns.is_sorted(), "{beta}: {turns:?}");
@@ -131,7 +152,7 @@ mod tests {
         }
         let mut tipped = level(40.0, 0.0);
         assert_eq!(hold(&mut tipped, 40.0, 4.0, 0, 1.0).0, 0.0, "a sway");
-        assert_eq!(hold(&mut level(0.0, 0.0), 0.0, 45.0, 0, 1.0).0, 1.0);
+        assert_eq!(hold(&mut level(20.0, 0.0), 20.0, 45.0, 0, 1.0).0, 1.0);
         // Held askew from the start, askew is level.
         let mut askew = level(40.0, 15.0);
         assert!(hold(&mut askew, 40.0, 0.0, 0, 1.0).0 < 0.0);
@@ -140,7 +161,7 @@ mod tests {
     #[test]
     fn tipping_forward_or_back_tilts_the_view_as_far() {
         // Past upright too, as in bed.
-        for (from, to) in [(45.0, 20.0), (45.0, 80.0), (80.0, 120.0), (10.0, -15.0)] {
+        for (from, to) in [(45.0, 20.0), (45.0, 80.0), (80.0, 120.0), (20.0, -5.0)] {
             let mut tipped = level(from, 0.0);
             let (turn, up) = hold(&mut tipped, to, 0.0, 0, 1.0);
             assert!(
@@ -163,6 +184,58 @@ mod tests {
         assert!(hold(&mut tipped, 0.0, -65.0, 90, 1.0).1 > 19.0);
         // Its right edge, for the player, is the bottom of the phone.
         assert!(hold(&mut tipped, 25.0, -45.0, 90, 1.0).0 > 0.0);
+    }
+
+    /// Owner, 2026-12-25: "when I tilt downward (or upward) the fly just turns to the right!" The
+    /// phone was held sideways, and the browser may have said that the page was not turned.
+    #[test]
+    fn held_sideways_it_steers_the_same_whatever_the_browser_says() {
+        for (side, page) in [(-1.0, 90), (1.0, 270)] {
+            for said in [0, 90, 270] {
+                // From leaning back and from nearly upright: down, and up.
+                for (from, to) in [(50.0, 25.0), (50.0, 80.0), (85.0, 60.0)] {
+                    let mut tipped = Tipped::default();
+                    assert_eq!(hold(&mut tipped, 0.0, side * from, said, 1.0), (0.0, 0.0));
+                    let (turn, up) = hold(&mut tipped, 0.0, side * to, said, 1.0);
+                    assert!(
+                        turn.abs() < 1e-3,
+                        "{page}, said {said}, {from} {to}: {turn}"
+                    );
+                    assert!(
+                        (f64::from(up) - (to - from)).abs() < 0.1,
+                        "{page}, said {said}, {from} {to}: {up}"
+                    );
+                }
+                // Turned like a wheel to the right: the phone's bottom edge, or its top, goes down.
+                let mut tipped = Tipped::default();
+                hold(&mut tipped, 0.0, side * 50.0, said, 1.0);
+                let right = hold(&mut tipped, -side * 25.0, side * 50.0, said, 1.0).0;
+                assert!(right > 0.3, "{page}, said {said}: {right}");
+            }
+        }
+    }
+
+    #[test]
+    fn turned_upside_down_it_starts_level_again_unasked() {
+        let mut tipped = Tipped::default();
+        hold(&mut tipped, 0.0, -50.0, 90, 1.0);
+        // The browser says 90 either way.
+        hold(&mut tipped, 0.0, 50.0, 90, 1.0);
+        let (turn, up) = hold(&mut tipped, 0.0, 30.0, 90, 1.0);
+        assert!(turn.abs() < 1e-3 && (up + 20.0).abs() < 0.3, "{turn} {up}");
+    }
+
+    #[test]
+    fn lying_flat_it_waits_to_be_lifted_unless_the_browser_says_how_it_is_turned() {
+        let mut tipped = Tipped::default();
+        assert_eq!(hold(&mut tipped, 0.0, -5.0, 0, 1.0), (0.0, 0.0));
+        assert!(tipped.0.is_none());
+        hold(&mut tipped, 0.0, -40.0, 0, 1.0);
+        let (turn, up) = hold(&mut tipped, 0.0, -60.0, 0, 1.0);
+        assert!(turn.abs() < 1e-3 && (up - 20.0).abs() < 0.3, "{turn} {up}");
+        let mut told = Tipped::default();
+        hold(&mut told, 0.0, -5.0, 90, 1.0);
+        assert!(hold(&mut told, 0.0, -25.0, 90, 1.0).1 > 19.0);
     }
 
     #[test]

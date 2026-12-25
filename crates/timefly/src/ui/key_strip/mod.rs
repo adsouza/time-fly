@@ -132,7 +132,12 @@ impl Plugin for KeyStripPlugin {
             .add_plugins(time_hint::TimeHintPlugin)
             .add_systems(Startup, spawn_strip)
             .add_systems(PreUpdate, track_last_input.after(InputSystems))
-            .add_systems(PostUpdate, update_strip.before(UiSystems::Prepare));
+            .add_systems(
+                PostUpdate,
+                (update_strip, arrange_hints)
+                    .chain()
+                    .before(UiSystems::Prepare),
+            );
     }
 }
 
@@ -151,6 +156,8 @@ fn spawn_strip(mut commands: Commands) {
             align_items: AlignItems::Center,
             column_gap: px(HINT_GAP_PX),
             row_gap: px(ROW_GAP_PX),
+            // For [`arrange_hints`]: the right column as wide as its widest hint.
+            grid_template_columns: vec![GridTrack::flex(1.0), GridTrack::auto()],
             display: Display::None,
             ..default()
         },
@@ -289,7 +296,7 @@ fn update_strip(
         }
         return;
     };
-    if node.display != Display::Flex {
+    if node.display == Display::None {
         node.display = Display::Flex;
     }
     if let Some(bottom) = inputs.bottom_px().map(px)
@@ -309,6 +316,74 @@ fn update_strip(
                 spawn_hint(strip, &hint);
             }
         });
+}
+
+/// How the right column's hints line up, where hints this wide, wrapped in a strip `room` wide,
+/// would take three rows that two columns fill as well (owner, 2026-12-25: centred, three rows look
+/// "weird"): by their left sides, or against the right edge where the columns are too wide for that.
+fn right_column(widths: &[f32], room: f32) -> Option<JustifySelf> {
+    let mut rows = 1;
+    let mut row = 0.0;
+    for &width in widths {
+        if row > 0.0 && row + HINT_GAP_PX + width > room {
+            rows += 1;
+            row = 0.0;
+        }
+        row += if row > 0.0 { HINT_GAP_PX } else { 0.0 } + width;
+    }
+    let widest = |side: usize| {
+        widths
+            .iter()
+            .skip(side)
+            .step_by(2)
+            .copied()
+            .fold(0.0, f32::max)
+    };
+    let mut pairs = widths.chunks(2);
+    if rows != 3 || pairs.len() != 3 {
+        None
+    } else if widest(0) + HINT_GAP_PX + widest(1) <= room {
+        Some(JustifySelf::Start)
+    } else {
+        let fit = pairs.all(|pair| pair.iter().sum::<f32>() + HINT_GAP_PX <= room);
+        fit.then_some(JustifySelf::End)
+    }
+}
+
+/// The strip's hints, not the strip.
+type HintFilter = (With<StripHint>, Without<KeyStrip>);
+
+/// Sets the strip's rows in the middle or, where [`right_column`] says so, the hints in two
+/// columns, the left one's on the strip's left edge.
+fn arrange_hints(
+    mut strip: Query<(&mut Node, &ComputedNode, &Children), With<KeyStrip>>,
+    mut hints: Query<(&mut Node, &ComputedNode), HintFilter>,
+) {
+    let Ok((mut strip, laid, children)) = strip.single_mut() else {
+        return;
+    };
+    // As last laid out: hints new this frame have no width yet.
+    let widths: Vec<f32> = children
+        .iter()
+        .filter_map(|hint| hints.get(hint).ok())
+        .map(|(_, laid)| laid.size.x * laid.inverse_scale_factor)
+        .collect();
+    if strip.display == Display::None || widths.contains(&0.0) {
+        return;
+    }
+    let right = right_column(&widths, laid.size.x * laid.inverse_scale_factor);
+    let display = right.map_or(Display::Flex, |_| Display::Grid);
+    if strip.display != display {
+        strip.display = display;
+    }
+    for (i, hint) in children.iter().enumerate() {
+        let side = right.filter(|_| i % 2 == 1).unwrap_or(JustifySelf::Start);
+        if let Ok((mut hint, _)) = hints.get_mut(hint)
+            && hint.justify_self != side
+        {
+            hint.justify_self = side;
+        }
+    }
 }
 
 /// The text of a chip or a word.

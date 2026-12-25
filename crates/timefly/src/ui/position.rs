@@ -33,7 +33,7 @@ use timefly_core::flight::position::{
 use timefly_core::region::grid::RegionSpec;
 
 use super::altitude::{HudColumn, spawn_altitude};
-use super::hud_rows::{HudRow, PLACE_MAX_WIDTH};
+use super::hud_rows::{HudRow, PLACE_MAX_WIDTH, PLACE_WIDTH_PX};
 use super::throttle::{ThrottleKind, spawn_throttle_line};
 use super::{HUD_READOUT_COLOR, TEXT_COLOR, hud_readout_node};
 pub use crate::application::position::*;
@@ -75,8 +75,38 @@ fn write_frame_readout(out: &mut String, place: &Place, past: bool) {
     }
 }
 
+/// Between the latitude and the longitude on one line.
+const BESIDE: &str = "  ";
+/// What [`THEN_LABEL`] adds to the widest place's width ([`PLACE_WIDTH_PX`]).
+const THEN_WIDTH_PX: f32 = 44.0;
+
 #[derive(Component)]
 pub(super) struct PositionText;
+
+/// `text` with the longitude on a line of its own where the room for it, padding included, is too
+/// narrow for one line. A line that wrapped by itself would leave the box as wide as the room
+/// (owner, 2026-12-25: no "unused extra padding on the right").
+fn broken(text: &str, room_px: f32) -> String {
+    let then = if text.ends_with(THEN_LABEL) {
+        THEN_WIDTH_PX
+    } else {
+        0.0
+    };
+    if room_px < PLACE_WIDTH_PX + then {
+        text.replace(BESIDE, "\n")
+    } else {
+        text.replace('\n', BESIDE)
+    }
+}
+
+/// After the room was set (`super::hud_rows`), with the touchscreens' buttons.
+pub(super) fn break_readout(mut readout: Single<(&mut Text, &Node), With<PositionText>>) {
+    let (text, node) = &mut *readout;
+    if let Val::Px(room) = node.max_width {
+        let broken = broken(&text.0, room);
+        set_text(text, &broken);
+    }
+}
 
 /// One line of readout text in the UI font at `font_size` in `color`.
 fn readout_text(font_size: f32, color: Color) -> impl Bundle {
@@ -217,7 +247,7 @@ pub(super) fn spawn_position(mut commands: Commands, column: Single<Entity, With
 }
 
 /// Refreshes the readout twice a second, rebuilding its text in a reused buffer.
-fn update_readout(
+pub(super) fn update_readout(
     place: Res<FlyPlace>,
     time: Res<Time<Real>>,
     globe: Option<Res<crate::data::GlobeData>>,
