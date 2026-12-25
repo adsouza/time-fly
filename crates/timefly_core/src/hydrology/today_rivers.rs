@@ -559,7 +559,33 @@ pub struct TodayRiver {
     pub points: Vec<(f64, f64)>,
 }
 
-/// A river of the table from its JSON object.
+/// A river of the table as [`TodayRiverReader`] reads it: straight into its numbers, in a third
+/// of the time a JSON value of every point takes (the table holds 600,000).
+#[derive(serde::Deserialize)]
+struct Row {
+    name: String,
+    scalerank: f64,
+    points: Vec<(f64, f64)>,
+}
+
+impl Row {
+    /// The river, unless a value is out of its range ([`river_from`] says which).
+    fn river(mut self) -> Option<TodayRiver> {
+        let placed = |&(lat, lon): &(f64, f64)| {
+            (-90.0..=90.0).contains(&lat) && (-180.0..=180.0).contains(&lon)
+        };
+        let ranked = (0.0..=255.0).contains(&self.scalerank) && self.scalerank.fract() == 0.0;
+        let fits = ranked && self.points.len() >= 2 && self.points.iter().all(placed);
+        self.points.shrink_to_fit();
+        fits.then_some(TodayRiver {
+            name: self.name,
+            scalerank: self.scalerank as u8,
+            points: self.points,
+        })
+    }
+}
+
+/// A river of the table from its JSON object, or what is wrong with it.
 fn river_from(r: &Value) -> Result<TodayRiver, Fault> {
     let name = text(r, "name")?.to_owned();
     let scalerank = r["scalerank"]
@@ -676,14 +702,22 @@ impl<'a> TodayRiverReader<'a> {
                 p
             }
         };
-        let mut values = serde_json::Deserializer::from_str(&self.text[pos..]).into_iter::<Value>();
+        let text = &self.text[pos..];
+        let mut rows = serde_json::Deserializer::from_str(text).into_iter::<Row>();
         let row = format!("river {}", self.count);
-        let value = values
-            .next()
-            .ok_or(Fault::Truncated { at: pos })
-            .and_then(|v| v.map_err(Fault::Json))
-            .map_err(|f| f.at(&row))?;
-        let mut river = river_from(&value).map_err(|f| f.at(&row))?;
+        let (mut river, read) = match rows.next().and_then(Result::ok).and_then(Row::river) {
+            Some(river) => (river, rows.byte_offset()),
+            None => {
+                let mut values = serde_json::Deserializer::from_str(text).into_iter::<Value>();
+                let river = values
+                    .next()
+                    .ok_or(Fault::Truncated { at: pos })
+                    .and_then(|v| v.map_err(Fault::Json))
+                    .and_then(|v| river_from(&v))
+                    .map_err(|f| f.at(&row))?;
+                (river, values.byte_offset())
+            }
+        };
         // A surveyed reach replaces the mapped course through a landmark city.
         match self.splice {
             Splice::None => {}
@@ -695,7 +729,7 @@ impl<'a> TodayRiverReader<'a> {
             }
         }
         self.count += 1;
-        let at = self.skip_ws(pos + values.byte_offset());
+        let at = self.skip_ws(pos + read);
         match self.text.as_bytes().get(at) {
             Some(b',') => self.pos = Some(self.skip_ws(at + 1)),
             Some(b']') => self.done = true,

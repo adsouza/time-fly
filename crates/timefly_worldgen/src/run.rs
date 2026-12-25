@@ -408,7 +408,7 @@ pub async fn run_region(
     );
     let mut times = PrepTimes::default();
     while !times.step(&mut prep, prep_step, &clock) {
-        checkpoint.doing(prep.stage().player_step().into());
+        checkpoint.doing(prep.doing());
         checkpoint.checkpoint().await;
     }
     let prep_ms = clock() - started;

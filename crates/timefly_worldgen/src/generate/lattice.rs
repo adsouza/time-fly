@@ -4,7 +4,9 @@
 //! computed on demand, through the same quantisation, so a texel never depends on what was
 //! precomputed.
 
-use timefly_core::cube::{CubeFace, bilinear_taps, texel_center_dir};
+use std::sync::OnceLock;
+
+use timefly_core::cube::{CubeFace, bilinear_taps, dir_to_texel, texel_center_dir};
 use timefly_core::geo::RenderDir;
 use timefly_core::region::coarse::{CoarseField, CoarseSample, KeyKind};
 use timefly_core::region::frame::{EARTH_RADIUS_M, FrameBasis};
@@ -156,6 +158,30 @@ impl Block {
     }
 }
 
+/// Nodes of one cube face beside the planned ones, sampled when first read
+/// ([`Lattice::keep_around`]).
+#[derive(Clone, Debug)]
+struct Kept {
+    c0: u32,
+    r0: u32,
+    w: u32,
+    nodes: Vec<OnceLock<Node>>,
+}
+
+impl Kept {
+    fn get(&self, col: u32, row: u32) -> Option<&OnceLock<Node>> {
+        let (c, r) = (col.wrapping_sub(self.c0), row.wrapping_sub(self.r0));
+        (c < self.w)
+            .then(|| (r as usize).checked_mul(self.w as usize))?
+            .and_then(|start| self.nodes.get(start + c as usize))
+    }
+}
+
+/// How many nodes past the ground it is told of [`Lattice::keep_around`] keeps: a height's
+/// corners lie half a source sample (two nodes) off it, in nodes that shrink to under half
+/// toward a cube's corner.
+const KEEP_GROW: u32 = 8;
+
 /// The interpolated coarse field at a direction.
 pub(super) struct Coarse {
     pub(super) elevation_m: f64,
@@ -190,6 +216,8 @@ pub(super) struct Lattice {
     /// field's lattice in eras drawn from today's terrain, none elsewhere (so a region far from
     /// every canyon pays nothing per read).
     relief: Vec<usize>,
+    /// The nodes kept beside the planned ones, by face.
+    kept: [Option<Kept>; 6],
 }
 
 impl Lattice {
@@ -206,6 +234,7 @@ impl Lattice {
             bbox: [None; 6],
             fill_face: 0,
             relief: Vec::new(),
+            kept: Default::default(),
         }
     }
 
@@ -398,6 +427,40 @@ impl Lattice {
         self.fill_face == 6
     }
 
+    /// Keeps the nodes under the ground `rim` runs round from their first read on, in place of
+    /// any kept before. Only for speed: a trace past the planned square reads each node hundreds
+    /// of times, and sampling one costs far more than looking it up.
+    pub(super) fn keep_around(&mut self, rim: &[RenderDir]) {
+        let mut bounds: [Option<[u32; 4]>; 6] = [None; 6];
+        for &dir in rim {
+            let (face, col, row) = dir_to_texel(dir, self.n);
+            let b = bounds[face as usize].get_or_insert([col, col, row, row]);
+            *b = [b[0].min(col), b[1].max(col), b[2].min(row), b[3].max(row)];
+        }
+        let last = self.n - 1;
+        for (face, bounds) in bounds.into_iter().enumerate() {
+            self.kept[face] = bounds.and_then(|[c0, c1, r0, r1]| {
+                let (c0, r0) = (c0.saturating_sub(KEEP_GROW), r0.saturating_sub(KEEP_GROW));
+                let (c1, r1) = ((c1 + KEEP_GROW).min(last), (r1 + KEEP_GROW).min(last));
+                let planned = self.blocks[face]
+                    .as_ref()
+                    .is_some_and(|b| b.get(c0, r0).is_some() && b.get(c1, r1).is_some());
+                let (w, h) = (c1 - c0 + 1, r1 - r0 + 1);
+                (!planned).then(|| Kept {
+                    c0,
+                    r0,
+                    w,
+                    nodes: vec![OnceLock::new(); w as usize * h as usize],
+                })
+            });
+        }
+    }
+
+    /// Lets go of what [`keep_around`](Self::keep_around) kept.
+    pub(super) fn keep_none(&mut self) {
+        self.kept = Default::default();
+    }
+
     fn node<F: CoarseField>(&self, field: &F, face: CubeFace, col: u32, row: u32) -> Node {
         match self.blocks[face as usize]
             .as_ref()
@@ -409,7 +472,16 @@ impl Lattice {
                 koppen: p.koppen,
                 kind: self.kinds[p.kind as usize],
             },
-            None => sample_node(field, self.level, face, col, row, self.n),
+            None => {
+                let sample = || sample_node(field, self.level, face, col, row, self.n);
+                match self.kept[face as usize]
+                    .as_ref()
+                    .and_then(|k| k.get(col, row))
+                {
+                    Some(node) => *node.get_or_init(sample),
+                    None => sample(),
+                }
+            }
         }
     }
 
@@ -484,4 +556,64 @@ fn sample_node<F: CoarseField>(
         SourceLevel::Tiles => field.sample(dir),
         SourceLevel::Overview => field.sample_overview(dir),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use timefly_core::geo::latlon_to_geo;
+    use timefly_core::region::frame::RegionFrame;
+    use timefly_core::testkit::FnField;
+
+    /// Ground read beside the planned square is the same kept or not, and sampled once if kept.
+    #[test]
+    fn kept_nodes_read_the_same_and_are_sampled_once() {
+        let sampled = AtomicUsize::new(0);
+        let field = FnField {
+            f: |d: RenderDir| {
+                sampled.fetch_add(1, Ordering::Relaxed);
+                1_000.0 * (d.0.x * 900.0).sin() + 1_000.0 * (d.0.z * 700.0).cos()
+            },
+            spacing_m: 1852.0,
+            koppen: Some(26),
+        };
+        let basis = RegionFrame {
+            center: timefly_core::geo::geo_to_render(latlon_to_geo(16.0, 108.0)),
+        }
+        .basis();
+        let mut lattice = Lattice::new(16_384, SourceLevel::Tiles, 5_000.0);
+        while !lattice.planned() {
+            lattice.plan(&basis, u32::MAX);
+        }
+        while !lattice.filled() {
+            lattice.fill(&field, u32::MAX);
+        }
+        let reads = |lattice: &Lattice| -> (Vec<u64>, usize) {
+            let before = sampled.load(Ordering::Relaxed);
+            let heights = (0..80 * 80)
+                .map(|k| {
+                    basis.local_to_dir(20e3 + 250.0 * f64::from(k / 80), 250.0 * f64::from(k % 80))
+                })
+                .map(|d| lattice.elevation(&field, d).to_bits())
+                .collect();
+            (heights, sampled.load(Ordering::Relaxed) - before)
+        };
+        let (plain, samples) = reads(&lattice);
+        assert_eq!(samples, 4 * plain.len());
+        let rim: Vec<RenderDir> = (0..=80)
+            .map(|k| 250.0 * f64::from(k))
+            .flat_map(|m| [(20e3 + m, 0.0), (20e3 + m, 20e3), (20e3, m), (40e3, m)])
+            .map(|(x, z)| basis.local_to_dir(x, z))
+            .collect();
+        lattice.keep_around(&rim);
+        let (kept, samples) = reads(&lattice);
+        assert_eq!(kept, plain);
+        assert!(samples * 8 < 4 * plain.len(), "{samples}");
+        assert_eq!(reads(&lattice), (plain.clone(), 0));
+        // Ground inside the planned square needs none, and other ground takes its place.
+        lattice.keep_around(&[basis.local_to_dir(0.0, 0.0)]);
+        assert!(lattice.kept.iter().all(Option::is_none));
+        assert_eq!(reads(&lattice).1, 4 * plain.len());
+    }
 }

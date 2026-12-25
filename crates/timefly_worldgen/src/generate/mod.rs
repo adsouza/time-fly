@@ -52,7 +52,7 @@
 //! unchanged, and the shoreline and ice still come from the coarse field (ICE-6G).
 
 use std::ops::{Not, Range};
-use timefly_core::work::Checkpoint;
+use timefly_core::work::{Checkpoint, Doing, Step};
 
 use tracing::instrument;
 
@@ -73,7 +73,6 @@ use timefly_core::region::tiles::SourceLevel;
 use timefly_core::region::{APRON_RES, APRON_SIZE_M, REGION_SIZE_M};
 use timefly_core::vegetation::continent::{Continent, continent_of_key};
 use timefly_core::vegetation::{forests, mangroves};
-use timefly_core::work::Step;
 
 mod detail;
 pub mod ecology;
@@ -342,14 +341,6 @@ pub enum PrepStage {
 }
 
 impl PrepStage {
-    /// The step a player waiting for the region sees while it runs.
-    pub fn player_step(self) -> Step {
-        match self {
-            PrepStage::Plan | PrepStage::Fill | PrepStage::Lakes => Step::Hills,
-            _ => Step::Valleys,
-        }
-    }
-
     /// Every stage that does work, in order.
     pub const ALL: [PrepStage; 8] = [
         PrepStage::Plan,
@@ -382,6 +373,9 @@ impl PrepStage {
         }
     }
 }
+
+/// How much of the rivers' step ([`RegionPrep::doing`]) the inner field's headwaters are (%).
+const TRACED_PERCENT: u64 = 85;
 
 /// A region generator under construction (ruling R8). [`new`](Self::new) samples nothing;
 /// [`step`](Self::step) does about `max_nodes` units of work (one unit is a planning point, a
@@ -678,6 +672,28 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
         }
     }
 
+    /// What the prep is at, for the player waiting on it. With a pass its rivers take longest,
+    /// nearly all of it for the inner field's headwaters, so those are counted; the stages after
+    /// them share the last of the count.
+    pub fn doing(&self) -> Doing {
+        let rivers = |percent| match self.hydro {
+            Some(_) => Doing::counted(Step::Valleys, percent, 100),
+            None => Step::Valleys.into(),
+        };
+        match self.stage() {
+            PrepStage::Plan | PrepStage::Fill | PrepStage::Lakes => Step::Hills.into(),
+            PrepStage::InnerRivers => {
+                match self.builders[0].as_ref().and_then(RiverBuilder::traced) {
+                    Some((traced, of)) => rivers(TRACED_PERCENT * traced / of.max(1)),
+                    None => Step::Valleys.into(),
+                }
+            }
+            PrepStage::ApronRivers => rivers(TRACED_PERCENT),
+            PrepStage::Boulders => rivers(TRACED_PERCENT + 5),
+            PrepStage::Mask | PrepStage::Chamfer | PrepStage::Done => rivers(TRACED_PERCENT + 12),
+        }
+    }
+
     /// Does up to `max_nodes` units of work; returns true when construction is complete. A
     /// step works in one [`stage`](Self::stage) only: it returns once that stage is done, with
     /// budget to spare (and may then have done no units, finishing a stage with nothing to
@@ -942,7 +958,11 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
         let used = builder.units_done() - before;
         *budget -= u32::try_from(used).unwrap_or(u32::MAX).min(*budget);
         *used_any |= used > 0;
+        if let Some(rim) = builder.opened() {
+            self.lattices[layer.lattice].keep_around(&rim);
+        }
         if done {
+            self.lattices[layer.lattice].keep_none();
             let mut builder = self.builders[k].take().expect("a builder ran");
             if hydro.data_lakes {
                 let (field, anomaly) = (self.field, self.spec.sea_level_anomaly_m);

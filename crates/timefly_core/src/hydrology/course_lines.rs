@@ -27,7 +27,6 @@
 //! were drawn through the ±C corridor around each 10 km chord, as straight runs meeting in
 //! sharp bends).
 
-use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};
 
 use bevy_math::DVec3;
@@ -108,7 +107,7 @@ fn foot_on_arc(c: DVec3, a: DVec3, b: DVec3) -> (DVec3, f64) {
 impl CourseLines {
     /// The lines of `rivers`.
     pub fn new(rivers: &[TodayRiver]) -> CourseLines {
-        let mut bins: HashMap<(i32, i32), Vec<(u32, u32)>> = HashMap::new();
+        let mut binned: Vec<((i32, i32), (u32, u32))> = Vec::new();
         let mut lines = Vec::with_capacity(rivers.len());
         for (r, river) in rivers.iter().enumerate() {
             for (s, w) in river.points.windows(2).enumerate() {
@@ -126,7 +125,7 @@ impl CourseLines {
                     let (i1, j1) = bin_of(lat1 + BIN_MARGIN_DEG, lon1 + across);
                     for i in i0..=i1 {
                         for j in j0..=j1 {
-                            bins.entry((i, j)).or_default().push((r as u32, s as u32));
+                            binned.push(((i, j), (r as u32, s as u32)));
                         }
                     }
                 }
@@ -139,15 +138,18 @@ impl CourseLines {
                     .collect(),
             );
         }
-        let mut bin_keys: Vec<(i32, i32)> = bins.keys().copied().collect();
-        bin_keys.sort_unstable();
-        let mut starts = Vec::with_capacity(bin_keys.len() + 1);
-        let mut entries = Vec::with_capacity(bins.values().map(Vec::len).sum());
-        for key in &bin_keys {
-            starts.push(entries.len() as u32);
-            entries.extend_from_slice(&bins[key]);
+        // By bin, and in it by course and segment, the order they were binned in.
+        binned.sort_unstable();
+        let mut bin_keys: Vec<(i32, i32)> = Vec::new();
+        let mut starts = Vec::new();
+        for (k, (key, _)) in binned.iter().enumerate() {
+            if bin_keys.last() != Some(key) {
+                bin_keys.push(*key);
+                starts.push(k as u32);
+            }
         }
-        starts.push(entries.len() as u32);
+        starts.push(binned.len() as u32);
+        let entries = binned.into_iter().map(|(_, on)| on).collect();
         CourseLines {
             lines,
             bin_keys,
