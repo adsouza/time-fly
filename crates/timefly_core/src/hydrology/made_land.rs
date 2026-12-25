@@ -44,6 +44,7 @@ use std::sync::OnceLock;
 use serde::Deserialize;
 
 use super::rings::inside_and_edge_m;
+use super::squares::Squares;
 use crate::deep_time::CalendarYear;
 use crate::table_read::{Fault, ReadError};
 
@@ -89,6 +90,11 @@ struct Table {
 }
 
 impl Piece {
+    /// `[west, south, east, north]` degrees of the outline.
+    pub(crate) fn bbox(&self) -> [f64; 4] {
+        self.bbox
+    }
+
     /// How far (m) `(lat, lon)` lies inside the outline, or `None` outside it.
     pub fn inside_m(&self, lat: f64, lon: f64) -> Option<f64> {
         let [w, s, e, n] = self.bbox;
@@ -157,6 +163,14 @@ pub fn checked(mut pieces: Vec<Piece>) -> Result<Vec<Piece>, ReadError> {
 pub fn shipped() -> &'static [Piece] {
     static PIECES: OnceLock<Vec<Piece>> = OnceLock::new();
     PIECES.get_or_init(|| parse(made_land_json()).expect("the shipped made land parses"))
+}
+
+/// Whether a shipped piece may hold a point: where not, no date changes the shore.
+pub(super) fn any_near(lat: f64, lon: f64) -> bool {
+    static SQUARES: OnceLock<Squares> = OnceLock::new();
+    SQUARES
+        .get_or_init(|| Squares::of(shipped().iter().map(Piece::bbox)))
+        .touched(lat, lon)
 }
 
 /// How far (m) `(lat, lon)` lies inside made land not yet made in `year` (the most over

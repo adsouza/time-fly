@@ -7,6 +7,7 @@
 //! every list is written whole, little-endian, and the era read back equals the era written.
 //! The memos ([`super::EraMemo`], the inlet cache) start empty, as any clone's do.
 
+use super::lake_blocks::LakeBlocks;
 use super::lakes::{Lake, LakeKind, LakeNode};
 use super::{CubeLattice, EraHydrology, RiverGraph};
 use crate::deep_time::YearsBp;
@@ -109,7 +110,7 @@ impl EraHydrology {
         let anchors = read_list(r, 28, read_anchor)?;
         let basin_routed = r.u32s()?;
         let course_cycle_cuts = read_list(r, 8, read_cut)?;
-        let era = EraHydrology {
+        let mut era = EraHydrology {
             age,
             lattice,
             lakes,
@@ -118,6 +119,8 @@ impl EraHydrology {
             unplaced_lake_levels,
             coast,
             ocean,
+            // Once the nodes are known to be the lattice's.
+            lake_blocks: LakeBlocks::default(),
             lake_nodes,
             anchors,
             basin_routed,
@@ -126,6 +129,7 @@ impl EraHydrology {
             inlets: Default::default(),
         };
         era.validate_wire()?;
+        era.lake_blocks = LakeBlocks::of(lattice, &era.lake_nodes);
         Ok(era)
     }
 

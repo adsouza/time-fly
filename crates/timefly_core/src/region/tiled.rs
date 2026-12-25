@@ -7,7 +7,6 @@
 //! The bytes are the shipped tables', checked against the manifest's digests before they get
 //! here, so a malformed one is a bug and panics.
 
-use std::collections::HashMap;
 use std::sync::OnceLock;
 
 struct Tile {
@@ -16,6 +15,9 @@ struct Tile {
     cells: OnceLock<Vec<u8>>,
 }
 
+/// A square with no tile.
+const NO_TILE: u16 = u16::MAX;
+
 /// A world map of byte cells.
 pub(crate) struct TiledMap {
     /// What the map holds, for a panic's message.
@@ -23,8 +25,10 @@ pub(crate) struct TiledMap {
     /// Cells per degree.
     pub per_deg: usize,
     layers: usize,
-    /// By south-west corner (whole degrees latitude, longitude).
-    tiles: HashMap<(i16, i16), Tile>,
+    tiles: Vec<Tile>,
+    /// Each square degree's tile, or [`NO_TILE`], from 180° W, 90° S eastward and then northward.
+    /// A region's every point looks up a dozen cells, too many for a hash each.
+    squares: Vec<u16>,
 }
 
 /// The little-endian u32 at byte `at`.
@@ -52,7 +56,9 @@ impl TiledMap {
         );
         let count = u32_at(bytes, tiles_at);
         let mut at = tiles_at + 4;
-        let mut tiles = HashMap::with_capacity(count);
+        assert!(count < usize::from(NO_TILE), "the {what} map's tiles");
+        let mut tiles = Vec::with_capacity(count);
+        let mut squares = vec![NO_TILE; 360 * 180];
         for _ in 0..count {
             let (south, west, len) = (i16_at(at), i16_at(at + 2), u32_at(bytes, at + 4));
             at += 8;
@@ -60,7 +66,9 @@ impl TiledMap {
                 packed: &bytes[at..at + len],
                 cells: OnceLock::new(),
             };
-            tiles.insert((south, west), tile);
+            let (row, col) = (i32::from(south) + 90, i32::from(west) + 180);
+            squares[(row * 360 + col) as usize] = tiles.len() as u16;
+            tiles.push(tile);
             at += len;
         }
         assert_eq!(at, bytes.len(), "the {what} map's length");
@@ -69,37 +77,36 @@ impl TiledMap {
             per_deg: 3600 / cell_arcsec,
             layers,
             tiles,
+            squares,
         }
     }
 
     /// The byte of global cell `(i, j)` in `layer`: `i` eastward from −180° (wrapping), `j`
     /// northward from −90°; 0 where the map has no tile.
     pub fn byte(&self, layer: usize, i: i64, j: i64) -> u8 {
-        let n = self.per_deg as i64;
-        let i = i.rem_euclid(360 * n);
-        if !(0..180 * n).contains(&j) {
+        let n = self.per_deg;
+        let Some(j) = usize::try_from(j).ok().filter(|j| *j < 180 * n) else {
             return 0;
-        }
-        let key = (
-            (j.div_euclid(n) - 90) as i16,
-            (i.div_euclid(n) - 180) as i16,
-        );
-        let Some(tile) = self.tiles.get(&key) else {
+        };
+        let i = i.rem_euclid(360 * n as i64) as usize;
+        let key = (j / n, i / n);
+        let at = self.squares[key.0 * 360 + key.1];
+        let Some(tile) = self.tiles.get(usize::from(at)) else {
             return 0;
         };
         let per_layer = self.per_deg * self.per_deg;
         let cells = tile.cells.get_or_init(|| {
             let out = crate::table_read::inflated(tile.packed)
-                .unwrap_or_else(|e| panic!("{} tile {key:?}: {e}", self.what));
+                .unwrap_or_else(|e| panic!("{} square {key:?}: {e}", self.what));
             assert_eq!(
                 out.len(),
                 per_layer * self.layers,
-                "{} tile {key:?}'s size",
+                "{} square {key:?}'s size",
                 self.what
             );
             out
         });
-        cells[layer * per_layer + (j.rem_euclid(n) * n + i.rem_euclid(n)) as usize]
+        cells[layer * per_layer + (j % n) * n + i % n]
     }
 
     /// The four cells round a latitude and longitude (degrees), each with its bilinear weight.

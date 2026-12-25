@@ -75,7 +75,7 @@ use timefly_core::hydrology::params::{
     BOULDER_MEMBER_SHARE, BOULDER_RADIUS_M, DATA_LAKE_DEPTH_RAMP_NODES, DATA_LAKE_MAX_DEPTH_M,
     NO_WATER_DROP_M, OCEAN_STRAIT_M,
 };
-use timefly_core::hydrology::{EraHydrology, HydroGraph, LakeKind, LakeTap};
+use timefly_core::hydrology::{EraHydrology, HydroGraph, LAKE_NEAR_STEPS, LakeKind, LakeTap};
 use timefly_core::region::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
 use timefly_core::region::noise::hash3;
 use timefly_core::terrain::{TapTexel, WaterSample, water_from_taps};
@@ -106,6 +106,12 @@ pub(super) fn fine_shore_m(
 ) -> Option<(f64, f64)> {
     reservoir_shores::shore_m(lat, lon, level_m)
         .or_else(|| lake_shores::shore_m(lat, lon, level_m, year))
+}
+
+/// Whether a reservoir's or a natural lake's shore box holds a point: [`fine_shore_m`] knows no
+/// shore outside them.
+pub(super) fn shore_box_holds(lat: f64, lon: f64) -> bool {
+    reservoir_shores::any_holds(lat, lon) || lake_shores::any_holds(lat, lon)
 }
 
 /// Ground under a lake's tap where a reservoir's or a natural lake's shore box at its level
@@ -141,12 +147,11 @@ pub(super) fn reservoir_shore_m(
 /// *Desagüe*) to `lake` and ground height `h1`. Returns `Some(new_h1)` when the point falls inside
 /// a lake polygon, an island hole, or its outer shore feather band; `None` otherwise.
 pub(super) fn historical_lake_ground(
-    dir: RenderDir,
+    (lat, lon): (f64, f64),
     h1: f64,
     year: timefly_core::deep_time::CalendarYear,
     lake: &mut Option<LakeTap>,
 ) -> Option<f64> {
-    let (lat, lon) = geo_to_latlon(render_to_geo(dir));
     let hit = timefly_core::hydrology::historical_lakes::sample(lat, lon, year)?;
     if hit.shore_m < 0.0 {
         let tap = LakeTap {
@@ -211,12 +216,12 @@ pub(super) struct Outlined {
 pub(super) fn outlined_lake(
     hydro: &EraHydrology,
     dir: RenderDir,
+    (lat, lon): (f64, f64),
     (h0, bed_m): (f64, f64),
     tap: Option<LakeTap>,
     level: impl Fn(u16) -> Option<f32>,
     shift_m: impl FnOnce() -> f64,
 ) -> Option<Outlined> {
-    let (lat, lon) = geo_to_latlon(render_to_geo(dir));
     let mut shores = lake_outlines::near(lat, lon).peekable();
     shores.peek()?;
     let shift = shift_m();
@@ -325,7 +330,7 @@ pub(super) fn reservoir_water(
     year: timefly_core::deep_time::CalendarYear,
 ) -> Option<LakeTap> {
     let (lat, lon) = geo_to_latlon(render_to_geo(dir));
-    if !reservoir_shores::any_holds(lat, lon) && !lake_shores::any_holds(lat, lon) {
+    if !shore_box_holds(lat, lon) {
         return None;
     }
     let reach_m = RESERVOIR_WATER_REACH_SPACINGS * hydro.lattice.mean_spacing_m();
@@ -512,8 +517,14 @@ pub(super) fn reach_distances(
     // cube corner two of them can be one node (`texel_beyond`), so each is at least a quarter
     // of the mean spacing (a cube lattice's steps vary far less than that).
     let (i0, j0) = (u.floor() as i64, v.floor() as i64);
-    let corner = lattice.dir(node(i0, j0)).0;
+    let first = node(i0, j0);
     let min_step_m = 0.25 * lattice.mean_spacing_m();
+    // Most texels have no lake for tens of kilometres round.
+    let most_steps = (reach_m / min_step_m).ceil() + 1.0;
+    if most_steps <= f64::from(LAKE_NEAR_STEPS) && !hydro.lakes_near(first) {
+        return;
+    }
+    let corner = lattice.dir(first).0;
     let along_u =
         (corner.angle_between(lattice.dir(node(i0 + 1, j0)).0) * EARTH_RADIUS_M).max(min_step_m);
     let along_v =
@@ -1698,7 +1709,16 @@ mod tests {
         let lake = hydro_at(3194.0);
         let ask = |hydro: &EraHydrology, dir, h0, own: Option<LakeTap>, shift: f64| {
             let bed_m = lake_bed_m(h0, own.as_ref());
-            outlined_lake(hydro, dir, (h0, bed_m), own, planned(hydro), || shift)
+            let lat_lon = geo_to_latlon(render_to_geo(dir));
+            outlined_lake(
+                hydro,
+                dir,
+                lat_lon,
+                (h0, bed_m),
+                own,
+                planned(hydro),
+                || shift,
+            )
         };
         let own = Some(tap(3194.0, LakeKind::Data, 0.4));
         let (offshore, inshore) = (at(37.12, 100.33), at(37.134, 100.347));
@@ -2014,12 +2034,9 @@ mod tests {
     #[test]
     fn lake_texcoco_floods_basin_in_1526_keeps_tenochtitlan_dry_and_drains_by_1950() {
         use timefly_core::deep_time::CalendarYear;
-        use timefly_core::geo::{geo_to_render, latlon_to_geo};
-        let at = |lat, lon| geo_to_render(latlon_to_geo(lat, lon));
-
         // Open Lake Texcoco in 1526: water tap at 2240 m and carved bed below surface.
         let mut lake = None;
-        let bed = historical_lake_ground(at(19.47, -99.00), 2245.0, CalendarYear(1526), &mut lake)
+        let bed = historical_lake_ground((19.47, -99.00), 2245.0, CalendarYear(1526), &mut lake)
             .expect("open Texcoco hit");
         assert_eq!(lake.unwrap().level_m, 2240.0);
         assert!(bed < 2240.0);
@@ -2027,7 +2044,7 @@ mod tests {
         // Tenochtitlan island in 1526: no water tap, ground kept dry above 2240 m.
         let mut island_lake = None;
         let island_h = historical_lake_ground(
-            at(19.433, -99.133),
+            (19.433, -99.133),
             2238.0,
             CalendarYear(1526),
             &mut island_lake,
@@ -2041,7 +2058,7 @@ mod tests {
             let mut modern_lake = None;
             assert!(
                 historical_lake_ground(
-                    at(19.47, -99.00),
+                    (19.47, -99.00),
                     2245.0,
                     CalendarYear(year),
                     &mut modern_lake
