@@ -84,12 +84,13 @@ The first launch writes it with the defaults. Set `"controls"` to `"minecraft"` 
 
 ## Touchscreen controls
 
-- Swipe left or right with one finger to turn the dragonfly. Swipe up to fly forward and down to fly backward.
-- Swipe up or down with two fingers to tilt the camera, and left or right to fly sideways.
-- Tap `Descend`, at the top left below the `Climb` line, to go down automatically to about 50 m above the ground, from the globe through the clouds into a region or from anywhere in one. Tap it again there to go on down to the ground or the water. Right on the water it reads `Plunge` and takes you under, where `Descend` goes down to the bed.
-- Tap `Ascend`, beside it, to climb out of a region and back to the globe, or up to the water's surface. Right under the surface it reads `Surface` and takes you out.
+- Swipes drag the ground under you. Swipe down with one finger to fly forward and up to fly backward. Swipe right to turn left, and left to turn right. The dragonfly glides on after a swipe, faster if the swipe was quicker or longer. Tap to stop it.
+- Swipe right with two fingers to fly sideways to the left, and left to fly to the right. Swipe down to look further down, and up to look up.
+- Spread two fingers to bring the ground closer, as on a map, and pinch them to rise away from it. The dragonfly moves exactly as far as your fingers do. While the camera is below the dragonfly, looking up, it is the other way round.
+- Tap `Descend`, at the top left right below the `Climb` line, to go down automatically to about 50 m above the ground, from the globe through the clouds into a region or from anywhere in one. Tap it again there to go on down to the ground or the water. Right on the water it reads `Plunge` and takes you under, where `Descend` goes down to the bed.
+- Tap `Ascend`, right above that line, to climb out of a region and back to the globe, or up to the water's surface. Right under the surface it reads `Surface` and takes you out.
 - A button fades when there is nowhere further to go that way, and both do on the way to a double-tapped spot.
-- On the way up or down you can still turn and fly in any direction. Tap `Stop` to stay at the height you are at.
+- On the way up or down you can still turn and fly in any direction. Tap `Stop` to stay at the height you are at. Hold a button down instead to go only for as long as you hold it.
 - Double-tap the globe or terrain within the current region to fly to that spot fast and come down there, to about 50 m above the ground. Double-click to fly there at the height you are at. A touch, click or key press on the way takes over.
 
 ## Desktop data and desktop packages

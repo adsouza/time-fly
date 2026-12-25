@@ -113,11 +113,13 @@ pub fn ctrl_w_closes_tab(mac: bool) -> bool {
     cfg!(target_arch = "wasm32") && !mac
 }
 
-/// The gestures (`crate::flight_input`'s touch controls). Climbing has buttons
-/// (`crate::ui::climb_buttons`).
-const TOUCH: [Hint; 5] = [
+/// The gestures (`crate::flight_input`'s touch controls). To climb far there are buttons
+/// (`crate::ui::climb_buttons`). Which way a pinch goes depends on the camera, so its word names
+/// neither.
+const TOUCH: [Hint; 6] = [
     hint(&[WordArrows("1 finger", [Left, Right])], "Turn"),
-    hint(&[WordArrows("1 finger", [Up, Down])], "Forward & back"),
+    hint(&[WordArrows("1 finger", [Up, Down])], "Back & forward"),
+    hint(&[Word("Pinch")], "Climb"),
     hint(&[WordArrows("2 fingers", [Up, Down])], "Tilt"),
     hint(&[WordArrows("2 fingers", [Left, Right])], "Sideways"),
     hint(&[Word("Double-tap")], "Fly to"),
@@ -303,7 +305,14 @@ mod tests {
                 let row = hints(InputKind::Touch, world, mac, KeySet::Classic);
                 assert_eq!(
                     words(&row),
-                    ["Turn", "Forward & back", "Tilt", "Sideways", "Fly to"],
+                    [
+                        "Turn",
+                        "Back & forward",
+                        "Climb",
+                        "Tilt",
+                        "Sideways",
+                        "Fly to"
+                    ],
                     "{world:?} mac {mac}"
                 );
                 let chips: Vec<&[Chip]> = row.iter().map(|h| h.chips).collect();
@@ -312,6 +321,7 @@ mod tests {
                     [
                         &[Chip::WordArrows("1 finger", [Left, Right])][..],
                         &[Chip::WordArrows("1 finger", [Up, Down])],
+                        &[Chip::Word("Pinch")],
                         &[Chip::WordArrows("2 fingers", [Up, Down])],
                         &[Chip::WordArrows("2 fingers", [Left, Right])],
                         &[Chip::Word("Double-tap")],

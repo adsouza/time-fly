@@ -73,14 +73,15 @@ fn flight_input_touch_controls_the_globe_without_keyboard() {
     let look = |app: &App| app.world().resource::<GlobeLook>().offset_deg;
     let a = Vec2::new(120.0, 320.0);
     let b = Vec2::new(280.0, 320.0);
-    // One finger sideways turns, never quite level...
+    // One finger to the right turns left, never quite level...
     let aside = Vec2::new(40.0, -8.0);
     send(&mut app, window, &[(0, Started, a), (0, Moved, a + aside)]);
     let turned = flight(&app);
-    assert_ne!(turned.heading, start.heading);
+    let right_of = |f: &timefly_core::flight::globe::GlobeFlight| f.heading.cross(f.dir);
+    assert!(turned.heading.dot(right_of(&start)) < 0.0);
     assert_eq!((turned.dir, look(&app)), (start.dir, 0.0));
-    // ...up it flies forward, and down back.
-    let ahead = aside + Vec2::new(8.0, -80.0);
+    // ...down it flies forward, and up back.
+    let ahead = aside + Vec2::new(8.0, 80.0);
     send(&mut app, window, &[(0, Moved, a + ahead)]);
     let forward = flight(&app);
     assert!((forward.dir - turned.dir).dot(turned.heading) > 0.0);
@@ -103,7 +104,7 @@ fn flight_input_touch_controls_the_globe_without_keyboard() {
     assert!(tilted > 0.0);
     assert_eq!(flight(&app), before);
 
-    // Spreading or pinching them does nothing.
+    // Drifting apart meanwhile does nothing.
     let a = a + down;
     let b = b + down;
     let apart = Vec2::new(30.0, 0.0);
@@ -113,7 +114,7 @@ fn flight_input_touch_controls_the_globe_without_keyboard() {
         &[(0, Moved, a - apart), (1, Moved, b + apart)],
     );
     assert_eq!((flight(&app), look(&app)), (before, tilted));
-    // Sideways they fly sideways.
+    // To the right they fly left.
     let right = Vec2::new(80.0, 0.0);
     send(
         &mut app,
@@ -121,12 +122,92 @@ fn flight_input_touch_controls_the_globe_without_keyboard() {
         &[(0, Moved, a - apart + right), (1, Moved, b + apart + right)],
     );
     let aside = flight(&app);
-    assert!(aside.dir.distance(before.dir) > 0.0);
+    assert!((aside.dir - before.dir).dot(right_of(&before)) < 0.0);
     assert!((aside.dir - before.dir).dot(before.heading).abs() < 1e-3);
     assert_eq!(aside.altitude_km, before.altitude_km);
 
     send(&mut app, window, &[(1, Ended, b + apart + right)]);
     assert_eq!((flight(&app), look(&app)), (aside, tilted));
+}
+
+/// Owner, 2026-12-24: pinching and spreading "to let the user ascend/descend very precisely".
+#[test]
+fn spreading_comes_down_and_pinching_goes_up_by_as_much() {
+    let (mut app, window) = globe_app();
+    app.world_mut()
+        .resource_mut::<GlobeFlightState>()
+        .0
+        .altitude_km = 5_000.0;
+    let start = flight(&app);
+    let fingers = |gap: f32| {
+        let half = Vec2::new(gap * 0.5, 0.0);
+        let mid = Vec2::new(200.0, 300.0);
+        [(0, Moved, mid - half), (1, Moved, mid + half)]
+    };
+    let down = fingers(100.0).map(|(id, _, at)| (id, Started, at));
+    send(&mut app, window, &down);
+    let mut heights = vec![start.altitude_km];
+    for gap in [110.0, 120.0, 130.0, 140.0, 150.0, 140.0, 130.0, 120.0] {
+        send(&mut app, window, &fingers(gap));
+        let now = flight(&app);
+        assert_eq!((now.dir, now.heading), (start.dir, start.heading));
+        heights.push(now.altitude_km);
+    }
+    // Held still, it stays.
+    (0..10).for_each(|_| app.update());
+    assert_eq!(flight(&app).altitude_km, heights[8]);
+    assert_eq!(heights[1], heights[0], "too little to tell yet");
+    let (low, back) = (heights[5], heights[8]);
+    assert!(
+        low < 0.9 * heights[0] && low > 0.6 * heights[0],
+        "{heights:?}"
+    );
+    // (Each frame climbs by a share of the height it starts from, so not to the metre.)
+    assert!((back - heights[2]).abs() < 0.02 * back, "{heights:?}");
+    // Nor does it glide on once the fingers lift.
+    let [a, b] = fingers(120.0).map(|(id, _, at)| (id, Ended, at));
+    send(&mut app, window, &[a, b]);
+    (0..10).for_each(|_| app.update());
+    assert_eq!(flight(&app).altitude_km, back);
+}
+
+/// Owner, 2026-12-24: "the speed & extent of the swipes should influence how fast the fly moves".
+#[test]
+fn a_swipe_sends_the_fly_gliding_until_a_tap() {
+    /// How far the fly goes in the second after a swipe down of `px` in `frames`.
+    fn glides(app: &mut App, window: Entity, px: f32, frames: u8) -> f64 {
+        let at = |i: u8| Vec2::new(200.0, 100.0 + px * f32::from(i) / f32::from(frames));
+        send(app, window, &[(0, Started, at(0))]);
+        for i in 1..=frames {
+            send(app, window, &[(0, Moved, at(i))]);
+        }
+        send(app, window, &[(0, Ended, at(frames))]);
+        let lifted = flight(app);
+        (0..50).for_each(|_| app.update());
+        let on = flight(app).dir - lifted.dir;
+        assert!(on.dot(lifted.heading) > 0.0);
+        on.length()
+    }
+    let run = |px, frames| {
+        let (mut app, window) = globe_app();
+        app.world_mut()
+            .resource_mut::<GlobeFlightState>()
+            .0
+            .altitude_km = 2_500.0;
+        app.update();
+        glides(&mut app, window, px, frames)
+    };
+    let slow = run(100.0, 20);
+    assert!(run(100.0, 10) > 1.5 * slow);
+    assert!(run(200.0, 40) > 1.2 * slow);
+
+    let (mut app, window) = globe_app();
+    glides(&mut app, window, 200.0, 10);
+    let at = Vec2::new(200.0, 300.0);
+    send(&mut app, window, &[(1, Started, at), (1, Ended, at)]);
+    let stopped = flight(&app);
+    (0..10).for_each(|_| app.update());
+    assert_eq!(flight(&app), stopped);
 }
 
 #[test]

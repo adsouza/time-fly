@@ -46,6 +46,10 @@ pub(super) fn spawn_altitude(mut commands: Commands) {
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::FlexStart,
                 row_gap: px(4),
+                // Into a second column where its height is limited (`super::climb_buttons`).
+                flex_wrap: FlexWrap::Wrap,
+                align_content: AlignContent::FlexStart,
+                column_gap: px(8),
                 ..default()
             },
             Pickable::IGNORE,

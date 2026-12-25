@@ -476,7 +476,7 @@ fn the_variant_follows_the_last_input() {
     assert_eq!(f.kind(), InputKind::Touch);
     f.settle();
     assert!(
-        f.texts().contains(&"Forward & back".to_string()),
+        f.texts().contains(&"Back & forward".to_string()),
         "{:?}",
         f.texts()
     );
