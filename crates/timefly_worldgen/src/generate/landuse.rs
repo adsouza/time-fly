@@ -37,9 +37,8 @@
 //!   the share over the window still follows HYDE; wet biomes (dryness 0) are left as they were.
 //!   Fields are only moved, never added (the owner's ruling, 2026-12-15), so where HYDE farms
 //!   little (the Nile valley, about 2% before our era) the flats stay thinly farmed. The pull
-//!   comes from the region's
-//!   own rivers, so overlapping regions agree where the water within a window of a texel lies
-//!   inside both (as the ecology bytes do).
+//!   comes from the region's own rivers and the canals that water fields, so overlapping regions
+//!   agree where the water within a window of a texel lies inside both (as the ecology bytes do).
 //! - **Fields stand on dry ground.** HYDE's shares are of a cell's *land*, so a texel under
 //!   drawn water (a lake, the sea, a river whose ribbon covers its centre) holds no cropland or
 //!   pasture, and sends none to the flats by its water. Nor does ground no farmer could reach
@@ -70,6 +69,7 @@ use super::ecology::under_drawn_water;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::geo_to_latlon;
 use timefly_core::geo::render_to_geo;
+use timefly_core::landmarks::canals;
 use timefly_core::landuse::{LANDUSE_UNKNOWN, LandUseSample, LandUseSteps, values};
 use timefly_core::region::biome::{BiomeClass, dryness};
 use timefly_core::region::frame::FrameBasis;
@@ -749,9 +749,11 @@ pub fn landuse_pass(field: &mut Field, spec: &RegionSpec, steps: &LandUseSteps) 
     while !pass.step(field, steps, u32::MAX) {}
 }
 
-/// The ecology pass and then the land-use pass over `field`, its fields drawn to its water.
+/// The ecology pass and then the land-use pass over `field`, its fields drawn to its water and
+/// to the canals that water fields.
 pub fn ecology_and_landuse_pass(field: &mut Field, spec: &RegionSpec, steps: &LandUseSteps) {
-    let mut eco = super::ecology::EcologyPass::new(field);
+    let canals = canals::for_region(canals::shipped_courses(), spec);
+    let mut eco = super::ecology::EcologyPass::new(field).with_canals(field, &canals);
     while !eco.step(field, u32::MAX) {}
     let mut pass = LandUsePass::with_water(spec, steps, eco.take_farm_water());
     while !pass.step(field, steps, u32::MAX) {}

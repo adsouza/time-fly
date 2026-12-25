@@ -224,8 +224,10 @@ pub(super) fn generate_until_cancelled(
     });
     let apron_blocks = blocks.split_off(inner_blocks);
     let mut grid = generator.join_rows(blocks, apron_blocks);
+    let canals =
+        timefly_core::landmarks::canals::for_region(crate::region::canals::courses(), &grid.spec);
     for field in [&mut grid.inner, &mut grid.apron] {
-        let mut pass = PostPass::start(field);
+        let mut pass = PostPass::start(field, &canals);
         loop {
             if cancel.load(Ordering::Relaxed) {
                 return Err(GenError::Cancelled);

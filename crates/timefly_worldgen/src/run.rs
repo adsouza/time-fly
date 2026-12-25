@@ -24,6 +24,7 @@ use timefly_core::geodynamics::CrustModel;
 use timefly_core::hydrology::climate::RegionClimate;
 use timefly_core::hydrology::params::MAX_BOULDERS;
 use timefly_core::hydrology::{EraHydrology, LatticeSizes, hydro_lattice_for};
+use timefly_core::landmarks::canals;
 use timefly_core::landuse::LandUseSteps;
 use timefly_core::region::coarse::{
     CoarseField, FieldError, SnapshotField, frames_needed, snapshot_field,
@@ -216,8 +217,9 @@ pub enum PostPass {
 }
 
 impl PostPass {
-    pub fn start(field: &Field) -> Self {
-        Self::Ecology(Box::new(EcologyPass::new(field)))
+    /// Over `field`, with the region's `canals` watering the fields beside them.
+    pub fn start(field: &Field, canals: &[canals::Piece]) -> Self {
+        Self::Ecology(Box::new(EcologyPass::new(field).with_canals(field, canals)))
     }
 
     /// One strip of the current pass, timed by `clock` into `times`; true once every pass is
@@ -430,8 +432,9 @@ pub async fn run_region(
     let [inner, apron] = done;
     let mut grid = generator.join_rows(inner, apron);
     checkpoint.checkpoint().await;
+    let pieces = canals::for_region(canals::shipped_courses(), &grid.spec);
     for field in [&mut grid.inner, &mut grid.apron] {
-        let mut pass = PostPass::start(field);
+        let mut pass = PostPass::start(field, &pieces);
         checkpoint.doing(Step::Fields.into());
         while !pass.step(field, &inputs, &mut times, &clock) {
             checkpoint.doing(Step::Fields.into());
@@ -441,12 +444,8 @@ pub async fn run_region(
     checkpoint.doing(Step::Finish.into());
     let city_footprints_year =
         timefly_core::settlement::city::prepare_epoch(grid.spec.snapshot.date(), checkpoint).await;
-    crate::generate::finalize_grid_sliced(
-        &mut grid,
-        Some(timefly_core::landmarks::canals::shipped_courses()),
-        checkpoint,
-    )
-    .await;
+    crate::generate::finalize_grid_sliced(&mut grid, Some(canals::shipped_courses()), checkpoint)
+        .await;
     times.grid_bytes = grid.bytes();
     Ok(RegionRun {
         grid,
