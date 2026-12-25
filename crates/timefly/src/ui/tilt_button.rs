@@ -17,10 +17,12 @@ use crate::device_tilt::{Tilt, TiltSensor, is_sideways};
 use crate::scene::fonts::FontRole;
 
 /// As wide as either of its texts needs.
-const WIDTH_PX: f32 = 150.0;
+pub(super) const WIDTH_PX: f32 = 150.0;
 const FONT_PX: f32 = 13.0;
 /// The least there is between the button and the HUD's column.
 const GAP_PX: f32 = 4.0;
+/// Where this button and the loudspeaker below it (`super::sound_panel`) end.
+const BUTTONS_END_PX: f32 = GUTTER_PX + 2.0 * PILL_HEIGHT_PX + super::sound_panel::GAP_PX;
 /// A device that has said nothing for this long (s) has no such sensor.
 const SILENT_S: f64 = 2.0;
 
@@ -155,7 +157,7 @@ fn show_button(
     }
 }
 
-/// At the top centre, or on a small phone, where the column's lines reach that far, beside them.
+/// At the top centre, or if one of the column's upper lines reaches that far, beside it.
 fn place_button(
     window: Query<&Window, With<PrimaryWindow>>,
     column: Query<&Children, With<HudColumn>>,
@@ -170,7 +172,10 @@ fn place_button(
         .iter()
         .flatten()
         .filter_map(|line| lines.get(*line).ok())
-        .filter(|(laid, _)| laid.size.x > 0.0)
+        .filter(|(laid, at)| {
+            let top = (at.translation.y - laid.size.y * 0.5) * laid.inverse_scale_factor;
+            laid.size.x > 0.0 && top < BUTTONS_END_PX
+        })
         .map(|(laid, at)| (at.translation.x + laid.size.x * 0.5) * laid.inverse_scale_factor)
         .fold(0.0, f32::max);
     let pill = ((window.width() - WIDTH_PX) * 0.5).max(column_ends + GAP_PX);

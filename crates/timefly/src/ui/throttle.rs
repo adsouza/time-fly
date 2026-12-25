@@ -15,6 +15,7 @@ use std::time::Duration;
 use bevy::math::Rot2;
 use bevy::prelude::*;
 
+use super::hud_rows::HudRow;
 use super::measured_speed::{MeasuredSpeeds, STOPPED_BELOW_MPS};
 use super::position::FlyPlace;
 use super::{HUD_READOUT_COLOR, TEXT_COLOR, hud_readout_node};
@@ -191,6 +192,10 @@ pub(super) fn spawn_throttle_line(commands: &mut Commands, kind: ThrottleKind) -
             Name::new(format!("{} throttle", kind.name())),
             kind,
             ThrottleRow,
+            match kind {
+                ThrottleKind::Cruise => HudRow::Cruise,
+                ThrottleKind::Climb => HudRow::Line,
+            },
             Node {
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::Center,

@@ -2,6 +2,7 @@
 //! tracking, and the pointer passing through it (key strip plan, Task 1).
 
 mod climb_buttons;
+mod hud_rows;
 mod sound_panel;
 mod tilt_button;
 

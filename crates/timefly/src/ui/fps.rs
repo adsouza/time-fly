@@ -43,6 +43,10 @@ pub fn fps_label(fps: f32) -> String {
 #[derive(Component)]
 pub struct FpsText;
 
+/// A line of the top-right corner, whichever.
+#[derive(Component)]
+pub(super) struct CornerReadout;
+
 #[derive(Component)]
 struct WindowSizeText;
 
@@ -209,6 +213,7 @@ fn update_render_scale_status(
 
 fn corner_readout(label: &'static str, top: f32, right: f32) -> impl Bundle {
     (
+        CornerReadout,
         Text::new(label),
         // Mono: the digits share one width, so the right-anchored rows do not shift as they change.
         FontRole::Readout.text_font(14.0),
@@ -267,6 +272,12 @@ const SHOWN_API: Option<&str> = if cfg!(target_arch = "wasm32") {
     None
 };
 
+/// Whether the window has room for the API's name: on a phone with its text set large it would
+/// reach the place's name, or held sideways the tilt button.
+pub(super) fn names_the_api(width: f32, height: f32) -> bool {
+    width >= if width > height { 640.0 } else { 360.0 }
+}
+
 /// The window's physical pixel dimensions, then the graphics API if it's shown: `1600 x 900 WebGL2`.
 pub fn window_size_label(window: UVec2, api: Option<&str>) -> String {
     let size = format!("{} x {}", window.x, window.y);
@@ -278,18 +289,19 @@ pub fn window_size_label(window: UVec2, api: Option<&str>) -> String {
 
 fn update_window_size(
     windows: Query<&Window, With<PrimaryWindow>>,
-    mut shown: Local<Option<UVec2>>,
+    mut shown: Local<Option<(UVec2, bool)>>,
     mut text: Query<&mut Text, With<WindowSizeText>>,
 ) {
     let Ok(window) = windows.single() else {
         return;
     };
     let size = UVec2::new(window.physical_width(), window.physical_height());
-    if *shown == Some(size) {
+    let named = names_the_api(window.width(), window.height());
+    if *shown == Some((size, named)) {
         return;
     }
-    *shown = Some(size);
-    let label = window_size_label(size, SHOWN_API);
+    *shown = Some((size, named));
+    let label = window_size_label(size, SHOWN_API.filter(|_| named));
     for mut t in &mut text {
         t.0.clone_from(&label);
     }
