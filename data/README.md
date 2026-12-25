@@ -1744,8 +1744,12 @@ generated medieval wall takes over. [Historic England](https://historicengland.o
 
 The surviving circuit at Diyarbakır contributes seven traced sections from the late fourth-century extension onward. [UNESCO](https://whc.unesco.org/en/list/1488/)
 
-The 79,056-byte output (1,035 sections) has SHA-256
-`c148da9e66327b9098ea96b1d302b492096526d1801fb4926aed94c6b3304201`.
+Nanjing's Southern Tang wall (Jinling, 932 to 1366) is drawn by hand round its five recorded gates: its
+west and south sides on the Ming wall's line, which was raised on them, its east and north sides just
+inside the moat that still runs there, and its north-west corner by eye. [Yangtse Evening Post](https://www.yzwb.net/news/jiangsu/nanjing/202511/t20251117_290059.html)
+
+The 87,992-byte output (1,262 sections) has SHA-256
+`b8afa9d93175af225f58af76baa8a287294b4f9e17eab95c89d8b1c237950638`.
 
 ## Human arrival
 

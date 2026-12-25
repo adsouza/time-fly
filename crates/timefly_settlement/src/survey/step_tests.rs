@@ -212,6 +212,16 @@ fn buildings_without_a_true_building_year_wait_for_1900() {
     }
 }
 
+/// Berlin's fortress is mapped as two buildings of 53 hectares, which stood across the Spree in 1700.
+#[test]
+fn berlins_ramparts_are_no_buildings() {
+    let mapped = row(794_780_685, 0., 0.);
+    assert!(earthwork(Layer::Buildings, &mapped));
+    assert!(earthwork(Layer::Buildings, &row(794_780_689, 0., 0.)));
+    assert!(!earthwork(Layer::OsmBuildings, &mapped));
+    assert!(!earthwork(Layer::Buildings, &row(794_780_693, 0., 0.)));
+}
+
 /// In London in 1820 a mapped building is drawn with the town houses' kit: their brick or
 /// stucco, their slate or brown tile, and their windows. By 2026, and in Seattle, it is not.
 #[test]
