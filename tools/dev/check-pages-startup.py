@@ -246,6 +246,15 @@ async def check(url, software):
                 print(message.text, flush=True)
 
         page.on("console", log_console_error)
+        # The game looks for its stop's rivers in a folder named after its own sources: a site
+        # whose rivers another build made answers 404, and every phone works them out itself.
+        rivers = asyncio.get_running_loop().create_future()
+
+        def heard(response):
+            if "/data/rivers/" in response.url and not rivers.done():
+                rivers.set_result(response)
+
+        page.on("response", heard)
         # Stall the module and the first data request independently. A fast local
         # server must not hide an early handoff to a blank canvas.
         bindings = asyncio.Event()
@@ -296,6 +305,8 @@ async def check(url, software):
         )
         release_frame.set()
         await wait_for_globe(page)
+        shipped = await asyncio.wait_for(rivers, timeout=60)
+        assert shipped.ok, f"{shipped.status}: {shipped.url}"
         notice = page.get_by_text(re.compile(r"^Time Fly stopped rendering"))
         if texture_limit < 17:
             # A validation callback can trail the first interactive frame. Also allow

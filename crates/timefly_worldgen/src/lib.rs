@@ -9,6 +9,7 @@
 pub mod generate;
 mod generation_data;
 pub mod pass;
+pub mod ready;
 pub mod remote;
 pub mod run;
 

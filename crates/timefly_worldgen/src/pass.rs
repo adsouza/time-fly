@@ -21,7 +21,9 @@ use timefly_core::region::coarse::{
 };
 use timefly_core::region::tiles::TileSet;
 use timefly_core::surface::Timeline;
-use timefly_core::work::Checkpoint;
+use timefly_core::work::{Checkpoint, Step};
+
+use crate::ready::ReadyError;
 
 /// Units per [`HydroPrep::step`] in [`run_pass`]: about 40 ms at most natively at n = 900
 /// (the pass's final build being the longest step), so a checkpoint comes round often enough to
@@ -46,6 +48,9 @@ pub struct HydroInputs {
     /// today's lake map; used only with `climate`.
     pub climate_today: Option<Arc<Grid>>,
     pub table: ClimateTable,
+    /// The pass's result as the site ships it ([`crate::ready`]), when that has loaded: a run
+    /// opens it instead of working the pass out.
+    pub ready: Option<Arc<[u8]>>,
 }
 
 impl std::fmt::Debug for HydroInputs {
@@ -149,6 +154,16 @@ impl HydroInputs {
         }
     }
 
+    /// The era the site shipped, where these inputs hold its file.
+    pub async fn ready_era(
+        &self,
+        checkpoint: &mut impl Checkpoint,
+    ) -> Option<Result<EraHydrology, ReadyError>> {
+        let file = self.ready.as_ref()?;
+        checkpoint.doing(Step::Rivers.into());
+        Some(crate::ready::open(file, self, checkpoint).await)
+    }
+
     /// The era's biomes on an `n`-per-face cube for the globe's paint near the dive
     /// ([`GlobeBiomes`]), from these inputs and their pass `hydro`: the field and climate the
     /// era's regions read (the climate only up to [`CLIMATE_MAX_KA`], as region jobs take it).
@@ -191,12 +206,15 @@ async fn step_to_end<S: NodeSource, C: ClimateSource>(
     }
 }
 
-/// The era's pass on the calling thread, one [`PASS_STEP_UNITS`] step between checkpoints. Its
+/// The era's pass on the calling thread (the shipped one opened, if it can be), one [`PASS_STEP_UNITS`] step between checkpoints. Its
 /// result equals the game's parallel and time-boxed runs' (the steps' size does not change it).
 pub async fn run_pass(
     inputs: Arc<HydroInputs>,
     checkpoint: &mut impl Checkpoint,
 ) -> Result<EraHydrology, PassError> {
+    if let Some(Ok(era)) = inputs.ready_era(checkpoint).await {
+        return Ok(era);
+    }
     let field = inputs.field()?;
     let (lattice, mode) = inputs.lattice();
     let source = SnapshotSource::new(
