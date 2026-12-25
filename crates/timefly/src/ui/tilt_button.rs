@@ -11,8 +11,10 @@ use bevy::window::PrimaryWindow;
 use super::altitude::HudColumn;
 use super::bug_shot::ShotToast;
 use super::climb_buttons::{PILL_HEIGHT_PX, REACH_PX, TouchControls, set_display};
+use super::hud_rows::{HudRow, PLACE_WIDTH_PX, laid_rect};
 use super::key_strip::KeyStrip;
-use super::{BlocksCamera, GUTTER_PX, HUD_READOUT_COLOR, TEXT_COLOR};
+use super::sound_panel::{self, TOP_PX};
+use super::{BlocksCamera, HUD_READOUT_COLOR, TEXT_COLOR};
 use crate::device_tilt::{Tilt, TiltSensor, is_sideways};
 use crate::scene::fonts::FontRole;
 
@@ -21,8 +23,6 @@ pub(super) const WIDTH_PX: f32 = 150.0;
 const FONT_PX: f32 = 13.0;
 /// The least there is between the button and the HUD's column.
 const GAP_PX: f32 = 4.0;
-/// Where this button and the loudspeaker below it (`super::sound_panel`) end.
-const BUTTONS_END_PX: f32 = GUTTER_PX + 2.0 * PILL_HEIGHT_PX + super::sound_panel::GAP_PX;
 /// A device that has said nothing for this long (s) has no such sensor.
 const SILENT_S: f64 = 2.0;
 
@@ -72,7 +72,7 @@ fn spawn_button(mut commands: Commands) {
             Pickable::default(),
             Node {
                 position_type: PositionType::Absolute,
-                top: px(GUTTER_PX - REACH_PX.y),
+                top: px(TOP_PX - REACH_PX.y),
                 padding: UiRect::axes(px(REACH_PX.x), px(REACH_PX.y)),
                 display: Display::None,
                 ..default()
@@ -157,28 +157,45 @@ fn show_button(
     }
 }
 
-/// At the top centre, or if one of the column's upper lines reaches that far, beside it.
+/// At the top centre, or beside the column where that reaches this button or the loudspeaker under
+/// the middle of it (`super::sound_panel`).
 fn place_button(
     window: Query<&Window, With<PrimaryWindow>>,
     column: Query<&Children, With<HudColumn>>,
-    lines: Query<(&ComputedNode, &UiGlobalTransform)>,
+    lines: Query<(&ComputedNode, &UiGlobalTransform, Option<&HudRow>)>,
     mut button: Single<&mut Node, ButtonNode>,
 ) {
     let Ok(window) = window.single() else {
         return;
     };
+    let ends = TOP_PX + PILL_HEIGHT_PX;
+    let sound = ends + sound_panel::GAP_PX;
+    let sound = sound..sound + PILL_HEIGHT_PX;
     // The lines as last laid out.
-    let column_ends = column
+    let least = column
         .iter()
         .flatten()
         .filter_map(|line| lines.get(*line).ok())
-        .filter(|(laid, at)| {
-            let top = (at.translation.y - laid.size.y * 0.5) * laid.inverse_scale_factor;
-            laid.size.x > 0.0 && top < BUTTONS_END_PX
+        .map(|(laid, at, row)| {
+            let mut line = laid_rect(laid, at);
+            // As wide as it gets, or the button would move as the fly does.
+            if row == Some(&HudRow::Place) {
+                line.max.x = line.max.x.max(line.min.x + PLACE_WIDTH_PX);
+            }
+            line
         })
-        .map(|(laid, at)| (at.translation.x + laid.size.x * 0.5) * laid.inverse_scale_factor)
+        .filter(|line| !line.is_empty())
+        .map(|line| {
+            if line.min.y < ends {
+                line.max.x + GAP_PX
+            } else if line.min.y < sound.end && line.max.y > sound.start {
+                line.max.x + GAP_PX - (WIDTH_PX - sound_panel::BUTTON_WIDTH_PX) * 0.5
+            } else {
+                0.0
+            }
+        })
         .fold(0.0, f32::max);
-    let pill = ((window.width() - WIDTH_PX) * 0.5).max(column_ends + GAP_PX);
+    let pill = ((window.width() - WIDTH_PX) * 0.5).max(least);
     let left = px(pill - REACH_PX.x);
     if button.left != left {
         button.left = left;

@@ -805,6 +805,15 @@ impl Queue<'_> {
     }
 }
 
+impl CaptionInput<'_> {
+    /// The name of the nearest landmark that captions here, without its stage: *Great Pyramid of
+    /// Khufu*.
+    pub fn landmark(&self) -> Option<String> {
+        let nearest = landmark_captions(self).into_iter().next()?;
+        nearest.text.split(" · ").next().map(str::to_owned)
+    }
+}
+
 /// The landmarks' captions near the fly, nearest first. The Great Wall, a line rather than a
 /// footprint, captions within its own reach of the nearest stretch, in the look there; ground
 /// marks (the Nazca lines) within theirs of the nearest mark.

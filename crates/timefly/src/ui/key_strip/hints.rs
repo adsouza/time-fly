@@ -117,12 +117,13 @@ pub fn ctrl_w_closes_tab(mac: bool) -> bool {
 /// (`crate::ui::climb_buttons`). Which way a pinch goes depends on the camera, so its word names
 /// neither.
 const TOUCH: [Hint; 6] = [
+    // A finger moving down flies forward, so the arrows are in the words' order.
+    hint(&[WordArrows("1 finger", [Down, Up])], "Forward/back"),
     hint(&[WordArrows("1 finger", [Left, Right])], "Turn"),
-    hint(&[WordArrows("1 finger", [Up, Down])], "Back & forward"),
+    hint(&[Word("Double-tap")], "Fly to"),
     hint(&[Word("Pinch")], "Climb"),
     hint(&[WordArrows("2 fingers", [Up, Down])], "Tilt"),
     hint(&[WordArrows("2 fingers", [Left, Right])], "Sideways"),
-    hint(&[Word("Double-tap")], "Fly to"),
 ];
 
 /// The strip's hints, in order, for the input kind, the world, whether this is a Mac
@@ -306,12 +307,12 @@ mod tests {
                 assert_eq!(
                     words(&row),
                     [
+                        "Forward/back",
                         "Turn",
-                        "Back & forward",
+                        "Fly to",
                         "Climb",
                         "Tilt",
-                        "Sideways",
-                        "Fly to"
+                        "Sideways"
                     ],
                     "{world:?} mac {mac}"
                 );
@@ -319,12 +320,12 @@ mod tests {
                 assert_eq!(
                     chips,
                     [
-                        &[Chip::WordArrows("1 finger", [Left, Right])][..],
-                        &[Chip::WordArrows("1 finger", [Up, Down])],
+                        &[Chip::WordArrows("1 finger", [Down, Up])][..],
+                        &[Chip::WordArrows("1 finger", [Left, Right])],
+                        &[Chip::Word("Double-tap")],
                         &[Chip::Word("Pinch")],
                         &[Chip::WordArrows("2 fingers", [Up, Down])],
                         &[Chip::WordArrows("2 fingers", [Left, Right])],
-                        &[Chip::Word("Double-tap")],
                     ]
                 );
             }

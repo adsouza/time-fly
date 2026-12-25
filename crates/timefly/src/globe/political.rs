@@ -116,7 +116,7 @@ pub(crate) struct PoliticalMap {
     globe: Option<Handle<Borders>>,
 }
 
-/// Current dated names shared by the position HUD and the regional caption line.
+/// Current dated names of the caption line (`crate::ui::caption`).
 #[derive(Resource, Default)]
 pub(crate) struct FlightCaption {
     pub place: Option<String>,

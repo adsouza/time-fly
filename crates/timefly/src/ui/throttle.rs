@@ -194,7 +194,7 @@ pub(super) fn spawn_throttle_line(commands: &mut Commands, kind: ThrottleKind) -
             ThrottleRow,
             match kind {
                 ThrottleKind::Cruise => HudRow::Cruise,
-                ThrottleKind::Climb => HudRow::Line,
+                ThrottleKind::Climb => HudRow::Climb,
             },
             Node {
                 flex_direction: FlexDirection::Row,
@@ -452,7 +452,7 @@ mod tests {
     }
 
     #[test]
-    fn the_throttle_lines_sit_above_the_compass() {
+    fn the_cruise_line_is_below_the_position_and_the_climb_line_below_the_altitude() {
         let mut app = hud_app();
         let world = app.world_mut();
         let column = world
@@ -471,11 +471,11 @@ mod tests {
         assert_eq!(
             names,
             [
-                "Altitude readout",
+                "Compass rose",
                 "Position readout",
                 "Cruise throttle",
-                "Climb throttle",
-                "Compass rose"
+                "Altitude readout",
+                "Climb throttle"
             ]
         );
     }

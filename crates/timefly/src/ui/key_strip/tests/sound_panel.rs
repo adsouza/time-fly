@@ -26,7 +26,7 @@ fn finger(f: &mut Fixture, phase: TouchPhase, at: Vec2) {
     f.touch(7, phase, at);
 }
 
-fn tap(f: &mut Fixture, at: Vec2) {
+pub(super) fn tap(f: &mut Fixture, at: Vec2) {
     finger(f, TouchPhase::Started, at);
     finger(f, TouchPhase::Ended, at);
     f.settle();

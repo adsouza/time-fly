@@ -34,7 +34,7 @@ use crate::ui::fps::{
 use crate::ui::own_place;
 use crate::ui::position::{Place, ShotWorld, THEN_LABEL, write_readout};
 use crate::ui::share_link;
-use crate::ui::slider::{OLDEST_CAPTION, PRESENT_CAPTION, slider_labels};
+use crate::ui::slider::{OLDEST_CAPTION, PRESENT_CAPTION, slider_labels, year_after_title};
 use crate::ui::sound_panel;
 use crate::ui::status::{
     BUILDING_PLATES_TEXT, LOADING_TEXT, loading_progress_text, status_message,
@@ -161,7 +161,7 @@ fn drawn() -> Vec<Drawn> {
     for age in ages() {
         let (title, year) = slider_labels(age);
         add(Narrative, "slider era title", title);
-        add(Ui, "slider calendar year", year);
+        add(Ui, "slider calendar year", year_after_title(&year));
     }
     add(Ui, "slider caption", OLDEST_CAPTION.to_string());
     add(Ui, "slider caption", PRESENT_CAPTION.to_string());
@@ -248,7 +248,8 @@ fn drawn() -> Vec<Drawn> {
         123_456_789,
         u64::MAX,
     ] {
-        add(Readout, "polygons", polygons_label(count));
+        add(Readout, "polygons", polygons_label(count, true));
+        add(Readout, "polygons", polygons_label(count, false));
     }
     for pinned in [false, true] {
         add(Readout, "noise", noise_label(pinned).to_string());
@@ -684,6 +685,7 @@ fn the_files_that_spawn_text_are_all_in_the_coverage_list() {
             "ui/tally.rs",
             "ui/throttle.rs",
             "ui/tilt_button.rs",
+            "ui/wider_names.rs",
         ],
         "a file now spawns (or no longer spawns) text: update `drawn()` and this list"
     );

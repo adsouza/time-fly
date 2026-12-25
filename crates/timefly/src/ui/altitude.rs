@@ -1,6 +1,8 @@
-//! The fly’s altitude above sea level, sampled twice a second (M3 design §5.3), at the top of
-//! the HUD's column in the top-left corner ([`HudColumn`]); the position readout and the compass
-//! rose (`super::position`) and the web's location button (`super::own_place`) sit below it.
+//! The fly’s altitude above sea level, sampled twice a second (M3 design §5.3), in the HUD's
+//! column in the top-left corner ([`HudColumn`]). The column has where the fly is and how it moves
+//! over the ground first, then how high it is and how it climbs (owner, 2026-12-25): the compass
+//! rose, the position readout and the `Cruise` line (`super::position`), the altitude, the `Climb`
+//! line, and the web's location button (`super::own_place`).
 //!
 //! Whichever world shows the fly writes [`FlyAltitude`] in its own units: the region in metres
 //! (`crate::fly_camera`), the globe in kilometres of true altitude (`crate::globe_flight`).
@@ -54,7 +56,7 @@ pub(super) fn spawn_altitude(mut commands: Commands) {
         .with_child((
             Name::new("Altitude readout"),
             AltitudeText,
-            HudRow::Line,
+            HudRow::Altitude,
             Text::default(),
             TextFont::from_font_size(14.0),
             TextColor(TEXT_COLOR),
