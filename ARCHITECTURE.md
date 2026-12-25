@@ -114,7 +114,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | [Survey manifests](data/README.md#survey-storage) | The game pins three commits of [Time Fly Data](https://github.com/adsouza/time-fly-data). Local copies of the packs under `crates/timefly/assets/` are ignored by Git. |
 | `packaging/` | The web page (`web/index.html`), Linux and Mac packages and scripts for fetching surveys, checking railway tiles and staging assets. |
 | `docs/` | Design specs and plans (`superpowers/`), test evidence and performance notes (`testing/`), and developer notes (`dev/`). |
-| `.github/workflows/` | CI (`ci.yml`), the GitHub Pages deploy (`pages.yml`), Linux packages (`linux-package.yml`), the Mac download (`mac-package.yml`) and cache cleanup. |
+| `.github/workflows/` | CI (`ci.yml`), the GitHub Pages deploy (`pages.yml`), Linux packages (`linux-package.yml`), the Mac download (`mac-package.yml`), the tests those two can run (`package-tests.yml`) and cache cleanup. |
 
 ## Principles that shape the code
 
