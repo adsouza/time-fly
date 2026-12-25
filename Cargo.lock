@@ -6648,7 +6648,7 @@ dependencies = [
 [[package]]
 name = "wesl"
 version = "0.6.0"
-source = "git+https://github.com/wgsl-tooling-wg/wesl-rs?rev=7372b438f6ce67489c600abee84dc991c843ad97#7372b438f6ce67489c600abee84dc991c843ad97"
+source = "git+https://github.com/webgpu-tools/wesl-rs?rev=7372b438f6ce67489c600abee84dc991c843ad97#7372b438f6ce67489c600abee84dc991c843ad97"
 dependencies = [
  "annotate-snippets",
  "anstream",
@@ -6669,12 +6669,12 @@ dependencies = [
 [[package]]
 name = "wesl-core"
 version = "0.1.0"
-source = "git+https://github.com/wgsl-tooling-wg/wesl-rs?rev=7372b438f6ce67489c600abee84dc991c843ad97#7372b438f6ce67489c600abee84dc991c843ad97"
+source = "git+https://github.com/webgpu-tools/wesl-rs?rev=7372b438f6ce67489c600abee84dc991c843ad97#7372b438f6ce67489c600abee84dc991c843ad97"
 
 [[package]]
 name = "wesl-macros"
 version = "0.6.0"
-source = "git+https://github.com/wgsl-tooling-wg/wesl-rs?rev=7372b438f6ce67489c600abee84dc991c843ad97#7372b438f6ce67489c600abee84dc991c843ad97"
+source = "git+https://github.com/webgpu-tools/wesl-rs?rev=7372b438f6ce67489c600abee84dc991c843ad97#7372b438f6ce67489c600abee84dc991c843ad97"
 dependencies = [
  "itertools 0.15.0",
  "proc-macro2",
@@ -6858,7 +6858,7 @@ dependencies = [
 [[package]]
 name = "wgsl-parse"
 version = "0.6.0"
-source = "git+https://github.com/wgsl-tooling-wg/wesl-rs?rev=7372b438f6ce67489c600abee84dc991c843ad97#7372b438f6ce67489c600abee84dc991c843ad97"
+source = "git+https://github.com/webgpu-tools/wesl-rs?rev=7372b438f6ce67489c600abee84dc991c843ad97#7372b438f6ce67489c600abee84dc991c843ad97"
 dependencies = [
  "annotate-snippets",
  "derive_more",
@@ -6873,7 +6873,7 @@ dependencies = [
 [[package]]
 name = "wgsl-types"
 version = "0.6.0"
-source = "git+https://github.com/wgsl-tooling-wg/wesl-rs?rev=7372b438f6ce67489c600abee84dc991c843ad97#7372b438f6ce67489c600abee84dc991c843ad97"
+source = "git+https://github.com/webgpu-tools/wesl-rs?rev=7372b438f6ce67489c600abee84dc991c843ad97#7372b438f6ce67489c600abee84dc991c843ad97"
 dependencies = [
  "half",
  "itertools 0.15.0",

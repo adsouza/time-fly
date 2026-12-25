@@ -8,9 +8,9 @@ resolver = "3"
 # the page's way down to a region (2026-12-25). This is upstream's fix, not released yet; drop
 # the patch with the first release after 0.6.0 (`a_shader_has_the_same_text_every_time` tells).
 [patch.crates-io]
-wesl = { git = "https://github.com/wgsl-tooling-wg/wesl-rs", rev = "7372b438f6ce67489c600abee84dc991c843ad97" }
-wgsl-parse = { git = "https://github.com/wgsl-tooling-wg/wesl-rs", rev = "7372b438f6ce67489c600abee84dc991c843ad97" }
-wgsl-types = { git = "https://github.com/wgsl-tooling-wg/wesl-rs", rev = "7372b438f6ce67489c600abee84dc991c843ad97" }
+wesl = { git = "https://github.com/webgpu-tools/wesl-rs", rev = "7372b438f6ce67489c600abee84dc991c843ad97" }
+wgsl-parse = { git = "https://github.com/webgpu-tools/wesl-rs", rev = "7372b438f6ce67489c600abee84dc991c843ad97" }
+wgsl-types = { git = "https://github.com/webgpu-tools/wesl-rs", rev = "7372b438f6ce67489c600abee84dc991c843ad97" }
 
 [profile.dev]
 opt-level = 1
