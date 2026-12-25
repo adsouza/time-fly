@@ -10,10 +10,13 @@ use bevy::prelude::*;
 /// How the phone is held at one moment.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Reading {
-    /// Which way is up in the real world, seen from the screen as it is read: x to its right, y
-    /// to its top, z out of it towards the player.
-    pub up: Vec3,
-    /// How far the page is turned on the screen (degrees), to be upright for the player.
+    /// Which way is up in the real world, by the phone's own axes: x to its right edge, y to its
+    /// top edge, z out of the screen.
+    phone_up: Vec3,
+    /// How far the browser says that the page is turned on the screen (degrees), to be upright for
+    /// the player. To tell sites less about the device, a browser may say 0 whichever way it was
+    /// turned as the page opened, and 90 for either way of holding it sideways (the Screen
+    /// Orientation specification's "anti-fingerprinting" advice).
     pub screen_deg: u16,
 }
 
@@ -31,15 +34,40 @@ impl Reading {
             beta.sin() as f32,
             (beta.cos() * gamma.cos()) as f32,
         );
-        let (sin, cos) = f32::from(screen_deg).to_radians().sin_cos();
         Some(Reading {
-            up: Vec3::new(
-                phone.x * cos - phone.y * sin,
-                phone.x * sin + phone.y * cos,
-                phone.z,
-            ),
+            phone_up: phone,
             screen_deg,
         })
+    }
+
+    /// Which way is up in the real world, seen from a page turned by `page_deg`: x to its right, y
+    /// to its top, z out of it towards the player.
+    pub fn up(&self, page_deg: u16) -> Vec3 {
+        let phone = self.phone_up;
+        let (sin, cos) = f32::from(page_deg).to_radians().sin_cos();
+        Vec3::new(
+            phone.x * cos - phone.y * sin,
+            phone.x * sin + phone.y * cos,
+            phone.z,
+        )
+    }
+
+    /// How far the page is turned (degrees), going by which edge of the phone is up, or `None`
+    /// while it lies too flat to tell. The browser is believed where that can be so.
+    pub fn page_deg(&self) -> Option<u16> {
+        /// How far from flat the phone must be held: the sine of 17 degrees.
+        const LIFTED: f32 = 0.3;
+        let lifted = self.phone_up.xy().length();
+        if lifted < LIFTED {
+            return None;
+        }
+        let top = |deg: u16| self.up(deg).y;
+        if top(self.screen_deg) > 0.5 * lifted {
+            return Some(self.screen_deg);
+        }
+        [0, 90, 180, 270]
+            .into_iter()
+            .max_by(|a, b| top(*a).total_cmp(&top(*b)))
     }
 }
 
@@ -229,7 +257,7 @@ mod tests {
     use super::*;
 
     fn up(beta: f64, gamma: f64, screen: u16) -> Vec3 {
-        Reading::new(beta, gamma, screen).unwrap().up
+        Reading::new(beta, gamma, screen).unwrap().up(screen)
     }
 
     #[test]
@@ -251,6 +279,24 @@ mod tests {
             assert!(got.distance(is) < 1e-6, "{beta} {gamma} {screen}: {got}");
         }
         assert_eq!(Reading::new(f64::NAN, 0.0, 0), None);
+    }
+
+    /// Owner, 2026-12-25: "when I tilt downward (or upward) the fly just turns to the right!" A
+    /// browser may say that a page opened sideways is not turned.
+    #[test]
+    fn the_page_is_turned_as_the_phone_is_held_whatever_the_browser_says() {
+        let page = |beta, gamma, said| Reading::new(beta, gamma, said).unwrap().page_deg();
+        for said in [0, 90, 180, 270] {
+            // On its left side and on its right side, leaning back, and past upright.
+            assert_eq!(page(0.0, -50.0, said), Some(90), "said {said}");
+            assert_eq!(page(0.0, 50.0, said), Some(270), "said {said}");
+            assert_eq!(page(180.0, 80.0, said), Some(90), "said {said}");
+            assert_eq!(page(50.0, 0.0, said), Some(0), "said {said}");
+            assert_eq!(page(5.0, -5.0, said), None, "said {said}");
+        }
+        // Turned like a wheel by a little, the browser's word stands.
+        assert_eq!(page(40.0, -40.0, 90), Some(90));
+        assert_eq!(page(40.0, -40.0, 0), Some(0));
     }
 
     #[test]
