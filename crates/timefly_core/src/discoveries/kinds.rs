@@ -227,7 +227,7 @@ impl Find {
         Find::by_id(&format!("landmark/{whole}"))
     }
 
-    /// The famous wreck of `ship`.
+    /// The famous wreck of `ship`, or the landmark whose ruins it is.
     pub fn wreck(ship: Ship) -> Find {
         Find::known(&wreck_id(ship))
     }
@@ -779,14 +779,19 @@ impl Catalogue {
         for (id, name) in volcano::named() {
             self.add(format!("volcano/{id}"), name, Section::Volcanoes);
         }
-        for wreck in wrecks::shipped() {
+        // A sunken town is a landmark already.
+        let ships = wrecks::shipped().iter().filter(|w| w.ship.town().is_none());
+        for wreck in ships {
             self.add(wreck_id(wreck.ship), &wreck.name, Section::Shipwrecks);
         }
     }
 }
 
 fn wreck_id(ship: Ship) -> String {
-    variant_id("wreck", ship)
+    match ship.town() {
+        Some(town) => format!("landmark/{town}"),
+        None => variant_id("wreck", ship),
+    }
 }
 
 fn apart_km(a: &Entry, b: &Entry) -> f64 {

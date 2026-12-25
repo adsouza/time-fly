@@ -41,7 +41,7 @@ const JAR: [Vec3; 2] = [Vec3::new(-0.23, 0.0, -0.23), Vec3::new(0.23, 1.0, 0.23)
 
 /// A jar where there is room for it: lying in the silt or against something, or now and then leaning
 /// with its foot sunk in. `spot` says where, by a seed.
-fn strewn_jar(
+pub(super) fn strewn_jar(
     h: &mut Hulk,
     stow: &mut Stow,
     stuff: Stuff,
@@ -103,7 +103,7 @@ fn oxhide(h: &mut Hulk, at: Vec3, turn: Quat) {
 }
 
 /// A slab of stone with a hole through its narrow end, for an anchor.
-fn stone_anchor(h: &mut Hulk, at: Vec3, turn: Quat) {
+pub(super) fn stone_anchor(h: &mut Hulk, at: Vec3, turn: Quat) {
     let p = |x: f32, y: f32, z: f32| at + turn * Vec3::new(x, y, z);
     h.solid(Stuff::Stone, |b| {
         let (low, high) = (-0.12, 0.12);

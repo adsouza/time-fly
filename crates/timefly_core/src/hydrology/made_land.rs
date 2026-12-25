@@ -28,11 +28,16 @@
 //! ([`undug_m`]). Dubai's Water Canal (2016) and the Business Bay reach of the Creek (2007)
 //! are dug pieces.
 //!
+//! Land the sea took is a dug piece too: the delta plain under Abu Qir Bay, with Canopus and
+//! Thonis-Heracleion on it, is ground until each part of it sank (500, 742 and 786 CE). It was a
+//! marsh a couple of metres high, so its pieces say how high it stood (`land_top_m`,
+//! [`low_land_m`]).
+//!
 //! The outlines are traced from the sources each names (`tools/bakers/trace_made_land.py` for
 //! harbour fill, `tools/bakers/trace_polders.py` for the polders, `tools/bakers/trace_canals.py` for
 //! dug water, `tools/bakers/trace_amsterdam.py` for Amsterdam's IJ, the lakes drained round it and
 //! its dug canals, `tools/bakers/trace_new_orleans.py` for New Orleans' lakefront and the canals
-//! dug east and south of it).
+//! dug east and south of it, `tools/bakers/draw_abu_qir_bay.py` for the land lost there).
 
 use std::sync::OnceLock;
 
@@ -60,6 +65,10 @@ pub struct Piece {
     /// Water dug out of the land (a canal, a basin) rather than land filled out of the water.
     #[serde(default)]
     pub dug: bool,
+    /// The most (m) a dug piece's ground stood above the sea, where the elevation grid has only
+    /// today's sea floor.
+    #[serde(default)]
+    pub land_top_m: Option<f64>,
     /// The outline, `[lat, lon]` degrees, not closed (the last point joins the first).
     pub ring: Vec<[f64; 2]>,
     /// Ground inside the outline that is no part of the piece (an old island in a polder), each
@@ -99,6 +108,11 @@ impl Piece {
             || self.name.trim().is_empty()
         {
             return Err(Fault::rule("needs three points, a name and a source"));
+        }
+        if self.land_top_m.is_some_and(|top| !self.dug || top < 1.0) {
+            return Err(Fault::rule(
+                "only a dug piece's ground has a top, 1 m up or more",
+            ));
         }
         if let Some(p) = std::iter::once(&self.ring)
             .chain(&self.holes)
@@ -171,6 +185,22 @@ pub fn dated_m(pieces: &[Piece], land_m: f64, lat: f64, lon: f64, year: Calendar
     }
 }
 
+/// How far (m) into a piece its `land_top_m` holds in full, so that no step crosses the land its
+/// outline reaches into.
+const TOP_BLEND_M: f64 = 60.0;
+
+/// `rise_m`, the height (m) given to land that the elevation grid reads as sea floor, held under
+/// the `land_top_m` of a piece not yet dug in `year`. A beach climbs to 13 m before it levels:
+/// the marsh round Thonis's lagoon stood in a ring of dunes higher than its temples.
+pub fn low_land_m(pieces: &[Piece], rise_m: f64, lat: f64, lon: f64, year: CalendarYear) -> f64 {
+    pieces
+        .iter()
+        .filter(|p| p.dug && p.made_ce > year)
+        .filter_map(|p| p.land_top_m.zip(p.inside_m(lat, lon)))
+        .map(|(top, inside)| rise_m + (rise_m.min(top) - rise_m) * (inside / TOP_BLEND_M).min(1.0))
+        .fold(rise_m, f64::min)
+}
+
 fn pending(pieces: &[Piece], lat: f64, lon: f64, year: CalendarYear, dug: bool) -> Option<f64> {
     pieces
         .iter()
@@ -237,6 +267,30 @@ mod tests {
         let d =
             unmade_m(&p, 40.005, -73.9945, CalendarYear(1700)).expect("A's water beside the hole");
         assert!((d - 128.0).abs() < 5.0, "{d}");
+    }
+
+    /// The marsh a piece was before it was dug is held low, in full once a little way in.
+    #[test]
+    fn lost_land_stands_no_higher_than_its_top() {
+        let lost = SQUARE.replacen(
+            r#""source": "s","#,
+            r#""source": "s", "dug": true, "land_top_m": 2,"#,
+            1,
+        );
+        let p = parse(&lost).unwrap();
+        let top_m = |rise_m, lon, year| low_land_m(&p, rise_m, 40.005, lon, CalendarYear(year));
+        assert_eq!(top_m(13.0, -73.995, 1700), 2.0);
+        assert_eq!(top_m(1.2, -73.995, 1700), 1.2);
+        assert_eq!(top_m(13.0, -73.995, 1800), 13.0, "gone by then");
+        assert_eq!(top_m(13.0, -74.001, 1700), 13.0, "outside");
+        // 25 m in from the edge it is on the way down.
+        let edge_m = top_m(13.0, -73.9997, 1700);
+        assert!((5.0..11.0).contains(&edge_m), "{edge_m}");
+
+        let filled = lost.replace(r#""dug": true, "#, "");
+        assert!(parse(&filled).is_err(), "fill has no top");
+        let drowned = lost.replace(r#""land_top_m": 2"#, r#""land_top_m": 0.5"#);
+        assert!(parse(&drowned).is_err(), "it would lie in the waves");
     }
 
     #[test]

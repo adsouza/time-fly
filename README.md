@@ -148,7 +148,7 @@ cd crates/timefly
 cargo run --locked --profile web-release --target wasm32-unknown-unknown -p timefly
 ```
 
-For the build that browsers without WebGPU get, add `--no-default-features --features webgl`.
+For the build that browsers without WebGPU get, add `--no-default-features --features webgl`. On the website, `?graphics=webgl-timed` adds a button that measures what each shader costs on that machine, such as a phone.
 
 The web runner serves the staged tables listed in `data/fetched_tables.txt`. Fetch and stage them again after a table changes.
 
