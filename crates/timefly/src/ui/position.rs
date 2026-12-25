@@ -33,6 +33,7 @@ use timefly_core::flight::position::{
 use timefly_core::region::grid::RegionSpec;
 
 use super::altitude::{HudColumn, spawn_altitude};
+use super::hud_rows::{HudRow, PLACE_FONT_PX, PLACE_MAX_WIDTH};
 use super::throttle::{ThrottleKind, spawn_throttle_line};
 use super::{HUD_READOUT_COLOR, TEXT_COLOR, hud_readout_node};
 pub use crate::application::position::*;
@@ -74,8 +75,12 @@ fn write_frame_readout(out: &mut String, place: &Place, past: bool) {
     }
 }
 
+/// The place's row: a box round its text.
 #[derive(Component)]
-struct PositionText;
+struct PositionRow;
+
+#[derive(Component)]
+pub(super) struct PositionText;
 
 /// One line of readout text in the UI font at `font_size` in `color`.
 fn readout_text(font_size: f32, color: Color) -> impl Bundle {
@@ -97,7 +102,7 @@ struct RoseRow;
 struct RoseMark(f64);
 
 #[derive(Component)]
-struct HeadingText;
+pub(super) struct HeadingText;
 
 pub(super) struct PositionOverlayPlugin;
 
@@ -146,17 +151,25 @@ pub(super) fn spawn_position(mut commands: Commands, column: Single<Entity, With
     let readout = commands
         .spawn((
             Name::new("Position readout"),
-            PositionText,
-            Visibility::Hidden,
-            Text::default(),
-            crate::scene::fonts::map_font(14.),
-            TextColor(TEXT_COLOR),
-            Pickable::IGNORE,
+            PositionRow,
+            HudRow::Place,
             Node {
-                max_width: vw(55.),
+                max_width: PLACE_MAX_WIDTH,
+                align_items: AlignItems::FlexStart,
+                // The last lines go where there is no room for them (`super::hud_rows`).
+                overflow: Overflow::clip(),
                 ..hud_readout_node()
             },
             BackgroundColor(HUD_READOUT_COLOR),
+            Visibility::Hidden,
+            Pickable::IGNORE,
+            children![(
+                PositionText,
+                Text::default(),
+                crate::scene::fonts::map_font(PLACE_FONT_PX),
+                TextColor(TEXT_COLOR),
+                Pickable::IGNORE,
+            )],
         ))
         .id();
     let label = commands
@@ -166,6 +179,7 @@ pub(super) fn spawn_position(mut commands: Commands, column: Single<Entity, With
         .spawn((
             Name::new("Compass rose"),
             RoseRow,
+            HudRow::Compass,
             Node {
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::Center,
@@ -231,14 +245,14 @@ fn update_readout(
     geo: Option<Res<crate::globe::political::FlightCaption>>,
     mut next_refresh: Local<Duration>,
     mut scratch: Local<String>,
-    mut readout: Single<(&mut Text, &mut Visibility), With<PositionText>>,
+    mut text: Single<&mut Text, With<PositionText>>,
+    mut visibility: Single<&mut Visibility, With<PositionRow>>,
 ) {
     let now = time.elapsed();
     if now < *next_refresh {
         return;
     }
     *next_refresh = now + REFRESH;
-    let (text, visibility) = &mut *readout;
     let Some(place) = place.0 else {
         visibility.set_if_neq(Visibility::Hidden);
         return;
@@ -274,7 +288,7 @@ fn update_readout(
             scratch.push_str(earlier);
         }
     }
-    set_text(text, &scratch);
+    set_text(&mut text, &scratch);
     visibility.set_if_neq(Visibility::Visible);
 }
 
@@ -353,11 +367,15 @@ mod tests {
 
     fn readout(app: &mut App) -> (String, Visibility) {
         let world = app.world_mut();
-        let (text, visibility) = world
-            .query_filtered::<(&Text, &Visibility), With<PositionText>>()
+        let visibility = *world
+            .query_filtered::<&Visibility, With<PositionRow>>()
             .single(world)
             .unwrap();
-        (text.0.clone(), *visibility)
+        let text = world
+            .query_filtered::<&Text, With<PositionText>>()
+            .single(world)
+            .unwrap();
+        (text.0.clone(), visibility)
     }
 
     fn heading(app: &mut App) -> String {

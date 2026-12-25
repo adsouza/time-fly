@@ -14,6 +14,7 @@ use timefly_flow::RestoreStage;
 
 use super::altitude::HudColumn;
 use super::bug_shot::ShotToast;
+use super::hud_rows::HudRow;
 use super::position::spawn_position;
 use super::{BlocksCamera, PANEL_COLOR, TEXT_COLOR};
 use crate::geolocation::{Geolocator, LocationError};
@@ -116,6 +117,7 @@ fn spawn_button(mut commands: Commands, column: Single<Entity, With<HudColumn>>)
         .spawn((
             Name::new("Location button"),
             OwnPlaceButton,
+            HudRow::Location,
             BlocksCamera,
             Node {
                 display: Display::None,

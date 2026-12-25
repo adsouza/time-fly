@@ -17,6 +17,7 @@ pub mod crash_notice;
 pub mod credits;
 pub mod crosshair;
 pub mod fps;
+mod hud_rows;
 pub mod key_strip;
 pub mod measured_speed;
 pub mod minimap;

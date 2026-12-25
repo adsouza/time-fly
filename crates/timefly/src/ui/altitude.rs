@@ -10,6 +10,7 @@ use std::time::Duration;
 pub use crate::application::position::{Altitude, FlyAltitude};
 use bevy::prelude::*;
 
+use super::hud_rows::HudRow;
 use super::{GUTTER_PX, HUD_READOUT_COLOR, TEXT_COLOR, hud_readout_node};
 
 const REFRESH: Duration = Duration::from_millis(500);
@@ -45,11 +46,7 @@ pub(super) fn spawn_altitude(mut commands: Commands) {
                 left: px(GUTTER_PX),
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::FlexStart,
-                row_gap: px(4),
-                // Into a second column where its height is limited (`super::climb_buttons`).
-                flex_wrap: FlexWrap::Wrap,
-                align_content: AlignContent::FlexStart,
-                column_gap: px(8),
+                row_gap: px(super::hud_rows::ROW_GAP_PX),
                 ..default()
             },
             Pickable::IGNORE,
@@ -57,6 +54,7 @@ pub(super) fn spawn_altitude(mut commands: Commands) {
         .with_child((
             Name::new("Altitude readout"),
             AltitudeText,
+            HudRow::Line,
             Text::default(),
             TextFont::from_font_size(14.0),
             TextColor(TEXT_COLOR),

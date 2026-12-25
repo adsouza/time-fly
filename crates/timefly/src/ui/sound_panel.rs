@@ -8,23 +8,35 @@ use bevy::asset::RenderAssetUsages;
 use bevy::input::touch::{TouchInput, TouchPhase};
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
+use bevy::window::PrimaryWindow;
 
 use super::climb_buttons::{PILL_HEIGHT_PX, REACH_PX, TouchControls, set_display};
+use super::fps::CornerReadout;
+use super::hud_rows::{HudRow, laid_rect};
 use super::key_strip::KeyStrip;
-use super::tilt_button::TiltButton;
+use super::tilt_button::{self, TiltButton};
 use super::{BlocksCamera, GUTTER_PX, HUD_READOUT_COLOR, PANEL_COLOR, TEXT_COLOR};
 use crate::audio::mix::VOLUME_STEPS;
 use crate::audio::{SoundKind, SoundLevels};
+use crate::device_tilt::is_sideways;
 use crate::scene::fonts::FontRole;
 
 const BUTTON_WIDTH_PX: f32 = 44.0;
+/// From the window's top on a phone held upright, where the place's name in the HUD's column, whose
+/// line comes second, may reach under the button.
+const UPRIGHT_TOP_PX: f32 = 8.0;
 const ICON_PX: f32 = 18.0;
 const ICON_TEXELS: u32 = 72;
 /// Between the button and what is above and below it.
-const GAP_PX: f32 = 6.0;
+pub(super) const GAP_PX: f32 = 6.0;
+/// Between the button and what is beside it.
+const BESIDE_GAP_PX: f32 = 4.0;
+/// The lowest sideways screen where the sliders fit between the button and the time slider.
+const SLIDERS_BELOW_HEIGHT_PX: f32 = 373.0;
 const FONT_PX: f32 = 13.0;
 /// A slider's width: both fit between the readouts on a phone held upright.
 const COLUMN_PX: f32 = 56.0;
+const PANEL_WIDTH_PX: f32 = 2.0 * COLUMN_PX + 4.0;
 const RAIL_PX: f32 = 100.0;
 const RAIL_WIDTH_PX: f32 = 4.0;
 const THUMB_PX: f32 = 18.0;
@@ -81,7 +93,7 @@ impl Plugin for SoundPanelPlugin {
             .add_systems(Update, close_on_a_touch_elsewhere)
             .add_systems(
                 PostUpdate,
-                (show, show_levels)
+                (show, place, show_levels)
                     .chain()
                     .before(bevy::ui::UiSystems::Prepare),
             );
@@ -309,7 +321,6 @@ type PanelNode = (With<SoundPanel>, Without<TiltButton>, Without<KeyStrip>);
 fn show(
     touch: TouchControls,
     levels: SoundLevels,
-    tilt: Query<&Node, With<TiltButton>>,
     mut open: ResMut<SoundPanelOpen>,
     mut root: Single<&mut Node, RootNode>,
     mut panel: Single<&mut Node, PanelNode>,
@@ -320,14 +331,91 @@ fn show(
     }
     set_display(&mut root, shown);
     set_display(&mut panel, open.0);
-    let below = if tilt.iter().any(|n| n.display != Display::None) {
-        PILL_HEIGHT_PX + GAP_PX
-    } else {
-        0.0
+}
+
+/// The middle and the top of the button's pill on a phone held upright, between the `column`'s
+/// first line and the `corner`'s first readout, or where they leave no room (with the phone's text
+/// set large) in the corner, below its readouts.
+fn upright_place(width: f32, column: &[Rect], corner: &[Rect]) -> Vec2 {
+    let pill_ends = UPRIGHT_TOP_PX + PILL_HEIGHT_PX;
+    let first = |rects: &[Rect]| {
+        let beside = rects
+            .iter()
+            .filter(|r| !r.is_empty() && r.min.y < pill_ends);
+        beside.copied().reduce(|a, b| a.union(b))
     };
-    let top = px(GUTTER_PX + below - REACH_PX.y);
-    if root.top != top {
-        root.top = top;
+    let room = |end: f32| end + BESIDE_GAP_PX + BUTTON_WIDTH_PX * 0.5;
+    let least = first(column).map_or(0.0, |r| room(r.max.x));
+    let most = width - first(corner).map_or(0.0, |r| room(width - r.min.x));
+    if least <= most {
+        return Vec2::new((width * 0.5).clamp(least, most), UPRIGHT_TOP_PX);
+    }
+    let below = corner.iter().map(|r| r.max.y).fold(0.0, f32::max);
+    Vec2::new(
+        width - GUTTER_PX - BUTTON_WIDTH_PX * 0.5,
+        below.max(pill_ends) + GAP_PX,
+    )
+}
+
+type Laid = (
+    &'static ComputedNode,
+    &'static UiGlobalTransform,
+    &'static InheritedVisibility,
+);
+
+fn place(
+    window: Query<&Window, With<PrimaryWindow>>,
+    tilt: Query<&Node, With<TiltButton>>,
+    column: Query<Laid, With<HudRow>>,
+    corner: Query<Laid, With<CornerReadout>>,
+    mut root: Single<&mut Node, RootNode>,
+    mut panel: Single<&mut Node, PanelNode>,
+) {
+    let Ok(window) = window.single() else {
+        return;
+    };
+    let width = window.width();
+    let sideways = is_sideways(window);
+    let tilt = tilt.iter().find(|n| n.display != Display::None);
+    let seen = |(laid, at, seen): (&ComputedNode, &UiGlobalTransform, &InheritedVisibility)| {
+        seen.get().then(|| laid_rect(laid, at))
+    };
+    let pill = match tilt.map(|n| n.left) {
+        // Under the middle of the tilt button, wherever that is.
+        Some(Val::Px(left)) => Vec2::new(
+            left + REACH_PX.x + tilt_button::WIDTH_PX * 0.5,
+            GUTTER_PX + PILL_HEIGHT_PX + GAP_PX,
+        ),
+        _ if sideways => Vec2::new(width * 0.5, GUTTER_PX),
+        _ => {
+            let column: Vec<_> = column.iter().filter_map(seen).collect();
+            let corner: Vec<_> = corner.iter().filter_map(seen).collect();
+            upright_place(width, &column, &corner)
+        }
+    };
+    // The button is in the middle of the root.
+    let off = 2.0 * pill.x - width;
+    let (left, right) = (off.max(0.0), (-off).max(0.0));
+    let top = pill.y - REACH_PX.y;
+    if (root.top, root.left, root.right) != (px(top), px(left), px(right)) {
+        (root.top, root.left, root.right) = (px(top), px(left), px(right));
+    }
+    // On a low screen the sliders go beside the buttons.
+    let aside = if sideways && window.height() < SLIDERS_BELOW_HEIGHT_PX {
+        let buttons = if tilt.is_some() {
+            tilt_button::WIDTH_PX
+        } else {
+            BUTTON_WIDTH_PX
+        };
+        let beside = pill.x + buttons * 0.5 + GAP_PX - left;
+        (PositionType::Absolute, px(beside), px(GUTTER_PX - top))
+    } else {
+        let half = PANEL_WIDTH_PX * 0.5 + BESIDE_GAP_PX;
+        let middle = pill.x.clamp(half, (width - half).max(half));
+        (PositionType::Relative, px(middle - pill.x), auto())
+    };
+    if (panel.position_type, panel.left, panel.top) != aside {
+        (panel.position_type, panel.left, panel.top) = aside;
     }
 }
 

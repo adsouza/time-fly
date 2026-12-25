@@ -15,7 +15,7 @@ use super::altitude::HudColumn;
 use super::key_strip::{InputKind, KeyStrip, LastInput};
 use super::position::spawn_position;
 use super::throttle::{Direction, ThrottleKind, ThrottleRow, chevron};
-use super::{BlocksCamera, GUTTER_PX, HUD_READOUT_COLOR, TEXT_COLOR};
+use super::{BlocksCamera, HUD_READOUT_COLOR, TEXT_COLOR};
 use crate::application::dive::DiveState;
 use crate::flight_input::{AutoClimb, Way};
 use crate::scene::fonts::FontRole;
@@ -29,8 +29,6 @@ pub(super) const PILL_HEIGHT_PX: f32 = 28.0;
 /// column's lines, which take none.
 pub(super) const REACH_PX: Vec2 = Vec2::new(8.0, 8.0);
 const CHEVRON_PX: f32 = 7.0;
-/// The least there is between the column and the strip.
-const GAP_PX: f32 = 4.0;
 /// The square that says stop.
 const STOP_PX: f32 = 9.0;
 const FONT_PX: f32 = 13.0;
@@ -106,7 +104,11 @@ impl Plugin for ClimbButtonsPlugin {
             )
             .add_systems(
                 PostUpdate,
-                (show_buttons, fade_buttons, keep_off_the_strip)
+                (
+                    show_buttons,
+                    fade_buttons,
+                    super::hud_rows::keep_off_the_strip,
+                )
                     .before(bevy::ui::UiSystems::Prepare),
             );
     }
@@ -313,30 +315,6 @@ fn show_buttons(
         let word = word(way, climb.runs(way), dive.as_deref());
         if text.0 != word {
             text.0 = word.to_string();
-        }
-    }
-}
-
-type ColumnNode = (With<HudColumn>, Without<ClimbButton>, Without<KeyStrip>);
-
-/// With the buttons in it, the column is too tall for a phone held sideways: whatever of it would
-/// reach the strip (the compass, first) goes beside it instead.
-fn keep_off_the_strip(
-    buttons: Query<&Node, With<ClimbButton>>,
-    strip: Query<(&Node, &ComputedNode, &UiGlobalTransform), With<KeyStrip>>,
-    mut column: Query<&mut Node, ColumnNode>,
-) {
-    let shown = buttons.iter().any(|n| n.display != Display::None);
-    // The strip as last laid out.
-    let top_px = strip
-        .iter()
-        .filter(|(node, laid, _)| shown && node.display != Display::None && laid.size.y > 0.0)
-        .map(|(_, laid, at)| (at.translation.y - laid.size.y * 0.5) * laid.inverse_scale_factor)
-        .next();
-    let max_height = top_px.map_or(auto(), |top| px((top - GUTTER_PX - GAP_PX).max(0.0)));
-    for mut node in &mut column {
-        if node.max_height != max_height {
-            node.max_height = max_height;
         }
     }
 }
