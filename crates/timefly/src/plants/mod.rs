@@ -2,6 +2,7 @@
 //! and drawn through instanced scatter pools ([`crate::scatter::ScatterPool`]) with their own
 //! material.
 //!
+//! - [`crowds`]: on WebGL, all the plants of a mesh drawn at once instead of an entity each.
 //! - [`material`]: the plants' material and shader (`plants.wesl`): their vertex layout and part
 //!   codes, the instance tag (biome, era and seed), painterly sway, foliage that dithers out near
 //!   the camera, Bevy's dithered LOD crossfade, palette tinting and base darkening.
@@ -22,6 +23,7 @@ mod beach;
 mod canopy;
 mod coconuts;
 mod crops;
+pub mod crowds;
 mod flytraps;
 mod fruit;
 mod mangroves;
@@ -60,6 +62,8 @@ impl Plugin for PlantPlugin {
         sandcastles::install(app);
         park::install(app);
         tiles::add_plant_tile_systems(app);
+        crowds::add_crowd_systems(app);
+        app.add_plugins(crowds::CrowdDrawPlugin);
         obstacles::add_obstacle_systems(app);
         app.add_systems(
             PostUpdate,
@@ -78,5 +82,6 @@ pub fn add_headless_plant_systems(app: &mut App) {
     crate::scatter::add_scatter_systems(app);
     material::add_plant_material_systems(app);
     tiles::add_plant_tile_systems(app);
+    crowds::add_crowd_systems(app);
     obstacles::add_obstacle_systems(app);
 }

@@ -132,7 +132,7 @@ pub(in crate::plants) fn place_camera(app: &mut App, x: f64, z: f64, agl_m: f64,
 /// while the placement tasks (wall-time jobs on the shared pool, which other tests load) have
 /// had under [`SETTLE_WALL_S`] (Task 11: one more system per frame tipped four of these over
 /// a bare frame count under the parallel test run).
-fn settle(app: &mut App, frames: usize) -> usize {
+pub(in crate::plants) fn settle(app: &mut App, frames: usize) -> usize {
     let start = std::time::Instant::now();
     let mut frame = 0;
     loop {
@@ -373,6 +373,7 @@ fn a_fast_low_fly_meets_no_missing_or_late_trees() {
         tier: PlantTier::Web,
         mode,
         caps: PlantTier::Web.caps(),
+        crowds: false,
     });
     app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_micros(
         16_667,
@@ -913,6 +914,7 @@ fn longest_place_unit_ms(grid: &Arc<RegionGrid>, camera: DVec3, slowdown: u32) -
         tier: PlantTier::Web,
         mode,
         caps: PlantTier::Web.caps(),
+        crowds: false,
     });
     app.update();
     let field = PlantField::new(grid, LodSettings::region());
@@ -1016,6 +1018,7 @@ fn time_box_holds(slowdown: u32) {
         tier: PlantTier::Web,
         mode,
         caps: PlantTier::Web.caps(),
+        crowds: false,
     });
     app.world_mut().resource_mut::<PlantTiles>().slowdown = slowdown;
     enter(&mut app, &grid);

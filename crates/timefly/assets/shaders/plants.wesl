@@ -51,7 +51,10 @@
 // camera over a band scaled to its size (`card_near_band`), so a camera in a crown sees through
 // the cards round it rather than filling the screen with them.
 
+@if(!PLANT_CROWD)
 import bevy_pbr::render::mesh_functions::{get_world_from_local, get_tag, mesh_normal_local_to_world};
+@if(PLANT_CROWD && !PREPASS_PIPELINE)
+import bevy_pbr::render::mesh_types::MESH_FLAGS_SHADOW_RECEIVER_BIT;
 @if(VISIBILITY_RANGE_DITHER)
 import bevy_pbr::render::mesh_functions::get_visibility_range_dither_level;
 import bevy_pbr::render::mesh_view_bindings::view;
@@ -189,6 +192,14 @@ struct Vertex {
     @location(1) normal: vec3<f32>,
     @location(2) uv: vec2<f32>,
     @location(5) color: vec4<f32>,
+    // `CrowdInstance` in plants/crowds.rs, one for each plant: where it stands (render space) and
+    // its height (m), its turn about +y (radians), its tag.
+    @if(PLANT_CROWD)
+    @location(6) place: vec4<f32>,
+    @if(PLANT_CROWD)
+    @location(7) yaw: f32,
+    @if(PLANT_CROWD)
+    @location(8) tag: u32,
 }
 
 struct PlantVertexOutput {
@@ -215,6 +226,65 @@ struct PlantVertexOutput {
     @location(10) local: vec4<f32>,
     // Bark: its stem's circumference (mesh units: the colour's alpha).
     @location(11) round: f32,
+    @if(PLANT_CROWD)
+    @location(12) @interpolate(flat) tag: u32,
+}
+
+// Where a plant stands, its tag and its normals: its own mesh instance's, or, in a crowd (one mesh
+// instance for them all), the vertex buffer's.
+@if(!PLANT_CROWD) {
+fn vertex_transform(in: Vertex) -> mat4x4<f32> {
+    return get_world_from_local(in.instance_index);
+}
+
+fn vertex_tag(in: Vertex) -> u32 {
+    return get_tag(in.instance_index);
+}
+
+fn vertex_normal(in: Vertex) -> vec3<f32> {
+    return mesh_normal_local_to_world(in.normal, in.instance_index);
+}
+
+fn fragment_tag(in: PlantVertexOutput) -> u32 {
+    return get_tag(in.instance_index);
+}
+
+fn fragment_normal(in: PlantVertexOutput, normal: vec3<f32>) -> vec3<f32> {
+    return mesh_normal_local_to_world(normal, in.instance_index);
+}
+}
+@if(PLANT_CROWD) {
+fn vertex_transform(in: Vertex) -> mat4x4<f32> {
+    let c = cos(in.yaw) * in.place.w;
+    let s = sin(in.yaw) * in.place.w;
+    return mat4x4<f32>(
+        vec4<f32>(c, 0.0, -s, 0.0),
+        vec4<f32>(0.0, in.place.w, 0.0, 0.0),
+        vec4<f32>(s, 0.0, c, 0.0),
+        vec4<f32>(in.place.xyz, 1.0),
+    );
+}
+
+fn vertex_tag(in: Vertex) -> u32 {
+    return in.tag;
+}
+
+fn vertex_normal(in: Vertex) -> vec3<f32> {
+    let c = cos(in.yaw);
+    let s = sin(in.yaw);
+    let n = in.normal;
+    return vec3<f32>(c * n.x + s * n.z, n.y, c * n.z - s * n.x);
+}
+
+fn fragment_tag(in: PlantVertexOutput) -> u32 {
+    return in.tag;
+}
+
+// Without the plant's turn: only the bark's frame where its derivatives vanish asks for it.
+@if(!PREPASS_PIPELINE)
+fn fragment_normal(in: PlantVertexOutput, normal: vec3<f32>) -> vec3<f32> {
+    return normal;
+}
 }
 
 // A camera with a depth prepass uses the coverage already stored in depth.
@@ -302,8 +372,8 @@ fn clip_from_eye(
 
 @vertex
 fn vertex(in: Vertex) -> PlantVertexOutput {
-    let world_from_local = get_world_from_local(in.instance_index);
-    let tag = get_tag(in.instance_index);
+    let world_from_local = vertex_transform(in);
+    let tag = vertex_tag(in);
     let seed = tag & 0xFFFFFFu;
     let bend = sway_offset(globals.time, seed, in.color.g, look.sway.x);
     let local = in.position + vec3<f32>(bend.x, 0.0, bend.y);
@@ -312,12 +382,18 @@ fn vertex(in: Vertex) -> PlantVertexOutput {
     var out: PlantVertexOutput;
     out.position = clip_from_eye(from_eye, view.view_from_world, view.clip_from_view);
     out.world_position = vec4<f32>(world, 1.0);
-    out.world_normal = mesh_normal_local_to_world(in.normal, in.instance_index);
+    out.world_normal = vertex_normal(in);
     out.uv = in.uv;
     out.height = in.position.y;
     let plant_height = length(world_from_local[1].xyz);
     out.local = vec4<f32>(in.position * plant_height, plant_height);
+    @if(!PLANT_CROWD)
     out.instance_index = in.instance_index;
+    // Not the plant's number: Bevy's material code reads the mesh's flags there.
+    @if(PLANT_CROWD)
+    out.instance_index = 0u;
+    @if(PLANT_CROWD)
+    out.tag = tag;
     out.part = u32(round(in.color.r * 255.0));
     out.card = in.color.b;
     out.round = in.color.a;
@@ -436,7 +512,7 @@ fn card_near_band(fade: vec4<f32>, card: f32, height: f32) -> vec4<f32> {
 
 // Both a depth prepass and a camera drawing plants in one pass need this exact coverage.
 fn coverage_mask(in: PlantVertexOutput) -> u32 {
-    let seed = get_tag(in.instance_index) & 0xFFFFFFu;
+    let seed = fragment_tag(in) & 0xFFFFFFu;
     return plant_samples(
         in.part, in.card, in.uv, seed, in.fade, in.world_position.xyz,
         view.world_position, in.position.xy, card_near_band(look.fade, in.card, in.local.w),
@@ -519,7 +595,7 @@ fn plant_detail(
         return out;
     }
     if in.part == PART_MOSS {
-        let seed = get_tag(in.instance_index) & 0xFFFFFFu;
+        let seed = fragment_tag(in) & 0xFFFFFFu;
         let shift = vec2<f32>(f32(seed & 1023u), f32((seed >> 10u) & 1023u)) / 1024.0;
         return natural_planar(
             natural_textures, natural_sampler, NATURAL_MOSS, in.local.xz / MOSS_TILE_M + shift,
@@ -538,10 +614,8 @@ fn plant_detail(
     // The mesh's own frame round its up axis where the derivatives give none.
     let angle = atan2(in.local.z, in.local.x);
     let fallback = mat2x3<f32>(
-        normalize(mesh_normal_local_to_world(
-            vec3<f32>(-sin(angle), 0.0, cos(angle)), in.instance_index,
-        )),
-        normalize(mesh_normal_local_to_world(vec3<f32>(0.0, 1.0, 0.0), in.instance_index)),
+        normalize(fragment_normal(in, vec3<f32>(-sin(angle), 0.0, cos(angle)))),
+        normalize(fragment_normal(in, vec3<f32>(0.0, 1.0, 0.0))),
     );
     let frame = uv_frame(d, n, fallback);
     out.factor = t[0].rgb * NATURAL_DETAIL_SCALE;
@@ -564,7 +638,7 @@ fn fragment(in: PlantVertexOutput, @builtin(front_facing) is_front: bool) -> Pla
     // keeps only the samples the prepass drew.
     @if(VISIBILITY_RANGE_DITHER && !PLANT_PREPASSED)
     visibility_range_dither(in.position, in.visibility_range_dither);
-    let tag = get_tag(in.instance_index);
+    let tag = fragment_tag(in);
     let biome = min(tag >> 27u, 11u);
     let era = min((tag >> 24u) & 7u, 5u);
     let seed = tag & 0xFFFFFFu;
@@ -624,6 +698,9 @@ fn fragment(in: PlantVertexOutput, @builtin(front_facing) is_front: bool) -> Pla
     mesh.visibility_range_dither = in.visibility_range_dither;
 
     var pbr_input = pbr_input_from_standard_material(mesh, is_front);
+    // Those flags may be another mesh's; plants take shadows.
+    @if(PLANT_CROWD)
+    pbr_input.flags |= MESH_FLAGS_SHADOW_RECEIVER_BIT;
     pbr_input.material.base_color = vec4<f32>(albedo, 1.0) * pbr_input.material.base_color;
     if roughness >= 0.0 {
         pbr_input.material.perceptual_roughness = roughness;

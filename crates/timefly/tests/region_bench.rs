@@ -1000,6 +1000,7 @@ fn plant_tiles_after_a_hops_fast_drop() {
             budget: web_plant_budget(),
         },
         caps: PlantTier::Web.caps(),
+        crowds: false,
     };
     for (label, plant_settings) in [
         ("native", natively),
