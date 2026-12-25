@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { installUnwaitedPipelines } from "../../crates/timefly/src/web_startup.js";
+import { installUnwaitedPipelines, showGlobe } from "../../crates/timefly/src/web_startup.js";
 
 const COPY_SRC = 0x1;
 const COPY_DST = 0x2;
@@ -109,8 +109,11 @@ test("a frame waits for the pipelines of the one before", async () => {
         safari.draw(3);
         assert.deepEqual(drawn, []);
         await safari.answer();
+        // A frame between, for the canvas to go out.
         safari.draw(4);
-        assert.deepEqual(drawn, [4]);
+        assert.deepEqual(drawn, []);
+        safari.draw(5);
+        assert.deepEqual(drawn, [5]);
     }
 
     // One that is called off meanwhile isn't drawn, by the number it was given.
@@ -125,8 +128,9 @@ test("a frame waits for the pipelines of the one before", async () => {
     const moved = ask();
     safari.draw(7);
     await safari.answer();
-    safari.cancelAnimationFrame(moved);
     safari.draw(8);
+    safari.cancelAnimationFrame(moved);
+    safari.draw(9);
     assert.deepEqual(drawn, []);
 });
 
@@ -150,6 +154,11 @@ test("the game draws beside the canvas, which shows finished frames only", async
         safari.draw(0);
     };
     const { shown, notices } = safari;
+    const goOn = async () => {
+        await safari.answer();
+        safari.draw(0);
+        safari.draw(0);
+    };
 
     // Behind the loading screen nothing is shown.
     safari.timeFlyStartup = {};
@@ -161,10 +170,24 @@ test("the game draws beside the canvas, which shows finished frames only", async
         usage: RENDER_ATTACHMENT | COPY_SRC,
     });
     draw();
-    await safari.answer();
-    safari.draw(0);
+    await goOn();
     assert.deepEqual(shown, []);
-    delete safari.timeFlyStartup;
+
+    // It stays until the first picture is out.
+    let stopped = 0;
+    safari.timeFlyStartup.stop = () => {
+        stopped += 1;
+        delete safari.timeFlyStartup;
+    };
+    draw(() => {
+        showGlobe(safari);
+        device.createRenderPipeline({});
+    });
+    draw();
+    assert.equal(stopped, 0);
+    await goOn();
+    assert.equal(stopped, 1);
+    shown.length = 0;
 
     draw();
     const beside = drawn;
@@ -187,6 +210,8 @@ test("the game draws beside the canvas, which shows finished frames only", async
     assert.equal(notices.size, 0);
     assert.equal(shown.length, 1);
     safari.draw(0);
+    assert.equal(shown.length, 1);
+    safari.draw(0);
     assert.equal(shown.length, 2);
     // A short one is not.
     draw(() => device.createRenderPipeline({}));
@@ -194,6 +219,7 @@ test("the game draws beside the canvas, which shows finished frames only", async
     await safari.answer();
     t.mock.timers.tick(1000);
     assert.equal(notices.size, 0);
+    safari.draw(0);
     safari.draw(0);
 
     // A frame for a canvas that has changed since isn't shown, and the next has its new size.

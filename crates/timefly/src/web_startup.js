@@ -252,8 +252,9 @@ export function installUnwaitedBuffers(scope = globalThis) {
 // its graphics process has caught up, and that prepares the pipelines a frame asked for one after
 // another, some 40 seconds of them on a first visit. So the game draws beside the canvas, and a
 // frame that asked for pipelines is shown, and the next one drawn, when they are ready. The page
-// and its sound go on meanwhile. Behind the loading screen nothing is shown at all.
+// and its sound go on meanwhile. The loading screen stays until the game's first picture is shown.
 let unwaitedPipelinesInstalled = false;
+let startupOver = false;
 
 export function installUnwaitedPipelines(scope = globalThis) {
     const device = scope.GPUDevice?.prototype;
@@ -274,6 +275,9 @@ export function installUnwaitedPipelines(scope = globalThis) {
     const { requestAnimationFrame: request, cancelAnimationFrame: cancel } = scope;
     const current = new Map(); // The browser's newest number of a frame, by the one it was given.
     scope.requestAnimationFrame = callback => {
+        const next = () => {
+            if (current.has(id)) current.set(id, request.call(scope, frame));
+        };
         const frame = time => {
             const queue = preparing;
             preparing = undefined;
@@ -287,7 +291,8 @@ export function installUnwaitedPipelines(scope = globalThis) {
             const again = () => {
                 endNotice();
                 show();
-                if (current.has(id)) current.set(id, request.call(scope, frame));
+                // The canvas has to be out before the next frame asks for more.
+                if (current.has(id)) current.set(id, request.call(scope, next));
             };
             queue.onSubmittedWorkDone().then(again, again);
         };
@@ -333,7 +338,7 @@ function drawBesideCanvas(scope, canvas) {
         return beside;
     };
     return () => {
-        if (!drawn || scope.timeFlyStartup) return;
+        if (!drawn || (scope.timeFlyStartup && !startupOver)) return;
         const { context, device } = drawn;
         drawn = undefined;
         const texture = getCurrentTexture.call(context);
@@ -342,6 +347,8 @@ function drawBesideCanvas(scope, canvas) {
         const encoder = device.createCommandEncoder();
         encoder.copyTextureToTexture({ texture: beside }, { texture }, [beside.width, beside.height]);
         device.queue.submit([encoder.finish()]);
+        if (startupOver) scope.timeFlyStartup?.stop();
+        startupOver = false;
     };
 }
 
@@ -414,8 +421,15 @@ export function updateGlobeStartup(message, loaded, total) {
     globalThis.timeFlyStartup?.globeStatus?.(message, loaded, total);
 }
 
+// Ends the loading screen at once, for a message that the page shows.
 export function stopStartup() {
     globalThis.timeFlyStartup?.stop();
+}
+
+// Ends it for the globe: when its picture is out, where that comes later.
+export function showGlobe(scope = globalThis) {
+    if (unwaitedPipelinesInstalled) startupOver = true;
+    else scope.timeFlyStartup?.stop();
 }
 
 // Fades out the loading screen's music (packaging/web/loading-music.js), if it is playing.
