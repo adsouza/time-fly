@@ -8,6 +8,8 @@
   {"name": "El Tajin", "country": "Mexico", "from": [20.4481, 97.3782], "to": [20.4481, -97.3782], "why": "Longitude lost its minus sign (the point fell in Myanmar)."},
   {"name": "Fez", "country": "Morocco", "from": [34.03333, -5.01], "to": [34.0646, -4.9735], "why": "In the French Ville Nouvelle, 5 km south-west; Fes el-Bali, the walled medina, centres on the Qarawiyyin."},
   {"name": "Hamilton", "country": "Canada", "from": [43.25, 79.866], "to": [43.2557, -79.8711], "why": "Longitude lost its minus sign (the point fell in Kazakhstan)."},
+  {"name": "Hue", "country": "Vietnam", "from": [16.46667, 107.6], "to": [16.4697, 107.5775], "why": "Across the Perfume River in the French quarter; the walled citadel stands on the north bank, 2.4 km west, round the Imperial City."},
+  {"name": "Kaifeng", "country": "China", "from": [34.7986, 114.30742], "to": [34.7955, 114.3458], "why": "In the fields 3.5 km west; the walled city centres on the Drum Tower."},
   {"name": "Jilin", "country": "China", "from": [43.89654, 125.32599], "to": [43.8378, 126.5494], "why": "The point is Changchun's (the province's capital); Jilin city stands 98 km east on the Songhua."},
   {"name": "Lagos", "country": "Nigeria", "from": [6.52438, 3.37921], "to": [6.4541, 3.3947], "why": "Mainland Yaba; the town of 1900 (38,000) was Lagos Island."},
   {"name": "London", "country": "United Kingdom", "from": [51.51121, -0.11983], "to": [51.5133, -0.089], "why": "At Charing Cross, by Westminster; the walled City of London, where the city grew from Roman Londinium, centres on Bank, 2 km east."},

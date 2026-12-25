@@ -4,11 +4,14 @@
 //!
 //! - **Atlas maps.** At the 1929 stop, surveyed cities use their historical extent and
 //!   block statistics ([`crate::settlement::atlas`]). Local surveys keep priority on shared ground.
+//!   At the 1950 stop Nanjing takes the extent a plan of 1955 shades (`traced_extents.json`).
 //! - **Area from people.** A city covers its people ([`crate::settlement::recorded`]) at its style's density
 //!   ([`density_per_ha`]): about 200 people a hectare in a medieval European town, 150 in a
 //!   Chinese walled capital with its gardens and open ground, 250 in an Islamic town, 120 in an
 //!   industrial city. Tuned on the known walled areas: Beijing's Ming walls held about 62 km² and a
 //!   million people, Rome's Aurelian walls and Constantinople's Theodosian walls about 14 km² each.
+//!   A Chinese or Korean city in a traced wall packs closer once its people no longer fit
+//!   ([`packed_per_ha`]): it filled the wall before it spread over the fields outside.
 //! - **Shape from the ground.** The footprint is a grid of [`CELL_M`] cells in the city's own
 //!   tangent frame (east and north at its recorded point), so every region lays the same cells.
 //!   It grows from the centre outward, cheapest first ([`grow`]): over dry ground it costs the
@@ -115,6 +118,22 @@ pub fn density_per_ha(style: Style) -> f64 {
         | Style::Kampong
         | Style::Machi => 100.0,
     }
+}
+
+/// How much ground a walled Chinese or Korean city takes for each hectare inside its wall, once
+/// it is full: its suburbs were a street or two outside the gates. Nanjing's took a tenth more
+/// (US Army plan of 1955, `traced_extents.json`).
+const WALLED_REACH: f64 = 1.15;
+/// People a hectare past which such a city spreads beyond its suburbs all the same.
+const PACKED_PER_HA: f64 = 450.0;
+
+/// People a hectare in a walled city of `people` whose wall encloses `enclosed` hectares: at
+/// least `usual`, and as many more as it takes to fit the wall and its suburbs
+/// ([`WALLED_REACH`]), up to [`PACKED_PER_HA`].
+fn packed_per_ha(people: f64, enclosed: f64, usual: f64) -> f64 {
+    (people / (enclosed * WALLED_REACH))
+        .min(PACKED_PER_HA)
+        .max(usual)
 }
 
 /// One city's footprint in a region.
@@ -227,7 +246,7 @@ impl CityFootprint {
     }
 }
 
-pub(super) fn cell_centre(cell_m: f64, half: u32, i: u32, j: u32) -> (f64, f64) {
+pub(in crate::settlement) fn cell_centre(cell_m: f64, half: u32, i: u32, j: u32) -> (f64, f64) {
     (
         (f64::from(i) - f64::from(half) + 0.5) * cell_m,
         (f64::from(j) - f64::from(half) + 0.5) * cell_m,
@@ -699,7 +718,7 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
         let mut result = in_turn(Vec::new(), mapped.into_iter().map(|(_, _, fp)| fp));
         // Dated local surveys take priority. Replace the matching grown city
         // and clip neighbouring towns against the mapped metro as well.
-        for survey in atlas {
+        for survey in &atlas {
             let city = &survey.city;
             let Some(mut fp) = mapped_footprint(grid, city, reach, None) else {
                 continue;
@@ -1052,14 +1071,12 @@ pub fn footprint_of(
         .as_ref()
         .and_then(|o| o.style)
         .unwrap_or_else(|| style_at(city.centre, age, Tier::Town));
-    let people_per_ha = city
-        .occupation
-        .as_ref()
-        .and_then(|o| o.people_per_ha)
-        .unwrap_or_else(|| density_per_ha(style));
+    let recorded_per_ha = city.occupation.as_ref().and_then(|o| o.people_per_ha);
+    let mut people_per_ha = recorded_per_ha.unwrap_or_else(|| density_per_ha(style));
     let hectares = people / people_per_ha;
     let cell_m = cell_m_for(hectares);
-    let wanted = (hectares * 1e4 / (cell_m * cell_m)).ceil().max(1.0) as usize;
+    let cells_for = |hectares: f64| (hectares * 1e4 / (cell_m * cell_m)).ceil().max(1.0) as usize;
+    let mut wanted = cells_for(hectares);
     let radius_m = (wanted as f64 / std::f64::consts::PI).sqrt() * cell_m;
     // A traced wall standing round the city: the grid takes it all in, and the city fills
     // what it encloses before it spills past it.
@@ -1089,33 +1106,39 @@ pub fn footprint_of(
         city: frame,
         half_extent_m,
     };
-    let inside = (!walls.is_empty())
-        .then_some(&walls)
-        .and_then(|walls| {
-            // The drawn water by cell, where a walled shore needs no wall.
-            let side = half * 2;
-            let water: Vec<bool> = (0..side * side)
+    let inside = (!walls.is_empty()).then_some(&walls).and_then(|walls| {
+        // The drawn water by cell, where a walled shore needs no wall.
+        let side = half * 2;
+        let water: Vec<bool> = (0..side * side)
+            .map(|k| {
+                let (x, z) = cell_centre(cell_m, half, k % side, k / side);
+                probe
+                    .local(frame.local_to_dir(x, z))
+                    .is_some_and(|(rx, rz)| probe.wet_at(rx, rz))
+            })
+            .collect();
+        super::walls::traced_interior(walls, &frame, cell_m, half, reach_m, &water)
+    });
+    if let Some(inside) = &inside
+        && style == Style::Wards
+        && recorded_per_ha.is_none()
+    {
+        let enclosed = inside.iter().filter(|&&v| v).count() as f64 * cell_m * cell_m / 1e4;
+        people_per_ha = packed_per_ha(people, enclosed, people_per_ha);
+        wanted = cells_for(people / people_per_ha);
+    }
+    let inside = inside.or_else(|| {
+        let core = historical_core(&city.name, age.date())?;
+        let side = half * 2;
+        Some(
+            (0..side * side)
                 .map(|k| {
                     let (x, z) = cell_centre(cell_m, half, k % side, k / side);
-                    probe
-                        .local(frame.local_to_dir(x, z))
-                        .is_some_and(|(rx, rz)| probe.wet_at(rx, rz))
+                    core.contains(render_to_geo(frame.local_to_dir(x, z)))
                 })
-                .collect();
-            super::walls::traced_interior(walls, &frame, cell_m, half, reach_m, &water)
-        })
-        .or_else(|| {
-            let core = historical_core(&city.name, age.date())?;
-            let side = half * 2;
-            Some(
-                (0..side * side)
-                    .map(|k| {
-                        let (x, z) = cell_centre(cell_m, half, k % side, k / side);
-                        core.contains(render_to_geo(frame.local_to_dir(x, z)))
-                    })
-                    .collect(),
-            )
-        });
+                .collect(),
+        )
+    });
     let ground = |x: f64, z: f64| probe.ground(x, z);
     let mut cells = if style == Style::Wards && inside.is_none() && secondary.is_none() {
         rectangle(cell_m, half, wanted, ground)

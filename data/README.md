@@ -98,6 +98,7 @@ bundle check without `--remote-osm`.
 | Recorded cities and their populations (city fabric) | Chandler (1987) and Modelski (2003) as digitised by Reba, Reitsma & Seto 2016; see [Recorded cities](#recorded-cities-reba-reitsma-and-seto-2016) | Openly shared with citation (SEDAC, doi:10.7927/H4ZG6QBX); cite Reba, Reitsma & Seto 2016 (Sci Data 3:160034) | `timefly-bake cities` (`timefly_bake.cities`), compiled in |
 | City walls (traced) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; dates in [`culture/cities/walls.json`](culture/cities/walls.json); see [City walls](#city-walls) | ODbL 1.0, separate database (`culture/cities/walls.tfl`) | [City wall bake](../tools/bakers/bake_city_walls.py) |
 | Historical city outlines and blocks (1929) | [Atlas of Urban Expansion](https://atlasofurbanexpansion.org/historical-data), 2016. See [sources and limitations](#atlas-of-urban-expansion-1929) | Redistribution terms for derived data unconfirmed | [Atlas bake](../tools/bakers/bake_atlas_cities.py) |
+| Nanjing's extent about 1950 | US Army Map Service plan of 1955 and map of 1945 (revised from a British War Office map of 1927), scans courtesy of the [University of Texas Libraries](https://maps.lib.utexas.edu/maps/); see [Nanjing in 1950](#nanjing-in-1950) | Public domain (1955 plan); see the section for the 1945 map | Traced by hand |
 | Modern city outlines (city fabric, 1974, 1991 and Present) | European Commission, Joint Research Centre: [GHS-BUILT-S R2023A](https://human-settlement.emergency.copernicus.eu/ghs_buS2023.php) (Pesaresi & Politis 2023), epochs 1975, 1990 and 2020, WGS84 at 3 arcseconds; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [GHSL bake](../tools/bakers/bake_ghsl_cities.py) |
 | Modern city people (city fabric density, 1974, 1991 and Present) | European Commission, Joint Research Centre: [GHS-POP R2023A](https://human-settlement.emergency.copernicus.eu/ghs_pop2023.php) (Schiavina et al. 2023), epochs 1975, 1990 and 2025, WGS84 at 3 arcseconds; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [People bake](../tools/bakers/bake_ghsl_people.py) |
 | Modern metro anchors (city fabric, 1991 and Present) | European Commission, Joint Research Centre: [GHS-UCDB R2024A](https://human-settlement.emergency.copernicus.eu/ghs_ucdb_2024.php) (Mari Rivero et al. 2024), urban centres of 500,000 people or more in 2025; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [Anchor script](../tools/bakers/bake_modern_anchors.py) |
@@ -1492,8 +1493,8 @@ joins rows of different tables that name the same city within 15 km (or lie with
 Chandler's figure where two tables give the same year, and writes one city per line with its
 populations as `[year, people]` pairs (astronomical years: 1 BCE is 0; 0 people where the city
 stood empty). Before joining, it moves the rows `data/culture/cities/points.json` lists: hand-written
-moves of 20 points that lie far from their city (a lost minus sign, as Richmond's and Hamilton's;
-a namesake, as Dayton, Kentucky for Dayton, Ohio; Córdoba 21 km out in the Sierra Morena), each
+moves of points that lie far from their city (a lost minus sign, as Richmond's and Hamilton's;
+a namesake, as Dayton, Kentucky for Dayton, Ohio; Córdoba 21 km out in the Sierra Morena; Kaifeng and Huế outside their own walls), each
 matched by name, country and point and refused if it matches nothing; Chandler's Sverdlovs'k joins
 its own Yekaterinburg row. The 1900 “Beruit” observation joins the Beirut population series before the two modern footprints are baked. They were found by checking every city of 20,000 or more against
 Natural Earth 5.1.2's populated places and countries.
@@ -1683,6 +1684,21 @@ table knows. Baltimore magazine's history of the city's rowhomes gives the order
 neighbourhoods were built. Densities and radii are again approximations. On these streets the
 sidewalk runs on to the houses' walls, as it does there, unless the houses stand back behind yards.
 
+## Nanjing in 1950
+
+[traced_extents.json](culture/cities/traced_extents.json) holds the ground Nanjing covered about
+1950, traced by hand as `[latitude, longitude]` rings from the US Army Map Service's plan
+["Nan-ching (Nanking) China and Vicinity"](https://maps.lib.utexas.edu/maps/ams/china/txu-oclc-10552568-ni50-16-back.jpg)
+(1:50,000, 1955, on the back of sheet NI 50-16), whose shading marks the built-up area. The plan
+was fitted to the course of the surviving city wall, to within about 80 m. Only the river port of
+Xiaguan, which the plan leaves unshaded, comes from the
+[1:25,000 map of 1945](https://maps.lib.utexas.edu/maps/ams/china_city_plans/txu-oclc-6566120.jpg).
+The plan is a work of the US government, in the public domain. The 1945 map is a US Army revision
+of one the British War Office compiled in 1927; the library describes most of its scans as public
+domain. The scans are courtesy of the University of Texas Libraries, The University of Texas at
+Austin. The game spreads the city's recorded population over these rings (about 1,600 hectares)
+from 1946 to 1960.
+
 ## City walls
 
 The [city wall database](culture/cities/walls.tfl) is distributed under
@@ -1699,7 +1715,8 @@ lines, drops spurs under 45 m (again as cutting one leaves another), pulls links
 between two junctions (the knots where bastions meet) to a point, cuts out an entry's `exclude`
 boxes (Seoul's palaces and shrine), drops pieces under 50 m, and simplifies to 3 m, writing TFL1
 line sections of the city era. In the game a traced wall opens where a region's river crosses it,
-as the walls made by rule do. Run from the repository root:
+as the walls made by rule do. An entry's `joins` names the city's own wall where it walls in a further
+quarter beside it (Beijing's outer city), so that the city fills both. Run from the repository root:
 
 ```sh
 uv run --script tools/bakers/bake_city_walls.py data/culture/cities/walls.json data/culture/cities/walls.tfl

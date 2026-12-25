@@ -1312,3 +1312,111 @@ fn a_rings_centroid_is_its_areas() {
     let line = [at, at + DVec2::X * 10.0, at];
     assert!(centroid(&line).distance(at + DVec2::X * 10.0 / 3.0) < 1e-6);
 }
+
+/// A recorded city's own row standing in `year` with its people then.
+fn standing_city(name: &str, year: i32) -> (&'static RecordedCity, f64) {
+    let y = YearCe(f64::from(year));
+    crate::settlement::recorded::shipped_cities()
+        .iter()
+        .find(|c| c.name == name && c.years.contains(&y))
+        .and_then(|c| Some((c, c.people_in(y)?)))
+        .unwrap_or_else(|| panic!("no {name} in {year}"))
+}
+
+/// The hectares `fp` builds, and how many of them lie within `city`'s traced walls.
+fn built_and_walled(fp: &CityFootprint, city: &RecordedCity, year: i32) -> (f64, f64) {
+    let walls = traced_circuit_for(city, YearCe(f64::from(year)));
+    let reach = walls
+        .iter()
+        .map(|&w| traced_reach_m(city, w))
+        .fold(0.0, f64::max);
+    let dry = vec![false; fp.cells.len()];
+    let inside = traced_interior(&walls, &fp.frame, fp.cell_m, fp.half, reach, &dry)
+        .expect("a closed circuit");
+    let hectares = |n: usize| n as f64 * fp.cell_m * fp.cell_m / 1e4;
+    let walled = fp.cells.iter().zip(&inside).filter(|(v, i)| **v > 0 && **i);
+    (fp.area_ha(), hectares(walled.count()))
+}
+
+/// Nanjing's million of 1950 spread at the usual density over the farmland outside the wall
+/// (Tony's shot, 2026-12-25). They lived in the south of the walled city.
+#[test]
+fn nanjing_in_1950_fills_the_ground_its_map_shades() {
+    let (city, people) = standing_city("Nanjing", 1950);
+    let grid = flat_grid(city.lat_deg, city.lon_deg, 1950);
+    let all = crate::settlement::city::footprint::footprints(&grid, std::slice::from_ref(city));
+    let [fp] = all.as_slice() else {
+        panic!("{} footprints", all.len());
+    };
+    assert_eq!(fp.people, people);
+    let (built, walled) = built_and_walled(fp, city, 1950);
+    assert!((1_450.0..1_750.0).contains(&built), "{built} ha");
+    assert!(walled > built * 0.88, "{walled} of {built} ha inside");
+    let holds = |lat: f64, lon: f64| {
+        let (x, z) = fp
+            .frame
+            .dir_to_local(crate::geo::geo_to_render(crate::geo::latlon_to_geo(
+                lat, lon,
+            )))
+            .unwrap();
+        fp.built_over_local(x, z)
+    };
+    assert!(
+        holds(32.0415, 118.7788),
+        "Xinjiekou, the middle of the city"
+    );
+    assert!(holds(32.0100, 118.7750), "the suburb outside Zhonghua Gate");
+    assert!(!holds(32.0220, 118.7480), "the fields west of the Qinhuai");
+    assert!(!holds(32.0800, 118.7700), "the open north inside the wall");
+}
+
+#[test]
+fn a_full_walled_city_packs_in_before_it_spreads_past_its_gates() {
+    for (name, years) in [
+        ("Beijing", [1776, 1857, 1950].as_slice()),
+        ("Xian", &[1776, 1900, 1950]),
+        ("Suzhou", &[1857, 1950]),
+        ("Datong", &[1950]),
+    ] {
+        for &year in years {
+            let (city, people) = standing_city(name, year);
+            let grid = flat_grid(city.lat_deg, city.lon_deg, year);
+            let fp = footprint_of(&grid, city, people, YearsBp::of_year(year));
+            let (built, walled) = built_and_walled(&fp, city, year);
+            assert!(
+                walled > built * 0.8,
+                "{name} {year}: {walled} of {built} ha"
+            );
+        }
+    }
+    // A town with room to spare keeps its usual density.
+    let (city, people) = standing_city("Xian", 1450);
+    let grid = flat_grid(city.lat_deg, city.lon_deg, 1450);
+    let fp = footprint_of(&grid, city, people, YearsBp::of_year(1450));
+    assert_eq!(fp.people_per_ha, 150.0);
+}
+
+#[test]
+fn beijings_outer_city_counts_as_inside_its_walls_while_it_stands() {
+    let ids = |year: i32| -> Vec<&str> {
+        let (city, _) = standing_city("Beijing", year);
+        traced_circuit_for(city, YearCe(f64::from(year)))
+            .into_iter()
+            .map(|w| traced().0[w].id.as_str())
+            .collect()
+    };
+    assert_eq!(ids(1450), ["beijing-inner"]);
+    assert_eq!(ids(1776), ["beijing-inner", "beijing-outer"]);
+}
+
+/// Their recorded points lay outside their own walls, and so did the towns.
+#[test]
+fn kaifeng_and_hue_stand_inside_their_walls() {
+    for name in ["Kaifeng", "Hue"] {
+        let (city, people) = standing_city(name, 1857);
+        let grid = flat_grid(city.lat_deg, city.lon_deg, 1857);
+        let fp = footprint_of(&grid, city, people, YearsBp::of_year(1857));
+        let (built, walled) = built_and_walled(&fp, city, 1857);
+        assert!(walled > built * 0.9, "{name}: {walled} of {built} ha");
+    }
+}
