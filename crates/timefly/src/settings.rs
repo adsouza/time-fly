@@ -8,7 +8,8 @@
 //! - **What:** `"controls": "classic" | "minecraft"` (`crate::flight_input::ControlScheme`,
 //!   changed in play with `C`; a launch flag wins over the file, `--controls=`) and `"sound": {"volume": 0–10, "muted":
 //!   bool, "ambient": bool}` (`crate::audio`, changed in play with `M`, `-`, `=` and `N`;
-//!   `--ambient=on|off` overrides `"ambient"` for one launch). Keys this build does not
+//!   `--ambient=on|off` overrides `"ambient"` for one launch), and `"hints": false` once the player
+//!   put the control hints away (`crate::ui`). Keys this build does not
 //!   know are kept as they are, so an older build saving the file never drops a newer one's
 //!   settings.
 //! - **First launch:** a play launch with no file writes one with the defaults, so the player
@@ -40,6 +41,9 @@ pub struct Settings {
     /// Which keys and mouse fly: `"classic"` (the throttle keys) or `"minecraft"`. Kept as
     /// written, so a value this build does not know survives a save.
     pub controls: String,
+    /// Whether the control hints show, unless the player put them away (`crate::ui`'s tab).
+    #[serde(skip_serializing_if = "is_true")]
+    pub hints: bool,
     /// The sound's volume and mute.
     pub sound: SoundLevel,
     /// Keys this build does not know, kept as they are.
@@ -47,10 +51,19 @@ pub struct Settings {
     pub other: serde_json::Map<String, serde_json::Value>,
 }
 
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "serde passes a reference"
+)]
+fn is_true(on: &bool) -> bool {
+    *on
+}
+
 impl Default for Settings {
     fn default() -> Self {
         Settings {
             controls: ControlScheme::default().name().to_string(),
+            hints: true,
             sound: SoundLevel::default(),
             other: serde_json::Map::new(),
         }

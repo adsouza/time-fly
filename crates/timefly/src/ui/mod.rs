@@ -17,6 +17,7 @@ pub mod crash_notice;
 pub mod credits;
 pub mod crosshair;
 pub mod fps;
+mod hints_tab;
 mod hud_rows;
 pub mod key_strip;
 pub mod measured_speed;
@@ -151,6 +152,7 @@ impl Plugin for GameUiPlugins {
             button: cfg!(target_arch = "wasm32"),
         })
         .add_plugins(climb_buttons::ClimbButtonsPlugin)
+        .add_plugins(hints_tab::HintsTabPlugin)
         .add_plugins(tilt_button::TiltButtonPlugin {
             button: crate::device_tilt::offered(),
         })

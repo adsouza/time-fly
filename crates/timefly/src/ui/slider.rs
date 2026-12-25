@@ -1,4 +1,5 @@
-//! The time slider along the bottom of the window, with the age label above it.
+//! The time slider along the bottom of the window, with the age label in it, clear of the thumb, or
+//! above it where the thumb leaves no room (owner, 2026-12-25).
 //!
 //! Time runs left to right: the left end is 540 Ma and the right end is the present. The core's
 //! slider position `s` (0 = present) is mirrored at this UI edge: `widget value = 1 - s`. The last
@@ -144,9 +145,21 @@ pub struct SliderRoot;
 #[derive(Component)]
 pub struct TimeSlider;
 
-/// The age label above the slider.
+/// The age label in or above the slider.
 #[derive(Component)]
 pub struct AgeLabel;
+
+/// The row the label's panel is in.
+#[derive(Component)]
+struct LabelRow;
+
+/// The label's panel.
+#[derive(Component)]
+struct LabelPanel;
+
+const LABEL_PAD_PX: f32 = 12.0;
+/// The least there is between the label and the thumb or the track's ends.
+const LABEL_CLEAR_PX: f32 = 8.0;
 
 #[derive(Component)]
 struct CalendarLabel;
@@ -316,6 +329,7 @@ impl Plugin for SliderUiPlugin {
                     show_open_years,
                     sync_slider_to_time,
                     position_thumb,
+                    place_label,
                     apply_opacity,
                 )
                     .chain()
@@ -358,18 +372,25 @@ fn spawn_slider(mut commands: Commands, time: Option<Res<GlobeTime>>) {
         ))
         .with_children(|root| {
             root.spawn((
+                LabelRow,
                 Node {
                     justify_content: JustifyContent::Center,
+                    align_items: AlignItems::Center,
+                    top: px(0),
                     ..default()
                 },
+                // Over the track.
+                ZIndex(1),
                 Pickable::IGNORE,
             ))
             .with_children(|row| {
                 row.spawn((
+                    LabelPanel,
+                    Pickable::default(),
                     Node {
                         flex_direction: FlexDirection::Column,
                         align_items: AlignItems::Center,
-                        padding: UiRect::axes(px(12), px(4)),
+                        padding: UiRect::axes(px(LABEL_PAD_PX), px(4)),
                         border_radius: BorderRadius::all(px(6)),
                         ..default()
                     },
@@ -380,6 +401,7 @@ fn spawn_slider(mut commands: Commands, time: Option<Res<GlobeTime>>) {
                     let (title, year) = slider_labels(years);
                     panel.spawn((
                         AgeLabel,
+                        Pickable::IGNORE,
                         Text::new(title),
                         FontRole::Narrative.text_font(LABEL_FONTS_PX[0]),
                         TextColor(TEXT_COLOR),
@@ -726,6 +748,67 @@ fn position_thumb(
     }
 }
 
+/// Where a label `label` wide goes in a track `track` wide with the thumb's middle at `thumb` (px):
+/// in the middle, or just far enough to the side to be clear of the thumb. `None` where that leaves
+/// no room for it.
+fn label_in_track(label: f32, track: f32, thumb: f32) -> Option<(Val, Val)> {
+    let clear = THUMB_WIDTH_PX * 0.5 + LABEL_CLEAR_PX;
+    let middle = track * 0.5;
+    if (thumb - middle).abs() >= clear + label * 0.5 {
+        return Some((px(0), px(0)));
+    }
+    // The wider side is the one nearer the middle.
+    let side = if thumb < middle { track - thumb } else { thumb };
+    let end = px(track - side + clear - LABEL_PAD_PX);
+    (side - clear - LABEL_CLEAR_PX >= label).then_some(if thumb < middle {
+        (end, auto())
+    } else {
+        (auto(), end)
+    })
+}
+
+type RowNode = (With<LabelRow>, Without<ShutNote>);
+
+/// Puts the age in the track, or above it.
+fn place_label(
+    slider: Query<(&ComputedNode, &SliderValue), With<TimeSlider>>,
+    label: Query<&ComputedNode, With<AgeLabel>>,
+    notes: Query<&Node, With<ShutNote>>,
+    mut rows: Query<&mut Node, RowNode>,
+    mut panels: Query<(&mut Faded, &mut Pickable), With<LabelPanel>>,
+) {
+    let (Ok((track, value)), Ok(label)) = (slider.single(), label.single()) else {
+        return;
+    };
+    let width = |laid: &ComputedNode| laid.size.x * laid.inverse_scale_factor;
+    let (track, label) = (width(track), width(label));
+    // The note under the age needs a panel of its own.
+    let noted = notes.iter().any(|note| note.display != Display::None);
+    let at = THUMB_WIDTH_PX * 0.5 + value.0 * (track - THUMB_WIDTH_PX);
+    let inside = label_in_track(label, track, at).filter(|_| !noted && label > 0.0);
+    let place = match inside {
+        Some((left, right)) => (PositionType::Absolute, left, right, px(TRACK_HEIGHT_PX)),
+        None => (PositionType::Relative, auto(), auto(), auto()),
+    };
+    for mut row in &mut rows {
+        if (row.position_type, row.left, row.right, row.height) != place {
+            (row.position_type, row.left, row.right, row.height) = place;
+        }
+    }
+    // In the track it has no panel, and what goes for the slider goes through it.
+    let (color, pickable) = if inside.is_some() {
+        (Color::NONE, Pickable::IGNORE)
+    } else {
+        (PANEL_COLOR, Pickable::default())
+    };
+    for (mut faded, mut pick) in &mut panels {
+        if faded.base != color {
+            faded.base = color;
+        }
+        pick.set_if_neq(pickable);
+    }
+}
+
 /// Gathers input, advances the idle clock and decides the opacity.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn track_idle(
@@ -788,7 +871,7 @@ fn apply_opacity(
     )>,
 ) {
     for (faded, background, text) in &mut nodes {
-        if !opacity.is_changed() && !faded.is_added() {
+        if !opacity.is_changed() && !faded.is_changed() {
             continue;
         }
         let color = faded.base.with_alpha(faded.base.alpha() * opacity.0);
@@ -845,6 +928,22 @@ mod tests {
             is_final: false,
         });
         app.update();
+    }
+
+    /// Owner, 2026-12-25: the year goes in the slider where the handle leaves room for it to "fit
+    /// without being obscured by it".
+    #[test]
+    fn the_age_is_in_the_track_clear_of_the_thumb() {
+        // In the middle with the thumb at either end.
+        for thumb in [7.0, 100.0, 280.0, 373.0] {
+            assert_eq!(label_in_track(140.0, 380.0, thumb), Some((px(0), px(0))));
+        }
+        // Beside it near the middle, on the side with more room: its text starts 15 px away.
+        assert_eq!(label_in_track(140.0, 380.0, 150.0), Some((px(153), auto())));
+        assert_eq!(label_in_track(140.0, 380.0, 230.0), Some((auto(), px(153))));
+        // Above where that is too narrow.
+        assert_eq!(label_in_track(180.0, 380.0, 190.0), None);
+        assert!(label_in_track(180.0, 380.0, 7.0).is_some());
     }
 
     #[test]
