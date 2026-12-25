@@ -32,7 +32,8 @@
 //!   the water a walled shore stops at, on most sides) before spilling past it. Walls pulled
 //!   down for a ring road on their line (Vienna's Ringstraße, Cologne's Ringe, Milan's Bastioni,
 //!   Moscow's Garden and Boulevard Rings, Beijing's Second Ring Road) are traced from those
-//!   roads and stand until they came down.
+//!   roads and stand until they came down. A traced wall opens where a river of the region
+//!   crosses it ([`open_at_rivers`]): Nanjing's stood across the Qinhuai (the owner's shot).
 //!
 //! A rule wall stops at a landmark's cleared ground and goes on beyond it: Isfahan's crossed the
 //! open square the shah laid out over its line.
@@ -44,9 +45,10 @@ use std::sync::Arc;
 
 use super::footprint::{CityFootprint, footprint_of, region_footprints, region_key, wet_at};
 use crate::deep_time::{CalendarYear, YearCe, YearsBp};
-use crate::geo::{geo_to_latlon, geo_to_render, render_to_geo};
+use crate::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 use crate::landmarks::enclosure::{ENCLOSE_RAYS, ENCLOSE_SHARE, WallLine, enclosing_rays, outside};
 use crate::landmarks::lines::{Build, Era, Section, Sections};
+use crate::maritime::drawn::{DrawnWater, drawn_water_at};
 use crate::region::grid::RegionGrid;
 use crate::settlement::Style;
 use crate::settlement::recorded::{RecordedCity, shipped_cities};
@@ -69,6 +71,8 @@ pub const MIN_GATES: usize = 4;
 pub const MAX_GATES: usize = 16;
 /// The ring is probed for water every this many metres.
 const PROBE_M: f64 = 20.0;
+/// A traced wall is probed for rivers every this many metres: a stream a few metres wide is seen.
+const RIVER_PROBE_M: f64 = 4.0;
 /// Runs shorter than this (m) between gaps are left out.
 pub const MIN_RUN_M: f64 = 60.0;
 /// The outline is simplified to this share of a cell before smoothing.
@@ -612,8 +616,8 @@ thread_local! {
 }
 
 /// The city walls of the region `grid` as sections: its rule walls ([`walls`], [`sections_of`])
-/// and the traced walls standing at its age ([`traced_standing`]), found once per region and
-/// thread.
+/// and the traced walls standing at its age ([`traced_standing`]), open where a drawn river
+/// crosses them ([`open_at_rivers`]). Found once per region and thread.
 pub fn region_walls(grid: &RegionGrid) -> Arc<Sections> {
     let key = region_key(grid);
     if let Some(found) = KEPT.with(|k| {
@@ -628,7 +632,8 @@ pub fn region_walls(grid: &RegionGrid) -> Arc<Sections> {
     // Within the region's half-diagonal (300 km side) of its centre.
     let (lat, lon) = geo_to_latlon(render_to_geo(grid.spec.center));
     let mut all = sections_of(&walls(grid)).sections().to_vec();
-    all.extend(traced_standing(year, [lat, lon], crate::region::REGION_SIZE_M).cloned());
+    let traced = traced_standing(year, [lat, lon], crate::region::REGION_SIZE_M);
+    all.extend(traced.flat_map(|s| open_at_rivers(grid, s)));
     let out = Arc::new(Sections::new(all));
     KEPT.with(|k| {
         let mut k = k.borrow_mut();
@@ -639,6 +644,74 @@ pub fn region_walls(grid: &RegionGrid) -> Arc<Sections> {
         }
     });
     out
+}
+
+/// The traced `section` as it stands in `grid`: whole, or in the pieces left where a drawn river
+/// runs through its course. The survey knows the wall's real gates and water gates, not where the
+/// region draws its rivers. Only a river opens it: a sea wall's course may lie a little out from
+/// the region's coarser shore, and must still stand.
+fn open_at_rivers(grid: &RegionGrid, section: &Section) -> Vec<Section> {
+    let frame = grid.spec.frame().basis();
+    let half = grid.apron.size_m / 2.0;
+    let in_river = |[lat, lon]: [f64; 2]| {
+        frame
+            .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+            .is_some_and(|(x, z)| {
+                x.abs() < half
+                    && z.abs() < half
+                    && matches!(
+                        drawn_water_at(grid, DVec2::new(x, z)),
+                        DrawnWater::River { .. }
+                    )
+            })
+    };
+    let mut pieces: Vec<Vec<[f64; 2]>> = vec![Vec::new()];
+    let mut opened = false;
+    let mut visit = |p: [f64; 2], corner: bool, last_dry: &mut Option<[f64; 2]>| {
+        let piece = pieces.last_mut().expect("starts with one");
+        if in_river(p) {
+            opened = true;
+            // The wall runs to the bank: the last dry probe before the water.
+            if let Some(bank) = last_dry.take()
+                && piece.last() != Some(&bank)
+            {
+                piece.push(bank);
+            }
+            if !piece.is_empty() {
+                pieces.push(Vec::new());
+            }
+        } else {
+            if corner || piece.is_empty() {
+                piece.push(p);
+            }
+            *last_dry = Some(p);
+        }
+    };
+    let mut last_dry = None;
+    for ab in section.points.windows(2) {
+        let ([lat_a, lon_a], [lat_b, lon_b]) = (ab[0], ab[1]);
+        let east = (lon_b - lon_a) * lat_a.to_radians().cos();
+        let n = ((lat_b - lat_a).hypot(east) * M_PER_DEG / RIVER_PROBE_M).ceil();
+        for k in 0..n.max(1.0) as usize {
+            let t = k as f64 / n.max(1.0);
+            let p = [lat_a + (lat_b - lat_a) * t, lon_a + (lon_b - lon_a) * t];
+            visit(p, k == 0, &mut last_dry);
+        }
+    }
+    if let Some(&end) = section.points.last() {
+        visit(end, true, &mut last_dry);
+    }
+    if !opened {
+        return vec![section.clone()];
+    }
+    pieces
+        .into_iter()
+        .filter(|points| points.len() >= 2)
+        .map(|points| Section {
+            points,
+            ..section.clone()
+        })
+        .collect()
 }
 
 /// The area centroid of the closed ring `ring` (its mean point if it has no area).
