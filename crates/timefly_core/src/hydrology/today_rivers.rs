@@ -1445,6 +1445,12 @@ impl RiverNodes {
         if let Some(&p) = self.at.get(&v) {
             for u in self.nodes.drain(p + 1..) {
                 self.at.remove(&u);
+                // Come back to later, it is anchored where the course comes back: the Qinhuai
+                // passes one node before and after its bend at Nanjing. Only on a surveyed
+                // reach: the mapped courses keep the anchors their tables were baked with.
+                if reach_corner(lattice, u) {
+                    self.anchors.remove(&u);
+                }
             }
             return;
         }

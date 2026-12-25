@@ -62,6 +62,10 @@ pub const fn polygon_budget_for_tier(tier: PlantTier) -> u64 {
     }
 }
 
+/// How often an entity's mesh is drawn in a frame, where it stands for several things at once.
+#[derive(Component, Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub struct DrawnCopies(pub u32);
+
 /// Thread-safe latest visible triangle count published from the render world.
 #[derive(Clone, Resource)]
 pub struct PolygonCount {

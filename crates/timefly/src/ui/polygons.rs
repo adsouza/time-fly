@@ -11,14 +11,15 @@ use bevy::render::render_asset::RenderAssets;
 use bevy::render::{Extract, ExtractSchedule, Render, RenderApp, RenderSystems};
 
 use crate::globe::BridgeCamera;
-use crate::scene::PolygonCount;
 use crate::scene::RegionCamera;
+use crate::scene::{DrawnCopies, PolygonCount};
 use crate::scene::{GlobeCamera, GlobeRenderStatus};
 
 use super::fps::FPS_REFRESH_S;
 
+/// The meshes in view, and how often each is drawn.
 #[derive(Default, Resource)]
-struct VisibleMeshes(Vec<AssetId<Mesh>>);
+struct VisibleMeshes(Vec<(AssetId<Mesh>, u32)>);
 
 pub(super) fn add_polygon_count(app: &mut App) {
     app.init_resource::<PolygonCount>();
@@ -44,7 +45,7 @@ fn extract_visible_meshes(
     time: Extract<Res<Time<Real>>>,
     globe_status: Extract<Option<Res<GlobeRenderStatus>>>,
     cameras: Extract<Query<SceneView, SceneCamera>>,
-    meshes: Extract<Query<&Mesh3d>>,
+    meshes: Extract<Query<(&Mesh3d, Option<&DrawnCopies>)>>,
     mut visible: ResMut<VisibleMeshes>,
     mut next_sample: Local<Duration>,
 ) {
@@ -67,7 +68,7 @@ fn extract_visible_meshes(
                 entities
                     .iter(TypeId::of::<Mesh3d>())
                     .filter_map(|entity| meshes.get(*entity).ok())
-                    .map(|mesh| mesh.0.id()),
+                    .map(|(mesh, copies)| (mesh.0.id(), copies.map_or(1, |c| c.0))),
             );
         }
     }
@@ -86,8 +87,8 @@ fn count_polygons(
     let triangles = visible
         .0
         .iter()
-        .filter_map(|id| meshes.get(*id))
-        .map(|mesh| {
+        .filter_map(|(id, copies)| Some((meshes.get(*id)?, copies)))
+        .map(|(mesh, copies)| {
             let elements = match mesh.buffer_info {
                 RenderMeshBufferInfo::Indexed { count, .. } => count,
                 RenderMeshBufferInfo::NonIndexed => mesh.vertex_count,
@@ -97,7 +98,7 @@ fn count_polygons(
                 PrimitiveTopology::TriangleStrip => elements.saturating_sub(2),
                 _ => 0,
             };
-            u64::from(triangles)
+            u64::from(triangles) * u64::from(*copies)
         })
         .sum();
     count.publish(triangles);
@@ -139,8 +140,17 @@ mod tests {
         let non_indexed_id = non_indexed.id();
         let a = main.spawn(Mesh3d(indexed.clone())).id();
         let b = main.spawn(Mesh3d(indexed)).id();
-        let c = main.spawn(Mesh3d(non_indexed)).id();
-        main.spawn((GlobeCamera, Camera::default(), view(vec![a, b, c])));
+        let c = main.spawn(Mesh3d(non_indexed.clone())).id();
+        // Seven plants of one crowd count seven times, and a crowd with none in view not at all.
+        let crowd = main.spawn((Mesh3d(non_indexed.clone()), DrawnCopies(7)));
+        let crowd = crowd.id();
+        let empty = main.spawn((Mesh3d(non_indexed.clone()), DrawnCopies(0)));
+        let empty = empty.id();
+        main.spawn((
+            GlobeCamera,
+            Camera::default(),
+            view(vec![a, b, c, crowd, empty]),
+        ));
         main.spawn((
             RegionCamera,
             Camera {
@@ -179,6 +189,6 @@ mod tests {
         render.insert_resource(meshes);
         render.run_schedule(ExtractSchedule);
         render.run_schedule(Render);
-        assert_eq!(count.sample(), Some(8));
+        assert_eq!(count.sample(), Some(8 + 7 * 2));
     }
 }

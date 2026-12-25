@@ -1697,7 +1697,8 @@ source. The bake rasterises each box's wall ways and areas on a 3 m grid, thins 
 lines, drops spurs under 45 m (again as cutting one leaves another), pulls links under 20 m
 between two junctions (the knots where bastions meet) to a point, cuts out an entry's `exclude`
 boxes (Seoul's palaces and shrine), drops pieces under 50 m, and simplifies to 3 m, writing TFL1
-line sections of the city era. Run from the repository root:
+line sections of the city era. In the game a traced wall opens where a region's river crosses it,
+as the walls made by rule do. Run from the repository root:
 
 ```sh
 uv run --script tools/bakers/bake_city_walls.py data/culture/cities/walls.json data/culture/cities/walls.tfl

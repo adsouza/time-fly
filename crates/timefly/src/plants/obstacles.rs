@@ -132,8 +132,7 @@ pub fn near_obstacles<'a, 'b>(
         }
     }
     for o in boxes {
-        let d = o.ground_distance_m(at);
-        if d <= OBSTACLE_REACH_M {
+        if let Some(d) = o.ground_distance_within(at, OBSTACLE_REACH_M) {
             found.push((d, *o));
         }
     }

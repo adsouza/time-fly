@@ -649,6 +649,7 @@ impl Link {
             climate_today: self.keys.maybe(p.climate_today.as_ref(), put),
             table: p.table.clone(),
             send_back,
+            ready: p.ready.clone(),
         }
     }
 
@@ -1631,6 +1632,23 @@ pub(crate) mod tests {
         let id = link.submit(&region, Some(&pass)).unwrap();
         assert!(link.poll(id).unwrap().is_ok());
         assert_eq!(state.borrow().0.finished(), 2, "one pass and one region");
+
+        // A pass the site ships is opened there, for the page and the era's regions.
+        let mut shipped = expected;
+        shipped.unplaced_lake_levels.push("shipped".to_owned());
+        let ready = Some(crate::hydro::job::tests::shipped_file(&shipped));
+        let pass = HydroInputs { ready, ..pass };
+        let id = link.start_pass(&pass).unwrap();
+        let (era, _) = link.take_era(id).expect("in-process").unwrap();
+        assert_eq!(*era, shipped);
+        region.hydro = Some(era);
+        let id = link.submit(&region, Some(&pass)).unwrap();
+        assert!(link.poll(id).unwrap().is_ok());
+        assert_eq!(
+            state.borrow().0.finished(),
+            4,
+            "one pass and one region more"
+        );
     }
 
     /// The engine a slice at a time, as in the browser, each slice one step of its work.

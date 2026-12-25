@@ -81,6 +81,7 @@ fn bench_app(config: RegionBenchConfig) -> App {
     .insert_resource(HydroSettings {
         enabled: true,
         sizes: HYDRO_SIZES,
+        ..default()
     })
     .insert_resource(RegionSettings {
         inner_res: 129,
@@ -1000,6 +1001,7 @@ fn plant_tiles_after_a_hops_fast_drop() {
             budget: web_plant_budget(),
         },
         caps: PlantTier::Web.caps(),
+        crowds: false,
     };
     for (label, plant_settings) in [
         ("native", natively),

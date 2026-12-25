@@ -50,6 +50,7 @@ use bevy::shader::ShaderDefVal;
 use bevy::shader::ShaderRef;
 
 use crate::gpu_table::{Table, table};
+use crate::plants::crowds::{PLANT_CROWD_DEF, crowd_layout};
 use crate::scatter::add_scatter_pool_systems;
 use crate::scene::full_sun_illumination;
 
@@ -390,7 +391,7 @@ pub type PlantMaterial = ExtendedMaterial<StandardMaterial, PlantExtension>;
 
 /// The plants' extension of `StandardMaterial`: the terrain palette, the look, and its surface.
 #[derive(Asset, AsBindGroup, Reflect, Debug, Clone)]
-#[bind_group_data(PlantSurface)]
+#[bind_group_data(PlantPipelineKey)]
 pub struct PlantExtension {
     /// `palette_image()` (`Rgba8UnormSrgb`, read with `textureLoad`).
     #[texture(100, sample_type = "float", filterable = false)]
@@ -411,11 +412,23 @@ pub struct PlantExtension {
     pub view: Table,
     /// Its surface (not bound: the material's key, [`specialize_plant_pipeline`]).
     pub surface: PlantSurface,
+    /// Whether it draws crowds ([`crate::plants::crowds`]; not bound either).
+    pub crowd: bool,
 }
 
-impl From<&PlantExtension> for PlantSurface {
+/// What a plant material's pipelines depend on.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
+pub struct PlantPipelineKey {
+    pub surface: PlantSurface,
+    pub crowd: bool,
+}
+
+impl From<&PlantExtension> for PlantPipelineKey {
     fn from(extension: &PlantExtension) -> Self {
-        extension.surface
+        PlantPipelineKey {
+            surface: extension.surface,
+            crowd: extension.crowd,
+        }
     }
 }
 
@@ -448,7 +461,14 @@ impl MaterialExtension for PlantExtension {
     ) -> Result<(), SpecializedMeshPipelineError> {
         let attributes = PLANT_VERTEX_ATTRIBUTES.map(|(a, at)| a.at_shader_location(at));
         descriptor.vertex.buffers = vec![layout.0.get_layout(&attributes)?];
-        specialize_plant_pipeline(descriptor, key.bind_group_data);
+        if key.bind_group_data.crowd {
+            descriptor.vertex.buffers.push(crowd_layout());
+            descriptor.vertex.shader_defs.push(PLANT_CROWD_DEF.into());
+            if let Some(fragment) = descriptor.fragment.as_mut() {
+                fragment.shader_defs.push(PLANT_CROWD_DEF.into());
+            }
+        }
+        specialize_plant_pipeline(descriptor, key.bind_group_data.surface);
         Ok(())
     }
 }
@@ -528,6 +548,7 @@ pub fn plant_material(palette: &Handle<Image>, surface: PlantSurface) -> PlantMa
             natural: crate::textures::NATURAL_TEXTURES,
             view: table(&PLANT_VIEW_BUFFER),
             surface,
+            crowd: false,
         },
     }
 }
@@ -1144,11 +1165,13 @@ mod tests {
         assert_eq!(solid.extension.look, plant_look());
         assert_eq!(foliage.extension.look, plant_look());
         // Each carries its surface as its pipeline key.
-        assert_eq!(PlantSurface::from(&solid.extension), PlantSurface::Solid);
-        assert_eq!(
-            PlantSurface::from(&foliage.extension),
-            PlantSurface::Foliage
-        );
+        let key = |material: &PlantMaterial| PlantPipelineKey::from(&material.extension);
+        let entities = |surface| PlantPipelineKey {
+            surface,
+            crowd: false,
+        };
+        assert_eq!(key(&solid), entities(PlantSurface::Solid));
+        assert_eq!(key(&foliage), entities(PlantSurface::Foliage));
         // The card mesh has exactly the plants' vertex layout.
         let mesh = plant_card_mesh();
         let ids: Vec<_> = mesh.attributes().map(|(a, _)| a.id).collect();

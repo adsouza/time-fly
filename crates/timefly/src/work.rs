@@ -93,7 +93,7 @@ impl Slice {
     }
 }
 
-impl timefly_core::work::Checkpoint for Slice {
+impl<N: Fn() -> Instant + Send> timefly_core::work::Checkpoint for Slice<N> {
     async fn checkpoint(&mut self) {
         self.yield_if_spent().await;
     }

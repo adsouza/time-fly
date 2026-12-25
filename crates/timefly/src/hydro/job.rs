@@ -16,6 +16,7 @@ use std::task::{Context, Poll, Waker};
 use std::time::Duration;
 
 use super::climate::{ClimateFile, ClimateGridCache, ClimateIndex, GridFetch, climate_table};
+use super::shipped::ShippedFile;
 use super::{
     Admit, HydroCache, HydroFailure, HydroPassFailed, HydroPassFinished, HydroPurpose,
     HydroRequested, HydroSettings, MissingInputs, RunningPass, WEB_HYDRO_BUDGET_MS, admit,
@@ -41,6 +42,7 @@ use timefly_core::hydrology::{
 };
 use timefly_core::work::{Doing, Step};
 pub use timefly_worldgen::pass::{HydroInputs, PassError};
+use timefly_worldgen::ready::ReadyError;
 
 /// Nodes per parallel sampling block on native.
 pub const SAMPLE_BLOCK_NODES: u32 = 4096;
@@ -87,6 +89,8 @@ pub struct PassOutput {
     pub units: u64,
     /// Whether the climate was Beyer's (else the zonal rule).
     pub beyer: bool,
+    /// Why the shipped pass wasn't used, where there was one.
+    pub refused: Option<ReadyError>,
 }
 
 /// Consecutive node ranges of at most `block` nodes covering `0..len`, in order.
@@ -171,6 +175,11 @@ fn run_watched(
     use timefly_core::hydrology::NodeBlock;
 
     let started = Instant::now();
+    let refused = match bevy::tasks::block_on(inputs.ready_era(&mut ())) {
+        Some(Ok(era)) => return Ok(opened(era, started.elapsed(), inputs)),
+        Some(Err(why)) => Some(why),
+        None => None,
+    };
     let field = inputs.field()?;
     let (lattice, mode) = inputs.lattice();
     let source = SnapshotSource::new(
@@ -265,7 +274,26 @@ fn run_watched(
         peak_bytes: peak,
         units,
         beyer: beyer.is_some(),
+        refused,
     })
+}
+
+/// A pass opened from its shipped file ([`timefly_worldgen::ready`]) in `cpu`.
+fn opened(hydrology: EraHydrology, cpu: Duration, inputs: &HydroInputs) -> PassOutput {
+    PassOutput {
+        hydrology,
+        cpu,
+        sampling: Duration::ZERO,
+        longest_sample_step: None,
+        slices: 1,
+        longest_slice: cpu,
+        longest_step: Duration::ZERO,
+        longest_step_stage: "shipped".to_owned(),
+        peak_bytes: 0,
+        units: 0,
+        beyer: inputs.climate.is_some(),
+        refused: None,
+    }
 }
 
 /// A time-boxed run's step size, adapted to the measured rate.
@@ -372,6 +400,18 @@ async fn run_sliced(
 ) -> Result<PassOutput, PassError> {
     let mut slice = Slice::with_clock(budget.clone(), &now);
     slice.watch = watch;
+    let refused = match inputs.ready_era(&mut slice).await {
+        Some(Ok(era)) => {
+            slice.record();
+            return Ok(PassOutput {
+                slices: slice.count,
+                longest_slice: slice.longest,
+                ..opened(era, slice.total, &inputs)
+            });
+        }
+        Some(Err(why)) => Some(why),
+        None => None,
+    };
     let field = inputs.field()?;
     let (lattice, mode) = inputs.lattice();
     let source = SnapshotSource::new(
@@ -426,6 +466,7 @@ async fn run_sliced(
         peak_bytes: stepper.peak,
         units,
         beyer: beyer.is_some(),
+        refused,
     })
 }
 
@@ -587,6 +628,16 @@ impl HydroTasks {
         self.completed_after_replace
     }
 
+    /// Cancels a native run and keeps it until it has stopped.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn stop(&mut self, run: Run) {
+        if let Run::Task { cancel, .. } = &run {
+            cancel.cancel();
+        }
+        self.replaced += 1;
+        self.draining.push(run);
+    }
+
     /// Whether a replaced task is still stopping.
     pub fn draining(&self) -> bool {
         !self.draining.is_empty()
@@ -642,7 +693,7 @@ impl HydroJob {
             Stage::Loading { climate, .. } if !matches!(**climate, ClimateLoads::Ready(..)) => {
                 "loading climate"
             }
-            Stage::Loading { .. } => "waiting for overview or previous task",
+            Stage::Loading { .. } => "waiting for overview, shipped pass or previous task",
             Stage::Running(_) => "running",
             #[cfg(not(target_arch = "wasm32"))]
             Stage::Replaced => "replaced",
@@ -689,6 +740,7 @@ pub(super) fn start_hydro_requests(
     mut commands: Commands,
     job: Option<ResMut<HydroJob>>,
     mut tasks: ResMut<HydroTasks>,
+    mut shipped: ResMut<ShippedFile>,
 ) {
     let mut start = None;
     for request in requests.read() {
@@ -728,18 +780,17 @@ pub(super) fn start_hydro_requests(
         && matches!(old.stage, Stage::Running(Run::Task { .. }))
         && let Stage::Running(run) = std::mem::replace(&mut old.stage, Stage::Replaced)
     {
-        if let Run::Task { cancel, .. } = &run {
-            cancel.cancel();
-        }
         debug!(
             age_years = old.age.0,
             "continental pass replaced; its task is stopping"
         );
-        tasks.replaced += 1;
-        tasks.draining.push(run);
+        tasks.stop(run);
     }
     #[cfg(target_arch = "wasm32")]
     let _ = (job, &mut tasks);
+    if settings.shipped {
+        shipped.want(&server, age, clock.elapsed_s);
+    }
     let frames = FrameLoads::start(
         &globe,
         age.myr(),
@@ -894,6 +945,7 @@ pub(super) fn advance_hydro_job(
     mut failed: MessageWriter<HydroPassFailed>,
     clock: Res<LoadClock>,
     tasks: Res<HydroTasks>,
+    mut shipped: ResMut<ShippedFile>,
 ) {
     let now_s = clock.elapsed_s;
     let Some(mut job) = job else { return };
@@ -941,8 +993,13 @@ pub(super) fn advance_hydro_job(
     let ClimateLoads::Ready(beyer, beyer_today) = &mut **climate else {
         return;
     };
+    // Nobody waits for a prefetch, so it waits for its file.
+    let region_waits = cache
+        .running
+        .is_some_and(|r| r.purpose == HydroPurpose::Region);
+    let for_file = shipped.coming(age) && !region_waits;
     // Never two passes at once: a replaced task must have stopped first.
-    if ready.is_none() || !index.overview_settled() || tasks.draining() {
+    if ready.is_none() || for_file || !index.overview_settled() || tasks.draining() {
         return;
     }
     let Some(globe) = globe else {
@@ -969,21 +1026,48 @@ pub(super) fn advance_hydro_job(
         climate: beyer.take(),
         climate_today: beyer_today.take(),
         table: climate_table(),
+        ready: shipped.take(age),
     };
     *kept = Some(Arc::new(inputs.clone()));
-    let run = if cfg!(target_arch = "wasm32") {
-        if let Some(id) = crate::region::worker::start_pass(&inputs) {
-            Run::Remote(RemoteRun { id })
-        } else {
-            Run::Sliced(HydroRun::new(
-                inputs,
-                Duration::from_secs_f64(WEB_HYDRO_BUDGET_MS / 1000.0),
-            ))
-        }
-    } else {
-        start_task(inputs, &tasks)
+    *stage = Stage::Running(start_run(inputs, &tasks));
+}
+
+/// Starts the run: in the region worker or in slices on the web, a task natively.
+fn start_run(inputs: HydroInputs, tasks: &HydroTasks) -> Run {
+    if cfg!(target_arch = "wasm32")
+        && let Some(id) = crate::region::worker::start_pass(&inputs)
+    {
+        return Run::Remote(RemoteRun { id });
+    }
+    start_task(inputs, tasks)
+}
+
+/// Opens an era's shipped file that came while its pass was being worked out for a region: the
+/// run starts over on it, which takes a small part of a second.
+pub(super) fn open_late_file(
+    job: Option<ResMut<HydroJob>>,
+    mut shipped: ResMut<ShippedFile>,
+    mut tasks: ResMut<HydroTasks>,
+) {
+    let Some(mut job) = job else { return };
+    let age = job.age;
+    let HydroJob { stage, inputs, .. } = &mut *job;
+    let (Stage::Running(run), Some(inputs)) = (stage, inputs) else {
+        return;
     };
-    *stage = Stage::Running(run);
+    // A run that started with its file has taken it.
+    let Some(file) = shipped.take(age) else {
+        return;
+    };
+    debug!(age_years = age.0, "the shipped pass came; opening it");
+    let inputs = Arc::make_mut(inputs);
+    inputs.ready = Some(file);
+    let old = std::mem::replace(run, start_run(inputs.clone(), &tasks));
+    // The old task has at most a block left to do, beside a run that only opens a file.
+    #[cfg(not(target_arch = "wasm32"))]
+    tasks.stop(old);
+    #[cfg(target_arch = "wasm32")]
+    let _ = (old, &mut tasks);
 }
 
 /// A pass the region worker ran, as the page's own runs report theirs: its compute is the
@@ -1003,6 +1087,7 @@ fn remote_output(era: Arc<EraHydrology>, ms: f64, inputs: Option<&HydroInputs>) 
         peak_bytes: 0,
         units: 0,
         beyer: inputs.is_some_and(|i| i.climate.is_some()),
+        refused: None,
     }
 }
 
@@ -1024,7 +1109,7 @@ fn start_task(inputs: HydroInputs, tasks: &HydroTasks) -> Run {
     }
 }
 
-/// The web has no task pool threads (never called there: the web's runs are sliced).
+/// The web's page has no task pool threads: it runs the pass in slices.
 #[cfg(target_arch = "wasm32")]
 fn start_task(inputs: HydroInputs, _tasks: &HydroTasks) -> Run {
     Run::Sliced(HydroRun::new(
@@ -1157,6 +1242,12 @@ pub(super) fn poll_hydro_run(
         });
     }
     if let Some(notices) = notices.as_mut() {
+        if let Some(why) = &out.refused {
+            notices.write(super::HydroPassNotice::ShippedRefused {
+                age,
+                error: why.to_string(),
+            });
+        }
         for name in &h.unplaced_lake_levels {
             notices.write(super::HydroPassNotice::UnplacedLakeLevel {
                 age,
@@ -1165,6 +1256,13 @@ pub(super) fn poll_hydro_run(
         }
     }
     cache.running = None;
+    #[cfg(target_arch = "wasm32")]
+    {
+        let had_file = job.inputs.as_ref().is_some_and(|i| i.ready.is_some());
+        if (!had_file || out.refused.is_some()) && !job.missing.any() {
+            super::saved::keep(h);
+        }
+    }
     if job.missing.any()
         && let Some(notices) = notices.as_mut()
     {
@@ -1173,10 +1271,15 @@ pub(super) fn poll_hydro_run(
             missing: format!("{:?}", job.missing),
         });
     }
+    // The cache needn't hold the file too.
+    let mut inputs = job.inputs.take();
+    if let Some(inputs) = &mut inputs {
+        Arc::make_mut(inputs).ready = None;
+    }
     cache.insert_with_inputs(
         Arc::new(out.hydrology),
         std::mem::take(&mut job.missing),
-        job.inputs.take(),
+        inputs,
     );
     finished.write(event);
     commands.remove_resource::<HydroJob>();
@@ -1272,7 +1375,113 @@ pub(crate) mod tests {
             climate: Some(([Arc::new(read(&y.path())), Arc::new(read(&o.path()))], w)),
             climate_today: climate.today().map(|t| Arc::new(read(&t.path()))),
             table: climate_table(),
+            ready: None,
         }
+    }
+
+    /// `era` as the site ships it.
+    pub(crate) fn shipped_file(era: &EraHydrology) -> Arc<[u8]> {
+        let level = ruzstd::encoding::CompressionLevel::Fastest;
+        ruzstd::encoding::compress_to_vec(&era.to_bytes()[..], level).into()
+    }
+
+    /// Every run opens the pass shipped for its age, and works the pass out where the file is
+    /// broken or another age's.
+    #[test]
+    fn a_shipped_pass_is_opened_and_a_wrong_one_worked_out() {
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let sizes = LatticeSizes {
+            recent_n: 16,
+            deep_n: 8,
+        };
+        let mut inputs = tiny_inputs(0.0, sizes);
+        let run = |inputs: &HydroInputs| {
+            let native = run_parallel(inputs, &AtomicBool::new(false)).unwrap();
+            let mut sliced = HydroRun::new(inputs.clone(), Duration::from_micros(50));
+            let sliced: PassOutput = std::iter::repeat_with(|| sliced.poll_slice())
+                .find_map(|done| done)
+                .unwrap()
+                .unwrap();
+            assert_eq!(native.hydrology, sliced.hydrology);
+            assert_eq!(native.units, sliced.units);
+            native
+        };
+        let worked_out = run(&inputs);
+        assert!(worked_out.units > 0);
+        // Told apart from the pass's own by a name no pass gives.
+        let mut shipped = worked_out.hydrology.clone();
+        shipped.unplaced_lake_levels.push("shipped".to_owned());
+        inputs.ready = Some(shipped_file(&shipped));
+        let opened = run(&inputs);
+        assert_eq!(opened.hydrology, shipped);
+        assert_eq!(opened.units, 0);
+        // As a browser saves one.
+        inputs.ready = Some(shipped.to_bytes().into());
+        assert_eq!(run(&inputs).hydrology, shipped);
+
+        let mut other = shipped.clone();
+        other.age = YearsBp(35.0);
+        let whole = shipped_file(&shipped);
+        for wrong in [
+            shipped_file(&other),
+            whole[..whole.len() / 2].into(),
+            Arc::from(&b"<!doctype html>"[..]),
+        ] {
+            inputs.ready = Some(wrong);
+            let out = run(&inputs);
+            assert_eq!(out.hydrology, worked_out.hydrology);
+            assert!(out.refused.is_some());
+        }
+    }
+
+    /// A shipped file that comes while the pass is worked out is opened instead, and the cache
+    /// keeps no copy of it.
+    #[test]
+    fn a_late_shipped_pass_takes_over_the_run() {
+        use bevy::ecs::system::RunSystemOnce;
+
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let sizes = LatticeSizes {
+            recent_n: 64,
+            deep_n: 8,
+        };
+        let inputs = tiny_inputs(0.0, sizes);
+        let age = inputs.age;
+        let mut era = run_parallel(&inputs, &AtomicBool::new(false))
+            .unwrap()
+            .hydrology;
+        era.unplaced_lake_levels.push("shipped".to_owned());
+        let mut world = World::new();
+        world.init_resource::<HydroCache>();
+        world.init_resource::<LoadClock>();
+        world.init_resource::<Messages<HydroPassFinished>>();
+        world.init_resource::<Messages<HydroPassFailed>>();
+        let tasks = HydroTasks::default();
+        world.insert_resource(HydroJob {
+            age,
+            started: Instant::now(),
+            stage: Stage::Running(start_task(inputs.clone(), &tasks)),
+            missing: MissingInputs::default(),
+            inputs: Some(Arc::new(inputs)),
+        });
+        world.insert_resource(tasks);
+        world.insert_resource(ShippedFile::arrived(age, shipped_file(&era)));
+        world.run_system_once(open_late_file).unwrap();
+        assert_eq!(world.resource::<HydroTasks>().replaced(), 1);
+        // Once only: the file is taken.
+        world.run_system_once(open_late_file).unwrap();
+        assert_eq!(world.resource::<HydroTasks>().replaced(), 1);
+
+        let deadline = std::time::Instant::now() + Duration::from_secs(20);
+        while world.contains_resource::<HydroJob>() {
+            world.run_system_once(poll_hydro_run).unwrap();
+            assert!(std::time::Instant::now() < deadline, "the file isn't open");
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        let cache = world.resource::<HydroCache>();
+        let (hydrology, inputs) = cache.with_inputs(age).unwrap();
+        assert_eq!(*hydrology, era);
+        assert!(inputs.ready.is_none());
     }
 
     #[test]
@@ -1534,7 +1743,7 @@ pub(crate) mod tests {
             ),
             (
                 loading(Some(Vec::new()), ClimateLoads::Ready(None, None)),
-                "waiting for overview or previous task",
+                "waiting for overview, shipped pass or previous task",
             ),
             (
                 Stage::Running(Run::Sliced(HydroRun::new(inputs, Duration::from_millis(2)))),

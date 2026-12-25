@@ -286,6 +286,7 @@ impl CaptureSession {
             climate: beyer,
             climate_today,
             table: climate_table(),
+            ready: None,
         };
         let pass = run_parallel(&inputs, &AtomicBool::new(false))
             .map_err(|e| format!("the water pass at {} years: {e}", stop.0))?;

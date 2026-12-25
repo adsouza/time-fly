@@ -124,6 +124,11 @@ Success, as the owner described it, means:
   first holds in the cloud until the pass is done. Targets: native ≤ 1 s, web ≤ 5 s per era
   (reported, as the holds are), and a region's own generation stays within
   `EXPECTED_GEN_S_WEB`.
+- **Ready-made on the web** *(owner, 2026-12-25)*: a phone took about 13 s and more over a
+  pass, longer than a first dive waits. The site's build runs every stop's pass and ships it
+  (about 4.4 MB each). The game asks for the opening date's as it starts. A region that can't
+  wait works the pass out and takes the file if that comes first; a pass worked out this way is
+  saved in the browser for the next visit.
 
 ### 4.2 Region refinement
 

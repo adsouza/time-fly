@@ -4147,6 +4147,7 @@ fn main() -> AppExit {
                 budget: web_plant_budget() / div,
             },
             caps: PlantTier::Web.caps(),
+            crowds: false,
         });
     }
     if settings.minimap {
