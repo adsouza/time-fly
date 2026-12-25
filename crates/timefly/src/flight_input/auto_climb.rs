@@ -1,7 +1,6 @@
 //! The climb and descent that fly themselves (owner, 2026-12-24): one tap on the touchscreens'
 //! `Ascend` or `Descend` button (`ui::climb_buttons`), and the fly goes on until the next place to
-//! stop, or until it is told to. The touch gestures have no climb of their own. How fast it goes
-//! is the core's (`flight::descent`).
+//! stop, or until it is told to. How fast it goes is the core's (`flight::descent`).
 //!
 //! - **Down**, it stops about 50 m above the ground, from the globe through the clouds or from
 //!   anywhere in a region. From there the next tap takes it on to the ground or the water, the next
@@ -9,11 +8,13 @@
 //!   that the fly comes down there.
 //! - **Up**, it stops right under the water's surface, out of the water, over the globe, and as high
 //!   as the globe is flown.
+//! - **Held down**, a button takes the fly past those stops, all but the water's surface, for as
+//!   long as it is held.
 //! - **What the player can do meanwhile:** look round, fly forward or sideways, and double-tap a
 //!   place. The fly goes to the place first and then on down, so that it comes down there.
-//! - **What ends it early:** its button, any climb or descent the player asks for with the keys or
-//!   the wheel, or a screen opened over the game. One that a double-tap started also ends with the
-//!   flight to that place, if the player takes over on the way.
+//! - **What ends it early:** its button, any climb or descent the player asks for with the keys,
+//!   the wheel or a pinch, or a screen opened over the game. One that a double-tap started also
+//!   ends with the flight to that place, if the player takes over on the way.
 //! - **Through the clouds** and other moments the game holds the controls it waits, and then
 //!   goes on.
 
@@ -49,6 +50,8 @@ pub struct AutoClimb {
     up: bool,
     down: bool,
     to_place: bool,
+    /// The button that started it is still down.
+    held: bool,
 }
 
 impl AutoClimb {
@@ -81,18 +84,44 @@ impl AutoClimb {
         self.goes(way) || self.offers(way)
     }
 
-    /// Starts going that way, or stops if it already is.
-    pub fn toggle(&mut self, way: Way) {
+    /// Whether it goes that way until told to stop, not for as long as a button is held.
+    pub fn runs(&self, way: Way) -> bool {
+        self.goes(way) && !self.held
+    }
+
+    /// The button for that way goes down: starts going there, or stops if it already does.
+    pub fn press(&mut self, way: Way) {
         if self.goes(way) {
-            self.going = None;
+            self.stop();
         } else if self.offers(way) {
             self.going = Some(way);
+            self.held = true;
         }
+    }
+
+    /// The button for that way comes up: after a `tap` the fly goes on, after a longer hold it
+    /// stops.
+    pub fn release(&mut self, way: Way, tap: bool) {
+        if !self.held || self.going != Some(way) {
+            return;
+        }
+        self.held = false;
+        if !tap {
+            self.stop();
+        }
+    }
+
+    /// A quick tap on the button for that way.
+    #[cfg(test)]
+    pub fn toggle(&mut self, way: Way) {
+        self.press(way);
+        self.release(way, true);
     }
 
     /// Stops it.
     pub fn stop(&mut self) {
         self.going = None;
+        self.held = false;
     }
 }
 
@@ -165,6 +194,16 @@ impl Around {
     }
 }
 
+/// The next leg after `leg` under a held button.
+fn after(leg: Leg) -> Option<Leg> {
+    match leg {
+        Leg::ToFifty => Some(Leg::ToGround),
+        Leg::Dive => Some(Leg::ToBed),
+        Leg::OutOfWater => Some(Leg::Up),
+        _ => None,
+    }
+}
+
 /// What the climb remembers between frames.
 #[derive(Default)]
 pub(super) struct Climbing {
@@ -233,19 +272,20 @@ impl Climbing {
             || (f.minecraft && asked.held.move_local.y != 0.0)
             || f.keys.just_pressed(KeyCode::Space)
             || asked.scroll_lines != 0.0
+            || asked.travel_s.y != 0.0
             || asked.leave;
         // The player took over on the way to the place. Clouds in between are not the player's doing.
         let given_up =
             self.for_place && !to_place && (f.phase == NavPhase::Globe || f.phase.is_flying());
         self.for_place &= to_place;
-        let ended =
-            steered || given_up || f.modal || f.lost_focus || leaves_for_the_globe(before, f.phase);
+        let left = leaves_for_the_globe(before, f.phase) && !climb.held;
+        let ended = steered || given_up || f.modal || f.lost_focus || left;
         let mut going = climb.going.filter(|_| !ended);
         if let Some(way) = going
             && !to_place
         {
             let done;
-            (asked.climb, done) = self.climb(way, f, around);
+            (asked.climb, done) = self.climb(way, f, around, climb.held);
             if done {
                 going = None;
             }
@@ -254,6 +294,7 @@ impl Climbing {
         let (up, down) = offers(climb, f, around);
         AutoClimb {
             going,
+            held: climb.held && going.is_some(),
             up: up && !to_place,
             down: down && !to_place,
             to_place,
@@ -261,7 +302,7 @@ impl Climbing {
     }
 
     /// The climb multiple to ask for, if any, and whether the climb is over.
-    fn climb(&self, way: Way, f: &Frame, around: &Around) -> (Option<f32>, bool) {
+    fn climb(&mut self, way: Way, f: &Frame, around: &Around, held: bool) -> (Option<f32>, bool) {
         match f.view {
             FlightView::Globe if way == Way::Down => (Some(-GLOBE_CLIMB_MULTIPLE), false),
             FlightView::Globe => {
@@ -269,8 +310,17 @@ impl Climbing {
                 ((!there).then_some(GLOBE_CLIMB_MULTIPLE), there)
             }
             FlightView::Region => {
-                let climb = around.climb(self.leg, f.dt_s as f32);
+                let dt_s = f.dt_s as f32;
+                let mut climb = around.climb(self.leg, dt_s);
                 // A hop through the clouds has the height for now.
+                let there = climb.is_none() && f.phase.is_flying();
+                if there
+                    && held
+                    && let Some(next) = after(self.leg)
+                {
+                    self.leg = next;
+                    climb = around.climb(next, dt_s);
+                }
                 (climb, climb.is_none() && f.phase.is_flying())
             }
             FlightView::Uncontrolled => (None, false),

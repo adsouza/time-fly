@@ -1,19 +1,20 @@
-//! The touchscreens' `Ascend` and `Descend` buttons (owner, 2026-12-24), side by side in the HUD's
-//! column right below its `Climb` line: one tap and the fly goes up or down by itself ([`AutoClimb`]). While it
-//! does, that button reads `Stop`. Right on the water `Descend` reads `Plunge`, and right under it
-//! `Ascend` reads `Surface`.
+//! The touchscreens' `Ascend` and `Descend` buttons (owner, 2026-12-24), right above and below
+//! the `Climb` line in the HUD's column. A quick tap, and the fly goes up or down by itself
+//! ([`AutoClimb`]) while that button reads `Stop`; held, it goes for as long as the button is held.
+//! Right on the water `Descend` reads `Plunge`, and right under it `Ascend` reads `Surface`.
 //!
 //! They show with the key strip's gestures: once the last input was a touch, wherever the strip
 //! itself shows. A button with nowhere to go (on the ground, over the globe at its farthest, while
 //! the clouds hold the fly) fades and does nothing, and so do both on the way to a double-tapped
 //! place, where a touch on them ends the flight as one anywhere else does.
+use bevy::picking::pointer::{PointerId, PointerPressState};
 use bevy::prelude::*;
 
 use super::altitude::HudColumn;
 use super::key_strip::{InputKind, KeyStrip, LastInput};
 use super::position::spawn_position;
 use super::throttle::{Direction, ThrottleKind, ThrottleRow, chevron};
-use super::{BlocksCamera, HUD_READOUT_COLOR, TEXT_COLOR};
+use super::{BlocksCamera, GUTTER_PX, HUD_READOUT_COLOR, TEXT_COLOR};
 use crate::application::dive::DiveState;
 use crate::flight_input::{AutoClimb, Way};
 use crate::scene::fonts::FontRole;
@@ -26,9 +27,13 @@ const PILL_PX: Vec2 = Vec2::new(80.0, 28.0);
 /// column's lines, which take none.
 const REACH_PX: Vec2 = Vec2::new(8.0, 8.0);
 const CHEVRON_PX: f32 = 7.0;
+/// The least there is between the column and the strip.
+const GAP_PX: f32 = 4.0;
 /// The square that says stop.
 const STOP_PX: f32 = 9.0;
 const FONT_PX: f32 = 13.0;
+/// A button let go within this long (s) was tapped, not held.
+const TAP_S: f64 = 0.4;
 /// A button fades out and in over this long (s)...
 const FADE_S: f32 = 0.3;
 /// ...to this opacity.
@@ -44,15 +49,13 @@ const STOP: &str = "Stop";
 #[cfg(test)]
 pub(super) const WORDS: [&str; 5] = [ASCEND, DESCEND, PLUNGE, SURFACE, STOP];
 
-/// The column's row of the two buttons.
-#[derive(Component)]
-pub(super) struct ClimbRow;
-
 #[derive(Component, Clone, Copy, Debug, PartialEq)]
 pub(super) struct ClimbButton {
     pub(super) way: Way,
     /// 1, or less while it has nowhere to go.
     pub(super) opacity: f32,
+    /// What holds it down, and since when (s).
+    press: Option<(PointerId, f64)>,
 }
 
 /// What shows of a button.
@@ -94,11 +97,15 @@ impl Plugin for ClimbButtonsPlugin {
             .add_systems(Startup, spawn_buttons.after(spawn_position))
             .add_systems(
                 Update,
-                yield_to_restore.run_if(resource_exists::<ShotRestore>),
+                (
+                    let_go,
+                    yield_to_restore.run_if(resource_exists::<ShotRestore>),
+                ),
             )
             .add_systems(
                 PostUpdate,
-                (show_buttons, fade_buttons).before(bevy::ui::UiSystems::Prepare),
+                (show_buttons, fade_buttons, keep_off_the_strip)
+                    .before(bevy::ui::UiSystems::Prepare),
             );
     }
 }
@@ -109,101 +116,130 @@ fn spawn_buttons(
     lines: Query<&ThrottleKind, With<ThrottleRow>>,
 ) {
     let (column, rows) = *column;
-    let below_climb = rows
+    let climb = rows
         .iter()
         .position(|row| lines.get(row) == Ok(&ThrottleKind::Climb))
-        .map_or(rows.len(), |climb| climb + 1);
-    let row = commands
-        .spawn((
-            Name::new("Ascend and Descend"),
-            ClimbRow,
-            Node {
-                // What shows of the buttons lines up with the column.
-                margin: UiRect::axes(px(-REACH_PX.x), px(-REACH_PX.y)),
-                display: Display::None,
-                ..default()
-            },
-            Pickable::IGNORE,
-        ))
-        .with_children(|row| {
-            spawn_button(row, Way::Up, "Ascend button");
-            spawn_button(row, Way::Down, "Descend button");
-        })
-        .id();
-    commands.entity(column).insert_child(below_climb, row);
+        .unwrap_or(rows.len());
+    let above = spawn_button(&mut commands, Way::Up, "Ascend button");
+    let below = spawn_button(&mut commands, Way::Down, "Descend button");
+    commands
+        .entity(column)
+        .insert_child(climb, above)
+        .insert_child(climb + 2, below);
 }
 
-fn spawn_button(row: &mut ChildSpawnerCommands, way: Way, name: &'static str) {
+fn spawn_button(commands: &mut Commands, way: Way, name: &'static str) -> Entity {
     let part = |paint, base| Part { way, paint, base };
     // A chevron is one half of its turned box.
     let (direction, margin) = match way {
         Way::Up => (Direction::Up, UiRect::top(px(CHEVRON_PX * 0.5))),
         Way::Down => (Direction::Down, UiRect::bottom(px(CHEVRON_PX * 0.5))),
     };
-    row.spawn((
-        Name::new(name),
-        ClimbButton { way, opacity: 1.0 },
-        BlocksCamera,
-        Pickable::default(),
-        Node {
-            padding: UiRect::axes(px(REACH_PX.x), px(REACH_PX.y)),
-            ..default()
-        },
-    ))
-    .with_children(|b| {
-        b.spawn((
-            Pill,
-            part(Paint::Fill, HUD_READOUT_COLOR),
+    commands
+        .spawn((
+            Name::new(name),
+            ClimbButton {
+                way,
+                opacity: 1.0,
+                press: None,
+            },
+            BlocksCamera,
+            Pickable::default(),
             Node {
-                width: px(PILL_PX.x),
-                height: px(PILL_PX.y),
-                justify_content: JustifyContent::Center,
-                align_items: AlignItems::Center,
-                column_gap: px(6),
-                border_radius: BorderRadius::all(px(PILL_PX.y / 2.0)),
+                padding: UiRect::axes(px(REACH_PX.x), px(REACH_PX.y)),
+                // What shows of the button lines up with the column.
+                margin: UiRect::axes(px(-REACH_PX.x), px(-REACH_PX.y)),
+                display: Display::None,
                 ..default()
             },
-            BackgroundColor(HUD_READOUT_COLOR),
-            Pickable::IGNORE,
         ))
         .with_children(|b| {
             b.spawn((
-                Sign { way, going: false },
+                Pill,
+                part(Paint::Fill, HUD_READOUT_COLOR),
                 Node {
-                    margin,
+                    width: px(PILL_PX.x),
+                    height: px(PILL_PX.y),
+                    justify_content: JustifyContent::Center,
+                    align_items: AlignItems::Center,
+                    column_gap: px(6),
+                    border_radius: BorderRadius::all(px(PILL_PX.y / 2.0)),
                     ..default()
                 },
+                BackgroundColor(HUD_READOUT_COLOR),
                 Pickable::IGNORE,
-                children![(
-                    chevron(direction, CHEVRON_PX, TEXT_COLOR),
-                    part(Paint::Stroke, TEXT_COLOR)
-                )],
-            ));
-            b.spawn((
-                Sign { way, going: true },
-                part(Paint::Fill, TEXT_COLOR),
-                Node {
-                    width: px(STOP_PX),
-                    height: px(STOP_PX),
-                    border_radius: BorderRadius::all(px(2)),
-                    display: Display::None,
-                    ..default()
-                },
-                BackgroundColor(TEXT_COLOR),
-                Pickable::IGNORE,
-            ));
-            b.spawn((
-                ClimbWord(way),
-                part(Paint::Text, TEXT_COLOR),
-                Text::new(word(way, false, None)),
-                FontRole::Ui.text_font(FONT_PX),
-                TextColor(TEXT_COLOR),
-                TextLayout::no_wrap(),
-                Pickable::IGNORE,
-            ));
-        });
-    })
-    .observe(move |_: On<PointerClick>, mut climb: ResMut<AutoClimb>| climb.toggle(way));
+            ))
+            .with_children(|b| {
+                b.spawn((
+                    Sign { way, going: false },
+                    Node {
+                        margin,
+                        ..default()
+                    },
+                    Pickable::IGNORE,
+                    children![(
+                        chevron(direction, CHEVRON_PX, TEXT_COLOR),
+                        part(Paint::Stroke, TEXT_COLOR)
+                    )],
+                ));
+                b.spawn((
+                    Sign { way, going: true },
+                    part(Paint::Fill, TEXT_COLOR),
+                    Node {
+                        width: px(STOP_PX),
+                        height: px(STOP_PX),
+                        border_radius: BorderRadius::all(px(2)),
+                        display: Display::None,
+                        ..default()
+                    },
+                    BackgroundColor(TEXT_COLOR),
+                    Pickable::IGNORE,
+                ));
+                b.spawn((
+                    ClimbWord(way),
+                    part(Paint::Text, TEXT_COLOR),
+                    Text::new(word(way, false, None)),
+                    FontRole::Ui.text_font(FONT_PX),
+                    TextColor(TEXT_COLOR),
+                    TextLayout::no_wrap(),
+                    Pickable::IGNORE,
+                ));
+            });
+        })
+        .observe(
+            |on: On<PointerPress>,
+             time: Res<Time<Real>>,
+             mut climb: ResMut<AutoClimb>,
+             mut buttons: Query<&mut ClimbButton>| {
+                if let Ok(mut button) = buttons.get_mut(on.event_target()) {
+                    climb.press(button.way);
+                    button.press = Some((on.pointer.id, time.elapsed_secs_f64()));
+                }
+            },
+        )
+        .id()
+}
+
+/// Tells the climb that a button came up, wherever the finger went meanwhile.
+fn let_go(
+    time: Res<Time<Real>>,
+    pointers: Query<(&PointerId, &PointerPressState)>,
+    mut climb: ResMut<AutoClimb>,
+    mut buttons: Query<&mut ClimbButton>,
+) {
+    for mut button in &mut buttons {
+        let Some((by, since_s)) = button.press else {
+            continue;
+        };
+        if pointers
+            .iter()
+            .any(|(id, press)| *id == by && press.is_primary_pressed())
+        {
+            continue;
+        }
+        button.press = None;
+        climb.release(button.way, time.elapsed_secs_f64() - since_s < TAP_S);
+    }
 }
 
 /// What the button for `way` reads.
@@ -231,7 +267,7 @@ fn set_display(node: &mut Mut<Node>, shown: bool) {
     }
 }
 
-type RowNode = (With<ClimbRow>, Without<Sign>, Without<KeyStrip>);
+type ButtonNode = (With<ClimbButton>, Without<Sign>, Without<KeyStrip>);
 
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn show_buttons(
@@ -240,8 +276,7 @@ fn show_buttons(
     last: Option<Res<LastInput>>,
     restore: Option<Res<ShotRestore>>,
     strip: Query<&Node, With<KeyStrip>>,
-    mut row: Query<&mut Node, RowNode>,
-    mut buttons: Query<&mut Pickable, With<ClimbButton>>,
+    mut buttons: Query<(&mut Node, &mut Pickable), ButtonNode>,
     mut signs: Query<(&Sign, &mut Node), Without<KeyStrip>>,
     mut words: Query<(&ClimbWord, &mut Text)>,
 ) {
@@ -254,19 +289,41 @@ fn show_buttons(
     } else {
         Pickable::default()
     };
-    for mut node in &mut row {
+    for (mut node, mut picks) in &mut buttons {
         set_display(&mut node, touch && strip_shows && !restoring);
-    }
-    for mut picks in &mut buttons {
         picks.set_if_neq(pickable);
     }
     for (sign, mut node) in &mut signs {
-        set_display(&mut node, sign.going == climb.goes(sign.way));
+        set_display(&mut node, sign.going == climb.runs(sign.way));
     }
     for (&ClimbWord(way), mut text) in &mut words {
-        let word = word(way, climb.goes(way), dive.as_deref());
+        let word = word(way, climb.runs(way), dive.as_deref());
         if text.0 != word {
             text.0 = word.to_string();
+        }
+    }
+}
+
+type ColumnNode = (With<HudColumn>, Without<ClimbButton>, Without<KeyStrip>);
+
+/// With the buttons in it, the column is too tall for a phone held sideways: whatever of it would
+/// reach the strip (the compass, first) goes beside it instead.
+fn keep_off_the_strip(
+    buttons: Query<&Node, With<ClimbButton>>,
+    strip: Query<(&Node, &ComputedNode, &UiGlobalTransform), With<KeyStrip>>,
+    mut column: Query<&mut Node, ColumnNode>,
+) {
+    let shown = buttons.iter().any(|n| n.display != Display::None);
+    // The strip as last laid out.
+    let top_px = strip
+        .iter()
+        .filter(|(node, laid, _)| shown && node.display != Display::None && laid.size.y > 0.0)
+        .map(|(_, laid, at)| (at.translation.y - laid.size.y * 0.5) * laid.inverse_scale_factor)
+        .next();
+    let max_height = top_px.map_or(auto(), |top| px((top - GUTTER_PX - GAP_PX).max(0.0)));
+    for mut node in &mut column {
+        if node.max_height != max_height {
+            node.max_height = max_height;
         }
     }
 }

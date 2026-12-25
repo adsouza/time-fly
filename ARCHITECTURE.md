@@ -617,13 +617,15 @@ modes that take over the controls (a dive, a globe swap, a destination) stop the
 `Ascend` and `Descend` buttons (`ui::climb_buttons`) and a double-tap on a place set `AutoClimb`,
 and `flight_input::auto_climb` then asks for the climb each frame until its next stop (about 50 m
 above the ground, the ground, under the water, the bed; or the water's surface, out of it, over the
-globe), waiting out the clouds and any flight to a place. The touch gestures have no climb of their
-own. Region hops reset climb and carry cruise through the clouds at up to 3×. Turnbacks stop both.
-Input over UI is ignored for flight. The HUD's `Cruise` and `Climb` lines show the fly's measured
-speeds (`ui::measured_speed`), not the throttles: each frame the meter samples the fly in the world
-on screen and smooths its forward and vertical speed over `Time<Real>`, skipping any frame across a
-world change or a placement (`FlyPlacements`, recorded by navigation, the benches and bug-shot
-repros, so a hop's ~100 km re-base never reads as speed).
+globe), waiting out the clouds and any flight to a place. A button held down asks for it only until
+it is let go. Two fingers that spread or pinch climb exactly as far as they move. After a swipe the
+fly glides on (`flight_input::swipe`), at a speed set by the swipe's pace and length; the glide is
+kept with the throttles, and stops with them. Region hops reset climb and carry cruise through the
+clouds at up to 3×. Turnbacks stop both. Input over UI is ignored for flight. The HUD's `Cruise` and
+`Climb` lines show the fly's measured speeds (`ui::measured_speed`), not the throttles: each frame
+the meter samples the fly in the world on screen and smooths its forward and vertical speed over
+`Time<Real>`, skipping any frame across a world change or a placement (`FlyPlacements`, recorded by
+navigation, the benches and bug-shot repros, so a hop's ~100 km re-base never reads as speed).
 
 ### The globe
 

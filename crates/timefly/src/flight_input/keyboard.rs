@@ -129,12 +129,13 @@ impl Holds {
 }
 
 /// The cruise and climb throttles: speed multiples the keys set and leave set, in
-/// [`CRUISE_RANGE`] and [`CLIMB_RANGE`], with each step combo's hold.
+/// [`CRUISE_RANGE`] and [`CLIMB_RANGE`], with each step combo's hold, and a swipe's glide.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
 pub struct Throttles {
     cruise: f32,
     climb: f32,
     holds: Holds,
+    glide: Vec2,
 }
 
 impl Throttles {
@@ -146,6 +147,16 @@ impl Throttles {
     /// The climb multiple: up above zero, down below.
     pub fn climb(&self) -> f32 {
         self.climb
+    }
+
+    /// How fast the fly glides on after a swipe ([`super::swipe`]), in multiples as the cruise's:
+    /// `x` to the right, `y` back.
+    pub(crate) fn glide(&self) -> Vec2 {
+        self.glide
+    }
+
+    pub(super) fn set_glide(&mut self, glide: Vec2) {
+        self.glide = glide;
     }
 
     /// Sets both throttles, clamped to their ranges (for tests and tools); the holds are kept.
@@ -166,14 +177,16 @@ impl Throttles {
 
     /// Keep moving through a region crossing. Cap once even if loading takes many frames.
     pub(crate) fn cross_clouds(&mut self) {
-        let cruise = self.cruise.min(3.0);
+        let (cruise, glide) = (self.cruise.min(3.0), self.glide);
         self.stop();
         self.cruise = cruise;
+        self.glide = glide;
     }
 
     /// Stop cruising after an impact. A held cruise key must be released to restart.
     pub(crate) fn stop_cruise(&mut self) {
         self.cruise = 0.0;
+        self.glide = Vec2::ZERO;
         self.holds.cruise_up.stop();
         self.holds.cruise_down.stop();
     }
@@ -183,6 +196,7 @@ impl Throttles {
     pub fn stop(&mut self) {
         self.cruise = 0.0;
         self.climb = 0.0;
+        self.glide = Vec2::ZERO;
         for hold in self.holds.each() {
             hold.stop();
         }
@@ -223,7 +237,7 @@ fn combos(keys: &ButtonInput<KeyCode>, mac: bool) -> [bool; 4] {
 ///   [`REPEAT_DELAY_S`] held, every [`REPEAT_EVERY_S`]; the values clamp to their ranges;
 /// - `Shift` with `←` / `→` strafes while held (and does not turn); otherwise `←` / `→` turn
 ///   (`→` is `+1`), with or without the altitude modifier;
-/// - `Space` pressed stops both throttles ([`Throttles::stop`]).
+/// - `Space` pressed stops both throttles and a swipe's glide ([`Throttles::stop`]).
 ///
 /// The axes are `move_local = (strafe, climb, -cruise)`, `turn` and `pitch`.
 pub fn throttle_step(
@@ -249,6 +263,7 @@ pub fn throttle_step(
     let combos = combos(keys, mac);
     if keys.just_pressed(KeyCode::Space) {
         throttles.set(0.0, 0.0);
+        throttles.glide = Vec2::ZERO;
         // A combo released on the stop frame must be ready for the very next press.
         for (hold, active) in throttles.holds.each().into_iter().zip(combos) {
             *hold = if active { Hold::Spent } else { Hold::Released };

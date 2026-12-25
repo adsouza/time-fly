@@ -79,6 +79,17 @@ impl TargetWorld<'_, '_> {
         }
     }
 
+    /// Whether the player sees the fly from below, as when looking up in a region.
+    pub fn camera_below_fly(&self, view: FlightView) -> bool {
+        let (FlightView::Region, Some(fly)) = (view, self.fly.as_ref()) else {
+            return false;
+        };
+        let origin = self.origin.as_deref().copied().unwrap_or_default();
+        self.region_camera
+            .single()
+            .is_ok_and(|(_, eye)| origin.to_local(eye.translation()).y < fly.pos_m.y)
+    }
+
     /// How far (m) the fly is above what is under it: the ground or the water, or a roof or a
     /// treetop not far down; over the globe, sea level.
     pub fn drop_m(&self, view: FlightView) -> Option<f32> {

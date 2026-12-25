@@ -129,8 +129,9 @@ fn a_climb_or_descent_of_the_players_own_ends_it() {
             flight.step(&region_frame(&input), &high());
             assert!(!flight.on(), "{way:?} {keys:?}");
         }
-        let changes: [fn(&mut Frame); 3] = [
+        let changes: [fn(&mut Frame); 4] = [
             |f| f.raw_scroll_lines = 1.0,
+            |f| f.touch.spread = 0.1,
             |f| f.modal = true,
             |f| f.lost_focus = true,
         ];
@@ -262,6 +263,70 @@ fn it_goes_from_stop_to_stop() {
     assert_eq!(flight.step(&f, &under(0.25)), SWIM_CLIMB_MULTIPLE);
     flight.step(&f, &on_water());
     assert!(!flight.on() && flight.climb.offers(Way::Up));
+}
+
+/// Owner, 2026-12-24: "hold down the ascend/descend buttons to keep ascending/descending & then
+/// stop the ascent/descent when they release the button", and after "a quick tap" go on.
+#[test]
+fn a_held_button_goes_on_past_the_stops_until_it_is_let_go() {
+    let keys = ButtonInput::default();
+    let f = region_frame(&keys);
+    let landed = |mut around: Around| {
+        around.limits.at_floor = true;
+        around
+    };
+    let held_at = |way: Way, around: Around| {
+        let mut flight = in_region(way, around);
+        flight.climb.stop();
+        flight.step(&f, &around);
+        flight.climb.press(way);
+        assert!(flight.step(&f, &around) != 0.0);
+        assert!(flight.climb.goes(way) && !flight.climb.runs(way));
+        flight
+    };
+    let mut flight = held_at(Way::Down, high());
+    // Past 50 m to the water, where it stays: to go under is a press of its own.
+    for drop_m in [60.0, DESCENT_END_M, 20.0, 2.0] {
+        assert!(flight.step(&f, &above(drop_m)) < 0.0, "{drop_m}");
+    }
+    assert_eq!(flight.step(&f, &landed(on_water())), 0.0);
+    assert!(!flight.on());
+    flight.climb.release(Way::Down, false);
+    assert!(!flight.on());
+
+    // Let go, it stops; the other button's release is not its own.
+    let mut flight = held_at(Way::Down, high());
+    flight.climb.release(Way::Up, false);
+    assert!(flight.step(&f, &high()) < 0.0);
+    flight.climb.release(Way::Down, false);
+    assert_eq!(flight.step(&f, &high()), 0.0);
+    assert!(!flight.on());
+
+    // A tap goes on, to 50 m, and a press stops it.
+    let mut flight = held_at(Way::Down, high());
+    flight.climb.release(Way::Down, true);
+    assert!(flight.step(&f, &high()) < 0.0 && flight.climb.runs(Way::Down));
+    flight.climb.press(Way::Down);
+    flight.climb.release(Way::Down, false);
+    assert_eq!(flight.step(&f, &high()), 0.0);
+    let mut flight = held_at(Way::Down, high());
+    flight.climb.release(Way::Down, true);
+    flight.step(&f, &above(DESCENT_END_M));
+    assert!(!flight.on());
+
+    // Up, out of the water and on into the air, and on over the globe.
+    let mut flight = held_at(Way::Up, under(0.38));
+    assert!(flight.step(&f, &on_water()) > 0.0);
+    let mut out = frame(&keys, FlightView::Uncontrolled);
+    out.phase = NavPhase::Climbing {
+        elapsed_s: 0.1,
+        centre: None,
+    };
+    flight.step(&out, &held());
+    let mut globe = frame(&keys, FlightView::Globe);
+    globe.phase = NavPhase::Globe;
+    assert_eq!(flight.step(&globe, &high()), GLOBE_CLIMB_MULTIPLE);
+    assert!(flight.on());
 }
 
 /// A swipe carried the fly off the water, or over the shallows, before it dived.

@@ -1,6 +1,9 @@
 //! Recognizes flight gestures in logical window pixels (owner, 2026-12-24): one finger turns and
-//! flies forward and back, two tilt the view and fly sideways. How far apart two fingers are
-//! means nothing. Climbing has buttons (`ui::climb_buttons`).
+//! flies forward and back, two tilt the view and fly sideways. A swipe that turns or flies drags
+//! the ground under the fly along: down is forward, to the right turns or flies left (owner, after
+//! trying the opposite on a phone). Two fingers that spread bring the ground closer, as on a map,
+//! and that pinch take it away: the fly comes down or goes up exactly as far as they move, or the
+//! other way with the camera below it. To go farther there are buttons (`ui::climb_buttons`).
 
 use bevy::input::touch::{TouchInput, TouchPhase};
 use bevy::platform::collections::HashMap;
@@ -13,6 +16,12 @@ pub(super) const DOUBLE_TAP_MAX_S: f64 = 0.35;
 /// A swipe within this slope of level or upright is only that: a finger never moves quite straight,
 /// and a swipe forward should not turn the fly.
 const STRAIGHT_SLOPE: f32 = 0.3;
+/// Two fingers swipe once their middle has gone this far (px), and pinch or spread once the gap
+/// between them has changed by [`PINCH_PX`]: whichever comes first, until a finger lifts or lands.
+const SWIPE_PX: f32 = 10.0;
+const PINCH_PX: f32 = 16.0;
+/// Fingers closer than this (px) count as this far apart, so that the last of a pinch is no leap.
+const LEAST_GAP_PX: f32 = 30.0;
 
 #[derive(Clone, Copy)]
 struct Tap {
@@ -40,8 +49,15 @@ impl Contact {
 #[derive(Clone, Copy)]
 enum Shape {
     Single(Vec2),
-    /// The middle of two fingers.
-    Pair(Vec2),
+    /// Two fingers' middle, and the gap between them.
+    Pair(Vec2, f32),
+}
+
+/// What two fingers turned out to do.
+#[derive(Clone, Copy)]
+enum Pair {
+    Swipe,
+    Pinch,
 }
 
 #[derive(Default)]
@@ -50,16 +66,24 @@ pub(super) struct Gestures {
     blocked: bool,
     last_tap: Option<Tap>,
     baseline: Option<Shape>,
+    pair: Option<Pair>,
 }
 
-#[derive(Default)]
+#[derive(Clone, Copy, Default)]
 pub(super) struct TouchIntent {
     /// How far the view turns and tilts (px).
     pub look: Vec2,
     /// How far a swipe flies (px): `x` to the right, `y` back.
     pub travel: Vec2,
+    /// How far two fingers spread, or pinched below zero: the logarithm of how many times as far
+    /// apart they are.
+    pub spread: f32,
     pub double_tap: Option<Vec2>,
     pub started: bool,
+    /// A finger tapped the world.
+    pub tapped: bool,
+    /// A finger is on the world.
+    pub down: bool,
 }
 
 impl Gestures {
@@ -68,7 +92,13 @@ impl Gestures {
         for contact in self.contacts.values_mut() {
             contact.tap = None;
         }
+        self.rebase();
+    }
+
+    /// Measures what follows from where the fingers are.
+    fn rebase(&mut self) {
         self.baseline = self.shape();
+        self.pair = None;
     }
 
     /// Keep the whole sequence with the UI if any finger starts on it.
@@ -119,7 +149,7 @@ impl Gestures {
                             ..default()
                         };
                     }
-                    self.baseline = self.shape();
+                    self.rebase();
                 }
                 TouchPhase::Moved => {
                     if let Some(contact) = self.contacts.get_mut(&id) {
@@ -141,6 +171,7 @@ impl Gestures {
                         && !self.blocked
                         && let Some(tap) = tap
                     {
+                        intent.tapped = true;
                         if self.last_tap.take().is_some_and(|first| {
                             tap.at_s - first.at_s <= DOUBLE_TAP_MAX_S
                                 && first.position.distance(position) <= DOUBLE_TAP_RADIUS_PX
@@ -158,11 +189,12 @@ impl Gestures {
                     if self.contacts.is_empty() {
                         self.blocked = false;
                     }
-                    self.baseline = self.shape();
+                    self.rebase();
                 }
             }
         }
         self.flush(&mut intent);
+        intent.down = !self.blocked && !self.contacts.is_empty();
         intent
     }
 
@@ -177,7 +209,8 @@ impl Gestures {
                 first.tap.map_or(first.position, |t| t.position),
             )),
             Some(second) if contacts.next().is_none() => {
-                Some(Shape::Pair((first.position + second.position) * 0.5))
+                let (a, b) = (first.position, second.position);
+                Some(Shape::Pair((a + b) * 0.5, a.distance(b).max(LEAST_GAP_PX)))
             }
             _ => None,
         }
@@ -188,15 +221,33 @@ impl Gestures {
         let next = self.shape();
         match (self.baseline, next) {
             (Some(Shape::Single(before)), Some(Shape::Single(after))) => {
-                // Up is forward.
                 let swipe = straighten(after - before);
-                intent.look.x += swipe.x;
-                intent.travel.y += swipe.y;
+                intent.look.x -= swipe.x;
+                intent.travel.y -= swipe.y;
             }
-            (Some(Shape::Pair(before)), Some(Shape::Pair(after))) => {
+            (Some(Shape::Pair(before, gap_before)), Some(Shape::Pair(after, gap))) => {
+                let pinched = match self.pair {
+                    Some(pair) => matches!(pair, Pair::Pinch),
+                    None => {
+                        let swiped = before.distance(after) / SWIPE_PX;
+                        let pinched = (gap - gap_before).abs() / PINCH_PX;
+                        if swiped.max(pinched) < 1.0 {
+                            // Too little to tell yet.
+                            return;
+                        }
+                        let pinch = pinched > swiped;
+                        self.pair = Some(if pinch { Pair::Pinch } else { Pair::Swipe });
+                        pinch
+                    }
+                };
+                if pinched {
+                    intent.spread += (gap / gap_before).ln();
+                    self.baseline = next;
+                    return;
+                }
                 let swipe = straighten(after - before);
                 intent.look.y += swipe.y;
-                intent.travel.x += swipe.x;
+                intent.travel.x -= swipe.x;
             }
             _ => {}
         }

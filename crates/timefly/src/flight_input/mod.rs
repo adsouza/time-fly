@@ -4,6 +4,7 @@ mod auto_climb;
 mod clicks;
 mod keyboard;
 pub mod minecraft;
+mod swipe;
 mod target;
 mod throttle_rules;
 mod touch;
@@ -40,6 +41,7 @@ pub use self::keyboard::{
 use self::auto_climb::{Around, Climbing};
 use self::clicks::Clicks;
 use self::minecraft::{MinecraftKeys, limit_cruise, speed_up_climb};
+use self::swipe::{SCREEN_S, Swipe};
 use self::target::{Destination, TargetWorld};
 pub(crate) use self::throttle_rules::ThrottleLimits;
 use self::throttle_rules::{apply_limits, controls_handed_over};
@@ -55,9 +57,9 @@ pub struct ThrottleControl<'w> {
 }
 
 impl ThrottleControl<'_> {
-    /// The cruise multiple: forward above zero, backward below.
+    /// The cruise multiple, with a swipe's glide: forward above zero, backward below.
     pub fn cruise(&self) -> f32 {
-        self.throttles.cruise()
+        self.throttles.cruise() - self.throttles.glide().y
     }
 
     /// Both throttles to zero ([`Throttles::stop`]).
@@ -90,6 +92,9 @@ pub struct MouseGrab {
 pub const LEAVE_KEY: KeyCode = KeyCode::Backspace;
 /// Trackpad pixels per scroll line.
 pub const PIXELS_PER_LINE: f32 = 24.0;
+/// Fingers spread to e times as far apart take the fly as far as this long (s) of the 1x climb: by
+/// 0.8 of its height, or near the ground by 2 m.
+const SPREAD_S: f32 = 1.0;
 /// Time constant for the part of a scroll gesture that continues after the event.
 const SCROLL_COAST_S: f64 = 0.12;
 const MAX_SCROLL_COAST_LINES: f64 = 4.0;
@@ -259,8 +264,11 @@ struct InputState {
     mouse_look: bool,
     coast_scroll_lines: f64,
     gestures: Gestures,
+    swipe: Swipe,
     clicks: Clicks,
     destination: Option<Destination>,
+    /// Whether the camera was below the fly as this pinch began.
+    pinched_from_below: Option<bool>,
     /// The climb that flies itself, between frames.
     climbing: Climbing,
     /// Whether the flight keys went to a focused copyable message last frame.
@@ -376,6 +384,17 @@ fn gather_intent(
         &no_keys,
     );
     let mut asked = decide_intent(&mut state, &frame, *throttles, *limits);
+    if !frame.touch.down || frame.touch.started {
+        state.pinched_from_below = None;
+    }
+    if frame.touch.spread != 0.0 {
+        // Spreading brings what is seen past the fly closer, as on a map (owner, 2026-12-24): the
+        // ground, or from under the fly what is above it.
+        let below = || target_world.camera_below_fly(frame.view);
+        if *state.pinched_from_below.get_or_insert_with(below) {
+            asked.travel_s.y = -asked.travel_s.y;
+        }
+    }
     let mut climb = *auto_climb;
     if state.climbing.redirected(climb) {
         // `Stop`, or a turn the other way, ends the flight to a place as well.
@@ -576,6 +595,18 @@ fn read_frame<'k>(
     }
 }
 
+/// Steps the glide that the fly's last swipe left it with.
+fn step_glide(swipe: &mut Swipe, f: &Frame, throttles: &mut Throttles, max_cruise: f32) {
+    if f.handed_over || f.modal || f.lost_focus || f.view == FlightView::Uncontrolled {
+        // No swipe goes on through these; the glide goes with the throttles.
+        *swipe = Swipe::default();
+        return;
+    }
+    let dt_s = f.dt_s as f32;
+    let glide = swipe.step(throttles.glide(), &f.touch, f.short_side, dt_s, max_cruise);
+    throttles.set_glide(glide);
+}
+
 /// What the frame's input asks for: the throttles stepped by the keys and limited, the held
 /// axes, touch travel, look, coasting scroll and whether to leave, and where to pick a flight
 /// to a place. Clears a flight to a place that any input interrupts.
@@ -610,6 +641,7 @@ fn decide_intent(
     } else {
         throttle_step(before, keys, dt_s, f.mac)
     };
+    step_glide(&mut state.swipe, f, &mut next, limits.max_cruise);
     if view == FlightView::Uncontrolled {
         // The game holds the controls: whatever the keys stepped is dropped, and a combo held
         // now waits for a fresh press once the controls are back.
@@ -617,9 +649,8 @@ fn decide_intent(
     }
     apply_limits(&mut next, limits);
     let leave = keys.just_pressed(LEAVE_KEY);
-    // A swipe as long as the screen is wide is 1.5 seconds of cruise.
-    let travel = f.touch.travel * (1.5 / f.short_side);
-    let travel_s = Vec3::new(travel.x, 0.0, travel.y);
+    let travel = f.touch.travel * (SCREEN_S / f.short_side);
+    let travel_s = Vec3::new(travel.x, -f.touch.spread * SPREAD_S, travel.y);
     // `↑` / `↓` tilt the view as a vertical drag would (dragging down looks further down).
     let key_look_px =
         -held.pitch * KEY_PITCH_DEG_PER_S.to_radians() * dt_s as f32 / LOOK_RADIANS_PER_PX;
@@ -700,6 +731,12 @@ fn finish_intent(
         // The axes carry the throttles as stopped and limited this frame.
         held.move_local.y = next.climb();
         held.move_local.z = -next.cruise();
+    }
+    let glide = next.glide();
+    if glide != Vec2::ZERO {
+        held.move_local.x = (held.move_local.x + glide.x).clamp(-1.0, 1.0);
+        held.move_local.z += glide.y;
+        limit_cruise(&mut held, limits.max_cruise);
     }
     if let Some(multiple) = climb {
         held.move_local.y = multiple;

@@ -2462,7 +2462,7 @@ mod chase {
             &[(0, Moved, a + pan), (1, Moved, b + pan)],
         );
         let fly = *app.world().resource::<FlyState>();
-        assert!(fly.pos_m.x > start.pos_m.x);
+        assert!(fly.pos_m.x < start.pos_m.x);
         assert!(fly.pitch < start.pitch);
         assert_eq!((fly.pos_m.y, fly.yaw), (start.pos_m.y, start.yaw));
         assert_eq!(fly.pos_m.z, start.pos_m.z);
@@ -2472,13 +2472,19 @@ mod chase {
             window,
             &[(0, Ended, a + pan), (1, Ended, b + pan)],
         );
+        // The swipe glides on until a tap.
+        let glided = app.world().resource::<FlyState>().pos_m;
+        assert!(glided.x < fly.pos_m.x);
+        let aside = Vec2::new(200.0, 120.0);
+        send(&mut app, window, &[(3, Started, aside), (3, Ended, aside)]);
+        let fly = *app.world().resource::<FlyState>();
         let drag = Vec2::new(60.0, 10.0);
         send(&mut app, window, &[(2, Started, a), (2, Moved, a + drag)]);
         let turned = *app.world().resource::<FlyState>();
-        assert!(turned.yaw < fly.yaw);
+        assert!(turned.yaw > fly.yaw);
         assert_eq!((turned.pitch, turned.pos_m), (fly.pitch, fly.pos_m));
-        let up = drag - Vec2::Y * 100.0;
-        send(&mut app, window, &[(2, Moved, a + up)]);
+        let down = drag + Vec2::Y * 100.0;
+        send(&mut app, window, &[(2, Moved, a + down)]);
         let forward = *app.world().resource::<FlyState>();
         assert_eq!((forward.yaw, forward.pitch), (turned.yaw, turned.pitch));
         let ahead = Quat::from_rotation_y(turned.yaw) * Vec3::NEG_Z;
@@ -2624,11 +2630,12 @@ mod chase {
         let drag = Vec2::new(60.0, 0.0);
         send(&mut app, window, &[(0, Started, a), (0, Moved, a + drag)]);
         let turned = *app.world().resource::<FlyState>();
-        assert!(turned.yaw < start.yaw && turned.pos_m.y < start.pos_m.y);
-        let on = drag - Vec2::Y * 60.0;
+        assert!(turned.yaw > start.yaw && turned.pos_m.y < start.pos_m.y);
+        let on = drag + Vec2::Y * 60.0;
         send(&mut app, window, &[(0, Moved, a + on)]);
         let forward = *app.world().resource::<FlyState>();
-        assert!(forward.pos_m.xz().distance(turned.pos_m.xz()) > 1.0);
+        let ahead = (Quat::from_rotation_y(forward.yaw) * Vec3::NEG_Z).as_dvec3();
+        assert!((forward.pos_m - turned.pos_m).dot(ahead) > 1.0);
         assert!(forward.pos_m.y < turned.pos_m.y);
         send(&mut app, window, &[(0, Ended, a + on)]);
         // Two fingers tilt the view.
@@ -2637,6 +2644,50 @@ mod chase {
         send(&mut app, window, &[(1, Moved, a + up), (2, Moved, b + up)]);
         assert!(app.world().resource::<FlyState>().pitch > forward.pitch);
         assert!(descends(&app));
+    }
+
+    /// Owner, 2026-12-24: spreading brings the ground closer, as on a map, but takes the fly up "if
+    /// the camera is below the fly".
+    #[test]
+    fn spreading_brings_what_the_camera_sees_closer() {
+        use bevy::input::touch::TouchPhase::{Ended, Moved, Started};
+
+        use crate::flight_input::AutoClimb;
+        use crate::flight_input::tests::send;
+
+        for (eye_m, spread_px, up) in [
+            (20.0, 40.0, false),
+            (20.0, -40.0, true),
+            (-20.0, 40.0, true),
+            (-20.0, -40.0, false),
+        ] {
+            let (mut app, window) = descending();
+            app.world_mut().resource_mut::<AutoClimb>().stop();
+            app.update();
+            let start = app.world().resource::<FlyState>().pos_m;
+            let world = app.world_mut();
+            let mut eye = world
+                .query_filtered::<&mut GlobalTransform, With<RegionCamera>>()
+                .single_mut(world)
+                .unwrap();
+            *eye = GlobalTransform::from_translation(start.as_vec3() + Vec3::Y * eye_m);
+            let (a, b) = (Vec2::new(150.0, 300.0), Vec2::new(250.0, 300.0));
+            let apart = Vec2::X * spread_px * 0.5;
+            send(&mut app, window, &[(1, Started, a), (2, Started, b)]);
+            let to = [(1, Moved, a - apart), (2, Moved, b + apart)];
+            send(&mut app, window, &to);
+            let end = app.world().resource::<FlyState>().pos_m;
+            assert_eq!(end.y > start.y, up, "{eye_m} {spread_px}: {start} to {end}");
+            assert!((end.y - start.y).abs() > 1.0);
+            assert_eq!(end.xz(), start.xz());
+            send(
+                &mut app,
+                window,
+                &[(1, Ended, a - apart), (2, Ended, b + apart)],
+            );
+            app.update();
+            assert_eq!(app.world().resource::<FlyState>().pos_m, end);
+        }
     }
 
     #[test]
