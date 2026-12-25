@@ -21,7 +21,7 @@
 // the flow, two phases half a period apart (`flow_phase_weights`), so the water moves and never
 // pulses; rapids (`rapid_from_speed`) scroll faster, ripple harder and break white. Their tint
 // is silty brown when slow, clear when fast (`river_tint`). A longer flow cycle carries surface
-// highlights downstream at two scales for low and high views. Lakes and the sea (ribbon at
+// highlights downstream as streaks at three scales for low and high views. Lakes and the sea (ribbon at
 // least RIBBON_NONE_M) keep the swell, the swash and the shore's foam below.
 //
 // A river's tidal mouth, drawn as standing sea (the Indus below Thatta, the Amazon's arms),
@@ -210,7 +210,12 @@ const RIVER_RIPPLE_SLOPE: f32 = 0.06;
 // The surface highlights have time to travel before fading into the next pattern. The period
 // divides the render clock's hourly wrap. The coarse pattern stays visible from higher up.
 const CURRENT_PERIOD_S: f32 = 8.0;
-const CURRENT_COARSE_SCALE_M: f32 = 40.0;
+const CURRENT_COARSE_M: f32 = 27.0;
+// The finest streaks' width (m), their length over their width, and the farthest (m) they go
+// before they fade: several of their lengths, so the eye can follow one.
+const CURRENT_DETAIL_M: f32 = 3.0;
+const CURRENT_STRETCH: f32 = 3.0;
+const CURRENT_DETAIL_TRAVEL_M: f32 = 40.0;
 // `GRAVITY_MPS2` in water.rs: the standing waves' wavelength is 2π v² / g.
 const GRAVITY_MPS2: f32 = 9.81;
 // `STANDING_WAVE_SLOPE` in water.rs: the standing waves' largest slope in a full rapid.
@@ -694,33 +699,65 @@ fn brush(xz: vec2<f32>, scale_m: f32, z: f32, seed: u32) -> f32 {
     return gradient_noise3(vec3<i32>(i32(c.x), i32(c.y), i32(zc)), vec3<f32>(q - c, z - zc), seed);
 }
 
-// Blend two independently seeded patterns in noise-cell units. On a slow reach, blending nearby
-// samples of the same pattern would mostly hold it in place, since the weights counter its travel.
-fn current_pattern(xz: vec2<f32>, travel: vec2<f32>, phases: vec2<f32>, weights: vec2<f32>) -> f32 {
-    let a = xz - travel * phases.x;
-    let b = xz - travel * phases.y;
-    return dot(weights, vec2<f32>(
-        gradient_noise2(vec2<i32>(floor(a)), fract(a), 353u),
-        gradient_noise2(vec2<i32>(floor(b)), fract(b), 359u),
-    ));
+// Light patches on a river's surface, carried downstream: noise CURRENT_STRETCH times longer
+// along the flow than across it, in CURRENT_DETAIL_M streaks among larger ones, with
+// CURRENT_COARSE_M ones for wide rivers and for the view from high up. `offsets` are how far the
+// flow has carried each of the two phases, whose patterns have their own seeds: blending two
+// samples of one pattern would mostly hold it in place on a slow reach. (Until 2026-12-25 the
+// patches were round, 40 m across, and their detail moved at 0.4 of the flow, so on a slow
+// river they changed in place and never seemed to run.) The frames are those of `streaks`.
+fn current_streaks(xz: vec2<f32>, dir: vec2<f32>, offsets: vec2<f32>, weights: vec2<f32>, s: f32, seed: u32) -> f32 {
+    let k = atan2(dir.y, dir.x) / TAU * STREAK_DIRECTIONS;
+    let k0 = floor(k);
+    let a = k - k0;
+    var n = vec2<f32>(0.0);
+    for (var i = 0; i < 2; i++) {
+        let bin = k0 + f32(i);
+        let angle = bin * TAU / STREAK_DIRECTIONS;
+        let along_dir = vec2<f32>(cos(angle), sin(angle));
+        let across_dir = vec2<f32>(-along_dir.y, along_dir.x);
+        let frame = 2u * u32(bin - STREAK_DIRECTIONS * floor(bin / STREAK_DIRECTIONS));
+        for (var j = 0; j < 2; j++) {
+            let p = xz - dir * offsets[j];
+            let q = vec2<f32>(dot(p, across_dir), dot(p, along_dir) / CURRENT_STRETCH) / s;
+            let c = floor(q);
+            n[i] += weights[j] * gradient_noise2(vec2<i32>(c), q - c, seed + frame + u32(j));
+        }
+    }
+    return (n.x * (1.0 - a) + n.y * a) * inverseSqrt((1.0 - a) * (1.0 - a) + a * a);
 }
 
-fn current_highlights(xz: vec2<f32>, flow: vec2<f32>, speed: f32, footprint: f32, t: f32, jitter: f32) -> f32 {
-    let coarse = octave_weight(footprint, CURRENT_COARSE_SCALE_M);
-    if coarse <= 0.0 {
+fn current_highlights(xz: vec2<f32>, flow: vec2<f32>, speed: f32, ribbon: f32, footprint: f32, t: f32, jitter: f32) -> f32 {
+    let scales = vec3<f32>(CURRENT_DETAIL_M, 3.0 * CURRENT_DETAIL_M, CURRENT_COARSE_M);
+    let shown = vec3<f32>(
+        octave_weight(footprint, scales.x), octave_weight(footprint, scales.y), octave_weight(footprint, scales.z),
+    );
+    if shown.z <= 0.0 || speed <= 0.0 {
         return 0.0;
     }
+    let dir = flow / speed;
     let phases = fract(vec2<f32>(0.0, 0.5) + fract(t / CURRENT_PERIOD_S + jitter));
     let weights = normalize(smoothstep(vec2<f32>(0.0), vec2<f32>(1.0), 1.0 - abs(2.0 * phases - 1.0)));
-    // Exaggerate surface motion for flight, with the greatest boost on slow lowland reaches.
-    let travel = flow * ((2.0 + 9.0 / (1.0 + speed)) * CURRENT_PERIOD_S);
-    var pattern = current_pattern(xz / CURRENT_COARSE_SCALE_M, travel / CURRENT_COARSE_SCALE_M, phases, weights);
-    let fine = octave_weight(footprint, look.flow.y);
-    if fine > 0.0 {
-        let detail = current_pattern(xz / look.flow.y, 0.4 * travel / look.flow.y, phases, weights);
-        pattern = mix(pattern, detail, 0.65 * fine);
+    // Exaggerate surface motion for flight, with the greatest boost on slow lowland reaches: a
+    // river at 0.3 m/s seems to run at 4.6, one at 3 m/s at 13.
+    let travel = speed * (2.0 + 8.0 / (0.3 + speed)) * CURRENT_PERIOD_S;
+    // The fine streaks go less far, or a bend would tear them.
+    let near_offsets = min(travel, CURRENT_DETAIL_TRAVEL_M) * phases;
+    // On a narrow river the coarse streaks would be wider than the water: there they show only
+    // from high up, where the finer ones are gone.
+    let wide = max(0.55 * smoothstep(0.5, 1.5, ribbon / CURRENT_COARSE_M), 1.0 - shown.y);
+    let strengths = shown * vec3<f32>(0.60, 0.60, wide);
+    var pattern = 0.0;
+    if strengths.x > 0.0 {
+        pattern += strengths.x * current_streaks(xz, dir, near_offsets, weights, scales.x, 353u);
     }
-    return 0.20 * coarse * smoothstep(-0.12, 0.50, pattern);
+    if strengths.y > 0.0 {
+        pattern += strengths.y * current_streaks(xz, dir, near_offsets, weights, scales.y, 431u);
+    }
+    if strengths.z > 0.0 {
+        pattern += strengths.z * current_streaks(xz, dir, travel * phases, weights, scales.z, 499u);
+    }
+    return 0.20 * shown.z * smoothstep(-0.12, 0.50, pattern);
 }
 
 // Standing waves at xz in water flowing along unit `dir`, wavelength `lambda` (m), their phase
@@ -1002,7 +1039,7 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
         let speed = length(flow);
         let rapid = rapid_from_speed(speed);
         let jitter = flow_jitter(xz);
-        current = current_highlights(xz, flow, speed, footprint, t, jitter) * flowing * (1.0 - 0.65 * rapid);
+        current = current_highlights(xz, flow, speed, w.ribbon, footprint, t, jitter) * flowing * (1.0 - 0.65 * rapid);
         let weights = flow_phase_weights(t, jitter);
         let p = fract(t / look.flow.x + jitter);
         let q = fract(p + 0.5);
@@ -1156,7 +1193,8 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     let fresnel = sky_share(normal, v, look.sky_zenith.w);
     let sky = reflected_sky(normal, v, look.sky_zenith.rgb, look.sky_horizon.rgb);
     let sheen = water_sheen(water, plume + river_w * river_silt(length(w.flow)));
-    let reflection = max(mix(fresnel, 1.0, current), sheen);
+    // The current's streaks show over silty water's sheen too, or on a slow river hardly any would.
+    let reflection = mix(max(fresnel, sheen), 1.0, current);
     let mirrored = reflection * (1.0 - foam);
     if draws_shoals() {
         // What shows of the water's own colour over the bed, then its reflection over both.
