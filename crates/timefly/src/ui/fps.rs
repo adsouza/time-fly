@@ -171,8 +171,8 @@ fn update_model_lod_status(
 }
 
 /// The render scale readout's text: `Render scale 75%` (whole percent), with ` (pinned)` for a
-/// pinned scale; `None` (hidden) at 1.0. The readout also hides while the region view is not
-/// stretched (the globe, where nothing is scaled, even with a pinned scale).
+/// pinned scale; `None` (hidden) at 1.0. The readout also hides while no view is stretched
+/// (natively the globe, where nothing is scaled, even with a pinned scale).
 pub fn render_scale_label(scale: f32, pinned: bool) -> Option<String> {
     let percent = (scale * 100.0).round() as u32;
     (percent < 100).then(|| {
@@ -189,11 +189,10 @@ fn update_render_scale_status(
     mut shown: Local<Option<Option<String>>>,
     mut status: Query<(&mut Visibility, &mut Text), With<RenderScaleStatus>>,
 ) {
-    let stretched = scaled.as_deref().is_some_and(ScaledView::is_stretched);
     let label = scale
         .as_deref()
-        .filter(|_| stretched)
-        .and_then(|s| render_scale_label(s.scale(), s.is_pinned()));
+        .zip(scaled.as_deref().filter(|view| view.is_stretched()))
+        .and_then(|(s, view)| render_scale_label(s.scale_of(view.world()), s.is_pinned()));
     // Only when the shown percent or the pinned state changes: a rewritten text lays out again.
     if shown.as_ref() == Some(&label) {
         return;

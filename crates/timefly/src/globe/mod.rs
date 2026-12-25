@@ -45,6 +45,7 @@ use timefly_core::surface::{FrameSelection, Timeline};
 use tracing::instrument;
 
 use crate::clock::{LoadClock, add_load_clock};
+use crate::cloud::{CloudDensity, OPAQUE_FROM};
 use crate::data::{GlobeData, GlobeLoadError, GlobeLoadState};
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::diagnostics::{DiagnosticsContext, FirstInteractiveFrame};
@@ -66,7 +67,7 @@ use timefly_core::globe::plate_lod::{
     seam_weights,
 };
 
-use crate::scene::{GlobeCamera, GlobeRenderStatus, GlobeSun, SUN_DIRECTION};
+use crate::scene::{GlobeCamera, GlobeRenderStatus, GlobeSun, SUN_DIRECTION, edges};
 pub use timefly_core::globe::{EARTH_RADIUS_KM, ELEVATION_EXAGGERATION};
 
 /// Render layer of the fixed recent globe.
@@ -527,6 +528,7 @@ fn spawn_globe_camera(
         globe_view_layers(RECENT_LAYER),
         // The game UI draws over the globe (the bridge cameras render offscreen).
         IsDefaultUiCamera,
+        edges(),
     ));
 }
 
@@ -806,6 +808,7 @@ fn assemble_globe(
             DebandDither::Disabled,
             Transform::from_xyz(0.0, 0.0, CAMERA_DISTANCE_KM).looking_at(Vec3::ZERO, Vec3::Y),
             RenderLayers::layer(layer),
+            edges(),
         ));
     }
     scene.insert_resource(GlobeScene {
@@ -1297,6 +1300,7 @@ fn sync_bridge_cameras(
     status: Res<GlobeRenderStatus>,
     mut images: ResMut<Assets<Image>>,
     mut composites_m: ResMut<Assets<CompositeMaterial>>,
+    cloud: Option<Res<CloudDensity>>,
     mut main: Query<
         (&Camera, &Transform, &Projection, &mut RenderLayers),
         (With<GlobeCamera>, Without<BridgeCamera>),
@@ -1317,13 +1321,18 @@ fn sync_bridge_cameras(
     };
     let warming_up = *status == GlobeRenderStatus::PreparingGpu;
     let mode = scene.view.map_or(GlobeMode::Recent, |v| v.mode);
-    let wanted = presentation_layers(mode, warming_up);
+    let covered = !warming_up && cloud.is_some_and(|cloud| cloud.0 >= OPAQUE_FROM);
+    let wanted = if covered {
+        covered_layers()
+    } else {
+        presentation_layers(mode, warming_up)
+    };
     if *layers != wanted {
         *layers = wanted;
     }
     let bridging = mode == GlobeMode::Bridge;
     // Not while the globe camera is off (a region view replaces it).
-    let active = camera.is_active && (warming_up || bridging);
+    let active = camera.is_active && !covered && (warming_up || bridging);
     let size = new_target_size(active, camera.physical_target_size(), scene.target_size);
     if let Some(size) = size {
         resize_bridge_targets(&mut scene, &mut images, &mut composites_m, size);
@@ -1338,6 +1347,13 @@ fn sync_bridge_cameras(
         follow_view((&mut t, &mut p), (transform, projection));
         aim_bridge(bridge_camera, &mut target, &scene);
     }
+}
+
+/// The layers the globe camera draws under a closed cloud: all but the globe, whose shaders
+/// would run for every pixel without any of it showing. The sun is in the atmosphere's layer and
+/// lights the fly, so that layer stays.
+fn covered_layers() -> RenderLayers {
+    RenderLayers::from_layers(&[ATMOSPHERE_LAYER, FLY_LAYER, CLOUD_LAYER])
 }
 
 /// The layers the presentation camera draws in `mode`. The offscreen cameras prepare both
@@ -1583,6 +1599,15 @@ mod tests {
         let warming = presentation_layers(GlobeMode::Deep, true);
         assert!(warming.intersects(&RenderLayers::layer(DEEP_LAYER)));
         assert!(warming.intersects(&RenderLayers::layer(COMPOSITE_LAYER)));
+        let covered = covered_layers();
+        for hidden in [RECENT_LAYER, DEEP_LAYER, COMPOSITE_LAYER] {
+            let hidden = RenderLayers::layer(hidden);
+            assert!(!covered.intersects(&hidden), "{hidden:?}");
+        }
+        for shown in [ATMOSPHERE_LAYER, FLY_LAYER, CLOUD_LAYER] {
+            let shown = RenderLayers::layer(shown);
+            assert!(covered.intersects(&shown), "{shown:?}");
+        }
     }
 
     #[test]

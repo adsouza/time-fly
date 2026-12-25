@@ -208,6 +208,37 @@ fn leaving_the_region_resets_the_ladder_but_not_its_pins() {
     }
 }
 
+/// A fast machine's globe started soft: the frames that prepared its graphics had lowered the
+/// scale before anything was seen (2026-12-25).
+#[test]
+fn the_globes_scale_waits_for_the_loading_screen_to_go() {
+    let mut app = App::new();
+    app.add_message::<crate::terrain::TerrainQualityChanged>()
+        .add_systems(Update, update_quality_ladder)
+        .init_resource::<NoiseQuality>()
+        .insert_resource(RenderScale::default().with_globe())
+        .insert_resource(LadderLoad {
+            dt_s: 0.5,
+            load: Some(FrameLoad::paced(500.0, 1000.0 / 60.0)),
+            last_gpu_s: None,
+        });
+    app.world_mut().spawn((GlobeCamera, Camera::default()));
+    for (status, softens) in [
+        (GlobeRenderStatus::PreparingGpu, false),
+        (GlobeRenderStatus::Interactive { first_frame: 9 }, true),
+    ] {
+        app.insert_resource(status.clone());
+        for _ in 0..12 {
+            app.update();
+        }
+        let scale = app
+            .world()
+            .resource::<RenderScale>()
+            .scale_of(ScaledWorld::Globe);
+        assert_eq!(scale < 1.0, softens, "{status:?}: {scale}");
+    }
+}
+
 #[test]
 fn the_load_is_the_gpu_time_while_fresh_else_the_frame_time() {
     let hz60 = Some(1000.0 / 60.0);
@@ -377,8 +408,9 @@ fn variable_gpu_load_preserves_rung_order() {
     assert!(drops > 0 && restores > 0);
 }
 
-#[test]
-fn the_region_camera_knows_its_target_whenever_the_scale_changes() {
+/// An app that moves its world cameras between the window, 1200 by 800 pixels at two a point, and
+/// the scaled image.
+fn scaling_app() -> App {
     use bevy::render::camera::camera_system;
     use bevy::window::{WindowCreated, WindowResized, WindowResolution, WindowScaleFactorChanged};
 
@@ -398,15 +430,21 @@ fn the_region_camera_knows_its_target_whenever_the_scale_changes() {
             ..default()
         },
     ));
+    app
+}
+
+#[test]
+fn the_region_camera_knows_its_target_whenever_the_scale_changes() {
+    let mut app = scaling_app();
     let camera = app
         .world_mut()
         .spawn((RegionCamera, Camera3d::default()))
         .id();
-    // A phone's screen: the UI is drawn at the scale factor of the camera that draws it.
+    // A phone's screen: the view keeps the window's logical size.
     for (scale, factor, size) in [
         (1.0, 2.0, UVec2::new(1200, 800)),
         (0.5, 1.0, UVec2::new(600, 400)),
-        (0.75, 1.0, UVec2::new(900, 600)),
+        (0.75, 1.5, UVec2::new(900, 600)),
         (1.0, 2.0, UVec2::new(1200, 800)),
     ] {
         app.insert_resource(RenderScale::dynamic_at(scale));
@@ -415,4 +453,60 @@ fn the_region_camera_knows_its_target_whenever_the_scale_changes() {
         assert_eq!(camera.target_scaling_factor(), Some(factor), "at {scale}");
         assert_eq!(camera.physical_target_size(), Some(size), "at {scale}");
     }
+}
+
+#[test]
+fn the_scaled_view_follows_the_active_world_camera() {
+    let mut app = scaling_app();
+    let inactive = Camera {
+        is_active: false,
+        ..default()
+    };
+    let world = app.world_mut();
+    let globe = world
+        .spawn((GlobeCamera, Camera3d::default(), IsDefaultUiCamera))
+        .id();
+    let region = world
+        .spawn((RegionCamera, Camera3d::default(), inactive))
+        .id();
+    let mut scale = RenderScale::default().with_globe();
+    scale.globe = Some(RenderScaleController::dynamic_at(0.5));
+    scale.reset();
+    assert_eq!(scale.scale(), 0.5, "a region starts at the globe's scale");
+    app.insert_resource(scale);
+
+    let show = |app: &mut App, shown: Entity, hidden: Entity| {
+        for (camera, active) in [(shown, true), (hidden, false)] {
+            app.world_mut().get_mut::<Camera>(camera).unwrap().is_active = active;
+        }
+        app.update();
+        let world = app.world_mut();
+        let ui: Vec<Entity> = world
+            .query_filtered::<Entity, With<IsDefaultUiCamera>>()
+            .iter(world)
+            .collect();
+        let stretch: Vec<Entity> = world
+            .query_filtered::<Entity, With<RegionStretchCamera>>()
+            .iter(world)
+            .collect();
+        assert_eq!(ui, stretch, "the stretch camera carries the UI");
+        assert_eq!(ui.len(), 1);
+        let shown = world.get::<Camera>(shown).unwrap();
+        assert_eq!(shown.physical_target_size(), Some(UVec2::new(600, 400)));
+        assert_eq!(shown.logical_target_size(), Some(Vec2::new(600.0, 400.0)));
+        assert!(matches!(
+            world.get::<RenderTarget>(hidden),
+            Some(RenderTarget::Window(WindowRef::Primary))
+        ));
+        world.resource::<ScaledView>().world()
+    };
+    assert_eq!(show(&mut app, globe, region), ScaledWorld::Globe);
+    assert_eq!(show(&mut app, region, globe), ScaledWorld::Region);
+    assert_eq!(show(&mut app, globe, region), ScaledWorld::Globe);
+
+    // Natively the globe isn't scaled, and has the UI back.
+    app.insert_resource(RenderScale::dynamic_at(0.5));
+    app.update();
+    assert!(!app.world().resource::<ScaledView>().is_stretched());
+    assert!(app.world().get::<IsDefaultUiCamera>(globe).is_some());
 }

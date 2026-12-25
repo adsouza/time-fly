@@ -51,6 +51,7 @@ pub mod worker;
 use std::sync::Arc;
 use std::time::Duration;
 
+use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::RenderDir;
@@ -80,6 +81,13 @@ pub const WEB_GEN_BUDGET_MS: f64 = 6.0;
 /// Aegean's first entry took 628 slices of 6 ms in Chrome (≈ 10.5 s); at 12 ms about half as
 /// many.
 pub const WEB_GEN_LARGE_BUDGET_MS: f64 = 12.0;
+/// The large budget's share of a frame that takes longer than a computer's: at a fixed 12 ms a
+/// frame a region's 630 slices took minutes on an iPad whose frames took half a second each (the
+/// owner's, 2026-12-25), and a frame that waits for the graphics chip leaves the page idle.
+const LARGE_BUDGET_SHARE: f64 = 1.0 / 3.0;
+/// The most a slow frame's share grows to: the sound queue bridges a hold of 350 ms at most
+/// (`web_startup.js`).
+const MOST_GEN_BUDGET_MS: f64 = 100.0;
 /// The web's generation budget per frame while a neighbour preloads during flight
 /// ([`RequestPurpose::Neighbour`]): the region on screen is being flown, so the slice is half the
 /// usual one. The large budget still wins under an opaque cloud.
@@ -448,15 +456,19 @@ pub fn web_budget() -> Duration {
     Duration::from_secs_f64(WEB_GEN_BUDGET_MS / 1000.0)
 }
 
-/// The slice budget for a time-boxed run started with `base`: at least
-/// [`WEB_GEN_LARGE_BUDGET_MS`] when it may take the large budget; else at most
-/// [`WEB_FLIGHT_GEN_BUDGET_MS`] for a neighbour preloading during flight (`flight_preload`);
-/// `base` otherwise. Native runs are not time-boxed, so none of this applies to them.
-pub fn gen_budget(base: Duration, large: bool, flight_preload: bool) -> Duration {
+/// The slice budget for a time-boxed run started with `base`, when the last frame took `frame`: at
+/// least [`WEB_GEN_LARGE_BUDGET_MS`], or its share of a slow frame ([`LARGE_BUDGET_SHARE`]), when
+/// it may take the large budget; else at most [`WEB_FLIGHT_GEN_BUDGET_MS`] for a neighbour
+/// preloading during flight (`flight_preload`); `base` otherwise. Native runs are not time-boxed,
+/// so none of this applies to them.
+pub fn gen_budget(base: Duration, large: bool, flight_preload: bool, frame: Duration) -> Duration {
+    let ms = |ms: f64| Duration::from_secs_f64(ms / 1000.0);
     if large {
-        base.max(Duration::from_secs_f64(WEB_GEN_LARGE_BUDGET_MS / 1000.0))
+        let share = frame.mul_f64(LARGE_BUDGET_SHARE);
+        base.max(ms(WEB_GEN_LARGE_BUDGET_MS))
+            .max(share.min(ms(MOST_GEN_BUDGET_MS)))
     } else if flight_preload {
-        base.min(Duration::from_secs_f64(WEB_FLIGHT_GEN_BUDGET_MS / 1000.0))
+        base.min(ms(WEB_FLIGHT_GEN_BUDGET_MS))
     } else {
         base
     }
@@ -467,6 +479,28 @@ pub fn gen_budget(base: Duration, large: bool, flight_preload: bool) -> Duration
 /// (`NavPhase::allows_large_gen_budget`); `false` without it.
 #[derive(Resource, Copy, Clone, Debug, Default, PartialEq, Eq)]
 pub struct LargeGenBudget(pub bool);
+
+/// What sets a time-boxed run's budget each frame ([`gen_budget`]).
+#[derive(SystemParam)]
+pub(crate) struct GenPace<'w> {
+    large: Option<Res<'w, LargeGenBudget>>,
+    time: Option<Res<'w, Time<Real>>>,
+}
+
+impl GenPace<'_> {
+    /// Whether the large budget holds.
+    pub(crate) fn is_large(&self) -> bool {
+        self.large.as_ref().is_some_and(|large| large.0)
+    }
+
+    pub(crate) fn budget(&self, base: Duration, flight_preload: bool) -> Duration {
+        let frame = self
+            .time
+            .as_ref()
+            .map_or(Duration::ZERO, |time| time.delta());
+        gen_budget(base, self.is_large(), flight_preload, frame)
+    }
+}
 
 impl GenMode {
     /// The web's time box.
@@ -600,21 +634,35 @@ impl Plugin for RegionPlugin {
 mod tests {
     use super::*;
 
+    /// A computer's frame.
+    const FRAME: Duration = Duration::from_micros(16_667);
+
+    #[test]
+    fn the_large_budget_is_a_share_of_a_slow_frame() {
+        let ms = |v: f64| Duration::from_secs_f64(v / 1000.0);
+        let budget = |large, frame| gen_budget(web_budget(), large, false, ms(frame));
+        assert_eq!(budget(true, 60.0), ms(60.0).mul_f64(LARGE_BUDGET_SHARE));
+        assert!(budget(true, 60.0) > ms(WEB_GEN_LARGE_BUDGET_MS));
+        assert_eq!(budget(true, 1_000.0), ms(MOST_GEN_BUDGET_MS));
+        // A region on screen keeps its frames.
+        assert_eq!(budget(false, 1_000.0), web_budget());
+    }
+
     #[test]
     fn the_large_budget_doubles_the_web_budget() {
         let ms = |v: f64| Duration::from_secs_f64(v / 1000.0);
         assert_eq!(
-            gen_budget(web_budget(), false, false),
+            gen_budget(web_budget(), false, false, FRAME),
             ms(WEB_GEN_BUDGET_MS)
         );
         assert_eq!(
-            gen_budget(web_budget(), true, false),
+            gen_budget(web_budget(), true, false, FRAME),
             ms(WEB_GEN_LARGE_BUDGET_MS)
         );
         assert_eq!(WEB_GEN_LARGE_BUDGET_MS, 2.0 * WEB_GEN_BUDGET_MS);
         // A larger base (a test's) is never shrunk.
-        assert_eq!(gen_budget(ms(20.0), true, false), ms(20.0));
-        assert_eq!(gen_budget(ms(0.5), false, false), ms(0.5));
+        assert_eq!(gen_budget(ms(20.0), true, false, FRAME), ms(20.0));
+        assert_eq!(gen_budget(ms(0.5), false, false, FRAME), ms(0.5));
     }
 
     #[test]
@@ -623,17 +671,17 @@ mod tests {
         assert_eq!(WEB_FLIGHT_GEN_BUDGET_MS, 3.0);
         // A preload during flight takes half the usual web slice.
         assert_eq!(
-            gen_budget(web_budget(), false, true),
+            gen_budget(web_budget(), false, true, FRAME),
             ms(WEB_FLIGHT_GEN_BUDGET_MS)
         );
         // Under an opaque cloud (no region to keep smooth) the large budget wins.
         assert_eq!(
-            gen_budget(web_budget(), true, true),
+            gen_budget(web_budget(), true, true, FRAME),
             ms(WEB_GEN_LARGE_BUDGET_MS)
         );
         // Native generation is unaffected: a flight preload never changes the other cases.
-        assert_eq!(gen_budget(web_budget(), false, false), web_budget());
+        assert_eq!(gen_budget(web_budget(), false, false, FRAME), web_budget());
         // A base already below it (a test's) is never grown.
-        assert_eq!(gen_budget(ms(0.5), false, true), ms(0.5));
+        assert_eq!(gen_budget(ms(0.5), false, true, FRAME), ms(0.5));
     }
 }

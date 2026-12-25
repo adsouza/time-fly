@@ -9,6 +9,7 @@
 //! other. Nothing here imports a feature; the architecture check fails on either.
 
 mod atmosphere;
+mod edges;
 pub mod fonts;
 mod geyser;
 mod message_focus;
@@ -22,6 +23,7 @@ pub(crate) mod tail;
 mod towns;
 
 pub use atmosphere::*;
+pub(crate) use edges::{EdgesPlugin, edges};
 pub(crate) use geyser::GeyserClearings;
 pub use message_focus::CopyableMessage;
 pub(crate) use message_focus::MessageFocus;

@@ -5795,6 +5795,7 @@ dependencies = [
  "async-lock",
  "base64",
  "bevy",
+ "bevy_anti_alias",
  "bevy_internal",
  "bevy_kira_audio",
  "blocking",

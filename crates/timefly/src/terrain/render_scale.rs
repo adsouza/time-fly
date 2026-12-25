@@ -1,5 +1,5 @@
-//! The region view's dynamic render scale (M4 Task 13d) and the quality ladder it shares with the
-//! terrain noise simplification.
+//! The region's and the globe's dynamic render scale (M4 Task 13d) and the quality ladder it shares
+//! with the terrain noise simplification.
 //!
 //! **What it does.** At a scale `s` < 1 the [`RegionCamera`] draws its 3D scene into an image of
 //! `s` × its target's size (its depth prepass and MSAA targets follow, being sized from that
@@ -21,12 +21,18 @@
 //! (`noise_quality`, `timefly_core::render_scale`). A pinned rung (`--noise=`,
 //! `--render-scale=`) is skipped: the ladder never changes it, and the other rung still adapts.
 //!
-//! **Window coordinates.** The scaled image is not the window, so a window position maps into
-//! the region camera's viewport by the ratio of their logical sizes ([`window_to_view`]; tap-to-fly).
+//! **The globe** has a scale of its own in the browser, where the owner's iPad drew one frame of it
+//! a second at the screen's full size (2026-12-25). It has no noise rung, comes down fast
+//! ([`RenderScaleController::hasty`]) and is drawn and stretched as the region is. A region entered
+//! from it starts at its scale. Natively the globe is drawn at full size.
+//!
+//! **Window coordinates.** The scaled image has the target's logical size, so what places things
+//! by a camera's viewport (labels, markers, a tap) reads window positions, but for the rounding
+//! to whole pixels, which [`window_to_view`] takes out for a tap.
 
 use bevy::asset::RenderAssetUsages;
 use bevy::camera::visibility::RenderLayers;
-use bevy::camera::{CameraUpdateSystems, RenderTarget};
+use bevy::camera::{CameraUpdateSystems, ImageRenderTarget, RenderTarget};
 use bevy::core_pipeline::tonemapping::{DebandDither, Tonemapping};
 use bevy::image::ImageSampler;
 use bevy::prelude::*;
@@ -39,7 +45,7 @@ use super::events::TerrainQualityChanged;
 use super::noise_quality::{NoiseQuality, Switch};
 use super::view::REGION_CAMERA_ORDER;
 use crate::diagnostics::gpu_time::{GpuFrameMeasured, GpuFrameTime};
-use crate::scene::RegionCamera;
+use crate::scene::{GlobeCamera, GlobeRenderStatus, RegionCamera};
 
 /// The stretch camera's layer: nothing is on it (it draws only the UI).
 pub const STRETCH_LAYER: usize = 8;
@@ -73,21 +79,50 @@ impl Default for FrameBudget {
     }
 }
 
-/// The region view's render scale: dynamic, or pinned by `--render-scale=` (web
-/// `?render-scale=`) or a bug-shot repro.
+/// The render scale: dynamic, or pinned by `--render-scale=` (web `?render-scale=`) or a
+/// bug-shot repro.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub struct RenderScale {
+    /// The region view's.
     controller: RenderScaleController,
+    /// The globe's, in the browser.
+    globe: Option<RenderScaleController>,
+}
+
+/// The world that draws scaled.
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub enum ScaledWorld {
+    #[default]
+    Region,
+    Globe,
 }
 
 impl RenderScale {
     /// Pinned at `pin` (clamped to `[RENDER_SCALE_PIN_MIN, 1]`), or dynamic.
     pub fn new(pin: Option<f32>) -> RenderScale {
-        RenderScale {
+        let scale = RenderScale {
             controller: match pin {
                 Some(scale) => RenderScaleController::pinned(scale),
                 None => RenderScaleController::dynamic(),
             },
+            globe: None,
+        };
+        if cfg!(target_arch = "wasm32") {
+            scale.with_globe()
+        } else {
+            scale
+        }
+    }
+
+    /// The globe scales too, pinned where the region is.
+    pub(crate) fn with_globe(self) -> RenderScale {
+        let globe = match self.controller.pin() {
+            Some(scale) => RenderScaleController::pinned(scale),
+            None => RenderScaleController::hasty(),
+        };
+        RenderScale {
+            globe: Some(globe),
+            ..self
         }
     }
 
@@ -96,12 +131,21 @@ impl RenderScale {
     pub(crate) fn dynamic_at(scale: f32) -> RenderScale {
         RenderScale {
             controller: RenderScaleController::dynamic_at(scale),
+            globe: None,
         }
     }
 
-    /// The scale now: 1.0 draws the region straight to its target.
+    /// The region's scale now: 1.0 draws it straight to its target.
     pub fn scale(&self) -> f32 {
         self.controller.scale()
+    }
+
+    /// `world`'s scale now.
+    pub fn scale_of(&self, world: ScaledWorld) -> f32 {
+        match world {
+            ScaledWorld::Region => self.scale(),
+            ScaledWorld::Globe => self.globe.as_ref().map_or(1.0, |g| g.scale()),
+        }
     }
 
     pub fn is_pinned(&self) -> bool {
@@ -121,8 +165,22 @@ impl RenderScale {
         self.controller.at_top()
     }
 
+    /// Starts the region over: where the globe scales, at the globe's scale, which its slow
+    /// frames have already found; else at 1.0. A pin stays.
     pub(crate) fn reset(&mut self) {
-        self.controller.reset();
+        self.controller = self.started();
+    }
+
+    fn started(&self) -> RenderScaleController {
+        match (self.controller.pin(), &self.globe) {
+            (Some(pin), _) => RenderScaleController::pinned(pin),
+            (None, Some(globe)) => RenderScaleController::dynamic_at(globe.scale()),
+            (None, None) => RenderScaleController::dynamic(),
+        }
+    }
+
+    pub(crate) fn advance_globe(&mut self, input: ScaleInput) -> Option<ScaleChange> {
+        self.globe.as_mut()?.advance(input)
     }
 
     pub(crate) fn advance(&mut self, input: ScaleInput) -> Option<ScaleChange> {
@@ -297,27 +355,48 @@ pub(crate) fn measure_frame_load(
     );
 }
 
-/// Runs the ladder while the region camera is active; resets both rungs when it is not (a new
-/// region starts at full detail and full scale, pins kept).
+/// Whether the globe's frames say what drawing it costs: behind the loading screen they say how
+/// long its graphics took to prepare, and left a fast machine a soft globe to start with.
+fn settled(status: &GlobeRenderStatus) -> bool {
+    matches!(status, GlobeRenderStatus::Interactive { .. })
+}
+
+/// Runs the ladder while the region camera is active. While it is not, both rungs start over (a
+/// new region starts at full detail and full scale, or the globe's, pins kept) and the globe's
+/// scale follows its own frames.
 pub(crate) fn update_quality_ladder(
     mut noise: ResMut<NoiseQuality>,
     mut scale: ResMut<RenderScale>,
-    ladder: Option<Res<LadderLoad>>,
-    budget: Option<Res<FrameBudget>>,
+    (ladder, budget): (Option<Res<LadderLoad>>, Option<Res<FrameBudget>>),
     cameras: Query<&Camera, With<RegionCamera>>,
+    globes: Query<&Camera, With<GlobeCamera>>,
+    globe_status: Option<Res<GlobeRenderStatus>>,
     mut changes: MessageWriter<TerrainQualityChanged>,
 ) {
+    let budget_ms = budget.as_deref().copied().unwrap_or_default().ms;
     if !cameras.iter().any(|camera| camera.is_active) {
         noise.reset();
-        if *scale != RenderScale::new(scale.controller.pin()) {
+        if scale.controller != scale.started() {
             scale.reset();
+        }
+        if scale.globe.is_some()
+            && let Some(ladder) = ladder
+            && globes.iter().any(|camera| camera.is_active)
+            && globe_status.is_none_or(|status| settled(&status))
+            && let Some(change) = scale.advance_globe(ScaleInput {
+                dt_s: ladder.dt_s,
+                load: ladder.load,
+                budget_ms,
+                may_drop: true,
+            })
+        {
+            changes.write(TerrainQualityChanged::Scale { change, budget_ms });
         }
         return;
     }
     let Some(ladder) = ladder else {
         return;
     };
-    let budget_ms = budget.as_deref().copied().unwrap_or_default().ms;
     let step = ladder_step(&mut noise, &mut scale, ladder.dt_s, ladder.load, budget_ms);
     if let Some(switch) = step.noise {
         changes.write(TerrainQualityChanged::Noise {
@@ -331,20 +410,21 @@ pub(crate) fn update_quality_ladder(
     }
 }
 
-/// Marks the camera that stretches the region's scaled image over the target and carries the UI
+/// Marks the camera that stretches the scaled image over the target and carries the UI
 /// while the scale is under 1.0.
 #[derive(Component, Copy, Clone, Debug, Default)]
 pub struct RegionStretchCamera;
 
-/// Marks the full-target UI image that shows the scaled region.
+/// Marks the full-target UI image that shows the scaled world.
 #[derive(Component, Copy, Clone, Debug, Default)]
 pub struct RegionStretchImage;
 
-/// The scaled view's state: the region camera's own target (what it draws to at 1.0) and, while
-/// scaled, the image, its size and the stretch camera and node.
+/// The scaled view's state: the active world camera's own target (what it draws to at 1.0) and,
+/// while scaled, the image, its size and the stretch camera and node.
 #[derive(Resource, Debug, Default)]
 pub struct ScaledView {
     camera: Option<Entity>,
+    world: ScaledWorld,
     final_target: Option<RenderTarget>,
     image: Option<Handle<Image>>,
     size: UVec2,
@@ -353,9 +433,14 @@ pub struct ScaledView {
 }
 
 impl ScaledView {
-    /// Whether the region camera draws into the scaled image now.
+    /// Whether the active world camera draws into the scaled image now.
     pub fn is_stretched(&self) -> bool {
         self.image.is_some()
+    }
+
+    /// The world whose camera that is.
+    pub fn world(&self) -> ScaledWorld {
+        self.world
     }
 
     /// The scaled image, while scaled.
@@ -381,7 +466,7 @@ pub fn scaled_size(full: UVec2, scale: f32) -> UVec2 {
 
 pub use crate::application::view::window_to_view;
 
-/// The image the region camera draws into at `size`: uninitialised (it is drawn over every
+/// The image a world's camera draws into at `size`: uninitialised (it is drawn over every
 /// frame), sampled bilinearly by the stretch.
 fn scaled_image(size: UVec2) -> Image {
     let mut image = Image::new_uninit(
@@ -413,58 +498,96 @@ fn same_target(a: &RenderTarget, b: &RenderTarget) -> bool {
     }
 }
 
-/// A target's physical size, where it can be read.
+/// A target's physical size and scale factor, where they can be read.
 fn target_size(
     target: &RenderTarget,
     windows: &Query<(Entity, &Window, Has<PrimaryWindow>)>,
     images: &Assets<Image>,
-) -> Option<UVec2> {
+) -> Option<(UVec2, f32)> {
+    let of = |window: &Window| (window.physical_size(), window.scale_factor());
     match target {
         RenderTarget::Window(WindowRef::Primary) => windows
             .iter()
             .find(|(_, _, primary)| *primary)
-            .map(|(_, w, _)| w.physical_size()),
-        RenderTarget::Window(WindowRef::Entity(e)) => {
-            windows.get(*e).ok().map(|(_, w, _)| w.physical_size())
-        }
-        RenderTarget::Image(t) => images.get(&t.handle).map(Image::size),
+            .map(|(_, w, _)| of(w)),
+        RenderTarget::Window(WindowRef::Entity(e)) => windows.get(*e).ok().map(|(_, w, _)| of(w)),
+        RenderTarget::Image(t) => images.get(&t.handle).map(|i| (i.size(), t.scale_factor)),
         RenderTarget::TextureView(_) | RenderTarget::None { .. } => None,
     }
-    .filter(|s| s.x > 0 && s.y > 0)
+    .filter(|(s, _)| s.x > 0 && s.y > 0)
 }
 
-/// Puts the region camera on the scaled image (or back on its own target) and keeps the stretch
-/// camera and its image node in step, with the UI on whichever draws the region's frame.
-#[expect(clippy::type_complexity, reason = "camera queries")]
+/// A world's camera, as [`apply_render_scale`] moves it between targets.
+type WorldCamera = (
+    Entity,
+    &'static Camera,
+    &'static mut RenderTarget,
+    Option<&'static Tonemapping>,
+    Has<GlobeCamera>,
+);
+type AnyWorldCamera = Or<(With<RegionCamera>, With<GlobeCamera>)>;
+type WorldCameraFilter = (AnyWorldCamera, Without<RegionStretchCamera>);
+
+type StretchCameraFilter = (
+    With<RegionStretchCamera>,
+    Without<RegionCamera>,
+    Without<GlobeCamera>,
+);
+
+/// Follows the active world camera: the one the view had goes back on its own target.
+fn follow_camera(
+    commands: &mut Commands,
+    view: &mut ScaledView,
+    images: &mut Assets<Image>,
+    worlds: &mut Query<WorldCamera, WorldCameraFilter>,
+) -> Option<Entity> {
+    let active = worlds.iter().find(|w| w.1.is_active).map(|w| (w.0, w.4));
+    let kept = view.camera.filter(|c| worlds.contains(*c));
+    let camera = active.map(|a| a.0).or(kept);
+    if view.camera == camera {
+        return camera;
+    }
+    let was_stretched = view.is_stretched();
+    match kept.and_then(|old| worlds.get_mut(old).ok()) {
+        Some((old, _, mut target, ..)) => {
+            unstretch(commands, view, images, Some((old, &mut target, false)));
+        }
+        None => unstretch(commands, view, images, None),
+    }
+    view.camera = camera;
+    view.final_target = None;
+    if let Some((camera, globe)) = active {
+        view.world = if globe {
+            ScaledWorld::Globe
+        } else {
+            ScaledWorld::Region
+        };
+        if was_stretched {
+            commands.entity(camera).insert(IsDefaultUiCamera);
+        }
+    }
+    camera
+}
+
+/// Puts the active world camera on the scaled image (or back on its own target) and keeps the
+/// stretch camera and its image node in step, with the UI on whichever draws the world's frame.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(crate) fn apply_render_scale(
     mut commands: Commands,
     scale: Res<RenderScale>,
     mut view: ResMut<ScaledView>,
     mut images: ResMut<Assets<Image>>,
-    mut region: Query<
-        (Entity, &Camera, &mut RenderTarget, Option<&Tonemapping>),
-        (With<RegionCamera>, Without<RegionStretchCamera>),
-    >,
-    mut stretch: Query<
-        (&mut Camera, &mut RenderTarget),
-        (With<RegionStretchCamera>, Without<RegionCamera>),
-    >,
+    mut worlds: Query<WorldCamera, WorldCameraFilter>,
+    mut stretch: Query<(&mut Camera, &mut RenderTarget), StretchCameraFilter>,
     mut nodes: Query<&mut ImageNode, With<RegionStretchImage>>,
     windows: Query<(Entity, &Window, Has<PrimaryWindow>)>,
 ) {
-    let Ok((camera, region_camera, mut target, tonemapping)) = region.single_mut() else {
-        unstretch(&mut commands, &mut view, &mut images, None);
-        view.camera = None;
-        view.final_target = None;
+    let followed = follow_camera(&mut commands, &mut view, &mut images, &mut worlds);
+    let Some((camera, world_camera, mut target, tonemapping, _)) =
+        followed.and_then(|c| worlds.get_mut(c).ok())
+    else {
         return;
     };
-    if view.camera != Some(camera) {
-        // A new region camera: whatever it targets now is its own target.
-        unstretch(&mut commands, &mut view, &mut images, None);
-        view.camera = Some(camera);
-        view.final_target = None;
-    }
     let ours = view
         .image
         .as_ref()
@@ -482,26 +605,30 @@ pub(crate) fn apply_render_scale(
     let Some(final_target) = view.final_target.clone() else {
         return;
     };
-    let s = scale.scale();
-    let full = target_size(&final_target, &windows, &images);
-    let wanted = match full {
-        Some(full) if region_camera.is_active && s < 1.0 => Some(scaled_size(full, s)),
-        _ => None,
-    };
-    let Some(size) = wanted else {
+    let s = scale.scale_of(view.world);
+    let wanted = target_size(&final_target, &windows, &images)
+        .filter(|_| world_camera.is_active && s < 1.0)
+        .map(|(full, factor)| {
+            let size = scaled_size(full, s);
+            (size, factor * size.y as f32 / full.y as f32)
+        });
+    let Some((size, scale_factor)) = wanted else {
         if view.is_stretched() {
             unstretch(
                 &mut commands,
                 &mut view,
                 &mut images,
-                Some((camera, &mut target, region_camera.is_active)),
+                Some((camera, &mut target, world_camera.is_active)),
             );
         }
         return;
     };
     if view.image.is_none() || view.size != size || !ours {
         let image = images.add(scaled_image(size));
-        *target = RenderTarget::Image(image.clone().into());
+        *target = RenderTarget::Image(ImageRenderTarget {
+            handle: image.clone(),
+            scale_factor,
+        });
         if let Some(old) = view.image.replace(image.clone()) {
             images.remove(old.id());
         }
@@ -513,7 +640,8 @@ pub(crate) fn apply_render_scale(
             width = size.x,
             height = size.y,
             scale = s,
-            "region view scaled image"
+            world = ?view.world,
+            "world view scaled image"
         );
     }
     let image = view.image.clone().expect("set above");
@@ -541,7 +669,7 @@ pub(crate) fn apply_render_scale(
                     final_target.clone(),
                     // One sample: it draws a single image; no MSAA texture at the target's size.
                     Msaa::Off,
-                    // The region camera's tonemapping key, so no new tonemapping variant is
+                    // The world camera's tonemapping key, so no new tonemapping variant is
                     // prepared (an 8-bit camera does not run the pass itself).
                     tonemapping.copied().unwrap_or(Tonemapping::None),
                     DebandDither::Enabled,
@@ -578,28 +706,26 @@ pub(crate) fn apply_render_scale(
     }
 }
 
-/// Has Bevy read the region camera's new target the frame [`apply_render_scale`] swaps it.
+/// Has Bevy read a world camera's new target the frame [`apply_render_scale`] swaps it.
 ///
 /// `camera_system` looks for a changed window, image or projection, not a changed target
 /// (Bevy 0.20.1). Back at 1.0 the camera so kept the scaled image's size and its scale factor of
 /// 1, and drew the UI at that: tiny on a phone (2026-12-24).
-fn read_new_target(
-    mut region: Query<&mut Projection, (With<RegionCamera>, Changed<RenderTarget>)>,
-) {
-    for mut projection in &mut region {
+fn read_new_target(mut worlds: Query<&mut Projection, (AnyWorldCamera, Changed<RenderTarget>)>) {
+    for mut projection in &mut worlds {
         projection.set_changed();
     }
 }
 
-/// Back to drawing the region straight to its target: the stretch camera, its node and the image
-/// go, and the UI returns to the region camera if it is active.
+/// Back to drawing the world straight to its target: the stretch camera, its node and the image
+/// go, and the UI returns to the world's camera if it is active.
 fn unstretch(
     commands: &mut Commands,
     view: &mut ScaledView,
     images: &mut Assets<Image>,
-    region: Option<(Entity, &mut RenderTarget, bool)>,
+    world: Option<(Entity, &mut RenderTarget, bool)>,
 ) {
-    if let Some((camera, target, active)) = region {
+    if let Some((camera, target, active)) = world {
         if let Some(final_target) = view.final_target.clone() {
             *target = final_target;
         }
