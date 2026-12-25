@@ -2430,3 +2430,40 @@ fn architecture_plant_admission_respects_clearance_and_progress() {
     assert!(!plant_admission(1, true));
     assert!(!plant_admission(MAX_TILES_IN_FLIGHT, false));
 }
+
+/// Without crossfades each tree stands in the set of one level of detail, whose slots need no range.
+#[test]
+fn sudden_levels_of_detail_share_no_tree() {
+    let class = SizeClass::Tree;
+    let instances: Arc<[ScatterInstance]> = (0..800)
+        .map(|i| ScatterInstance {
+            translation: Vec3::new(i as f32, 0.0, 0.0),
+            scale: 20.0,
+            yaw: 0.0,
+            tag: i,
+        })
+        .collect();
+    let mut held = vec![0; instances.len()];
+    for lod in [PlantLod::Full, PlantLod::Mid, PlantLod::Low] {
+        let key = PoolKey {
+            kind: PlantKind::BroadleafTree,
+            lod,
+            surface: PlantSurface::Solid,
+        };
+        let mut pool = PlacedPool::new(
+            key,
+            TypeId::of::<PlantMaterial>(),
+            instances.clone(),
+            vec![NO_CAP_M; instances.len()],
+            plant_range_scaled(PlantTier::Web, class, lod, 1.0),
+            true,
+        );
+        assert!(pool.refresh(Vec3::ZERO, NO_CAP_M, 0.0));
+        for i in pool.set.iter() {
+            held[i.tag as usize] += 1;
+        }
+    }
+    let end_m = PlantTier::Web.range_m(class) as usize;
+    assert!(held[..end_m].iter().all(|&times| times == 1));
+    assert!(held[end_m..].iter().all(|&times| times == 0));
+}

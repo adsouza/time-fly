@@ -231,3 +231,20 @@ fn eruption_caption_clears_wrapped_controls() {
     assert_eq!(caption_top(1080., 122., 24., 28.), 756.);
     assert!(caption_top(500., 122., 54., 54.) < top);
 }
+
+#[test]
+fn a_quiet_place_is_asked_a_few_times_a_second_and_a_new_one_at_once() {
+    let here = |stay| (CE_850.to_bits(), stay, false, ShotWorld::Region);
+    let mut captions = Captions::default();
+    let mut looks = |now, now_s| captions.looks(now, now_s);
+    assert!(looks(here(0), 10.0));
+    assert!(!looks(here(0), 10.1));
+    assert!(looks(here(1), 10.1));
+    assert!(!looks(here(1), 10.3));
+    assert!(looks(here(1), 10.4));
+    // A load clock that started again.
+    assert!(looks(here(1), 0.0));
+    // One that shows is seen through frame by frame.
+    captions.showing = Some(("Mantenos".into(), 0.0));
+    assert!(captions.looks(here(1), 0.1));
+}

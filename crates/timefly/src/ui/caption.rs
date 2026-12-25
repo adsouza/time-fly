@@ -76,6 +76,29 @@ pub struct Captions {
     pub state: Option<CaptionState>,
     pub stay: u32,
     pub showing: Option<(String, f64)>,
+    /// What the place was, but for where, when a caption was last looked for, and when that was.
+    looked: Option<(Looked, f64)>,
+}
+
+/// The age, the stay, whether a centred line is up, and the world.
+type Looked = (u64, u32, bool, ShotWorld);
+
+/// How often (s) a place where nothing shows is asked for a caption: the search goes through every
+/// landmark, wall and canal, and a fly takes minutes to cross a region.
+const LOOK_EVERY_S: f64 = 0.25;
+
+impl Captions {
+    /// Whether to look for a caption now: always when more than the position has changed.
+    fn looks(&mut self, now: Looked, now_s: f64) -> bool {
+        let waits = self.showing.is_none()
+            && self.looked.is_some_and(|(then, at)| {
+                then == now && (0.0..LOOK_EVERY_S).contains(&(now_s - at))
+            });
+        if !waits {
+            self.looked = Some((now, now_s));
+        }
+        !waits
+    }
 }
 
 pub struct CaptionUiPlugin;
@@ -174,6 +197,9 @@ fn step_chronology(
     if let Some(place) = place {
         let age = YearsBp(place.era_years);
         let stay = captions.stay;
+        if !captions.looks((place.era_years.to_bits(), stay, busy, place.world), now_s) {
+            return;
+        }
         let state = captions
             .state
             .take()
