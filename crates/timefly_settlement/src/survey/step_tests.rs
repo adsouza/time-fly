@@ -1,6 +1,7 @@
 //! Projection of surveyed frames into a tile's survey, one batch per step.
 use std::hash::{DefaultHasher, Hash, Hasher};
 
+use super::corrections::{earthwork, misdated};
 use super::*;
 use crate::test_support::flat_source_at;
 use crate::tiles::PlacedBuilding;
@@ -187,7 +188,7 @@ fn mapped_rows() -> Vec<Row> {
 }
 
 #[test]
-fn buildings_without_a_true_building_year_wait_for_1900() {
+fn buildings_without_a_true_building_year_are_left_out_of_early_stops() {
     let dated = |id, start| Row {
         start,
         ..row(id, 0., 0.)
@@ -195,6 +196,12 @@ fn buildings_without_a_true_building_year_wait_for_1900() {
     let unknown = dated(1, 1005.);
     let church = dated(281_475_021_376_094, 1630.);
     let medieval = dated(2, 1006.);
+    let zero = dated(3, 0.);
+    let roman = Row {
+        end: 400.,
+        ..dated(4, 0.)
+    };
+    let cartagena = dated(795_198_781, 0.);
     for (layer, row, year, left_out) in [
         (Layer::OsmBuildings, &unknown, 1655., true),
         (Layer::OsmBuildings, &unknown, 1929., false),
@@ -202,6 +209,12 @@ fn buildings_without_a_true_building_year_wait_for_1900() {
         (Layer::OsmBuildings, &church, 1929., false),
         (Layer::OsmBuildings, &medieval, 1655., false),
         (Layer::Buildings, &unknown, 1655., false),
+        (Layer::Buildings, &zero, 1857., true),
+        (Layer::Buildings, &zero, 1950., true),
+        (Layer::Buildings, &zero, 1974., false),
+        (Layer::Buildings, &roman, 100., false),
+        (Layer::Buildings, &cartagena, 100., false),
+        (Layer::Industry, &zero, 1857., false),
     ] {
         assert_eq!(
             misdated(layer, row, YearCe(year)),
@@ -220,6 +233,44 @@ fn berlins_ramparts_are_no_buildings() {
     assert!(earthwork(Layer::Buildings, &row(794_780_689, 0., 0.)));
     assert!(!earthwork(Layer::OsmBuildings, &mapped));
     assert!(!earthwork(Layer::Buildings, &row(794_780_693, 0., 0.)));
+}
+
+/// At the foot of Broadway in 1857 no house or hotel stands taller than its day's walk-up floors,
+/// and no undated survey building stands on Staten Island.
+#[test]
+fn lower_manhattan_in_1857_has_no_later_buildings_height() {
+    let year = YearCe(1857.);
+    let assets =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../timefly/assets/ohm-buildings");
+    let standing = |lat, lon| {
+        let mut found = Vec::new();
+        for i in nearby_frames(lat, lon, 0.01, year) {
+            let bytes = std::fs::read(assets.join(format!("{}.ohb", i / FRAMES_PER_PACK)))
+                .expect("a fetched pack");
+            let pack = Pack::parse(&bytes).expect("a whole pack");
+            let rows = pack.0[i % FRAMES_PER_PACK].rows().expect("sound rows");
+            let near =
+                |r: &&Row| (r.lat - e7(lat)).abs() < 100_000 && (r.lon - e7(lon)).abs() < 100_000;
+            found.extend(
+                rows.iter()
+                    .filter(near)
+                    .filter(|r| active(r.start, r.end, year))
+                    .filter(|r| !misdated(Layer::Buildings, r, year))
+                    .map(|r| (r.id, r.form, r.top(r.form))),
+            );
+        }
+        found
+    };
+    const CITY_HALL: u64 = 794_197_965; // A landmark has its place.
+    let broadway = standing(40.7090, -74.0120);
+    assert!(broadway.contains(&(10_785_694, 0, 16.)));
+    assert!(broadway.contains(&(792_413_573, 5, 18.)));
+    for (id, _, top) in broadway {
+        assert!(top <= 20. || id == CITY_HALL, "{id} is {top} m tall");
+    }
+    for (id, _, top) in standing(40.5915, -74.2005) {
+        assert!(top <= 20., "{id} is {top} m tall");
+    }
 }
 
 /// In London in 1820 a mapped building is drawn with the town houses' kit: their brick or

@@ -31,6 +31,8 @@ uv run --python 3.12 --with 'osmium==4.4.0' --with 'shapely==2.2.0' \
 
 Occupancy starts at the recorded start and ends at the first instant of the recorded end. Month and day precision survive as fractions of the astronomical Gregorian year. Supported EDTF ranges use the later possible start and earlier possible end. A lone qualified date uses the nominal value and retains the qualifier in provenance. A documented start with an open end runs through the snapshot year.
 
+A start date of a bare `0` marks an unknown year in New York's and Ithaca's building surveys, so it is read as none. The packs were baked before that rule. The game leaves those buildings out before 1960 and puts right a few records that hold a later building's height. [Corrections](../../../crates/timefly_settlement/src/survey/corrections.rs)
+
 An end date alone gives no start. For an unknown start or a date explicitly marked arbitrary, a dated survey can establish presence. A lone observation covers its recorded year, month or day. A documented subsequent closure can extend that interval. Unresolvable, empty and reversed intervals are counted in the audit. Separate records on either side of a gap retain that gap.
 
 A documented construction start before occupation adds an open-frame stage. Ruin dates split an existing interval, and separately mapped construction or ruined structures appear in their own intervals. Removal tags require an end to draw the former building. Overlapping versions of a relation's outer way give precedence to the assembled relation during the overlap.

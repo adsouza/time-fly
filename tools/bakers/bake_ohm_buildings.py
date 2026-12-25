@@ -95,6 +95,9 @@ def _span(start, end, start_edtf, end_edtf, fix_start, fix_end):
 
 
 def _dates(t):
+    # New York's and Ithaca's building surveys write 0 where they know no year.
+    if t.get("start_date", "").strip() == "0" and not t.get("start_date:edtf"):
+        t = {k: v for k, v in t.items() if k != "start_date"}
     end = t.get("end_date") or t.get("demolished:date") or t.get("demolition_date", "")
     span = _span(
         t.get("start_date", ""),

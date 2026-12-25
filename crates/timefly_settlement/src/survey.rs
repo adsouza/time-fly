@@ -30,6 +30,7 @@ use crate::tiles::{SettlementSource, SettlementTileKey};
 use timefly_core::flight::obstacles::{Obstacle, SlabBottom};
 use timefly_geom::Builder;
 
+mod corrections;
 pub mod modern;
 #[cfg(test)]
 mod step_tests;
@@ -162,9 +163,10 @@ impl Frame {
     fn rows(&self) -> Result<&[Row], &io::Error> {
         self.decoded
             .get_or_init(|| {
-                let rows = serde_json::from_slice::<Vec<Row>>(&self.inflate()?)?;
-                for row in &rows {
+                let mut rows = serde_json::from_slice::<Vec<Row>>(&self.inflate()?)?;
+                for row in &mut rows {
                     row.validate()?;
+                    corrections::correct(row);
                 }
                 Ok(rows)
             })
@@ -286,28 +288,6 @@ fn present(source: &SettlementSource) -> bool {
 
 fn active(start: f64, end: f64, year: YearCe) -> bool {
     start <= year && year < end
-}
-
-/// Whether an OpenStreetMap building's start date is not the year it was built, so that a stop
-/// before 1900 leaves it out. The Dutch building register writes 1005 where it knows no year,
-/// which put 1,600 of Amsterdam's houses and warehouses, many of them on docks filled after
-/// 1857, in the Middle Ages. Boston's First Church carries its congregation's year (1630) on the
-/// building of 1868 in the Back Bay, which was water until then.
-fn misdated(layer: Layer, row: &Row, year: YearCe) -> bool {
-    const REGISTER_UNKNOWN_CE: f64 = 1005.;
-    const FIRST_CHURCH_BOSTON: u64 = 281_475_021_376_094;
-    layer == Layer::OsmBuildings
-        && year < 1900.
-        && (row.start == REGISTER_UNKNOWN_CE || row.id == FIRST_CHURCH_BOSTON)
-}
-
-/// Whether an OpenHistoricalMap "building" is no building: Berlin's fortress of 1650 is mapped as
-/// two outlines of the whole belt of ramparts and bastions, 53 hectares, which would stand as two
-/// flat-roofed blocks across the Spree (ways 198695171 and 198695172).
-fn earthwork(layer: Layer, row: &Row) -> bool {
-    const WAY: u64 = 1;
-    const BERLIN_FORTRESS: [u64; 2] = [198_695_171 * 4 + WAY, 198_695_172 * 4 + WAY];
-    layer == Layer::Buildings && BERLIN_FORTRESS.contains(&row.id)
 }
 
 /// How far a drawn shore can stand from the mapped one (m): New Amsterdam's coves and the IJ's
@@ -881,7 +861,10 @@ impl Inputs {
         for row in rows[self.next..end]
             .iter()
             .filter(|r| active(r.start, r.end, batch.year))
-            .filter(|r| !misdated(batch.layer, r, batch.year) && !earthwork(batch.layer, r))
+            .filter(|r| {
+                !corrections::misdated(batch.layer, r, batch.year)
+                    && !corrections::earthwork(batch.layer, r)
+            })
         {
             self.project_row(batch, row, survey, placed);
         }
