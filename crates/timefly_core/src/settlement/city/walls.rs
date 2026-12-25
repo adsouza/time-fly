@@ -284,6 +284,8 @@ pub struct TracedWall {
     pub id: String,
     /// The recorded city it walled, if one of the fabric's.
     pub city: Option<String>,
+    /// The id of the city's own wall this one adds a further quarter to, if it does.
+    pub joins: Option<String>,
     /// Its box: centre `[lat, lon]` and half sides (m) east-west and north-south.
     pub at: [f64; 2],
     pub half_m: [f64; 2],
@@ -333,6 +335,7 @@ fn traced_wall(w: &serde_json::Value) -> Result<TracedWall, Fault> {
     Ok(TracedWall {
         id: text(w, "id")?.to_owned(),
         city: w["city"].as_str().map(str::to_owned),
+        joins: w["joins"].as_str().map(str::to_owned),
         at: pair(&w["at"]).ok_or(Fault::Missing("at"))?,
         half_m: [half[0] * 1000.0, half[1] * 1000.0],
         built: chronology(&w["built"]).ok_or(Fault::Missing("built"))?,
@@ -431,7 +434,8 @@ pub(super) fn traced_standing_for(city: &RecordedCity, year: YearCe) -> Option<u
 
 /// The traced walls whose circuit `city`'s footprint fills in calendar `year`: its own
 /// standing wall ([`traced_standing_for`]) first, then every standalone traced wall
-/// (`city: None`) standing round its point, as Constantinople's sea walls close the circuit
+/// (`city: None`) that joins it (Beijing's outer city) or stands round its point, as
+/// Constantinople's sea walls close the circuit
 /// its land walls leave open on the shores (1450 renders, 2026-12-21: with the land walls
 /// alone, the enclosure stopped at their box, so the city filled the west and left the
 /// peninsula's tip bare east of a straight line). Empty without a wall of its own.
@@ -440,13 +444,18 @@ pub(super) fn traced_circuit_for(city: &RecordedCity, year: YearCe) -> Vec<usize
         return Vec::new();
     };
     let at = [city.lat_deg, city.lon_deg];
+    let id = traced().0[own].id.as_str();
     std::iter::once(own)
         .chain(
             traced()
                 .0
                 .iter()
                 .enumerate()
-                .filter(|(_, w)| w.city.is_none() && w.stands(year) && w.holds(at))
+                .filter(|(_, w)| {
+                    w.city.is_none()
+                        && w.stands(year)
+                        && (w.holds(at) || w.joins.as_deref() == Some(id))
+                })
                 .map(|(i, _)| i),
         )
         .collect()
