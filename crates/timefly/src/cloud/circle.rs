@@ -1,8 +1,8 @@
 //! The fly's circles round the dive's hourglass (owner's asks, 2026-12-24). A first descent can
 //! hold in the cloud for half a minute, so while the glass shows the fly comes up close in front
 //! of it, flies a slow circle round behind it and back, turns in place facing the viewer, and
-//! goes round the other way. While the late water's faucet shows, it plays its part there
-//! instead ([`waterworks`]).
+//! goes round the other way. While the late water's faucet shows, it is gone until it comes up
+//! out of the lake there as a nymph ([`waterworks`]).
 //!
 //! The world on screen still flies the fly as ever: this takes the [`FlyPose`] it wrote and
 //! moves it, in shares of the camera's own distance to the fly, so the way back out of the
@@ -35,6 +35,8 @@ const TURN_S: f32 = 2.8;
 /// How long the fly takes to its place before the glass, and back once the glass is gone (s).
 const ENTER_S: f32 = 1.6;
 const LEAVE_S: f32 = 0.9;
+/// The share of its way out by which a fly with no part in the picture yet has shrunk away.
+const GONE: f32 = 0.3;
 /// The idle bob while it circles, up and down (NDC) and how often (Hz).
 const BOB: f32 = 0.012;
 const BOB_HZ: f32 = 0.4;
@@ -179,18 +181,19 @@ impl Stage {
         Vec3::new(ndc.x * self.aspect * self.tan, ndc.y * self.tan, -1.0) * depth
     }
 
-    /// The fly `elapsed_s` after the faucet's tap opened.
-    fn on_water(&self, elapsed_s: f32) -> Placed {
+    /// The fly `elapsed_s` after the faucet's tap opened; none before it comes up out of the
+    /// lake.
+    fn on_water(&self, elapsed_s: f32) -> Option<Placed> {
         const STEP: f32 = 0.02;
-        let flight = waterworks::flight(elapsed_s);
+        let flight = waterworks::flight(elapsed_s)?;
         let at = self.over_faucet(&flight);
-        let path = self.over_faucet(&waterworks::flight(elapsed_s + STEP)) - at;
+        let path = self.over_faucet(&waterworks::flight(elapsed_s + STEP)?) - at;
         // It keeps fairly level as it climbs and drops, and turns as if the picture were less
         // deep than the fly's sizes make it.
         let ahead = Vec3::new(path.x, 0.6 * path.y, 0.35 * path.z).normalize_or(Vec3::Z);
         let look = flight.look.normalize_or(Vec3::Z);
         let turned = Quat::IDENTITY.slerp(Quat::from_rotation_arc(ahead, look), flight.look_share);
-        Placed {
+        Some(Placed {
             at,
             facing: turned * ahead,
             up: FAUCET_UP,
@@ -203,25 +206,27 @@ impl Stage {
                     Shape::Dragonfly
                 },
                 folded: flight.folded,
+                away: false,
             }),
             in_front: flight.in_front,
-        }
+        })
     }
 
-    /// The fly on `tour`, `clock_s` after it arrived before the glass.
-    fn placed(&self, tour: Tour, clock_s: f32) -> Placed {
+    /// The fly on `tour`, `clock_s` after it arrived before the glass; none while it has no part
+    /// in the picture.
+    fn placed(&self, tour: Tour, clock_s: f32) -> Option<Placed> {
         if let Tour::Water { elapsed_s } = tour {
             return self.on_water(elapsed_s);
         }
         let (at, facing) = self.fly(clock_s);
-        Placed {
+        Some(Placed {
             at,
             facing,
             up: Vec3::Y,
             scale: None,
             guise: None,
             in_front: InFront::Nothing,
-        }
+        })
     }
 }
 
@@ -244,10 +249,23 @@ fn guise(placed: &Placed, share: f32, leaving: bool) -> Option<FlyGuise> {
         FlyGuise {
             shape: Shape::Dragonfly,
             folded: guise.folded * share,
+            away: false,
         }
     } else {
         guise
     })
+}
+
+/// Takes the fly out of the picture where it is, `share` of the way out on a tour it has no
+/// part in yet: it shrinks away, and grows again on the way back.
+fn take_away(pose: &mut FlyPose, share: f32) -> FlyGuise {
+    let gone = (share / GONE).min(1.0);
+    // Never to nothing: a transform of no size has no inverse.
+    pose.scale *= 1.0 - 0.95 * gone;
+    FlyGuise {
+        away: gone == 1.0,
+        ..default()
+    }
 }
 
 /// The heading rotation of a fly facing `facing` with `up` over its back (view space).
@@ -299,10 +317,18 @@ pub(super) fn circle_glass(
         worn.set_if_neq(FlyGuise::default());
         return;
     };
-    let placed = stage.placed(next.tour, next.clock_s);
-    let arrived = next.share == 1.0;
+    let share = ease(next.share);
+    let Some(placed) = stage.placed(next.tour, next.clock_s) else {
+        worn.set_if_neq(take_away(&mut pose, share));
+        *circle = FlyCircle {
+            bank_rad: 0.0,
+            in_front: InFront::Nothing,
+            ..next
+        };
+        return;
+    };
     let soon = stage.placed(next.tour.later(0.05), next.clock_s + 0.05);
-    let turning = if arrived {
+    let turning = if let (Some(soon), 1.0) = (soon, next.share) {
         let level = |v: Vec3| Vec3::new(v.x, 0.0, v.z).normalize_or_zero();
         let turned = level(placed.facing).cross(level(soon.facing)).y;
         turned.clamp(-1.0, 1.0).asin() / 0.05
@@ -310,7 +336,6 @@ pub(super) fn circle_glass(
         0.0
     };
     let bank_rad = bank_step(next.bank_rad, turning, dt_s);
-    let share = ease(next.share);
     // Sized for this camera's own distance, as the cloud's hole for it expects: a camera held
     // where a saved flight left it isn't at the chase's.
     let size = placed.scale.map_or_else(
@@ -407,16 +432,17 @@ mod tests {
     fn it_stays_in_view_over_the_faucet_and_never_jumps() {
         // The faucet's picture as it lies on each view, down to its foot.
         for (stage, foot) in [(DESK, 0.9), (PHONE, 0.9)] {
-            let mut before = stage.on_water(0.0);
             const DT: f32 = 0.02;
-            for i in 1..2_000 {
-                let s = i as f32 * DT;
-                let now = stage.on_water(s);
-                let hidden = matches!(now.in_front, InFront::Water(_)) && (6.9..8.5).contains(&s);
-                if !hidden {
-                    assert!(now.at.distance(before.at) < 0.05, "at {s}");
-                    let turned = now.facing.angle_between(before.facing);
-                    assert!(turned < 0.2, "{turned} at {s}");
+            let mut flying = (0..2_000)
+                .map(|i| i as f32 * DT)
+                .filter_map(|s| stage.on_water(s).map(|placed| (s, placed)));
+            let mut before = flying.next().unwrap().1;
+            for (s, now) in flying {
+                assert!(now.at.distance(before.at) < 0.05, "at {s}");
+                let turned = now.facing.angle_between(before.facing);
+                assert!(turned < 0.2, "{turned} at {s}");
+                // The water hides it as it starts to rise.
+                if s > 8.5 {
                     let at = ndc(stage, now.at);
                     assert!(at.x.abs() < 0.95 && at.y > -foot, "{at} at {s}");
                 }
@@ -428,13 +454,16 @@ mod tests {
 
     #[test]
     fn a_nymph_is_a_dragonfly_again_on_its_way_back() {
-        let nymph = DESK.on_water(10.0);
+        let nymph = DESK.on_water(10.0).unwrap();
         let worn = guise(&nymph, 1.0, false).unwrap();
         assert_eq!((worn.shape, worn.folded), (Shape::Nymph, 1.0));
         let worn = guise(&nymph, 0.5, true).unwrap();
         assert_eq!((worn.shape, worn.folded), (Shape::Dragonfly, 0.5));
         // Round the hourglass it is what it is.
-        assert_eq!(guise(&DESK.placed(Tour::Glass, 3.0), 1.0, false), None);
+        assert_eq!(
+            guise(&DESK.placed(Tour::Glass, 3.0).unwrap(), 1.0, false),
+            None
+        );
     }
 
     #[test]
@@ -469,11 +498,11 @@ mod tests {
                 ..default()
             }),
         ));
-        let mut step = |shown: bool, updates: u32| {
+        let mut step = |tour: Tour, updates: u32| {
             app.insert_resource(CloudPicture {
-                image: shown.then(Handle::default),
+                image: (tour != Tour::None).then(Handle::default),
                 area: Rect::from_center_size(Vec2::splat(0.5), Vec2::new(0.15, 0.27)),
-                tour: Tour::Glass,
+                tour,
             });
             let mut far = Vec::new();
             for _ in 0..updates {
@@ -481,11 +510,12 @@ mod tests {
                 far.push(-app.world().resource::<FlyPose>().translation.z);
             }
             let circle = *app.world().resource::<FlyCircle>();
-            (*app.world().resource::<FlyPose>(), circle, far)
+            let worn = *app.world().resource::<FlyGuise>();
+            (*app.world().resource::<FlyPose>(), circle, far, worn)
         };
-        assert_eq!(step(false, 3).0, usual);
+        assert_eq!(step(Tour::None, 3).0, usual);
         // It comes forward without a jump, always before the glass.
-        let (front, circle, far) = step(true, 34);
+        let (front, circle, far, _) = step(Tour::Glass, 34);
         assert!(far.windows(2).all(|w| w[1] <= w[0] + 1e-3), "{far:?}");
         assert!((front.translation.z + 10.0 * NEAR).abs() < 0.05);
         assert!((circle.glass_depth().unwrap() - 10.0 * GLASS).abs() < 1e-3);
@@ -493,10 +523,26 @@ mod tests {
         // Its size is this camera's, whatever the chase it came from made it.
         assert!((front.scale - fly_scale(10.0, std::f64::consts::FRAC_PI_4) as f32).abs() < 1e-3);
         // Half a round on it is behind.
-        let (_, _, far) = step(true, 100);
+        let (_, _, far, _) = step(Tour::Glass, 100);
         assert!(far.iter().copied().fold(0.0, f32::max) > 10.0 * GLASS);
         // The glass goes, and it is back in under a second.
-        let (back, circle, _) = step(false, 20);
+        let (back, circle, _, _) = step(Tour::None, 20);
         assert_eq!((back, circle), (usual, FlyCircle::default()));
+        // Over the faucet it is soon gone from where it is, and stays gone while the lake fills.
+        let filling = Tour::Water { elapsed_s: 2.0 };
+        for updates in [15, 60] {
+            let (gone, circle, _, worn) = step(filling, updates);
+            assert!(worn.away);
+            assert_eq!(gone.translation, usual.translation);
+            assert!(circle.glass_depth().is_some() && circle.in_front().is_none());
+        }
+        // The nymph comes up in the picture.
+        let (nymph, _, _, worn) = step(Tour::Water { elapsed_s: 10.0 }, 1);
+        assert_eq!((worn.shape, worn.away), (Shape::Nymph, false));
+        assert_ne!(nymph.translation, usual.translation);
+        // Water that comes while the lake still fills gives the fly back where it was.
+        step(filling, 1);
+        let (back, _, _, worn) = step(Tour::None, 20);
+        assert_eq!((back, worn), (usual, FlyGuise::default()));
     }
 }

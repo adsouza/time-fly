@@ -13,8 +13,8 @@ import bevy_ui_render::ui_vertex_output::UiVertexOutput;
 struct FaucetParams {
     // (how full the lake is 0 to 1, seconds the water has run, opacity, seconds it has spilled).
     pour: vec4<f32>,
-    // (cosine and sine of the block's turn, seconds since something splashed into the lake or
-    // out of it, its distance along the block from the stream).
+    // (cosine and sine of the block's turn, seconds since the nymph splashed out of the
+    // lake, its distance along the block from the stream).
     turn: vec4<f32>,
 }
 

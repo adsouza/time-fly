@@ -349,11 +349,13 @@ pub enum Shape {
 }
 
 /// What the fly is over a long hold's picture (`crate::cloud`), whatever water it is really
-/// in: a nymph paddling, or a dragonfly with its wings folded away so far (0 to 1).
+/// in: a nymph paddling, a dragonfly with its wings folded away so far (0 to 1), or nothing to
+/// be seen while it is `away`.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
 pub struct FlyGuise {
     pub shape: Shape,
     pub folded: f32,
+    pub away: bool,
 }
 
 pub struct CreaturePlugin;
@@ -467,12 +469,12 @@ fn change_shape(
     mut parts: Query<(&Shape, &mut Visibility)>,
 ) {
     let shape = if dive.is_some_and(|d| d.submerged()) {
-        Shape::Nymph
+        Some(Shape::Nymph)
     } else {
-        guise.shape
+        (!guise.away).then_some(guise.shape)
     };
     for (part, mut visibility) in &mut parts {
-        visibility.set_if_neq(if *part == shape {
+        visibility.set_if_neq(if Some(*part) == shape {
             Visibility::Inherited
         } else {
             Visibility::Hidden

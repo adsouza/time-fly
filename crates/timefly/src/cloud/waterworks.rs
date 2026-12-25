@@ -1,9 +1,8 @@
 //! What the late water's faucet and its fly do, second by second (owner's asks, 2026-12-24 and
-//! 25). The tap fills a lake in a block of land while the fly circles the stream. The fly dives
-//! in, the full lake spills over its lower bank, and the block turns a quarter round to bring
-//! that side to the front. A nymph comes up out of the lake, rides the overflow over the edge,
-//! becomes a dragonfly in the air as it falls, and flies figures of eight round the two streams
-//! for as long as the wait lasts.
+//! 25). The tap fills a lake in a block of land, with no fly about. The full lake spills over its
+//! lower bank, and the block turns a quarter round to bring that side to the front. A nymph comes
+//! up out of the lake, rides the overflow over the edge, becomes a dragonfly in the air as it
+//! falls, and flies figures of eight round the two streams for as long as the wait lasts.
 //!
 //! Places are in the picture's square (x right, y down, side 1), as `faucet.wesl` draws them;
 //! `ui::notices::faucet` hands the shader the lake's state and [`super::circle`] flies the fly.
@@ -28,15 +27,9 @@ const ABOVE_COS: f32 = 0.951;
 pub const FILL_S: f32 = 8.0;
 const TURN_S: f32 = 5.0;
 
-/// The fly circles the stream once round in so long, and dives from the front.
-const CIRCLE_S: f32 = 5.6;
-const DIVE_FROM_S: f32 = 5.4;
-/// It breaks the water here, and is under it from here.
-const SPLASH_IN_S: f32 = 6.5;
-const UNDER_S: f32 = 7.0;
 /// The nymph comes up through the water from here to here, and is over the edge here.
 const RISE_FROM_S: f32 = 8.3;
-const SPLASH_OUT_S: f32 = 8.6;
+const SPLASH_S: f32 = 8.6;
 const AFLOAT_S: f32 = 9.3;
 const OVER_S: f32 = 12.0;
 /// So long into its fall it is a dragonfly, whose wings take so long to unfold (s).
@@ -51,8 +44,7 @@ const DROP_PULL: f32 = 0.15;
 /// One figure of eight (s).
 const EIGHT_S: f32 = 8.0;
 
-/// Where the fly goes into the lake and the nymph comes out: how far along the block from the
-/// stream.
+/// Where the nymph comes out of the lake: how far along the block from the stream.
 const SPLASH_X: f32 = 0.1;
 
 /// The faucet's water and its block of land.
@@ -64,7 +56,7 @@ pub struct Works {
     pub spilled_s: f32,
     /// How far the block has turned (radians).
     pub turn: f32,
-    /// Seconds since something last broke the lake's water; long ago before anything has.
+    /// Seconds since the nymph broke the lake's water; long ago before it has.
     pub splashed_s: f32,
 }
 
@@ -118,19 +110,20 @@ fn ease(at: f32, from: f32, to: f32) -> f32 {
 impl Works {
     /// The works `elapsed_s` after the tap opened.
     pub fn at(elapsed_s: f32) -> Self {
-        let splashed = [SPLASH_OUT_S, SPLASH_IN_S]
-            .into_iter()
-            .find(|splash| elapsed_s >= *splash);
         Works {
             // The valley widens upward, so an even stream lifts the lake ever slower.
             fill: (elapsed_s / FILL_S).clamp(0.0, 1.0).powf(0.8),
             spilled_s: (elapsed_s - FILL_S).max(0.0),
             turn: FRAC_PI_2 * ease(elapsed_s, FILL_S, FILL_S + TURN_S),
-            splashed_s: splashed.map_or(1e3, |splash| elapsed_s - splash),
+            splashed_s: if elapsed_s < SPLASH_S {
+                1e3
+            } else {
+                elapsed_s - SPLASH_S
+            },
         }
     }
 
-    /// How far along the block from the stream the last splash was.
+    /// How far along the block from the stream the splash was.
     pub fn splash_x(&self) -> f32 {
         SPLASH_X
     }
@@ -165,15 +158,6 @@ impl Works {
     }
 }
 
-/// The fly round the tap's stream: `round` radians on from the front, off to the right.
-fn round_the_stream(round: f32) -> (Vec2, f32) {
-    let (sin, cos) = round.sin_cos();
-    (
-        Vec2::new(STREAM_X + 0.3 * sin, 0.54 + 0.06 * cos),
-        0.46 + 0.16 * cos,
-    )
-}
-
 /// The figure of eight round both streams, `round` radians on from behind the tap's: across and
 /// down between the two, and round in front of the falling water.
 fn figure_of_eight(round: f32) -> (Vec2, f32) {
@@ -187,46 +171,21 @@ fn figure_of_eight(round: f32) -> (Vec2, f32) {
     )
 }
 
-/// The creature `elapsed_s` after the tap opened.
-pub fn flight(elapsed_s: f32) -> Flight {
-    if elapsed_s < UNDER_S {
-        into_the_lake(elapsed_s)
+/// The creature `elapsed_s` after the tap opened; none until the nymph is on its way up.
+pub fn flight(elapsed_s: f32) -> Option<Flight> {
+    if elapsed_s < RISE_FROM_S {
+        None
     } else if elapsed_s < OVER_S {
-        afloat(elapsed_s)
+        Some(afloat(elapsed_s))
     } else {
-        over_the_edge(elapsed_s)
-    }
-}
-
-/// The dragonfly circles the stream, then dives into the lake.
-fn into_the_lake(elapsed_s: f32) -> Flight {
-    let works = Works::at(elapsed_s);
-    let round = TAU * elapsed_s / CIRCLE_S;
-    let (circling, length) = round_the_stream(round);
-    let water = works.afloat(SPLASH_X);
-    let dive = ease(elapsed_s, DIVE_FROM_S, UNDER_S);
-    Flight {
-        at: circling.lerp(water + Vec2::new(0.0, 0.23), dive * dive),
-        length: length.lerp(0.36, dive),
-        look: Vec3::Z,
-        look_share: 0.0,
-        nymph: false,
-        // Its wings go back as it goes in.
-        folded: ease(elapsed_s, SPLASH_IN_S - 0.5, SPLASH_IN_S + 0.1),
-        in_front: if elapsed_s > DIVE_FROM_S {
-            InFront::Water(water.y)
-        } else if round.cos() < -0.2 {
-            InFront::Tap(works.drawn(0.0, works.lake_y()).y)
-        } else {
-            InFront::Nothing
-        },
+        Some(over_the_edge(elapsed_s))
     }
 }
 
 /// The nymph comes up through the full lake and lets the overflow carry it to the edge.
 fn afloat(elapsed_s: f32) -> Flight {
     let works = Works::at(elapsed_s);
-    let carried = ((elapsed_s - RISE_FROM_S) / (OVER_S - RISE_FROM_S)).max(0.0);
+    let carried = (elapsed_s - RISE_FROM_S) / (OVER_S - RISE_FROM_S);
     let x = SPLASH_X.lerp(EDGE_X - STREAM_X, carried * carried);
     let water = works.afloat(x);
     let sunk = 1.0 - ease(elapsed_s, RISE_FROM_S, AFLOAT_S);
@@ -279,9 +238,25 @@ fn over_the_edge(elapsed_s: f32) -> Flight {
 mod tests {
     use super::*;
 
-    /// The seconds of the first minute, in fiftieths.
-    fn minute() -> impl Iterator<Item = f32> {
-        (0..3_000).map(|i| i as f32 / 50.0)
+    /// The creature through its first minute, in fiftieths of a second.
+    fn minute() -> impl Iterator<Item = (f32, Flight)> {
+        (0..3_000)
+            .map(|i| i as f32 / 50.0)
+            .filter_map(|s| flight(s).map(|f| (s, f)))
+    }
+
+    #[test]
+    fn nothing_flies_until_the_nymph_comes_up_out_of_the_overflowing_lake() {
+        let (first, nymph) = minute().next().unwrap();
+        assert!((RISE_FROM_S..RISE_FROM_S + 0.05).contains(&first));
+        assert!(nymph.nymph);
+        assert!(Works::at(first).spilled_s > 0.0);
+        // It starts wholly under the water, which it breaks with a splash.
+        let water = Works::at(first).afloat(SPLASH_X);
+        assert_eq!(nymph.in_front, InFront::Water(water.y));
+        assert!(nymph.at.y - 0.5 * nymph.length > water.y, "{nymph:?}");
+        assert!(Works::at(SPLASH_S - 0.01).splashed_s > 100.0);
+        assert!(Works::at(SPLASH_S + 0.01).splashed_s < 0.02);
     }
 
     #[test]
@@ -316,11 +291,11 @@ mod tests {
     }
 
     #[test]
-    fn the_creature_changes_only_under_the_water_and_in_the_air() {
+    fn the_nymph_becomes_a_dragonfly_in_the_air() {
+        let mut flying = minute();
+        let mut before = flying.next().unwrap().1;
         let mut changes = Vec::new();
-        let mut before = flight(0.0);
-        for s in minute().skip(1) {
-            let now = flight(s);
+        for (s, now) in flying {
             if now.nymph != before.nymph {
                 changes.push(s);
                 // The nymph has no wings, so the dragonfly's are folded away as they change.
@@ -328,30 +303,22 @@ mod tests {
             }
             before = now;
         }
-        let [in_lake, in_air] = changes[..] else {
+        let [in_air] = changes[..] else {
             panic!("{changes:?}")
         };
-        for s in [in_lake, RISE_FROM_S] {
-            let (now, water) = (flight(s), Works::at(s).afloat(SPLASH_X));
-            assert_eq!(now.in_front, InFront::Water(water.y));
-            assert!(now.at.y - 0.5 * now.length > water.y, "at {s}: {now:?}");
-        }
         let edge = Works::at(in_air).afloat(EDGE_X - STREAM_X);
-        assert!(flight(in_air).at.y > edge.y + 0.1);
-        assert_eq!(flight(in_air + 1.0).folded, 0.0);
+        assert!(flight(in_air).unwrap().at.y > edge.y + 0.1);
+        assert_eq!(flight(in_air + 1.0).unwrap().folded, 0.0);
     }
 
     #[test]
     fn it_never_jumps() {
-        let mut before = flight(0.0);
-        for s in minute().skip(1) {
-            let now = flight(s);
-            // Under the water it isn't seen to.
-            if !(UNDER_S - 0.02..=RISE_FROM_S).contains(&s) {
-                let moved = now.at.distance(before.at);
-                assert!(moved < 0.03, "{moved} at {s}");
-                assert!((now.length - before.length).abs() < 0.01, "at {s}");
-            }
+        let mut flying = minute();
+        let mut before = flying.next().unwrap().1;
+        for (s, now) in flying {
+            let moved = now.at.distance(before.at);
+            assert!(moved < 0.03, "{moved} at {s}");
+            assert!((now.length - before.length).abs() < 0.01, "at {s}");
             before = now;
         }
     }
@@ -360,9 +327,9 @@ mod tests {
     fn its_eight_goes_behind_the_stream_and_before_the_falling_water() {
         let from = OVER_S + CLIMB_AFTER_S + CLIMB_S;
         let mut crossings = Vec::new();
-        let mut before = flight(from);
+        let mut before = flight(from).unwrap();
         for i in 1..(EIGHT_S * 50.0) as u32 {
-            let now = flight(from + i as f32 / 50.0);
+            let now = flight(from + i as f32 / 50.0).unwrap();
             // The stream comes between only while the fly is well to one side of it.
             if (now.in_front == InFront::Nothing) != (before.in_front == InFront::Nothing) {
                 let aside = (now.at.x - STREAM_X).abs();
@@ -379,6 +346,6 @@ mod tests {
         let edge = Works::at(from).afloat(EDGE_X - STREAM_X).y;
         assert!(crossings[1].0 > SPOUT_Y && crossings[1].0 < crossings[0].0);
         assert!(crossings[0].0 < edge && crossings[2].0 < edge);
-        assert!(flight(from).at.y > edge + 0.2);
+        assert!(flight(from).unwrap().at.y > edge + 0.2);
     }
 }
