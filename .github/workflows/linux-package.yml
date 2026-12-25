@@ -5,10 +5,12 @@
 #   gh workflow run linux-package.yml                  # `release` profile
 #   gh workflow run linux-package.yml -f full-opt=true # `dist` profile, as on tags: a longer
 #                                                      # build, a faster game
+#   gh workflow run linux-package.yml -f tests=true    # the tests too, for a branch CI hasn't run
 #
-# Jobs: `bake-tests` and the `test` matrix run in parallel with `build` (optimized binary: `dist`
+# Jobs: `bake-tests` and the `test` matrix (on tags and with the `tests` input: ci.yml already runs
+# the same tests on every PR and on main) run in parallel with `build` (optimized binary: `dist`
 # on tags and with the `full-opt` input, `release` otherwise; data; .deb);
-# `flatpak` needs all three. Caches: Rust targets (tests read CI caches, build saves even on failure, never
+# `flatpak` needs `build`, and the tests to pass if they run. Caches: Rust targets (tests read CI caches, build saves even on failure, never
 # on tags: a tag's cache is visible only to that tag's runs), uv
 # downloads, the raw data (keyed on data/sources.json), the baked globe, the baked region
 # tiles and the baked past climate (each keyed on its inputs; when the globe and tiles hit,
@@ -24,6 +26,10 @@ on:
         default: false
       full-opt:
         description: Optimize fully (takes longer to build; the game runs a little faster)
+        type: boolean
+        default: false
+      tests:
+        description: Run the tests too (CI already runs them on PRs and main)
         type: boolean
         default: false
   push:
@@ -45,6 +51,7 @@ env:
 
 jobs:
   bake-tests:
+    if: github.event_name == 'push' || inputs.tests
     runs-on: ubuntu-22.04
     timeout-minutes: 15
     steps:
@@ -78,6 +85,7 @@ jobs:
   # without a workflow edit.
   test:
     name: test (${{ matrix.suite }})
+    if: github.event_name == 'push' || inputs.tests
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     strategy:
@@ -431,6 +439,8 @@ jobs:
 
   flatpak:
     needs: [build, bake-tests, test]
+    # Without this, skipped tests would skip the Flatpak too. A failed build or test still does.
+    if: ${{ !failure() && !cancelled() }}
     strategy:
       matrix:
         suffix: ${{ fromJSON(inputs.full == true && '["", "-slim"]' || '["-slim"]') }}

@@ -20,7 +20,8 @@ files from the crash probe.
 ## 0. Get the packages
 
 The workflow runs only when dispatched (or on a `v*` tag). Artifacts are kept for 14 days.
-Dispatch it with `-f full-opt=true` for the fully optimized build that tags get.
+Dispatch it with `-f full-opt=true` for the fully optimized build that tags get, and with
+`-f tests=true` to run the tests too, as tags do.
 
 ```sh
 gh run list --workflow linux-package.yml --limit 5      # pick the green run
