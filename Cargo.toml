@@ -2,6 +2,16 @@
 members = ["crates/timefly_flow", "crates/timefly_core", "crates/timefly_worldgen", "crates/timefly_geom", "crates/timefly_landmarks", "crates/timefly_railways", "crates/timefly_wildlife", "crates/timefly_texgen", "crates/timefly_score", "crates/timefly_settlement", "crates/timefly", "crates/timefly_worker"]
 resolver = "3"
 
+# `wesl` 0.6.0 puts the parts of a composed shader in the order of a randomly seeded hash map, so a
+# shader's text differed from one run to the next. Browsers and drivers keep the programs they
+# compiled by that text: Safari compiled every shader anew at each visit, some 25 s of them on
+# the page's way down to a region (2026-12-25). This is upstream's fix, not released yet; drop
+# the patch with the first release after 0.6.0 (`a_shader_has_the_same_text_every_time` tells).
+[patch.crates-io]
+wesl = { git = "https://github.com/wgsl-tooling-wg/wesl-rs", rev = "7372b438f6ce67489c600abee84dc991c843ad97" }
+wgsl-parse = { git = "https://github.com/wgsl-tooling-wg/wesl-rs", rev = "7372b438f6ce67489c600abee84dc991c843ad97" }
+wgsl-types = { git = "https://github.com/wgsl-tooling-wg/wesl-rs", rev = "7372b438f6ce67489c600abee84dc991c843ad97" }
+
 [profile.dev]
 opt-level = 1
 debug = "line-tables-only"

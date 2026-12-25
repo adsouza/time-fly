@@ -467,6 +467,40 @@ fn every_wesl_shader_compiles_and_validates() {
     assert!(compiled >= 20, "{compiled} compilations");
 }
 
+/// The programs that browsers and drivers keep are found by a shader's text, so it must not depend
+/// on the run: Safari compiled everything again at each visit when it did (2026-12-25). Hash maps
+/// are seeded anew for every map, so two caches in one process differ as two runs do.
+#[test]
+fn a_shader_has_the_same_text_every_time() {
+    let bevy = bevy_shaders();
+    let files = app_shader_files();
+    let composed = |order: &mut dyn Iterator<Item = &(AssetId<Shader>, Shader)>| {
+        let bevy: Vec<_> = order.cloned().collect();
+        let mut texts = Vec::new();
+        compile_all_collecting(&bevy, &files, Backend::WebGpu, &mut |name, defs, wgsl| {
+            texts.push((format!("{name} with {} defs", defs.len()), wgsl.to_string()));
+        });
+        texts
+    };
+    let first = composed(&mut bevy.iter());
+    // The shaders' files may arrive in any order, too.
+    let second = composed(&mut bevy.iter().rev());
+    assert!(first.len() >= 20, "{} compilations", first.len());
+    assert_eq!(first.len(), second.len());
+    let changed: Vec<_> = first
+        .iter()
+        .zip(&second)
+        .filter(|(a, b)| a != b)
+        .map(|((name, _), _)| name.as_str())
+        .collect();
+    assert!(
+        changed.is_empty(),
+        "{} of {} changed: {changed:?}",
+        changed.len(),
+        first.len()
+    );
+}
+
 #[test]
 fn every_wesl_shader_compiles_for_webgl() {
     let files = app_shader_files();

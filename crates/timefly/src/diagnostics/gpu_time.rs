@@ -26,6 +26,10 @@
 //! plugin adds no render systems and [`GpuFrameTime::available`] stays false; the benches then
 //! print `gpu time: unavailable`.
 //!
+//! **Safari** has the feature, but reading a buffer back holds the page until its graphics process
+//! has done everything before it, preparing shaders included (`memoryWaitsForGraphics` in
+//! web_startup.js). So frames aren't timed there.
+//!
 //! **Convention.** A frame's GPU time is `(end − begin) × period` ([`frame_ms_from_timestamps`];
 //! the queue's timestamp period is in ns, 1 on WebGPU), where `begin` is
 //! [`frame_start`]`(begin, previous end)`; a frame whose predecessor wasn't read is dropped
@@ -727,12 +731,28 @@ impl Plugin for GpuTimePlugin {
         let render = app.get_sub_app(RenderApp);
         let features = render
             .and_then(|r| r.world().get_resource::<RenderDevice>())
+            .filter(|_| !readings_hold_the_page())
             .map_or(wgpu::Features::empty(), RenderDevice::features);
         let period_ns = render
             .and_then(|r| r.world().get_resource::<RenderQueue>())
             .map_or(1.0, |q| q.get_timestamp_period());
         install(app, features, period_ns);
     }
+}
+
+/// Whether this is a browser whose page stands still while a buffer is read back.
+fn readings_hold_the_page() -> bool {
+    #[cfg(target_arch = "wasm32")]
+    {
+        #[wasm_bindgen::prelude::wasm_bindgen(module = "/src/web_startup.js")]
+        extern "C" {
+            #[wasm_bindgen::prelude::wasm_bindgen(js_name = memoryWaitsForGraphics)]
+            fn memory_waits_for_graphics() -> bool;
+        }
+        memory_waits_for_graphics()
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    false
 }
 
 /// Adds the render-graph systems when `features` has `TIMESTAMP_QUERY` (and a render app
@@ -746,7 +766,7 @@ pub(crate) fn install(app: &mut App, features: wgpu::Features, period_ns: f32) -
         ..GpuFrameTime::unavailable()
     });
     if !available {
-        info!("gpu time: unavailable (the device has no TIMESTAMP_QUERY)");
+        info!("gpu time: unavailable");
         return false;
     }
     info!(period_ns, "gpu time: measuring frames with pass timestamps");

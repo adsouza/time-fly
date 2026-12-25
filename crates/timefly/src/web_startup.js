@@ -202,10 +202,16 @@ function installPbrCompatibility() {
     pbrCompatibilityInstalled = true;
 }
 
-// A buffer made with its first contents (`mappedAtCreation`) lends the page its memory. Safari
-// keeps that memory in its graphics process and the page waits for the answer, behind whatever
-// that process is at: for seconds a time while it prepares shaders. So there the page lends
-// memory of its own, and sends the contents along when the buffer is unmapped.
+// Safari keeps every buffer's memory in its graphics process. A page that asks for some
+// (`getMappedRange`) stands still until that process answers, and it does one thing after another:
+// while it prepares the game's shaders that took 15 seconds, after which Safari gives up and
+// hands out nothing. So there the game asks for none.
+export function memoryWaitsForGraphics(scope = globalThis) {
+    return scope.navigator?.vendor?.startsWith("Apple") === true;
+}
+
+// A buffer made with its first contents (`mappedAtCreation`) lends the page its memory. In Safari
+// the page lends memory of its own, and sends the contents along when the buffer is unmapped.
 const USAGE_MAP = 0x1 | 0x2; // GPUBufferUsage.MAP_READ, MAP_WRITE
 const USAGE_COPY_DST = 0x8;
 
@@ -213,8 +219,9 @@ let unwaitedBuffersInstalled = false;
 
 export function installUnwaitedBuffers(scope = globalThis) {
     const prototype = scope.GPUDevice?.prototype;
-    if (unwaitedBuffersInstalled || !prototype?.createBuffer ||
-        !scope.navigator?.vendor?.startsWith("Apple")) return;
+    if (unwaitedBuffersInstalled || !prototype?.createBuffer || !memoryWaitsForGraphics(scope)) {
+        return;
+    }
     unwaitedBuffersInstalled = true;
 
     const create = prototype.createBuffer;
