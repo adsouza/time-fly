@@ -23,7 +23,7 @@ use crate::application::dive::DiveState;
 use crate::application::flight::{LOOK_RADIANS_PER_PX, MAX_STEP_S};
 use crate::application::navigation::{NavPhase, Navigation};
 use crate::application::schedule::{FlySystems, GlobeFlightSystems, NavigationSystems};
-use crate::device_tilt::{Reading, TiltSensor};
+use crate::device_tilt::{Reading, TiltSensor, is_sideways};
 use crate::region::RegionState;
 use crate::ui::OpenScreens;
 use crate::ui::copyable::MessageFocus;
@@ -594,7 +594,11 @@ fn read_frame<'k>(
         window_focused: window.is_none_or(|(_, w)| w.focused),
         short_side: window.map_or(1.0, |(_, w)| w.width().min(w.height()).max(1.0)),
         touch,
-        tilt: devices.tilt.as_ref().and_then(|t| t.reading()),
+        tilt: devices
+            .tilt
+            .as_ref()
+            .filter(|_| window.is_some_and(|(_, w)| is_sideways(w)))
+            .and_then(|t| t.reading()),
         double_click,
         dt_s: time.delta_secs_f64().min(f64::from(MAX_STEP_S)),
         now_s: real.elapsed_secs_f64(),

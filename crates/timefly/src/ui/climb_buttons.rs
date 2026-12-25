@@ -32,7 +32,7 @@ const CHEVRON_PX: f32 = 7.0;
 /// The least there is between the column and the strip.
 const GAP_PX: f32 = 4.0;
 /// The square that says stop.
-pub(super) const STOP_PX: f32 = 9.0;
+const STOP_PX: f32 = 9.0;
 const FONT_PX: f32 = 13.0;
 /// A button let go within this long (s) was tapped, not held.
 const TAP_S: f64 = 0.4;

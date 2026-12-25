@@ -91,7 +91,7 @@ The first launch writes it with the defaults. Set `"controls"` to `"minecraft"` 
 - Tap `Ascend`, right above that line, to climb out of a region and back to the globe, or up to the water's surface. Right under the surface it reads `Surface` and takes you out.
 - A button fades when there is nowhere further to go that way, and both do on the way to a double-tapped spot.
 - On the way up or down you can still turn and fly in any direction. Tap `Stop` to stay at the height you are at. Hold a button down instead to go only for as long as you hold it.
-- Tap `Tilt to steer`, at the right under the readouts, to steer by tipping the phone, in the web game. Tip it left or right to turn that way, faster the further you tip it, and forward or back to look further down or up. However you hold the phone when you tap is level. Tap `Stop tilting` to stop, and tap again to start from a new level.
+- In the web game, hold the phone sideways and tap `Enable tilt to steer`, at the top center, to steer by tipping it. Tip it left or right to turn that way, faster the further you tip it, and forward or back to look further down or up. However you hold the phone when you tap is level. Tap `Disable tilt to steer` to stop, and tap again to start from a new level. Turned upright, the phone steers nothing.
 - Double-tap the globe or terrain within the current region to fly to that spot fast and come down there, to about 50 m above the ground. Double-click to fly there at the height you are at. A touch, click or key press on the way takes over.
 
 ## Desktop data and desktop packages

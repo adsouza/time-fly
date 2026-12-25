@@ -24,13 +24,6 @@ pub const FPS_REFRESH_S: f32 = 0.5;
 /// The readout's panel: lighter than the UI panels, so it stays out of the way.
 pub const FPS_PANEL_COLOR: Color = HUD_READOUT_COLOR;
 const READOUT_GAP_PX: f32 = 4.0;
-const ROW_STEP_PX: f32 = CORNER_BUTTON_PX.y + READOUT_GAP_PX;
-/// Where the readouts end (px from the top) with every one of their rows showing.
-pub(super) const READOUTS_END_PX: f32 = GUTTER_PX + 6.0 * ROW_STEP_PX;
-/// Where the rows start that show only now and then (px from the top)...
-pub(super) const STATUS_TOP_PX: f32 = GUTTER_PX + 3.0 * ROW_STEP_PX;
-/// ...and as wide as they get (px), but for a pinned setting's.
-pub(super) const STATUS_WIDTH_PX: f32 = 155.0;
 
 /// Frames per second for `frames` frames over `secs` real seconds (0 before any time passes).
 pub fn fps_over(frames: u32, secs: f32) -> f32 {
@@ -96,6 +89,7 @@ impl Plugin for FpsOverlayPlugin {
 }
 
 fn spawn_fps_overlay(mut commands: Commands) {
+    let row_step = CORNER_BUTTON_PX.y + READOUT_GAP_PX;
     commands.spawn((
         Name::new("FPS readout"),
         FpsText,
@@ -108,31 +102,31 @@ fn spawn_fps_overlay(mut commands: Commands) {
     commands.spawn((
         Name::new("Window size readout"),
         WindowSizeText,
-        corner_readout("", GUTTER_PX + ROW_STEP_PX, GUTTER_PX),
+        corner_readout("", GUTTER_PX + row_step, GUTTER_PX),
     ));
     commands.spawn((
         Name::new("Polygon count readout"),
         PolygonText,
-        corner_readout("", GUTTER_PX + 2.0 * ROW_STEP_PX, GUTTER_PX),
+        corner_readout("", GUTTER_PX + 2.0 * row_step, GUTTER_PX),
     ));
     commands.spawn((
         Name::new("Simplified noise status"),
         SimplifiedNoiseStatus,
         Visibility::Hidden,
-        corner_readout("Simplified noise", GUTTER_PX + 3.0 * ROW_STEP_PX, GUTTER_PX),
+        corner_readout("Simplified noise", GUTTER_PX + 3.0 * row_step, GUTTER_PX),
     ));
     // Its own row under the noise line, which stays put while the noise line is hidden.
     commands.spawn((
         Name::new("Render scale status"),
         RenderScaleStatus,
         Visibility::Hidden,
-        corner_readout("", GUTTER_PX + 4.0 * ROW_STEP_PX, GUTTER_PX),
+        corner_readout("", GUTTER_PX + 4.0 * row_step, GUTTER_PX),
     ));
     commands.spawn((
         Name::new("Model detail status"),
         ModelLodStatus,
         Visibility::Hidden,
-        corner_readout("", GUTTER_PX + 5.0 * ROW_STEP_PX, GUTTER_PX),
+        corner_readout("", GUTTER_PX + 5.0 * row_step, GUTTER_PX),
     ));
 }
 
@@ -478,9 +472,10 @@ mod tests {
         let world = app.world_mut();
         let mut dimensions = world.query_filtered::<(&Node, &Text), With<WindowSizeText>>();
         let (node, text) = dimensions.single(world).unwrap();
+        let row_step = CORNER_BUTTON_PX.y + READOUT_GAP_PX;
         assert_eq!(
             (node.top, node.right),
-            (px(GUTTER_PX + ROW_STEP_PX), px(GUTTER_PX))
+            (px(GUTTER_PX + row_step), px(GUTTER_PX))
         );
         assert_eq!(text.0, "1600 x 900");
 
@@ -488,7 +483,7 @@ mod tests {
         let (node, text) = polygons.single(world).unwrap();
         assert_eq!(
             (node.top, node.right),
-            (px(GUTTER_PX + 2.0 * ROW_STEP_PX), px(GUTTER_PX))
+            (px(GUTTER_PX + 2.0 * row_step), px(GUTTER_PX))
         );
         assert!(text.0.is_empty());
 
@@ -553,10 +548,11 @@ mod tests {
         let mut noise = world.query_filtered::<(&Node, &Visibility), With<SimplifiedNoiseStatus>>();
         let (node, _, visibility) = status.single(world).unwrap();
         let (noise_node, noise_visibility) = noise.single(world).unwrap();
+        let row_step = CORNER_BUTTON_PX.y + READOUT_GAP_PX;
         // The row under the noise line, fixed even while the noise line is hidden.
         assert_eq!(*noise_visibility, Visibility::Hidden);
         assert_eq!(node.right, noise_node.right);
-        assert_eq!(node.top, px(GUTTER_PX + 4.0 * ROW_STEP_PX));
+        assert_eq!(node.top, px(GUTTER_PX + 4.0 * row_step));
         assert_eq!(*visibility, Visibility::Hidden);
 
         for (scale, expected) in [
@@ -610,7 +606,8 @@ mod tests {
             .world_mut()
             .query_filtered::<(&Node, &Text, &Visibility), With<ModelLodStatus>>();
         let (node, _, visibility) = status.single(app.world()).unwrap();
-        assert_eq!(node.top, px(GUTTER_PX + 5.0 * ROW_STEP_PX));
+        let row_step = CORNER_BUTTON_PX.y + READOUT_GAP_PX;
+        assert_eq!(node.top, px(GUTTER_PX + 5.0 * row_step));
         assert_eq!(*visibility, Visibility::Hidden);
 
         app.insert_resource(ModelLodScale::pinned(0.5));

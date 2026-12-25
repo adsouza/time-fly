@@ -95,6 +95,11 @@ impl TiltSensor {
     }
 }
 
+/// Whether the phone is held sideways, the only way it steers (owner, 2026-12-24).
+pub fn is_sideways(window: &Window) -> bool {
+    window.width() > window.height()
+}
+
 /// Whether the browser may have readings to offer. A desktop's says so too, and never sends any.
 pub fn offered() -> bool {
     #[cfg(target_arch = "wasm32")]

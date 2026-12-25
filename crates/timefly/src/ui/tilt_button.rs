@@ -1,45 +1,44 @@
-//! `Tilt to steer` (owner, 2026-12-24): the phones' button, under the readouts at the top right,
-//! that lets tipping the phone steer the fly (`crate::flight_input`). Off until it is tapped, and
-//! a second tap stops it. However the phone is held as it starts is level.
+//! `Enable tilt to steer` (owner, 2026-12-24): the phones' button, at the top centre while the
+//! screen is wider than tall, that lets tipping the phone steer the fly (`crate::flight_input`).
+//! Off until it is tapped, and a second tap stops it. However the phone is held as it starts is
+//! level. Held upright the phone steers nothing, until it is turned back.
 //!
 //! It shows with the other touch controls, where the browser may know how the phone is held. A
 //! toast says why nothing happened if the browser refuses, or if the device never says.
 use bevy::prelude::*;
+use bevy::window::PrimaryWindow;
 
+use super::altitude::HudColumn;
 use super::bug_shot::ShotToast;
-use super::climb_buttons::{PILL_HEIGHT_PX, REACH_PX, STOP_PX, TouchControls, set_display};
-use super::fps::{READOUTS_END_PX, STATUS_TOP_PX, STATUS_WIDTH_PX};
+use super::climb_buttons::{PILL_HEIGHT_PX, REACH_PX, TouchControls, set_display};
 use super::key_strip::KeyStrip;
 use super::{BlocksCamera, GUTTER_PX, HUD_READOUT_COLOR, TEXT_COLOR};
-use crate::device_tilt::{Tilt, TiltSensor};
+use crate::device_tilt::{Tilt, TiltSensor, is_sideways};
 use crate::scene::fonts::FontRole;
 
-/// As wide as either of its words needs.
-const WIDTH_PX: f32 = 112.0;
+/// As wide as either of its texts needs.
+const WIDTH_PX: f32 = 150.0;
 const FONT_PX: f32 = 13.0;
-/// The least there is between the button and what is next to it.
+/// The least there is between the button and the HUD's column.
 const GAP_PX: f32 = 4.0;
 /// A device that has said nothing for this long (s) has no such sensor.
 const SILENT_S: f64 = 2.0;
 
-const START: &str = "Tilt to steer";
-const STOP: &str = "Stop tilting";
+/// Owner, 2026-12-24.
+const ENABLE: &str = "Enable tilt to steer";
+const DISABLE: &str = "Disable tilt to steer";
 const DENIED_TEXT: &str =
     "The browser did not allow it: allow motion sensors for this site, then try again";
 pub(super) const MISSING_TEXT: &str = "Your device does not say how it is held";
 /// Everything the button and its toasts can read.
 #[cfg(test)]
-pub(super) const WORDS: [&str; 4] = [START, STOP, DENIED_TEXT, MISSING_TEXT];
+pub(super) const WORDS: [&str; 4] = [ENABLE, DISABLE, DENIED_TEXT, MISSING_TEXT];
 
 #[derive(Component)]
 pub(super) struct TiltButton;
 
 #[derive(Component)]
 pub(super) struct TiltWord;
-
-/// The square that shows while the phone steers.
-#[derive(Component)]
-struct StopSign;
 
 /// The button, where the browser may know how the phone is held.
 pub(super) struct TiltButtonPlugin {
@@ -57,7 +56,7 @@ impl Plugin for TiltButtonPlugin {
             .add_systems(Update, give_up)
             .add_systems(
                 PostUpdate,
-                (show_button, keep_off_the_strip).before(bevy::ui::UiSystems::Prepare),
+                (show_button, place_button).before(bevy::ui::UiSystems::Prepare),
             );
     }
 }
@@ -71,6 +70,7 @@ fn spawn_button(mut commands: Commands) {
             Pickable::default(),
             Node {
                 position_type: PositionType::Absolute,
+                top: px(GUTTER_PX - REACH_PX.y),
                 padding: UiRect::axes(px(REACH_PX.x), px(REACH_PX.y)),
                 display: Display::None,
                 ..default()
@@ -84,7 +84,6 @@ fn spawn_button(mut commands: Commands) {
                     height: px(PILL_HEIGHT_PX),
                     justify_content: JustifyContent::Center,
                     align_items: AlignItems::Center,
-                    column_gap: px(6),
                     border_radius: BorderRadius::all(px(PILL_HEIGHT_PX / 2.0)),
                     ..default()
                 },
@@ -93,20 +92,8 @@ fn spawn_button(mut commands: Commands) {
             ))
             .with_children(|b| {
                 b.spawn((
-                    StopSign,
-                    Node {
-                        width: px(STOP_PX),
-                        height: px(STOP_PX),
-                        border_radius: BorderRadius::all(px(2)),
-                        display: Display::None,
-                        ..default()
-                    },
-                    BackgroundColor(TEXT_COLOR),
-                    Pickable::IGNORE,
-                ));
-                b.spawn((
                     TiltWord,
-                    Text::new(START),
+                    Text::new(ENABLE),
                     FontRole::Ui.text_font(FONT_PX),
                     TextColor(TEXT_COLOR),
                     TextLayout::no_wrap(),
@@ -148,45 +135,47 @@ fn give_up(
     toast.show(text.to_string(), now_s);
 }
 
-type ButtonNode = (With<TiltButton>, Without<StopSign>, Without<KeyStrip>);
+type ButtonNode = (With<TiltButton>, Without<HudColumn>, Without<KeyStrip>);
 
-/// Shows the button with the other touch controls, and for as long as the phone steers.
+/// Shows the button with the other touch controls, and for as long as the phone steers, but only
+/// while it is held sideways.
 fn show_button(
     touch: TouchControls,
+    window: Query<&Window, With<PrimaryWindow>>,
     sensor: Res<TiltSensor>,
     mut button: Single<&mut Node, ButtonNode>,
-    mut sign: Single<&mut Node, (With<StopSign>, Without<KeyStrip>)>,
     mut word: Single<&mut Text, With<TiltWord>>,
 ) {
     let on = sensor.tilt().is_some();
-    set_display(&mut button, touch.show() || on);
-    set_display(&mut sign, on);
-    let reads = if on { STOP } else { START };
+    let sideways = window.single().is_ok_and(is_sideways);
+    set_display(&mut button, sideways && (touch.show() || on));
+    let reads = if on { DISABLE } else { ENABLE };
     if word.0 != reads {
         word.0 = reads.to_string();
     }
 }
 
-/// On a screen too short for it between the readouts and the strip, the button goes beside the
-/// readouts instead.
-fn keep_off_the_strip(
-    strip: Query<(&Node, &ComputedNode, &UiGlobalTransform), With<KeyStrip>>,
+/// At the top centre, or on a small phone, where the column's lines reach that far, beside them.
+fn place_button(
+    window: Query<&Window, With<PrimaryWindow>>,
+    column: Query<&Children, With<HudColumn>>,
+    lines: Query<(&ComputedNode, &UiGlobalTransform)>,
     mut button: Single<&mut Node, ButtonNode>,
 ) {
-    // The strip as last laid out.
-    let blocked = strip.iter().any(|(node, laid, at)| {
-        let top = (at.translation.y - laid.size.y * 0.5) * laid.inverse_scale_factor;
-        node.display != Display::None
-            && laid.size.y > 0.0
-            && top < READOUTS_END_PX + PILL_HEIGHT_PX + GAP_PX
-    });
-    let (top, right) = if blocked {
-        (STATUS_TOP_PX, GUTTER_PX + STATUS_WIDTH_PX + GAP_PX)
-    } else {
-        (READOUTS_END_PX, GUTTER_PX)
+    let Ok(window) = window.single() else {
+        return;
     };
-    let at = (px(top - REACH_PX.y), px(right - REACH_PX.x));
-    if (button.top, button.right) != at {
-        (button.top, button.right) = at;
+    // The lines as last laid out.
+    let column_ends = column
+        .iter()
+        .flatten()
+        .filter_map(|line| lines.get(*line).ok())
+        .filter(|(laid, _)| laid.size.x > 0.0)
+        .map(|(laid, at)| (at.translation.x + laid.size.x * 0.5) * laid.inverse_scale_factor)
+        .fold(0.0, f32::max);
+    let pill = ((window.width() - WIDTH_PX) * 0.5).max(column_ends + GAP_PX);
+    let left = px(pill - REACH_PX.x);
+    if button.left != left {
+        button.left = left;
     }
 }
