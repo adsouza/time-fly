@@ -28,6 +28,11 @@ const ICON_PX: f32 = 18.0;
 const ICON_TEXELS: u32 = 72;
 /// Between the button and what is above and below it.
 pub(super) const GAP_PX: f32 = 6.0;
+/// Where the lower of the two buttons at the top centre ends.
+pub(super) const ENDS_PX: f32 = TOP_PX + 2.0 * PILL_HEIGHT_PX + GAP_PX;
+/// On a lower screen the loudspeaker goes to the right of the tilt button, to leave the middle of
+/// the screen clear.
+const BESIDE_BELOW_HEIGHT_PX: f32 = 300.0;
 /// Between the button and what is beside it.
 const BESIDE_GAP_PX: f32 = 4.0;
 /// The lowest sideways screen where the sliders fit between the button and the time slider.
@@ -379,7 +384,21 @@ fn place(
     let seen = |(laid, at, seen): (&ComputedNode, &UiGlobalTransform, &InheritedVisibility)| {
         seen.get().then(|| laid_rect(laid, at))
     };
+    let beside_tilt = |left: f32| {
+        let x = left + REACH_PX.x + tilt_button::WIDTH_PX + GAP_PX;
+        let readouts = corner.iter().filter_map(seen);
+        let readouts = readouts.filter(|r| !r.is_empty() && r.min.y < TOP_PX + PILL_HEIGHT_PX);
+        let end = readouts.map(|r| r.min.x).fold(width, f32::min);
+        let low = window.height() < BESIDE_BELOW_HEIGHT_PX;
+        (low && x + BUTTON_WIDTH_PX + BESIDE_GAP_PX <= end)
+            .then_some(Vec2::new(x + BUTTON_WIDTH_PX * 0.5, TOP_PX))
+    };
+    let mut on_its_own = tilt.is_none();
     let pill = match tilt.map(|n| n.left) {
+        Some(Val::Px(left)) if let Some(pill) = beside_tilt(left) => {
+            on_its_own = true;
+            pill
+        }
         // Under the middle of the tilt button, wherever that is.
         Some(Val::Px(left)) => Vec2::new(
             left + REACH_PX.x + tilt_button::WIDTH_PX * 0.5,
@@ -401,10 +420,10 @@ fn place(
     }
     // On a low screen the sliders go beside the buttons.
     let aside = if sideways && window.height() < SLIDERS_BELOW_HEIGHT_PX {
-        let buttons = if tilt.is_some() {
-            tilt_button::WIDTH_PX
-        } else {
+        let buttons = if on_its_own {
             BUTTON_WIDTH_PX
+        } else {
+            tilt_button::WIDTH_PX
         };
         let beside = pill.x + buttons * 0.5 + GAP_PX - left;
         (PositionType::Absolute, px(beside), px(TOP_PX - top))
