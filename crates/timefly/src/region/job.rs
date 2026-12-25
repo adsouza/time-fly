@@ -33,10 +33,10 @@ use super::tiles::{OVERVIEW_PATH, TILE_MANIFEST_PATH, TileCache, TileManifest, t
 #[cfg(target_arch = "wasm32")]
 use super::web_budget;
 use super::{
-    ActiveRegion, GenMode, LargeGenBudget, PendingRegion, REGION_SEED, RegionEntered,
-    RegionGenerated, RegionJobError, RegionLeaveRequested, RegionPreloadCancelRequested,
-    RegionPreloadFailed, RegionRequested, RegionSettings, RegionSnapshotChanged, RegionState,
-    RegionSwapRequested, RequestPurpose, ShownBiomes, gen_budget,
+    ActiveRegion, GenMode, GenPace, PendingRegion, REGION_SEED, RegionEntered, RegionGenerated,
+    RegionJobError, RegionLeaveRequested, RegionPreloadCancelRequested, RegionPreloadFailed,
+    RegionRequested, RegionSettings, RegionSnapshotChanged, RegionState, RegionSwapRequested,
+    RequestPurpose, ShownBiomes,
 };
 use super::{
     RegionOutcome, RegionProvenance, RegionResult, RequestId, TileFallback, TileFallbacks,
@@ -1553,7 +1553,7 @@ pub(super) fn poll_generation(
     mut pending: ResMut<PendingRegion>,
     mut shown: ResMut<ShownBiomes>,
     mut next: ResMut<NextState<RegionState>>,
-    large_budget: Option<Res<LargeGenBudget>>,
+    pace: GenPace,
 ) {
     let Some(mut job) = job else { return };
     let job = &mut *job;
@@ -1577,13 +1577,14 @@ pub(super) fn poll_generation(
         #[cfg(not(target_arch = "wasm32"))]
         Running::Task { task, .. } => bevy::tasks::futures::check_ready(task),
         Running::Budgeted(run) => {
-            let large = large_budget.is_some_and(|c| c.0);
             let flight_preload = purpose.is_background();
-            let budget = gen_budget(run.base_budget(), large, flight_preload);
+            let budget = pace.budget(run.base_budget(), flight_preload);
             if run.budget() != budget {
-                debug!(
+                trace!(
                     budget_ms = budget.as_secs_f64() * 1e3,
-                    large, flight_preload, "region generation budget"
+                    large = pace.is_large(),
+                    flight_preload,
+                    "region generation budget"
                 );
                 run.set_budget(budget);
             }

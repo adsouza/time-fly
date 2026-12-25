@@ -25,7 +25,7 @@ use crate::clock::LoadClock;
 use crate::data::GlobeData;
 use crate::region::frames::{CpuGrid, FrameCache, FrameLoads};
 use crate::region::tiles::TileCache;
-use crate::region::{LargeGenBudget, TileIndex, gen_budget};
+use crate::region::{GenPace, TileIndex};
 #[cfg(not(target_arch = "wasm32"))]
 use crate::work::CancelOnDrop;
 use crate::work::Watch;
@@ -1130,7 +1130,7 @@ pub(super) fn poll_hydro_run(
     mut metrics: Option<ResMut<Messages<super::HydroPassMetrics>>>,
     mut notices: Option<ResMut<Messages<super::HydroPassNotice>>>,
     clock: Res<LoadClock>,
-    large_budget: Option<Res<LargeGenBudget>>,
+    pace: GenPace,
 ) {
     let Some(mut job) = job else { return };
     let age = job.age;
@@ -1171,12 +1171,12 @@ pub(super) fn poll_hydro_run(
             }
         },
         Run::Sliced(run) => {
-            let large = large_budget.is_some_and(|b| b.0);
-            let budget = gen_budget(run.base_budget(), large, false);
+            let budget = pace.budget(run.base_budget(), false);
             if run.budget() != budget {
-                debug!(
+                trace!(
                     budget_ms = budget.as_secs_f64() * 1e3,
-                    large, "continental pass budget"
+                    large = pace.is_large(),
+                    "continental pass budget"
                 );
                 run.set_budget(budget);
             }

@@ -95,6 +95,9 @@ pub const MIN_CHANGE_SECS: f32 = 1.0;
 pub const PROBE_SECS: f32 = 8.0;
 /// The longest wait between probes, after failed ones.
 pub const PROBE_MAX_SECS: f32 = 64.0;
+/// How long (s) frames of twice the budget or more take to drop a hasty controller's scale
+/// ([`RenderScaleController::hasty`]), and the least time between two of its drops: two frames of a second each.
+pub const HASTY_DROP_SECS: f32 = 0.5;
 /// A drop's aim is trusted only if at most this share of its samples sat at [`SAMPLE_CAP`].
 pub const CAPPED_SHARE_MAX: f32 = 0.5;
 
@@ -264,6 +267,8 @@ pub struct ScaleChange {
 pub struct RenderScaleController {
     pin: Option<f32>,
     step: u8,
+    /// Whether it drops at once where the frames take twice the budget ([`Self::hasty`]).
+    hasty: bool,
     window: LoadWindow,
     /// The over-budget score (s): each over-budget window adds its length, each other window
     /// takes back [`OVER_DECAY`] of its length (while a drop is allowed); and the over-budget
@@ -274,6 +279,8 @@ pub struct RenderScaleController {
     /// Whether every over-budget window behind the score was unpaced GPU evidence mostly under
     /// the cap: only then is a drop aimed.
     over_aimable: bool,
+    /// Whether those windows were all mostly at the cap: twice the budget or more.
+    over_far: bool,
     /// Seconds of consecutive windows with room for a raise.
     under_secs: f32,
     since_change: f32,
@@ -296,16 +303,29 @@ impl RenderScaleController {
         RenderScaleController {
             pin: None,
             step: 0,
+            hasty: false,
             window: LoadWindow::default(),
             over_secs: 0.0,
             over_load: 0.0,
             over_weight: 0.0,
             over_aimable: true,
+            over_far: true,
             under_secs: 0.0,
             since_change: 0.0,
             quiet_secs: 0.0,
             probe_after: PROBE_SECS,
             probe_pending: None,
+        }
+    }
+
+    /// A controller for a view that must come down fast: the globe in the browser, which an old
+    /// tablet may draw a few times a second at its screen's full size. Frames of twice the budget
+    /// or more say how far off it is even where nothing times the graphics chip, so
+    /// [`HASTY_DROP_SECS`] of them drop it [`MAX_DROP_STEPS`] at once.
+    pub fn hasty() -> Self {
+        RenderScaleController {
+            hasty: true,
+            ..RenderScaleController::dynamic()
         }
     }
 
@@ -359,6 +379,7 @@ impl RenderScaleController {
     pub fn reset(&mut self) {
         *self = RenderScaleController {
             pin: self.pin,
+            hasty: self.hasty,
             ..RenderScaleController::dynamic()
         };
     }
@@ -386,6 +407,7 @@ impl RenderScaleController {
             self.over_load += window.mean_ms * window.secs;
             self.over_weight += window.secs;
             self.over_aimable &= window.gpu_only && window.capped_share <= CAPPED_SHARE_MAX;
+            self.over_far &= window.capped_share > CAPPED_SHARE_MAX;
         } else {
             self.over_secs -= OVER_DECAY * window.secs;
             if self.over_secs <= 0.0 {
@@ -405,11 +427,17 @@ impl RenderScaleController {
             self.probe_pending = None;
             self.probe_after = PROBE_SECS;
         }
-        if self.since_change < MIN_CHANGE_SECS {
+        let rushed = self.hasty && self.over_far;
+        let (least_change, drop_after) = if rushed && self.over_secs > 0.0 {
+            (HASTY_DROP_SECS, HASTY_DROP_SECS)
+        } else {
+            (MIN_CHANGE_SECS, DROP_SECS)
+        };
+        if self.since_change < least_change {
             return None;
         }
         let from = self.scale();
-        if self.over_secs >= DROP_SECS && self.step < SCALE_STEPS {
+        if self.over_secs >= drop_after && self.step < SCALE_STEPS {
             let load = self.over_load / self.over_weight;
             let aim = from * (DROP_AIM * budget / load).sqrt();
             // The step at or above the aim: a drop never overshoots it (Task 13d's first Amazon
@@ -418,6 +446,8 @@ impl RenderScaleController {
             let aimed = ((1.0 - aim) * f32::from(STEPS_PER_UNIT)).floor();
             let mut steps = if self.over_aimable {
                 (aimed - f32::from(self.step)).clamp(1.0, f32::from(MAX_DROP_STEPS)) as u8
+            } else if rushed {
+                MAX_DROP_STEPS
             } else {
                 // Paced, frame-time or capped evidence says over, not how far: one step.
                 1
@@ -462,6 +492,7 @@ impl RenderScaleController {
         self.over_load = 0.0;
         self.over_weight = 0.0;
         self.over_aimable = true;
+        self.over_far = true;
     }
 }
 

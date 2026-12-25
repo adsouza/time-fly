@@ -35,7 +35,7 @@ use crate::scene::GlobeCamera;
 use crate::scene::TERRAIN_LAYER;
 use crate::scene::{
     REGION_AMBIENT, REGION_EV100, REGION_SUN_COLOR, REGION_SUN_DIRECTION, REGION_SUN_LUX,
-    RegionCamera, TerrainSun,
+    RegionCamera, TerrainSun, edges,
 };
 
 /// The debug camera's downward pitch.
@@ -254,6 +254,7 @@ pub(crate) fn region_camera_parts(grid: &RegionGrid) -> impl Bundle {
         // The plants' depth prepass (M4 Task 13c): only plants draw in it, so the canopy's depth is
         // down before the main pass and the ground under it fails the depth test unshaded.
         DepthPrepass,
+        edges(),
         // No clustered lights in a region (one directional sun); on WebGPU Bevy 0.20 re-creates
         // the cluster buffers every frame and they are never destroyed (ruling R28).
         ClusterConfig::None,
@@ -356,7 +357,7 @@ pub(super) fn sync_region_view(
     scaled: Option<Res<super::render_scale::ScaledView>>,
 ) {
     let wanted = region_view_wanted(scene.is_some(), &settings) && !region.is_empty();
-    // While the region draws scaled, the stretch camera carries the UI at the target's size
+    // While the world draws scaled, the stretch camera carries the UI at the target's size
     // (`super::render_scale`), which hands it back when the scale returns to 1.0.
     let stretched = scaled.is_some_and(|s| s.is_stretched());
     let mut switch = |entity: Entity, camera: &mut Camera, has_ui: bool, active: bool, ui: bool| {
@@ -375,7 +376,7 @@ pub(super) fn sync_region_view(
         switch(entity, &mut camera, has_ui, wanted, wanted && !stretched);
     }
     for (entity, mut camera, has_ui) in &mut globe {
-        switch(entity, &mut camera, has_ui, !wanted, !wanted);
+        switch(entity, &mut camera, has_ui, !wanted, !wanted && !stretched);
     }
     if changed {
         commands.write_message(RegionViewSwitched {

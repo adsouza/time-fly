@@ -138,6 +138,9 @@ rfd = "0.18"
 libc = "0.2"
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
+# Only its FXAA (`scene::edges`): through Bevy's own feature the site would
+# also carry SMAA, TAA and sharpening.
+bevy_anti_alias = { version = "0.20", default-features = false }
 futures-channel = "0.3"
 console_error_panic_hook = "0.1"
 wasm-bindgen = "0.2"

@@ -730,3 +730,66 @@ fn scales_are_exact_steps() {
     assert_eq!(scale_at_step(5), 0.75);
     assert!((f32::from(SCALE_STEPS) * RENDER_SCALE_STEP - (1.0 - RENDER_SCALE_MIN)).abs() < 1e-6);
 }
+
+/// Paced frames of a scene that costs `scene` on a 60 Hz display, at the web's budget: the scale
+/// after each frame.
+fn hasty_run(c: &mut RenderScaleController, scene: Scene, frames: usize) -> Vec<f32> {
+    let display = 1000.0 / 60.0;
+    (0..frames)
+        .map(|_| {
+            let ms = vsync(scene.ms(c.scale()), display);
+            c.advance(ScaleInput {
+                dt_s: ms / 1000.0,
+                load: Some(FrameLoad::paced(ms, display)),
+                budget_ms: 1000.0 / WEB_TARGET_FPS as f32,
+                may_drop: true,
+            });
+            c.scale()
+        })
+        .collect()
+}
+
+/// The owner's iPad, 2026-12-25: a frame a second on the globe.
+#[test]
+fn a_hasty_scale_reaches_its_floor_within_a_few_slow_frames() {
+    let tablet = Scene {
+        fixed: 40.0,
+        pixels: 960.0,
+    };
+    let mut c = RenderScaleController::hasty();
+    let scales = hasty_run(&mut c, tablet, 200);
+    let floor = scale_at_step(SCALE_STEPS);
+    assert!(scales[1] < 1.0, "{scales:?}");
+    assert!(scales[..12].contains(&floor), "{scales:?}");
+    // It stays: the floor is still over the budget.
+    assert_eq!(scales.last(), Some(&floor));
+}
+
+#[test]
+fn a_hasty_scale_settles_where_the_scene_fits_and_ignores_one_long_frame() {
+    let mut c = RenderScaleController::hasty();
+    let phone = Scene {
+        fixed: 8.0,
+        pixels: 90.0,
+    };
+    let scales = hasty_run(&mut c, phone, 3_000);
+    let settled = &scales[1_000..];
+    let (lo, hi) = settled
+        .iter()
+        .fold((1.0f32, 0.0f32), |(lo, hi), s| (lo.min(*s), hi.max(*s)));
+    assert!(hi - lo <= 2.0 * RENDER_SCALE_STEP, "{lo} to {hi}");
+    assert!(phone.ms(hi) <= 2.0 * 1000.0 / WEB_TARGET_FPS as f32, "{hi}");
+
+    let mut c = RenderScaleController::hasty();
+    let light = Scene {
+        fixed: 5.0,
+        pixels: 5.0,
+    };
+    hasty_run(&mut c, light, 100);
+    let stall = Scene {
+        fixed: 3_000.0,
+        pixels: 0.0,
+    };
+    hasty_run(&mut c, stall, 1);
+    assert_eq!(hasty_run(&mut c, light, 100).last(), Some(&1.0));
+}

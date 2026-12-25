@@ -148,7 +148,7 @@ cd crates/timefly
 cargo run --locked --profile web-release --target wasm32-unknown-unknown -p timefly
 ```
 
-For the build that browsers without WebGPU get, add `--no-default-features --features webgl`. On the website, `?graphics=webgl-timed` adds a button that measures what each shader costs on that machine, such as a phone.
+For the build that browsers without WebGPU get, add `--no-default-features --features webgl`. On the website, `?graphics=webgl-timed` adds a button that measures what each shader costs on that machine, such as a phone. In WebGL and in Safari edges are smoothed in the finished picture; `?edges=4x` brings back four samples a pixel, to compare.
 
 The web runner serves the staged tables listed in `data/fetched_tables.txt`. Fetch and stage them again after a table changes.
 
