@@ -176,9 +176,12 @@ fn show_status(
             fn update_globe_startup(message: &str, loaded: usize, total: usize);
             #[wasm_bindgen::prelude::wasm_bindgen(js_name = stopStartup)]
             fn stop_startup();
+            #[wasm_bindgen::prelude::wasm_bindgen(js_name = showGlobe)]
+            fn show_globe();
         }
         match (message.as_deref(), &*status) {
-            (None, _) | (_, GlobeRenderStatus::Failed(_)) => stop_startup(),
+            (_, GlobeRenderStatus::Failed(_)) => stop_startup(),
+            (None, _) => show_globe(),
             (Some(text), _) => {
                 let (loaded, total) = loading_progress.map_or((0, 0), |p| (p.loaded, p.total));
                 update_globe_startup(text, loaded, total);
