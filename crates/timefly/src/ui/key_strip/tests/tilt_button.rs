@@ -98,7 +98,12 @@ fn it_is_at_the_top_centre_and_goes_with_the_touch_controls() {
         let button = f.rect_of::<TiltButton>();
         assert!(button.width() >= 44.0 && button.height() >= 44.0);
         let off_centre = button.center().x - w as f32 * 0.5;
-        let most = if w < 700 { 30.0 } else { 1.0 };
+        // The position beside the compass takes some of the middle of a narrow screen.
+        let most = match w {
+            ..700 => 60.0,
+            700..800 => 10.0,
+            _ => 1.0,
+        };
         assert!(off_centre.abs() < most, "{w}x{h}: {button:?}");
         let pill = button.inflate(-8.0);
         assert!(pill.min.y > 0.0 && pill.max.y < 50.0, "{pill:?}");

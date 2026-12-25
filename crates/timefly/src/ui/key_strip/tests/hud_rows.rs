@@ -1,23 +1,57 @@
-//! The HUD's column beside the buttons at the top centre, where a place has a long name or the
-//! phone's text is set large (which gives the page a smaller window).
+//! The HUD's column beside the buttons at the top centre, and the line that names the place, where
+//! that has a long name or the phone's text is set large (which gives the page a smaller window).
 
 use super::*;
 use crate::audio::SoundSettings;
+use crate::globe::political::FlightCaption;
 use crate::ui::altitude::{Altitude, FlyAltitude, HudColumn};
+use crate::ui::caption::{CaptionLine, CaptionLineText};
 use crate::ui::climb_buttons::ClimbButton;
 use crate::ui::fps::CornerReadout;
 use crate::ui::hud_rows::HudRow;
 use crate::ui::position::{HeadingText, PositionText};
+use crate::ui::slider::AgeLabel;
 use crate::ui::sound_panel::{SoundButton, SoundPanel, SoundPanelOpen};
 use crate::ui::tilt_button::TiltButton;
+use crate::ui::wider_names::{TapTarget, WiderNames, WiderNamesRoom};
 
-const COUNTRY: &str = "46.50° N  10.00° E · Santa Cruz de la Sierra\nBolivia";
-const PAST: &str = "46.50° N  10.00° E (then) · Constantinople\nByzantine Empire\nOccupied by \
-                    the Latin Empire, a crusader state, 1204–1261\nRoman Empire\nByzantium";
+/// A place as the HUD shows it: its latitude and longitude, town and states.
+#[derive(Clone, Copy)]
+struct Named {
+    at: &'static str,
+    town: Option<&'static str>,
+    states: &'static str,
+    history: &'static [&'static str],
+}
 
-fn over(place: &str, width: u32, height: u32) -> Fixture {
+const SEA: Named = Named {
+    at: "46.50° N  10.00° E",
+    town: None,
+    states: "",
+    history: &[],
+};
+const COUNTRY: Named = Named {
+    // As wide as they get.
+    at: "88.88° N  168.88° W",
+    town: Some("Santa Cruz de la Sierra"),
+    states: "Bolivia",
+    history: &[],
+};
+const PAST: Named = Named {
+    at: "41.01° N  128.98° W (then)",
+    town: Some("Constantinople"),
+    states: "Occupied by the Latin Empire, a crusader state, 1204–1261",
+    history: &["Byzantine Empire", "Roman Empire since 330", "Byzantium"],
+};
+
+fn over(place: Named, width: u32, height: u32) -> Fixture {
     let mut f = Fixture::new_sized(width, height);
     f.app.init_resource::<SoundSettings>();
+    f.app.insert_resource(FlightCaption {
+        place: place.town.map(str::to_owned),
+        jurisdictions: place.states.to_owned(),
+        history: place.history.iter().map(|s| s.to_string()).collect(),
+    });
     f.show(InputKind::Touch, World::Globe, false);
     let column = f.single::<HudColumn>();
     // As on the web, where there is a location button.
@@ -35,7 +69,12 @@ fn over(place: &str, width: u32, height: u32) -> Fixture {
     let button = crate::ui::CORNER_BUTTON_PX;
     let named = crate::ui::fps::names_the_api(width as f32, height as f32);
     let size_px = if named { 168.0 } else { 109.0 };
-    let readouts = [(75.0, button.x + 6.0), (size_px, 0.0), (142.0, 0.0)];
+    let polygons_px = if crate::ui::fps::counts_in_full(width as f32) {
+        142.0
+    } else {
+        100.0
+    };
+    let readouts = [(75.0, button.x + 6.0), (size_px, 0.0), (polygons_px, 0.0)];
     for (i, (wide, right)) in readouts.into_iter().enumerate() {
         world.spawn((
             CornerReadout,
@@ -50,10 +89,16 @@ fn over(place: &str, width: u32, height: u32) -> Fixture {
         ));
     }
     let mut texts = world.query_filtered::<&mut Text, With<PositionText>>();
-    texts.single_mut(world).unwrap().0 = place.to_string();
+    texts.single_mut(world).unwrap().0 = place.at.to_string();
+    for mut visibility in world
+        .query_filtered::<&mut Visibility, With<HudRow>>()
+        .iter_mut(world)
+    {
+        *visibility = Visibility::Visible;
+    }
     let mut texts = world.query_filtered::<&mut Text, With<HeadingText>>();
     texts.single_mut(world).unwrap().0 = "NNW 340°".to_string();
-    let mut texts = world.query_filtered::<&mut Text, With<HudRow>>();
+    let mut texts = world.query_filtered::<&mut Text, (With<HudRow>, Without<PositionText>)>();
     texts.single_mut(world).unwrap().0 = "Altitude 9500 km".to_string();
     world.insert_resource(FlyAltitude(Some(Altitude::Kilometres(9500.0))));
     // The altitude refreshes, and shows, twice a second.
@@ -77,7 +122,7 @@ fn all<C: Component>(f: &mut Fixture) -> Vec<Rect> {
 }
 
 /// What lies where it shouldn't with `place` on a screen of this size.
-fn misplaced(place: &str, w: u32, h: u32) -> Vec<String> {
+fn misplaced(place: Named, w: u32, h: u32) -> Vec<String> {
     let mut f = over(place, w, h);
     let mut wrong = Vec::new();
     let screen = Rect::new(0.0, 0.0, w as f32, h as f32);
@@ -87,10 +132,11 @@ fn misplaced(place: &str, w: u32, h: u32) -> Vec<String> {
 
     let mut column = Vec::new();
     for kind in [
-        HudRow::Line,
+        HudRow::Compass,
         HudRow::Place,
         HudRow::Cruise,
-        HudRow::Compass,
+        HudRow::Altitude,
+        HudRow::Climb,
         HudRow::Location,
     ] {
         column.extend(
@@ -123,10 +169,30 @@ fn misplaced(place: &str, w: u32, h: u32) -> Vec<String> {
         assert!((sound.center().x - tilt.center().x).abs() < 1.0);
         all_of_it.push(("tilt button".to_string(), tilt));
     }
-    // A long place's lines may reach the polygon count where there is no room at all.
-    let mut corner = all::<CornerReadout>(&mut f);
-    corner.sort_by(|a, b| a.min.y.total_cmp(&b.min.y));
-    corner.truncate(if w < 317 { 1 } else { 3 });
+    let caption = f.rect_of::<CaptionLine>();
+    if place.states.is_empty() != (caption.is_empty() && !wider_names_show(&mut f)) {
+        wrong.push(format!("no caption: {caption:?}"));
+    }
+    let line = f.single::<CaptionLine>();
+    let no_room = f.app.world().get::<Visibility>(line) == Some(&Visibility::Hidden);
+    if no_room && h > 220 {
+        wrong.push("the caption found no room".to_string());
+    }
+    if !caption.is_empty() && !no_room {
+        if screen.intersect(caption) != caption || caption.height() < 19.0 {
+            wrong.push(format!("the caption {caption:?} is not on the screen"));
+        }
+        all_of_it.push(("caption".to_string(), caption));
+        if hints {
+            all_of_it.push(("strip".to_string(), strip));
+        }
+    }
+    // The column reaches down beside the era on a screen lower than any phone's we know of.
+    if h > 220 {
+        all_of_it.push(("era".to_string(), f.rect_of::<AgeLabel>()));
+    }
+    all_of_it.push(("track".to_string(), f.rect_of::<TimeSlider>()));
+    let corner = all::<CornerReadout>(&mut f);
     all_of_it.extend(corner.iter().map(|r| ("corner".to_string(), *r)));
     for (i, (name, rect)) in all_of_it.iter().enumerate() {
         for (other, another) in &all_of_it[..i] {
@@ -171,10 +237,10 @@ fn nothing_lies_over_the_sound_button_or_anything_else() {
     ];
     let mut wrong = Vec::new();
     for (w, h) in sizes {
-        for place in ["46.50° N  10.00° E", COUNTRY, PAST] {
-            let lines = place.lines().count();
+        for place in [SEA, COUNTRY, PAST] {
             let here = misplaced(place, w, h);
-            wrong.extend(here.iter().map(|m| format!("{w}x{h}, {lines} lines: {m}")));
+            let at = place.at;
+            wrong.extend(here.iter().map(|m| format!("{w}x{h}, {at}: {m}")));
         }
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
@@ -183,27 +249,35 @@ fn nothing_lies_over_the_sound_button_or_anything_else() {
 #[test]
 fn the_buttons_are_at_the_top_centre_where_there_is_room() {
     for (w, h) in [(360, 640), (412, 780), (740, 330), (915, 332), (915, 412)] {
-        for place in ["46.50° N  10.00° E", COUNTRY, PAST] {
+        for place in [SEA, COUNTRY, PAST] {
             let mut f = over(place, w, h);
             let sound = f.rect_of::<SoundButton>().center();
-            assert!((sound.x - w as f32 * 0.5).abs() < 5.0, "{w}x{h}: {sound:?}");
+            assert!(
+                (sound.x - w as f32 * 0.5).abs() < 10.0,
+                "{w}x{h}: {sound:?}"
+            );
             assert!(sound.y < 70.0, "{w}x{h}: {sound:?}");
         }
     }
 }
 
-/// Owner, 2026-12-25: "I'm also not sure why we can't just have it be below the other stuff on the
-/// left".
+/// Owner, 2026-12-25: the compass "at the top", clear of the loudspeaker however long the position
+/// is, and "all the altitude UI is grouped together below the 2D position UI".
 #[test]
-fn held_upright_the_compass_stays_below_the_other_lines() {
+fn held_upright_the_compass_is_first_and_the_altitude_is_with_the_buttons() {
     let mut without_hints = Vec::new();
     for (w, h) in [(275, 520), (294, 557), (317, 600), (360, 640), (412, 780)] {
-        for place in ["46.50° N  10.00° E", COUNTRY, PAST] {
+        for place in [SEA, COUNTRY, PAST] {
             let mut f = over(place, w, h);
             let compass = row(&mut f, HudRow::Compass)[0];
             assert!(compass.min.x < 20.0, "{w}x{h}: {compass:?}");
+            let position = row(&mut f, HudRow::Place)[0];
+            let cruise = row(&mut f, HudRow::Cruise)[0];
+            assert!(position.min.y >= compass.max.y && cruise.min.y >= position.max.y);
+            let altitude = row(&mut f, HudRow::Altitude)[0].min.y;
+            assert!(altitude >= cruise.max.y);
             for button in all::<ClimbButton>(&mut f) {
-                assert!(compass.min.y >= button.inflate(-8.0).max.y);
+                assert!(altitude < button.inflate(-8.0).min.y);
             }
             let time = f.rect_of::<SliderRoot>();
             let location = row(&mut f, HudRow::Location)[0];
@@ -218,18 +292,190 @@ fn held_upright_the_compass_stays_below_the_other_lines() {
         }
     }
     // The hints go only where they are in the way.
-    assert!(without_hints.contains(&275), "{without_hints:?}");
     assert!(without_hints.iter().all(|w| *w < 360), "{without_hints:?}");
 }
 
+/// Owner, 2026-12-25: "In landscape mode the compass rose should be in the very top left corner & if
+/// there's insufficient vertical space then the lat/long & cruise speed boxes should go to its
+/// right."
 #[test]
-fn with_the_keyboard_the_column_is_as_it_was() {
+fn held_sideways_the_position_and_cruise_go_beside_the_compass_where_height_is_short() {
+    for (w, h) in [
+        (610, 220),
+        (640, 320),
+        (704, 255),
+        (740, 330),
+        (840, 360),
+        (915, 310),
+        (915, 332),
+        (915, 412),
+    ] {
+        for place in [SEA, COUNTRY, PAST] {
+            let mut f = over(place, w, h);
+            let compass = row(&mut f, HudRow::Compass)[0];
+            let position = row(&mut f, HudRow::Place)[0];
+            let cruise = row(&mut f, HudRow::Cruise)[0];
+            let altitude = row(&mut f, HudRow::Altitude)[0];
+            let climb = row(&mut f, HudRow::Climb)[0];
+            assert!((compass.min - Vec2::splat(16.0)).length() < 1.0, "{w}x{h}");
+            assert!(cruise.min.y >= position.max.y, "{w}x{h}: {cruise:?}");
+            if h == 412 {
+                assert!(position.min.y >= compass.max.y, "{w}x{h}: {position:?}");
+            } else {
+                assert!((position.min.y - compass.min.y).abs() < 0.5, "{w}x{h}");
+                assert!(position.min.x > compass.max.x, "{w}x{h}: {position:?}");
+                assert!(cruise.min.x == position.min.x, "{w}x{h}: {cruise:?}");
+            }
+            // `(then)` goes on a second line only where there is no room for it.
+            let one_line = position.height() < 22.0;
+            let then = place.at.contains("then") && w < 840;
+            assert_eq!(one_line, !then, "{w}x{h}: {position:?}");
+            // The altitude leaves its lines only on the lowest screens.
+            let with_them = altitude.min.x == climb.min.x;
+            assert_eq!(with_them, h > 220, "{w}x{h}: {altitude:?}");
+        }
+    }
+}
+
+#[test]
+fn with_the_keyboard_the_position_is_back_under_the_compass() {
     let mut f = over(COUNTRY, 915, 332);
-    let compass = row(&mut f, HudRow::Compass)[0];
-    assert!(compass.min.x > 100.0);
+    let left = |f: &mut Fixture| row(f, HudRow::Place)[0].min.x;
+    assert!(left(&mut f) > 100.0);
     f.show(InputKind::Keyboard, World::Globe, false);
     f.run(8);
+    assert!(left(&mut f) < 20.0);
     let compass = row(&mut f, HudRow::Compass)[0];
-    assert!(compass.min.x < 20.0, "{compass:?}");
-    assert!(compass.min.y > row(&mut f, HudRow::Cruise)[0].max.y);
+    let position = row(&mut f, HudRow::Place)[0];
+    assert!(position.min.y >= compass.max.y, "{position:?}");
+}
+
+fn wider_names_show(f: &mut Fixture) -> bool {
+    let name = f.single::<WiderNames>();
+    let hidden = f.app.world().get::<Visibility>(name) == Some(&Visibility::Hidden);
+    !hidden && !f.rect(name).is_empty()
+}
+
+/// What the line above the slider says, if it shows.
+fn above(f: &mut Fixture) -> Option<String> {
+    let shown = !f.rect_of::<CaptionLine>().is_empty();
+    let text = f.single::<CaptionLineText>();
+    let text = f.app.world().get::<Text>(text).unwrap().0.clone();
+    shown.then_some(text)
+}
+
+/// Owner, 2026-12-25: the most relevant name "in the usual caption spot above the control hints",
+/// and the less specific ones "at the very bottom of the screen, below the slider".
+#[test]
+fn the_most_local_name_goes_above_the_time_slider_and_the_others_below() {
+    let suzhou = Named {
+        town: Some("Suzhou"),
+        states: "Jiangsu · China",
+        ..SEA
+    };
+    for (w, h) in [(275, 520), (412, 780), (704, 255), (1280, 720)] {
+        let mut f = over(suzhou, w, h);
+        assert!(wider_names_show(&mut f), "{w}x{h}");
+        let name = f.single::<WiderNames>();
+        assert_eq!(
+            f.app.world().get::<Text>(name).unwrap().0,
+            "Jiangsu · China"
+        );
+        assert_eq!(above(&mut f).as_deref(), Some("Suzhou"));
+        // Between the labels and below the track.
+        let name = f.rect(name);
+        assert!((name.center().x - w as f32 * 0.5).abs() < 12.0, "{name:?}");
+        assert!(name.min.y >= f.rect_of::<TimeSlider>().max.y, "{name:?}");
+    }
+    // One name alone goes above.
+    let bolivia = Named {
+        states: "Bolivia",
+        ..SEA
+    };
+    let mut f = over(bolivia, 412, 780);
+    assert!(!wider_names_show(&mut f));
+    assert_eq!(above(&mut f).as_deref(), Some("Bolivia"));
+    // The lowest screens have no room above, so every name goes below.
+    let mut f = over(suzhou, 610, 220);
+    let name = f.single::<WiderNames>();
+    assert_eq!(
+        f.app.world().get::<Text>(name).unwrap().0,
+        "Suzhou · Jiangsu · China"
+    );
+    // Short names stay in the middle beside the compass.
+    let mut f = over(COUNTRY, 704, 255);
+    let line = f.single::<CaptionLineText>();
+    let line = f.rect(line);
+    assert!((line.center().x - 352.0).abs() < 1.0, "{line:?}");
+    // Nothing at sea.
+    let mut f = over(SEA, 412, 780);
+    assert!(!wider_names_show(&mut f));
+    assert_eq!(above(&mut f), None);
+}
+
+/// Owner, 2026-12-25: "Can we also stop splitting the current year indicator across 2 lines?"
+#[test]
+fn the_year_takes_one_line() {
+    for (w, h) in [(275, 520), (317, 600), (360, 640), (412, 780)] {
+        let mut f = over(SEA, w, h);
+        for age in [0.0, 35.0, 97.0, 426.0, 576.0, 21_000.0, 300_000.0] {
+            f.app.insert_resource(crate::time::GlobeTime::at(
+                timefly_core::deep_time::YearsBp(age),
+            ));
+            f.settle();
+            let label = f.rect_of::<AgeLabel>();
+            assert!(label.height() < 30.0, "{w}x{h}, {age}: {label:?}");
+        }
+    }
+}
+
+/// Owner, 2026-12-25: a name too long for the room shrinks to half, wraps onto two lines, then ends
+/// in an ellipsis, and a tap on that shows it in full above the slider for three seconds.
+#[test]
+fn a_name_too_long_for_its_room_shrinks_wraps_and_is_cut() {
+    let shown = |f: &mut Fixture| {
+        let name = f.single::<WiderNames>();
+        let (rect, room) = (f.rect(name), f.rect_of::<WiderNamesRoom>());
+        assert!(wider_names_show(f));
+        assert!(rect.width() <= room.width() + 0.5, "{rect:?} {room:?}");
+        assert!(rect.height() < 18.0, "{rect:?}");
+        assert!(rect.min.y >= f.rect_of::<TimeSlider>().max.y);
+        let world = f.app.world();
+        let FontSize::Px(size) = world.get::<TextFont>(name).unwrap().font_size else {
+            panic!("a size in pixels");
+        };
+        let text = world.get::<Text>(name).unwrap().0.replace('\n', " ");
+        (text, size)
+    };
+    let named = |states| Named {
+        town: Some("Ur"),
+        states,
+        ..SEA
+    };
+
+    let mut f = over(named("Santa Cruz de la Sierra Oeste"), 275, 520);
+    let (text, size) = shown(&mut f);
+    assert_eq!(text, "Santa Cruz de la Sierra Oeste");
+    assert!((6.5..13.0).contains(&size), "{size}");
+
+    let long = "Occupied by the Latin Empire, 1204–1261 CE";
+    let mut f = over(named(long), 275, 520);
+    assert_eq!(shown(&mut f), (long.to_string(), 6.5));
+    assert_eq!(above(&mut f).as_deref(), Some("Ur"));
+
+    let longer = "Occupied by the Latin Empire, a crusader state of the Fourth Crusade, 1204–1261, \
+                  and by others after that";
+    let mut f = over(named(longer), 275, 520);
+    let (text, size) = shown(&mut f);
+    assert!(text.ends_with('…') && size == 6.5, "{text} {size}");
+    assert!(text.chars().count() > 30, "{text}");
+    assert!(longer.starts_with(text.trim_end_matches('…')), "{text}");
+    assert_eq!(above(&mut f).as_deref(), Some("Ur"));
+    let at = f.rect_of::<TapTarget>().center();
+    super::sound_panel::tap(&mut f, at);
+    assert_eq!(above(&mut f).as_deref(), Some(longer));
+    f.run(100);
+    assert_eq!(above(&mut f).as_deref(), Some(longer));
+    f.run(60);
+    assert_eq!(above(&mut f).as_deref(), Some("Ur"));
 }

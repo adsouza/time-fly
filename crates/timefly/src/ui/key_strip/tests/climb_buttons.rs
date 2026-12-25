@@ -198,17 +198,20 @@ fn at_the_surface_of_the_water_they_say_so() {
 
 #[test]
 fn they_show_with_the_gestures_only() {
-    let compass_top = |f: &mut Fixture| {
-        let compass = line(f, "Compass rose");
-        f.rect(compass).min.y
+    let foot = |f: &mut Fixture| {
+        let lines = ["Climb throttle", "Compass rose"].map(|name| line(f, name));
+        lines
+            .map(|e| f.rect(e).max.y)
+            .into_iter()
+            .fold(0.0, f32::max)
     };
     let mut f = over_the_globe(412, 840);
     assert!(shown(&mut f));
-    let below_them = compass_top(&mut f);
+    let with_them = foot(&mut f);
     f.show(InputKind::Keyboard, World::Globe, false);
     assert!(!shown(&mut f));
     // Hidden, they leave the column no gap.
-    assert!(compass_top(&mut f) < below_them - 56.0);
+    assert!(foot(&mut f) < with_them - 28.0);
     f.show(InputKind::Touch, World::Globe, false);
     assert!(shown(&mut f));
     // Under a screen the strip hides, and so do the buttons.
@@ -222,7 +225,6 @@ fn they_show_with_the_gestures_only() {
 /// indicator", clear of each other, of the compass and of the strip.
 #[test]
 fn they_sit_right_above_and_below_the_climb_line_on_a_phone() {
-    let mut asides = Vec::new();
     for (w, h) in [(360, 640), (412, 840), (840, 360), (915, 380), (640, 320)] {
         let mut f = over_the_globe(w, h);
         let strip = f.row_rect();
@@ -261,21 +263,12 @@ fn they_sit_right_above_and_below_the_climb_line_on_a_phone() {
                 "{pill:?} {climb:?}"
             );
         }
-        // The compass goes below them, or beside them where the strip is in the way.
+        // The compass goes above them.
         assert!(
             compass.max.y < strip.min.y,
             "{w}x{h}: {compass:?} {strip:?}"
         );
         assert_eq!(screen.intersect(compass), compass);
-        let beside = compass.min.x > climb.max.x;
-        assert!(
-            beside || compass.min.y > down.1.max.y,
-            "{w}x{h}: {compass:?}"
-        );
-        asides.push(((w, h), beside));
+        assert!(compass.max.y < up.1.min.y, "{w}x{h}: {compass:?}");
     }
-    assert!(
-        asides.iter().any(|a| a.1) && asides.iter().any(|a| !a.1),
-        "{asides:?}"
-    );
 }

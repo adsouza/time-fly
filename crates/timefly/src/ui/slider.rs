@@ -151,12 +151,16 @@ pub struct AgeLabel;
 #[derive(Component)]
 struct CalendarLabel;
 
-type Labels<'w, 's> = Query<
-    'w,
-    's,
-    (&'static mut Text, Has<CalendarLabel>),
-    Or<(With<AgeLabel>, With<CalendarLabel>)>,
->;
+type Labels<'w, 's> = (
+    Query<'w, 's, &'static mut Text, With<AgeLabel>>,
+    Query<'w, 's, &'static mut TextSpan, With<CalendarLabel>>,
+);
+
+/// The era title's and the year's font sizes (px).
+const LABEL_FONTS_PX: [f32; 2] = [20.0, 14.0];
+/// The same in a window under [`NARROW_PX`] wide, where the longest would take two lines.
+const NARROW_LABEL_FONTS_PX: [f32; 2] = [16.0, 12.0];
+const NARROW_PX: f32 = 340.0;
 
 pub(super) fn slider_labels(age: YearsBp) -> (String, String) {
     let mut title = format_years_bp(age);
@@ -205,13 +209,45 @@ pub(super) fn slider_labels(age: YearsBp) -> (String, String) {
 
 fn update_labels(labels: &mut Labels, age: YearsBp) {
     let (title, year) = slider_labels(age);
-    for (mut text, calendar) in labels {
-        let value = if calendar { &year } else { &title };
-        if &text.0 != value {
-            text.0.clone_from(value);
+    for mut text in &mut labels.0 {
+        text.set_if_neq(Text(title.clone()));
+    }
+    for mut span in &mut labels.1 {
+        let year = year_after_title(&year);
+        if span.0 != year {
+            span.0 = year;
         }
     }
 }
+
+/// The year as it follows the era's title on their one line: `Present (2026 CE)`.
+pub(super) fn year_after_title(year: &str) -> String {
+    if year.is_empty() {
+        String::new()
+    } else {
+        format!(" ({year})")
+    }
+}
+
+fn size_labels(
+    window: Query<&Window, With<bevy::window::PrimaryWindow>>,
+    mut fonts: Query<(&mut TextFont, Has<CalendarLabel>), LabelText>,
+) {
+    let narrow = window.single().is_ok_and(|w| w.width() < NARROW_PX);
+    let [title, year] = if narrow {
+        NARROW_LABEL_FONTS_PX
+    } else {
+        LABEL_FONTS_PX
+    };
+    for (mut font, calendar) in &mut fonts {
+        let size = FontSize::Px(if calendar { year } else { title });
+        if font.font_size != size {
+            font.font_size = size;
+        }
+    }
+}
+
+type LabelText = Or<(With<AgeLabel>, With<CalendarLabel>)>;
 
 /// The node that moves along the track.
 #[derive(Component)]
@@ -266,6 +302,7 @@ impl Plugin for SliderUiPlugin {
                 (
                     track_idle,
                     hide_under_screens,
+                    size_labels,
                     (
                         track_slider_drags,
                         apply_snapped_slider.before(TimeSelectionSystems),
@@ -344,16 +381,16 @@ fn spawn_slider(mut commands: Commands, time: Option<Res<GlobeTime>>) {
                     panel.spawn((
                         AgeLabel,
                         Text::new(title),
-                        FontRole::Narrative.text_font(20.0),
+                        FontRole::Narrative.text_font(LABEL_FONTS_PX[0]),
                         TextColor(TEXT_COLOR),
                         faded_text(TEXT_COLOR),
-                    ));
-                    panel.spawn((
-                        CalendarLabel,
-                        Text::new(year),
-                        FontRole::Ui.text_font(14.0),
-                        TextColor(TEXT_COLOR),
-                        faded_text(TEXT_COLOR),
+                        children![(
+                            CalendarLabel,
+                            TextSpan::new(year_after_title(&year)),
+                            FontRole::Ui.text_font(LABEL_FONTS_PX[1]),
+                            TextColor(TEXT_COLOR),
+                            faded_text(TEXT_COLOR),
+                        )],
                     ));
                     panel.spawn((
                         ShutNote,
@@ -431,6 +468,7 @@ fn spawn_slider(mut commands: Commands, time: Option<Res<GlobeTime>>) {
             ))
             .with_children(|row| {
                 row.spawn((OldestCaption, caption(OLDEST_CAPTION)));
+                super::wider_names::spawn_wider_names(row);
                 row.spawn(caption(PRESENT_CAPTION));
             });
         });
@@ -876,11 +914,11 @@ mod tests {
             );
             assert_eq!(
                 world
-                    .query_filtered::<&Text, With<CalendarLabel>>()
+                    .query_filtered::<&TextSpan, With<CalendarLabel>>()
                     .single(world)
                     .unwrap()
                     .0,
-                year
+                year_after_title(year)
             );
         }
     }
@@ -1153,7 +1191,8 @@ mod tests {
             let visible_background = world
                 .get::<BackgroundColor>(entity)
                 .is_some_and(|b| b.0.alpha() > 0.0);
-            let text = world.get::<Text>(entity).is_some();
+            let text =
+                world.get::<Text>(entity).is_some() || world.get::<TextSpan>(entity).is_some();
             if !visible_background && !text {
                 transparent += 1;
                 let pickable = world.get::<Pickable>(entity);
@@ -1166,7 +1205,10 @@ mod tests {
                 stack.extend(children.iter());
             }
         }
-        assert_eq!(transparent, 3, "root, label row, caption row");
+        assert_eq!(
+            transparent, 5,
+            "root, label row, caption row, the local name's room and its tap target"
+        );
     }
 
     #[test]

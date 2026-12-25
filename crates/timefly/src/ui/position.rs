@@ -1,5 +1,5 @@
-//! The fly's place under the altitude (M3 Task 12): the latitude and longitude
-//! (`22.87° N  71.42° E`, refreshed with the altitude, twice a second) and below it a small
+//! The fly's place in the HUD's column (M3 Task 12): the latitude and longitude
+//! (`22.87° N  71.42° E`, refreshed with the altitude, twice a second) and above it a small
 //! heading-up compass rose: its top is where the fly faces, the N, E, S and W marks turn to show
 //! the true directions, and its label gives the heading (`NE 47°`). Both show on the globe and
 //! in regions, whichever world shows the fly ([`FlyAltitude`]).
@@ -33,7 +33,7 @@ use timefly_core::flight::position::{
 use timefly_core::region::grid::RegionSpec;
 
 use super::altitude::{HudColumn, spawn_altitude};
-use super::hud_rows::{HudRow, PLACE_FONT_PX, PLACE_MAX_WIDTH};
+use super::hud_rows::{HudRow, PLACE_MAX_WIDTH};
 use super::throttle::{ThrottleKind, spawn_throttle_line};
 use super::{HUD_READOUT_COLOR, TEXT_COLOR, hud_readout_node};
 pub use crate::application::position::*;
@@ -75,10 +75,6 @@ fn write_frame_readout(out: &mut String, place: &Place, past: bool) {
     }
 }
 
-/// The place's row: a box round its text.
-#[derive(Component)]
-struct PositionRow;
-
 #[derive(Component)]
 pub(super) struct PositionText;
 
@@ -111,13 +107,7 @@ impl Plugin for PositionOverlayPlugin {
     fn build(&self, app: &mut App) {
         crate::application::position::install(app);
         app.add_systems(Startup, spawn_position.after(spawn_altitude))
-            .add_systems(
-                PostUpdate,
-                (
-                    update_readout.after(crate::globe::political::PoliticalCaptionUpdate),
-                    update_rose,
-                ),
-            );
+            .add_systems(PostUpdate, (update_readout, update_rose));
     }
 }
 
@@ -151,25 +141,18 @@ pub(super) fn spawn_position(mut commands: Commands, column: Single<Entity, With
     let readout = commands
         .spawn((
             Name::new("Position readout"),
-            PositionRow,
+            PositionText,
             HudRow::Place,
+            Visibility::Hidden,
+            Text::default(),
+            crate::scene::fonts::map_font(14.),
+            TextColor(TEXT_COLOR),
+            Pickable::IGNORE,
             Node {
                 max_width: PLACE_MAX_WIDTH,
-                align_items: AlignItems::FlexStart,
-                // The last lines go where there is no room for them (`super::hud_rows`).
-                overflow: Overflow::clip(),
                 ..hud_readout_node()
             },
             BackgroundColor(HUD_READOUT_COLOR),
-            Visibility::Hidden,
-            Pickable::IGNORE,
-            children![(
-                PositionText,
-                Text::default(),
-                crate::scene::fonts::map_font(PLACE_FONT_PX),
-                TextColor(TEXT_COLOR),
-                Pickable::IGNORE,
-            )],
         ))
         .id();
     let label = commands
@@ -229,30 +212,25 @@ pub(super) fn spawn_position(mut commands: Commands, column: Single<Entity, With
     let climb = spawn_throttle_line(&mut commands, ThrottleKind::Climb);
     commands
         .entity(*column)
-        .add_children(&[readout, cruise, climb, rose]);
+        .insert_children(0, &[rose, readout, cruise])
+        .add_child(climb);
 }
 
 /// Refreshes the readout twice a second, rebuilding its text in a reused buffer.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "flight readout and its optional surveys"
-)]
 fn update_readout(
     place: Res<FlyPlace>,
     time: Res<Time<Real>>,
     globe: Option<Res<crate::data::GlobeData>>,
-    settlements: Option<Res<crate::settlement::SettlementTiles>>,
-    geo: Option<Res<crate::globe::political::FlightCaption>>,
     mut next_refresh: Local<Duration>,
     mut scratch: Local<String>,
-    mut text: Single<&mut Text, With<PositionText>>,
-    mut visibility: Single<&mut Visibility, With<PositionRow>>,
+    mut readout: Single<(&mut Text, &mut Visibility), With<PositionText>>,
 ) {
     let now = time.elapsed();
     if now < *next_refresh {
         return;
     }
     *next_refresh = now + REFRESH;
+    let (text, visibility) = &mut *readout;
     let Some(place) = place.0 else {
         visibility.set_if_neq(Visibility::Hidden);
         return;
@@ -263,32 +241,7 @@ fn update_readout(
         |g| YearsBp(place.era_years).myr() > g.timeline.bridge_myr().0,
     );
     write_frame_readout(&mut scratch, &place, past);
-    let fallback = || {
-        settlements
-            .as_ref()
-            .filter(|_| place.world == ShotWorld::Region)
-            .and_then(|s| s.settlement_name_near(&place))
-    };
-    if let Some(name) = geo
-        .as_ref()
-        .and_then(|g| g.place.as_deref())
-        .or_else(fallback)
-    {
-        scratch.push_str(" · ");
-        scratch.push_str(name);
-    }
-    if place.world == ShotWorld::Globe
-        && let Some(g) = geo
-        && !g.jurisdictions.is_empty()
-    {
-        scratch.push('\n');
-        scratch.push_str(&g.jurisdictions);
-        for earlier in &g.history {
-            scratch.push('\n');
-            scratch.push_str(earlier);
-        }
-    }
-    set_text(&mut text, &scratch);
+    set_text(text, &scratch);
     visibility.set_if_neq(Visibility::Visible);
 }
 
@@ -367,15 +320,11 @@ mod tests {
 
     fn readout(app: &mut App) -> (String, Visibility) {
         let world = app.world_mut();
-        let visibility = *world
-            .query_filtered::<&Visibility, With<PositionRow>>()
+        let (text, visibility) = world
+            .query_filtered::<(&Text, &Visibility), With<PositionText>>()
             .single(world)
             .unwrap();
-        let text = world
-            .query_filtered::<&Text, With<PositionText>>()
-            .single(world)
-            .unwrap();
-        (text.0.clone(), visibility)
+        (text.0.clone(), *visibility)
     }
 
     fn heading(app: &mut App) -> String {

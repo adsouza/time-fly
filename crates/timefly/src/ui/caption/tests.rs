@@ -165,6 +165,58 @@ fn earlier_occupiers_take_a_line_each_under_the_geographic_line() {
     assert_eq!(history(&mut app), None);
 }
 
+/// Owner, 2026-12-25: the town and country leave the box with the latitude and longitude for this
+/// line, which shows from high up too.
+#[test]
+fn the_line_opens_with_the_town_and_shows_on_the_globe() {
+    use crate::globe::political::FlightCaption;
+
+    let mut app = app();
+    let mut place = place_in_region(ECUADOR_COAST, 0.0);
+    place.0.as_mut().unwrap().world = ShotWorld::Globe;
+    app.insert_resource(place);
+    app.insert_resource(FlightCaption {
+        place: Some("Suzhou".to_string()),
+        jurisdictions: "Jiangsu · China".to_string(),
+        history: Vec::new(),
+    });
+    let seen = frames(&mut app, 1.0);
+    let last = seen.last().cloned().flatten().map(|(text, _)| text);
+    assert_eq!(last.as_deref(), Some("Suzhou · Jiangsu · China"));
+
+    assert_eq!(
+        place_names(None, Some("Berlin"), "Berlin · Germany"),
+        ["Berlin", "Germany"]
+    );
+    assert_eq!(place_names(None, Some("Ur"), ""), ["Ur"]);
+    assert_eq!(place_names(None, None, "Bolivia"), ["Bolivia"]);
+    assert!(place_names(None, None, "").is_empty());
+    assert_eq!(
+        place_names(Some("Colosseum"), Some("Rome"), "Lazio · Italy"),
+        ["Colosseum", "Rome", "Lazio", "Italy"]
+    );
+}
+
+/// Owner, 2026-12-25: a landmark's name stays up for as long as the fly is near it.
+#[test]
+fn a_landmark_is_named_while_the_fly_is_near_it() {
+    let names = |app: &App| app.world().resource::<PlaceNames>().0.clone();
+    let mut app = app();
+    let giza = (29.9792, 31.1342);
+    app.insert_resource(place_in_region(giza, 0.0));
+    frames(&mut app, 60.0);
+    assert_eq!(names(&app), ["Great Pyramid of Khufu"]);
+    // From high up, and away from it.
+    let mut high = place_in_region(giza, 0.0);
+    high.0.as_mut().unwrap().world = ShotWorld::Globe;
+    app.insert_resource(high);
+    frames(&mut app, 1.0);
+    assert!(names(&app).is_empty());
+    app.insert_resource(place_in_region((giza.0 - 1.0, giza.1), 0.0));
+    frames(&mut app, 1.0);
+    assert!(names(&app).is_empty(), "{:?}", names(&app));
+}
+
 #[test]
 fn a_hop_cancels_a_caption_in_flight() {
     let mut app = app();
@@ -226,10 +278,11 @@ fn the_alpha_follows_the_d5_timings() {
 
 #[test]
 fn eruption_caption_clears_wrapped_controls() {
-    let top = caption_top(500., 122., 54., 28.);
-    assert!(top + 28. + 8. <= 500. - 122. - 54.);
-    assert_eq!(caption_top(1080., 122., 24., 28.), 756.);
-    assert!(caption_top(500., 122., 54., 54.) < top);
+    let below = 500. - 122. - 54.;
+    let top = caption_top(500., below, 28.);
+    assert!(top + 28. + 8. <= below);
+    assert_eq!(caption_top(1080., 1080. - 122. - 24., 28.), 756.);
+    assert!(caption_top(500., below, 54.) < top);
 }
 
 #[test]

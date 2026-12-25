@@ -36,6 +36,7 @@ mod swim_note;
 pub mod tally;
 pub mod throttle;
 mod tilt_button;
+mod wider_names;
 
 use bevy::ecs::system::SystemParam;
 use bevy::picking::hover::Hovered;

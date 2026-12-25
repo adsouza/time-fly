@@ -100,6 +100,7 @@ impl Fixture {
             crate::ui::climb_buttons::ClimbButtonsPlugin,
             crate::ui::tilt_button::TiltButtonPlugin { button: true },
             crate::ui::sound_panel::SoundPanelPlugin,
+            crate::ui::caption::CaptionUiPlugin,
         ))
         .add_systems(
             Startup,
@@ -481,7 +482,7 @@ fn the_variant_follows_the_last_input() {
     assert_eq!(f.kind(), InputKind::Touch);
     f.settle();
     assert!(
-        f.texts().contains(&"Back & forward".to_string()),
+        f.texts().contains(&"Forward/back".to_string()),
         "{:?}",
         f.texts()
     );

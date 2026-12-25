@@ -426,7 +426,7 @@ mod tests {
     }
 
     #[test]
-    fn the_map_sits_below_the_compass_and_toggles_with_the_key() {
+    fn the_map_sits_last_in_the_column_and_toggles_with_the_key() {
         let mut app = hud_app();
         let world = app.world_mut();
         let column = world
@@ -434,12 +434,7 @@ mod tests {
             .single(world)
             .unwrap();
         let last = *column.last().unwrap();
-        let before = column[column.len() - 2];
         assert!(world.get::<Minimap>(last).is_some(), "the map is last");
-        assert_eq!(
-            world.get::<Name>(before).map(Name::as_str),
-            Some("Compass rose")
-        );
         let press = |app: &mut App| {
             let mut keys = app.world_mut().resource_mut::<ButtonInput<Key>>();
             keys.press(Key::Character("?".into()));

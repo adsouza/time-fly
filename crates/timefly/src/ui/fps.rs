@@ -331,8 +331,21 @@ fn update_fps(
     }
 }
 
-/// The polygon-count readout's text: `1,234,567 polys`.
-pub fn polygons_label(count: u64) -> String {
+/// Whether the window has room for every digit of the polygon count: on the narrowest phones it
+/// would reach the lines at the top left.
+pub(super) fn counts_in_full(width: f32) -> bool {
+    width >= 310.0
+}
+
+/// The polygon-count readout's text: `1,234,567 polys`, or `1.2M polys` where there is no room.
+pub fn polygons_label(count: u64, in_full: bool) -> String {
+    if !in_full && count >= 1_000 {
+        return if count >= 999_500 {
+            format!("{:.1}M polys", count as f64 / 1e6)
+        } else {
+            format!("{:.0}K polys", count as f64 / 1e3)
+        };
+    }
     let mut label = count.to_string();
     let digits = label.len();
     for i in (1..digits).rev().filter(|i| (digits - i).is_multiple_of(3)) {
@@ -344,17 +357,19 @@ pub fn polygons_label(count: u64) -> String {
 
 fn update_polygons(
     count: Res<PolygonCount>,
-    mut shown: Local<Option<u64>>,
+    windows: Query<&Window, With<PrimaryWindow>>,
+    mut shown: Local<Option<(u64, bool)>>,
     mut text: Query<&mut Text, With<PolygonText>>,
 ) {
     let Some(count) = count.sample() else {
         return;
     };
-    if *shown == Some(count) {
+    let in_full = windows.single().map_or(true, |w| counts_in_full(w.width()));
+    if *shown == Some((count, in_full)) {
         return;
     }
-    *shown = Some(count);
-    let label = polygons_label(count);
+    *shown = Some((count, in_full));
+    let label = polygons_label(count, in_full);
     for mut text in &mut text {
         text.0.clone_from(&label);
     }
@@ -395,10 +410,18 @@ mod tests {
 
     #[test]
     fn the_polygon_label_groups_thousands() {
-        assert_eq!(polygons_label(0), "0 polys");
-        assert_eq!(polygons_label(999), "999 polys");
-        assert_eq!(polygons_label(1_000), "1,000 polys");
-        assert_eq!(polygons_label(1_234_567), "1,234,567 polys");
+        assert_eq!(polygons_label(0, true), "0 polys");
+        assert_eq!(polygons_label(999, true), "999 polys");
+        assert_eq!(polygons_label(1_000, true), "1,000 polys");
+        assert_eq!(polygons_label(1_234_567, true), "1,234,567 polys");
+        for (count, short) in [
+            (999, "999 polys"),
+            (45_300, "45K polys"),
+            (999_499, "999K polys"),
+            (1_234_567, "1.2M polys"),
+        ] {
+            assert_eq!(polygons_label(count, false), short);
+        }
         assert_eq!(noise_label(false), "Simplified noise");
         assert_eq!(noise_label(true), "Simplified noise (pinned)");
     }

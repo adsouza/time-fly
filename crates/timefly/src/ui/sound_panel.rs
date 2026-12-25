@@ -21,10 +21,9 @@ use crate::audio::{SoundKind, SoundLevels};
 use crate::device_tilt::is_sideways;
 use crate::scene::fonts::FontRole;
 
-const BUTTON_WIDTH_PX: f32 = 44.0;
-/// From the window's top on a phone held upright, where the place's name in the HUD's column, whose
-/// line comes second, may reach under the button.
-const UPRIGHT_TOP_PX: f32 = 8.0;
+pub(super) const BUTTON_WIDTH_PX: f32 = 44.0;
+/// Where the buttons at the top centre start: high enough to end above the corner's second readout.
+pub(super) const TOP_PX: f32 = 8.0;
 const ICON_PX: f32 = 18.0;
 const ICON_TEXELS: u32 = 72;
 /// Between the button and what is above and below it.
@@ -337,7 +336,7 @@ fn show(
 /// first line and the `corner`'s first readout, or where they leave no room (with the phone's text
 /// set large) in the corner, below its readouts.
 fn upright_place(width: f32, column: &[Rect], corner: &[Rect]) -> Vec2 {
-    let pill_ends = UPRIGHT_TOP_PX + PILL_HEIGHT_PX;
+    let pill_ends = TOP_PX + PILL_HEIGHT_PX;
     let first = |rects: &[Rect]| {
         let beside = rects
             .iter()
@@ -348,7 +347,7 @@ fn upright_place(width: f32, column: &[Rect], corner: &[Rect]) -> Vec2 {
     let least = first(column).map_or(0.0, |r| room(r.max.x));
     let most = width - first(corner).map_or(0.0, |r| room(width - r.min.x));
     if least <= most {
-        return Vec2::new((width * 0.5).clamp(least, most), UPRIGHT_TOP_PX);
+        return Vec2::new((width * 0.5).clamp(least, most), TOP_PX);
     }
     let below = corner.iter().map(|r| r.max.y).fold(0.0, f32::max);
     Vec2::new(
@@ -384,9 +383,9 @@ fn place(
         // Under the middle of the tilt button, wherever that is.
         Some(Val::Px(left)) => Vec2::new(
             left + REACH_PX.x + tilt_button::WIDTH_PX * 0.5,
-            GUTTER_PX + PILL_HEIGHT_PX + GAP_PX,
+            TOP_PX + PILL_HEIGHT_PX + GAP_PX,
         ),
-        _ if sideways => Vec2::new(width * 0.5, GUTTER_PX),
+        _ if sideways => Vec2::new(width * 0.5, TOP_PX),
         _ => {
             let column: Vec<_> = column.iter().filter_map(seen).collect();
             let corner: Vec<_> = corner.iter().filter_map(seen).collect();
@@ -408,7 +407,7 @@ fn place(
             BUTTON_WIDTH_PX
         };
         let beside = pill.x + buttons * 0.5 + GAP_PX - left;
-        (PositionType::Absolute, px(beside), px(GUTTER_PX - top))
+        (PositionType::Absolute, px(beside), px(TOP_PX - top))
     } else {
         let half = PANEL_WIDTH_PX * 0.5 + BESIDE_GAP_PX;
         let middle = pill.x.clamp(half, (width - half).max(half));
