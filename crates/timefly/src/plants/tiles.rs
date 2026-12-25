@@ -142,8 +142,12 @@ const VELOCITY_SMOOTHING_S: f64 = 0.25;
 /// A camera that moves farther than this in one frame (m, along the ground) jumped: its
 /// velocity starts again from rest.
 const JUMP_M: f64 = 2_000.0;
-/// Plant pools grow this many slots at a time (a tile holds tens to a few thousand plants).
-pub const PLANT_POOL_CHUNK: usize = 64;
+/// Plant pools grow this many slots at a time. A tile holds tens to a few thousand plants over many
+/// pools, and Bevy looks at every slot in every frame, spare ones too.
+pub const PLANT_POOL_CHUNK: usize = 8;
+/// WebGL2 has no crossfade between levels of detail (`crate::webgl`): the sets change them at once
+/// themselves, which spares Bevy measuring the distance to every slot in every frame.
+const SUDDEN_LODS: bool = cfg!(all(feature = "webgl", target_arch = "wasm32"));
 /// Placed tiles kept per class: this many times the class's needed set.
 pub const CACHE_FACTOR: usize = 2;
 /// The classes streamed here: every one (boulders since M4 Task 10).
@@ -651,8 +655,11 @@ pub struct PlacedPool {
     pub entity: Entity,
     pub instances: Arc<[ScatterInstance]>,
     pub reach: Vec<f32>,
-    /// `[near, far]` (m): Bevy's visibility range of the pool's LOD, margins included.
+    /// `[near, far]` (m): Bevy's visibility range of the pool's LOD, margins included, or where it
+    /// changes ([`SUDDEN_LODS`]).
     pub lod_m: [f32; 2],
+    /// How far (m) past `lod_m` the set holds instances.
+    lod_slack_m: f32,
     pub set: Arc<[ScatterInstance]>,
     /// Each slot's instance (an index into `instances`)...
     slots: Vec<u32>,
@@ -694,13 +701,25 @@ fn pool_scatter_kind(key: &PoolKey) -> ScatterKind {
     }
 }
 
+/// The distances ([`PlacedPool::lod_m`]) a pool drawn over `range` draws between.
+fn lod_bounds_m(range: ScatterRange, sudden: bool) -> [f32; 2] {
+    let range = range.visibility_range();
+    let [near, far] = [range.start_margin, range.end_margin];
+    if sudden {
+        [near.start.midpoint(near.end), far.start.midpoint(far.end)]
+    } else {
+        [near.start, far.end]
+    }
+}
+
 impl PlacedPool {
     fn new(
         key: PoolKey,
         material: TypeId,
         instances: Arc<[ScatterInstance]>,
         reach: Vec<f32>,
-        lod_m: [f32; 2],
+        range: ScatterRange,
+        sudden: bool,
     ) -> Self {
         let n = instances.len();
         PlacedPool {
@@ -709,7 +728,8 @@ impl PlacedPool {
             entity: Entity::PLACEHOLDER,
             instances,
             reach,
-            lod_m,
+            lod_m: lod_bounds_m(range, sudden),
+            lod_slack_m: if sudden { 0.0 } else { SET_SLACK_M },
             set: Arc::from([]),
             slots: Vec::new(),
             slot_of: vec![NO_SLOT; n],
@@ -727,8 +747,8 @@ impl PlacedPool {
         let [lo, hi] = self.lod_m;
         along < self.reach[k] + SET_SLACK_M
             && along < cap_m + SET_SLACK_M
-            && d3 < hi + SET_SLACK_M
-            && d3 > lo - SET_SLACK_M
+            && d3 < hi + self.lod_slack_m
+            && d3 >= lo - self.lod_slack_m
     }
 
     /// Updates the set to the instances that [can show](Self::can_show) for a camera at

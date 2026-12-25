@@ -203,6 +203,8 @@ pub struct ScatterPool<M: Material = ScatterMaterial> {
     sparse: bool,
     /// The slots a sparse retarget left to write.
     dirty: Vec<usize>,
+    /// Whether the slots carry the range ([`with_ranges`](Self::with_ranges)).
+    ranged: bool,
     /// True after [`set_range`](Self::set_range) changed `range` and existing slots need updating.
     range_dirty: bool,
 }
@@ -228,6 +230,7 @@ impl<M: Material> ScatterPool<M> {
             in_place: false,
             sparse: false,
             dirty: Vec::new(),
+            ranged: true,
             range_dirty: false,
         }
     }
@@ -252,6 +255,13 @@ impl<M: Material> ScatterPool<M> {
     /// not every slot after the first change.
     pub fn with_sparse_updates(mut self) -> Self {
         self.sparse = true;
+        self
+    }
+
+    /// The slots without a [`VisibilityRange`], if not `ranged`: for sets whose owner leaves out
+    /// what lies outside the pool's range.
+    pub fn with_ranges(mut self, ranged: bool) -> Self {
+        self.ranged = ranged;
         self
     }
 
@@ -358,19 +368,19 @@ impl<M: Material> ScatterPool<M> {
         let range = self.range.visibility_range();
         for slot in start..start + self.chunk {
             let instance = writing.contains(&slot).then(|| self.wanted(slot)).flatten();
-            let entity = commands
-                .spawn((
-                    Name::new("Scatter slot"),
-                    ScatterSlot { slot: slot as u32 },
-                    self.drawn(instance),
-                    MeshMaterial3d(self.material.clone()),
-                    range.clone(),
-                    NotShadowCaster,
-                    RenderLayers::layer(TERRAIN_LAYER),
-                    ChildOf(parent),
-                ))
-                .id();
-            self.slots.push(entity);
+            let mut entity = commands.spawn((
+                Name::new("Scatter slot"),
+                ScatterSlot { slot: slot as u32 },
+                self.drawn(instance),
+                MeshMaterial3d(self.material.clone()),
+                NotShadowCaster,
+                RenderLayers::layer(TERRAIN_LAYER),
+                ChildOf(parent),
+            ));
+            if self.ranged {
+                entity.insert(range.clone());
+            }
+            self.slots.push(entity.id());
         }
     }
 
@@ -640,15 +650,10 @@ pub fn update_scatter_pools<M: Material>(
         Without<ScatterSlot>,
     >,
     mut slots: Query<
-        (
-            &mut Transform,
-            &mut MeshTag,
-            &mut Mesh3d,
-            &mut Visibility,
-            &mut VisibilityRange,
-        ),
+        (&mut Transform, &mut MeshTag, &mut Mesh3d, &mut Visibility),
         With<ScatterSlot>,
     >,
+    mut ranges: Query<&mut VisibilityRange, With<ScatterSlot>>,
     mut stats: ResMut<ScatterPoolStats<M>>,
 ) {
     let start = bevy::platform::time::Instant::now();
@@ -665,7 +670,7 @@ pub fn update_scatter_pools<M: Material>(
         if std::mem::take(&mut pool.range_dirty) {
             let bevy_range = pool.range.visibility_range();
             for &slot_entity in &pool.slots {
-                if let Ok((_, _, _, _, mut crange)) = slots.get_mut(slot_entity) {
+                if let Ok(mut crange) = ranges.get_mut(slot_entity) {
                     crange.set_if_neq(bevy_range.clone());
                 }
             }
@@ -684,8 +689,7 @@ pub fn update_scatter_pools<M: Material>(
             for &slot in dirty.iter().filter(|&&i| i < existing) {
                 visited += 1;
                 let (t, tag, mesh, vis) = pool.drawn(pool.wanted(slot));
-                if let Ok((mut ct, mut ctag, mut cmesh, mut cvis, _)) =
-                    slots.get_mut(pool.slots[slot])
+                if let Ok((mut ct, mut ctag, mut cmesh, mut cvis)) = slots.get_mut(pool.slots[slot])
                 {
                     let a = ct.set_if_neq(t);
                     let b = ctag.set_if_neq(tag);
@@ -713,8 +717,7 @@ pub fn update_scatter_pools<M: Material>(
         changed += pool.slots.len().saturating_sub(existing).min(writing.len());
         for slot in writing.start..writing.end.min(existing) {
             let (t, tag, mesh, vis) = pool.drawn(pool.wanted(slot));
-            if let Ok((mut ct, mut ctag, mut cmesh, mut cvis, _)) = slots.get_mut(pool.slots[slot])
-            {
+            if let Ok((mut ct, mut ctag, mut cmesh, mut cvis)) = slots.get_mut(pool.slots[slot]) {
                 let a = ct.set_if_neq(t);
                 let b = ctag.set_if_neq(tag);
                 let c = cmesh.set_if_neq(mesh);

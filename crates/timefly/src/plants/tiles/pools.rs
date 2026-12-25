@@ -236,15 +236,9 @@ impl PlantTiles {
         new_pool: impl FnOnce() -> ScatterPool<M>,
     ) -> PlacedPool {
         let (reach, instances): (Vec<f32>, Vec<ScatterInstance>) = drawn.into_iter().unzip();
-        let bevy_range = range.visibility_range();
         let material = TypeId::of::<M>();
-        let mut placed = PlacedPool::new(
-            key,
-            material,
-            instances.into(),
-            reach,
-            [bevy_range.start_margin.start, bevy_range.end_margin.end],
-        );
+        let mut placed =
+            PlacedPool::new(key, material, instances.into(), reach, range, SUDDEN_LODS);
         placed.refresh(site.camera, site.cap_m, site.near_m);
         let set = ScatterSet {
             kind: pool_scatter_kind(&key),
@@ -269,7 +263,8 @@ impl PlantTiles {
                     at,
                     new_pool()
                         .with_chunk(PLANT_POOL_CHUNK)
-                        .with_sparse_updates(),
+                        .with_sparse_updates()
+                        .with_ranges(!SUDDEN_LODS),
                     PlantPoolLod {
                         class: key.kind.class(),
                         lod: key.lod,
@@ -346,10 +341,9 @@ impl PlantTiles {
             let at = (camera3 - anchor).as_vec3();
             for pool in &mut t.pools {
                 if t.refreshed_lod_scale != lod_scale {
-                    let bevy_range =
-                        plant_range_scaled(settings.tier, t.key.class, pool.key.lod, lod_scale)
-                            .visibility_range();
-                    pool.lod_m = [bevy_range.start_margin.start, bevy_range.end_margin.end];
+                    let range =
+                        plant_range_scaled(settings.tier, t.key.class, pool.key.lod, lod_scale);
+                    pool.lod_m = lod_bounds_m(range, SUDDEN_LODS);
                 }
                 if pool.refresh(at, cap, near) {
                     commands.entity(pool.entity).insert(ScatterSet {

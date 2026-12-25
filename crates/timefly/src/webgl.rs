@@ -3,6 +3,7 @@
 use std::ops::Range;
 
 use bevy::camera::visibility::{RenderLayers, VisibilityRange, VisibilitySystems};
+use bevy::core_pipeline::prepass::DepthPrepass;
 use bevy::mesh::VertexAttributeValues;
 use bevy::prelude::*;
 use bevy::render::mesh::RenderMesh;
@@ -30,6 +31,9 @@ impl Plugin for WebGlPlugin {
                         .in_set(RenderSystems::PrepareAssets)
                         .before(prepare_assets::<GpuImage>),
                     share_metadata.before(RenderSystems::PrepareAssets),
+                    keep_no_prepass_depth
+                        .after(RenderSystems::Queue)
+                        .before(RenderSystems::Prepare),
                 ),
             );
         }
@@ -90,6 +94,17 @@ fn drop_metadata(mesh: &mut Mesh) {
         );
     if !packed {
         mesh.final_aabb = None;
+    }
+}
+
+/// Lets a view draw its depth prepass without Bevy's copy of that depth: once the pipelines are
+/// chosen and the draws queued, the view no longer asks for one.
+///
+/// WebGL2 can neither copy a multisampled depth texture nor read one, and Bevy leaves the copy out
+/// of the materials' bindings there. The prepass itself draws into the view's own depth.
+fn keep_no_prepass_depth(mut commands: Commands, views: Query<Entity, With<DepthPrepass>>) {
+    for view in &views {
+        commands.entity(view).remove::<DepthPrepass>();
     }
 }
 
@@ -209,6 +224,15 @@ mod tests {
         assert!(packed.final_aabb.is_some());
         drop_metadata(&mut packed);
         assert!(packed.final_aabb.is_some());
+    }
+
+    #[test]
+    fn a_view_with_a_prepass_asks_for_no_copy_of_its_depth() {
+        let mut world = World::new();
+        let view = world.spawn(DepthPrepass).id();
+        world.run_system_cached(keep_no_prepass_depth).unwrap();
+        assert!(!world.entity(view).contains::<DepthPrepass>());
+        assert!(world.get_entity(view).is_ok());
     }
 
     #[test]
