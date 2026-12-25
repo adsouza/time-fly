@@ -580,8 +580,13 @@ fn the_plant_shader_has_variant_lines() {
         .collect();
     let (crowds, plants): (Vec<_>, Vec<_>) =
         plants.into_iter().partition(|d| has(d, "PLANT_CROWD"));
-    assert_eq!(crowds.len(), 5, "as many as with a depth prepass below");
-    assert!(crowds.iter().all(|d| !has(d, "VISIBILITY_RANGE_DITHER")));
+    let fading = crowds.iter().filter(|d| has(d, "VISIBILITY_RANGE_DITHER"));
+    let fading = fading.count();
+    assert_eq!(
+        (crowds.len(), fading),
+        (10, 5),
+        "each as with a depth prepass"
+    );
     assert!(
         !plants.is_empty(),
         "no plants.wesl lines in fixtures/shader_defs.txt"

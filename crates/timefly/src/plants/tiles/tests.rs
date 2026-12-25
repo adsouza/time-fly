@@ -128,6 +128,55 @@ pub(in crate::plants) fn place_camera(app: &mut App, x: f64, z: f64, agl_m: f64,
     }
 }
 
+/// A pool's dither level is what Bevy's shader makes of the same range: through both bands, whole
+/// between them, and nothing outside, where Bevy draws no entity.
+#[test]
+fn a_pools_fade_is_bevys() {
+    let range = ScatterRange::Dithered {
+        start_m: 40.0,
+        end_m: 100.0,
+        margin_m: 16.0,
+    };
+    let key = PoolKey {
+        kind: PlantKind::BroadleafTree,
+        lod: PlantLod::Low,
+        surface: PlantSurface::Foliage,
+    };
+    let material = TypeId::of::<PlantMaterial>();
+    let pool = PlacedPool::new(key, material, Arc::from([]), Vec::new(), range, false);
+    let levels = [
+        31.9, 32.0, 36.0, 40.0, 47.9, 48.0, 91.9, 92.0, 100.0, 107.9, 108.0,
+    ]
+    .map(|m| pool.dither_level(m, false));
+    let (none, whole) = (None, Some(0));
+    assert_eq!(
+        levels,
+        [
+            none,
+            Some(-16),
+            Some(-12),
+            Some(-8),
+            whole,
+            whole,
+            whole,
+            whole,
+            Some(8),
+            Some(16),
+            none
+        ]
+    );
+    // The nearest LOD's range starts at the camera, without a band.
+    let near = ScatterRange::Dithered {
+        start_m: 0.0,
+        end_m: 40.0,
+        margin_m: 16.0,
+    };
+    let pool = PlacedPool::new(key, material, Arc::from([]), Vec::new(), near, false);
+    assert_eq!(pool.dither_level(0.0, false), whole);
+    assert_eq!(pool.dither_level(44.0, false), Some(12));
+    assert_eq!(pool.dither_level(44.0, true), whole);
+}
+
 /// Updates until the tiles settle, returning the frames it took: at most `frames`, or longer
 /// while the placement tasks (wall-time jobs on the shared pool, which other tests load) have
 /// had under [`SETTLE_WALL_S`] (Task 11: one more system per frame tipped four of these over

@@ -90,7 +90,7 @@ use crate::creature::{DragonflyMaterial, body_material, dragonfly_mesh, wing_mat
 use crate::globe::RenderProbe;
 use crate::plants::crowds::LoneCrowd;
 use crate::plants::material::{PlantMaterial, PlantSurface, plant_card_mesh, plant_material};
-use crate::plants::tiles::SUDDEN_LODS;
+use crate::plants::tiles::CROWDS;
 use crate::scatter::{ScatterMaterial, scatter_material};
 use crate::scene::GlobeRenderStatus;
 use crate::scene::ScatterRange;
@@ -559,7 +559,7 @@ fn spawn_warmup(
     // and parks.
     let crowds = [PlantSurface::Solid, PlantSurface::Foliage]
         .into_iter()
-        .filter(|_| SUDDEN_LODS)
+        .filter(|_| CROWDS)
         .map(|surface| {
             let mut material = plant_material(&palette, surface);
             material.extension.crowd = true;

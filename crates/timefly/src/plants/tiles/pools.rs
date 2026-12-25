@@ -148,7 +148,7 @@ impl PlantTiles {
                 camera: (camera - anchor).as_vec3(),
                 cap_m,
                 near_m,
-                sudden: SUDDEN_LODS || settings.crowds,
+                sudden: SUDDEN_LODS,
             };
             if kind == PlantKind::Boulder {
                 for lod in [PlantLod::Full, PlantLod::Low] {
@@ -352,7 +352,8 @@ impl PlantTiles {
                 if t.refreshed_lod_scale != lod_scale {
                     let range =
                         plant_range_scaled(settings.tier, t.key.class, pool.key.lod, lod_scale);
-                    pool.lod_m = lod_bounds_m(range, SUDDEN_LODS || settings.crowds);
+                    pool.lod_m = lod_bounds_m(range, SUDDEN_LODS);
+                    pool.fade_m = fade_bands_m(range);
                 }
                 if pool.refresh(at, cap, near) && !pool.crowd() {
                     commands.entity(pool.entity).insert(ScatterSet {
