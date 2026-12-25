@@ -1,10 +1,10 @@
 //! The swash (art pass §5.4): in the shallows of standing water the level rises and falls, so
 //! the water's edge runs a fixed reach up a gentle beach and back. The water shader draws it
 //! (`water.wesl`, `waves.wesl`); these are its rules on the CPU, so the plants can keep out of
-//! the strip it floods ([`swash_crest_m`]) and the shell's tests can check the shader's
-//! constants against them.
+//! the strip it floods ([`swash_crest_m`]), nobody dives where it drains the water
+//! ([`swash_swing_m`]) and the shell's tests can check the shader's constants against them.
 
-use super::{blended_height_m, blended_water};
+use super::{WaterSample, blended_height_m, blended_water};
 use crate::hydrology::params::RIBBON_NONE_M;
 use crate::region::grid::RegionGrid;
 
@@ -89,19 +89,26 @@ pub fn floor_gradient(grid: &RegionGrid, x: f64, z: f64) -> [f32; 2] {
 /// washes over. On ground more than [`SWASH_MAX_AMPLITUDE_M`] above the water this is the
 /// resting thickness, read without the probes.
 pub fn swash_crest_m(grid: &RegionGrid, x: f64, z: f64) -> f32 {
-    let w = blended_water(grid, x, z);
-    let depth = w.thickness_m;
+    let water = blended_water(grid, x, z);
+    water.thickness_m + swash_swing_m(grid, x, z, &water)
+}
+
+/// How far (m) the swash raises the level of `water` at local `(x, z)` over its rest at its top,
+/// and draws it down below it at its lowest. A tide in a river's mouth or a creek stills the
+/// swash, which this leaves out.
+pub fn swash_swing_m(grid: &RegionGrid, x: f64, z: f64, water: &WaterSample) -> f32 {
+    let depth = water.thickness_m;
     if depth <= -SWASH_MAX_AMPLITUDE_M
         || depth >= SWASH_DEPTH_M
-        || f64::from(w.ribbon_m) < RIBBON_NONE_M
+        || f64::from(water.ribbon_m) < RIBBON_NONE_M
     {
-        return depth;
+        return 0.0;
     }
     let gradient = floor_gradient(grid, x, z);
     let slope = gradient[0].hypot(gradient[1]);
     let amplitude = swash_amplitude_m(slope);
     if amplitude <= 0.0 {
-        return depth;
+        return 0.0;
     }
     // Toward the shore: downhill from land, uphill from the sea.
     let sign = if depth > 0.0 { 1.0 } else { -1.0 };
@@ -117,5 +124,5 @@ pub fn swash_crest_m(grid: &RegionGrid, x: f64, z: f64) -> f32 {
         let t = ((depth - 0.5 * SWASH_DEPTH_M) / (0.5 * SWASH_DEPTH_M)).clamp(0.0, 1.0);
         1.0 - t * t * (3.0 - 2.0 * t)
     };
-    depth + amplitude * ease * swash_reach_factor(depth, probe, amplitude)
+    amplitude * ease * swash_reach_factor(depth, probe, amplitude)
 }

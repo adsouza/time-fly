@@ -10,6 +10,7 @@ use timefly_core::hydrology::params::RIBBON_NONE_M;
 use timefly_core::landmarks::channels::{Channels, Place};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::region::ground_feature::GroundFeature;
+use timefly_core::terrain::swash::swash_swing_m;
 use timefly_core::terrain::{LodSettings, WaterSample, blended_height_m, blended_water};
 use timefly_core::vegetation::bed_life::lifeless;
 
@@ -49,6 +50,8 @@ pub struct DiveState {
 pub enum Barred {
     /// The water under the fly is too shallow to dive into.
     Shallow,
+    /// It is deep enough between the waves, but not when they draw back.
+    Ebb,
     /// A beach or a bank, where it comes up.
     Shore,
     /// A waterfall or a dam.
@@ -228,7 +231,7 @@ impl<'a> Waters<'a> {
         let ice = std::cell::Cell::new(false);
         let bar = bar_ahead(p, wish, |q| {
             ice.set(ice.get() || self.iced(q));
-            self.column(q)
+            self.swum(q)
         })?;
         match bar {
             Bar::Fall => Some(Barred::Fall),
@@ -248,6 +251,27 @@ impl<'a> Waters<'a> {
     /// The water at `p`, from its drawn bed to its surface; `None` on dry ground and under ice.
     pub fn column(&self, p: DVec2) -> Option<Column> {
         self.open(p).or_else(|| self.canal(p))
+    }
+
+    /// The water at `p` when the waves on the shore have drawn it down the farthest: what decides
+    /// where the fly dives and the nymph swims. On a beach they bare the bed under half a metre of
+    /// water, and the nymph was left under a sea that had run out (the owner's shot of
+    /// 2026-12-25).
+    pub fn ebbed(&self, p: DVec2) -> Option<Column> {
+        let Some(column) = self.open(p) else {
+            return self.canal(p);
+        };
+        let swing_m = swash_swing_m(self.grid, p.x, p.y, &self.sample(p)?);
+        Some(Column {
+            level_m: column.level_m - f64::from(swing_m),
+            ..column
+        })
+    }
+
+    /// The water at `p` if the nymph can swim there whatever the waves do.
+    pub fn swum(&self, p: DVec2) -> Option<Column> {
+        self.ebbed(p).filter(Column::swimmable)?;
+        self.column(p)
     }
 
     /// The water at `p` if anything can live in it: not the Dead Sea's.

@@ -13,6 +13,8 @@
 //! swim in and a sudden change of level (a dam, a waterfall) are walls: it slides along them and
 //! can never leave the water sideways. A shore is the way out: a nymph that swims on into a beach
 //! or a bank ([`bar_ahead`]) comes up as if it had pushed at the surface.
+//! The waves on a shore draw its water down and back: the shell offers for swimming only water that
+//! stays deep enough at their lowest, so the nymph is never under where the bed lies bare.
 
 use bevy_math::{DVec2, DVec3, Vec3Swizzles};
 
@@ -95,9 +97,9 @@ impl Column {
         self.depth_m() >= DIVE_MIN_DEPTH_M
     }
 
-    /// Whether there is water here, but too little for the fly to dive into.
-    pub fn too_shallow(&self) -> bool {
-        (WADING_DEPTH_M..DIVE_MIN_DEPTH_M).contains(&self.depth_m())
+    /// Whether there is enough water here to take for something to dive into.
+    pub fn wades(&self) -> bool {
+        self.depth_m() >= WADING_DEPTH_M
     }
 
     /// Whether the nymph has room all round it here.
@@ -926,9 +928,9 @@ mod tests {
             assert!(c.level_m - c.ceiling_m() > NYMPH_RADIUS_M, "{cm} cm");
         }
         // The owner's spot of 2026-12-24 can be dived into; a puddle is too shallow, and says so.
-        assert!(water(0.58).divable() && !water(0.58).too_shallow());
-        assert!(!water(0.3).divable() && water(0.3).too_shallow());
-        assert!(!water(0.01).too_shallow());
+        assert!(water(0.58).divable());
+        assert!(!water(0.3).divable() && water(0.3).wades());
+        assert!(!water(0.01).wades());
         assert!(water(0.58).tightness() < 1.0 && water(1.0).tightness() == 1.0);
     }
 

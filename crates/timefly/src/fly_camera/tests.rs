@@ -4181,6 +4181,57 @@ mod chase {
         }
     }
 
+    /// The owner's shot of 2026-12-25 (17.847° N, 77.384° W): on a beach as steep as this the
+    /// waves draw half a metre of water off the bed, and the nymph stayed under where none was.
+    #[test]
+    fn a_beach_is_dived_into_only_where_the_waves_leave_water() {
+        const SLOPE: f64 = 0.065;
+        // The shore runs along z, half a texel east of the middle, the land east of it.
+        let shore = REGION_SIZE_M / 256.0 / 2.0;
+        let ground = move |x: f64, _: f64| (SLOPE * (x - shore)) as f32;
+        let mut beach = grid(ground);
+        let g = Arc::get_mut(&mut beach).unwrap();
+        for f in [&mut g.inner, &mut g.apron] {
+            let level_m: Vec<f32> = f
+                .elevation_m()
+                .iter()
+                .map(|&h| if h < 0.0 { 0.0 } else { h - 64.0 })
+                .collect();
+            f.water_level_m_mut().copy_from_slice(&level_m);
+        }
+        let over = |depth_m: f64| {
+            let mut app = dive_app(&beach);
+            let mut fly = app.world_mut().resource_mut::<FlyState>();
+            fly.pos_m = DVec3::new(shore - depth_m / SLOPE, f64::from(FLY_CLEARANCE_M), 0.0);
+            app
+        };
+        let state = |app: &App| *app.world().resource::<DiveState>();
+        for (depth_m, why) in [
+            (0.3, Barred::Shallow),
+            (0.52, Barred::Ebb),
+            (0.9, Barred::Ebb),
+        ] {
+            let mut app = over(depth_m);
+            assert!(hold(&mut app, DOWN, 3.0).iter().all(|f| !f.0), "{depth_m}");
+            assert!(!state(&app).on_water, "{depth_m} m");
+            assert_eq!(state(&app).barred, Some(why), "{depth_m} m");
+        }
+        let mut app = over(1.2);
+        hold(&mut app, DOWN, 3.0);
+        assert!(state(&app).submerged());
+        // Swimming in, it comes up before the bed that the waves bare.
+        app.world_mut().resource_mut::<FlyState>().yaw = -std::f32::consts::FRAC_PI_2;
+        let along = Hold {
+            cruise: 1.0,
+            climb: 0.0,
+        };
+        let swum = hold(&mut app, along, 12.0);
+        let last = swum.iter().rfind(|f| f.0).unwrap().2;
+        let depth_m = SLOPE * (shore - last.x);
+        assert!((0.84..0.9).contains(&depth_m), "came up over {depth_m} m");
+        assert!(!swum.last().unwrap().0, "it is still under");
+    }
+
     /// The nymph's angle below the centre of the view (degrees), swimming at `depth_m` in a sea
     /// 10 m deep and looking `look_deg` below the horizontal, once the camera has settled.
     fn nymph_below_centre(app: &mut App, depth_m: f64, look_deg: f64) -> f32 {
