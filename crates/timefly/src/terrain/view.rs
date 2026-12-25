@@ -14,7 +14,6 @@
 
 use bevy::camera::Exposure;
 use bevy::camera::visibility::RenderLayers;
-#[cfg(not(all(feature = "webgl", target_arch = "wasm32")))]
 use bevy::core_pipeline::prepass::DepthPrepass;
 use bevy::core_pipeline::tonemapping::Tonemapping;
 use bevy::light::cascade::Cascade;
@@ -246,23 +245,15 @@ pub(super) fn region_camera() -> Camera {
     }
 }
 
-/// The plants' depth prepass (M4 Task 13c): only plants draw in it, so the canopy's depth is down
-/// before the main pass and the ground under it fails the depth test unshaded. WebGL2 can't read
-/// the multisampled depth that Bevy keeps of it.
-#[cfg(not(all(feature = "webgl", target_arch = "wasm32")))]
-fn depth_prepass() -> impl Bundle {
-    DepthPrepass
-}
-#[cfg(all(feature = "webgl", target_arch = "wasm32"))]
-fn depth_prepass() -> impl Bundle {}
-
 /// Everything on the region camera but its `Camera`, marker and layers: what decides its
 /// render pipelines' keys (with the window it draws to), so the pipeline warm-up
 /// (`crate::warmup`) builds its camera from the same parts.
 pub(crate) fn region_camera_parts(grid: &RegionGrid) -> impl Bundle {
     (
         Camera3d::default(),
-        depth_prepass(),
+        // The plants' depth prepass (M4 Task 13c): only plants draw in it, so the canopy's depth is
+        // down before the main pass and the ground under it fails the depth test unshaded.
+        DepthPrepass,
         // No clustered lights in a region (one directional sun); on WebGPU Bevy 0.20 re-creates
         // the cluster buffers every frame and they are never destroyed (ruling R28).
         ClusterConfig::None,
