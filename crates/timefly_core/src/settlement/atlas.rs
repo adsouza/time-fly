@@ -4,7 +4,7 @@
 
 use super::city::BlockSurvey;
 use super::city::ModernCity;
-use super::city::footprint::cell_centre;
+use super::city::cell_centre;
 use crate::culture::regions::SphericalPolygon;
 use crate::deep_time::YearCe;
 use crate::geo::{geo_to_render, latlon_to_geo, render_to_geo};
@@ -14,7 +14,7 @@ use std::sync::LazyLock;
 pub(super) struct Survey {
     pub city: ModernCity,
     /// The calendar years it shows the city in.
-    years: std::ops::Range<f64>,
+    years: std::ops::Range<YearCe>,
     pub blocks: [Option<BlockSurvey>; 2],
 }
 
@@ -66,7 +66,7 @@ impl From<Raw> for Survey {
                 half: raw.half,
                 cells,
             },
-            years: 1929.0..1930.0,
+            years: YearCe(1929.0)..YearCe(1930.0),
             blocks: raw.blocks,
         }
     }
@@ -128,7 +128,7 @@ impl From<Traced> for Survey {
                 half,
                 cells,
             },
-            years: f64::from(raw.years[0])..f64::from(raw.years[1]),
+            years: YearCe(f64::from(raw.years[0]))..YearCe(f64::from(raw.years[1])),
             blocks: [None; 2],
         }
     }

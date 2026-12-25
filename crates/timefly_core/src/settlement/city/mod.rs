@@ -50,6 +50,7 @@ pub use fabric::{
     on_ground, site_bazaars, site_grain, temples_held,
 };
 pub(in crate::settlement) use fabric::{has_historic_quarter_at, layout_with_brownstones};
+pub(in crate::settlement) use footprint::cell_centre;
 pub use footprint::{CELL_M, CITY_CLEARANCE_M, density_per_ha, lay};
 pub use ghsl::{ModernCity, prepare_epoch};
 pub use playgrounds::Playground;
