@@ -14,8 +14,10 @@
 //! ([`crate::asset_retry::PATIENT_DELAYS_S`]); what it was at falls back, and the page does the
 //! work until the new one is ready.
 //!
-//! `?worker=0` keeps generation on the main thread; `?worker=1` uses the worker on phones and
-//! tablets too.
+//! The worker takes some 500 MB more, so a phone or tablet gets one only where its browser says
+//! that it has plenty of memory ([`HAS_ROOM_GB`]): Chrome on Android does, Safari never says, and
+//! iPhones have closed the game for less. `?worker=0` keeps generation on the main thread;
+//! `?worker=1` uses the worker everywhere.
 //!
 //! [`EraHydrology`]: timefly_core::hydrology::EraHydrology
 
@@ -48,7 +50,12 @@ pub const WORKER_PREP_STEP: u32 = 4096;
 /// pass still in flight; older grids are dropped there and sent again when next used.
 pub const WORKER_KEEP_SUBMISSIONS: u64 = 2;
 
-/// Whether this launch makes its regions in the worker: `Auto` on desktop browsers only.
+/// The memory (GB) that a phone or tablet needs to be given the worker: the most that browsers on
+/// Android tell a page of.
+pub const HAS_ROOM_GB: f64 = 8.0;
+
+/// Whether this launch makes its regions in the worker: `Auto` on desktop browsers, and on phones
+/// and tablets with room for it.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum WorkerChoice {
     #[default]
@@ -68,10 +75,11 @@ impl WorkerChoice {
         }
     }
 
-    /// Whether to start the worker on a device that is (`mobile`) or isn't a phone or tablet.
-    pub fn uses_worker(self, mobile: bool) -> bool {
+    /// Whether to start the worker on a device that is (`mobile`) or isn't a phone or tablet, with
+    /// the memory that its browser tells of, if any.
+    pub fn uses_worker(self, mobile: bool, memory_gb: Option<f64>) -> bool {
         match self {
-            WorkerChoice::Auto => !mobile,
+            WorkerChoice::Auto => !mobile || memory_gb.is_some_and(|gb| gb >= HAS_ROOM_GB),
             WorkerChoice::On => true,
             WorkerChoice::Off => false,
         }
@@ -1289,11 +1297,14 @@ pub(crate) fn start_worker(
         .as_ref()
         .is_some_and(|n| is_mobile(&n.user_agent().unwrap_or_default(), n.max_touch_points()));
     let choice = choice.as_deref().copied().unwrap_or_default();
-    if !choice.uses_worker(mobile) {
+    let memory_gb = navigator
+        .and_then(|n| js_sys::Reflect::get(&n, &"deviceMemory".into()).ok())
+        .and_then(|gb| gb.as_f64());
+    if !choice.uses_worker(mobile, memory_gb) {
         set_why_not(if choice == WorkerChoice::Off {
             "worker off: ?worker=0"
         } else {
-            "phone or tablet: ?worker=1 to use the worker"
+            "phone or tablet without room for it: ?worker=1 to use the worker"
         });
         events.write(super::RegionWorkerEvent::MainThreadOnly {
             choice: format!("{choice:?}"),
@@ -2433,7 +2444,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn phones_and_tablets_stay_on_the_main_thread_unless_asked() {
+    fn phones_and_tablets_without_room_stay_on_the_main_thread_unless_asked() {
         let iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15";
         let ipad = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari";
         let mac = ipad;
@@ -2446,10 +2457,14 @@ pub(crate) mod tests {
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131",
             0
         ));
-        assert!(WorkerChoice::Auto.uses_worker(false));
-        assert!(!WorkerChoice::Auto.uses_worker(true));
-        assert!(WorkerChoice::On.uses_worker(true));
-        assert!(!WorkerChoice::Off.uses_worker(false));
+        assert!(WorkerChoice::Auto.uses_worker(false, None));
+        assert!(WorkerChoice::Auto.uses_worker(false, Some(4.0)));
+        assert!(WorkerChoice::Auto.uses_worker(true, Some(8.0)));
+        assert!(!WorkerChoice::Auto.uses_worker(true, Some(4.0)));
+        // Safari doesn't say.
+        assert!(!WorkerChoice::Auto.uses_worker(true, None));
+        assert!(WorkerChoice::On.uses_worker(true, None));
+        assert!(!WorkerChoice::Off.uses_worker(false, Some(8.0)));
         assert_eq!(WorkerChoice::from_flag(Some(false)), WorkerChoice::Off);
     }
 }
