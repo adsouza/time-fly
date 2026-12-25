@@ -206,14 +206,14 @@ pub fn small_course_stamp() -> u64 {
 }
 
 /// The shipped stretches as courses, built once: each a stretch of its hybrid course's points
-/// as the table holds them, through the dams' canyons on it.
+/// as the table holds them, through the surveyed reaches and the dams' canyons on it.
 pub fn small_courses() -> &'static [TodayRiver] {
     static SMALL: OnceLock<Vec<TodayRiver>> = OnceLock::new();
     SMALL.get_or_init(|| {
         let index = SmallCourses::parse(small_courses_bytes()).expect("the small courses parse");
         courses_of(&index.stretches)
             .into_iter()
-            .map(through_gorges)
+            .map(through_surveys)
             .collect()
     })
 }
@@ -243,17 +243,17 @@ fn stretch_of(r: &TodayRiver, first: u32, end: u32) -> TodayRiver {
     }
 }
 
-/// `small`, a small course as the table holds it, through the dams' canyons on it.
-fn through_gorges(mut small: TodayRiver) -> TodayRiver {
-    surveyed_reaches::splice(&mut small.points, surveyed_reaches::gorge_reaches());
+/// `small`, a small course as the table holds it, through the surveyed reaches and the dams'
+/// canyons on it, as [`TodayRiverReader::new`] reads a course.
+fn through_surveys(mut small: TodayRiver) -> TodayRiver {
+    surveyed_reaches::splice(&mut small.points, surveyed_reaches::all());
     small
 }
 
 /// The small courses by the rule (what `small_courses.bin` holds): every hybrid course that is
 /// unnamed, of scalerank 8 and not a course of the curated baseline (HydroRIVERS' reaches, as
 /// read raw), cut by [`small_course_pieces`] against the baseline's courses and every past
-/// course and at the shores of mapped lakes ([`off_mapped_lakes`]), less any stretch a surveyed
-/// reach would splice (so a stretch reads the same raw or spliced).
+/// course and at the shores of mapped lakes ([`off_mapped_lakes`]).
 pub fn small_course_rule() -> SmallCourses {
     let curated = rivers_past_canyons(curated_json()).expect("the shipped rivers parse");
     let mut protected: Vec<&[(f64, f64)]> = Vec::new();
@@ -291,11 +291,6 @@ pub fn small_course_rule() -> SmallCourses {
             })
             .into_iter()
             .map(move |(first, end)| (k, first as u32, end as u32))
-        })
-        .filter(|&(c, first, end)| {
-            let course = &courses[index.binary_search(&c).expect("an indexed course")];
-            let mut points = course.points[first as usize..=end as usize].to_vec();
-            !surveyed_reaches::splice(&mut points, surveyed_reaches::shipped())
         })
         .collect();
     SmallCourses {
@@ -2242,7 +2237,7 @@ impl SmallReader {
             self.current = Some((k, r));
         }
         let (_, r) = self.current.as_ref().expect("the course just read");
-        Some(through_gorges(stretch_of(r, first, end)))
+        Some(through_surveys(stretch_of(r, first, end)))
     }
 }
 

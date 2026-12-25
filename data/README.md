@@ -1335,7 +1335,7 @@ small HydroRIVERS courses (its unnamed scalerank-8 courses that are not the base
 cut where two points in a row lie within 12 km of a baseline course or a past course
 (`rivers_past.json`), and at the shores of the lake map's lakes (HydroRIVERS runs a lake's
 feeders on through it, and the burn sank a trench through the lake bed: Lake Urmia shrank to
-812 km² at 1 ka). The cut is shipped as `small_courses.bin` (13,256 stretches, written by
+812 km² at 1 ka). They take the surveyed reaches, as today's courses do. The cut is shipped as `small_courses.bin` (13,258 stretches, written by
 `hybrid_terrain DIR --historical`), and `historical_course_floors.bin` and
 `historical_ridged_steps.bin` are baked against it. Before
 2026-12-21 the past eras burned the baseline alone, and the 10 km lattice drew every smaller
