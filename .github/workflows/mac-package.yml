@@ -3,6 +3,7 @@
 #
 #   gh workflow run mac-package.yml                  # `release` profile
 #   gh workflow run mac-package.yml -f full-opt=true # `dist` profile: much slower to build, a faster game
+#   gh workflow run mac-package.yml -f tests=true    # run the tests too, and publish only if they pass
 #
 # Run it again after a rebake of the terrain or the railways: a slim install downloads those from
 # the web game, which serves only main's.
@@ -11,7 +12,8 @@
 # often short; `package` stages the slim install tree with the other workflows' data caches;
 # `publish` tries the README's command on the new release and then makes it the latest one. No
 # signing secrets: the linker's ad-hoc signature is enough for a program fetched with curl. Nothing
-# here starts the game, which takes a Mac. The tests ran in ci.yml before the merge.
+# here starts the game, which takes a Mac. The tests ran in ci.yml before the merge; `tests`
+# (package-tests.yml, on Linux) runs them again if asked.
 name: mac-package
 
 on:
@@ -19,6 +21,10 @@ on:
     inputs:
       full-opt:
         description: Optimize fully (much slower to build; the game runs a little faster)
+        type: boolean
+        default: false
+      tests:
+        description: Run the tests too, and publish only if they pass (CI already runs them on main)
         type: boolean
         default: false
 
@@ -38,6 +44,10 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  tests:
+    if: github.ref == 'refs/heads/main' && inputs.tests
+    uses: ./.github/workflows/package-tests.yml
+
   binary:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
@@ -186,7 +196,9 @@ jobs:
           compression-level: 0 # already xz
 
   publish:
-    needs: package
+    needs: [package, tests]
+    # Without this, skipped tests would skip the release too. A failed test still does.
+    if: ${{ !failure() && !cancelled() && needs.package.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:

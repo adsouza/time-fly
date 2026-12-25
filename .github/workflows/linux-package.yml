@@ -7,8 +7,8 @@
 #                                                      # build, a faster game
 #   gh workflow run linux-package.yml -f tests=true    # the tests too, for a branch CI hasn't run
 #
-# Jobs: `bake-tests` and the `test` matrix (on tags and with the `tests` input: ci.yml already runs
-# the same tests on every PR and on main) run in parallel with `build` (optimized binary: `dist`
+# Jobs: `tests` (package-tests.yml; on tags and with the `tests` input only, as ci.yml already runs
+# the same tests on every PR and on main) runs in parallel with `build` (optimized binary: `dist`
 # on tags and with the `full-opt` input, `release` otherwise; data; .deb);
 # `flatpak` needs `build`, and the tests to pass if they run. Caches: Rust targets (tests read CI caches, build saves even on failure, never
 # on tags: a tag's cache is visible only to that tag's runs), uv
@@ -50,142 +50,9 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  bake-tests:
+  tests:
     if: github.event_name == 'push' || inputs.tests
-    runs-on: ubuntu-22.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/world-tables
-        with:
-          with-records: 'true'
-      - uses: ./.github/actions/historical-surveys
-        with:
-          with-inputs: 'true'
-      - uses: ./.github/actions/modern-surveys
-      - uses: ./.github/actions/bake-tests
-
-      - name: Upload test output
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: test-logs-bake
-          path: ci-logs/
-          if-no-files-found: warn
-          retention-days: 14
-
-  # Every test target of the workspace, split over runners as in ci.yml, whose header and `test`
-  # job say why each shard is on its own. One runner for all but the benches ran past its
-  # 30-minute limit on 2026-12-24: 17 minutes of building, then the libs' tests.
-  #   files: the binaries and the test files and test examples outside `core`'s packages (all the
-  #          timefly crate's today), and the doc tests.
-  #   world: the timefly lib's world_consistency tests.
-  #   lib:   the rest of the timefly lib and every other lib without a shard of its own.
-  # `files` and `lib` take their lists from cargo metadata, so a new test file or crate runs here
-  # without a workflow edit.
-  test:
-    name: test (${{ matrix.suite }})
-    if: github.event_name == 'push' || inputs.tests
-    runs-on: ubuntu-22.04
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        # rust and state: the Rust cache and the incremental state (key prefix) of the ci.yml job
-        # that builds the same targets.
-        include:
-          - { suite: files, rust: check, state: ci-test-incremental- }
-          - { suite: world, rust: check, state: ci-test-lib-incremental- }
-          - { suite: lib, rust: check, state: ci-test-lib-incremental- }
-          - { suite: landmarks, rust: test-core, state: ci-test-core-incremental- }
-          - { suite: core, rust: test-core, state: ci-test-core-incremental- }
-          - { suite: journey_bench, rust: check, state: ci-test-incremental- }
-          - { suite: region_bench, rust: check, state: ci-test-incremental- }
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/world-tables
-      - uses: ./.github/actions/historical-surveys
-      - uses: ./.github/actions/modern-surveys
-
-      # The game crate's tests build Bevy, which links these.
-      - name: Install system packages
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
-
-      - name: Rust toolchain (rust-toolchain.toml)
-        run: rustup toolchain install && rustc --version
-
-      # Only ci.yml writes these caches. A cold runner still builds everything it needs.
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          shared-key: ${{ matrix.rust }}
-          save-if: false
-      - uses: actions/cache/restore@v6
-        with:
-          path: target/ci-test/incremental
-          key: ${{ matrix.state }}${{ github.sha }}
-          restore-keys: ${{ matrix.state }}
-      - name: Match CI incremental builds
-        run: |
-          echo CARGO_INCREMENTAL=1 >>"$GITHUB_ENV"
-          mkdir -p ci-logs
-
-      - name: Tests (${{ matrix.suite }})
-        env:
-          SUITE: ${{ matrix.suite }}
-          # For `files`: see run-test-binaries.sh. region_loading has wall-clock bounds.
-          TEST_PAIRED: shader_compile:test
-          TEST_SERIAL: region_loading:test
-        run: |
-          core=(timefly_core timefly_worldgen timefly_flow timefly_worker)
-          benches=(journey_bench region_bench)
-          metadata() { cargo metadata --locked --no-deps --format-version 1 | jq -r "$@"; }
-          run_tests() {
-            echo "cargo test $*"
-            cargo test --locked --profile ci-test "$@" 2>&1 | tee -a "ci-logs/$SUITE.txt"
-          }
-          case "$SUITE" in
-            files)
-              targets=$(metadata --arg skip "${core[*]}" --arg benches "${benches[*]}" '
-                .packages[] | select(.name | IN($skip | splits(" ")) | not)
-                | .targets[] | select(.test)
-                | select(.kind == ["test"] or .kind == ["example"])
-                | select(.name | IN($benches | splits(" ")) | not)
-                | "--\(.kind[0]) \(.name)"')
-              # Unquoted: one flag and one name per line.
-              tools/dev/run-test-binaries.sh --locked --profile ci-test --workspace --bins $targets \
-                2>&1 | tee "ci-logs/$SUITE.txt"
-              run_tests --workspace --doc
-              ;;
-            world)
-              run_tests -p timefly --lib -- world_consistency::
-              ;;
-            lib)
-              packages=$(metadata --arg skip "${core[*]} timefly_landmarks" '
-                .packages[] | select(.name | IN($skip | splits(" ")) | not) | "-p \(.name)"')
-              run_tests $packages --lib -- --skip world_consistency::
-              ;;
-            landmarks)
-              run_tests -p timefly_landmarks --lib
-              ;;
-            core)
-              run_tests "${core[@]/#/--package=}" --lib --tests
-              ;;
-            *_bench)
-              run_tests --workspace --test "$SUITE"
-              ;;
-          esac
-
-      - name: Upload test output
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: test-logs-${{ matrix.suite }}
-          path: ci-logs/
-          if-no-files-found: warn
-          retention-days: 14
+    uses: ./.github/workflows/package-tests.yml
 
   build:
     # 22.04 for its older glibc, so the binary runs on more distributions.
@@ -438,9 +305,9 @@ jobs:
           retention-days: 14
 
   flatpak:
-    needs: [build, bake-tests, test]
+    needs: [build, tests]
     # Without this, skipped tests would skip the Flatpak too. A failed build or test still does.
-    if: ${{ !failure() && !cancelled() }}
+    if: ${{ !failure() && !cancelled() && needs.build.result == 'success' }}
     strategy:
       matrix:
         suffix: ${{ fromJSON(inputs.full == true && '["", "-slim"]' || '["-slim"]') }}
