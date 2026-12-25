@@ -2135,40 +2135,33 @@ fn the_region_camera_prepasses_only_the_plants() {
     assert!(<crate::plants::PlantMaterial as Material>::enable_prepass());
     assert!(!<TerrainMaterial as Material>::enable_prepass());
     assert!(<TerrainMaterial as Material>::enable_shadows());
-    for (name, prepass) in [
-        (
-            "water",
-            <crate::water::WaterMaterial as Material>::enable_prepass(),
-        ),
-        (
-            "scatter",
-            <crate::scatter::ScatterMaterial as Material>::enable_prepass(),
-        ),
-        (
-            "dragonfly",
-            <crate::creature::DragonflyMaterial as Material>::enable_prepass(),
-        ),
-        (
-            "sky",
-            <crate::sky::SkyMaterial as Material>::enable_prepass(),
-        ),
-        (
-            "cloud",
-            <crate::cloud::CloudMaterial as Material>::enable_prepass(),
-        ),
-        (
-            "coat",
-            <crate::wildlife::coat::CoatMaterial as Material>::enable_prepass(),
-        ),
-    ] {
-        assert!(!prepass, "{name} draws in the region camera's prepass");
+    // Bevy's own material is taken out of it when it is prepared (`scene::DrawnOncePlugin`).
+    let mut others = 0;
+    for (file, code) in shell_code() {
+        for start in ["impl Material for ", "impl MaterialExtension for "] {
+            for body in code.split(start).skip(1) {
+                let (name, body) = body.split_once(" {").unwrap();
+                if ["PlantExtension", "PlainMaterial"].contains(&name) {
+                    continue;
+                }
+                others += 1;
+                let body = body.split("\n}").next().unwrap();
+                let opts_out = body
+                    .split_once("fn enable_prepass() -> bool {")
+                    .is_some_and(|(_, answer)| answer.trim_start().starts_with("false"));
+                assert!(
+                    opts_out,
+                    "{name} draws in the region camera's prepass ({})",
+                    file.display()
+                );
+            }
+        }
     }
+    assert!(others >= 20, "{others} materials");
 }
 
-/// Bevy's own material always draws in the prepass, so each one drawn with a fading range takes
-/// the mode that keeps the two passes' pixels alike ([`crate::scene::FADES`]).
-#[test]
-fn fading_standard_materials_leave_the_same_pixels_out_of_the_prepass() {
+/// The shell's source files with their code, their tests left out.
+fn shell_code() -> Vec<(std::path::PathBuf, String)> {
     fn sources(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
         for entry in std::fs::read_dir(dir).unwrap() {
             let path = entry.unwrap().path();
@@ -2184,11 +2177,22 @@ fn fading_standard_materials_leave_the_same_pixels_out_of_the_prepass() {
         &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
         &mut files,
     );
+    files
+        .into_iter()
+        .map(|file| {
+            let text = std::fs::read_to_string(&file).unwrap();
+            let code = text.split("#[cfg(test)]\nmod tests {").next().unwrap();
+            (file, code.to_owned())
+        })
+        .collect()
+}
+
+/// Each of Bevy's own materials drawn with a fading range takes the mode that would keep a
+/// prepass's pixels and the picture's alike ([`crate::scene::FADES`]).
+#[test]
+fn fading_standard_materials_leave_the_same_pixels_out_of_the_prepass() {
     let mut fading = 0;
-    for file in files {
-        let text = std::fs::read_to_string(&file).unwrap();
-        // The code, not its tests.
-        let code = text.split("#[cfg(test)]\nmod tests {").next().unwrap();
+    for (file, code) in shell_code() {
         if !code.contains("end_margin: ") || !code.contains("(StandardMaterial {") {
             continue;
         }

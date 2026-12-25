@@ -46,6 +46,11 @@ impl MaterialExtension for FallsExtension {
     fn fragment_shader() -> ShaderRef {
         FALLS_SHADER.into()
     }
+
+    // The region camera's prepass is the plants'.
+    fn enable_prepass() -> bool {
+        false
+    }
 }
 
 /// The material of falling water of `colour` (sRGB) where it is whitest.

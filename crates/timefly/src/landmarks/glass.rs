@@ -68,6 +68,11 @@ impl MaterialExtension for GlassExtension {
     fn fragment_shader() -> ShaderRef {
         GLASS_SHADER.into()
     }
+
+    // The region camera's prepass is the plants'.
+    fn enable_prepass() -> bool {
+        false
+    }
 }
 
 /// The mirror's tint for glass of `colour` (sRGB): white leaning [`TINT_SHARE`] toward the

@@ -9,6 +9,7 @@
 //! other. Nothing here imports a feature; the architecture check fails on either.
 
 mod atmosphere;
+mod drawn_once;
 mod edges;
 pub mod fonts;
 mod geyser;
@@ -23,6 +24,7 @@ pub(crate) mod tail;
 mod towns;
 
 pub use atmosphere::*;
+pub(crate) use drawn_once::DrawnOncePlugin;
 pub(crate) use edges::{EdgesPlugin, edges};
 pub(crate) use geyser::GeyserClearings;
 pub use message_focus::CopyableMessage;
@@ -123,7 +125,9 @@ pub fn shade_floor_emissive(colour: Color) -> LinearRgba {
 /// fading mesh, but an opaque material's depth prepass runs no fragment shader and writes the depth
 /// of all of them, so the ground behind the gaps is never drawn and the region camera's clear
 /// colour shows: elephants on the plains stood out as sky-blue cut-outs (render 2026-12-23). A mask
-/// that every pixel passes makes the prepass leave out the same pixels.
+/// that every pixel passes makes the prepass leave out the same pixels. The region camera's prepass
+/// no longer draws these materials at all ([`DrawnOncePlugin`]), so this only guards against its
+/// doing so again.
 pub const FADES: AlphaMode = AlphaMode::Mask(0.0);
 
 /// `noise.wesl`: the shared lattice noise (Task 2), imported as `package::noise`.

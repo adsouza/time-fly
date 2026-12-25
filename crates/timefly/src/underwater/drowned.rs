@@ -44,6 +44,11 @@ impl MaterialExtension for DrownedExtension {
     fn fragment_shader() -> ShaderRef {
         DROWNED_SHADER.into()
     }
+
+    // The region camera's prepass is the plants'.
+    fn enable_prepass() -> bool {
+        false
+    }
 }
 
 /// `dry` as it looks under water.
