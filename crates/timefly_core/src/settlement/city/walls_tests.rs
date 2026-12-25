@@ -1,6 +1,6 @@
 use super::*;
 use crate::geo::latlon_to_geo;
-use crate::region::grid::{Field, RegionSpec};
+use crate::region::grid::{Field, RegionSpec, encode_river};
 use crate::region::{APRON_SIZE_M, REGION_SIZE_M};
 use crate::settlement::city::footprint::CELL_M;
 
@@ -313,6 +313,88 @@ fn region_walls_are_kept_per_region() {
     let b = region_walls(&grid);
     assert!(Arc::ptr_eq(&a, &b));
     assert!(!a.sections().is_empty());
+}
+
+/// Nanjing's traced wall in 1950 opens where a river of the region crosses it, and only there
+/// (the owner's shot: the river ran on under a wall without a gap).
+#[test]
+fn a_traced_wall_opens_where_a_river_crosses_it() {
+    let (lat, lon, half_width) = (32.05, 118.79, 40.0);
+    let dry = flat_grid(lat, lon, 1950);
+    let mut wet = dry.clone();
+    for field in [&mut wet.inner, &mut wet.apron] {
+        for i in 0..field.elevation_m().len() {
+            let res = field.res() as usize;
+            let (x, _) = field.local_of((i / res) as u32, (i % res) as u32);
+            field.river_mut()[i] = encode_river((half_width - x.abs()) as f32, 0.0, -0.5, x as f32);
+            if x.abs() < half_width {
+                field.water_level_m_mut()[i] = field.elevation_m()[i] + 1.0;
+            }
+        }
+    }
+    let nanjing = |s: &&Section| s.built == CalendarYear(1366);
+    let year = YearCe(1950.0);
+    let traced: Vec<Section> = traced_standing(year, [lat, lon], 100.0)
+        .filter(nanjing)
+        .cloned()
+        .collect();
+    let whole = |grid: &RegionGrid| -> Vec<Section> {
+        traced
+            .iter()
+            .flat_map(|s| open_at_rivers(grid, s))
+            .collect()
+    };
+    assert_eq!(whole(&dry), traced, "no river, no gap");
+    let open = whole(&wet);
+    let frame = wet.spec.frame().basis();
+    let local = |[lat, lon]: [f64; 2]| {
+        let (x, z) = frame
+            .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+            .expect("near the centre");
+        DVec2::new(x, z)
+    };
+    let (mut near, mut crossings) = (0, 0);
+    for (sections, is_open) in [(&traced, false), (&open, true)] {
+        for w in sections.iter().flat_map(|s| s.points.windows(2)) {
+            let (a, b) = (local(w[0]), local(w[1]));
+            if a.x.signum() != b.x.signum() {
+                assert!(!is_open, "still across the river at {a}");
+                crossings += 1;
+            }
+            // The wall comes up to the bank.
+            near += usize::from(is_open && a.x.abs().min(b.x.abs()) < half_width + 10.0);
+        }
+    }
+    assert!(
+        crossings >= 2,
+        "a river through the town crosses its ring twice"
+    );
+    assert!(
+        near >= 2 * crossings,
+        "{near} ends at {crossings} crossings"
+    );
+    let length = |s: &[Section]| -> f64 {
+        let runs = s.iter().flat_map(|s| s.points.windows(2));
+        runs.map(|w| local(w[0]).distance(local(w[1]))).sum()
+    };
+    let lost = length(&traced) - length(&open);
+    assert!((100.0..1_500.0).contains(&lost), "{lost} m of wall gone");
+}
+
+/// The Qinhuai's surveyed course is the moat outside Nanjing's wall: it never meets the wall.
+#[test]
+fn the_qinhuai_runs_outside_nanjings_wall() {
+    use crate::hydrology::surveyed_reaches::{locate, shipped};
+    let reach = shipped()
+        .iter()
+        .find(|r| r.id == "nanjing")
+        .expect("Nanjing");
+    let near = traced_standing(YearCe(1950.0), [32.05, 118.78], 100.0)
+        .filter(|s| s.built == CalendarYear(1366))
+        .flat_map(|s| &s.points)
+        .map(|p| locate(&reach.points, (p[0], p[1])).2)
+        .fold(f64::INFINITY, f64::min);
+    assert!((35.0..80.0).contains(&near), "{near} m");
 }
 
 #[test]

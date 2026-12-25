@@ -69,8 +69,9 @@ pub struct Reach {
     pub source: String,
     /// `[lat, lon]` degrees, upstream first.
     pub points: Vec<[f64; 2]>,
-    /// How near (m) a course passes both ends to take it.
-    #[serde(skip, default = "splice_reach_m")]
+    /// How near (m) a course passes both ends to take it: [`SPLICE_REACH_M`] unless the table
+    /// says otherwise, for a course mapped only partway to its mouth (the Qinhuai at Nanjing).
+    #[serde(default = "splice_reach_m")]
     pub splice_reach_m: f64,
 }
 
@@ -113,6 +114,9 @@ impl Reach {
         if self.points.len() < 2 || self.source.trim().is_empty() {
             return Err(Fault::rule("needs two points and a source"));
         }
+        if !(1.0..=10_000.0).contains(&self.splice_reach_m) {
+            return Err(Fault::rule("a bad splice reach"));
+        }
         // Every point in the box (a little rounding at its edges allowed).
         if let Some(p) = self
             .points
@@ -130,7 +134,8 @@ impl Reach {
     }
 }
 
-/// Parses `{ "comment", "reaches": [{ "id", "name", "bbox", "source", "points" }] }`.
+/// Parses `{ "comment", "reaches": [{ "id", "name", "bbox", "source", "splice_reach_m"?,
+/// "points" }] }`.
 pub fn parse(json: &str) -> Result<Vec<Reach>, ReadError> {
     let t: Table = serde_json::from_str(json)?;
     for r in &t.reaches {
@@ -579,6 +584,36 @@ mod tests {
         // One passing near only one end takes nothing.
         let mut tributary = vec![(47.9, 2.3), (48.0, 2.11)];
         assert!(!splice(&mut tributary, &[reach()]));
+    }
+
+    /// The Qinhuai's mapped course stopped 9 km short of the Yangtze, across walled Nanjing
+    /// (the owner's shot of 1950). With the reach one course, and no other, runs round the wall
+    /// to the Yangtze and ends there.
+    #[test]
+    fn the_qinhuai_runs_round_nanjing_to_the_yangtze() {
+        let reach = shipped().iter().find(|r| r.id == "nanjing").expect("it");
+        let mouth = *reach.points.last().expect("points");
+        let table = crate::hydrology::today_rivers::shipped_today_rivers();
+        let taking: Vec<_> = table
+            .iter()
+            .filter(|r| {
+                let on = |p: &[f64; 2]| r.points.contains(&(p[0], p[1]));
+                on(&reach.points[0]) || on(&mouth)
+            })
+            .collect();
+        let [qinhuai] = taking[..] else {
+            panic!("{} courses take it", taking.len());
+        };
+        assert_eq!(qinhuai.points.last(), Some(&(mouth[0], mouth[1])));
+        let from = qinhuai.points.len() - reach.points.len();
+        let taken: Vec<[f64; 2]> = qinhuai.points[from..].iter().map(|p| [p.0, p.1]).collect();
+        assert_eq!(taken, reach.points, "the reach whole, nothing after it");
+        let to_yangtze = table
+            .iter()
+            .filter(|r| r.name == "Yangtze")
+            .map(|r| locate(&r.points, (mouth[0], mouth[1])).2)
+            .fold(f64::INFINITY, f64::min);
+        assert!(to_yangtze < 300.0, "{to_yangtze} m short of the Yangtze");
     }
 
     #[test]
