@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { installUnwaitedPipelines, showGlobe } from "../../crates/timefly/src/web_startup.js";
+import { installUnwaitedPipelines, showGlobe } from "../../crates/timefly_shell/src/web_startup.js";
 
 const COPY_SRC = 0x1;
 const COPY_DST = 0x2;

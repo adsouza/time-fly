@@ -39,7 +39,8 @@ CORE = "crates/timefly_core/src"
 EXAMPLES = ("crates/timefly/examples/ready_rivers.rs", "crates/timefly/examples/stop_passes")
 BUILD = (
     "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", ".cargo",
-    "crates/timefly/Cargo.toml", "crates/timefly/build.rs",
+    "crates/timefly/Cargo.toml",
+    "crates/timefly_shell/Cargo.toml", "crates/timefly_shell/build.rs",
     "crates/timefly_core/Cargo.toml", "crates/timefly_core/build.rs",
     "crates/timefly_worldgen/Cargo.toml",
     "packaging/rivers_key.py",
@@ -80,6 +81,19 @@ def module_files(folder, root=ROOT):
     return [p for p in [file, *sorted(folder.rglob("*.rs"))] if p.is_file()]
 
 
+CRATE_ROOTS = {
+    "timefly": (
+        "timefly",
+        "timefly_shell",
+        "timefly_settlement_scene",
+        "timefly_ui",
+        "timefly_plants",
+        "timefly_underwater",
+        "timefly_bench",
+    ),
+}
+
+
 @traced
 def named_modules(crate, sources):
     """The modules of `crate` (`crate::hydro::job`) that `sources` name, as paths in its `src`."""
@@ -88,15 +102,21 @@ def named_modules(crate, sources):
         for source in sources
         for match in re.findall(rf"\b{crate}((?:::[a-z]\w*)+)", source.read_text())
     }
+    roots = CRATE_ROOTS.get(crate, (crate,))
     found = set()
     for path in paths:
         # The last names may be a function's: the longest part that is a module's file.
-        base = path.strip("/").split("/")
-        while base and not module_files(f"crates/{crate}/src/{'/'.join(base)}"):
-            base.pop()
-        if not base:
+        best = None
+        for root in roots:
+            base = path.strip("/").split("/")
+            while base and not module_files(f"crates/{root}/src/{'/'.join(base)}"):
+                base.pop()
+            if base and (best is None or len(base) > len(best[0])):
+                best = (base, root)
+        if best is None:
             raise ValueError(f"no module of {crate} for {path}")
-        found.add(f"crates/{crate}/src/{'/'.join(base)}")
+        base, root = best
+        found.add(f"crates/{root}/src/{'/'.join(base)}")
     return sorted(found)
 
 

@@ -16,6 +16,25 @@ ROOT = Path(__file__).resolve().parents[2] / "crates"
 CORE = ROOT / "timefly_core"
 FLOW = ROOT / "timefly_flow"
 APP = ROOT / "timefly"
+SHELL = ROOT / "timefly_shell"
+SETTLEMENT_SCENE = ROOT / "timefly_settlement_scene"
+UI = ROOT / "timefly_ui"
+PLANTS = ROOT / "timefly_plants"
+UNDERWATER = ROOT / "timefly_underwater"
+BENCH = ROOT / "timefly_bench"
+SHELL_CRATES = (SHELL, SETTLEMENT_SCENE, UI, PLANTS, UNDERWATER, BENCH, APP)
+SHELL_CRATE_NAMES = tuple(p.name for p in SHELL_CRATES)
+SHELL_PREFIX_RE = "|".join(("crate", "super", *SHELL_CRATE_NAMES))
+SHELL_IMPORT_RE = re.compile(rf"\b(?:{'|'.join(('crate', *SHELL_CRATE_NAMES))})::(\w+)")
+SHELL_FORBIDDEN_DEPS = (
+    "timefly",
+    "timefly_ui",
+    "timefly_plants",
+    "timefly_underwater",
+    "timefly_settlement_scene",
+    "timefly_bench",
+    "timefly_wildlife",
+)
 # Shared procedural mesh primitives: pure, no ECS, no domain dependencies.
 GEOM = ROOT / "timefly_geom"
 GEOM_DEPS = ("bevy_asset", "bevy_color", "bevy_math", "bevy_mesh")
@@ -297,10 +316,10 @@ WRITERS = {
 STATE_LAYER = ("clock", "time", "render_origin", "application", "region", "flight_input", "fly_camera",
                "globe_flight", "navigation", "session")
 ADAPTERS = ("asset_retry", "data", "device_tilt", "discoveries", "downloads", "geolocation", "grid_load", "hydro", "landuse", "resume", "settings",
-            "storage", "window_memory", "work")
+            "storage", "web_startup", "window_memory", "work")
 PRESENTATION = ("aerialways", "airports", "airships", "art", "audio", "balloons", "boulders", "cloud", "clusters", "creature",
                 "globe", "gpu_table", "idle_views", "landmarks", "plants", "railways", "scatter", "scene", "settlement", "ships", "sky", "spotting", "terrain",
-                "textures", "ui", "underwater", "volcano", "voxel", "warmup", "warplanes", "water", "webgl", "wildlife")
+                "textures", "ui", "ui_bridge", "underwater", "volcano", "voxel", "voxel_bridge", "warmup", "warplanes", "water", "webgl", "wildlife", "wildlife_bridge")
 SHELL_SUPPORT = ("args", "bench", "build_features", "check_data", "diagnostics", "gpu", "hydro_check",
                  "ridged_bake", "tables", "task_pools", "world_consistency")
 SHELL_LAYERS = set(STATE_LAYER) | set(ADAPTERS) | set(PRESENTATION) | set(SHELL_SUPPORT)
@@ -308,7 +327,7 @@ LAYER_SEAMS = {
     # Reproduction records the renderer's noise quality and scale.
     "session/snapshot.rs": {"terrain"},
     # Input yields to UI focus and shortcut keys.
-    "flight_input/mod.rs": {"ui"},
+    "flight_input/mod.rs": {"ui_bridge"},
     # Both cameras animate the fly. Long steps query individual scene chunks.
     "fly_camera/mod.rs": {"creature"},
     "fly_camera/path.rs": {"scene"},
@@ -479,17 +498,22 @@ def path_is_tests(relative):
     return relative.stem.endswith("_tests")
 
 
-def aspect_violations(app_root):
+def aspect_violations(app_roots):
     """Spec §20 in the shell: plugin setup, loaders and file I/O are instrumented, and
     every domain event is registered through `DiagnosticsAppExt`, which registers its logger."""
-    sources = {}
-    for path in sorted((app_root / "src").rglob("*.rs")):
-        relative = path.relative_to(app_root / "src")
-        if "tests" in relative.parts or path.stem == "tests":
+    if isinstance(app_roots, Path):
+        app_roots = (app_roots,)
+    sources = []
+    for app_root in app_roots:
+        if not (app_root / "src").exists():
             continue
-        sources[relative] = production(path)
-    everything = "\n".join(sources.values())
-    for relative, source in sources.items():
+        for path in sorted((app_root / "src").rglob("*.rs")):
+            relative = path.relative_to(app_root / "src")
+            if "tests" in relative.parts or path.stem == "tests":
+                continue
+            sources.append((relative, production(path)))
+    everything = "\n".join(source for _, source in sources)
+    for relative, source in sources:
         for plugin in re.finditer(r"\bimpl\s+(?:[\w:]+::)?Plugin\s+for\s+(\w+)[^{]*\{", source):
             end = block_end(source, plugin.end())
             build = re.search(r"\bfn\s+build\b", source[plugin.end():end])
@@ -745,12 +769,19 @@ def violations(
     core_root=CORE, app_root=APP, flow_root=FLOW, check_shell_modules=True, landmarks_root=LANDMARKS,
     wildlife_root=WILDLIFE, settlement_root=SETTLEMENT, worldgen_root=WORLDGEN,
     geom_root=GEOM, railways_root=RAILWAYS, texgen_root=TEXGEN,
-    score_root=SCORE, worker_root=WORKER,
+    score_root=SCORE, worker_root=WORKER, shell_roots=None,
 ):
+    if shell_roots is None:
+        shell_roots = tuple(r for r in SHELL_CRATES if (r / "src").exists()) if app_root == APP else (app_root,)
     metadata = json.loads(subprocess.check_output(
         ["cargo", "metadata", "--locked", "--no-deps", "--format-version", "1"],
         cwd=CORE,
     ))
+    shell_pkg = next((p for p in metadata["packages"] if p["name"] == "timefly_shell"), None)
+    if shell_pkg is not None:
+        for dep in shell_pkg["dependencies"]:
+            if dep["kind"] != "dev" and dep["name"] in SHELL_FORBIDDEN_DEPS:
+                yield f"timefly_shell cannot depend on {dep['name']}"
     flow = next(p for p in metadata["packages"] if p["name"] == "timefly_flow")
     # Flow holds pure application decisions: the core's domain and math, never Bevy's ECS or
     # the shell.
@@ -794,12 +825,16 @@ def violations(
     modules = {p.stem if p.is_file() else p.name for p in (core_root / "src").iterdir()} - {"lib", "testkit"}
     for module in sorted(modules - CONTEXTS.keys()):
         yield f"core module {module} needs a CONTEXTS entry"
-    if check_shell_modules and (app_root / "src").exists():
-        shell_modules = {
-            p.stem if p.is_file() else p.name
-            for p in (app_root / "src").iterdir()
-            if p.is_dir() or p.suffix == ".rs"
-        } - {"lib", "main"}
+    if check_shell_modules:
+        shell_modules = set()
+        for sroot in shell_roots:
+            if (sroot / "src").exists():
+                shell_modules |= {
+                    p.stem if p.is_file() else p.name
+                    for p in (sroot / "src").iterdir()
+                    if p.is_dir() or p.suffix == ".rs"
+                }
+        shell_modules -= {"lib", "main", "tests"}
         for module in sorted(shell_modules - SHELL_LAYERS):
             yield f"shell module {module} needs a layer entry (STATE_LAYER/ADAPTERS/PRESENTATION/SHELL_SUPPORT)"
     pure_roots = [root for root in (core_root, flow_root, worldgen_root, texgen_root, score_root)
@@ -814,14 +849,14 @@ def violations(
     railways_roots = [railways_root] if railways_root and (railways_root / "src").exists() else []
     feature_roots = (*landmark_roots, *wildlife_roots, *settlement_roots, *geom_roots, *railways_roots)
     context_edges_used = set()
-    for crate in (*pure_roots, app_root, *feature_roots):
+    for crate in (*pure_roots, *shell_roots, *feature_roots):
         for path in sorted((crate / "src").rglob("*.rs")):
             relative = path.relative_to(crate / "src")
             if "tests" in relative.parts or path.stem in ("tests", "testkit", "fixtures"):
                 continue
             module = relative.parts[0].removesuffix(".rs")
             source = production(path)
-            if crate == app_root:
+            if crate in shell_roots:
                 depth = len(relative.parts)
                 if path.stem == "mod" or (depth == 1 and path.stem in ("main", "lib")):
                     depth -= 1
@@ -853,39 +888,40 @@ def violations(
                 for target in CONTEXTS[module]:
                     if re.search(rf"\b(?:crate|super)::{target}\b", source):
                         context_edges_used.add((module, target))
-            if crate == app_root and module in ("application", "resume", "region"):
+            if crate in shell_roots and module in ("application", "resume", "region"):
                 denied = ("ui",)
-            if crate == app_root and module in ("asset_retry", "grid_load", "work", "storage"):
+            if crate in shell_roots and module in ("asset_retry", "grid_load", "work", "storage"):
                 denied = ("ui", "region", "hydro", "landuse", "application")
             for target in denied:
-                if re.search(rf"\b(?:crate|super)::{target}\b", source):
+                pat = rf"\b(?:{SHELL_PREFIX_RE})::{target}\b" if crate in shell_roots else rf"\b(?:crate|super)::{target}\b"
+                if re.search(pat, source):
                     yield f"{relative} cannot import {target}"
-            if crate == app_root:
+            if crate in shell_roots:
                 imported = {
-                    target for target in re.findall(r"\bcrate::(\w+)", source) if target != module
+                    target for target in SHELL_IMPORT_RE.findall(source) if target != module
                 }
-                if not path.stem.endswith("_tests"):
+                if not path.stem.endswith("_tests") and relative.as_posix() not in ("lib.rs", "main.rs"):
                     shell_imports.setdefault(module, set()).update(imported & SHELL_LAYERS)
                 for target in LAYER_SEAMS.get(relative.as_posix(), ()):
-                    if re.search(rf"\b(?:crate|super)::{target}\b", source):
+                    if re.search(rf"\b(?:{SHELL_PREFIX_RE})::{target}\b", source):
                         seams_used.add((relative.as_posix(), target))
                 if "bench" in imported and not relative.as_posix().startswith(BENCH_IMPORTERS):
                     yield f"{relative} cannot import bench; a bench drives the game, the game never reads it"
-            if crate == app_root and module in STATE_LAYER:
+            if crate in shell_roots and module in STATE_LAYER:
                 for target in PRESENTATION:
                     if target in denied or target in LAYER_SEAMS.get(relative.as_posix(), ()):
                         continue
-                    if re.search(rf"\b(?:crate|super)::{target}\b", source):
+                    if re.search(rf"\b(?:{SHELL_PREFIX_RE})::{target}\b", source):
                         yield f"{relative} (state) cannot import {target} (presentation)"
-            if crate == app_root and module in STATE_LAYER and not path.stem.endswith("_tests"):
+            if crate in shell_roots and module in STATE_LAYER and not path.stem.endswith("_tests"):
                 above = STATE_LAYER[STATE_LAYER.index(module) + 1:]
                 for target in sorted(imported & set(above)):
                     yield f"{relative} imports {target}, which is above it in the state layer; move what they share into application"
-            if crate == app_root and module in ADAPTERS:
+            if crate in shell_roots and module in ADAPTERS:
                 for target in PRESENTATION:
                     if target in denied:
                         continue
-                    if re.search(rf"\b(?:crate|super)::{target}\b", source):
+                    if re.search(rf"\b(?:{SHELL_PREFIX_RE})::{target}\b", source):
                         yield f"{relative} (adapter) cannot import {target} (presentation)"
             if crate in landmark_roots and not path.stem.endswith("_tests"):
                 for found in sorted(set(ECS.findall(source))):
@@ -909,7 +945,7 @@ def violations(
                 for found in sorted(set(ECS.findall(source))):
                     yield f"timefly_railways/{relative} uses the ECS ({found.strip()}); spawn in the shell's railways"
             if not path.stem.endswith("_tests") and not relative.as_posix().startswith(RAW_YEAR_FILES) and not (
-                crate == app_root and relative.as_posix().startswith(RAW_AGE_FILES)
+                crate in shell_roots and relative.as_posix().startswith(RAW_AGE_FILES)
             ):
                 for raw in RAW_AGES.finditer(source):
                     yield f"{relative}: `{raw.group()}` should be a YearsBp (or YearsBp::date)"
@@ -920,13 +956,13 @@ def violations(
                     if RAW_AGES.fullmatch(raw.group()):
                         continue
                     yield f"{relative}: `{raw.group()}` should be a CalendarYear (YearsBp::year)"
-            if not path.stem.endswith("_tests") and (crate != app_root or module in STATE_LAYER + ADAPTERS):
+            if not path.stem.endswith("_tests") and (crate not in shell_roots or module in STATE_LAYER + ADAPTERS):
                 for found in text_errors(source):
                     yield f"{relative}: `{found}` is an error as text; give it a type"
             if crate in landmark_roots and not path.stem.endswith("_tests"):
                 for raw in LANDMARK_DATES.finditer(source):
                     yield f"{relative}: `{raw.group()}` dates a landmark in code; name a phase or a Feature in data/landmarks"
-            if crate == app_root and not path.stem.endswith("_tests"):
+            if crate in shell_roots and not path.stem.endswith("_tests"):
                 for name, branches in system_branches(source):
                     key = f"{relative.as_posix()}::{name}"
                     if branches > FAT_SYSTEM_BRANCHES and key not in FAT_SYSTEMS:
@@ -937,7 +973,7 @@ def violations(
                     elif branches <= FAT_SYSTEM_BRANCHES and key in FAT_SYSTEMS:
                         fat_slimmed.add(key)
             if (
-                crate == app_root
+                crate in shell_roots
                 and not path.stem.endswith("_tests")
                 and relative.as_posix().startswith(UNTYPED_PARAM_DIRS)
                 and relative.as_posix() not in UNTYPED_PARAM_FILES
@@ -951,23 +987,23 @@ def violations(
                 for found in sorted({m for m in CITY_DOOR.findall(source) if m in city_modules}):
                     yield f"{relative} reaches into city::{found}; use the names settlement::city re-exports"
             if (
-                crate == app_root
+                crate in shell_roots
                 and relative.as_posix().startswith(EVENT_LOGGED)
                 and relative.as_posix() not in EVENT_LOGGERS
             ):
                 for found in sorted(set(LOUD_LOG.findall(source))):
                     yield f"{relative} logs by hand ({found}); send a domain event with its own logger"
             if (
-                crate == app_root
+                crate in shell_roots
                 and not path.stem.endswith("_tests")
                 and relative.as_posix() not in LOAD_RULE
                 and LOAD_FAILURE.search(source)
             ):
                 yield f"{relative} reads a load's failure itself; use asset_retry (load_step, WaitedLoad, LateLoads)"
-            if crate == app_root and module in PRESENTATION and not path.stem.endswith("_tests"):
+            if crate in shell_roots and module in PRESENTATION and not path.stem.endswith("_tests"):
                 if FLY_WRITE_MODEL.search(source):
                     yield f"{relative} reads FlyState; read the fly through application::flight::FlyEye"
-            if crate == app_root:
+            if crate in shell_roots:
                 for state, allowed in WRITERS.items():
                     if relative.as_posix() in allowed:
                         continue
@@ -1019,8 +1055,8 @@ def violations(
             for target in sorted(targets):
                 if (file, target) not in seams_used:
                     yield f"the seam {file} -> {target} is no longer used; remove it"
-    if app_root.exists():
-        yield from aspect_violations(app_root)
+    if any(r.exists() for r in shell_roots):
+        yield from aspect_violations(shell_roots)
 
 
 def context_table(contexts=CONTEXTS, owns=OWNS):

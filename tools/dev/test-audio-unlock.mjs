@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { installAudioUnlock } from "../../crates/timefly/src/web_startup.js";
+import { installAudioUnlock } from "../../crates/timefly_shell/src/web_startup.js";
 
 // A stand-in for the browser's Web Audio classes: `createBuffer` lives on BaseAudioContext.
 class FakeBase {

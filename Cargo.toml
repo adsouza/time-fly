@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/timefly_flow", "crates/timefly_core", "crates/timefly_worldgen", "crates/timefly_geom", "crates/timefly_landmarks", "crates/timefly_railways", "crates/timefly_wildlife", "crates/timefly_texgen", "crates/timefly_score", "crates/timefly_settlement", "crates/timefly_materials", "crates/timefly", "crates/timefly_worker"]
+members = ["crates/timefly_flow", "crates/timefly_core", "crates/timefly_worldgen", "crates/timefly_geom", "crates/timefly_landmarks", "crates/timefly_railways", "crates/timefly_wildlife", "crates/timefly_texgen", "crates/timefly_score", "crates/timefly_settlement", "crates/timefly_materials", "crates/timefly_shell", "crates/timefly_settlement_scene", "crates/timefly_ui", "crates/timefly_plants", "crates/timefly_underwater", "crates/timefly_bench", "crates/timefly", "crates/timefly_worker"]
 resolver = "3"
 
 # `wesl` 0.6.0 puts the parts of a composed shader in the order of a randomly seeded hash map, so a
@@ -38,6 +38,24 @@ codegen-units = 64
 
 [profile.dev.package.timefly_materials]
 codegen-units = 64
+
+[profile.dev.package.timefly_shell]
+codegen-units = 64
+
+[profile.dev.package.timefly_settlement_scene]
+codegen-units = 32
+
+[profile.dev.package.timefly_ui]
+codegen-units = 32
+
+[profile.dev.package.timefly_plants]
+codegen-units = 32
+
+[profile.dev.package.timefly_underwater]
+codegen-units = 32
+
+[profile.dev.package.timefly_bench]
+codegen-units = 32
 
 # proptest 1.12's float sampler has a debug assertion with the wrong sign: for a range like
 # `0.02f32..60.0`, whose low end is off the high end's grid, about 1 draw in 15 million lands a

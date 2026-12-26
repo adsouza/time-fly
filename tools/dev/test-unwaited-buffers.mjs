@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { installUnwaitedBuffers } from "../../crates/timefly/src/web_startup.js";
+import { installUnwaitedBuffers } from "../../crates/timefly_shell/src/web_startup.js";
 
 // A browser whose buffers say what they were asked.
 function browser(vendor) {
