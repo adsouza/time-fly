@@ -126,6 +126,9 @@ pub struct BedView {
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct ObstacleSystems;
 
+/// From this density every pixel of the cloud is opaque (its alpha in `cloud.wesl`).
+pub const OPAQUE_FROM: f32 = 0.999;
+
 /// The cloud's density this frame, from 0 (clear) to 1 (opaque). Transitions raise it from
 /// `Update`; it is cleared in `First`.
 #[derive(Resource, Copy, Clone, Debug, Default, PartialEq)]

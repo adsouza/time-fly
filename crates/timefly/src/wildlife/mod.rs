@@ -318,11 +318,7 @@ fn populate(
         // and keep the whole encounter inside the shrub tile with a buffer.
         let centre = tile.key.centre();
         let half = class_tile_m(SizeClass::Shrub) * 0.5;
-        let Some(forest) = tiles.placed().find(|t| {
-            t.key.class == SizeClass::Tree
-                && (t.key.centre() - centre).abs().max_element()
-                    < class_tile_m(SizeClass::Tree) * 0.5
-        }) else {
+        let Some(forest) = tiles.tile_at(SizeClass::Tree, centre) else {
             continue;
         };
         // Like the plants, wait while a settlement tile that reaches this one

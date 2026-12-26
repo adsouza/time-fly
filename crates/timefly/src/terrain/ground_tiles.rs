@@ -276,6 +276,8 @@ pub(super) fn add_ground_tiles(app: &mut App) {
 struct Known {
     grid: Weak<RegionGrid>,
     samples: HashMap<Tile, Places>,
+    /// Monotonic frame counter for LRU eviction of [`Self::samples`].
+    tick: u64,
     /// Where the camera was, and how fast it lately flew (m/s).
     at: DVec3,
     speed: f64,
@@ -301,6 +303,7 @@ impl Known {
 struct Places {
     samples: Arc<Vec<Sample>>,
     dunes: bool,
+    last_used: u64,
 }
 
 /// Default ground-tile level bias for [`crate::terrain::material::TerrainLook`].
@@ -340,8 +343,9 @@ fn choose(
         known.samples.clear();
         ground.waited = 0;
     }
+    known.tick = known.tick.wrapping_add(1);
     if known.samples.len() > MOST_SAMPLES {
-        known.samples.clear();
+        evict_oldest_samples(&mut known.samples, MOST_SAMPLES / 2);
     }
     // The mapped roofs tell their own changes, and the rail cuttings aren't painted.
     let paint = GroundPaint {
@@ -349,9 +353,13 @@ fn choose(
         volcanic_features: default(),
         ..scene.paint.clone()
     };
-    if known.paint != paint || known.reduction != noise.reduction() {
+    let paint_changed = known.paint != paint;
+    let noise_spoiled = should_spoil_for_noise(&mut known.reduction, &noise);
+    if paint_changed {
         known.paint = paint;
         known.reduction = noise.reduction();
+    }
+    if paint_changed || noise_spoiled {
         changes.everywhere();
     }
     ground.changed.append(&mut changes.areas);
@@ -390,14 +398,17 @@ fn choose(
         first: first_step(turn),
     };
     let known = &mut *known;
+    let tick = known.tick;
     ground.wanted = select(&eye, pages as usize, known.step, &mut |tile| {
         let places = known.samples.entry(tile).or_insert_with(|| {
             let samples = sample(tile, &height);
             Places {
                 dunes: samples.iter().any(|(p, _)| is_sand_sea(grid, p.x, p.z)),
                 samples: Arc::new(samples),
+                last_used: tick,
             }
         });
+        places.last_used = tick;
         places.samples.clone()
     });
     known.step = ground.wanted.step;
@@ -413,6 +424,43 @@ fn choose(
     } else {
         ground.waited
     };
+}
+
+/// Whether a change in [`NoiseQuality`] should mark saved ground tiles stale.
+///
+/// Pinned changes (`--noise`, bug-shot repros) spoil immediately so the ground matches the pin.
+/// Adaptive simplification (`0 -> 1`) never spoils already-baked higher-detail tiles — sampling
+/// them costs no more than simplified ones, and rebaking during overload would multiply tile-pass
+/// work on every frame of the 0.8 s fade. Adaptive restoration (`1 -> 0`) spoils once when the
+/// fade settles back at full detail (`0.0`) rather than on every intermediate fade frame.
+fn should_spoil_for_noise(known_reduction: &mut f32, noise: &NoiseQuality) -> bool {
+    let reduction = noise.reduction();
+    if noise.is_pinned() {
+        let changed = *known_reduction != reduction;
+        *known_reduction = reduction;
+        return changed;
+    }
+    if reduction > *known_reduction {
+        *known_reduction = reduction;
+        return false;
+    }
+    if reduction == 0.0 && *known_reduction > 0.0 {
+        *known_reduction = 0.0;
+        return true;
+    }
+    false
+}
+
+/// Evicts the oldest entries from `samples`, keeping at most `keep` most recently used tiles so
+/// active tiles stay cached instead of causing a full-recompute stutter spike.
+fn evict_oldest_samples(samples: &mut HashMap<Tile, Places>, keep: usize) {
+    if samples.len() <= keep {
+        return;
+    }
+    let mut ticks: Vec<u64> = samples.values().map(|p| p.last_used).collect();
+    let split = ticks.len() - keep;
+    let (_, &mut cutoff, _) = ticks.select_nth_unstable(split);
+    samples.retain(|_, p| p.last_used >= cutoff);
 }
 
 /// Whether the ground of `grid` at local `(x, z)` can be a sand sea.
@@ -542,6 +590,7 @@ mod tests {
             format!("const PAGE_BORDER: i32 = {};", select::BORDER),
             format!("const PAGES_A_SIDE: i32 = {PAGES_A_SIDE};"),
             format!("const SLOTS: i32 = {};", pages::SLOTS),
+            format!("const FADE_FRAMES: f32 = {}.0;", pages::FADE),
             format!("slots: array<vec2<u32>, {}>,", pages::TABLE_SLOTS),
         ] {
             assert!(ground.contains(&line), "ground.wesl lacks {line}");
@@ -557,6 +606,58 @@ mod tests {
             };
             assert!(line(ground).is_some());
             assert_eq!(line(ground), line(paint));
+        }
+    }
+
+    #[test]
+    fn adaptive_noise_fade_does_not_spoil_tiles_every_frame() {
+        let mut known = 0.0;
+        let mut noise = NoiseQuality::default();
+        // Simplifying 0 -> 1 never spoils already-baked higher-detail tiles.
+        for step in 1..=20 {
+            noise.set_reduction_for_test(step as f32 / 20.0);
+            assert!(!should_spoil_for_noise(&mut known, &noise));
+        }
+        assert_eq!(known, 1.0);
+        // Restoring 1 -> 0 does not spoil on intermediate fade frames...
+        for step in (1..20).rev() {
+            noise.set_reduction_for_test(step as f32 / 20.0);
+            assert!(!should_spoil_for_noise(&mut known, &noise));
+        }
+        // ...and spoils exactly once when full detail settles at 0.0.
+        noise.set_reduction_for_test(0.0);
+        assert!(should_spoil_for_noise(&mut known, &noise));
+        assert!(!should_spoil_for_noise(&mut known, &noise));
+
+        // Pinned changes still spoil immediately once.
+        let pinned = NoiseQuality::pinned_at(0.5);
+        assert!(should_spoil_for_noise(&mut known, &pinned));
+        assert!(!should_spoil_for_noise(&mut known, &pinned));
+    }
+
+    #[test]
+    fn sample_cache_eviction_keeps_recently_used_tiles() {
+        let mut map = HashMap::new();
+        for i in 0..16 {
+            map.insert(
+                Tile {
+                    level: 0,
+                    at: IVec2::new(i, 0),
+                },
+                Places {
+                    samples: Arc::new(Vec::new()),
+                    dunes: false,
+                    last_used: i as u64,
+                },
+            );
+        }
+        evict_oldest_samples(&mut map, 8);
+        assert_eq!(map.len(), 8);
+        for i in 8..16 {
+            assert!(map.contains_key(&Tile {
+                level: 0,
+                at: IVec2::new(i, 0),
+            }));
         }
     }
 }

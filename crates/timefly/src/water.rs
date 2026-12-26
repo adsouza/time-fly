@@ -793,6 +793,191 @@ pub struct RegionWater {
 
 /// The water's entity and its materials, over one set of water textures. The entity holds the
 /// [`WaterPatch`]es ([`sync_water_patches`]), so despawning it takes them all.
+/// Coarse per-field water depth bounds for culling dry and deep-ocean [`WaterPatch`]es.
+const MASK_COARSE: usize = 64;
+/// Margin below resting level (m) below which a patch is guaranteed dry even at peak swash.
+const MASK_DRY_M: f32 = -(SWASH_MAX_AMPLITUDE_M + 1.0);
+/// Depth (m) above which a standing-water patch is guaranteed deeper than [`SHOAL_DEPTH_M`]
+/// even under peak swash draw-down and close surf tongues.
+const MASK_DEEP_ONLY_M: f32 = SHOAL_DEPTH_M + SWASH_MAX_AMPLITUDE_M + 2.0;
+
+#[derive(Copy, Clone, Debug)]
+struct WaterCell {
+    min_thick: f32,
+    max_thick: f32,
+    force_both: bool,
+}
+
+impl Default for WaterCell {
+    fn default() -> Self {
+        Self {
+            min_thick: f32::INFINITY,
+            max_thick: f32::NEG_INFINITY,
+            force_both: false,
+        }
+    }
+}
+
+#[derive(Debug)]
+struct FieldWaterMask {
+    size_m: f64,
+    step_m: f64,
+    coarse: usize,
+    cells: Vec<WaterCell>,
+}
+
+impl FieldWaterMask {
+    fn from_field(
+        field: &timefly_core::region::grid::Field,
+        features: &[timefly_core::region::ground_feature::GroundFeature],
+    ) -> Self {
+        let res = field.res() as usize;
+        let coarse = res.clamp(1, MASK_COARSE);
+        let mut cells = vec![WaterCell::default(); coarse * coarse];
+        let elev = field.elevation_m();
+        let water = field.water_level_m();
+        for z in 0..res {
+            let cz = z * coarse / res;
+            let row = z * res;
+            let crow = cz * coarse;
+            for x in 0..res {
+                let idx = row + x;
+                let thick = water[idx] - elev[idx];
+                let cell = &mut cells[crow + x * coarse / res];
+                if thick < cell.min_thick {
+                    cell.min_thick = thick;
+                }
+                if thick > cell.max_thick {
+                    cell.max_thick = thick;
+                }
+                if field.is_river(idx) {
+                    cell.force_both = true;
+                }
+            }
+        }
+        let half = 0.5 * field.size_m;
+        let step_m = field.size_m / f64::from(field.res().saturating_sub(1).max(1));
+        for feature in features {
+            if let timefly_core::region::ground_feature::GroundShape::GorgeWater(seg) =
+                feature.shape
+            {
+                let reach = f64::from(feature.half_span_m + seg.half_width_m) + 64.0;
+                let cx = f64::from(feature.centre[0]);
+                let cz = f64::from(feature.centre[1]);
+                mark_gorge_cells(
+                    &mut cells,
+                    coarse,
+                    half,
+                    field.size_m,
+                    [cx - reach, cz - reach],
+                    [cx + reach, cz + reach],
+                );
+            }
+        }
+        Self {
+            size_m: field.size_m,
+            step_m,
+            coarse,
+            cells,
+        }
+    }
+
+    fn query(&self, min_m: [f64; 2], max_m: [f64; 2]) -> WaterCell {
+        let half = 0.5 * self.size_m;
+        let pad = 2.0 * self.step_m + f64::from(SWASH_PROBE_M) + 16.0;
+        let x0 = min_m[0] - pad;
+        let z0 = min_m[1] - pad;
+        let x1 = max_m[0] + pad;
+        let z1 = max_m[1] + pad;
+        if x1 < -half || x0 > half || z1 < -half || z0 > half {
+            return WaterCell::default();
+        }
+        let inv = self.coarse as f64 / self.size_m;
+        let ix0 =
+            (((x0 + half) * inv).floor() as isize).clamp(0, self.coarse as isize - 1) as usize;
+        let ix1 =
+            (((x1 + half) * inv).floor() as isize).clamp(0, self.coarse as isize - 1) as usize;
+        let iz0 =
+            (((z0 + half) * inv).floor() as isize).clamp(0, self.coarse as isize - 1) as usize;
+        let iz1 =
+            (((z1 + half) * inv).floor() as isize).clamp(0, self.coarse as isize - 1) as usize;
+        let mut out = WaterCell::default();
+        for cz in iz0..=iz1 {
+            let row = cz * self.coarse;
+            for cx in ix0..=ix1 {
+                let c = self.cells[row + cx];
+                out.min_thick = out.min_thick.min(c.min_thick);
+                out.max_thick = out.max_thick.max(c.max_thick);
+                out.force_both |= c.force_both;
+            }
+        }
+        out
+    }
+}
+
+fn mark_gorge_cells(
+    cells: &mut [WaterCell],
+    coarse: usize,
+    half: f64,
+    size_m: f64,
+    min_m: [f64; 2],
+    max_m: [f64; 2],
+) {
+    if max_m[0] < -half || min_m[0] > half || max_m[1] < -half || min_m[1] > half {
+        return;
+    }
+    let inv = coarse as f64 / size_m;
+    let ix0 = (((min_m[0] + half) * inv).floor() as isize).clamp(0, coarse as isize - 1) as usize;
+    let ix1 = (((max_m[0] + half) * inv).floor() as isize).clamp(0, coarse as isize - 1) as usize;
+    let iz0 = (((min_m[1] + half) * inv).floor() as isize).clamp(0, coarse as isize - 1) as usize;
+    let iz1 = (((max_m[1] + half) * inv).floor() as isize).clamp(0, coarse as isize - 1) as usize;
+    for cz in iz0..=iz1 {
+        let row = cz * coarse;
+        for cx in ix0..=ix1 {
+            cells[row + cx].force_both = true;
+        }
+    }
+}
+
+#[derive(Debug)]
+pub(crate) struct WaterPatchMask {
+    inner: FieldWaterMask,
+    apron: FieldWaterMask,
+}
+
+impl WaterPatchMask {
+    pub(crate) fn from_grid(grid: &RegionGrid) -> Self {
+        Self {
+            inner: FieldWaterMask::from_field(&grid.inner, grid.ground_features()),
+            apron: FieldWaterMask::from_field(&grid.apron, &[]),
+        }
+    }
+
+    /// Returns `(has_water, has_shoals)` conservatively for a region-local patch rectangle.
+    pub(crate) fn classify(&self, origin_m: [f64; 2], size_m: f64) -> (bool, bool) {
+        let min_m = origin_m;
+        let max_m = [origin_m[0] + size_m, origin_m[1] + size_m];
+        let inner_core = 0.40 * self.inner.size_m;
+        let mut combined = self.inner.query(min_m, max_m);
+        let touches_apron = min_m[0] < -inner_core
+            || max_m[0] > inner_core
+            || min_m[1] < -inner_core
+            || max_m[1] > inner_core;
+        if touches_apron {
+            let a = self.apron.query(min_m, max_m);
+            combined.min_thick = combined.min_thick.min(a.min_thick);
+            combined.max_thick = combined.max_thick.max(a.max_thick);
+            combined.force_both |= a.force_both;
+        }
+        if combined.force_both {
+            return (true, true);
+        }
+        let has_water = combined.max_thick > MASK_DRY_M;
+        let has_shoals = has_water && combined.min_thick < MASK_DEEP_ONLY_M;
+        (has_water, has_shoals)
+    }
+}
+
 #[derive(Debug)]
 pub struct DrawnWater {
     pub entity: Entity,
@@ -978,14 +1163,47 @@ fn sync_water_patches(
     water: Option<Res<RegionWater>>,
     terrain: Query<(&TerrainPatch, &Visibility, &Aabb), Without<WaterPatch>>,
     mut patches: Query<(&WaterPatch, &ChildOf, &mut Visibility, &mut Aabb), Without<TerrainPatch>>,
+    mut cached_mask: Local<Option<(std::sync::Weak<RegionGrid>, WaterPatchMask)>>,
 ) {
     let (Some(scene), Some(drawn)) = (scene, water.as_ref().and_then(|w| w.drawn.as_ref())) else {
+        *cached_mask = None;
         return;
     };
-    let mut slots: Vec<Option<(Visibility, Aabb)>> = vec![None; scene.pool.len()];
+    let pending = scene.fields_pending();
+    let grid_weak = std::sync::Arc::downgrade(&scene.grid);
+    if !cached_mask
+        .as_ref()
+        .is_some_and(|(w, _)| w.ptr_eq(&grid_weak))
+    {
+        *cached_mask = Some((grid_weak, WaterPatchMask::from_grid(&scene.grid)));
+    }
+    let mask = &cached_mask.as_ref().unwrap().1;
+    let mut slots: Vec<Option<([Visibility; 2], Aabb)>> = vec![None; scene.pool.len()];
     for (patch, visibility, aabb) in &terrain {
-        if let Some(slot) = slots.get_mut(patch.slot as usize) {
-            *slot = Some((*visibility, water_bounds(*aabb)));
+        let slot_idx = patch.slot as usize;
+        if let Some(slot) = slots.get_mut(slot_idx) {
+            let vis = if *visibility == Visibility::Hidden {
+                [Visibility::Hidden; 2]
+            } else if !pending
+                && let Some((origin_m, size_m)) = scene.selected_patch_rect_m(slot_idx)
+            {
+                let (has_water, has_shoals) = mask.classify(origin_m, size_m);
+                [
+                    if has_water {
+                        *visibility
+                    } else {
+                        Visibility::Hidden
+                    },
+                    if has_shoals {
+                        *visibility
+                    } else {
+                        Visibility::Hidden
+                    },
+                ]
+            } else {
+                [*visibility; 2]
+            };
+            *slot = Some((vis, water_bounds(*aabb)));
         }
     }
     let mut drawn_slots = vec![[false; 2]; slots.len()];
@@ -995,17 +1213,19 @@ fn sync_water_patches(
         }
         let slot = patch.slot as usize;
         if let Some(Some((v, a))) = slots.get(slot) {
-            visibility.set_if_neq(*v);
+            let kind = usize::from(patch.shoals);
+            visibility.set_if_neq(v[kind]);
             aabb.set_if_neq(*a);
-            drawn_slots[slot][usize::from(patch.shoals)] = true;
+            drawn_slots[slot][kind] = true;
         }
     }
     for (slot, state) in slots.into_iter().enumerate() {
-        let Some((visibility, aabb)) = state else {
+        let Some((vis, aabb)) = state else {
             continue;
         };
         for (shoals, material) in [false, true].into_iter().zip(drawn.materials()) {
-            if drawn_slots[slot][usize::from(shoals)] {
+            let kind = usize::from(shoals);
+            if drawn_slots[slot][kind] {
                 continue;
             }
             commands.spawn((
@@ -1018,7 +1238,7 @@ fn sync_water_patches(
                 MeshMaterial3d(material.clone()),
                 MeshTag::new(slot as u32),
                 Transform::IDENTITY,
-                visibility,
+                vis[kind],
                 NoAutoAabb,
                 aabb,
                 RenderLayers::layer(TERRAIN_LAYER),
@@ -2396,5 +2616,38 @@ mod tests {
         assert!(lum(10_000.0) >= deep - 1e-6);
         // Negative depth (land above the plane) clamps to the shore colour.
         assert_eq!(water_tint(-5.0).to_linear(), WATER_SHALLOW.to_linear());
+    }
+
+    #[test]
+    fn water_patch_mask_culls_dry_land_and_deep_ocean_shoals() {
+        use timefly_core::deep_time::YearsBp;
+        use timefly_core::geo::RenderDir;
+        use timefly_core::region::grid::{Field, RegionGrid, RegionSpec};
+        let make = |elev: f32, water: f32| {
+            let res = 16u32;
+            let n = (res * res) as usize;
+            let mut inner = Field::dry(res, 16_000.0, vec![elev; n], vec![[0; 4]; n]);
+            let mut apron = Field::dry(res, 160_000.0, vec![elev; n], vec![[0; 4]; n]);
+            inner.water_level_m_mut().fill(water);
+            apron.water_level_m_mut().fill(water);
+            RegionGrid {
+                spec: RegionSpec::new(RenderDir(bevy::math::DVec3::Y), YearsBp(0.0), 0),
+                inner,
+                apron,
+                boulders: Vec::new(),
+            }
+        };
+        // Dry land: neither solid nor shoal draws.
+        let dry = WaterPatchMask::from_grid(&make(200.0, 200.0 - 64.0));
+        assert_eq!(dry.classify([-1_000.0, -1_000.0], 2_000.0), (false, false));
+        // Deep ocean: solid draws, shoal does not.
+        let deep = WaterPatchMask::from_grid(&make(-3_000.0, 0.0));
+        assert_eq!(deep.classify([-1_000.0, -1_000.0], 2_000.0), (true, false));
+        // Shallow water: both solid and shoal draw.
+        let shallow = WaterPatchMask::from_grid(&make(-0.2, 0.0));
+        assert_eq!(
+            shallow.classify([-1_000.0, -1_000.0], 2_000.0),
+            (true, true)
+        );
     }
 }

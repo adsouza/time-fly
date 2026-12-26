@@ -79,7 +79,7 @@ impl Gathering {
         let crossings = landmarks::for_region_in(landmarks::table::shipped(), spec)
             .into_iter()
             .filter(|p| {
-                carries_tracks(p) && p.centre.distance(eye) < RADIUS + p.half.length() + 400.
+                carries_tracks(p) && p.centre.distance(eye) < RADIUS + p.half.length() + REBUILD_M
             })
             .map(|site| crossing(scene, site))
             .collect();

@@ -252,26 +252,32 @@ pub struct TerrainScene {
 /// water's staging drains; the fourth is complete.
 pub const REPLACE_EXTRA_HELD_FRAMES: u32 = 2;
 
+#[cfg(not(target_arch = "wasm32"))]
+type PendingHeights = Option<bevy::tasks::Task<Box<[Image; 7]>>>;
+#[cfg(target_arch = "wasm32")]
+type PendingHeights = Option<Box<[Image; 4]>>;
+
 /// A replace's uploads still to make ([`begin_replace`], [`advance_replace`]).
 enum Staged {
     Done,
     /// The new grid's water, built on the swap frame (when the grid's rivers could be freed),
-    /// added to the assets the frame after.
-    Water(Box<[Image; 2]>),
+    /// added to the assets the frame after. On native, the heights task packs in the background.
+    Water(Box<[Image; 2]>, PendingHeights),
     /// A frame with no upload, while the water's staging drains (the GPU still holds it for the
-    /// frames in flight).
-    Drain,
+    /// frames in flight). On wasm, CPU-packs the first four images into `Heights` with no GPU
+    /// upload.
+    Drain(PendingHeights),
     /// The new grid's heights, surface codes and ecology.
-    Heights,
+    Heights(PendingHeights),
 }
 
 impl std::fmt::Debug for Staged {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
             Staged::Done => "Done",
-            Staged::Water(_) => "Water",
-            Staged::Drain => "Drain",
-            Staged::Heights => "Heights",
+            Staged::Water(..) => "Water",
+            Staged::Drain(..) => "Drain",
+            Staged::Heights(..) => "Heights",
         })
     }
 }
@@ -283,10 +289,16 @@ impl TerrainScene {
     pub fn steps_remaining(&self) -> u32 {
         match self.staged {
             Staged::Done => 0,
-            Staged::Heights => 1,
-            Staged::Drain => 2,
-            Staged::Water(_) => 3,
+            Staged::Heights(..) => 1,
+            Staged::Drain(..) => 2,
+            Staged::Water(..) => 3,
         }
+    }
+
+    /// Region-local `(origin_m, size_m)` of the selected patch in `slot`, if active.
+    pub fn selected_patch_rect_m(&self, slot: usize) -> Option<([f64; 2], f64)> {
+        let patch = self.patch_cache.selected.get(slot)?;
+        Some((patch.origin_m, patch.size_m))
     }
 
     /// Whether the scene's fields are incomplete or mixed (a replace under way).
@@ -688,6 +700,7 @@ pub(crate) fn add_terrain_systems(app: &mut App) {
                 update_patches
                     .in_set(TerrainPatchSystems)
                     .before(VisibilitySystems::VisibilityPropagate),
+                view::sync_region_cloud_cover.before(VisibilitySystems::VisibilityPropagate),
                 apply_view_ranges.before(bevy::camera::CameraUpdateSystems),
                 (deepen_cascades, held_shadows::hold_cascades)
                     .chain()
@@ -806,6 +819,24 @@ fn upload_water(grid: &RegionGrid, images: &mut Assets<Image>) -> [Handle<Image>
 }
 
 fn water_images(grid: &RegionGrid) -> [Image; 2] {
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(pool) = bevy::tasks::AsyncComputeTaskPool::try_get() {
+        let mut results = pool.scope(|s| {
+            s.spawn(async {
+                let mut inner = material::inner_water_image(&grid.inner);
+                estuaries::tint(&grid.spec, &grid.inner, &mut inner);
+                inner
+            });
+            s.spawn(async {
+                let mut apron = water_image(&grid.apron);
+                estuaries::tint(&grid.spec, &grid.apron, &mut apron);
+                apron
+            });
+        });
+        let apron = results.pop().expect("apron water image");
+        let inner = results.pop().expect("inner water image");
+        return [inner, apron];
+    }
     let mut inner = material::inner_water_image(&grid.inner);
     let mut apron = water_image(&grid.apron);
     estuaries::tint(&grid.spec, &grid.inner, &mut inner);
@@ -813,18 +844,37 @@ fn water_images(grid: &RegionGrid) -> [Image; 2] {
     [inner, apron]
 }
 
+/// Packs the 7 height, surface, ecology, and land-use CPU images for `grid`.
+fn height_images(grid: &RegionGrid) -> [Image; 7] {
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(pool) = bevy::tasks::AsyncComputeTaskPool::try_get() {
+        let mut results = pool.scope(|s| {
+            s.spawn(async { banked_height_image(&grid.inner) });
+            s.spawn(async { height_image(&grid.apron) });
+            s.spawn(async { surface_image(&grid.inner) });
+            s.spawn(async { surface_image(&grid.apron) });
+            s.spawn(async { ecology_image(&grid.inner) });
+            s.spawn(async { ecology_image(&grid.apron) });
+            s.spawn(async { material::landuse_image(grid) });
+        });
+        let mut it = results.drain(..);
+        return std::array::from_fn(|_| it.next().expect("height image"));
+    }
+    [
+        banked_height_image(&grid.inner),
+        height_image(&grid.apron),
+        surface_image(&grid.inner),
+        surface_image(&grid.apron),
+        ecology_image(&grid.inner),
+        ecology_image(&grid.apron),
+        material::landuse_image(grid),
+    ]
+}
+
 /// The height, surface, ecology and land-use textures: inner and apron heights, inner and apron
 /// surfaces, inner and apron ecology (12 B a texel), then both fields' land use.
 fn upload_heights(grid: &RegionGrid, images: &mut Assets<Image>) -> [Handle<Image>; 7] {
-    [
-        images.add(banked_height_image(&grid.inner)),
-        images.add(height_image(&grid.apron)),
-        images.add(surface_image(&grid.inner)),
-        images.add(surface_image(&grid.apron)),
-        images.add(ecology_image(&grid.inner)),
-        images.add(ecology_image(&grid.apron)),
-        images.add(material::landuse_image(grid)),
-    ]
+    height_images(grid).map(|image| images.add(image))
 }
 
 /// After upload, the CPU keeps the packed river footprint needed by the flight floor.
@@ -1150,7 +1200,14 @@ fn begin_replace(scene: &mut TerrainScene, grid: &mut Arc<RegionGrid>, images: &
     scene.grid = grid.clone();
     // The same camera point can have a different ground height in the replacement grid.
     scene.patch_cache.inputs = None;
-    scene.staged = Staged::Water(water);
+    #[cfg(not(target_arch = "wasm32"))]
+    let pending: PendingHeights = bevy::tasks::AsyncComputeTaskPool::try_get().map(|pool| {
+        let grid = scene.grid.clone();
+        pool.spawn(async move { Box::new(height_images(&grid)) })
+    });
+    #[cfg(target_arch = "wasm32")]
+    let pending: PendingHeights = None;
+    scene.staged = Staged::Water(water, pending);
     debug!("terrain water released; the new water follows next frame, then the heights");
 }
 
@@ -1166,17 +1223,46 @@ fn advance_replace(
 ) -> bool {
     match std::mem::replace(&mut scene.staged, Staged::Done) {
         Staged::Done => {}
-        Staged::Water(water) => {
+        Staged::Water(water, pending) => {
             let [inner, apron] = *water;
             scene.inner_water = images.add(inner);
             scene.apron_water = images.add(apron);
             scene.volcanic_features = volcanic_buffer(&scene.grid, buffers);
-            scene.staged = Staged::Drain;
+            scene.staged = Staged::Drain(pending);
             debug!("terrain water replaced; the heights follow in two frames");
         }
-        Staged::Drain => scene.staged = Staged::Heights,
-        Staged::Heights => {
-            finish_replace(scene, images, rail_cuts, features, options);
+        Staged::Drain(pending) => {
+            #[cfg(target_arch = "wasm32")]
+            let pending: PendingHeights = {
+                let _ = pending;
+                let grid = &scene.grid;
+                Some(Box::new([
+                    banked_height_image(&grid.inner),
+                    height_image(&grid.apron),
+                    surface_image(&grid.inner),
+                    surface_image(&grid.apron),
+                ]))
+            };
+            scene.staged = Staged::Heights(pending);
+        }
+        Staged::Heights(pending) => {
+            #[cfg(not(target_arch = "wasm32"))]
+            let packed = pending.map(bevy::tasks::block_on).map(|b| *b);
+            #[cfg(target_arch = "wasm32")]
+            let packed = pending.map(|f| {
+                let [h_in, h_ap, s_in, s_ap] = *f;
+                let grid = &scene.grid;
+                [
+                    h_in,
+                    h_ap,
+                    s_in,
+                    s_ap,
+                    ecology_image(&grid.inner),
+                    ecology_image(&grid.apron),
+                    material::landuse_image(grid),
+                ]
+            });
+            finish_replace(scene, images, packed, rail_cuts, features, options);
             return true;
         }
     }
@@ -1196,6 +1282,7 @@ fn release(images: &mut Assets<Image>, handle: &mut Handle<Image>) {
 fn finish_replace(
     scene: &mut TerrainScene,
     images: &mut Assets<Image>,
+    packed: Option<[Image; 7]>,
     rail_cuts: Option<&TerrainRailCuts>,
     features: Option<&TerrainMappedFeatures>,
     options: TerrainOptions,
@@ -1220,7 +1307,10 @@ fn finish_replace(
         inner_ecology,
         apron_ecology,
         landuse,
-    ] = upload_heights(&grid, images);
+    ] = match packed {
+        Some(packed) => packed.map(|image| images.add(image)),
+        None => upload_heights(&grid, images),
+    };
     scene.paint = GroundPaint {
         inner_height: inner_height.clone(),
         apron_height: apron_height.clone(),

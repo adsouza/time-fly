@@ -31,7 +31,7 @@ use std::sync::{Arc, Weak};
 
 use bevy::camera::visibility::RenderLayers;
 use bevy::light::NotShadowCaster;
-use bevy::math::{DVec2, DVec3};
+use bevy::math::DVec3;
 use bevy::prelude::*;
 use timefly_core::discoveries::Find;
 use timefly_core::discoveries::watch::visit_margin_m;
@@ -115,6 +115,8 @@ struct Shown {
     /// then cut back to what is drawn (`fitted`, [`solid_model_of`]).
     colliders: Arc<Vec<models::Collider>>,
     fitted: bool,
+    /// Whether its full-detail model has been generated and its metadata populated.
+    full_loaded: bool,
     /// What of it opens for the fly.
     movers: Vec<moving::Mover>,
     /// The lamps that light its rooms, if the fly may enter it.
@@ -125,22 +127,26 @@ struct Shown {
     beckoner: Option<beckon::Beckoner>,
 }
 
-/// Cuts one landmark's boxes back to what is drawn, before the fly can reach it: one a frame.
-fn fit_next(shown: &mut [Shown], eye: DVec2) {
-    let near = |s: &Shown| {
-        let p = &s.placed;
-        (p.centre - eye).length() - p.half.length() < 2.0 * COLLIDER_RANGE_M
-    };
-    let Some(next) = shown.iter_mut().find(|s| !s.fitted && near(s)) else {
-        return;
-    };
-    next.fitted = true;
-    if let Some(solid) = solid_model_of(&next.placed, &next.seat) {
-        next.colliders = Arc::new(solid.colliders);
-    }
-}
-
 impl Shown {
+    /// Populates metadata and colliders from a generated `Lod::Full` model.
+    fn populate_full(&mut self, full: &models::Model) {
+        self.rooms = Cavity(timefly_landmarks::rooms(
+            &self.placed,
+            self.base_m,
+            &full.rooms,
+        ));
+        self.movers = moving::movers(&self.placed.stage.params, full);
+        self.beckoner = beckon::Beckoner::of(full).or_else(|| {
+            let reach_m = self.placed.half.max_element() as f32;
+            timefly_landmarks::is_open_mine(self.placed.stage)
+                .then(|| beckon::Beckoner::over_works(full, reach_m))
+        });
+        self.lamps = full.lamps.clone();
+        self.dusk = full.dusk;
+        self.colliders = Arc::new(full.colliders.clone());
+        self.full_loaded = true;
+    }
+
     /// The fly at `pos_m` (region-local) in the landmark's model space.
     fn fly_in_model(&self, pos_m: DVec3) -> Vec3 {
         let p = &self.placed;
@@ -279,6 +285,9 @@ struct Scene {
     moving_parts: HashMap<(usize, usize, Lod), Vec<ColourMeshes>>,
     /// The pictures on the landmarks' walls, by landmark and tier.
     paintings: HashMap<(usize, Lod), paintings::Gallery>,
+    /// Reusable scratch buffers for change-guarded obstacle/room publishing.
+    obstacles_scratch: Vec<timefly_core::flight::obstacles::Obstacle>,
+    rooms_scratch: Vec<timefly_core::flight::obstacles::Obstacle>,
 }
 
 impl Scene {
@@ -294,34 +303,37 @@ impl Scene {
         self.grid = Weak::new();
     }
 
-    /// Lists the landmarks of `scene`'s region, none of them drawn yet.
+    /// Lists the landmarks of `scene`'s region, deferring `Lod::Full` meshing until approached
+    /// (except open mines, whose underground cavities must exist immediately on entry).
     fn enter(&mut self, scene: &TerrainScene) {
         self.grid = Arc::downgrade(&scene.grid);
         for placed in landmarks::for_region(&scene.grid.spec) {
             let (base_m, ends) = seat(&scene.grid, &scene.settings, &placed);
             let seat = seat_of(&scene.grid, &scene.settings, &placed, base_m, ends);
-            let Some(full) = model_of(&placed, Lod::Full, &seat) else {
-                warn!(id = %placed.entry.id, model = %placed.stage.model(), "no generator for this landmark's model");
-                continue;
-            };
-            self.shown.push(Shown {
+            let mut shown = Shown {
                 size_m: 2.0 * placed.half.max_element(),
                 base_m,
                 seat,
-                rooms: Cavity(timefly_landmarks::rooms(&placed, base_m, &full.rooms)),
-                movers: moving::movers(&placed.stage.params, &full),
-                beckoner: beckon::Beckoner::of(&full).or_else(|| {
-                    let reach_m = placed.half.max_element() as f32;
-                    timefly_landmarks::is_open_mine(placed.stage)
-                        .then(|| beckon::Beckoner::over_works(&full, reach_m))
-                }),
-                lamps: full.lamps,
-                dusk: full.dusk,
-                colliders: Arc::new(full.colliders),
+                rooms: Cavity::default(),
+                movers: Vec::new(),
+                beckoner: None,
+                lamps: Vec::new(),
+                dusk: None,
+                colliders: Arc::default(),
                 fitted: false,
+                full_loaded: false,
                 placed,
                 drawn: None,
-            });
+            };
+            if timefly_landmarks::is_open_mine(shown.placed.stage) {
+                if let Some(full) = model_of(&shown.placed, Lod::Full, &shown.seat) {
+                    shown.populate_full(&full);
+                } else {
+                    warn!(id = %shown.placed.entry.id, model = %shown.placed.stage.model(), "no generator for this landmark's model");
+                    continue;
+                }
+            }
+            self.shown.push(shown);
         }
     }
 }
@@ -587,12 +599,216 @@ type Published<'w> = (
     ResMut<'w, AtLandmarks>,
 );
 
+fn cache_model_meshes(
+    index: usize,
+    lod: Lod,
+    shown: &Shown,
+    m: models::Model,
+    meshes: &mut Assets<Mesh>,
+    lamplit: &mut Assets<lamps::LampMaterial>,
+    paintings: &mut HashMap<(usize, Lod), paintings::Gallery>,
+) -> ColourMeshes {
+    let hung = paintings::hang(&m.paintings, &shown.lamps, meshes, lamplit);
+    paintings.insert((index, lod), hung);
+    // The water's colour bands blend by colour; these sites have no glass.
+    let blended = |blend: &dyn Fn(&mut ColourParts)| {
+        let mut parts = m.meshes();
+        blend(&mut parts);
+        parts
+            .into_iter()
+            .map(|(c, mesh)| (Look::matte(c), mesh))
+            .collect()
+    };
+    let looks = match &shown.placed.stage.params {
+        Params::SemucChampey(_) => blended(&semuc::blend_water),
+        Params::TerracedWater(t) => blended(&|parts| terraces::blend_water(&t.site, parts)),
+        _ => m.looks(),
+    };
+    looks
+        .into_iter()
+        .map(|(c, mesh)| (c, meshes.add(mesh)))
+        .collect()
+}
+
+fn ensure_full(
+    index: usize,
+    shown: &mut Shown,
+    underground: &mut Underground,
+    meshes: &mut Assets<Mesh>,
+    lamplit: &mut Assets<lamps::LampMaterial>,
+    cache: &mut HashMap<(usize, Lod), ColourMeshes>,
+    paintings: &mut HashMap<(usize, Lod), paintings::Gallery>,
+) {
+    if shown.full_loaded {
+        return;
+    }
+    let Some(full) = model_of(&shown.placed, Lod::Full, &shown.seat) else {
+        warn!(id = %shown.placed.entry.id, model = %shown.placed.stage.model(), "no generator for this landmark's model");
+        shown.full_loaded = true;
+        return;
+    };
+    shown.populate_full(&full);
+    underground.0.0.extend(shown.rooms.0.iter().cloned());
+    cache.entry((index, Lod::Full)).or_insert_with(|| {
+        cache_model_meshes(index, Lod::Full, shown, full, meshes, lamplit, paintings)
+    });
+}
+
+fn collect_landmark_obstacles(
+    i: usize,
+    shown: &Shown,
+    elapsed_secs_f64: f64,
+    openings: &Openings,
+    obstacles_out: &mut Vec<timefly_core::flight::obstacles::Obstacle>,
+    rooms_out: &mut Vec<timefly_core::flight::obstacles::Obstacle>,
+) {
+    let p = &shown.placed;
+    obstacles_out.extend(obstacles(p, shown.base_m, &shown.colliders));
+    let rooms: Vec<_> = shown.lamps.iter().map(|l| l.room).collect();
+    rooms_out.extend(obstacles(p, shown.base_m, &rooms));
+    if matches!(p.stage.params, Params::LondonEye(_)) {
+        let pods = london_eye::pod_colliders(london_eye::phase(elapsed_secs_f64));
+        obstacles_out.extend(obstacles(p, shown.base_m, &pods));
+    }
+    for (k, mover) in shown.movers.iter().enumerate() {
+        let open = openings.0.get(&(i, k)).copied().unwrap_or(0.0);
+        let boxes = mover.colliders(open);
+        obstacles_out.extend(obstacles(p, shown.base_m, &boxes));
+    }
+}
+
+struct DrawCaches<'a> {
+    meshes: &'a mut HashMap<(usize, Lod), ColourMeshes>,
+    materials: &'a mut Materials,
+    eye_parts: &'a mut HashMap<Lod, Vec<(london_eye::Motion, ColourMeshes)>>,
+    moving_parts: &'a mut HashMap<(usize, usize, Lod), Vec<ColourMeshes>>,
+    paintings: &'a mut HashMap<(usize, Lod), paintings::Gallery>,
+}
+
+fn spawn_drawn_landmark(
+    commands: &mut Commands,
+    i: usize,
+    shown: &Shown,
+    lod: Lod,
+    scene: Option<&TerrainScene>,
+    caches: &mut DrawCaches<'_>,
+    assets: &mut ModelAssets<'_>,
+) -> Entity {
+    let (meshes, materials, glass, falls, pond, surface, lamplit) = assets;
+    let p = &shown.placed;
+    let parts = caches.meshes.entry((i, lod)).or_insert_with(|| {
+        model_of(p, lod, &shown.seat)
+            .map(|m| cache_model_meshes(i, lod, shown, m, meshes, lamplit, caches.paintings))
+            .unwrap_or_default()
+    });
+    let e = commands
+        .spawn((
+            Transform::default(),
+            Visibility::default(),
+            ScatterAnchor::default(),
+            Name::new(format!("landmark {}", p.entry.id)),
+        ))
+        .id();
+    if lod == Lod::Full
+        && let Some(surface) = landscapes::PaddySurface::at_site(p, &shown.seat, shown.base_m)
+    {
+        commands.entity(e).insert(PaddySurface(surface));
+    }
+    if lod == Lod::Full
+        && let Params::Park(park_params) = &p.stage.params
+        && let Some(v) = scene
+        && let Some(trees) = park_trees_of(v, p, park_params)
+    {
+        commands.entity(e).insert(trees);
+    }
+    if let Some(rocks) = basking_rocks(&p.stage.params, lod) {
+        commands.entity(e).insert(rocks);
+    }
+    spawn_meshes(
+        commands,
+        e,
+        parts,
+        Dress {
+            afloat: afloat(&p.stage.params),
+            lit: (lod != Lod::Far && !shown.lamps.is_empty()).then_some((
+                i,
+                &shown.lamps[..],
+                shown.dusk,
+            )),
+        },
+        caches.materials,
+        (materials, glass, falls, pond, surface, lamplit),
+    );
+    paintings::spawn(commands, e, i, caches.paintings.get(&(i, lod)));
+    if matches!(p.stage.params, Params::LondonEye(_)) {
+        let moving = caches
+            .eye_parts
+            .entry(lod)
+            .or_insert_with(|| eye_parts(lod, meshes));
+        for (motion, parts) in moving.iter() {
+            let piece = commands
+                .spawn((
+                    EyePart(*motion),
+                    Transform::default(),
+                    Visibility::default(),
+                    ChildOf(e),
+                ))
+                .id();
+            spawn_meshes(
+                commands,
+                piece,
+                parts,
+                Dress::default(),
+                caches.materials,
+                (materials, glass, falls, pond, surface, lamplit),
+            );
+        }
+    }
+    for (k, mover) in shown.movers.iter().enumerate() {
+        let parts = caches.moving_parts.entry((i, k, lod)).or_insert_with(|| {
+            mover
+                .parts(lod)
+                .into_iter()
+                .map(|m| {
+                    m.looks()
+                        .into_iter()
+                        .map(|(c, mesh)| (c, meshes.add(mesh)))
+                        .collect()
+                })
+                .collect()
+        });
+        for (part, looks) in parts.iter().enumerate() {
+            let piece = commands
+                .spawn((
+                    MovingPart {
+                        mover: *mover,
+                        part,
+                        key: (i, k),
+                    },
+                    Transform::default(),
+                    Visibility::default(),
+                    ChildOf(e),
+                ))
+                .id();
+            spawn_meshes(
+                commands,
+                piece,
+                looks,
+                Dress::default(),
+                caches.materials,
+                (materials, glass, falls, pond, surface, lamplit),
+            );
+        }
+    }
+    e
+}
+
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn sync(
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
     fly: FlyEye,
-    (mut meshes, mut materials, mut glass, mut falls, mut pond, mut surface, mut lamplit): ModelAssets,
+    mut assets: ModelAssets,
     mut state: Local<Scene>,
     (
         mut obstacles_out,
@@ -623,181 +839,75 @@ fn sync(
             underground.0.0.extend(rooms.cloned());
         }
     }
-    if !obstacles_out.0.is_empty() {
-        obstacles_out.0.clear();
-    }
-    if !rooms_out.0.is_empty() {
-        rooms_out.0.clear();
-    }
-    let Some(fly) = fly else { return };
+    s.obstacles_scratch.clear();
+    s.rooms_scratch.clear();
+    let Some(fly) = fly else {
+        if !obstacles_out.0.is_empty() {
+            obstacles_out.0.clear();
+        }
+        if !rooms_out.0.is_empty() {
+            rooms_out.0.clear();
+        }
+        return;
+    };
     let eye = fly.pos_m.xz();
-    fit_next(&mut s.shown, eye);
+    let mut bg_full_budget = 1u32;
+    let mut fit_budget = 1u32;
     for (i, shown) in s.shown.iter_mut().enumerate() {
-        let p = &shown.placed;
         // A mine reaches far from its mouth, which is all its footprint covers.
         let d = if shown.rooms.contains(fly.pos_m) {
             0.0
         } else {
-            (p.centre - eye).length() - p.half.length()
+            (shown.placed.centre - eye).length() - shown.placed.half.length()
         };
         let want = models::lod_at_scaled(d.max(0.0), shown.size_m, scale);
+        if !shown.full_loaded {
+            let urgent = d < COLLIDER_RANGE_M || want == Some(Lod::Full);
+            let preload = !urgent && d < 2.0 * COLLIDER_RANGE_M && bg_full_budget > 0;
+            if urgent || preload {
+                if preload {
+                    bg_full_budget -= 1;
+                }
+                ensure_full(
+                    i,
+                    shown,
+                    &mut underground,
+                    &mut assets.0,
+                    &mut assets.6,
+                    &mut s.meshes,
+                    &mut s.paintings,
+                );
+            }
+        }
+        if !shown.fitted && d < 2.0 * COLLIDER_RANGE_M && shown.full_loaded && fit_budget > 0 {
+            fit_budget -= 1;
+            shown.fitted = true;
+            if let Some(solid) = solid_model_of(&shown.placed, &shown.seat) {
+                shown.colliders = Arc::new(solid.colliders);
+            }
+        }
+        let p = &shown.placed;
         if shown.drawn.map(|x| x.0) != want {
             if let Some((_, e)) = shown.drawn.take() {
                 commands.entity(e).despawn();
             }
             if let Some(lod) = want {
-                let parts = s.meshes.entry((i, lod)).or_insert_with(|| {
-                    model_of(p, lod, &shown.seat)
-                        .map(|m| {
-                            let hung = paintings::hang(
-                                &m.paintings,
-                                &shown.lamps,
-                                &mut meshes,
-                                &mut lamplit,
-                            );
-                            s.paintings.insert((i, lod), hung);
-                            // The water's colour bands blend by colour; these sites have no
-                            // glass.
-                            let blended = |blend: &dyn Fn(&mut ColourParts)| {
-                                let mut parts = m.meshes();
-                                blend(&mut parts);
-                                parts
-                                    .into_iter()
-                                    .map(|(c, mesh)| (Look::matte(c), mesh))
-                                    .collect()
-                            };
-                            match &p.stage.params {
-                                Params::SemucChampey(_) => blended(&semuc::blend_water),
-                                Params::TerracedWater(t) => {
-                                    blended(&|parts| terraces::blend_water(&t.site, parts))
-                                }
-                                _ => m.looks(),
-                            }
-                        })
-                        .unwrap_or_default()
-                        .into_iter()
-                        .map(|(c, m)| (c, meshes.add(m)))
-                        .collect()
-                });
-                let e = commands
-                    .spawn((
-                        Transform::default(),
-                        Visibility::default(),
-                        ScatterAnchor::default(),
-                        Name::new(format!("landmark {}", p.entry.id)),
-                    ))
-                    .id();
-                if lod == Lod::Full
-                    && let Some(surface) =
-                        landscapes::PaddySurface::at_site(p, &shown.seat, shown.base_m)
-                {
-                    commands.entity(e).insert(PaddySurface(surface));
-                }
-                if lod == Lod::Full
-                    && let Params::Park(park_params) = &p.stage.params
-                    && let Some(v) = scene.as_deref()
-                    && let Some(trees) = park_trees_of(v, p, park_params)
-                {
-                    commands.entity(e).insert(trees);
-                }
-                if let Some(rocks) = basking_rocks(&p.stage.params, lod) {
-                    commands.entity(e).insert(rocks);
-                }
-                spawn_meshes(
+                let mut caches = DrawCaches {
+                    meshes: &mut s.meshes,
+                    materials: &mut s.materials,
+                    eye_parts: &mut s.eye_parts,
+                    moving_parts: &mut s.moving_parts,
+                    paintings: &mut s.paintings,
+                };
+                let e = spawn_drawn_landmark(
                     &mut commands,
-                    e,
-                    parts,
-                    Dress {
-                        afloat: afloat(&p.stage.params),
-                        // Far off it is drawn solid, with nothing to light.
-                        lit: (lod != Lod::Far && !shown.lamps.is_empty()).then_some((
-                            i,
-                            &shown.lamps[..],
-                            shown.dusk,
-                        )),
-                    },
-                    &mut s.materials,
-                    (
-                        &mut materials,
-                        &mut glass,
-                        &mut falls,
-                        &mut pond,
-                        &mut surface,
-                        &mut lamplit,
-                    ),
+                    i,
+                    shown,
+                    lod,
+                    scene.as_deref(),
+                    &mut caches,
+                    &mut assets,
                 );
-                paintings::spawn(&mut commands, e, i, s.paintings.get(&(i, lod)));
-                if matches!(p.stage.params, Params::LondonEye(_)) {
-                    let moving = s
-                        .eye_parts
-                        .entry(lod)
-                        .or_insert_with(|| eye_parts(lod, &mut meshes));
-                    for (motion, parts) in moving.iter() {
-                        let piece = commands
-                            .spawn((
-                                EyePart(*motion),
-                                Transform::default(),
-                                Visibility::default(),
-                                ChildOf(e),
-                            ))
-                            .id();
-                        spawn_meshes(
-                            &mut commands,
-                            piece,
-                            parts,
-                            Dress::default(),
-                            &mut s.materials,
-                            (
-                                &mut materials,
-                                &mut glass,
-                                &mut falls,
-                                &mut pond,
-                                &mut surface,
-                                &mut lamplit,
-                            ),
-                        );
-                    }
-                }
-                for (k, mover) in shown.movers.iter().enumerate() {
-                    let parts = s.moving_parts.entry((i, k, lod)).or_insert_with(|| {
-                        let models = mover.parts(lod).into_iter();
-                        models
-                            .map(|m| {
-                                let looks = m.looks().into_iter();
-                                looks.map(|(c, mesh)| (c, meshes.add(mesh))).collect()
-                            })
-                            .collect()
-                    });
-                    for (part, looks) in parts.iter().enumerate() {
-                        let piece = commands
-                            .spawn((
-                                MovingPart {
-                                    mover: *mover,
-                                    part,
-                                    key: (i, k),
-                                },
-                                Transform::default(),
-                                Visibility::default(),
-                                ChildOf(e),
-                            ))
-                            .id();
-                        spawn_meshes(
-                            &mut commands,
-                            piece,
-                            looks,
-                            Dress::default(),
-                            &mut s.materials,
-                            (
-                                &mut materials,
-                                &mut glass,
-                                &mut falls,
-                                &mut pond,
-                                &mut surface,
-                                &mut lamplit,
-                            ),
-                        );
-                    }
-                }
                 shown.drawn = Some((lod, e));
             }
         }
@@ -829,21 +939,21 @@ fn sync(
             (&mut openings, &mut lights, &mut beckons, &mut visits),
         );
         if d < COLLIDER_RANGE_M {
-            obstacles_out
-                .0
-                .extend(obstacles(p, shown.base_m, &shown.colliders));
-            let rooms: Vec<_> = shown.lamps.iter().map(|l| l.room).collect();
-            rooms_out.0.extend(obstacles(p, shown.base_m, &rooms));
-            if matches!(p.stage.params, Params::LondonEye(_)) {
-                let pods = london_eye::pod_colliders(london_eye::phase(time.elapsed_secs_f64()));
-                obstacles_out.0.extend(obstacles(p, shown.base_m, &pods));
-            }
-            for (k, mover) in shown.movers.iter().enumerate() {
-                let open = openings.0.get(&(i, k)).copied().unwrap_or(0.0);
-                let boxes = mover.colliders(open);
-                obstacles_out.0.extend(obstacles(p, shown.base_m, &boxes));
-            }
+            collect_landmark_obstacles(
+                i,
+                shown,
+                time.elapsed_secs_f64(),
+                &openings,
+                &mut s.obstacles_scratch,
+                &mut s.rooms_scratch,
+            );
         }
+    }
+    if obstacles_out.0 != s.obstacles_scratch {
+        obstacles_out.0.clone_from(&s.obstacles_scratch);
+    }
+    if rooms_out.0 != s.rooms_scratch {
+        rooms_out.0.clone_from(&s.rooms_scratch);
     }
 }
 

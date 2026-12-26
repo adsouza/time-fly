@@ -88,6 +88,10 @@ struct SavedTable {
 }
 @group(constants::MATERIAL_BIND_GROUP) @binding(120) var<storage, read> saved_table: SavedTable;
 
+fn saved_frame() -> u32 {
+    return bitcast<u32>(saved_table.lens.z);
+}
+
 fn saved_slot(i: i32) -> vec2<u32> {
     return saved_table.slots[i];
 }
@@ -100,6 +104,10 @@ fn saved_word(i: i32) -> u32 {
     let layer = i32(textureNumLayers(saved_kinds)) - 1;
     let bytes = vec4<u32>(round(255.0 * textureLoad(saved_kinds, vec2<i32>(i % side, i / side), layer, 0)));
     return bytes.x | (bytes.y << 8u) | (bytes.z << 16u) | (bytes.w << 24u);
+}
+
+fn saved_frame() -> u32 {
+    return saved_word(2);
 }
 
 fn saved_slot(i: i32) -> vec2<u32> {
@@ -118,6 +126,7 @@ const PAGE_OWN: i32 = 248;
 const PAGE_BORDER: i32 = 4;
 const PAGES_A_SIDE: i32 = 2;
 const SLOTS: i32 = 32;
+const FADE_FRAMES: f32 = 12.0;
 // terrain.wesl's.
 const GROUND_ROUGHNESS: f32 = 0.95;
 const GROUND_GLOSS_RANGE: f32 = 0.6;
@@ -421,7 +430,13 @@ fn saved_place(first: i32, cell: vec2<i32>, offset: vec2<f32>, pixel: PixelGroun
         let entry = saved_slot(((k - FINEST) * SLOTS + slot.y) * SLOTS + slot.x);
         let high = vec2<u32>(tile / SLOTS);
         if (entry.x & 0xffffu) != 0u && entry.y == (high.x | (high.y << 16u)) {
-            out.fade = f32(entry.x >> 16u) / 255.0;
+            let code = entry.x >> 16u;
+            if code == 0xffffu {
+                out.fade = 1.0;
+            } else {
+                let age = (saved_frame() - code) & 0x7fffu;
+                out.fade = min(f32(age + 1u) / FADE_FRAMES, 1.0);
+            }
             out.level = k;
             let page = i32(entry.x & 0xffffu) - 1;
             out.layer = page / (PAGES_A_SIDE * PAGES_A_SIDE);

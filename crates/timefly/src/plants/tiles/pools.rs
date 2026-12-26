@@ -207,6 +207,7 @@ impl PlantTiles {
         }
         let order = self.placed_count;
         self.placed_count += 1;
+        let y_bounds = super::plant_y_bounds(&plants);
         self.tiles.insert(
             key,
             PlacedTile {
@@ -215,6 +216,7 @@ impl PlantTiles {
                 entity,
                 pools,
                 reach,
+                y_bounds,
                 refreshed_at: camera,
                 refreshed_cap_m: cap_m,
                 refreshed_lod_scale: lod_scale,

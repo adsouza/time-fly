@@ -1480,6 +1480,53 @@ fn the_water_draws_on_every_terrain_patch() {
     assert_eq!(check(&mut app).1, 0);
 }
 
+/// Dry patches hide both water passes; deep-ocean patches hide the blended shoals pass.
+#[test]
+fn dry_and_deep_water_patches_are_culled() {
+    use crate::water::{RegionWater, WaterMaterial, WaterPatch, add_water_systems};
+    let run = |elev: f32, water_level: f32| -> (usize, usize) {
+        let mut app = pool_app();
+        app.init_asset::<WaterMaterial>();
+        add_water_systems(&mut app);
+        let mut g = (*grid()).clone();
+        for f in [&mut g.inner, &mut g.apron] {
+            f.elevation_m_mut().fill(elev);
+            f.water_level_m_mut().fill(water_level);
+            f.river_mut().fill(timefly_core::region::grid::RIVER_NONE);
+        }
+        enter_owned(&mut app, g);
+        app.update();
+        set_camera(&mut app, Vec3::new(0.0, 20_000.0, 0.0));
+        for _ in 0..3 {
+            app.update();
+        }
+        let world = app.world_mut();
+        assert!(world.resource::<RegionWater>().drawn.is_some());
+        let (mut solid, mut shoals) = (0usize, 0usize);
+        for (patch, v) in world.query::<(&WaterPatch, &Visibility)>().iter(world) {
+            if *v != Visibility::Hidden {
+                if patch.shoals {
+                    shoals += 1;
+                } else {
+                    solid += 1;
+                }
+            }
+        }
+        (solid, shoals)
+    };
+    assert_eq!(run(200.0, 200.0 - 64.0), (0, 0), "dry land draws no water");
+    let (deep_solid, deep_shoals) = run(-3_000.0, 0.0);
+    assert!(
+        deep_solid > 0 && deep_shoals == 0,
+        "deep ocean skips shoals: {deep_solid} {deep_shoals}"
+    );
+    let (shallow_solid, shallow_shoals) = run(-0.2, 0.0);
+    assert!(
+        shallow_solid > 0 && shallow_shoals > 0,
+        "shallow water draws both: {shallow_solid} {shallow_shoals}"
+    );
+}
+
 /// A region all river, 6 m to its bank and 1 m deep, flowing at `mps`.
 fn river_grid(mps: f32) -> RegionGrid {
     let mut grid = wet_grid(0.0);

@@ -52,7 +52,7 @@ pub struct FrameCache {
 }
 
 /// Frame files the [`FrameCache`] holds: a bridge snapshot reads up to four.
-pub const FRAME_CACHE_SLOTS: usize = 4;
+pub const FRAME_CACHE_SLOTS: usize = 8;
 
 #[derive(Debug)]
 struct CachedFrame {
@@ -297,24 +297,29 @@ mod tests {
             })
         };
         let mut cache = FrameCache::default();
-        for slot in 0..4 {
+        for slot in 0..FRAME_CACHE_SLOTS as u32 {
             cache.insert(slot, grid(slot as u8), &[slot]);
         }
-        assert_eq!(cache.len(), 4);
+        assert_eq!(cache.len(), FRAME_CACHE_SLOTS);
         // Slot 0 is touched, so slot 1 is the least recently used.
         assert_eq!(cache.get(0).unwrap().data[0], 0);
-        cache.insert(4, grid(4), &[4]);
+        cache.insert(
+            FRAME_CACHE_SLOTS as u32,
+            grid(FRAME_CACHE_SLOTS as u8),
+            &[FRAME_CACHE_SLOTS as u32],
+        );
         assert_eq!(cache.len(), FRAME_CACHE_SLOTS);
         assert!(cache.get(1).is_none());
         assert!(cache.get(0).is_some());
         // The current request's slots survive even when they are the oldest.
         let mut cache = FrameCache::default();
-        for slot in 0..4 {
+        let keep: Vec<u32> = (0..FRAME_CACHE_SLOTS as u32 - 1).chain([99]).collect();
+        for slot in 0..FRAME_CACHE_SLOTS as u32 {
             cache.insert(slot, grid(0), &[]);
         }
-        cache.insert(9, grid(9), &[0, 1, 2, 9]);
-        assert!(cache.get(3).is_none());
-        assert!([0, 1, 2, 9].iter().all(|&s| cache.get(s).is_some()));
+        cache.insert(99, grid(99), &keep);
+        assert!(cache.get(FRAME_CACHE_SLOTS as u32 - 1).is_none());
+        assert!(keep.iter().all(|&s| cache.get(s).is_some()));
         assert!(!cache.is_empty());
     }
 

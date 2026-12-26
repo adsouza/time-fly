@@ -265,9 +265,9 @@ pub const MAX_BOULDERS: u32 = 16_384;
 
 /// Finished continental passes the shell keeps (about 10 MB each, plus up to 16 MB of fine
 /// heights its regions cached), so stepping back to a recent era needs no new pass.
-pub const HYDRO_CACHE_ERAS: usize = 4;
+pub const HYDRO_CACHE_ERAS: usize = 8;
 /// [`HYDRO_CACHE_ERAS`] on the web, where memory is tighter and the pass is time-boxed anyway.
-pub const HYDRO_CACHE_ERAS_WEB: usize = 2;
+pub const HYDRO_CACHE_ERAS_WEB: usize = 3;
 pub const HYDRO_SETTLE_S: f64 = 0.5;
 
 /// Annual rainfall (mm) at which broad floodplain inundation starts and saturates.
