@@ -272,13 +272,13 @@ mod tests {
     }
 
     #[test]
-    fn a_ship_floats_over_the_thistlegorm_from_the_year_she_sank() {
+    fn a_ship_floats_over_the_president_coolidge_from_the_year_she_sank() {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
             .init_resource::<WreckBeckons>()
             .add_systems(Update, show_wrecks);
         let mut signs = |year: i32, off_m: f64| {
-            let mut grid = region(27.814167, 33.92, year, |_, _| -30.0);
+            let mut grid = region(-15.5242, 167.2352, year, |_, _| -30.0);
             let sea = std::sync::Arc::get_mut(&mut grid).unwrap();
             sea.inner.water_level_m_mut().fill(0.0);
             app.insert_resource(FlyState {
@@ -296,7 +296,7 @@ mod tests {
         };
         assert_eq!(signs(1929, 0.0), []);
         let [near] = signs(2026, 0.0)[..] else {
-            panic!("one wreck here");
+            panic!("no other wreck lies near her");
         };
         assert_eq!((near.sign, near.shows, near.arrow), (Sign::Wreck, 1.0, 1.0));
         assert!(near.at.length() < 1.0, "on the water over her: {near:?}");
@@ -332,7 +332,7 @@ mod tests {
 
     #[test]
     fn the_nymph_is_led_where_the_fly_saw_the_ship_float() {
-        let mut grid = region(27.814167, 33.92, 2026, |_, _| -30.0);
+        let mut grid = region(-15.5242, 167.2352, 2026, |_, _| -30.0);
         let sea = std::sync::Arc::get_mut(&mut grid).unwrap();
         sea.inner.water_level_m_mut().fill(0.0);
         let mut app = App::new();

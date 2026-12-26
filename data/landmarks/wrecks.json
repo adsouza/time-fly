@@ -79,6 +79,18 @@
       "source": "https://planning.data.gov.uk/entity/12800031 (Historic England's designated site); https://en.wikipedia.org/wiki/Mary_Rose (sunk 19 July 1545, raised 11 October 1982; 11 m down, heeled 60 degrees to starboard; the port side rotted away by the 17th century). The bow's bearing is the game's choice"
     },
     {
+      "ship": "atocha",
+      "name": "Nuestra Señora de Atocha",
+      "anchor": [24.527, -82.355],
+      "bow_deg": 310,
+      "list_deg": 0,
+      "depth_m": 17,
+      "length_m": 34,
+      "beam_m": 10,
+      "stages": [{"from": 1622, "state": "broken"}, {"from": 1660, "state": "mound"}, {"from": 1986, "state": "dug"}],
+      "source": "https://en.wikipedia.org/wiki/Nuestra_Se%C3%B1ora_de_Atocha (sunk 6 September 1622, torn apart by a second hurricane on 5 October; 34 by 10 m, 17 m down; 20 heavy guns; silver found 1973, the main pile 1985); https://mass.cultureelerfgoed.nl/the-atocha (56 km west of Key West; only the stump of the mizzen stood out of the water); https://www.melfisher.org/copy-of-1622-galleons (the lower hull was raised). Its exact place isn't published in these: the game measures it west from Key West. The bearing, the years it fell in and what is still there are the game's choice"
+    },
+    {
       "ship": "vasa",
       "name": "Vasa",
       "anchor": [59.3195, 18.1],
@@ -90,6 +102,18 @@
       "stages": [{"from": 1628, "state": "whole"}],
       "raised": 1961,
       "source": "https://www.vasamuseet.se/en/vasa-history/disaster (sunk 10 August 1628, 32 m down, 120 m from Beckholmen); https://en.wikipedia.org/wiki/Vasa_(ship) (raised 24 April 1961; most guns taken in the 1660s; upright and whole, since no shipworm lives in the Baltic). The place is read from those 120 m, and the bearing is the game's choice"
+    },
+    {
+      "ship": "batavia",
+      "name": "Batavia",
+      "anchor": [-28.491644, 113.791928],
+      "bow_deg": 0,
+      "list_deg": -15,
+      "depth_m": 5,
+      "length_m": 56.6,
+      "beam_m": 10.5,
+      "stages": [{"from": 1629, "state": "broken"}, {"from": 1660, "state": "mound"}, {"from": 1976, "state": "dug"}],
+      "source": "https://museum.wa.gov.au/maritime-archaeology-db/wrecks/id-812 (28.491644 S 113.791928 E, Morning Reef; struck 4 June 1629; 56.6 by 10.5 m; 21 iron, 5 bronze and 2 composite guns along the west side, three large anchors at the north end and four midway, the blocks of a portico; the stern's port side raised in the 1970s); https://link.springer.com/article/10.1007/s41636-023-00399-y (heeled to port in a hole in the reef; 5 m of water astern; most guns and anchors left there). Bow to the north, from the guns and anchors; the year the hull fell in is a guess"
     },
     {
       "ship": "queen-annes-revenge",
@@ -117,6 +141,18 @@
       "source": "https://en.wikipedia.org/wiki/RMS_Rhone (18.3687 N 64.5356 W; sunk 29 October 1867 off Salt Island; in two parts, the bow on its side about 24 m down, the stern in 9 m or so). The bearing is the game's choice"
     },
     {
+      "ship": "carnatic",
+      "name": "SS Carnatic",
+      "anchor": [27.5793, 33.92695],
+      "bow_deg": 55,
+      "list_deg": -85,
+      "depth_m": 26,
+      "length_m": 89.4,
+      "beam_m": 11.6,
+      "stages": [{"from": 1869, "state": "broken"}],
+      "source": "https://en.wikipedia.org/wiki/SS_Carnatic (aground on Sha'b Abu Nuhas 12 September 1869, broken in two and sunk on the 14th; 89.4 by 11.6 m; iron frames planked with wood); https://www.openstreetmap.org/node/663869809 (27.57927 N 33.92695 E); https://redseadives.blogspot.com/2016/03/the-carnatic.html and https://ssthistlegorm.com/other-wrecks/carnatic (on her port side, 17 to 28 m down; the stern with seven square windows, a rudder and a three-bladed screw; the davits swung out); https://masterliveaboards.com/the-ss-carnatic-wreck-an-iconic-red-sea-dive/ (the middle is ruined, its boilers and masts on the bed). She lies along the reef; which end the bow is at is the game's choice"
+    },
+    {
       "ship": "yongala",
       "name": "SS Yongala",
       "anchor": [-19.30444, 147.62528],
@@ -141,6 +177,18 @@
       "source": "https://en.wikipedia.org/wiki/RMS_Empress_of_Ireland (48.625 N 68.40833 W; sunk 29 May 1914; about 40 m down on her starboard side). The bearing is the game's choice"
     },
     {
+      "ship": "karlsruhe",
+      "name": "SMS Karlsruhe",
+      "anchor": [58.88908, -3.18938],
+      "bow_deg": 315,
+      "list_deg": 80,
+      "depth_m": 26,
+      "length_m": 151.4,
+      "beam_m": 14.2,
+      "stages": [{"from": 1919, "state": "whole"}, {"from": 1970, "state": "broken"}],
+      "source": "https://canmore.org.uk/site/102307 (58.88908 N 3.18938 W; bow northwest, on her starboard side; the engine room blown open for scrap by 1975); https://divernet.com/scuba-diving/wreck-tours/wreck-tour-122-the-karlsruhe/ (the bed at 26 m, her port side at 14 m; two guns side by side on the bow, the conning tower and the masts beside her, the bow's plates gone, one gun on the stern); https://en.wikipedia.org/wiki/SMS_Karlsruhe_(1916) (scuttled 21 June 1919; 151.4 by 14.2 m; eight 15 cm guns, three funnels). The year she was opened is a guess"
+    },
+    {
       "ship": "thistlegorm",
       "name": "SS Thistlegorm",
       "anchor": [27.814167, 33.92],
@@ -152,6 +200,18 @@
       "beam_m": 17.7,
       "stages": [{"from": 1941, "state": "broken"}],
       "source": "https://en.wikipedia.org/wiki/SS_Thistlegorm (27.814167 N 33.92 E; bombed 6 October 1941); https://www.mdpi.com/2571-9408/8/12/504 (bow north, upright, the stern on its port side; 30 to 32 m down; two Stanier 8F locomotives to 80 m off, here nearer)"
+    },
+    {
+      "ship": "arizona",
+      "name": "USS Arizona",
+      "anchor": [21.36479, -157.95016],
+      "bow_deg": 233,
+      "list_deg": -2,
+      "depth_m": 11.5,
+      "length_m": 185.3,
+      "beam_m": 29.7,
+      "stages": [{"from": 1941, "state": "whole"}],
+      "source": "https://pubs.usgs.gov/sir/2013/5096/pdf/sir2013-5096.pdf (cores 30 m off the stern and off the bow give the place and the bearing; 8.5 to 11.9 m of water; the after half leans 2 degrees to port); https://www.history.navy.mil/research/underwater-archaeology/sites-and-projects/ship-wrecksites/uss-arizona-bb-39.html (upper works cut away from 1942); https://www.oocities.org/djmabry/USA/WWII/bbdive.html (the first turret and its three guns dropped with the deck; the barbettes, the stub of the mainmast, the base of the funnel and the galley are left); https://en.wikipedia.org/wiki/USS_Arizona (sunk 7 December 1941; 185.3 by 29.6 m). How deep she sits in the mud is a guess"
     },
     {
       "ship": "president-coolidge",
@@ -167,6 +227,18 @@
       "source": "https://en.wikipedia.org/wiki/SS_President_Coolidge (15.5242 S 167.2352 E; mined 26 October 1942; on her port side); https://pacificwrecks.com/ship/usn/president_coolidge.html (bow about 21 m down, stern about 73 m). The bow points up the drawn slope, toward the shore"
     },
     {
+      "ship": "fujikawa-maru",
+      "name": "Fujikawa Maru",
+      "anchor": [7.346667, 151.889972],
+      "bow_deg": 330,
+      "list_deg": 0,
+      "depth_m": 35,
+      "length_m": 133.3,
+      "beam_m": 17.8,
+      "stages": [{"from": 1944, "state": "whole"}],
+      "source": "https://en.wikipedia.org/wiki/Fujikawa_Maru (torpedoed 17 February 1944; 133.3 by 17.8 m; upright); https://www.wikidata.org/wiki/Q1473175 (7.34667 N 151.88997 E); https://www.wrecksandreefs.com/fijikawa.htm (35 m down, the pilothouse and the bow at 13 m, a kingpost to 5 m; engines and guns in hold 1, aircraft in hold 2, gas bottles in hold 5); https://www.submerged.co.uk/fujikawa (six-inch guns of 1899 at the bow and stern). The bearing is the game's choice"
+    },
+    {
       "ship": "christ-of-the-abyss",
       "name": "Christ of the Abyss",
       "anchor": [44.313304, 9.175263],
@@ -177,6 +249,20 @@
       "beam_m": 2.4,
       "stages": [{"from": 1954, "state": "whole"}],
       "source": "https://en.wikipedia.org/wiki/Christ_of_the_Abyss (San Fruttuoso, Liguria; Guido Galletti's bronze, 2.5 m high, placed 22 August 1954 in 17 m of water; the place from Wikidata). Taken up for repair in 2003 and back on a new base on 17 July 2004, between two stops of the game. That it faces the open sea is the game's choice"
+    },
+    {
+      "ship": "liberty",
+      "name": "USAT Liberty",
+      "anchor": [-8.26667, 115.60371],
+      "moved_m": 1470,
+      "bow_deg": 327,
+      "list_deg": 85,
+      "depth_m": 22,
+      "falls_m": -6,
+      "length_m": 125.4,
+      "beam_m": 17,
+      "stages": [{"from": 1963, "state": "broken"}],
+      "source": "https://en.wikipedia.org/wiki/USAT_Liberty (torpedoed 11 January 1942 and beached at Tulamben; the eruption of Mount Agung in 1963 shook her off the beach; 125.43 by 17 m; her stern the highest, 5 m down, her lowest part 30 m); https://www.openstreetmap.org/node/2480654035 (8.27391 S 115.59261 E); https://alertdiver.eu/en_US/articles/cult-dive-the-usat-liberty/ (on her side along the shore, 30 m off); https://www.tulambenwreckdivers.com/Liberty-Wreck (her deck faces the open sea). The map's shore is 1.3 km further out, so she is moved as far. The bow's end is the game's choice. Her twenty years on the beach aren't drawn"
     },
     {
       "ship": "christ-of-key-largo",
@@ -215,6 +301,19 @@
       "beam_m": 10.4,
       "stages": [{"from": 1985, "state": "whole"}],
       "source": "https://aqaba.jo/EchoBusV3.0/SystemAssets/Wrecks%20of%20Aqaba/Booklet-Edited.pdf (29°25.852' N 34°58.375' E; 74.4 by 10.4 m; on her port side, the bow to the north, 10 to 27 m down; a mast with a crow's nest); sunk 16 November 1985 for divers. Here she lies under the buoy of the landmark aqaba-reef"
+    },
+    {
+      "ship": "spiegel-grove",
+      "name": "USS Spiegel Grove",
+      "anchor": [25.06615, -80.31225],
+      "bow_deg": 20,
+      "list_deg": 0,
+      "depth_m": 41,
+      "room_m": 40,
+      "length_m": 160,
+      "beam_m": 26,
+      "stages": [{"from": 2002, "state": "whole"}],
+      "source": "https://en.wikipedia.org/wiki/USS_Spiegel_Grove (a landing ship of 1956, sunk as a reef 17 May 2002; on her side till Hurricane Dennis set her upright in July 2005; 160 by 26 m); https://reefsmartguides.com/?p=11864 (25 degrees 3.969 N 80 degrees 18.735 W); https://www.scubadiving.com/travel/florida-florida-keys/grand-dame-florida-wreck-diving-uss-spiegel-grove (41 m down; the wheelhouse's top at 18 m, the bow at 27 m, the stern's deck at 30 m; two 50-ton cranes, the well deck and its open gate, anchors laid out before her bow). Upright from the start here; the bearing is the game's choice"
     },
     {
       "ship": "musa-nizuc",

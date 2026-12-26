@@ -130,7 +130,7 @@ pub(super) fn stone_anchor(h: &mut Hulk, at: Vec3, turn: Quat) {
 
 /// `count` planks half in the silt, each with a slight twist, where there is room for them: `spot`
 /// gives a plank's middle and bearing by its seed, and the whole is `long` metres, more or less.
-fn planks(
+pub(super) fn planks(
     h: &mut Hulk,
     stow: &mut Stow,
     stuff: Stuff,
@@ -546,7 +546,7 @@ pub fn nanhai(state: State) -> Hulk {
 }
 
 /// A row of gunports along the `sides` (-1 for port, 1 for starboard): dark, their lids up.
-fn gunports(
+pub(super) fn gunports(
     h: &mut Hulk,
     lines: &Lines,
     y: f32,
@@ -890,7 +890,7 @@ pub fn vasa(_: State) -> Hulk {
 }
 
 /// The box round a gun 1 m long, its trunnions and all.
-const GUN: [Vec3; 2] = [Vec3::new(-0.07, -0.1, -0.145), Vec3::new(1.0, 0.1, 0.145)];
+pub(super) const GUN: [Vec3; 2] = [Vec3::new(-0.07, -0.1, -0.145), Vec3::new(1.0, 0.1, 0.145)];
 
 /// Blackbeard's ship: a hull on a sandbar, then a mound of guns, ballast and anchors.
 pub fn queen_annes_revenge(state: State) -> Hulk {
