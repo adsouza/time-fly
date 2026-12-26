@@ -288,6 +288,25 @@
      "source": "https://arabcont.com/English/project-79"
     }
    ]
+  },
+  {
+   "id": "seoul",
+   "box": [126.955, 37.545, 127.02, 37.605],
+   "unnamed_wide": 1970,
+   "second_carriageway": 1960,
+   "openhistoricalmap": 1800,
+   "avenues": [
+    {
+     "year": 1968,
+     "names": ["인왕산로", "북악산로"],
+     "source": "The Bugak Skyway, 1968: https://mediahub.seoul.go.kr/archives/1288652; for Inwangsan-ro the year is a guess"
+    },
+    {
+     "year": 1970,
+     "names": ["와룡공원길", "남산공원길"],
+     "source": "Park roads on hills the city had not built on; the year is a guess"
+    }
+   ]
   }
  ]
 }

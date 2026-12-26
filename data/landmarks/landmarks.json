@@ -75749,7 +75749,7 @@
       "ground": {
         "kind": "fixed",
         "shoulder_m": 0,
-        "height_m": 27
+        "height_m": 30.1
       },
       "tier": 2,
       "kind": "schematic",
@@ -75783,7 +75783,7 @@
       "ground": {
         "kind": "fixed",
         "shoulder_m": 0,
-        "height_m": 27
+        "height_m": 29.9
       },
       "tier": 2,
       "kind": "schematic",
@@ -75817,7 +75817,7 @@
       "ground": {
         "kind": "fixed",
         "shoulder_m": 0,
-        "height_m": 27
+        "height_m": 29.9
       },
       "tier": 2,
       "kind": "schematic",
@@ -75851,7 +75851,7 @@
       "ground": {
         "kind": "fixed",
         "shoulder_m": 0,
-        "height_m": 27
+        "height_m": 30.3
       },
       "tier": 2,
       "kind": "schematic",
@@ -75885,7 +75885,7 @@
       "ground": {
         "kind": "fixed",
         "shoulder_m": 0,
-        "height_m": 27
+        "height_m": 30.4
       },
       "tier": 2,
       "kind": "schematic",

@@ -16,6 +16,10 @@ Two more rules hold in each town. A long wide street without a name is a ramp or
 (`unnamed_wide`); a short one is a crossing. Of a street mapped as two carriageways, the second came with its widening
 (`second_carriageway`).
 
+Where OpenHistoricalMap has dated a town's streets (`openhistoricalmap`), a street the avenues
+do not name opens in the first year that map's streets ran along most of it, if that is after the
+old town was laid out. A lane that map does not show keeps no date, and so stands throughout.
+
 Usage: bake_street_openings.py
 """
 
@@ -41,6 +45,8 @@ from timefly_bake.log import traced  # noqa: E402
 
 DATA = ROOT / "data/roads/modern"
 PACKS = ROOT / "crates/timefly/assets/modern-roads"
+OHM_DATA = ROOT / "data/roads/historical"
+OHM_PACKS = ROOT / "crates/timefly/assets/historical-roads"
 METRES = 111_132
 # How near (m) a pack's street runs to the named segment it is.
 BESIDE_M = 6
@@ -108,6 +114,35 @@ def _streets(box):
             yield id_, widths[id_], line, middle, pieces
 
 
+def _ohm_streets(box):
+    """OpenHistoricalMap's streets that meet the box: the year each was open and its line."""
+    west, south, east, north = (round(v * 1e7) for v in box)
+    index = json.loads((OHM_DATA / "index.json").read_bytes())
+    inflate = zstandard.ZstdDecompressor().decompress
+    for pack, (w, s, e, n, *_) in enumerate(index):
+        if w > east or e < west or s > north or n < south:
+            continue
+        for _, (w, s, e, n, *_), payload in _road_frames(
+            (OHM_PACKS / f"{pack}.rds").read_bytes()
+        ):
+            if w <= east and e >= west and s <= north and n >= south:
+                for row in json.loads(inflate(payload)):
+                    yield int(row[1]), LineString([(x / 1e7, y / 1e7) for x, y in row[-1]])
+
+
+def _first_beside(line, streets, reach):
+    """The first year by which `streets` ((year, line) in metres) ran within `reach` of most of
+    `line`, or none."""
+    beside = line.buffer(reach)
+    near = sorted(((y, s) for y, s in streets if s.intersects(beside)), key=lambda r: r[0])
+    along = []
+    for year, street in near:
+        along.append(line.intersection(street.buffer(reach)))
+        if unary_union(along).length > 0.5 * line.length:
+            return year
+    return None
+
+
 def _bearing(line):
     line = line.geoms[0] if hasattr(line, "geoms") else line
     (ax, ay), (bx, by) = line.coords[0], line.coords[-1]
@@ -140,6 +175,34 @@ def _name_of(line, segments, tree):
         near[name] += line.intersection(segment.buffer(BESIDE_M)).length
     name, length = max(near.items(), key=lambda r: (r[1], r[0]), default=(None, 0))
     return name if length > 0.5 * line.length else None
+
+
+@traced
+def _dated_by_ohm(box, laid, name_of):
+    """The years after `laid` in which OpenHistoricalMap's streets first ran where a street of
+    the packs does, by the id and first point of a piece. Where that map leaves a gap in a wide
+    street it dates for the most part, the piece in the gap takes the street's commonest year."""
+    metres = _plane(box)
+    dated = [(year, metres(g)) for year, g in _ohm_streets(box)]
+    tree = STRtree([g for _, g in dated])
+    found, wide, gaps = {}, defaultdict(Counter), []
+    for id_, width, _, _, pieces in _streets(box):
+        reach = BESIDE_M + width / 2
+        for start, piece in pieces:
+            piece = metres(piece)
+            near = [dated[k] for k in tree.query(piece.buffer(reach))]
+            year = _first_beside(piece, near, reach)
+            if year and year > laid:
+                found[(id_, *start)] = year
+            name = name_of(piece) if width >= WIDE_M else None
+            if name and year:
+                wide[name][year if year > laid else None] += piece.length
+            elif name:
+                gaps.append(((id_, *start), name))
+    for key, name in gaps:
+        if years := wide[name]:
+            found[key] = max(years, key=lambda y: (years[y], y or 0))
+    return {key: year for key, year in found.items() if year}
 
 
 @traced
@@ -181,9 +244,20 @@ def openings(town, release):
             streets[name].append((id_, line))
     if lost := {n for a in town["avenues"] for n in a["names"]} - found:
         print(f"{town['id']}: no street in the packs is {', '.join(sorted(lost))}")
+    second = set()
     for name, lines in streets.items():
         for id_ in second_carriageways(lines):
+            second.add(id_)
             years[id_] = widened.get(name, town["second_carriageway"])
+    if laid := town.get("openhistoricalmap"):
+        named = {a for a in years if a not in second}
+        for key, year in _dated_by_ohm(
+            town["box"], laid, lambda line: _name_of(line, segments, tree)
+        ).items():
+            if key[0] in second:
+                years[key[0]] = max(years[key[0]], year)
+            elif key[0] not in named and key not in named:
+                years[key] = year
     return years
 
 

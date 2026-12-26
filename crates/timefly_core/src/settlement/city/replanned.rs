@@ -102,7 +102,7 @@ struct Kept {
     from: f64,
 }
 
-const KEPT: [Kept; 6] = [
+const KEPT: [Kept; 7] = [
     // Suzhou, within its moat. The stone map of 1229 shows today's grid of streets and canals,
     // laid out again after the sack of 1130.
     Kept {
@@ -144,6 +144,15 @@ const KEPT: [Kept; 6] = [
         at: [30.0430, 31.2565],
         km: 1.8,
         from: 1400.0,
+    },
+    // Seoul, within its wall. The city found 620 of its streets still on the course they had on the
+    // Great Map of the Capital, of the 18th century (mediahub.seoul.go.kr/archives/1144445). Its
+    // plan stood once the arcades along Jongno did, in 1414. OpenHistoricalMap dates what was cut
+    // since.
+    Kept {
+        at: [37.5710, 126.9880],
+        km: 2.4,
+        from: 1414.0,
     },
 ];
 
@@ -274,6 +283,9 @@ mod tests {
         // Cairo's Qasaba; the Hilmiyya was still the Pool of the Elephant.
         assert!(!plan(30.0480, 31.2612, 1200.) && plan(30.0480, 31.2612, 1450.));
         assert!(!plan(30.0365, 31.2515, 1857.) && plan(30.0365, 31.2515, 1900.));
+        // Seoul's Jongno, and Yongsan, far outside its wall.
+        assert!(!plan(37.5702, 126.9910, 1392.) && plan(37.5702, 126.9910, 1450.));
+        assert!(!plan(37.5300, 126.9650, 1776.));
         // Not the Ming palace, nor Hangzhou.
         assert!(!plan(32.0400, 118.8150, 1776.) && !plan(30.2500, 120.1700, 1776.));
         // The streets around a kept town load with it.

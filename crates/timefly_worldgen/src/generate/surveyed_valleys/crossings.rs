@@ -84,6 +84,8 @@ pub(super) fn grade(grid: &mut RegionGrid) {
         if name == "rome-ponte-santangelo" {
             lead_river_to(&mut grid.inner, p.centre);
         }
+        let own = timefly_core::terrain::blended_water(grid, p.centre.x, p.centre.y);
+        let first = grid.inner.ground_features_mut().len();
         let mut site = Site {
             p: &p,
             base,
@@ -97,6 +99,23 @@ pub(super) fn grade(grid: &mut RegionGrid) {
         }
         // The shore blends can otherwise leave a sill across a channel.
         site.records.append(&mut site.cuts);
+        // On a river of the region's own at the same level, the site's water runs with it: level
+        // water is drawn as a lake's.
+        if (f64::from(own.level_m) - base).abs() < 1. {
+            let flow = DVec2::new(own.flow[0].into(), -f64::from(own.flow[1]));
+            for record in &mut grid.inner.ground_features_mut()[first..] {
+                if let GroundShape::GorgeWater(reach) = &mut record.shape
+                    && reach.grade == 0.
+                {
+                    let along = DVec2::from_angle(reach.yaw_rad.into()).dot(flow) as f32;
+                    reach.grade = if along == 0. {
+                        0.
+                    } else {
+                        -RIVER_GRADE.copysign(along)
+                    };
+                }
+            }
+        }
     }
 }
 
@@ -1241,6 +1260,41 @@ mod tests {
             assert!((w.level_m - 20.78).abs() < 0.05, "{x}, {z}: {w:?}");
             assert!(w.level_m < last, "{x}, {z}: {w:?}");
             last = w.level_m;
+        }
+    }
+
+    /// The Seine stood still, drawn teal like a pond, under its bridges in 1900. The water under a
+    /// bridge runs with the region's river, whichever way that goes.
+    #[test]
+    fn the_seine_runs_under_its_bridges() {
+        let table = landmarks::table::shipped();
+        for id in [
+            "paris-pont-alexandre-iii",
+            "paris-pont-diena",
+            "paris-pont-de-bir-hakeim",
+            "paris-pont-des-arts",
+            "paris-pont-neuf",
+        ] {
+            let e = table.entries.iter().find(|e| e.id == id).unwrap();
+            // The region's Seine stands at 29.9 to 30.5 m here at every stop.
+            let level = e.ground.height_m.unwrap();
+            assert!((29.8..30.6).contains(&level), "{id}: {level}");
+            for downstream in [-1., 1.] {
+                let mut grid = region(e.anchor, 2026);
+                let sites = landmarks::sites_in(table, &grid.spec, landmarks::stage_at);
+                let p = sites.iter().find(|p| p.entry.id == id).unwrap();
+                let run = (p.point(0., downstream) - p.point(0., 0.)) * 0.8;
+                let f = &mut grid.inner;
+                f.water_level_m_mut().fill(level as f32);
+                f.river_mut()
+                    .fill(encode_river(55., run.x as f32, -run.y as f32, 0.));
+                grade(&mut grid);
+                // Off the middle, where Bir-Hakeim and the Pont Neuf stand on an island.
+                let q = p.point(57., 0.);
+                let w = timefly_core::terrain::blended_water(&grid, q.x, q.y);
+                let along = DVec2::new(w.flow[0].into(), -f64::from(w.flow[1])).dot(run);
+                assert!(w.thickness_m > 1.5 && along > 0., "{id}: {w:?}, {run}");
+            }
         }
     }
 
