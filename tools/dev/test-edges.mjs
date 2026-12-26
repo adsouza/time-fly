@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { smoothsEdgesAfter } from "../../crates/timefly/src/web_startup.js";
+import { smoothsEdgesAfter } from "../../crates/timefly_shell/src/web_startup.js";
 
 function browser(vendor, search = "") {
     class WebGL2RenderingContext {

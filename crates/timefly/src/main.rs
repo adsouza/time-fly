@@ -51,19 +51,9 @@ fn main() -> AppExit {
 }
 
 #[cfg(target_arch = "wasm32")]
-#[wasm_bindgen::prelude::wasm_bindgen(module = "/src/web_startup.js")]
-extern "C" {
-    #[wasm_bindgen::prelude::wasm_bindgen(js_name = advanceStartup)]
-    fn advance_startup(stage: &str, message: &str);
-    #[wasm_bindgen::prelude::wasm_bindgen(js_name = finishEngineStartup)]
-    fn finish_engine_startup() -> js_sys::Promise;
-    #[wasm_bindgen::prelude::wasm_bindgen(js_name = waitForStartupPaint)]
-    fn wait_for_startup_paint() -> js_sys::Promise;
-    #[wasm_bindgen::prelude::wasm_bindgen(js_name = handoffStartup)]
-    fn handoff_startup();
-    #[wasm_bindgen::prelude::wasm_bindgen(js_name = stopStartup)]
-    fn stop_startup();
-}
+use timefly::web_startup::{
+    advance_startup, finish_engine_startup, handoff_startup, stop_startup, wait_for_startup_paint,
+};
 
 #[cfg(target_arch = "wasm32")]
 fn main() -> AppExit {

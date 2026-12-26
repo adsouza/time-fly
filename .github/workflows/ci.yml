@@ -98,7 +98,7 @@ jobs:
             gh api --paginate "repos/$GH_REPO/pulls/$PR/files?per_page=100" --jq '.[].filename' \
               >"$RUNNER_TEMP/files.txt"
             echo "$(wc -l <"$RUNNER_TEMP/files.txt") changed files"
-            if grep -qE '^(\.github/actions/(modern|historical)-surveys/|data/(osm/history/|modern/|historical/)|crates/timefly/src/(downloads|settlement/(survey|roads)|asset_retry.rs)|crates/timefly_settlement/src/(survey|roads)|crates/timefly_core/src/settlement/city/survey|data/(buildings|golf|roads|industry|landmarks/ohm|tables)/|tools/bakers/modern_road_codec.py|packaging/(check_survey_bundles.py|fetch_tables.py|fetch_osm_history.py|fetch_modern.py|fetch_historical.py|survey_packs.py|linux/stage-slim.sh))' "$RUNNER_TEMP/files.txt"; then
+            if grep -qE '^(\.github/actions/(modern|historical)-surveys/|data/(osm/history/|modern/|historical/)|crates/timefly_shell/src/(downloads|asset_retry\.rs)|crates/timefly_settlement_scene/src/settlement/(survey|roads)|crates/timefly_settlement/src/(survey|roads)|crates/timefly_core/src/settlement/city/survey|data/(buildings|golf|roads|industry|landmarks/ohm|tables)/|tools/bakers/modern_road_codec.py|packaging/(check_survey_bundles.py|fetch_tables.py|fetch_osm_history.py|fetch_modern.py|fetch_historical.py|survey_packs.py|linux/stage-slim.sh))' "$RUNNER_TEMP/files.txt"; then
               surveys=true
             fi
             # The real-data tests of the rivers' older courses (RIVER_HISTORY in
@@ -378,7 +378,7 @@ jobs:
             save: true
             railways: true
           - shard: lib
-            packages: -p timefly -p timefly_geom -p timefly_materials -p timefly_railways -p timefly_wildlife -p timefly_settlement -p timefly_texgen -p timefly_score --lib
+            packages: -p timefly -p timefly_shell -p timefly_settlement_scene -p timefly_ui -p timefly_plants -p timefly_underwater -p timefly_bench -p timefly_geom -p timefly_materials -p timefly_railways -p timefly_wildlife -p timefly_settlement -p timefly_texgen -p timefly_score --lib
             filter: "--skip world_consistency::"
             group: lib
             save: false
@@ -439,9 +439,9 @@ jobs:
         run: cargo test --locked --profile ci-test ${{ matrix.packages }} -- ${{ matrix.filter }}
 
       # The railway coverage check runs here rather than in `real-data (game)`: its test is in
-      # the timefly lib, whose test binary this shard has just built (`-p timefly --lib` alone,
-      # so the features match), and it reads only the railway tiles, not the bake. In the game
-      # job it compiled that binary from scratch (about 3 minutes, 2026-12-15) to run 16 s.
+      # the timefly_shell lib (which `timefly` links), and it reads only the railway tiles, not
+      # the bake. In the game job it compiled that binary from scratch (about 3 minutes,
+      # 2026-12-15) to run 16 s.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         if: matrix.railways
         with:
@@ -455,7 +455,7 @@ jobs:
           uv run --script tools/bakers/test_urban_rail.py
           export TIMEFLY_STAGED_RAILWAYS="$RUNNER_TEMP/staged-railways"
           uv run --script packaging/stage_railways.py crates/timefly/assets/railways "$TIMEFLY_STAGED_RAILWAYS"
-          cargo test --locked --profile ci-test ${{ matrix.packages }} railways::tests::shipped_network_spans_six_continents_and_both_eras -- --ignored --exact
+          cargo test --locked --profile ci-test -p timefly_shell --lib railways::tests::shipped_network_spans_six_continents_and_both_eras -- --ignored --exact
 
       - name: Check survey downloads, offline replay and historical dates
         if: matrix.shard == 'lib' && needs.changes.outputs.surveys == 'true'
@@ -465,7 +465,7 @@ jobs:
             cargo test --locked --profile ci-test -p "$1" --lib -- --ignored --exact "$2" | tee "$RUNNER_TEMP/survey-result"
             grep -Fq 'test result: ok. 1 passed; 0 failed;' "$RUNNER_TEMP/survey-result"
           }
-          run_survey_test timefly downloads::tests::buildings_then_offline
+          run_survey_test timefly_shell downloads::tests::buildings_then_offline
           python3 packaging/fetch_osm_history.py crates/timefly/assets
           python3 packaging/check_survey_bundles.py crates/timefly/assets
           run_survey_test timefly_settlement survey::tests::dated_osm_adds_a_chapel_and_a_road_only_during_their_intervals

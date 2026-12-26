@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fetchTable } from "../../crates/timefly/src/web_startup.js";
+import { fetchTable } from "../../crates/timefly_shell/src/web_startup.js";
 
 for (const phase of ["headers", "body"]) {
     test(`aborts stalled table ${phase} and permits a fresh retry`, async t => {
