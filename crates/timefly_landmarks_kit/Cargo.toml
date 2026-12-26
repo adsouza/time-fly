@@ -1,0 +1,18 @@
+[package]
+name = "timefly_landmarks_kit"
+version = "0.1.0"
+edition = "2024"
+
+# Shared landmark model types, primitive builders, and world-site helpers used by
+# `timefly_landmarks` and the ten world-site crates. Pure: no ECS.
+[dependencies]
+timefly_core = { path = "../timefly_core" }
+timefly_geom = { path = "../timefly_geom" }
+bevy_math = "0.20"
+bevy_mesh = "0.20"
+bevy_asset = "0.20"
+bevy_color = "0.20"
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+timefly_core = { path = "../timefly_core", features = ["test-tables"] }

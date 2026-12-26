@@ -383,7 +383,7 @@ jobs:
             group: lib
             save: false
           - shard: landmarks
-            packages: -p timefly_landmarks --lib
+            packages: -p timefly_landmarks_kit -p timefly_landmarks_frangistan -p timefly_landmarks_west_asia -p timefly_landmarks_africa -p timefly_landmarks_south_asia -p timefly_landmarks_east_asia -p timefly_landmarks_southeast_asia -p timefly_landmarks_americas -p timefly_landmarks_art -p timefly_landmarks_engineering -p timefly_landmarks_civic -p timefly_landmarks --lib
             filter: ""
             group: core
             save: false

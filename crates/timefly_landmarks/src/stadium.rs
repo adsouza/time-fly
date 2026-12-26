@@ -16,8 +16,6 @@ mod modern;
 mod plans;
 mod roofs;
 
-pub(crate) use fields::BallField;
-
 use crate::prelude::*;
 use timefly_core::landmarks::params::modern::{Stadium as StadiumParams, StadiumState};
 
