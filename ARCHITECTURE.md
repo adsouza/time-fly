@@ -32,11 +32,15 @@ The main components are listed below.
    `Material` / `MaterialExtension` / `UiMaterial` impls, and their `MaterialPlugin` /
    `UiMaterialPlugin` registrations, with no `timefly_*` domain dependencies. Keeping them in
    their own crate compiles and caches those Bevy generic monomorphizations outside `timefly`.
-6. **`timefly_landmarks`** (Rust) generates each landmark stage's model, coloured meshes and
-   colliders in three levels of detail, from the core's typed params, and seats it on the drawn
-   ground. It uses `timefly_geom` and Bevy's math, mesh and colour crates with no ECS
-   (`tools/dev/check-architecture.py` holds it to that), so its models build and test without the
-   game; the shell spawns them.
+6. **`timefly_landmarks`** (Rust) is the facade over **`timefly_landmarks_kit`** (shared model
+   types, primitive builders and world-site helpers) and ten regional/thematic world-site crates
+   (`timefly_landmarks_{frangistan,west_asia,africa,south_asia,east_asia,southeast_asia,americas,art,engineering,civic}`).
+   Together they generate each landmark stage's model, coloured meshes and colliders in three levels
+   of detail, from the core's typed params, and seat it on the drawn ground. They use
+   `timefly_geom` and Bevy's math, mesh and colour crates with no ECS
+   (`tools/dev/check-architecture.py` holds them to that), so models build and test without the
+   game; the shell spawns them. Splitting the crate keeps each `rustc` invocation well under the
+   monolith's memory peak.
 7. **`timefly_railways`** (Rust) holds pure railway geometry, tile decoding, bridge and approach
    fitting, urban beds, terrain cuts, cable-car paths, and train route/model/motion math. It
    depends only on `timefly_core`, `timefly_geom`, `ruzstd`, and Bevy's math/mesh/transform crates
@@ -102,7 +106,9 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | `crates/timefly_flow/` | Pure application decisions and a JSON replay example. |
 | `crates/timefly_geom/` | Shared procedural mesh primitives; no ECS and no domain dependencies. |
 | `crates/timefly_materials/` | Bevy PBR/UI material types, shader handles, and `MaterialPlugin` / `UiMaterialPlugin` registrations; no `timefly_*` dependencies. |
-| `crates/timefly_landmarks/` | The landmark models and the drawn-ground seat; no ECS. |
+| `crates/timefly_landmarks/` | Facade for the landmark models, non-world generators and drawn-ground seat; no ECS. |
+| `crates/timefly_landmarks_kit/` | Shared landmark model types, primitive builders and world-site helpers; no ECS. |
+| `crates/timefly_landmarks_{frangistan,west_asia,africa,south_asia,east_asia,southeast_asia,americas,art,engineering,civic}/` | Regional and thematic world-site landmark builders; no ECS. |
 | `crates/timefly_railways/` | Pure railway geometry, tile decoding, bridge/approach fitting, urban beds, cuts, cable paths, and train motion math; no ECS. |
 | `crates/timefly_wildlife/` | The animal models, rosters and the shrub-tile survey; no ECS. |
 | `crates/timefly_settlement/` | The settlements' building kits and tile layout (placement, survey, roads, frontages); no ECS. |

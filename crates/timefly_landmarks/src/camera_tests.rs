@@ -1,7 +1,7 @@
 //! Flies about inside every building the fly may enter, and looks from where its camera ends.
 use std::f32::consts::TAU;
 
-use super::doors::tests::{ENTERABLE, lit};
+use super::doors_tests::{ENTERABLE, lit};
 use super::models::{Collider, Model};
 use crate::prelude::*;
 use bevy_math::DVec3;
