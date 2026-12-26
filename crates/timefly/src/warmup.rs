@@ -732,15 +732,23 @@ fn spawn_secondary_warmup(
             layer.clone(),
         ))
         .id();
-    let uv_mesh = stand_in(Mesh::from(Cuboid::from_length(1.0)));
-    let standard = spawn_standard_warmup(
-        commands,
-        images,
-        standard_m,
-        &boulder_mesh,
-        &uv_mesh,
-        &layer,
-    );
+    #[cfg(any(test, all(feature = "webgl", target_arch = "wasm32")))]
+    let standard = {
+        let uv_mesh = stand_in(Mesh::from(Cuboid::from_length(1.0)));
+        spawn_standard_warmup(
+            commands,
+            images,
+            standard_m,
+            &boulder_mesh,
+            &uv_mesh,
+            &layer,
+        )
+    };
+    #[cfg(not(any(test, all(feature = "webgl", target_arch = "wasm32"))))]
+    let standard: [Entity; 0] = {
+        let _ = standard_m;
+        []
+    };
     let mut entities = vec![
         commands
             .spawn(fly("Warm-up dragonfly body", fly_m.add(body_material())))
@@ -765,6 +773,7 @@ fn spawn_secondary_warmup(
 /// Stand-ins for Bevy's `StandardMaterial` pipelines used in regions (landmarks, ground roads,
 /// surveyed roofs/concrete, and translucent/double-sided props), so WebGL2 links them during the
 /// post-interactive warm-up phase instead of mid-flight.
+#[cfg(any(test, all(feature = "webgl", target_arch = "wasm32")))]
 fn spawn_standard_warmup(
     commands: &mut Commands,
     images: &mut Assets<Image>,
