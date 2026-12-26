@@ -6620,13 +6620,26 @@ fn rewrite_the_lighthouse_moves() {
     lighthouse_shores::rewrite(drawn_round);
 }
 
-/// Of the wrecks' beds, those the height map is furthest from: an abyss off a headland, a strait
-/// 4 m deep, and a slope. And those of the sculptures.
+/// Of the wrecks' beds, those the height map is furthest from (an abyss off a headland, a strait
+/// 4 m deep, a slope) and those close under a shore, in a harbour or on a reef. And those of the
+/// sculptures.
 #[test]
 #[ignore = "reads the real bake and climate"]
 fn wrecks_lie_under_water_at_their_charted_depths() {
     use timefly_core::landmarks::wrecks::{Ship, shipped};
-    let far = [Ship::Uluburun, Ship::Vasa, Ship::PresidentCoolidge];
+    let far = [
+        Ship::Uluburun,
+        Ship::Vasa,
+        Ship::PresidentCoolidge,
+        Ship::Atocha,
+        Ship::Batavia,
+        Ship::Carnatic,
+        Ship::Karlsruhe,
+        Ship::Arizona,
+        Ship::FujikawaMaru,
+        Ship::Liberty,
+        Ship::SpiegelGrove,
+    ];
     let checked = |ship: Ship| ship.is_art() || far.contains(&ship);
     for wreck in shipped().iter().filter(|w| checked(w.ship)) {
         println!("{}", wreck.name);

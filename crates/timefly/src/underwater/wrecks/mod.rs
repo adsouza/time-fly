@@ -2,16 +2,19 @@
 //! comes within reach of it, as it lies at the region's date, and is solid to swim round, along
 //! and into.
 //!
-//! [`hulk`] is what they are built from, [`steel`] and [`timber`] the ships, [`towns`] the two towns
-//! that sank, and [`stow`] keeps their loose cargo and fallen blocks apart. [`art`] is the
-//! sculptures that lie among them in the table.
+//! [`hulk`] is what they are built from; [`steel`], [`freighters`], [`warships`], [`timber`] and
+//! [`galleons`] the ships; [`towns`] the two towns that sank; and [`stow`] keeps their loose cargo and
+//! fallen blocks apart. [`art`] is the sculptures that lie among them in the table.
 
 mod art;
+mod freighters;
+mod galleons;
 mod hulk;
 mod steel;
 mod stow;
 mod timber;
 mod towns;
+mod warships;
 
 use std::collections::{HashMap, HashSet, VecDeque};
 
@@ -74,6 +77,14 @@ fn build(ship: Ship, state: State) -> (Hulk, Seat, Sea) {
         Ship::PresidentCoolidge => (steel::coolidge(state), Listing(1.5), Sea::CORAL),
         Ship::Zenobia => (steel::zenobia(state), Listing(0.8), Sea::TEMPERATE),
         Ship::CedarPride => (steel::cedar_pride(state), AsBuilt(0.0), Sea::CORAL),
+        Ship::Atocha => (galleons::atocha(state), AsBuilt(0.1), Sea::CORAL),
+        Ship::Batavia => (galleons::batavia(state), AsBuilt(0.1), Sea::CORAL),
+        Ship::Carnatic => (freighters::carnatic(state), AsBuilt(0.6), Sea::CORAL),
+        Ship::Karlsruhe => (warships::karlsruhe(state), AsBuilt(0.6), Sea::COLD),
+        Ship::Arizona => (warships::arizona(state), Listing(7.5), Sea::HARBOUR),
+        Ship::FujikawaMaru => (freighters::fujikawa(state), AsBuilt(0.8), Sea::CORAL),
+        Ship::Liberty => (freighters::liberty(state), AsBuilt(0.9), Sea::CORAL),
+        Ship::SpiegelGrove => (warships::spiegel_grove(state), AsBuilt(0.5), Sea::CORAL),
         Ship::ThonisHeracleion => (towns::thonis(), AsBuilt(0.0), Sea::TEMPERATE),
         Ship::Canopus => (towns::canopus(), AsBuilt(0.0), Sea::TEMPERATE),
         Ship::ChristOfTheAbyss

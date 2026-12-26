@@ -37,16 +37,31 @@ pub enum Ship {
     /// A Song junk packed with porcelain.
     NanhaiOne,
     MaryRose,
+    /// A silver galleon of the Spanish treasure fleet.
+    Atocha,
     Vasa,
+    /// The Dutch East Indiaman whose crew mutinied on the reef she struck.
+    Batavia,
     /// Blackbeard's ship.
     QueenAnnesRevenge,
     Rhone,
+    /// A steamer with sails, on the way to India with gold.
+    Carnatic,
     Yongala,
     EmpressOfIreland,
+    /// A cruiser of the German fleet that sank itself.
+    Karlsruhe,
     Thistlegorm,
+    Arizona,
     PresidentCoolidge,
+    /// A freighter with fighters in her hold.
+    FujikawaMaru,
+    /// The freighter a volcano shook off its beach.
+    Liberty,
     Zenobia,
     CedarPride,
+    /// A landing ship sunk as a reef.
+    SpiegelGrove,
     /// The temple of a port at the Nile's mouth, and a ship under its stones.
     ThonisHeracleion,
     /// The sanctuary of Serapis in the town next to it.
@@ -100,6 +115,8 @@ pub enum State {
     Broken,
     /// A mound of cargo, ballast and guns, with a few timbers.
     Mound,
+    /// What was left when the finds had been raised.
+    Dug,
 }
 
 /// A wreck's state from a year on.
@@ -366,7 +383,9 @@ mod tests {
             assert!(w.beam_m < w.length_m, "{}", w.name);
             assert!(w.ship.town().is_none() || !w.ship.is_art(), "{}", w.name);
             if w.ship.town().is_none() && !w.ship.is_art() {
-                assert!(w.beam_m < w.depth_m + 12.0, "{}", w.name);
+                // Those that stand upright are wider than the water is deep.
+                let upright = w.list_deg.abs() < 30.0;
+                assert!(upright || w.beam_m < w.depth_m + 12.0, "{}", w.name);
             }
             // Laid on the bed, no hull stands out of the water.
             assert!(-w.bed_m(w.length_m / 2.0) >= 4.0, "{}", w.name);
@@ -391,7 +410,9 @@ mod tests {
                 ThonisHeracleion,
                 NanhaiOne,
                 MaryRose,
-                Vasa
+                Atocha,
+                Vasa,
+                Batavia
             ]
         );
         assert_eq!(
@@ -400,16 +421,24 @@ mod tests {
                 Antikythera,
                 Canopus,
                 ThonisHeracleion,
+                Atocha,
+                Batavia,
                 QueenAnnesRevenge,
                 Rhone,
+                Carnatic,
                 Yongala,
                 EmpressOfIreland,
+                Karlsruhe,
                 Thistlegorm,
+                Arizona,
                 PresidentCoolidge,
+                FujikawaMaru,
                 ChristOfTheAbyss,
+                Liberty,
                 ChristOfKeyLargo,
                 Zenobia,
                 CedarPride,
+                SpiegelGrove,
                 MusaNizuc,
                 MusaManchones,
                 ChristOfMolinere,
@@ -425,6 +454,12 @@ mod tests {
         assert_eq!(state(MaryRose, 1776), Some(State::Broken));
         assert_eq!(state(MaryRose, 1982), None);
         assert_eq!(state(QueenAnnesRevenge, 2026), Some(State::Mound));
+        assert_eq!(state(Batavia, 1929), Some(State::Mound));
+        assert_eq!(state(Batavia, 2026), Some(State::Dug));
+        // It lay on the beach for twenty years before it was a wreck to dive to.
+        assert_eq!(state(Liberty, 1950), None);
+        assert_eq!(state(Karlsruhe, 1929), Some(State::Whole));
+        assert_eq!(state(Karlsruhe, 1991), Some(State::Broken));
     }
 
     /// Along its keel each wreck's bed is at its charted depth, whatever the map has there.

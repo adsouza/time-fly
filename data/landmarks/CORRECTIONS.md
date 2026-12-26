@@ -2184,12 +2184,17 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 ### Shipwrecks (`wrecks.json`)
 
-* The Uluburun ship, the Antikythera wreck and the Zenobia lie 0.5 to 1.5 km from their real places, where the map has water of about the right depth.
+* The Uluburun ship, the Antikythera wreck, the Zenobia and the Liberty lie 0.5 to 1.5 km from their real places, where the map has water of about the right depth.
 * The Nanhai One's place isn't published, so it lies somewhere off Yangjiang. Its holds stood under a metre or more of mud, but are open here.
-* The bearing of most hulls is a guess. Those of the Yongala, the Thistlegorm, the President Coolidge and the Cedar Pride are from surveys or the slope they lie on.
+* The bearing of most hulls is a guess. Those of the Yongala, the Thistlegorm, the President Coolidge, the Cedar Pride, the Arizona and the Karlsruhe are from surveys or the slope they lie on. The Batavia's is from where her anchors and guns lie. The Carnatic lies along her reef and the Liberty along her beach, but which end the bow is at is a guess.
 * When each wooden hull fell in is a guess, and so is all that shows of the Uluburun ship and the Antikythera wreck before they were dug.
 * The Thistlegorm's two locomotives lie nearer to her than they do in the Red Sea.
-* The Mary Rose's masts, which stood out of the water after she sank, are cut short.
+* The masts of the Mary Rose and the upper works of the Batavia, which stood out of the water after they sank, are cut short. So is the ring of the Arizona's third turret, which still does.
+* The Arizona is drawn as the salvors left her in 1943. The memorial that has stood over her since 1962 is left out. How deep she sits in the mud, and how her blown-up fore part looks in detail, are guesses.
+* The Atocha's exact place isn't in the sources used, only its distance west of Key West. When her hull and the Batavia's fell in is a guess, as is what lies there now that both have been dug.
+* The Liberty lay on the beach from 1942 to 1963. She appears only once she is in the sea, on a bed that is level across her: the real one goes on falling away.
+* When the Karlsruhe's engine room was blown open for scrap is known only to be before 1975. The Fujikawa Maru's cargo is a selection, and where each piece of it lies is a guess.
+* The Spiegel Grove lay on her side from 2002 to 2005. She stands upright from the start.
 * The ruins of Thonis-Heracleion and Canopus lie mostly under sand and clay, but are drawn laid bare. The walls, the platform, the church and the shrines have their measured sizes. Where each lies beside the others is a guess, and what divers have raised, such as the three colossi, is still there.
 * The ship crushed by temple blocks lies beside the temple of Amun-Gereb, and stands for the more than 70 at Thonis.
 * The underwater sculptures share the wrecks' table. Which way each faces is a guess.
