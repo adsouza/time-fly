@@ -9,23 +9,26 @@
 //! and its model is told the drawn ground's height at the two ends of its footprint
 //! (`approach_end_m`), so its approaches run down to the streets.
 
+pub use timefly_landmarks_kit::{
+    EMBED_M, GroundGrid, Mouth, RIVER_FOOTING_M, Seat, aircraft, beckon, doors, geometry,
+    paintings, parts, sculpt,
+};
+pub(crate) use timefly_landmarks_kit::{carved, interiors, mine, ornament, presidents};
+
 pub mod abbey;
 mod abu_simbel;
-pub mod aircraft;
 pub mod ancient_monuments;
 pub mod arches;
 pub mod baroque;
 pub mod bascules;
 pub mod basilica;
 mod basilica_interior;
-pub mod beckon;
 pub mod blocks;
 mod blue_mosque;
 pub mod bridges;
 pub mod buddha;
 pub mod cantilevers;
 mod carthage;
-mod carved;
 pub mod carvings;
 pub mod castles;
 pub mod causeways;
@@ -38,7 +41,6 @@ pub mod dams;
 mod djenne;
 mod dome_of_the_rock;
 pub mod domes;
-pub mod doors;
 pub mod doric;
 mod earthworks;
 pub mod enclosures;
@@ -47,11 +49,6 @@ mod european_castles;
 mod fit;
 pub mod gaudi;
 mod gaudi_interior;
-/// How far (m) under the water's level what stands in a river or a strait is founded: past the
-/// deepest bed the nymph can swim to, so that nothing ends in open water over it.
-pub const RIVER_FOOTING_M: f32 = 60.0;
-
-pub use timefly_geom as geometry;
 pub mod gorges;
 pub mod guggenheim;
 pub mod guggenheim_pictures;
@@ -60,7 +57,6 @@ pub mod hagia_sophia;
 mod historic_sanctuaries;
 pub mod imperial;
 pub mod inca;
-mod interiors;
 pub mod khmer;
 pub mod kofun;
 mod lalibela;
@@ -73,7 +69,6 @@ pub mod london_eye;
 mod lujiazui;
 pub mod mesoamerica;
 mod milecastle;
-mod mine;
 pub mod moai;
 pub mod models;
 mod modern_sites;
@@ -85,19 +80,14 @@ mod mughal_tomb;
 mod notre_dame;
 pub mod nubian;
 mod old_pits;
-mod ornament;
 pub mod pagan;
-pub mod paintings;
 pub mod park;
-pub mod parts;
 mod prayer_hall;
 pub mod precincts;
-mod presidents;
 mod pudong_waterfront;
 mod ramesses;
 pub mod redeemer;
 pub mod river_temples;
-pub mod sculpt;
 pub mod semuc;
 pub mod shells;
 pub mod sinhala;
@@ -121,7 +111,6 @@ mod world;
 
 // Shared by the motorway mesh and the railway beneath it.
 pub use timefly_core::deep_time::CalendarYear;
-use timefly_core::landmarks::oresund_road;
 
 use bevy_math::{DQuat, DVec3};
 use timefly_core::flight::obstacles::Obstacle;
@@ -133,7 +122,12 @@ use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::{LodSettings, blended_surface_m, drawn_ground_m};
 
 use models::{Lod, Model};
-pub use surveyed_ground::{EMBED_M, seat_m};
+pub use surveyed_ground::seat_m;
+
+#[cfg(test)]
+mod beckon_tests;
+#[cfg(test)]
+mod doors_tests;
 
 #[cfg(test)]
 mod camera_tests;
@@ -235,16 +229,6 @@ pub fn rooms(p: &Placed, base_m: f64, rooms: &[Room]) -> Vec<Room> {
     rooms.iter().map(|r| r.placed(turn, by)).collect()
 }
 
-/// Where a mine's tunnel comes out of the hill: the ground is left out within `half_width_m` of
-/// the line between `ends`, up to `height_m` over it.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Mouth {
-    /// Its floor at the mouth, and where the hill has closed over it (m).
-    pub ends: [DVec3; 2],
-    pub half_width_m: f32,
-    pub height_m: f32,
-}
-
 /// Whether the site `id` is a mine the fly may enter.
 pub fn is_mine(id: &str) -> bool {
     world::mouth(id).is_some()
@@ -309,45 +293,6 @@ pub fn solid_model_of(p: &Placed, seat: &Seat) -> Option<Model> {
         fit::fit_colliders(&mut m);
     }
     Some(m)
-}
-
-/// What the shell tells a landmark's model of the drawn ground it stands on, beside the
-/// stage's own params: for a landmark on fixed ground, the street ends and, where the stage
-/// gives a `ground_step_m`, the ground over its whole footprint. Empty on a pad.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct Seat {
-    /// The drawn ground's height above the base at the footprint's two ends (m, [`seat`]).
-    pub approach_end_m: Option<[f32; 2]>,
-    /// The drawn ground over the footprint.
-    pub ground: Option<GroundGrid>,
-}
-
-/// The drawn ground over a fixed landmark's footprint, as heights above its base (less
-/// [`EMBED_M`]) on a lattice from the footprint's `(-x, -z)` corner (`origin_m`, model space),
-/// row by row along `z`. A field of monuments (Bagan's temples) seats each on its own ground.
-#[derive(Clone, Debug, PartialEq, serde::Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct GroundGrid {
-    pub origin_m: [f32; 2],
-    pub step_m: f32,
-    pub cols: usize,
-    pub rows: usize,
-    pub heights_m: Vec<f32>,
-}
-
-impl GroundGrid {
-    /// The drawn ground (m over the base) at `(x, z)`, bilinear, clamped to the grid.
-    pub fn at(&self, x: f32, z: f32) -> f32 {
-        if self.cols < 2 || self.rows < 2 || self.heights_m.len() < self.cols * self.rows {
-            return 0.0;
-        }
-        let fx = ((x - self.origin_m[0]) / self.step_m).clamp(0.0, (self.cols - 1) as f32 - 1e-4);
-        let fz = ((z - self.origin_m[1]) / self.step_m).clamp(0.0, (self.rows - 1) as f32 - 1e-4);
-        let (i, j) = (fx as usize, fz as usize);
-        let (u, v) = (fx - i as f32, fz - j as f32);
-        let h = |a: usize, b: usize| self.heights_m[(j + b) * self.cols + i + a];
-        (h(0, 0) * (1.0 - u) + h(1, 0) * u) * (1.0 - v) + (h(0, 1) * (1.0 - u) + h(1, 1) * u) * v
-    }
 }
 
 /// The finest lattice (m) a stage's `ground_step_m` may ask for.

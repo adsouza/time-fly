@@ -5890,6 +5890,164 @@ dependencies = [
  "serde_json",
  "timefly_core",
  "timefly_geom",
+ "timefly_landmarks_africa",
+ "timefly_landmarks_americas",
+ "timefly_landmarks_art",
+ "timefly_landmarks_civic",
+ "timefly_landmarks_east_asia",
+ "timefly_landmarks_engineering",
+ "timefly_landmarks_frangistan",
+ "timefly_landmarks_kit",
+ "timefly_landmarks_south_asia",
+ "timefly_landmarks_southeast_asia",
+ "timefly_landmarks_west_asia",
+]
+
+[[package]]
+name = "timefly_landmarks_africa"
+version = "0.1.0"
+dependencies = [
+ "bevy_asset",
+ "bevy_color",
+ "bevy_math",
+ "bevy_mesh",
+ "timefly_core",
+ "timefly_geom",
+ "timefly_landmarks_kit",
+]
+
+[[package]]
+name = "timefly_landmarks_americas"
+version = "0.1.0"
+dependencies = [
+ "bevy_asset",
+ "bevy_color",
+ "bevy_math",
+ "bevy_mesh",
+ "timefly_core",
+ "timefly_geom",
+ "timefly_landmarks_kit",
+]
+
+[[package]]
+name = "timefly_landmarks_art"
+version = "0.1.0"
+dependencies = [
+ "bevy_asset",
+ "bevy_color",
+ "bevy_math",
+ "bevy_mesh",
+ "timefly_core",
+ "timefly_geom",
+ "timefly_landmarks_kit",
+]
+
+[[package]]
+name = "timefly_landmarks_civic"
+version = "0.1.0"
+dependencies = [
+ "bevy_asset",
+ "bevy_color",
+ "bevy_math",
+ "bevy_mesh",
+ "timefly_core",
+ "timefly_geom",
+ "timefly_landmarks_kit",
+]
+
+[[package]]
+name = "timefly_landmarks_east_asia"
+version = "0.1.0"
+dependencies = [
+ "bevy_asset",
+ "bevy_color",
+ "bevy_math",
+ "bevy_mesh",
+ "serde",
+ "serde_json",
+ "timefly_core",
+ "timefly_geom",
+ "timefly_landmarks_kit",
+]
+
+[[package]]
+name = "timefly_landmarks_engineering"
+version = "0.1.0"
+dependencies = [
+ "bevy_asset",
+ "bevy_color",
+ "bevy_math",
+ "bevy_mesh",
+ "timefly_core",
+ "timefly_geom",
+ "timefly_landmarks_kit",
+]
+
+[[package]]
+name = "timefly_landmarks_frangistan"
+version = "0.1.0"
+dependencies = [
+ "bevy_asset",
+ "bevy_color",
+ "bevy_math",
+ "bevy_mesh",
+ "serde",
+ "serde_json",
+ "timefly_core",
+ "timefly_geom",
+ "timefly_landmarks_kit",
+]
+
+[[package]]
+name = "timefly_landmarks_kit"
+version = "0.1.0"
+dependencies = [
+ "bevy_asset",
+ "bevy_color",
+ "bevy_math",
+ "bevy_mesh",
+ "serde",
+ "timefly_core",
+ "timefly_geom",
+]
+
+[[package]]
+name = "timefly_landmarks_south_asia"
+version = "0.1.0"
+dependencies = [
+ "bevy_asset",
+ "bevy_color",
+ "bevy_math",
+ "bevy_mesh",
+ "timefly_core",
+ "timefly_geom",
+ "timefly_landmarks_kit",
+]
+
+[[package]]
+name = "timefly_landmarks_southeast_asia"
+version = "0.1.0"
+dependencies = [
+ "bevy_asset",
+ "bevy_color",
+ "bevy_math",
+ "bevy_mesh",
+ "timefly_core",
+ "timefly_geom",
+ "timefly_landmarks_kit",
+]
+
+[[package]]
+name = "timefly_landmarks_west_asia"
+version = "0.1.0"
+dependencies = [
+ "bevy_asset",
+ "bevy_color",
+ "bevy_math",
+ "bevy_mesh",
+ "timefly_core",
+ "timefly_geom",
+ "timefly_landmarks_kit",
 ]
 
 [[package]]

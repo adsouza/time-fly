@@ -1,0 +1,558 @@
+//! Helpers shared across `persia/later/*` subregions now split across crates.
+
+use super::anatolia::arch;
+use super::greek::order::spread;
+use super::*;
+
+pub use super::greek::{EARTH, RUBBLE, SCRUB, TIMBER, WORN as GREEK_WORN};
+
+/// The top of the paving over the pad.
+pub const LOW: f32 = 0.66;
+
+pub const BUFF: Colour = [196, 160, 114];
+
+pub const FIRED: Colour = [178, 138, 96];
+
+pub const WORN: Colour = [172, 146, 110];
+
+pub const TURQUOISE: Colour = [48, 156, 172];
+
+pub const COBALT: Colour = [38, 74, 144];
+
+pub const CREAM: Colour = [228, 216, 184];
+
+pub const NIGHT: Colour = [54, 44, 36];
+
+pub const FLAGS: Colour = [186, 170, 140];
+
+pub const CYPRESS: Colour = [52, 84, 48];
+
+/// How far to turn a part so that its front, `+z`, looks along `out`.
+pub fn facing(out: Vec2) -> f32 {
+    (-out.x).atan2(out.y)
+}
+
+/// An arch as a flat outline, its foot at the middle of the bottom.
+pub fn pointed(wide: f32, high: f32, n: usize) -> Vec<Vec2> {
+    arch(wide, high, true, n)
+}
+
+/// A tall arched porch with a room's depth behind it.
+#[derive(Clone, Copy)]
+pub struct Iwan {
+    /// Its front's middle, and the way it looks.
+    pub at: Vec2,
+    pub out: Vec2,
+    /// The arch's width and height, and the wall's.
+    pub wide: f32,
+    pub crown: f32,
+    pub top: f32,
+    /// The jambs' width together, and how deep it goes.
+    pub pier: f32,
+    pub deep: f32,
+    /// The frame round the arch, and the wall at the back.
+    pub frame: Colour,
+    pub back: Colour,
+}
+
+impl Site<'_> {
+    pub fn iwan(&mut self, c: Colour, i: Iwan) {
+        let near = self.near();
+        self.placed(i.at, facing(i.out), |s| {
+            let mid = Vec2::new(0., -0.5 * i.deep);
+            let whole = i.wide + i.pier;
+            if near {
+                s.bay(c, mid, 0., [i.wide, i.crown, i.top], [i.pier, i.deep], true);
+            } else {
+                s.block(c, [0., mid.y, whole, i.deep], 0., i.top);
+                s.panel(NIGHT, Vec2::ZERO, Vec2::Y, [i.wide, i.crown], 0.);
+                return;
+            }
+            s.block(
+                i.back,
+                [0., 0.4 - i.deep, i.wide + 0.4, 0.8],
+                0.,
+                i.top - 0.4,
+            );
+            // Tiles round the arch, a step out of the wall.
+            let edge = 0.13 * whole;
+            for side in [-1., 1.] {
+                let x = side * 0.5 * (whole - edge);
+                s.block(i.frame, [x, 0.06, edge, 0.24], LOW, i.top - 0.2);
+            }
+            let lintel = [0., 0.06, whole - 2. * edge, 0.24];
+            s.block(i.frame, lintel, i.top - 0.2 - edge, i.top - 0.2);
+        });
+    }
+
+    /// The flat shape of a pointed arch, laid on a wall that looks along `out`.
+    pub fn panel(&mut self, c: Colour, at: Vec2, out: Vec2, [wide, high]: [f32; 2], lo: f32) {
+        let line = pointed(wide, high, self.steps(4, 2, 1));
+        self.relief(c, point(at, lo), out, &line, 0.07);
+    }
+
+    /// `n` blind arches along a wall from `a` to `b`, `wide` of each bay and `high`.
+    pub fn blind(
+        &mut self,
+        c: Colour,
+        [a, b]: [Vec2; 2],
+        out: Vec2,
+        n: usize,
+        [lo, wide, high]: [f32; 3],
+    ) {
+        for i in 0..n {
+            let p = a.lerp(b, (i as f32 + 0.5) / n as f32);
+            self.panel(c, p, out, [wide, high], lo);
+        }
+    }
+
+    /// A pointed dome of radius `r` and `rise` from `lo`; `swell` is how much wider it gets above
+    /// its foot.
+    pub fn onion(&mut self, c: Colour, p: Vec2, lo: f32, [r, rise]: [f32; 2], swell: f32) {
+        let n = self.steps(8, 5, 3);
+        let line: Vec<_> = (0..=n)
+            .map(|i| {
+                let t = i as f32 / n as f32;
+                let wide = (1. - t.powf(2.1)).max(0.).powf(0.62) * (1. + swell * (PI * t).sin());
+                (if i == n { 0. } else { r * wide }, lo + rise * t)
+            })
+            .collect();
+        self.turn(c, p.into(), &line);
+    }
+
+    /// A slim round tower with two rings of tiles and a balcony near its top.
+    pub fn spire(&mut self, c: Colour, band: Colour, p: Vec2, [lo, h, r]: [f32; 3]) {
+        let n = self.steps(12, 8, 5);
+        self.post(c, p, &[(r, lo), (0.66 * r, lo + 0.84 * h)], n);
+        let deck = lo + 0.84 * h;
+        self.post(band, p, &[(0.7 * r, deck), (1.25 * r, deck + 0.05 * h)], n);
+        self.post(
+            c,
+            p,
+            &[
+                (0.5 * r, deck + 0.05 * h),
+                (0.46 * r, deck + 0.13 * h),
+                (0., lo + h),
+            ],
+            n,
+        );
+        if self.near() {
+            for t in [0.34, 0.6] {
+                let wide = r * (1. - 0.4 * t) + 0.06;
+                let y = lo + t * h;
+                self.post(band, p, &[(wide, y), (wide, y + 0.05 * h)], n);
+            }
+        }
+    }
+
+    /// Rows of little domes over a flat roof `[x, z, l, w]`, about `gap` apart, but for `skip`.
+    pub fn cupolas(
+        &mut self,
+        c: Colour,
+        [x, z, l, w]: [f32; 4],
+        y: f32,
+        gap: f32,
+        skip: impl Fn(Vec2) -> bool,
+    ) {
+        let gap = gap * self.steps(2, 3, 100) as f32 * 0.5;
+        if !self.near() {
+            return;
+        }
+        let n = [l, w].map(|v| (v / gap).floor() as usize);
+        for i in 0..n[0] {
+            for k in 0..n[1] {
+                let p = Vec2::new(
+                    x + l * ((i as f32 + 0.5) / n[0] as f32 - 0.5),
+                    z + w * ((k as f32 + 0.5) / n[1] as f32 - 0.5),
+                );
+                if !skip(p) {
+                    let r = 0.4 * gap * (0.92 + 0.12 * spread(i * 31 + k * 7));
+                    let line = [(r, y), (0.72 * r, y + 0.42 * r), (0., y + 0.66 * r)];
+                    self.post(c, p, &line, self.steps(8, 6, 4));
+                }
+            }
+        }
+    }
+
+    pub fn cypress(&mut self, p: Vec2, lo: f32, h: f32) {
+        let n = self.steps(7, 5, 4);
+        let line = [
+            (0.05 * h, lo),
+            (0.12 * h, lo + 0.25 * h),
+            (0.09 * h, lo + 0.62 * h),
+            (0., lo + h),
+        ];
+        self.post(CYPRESS, p, &line, n);
+    }
+}
+
+// Shared Islamic portal/minaret helpers lifted from medieval.rs and mosques.rs.
+const LAPIS: Colour = [33, 66, 122];
+const GOLD: Colour = [229, 178, 65];
+const BLUE: Colour = [43, 137, 166];
+
+/// A pishtak: an arched portal screen `w` wide, `d` deep and `h` high whose arch opens towards
+/// `front` (+1 or −1 along z). `arch` is false once the arch has fallen.
+pub fn pishtak(s: &mut Site, [x, z]: [f32; 2], [w, d, h]: [f32; 3], front: f32, arch: bool) {
+    let pier = w * 0.24;
+    let gap = w - 2. * pier;
+    for side in [-1., 1.] {
+        s.block(BUFF, [x + side * (w - pier) * 0.5, z, pier, d], 0., h);
+        s.block(
+            LAPIS,
+            [
+                x + side * (gap * 0.5 + 0.4),
+                z + front * (d * 0.5 + 0.05),
+                0.8,
+                0.1,
+            ],
+            1.,
+            h * 0.95,
+        );
+    }
+    s.block(
+        BUFF,
+        [x, z - front * d * 0.3, gap, d * 0.4],
+        0.,
+        h * if arch { 1. } else { 0.55 },
+    );
+    if arch {
+        s.block(BUFF, [x, z + front * d * 0.2, gap, d * 0.6], h * 0.74, h);
+        s.block(
+            TURQUOISE,
+            [x, z + front * (d * 0.5 + 0.05), w, 0.1],
+            h * 0.92,
+            h,
+        );
+    }
+}
+
+pub mod mosques_kit {
+    use super::*;
+    pub fn minaret(s: &mut Site, c: Colour, [x, z]: [f32; 2], h: f32, r: f32) {
+        s.roundel(
+            c,
+            [x, z],
+            &[(r, 0.), (r * 0.65, h * 0.7), (r * 0.48, h * 0.86)],
+        );
+        for k in [0.51, 0.68, 0.83] {
+            s.roundel(
+                PALE,
+                [x, z],
+                &[(r * 0.58, h * k - r * 0.48), (r, h * k), (r, h * k + 0.55)],
+            );
+        }
+        s.roundel(GOLD, [x, z], &[(r * 0.62, h * 0.86), (0., h)]);
+    }
+    pub fn iwan(s: &mut Site, x: f32, z: f32, y: f32) {
+        s.block(BLUE, [x, z, 24., 8.], 0., y);
+        s.block(PALE, [x, z + 4., 21., 0.8], 1., y - 1.);
+        s.block(DARK, [x, z + 4.4, 16., 0.6], 1., y * 0.61);
+        s.taper(DARK, [x, z + 4.4, 16., 0.6], y * 0.61, y * 0.92, [0.4, 0.6]);
+    }
+}
+
+pub mod arabia {
+    use super::super::greek::order::spread;
+    use super::super::*;
+
+    /// The dust of the towns, the mud of their walls, and the white of gypsum and lime.
+    pub const DUST: Colour = [188, 164, 126];
+
+    pub const GYPSUM: Colour = [232, 226, 212];
+
+    /// A flat patch, `[wide, high]`, on a wall at `at`, the middle of its foot, that looks along `out`.
+    pub fn pane(s: &mut Site, c: Colour, at: Vec3, out: Vec2, [wide, high]: [f32; 2]) {
+        let across = point(out.perp() * 0.5 * wide, 0.);
+        let up = Vec3::Y * high;
+        let a = at + point(out * 0.06, 0.);
+        let part = s.m.part(c);
+        face(
+            part,
+            &[a - across, a + across, a + across + up, a - across + up],
+            point(out, 0.),
+        );
+    }
+
+    /// Lumps of an old mud wall from `a` to `b`, `t` thick and between `low` and `high`.
+    pub fn worn_wall(
+        s: &mut Site,
+        c: Colour,
+        [a, b]: [Vec2; 2],
+        t: f32,
+        [low, high]: [f32; 2],
+        seed: usize,
+    ) {
+        let way = b - a;
+        let long = way.length();
+        let n = ((long / 5.) as usize).clamp(1, s.steps(9, 4, 2));
+        s.placed(0.5 * (a + b), way.y.atan2(way.x), |s| {
+            for i in 0..n {
+                let u = long * ((i as f32 + 0.5) / n as f32 - 0.5);
+                let h = low + (high - low) * spread(seed * 13 + i * 7);
+                let l = long / n as f32 + 0.05;
+                s.taper(c, [u, 0., l, t], 0., h, [0.94 * l, 0.7 * t]);
+            }
+        });
+    }
+
+    /// A roofed ring over `whole` with an open `court`, both `[x, z, l, w]`.
+    pub fn ring(s: &mut Site, c: Colour, whole: [f32; 4], court: [f32; 4], [lo, hi]: [f32; 2]) {
+        let edge = |[x, z, l, w]: [f32; 4]| [x - 0.5 * l, x + 0.5 * l, z - 0.5 * w, z + 0.5 * w];
+        let [x0, x1, z0, z1] = edge(whole);
+        let [a0, a1, b0, b1] = edge(court);
+        for [x0, x1, z0, z1] in [
+            [x0, x1, z0, b0],
+            [x0, x1, b1, z1],
+            [x0, a0, b0, b1],
+            [a1, x1, b0, b1],
+        ] {
+            let at = [0.5 * (x0 + x1), 0.5 * (z0 + z1), x1 - x0, z1 - z0];
+            s.block(c, at, lo, hi);
+        }
+    }
+}
+
+pub mod caucasus {
+    use super::super::*;
+
+    /// Ground heights over a model's `half` measured from its base, on a lattice, read bilinearly. The
+    /// rows run along `z`.
+    pub struct Lie {
+        pub half: [f32; 2],
+        pub cell: f32,
+        pub decimetres: &'static [i16],
+    }
+
+    impl Lie {
+        pub fn at(&self, p: Vec2) -> f32 {
+            let n = self.half.map(|h| (2. * h / self.cell).round() as usize + 1);
+            let u = ((p.x + self.half[0]) / self.cell).clamp(0., n[0] as f32 - 1.001);
+            let v = ((p.y + self.half[1]) / self.cell).clamp(0., n[1] as f32 - 1.001);
+            let (i, k) = (u as usize, v as usize);
+            let get = |i: usize, k: usize| 0.1 * f32::from(self.decimetres[k * n[0] + i]);
+            let (f, g) = (u.fract(), v.fract());
+            let row = |k: usize| get(i, k) * (1. - f) + get(i + 1, k) * f;
+            row(k) * (1. - g) + row(k + 1) * g
+        }
+    }
+}
+
+pub mod coast {
+    use super::super::greek::order::spread;
+    use super::super::*;
+
+    const BARK: Colour = [146, 130, 120];
+
+    /// A baobab `h` high whose trunk is `r` thick at the foot, with a crown of leaves or bare.
+    pub fn baobab(s: &mut Site, foot: Vec3, h: f32, r: f32, leaves: bool) {
+        let (p, y) = (foot.xz(), foot.y);
+        let line = [
+            (1.25 * r, y),
+            (r, y + 0.14 * h),
+            (0.86 * r, y + 0.42 * h),
+            (0.34 * r, y + 0.55 * h),
+        ];
+        s.post(BARK, p, &line, s.steps(14, 9, 6));
+        let n = s.steps(9, 7, 5);
+        for i in 0..n {
+            let way = Vec2::from_angle(2.4 * i as f32 + h);
+            let from = point(p + way * 0.45 * r, y + (0.36 + 0.015 * i as f32) * h);
+            let out = (0.24 + 0.16 * spread(i * 5)) * h;
+            let up = if i == 0 {
+                0.88
+            } else {
+                0.68 + 0.2 * spread(i * 3)
+            };
+            let tip = point(p + way * out, y + up * h);
+            s.rod(BARK, from, tip, 0.22 * r);
+            if s.full() {
+                for turn in [-0.5, 0.5] {
+                    let end = tip + point(Vec2::from_angle(turn).rotate(way) * 0.12 * h, 0.05 * h);
+                    s.rod(BARK, tip, end, 0.09 * r);
+                }
+            }
+            if leaves {
+                let w = 0.15 * h;
+                let puff = [
+                    (0.3 * w, tip.y - 0.4 * w),
+                    (w, tip.y + 0.1 * w),
+                    (0.6 * w, tip.y + 0.7 * w),
+                    (0., tip.y + w),
+                ];
+                s.post([98, 118, 66], tip.xz(), &puff, s.steps(8, 6, 4));
+            }
+        }
+    }
+
+    /// A palm `h` high.
+    pub fn palm(s: &mut Site, p: Vec2, h: f32) {
+        let top = point(p + Vec2::new(0.06 * h, 0.03 * h), h);
+        s.rod(BARK, point(p, 0.), top, 0.18);
+        let n = s.steps(10, 7, 5);
+        for i in 0..n {
+            let way = radial(i, n);
+            let mid = top + point(way * 1.7, 0.7);
+            let side = point(way.perp() * 0.45, 0.);
+            let end = top + point(way * 3.4, -0.9);
+            let part = s.m.part([88, 116, 58]);
+            for up in [Vec3::Y, Vec3::NEG_Y] {
+                face(
+                    part,
+                    &[top - side * 0.3, top + side * 0.3, mid + side, mid - side],
+                    up,
+                );
+                face(part, &[mid - side, mid + side, end], up);
+            }
+        }
+    }
+}
+
+pub mod gulf {
+    use super::super::*;
+
+    /// Calls `f` with each side of the outline and its way out.
+    pub fn each_side(line: &[Vec2], mut f: impl FnMut(Vec2, Vec2, Vec2)) {
+        let turn: f32 = (0..line.len())
+            .map(|i| line[i].perp_dot(line[(i + 1) % line.len()]))
+            .sum();
+        for i in 0..line.len() {
+            let (a, b) = (line[i], line[(i + 1) % line.len()]);
+            f(a, b, -(b - a).normalize_or_zero().perp() * turn.signum());
+        }
+    }
+
+    /// A wall from `a` to `b` between two heights, `t` thick at the foot and thinner above, with
+    /// `teeth` along its top.
+    pub fn rampart(
+        s: &mut Site,
+        c: Colour,
+        [a, b]: [Vec2; 2],
+        [lo, hi]: [f32; 2],
+        t: f32,
+        teeth: f32,
+    ) {
+        let way = b - a;
+        s.placed(0.5 * (a + b), way.y.atan2(way.x), |s| {
+            let l = way.length() + 0.5 * t;
+            s.taper(c, [0., 0., l, t], lo, hi, [l, 0.62 * t]);
+            if teeth > 0. && s.near() {
+                let n = (l / (2.2 * teeth)) as usize;
+                for i in 0..n {
+                    let x = l * ((i as f32 + 0.5) / n as f32 - 0.5);
+                    s.taper(c, [x, 0., teeth, 0.4], hi, hi + teeth, [0.5 * teeth, 0.36]);
+                }
+            }
+        });
+    }
+}
+
+pub mod maghreb {
+    use super::super::*;
+
+    /// The four ways out of a square, for things that stand on every side of it.
+    pub const WAYS: [Vec2; 4] = [Vec2::X, Vec2::Y, Vec2::NEG_X, Vec2::NEG_Y];
+
+    /// The skin of a hill whose height over the pad is `f`, in squares `cell` wide over `half` each way,
+    /// darker where it is steep, and solid underneath.
+    pub fn hillside(
+        s: &mut Site,
+        [flat, steep]: [Colour; 2],
+        half: Vec2,
+        cell: f32,
+        f: &dyn Fn(Vec2) -> f32,
+    ) {
+        let cell = cell * s.steps(4, 6, 10) as f32 * 0.25;
+        let n = (2. * half / cell).ceil();
+        let step = 2. * half / n;
+        let at = |i: usize, k: usize| {
+            let p = Vec2::new(i as f32, k as f32) * step - half;
+            point(p, f(p))
+        };
+        for i in 0..n.x as usize {
+            for k in 0..n.y as usize {
+                let quad = [at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)];
+                if quad.iter().all(|p| p.y <= 0.01) {
+                    continue;
+                }
+                let up = (quad[1] - quad[0])
+                    .cross(quad[3] - quad[0])
+                    .normalize_or_zero();
+                let c = if up.y.abs() < 0.78 { steep } else { flat };
+                face(s.m.part(c), &quad[..3], Vec3::Y);
+                face(s.m.part(c), &[quad[0], quad[2], quad[3]], Vec3::Y);
+            }
+        }
+        s.heap(half, 6., f);
+    }
+}
+
+pub mod rumelia {
+    use super::super::*;
+
+    /// A roof with four slopes over `[x, z, l, w]`, standing out half a metre from the walls.
+    pub fn hip(s: &mut Site, c: Colour, [x, z, l, w]: [f32; 4], eaves: f32, rise: f32) {
+        let (l, w) = (l + 1., w + 1.);
+        let cap = [(l - w).max(0.1), (w - l).max(0.1)];
+        s.block(c, [x, z, l, w], eaves, eaves + 0.14);
+        s.taper(c, [x, z, l, w], eaves + 0.14, eaves + rise, cap);
+    }
+
+    /// A roof with two slopes whose ridge runs along `x`.
+    pub fn saddle(s: &mut Site, c: Colour, [x, z, l, w]: [f32; 4], eaves: f32, rise: f32) {
+        s.taper(
+            c,
+            [x, z, l + 0.5, w + 0.7],
+            eaves,
+            eaves + rise,
+            [l + 0.5, 0.1],
+        );
+    }
+}
+
+pub mod savanna {
+    use super::super::castles::segment;
+    use super::super::*;
+
+    /// A mud wall from `a` to `b`, `t` thick, thinner at the top when seen from near.
+    pub fn mudwall(s: &mut Site, c: Colour, [a, b]: [Vec2; 2], t: f32, [lo, hi]: [f32; 2]) {
+        if a.distance(b) < 0.05 {
+            return;
+        }
+        if s.near() && hi - lo > 1.25 {
+            let mid = lo + 0.55 * (hi - lo);
+            segment(&mut s.m, c, a, b, lo, mid, t);
+            segment(&mut s.m, c, a, b, mid, hi, 0.72 * t);
+        } else {
+            segment(&mut s.m, c, a, b, lo, hi, 0.9 * t);
+        }
+    }
+
+    /// Round walls under a pointed roof of straw: the wall's radius and height, and the roof's.
+    pub fn hut(s: &mut Site, [wall, roof]: [Colour; 2], p: Vec2, lo: f32, [r, h, peak]: [f32; 3]) {
+        let n = s.steps(14, 9, 6);
+        s.post(wall, p, &[(r, lo), (0.94 * r, lo + h)], n);
+        let eaves = lo + h - 0.2;
+        s.post(
+            roof,
+            p,
+            &[
+                (1.32 * r, eaves),
+                (0.62 * r, eaves + 0.58 * peak),
+                (0., eaves + peak),
+            ],
+            n,
+        );
+    }
+
+    /// A steep roof of straw over a hall `[x, z, l, w]`, hipped, or a low one of tin.
+    pub fn thatch(s: &mut Site, c: Colour, [x, z, l, w]: [f32; 4], eaves: f32, rise: f32) {
+        s.block(c, [x, z, l, w], eaves - 0.35, eaves);
+        let ridge = if l > w {
+            [l - 0.72 * w, 0.25]
+        } else {
+            [0.25, w - 0.72 * l]
+        };
+        s.taper(c, [x, z, l, w], eaves, eaves + rise, ridge);
+    }
+}

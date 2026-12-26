@@ -1,0 +1,17 @@
+[package]
+name = "timefly_landmarks_engineering"
+version = "0.1.0"
+edition = "2024"
+
+# World-site landmark builders (engineering). Pure: no ECS.
+[dependencies]
+timefly_landmarks_kit = { path = "../timefly_landmarks_kit" }
+timefly_core = { path = "../timefly_core" }
+timefly_geom = { path = "../timefly_geom" }
+bevy_math = "0.20"
+bevy_mesh = "0.20"
+bevy_asset = "0.20"
+bevy_color = "0.20"
+
+[dev-dependencies]
+timefly_core = { path = "../timefly_core", features = ["test-tables"] }

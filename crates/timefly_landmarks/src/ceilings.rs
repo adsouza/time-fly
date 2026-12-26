@@ -124,29 +124,7 @@ pub(super) fn pierced_ceiling(
 /// The first way up from `from`, 24° or more above level, that meets no face of `m` turned
 /// towards it, which would show the sky: faces turned away aren't drawn.
 #[cfg(test)]
-pub(super) fn open_sky(m: &Model, from: Vec3) -> Option<Vec3> {
-    const RAYS: usize = 700;
-    let tris: Vec<[Vec3; 3]> = m.triangles().collect();
-    let shut = |way: Vec3| {
-        tris.iter().any(|[a, b, c]| {
-            let (e, f) = (*b - *a, *c - *a);
-            let p = way.cross(f);
-            let det = e.dot(p);
-            let t = from - *a;
-            let q = t.cross(e);
-            let (u, v) = (t.dot(p), way.dot(q));
-            det > 1e-9 && u >= 0.0 && v >= 0.0 && u + v <= det && f.dot(q) > 0.0
-        })
-    };
-    // Evenly over the sky.
-    (0..RAYS)
-        .map(|k| {
-            let up = 0.4 + 0.6 * (k as f32 + 0.5) / RAYS as f32;
-            let level = Vec2::from_angle(k as f32 * 2.399_96) * (1.0 - up * up).sqrt();
-            Vec3::new(level.x, up, level.y)
-        })
-        .find(|&way| !shut(way))
-}
+pub(super) use crate::interiors::probe::open_sky;
 
 #[cfg(test)]
 mod tests {

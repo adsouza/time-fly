@@ -7,6 +7,17 @@ edition = "2024"
 # colliders. No ECS: the shell's `landmarks` module spawns them. Bevy's math, mesh and colour
 # crates only (already in the tree under `bevy`).
 [dependencies]
+timefly_landmarks_kit = { path = "../timefly_landmarks_kit" }
+timefly_landmarks_frangistan = { path = "../timefly_landmarks_frangistan" }
+timefly_landmarks_west_asia = { path = "../timefly_landmarks_west_asia" }
+timefly_landmarks_africa = { path = "../timefly_landmarks_africa" }
+timefly_landmarks_south_asia = { path = "../timefly_landmarks_south_asia" }
+timefly_landmarks_east_asia = { path = "../timefly_landmarks_east_asia" }
+timefly_landmarks_southeast_asia = { path = "../timefly_landmarks_southeast_asia" }
+timefly_landmarks_americas = { path = "../timefly_landmarks_americas" }
+timefly_landmarks_art = { path = "../timefly_landmarks_art" }
+timefly_landmarks_engineering = { path = "../timefly_landmarks_engineering" }
+timefly_landmarks_civic = { path = "../timefly_landmarks_civic" }
 timefly_core = { path = "../timefly_core" }
 timefly_geom = { path = "../timefly_geom" }
 bevy_math = "0.20"

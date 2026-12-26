@@ -1,6 +1,7 @@
 use super::*;
 use crate::Seat;
 use crate::models;
+use crate::prelude::*;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::landmarks::{standing_at, table::shipped};
 
