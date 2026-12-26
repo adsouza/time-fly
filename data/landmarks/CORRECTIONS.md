@@ -129,6 +129,12 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The photograph of the Last Judgment was taken over the altar, so the altar's crucifix and candles show at its foot.
 * The ceiling's photograph stops short of the end walls, so the painting is drawn out over the vault's last metre there.
 
+### Solomon R. Guggenheim Museum (rank 144)
+
+* The paintings on the ramp are parodies made for the game, with its dragonfly in each. The museum never held such a show.
+* They hang at every date from the museum's opening in 1959.
+* The inner face of the ribbon windows is narrower than the real one, to leave wall for the pictures.
+
 ### University of Waterloo (rank 1179)
 
 * Years from the university's own pages: Engineering 1 (now Douglas Wright) 1958, Engineering 2 and 3 1961–1962, Modern Languages 1962, the science buildings and the library 1965 (its last three floors 1970), the Campus Centre, Mathematics & Computer and South Campus Hall 1968, Needles and Matthews Halls 1972, Davis Centre 1988, Engineering 5 2010, Mathematics 3, Engineering 6 and Environment 3 2011, Quantum-Nano Centre 2012, Science Teaching Complex 2015, the health sciences expansion 2016, Engineering 7 2018, the vehicle laboratory 2019, and the join between the Student Life Centre and the gymnasium 2021.

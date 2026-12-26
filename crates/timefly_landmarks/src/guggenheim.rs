@@ -30,6 +30,7 @@ fn rotunda(m: &mut Model, lod: Lod, n: usize) {
     let hollow = lod != Lod::Far;
     if hollow {
         super::guggenheim_rotunda::build(m, ROTUNDA, SHADE, n);
+        super::guggenheim_pictures::hang(m, ROTUNDA, lod);
     } else {
         round(m, SHADE, ROTUNDA, &super::guggenheim_rotunda::WALL, n);
     }
@@ -185,14 +186,15 @@ pub(super) fn manhattan(lod: Lod, annex: f32, lobby: bool) -> Model {
     }
     slab(&mut m, IVORY, &bridge, 3.8, 5.55);
     if lobby {
-        block(
-            &mut m,
-            GLASS,
-            Vec2::new(5., -6.),
-            0.,
-            3.8,
-            Vec2::new(14., 14.),
-        );
+        let (centre, half) = (Vec2::new(5., -6.), Vec2::splat(7.));
+        if hollow {
+            let r = super::guggenheim_rotunda::outer(3.8) + 0.05;
+            let outline =
+                super::guggenheim_rotunda::outside_circle(centre - half, centre + half, ROTUNDA, r);
+            slab(&mut m, GLASS, &outline, 0., 3.8);
+        } else {
+            block(&mut m, GLASS, centre, 0., 3.8, half * 2.);
+        }
         if lod == Lod::Full {
             for i in 0..10 {
                 block(
@@ -268,10 +270,17 @@ pub(super) fn manhattan(lod: Lod, annex: f32, lobby: bool) -> Model {
             13.5,
             Vec2::new(23., 6.),
         );
-        if lod != Lod::Far {
+        if hollow {
+            let half = size * 0.5 + 0.06;
+            let band = super::guggenheim_rotunda::outside_circle(
+                centre - half,
+                centre + half,
+                ROTUNDA,
+                clear - 0.06,
+            );
             for y in [7., 12., 23., 31., 35., 38.5] {
                 if y < annex {
-                    block(&mut m, SHADE, centre, y, y + 0.8, size + Vec2::splat(0.12));
+                    slab(&mut m, SHADE, &band, y, y + 0.8);
                 }
             }
         }

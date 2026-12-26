@@ -1,15 +1,18 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 use timefly_core::landmarks::table::shipped;
+use timefly_landmarks::guggenheim_pictures::{SHOW, TITLE_FROM};
 use timefly_landmarks::models::{self, Lod};
 use timefly_landmarks::paintings::PICTURES;
 
 use super::*;
 
-/// The most (bytes) all the pictures may weigh: what a visit to the chapel downloads.
+/// The most (bytes) one building's pictures may weigh: what a visit downloads.
 const BUDGET: usize = 6_000_000;
+/// The most (texels, with their mips) they may take on the graphics card.
+const TEXELS: usize = 28_000_000;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -80,10 +83,10 @@ fn every_picture_is_hung_shipped_credited_and_in_the_ledger() {
 
 #[test]
 fn the_pictures_decode_with_their_mips_within_the_budget() {
-    let mut weight = 0;
+    let shapes = BTreeMap::from(SHOW);
+    let mut buildings: BTreeMap<&str, [usize; 2]> = BTreeMap::new();
     for name in PICTURES {
         let jpeg = std::fs::read(root().join("assets").join(path(name))).unwrap();
-        weight += jpeg.len();
         let image = decode(&jpeg).unwrap();
         let (w, h) = (image.width(), image.height());
         assert!(w.max(h) <= 4096, "{name}: {w} by {h}");
@@ -96,8 +99,61 @@ fn the_pictures_decode_with_their_mips_within_the_budget() {
             .map(|k| (w >> k).max(1) * (h >> k).max(1))
             .sum();
         assert_eq!(image.data.map(|d| d.len()), Some(4 * texels as usize));
+        if let Some(shape) = shapes.get(name) {
+            let drawn = w as f32 / (h as f32 * TITLE_FROM);
+            assert!((drawn / shape - 1.0).abs() < 0.01, "{name}: {drawn}");
+        }
+        let building = name.split_once('-').expect("the show's name comes first").0;
+        let [weight, area] = buildings.entry(building).or_default();
+        *weight += jpeg.len();
+        *area += texels as usize;
     }
-    assert!(weight <= BUDGET, "{weight} bytes of pictures");
+    for (building, [weight, area]) in buildings {
+        assert!(weight <= BUDGET, "{building}: {weight} bytes of pictures");
+        assert!(area <= TEXELS, "{building}: {area} texels");
+    }
+}
+
+#[test]
+fn pictures_are_asked_for_while_the_lamps_burn_and_let_go_after() {
+    let mut app = App::new();
+    app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+        .init_asset::<Image>()
+        .init_asset::<Mesh>()
+        .init_asset::<LampMaterial>()
+        .init_resource::<Lights>()
+        .add_systems(Update, ask);
+    let world = app.world_mut();
+    let bare = world
+        .resource_mut::<Assets<LampMaterial>>()
+        .add(material(None, &[]));
+    let gallery = vec![(Handle::default(), PICTURES[0], bare.clone())];
+    let parent = world.spawn_empty().id();
+    spawn(&mut world.commands(), parent, 3, Some(&gallery));
+    world.flush();
+    let e = world
+        .query_filtered::<Entity, With<Canvas>>()
+        .single(world)
+        .unwrap();
+    let asked = |app: &mut App, level: f32| {
+        app.world_mut().resource_mut::<Lights>().0.insert(3, level);
+        app.update();
+        let materials = app.world().resource::<Assets<LampMaterial>>();
+        let textured = materials
+            .get(&bare)
+            .unwrap()
+            .base
+            .base_color_texture
+            .is_some();
+        assert_eq!(textured, app.world().get::<Hung>(e).is_some());
+        textured
+    };
+    assert!(!asked(&mut app, 0.0), "from afar");
+    assert!(asked(&mut app, 0.2), "as the lamps come on");
+    *app.world_mut().get_mut::<Visibility>(e).unwrap() = Visibility::Inherited;
+    assert!(!asked(&mut app, 0.0), "once they are out");
+    assert_eq!(app.world().get::<Visibility>(e), Some(&Visibility::Hidden));
+    assert!(asked(&mut app, 1.0), "on the way back");
 }
 
 #[test]
@@ -143,7 +199,7 @@ fn a_painting_shows_once_its_picture_is_there() {
 #[test]
 fn a_painting_takes_the_lamps_light_and_the_shade_floor_by_its_picture() {
     let picture = Handle::<Image>::default();
-    let m = material(picture.clone(), &[]);
+    let m = material(Some(picture.clone()), &[]);
     assert_eq!(m.base.base_color, Color::srgb_u8(TONE, TONE, TONE));
     assert_eq!(m.base.base_color_texture, Some(picture.clone()));
     assert_eq!(m.base.emissive_texture, Some(picture));

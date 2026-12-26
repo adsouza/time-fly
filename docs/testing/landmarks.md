@@ -172,7 +172,7 @@ For the P3 dam valleys, approach from below the wall and cross the crest. The re
 
 | Rank | Site and flight centre | Stops and flight |
 |---|---|---|
-| 144 | Manhattan, 40.78301, -73.95889 | Look east across Fifth Avenue from Central Park. Compare the block in 1929, the spiral and low annex in 1991 and the taller limestone annex at Present. Fly over the glazed dome and follow the ribbon windows down to the entrance canopy. |
+| 144 | Manhattan, 40.78301, -73.95889 | Look east across Fifth Avenue from Central Park. Compare the block in 1929, the spiral and low annex in 1991 and the taller limestone annex at Present. Fly over the glazed dome and follow the ribbon windows down to the entrance canopy. Then go in and follow the ramp from its foot: parodies of famous paintings hang on the wall in date order, each lit and with its title on a plate. |
 | 145 | Saadiyat Island, 24.54018, 54.39896 | Approach from the west at Present. Check that the point joins Saadiyat to the south with water on the other three sides. Skim the seawall, enter the broad western cone and climb above the galleries to see the golden cone among nine silver ones. Return to 1991 to check that the museum and its reclaimed point disappear. |
 
 ### Mines
