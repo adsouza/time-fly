@@ -1038,6 +1038,18 @@ slope, the portal, doors, rails, stairs, crystals and lamps.
 
 A hall at least 30 m high and wide is carved in cells of 2 m, which keeps the great ones cheap.
 
+**Six more kinds of mine (ranks 2070 to 2075)**: three to fly through, and three to see from above.
+
+* Naica (`world/naica.rs`), the Cerro Rico (`world/potosi.rs`) and Llechwedd (`world/llechwedd.rs`)
+  are mines of halls like those above. Hills fitted to the Copernicus heights give each its mountain.
+* Falun's Great Pit and Kimberley's Big Hole are an `open_pit` with `sheer`: no benches, one sweep
+  down to a flat floor. The ground takes the same profile (`crater_level`), and
+  [`old_pits.rs`](../../crates/timefly_landmarks/src/old_pits.rs) lays the rock over it and stands the
+  `works` round it: `windlasses`, `slide`, `headgears`, `idle` or `platform`. `water_m` is the lake's
+  depth under the rim. A sheer pit is round, so its first two sizes are the same.
+* Zollverein (`world/zollverein.rs`) and Falun's Creutz shaft (`world/falun.rs`) are groups of
+  buildings on their mapped plans.
+
 **The yogini temples (ranks 1194 to 1196)** at Hirapur, Ranipur-Jharial and Bhedaghat are ring walls
 round a court open to the sky, with a goddess in every niche or bay of the inner face. They share
 [`world/yogini/`](../../crates/timefly_landmarks/src/world/yogini/mod.rs):

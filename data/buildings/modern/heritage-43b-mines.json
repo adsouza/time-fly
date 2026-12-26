@@ -1,0 +1,69 @@
+[
+  {
+    "id": "naica",
+    "center": [
+      27.855,
+      -105.496
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "naica-mine"
+    ]
+  },
+  {
+    "id": "falun-mine",
+    "center": [
+      60.6015,
+      15.62
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "falun-great-pit",
+      "falun-creutz"
+    ]
+  },
+  {
+    "id": "kimberley-big-hole",
+    "center": [
+      -28.7395,
+      24.762
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "kimberley-big-hole"
+    ]
+  },
+  {
+    "id": "cerro-rico",
+    "center": [
+      -19.6,
+      -65.7505
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "cerro-rico-mine"
+    ]
+  },
+  {
+    "id": "zollverein",
+    "center": [
+      51.487,
+      7.045
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "zollverein-shaft-xii"
+    ]
+  },
+  {
+    "id": "llechwedd",
+    "center": [
+      53.0,
+      -3.938
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "llechwedd-slate-mine"
+    ]
+  }
+]

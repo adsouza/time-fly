@@ -15,7 +15,7 @@ use crate::landmarks::hills::HILLS_MAX_YEARS;
 use crate::landmarks::table::{RELIEF_REACH_M, Relief};
 use crate::landmarks::{GroundKind, Placed};
 use crate::region::grid::{Field, MAX_GRADED_STEP_M, RegionGrid, RegionSpec};
-use crate::region::ground_feature::GroundFeature;
+use crate::region::ground_feature::{GroundFeature, GroundShape};
 use bevy_math::DVec2;
 
 mod terraces;
@@ -116,25 +116,30 @@ fn excavation_records(spec: &RegionSpec) -> Vec<GroundFeature> {
             .map(|[a, b, _]| a.max(b) as f32)
             .fold(0.0_f32, f32::max);
         records.push(GroundFeature::knob(at, widest, rim));
-        if let Some([a, b, depth]) = current.and_then(|s| s.pit_m()) {
+        if let Some((stage, [a, b, depth])) = current.and_then(|s| Some((s, s.pit_m()?))) {
             // Seat the active pit's lip on a narrow, feathered shoulder where the coarse
             // tile misses the local ridge. Outside it the original hills remain.
             let radius = a.max(b) as f32;
-            records.push(GroundFeature {
+            let shoulder = |depth_m: f32| GroundFeature {
                 centre: at,
                 half_span_m: radius,
                 elevation_m: rim,
-                shape: crate::region::ground_feature::GroundShape::Cone {
-                    depth_m: 0.,
+                shape: GroundShape::Cone {
+                    depth_m,
                     slope: 0.,
                     extent_m: radius + (radius * 0.4).clamp(60., 390.),
                 },
-            });
+            };
+            if stage.sheer_pit() {
+                records.push(shoulder(depth as f32));
+                continue;
+            }
+            records.push(shoulder(0.));
             records.push(GroundFeature {
                 centre: at,
                 half_span_m: a as f32,
                 elevation_m: rim,
-                shape: crate::region::ground_feature::GroundShape::Pit {
+                shape: GroundShape::Pit {
                     yaw_rad: yaw as f32,
                     depth_m: depth as f32,
                     half_width_m: b as f32,
@@ -164,7 +169,7 @@ fn reflector_basin(c: DVec2, basin: [f32; 4], built: bool) -> GroundFeature {
         centre: [c.x as f32, c.y as f32],
         half_span_m: radius,
         elevation_m: rim,
-        shape: crate::region::ground_feature::GroundShape::Cone {
+        shape: GroundShape::Cone {
             depth_m: rim - floor,
             slope: 0.,
             extent_m: radius + 240.,

@@ -218,7 +218,11 @@ impl Placed {
                 let at = |i: usize| f64::from(rays[i % rays.len()]);
                 edge = at(i) + (at(i + 1) - at(i)) * t.fract();
             }
-            return uv.length_squared() <= edge * edge;
+            let within = uv.length_squared() <= edge * edge;
+            // What stands on the rim clears its own spots.
+            if within || self.cleared_spots().is_none() {
+                return within;
+            }
         }
         if let Some(spots) = self.cleared_spots() {
             return local.x.abs() <= self.half.x + margin
