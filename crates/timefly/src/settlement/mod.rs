@@ -158,6 +158,7 @@ fn add_settlement_systems(app: &mut App) {
         .init_resource::<SettlementSettings>()
         .init_resource::<SettlementTiles>()
         .init_resource::<crate::scene::DrawnSettlements>()
+        .init_resource::<crate::scene::BuildingConstruction>()
         .init_resource::<pools::CapState>()
         .init_resource::<crate::scene::obstacles::BoxObstacles>()
         .init_resource::<crate::scene::RegionAssetTurn>()

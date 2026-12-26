@@ -53,7 +53,9 @@ pub use timefly_settlement::tiles::*;
 
 pub(super) fn publish_drawn(
     mut tiles: ResMut<SettlementTiles>,
+    cap_state: Res<super::pools::CapState>,
     mut drawn: ResMut<crate::scene::DrawnSettlements>,
+    mut construction: ResMut<crate::scene::BuildingConstruction>,
 ) {
     let tiles = tiles.bypass_change_detection();
     if std::mem::take(&mut tiles.draw_dirty) {
@@ -63,6 +65,10 @@ pub(super) fn publish_drawn(
                 .shown()
                 .filter_map(|(&key, tile)| tile.drawing().then_some(key)),
         );
+    }
+    let active = tiles.constructing_buildings(cap_state.pending);
+    if construction.active != active {
+        construction.active = active;
     }
 }
 
@@ -79,15 +85,33 @@ pub struct SettlementSettings {
     pub block_crowds: bool,
 }
 
-impl Default for SettlementSettings {
-    fn default() -> Self {
-        let web = cfg!(target_arch = "wasm32");
+impl SettlementSettings {
+    /// Platform-appropriate settlement caps and placement mode. WebGL2 uses tighter full-tier
+    /// caps so nearby buildings stay within mobile/ANGLE draw-call and buffer budgets while
+    /// instanced block crowds carry the skyline.
+    pub fn for_platform(web: bool, webgl: bool, mobile: bool) -> Self {
+        let (full_cap, block_cap) = match (web, webgl, mobile) {
+            (_, true, true) => (200, 3_500),
+            (_, true, false) => (500, 6_000),
+            (true, false, _) => (3_000, 10_000),
+            (false, false, _) => (6_000, 20_000),
+        };
         SettlementSettings {
             budgeted: web.then(|| Duration::from_secs_f64(WEB_SETTLEMENT_BUDGET_MS / 1000.0)),
-            full_cap: if web { 3_000 } else { 6_000 },
-            block_cap: if web { 10_000 } else { 20_000 },
+            full_cap,
+            block_cap,
             block_crowds: true,
         }
+    }
+}
+
+impl Default for SettlementSettings {
+    fn default() -> Self {
+        SettlementSettings::for_platform(
+            cfg!(target_arch = "wasm32"),
+            cfg!(all(feature = "webgl", target_arch = "wasm32")),
+            crate::region::worker::on_mobile(),
+        )
     }
 }
 
@@ -167,6 +191,31 @@ pub struct SettlementTiles {
 }
 
 impl SettlementTiles {
+    /// Whether settlement tiles or throttled building spawns are actively constructing buildings
+    /// in the current region (empty regions with no buildings return `false`).
+    pub(super) fn constructing_buildings(&self, spawns_pending: bool) -> bool {
+        if self.grid.is_none() {
+            return false;
+        }
+        if spawns_pending {
+            return true;
+        }
+        if self
+            .ready
+            .iter()
+            .any(|(_, _, layout)| !layout.buildings.is_empty())
+        {
+            return true;
+        }
+        let inflight =
+            !self.placing.is_empty() || !self.remote.asked.is_empty() || !self.stepped.is_empty();
+        !self.settled
+            && inflight
+            && self
+                .shown
+                .values()
+                .any(|tile| !tile.layout.buildings.is_empty())
+    }
     /// Follows the region: drops the tiles when the snapshot changes or a new grid arrives
     /// (reading the new grid's land-use steps and the Great Wall's course into a fresh source),
     /// and waits (false) while the changed snapshot's grid is not yet the view's.

@@ -279,12 +279,18 @@ pub(crate) fn region_camera_parts(grid: &RegionGrid) -> impl Bundle {
     )
 }
 
+/// Whether the region sun casts shadow maps. Disabled on mobile WebGL2 to avoid the 2D depth
+/// shadow map, shadow render pass over dense cities, and mobile GLES shadow-shader overhead.
+pub fn region_shadows_enabled() -> bool {
+    !(cfg!(all(feature = "webgl", target_arch = "wasm32")) && crate::region::worker::on_mobile())
+}
+
 /// The region's directional light.
 pub(crate) fn region_sun() -> DirectionalLight {
     DirectionalLight {
         illuminance: REGION_SUN_LUX,
         color: REGION_SUN_COLOR,
-        shadow_maps_enabled: true,
+        shadow_maps_enabled: region_shadows_enabled(),
         ..default()
     }
 }
@@ -348,7 +354,7 @@ pub(super) fn sync_region_cloud_cover(
     }
     for (mut layers, mut light) in &mut suns {
         layers.set_if_neq(sun_layers.clone());
-        let shadows = !covered;
+        let shadows = !covered && region_shadows_enabled();
         if light.shadow_maps_enabled != shadows {
             light.shadow_maps_enabled = shadows;
         }

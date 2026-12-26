@@ -20,9 +20,13 @@ const FADE_MASK: u32 = 0x7fff;
 /// The most tiles drawn a frame, and how many times that where far more are due: a fast turn, or
 /// flight into a city that is still loading.
 pub(super) const BUDGET: usize = 6;
-const MOST_BUDGETS: usize = 4;
+pub(super) const MOST_BUDGETS: usize = 4;
 /// The tiles drawn a frame while nothing shows yet, behind the cloud.
 pub(super) const BARE_BUDGET: usize = 24;
+/// Leaner tile-bake budgets on WebGL2 so entry and flight do not stall on large FBO bursts.
+pub(super) const WEBGL_BUDGET: usize = 2;
+pub(super) const WEBGL_BARE_BUDGET: usize = 6;
+pub(super) const WEBGL_MOST_BUDGETS: usize = 2;
 /// The most jobs a frame ever has (`terrain.wesl`'s `Jobs`).
 pub(super) const MOST_JOBS: usize = BARE_BUDGET * MOST_BUDGETS;
 /// The samples a texel of a page drawn again to smooth the paint's hard edges (`terrain.wesl`'s
@@ -86,6 +90,10 @@ pub(super) struct Pace {
     pub flies: bool,
     /// The most tiles a frame, usually.
     pub budget: usize,
+    /// Maximum backlog multiplier on `budget` (`MOST_BUDGETS` normally; smaller on WebGL2).
+    pub max_budgets: usize,
+    /// Whether to run the 4× supersampled smoothing redraw pass (skipped on mobile WebGL2).
+    pub allow_fine: bool,
 }
 
 /// What each page holds.
@@ -132,8 +140,8 @@ impl Pages {
         let (due, wrong) = self.due(wanted, &pace);
         let missing = wanted.tiles.iter().filter(|t| !self.of.contains_key(*t));
         let missing: Vec<Tile> = missing.copied().collect();
-        let more = (missing.len() + wrong) / (3 * pace.budget);
-        let budget = pace.budget * (1 + more).min(MOST_BUDGETS);
+        let more = (missing.len() + wrong) / (3 * pace.budget.max(1));
+        let budget = pace.budget * (1 + more).min(pace.max_budgets.max(1));
         // Ground missing and ground out of date in view share it.
         let new = budget - wrong.min(budget / 2);
         let mut jobs = Vec::new();
@@ -149,13 +157,20 @@ impl Pages {
                 break;
             }
             // Changed ground is wanted soon; ground at another height keeps its smooth edges.
-            let samples = self.pages[i].map_or(1, |p| if p.stale { 1 } else { p.samples });
+            let samples = self.pages[i].map_or(1, |p| {
+                if p.stale || !pace.allow_fine {
+                    1
+                } else {
+                    p.samples
+                }
+            });
             jobs.extend(self.redraw(i, &pace, samples));
             spent += usize::from(samples);
         }
         // What is left smooths a tile in view.
         let every = if pace.flies { FLYING_SMOOTHED } else { 1 };
-        if spent + usize::from(FINE) <= pace.budget
+        if pace.allow_fine
+            && spent + usize::from(FINE) <= pace.budget
             && self.frame.is_multiple_of(every)
             && let Some(i) = self.rough(&wanted.tiles[..wanted.seen])
         {
@@ -165,7 +180,8 @@ impl Pages {
             && self.frame.is_multiple_of(FINE.into())
             && let Some(i) = self.oldest(creeping)
         {
-            jobs.extend(self.redraw(i, &pace, FINE));
+            let samples = if pace.allow_fine { FINE } else { 1 };
+            jobs.extend(self.redraw(i, &pace, samples));
         }
         jobs
     }
@@ -312,6 +328,8 @@ mod tests {
             reach: height,
             flies: false,
             budget: 6,
+            max_budgets: MOST_BUDGETS,
+            allow_fine: true,
         }
     }
 
@@ -455,5 +473,32 @@ mod tests {
         assert!(redrawn.iter().all(|&i| i < seen));
         let born = new.iter().filter(|t| pages.of.contains_key(*t)).count();
         assert_eq!(born, 12);
+    }
+
+    #[test]
+    fn webgl_mobile_pace_caps_bursts_and_skips_fine_smoothing() {
+        let wanted = choose_flat(&eye(400.0, 15.0), 128);
+        let mut pages = Pages::new(128);
+        let pace = Pace {
+            height: 400.0,
+            reach: 400.0,
+            flies: false,
+            budget: WEBGL_BARE_BUDGET,
+            max_budgets: WEBGL_MOST_BUDGETS,
+            allow_fine: false,
+        };
+        while !wanted.tiles.iter().all(|t| pages.of.contains_key(t)) {
+            let jobs = pages.plan(&wanted, &[], pace);
+            assert!(
+                (1..=WEBGL_BARE_BUDGET * WEBGL_MOST_BUDGETS).contains(&jobs.len()),
+                "{}",
+                jobs.len()
+            );
+            assert!(jobs.iter().all(|j| j.samples == 1));
+        }
+        // After filling, no FINE (4-sample) smoothing pass runs.
+        for _ in 0..8 {
+            assert!(pages.plan(&wanted, &[], pace).is_empty());
+        }
     }
 }

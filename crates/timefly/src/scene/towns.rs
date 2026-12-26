@@ -35,6 +35,14 @@ impl RoadDecks {
     }
 }
 
+/// Whether early frames in a region are still installing or spawning nearby buildings.
+/// Surfaced on WebGL2 as a non-blocking status notice so players know brief construction work is
+/// temporary rather than normal steady-state performance.
+#[derive(Resource, Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub struct BuildingConstruction {
+    pub active: bool,
+}
+
 /// Snapshot of the buildings visible to other features after settlement streaming.
 #[derive(Resource, Default)]
 pub(crate) struct DrawnSettlements {

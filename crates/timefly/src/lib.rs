@@ -226,7 +226,14 @@ pub fn launch_render_scale(
         Some(ChosenBench::Journey(_)) => Some(1.0),
         _ => None,
     };
-    terrain::render_scale::RenderScale::new(args.render_scale.map(|s| s.get()).or(bench_pin))
+    let pin = args.render_scale.map(|s| s.get()).or(bench_pin);
+    #[cfg(all(feature = "webgl", target_arch = "wasm32"))]
+    {
+        let dpr = web_sys::window().map_or(1.0, |w| w.device_pixel_ratio() as f32);
+        terrain::render_scale::RenderScale::for_webgl(pin, region::worker::on_mobile(), dpr)
+    }
+    #[cfg(not(all(feature = "webgl", target_arch = "wasm32")))]
+    terrain::render_scale::RenderScale::new(pin)
 }
 
 /// The adaptive distant-model LOD scale for a launch: pinned at 1.0 on the high-flight region and
@@ -237,6 +244,9 @@ pub fn launch_model_lod_scale(bench: Option<&ChosenBench>) -> scene::ModelLodSca
             scene::ModelLodScale::pinned(1.0)
         }
         Some(ChosenBench::Journey(_)) => scene::ModelLodScale::pinned(1.0),
+        _ if cfg!(all(feature = "webgl", target_arch = "wasm32")) => {
+            scene::ModelLodScale::for_webgl(region::worker::on_mobile())
+        }
         _ => scene::ModelLodScale::default(),
     }
 }
@@ -506,6 +516,13 @@ pub fn app(
     // bug shot pins the shot's own reduction unless `--noise` was given.
     let noise = match &shot {
         Some(Ok(pose)) if bench.is_none() => session::snapshot::repro_noise(args.noise, pose),
+        _ if cfg!(all(feature = "webgl", target_arch = "wasm32"))
+            && region::worker::on_mobile()
+            && bench.is_none()
+            && args.noise == args::NoiseMode::Adaptive =>
+        {
+            terrain::NoiseQuality::new(args::NoiseMode::Simple)
+        }
         _ => terrain::NoiseQuality::new(args.noise),
     };
     // The web simplifies the noise below 28 fps, not at its 30 fps budget (owner, 2026-11-30).

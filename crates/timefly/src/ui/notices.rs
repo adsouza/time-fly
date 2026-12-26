@@ -13,6 +13,7 @@ use crate::navigation::{
     CAPTION_TEXT, FALLBACK_NOTICE_TEXT, NavigationNotices, NavigationSystems, RESUME_CAPTION_TEXT,
     ReconstructionMotion, doing_text, line_phrases,
 };
+use crate::scene::BuildingConstruction;
 use crate::scene::fonts::FontRole;
 use crate::terrain::ground_tiles::GroundWarmUp;
 use timefly_core::work::Doing;
@@ -41,6 +42,7 @@ impl Plugin for NavNoticeUiPlugin {
                 (
                     present_notices,
                     present_doing,
+                    present_building_notice,
                     stage::make_room,
                     clock::animate,
                     faucet::animate,
@@ -61,6 +63,10 @@ impl Plugin for NavNoticeUiPlugin {
 
 /// The caption while the ground's shader holds the browser ([`GroundWarmUp`]).
 const GROUND_TEXT: &str = "Preparing the ground\u{2026}";
+/// Non-blocking status pill shown on WebGL while early region frames install or spawn buildings.
+pub const BUILDING_TEXT: &str = "Constructing buildings\u{2026}";
+/// Minimum time [`BuildingNotice`] stays up once shown (s), so brief bursts do not flicker.
+pub const BUILDING_HOLD_S: f32 = 0.6;
 
 /// The "Descending..." caption.
 #[derive(Component)]
@@ -117,6 +123,43 @@ impl DoingLine {
 /// The "terrain detail unavailable here" notice.
 #[derive(Component)]
 pub struct FallbackNotice;
+
+/// Non-blocking WebGL pill shown while early region frames construct nearby buildings.
+#[derive(Component, Default, Debug)]
+pub struct BuildingNotice {
+    shown: bool,
+    up_s: f32,
+}
+
+impl BuildingNotice {
+    /// Advances the notice by `dt_s` given whether building construction is `active` and whether a
+    /// higher-priority navigation overlay is `blocked` on top.
+    pub(crate) fn advance(&mut self, active: bool, blocked: bool, dt_s: f32) -> bool {
+        if blocked {
+            self.shown = false;
+            self.up_s = 0.0;
+            return false;
+        }
+        let dt = dt_s.max(0.0);
+        if active {
+            if self.shown {
+                self.up_s += dt;
+            } else {
+                self.shown = true;
+                self.up_s = 0.0;
+            }
+            return true;
+        }
+        if self.shown {
+            self.up_s += dt;
+            if self.up_s >= BUILDING_HOLD_S {
+                self.shown = false;
+                self.up_s = 0.0;
+            }
+        }
+        self.shown
+    }
+}
 
 /// The backing behind the centred lines: dark and mostly opaque, so the white text reads over
 /// white cloud as well as over dark ground (a dark text colour alone would vanish over the
@@ -333,23 +376,48 @@ fn spawn_notices(
             TextColor(TEXT_COLOR.with_alpha(0.7)),
             Pickable::IGNORE,
         ));
+    // Non-blocking WebGL status pill while early region frames construct nearby buildings.
+    commands
+        .spawn((
+            Name::new("Building construction notice"),
+            BuildingNotice::default(),
+            Pickable::IGNORE,
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(0),
+                right: px(0),
+                top: percent(8),
+                justify_content: JustifyContent::Center,
+                display: Display::None,
+                ..default()
+            },
+        ))
+        .with_child((
+            Text::new(BUILDING_TEXT),
+            narrative_style(DOING_FONT_PX),
+            caption_panel(),
+            BackgroundColor(LINE_BACKING),
+        ));
 }
 
-/// The three overlay nodes' own queries: each excludes the other two, so all can be borrowed.
+/// The overlay nodes' own queries: mutually exclusive so all can be borrowed together.
 type CaptionNode = (
     With<DescendingCaption>,
     Without<FallbackNotice>,
     Without<ReconstructLine>,
+    Without<BuildingNotice>,
 );
 type NoticeNode = (
     With<FallbackNotice>,
     Without<DescendingCaption>,
     Without<ReconstructLine>,
+    Without<BuildingNotice>,
 );
 type ReconstructNode = (
     With<ReconstructLine>,
     Without<DescendingCaption>,
     Without<FallbackNotice>,
+    Without<BuildingNotice>,
 );
 
 /// The caption, line and notice nodes.
@@ -447,6 +515,26 @@ fn present_doing(
         if text.0 != words {
             text.0 = words;
         }
+    }
+}
+
+fn present_building_notice(
+    notices: Res<NavigationNotices>,
+    ground: Option<Res<GroundWarmUp>>,
+    construction: Option<Res<BuildingConstruction>>,
+    time: Res<Time<Real>>,
+    mut pill: Query<(&mut BuildingNotice, &mut Node)>,
+) {
+    let active = cfg!(feature = "webgl") && construction.is_some_and(|c| c.active);
+    let blocked = notices.age.is_some()
+        || notices.resume_held.is_some()
+        || notices.caption
+        || notices.notice
+        || (cfg!(feature = "webgl") && ground.is_some());
+    let dt = time.delta_secs();
+    for (mut notice, mut node) in &mut pill {
+        let shown = notice.advance(active, blocked, dt);
+        show_node(&mut node, shown);
     }
 }
 
@@ -613,5 +701,18 @@ mod tests {
             let ratio = contrast(text, luminance(backed(ground)));
             assert!(ratio >= 4.5, "{ratio:.2}:1 over {name}");
         }
+    }
+
+    #[test]
+    fn the_building_construction_notice_holds_briefly_and_yields_to_overlays() {
+        let mut notice = BuildingNotice::default();
+        assert!(!notice.advance(false, false, 0.1));
+        assert!(notice.advance(true, false, 0.1));
+        // Holds briefly after work finishes so short bursts do not flicker.
+        assert!(notice.advance(false, false, 0.2));
+        assert!(!notice.advance(false, false, BUILDING_HOLD_S));
+        // Yields immediately to higher-priority overlays.
+        assert!(notice.advance(true, false, 0.05));
+        assert!(!notice.advance(true, true, 0.05));
     }
 }

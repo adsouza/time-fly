@@ -174,21 +174,45 @@ pub struct PlantSettings {
     pub crowds: bool,
 }
 
-impl Default for PlantSettings {
-    fn default() -> Self {
-        let tier = PlantTier::current();
+/// Leaner per-class instance caps `[Tree, Shrub, Ground, Boulder]` on WebGL2.
+pub const WEBGL_PLANT_CAPS: [usize; 4] = [3_500, 3_000, 6_000, 1_500];
+pub const WEBGL_MOBILE_PLANT_CAPS: [usize; 4] = [2_000, 1_500, 2_500, 1_000];
+
+impl PlantSettings {
+    /// Platform-appropriate plant streaming mode and instance caps.
+    pub fn for_platform(web: bool, webgl: bool, mobile: bool) -> Self {
+        let tier = if web {
+            PlantTier::Web
+        } else {
+            PlantTier::Native
+        };
+        let caps = match (webgl, mobile) {
+            (true, true) => WEBGL_MOBILE_PLANT_CAPS,
+            (true, false) => WEBGL_PLANT_CAPS,
+            (false, _) => tier.caps(),
+        };
         PlantSettings {
             tier,
-            mode: if cfg!(target_arch = "wasm32") {
+            mode: if web {
                 GenMode::Budgeted {
                     budget: web_plant_budget(),
                 }
             } else {
                 GenMode::Parallel
             },
-            caps: tier.caps(),
+            caps,
             crowds: true,
         }
+    }
+}
+
+impl Default for PlantSettings {
+    fn default() -> Self {
+        PlantSettings::for_platform(
+            cfg!(target_arch = "wasm32"),
+            cfg!(all(feature = "webgl", target_arch = "wasm32")),
+            crate::region::worker::on_mobile(),
+        )
     }
 }
 

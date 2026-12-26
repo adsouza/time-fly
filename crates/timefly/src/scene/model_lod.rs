@@ -26,6 +26,11 @@ pub const MODEL_LOD_MIN: f32 = 0.30;
 pub const NATIVE_POLYGON_BUDGET: u64 = 2_000_000;
 /// Visible polygon budget before web builds start pulling LOD transitions inward.
 pub const WEB_POLYGON_BUDGET: u64 = 1_000_000;
+/// Visible polygon budgets on WebGL2 (desktop / mobile).
+pub const WEBGL_POLYGON_BUDGET: u64 = 500_000;
+pub const WEBGL_MOBILE_POLYGON_BUDGET: u64 = 250_000;
+/// Starting step on mobile WebGL2 (`MODEL_LOD_STEPS[3] == 0.50`), cutting full-detail disc area 4×.
+pub const WEBGL_MOBILE_LOD_START_STEP: usize = 3;
 
 /// Assumed interval between fresh `PolygonCount` publications (matches `FPS_REFRESH_S`).
 pub const SAMPLE_STEP_SECS: f32 = 0.5;
@@ -121,6 +126,7 @@ pub struct ModelLodChange {
 pub struct ModelLodController {
     budget: u64,
     pin: Option<f32>,
+    start_step: usize,
     step: usize,
     last_gen: u64,
     cooldown_secs: f32,
@@ -143,6 +149,7 @@ impl ModelLodController {
         ModelLodController {
             budget: budget.max(1),
             pin: None,
+            start_step: 0,
             step: 0,
             last_gen: 0,
             cooldown_secs: 0.0,
@@ -151,6 +158,21 @@ impl ModelLodController {
             probe_secs: 0.0,
             probe_wait_secs: PROBE_SECS,
             probe_confirm_secs: 0.0,
+        }
+    }
+
+    /// Creates a WebGL2 controller with a tighter polygon budget and, on mobile, a closer
+    /// initial LOD step so dense cities switch to cheap instanced blocks earlier from frame 1.
+    pub fn for_webgl(mobile: bool) -> Self {
+        let (budget, start_step) = if mobile {
+            (WEBGL_MOBILE_POLYGON_BUDGET, WEBGL_MOBILE_LOD_START_STEP)
+        } else {
+            (WEBGL_POLYGON_BUDGET, 0)
+        };
+        ModelLodController {
+            start_step,
+            step: start_step,
+            ..ModelLodController::with_budget(budget)
         }
     }
 
@@ -182,9 +204,9 @@ impl ModelLodController {
         self.budget
     }
 
-    /// Resets dynamic state back to full detail while preserving any pin.
+    /// Resets dynamic state back to its starting step while preserving any pin.
     pub fn reset(&mut self) {
-        self.step = 0;
+        self.step = self.start_step;
         self.cooldown_secs = 0.0;
         self.over_secs = 0.0;
         self.raise_secs = 0.0;
@@ -323,6 +345,13 @@ impl ModelLodScale {
         }
     }
 
+    /// Creates a WebGL2 adaptive scale controller (tighter budget; mobile starts at 0.50).
+    pub fn for_webgl(mobile: bool) -> Self {
+        ModelLodScale {
+            controller: ModelLodController::for_webgl(mobile),
+        }
+    }
+
     /// Creates a pinned scale controller at `scale` (clamped to `[MODEL_LOD_MIN, 1.0]`).
     pub fn pinned(scale: f32) -> Self {
         ModelLodScale {
@@ -340,7 +369,12 @@ impl ModelLodScale {
         self.controller.is_pinned()
     }
 
-    /// Resets dynamic state to 1.0 while keeping any pin.
+    /// Whether the dynamic controller is at its starting step.
+    pub fn at_start(&self) -> bool {
+        self.controller.step == self.controller.start_step
+    }
+
+    /// Resets dynamic state to its starting step while keeping any pin.
     pub fn reset(&mut self) {
         self.controller.reset();
     }
@@ -374,7 +408,7 @@ fn update_model_lod_scale(
     mut lod_scale: ResMut<ModelLodScale>,
 ) {
     if !cameras.iter().any(|camera| camera.is_active) {
-        if !lod_scale.is_pinned() && lod_scale.scale() != 1.0 {
+        if !lod_scale.is_pinned() && !lod_scale.at_start() {
             lod_scale.reset();
         }
         return;
@@ -532,5 +566,18 @@ mod tests {
         assert!(dynamic.scale() < 1.0);
         dynamic.reset();
         assert_eq!(dynamic.scale(), 1.0);
+
+        let mut mobile = ModelLodScale::for_webgl(true);
+        assert_eq!(mobile.scale(), 0.50);
+        assert_eq!(mobile.controller.budget(), WEBGL_MOBILE_POLYGON_BUDGET);
+        mobile.observe(0.5, Some((1, 1_000_000)));
+        mobile.observe(0.5, Some((2, 1_000_000)));
+        assert!(mobile.scale() < 0.50);
+        mobile.reset();
+        assert_eq!(mobile.scale(), 0.50);
+
+        let desktop = ModelLodScale::for_webgl(false);
+        assert_eq!(desktop.scale(), 1.0);
+        assert_eq!(desktop.controller.budget(), WEBGL_POLYGON_BUDGET);
     }
 }

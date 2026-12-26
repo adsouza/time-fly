@@ -54,6 +54,13 @@ pub const WEB_TARGET_FPS: u32 = 30;
 /// pixels); the floor leaves room for slower GPUs without going soft enough to blur the HUD's
 /// world.
 pub const RENDER_SCALE_MIN: f32 = 0.5;
+/// Lowest scale the dynamic controller may choose on mobile WebGL2: still over 1× CSS pixels on a
+/// 3× DPR phone, while cutting fillrate and offscreen framebuffer memory far below 0.50.
+pub const WEBGL_MOBILE_RENDER_SCALE_MIN: f32 = 0.35;
+/// Target effective DPR for mobile WebGL2's initial dynamic render scale.
+pub const WEBGL_MOBILE_TARGET_DPR: f32 = 1.5;
+/// Highest initial dynamic render scale on mobile WebGL2.
+pub const WEBGL_MOBILE_START_SCALE_MAX: f32 = 0.75;
 /// The scale moves in steps of this: about 8 % of the pixels near 0.8, a little over a
 /// millisecond of the canopy's cost, so the scale settles near the budget without
 /// reallocating the targets every frame.
@@ -104,6 +111,17 @@ pub const CAPPED_SHARE_MAX: f32 = 0.5;
 /// The scale at `step` steps below 1.0.
 pub fn scale_at_step(step: u8) -> f32 {
     f32::from(STEPS_PER_UNIT - step.min(STEPS_PER_UNIT)) / f32::from(STEPS_PER_UNIT)
+}
+
+/// Initial dynamic render scale for mobile WebGL2 given the browser's `device_pixel_ratio`.
+/// Caps effective DPR near [`WEBGL_MOBILE_TARGET_DPR`] (e.g. 0.50 on a 3× phone, 0.75 on a 2×
+/// phone) so high-DPR phones never allocate full-resolution 3D render targets on frame 1.
+pub fn webgl_mobile_start_scale(device_pixel_ratio: f32) -> f32 {
+    if !device_pixel_ratio.is_finite() || device_pixel_ratio <= 1.0 {
+        return WEBGL_MOBILE_START_SCALE_MAX;
+    }
+    (WEBGL_MOBILE_TARGET_DPR / device_pixel_ratio)
+        .clamp(WEBGL_MOBILE_RENDER_SCALE_MIN, WEBGL_MOBILE_START_SCALE_MAX)
 }
 
 /// Where a frame's load was read.
@@ -267,6 +285,8 @@ pub struct ScaleChange {
 pub struct RenderScaleController {
     pin: Option<f32>,
     step: u8,
+    /// Deepest allowed dynamic step (`SCALE_STEPS` by default; deeper on mobile WebGL2).
+    max_step: u8,
     /// Whether it drops at once where the frames take twice the budget ([`Self::hasty`]).
     hasty: bool,
     window: LoadWindow,
@@ -303,6 +323,7 @@ impl RenderScaleController {
         RenderScaleController {
             pin: None,
             step: 0,
+            max_step: SCALE_STEPS,
             hasty: false,
             window: LoadWindow::default(),
             over_secs: 0.0,
@@ -333,17 +354,51 @@ impl RenderScaleController {
     /// `[RENDER_SCALE_MIN, 1]`; not a number reads 1): a state to start from, as a test or a
     /// readout needs one.
     pub fn dynamic_at(scale: f32) -> Self {
+        RenderScaleController::dynamic().starting_at(scale)
+    }
+
+    /// Enables or disables hasty drops ([`Self::hasty`]).
+    pub fn with_hasty(mut self, hasty: bool) -> Self {
+        self.hasty = hasty;
+        self
+    }
+
+    /// Lowers the controller's dynamic floor to the step at or above `min_scale` (clamped to
+    /// `[RENDER_SCALE_PIN_MIN, RENDER_SCALE_MIN]`).
+    pub fn with_min_scale(mut self, min_scale: f32) -> Self {
+        let min_scale = if min_scale.is_nan() {
+            RENDER_SCALE_MIN
+        } else {
+            min_scale.clamp(RENDER_SCALE_PIN_MIN, RENDER_SCALE_MIN)
+        };
+        let max_step = ((1.0 - min_scale) * f32::from(STEPS_PER_UNIT) + 1e-4).floor() as u8;
+        self.max_step = max_step.clamp(SCALE_STEPS, STEPS_PER_UNIT - 1);
+        self.step = self.step.min(self.max_step);
+        self
+    }
+
+    /// Starts this controller at the step at or above `scale` within `[min_scale, 1.0]`.
+    pub fn starting_at(mut self, scale: f32) -> Self {
+        let floor = scale_at_step(self.max_step);
         let scale = if scale.is_nan() {
             1.0
         } else {
-            scale.clamp(RENDER_SCALE_MIN, 1.0)
+            scale.clamp(floor, 1.0)
         };
         // A hair of slack so 0.75 is step 5, not 4 by float rounding.
         let step = ((1.0 - scale) * f32::from(STEPS_PER_UNIT) + 1e-4).floor() as u8;
-        RenderScaleController {
-            step: step.min(SCALE_STEPS),
-            ..RenderScaleController::dynamic()
-        }
+        self.step = step.min(self.max_step);
+        self
+    }
+
+    /// Lowest scale this controller may choose dynamically.
+    pub fn min_scale(&self) -> f32 {
+        scale_at_step(self.max_step)
+    }
+
+    /// Whether this controller takes hasty multi-step drops on severely slow frames.
+    pub fn is_hasty(&self) -> bool {
+        self.hasty
     }
 
     /// A fixed scale, clamped to `[RENDER_SCALE_PIN_MIN, 1]` (not a number reads 1).
@@ -379,6 +434,7 @@ impl RenderScaleController {
     pub fn reset(&mut self) {
         *self = RenderScaleController {
             pin: self.pin,
+            max_step: self.max_step,
             hasty: self.hasty,
             ..RenderScaleController::dynamic()
         };
@@ -437,7 +493,7 @@ impl RenderScaleController {
             return None;
         }
         let from = self.scale();
-        if self.over_secs >= drop_after && self.step < SCALE_STEPS {
+        if self.over_secs >= drop_after && self.step < self.max_step {
             let load = self.over_load / self.over_weight;
             let aim = from * (DROP_AIM * budget / load).sqrt();
             // The step at or above the aim: a drop never overshoots it (Task 13d's first Amazon
@@ -457,7 +513,7 @@ impl RenderScaleController {
                 steps = 1;
                 self.probe_after = (self.probe_after * 2.0).min(PROBE_MAX_SECS);
             }
-            return Some(self.change((self.step + steps).min(SCALE_STEPS), from, load, false));
+            return Some(self.change((self.step + steps).min(self.max_step), from, load, false));
         }
         if self.under_secs >= RAISE_SECS {
             return Some(self.change(self.step - 1, from, window.mean_ms, false));

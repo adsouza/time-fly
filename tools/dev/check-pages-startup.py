@@ -394,9 +394,9 @@ async def check(url, software):
                 await notice.wait_for(timeout=5000)
             except PlaywrightTimeoutError:
                 pass
-        pbr = await page.evaluate("window.pbrCheck")
-        assert pbr["aliases"] == 0, pbr
         if await notice.is_visible():
+            pbr = await page.evaluate("window.pbrCheck")
+            assert pbr["aliases"] == 0, pbr
             assert texture_limit < 17, await notice.inner_text()
             await check_error(
                 page, re.compile(r"sampled textures.*exceeds", re.I | re.S)
@@ -405,6 +405,14 @@ async def check(url, software):
                 f"Verified the render-error notice on the {texture_limit}-slot adapter."
             )
         else:
+            # Secondary region warm-up runs once the globe is interactive; wait for its PBR
+            # shaders to reach createShaderModule rather than racing the error-notice window.
+            await page.wait_for_function(
+                "() => window.pbrCheck.direct > 0 || window.pbrCheck.aliases > 0",
+                timeout=30_000,
+            )
+            pbr = await page.evaluate("window.pbrCheck")
+            assert pbr["aliases"] == 0, pbr
             assert pbr["direct"] > 0, pbr
             await expect(page.locator("#startup")).to_have_count(0)
             await expect(page.locator("canvas").first).to_be_visible()
