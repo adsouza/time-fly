@@ -14,6 +14,7 @@ use super::caption::{CAPTION_GAP_PX, CaptionLine};
 use super::climb_buttons::{ClimbButton, PILL_HEIGHT_PX, PILL_PX};
 use super::fps::CornerReadout;
 use super::hints_tab::HintsAway;
+use super::hud_scale::ui_scale_factor;
 use super::key_strip::{FullHeight, KeyStrip};
 use super::{GUTTER_PX, sound_panel, tilt_button};
 use crate::device_tilt::is_sideways;
@@ -123,9 +124,15 @@ pub(super) fn laid_rect(laid: &ComputedNode, at: &UiGlobalTransform) -> Rect {
 
 /// The widest the place's lines may be with the touchscreens' buttons on `window`, starting `at`: up
 /// to the ones at the top centre, or on a phone held upright up to the `corner`'s readouts.
-fn place_width(window: &Window, at: Vec2, corner: impl Iterator<Item = Rect>) -> f32 {
+fn place_width(
+    window: &Window,
+    ui_scale: f32,
+    at: Vec2,
+    corner: impl Iterator<Item = Rect>,
+) -> f32 {
+    let width = window.width() / ui_scale;
     let (end, least) = if is_sideways(window) {
-        let tilt = (window.width() - tilt_button::WIDTH_PX) * 0.5;
+        let tilt = (width - tilt_button::WIDTH_PX) * 0.5;
         (tilt - ASIDE_GAP_PX, PLACE_WIDTH_PX)
     } else {
         // Those beside one line of the place, or two.
@@ -138,7 +145,7 @@ fn place_width(window: &Window, at: Vec2, corner: impl Iterator<Item = Rect>) ->
             .fold(f32::INFINITY, f32::min);
         (end, PLACE_MIN_WIDTH_PX)
     };
-    (end - at.x).min(window.width() * 0.55).max(least)
+    (end - at.x).min(width * 0.55).max(least)
 }
 
 type StripParts = (
@@ -157,6 +164,7 @@ type CornerParts = (
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn keep_off_the_strip(
     window: Query<&Window, With<PrimaryWindow>>,
+    scale: Option<Res<UiScale>>,
     buttons: Query<&Node, (With<ClimbButton>, Without<KeyStrip>)>,
     corner: Query<CornerParts, With<CornerReadout>>,
     caption: Query<(&Node, &ComputedNode), Caption>,
@@ -237,10 +245,11 @@ pub(super) fn keep_off_the_strip(
     } else {
         vec2(0.0, compass)
     };
+    let ui_scale = ui_scale_factor(scale.as_deref());
     let place_px = window.map(|window| {
         let corner = corner.iter().filter(|(.., seen)| seen.get());
         let corner = corner.map(|(laid, at, _)| laid_rect(laid, at));
-        place_width(window, place_at + GUTTER_PX, corner)
+        place_width(window, ui_scale, place_at + GUTTER_PX, corner)
     });
     let max_width = place_px.map_or(PLACE_MAX_WIDTH, px);
     // A line set aside would wrap in the width of those left in the column.

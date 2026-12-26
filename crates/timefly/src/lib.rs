@@ -486,12 +486,17 @@ pub fn app(
     // Minecraft's keys and a grabbed mouse. The benches script their own flight, so they keep
     // the default.
     let controls = settings::chosen_controls(args.controls, &settings);
+    let hud_scale = settings.chosen_hud_scale();
     app.insert_resource(settings);
     if bench.is_none() && controls != flight_input::ControlScheme::default() {
         app.insert_resource(controls);
         app.add_systems(Startup, move || {
             info!(controls = controls.name(), "controls")
         });
+    }
+    if bench.is_none() && !ui::hud_scale::is_default(hud_scale) {
+        app.insert_resource(UiScale(hud_scale));
+        app.add_systems(Startup, move || info!(hud_scale, "hud scale"));
     }
     // `--no-dunes` reaches every region's look, in play and in the benches.
     app.insert_resource(terrain::TerrainOptions {

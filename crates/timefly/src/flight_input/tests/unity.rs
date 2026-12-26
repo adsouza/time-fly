@@ -383,3 +383,68 @@ fn region_orbit_circles_the_pivot_and_respects_floor() {
     );
     let _ = LOOK_RADIANS_PER_PX;
 }
+
+#[test]
+fn alt_with_arrows_turns_and_tilts_the_globe_view() {
+    let (mut app, _) = unity_app();
+    let per_frame_px = KEY_PITCH_DEG_PER_S.to_radians() * STEP.as_secs_f32() / LOOK_RADIANS_PER_PX;
+
+    for (alt, arrow, expected_turn) in [
+        (KeyCode::AltLeft, KeyCode::ArrowRight, 1.0),
+        (KeyCode::AltRight, KeyCode::ArrowLeft, -1.0),
+    ] {
+        let start = flight(&app);
+        clear(&mut app);
+        keys(&mut app).release_all();
+        keys(&mut app).press(alt);
+        keys(&mut app).press(arrow);
+        app.update();
+        let m = app.world().resource::<FlightIntent>().movement;
+        assert_eq!(
+            (m.move_local, m.turn, m.pitch),
+            (Vec3::ZERO, expected_turn, 0.0)
+        );
+        let turned = flight(&app);
+        assert!(turned.dir.distance(start.dir) < 1e-6, "did not move");
+        let side = start.heading.cross(start.up());
+        assert_eq!(
+            (turned.heading - start.heading).dot(side).signum(),
+            f64::from(expected_turn),
+            "{alt:?} + {arrow:?}"
+        );
+    }
+
+    for (alt, arrow, sign) in [
+        (KeyCode::AltLeft, KeyCode::ArrowUp, -1.0),
+        (KeyCode::AltRight, KeyCode::ArrowDown, 1.0),
+    ] {
+        let start = flight(&app);
+        app.world_mut().resource_mut::<GlobeLook>().offset_deg = 0.0;
+        clear(&mut app);
+        keys(&mut app).release_all();
+        keys(&mut app).press(alt);
+        keys(&mut app).press(arrow);
+        app.update();
+        let intent = app.world().resource::<FlightIntent>();
+        assert_eq!(
+            (
+                intent.movement.move_local,
+                intent.movement.turn,
+                intent.movement.pitch
+            ),
+            (Vec3::ZERO, 0.0, -sign)
+        );
+        assert_eq!(
+            intent.look_delta,
+            Vec2::new(0.0, sign * per_frame_px),
+            "{alt:?} + {arrow:?}"
+        );
+        let offset = app.world().resource::<GlobeLook>().offset_deg;
+        assert_eq!(
+            offset.signum(),
+            f64::from(sign),
+            "{alt:?} + {arrow:?}: {offset}°"
+        );
+        assert!(flight(&app).dir.distance(start.dir) < 1e-6, "did not move");
+    }
+}

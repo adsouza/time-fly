@@ -33,7 +33,7 @@ Then start Time Fly from Spotlight or Finder like any other app. To update, quit
 
 ## Keyboard and mouse controls
 
-- `W` / `S` (or `↑` / `↓`) fly forward and back, and `A` / `D` (or `←` / `→`) fly sideways while held. Let go to stop.
+- `W` / `S` (or `↑` / `↓`) fly forward and back, and `A` / `D` (or `←` / `→`) fly sideways while held. Let go to stop. Hold `Option` on a Mac (or `Alt` on Windows and Linux) with `←` / `→` to turn left or right, and with `↑` / `↓` to tilt the view up or down.
 - `E` climbs and `Q` descends while held, faster the higher you are (from 1× near the ground up to 4× from 10 km up, so long climbs and descents are quick while landing stays gentle). Hold `Shift` with any movement key to fly faster. Descend from the globe to enter a region, or climb from a region to return to the globe. Over the globe, a red square around the ground under the dragonfly marks the region a dive from there lands in.
 - Drag with the left or middle mouse button to pan horizontally across the globe or terrain.
 - Drag with the right mouse button to turn the dragonfly and tilt the camera (and combine with `W`/`A`/`S`/`D` and `E`/`Q` to fly freely, as in the Unity editor). Inside a building the view tilts much further up, to see its ceiling.
@@ -48,6 +48,7 @@ Then start Time Fly from Spotlight or Finder like any other app. To update, quit
 - `Backspace` climbs out of a region back to the globe. On the way to a saved or shared place, or to your own location, `Backspace` or `Esc` calls the flight off.
 - `?` shows or hides a small heading-up map of the land and water for about 1,000 km around you (the region you are flying over and three more on every side), below the compass.
 - `M` mutes or unmutes all sound, and `-` / `=` turn the volume down and up, of the ambient sound and the sound effects alike.
+- `Cmd` (on a Mac) or `Ctrl` with `+`/`=`, `-`, and `0` scale the HUD up, scale it down, or reset it to 100%, and the game remembers your choice.
 - `N` (for noise) turns the ambient sound of wind, water, wildlife and towns, and the music over the globe, in the clouds and on the web page's loading screen, off or on; the other sounds keep playing.
 - `T` shows or hides a tally of what you have seen: the animals, vehicles in motion, natural phenomena and landmarks, with how many of each there are left to find. Something counts once you are close enough to recognise it. For landmarks it also says which ones you went inside, and in how many different years you have visited. When it is wider than the window, the arrows below it (or `←` and `→`) slide it one column at a time.
 - `C` switches between these controls and the [Minecraft-style ones](#minecraft-style-controls), and back. The dragonfly stops, and the game remembers your choice.
@@ -81,7 +82,7 @@ The game keeps a few settings in a small JSON file that you can edit:
 - Windows: `%APPDATA%\Time Fly\settings.json`
 - Linux: `~/.config/time-fly/settings.json` (or under `$XDG_CONFIG_HOME`)
 
-The first launch writes it with the defaults. Set `"controls"` to `"minecraft"` to always fly with the Minecraft-style controls, or `"unity"` for the default ones; `C` in the game changes it for you. A launch flag such as `--controls=unity` overrides the file for that launch. `"hints": false` keeps the control hints put away, as the tab at the right edge of the screen does. Under `"sound"`, `"volume"` (0 to 10) is how loud the sound effects are and `"ambient_volume"` how loud the ambient sound is, `"muted"` is what `M` sets, and `"ambient": false` keeps the ambient sound off, as `N` does; `--ambient=off` or `--ambient=on` (on the web, `?ambient=off`) overrides it for one launch. In the browser the settings are kept in the page's local storage instead, and adding `?controls=minecraft` (or `?controls=unity`) to the address is remembered for later visits.
+The first launch writes it with the defaults. Set `"controls"` to `"minecraft"` to always fly with the Minecraft-style controls, or `"unity"` for the default ones; `C` in the game changes it for you. A launch flag such as `--controls=unity` overrides the file for that launch. `"hints": false` keeps the control hints put away, as the tab at the right edge of the screen does. `"hud_scale"` (0.75 to 2.5, default 1.0) scales the HUD, as `Cmd`/`Ctrl` with `+`/`-`/`0` do. Under `"sound"`, `"volume"` (0 to 10) is how loud the sound effects are and `"ambient_volume"` how loud the ambient sound is, `"muted"` is what `M` sets, and `"ambient": false` keeps the ambient sound off, as `N` does; `--ambient=off` or `--ambient=on` (on the web, `?ambient=off`) overrides it for one launch. In the browser the settings are kept in the page's local storage instead, and adding `?controls=minecraft` (or `?controls=unity`) to the address is remembered for later visits.
 
 ## Touchscreen controls
 

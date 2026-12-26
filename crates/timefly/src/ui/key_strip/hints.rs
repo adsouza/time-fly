@@ -62,7 +62,7 @@ const fn hint(chips: &'static [Chip], word: &'static str) -> Hint {
 const UP_DOWN: Hint = hint(&[Word("E"), Word("Q")], "Up/down");
 const FAST: Hint = hint(&[Word("Shift")], "Fast");
 const PAN: Hint = hint(&[Word("Drag")], "Pan");
-const RIGHT_LOOK: Hint = hint(&[Word("Right-drag")], "Look");
+const RIGHT_LOOK: Hint = hint(&[Word("R-drag")], "Look");
 const ORBIT_MAC: Hint = hint(&[Word("Opt"), Word("Drag")], "Orbit");
 const ORBIT_OTHER: Hint = hint(&[Word("Alt"), Word("Drag")], "Orbit");
 const ZOOM: Hint = hint(&[Word("Scroll")], "Zoom");
@@ -162,8 +162,11 @@ fn air_hints(kind: InputKind, world: World, mac: bool, keys: KeySet) -> Vec<Hint
             row
         }
         (InputKind::Keyboard, KeySet::Unity) => {
+            let turn = if mac { TURN_MAC } else { TURN_OTHER };
             let orbit = if mac { ORBIT_MAC } else { ORBIT_OTHER };
-            let mut row = vec![MOVE, UP_DOWN, FAST, PAN, RIGHT_LOOK, orbit, ZOOM, FLY_TO];
+            let mut row = vec![
+                MOVE, UP_DOWN, FAST, turn, PAN, RIGHT_LOOK, orbit, ZOOM, FLY_TO,
+            ];
             row.extend([TO_MINECRAFT, TALLY, last_hint(world, mac)]);
             row
         }
@@ -205,6 +208,7 @@ mod tests {
                 "Move",
                 "Up/down",
                 "Fast",
+                "Turn",
                 "Pan",
                 "Look",
                 "Orbit",
@@ -227,8 +231,9 @@ mod tests {
                 ][..],
                 &[Chip::Word("E"), Chip::Word("Q")],
                 &[Chip::Word("Shift")],
+                &[Chip::Word("Opt"), Chip::Arrows(&[Left, Right, Up, Down])],
                 &[Chip::Word("Drag")],
-                &[Chip::Word("Right-drag")],
+                &[Chip::Word("R-drag")],
                 &[Chip::Word("Opt"), Chip::Word("Drag")],
                 &[Chip::Word("Scroll")],
                 &[Chip::Word("2×Click")],
@@ -248,6 +253,7 @@ mod tests {
                 "Move",
                 "Up/down",
                 "Fast",
+                "Turn",
                 "Pan",
                 "Look",
                 "Orbit",
@@ -258,23 +264,28 @@ mod tests {
                 "Leave"
             ]
         );
-        assert_eq!(row[5].chips, [Chip::Word("Alt"), Chip::Word("Drag")]);
-        assert_eq!(row[10].chips, [Chip::Word("Bksp")]);
+        assert_eq!(
+            row[3].chips,
+            [Chip::Word("Alt"), Chip::Arrows(&[Left, Right, Up, Down])]
+        );
+        assert_eq!(row[6].chips, [Chip::Word("Alt"), Chip::Word("Drag")]);
+        assert_eq!(row[11].chips, [Chip::Word("Bksp")]);
         // The last hint follows the active world.
         let globe = hints(InputKind::Keyboard, World::Globe, false, KeySet::Unity);
-        assert_eq!(globe[..10], row[..10]);
-        assert_eq!(globe[10], BORDERS);
+        assert_eq!(globe[..11], row[..11]);
+        assert_eq!(globe[11], BORDERS);
     }
 
     #[test]
     fn the_mac_region_reads_del() {
         let row = hints(InputKind::Keyboard, World::Region, true, KeySet::Unity);
-        assert_eq!(row.len(), 11);
-        assert_eq!(row[5].chips[0], Chip::Word("Opt"));
+        assert_eq!(row.len(), 12);
+        assert_eq!(row[3].chips[0], Chip::Word("Opt"));
+        assert_eq!(row[6].chips[0], Chip::Word("Opt"));
         assert_eq!(chips_of(&row, "Leave"), [&[Chip::Word("Del")][..]]);
         assert_eq!(
-            row[..10],
-            hints(InputKind::Keyboard, World::Globe, true, KeySet::Unity)[..10]
+            row[..11],
+            hints(InputKind::Keyboard, World::Globe, true, KeySet::Unity)[..11]
         );
     }
 
@@ -340,7 +351,8 @@ mod tests {
         assert_eq!(ORBIT_MODIFIERS, [KeyCode::AltLeft, KeyCode::AltRight]);
         for (mac, name) in [(true, "Opt"), (false, "Alt")] {
             let row = hints(InputKind::Keyboard, World::Globe, mac, KeySet::Unity);
-            assert_eq!(row[5].chips[0], Chip::Word(name), "mac {mac}");
+            assert_eq!(row[3].chips[0], Chip::Word(name), "mac {mac}");
+            assert_eq!(row[6].chips[0], Chip::Word(name), "mac {mac}");
         }
         for switch in [TO_MINECRAFT, TO_DEFAULT] {
             assert_eq!(switch.chips, [Chip::Word("C")]);

@@ -3,7 +3,8 @@
 //! requiring the right mouse button to be held first.
 //!
 //! - `W` / `S` (or `↑` / `↓`) fly forward and back, `A` / `D` (or `←` / `→`) fly sideways while
-//!   held. Let go to stop.
+//!   held. Let go to stop. Holding `Alt` (`Option` on a Mac) with `←` / `→` turns left or right
+//!   and with `↑` / `↓` tilts the view up or down, matching the Minecraft controls.
 //! - `E` climbs and `Q` descends while held, faster the higher the fly is ([`speed_up_climb`]:
 //!   1x up to 100 m above the surface, 4x from 10 km up, so long climbs and descents are quick and
 //!   landing stays gentle). Holding `Q` while hovering on water dives underwater.
@@ -31,14 +32,20 @@ pub const BOOST_KEYS: [KeyCode; 2] = [KeyCode::ShiftLeft, KeyCode::ShiftRight];
 /// The modifier that turns Left-drag into orbit (`Option` on a Mac).
 pub const ORBIT_MODIFIERS: [KeyCode; 2] = [KeyCode::AltLeft, KeyCode::AltRight];
 
-/// One frame of the Unity keys: `move_local = (strafe, climb, -cruise)` as speed multiples
-/// (`turn` and `pitch` are always 0 — the mouse looks and orbits), and what was held.
+/// One frame of the Unity keys: `move_local = (strafe, climb, -cruise)` as speed multiples,
+/// `turn` and `pitch` (set when `Alt`/`Option` is held with the arrow keys, otherwise 0), and
+/// what was held.
 pub fn unity_step(keys: &ButtonInput<KeyCode>) -> (FlightAxes, KeyActivity) {
     let axis = |plus: bool, minus: bool| f32::from(u8::from(plus)) - f32::from(u8::from(minus));
-    let forward = keys.pressed(KeyCode::KeyW) || keys.pressed(KeyCode::ArrowUp);
-    let back = keys.pressed(KeyCode::KeyS) || keys.pressed(KeyCode::ArrowDown);
-    let left = keys.pressed(KeyCode::KeyA) || keys.pressed(KeyCode::ArrowLeft);
-    let right = keys.pressed(KeyCode::KeyD) || keys.pressed(KeyCode::ArrowRight);
+    let alt = keys.any_pressed(ORBIT_MODIFIERS);
+    let arrow_up = keys.pressed(KeyCode::ArrowUp);
+    let arrow_down = keys.pressed(KeyCode::ArrowDown);
+    let arrow_left = keys.pressed(KeyCode::ArrowLeft);
+    let arrow_right = keys.pressed(KeyCode::ArrowRight);
+    let forward = keys.pressed(KeyCode::KeyW) || (!alt && arrow_up);
+    let back = keys.pressed(KeyCode::KeyS) || (!alt && arrow_down);
+    let left = keys.pressed(KeyCode::KeyA) || (!alt && arrow_left);
+    let right = keys.pressed(KeyCode::KeyD) || (!alt && arrow_right);
     let up = keys.pressed(KeyCode::KeyE);
     let down = keys.pressed(KeyCode::KeyQ);
     let boost = keys.any_pressed(BOOST_KEYS);
@@ -47,14 +54,20 @@ pub fn unity_step(keys: &ButtonInput<KeyCode>) -> (FlightAxes, KeyActivity) {
     let strafe = axis(right, left) * scale;
     let cruise = axis(forward, back) * scale;
     let climb = axis(up, down) * scale;
+    let (turn, pitch) = if alt {
+        (axis(arrow_right, arrow_left), axis(arrow_up, arrow_down))
+    } else {
+        (0.0, 0.0)
+    };
+    let looking = alt && (arrow_up || arrow_down || arrow_left || arrow_right);
 
     let axes = FlightAxes {
         move_local: Vec3::new(strafe, climb, -cruise),
-        turn: 0.0,
-        pitch: 0.0,
+        turn,
+        pitch,
     };
     let activity = KeyActivity {
-        any_held: forward || back || left || right || up || down || boost,
+        any_held: forward || back || left || right || up || down || boost || looking,
         climb_combo_held: up || down,
         climb: axis(up, down),
     };
@@ -175,5 +188,49 @@ mod tests {
         };
         limit_horizontal(&mut back, 1.25);
         assert_eq!(back.move_local, Vec3::new(-1.25, 0.0, 1.25));
+    }
+
+    #[test]
+    fn alt_with_arrows_turns_and_tilts_while_wasd_still_moves() {
+        for alt in ORBIT_MODIFIERS {
+            for (arrows, expected_turn, expected_pitch) in [
+                (vec![KeyCode::ArrowLeft], -1.0, 0.0),
+                (vec![KeyCode::ArrowRight], 1.0, 0.0),
+                (vec![KeyCode::ArrowUp], 0.0, 1.0),
+                (vec![KeyCode::ArrowDown], 0.0, -1.0),
+                (vec![KeyCode::ArrowRight, KeyCode::ArrowUp], 1.0, 1.0),
+                (vec![KeyCode::ArrowLeft, KeyCode::ArrowDown], -1.0, -1.0),
+                (vec![KeyCode::ArrowLeft, KeyCode::ArrowRight], 0.0, 0.0),
+                (vec![KeyCode::ArrowUp, KeyCode::ArrowDown], 0.0, 0.0),
+            ] {
+                let mut held = vec![alt];
+                held.extend(arrows);
+                let (axes, activity) = unity_step(&keys(&held));
+                assert_eq!(axes.move_local, Vec3::ZERO, "{held:?}");
+                assert_eq!(
+                    (axes.turn, axes.pitch),
+                    (expected_turn, expected_pitch),
+                    "{held:?}"
+                );
+                assert!(activity.any_held && !activity.climb_combo_held, "{held:?}");
+            }
+
+            // `Alt` alone does not move, turn, tilt, or count as a held movement key.
+            let (axes, activity) = unity_step(&keys(&[alt]));
+            assert_eq!(axes, FlightAxes::default());
+            assert!(!activity.any_held);
+
+            // `WASD` (with or without `Shift` boost) still flies while turning/tilting with
+            // `Alt` + arrows.
+            let (axes, _) = unity_step(&keys(&[
+                KeyCode::KeyW,
+                KeyCode::ShiftLeft,
+                alt,
+                KeyCode::ArrowLeft,
+                KeyCode::ArrowUp,
+            ]));
+            assert_eq!(axes.move_local, Vec3::new(0.0, 0.0, -UNITY_BOOST_MULTIPLE));
+            assert_eq!((axes.turn, axes.pitch), (-1.0, 1.0));
+        }
     }
 }

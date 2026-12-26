@@ -14,6 +14,7 @@ use bevy::window::PrimaryWindow;
 use super::climb_buttons::{PILL_HEIGHT_PX, REACH_PX, TouchControls, set_display};
 use super::fps::CornerReadout;
 use super::hud_rows::{HudRow, laid_rect};
+use super::hud_scale::ui_scale_factor;
 use super::key_strip::KeyStrip;
 use super::tilt_button::{self, TiltButton};
 use super::{BlocksCamera, GUTTER_PX, HUD_READOUT_COLOR, PANEL_COLOR, TEXT_COLOR};
@@ -302,13 +303,33 @@ fn spawn_slider(panel: &mut ChildSpawnerCommands, kind: SoundKind) {
                     ));
                 })
                 .observe(
-                    |on: On<PointerPress>, tracks: Tracks, levels: SoundLevels| {
-                        slide(on.event_target(), on.pointer.position, &tracks, levels);
+                    |on: On<PointerPress>,
+                     tracks: Tracks,
+                     scale: Option<Res<UiScale>>,
+                     levels: SoundLevels| {
+                        slide(
+                            on.event_target(),
+                            on.pointer.position,
+                            ui_scale_factor(scale.as_deref()),
+                            &tracks,
+                            levels,
+                        );
                     },
                 )
-                .observe(|on: On<PointerDrag>, tracks: Tracks, levels: SoundLevels| {
-                    slide(on.event_target(), on.pointer.position, &tracks, levels);
-                });
+                .observe(
+                    |on: On<PointerDrag>,
+                     tracks: Tracks,
+                     scale: Option<Res<UiScale>>,
+                     levels: SoundLevels| {
+                        slide(
+                            on.event_target(),
+                            on.pointer.position,
+                            ui_scale_factor(scale.as_deref()),
+                            &tracks,
+                            levels,
+                        );
+                    },
+                );
         });
 }
 
@@ -322,11 +343,11 @@ type Tracks<'w, 's> = Query<
     ),
 >;
 
-fn slide(track: Entity, at: Vec2, tracks: &Tracks, mut levels: SoundLevels) {
+fn slide(track: Entity, at: Vec2, scale: f32, tracks: &Tracks, mut levels: SoundLevels) {
     let Ok((&Track(kind), laid, place)) = tracks.get(track) else {
         return;
     };
-    let from = at - place.translation * laid.inverse_scale_factor;
+    let from = at / scale - place.translation * laid.inverse_scale_factor;
     let lying = laid.size.x > laid.size.y;
     levels.set(kind, level_at(if lying { from.x } else { -from.y }));
 }
@@ -341,13 +362,15 @@ type ButtonOrPanel = Or<(With<SoundButton>, With<SoundPanel>)>;
 
 fn close_on_a_touch_elsewhere(
     mut touches: MessageReader<TouchInput>,
+    scale: Option<Res<UiScale>>,
     controls: Query<(&ComputedNode, &UiGlobalTransform), ButtonOrPanel>,
     mut open: ResMut<SoundPanelOpen>,
 ) {
+    let scale = ui_scale_factor(scale.as_deref());
     for touch in touches.read() {
         let on_it = controls.iter().any(|(node, place)| {
             node.size.x > 0.0
-                && node.contains_point(*place, touch.position / node.inverse_scale_factor)
+                && node.contains_point(*place, touch.position / (node.inverse_scale_factor * scale))
         });
         if touch.phase == TouchPhase::Started && !on_it {
             open.set_if_neq(SoundPanelOpen(false));
@@ -411,6 +434,7 @@ type Laid = (
 
 fn place(
     window: Query<&Window, With<PrimaryWindow>>,
+    scale: Option<Res<UiScale>>,
     tilt: Query<&Node, With<TiltButton>>,
     column: Query<Laid, With<HudRow>>,
     corner: Query<Laid, With<CornerReadout>>,
@@ -420,7 +444,7 @@ fn place(
     let Ok(window) = window.single() else {
         return;
     };
-    let width = window.width();
+    let width = window.width() / ui_scale_factor(scale.as_deref());
     let sideways = is_sideways(window);
     let tilt = tilt.iter().find(|n| n.display != Display::None);
     let seen = |(laid, at, seen): (&ComputedNode, &UiGlobalTransform, &InheritedVisibility)| {

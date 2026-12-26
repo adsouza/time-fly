@@ -346,8 +346,8 @@ fn variants() -> Vec<(InputKind, World, bool)> {
     all
 }
 
-/// The longest variant: the keys off a Mac (`Ctrl`, `Bksp`) in a region, on the water.
-const LONGEST: (InputKind, World, bool) = (InputKind::Keyboard, World::OnWater, false);
+/// The longest variant: Mac keys (`Opt` twice, `Del`) in a region, on the water.
+const LONGEST: (InputKind, World, bool) = (InputKind::Keyboard, World::OnWater, true);
 
 #[test]
 fn the_strip_sits_above_the_slider_in_one_row_at_1280() {
@@ -475,6 +475,29 @@ fn the_row_wraps_below_its_width_and_unwraps() {
     f.resize(1280);
     f.settle();
     assert_eq!(f.rows(), 1, "one row again at 1,280 px");
+}
+
+#[test]
+fn scaling_the_hud_wraps_the_strip_inside_the_scaled_viewport() {
+    let mut f = Fixture::new(1280);
+    let (kind, world, mac) = LONGEST;
+    f.show(kind, world, mac);
+    assert_eq!(f.rows(), 1);
+    f.app.insert_resource(UiScale(1.5));
+    f.settle();
+    assert!(f.rows() >= 2, "wraps when scaled to 150%");
+    let row = f.row_rect();
+    let ui_width = 1280.0 / 1.5;
+    assert!(
+        row.min.x >= GUTTER_PX - 0.5 && row.max.x <= ui_width - GUTTER_PX + 0.5,
+        "{row:?} overflows {ui_width}"
+    );
+    let strip = f.rect_of::<KeyStrip>();
+    let slider = f.rect_of::<SliderRoot>();
+    assert!(strip.max.y <= slider.min.y, "{strip:?} over {slider:?}");
+    f.app.insert_resource(UiScale(1.0));
+    f.settle();
+    assert_eq!(f.rows(), 1, "one row again at 100%");
 }
 
 #[test]
