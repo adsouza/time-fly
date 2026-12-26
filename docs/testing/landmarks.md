@@ -175,6 +175,12 @@ For the P3 dam valleys, approach from below the wall and cross the crest. The re
 | 144 | Manhattan, 40.78301, -73.95889 | Look east across Fifth Avenue from Central Park. Compare the block in 1929, the spiral and low annex in 1991 and the taller limestone annex at Present. Fly over the glazed dome and follow the ribbon windows down to the entrance canopy. Then go in and follow the ramp from its foot: parodies of famous paintings hang on the wall in date order, each lit and with its title on a plate. |
 | 145 | Saadiyat Island, 24.54018, 54.39896 | Approach from the west at Present. Check that the point joins Saadiyat to the south with water on the other three sides. Skim the seawall, enter the broad western cone and climb above the galleries to see the golden cone among nine silver ones. Return to 1991 to check that the museum and its reclaimed point disappear. |
 
+### Musée d'Orsay
+
+| Rank | Site and flight centre | Stops and flight |
+|---|---|---|
+| 655 | Paris, 48.860071, 2.326584 | From the river at 1929, 1974, 1991 and Present, look for two pavilions with great clocks and seven arches between them, behind a row of trees. Fly in at any of the seven doors, through the vestibule and out over the hall. At 1929 and 1974 trains stand below, under a glass vault. From 1991 there are stone galleries, sculptures and two towers at the east end. Leave under the gilded clock at the west end, through the hotel to the square. |
+
 ### Mines
 
 From the globe, find the black spades: Hallstatt's from 850 to 420 BCE and again from 1776, Wieliczka's from 1655, Khewra's, Turda's and the Old Timers Mine's from 1929, and Zipaquirá's and St Elijah's at the Present. Descend on one. The spade stands over the mine, with no star or purple eye beside it. From about 2.5 km it comes down before the entrance and an arrow bounces over it, pointing down. Both fade from 105 m and are gone at 80 m, just before the doors open. From inside, no spade hangs over the way out.

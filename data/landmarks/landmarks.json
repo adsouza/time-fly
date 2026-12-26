@@ -75221,14 +75221,16 @@
       "group": "paris-musee-dorsay",
       "name": "Musée d'Orsay",
       "category": "museums & galleries",
-      "anchor": [48.859972, 2.326527],
-      "yaw_deg": 259,
+      "anchor": [48.860071, 2.326584],
+      "yaw_deg": 294.5,
       "footprint": {
-        "rect": [155, 133]
+        "rect": [192, 112]
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 3
+        "shoulder_m": 1.5,
+        "cut_m": 4.3,
+        "walled": true
       },
       "tier": 2,
       "kind": "schematic",
@@ -75238,13 +75240,35 @@
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "paris-musee-dorsay"
+            "site": "paris-musee-dorsay",
+            "phase": "station"
           },
-          "caption": "Paris, 1900",
+          "caption": "Trains for the southwest leave from under a vault of glass and plaster, 1900",
           "sources": [
-            "https://en.wikipedia.org/wiki/Mus%C3%A9e_d'Orsay"
+            "https://pop.culture.gouv.fr/notice/merimee/PA00088689 (Victor Laloux; the hall 32 m high, 40 m wide and 138 m long, its iron frame behind stone fronts; opened 14 July 1900; suburban trains only from 1939)",
+            "https://en.wikipedia.org/wiki/Gare_d%27Orsay (sixteen tracks; a hotel of 370 rooms on the west and south sides; the great ornate clock; statues of the cities it served)",
+            "https://cenicienta.fr/wp-content/uploads/Telechargements/CM/Arts/traces-ecrites-oeuvres-art/20-siecle/Trace-ecrite-gare-orsay.pdf (the tracks below ground; the vestibule and open porch along the quay)",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; the outline, its seven bays and two pavilions on the river, the canopy on the square)",
+            "Builder's estimates: the depth of the tracks, the vestibule's vaults, the roof's section, the platforms (two of them, four tracks) and the trains are simplified"
           ],
-          "top_m": 37.25
+          "top_m": 40
+        },
+        {
+          "from": 1986,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-musee-dorsay",
+            "phase": "museum"
+          },
+          "caption": "Gae Aulenti's stone galleries line the old station's hall, 1986",
+          "sources": [
+            "https://pop.culture.gouv.fr/notice/merimee/PA00088689 (the conversion decided in 1977; open 1 December 1986)",
+            "https://artsandculture.google.com/story/LgWBxC6S6xQA8A (Aulenti's interior, with two towers at the end of the central aisle; the vault's rosettes restored)",
+            "https://homepages.bluffton.edu/~SULLIVANM/france/paris/dorsayarch/aulenti.html (the aisle sloping gently the length of the hall, the galleries either side)",
+            "Builder's estimates: the sizes of the galleries and towers, and which sculptures stand where (Pompon's bear, Bartholdi's Liberty, Carpeaux's sphere and ten standing figures)"
+          ],
+          "top_m": 40
         }
       ]
     },

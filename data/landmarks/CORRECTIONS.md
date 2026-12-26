@@ -135,6 +135,14 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * They hang at every date from the museum's opening in 1959.
 * The inner face of the ribbon windows is narrower than the real one, to leave wall for the pictures.
 
+### Musée d'Orsay (rank 655)
+
+* The hall is 32 m high, 40 m wide and 138 m long, as the ministry of culture's record gives it. How far its floor lies under the street isn't in the sources; the game puts it 4.35 m down.
+* The station had sixteen tracks. The game draws four, with two platforms and two trains.
+* The outline, the seven bays and the two pavilions on the river follow OpenStreetMap. Where the hall's sides stand within it, the vestibule's vaults, the roof's section and the hotel's floors are the builder's.
+* The museum's towers and side galleries are Gae Aulenti's in outline only. Pompon's bear, Bartholdi's Liberty and Carpeaux's sphere are in the museum's collection, but not in these places.
+* The museum opened in December 1986. The years between, with the station half closed, show it as it was.
+
 ### University of Waterloo (rank 1179)
 
 * Years from the university's own pages: Engineering 1 (now Douglas Wright) 1958, Engineering 2 and 3 1961–1962, Modern Languages 1962, the science buildings and the library 1965 (its last three floors 1970), the Campus Centre, Mathematics & Computer and South Campus Hall 1968, Needles and Matthews Halls 1972, Davis Centre 1988, Engineering 5 2010, Mathematics 3, Engineering 6 and Environment 3 2011, Quantum-Nano Centre 2012, Science Teaching Complex 2015, the health sciences expansion 2016, Engineering 7 2018, the vehicle laboratory 2019, and the join between the Student Life Centre and the gymnasium 2021.
