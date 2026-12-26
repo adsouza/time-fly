@@ -250,11 +250,17 @@ async def check_lost_device(browser, url):
     """The page starts again by itself when it loses its graphics device, but not twice in a row."""
     page = await browser.new_page()
     loads = []
+    console = []
     page.on("domcontentloaded", lambda _: loads.append(page.url))
+    page.on("console", lambda message: console.append(told(message)))
     await page.goto(
         url + "?diagnostics-probe=lost-device", wait_until="domcontentloaded"
     )
-    await check_error(page, "DeviceLost")
+    try:
+        await check_error(page, "DeviceLost")
+    except AssertionError:
+        print(f"{len(loads)} loads. The page's console:", *console, sep="\n")
+        raise
     assert len(loads) == 2, loads
     print("Verified that the page starts again once after a lost graphics device.")
     await page.close()

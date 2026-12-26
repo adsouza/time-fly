@@ -214,8 +214,7 @@ pub(crate) fn record_adapter_limits(
 const RESTARTED_KEY: &str = "timefly.restarted";
 
 /// Starts the page again after a lost graphics device, unless it just did ([`restarts_by_itself`]).
-/// The flight goes on where it was saved, a second ago at most, and the new page offers this
-/// session's crash report. Whether it does.
+/// The flight goes on where it was saved, a second ago at most. Whether it does.
 ///
 /// Safari draws in a process of its own. When that ends, which an iPad short of memory does to it,
 /// every page loses its device, and only a new page gets all of it back (#1201).
@@ -235,6 +234,8 @@ fn restart_page(shared: &Shared) -> bool {
         "timefly::page",
         "the page starts again: its graphics device was lost",
     );
+    // The new page would wait for the player to dismiss a notice of a crash they haven't seen.
+    shared.update_record(|record| record.acknowledged = true);
     record_crash(shared);
     web_sys::window().is_some_and(|window| window.location().reload().is_ok())
 }
