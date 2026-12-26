@@ -1,5 +1,7 @@
 use super::*;
+use crate::doors::{Door, MAX_LAMPS, OAK, distance_to_rooms};
 use crate::interiors::probe::hits;
+use crate::prelude::*;
 use crate::{Seat, moving};
 use timefly_core::landmarks::table::{Entry, shipped};
 

@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/timefly_flow", "crates/timefly_core", "crates/timefly_worldgen", "crates/timefly_geom", "crates/timefly_landmarks", "crates/timefly_railways", "crates/timefly_wildlife", "crates/timefly_texgen", "crates/timefly_score", "crates/timefly_settlement", "crates/timefly", "crates/timefly_worker"]
+members = ["crates/timefly_flow", "crates/timefly_core", "crates/timefly_worldgen", "crates/timefly_geom", "crates/timefly_landmarks_kit", "crates/timefly_landmarks_frangistan", "crates/timefly_landmarks_west_asia", "crates/timefly_landmarks_africa", "crates/timefly_landmarks_south_asia", "crates/timefly_landmarks_east_asia", "crates/timefly_landmarks_southeast_asia", "crates/timefly_landmarks_americas", "crates/timefly_landmarks_art", "crates/timefly_landmarks_engineering", "crates/timefly_landmarks_civic", "crates/timefly_landmarks", "crates/timefly_railways", "crates/timefly_wildlife", "crates/timefly_texgen", "crates/timefly_score", "crates/timefly_settlement", "crates/timefly", "crates/timefly_worker"]
 resolver = "3"
 
 # `wesl` 0.6.0 puts the parts of a composed shader in the order of a randomly seeded hash map, so a
@@ -34,7 +34,40 @@ codegen-units = 64
 codegen-units = 64
 
 [profile.dev.package.timefly_landmarks]
-codegen-units = 64
+codegen-units = 32
+
+[profile.dev.package.timefly_landmarks_kit]
+codegen-units = 32
+
+[profile.dev.package.timefly_landmarks_frangistan]
+codegen-units = 32
+
+[profile.dev.package.timefly_landmarks_west_asia]
+codegen-units = 32
+
+[profile.dev.package.timefly_landmarks_africa]
+codegen-units = 32
+
+[profile.dev.package.timefly_landmarks_south_asia]
+codegen-units = 32
+
+[profile.dev.package.timefly_landmarks_east_asia]
+codegen-units = 32
+
+[profile.dev.package.timefly_landmarks_southeast_asia]
+codegen-units = 32
+
+[profile.dev.package.timefly_landmarks_americas]
+codegen-units = 32
+
+[profile.dev.package.timefly_landmarks_art]
+codegen-units = 32
+
+[profile.dev.package.timefly_landmarks_engineering]
+codegen-units = 32
+
+[profile.dev.package.timefly_landmarks_civic]
+codegen-units = 32
 
 # proptest 1.12's float sampler has a debug assertion with the wrong sign: for a range like
 # `0.02f32..60.0`, whose low end is off the high end's grid, about 1 draw in 15 million lands a
@@ -97,6 +130,39 @@ codegen-units = 1
 opt-level = "s"
 
 [profile.web-release.package.timefly_landmarks]
+opt-level = "s"
+
+[profile.web-release.package.timefly_landmarks_kit]
+opt-level = "s"
+
+[profile.web-release.package.timefly_landmarks_frangistan]
+opt-level = "s"
+
+[profile.web-release.package.timefly_landmarks_west_asia]
+opt-level = "s"
+
+[profile.web-release.package.timefly_landmarks_africa]
+opt-level = "s"
+
+[profile.web-release.package.timefly_landmarks_south_asia]
+opt-level = "s"
+
+[profile.web-release.package.timefly_landmarks_east_asia]
+opt-level = "s"
+
+[profile.web-release.package.timefly_landmarks_southeast_asia]
+opt-level = "s"
+
+[profile.web-release.package.timefly_landmarks_americas]
+opt-level = "s"
+
+[profile.web-release.package.timefly_landmarks_art]
+opt-level = "s"
+
+[profile.web-release.package.timefly_landmarks_engineering]
+opt-level = "s"
+
+[profile.web-release.package.timefly_landmarks_civic]
 opt-level = "s"
 
 [profile.web-release.package.glam]

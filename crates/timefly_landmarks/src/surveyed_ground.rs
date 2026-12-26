@@ -9,7 +9,7 @@ use timefly_core::terrain::{LodSettings, drawn_ground_m};
 use timefly_core::works::MAX_GRADED_STEP_M;
 
 /// How far (m) a landmark sinks below the lowest drawn ground under it.
-pub const EMBED_M: f64 = 0.3;
+pub use timefly_landmarks_kit::EMBED_M;
 /// The lowest drawn ground (m) under `p`'s footprint, less [`EMBED_M`]: its centre, corners
 /// and edge midpoints; on a pad graded into the grid, a 5 × 5 lattice over the footprint set in
 /// a texel from its edges. The grid's texels (hundreds of metres) blend the flattened pad into

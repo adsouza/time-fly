@@ -22,7 +22,22 @@ GEOM_DEPS = ("bevy_asset", "bevy_color", "bevy_math", "bevy_mesh")
 # The landmark models: pure generators from the core's typed stages to meshes and colliders. The
 # shell's `landmarks` module spawns them; the crate itself never touches the ECS.
 LANDMARKS = ROOT / "timefly_landmarks"
+LANDMARKS_KIT = ROOT / "timefly_landmarks_kit"
+LANDMARK_WORLD_CRATES = (
+    "timefly_landmarks_frangistan",
+    "timefly_landmarks_west_asia",
+    "timefly_landmarks_africa",
+    "timefly_landmarks_south_asia",
+    "timefly_landmarks_east_asia",
+    "timefly_landmarks_southeast_asia",
+    "timefly_landmarks_americas",
+    "timefly_landmarks_art",
+    "timefly_landmarks_engineering",
+    "timefly_landmarks_civic",
+)
 LANDMARK_DEPS = ("timefly_core", "timefly_geom", "bevy_math", "bevy_mesh", "bevy_asset", "bevy_color", "serde", "serde_json")
+LANDMARK_ALL_DEPS = LANDMARK_DEPS + ("timefly_landmarks_kit",) + LANDMARK_WORLD_CRATES
+LANDMARK_WORLD_DEPS = LANDMARK_DEPS + ("timefly_landmarks_kit",)
 LANDMARK_MEMOS = {
     "surveyed_ground.rs": "thread-local memo of surveyed landmark seating heights",
 }
@@ -750,8 +765,17 @@ def violations(
             yield f"flow decisions cannot depend on {dep['name']}"
     models = next(p for p in metadata["packages"] if p["name"] == "timefly_landmarks")
     for dep in models["dependencies"]:
-        if dep["kind"] != "dev" and dep["name"] not in LANDMARK_DEPS:
+        if dep["kind"] != "dev" and dep["name"] not in LANDMARK_ALL_DEPS:
             yield f"landmark models cannot depend on {dep['name']}"
+    kit = next(p for p in metadata["packages"] if p["name"] == "timefly_landmarks_kit")
+    for dep in kit["dependencies"]:
+        if dep["kind"] != "dev" and dep["name"] not in LANDMARK_DEPS:
+            yield f"timefly_landmarks_kit cannot depend on {dep['name']}"
+    for name in LANDMARK_WORLD_CRATES:
+        pkg = next(p for p in metadata["packages"] if p["name"] == name)
+        for dep in pkg["dependencies"]:
+            if dep["kind"] != "dev" and dep["name"] not in LANDMARK_WORLD_DEPS:
+                yield f"{name} cannot depend on {dep['name']}"
     animals = next(p for p in metadata["packages"] if p["name"] == "timefly_wildlife")
     for dep in animals["dependencies"]:
         if dep["kind"] != "dev" and dep["name"] not in WILDLIFE_DEPS:
@@ -797,7 +821,14 @@ def violations(
     shell_imports = {}
     seams_used = set()
     fat_slimmed = set()
-    landmark_roots = [landmarks_root] if landmarks_root and (landmarks_root / "src").exists() else []
+    landmark_roots = [
+        root for root in (
+            landmarks_root,
+            LANDMARKS_KIT,
+            *(ROOT / name for name in LANDMARK_WORLD_CRATES),
+        )
+        if root and (root / "src").exists()
+    ]
     wildlife_roots = [wildlife_root] if wildlife_root and (wildlife_root / "src").exists() else []
     settlement_roots = [settlement_root] if settlement_root and (settlement_root / "src").exists() else []
     geom_roots = [geom_root] if geom_root and (geom_root / "src").exists() else []
