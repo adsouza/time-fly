@@ -484,7 +484,7 @@ fn two_rows_of_hints_have_as_many_each() {
     // The keys too.
     let mut f = Fixture::new(900);
     let hints = f.hint_rects();
-    assert_eq!((f.rows(), hints.len()), (2, 12));
+    assert_eq!((f.rows(), hints.len()), (2, 11));
     assert!((hints[5].center().y - hints[0].center().y).abs() < 1.0);
     assert!(hints[6].min.y > hints[5].max.y);
 }

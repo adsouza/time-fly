@@ -17,6 +17,10 @@ pub(in crate::flight_input) fn frame<'k>(
         over_ui: false,
         mouse_pressed: false,
         mouse_look: Vec2::ZERO,
+        mouse_pan: Vec2::ZERO,
+        mouse_orbit: Vec2::ZERO,
+        orbiting: false,
+        orbit_started: false,
         raw_scroll_lines: 0.0,
         lost_focus: false,
         window_focused: true,
@@ -95,22 +99,17 @@ fn the_game_holding_the_controls_stops_the_throttles() {
     assert_eq!(intent.movement.move_local, Vec3::ZERO);
 }
 
-/// Owner's ask (2026-12-16): the Minecraft keys' climb and descent speed up with the height the
-/// last step reported; the climb throttle's 1x does not, and the game holding the controls
-/// still stops them.
+/// Both the Unity (`E` / `Q`) and Minecraft (`Space` / `Shift`) held climbs speed up with height
+/// above the surface, and stop when the game holds the controls.
 #[test]
-fn the_minecraft_climb_follows_the_height_and_the_throttle_does_not() {
+fn held_climbs_follow_the_height_in_both_schemes() {
     let held = |key: KeyCode, view: FlightView, agl_m: f32, minecraft: bool| {
         let mut keys = ButtonInput::default();
         keys.press(key);
         let mut f = frame(&keys, view);
         f.minecraft = minecraft;
         let limits = ThrottleLimits { agl_m, ..default() };
-        let mut throttles = Throttles::default();
-        if !minecraft {
-            throttles.set(0.0, 1.0);
-        }
-        let asked = decide_intent(&mut InputState::default(), &f, throttles, limits);
+        let asked = decide_intent(&mut InputState::default(), &f, Throttles::default(), limits);
         finish_intent(asked, &f, false, limits)
             .1
             .movement
@@ -128,8 +127,15 @@ fn the_minecraft_climb_follows_the_height_and_the_throttle_does_not() {
         held(KeyCode::Space, FlightView::Uncontrolled, 300_000.0, true),
         0.0
     );
-    // The throttles: a full climb throttle is 1x whatever the height.
-    assert_eq!(held(KeyCode::KeyQ, region, 300_000.0, false), 1.0);
+    // Unity controls: `E` climbs and `Q` descends, scaling the same way.
+    assert_eq!(held(KeyCode::KeyE, region, 50.0, false), 1.0);
+    assert_eq!(held(KeyCode::KeyQ, region, 50.0, false), -1.0);
+    assert_eq!(held(KeyCode::KeyE, region, 300_000.0, false), 4.0);
+    assert_eq!(held(KeyCode::KeyQ, region, 300_000.0, false), -4.0);
+    assert_eq!(
+        held(KeyCode::KeyE, FlightView::Uncontrolled, 300_000.0, false),
+        0.0
+    );
 }
 
 #[test]

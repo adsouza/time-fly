@@ -9,11 +9,13 @@ mod target;
 mod throttle_rules;
 mod tilt;
 mod touch;
+pub mod unity;
 
 use bevy::ecs::system::SystemParam;
 use bevy::input::InputSystems;
 use bevy::input::mouse::{AccumulatedMouseMotion, AccumulatedMouseScroll, MouseScrollUnit};
 use bevy::input::touch::{TouchInput, TouchPhase};
+use bevy::math::DVec3;
 use bevy::picking::Pickable;
 use bevy::prelude::*;
 use bevy::ui::{CalculatedClip, UiGlobalTransform};
@@ -49,6 +51,7 @@ pub(crate) use self::throttle_rules::ThrottleLimits;
 use self::throttle_rules::{apply_limits, controls_handed_over};
 use self::tilt::Tipped;
 use self::touch::{Gestures, TouchIntent};
+use self::unity::{ORBIT_MODIFIERS, limit_horizontal, unity_step};
 
 /// The writer of [`Throttles`] for everything but the keys (which this module steps itself):
 /// navigation stops them for a placement and caps them through a crossing, and the region fly
@@ -103,6 +106,21 @@ const SCROLL_COAST_S: f64 = 0.12;
 const MAX_SCROLL_COAST_LINES: f64 = 4.0;
 const SCROLL_STOP_LINES: f64 = 0.005;
 
+/// Where an orbit drag pivots: a unit direction on the globe, or a region-local point in metres.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub enum OrbitPivot {
+    Globe(DVec3),
+    Region(DVec3),
+}
+
+/// One frame of true orbit (`Alt`/`Option` + Left-drag in Unity controls).
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct OrbitStep {
+    pub pivot: OrbitPivot,
+    /// Pointer movement while orbiting, in logical pixels (y down).
+    pub delta: Vec2,
+}
+
 /// Motion for the current frame, in the same local axes as the keyboard. The duration is
 /// normally the frame time. For a fast gesture it can be longer, so motion tracks finger
 /// displacement even when the frame time is short.
@@ -112,6 +130,11 @@ pub struct FlightIntent {
     pub dt_s: f64,
     pub look_delta: Vec2,
     pub scroll_lines: f64,
+    /// Whether scrolling dollies along the camera's look direction (Unity controls) rather than
+    /// climbing/descending vertically (Minecraft controls and scripted inputs).
+    pub scroll_dolly: bool,
+    /// Active true orbit around a focus pivot, if orbiting this frame.
+    pub orbit: Option<OrbitStep>,
     pub leave: bool,
     /// Which way the climb is being asked for right now, by any control: 1 up, −1 down, 0 not.
     /// Unlike the climb itself, which a throttle keeps after its keys are let go and a floor
@@ -120,13 +143,24 @@ pub struct FlightIntent {
 }
 
 impl FlightIntent {
-    pub(crate) fn scroll_climb(&self) -> f32 {
+    /// `(scroll_forward, scroll_climb)` in multiples of the current height-scaled speed for a view
+    /// looking `look_down_deg` below the horizontal (negative looks up). When [`Self::scroll_dolly`]
+    /// is set, scrolling up moves forward along the look ray (`+cos` horizontal, `−sin` vertical);
+    /// otherwise scrolling moves purely vertically ([`Self::scroll_climb`]).
+    pub(crate) fn scroll_move_at(&self, look_down_deg: f64) -> (f32, f32) {
         let dt = self.dt_s.min(f64::from(MAX_STEP_S));
-        if dt > 0.0 && self.scroll_lines.is_finite() {
-            (-self.scroll_lines * SCROLL_CLIMB_S_PER_LINE / dt) as f32
-        } else {
-            0.0
+        if dt <= 0.0 || !self.scroll_lines.is_finite() || self.scroll_lines == 0.0 {
+            return (0.0, 0.0);
         }
+        if !self.scroll_dolly {
+            return (
+                0.0,
+                (-self.scroll_lines * SCROLL_CLIMB_S_PER_LINE / dt) as f32,
+            );
+        }
+        let dolly = self.scroll_lines * SCROLL_CLIMB_S_PER_LINE / dt;
+        let rad = look_down_deg.to_radians();
+        ((dolly * rad.cos()) as f32, (-dolly * rad.sin()) as f32)
     }
 }
 
@@ -258,6 +292,19 @@ impl TouchUi<'_, '_> {
     }
 }
 
+/// Which mouse drag is active in Unity controls.
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+enum MouseDrag {
+    #[default]
+    None,
+    /// Left-drag (without Alt/Opt) or Middle-drag: pans across the world.
+    Pan(MouseButton),
+    /// Right-drag: turns the dragonfly and tilts the view.
+    Look,
+    /// Alt/Opt + Left-drag: orbits around the focus pivot.
+    Orbit,
+}
+
 #[derive(Default)]
 struct InputState {
     view: FlightView,
@@ -265,7 +312,12 @@ struct InputState {
     last: Option<(FlightView, NavPhase)>,
     /// Whether last frame flew with the Minecraft controls.
     last_minecraft: Option<bool>,
+    /// Left-drag look in Minecraft controls when the mouse is free.
     mouse_look: bool,
+    /// Active mouse drag in Unity controls.
+    mouse_drag: MouseDrag,
+    /// Focus pivot locked at the start of an orbit drag.
+    orbit_pivot: Option<OrbitPivot>,
     coast_scroll_lines: f64,
     gestures: Gestures,
     swipe: Swipe,
@@ -295,6 +347,8 @@ impl InputState {
             if window == Some(event.window) && !event.focused {
                 lost = true;
                 self.mouse_look = false;
+                self.mouse_drag = MouseDrag::None;
+                self.orbit_pivot = None;
                 self.gestures = Gestures::default();
                 self.clicks = Clicks::default();
                 self.destination = None;
@@ -321,6 +375,16 @@ struct Frame<'k> {
     /// A mouse button went down that is not part of a double-click (or the right-click).
     mouse_pressed: bool,
     mouse_look: Vec2,
+    /// Mouse pan delta in logical pixels (y down), while Left-dragging (no Alt) or Middle-dragging
+    /// in Unity controls.
+    mouse_pan: Vec2,
+    /// Mouse orbit delta in logical pixels (y down), while `Alt`/`Option` + Left-dragging in Unity
+    /// controls.
+    mouse_orbit: Vec2,
+    /// Whether an orbit drag is active this frame.
+    orbiting: bool,
+    /// Whether an orbit drag started on this frame (pick a fresh pivot).
+    orbit_started: bool,
     raw_scroll_lines: f64,
     lost_focus: bool,
     window_focused: bool,
@@ -437,6 +501,28 @@ fn gather_intent(
     auto_climb.set_if_neq(climb);
     tip(&mut state.tipped, &frame, to_place, &mut asked);
     let (next, mut intent) = finish_intent(asked, &frame, to_place, *limits);
+    if !frame.minecraft && intent.scroll_lines != 0.0 && intent.climb_held == 0.0 {
+        let look_down = target_world.look_down_deg(frame.view);
+        let (_, vertical) = intent.scroll_move_at(look_down);
+        if vertical != 0.0 {
+            intent.climb_held = vertical.signum();
+        }
+    }
+    if frame.orbiting {
+        if frame.orbit_started || state.orbit_pivot.is_none() {
+            state.orbit_pivot = target_world.pick_orbit_pivot(frame.view, in_water);
+        }
+        if let Some(pivot) = state.orbit_pivot
+            && frame.mouse_orbit != Vec2::ZERO
+        {
+            intent.orbit = Some(OrbitStep {
+                pivot,
+                delta: frame.mouse_orbit,
+            });
+        }
+    } else {
+        state.orbit_pivot = None;
+    }
     if *throttles != next {
         *throttles = next;
     }
@@ -478,12 +564,17 @@ fn read_frame<'k>(
         .replace(minecraft)
         .is_some_and(|before| before != minecraft);
     if switched {
+        state.mouse_look = false;
+        state.mouse_drag = MouseDrag::None;
+        state.orbit_pivot = None;
         state.clicks = Clicks::default();
         state.minecraft.reset();
     }
     if state.view != view {
         state.view = view;
         state.mouse_look = false;
+        state.mouse_drag = MouseDrag::None;
+        state.orbit_pivot = None;
         state.gestures.cancel_taps();
         state.clicks = Clicks::default();
         state.minecraft.reset();
@@ -491,21 +582,81 @@ fn read_frame<'k>(
     let modal = ui.screens.any();
     // A grabbed mouse has no pointer: whatever its hidden cursor is over, it flies.
     let over_ui = (!grabbed && ui.pointer_over_ui.as_ref().is_some_and(|o| o.0)) || modal;
+    // Without a keyboard the throttles still fly as set.
+    let in_text = devices.message_focus.shown_message_has_focus();
+    let keys = if in_text {
+        no_keys
+    } else {
+        devices.keys.as_deref().unwrap_or(no_keys)
+    };
+    // The focus just left the text with a combo still held (`Shift+↑` extending a selection,
+    // then `Esc` or a click away): that press was the text's, so it does not step the throttle.
+    let focus_left_text = std::mem::replace(&mut state.keys_were_in_text, in_text) && !in_text;
+    let alt_held = keys.any_pressed(ORBIT_MODIFIERS);
     let mut mouse_pressed = false;
+    let mut orbit_started = false;
     if let Some(mouse) = devices.mouse.as_ref() {
-        if mouse.just_pressed(MouseButton::Left) {
-            state.mouse_look = !over_ui && view != FlightView::Uncontrolled;
-        } else if !mouse.pressed(MouseButton::Left) {
+        if minecraft {
+            state.mouse_drag = MouseDrag::None;
+            state.orbit_pivot = None;
+            if mouse.just_pressed(MouseButton::Left) {
+                state.mouse_look = !over_ui && view != FlightView::Uncontrolled;
+            } else if !mouse.pressed(MouseButton::Left) {
+                state.mouse_look = false;
+            }
+        } else {
             state.mouse_look = false;
+            // Release any finished drag first.
+            let still_down = match state.mouse_drag {
+                MouseDrag::None => false,
+                MouseDrag::Pan(button) => mouse.pressed(button),
+                MouseDrag::Look => mouse.pressed(MouseButton::Right),
+                MouseDrag::Orbit => mouse.pressed(MouseButton::Left),
+            };
+            if !still_down || view == FlightView::Uncontrolled || modal {
+                state.mouse_drag = MouseDrag::None;
+                state.orbit_pivot = None;
+            }
+            if !over_ui && view != FlightView::Uncontrolled {
+                if mouse.just_pressed(MouseButton::Right) {
+                    state.mouse_drag = MouseDrag::Look;
+                    state.orbit_pivot = None;
+                } else if mouse.just_pressed(MouseButton::Middle) {
+                    state.mouse_drag = MouseDrag::Pan(MouseButton::Middle);
+                    state.orbit_pivot = None;
+                } else if mouse.just_pressed(MouseButton::Left) {
+                    if alt_held {
+                        state.mouse_drag = MouseDrag::Orbit;
+                        state.orbit_pivot = None;
+                        orbit_started = true;
+                    } else {
+                        state.mouse_drag = MouseDrag::Pan(MouseButton::Left);
+                        state.orbit_pivot = None;
+                    }
+                }
+            }
         }
         mouse_pressed = mouse.get_just_pressed().next().is_some();
     }
-    // Grabbed, every motion looks (Minecraft); otherwise a drag does.
-    let mouse_look = devices
-        .motion
-        .as_ref()
-        .filter(|_| state.mouse_look || (grabbed && view != FlightView::Uncontrolled))
-        .map_or(Vec2::ZERO, |m| m.delta);
+    let motion = devices.motion.as_ref().map_or(Vec2::ZERO, |m| m.delta);
+    let controllable = view != FlightView::Uncontrolled;
+    // Minecraft: grabbed mouse always looks, else Left-drag looks.
+    // Unity: Right-drag looks, Left/Middle-drag pans, Alt/Opt+Left-drag orbits.
+    let mouse_look = if controllable
+        && ((minecraft && (state.mouse_look || grabbed))
+            || (!minecraft && state.mouse_drag == MouseDrag::Look))
+    {
+        motion
+    } else {
+        Vec2::ZERO
+    };
+    let mouse_pan = if controllable && !minecraft && matches!(state.mouse_drag, MouseDrag::Pan(_)) {
+        motion
+    } else {
+        Vec2::ZERO
+    };
+    let orbiting = controllable && !minecraft && state.mouse_drag == MouseDrag::Orbit;
+    let mouse_orbit = if orbiting { motion } else { Vec2::ZERO };
     let raw_scroll_lines = devices
         .scroll
         .as_ref()
@@ -538,9 +689,8 @@ fn read_frame<'k>(
         real.elapsed_secs_f64(),
     );
 
-    // The Minecraft controls fly to a place with a right-click (Minecraft's "use"): under the
-    // crosshair, the window's centre, while the mouse is grabbed, else under the cursor. The
-    // classic ones with a double-click.
+    // Minecraft flies to a place with a right-click (under the crosshair when grabbed, else under
+    // the cursor). Unity flies to a place with a plain Left double-click (without Alt/Opt).
     let double_click = devices.mouse.as_ref().and_then(|mouse| {
         if minecraft {
             let (_, w) = window?;
@@ -555,29 +705,18 @@ fn read_frame<'k>(
             mouse,
             window.and_then(|(_, w)| w.cursor_position()),
             real.elapsed_secs_f64(),
-            over_ui,
+            over_ui || alt_held,
         )
     });
     // A press that completes a double-click (or the right-click) is setting the destination,
     // not cancelling one.
     let mouse_pressed = mouse_pressed && double_click.is_none();
-    // Likewise for the cursor jitter of a click that pressed and released in one frame, where
-    // `mouse_look` was set by the press and never cleared by the release.
-    let mouse_look = if double_click.is_some() {
-        Vec2::ZERO
+    // Likewise for the cursor jitter of a click that pressed and released in one frame.
+    let (mouse_look, mouse_pan) = if double_click.is_some() {
+        (Vec2::ZERO, Vec2::ZERO)
     } else {
-        mouse_look
+        (mouse_look, mouse_pan)
     };
-    // Without a keyboard the throttles still fly as set.
-    let in_text = devices.message_focus.shown_message_has_focus();
-    let keys = if in_text {
-        no_keys
-    } else {
-        devices.keys.as_deref().unwrap_or(no_keys)
-    };
-    // The focus just left the text with a combo still held (`Shift+↑` extending a selection,
-    // then `Esc` or a click away): that press was the text's, so it does not step the throttle.
-    let focus_left_text = std::mem::replace(&mut state.keys_were_in_text, in_text) && !in_text;
     Frame {
         view,
         phase,
@@ -589,6 +728,10 @@ fn read_frame<'k>(
         over_ui,
         mouse_pressed,
         mouse_look,
+        mouse_pan,
+        mouse_orbit,
+        orbiting,
+        orbit_started,
         raw_scroll_lines,
         lost_focus,
         window_focused: window.is_none_or(|(_, w)| w.focused),
@@ -652,7 +795,9 @@ fn decide_intent(
         let (axes, activity) = state.minecraft.step(keys, f.now_s);
         (before, axes, activity)
     } else {
-        throttle_step(before, keys, dt_s, f.mac)
+        // Unity controls: held keys move the fly directly without stepping throttles.
+        let (axes, activity) = unity_step(keys);
+        (before, axes, activity)
     };
     step_glide(&mut state.swipe, f, &mut next, limits.max_cruise);
     if view == FlightView::Uncontrolled {
@@ -662,9 +807,13 @@ fn decide_intent(
     }
     apply_limits(&mut next, limits);
     let leave = keys.just_pressed(LEAVE_KEY);
-    let travel = f.touch.travel * (SCREEN_S / f.short_side);
+    // Mouse pan drags the ground under the cursor: dragging right moves the fly left (-x),
+    // dragging down moves the fly forward (-z), matching touch travel.
+    let pan_travel = Vec2::new(-f.mouse_pan.x, -f.mouse_pan.y);
+    let travel = (f.touch.travel + pan_travel) * (SCREEN_S / f.short_side);
     let travel_s = Vec3::new(travel.x, -f.touch.spread * SPREAD_S, travel.y);
-    // `↑` / `↓` tilt the view as a vertical drag would (dragging down looks further down).
+    // `↑` / `↓` (or `Alt`+arrows in Minecraft) tilt the view as a vertical drag would (dragging
+    // down looks further down).
     let key_look_px =
         -held.pitch * KEY_PITCH_DEG_PER_S.to_radians() * dt_s as f32 / LOOK_RADIANS_PER_PX;
     let look_delta = f.mouse_look + f.touch.look + Vec2::new(0.0, key_look_px);
@@ -690,12 +839,19 @@ fn decide_intent(
         || travel_s != Vec3::ZERO
         || keys_active.any_held
         || (f.mouse_look != Vec2::ZERO && !f.grabbed)
+        || f.mouse_orbit != Vec2::ZERO
+        || f.orbiting
         || f.raw_scroll_lines != 0.0
         || scroll_lines != 0.0
         || leave;
     if !can_target || interrupted || f.touch.started {
         state.destination = None;
     }
+    let scroll_climb_sign = if f.minecraft {
+        -scroll_lines as f32
+    } else {
+        0.0
+    };
     Asked {
         throttles: next,
         held,
@@ -703,7 +859,7 @@ fn decide_intent(
         look_delta,
         scroll_lines,
         leave,
-        climb_held: [keys_active.climb, -scroll_lines as f32]
+        climb_held: [keys_active.climb, scroll_climb_sign]
             .into_iter()
             .find(|c| *c != 0.0)
             .map_or(0.0, f32::signum),
@@ -745,18 +901,23 @@ fn finish_intent(
         climb,
         ..
     } = asked;
-    if f.minecraft {
-        // The held keys, within the cruise's cap; nothing while the game holds the controls.
-        if f.view == FlightView::Uncontrolled || to_place {
-            held.move_local.y = 0.0;
-            held.move_local.z = 0.0;
-        }
+    if f.view == FlightView::Uncontrolled || to_place {
+        held.move_local = Vec3::ZERO;
+    } else if f.minecraft {
         limit_cruise(&mut held, limits.max_cruise);
         speed_up_climb(&mut held, limits.agl_m);
     } else {
-        // The axes carry the throttles as stopped and limited this frame.
-        held.move_local.y = next.climb();
-        held.move_local.z = -next.cruise();
+        // Unity controls: held keys capped by the globe's speed cap and scaled vertically with
+        // height. Any programmatic throttles (used by legacy tests/tools) also apply if non-zero.
+        if next.cruise() != 0.0 {
+            held.move_local.z = -next.cruise();
+        }
+        if next.climb() != 0.0 {
+            held.move_local.y = next.climb();
+        } else {
+            unity::speed_up_climb(&mut held, limits.agl_m);
+        }
+        limit_horizontal(&mut held, limits.max_cruise);
     }
     let glide = next.glide();
     if glide != Vec2::ZERO {
@@ -776,6 +937,8 @@ fn finish_intent(
             dt_s,
             look_delta,
             scroll_lines,
+            scroll_dolly: !f.minecraft,
+            orbit: None,
             leave,
             climb_held,
         },

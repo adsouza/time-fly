@@ -309,8 +309,12 @@ impl Fixture {
     }
 
     fn mouse(&mut self, state: ButtonState, motion: Vec2) {
+        self.mouse_button(MouseButton::Left, state, motion);
+    }
+
+    fn mouse_button(&mut self, button: MouseButton, state: ButtonState, motion: Vec2) {
         let event = MouseButtonInput {
-            button: MouseButton::Left,
+            button,
             state,
             window: self.window,
         };
@@ -354,7 +358,7 @@ fn the_strip_sits_above_the_slider_in_one_row_at_1280() {
         let label = format!("{kind:?} {world:?} mac {mac}");
         assert_eq!(
             f.hints().len(),
-            hints(kind, world, mac, KeySet::Classic).len(),
+            hints(kind, world, mac, KeySet::Unity).len(),
             "{label}"
         );
         assert_eq!(f.rows(), 1, "{label}: one row at 1,280 px");
@@ -491,7 +495,7 @@ fn the_variant_follows_the_last_input() {
     f.key(KeyCode::KeyA, ButtonState::Released);
     assert_eq!(f.kind(), InputKind::Keyboard);
     f.settle();
-    assert!(f.texts().contains(&"Turn".to_string()), "{:?}", f.texts());
+    assert!(f.texts().contains(&"Orbit".to_string()), "{:?}", f.texts());
     // A mouse, long after a touch, is the keys' variant too.
     f.touch(1, TouchPhase::Started, p);
     f.touch(1, TouchPhase::Ended, p);
@@ -547,9 +551,13 @@ fn a_drag_over_the_strip_turns_the_view() {
     let mouse_drag = |f: &mut Fixture, at: Vec2| {
         f.cursor(at);
         f.run(2);
-        f.mouse(ButtonState::Pressed, Vec2::new(30.0, 0.0));
+        f.mouse_button(
+            MouseButton::Right,
+            ButtonState::Pressed,
+            Vec2::new(30.0, 0.0),
+        );
         let turned = look(f);
-        f.mouse(ButtonState::Released, Vec2::ZERO);
+        f.mouse_button(MouseButton::Right, ButtonState::Released, Vec2::ZERO);
         f.run(2);
         turned
     };

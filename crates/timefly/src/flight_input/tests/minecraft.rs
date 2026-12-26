@@ -209,7 +209,7 @@ fn no_grab_from_the_hud_and_none_kept_without_the_focus() {
 }
 
 #[test]
-fn the_classic_controls_never_grab() {
+fn the_unity_controls_never_grab() {
     let (mut app, _) = globe_app();
     app.init_resource::<ButtonInput<MouseButton>>();
     mouse(&mut app).press(MouseButton::Left);
@@ -252,12 +252,9 @@ fn c_switches_the_controls_and_remembers_them() {
         .init_resource::<Settings>()
         .insert_resource(store.clone());
     app.update();
-    keys(&mut app).press(KeyCode::ShiftLeft);
-    keys(&mut app).press(KeyCode::ArrowUp);
+    app.world_mut().resource_mut::<Throttles>().set(1.0, 0.0);
     app.update();
     assert!(app.world().resource::<Throttles>().cruise() > 0.0);
-    keys(&mut app).release_all();
-    clear(&mut app);
 
     type_c(&mut app, &[]);
     assert_eq!(scheme(&app), ControlScheme::Minecraft);
@@ -271,14 +268,14 @@ fn c_switches_the_controls_and_remembers_them() {
     clear(&mut app);
     assert!(grabbed(&app));
     type_c(&mut app, &[]);
-    assert_eq!(scheme(&app), ControlScheme::Classic);
-    assert!(!grabbed(&app), "the classic controls leave the mouse free");
+    assert_eq!(scheme(&app), ControlScheme::Unity);
+    assert!(!grabbed(&app), "the Unity controls leave the mouse free");
     let cursor = cursor(&mut app, window);
     assert_eq!(
         (cursor.grab_mode, cursor.visible),
         (CursorGrabMode::None, true)
     );
-    assert_eq!(saved(&store), Some(ControlScheme::Classic));
+    assert_eq!(saved(&store), Some(ControlScheme::Unity));
 }
 
 /// Copying (`Ctrl+C`, `Cmd+C`) is not a switch, nor is a `C` typed over the credits.
@@ -305,7 +302,7 @@ fn c_with_a_modifier_or_under_a_screen_switches_nothing() {
     );
     app.insert_resource(CreditsOpen(false));
     type_c(&mut app, &[KeyCode::ShiftLeft]);
-    assert_eq!(scheme(&app), ControlScheme::Classic, "Shift only descends");
+    assert_eq!(scheme(&app), ControlScheme::Unity, "Shift only descends");
 }
 
 /// A right-click flies to the spot under the crosshair; looking about with the grabbed mouse

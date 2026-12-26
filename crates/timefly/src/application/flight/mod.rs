@@ -8,9 +8,12 @@
 mod axes;
 mod step;
 
-pub use axes::{CLIMB_AXIS_RANGE, CLIMB_RANGE, CRUISE_RANGE, FlightAxes, clamp_axes};
+pub use axes::{
+    CLIMB_AXIS_RANGE, CLIMB_RANGE, CRUISE_RANGE, FlightAxes, HORIZONTAL_AXIS_RANGE, clamp_axes,
+};
 pub use step::{
-    FlyWish, bounce_share, fly_step, fly_step_reporting, fly_wish, heads_into, look_step, sweep_fly,
+    FlyWish, bounce_share, fly_step, fly_step_reporting, fly_wish, heads_into, look_step,
+    orbit_fly_step, sweep_fly,
 };
 
 use bevy::ecs::system::SystemParam;
@@ -217,6 +220,9 @@ pub struct FlyInput {
     /// after [`clamp_axes`] (a line is a burst of seconds, beyond the throttle range) and
     /// before the floor and the ceiling.
     pub scroll_climb: f32,
+    /// The wheel's forward dolly this frame (positive forward along heading), as a multiple of
+    /// [`fly_speed`] added after [`clamp_axes`] when scrolling dollies along the look ray.
+    pub scroll_forward: f32,
     /// Pointer movement while dragging, in logical pixels (y down).
     pub look_delta: Vec2,
     /// Turning in [−1, 1], `+1` to the right (`→`), at [`TURN_DEG_PER_S`].

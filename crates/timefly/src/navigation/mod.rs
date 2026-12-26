@@ -72,6 +72,7 @@ use timefly_core::work::Doing;
 use tracing::instrument;
 
 use crate::application::dive::DiveState;
+use crate::application::flight::chase_look_pitch_deg;
 pub use crate::application::navigation::Navigation;
 use crate::application::placement::{Arrival, FlyPlacements, FlyPlacer};
 pub use crate::application::schedule::NavigationSystems;
@@ -88,7 +89,7 @@ use crate::fly_camera::{
     flight_surface_m, fly_speed,
 };
 use crate::globe_flight::{
-    GlobeChase, GlobeFlightState, GlobeFlightSystems, GlobeLook, globe_input,
+    GlobeChase, GlobeFlightState, GlobeFlightSystems, GlobeLook, globe_input_for,
 };
 use crate::region::frames::FrameCache;
 use crate::region::{
@@ -968,7 +969,11 @@ fn navigate(
         p.y as f32 - ground_m,
     );
     let velocity = velocity_at_edges(xz, measured, wish);
-    let vertical = flies.intent.movement.move_local.y + flies.intent.scroll_climb();
+    let vertical = flies.intent.movement.move_local.y
+        + flies
+            .intent
+            .scroll_move_at(chase_look_pitch_deg(flies.placer.fly().pitch))
+            .1;
     let water = world.water_observation(time.years());
     let refresh = water.refresh(nav.phase) && !world.diving();
     let climb_key = climbs_away(&mut nav, flies.intent.leave, world.diving());
@@ -997,7 +1002,13 @@ fn navigate(
         globe_altitude_km: flight.altitude_km,
         globe_dir: RenderDir(flight.dir),
         globe_heading: flight.heading,
-        globe_dive: globe_dive(nav.phase, state, &flight, &flies.intent),
+        globe_dive: globe_dive(
+            nav.phase,
+            state,
+            &flight,
+            flies.look.offset_deg,
+            &flies.intent,
+        ),
         approach: nav.approach,
         region_height_m: flies.placer.fly().pos_m.y as f32,
         shown_density: nav.density,
@@ -1201,6 +1212,7 @@ fn globe_dive(
     phase: NavPhase,
     state: RegionState,
     flight: &GlobeFlight,
+    look_offset_deg: f64,
     intent: &FlightIntent,
 ) -> Option<(RenderDir, f64)> {
     if phase != NavPhase::Globe
@@ -1209,12 +1221,9 @@ fn globe_dive(
     {
         return None;
     }
-    let (input, _) = globe_input(
-        intent.movement,
-        Vec2::ZERO,
-        intent.scroll_lines,
-        intent.dt_s,
-    );
+    let look_down =
+        timefly_core::flight::chase::globe_view_pitches_deg(flight.altitude_km, look_offset_deg).1;
+    let (input, _) = globe_input_for(intent, look_down);
     predicted_dive_point(
         *flight,
         input.forward,

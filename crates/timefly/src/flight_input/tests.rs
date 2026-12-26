@@ -897,7 +897,7 @@ fn a_destination_stops_the_throttles() {
         .press(ArrowRight);
     app.update();
     assert_eq!(movement(&app).move_local.z, 0.0);
-    assert_eq!(movement(&app).turn, 1.0);
+    assert_eq!(movement(&app).move_local.x, 1.0);
     let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
     keys.release(ArrowRight);
     keys.clear();
@@ -907,32 +907,36 @@ fn a_destination_stops_the_throttles() {
         0.0,
         "the destination stays cancelled"
     );
-    assert_eq!(movement(&app).turn, 0.0);
+    assert_eq!(movement(&app).move_local.x, 0.0);
     assert_eq!(throttles(&app), (0.0, 0.0));
 }
 
-/// `↑` looks up and `↓` down, at [`KEY_PITCH_DEG_PER_S`], as a vertical drag would (dragging
-/// down looks further down), so the world's own tilt limits apply.
+/// In Unity controls, `↑` / `↓` fly forward and back while held without tilting the view.
 #[test]
-fn the_up_arrow_tilts_the_view_up_as_a_drag_would() {
+fn arrows_fly_forward_and_back_without_tilting() {
     let (mut app, _) = globe_app();
     app.init_resource::<ButtonInput<KeyCode>>();
     app.world_mut()
         .resource_mut::<GlobeFlightState>()
         .0
         .altitude_km = 5_000.0;
-    let per_frame_px = KEY_PITCH_DEG_PER_S.to_radians() * STEP.as_secs_f32()
-        / crate::fly_camera::LOOK_RADIANS_PER_PX;
-    for (key, sign) in [(ArrowUp, -1.0), (ArrowDown, 1.0)] {
+    for (key, expected_z) in [(ArrowUp, -1.0), (ArrowDown, 1.0)] {
         app.world_mut().resource_mut::<GlobeLook>().offset_deg = 0.0;
         app.world_mut()
             .resource_mut::<ButtonInput<KeyCode>>()
             .press(key);
         app.update();
-        let look = app.world().resource::<FlightIntent>().look_delta;
-        assert_eq!(look, Vec2::new(0.0, sign * per_frame_px), "{key:?}");
-        let offset = app.world().resource::<GlobeLook>().offset_deg;
-        assert_eq!(offset.signum(), f64::from(sign), "{key:?}: {offset}°");
+        assert_eq!(
+            app.world().resource::<FlightIntent>().movement.move_local.z,
+            expected_z,
+            "{key:?}"
+        );
+        assert_eq!(
+            app.world().resource::<FlightIntent>().look_delta,
+            Vec2::ZERO,
+            "{key:?}"
+        );
+        assert_eq!(app.world().resource::<GlobeLook>().offset_deg, 0.0);
         let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
         keys.release(key);
         keys.clear();
@@ -985,6 +989,8 @@ mod clicks;
 mod copyable;
 
 mod minecraft;
+
+mod unity;
 
 pub(super) mod decide;
 

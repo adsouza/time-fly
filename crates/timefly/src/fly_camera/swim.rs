@@ -224,7 +224,8 @@ pub(super) fn step_dive(
     let p = fly.pos_m;
     let intent = &*world.intent;
     let dt_s = intent.dt_s.min(f64::from(MAX_STEP_S));
-    let up = f64::from(intent.movement.move_local.y + intent.scroll_climb());
+    let (scroll_forward, scroll_climb) = intent.scroll_move_at(chase_look_pitch_deg(fly.pitch));
+    let up = f64::from(intent.movement.move_local.y + scroll_climb);
     let hovered = here.filter(Column::wades).filter(|w| {
         let surface_m = flight_surface_m(&region.grid, &LodSettings::region(), p.x, p.z);
         hovers_on(p, w.level_m, surface_m)
@@ -261,8 +262,11 @@ pub(super) fn step_dive(
         None => {}
     }
     if dive.submerged() {
+        let orbit_delta = intent
+            .orbit
+            .and_then(|o| matches!(o.pivot, OrbitPivot::Region(_)).then_some(o.delta));
         let input = FlyInput {
-            look_delta: intent.look_delta,
+            look_delta: orbit_delta.unwrap_or(intent.look_delta),
             turn: intent.movement.turn,
             dt_s: dt_s as f32,
             // The view may tilt far up, to the surface, as under a roof.
@@ -275,7 +279,10 @@ pub(super) fn step_dive(
         let wish = if dive.closing() {
             DVec3::ZERO
         } else {
-            swim_wish(DVec3::new(m.x, up, m.z), f64::from(yaw))
+            swim_wish(
+                DVec3::new(m.x, up, m.z - f64::from(scroll_forward)),
+                f64::from(yaw),
+            )
         };
         let from = fly.pos_m;
         let near = world.near.as_deref().map_or(&[][..], |n| &n.0);

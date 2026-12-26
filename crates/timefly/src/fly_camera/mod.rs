@@ -82,7 +82,7 @@ pub use crate::application::flight::{
     MAX_SPEED_MPS, MAX_STEP_S, MAX_SUBSTEP_M, MIN_PITCH_DEG, MIN_SPEED_MPS,
     OUTDOOR_PITCH_DEG_PER_S, SPEED_PER_M_AGL, START_PITCH_DEG, TURN_DEG_PER_S, bounce_share,
     chase_look_pitch_deg, clamp_axes, flight_surface_m, fly_speed, fly_step, fly_step_reporting,
-    fly_wish, heads_into, pitch_for_look_deg, sweep_fly,
+    fly_wish, heads_into, orbit_fly_step, pitch_for_look_deg, sweep_fly,
 };
 use crate::application::navigation::{NavPhase, Navigation};
 use crate::application::position::{Altitude, FlyAltitude};
@@ -93,7 +93,9 @@ use crate::application::view::{
 };
 use crate::creature::{FlyPose, HOVER_EASE_S, bank_step, hover_offset, pitch_step};
 use crate::diagnostics::aspects::DiagnosticsAppExt;
-use crate::flight_input::{FlightIntent, ThrottleControl, ThrottleLimits, add_flight_input};
+use crate::flight_input::{
+    FlightIntent, OrbitPivot, OrbitStep, ThrottleControl, ThrottleLimits, add_flight_input,
+};
 use crate::region::ActiveRegion;
 use crate::render_origin::{RenderOrigin, add_render_origin};
 
@@ -163,14 +165,16 @@ fn step_fly(
     // A hop's return the player descends through keeps its pace (review fix round 1).
     let dt_s = intent.dt_s.min(f64::from(MAX_STEP_S));
     let min_descent_mps = phase.return_descent_mps(p.y - ground(p.x, p.z), dt_s) as f32;
+    let (scroll_forward, scroll_climb) = intent.scroll_move_at(chase_look_pitch_deg(fly.pitch));
     let input = FlyInput {
         move_local: Vec3::new(
             m.x * controls.horizontal,
             if controls.vertical { m.y } else { 0.0 },
             m.z * controls.horizontal,
         ),
-        scroll_climb: if controls.vertical {
-            intent.scroll_climb()
+        scroll_climb: if controls.vertical { scroll_climb } else { 0.0 },
+        scroll_forward: if controls.horizontal > 0.0 {
+            scroll_forward * controls.horizontal
         } else {
             0.0
         },
@@ -186,9 +190,27 @@ fn step_fly(
     let obstacles = candidates.as_ref();
     // Inside the inner field (`input.confined`): past its edge only under a hop's opaque cloud.
     let before = fly.pos_m;
-    let (next, bump) = match trace {
-        Some(mut trace) => trace.region(*fly, input, &ground, obstacles),
-        None => fly_step_reporting(*fly, input, &ground, obstacles),
+    let (next, bump) = if let Some(OrbitStep {
+        pivot: OrbitPivot::Region(pivot),
+        delta,
+    }) = intent.orbit
+        && controls.horizontal > 0.0
+    {
+        orbit_fly_step(
+            *fly,
+            pivot,
+            delta,
+            input.dt_s,
+            input.confined,
+            input.indoors,
+            &ground,
+            obstacles,
+        )
+    } else {
+        match trace {
+            Some(mut trace) => trace.region(*fly, input, &ground, obstacles),
+            None => fly_step_reporting(*fly, input, &ground, obstacles),
+        }
     };
     if let Some(bump) = bump {
         // Stop a latched cruise within 30 degrees of directly into the bark or a wall.

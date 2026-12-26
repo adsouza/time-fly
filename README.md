@@ -33,14 +33,15 @@ Then start Time Fly from Spotlight or Finder like any other app. To update, quit
 
 ## Keyboard and mouse controls
 
-- `Shift` + `↑` / `↓` set the cruise throttle: each press steps it a quarter, from flying backward at 1x to forward at 4x. The dragonfly keeps flying at that speed with no key held.
-- `Option` on a Mac, or `Ctrl` on Windows and Linux (in a browser too), with `↑` / `↓` sets the climb throttle the same way, from descending at 4x to climbing at 1x. Descend from the globe to enter a region, or climb from a region to return to the globe. Over the globe, a red square around the ground under the dragonfly marks the region a dive from there lands in.
-- Hold a step key to repeat it. `Space` stops both throttles.
-- `←` / `→` turn the dragonfly, and `↑` / `↓` alone tilt the view. With `Shift` held, `←` / `→` fly sideways instead.
-- The readouts below the compass show how fast the dragonfly is actually moving forward and up or down, in m/s and km/s, with an arrow for the direction, whatever moves it: the throttles, the scroll wheel, a dive or a climb.
-- Drag with the left mouse button to turn the dragonfly and tilt the camera. Inside a building the view tilts much further up, to see its ceiling.
-- Scroll to descend or climb, over the globe and in a region alike.
-- To dive under a lake, a river or the sea, hover right on the water and keep the descend key held (or keep scrolling down) for half a second. The dragonfly turns into a nymph and swims, much slower than it flies, with the same controls. Climb to the surface to fly again. Picking another year or pressing `Backspace` brings the nymph up first. The water must be at least half a metre deep. There is no diving under sea ice. A tiny ship on the globe and over the water marks a famous shipwreck to dive to, from the year it sank until it was raised. A tiny statue marks sculptures that were put on the sea bed for divers. Under the water the mark leads the nymph there, until the place itself is in sight.
+- `W` / `S` (or `↑` / `↓`) fly forward and back, and `A` / `D` (or `←` / `→`) fly sideways while held. Let go to stop.
+- `E` climbs and `Q` descends while held, faster the higher you are (from 1× near the ground up to 4× from 10 km up, so long climbs and descents are quick while landing stays gentle). Hold `Shift` with any movement key to fly faster. Descend from the globe to enter a region, or climb from a region to return to the globe. Over the globe, a red square around the ground under the dragonfly marks the region a dive from there lands in.
+- Drag with the left or middle mouse button to pan horizontally across the globe or terrain.
+- Drag with the right mouse button to turn the dragonfly and tilt the camera (and combine with `W`/`A`/`S`/`D` and `E`/`Q` to fly freely, as in the Unity editor). Inside a building the view tilts much further up, to see its ceiling.
+- Hold `Option` on a Mac (or `Alt` on Windows and Linux) and drag with the left mouse button to orbit around the spot in the centre of the view.
+- Scroll to dolly forward or back along the direction the camera is looking, over the globe and in a region alike.
+- Double-click the globe or terrain to fly to that spot. Any key press, drag or scroll takes over.
+- The readouts below the compass show how fast the dragonfly is actually moving forward and up or down, in m/s and km/s, with an arrow for the direction, whatever moves it.
+- To dive under a lake, a river or the sea, hover right on the water and hold `Q` (or keep scrolling in while looking down at the water) for half a second. The dragonfly turns into a nymph and swims, much slower than it flies, with the same controls. Climb to the surface to fly again. Picking another year or pressing `Backspace` brings the nymph up first. The water must be at least half a metre deep. There is no diving under sea ice. A tiny ship on the globe and over the water marks a famous shipwreck to dive to, from the year it sank until it was raised. A tiny statue marks sculptures that were put on the sea bed for divers. Under the water the mark leads the nymph there, until the place itself is in sight.
 - `[` and `]` step to the next older or younger snapshot in time.
 - A faint strip of key hints above the time slider lists the controls for the input you used last (the keys or the touch gestures). The small tab at the right edge of the screen puts it away and brings it back. Dragging the slider also flashes a `[` Older / `]` Newer hint, until you have used either key.
 - `B` shows or hides historical political borders on the globe. Borders start hidden.
@@ -80,7 +81,7 @@ The game keeps a few settings in a small JSON file that you can edit:
 - Windows: `%APPDATA%\Time Fly\settings.json`
 - Linux: `~/.config/time-fly/settings.json` (or under `$XDG_CONFIG_HOME`)
 
-The first launch writes it with the defaults. Set `"controls"` to `"minecraft"` to always fly with the Minecraft-style controls, or `"classic"` for the usual ones; `C` in the game changes it for you. A launch flag such as `--controls=classic` overrides the file for that launch. `"hints": false` keeps the control hints put away, as the tab at the right edge of the screen does. Under `"sound"`, `"volume"` (0 to 10) is how loud the sound effects are and `"ambient_volume"` how loud the ambient sound is, `"muted"` is what `M` sets, and `"ambient": false` keeps the ambient sound off, as `N` does; `--ambient=off` or `--ambient=on` (on the web, `?ambient=off`) overrides it for one launch. In the browser the settings are kept in the page's local storage instead, and adding `?controls=minecraft` (or `?controls=classic`) to the address is remembered for later visits.
+The first launch writes it with the defaults. Set `"controls"` to `"minecraft"` to always fly with the Minecraft-style controls, or `"unity"` for the default ones; `C` in the game changes it for you. A launch flag such as `--controls=unity` overrides the file for that launch. `"hints": false` keeps the control hints put away, as the tab at the right edge of the screen does. Under `"sound"`, `"volume"` (0 to 10) is how loud the sound effects are and `"ambient_volume"` how loud the ambient sound is, `"muted"` is what `M` sets, and `"ambient": false` keeps the ambient sound off, as `N` does; `--ambient=off` or `--ambient=on` (on the web, `?ambient=off`) overrides it for one launch. In the browser the settings are kept in the page's local storage instead, and adding `?controls=minecraft` (or `?controls=unity`) to the address is remembered for later visits.
 
 ## Touchscreen controls
 

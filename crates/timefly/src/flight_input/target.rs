@@ -4,14 +4,15 @@ use bevy::ecs::system::SystemParam;
 use bevy::math::DVec3;
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
+use timefly_core::flight::chase::{chase_distance_m, globe_view_pitches_deg};
 use timefly_core::flight::globe::globe_speed_km_s;
 use timefly_core::flight::obstacles::sweep_share;
 use timefly_core::globe::EARTH_RADIUS_KM;
 use timefly_core::terrain::LodSettings;
 
 use crate::application::flight::{
-    EDGE_M, FLY_RADIUS_M, FlyState, GlobeFlightState, LOOK_RADIANS_PER_PX, flight_surface_m,
-    fly_speed,
+    EDGE_M, FLY_RADIUS_M, FlyState, GlobeFlightState, GlobeLook, LOOK_RADIANS_PER_PX,
+    chase_look_pitch_deg, flight_surface_m, fly_speed,
 };
 use crate::application::view::GlobeCamera;
 use crate::application::view::NearObstacles;
@@ -21,7 +22,7 @@ use crate::application::view::window_to_view;
 use crate::region::ActiveRegion;
 use crate::render_origin::RenderOrigin;
 
-use super::{CRUISE_RANGE, FlightIntent, FlightView};
+use super::{CRUISE_RANGE, FlightIntent, FlightView, OrbitPivot};
 
 const TARGET_TURN_RAD_S: f64 = std::f64::consts::PI * 4.0 / 3.0;
 const SURFACE_SAMPLE_M: f32 = 250.0;
@@ -38,6 +39,7 @@ pub(super) enum Destination {
 #[derive(SystemParam)]
 pub(super) struct TargetWorld<'w, 's> {
     globe: Option<Res<'w, GlobeFlightState>>,
+    globe_look: Option<Res<'w, GlobeLook>>,
     fly: Option<Res<'w, FlyState>>,
     region: Option<Res<'w, ActiveRegion>>,
     underground: Option<Res<'w, Underground>>,
@@ -74,6 +76,100 @@ impl TargetWorld<'_, '_> {
                     flight_surface_m(grid, &settings, x.into(), z.into()) as f32
                 })
                 .map(Destination::Region)
+            }
+            FlightView::Uncontrolled => None,
+        }
+    }
+
+    /// How far below the horizontal the active world's camera is looking (degrees; negative looks
+    /// up). Used to determine the vertical sign of a scroll dolly.
+    pub fn look_down_deg(&self, view: FlightView) -> f64 {
+        match view {
+            FlightView::Globe => self.globe.as_ref().map_or(0.0, |g| {
+                let offset = self.globe_look.as_ref().map_or(0.0, |l| l.offset_deg);
+                globe_view_pitches_deg(g.0.altitude_km, offset).1
+            }),
+            FlightView::Region => self
+                .fly
+                .as_ref()
+                .map_or(0.0, |f| chase_look_pitch_deg(f.pitch)),
+            FlightView::Uncontrolled => 0.0,
+        }
+    }
+
+    /// Picks the focus pivot for an orbit drag (`Alt`/`Option` + Left-drag) from the centre of the
+    /// viewport, falling back to a comfortable distance ahead along the view direction when the
+    /// centre ray misses the surface (sky, underwater, or headless tests).
+    pub fn pick_orbit_pivot(&self, view: FlightView, in_water: bool) -> Option<OrbitPivot> {
+        let window = self.window.single().ok().map(Window::size);
+        let centre = window.map(|s| s * 0.5);
+        match view {
+            FlightView::Globe => {
+                if let Some(centre) = centre
+                    && let Ok(cam) = self.globe_camera.single()
+                    && let Some(ray) = viewport_ray(cam, centre, window)
+                    && let Some(dir) = globe_target(ray)
+                {
+                    return Some(OrbitPivot::Globe(dir));
+                }
+                self.globe.as_ref().map(|g| OrbitPivot::Globe(g.0.dir))
+            }
+            FlightView::Region => {
+                let fly = self.fly.as_ref()?;
+                let p = fly.pos_m;
+                let look_dir = || {
+                    if let Some(centre) = centre
+                        && let Ok(cam) = self.region_camera.single()
+                        && let Some(ray) = viewport_ray(cam, centre, window)
+                    {
+                        return ray.direction.as_dvec3().normalize();
+                    }
+                    let look_rad = chase_look_pitch_deg(fly.pitch).to_radians() as f32;
+                    (Quat::from_rotation_y(fly.yaw)
+                        * Quat::from_rotation_x(-look_rad)
+                        * Vec3::NEG_Z)
+                        .as_dvec3()
+                        .normalize()
+                };
+                if in_water {
+                    return Some(OrbitPivot::Region(p + look_dir() * 3.0));
+                }
+                let agl = self.drop_m(view).map_or(100.0, |d| f64::from(d).max(0.0));
+                let min_r = 1.5_f64;
+                let max_r = (agl * 12.0).clamp(50.0, 40_000.0);
+                if let Some(centre) = centre
+                    && let Ok(cam) = self.region_camera.single()
+                    && let Some(ray) = viewport_ray(cam, centre, window)
+                    && let Some(region) = self.region.as_ref()
+                {
+                    let origin = self.origin.as_deref().copied().unwrap_or_default();
+                    let local_ray = Ray3d {
+                        origin: origin.to_local(ray.origin).as_vec3(),
+                        direction: ray.direction,
+                    };
+                    let settings = LodSettings::region();
+                    if let Some(hit_xz) = region_target(local_ray, |x, z| {
+                        flight_surface_m(&region.grid, &settings, x.into(), z.into()) as f32
+                    }) {
+                        let y = flight_surface_m(
+                            &region.grid,
+                            &settings,
+                            f64::from(hit_xz.x),
+                            f64::from(hit_xz.y),
+                        );
+                        let hit = DVec3::new(f64::from(hit_xz.x), y, f64::from(hit_xz.y));
+                        let off = hit - p;
+                        let dist = off.length();
+                        if dist >= min_r && dist <= max_r {
+                            return Some(OrbitPivot::Region(hit));
+                        }
+                        if dist > max_r {
+                            return Some(OrbitPivot::Region(p + (off / dist) * max_r));
+                        }
+                    }
+                }
+                let fallback_r = (2.0 * chase_distance_m(agl)).max(10.0);
+                Some(OrbitPivot::Region(p + look_dir() * fallback_r))
             }
             FlightView::Uncontrolled => None,
         }

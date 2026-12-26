@@ -269,7 +269,7 @@ impl Climbing {
             };
         }
         let steered = asked.throttles.climb() != 0.0
-            || (f.minecraft && asked.held.move_local.y != 0.0)
+            || asked.held.move_local.y != 0.0
             || f.keys.just_pressed(KeyCode::Space)
             || asked.scroll_lines != 0.0
             || asked.travel_s.y != 0.0

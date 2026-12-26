@@ -19,6 +19,7 @@ fn input(move_local: Vec3, dt_s: f32) -> FlyInput {
     FlyInput {
         move_local,
         scroll_climb: 0.0,
+        scroll_forward: 0.0,
         look_delta: Vec2::ZERO,
         turn: 0.0,
         min_descent_mps: 0.0,
@@ -105,6 +106,7 @@ proptest! {
             let step = FlyInput {
                 move_local: Vec3::new(mx, climb, mz * cruise),
                 scroll_climb: scroll,
+                scroll_forward: 0.0,
                 look_delta: Vec2::new(lx, ly),
                 turn: 0.0,
                 min_descent_mps: 0.0,
@@ -1017,6 +1019,7 @@ fn obstacle_case(
         let step = FlyInput {
             move_local: Vec3::new(mx, climb, mz * cruise),
             scroll_climb: scroll,
+            scroll_forward: 0.0,
             look_delta: Vec2::ZERO,
             turn,
             min_descent_mps: 0.0,
@@ -3353,17 +3356,26 @@ mod chase {
         let mut app = app(&grid, start);
         flying(&mut app, 0.0, 0.0);
         app.update();
-        let before = fly_height(&app);
-        let agl = (before - ground) as f32;
+        let before = app.world().resource::<FlyState>().pos_m;
+        let agl = (before.y - ground) as f32;
         scroll_lines_once(&mut app, -1.0);
         for _ in 0..240 {
             app.update();
         }
-        let rise = fly_height(&app) - before;
+        let after = app.world().resource::<FlyState>().pos_m;
+        let rise = after.y - before.y;
+        let back = after.z - before.z;
         let line = crate::flight_input::SCROLL_CLIMB_S_PER_LINE * f64::from(fly_speed(agl));
+        let look = chase_look_pitch_deg(start.pitch).to_radians();
+        let want_rise = line * look.sin();
+        let want_back = line * look.cos();
         assert!(
-            (rise - line).abs() < 0.05 * line,
-            "rose {rise} m, a line is {line} m"
+            (rise - want_rise).abs() < 0.05 * want_rise,
+            "rose {rise} m, expected {want_rise} m"
+        );
+        assert!(
+            (back - want_back).abs() < 0.05 * want_back,
+            "backed {back} m, expected {want_back} m"
         );
         let climb = app
             .world()
@@ -3503,15 +3515,20 @@ mod chase {
         let mut app = app(&grid, start);
         flying(&mut app, 0.0, 0.0);
         app.update();
-        let before = fly_height(&app);
+        let before = app.world().resource::<FlyState>().pos_m;
         scroll_lines_once(&mut app, 1.0);
         for _ in 0..240 {
             app.update();
         }
-        let fell = before - fly_height(&app);
-        assert!(fell > 5.0, "fell {fell} m");
+        let after = app.world().resource::<FlyState>().pos_m;
+        let fell = before.y - after.y;
+        let forward = before.z - after.z;
+        assert!(
+            fell > 2.0 && forward > 8.0,
+            "fell {fell} m, forward {forward} m"
+        );
         // Plenty more lines than the height holds: it rests on the floor, no lower.
-        for _ in 0..40 {
+        for _ in 0..160 {
             scroll_lines_once(&mut app, 3.0);
             for _ in 0..30 {
                 app.update();

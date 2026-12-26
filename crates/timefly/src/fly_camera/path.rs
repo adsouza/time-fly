@@ -114,6 +114,7 @@ mod tests {
             turn: 0.,
             min_descent_mps: 0.,
             scroll_climb: 0.,
+            scroll_forward: 0.,
             confined: false,
             indoors: false,
         };

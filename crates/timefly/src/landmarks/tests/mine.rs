@@ -176,6 +176,7 @@ impl Visit {
             FlyInput {
                 move_local: Vec3::new(0.0, steep, -ahead),
                 scroll_climb: 0.0,
+                scroll_forward: 0.0,
                 look_delta: Vec2::ZERO,
                 turn: 0.0,
                 min_descent_mps: 0.0,

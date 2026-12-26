@@ -37,7 +37,7 @@ fn drag(app: &mut App, hovered: Option<Entity>) -> Vec2 {
 
     let mut mouse = app.world_mut().resource_mut::<ButtonInput<MouseButton>>();
     mouse.clear();
-    mouse.press(MouseButton::Left);
+    mouse.press(MouseButton::Right);
     app.world_mut()
         .resource_mut::<AccumulatedMouseMotion>()
         .delta = Vec2::new(30.0, 0.0);
@@ -46,7 +46,7 @@ fn drag(app: &mut App, hovered: Option<Entity>) -> Vec2 {
 
     let mut mouse = app.world_mut().resource_mut::<ButtonInput<MouseButton>>();
     mouse.clear();
-    mouse.release(MouseButton::Left);
+    mouse.release(MouseButton::Right);
     app.world_mut()
         .resource_mut::<AccumulatedMouseMotion>()
         .delta = Vec2::ZERO;
@@ -85,8 +85,8 @@ fn a_drag_over_the_message_leaves_the_camera_still() {
 }
 
 /// While a copyable message has keyboard focus its text input takes the arrows (and
-/// `Shift+arrows` extend its selection, `Ctrl+↑` is the climb combo off a Mac): the flight
-/// keys neither turn nor step the throttles. Once the focus leaves, the held `→` turns.
+/// `Shift+arrows` extend its selection): the flight keys do not move the fly. Once the focus
+/// leaves, the held `→` strafes.
 #[test]
 fn arrows_fly_again_once_the_text_loses_focus() {
     let (mut app, _) = globe_app();
@@ -94,7 +94,7 @@ fn arrows_fly_again_once_the_text_loses_focus() {
     // The rule keys on the marker (the font coverage scan counts `copyable_text` calls as UI).
     let text = app.world_mut().spawn(CopyableMessage).id();
     app.insert_resource(InputFocus::from_entity(text));
-    let turn = |app: &App| app.world().resource::<FlightIntent>().movement.turn;
+    let strafe = |app: &App| app.world().resource::<FlightIntent>().movement.move_local.x;
     let press = |app: &mut App, keys: &[KeyCode]| {
         let mut input = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
         input.release_all();
@@ -106,21 +106,21 @@ fn arrows_fly_again_once_the_text_loses_focus() {
 
     for combo in [
         [ShiftLeft, ArrowUp],
-        [altitude_modifiers_here()[0], ArrowUp],
-        [altitude_modifiers_here()[0], ArrowDown],
+        [KeyCode::KeyW, KeyCode::KeyE],
+        [KeyCode::KeyS, KeyCode::KeyQ],
     ] {
         press(&mut app, &combo);
         app.update();
         assert_eq!(
-            *app.world().resource::<Throttles>(),
-            Throttles::default(),
+            app.world().resource::<FlightIntent>().movement.move_local,
+            Vec3::ZERO,
             "{combo:?}"
         );
     }
 
     press(&mut app, &[ArrowRight]);
     app.update();
-    assert_eq!(turn(&app), 0.0, "the focused text takes →");
+    assert_eq!(strafe(&app), 0.0, "the focused text takes →");
     assert_eq!(
         app.world().resource::<FlightIntent>().look_delta,
         Vec2::ZERO
@@ -128,7 +128,7 @@ fn arrows_fly_again_once_the_text_loses_focus() {
 
     app.world_mut().resource_mut::<InputFocus>().clear();
     app.update();
-    assert_ne!(turn(&app), 0.0, "→ turns once the text has lost focus");
+    assert_ne!(strafe(&app), 0.0, "→ flies once the text has lost focus");
 }
 
 /// A focused copyable message that is not shown (under a `Display::None` node, as a hidden
@@ -154,14 +154,14 @@ fn a_hidden_focused_message_leaves_the_keys_to_flight() {
         .press(ArrowRight);
     app.update();
     assert_ne!(
-        app.world().resource::<FlightIntent>().movement.turn,
+        app.world().resource::<FlightIntent>().movement.move_local.x,
         0.0,
-        "→ turns while the focused message is hidden"
+        "→ flies while the focused message is hidden"
     );
 }
 
 /// The status text clicked during loading, then the globe turns interactive and the overlay
-/// hides: `→` turns.
+/// hides: `→` flies.
 #[test]
 fn arrows_fly_once_the_focused_status_overlay_hides() {
     let mut app = App::new();
@@ -185,14 +185,16 @@ fn arrows_fly_once_the_focused_status_overlay_hides() {
         .resource_mut::<ButtonInput<KeyCode>>()
         .press(ArrowRight);
     app.update();
-    assert_ne!(app.world().resource::<FlightIntent>().movement.turn, 0.0);
+    assert_ne!(
+        app.world().resource::<FlightIntent>().movement.move_local.x,
+        0.0
+    );
 }
 
-/// A throttle combo still held when the focus leaves the text (`Shift+↑` extending a selection,
-/// then `Esc` or a click away) does not step the throttle: it steps again only once pressed
-/// anew.
+/// While a copyable message is focused, `Shift+↑` extends its selection without flying; releasing
+/// focus lets keys fly again immediately when held, and releasing them stops immediately.
 #[test]
-fn a_combo_held_while_the_focus_leaves_does_not_step() {
+fn focused_text_blocks_shift_up_until_focus_leaves() {
     let (mut app, _) = globe_app();
     app.init_resource::<ButtonInput<KeyCode>>();
     let text = app.world_mut().spawn(CopyableMessage).id();
@@ -203,25 +205,19 @@ fn a_combo_held_while_the_focus_leaves_does_not_step() {
         keys.press(ArrowUp);
     }
     app.update();
-    app.update();
+    assert_eq!(
+        app.world().resource::<FlightIntent>().movement.move_local,
+        Vec3::ZERO
+    );
     app.world_mut().resource_mut::<InputFocus>().clear();
     app.update();
-    app.update();
-    assert_eq!(
-        app.world().resource::<Throttles>().cruise(),
-        0.0,
-        "the held combo is spent when the focus leaves"
-    );
-    // Released and pressed anew, it steps.
-    {
-        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
-        keys.release(ArrowUp);
-        keys.clear();
-    }
-    app.update();
+    assert!(app.world().resource::<FlightIntent>().movement.move_local.z < 0.0);
     app.world_mut()
         .resource_mut::<ButtonInput<KeyCode>>()
-        .press(ArrowUp);
+        .release_all();
     app.update();
-    assert!(app.world().resource::<Throttles>().cruise() > 0.0);
+    assert_eq!(
+        app.world().resource::<FlightIntent>().movement.move_local,
+        Vec3::ZERO
+    );
 }
