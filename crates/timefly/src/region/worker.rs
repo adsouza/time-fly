@@ -96,6 +96,16 @@ pub fn is_mobile(user_agent: &str, max_touch_points: i32) -> bool {
         || (ua.contains("macintosh") && max_touch_points > 1)
 }
 
+/// Whether the game runs in a phone's or tablet's browser.
+pub fn on_mobile() -> bool {
+    #[cfg(target_arch = "wasm32")]
+    if let Some(navigator) = web_sys::window().map(|w| w.navigator()) {
+        let user_agent = navigator.user_agent().unwrap_or_default();
+        return is_mobile(&user_agent, navigator.max_touch_points());
+    }
+    false
+}
+
 /// Keys for the grids sent to the worker. A key keeps a [`Weak`] to its grid, so the grid's
 /// allocation (and so its address) is never reused while the key lives: the same address is the
 /// same grid. A key whose grid the game has dropped is swept and the worker drops it too.
@@ -1292,12 +1302,10 @@ pub(crate) fn start_worker(
     };
     *done = true;
     commands.remove_resource::<crate::data::PlateFiles>();
-    let navigator = web_sys::window().map(|w| w.navigator());
-    let mobile = navigator
-        .as_ref()
-        .is_some_and(|n| is_mobile(&n.user_agent().unwrap_or_default(), n.max_touch_points()));
+    let mobile = on_mobile();
     let choice = choice.as_deref().copied().unwrap_or_default();
-    let memory_gb = navigator
+    let memory_gb = web_sys::window()
+        .map(|w| w.navigator())
         .and_then(|n| js_sys::Reflect::get(&n, &"deviceMemory".into()).ok())
         .and_then(|gb| gb.as_f64());
     if !choice.uses_worker(mobile, memory_gb) {

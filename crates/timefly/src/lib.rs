@@ -386,6 +386,7 @@ pub fn app(
         (
             clusters::NoClusteringPlugin,
             idle_views::IdleViewTexturesPlugin,
+            idle_views::ReplacedTexturesPlugin,
             scene::EdgesPlugin,
             scene::DrawnOncePlugin,
         ),

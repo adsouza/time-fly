@@ -75,6 +75,9 @@ const PAGE_STEP: u32 = 64;
 /// The fewest and most pages: 100 MB and 400 MB.
 const FEWEST_PAGES: u32 = 128;
 const MOST_PAGES: u32 = 512;
+/// The most on a phone or tablet: 200 MB. An iPad ended Safari's graphics process at 1.4 GB
+/// (#1201), of which the game's textures and buffers were about 1.
+const MOST_PAGES_MOBILE: u32 = 256;
 /// The pages for each million pixels of the view, over the fewest: a view of 2560 x 1440 gets the
 /// most.
 const PAGES_A_MEGAPIXEL: f64 = 105.0;
@@ -83,13 +86,18 @@ const FAST_TURN: f64 = 0.25;
 /// The most frames the cloud waits for a new region's ground.
 const LONGEST_WAIT: u32 = 120;
 
-/// The pages for a view of `size` pixels.
-fn pages_for(size: UVec2) -> u32 {
+/// The pages for a view of `size` pixels, on a phone or tablet or not.
+fn pages_for(size: UVec2, mobile: bool) -> u32 {
     let pixels = f64::from(size.x) * f64::from(size.y) / 1e6;
     let pages = f64::from(FEWEST_PAGES) + pixels * PAGES_A_MEGAPIXEL;
-    (pages as u32)
-        .next_multiple_of(PAGE_STEP)
-        .clamp(FEWEST_PAGES, MOST_PAGES)
+    (pages as u32).next_multiple_of(PAGE_STEP).clamp(
+        FEWEST_PAGES,
+        if mobile {
+            MOST_PAGES_MOBILE
+        } else {
+            MOST_PAGES
+        },
+    )
 }
 
 /// The textures that hold the ground's paint. Without a view yet, no pages ([`NO_PAGES`]).
@@ -205,6 +213,8 @@ pub struct GroundTiles {
     painted: Painted,
     /// The frames the current region's ground has been wanted for and not all been there.
     waited: u32,
+    /// Whether this is a phone or tablet, with less memory for the pages.
+    mobile: bool,
 }
 
 impl GroundTiles {
@@ -238,7 +248,10 @@ pub(super) fn add_ground_tiles(app: &mut App) {
         .expect("the ground's tile table has a fixed asset ID");
     let mut images = app.world_mut().resource_mut::<Assets<Image>>();
     stand_in(&mut images);
-    let tiles = GroundTiles::default();
+    let tiles = GroundTiles {
+        mobile: crate::region::worker::on_mobile(),
+        ..default()
+    };
     render::add_drawing(app, tiles.painted.clone());
     first_draw::add_first_draw(app);
     app.insert_resource(tiles)
@@ -341,7 +354,7 @@ fn choose(
         return;
     };
     // They only ever grow: the quality ladder changes the view's size in flight.
-    let pages = pages_for(size).max(ground.images.pages);
+    let pages = pages_for(size, ground.mobile).max(ground.images.pages);
     if pages != ground.images.pages {
         ground.images = SavedImages::new(pages, &mut images);
     }
@@ -405,11 +418,16 @@ mod tests {
 
     #[test]
     fn a_larger_view_gets_more_pages_within_the_limits() {
-        assert_eq!(pages_for(UVec2::new(640, 360)), 192);
-        assert_eq!(pages_for(UVec2::new(1280, 720)), 256);
-        assert_eq!(pages_for(UVec2::new(1920, 1080)), 384);
-        assert_eq!(pages_for(UVec2::new(2560, 1440)), MOST_PAGES);
-        assert_eq!(pages_for(UVec2::new(5120, 2880)), MOST_PAGES);
+        let sizes = [
+            (640, 360),
+            (1280, 720),
+            (1920, 1080),
+            (2560, 1440),
+            (5120, 2880),
+        ];
+        let pages = |mobile| sizes.map(|(x, y)| pages_for(UVec2::new(x, y), mobile));
+        assert_eq!(pages(false), [192, 256, 384, MOST_PAGES, MOST_PAGES]);
+        assert_eq!(pages(true), [192, 256, 256, 256, 256]);
         // WebGPU promises 256 layers of 2048 texels a side.
         assert!(MOST_PAGES / PAGES_A_SIDE.pow(2) <= 256 && PAGES_A_SIDE * select::PAGE <= 2048);
         assert_eq!(PAGE_STEP % PAGES_A_SIDE.pow(2), 0);
