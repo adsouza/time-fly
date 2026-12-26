@@ -180,7 +180,7 @@ impl Frame {
             .get_or_init(|| crate::roads::decode(&self.inflate()?))
             .as_deref()
     }
-    /// A street pack frame's detail ([`Layer::ModernStreets`]).
+    /// A street pack frame's detail ([`Layer::ModernStreetDetails`]).
     pub fn street_detail(
         &self,
     ) -> Result<&timefly_core::settlement::city::street_detail::FrameDetail, &io::Error> {
@@ -392,7 +392,7 @@ pub enum Layer {
     ModernBuildings,
     /// The present-day streets' close detail, one pack per [`Self::ModernRoads`] pack, frame for
     /// frame ([`timefly_core::settlement::city::street_detail`]).
-    ModernStreets,
+    ModernStreetDetails,
     /// Golf courses ([`timefly_core::settlement::city::golf`]), each with its own years.
     Golf,
 }
@@ -407,7 +407,7 @@ impl Layer {
         Self::HistoricalRoads,
         Self::ModernRoads,
         Self::ModernBuildings,
-        Self::ModernStreets,
+        Self::ModernStreetDetails,
         Self::Golf,
     ];
 
@@ -423,13 +423,13 @@ impl Layer {
         self.is_road()
             || matches!(
                 self,
-                Self::ModernBuildings | Self::OsmBuildings | Self::ModernStreets | Self::Golf
+                Self::ModernBuildings | Self::OsmBuildings | Self::ModernStreetDetails | Self::Golf
             )
     }
     /// The extension of the layer's pack files.
     pub fn extension(self) -> &'static str {
         match self {
-            Self::ModernStreets => "sds",
+            Self::ModernStreetDetails => "sds",
             Self::Golf => "glf",
             _ if self.is_road() => "rds",
             _ => "ohb",
@@ -441,7 +441,7 @@ impl Layer {
             Self::ModernBuildings
             | Self::ModernRoads
             | Self::ModernPiers
-            | Self::ModernStreets
+            | Self::ModernStreetDetails
             | Self::Golf => "modern://",
             Self::Buildings | Self::Industry | Self::HistoricalRoads => "ohm://",
         }
@@ -455,7 +455,7 @@ impl Layer {
             Self::OsmRoads => "osm-roads",
             Self::ModernBuildings => "modern-buildings",
             Self::ModernRoads => "modern-roads",
-            Self::ModernStreets => "modern-streets",
+            Self::ModernStreetDetails => "modern-streets",
             Self::Golf => "modern-golf",
             Self::HistoricalRoads => "historical-roads",
         }
@@ -553,7 +553,7 @@ pub fn needed(source: &SettlementSource, key: SettlementTileKey) -> Vec<(Layer, 
         frames.extend(
             modern_roads
                 .into_iter()
-                .map(|id| (Layer::ModernStreets, id * FRAMES_PER_PACK)),
+                .map(|id| (Layer::ModernStreetDetails, id * FRAMES_PER_PACK)),
         );
     }
     // Read before anything is laid out, so no made-up house or lane stands on a course.
@@ -800,7 +800,7 @@ impl Inputs {
             return;
         };
         let (layer, frame) = (*layer, frame.clone());
-        if layer == Layer::ModernStreets {
+        if layer == Layer::ModernStreetDetails {
             match frame.street_detail() {
                 Ok(detail) => self
                     .roads
