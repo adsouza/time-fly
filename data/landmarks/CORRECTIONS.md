@@ -2819,6 +2819,24 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The Washington Monument has its iron fence of 1838 from the start.
 * Seven Foot Knoll Light isn't shown at its first place, at the mouth of the Patapsco.
 
+### Enoch Pratt Free Library, Baltimore (rank 2052)
+
+* Every height is a guess, and so are the plain windows at the back. The low wing on Mulberry Street stands from 1933, though its date isn't known.
+* The street falls away on Mulberry Street and bares the basement. The game's ground is level there.
+* The library's first building, of 1886, isn't modelled.
+
+### Maryland Science Center, Baltimore (rank 2053)
+
+* The heights are guesses, but for the lobby's roof and the halls' windows. So is the brick of the round theater.
+* The glass toward the harbor came in the 1980s. 1987, the theater's year, stands for it.
+
+### Frederick Douglass-Isaac Myers Maritime Park, Baltimore (rank 2054)
+
+* 1845 stands for "the 1840s", when the Sugar House was built. The heights and windows are guesses.
+* The wharf stands 2.7 m over the water, a little higher than it looks in photographs, to clear the land drawn under its inland side.
+* Today's wharf stands in for the old one, and its other sheds and houses aren't modelled.
+* The Chesapeake Marine Railway and Dry Dock Company worked near here from 1868 to 1884. Its own yard isn't modelled.
+
 ### Thonis-Heracleion (rank 2060)
 
 * Three years are guesses: 700 BCE for the first town (the oldest finds are of the late 8th or the 7th century), 450 BCE for the temple of Amun-Gereb (founded between 450 and 380), and 110 BCE for its fall (late in the 2nd century).

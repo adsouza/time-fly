@@ -86,3 +86,40 @@ fn the_lighthouse_stands_open_on_its_legs() {
     assert!(occupied(&m, 0., 6., 0.));
     assert!(has(&at("baltimore-washington-monument", 1900), MARBLE));
 }
+
+#[test]
+fn a_fly_can_shelter_in_the_librarys_door_but_not_pass_its_windows() {
+    let m = at("baltimore-pratt-library", 1950);
+    for y in [1.5, 8., 11.] {
+        assert!(!occupied(&m, 0., y, 29.5), "shut at {y}");
+        assert!(occupied(&m, 0., y, 26.), "open at {y}");
+        assert!(occupied(&m, 5., y, 30.5), "{y}");
+    }
+    // The first show window, the glass over it, and the pavement before it.
+    for y in [2., 7.] {
+        assert!(!occupied(&m, 14.4, y, 32.6));
+        assert!(occupied(&m, 14.4, y, 29.8));
+    }
+}
+
+#[test]
+fn the_science_center_grows_from_brick_to_glass() {
+    let id = "baltimore-science-center";
+    let parts = |year| at(id, year).triangles().count();
+    assert!(parts(1980) < parts(1991) && parts(1991) < parts(2026));
+    // The plaza by the harbor stays open until the lobby is built on it.
+    let lobby = Vec3::new(-13., 8., -34.);
+    assert!(!occupied(&at(id, 1991), lobby.x, lobby.y, lobby.z));
+    assert!(occupied(&at(id, 2026), lobby.x, lobby.y, lobby.z));
+}
+
+#[test]
+fn the_sugar_house_outlasts_its_wharf_and_boats_climb_beside_it() {
+    let id = "baltimore-maritime-park";
+    for year in [1857, 1950, 2026] {
+        let m = at(id, year);
+        assert!(occupied(&m, -0.9, 6., 7.4), "{year}");
+        // The slip was cut for the marine railway.
+        assert_eq!(occupied(&m, -28., 1.5, -14.), year < 2006, "{year}");
+    }
+}

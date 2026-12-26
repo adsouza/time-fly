@@ -6,9 +6,13 @@
 mod aquarium;
 mod constellation;
 mod domino;
+mod douglass;
 mod fort_mchenry;
 mod letters;
+mod maritime;
+mod pratt;
 mod roundhouse;
+mod science;
 #[cfg(test)]
 mod tests;
 mod towers;
@@ -37,6 +41,11 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         "city-hall" => uptown::city_hall(s),
         "washington-monument" => uptown::washington_monument(s),
         "basilica" => uptown::basilica(s)?,
+        "pratt-library" => pratt::central(s),
+        "pratt-library-annex" => pratt::annex(s),
+        "science-center" => science::center(s)?,
+        "dinosaur-halls" => science::dinosaur_halls(s),
+        "maritime-park" => maritime::park(s)?,
         _ => return None,
     }
     s.m.batch_flat_parts();
