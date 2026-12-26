@@ -3,12 +3,17 @@
 //! records carry the bed, water and landings through to both terrain consumers.
 use super::*;
 use timefly_core::landmarks::{self, Placed};
-use timefly_core::region::grid::Field;
+use timefly_core::region::grid::{Field, decode_river, encode_river};
 use timefly_core::region::ground_feature::GroundShape;
+use timefly_core::terrain::CROSSING_REACH_TEXELS;
 
 mod originals;
 
 const TARN_LEVEL_M: f32 = 341.;
+
+// How fast (m per m) a river falls past its bridge (`Site::river`), over the least slope whose
+// water runs.
+const RIVER_GRADE: f32 = 2e-5;
 
 const RECORD: usize = 24 + 2 + 81 * 81 * 2;
 const DATA: &[u8] = include_bytes!("../../../../../data/landmarks/sites/bridge-valleys.bin");
@@ -76,6 +81,9 @@ pub(super) fn grade(grid: &mut RegionGrid) {
                 }
             }
         }
+        if name == "rome-ponte-santangelo" {
+            lead_river_to(&mut grid.inner, p.centre);
+        }
         let mut site = Site {
             p: &p,
             base,
@@ -89,6 +97,73 @@ pub(super) fn grade(grid: &mut RegionGrid) {
         }
         // The shore blends can otherwise leave a sill across a channel.
         site.records.append(&mut site.cuts);
+    }
+}
+
+/// How far (m) from a bridge [`lead_river_to`] moves the river.
+const LED_M: f64 = 600.;
+
+/// Moves the drawn river's centreline onto `q`, a point on its true course. Texels 300 m apart
+/// round off a town's tight bends, and the drawn river can pass beside its bridge. Shifts the
+/// distances to the centreline that the river's texels hold, less with their distance from `q`.
+/// Leaves the river alone where any of the four texels round `q` is none of its own.
+fn lead_river_to(f: &mut Field, q: DVec2) {
+    let (round, u, v) = timefly_core::terrain::taps(f, q.x, q.y);
+    if q.abs().max_element() > f.size_m * 0.5 || !round.iter().all(|&i| f.is_river(i)) {
+        return;
+    }
+    let n = f.res() as usize;
+    let near = |f: &Field, i: usize| {
+        let (x, z) = f.local_of((i / n) as u32, (i % n) as u32);
+        (1. - DVec2::new(x, z).distance(q) / LED_M).max(0.) as f32
+    };
+    let offset = |f: &Field, i: usize| decode_river(f.river()[i])[3];
+    let put = |f: &mut Field, i: usize, to: f32| {
+        let [ribbon, east, north, from] = decode_river(f.river()[i]);
+        f.river_mut()[i] = encode_river(ribbon + from.abs() - to.abs(), east, north, to);
+    };
+    let weights = [(1. - u) * (1. - v), u * (1. - v), (1. - u) * v, u * v];
+    let (mut past, mut share) = (0., 0.);
+    for (i, w) in round.into_iter().zip(weights) {
+        past += w * offset(f, i);
+        share += w * near(f, i);
+    }
+
+    let across = (LED_M / f.spacing_m()) as usize + 2;
+    let span = |at: usize| at.saturating_sub(across)..(at + 1 + across).min(n - 1);
+    let cells: Vec<[usize; 4]> = span(round[0] / n)
+        .flat_map(|r| span(round[0] % n).map(move |c| r * n + c))
+        .map(|i| [i, i + 1, i + n, i + n + 1])
+        .collect();
+    // How much wider than one river's a cell's distances spread, where they change side: over
+    // 1, `blended_water` reads two rivers in it and draws none between them.
+    let reach = CROSSING_REACH_TEXELS * f.spacing_m() as f32;
+    let spread = |f: &Field, cell: &[usize; 4]| {
+        let lo = cell.iter().map(|&i| offset(f, i)).fold(f32::MAX, f32::min);
+        let hi = cell.iter().map(|&i| offset(f, i)).fold(f32::MIN, f32::max);
+        let one = cell.iter().all(|&i| f.is_river(i)) && lo < 0. && hi > 0.;
+        if one { (hi - lo) / reach } else { 0. }
+    };
+    let whole: Vec<_> = cells.iter().filter(|cell| spread(f, cell) <= 1.).collect();
+    let mut texels: Vec<usize> = cells.iter().flatten().copied().collect();
+    texels.sort_unstable();
+    texels.dedup();
+    for i in texels {
+        if f.is_river(i) {
+            put(f, i, offset(f, i) - past * near(f, i) / share);
+        }
+    }
+    // Draw in the distances of a cell that the shift has spread too far. The river's line in it
+    // depends on their ratios alone. Its neighbours share texels with it, so go over them again.
+    for _ in 0..4 {
+        for cell in &whole {
+            let spread = spread(f, cell);
+            if spread > 1. {
+                for &i in *cell {
+                    put(f, i, offset(f, i) * 0.98 / spread);
+                }
+            }
+        }
     }
 }
 
@@ -198,21 +273,38 @@ impl Site<'_> {
 
     fn bed_at(&mut self, line: &[[f64; 2]], half: f32, shoulder_m: f32, level: f32) {
         for pair in line.windows(2) {
-            let (a, b) = (self.point(pair[0]), self.point(pair[1]));
-            let d = bevy_math::Vec2::from(b) - bevy_math::Vec2::from(a);
-            let centre = (bevy_math::Vec2::from(a) + bevy_math::Vec2::from(b)) * 0.5;
-            self.cuts.push(GroundFeature {
-                centre: centre.to_array(),
-                half_span_m: d.length() * 0.5,
-                elevation_m: level - 2.,
-                shape: GroundShape::Bed {
-                    yaw_rad: d.to_angle(),
-                    half_width_m: half,
-                    shoulder_m,
-                },
-            });
-            self.records
-                .push(GroundFeature::gorge_water(a, b, [level; 2], half + 18.));
+            self.reach([pair[0], pair[1]], half, shoulder_m, [level; 2]);
+        }
+    }
+
+    fn reach(&mut self, [a, b]: [[f64; 2]; 2], half: f32, shoulder_m: f32, level: [f32; 2]) {
+        let (a, b) = (self.point(a), self.point(b));
+        let d = bevy_math::Vec2::from(b) - bevy_math::Vec2::from(a);
+        let centre = (bevy_math::Vec2::from(a) + bevy_math::Vec2::from(b)) * 0.5;
+        self.cuts.push(GroundFeature {
+            centre: centre.to_array(),
+            half_span_m: d.length() * 0.5,
+            elevation_m: level[0].min(level[1]) - 2.,
+            shape: GroundShape::Bed {
+                yaw_rad: d.to_angle(),
+                half_width_m: half,
+                shoulder_m,
+            },
+        });
+        self.records
+            .push(GroundFeature::gorge_water(a, b, level, half + 18.));
+    }
+
+    // A reach of the region's own river, down the line from its first point, each stretch with
+    // its half width. It falls just enough to flow: level water is drawn as a lake's.
+    fn river(&mut self, line: &[([f64; 2], f32)], end: [f64; 2]) {
+        let mut level = self.base as f32;
+        for (i, &(a, half)) in line.iter().enumerate() {
+            let b = line.get(i + 1).map_or(end, |next| next.0);
+            let length = (b[0] - a[0]).hypot(b[1] - a[1]) as f32;
+            let below = level - length * RIVER_GRADE;
+            self.reach([a, b], half, (half * 0.20).clamp(3., 21.), [level, below]);
+            level = below;
         }
     }
 
@@ -1127,6 +1219,92 @@ mod tests {
                 _ => {}
             }
         }
+    }
+
+    /// The Tiber stood still, drawn as a lake, under the bridge at the Castel Sant'Angelo, 15 m
+    /// below the river on either side. Now it is at the river's own level and runs downstream.
+    #[test]
+    fn the_tiber_runs_under_the_ponte_santangelo_at_the_rivers_level() {
+        let (grid, p) = graded_site("rome-ponte-santangelo", 1776);
+        let mut last = f32::INFINITY;
+        for (x, z) in [
+            (88., 164.),
+            (37., 71.),
+            (0., 0.),
+            (-24., -38.),
+            (-54., -64.),
+        ] {
+            let q = p.point(x, z);
+            let w = timefly_core::terrain::blended_water(&grid, q.x, q.y);
+            assert!(w.thickness_m > 1.5 && w.flow != [0., 0.], "{x}, {z}: {w:?}");
+            // The region's Tiber stands at 20.75 to 20.8 m here at every stop.
+            assert!((w.level_m - 20.78).abs() < 0.05, "{x}, {z}: {w:?}");
+            assert!(w.level_m < last, "{x}, {z}: {w:?}");
+            last = w.level_m;
+        }
+    }
+
+    /// A river drawn beside its bridge moves under it, and keeps its width and its one channel.
+    #[test]
+    fn a_river_beside_its_bridge_is_led_under_it() {
+        let mut grid = region([41.9, 12.47], 1776);
+        // A river flowing south, its centreline 90 m west of the bridge at the region's centre.
+        let f = &mut grid.inner;
+        *f = Field::dry(65, 18750., vec![19.; 65 * 65], vec![[0; 4]; 65 * 65]);
+        f.water_level_m_mut().fill(20.);
+        for i in 0..65 * 65 {
+            let offset = (f.local_of(i as u32 / 65, i as u32 % 65).0 + 90.) as f32;
+            f.river_mut()[i] = encode_river(18. - offset.abs(), 0., -0.5, offset);
+        }
+        lead_river_to(&mut grid.inner, DVec2::ZERO);
+        let at = |x, z| timefly_core::terrain::blended_water(&grid, x, z);
+        assert!((at(0., 0.).ribbon_m - 18.).abs() < 1.);
+        assert!(at(-90., 0.).ribbon_m < 0.);
+        assert!((at(-90., 1500.).ribbon_m - 18.).abs() < 1.);
+        for z in (-1500..=1500).step_by(50) {
+            let wet = |x: &i32| at(f64::from(*x), z.into()).ribbon_m > 0.;
+            let width = (-400..=400).step_by(2).filter(wet).count() * 2;
+            assert!((30..=48).contains(&width), "{width} m wide at {z}");
+        }
+    }
+
+    /// Led under its bridge at a sharp bend, the river lost a texel's length just below it: the
+    /// four texels there stood too far to either side of it to be one river's.
+    #[test]
+    fn a_river_led_round_a_bend_stays_whole() {
+        let mut most_past = 0_f32;
+        for phase in 0..64 {
+            let mut grid = region([41.9, 12.47], 1776);
+            let f = &mut grid.inner;
+            *f = Field::dry(65, 18750., vec![19.; 65 * 65], vec![[0; 4]; 65 * 65]);
+            f.water_level_m_mut().fill(20.);
+            // Down from the north-east, round a right angle at `bend`, and off to the south-east.
+            let bend = DVec2::new(f64::from(phase % 8), f64::from(phase / 8)) * 36.6 - 146.5;
+            for i in 0..65 * 65 {
+                let (x, z) = f.local_of(i as u32 / 65, i as u32 % 65);
+                let d = DVec2::new(x, z) - bend;
+                let (across, along) = ((d.x + d.y) * 0.5_f64.sqrt(), (d.x - d.y) * 0.5_f64.sqrt());
+                let offset = across.min(along).max(-d.length()) as f32;
+                f.river_mut()[i] = encode_river(18. - offset.abs(), 0., -0.5, offset);
+            }
+            // Its bridge stands 90 m outside the bend's upper arm.
+            let q = bend + DVec2::new(140., -260.);
+            lead_river_to(&mut grid.inner, q);
+            let f = &grid.inner;
+            for r in 26..38 {
+                for i in r * 65 + 26..r * 65 + 38 {
+                    let o = [i, i + 1, i + 65, i + 66].map(|i| decode_river(f.river()[i])[3]);
+                    let lo = o.into_iter().fold(f32::MAX, f32::min);
+                    let hi = o.into_iter().fold(f32::MIN, f32::max);
+                    if lo < 0. && hi > 0. {
+                        most_past = most_past.max((hi - lo) / f.spacing_m() as f32);
+                    }
+                }
+            }
+            let ribbon = timefly_core::terrain::blended_water(&grid, q.x, q.y).ribbon_m;
+            assert!(ribbon > 8., "{phase}: {ribbon}");
+        }
+        assert!(most_past <= CROSSING_REACH_TEXELS, "{most_past} texels");
     }
 
     #[test]
