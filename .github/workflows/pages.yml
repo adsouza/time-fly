@@ -283,7 +283,7 @@ jobs:
           rsync -a --exclude=/osm-buildings/ --exclude=/osm-roads/ \
             --exclude=/ohm-buildings/ --exclude=/ohm-political/ --exclude=/ohm-industry/ --exclude=/historical-roads/ \
             --exclude=/today-districts/ \
-            --exclude=/modern-buildings/ --exclude=/modern-roads/ --exclude=/modern-streets/ --exclude=/modern-piers/ \
+            --exclude=/modern-buildings/ --exclude=/modern-roads/ --exclude=/modern-streets/ --exclude=/modern-golf/ --exclude=/modern-piers/ \
             --exclude=/data/tiles/ --exclude=/data/climate/ --exclude=/landuse/ --exclude=/railways/ --exclude=/tables/ crates/timefly/assets/ _site/assets/
           python3 packaging/stage_tiles.py crates/timefly/assets/data/tiles _site/assets/data/tiles
           python3 packaging/stage_climate.py crates/timefly/assets/data/climate _site/assets/data/climate

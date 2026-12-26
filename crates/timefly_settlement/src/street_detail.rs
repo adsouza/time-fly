@@ -88,6 +88,8 @@ const GLASS: [u8; 3] = [150, 176, 182];
 const SIGN: [u8; 3] = [210, 214, 216];
 const SIGN_FACE: [u8; 3] = [40, 90, 160];
 const BENCH: [u8; 3] = [96, 74, 54];
+/// A flagstick's height (m): the rules of golf ask at least 2.13.
+const FLAG_M: f32 = 2.2;
 
 /// One street detail piece, region-local.
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -125,6 +127,8 @@ pub enum Piece {
         shelter: bool,
         bench: bool,
     },
+    /// A golf green's flag, standing in its hole at `at` ([`crate::golf`]).
+    Flag { at: Vec3 },
 }
 
 impl Piece {
@@ -133,7 +137,7 @@ impl Piece {
         match self {
             Piece::Slab { edge, .. } => (edge[0] + edge[1]) * 0.5,
             Piece::Paint { corners, .. } => (corners[0] + corners[2]) * 0.5,
-            Piece::Signal { at, .. } | Piece::BusStop { at, .. } => *at,
+            Piece::Signal { at, .. } | Piece::BusStop { at, .. } | Piece::Flag { at } => *at,
         }
     }
 }
@@ -1055,6 +1059,7 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
             } => {
                 stop_model(&mut out, *at - o, *facing, *shelter, *bench);
             }
+            Piece::Flag { at } => flag_model(&mut out, *at - o),
         }
     }
     out
@@ -1084,6 +1089,23 @@ fn turn(yaw: f32) -> Quat {
 /// A direction (local) of `yaw`.
 fn heading(yaw: f32) -> Vec3 {
     turn(yaw) * Vec3::X
+}
+
+/// A green's flagstick: a white pole with a red pennant, flying east as the prevailing westerlies
+/// have it.
+fn flag_model(out: &mut HashMap<[u8; 3], Builder>, at: Vec3) {
+    out.entry(PAINT)
+        .or_default()
+        .prism(at - Vec3::Y * 0.1, at + Vec3::Y * FLAG_M, 0.025);
+    let hoist = at + Vec3::Y * FLAG_M;
+    let points = [
+        hoist,
+        hoist - Vec3::Y * 0.4,
+        hoist + Vec3::new(0.6, -0.2, 0.08),
+    ];
+    out.entry(RED)
+        .or_default()
+        .add(&points, &[[0, 1, 2], [0, 2, 1]]);
 }
 
 fn signal_model(

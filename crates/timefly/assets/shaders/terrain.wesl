@@ -494,6 +494,22 @@ const MARK_BUCKET_SLOTS: u32 = 1024u;
 const MARK_SUB: u32 = 64u;
 const MARK_SUB_SLOTS: u32 = 16384u;
 const MARK_REF_SLOTS: u32 = 8192u;
+// The golf courses' section (terrain/golf.rs), after the marks': its header at GOLF_SLOT, its
+// buckets', then its references.
+const GOLF_SLOT: u32 = 36738u;
+const GOLF_BUCKET_SLOTS: u32 = 4096u;
+const GOLF_REF_SLOTS: u32 = 16384u;
+// A course's grass by how short it is cut, and its sand. A mower (the header's third cell) leaves
+// its fairways in bands GOLF_BAND_M wide, alternately paler and darker by GOLF_BAND_TONE.
+const GOLF_ROUGH: vec3<f32> = vec3<f32>(0.145, 0.235, 0.070);
+const GOLF_FAIRWAY: vec3<f32> = vec3<f32>(0.185, 0.340, 0.090);
+const GOLF_GREEN: vec3<f32> = vec3<f32>(0.270, 0.450, 0.140);
+const GOLF_SAND: vec3<f32> = vec3<f32>(0.720, 0.665, 0.500);
+const GOLF_BAND_M: f32 = 7.0;
+const GOLF_BAND_TONE: f32 = 0.11;
+// The rough is whole this far past the mown ground, over streets and gardens too; from there it
+// thins out to its reach, where the land's own ground takes over.
+const GOLF_COLLAR_M: vec2<f32> = vec2<f32>(5.0, 11.0);
 const MARK_LIFT: f32 = 1.55;
 const MARK_GREY: f32 = 0.45;
 const MARK_STRENGTH: f32 = 0.85;
@@ -1507,6 +1523,91 @@ fn ground_marks(xz: vec2<f32>, footprint: f32, dug: bool) -> GroundMarks {
     // A quay edge never paints over another canal's water.
     cover.z = min(cover.z, 1.0 - cover.y);
     return GroundMarks(cover, pond);
+}
+
+// A golf course's ground at xz (terrain/golf.rs): `rgb` its colour, `a` how far it covers the
+// pixel whatever lies there (the mown ground, the hazards and a collar of rough); `rough` how far
+// its rough reaches over open land; and the shares of sand and water.
+struct Golf {
+    ground: vec4<f32>,
+    rough: f32,
+    sand: f32,
+    water: f32,
+}
+
+fn golf_ground(xz: vec2<f32>, footprint: f32) -> Golf {
+    var out = Golf(vec4<f32>(GOLF_ROUGH, 0.0), 0.0, 0.0, 0.0);
+    let head = terrain_patch(GOLF_SLOT);
+    if head.cells.x == 0u {
+        return out;
+    }
+    let n = i32(head.morph.w);
+    let b = vec2<i32>(floor((xz - head.morph.xy) / head.morph.z));
+    if b.x < 0 || b.y < 0 || b.x >= n || b.y >= n {
+        return out;
+    }
+    let bucket = u32(b.y * n + b.x);
+    let packed = patch_cell(GOLF_SLOT + 1u + bucket / 4u, bucket % 4u);
+    let count = packed & 0xffffu;
+    if count == 0u {
+        return out;
+    }
+    let start = packed >> 16u;
+    let refs = GOLF_SLOT + 1u + GOLF_BUCKET_SLOTS;
+    let strokes = refs + GOLF_REF_SLOTS;
+    let aa = max(0.5 * footprint, 0.15);
+    // The rough's edge wanders, so a course doesn't lie in the land as a row of capsules.
+    let wander = 9.0 * brush(xz, 31.0, 0x601fu);
+    var collar = 0.0;
+    var fairway = 0.0;
+    var band = 0.0;
+    var fine = vec2<f32>(0.0);
+    var k = 0u;
+    while k < count {
+        let r = start + k;
+        k += 1u;
+        let s = terrain_patch(strokes + patch_cell(refs + r / 4u, r % 4u));
+        let a = s.morph.xy;
+        let e = s.morph.zw - a;
+        let t = clamp(dot(xz - a, e) / max(dot(e, e), 1e-6), 0.0, 1.0);
+        let half = mix(bitcast<f32>(s.cells.x), bitcast<f32>(s.cells.y), t);
+        let off = xz - (a + e * t);
+        let d = length(off) - half;
+        // A shape thinner than the pixel shows as its share of it.
+        let share = clamp((aa - d) / (2.0 * aa), 0.0, 1.0) * min(half / aa, 1.0);
+        let reach = bitcast<f32>(s.cells.z);
+        if reach > 0.0 {
+            out.rough = max(out.rough, 1.0 - smoothstep(0.55 * reach, reach, d + wander));
+            collar = max(collar, 1.0 - smoothstep(GOLF_COLLAR_M.x, GOLF_COLLAR_M.y, d + 0.3 * wander));
+        }
+        switch s.cells.w {
+            case 0u: {
+                if share > fairway {
+                    fairway = share;
+                    // The bands run along the fairway, counted from its middle.
+                    let side = dot(xz - a, vec2<f32>(-e.y, e.x)) / max(length(e), 1e-3);
+                    band = sin(3.14159 * side / GOLF_BAND_M);
+                }
+            }
+            case 1u: { fine.x = max(fine.x, share); }
+            case 2u: { fine.y = max(fine.y, share); }
+            case 3u: { out.sand = max(out.sand, share); }
+            default: { out.water = max(out.water, share); }
+        }
+    }
+    let seen = octave_weight(footprint, GOLF_BAND_M) * f32(head.cells.z);
+    let mown = GOLF_FAIRWAY * (1.0 + GOLF_BAND_TONE * clamp(3.0 * band, -1.0, 1.0) * seen);
+    var c = GOLF_ROUGH * (1.0 + 0.10 * brush(xz, 6.0, 0x601eu) * octave_weight(footprint, 6.0));
+    c = mix(c, mown, fairway);
+    c = mix(c, mix(GOLF_FAIRWAY, GOLF_GREEN, 0.35), fine.y);
+    // A green lies over its fairway, inside a fringe of it; the hazards lie over both.
+    c = mix(c, GOLF_GREEN, fine.x);
+    out.water *= 1.0 - fine.x;
+    out.sand *= (1.0 - fine.x) * (1.0 - out.water);
+    c = mix(c, GOLF_SAND, out.sand);
+    let shapes = max(max(fairway, max(fine.x, fine.y)), max(out.sand, out.water));
+    out.ground = vec4<f32>(c, max(collar, shapes));
+    return out;
 }
 
 // The roofscape of built-over ground at xz (city fabric, far band; the land use's built share,
@@ -3015,6 +3116,9 @@ fn paint(
             xz, town_brush.lawns, district.street_code, district.paved_inside_m, district.paved_uv, footprint,
         );
     }
+    // A golf course's rough, over fields, scrub and sand; the town's own ground lies over it.
+    let golf = golf_ground(xz, footprint);
+    c = mix(c, golf.ground.rgb, golf.rough * sea_margin * (1.0 - beach));
     if mapped != 0u {
         // An OHM block's paved/earth substrate between real houses. Do not manufacture roofs,
         // streets or yard patches inside the surveyed neighborhood. Outside urban land the
@@ -3093,6 +3197,9 @@ fn paint(
     c = mix(c, TRACK, land.z * octave_weight(footprint, 4.0) * sea_margin * (1.0 - district.open));
     // The rock on steep slopes (its weight is above).
     c = mix(c, surf.rock, rock);
+    // The course itself, whatever the land's own paint, down to the beach.
+    let golf_cover = golf.ground.a * sea_margin;
+    c = mix(c, golf.ground.rgb, golf_cover);
 
     // The strata. Pixels with no weight evaluate no noise. The bands are keyed to `height`, which
     // in a tile is the true bilinear surface, so 14-60 m strata don't slide across the LOD morph
@@ -3124,7 +3231,8 @@ fn paint(
         cell, offset, params.lattice.x, footprint, cover, max(desert_ground, beach * (1.0 - ledge)),
         max(max(rock, band_weight), ledge), snow, relief, canopy_floor_fade(camera_distance), fine_detail,
     );
-    c = c * close.factor * (1.0 - close.shade);
+    c = c * mix(close.factor * (1.0 - close.shade), vec3<f32>(1.0), golf_cover * (1.0 - snow));
+    c = mix(c, mix(POND_WATER, PAINTED_SKY, PAINTED_SKY_SHARE), golf.water * sea_margin * (1.0 - snow));
     // The ground marks: paler subsoil where the pebbles were cleared, under any snow; a painted
     // canal's still water between its quays' stone edges, over the town's roofs and streets.
     let dug = footprint < DUG_CANAL_SEEN_M && beside_gorge_water(xz, DUG_CANAL_PAST_M);
@@ -3136,10 +3244,10 @@ fn paint(
         c = mix(c, mix(c, grey, MARK_GREY) * MARK_LIFT, mark);
     }
     c = mix(c, vec3<f32>(0.82, 0.82, 0.74), marks.w * (1.0 - snow));
-    var still_water = 0.0;
+    var still_water = golf.water * sea_margin * (1.0 - snow);
     if marks.y + marks.z > 0.0 {
         c = mix(c, CANAL_QUAY, marks.z);
-        still_water = marks.y * (1.0 - snow);
+        still_water = max(still_water, marks.y * (1.0 - snow));
         if terrain_patch(MARK_SLOT).cells.z != 0u {
             c = mix(c, LAGOON_WATER, marks.y);
         } else {
@@ -3176,6 +3284,9 @@ fn paint(
         rock_face,
     );
     p.natural_b = vec3<f32>(gravel_ground * (1.0 - rock_face), open * (1.0 - soil_share), under);
+    // A golf course is grass and sand.
+    p.natural_a = mix(p.natural_a, vec3<f32>(0.0, golf.sand, 0.0), golf_cover);
+    p.natural_b = mix(p.natural_b, vec3<f32>(0.0, 1.0 - golf.sand, 0.0), golf_cover);
     return p;
 }
 

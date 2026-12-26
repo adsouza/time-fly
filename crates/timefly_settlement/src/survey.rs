@@ -110,6 +110,7 @@ pub struct Frame {
     modern: CachedRows<modern::Wing>,
     streets:
         std::sync::OnceLock<io::Result<timefly_core::settlement::city::street_detail::FrameDetail>>,
+    golf: CachedRows<timefly_core::settlement::city::golf::Course>,
     compressed: Vec<u8>,
     decoded: CachedRows<Row>,
 }
@@ -149,6 +150,7 @@ impl Frame {
             roads: default(),
             modern: default(),
             streets: default(),
+            golf: default(),
         }
     }
 
@@ -188,6 +190,18 @@ impl Frame {
                     .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))
             })
             .as_ref()
+    }
+
+    /// A golf pack frame's courses ([`Layer::Golf`]).
+    pub fn golf_courses(
+        &self,
+    ) -> Result<&[timefly_core::settlement::city::golf::Course], &io::Error> {
+        self.golf
+            .get_or_init(|| {
+                timefly_core::settlement::city::golf::decode_frame(&self.inflate()?)
+                    .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))
+            })
+            .as_deref()
     }
 
     fn inflate(&self) -> io::Result<Vec<u8>> {
@@ -379,10 +393,12 @@ pub enum Layer {
     /// The present-day streets' close detail, one pack per [`Self::ModernRoads`] pack, frame for
     /// frame ([`timefly_core::settlement::city::street_detail`]).
     ModernStreets,
+    /// Golf courses ([`timefly_core::settlement::city::golf`]), each with its own years.
+    Golf,
 }
 impl Layer {
     #[cfg(test)]
-    const ALL: [Layer; 9] = [
+    const ALL: [Layer; 10] = [
         Self::Buildings,
         Self::Industry,
         Self::OsmBuildings,
@@ -392,6 +408,7 @@ impl Layer {
         Self::ModernRoads,
         Self::ModernBuildings,
         Self::ModernStreets,
+        Self::Golf,
     ];
 
     pub fn is_road(self) -> bool {
@@ -406,13 +423,14 @@ impl Layer {
         self.is_road()
             || matches!(
                 self,
-                Self::ModernBuildings | Self::OsmBuildings | Self::ModernStreets
+                Self::ModernBuildings | Self::OsmBuildings | Self::ModernStreets | Self::Golf
             )
     }
     /// The extension of the layer's pack files.
     pub fn extension(self) -> &'static str {
         match self {
             Self::ModernStreets => "sds",
+            Self::Golf => "glf",
             _ if self.is_road() => "rds",
             _ => "ohb",
         }
@@ -420,9 +438,11 @@ impl Layer {
     pub fn web_prefix(self) -> &'static str {
         match self {
             Self::OsmBuildings | Self::OsmRoads => "osm://",
-            Self::ModernBuildings | Self::ModernRoads | Self::ModernPiers | Self::ModernStreets => {
-                "modern://"
-            }
+            Self::ModernBuildings
+            | Self::ModernRoads
+            | Self::ModernPiers
+            | Self::ModernStreets
+            | Self::Golf => "modern://",
             Self::Buildings | Self::Industry | Self::HistoricalRoads => "ohm://",
         }
     }
@@ -436,6 +456,7 @@ impl Layer {
             Self::ModernBuildings => "modern-buildings",
             Self::ModernRoads => "modern-roads",
             Self::ModernStreets => "modern-streets",
+            Self::Golf => "modern-golf",
             Self::HistoricalRoads => "historical-roads",
         }
     }
@@ -535,6 +556,12 @@ pub fn needed(source: &SettlementSource, key: SettlementTileKey) -> Vec<(Layer, 
                 .map(|id| (Layer::ModernStreets, id * FRAMES_PER_PACK)),
         );
     }
+    // Read before anything is laid out, so no made-up house or lane stands on a course.
+    frames.extend(
+        timefly_core::settlement::city::survey::nearby_golf_packs(lat, lon, dy, year)
+            .into_iter()
+            .map(|id| (Layer::Golf, id * FRAMES_PER_PACK)),
+    );
     frames
 }
 
@@ -588,6 +615,8 @@ pub struct Survey {
     pub chunks: Arc<CellMap<(i32, i32), Chunk>>,
     pub detail: crate::reach::TileDetail,
     pub roofs: Arc<crate::mapped_roofs::RoofPages>,
+    /// The golf courses' strokes whose middles lie in the tile, for the ground's paint.
+    pub golf: Arc<Vec<timefly_core::settlement::city::golf::Stroke>>,
     painted_blocks: timefly_core::settlement::city::survey::MappedCoverage,
     /// The roofs whose ground is paved however thinly they stand ([`Self::pave_round`]).
     paved_blocks: timefly_core::settlement::city::survey::MappedCoverage,
@@ -776,6 +805,14 @@ impl Inputs {
                 Ok(detail) => self
                     .roads
                     .add_street_detail(&source.grid.spec.frame().basis(), detail),
+                Err(error) => self.failures.push(frame.failure(error)),
+            }
+            self.frames.pop();
+            return;
+        }
+        if layer == Layer::Golf {
+            match frame.golf_courses() {
+                Ok(courses) => crate::golf::lay(source, key, survey, courses),
                 Err(error) => self.failures.push(frame.failure(error)),
             }
             self.frames.pop();
@@ -2123,7 +2160,7 @@ mod tests {
     fn each_layer_reads_its_own_directory() {
         let all = Layer::ALL;
         // `ALL` holds each variant once: the last one's number is its length less one.
-        assert_eq!(Layer::ModernStreets as usize + 1, all.len());
+        assert_eq!(Layer::Golf as usize + 1, all.len());
         assert!(all.iter().enumerate().all(|(i, l)| *l as usize == i));
         let dirs: std::collections::HashSet<_> = all.iter().map(|l| l.directory()).collect();
         assert_eq!(dirs.len(), all.len());

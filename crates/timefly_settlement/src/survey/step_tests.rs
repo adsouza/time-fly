@@ -66,6 +66,7 @@ fn frame(rows: Vec<Row>) -> Arc<Frame> {
         roads: std::sync::OnceLock::from(Ok(Vec::new())),
         modern: Default::default(),
         streets: Default::default(),
+        golf: Default::default(),
         compressed: Vec::new(),
         decoded: std::sync::OnceLock::from(Ok(rows)),
     })

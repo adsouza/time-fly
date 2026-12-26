@@ -78,6 +78,7 @@ crates/timefly/assets/tables/
 /crates/timefly/assets/today-districts/
 /crates/timefly/assets/modern-roads/
 /crates/timefly/assets/modern-streets/
+/crates/timefly/assets/modern-golf/
 /crates/timefly/assets/modern-piers/
 /data/osm/history/*/dates.jsonl.zst
 crates/timefly/assets/wgsl-dump/

@@ -2,7 +2,8 @@
 //! ([`footprint`], [`fabric`]), their walls ([`walls`]), modern skylines ([`skyline`],
 //! [`perimeter`]), GHSL outlines ([`ghsl`]), playgrounds ([`playgrounds`],
 //! [`mapped_playgrounds`]), mapped car parks, pitches and cemeteries ([`mapped_grounds`]), the
-//! uses of surveyed buildings in cemeteries and parks ([`building_uses`]), surveyed ground
+//! uses of surveyed buildings in cemeteries and parks ([`building_uses`]), golf courses
+//! ([`golf`]), surveyed ground
 //! ([`survey`]) and the Harappan city plan ([`harappan`]).
 //!
 //! The rest of `settlement` (sites, villages, kits, farms) reaches the city only through the
@@ -18,6 +19,7 @@ pub mod damascus;
 pub mod fabric;
 pub mod footprint;
 pub mod ghsl;
+pub mod golf;
 pub mod harappan;
 pub mod mapped_grounds;
 pub mod mapped_playgrounds;

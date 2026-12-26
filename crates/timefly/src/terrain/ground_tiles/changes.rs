@@ -19,7 +19,21 @@ pub struct GroundChanges {
     window: Rect,
     /// The mapped roofs the paint last read.
     roofs: HashMap<Entity, Rect>,
+    /// The golf courses' tiles the paint last read, and their window's middle.
+    golf: HashMap<Entity, Rect>,
+    golf_window: [f64; 2],
     marks: Vec<PatchInstance>,
+}
+
+/// The areas of the tiles only one of `a` and `b` has.
+fn differing(a: &HashMap<Entity, Rect>, b: &HashMap<Entity, Rect>) -> Vec<Rect> {
+    let only = |a: &HashMap<Entity, Rect>, b: &HashMap<Entity, Rect>| {
+        a.iter()
+            .filter(|(k, _)| !b.contains_key(*k))
+            .map(|(_, r)| *r)
+            .collect::<Vec<_>>()
+    };
+    [only(a, b), only(b, a)].concat()
 }
 
 impl GroundChanges {
@@ -57,15 +71,23 @@ impl GroundChanges {
 
     /// The paint's mapped roofs are now those of `tiles`, each with its bounds.
     pub(crate) fn roofs(&mut self, tiles: HashMap<Entity, Rect>) {
-        let one_sided = |a: &HashMap<_, Rect>, b: &HashMap<_, Rect>| {
-            a.iter()
-                .filter(|(k, _)| !b.contains_key(*k))
-                .map(|(_, r)| *r)
-                .collect::<Vec<_>>()
-        };
-        self.areas.extend(one_sided(&tiles, &self.roofs));
-        self.areas.extend(one_sided(&self.roofs, &tiles));
+        self.areas.extend(differing(&tiles, &self.roofs));
         self.roofs = tiles;
+    }
+
+    /// The paint's golf courses are now those of `tiles`, each with its bounds.
+    pub(crate) fn golf(&mut self, tiles: HashMap<Entity, Rect>) {
+        self.areas.extend(differing(&tiles, &self.golf));
+        self.golf = tiles;
+    }
+
+    /// The golf courses' window is now round `middle`: it paints far courses more plainly than
+    /// near ones, and those past its edge not at all.
+    pub(in crate::terrain) fn golf_window(&mut self, middle: [f64; 2]) {
+        if self.golf_window != middle {
+            self.golf_window = middle;
+            self.areas.extend(self.golf.values());
+        }
     }
 
     /// Test hook: the changed areas, for those outside the terrain who tell them.

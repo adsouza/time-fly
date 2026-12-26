@@ -113,6 +113,15 @@ pub fn nearby_modern_building_packs(lat: f64, lon: f64, dy: f64, year: YearCe) -
     frames_in(&BUILDINGS, lat, lon, dy, year)
 }
 
+/// The packs of golf courses ([`super::golf`]) within `dy` degrees that `year` could have.
+pub fn nearby_golf_packs(lat: f64, lon: f64, dy: f64, year: YearCe) -> Vec<usize> {
+    static COURSES: std::sync::LazyLock<FrameIndex> = std::sync::LazyLock::new(|| {
+        serde_json::from_str(crate::packed::packed_text!("golf/index.json"))
+            .expect("golf course index")
+    });
+    frames_in(&COURSES, lat, lon, dy, year)
+}
+
 /// Whether the present-day building survey covers `(lat, lon)`: it lies in one of the windows the
 /// survey was cut to. A pack's own bounds reach over ground that no window covers.
 pub fn in_building_window(lat: f64, lon: f64) -> bool {
