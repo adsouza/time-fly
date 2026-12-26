@@ -821,7 +821,7 @@ fn a_street_detail_frame_feeds_the_tiles_streets() {
     let source = flat_source_at(LAT, LON, 30.);
     let key = SettlementTileKey { ix: 0, iz: 0 };
     let mut inputs = Inputs {
-        frames: vec![(Layer::ModernStreets, frame)],
+        frames: vec![(Layer::ModernStreetDetails, frame)],
         ..Default::default()
     };
     let mut survey = Survey::default();

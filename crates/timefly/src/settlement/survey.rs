@@ -62,7 +62,7 @@ impl PackCache {
         for &(key, detail) in active {
             if let Some(ids) = self.tiles.get(&key) {
                 for &(layer, i) in ids {
-                    if layer == Layer::ModernStreets && !detail.street() {
+                    if layer == Layer::ModernStreetDetails && !detail.street() {
                         continue;
                     }
                     needed_bundles.insert((layer, i / FRAMES_PER_PACK));
@@ -137,7 +137,7 @@ impl SurveyPacks<'_, '_> {
             .entry(key)
             .or_insert_with(|| needed(source, key));
         let read =
-            |&&(layer, _): &&(Layer, usize)| layer != Layer::ModernStreets || detail.street();
+            |&&(layer, _): &&(Layer, usize)| layer != Layer::ModernStreetDetails || detail.street();
         let mut waiting = false;
         for &(layer, i) in ids.iter().filter(read) {
             let bundle = i / FRAMES_PER_PACK;
@@ -505,7 +505,7 @@ mod tests {
 
         let tile = SettlementTileKey { ix: 0, iz: 0 };
         let roads_bundle = (Layer::ModernRoads, 0);
-        let streets_bundle = (Layer::ModernStreets, 0);
+        let streets_bundle = (Layer::ModernStreetDetails, 0);
         let omitted_bundle = (Layer::ModernBuildings, 1);
 
         let mut cache = PackCache::default();
@@ -513,7 +513,7 @@ mod tests {
             tile,
             vec![
                 (Layer::ModernRoads, 0),
-                (Layer::ModernStreets, 0),
+                (Layer::ModernStreetDetails, 0),
                 (Layer::ModernBuildings, FRAMES_PER_PACK),
             ],
         );
@@ -537,7 +537,7 @@ mod tests {
         assert!(omitted.is_omitted());
         cache.handles.insert(omitted_bundle, omitted);
 
-        // When active at Chunks detail, ModernRoads stays, ModernStreets drops, omitted stays.
+        // When active at Chunks detail, ModernRoads stays, ModernStreetDetails drops, omitted stays.
         cache.release_idle(&[(tile, TileDetail::Chunks)]);
         assert!(cache.handles.contains_key(&roads_bundle));
         assert!(!cache.handles.contains_key(&streets_bundle));
