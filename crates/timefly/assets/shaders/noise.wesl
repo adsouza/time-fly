@@ -99,6 +99,23 @@ fn gradient_noise3(cell: vec3<i32>, frac: vec3<f32>, seed: u32) -> f32 {
     return lerp(faces.x, faces.y, w) * NOISE_SCALE;
 }
 
+// Z=0 slice of `gradient_noise3` (bit-identical to `gradient_noise3(vec3(cell, 0), vec3(frac, 0.0), seed)`):
+// computes only the four near corners since the far slice has fade(0) = 0.
+fn gradient_noise3_z0(cell: vec2<i32>, frac: vec2<f32>, seed: u32) -> f32 {
+    let u = fade(frac.x);
+    let v = fade(frac.y);
+    let xs = bitcast<vec4<u32>>(cell.x + vec4<i32>(0, 1, 0, 1)) ^ vec4<u32>(seed);
+    let ys = bitcast<vec4<u32>>(cell.y + vec4<i32>(0, 0, 1, 1)) ^ vec4<u32>(seed * 747796405u);
+    let z = (seed * 2891336453u) * 1664525u + 1013904223u;
+    let x = xs * 1664525u + 1013904223u;
+    let y = ys * 1664525u + 1013904223u;
+    let fx = frac.x - vec4<f32>(0.0, 1.0, 0.0, 1.0);
+    let fy = frac.y - vec4<f32>(0.0, 0.0, 1.0, 1.0);
+    let near = four_corners(x, y, z, fx, fy, 0.0);
+    let edges = near.xz + (near.yw - near.xz) * u;
+    return lerp(edges.x, edges.y, v) * NOISE_SCALE;
+}
+
 const NOISE2_SCALE: f32 = 1.2;
 
 // PCG2D-style integer hash of a 2D cell and a seed (`hash2`); wrapping u32 arithmetic only.

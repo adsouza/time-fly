@@ -119,6 +119,7 @@ fn wesl_white_water_matches_rust() {
     }
     for f in [
         "brush",
+        "brush_z0",
         "standing_waves",
         "crest_warp",
         "crest_patch",

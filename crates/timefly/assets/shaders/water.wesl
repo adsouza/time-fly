@@ -72,7 +72,7 @@ import package::terrain_cdlod::{
 };
 import package::terrain_table::{terrain_params, terrain_patch};
 import package::daylight::{SUN_LEAN, light_nets};
-import package::noise::{gradient_noise2, gradient_noise3, hash3};
+import package::noise::{gradient_noise2, gradient_noise3, gradient_noise3_z0, hash3};
 import package::waves::{
     TAU, SWASH_MAX_AMPLITUDE_M, SWASH_PROBE_M, swash_amplitude_m, swash_level_m, swash_reach_factor,
     reflected_sky, sky_share, wave_phase, swell_spacing_weight,
@@ -88,6 +88,19 @@ import bevy_pbr::render::view_transformations::position_world_to_clip;
 import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
 import bevy_pbr::render::pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing};
 import bevy_pbr::render::forward_io::{VertexOutput, FragmentOutput};
+@if(DISTANCE_FOG)
+import bevy_pbr::render::mesh_view_bindings::fog;
+@if(DISTANCE_FOG)
+import bevy_pbr::render::mesh_view_types::FOG_MODE_EXPONENTIAL_SQUARED;
+@if(DISTANCE_FOG)
+import bevy_pbr::render::pbr_types::{pbr_input_new, STANDARD_MATERIAL_FLAGS_FOG_ENABLED_BIT};
+
+@if(DISTANCE_FOG)
+fn use_fog_only(fog_world: vec3<f32>) -> bool {
+    let scaled_ray = (fog_world - view.world_position.xyz) * fog.be.x;
+    return fog.mode == FOG_MODE_EXPONENTIAL_SQUARED && fog.base_color.a >= 1.0
+        && dot(scaled_ray, scaled_ray) >= 8.0;
+}
 
 struct WaterLook {
     // rgb: shallow colour; w: depth scale (m).
@@ -355,10 +368,13 @@ fn swash_level_at(
     river_w: f32,
     t: f32,
 ) -> f32 {
+    if amplitude <= 0.0 || river_w >= 1.0 {
+        return 0.0;
+    }
     // Toward the shore: downhill from land, uphill from the sea.
     let toward = gradient / max(slope, 1e-9) * select(-1.0, 1.0, depth > 0.0);
     let probe = water_at(params, xz + toward * SWASH_PROBE_M).thickness;
-    let phase = 2.0 * TAU * brush(xz, look.swash.y, 0.0, 101u);
+    let phase = 2.0 * TAU * brush_z0(xz, look.swash.y, 101u);
     let ease = 1.0 - smoothstep(0.5 * look.swash.z, look.swash.z, depth);
     return swash_level_m(slope, t, look.swash.x, phase) * ease
         * swash_reach_factor(depth, probe, amplitude) * (1.0 - river_w);
@@ -649,18 +665,25 @@ fn vertex(in: Vertex) -> WaterVertexOutput {
     // show. On standing water near the shore, at every height: the swash's level.
     var swell = 0.0;
     var swash = 0.0;
-    let height_fade = 1.0 - smoothstep(look.swell.y, look.swell.z, params.camera.y - w.level);
-    if height_fade > 0.0 && w.ribbon >= RIBBON_NONE_M {
+    let altitude = params.camera.y - w.level;
+    let height_fade = 1.0 - smoothstep(look.swell.y, look.swell.z, altitude);
+    if height_fade > 0.0 && w.ribbon >= RIBBON_NONE_M && w.thickness > look.bands.z {
         let depth = w.thickness;
         var sum = 0.0;
         for (var i = 0u; i < 3u; i++) {
             let w = look.waves[i];
-            sum += swell_spacing_weight(spacing, w.z, look.swell.w) * sin(wave_phase(w, local, globals.time));
+            let weight = swell_spacing_weight(spacing, w.z, look.swell.w);
+            if weight > 0.0 {
+                sum += weight * sin(wave_phase(w, local, globals.time));
+            }
         }
         swell = look.swell.x * height_fade * smoothstep(look.bands.z, look.bands.w, depth) * sum
             * (1.0 - tide_current(w.tide));
     }
-    if w.ribbon >= RIBBON_NONE_M && w.thickness > -SWASH_LIFT_LAND_M && w.thickness < look.swash.z {
+    // Above 1.5 km altitude, depth pull lifts water >= 3 m along the ray (well past the 0.5 m
+    // swash cap) and 0.5 m vertex lift is sub-pixel, so skip 5 texture fetches + noise per vertex.
+    if w.ribbon >= RIBBON_NONE_M && w.thickness > -SWASH_LIFT_LAND_M && w.thickness < look.swash.z
+        && altitude < 1500.0 && tide_current(w.tide) < 1.0 {
         let gradient = floor_gradient(params, local);
         let slope = length(gradient);
         swash = swash_level_at(
@@ -697,6 +720,12 @@ fn brush(xz: vec2<f32>, scale_m: f32, z: f32, seed: u32) -> f32 {
     let c = floor(q);
     let zc = floor(z);
     return gradient_noise3(vec3<i32>(i32(c.x), i32(c.y), i32(zc)), vec3<f32>(q - c, z - zc), seed);
+}
+
+fn brush_z0(xz: vec2<f32>, scale_m: f32, seed: u32) -> f32 {
+    let q = xz / scale_m;
+    let c = floor(q);
+    return gradient_noise3_z0(vec2<i32>(i32(c.x), i32(c.y)), q - c, seed);
 }
 
 // Light patches on a river's surface, carried downstream: noise CURRENT_STRETCH times longer
@@ -791,13 +820,13 @@ fn standing_waves(xz: vec2<f32>, dir: vec2<f32>, lambda: f32, warp: f32) -> vec2
 // `crest_warp` in water.rs: the standing waves' still phase shift at xz (wavelengths), so their
 // crests wander instead of running straight across the river.
 fn crest_warp(xz: vec2<f32>) -> f32 {
-    return CREST_WARP * brush(xz, 2.0 * CREST_NOISE_M, 0.0, 233u);
+    return CREST_WARP * brush_z0(xz, 2.0 * CREST_NOISE_M, 233u);
 }
 
 // `crest_patch` in water.rs: how strong the standing waves are at xz, 0 to 1, in still patches
 // about CREST_NOISE_M across: the crests break into short, irregular ones.
 fn crest_patch(xz: vec2<f32>) -> f32 {
-    return smoothstep(CREST_PATCH_BAND.x, CREST_PATCH_BAND.y, brush(xz, CREST_NOISE_M, 0.0, 239u));
+    return smoothstep(CREST_PATCH_BAND.x, CREST_PATCH_BAND.y, brush_z0(xz, CREST_NOISE_M, 239u));
 }
 
 // White water's noise at xz, in frames turned to the unit flow `dir` and stretched
@@ -810,6 +839,9 @@ fn crest_patch(xz: vec2<f32>) -> f32 {
 fn streaks(xz: vec2<f32>, dir: vec2<f32>, s: f32, footprint: f32, t: f32) -> f32 {
     let wf = octave_weight(footprint, s);
     let wc = octave_weight(footprint, 4.0 * s);
+    if wf <= 0.0 && wc <= 0.0 {
+        return 0.0;
+    }
     let k = atan2(dir.y, dir.x) / TAU * STREAK_DIRECTIONS;
     let k0 = floor(k);
     let a = k - k0;
@@ -818,12 +850,18 @@ fn streaks(xz: vec2<f32>, dir: vec2<f32>, s: f32, footprint: f32, t: f32) -> f32
         let bin = k0 + f32(i);
         let angle = bin * TAU / STREAK_DIRECTIONS;
         let along_dir = vec2<f32>(cos(angle), sin(angle));
-        let q = vec2<f32>(dot(xz, vec2<f32>(-along_dir.y, along_dir.x)), dot(xz, along_dir));
+        let q = vec2<f32>(dot(xz, vec2<f32>(-along_dir.y, along_dir.x)), dot(xz, along_dir))
+            * vec2<f32>(1.0, 1.0 / STREAK_STRETCH);
         // The bin's own seed, the same either side of the turn at ±π.
         let seed = u32(bin - STREAK_DIRECTIONS * floor(bin / STREAK_DIRECTIONS));
-        let fine = brush(q * vec2<f32>(1.0, 1.0 / STREAK_STRETCH), s, t * 0.5, 241u + seed);
-        let coarse = brush(q * vec2<f32>(1.0, 1.0 / STREAK_STRETCH), 4.0 * s, t * 0.3, 307u + seed);
-        n[i] = fine * wf + 0.7 * coarse * wc;
+        var sample = 0.0;
+        if wf > 0.0 {
+            sample += brush(q, s, t * 0.5, 241u + seed) * wf;
+        }
+        if wc > 0.0 {
+            sample += 0.7 * brush(q, 4.0 * s, t * 0.3, 307u + seed) * wc;
+        }
+        n[i] = sample;
     }
     return (n.x * (1.0 - a) + n.y * a) * inverseSqrt((1.0 - a) * (1.0 - a) + a * a);
 }
@@ -948,6 +986,11 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     if (in.splash.z == DRAWS_PATCH && share > SHEET_TAKES) || (in.splash.z == DRAWS_SHEET && share <= 0.0) {
         discard;
     }
+    // Early shoal rejection before floor_gradient / swash / surf: swash (<= 0.5 m) and surf
+    // tongues (<= 0.136 m) cannot pull depth >= 1.15 m below SHOAL_DEPTH_M (0.5 m).
+    if draws_shoals() && (drop || depth >= SHOAL_DEPTH_M + SWASH_MAX_AMPLITUDE_M + 0.15) {
+        discard;
+    }
     // Standing water in a river's tidal mouth flows too: `flowing` of the water runs, by `flow`.
     let tide_w = select(tide_current(w.tide), 0.0, river);
     let flowing = max(river_w, tide_w);
@@ -997,6 +1040,21 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     if draws_shoals() != (water < SHOAL_DEPTH_M && !drop) {
         discard;
     }
+    @if(DISTANCE_FOG)
+    if !draws_shoals() {
+        let fog_world = fog_position(params, in.world_position.xyz);
+        if use_fog_only(fog_world) {
+            var fog_input = pbr_input_new();
+            fog_input.material.flags = STANDARD_MATERIAL_FLAGS_FOG_ENABLED_BIT;
+            fog_input.world_position = vec4<f32>(fog_world, 1.0);
+            fog_input.frag_coord = in.position;
+            var out: FragmentOutput;
+            out.color = main_pass_post_lighting_processing(
+                fog_input, vec4<f32>(fog.base_color.rgb, 1.0),
+            );
+            return out;
+        }
+    }
 
     // Normal: the curvature tilt (as the terrain's), a slow, faint ripple, and the waves: the
     // swell (the slope of the displaced height) and the long bands, calmed toward the shore and
@@ -1006,23 +1064,44 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     if flowing < 1.0 && !drop {
         let w30 = octave_weight(footprint, 30.0);
         let w200 = octave_weight(footprint, 200.0);
-        let ripple = vec2<f32>(
-            brush(xz, 200.0, t * 0.05, 71u) * w200 + 0.5 * brush(xz, 30.0, t * 0.2, 73u) * w30,
-            brush(xz, 200.0, t * 0.05, 79u) * w200 + 0.5 * brush(xz, 30.0, t * 0.2, 83u) * w30,
-        ) * 0.04;
+        var ripple = vec2<f32>(0.0);
+        if w200 > 0.0 {
+            ripple += vec2<f32>(
+                brush(xz, 200.0, t * 0.05, 71u),
+                brush(xz, 200.0, t * 0.05, 79u),
+            ) * w200;
+        }
+        if w30 > 0.0 {
+            ripple += 0.5 * vec2<f32>(
+                brush(xz, 30.0, t * 0.2, 73u),
+                brush(xz, 30.0, t * 0.2, 83u),
+            ) * w30;
+        }
+        ripple *= 0.04;
         var wave_slope = vec2<f32>(0.0);
         let calm = smoothstep(look.bands.z, look.bands.w, depth);
         if calm > 0.0 {
             for (var i = 0u; i < 3u; i++) {
                 let w = look.waves[i];
-                let a = look.swell.x * TAU / w.z * octave_weight(footprint, w.z);
-                wave_slope += a * cos(wave_phase(w, xz, t)) * w.xy;
+                let ow = octave_weight(footprint, w.z);
+                if ow > 0.0 {
+                    let a = look.swell.x * TAU / w.z * ow;
+                    wave_slope += a * cos(wave_phase(w, xz, t)) * w.xy;
+                }
             }
-            let band_patch = clamp(0.6 + brush(xz, look.bands.y, 0.0, 103u), 0.0, 1.0);
-            for (var i = 3u; i < 6u; i++) {
-                let w = look.waves[i];
-                let a = look.bands.x * band_patch * octave_weight(footprint, w.z);
-                wave_slope += a * cos(wave_phase(w, xz, t)) * w.xy;
+            let bw0 = octave_weight(footprint, look.waves[3].z);
+            let bw1 = octave_weight(footprint, look.waves[4].z);
+            let bw2 = octave_weight(footprint, look.waves[5].z);
+            if bw0 > 0.0 || bw1 > 0.0 || bw2 > 0.0 {
+                let band_patch = clamp(0.6 + brush_z0(xz, look.bands.y, 103u), 0.0, 1.0);
+                let bws = array<f32, 3>(bw0, bw1, bw2);
+                for (var i = 0u; i < 3u; i++) {
+                    if bws[i] > 0.0 {
+                        let w = look.waves[i + 3u];
+                        let a = look.bands.x * band_patch * bws[i];
+                        wave_slope += a * cos(wave_phase(w, xz, t)) * w.xy;
+                    }
+                }
             }
         }
         lake_tilt = (ripple - wave_slope * calm) * (1.0 - flowing);
@@ -1049,16 +1128,20 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
         let s = look.flow.y;
         let ws = octave_weight(footprint, s);
         let wl = octave_weight(footprint, 4.0 * s);
-        let r0 = vec2<f32>(
-            brush(x0, s, 0.0, 151u) * ws + 0.6 * brush(x0, 4.0 * s, 0.0, 157u) * wl,
-            brush(x0, s, 0.0, 163u) * ws + 0.6 * brush(x0, 4.0 * s, 0.0, 167u) * wl,
-        );
-        let r1 = vec2<f32>(
-            brush(x1, s, 0.0, 151u) * ws + 0.6 * brush(x1, 4.0 * s, 0.0, 157u) * wl,
-            brush(x1, s, 0.0, 163u) * ws + 0.6 * brush(x1, 4.0 * s, 0.0, 167u) * wl,
-        );
-        flow_tilt = (weights.x * r0 + weights.y * r1) * RIVER_RIPPLE_SLOPE
-            * (1.0 + RAPID_NORMAL_GAIN * rapid) * flowing;
+        if ws > 0.0 || wl > 0.0 {
+            var r0 = vec2<f32>(0.0);
+            var r1 = vec2<f32>(0.0);
+            if ws > 0.0 {
+                r0 += vec2<f32>(brush_z0(x0, s, 151u), brush_z0(x0, s, 163u)) * ws;
+                r1 += vec2<f32>(brush_z0(x1, s, 151u), brush_z0(x1, s, 163u)) * ws;
+            }
+            if wl > 0.0 {
+                r0 += 0.6 * vec2<f32>(brush_z0(x0, 4.0 * s, 157u), brush_z0(x0, 4.0 * s, 167u)) * wl;
+                r1 += 0.6 * vec2<f32>(brush_z0(x1, 4.0 * s, 157u), brush_z0(x1, 4.0 * s, 167u)) * wl;
+            }
+            flow_tilt = (weights.x * r0 + weights.y * r1) * RIVER_RIPPLE_SLOPE
+                * (1.0 + RAPID_NORMAL_GAIN * rapid) * flowing;
+        }
         if rapid > 0.0 {
             let lambda = TAU * speed * speed / GRAVITY_MPS2;
             let ww = octave_weight(footprint, lambda);
@@ -1096,7 +1179,7 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
             flow_tilt -= run.slope * clamp(depth / 0.6, 0.3, 1.0);
             crest = run.crest * lively * octaves.x;
             // White on the crests and in patches along the banks...
-            let patches = smoothstep(-0.05, 0.4, brush(xz, LAPPING_M, 0.0, 419u));
+            let patches = smoothstep(-0.05, 0.4, brush_z0(xz, LAPPING_M, 419u));
             let lapping = (1.0 - smoothstep(0.05, 0.2 + 0.8 * patches, w.ribbon)) * (0.55 + 0.4 * run.crest);
             let breaking = lively * smoothstep(0.25, 0.9, run.crest);
             white = max(white, river_w * octaves.x * max(breaking, life * patches * lapping));
@@ -1130,7 +1213,10 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
             let band = 1.0 - smoothstep(0.075 * band_depth, band_depth, water);
             let line = 1.0 - smoothstep(0.0, line_thickness, water);
             let w6 = octave_weight(footprint, 6.0);
-            let n = brush(xz, 25.0, t * 0.15, 89u) * w25 + 0.6 * brush(xz, 6.0, t * 0.3, 97u) * w6;
+            var n = brush(xz, 25.0, t * 0.15, 89u) * w25;
+            if w6 > 0.0 {
+                n += 0.6 * brush(xz, 6.0, t * 0.3, 97u) * w6;
+            }
             shore_foam = max(
                 smoothstep(0.45, 0.6, band * (0.8 + n)),
                 0.85 * smoothstep(0.5, 0.75, line * (0.75 + 1.8 * n)),
@@ -1140,7 +1226,7 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     // Up close the band and the line give way to the surf's bubbles.
     var bubbles = 1.0;
     if surfs {
-        let phase = 2.0 * TAU * brush(xz, look.swash.y, 0.0, 101u);
+        let phase = 2.0 * TAU * brush_z0(xz, look.swash.y, 101u);
         let surge = cos(TAU * fract(t / look.swash.x) + phase);
         let surf = surf_at(
             washed, origin_local(params), water / beach_slope, bays, surge, -seaward, t, footprint,

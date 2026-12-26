@@ -289,6 +289,12 @@ impl TerrainScene {
         }
     }
 
+    /// Region-local `(origin_m, size_m)` of the selected patch in `slot`, if active.
+    pub fn selected_patch_rect_m(&self, slot: usize) -> Option<([f64; 2], f64)> {
+        let patch = self.patch_cache.selected.get(slot)?;
+        Some((patch.origin_m, patch.size_m))
+    }
+
     /// Whether the scene's fields are incomplete or mixed (a replace under way).
     pub fn fields_pending(&self) -> bool {
         self.steps_remaining() > 0
