@@ -246,6 +246,26 @@ async def check_webgl(browser, url):
     await context.close()
 
 
+async def check_lost_device(browser, url):
+    """The page starts again by itself when it loses its graphics device, but not twice in a row."""
+    page = await browser.new_page()
+    loads = []
+    console = []
+    page.on("domcontentloaded", lambda _: loads.append(page.url))
+    page.on("console", lambda message: console.append(told(message)))
+    await page.goto(
+        url + "?diagnostics-probe=lost-device", wait_until="domcontentloaded"
+    )
+    try:
+        await check_error(page, "DeviceLost")
+    except AssertionError:
+        print(f"{len(loads)} loads. The page's console:", *console, sep="\n")
+        raise
+    assert len(loads) == 2, loads
+    print("Verified that the page starts again once after a lost graphics device.")
+    await page.close()
+
+
 async def check(url, software):
     async with async_playwright() as playwright:
         flags = ["--enable-unsafe-webgpu"]
@@ -265,6 +285,7 @@ async def check(url, software):
         )
         await check_error(probe, "Time Fly diagnostics probe")
         await probe.close()
+        await check_lost_device(browser, url)
         await check_failed_start(browser, url)
         for firefox in (False, True):
             await check_no_graphics(browser, url, firefox)

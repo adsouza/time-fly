@@ -13,7 +13,10 @@
 //!   clustering capacity (262,144 B a frame). So GPU clustering is switched off as
 //!   `GlobalClusterSettings` documents (`gpu_clustering = None`). The CPU path still makes a
 //!   view's cluster buffers each frame, at their minimum size with no clusters.
+//! - No point light casts shadows, yet Bevy keeps a shadow map for one: 24 MB at its usual size.
+//!   Here it is one texel a side.
 
+use bevy::light::PointLightShadowMap;
 use bevy::light::cluster::{ClusterConfig, GlobalClusterSettings};
 use bevy::prelude::*;
 
@@ -22,7 +25,8 @@ pub struct NoClusteringPlugin;
 impl Plugin for NoClusteringPlugin {
     #[tracing::instrument(name = "NoClusteringPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
-        app.add_observer(no_clusters_on_new_cameras)
+        app.insert_resource(PointLightShadowMap { size: 1 })
+            .add_observer(no_clusters_on_new_cameras)
             .add_systems(Startup, disable_gpu_clustering);
     }
 }
@@ -93,6 +97,7 @@ mod tests {
                 Some(ClusterConfig::None)
             ));
         }
+        assert_eq!(app.world().resource::<PointLightShadowMap>().size, 1);
         assert!(
             app.world()
                 .resource::<GlobalClusterSettings>()

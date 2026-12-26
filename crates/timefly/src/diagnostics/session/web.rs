@@ -29,6 +29,8 @@ thread_local! {
     static TAB_STORAGE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     /// Set once the game can't draw any more and the player has been told.
     static STOPPED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// Set once the page is on its way to start again ([`restart_page`]).
+    static RESTARTING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 fn scope() -> crate::storage::Scope {
@@ -208,14 +210,81 @@ pub(crate) fn record_adapter_limits(
     }
 }
 
+/// When this tab last started the page again by itself (milliseconds since 1970).
+const RESTARTED_KEY: &str = "timefly.restarted";
+
+/// Starts the page again after a lost graphics device, unless it just did ([`restarts_by_itself`]).
+/// The flight goes on where it was saved, a second ago at most. Whether it does.
+///
+/// Safari draws in a process of its own. When that ends, which an iPad short of memory does to it,
+/// every page loses its device, and only a new page gets all of it back (#1201).
+fn restart_page(shared: &Shared) -> bool {
+    use crate::storage::Scope;
+    let now = js_sys::Date::now();
+    // Without the tab's storage nothing would end a page that starts again for ever.
+    let Ok(last) = Scope::Tab.read(RESTARTED_KEY) else {
+        return false;
+    };
+    if !restarts_by_itself(last.as_deref(), now)
+        || Scope::Tab.write(RESTARTED_KEY, &now.to_string()).is_err()
+    {
+        return false;
+    }
+    shared.note_and_save(
+        "timefly::page",
+        "the page starts again: its graphics device was lost",
+    );
+    // The new page would wait for the player to dismiss a notice of a crash they haven't seen.
+    shared.update_record(|record| record.acknowledged = true);
+    record_crash(shared);
+    web_sys::window().is_some_and(|window| window.location().reload().is_ok())
+}
+
+/// Gives the graphics memory back as the page goes away. Safari loads the next page of a tab in
+/// the same process, and leaves what this one held until it next looks for rubbish (#1201).
+/// WebGL's memory goes with its canvas.
+pub(crate) fn free_graphics_when_left(device: Res<bevy::render::renderer::RenderDevice>) {
+    let Some(window) = web_sys::window().filter(|_| !cfg!(feature = "webgl")) else {
+        return;
+    };
+    let device = device.wgpu_device().clone();
+    let callback = Closure::<dyn FnMut(web_sys::PageTransitionEvent)>::new(
+        move |event: web_sys::PageTransitionEvent| {
+            if event.type_() == "pagehide" {
+                // The game isn't told, should the browser keep the page and show it again.
+                RESTARTING.set(true);
+                device.destroy();
+            } else if event.persisted()
+                && let Some(window) = web_sys::window()
+            {
+                let _ = window.location().reload();
+            }
+        },
+    );
+    for event in ["pagehide", "pageshow"] {
+        let _ = window.add_event_listener_with_callback(event, callback.as_ref().unchecked_ref());
+    }
+    callback.forget();
+}
+
 /// The canvas may already be frozen. Use the HTML notice and save the session before exit.
 pub(crate) fn report_render_error(
     error: &bevy::render::error_handler::RenderError,
     world: &mut World,
     _: &mut World,
 ) -> bevy::render::error_handler::RenderErrorPolicy {
+    use bevy::render::error_handler::{ErrorType, RenderErrorPolicy};
+    let shared = world.resource::<DiagnosticsHandle>().0.clone();
+    // Until the page goes away, in a moment, the last picture stands, and this is asked every frame.
+    let restarts = matches!(error.ty, ErrorType::DeviceLost)
+        && !STOPPED.get()
+        && (RESTARTING.get() || restart_page(&shared));
+    RESTARTING.set(restarts);
+    if restarts {
+        return RenderErrorPolicy::StopRendering;
+    }
     stop_with_notice(
-        &world.resource::<DiagnosticsHandle>().0,
+        &shared,
         format!(
             "Time Fly stopped rendering ({:?}). {}",
             error.ty, error.description
@@ -223,19 +292,24 @@ pub(crate) fn report_render_error(
         || {},
     );
     world.write_message(AppExit::error());
-    bevy::render::error_handler::RenderErrorPolicy::StopRendering
+    RenderErrorPolicy::StopRendering
 }
 
-/// Records that the game can't draw any more, saves the log and tells the player, once.
-/// `on_dismiss` runs when the player closes the notice.
-fn stop_with_notice(shared: &Arc<Shared>, text: String, on_dismiss: impl FnOnce() + 'static) {
-    error!("{text}");
+/// Marks this session as crashed and saves its log.
+fn record_crash(shared: &Shared) {
     shared.update_record(|record| {
         record.status = finish_status(record.status, &AppExit::error());
     });
     if let Err(e) = save_log(shared) {
         shared.problem(e.to_string());
     }
+}
+
+/// Records that the game can't draw any more, saves the log and tells the player, once.
+/// `on_dismiss` runs when the player closes the notice.
+fn stop_with_notice(shared: &Arc<Shared>, text: String, on_dismiss: impl FnOnce() + 'static) {
+    error!("{text}");
+    record_crash(shared);
     if STOPPED.replace(true) {
         return;
     }
@@ -311,16 +385,26 @@ pub(crate) fn install_webgpu_capture(shared: Arc<Shared>) {
     install_capture(report.unchecked_ref());
 }
 
-/// Every 2 s while running.
+/// Saves the log every 2 s while running, with a line whenever the game's memory has grown.
 pub fn save_log_periodically(
     handle: Res<DiagnosticsHandle>,
     time: Res<Time>,
     mut timer: Local<Option<Timer>>,
+    mut known: Local<u64>,
 ) {
     let timer = timer.get_or_insert_with(|| Timer::from_seconds(2.0, TimerMode::Repeating));
-    if timer.tick(time.delta()).just_finished()
-        && let Err(e) = save_log(&handle.0)
-    {
+    if !timer.tick(time.delta()).just_finished() {
+        return;
+    }
+    let (_, memory) = crate::diagnostics::memory::web_memory();
+    if let Some(memory) = memory.filter(|memory| *memory > *known) {
+        *known = memory;
+        info!(
+            wasm_memory_mib = memory >> 20,
+            "the game's memory has grown"
+        );
+    }
+    if let Err(e) = save_log(&handle.0) {
         handle.0.problem(e.to_string());
     }
 }

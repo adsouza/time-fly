@@ -25,6 +25,9 @@ pub enum ProbeMode {
     /// Produces a WebGPU validation error on the real game device.
     #[cfg(target_arch = "wasm32")]
     RenderError,
+    /// Loses the real game device, as Safari does when its graphics process ends.
+    #[cfg(target_arch = "wasm32")]
+    LostDevice,
     /// Calls `std::process::abort()`.
     Abort,
     /// Logs an error and exits cleanly.
@@ -43,6 +46,8 @@ impl ProbeMode {
             "panic-after-frame" => Self::PanicAfterFrame,
             #[cfg(target_arch = "wasm32")]
             "render-error" => Self::RenderError,
+            #[cfg(target_arch = "wasm32")]
+            "lost-device" => Self::LostDevice,
             "abort" => Self::Abort,
             "error" => Self::Error,
             "clean" => Self::Clean,
@@ -56,7 +61,7 @@ impl ProbeMode {
         match self {
             Self::PanicAfterFrame => false,
             #[cfg(target_arch = "wasm32")]
-            Self::RenderError => false,
+            Self::RenderError | Self::LostDevice => false,
             _ => true,
         }
     }

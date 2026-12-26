@@ -222,6 +222,19 @@ pub(super) fn web_previous_outcome(
     }
 }
 
+/// The least time between two starts of the page by itself after a lost graphics device
+/// (milliseconds): a device lost again so soon would only be lost once more.
+#[cfg(any(target_arch = "wasm32", test))]
+const RESTARTS_APART_MS: f64 = 120_000.0;
+
+/// Whether the page that lost its graphics device at `now_ms` starts again by itself. `last` is
+/// the time it last did, as saved for the tab.
+#[cfg(any(target_arch = "wasm32", test))]
+pub(super) fn restarts_by_itself(last: Option<&str>, now_ms: f64) -> bool {
+    last.and_then(|text| text.parse::<f64>().ok())
+        .is_none_or(|last| !(0.0..RESTARTS_APART_MS).contains(&(now_ms - last)))
+}
+
 /// The exit code of a run that finished its job and reports a failed result (the scrub bench's
 /// FAIL): non-zero for scripts, but a clean session, not a crash. Bevy's own error exits use 1.
 pub const FAILED_RESULT_EXIT_CODE: u8 = 3;
@@ -502,6 +515,20 @@ mod tests {
                 PreviousOutcome::Crashed { .. }
             ));
         }
+    }
+
+    #[test]
+    fn a_page_restarts_by_itself_unless_it_just_did() {
+        let now = 1_798_255_000_000.0;
+        assert!(restarts_by_itself(None, now));
+        assert!(restarts_by_itself(Some("nonsense"), now));
+        assert!(!restarts_by_itself(Some(&now.to_string()), now));
+        let soon = now + RESTARTS_APART_MS - 1.0;
+        assert!(!restarts_by_itself(Some(&now.to_string()), soon));
+        let later = now + RESTARTS_APART_MS;
+        assert!(restarts_by_itself(Some(&now.to_string()), later));
+        // The clock was set back: that says nothing about how long ago it was.
+        assert!(restarts_by_itself(Some(&now.to_string()), now - 60_000.0));
     }
 
     #[test]

@@ -25,6 +25,13 @@ pub(crate) fn add_windowed_probe(app: &mut App, probe: Option<ProbeMode>) {
             },
         );
     }
+    #[cfg(target_arch = "wasm32")]
+    if probe == Some(ProbeMode::LostDevice) {
+        app.add_systems(
+            Startup,
+            |device: Res<bevy::render::renderer::RenderDevice>| device.wgpu_device().destroy(),
+        );
+    }
     if probe == Some(ProbeMode::PanicAfterFrame) {
         app.add_systems(Startup, || log_probe_events(ProbeMode::PanicAfterFrame))
             .add_systems(Update, panic_after_first_frame);
@@ -64,7 +71,7 @@ fn probe_system(mode: ProbeMode) -> impl FnMut(Local<bool>, MessageWriter<AppExi
                 exit.write(AppExit::error());
             }
             #[cfg(target_arch = "wasm32")]
-            ProbeMode::RenderError => {}
+            ProbeMode::RenderError | ProbeMode::LostDevice => {}
             ProbeMode::Abort | ProbeMode::Clean | ProbeMode::PanicAfterFrame => {}
         }
     }
