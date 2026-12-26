@@ -736,7 +736,13 @@ impl Plugin for DiagnosticsPlugin {
         {
             use bevy::render::error_handler::RenderErrorHandler;
             app.insert_resource(RenderErrorHandler(session::web::report_render_error))
-                .add_systems(Startup, session::web::record_adapter_limits);
+                .add_systems(
+                    Startup,
+                    (
+                        session::web::record_adapter_limits,
+                        session::web::free_graphics_when_left,
+                    ),
+                );
             session::web::install_webgpu_capture(self.shared.clone());
             session::web::install_lost_context_notice(self.shared.clone());
             app.add_systems(

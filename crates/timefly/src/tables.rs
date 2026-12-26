@@ -9,19 +9,33 @@
 //! - **Where the files come from:** the Pages workflow stages them with
 //!   `packaging/stage_tables.py`. For the development runner, stage them into
 //!   `crates/timefly/assets/tables/` the same way.
-//! - **Caching:** plain HTTP caching. A table keeps its URL until it changes, so a returning
-//!   player revalidates it (304) and downloads only the tables that changed.
+//! - **Caching:** plain HTTP caching. A table's URL carries its hash ([`table_url`]), so it stays
+//!   the same until the table changes: a returning player revalidates it (304) and downloads only
+//!   the tables that changed.
 //! - **Failures:** a table that can't be fetched is retried; one from another deploy (the page
-//!   updated while loading) is fetched again past the browser's cache. Either way, after the
+//!   updated while loading) is fetched again past every cache. Either way, after the
 //!   last try the game stops with a message ([`TablesError::message`]).
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod native;
 
-use timefly_core::packed::{InstallError, InstalledTables, TableBatch};
+use timefly_core::packed::{InstallError, InstalledTables, Table, TableBatch};
 
 /// Where the tables are served, relative to the page.
 pub const TABLES_URL: &str = "assets/tables/";
+/// Hash digits in a table's URL.
+const URL_HASH_DIGITS: usize = 16;
+
+/// Where the page finds `table`. The site's cache servers keep a file for ten minutes under its
+/// URL, whatever the browser asks of them, so with the plain path a page that had just been
+/// updated got the old tables on every try and couldn't start (#1201). The hash in the URL makes
+/// a changed table a new file to them, and `past_caches`, a number not used before, makes any.
+pub fn table_url(table: &Table, past_caches: Option<u64>) -> String {
+    let hash = table.sha256.get(..URL_HASH_DIGITS).unwrap_or(table.sha256);
+    let again = past_caches.map_or_else(String::new, |n| format!("&again={n}"));
+    format!("{TABLES_URL}{}?v={hash}{again}", table.path)
+}
+
 /// Tries per table before the game gives up.
 pub const TABLE_TRIES: u32 = 3;
 
@@ -87,27 +101,27 @@ pub enum TableTry {
     Failed(String),
 }
 
-/// Loads every table through `fetch` (a table's path and whether to bypass the browser's
-/// cache, to its bytes or an error), publishing the verified set together. Tries each table up to
-/// [`TABLE_TRIES`] times; a stale table is fetched again past the cache.
+/// Loads every table through `fetch` (a table and whether to bypass the caches, to its bytes or
+/// an error), publishing the verified set together. Tries each table up to
+/// [`TABLE_TRIES`] times; a stale table is fetched again past the caches.
 #[tracing::instrument(level = "info", skip_all, err)]
 pub async fn load_tables<F, Fut>(mut fetch: F) -> Result<&'static InstalledTables, TablesError>
 where
-    F: FnMut(&'static str, bool) -> Fut,
+    F: FnMut(&'static Table, bool) -> Fut,
     Fut: std::future::Future<Output = TableTry>,
 {
     // Every first try starts before any is awaited, so the downloads overlap (`fetch_table`
     // sends its request when called).
     let mut batch = TableBatch::default();
     let tables = timefly_core::packed::fetched_tables();
-    let mut first: Vec<Option<Fut>> = tables.iter().map(|t| Some(fetch(t.path, false))).collect();
+    let mut first: Vec<Option<Fut>> = tables.iter().map(|t| Some(fetch(t, false))).collect();
     for (table, first) in tables.iter().zip(&mut first) {
         let mut bypass_cache = false;
         let mut last = None;
         for _ in 0..TABLE_TRIES {
             let attempt = match first.take() {
                 Some(started) => started.await,
-                None => fetch(table.path, bypass_cache).await,
+                None => fetch(table, bypass_cache).await,
             };
             match attempt {
                 TableTry::Bytes(bytes) => match batch.insert(table.path, bytes) {
@@ -142,7 +156,7 @@ where
 /// not when the future is first polled.
 #[cfg(target_arch = "wasm32")]
 pub fn fetch_table(
-    path: &'static str,
+    table: &'static Table,
     bypass_cache: bool,
 ) -> impl std::future::Future<Output = TableTry> {
     #[wasm_bindgen::prelude::wasm_bindgen(module = "/src/web_startup.js")]
@@ -151,7 +165,7 @@ pub fn fetch_table(
         fn fetch_with_deadline(url: &str, reload: bool) -> js_sys::Promise;
     }
     let request = wasm_bindgen_futures::JsFuture::from(fetch_with_deadline(
-        &format!("{TABLES_URL}{path}"),
+        &table_url(table, bypass_cache.then(|| js_sys::Date::now() as u64)),
         bypass_cache,
     ));
     async move {
@@ -211,7 +225,7 @@ mod tests {
     #[test]
     fn every_table_is_fetched_and_installed() {
         let asked = RefCell::new(Vec::new());
-        let result = run(load_tables(|path, bypass| {
+        let result = run(load_tables(|&Table { path, .. }, bypass| {
             asked.borrow_mut().push((path, bypass));
             std::future::ready(TableTry::Bytes(source(path)))
         }));
@@ -225,9 +239,29 @@ mod tests {
     }
 
     #[test]
+    fn a_changed_table_has_another_url_and_a_repeated_try_its_own() {
+        let table = |sha256| Table {
+            path: "hydrology/course_floors.bin",
+            sha256,
+            ..timefly_core::packed::fetched_tables()[0]
+        };
+        let old = table("0123456789abcdef0123456789abcdef");
+        let new = table("fedcba9876543210fedcba9876543210");
+        assert_eq!(
+            table_url(&old, None),
+            "assets/tables/hydrology/course_floors.bin?v=0123456789abcdef"
+        );
+        assert_ne!(table_url(&old, None), table_url(&new, None));
+        assert_eq!(
+            table_url(&new, Some(7)),
+            "assets/tables/hydrology/course_floors.bin?v=fedcba9876543210&again=7"
+        );
+    }
+
+    #[test]
     fn a_stale_table_is_fetched_again_past_the_cache() {
         let tries = RefCell::new(HashMap::<&str, Vec<bool>>::new());
-        let result = run(load_tables(|path, bypass| {
+        let result = run(load_tables(|&Table { path, .. }, bypass| {
             tries.borrow_mut().entry(path).or_default().push(bypass);
             let mut bytes = source(path);
             if path == "culture/regions.json" && !bypass {
@@ -242,7 +276,7 @@ mod tests {
     #[test]
     fn a_table_that_never_arrives_stops_the_game_with_a_message() {
         let tries = RefCell::new(0);
-        let result = run(load_tables(|path, _| {
+        let result = run(load_tables(|&Table { path, .. }, _| {
             *tries.borrow_mut() += usize::from(path == "aviation/fields.json");
             std::future::ready(if path == "aviation/fields.json" {
                 TableTry::Failed("HTTP 404".to_owned())
@@ -265,7 +299,7 @@ mod tests {
 
     #[test]
     fn a_table_stale_on_every_try_asks_for_a_reload() {
-        let result = run(load_tables(|path, _| {
+        let result = run(load_tables(|&Table { path, .. }, _| {
             let mut bytes = source(path);
             if path == "landmarks/stadiums.json" {
                 bytes.pop();
