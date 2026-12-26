@@ -349,9 +349,13 @@ fn choose(
         volcanic_features: default(),
         ..scene.paint.clone()
     };
-    if known.paint != paint || known.reduction != noise.reduction() {
+    let paint_changed = known.paint != paint;
+    let noise_spoiled = should_spoil_for_noise(&mut known.reduction, &noise);
+    if paint_changed {
         known.paint = paint;
         known.reduction = noise.reduction();
+    }
+    if paint_changed || noise_spoiled {
         changes.everywhere();
     }
     ground.changed.append(&mut changes.areas);
@@ -413,6 +417,31 @@ fn choose(
     } else {
         ground.waited
     };
+}
+
+/// Whether a change in [`NoiseQuality`] should mark saved ground tiles stale.
+///
+/// Pinned changes (`--noise`, bug-shot repros) spoil immediately so the ground matches the pin.
+/// Adaptive simplification (`0 -> 1`) never spoils already-baked higher-detail tiles — sampling
+/// them costs no more than simplified ones, and rebaking during overload would multiply tile-pass
+/// work on every frame of the 0.8 s fade. Adaptive restoration (`1 -> 0`) spoils once when the
+/// fade settles back at full detail (`0.0`) rather than on every intermediate fade frame.
+fn should_spoil_for_noise(known_reduction: &mut f32, noise: &NoiseQuality) -> bool {
+    let reduction = noise.reduction();
+    if noise.is_pinned() {
+        let changed = *known_reduction != reduction;
+        *known_reduction = reduction;
+        return changed;
+    }
+    if reduction > *known_reduction {
+        *known_reduction = reduction;
+        return false;
+    }
+    if reduction == 0.0 && *known_reduction > 0.0 {
+        *known_reduction = 0.0;
+        return true;
+    }
+    false
 }
 
 /// Whether the ground of `grid` at local `(x, z)` can be a sand sea.
@@ -558,5 +587,31 @@ mod tests {
             assert!(line(ground).is_some());
             assert_eq!(line(ground), line(paint));
         }
+    }
+
+    #[test]
+    fn adaptive_noise_fade_does_not_spoil_tiles_every_frame() {
+        let mut known = 0.0;
+        let mut noise = NoiseQuality::default();
+        // Simplifying 0 -> 1 never spoils already-baked higher-detail tiles.
+        for step in 1..=20 {
+            noise.set_reduction_for_test(step as f32 / 20.0);
+            assert!(!should_spoil_for_noise(&mut known, &noise));
+        }
+        assert_eq!(known, 1.0);
+        // Restoring 1 -> 0 does not spoil on intermediate fade frames...
+        for step in (1..20).rev() {
+            noise.set_reduction_for_test(step as f32 / 20.0);
+            assert!(!should_spoil_for_noise(&mut known, &noise));
+        }
+        // ...and spoils exactly once when full detail settles at 0.0.
+        noise.set_reduction_for_test(0.0);
+        assert!(should_spoil_for_noise(&mut known, &noise));
+        assert!(!should_spoil_for_noise(&mut known, &noise));
+
+        // Pinned changes still spoil immediately once.
+        let pinned = NoiseQuality::pinned_at(0.5);
+        assert!(should_spoil_for_noise(&mut known, &pinned));
+        assert!(!should_spoil_for_noise(&mut known, &pinned));
     }
 }
