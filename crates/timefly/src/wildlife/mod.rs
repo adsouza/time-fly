@@ -70,7 +70,19 @@ pub(super) fn install(app: &mut App) {
     app.add_message::<crate::audio::SoundAt>();
     app.init_resource::<sightings::Sightings>();
     app.init_resource::<roamers::Roamers>();
-    app.add_systems(Startup, setup).add_systems(
+    app.init_resource::<crate::scene::RegionAssetTurn>();
+    app.add_systems(
+        Startup,
+        setup.run_if(not(resource_exists::<crate::scene::GlobeRenderStatus>)),
+    )
+    .add_systems(
+        Update,
+        setup
+            .run_if(resource_exists::<crate::scene::GlobeRenderStatus>)
+            .run_if(not(resource_exists::<Models>))
+            .run_if(crate::scene::region_assets_due),
+    )
+    .add_systems(
         PostUpdate,
         (
             colonies::update.after(PlantTileSystems),
@@ -157,7 +169,12 @@ fn setup(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<coat::CoatMaterial>>,
+    mut turn: Option<ResMut<crate::scene::RegionAssetTurn>>,
+    frame: Option<Res<bevy::diagnostic::FrameCount>>,
 ) {
+    if !crate::scene::claim_region_asset_turn(turn.as_deref_mut(), frame.map(|f| f.0)) {
+        return;
+    }
     use Motion::*;
     // The coat's gradients follow the whole model's height (by default its own; 0: the
     // groves, which take none).
@@ -265,12 +282,12 @@ fn populate(
     mut commands: Commands,
     view: Option<Res<PlantView>>,
     tiles: Option<Res<PlantTiles>>,
-    models: Res<Models>,
+    models: Option<Res<Models>>,
     settlements: Option<Res<crate::settlement::SettlementTiles>>,
     surveyed: Query<(), With<Surveyed>>,
     (colonies, mut sightings): (Res<colonies::Colonies>, ResMut<sightings::Sightings>),
 ) {
-    let (Some(view), Some(tiles)) = (view, tiles) else {
+    let (Some(view), Some(tiles), Some(models)) = (view, tiles, models) else {
         return;
     };
     if !timefly_core::fauna::has_land_fauna(view.grid.spec.snapshot)

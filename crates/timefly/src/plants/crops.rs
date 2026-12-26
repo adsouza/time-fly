@@ -149,14 +149,16 @@ fn attach(
     view: Option<Res<PlantView>>,
     tiles: Res<PlantTiles>,
     (checked, paddies): (Query<(), With<Checked>>, Query<&PaddySurface>),
-    models: Res<Models>,
-    art: Res<PlantAssets>,
+    models: Option<Res<Models>>,
+    art: Option<Res<PlantAssets>>,
     (settlements, clearings): (
         Option<Res<crate::settlement::SettlementTiles>>,
         Option<Res<crate::terrain::clearings::TerrainClearings>>,
     ),
 ) {
-    let Some(v) = view else { return };
+    let (Some(v), Some(models), Some(art)) = (view, models, art) else {
+        return;
+    };
     let g = &v.grid;
     let age = g.spec.snapshot.0;
     if age > 11000.

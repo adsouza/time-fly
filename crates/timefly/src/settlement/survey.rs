@@ -290,10 +290,10 @@ pub(super) fn draw(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut images: ResMut<Assets<Image>>,
-    assets: Res<super::SettlementAssets>,
+    assets: Option<Res<super::SettlementAssets>>,
     mut drawn: Local<Drawn>,
 ) {
-    let Some(view) = view else {
+    let (Some(view), Some(assets)) = (view, assets) else {
         drawn.chunks.clear();
         return;
     };

@@ -111,7 +111,12 @@ pub(super) fn load_settlement_assets(
     mut meshes: ResMut<Assets<Mesh>>,
     mut images: ResMut<Assets<Image>>,
     mut materials: ResMut<Assets<SettlementMaterial>>,
+    mut turn: Option<ResMut<crate::scene::RegionAssetTurn>>,
+    frame: Option<Res<bevy::diagnostic::FrameCount>>,
 ) {
+    if !crate::scene::claim_region_asset_turn(turn.as_deref_mut(), frame.map(|f| f.0)) {
+        return;
+    }
     let (colour, normal) = ensure_kit_textures(&mut images);
     let kits = super::kits::shipped_kits();
     commands.insert_resource(SettlementAssets {

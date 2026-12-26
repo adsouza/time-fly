@@ -597,7 +597,6 @@ fn assemble_globe(
     composites_m: Res<Assets<CompositeMaterial>>,
     atmospheres_m: Res<Assets<AtmosphereMaterial>>,
     mut status: ResMut<GlobeRenderStatus>,
-    camera: Query<&Camera, With<GlobeCamera>>,
 ) {
     let started_at = Instant::now();
     let mut pending = CommandQueue::default();
@@ -626,16 +625,11 @@ fn assemble_globe(
         ShaderBuffer::from(list_flags(&geometry.lists, ages)),
     );
     let deep_image = data.frame_image(deep.endpoints[0].frame).clone();
-    let size = camera
-        .single()
-        .ok()
-        .and_then(Camera::physical_target_size)
-        .unwrap_or(UVec2::new(1280, 720));
     let overview = queue_scene_asset(&mut scene, &images, overview_placeholder());
     let clip = [(); 2].map(|_| queue_scene_asset(&mut scene, &images, clip_image(&[])));
     let tile_weights = queue_scene_asset(&mut scene, &images, tile_weight_image(&[]));
-    let recent_target = queue_scene_asset(&mut scene, &images, bridge_target(size));
-    let deep_target = queue_scene_asset(&mut scene, &images, bridge_target(size));
+    let recent_target = queue_scene_asset(&mut scene, &images, bridge_target(UVec2::ONE));
+    let deep_target = queue_scene_asset(&mut scene, &images, bridge_target(UVec2::ONE));
     let patch_buffer = queue_scene_asset(&mut scene, &buffers, patches::patch_buffer());
     let plate_patch_buffer = queue_scene_asset(&mut scene, &buffers, patches::plate_patch_buffer());
     let footprint_buffer = queue_scene_asset(
@@ -822,7 +816,7 @@ fn assemble_globe(
         lists: std::mem::take(&mut geometry.lists),
         recent_target,
         deep_target,
-        target_size: size,
+        target_size: UVec2::ONE,
         sun,
         applied_age_myr: None,
         applied_debug: false,
@@ -934,7 +928,10 @@ fn update_globe_view(
     mut plate_inputs: ResMut<patches::PlateSelectionInputs>,
 ) {
     let age_myr = time.years().myr();
-    if scene.applied_age_myr == Some(age_myr) && scene.applied_debug == debug.0 {
+    if scene.applied_age_myr == Some(age_myr)
+        && scene.applied_debug == debug.0
+        && !data.is_changed()
+    {
         return;
     }
     let view = globe_view(&data.timeline, age_myr);

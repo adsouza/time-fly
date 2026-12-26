@@ -134,17 +134,39 @@ pub fn probe_native() -> GpuCheck {
     }
 }
 
+/// Returns `Some(GpuCheck::Ready)` when `packaging/web/index.html` already verified the same
+/// backend without a `?graphics=` override, avoiding a duplicate probe on startup.
+#[cfg(target_arch = "wasm32")]
+fn reused_page_probe(expected: &str) -> Option<GpuCheck> {
+    let checked = js_sys::Reflect::get(&js_sys::global(), &"timeFlyGpuChecked".into()).ok()?;
+    (checked.as_string().as_deref() == Some(expected)).then(|| GpuCheck::Ready {
+        adapter: diagnostics::WEB_API.to_string(),
+    })
+}
+
 /// Web: asks for a `webgl2` context, on a canvas of its own.
 #[cfg(all(target_arch = "wasm32", feature = "webgl"))]
 pub async fn probe_browser() -> GpuCheck {
     use wasm_bindgen::JsCast;
 
+    if let Some(check) = reused_page_probe("timefly_webgl") {
+        return check;
+    }
     let canvas = web_sys::window()
         .and_then(|window| window.document())
         .and_then(|document| document.create_element("canvas").ok())
         .and_then(|canvas| canvas.dyn_into::<web_sys::HtmlCanvasElement>().ok());
     browser_check(match canvas.map(|canvas| canvas.get_context("webgl2")) {
-        Some(Ok(Some(_))) => BrowserAnswer::Adapter,
+        Some(Ok(Some(context))) => {
+            if let Ok(gl) = context.dyn_into::<web_sys::WebGl2RenderingContext>()
+                && let Ok(Some(ext)) = gl.get_extension("WEBGL_lose_context")
+                && let Ok(lose) = js_sys::Reflect::get(&ext, &"loseContext".into())
+                && let Ok(f) = lose.dyn_into::<js_sys::Function>()
+            {
+                let _ = f.call0(&ext);
+            }
+            BrowserAnswer::Adapter
+        }
         Some(Ok(None)) | None => BrowserAnswer::NoGpuObject,
         Some(Err(e)) => BrowserAnswer::RequestFailed(format!("{e:?}")),
     })
@@ -156,6 +178,9 @@ pub async fn probe_browser() -> GpuCheck {
     use js_sys::{Function, Object, Promise, Reflect};
     use wasm_bindgen::{JsCast, JsValue};
 
+    if let Some(check) = reused_page_probe("timefly") {
+        return check;
+    }
     async fn ask() -> BrowserAnswer {
         let Some(navigator) = web_sys::window().map(|w| w.navigator()) else {
             return BrowserAnswer::NoGpuObject;

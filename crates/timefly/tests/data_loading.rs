@@ -75,6 +75,34 @@ fn load(asset_root: &Path) -> App {
     app
 }
 
+/// Updates until background-streamed globe frames have replaced their 1x1x6 placeholders.
+fn wait_for_all_frames(app: &mut App) {
+    let deadline = Instant::now() + LOAD_TIMEOUT;
+    loop {
+        let ready = {
+            let world = app.world();
+            let data = world.resource::<GlobeData>();
+            let images = world.resource::<Assets<Image>>();
+            data.images.iter().all(|handle| {
+                images
+                    .get(handle)
+                    .is_some_and(|img| img.texture_descriptor.size.width == data.cube_size)
+            })
+        };
+        if ready {
+            // Flush dropped placeholder handles from Assets<Image>.
+            app.update();
+            return;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "background globe frames still loading after {LOAD_TIMEOUT:?}"
+        );
+        app.update();
+        std::thread::sleep(Duration::from_millis(2));
+    }
+}
+
 /// Asserts the load fails and returns the error message.
 fn load_failure(asset_root: &Path) -> String {
     let mut app = test_app(asset_root);
@@ -182,7 +210,8 @@ fn tfplates_with_one_entry(cube_size: u32, plate_index: u32) -> Vec<u8> {
 
 #[test]
 fn loads_tiny_bake_to_ready() {
-    let app = load(&tiny_root());
+    let mut app = load(&tiny_root());
+    wait_for_all_frames(&mut app);
     let data = app.world().resource::<GlobeData>();
     let ages = data.timeline.ages_myr();
     assert_eq!(ages, [0.0, 0.000076, 0.03, 540.0]);
@@ -240,7 +269,7 @@ fn loads_tiny_bake_to_ready() {
 fn failed_load_enters_failed_state() {
     let root = tiny_copy("missing");
     edit_manifest(&root, |m| {
-        m["frames"][3]["file"] = "frames/missing.tfgrid".into()
+        m["frames"][0]["file"] = "frames/missing.tfgrid".into()
     });
     let error = load_failure(&root);
     assert_eq!(error, "data/globe/frames/missing.tfgrid: file not found");
@@ -328,6 +357,7 @@ fn mismatched_cube_size_fails() {
 #[test]
 fn scrubbing_reuses_preloaded_images() {
     let mut app = load(&tiny_root());
+    wait_for_all_frames(&mut app);
     let preloaded: HashSet<AssetId<Image>> = app
         .world()
         .resource::<GlobeData>()

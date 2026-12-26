@@ -285,9 +285,7 @@ pub struct GlobeManifest {
     pub cube_size: u32,
     pub timeline: Timeline,
     pub crust: CrustModel,
-    #[dependency]
-    pub images: Vec<Handle<Image>>,
-    /// The asset path of each image, in the same order.
+    /// The asset path of each unique frame image, in slot order.
     pub frame_paths: Vec<AssetPath<'static>>,
     pub attribution: Vec<String>,
     /// The plate files' bytes, kept for the web's region worker ([`PlateFiles`]).
@@ -423,21 +421,17 @@ async fn load_manifest(
         .check_rotation_coverage(&crust.rotations().times_myr)
         .map_err(GlobeDataError::Timeline)?;
 
-    // Started only once the CPU data validates; repeated files already share a slot.
+    // Frame images are started in `poll_globe_load`: opening-age slots first, the rest streamed
+    // in the background once the globe is ready.
     let frame_paths = files
         .iter()
         .map(|file| sibling_path(load_context.path(), file))
         .collect::<Result<Vec<_>, GlobeDataError>>()?;
-    let images = frame_paths
-        .iter()
-        .map(|path| load_context.load::<Image>(path.clone()))
-        .collect();
     Ok(GlobeManifest {
         revision,
         cube_size: manifest.cube_size,
         timeline,
         crust,
-        images,
         frame_paths,
         attribution: manifest.attribution,
         plate_files: PlateFiles {
@@ -552,14 +546,27 @@ impl ImageInfo {
     }
 }
 
-/// Checks every frame's image against its source format and the manifest's cube size.
-/// `images[slot]` is `None` when the slot's image is not in the image assets.
+/// Checks loaded frame images against their source format and the manifest's cube size.
+/// Slots with `None` are skipped when `require_all` is `false` (background streaming).
 pub fn check_frame_images(
     timeline: &Timeline,
     cube_size: u32,
     images: &[Option<ImageInfo>],
 ) -> Result<(), GlobeDataError> {
+    check_frame_slots(timeline, cube_size, images, None)
+}
+
+fn check_frame_slots(
+    timeline: &Timeline,
+    cube_size: u32,
+    images: &[Option<ImageInfo>],
+    only: Option<&[usize]>,
+) -> Result<(), GlobeDataError> {
+    let check_slot = |slot: usize| only.is_none_or(|slots| slots.contains(&slot));
     for (slot, info) in images.iter().enumerate() {
+        if !check_slot(slot) {
+            continue;
+        }
         let info = info.ok_or(GlobeDataError::ImageMissing { slot })?;
         if info.size != cube_size || info.layers != 6 {
             return Err(GlobeDataError::CubeSize {
@@ -570,11 +577,11 @@ pub fn check_frame_images(
         }
     }
     for (frame, meta) in timeline.frames().iter().enumerate() {
-        let expected = match meta.source {
-            FrameSource::Ice6g => TextureFormat::Rgba16Float,
-            FrameSource::PaleoDem { .. } => TextureFormat::Rg16Float,
-        };
         let slot = meta.image_slot as usize;
+        if !check_slot(slot) {
+            continue;
+        }
+        let expected = expected_slot_format(meta.source);
         let got = images
             .get(slot)
             .copied()
@@ -590,6 +597,72 @@ pub fn check_frame_images(
         }
     }
     Ok(())
+}
+
+fn expected_slot_format(source: FrameSource) -> TextureFormat {
+    match source {
+        FrameSource::Ice6g => TextureFormat::Rgba16Float,
+        FrameSource::PaleoDem { .. } => TextureFormat::Rg16Float,
+    }
+}
+
+/// Unique image slots required immediately so the opening age (0.0 Myr) and bridge frame render
+/// without waiting for all ~136 historical frames.
+pub(crate) fn critical_image_slots(timeline: &Timeline) -> Vec<usize> {
+    let frames = timeline.frames();
+    let mut slots = Vec::new();
+    let mut push_frame = |frame: usize| {
+        if let Some(meta) = frames.get(frame) {
+            let slot = meta.image_slot as usize;
+            if !slots.contains(&slot) {
+                slots.push(slot);
+            }
+        }
+    };
+    push_frame(0);
+    push_frame(timeline.bridge_frame_index());
+    match timeline.select_frames(0.0) {
+        timefly_core::surface::FrameSelection::Recent(b) => {
+            push_frame(b.younger);
+            push_frame(b.older);
+        }
+        timefly_core::surface::FrameSelection::Deep(d) => {
+            push_frame(d.frames.younger);
+            push_frame(d.frames.older);
+        }
+        timefly_core::surface::FrameSelection::Bridge { recent, deep, .. } => {
+            push_frame(recent);
+            push_frame(deep.frames.younger);
+            push_frame(deep.frames.older);
+        }
+    }
+    slots.sort_unstable();
+    slots
+}
+
+/// A 1×1×6 cube placeholder matching a frame slot's format until its real `.tfgrid` arrives.
+fn placeholder_cube(format: TextureFormat) -> Image {
+    let bytes_per_pixel = match format {
+        TextureFormat::Rg16Float => 4,
+        _ => 8,
+    };
+    let mut image = Image::new(
+        Extent3d {
+            width: 1,
+            height: 1,
+            depth_or_array_layers: 6,
+        },
+        TextureDimension::D2,
+        vec![0; 6 * bytes_per_pixel],
+        format,
+        RenderAssetUsages::RENDER_WORLD,
+    );
+    image.texture_view_descriptor = Some(TextureViewDescriptor {
+        dimension: Some(TextureViewDimension::Cube),
+        ..default()
+    });
+    image.sampler = ImageSampler::linear();
+    image
 }
 
 /// Where the progress of a load stands, from the manifest's load states.
@@ -612,12 +685,28 @@ pub fn load_progress(own: &LoadState, deps: &RecursiveDependencyLoadState) -> Lo
     }
 }
 
+/// Maximum number of non-opening globe frames downloaded at once in the background.
+const BACKGROUND_FRAME_CONCURRENCY: usize = 6;
+
+/// Remaining globe frame slots still streaming in after [`GlobeLoadState::Ready`].
+#[derive(Resource)]
+struct BackgroundGlobeFrames {
+    /// `(slot, representative_age_myr)` waiting to start loading.
+    pending: Vec<(usize, f64)>,
+    /// Currently loading `(slot, handle)`.
+    in_flight: Vec<(usize, Handle<Image>)>,
+    /// Transient retry state per slot that failed at least once.
+    retries: Vec<(usize, f64, AssetRetry)>,
+}
+
 /// The manifest being loaded: `None` between a failed try and the next
 /// ([`crate::asset_retry::RETRY_DELAYS_S`]), so the failed load's assets are freed and the next
 /// try reads every file again.
 #[derive(Resource)]
 struct GlobeLoad {
     manifest: Option<Handle<GlobeManifest>>,
+    /// Once the manifest loads, the critical opening-age slots being fetched before `Ready`.
+    critical: Vec<(usize, Handle<Image>)>,
     started_at: Instant,
     retry: AssetRetry,
 }
@@ -659,6 +748,12 @@ impl Plugin for GlobeDataPlugin {
             .add_systems(
                 Update,
                 poll_globe_load.run_if(in_state(GlobeLoadState::Loading)),
+            )
+            .add_systems(
+                Update,
+                stream_remaining_globe_frames
+                    .run_if(in_state(GlobeLoadState::Ready))
+                    .run_if(resource_exists::<BackgroundGlobeFrames>),
             );
     }
 }
@@ -672,6 +767,7 @@ fn start_globe_load(
     commands.insert_resource(GlobeLoad {
         started_at: Instant::now(),
         manifest: Some(server.load(path.0.clone())),
+        critical: Vec::new(),
         retry: AssetRetry::default(),
     });
     if let Some(mut context) = context {
@@ -679,8 +775,8 @@ fn start_globe_load(
     }
 }
 
-/// Gathers the manifest's load states, decides with [`load_progress`] and
-/// [`check_frame_images`], and applies the result.
+/// Gathers the manifest's load states, fetches only the opening-age critical frame images before
+/// transitioning to [`GlobeLoadState::Ready`], and queues remaining frames for background streaming.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn poll_globe_load(
     mut commands: Commands,
@@ -689,7 +785,7 @@ fn poll_globe_load(
     time: Res<Time<Real>>,
     server: Res<AssetServer>,
     mut manifests: ResMut<Assets<GlobeManifest>>,
-    images: Res<Assets<Image>>,
+    mut images: ResMut<Assets<Image>>,
     mut progress: ResMut<GlobeFrameLoadProgress>,
     mut next: ResMut<NextState<GlobeLoadState>>,
     context: Option<ResMut<DiagnosticsContext>>,
@@ -699,61 +795,74 @@ fn poll_globe_load(
     let Some(handle) = load.manifest.clone() else {
         if load.retry.due(now_s) {
             load.retry.retry_at_s = None;
+            load.critical.clear();
             load.manifest = Some(server.load(path.0.clone()));
         }
         return;
     };
-    let Some((own, _, deps)) = server.get_load_states(&handle) else {
+    let Some(own) = server.get_load_state(&handle) else {
         return;
     };
-    let outcome = match load_progress(&own, &deps) {
-        LoadProgress::Waiting => {
-            if let Some(manifest) = manifests.get(&handle) {
-                progress.set_if_neq(GlobeFrameLoadProgress {
-                    loaded: manifest
-                        .images
-                        .iter()
-                        .filter(|h| server.is_loaded(*h))
-                        .count(),
-                    total: manifest.images.len(),
-                });
-            }
-            return;
-        }
-        LoadProgress::ManifestFailed(source) => Err(GlobeLoadError::Asset {
+    let outcome = match own {
+        LoadState::Failed(source) => Err(GlobeLoadError::Asset {
             path: path.0.clone(),
             source,
         }),
-        LoadProgress::ImageFailed => Err(manifests
-            .get(&handle)
-            .and_then(|manifest| {
-                manifest
-                    .images
-                    .iter()
-                    .find_map(|h| match server.get_load_state(h) {
-                        Some(LoadState::Failed(e)) => {
-                            let image_path = server.get_path(h).map(|p| p.to_string());
-                            Some(GlobeLoadError::Asset {
-                                path: image_path.unwrap_or_else(|| "?".into()),
-                                source: e,
-                            })
-                        }
-                        _ => None,
-                    })
-            })
-            .unwrap_or(GlobeLoadError::Image)),
-        LoadProgress::Loaded => match manifests.get(&handle) {
+        LoadState::Loaded => match manifests.get(&handle) {
             None => Err(GlobeLoadError::MissingManifest),
             Some(manifest) => {
-                let infos: Vec<Option<ImageInfo>> = manifest
-                    .images
-                    .iter()
-                    .map(|h| images.get(h).map(ImageInfo::of))
-                    .collect();
-                check_frame_images(&manifest.timeline, manifest.cube_size, &infos)
+                if load.critical.is_empty() {
+                    let critical_slots = critical_image_slots(&manifest.timeline);
+                    load.critical = critical_slots
+                        .into_iter()
+                        .map(|slot| {
+                            let h = server.load::<Image>(manifest.frame_paths[slot].clone());
+                            (slot, h)
+                        })
+                        .collect();
+                }
+                let mut loaded_count = 0;
+                let mut failed = None;
+                for (_, h) in &load.critical {
+                    match server.get_load_state(h) {
+                        Some(LoadState::Loaded) => loaded_count += 1,
+                        Some(LoadState::Failed(e)) => {
+                            let image_path = server.get_path(h).map(|p| p.to_string());
+                            failed = Some(GlobeLoadError::Asset {
+                                path: image_path.unwrap_or_else(|| "?".into()),
+                                source: e,
+                            });
+                            break;
+                        }
+                        _ => {}
+                    }
+                }
+                if let Some(err) = failed {
+                    Err(err)
+                } else if loaded_count < load.critical.len() {
+                    progress.set_if_neq(GlobeFrameLoadProgress {
+                        loaded: loaded_count,
+                        total: load.critical.len(),
+                    });
+                    return;
+                } else {
+                    let critical_slots: Vec<usize> =
+                        load.critical.iter().map(|(s, _)| *s).collect();
+                    let mut infos: Vec<Option<ImageInfo>> = vec![None; manifest.frame_paths.len()];
+                    for &(slot, ref h) in &load.critical {
+                        infos[slot] = images.get(h).map(ImageInfo::of);
+                    }
+                    check_frame_slots(
+                        &manifest.timeline,
+                        manifest.cube_size,
+                        &infos,
+                        Some(&critical_slots),
+                    )
                     .map_err(|e| GlobeLoadError::Invalid(Arc::new(e)))
+                }
             }
         },
+        _ => return,
     };
 
     // A passing failure (the host's 503, a dropped connection): drop this try, so its assets
@@ -770,6 +879,7 @@ fn poll_globe_load(
                 retry_in_s = format!("{:.0}", at - now_s),
                 "globe data failed to load; trying again"
             );
+            load.critical.clear();
             load.manifest = None;
             return;
         }
@@ -777,23 +887,65 @@ fn poll_globe_load(
     let state = match outcome {
         Ok(()) => {
             let manifest = manifests.remove(&handle).expect("checked present above");
+            let slot_count = manifest.frame_paths.len();
+            let mut slot_formats = vec![TextureFormat::Rgba16Float; slot_count];
+            let mut slot_ages = vec![f64::MAX; slot_count];
+            for meta in manifest.timeline.frames() {
+                let s = meta.image_slot as usize;
+                slot_formats[s] = expected_slot_format(meta.source);
+                slot_ages[s] = slot_ages[s].min(meta.age_myr);
+            }
+            let placeholder_rgba = images.add(placeholder_cube(TextureFormat::Rgba16Float));
+            let placeholder_rg = images.add(placeholder_cube(TextureFormat::Rg16Float));
+            let mut handles: Vec<Handle<Image>> = slot_formats
+                .iter()
+                .map(|&fmt| {
+                    if fmt == TextureFormat::Rg16Float {
+                        placeholder_rg.clone()
+                    } else {
+                        placeholder_rgba.clone()
+                    }
+                })
+                .collect();
+            let mut is_loaded = vec![false; slot_count];
+            for (slot, h) in std::mem::take(&mut load.critical) {
+                handles[slot] = h;
+                is_loaded[slot] = true;
+            }
+            let pending: Vec<(usize, f64)> = (0..slot_count)
+                .filter(|&slot| !is_loaded[slot])
+                .map(|slot| (slot, slot_ages[slot]))
+                .collect();
+            let critical_count = slot_count - pending.len();
             info!(
                 startup_stage = "globe data loading",
                 elapsed_ms = load.started_at.elapsed().as_millis(),
                 frames = manifest.timeline.frames().len(),
-                images = manifest.images.len(),
+                images = slot_count,
+                critical_images = critical_count,
                 plates = manifest.crust.rotations().plate_ids.len(),
                 cube_size = manifest.cube_size,
                 revision = %manifest.revision.summary(),
                 "globe data loaded"
             );
+            progress.set_if_neq(GlobeFrameLoadProgress {
+                loaded: critical_count,
+                total: critical_count,
+            });
+            if !pending.is_empty() {
+                commands.insert_resource(BackgroundGlobeFrames {
+                    pending,
+                    in_flight: Vec::new(),
+                    retries: Vec::new(),
+                });
+            }
             #[cfg(target_arch = "wasm32")]
             commands.insert_resource(manifest.plate_files.clone());
             commands.insert_resource(GlobeData {
                 revision: manifest.revision,
                 cube_size: manifest.cube_size,
                 timeline: Arc::new(manifest.timeline),
-                images: manifest.images,
+                images: handles,
                 frame_paths: manifest.frame_paths,
                 crust: Arc::new(manifest.crust),
                 attribution: manifest.attribution,
@@ -815,6 +967,125 @@ fn poll_globe_load(
     next.set(state);
     if let Some(mut context) = context {
         context.load_state = Some(format!("{state:?}"));
+    }
+}
+
+/// Streams non-opening globe frame images in the background once the globe is ready, prioritizing
+/// slots closest to the current [`crate::time::GlobeTime`] age.
+fn stream_remaining_globe_frames(
+    mut commands: Commands,
+    mut bg: ResMut<BackgroundGlobeFrames>,
+    mut data: ResMut<GlobeData>,
+    server: Res<AssetServer>,
+    images: Res<Assets<Image>>,
+    time: Res<Time<Real>>,
+    globe_time: Option<Res<crate::time::GlobeTime>>,
+) {
+    let now_s = time.elapsed_secs_f64();
+    let target_age = globe_time.map_or(0.0, |t| t.years().myr());
+
+    // Poll in-flight loads first.
+    let mut completed = Vec::new();
+    let mut still_in_flight = Vec::with_capacity(bg.in_flight.len());
+    for (slot, handle) in std::mem::take(&mut bg.in_flight) {
+        match server.get_load_state(&handle) {
+            Some(LoadState::Loaded) => {
+                if let Some(info) = images.get(&handle).map(ImageInfo::of) {
+                    let expected = data
+                        .timeline
+                        .frames()
+                        .iter()
+                        .find(|m| m.image_slot as usize == slot)
+                        .map(|m| expected_slot_format(m.source));
+                    if info.size == data.cube_size
+                        && info.layers == 6
+                        && expected.is_none_or(|e| e == info.format)
+                    {
+                        completed.push((slot, handle));
+                    } else {
+                        warn!(
+                            slot,
+                            ?info,
+                            ?expected,
+                            "background globe frame failed validation; keeping placeholder"
+                        );
+                    }
+                }
+            }
+            Some(LoadState::Failed(err)) => {
+                let retryable =
+                    crate::asset_retry::retryable_manifest_error::<GlobeDataError>(&err, |e| {
+                        matches!(
+                            e,
+                            GlobeDataError::Io(_)
+                                | GlobeDataError::Read {
+                                    retryable: true,
+                                    ..
+                                }
+                        )
+                    });
+                let age = data
+                    .timeline
+                    .frames()
+                    .iter()
+                    .find(|m| m.image_slot as usize == slot)
+                    .map_or(f64::MAX, |m| m.age_myr);
+                let mut retry = AssetRetry::default();
+                if let Some(pos) = bg.retries.iter().position(|(s, _, _)| *s == slot) {
+                    retry = bg.retries.remove(pos).2;
+                }
+                retry.record(retryable, now_s);
+                if retry.retry_at_s.is_some() {
+                    bg.retries.push((slot, age, retry));
+                } else {
+                    warn!(slot, %err, "background globe frame failed to load");
+                }
+            }
+            _ => still_in_flight.push((slot, handle)),
+        }
+    }
+    bg.in_flight = still_in_flight;
+
+    if !completed.is_empty() {
+        for (slot, handle) in completed {
+            data.images[slot] = handle;
+        }
+    }
+
+    // Move due retries back into pending.
+    let mut waiting_retries = Vec::new();
+    for (slot, age, retry) in std::mem::take(&mut bg.retries) {
+        if retry.due(now_s) {
+            bg.pending.push((slot, age));
+        } else {
+            waiting_retries.push((slot, age, retry));
+        }
+    }
+    bg.retries = waiting_retries;
+
+    // Launch new loads up to the concurrency cap, nearest to the current age first.
+    let room = BACKGROUND_FRAME_CONCURRENCY.saturating_sub(bg.in_flight.len());
+    if room > 0 && !bg.pending.is_empty() {
+        bg.pending.sort_by(|a, b| {
+            (a.1 - target_age)
+                .abs()
+                .total_cmp(&(b.1 - target_age).abs())
+                .then_with(|| a.0.cmp(&b.0))
+        });
+        let take = room.min(bg.pending.len());
+        let batch: Vec<_> = bg.pending.drain(..take).collect();
+        for (slot, _) in batch {
+            let h = server.load::<Image>(data.frame_paths[slot].clone());
+            bg.in_flight.push((slot, h));
+        }
+    }
+
+    if bg.pending.is_empty() && bg.in_flight.is_empty() && bg.retries.is_empty() {
+        info!(
+            images = data.images.len(),
+            "all background globe frames loaded"
+        );
+        commands.remove_resource::<BackgroundGlobeFrames>();
     }
 }
 
@@ -1058,6 +1329,28 @@ mod tests {
         assert!(matches!(
             check_frame_images(&t, 8, &missing),
             Err(GlobeDataError::ImageMissing { slot: 2 })
+        ));
+    }
+
+    #[test]
+    fn critical_slots_prioritize_opening_age_and_partial_validation_skips_pending() {
+        let t = tiny_timeline();
+        let critical = critical_image_slots(&t);
+        assert!(critical.contains(&0));
+        assert!(critical.len() < 3 || critical.len() == 3);
+        let partial = [
+            Some(ImageInfo {
+                format: TextureFormat::Rgba16Float,
+                size: 8,
+                layers: 6,
+            }),
+            None,
+            None,
+        ];
+        assert!(check_frame_slots(&t, 8, &partial, Some(&[0])).is_ok());
+        assert!(matches!(
+            check_frame_slots(&t, 8, &partial, Some(&[0, 1])),
+            Err(GlobeDataError::ImageMissing { slot: 1 })
         ));
     }
 }

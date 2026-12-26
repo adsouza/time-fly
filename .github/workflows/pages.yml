@@ -250,6 +250,27 @@ jobs:
             "$cli/wasm-bindgen" --target web --no-typescript --out-dir "$GITHUB_WORKSPACE/_site" "$wasm"
           done
 
+      - name: Optimize WebAssembly modules with wasm-opt
+        run: |
+          binaryen="binaryen-version_134.a-x86_64-linux"
+          url="https://github.com/WebAssembly/binaryen/releases/download/version_134.a/${binaryen}.tar.gz"
+          cd "$RUNNER_TEMP"
+          curl -fsSL "$url" -o "$binaryen.tar.gz"
+          grep -F "$binaryen.tar.gz" "$GITHUB_WORKSPACE/packaging/web/binaryen.sha256" | sha256sum -c -
+          tar -xzf "$binaryen.tar.gz"
+          wasm_opt="$RUNNER_TEMP/binaryen-version_134.a/bin/wasm-opt"
+          cd "$GITHUB_WORKSPACE"
+          for wasm in _site/timefly_bg.wasm _site/timefly_webgl_bg.wasm _site/timefly_worker_bg.wasm; do
+            "$wasm_opt" -Os \
+              --enable-simd \
+              --enable-bulk-memory \
+              --enable-nontrapping-float-to-int \
+              --enable-sign-ext \
+              -o "$wasm.opt" "$wasm"
+            echo "$wasm: $(stat -c%s "$wasm") -> $(stat -c%s "$wasm.opt") bytes"
+            mv "$wasm.opt" "$wasm"
+          done
+
       # Beside the climate and the rest, in the folder this build of the game looks in, whichever
       # build made them.
       - name: Where the game looks for its rivers

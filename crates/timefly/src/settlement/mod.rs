@@ -79,13 +79,26 @@ impl Plugin for SettlementPlugin {
                 material::SettlementMaterialPlugin,
                 markers::SettlementMarkersPlugin,
             ))
+            .init_resource::<crate::scene::RegionAssetTurn>()
+            .add_systems(Startup, start_warming_settlement_tables)
             .add_systems(
                 Startup,
                 (
-                    start_warming_settlement_tables,
                     kites::load.after(pools::load_settlement_assets),
                     livestock::load,
-                ),
+                )
+                    .run_if(not(resource_exists::<crate::scene::GlobeRenderStatus>)),
+            )
+            .add_systems(
+                Update,
+                (
+                    kites::load
+                        .run_if(resource_exists::<SettlementAssets>)
+                        .run_if(not(resource_exists::<kites::KiteAssets>)),
+                    livestock::load.run_if(not(resource_exists::<livestock::LivestockAssets>)),
+                )
+                    .run_if(resource_exists::<crate::scene::GlobeRenderStatus>)
+                    .run_if(crate::scene::region_assets_due),
             )
             .add_systems(
                 PostUpdate,
@@ -140,8 +153,20 @@ fn add_settlement_systems(app: &mut App) {
         .init_resource::<crate::scene::DrawnSettlements>()
         .init_resource::<pools::CapState>()
         .init_resource::<crate::scene::obstacles::BoxObstacles>()
+        .init_resource::<crate::scene::RegionAssetTurn>()
         .add_domain_event::<SettlementsReady>()
-        .add_systems(Startup, pools::load_settlement_assets)
+        .add_systems(
+            Startup,
+            pools::load_settlement_assets
+                .run_if(not(resource_exists::<crate::scene::GlobeRenderStatus>)),
+        )
+        .add_systems(
+            Update,
+            pools::load_settlement_assets
+                .run_if(resource_exists::<crate::scene::GlobeRenderStatus>)
+                .run_if(not(resource_exists::<SettlementAssets>))
+                .run_if(crate::scene::region_assets_due),
+        )
         .configure_sets(
             PostUpdate,
             SettlementTileSystems

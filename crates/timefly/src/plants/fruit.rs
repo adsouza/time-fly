@@ -258,9 +258,11 @@ fn attach(
     tiles: Res<PlantTiles>,
     settlements: Option<Res<crate::settlement::SettlementTiles>>,
     (checked, paddies): (Query<(), With<Checked>>, Query<&PaddySurface>),
-    art: Res<Models>,
+    art: Option<Res<Models>>,
 ) {
-    let Some(v) = view else { return };
+    let (Some(v), Some(art)) = (view, art) else {
+        return;
+    };
     if !v.grid.spec.snapshot.is_recent()
         || v.camera_local_m.y > 1450.
         || !tiles

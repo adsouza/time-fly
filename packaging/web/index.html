@@ -208,14 +208,21 @@
       }
       try {
         const options = { powerPreference: "high-performance" };
-        if (await navigator.gpu?.requestAdapter(options)) return "timefly";
+        if (await navigator.gpu?.requestAdapter(options)) {
+          globalThis.timeFlyGpuChecked = "timefly";
+          return "timefly";
+        }
       } catch (error) {
         console.warn("No WebGPU:", error);
       }
       const context = document.createElement("canvas").getContext("webgl2");
       // Browsers keep few contexts at once: leave this one's place to the game.
       context?.getExtension("WEBGL_lose_context")?.loseContext();
-      return context ? "timefly_webgl" : undefined;
+      if (context) {
+        globalThis.timeFlyGpuChecked = "timefly_webgl";
+        return "timefly_webgl";
+      }
+      return undefined;
     }
 
     // The browser's own report on its graphics. Pages may not link to it, so it's text to copy.
@@ -240,6 +247,10 @@
 
     async function startEngine(engine) {
       wasmUrl = new URL(`./${engine}_bg.wasm${tag}`, import.meta.url).href;
+      // Start downloading the wasm binary alongside the JS bindings so they don't waterfall.
+      const wasmResponse = fetch(wasmUrl);
+      // Avoid an unhandled rejection if importing the JS bindings fails before init() awaits it.
+      wasmResponse.catch(() => {});
       advance("JavaScript bindings");
       const { default: init } = await import(`./${engine}.js${tag}`);
       advance(wasmStage, "Downloading the game engine…");
@@ -249,7 +260,7 @@
         });
         resourceObserver.observe({ type: "resource" });
       }
-      await init({ module_or_path: wasmUrl });
+      await init({ module_or_path: wasmResponse });
       // A previously cached build may lack the HTML-to-Bevy handoff.
       if (stage === wasmStage) globalThis.timeFlyStartup.stop();
     }
