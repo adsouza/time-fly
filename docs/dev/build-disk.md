@@ -8,13 +8,17 @@ cargo never removes stale artifacts. On a laptop with a few GB free this fills t
 
 ## Profile choices (root `Cargo.toml`)
 
-- `dev`: `opt-level = 1`, `debug = "line-tables-only"` for workspace crates.
+- `dev`: `opt-level = 1`, `debug = false` for workspace crates, plus `codegen-units = 64` for
+  the three largest (`timefly`, `timefly_core`, `timefly_landmarks`). DWARF line tables add
+  ~550 MB of `__debug_str` to `libtimefly.rlib` from Bevy generics; pass
+  `CARGO_PROFILE_DEV_DEBUG=line-tables-only` when line-level stack traces are needed.
 - `dev` dependencies: `opt-level = 3`, `debug = false` (no debuginfo for third-party code,
   the largest single saving).
 - `release` is the everyday optimized native build. It keeps line tables for crash reports
   (the Mac download never has them, manual Linux packages only on request) and uses Cargo's
   default 16 codegen units without cross-crate LTO.
-- `dist` inherits `release` and enables thin LTO with one codegen unit for tagged Linux packages.
+- `dist` inherits `release` and enables thin LTO (keeping the default 16 codegen units so huge
+  crates aren't compiled as a single monolithic LLVM module) for tagged Linux packages.
 - `web-release` inherits `dist`, disables debug info and strips the wasm for browser delivery.
 - `ci-test` inherits `dev` and builds dependencies at optimization level 0 to reduce CI compile time.
 - `real-data` inherits `dev` and optimizes both the core simulation and its dependencies at level 3
@@ -104,7 +108,9 @@ tools/dev/test-target-guard.sh       # self-test of the guard
 
 Git worktrees sharing the main checkout's `target-dir` via a parent `.cargo/config.toml` should set
 `incremental = false` under `[build]` in that parent config so short-lived worktrees do not leave
-incremental caches behind (while the main checkout keeps incremental builds enabled).
+incremental caches behind (while the main checkout keeps incremental builds enabled). On 16 GB
+machines, also cap `jobs` (e.g., `jobs = 3` or `4`) under `[build]` in `~/.cargo/config.toml` (which caps both
+concurrent `rustc` processes and parallel LLVM codegen/ThinLTO threads inside each `rustc`).
 
 On macOS, Claude hooks alone do not cover Antigravity worktrees or manual shells; an hourly
 `launchd` agent (`~/Library/LaunchAgents/io.github.adsouza.timefly-target-guard.plist`) runs

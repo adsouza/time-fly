@@ -14,11 +14,27 @@ wgsl-types = { git = "https://github.com/webgpu-tools/wesl-rs", rev = "7372b438f
 
 [profile.dev]
 opt-level = 1
-debug = "line-tables-only"
+# DWARF line tables add ~550 MB of `__debug_str` to `libtimefly.rlib` alone (Bevy's
+# monomorphized `MaterialPlugin` / `bevy_ecs` symbols), inflating LLVM peak memory and disk use.
+# Panics still report their own file and line (`#[track_caller]`) and function names in
+# backtraces; override with `CARGO_PROFILE_DEV_DEBUG=line-tables-only` when debugging.
+debug = false
 
 [profile.dev.package."*"]
 opt-level = 3
 debug = false
+
+# Smaller LLVM modules keep per-process peak RAM bounded on the three largest workspace crates
+# when `build.jobs` is capped, including in worktrees with `incremental = false` (which otherwise
+# drops from 256 to 16), without changing third-party dependency fingerprints or optimization.
+[profile.dev.package.timefly]
+codegen-units = 64
+
+[profile.dev.package.timefly_core]
+codegen-units = 64
+
+[profile.dev.package.timefly_landmarks]
+codegen-units = 64
 
 # proptest 1.12's float sampler has a debug assertion with the wrong sign: for a range like
 # `0.02f32..60.0`, whose low end is off the high end's grid, about 1 draw in 15 million lands a
@@ -52,12 +68,12 @@ incremental = false
 # File and line in panic backtraces, for crash reports (spec §20).
 debug = "line-tables-only"
 
-# Shipping builds: tagged Linux packages and, through `web-release`, the web build. Full
-# optimization for the smallest, fastest binary, at the cost of slow links.
+# Shipping builds: tagged Linux packages and, through `web-release`, the web build. Thin LTO
+# already optimizes across codegen units; keeping Cargo's default 16 avoids compiling huge
+# crates (`timefly`, `timefly_landmarks`) as a single monolithic LLVM module.
 [profile.dist]
 inherits = "release"
 lto = "thin"
-codegen-units = 1
 
 # Web builds (ruling R15): the dist profile without debuginfo. Line tables are no use in the
 # browser (panics report file and line from the panic message itself), and `strip` also drops
