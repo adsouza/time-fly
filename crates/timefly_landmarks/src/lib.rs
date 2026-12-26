@@ -84,6 +84,7 @@ pub mod mughal;
 mod mughal_tomb;
 mod notre_dame;
 pub mod nubian;
+mod old_pits;
 mod ornament;
 pub mod pagan;
 pub mod paintings;

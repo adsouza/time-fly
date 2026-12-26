@@ -2848,3 +2848,38 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * 600 BCE for the first town and 240 BCE for the temple of Serapis are guesses. The temple is first named late in the 3rd century BCE.
 * Only the sanctuary's west wall, its paved platform, the red granite shafts and the church's length are known. The temple, the porticoes, the sleeping halls, the monastery and every house are the builder's.
+
+### Naica Mine (rank 2070)
+
+* The way in, the ramps and the rooms are the builder's, wider than life. The Cave of Swords lies 17 m under the mouth here and the Cave of Crystals 68 m, not 120 m and about 300 m.
+* Each crystal's place is a guess. The longest is 11.4 m, as measured.
+* Sources disagree on whether the water has reached the Cave of Crystals since the pumps stopped in 2015. It is drawn dry, and its iron door open.
+
+### The Great Pit at Falun (rank 2071)
+
+* The pits of about 1100, 1288 and 1600 are guesses: only their growth toward the great fall of 1687 is sure.
+* The real pit is 400 m by 350 m and uneven. This one is round, 356 m across and 92 m deep. The game's ground lies some 20 m higher there than the real rim.
+* The heights of the Creutz shaft's three buildings are guesses. Oscar's concrete tower of 1970 and the mine's museum are only plain surveyed houses.
+
+### The Big Hole, Kimberley (rank 2072)
+
+* The game first stops there in 1900, so the hole has its full depth from 1871 on. The separate claims of the first years aren't modelled.
+* The headgears, engine houses, ropeways and the viewing platform's shape are guesses.
+
+### Cerro Rico, Potosí (rank 2073)
+
+* One mine stands for the hundreds on the mountain. No plan of one was found: its drives, its three slots along the veins and its mouth's place are the builder's, wider than life.
+* 1895 for the change to tin and 1985 for the cooperatives stand for "about 1900" and "the 1980s".
+* The mine has no electric light today. Its lamps hang where the miners carry theirs.
+* The hole that opened at the summit in 2011 isn't modelled.
+
+### Zollverein coal mine, shaft XII (rank 2074)
+
+* Of the heights only the winding tower's 55 m, the chimney's 106 m and the moving stairs' 24 m are published. The other halls' are guesses.
+* No date was found for the end of the chimney. It stands until the mine shuts in 1986, behind the boiler house on its axis.
+* Zollverein's older shafts, from 1847 on, and the coking plant of 1961 aren't modelled.
+
+### Llechwedd Slate Caverns (rank 2075)
+
+* The real mine has 16 floors and 25 miles of tunnels. Here a few chambers lie beside one incline at the real slope of 1 in 1.8.
+* The chambers' sizes, the lights and the nets' heights are guesses.

@@ -193,6 +193,9 @@ pub fn reflector(p: &Reflector, lod: Lod) -> Option<Model> {
 /// The exposed rock follows the same bench function as the terrain and fly collision.
 pub fn open_pit(p: &OpenPit, lod: Lod) -> Option<Model> {
     let [a, b, depth] = p.pit_m;
+    if let Some(sheer) = p.sheer {
+        return (a == b).then(|| super::old_pits::build([a, depth], sheer, lod));
+    }
     let count = (depth / 15.).round().max(1.) as usize;
     let n = resolution(lod, 96, 64, 40);
     let copper = p.rock == Some(PitRock::Copper);

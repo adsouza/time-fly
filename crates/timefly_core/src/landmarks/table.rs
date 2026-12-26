@@ -111,6 +111,7 @@ use std::sync::LazyLock;
 /// French towns and palaces: 1670–1680.
 /// French forts and memorials: 1681–1688.
 /// Baltimore: 2040–2054.
+/// Six more kinds of mine: 2070–2075.
 pub const MAX_RANK: u32 = 2100;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
@@ -306,6 +307,11 @@ impl Stage {
             Params::OpenPit(p) => Some(p.pit_m.map(f64::from)),
             _ => None,
         }
+    }
+
+    /// Whether an open pit's walls fall in one sweep, with no benches.
+    pub fn sheer_pit(&self) -> bool {
+        matches!(&self.params, Params::OpenPit(p) if p.sheer.is_some())
     }
 }
 
