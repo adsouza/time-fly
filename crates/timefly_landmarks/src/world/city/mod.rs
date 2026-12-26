@@ -320,6 +320,7 @@ mod munich;
 mod naples;
 mod new_orleans;
 mod new_york_city;
+mod orsay;
 mod paris;
 mod philadelphia;
 mod phoenix;
