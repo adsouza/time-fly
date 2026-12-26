@@ -30319,17 +30319,133 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-naica": {
+      "first_pack": 4480,
+      "packs": 1,
+      "buildings": 2043,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 2035,
+        "ghsl_2018": 8,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-falun-mine": {
+      "first_pack": 4481,
+      "packs": 1,
+      "buildings": 11838,
+      "heights": {
+        "reported": 12,
+        "floors": 2240,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 9111,
+        "default": 418,
+        "part_floors": 242,
+        "podium": 21,
+        "part_height": 14
+      },
+      "street_fits": {
+        "large": 89,
+        "conflicts": 17,
+        "fitted": 13,
+        "wings": 65
+      }
+    },
+    "model-kimberley-big-hole": {
+      "first_pack": 4482,
+      "packs": 4,
+      "buildings": 53637,
+      "heights": {
+        "reported": 1,
+        "floors": 11,
+        "open_buildings_2023": 53773,
+        "ghsl_2018": 60,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 168,
+        "conflicts": 64,
+        "fitted": 50,
+        "wings": 258
+      }
+    },
+    "model-cerro-rico": {
+      "first_pack": 4486,
+      "packs": 3,
+      "buildings": 41970,
+      "heights": {
+        "reported": 352,
+        "floors": 41,
+        "open_buildings_2023": 41561,
+        "ghsl_2018": 35,
+        "default": 0,
+        "podium": 2,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 20,
+        "conflicts": 9,
+        "fitted": 5,
+        "wings": 26
+      }
+    },
+    "model-zollverein": {
+      "first_pack": 4489,
+      "packs": 4,
+      "buildings": 59356,
+      "heights": {
+        "reported": 3502,
+        "floors": 19925,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 36061,
+        "default": 3,
+        "podium": 76,
+        "part_floors": 509,
+        "part_height": 503
+      },
+      "street_fits": {
+        "large": 364,
+        "conflicts": 136,
+        "fitted": 107,
+        "wings": 491
+      }
+    },
+    "model-llechwedd": {
+      "first_pack": 4493,
+      "packs": 1,
+      "buildings": 1921,
+      "heights": {
+        "reported": 790,
+        "floors": 15,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1095,
+        "default": 24
+      },
+      "street_fits": {
+        "large": 5,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 4
+      }
     }
   },
-  "buildings": 57360606,
-  "records": 58313579,
-  "bytes": 504239458,
+  "buildings": 57531371,
+  "records": 58486021,
+  "bytes": 505729000,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 323781,
-    "conflicts": 117671,
-    "fitted": 89127,
-    "wings": 415960
+    "large": 324428,
+    "conflicts": 117898,
+    "fitted": 89303,
+    "wings": 416804
   }
 }

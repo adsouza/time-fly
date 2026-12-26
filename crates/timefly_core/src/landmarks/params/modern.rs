@@ -282,6 +282,10 @@ pub struct OpenPit {
     /// Surveyed radii of the worked benches.
     #[serde(default)]
     pub work_radii: Option<Vec<f32>>,
+    /// An old pit whose walls fall in one sweep, with no benches: round, so its half-length and
+    /// half-width are the same.
+    #[serde(default)]
+    pub sheer: Option<SheerPit>,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
@@ -289,6 +293,32 @@ pub struct OpenPit {
 pub enum PitRock {
     Copper,
     Lignite,
+}
+
+/// How far an old pit without benches has come.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct SheerPit {
+    pub works: PitWorks,
+    /// How far (m) below the rim water stands in it.
+    #[serde(default)]
+    pub water_m: Option<f32>,
+}
+
+/// What stands round and in an old pit, and the rock it is dug in.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum PitWorks {
+    /// Falun: windlasses on the rim, and fires set against the rock.
+    Windlasses,
+    /// Falun since the slide of 1687: ledges and galleries in the wall, and a stair down it.
+    Slide,
+    /// Kimberley: ropeways for the blue ground, and the headgears of the shafts beside the pit.
+    Headgears,
+    /// Kimberley with its works gone.
+    Idle,
+    /// Kimberley's platform for visitors.
+    Platform,
 }
 
 /// The Place de l'Étoile.

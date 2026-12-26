@@ -34,6 +34,7 @@ mod damascus;
 mod delhi;
 mod europe;
 mod falls;
+mod falun;
 mod famous;
 mod florence;
 mod forts;
@@ -62,6 +63,7 @@ mod lanka;
 mod levant;
 mod lima;
 mod linzi;
+mod llechwedd;
 mod lotus;
 mod mandirs;
 mod mari;
@@ -72,12 +74,14 @@ mod mining;
 mod monastery;
 mod mosques;
 mod mycenae;
+mod naica;
 mod nimrud;
 mod nineveh;
 mod nusantara;
 mod old_timers;
 mod parks;
 mod persia;
+mod potosi;
 mod rain_forest;
 mod rajput;
 mod registan;
@@ -113,6 +117,7 @@ mod yamato;
 mod yazd;
 mod yogini;
 mod zhengzhou;
+mod zollverein;
 
 const GLASS: Colour = [61, 109, 129];
 const METAL: Colour = [172, 186, 192];
@@ -402,6 +407,11 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| yamato::build(s, id))
         .or_else(|| lanka::build(s, id))
         .or_else(|| city::build(s, id))
+        .or_else(|| naica::build(s, id))
+        .or_else(|| llechwedd::build(s, id))
+        .or_else(|| potosi::build(s, id))
+        .or_else(|| zollverein::build(s, id))
+        .or_else(|| falun::build(s, id))
 }
 
 /// The mouth of the mine at `site` in model space, if it is one.
@@ -413,6 +423,9 @@ pub(super) fn mouth(site: &str) -> Option<super::Mouth> {
         turda::ID => Some(turda::mouth()),
         hallstatt::ID => Some(hallstatt::mouth()),
         old_timers::ID => Some(old_timers::mouth()),
+        naica::ID => Some(naica::mouth()),
+        llechwedd::ID => Some(llechwedd::mouth()),
+        potosi::ID => Some(potosi::mouth()),
         st_elijah::ID => Some(st_elijah::mouth()),
         yamato::meiji::silver::ID => Some(yamato::meiji::silver::mouth()),
         europe::cellar::ID => Some(europe::cellar::mouth()),

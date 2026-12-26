@@ -188607,6 +188607,966 @@
           ]
         }
       ]
+    },
+    {
+      "id": "naica-mine",
+      "outside_city": true,
+      "rank": 2070,
+      "group": "naica",
+      "name": "Naica Mine",
+      "category": "monument",
+      "anchor": [27.849031, -105.496085],
+      "yaw_deg": 225,
+      "footprint": {
+        "rect": [44, 30]
+      },
+      "ground": {
+        "kind": "pad",
+        "cut_m": 3,
+        "shoulder_m": 4,
+        "walled": true,
+        "halls_m": 345
+      },
+      "relief": {
+        "knobs_m": [
+          [-200, -650, 1682.2, 600],
+          [-1100, 1000, 1567.1, 600],
+          [-500, -150, 1623.1, 450],
+          [200, -1100, 1623.5, 450],
+          [-1550, 450, 1551.3, 340],
+          [-850, 600, 1561.9, 340],
+          [-1050, -1400, 1581.2, 340],
+          [350, -1500, 1574.4, 250],
+          [-700, 150, 1537.8, 340],
+          [-1300, -1200, 1564.4, 250],
+          [-800, -1600, 1581.8, 340],
+          [-1550, -950, 1533.1, 340],
+          [50, -900, 1652.8, 180],
+          [-350, -400, 1665.8, 180],
+          [500, -1300, 1542.2, 180],
+          [-850, 800, 1575.1, 180],
+          [-1150, 1150, 1611.8, 130],
+          [-50, -200, 1506.0, 180],
+          [-1550, 700, 1501.1, 180],
+          [-50, -1300, 1549.1, 180],
+          [-1050, 1500, 1445.1, 180],
+          [-450, 300, 1490.3, 130],
+          [-500, -300, 1639.4, 130],
+          [-700, 900, 1501.0, 130],
+          [300, -750, 1508.4, 130],
+          [-50, -800, 1666.1, 130],
+          [-1150, 1350, 1501.2, 130],
+          [-650, 50, 1580.1, 90],
+          [-550, -1600, 1554.1, 180],
+          [-1150, -1300, 1585.9, 130],
+          [-400, 400, 1477.4, 90],
+          [650, -1400, 1497.4, 90],
+          [-750, 350, 1521.4, 90],
+          [-150, -250, 1560.5, 90],
+          [-1200, 1100, 1607.0, 90],
+          [-1600, 300, 1533.7, 130],
+          [-1200, 1250, 1547.5, 90],
+          [400, -1250, 1567.6, 130],
+          [250, -500, 1485.2, 130],
+          [-350, -1600, 1537.6, 130],
+          [-250, -300, 1609.3, 90],
+          [-1400, -850, 1533.1, 90],
+          [-100, -1100, 1568.3, 90],
+          [300, -1400, 1573.6, 90],
+          [200, -800, 1558.7, 90],
+          [-1150, 1050, 1605.5, 60],
+          [450, -1600, 1536.9, 130],
+          [-1000, 300, 1456.3, 250],
+          [-650, 800, 1472.2, 90],
+          [-1150, -1100, 1534.4, 90],
+          [-350, -550, 1667.2, 90],
+          [150, -950, 1632.7, 90],
+          [-900, -1550, 1591.8, 90],
+          [-700, -450, 1519.2, 90],
+          [400, -750, 1472.5, 90],
+          [600, -1350, 1507.6, 90],
+          [-1600, -750, 1515.4, 130],
+          [-550, -150, 1632.9, 90],
+          [-1100, 1450, 1464.2, 90],
+          [-1200, 450, 1448.1, 180],
+          [-1600, 200, 1496.6, 90],
+          [-200, -1250, 1507.6, 90],
+          [-750, 400, 1517.7, 90],
+          [-1500, 600, 1519.6, 90],
+          [-600, 100, 1563.8, 60],
+          [-1250, -1250, 1575.2, 90],
+          [-100, -900, 1629.7, 90],
+          [150, -1500, 1515.8, 90],
+          [-850, 700, 1580.0, 60],
+          [-1550, 350, 1551.9, 90],
+          [-650, -200, 1601.0, 90],
+          [-1250, 1200, 1547.2, 60],
+          [-450, -300, 1646.2, 90],
+          [200, -850, 1581.2, 60],
+          [-650, 1000, 1465.9, 60],
+          [100, -800, 1617.6, 90],
+          [-450, 250, 1499.3, 60],
+          [-1600, 850, 1458.5, 90],
+          [-1250, -1050, 1534.2, 90],
+          [-650, -400, 1549.0, 60],
+          [-1150, 1100, 1620.2, 60],
+          [-750, 850, 1530.2, 90],
+          [-600, -600, 1551.5, 90],
+          [-750, 300, 1526.3, 60],
+          [-1200, 1450, 1447.5, 90],
+          [300, -800, 1521.6, 60],
+          [-800, 350, 1516.1, 90],
+          [-1150, 1300, 1522.9, 60],
+          [-50, -1050, 1580.5, 90],
+          [0, -1250, 1564.2, 60],
+          [-1350, 550, 1486.1, 90],
+          [-800, -1500, 1584.1, 90],
+          [-1450, -900, 1538.3, 60],
+          [-200, -250, 1574.3, 60],
+          [-200, 100, 1461.1, 60],
+          [-950, 1600, 1408.2, 90],
+          [-1550, -850, 1535.9, 90],
+          [-550, -400, 1584.9, 60],
+          [200, -400, 1477.4, 60],
+          [200, -500, 1504.9, 60],
+          [-650, 100, 1568.3, 60],
+          [0, -1300, 1560.7, 60],
+          [-100, -750, 1674.5, 60],
+          [-850, 750, 1582.6, 60],
+          [-1300, 1250, 1503.5, 60],
+          [-900, 700, 1570.1, 60],
+          [200, -1500, 1535.2, 60],
+          [-500, 250, 1499.1, 60],
+          [350, -650, 1453.4, 60],
+          [-750, 250, 1531.9, 60],
+          [-100, -50, 1447.9, 60],
+          [250, -350, 1445.2, 60],
+          [-350, 450, 1448.9, 60],
+          [400, -1550, 1567.9, 60],
+          [200, -900, 1601.9, 60],
+          [650, -1300, 1485.0, 60],
+          [350, -1200, 1586.3, 60],
+          [-600, -200, 1620.7, 60],
+          [-750, 450, 1520.1, 60],
+          [-350, 350, 1456.7, 60],
+          [50, -800, 1640.3, 60],
+          [-250, -1600, 1525.8, 60],
+          [-150, -150, 1505.9, 60],
+          [-1150, -1350, 1589.5, 90],
+          [350, -500, 1447.5, 60],
+          [350, -1450, 1576.7, 90],
+          [-700, -250, 1571.2, 60],
+          [-50, -1000, 1598.6, 60],
+          [-100, -1450, 1504.4, 90],
+          [-350, -500, 1666.4, 60],
+          [-600, 150, 1545.5, 60],
+          [100, -150, 1440.9, 60],
+          [-1550, 800, 1479.4, 90],
+          [-1200, 1050, 1594.4, 60],
+          [-600, -1550, 1559.3, 90],
+          [350, -1350, 1560.3, 60],
+          [-200, 50, 1471.5, 60],
+          [-600, -400, 1567.2, 60],
+          [-150, -750, 1677.1, 60],
+          [-1550, 400, 1558.2, 60]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the ridge of the Sierra de Naica, fitted in 140 round hills over the game's own ground, which is smooth at 1.85 km"
+        ]
+      },
+      "precinct": {
+        "anchor": [27.849031, -105.496085],
+        "rect": [120, 90],
+        "yaw_deg": 225,
+        "ground": "wild",
+        "sources": [
+          "The extent of the bare slope is schematic"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "naica-mine",
+            "phase": "works"
+          },
+          "caption": "a lead and silver mine under the Naica hills",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Naica_Mine (silver found in 1794; Santiago Stoppelli's claim of 1896; large workings from 1900)",
+            "Builder's estimates: the way in, the ramps, the rooms dug in the ore and their timbers, all wider than life so that the view has room; the mouth's place at the foot of the ridge beside the town; the yard"
+          ]
+        },
+        {
+          "from": 1910,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "naica-mine",
+            "phase": "swords"
+          },
+          "caption": "the Cave of Swords, found in 1910, 120 m down",
+          "sources": [
+            "https://www.showcaves.com/english/mx/caves/Naica.html (found in 1910 at 120 m; some 80 m by 70 m; its walls covered in crystals up to 2 m long)",
+            "Builder's estimates: the cave's outline, its height and each crystal's place; its depth of 17 m under the mouth, as the ramp down is short"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "naica-mine",
+            "phase": "crystals"
+          },
+          "caption": "the Cave of Crystals, found in 2000, shut since the pumps stopped in 2015",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cave_of_the_Crystals (found in April 2000 by Juan and Pedro Sánchez, about 300 m down; selenite crystals up to 11.4 m long and 1 m across; 109 m long; closed by an iron door)",
+            "https://pmc.ncbi.nlm.nih.gov/articles/PMC6311688/ (the caves' depths, and the pumping that kept them dry)",
+            "https://en.wikipedia.org/wiki/Naica_Mine (the mine flooded and closed in October 2015)",
+            "https://geoinfo.nmt.edu/museum/minsymp/abstracts/view.cfml?aid=605 (the crystals' cave said never to have been reached by the water) against https://www.showcaves.com/english/mx/caves/Naica.html (said to have flooded in 2017): the cave is drawn dry",
+            "Builder's estimates: the cave's plan, each crystal's place, and its depth of 68 m under the mouth"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "falun-great-pit",
+      "outside_city": true,
+      "rank": 2071,
+      "group": "falun-mine",
+      "name": "The Great Pit at Falun",
+      "category": "Engineering landmarks",
+      "anchor": [60.5994, 15.61193],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [356, 356]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 152,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1100,
+          "state": "begun",
+          "model": "open_pit",
+          "params": {
+            "pit_m": [60, 60, 14],
+            "sheer": {
+              "works": "windlasses"
+            }
+          },
+          "caption": "farmers dig copper ore from the hill",
+          "sources": [
+            "https://www.falugruva.se/en/ (copper worked here for a thousand years)",
+            "https://whc.unesco.org/en/list/1027/ (mining since at least the 13th century)",
+            "Builder's estimates: the first pit's size and its windlasses"
+          ]
+        },
+        {
+          "from": 1288,
+          "state": "altered",
+          "model": "open_pit",
+          "params": {
+            "pit_m": [90, 90, 30],
+            "sheer": {
+              "works": "windlasses"
+            }
+          },
+          "caption": "the Great Copper Mountain, worked by a company of free miners",
+          "sources": [
+            "https://whc.unesco.org/en/list/1027/ (the oldest document, of 1288; the royal charter of 1347)",
+            "Builder's estimates: the pit's size"
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "altered",
+          "model": "open_pit",
+          "params": {
+            "pit_m": [130, 130, 55],
+            "sheer": {
+              "works": "windlasses"
+            }
+          },
+          "caption": "the Great Copper Mountain, Europe's chief source of copper",
+          "sources": [
+            "https://whc.unesco.org/en/list/1027/ (two thirds of Europe's copper came from here in the 17th century)",
+            "Builder's estimates: the pit's size before the great fall"
+          ]
+        },
+        {
+          "from": 1687,
+          "state": "altered",
+          "model": "open_pit",
+          "params": {
+            "pit_m": [178, 178, 92],
+            "sheer": {
+              "works": "slide"
+            }
+          },
+          "caption": "the Great Pit, opened when the mine fell in at Midsummer 1687",
+          "sources": [
+            "https://www.falugruva.se/en/ (the great slide of Midsummer 1687, in which nobody died; the pit up to 95 m deep and 400 m by 350 m)",
+            "OpenStreetMap contributors (ODbL), by way of the Overture Maps buildings: the pit's place",
+            "Builder's estimates: one round pit for the uneven real one, the fallen crags, the old galleries' mouths and the stair"
+          ]
+        },
+        {
+          "from": 1992,
+          "state": "altered",
+          "model": "open_pit",
+          "params": {
+            "pit_m": [178, 178, 92],
+            "sheer": {
+              "works": "slide"
+            }
+          },
+          "caption": "the Great Pit, a copper mine until 1992",
+          "sources": [
+            "https://whc.unesco.org/en/list/1027/ (mining ended in 1992; on the World Heritage List since 2001)",
+            "The shape of 1687"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "falun-creutz",
+      "rank": 2071,
+      "group": "falun-mine",
+      "part_of": "falun-great-pit",
+      "name": "Creutz shaft, Falun Mine",
+      "category": "Engineering landmarks",
+      "anchor": [60.598456, 15.617033],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [63, 151]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1855,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "falun-creutz"
+          },
+          "caption": "a wheel house and a red timber tower over a shaft 208 m deep",
+          "top_m": 24,
+          "sources": [
+            "https://www.lansstyrelsen.se/download/18.27c46c641869c5789e23127a/1773755688644/Falun%20Falu%20gruva.pdf (the shaft begun in 1662; its tower of 1852, red timber with black hatches and a plank roof; the wheel house of 1845, its wheel nearly 15 m across; the winding house of 1855)",
+            "OpenStreetMap contributors (ODbL), by way of the Overture Maps buildings: the three buildings' places and plans",
+            "Builder's estimates: every height, the covered way of the pump rods, and the ropes' posts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kimberley-big-hole",
+      "outside_city": false,
+      "rank": 2072,
+      "group": "kimberley-big-hole",
+      "name": "The Big Hole, Kimberley",
+      "category": "Engineering landmarks",
+      "anchor": [-28.739095, 24.75849],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [464, 464]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 1219.5,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1871,
+          "state": "built",
+          "model": "open_pit",
+          "params": {
+            "pit_m": [232, 232, 240],
+            "sheer": {
+              "works": "headgears"
+            }
+          },
+          "caption": "a diamond pit dug by hand, mostly by African miners kept in closed compounds",
+          "top_m": 30,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Big_Hole (dug from 1871 to 1914 by up to 50,000 men with picks and shovels; 463 m across; 240 m deep)",
+            "https://www.britishempire.co.uk/maproom/southafrica/southafricamigrantlabour.htm (nearly nine in ten of the workers were Africans; the pass laws of 1872; closed compounds from 1885)",
+            "Builder's estimates: a round pit; its full depth from the first, as the game stops first in 1900; the headgears, engine houses and ropeways"
+          ]
+        },
+        {
+          "from": 1914,
+          "state": "altered",
+          "model": "open_pit",
+          "params": {
+            "pit_m": [232, 232, 215],
+            "sheer": {
+              "works": "idle",
+              "water_m": 175
+            }
+          },
+          "caption": "the Big Hole, 463 m across, its floor under water",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Big_Hole (closed on 14 August 1914; partly filled in, to 215 m; about 40 m of water, some 175 m under the rim)"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "altered",
+          "model": "open_pit",
+          "params": {
+            "pit_m": [232, 232, 215],
+            "sheer": {
+              "works": "platform",
+              "water_m": 175
+            }
+          },
+          "caption": "the Big Hole, dug by hand from 1871 to 1914",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Big_Hole (the museum and the viewing platform built from 2002 to 2005)",
+            "OpenStreetMap contributors (ODbL), by way of the Overture Maps buildings: the museum's side of the pit",
+            "Builder's estimates: the platform's shape and length"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cerro-rico-mine",
+      "outside_city": true,
+      "rank": 2073,
+      "group": "cerro-rico",
+      "name": "Cerro Rico, Potosí",
+      "category": "monument",
+      "anchor": [-19.610761, -65.747507],
+      "yaw_deg": 194,
+      "footprint": {
+        "rect": [44, 30]
+      },
+      "ground": {
+        "kind": "pad",
+        "cut_m": 3,
+        "shoulder_m": 4,
+        "walled": true,
+        "halls_m": 275
+      },
+      "relief": {
+        "knobs_m": [
+          [-250, -900, 4757.2, 800],
+          [-250, -1550, 4563.1, 800],
+          [-1500, 150, 4275.1, 800],
+          [-900, -600, 4429.8, 800],
+          [50, -350, 4482.7, 450],
+          [-950, -1250, 4424.9, 600],
+          [400, -1100, 4480.8, 600],
+          [-400, -300, 4465.8, 450],
+          [-1400, 850, 4169.4, 450],
+          [-1400, -1000, 4340.1, 450],
+          [-350, 500, 4284.3, 340],
+          [-50, -1250, 4635.5, 450],
+          [-600, -600, 4559.3, 340],
+          [-200, 50, 4325.6, 340],
+          [450, -650, 4413.8, 340],
+          [-700, -1350, 4499.6, 340],
+          [-100, -500, 4593.8, 250],
+          [250, -800, 4527.2, 250],
+          [300, -1550, 4470.3, 340],
+          [-1400, 600, 4216.6, 250],
+          [-1300, 1200, 4102.6, 250],
+          [-1400, -250, 4314.7, 250],
+          [-1750, -750, 4231.9, 250],
+          [-750, -850, 4501.0, 180],
+          [-350, -450, 4539.5, 180],
+          [-1250, -1100, 4391.6, 180],
+          [250, -1050, 4544.3, 180],
+          [-1450, 0, 4303.4, 180],
+          [-400, 750, 4231.0, 180],
+          [700, -750, 4394.0, 180],
+          [-150, -1150, 4705.4, 130],
+          [-1750, 750, 4108.3, 180],
+          [-600, 0, 4303.6, 180],
+          [-100, -50, 4357.2, 130],
+          [-500, -650, 4619.3, 130],
+          [1750, 550, 4353.7, 180],
+          [100, -600, 4537.1, 130],
+          [-800, -1050, 4457.5, 130],
+          [-600, -1450, 4518.6, 180],
+          [250, -1450, 4504.2, 130],
+          [550, -1750, 4393.6, 180],
+          [0, 50, 4316.9, 60],
+          [-1300, -350, 4336.5, 130],
+          [-250, 300, 4285.2, 130],
+          [-400, -550, 4591.5, 130],
+          [-100, -600, 4642.6, 90],
+          [-1600, -650, 4240.1, 130],
+          [-1550, 1200, 4059.1, 130],
+          [250, -600, 4465.5, 130],
+          [-1700, 650, 4145.3, 130],
+          [300, -1250, 4514.2, 130],
+          [200, -900, 4558.0, 130],
+          [-1700, -900, 4257.1, 130],
+          [-1150, 1350, 4063.7, 130],
+          [-1250, 1100, 4118.9, 130],
+          [600, -800, 4417.0, 130],
+          [800, 900, 4252.3, 130],
+          [150, -750, 4565.3, 90],
+          [-1350, 500, 4236.8, 90],
+          [-600, -700, 4587.6, 90],
+          [850, 750, 4266.3, 130],
+          [500, -850, 4449.7, 90],
+          [-1750, 900, 4073.1, 130],
+          [-500, 150, 4248.3, 130],
+          [-1300, 600, 4216.7, 130],
+          [-600, -1300, 4524.9, 130],
+          [200, -1550, 4498.3, 90],
+          [400, -1850, 4393.9, 130],
+          [750, -600, 4349.7, 90],
+          [-1600, 600, 4186.2, 90],
+          [-150, -1250, 4659.9, 90],
+          [-1200, -1150, 4404.3, 90],
+          [1000, 950, 4259.7, 130],
+          [450, -400, 4342.3, 130],
+          [-350, 650, 4267.3, 90],
+          [-700, -1550, 4482.2, 90],
+          [-1200, 1200, 4105.1, 90],
+          [-250, -350, 4494.4, 90],
+          [-1650, -800, 4254.7, 90],
+          [-150, -600, 4648.1, 90],
+          [-1300, -250, 4331.2, 90],
+          [-1850, -550, 4184.9, 90],
+          [-550, 750, 4192.8, 90],
+          [-450, 900, 4181.0, 90],
+          [300, -1350, 4499.5, 90],
+          [-1450, 1350, 4038.1, 130],
+          [600, -1600, 4391.2, 130],
+          [-750, -750, 4507.8, 90],
+          [-750, -1000, 4476.4, 90],
+          [-900, -1600, 4382.2, 90],
+          [-1600, 700, 4158.7, 90],
+          [-1550, -100, 4274.8, 90],
+          [-1250, 700, 4181.6, 90],
+          [-150, -100, 4373.3, 90],
+          [200, -1050, 4565.1, 90],
+          [-1550, -700, 4261.5, 90],
+          [-950, -1700, 4336.6, 90],
+          [-1350, 1100, 4120.8, 90],
+          [-1650, 1150, 4047.5, 90],
+          [-1400, 450, 4240.3, 90],
+          [-1250, 1450, 4036.7, 90],
+          [-350, 300, 4271.4, 90],
+          [250, -1200, 4539.0, 90],
+          [100, -650, 4555.1, 60],
+          [-150, -1050, 4725.7, 90],
+          [-550, -1350, 4535.5, 90],
+          [150, -1650, 4484.4, 90],
+          [-1450, 300, 4274.0, 90],
+          [1100, 850, 4270.6, 90],
+          [200, -650, 4507.4, 60],
+          [-300, 500, 4293.0, 90],
+          [-750, -1100, 4470.6, 60],
+          [-700, -300, 4413.1, 90],
+          [-850, -750, 4457.9, 60],
+          [450, -900, 4467.6, 90],
+          [150, -850, 4578.4, 90],
+          [0, -600, 4591.5, 90],
+          [-400, 200, 4261.8, 90],
+          [-800, -1600, 4419.1, 90],
+          [100, -500, 4508.2, 60],
+          [1600, 550, 4334.8, 60],
+          [750, -850, 4388.3, 90],
+          [500, -1700, 4404.1, 90],
+          [-500, 100, 4265.0, 60],
+          [-1700, 1050, 4054.1, 90],
+          [-1450, -1400, 4256.9, 90],
+          [500, -750, 4420.0, 90],
+          [-650, -50, 4316.1, 60],
+          [-1400, -400, 4308.6, 60],
+          [-450, -650, 4633.5, 60],
+          [-1300, -1250, 4345.3, 60],
+          [900, 600, 4276.3, 90],
+          [200, -1450, 4518.7, 60],
+          [-850, -950, 4443.5, 60],
+          [-700, -800, 4527.8, 60],
+          [-900, -1100, 4432.6, 60],
+          [-1500, 1150, 4080.8, 90],
+          [-150, -300, 4475.7, 90],
+          [-1850, -600, 4196.3, 90],
+          [-1150, 1250, 4083.0, 90],
+          [1900, 550, 4349.8, 130],
+          [-1650, -250, 4227.2, 60],
+          [-1800, 600, 4126.9, 90],
+          [-50, -1100, 4669.5, 90],
+          [350, -600, 4429.3, 60],
+          [-400, 700, 4247.5, 60],
+          [-1550, 700, 4176.3, 60],
+          [-1550, 150, 4283.3, 90],
+          [-1600, 1100, 4072.2, 90],
+          [-1600, 550, 4196.4, 60]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the Cerro Rico, fitted in 150 round hills over the game's own ground, which is smooth at 1.85 km"
+        ]
+      },
+      "precinct": {
+        "anchor": [-19.610761, -65.747507],
+        "rect": [120, 90],
+        "yaw_deg": 194,
+        "ground": "wild",
+        "sources": [
+          "The extent of the bare slope is schematic"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1545,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cerro-rico-mine",
+            "phase": "silver"
+          },
+          "caption": "a silver mine worked by Andean men drafted under the mita",
+          "sources": [
+            "https://whc.unesco.org/en/list/420/ (silver mined from 1545; the mita brought in by Viceroy Toledo; the world's largest industrial complex of the 16th century)",
+            "https://en.wikipedia.org/wiki/Mit%27a (the first drafted men reached Potosí in 1573; one man in seven)",
+            "https://www.showcaves.com/english/bo/mines/Potosi.html (the veins of the mountain, and the mines shown to visitors)",
+            "Builder's estimates: one mine for the hundreds on the mountain, its mouth on the north side at about the height of the real ones; its drives and the slots along the veins, wider than life; the timbers, the ladders and the yard"
+          ]
+        },
+        {
+          "from": 1812,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cerro-rico-mine",
+            "phase": "silver"
+          },
+          "caption": "silver mines, worked on after the mita's forced labour ended",
+          "sources": [
+            "https://news.mit.edu/2010/inequality-roots-0416 (the mita of 1573 to 1812, one man in seven sent to the mines)",
+            "The mine of the stage before"
+          ]
+        },
+        {
+          "from": 1895,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cerro-rico-mine",
+            "phase": "tin"
+          },
+          "caption": "tin dug from the old silver mountain",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cerro_Rico (tin worked after the silver)",
+            "Builder's estimates: 1895 for the change to tin; the rails, the tubs, and the Tío's figure and niche"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cerro-rico-mine",
+            "phase": "cooperatives"
+          },
+          "caption": "the Cerro Rico, worked by miners' cooperatives",
+          "sources": [
+            "https://www.showcaves.com/english/bo/mines/Potosi.html (the state's mines given up in the 1980s and worked by cooperatives; no electric light; the Tío and his offerings)",
+            "https://whc.unesco.org/en/list/420/ (in danger since 2014 as the summit gives way)",
+            "Builder's estimates: the air pipe, the compressor, and the lights hung where the miners carry lamps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zollverein-shaft-xii",
+      "outside_city": false,
+      "rank": 2074,
+      "group": "zollverein",
+      "name": "Zollverein coal mine, shaft XII",
+      "category": "Engineering landmarks",
+      "anchor": [51.486975, 7.043904],
+      "yaw_deg": 10,
+      "footprint": {
+        "rect": [350, 300]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1932,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "zollverein-shaft-xii",
+            "phase": "works"
+          },
+          "caption": "a model coal mine, winding 12,000 tonnes a day",
+          "top_m": 107,
+          "sources": [
+            "https://www.kuladig.de/Objektansicht/Drucken/P-WBuschmann-20091116-0023 (Schupp and Kremmer's two axes; the winding tower of 55 m; the chimney of 106.25 m, not preserved; steel frames in the bricks' colour, 2 m apart)",
+            "https://www.zollverein.de/zollverein-unesco-world-heritage-site/history/ (built 1928 to 1932; 12,000 tonnes a day)",
+            "OpenStreetMap contributors (ODbL), by way of the Overture Maps buildings: every hall's plan and name",
+            "Builder's estimates: the halls' and the cooling towers' heights, the covered bridges' levels, the chimney's place behind the boiler house, and the coal trucks"
+          ]
+        },
+        {
+          "from": 1986,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "zollverein-shaft-xii",
+            "phase": "shut"
+          },
+          "caption": "Zollverein's winding tower, still since the mine shut in 1986",
+          "top_m": 56,
+          "sources": [
+            "https://www.zollverein.de/zollverein-unesco-world-heritage-site/history/ (the last shift on 23 December 1986)",
+            "Builder's estimate: no date was found for the chimney's removal, so it goes with the mine"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "zollverein-shaft-xii",
+            "phase": "museum"
+          },
+          "caption": "Zollverein, a coal mine turned museum",
+          "top_m": 56,
+          "sources": [
+            "https://whc.unesco.org/en/list/975/ (on the World Heritage List since 2001)",
+            "https://ruhrmuseum.de/en/locations/locations-at-zollverein/ruhr-museum-in-the-coal-washing-plant (the Ruhr Museum in the coal washery, reached by moving stairs up to the 24 m level; opened in 2010)",
+            "Builder's estimate: the glazed deck on the washery's roof"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "llechwedd-slate-mine",
+      "outside_city": true,
+      "rank": 2075,
+      "group": "llechwedd",
+      "name": "Llechwedd Slate Caverns",
+      "category": "monument",
+      "anchor": [53.00488, -3.936219],
+      "yaw_deg": 75,
+      "footprint": {
+        "rect": [44, 30]
+      },
+      "ground": {
+        "kind": "pad",
+        "cut_m": 3,
+        "shoulder_m": 4,
+        "walled": true,
+        "halls_m": 225
+      },
+      "relief": {
+        "knobs_m": [
+          [200, 1050, 465.4, 600],
+          [1150, 100, 493.5, 450],
+          [-1200, 700, 471.5, 340],
+          [-1200, -650, 415.0, 340],
+          [-50, -1300, 340.1, 450],
+          [-100, 700, 447.3, 340],
+          [350, 1500, 451.7, 600],
+          [-1100, -950, 356.5, 340],
+          [50, -900, 342.5, 450],
+          [-1050, -350, 391.5, 180],
+          [1200, -700, 434.7, 250],
+          [-1050, 900, 438.1, 180],
+          [450, 100, 387.6, 250],
+          [-50, 850, 472.6, 180],
+          [1300, 500, 459.8, 340],
+          [700, 50, 402.3, 340],
+          [-1500, -500, 401.4, 250],
+          [1400, -600, 446.3, 250],
+          [1150, -950, 409.0, 250],
+          [600, 1200, 451.8, 250],
+          [-1150, -450, 416.1, 130],
+          [350, 1350, 476.4, 180],
+          [-550, 1500, 394.4, 250],
+          [1500, 200, 463.8, 450],
+          [-1450, 550, 421.6, 250],
+          [-100, -500, 352.4, 180],
+          [800, 300, 415.3, 250],
+          [-1200, 1000, 416.6, 250],
+          [-1150, -850, 384.7, 130],
+          [-950, -1250, 297.7, 180],
+          [-100, -700, 349.4, 130],
+          [-1250, 550, 450.8, 130],
+          [300, -300, 372.7, 90],
+          [150, -1300, 337.4, 180],
+          [0, 1400, 444.9, 130],
+          [-200, 500, 410.9, 90],
+          [-750, 1400, 392.9, 130],
+          [550, 350, 387.6, 180],
+          [-100, -1050, 349.4, 130],
+          [350, -1250, 314.9, 450],
+          [650, -150, 399.8, 130],
+          [-1100, 800, 463.7, 90],
+          [250, 1200, 467.5, 180],
+          [-900, -300, 368.3, 90],
+          [-1200, -550, 426.0, 90],
+          [50, 950, 468.7, 130],
+          [850, 1250, 435.8, 180],
+          [100, -600, 343.5, 130],
+          [1350, -850, 422.7, 180],
+          [1050, -1150, 379.7, 130],
+          [-100, -850, 351.2, 90],
+          [900, -150, 419.1, 130],
+          [-150, 450, 392.7, 90],
+          [1200, -550, 439.4, 90],
+          [600, -300, 386.4, 90],
+          [-900, -1150, 309.4, 90],
+          [-100, -1200, 351.0, 90],
+          [250, -350, 364.6, 90],
+          [1300, 150, 490.2, 130],
+          [100, -1150, 342.0, 130],
+          [-1400, 650, 435.8, 130],
+          [-1200, 600, 466.8, 90],
+          [-1450, -700, 377.1, 90],
+          [-100, -950, 349.4, 90],
+          [-650, 1450, 397.9, 90],
+          [450, 1200, 455.9, 130],
+          [-150, 550, 424.1, 90],
+          [100, 1300, 453.8, 130],
+          [-1100, 1200, 399.0, 90],
+          [1500, -450, 443.7, 130],
+          [-1450, -500, 407.1, 90],
+          [50, 1150, 461.5, 90],
+          [1200, -900, 418.5, 90],
+          [1050, 0, 486.3, 90],
+          [-1150, 800, 466.2, 90],
+          [-1400, -850, 350.2, 90],
+          [0, 900, 476.6, 90],
+          [-850, 1400, 386.2, 90],
+          [-1050, -1200, 308.8, 90],
+          [-950, -300, 373.2, 90],
+          [-150, 750, 453.6, 90],
+          [950, 450, 423.1, 90],
+          [-100, -450, 355.9, 90],
+          [850, 250, 424.9, 90],
+          [950, -100, 439.2, 90],
+          [-100, 1450, 411.6, 90],
+          [-1200, -500, 424.1, 60],
+          [-1200, -950, 363.2, 60],
+          [-900, -750, 323.7, 60],
+          [-1350, 550, 434.0, 90],
+          [550, -350, 378.7, 60],
+          [100, -700, 342.9, 90],
+          [400, 300, 368.9, 90],
+          [500, -1200, 320.7, 130],
+          [-900, -400, 348.1, 60],
+          [-100, -1300, 348.8, 60],
+          [150, -500, 340.7, 90],
+          [600, -250, 390.2, 60],
+          [1350, -500, 444.1, 90],
+          [-100, -600, 349.4, 60],
+          [-1150, -800, 392.9, 60],
+          [450, -350, 363.1, 90],
+          [250, -1150, 323.1, 90],
+          [-200, 400, 369.9, 60],
+          [-1000, 1050, 393.5, 90],
+          [-950, 1350, 385.0, 90],
+          [750, -200, 395.4, 60],
+          [1350, 250, 471.2, 90],
+          [-1050, 850, 447.7, 60],
+          [-1250, -900, 359.1, 90],
+          [-900, -1100, 312.2, 60],
+          [500, -100, 380.1, 60],
+          [-1450, -800, 355.8, 60],
+          [-900, -800, 323.7, 60],
+          [-1250, -450, 392.6, 60],
+          [-900, -700, 323.7, 60],
+          [100, 1400, 448.9, 90],
+          [150, 1000, 470.8, 60],
+          [-100, -800, 350.2, 60],
+          [1000, -1250, 363.4, 90]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the hills over the quarry, fitted in 120 round hills over the game's own ground, which is smooth at 1.85 km"
+        ]
+      },
+      "precinct": {
+        "anchor": [53.00488, -3.936219],
+        "rect": [120, 90],
+        "yaw_deg": 75,
+        "ground": "wild",
+        "sources": [
+          "OpenStreetMap contributors (ODbL), by way of the Overture Maps buildings: the caverns' visitor centre; the extent of the bare slope is schematic"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1846,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "llechwedd-slate-mine",
+            "phase": "works"
+          },
+          "caption": "slate dug by candle light, chamber under chamber",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Llechwedd_Slate_Caverns (J. W. Greaves's quarry of 1846; sixteen working floors; 25 miles of tunnels)",
+            "https://www.showcaves.com/english/uk/mines/Llechwedd.html (the chambers and the pillars left between them, the incline at 1 in 1.8 and the lake)",
+            "Builder's estimates: the chambers' number, sizes and places, fewer and nearer together than the real ones; the way in, the timber and the yard"
+          ]
+        },
+        {
+          "from": 1972,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "llechwedd-slate-mine",
+            "phase": "show"
+          },
+          "caption": "slate caverns opened to visitors in 1972",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Llechwedd_Slate_Caverns (the Miners' Tramway of 1972 and the Deep Mine of 1979)",
+            "Builder's estimates: the lights' places and colours, and the car on the incline"
+          ]
+        },
+        {
+          "from": 2014,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "llechwedd-slate-mine",
+            "phase": "nets"
+          },
+          "caption": "slate caverns, one hung with nets to bounce on",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Llechwedd_Slate_Caverns (Bounce Below, nets hung in a chamber from 2014)",
+            "Builder's estimates: the nets' number, heights and colours"
+          ]
+        }
+      ]
     }
   ]
 }

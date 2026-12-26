@@ -80,6 +80,36 @@ const fn coober(id: &'static str) -> Site {
     }
 }
 
+/// A mine whose hillside climbs `rise` metres in each toward `bearing` past the level yard.
+fn slope(at: [f64; 2], level: f64, rise: f64, bearing: f64) -> Arc<RegionGrid> {
+    let (east, south) = (bearing.to_radians().sin(), -bearing.to_radians().cos());
+    region(at[0], at[1], 2026, move |x, z| {
+        let up = east * x + south * z;
+        (level + rise * (up - 12.0).max(0.0)) as f32
+    })
+}
+
+/// The foot of the ridge at Naica.
+const NAICA: Site = Site {
+    id: "naica-mine",
+    grid: || slope([27.849031, -105.496085], 1_428.0, 0.35, 225.0),
+    mouth: [Vec3::new(18.0, 0.0, 0.0), Vec3::NEG_X],
+};
+
+/// High on the north side of the Cerro Rico.
+const POTOSI: Site = Site {
+    id: "cerro-rico-mine",
+    grid: || slope([-19.610761, -65.747507], 4_312.0, 0.5, 194.0),
+    mouth: [Vec3::new(18.0, 0.0, 0.0), Vec3::NEG_X],
+};
+
+/// The hill over Llechwedd is all but level by the yard.
+const LLECHWEDD: Site = Site {
+    id: "llechwedd-slate-mine",
+    grid: || slope([53.00488, -3.93622], 340.0, 0.06, 75.0),
+    mouth: [Vec3::new(18.0, 0.0, 0.0), Vec3::NEG_X],
+};
+
 const OLD_TIMERS: Site = coober("old-timers-mine");
 const ST_ELIJAH: Site = coober("st-elijah-coober-pedy");
 
@@ -294,7 +324,9 @@ fn a_dive_onto_the_hill_never_ends_in_the_mine() {
 /// rest of the mine.
 #[test]
 fn the_hill_opens_at_the_mouth_and_covers_the_halls() {
-    for site in [ZIPAQUIRA, KHEWRA, TURDA, HALLSTATT, OLD_TIMERS, ST_ELIJAH] {
+    for site in [
+        ZIPAQUIRA, KHEWRA, TURDA, HALLSTATT, OLD_TIMERS, ST_ELIJAH, NAICA, POTOSI, LLECHWEDD,
+    ] {
         let visit = Visit::new(site, Vec3::new(0.0, 4.0, 0.0));
         let settings = LodSettings::region();
         let mouth = timefly_landmarks::mouth(&visit.grid, &settings, &visit.mine).expect("a mouth");
@@ -403,6 +435,84 @@ fn the_fly_goes_in_beside_the_slides_to_the_oldest_staircase() {
     }
     visit.fly(Vec3::new(-20.0, 6.0, 0.0));
     assert!(!visit.underground());
+}
+
+/// In along `way` and out again.
+fn there_and_back(site: Site, way: &[Vec3]) {
+    let mut visit = Visit::new(site, Vec3::new(-20.0, 4.0, 0.0));
+    assert!(!visit.underground());
+    for &to in way {
+        visit.fly(to);
+    }
+    for &to in way.iter().rev() {
+        visit.fly(to);
+    }
+    visit.fly(Vec3::new(-20.0, 6.0, 0.0));
+    assert!(!visit.underground());
+}
+
+#[test]
+fn the_fly_goes_in_past_the_swords_to_the_great_crystals() {
+    there_and_back(
+        NAICA,
+        &[
+            Vec3::new(10.0, 3.0, 0.0),
+            Vec3::new(92.0, -14.4, 0.0),
+            Vec3::new(104.5, -14.4, 0.0),
+            Vec3::new(104.5, -14.4, -26.0),
+            Vec3::new(120.0, -14.4, -26.5),
+            Vec3::new(104.5, -14.4, -26.0),
+            Vec3::new(104.5, -14.4, 0.0),
+            Vec3::new(118.0, -14.4, 0.0),
+            Vec3::new(231.0, -65.5, 0.0),
+            Vec3::new(254.0, -65.5, 0.0),
+            Vec3::new(276.0, -64.8, 0.0),
+            Vec3::new(311.0, -64.8, -1.0),
+            Vec3::new(311.0, -64.8, -30.0),
+            Vec3::new(272.0, -64.8, -30.0),
+        ],
+    );
+}
+
+#[test]
+fn the_fly_goes_through_a_slot_of_ore_and_down_to_the_next() {
+    there_and_back(
+        POTOSI,
+        &[
+            Vec3::new(10.0, 3.0, 0.0),
+            Vec3::new(80.0, 1.0, -0.7),
+            Vec3::new(97.0, 1.0, -0.7),
+            Vec3::new(97.0, 1.0, -16.0),
+            Vec3::new(113.5, 3.1, -16.0),
+            Vec3::new(130.0, 1.0, -16.0),
+            Vec3::new(130.0, 1.0, -0.7),
+            Vec3::new(166.0, 1.0, -0.7),
+            Vec3::new(207.0, -19.6, -0.7),
+            Vec3::new(216.0, -19.6, -0.7),
+            Vec3::new(216.0, -19.6, 16.5),
+        ],
+    );
+}
+
+#[test]
+fn the_fly_goes_down_the_slate_to_the_lake_and_up_through_the_nets() {
+    there_and_back(
+        LLECHWEDD,
+        &[
+            Vec3::new(10.0, 3.0, -0.6),
+            Vec3::new(46.0, -1.1, -1.2),
+            Vec3::new(151.0, -61.0, -1.2),
+            Vec3::new(168.5, -61.0, -1.2),
+            Vec3::new(168.5, -61.0, 14.5),
+            Vec3::new(178.0, -58.0, 28.0),
+            Vec3::new(168.5, -61.0, 14.5),
+            Vec3::new(168.5, -61.0, -1.2),
+            Vec3::new(188.0, -61.0, -1.2),
+            Vec3::new(188.0, -61.0, -14.0),
+            Vec3::new(188.0, -61.0, -31.0),
+            Vec3::new(188.0, -34.0, -31.0),
+        ],
+    );
 }
 
 #[test]

@@ -80,6 +80,13 @@ pub fn pit_level(radius: f32, depth: f32) -> f32 {
     (level / count - 1.) * depth
 }
 
+/// Relative elevation of a crater or of an old pit without benches at a fraction of its radius:
+/// a level floor, and walls that fall to it in one smooth sweep.
+pub fn crater_level(radius: f32, depth: f32) -> f32 {
+    let t = ((radius - 0.32) / 0.68).clamp(0., 1.);
+    -(depth * (1. - t * t * (3. - 2. * t)))
+}
+
 /// How far (m) above its floor a gorge segment's walls reach before it lets the ground be:
 /// deeper than the canyons the game cuts are drawn over the land round them.
 pub const GORGE_RELIEF_M: f32 = 600.;
@@ -305,8 +312,7 @@ impl GroundFeature {
                 slope,
                 extent_m: reach,
             } => {
-                let t = ((d / r - 0.32) / 0.68).clamp(0., 1.);
-                let profile = rim - depth * (1. - t * t * (3. - 2. * t)) - slope * (d - r).max(0.);
+                let profile = rim + crater_level(d / r, depth) - slope * (d - r).max(0.);
 
                 let a = if reach > 0. {
                     if d >= reach {

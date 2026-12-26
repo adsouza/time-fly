@@ -523,7 +523,7 @@ fn fan(part: &mut Builder, ring: &[Vec3]) {
 
 /// Cut a convex piece, whose corners each carry a value, where the value passes `at`: the part
 /// under it and the part over it. A piece that only touches `at` stays whole.
-fn cut_at(ring: &[(Vec3, f32)], at: f32) -> [Vec<(Vec3, f32)>; 2] {
+pub(super) fn cut_at(ring: &[(Vec3, f32)], at: f32) -> [Vec<(Vec3, f32)>; 2] {
     let off = |v: f32| if (v - at).abs() < TOUCH { 0.0 } else { v - at };
     if ring.iter().all(|&(_, v)| off(v) >= 0.0) {
         return [Vec::new(), ring.to_vec()];
