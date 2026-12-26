@@ -88,15 +88,13 @@ pub const TILT_SHIFT_EASE: f32 = 0.1;
 /// climbing out) no longer keeps the full-screen pass running. Applied once, in
 /// [`update_cloud`], for every source.
 pub const CLEAR_BELOW: f32 = 1.0 / 1024.0;
-/// From this density every pixel of the cloud is opaque (its alpha in `cloud.wesl`).
-pub const OPAQUE_FROM: f32 = 0.999;
 /// The cloud draws over everything but a disc around the fly this many of its body lengths in
 /// radius, where it sits just past the fly so the fly stays in front.
 pub const HOLE_FLY_LENGTHS: f32 = 1.0;
 /// On the globe the cloud takes the era's sky with no biome haze (temperate broadleaf has none).
 pub const GLOBE_TINT_BIOME: BiomeClass = BiomeClass::TemperateBroadleaf;
 
-pub use crate::application::view::{CloudDensity, add_cloud_density};
+pub use crate::application::view::{CloudDensity, OPAQUE_FROM, add_cloud_density};
 
 /// The cloud's systems: in `PostUpdate`, after every transition (`Update`) and before the
 /// transforms propagate and the frame is extracted for rendering.

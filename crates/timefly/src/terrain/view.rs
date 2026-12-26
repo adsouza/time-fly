@@ -304,12 +304,55 @@ pub fn region_view_layers() -> RenderLayers {
     RenderLayers::from_layers(&[TERRAIN_LAYER, FLY_LAYER, CLOUD_LAYER])
 }
 
+/// The region camera's layers under an opaque cloud: the dragonfly and the cloud itself,
+/// stripping [`TERRAIN_LAYER`] so hidden terrain and water never draw behind the white-out.
+pub fn region_covered_layers() -> RenderLayers {
+    RenderLayers::from_layers(&[FLY_LAYER, CLOUD_LAYER])
+}
+
 /// The region sun's layers: the terrain's only. Bevy lists a directional light in every view
 /// whose layers meet its own and lights every mesh in that view with it, so the sun still
 /// lights the dragonfly in the region's view, but stays out of the globe's (which also sees
 /// [`FLY_LAYER`]), where the globe's sun alone lights the fly.
 pub fn region_sun_layers() -> RenderLayers {
     RenderLayers::layer(TERRAIN_LAYER)
+}
+
+type RegionSunQuery<'w, 's> = Query<
+    'w,
+    's,
+    (&'static mut RenderLayers, &'static mut DirectionalLight),
+    (With<TerrainSun>, Without<RegionCamera>),
+>;
+
+/// Strips [`TERRAIN_LAYER`] and disables region sun shadow maps while the transition cloud is
+/// fully opaque, keeping the dragonfly in [`FLY_LAYER`] sunlit.
+pub(super) fn sync_region_cloud_cover(
+    cloud: Option<Res<crate::application::view::CloudDensity>>,
+    mut cameras: Query<&mut RenderLayers, (With<RegionCamera>, Without<TerrainSun>)>,
+    mut suns: RegionSunQuery,
+) {
+    let covered = cloud.is_some_and(|c| c.0 >= crate::application::view::OPAQUE_FROM);
+    let cam_layers = if covered {
+        region_covered_layers()
+    } else {
+        region_view_layers()
+    };
+    let sun_layers = if covered {
+        RenderLayers::layer(FLY_LAYER)
+    } else {
+        region_sun_layers()
+    };
+    for mut layers in &mut cameras {
+        layers.set_if_neq(cam_layers.clone());
+    }
+    for (mut layers, mut light) in &mut suns {
+        layers.set_if_neq(sun_layers.clone());
+        let shadows = !covered;
+        if light.shadow_maps_enabled != shadows {
+            light.shadow_maps_enabled = shadows;
+        }
+    }
 }
 
 /// Spawns the region camera (inactive) and the region's sun; returns `(camera, sun)`.
@@ -424,5 +467,57 @@ mod tests {
             assert!(globe_sun.intersects(&globe), "{layer}");
             assert!(!sun.intersects(&globe), "{layer}");
         }
+    }
+
+    #[test]
+    fn opaque_cloud_strips_terrain_layer_and_disables_shadows() {
+        let mut app = App::new();
+        app.insert_resource(crate::application::view::CloudDensity(0.0));
+        app.add_systems(Update, sync_region_cloud_cover);
+        let cam = app
+            .world_mut()
+            .spawn((RegionCamera, region_view_layers()))
+            .id();
+        let sun = app
+            .world_mut()
+            .spawn((TerrainSun, region_sun(), region_sun_layers()))
+            .id();
+
+        app.world_mut()
+            .resource_mut::<crate::application::view::CloudDensity>()
+            .0 = 1.0;
+        app.update();
+        let cam_layers = app.world().get::<RenderLayers>(cam).unwrap();
+        assert!(!cam_layers.intersects(&RenderLayers::layer(TERRAIN_LAYER)));
+        assert!(cam_layers.intersects(&RenderLayers::layer(FLY_LAYER)));
+        assert!(cam_layers.intersects(&RenderLayers::layer(CLOUD_LAYER)));
+        let sun_layers = app.world().get::<RenderLayers>(sun).unwrap();
+        assert!(sun_layers.intersects(&RenderLayers::layer(FLY_LAYER)));
+        assert!(!sun_layers.intersects(&RenderLayers::layer(TERRAIN_LAYER)));
+        assert!(
+            !app.world()
+                .get::<DirectionalLight>(sun)
+                .unwrap()
+                .shadow_maps_enabled
+        );
+
+        app.world_mut()
+            .resource_mut::<crate::application::view::CloudDensity>()
+            .0 = 0.0;
+        app.update();
+        assert_eq!(
+            app.world().get::<RenderLayers>(cam).unwrap(),
+            &region_view_layers()
+        );
+        assert_eq!(
+            app.world().get::<RenderLayers>(sun).unwrap(),
+            &region_sun_layers()
+        );
+        assert!(
+            app.world()
+                .get::<DirectionalLight>(sun)
+                .unwrap()
+                .shadow_maps_enabled
+        );
     }
 }

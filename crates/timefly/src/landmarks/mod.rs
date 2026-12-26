@@ -31,7 +31,7 @@ use std::sync::{Arc, Weak};
 
 use bevy::camera::visibility::RenderLayers;
 use bevy::light::NotShadowCaster;
-use bevy::math::{DVec2, DVec3};
+use bevy::math::DVec3;
 use bevy::prelude::*;
 use timefly_core::discoveries::Find;
 use timefly_core::discoveries::watch::visit_margin_m;
@@ -115,6 +115,8 @@ struct Shown {
     /// then cut back to what is drawn (`fitted`, [`solid_model_of`]).
     colliders: Arc<Vec<models::Collider>>,
     fitted: bool,
+    /// Whether its full-detail model has been generated and its metadata populated.
+    full_loaded: bool,
     /// What of it opens for the fly.
     movers: Vec<moving::Mover>,
     /// The lamps that light its rooms, if the fly may enter it.
@@ -125,22 +127,26 @@ struct Shown {
     beckoner: Option<beckon::Beckoner>,
 }
 
-/// Cuts one landmark's boxes back to what is drawn, before the fly can reach it: one a frame.
-fn fit_next(shown: &mut [Shown], eye: DVec2) {
-    let near = |s: &Shown| {
-        let p = &s.placed;
-        (p.centre - eye).length() - p.half.length() < 2.0 * COLLIDER_RANGE_M
-    };
-    let Some(next) = shown.iter_mut().find(|s| !s.fitted && near(s)) else {
-        return;
-    };
-    next.fitted = true;
-    if let Some(solid) = solid_model_of(&next.placed, &next.seat) {
-        next.colliders = Arc::new(solid.colliders);
-    }
-}
-
 impl Shown {
+    /// Populates metadata and colliders from a generated `Lod::Full` model.
+    fn populate_full(&mut self, full: &models::Model) {
+        self.rooms = Cavity(timefly_landmarks::rooms(
+            &self.placed,
+            self.base_m,
+            &full.rooms,
+        ));
+        self.movers = moving::movers(&self.placed.stage.params, full);
+        self.beckoner = beckon::Beckoner::of(full).or_else(|| {
+            let reach_m = self.placed.half.max_element() as f32;
+            timefly_landmarks::is_open_mine(self.placed.stage)
+                .then(|| beckon::Beckoner::over_works(full, reach_m))
+        });
+        self.lamps = full.lamps.clone();
+        self.dusk = full.dusk;
+        self.colliders = Arc::new(full.colliders.clone());
+        self.full_loaded = true;
+    }
+
     /// The fly at `pos_m` (region-local) in the landmark's model space.
     fn fly_in_model(&self, pos_m: DVec3) -> Vec3 {
         let p = &self.placed;
@@ -294,34 +300,37 @@ impl Scene {
         self.grid = Weak::new();
     }
 
-    /// Lists the landmarks of `scene`'s region, none of them drawn yet.
+    /// Lists the landmarks of `scene`'s region, deferring `Lod::Full` meshing until approached
+    /// (except open mines, whose underground cavities must exist immediately on entry).
     fn enter(&mut self, scene: &TerrainScene) {
         self.grid = Arc::downgrade(&scene.grid);
         for placed in landmarks::for_region(&scene.grid.spec) {
             let (base_m, ends) = seat(&scene.grid, &scene.settings, &placed);
             let seat = seat_of(&scene.grid, &scene.settings, &placed, base_m, ends);
-            let Some(full) = model_of(&placed, Lod::Full, &seat) else {
-                warn!(id = %placed.entry.id, model = %placed.stage.model(), "no generator for this landmark's model");
-                continue;
-            };
-            self.shown.push(Shown {
+            let mut shown = Shown {
                 size_m: 2.0 * placed.half.max_element(),
                 base_m,
                 seat,
-                rooms: Cavity(timefly_landmarks::rooms(&placed, base_m, &full.rooms)),
-                movers: moving::movers(&placed.stage.params, &full),
-                beckoner: beckon::Beckoner::of(&full).or_else(|| {
-                    let reach_m = placed.half.max_element() as f32;
-                    timefly_landmarks::is_open_mine(placed.stage)
-                        .then(|| beckon::Beckoner::over_works(&full, reach_m))
-                }),
-                lamps: full.lamps,
-                dusk: full.dusk,
-                colliders: Arc::new(full.colliders),
+                rooms: Cavity::default(),
+                movers: Vec::new(),
+                beckoner: None,
+                lamps: Vec::new(),
+                dusk: None,
+                colliders: Arc::default(),
                 fitted: false,
+                full_loaded: false,
                 placed,
                 drawn: None,
-            });
+            };
+            if timefly_landmarks::is_open_mine(shown.placed.stage) {
+                if let Some(full) = model_of(&shown.placed, Lod::Full, &shown.seat) {
+                    shown.populate_full(&full);
+                } else {
+                    warn!(id = %shown.placed.entry.id, model = %shown.placed.stage.model(), "no generator for this landmark's model");
+                    continue;
+                }
+            }
+            self.shown.push(shown);
         }
     }
 }
@@ -587,6 +596,61 @@ type Published<'w> = (
     ResMut<'w, AtLandmarks>,
 );
 
+fn cache_model_meshes(
+    index: usize,
+    lod: Lod,
+    shown: &Shown,
+    m: models::Model,
+    meshes: &mut Assets<Mesh>,
+    lamplit: &mut Assets<lamps::LampMaterial>,
+    paintings: &mut HashMap<(usize, Lod), paintings::Gallery>,
+) -> ColourMeshes {
+    let hung = paintings::hang(&m.paintings, &shown.lamps, meshes, lamplit);
+    paintings.insert((index, lod), hung);
+    // The water's colour bands blend by colour; these sites have no glass.
+    let blended = |blend: &dyn Fn(&mut ColourParts)| {
+        let mut parts = m.meshes();
+        blend(&mut parts);
+        parts
+            .into_iter()
+            .map(|(c, mesh)| (Look::matte(c), mesh))
+            .collect()
+    };
+    let looks = match &shown.placed.stage.params {
+        Params::SemucChampey(_) => blended(&semuc::blend_water),
+        Params::TerracedWater(t) => blended(&|parts| terraces::blend_water(&t.site, parts)),
+        _ => m.looks(),
+    };
+    looks
+        .into_iter()
+        .map(|(c, mesh)| (c, meshes.add(mesh)))
+        .collect()
+}
+
+fn ensure_full(
+    index: usize,
+    shown: &mut Shown,
+    underground: &mut Underground,
+    meshes: &mut Assets<Mesh>,
+    lamplit: &mut Assets<lamps::LampMaterial>,
+    cache: &mut HashMap<(usize, Lod), ColourMeshes>,
+    paintings: &mut HashMap<(usize, Lod), paintings::Gallery>,
+) {
+    if shown.full_loaded {
+        return;
+    }
+    let Some(full) = model_of(&shown.placed, Lod::Full, &shown.seat) else {
+        warn!(id = %shown.placed.entry.id, model = %shown.placed.stage.model(), "no generator for this landmark's model");
+        shown.full_loaded = true;
+        return;
+    };
+    shown.populate_full(&full);
+    underground.0.0.extend(shown.rooms.0.iter().cloned());
+    cache.entry((index, Lod::Full)).or_insert_with(|| {
+        cache_model_meshes(index, Lod::Full, shown, full, meshes, lamplit, paintings)
+    });
+}
+
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn sync(
     mut commands: Commands,
@@ -631,16 +695,42 @@ fn sync(
     }
     let Some(fly) = fly else { return };
     let eye = fly.pos_m.xz();
-    fit_next(&mut s.shown, eye);
+    let mut bg_full_budget = 1u32;
+    let mut fit_budget = 1u32;
     for (i, shown) in s.shown.iter_mut().enumerate() {
-        let p = &shown.placed;
         // A mine reaches far from its mouth, which is all its footprint covers.
         let d = if shown.rooms.contains(fly.pos_m) {
             0.0
         } else {
-            (p.centre - eye).length() - p.half.length()
+            (shown.placed.centre - eye).length() - shown.placed.half.length()
         };
         let want = models::lod_at_scaled(d.max(0.0), shown.size_m, scale);
+        if !shown.full_loaded {
+            let urgent = d < COLLIDER_RANGE_M || want == Some(Lod::Full);
+            let preload = !urgent && d < 2.0 * COLLIDER_RANGE_M && bg_full_budget > 0;
+            if urgent || preload {
+                if preload {
+                    bg_full_budget -= 1;
+                }
+                ensure_full(
+                    i,
+                    shown,
+                    &mut underground,
+                    &mut meshes,
+                    &mut lamplit,
+                    &mut s.meshes,
+                    &mut s.paintings,
+                );
+            }
+        }
+        if !shown.fitted && d < 2.0 * COLLIDER_RANGE_M && shown.full_loaded && fit_budget > 0 {
+            fit_budget -= 1;
+            shown.fitted = true;
+            if let Some(solid) = solid_model_of(&shown.placed, &shown.seat) {
+                shown.colliders = Arc::new(solid.colliders);
+            }
+        }
+        let p = &shown.placed;
         if shown.drawn.map(|x| x.0) != want {
             if let Some((_, e)) = shown.drawn.take() {
                 commands.entity(e).despawn();
@@ -649,35 +739,17 @@ fn sync(
                 let parts = s.meshes.entry((i, lod)).or_insert_with(|| {
                     model_of(p, lod, &shown.seat)
                         .map(|m| {
-                            let hung = paintings::hang(
-                                &m.paintings,
-                                &shown.lamps,
+                            cache_model_meshes(
+                                i,
+                                lod,
+                                shown,
+                                m,
                                 &mut meshes,
                                 &mut lamplit,
-                            );
-                            s.paintings.insert((i, lod), hung);
-                            // The water's colour bands blend by colour; these sites have no
-                            // glass.
-                            let blended = |blend: &dyn Fn(&mut ColourParts)| {
-                                let mut parts = m.meshes();
-                                blend(&mut parts);
-                                parts
-                                    .into_iter()
-                                    .map(|(c, mesh)| (Look::matte(c), mesh))
-                                    .collect()
-                            };
-                            match &p.stage.params {
-                                Params::SemucChampey(_) => blended(&semuc::blend_water),
-                                Params::TerracedWater(t) => {
-                                    blended(&|parts| terraces::blend_water(&t.site, parts))
-                                }
-                                _ => m.looks(),
-                            }
+                                &mut s.paintings,
+                            )
                         })
                         .unwrap_or_default()
-                        .into_iter()
-                        .map(|(c, m)| (c, meshes.add(m)))
-                        .collect()
                 });
                 let e = commands
                     .spawn((
