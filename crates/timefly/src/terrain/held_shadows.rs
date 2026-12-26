@@ -20,12 +20,20 @@ use super::view::SHADOW_CASCADES;
 use crate::render_origin::RenderOrigin;
 use crate::scene::{RegionCamera, TerrainSun};
 
-/// The first cascade that is kept.
-const FIRST_HELD: usize = 1;
+/// The first cascade that is kept (cascade 0 too on WebGL2's single-cascade shadow map).
+const FIRST_HELD: usize = if cfg!(all(feature = "webgl", target_arch = "wasm32")) {
+    0
+} else {
+    1
+};
 /// How much wider and deeper than its slice's own a kept cascade is.
 const MARGIN: f32 = 0.25;
 /// The frames until each cascade is drawn again although it still covers its slice.
-const REFRESHED: [u32; SHADOW_CASCADES] = [0, 12, 30, 60];
+const REFRESHED: [u32; SHADOW_CASCADES] = if cfg!(all(feature = "webgl", target_arch = "wasm32")) {
+    [6, 12, 30, 60]
+} else {
+    [0, 12, 30, 60]
+};
 /// How far the sun turns (radians) before its shadows are drawn again.
 const SUN_TURN: f32 = 1e-4;
 
@@ -163,10 +171,12 @@ pub(super) fn hold_cascades(
         // Only one a frame is drawn in turn.
         let mut turn_taken = false;
         for i in FIRST_HELD..cascades.len().min(SHADOW_CASCADES) {
-            let bounds = [
-                (1.0 - config.overlap_proportion) * config.bounds[i - 1],
-                config.bounds[i],
-            ];
+            let near_bound = if i == 0 {
+                config.minimum_distance
+            } else {
+                (1.0 - config.overlap_proportion) * config.bounds[i - 1]
+            };
+            let bounds = [near_bound, config.bounds[i]];
             let corners = projection.get_frustum_corners(-bounds[0], -bounds[1]);
             let (mut lo, mut hi) = (Vec3A::MAX, Vec3A::MIN);
             for corner in corners {
@@ -419,5 +429,30 @@ mod tests {
             let expected = 240 / REFRESHED[n];
             assert!(drawn[n].abs_diff(expected) <= 2, "{n}: {drawn:?}");
         }
+    }
+
+    #[test]
+    fn cascade_zero_bounds_hold_when_included() {
+        let config = region_cascades(&view_ranges(0.0));
+        let near = config.minimum_distance;
+        let far = config.bounds[0];
+        assert!(far > near);
+        let lens = PerspectiveProjection {
+            fov: REGION_FOV_DEG.to_radians(),
+            aspect_ratio: 16.0 / 9.0,
+            near: REGION_NEAR_M,
+            far: REGION_FAR_M,
+            ..default()
+        };
+        let corners = Projection::Perspective(lens).get_frustum_corners(-near, -far);
+        let sun = Quat::from_rotation_x(-0.6);
+        let light_from_view = Mat4::from_quat(sun).transpose();
+        let (mut lo, mut hi) = (Vec3A::MAX, Vec3A::MIN);
+        for c in corners {
+            let p = light_from_view.transform_point3a(c);
+            (lo, hi) = (lo.min(p), hi.max(p));
+        }
+        let held = Held::new(lo, hi, (hi.x - lo.x).max(hi.y - lo.y), sun, 2048);
+        assert!(held.covers(lo, hi));
     }
 }

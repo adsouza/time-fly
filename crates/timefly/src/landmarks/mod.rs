@@ -285,6 +285,9 @@ struct Scene {
     moving_parts: HashMap<(usize, usize, Lod), Vec<ColourMeshes>>,
     /// The pictures on the landmarks' walls, by landmark and tier.
     paintings: HashMap<(usize, Lod), paintings::Gallery>,
+    /// Reusable scratch buffers for change-guarded obstacle/room publishing.
+    obstacles_scratch: Vec<timefly_core::flight::obstacles::Obstacle>,
+    rooms_scratch: Vec<timefly_core::flight::obstacles::Obstacle>,
 }
 
 impl Scene {
@@ -651,12 +654,161 @@ fn ensure_full(
     });
 }
 
+fn collect_landmark_obstacles(
+    i: usize,
+    shown: &Shown,
+    elapsed_secs_f64: f64,
+    openings: &Openings,
+    obstacles_out: &mut Vec<timefly_core::flight::obstacles::Obstacle>,
+    rooms_out: &mut Vec<timefly_core::flight::obstacles::Obstacle>,
+) {
+    let p = &shown.placed;
+    obstacles_out.extend(obstacles(p, shown.base_m, &shown.colliders));
+    let rooms: Vec<_> = shown.lamps.iter().map(|l| l.room).collect();
+    rooms_out.extend(obstacles(p, shown.base_m, &rooms));
+    if matches!(p.stage.params, Params::LondonEye(_)) {
+        let pods = london_eye::pod_colliders(london_eye::phase(elapsed_secs_f64));
+        obstacles_out.extend(obstacles(p, shown.base_m, &pods));
+    }
+    for (k, mover) in shown.movers.iter().enumerate() {
+        let open = openings.0.get(&(i, k)).copied().unwrap_or(0.0);
+        let boxes = mover.colliders(open);
+        obstacles_out.extend(obstacles(p, shown.base_m, &boxes));
+    }
+}
+
+struct DrawCaches<'a> {
+    meshes: &'a mut HashMap<(usize, Lod), ColourMeshes>,
+    materials: &'a mut Materials,
+    eye_parts: &'a mut HashMap<Lod, Vec<(london_eye::Motion, ColourMeshes)>>,
+    moving_parts: &'a mut HashMap<(usize, usize, Lod), Vec<ColourMeshes>>,
+    paintings: &'a mut HashMap<(usize, Lod), paintings::Gallery>,
+}
+
+fn spawn_drawn_landmark(
+    commands: &mut Commands,
+    i: usize,
+    shown: &Shown,
+    lod: Lod,
+    scene: Option<&TerrainScene>,
+    caches: &mut DrawCaches<'_>,
+    assets: &mut ModelAssets<'_>,
+) -> Entity {
+    let (meshes, materials, glass, falls, pond, surface, lamplit) = assets;
+    let p = &shown.placed;
+    let parts = caches.meshes.entry((i, lod)).or_insert_with(|| {
+        model_of(p, lod, &shown.seat)
+            .map(|m| cache_model_meshes(i, lod, shown, m, meshes, lamplit, caches.paintings))
+            .unwrap_or_default()
+    });
+    let e = commands
+        .spawn((
+            Transform::default(),
+            Visibility::default(),
+            ScatterAnchor::default(),
+            Name::new(format!("landmark {}", p.entry.id)),
+        ))
+        .id();
+    if lod == Lod::Full
+        && let Some(surface) = landscapes::PaddySurface::at_site(p, &shown.seat, shown.base_m)
+    {
+        commands.entity(e).insert(PaddySurface(surface));
+    }
+    if lod == Lod::Full
+        && let Params::Park(park_params) = &p.stage.params
+        && let Some(v) = scene
+        && let Some(trees) = park_trees_of(v, p, park_params)
+    {
+        commands.entity(e).insert(trees);
+    }
+    if let Some(rocks) = basking_rocks(&p.stage.params, lod) {
+        commands.entity(e).insert(rocks);
+    }
+    spawn_meshes(
+        commands,
+        e,
+        parts,
+        Dress {
+            afloat: afloat(&p.stage.params),
+            lit: (lod != Lod::Far && !shown.lamps.is_empty()).then_some((
+                i,
+                &shown.lamps[..],
+                shown.dusk,
+            )),
+        },
+        caches.materials,
+        (materials, glass, falls, pond, surface, lamplit),
+    );
+    paintings::spawn(commands, e, i, caches.paintings.get(&(i, lod)));
+    if matches!(p.stage.params, Params::LondonEye(_)) {
+        let moving = caches
+            .eye_parts
+            .entry(lod)
+            .or_insert_with(|| eye_parts(lod, meshes));
+        for (motion, parts) in moving.iter() {
+            let piece = commands
+                .spawn((
+                    EyePart(*motion),
+                    Transform::default(),
+                    Visibility::default(),
+                    ChildOf(e),
+                ))
+                .id();
+            spawn_meshes(
+                commands,
+                piece,
+                parts,
+                Dress::default(),
+                caches.materials,
+                (materials, glass, falls, pond, surface, lamplit),
+            );
+        }
+    }
+    for (k, mover) in shown.movers.iter().enumerate() {
+        let parts = caches.moving_parts.entry((i, k, lod)).or_insert_with(|| {
+            mover
+                .parts(lod)
+                .into_iter()
+                .map(|m| {
+                    m.looks()
+                        .into_iter()
+                        .map(|(c, mesh)| (c, meshes.add(mesh)))
+                        .collect()
+                })
+                .collect()
+        });
+        for (part, looks) in parts.iter().enumerate() {
+            let piece = commands
+                .spawn((
+                    MovingPart {
+                        mover: *mover,
+                        part,
+                        key: (i, k),
+                    },
+                    Transform::default(),
+                    Visibility::default(),
+                    ChildOf(e),
+                ))
+                .id();
+            spawn_meshes(
+                commands,
+                piece,
+                looks,
+                Dress::default(),
+                caches.materials,
+                (materials, glass, falls, pond, surface, lamplit),
+            );
+        }
+    }
+    e
+}
+
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn sync(
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
     fly: FlyEye,
-    (mut meshes, mut materials, mut glass, mut falls, mut pond, mut surface, mut lamplit): ModelAssets,
+    mut assets: ModelAssets,
     mut state: Local<Scene>,
     (
         mut obstacles_out,
@@ -687,13 +839,17 @@ fn sync(
             underground.0.0.extend(rooms.cloned());
         }
     }
-    if !obstacles_out.0.is_empty() {
-        obstacles_out.0.clear();
-    }
-    if !rooms_out.0.is_empty() {
-        rooms_out.0.clear();
-    }
-    let Some(fly) = fly else { return };
+    s.obstacles_scratch.clear();
+    s.rooms_scratch.clear();
+    let Some(fly) = fly else {
+        if !obstacles_out.0.is_empty() {
+            obstacles_out.0.clear();
+        }
+        if !rooms_out.0.is_empty() {
+            rooms_out.0.clear();
+        }
+        return;
+    };
     let eye = fly.pos_m.xz();
     let mut bg_full_budget = 1u32;
     let mut fit_budget = 1u32;
@@ -716,8 +872,8 @@ fn sync(
                     i,
                     shown,
                     &mut underground,
-                    &mut meshes,
-                    &mut lamplit,
+                    &mut assets.0,
+                    &mut assets.6,
                     &mut s.meshes,
                     &mut s.paintings,
                 );
@@ -736,140 +892,22 @@ fn sync(
                 commands.entity(e).despawn();
             }
             if let Some(lod) = want {
-                let parts = s.meshes.entry((i, lod)).or_insert_with(|| {
-                    model_of(p, lod, &shown.seat)
-                        .map(|m| {
-                            cache_model_meshes(
-                                i,
-                                lod,
-                                shown,
-                                m,
-                                &mut meshes,
-                                &mut lamplit,
-                                &mut s.paintings,
-                            )
-                        })
-                        .unwrap_or_default()
-                });
-                let e = commands
-                    .spawn((
-                        Transform::default(),
-                        Visibility::default(),
-                        ScatterAnchor::default(),
-                        Name::new(format!("landmark {}", p.entry.id)),
-                    ))
-                    .id();
-                if lod == Lod::Full
-                    && let Some(surface) =
-                        landscapes::PaddySurface::at_site(p, &shown.seat, shown.base_m)
-                {
-                    commands.entity(e).insert(PaddySurface(surface));
-                }
-                if lod == Lod::Full
-                    && let Params::Park(park_params) = &p.stage.params
-                    && let Some(v) = scene.as_deref()
-                    && let Some(trees) = park_trees_of(v, p, park_params)
-                {
-                    commands.entity(e).insert(trees);
-                }
-                if let Some(rocks) = basking_rocks(&p.stage.params, lod) {
-                    commands.entity(e).insert(rocks);
-                }
-                spawn_meshes(
+                let mut caches = DrawCaches {
+                    meshes: &mut s.meshes,
+                    materials: &mut s.materials,
+                    eye_parts: &mut s.eye_parts,
+                    moving_parts: &mut s.moving_parts,
+                    paintings: &mut s.paintings,
+                };
+                let e = spawn_drawn_landmark(
                     &mut commands,
-                    e,
-                    parts,
-                    Dress {
-                        afloat: afloat(&p.stage.params),
-                        // Far off it is drawn solid, with nothing to light.
-                        lit: (lod != Lod::Far && !shown.lamps.is_empty()).then_some((
-                            i,
-                            &shown.lamps[..],
-                            shown.dusk,
-                        )),
-                    },
-                    &mut s.materials,
-                    (
-                        &mut materials,
-                        &mut glass,
-                        &mut falls,
-                        &mut pond,
-                        &mut surface,
-                        &mut lamplit,
-                    ),
+                    i,
+                    shown,
+                    lod,
+                    scene.as_deref(),
+                    &mut caches,
+                    &mut assets,
                 );
-                paintings::spawn(&mut commands, e, i, s.paintings.get(&(i, lod)));
-                if matches!(p.stage.params, Params::LondonEye(_)) {
-                    let moving = s
-                        .eye_parts
-                        .entry(lod)
-                        .or_insert_with(|| eye_parts(lod, &mut meshes));
-                    for (motion, parts) in moving.iter() {
-                        let piece = commands
-                            .spawn((
-                                EyePart(*motion),
-                                Transform::default(),
-                                Visibility::default(),
-                                ChildOf(e),
-                            ))
-                            .id();
-                        spawn_meshes(
-                            &mut commands,
-                            piece,
-                            parts,
-                            Dress::default(),
-                            &mut s.materials,
-                            (
-                                &mut materials,
-                                &mut glass,
-                                &mut falls,
-                                &mut pond,
-                                &mut surface,
-                                &mut lamplit,
-                            ),
-                        );
-                    }
-                }
-                for (k, mover) in shown.movers.iter().enumerate() {
-                    let parts = s.moving_parts.entry((i, k, lod)).or_insert_with(|| {
-                        let models = mover.parts(lod).into_iter();
-                        models
-                            .map(|m| {
-                                let looks = m.looks().into_iter();
-                                looks.map(|(c, mesh)| (c, meshes.add(mesh))).collect()
-                            })
-                            .collect()
-                    });
-                    for (part, looks) in parts.iter().enumerate() {
-                        let piece = commands
-                            .spawn((
-                                MovingPart {
-                                    mover: *mover,
-                                    part,
-                                    key: (i, k),
-                                },
-                                Transform::default(),
-                                Visibility::default(),
-                                ChildOf(e),
-                            ))
-                            .id();
-                        spawn_meshes(
-                            &mut commands,
-                            piece,
-                            looks,
-                            Dress::default(),
-                            &mut s.materials,
-                            (
-                                &mut materials,
-                                &mut glass,
-                                &mut falls,
-                                &mut pond,
-                                &mut surface,
-                                &mut lamplit,
-                            ),
-                        );
-                    }
-                }
                 shown.drawn = Some((lod, e));
             }
         }
@@ -901,21 +939,21 @@ fn sync(
             (&mut openings, &mut lights, &mut beckons, &mut visits),
         );
         if d < COLLIDER_RANGE_M {
-            obstacles_out
-                .0
-                .extend(obstacles(p, shown.base_m, &shown.colliders));
-            let rooms: Vec<_> = shown.lamps.iter().map(|l| l.room).collect();
-            rooms_out.0.extend(obstacles(p, shown.base_m, &rooms));
-            if matches!(p.stage.params, Params::LondonEye(_)) {
-                let pods = london_eye::pod_colliders(london_eye::phase(time.elapsed_secs_f64()));
-                obstacles_out.0.extend(obstacles(p, shown.base_m, &pods));
-            }
-            for (k, mover) in shown.movers.iter().enumerate() {
-                let open = openings.0.get(&(i, k)).copied().unwrap_or(0.0);
-                let boxes = mover.colliders(open);
-                obstacles_out.0.extend(obstacles(p, shown.base_m, &boxes));
-            }
+            collect_landmark_obstacles(
+                i,
+                shown,
+                time.elapsed_secs_f64(),
+                &openings,
+                &mut s.obstacles_scratch,
+                &mut s.rooms_scratch,
+            );
         }
+    }
+    if obstacles_out.0 != s.obstacles_scratch {
+        obstacles_out.0.clone_from(&s.obstacles_scratch);
+    }
+    if rooms_out.0 != s.rooms_scratch {
+        rooms_out.0.clone_from(&s.rooms_scratch);
     }
 }
 

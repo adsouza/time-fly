@@ -18,15 +18,19 @@ pub(super) struct ClassCap {
     pub warn_at: Option<f32>,
 }
 
-/// The cap-plus-first nearest instance sets the exclusion distance. Shrink
-/// immediately but grow only by more than two metres to avoid material churn.
+/// The cap-plus-first nearest instance sets the exclusion distance. Apply symmetric
+/// 2 m hysteresis on both grow and shrink (shrinking immediately when transitioning
+/// from uncapped to capped) to avoid material churn.
 fn class_cap(d: &mut [f32], limit: usize, current: f32, warned: bool) -> ClassCap {
     let desired = if d.len() > limit {
         *d.select_nth_unstable_by(limit, f32::total_cmp).1
     } else {
         NO_CAP_M
     };
-    let distance = if current.is_nan() || desired < current || desired > current + 2.0 {
+    let distance = if current.is_nan()
+        || (current == NO_CAP_M && desired < NO_CAP_M)
+        || (desired - current).abs() > 2.0
+    {
         desired
     } else {
         current
@@ -48,7 +52,7 @@ fn nearest(key: TileKey, camera: DVec2) -> f32 {
 
 impl PlantTiles {
     pub(super) fn plan(
-        &self,
+        &mut self,
         settings: &PlantSettings,
         camera: DVec3,
         lod_scale: f32,
@@ -56,11 +60,16 @@ impl PlantTiles {
         needed_per_class: &[usize; 4],
     ) -> PlantPlan {
         let mut visibility = Vec::new();
-        let mut distances: [Vec<f32>; 4] = Default::default();
-        let mut by_class: [Vec<TileKey>; 4] = Default::default();
+        for v in &mut self.plan_scratch.distances {
+            v.clear();
+        }
+        for v in &mut self.plan_scratch.by_class {
+            v.clear();
+        }
+        let cam_xz = camera.xz();
         for tile in self.tiles.values() {
             let c = tile.key.class as usize;
-            by_class[c].push(tile.key);
+            self.plan_scratch.by_class[c].push(tile.key);
             let show = tile.last_needed == self.frame;
             if show != tile.shown {
                 visibility.push((tile.key, show));
@@ -68,18 +77,19 @@ impl PlantTiles {
             if !show {
                 continue;
             }
-            let near = nearest(tile.key, camera.xz());
+            let near = nearest(tile.key, cam_xz);
             let end = class_end_m(settings.tier, tile.key.class);
             for &(reach, at, _) in tile.reach.iter().take_while(|r| r.0 > near) {
-                let d = at.distance(camera.xz()) as f32;
-                if d < reach.min(end) {
-                    distances[c].push(d);
+                let limit = reach.min(end);
+                let d2 = at.distance_squared(cam_xz);
+                if d2 < f64::from(limit) * f64::from(limit) {
+                    self.plan_scratch.distances[c].push(d2.sqrt() as f32);
                 }
             }
         }
         let caps = std::array::from_fn(|c| {
             class_cap(
-                &mut distances[c],
+                &mut self.plan_scratch.distances[c],
                 settings.caps[c],
                 self.cap_m[c],
                 self.cap_warned[c],
@@ -87,7 +97,7 @@ impl PlantTiles {
         });
         let refresh = self.refresh_plan(camera, lod_scale, &caps);
         let mut evict = Vec::new();
-        for (c, keys) in by_class.iter_mut().enumerate() {
+        for (c, keys) in self.plan_scratch.by_class.iter_mut().enumerate() {
             let keep = CACHE_FACTOR * needed_per_class[c];
             if keys.len() > keep {
                 keys.sort_by(|a, b| {
@@ -285,6 +295,7 @@ mod tests {
                     plants: Arc::from([]),
                     pools: vec![],
                     reach: vec![(100., DVec2::X, 1), (100., DVec2::X * 4., 2)],
+                    y_bounds: [0.0, 0.0],
                     refreshed_at: DVec3::ZERO,
                     refreshed_cap_m: NO_CAP_M,
                     refreshed_lod_scale: 1.,
@@ -311,6 +322,10 @@ mod tests {
         assert_eq!((cap.distance, cap.drawn, cap.warn_at), (4., 1, Some(4.)));
         assert_eq!(class_cap(&mut [1., 6.], 1, cap.distance, true).distance, 4.);
         assert_eq!(class_cap(&mut [1., 7.], 1, cap.distance, true).distance, 7.);
+        // Symmetric 2 m shrink hysteresis, but immediate transition from NO_CAP_M.
+        assert_eq!(class_cap(&mut [1., 2.5], 1, 4., true).distance, 4.);
+        assert_eq!(class_cap(&mut [1., 1.5], 1, 4., true).distance, 1.5);
+        assert_eq!(class_cap(&mut [1., 50.], 1, NO_CAP_M, false).distance, 50.);
         assert!(!tiles.tiles[&tree(0)].shown);
     }
 }

@@ -47,12 +47,15 @@ use crate::terrain::{TerrainRailCuts, TerrainScene, TerrainSceneSystems};
 
 const INDEX: &[u8; 2592] = include_bytes!("../assets/railways/index.bin");
 
+// Distance the fly travels before railways rebuild around it.
+pub(super) const REBUILD_M: f64 = 800.;
+
 // Modern buildings cache whole 4 km tiles within 12 km. Cover the far
-// corner, a site's reach and the 400 m between rebuilds.
+// corner, a site's reach and the distance between rebuilds.
 const BUILDING_RADIUS: f64 = crate::scene::BUILDING_BLOCK_RANGE_M as f64
     + crate::scene::SETTLEMENT_TILE_M * std::f64::consts::SQRT_2
     + crate::scene::SITE_REACH_M
-    + 400.;
+    + REBUILD_M;
 
 fn config() -> BuildConfig {
     BuildConfig {
@@ -356,10 +359,10 @@ fn show_build(
 }
 
 /// Whether the tracks round the fly are collected again: on entering a region, once the fly
-/// has moved 400 m from where they were collected, or when a tile has loaded (or failed)
+/// has moved [`REBUILD_M`] from where they were collected, or when a tile has loaded (or failed)
 /// since.
 fn rebuild_due(first: bool, eye: DVec2, center: DVec2, loaded: usize, was_loaded: usize) -> bool {
-    first || eye.distance(center) > 400. || loaded != was_loaded
+    first || eye.distance(center) > REBUILD_M || loaded != was_loaded
 }
 
 fn track_texture() -> Image {
@@ -558,7 +561,20 @@ mod tests {
         let at = DVec2::new(100., 0.);
         assert!(rebuild_due(true, at, at, 3, 3));
         assert!(!rebuild_due(false, at, DVec2::ZERO, 3, 3));
-        assert!(rebuild_due(false, DVec2::new(401., 0.), DVec2::ZERO, 3, 3));
+        assert!(!rebuild_due(
+            false,
+            DVec2::new(REBUILD_M - 1., 0.),
+            DVec2::ZERO,
+            3,
+            3
+        ));
+        assert!(rebuild_due(
+            false,
+            DVec2::new(REBUILD_M + 1., 0.),
+            DVec2::ZERO,
+            3,
+            3
+        ));
         assert!(rebuild_due(false, at, DVec2::ZERO, 4, 3));
     }
 

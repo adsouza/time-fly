@@ -231,8 +231,32 @@ fn gather_crowds(
     } = &mut *crowds;
     let frustum = cameras.iter().next();
     let eye = view.map_or(Vec3::ZERO, |v| origin.to_render(v.camera_local_m));
+    let earth_radius_m = (timefly_core::globe::EARTH_RADIUS_KM * 1000.0) as f32;
     for tile in tiles.placed().filter(|t| t.shown) {
         let rect = tile.key.rect();
+        if let Some(frustum) = frustum {
+            let half = 0.5 * rect.size_m;
+            let [y_lo, y_hi] = tile.y_bounds;
+            let center_local = DVec3::new(
+                rect.min_m[0] + half,
+                0.5 * f64::from(y_lo + y_hi),
+                rect.min_m[1] + half,
+            );
+            let center = origin.to_render(center_local);
+            let off_xz = center.xz() - eye.xz();
+            let far_xz = off_xz.length() + (half as f32) * std::f32::consts::SQRT_2;
+            let drop_m = far_xz * far_xz / (2.0 * earth_radius_m);
+            let sphere_center = Vec3A::new(center.x, center.y - 0.5 * drop_m, center.z);
+            let half_diag = (half as f32) * std::f32::consts::SQRT_2;
+            let half_y = 0.5 * (y_hi - y_lo) + 0.5 * drop_m;
+            let tile_sphere = Sphere {
+                center: sphere_center,
+                radius: half_diag.hypot(half_y) + 16.0,
+            };
+            if !frustum.intersects_sphere(&tile_sphere, false) {
+                continue;
+            }
+        }
         let corner = origin.to_render(DVec3::new(rect.min_m[0], 0.0, rect.min_m[1]));
         for pool in tile.pools.iter().filter(|p| p.crowd()) {
             let shapes = by_key.get(&pool.key).copied().unwrap_or_default();
@@ -332,6 +356,7 @@ impl Plugin for CrowdDrawPlugin {
 struct CrowdBuffer {
     plants: RawBufferVec<CrowdInstance>,
     ranges: MainEntityHashMap<Range<u32>>,
+    dirty: bool,
 }
 
 impl Default for CrowdBuffer {
@@ -339,6 +364,7 @@ impl Default for CrowdBuffer {
         CrowdBuffer {
             plants: RawBufferVec::new(BufferUsages::VERTEX),
             ranges: Default::default(),
+            dirty: false,
         }
     }
 }
@@ -356,16 +382,33 @@ fn extract_crowds(
     let crowd = materials.iter().filter(|(_, m)| m.extension.crowd);
     ids.0.clear();
     ids.0.extend(crowd.map(|(id, _)| id));
-    buffer.plants.clear();
-    buffer.ranges.clear();
     let Some(crowds) = crowds.as_deref() else {
+        if !buffer.plants.is_empty() || !buffer.ranges.is_empty() {
+            buffer.plants.clear();
+            buffer.ranges.clear();
+            buffer.dirty = true;
+        }
         return;
     };
+    let same_plants = buffer.plants.values() == crowds.drawn.plants.as_slice();
+    let same_ranges = buffer.ranges.len() == crowds.drawn.ranges.len()
+        && crowds
+            .drawn
+            .ranges
+            .iter()
+            .all(|(e, r)| buffer.ranges.get(&MainEntity::from(*e)) == Some(r));
+    if same_plants && same_ranges {
+        buffer.dirty = false;
+        return;
+    }
+    buffer.plants.clear();
+    buffer.ranges.clear();
     buffer.plants.extend(crowds.drawn.plants.iter().copied());
     let ranges = crowds.drawn.ranges.iter().cloned();
     buffer
         .ranges
         .extend(ranges.map(|(entity, range)| (MainEntity::from(entity), range)));
+    buffer.dirty = true;
 }
 
 fn upload_crowds(
@@ -373,7 +416,10 @@ fn upload_crowds(
     device: Res<RenderDevice>,
     queue: Res<RenderQueue>,
 ) {
-    buffer.plants.write_buffer(&device, &queue);
+    if buffer.dirty || (buffer.plants.buffer().is_none() && !buffer.plants.is_empty()) {
+        buffer.plants.write_buffer(&device, &queue);
+        buffer.dirty = false;
+    }
 }
 
 /// Gives the crowds' materials their own draw commands. Bevy prepares a material anew, with its

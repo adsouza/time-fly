@@ -33,7 +33,7 @@ use bevy::render::{
 
 use super::{CLEAR_BELOW, CLOUD_SHADER, CloudDensity, CloudMaterial, CloudParams, CloudScene};
 
-const CLOUD_COLOR_FORMAT: TextureFormat = TextureFormat::Rgba16Float;
+const CLOUD_COLOR_FORMAT: TextureFormat = TextureFormat::Rgba8Unorm;
 
 pub(super) fn add_render_systems(app: &mut App) {
     app.sub_app_mut(RenderApp)
@@ -182,6 +182,8 @@ fn pipeline(
 struct CloudDraw {
     active: Option<Composite>,
     uniform: UniformBuffer<CloudParams>,
+    color_bind: Option<((BufferId, BufferId), BindGroup)>,
+    composite_bind: Option<((BufferId, BufferId, TextureViewId), BindGroup)>,
 }
 
 struct Composite {
@@ -266,24 +268,47 @@ fn shade_cloud(
             view_formats: &[],
         },
     );
+    let cloud = &mut *cloud;
     cloud.uniform.set(input.params);
     cloud.uniform.write_buffer(&device, &queue);
     let uniform_binding = cloud.uniform.binding().expect("cloud uniform was written");
-    let color_bind = device.create_bind_group(
-        "cloud color",
-        &cache.get_bind_group_layout(&pipelines.color_layout),
-        &BindGroupEntries::sequential((view_binding.clone(), uniform_binding.clone())),
-    );
-    let composite_bind = device.create_bind_group(
-        "cloud composite",
-        &cache.get_bind_group_layout(&pipelines.composite_layout),
-        &BindGroupEntries::sequential((
-            view_binding,
-            uniform_binding,
-            &texture.default_view,
-            &pipelines.sampler,
-        )),
-    );
+    let (Some(view_id), Some(uniform_id)) = (
+        view_uniforms.uniforms.buffer().map(Buffer::id),
+        cloud.uniform.buffer().map(Buffer::id),
+    ) else {
+        return;
+    };
+    let color_key = (view_id, uniform_id);
+    let color_bind = match cloud.color_bind.as_ref() {
+        Some((k, bg)) if *k == color_key => bg.clone(),
+        _ => {
+            let bg = device.create_bind_group(
+                "cloud color",
+                &cache.get_bind_group_layout(&pipelines.color_layout),
+                &BindGroupEntries::sequential((view_binding.clone(), uniform_binding.clone())),
+            );
+            cloud.color_bind = Some((color_key, bg.clone()));
+            bg
+        }
+    };
+    let composite_key = (view_id, uniform_id, texture.default_view.id());
+    let composite_bind = match cloud.composite_bind.as_ref() {
+        Some((k, bg)) if *k == composite_key => bg.clone(),
+        _ => {
+            let bg = device.create_bind_group(
+                "cloud composite",
+                &cache.get_bind_group_layout(&pipelines.composite_layout),
+                &BindGroupEntries::sequential((
+                    view_binding,
+                    uniform_binding,
+                    &texture.default_view,
+                    &pipelines.sampler,
+                )),
+            );
+            cloud.composite_bind = Some((composite_key, bg.clone()));
+            bg
+        }
+    };
     let diagnostics = ctx.diagnostic_recorder();
     let diagnostics = diagnostics.as_deref();
     let attachments = [Some(RenderPassColorAttachment {

@@ -255,38 +255,32 @@ fn fragment_normal(in: PlantVertexOutput, normal: vec3<f32>) -> vec3<f32> {
     return mesh_normal_local_to_world(normal, in.instance_index);
 }
 }
-@if(PLANT_CROWD) {
-fn vertex_transform(in: Vertex) -> mat4x4<f32> {
-    let c = cos(in.yaw) * in.place.w;
-    let s = sin(in.yaw) * in.place.w;
+@if(PLANT_CROWD)
+fn vertex_transform_cs(in: Vertex, c: f32, s: f32) -> mat4x4<f32> {
+    let cs = c * in.place.w;
+    let ss = s * in.place.w;
     return mat4x4<f32>(
-        vec4<f32>(c, 0.0, -s, 0.0),
+        vec4<f32>(cs, 0.0, -ss, 0.0),
         vec4<f32>(0.0, in.place.w, 0.0, 0.0),
-        vec4<f32>(s, 0.0, c, 0.0),
+        vec4<f32>(ss, 0.0, cs, 0.0),
         vec4<f32>(in.place.xyz, 1.0),
     );
 }
 
-fn vertex_tag(in: Vertex) -> u32 {
-    return in.tag;
-}
-
-fn vertex_normal(in: Vertex) -> vec3<f32> {
-    let c = cos(in.yaw);
-    let s = sin(in.yaw);
-    let n = in.normal;
+@if(PLANT_CROWD)
+fn vertex_normal_cs(n: vec3<f32>, c: f32, s: f32) -> vec3<f32> {
     return vec3<f32>(c * n.x + s * n.z, n.y, c * n.z - s * n.x);
 }
 
+@if(PLANT_CROWD)
 fn fragment_tag(in: PlantVertexOutput) -> u32 {
     return in.tag;
 }
 
 // Without the plant's turn: only the bark's frame where its derivatives vanish asks for it.
-@if(!PREPASS_PIPELINE)
+@if(PLANT_CROWD && !PREPASS_PIPELINE)
 fn fragment_normal(in: PlantVertexOutput, normal: vec3<f32>) -> vec3<f32> {
     return normal;
-}
 }
 
 // A camera with a depth prepass uses the coverage already stored in depth.
@@ -374,7 +368,17 @@ fn clip_from_eye(
 
 @vertex
 fn vertex(in: Vertex) -> PlantVertexOutput {
+    @if(PLANT_CROWD)
+    let yaw_c = cos(in.yaw);
+    @if(PLANT_CROWD)
+    let yaw_s = sin(in.yaw);
+    @if(PLANT_CROWD)
+    let world_from_local = vertex_transform_cs(in, yaw_c, yaw_s);
+    @if(!PLANT_CROWD)
     let world_from_local = vertex_transform(in);
+    @if(PLANT_CROWD)
+    let tag = in.tag;
+    @if(!PLANT_CROWD)
     let tag = vertex_tag(in);
     let seed = tag & 0xFFFFFFu;
     let bend = sway_offset(globals.time, seed, in.color.g, look.sway.x);
@@ -384,9 +388,15 @@ fn vertex(in: Vertex) -> PlantVertexOutput {
     var out: PlantVertexOutput;
     out.position = clip_from_eye(from_eye, view.view_from_world, view.clip_from_view);
     out.world_position = vec4<f32>(world, 1.0);
+    @if(PLANT_CROWD)
+    out.world_normal = vertex_normal_cs(in.normal, yaw_c, yaw_s);
+    @if(!PLANT_CROWD)
     out.world_normal = vertex_normal(in);
     out.uv = in.uv;
     out.height = in.position.y;
+    @if(PLANT_CROWD)
+    let plant_height = in.place.w;
+    @if(!PLANT_CROWD)
     let plant_height = length(world_from_local[1].xyz);
     out.local = vec4<f32>(in.position * plant_height, plant_height);
     @if(!PLANT_CROWD)
@@ -470,7 +480,10 @@ fn plant_samples(
         return select(0u, 0xFFFFFFFFu, dither < thin_fade);
     }
     let distance = length(p - eye);
-    let shape = select(1.0, card_coverage(uv, seed), card > 0.5);
+    var shape = 1.0;
+    if card > 0.5 {
+        shape = card_coverage(uv, seed);
+    }
     let near = smoothstep(fade.x, fade.y, distance);
     let line = view_capsule_fade(p, eye, capsule.xyz, fade.zw, capsule.w);
     let coverage = shape * near * line * thin_fade;
@@ -659,15 +672,30 @@ fn fragment(in: PlantVertexOutput, @builtin(front_facing) is_front: bool) -> Pla
     let shade = select(1.0, base_shade(in.height), grounded);
     // A larch's needles keep their own colour, near and far (the paint lightens its forest).
     let larch = in.part == PART_LEAF && in.round < 0.5;
-    let base = select(part_colour(in.part, biome, era), LARCH_LINEAR, larch);
     // Far away the plant takes the terrain's painted canopy look: the flat canopy colour, lit
     // as level ground (ruling R9-1), so thinning forest melts into the paint.
     let far = smoothstep(look.far.x, look.far.y, in.distance) * look.far.z;
-    let near_albedo = max(turn_hue(base, hue), vec3<f32>(0.0)) * value * shade;
-    let far_albedo = select(part_colour(PART_LEAF, biome, era), LARCH_LINEAR, larch);
-    var albedo = mix(near_albedo, far_albedo, far);
+    var albedo = vec3<f32>(0.0);
     if in.part == PART_CROP {
         albedo = vec3<f32>(in.uv, in.round) * base_shade(in.height);
+    } else {
+        var near_albedo = vec3<f32>(0.0);
+        if far < 1.0 {
+            var base = LARCH_LINEAR;
+            if !larch {
+                base = part_colour(in.part, biome, era);
+            }
+            near_albedo = max(turn_hue(base, hue), vec3<f32>(0.0)) * value * shade;
+        }
+        if far > 0.0 {
+            var far_albedo = LARCH_LINEAR;
+            if !larch {
+                far_albedo = part_colour(PART_LEAF, biome, era);
+            }
+            albedo = mix(near_albedo, far_albedo, far);
+        } else {
+            albedo = near_albedo;
+        }
     }
     // The generated bark and leaf detail near the camera.
     var world_normal = normalize(in.world_normal);

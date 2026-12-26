@@ -465,12 +465,8 @@ impl GpuTimer {
         self.begin_scoped(encoder, GpuBenchmarkScope::Unmeasured)
     }
 
-    fn begin_scoped(
-        &mut self,
-        encoder: &mut wgpu::CommandEncoder,
-        scope: GpuBenchmarkScope,
-    ) -> bool {
-        // A frame that began and was never submitted gives its slot back.
+    /// Resolves any completed slots without starting a new timestamped frame.
+    fn resolve_done(&mut self, encoder: &mut wgpu::CommandEncoder) -> bool {
         if let Some(slot) = self.current.take() {
             self.ring.cancel(slot);
         }
@@ -490,8 +486,17 @@ impl GpuTimer {
                 TIMESTAMP_BYTES * u64::from(count),
             );
         }
+        !done.is_empty()
+    }
+
+    fn begin_scoped(
+        &mut self,
+        encoder: &mut wgpu::CommandEncoder,
+        scope: GpuBenchmarkScope,
+    ) -> bool {
+        let resolved = self.resolve_done(encoder);
         let Some(slot) = self.ring.acquire() else {
-            return !done.is_empty();
+            return resolved;
         };
         self.current = Some(slot);
         self.frame_of[slot] = self.frames;
@@ -796,6 +801,10 @@ fn init_gpu_timer(mut commands: Commands, device: Res<RenderDevice>, queue: Res<
     ));
 }
 
+/// During normal gameplay (not benchmarking), time 1 in every `NORMAL_SAMPLE_STRIDE` frames so
+/// the end-pass `LoadOp::Load` attachments do not reload the full colour buffer every frame.
+const NORMAL_SAMPLE_STRIDE: u64 = 8;
+
 /// First in the graph: hands finished readings to the main world, then writes the frame's
 /// begin timestamp.
 fn gpu_time_begin(
@@ -804,6 +813,7 @@ fn gpu_time_begin(
     shared: Res<GpuTimeShared>,
     scope: Res<GpuBenchmarkScope>,
     mut pending: ResMut<PendingCommandBuffers>,
+    mut frame_counter: Local<u64>,
 ) {
     let Some(mut timer) = timer else { return };
     // Natively map callbacks run when the device is polled (a submit also polls); on the web
@@ -811,10 +821,18 @@ fn gpu_time_begin(
     #[cfg(not(target_arch = "wasm32"))]
     let _ = device.poll(wgpu::PollType::Poll);
     shared.push(timer.harvest_frames());
+    let sample = *scope != GpuBenchmarkScope::Unmeasured
+        || (*frame_counter).is_multiple_of(NORMAL_SAMPLE_STRIDE);
+    *frame_counter = frame_counter.wrapping_add(1);
     let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
         label: Some("gpu time begin"),
     });
-    if timer.begin_scoped(&mut encoder, *scope) {
+    let recorded = if sample {
+        timer.begin_scoped(&mut encoder, *scope)
+    } else {
+        timer.resolve_done(&mut encoder)
+    };
+    if recorded {
         pending.push_encoder(encoder, "gpu_time_begin");
     }
 }

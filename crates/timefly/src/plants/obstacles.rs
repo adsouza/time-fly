@@ -34,6 +34,7 @@ struct ObstacleBuild {
     fingerprint: u64,
     fixed: Vec<Obstacle>,
     had_moving: bool,
+    landmarks_rev: u64,
 }
 
 /// The tops of the trees within [`OBSTACLE_REACH_M`] of `fly` (along the ground) among the
@@ -141,21 +142,27 @@ pub fn near_obstacles<'a, 'b>(
     found.into_iter().map(|(_, o)| o).collect()
 }
 
-/// What the tiles near `at` are: each shown tile within reach's key and placement order, the
-/// grid, the rapids' rocks and the boxes (by pointer).
-fn fingerprint<'a>(
-    tiles: impl Iterator<Item = &'a PlacedTile>,
+struct FingerprintInputs {
     grid: Option<*const ()>,
     rocks: Option<*const ()>,
     boxes: [Option<*const ()>; 2],
+    landmarks_rev: (u64, usize),
+}
+
+/// What the tiles near `at` are: each shown tile within reach's key and placement order, the
+/// grid, the rapids' rocks, the boxes (by pointer), and the landmarks' change revision.
+fn fingerprint<'a>(
+    tiles: impl Iterator<Item = &'a PlacedTile>,
+    inputs: FingerprintInputs,
     roads: &Query<(Entity, &SurveyObstacles)>,
     parks: &Query<(Entity, &ParkTrees)>,
     at: DVec2,
 ) -> u64 {
     let mut h = std::collections::hash_map::DefaultHasher::new();
-    grid.hash(&mut h);
-    rocks.hash(&mut h);
-    boxes.hash(&mut h);
+    inputs.grid.hash(&mut h);
+    inputs.rocks.hash(&mut h);
+    inputs.boxes.hash(&mut h);
+    inputs.landmarks_rev.hash(&mut h);
     for (entity, chunk) in roads {
         if chunk.near(at) {
             entity.hash(&mut h);
@@ -225,14 +232,24 @@ fn update_near_obstacles(
     }
     let rock_set: &[ScatterInstance] = rocks.as_deref().map_or(&[], |r| &r.rocks);
     let voxel_set: &[Obstacle] = voxel.as_deref().map_or(&[], |v| &v.0);
+    let built = landmarks.as_deref().map_or(&[][..], |l| &l.0[..]);
+    if landmarks
+        .as_ref()
+        .is_some_and(bevy::ecs::change_detection::DetectChanges::is_changed)
+    {
+        build.landmarks_rev = build.landmarks_rev.wrapping_add(1);
+    }
     let print = fingerprint(
         tiles.placed(),
-        tiles.grid().map(|g| Arc::as_ptr(g).cast::<()>()),
-        rocks.as_deref().map(|r| Arc::as_ptr(&r.rocks).cast::<()>()),
-        [
-            boxes.as_deref().map(|b| Arc::as_ptr(&b.0).cast::<()>()),
-            voxel.as_deref().map(|v| Arc::as_ptr(&v.0).cast::<()>()),
-        ],
+        FingerprintInputs {
+            grid: tiles.grid().map(|g| Arc::as_ptr(g).cast::<()>()),
+            rocks: rocks.as_deref().map(|r| Arc::as_ptr(&r.rocks).cast::<()>()),
+            boxes: [
+                boxes.as_deref().map(|b| Arc::as_ptr(&b.0).cast::<()>()),
+                voxel.as_deref().map(|v| Arc::as_ptr(&v.0).cast::<()>()),
+            ],
+            landmarks_rev: (build.landmarks_rev, built.len()),
+        },
         &roads,
         &parks,
         p.xz(),
@@ -240,14 +257,12 @@ fn update_near_obstacles(
     let moving_set: &[Obstacle] = moving.as_deref().map_or(&[], |m| &m.0);
     let mut combined;
     let air = aviation.as_deref().map_or(&[][..], |a| &a.0[..]);
-    let built = landmarks.as_deref().map_or(&[][..], |l| &l.0[..]);
-    let moving_set = if mobile.0.is_empty() && air.is_empty() && built.is_empty() {
+    let moving_set = if mobile.0.is_empty() && air.is_empty() {
         moving_set
     } else {
         combined = moving_set.to_vec();
         combined.extend_from_slice(&mobile.0);
         combined.extend_from_slice(air);
-        combined.extend_from_slice(built);
         &combined[..]
     };
     let moved = build
@@ -256,12 +271,13 @@ fn update_near_obstacles(
     if moved || print != build.fingerprint {
         let park = near_park_trees(parks.iter().map(|(_, trees)| trees), p);
         let trunks: Vec<Obstacle> = park.iter().filter_map(plant_obstacle).collect();
-        // The settlement chunks and the rock, read in place (no copy of either list).
+        // The settlement chunks, rock, and landmarks, read in place (no copy of either list).
         let box_set = boxes
             .as_deref()
             .into_iter()
             .flat_map(|b| b.iter())
             .chain(voxel_set)
+            .chain(built)
             .chain(&trunks)
             .chain(
                 roads
@@ -343,6 +359,7 @@ mod tests {
             entity: Entity::PLACEHOLDER,
             pools: Vec::new(),
             reach: Vec::new(),
+            y_bounds: [0.0, 0.0],
             refreshed_at: DVec3::ZERO,
             refreshed_cap_m: f32::INFINITY,
             refreshed_lod_scale: 1.0,

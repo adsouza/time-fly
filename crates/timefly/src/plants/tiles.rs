@@ -656,6 +656,8 @@ pub struct PlacedTile {
     /// Every plant's reach ([`drawn_reach_m`]), region-local `(x, z)` and seed, farthest reach
     /// first: the plants that can show from a distance are a prefix.
     pub reach: Vec<(f32, DVec2, u32)>,
+    /// `[min_y, max_top_y]` of all plants in this tile (m), for tile-level frustum culling.
+    pub(super) y_bounds: [f32; 2],
     /// Where the camera was (region-local, m) and the class's cap distance when the pools' sets
     /// were last refreshed.
     pub refreshed_at: DVec3,
@@ -913,6 +915,13 @@ impl PlacedPool {
     }
 }
 
+/// Reusable scratch buffers for [`PlantTiles::plan`].
+#[derive(Default)]
+struct PlanScratch {
+    distances: [Vec<f32>; 4],
+    by_class: [Vec<TileKey>; 4],
+}
+
 /// The streamed plant tiles (module docs).
 #[derive(Resource)]
 pub struct PlantTiles {
@@ -948,6 +957,7 @@ pub struct PlantTiles {
     tile_ms: Option<[Vec<f32>; 4]>,
     /// The time-boxed placers' steps so far (ms).
     stepped_ms: HashMap<TileKey, f64>,
+    plan_scratch: PlanScratch,
     /// Test hook (ruling M-3): the time-boxed placement's work (each step and install) runs
     /// this many times as long, as on a slower runner ([`slowed`]). 1 outside tests.
     #[cfg(test)]
@@ -987,6 +997,7 @@ impl Default for PlantTiles {
             stream_ms: 0.0,
             tile_ms: Default::default(),
             stepped_ms: HashMap::new(),
+            plan_scratch: PlanScratch::default(),
             #[cfg(test)]
             slowdown: 1,
             #[cfg(test)]
@@ -1077,12 +1088,14 @@ impl PlantTiles {
     /// Test hook: `plants` placed as the tile `key`, without pools.
     #[cfg(test)]
     pub(super) fn put(&mut self, key: TileKey, entity: Entity, plants: &[Plant], shown: bool) {
+        let y_bounds = plant_y_bounds(plants);
         let tile = PlacedTile {
             key,
             plants: Arc::from(plants),
             entity,
             pools: Vec::new(),
             reach: Vec::new(),
+            y_bounds,
             refreshed_at: DVec3::ZERO,
             refreshed_cap_m: NO_CAP_M,
             refreshed_lod_scale: 1.0,
@@ -1103,6 +1116,17 @@ impl PlantTiles {
     /// The placed tiles, in no order.
     pub fn placed(&self) -> impl Iterator<Item = &PlacedTile> {
         self.tiles.values()
+    }
+
+    /// The placed tile of `class` containing region-local `(x, z)`, in O(1).
+    pub(crate) fn tile_at(&self, class: SizeClass, pos: DVec2) -> Option<&PlacedTile> {
+        let size = class_tile_m(class);
+        let key = TileKey {
+            class,
+            ix: (pos.x / size).floor() as i64,
+            iz: (pos.y / size).floor() as i64,
+        };
+        self.tiles.get(&key)
     }
 
     /// Tiles being placed.
@@ -1648,8 +1672,61 @@ fn slowed<T>(slowdown: u32, work: impl FnOnce() -> T) -> T {
     out
 }
 
+/// `[min_y, max_top_y]` across `plants` (or `[0.0, 0.0]` when empty).
+pub(super) fn plant_y_bounds(plants: &[Plant]) -> [f32; 2] {
+    if plants.is_empty() {
+        return [0.0, 0.0];
+    }
+    let mut lo = f32::INFINITY;
+    let mut hi = f32::NEG_INFINITY;
+    for p in plants {
+        let y = p.local_m.y as f32;
+        lo = lo.min(y);
+        hi = hi.max(y + p.height_m);
+    }
+    [lo, hi]
+}
+
 mod plan;
 mod pools;
 
 #[cfg(test)]
 pub(super) mod tests;
+
+#[cfg(test)]
+#[test]
+fn tile_at_matches_positive_and_negative_coordinates() {
+    let mut tiles = PlantTiles::default();
+    let s = class_tile_m(SizeClass::Tree);
+    for (ix, iz) in [(0, 0), (-1, 0), (2, -3)] {
+        let key = TileKey {
+            class: SizeClass::Tree,
+            ix,
+            iz,
+        };
+        tiles.put(key, Entity::PLACEHOLDER, &[], true);
+    }
+    assert_eq!(
+        tiles
+            .tile_at(SizeClass::Tree, DVec2::new(0.1, 0.1))
+            .map(|t| t.key.ix),
+        Some(0)
+    );
+    assert_eq!(
+        tiles
+            .tile_at(SizeClass::Tree, DVec2::new(-0.1, 0.1))
+            .map(|t| t.key.ix),
+        Some(-1)
+    );
+    assert_eq!(
+        tiles
+            .tile_at(SizeClass::Tree, DVec2::new(2.5 * s, -2.5 * s))
+            .map(|t| (t.key.ix, t.key.iz)),
+        Some((2, -3))
+    );
+    assert!(
+        tiles
+            .tile_at(SizeClass::Tree, DVec2::new(-5.0 * s, 0.0))
+            .is_none()
+    );
+}
