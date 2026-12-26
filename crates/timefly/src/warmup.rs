@@ -96,7 +96,9 @@ use crate::scene::ScatterRange;
 use crate::scene::region_look;
 use crate::settlement::LoneBuildingCrowd;
 use crate::settlement::kits::shipped_kits;
-use crate::settlement::material::{SettlementMaterial, settlement_crowd_material};
+use crate::settlement::material::{
+    SettlementMaterial, settlement_crowd_material, settlement_material,
+};
 use crate::settlement::meshes::block_mesh;
 use crate::settlement::textures::kit_texture_arrays;
 use crate::sky::{SkyMaterial, distance_fog, sky_params};
@@ -104,7 +106,9 @@ use crate::terrain::ground_tiles::{GroundWarmUp, SavedImages};
 use crate::terrain::material::{
     GroundPaint, TerrainMaterial, TerrainParams, palette_image, patch_instances, terrain_material,
 };
-use crate::terrain::view::{REGION_SKY, region_camera_parts, region_sun, region_sun_parts};
+use crate::terrain::view::{
+    REGION_SKY, region_camera_parts, region_shadows_enabled, region_sun, region_sun_parts,
+};
 use crate::terrain::{
     TerrainOptions, grid_mesh, ground_paint, look_for, patch_buffer, upload_fields,
 };
@@ -301,6 +305,7 @@ struct WarmupAssets<'w> {
     scatter: ResMut<'w, Assets<ScatterMaterial>>,
     plant: ResMut<'w, Assets<PlantMaterial>>,
     settlement: ResMut<'w, Assets<SettlementMaterial>>,
+    standard: ResMut<'w, Assets<StandardMaterial>>,
 }
 
 /// Gathers the globe's status and the render probe, decides with [`warmup_action`], and
@@ -338,7 +343,8 @@ fn region_warmup(
             let Some(mut warmup) = warmup else { return };
             let entered = std::mem::discriminant(&next) != std::mem::discriminant(&warmup.phase);
             if entered {
-                let shadows = matches!(next, WarmupPhase::Shadows { .. });
+                let shadows =
+                    matches!(next, WarmupPhase::Shadows { .. }) && region_shadows_enabled();
                 if let Ok(mut sun) = suns.get_mut(warmup.sun) {
                     sun.shadow_maps_enabled = shadows;
                 }
@@ -559,6 +565,7 @@ fn spawn_secondary_warmup(
         scatter: scatter_m,
         plant: plant_m,
         settlement: settlement_m,
+        standard: standard_m,
         ..
     } = assets;
     let SecondaryWarmup {
@@ -624,9 +631,10 @@ fn spawn_secondary_warmup(
     };
     let scatter_water = crate::scatter::ScatterWater::of(&buffer, &inner_water, &apron_water);
     let [boulder_mesh, ..] = boulder_meshes();
+    let boulder_mesh = stand_in(boulder_mesh);
     let boulder = (
         Name::new("Warm-up boulder"),
-        Mesh3d(stand_in(boulder_mesh)),
+        Mesh3d(boulder_mesh.clone()),
         MeshMaterial3d(scatter_m.add(scatter_material(
             &palette,
             boulder_look(&grid),
@@ -693,12 +701,14 @@ fn spawn_secondary_warmup(
     let (kit_colour_img, kit_normal_img) = kit_texture_arrays();
     let kit_colour = images.add(kit_colour_img);
     let kit_normal = images.add(kit_normal_img);
+    let settlement_mesh = stand_in(block_mesh());
+    let family = &shipped_kits().families[0];
     let block_crowd = commands
         .spawn((
             Name::new("Warm-up building crowd"),
-            Mesh3d(stand_in(block_mesh())),
+            Mesh3d(settlement_mesh.clone()),
             MeshMaterial3d(settlement_m.add(settlement_crowd_material(
-                &shipped_kits().families[0],
+                family,
                 &kit_colour,
                 &kit_normal,
             ))),
@@ -710,6 +720,27 @@ fn spawn_secondary_warmup(
             layer.clone(),
         ))
         .id();
+    let full_building = commands
+        .spawn((
+            Name::new("Warm-up full building"),
+            Mesh3d(settlement_mesh),
+            MeshMaterial3d(settlement_m.add(settlement_material(family, &kit_colour, &kit_normal))),
+            MeshTag::new(0),
+            PLANT_WARMUP_RANGE.visibility_range(),
+            Transform::IDENTITY,
+            NoFrustumCulling,
+            layer.clone(),
+        ))
+        .id();
+    let uv_mesh = stand_in(Mesh::from(Cuboid::from_length(1.0)));
+    let standard = spawn_standard_warmup(
+        commands,
+        images,
+        standard_m,
+        &boulder_mesh,
+        &uv_mesh,
+        &layer,
+    );
     let mut entities = vec![
         commands
             .spawn(fly("Warm-up dragonfly body", fly_m.add(body_material())))
@@ -721,12 +752,94 @@ fn spawn_secondary_warmup(
         commands.spawn(field_boulder).id(),
         commands.spawn(collar).id(),
         block_crowd,
+        full_building,
     ];
+    entities.extend(standard);
     entities.extend(under.map(|p| commands.spawn(p).id()));
     entities.extend(submerged.map(|part| commands.spawn(part).id()));
     entities.extend(plants.map(|p| commands.spawn(p).id()));
     entities.extend(crowds);
     entities
+}
+
+/// Stand-ins for Bevy's `StandardMaterial` pipelines used in regions (landmarks, ground roads,
+/// surveyed roofs/concrete, and translucent/double-sided props), so WebGL2 links them during the
+/// post-interactive warm-up phase instead of mid-flight.
+fn spawn_standard_warmup(
+    commands: &mut Commands,
+    images: &mut Assets<Image>,
+    standard_m: &mut Assets<StandardMaterial>,
+    pos_normal_mesh: &Handle<Mesh>,
+    uv_mesh: &Handle<Mesh>,
+    layer: &RenderLayers,
+) -> [Entity; 4] {
+    let pixel = images.add(Image::new_fill(
+        bevy::render::render_resource::Extent3d::default(),
+        bevy::render::render_resource::TextureDimension::D2,
+        &[255, 255, 255, 255],
+        TextureFormat::Rgba8UnormSrgb,
+        RenderAssetUsages::RENDER_WORLD,
+    ));
+    let matte = standard_m.add(crate::landmarks::material([180, 175, 165]));
+    let road = standard_m.add(StandardMaterial {
+        depth_bias: 200.0,
+        ..crate::landmarks::material([120, 120, 120])
+    });
+    let textured = standard_m.add(StandardMaterial {
+        base_color_texture: Some(pixel.clone()),
+        emissive_texture: Some(pixel),
+        ..crate::landmarks::material([255, 255, 255])
+    });
+    let blended = standard_m.add(StandardMaterial {
+        alpha_mode: AlphaMode::Blend,
+        double_sided: true,
+        cull_mode: None,
+        ..crate::landmarks::material([220, 220, 220])
+    });
+    [
+        commands
+            .spawn((
+                Name::new("Warm-up standard matte"),
+                Mesh3d(pos_normal_mesh.clone()),
+                MeshMaterial3d(matte),
+                Transform::IDENTITY,
+                NoFrustumCulling,
+                layer.clone(),
+            ))
+            .id(),
+        commands
+            .spawn((
+                Name::new("Warm-up standard road"),
+                Mesh3d(pos_normal_mesh.clone()),
+                MeshMaterial3d(road),
+                Transform::IDENTITY,
+                NoFrustumCulling,
+                NotShadowCaster,
+                layer.clone(),
+            ))
+            .id(),
+        commands
+            .spawn((
+                Name::new("Warm-up standard textured"),
+                Mesh3d(uv_mesh.clone()),
+                MeshMaterial3d(textured),
+                Transform::IDENTITY,
+                NoFrustumCulling,
+                layer.clone(),
+            ))
+            .id(),
+        commands
+            .spawn((
+                Name::new("Warm-up standard blended"),
+                Mesh3d(uv_mesh.clone()),
+                MeshMaterial3d(blended),
+                Transform::IDENTITY,
+                NoFrustumCulling,
+                NotShadowCaster,
+                layer.clone(),
+            ))
+            .id(),
+    ]
 }
 
 #[cfg(test)]
@@ -828,12 +941,13 @@ mod tests {
             .init_asset::<ScatterMaterial>()
             .init_asset::<PlantMaterial>()
             .init_asset::<SettlementMaterial>()
+            .init_asset::<StandardMaterial>()
             .insert_resource(GlobeRenderStatus::LoadingData)
             .add_plugins(RegionWarmupPlugin);
         app
     }
 
-    fn asset_counts(app: &App) -> [usize; 12] {
+    fn asset_counts(app: &App) -> [usize; 14] {
         let w = app.world();
         [
             w.resource::<Assets<Image>>().len(),
@@ -848,6 +962,8 @@ mod tests {
             w.resource::<Assets<DragonflyMaterial>>().len(),
             w.resource::<Assets<ScatterMaterial>>().len(),
             w.resource::<Assets<PlantMaterial>>().len(),
+            w.resource::<Assets<SettlementMaterial>>().len(),
+            w.resource::<Assets<StandardMaterial>>().len(),
         ]
     }
 
@@ -892,9 +1008,9 @@ mod tests {
             (counts.collect::<Vec<_>>(), ground)
         };
         let (drawn, ground) = triangles(None);
-        assert!(drawn.len() == 10 && !drawn.contains(&0), "{drawn:?}");
+        assert!(drawn.len() == 11 && !drawn.contains(&0), "{drawn:?}");
         assert!(ground, "the ground's tiles are drawn too");
-        assert_eq!(triangles(Some(chrome)), (vec![0; 10], false));
+        assert_eq!(triangles(Some(chrome)), (vec![0; 11], false));
     }
 
     /// Review Focus 5's rule for the warm-up: it leaves no entity and no asset behind.
@@ -903,7 +1019,7 @@ mod tests {
         let mut app = warmup_app();
         app.update();
         assert!(app.world().get_resource::<RegionWarmup>().is_none());
-        assert_eq!(asset_counts(&app), [0; 12]);
+        assert_eq!(asset_counts(&app), [0; 14]);
 
         *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
         app.update();
@@ -916,7 +1032,10 @@ mod tests {
         // Its camera has no clusters (ruling R28), without the app-wide observer.
         crate::clusters::assert_no_clusters(app.world_mut());
         // Behind the loading screen only core terrain/sea/sky/cloud assets are created.
-        assert_eq!(asset_counts(&app), [14, 2, 3, 1, 2, 1, 1, 0, 0, 0, 0, 0]);
+        assert_eq!(
+            asset_counts(&app),
+            [14, 2, 3, 1, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0]
+        );
         {
             let world = app.world_mut();
             // Everything on its own layer, none of it the region's camera or sun.
@@ -961,8 +1080,11 @@ mod tests {
         // and secondary stand-ins spawn now that the globe is interactive.
         app.update();
         let entities = app.world().resource::<RegionWarmup>().entities.clone();
-        assert_eq!(entities.len(), 23);
-        assert_eq!(asset_counts(&app), [16, 10, 3, 1, 2, 1, 1, 2, 3, 2, 3, 4]);
+        assert_eq!(entities.len(), 28);
+        assert_eq!(
+            asset_counts(&app),
+            [17, 11, 3, 1, 2, 1, 1, 2, 3, 2, 3, 4, 2, 4]
+        );
         assert_eq!(
             parts(&app),
             (WarmupPhase::Shadows { frames: 0 }, true, true)
@@ -989,7 +1111,7 @@ mod tests {
         for e in entities {
             assert!(app.world().get_entity(e).is_err());
         }
-        assert_eq!(asset_counts(&app), [0; 12]);
+        assert_eq!(asset_counts(&app), [0; 14]);
         // Never again.
         *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
         app.update();
@@ -1308,5 +1430,42 @@ mod tests {
         let (_, cloud) = clouds.iter().next().unwrap();
         assert_eq!(cloud.params.state.x, 0.0, "clear: it draws nothing");
         assert!(cloud.params.state.y > 0.0, "{:?}", cloud.params.state);
+    }
+
+    #[test]
+    fn the_warm_up_draws_full_settlements_and_standard_materials() {
+        let mut app = warmup_app();
+        *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
+        app.update();
+        *app.world_mut().resource_mut::<GlobeRenderStatus>() =
+            GlobeRenderStatus::Interactive { first_frame: 1 };
+        app.update();
+        let world = app.world_mut();
+        let mut settlements = world.query::<(
+            &MeshMaterial3d<SettlementMaterial>,
+            Has<LoneBuildingCrowd>,
+            Has<NotShadowCaster>,
+        )>();
+        let mut saw_crowd = false;
+        let mut saw_full = false;
+        let mats = world.resource::<Assets<SettlementMaterial>>();
+        for (mat, crowd, no_shadow) in settlements.iter(world) {
+            let ext = &mats.get(&mat.0).unwrap().extension;
+            if crowd {
+                assert!(ext.crowd && ext.block && no_shadow);
+                saw_crowd = true;
+            } else {
+                assert!(!ext.crowd && !ext.block && !no_shadow);
+                saw_full = true;
+            }
+        }
+        assert!(saw_crowd && saw_full);
+        assert_eq!(
+            world
+                .query::<&MeshMaterial3d<StandardMaterial>>()
+                .iter(world)
+                .count(),
+            4
+        );
     }
 }
