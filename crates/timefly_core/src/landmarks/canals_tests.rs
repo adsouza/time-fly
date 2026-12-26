@@ -994,9 +994,9 @@ fn the_barada_runs_from_its_gorge_to_the_oasis() {
         );
     }
     assert!(gorge.contains(&course("damascus-qanawat")[0]));
-    // The old city lies east of 36.30 E, between the river and the Qanawat.
+    // The old city's west wall stands at 36.3015 E.
     for canal in [banyas, course("damascus-qanawat")] {
-        assert!(canal.iter().all(|p| p[1] < 36.301), "{canal:?}");
+        assert!(canal.iter().all(|p| p[1] < 36.3015), "{canal:?}");
     }
 
     let pieces = for_region(shipped_courses(), &spec(33.51, 36.31, 1776));

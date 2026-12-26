@@ -594,7 +594,7 @@ and UNESCO Old City layers along the Barada River:
   the gorge to the Ghouta oasis, whose fields it waters, and thins out toward the lake of
   al-Utayba. The Banyas follows its open bed, then a guessed line past the Tekkiye to the river;
   the Qanawat follows today's Qanawat Street, with a guessed line from Rabweh, and ends at the
-  old city's western gate, where it went on in pipes.
+  old city's west wall, past which it went on in pipes.
 - **Urban fabric** (`crates/timefly_core/src/settlement/city/damascus.rs`): classical
   Hippodamian / Castrum `mediterranean-stone` grid (332 BCE–636 CE), elevated mosque density
   (`DAMASCUS_MOSQUE_SHARE = 0.50`) from 705 CE, western Mandate boulevards from 1900 CE, and UNESCO
