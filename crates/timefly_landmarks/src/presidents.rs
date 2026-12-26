@@ -24,21 +24,21 @@ fn v(x: f32, y: f32, z: f32) -> Vec3 {
 }
 
 /// What sets one face apart from another, as offsets from an even one.
-struct Features {
+pub(crate) struct Features {
     /// Half the breadth of the cheekbones and of the jaw.
-    cheek: f32,
-    jaw: f32,
+    pub(crate) cheek: f32,
+    pub(crate) jaw: f32,
     /// How far the chin and the brow stand out, and how deep the cheeks fall in.
-    chin: f32,
-    brow: f32,
-    hollow: f32,
+    pub(crate) chin: f32,
+    pub(crate) brow: f32,
+    pub(crate) hollow: f32,
     /// The nose's half-breadth, reach and the height of its tip; how high its bridge arches.
-    nose: [f32; 3],
-    arch: f32,
+    pub(crate) nose: [f32; 3],
+    pub(crate) arch: f32,
     /// Half the mouth's breadth, and the lips' thickness.
-    mouth: [f32; 2],
+    pub(crate) mouth: [f32; 2],
     /// How open the eyes are.
-    lids: f32,
+    pub(crate) lids: f32,
 }
 
 /// What makes `who` who he is.
@@ -92,7 +92,7 @@ fn features(who: President) -> Features {
 }
 
 /// The head without its hair.
-fn face(p: Vec3, f: &Features) -> f32 {
+pub(crate) fn face(p: Vec3, f: &Features) -> f32 {
     let side = v(p.x.abs(), p.y, p.z);
     let skull = egg(p, v(0.0, 0.62, 0.0), v(f.cheek + 0.015, 0.37, 0.42));
     let forehead = egg(p, v(0.0, 0.68, 0.2), v(0.26, 0.24, 0.215));
@@ -220,12 +220,12 @@ fn mouth(d: f32, side: Vec3, f: &Features) -> f32 {
 }
 
 /// Locks: broad ridges with narrow valleys between, `t` radians across them, 0 to 1.
-fn locks(t: f32) -> f32 {
+pub(crate) fn locks(t: f32) -> f32 {
     ((0.5 * t).sin().powi(2) + 0.02).powf(0.4)
 }
 
 /// The angle round the brow from the crown, which hair combed back runs along.
-fn comb(p: Vec3) -> f32 {
+pub(crate) fn comb(p: Vec3) -> f32 {
     (p.x.abs() + 0.02).atan2((p.y - 0.42).max(0.01))
 }
 

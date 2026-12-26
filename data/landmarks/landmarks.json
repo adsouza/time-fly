@@ -188631,6 +188631,286 @@
           ]
         }
       ]
+    },
+    {
+      "id": "baltimore-pratt-library",
+      "rank": 2052,
+      "group": "baltimore-pratt-library",
+      "name": "Enoch Pratt Free Library",
+      "category": "education, science & libraries",
+      "anchor": [
+        39.294529,
+        -76.617347
+      ],
+      "yaw_deg": 357,
+      "footprint": {
+        "rect": [
+          94,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1933,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-pratt-library"
+          },
+          "caption": "shop windows on the street, and no steps to the door",
+          "top_m": 33.4,
+          "sources": [
+            "https://sah-archipedia.org/buildings/MD-01-BC15 (Clyde N. Friz with Tilton and Githens, 1930 to 1933; limestone; the entrance and display windows at street level)",
+            "https://en.wikipedia.org/wiki/Enoch_Pratt_Free_Library (opened on 3 February 1933)",
+            "https://explore.baltimoreheritage.org/items/show/41 (no stairs to the main entrance)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): the roof",
+            "Photographs on Wikimedia Commons: the fronts",
+            "Builder's estimates: every height; the count of attic windows; the low wing on Mulberry Street stands from 1933"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baltimore-pratt-library-annex",
+      "rank": 2052,
+      "group": "baltimore-pratt-library",
+      "name": "Enoch Pratt Free Library · annex",
+      "category": "education, science & libraries",
+      "anchor": [
+        39.294711,
+        -76.617748
+      ],
+      "yaw_deg": 357,
+      "footprint": {
+        "rect": [
+          50,
+          38
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "part_of": "baltimore-pratt-library",
+      "stages": [
+        {
+          "from": 2004,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-pratt-library-annex"
+          },
+          "caption": "annex of four storeys behind the library",
+          "top_m": 21.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Enoch_Pratt_Free_Library (the 2004 Annex)",
+            "https://www.constructionequipmentguide.com/bookworms-await-10m-annex-at-enoch-pratt-library/2938 (four storeys, limestone and brick)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): the roof",
+            "Builder's estimates: the heights and the windows"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baltimore-science-center",
+      "rank": 2053,
+      "group": "baltimore-science-center",
+      "name": "Maryland Science Center",
+      "category": "museums & galleries",
+      "anchor": [
+        39.281318,
+        -76.611896
+      ],
+      "yaw_deg": 87.2,
+      "footprint": {
+        "rect": [
+          96,
+          84
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1976,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-science-center",
+            "phase": "opened"
+          },
+          "caption": "brick walls without windows, and an observatory on the roof",
+          "top_m": 19.7,
+          "sources": [
+            "https://baltimorefishbowl.com/stories/todays-maryland-science-center-is-much-different-from-the-attraction-that-opened-50-years-ago-and-its-still-evolving/ (Edward Durell Stone; opened on 13 June 1976; three storeys of brick without windows)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): the blocks, the turrets and the dome",
+            "Photographs on Wikimedia Commons: the Key Highway side",
+            "Builder's estimates: the heights; the glass over the turrets"
+          ]
+        },
+        {
+          "from": 1987,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-science-center",
+            "phase": "theater"
+          },
+          "caption": "a round theater for giant films, and glass toward the harbor",
+          "top_m": 21.6,
+          "sources": [
+            "https://baltimorefishbowl.com/stories/todays-maryland-science-center-is-much-different-from-the-attraction-that-opened-50-years-ago-and-its-still-evolving/ (the IMAX theater of 1987; the way in turned to the harbor in the 1980s)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): the theater and the glass front",
+            "Photographs on Wikimedia Commons: the harbor side",
+            "Builder's estimates: the heights; brick for the theater's wall; 1987 for the glass front too"
+          ]
+        },
+        {
+          "from": 2004,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-science-center",
+            "phase": "halls"
+          },
+          "caption": "halls of metal and glass for its dinosaurs",
+          "top_m": 21.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Maryland_Science_Center (the addition of May 2004)",
+            "https://www.bdcnetwork.com/home/article/55143988/open-invitaion (the halls: a glass wall of 40 by 90 feet; the lobby roof 52 feet up)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): the lobby",
+            "Photographs on Wikimedia Commons: the harbor side",
+            "Builder's estimates: the heights but the lobby's; the lean of the glass"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baltimore-dinosaur-halls",
+      "rank": 2053,
+      "group": "baltimore-science-center",
+      "name": "Maryland Science Center · dinosaur halls",
+      "category": "museums & galleries",
+      "anchor": [
+        39.281792,
+        -76.612245
+      ],
+      "yaw_deg": 87.2,
+      "footprint": {
+        "rect": [
+          60,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "part_of": "baltimore-science-center",
+      "stages": [
+        {
+          "from": 2004,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-dinosaur-halls"
+          },
+          "caption": "halls of metal and glass for its dinosaurs",
+          "top_m": 17.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Maryland_Science_Center (the addition of May 2004)",
+            "https://www.bdcnetwork.com/home/article/55143988/open-invitaion (the halls: a glass wall of 40 by 90 feet; the lobby roof 52 feet up)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): the three halls",
+            "Photographs on Wikimedia Commons: the harbor side",
+            "Builder's estimates: the slopes of the roofs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baltimore-maritime-park",
+      "rank": 2054,
+      "group": "baltimore-maritime-park",
+      "name": "Frederick Douglass-Isaac Myers Maritime Park",
+      "category": "museums & galleries",
+      "anchor": [
+        39.279269,
+        -76.596081
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          82,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1845,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-maritime-park",
+            "phase": "warehouse"
+          },
+          "caption": "brick warehouse of the 1840s on a wharf",
+          "top_m": 17.2,
+          "sources": [
+            "https://www.tclf.org/landscapes/frederick-douglass-isaac-myers-maritime-park (the Sugar House, \"an 1840s-era building\")",
+            "https://www.theclio.com/entry/7127 (the oldest standing industrial building on the Inner Harbor)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): the wharf and the roof",
+            "Builder's estimates: the heights, windows and slates; 1845 for \"the 1840s\"; today's wharf stands in for the old one; the other sheds and houses on it are left out"
+          ]
+        },
+        {
+          "from": 2006,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "baltimore-maritime-park",
+            "phase": "museum"
+          },
+          "caption": "museum of Black shipbuilders, with a railway to haul boats",
+          "top_m": 17.7,
+          "sources": [
+            "https://www.tclf.org/landscapes/frederick-douglass-isaac-myers-maritime-park (opened in 2006; three storeys of brick; the marine railway; the bust by Marc Andre Robinson; pale lines where old buildings stood)",
+            "https://www.nbcnews.com/id/wbna13919680 (Douglass caulked ships here in the 1830s; the Chesapeake Marine Railway and Dry Dock Company, founded by Black workers in 1868)",
+            "https://explore.baltimoreheritage.org/items/show/418 (Isaac Myers; the shipyard bought in 1866)",
+            "https://www.zigersnead.com/projects/details/living-classrooms-foundation-frederick-douglass-isaac-myers-maritime-park-and-museum (finished in 2006)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "USDA NAIP orthophoto of 25 May 2023 (public domain, via Microsoft Planetary Computer): the wharf, the slip and the roofs",
+            "Builder's estimates: the heights and windows"
+          ]
+        }
+      ]
     }
   ]
 }
