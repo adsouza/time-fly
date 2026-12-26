@@ -5,56 +5,29 @@
 //! reaches down there (owner's asks, 2026-12-24). It is painted live (`faucet.wesl`) from
 //! `crate::cloud::waterworks`, which also flies the fly round it.
 
-use bevy::asset::uuid_handle;
 use bevy::prelude::*;
 use bevy::render::RenderApp;
-use bevy::render::render_resource::{AsBindGroup, ShaderType};
-use bevy::shader::ShaderRef;
+pub use timefly_materials::ui::{FAUCET_SHADER as SHADER, FaucetMaterial, FaucetParams};
 
 use super::stage::picture_node;
 use super::{NavigationNotices, ReconstructionMotion, show_node};
 use crate::cloud::waterworks::Works;
 
-const SHADER: Handle<Shader> = uuid_handle!("b7f0a4d2-5c1e-4e83-8a96-2d9c60e7f314");
-
 /// The faucet fades in over this (s).
 const FADE_IN_S: f64 = 0.3;
 
-/// What the shader draws. `pour`: (how full the lake is, seconds the water has run, opacity,
-/// seconds the overflow has run). `turn`: (the cosine and sine of the block's turn, seconds
-/// since the last splash, how far along the block from the stream it was).
-#[derive(ShaderType, Clone, Copy, Debug, Default, PartialEq)]
-pub struct FaucetParams {
-    pub pour: Vec4,
-    pub turn: Vec4,
-}
-
-impl FaucetParams {
-    /// The faucet `elapsed_s` after it opened.
-    pub fn at(elapsed_s: f64) -> Self {
-        let works = Works::at(elapsed_s as f32);
-        let (sin, cos) = works.turn.sin_cos();
-        Self {
-            pour: Vec4::new(
-                works.fill,
-                elapsed_s as f32,
-                (elapsed_s / FADE_IN_S).clamp(0.0, 1.0) as f32,
-                works.spilled_s,
-            ),
-            turn: Vec4::new(cos, sin, works.splashed_s, works.splash_x()),
-        }
-    }
-}
-
-#[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
-pub struct FaucetMaterial {
-    #[uniform(0)]
-    pub params: FaucetParams,
-}
-
-impl UiMaterial for FaucetMaterial {
-    fn fragment_shader() -> ShaderRef {
-        SHADER.into()
+/// The faucet `elapsed_s` after it opened.
+pub fn faucet_params_at(elapsed_s: f64) -> FaucetParams {
+    let works = Works::at(elapsed_s as f32);
+    let (sin, cos) = works.turn.sin_cos();
+    FaucetParams {
+        pour: Vec4::new(
+            works.fill,
+            elapsed_s as f32,
+            (elapsed_s / FADE_IN_S).clamp(0.0, 1.0) as f32,
+            works.spilled_s,
+        ),
+        turn: Vec4::new(cos, sin, works.splashed_s, works.splash_x()),
     }
 }
 
@@ -88,8 +61,8 @@ impl Plugin for FaucetMaterialPlugin {
             .world_mut()
             .resource_mut::<Assets<Shader>>()
             .insert(SHADER.id(), shader);
-        app.add_plugins(UiMaterialPlugin::<FaucetMaterial>::default())
-            .add_systems(Update, pour.after(animate));
+        timefly_materials::ui::register_faucet_material(app);
+        app.add_systems(Update, pour.after(animate));
     }
 }
 
@@ -131,7 +104,7 @@ pub(super) fn animate(
         return;
     }
     let now = time.elapsed_secs_f64();
-    let params = FaucetParams::at(now - *opened.get_or_insert(now));
+    let params = faucet_params_at(now - *opened.get_or_insert(now));
     if faucet.params != params {
         faucet.params = params;
     }
@@ -163,7 +136,7 @@ mod tests {
 
     #[test]
     fn the_lake_fills_once_then_overflows_for_good() {
-        let at = |s| FaucetParams::at(s).pour;
+        let at = |s| faucet_params_at(s).pour;
         assert_eq!((at(0.0).x, at(0.0).w), (0.0, 0.0));
         let mut before = at(0.0);
         for tenth in 1..1_200 {
@@ -211,10 +184,10 @@ mod tests {
             app.update();
             let (display, first, hourglass) = state(&mut app);
             assert_eq!((display, hourglass), (Display::Flex, Display::None));
-            assert_eq!(first, FaucetParams::at(0.0).pour);
+            assert_eq!(first, faucet_params_at(0.0).pour);
             app.update();
             let second = state(&mut app).1;
-            assert_eq!(second, FaucetParams::at(0.5).pour);
+            assert_eq!(second, faucet_params_at(0.5).pour);
             // The lake rises while the water runs, and the faucet has faded in.
             assert!(second.x > first.x && second.y > first.y);
             assert_eq!((first.z, second.z), (0.0, 1.0));

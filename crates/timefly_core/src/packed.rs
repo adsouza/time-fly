@@ -129,7 +129,7 @@ macro_rules! packed_bytes {
             }
             #[cfg(all(feature = "test-tables", not(target_arch = "wasm32")))]
             {
-                include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/", $table))
+                $crate::testkit::test_table($table)
             }
             #[cfg(not(all(feature = "test-tables", not(target_arch = "wasm32"))))]
             panic!("the game starts with a complete table set")

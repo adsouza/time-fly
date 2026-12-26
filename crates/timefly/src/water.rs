@@ -73,21 +73,12 @@ pub mod stream;
 
 use std::sync::Arc;
 
-use bevy::asset::uuid_handle;
 use bevy::camera::primitives::Aabb;
 use bevy::camera::visibility::{NoAutoAabb, RenderLayers, VisibilitySystems};
 use bevy::math::DVec2;
-use bevy::mesh::{MeshTag, MeshVertexBufferLayoutRef};
-use bevy::pbr::{
-    ExtendedMaterial, MaterialExtension, MaterialExtensionKey, MaterialExtensionPipeline,
-    MaterialPlugin,
-};
+use bevy::mesh::MeshTag;
 use bevy::prelude::*;
-use bevy::render::render_resource::{
-    AsBindGroup, RenderPipelineDescriptor, ShaderType, SpecializedMeshPipelineError,
-};
 use bevy::render::storage::ShaderBuffer;
-use bevy::shader::ShaderRef;
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::region::wind::wind_axis;
 pub use timefly_core::terrain::swash::{
@@ -95,15 +86,13 @@ pub use timefly_core::terrain::swash::{
     swash_reach_factor,
 };
 pub use timefly_core::terrain::swell::{SWELL_AMPLITUDE_M, SWELL_COMPONENTS, SWELL_FADE_DEPTH_M};
+pub use timefly_materials::water::{WATER_SHADER, WaterExtension, WaterLook, WaterMaterial};
 
 use crate::diagnostics::aspects::DiagnosticsAppExt;
-use crate::gpu_table::{Table, table};
+use crate::gpu_table::table;
 use crate::scene::{TERRAIN_LAYER, WATER_F0};
 use crate::scene::{region_look, sky_tint};
 use crate::terrain::{TerrainPatch, TerrainPatchSystems, TerrainScene, TerrainSceneSystems};
-
-/// `water.wesl`: the sea's vertex and fragment shaders.
-pub const WATER_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e31");
 
 /// The sea's fraction of the view distance by which it is pulled toward the camera (depth only).
 pub const WATER_DEPTH_PULL: f32 = 6.0e-4;
@@ -506,48 +495,6 @@ pub fn water_tint(depth_m: f32) -> Color {
     Color::LinearRgba(WATER_SHALLOW.to_linear().mix(&WATER_DEEP.to_linear(), t))
 }
 
-/// The sea's look uniform (`WaterLook` in `water.wesl`).
-#[derive(ShaderType, Copy, Clone, Debug, PartialEq, Reflect)]
-pub struct WaterLook {
-    /// [`WATER_SHALLOW`], linear; `w`: [`WATER_DEPTH_SCALE_M`].
-    pub shallow: Vec4,
-    /// [`WATER_DEEP`], linear; `w`: [`FOAM_DEPTH_M`].
-    pub deep: Vec4,
-    /// The sky's zenith (linear) for the Fresnel reflection; `w`: [`WATER_F0`].
-    pub sky_zenith: Vec4,
-    /// The sky's horizon (linear); `w`: [`WATER_DEPTH_PULL`].
-    pub sky_horizon: Vec4,
-    /// `x`: [`WATER_PULL_M`]; `y`: [`WATER_CALM_FROM_M`]; `z`: [`WATER_CALM_TO_M`]; `w`: reserved.
-    pub pull: Vec4,
-    /// [`WATER_SHALLOW_FAR`], linear: the shallow colour from altitude; `w`: 1 in the material that
-    /// draws the see-through shallows ([`shoal_material`]), 0 in the solid water's.
-    pub shallow_far: Vec4,
-    /// `x`: [`SWELL_AMPLITUDE_M`]; `y`, `z`: [`SWELL_FADE_AGL_M`]; `w`: [`SWELL_MIN_VERTICES`].
-    pub swell: Vec4,
-    /// `x`: [`SWASH_PERIOD_S`]; `y`: [`SWASH_PHASE_SCALE_M`]; `z`: [`SWASH_DEPTH_M`]; `w`:
-    /// [`FOAM_WIDTH_M`]. The reach and the cap are `waves.wesl` constants (ruling R1).
-    pub swash: Vec4,
-    /// `xy`: the region-local wind direction (`wind_axis`), the way it blows; `zw`: half the
-    /// sides (m) of the moving grid and of the splashes' lattice ([`stream`]), 0 while no lively
-    /// river is near the camera and under 0 while a low frame rate cuts the running water's
-    /// close-up detail.
-    pub wind: Vec4,
-    /// `x`: [`BAND_SLOPE`]; `y`: [`BAND_PATCH_M`]; `z`, `w`: [`SWELL_FADE_DEPTH_M`], the depths
-    /// over which every wave (displaced or normal-only) comes in from the shore.
-    pub bands: Vec4,
-    /// The rivers' flow map: `x`: [`FLOW_PERIOD_S`]; `y`: [`FLOW_NORMAL_SCALE_M`]; `z`:
-    /// [`RAPID_FOAM`]; `w`: [`RAPID_SCROLL`].
-    pub flow: Vec4,
-    /// [`RIVER_CLEAR`], linear; `w`: [`SILT_SPEED_MPS`]`[0]`.
-    pub river_clear: Vec4,
-    /// [`RIVER_SILTY`], linear; `w`: [`SILT_SPEED_MPS`]`[1]`.
-    pub river_silty: Vec4,
-    /// The six directional waves ([`water_waves`]): the three displaced swell components, then
-    /// the three normal-only bands.
-    pub waves: [Vec4; 6],
-    pub basins: [Vec4; 8],
-}
-
 /// The look for a region: the constants above and the region's sky.
 pub fn water_look(grid: &RegionGrid) -> WaterLook {
     let (era, biome) = region_look(grid);
@@ -687,59 +634,6 @@ pub fn swell_spacing_weight(spacing_m: f32, wavelength_m: f32) -> f32 {
     let (full, none) = (wavelength_m / SWELL_MIN_VERTICES, wavelength_m / 3.0);
     let t = ((spacing_m - full) / (none - full)).clamp(0.0, 1.0);
     1.0 - t * t * (3.0 - 2.0 * t)
-}
-
-/// The sea's material.
-pub type WaterMaterial = ExtendedMaterial<StandardMaterial, WaterExtension>;
-
-/// The water's extension of `StandardMaterial`: the terrain's patch buffer and the fields' water
-/// textures (shared, never copied) and its look.
-#[derive(Asset, AsBindGroup, Reflect, Debug, Clone)]
-pub struct WaterExtension {
-    #[cfg_attr(not(feature = "webgl"), storage(100, read_only))]
-    #[cfg_attr(feature = "webgl", texture(100, sample_type = "u_int"))]
-    pub patches: Table,
-    /// `TerrainScene::inner_water` (`Rgba32Uint`, read with `textureLoad`).
-    #[texture(101, sample_type = "u_int")]
-    pub inner_water: Handle<Image>,
-    #[texture(102, sample_type = "u_int")]
-    pub apron_water: Handle<Image>,
-    #[uniform(103)]
-    pub look: WaterLook,
-    /// The terrain's ground-feature records (`TerrainScene::volcanic_features`), at the
-    /// terrain's own binding: a gorge's water and the ground cut under it.
-    #[cfg_attr(not(feature = "webgl"), storage(115, read_only))]
-    #[cfg_attr(feature = "webgl", texture(115, sample_type = "u_int"))]
-    pub volcanic_features: Table,
-}
-
-impl MaterialExtension for WaterExtension {
-    fn vertex_shader() -> ShaderRef {
-        WATER_SHADER.into()
-    }
-    fn fragment_shader() -> ShaderRef {
-        WATER_SHADER.into()
-    }
-    // The sea neither casts shadows nor sits in a prepass (it pulls its depth toward the camera
-    // in the main pass only).
-    fn enable_prepass() -> bool {
-        false
-    }
-    fn enable_shadows() -> bool {
-        false
-    }
-    fn specialize(
-        _pipeline: &MaterialExtensionPipeline,
-        descriptor: &mut RenderPipelineDescriptor,
-        _layout: &MeshVertexBufferLayoutRef,
-        _key: MaterialExtensionKey<Self>,
-    ) -> Result<(), SpecializedMeshPipelineError> {
-        // Its depth bias only sorts it ([`SHOAL_ORDER`]): the vertex stage sets its depth.
-        if let Some(depth) = descriptor.depth_stencil.as_mut() {
-            depth.bias = default();
-        }
-        Ok(())
-    }
 }
 
 /// The water's material over the terrain's patch buffer and the fields' water textures (shared
@@ -1006,7 +900,7 @@ impl Plugin for WaterPlugin {
             .world_mut()
             .resource_mut::<Assets<Shader>>()
             .insert(WATER_SHADER.id(), water);
-        app.add_plugins(MaterialPlugin::<WaterMaterial>::default());
+        timefly_materials::water::register_water_material(app);
         add_water_systems(app);
     }
 }
@@ -2534,6 +2428,7 @@ mod tests {
     /// in their place, and no height texture (Task 7: word 1 carries `level − h`).
     #[test]
     fn the_water_binds_no_more_textures_than_before() {
+        use crate::gpu_table::Table;
         use bevy::reflect::structs::Struct;
         let ext = WaterExtension {
             patches: Table::default(),

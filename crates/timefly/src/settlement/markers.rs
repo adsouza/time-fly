@@ -7,17 +7,16 @@ use crate::scene::GlobeCamera;
 use spacing::{GlobeDots, GlobeView};
 use std::sync::{Arc, Weak};
 
-use bevy::asset::{RenderAssetUsages, uuid_handle};
+use bevy::asset::RenderAssetUsages;
 use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
 use bevy::mesh::PrimitiveTopology;
 use bevy::prelude::*;
-use bevy::render::render_resource::AsBindGroup;
-use bevy::shader::ShaderRef;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{EARTH_RADIUS_KM, geo_to_render};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::documented::historical_markers;
 use timefly_core::terrain::blended_surface_m;
+use timefly_materials::settlement::{MARKER_SHADER as SHADER, MarkerMaterial};
 
 use crate::application::dive::DiveState;
 use crate::application::flight::FlyEye;
@@ -29,34 +28,7 @@ use crate::scene::FLY_LAYER;
 use crate::terrain::TerrainScene;
 use crate::terrain::view::view_ranges;
 
-const SHADER: Handle<Shader> = uuid_handle!("bb686f8f-4214-4432-b637-56442b4acdf4");
 const LAST_YEAR_EXCLUSIVE: i32 = 1820;
-
-#[derive(Asset, TypePath, AsBindGroup, Debug, Clone)]
-struct MarkerMaterial {
-    /// Scale, opacity, Earth radius, regional fog end. Negative scale selects landmark
-    /// ink: globe diameter in physical pixels or regional radius at 720p.
-    #[uniform(0)]
-    style: Vec4,
-}
-
-impl Material for MarkerMaterial {
-    fn vertex_shader() -> ShaderRef {
-        SHADER.into()
-    }
-    fn fragment_shader() -> ShaderRef {
-        SHADER.into()
-    }
-    fn alpha_mode(&self) -> AlphaMode {
-        AlphaMode::Blend
-    }
-    fn enable_prepass() -> bool {
-        false
-    }
-    fn enable_shadows() -> bool {
-        false
-    }
-}
 
 pub(super) struct SettlementMarkersPlugin;
 
@@ -74,14 +46,13 @@ impl Plugin for SettlementMarkersPlugin {
             )
             .expect("fixed shader handle");
         crate::landmarks::eyes::add_shape_shaders(app);
-        app.add_plugins(MaterialPlugin::<MarkerMaterial>::default())
-            .add_systems(Startup, spawn)
-            .add_systems(
-                PostUpdate,
-                update
-                    .after(bevy::camera::CameraUpdateSystems)
-                    .before(bevy::transform::TransformSystems::Propagate),
-            );
+        timefly_materials::settlement::register_marker_material(app);
+        app.add_systems(Startup, spawn).add_systems(
+            PostUpdate,
+            update
+                .after(bevy::camera::CameraUpdateSystems)
+                .before(bevy::transform::TransformSystems::Propagate),
+        );
     }
 }
 

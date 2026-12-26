@@ -53,7 +53,7 @@ pub const CLOUD_LAYER: usize = 7;
 pub const WATER_F0: f32 = 0.02;
 
 /// Whether LODs switch without a dithered crossfade (WebGL2 build).
-pub(crate) const SUDDEN_LODS: bool = cfg!(all(feature = "webgl", target_arch = "wasm32"));
+pub(crate) use timefly_materials::SUDDEN_LODS;
 
 /// Direction toward the region's sun: west-south-west, about 26° up, so relief reads across a
 /// north-facing view *(call)*.

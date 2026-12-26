@@ -13,17 +13,13 @@ use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
 use bevy::math::DVec3;
 use bevy::mesh::{Indices, MeshTag, PrimitiveTopology};
 use bevy::prelude::*;
-use bevy::render::render_resource::{AsBindGroup, ShaderType};
-use bevy::shader::ShaderRef;
 use timefly_landmarks::beckon::Sign;
+pub use timefly_materials::landmarks::{EYE_SHADER, EyeLook, EyeMaterial};
 
 use crate::application::dive::DiveState;
 use crate::cloud::CloudDensity;
 use crate::scatter::ScatterAnchor;
 use crate::scene::FLY_LAYER;
-
-/// `landmark_eyes.wesl`.
-pub const EYE_SHADER: Handle<Shader> = uuid_handle!("e41f7a92-0c6b-4d35-8b1e-6a2f93d7c058");
 
 /// `spade.wesl`, which the globe's markers draw with too.
 const SPADE_SHADER: Handle<Shader> = uuid_handle!("5b0f3c71-9a2e-4c86-b4d7-1e8a60c3f925");
@@ -43,39 +39,6 @@ const BOUNCES_HZ: f32 = 1.1;
 const SPECTRUM_HZ: f32 = 0.35;
 /// How fast (a second) an eye glides from one entrance to the next as the fly circles.
 const GLIDE_HZ: f32 = 4.0;
-
-/// `landmark_eyes.wesl`'s `EyeLook`.
-#[derive(Clone, Copy, Debug, Default, ShaderType, PartialEq)]
-struct EyeLook {
-    /// [`SIZE_PX`], [`GROWS_M`].
-    size: Vec4,
-    /// x: [`BOUNCES_HZ`]; y: [`SPECTRUM_HZ`]; z: how strongly the eyes show; w: unused.
-    pace: Vec4,
-}
-
-#[derive(Asset, TypePath, AsBindGroup, Debug, Clone)]
-pub struct EyeMaterial {
-    #[uniform(0)]
-    look: EyeLook,
-}
-
-impl Material for EyeMaterial {
-    fn vertex_shader() -> ShaderRef {
-        EYE_SHADER.into()
-    }
-    fn fragment_shader() -> ShaderRef {
-        EYE_SHADER.into()
-    }
-    fn alpha_mode(&self) -> AlphaMode {
-        AlphaMode::Blend
-    }
-    fn enable_prepass() -> bool {
-        false
-    }
-    fn enable_shadows() -> bool {
-        false
-    }
-}
 
 /// An eye to draw this frame.
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -229,7 +192,7 @@ pub fn add_shape_shaders(app: &mut App) {
 
 /// The shader and the material's render plugin.
 pub fn register(app: &mut App) {
-    if app.is_plugin_added::<MaterialPlugin<EyeMaterial>>() {
+    if !timefly_materials::landmarks::register_eye_material(app) {
         return;
     }
     add_shape_shaders(app);
@@ -241,7 +204,6 @@ pub fn register(app: &mut App) {
         .world_mut()
         .resource_mut::<Assets<Shader>>()
         .insert(EYE_SHADER.id(), shader);
-    app.add_plugins(MaterialPlugin::<EyeMaterial>::default());
 }
 
 #[cfg(test)]

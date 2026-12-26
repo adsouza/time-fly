@@ -148,7 +148,7 @@ mod tests {
         let mut taken = |due: Option<bool>, drawn: bool| {
             let mut main = MainWorld::default();
             if let Some(due) = due {
-                let paint = GroundPaint::default();
+                let paint = crate::terrain::material::default_ground_paint();
                 main.insert_resource(GroundWarmUp { paint, due });
             }
             render.insert_resource(main);

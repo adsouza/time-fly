@@ -55,20 +55,17 @@ mod seahorse;
 pub mod submerged;
 mod wrecks;
 
-use bevy::asset::{RenderAssetUsages, uuid_handle};
+use bevy::asset::RenderAssetUsages;
 use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
 use bevy::light::NotShadowCaster;
 use bevy::math::DVec3;
-use bevy::mesh::{Indices, MeshVertexBufferLayoutRef, PrimitiveTopology};
-use bevy::pbr::{
-    DistanceFog, FogFalloff, Material, MaterialPipeline, MaterialPipelineKey, MaterialPlugin,
-};
+use bevy::mesh::{Indices, PrimitiveTopology};
+use bevy::pbr::{DistanceFog, FogFalloff};
 use bevy::prelude::*;
-use bevy::render::render_resource::{
-    AsBindGroup, RenderPipelineDescriptor, ShaderType, SpecializedMeshPipelineError,
-};
-use bevy::shader::ShaderRef;
 use timefly_core::flight::dive::MAX_DEPTH_M;
+pub use timefly_materials::underwater::{
+    UNDERWATER_SHADER, UnderParams, UnderwaterMaterial, UnderwaterPart,
+};
 
 use crate::application::dive::{DiveState, WaterHere};
 use crate::application::schedule::FlySystems;
@@ -79,9 +76,6 @@ use crate::scene::{
 };
 use crate::sky::{NightPreview, RegionSky, SkyMaterial, SkyParams, camera_look, regional_sky};
 use crate::water::RegionWater;
-
-/// `underwater.wesl`: the surface from below and the specks.
-pub const UNDERWATER_SHADER: Handle<Shader> = uuid_handle!("0b0d7c6a-52c9-4f7e-8f43-6a2d4e5b9c10");
 
 /// The disc that stands for the surface reaches this far (m) from the eye: its rim lies so near
 /// the horizon, even from the deepest dive, that no hill or tower on the shore shows past it.
@@ -119,83 +113,6 @@ const UP_GLOW: f32 = 1.8;
 /// colour too, so it is gone and not a dark outline.
 pub fn glow_from(water: &WaterHere) -> f32 {
     (water.depth_m / (0.9 * water.murk.sight_m)).clamp(0.0, 0.6) as f32
-}
-
-/// What a material of this module draws.
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Reflect)]
-pub enum UnderwaterPart {
-    Surface,
-    Specks,
-}
-
-/// `UnderParams` in `underwater.wesl`.
-#[derive(ShaderType, Copy, Clone, Debug, Default, PartialEq, Reflect)]
-pub struct UnderParams {
-    /// x: 0 the surface, 1 the specks; y: the specks' box (m); z: the surface's height in render
-    /// space (m); w: the share of the surface's daylight left at the eye.
-    pub state: Vec4,
-    /// xyz: the eye's place in the water (m), modulo [`EYE_WRAP_M`]; w: [`glow_from`].
-    pub eye: Vec4,
-    /// rgb: the water's colour in the distance; w: its fog's density (1/m).
-    pub fog: Vec4,
-    /// The sky over the water, overhead and at the horizon.
-    pub zenith: Vec4,
-    pub horizon: Vec4,
-    /// xyz: direction toward the sun; w: its glare.
-    pub sun: Vec4,
-}
-
-/// The surface from below or the specks: one uniform.
-#[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
-pub struct UnderwaterMaterial {
-    #[uniform(0)]
-    pub params: UnderParams,
-    pub part: UnderwaterPart,
-}
-
-impl UnderwaterMaterial {
-    /// The part's material before it is first seen.
-    pub fn unseen(part: UnderwaterPart) -> UnderwaterMaterial {
-        UnderwaterMaterial {
-            params: UnderParams::default(),
-            part,
-        }
-    }
-}
-
-impl Material for UnderwaterMaterial {
-    fn vertex_shader() -> ShaderRef {
-        UNDERWATER_SHADER.into()
-    }
-    fn fragment_shader() -> ShaderRef {
-        UNDERWATER_SHADER.into()
-    }
-    fn alpha_mode(&self) -> AlphaMode {
-        match self.part {
-            UnderwaterPart::Surface => AlphaMode::Opaque,
-            UnderwaterPart::Specks => AlphaMode::Blend,
-        }
-    }
-    fn enable_prepass() -> bool {
-        false
-    }
-    fn enable_shadows() -> bool {
-        false
-    }
-    fn specialize(
-        _pipeline: &MaterialPipeline,
-        descriptor: &mut RenderPipelineDescriptor,
-        layout: &MeshVertexBufferLayoutRef,
-        _key: MaterialPipelineKey<Self>,
-    ) -> Result<(), SpecializedMeshPipelineError> {
-        // The disc is only ever seen from below, the specks always face the eye.
-        descriptor.primitive.cull_mode = None;
-        descriptor.vertex.buffers = vec![layout.0.get_layout(&[
-            Mesh::ATTRIBUTE_POSITION.at_shader_location(0),
-            Mesh::ATTRIBUTE_UV_0.at_shader_location(1),
-        ])?];
-        Ok(())
-    }
 }
 
 fn mesh_of(positions: Vec<[f32; 3]>, uvs: Vec<[f32; 2]>, indices: Vec<u32>) -> Mesh {
@@ -337,7 +254,7 @@ impl Plugin for UnderwaterPlugin {
             "embedded://timefly/underwater.wesl",
         );
         let _ = shaders.insert(UNDERWATER_SHADER.id(), shader);
-        app.add_plugins(MaterialPlugin::<UnderwaterMaterial>::default());
+        timefly_materials::underwater::register_underwater_material(app);
         submerged::register(app);
         drowned::register(app);
         add_underwater_systems(app);

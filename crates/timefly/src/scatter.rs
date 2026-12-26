@@ -42,24 +42,20 @@
 
 use std::sync::Arc;
 
-use bevy::asset::uuid_handle;
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::light::NotShadowCaster;
 use bevy::mesh::MeshTag;
-use bevy::pbr::{ExtendedMaterial, MaterialExtension, MaterialPlugin};
 use bevy::prelude::*;
-use bevy::render::render_resource::{AsBindGroup, ShaderType};
 use bevy::render::storage::ShaderBuffer;
-use bevy::shader::ShaderRef;
 use bevy::transform::TransformSystems;
+pub use timefly_materials::scatter::{
+    SCATTER_SHADER, ScatterExtension, ScatterLook, ScatterMaterial,
+};
 
 use crate::gpu_table::{Table, table};
 use crate::render_origin::{RenderOrigin, RenderOriginSystems, add_render_origin};
 use crate::scene::ScatterRange;
 use crate::scene::TERRAIN_LAYER;
-
-/// `scatter.wesl`: the scatter's vertex and fragment shaders.
-pub const SCATTER_SHADER: Handle<Shader> = uuid_handle!("3c0b5d8e-21f4-4a7e-b0c6-9e5d71a42f18");
 
 /// The pool grows by this many slots at a time.
 pub const SCATTER_POOL_CHUNK: usize = 1_024;
@@ -394,80 +390,6 @@ impl<M: Material> ScatterPool<M> {
     }
 }
 
-/// The scatter's material.
-pub type ScatterMaterial = ExtendedMaterial<StandardMaterial, ScatterExtension>;
-
-/// The scatter's look uniform (`ScatterLook` in `scatter.wesl`).
-#[derive(ShaderType, Copy, Clone, Debug, PartialEq, Reflect)]
-pub struct ScatterLook {
-    /// `xy`: the palette texel holding the kind's colour; `z`: the shading mode
-    /// (`SCATTER_MODE_*`); `w`: 1 for floating ice.
-    pub texel: UVec4,
-    /// Solid: `x`: the hue jitter (± radians about the grey axis); `y`: the value jitter (±
-    /// share); `z`: how much a wet surface darkens (share); `w`: the wet band above the
-    /// waterline (share of the instance's height). Foam: `rgb`: the foam's colour (linear);
-    /// `w`: the wake's length (radii).
-    pub colour: Vec4,
-    /// `x`: the water's constant depth pull (m, `WATER_PULL_M`); `y`: its share of the view
-    /// distance (`WATER_DEPTH_PULL`); `z`: the Earth's radius (m) for the curvature drop; `w`:
-    /// foam only, the extra pull (m) that puts it in front of the water at its level.
-    pub pull: Vec4,
-    /// `x`: the least light (exposure applied) a surface shows, as the terrain's light ramp
-    /// floors its shade, so faces turned from the sun read as soft shade, never black; `yzw`:
-    /// unused.
-    pub light: Vec4,
-    /// Field boulders only ([`SCATTER_MODE_FIELD`], M4 Task 10; zero otherwise), their fade
-    /// (`crate::boulders::field_fade`): `x` the share of each boulder's reach it fades out over
-    /// (inside it); `y` the cap distance (m, along the ground; `NO_CAP_M` while the cap does not
-    /// bind); `z` the cap's band (share of it, inside it); `w` unused.
-    pub field: Vec4,
-    /// Field boulders: the radii (m) from which a boulder is drawn out to LOD 2, 4 and 6 (`xyz`;
-    /// `w` unused; `timefly_core::vegetation::place::boulders::boulder_lod_radius_m`)...
-    pub reach_radius: Vec4,
-    /// ...and the morph starts (m, the terrain's distance metric) of LODs 0, 2, 4 and 6: a
-    /// boulder's reach is its LOD's, less its radius (`boulder_reach_m`).
-    pub reach_m: Vec4,
-}
-
-impl ScatterLook {
-    /// A look of zeros: a stand-in until a region's look is known.
-    pub const ZERO: ScatterLook = ScatterLook {
-        texel: UVec4::ZERO,
-        colour: Vec4::ZERO,
-        pull: Vec4::ZERO,
-        light: Vec4::ZERO,
-        field: Vec4::ZERO,
-        reach_radius: Vec4::ZERO,
-        reach_m: Vec4::ZERO,
-    };
-}
-
-/// The scatter's extension of `StandardMaterial`: the terrain palette, the look, and the
-/// region's terrain buffer and water textures (Task 11c fix round 5: a foam collar draws only
-/// where the water does, read as the water's material reads it).
-#[derive(Asset, AsBindGroup, Reflect, Debug, Clone)]
-pub struct ScatterExtension {
-    /// `palette_image()` (`Rgba8UnormSrgb`, read with `textureLoad`).
-    #[texture(102, sample_type = "float", filterable = false)]
-    pub palette: Handle<Image>,
-    #[uniform(101)]
-    pub look: ScatterLook,
-    /// `TerrainScene::buffer` (its header's field layout).
-    #[cfg_attr(not(feature = "webgl"), storage(100, read_only))]
-    #[cfg_attr(feature = "webgl", texture(100, sample_type = "u_int"))]
-    pub patches: Table,
-    /// `TerrainScene::inner_water` (`Rgba32Uint`, read with `textureLoad`).
-    #[texture(103, sample_type = "u_int")]
-    pub inner_water: Handle<Image>,
-    #[texture(104, sample_type = "u_int")]
-    pub apron_water: Handle<Image>,
-    /// The natural surfaces' generated textures ([`crate::textures::NATURAL_TEXTURES`]): the
-    /// boulders' rock detail.
-    #[texture(105, dimension = "2d_array")]
-    #[sampler(106)]
-    pub natural: Handle<Image>,
-}
-
 /// The region water a scatter material binds ([`ScatterExtension`]'s last three).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ScatterWater {
@@ -522,24 +444,6 @@ impl ScatterWater {
     }
 }
 
-impl MaterialExtension for ScatterExtension {
-    fn vertex_shader() -> ShaderRef {
-        SCATTER_SHADER.into()
-    }
-    fn fragment_shader() -> ShaderRef {
-        SCATTER_SHADER.into()
-    }
-    // Small and many: no shadows cast and no prepass (the region camera's prepass is the
-    // plants' alone, M4 Task 13c), so the scatter draws in the main opaque pass only, where its
-    // vertex stage's camera is the view.
-    fn enable_prepass() -> bool {
-        false
-    }
-    fn enable_shadows() -> bool {
-        false
-    }
-}
-
 /// A scatter material over `palette` with `look`, binding `water` (shared with the pipeline
 /// warm-up, `crate::warmup`, so its pipeline keys match).
 pub fn scatter_material(
@@ -578,7 +482,7 @@ impl Plugin for ScatterPlugin {
         crate::scene::add_daylight_shader(&mut shaders);
         let _ = shaders.insert(SCATTER_SHADER.id(), shader);
         crate::textures::add_natural_textures(app);
-        app.add_plugins(MaterialPlugin::<ScatterMaterial>::default());
+        timefly_materials::scatter::register_scatter_material(app);
         add_scatter_systems(app);
     }
 }

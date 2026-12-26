@@ -3,55 +3,15 @@
 //! settlement kit texture arrays via triplanar model-space projection (`landmark_surface.wesl`),
 //! adding zero extra VRAM and no external image files.
 
-use bevy::asset::uuid_handle;
-use bevy::pbr::{ExtendedMaterial, MaterialExtension, MaterialPlugin};
 use bevy::prelude::*;
-use bevy::render::render_resource::{AsBindGroup, ShaderType};
-use bevy::shader::ShaderRef;
 use timefly_landmarks::models::Finish;
+pub use timefly_materials::landmarks::{
+    SURFACE_SHADER, SurfaceExtension, SurfaceLook, SurfaceMaterial,
+};
 use timefly_settlement::textures::Surface;
 
 use crate::scene::{BOULDER_SHADE_FLOOR, full_sun_illumination};
 use crate::textures::{KIT_COLOUR_TEXTURES, KIT_NORMAL_TEXTURES};
-
-/// `landmark_surface.wesl`.
-pub const SURFACE_SHADER: Handle<Shader> = uuid_handle!("3f9a1d7c-6e24-4b88-a5c2-7d0e9b3f41a2");
-
-/// A textured landmark material.
-pub type SurfaceMaterial = ExtendedMaterial<StandardMaterial, SurfaceExtension>;
-
-/// `landmark_surface.wesl`'s `SurfaceLook`.
-#[derive(Clone, Copy, Debug, Default, ShaderType, Reflect, PartialEq)]
-pub struct SurfaceLook {
-    /// rgb: linear tint multiplier (`target_linear / surface_mean_linear`); w: layer index.
-    pub tint: Vec4,
-    /// x: metres per texture repeat, below 0 to turn the texture on its side; y: normal relief strength; z: weathering amplitude;
-    /// w: shade-floor emissive scalar.
-    pub params: Vec4,
-}
-
-#[derive(Asset, AsBindGroup, Reflect, Debug, Clone)]
-pub struct SurfaceExtension {
-    #[texture(100, dimension = "2d_array")]
-    #[sampler(101)]
-    pub colour: Handle<Image>,
-    #[texture(102, dimension = "2d_array")]
-    #[sampler(103)]
-    pub normal: Handle<Image>,
-    #[uniform(104)]
-    pub look: SurfaceLook,
-}
-
-impl MaterialExtension for SurfaceExtension {
-    fn fragment_shader() -> ShaderRef {
-        SURFACE_SHADER.into()
-    }
-
-    // The region camera's prepass is the plants'.
-    fn enable_prepass() -> bool {
-        false
-    }
-}
 
 /// Maps a landmark surface [`Finish`] to its shared kit [`Surface`], repeat size (m),
 /// normal relief strength, and weathering amplitude. A repeat below 0 lies on its side.
@@ -107,7 +67,7 @@ pub fn material(finish: Finish, colour: [u8; 3]) -> SurfaceMaterial {
 /// Ensures the shared kit texture arrays, shader, and render plugin are registered.
 pub fn register(app: &mut App) {
     crate::textures::add_kit_textures(app);
-    if app.is_plugin_added::<MaterialPlugin<SurfaceMaterial>>() {
+    if !timefly_materials::landmarks::register_surface_material(app) {
         return;
     }
     let shader = Shader::from_wesl(
@@ -117,7 +77,6 @@ pub fn register(app: &mut App) {
     let mut shaders = app.world_mut().resource_mut::<Assets<Shader>>();
     crate::scene::add_growth_shader(&mut shaders);
     let _ = shaders.insert(SURFACE_SHADER.id(), shader);
-    app.add_plugins(MaterialPlugin::<SurfaceMaterial>::default());
 }
 
 #[cfg(test)]

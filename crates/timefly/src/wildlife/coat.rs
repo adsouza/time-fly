@@ -6,57 +6,15 @@
 //! skin ([`Skin`]): fur on the mammals, scales on the reptiles and dinosaurs, a wrinkled,
 //! mottled hide on elephants and the other thick-skinned beasts. All of it is painted in the
 //! shader from the model-space position, so it costs no texture memory.
-use bevy::asset::uuid_handle;
 use bevy::color::{Luminance, Mix};
-use bevy::pbr::{ExtendedMaterial, MaterialExtension, MaterialPlugin};
 use bevy::prelude::*;
-use bevy::render::render_resource::{AsBindGroup, ShaderType};
-use bevy::shader::ShaderRef;
+pub use timefly_materials::wildlife::{COAT_SHADER, CoatExtension, CoatLook, CoatMaterial};
 pub use timefly_wildlife::coat::*;
-
-/// `coat.wesl`.
-pub const COAT_SHADER: Handle<Shader> = uuid_handle!("a3c9d4e2-5b71-4f08-8e26-1d7c0b9f4a53");
-
-/// A wildlife part's material.
-pub type CoatMaterial = ExtendedMaterial<StandardMaterial, CoatExtension>;
 
 /// How strongly the gradients show: the belly's lightening and the back's and feet's
 /// darkening. Kept soft so the colours the species were tuned with still read.
 const BELLY_LIGHTEN: f32 = 0.45;
 const BELLY_STRENGTH: f32 = 0.55;
-
-/// `coat.wesl`'s `CoatLook`.
-#[derive(Clone, Copy, Debug, Default, ShaderType, Reflect)]
-pub struct CoatLook {
-    /// rgb: the markings' colour (linear); w: the pattern ([`Pattern::code`]).
-    pub mark: Vec4,
-    /// rgb: the belly's colour (linear); w: how far it replaces the coat on the underside.
-    pub under: Vec4,
-    /// x: the model's height in metres (0: no gradients, for groves); y: where the legs start;
-    /// z: the pattern's frequency per metre; w: the shade floor the emissive keeps
-    /// ([`crate::scene::shade_floor_emissive`]), so painted markings stay dark in shade.
-    pub shape: Vec4,
-    /// x: the skin ([`Skin::code`]); y: how strongly its grain shows; z, w: unused.
-    pub skin: Vec4,
-}
-
-#[derive(Asset, AsBindGroup, Reflect, Debug, Clone, Default)]
-pub struct CoatExtension {
-    #[uniform(100)]
-    pub look: CoatLook,
-}
-
-impl MaterialExtension for CoatExtension {
-    fn fragment_shader() -> ShaderRef {
-        COAT_SHADER.into()
-    }
-
-    // The animals fade in with distance, and an opaque prepass would write the depth of the pixels
-    // the fade leaves out ([`crate::scene::FADES`]). The region camera's prepass is the plants'.
-    fn enable_prepass() -> bool {
-        false
-    }
-}
 
 /// A part's material: `colour` with `coat` painted over it, on a model `height_m` tall (0 for
 /// plants, which take no gradients).
@@ -95,7 +53,7 @@ pub fn material(colour: Color, coat: Coat, height_m: f32) -> CoatMaterial {
 /// The shader and the material's render plugin (the app, not the headless tests, which only
 /// need `Assets<CoatMaterial>`).
 pub fn register(app: &mut App) {
-    if app.is_plugin_added::<MaterialPlugin<CoatMaterial>>() {
+    if !timefly_materials::wildlife::register_coat_material(app) {
         return;
     }
     let shader = Shader::from_wesl(
@@ -105,7 +63,6 @@ pub fn register(app: &mut App) {
     let mut shaders = app.world_mut().resource_mut::<Assets<Shader>>();
     crate::scene::add_daylight_shader(&mut shaders);
     let _ = shaders.insert(COAT_SHADER.id(), shader);
-    app.add_plugins(MaterialPlugin::<CoatMaterial>::default());
 }
 
 #[cfg(test)]

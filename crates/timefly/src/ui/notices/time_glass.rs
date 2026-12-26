@@ -16,19 +16,18 @@
 
 use std::f64::consts::LN_10;
 
-use bevy::asset::{RenderAssetUsages, uuid_handle};
+use bevy::asset::RenderAssetUsages;
 use bevy::image::ImageSampler;
 use bevy::prelude::*;
 use bevy::render::RenderApp;
 use bevy::render::render_resource::{
-    AsBindGroup, Extent3d, ShaderType, TextureDimension, TextureFormat, TextureViewDescriptor,
-    TextureViewDimension,
+    Extent3d, TextureDimension, TextureFormat, TextureViewDescriptor, TextureViewDimension,
 };
-use bevy::shader::ShaderRef;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{RenderDir, geo_to_render, latlon_to_geo};
 use timefly_core::geodynamics::CrustModel;
 use timefly_core::surface::timeline::{FrameSelection, Timeline};
+pub use timefly_materials::ui::{TIME_GLASS_SHADER as SHADER, TimeGlassMaterial, TimeGlassParams};
 
 use super::stage::{dive_shown, picture_node};
 use super::{NavigationNotices, ReconstructionMotion, show_node};
@@ -40,8 +39,6 @@ pub const FACING_LAT_LON: (f64, f64) = (19.2, 109.7);
 /// The oldest age the facing point follows Hainan's crust to (owner's ask, 2026-12-15): older
 /// steps face where it lay then, so 250 Ma still shows Pangaea.
 pub const FOLLOW_CRUST_MAX_MYR: f64 = 65.0;
-
-const SHADER: Handle<Shader> = uuid_handle!("3c5d8f61-2a7e-4b19-9e0d-6f41c2b7a953");
 
 /// The hold a first (time step, dive) is expected to take (s), before any has been timed: the
 /// web's Indus steps took ~14.7 s (2026-12-14 bench), native ones a few seconds. A first dive
@@ -60,37 +57,6 @@ const FADE_IN_S: f64 = 0.3;
 /// How fast the globes turn west to east from their facing point (rad/s): a full turn in about
 /// 42 s, so Hainan stays in view through a step of a few seconds (owner's ask, 2026-12-15).
 pub const SPIN_RAD_PER_S: f64 = 0.15;
-
-/// What the shader draws. `flow`: (share of the world in the lower bulb, +1 flowing down or −1
-/// up, how far the globes have turned east of their facing point (rad), opacity). `anomaly`: the sea-level anomaly (m) taken from the (older, newer) frame's
-/// elevation, as the globe takes it. `facing`: the (latitude, longitude) in radians each globe
-/// turns toward the viewer, (older, newer), in its era's frame.
-#[derive(ShaderType, Clone, Copy, Debug, Default, PartialEq)]
-pub struct TimeGlassParams {
-    pub flow: Vec4,
-    pub anomaly: Vec4,
-    pub facing: Vec4,
-}
-
-/// The glass's material: the params and each bulb's era frame (a cube of elevation, ICE-6G_C
-/// frames with their ice fraction in blue).
-#[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
-pub struct TimeGlassMaterial {
-    #[uniform(0)]
-    pub params: TimeGlassParams,
-    #[texture(1, dimension = "cube")]
-    #[sampler(2)]
-    pub older: Handle<Image>,
-    #[texture(3, dimension = "cube")]
-    #[sampler(4)]
-    pub newer: Handle<Image>,
-}
-
-impl UiMaterial for TimeGlassMaterial {
-    fn fragment_shader() -> ShaderRef {
-        SHADER.into()
-    }
-}
 
 /// The glass node, with what it shows this frame.
 #[derive(Component, Default, Debug)]
@@ -118,7 +84,7 @@ impl Plugin for TimeGlassMaterialPlugin {
             .world_mut()
             .resource_mut::<Assets<Shader>>()
             .insert(SHADER.id(), shader);
-        app.add_plugins(UiMaterialPlugin::<TimeGlassMaterial>::default());
+        timefly_materials::ui::register_time_glass_material(app);
     }
 }
 

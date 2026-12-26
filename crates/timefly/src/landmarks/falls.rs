@@ -3,19 +3,10 @@
 //!
 //! [`Finish::Falls`]: timefly_landmarks::models::Finish::Falls
 
-use bevy::asset::uuid_handle;
-use bevy::pbr::{ExtendedMaterial, MaterialExtension, MaterialPlugin};
 use bevy::prelude::*;
-use bevy::render::render_resource::{AsBindGroup, ShaderType};
-use bevy::shader::ShaderRef;
+pub use timefly_materials::landmarks::{FALLS_SHADER, FallsExtension, FallsLook, FallsMaterial};
 
 use crate::scene::{BOULDER_SHADE_FLOOR, full_sun_illumination};
-
-/// `falling_water.wesl`.
-pub const FALLS_SHADER: Handle<Shader> = uuid_handle!("8c2e5b14-90d7-4f3a-9a61-e2b7c40f5d93");
-
-/// A landmark's falling water.
-pub type FallsMaterial = ExtendedMaterial<StandardMaterial, FallsExtension>;
 
 /// How fast (m/s) the broad and the fine strands fall. Water that has dropped 5 m free falls at
 /// 10 m/s; the spray round it is slower.
@@ -26,32 +17,6 @@ const STRETCH: f32 = 9.0;
 /// What of the water's colour (linear) is left between the strands: dark, and greener than white
 /// water.
 const GAPS: Vec3 = Vec3::new(0.24, 0.38, 0.40);
-
-/// `falling_water.wesl`'s `FallsLook`.
-#[derive(Clone, Copy, Debug, Default, ShaderType, Reflect, PartialEq)]
-pub struct FallsLook {
-    /// x, y: [`FALL_MS`]; z: [`STRAND_M`]; w: [`STRETCH`].
-    pub strands: Vec4,
-    /// rgb: [`GAPS`]; w: the shade floor's emissive.
-    pub gaps: Vec4,
-}
-
-#[derive(Asset, AsBindGroup, Reflect, Debug, Clone, Default)]
-pub struct FallsExtension {
-    #[uniform(100)]
-    pub look: FallsLook,
-}
-
-impl MaterialExtension for FallsExtension {
-    fn fragment_shader() -> ShaderRef {
-        FALLS_SHADER.into()
-    }
-
-    // The region camera's prepass is the plants'.
-    fn enable_prepass() -> bool {
-        false
-    }
-}
 
 /// The material of falling water of `colour` (sRGB) where it is whitest.
 pub fn material(colour: [u8; 3]) -> FallsMaterial {
@@ -68,7 +33,7 @@ pub fn material(colour: [u8; 3]) -> FallsMaterial {
 
 /// The shader and the material's render plugin.
 pub fn register(app: &mut App) {
-    if app.is_plugin_added::<MaterialPlugin<FallsMaterial>>() {
+    if !timefly_materials::landmarks::register_falls_material(app) {
         return;
     }
     let shader = Shader::from_wesl(
@@ -79,7 +44,6 @@ pub fn register(app: &mut App) {
         .world_mut()
         .resource_mut::<Assets<Shader>>()
         .insert(FALLS_SHADER.id(), shader);
-    app.add_plugins(MaterialPlugin::<FallsMaterial>::default());
 }
 
 #[cfg(test)]

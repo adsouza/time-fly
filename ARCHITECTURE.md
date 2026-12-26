@@ -28,22 +28,26 @@ The main components are listed below.
    `bevy_math` only, so its decisions build and test without Bevy.
 4. **`timefly_geom`** (Rust) holds the shared procedural mesh primitives (flat, smooth and graded
    meshes, profiles, ovals, tapers) with no ECS or domain dependencies.
-5. **`timefly_landmarks`** (Rust) generates each landmark stage's model, coloured meshes and
+5. **`timefly_materials`** (Rust) holds the game's Bevy PBR and UI material structs, their
+   `Material` / `MaterialExtension` / `UiMaterial` impls, and their `MaterialPlugin` /
+   `UiMaterialPlugin` registrations, with no `timefly_*` domain dependencies. Keeping them in
+   their own crate compiles and caches those Bevy generic monomorphizations outside `timefly`.
+6. **`timefly_landmarks`** (Rust) generates each landmark stage's model, coloured meshes and
    colliders in three levels of detail, from the core's typed params, and seats it on the drawn
    ground. It uses `timefly_geom` and Bevy's math, mesh and colour crates with no ECS
    (`tools/dev/check-architecture.py` holds it to that), so its models build and test without the
    game; the shell spawns them.
-6. **`timefly_railways`** (Rust) holds pure railway geometry, tile decoding, bridge and approach
+7. **`timefly_railways`** (Rust) holds pure railway geometry, tile decoding, bridge and approach
    fitting, urban beds, terrain cuts, cable-car paths, and train route/model/motion math. It
    depends only on `timefly_core`, `timefly_geom`, `ruzstd`, and Bevy's math/mesh/transform crates
    with no ECS, audio, landmark, or settlement dependencies; the shell's `railways` module spawns
    meshes, streams `INDEX` tiles, and runs traffic.
-7. **`timefly_wildlife`** (Rust) builds the animal models with their motions and decides what a
+8. **`timefly_wildlife`** (Rust) builds the animal models with their motions and decides what a
    shrub tile shows (`survey::decide`): which animals, where they stand on the drawn ground and
    what they feed at. Like the landmarks it uses `timefly_geom` and Bevy's math, mesh and colour
    crates with no ECS; the shell's `wildlife` module spawns, animates and sounds them, and gives it
    the plant meshes' leaf cards (`Land::leaves`).
-8. **`timefly_settlement`** (Rust) builds the settlements' buildings from the core's layouts
+9. **`timefly_settlement`** (Rust) builds the settlements' buildings from the core's layouts
    (the form meshes, the kit families with their materials and finishes, the kit textures'
    texels) and lays out a settlement tile a step at a time (`tiles::TileJob`): its sites, the
    surveyed buildings and roads it reads from the survey packs, street frontages, suburban
@@ -52,14 +56,14 @@ The main components are listed below.
    buildings and roads, packing the textures into GPU arrays. The texels come from **`timefly_texgen`**,
    plain procedural texture helpers (periodic noise, cells, mips, the natural ground textures)
    with no dependencies, which the shell's ground and plant textures share.
-9. **`timefly`** (Rust, Bevy 0.20) is the game: the imperative shell that loads the assets, runs
+10. **`timefly`** (Rust, Bevy 0.20) is the game: the imperative shell that loads the assets, runs
    the core's functions from Bevy systems, renders with WESL shaders, and handles input, UI and
    diagnostics. It builds natively and for the web (`wasm32-unknown-unknown`, once for WebGPU and once for WebGL2).
-10. **`timefly_score`** (Rust) holds the game's music, MIDI files, and the sampler that performs
+11. **`timefly_score`** (Rust) holds the game's music, MIDI files, and the sampler that performs
    it: the score's events, the orchestra's table, voices, the hall and the player that fades,
    rests and starts over. It has no Bevy and does not allocate while playing; the shell's
    `audio::music` loads the instruments' recordings and runs it on the audio thread.
-11. **`timefly_worker`** (Rust, WebAssembly) schedules generation and water passes for the web,
+12. **`timefly_worker`** (Rust, WebAssembly) schedules generation and water passes for the web,
    and between them places the settlement tiles of the regions it made. It depends only on the
    core, worldgen, the settlements and the JavaScript bindings. The game tests its engine
    natively using the same wire messages.
@@ -80,6 +84,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
                                          timefly_core + timefly_flow (pure logic)
                                          timefly_worldgen (region generation)
                                          timefly_geom (shared mesh primitives)
+                                         timefly_materials (Bevy PBR/UI materials and plugins)
                                          timefly_landmarks (landmark models)
                                          timefly_railways (railway geometry, tiles, routing, stock)
                                          timefly_wildlife (animal models and survey)
@@ -96,6 +101,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | `crates/timefly_worldgen/` | Region generation: the generator, its passes, the native and time-sliced runs and the worker's wire format; pure, like the core. |
 | `crates/timefly_flow/` | Pure application decisions and a JSON replay example. |
 | `crates/timefly_geom/` | Shared procedural mesh primitives; no ECS and no domain dependencies. |
+| `crates/timefly_materials/` | Bevy PBR/UI material types, shader handles, and `MaterialPlugin` / `UiMaterialPlugin` registrations; no `timefly_*` dependencies. |
 | `crates/timefly_landmarks/` | The landmark models and the drawn-ground seat; no ECS. |
 | `crates/timefly_railways/` | Pure railway geometry, tile decoding, bridge/approach fitting, urban beds, cuts, cable paths, and train motion math; no ECS. |
 | `crates/timefly_wildlife/` | The animal models, rosters and the shrub-tile survey; no ECS. |

@@ -19,6 +19,15 @@ APP = ROOT / "timefly"
 # Shared procedural mesh primitives: pure, no ECS, no domain dependencies.
 GEOM = ROOT / "timefly_geom"
 GEOM_DEPS = ("bevy_asset", "bevy_color", "bevy_math", "bevy_mesh")
+# Bevy PBR and UI material structs and their MaterialPlugin registrations: no timefly_* domain
+# dependencies, so MaterialPlugin<M> monomorphizations compile and cache outside the shell.
+MATERIALS = ROOT / "timefly_materials"
+MATERIALS_DEPS = (
+    "bevy_app", "bevy_asset", "bevy_color", "bevy_derive", "bevy_ecs", "bevy_extract",
+    "bevy_image", "bevy_log", "bevy_material", "bevy_math", "bevy_mesh", "bevy_pbr",
+    "bevy_reflect", "bevy_render", "bevy_shader", "bevy_ui_render", "bevy_utils", "bytemuck",
+    "tracing",
+)
 # The landmark models: pure generators from the core's typed stages to meshes and colliders. The
 # shell's `landmarks` module spawns them; the crate itself never touches the ECS.
 LANDMARKS = ROOT / "timefly_landmarks"
@@ -757,7 +766,8 @@ def violations(
         if dep["kind"] != "dev" and dep["name"] not in WILDLIFE_DEPS:
             yield f"animal models cannot depend on {dep['name']}"
     for crate, allowed in (
-        ("timefly_geom", GEOM_DEPS), ("timefly_railways", RAILWAYS_DEPS),
+        ("timefly_geom", GEOM_DEPS), ("timefly_materials", MATERIALS_DEPS),
+        ("timefly_railways", RAILWAYS_DEPS),
         ("timefly_settlement", SETTLEMENT_DEPS), ("timefly_texgen", TEXGEN_DEPS),
         ("timefly_score", SCORE_DEPS),
         ("timefly_worldgen", WORLDGEN_DEPS),

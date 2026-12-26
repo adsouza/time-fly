@@ -244,7 +244,7 @@ fn set_clip<M: GlobeParamsMaterial>(
     handle: &Handle<M>,
     valid: [Option<NodeRect>; 2],
 ) {
-    let want = |p: GlobeParams| p.with_clip(valid);
+    let want = |p: GlobeParams| super::material::with_clip(p, valid);
     if let Some(m) = materials.get(handle)
         && want(*m.params()) != *m.params()
         && let Some(mut m) = materials.get_mut(handle)

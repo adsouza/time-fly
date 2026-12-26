@@ -5823,6 +5823,7 @@ dependencies = [
  "timefly_flow",
  "timefly_geom",
  "timefly_landmarks",
+ "timefly_materials",
  "timefly_railways",
  "timefly_score",
  "timefly_settlement",
@@ -5890,6 +5891,31 @@ dependencies = [
  "serde_json",
  "timefly_core",
  "timefly_geom",
+]
+
+[[package]]
+name = "timefly_materials"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_asset",
+ "bevy_color",
+ "bevy_derive",
+ "bevy_ecs",
+ "bevy_extract",
+ "bevy_image",
+ "bevy_log",
+ "bevy_material",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_reflect",
+ "bevy_render",
+ "bevy_shader",
+ "bevy_ui_render",
+ "bevy_utils",
+ "bytemuck",
+ "tracing",
 ]
 
 [[package]]

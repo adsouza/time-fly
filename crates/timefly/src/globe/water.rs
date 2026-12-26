@@ -289,11 +289,12 @@ fn set_water<M: GlobeParamsMaterial>(
     (strength, bucket_n, run_base): (f32, u32, u32),
 ) {
     if let Some(m) = materials.get(handle)
-        && m.params().water != m.params().with_water(strength, bucket_n, run_base).water
+        && m.params().water
+            != super::material::with_water(*m.params(), strength, bucket_n, run_base).water
         && let Some(mut m) = materials.get_mut(handle)
     {
         let params = m.params_mut();
-        *params = params.with_water(strength, bucket_n, run_base);
+        *params = super::material::with_water(*params, strength, bucket_n, run_base);
     }
 }
 

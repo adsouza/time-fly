@@ -14,15 +14,12 @@
 //! [`TerrainLook::mouths`]: super::material::TerrainLook::mouths
 
 use bevy::math::DVec2;
-use bevy::mesh::{MeshVertexAttribute, VertexAttributeValues, VertexFormat};
+use bevy::mesh::VertexAttributeValues;
 use bevy::prelude::*;
 use timefly_core::terrain::Patch;
+pub use timefly_materials::terrain::ATTRIBUTE_SOLID;
 
 use super::grid_mesh;
-
-/// Marks a mesh whose ground has no holes. Its values mean nothing and no shader reads them.
-pub const ATTRIBUTE_SOLID: MeshVertexAttribute =
-    MeshVertexAttribute::new("TimeflySolidGround", 0x7f1e_0a02, VertexFormat::Unorm8x4);
 
 /// What the shader's own arithmetic may add to a hole's reach (m): it works in `f32`.
 const SLACK_M: f64 = 1.0;

@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/timefly_flow", "crates/timefly_core", "crates/timefly_worldgen", "crates/timefly_geom", "crates/timefly_landmarks", "crates/timefly_railways", "crates/timefly_wildlife", "crates/timefly_texgen", "crates/timefly_score", "crates/timefly_settlement", "crates/timefly", "crates/timefly_worker"]
+members = ["crates/timefly_flow", "crates/timefly_core", "crates/timefly_worldgen", "crates/timefly_geom", "crates/timefly_landmarks", "crates/timefly_railways", "crates/timefly_wildlife", "crates/timefly_texgen", "crates/timefly_score", "crates/timefly_settlement", "crates/timefly_materials", "crates/timefly", "crates/timefly_worker"]
 resolver = "3"
 
 # `wesl` 0.6.0 puts the parts of a composed shader in the order of a randomly seeded hash map, so a
@@ -34,6 +34,9 @@ codegen-units = 64
 codegen-units = 64
 
 [profile.dev.package.timefly_landmarks]
+codegen-units = 64
+
+[profile.dev.package.timefly_materials]
 codegen-units = 64
 
 # proptest 1.12's float sampler has a debug assertion with the wrong sign: for a range like
@@ -97,6 +100,9 @@ codegen-units = 1
 opt-level = "s"
 
 [profile.web-release.package.timefly_landmarks]
+opt-level = "s"
+
+[profile.web-release.package.timefly_materials]
 opt-level = "s"
 
 [profile.web-release.package.glam]

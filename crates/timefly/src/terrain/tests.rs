@@ -2227,6 +2227,10 @@ fn shell_code() -> Vec<(std::path::PathBuf, String)> {
         &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
         &mut files,
     );
+    sources(
+        &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../timefly_materials/src"),
+        &mut files,
+    );
     files
         .into_iter()
         .map(|file| {

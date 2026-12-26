@@ -3,16 +3,10 @@
 //! behind it. `ui::notices` instead draws its pictures into an image, says where on the view it
 //! goes ([`CloudPicture`]), and this lays it there as one quad (`cloud_picture.wesl`).
 
-use bevy::asset::uuid_handle;
 use bevy::camera::CameraProjection;
 use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
-use bevy::mesh::MeshVertexBufferLayoutRef;
-use bevy::pbr::{MaterialPipeline, MaterialPipelineKey};
 use bevy::prelude::*;
-use bevy::render::render_resource::{
-    AsBindGroup, RenderPipelineDescriptor, ShaderType, SpecializedMeshPipelineError,
-};
-use bevy::shader::ShaderRef;
+use timefly_materials::cloud::{PICTURE_SHADER, PictureMaterial, PictureParams};
 
 use super::circle::{self, FlyCircle};
 use super::{
@@ -24,7 +18,6 @@ use crate::fly_camera::FlySystems;
 use crate::globe_flight::GlobeFlightSystems;
 use crate::scene::CLOUD_LAYER;
 
-const PICTURE_SHADER: Handle<Shader> = uuid_handle!("2f7c3a9e-84d1-4b06-9e5d-c1a70b86f3d2");
 /// The quad's view depth over the distance to the fly: past the fly and its wings, short of the
 /// cloud ([`DEPTH_PAST_FLY`]).
 const PICTURE_PAST_FLY: f32 = 1.1;
@@ -65,50 +58,6 @@ impl Tour {
     }
 }
 
-/// `PictureParams` in `cloud_picture.wesl`.
-#[derive(ShaderType, Copy, Clone, Debug, Default, PartialEq)]
-struct PictureParams {
-    area: Vec4,
-    fly: Vec4,
-    state: Vec4,
-    in_front: [Vec4; 2],
-}
-
-#[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
-struct PictureMaterial {
-    #[uniform(0)]
-    params: PictureParams,
-    #[texture(1)]
-    #[sampler(2)]
-    image: Handle<Image>,
-}
-
-impl Material for PictureMaterial {
-    fn vertex_shader() -> ShaderRef {
-        PICTURE_SHADER.into()
-    }
-    fn fragment_shader() -> ShaderRef {
-        PICTURE_SHADER.into()
-    }
-    fn alpha_mode(&self) -> AlphaMode {
-        AlphaMode::Premultiplied
-    }
-    fn enable_prepass() -> bool {
-        false
-    }
-    fn enable_shadows() -> bool {
-        false
-    }
-    fn specialize(
-        _pipeline: &MaterialPipeline,
-        descriptor: &mut RenderPipelineDescriptor,
-        layout: &MeshVertexBufferLayoutRef,
-        _key: MaterialPipelineKey<Self>,
-    ) -> Result<(), SpecializedMeshPipelineError> {
-        super::draw_in_clip_space(descriptor, layout)
-    }
-}
-
 /// Marks the picture's quads: the one the fly is in front of, and the one with what is in front
 /// of the fly.
 #[derive(Component, Clone, Copy, Debug, PartialEq)]
@@ -134,8 +83,8 @@ pub(super) fn add_picture(app: &mut App) {
         .world_mut()
         .resource_mut::<Assets<Shader>>()
         .insert(PICTURE_SHADER.id(), shader);
-    app.add_plugins(MaterialPlugin::<PictureMaterial>::default())
-        .init_resource::<CloudPicture>()
+    timefly_materials::cloud::register_picture_material(app);
+    app.init_resource::<CloudPicture>()
         .init_resource::<FlyCircle>()
         .add_systems(
             Update,

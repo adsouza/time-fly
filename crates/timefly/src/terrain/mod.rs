@@ -55,7 +55,6 @@ use bevy::camera::visibility::{NoAutoAabb, RenderLayers, VisibilitySystems};
 use bevy::light::SimulationLightSystems;
 use bevy::math::{DVec2, DVec3};
 use bevy::mesh::{Indices, MeshTag, PrimitiveTopology};
-use bevy::pbr::MaterialPlugin;
 use bevy::prelude::*;
 use bevy::render::render_resource::BufferUsages;
 use bevy::render::storage::ShaderBuffer;
@@ -653,7 +652,7 @@ impl Plugin for TerrainCdlodPlugin {
             .resource_mut::<Assets<ShaderBuffer>>()
             .insert(COARSE_PAINT_NOISE.id(), cache)
             .expect("the coarse paint cache has a fixed asset ID");
-        app.add_plugins(MaterialPlugin::<TerrainMaterial>::default());
+        timefly_materials::terrain::register_terrain_material(app);
         ground_tiles::add_ground_tiles(app);
         patch_upload::add_patch_upload(app);
         add_terrain_systems(app);
