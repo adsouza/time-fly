@@ -75,9 +75,10 @@ const PAGE_STEP: u32 = 64;
 /// The fewest and most pages: 100 MB and 400 MB.
 const FEWEST_PAGES: u32 = 128;
 const MOST_PAGES: u32 = 512;
-/// The most on a phone or tablet: 200 MB. An iPad ended Safari's graphics process at 1.4 GB
-/// (#1201), of which the game's textures and buffers were about 1.
-const MOST_PAGES_MOBILE: u32 = 256;
+/// The most on a phone or tablet: 300 MB. An iPad ended Safari's graphics process at 1.4 GB
+/// (#1201), of which the game's textures and buffers were about 1. With 256, fields in the middle
+/// distance blurred at an iPad's full size.
+const MOST_PAGES_MOBILE: u32 = 384;
 /// The pages for each million pixels of the view, over the fewest: a view of 2560 x 1440 gets the
 /// most.
 const PAGES_A_MEGAPIXEL: f64 = 105.0;
@@ -427,7 +428,7 @@ mod tests {
         ];
         let pages = |mobile| sizes.map(|(x, y)| pages_for(UVec2::new(x, y), mobile));
         assert_eq!(pages(false), [192, 256, 384, MOST_PAGES, MOST_PAGES]);
-        assert_eq!(pages(true), [192, 256, 256, 256, 256]);
+        assert_eq!(pages(true), [192, 256, 384, 384, 384]);
         // WebGPU promises 256 layers of 2048 texels a side.
         assert!(MOST_PAGES / PAGES_A_SIDE.pow(2) <= 256 && PAGES_A_SIDE * select::PAGE <= 2048);
         assert_eq!(PAGE_STEP % PAGES_A_SIDE.pow(2), 0);
