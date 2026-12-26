@@ -90,23 +90,13 @@ strip = true
 codegen-units = 1
 
 # Dependencies (Bevy and the rest) optimize for size on the web: GitHub Pages serves at most
-# 100 MB per file, and this took the wasm's code from 61.5 MB to 47.5 MB (2026-12-10). Our
-# region-generation, simulation, rendering and vector-math crates stay at opt-level 3; the
-# one-shot procedural model builders and score crates optimize for size (`timefly_landmarks`
-# alone is ~7.8 MB of source and runs only when spawning a visited landmark).
+# 100 MB per file, and this took the wasm's code from 61.5 MB to 47.5 MB (2026-12-10). Our own
+# crates stay at opt-level 3 (along with the vector math they lean on), except `timefly_landmarks`
+# (~7.8 MB of one-shot procedural landmark builders, called only when spawning a visited landmark).
 [profile.web-release.package."*"]
 opt-level = "s"
 
 [profile.web-release.package.timefly_landmarks]
-opt-level = "s"
-
-[profile.web-release.package.timefly_wildlife]
-opt-level = "s"
-
-[profile.web-release.package.timefly_railways]
-opt-level = "s"
-
-[profile.web-release.package.timefly_score]
 opt-level = "s"
 
 [profile.web-release.package.glam]

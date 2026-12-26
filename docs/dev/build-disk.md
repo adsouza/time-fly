@@ -20,9 +20,8 @@ cargo never removes stale artifacts. On a laptop with a few GB free this fills t
 - `dist` inherits `release` and enables thin LTO (keeping the default 16 codegen units so huge
   crates aren't compiled as a single monolithic LLVM module) for tagged Linux packages.
 - `web-release` inherits `dist`, disables debug info, strips the wasm, sets `codegen-units = 1`,
-  and compiles dependencies plus the one-shot procedural model/score crates (`timefly_landmarks`,
-  `timefly_wildlife`, `timefly_railways`, `timefly_score`) at `opt-level = "s"` to stay well
-  under GitHub Pages' 100 MB per-file limit.
+  and compiles dependencies plus `timefly_landmarks` (one-shot procedural landmark builders) at
+  `opt-level = "s"` to stay well under GitHub Pages' 100 MB per-file limit.
 - `ci-test` inherits `dev` and builds dependencies at optimization level 0 to reduce CI compile time.
 - `real-data` inherits `dev` and optimizes both the core simulation and its dependencies at level 3
   for the CPU-intensive real-bake tests. CI builds only `timefly_core` with this profile.
