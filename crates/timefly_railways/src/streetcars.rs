@@ -3,8 +3,8 @@
 use super::{Cell, MAX_TILE_BYTES, RailClearance};
 use bevy_math::{DVec2, Vec3, Vec3Swizzles};
 use std::{collections::BTreeMap, io::Read};
+use timefly_core::transport::streetcar_lines;
 
-const LINES: &[u8] = include_bytes!("../../../data/streetcars/lines.bin");
 pub const DIRECTED: u8 = 128;
 // Only used in the shared mesh and bridge builder. Streetcar and railway
 // exports have overlapping class numbers and different coordinate scales.
@@ -15,7 +15,8 @@ fn word(bytes: &[u8]) -> usize {
 }
 
 fn directory() -> (&'static [[u8; 12]], &'static [u8]) {
-    let (index, frames) = LINES[4..].split_at(word(LINES) * 12);
+    let lines = streetcar_lines();
+    let (index, frames) = lines[4..].split_at(word(lines) * 12);
     (index.as_chunks().0, frames)
 }
 

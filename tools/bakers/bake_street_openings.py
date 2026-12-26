@@ -9,6 +9,8 @@ The game lays today's streets at past stops (`replanned.rs`). An avenue driven t
 town since would stand there too, so `data/roads/modern/avenues.json` lists such avenues by name
 with the year each was open and its source. The street packs hold no names: this script finds
 each pack's street beside an Overture segment of that name and writes its id under that year.
+The map tiles gather many short streets of one class under a single id. Those are told apart
+piece by piece, and a dated piece is written as its id and its first point (`pieces`).
 
 Two more rules hold in each town. A long wide street without a name is a ramp or a ring road
 (`unnamed_wide`); a short one is a crossing. Of a street mapped as two carriageways, the second came with its widening
@@ -83,24 +85,27 @@ def _named(release, box):
 
 
 def _streets(box):
-    """Each street of the packs with its middle in the box: id, width (m) and line (degrees)."""
+    """Each street of the packs with its middle in the box: id, width (m), line (degrees), middle
+    and pieces, each its first point as the packs hold it and its line."""
     west, south, east, north = (round(v * 1e7) for v in box)
     index = json.loads((DATA / "index.json").read_bytes())
     inflate = zstandard.ZstdDecompressor().decompress
-    lines, widths = defaultdict(list), {}
+    lines, widths = defaultdict(dict), {}
     for pack, (w, s, e, n, *_) in enumerate(index):
         if w > east or e < west or s > north or n < south:
             continue
         for _, _, payload in _road_frames((PACKS / f"{pack}.rds").read_bytes()):
             for row in modern_road_codec.decode(inflate(payload)):
                 if row[7] == 0:
-                    lines[row[0]].append(LineString([(x / 1e7, y / 1e7) for x, y in row[8]]))
+                    line = LineString([(x / 1e7, y / 1e7) for x, y in row[8]])
+                    lines[row[0]].setdefault(tuple(row[8][0]), []).append(line)
                     widths[row[0]] = row[3]
-    for id_, parts in lines.items():
-        line = unary_union(parts)
+    for id_, starts in lines.items():
+        pieces = [(start, unary_union(of)) for start, of in starts.items()]
+        line = unary_union([of for _, of in pieces])
         middle = line.interpolate(0.5, normalized=True)
         if box[0] < middle.x < box[2] and box[1] < middle.y < box[3]:
-            yield id_, widths[id_], line, middle
+            yield id_, widths[id_], line, middle, pieces
 
 
 def _bearing(line):
@@ -139,7 +144,8 @@ def _name_of(line, segments, tree):
 
 @traced
 def openings(town, release):
-    """The year each street of `town` was cut by, for those cut since the old town was laid out."""
+    """The year each street of `town` was cut by, for those cut since the old town was laid out,
+    by its id, or by the id and first point of a piece."""
     metres = _plane(town["box"])
     segments = [(name, metres(g)) for name, g in _named(release, town["box"])]
     tree = STRtree([g for _, g in segments])
@@ -151,16 +157,24 @@ def openings(town, release):
         for name in a["names"]
     }
     years, streets, found = {}, defaultdict(list), set()
-    for id_, width, line, middle in _streets(town["box"]):
-        line = metres(line)
-        name = _name_of(line, segments, tree)
+
+    def cut(name, lat):
         found.add(name)
         for a in whole:
-            if (
-                name in a["names"]
-                and a.get("north_of", -90) <= middle.y < a.get("south_of", 90)
-            ):
-                years[id_] = a["year"]
+            south, north = a.get("north_of", -90), a.get("south_of", 90)
+            if name in a["names"] and south <= lat < north:
+                return a["year"]
+        return None
+
+    for id_, width, line, middle, pieces in _streets(town["box"]):
+        line = metres(line)
+        name = _name_of(line, segments, tree)
+        if year := cut(name, middle.y):
+            years[id_] = year
+        if name is None:
+            for start, piece in pieces:
+                if year := cut(_name_of(metres(piece), segments, tree), start[1] / 1e7):
+                    years[(id_, *start)] = year
         if name is None and width >= WIDE_M and line.length > CROSSING_M:
             years[id_] = town["unnamed_wide"]
         elif id_ not in years and name and width >= CARRIAGEWAY_M:
@@ -176,16 +190,22 @@ def openings(town, release):
 @traced
 def main():
     table = json.loads((DATA / "avenues.json").read_bytes())
-    by_year = defaultdict(set)
+    streets, pieces = defaultdict(set), defaultdict(set)
     for town in table["towns"]:
-        for id_, year in openings(town, table["release"]).items():
-            by_year[year].add(id_)
-    rows = (
-        f'"{year}": {json.dumps(sorted(ids), separators=(",", ":"))}'
-        for year, ids in sorted(by_year.items())
+        for key, year in openings(town, table["release"]).items():
+            (pieces if isinstance(key, tuple) else streets)[year].add(key)
+    tables = (
+        f'"{kind}": {{\n'
+        + ",\n".join(
+            f'"{year}": {json.dumps(sorted(keys), separators=(",", ":"))}'
+            for year, keys in sorted(of.items())
+        )
+        + "\n}"
+        for kind, of in (("streets", streets), ("pieces", pieces))
     )
-    (DATA / "openings.json").write_text("{\n" + ",\n".join(rows) + "\n}\n")
-    print({year: len(ids) for year, ids in sorted(by_year.items())})
+    (DATA / "openings.json").write_text("{\n" + ",\n".join(tables) + "\n}\n")
+    for of in (streets, pieces):
+        print({year: len(keys) for year, keys in sorted(of.items())})
 
 
 if __name__ == "__main__":

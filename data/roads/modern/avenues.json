@@ -112,6 +112,182 @@
      "source": "Not on the map of 1893 (Library of Congress, g7824x.ct003298); the year is a guess"
     }
    ]
+  },
+  {
+   "id": "rome",
+   "box": [12.455, 41.88, 12.4965, 41.916],
+   "unnamed_wide": 1960,
+   "second_carriageway": 1930,
+   "avenues": [
+    {
+     "year": 1824,
+     "names": ["Viale Gabriele D'Annunzio", "Viale della Trinità dei Monti", "Viale dell'Obelisco", "Viale Valadier", "Piazza Bucharest", "Piazzale Napoleone Primo"],
+     "source": "Valadier's Pincio gardens: https://en.wikipedia.org/wiki/Pincian_Hill; the year is a guess"
+    },
+    {
+     "year": 1880,
+     "names": ["Via Nazionale", "Via Genova", "Via Palermo", "Via Piacenza", "Via Venezia", "Via Napoli", "Via Firenze", "Via Torino", "Via Modena", "Via Parma", "Via Ferrara", "Via Milano", "Via Mazzarino", "Via Agostino Depretis"],
+     "source": "The new quarter of the first plans after 1870, over the vineyards of Nolli's plan: https://www.romeartlover.it/Streets.html; the year is a guess"
+    },
+    {
+     "year": 1885,
+     "names": ["Via Quattro Novembre", "Via Ventiquattro Maggio", "Largo Magnanapoli"],
+     "source": "Via Nazionale carried down to Piazza Venezia: https://it.wikisource.org/wiki/Piano_regolatore_di_Roma_1883_-_Relazione/Prosecuzione_della_via_Nazionale; the year is a guess"
+    },
+    {
+     "year": 1886,
+     "names": ["Corso Vittorio Emanuele Secondo", "Corso Vittorio Emanuele II", "Largo di Torre Argentina"],
+     "source": "Cleared from 1883: https://romacentocinquanta.it/wp/percorso/demolire-per-ricostruire-roma/; made by a resolution of 1886: https://en.wikipedia.org/wiki/Corso_Vittorio_Emanuele_II,_Rome"
+    },
+    {
+     "year": 1888,
+     "names": ["Via Arenula", "Largo Arenula", "Piazza Benedetto Cairoli", "Ponte Garibaldi", "Viale di Trastevere", "Piazza Giuseppe Gioachino Belli", "Piazza Sidney Sonnino", "Via Luciano Manara", "Via Emilio Morosini", "Via degli Strengari"],
+     "source": "Cut after 1870: https://www.romeartlover.it/Streets.html; the year is Ponte Garibaldi's"
+    },
+    {
+     "year": 1888,
+     "names": ["Largo del Tritone"],
+     "source": "https://it.wikipedia.org/wiki/Via_del_Tritone"
+    },
+    {
+     "year": 1890,
+     "names": ["Via Cavour", "Via degli Annibaldi", "Via Giovanni Lanza"],
+     "source": "Cut after the plan of 1883: https://www.romeartlover.it/Streets.html; the year is a guess"
+    },
+    {
+     "year": 1890,
+     "names": ["Passeggiata del Gianicolo", "Via del Gianicolo"],
+     "source": "Not on Nolli's plan of 1748; the year is a guess"
+    },
+    {
+     "year": 1895,
+     "names": ["Via Catalana", "Via del Tempio"],
+     "source": "The Ghetto pulled down in 1888 and laid out afresh; the year is a guess"
+    },
+    {
+     "year": 1900,
+     "names": ["Lungotevere Arnaldo da Brescia", "Lungotevere in Augusta", "Lungotevere Marzio", "Lungotevere Tor di Nona", "Lungotevere degli Altoviti", "Lungotevere dei Fiorentini", "Lungotevere dei Sangallo", "Lungotevere dei Tebaldi", "Lungotevere dei Vallati", "Lungotevere De' Cenci", "Lungotevere dei Pierleoni", "Lungotevere Aventino", "Lungotevere dei Mellini", "Lungotevere Michelangelo", "Lungotevere Prati", "Lungotevere Castello", "Lungotevere in Sassia", "Lungotevere Gianicolense", "Lungotevere della Farnesina", "Lungotevere Raffaello Sanzio", "Lungotevere degli Anguillara", "Lungotevere degli Alberteschi", "Lungotevere Ripa", "Passeggiata di Ripetta", "Piazza Trilussa", "Piazza di Ponte Umberto Primo", "Piazza di Ponte Sant'Angelo", "Piazza della Rovere", "Piazza Pasquale Paoli", "Rampa del Sangallo", "Piazza Adriana", "Via Ferdinando di Savoia", "Via Luisa di Savoia", "Via Maria Adelaide", "Via Principessa Clotilde", "Ponte Regina Margherita", "Ponte Umberto Primo", "Ponte Cavour", "Ponte Palatino", "Via Triboniano"],
+     "source": "Built from 1876 to 1926: https://en.wikipedia.org/wiki/Lungotevere; the year is its middle"
+    },
+    {
+     "year": 1902,
+     "names": ["Traforo Umberto Primo", "Via del Traforo"],
+     "source": "Not on Nolli's plan of 1748; the year is a guess"
+    },
+    {
+     "year": 1906,
+     "names": ["Via Giuseppe Zanardelli"],
+     "source": "Under the plan of 1883 (https://www.archiviocapitolino.it/files/archivio/ripartizione_v_lavori_pubblici_-_piano_regolatore.pdf); the year is a guess"
+    },
+    {
+     "year": 1911,
+     "names": ["Ponte Vittorio Emanuele Secondo", "Via Acciaioli", "Largo Ottavio Tassoni", "Via di San Venanzio", "Ponte Giuseppe Mazzini"],
+     "source": "Not on Nolli's plan of 1748; the year is a guess"
+    },
+    {
+     "year": 1932,
+     "names": ["Via dei Fori Imperiali", "Via Barberini", "Largo di Santa Susanna", "Via Leonida Bissolati"],
+     "source": "https://romacentocinquanta.it/wp/percorso/demolire-per-ricostruire-roma/"
+    },
+    {
+     "year": 1933,
+     "names": ["Via del Teatro di Marcello", "Via Luigi Petroselli", "Piazza di Monte Savello"],
+     "source": "First stretch 1930: https://romacentocinquanta.it/wp/percorso/demolire-per-ricostruire-roma/"
+    },
+    {
+     "year": 1938,
+     "names": ["Corso del Rinascimento", "Piazza delle Cinque Lune"],
+     "source": "Opened 21 April 1938: https://it.wikipedia.org/wiki/Corso_del_Rinascimento"
+    },
+    {
+     "year": 1938,
+     "names": ["Piazza Augusto Imperatore", "Via Soderini"],
+     "source": "https://romacentocinquanta.it/wp/percorso/demolire-per-ricostruire-roma/"
+    },
+    {
+     "year": 1942,
+     "names": ["Ponte Principe Amedeo Savoia Aosta", "Galleria Principe Amedeo Savoia Aosta", "Sottopasso Principe Amedeo Savoia Aosta"],
+     "source": "Not on Nolli's plan of 1748; the year is a guess"
+    },
+    {
+     "year": 1950,
+     "names": ["Via della Conciliazione", "Via San Pio Decimo", "Via Domenico Silveri"],
+     "source": "https://romacentocinquanta.it/wp/percorso/demolire-per-ricostruire-roma/"
+    },
+    {
+     "year": 1972,
+     "names": ["Ponte Pietro Nenni"],
+     "source": "Not on Nolli's plan of 1748; the year is a guess"
+    },
+    {
+     "year": 2000,
+     "names": ["Sottovia Lungotevere in Sassia"],
+     "source": "Not on Nolli's plan of 1748; the year is a guess"
+    }
+   ]
+  },
+  {
+   "id": "cairo",
+   "box": [31.236, 30.022, 31.27, 30.063],
+   "unnamed_wide": 1960,
+   "second_carriageway": 1955,
+   "avenues": [
+    {
+     "year": 1850,
+     "names": ["شارع الموسكي", "شارع جوهر القائد"],
+     "source": "Muhammad Ali's New Street; not on the French survey of 1798 (Description de l'Égypte, État moderne, plate 26); the year is a guess"
+    },
+    {
+     "year": 1870,
+     "names": ["شارع الجمهوريه", "شارع عبد العزيز", "شارع محمد فريد", "شارع عماد الدين", "شارع نجيب الريحاني", "شارع 26 يوليو", "شارع الجنينه", "شارع المليجي", "شارع علي الكسار", "ميدان العتبه", "ميدان الأوبرا", "ميدان خزندار", "ميدان الجمهوريه", "شارع عدلي", "شارع عبد الخالق ثروت", "شارع قصر النيل", "شارع رشدي باشا", "شارع محمد صبري ابو علم", "شارع عبد السلام عارف - البستان سابقا", "شارع جامع شركس", "شارع التحرير", "شارع الشيخ ريحان", "شارع سامي البارودي", "شارع شريف باشا", "شارع طلعت حرب", "شارع نوبار", "شارع مجلس الشعب", "شارع خيرت", "شارع رمسيس", "شارع الجلاء", "شارع عرابي", "شارع منصور"],
+     "source": "In or beside Ismail's new quarters, laid out from 1867; not on the French survey of 1798; the year is a guess"
+    },
+    {
+     "year": 1872,
+     "names": ["شارع كلوت بك"],
+     "source": "Opened about 1872: https://gate.ahram.org.eg/News/5291187.aspx"
+    },
+    {
+     "year": 1874,
+     "names": ["شارع القلعه", "شارع الرفاعي", "شارع السلطان حسن"],
+     "source": "Built from 1874: https://cairo.gov.eg/en/culture/cairo-history/cairo-streets/old-streets/"
+    },
+    {
+     "year": 1895,
+     "names": ["شارع علي باشا", "شارع سكه راتب باشا الكبير", "شارع محمد قدري باشا", "شارع عبد المجيد اللبان"],
+     "source": "The new Hilmiyya, laid out from 1894: https://rawi-publishing.com/articles/the-master-of-diamonds-in-al-hilmiyyah; the year is a guess"
+    },
+    {
+     "year": 1899,
+     "names": ["شارع بورسعيد", "ميدان باب الشعريه"],
+     "source": "The Khalij canal, filled in from 1896 to 1899: https://en.wikipedia.org/wiki/Khalij_canal"
+    },
+    {
+     "year": 1925,
+     "names": ["شارع الجيش", "شارع كامل صدقي", "شارع البنهاوي"],
+     "source": "Not on the French survey of 1798 (Description de l'Égypte, État moderne, plate 26); the year is a guess"
+    },
+    {
+     "year": 1930,
+     "names": ["شارع الازهر"],
+     "source": "Not on the French survey of 1798 (Description de l'Égypte, État moderne, plate 26); the year is a guess"
+    },
+    {
+     "year": 1955,
+     "names": ["شارع صلاح سالم", "شارع المنصوريه", "شارع صلاح الدين الشرقي", "شارع صلاح الدين الغربى", "ميدان السيده عائشه الجديد", "شارع صالح الجعفري"],
+     "source": "Salah Salem Street, built in the 1950s: https://cairo.gov.eg/en/culture/cairo-history/cairo-streets/modern-streets/; the year is a guess"
+    },
+    {
+     "year": 1980,
+     "names": ["كوبري الازهر", "كوبري باب الخلق", "طريق الاوتوستراد", "طريق النصر", "كوبرى الاباجيه", "كوبري 6 أكتوبر"],
+     "source": "Not on the French survey of 1798 (Description de l'Égypte, État moderne, plate 26); the year is a guess"
+    },
+    {
+     "year": 2001,
+     "names": ["نفق الازهر"],
+     "source": "https://arabcont.com/English/project-79"
+    }
+   ]
   }
  ]
 }

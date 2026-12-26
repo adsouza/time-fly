@@ -18,6 +18,12 @@ pub const FIRST_TRAINS: CalendarYear = CalendarYear(1825);
 /// Streetcar tracks are drawn from this year (the first electric lines).
 pub const FIRST_STREETCARS: CalendarYear = CalendarYear(1885);
 
+/// The streetcar cells (`data/streetcars/lines.bin`, `tools/bakers/bake_streetcars.py`): 3.5 MB,
+/// so the game fetches them with its other large tables.
+pub fn streetcar_lines() -> &'static [u8] {
+    crate::packed::packed_bytes!("streetcars/lines.bin")
+}
+
 /// Whether the streetcar tracks of the landmark bridge `bridge` (a landmark id) cross it in
 /// `year`: Erasmus always, Dom Luís I from 1908 until 1959, Sydney Harbour until 1958.
 /// Other bridges carry no streetcars.
