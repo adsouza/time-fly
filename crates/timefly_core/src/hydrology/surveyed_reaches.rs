@@ -371,6 +371,25 @@ mod tests {
         }
     }
 
+    /// One straight chord ran under Rome's streets, hundreds of metres off the river's bends (the
+    /// pictures of 1776, 2026-12-25).
+    #[test]
+    fn both_course_tables_carry_the_tiber_round_romes_bends() {
+        use crate::hydrology::today_rivers::{parse_today_rivers, today_rivers_json};
+        for json in [
+            today_rivers_json(),
+            crate::packed::packed_text!("hydrology/rivers_today.json"),
+        ] {
+            let rivers = parse_today_rivers(json).expect("the table parses");
+            // The bridge, and the bend round Trastevere, 400 m east of the chord.
+            for at in [(41.90183, 12.46646), (41.8907, 12.4750)] {
+                let off = rivers.iter().map(|r| locate(&r.points, at).2);
+                let off = off.fold(f64::INFINITY, f64::min);
+                assert!(off < 60.0, "{off} m from {at:?}");
+            }
+        }
+    }
+
     #[test]
     fn both_course_tables_carry_the_yamuna_east_of_the_red_fort() {
         use crate::hydrology::today_rivers::{parse_today_rivers, today_rivers_json};
