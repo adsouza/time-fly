@@ -29,6 +29,7 @@ fn saved_ids_still_name_their_kinds() {
         ("wreck/thistlegorm", "SS Thistlegorm"),
         ("wreck/queenannesrevenge", "Queen Anne's Revenge"),
         ("sculpture/christoftheabyss", "Christ of the Abyss"),
+        ("sculpture/christofthedeep", "Christ of the Deep"),
         ("sculpture/oceanatlas", "Ocean Atlas"),
         ("sculpture/musa", "Museo Subacuático de Arte"),
     ] {
