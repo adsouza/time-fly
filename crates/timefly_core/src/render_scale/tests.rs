@@ -793,3 +793,29 @@ fn a_hasty_scale_settles_where_the_scene_fits_and_ignores_one_long_frame() {
     hasty_run(&mut c, stall, 1);
     assert_eq!(hasty_run(&mut c, light, 100).last(), Some(&1.0));
 }
+
+#[test]
+fn mobile_webgl_floor_and_start_scale_follow_dpr() {
+    assert_eq!(webgl_mobile_start_scale(3.0), 0.5);
+    assert_eq!(webgl_mobile_start_scale(2.0), 0.75);
+    assert_eq!(webgl_mobile_start_scale(1.0), 0.75);
+    assert_eq!(webgl_mobile_start_scale(f32::NAN), 0.75);
+    assert!((webgl_mobile_start_scale(4.0) - 0.375).abs() < 1e-6);
+
+    let mut c = RenderScaleController::hasty()
+        .with_min_scale(WEBGL_MOBILE_RENDER_SCALE_MIN)
+        .starting_at(webgl_mobile_start_scale(3.0));
+    assert_eq!(c.scale(), 0.5);
+    assert_eq!(c.min_scale(), WEBGL_MOBILE_RENDER_SCALE_MIN);
+    assert!(c.is_hasty());
+    let heavy = Scene {
+        fixed: 40.0,
+        pixels: 960.0,
+    };
+    let scales = hasty_run(&mut c, heavy, 30);
+    assert_eq!(scales.last(), Some(&WEBGL_MOBILE_RENDER_SCALE_MIN));
+    c.reset();
+    assert_eq!(c.scale(), 1.0);
+    assert_eq!(c.min_scale(), WEBGL_MOBILE_RENDER_SCALE_MIN);
+    assert!(c.is_hasty());
+}

@@ -39,7 +39,10 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat, TextureUsages};
 use bevy::ui::UiSystems;
 use bevy::window::{Monitor, OnMonitor, PresentMode, PrimaryWindow, WindowRef};
-use timefly_core::render_scale::{FrameLoad, RenderScaleController, ScaleChange, ScaleInput};
+use timefly_core::render_scale::{
+    FrameLoad, RenderScaleController, ScaleChange, ScaleInput, WEBGL_MOBILE_RENDER_SCALE_MIN,
+    webgl_mobile_start_scale,
+};
 
 use super::events::TerrainQualityChanged;
 use super::noise_quality::{NoiseQuality, Switch};
@@ -87,6 +90,9 @@ pub struct RenderScale {
     controller: RenderScaleController,
     /// The globe's, in the browser.
     globe: Option<RenderScaleController>,
+    /// Optional cap on the region's initial dynamic scale (mobile WebGL2 starts scaled down so
+    /// high-DPR phones never allocate full-resolution 3D render targets on entry).
+    start_scale: Option<f32>,
 }
 
 /// The world that draws scaled.
@@ -106,11 +112,36 @@ impl RenderScale {
                 None => RenderScaleController::dynamic(),
             },
             globe: None,
+            start_scale: None,
         };
         if cfg!(target_arch = "wasm32") {
             scale.with_globe()
         } else {
             scale
+        }
+    }
+
+    /// WebGL2 render scale: hasty drops on the region (WebGL2 lacks GPU timestamps so slow frames
+    /// must drop fast), and on mobile a DPR-capped initial scale with a lower floor so 3× DPR
+    /// phones never allocate full-resolution 3D render targets.
+    pub fn for_webgl(pin: Option<f32>, mobile: bool, dpr: f32) -> RenderScale {
+        if let Some(scale) = pin {
+            return RenderScale::new(Some(scale));
+        }
+        let start = mobile.then(|| webgl_mobile_start_scale(dpr));
+        let make = || {
+            let controller = RenderScaleController::hasty();
+            match start {
+                Some(scale) => controller
+                    .with_min_scale(WEBGL_MOBILE_RENDER_SCALE_MIN)
+                    .starting_at(scale),
+                None => controller,
+            }
+        };
+        RenderScale {
+            controller: make(),
+            globe: Some(make()),
+            start_scale: start,
         }
     }
 
@@ -132,6 +163,7 @@ impl RenderScale {
         RenderScale {
             controller: RenderScaleController::dynamic_at(scale),
             globe: None,
+            start_scale: None,
         }
     }
 
@@ -174,8 +206,18 @@ impl RenderScale {
     fn started(&self) -> RenderScaleController {
         match (self.controller.pin(), &self.globe) {
             (Some(pin), _) => RenderScaleController::pinned(pin),
-            (None, Some(globe)) => RenderScaleController::dynamic_at(globe.scale()),
-            (None, None) => RenderScaleController::dynamic(),
+            (None, Some(globe)) => {
+                let start = self
+                    .start_scale
+                    .map_or(globe.scale(), |cap| globe.scale().min(cap));
+                RenderScaleController::dynamic()
+                    .with_hasty(self.controller.is_hasty())
+                    .with_min_scale(self.controller.min_scale())
+                    .starting_at(start)
+            }
+            (None, None) => RenderScaleController::dynamic()
+                .with_hasty(self.controller.is_hasty())
+                .with_min_scale(self.controller.min_scale()),
         }
     }
 

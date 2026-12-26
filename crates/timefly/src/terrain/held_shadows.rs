@@ -30,10 +30,12 @@ const FIRST_HELD: usize = if cfg!(all(feature = "webgl", target_arch = "wasm32")
 const MARGIN: f32 = 0.25;
 /// The frames until each cascade is drawn again although it still covers its slice.
 const REFRESHED: [u32; SHADOW_CASCADES] = if cfg!(all(feature = "webgl", target_arch = "wasm32")) {
-    [6, 12, 30, 60]
+    [15, 24, 48, 90]
 } else {
     [0, 12, 30, 60]
 };
+/// Shadow map resolution on WebGL2 (1024 vs 2048 cuts shadow-map VRAM and rasterization 4×).
+const WEBGL_SHADOW_MAP_SIZE: usize = 1024;
 /// How far the sun turns (radians) before its shadows are drawn again.
 const SUN_TURN: f32 = 1e-4;
 
@@ -125,8 +127,14 @@ impl Held {
 
 pub(super) fn add_held_shadows(app: &mut App) {
     app.init_resource::<DrawnCascades>()
-        .init_resource::<DirectionalLightShadowMap>()
         .add_plugins(ExtractResourcePlugin::<DrawnCascades>::default());
+    if cfg!(all(feature = "webgl", target_arch = "wasm32")) {
+        app.insert_resource(DirectionalLightShadowMap {
+            size: WEBGL_SHADOW_MAP_SIZE,
+        });
+    } else {
+        app.init_resource::<DirectionalLightShadowMap>();
+    }
     if let Some(render_app) = app.get_sub_app_mut(RenderApp) {
         render_app.init_resource::<DrawnCascades>().add_systems(
             Render,

@@ -510,3 +510,44 @@ fn the_scaled_view_follows_the_active_world_camera() {
     assert!(!app.world().resource::<ScaledView>().is_stretched());
     assert!(app.world().get::<IsDefaultUiCamera>(globe).is_some());
 }
+
+#[test]
+fn webgl_render_scale_starts_scaled_on_mobile_and_stays_hasty_across_resets() {
+    let mut mobile = RenderScale::for_webgl(None, true, 3.0);
+    assert_eq!(mobile.scale(), 0.5);
+    assert_eq!(mobile.scale_of(ScaledWorld::Globe), 0.5);
+    assert!(mobile.controller.is_hasty());
+    assert_eq!(
+        mobile.controller.min_scale(),
+        timefly_core::render_scale::WEBGL_MOBILE_RENDER_SCALE_MIN
+    );
+    // Even if the globe adapts upward, entering a region resets back to at most the mobile cap.
+    let fast = FrameLoad::paced(1000.0 / 60.0, 1000.0 / 60.0);
+    for _ in 0..200 {
+        mobile.advance_globe(ScaleInput {
+            dt_s: 0.25,
+            load: Some(fast),
+            budget_ms: 1000.0 / 30.0,
+            may_drop: true,
+        });
+    }
+    assert!(mobile.scale_of(ScaledWorld::Globe) > 0.5);
+    mobile.reset();
+    assert_eq!(mobile.scale(), 0.5);
+    assert!(mobile.controller.is_hasty());
+    assert_eq!(
+        mobile.controller.min_scale(),
+        timefly_core::render_scale::WEBGL_MOBILE_RENDER_SCALE_MIN
+    );
+
+    let mut desktop = RenderScale::for_webgl(None, false, 2.0);
+    assert_eq!(desktop.scale(), 1.0);
+    assert!(desktop.controller.is_hasty());
+    desktop.reset();
+    assert!(desktop.controller.is_hasty());
+    assert_eq!(desktop.controller.min_scale(), RENDER_SCALE_MIN);
+
+    let pinned = RenderScale::for_webgl(Some(0.8), true, 3.0);
+    assert_eq!(pinned.scale(), 0.8);
+    assert!(pinned.is_pinned());
+}

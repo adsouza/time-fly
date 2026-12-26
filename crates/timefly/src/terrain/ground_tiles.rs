@@ -79,6 +79,10 @@ const MOST_PAGES: u32 = 512;
 /// (#1201), of which the game's textures and buffers were about 1. With 256, fields in the middle
 /// distance blurred at an iPad's full size.
 const MOST_PAGES_MOBILE: u32 = 384;
+/// WebGL2 page caps: 256 desktop (64 layers, ~193 MB) and 128 mobile (32 layers, ~97 MB).
+/// Neither layer count (nor +1 for `kinds`) is a multiple of 6, avoiding WebGL2 cube-padding waste.
+const MOST_PAGES_WEBGL: u32 = 256;
+const MOST_PAGES_MOBILE_WEBGL: u32 = 128;
 /// The pages for each million pixels of the view, over the fewest: a view of 2560 x 1440 gets the
 /// most.
 const PAGES_A_MEGAPIXEL: f64 = 105.0;
@@ -87,17 +91,27 @@ const FAST_TURN: f64 = 0.25;
 /// The most frames the cloud waits for a new region's ground.
 const LONGEST_WAIT: u32 = 120;
 
-/// The pages for a view of `size` pixels, on a phone or tablet or not.
-fn pages_for(size: UVec2, mobile: bool) -> u32 {
+/// The pages for a view of `size` pixels, on a phone or tablet or not, for `webgl` or not.
+fn pages_for_backend(size: UVec2, mobile: bool, webgl: bool) -> u32 {
     let pixels = f64::from(size.x) * f64::from(size.y) / 1e6;
     let pages = f64::from(FEWEST_PAGES) + pixels * PAGES_A_MEGAPIXEL;
-    (pages as u32).next_multiple_of(PAGE_STEP).clamp(
-        FEWEST_PAGES,
-        if mobile {
-            MOST_PAGES_MOBILE
-        } else {
-            MOST_PAGES
-        },
+    let cap = match (webgl, mobile) {
+        (true, true) => MOST_PAGES_MOBILE_WEBGL,
+        (true, false) => MOST_PAGES_WEBGL,
+        (false, true) => MOST_PAGES_MOBILE,
+        (false, false) => MOST_PAGES,
+    };
+    (pages as u32)
+        .next_multiple_of(PAGE_STEP)
+        .clamp(FEWEST_PAGES, cap)
+}
+
+/// The pages for a view of `size` pixels, on a phone or tablet or not.
+fn pages_for(size: UVec2, mobile: bool) -> u32 {
+    pages_for_backend(
+        size,
+        mobile,
+        cfg!(all(feature = "webgl", target_arch = "wasm32")),
     )
 }
 
@@ -177,7 +191,11 @@ fn page_image(side: u32, layers: u32, format: TextureFormat) -> Image {
         mipmap_filter: ImageFilterMode::Linear,
         // Twice `select::MOST_STRETCH`: the finer of the two levels a pixel reads has up to half the
         // texels' size it asks for.
-        anisotropy_clamp: 8,
+        anisotropy_clamp: if cfg!(all(feature = "webgl", target_arch = "wasm32")) {
+            4
+        } else {
+            8
+        },
         ..default()
     });
     image
@@ -505,6 +523,15 @@ mod tests {
         // WebGPU promises 256 layers of 2048 texels a side.
         assert!(MOST_PAGES / PAGES_A_SIDE.pow(2) <= 256 && PAGES_A_SIDE * select::PAGE <= 2048);
         assert_eq!(PAGE_STEP % PAGES_A_SIDE.pow(2), 0);
+        // WebGL2 caps stay smaller and avoid layer counts divisible by 6 (which WebGL2 pads).
+        let webgl_desktop = sizes.map(|(x, y)| pages_for_backend(UVec2::new(x, y), false, true));
+        let webgl_mobile = sizes.map(|(x, y)| pages_for_backend(UVec2::new(x, y), true, true));
+        assert_eq!(webgl_desktop, [192, 256, 256, 256, 256]);
+        assert_eq!(webgl_mobile, [128, 128, 128, 128, 128]);
+        for cap in [MOST_PAGES_WEBGL, MOST_PAGES_MOBILE_WEBGL] {
+            let layers = cap / PAGES_A_SIDE.pow(2);
+            assert!(!layers.is_multiple_of(6) && !(layers + 1).is_multiple_of(6));
+        }
     }
 
     /// A flat region with a running camera over it, which looks down.
