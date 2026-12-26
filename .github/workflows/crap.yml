@@ -14,9 +14,10 @@ name: crap
 
 on:
   schedule:
-    # Off the hour: GitHub delays or drops scheduled runs when they pile up at :00 (the 07:00
-    # run of 2026-12-16 started at 17:44, the one of 2026-12-17 never started).
-    - cron: "23 7 * * *" # 02:23 New York
+    # Off the hour and ~7h early: GitHub's schedule dispatcher has been creating runs 6–9.5h late
+    # (07:23 UTC consistently started at 13:24–16:58 UTC), so 00:23 UTC lands in the early morning
+    # New York time rather than mid-morning.
+    - cron: "23 0 * * *" # 19:23 EST (00:23 UTC); lands ~01:30–05:00 EST under the 6–9.5h lag
   workflow_dispatch:
 
 permissions:
