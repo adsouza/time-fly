@@ -6621,13 +6621,15 @@ fn rewrite_the_lighthouse_moves() {
 }
 
 /// Of the wrecks' beds, those the height map is furthest from: an abyss off a headland, a strait
-/// 4 m deep, and a slope.
+/// 4 m deep, and a slope. And those of the sculptures.
 #[test]
 #[ignore = "reads the real bake and climate"]
 fn wrecks_lie_under_water_at_their_charted_depths() {
     use timefly_core::landmarks::wrecks::{Ship, shipped};
-    for ship in [Ship::Uluburun, Ship::Vasa, Ship::PresidentCoolidge] {
-        let wreck = shipped().iter().find(|w| w.ship == ship).unwrap();
+    let far = [Ship::Uluburun, Ship::Vasa, Ship::PresidentCoolidge];
+    let checked = |ship: Ship| ship.is_art() || far.contains(&ship);
+    for wreck in shipped().iter().filter(|w| checked(w.ship)) {
+        println!("{}", wreck.name);
         let mut drawn = drawn_round(wreck.anchor, YearsBp(0.0));
         timefly_worldgen::generate::finalize_grid(&mut drawn.grid, None);
         wreck_beds::check(wreck, &drawn);

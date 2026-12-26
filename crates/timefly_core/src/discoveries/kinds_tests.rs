@@ -28,6 +28,9 @@ fn saved_ids_still_name_their_kinds() {
         ("landmark/stonehenge", "Stonehenge"),
         ("wreck/thistlegorm", "SS Thistlegorm"),
         ("wreck/queenannesrevenge", "Queen Anne's Revenge"),
+        ("sculpture/christoftheabyss", "Christ of the Abyss"),
+        ("sculpture/oceanatlas", "Ocean Atlas"),
+        ("sculpture/musa", "Museo Subacuático de Arte"),
     ] {
         let find = Find::by_id(id).unwrap_or_else(|| panic!("{id} is gone"));
         assert_eq!(find.kind().name, name);
@@ -95,6 +98,10 @@ fn everything_the_game_draws_has_a_kind() {
         Find::wreck(wreck.ship);
     }
     assert_eq!(Find::wreck(Ship::Canopus).kind().id, "landmark/canopus");
+    let galleries = [Ship::MusaManchones, Ship::MusaNizuc].map(Find::wreck);
+    assert_eq!(galleries[0], galleries[1]);
+    let art = Section::Landmarks(LandmarkType::Art);
+    assert_eq!(galleries[0].kind().section, art);
     // A farm's llamas are the llamas of the Andes.
     let llama = Find::creature(Creature::Living(Animal::Llama));
     assert_eq!(Find::livestock(Livestock::Llama), llama);

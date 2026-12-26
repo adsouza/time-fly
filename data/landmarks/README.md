@@ -121,6 +121,11 @@ Two are not ships but towns that sank, Canopus and Thonis-Heracleion (`Ship::tow
 two landmarks below, from the year each is gone. For them the hull is the part of the ruins that is
 drawn, and `bow_deg` the bearing of its longest wall. Their beds are laid only once they have sunk.
 
+Four are sculptures put down for divers (`Ship::is_art`): Christ of the Abyss, Ocean Atlas, and two
+galleries of the Museo Subacuático de Arte. The first stage is the year each was placed, the bow is
+the way it faces, and the length and beam are the ground it covers. They have a tiny statue for their
+mark, caption *placed in* the year, and count as public art. `underwater/wrecks/art/` has their models.
+
 | Field | Meaning |
 |---|---|
 | `ship` | The model, a variant of `Ship` in kebab case |

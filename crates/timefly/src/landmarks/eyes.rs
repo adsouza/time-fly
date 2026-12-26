@@ -31,6 +31,9 @@ const SPADE_SHADER: Handle<Shader> = uuid_handle!("5b0f3c71-9a2e-4c86-b4d7-1e8a6
 /// `ship.wesl`, likewise.
 const SHIP_SHADER: Handle<Shader> = uuid_handle!("0d6c2f8e-71ab-4e59-9c34-b2f7e5a1d680");
 
+/// `statue.wesl`, likewise.
+const STATUE_SHADER: Handle<Shader> = uuid_handle!("c83a5e19-64d2-4f7b-8e0a-95b1d2f7046c");
+
 /// The eye's half width, or the spade's half height or ship's half length (logical pixels at 720 lines) from afar and near by.
 const SIZE_PX: [f32; 2] = [11.0, 20.0];
 /// The distances (m) where it starts to grow, and where it has grown.
@@ -138,6 +141,7 @@ fn tag(b: &Beckon) -> MeshTag {
         Sign::Spade => 1,
         Sign::Water => 2,
         Sign::Wreck => 4,
+        Sign::Statue => 8,
     };
     MeshTag::new(byte(b.shows) | (byte(b.arrow) << 8) | (sign << 16))
 }
@@ -202,8 +206,8 @@ pub fn sync(
     }
 }
 
-/// The spade's and the ship's shapes, for the shaders that import `package::spade` and
-/// `package::ship`.
+/// The spade's, the ship's and the statue's shapes, for the shaders that import `package::spade`,
+/// `package::ship` and `package::statue`.
 pub fn add_shape_shaders(app: &mut App) {
     let spade = Shader::from_wesl(
         include_str!("../../assets/shaders/spade.wesl"),
@@ -213,9 +217,14 @@ pub fn add_shape_shaders(app: &mut App) {
         include_str!("../../assets/shaders/ship.wesl"),
         "embedded://timefly/ship.wesl",
     );
+    let statue = Shader::from_wesl(
+        include_str!("../../assets/shaders/statue.wesl"),
+        "embedded://timefly/statue.wesl",
+    );
     let mut shaders = app.world_mut().resource_mut::<Assets<Shader>>();
     let _ = shaders.insert(SPADE_SHADER.id(), spade);
     let _ = shaders.insert(SHIP_SHADER.id(), ship);
+    let _ = shaders.insert(STATUE_SHADER.id(), statue);
 }
 
 /// The shader and the material's render plugin.

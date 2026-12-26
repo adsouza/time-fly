@@ -726,6 +726,8 @@ fn a_wreck_captions_from_the_year_it_sank_till_it_was_raised() {
     let thistlegorm = (27.814167, 33.92);
     assert_eq!(at(thistlegorm, 2026), ["SS Thistlegorm · sank in 1941"]);
     assert!(at(thistlegorm, 1929).is_empty());
+    let atlas = (25.0056, -77.5494);
+    assert_eq!(at(atlas, 2026), ["Ocean Atlas · placed in 2014"]);
     assert!(at((27.83, 33.92), 2026).is_empty(), "a mile off");
     let mary_rose = (50.763904, -1.104232);
     assert_eq!(at(mary_rose, 1728), ["Mary Rose · sank in 1545"]);

@@ -10,6 +10,9 @@
 //!
 //! Two of them are towns the sea took ([`Ship::town`]): the ruins of a landmark that is gone. Until
 //! then their ground was dry, so their beds are laid only from the year they sank.
+//!
+//! Others were put there on purpose: sculptures for divers ([`Ship::is_art`]). They have a statue
+//! for their mark, not a ship.
 
 use std::sync::OnceLock;
 
@@ -48,6 +51,14 @@ pub enum Ship {
     ThonisHeracleion,
     /// The sanctuary of Serapis in the town next to it.
     Canopus,
+    /// Galletti's bronze, its arms raised to the light.
+    ChristOfTheAbyss,
+    /// DeCaires Taylor's girl who bears the sea on her back.
+    OceanAtlas,
+    /// The deep gallery of Cancún's underwater museum: the crowd of the Silent Evolution.
+    MusaManchones,
+    /// Its shallow gallery, for snorkellers.
+    MusaNizuc,
 }
 
 impl Ship {
@@ -58,6 +69,15 @@ impl Ship {
             Ship::Canopus => Some("canopus"),
             _ => None,
         }
+    }
+
+    /// Whether it is no wreck but sculpture, put on the bed for divers.
+    pub fn is_art(self) -> bool {
+        use Ship::*;
+        matches!(
+            self,
+            ChristOfTheAbyss | OceanAtlas | MusaManchones | MusaNizuc
+        )
     }
 }
 
@@ -115,7 +135,7 @@ pub struct Wreck {
 }
 
 impl Wreck {
-    /// The year it sank.
+    /// The year it sank, or was put there.
     pub fn sank(&self) -> CalendarYear {
         self.stages[0].from
     }
@@ -135,6 +155,9 @@ impl Wreck {
     /// Its caption: the name, and when it sank.
     pub fn caption(&self) -> String {
         let sank = self.sank();
+        if self.ship.is_art() {
+            return format!("{} · placed in {sank}", self.name);
+        }
         // No one wrote down when the oldest went under.
         let when = if sank < 1300 { "around" } else { "in" };
         format!("{} · sank {when} {sank}", self.name)
@@ -332,11 +355,13 @@ mod tests {
             assert!(w.raised.is_none_or(|r| r > w.sank()), "{}", w.name);
             assert!((4.0..MAX_DEPTH_M + 1.0).contains(&w.depth_m), "{}", w.name);
             assert!(w.beam_m < w.length_m, "{}", w.name);
-            let widest_m = w.depth_m + 12.0;
-            assert!(w.ship.town().is_some() || w.beam_m < widest_m, "{}", w.name);
+            assert!(w.ship.town().is_none() || !w.ship.is_art(), "{}", w.name);
+            if w.ship.town().is_none() && !w.ship.is_art() {
+                assert!(w.beam_m < w.depth_m + 12.0, "{}", w.name);
+            }
             // Laid on the bed, no hull stands out of the water.
-            assert!(-w.bed_m(w.length_m / 2.0) > 4.0, "{}", w.name);
-            assert!(-w.bed_m(-w.length_m / 2.0) > 4.0, "{}", w.name);
+            assert!(-w.bed_m(w.length_m / 2.0) >= 4.0, "{}", w.name);
+            assert!(-w.bed_m(-w.length_m / 2.0) >= 4.0, "{}", w.name);
             assert!(!w.source.is_empty());
         }
         let ships: std::collections::HashSet<_> = all.iter().map(|w| w.ship).collect();
@@ -372,10 +397,17 @@ mod tests {
                 EmpressOfIreland,
                 Thistlegorm,
                 PresidentCoolidge,
+                ChristOfTheAbyss,
                 Zenobia,
-                CedarPride
+                CedarPride,
+                MusaNizuc,
+                MusaManchones,
+                OceanAtlas
             ]
         );
+        assert!(!lying_in(1950).contains(&ChristOfTheAbyss));
+        assert!(lying_in(1974).contains(&ChristOfTheAbyss));
+        assert!(!lying_in(1991).contains(&MusaNizuc));
         let state = |ship, year| wreck(ship).state_in(CalendarYear::from_chronology(year).unwrap());
         assert_eq!(state(MaryRose, 1544), None);
         assert_eq!(state(MaryRose, 1600), Some(State::Whole));

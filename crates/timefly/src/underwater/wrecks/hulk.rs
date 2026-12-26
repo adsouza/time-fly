@@ -12,6 +12,7 @@ use bevy::prelude::*;
 use timefly_core::vegetation::bed_life::Grown;
 use timefly_geom::{Builder, taper};
 
+use super::{Made, Part};
 use crate::underwater::growth_models::{Shapes, Stand};
 
 /// What a part is made of. Its colour is sRGB.
@@ -52,6 +53,10 @@ pub enum Stuff {
     Rubber,
     /// Carved figures, with traces of paint and gilding.
     Carving,
+    /// A bronze statue, green all over.
+    Verdigris,
+    /// The pale cement that sculptures for divers are cast in, on which coral takes hold.
+    Cement,
 }
 
 impl Stuff {
@@ -80,6 +85,8 @@ impl Stuff {
             Stuff::Lorry => [126, 98, 62],
             Stuff::Rubber => [34, 34, 34],
             Stuff::Carving => [150, 118, 62],
+            Stuff::Verdigris => [132, 172, 148],
+            Stuff::Cement => [160, 154, 138],
         }
     }
 
@@ -87,7 +94,11 @@ impl Stuff {
     fn takes_growth(self) -> f32 {
         match self {
             Stuff::Dark => 0.0,
-            Stuff::Bronze | Stuff::Copper | Stuff::Porcelain | Stuff::Celadon => 0.35,
+            Stuff::Bronze
+            | Stuff::Verdigris
+            | Stuff::Copper
+            | Stuff::Porcelain
+            | Stuff::Celadon => 0.35,
             Stuff::BlackOak | Stuff::Marble | Stuff::Granite | Stuff::Carving => 0.5,
             _ => 1.0,
         }
@@ -300,12 +311,6 @@ struct Plant {
 pub struct Hulk {
     layers: Vec<(Stuff, Builder)>,
     solid: Vec<[Vec3; 3]>,
-}
-
-/// A wreck laid on the bed: what is drawn, and what is in the nymph's way.
-pub struct Settled {
-    pub meshes: Vec<Mesh>,
-    pub solid: Vec<[Vec3; 3]>,
 }
 
 impl Hulk {
@@ -657,7 +662,7 @@ impl Hulk {
     }
 
     /// Paints the ship with every point put in its `place` over the bed (y = 0).
-    pub fn painted(self, place: impl Fn(Vec3) -> Vec3, sea: &Sea, seed: usize) -> Settled {
+    pub fn painted(self, place: impl Fn(Vec3) -> Vec3, sea: &Sea, seed: usize) -> Made {
         let mut plants = Vec::new();
         let mut meshes: Vec<Mesh> = Vec::new();
         let plating: f32 = self
@@ -677,7 +682,7 @@ impl Hulk {
                 root(&laid, sea, seed, &mut plants);
             }
             let mut mesh = finer(&laid, cell_m).smooth_mesh();
-            let colours = colours(&mesh, *stuff, sea, seed);
+            let colours = colours(&mesh, *stuff, Grain::SHIP, sea, seed);
             mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colours);
             mesh.remove_attribute(Mesh::ATTRIBUTE_UV_0);
             mesh.remove_attribute(Mesh::ATTRIBUTE_UV_1);
@@ -707,7 +712,10 @@ impl Hulk {
             meshes.push(shapes.mesh());
         }
         let solid = self.solid.iter().map(|t| t.map(&place)).collect();
-        Settled { meshes, solid }
+        Made {
+            parts: meshes.into_iter().map(Part::whole).collect(),
+            solid,
+        }
     }
 }
 
@@ -791,9 +799,27 @@ fn root(b: &Builder, sea: &Sea, seed: usize, plants: &mut Vec<Plant>) {
     }
 }
 
+/// How many times smaller than a ship's the patches on a thing are.
+#[derive(Clone, Copy, Debug)]
+pub struct Grain(f32);
+
+impl Grain {
+    pub const SHIP: Grain = Grain(1.0);
+    /// Things as big as people.
+    pub const MAN: Grain = Grain(5.0);
+    /// A figure as high as a house.
+    pub const GIANT: Grain = Grain(2.2);
+}
+
 /// The colour of each of the mesh's corners: its own in blotches, what grows on it in patches, and
 /// silt on whatever faces up.
-fn colours(mesh: &Mesh, stuff: Stuff, sea: &Sea, seed: usize) -> Vec<[f32; 4]> {
+pub fn colours(
+    mesh: &Mesh,
+    stuff: Stuff,
+    Grain(finer): Grain,
+    sea: &Sea,
+    seed: usize,
+) -> Vec<[f32; 4]> {
     let read = |a| match mesh.attribute(a) {
         Some(VertexAttributeValues::Float32x3(v)) => v.as_slice(),
         _ => &[],
@@ -806,7 +832,7 @@ fn colours(mesh: &Mesh, stuff: Stuff, sea: &Sea, seed: usize) -> Vec<[f32; 4]> {
         .iter()
         .zip(normals)
         .map(|(p, n)| {
-            let (p, up) = (Vec3::from(*p), n[1].max(0.0));
+            let (p, up) = (Vec3::from(*p) * finer, n[1].max(0.0));
             let blotch = 0.6 * mottle(p, 2.3, seed) + 0.4 * mottle(p, 0.6, seed + 11);
             let mut colour = own * (0.55 + 0.9 * blotch);
             // Streaks of rust run down what is left of the paint.

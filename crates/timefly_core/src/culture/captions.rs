@@ -28,7 +28,7 @@
 //!   so going back across a date cancels its caption.
 //! - **Landmarks** (landmark plan D7, ruling L3): in a region, within a landmark's caption radius
 //!   (scaled by its size), its name and the stage shown, *Great Pyramid of Khufu · built around
-//!   2560 BCE*. A famous wreck's names the year it sank. After every culture caption, nearest first, once per stay.
+//!   2560 BCE*. A famous wreck's names the year it sank, an underwater sculpture's the year it was placed. After every culture caption, nearest first, once per stay.
 //! - **The centred line.** While "Descending…" or "Reconstructing the world as it was…" shows,
 //!   nothing starts, and a caption in flight is cancelled and may show again afterwards.
 
