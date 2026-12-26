@@ -125,12 +125,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.shard(RED, [-6., 13., 10., 10.], 23., 28.);
             s.rouge();
         }
-        "musee-dorsay" => {
-            s.masonry(SAND, [0., 0., 153., 68.], 0., 24.);
-            s.barrel(GLASS, [0., 0., 36., 131.], 23., 37.);
-            s.dial(PALE, [56., 27.4, 14., 14.], 0., 33.);
-            s.dial(PALE, [-56., 27.4, 14., 14.], 0., 33.);
-        }
+        "musee-dorsay" => orsay::orsay(s),
         "palais-de-chaillot" => {
             s.masonry(SAND, [89., 0., 97., 49.], 0., 28.);
             s.masonry(SAND, [-89., 0., 97., 49.], 0., 28.);
