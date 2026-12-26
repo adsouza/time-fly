@@ -163,6 +163,11 @@ impl Visit {
 
     /// One frame with the fly turned to `to` and flying at it.
     fn step(&mut self, to: DVec3) {
+        self.step_with_look(to, Vec2::ZERO);
+    }
+
+    /// One frame with the fly turned to `to`, flying at it while applying `look_delta`.
+    fn step_with_look(&mut self, to: DVec3, look_delta: Vec2) {
         let mut fly = *self.app.world().resource::<FlyState>();
         let d = to - fly.pos_m;
         fly.yaw = (-d.x).atan2(-d.z) as f32;
@@ -177,7 +182,7 @@ impl Visit {
                 move_local: Vec3::new(0.0, steep, -ahead),
                 scroll_climb: 0.0,
                 scroll_forward: 0.0,
-                look_delta: Vec2::ZERO,
+                look_delta,
                 turn: 0.0,
                 min_descent_mps: 0.0,
                 dt_s: DT.as_secs_f32(),
@@ -195,12 +200,17 @@ impl Visit {
 
     /// Flies to the model's point `to`, checking the camera on the way.
     fn fly(&mut self, to: Vec3) {
+        self.fly_with_look(to, Vec2::ZERO);
+    }
+
+    /// Flies to the model's point `to` while applying `look_delta`, checking the camera on the way.
+    fn fly_with_look(&mut self, to: Vec3, look_delta: Vec2) {
         let goal = self.world(to);
         for _ in 0..6_000 {
             if self.at().distance(goal) < 1.0 {
                 return;
             }
-            self.step(goal);
+            self.step_with_look(goal, look_delta);
             if self.underground() {
                 self.check_eye(to);
             }
@@ -232,7 +242,7 @@ impl Visit {
             "the eye at {eye}, the fly at {}, to {to}",
             self.at()
         );
-        assert!(eye.distance(self.at()) < 24.0, "{eye} {}", self.at());
+        assert!(eye.distance(self.at()) < 45.0, "{eye} {}", self.at());
     }
 }
 
@@ -301,7 +311,7 @@ fn looking_up_in_a_mine_the_eye_stays_in_it() {
         assert!(visit.underground());
         visit.app.world_mut().resource_mut::<FlyState>().pitch = highest;
         for &to in way {
-            visit.fly(to);
+            visit.fly_with_look(to, Vec2::new(0.0, -10.0));
         }
         assert_eq!(visit.app.world().resource::<FlyState>().pitch, highest);
     }

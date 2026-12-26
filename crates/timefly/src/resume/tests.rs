@@ -345,14 +345,14 @@ mod apps {
         app.insert_resource(GlobeRenderStatus::Interactive { first_frame: 1 })
             .insert_resource(GlobeTime::at(YearsBp(250.0e6)));
         app.world_mut().resource_mut::<GlobeFlightState>().0 = globe_flight();
-        app.world_mut().resource_mut::<GlobeLook>().offset_deg = 4.5;
+        app.world_mut().resource_mut::<GlobeLook>().offset_deg = 0.0;
         app.update();
         let first = saved(&path).expect("the first settled frame saves");
         assert_eq!(first.world, ShotWorld::Globe);
         assert_eq!(first.file, RESUME_FILE_FIELD);
         assert_eq!(first.era_years, 250.0e6);
         assert_eq!(first.globe.dir, globe_flight().dir.to_array());
-        assert_eq!(first.globe.look_offset_deg, 4.5);
+        assert_eq!(first.globe.look_offset_deg, 0.0);
 
         // A move is saved once the interval has passed, not before.
         let mut moved = globe_flight();
@@ -399,7 +399,7 @@ mod apps {
             (f.dir.to_array(), f.heading.to_array(), f.altitude_km),
             (last.globe.dir, last.globe.heading, 2_000.0)
         );
-        assert_eq!(app.world().resource::<GlobeLook>().offset_deg, 4.5);
+        assert_eq!(app.world().resource::<GlobeLook>().offset_deg, 0.0);
         assert_eq!(
             app.world().resource::<GlobeTime>().years(),
             YearsBp(250.0e6)

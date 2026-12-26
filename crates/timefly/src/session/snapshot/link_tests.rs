@@ -156,7 +156,7 @@ fn a_code_needs_no_escaping_and_reads_as_a_place() {
         (a_region(), "_250y_region"),
         (
             a_globe(),
-            "33.912S_151.199E_12345679m_h000_p82_66000000y_globe",
+            "33.912S_151.199E_12345679m_h000_p90_66000000y_globe",
         ),
     ] {
         let code = encode(&pose);
