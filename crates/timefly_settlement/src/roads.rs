@@ -16,7 +16,7 @@ use crate::tiles::{SettlementSource, SettlementTileKey};
 use timefly_core::settlement::Style;
 use timefly_core::settlement::city::fabric::{self, Surface};
 use timefly_core::settlement::city::replanned::{
-    CAR_STREETS_FROM_CE, kept_town, opened_by, todays_plan,
+    CAR_STREETS_FROM_CE, kept_town, lanes_on_foot, opened_by, todays_plan,
 };
 use timefly_core::settlement::city::{footprint, street_detail};
 use timefly_core::settlement::sites::drawn_water;
@@ -340,6 +340,9 @@ pub fn for_cars(width: f64) -> bool {
     CAR_AGE_WIDTHS_M.contains(&width)
 }
 
+/// The width (m) of a lane the map has as a footway: two laden mules could just pass.
+const LANE_ON_FOOT_M: f64 = 3.0;
+
 /// The longest (m) of today's bridges drawn before [`CAR_STREETS_FROM_CE`]: over a canal or a
 /// stream. A great river's were mostly built since, and the older ones are landmarks.
 const SHORT_BRIDGE_M: f64 = 80.0;
@@ -413,6 +416,24 @@ impl Road {
                 .points
                 .first()
                 .is_none_or(|&first| opened_by(self.id, first, year))
+    }
+
+    /// Today's footway as the street it was in `year`, before the Present, in a town still closed
+    /// to cars ([`lanes_on_foot`]). `None` for every other road.
+    pub fn lane_on_foot(&self, year: YearCe) -> Option<Road> {
+        let on_foot = |p: &[i32; 2]| {
+            let [lon, lat] = p.map(|v| f64::from(v) * 1e-7);
+            lanes_on_foot(lat, lon, year)
+        };
+        (self.path != 0
+            && self.crossing == 0
+            && year < f64::from(PRESENT_YEAR_CE)
+            && self.points.first().is_some_and(on_foot))
+        .then(|| Road {
+            path: 0,
+            width: LANE_ON_FOOT_M,
+            ..self.clone()
+        })
     }
 
     /// The paint of one of today's streets in a city of `style` in `year`, before the
@@ -1044,6 +1065,41 @@ mod tests {
             ..street(13.75, 100.51, 0, 0)
         };
         assert!(!dated.early(YearCe(1991.)));
+    }
+
+    /// Fez's lanes are footways on today's map. In the past they are its streets, and no footway
+    /// elsewhere is one.
+    #[test]
+    fn a_footway_is_a_lane_of_an_old_town_closed_to_cars() {
+        let road = |lat: f64, lon: f64, path| Road {
+            id: 10,
+            start: 2026.,
+            end: 2027.,
+            width: 2.,
+            surface: 0,
+            crossing: 0,
+            conjectural: 0,
+            path,
+            points: vec![[(lon * 1e7) as i32, (lat * 1e7) as i32]],
+            freeway: None,
+        };
+        let at = |lat, lon, year| road(lat, lon, 1).lane_on_foot(YearCe(year));
+        for year in [1400., 1776., 1929., 1991.] {
+            let lane = at(34.0640, -4.9790, year).expect("a lane");
+            assert!(lane.early(YearCe(year)), "{year}");
+        }
+        for (lat, lon, year) in [
+            (34.0640, -4.9790, 1200.),
+            (34.0640, -4.9790, 2026.),
+            (33.5092, 36.3110, 1776.),
+        ] {
+            assert!(at(lat, lon, year).is_none(), "{lat}, {lon} in {year}");
+        }
+        assert!(
+            road(34.0640, -4.9790, 0)
+                .lane_on_foot(YearCe(1776.))
+                .is_none()
+        );
     }
 
     /// Every street parts the blocks of an old town that kept its plan; elsewhere the main
