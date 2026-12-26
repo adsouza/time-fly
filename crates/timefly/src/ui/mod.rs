@@ -19,6 +19,7 @@ pub mod crosshair;
 pub mod fps;
 mod hints_tab;
 mod hud_rows;
+pub mod hud_scale;
 pub mod key_strip;
 pub mod measured_speed;
 pub mod minimap;
@@ -144,6 +145,7 @@ impl Plugin for GameUiPlugins {
             controls_key::ControlsKeyPlugin,
             crosshair::CrosshairPlugin,
             tally::TallyPlugin,
+            hud_scale::HudScalePlugin,
         ))
         .add_plugins(share_link::ShareLinkPlugin {
             button: cfg!(target_arch = "wasm32"),

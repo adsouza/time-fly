@@ -161,6 +161,7 @@ fn show_button(
 /// the middle of it (`super::sound_panel`).
 fn place_button(
     window: Query<&Window, With<PrimaryWindow>>,
+    scale: Option<Res<UiScale>>,
     column: Query<&Children, With<HudColumn>>,
     lines: Query<(&ComputedNode, &UiGlobalTransform, Option<&HudRow>)>,
     mut button: Single<&mut Node, ButtonNode>,
@@ -168,6 +169,7 @@ fn place_button(
     let Ok(window) = window.single() else {
         return;
     };
+    let width = window.width() / super::hud_scale::ui_scale_factor(scale.as_deref());
     let ends = TOP_PX + PILL_HEIGHT_PX;
     let sound = ends + sound_panel::GAP_PX;
     let sound = sound..sound + PILL_HEIGHT_PX;
@@ -195,7 +197,7 @@ fn place_button(
             }
         })
         .fold(0.0, f32::max);
-    let pill = ((window.width() - WIDTH_PX) * 0.5).max(least);
+    let pill = ((width - WIDTH_PX) * 0.5).max(least);
     let left = px(pill - REACH_PX.x);
     if button.left != left {
         button.left = left;

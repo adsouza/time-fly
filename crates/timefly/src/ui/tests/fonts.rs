@@ -345,6 +345,14 @@ fn drawn() -> Vec<Drawn> {
         };
         add(Ui, "sound level", settings.ambient_label().to_string());
     }
+    // The HUD scale toast (`ui::hud_scale`).
+    for scale in [
+        crate::ui::hud_scale::MIN_SCALE,
+        crate::ui::hud_scale::DEFAULT_SCALE,
+        crate::ui::hud_scale::MAX_SCALE,
+    ] {
+        add(Ui, "hud scale", crate::ui::hud_scale::label(scale));
+    }
 
     // region/navigate: the dive and reconstruction captions and the fallback notice.
     add(Narrative, "caption", CAPTION_TEXT.to_string());
@@ -675,6 +683,7 @@ fn the_files_that_spawn_text_are_all_in_the_coverage_list() {
             "ui/crash_notice.rs",
             "ui/credits.rs",
             "ui/fps.rs",
+            "ui/hud_scale.rs",
             "ui/key_strip/mod.rs",
             "ui/notices.rs",
             "ui/position.rs",

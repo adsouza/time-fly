@@ -8,8 +8,9 @@
 //! - **What:** `"controls": "unity" | "minecraft"` (`crate::flight_input::ControlScheme`,
 //!   changed in play with `C`; a launch flag wins over the file, `--controls=`) and `"sound": {"volume": 0–10, "muted":
 //!   bool, "ambient": bool}` (`crate::audio`, changed in play with `M`, `-`, `=` and `N`;
-//!   `--ambient=on|off` overrides `"ambient"` for one launch), and `"hints": false` once the player
-//!   put the control hints away (`crate::ui`). Keys this build does not
+//!   `--ambient=on|off` overrides `"ambient"` for one launch), `"hints": false` once the player
+//!   put the control hints away (`crate::ui`), and `"hud_scale"` (0.75–2.5, changed in play with
+//!   `Cmd`/`Ctrl` + `+`/`-`/`0`). Keys this build does not
 //!   know are kept as they are, so an older build saving the file never drops a newer one's
 //!   settings.
 //! - **First launch:** a play launch with no file writes one with the defaults, so the player
@@ -33,6 +34,31 @@ pub const SETTINGS_FILE: &str = "settings.json";
 /// The settings' `localStorage` key (web).
 pub const SETTINGS_KEY: &str = "timefly.settings";
 
+/// Default HUD scale (100%).
+pub const DEFAULT_HUD_SCALE: f32 = 1.0;
+/// Minimum HUD scale (75%).
+pub const MIN_HUD_SCALE: f32 = 0.75;
+/// Maximum HUD scale (250%).
+pub const MAX_HUD_SCALE: f32 = 2.50;
+
+/// Floating-point tolerance when matching a scale against [`DEFAULT_HUD_SCALE`].
+const HUD_SCALE_EPS: f32 = 1e-4;
+
+/// Clamps a stored HUD scale to `[MIN_HUD_SCALE, MAX_HUD_SCALE]`, falling back to
+/// [`DEFAULT_HUD_SCALE`] for non-finite or non-positive values.
+pub fn sanitize_hud_scale(scale: f32) -> f32 {
+    if scale.is_finite() && scale > 0.0 {
+        scale.clamp(MIN_HUD_SCALE, MAX_HUD_SCALE)
+    } else {
+        DEFAULT_HUD_SCALE
+    }
+}
+
+/// Whether `scale` is effectively the default 100%.
+pub fn is_default_hud_scale_value(scale: f32) -> bool {
+    (scale - DEFAULT_HUD_SCALE).abs() < HUD_SCALE_EPS
+}
+
 /// The player's settings. Every field has a default, so a file naming only some (or none) is
 /// complete; keys this build does not know ride along in [`Settings::other`].
 #[derive(Resource, Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -44,6 +70,10 @@ pub struct Settings {
     /// Whether the control hints show, unless the player put them away (`crate::ui`'s tab).
     #[serde(skip_serializing_if = "is_true")]
     pub hints: bool,
+    /// Scale factor for the HUD (`bevy::ui::UiScale`), changed in play with `Cmd`/`Ctrl` +
+    /// `+`/`-`/`0`; `1.0` by default.
+    #[serde(skip_serializing_if = "is_default_hud_scale")]
+    pub hud_scale: f32,
     /// The sound's volume and mute.
     pub sound: SoundLevel,
     /// Keys this build does not know, kept as they are.
@@ -59,11 +89,20 @@ fn is_true(on: &bool) -> bool {
     *on
 }
 
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "serde passes a reference"
+)]
+fn is_default_hud_scale(scale: &f32) -> bool {
+    is_default_hud_scale_value(*scale)
+}
+
 impl Default for Settings {
     fn default() -> Self {
         Settings {
             controls: ControlScheme::default().name().to_string(),
             hints: true,
+            hud_scale: DEFAULT_HUD_SCALE,
             sound: SoundLevel::default(),
             other: serde_json::Map::new(),
         }
@@ -124,6 +163,11 @@ impl Settings {
     /// Names `scheme` as the control scheme.
     pub fn set_control_scheme(&mut self, scheme: ControlScheme) {
         scheme.name().clone_into(&mut self.controls);
+    }
+
+    /// The HUD scale, sanitized to the supported range.
+    pub fn chosen_hud_scale(&self) -> f32 {
+        sanitize_hud_scale(self.hud_scale)
     }
 }
 
@@ -469,5 +513,17 @@ mod tests {
             true,
         );
         assert!(!again.save);
+    }
+
+    #[test]
+    fn hud_scale_round_trips_and_sanitizes() {
+        assert!(!Settings::default().to_json().contains("hud_scale"));
+        let parsed = Settings::parse(r#"{"hud_scale": 1.5}"#).unwrap();
+        assert_eq!(parsed.chosen_hud_scale(), 1.5);
+        assert!(parsed.to_json().contains("\"hud_scale\": 1.5"));
+        let clamped = Settings::parse(r#"{"hud_scale": 9.0}"#).unwrap();
+        assert_eq!(clamped.chosen_hud_scale(), MAX_HUD_SCALE);
+        let invalid = Settings::parse(r#"{"hud_scale": -1.0}"#).unwrap();
+        assert_eq!(invalid.chosen_hud_scale(), DEFAULT_HUD_SCALE);
     }
 }

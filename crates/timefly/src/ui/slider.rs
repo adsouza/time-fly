@@ -244,9 +244,11 @@ pub(super) fn year_after_title(year: &str) -> String {
 
 fn size_labels(
     window: Query<&Window, With<bevy::window::PrimaryWindow>>,
+    scale: Option<Res<UiScale>>,
     mut fonts: Query<(&mut TextFont, Has<CalendarLabel>), LabelText>,
 ) {
-    let narrow = window.single().is_ok_and(|w| w.width() < NARROW_PX);
+    let scale = super::hud_scale::ui_scale_factor(scale.as_deref());
+    let narrow = window.single().is_ok_and(|w| w.width() / scale < NARROW_PX);
     let [title, year] = if narrow {
         NARROW_LABEL_FONTS_PX
     } else {
