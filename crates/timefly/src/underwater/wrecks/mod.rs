@@ -76,7 +76,12 @@ fn build(ship: Ship, state: State) -> (Hulk, Seat, Sea) {
         Ship::CedarPride => (steel::cedar_pride(state), AsBuilt(0.0), Sea::CORAL),
         Ship::ThonisHeracleion => (towns::thonis(), AsBuilt(0.0), Sea::TEMPERATE),
         Ship::Canopus => (towns::canopus(), AsBuilt(0.0), Sea::TEMPERATE),
-        Ship::ChristOfTheAbyss | Ship::OceanAtlas | Ship::MusaManchones | Ship::MusaNizuc => {
+        Ship::ChristOfTheAbyss
+        | Ship::ChristOfKeyLargo
+        | Ship::ChristOfMolinere
+        | Ship::OceanAtlas
+        | Ship::MusaManchones
+        | Ship::MusaNizuc => {
             unreachable!("sculptures are carved ([`art::jobs`])")
         }
     }

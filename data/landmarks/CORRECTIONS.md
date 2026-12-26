@@ -2185,7 +2185,8 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The ruins of Thonis-Heracleion and Canopus lie mostly under sand and clay, but are drawn laid bare. The walls, the platform, the church and the shrines have their measured sizes. Where each lies beside the others is a guess, and what divers have raised, such as the three colossi, is still there.
 * The ship crushed by temple blocks lies beside the temple of Amun-Gereb, and stands for the more than 70 at Thonis.
 * The underwater sculptures share the wrecks' table. Which way each faces is a guess.
-* Christ of the Abyss was taken up for repair in 2003 and set on a new base in 2004. Only one base is drawn. The later casts off Key Largo and Grenada aren't in the game.
+* Christ of the Abyss was taken up for repair in 2003 and set on a new base in 2004. Only one base is drawn.
+* Two later figures are named Christ of the Deep. The one off Key Largo is from the same mould as the first. The third bronze, Grenada's, stands on the quay of St George's and isn't in the game: the figure in Molinere Bay is Troy Lewis's copy of it, of 2011. It has the same model, in cement. Its size, its depth and its spot in the sculpture park are guesses, and the park's other works are left out.
 * Ocean Atlas stands half a metre deeper than she does, so that the waves never bare her back. The pole with a flag and a lamp that marks her for boats is left out.
 * The Museo Subacuático de Arte is drawn as two of its galleries. The Silent Evolution has 384 figures here, cast from 24 made-up people: the real one has over 400, cast from about 90. Its clusters, and where the ten other works stand, are guesses. The works stand nearer to each other than they do off Cancún.
 * Guides differ on which of its works stand off Punta Nizuc and which at Manchones. The game follows the most common account.

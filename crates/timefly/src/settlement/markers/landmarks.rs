@@ -353,7 +353,7 @@ mod tests {
             let all = sites(YearsBp::of_year(year), None);
             all.iter().filter(|s| s.glyph == Glyph::Statue).count()
         };
-        assert_eq!([1929, 1974, 1991, 2026].map(statues), [0, 1, 1, 4]);
+        assert_eq!([1929, 1974, 1991, 2026].map(statues), [0, 2, 2, 6]);
         let wreck = &wrecks::shipped()[9];
         let field = |size| Field::dry(2, size, vec![-30.; 4], vec![[0; 4]; 4]);
         let grid = RegionGrid {

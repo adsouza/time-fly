@@ -233,8 +233,16 @@ pub(super) fn jobs(ship: Ship, sea: Sea, seed: usize) -> Vec<Job> {
     };
     match ship {
         Ship::ChristOfTheAbyss => {
-            piece(0, christ_figure);
-            piece(0, christ_face);
+            piece(0, || christ_figure(PLINTH_M, Stuff::Verdigris));
+            piece(0, || christ_face(PLINTH_M, Stuff::Verdigris));
+        }
+        Ship::ChristOfKeyLargo => {
+            piece(0, || christ_figure(BLOCK_M, Stuff::Verdigris));
+            piece(0, || christ_face(BLOCK_M, Stuff::Verdigris));
+        }
+        Ship::ChristOfMolinere => {
+            piece(0, || christ_figure(FOOTING_M, Stuff::Cement));
+            piece(0, || christ_face(FOOTING_M, Stuff::Cement));
         }
         Ship::OceanAtlas => {
             piece(0, || atlas_block(0));
@@ -312,6 +320,11 @@ fn lay_ground(ship: Ship, ground: &mut Hulk, garden: &mut Garden, sea: Sea, seed
             let face = at + lean * v(0.0, 0.18, 0.0);
             ground.block(Stuff::Bronze, face, v(0.42, 0.03, 0.52), lean);
         }
+        Ship::ChristOfKeyLargo => {
+            slab(0.0, 0.0, 0.0, v(2.4, BLOCK_M, 2.4));
+            block_garden(garden, sea, seed);
+        }
+        Ship::ChristOfMolinere => slab(0.0, 0.0, 0.0, v(1.5, FOOTING_M, 1.5)),
         Ship::OceanAtlas => {
             // The girl kneels on the slab she was lowered on.
             slab(-0.1, -0.1, 0.0, v(6.0, 0.16, 5.0));
@@ -360,23 +373,52 @@ fn lay_ground(ship: Ship, ground: &mut Hulk, garden: &mut Garden, sea: Sea, seed
     }
 }
 
-/// How high (m) the plinth under Christ is.
+/// How high (m) Christ stands off the bed: on his plinth at San Fruttuoso, on twenty tonnes of
+/// concrete off Key Largo, and on a footing in Molinere Bay.
 const PLINTH_M: f32 = 0.55;
+const BLOCK_M: f32 = 1.35;
+const FOOTING_M: f32 = 0.3;
 
-fn on_plinth() -> Transform {
-    Transform::from_xyz(0.0, PLINTH_M - 0.01, 0.0)
+fn raised(base_m: f32) -> Transform {
+    Transform::from_xyz(0.0, base_m - 0.01, 0.0)
 }
 
-fn christ_figure() -> Piece {
+fn christ_figure(base_m: f32, stuff: Stuff) -> Piece {
     let cuts = vec![cut(christ::robe, christ::ROBE, 0.02)];
-    Piece::new(cuts, Stuff::Verdigris, Grain::MAN, 0.12).at([on_plinth()])
+    Piece::new(cuts, stuff, Grain::MAN, 0.12).at([raised(base_m)])
 }
 
-fn christ_face() -> Piece {
+fn christ_face(base_m: f32, stuff: Stuff) -> Piece {
     let (middle, half) = christ::BUST;
     let mut cuts = vec![cut(christ::bust, [middle - half, middle + half], 0.0095)];
     cuts.extend(christ::hand_boxes().map(|within| cut(christ::hands, within, 0.0095)));
-    Piece::new(cuts, Stuff::Verdigris, Grain::MAN, 0.07).at([on_plinth()])
+    Piece::new(cuts, stuff, Grain::MAN, 0.07).at([raised(base_m)])
+}
+
+/// The coral that has come from the reef round Key Largo's Christ on to the rim of his block.
+fn block_garden(garden: &mut Garden, sea: Sea, seed: usize) {
+    let grown = 0.4 + 0.6 * (sea.stands / Sea::CORAL.stands);
+    let kinds = [
+        (Grown::BrainCoral, 0.2),
+        (Grown::SeaFan, 0.5),
+        (Grown::Sponge, 0.28),
+        (Grown::StaghornCoral, 0.3),
+    ];
+    for k in 0..11 {
+        let seed = seed + 60 + 5 * k;
+        let (s, c) = (TAU * (k as f32 + 0.6 * chance(seed)) / 11.0).sin_cos();
+        // Out to the edge of the square, a hand's breadth in.
+        let out = (0.95 + 0.12 * chance(seed + 1)) / s.abs().max(c.abs());
+        let (kind, tall) = kinds[k % 4];
+        let tall = tall * (0.7 + 0.6 * chance(seed + 2)) * grown;
+        garden.plant(
+            kind,
+            v(out * c, BLOCK_M - 0.02, out * s),
+            tall,
+            TAU * chance(seed + 3),
+            seed,
+        );
+    }
 }
 
 /// One of the three blocks Ocean Atlas was cast in, from the foot up. They meet at her seams, where

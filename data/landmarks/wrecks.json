@@ -179,6 +179,18 @@
       "source": "https://en.wikipedia.org/wiki/Christ_of_the_Abyss (San Fruttuoso, Liguria; Guido Galletti's bronze, 2.5 m high, placed 22 August 1954 in 17 m of water; the place from Wikidata). Taken up for repair in 2003 and back on a new base on 17 July 2004, between two stops of the game. That it faces the open sea is the game's choice"
     },
     {
+      "ship": "christ-of-key-largo",
+      "name": "Christ of the Deep",
+      "anchor": [25.123608, -80.297631],
+      "bow_deg": 90,
+      "list_deg": 0,
+      "depth_m": 7.6,
+      "length_m": 3,
+      "beam_m": 2.4,
+      "stages": [{"from": 1965, "state": "whole"}],
+      "source": "https://en.wikipedia.org/wiki/Christ_of_the_Abyss (Key Largo Dry Rocks, Florida; a bronze from the mould of Galletti's Christ of the Abyss, placed 25 August 1965 in 7.6 m of water on a concrete base of 19 tonnes); the place from https://snorkeling-report.com/spot/snorkeling-dry-rocks-christ-of-the-deep/ and, to a second of arc, https://yachtway.com/places-to-go/christ-of-the-deep-dry-rocks/. The bearing is the game's choice"
+    },
+    {
       "ship": "zenobia",
       "name": "MS Zenobia",
       "anchor": [34.8917, 33.66815],
@@ -227,6 +239,18 @@
       "beam_m": 36,
       "stages": [{"from": 2010, "state": "whole"}],
       "source": "https://en.wikipedia.org/wiki/Cancun_Underwater_Museum (the Manchones gallery, 21.20167 N 86.72694 W, about 8 m down; opened 27 November 2010); https://underwatersculpture.com/projects/musa-mexico/ (Jason deCaires Taylor's Silent Evolution, over 400 life-size figures). The layout is the game's own"
+    },
+    {
+      "ship": "christ-of-molinere",
+      "name": "Christ of the Deep",
+      "anchor": [12.0834, -61.7656],
+      "bow_deg": 270,
+      "list_deg": 0,
+      "depth_m": 7,
+      "length_m": 2,
+      "beam_m": 1.5,
+      "stages": [{"from": 2011, "state": "whole"}],
+      "source": "https://www.breakingtravelnews.com/news/article/new-christ-of-the-deep-at-home-in-the-underwater-sculpture-park/ (Troy Lewis's copy of the bronze on the Carenage of St George's, Grenada, set down in the underwater sculpture park of Molinere Bay on 17 November 2011); https://en.wikipedia.org/wiki/Molinere_Underwater_Sculpture_Park (the place of the park, whose works stand 2 to 8 m down). Its own spot, depth and size aren't given: they are the game's choice, as is the bearing"
     },
     {
       "ship": "ocean-atlas",

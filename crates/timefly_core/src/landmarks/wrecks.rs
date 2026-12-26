@@ -53,6 +53,10 @@ pub enum Ship {
     Canopus,
     /// Galletti's bronze, its arms raised to the light.
     ChristOfTheAbyss,
+    /// A bronze from the same mould, on the reef off Key Largo.
+    ChristOfKeyLargo,
+    /// Troy Lewis's copy of Grenada's bronze, which itself stands on the quay of St George's.
+    ChristOfMolinere,
     /// DeCaires Taylor's girl who bears the sea on her back.
     OceanAtlas,
     /// The deep gallery of Cancún's underwater museum: the crowd of the Silent Evolution.
@@ -76,7 +80,12 @@ impl Ship {
         use Ship::*;
         matches!(
             self,
-            ChristOfTheAbyss | OceanAtlas | MusaManchones | MusaNizuc
+            ChristOfTheAbyss
+                | ChristOfKeyLargo
+                | ChristOfMolinere
+                | OceanAtlas
+                | MusaManchones
+                | MusaNizuc
         )
     }
 }
@@ -398,10 +407,12 @@ mod tests {
                 Thistlegorm,
                 PresidentCoolidge,
                 ChristOfTheAbyss,
+                ChristOfKeyLargo,
                 Zenobia,
                 CedarPride,
                 MusaNizuc,
                 MusaManchones,
+                ChristOfMolinere,
                 OceanAtlas
             ]
         );

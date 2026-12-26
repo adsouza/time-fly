@@ -787,7 +787,7 @@ impl Catalogue {
             } else {
                 Section::Shipwrecks
             };
-            // The two galleries of one museum are one find.
+            // The two galleries of one museum are one find, as are the two later figures of Christ.
             let id = wreck_id(wreck.ship);
             if !self.by_id.contains_key(&id) {
                 self.add(id, &wreck.name, section);
@@ -800,6 +800,9 @@ fn wreck_id(ship: Ship) -> String {
     match ship.town() {
         Some(town) => format!("landmark/{town}"),
         None if matches!(ship, Ship::MusaManchones | Ship::MusaNizuc) => "sculpture/musa".into(),
+        None if matches!(ship, Ship::ChristOfKeyLargo | Ship::ChristOfMolinere) => {
+            "sculpture/christofthedeep".into()
+        }
         None if ship.is_art() => variant_id("sculpture", ship),
         None => variant_id("wreck", ship),
     }
