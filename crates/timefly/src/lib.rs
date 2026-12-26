@@ -248,6 +248,9 @@ pub fn launch_model_lod_scale(bench: Option<&ChosenBench>) -> scene::ModelLodSca
             scene::ModelLodScale::pinned(1.0)
         }
         Some(ChosenBench::Journey(_)) => scene::ModelLodScale::pinned(1.0),
+        _ if cfg!(all(feature = "webgl", target_arch = "wasm32")) => {
+            scene::ModelLodScale::for_webgl(region::worker::on_mobile())
+        }
         _ => scene::ModelLodScale::default(),
     }
 }

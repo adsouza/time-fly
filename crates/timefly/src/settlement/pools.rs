@@ -64,6 +64,8 @@ use timefly_settlement::ranking::{
 
 /// Tiles installed per frame at most (each spawns its buildings' entities).
 pub const TILES_INSTALLED_PER_FRAME: usize = 2;
+/// Tiles installed per frame on WebGL2 so tile setup spreads cleanly across early frames.
+pub const WEBGL_TILES_INSTALLED_PER_FRAME: usize = 1;
 /// The caps are re-applied once the camera has moved this far (m) or the tiles change.
 pub const CAP_REFRESH_M: f64 = 25.0;
 /// A building's entity in a tier is kept this far (m) past where it would be spawned (hidden
@@ -71,6 +73,26 @@ pub const CAP_REFRESH_M: f64 = 25.0;
 pub const SLOT_KEEP_M: f32 = 2.0 * CAP_REFRESH_M as f32;
 /// The most building entities spawned in one frame (the nearest first); the rest follow.
 pub const SLOTS_SPAWNED_PER_FRAME: usize = 4_096;
+/// Maximum real ECS building entities spawned per frame on WebGL2 (desktop / mobile).
+/// Instanced block-crowd placeholders do not spawn ECS entities and still fill at full rate.
+pub const WEBGL_ENTITY_SPAWNS_PER_FRAME: usize = 128;
+pub const WEBGL_MOBILE_ENTITY_SPAWNS_PER_FRAME: usize = 64;
+
+fn tiles_installed_per_frame() -> usize {
+    if cfg!(all(feature = "webgl", target_arch = "wasm32")) {
+        WEBGL_TILES_INSTALLED_PER_FRAME
+    } else {
+        TILES_INSTALLED_PER_FRAME
+    }
+}
+
+pub(crate) fn entity_spawns_per_frame(webgl: bool, mobile: bool) -> usize {
+    match (webgl, mobile) {
+        (true, true) => WEBGL_MOBILE_ENTITY_SPAWNS_PER_FRAME,
+        (true, false) => WEBGL_ENTITY_SPAWNS_PER_FRAME,
+        (false, _) => SLOTS_SPAWNED_PER_FRAME,
+    }
+}
 
 /// The meshes and the kits' materials, built once at startup.
 #[derive(Resource, Debug)]
@@ -574,6 +596,7 @@ pub(super) fn install_settlement_tiles(
             .ready
             .sort_by(|a, b| a.1.distance_m(camera).total_cmp(&b.1.distance_m(camera)));
     }
+    let install_limit = tiles_installed_per_frame();
     let mut installed = 0;
     let mut kept = Vec::new();
     for (generation, key, layout) in std::mem::take(&mut tiles.ready) {
@@ -581,7 +604,7 @@ pub(super) fn install_settlement_tiles(
             debug!(?key, "a stale settlement tile dropped");
             continue;
         }
-        if installed >= TILES_INSTALLED_PER_FRAME {
+        if installed >= install_limit {
             kept.push((generation, key, layout));
             continue;
         }
@@ -727,6 +750,7 @@ fn layout_obstacles(buildings: &[PlacedBuilding]) -> Arc<[Obstacle]> {
 }
 
 /// A building that wants its entity in a tier.
+#[derive(Copy, Clone, Debug)]
 struct Spawn {
     /// Infill's full meshes go last, then the lowest rank first.
     order: (bool, f32),
@@ -896,15 +920,16 @@ pub(super) fn apply_caps(
             },
         );
     }
-    let order = |a: &Spawn, b: &Spawn| {
-        let ((a_last, a_rank), (b_last, b_rank)) = (a.order, b.order);
-        a_last.cmp(&b_last).then_with(|| a_rank.total_cmp(&b_rank))
-    };
-    state.pending = spawns.len() > SLOTS_SPAWNED_PER_FRAME;
-    if state.pending {
-        spawns.select_nth_unstable_by(SLOTS_SPAWNED_PER_FRAME, order);
-        spawns.truncate(SLOTS_SPAWNED_PER_FRAME);
-    }
+    let entity_limit = entity_spawns_per_frame(
+        cfg!(all(feature = "webgl", target_arch = "wasm32")),
+        crate::region::worker::on_mobile(),
+    );
+    state.pending = select_frame_spawns(
+        &mut spawns,
+        settings.block_crowds,
+        SLOTS_SPAWNED_PER_FRAME,
+        entity_limit,
+    );
     for &Spawn {
         tile: key,
         building: k,
@@ -958,6 +983,53 @@ pub(super) fn apply_caps(
     state.spawns = spawns;
 }
 
+fn compare_spawns(a: &Spawn, b: &Spawn) -> std::cmp::Ordering {
+    let ((a_last, a_rank), (b_last, b_rank)) = (a.order, b.order);
+    a_last.cmp(&b_last).then_with(|| a_rank.total_cmp(&b_rank))
+}
+
+/// Keeps at most `max_slots` total spawns and at most `max_entities` real ECS entity spawns for
+/// this frame (nearest/mapped first). Returns `true` when more spawns wait for later frames.
+fn select_frame_spawns(
+    spawns: &mut Vec<Spawn>,
+    block_crowds: bool,
+    max_slots: usize,
+    max_entities: usize,
+) -> bool {
+    if !block_crowds || max_entities >= max_slots {
+        let limit = max_slots.min(max_entities);
+        let pending = spawns.len() > limit;
+        if pending {
+            spawns.select_nth_unstable_by(limit, compare_spawns);
+            spawns.truncate(limit);
+        }
+        return pending;
+    }
+    let mut crowd_spawns = Vec::new();
+    let mut entity_spawns = Vec::new();
+    for spawn in spawns.drain(..) {
+        if spawn.block {
+            crowd_spawns.push(spawn);
+        } else {
+            entity_spawns.push(spawn);
+        }
+    }
+    let entity_pending = entity_spawns.len() > max_entities;
+    if entity_pending {
+        entity_spawns.select_nth_unstable_by(max_entities, compare_spawns);
+        entity_spawns.truncate(max_entities);
+    }
+    let crowd_limit = max_slots.saturating_sub(entity_spawns.len());
+    let crowd_pending = crowd_spawns.len() > crowd_limit;
+    if crowd_pending {
+        crowd_spawns.select_nth_unstable_by(crowd_limit, compare_spawns);
+        crowd_spawns.truncate(crowd_limit);
+    }
+    spawns.extend(crowd_spawns);
+    spawns.extend(entity_spawns);
+    entity_pending || crowd_pending
+}
+
 #[cfg(test)]
 mod cap_tests {
     use super::*;
@@ -976,5 +1048,60 @@ mod cap_tests {
         assert!(cap_fade_moved(Some(4_000.0), None));
         assert!(!cap_fade_moved(Some(4_000.0), Some(4_010.0)));
         assert!(cap_fade_moved(Some(4_000.0), Some(4_100.0)));
+    }
+
+    #[test]
+    fn entity_spawn_budget_throttles_full_buildings_without_blocking_block_crowds() {
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let mut spawns: Vec<Spawn> = (0..300)
+            .map(|i| Spawn {
+                order: (false, i as f32),
+                tile: key,
+                building: i,
+                block: i < 200,
+                at: i,
+            })
+            .collect();
+        let pending = select_frame_spawns(
+            &mut spawns,
+            true,
+            SLOTS_SPAWNED_PER_FRAME,
+            WEBGL_MOBILE_ENTITY_SPAWNS_PER_FRAME,
+        );
+        assert!(pending);
+        let crowds = spawns.iter().filter(|s| s.block).count();
+        let entities = spawns.iter().filter(|s| !s.block).count();
+        assert_eq!(crowds, 200);
+        assert_eq!(entities, WEBGL_MOBILE_ENTITY_SPAWNS_PER_FRAME);
+        // Nearest full buildings were kept.
+        assert!(
+            spawns
+                .iter()
+                .filter(|s| !s.block)
+                .all(|s| s.building < 200 + 64)
+        );
+
+        assert_eq!(entity_spawns_per_frame(true, true), 64);
+        assert_eq!(entity_spawns_per_frame(true, false), 128);
+        assert_eq!(
+            entity_spawns_per_frame(false, true),
+            SLOTS_SPAWNED_PER_FRAME
+        );
+        assert_eq!(
+            SettlementSettings::for_platform(true, true, true).full_cap,
+            200
+        );
+        assert_eq!(
+            SettlementSettings::for_platform(true, true, false).full_cap,
+            500
+        );
+        assert_eq!(
+            SettlementSettings::for_platform(true, false, false).full_cap,
+            3_000
+        );
+        assert_eq!(
+            SettlementSettings::for_platform(false, false, false).full_cap,
+            6_000
+        );
     }
 }

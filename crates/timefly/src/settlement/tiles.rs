@@ -79,15 +79,33 @@ pub struct SettlementSettings {
     pub block_crowds: bool,
 }
 
-impl Default for SettlementSettings {
-    fn default() -> Self {
-        let web = cfg!(target_arch = "wasm32");
+impl SettlementSettings {
+    /// Platform-appropriate settlement caps and placement mode. WebGL2 uses tighter full-tier
+    /// caps so nearby buildings stay within mobile/ANGLE draw-call and buffer budgets while
+    /// instanced block crowds carry the skyline.
+    pub fn for_platform(web: bool, webgl: bool, mobile: bool) -> Self {
+        let (full_cap, block_cap) = match (web, webgl, mobile) {
+            (_, true, true) => (200, 3_500),
+            (_, true, false) => (500, 6_000),
+            (true, false, _) => (3_000, 10_000),
+            (false, false, _) => (6_000, 20_000),
+        };
         SettlementSettings {
             budgeted: web.then(|| Duration::from_secs_f64(WEB_SETTLEMENT_BUDGET_MS / 1000.0)),
-            full_cap: if web { 3_000 } else { 6_000 },
-            block_cap: if web { 10_000 } else { 20_000 },
+            full_cap,
+            block_cap,
             block_crowds: true,
         }
+    }
+}
+
+impl Default for SettlementSettings {
+    fn default() -> Self {
+        SettlementSettings::for_platform(
+            cfg!(target_arch = "wasm32"),
+            cfg!(all(feature = "webgl", target_arch = "wasm32")),
+            crate::region::worker::on_mobile(),
+        )
     }
 }
 
