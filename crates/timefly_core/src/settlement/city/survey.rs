@@ -259,6 +259,8 @@ impl Default for CellIndex {
 #[derive(Clone, Default, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SurveyGround<T = ()> {
     origin: DVec2,
+    /// Which triangles stand in each square, those of the greatest value first
+    /// ([`file_by_value`]).
     index: CellIndex,
     triangles: Vec<([Vec2; 3], T)>,
 }
@@ -275,14 +277,72 @@ fn cells_f32(origin: DVec2, t: [Vec2; 3]) -> impl Iterator<Item = (i32, i32)> {
     cells(lo, hi)
 }
 
+/// Files the triangle `id` in a square's `list`, kept greatest value first so that
+/// [`SurveyGround::roof_height`] can leave the square at the first triangle no higher than one it
+/// has found. Equal values keep the order they came in.
+fn file_by_value<T: PartialOrd>(list: &mut Vec<u32>, triangles: &[([Vec2; 3], T)], id: u32) {
+    let value = &triangles[id as usize].1;
+    let at = list.partition_point(|&i| triangles[i as usize].1 >= *value);
+    list.insert(at, id);
+}
+
+/// Whether the triangle at an index of `triangles` overlaps `rect`, by separating axes.
+fn touching<'a, T>(
+    triangles: &'a [([Vec2; 3], T)],
+    origin: DVec2,
+    rect: &OrientedRect,
+) -> impl Fn(u32) -> bool + 'a {
+    let corners = rect.corners().map(|p| (DVec2::from(p) - origin).as_vec2());
+    let (s, c) = rect.yaw.sin_cos();
+    let axis_x = Vec2::new(c as f32, -s as f32);
+    let axis_y = Vec2::new(s as f32, c as f32);
+    move |i| {
+        let t = &triangles[i as usize].0;
+        let axes = [
+            axis_x,
+            axis_y,
+            (t[1] - t[0]).perp(),
+            (t[2] - t[1]).perp(),
+            (t[0] - t[2]).perp(),
+        ];
+        axes.iter().all(|axis| {
+            let p = t.map(|v| v.dot(*axis));
+            let q = corners.map(|v| v.dot(*axis));
+            let min = |a: &[f32]| a.iter().copied().fold(f32::INFINITY, f32::min);
+            let max = |a: &[f32]| a.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+            min(&p) <= max(&q) && min(&q) <= max(&p)
+        })
+    }
+}
+
+/// The squares `rect` touches: not all under its bounds, which are mostly bare round a long
+/// building set aslant.
+fn cells_under(rect: &OrientedRect) -> impl Iterator<Item = (i32, i32)> {
+    // More than what rounding the corners to `f32` moves them.
+    const SLACK_M: f64 = 0.01;
+    let corners = rect.corners().map(DVec2::from);
+    let lo = corners.into_iter().fold(DVec2::INFINITY, DVec2::min);
+    let hi = corners.into_iter().fold(DVec2::NEG_INFINITY, DVec2::max);
+    let (centre, half) = (DVec2::from(rect.centre), DVec2::from(rect.half));
+    let (s, c) = rect.yaw.sin_cos();
+    let axes = [(DVec2::new(c, -s), half.x), (DVec2::new(s, c), half.y)];
+    cells(lo, hi).filter(move |&(x, z)| {
+        let from_centre = DVec2::new(f64::from(x) + 0.5, f64::from(z) + 0.5) * CELL_M - centre;
+        axes.iter().all(|(axis, half)| {
+            let square_half = CELL_M / 2. * (axis.x.abs() + axis.y.abs());
+            from_centre.dot(*axis).abs() <= half + square_half + SLACK_M
+        })
+    })
+}
+
 impl SurveyGround {
     pub fn insert(&mut self, t: [DVec2; 3]) {
         self.insert_with(t, ());
     }
 }
 
-impl<T> SurveyGround<T> {
-    fn ensure_dynamic(&mut self) -> &mut CellMap<(i32, i32), Vec<u32>> {
+impl<T: PartialOrd> SurveyGround<T> {
+    fn ensure_dynamic(&mut self) {
         if let CellIndex::Compact {
             min: (min_x, min_z),
             width,
@@ -308,10 +368,6 @@ impl<T> SurveyGround<T> {
                 }
             }
             self.index = CellIndex::Dynamic(map);
-        }
-        match &mut self.index {
-            CellIndex::Dynamic(map) => map,
-            CellIndex::Compact { .. } => unreachable!(),
         }
     }
 
@@ -348,9 +404,12 @@ impl<T> SurveyGround<T> {
         let id = u32::try_from(self.triangles.len()).expect("SurveyGround triangle count fits u32");
         let local = t.map(|p| (p - self.origin).as_vec2());
         self.triangles.push((local, value));
-        let map = self.ensure_dynamic();
+        self.ensure_dynamic();
+        let CellIndex::Dynamic(map) = &mut self.index else {
+            unreachable!("the index was just unpacked");
+        };
         for key in cells(t[0].min(t[1]).min(t[2]), t[0].max(t[1]).max(t[2])) {
-            map.entry(key).or_default().push(id);
+            file_by_value(map.entry(key).or_default(), &self.triangles, id);
         }
     }
 
@@ -436,10 +495,10 @@ impl<T> SurveyGround<T> {
         for (world, value) in kept {
             let id = u32::try_from(triangles.len()).expect("SurveyGround triangle count fits u32");
             let local = world.map(|p| (p - new_origin).as_vec2());
-            for key in cells_f32(new_origin, local) {
-                map.entry(key).or_default().push(id);
-            }
             triangles.push((local, value));
+            for key in cells_f32(new_origin, local) {
+                file_by_value(map.entry(key).or_default(), &triangles, id);
+            }
         }
         self.origin = new_origin;
         self.triangles = triangles;
@@ -452,43 +511,12 @@ impl<T> SurveyGround<T> {
     }
 
     pub fn overlaps(&self, rect: &OrientedRect) -> bool {
-        !self.is_empty() && self.overlapping(rect).next().is_some()
-    }
-
-    // A triangle spanning several cells can appear more than once.
-    fn overlapping(&self, rect: &OrientedRect) -> impl Iterator<Item = &T> {
-        let corners_d = rect.corners().map(DVec2::from);
-        let lo = corners_d
-            .into_iter()
-            .fold(DVec2::splat(f64::INFINITY), DVec2::min);
-        let hi = corners_d
-            .into_iter()
-            .fold(DVec2::splat(f64::NEG_INFINITY), DVec2::max);
-        let origin = self.origin;
-        let corners = corners_d.map(|p| (p - origin).as_vec2());
-        let (s, c) = rect.yaw.sin_cos();
-        let axis_x = Vec2::new(c as f32, -s as f32);
-        let axis_y = Vec2::new(s as f32, c as f32);
-        let ids = cells(lo, hi).flat_map(move |key| self.cell_slice(key));
-        examined("survey ground", ids).filter_map(move |&i| {
-            let (t, value) = &self.triangles[i as usize];
-            let axes = [
-                axis_x,
-                axis_y,
-                (t[1] - t[0]).perp(),
-                (t[2] - t[1]).perp(),
-                (t[0] - t[2]).perp(),
-            ];
-            axes.iter()
-                .all(|axis| {
-                    let p = t.map(|v| v.dot(*axis));
-                    let q = corners.map(|v| v.dot(*axis));
-                    let min = |a: &[f32]| a.iter().copied().fold(f32::INFINITY, f32::min);
-                    let max = |a: &[f32]| a.iter().copied().fold(f32::NEG_INFINITY, f32::max);
-                    min(&p) <= max(&q) && min(&q) <= max(&p)
-                })
-                .then_some(value)
-        })
+        if self.is_empty() {
+            return false;
+        }
+        let touches = touching(&self.triangles, self.origin, rect);
+        let ids = cells_under(rect).flat_map(|key| self.cell_slice(key));
+        examined("survey ground", ids).any(|&i| touches(i))
     }
 
     pub fn near(&self, x: f64, z: f64, radius: f64) -> bool {
@@ -510,12 +538,30 @@ impl SurveyGround<f32> {
         })
     }
 
-    /// Highest active skyline surface intersecting a proposed building part.
+    /// Highest active skyline surface intersecting a proposed building part. Leaves each square at
+    /// the first triangle no higher than one already found: the shore behind a boat harbour's piers
+    /// can be over a thousand slivers under one hotel, all at one height (the Ala Wai in Honolulu,
+    /// 2026-12-26).
     pub fn roof_height(&self, rect: &OrientedRect) -> Option<f32> {
         if self.is_empty() {
             return None;
         }
-        self.overlapping(rect).copied().max_by(f32::total_cmp)
+        let touches = touching(&self.triangles, self.origin, rect);
+        let value = |i: u32| self.triangles[i as usize].1;
+        let top = std::cell::Cell::new(None);
+        let higher = |i: u32| top.get().is_none_or(|top| value(i) > top);
+        let ids = cells_under(rect).flat_map(|key| {
+            self.cell_slice(key)
+                .iter()
+                .copied()
+                .take_while(|&i| higher(i))
+        });
+        for i in examined("survey ground", ids) {
+            if touches(i) {
+                top.set(Some(value(i)));
+            }
+        }
+        top.get()
     }
 }
 
@@ -807,6 +853,75 @@ mod tests {
         assert_eq!(roofs.roof_height(&lot(65., 3., [3., 1.], 0.2)), Some(22.));
         assert_eq!(roofs.roof_height(&lot(72., 3., [0.5; 2], 0.)), None);
         assert_eq!(roofs.roof_height(&lot(72., 3., [8., 1.], 0.)), Some(90.));
+    }
+
+    /// `count` slivers side by side along x from 0, each `width` wide and 30 m long.
+    fn slivers(count: u32, width: f64, value: impl Fn(u32) -> f32) -> SurveyGround<f32> {
+        let mut ground = SurveyGround::default();
+        for i in 0..count {
+            let x = f64::from(i) * width;
+            let t = [[x, 0.], [x + width, 0.], [x, 30.]].map(DVec2::from);
+            ground.insert_with(t, value(i));
+        }
+        ground
+    }
+
+    #[test]
+    fn a_fan_of_slivers_at_one_height_costs_one_look_a_square() {
+        // More under the building than a lookup may examine ([`crate::lookup::MOST_EXAMINED`]),
+        // as behind the piers of Honolulu's Ala Wai boat harbour.
+        let shore = slivers(4_000, 0.03, |_| 0.8);
+        let hotel = lot(60., 15., [55., 24.], 0.);
+        assert_eq!(shore.roof_height(&hotel), Some(0.8));
+        assert_eq!(shore.height_near(60., 5., 40.), Some(0.8));
+        let mut packed = shore.clone();
+        packed.compact_to_rect(DVec2::ZERO, DVec2::splat(200.));
+        assert_eq!(packed.roof_height(&hotel), Some(0.8));
+    }
+
+    #[test]
+    fn a_long_building_set_aslant_looks_only_in_the_squares_it_touches() {
+        let slab = lot(500., 500., [180., 8.], std::f64::consts::FRAC_PI_4);
+        let squares: Vec<_> = cells_under(&slab).collect();
+        // Its bounds take in some 25 squares.
+        assert!(squares.len() <= 13, "{squares:?}");
+        for along in -18..=18 {
+            for across in [-8., 0., 8.] {
+                let (s, c) = slab.yaw.sin_cos();
+                let along = f64::from(along) * 10.;
+                let p = DVec2::from(slab.centre)
+                    + DVec2::new(c, -s) * along
+                    + DVec2::new(s, c) * across;
+                let square = (p / CELL_M).floor().as_ivec2();
+                assert!(squares.contains(&(square.x, square.y)), "{p}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_highest_surface_is_found_in_whatever_order_they_came() {
+        // Heights in no order, against reading every one.
+        let height = |i: u32| (i * 37 % 101) as f32;
+        let mut ground = slivers(300, 0.5, height);
+        let query =
+            |ground: &SurveyGround<f32>, x: f64| ground.roof_height(&lot(x, 1., [4.; 2], 0.));
+        let highest = |x: f64| {
+            (0..300)
+                .filter(|&i| {
+                    let from = f64::from(i) * 0.5;
+                    from <= x + 4. && from + 0.5 >= x - 4.
+                })
+                .map(height)
+                .max_by(f32::total_cmp)
+        };
+        for x in [0., 20.2, 63.9, 64.1, 127.7, 149.9] {
+            assert_eq!(query(&ground, x), highest(x), "{x}");
+        }
+        ground.compact();
+        for x in [0., 20.2, 63.9, 64.1, 127.7, 149.9] {
+            assert_eq!(query(&ground, x), highest(x), "{x}, packed");
+        }
+        assert_eq!(query(&ground, 170.), None);
     }
 
     #[test]
