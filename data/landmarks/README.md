@@ -590,7 +590,11 @@ and UNESCO Old City layers along the Barada River:
   (`damascus-walls`, 64 BCE–present) with authentic gate openings.
 - **River and canals** (`canal_sources/damascus.json`, compiled into `canals.tfc2`): the painted
   **Barada River** (1000 BCE–present), **Banyas Branch and Citadel Moat** (1000 BCE–1960 CE), and
-  **Qanawat Irrigation Branch** (1000 BCE–1950 CE).
+  **Qanawat Irrigation Branch** (1000 BCE–1950 CE). The river follows its bed of today from
+  the gorge to the Ghouta oasis, whose fields it waters, and thins out toward the lake of
+  al-Utayba. The Banyas follows its open bed, then a guessed line past the Tekkiye to the river;
+  the Qanawat follows today's Qanawat Street, with a guessed line from Rabweh, and ends at the
+  old city's west wall, past which it went on in pipes.
 - **Urban fabric** (`crates/timefly_core/src/settlement/city/damascus.rs`): classical
   Hippodamian / Castrum `mediterranean-stone` grid (332 BCE–636 CE), elevated mosque density
   (`DAMASCUS_MOSQUE_SHARE = 0.50`) from 705 CE, western Mandate boulevards from 1900 CE, and UNESCO

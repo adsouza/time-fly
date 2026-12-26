@@ -972,6 +972,54 @@ fn cairo_khalij_runs_on_through_the_fields() {
     assert!(later.iter().all(|p| !p.reach.starts_with("cairo-khalij")));
 }
 
+/// Damascus's river runs whole from its gorge to the oasis, thinning at both ends, and its canals
+/// stay outside the walled city (Tony's shot of 1776, 2026-12-26: three straight lines that
+/// stopped dead, one of them across the old town).
+#[test]
+fn the_barada_runs_from_its_gorge_to_the_oasis() {
+    let course = |id: &str| &shipped_courses().get(id).unwrap().points;
+    let (gorge, city, oasis) = (
+        course("damascus-barada-gorge"),
+        course("damascus-barada-main"),
+        course("damascus-barada-ghouta"),
+    );
+    assert_eq!(gorge.last(), city.first());
+    assert_eq!(city.last(), oasis.first());
+    assert!(gorge[0][1] < 36.17 && oasis.last().unwrap()[1] > 36.6);
+    let banyas = course("damascus-banyas-moat");
+    for end in [banyas[0], banyas[banyas.len() - 1]] {
+        assert!(
+            city.contains(&end),
+            "the Banyas leaves the river at {end:?}"
+        );
+    }
+    assert!(gorge.contains(&course("damascus-qanawat")[0]));
+    // The old city's west wall stands at 36.3015 E.
+    for canal in [banyas, course("damascus-qanawat")] {
+        assert!(canal.iter().all(|p| p[1] < 36.3015), "{canal:?}");
+    }
+
+    let pieces = for_region(shipped_courses(), &spec(33.51, 36.31, 1776));
+    let widths = |id: &str| -> Vec<f64> {
+        let piece = pieces.iter().find(|p| p.reach == id).unwrap();
+        (0..piece.points.len())
+            .map(|i| 2.0 * piece.half_width(i))
+            .collect()
+    };
+    let (gorge, oasis) = (
+        widths("damascus-barada-gorge"),
+        widths("damascus-barada-ghouta"),
+    );
+    assert_eq!(gorge[gorge.len() - 1], 14.0);
+    assert_eq!(oasis[0], 14.0);
+    println!(
+        "{:.1} m at the west edge, {:.1} m at the east",
+        gorge[0],
+        oasis[oasis.len() - 1]
+    );
+    assert!(gorge[0] < 14.0 && oasis[oasis.len() - 1] < 14.0);
+}
+
 /// Only a canal that the paint draws waters fields, and not farther than a great river does.
 #[test]
 fn the_table_refuses_fields_by_a_graded_canal() {
