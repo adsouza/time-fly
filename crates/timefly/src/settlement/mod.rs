@@ -19,6 +19,7 @@
 use crate::scene::RoadMeshSystems;
 use crate::scene::{PlantTileSystems, PlantViewSystems};
 pub use timefly_settlement::finishes;
+mod golf;
 mod kites;
 pub use timefly_settlement::kits;
 mod livestock;
@@ -69,6 +70,7 @@ impl Plugin for SettlementPlugin {
                     survey::draw.in_set(RoadMeshSystems),
                     roads::columns::refresh.after(RoadMeshSystems),
                     mapped_roofs::paint,
+                    golf::paint,
                 )
                     .after(SettlementTileSystems)
                     .before(RenderOriginSystems),

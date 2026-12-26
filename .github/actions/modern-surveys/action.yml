@@ -10,6 +10,7 @@ runs:
           crates/timefly/assets/modern-buildings
           crates/timefly/assets/modern-roads
           crates/timefly/assets/modern-streets
+          crates/timefly/assets/modern-golf
           crates/timefly/assets/modern-piers
         key: modern-surveys-${{ hashFiles('data/modern/packs.json', 'data/modern/revision.txt') }}
     - if: steps.cache.outputs.cache-hit != 'true'

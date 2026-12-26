@@ -17,6 +17,7 @@ mkdir "$slim"
 tar -C "$full" --exclude="./$assets/tables" --exclude="./$assets/data/tiles/*.tfgrid" \
   --exclude="./$assets/railways/*.rail" --exclude="./$assets/modern-buildings/*.ohb" \
   --exclude="./$assets/modern-roads/*.rds" --exclude="./$assets/modern-streets/*.sds" \
+  --exclude="./$assets/modern-golf/*.glf" \
   --exclude="./$assets/historical-roads/*.rds" --exclude="./$assets/ohm-political/*.opm" \
   --exclude="./$assets/ohm-buildings/*.ohb" --exclude="./$assets/osm-buildings/*.ohb" -cf - . |
   tar -C "$slim" -xf -
@@ -32,6 +33,7 @@ test -f "$slim/$assets/modern-roads/audit.json"
 test -f "$slim/$assets/modern-roads/tiles.json"
 test -z "$(find "$slim/$assets/modern-roads" -name '*.rds' -print -quit)"
 test -z "$(find "$slim/$assets/modern-streets" -name '*.sds' -print -quit)"
+test -z "$(find "$slim/$assets/modern-golf" -name '*.glf' -print -quit)"
 test -f "$slim/$assets/osm-roads/0.rds"
 test -f "$slim/$assets/historical-roads/audit.json"
 test -f "$slim/$assets/historical-roads/sources.jsonl.gz"

@@ -48,4 +48,5 @@ osm/history/roads/index.json
 hydrology/ohm/waterways.bin
 industry/ohm/index.json
 industry/modern/index.json
+golf/index.json
 landuse/ohm/polygons.bin

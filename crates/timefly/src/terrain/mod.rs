@@ -33,6 +33,7 @@ mod coarse_paint;
 mod creeks;
 mod estuaries;
 pub mod events;
+pub mod golf;
 pub mod ground_tiles;
 mod held_shadows;
 pub mod holes;
@@ -78,6 +79,7 @@ pub use events::{
     RegionViewSwitched, TerrainPatchOverflow, TerrainQualityChanged, TerrainSceneChanged,
     TerrainWireframeToggled,
 };
+pub use golf::TerrainGolf;
 use ground_tiles::SavedImages;
 use holes::HoleArea;
 use material::{
@@ -333,6 +335,8 @@ struct PatchCache {
     clearings: Option<u64>,
     /// The region whose ground marks the buffer holds ([`marks`]), and the window's centre.
     marks: Option<(timefly_core::region::grid::RegionSpec, [f64; 2])>,
+    /// The [`TerrainGolf`] version the buffer holds, and the window's centre.
+    golf: Option<(u64, [f64; 2])>,
     /// The holes `open` was found for: the [`TerrainRailCuts`] version and the mines' mouths.
     holes: Option<(u64, [Vec4; 2 * MOUTHS])>,
     /// Whether each selected patch has a hole in it ([`holes`]).
@@ -655,6 +659,7 @@ pub(crate) fn add_terrain_systems(app: &mut App) {
     app.init_resource::<TerrainSettings>()
         .init_resource::<NoiseQuality>()
         .init_resource::<TerrainClearings>()
+        .init_resource::<TerrainGolf>()
         .init_resource::<TerrainRailCuts>()
         .init_resource::<TerrainMappedFeatures>()
         .add_structured_domain_event(TerrainSceneChanged::log)
@@ -1021,11 +1026,13 @@ fn build_scene(
 
 /// The patch buffer: the header, up to [`MAX_TERRAIN_PATCHES`] instances, then the settlement
 /// clearings' section ([`clearings`], empty until the settlements set it) and the ground marks'
-/// ([`marks`], empty until the patches are first written for the region).
+/// ([`marks`], empty until the patches are first written for the region), then the golf courses'
+/// ([`golf`], empty until the settlements set them).
 pub(crate) fn patch_buffer(params: &TerrainParams, instances: &[PatchInstance]) -> ShaderBuffer {
     let mut bytes = terrain_buffer_bytes(params, instances, MAX_TERRAIN_PATCHES);
     bytes.extend_from_slice(bytemuck::cast_slice(&clearing_slots(&[], [0.0; 2])));
     bytes.extend_from_slice(bytemuck::cast_slice(&marks::mark_slots(&[])));
+    bytes.extend_from_slice(bytemuck::cast_slice(&golf::golf_slots(&[], DVec2::ZERO)));
     let mut buffer = ShaderBuffer::new(bytes, RenderAssetUsages::default());
     buffer.buffer_usage = BufferUsages::STORAGE | BufferUsages::COPY_DST;
     buffer.label = "terrain patches".into();
@@ -1231,13 +1238,20 @@ type PoolPatch = (
 );
 
 /// Where the patch buffer's sections lie, in bytes: the header, the patches' slots, the
-/// clearings and the ground marks ([`patch_buffer`]).
-const SECTIONS: [std::ops::Range<usize>; 4] = {
+/// clearings, the ground marks and the golf courses ([`patch_buffer`]).
+const SECTIONS: [std::ops::Range<usize>; 5] = {
     let slots = TERRAIN_PARAMS_BYTES;
     let clearings = slots + MAX_TERRAIN_PATCHES * PATCH_INSTANCE_BYTES;
     let marks = clearings + clearings::CLEARING_SLOTS * PATCH_INSTANCE_BYTES;
-    let end = marks + marks::MARK_SLOTS * PATCH_INSTANCE_BYTES;
-    [0..slots, slots..clearings, clearings..marks, marks..end]
+    let golf = marks + marks::MARK_SLOTS * PATCH_INSTANCE_BYTES;
+    let end = golf + golf::GOLF_SLOTS * PATCH_INSTANCE_BYTES;
+    [
+        0..slots,
+        slots..clearings,
+        clearings..marks,
+        marks..golf,
+        golf..end,
+    ]
 };
 
 /// Gathers the region camera, plans the frame's patches, then writes the buffer and updates the
@@ -1253,7 +1267,7 @@ fn update_patches(
     mut buffers: ResMut<Assets<ShaderBuffer>>,
     mut patches: Query<PoolPatch>,
     noise_quality: Res<NoiseQuality>,
-    clearings: Option<Res<TerrainClearings>>,
+    (clearings, golf): (Option<Res<TerrainClearings>>, Option<Res<TerrainGolf>>),
     rail_cuts: Option<Res<TerrainRailCuts>>,
     mut changes: Option<ResMut<ground_tiles::GroundChanges>>,
     mut parts: Option<ResMut<patch_upload::ChangedParts>>,
@@ -1292,6 +1306,14 @@ fn update_patches(
     let clearings_changed = cached.clearings != Some(clearings_version);
     let mark_focus = marks::window_focus(inputs.camera_m.x, inputs.camera_m.z);
     let marks_changed = cached.marks != Some((scene.grid.spec, mark_focus));
+    let golf_wanted = (golf.as_ref().map_or(0, |g| g.version()), mark_focus);
+    let golf_changed = match cached.golf {
+        // No course before or now: the section is empty wherever the window lies.
+        Some((version, _)) if golf.as_ref().is_none_or(|g| g.strokes().is_empty()) => {
+            version != golf_wanted.0
+        }
+        held => held != Some(golf_wanted),
+    };
     let holes = (
         rail_cuts.as_ref().map_or(0, |r| r.version()),
         scene.paint.look.mouths,
@@ -1302,6 +1324,7 @@ fn update_patches(
         && !visibility_changed
         && !clearings_changed
         && !marks_changed
+        && !golf_changed
         && !holes_changed
     {
         return;
@@ -1324,10 +1347,10 @@ fn update_patches(
     };
     let plan = &cached.plan;
     report_overflow(&mut commands, plan.dropped, &mut scene.overflow_reported);
-    if header_changed || slots_changed || clearings_changed || marks_changed {
+    if header_changed || slots_changed || clearings_changed || marks_changed || golf_changed {
         let parts = parts.as_deref_mut();
         patch_upload::change_parts(&mut buffers, parts, scene.buffer.id(), |data| {
-            let [header, slots, section, mark_section] = SECTIONS;
+            let [header, slots, section, mark_section, golf_section] = SECTIONS;
             if header_changed {
                 data[header.clone()].copy_from_slice(bytemuck::bytes_of(&params));
                 cached.header = Some(params);
@@ -1357,11 +1380,23 @@ fn update_patches(
                     changes.marks(written);
                 }
             }
+            if golf_changed {
+                let middle = DVec2::from(mark_focus);
+                let written = golf
+                    .as_deref()
+                    .map_or_else(|| golf::golf_slots(&[], middle), |g| g.slots(middle));
+                data[golf_section.clone()].copy_from_slice(bytemuck::cast_slice(&written));
+                cached.golf = Some(golf_wanted);
+                if let Some(changes) = &mut changes {
+                    changes.golf_window(mark_focus);
+                }
+            }
             [
                 header_changed.then_some(header),
                 slots_changed.then_some(used),
                 clearings_changed.then_some(section),
                 marks_changed.then_some(mark_section),
+                golf_changed.then_some(golf_section),
             ]
         });
     }

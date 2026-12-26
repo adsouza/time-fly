@@ -40,7 +40,7 @@ impl AssetLoader for Loader {
         timefly_settlement::survey::Pack::parse_named(&bytes, &context.path().to_string()).map(Pack)
     }
     fn extensions(&self) -> &[&str] {
-        &["ohb", "rds", "sds"]
+        &["ohb", "rds", "sds", "glf"]
     }
 }
 

@@ -98,7 +98,7 @@ jobs:
             gh api --paginate "repos/$GH_REPO/pulls/$PR/files?per_page=100" --jq '.[].filename' \
               >"$RUNNER_TEMP/files.txt"
             echo "$(wc -l <"$RUNNER_TEMP/files.txt") changed files"
-            if grep -qE '^(\.github/actions/(modern|historical)-surveys/|data/(osm/history/|modern/|historical/)|crates/timefly/src/(downloads|settlement/(survey|roads)|asset_retry.rs)|crates/timefly_settlement/src/(survey|roads)|crates/timefly_core/src/settlement/city/survey|data/(buildings|roads|industry|landmarks/ohm|tables)/|tools/bakers/modern_road_codec.py|packaging/(check_survey_bundles.py|fetch_tables.py|fetch_osm_history.py|fetch_modern.py|fetch_historical.py|survey_packs.py|linux/stage-slim.sh))' "$RUNNER_TEMP/files.txt"; then
+            if grep -qE '^(\.github/actions/(modern|historical)-surveys/|data/(osm/history/|modern/|historical/)|crates/timefly/src/(downloads|settlement/(survey|roads)|asset_retry.rs)|crates/timefly_settlement/src/(survey|roads)|crates/timefly_core/src/settlement/city/survey|data/(buildings|golf|roads|industry|landmarks/ohm|tables)/|tools/bakers/modern_road_codec.py|packaging/(check_survey_bundles.py|fetch_tables.py|fetch_osm_history.py|fetch_modern.py|fetch_historical.py|survey_packs.py|linux/stage-slim.sh))' "$RUNNER_TEMP/files.txt"; then
               surveys=true
             fi
             # The real-data tests of the rivers' older courses (RIVER_HISTORY in

@@ -320,6 +320,7 @@ mod tests {
                     decoded: Default::default(),
                     roads: Default::default(),
                     streets: Default::default(),
+                    golf: Default::default(),
                     compressed: vec![],
                 })],
                 ..Default::default()

@@ -47,7 +47,7 @@ The main components are listed below.
    (the form meshes, the kit families with their materials and finishes, the kit textures'
    texels) and lays out a settlement tile a step at a time (`tiles::TileJob`): its sites, the
    surveyed buildings and roads it reads from the survey packs, street frontages, suburban
-   infill, factories, playgrounds and mapped roofs. It has no ECS either; the shell's
+   infill, factories, playgrounds, mapped roofs and golf courses. It has no ECS either; the shell's
    `settlement` module streams the tiles, loads the survey packs as assets, and draws the
    buildings and roads, packing the textures into GPU arrays. The texels come from **`timefly_texgen`**,
    plain procedural texture helpers (periodic noise, cells, mips, the natural ground textures)
@@ -208,7 +208,7 @@ These come from the design spec (§19 and §20) and are followed throughout:
   conversion. Vegetation and settlements use the same spatial rules. Maritime owns shore
   geometry and hulls. Settlement decides how many berths a settlement supports.
 - City fabric lives in `settlement::city`: footprints, fabric districts, walls, skylines, GHSL
-  outlines, playgrounds, surveyed ground and the Harappan plan. Every site can be a city
+  outlines, playgrounds, golf courses, surveyed ground and the Harappan plan. Every site can be a city
   district, so the city stays inside `settlement` rather than becoming a context of its own,
   but the rest of the core reaches it only through the names `city/mod.rs` re-exports
   (`claims`, `encloses`, `sites_in`, `layout` and a few types). The checker refuses a path
@@ -879,8 +879,9 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   chickens peck at the ground in bouts, each bird out of step (`scene::peck`), their neck
   and head drawn apart from the body and turned only while in view.
 - **Works on the ground** (terrain patch buffer): landmark pads, verges and clearings are cut
-  into the terrain as clearing slots, and ground paint (Nazca's lines, field verges) as mark
-  strokes, both read by the terrain shader.
+  into the terrain as clearing slots, ground paint (Nazca's lines, field verges) as mark
+  strokes, and golf courses as strokes of their own (`terrain::golf`), which the settlement
+  tiles read from the survey packs; the terrain shader reads all three.
 - **Landmarks** (`landmarks/`): each landmark stage's model is generated in code by the
   `timefly_landmarks` crate (`models`, re-exported as `landmarks::models`, from the core's typed params plus the `Seat` the shell measures:
   street ends and the ground grid) in three levels of detail, seated on the drawn ground, lowered by the

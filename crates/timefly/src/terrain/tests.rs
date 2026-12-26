@@ -586,7 +586,10 @@ fn patch_pool_reuses_entities() {
     assert_eq!(
         bytes.len(),
         material::TERRAIN_PARAMS_BYTES
-            + (MAX_TERRAIN_PATCHES + super::clearings::CLEARING_SLOTS + super::marks::MARK_SLOTS)
+            + (MAX_TERRAIN_PATCHES
+                + super::clearings::CLEARING_SLOTS
+                + super::marks::MARK_SLOTS
+                + super::golf::GOLF_SLOTS)
                 * material::PATCH_INSTANCE_BYTES
     );
 }
