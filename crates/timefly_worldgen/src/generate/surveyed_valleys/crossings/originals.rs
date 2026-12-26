@@ -266,19 +266,17 @@ impl Site<'_> {
             }
             "singapore-helix-bridge" => self.quay(140., 7., 119., 104.),
             "rome-ponte-santangelo" => {
-                self.quay(67.5, 10., 55., 78.);
-                // Turn with the Tiber downstream of the castle.
-                self.course(
+                // The river itself passes under the bridge (`lead_river_to`), aslant. Widen it to
+                // the span, and narrow it again on either side.
+                self.bank([-71.5, 71.5], [-20., 20.], 9.9, 60.);
+                self.river(
                     &[
-                        [-224., -278.],
-                        [-112., -192.],
-                        [-42., -116.],
-                        [0., -53.],
-                        [0., 60.],
-                        [9., 221.],
-                        [71., 375.],
+                        ([112., 214.], 24.),
+                        ([63., 114.], 34.),
+                        ([12., 28.], 44.),
+                        ([-12., -28.], 30.),
                     ],
-                    47.,
+                    [-68., -76.],
                 );
             }
             "detroit-ambassador-bridge" => {

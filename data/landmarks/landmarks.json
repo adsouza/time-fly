@@ -81505,7 +81505,7 @@
       "ground": {
         "kind": "fixed",
         "shoulder_m": 0,
-        "height_m": 6
+        "height_m": 20.8
       },
       "tier": 2,
       "kind": "schematic",
