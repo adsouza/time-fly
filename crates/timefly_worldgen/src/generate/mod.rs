@@ -450,9 +450,21 @@ impl<F: CoarseField> FillSampler<'_, F> {
 /// field-only work, which a later prep of the same spec and field takes up
 /// ([`RegionPrep::with_filled`]) instead of sampling again. The region job does it while the
 /// era's continental pass runs, since neither needs the other.
+#[derive(Clone)]
 pub struct FilledLattices {
     spec: RegionSpec,
     lattices: Vec<Lattice>,
+}
+
+impl FilledLattices {
+    /// Returns a clone tagged with `spec` so a cached fill can be reused for the same region at a
+    /// different snapshot year when the underlying coarse frames and tiles are identical.
+    pub fn retargeted(&self, spec: RegionSpec) -> FilledLattices {
+        FilledLattices {
+            spec,
+            lattices: self.lattices.clone(),
+        }
+    }
 }
 
 impl<'a, F: CoarseField> RegionPrep<'a, F> {

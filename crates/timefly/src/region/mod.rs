@@ -563,6 +563,7 @@ impl Plugin for RegionPlugin {
             .init_asset_loader::<TileManifestLoader>()
             .init_resource::<TileCache>()
             .init_resource::<FrameCache>()
+            .init_resource::<job::CachedLatticeFill>()
             .init_resource::<TileIndex>()
             .init_resource::<globe_tiles::GlobeTileWants>()
             .init_resource::<globe_tiles::GlobeTileLoads>()

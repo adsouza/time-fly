@@ -218,6 +218,21 @@ impl TileSet {
                 .all(|(k, grid)| other.tiles.get(k).is_some_and(|g| Arc::ptr_eq(grid, g)))
     }
 
+    /// Whether `self` holds the same overview and every tile that `earlier` holds (by pointer),
+    /// while possibly adding extra disjoint tiles (such as lake-check tiles queued later).
+    pub fn covers_same_inputs(&self, earlier: &Self) -> bool {
+        let overview = match (&self.overview, &earlier.overview) {
+            (Some(a), Some(b)) => Arc::ptr_eq(a, b),
+            (None, None) => true,
+            _ => false,
+        };
+        overview
+            && earlier
+                .tiles
+                .iter()
+                .all(|(k, grid)| self.tiles.get(k).is_some_and(|g| Arc::ptr_eq(grid, g)))
+    }
+
     pub fn has_overview(&self) -> bool {
         self.overview.is_some()
     }
@@ -700,5 +715,22 @@ pub(crate) mod tests {
             DQuat::from_rotation_x(-30f64.to_radians()),
         );
         assert!(polar.len() <= 80, "{}", polar.len());
+    }
+
+    #[test]
+    fn covers_same_inputs_allows_extra_disjoint_tiles() {
+        let t1 = Arc::new(tile_from(10, 10, |_, _| (0.0, 0)));
+        let t2 = Arc::new(tile_from(10, 11, |_, _| (0.0, 0)));
+        let mut earlier = TileSet::new();
+        earlier.insert(10, 10, t1).unwrap();
+        let mut later = earlier.clone();
+        later.insert(10, 11, t2.clone()).unwrap();
+        assert!(later.covers_same_inputs(&earlier));
+        assert!(!later.same_inputs(&earlier));
+        assert!(!earlier.covers_same_inputs(&later));
+        // Replacing an original tile with a different Arc invalidates reuse.
+        let mut replaced = earlier.clone();
+        replaced.insert(10, 10, t2).unwrap();
+        assert!(!replaced.covers_same_inputs(&earlier));
     }
 }

@@ -164,10 +164,13 @@ struct PendingTile {
     load: WaitedLoad,
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+type GenTaskOutput = Result<(RegionGrid, PrepTimes, Option<Arc<generate::EarlyFill>>), GenError>;
+
 enum Running {
     #[cfg(not(target_arch = "wasm32"))]
     Task {
-        task: Task<Result<(RegionGrid, PrepTimes), GenError>>,
+        task: Task<GenTaskOutput>,
         _cancel: crate::work::CancelOnDrop,
         watch: Watch,
     },
@@ -192,15 +195,31 @@ impl Running {
 /// A region's lattice fill running ahead of its run ([`generate::fill_until_cancelled`]), from
 /// the tiles stage on: it reads only the tiles and frames, so it overlaps the waits for the era's
 /// pass and the climate. Dropping it (the job replaced) cancels it.
+/// The last completed region's filled lattices, reused on same-region historical year jumps
+/// whose coarse frames and tiles are identical (native parallel runs only).
+#[derive(Resource, Default)]
+pub(crate) struct CachedLatticeFill {
+    #[cfg(not(target_arch = "wasm32"))]
+    entry: Option<Arc<generate::EarlyFill>>,
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 struct EarlyFillTask {
-    task: Option<Task<Option<generate::EarlyFill>>>,
+    task: Option<Task<Option<Arc<generate::EarlyFill>>>>,
     /// Shared with the run that takes the fill up, so cancelling either stops both.
     cancel: crate::work::CancelOnDrop,
 }
 
 enum Stage {
-    Frames(FrameLoads),
+    Frames {
+        loads: FrameLoads,
+        /// The wait for the era's continental pass, carried into `Tiles`.
+        hydro: HydroWait,
+        /// The era's climate grids, started alongside the globe frames.
+        climate: ClimateWait,
+        /// The land-use steps the age reads, started alongside the globe frames.
+        landuse: LandUseWait,
+    },
     Tiles {
         frames: Vec<Option<Arc<Grid>>>,
         needed: Vec<(u8, u8)>,
@@ -322,14 +341,14 @@ impl RegionJob {
     /// what the era's `pass` does while it waits for that.
     fn doing(&self, pass: Option<&HydroJob>) -> Doing {
         match &self.stage {
-            Stage::Tiles { hydro, .. } if hydro.waiting() => pass
+            Stage::Tiles { hydro, pending, .. } if pending.is_empty() && hydro.waiting() => pass
                 .and_then(|job| job.doing(self.spec.snapshot))
                 .unwrap_or(Step::Maps.into()),
             Stage::Tiles {
                 lake_tiles_asked: true,
                 ..
             } => Step::LakeBeds.into(),
-            Stage::Frames(_) | Stage::Tiles { .. } => Step::Maps.into(),
+            Stage::Frames { .. } | Stage::Tiles { .. } => Step::Maps.into(),
             Stage::Climate { .. } => Step::Climate.into(),
             Stage::Running { run, .. } => run.doing().unwrap_or(Step::Hills.into()),
         }
@@ -338,7 +357,8 @@ impl RegionJob {
     /// The column of [`JOB_STAGE_NAMES`] for the job's stage.
     fn stage_column(&self) -> usize {
         match &self.stage {
-            Stage::Frames(_) => 0,
+            Stage::Frames { .. } => 0,
+            Stage::Tiles { pending, .. } if !pending.is_empty() => 2,
             Stage::Tiles { hydro, .. } if hydro.waiting() => 1,
             Stage::Tiles { .. } => 2,
             Stage::Climate { .. } => 3,
@@ -427,6 +447,7 @@ pub(super) fn leave_region(
     job: Option<Res<RegionJob>>,
     mut commands: Commands,
     mut pending: ResMut<PendingRegion>,
+    cached_fill: Option<ResMut<CachedLatticeFill>>,
     mut next: ResMut<NextState<RegionState>>,
 ) {
     if left.read().count() == 0 {
@@ -441,6 +462,12 @@ pub(super) fn leave_region(
     commands.remove_resource::<RegionJob>();
     pending.region = None;
     pending.provenance = None;
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(mut fill) = cached_fill {
+        fill.entry = None;
+    }
+    #[cfg(target_arch = "wasm32")]
+    let _ = &cached_fill;
     next.set_if_different(RegionState::Globe);
     commands.write_message(super::RegionLeft);
 }
@@ -670,7 +697,12 @@ pub(super) fn start_region_request(
         started: Instant::now(),
         replaces,
         frames_fetched: loads.fetched(),
-        stage: Stage::Frames(loads),
+        stage: Stage::Frames {
+            loads,
+            hydro: HydroWait::default(),
+            climate: ClimateWait::default(),
+            landuse: LandUseWait::default(),
+        },
     });
     if !preload {
         next.set_if_different(RegionState::Generating);
@@ -895,15 +927,26 @@ pub(super) fn advance_frames(
     mut preload_failed: MessageWriter<RegionPreloadFailed>,
     clock: Res<LoadClock>,
     hydro: Option<Res<HydroSettings>>,
+    mut climate_gate: ClimateGate,
+    mut landuse_gate: LandUseGate,
 ) {
     let now_s = clock.elapsed_s;
     let Some(mut job) = job else { return };
     let spec = job.spec;
     let id = job.id;
     let purpose = job.purpose;
-    let Stage::Frames(loads) = &mut job.stage else {
+    let Stage::Frames {
+        loads,
+        hydro: hydro_wait,
+        climate,
+        landuse,
+    } = &mut job.stage
+    else {
         return;
     };
+    // Start downloading the era's climate and land-use grids alongside the globe frames.
+    let _ = climate_gate.region_climate(spec.snapshot, climate, &server, &mut grids, now_s);
+    let _ = landuse_gate.region_landuse(spec.snapshot, landuse, &server, &mut grids, now_s);
     // The manifest loads with the globe, so it has almost always settled by now.
     if !index.manifest_settled() {
         return;
@@ -971,9 +1014,9 @@ pub(super) fn advance_frames(
         lake_tiles_asked: false,
         fetched: 0,
         bytes: 0,
-        hydro: HydroWait::default(),
-        climate: ClimateWait::default(),
-        landuse: LandUseWait::default(),
+        hydro: std::mem::take(hydro_wait),
+        climate: std::mem::take(climate),
+        landuse: std::mem::take(landuse),
         #[cfg(not(target_arch = "wasm32"))]
         early: None,
     };
@@ -1048,6 +1091,7 @@ pub(super) fn advance_tiles(
     mut climate_gate: ClimateGate,
     mut landuse_gate: LandUseGate,
     settings: Res<RegionSettings>,
+    cached_fill: Option<Res<CachedLatticeFill>>,
 ) {
     let now_s = clock.elapsed_s;
     let Some(mut job) = job else { return };
@@ -1139,10 +1183,14 @@ pub(super) fn advance_tiles(
             why,
         );
     }
+    // Kick off the era's continental pass concurrently with the tile downloads.
+    let shown_neighbour = purpose == RequestPurpose::Neighbour;
+    let hydrology = hydro_gate.wait(spec.snapshot, hydro, now_s, shown_neighbour);
     if !pending.is_empty() || !index.overview_settled() {
         return;
     }
-    // The lattice fill needs only the tiles and frames: start it now, alongside the era's pass.
+    // The lattice fill needs only the tiles and frames: start it now, alongside the era's pass,
+    // or reuse the cached fill from a same-region historical year jump.
     #[cfg(not(target_arch = "wasm32"))]
     if early.is_none()
         && settings.mode == GenMode::Parallel
@@ -1162,19 +1210,30 @@ pub(super) fn advance_tiles(
             landuse: None,
         };
         let cancel = Arc::new(std::sync::atomic::AtomicBool::new(false));
-        let worker_cancel = cancel.clone();
-        let task = bevy::tasks::AsyncComputeTaskPool::get()
-            .spawn(async move { generate::fill_until_cancelled(&inputs, &worker_cancel) });
+        let reused = cached_fill
+            .as_deref()
+            .and_then(|c| c.entry.as_ref())
+            .filter(|e| e.matches(&inputs))
+            .cloned();
+        let task = match reused {
+            Some(fill) => bevy::tasks::AsyncComputeTaskPool::get().spawn(async move { Some(fill) }),
+            None => {
+                let worker_cancel = cancel.clone();
+                let needed_copy = needed.clone();
+                bevy::tasks::AsyncComputeTaskPool::get().spawn(async move {
+                    generate::fill_until_cancelled(&inputs, needed_copy, &worker_cancel)
+                        .map(Arc::new)
+                })
+            }
+        };
         *early = Some(EarlyFillTask {
             task: Some(task),
             cancel: crate::work::CancelOnDrop(cancel),
         });
     }
     #[cfg(target_arch = "wasm32")]
-    let _ = &settings;
-    // The era's continental pass: ready, or this job waits for it (and asks for it once).
-    let shown_neighbour = purpose == RequestPurpose::Neighbour;
-    let Some(hydrology) = hydro_gate.wait(spec.snapshot, hydro, now_s, shown_neighbour) else {
+    let _ = (&settings, &cached_fill);
+    let Some(hydrology) = hydrology else {
         return;
     };
     let (hydro_wait, hydro_wait_s) = (hydro.waited(), hydro.waited_s());
@@ -1506,7 +1565,13 @@ fn start_generation(
                     Some(fill) => fill.await,
                     None => None,
                 };
-                generate::generate_until_cancelled(&inputs, early, &worker_cancel, &told)
+                let (grid, times) = generate::generate_until_cancelled(
+                    &inputs,
+                    early.clone(),
+                    &worker_cancel,
+                    &told,
+                )?;
+                Ok((grid, times, early))
             });
             Running::Task {
                 task,
@@ -1554,6 +1619,7 @@ pub(super) fn poll_generation(
     mut shown: ResMut<ShownBiomes>,
     mut next: ResMut<NextState<RegionState>>,
     pace: GenPace,
+    mut cached_fill: Option<ResMut<CachedLatticeFill>>,
 ) {
     let Some(mut job) = job else { return };
     let job = &mut *job;
@@ -1575,8 +1641,19 @@ pub(super) fn poll_generation(
     };
     let result = match run {
         #[cfg(not(target_arch = "wasm32"))]
-        Running::Task { task, .. } => bevy::tasks::futures::check_ready(task),
+        Running::Task { task, .. } => bevy::tasks::futures::check_ready(task).map(|r| {
+            r.map(|(grid, times, fill)| {
+                if let Some(fill) = fill
+                    && let Some(cache) = cached_fill.as_deref_mut()
+                {
+                    cache.entry = Some(fill);
+                }
+                (grid, times)
+            })
+        }),
         Running::Budgeted(run) => {
+            #[cfg(target_arch = "wasm32")]
+            let _ = &mut cached_fill;
             let flight_preload = purpose.is_background();
             let budget = pace.budget(run.base_budget(), flight_preload);
             if run.budget() != budget {

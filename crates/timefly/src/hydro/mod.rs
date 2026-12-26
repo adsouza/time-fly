@@ -956,14 +956,16 @@ pub(crate) mod tests {
 
     #[test]
     fn the_cache_keeps_its_eras() {
-        assert_eq!(CACHE_ERAS, 4);
+        assert_eq!(CACHE_ERAS, 8);
         let mut cache = HydroCache::default();
         let (a, b, c) = (YearsBp(0.0), YearsBp(21.0e3), YearsBp(1.0e6));
-        let more = [YearsBp(6.0e3), YearsBp(11.0e3)];
+        let more: Vec<YearsBp> = (0..CACHE_ERAS - 2)
+            .map(|i| YearsBp(6.0e3 + i as f64 * 1.0e3))
+            .collect();
         assert_eq!(cache.status(a), HydroStatus::Absent);
         cache.insert(era(a.0));
         cache.insert(era(b.0));
-        for m in more {
+        for &m in &more {
             cache.insert(era(m.0));
         }
         // `a` is used again, so `b` is the least recently used.

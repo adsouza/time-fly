@@ -107,10 +107,49 @@ fn fill_in_parallel<F: CoarseField + Sync>(
 /// runs. `fallback` is the inputs' own, since it shapes the field.
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) struct EarlyFill {
+    pub(super) spec: timefly_core::region::grid::RegionSpec,
     pub(super) lattices: timefly_worldgen::generate::FilledLattices,
-    tiles: TileSet,
+    pub(super) tiles: TileSet,
+    pub(super) needed: Vec<(u8, u8)>,
+    pub(super) frame_ptrs: Vec<Option<usize>>,
     pub(super) fallback: bool,
     pub(super) took: Duration,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn frame_ptrs(inputs: &GenInputs) -> Vec<Option<usize>> {
+    inputs
+        .frames
+        .iter()
+        .map(|f| f.as_ref().map(|g| Arc::as_ptr(g) as usize))
+        .collect()
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn same_fill_spec(
+    a: &timefly_core::region::grid::RegionSpec,
+    b: &timefly_core::region::grid::RegionSpec,
+) -> bool {
+    let max_fine = timefly_core::region::fine_relief::FINE_RELIEF_MAX_YEARS;
+    a.center == b.center
+        && a.seed == b.seed
+        && a.inner_res == b.inner_res
+        && a.apron_res == b.apron_res
+        && a.sea_level_anomaly_m == b.sea_level_anomaly_m
+        && (a.snapshot.0 <= max_fine) == (b.snapshot.0 <= max_fine)
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl EarlyFill {
+    /// Whether this fill can be reused for `inputs` (allowing extra disjoint lake tiles and
+    /// same-region historical year jumps with identical coarse frames and tiles).
+    pub(super) fn matches(&self, inputs: &GenInputs) -> bool {
+        self.fallback == inputs.fallback
+            && same_fill_spec(&self.spec, &inputs.spec)
+            && self.frame_ptrs == frame_ptrs(inputs)
+            && inputs.tiles.covers_same_inputs(&self.tiles)
+            && self.tiles.missing(&self.needed) == inputs.tiles.missing(&self.needed)
+    }
 }
 
 /// The plan and fill of [`generate_until_cancelled`] alone, on `inputs` (their pass, climate and
@@ -118,6 +157,7 @@ pub(super) struct EarlyFill {
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn fill_until_cancelled(
     inputs: &GenInputs,
+    needed: Vec<(u8, u8)>,
     cancel: &std::sync::atomic::AtomicBool,
 ) -> Option<EarlyFill> {
     let started = Instant::now();
@@ -133,8 +173,11 @@ pub(super) fn fill_until_cancelled(
         return None;
     }
     Some(EarlyFill {
+        spec: inputs.spec,
         lattices: prep.into_filled()?,
         tiles: inputs.tiles.clone(),
+        needed,
+        frame_ptrs: frame_ptrs(inputs),
         fallback: inputs.fallback,
         took: started.elapsed(),
     })
@@ -146,7 +189,7 @@ pub(super) fn fill_until_cancelled(
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn generate_until_cancelled(
     inputs: &GenInputs,
-    early: Option<EarlyFill>,
+    early: Option<Arc<EarlyFill>>,
     cancel: &std::sync::atomic::AtomicBool,
     watch: &Watch,
 ) -> Result<(RegionGrid, PrepTimes), GenError> {
@@ -162,11 +205,15 @@ pub(super) fn generate_until_cancelled(
         inputs.hydro.as_deref(),
         inputs.climate.as_ref(),
     );
-    let early =
-        early.filter(|e| e.fallback == inputs.fallback && e.tiles.same_inputs(&inputs.tiles));
+    let early = early.filter(|e| e.matches(inputs));
     let early_fill_ms = early.as_ref().map(|e| e.took.as_secs_f64() * 1e3);
     if let Some(early) = early {
-        prep = prep.with_filled(early.lattices);
+        let filled = if early.spec == inputs.spec {
+            early.lattices.clone()
+        } else {
+            early.lattices.retargeted(inputs.spec)
+        };
+        prep = prep.with_filled(filled);
     }
     let mut times = PrepTimes::default();
     loop {
@@ -226,17 +273,30 @@ pub(super) fn generate_until_cancelled(
     let mut grid = generator.join_rows(blocks, apron_blocks);
     let canals =
         timefly_core::landmarks::canals::for_region(crate::region::canals::courses(), &grid.spec);
-    for field in [&mut grid.inner, &mut grid.apron] {
-        let mut pass = PostPass::start(field, &canals);
+    let canals_ref = &canals;
+    let run_post = |field: &mut timefly_core::region::grid::Field| {
+        let mut pass = PostPass::start(field, canals_ref);
+        let mut local = PrepTimes::default();
         loop {
             if cancel.load(Ordering::Relaxed) {
                 return Err(GenError::Cancelled);
             }
             watch.set(Step::Fields.into());
-            if pass.step(field, inputs, &mut times, &clock_ms) {
+            if pass.step(field, inputs, &mut local, &clock_ms) {
                 break;
             }
         }
+        Ok(local)
+    };
+    let (inner_field, apron_field) = (&mut grid.inner, &mut grid.apron);
+    let post_results = AsyncComputeTaskPool::get().scope(|s| {
+        s.spawn(async move { run_post(inner_field) });
+        s.spawn(async move { run_post(apron_field) });
+    });
+    for result in post_results {
+        let local = result?;
+        times.ecology_ms += local.ecology_ms;
+        times.land_use_ms += local.land_use_ms;
     }
     watch.set(Step::Finish.into());
     timefly_worldgen::generate::finalize_grid(&mut grid, Some(crate::region::canals::courses()));
