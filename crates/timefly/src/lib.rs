@@ -230,11 +230,7 @@ pub fn launch_render_scale(
     #[cfg(all(feature = "webgl", target_arch = "wasm32"))]
     {
         let dpr = web_sys::window().map_or(1.0, |w| w.device_pixel_ratio() as f32);
-        return terrain::render_scale::RenderScale::for_webgl(
-            pin,
-            region::worker::on_mobile(),
-            dpr,
-        );
+        terrain::render_scale::RenderScale::for_webgl(pin, region::worker::on_mobile(), dpr)
     }
     #[cfg(not(all(feature = "webgl", target_arch = "wasm32")))]
     terrain::render_scale::RenderScale::new(pin)
