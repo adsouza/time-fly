@@ -188936,7 +188936,7 @@
               "works": "slide"
             }
           },
-          "caption": "the Great Pit, opened when the mine fell in at Midsummer 1687",
+          "caption": "opened when the mine fell in at Midsummer 1687",
           "sources": [
             "https://www.falugruva.se/en/ (the great slide of Midsummer 1687, in which nobody died; the pit up to 95 m deep and 400 m by 350 m)",
             "OpenStreetMap contributors (ODbL), by way of the Overture Maps buildings: the pit's place",
@@ -188953,7 +188953,7 @@
               "works": "slide"
             }
           },
-          "caption": "the Great Pit, a copper mine until 1992",
+          "caption": "a copper mine until 1992, open to visitors",
           "sources": [
             "https://whc.unesco.org/en/list/1027/ (mining ended in 1992; on the World Heritage List since 2001)",
             "The shape of 1687"
@@ -189046,7 +189046,7 @@
               "water_m": 175
             }
           },
-          "caption": "the Big Hole, 463 m across, its floor under water",
+          "caption": "a diamond pit 463 m across, its floor under water",
           "sources": [
             "https://en.wikipedia.org/wiki/Big_Hole (closed on 14 August 1914; partly filled in, to 215 m; about 40 m of water, some 175 m under the rim)"
           ]
@@ -189062,7 +189062,7 @@
               "water_m": 175
             }
           },
-          "caption": "the Big Hole, dug by hand from 1871 to 1914",
+          "caption": "a diamond pit dug by hand from 1871 to 1914",
           "sources": [
             "https://en.wikipedia.org/wiki/Big_Hole (the museum and the viewing platform built from 2002 to 2005)",
             "OpenStreetMap contributors (ODbL), by way of the Overture Maps buildings: the museum's side of the pit",
@@ -189085,7 +189085,7 @@
       },
       "ground": {
         "kind": "pad",
-        "cut_m": 3,
+        "height_m": 4311,
         "shoulder_m": 4,
         "walled": true,
         "halls_m": 275
@@ -189311,7 +189311,7 @@
             "site": "cerro-rico-mine",
             "phase": "cooperatives"
           },
-          "caption": "the Cerro Rico, worked by miners' cooperatives",
+          "caption": "an old silver mountain, worked by miners' cooperatives",
           "sources": [
             "https://www.showcaves.com/english/bo/mines/Potosi.html (the state's mines given up in the 1980s and worked by cooperatives; no electric light; the Tío and his offerings)",
             "https://whc.unesco.org/en/list/420/ (in danger since 2014 as the summit gives way)",
@@ -189364,7 +189364,7 @@
             "site": "zollverein-shaft-xii",
             "phase": "shut"
           },
-          "caption": "Zollverein's winding tower, still since the mine shut in 1986",
+          "caption": "a winding tower, still since the mine shut in 1986",
           "top_m": 56,
           "sources": [
             "https://www.zollverein.de/zollverein-unesco-world-heritage-site/history/ (the last shift on 23 December 1986)",
@@ -189379,7 +189379,7 @@
             "site": "zollverein-shaft-xii",
             "phase": "museum"
           },
-          "caption": "Zollverein, a coal mine turned museum",
+          "caption": "a coal mine turned museum",
           "top_m": 56,
           "sources": [
             "https://whc.unesco.org/en/list/975/ (on the World Heritage List since 2001)",
