@@ -1,0 +1,34 @@
+[package]
+name = "timefly_materials"
+version = "0.1.0"
+edition = "2024"
+
+# The game's Bevy PBR and UI material types and their plugin registrations, separated from the
+# `timefly` crate so `MaterialPlugin<M>` / `UiMaterialPlugin<M>` generic monomorphizations compile
+# and cache in their own crate (cutting peak `rustc` memory and debug/rlib size in `timefly`).
+# Depends only on Bevy sub-crates already in `Cargo.lock` with features that are subsets of
+# `timefly`'s native and wasm32 feature sets (no `trace` spans on wasm, ruling R29).
+
+[features]
+webgl = []
+
+[dependencies]
+bevy_app = { version = "0.20", default-features = false, features = ["std", "bevy_reflect"] }
+bevy_asset = "0.20"
+bevy_color = "0.20"
+bevy_derive = "0.20"
+bevy_ecs = { version = "0.20", default-features = false, features = ["std", "bevy_reflect"] }
+bevy_extract = "0.20"
+bevy_image = { version = "0.20", default-features = false, features = ["bevy_reflect"] }
+bevy_log = "0.20"
+bevy_material = "0.20"
+bevy_math = "0.20"
+bevy_mesh = "0.20"
+bevy_pbr = "0.20"
+bevy_reflect = "0.20"
+bevy_render = "0.20"
+bevy_shader = "0.20"
+bevy_ui_render = "0.20"
+bevy_utils = "0.20"
+bytemuck = { version = "1.19", features = ["derive"] }
+tracing = "0.1"

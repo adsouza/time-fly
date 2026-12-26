@@ -9,23 +9,18 @@
 
 use std::collections::HashMap;
 
-use bevy::asset::uuid_handle;
 use bevy::mesh::MeshTag;
-use bevy::pbr::{ExtendedMaterial, MaterialExtension, MaterialPlugin};
 use bevy::prelude::*;
-use bevy::render::render_resource::{AsBindGroup, ShaderType};
-use bevy::shader::ShaderRef;
 pub use timefly_landmarks::doors::WARM;
 use timefly_landmarks::doors::{Lamp, MAX_LAMPS};
 use timefly_landmarks::models::Dusk;
+pub use timefly_materials::landmarks::{
+    LAMP_SHADER, LampExtension, LampLook, LampMaterial, LampUniform,
+};
 
 use crate::scene::full_sun_illumination;
 
-/// `landmark_lamps.wesl`.
-pub const LAMP_SHADER: Handle<Shader> = uuid_handle!("b7c1e2a4-58d3-4f0e-9a61-2e8d4c7f5b03");
-
-/// A matte surface of a building with lamps.
-pub type LampMaterial = ExtendedMaterial<StandardMaterial, LampExtension>;
+const _: () = assert!(timefly_materials::landmarks::MAX_LAMPS == MAX_LAMPS);
 
 /// How bright a surface close to a lamp is, as a share of one in full sun: enough to read through
 /// a doorway from the sunlit ground before it.
@@ -39,57 +34,6 @@ const MINE_EDGE_M: f32 = 3.0;
 /// Of the light that lamps shed, the share that reaches even the surfaces turned from them deep
 /// in a mine, where there is no other.
 const STRAY: f32 = 0.1;
-
-/// `landmark_lamps.wesl`'s `Lamp`.
-#[derive(Clone, Copy, Debug, Default, ShaderType, Reflect, PartialEq)]
-pub struct LampUniform {
-    /// xyz: where it hangs (m, model space); w: where its light has fallen to half (m).
-    pub at: Vec4,
-    /// xyz: its room's centre (m); w: the sine of the room's yaw.
-    pub room: Vec4,
-    /// xyz: its room's half extents (m); w: the cosine of the room's yaw.
-    pub half: Vec4,
-    /// rgb: its light on a white surface facing it close by; w: unused.
-    pub light: Vec4,
-}
-
-/// `landmark_lamps.wesl`'s `LampLook`.
-#[derive(Clone, Copy, Debug, ShaderType, Reflect, PartialEq)]
-pub struct LampLook {
-    /// x: [`WRAP`]; y: [`EDGE_M`] or [`MINE_EDGE_M`]; z: [`STRAY`]; w: how many lamps there are.
-    pub fall: Vec4,
-    /// xyz: the way into a mine, as long as daylight dies away fast along it (1/m), 0 for a
-    /// building in the open; w: the mouth's place along it.
-    pub dusk: Vec4,
-    pub lamps: [LampUniform; MAX_LAMPS],
-}
-
-impl Default for LampLook {
-    fn default() -> Self {
-        Self {
-            fall: Vec4::ZERO,
-            dusk: Vec4::ZERO,
-            lamps: [LampUniform::default(); MAX_LAMPS],
-        }
-    }
-}
-
-#[derive(Asset, AsBindGroup, Reflect, Debug, Clone, Default)]
-pub struct LampExtension {
-    #[uniform(100)]
-    pub look: LampLook,
-}
-
-impl MaterialExtension for LampExtension {
-    fn fragment_shader() -> ShaderRef {
-        LAMP_SHADER.into()
-    }
-
-    // The region camera's prepass is the plants'.
-    fn enable_prepass() -> bool {
-        false
-    }
-}
 
 /// The matte material of `colour` (sRGB) in a building lit by `lamps`, in the ground if it has a
 /// `dusk`.
@@ -137,7 +81,7 @@ pub fn animate_lights(lights: Res<Lights>, mut meshes: Query<(&Lit, &mut MeshTag
 
 /// The shader and the material's render plugin.
 pub fn register(app: &mut App) {
-    if app.is_plugin_added::<MaterialPlugin<LampMaterial>>() {
+    if !timefly_materials::landmarks::register_lamp_material(app) {
         return;
     }
     let shader = Shader::from_wesl(
@@ -148,7 +92,6 @@ pub fn register(app: &mut App) {
         .world_mut()
         .resource_mut::<Assets<Shader>>()
         .insert(LAMP_SHADER.id(), shader);
-    app.add_plugins(MaterialPlugin::<LampMaterial>::default());
 }
 
 #[cfg(test)]

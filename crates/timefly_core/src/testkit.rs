@@ -30,6 +30,30 @@ pub fn proptest_cases(base: u32) -> u32 {
     base.saturating_mul(scale)
 }
 
+/// Reads a shipped data table from `<repo>/data/<table>` on demand for tests and examples,
+/// caching the leaked slice so repeated calls share one allocation and `libtimefly_core.rlib`
+/// does not embed ~130 MB of fixtures in `__TEXT,__const`.
+#[cfg(all(feature = "test-tables", not(target_arch = "wasm32")))]
+pub(crate) fn test_table(table: &'static str) -> &'static [u8] {
+    use std::collections::HashMap;
+    use std::path::Path;
+    use std::sync::{Mutex, OnceLock};
+
+    static CACHE: OnceLock<Mutex<HashMap<&'static str, &'static [u8]>>> = OnceLock::new();
+    let mut map = CACHE.get_or_init(Default::default).lock().unwrap();
+    if let Some(&bytes) = map.get(table) {
+        return bytes;
+    }
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../data")
+        .join(table);
+    let bytes = std::fs::read(&path)
+        .unwrap_or_else(|e| panic!("reading test table {}: {e}", path.display()));
+    let leaked: &'static [u8] = Box::leak(bytes.into_boxed_slice());
+    map.insert(table, leaked);
+    leaked
+}
+
 /// A synthetic coarse field: elevation from a function of the direction, geographic keys.
 pub struct FnField<G: Fn(RenderDir) -> f64 + Sync> {
     pub f: G,

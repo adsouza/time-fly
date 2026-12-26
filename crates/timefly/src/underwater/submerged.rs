@@ -4,36 +4,16 @@
 
 use std::f32::consts::{PI, TAU};
 
-use bevy::asset::{RenderAssetUsages, uuid_handle};
+use bevy::asset::RenderAssetUsages;
 use bevy::mesh::{Indices, PrimitiveTopology, VertexAttributeValues};
-use bevy::pbr::{ExtendedMaterial, MaterialExtension};
 use bevy::prelude::*;
-use bevy::render::render_resource::{AsBindGroup, ShaderType};
-use bevy::shader::ShaderRef;
 use timefly_geom::Builder;
+pub use timefly_materials::underwater::{
+    SUBMERGED_SHADER, SubmergedExtension, SubmergedLook, SubmergedMaterial,
+};
 
 use super::animal_models::painted;
 use crate::scene::{BOULDER_SHADE_FLOOR, full_sun_illumination};
-
-pub const SUBMERGED_SHADER: Handle<Shader> = uuid_handle!("0b0d7c6a-52c9-4f7e-8f43-6a2d4e5b9c11");
-
-pub type SubmergedMaterial = ExtendedMaterial<StandardMaterial, SubmergedExtension>;
-
-/// `SubmergedLook` in `submerged.wesl`.
-#[derive(ShaderType, Copy, Clone, Debug, Default, PartialEq, Reflect)]
-pub struct SubmergedLook {
-    /// x: the least light a surface shows; y: how much of the net of light it takes; z: a fish's
-    /// scales to the metre; w: how much they shimmer, 0 to 1.
-    pub light: Vec4,
-    /// What bends in waves as it swims ([`Wave`]); all 0 for what doesn't.
-    pub wave: Vec4,
-    /// What beats broad soft wings ([`Flap`]); all 0 for what doesn't.
-    pub flap: Vec4,
-    /// What shines of itself ([`Glow`]); all 0 for what doesn't.
-    pub glow: Vec4,
-    /// x: the least light a surface shows where it faces the eye.
-    pub facing: Vec4,
-}
 
 /// The waves along a body that swims like an eel, in its own measures. A vertex swings to the side
 /// by the slow wave of the body, which grows from the snout to the tail, and by the quick ripple
@@ -137,28 +117,6 @@ impl From<Wave> for Vec4 {
     }
 }
 
-#[derive(Asset, AsBindGroup, Reflect, Clone, Debug, Default)]
-pub struct SubmergedExtension {
-    #[uniform(100)]
-    pub look: SubmergedLook,
-}
-
-impl MaterialExtension for SubmergedExtension {
-    fn vertex_shader() -> ShaderRef {
-        SUBMERGED_SHADER.into()
-    }
-    fn fragment_shader() -> ShaderRef {
-        SUBMERGED_SHADER.into()
-    }
-    // The prepass would draw the leaves where they stand, not where the water has carried them.
-    fn enable_prepass() -> bool {
-        false
-    }
-    fn enable_shadows() -> bool {
-        false
-    }
-}
-
 /// A surface painted by its mesh's vertex colours.
 pub fn submerged_material(roughness: f32) -> SubmergedMaterial {
     SubmergedMaterial {
@@ -219,5 +177,5 @@ pub(super) fn register(app: &mut App) {
     let mut shaders = app.world_mut().resource_mut::<Assets<Shader>>();
     crate::scene::add_daylight_shader(&mut shaders);
     let _ = shaders.insert(SUBMERGED_SHADER.id(), shader);
-    app.add_plugins(MaterialPlugin::<SubmergedMaterial>::default());
+    timefly_materials::underwater::register_submerged_material(app);
 }

@@ -29,7 +29,6 @@ use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
 use bevy::diagnostic::FrameCount;
 use bevy::ecs::world::CommandQueue;
 use bevy::light::cluster::ClusterConfig;
-use bevy::pbr::MaterialPlugin;
 use bevy::platform::time::Instant;
 use bevy::prelude::*;
 use bevy::render::render_resource::{PipelineCache, TextureFormat};
@@ -57,9 +56,9 @@ use crate::scene::FLY_LAYER;
 use crate::scene::fullscreen_triangle;
 use crate::time::GlobeTime;
 use material::{
-    AtmosphereMaterial, CompositeMaterial, GlobeParams, OceanMaterial, PlateMaterial,
-    RecentGlobeMaterial, add_globe_shaders, clip_image, list_flags, overview_image,
-    overview_placeholder, plate_gpu_data, seam_image, tile_weight_image,
+    AtmosphereMaterial, CompositeMaterial, OceanMaterial, PlateMaterial, RecentGlobeMaterial,
+    add_globe_shaders, clip_image, list_flags, overview_image, overview_placeholder,
+    plate_gpu_data, seam_image, tile_weight_image,
 };
 use mesh::cube_sphere;
 use timefly_core::globe::plate_lod::{
@@ -423,63 +422,57 @@ impl Plugin for GlobePlugin {
     fn build(&self, app: &mut App) {
         add_globe_shaders(&mut app.world_mut().resource_mut::<Assets<Shader>>());
         let probe = RenderProbe::default();
-        app.add_plugins((
-            MaterialPlugin::<PlateMaterial>::default(),
-            MaterialPlugin::<OceanMaterial>::default(),
-            MaterialPlugin::<RecentGlobeMaterial>::default(),
-            MaterialPlugin::<CompositeMaterial>::default(),
-            MaterialPlugin::<AtmosphereMaterial>::default(),
-        ))
-        .add_domain_event::<FrameSelectionChanged>()
-        .init_resource::<GlobeRenderStatus>()
-        .init_resource::<GlobeDebugView>()
-        .init_resource::<GlobeFeatures>()
-        .init_resource::<GlobeExaggeration>()
-        .init_resource::<GlobeFlightState>()
-        .init_resource::<paint::SunFollowsDive>()
-        .init_resource::<GlobeLook>()
-        .init_resource::<clip::GlobeClip>()
-        .init_resource::<patches::GlobePatches>()
-        .init_resource::<patches::PlatePatches>()
-        .init_resource::<patches::PlateSelectionInputs>()
-        .init_resource::<crate::region::globe_tiles::GlobeTileWants>()
-        .insert_resource(probe.clone())
-        .add_systems(Startup, spawn_globe_camera)
-        .add_systems(OnEnter(GlobeLoadState::Ready), build_globe_geometry)
-        .add_systems(OnEnter(GlobeLoadState::Failed), report_load_failure)
-        // Publish after the previous frame drew the graphics status, before asset processing.
-        .add_systems(
-            First,
-            activate_globe.run_if(resource_exists::<PendingGlobeScene>),
-        )
-        // PreUpdate runs before OnEnter, giving the loading UI a frame between these stages.
-        .add_systems(
-            PreUpdate,
-            assemble_globe.run_if(resource_exists::<GlobePlateGeometry>),
-        )
-        .add_systems(
-            Update,
-            (
-                // A region view switches the globe camera off: the globe neither draws nor
-                // follows the time until it is back, then catches up at once.
-                update_globe_view.run_if(globe_camera_active),
-                sync_probes,
-                sync_exaggeration.in_set(GlobeExaggerationSync),
-                upload_overview,
-                sync_detail,
-                water::sync_water.run_if(globe_camera_active),
-                paint::sync_paint.run_if(globe_camera_active),
-                clip::follow_clip,
-                paint::follow_dive_sun,
-                sync_sun,
-                sync_bridge_cameras.in_set(GlobeCameraSync),
-                patches::update_globe_patches,
-                patches::update_plate_patches,
-                track_render_status,
+        timefly_materials::globe::register_globe_materials(app);
+        app.add_domain_event::<FrameSelectionChanged>()
+            .init_resource::<GlobeRenderStatus>()
+            .init_resource::<GlobeDebugView>()
+            .init_resource::<GlobeFeatures>()
+            .init_resource::<GlobeExaggeration>()
+            .init_resource::<GlobeFlightState>()
+            .init_resource::<paint::SunFollowsDive>()
+            .init_resource::<GlobeLook>()
+            .init_resource::<clip::GlobeClip>()
+            .init_resource::<patches::GlobePatches>()
+            .init_resource::<patches::PlatePatches>()
+            .init_resource::<patches::PlateSelectionInputs>()
+            .init_resource::<crate::region::globe_tiles::GlobeTileWants>()
+            .insert_resource(probe.clone())
+            .add_systems(Startup, spawn_globe_camera)
+            .add_systems(OnEnter(GlobeLoadState::Ready), build_globe_geometry)
+            .add_systems(OnEnter(GlobeLoadState::Failed), report_load_failure)
+            // Publish after the previous frame drew the graphics status, before asset processing.
+            .add_systems(
+                First,
+                activate_globe.run_if(resource_exists::<PendingGlobeScene>),
             )
-                .chain()
-                .run_if(resource_exists::<GlobeScene>),
-        );
+            // PreUpdate runs before OnEnter, giving the loading UI a frame between these stages.
+            .add_systems(
+                PreUpdate,
+                assemble_globe.run_if(resource_exists::<GlobePlateGeometry>),
+            )
+            .add_systems(
+                Update,
+                (
+                    // A region view switches the globe camera off: the globe neither draws nor
+                    // follows the time until it is back, then catches up at once.
+                    update_globe_view.run_if(globe_camera_active),
+                    sync_probes,
+                    sync_exaggeration.in_set(GlobeExaggerationSync),
+                    upload_overview,
+                    sync_detail,
+                    water::sync_water.run_if(globe_camera_active),
+                    paint::sync_paint.run_if(globe_camera_active),
+                    clip::follow_clip,
+                    paint::follow_dive_sun,
+                    sync_sun,
+                    sync_bridge_cameras.in_set(GlobeCameraSync),
+                    patches::update_globe_patches,
+                    patches::update_plate_patches,
+                    track_render_status,
+                )
+                    .chain()
+                    .run_if(resource_exists::<GlobeScene>),
+            );
         add_load_clock(app);
         if let Some(render_app) = app.get_sub_app_mut(RenderApp) {
             render_app
@@ -665,7 +658,7 @@ fn assemble_globe(
         &mut scene,
         &plates_m,
         PlateMaterial {
-            params: GlobeParams::deep(&deep, data.cube_size, sun),
+            params: material::globe_params_deep(&deep, data.cube_size, sun),
             younger: deep_image.clone(),
             older: deep_image.clone(),
             plates: plates_buffer.clone(),
@@ -688,7 +681,7 @@ fn assemble_globe(
         &mut scene,
         &oceans_m,
         OceanMaterial {
-            params: GlobeParams::deep(&deep, data.cube_size, sun),
+            params: material::globe_params_deep(&deep, data.cube_size, sun),
             younger: deep_image.clone(),
             older: deep_image,
             lakes: water.lakes.clone(),
@@ -701,7 +694,7 @@ fn assemble_globe(
         &mut scene,
         &recents_m,
         RecentGlobeMaterial {
-            params: GlobeParams::recent(0.0, data.cube_size, sun),
+            params: material::globe_params_recent(0.0, data.cube_size, sun),
             younger: first.clone(),
             present: first.clone(),
             older: first,
@@ -720,7 +713,7 @@ fn assemble_globe(
         &mut scene,
         &composites_m,
         CompositeMaterial {
-            params: GlobeParams::composite(0.0, sun),
+            params: material::globe_params_composite(0.0, sun),
             recent_view: recent_target.clone(),
             deep_view: deep_target.clone(),
         },
@@ -729,7 +722,7 @@ fn assemble_globe(
         &mut scene,
         &atmospheres_m,
         AtmosphereMaterial {
-            params: GlobeParams::atmosphere(sun),
+            params: material::globe_params_atmosphere(sun),
         },
     );
 
@@ -949,7 +942,7 @@ fn update_globe_view(
     });
     plate_inputs.version += 1;
     if let Some(mut m) = composites_m.get_mut(&scene.composite) {
-        m.params = GlobeParams::composite(view.deep_weight, sun).with_debug(dbg);
+        m.params = material::globe_params_composite(view.deep_weight, sun).with_debug(dbg);
     }
     note_selection_change(scene.view.as_ref(), &view, context, &mut changes);
     scene.applied_age_myr = Some(age_myr);
@@ -967,7 +960,7 @@ fn apply_recent(
     dbg: bool,
 ) {
     if let Some(mut m) = recents_m.get_mut(&scene.recent) {
-        m.params = GlobeParams::recent(r.older_weight, data.cube_size, scene.sun)
+        m.params = material::globe_params_recent(r.older_weight, data.cube_size, scene.sun)
             .with_debug(dbg)
             .keeping_live(&m.params);
         m.younger = data.frame_image(r.frames[0]).clone();
@@ -984,7 +977,7 @@ fn apply_deep(
     deep: &DeepSampling,
     dbg: bool,
 ) {
-    let params = GlobeParams::deep(deep, data.cube_size, scene.sun).with_debug(dbg);
+    let params = material::globe_params_deep(deep, data.cube_size, scene.sun).with_debug(dbg);
     let [young, old] = deep.endpoints.map(|e| data.frame_image(e.frame).clone());
     if let Some(mut m) = plates_m.get_mut(&scene.plate) {
         m.params = params.keeping_live(&m.params);
@@ -1170,7 +1163,7 @@ pub(crate) fn add_exaggeration_test_scene(
                 .run_if(resource_exists::<GlobeScene>),
         );
     let sun = SUN_DIRECTION;
-    let params = GlobeParams::recent(0.0, 64, sun);
+    let params = material::globe_params_recent(0.0, 64, sun);
     let world = app.world_mut();
     let plate = world
         .resource_mut::<Assets<PlateMaterial>>()

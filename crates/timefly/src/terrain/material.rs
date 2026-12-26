@@ -48,17 +48,9 @@
 
 use bevy::asset::{RenderAssetUsages, uuid_handle};
 use bevy::math::DVec3;
-use bevy::mesh::MeshVertexBufferLayoutRef;
-use bevy::pbr::{
-    ExtendedMaterial, MaterialExtension, MaterialExtensionKey, MaterialExtensionPipeline,
-};
 use bevy::prelude::*;
-use bevy::render::render_resource::{
-    AsBindGroup, Extent3d, RenderPipelineDescriptor, ShaderType, SpecializedMeshPipelineError,
-    TextureDimension, TextureFormat,
-};
+use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use bevy::render::storage::ShaderBuffer;
-use bevy::shader::{ShaderDefVal, ShaderRef};
 use bytemuck::{Pod, Zeroable};
 use timefly_core::flight::bed::BedGround;
 use timefly_core::geo::RenderDir;
@@ -73,23 +65,22 @@ use timefly_core::terrain::river_bank::BankTap;
 use timefly_core::terrain::river_floor::river_floor_levels;
 use timefly_core::terrain::{BLEND_APRON_TEXELS, LodSettings, Patch};
 pub use timefly_core::vegetation::place::{DUNE_SLOPE, SAND_SEA_SCALE_M};
+pub use timefly_materials::terrain::{
+    GROUND_SHADER, GroundPaint, MOUTHS, TERRAIN_PREPASS_SHADER, TerrainExtension, TerrainLook,
+    TerrainMaterial, drop_uvs,
+};
 
 use super::ground_tiles::{SAVED_TABLE, SavedImages};
 use super::plain_material::PlainMaterial;
 use super::view::ViewRanges;
 
 use crate::application::view::BedView;
-use crate::gpu_table::{Table, table};
+use crate::gpu_table::table;
 use crate::scene::REGION_SUN_DIRECTION;
 use crate::scene::add_noise_shader;
 
-/// `ground.wesl`: the main-pass vertex and fragment shaders.
-pub const GROUND_SHADER: Handle<Shader> = uuid_handle!("5b0c1c6e-1df1-4b2e-8e0a-0d5c5f1a7001");
 /// `terrain.wesl`: the ground's paint, drawn into tiles ([`super::ground_tiles`]).
 pub const TERRAIN_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e11");
-/// `terrain_prepass.wesl`: the prepass and shadow vertex shader.
-pub const TERRAIN_PREPASS_SHADER: Handle<Shader> =
-    uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e12");
 /// `terrain_cdlod.wesl`: the shared CDLOD vertex math (imported by the two above).
 pub const TERRAIN_CDLOD_SHADER: Handle<Shader> =
     uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e13");
@@ -181,78 +172,35 @@ pub fn bound_dune_tilt(base: Vec2, dune: Vec2, to_sun: Vec3) -> Vec2 {
     dune + across * ((allowed - along) / len2)
 }
 
-/// The most mines in one region whose mouths the ground is left out of: Coober Pedy has two.
-pub const MOUTHS: usize = 2;
-
-/// The painterly look's uniform (`TerrainLook` in `terrain_cdlod.wesl`).
-#[derive(ShaderType, Copy, Clone, Debug, PartialEq, Reflect)]
-pub struct TerrainLook {
-    /// `rgb`: the hue shadowed light shifts toward, scaled to luminance 1 (the sky's zenith, so
-    /// shadows lit only by the sky take its colour); `a`: the shift's strength.
-    pub shadow: Vec4,
-    /// `x`: the illumination (exposure applied) of a surface facing the sun, which the ramp's
-    /// bands are measured against; `y`: [`RAMP_AMOUNT`]; `z`: [`BRUSH_STRENGTH`]; `w`: the
-    /// region centre's latitude in the era frame (degrees), for the snowline.
-    pub light: Vec4,
-    /// `x`: [`RELIEF_EXAGGERATION`]; `y`: the era's sea-level anomaly (m), which lowers the
-    /// snowline in glacial eras (ruling R18, `snowline.wesl`); `z`: [`SNOW_SHADE_FLOOR`];
-    /// `w`: [`SNOW_HUE_FACTOR`].
-    pub relief: Vec4,
-    /// `xyz`: the region centre's unit direction in the era frame; `w`: `EARTH_RADIUS_M`.
-    /// With `frame_north` and `frame_east`, the input of `planet_position_m`.
-    pub frame_center: Vec4,
-    /// `xyz`: the unit tangent toward north at the centre (region-local `-z`); `w`: the ground
-    /// tile level bias (`saved_lens().x` in `ground.wesl`).
-    pub frame_north: Vec4,
-    /// `xyz`: the unit tangent toward east at the centre (region-local `+x`); `w`: the ground
-    /// tile anisotropic stretch (`saved_lens().y` in `ground.wesl`).
-    pub frame_east: Vec4,
-    /// Dunes are enabled when w is one.
-    pub wind: Vec4,
-    /// `x`: [`DUNE_SPACING_M`]; `y`: [`DUNE_SMALL_SPACING_M`]; `z`: [`DUNE_PERIOD_S`]; `w`:
-    /// [`DUNE_SMALL_PERIOD_S`].
-    pub dunes: Vec4,
-    /// `x`: [`SAND_SEA_SCALE_M`]; `y`: [`BAND_SCALE_M`]; `z`: [`BAND_WARP_M`]; `w`:
-    /// [`BAND_MIN_SLOPE`].
-    pub patterns: Vec4,
-    /// `xyz`: the unit direction toward the region's sun ([`REGION_SUN_DIRECTION`], the
-    /// direction the sun entity's transform gives its light), for `bound_dune_tilt`; `w`: 1
-    /// where the region's city has garden suburbs
-    /// (`timefly_core::settlement::city::footprint::garden_suburb_region`), so its built ground
-    /// past the settlement districts' window paints as their lawns, else 0.
-    /// Passed here rather than read from Bevy's light list, whose order is not guaranteed.
-    pub sun: Vec4,
-    /// `x`: how far from the camera the canopy floor darkens (m) and `y`: the band it fades out
-    /// over ([`canopy_floor_range`](crate::scene::canopy_floor_range): the shrubs' range
-    /// and crossfade band in this build's tier, ruling R5-6); `z`: the era has forests; `w`: the
-    /// city roofscape takes the present-day palette ([`super::metro_roofscape`]).
-    pub plants: Vec4,
-    /// Longitude and latitude rates and centre phase, two waves per wind belt.
-    pub dune_waves: [Vec4; 12],
-    /// Where the tunnels of up to [`MOUTHS`] mines come out of the hill, and the ground is left
-    /// out, two to each: `xyz`, its floor at the mouth and where the hill has closed over it
-    /// (region-local m); `w`, half its width and its height (m). Zeros where there are fewer.
-    pub mouths: [Vec4; 2 * MOUTHS],
-    /// The region's sky as its water reflects it (the `WaterLook`'s), for the canals
-    /// painted on the ground: the zenith's colour (linear) and
-    /// [`WATER_F0`](crate::scene::WATER_F0).
-    pub sky_zenith: Vec4,
-    /// The horizon's colour (linear); `w`: 0.
-    pub sky_horizon: Vec4,
+pub fn default_terrain_look() -> TerrainLook {
+    terrain_look(
+        Vec3::ONE,
+        1.0,
+        0.0,
+        0.0,
+        &RegionFrame {
+            center: RenderDir(DVec3::Z),
+        },
+        true,
+    )
 }
 
-impl Default for TerrainLook {
-    fn default() -> Self {
-        terrain_look(
-            Vec3::ONE,
-            1.0,
-            0.0,
-            0.0,
-            &RegionFrame {
-                center: RenderDir(DVec3::Z),
-            },
-            true,
-        )
+pub fn default_ground_paint() -> GroundPaint {
+    GroundPaint {
+        patches: Default::default(),
+        inner_height: Default::default(),
+        apron_height: Default::default(),
+        inner_surface: Default::default(),
+        apron_surface: Default::default(),
+        palette: Default::default(),
+        look: default_terrain_look(),
+        inner_ecology: Default::default(),
+        apron_ecology: Default::default(),
+        coarse_paint_noise: Default::default(),
+        landuse: Default::default(),
+        inner_water: Default::default(),
+        volcanic_features: Default::default(),
+        rail_cuts: Default::default(),
     }
 }
 
@@ -317,9 +265,6 @@ pub fn terrain_look(
         },
     }
 }
-
-/// The terrain's material.
-pub type TerrainMaterial = ExtendedMaterial<PlainMaterial, TerrainExtension>;
 
 // Match volcanic_range in terrain_cdlod.wesl. Power-of-two bins make edge
 // selection exact in region-local f32 coordinates, including negative xz.
@@ -1483,155 +1428,6 @@ pub fn forest_canopy(canopy: Vec3, conifer: Vec3, broadleaf: Vec3, own: f32, kin
     canopy.lerp(tinted, FOREST_KIND_TINT * kind.z)
 }
 
-/// What the ground's paint reads (bindings in the module docs): the tiles of
-/// [`super::ground_tiles`] are drawn with it. The scene's holds the current region's, and its
-/// material takes what the drawn ground shares ([`terrain_material`]).
-#[derive(AsBindGroup, Debug, Clone, Default, PartialEq)]
-pub struct GroundPaint {
-    #[cfg_attr(not(feature = "webgl"), storage(100, read_only, visibility(fragment)))]
-    #[cfg_attr(
-        feature = "webgl",
-        texture(100, sample_type = "u_int", visibility(fragment))
-    )]
-    pub patches: Table,
-    #[texture(101, sample_type = "float", filterable = false, visibility(fragment))]
-    pub inner_height: Handle<Image>,
-    #[texture(102, sample_type = "float", filterable = false, visibility(fragment))]
-    pub apron_height: Handle<Image>,
-    #[texture(103, sample_type = "float", filterable = false, visibility(fragment))]
-    pub inner_surface: Handle<Image>,
-    #[texture(104, sample_type = "float", filterable = false, visibility(fragment))]
-    pub apron_surface: Handle<Image>,
-    #[texture(105, sample_type = "float", filterable = false, visibility(fragment))]
-    pub palette: Handle<Image>,
-    #[uniform(106, visibility(fragment))]
-    pub look: TerrainLook,
-    #[texture(107, sample_type = "float", filterable = false, visibility(fragment))]
-    pub inner_ecology: Handle<Image>,
-    #[texture(108, sample_type = "float", filterable = false, visibility(fragment))]
-    pub apron_ecology: Handle<Image>,
-    #[cfg_attr(not(feature = "webgl"), storage(109, read_only, visibility(fragment)))]
-    #[cfg_attr(
-        feature = "webgl",
-        texture(109, sample_type = "u_int", visibility(fragment))
-    )]
-    pub coarse_paint_noise: Table,
-    /// Both fields' land use ([`landuse_image`]).
-    #[texture(112, sample_type = "float", filterable = false, visibility(fragment))]
-    pub landuse: Handle<Image>,
-    /// The inner field's water ([`inner_water_image`]), for the wet bank; [`no_water_image`]
-    /// while a replace swaps the water.
-    #[texture(113, sample_type = "u_int", visibility(fragment))]
-    pub inner_water: Handle<Image>,
-    #[cfg_attr(not(feature = "webgl"), storage(115, read_only, visibility(fragment)))]
-    #[cfg_attr(
-        feature = "webgl",
-        texture(115, sample_type = "u_int", visibility(fragment))
-    )]
-    pub volcanic_features: Table,
-    /// The exposed rail cuttings. The paint doesn't read them: the drawn ground does.
-    pub rail_cuts: Handle<ShaderBuffer>,
-}
-
-/// The CDLOD extension of the terrain's `StandardMaterial` (bindings in the module docs).
-///
-/// WebGL2 promises 16 textures to both shader stages together, tables included
-/// ([`crate::gpu_table`]), and Bevy's view takes 5: these 11 fill it, which is why the base material
-/// binds none ([`PlainMaterial`]).
-#[derive(Asset, AsBindGroup, Reflect, Debug, Clone)]
-pub struct TerrainExtension {
-    #[cfg_attr(not(feature = "webgl"), storage(100, read_only))]
-    #[cfg_attr(feature = "webgl", texture(100, sample_type = "u_int"))]
-    pub patches: Table,
-    #[texture(101, sample_type = "float", filterable = false, visibility(vertex))]
-    pub inner_height: Handle<Image>,
-    #[texture(102, sample_type = "float", filterable = false, visibility(vertex))]
-    pub apron_height: Handle<Image>,
-    #[uniform(106)]
-    pub look: TerrainLook,
-    #[texture(107, sample_type = "float", filterable = false, visibility(vertex))]
-    pub inner_ecology: Handle<Image>,
-    #[texture(108, sample_type = "float", filterable = false, visibility(vertex))]
-    pub apron_ecology: Handle<Image>,
-    /// The natural surfaces' generated textures ([`crate::textures::NATURAL_TEXTURES`]).
-    #[texture(110, dimension = "2d_array", visibility(fragment))]
-    #[sampler(111, visibility(fragment))]
-    pub natural: Handle<Image>,
-    #[cfg_attr(not(feature = "webgl"), storage(114, read_only, visibility(fragment)))]
-    #[cfg_attr(
-        feature = "webgl",
-        texture(114, sample_type = "u_int", visibility(fragment))
-    )]
-    pub rail_cuts: Table,
-    #[cfg_attr(not(feature = "webgl"), storage(115, read_only))]
-    #[cfg_attr(feature = "webgl", texture(115, sample_type = "u_int"))]
-    pub volcanic_features: Table,
-    /// The ground's saved paint and the table of its tiles ([`super::ground_tiles`]).
-    #[texture(116, dimension = "2d_array", visibility(fragment))]
-    #[sampler(119, visibility(fragment))]
-    pub saved_albedo: Handle<Image>,
-    #[texture(117, dimension = "2d_array", visibility(fragment))]
-    pub saved_shape: Handle<Image>,
-    #[texture(118, dimension = "2d_array", visibility(fragment))]
-    pub saved_kinds: Handle<Image>,
-    /// WebGL2 has it in the last layer of [`Self::saved_kinds`].
-    #[cfg_attr(not(feature = "webgl"), storage(120, read_only, visibility(fragment)))]
-    pub saved_table: Handle<ShaderBuffer>,
-}
-
-impl MaterialExtension for TerrainExtension {
-    fn vertex_shader() -> ShaderRef {
-        GROUND_SHADER.into()
-    }
-
-    fn fragment_shader() -> ShaderRef {
-        GROUND_SHADER.into()
-    }
-
-    fn prepass_vertex_shader() -> ShaderRef {
-        TERRAIN_PREPASS_SHADER.into()
-    }
-
-    fn deferred_vertex_shader() -> ShaderRef {
-        TERRAIN_PREPASS_SHADER.into()
-    }
-
-    // The region camera's depth prepass is the plants' (M4 Task 13c): the terrain draws its
-    // depth in the main pass only. Its prepass shader still draws the sun's shadow maps.
-    fn enable_prepass() -> bool {
-        false
-    }
-
-    // Ground with no holes in it draws without the shader's `discard` ([`super::holes`]).
-    fn specialize(
-        _pipeline: &MaterialExtensionPipeline,
-        descriptor: &mut RenderPipelineDescriptor,
-        layout: &MeshVertexBufferLayoutRef,
-        _key: MaterialExtensionKey<Self>,
-    ) -> Result<(), SpecializedMeshPipelineError> {
-        if layout.0.contains(super::holes::ATTRIBUTE_SOLID)
-            && let Some(fragment) = descriptor.fragment.as_mut()
-        {
-            fragment.shader_defs.push("SOLID_GROUND".into());
-        }
-        drop_uvs(descriptor);
-        Ok(())
-    }
-}
-
-/// Draws a mesh with UVs, such as the surveyed shores', as if it had none: the ground reads its
-/// textures by place. With UVs Bevy's material code would sample its own after the shader's early
-/// return for fog, which Chrome refuses to compile, and one refused pipeline stops all drawing.
-fn drop_uvs(descriptor: &mut RenderPipelineDescriptor) {
-    let fragment = descriptor.fragment.as_mut().map(|f| &mut f.shader_defs);
-    for defs in std::iter::once(&mut descriptor.vertex.shader_defs).chain(fragment) {
-        defs.retain(
-            |def| !matches!(def, ShaderDefVal::Bool(name, _) if name.starts_with("VERTEX_UVS")),
-        );
-    }
-}
-
-/// The drawn ground's material: what it shares with `paint`, and the tiles `saved` in.
 pub fn terrain_material(paint: &GroundPaint, saved: &SavedImages) -> TerrainMaterial {
     TerrainMaterial {
         base: PlainMaterial {
@@ -1744,6 +1540,8 @@ mod tests {
 
     #[test]
     fn a_mesh_with_uvs_draws_as_ground_without_them() {
+        use bevy::render::render_resource::RenderPipelineDescriptor;
+        use bevy::shader::ShaderDefVal;
         let defs = || -> Vec<ShaderDefVal> {
             [
                 "VERTEX_UVS",
@@ -1789,7 +1587,7 @@ mod tests {
 
     #[test]
     fn look_carries_the_dune_switch() {
-        assert_eq!(TerrainLook::default().wind.w, 1.0);
+        assert_eq!(default_terrain_look().wind.w, 1.0);
         let frame = RegionFrame {
             center: RenderDir(DVec3::Z),
         };
@@ -1810,7 +1608,7 @@ mod tests {
         assert_eq!(BAND_MIN_SLOPE, 0.06);
         assert_eq!(BAND_FULL_SLOPE, 0.2);
         assert!(TERRAIN_WESL.contains("const BAND_FULL_SLOPE: f32 = 0.2;"));
-        let look = TerrainLook::default();
+        let look = default_terrain_look();
         assert_eq!(look.patterns.y, 35.0);
         assert_eq!(look.patterns.z, 40.0);
         assert_eq!(look.patterns.w, 0.06);
@@ -1825,7 +1623,7 @@ mod tests {
         assert_eq!(SAND_SEA_SCALE_M, 40_000.0);
         crate::art::assert_divides_wrap(DUNE_PERIOD_S);
         crate::art::assert_divides_wrap(DUNE_SMALL_PERIOD_S);
-        let look = TerrainLook::default();
+        let look = default_terrain_look();
         assert_eq!(look.dunes, Vec4::new(1000.0, 200.0, 3600.0, 600.0));
         assert_eq!(look.patterns.x, 40_000.0);
         // The WESL mirror declares the same fields in the same order.
@@ -1857,7 +1655,7 @@ mod tests {
 
     #[test]
     fn look_carries_the_region_sun() {
-        let look = TerrainLook::default();
+        let look = default_terrain_look();
         assert_eq!(look.sun, REGION_SUN_DIRECTION.normalize().extend(0.0));
         // The sun entity's light shines from where its transform puts it: toward the origin from
         // REGION_SUN_DIRECTION, so its direction to the light is that direction.

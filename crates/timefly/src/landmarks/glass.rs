@@ -5,20 +5,11 @@
 //!
 //! [`Finish::Glass`]: timefly_landmarks::models::Finish::Glass
 
-use bevy::asset::uuid_handle;
-use bevy::pbr::{ExtendedMaterial, MaterialExtension, MaterialPlugin};
 use bevy::prelude::*;
-use bevy::render::render_resource::{AsBindGroup, ShaderType};
-use bevy::shader::ShaderRef;
+pub use timefly_materials::landmarks::{GLASS_SHADER, GlassExtension, GlassLook, GlassMaterial};
 
 use super::lamps;
 use crate::scene::{REGION_AMBIENT, full_sun_illumination};
-
-/// `glass.wesl`.
-pub const GLASS_SHADER: Handle<Shader> = uuid_handle!("5d0c7b9e-2f41-4a86-b3e7-91c4a0d26f18");
-
-/// A landmark's glass.
-pub type GlassMaterial = ExtendedMaterial<StandardMaterial, GlassExtension>;
 
 /// The glass's reflectance face on (Schlick's f0): coated curtain-wall glass mirrors about a
 /// fifth of the sky looking straight at it, and nearly all of it at grazing views.
@@ -44,36 +35,6 @@ const GLASS_ROUGHNESS: f32 = 0.2;
 /// How bright a window is with the lamps behind it lit ([`lamps::Lit`]), as a share of a surface
 /// of its colour in full sun.
 const GLOW: f32 = 0.9;
-
-/// `glass.wesl`'s `GlassLook`.
-#[derive(Clone, Copy, Debug, Default, ShaderType, Reflect, PartialEq)]
-pub struct GlassLook {
-    /// rgb: the mirrored sky's tint (linear); w: [`GLASS_F0`].
-    pub tint: Vec4,
-    /// x: [`REGION_AMBIENT`]; y: [`GROUND_SHARE`]; z: [`FRAME_DARKEN`]; w: unused.
-    pub sky: Vec4,
-    /// x: [`FLOOR_M`]; y: [`MULLION_M`]; z: [`SPANDREL_SHARE`]; w: [`MULLION_SHARE`].
-    pub grid: Vec4,
-    /// rgb: [`GLOW`] of [`lamps::WARM`] light; w: unused.
-    pub glow: Vec4,
-}
-
-#[derive(Asset, AsBindGroup, Reflect, Debug, Clone, Default)]
-pub struct GlassExtension {
-    #[uniform(100)]
-    pub look: GlassLook,
-}
-
-impl MaterialExtension for GlassExtension {
-    fn fragment_shader() -> ShaderRef {
-        GLASS_SHADER.into()
-    }
-
-    // The region camera's prepass is the plants'.
-    fn enable_prepass() -> bool {
-        false
-    }
-}
 
 /// The mirror's tint for glass of `colour` (sRGB): white leaning [`TINT_SHARE`] toward the
 /// colour's hue at full brightness.
@@ -104,7 +65,7 @@ pub fn material(colour: [u8; 3]) -> GlassMaterial {
 
 /// The shader and the material's render plugin.
 pub fn register(app: &mut App) {
-    if app.is_plugin_added::<MaterialPlugin<GlassMaterial>>() {
+    if !timefly_materials::landmarks::register_glass_material(app) {
         return;
     }
     let shader = Shader::from_wesl(
@@ -115,7 +76,6 @@ pub fn register(app: &mut App) {
         .world_mut()
         .resource_mut::<Assets<Shader>>()
         .insert(GLASS_SHADER.id(), shader);
-    app.add_plugins(MaterialPlugin::<GlassMaterial>::default());
 }
 
 #[cfg(test)]

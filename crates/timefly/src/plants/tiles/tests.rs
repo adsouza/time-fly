@@ -1183,7 +1183,7 @@ fn the_canopy_floor_ends_where_the_shrubs_do() {
     assert_eq!(canopy_floor_range(PlantTier::Web), (150.0, 12.0));
     let low = plant_range(PlantTier::Native, SizeClass::Shrub, PlantLod::Low).visibility_range();
     assert_eq!(low.end_margin, range - band / 2.0..range + band / 2.0);
-    let look = crate::terrain::material::TerrainLook::default();
+    let look = crate::terrain::material::default_terrain_look();
     assert_eq!(look.plants.xy(), Vec2::new(range, band));
     // The shader's fade is the core twin's, by the camera distance.
     use timefly_core::terrain::detail::canopy_floor_fade;

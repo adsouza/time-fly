@@ -7,49 +7,14 @@
 
 use std::collections::HashMap;
 
-use bevy::asset::uuid_handle;
 use bevy::camera::primitives::Aabb;
-use bevy::pbr::{ExtendedMaterial, MaterialExtension};
 use bevy::prelude::*;
-use bevy::render::render_resource::{AsBindGroup, ShaderType};
-use bevy::shader::ShaderRef;
+pub use timefly_materials::underwater::{
+    DROWNED_SHADER, DrownedExtension, DrownedLook, DrownedMaterial,
+};
 
 use crate::application::dive::DiveState;
 use crate::scene::RegionCamera;
-
-pub const DROWNED_SHADER: Handle<Shader> = uuid_handle!("0b0d7c6a-52c9-4f7e-8f43-6a2d4e5b9c12");
-
-pub type DrownedMaterial = ExtendedMaterial<StandardMaterial, DrownedExtension>;
-
-/// `DrownedLook` in `drowned.wesl`.
-#[derive(ShaderType, Copy, Clone, Debug, PartialEq, Reflect)]
-pub struct DrownedLook {
-    /// x: how much of the growth it takes.
-    pub growth: Vec4,
-}
-
-impl Default for DrownedLook {
-    fn default() -> Self {
-        DrownedLook { growth: Vec4::X }
-    }
-}
-
-#[derive(Asset, AsBindGroup, Reflect, Clone, Debug, Default)]
-pub struct DrownedExtension {
-    #[uniform(100)]
-    pub look: DrownedLook,
-}
-
-impl MaterialExtension for DrownedExtension {
-    fn fragment_shader() -> ShaderRef {
-        DROWNED_SHADER.into()
-    }
-
-    // The region camera's prepass is the plants'.
-    fn enable_prepass() -> bool {
-        false
-    }
-}
 
 /// `dry` as it looks under water.
 pub fn drowned_material(dry: &StandardMaterial) -> DrownedMaterial {
@@ -161,7 +126,7 @@ pub(super) fn register(app: &mut App) {
     let mut shaders = app.world_mut().resource_mut::<Assets<Shader>>();
     crate::scene::add_growth_shader(&mut shaders);
     let _ = shaders.insert(DROWNED_SHADER.id(), shader);
-    app.add_plugins(MaterialPlugin::<DrownedMaterial>::default());
+    timefly_materials::underwater::register_drowned_material(app);
 }
 
 #[cfg(test)]

@@ -272,7 +272,6 @@ pub(super) fn add_ground_tiles(app: &mut App) {
 }
 
 /// What [`choose`] remembers between frames.
-#[derive(Default)]
 struct Known {
     grid: Weak<RegionGrid>,
     samples: HashMap<Tile, Places>,
@@ -286,6 +285,21 @@ struct Known {
     /// The paint, without what tells its own changes, and the noise's reduction.
     paint: GroundPaint,
     reduction: f32,
+}
+
+impl Default for Known {
+    fn default() -> Self {
+        Self {
+            grid: Weak::new(),
+            samples: HashMap::default(),
+            tick: 0,
+            at: DVec3::ZERO,
+            speed: 0.0,
+            step: 0,
+            paint: super::material::default_ground_paint(),
+            reduction: 0.0,
+        }
+    }
 }
 
 impl Known {

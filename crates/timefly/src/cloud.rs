@@ -34,20 +34,14 @@ pub mod picture;
 mod render;
 pub mod waterworks;
 
-use bevy::asset::uuid_handle;
 use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
 use bevy::ecs::system::SystemParam;
-use bevy::mesh::MeshVertexBufferLayoutRef;
-use bevy::pbr::{Material, MaterialPipeline, MaterialPipelineKey, MaterialPlugin};
 use bevy::prelude::*;
-use bevy::render::render_resource::{
-    AsBindGroup, RenderPipelineDescriptor, ShaderType, SpecializedMeshPipelineError,
-};
-use bevy::shader::ShaderRef;
 use bevy::transform::TransformSystems;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::flight::chase::fly_scale;
 use timefly_core::region::biome::{BiomeClass, vegetation_era};
+pub use timefly_materials::cloud::{CLOUD_SHADER, CloudMaterial, CloudParams};
 
 use crate::application::dive::DiveState;
 use crate::creature::FlyPose;
@@ -58,9 +52,6 @@ use crate::scene::{GlobeCamera, GlobeRenderStatus, GlobeSun, SUN_DIRECTION};
 use crate::scene::{REGION_SUN_COLOR, REGION_SUN_DIRECTION, RegionCamera, TerrainSun};
 use crate::sky::RegionSky;
 use crate::time::GlobeTime;
-
-/// `cloud.wesl`.
-pub const CLOUD_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e51");
 
 /// The cloud draws at this many times the eye-to-fly distance: just beyond the fly.
 pub const DEPTH_PAST_FLY: f32 = 1.2;
@@ -101,78 +92,6 @@ pub use crate::application::view::{CloudDensity, OPAQUE_FROM, add_cloud_density}
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct CloudSystems;
 
-/// `CloudParams` in `cloud.wesl`.
-#[derive(ShaderType, Copy, Clone, Debug, Default, PartialEq, Reflect)]
-pub struct CloudParams {
-    /// x: density; y: the cloud's view depth (world units); z: the tilt-shift amount; w: the
-    /// view's aspect (width over height).
-    pub state: Vec4,
-    /// The fly's hole in the opaque cloud ([`fly_hole`]): xy its centre (NDC), z the radius
-    /// (NDC height units, 0 for none), w the view depth just past the fly.
-    pub fly: Vec4,
-    /// xyz: the camera's accumulated motion and the wind, in cloud depths; w: how far the
-    /// froth's bubbles have risen (view heights).
-    pub motion: Vec4,
-    /// xyz: world direction toward the active world's sun; w: 1 to draw froth ([`in_froth`]).
-    pub sun: Vec4,
-    /// The sun's linear colour.
-    pub sun_color: Vec4,
-    /// The era's sky overhead and at the horizon, linear; in froth, the water's colour.
-    pub zenith: Vec4,
-    pub horizon: Vec4,
-}
-
-/// The cloud's material: one uniform.
-#[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
-pub struct CloudMaterial {
-    #[uniform(0)]
-    pub params: CloudParams,
-}
-
-impl Material for CloudMaterial {
-    fn vertex_shader() -> ShaderRef {
-        CLOUD_SHADER.into()
-    }
-    fn fragment_shader() -> ShaderRef {
-        CLOUD_SHADER.into()
-    }
-    fn alpha_mode(&self) -> AlphaMode {
-        AlphaMode::Blend
-    }
-    fn enable_prepass() -> bool {
-        false
-    }
-    fn enable_shadows() -> bool {
-        false
-    }
-    fn specialize(
-        _pipeline: &MaterialPipeline,
-        descriptor: &mut RenderPipelineDescriptor,
-        layout: &MeshVertexBufferLayoutRef,
-        _key: MaterialPipelineKey<Self>,
-    ) -> Result<(), SpecializedMeshPipelineError> {
-        draw_in_clip_space(descriptor, layout)
-    }
-}
-
-/// The pipeline of a mesh placed in clip space over the view: never culled; depth-tested (the
-/// fly stays in front), never writing depth.
-fn draw_in_clip_space(
-    descriptor: &mut RenderPipelineDescriptor,
-    layout: &MeshVertexBufferLayoutRef,
-) -> Result<(), SpecializedMeshPipelineError> {
-    descriptor.primitive.cull_mode = None;
-    if let Some(depth) = descriptor.depth_stencil.as_mut() {
-        depth.depth_write_enabled = Some(false);
-    }
-    descriptor.vertex.buffers = vec![
-        layout
-            .0
-            .get_layout(&[Mesh::ATTRIBUTE_POSITION.at_shader_location(0)])?,
-    ];
-    Ok(())
-}
-
 /// Marks the cloud's entity.
 #[derive(Component, Copy, Clone, Debug, Default)]
 pub struct Cloud;
@@ -205,7 +124,7 @@ impl Plugin for CloudPlugin {
             "embedded://timefly/cloud.wesl",
         );
         let _ = shaders.insert(CLOUD_SHADER.id(), cloud);
-        app.add_plugins(MaterialPlugin::<CloudMaterial>::default());
+        timefly_materials::cloud::register_cloud_material(app);
         render::add_render_systems(app);
         add_cloud_systems(app);
         picture::add_picture(app);

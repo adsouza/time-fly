@@ -15,16 +15,9 @@
 use bevy::asset::RenderAssetUsages;
 use bevy::asset::uuid_handle;
 use bevy::image::{ImageAddressMode, ImageSampler, ImageSamplerDescriptor};
-use bevy::math::{Quat, UVec4, Vec3, Vec4};
-use bevy::mesh::MeshVertexBufferLayoutRef;
-use bevy::pbr::{Material, MaterialPipeline, MaterialPipelineKey};
+use bevy::math::{Quat, Vec3, Vec4};
 use bevy::prelude::*;
-use bevy::render::render_resource::{
-    AsBindGroup, RenderPipelineDescriptor, ShaderType, SpecializedMeshPipelineError,
-};
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
-use bevy::render::storage::ShaderBuffer;
-use bevy::shader::{ShaderDefVal, ShaderRef};
 use bytemuck::{Pod, Zeroable};
 use timefly_core::formats::{DType, Grid, GridKind};
 use timefly_core::geodynamics::{CrustModel, PlateIndex, interval_accepts};
@@ -36,19 +29,16 @@ use timefly_core::region::clip::{CLIP_SIZE, NodeRect};
 use timefly_core::region::tiles::{TILE_COLS, TILE_ROWS};
 use timefly_worldgen::generate::detail_mirror::tracked_seed;
 
-use crate::gpu_table::Table;
 use crate::region::REGION_SEED;
 
 pub use timefly_core::globe::EARTH_RADIUS_KM;
+pub use timefly_materials::globe::{
+    ATMOSPHERE_SHADER, AtmosphereMaterial, COMPOSITE_PIPELINE_LABEL, CompositeMaterial,
+    GLOBE_SHADER, GlobeParams, OceanMaterial, PlateMaterial, RecentGlobeMaterial,
+};
 
 use timefly_core::globe::plate_lod::IntervalList;
 
-use super::mesh::PIECE_DEPTH_COMPARE;
-
-/// `globe.wesl`, embedded so the globe renders from any asset root.
-pub const GLOBE_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e01");
-/// `atmosphere.wesl`.
-pub const ATMOSPHERE_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e02");
 /// `globe_lod.wesl`: the recent globe's patch placement, imported as `package::globe_lod`.
 pub const GLOBE_LOD_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e03");
 
@@ -204,265 +194,72 @@ pub const PROBE_FLAT_GAP_LAND: u32 = 2;
 /// two parts of the water's cost apart.
 pub const PROBE_NO_RIVERS: u32 = 4;
 
-/// Uniform shared by the globe surfaces (`GlobeParams` in `globe.wesl`).
-#[derive(ShaderType, Copy, Clone, Debug, PartialEq)]
-pub struct GlobeParams {
-    /// World direction toward the sun (`w` unused).
-    pub sun_dir: Vec4,
-    /// Deep: `(younger anomaly m, older anomaly m, older weight, cube size)`. Recent: `(0, 0,
-    /// older weight, cube size)`. Composite: `(0, 0, deep weight, 0)`.
-    pub endpoint: Vec4,
-    /// `(radius km, exaggeration, ocean fallback m, ocean shell depth km)`.
-    pub shape: Vec4,
-    /// `x = 1`: verification view (pieces draw their plate index, see [`decode_plate_id`]).
-    /// `y`: the globe bench's cost probes ([`PROBE_NO_PLATE_DETAIL`], [`PROBE_FLAT_GAP_LAND`],
-    /// [`PROBE_NO_RIVERS`]).
-    pub debug: Vec4,
-    /// Continuous detail ([`GlobeParams::with_detail`]): `x = 1` once the 5′ overview is bound,
-    /// `y` the deep endpoints that read present-day ETOPO (bit 0 younger, bit 1 older).
-    pub detail: Vec4,
-    /// Detail seeds: `x` the region seed (geographic keys, the recent globe).
-    pub seeds: UVec4,
-    /// The tile clipmap's valid nodes on its 1′ and 2′ levels ([`GlobeParams::with_clip`]):
-    /// `(first row, first column, rows, columns)`, no rows while a level is unused.
-    pub clip_fine: Vec4,
-    pub clip_coarse: Vec4,
-    /// The era's rivers and lakes ([`GlobeParams::with_water`]): `(strength, river buckets per
-    /// face side, data texture width, where the run caps start in the points image)`; strength
-    /// 0 draws none.
-    pub water: Vec4,
-    /// The handoff paint ([`GlobeParams::with_paint`]): `(strength, 0, 0, 0)`; strength 0
-    /// keeps the globe's own palette.
-    pub paint: Vec4,
+fn globe_params_new(endpoint: Vec4, sun: Vec3) -> GlobeParams {
+    GlobeParams::from_raw(
+        endpoint,
+        sun,
+        Vec4::new(
+            EARTH_RADIUS_KM as f32,
+            ELEVATION_EXAGGERATION as f32,
+            OCEAN_FALLBACK_M,
+            OCEAN_SHELL_DEPTH_KM,
+        ),
+        REGION_SEED,
+    )
 }
 
-impl GlobeParams {
-    fn new(endpoint: Vec4, sun: Vec3) -> GlobeParams {
-        GlobeParams {
-            sun_dir: sun.normalize_or_zero().extend(0.0),
-            endpoint,
-            shape: Vec4::new(
-                EARTH_RADIUS_KM as f32,
-                ELEVATION_EXAGGERATION as f32,
-                OCEAN_FALLBACK_M,
-                OCEAN_SHELL_DEPTH_KM,
-            ),
-            debug: Vec4::ZERO,
-            detail: Vec4::ZERO,
-            seeds: UVec4::new(REGION_SEED, 0, 0, 0),
-            clip_fine: Vec4::ZERO,
-            clip_coarse: Vec4::ZERO,
-            water: Vec4::ZERO,
-            paint: Vec4::ZERO,
-        }
-    }
-
-    /// Parameters of the plates and the ocean shell for a deep sampling.
-    pub fn deep(sampling: &DeepSampling, cube_size: u32, sun: Vec3) -> GlobeParams {
-        let [a, b] = sampling.anomalies_m();
-        GlobeParams::new(
-            Vec4::new(
-                a as f32,
-                b as f32,
-                sampling.older_weight as f32,
-                cube_size as f32,
-            ),
-            sun,
-        )
-    }
-
-    /// Parameters of the fixed recent globe for an ICE-6G_C bracket.
-    pub fn recent(older_weight: f64, cube_size: u32, sun: Vec3) -> GlobeParams {
-        GlobeParams::new(
-            Vec4::new(0.0, 0.0, older_weight as f32, cube_size as f32),
-            sun,
-        )
-    }
-
-    /// Parameters of the bridge crossfade (and the atmosphere, which reads only the sun).
-    pub fn composite(deep_weight: f64, sun: Vec3) -> GlobeParams {
-        GlobeParams::new(Vec4::new(0.0, 0.0, deep_weight as f32, 0.0), sun)
-    }
-
-    /// Parameters of the atmosphere shell: the sun, and the shell radius factor in `endpoint.w`.
-    pub fn atmosphere(sun: Vec3) -> GlobeParams {
-        GlobeParams::new(Vec4::new(0.0, 0.0, 0.0, ATMOSPHERE_RADIUS_FACTOR), sun)
-    }
-
-    pub fn with_debug(mut self, debug: bool) -> GlobeParams {
-        self.debug = Vec4::new(if debug { 1.0 } else { 0.0 }, 0.0, 0.0, 0.0);
-        self
-    }
-
-    /// The globe bench's cost probes (bits of [`PROBE_NO_PLATE_DETAIL`], [`PROBE_FLAT_GAP_LAND`]
-    /// and [`PROBE_NO_RIVERS`]).
-    pub fn with_probes(mut self, bits: u32) -> GlobeParams {
-        self.debug.y = bits as f32;
-        self
-    }
-
-    pub fn probes(&self) -> u32 {
-        self.debug.y as u32
-    }
-
-    /// The continuous detail's inputs: whether the overview is bound, and which deep endpoints
-    /// read present-day ETOPO (bit 0 younger, bit 1 older; see
-    /// [`timefly_core::region::coarse::is_present_endpoint`]).
-    pub fn with_detail(mut self, overview: bool, etopo_endpoints: u32) -> GlobeParams {
-        self.detail = Vec4::new(
-            if overview { 1.0 } else { 0.0 },
-            etopo_endpoints as f32,
-            0.0,
-            0.0,
-        );
-        self
-    }
-
-    /// The tile clipmap's valid rectangles (`timefly_core::region::clip::NodeRect`, as
-    /// `(row0, col0, rows, cols)`), fine level first; `None` turns a level off.
-    pub fn with_clip(mut self, valid: [Option<NodeRect>; 2]) -> GlobeParams {
-        let pack = |r: Option<NodeRect>| {
-            r.map_or(Vec4::ZERO, |r| {
-                Vec4::new(r.row0 as f32, r.col0 as f32, r.rows as f32, r.cols as f32)
-            })
-        };
-        self.clip_fine = pack(valid[0]);
-        self.clip_coarse = pack(valid[1]);
-        self
-    }
-
-    /// The era's water ([`super::water`]): how strongly it draws (0 none, 1 at its stop) and
-    /// the river buckets per face side.
-    pub fn with_water(mut self, strength: f32, bucket_n: u32, run_base: u32) -> GlobeParams {
-        self.water = Vec4::new(
-            strength,
-            bucket_n as f32,
-            super::water::DATA_TEXTURE_WIDTH as f32,
-            run_base as f32,
-        );
-        self
-    }
-
-    /// The handoff paint ([`super::paint`]): how far the land blends toward the era's region
-    /// colours (0 none, 1 whole).
-    pub fn with_paint(mut self, strength: f32) -> GlobeParams {
-        self.paint = Vec4::new(strength, 0.0, 0.0, 0.0);
-        self
-    }
-
-    /// The parameters the globe's own systems keep live between view changes (the water and
-    /// the paint), taken from `live`.
-    pub fn keeping_live(self, live: &GlobeParams) -> GlobeParams {
-        GlobeParams {
-            water: live.water,
-            paint: live.paint,
-            ..self
-        }
-    }
-
-    pub fn with_sun(mut self, sun: Vec3) -> GlobeParams {
-        self.sun_dir = sun.normalize_or_zero().extend(0.0);
-        self
-    }
+/// Parameters of the plates and the ocean shell for a deep sampling.
+pub fn globe_params_deep(sampling: &DeepSampling, cube_size: u32, sun: Vec3) -> GlobeParams {
+    let [a, b] = sampling.anomalies_m();
+    globe_params_new(
+        Vec4::new(
+            a as f32,
+            b as f32,
+            sampling.older_weight as f32,
+            cube_size as f32,
+        ),
+        sun,
+    )
 }
 
-fn push_def(descriptor: &mut RenderPipelineDescriptor, def: &'static str) {
-    descriptor
-        .vertex
-        .shader_defs
-        .push(ShaderDefVal::Bool(def.into(), true));
-    if let Some(fragment) = descriptor.fragment.as_mut() {
-        fragment
-            .shader_defs
-            .push(ShaderDefVal::Bool(def.into(), true));
-    }
+/// Parameters of the fixed recent globe for an ICE-6G_C bracket.
+pub fn globe_params_recent(older_weight: f64, cube_size: u32, sun: Vec3) -> GlobeParams {
+    globe_params_new(
+        Vec4::new(0.0, 0.0, older_weight as f32, cube_size as f32),
+        sun,
+    )
 }
 
-fn position_only_layout(
-    descriptor: &mut RenderPipelineDescriptor,
-    layout: &MeshVertexBufferLayoutRef,
-) -> Result<(), SpecializedMeshPipelineError> {
-    descriptor.vertex.buffers = vec![
-        layout
-            .0
-            .get_layout(&[Mesh::ATTRIBUTE_POSITION.at_shader_location(0)])?,
-    ];
-    Ok(())
+/// Parameters of the bridge crossfade (and the atmosphere, which reads only the sun).
+pub fn globe_params_composite(deep_weight: f64, sun: Vec3) -> GlobeParams {
+    globe_params_new(Vec4::new(0.0, 0.0, deep_weight as f32, 0.0), sun)
 }
 
-/// The deep-time globe's rigid plates, drawn as level-of-detail patches per plate.
-///
-/// Its five tables, 11 textures and Bevy's 4 are more than WebGL2's 16, so there the tables share
-/// one texture ([`crate::gpu_table::TableStack`]).
-#[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
-pub struct PlateMaterial {
-    #[uniform(0)]
-    pub params: GlobeParams,
-    /// The younger endpoint's PaleoDEM.
-    #[texture(1, dimension = "cube")]
-    #[sampler(2)]
-    pub younger: Handle<Image>,
-    /// The older endpoint's PaleoDEM.
-    #[texture(3, dimension = "cube")]
-    #[sampler(4)]
-    pub older: Handle<Image>,
-    /// `array<Plate>`, one [`PlateGpu`] per plate index.
-    #[cfg_attr(not(feature = "webgl"), storage(5, read_only))]
-    pub plates: Handle<ShaderBuffer>,
-    /// One flag word per interval list.
-    #[cfg_attr(not(feature = "webgl"), storage(6, read_only))]
-    pub list_flags: Handle<ShaderBuffer>,
-    /// The 5′ present-day overview ([`overview_image`]), for the endpoints that read ETOPO.
-    #[texture(7)]
-    #[sampler(8)]
-    pub overview: Handle<Image>,
-    /// The tile clipmap's 1′ level ([`clip_image`]; `globe.wesl` reads node `(row, col)` at
-    /// texel `(row, col) mod CLIP_SIZE`, repeat sampling).
-    #[texture(9)]
-    #[sampler(10)]
-    pub clip_fine: Handle<Image>,
-    /// Its 2′ level (sampled with the 1′ level's sampler).
-    #[texture(11)]
-    pub clip_coarse: Handle<Image>,
-    /// Each 5° tile's clipmap weight ([`tile_weight_image`]).
-    #[texture(12)]
-    #[sampler(13)]
-    pub tile_weights: Handle<Image>,
-    /// The plates' level-of-detail patches (`patches::plate_patch_buffer`).
-    /// On WebGL2 all five tables, a layer each: these, `plates`, `list_flags`, `footprints` and
-    /// `era_plates`.
-    #[cfg_attr(not(feature = "webgl"), storage(14, read_only))]
-    #[cfg_attr(
-        feature = "webgl",
-        texture(14, dimension = "2d_array", sample_type = "u_int")
-    )]
-    pub patches: Table,
-    /// The footprint table (`timefly_core::globe::plate_lod::FootprintTable`'s words).
-    #[cfg_attr(not(feature = "webgl"), storage(15, read_only))]
-    pub footprints: Handle<ShaderBuffer>,
-    /// The seam weights per footprint cell ([`seam_image`]).
-    #[texture(16, dimension = "cube")]
-    #[sampler(17)]
-    pub seams: Handle<Image>,
-    /// The plates that may cover each era-space cell at the current age
-    /// (`timefly_core::globe::plate_lod::EraCandidates`' words), rewritten per age.
-    #[cfg_attr(not(feature = "webgl"), storage(18, read_only))]
-    pub era_plates: Handle<ShaderBuffer>,
-    /// The era's lake levels ([`super::water::lake_image`]), gathered at the four nodes a
-    /// bilinear sample reads.
-    #[texture(19, dimension = "cube")]
-    #[sampler(20)]
-    pub lakes: Handle<Image>,
-    /// The rivers' bucket lists ([`super::water::index_image`]).
-    #[texture(21, sample_type = "u_int")]
-    pub river_index: Handle<Image>,
-    /// The rivers' points ([`super::water::points_image`]).
-    #[texture(22, sample_type = "float", filterable = false)]
-    pub river_points: Handle<Image>,
-    /// The era's region colours for the handoff ([`super::paint`]), read with the lakes'
-    /// sampler.
-    #[texture(23, dimension = "cube")]
-    pub paint: Handle<Image>,
+/// Parameters of the atmosphere shell: the sun, and the shell radius factor in `endpoint.w`.
+pub fn globe_params_atmosphere(sun: Vec3) -> GlobeParams {
+    globe_params_new(Vec4::new(0.0, 0.0, 0.0, ATMOSPHERE_RADIUS_FACTOR), sun)
+}
+
+/// The tile clipmap's valid rectangles (`timefly_core::region::clip::NodeRect`, as
+/// `(row0, col0, rows, cols)`), fine level first; `None` turns a level off.
+pub fn with_clip(params: GlobeParams, valid: [Option<NodeRect>; 2]) -> GlobeParams {
+    let pack = |r: Option<NodeRect>| {
+        r.map_or(Vec4::ZERO, |r| {
+            Vec4::new(r.row0 as f32, r.col0 as f32, r.rows as f32, r.cols as f32)
+        })
+    };
+    params.with_clip_rects(pack(valid[0]), pack(valid[1]))
+}
+
+/// The era's water ([`super::water`]): how strongly it draws (0 none, 1 at its stop) and
+/// the river buckets per face side.
+pub fn with_water(params: GlobeParams, strength: f32, bucket_n: u32, run_base: u32) -> GlobeParams {
+    params.with_water_raw(
+        strength,
+        bucket_n,
+        super::water::DATA_TEXTURE_WIDTH as f32,
+        run_base,
+    )
 }
 
 /// The seam weights (`plate_lod::seam_weights`, `[face][row][col]` on an `n`-per-face cube) as a
@@ -489,234 +286,6 @@ pub fn seam_image(weights: &[f32], n: u32) -> Image {
     });
     image.sampler = ImageSampler::linear();
     image
-}
-
-impl Material for PlateMaterial {
-    fn vertex_shader() -> ShaderRef {
-        GLOBE_SHADER.into()
-    }
-    fn fragment_shader() -> ShaderRef {
-        GLOBE_SHADER.into()
-    }
-    fn enable_prepass() -> bool {
-        false
-    }
-    fn enable_shadows() -> bool {
-        false
-    }
-    fn specialize(
-        _pipeline: &MaterialPipeline,
-        descriptor: &mut RenderPipelineDescriptor,
-        layout: &MeshVertexBufferLayoutRef,
-        _key: MaterialPipelineKey<Self>,
-    ) -> Result<(), SpecializedMeshPipelineError> {
-        push_def(descriptor, "PLATE_PIECES");
-        if let Some(depth) = descriptor.depth_stencil.as_mut() {
-            depth.depth_compare = Some(PIECE_DEPTH_COMPARE);
-        }
-        position_only_layout(descriptor, layout)
-    }
-}
-
-/// The continuous ocean shell under the deep-time pieces, tinted by geographic bathymetry.
-#[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
-pub struct OceanMaterial {
-    #[uniform(0)]
-    pub params: GlobeParams,
-    #[texture(1, dimension = "cube")]
-    #[sampler(2)]
-    pub younger: Handle<Image>,
-    #[texture(3, dimension = "cube")]
-    #[sampler(4)]
-    pub older: Handle<Image>,
-    /// The era's lake levels ([`super::water::lake_image`]), for the gap land between plates.
-    #[texture(19, dimension = "cube")]
-    #[sampler(20)]
-    pub lakes: Handle<Image>,
-    /// The rivers' bucket lists ([`super::water::index_image`]).
-    #[texture(21, sample_type = "u_int")]
-    pub river_index: Handle<Image>,
-    /// The rivers' points ([`super::water::points_image`]).
-    #[texture(22, sample_type = "float", filterable = false)]
-    pub river_points: Handle<Image>,
-    /// The era's region colours for the handoff ([`super::paint`]), read with the lakes'
-    /// sampler.
-    #[texture(23, dimension = "cube")]
-    pub paint: Handle<Image>,
-}
-
-impl Material for OceanMaterial {
-    fn vertex_shader() -> ShaderRef {
-        GLOBE_SHADER.into()
-    }
-    fn fragment_shader() -> ShaderRef {
-        GLOBE_SHADER.into()
-    }
-    fn enable_prepass() -> bool {
-        false
-    }
-    fn enable_shadows() -> bool {
-        false
-    }
-    fn specialize(
-        _pipeline: &MaterialPipeline,
-        descriptor: &mut RenderPipelineDescriptor,
-        layout: &MeshVertexBufferLayoutRef,
-        _key: MaterialPipelineKey<Self>,
-    ) -> Result<(), SpecializedMeshPipelineError> {
-        push_def(descriptor, "OCEAN_SHELL");
-        position_only_layout(descriptor, layout)
-    }
-}
-
-/// The fixed geographic globe of the recent (ICE-6G_C) path.
-#[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
-pub struct RecentGlobeMaterial {
-    #[uniform(0)]
-    pub params: GlobeParams,
-    #[texture(1, dimension = "cube")]
-    #[sampler(2)]
-    pub younger: Handle<Image>,
-    #[texture(3, dimension = "cube")]
-    #[sampler(4)]
-    pub older: Handle<Image>,
-    /// The present-day ICE-6G frame (timeline frame 0): close up the globe draws
-    /// `overview + Topo_era − Topo_present`, as `RecentField` does.
-    #[texture(5, dimension = "cube")]
-    #[sampler(6)]
-    pub present: Handle<Image>,
-    /// The 5′ present-day overview ([`overview_image`]).
-    #[texture(7)]
-    #[sampler(8)]
-    pub overview: Handle<Image>,
-    /// The tile clipmap's 1′ level ([`clip_image`]; `globe.wesl` reads node `(row, col)` at
-    /// texel `(row, col) mod CLIP_SIZE`, repeat sampling).
-    #[texture(9)]
-    #[sampler(10)]
-    pub clip_fine: Handle<Image>,
-    /// Its 2′ level (sampled with the 1′ level's sampler).
-    #[texture(11)]
-    pub clip_coarse: Handle<Image>,
-    /// Each 5° tile's clipmap weight ([`tile_weight_image`]).
-    #[texture(12)]
-    #[sampler(13)]
-    pub tile_weights: Handle<Image>,
-    /// The selected level-of-detail patches ([`super::patches`]): slot `i` is drawn by the
-    /// patch entity whose `MeshTag` is `i`.
-    #[cfg_attr(not(feature = "webgl"), storage(14, read_only))]
-    #[cfg_attr(feature = "webgl", texture(14, sample_type = "u_int"))]
-    pub patches: Table,
-    /// The era's lake levels ([`super::water::lake_image`]), gathered at the four nodes a
-    /// bilinear sample reads.
-    #[texture(19, dimension = "cube")]
-    #[sampler(20)]
-    pub lakes: Handle<Image>,
-    /// The rivers' bucket lists ([`super::water::index_image`]).
-    #[texture(21, sample_type = "u_int")]
-    pub river_index: Handle<Image>,
-    /// The rivers' points ([`super::water::points_image`]).
-    #[texture(22, sample_type = "float", filterable = false)]
-    pub river_points: Handle<Image>,
-    /// The era's region colours for the handoff ([`super::paint`]), read with the lakes'
-    /// sampler.
-    #[texture(23, dimension = "cube")]
-    pub paint: Handle<Image>,
-}
-
-impl Material for RecentGlobeMaterial {
-    fn vertex_shader() -> ShaderRef {
-        GLOBE_SHADER.into()
-    }
-    fn fragment_shader() -> ShaderRef {
-        GLOBE_SHADER.into()
-    }
-    fn enable_prepass() -> bool {
-        false
-    }
-    fn enable_shadows() -> bool {
-        false
-    }
-    fn specialize(
-        _pipeline: &MaterialPipeline,
-        descriptor: &mut RenderPipelineDescriptor,
-        layout: &MeshVertexBufferLayoutRef,
-        _key: MaterialPipelineKey<Self>,
-    ) -> Result<(), SpecializedMeshPipelineError> {
-        push_def(descriptor, "RECENT_GLOBE");
-        position_only_layout(descriptor, layout)
-    }
-}
-
-/// The bridge crossfade: the recent and deep globe views, mixed in linear colour.
-#[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
-pub struct CompositeMaterial {
-    #[uniform(0)]
-    pub params: GlobeParams,
-    #[texture(1)]
-    pub recent_view: Handle<Image>,
-    #[texture(3)]
-    pub deep_view: Handle<Image>,
-}
-
-pub(super) const COMPOSITE_PIPELINE_LABEL: &str = "timefly_bridge_composite";
-
-impl Material for CompositeMaterial {
-    fn vertex_shader() -> ShaderRef {
-        GLOBE_SHADER.into()
-    }
-    fn fragment_shader() -> ShaderRef {
-        GLOBE_SHADER.into()
-    }
-    fn enable_prepass() -> bool {
-        false
-    }
-    fn enable_shadows() -> bool {
-        false
-    }
-    fn specialize(
-        _pipeline: &MaterialPipeline,
-        descriptor: &mut RenderPipelineDescriptor,
-        layout: &MeshVertexBufferLayoutRef,
-        _key: MaterialPipelineKey<Self>,
-    ) -> Result<(), SpecializedMeshPipelineError> {
-        descriptor.label = Some(COMPOSITE_PIPELINE_LABEL.into());
-        push_def(descriptor, "COMPOSITE");
-        descriptor.primitive.cull_mode = None;
-        position_only_layout(descriptor, layout)
-    }
-}
-
-/// The painterly atmosphere rim, drawn once over whichever globe is showing.
-#[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
-pub struct AtmosphereMaterial {
-    #[uniform(0)]
-    pub params: GlobeParams,
-}
-
-impl Material for AtmosphereMaterial {
-    fn vertex_shader() -> ShaderRef {
-        ATMOSPHERE_SHADER.into()
-    }
-    fn fragment_shader() -> ShaderRef {
-        ATMOSPHERE_SHADER.into()
-    }
-    fn alpha_mode(&self) -> AlphaMode {
-        AlphaMode::Blend
-    }
-    fn enable_prepass() -> bool {
-        false
-    }
-    fn enable_shadows() -> bool {
-        false
-    }
-    fn specialize(
-        _pipeline: &MaterialPipeline,
-        descriptor: &mut RenderPipelineDescriptor,
-        layout: &MeshVertexBufferLayoutRef,
-        _key: MaterialPipelineKey<Self>,
-    ) -> Result<(), SpecializedMeshPipelineError> {
-        position_only_layout(descriptor, layout)
-    }
 }
 
 /// The overview's elevation channel as a GPU image (R16Float, its node lattice as texels, linear
@@ -1165,7 +734,7 @@ mod tests {
             rows: 1080,
             cols: 700,
         };
-        let p = GlobeParams::recent(0.0, 64, Vec3::Y).with_clip([Some(r), None]);
+        let p = with_clip(globe_params_recent(0.0, 64, Vec3::Y), [Some(r), None]);
         assert_eq!(p.clip_fine, Vec4::new(2400.0, 21000.0, 1080.0, 700.0));
         assert_eq!(p.clip_coarse, Vec4::ZERO);
         let image = clip_image(&vec![0x3c00; (CLIP_SIZE * CLIP_SIZE) as usize]);
@@ -1208,7 +777,7 @@ mod tests {
 
     #[test]
     fn detail_params_pack_the_overview_and_etopo_endpoints() {
-        let p = GlobeParams::recent(0.0, 128, Vec3::Y);
+        let p = globe_params_recent(0.0, 128, Vec3::Y);
         assert_eq!(p.detail, Vec4::ZERO);
         assert_eq!(p.seeds.x, REGION_SEED);
         let p = p.with_detail(true, 2).with_debug(true).with_sun(Vec3::X);
@@ -1220,7 +789,7 @@ mod tests {
         let mut s = sampling(0.02, [0.0, 5.0]);
         s.endpoints[0].sea_level_anomaly_m = -112.4;
         s.older_weight = 0.25;
-        let p = GlobeParams::deep(&s, 128, Vec3::Y);
+        let p = globe_params_deep(&s, 128, Vec3::Y);
         assert_eq!(p.endpoint, Vec4::new(-112.4, 0.0, 0.25, 128.0));
         assert_eq!(p.sun_dir.truncate(), Vec3::Y);
         assert_eq!(p.shape.x, EARTH_RADIUS_KM as f32);

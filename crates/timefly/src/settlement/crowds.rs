@@ -21,7 +21,7 @@ use bevy::ecs::system::lifetimeless::SRes;
 use bevy::light::NotShadowCaster;
 use bevy::material::labels::{DrawFunctionLabel, InternedDrawFunctionLabel};
 use bevy::math::{DVec3, Vec3A};
-use bevy::mesh::{MeshTag, VertexBufferLayout};
+use bevy::mesh::MeshTag;
 use bevy::pbr::{
     MATERIAL_BIND_GROUP_INDEX, MainPassOpaqueDrawFunction, PreparedMaterial, RenderMeshInstances,
     SetMaterialBindGroup, SetMeshBindGroup, SetMeshViewBindGroup, SetMeshViewBindingArrayBindGroup,
@@ -36,13 +36,10 @@ use bevy::render::render_phase::{
     AddRenderCommand, DrawFunctionId, DrawFunctions, PhaseItem, RenderCommand, RenderCommandResult,
     SetItemPipeline, TrackedRenderPass,
 };
-use bevy::render::render_resource::{
-    BufferUsages, RawBufferVec, VertexAttribute, VertexFormat, VertexStepMode,
-};
+use bevy::render::render_resource::{BufferUsages, RawBufferVec};
 use bevy::render::renderer::{RenderDevice, RenderQueue};
 use bevy::render::sync_world::{MainEntity, MainEntityHashMap};
 use bevy::render::{Extract, ExtractSchedule, Render, RenderApp, RenderSystems};
-use bytemuck::{Pod, Zeroable};
 use timefly_core::settlement::architecture::Design;
 use timefly_core::settlement::layout::MATERIAL_BAKED_BRICK;
 
@@ -61,41 +58,7 @@ use crate::scene::{
 use timefly_settlement::reach::SETTLEMENT_TILE_M;
 use timefly_settlement::tiles::PlacedBuilding;
 
-/// `settlement.wesl` shader def for block-tier rendering (skips kit texture sampling, TBN,
-/// openings, weathering, and ivy).
-pub const SETTLEMENT_BLOCK_DEF: &str = "SETTLEMENT_BLOCK";
-/// `settlement.wesl` shader def for instanced block-tier crowds.
-pub const SETTLEMENT_CROWD_DEF: &str = "SETTLEMENT_CROWD";
-
-/// One block-tier building (or its platform) as `settlement.wesl` reads it from vertex buffer 1.
-#[derive(Copy, Clone, Debug, PartialEq, Pod, Zeroable)]
-#[repr(C)]
-pub struct BuildingCrowdInstance {
-    pub origin: [f32; 3],
-    pub yaw: f32,
-    pub scale: [f32; 3],
-    pub tag: u32,
-    pub dither: i32,
-}
-
-/// [`BuildingCrowdInstance`]'s vertex buffer layout: slot 1, stepping per instance.
-pub fn building_crowd_layout() -> VertexBufferLayout {
-    let attribute = |format, offset, shader_location| VertexAttribute {
-        format,
-        offset,
-        shader_location,
-    };
-    VertexBufferLayout {
-        array_stride: size_of::<BuildingCrowdInstance>() as u64,
-        step_mode: VertexStepMode::Instance,
-        attributes: vec![
-            attribute(VertexFormat::Float32x4, 0, 6),
-            attribute(VertexFormat::Float32x3, 16, 7),
-            attribute(VertexFormat::Uint32, 28, 8),
-            attribute(VertexFormat::Sint32, 32, 9),
-        ],
-    }
-}
+pub use timefly_materials::settlement::{BuildingCrowdInstance, building_crowd_layout};
 
 /// A crowd of one: an entity with a crowd `SettlementMaterial` drawn where its own `Transform`
 /// and `MeshTag` say (the pipeline warm-up's stand-in).
@@ -661,6 +624,7 @@ mod tests {
 
     #[test]
     fn building_crowd_layout_uses_distinct_locations_and_packed_stride() {
+        use bevy::render::render_resource::VertexStepMode;
         let layout = building_crowd_layout();
         assert_eq!(layout.array_stride, 36);
         assert_eq!(layout.step_mode, VertexStepMode::Instance);

@@ -347,8 +347,8 @@ jobs:
   #          On a runner of their own they no longer share its cores with the other 1,460 tests.
   #          Then the railway coverage check, on the lib test binary this shard built.
   #   lib:   the rest of the timefly lib (plants' fade test, about 66 s, is its longest) and the
-  #          feature crates' (timefly_geom, timefly_railways, timefly_wildlife, timefly_settlement,
-  #          timefly_texgen, timefly_score), which were part of it until they moved out.
+  #          feature crates' (timefly_geom, timefly_materials, timefly_railways, timefly_wildlife,
+  #          timefly_settlement, timefly_texgen, timefly_score), which were part of it until they moved out.
   #   landmarks: timefly_landmarks's, which build every landmark at every stage and took 264 s of
   #          `lib`'s 972 (2026-12-23). They need the same dependencies as `core`, so they read its
   #          caches and save none.
@@ -378,7 +378,7 @@ jobs:
             save: true
             railways: true
           - shard: lib
-            packages: -p timefly -p timefly_geom -p timefly_railways -p timefly_wildlife -p timefly_settlement -p timefly_texgen -p timefly_score --lib
+            packages: -p timefly -p timefly_geom -p timefly_materials -p timefly_railways -p timefly_wildlife -p timefly_settlement -p timefly_texgen -p timefly_score --lib
             filter: "--skip world_consistency::"
             group: lib
             save: false

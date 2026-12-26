@@ -17,15 +17,9 @@
 //! plane that held it would stay edge-on to a view along it, whatever the flap.
 
 use bevy::asset::RenderAssetUsages;
-use bevy::mesh::{Indices, MeshVertexAttribute, PrimitiveTopology};
+use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
-use bevy::render::render_resource::VertexFormat;
-
-/// Per-vertex part: `0` on the body, `1` on a fore wing, `2` on a hind wing (the shader flaps
-/// only the wings, and lags the hind pair behind the fore pair); on the nymph `3`, `4` and `5` on
-/// its fore, middle and hind legs and `6` on its abdomen (`super::nymph`).
-pub const ATTRIBUTE_WING: MeshVertexAttribute =
-    MeshVertexAttribute::new("TimeflyWing", 0x7f1e_0a01, VertexFormat::Float32);
+pub use timefly_materials::creature::ATTRIBUTE_WING;
 
 /// The body's `UV_0`: outside the wings' `[0, 1]²`, so the shader draws no veins on it.
 pub const BODY_UV: [f32; 2] = [-1.0, -1.0];

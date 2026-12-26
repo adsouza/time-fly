@@ -24,19 +24,13 @@
 use std::sync::Arc;
 
 use bevy::asset::RenderAssetUsages;
-use bevy::asset::uuid_handle;
 use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
-use bevy::mesh::{MeshVertexBufferLayoutRef, PrimitiveTopology};
-use bevy::pbr::{
-    DistanceFog, FogFalloff, Material, MaterialPipeline, MaterialPipelineKey, MaterialPlugin,
-};
+use bevy::mesh::PrimitiveTopology;
+use bevy::pbr::{DistanceFog, FogFalloff};
 use bevy::prelude::*;
-use bevy::render::render_resource::{
-    AsBindGroup, RenderPipelineDescriptor, ShaderType, SpecializedMeshPipelineError,
-};
-use bevy::shader::ShaderRef;
 use timefly_core::region::biome::{BiomeClass, VegetationEra};
 use timefly_core::region::grid::RegionGrid;
+pub use timefly_materials::sky::{SKY_SHADER, SkyMaterial, SkyParams};
 use tracing::instrument;
 
 use crate::scene::{
@@ -45,33 +39,11 @@ use crate::scene::{
 };
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
 
-/// `sky.wesl`: the gradient dome.
-pub const SKY_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e21");
-
 /// The fog's sun glow: the sun's colour times this, concentrated by [`FOG_SUN_EXPONENT`].
 const FOG_SUN_GLOW: f32 = 0.35;
 const FOG_SUN_EXPONENT: f32 = 10.0;
 /// The dome's sun glow (`sun.w` in `SkyParams`).
 const SKY_SUN_GLOW: f32 = 0.45;
-
-/// The dome's uniform (`SkyParams` in `sky.wesl`).
-#[derive(ShaderType, Copy, Clone, Debug, PartialEq, Reflect)]
-pub struct SkyParams {
-    /// `rgb`: the linear colour overhead; `w`: the sine of the height over the horizon at which the
-    /// sky starts to turn to it, 0 in the air.
-    pub zenith: Vec4,
-    /// Linear colour at the horizon.
-    pub horizon: Vec4,
-    /// `xyz`: direction toward the sun; `w`: the glow's strength.
-    pub sun: Vec4,
-    /// The sun's linear colour.
-    pub sun_color: Vec4,
-    /// Below the horizon: `rgb` the fog's linear colour, `w` its sun glow ([`FOG_SUN_GLOW`]).
-    pub fog: Vec4,
-    /// Below the horizon: `rgb` the sun's linear colour times its illuminance (as Bevy's light
-    /// uniform carries it), `w` the fog's sun exponent ([`FOG_SUN_EXPONENT`]).
-    pub fog_sun: Vec4,
-}
 
 /// The dome's uniform for an era and biome.
 pub fn sky_params(era: VegetationEra, biome: BiomeClass) -> SkyParams {
@@ -96,46 +68,6 @@ pub fn distance_fog(era: VegetationEra, biome: BiomeClass) -> DistanceFog {
         directional_light_exponent: FOG_SUN_EXPONENT,
         // Exponential-squared: the near ground stays crisp, the far apron melts into the sky.
         falloff: FogFalloff::from_visibility_squared(fog_visibility_m(era, biome)),
-    }
-}
-
-/// The gradient sky dome's material.
-#[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
-pub struct SkyMaterial {
-    #[uniform(0)]
-    pub params: SkyParams,
-}
-
-impl Material for SkyMaterial {
-    fn vertex_shader() -> ShaderRef {
-        SKY_SHADER.into()
-    }
-    fn fragment_shader() -> ShaderRef {
-        SKY_SHADER.into()
-    }
-    fn enable_prepass() -> bool {
-        false
-    }
-    fn enable_shadows() -> bool {
-        false
-    }
-    fn specialize(
-        _pipeline: &MaterialPipeline,
-        descriptor: &mut RenderPipelineDescriptor,
-        layout: &MeshVertexBufferLayoutRef,
-        _key: MaterialPipelineKey<Self>,
-    ) -> Result<(), SpecializedMeshPipelineError> {
-        // Seen from inside, at infinite depth: never culled, never writes depth.
-        descriptor.primitive.cull_mode = None;
-        if let Some(depth) = descriptor.depth_stencil.as_mut() {
-            depth.depth_write_enabled = Some(false);
-        }
-        descriptor.vertex.buffers = vec![
-            layout
-                .0
-                .get_layout(&[Mesh::ATTRIBUTE_POSITION.at_shader_location(0)])?,
-        ];
-        Ok(())
     }
 }
 
@@ -183,7 +115,7 @@ impl Plugin for SkyPlugin {
             .world_mut()
             .resource_mut::<Assets<Shader>>()
             .insert(SKY_SHADER.id(), sky);
-        app.add_plugins(MaterialPlugin::<SkyMaterial>::default());
+        timefly_materials::sky::register_sky_material(app);
         add_sky_systems(app);
     }
 }

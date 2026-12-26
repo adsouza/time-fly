@@ -30,21 +30,15 @@
 pub mod mesh;
 pub mod nymph;
 
-use bevy::asset::uuid_handle;
 use bevy::camera::visibility::RenderLayers;
 use bevy::light::NotShadowCaster;
-use bevy::mesh::MeshVertexBufferLayoutRef;
-use bevy::pbr::{
-    ExtendedMaterial, MaterialExtension, MaterialExtensionKey, MaterialExtensionPipeline,
-    MaterialPlugin,
-};
 use bevy::prelude::*;
-use bevy::render::render_resource::{
-    AsBindGroup, RenderPipelineDescriptor, ShaderType, SpecializedMeshPipelineError,
-};
-use bevy::shader::ShaderRef;
-
 use timefly_core::flight::dive::{SWIM_MPS, leg_sweep};
+pub use timefly_materials::creature::{
+    DRAGONFLY_SHADER, DragonflyExtension, DragonflyLook, DragonflyMaterial, FLAP_AMPLITUDE_RAD,
+    FLAP_CYCLES_PER_FRAME, HIND_WING_PHASE, RIM_COLOR, RIM_POWER, RIM_STRENGTH, VEIN_OPACITY,
+    WING_ALPHA, WING_BLUR_ALPHA,
+};
 
 use crate::application::dive::DiveState;
 use crate::fly_camera::FlySystems;
@@ -57,41 +51,12 @@ pub use mesh::{
     dragonfly_wings_mesh,
 };
 
-/// `dragonfly.wesl`: the wing flap.
-pub const DRAGONFLY_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e41");
-
-/// How far the wing beat steps each frame (cycles) *(call)*: locked to frames, so it never aliases.
-/// A beat in time (25 Hz in M3 Task 4) folds around the frame rate: about 1 Hz at 26 fps, 5 Hz
-/// at 30, and held near one place at 50. A step just under half a cycle sweeps the stroke from
-/// one side to the other every frame, a fast flutter at any frame rate (12 beats a second at
-/// 30 fps, 24 at 60).
-pub const FLAP_CYCLES_PER_FRAME: f32 = 0.4;
 /// The frame count wraps every this many frames in the flap (`dragonfly.wesl`), a whole number
 /// of cycles at [`FLAP_CYCLES_PER_FRAME`], so the stroke runs on across the wrap and `f32` keeps
 /// the phase exact.
 pub const FLAP_WRAP_FRAMES: u32 = 1_000;
-/// The wing beat's amplitude about each wing's hinge, parallel to the body axis (radians).
-pub const FLAP_AMPLITUDE_RAD: f32 = 0.6;
-/// The hind pair's lag behind the fore pair in the beat (cycles): a quarter, so the two pairs
-/// stroke out of phase, as a dragonfly's do.
-pub const HIND_WING_PHASE: f32 = 0.25;
-/// The wings' opacity at rest: at the ends of the stroke, where they stand still.
-pub const WING_ALPHA: f32 = 0.45;
-/// The wings' opacity at full flap speed, mid-stroke: a blur ([`wing_alpha`]).
-pub const WING_BLUR_ALPHA: f32 = 0.25;
-/// How much more opaque the veins are than the membrane around them (`dragonfly.wesl`'s
-/// `look.wing.z`; clamped to opaque).
-pub const VEIN_OPACITY: f32 = 2.0;
-/// The rim light's colour (linear): a pale blue-green, so the fly's outline reads over dark
-/// forest *(call)*.
-pub const RIM_COLOR: Vec3 = Vec3::new(0.55, 0.9, 1.0);
-/// The rim light's strength where the surface is edge-on to the view, in the lit colour's units
-/// (sunlit white is about 2.2 there) *(call: subtle)*.
-pub const RIM_STRENGTH: f32 = 0.35;
 /// The nymph's: just enough to part it from the murk.
 pub const NYMPH_RIM_STRENGTH: f32 = 0.06;
-/// How tightly the rim hugs the outline: the brightening goes as `(1 − N·V)^power`.
-pub const RIM_POWER: f32 = 3.0;
 /// Bank (radians) per radian a second of turn *(call)*: the full arrow-key turn (60°/s) banks
 /// about 30°.
 pub const BANK_PER_YAW_RATE: f32 = 0.5;
@@ -212,84 +177,6 @@ pub fn hover_offset(t_s: f32, scale: f32) -> f32 {
     HOVER_AMPLITUDE * scale * (core::f32::consts::TAU * HOVER_HZ * t_s).sin()
 }
 
-/// The dragonfly's material: `StandardMaterial` lighting with the flapping vertex stage.
-pub type DragonflyMaterial = ExtendedMaterial<StandardMaterial, DragonflyExtension>;
-
-/// The flap, rim and wing parameters, as `dragonfly.wesl`'s `DragonflyLook`.
-#[derive(Clone, Copy, Debug, ShaderType, Reflect)]
-pub struct DragonflyLook {
-    /// x: the beat's step (cycles per frame); y: amplitude (radians); z: the hind pair's lag
-    /// ([`HIND_WING_PHASE`], cycles); w: the wings' hinge height ([`WING_HINGE_Y`]).
-    pub flap: Vec4,
-    /// rgb: the rim colour; w: its strength.
-    pub rim: Vec4,
-    /// x: the rim's power.
-    pub rim_shape: Vec4,
-    /// x: the blurred over the resting wing alpha ([`WING_BLUR_ALPHA`] / [`WING_ALPHA`]);
-    /// z: the veins' opacity over the membrane's ([`VEIN_OPACITY`]).
-    pub wing: Vec4,
-    /// x: how far the nymph's legs are swept back (0 to 1); y: its abdomen's beat (cycles);
-    /// z: that beat's strength (0 to 1); w: how far the dragonfly's wings are folded away (0 to
-    /// 1): [`swim_look`].
-    pub swim: Vec4,
-}
-
-impl Default for DragonflyLook {
-    fn default() -> Self {
-        DragonflyLook {
-            flap: Vec4::new(
-                FLAP_CYCLES_PER_FRAME,
-                FLAP_AMPLITUDE_RAD,
-                HIND_WING_PHASE,
-                WING_HINGE_Y,
-            ),
-            rim: RIM_COLOR.extend(RIM_STRENGTH),
-            rim_shape: Vec4::new(RIM_POWER, 0.0, 0.0, 0.0),
-            wing: Vec4::new(WING_BLUR_ALPHA / WING_ALPHA, 0.0, VEIN_OPACITY, 0.0),
-            swim: Vec4::ZERO,
-        }
-    }
-}
-
-#[derive(Asset, AsBindGroup, Reflect, Debug, Clone, Default)]
-pub struct DragonflyExtension {
-    #[uniform(100)]
-    pub look: DragonflyLook,
-}
-
-impl MaterialExtension for DragonflyExtension {
-    fn vertex_shader() -> ShaderRef {
-        DRAGONFLY_SHADER.into()
-    }
-    fn fragment_shader() -> ShaderRef {
-        DRAGONFLY_SHADER.into()
-    }
-    // The fly is drawn at a scale that follows the chase distance (kilometres high up), so its
-    // shadow would mislead; it sits in no prepass either (the vertex stage needs the wing
-    // attribute, which Bevy's prepass shader does not read).
-    fn enable_prepass() -> bool {
-        false
-    }
-    fn enable_shadows() -> bool {
-        false
-    }
-    fn specialize(
-        _pipeline: &MaterialExtensionPipeline,
-        descriptor: &mut RenderPipelineDescriptor,
-        layout: &MeshVertexBufferLayoutRef,
-        _key: MaterialExtensionKey<Self>,
-    ) -> Result<(), SpecializedMeshPipelineError> {
-        descriptor.vertex.buffers = vec![layout.0.get_layout(&[
-            Mesh::ATTRIBUTE_POSITION.at_shader_location(0),
-            Mesh::ATTRIBUTE_NORMAL.at_shader_location(1),
-            Mesh::ATTRIBUTE_UV_0.at_shader_location(2),
-            Mesh::ATTRIBUTE_COLOR.at_shader_location(5),
-            ATTRIBUTE_WING.at_shader_location(8),
-        ])?];
-        Ok(())
-    }
-}
-
 /// The body's material: opaque, a little glossy, colour from the vertices.
 pub fn body_material() -> DragonflyMaterial {
     DragonflyMaterial {
@@ -371,8 +258,8 @@ impl Plugin for CreaturePlugin {
             .world_mut()
             .resource_mut::<Assets<Shader>>()
             .insert(DRAGONFLY_SHADER.id(), shader);
-        app.add_plugins(MaterialPlugin::<DragonflyMaterial>::default())
-            .add_systems(Startup, spawn_dragonfly);
+        timefly_materials::creature::register_dragonfly_material(app);
+        app.add_systems(Startup, spawn_dragonfly);
         add_creature_systems(app);
     }
 }
@@ -551,6 +438,8 @@ fn swim_creature(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::pbr::MaterialExtension;
+    use bevy::shader::ShaderRef;
 
     #[test]
     fn the_nymph_paddles_and_the_wings_fold() {

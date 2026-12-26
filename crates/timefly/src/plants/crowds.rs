@@ -29,7 +29,7 @@ use bevy::ecs::system::lifetimeless::SRes;
 use bevy::light::NotShadowCaster;
 use bevy::material::labels::{DrawFunctionLabel, InternedDrawFunctionLabel};
 use bevy::math::{DVec3, Vec3A};
-use bevy::mesh::{MeshTag, VertexBufferLayout};
+use bevy::mesh::MeshTag;
 use bevy::pbr::{
     MATERIAL_BIND_GROUP_INDEX, MainPassAlphaMaskDrawFunction, MainPassOpaqueDrawFunction,
     PreparedMaterial, PrepassAlphaMaskDrawFunction, PrepassOpaqueDepthOnlyDrawFunction,
@@ -47,13 +47,10 @@ use bevy::render::render_phase::{
     AddRenderCommand, DrawFunctionId, DrawFunctions, PhaseItem, RenderCommand, RenderCommandResult,
     SetItemPipeline, TrackedRenderPass,
 };
-use bevy::render::render_resource::{
-    BufferUsages, RawBufferVec, VertexAttribute, VertexFormat, VertexStepMode,
-};
+use bevy::render::render_resource::{BufferUsages, RawBufferVec};
 use bevy::render::renderer::{RenderDevice, RenderQueue};
 use bevy::render::sync_world::{MainEntity, MainEntityHashMap};
 use bevy::render::{Extract, ExtractSchedule, Render, RenderApp, RenderSystems};
-use bytemuck::{Pod, Zeroable};
 use timefly_core::vegetation::kinds::PLANT_VARIANTS;
 
 use super::material::PlantMaterial;
@@ -61,40 +58,7 @@ use super::tiles::{PlantAssets, PlantTiles, PoolKey, SUDDEN_LODS};
 use crate::render_origin::RenderOrigin;
 use crate::scene::{DrawnCopies, PlantTileSystems, PlantView, RegionCamera, TERRAIN_LAYER};
 
-/// `plants.wesl`'s shader def for a crowd's plants, each placed by the instance's attributes.
-pub const PLANT_CROWD_DEF: &str = "PLANT_CROWD";
-
-/// One plant as the shader reads it: where it stands (render space, m), its height (m), its turn
-/// about `+y` (radians), its [`plant_tag`](crate::plants::material::plant_tag) and its LOD's fade.
-#[derive(Copy, Clone, Debug, PartialEq, Pod, Zeroable)]
-#[repr(C)]
-pub struct CrowdInstance {
-    pub origin: [f32; 3],
-    pub height_m: f32,
-    pub yaw: f32,
-    pub tag: u32,
-    /// How far its LOD is faded: [`PlacedPool::dither_level`].
-    pub dither: i32,
-}
-
-/// [`CrowdInstance`]'s place in the pipeline: the second vertex buffer.
-pub fn crowd_layout() -> VertexBufferLayout {
-    let attribute = |format, offset, shader_location| VertexAttribute {
-        format,
-        offset,
-        shader_location,
-    };
-    VertexBufferLayout {
-        array_stride: size_of::<CrowdInstance>() as u64,
-        step_mode: VertexStepMode::Instance,
-        attributes: vec![
-            attribute(VertexFormat::Float32x4, 0, 6),
-            attribute(VertexFormat::Float32, 16, 7),
-            attribute(VertexFormat::Uint32, 20, 8),
-            attribute(VertexFormat::Sint32, 24, 9),
-        ],
-    }
-}
+pub use timefly_materials::plants::{CrowdInstance, PLANT_CROWD_DEF, crowd_layout};
 
 /// A crowd of one: an entity with a crowd's material that is drawn where its own transform and
 /// tag say (the pipeline warm-up's stand-ins).
@@ -782,6 +746,7 @@ mod tests {
 
     #[test]
     fn the_instance_buffer_has_a_plants_bytes_and_locations_of_its_own() {
+        use bevy::render::render_resource::VertexStepMode;
         let layout = crowd_layout();
         assert_eq!(layout.array_stride, 28);
         assert_eq!(layout.step_mode, VertexStepMode::Instance);

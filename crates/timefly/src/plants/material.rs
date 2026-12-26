@@ -35,43 +35,23 @@
 //!   the terrain floors it.
 
 use bevy::asset::{RenderAssetUsages, uuid_handle};
-use bevy::mesh::{Indices, MeshVertexAttribute, MeshVertexBufferLayoutRef, PrimitiveTopology};
-use bevy::pbr::{
-    ExtendedMaterial, MaterialExtension, MaterialExtensionKey, MaterialExtensionPipeline,
-    MaterialPlugin,
-};
+use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
-use bevy::render::render_resource::{
-    AsBindGroup, CompareFunction, FragmentState, RenderPipelineDescriptor, ShaderType,
-    SpecializedMeshPipelineError,
-};
 use bevy::render::storage::{ShaderBuffer, ShaderBufferData};
-use bevy::shader::ShaderDefVal;
-use bevy::shader::ShaderRef;
+pub use timefly_materials::plants::{
+    PLANT_PREPASSED_DEF, PLANT_SHADER, PLANT_VERTEX_ATTRIBUTES, PlantExtension, PlantLook,
+    PlantMaterial, PlantPipelineKey, PlantSurface, specialize_plant_pipeline,
+};
 
-use crate::gpu_table::{Table, table};
-use crate::plants::crowds::{PLANT_CROWD_DEF, crowd_layout};
-use crate::plants::tiles::SUDDEN_LODS;
+use crate::gpu_table::table;
 use crate::scatter::add_scatter_pool_systems;
 use crate::scene::full_sun_illumination;
-
-/// `plants.wesl`: the plants' vertex and fragment shaders.
-pub const PLANT_SHADER: Handle<Shader> = uuid_handle!("f83b5589-c4cb-44c8-94bf-744313ee1ef2");
 
 /// The view capsule every plant material reads (`plant_view` in `plants.wesl`): one
 /// [`plant_view_look`]. The fly's place changes every frame, and a changed material has all its
 /// entities specialised and queued again, so it lives in this buffer beside the look.
 pub const PLANT_VIEW_BUFFER: Handle<ShaderBuffer> =
     uuid_handle!("5d0a3f0e-6c1b-4d0b-9f57-2b7c4e8a9b16");
-
-/// The plants' vertex attributes and their shader locations (`plants.wesl`'s `Vertex`). A
-/// plant mesh has exactly these: any other attribute would change its pipeline key.
-pub const PLANT_VERTEX_ATTRIBUTES: [(MeshVertexAttribute, u32); 4] = [
-    (Mesh::ATTRIBUTE_POSITION, 0),
-    (Mesh::ATTRIBUTE_NORMAL, 1),
-    (Mesh::ATTRIBUTE_UV_0, 2),
-    (Mesh::ATTRIBUTE_COLOR, 5),
-];
 
 /// `view_capsule.wesl`: the view capsule's fade ([`view_capsule_fade`]), imported as
 /// `package::view_capsule`.
@@ -344,28 +324,6 @@ pub fn base_shade(y: f32) -> f32 {
     BASE_SHADE + (1.0 - BASE_SHADE) * t
 }
 
-/// The plants' look uniform (`PlantLook` in `plants.wesl`).
-#[derive(ShaderType, Copy, Clone, Debug, PartialEq, Reflect)]
-pub struct PlantLook {
-    /// `x`: the sway's amplitude at weight 1 ([`SWAY_AMPLITUDE`]); `y`: the Earth's radius (m)
-    /// for the curvature drop; `zw`: unused.
-    pub sway: Vec4,
-    /// `xy`: [`FOLIAGE_FADE_M`]; `zw`: [`VIEW_CAPSULE_M`].
-    pub fade: Vec4,
-    /// `x`: the least light (exposure applied) a surface shows, as the terrain's light ramp
-    /// floors its shade; `y`: the hue jitter (± radians); `z`: the value jitter (± share); `w`:
-    /// unused.
-    pub light: Vec4,
-    /// The distance thinning and the cap (ruling R9-1,
-    /// [`thin_look`](crate::plants::thinning::thin_look)): `x` the thinning start (m; 0 for
-    /// none), `y` its band, `z` the cap distance (m), `w` the cap's band share.
-    pub thin: Vec4,
-    /// The far colour ([`far_look`](crate::plants::thinning::far_look)): `xy` the distances (m)
-    /// over which albedo and normal blend toward the flat canopy colour, `z` the blend at the
-    /// far end (0 for none); `w` is the outer range of batched canopy crowns, zero for individuals.
-    pub far: Vec4,
-}
-
 /// The plants' look: the same in every region (each instance's tag carries its biome and era).
 pub fn plant_look() -> PlantLook {
     PlantLook {
@@ -385,148 +343,6 @@ pub fn plant_look() -> PlantLook {
         thin: crate::plants::thinning::thin_look(0.0, crate::scene::NO_CAP_M),
         far: Vec4::new(0.0, 1.0, 0.0, 0.0),
     }
-}
-
-/// The plants' material.
-pub type PlantMaterial = ExtendedMaterial<StandardMaterial, PlantExtension>;
-
-/// The plants' extension of `StandardMaterial`: the terrain palette, the look, and its surface.
-#[derive(Asset, AsBindGroup, Reflect, Debug, Clone)]
-#[bind_group_data(PlantPipelineKey)]
-pub struct PlantExtension {
-    /// `palette_image()` (`Rgba8UnormSrgb`, read with `textureLoad`).
-    #[texture(100, sample_type = "float", filterable = false)]
-    pub palette: Handle<Image>,
-    #[uniform(101)]
-    pub look: PlantLook,
-    /// The natural surfaces' generated textures ([`crate::textures::NATURAL_TEXTURES`]): bark
-    /// and leaf detail.
-    #[texture(102, dimension = "2d_array")]
-    #[sampler(103)]
-    pub natural: Handle<Image>,
-    /// The view capsule ([`PLANT_VIEW_BUFFER`]).
-    #[cfg_attr(not(feature = "webgl"), storage(104, read_only, visibility(fragment)))]
-    #[cfg_attr(
-        feature = "webgl",
-        texture(104, sample_type = "u_int", visibility(fragment))
-    )]
-    pub view: Table,
-    /// Its surface (not bound: the material's key, [`specialize_plant_pipeline`]).
-    pub surface: PlantSurface,
-    /// Whether it draws crowds ([`crate::plants::crowds`]; not bound either).
-    pub crowd: bool,
-}
-
-/// What a plant material's pipelines depend on.
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
-pub struct PlantPipelineKey {
-    pub surface: PlantSurface,
-    pub crowd: bool,
-}
-
-impl From<&PlantExtension> for PlantPipelineKey {
-    fn from(extension: &PlantExtension) -> Self {
-        PlantPipelineKey {
-            surface: extension.surface,
-            crowd: extension.crowd,
-        }
-    }
-}
-
-/// `plants.wesl`'s shader def for the plants' main pass, after the depth prepass (M4 Task 13c).
-pub const PLANT_PREPASSED_DEF: &str = "PLANT_PREPASSED";
-
-impl MaterialExtension for PlantExtension {
-    fn vertex_shader() -> ShaderRef {
-        PLANT_SHADER.into()
-    }
-    fn fragment_shader() -> ShaderRef {
-        PLANT_SHADER.into()
-    }
-    // The region camera's depth prepass draws the plants (M4 Task 13c), with their own shader.
-    fn prepass_vertex_shader() -> ShaderRef {
-        PLANT_SHADER.into()
-    }
-    fn prepass_fragment_shader() -> ShaderRef {
-        PLANT_SHADER.into()
-    }
-    // Small and many, as the scatter's: no shadows cast.
-    fn enable_shadows() -> bool {
-        false
-    }
-    fn specialize(
-        _pipeline: &MaterialExtensionPipeline,
-        descriptor: &mut RenderPipelineDescriptor,
-        layout: &MeshVertexBufferLayoutRef,
-        key: MaterialExtensionKey<Self>,
-    ) -> Result<(), SpecializedMeshPipelineError> {
-        let attributes = PLANT_VERTEX_ATTRIBUTES.map(|(a, at)| a.at_shader_location(at));
-        descriptor.vertex.buffers = vec![layout.0.get_layout(&attributes)?];
-        if key.bind_group_data.crowd {
-            descriptor.vertex.buffers.push(crowd_layout());
-            // Bevy sets the crossfade's def for an entity with a visibility range, a crowd has none.
-            let fades = (!SUDDEN_LODS).then_some("VISIBILITY_RANGE_DITHER");
-            for def in fades.into_iter().chain([PLANT_CROWD_DEF]) {
-                descriptor.vertex.shader_defs.push(def.into());
-                if let Some(fragment) = descriptor.fragment.as_mut() {
-                    fragment.shader_defs.push(def.into());
-                }
-            }
-        }
-        specialize_plant_pipeline(descriptor, key.bind_group_data.surface);
-        Ok(())
-    }
-}
-
-fn has_vertex_def(descriptor: &RenderPipelineDescriptor, wanted: &str) -> bool {
-    descriptor
-        .vertex
-        .shader_defs
-        .iter()
-        .any(|def| matches!(def, ShaderDefVal::Bool(name, true) if name.as_ref() == wanted))
-}
-
-/// Depth-only draws write the samples covered by the plants. A view with that depth prepass
-/// shades those samples at equal depth. Other views use the shader's single-pass coverage.
-pub fn specialize_plant_pipeline(
-    descriptor: &mut RenderPipelineDescriptor,
-    _surface: PlantSurface,
-) {
-    // Bevy also sets PREPASS_PIPELINE for shadow maps. Plants opt out of shadow casting above.
-    if has_vertex_def(descriptor, "PREPASS_PIPELINE") {
-        if descriptor.fragment.is_none() {
-            descriptor.fragment = Some(FragmentState {
-                shader: PLANT_SHADER,
-                shader_defs: descriptor.vertex.shader_defs.clone(),
-                targets: Vec::new(),
-                ..default()
-            });
-        }
-        return;
-    }
-    if has_vertex_def(descriptor, "DEPTH_PREPASS") {
-        if let Some(fragment) = descriptor.fragment.as_mut() {
-            fragment
-                .shader_defs
-                .retain(|d| !matches!(d, ShaderDefVal::Bool(name, _) if name == "MAY_DISCARD"));
-            fragment.shader_defs.push(PLANT_PREPASSED_DEF.into());
-        }
-        if let Some(depth) = descriptor.depth_stencil.as_mut() {
-            depth.depth_write_enabled = Some(false);
-            depth.depth_compare = Some(CompareFunction::Equal);
-        }
-    }
-}
-
-/// Which meshes and pipeline a plant pool draws with.
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, Reflect)]
-pub enum PlantSurface {
-    /// Opaque: trunks, stems, caps and rock.
-    Solid,
-    /// Alpha-masked and double-sided: leaves, fronds, grass and leaf cards, their coverage a
-    /// dithered sample mask. Its main pass draws only where the region camera's depth prepass
-    /// drew it (M4 Task 13c).
-    Foliage,
 }
 
 /// A plant material over `palette` for `surface` (shared with the pipeline warm-up,
@@ -606,7 +422,7 @@ impl Plugin for PlantMaterialPlugin {
         let mut buffers = app.world_mut().resource_mut::<Assets<ShaderBuffer>>();
         let _ = buffers.insert(PLANT_VIEW_BUFFER.id(), plant_view_buffer());
         crate::textures::add_natural_textures(app);
-        app.add_plugins(MaterialPlugin::<PlantMaterial>::default());
+        timefly_materials::plants::register_plant_material(app);
         add_plant_material_systems(app);
     }
 }
@@ -668,6 +484,9 @@ mod tests {
     use super::*;
     use crate::art::{TIME_WRAP_S, assert_divides_wrap, wesl_struct_fields};
     use crate::scene::{plant_tag, plant_tag_parts};
+    use bevy::pbr::MaterialExtension;
+    use bevy::render::render_resource::{CompareFunction, FragmentState, RenderPipelineDescriptor};
+    use bevy::shader::ShaderDefVal;
     use timefly_core::region::biome::{BiomeClass, VegetationEra};
 
     const PLANTS_WESL: &str = include_str!("../../assets/shaders/plants.wesl");

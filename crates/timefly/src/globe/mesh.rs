@@ -15,7 +15,7 @@ use timefly_core::cube::CubeFace;
 
 /// The plates' depth test (reversed Z, as Bevy's opaque pass); set explicitly by
 /// `PlateMaterial` so the draw-order rule below cannot drift from it.
-pub const PIECE_DEPTH_COMPARE: CompareFunction = CompareFunction::GreaterEqual;
+pub use timefly_materials::globe::PIECE_DEPTH_COMPARE;
 
 /// Whether a later-drawn primitive wins an exact depth tie under `compare`.
 pub fn later_draw_wins_ties(compare: CompareFunction) -> bool {
