@@ -871,10 +871,12 @@ impl Inputs {
             &[]
         });
         let end = (self.next + 64).min(rows.len());
-        for road in rows[self.next..end]
-            .iter()
-            .filter(|r| active(r.start, r.end, year) || r.early(year))
-        {
+        for road in &rows[self.next..end] {
+            let lane = road.lane_on_foot(year);
+            let road = lane.as_ref().unwrap_or(road);
+            if !active(road.start, road.end, year) && !road.early(year) {
+                continue;
+            }
             let prior = self.dated.as_deref().or(self.prior.as_deref());
             road.project(source, key, survey, &mut self.roads, present, prior);
         }

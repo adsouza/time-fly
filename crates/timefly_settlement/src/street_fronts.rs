@@ -463,6 +463,7 @@ mod tests {
     use std::f64::consts::FRAC_PI_2;
     use std::sync::Arc;
     use timefly_core::deep_time::CalendarYear;
+    use timefly_core::settlement::Style;
     use timefly_core::settlement::architecture::{Design, regional_layout};
 
     /// Looking a house up by squares finds the one a look at every house does.
@@ -565,6 +566,20 @@ mod tests {
             "{laid} laid, {lined} stand"
         );
         assert!(stand.len() * 2 > houses.len());
+    }
+
+    /// Kyoto's machiya line its mapped streets, which cut through the blocks they were laid in
+    /// (render, 2026-12-26: the middle of the city stood without houses).
+    #[test]
+    fn machiya_line_the_mapped_streets() {
+        for year in [1776, 1900] {
+            let (site, houses, stand, survey) = fitted([35.005, 135.76], year, &grid(80.0));
+            assert_eq!(site.style, Style::Machi);
+            let year = YearCe(f64::from(year));
+            assert!(StreetFit::eligible(&site, &survey.streets, year));
+            println!("{year:?}: {} laid, {} stand", houses.len(), stand.len());
+            assert!(stand.len() * 2 > houses.len());
+        }
     }
 
     /// Both sides of a city's mapped streets are rows of houses that face them, on neither the

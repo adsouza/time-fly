@@ -307,6 +307,126 @@
      "source": "Park roads on hills the city had not built on; the year is a guess"
     }
    ]
+  },
+  {
+   "id": "kyoto",
+   "box": [135.725, 34.985, 135.79, 35.035],
+   "unnamed_wide": 1960,
+   "second_carriageway": 1945,
+   "avenues": [
+    {
+     "year": 1912,
+     "names": ["東大路通", "後院通"],
+     "source": "Cut for the city trams of 1912 and after: https://smtrc.jp/town-archives/city/kyoto/p03.html; the year is a guess"
+    },
+    {
+     "year": 1935,
+     "names": ["西大路通"],
+     "source": "Laid out with the land readjustment finished by 1938: https://www.city.kyoto.lg.jp/tokei/cmsfiles/contents/0000281/281300/1shou.pdf; the year is a guess"
+    },
+    {
+     "year": 1980,
+     "names": ["川端通"],
+     "source": "A road along the embankment, after the railway there went underground; the year is a guess"
+    }
+   ]
+  },
+  {
+   "id": "delhi",
+   "box": [77.205, 28.63, 77.255, 28.675],
+   "unnamed_wide": 1980,
+   "second_carriageway": 1950,
+   "avenues": [
+    {
+     "year": 1860,
+     "names": ["Nai Sarak"],
+     "source": "Made by the British after 1857, as Egerton Road: https://en.wikipedia.org/wiki/Nai_Sarak; the year is a guess"
+    },
+    {
+     "year": 1870,
+     "names": ["Shyama Prasad Mukherji Marg", "Grand Trunk Road", "Church Mission Road"],
+     "source": "Queen's Road and Hamilton Road, cut beside the railway of 1867: https://trishagupta.blogspot.com/2009/03/historys-tracks.html; the year is a guess"
+    },
+    {
+     "year": 1900,
+     "names": ["Shraddhanand Road", "Naya Bazar Road"],
+     "source": "Along the line of the western wall; the year is a guess"
+    },
+    {
+     "year": 1950,
+     "names": ["Asaf Ali Road", "Jawaharlal Nehru Marg", "Qutab Road"],
+     "source": "Along the line of the southern wall and outside it; the year is a guess"
+    },
+    {
+     "year": 1980,
+     "names": ["Mahatma Gandhi Marg", "Mahatma Gandhi Road", "Ring Road", "Nishadraj Marg", "New Delhi Railway Station Flyover", "Hanuman Mandir Flyover", "Kela Ghat Marg"],
+     "source": "Ring roads and flyovers; the year is a guess"
+    }
+   ]
+  },
+  {
+   "id": "damascus",
+   "box": [36.295, 33.5, 36.32, 33.522],
+   "unnamed_wide": 1970,
+   "second_carriageway": 1960,
+   "avenues": [
+    {
+     "year": 1916,
+     "names": ["شارع النصر"],
+     "source": "Jamal Pasha's boulevard of the First World War; the year is a guess"
+    },
+    {
+     "year": 1925,
+     "names": ["شارع بغداد"],
+     "source": "Of the French Mandate; the year is a guess"
+    },
+    {
+     "year": 1960,
+     "names": ["شارع ابن عساكر", "شارع الإتحاد العربي", "شارع سعد زغلول", "شارع الأمين"],
+     "source": "Wide roads outside the wall; the year is a guess"
+    },
+    {
+     "year": 1970,
+     "names": ["شارع الثورة", "طريق المطار"],
+     "source": "Al-Thawra Street, 1970: https://areq.net/m/شارع_الثورة_دمشق.html; the airport road taken with it, a guess"
+    }
+   ]
+  },
+  {
+   "id": "fez",
+   "box": [-4.995, 34.05, -4.955, 34.077],
+   "unnamed_wide": 1960,
+   "second_carriageway": 1960,
+   "avenues": [
+    {
+     "year": 1930,
+     "names": ["Boulevard des Merinides", "Avenue des Mérinides", "Avenue de l'Unesco", "Avenue de la Liberté شارع الحرية", "Boulevard Ahmed Ben Mohamed"],
+     "source": "Roads round the walls, built under the French from 1912; the year is a guess"
+    },
+    {
+     "year": 1960,
+     "names": ["Boulevard Allal El Fassi"],
+     "source": "The road round the south and east of the walls; the year is a guess"
+    }
+   ]
+  },
+  {
+   "id": "istanbul",
+   "box": [28.945, 41.008, 28.977, 41.027],
+   "unnamed_wide": 1957,
+   "second_carriageway": 1957,
+   "avenues": [
+    {
+     "year": 1943,
+     "names": ["Atatürk Bulvarı"],
+     "source": "Under Prost's plan; the year is a guess"
+    },
+    {
+     "year": 1957,
+     "names": ["Ragıp Gümüşpala Caddesi", "Reşadiye Caddesi", "Kennedy Caddesi"],
+     "source": "Shore roads of the clearances of 1956-1960; the year is a guess"
+    }
+   ]
   }
  ]
 }

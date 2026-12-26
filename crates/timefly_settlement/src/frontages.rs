@@ -418,7 +418,8 @@ impl StreetFit {
                     | Style::Colonial
                     | Style::Medieval
                     | Style::Medina
-            ) || (site.style == Style::Wards && lines_streets(site, year)))
+            ) || (matches!(site.style, Style::Wards | Style::Machi)
+                && lines_streets(site, year)))
     }
     pub fn new(
         site: Site,
