@@ -28,7 +28,7 @@ pub const FLAP_AMPLITUDE_RAD: f32 = 0.6;
 /// The hind pair's lag behind the fore pair in the beat (cycles).
 pub const HIND_WING_PHASE: f32 = 0.25;
 /// The wings' hinge height (model `y`).
-pub const WING_HINGE_Y: f32 = 0.1;
+pub const WING_HINGE_Y: f32 = 0.05;
 /// The wings' opacity at rest.
 pub const WING_ALPHA: f32 = 0.45;
 /// The wings' opacity at full flap speed, mid-stroke.
