@@ -54,6 +54,7 @@ pub const RIVER_FOOTING_M: f32 = 60.0;
 pub use timefly_geom as geometry;
 pub mod gorges;
 pub mod guggenheim;
+pub mod guggenheim_pictures;
 mod guggenheim_rotunda;
 pub mod hagia_sophia;
 mod historic_sanctuaries;

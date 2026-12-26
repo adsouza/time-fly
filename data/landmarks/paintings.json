@@ -127,6 +127,326 @@
       "source": "https://commons.wikimedia.org/wiki/File:Matteo_da_Lecce_-_Disputa_junto_al_cuerpo_de_Mois%C3%A9s_(Capilla_Sixtina,_Roma,_1572-85).jpg",
       "licence": "public-domain",
       "edits": "edges trimmed, print dots softened, resized"
+    },
+    {
+      "picture": "parody-arnolfini",
+      "title": "The Arnoflyni Portrait, a parody of a painting of 1434 by Jan van Eyck",
+      "author": "Jan van Eyck; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:Van_Eyck_-_Arnolfini_Portrait.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-ermine",
+      "title": "Lady with a Vermin, a parody of a painting of about 1490 by Leonardo da Vinci",
+      "author": "Leonardo da Vinci; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:Lady_with_an_Ermine_-_Leonardo_da_Vinci_-_Google_Art_Project.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-vitruvian",
+      "title": "The Vitruvian Fly, a parody of a work of about 1490 by Leonardo da Vinci",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly",
+      "licence": "CC0-1.0",
+      "edits": "drawn for the game, no picture copied"
+    },
+    {
+      "picture": "parody-self-portrait-28",
+      "title": "Self-Portrait at Twenty-Eight Days, a parody of a painting of 1500 by Albrecht Dürer",
+      "author": "Albrecht Dürer; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:Albrecht_D%C3%BCrer_-_1500_self-portrait_(High_resolution_and_detail).jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-mona-lisa",
+      "title": "The Mona Flysa, a parody of a painting of about 1503 by Leonardo da Vinci",
+      "author": "Leonardo da Vinci; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-creation",
+      "title": "The Creation of a Damselfly, a parody of a painting of 1512 by Michelangelo",
+      "author": "Michelangelo; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:Michelangelo_-_Creation_of_Adam_(cropped).jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-henry-viii",
+      "title": "Henry VI Legs, a parody of a painting of 1537 by Hans Holbein the Younger",
+      "author": "Hans Holbein the Younger; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:After_Hans_Holbein_the_Younger_-_Portrait_of_Henry_VIII_-_Google_Art_Project.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-vertumnus",
+      "title": "Fruit Flies Like Vertumnus, a parody of a painting of 1591 by Giuseppe Arcimboldo",
+      "author": "Giuseppe Arcimboldo; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:Vertumnus_%C3%A5rstidernas_gud_m%C3%A5lad_av_Giuseppe_Arcimboldo_1591_-_Skoklosters_slott_-_91503.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-basket",
+      "title": "Basket of Fruit, Occupied, a parody of a painting of 1599 by Caravaggio",
+      "author": "Caravaggio; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:Canestra_di_frutta_(Caravaggio).jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-cavalier",
+      "title": "The Laughing Cavaflier, a parody of a painting of 1624 by Frans Hals",
+      "author": "Frans Hals; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:Cavalier_soldier_Hals-1624x.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-night-watch",
+      "title": "The Fly-by-Night Watch, a parody of a painting of 1642 by Rembrandt",
+      "author": "Rembrandt; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Night_Watch_-_HD.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-meninas",
+      "title": "Las Mosquinas, a parody of a painting of 1656 by Diego Velázquez",
+      "author": "Diego Velázquez; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:Las_Meninas,_by_Diego_Vel%C3%A1zquez,_from_Prado_in_Google_Earth.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-milkmaid",
+      "title": "The Milk Mayfly, a parody of a painting of about 1658 by Johannes Vermeer",
+      "author": "Johannes Vermeer; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_Het_melkmeisje_-_Google_Art_Project.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-pearl-earring",
+      "title": "Dragonfly with a Pearl Earring, a parody of a painting of about 1665 by Johannes Vermeer",
+      "author": "Johannes Vermeer; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:Meisje_met_de_parel.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-napoleon",
+      "title": "Napoleon Buzzing the Alps, a parody of a painting of 1801 by Jacques-Louis David",
+      "author": "Jacques-Louis David; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:David_-_Napoleon_crossing_the_Alps_-_Malmaison2.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-wanderer",
+      "title": "Wanderer above the Sea of Bog, a parody of a painting of 1818 by Caspar David Friedrich",
+      "author": "Caspar David Friedrich; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Wanderer_above_the_sea_of_fog.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-great-wave",
+      "title": "The Great Wave off Kanagnatwa, a parody of a painting of 1831 by Hokusai",
+      "author": "Hokusai; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-washington",
+      "title": "Washington Crossing the Dela-air, a parody of a painting of 1851 by Emanuel Leutze",
+      "author": "Emanuel Leutze; repainted for Time Fly",
+      "source": "https://www.metmuseum.org/art/collection/search/11417",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-horse-fair",
+      "title": "The Horsefly Fair, a parody of a painting of 1855 by Rosa Bonheur",
+      "author": "Rosa Bonheur; repainted for Time Fly",
+      "source": "https://www.metmuseum.org/art/collection/search/435702",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-gleaners",
+      "title": "The Skimmers, a parody of a painting of 1857 by Jean-François Millet",
+      "author": "Jean-François Millet; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:Jean-Fran%C3%A7ois_Millet_-_Gleaners_-_Google_Art_Project_2.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-whistlers-mother",
+      "title": "Whistler’s Moth-er, a parody of a painting of 1871 by James McNeill Whistler",
+      "author": "James McNeill Whistler; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:Whistlers_Mother_high_res.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-sunrise",
+      "title": "Impression, Low Pass, a parody of a painting of 1872 by Claude Monet",
+      "author": "Claude Monet; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:Monet_-_Impression,_Sunrise.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-boating",
+      "title": "The Water Boatmen, a parody of a painting of 1874 by Édouard Manet",
+      "author": "Édouard Manet; repainted for Time Fly",
+      "source": "https://www.metmuseum.org/art/collection/search/436947",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-dance-class",
+      "title": "The Dance Fly Class, a parody of a painting of 1874 by Edgar Degas",
+      "author": "Edgar Degas; repainted for Time Fly",
+      "source": "https://www.metmuseum.org/art/collection/search/438817",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-folies-bergere",
+      "title": "A Bar at the Flies-Bergère, a parody of a painting of 1882 by Édouard Manet",
+      "author": "Édouard Manet; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:Edouard_Manet,_A_Bar_at_the_Folies-Berg%C3%A8re.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-madame-x",
+      "title": "Madame Hex-apod, a parody of a painting of 1884 by John Singer Sargent",
+      "author": "John Singer Sargent; repainted for Time Fly",
+      "source": "https://www.metmuseum.org/art/collection/search/12127",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-grande-jatte",
+      "title": "A Sunday on La Grande Gnatte, a parody of a painting of 1884 by Georges Seurat",
+      "author": "Georges Seurat; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:A_Sunday_on_La_Grande_Jatte,_Georges_Seurat,_1884.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-sunflowers",
+      "title": "Sunfliers, a parody of a painting of 1889 by Vincent van Gogh",
+      "author": "Vincent van Gogh; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:Vincent_Willem_van_Gogh_127.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-bandaged-ear",
+      "title": "Self-Portrait with Bandaged Antenna, a parody of a painting of 1889 by Vincent van Gogh",
+      "author": "Vincent van Gogh; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Self-portrait_with_bandaged_ear_(1889,_Courtauld_Institute).jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-starry-night",
+      "title": "The Starry Flight, a parody of a painting of 1889 by Vincent van Gogh",
+      "author": "Vincent van Gogh; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-card-players",
+      "title": "The Card Fliers, a parody of a painting of 1892 by Paul Cézanne",
+      "author": "Paul Cézanne; repainted for Time Fly",
+      "source": "https://www.metmuseum.org/art/collection/search/435868",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-scream",
+      "title": "The Scream, on Seeing a Windscreen, a parody of a painting of 1893 by Edvard Munch",
+      "author": "Edvard Munch; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:Edvard_Munch,_1893,_The_Scream,_oil,_tempera_and_pastel_on_cardboard,_91_x_73_cm,_National_Gallery_of_Norway.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-chat-noir",
+      "title": "Tournée de la Libellule Noire, a parody of a work of 1896 by Théophile Steinlen",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly",
+      "licence": "CC0-1.0",
+      "edits": "drawn for the game, no picture copied"
+    },
+    {
+      "picture": "parody-adele",
+      "title": "Adele Bloch-Bug I, a parody of a painting of 1907 by Gustav Klimt",
+      "author": "Gustav Klimt; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:Gustav_Klimt_046.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-kiss",
+      "title": "The Buzz, a parody of a painting of 1908 by Gustav Klimt",
+      "author": "Gustav Klimt; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
+    },
+    {
+      "picture": "parody-dance",
+      "title": "The Dance of the Dragonflies, a parody of a work of 1910 by Henri Matisse",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly",
+      "licence": "CC0-1.0",
+      "edits": "drawn for the game, no picture copied"
+    },
+    {
+      "picture": "parody-malevich",
+      "title": "Black Square, Landed On, a parody of a work of 1915 by Kazimir Malevich",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly",
+      "licence": "CC0-1.0",
+      "edits": "drawn for the game, no picture copied"
+    },
+    {
+      "picture": "parody-kandinsky",
+      "title": "Several Compound Circles, a parody of a work of 1926 by Wassily Kandinsky",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly",
+      "licence": "CC0-1.0",
+      "edits": "drawn for the game, no picture copied"
+    },
+    {
+      "picture": "parody-mondrian",
+      "title": "Composition with Red, Yellow and Bluetail, a parody of a work of 1930 by Piet Mondrian",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly",
+      "licence": "CC0-1.0",
+      "edits": "drawn for the game, no picture copied"
+    },
+    {
+      "picture": "parody-american-gothic",
+      "title": "American Gnathic, a parody of a painting of 1930 by Grant Wood",
+      "author": "Grant Wood; repainted for Time Fly",
+      "source": "https://commons.wikimedia.org/wiki/File:Grant_Wood_-_American_Gothic_-_Google_Art_Project.jpg",
+      "licence": "public-domain",
+      "edits": "repainted with dragonflies, resized, title plate added"
     }
   ]
 }

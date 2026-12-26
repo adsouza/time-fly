@@ -966,11 +966,19 @@ east door, 10 m up, over a terrace that stands for the palace rooms there. Its s
 paintings: the walls under a blue vault with gold stars (1483), Michelangelo's ceiling (1512), his
 Last Judgment (1541), and the entrance wall's two repainted scenes (1574).
 
-Its frescoes are photographs, the one exception to the rule that no image file ships for a
+Its frescoes are photographs, the first exception to the rule that no image file ships for a
 building. They lie in `crates/timefly/assets/landmarks/paintings/`, and the game asks for them only
-when it draws the chapel up close. [`paintings.json`](paintings.json) lists where each came from,
+while the chapel's lamps burn, within 130 m of it, and lets them go after. [`paintings.json`](paintings.json) lists where each came from,
 its licence and what was done to it. A test holds the files, that list, the models and the credits
 to each other.
+
+**The Guggenheim's paintings (rank 144)** are the second exception: parodies of famous paintings,
+made up for the game, with its dragonfly in each
+([`guggenheim_pictures.rs`](../../crates/timefly_landmarks/src/guggenheim_pictures.rs)). They hang
+up the ramp in the order the originals were painted, each with its title on a plate and a lamp of
+its own. The museum never held this show. A parody paints over a photograph of the original, which
+is in the public domain, or is drawn from nothing; `paintings.json` says which. The foot of each
+picture file is its title plate, from `TITLE_FROM` of its height down.
 
 ## University of Waterloo (rank 1179)
 

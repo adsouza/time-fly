@@ -24,24 +24,26 @@ pub(super) const WALL: [(f32, f32); 5] = [
     (17.2, 26.),
 ];
 /// The wall's thickness and the ramp's, its rise per turn and its first floor (m).
-const WALL_M: f32 = 0.8;
+pub(super) const WALL_M: f32 = 0.8;
 const SLAB_M: f32 = 0.6;
 const RISE_M: f32 = 4.25;
-const TURNS: f32 = 5.0;
+pub(super) const TURNS: f32 = 5.0;
 /// The entrance from Fifth Avenue: its bearing from the rotunda's centre, half width and top.
 const DOOR_AT: f32 = -FRAC_PI_2;
 const DOOR_HALF: f32 = 0.42;
 const DOOR_TOP_M: f32 = 3.3;
 /// Where the ramp starts, just past the door as it climbs (the ramp turns clockwise seen from
 /// above, as the exterior's helix).
-const RAMP_START: f32 = DOOR_AT - DOOR_HALF - 0.12;
+pub(super) const RAMP_START: f32 = DOOR_AT - DOOR_HALF - 0.12;
 
 /// The ramp's and the parapets' off-white concrete, the rotunda's plaster and its terrazzo.
 const CONCRETE: Colour = [236, 232, 220];
 const PLASTER: Colour = [244, 241, 233];
 const TERRAZZO: Colour = [198, 192, 180];
-/// The recessed bands of the ribbon windows as seen from the ramp.
+/// The recessed bands of the ribbon windows as seen from the ramp, and their foot over it and
+/// height (m): under the next turn, clear of the pictures below ([`super::guggenheim_pictures`]).
 const RIBBON: Colour = [92, 110, 118];
+const RIBBON_M: [f32; 2] = [2.95, 0.5];
 
 /// The outer wall's outer radius at height `y`.
 pub(super) fn outer(y: f32) -> f32 {
@@ -170,18 +172,22 @@ fn wall(m: &mut Model, c: Vec2, shade: Colour, n: usize) {
     for t in 0..TURNS as usize {
         for k in 0..n {
             let (a, bb) = (k as f32 * step, (k + 1) as f32 * step);
-            let y = |ang: f32| ramp_top(turn_at(ang, t as f32)) + 1.4;
+            let y = |ang: f32| ramp_top(turn_at(ang, t as f32)) + RIBBON_M[0];
             let p = |ang: f32, dy: f32| {
                 let yy = y(ang) + dy;
                 let r = outer(yy) - WALL_M - 0.03;
                 Vec3::new(c.x + r * ang.cos(), yy, c.y + r * ang.sin())
             };
             let (ya, yb) = (y(a), y(bb));
-            if ya.max(yb) + 1.6 > WALL[4].1 || (ya - yb).abs() > 1.0 {
+            if ya.max(yb) + RIBBON_M[1] > WALL[4].1 || (ya - yb).abs() > 1.0 {
                 continue;
             }
             let inward = -Vec3::new(((a + bb) * 0.5).cos(), 0.0, ((a + bb) * 0.5).sin());
-            face(b, &[p(a, 0.0), p(bb, 0.0), p(bb, 1.2), p(a, 1.2)], inward);
+            face(
+                b,
+                &[p(a, 0.0), p(bb, 0.0), p(bb, RIBBON_M[1]), p(a, RIBBON_M[1])],
+                inward,
+            );
         }
     }
 }
@@ -192,7 +198,7 @@ fn turn_at(ang: f32, t: f32) -> f32 {
 }
 
 /// The ramp's walking surface after `turn` turns.
-fn ramp_top(turn: f32) -> f32 {
+pub(super) fn ramp_top(turn: f32) -> f32 {
     FLOOR_Y + RISE_M * turn
 }
 
@@ -252,7 +258,12 @@ fn ramp(m: &mut Model, c: Vec2, n: usize) {
             shell: None,
             yaw: -ang,
             centre: at((ri + ro) * 0.5, y - SLAB_M * 0.5),
-            half: Vec3::new((ro - ri) * 0.5, (SLAB_M + slope) * 0.5, arc * 0.6),
+            // Wide enough to meet the next at the wall, where they fan out.
+            half: Vec3::new(
+                (ro - ri) * 0.5,
+                (SLAB_M + slope) * 0.5,
+                ro * TAU / per_turn as f32 * 0.5 + 0.1,
+            ),
         });
         m.colliders.push(Collider {
             shell: None,
@@ -410,14 +421,18 @@ mod tests {
                     blocked(&m, a, b)
                 );
             }
-            // Along the ramp, above its walking surface: half a turn on the third turn.
-            for k in 0..12 {
-                let t = 2.0 + k as f32 / 24.0;
+            // Up the whole ramp, above its walking surface, out to the pictures: nothing of the
+            // lobby or the annex, which wrap the rotunda, pokes in.
+            for k in 1..(TURNS * 48.0) as usize {
+                let t = k as f32 / 48.0;
                 let ang = RAMP_START - TAU * t;
                 let y = ramp_top(t);
                 let r = (atrium(y) + outer(y) - WALL_M) * 0.5;
                 let p = at(r * ang.cos(), y + 1.6, r * ang.sin());
                 assert!(!hits(&m.colliders, p, 0.1), "{lod:?} ramp blocked at {p}");
+                let r = outer(y) - WALL_M - 1.0;
+                let p = at(r * ang.cos(), y + 1.6, r * ang.sin());
+                assert!(!hits(&m.colliders, p, 0.1), "{lod:?} picture hidden at {p}");
                 let under = at(r * ang.cos(), y - 0.3, r * ang.sin());
                 assert!(
                     hits(&m.colliders, under, 0.1),

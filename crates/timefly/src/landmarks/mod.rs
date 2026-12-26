@@ -87,7 +87,7 @@ impl Plugin for LandmarksPlugin {
                     sync,
                     animate_eye,
                     animate_moving,
-                    (animate_lights, paintings::unveil),
+                    (animate_lights, (paintings::ask, paintings::unveil).chain()),
                     eyes::sync,
                     wall_scene::sync,
                 )
@@ -224,8 +224,7 @@ type ColourMeshes = Vec<(Look, Handle<Mesh>)>;
 /// A model's meshes before upload, by colour alone (for the colour-keyed water blends).
 type ColourParts = [([u8; 3], Mesh)];
 
-/// The meshes and the six kinds of material the landmarks draw with, and the server of their
-/// paintings' pictures.
+/// The meshes and the six kinds of material the landmarks draw with.
 type ModelAssets<'w> = (
     ResMut<'w, Assets<Mesh>>,
     ResMut<'w, Assets<StandardMaterial>>,
@@ -234,7 +233,6 @@ type ModelAssets<'w> = (
     ResMut<'w, Assets<pond::PondMaterial>>,
     ResMut<'w, Assets<surface::SurfaceMaterial>>,
     ResMut<'w, Assets<lamps::LampMaterial>>,
-    Option<Res<'w, AssetServer>>,
 );
 
 /// The depth bias of a causeway's materials (Mont-Saint-Michel's, Tenochtitlan's): a road a
@@ -590,7 +588,7 @@ fn sync(
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
     fly: FlyEye,
-    (mut meshes, mut materials, mut glass, mut falls, mut pond, mut surface, mut lamplit, pictures): ModelAssets,
+    (mut meshes, mut materials, mut glass, mut falls, mut pond, mut surface, mut lamplit): ModelAssets,
     mut state: Local<Scene>,
     (
         mut obstacles_out,
@@ -650,7 +648,6 @@ fn sync(
                             let hung = paintings::hang(
                                 &m.paintings,
                                 &shown.lamps,
-                                pictures.as_deref(),
                                 &mut meshes,
                                 &mut lamplit,
                             );

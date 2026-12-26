@@ -1,4 +1,5 @@
-//! Paintings on a building's walls and vaults, shown from photographs of the real ones.
+//! Paintings on a building's walls and vaults, shown from photographs of the real ones, and the
+//! Guggenheim's show of parodies ([`super::guggenheim_pictures`]).
 //!
 //! A landmark's colours are generated, with no image files (O16). Frescoes are the exception
 //! (Tony's ruling, 2026-12-22): a [`Painting`] names a [`PICTURES`] entry and carries the surface
@@ -13,7 +14,7 @@ use super::models::Model;
 
 /// Every picture the models hang: the files `landmarks/paintings/<name>.fresco.jpg` of the
 /// shell's assets, each with its source and licence in `data/landmarks/paintings.json`.
-pub const PICTURES: [&str; 16] = [
+pub const PICTURES: [&str; 56] = [
     "sistine-ceiling",
     "sistine-judgment",
     "sistine-moses-1",
@@ -30,6 +31,46 @@ pub const PICTURES: [&str; 16] = [
     "sistine-christ-6",
     "sistine-resurrection",
     "sistine-body-of-moses",
+    "parody-arnolfini",
+    "parody-ermine",
+    "parody-vitruvian",
+    "parody-self-portrait-28",
+    "parody-mona-lisa",
+    "parody-creation",
+    "parody-henry-viii",
+    "parody-vertumnus",
+    "parody-basket",
+    "parody-cavalier",
+    "parody-night-watch",
+    "parody-meninas",
+    "parody-milkmaid",
+    "parody-pearl-earring",
+    "parody-napoleon",
+    "parody-wanderer",
+    "parody-great-wave",
+    "parody-washington",
+    "parody-horse-fair",
+    "parody-gleaners",
+    "parody-whistlers-mother",
+    "parody-sunrise",
+    "parody-boating",
+    "parody-dance-class",
+    "parody-folies-bergere",
+    "parody-madame-x",
+    "parody-grande-jatte",
+    "parody-sunflowers",
+    "parody-bandaged-ear",
+    "parody-starry-night",
+    "parody-card-players",
+    "parody-scream",
+    "parody-chat-noir",
+    "parody-adele",
+    "parody-kiss",
+    "parody-dance",
+    "parody-malevich",
+    "parody-kandinsky",
+    "parody-mondrian",
+    "parody-american-gothic",
 ];
 
 /// How far (m) a painting stands out from its wall, to win the depth test against it.
@@ -105,6 +146,24 @@ impl Painting {
             out,
             uv: Vec2::new(u, v),
         })
+    }
+
+    /// The part of its picture from `top` to `foot` (shares of the picture's height), on the same
+    /// surface.
+    pub(super) fn cropped(mut self, top: f32, foot: f32) -> Self {
+        for c in &mut self.corners {
+            c.uv.y = top + (foot - top) * c.uv.y;
+        }
+        self
+    }
+
+    /// Together with `other`, a second surface that shows the same picture.
+    pub(super) fn with(mut self, other: Self) -> Self {
+        let first = self.corners.len() as u32;
+        self.corners.extend(other.corners);
+        let moved = other.triangles.iter().map(|t| t.map(|k| first + k));
+        self.triangles.extend(moved);
+        self
     }
 
     /// Carried by a move of the model it hangs in.

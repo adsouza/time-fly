@@ -1,11 +1,11 @@
 //! The pictures on a landmark's walls ([`timefly_landmarks::paintings`]): photographs of the
-//! Sistine Chapel's frescoes, the one exception to the landmarks' image-free colours (O16; Tony's
-//! ruling, 2026-12-22).
+//! Sistine Chapel's frescoes and the Guggenheim's parodies, the exceptions to the landmarks'
+//! image-free colours (O16; Tony's rulings, 2026-12-22 and 2026-12-26).
 //!
-//! They are JPEGs under `landmarks/paintings/`, asked for only when a building with paintings
-//! draws its close-up model, so nobody pays for them who doesn't come near. A painting draws in the
-//! lamps' material ([`super::lamps`]) with its picture as the colour. Until its picture has loaded
-//! its mesh stays hidden and the plaster behind it shows.
+//! They are JPEGs under `landmarks/paintings/`, asked for only while the lamps of a building with
+//! paintings burn, and let go once they are out, so nobody pays for them who only passes by. A
+//! painting draws in the lamps' material ([`super::lamps`]) with its picture as the colour. Until
+//! its picture has loaded its mesh stays hidden and the plaster behind it shows.
 
 use std::io;
 
@@ -17,7 +17,7 @@ use bevy::prelude::*;
 use timefly_landmarks::doors::Lamp;
 use timefly_landmarks::paintings::Painting;
 
-use super::lamps::{self, LampMaterial, Lit};
+use super::lamps::{self, LampMaterial, Lights, Lit};
 use crate::asset_retry::LateLoads;
 use crate::scene::TERRAIN_LAYER;
 
@@ -33,32 +33,34 @@ pub fn path(name: &str) -> String {
 #[derive(Component)]
 pub struct Hung(pub Handle<Image>);
 
-/// A landmark's paintings: each one's mesh, picture and material.
-pub(super) type Gallery = Vec<(Handle<Mesh>, Handle<Image>, Handle<LampMaterial>)>;
+/// A painting, and whether its picture is asked for.
+#[derive(Component)]
+pub struct Canvas {
+    picture: &'static str,
+    asked: bool,
+}
 
-/// Uploads `paintings`, of a building lit by `lamps`, and asks `server` for their pictures. Without
-/// one the walls stay bare.
+/// A landmark's paintings: each one's mesh, its picture's name and its material, bare until the
+/// picture is asked for.
+pub(super) type Gallery = Vec<(Handle<Mesh>, &'static str, Handle<LampMaterial>)>;
+
+/// Uploads `paintings`, of a building lit by `lamps`.
 pub(super) fn hang(
     paintings: &[Painting],
     lamps: &[Lamp],
-    server: Option<&AssetServer>,
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<LampMaterial>,
 ) -> Gallery {
-    let Some(server) = server else {
-        return Gallery::new();
-    };
     paintings
         .iter()
         .map(|p| {
-            let picture = server.load::<Image>(path(p.picture));
-            let material = materials.add(material(picture.clone(), lamps));
-            (meshes.add(p.mesh()), picture, material)
+            let bare = materials.add(material(None, lamps));
+            (meshes.add(p.mesh()), p.picture, bare)
         })
         .collect()
 }
 
-/// Draws `gallery` on the landmark `parent`, at `place` in the region's list, each painting hidden
+/// Puts `gallery` on the landmark `parent`, at `place` in the region's list, each painting hidden
 /// until its picture is there.
 pub(super) fn spawn(
     commands: &mut Commands,
@@ -70,12 +72,54 @@ pub(super) fn spawn(
         commands.spawn((
             Mesh3d(mesh.clone()),
             MeshMaterial3d(material.clone()),
-            Hung(picture.clone()),
+            Canvas {
+                picture,
+                asked: false,
+            },
             Visibility::Hidden,
             Lit(place),
             RenderLayers::layer(TERRAIN_LAYER),
             ChildOf(parent),
         ));
+    }
+}
+
+/// Asks for a building's pictures when its lamps come on, and lets them go when they are out.
+/// Without a server the walls stay bare.
+pub(super) fn ask(
+    lights: Res<Lights>,
+    server: Option<Res<AssetServer>>,
+    materials: Option<ResMut<Assets<LampMaterial>>>,
+    mut canvases: Query<(
+        Entity,
+        &mut Canvas,
+        &Lit,
+        &MeshMaterial3d<LampMaterial>,
+        &mut Visibility,
+    )>,
+    mut commands: Commands,
+) {
+    let (Some(server), Some(mut materials)) = (server, materials) else {
+        return;
+    };
+    for (e, mut canvas, lit, material, mut shows) in &mut canvases {
+        let near = lights.0.get(&lit.0).is_some_and(|level| *level > 0.0);
+        if near == canvas.asked {
+            continue;
+        }
+        let Some(mut material) = materials.get_mut(&material.0) else {
+            continue;
+        };
+        canvas.asked = near;
+        if near {
+            let picture = server.load::<Image>(path(canvas.picture));
+            paint(&mut material, Some(picture.clone()));
+            commands.entity(e).insert(Hung(picture));
+        } else {
+            paint(&mut material, None);
+            *shows = Visibility::Hidden;
+            commands.entity(e).remove::<Hung>();
+        }
     }
 }
 
@@ -114,11 +158,15 @@ const TONE: u8 = 215;
 
 /// The material of `picture` in a building lit by `lamps`: the plaster's, coloured by the picture,
 /// which also colours its share of the shade floor.
-pub fn material(picture: Handle<Image>, lamps: &[Lamp]) -> LampMaterial {
+pub fn material(picture: Option<Handle<Image>>, lamps: &[Lamp]) -> LampMaterial {
     let mut m = lamps::material([TONE; 3], lamps, None);
-    m.base.base_color_texture = Some(picture.clone());
-    m.base.emissive_texture = Some(picture);
+    paint(&mut m, picture);
     m
+}
+
+fn paint(material: &mut LampMaterial, picture: Option<Handle<Image>>) {
+    material.base.base_color_texture = picture.clone();
+    material.base.emissive_texture = picture;
 }
 
 /// Loads a picture with a full chain of mips: a ceiling seen from the floor, or from the door, is
