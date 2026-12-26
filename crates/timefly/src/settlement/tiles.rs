@@ -53,7 +53,9 @@ pub use timefly_settlement::tiles::*;
 
 pub(super) fn publish_drawn(
     mut tiles: ResMut<SettlementTiles>,
+    cap_state: Res<super::pools::CapState>,
     mut drawn: ResMut<crate::scene::DrawnSettlements>,
+    mut construction: ResMut<crate::scene::BuildingConstruction>,
 ) {
     let tiles = tiles.bypass_change_detection();
     if std::mem::take(&mut tiles.draw_dirty) {
@@ -63,6 +65,10 @@ pub(super) fn publish_drawn(
                 .shown()
                 .filter_map(|(&key, tile)| tile.drawing().then_some(key)),
         );
+    }
+    let active = tiles.constructing_buildings(cap_state.pending);
+    if construction.active != active {
+        construction.active = active;
     }
 }
 
@@ -185,6 +191,31 @@ pub struct SettlementTiles {
 }
 
 impl SettlementTiles {
+    /// Whether settlement tiles or throttled building spawns are actively constructing buildings
+    /// in the current region (empty regions with no buildings return `false`).
+    pub(super) fn constructing_buildings(&self, spawns_pending: bool) -> bool {
+        if self.grid.is_none() {
+            return false;
+        }
+        if spawns_pending {
+            return true;
+        }
+        if self
+            .ready
+            .iter()
+            .any(|(_, _, layout)| !layout.buildings.is_empty())
+        {
+            return true;
+        }
+        let inflight =
+            !self.placing.is_empty() || !self.remote.asked.is_empty() || !self.stepped.is_empty();
+        !self.settled
+            && inflight
+            && self
+                .shown
+                .values()
+                .any(|tile| !tile.layout.buildings.is_empty())
+    }
     /// Follows the region: drops the tiles when the snapshot changes or a new grid arrives
     /// (reading the new grid's land-use steps and the Great Wall's course into a fresh source),
     /// and waits (false) while the changed snapshot's grid is not yet the view's.

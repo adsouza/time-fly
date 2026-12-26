@@ -770,7 +770,7 @@ pub(super) struct CapState {
     /// The shown tiles' revision ([`SettlementTiles::shown_revision`]) last ranked.
     revision: u64,
     /// More building entities wait to be spawned ([`SLOTS_SPAWNED_PER_FRAME`]).
-    pending: bool,
+    pub(super) pending: bool,
     /// Scratch lists kept between frames: the buildings' ranks in each tier's reach and the
     /// spawns wanted.
     ranks: Ranks,
