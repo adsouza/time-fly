@@ -1,4 +1,5 @@
 use super::*;
+use crate::asset_retry::{PATIENT_DELAYS_S, reader_failure};
 use std::fs;
 
 fn pin(bytes: &[u8]) -> FileEntry {
@@ -15,6 +16,50 @@ fn read(reader: &TileReader, name: &str) -> Result<Vec<u8>, AssetReaderError> {
         file.read_to_end(&mut bytes).await?;
         Ok(bytes)
     })
+}
+
+/// What `load` gives, asked again after each of `delays_s` while its failure may pass, by the
+/// game's own rule ([`crate::asset_retry`]).
+fn retried<T>(
+    delays_s: &[f64],
+    mut load: impl FnMut() -> Result<T, AssetReaderError>,
+) -> Result<T, AssetReaderError> {
+    for &delay in delays_s {
+        match load() {
+            Err(error) if reader_failure(&error).retryable => {
+                eprintln!("{error}: asking again in {delay} s");
+                std::thread::sleep(Duration::from_secs_f64(delay));
+            }
+            done => return done,
+        }
+    }
+    load()
+}
+
+/// [`read`] over the real network, whose server sometimes answers 503 (GitHub did, 2026-12-26).
+fn read_patiently(reader: &TileReader, name: &str) -> Vec<u8> {
+    retried(&PATIENT_DELAYS_S, || read(reader, name)).unwrap_or_else(|e| panic!("{name}: {e}"))
+}
+
+#[test]
+fn a_real_download_is_asked_for_again_only_when_its_failure_may_pass() {
+    let answers = |codes: &[u16]| {
+        let mut asked = 0;
+        let result = retried(&[0.; 2], || {
+            asked += 1;
+            match codes[asked - 1] {
+                200 => Ok(()),
+                404 => Err(AssetReaderError::NotFound("a".into())),
+                code => Err(AssetReaderError::HttpError(code)),
+            }
+        });
+        (asked, result.is_ok())
+    };
+    assert_eq!(answers(&[200]), (1, true));
+    assert_eq!(answers(&[503, 429, 200]), (3, true));
+    assert_eq!(answers(&[503, 503, 503, 200]), (3, false));
+    assert_eq!(answers(&[404, 200]), (1, false));
+    assert_eq!(answers(&[403, 200]), (1, false));
 }
 
 #[test]
@@ -167,7 +212,7 @@ fn buildings_then_offline() {
                 .or_else(|| MODERN_PACKS.get(key))
                 .or_else(|| OSM_PACKS.get(key))
                 .unwrap();
-            assert_eq!(&pin(&read(&reader, name).unwrap()), expected);
+            assert_eq!(&pin(&read_patiently(&reader, name)), expected);
         }
     }
 }
@@ -217,12 +262,12 @@ fn pages_then_offline() {
             Some(tmp.path().join("cache")),
             online,
         );
-        let manifest = TileManifest::parse(&read(&reader, TILE_MANIFEST_PATH).unwrap()).unwrap();
+        let manifest = TileManifest::parse(&read_patiently(&reader, TILE_MANIFEST_PATH)).unwrap();
         for name in [OVERVIEW_PATH, &tile_path(0, 0)] {
-            let bytes = read(&reader, &manifest.payload_path(name)).unwrap();
+            let bytes = read_patiently(&reader, &manifest.payload_path(name));
             timefly_core::formats::read_tfgrid(&bytes).unwrap();
         }
-        let rail = read(&reader, "railways/525.rail").unwrap();
+        let rail = read_patiently(&reader, "railways/525.rail");
         assert_eq!(pin(&rail), reader.pins[Path::new("railways/525.rail")]);
     }
 }
