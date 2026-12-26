@@ -1,5 +1,5 @@
-// The black digging spade that marks a mine the fly may enter: on the globe and high over a
-// region (settlement_markers.wesl), and before the way in (landmark_eyes.wesl).
+// The black digging spade that marks a mine: on the globe and high over a region
+// (settlement_markers.wesl), and before the way in or over the works (landmark_eyes.wesl).
 
 // The distance to a box round the origin, `reach` across each way.
 fn box(p: vec2<f32>, reach: vec2<f32>) -> f32 {

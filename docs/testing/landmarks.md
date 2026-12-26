@@ -185,6 +185,8 @@ For the P3 dam valleys, approach from below the wall and cross the crest. The re
 
 From the globe, find the black spades: Hallstatt's from 850 to 420 BCE and again from 1776, Wieliczka's from 1655, Khewra's, Turda's and the Old Timers Mine's from 1929, and Zipaquirá's and St Elijah's at the Present. Descend on one. The spade stands over the mine, with no star or purple eye beside it. From about 2.5 km it comes down before the entrance and an arrow bounces over it, pointing down. Both fade from 105 m and are gone at 80 m, just before the doors open. From inside, no spade hangs over the way out.
 
+The mines with no way in have a spade and no arrow: Falun's pit from 1288, Bingham Canyon, Zollverein, Kimberley, Mir, Garzweiler, and the slag heaps of Loos-en-Gohelle. It hangs over the middle of the works from every height, and is gone when the fly reaches the rim. In Kimberley, Essen and Mirny it stands beside the city's own marker.
+
 ### Medieval monasteries
 
 The Cistercian abbeys of [Boranbay & Guerriero's table](../../data/landmarks/monasteries/README.md) stand in the countryside from their founding, without a name or a star. The Franciscans' friaries stand in the towns.

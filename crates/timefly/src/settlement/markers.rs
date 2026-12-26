@@ -172,7 +172,7 @@ enum Glyph {
     /// The batch's second look: a high-fidelity historic city's red dot radiates yellow
     /// spikes, and rock art takes a blue square in place of the landmark star.
     Accent,
-    /// The black spade of a mine the fly may enter (`spade.wesl`).
+    /// The black spade of a mine (`spade.wesl`).
     Spade,
     /// The tiny ship of a famous wreck on the bed (`ship.wesl`; owner's request, 2026-12-24).
     Ship,

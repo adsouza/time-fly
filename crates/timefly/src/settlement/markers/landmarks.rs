@@ -33,8 +33,8 @@ struct Site {
     anchor: [f64; 2],
     size_m: f64,
     height_m: f64,
-    /// A star for most. Rock art of any age has a small blue square, and a mine the fly may enter
-    /// a black spade (owner's request, 2026-12-22). A famous wreck has a tiny ship.
+    /// A star for most. Rock art of any age has a small blue square, and a mine a black
+    /// spade (owner's requests, 2026-12-22 and 2026-12-26). A famous wreck has a tiny ship.
     glyph: Glyph,
 }
 
@@ -65,9 +65,14 @@ fn sites(age: YearsBp, wall: Option<&lines::Sections>) -> Vec<Site> {
     let mut sites: Vec<_> = table::shipped()
         .entries
         .iter()
-        .filter(|e| e.outside_city && !e.inhabited_cliff_dwelling_at(age))
+        .filter(|e| !e.inhabited_cliff_dwelling_at(age))
         .filter_map(|e| {
             let stage = standing_at(e, age)?;
+            let mine = timefly_landmarks::is_mine(&e.id) || timefly_landmarks::is_open_mine(stage);
+            // A mine in a city has its spade as well: the city's own marker doesn't tell of it.
+            if !(e.outside_city || mine) {
+                return None;
+            }
             let [length, width] = e.footprint.rect;
             Some(Site {
                 rank: e.rank,
@@ -76,7 +81,7 @@ fn sites(age: YearsBp, wall: Option<&lines::Sections>) -> Vec<Site> {
                 height_m: stage.top_m.unwrap_or(0.),
                 glyph: if e.category == ROCK_ART {
                     Glyph::Accent
-                } else if timefly_landmarks::is_mine(&e.id) {
+                } else if mine {
                     Glyph::Spade
                 } else {
                     Glyph::Plain
@@ -312,25 +317,27 @@ mod tests {
     }
 
     #[test]
-    fn a_spade_marks_each_mine_on_the_globe_from_the_day_the_fly_may_enter_it() {
+    fn a_spade_marks_each_mine_on_the_globe_from_the_day_it_is_dug() {
         let spades = |year| {
             let all = sites(YearsBp::of_year(year), None);
             let mines = all.iter().filter(|s| s.glyph == Glyph::Spade);
             mines.map(|s| s.rank).collect::<Vec<_>>()
         };
-        assert_eq!(spades(1600), [1530, 1678, 2073]);
+        assert_eq!(spades(1600), [1530, 1678, 2071, 2073]);
         assert_eq!(spades(-589), [1191]);
-        assert_eq!(spades(1655), [1187, 1530, 1678, 2073]);
+        assert_eq!(spades(1655), [1187, 1530, 1678, 2071, 2073]);
         assert_eq!(
             spades(1991),
             [
-                1187, 1189, 1190, 1191, 1192, 1518, 1530, 1678, 2070, 2073, 2075
+                82, 85, 87, 1187, 1189, 1190, 1191, 1192, 1518, 1530, 1678, 1686, 2070, 2071, 2072,
+                2073, 2074, 2075
             ]
         );
         assert_eq!(
             spades(2026),
             [
-                1183, 1187, 1189, 1190, 1191, 1192, 1193, 1518, 1530, 1678, 2070, 2073, 2075
+                82, 85, 87, 1183, 1187, 1189, 1190, 1191, 1192, 1193, 1518, 1530, 1678, 1686, 2070,
+                2071, 2072, 2073, 2074, 2075
             ]
         );
         // Over the region the mine's own spade stands, and no star beside it.

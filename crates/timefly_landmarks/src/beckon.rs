@@ -1,7 +1,8 @@
 //! Where a purple eye hovers to beckon the fly into a building it may enter: over the roof from
 //! afar, then before the nearest entrance, with an arrow bouncing beneath it. A mine has a black
 //! spade instead, and its arrow bounces over it, pointing down. All are gone just before the
-//! doors ([`super::doors`]) swing open.
+//! doors ([`super::doors`]) swing open. A mine with no way in has its spade too, over the middle of
+//! its works and with no arrow, until the fly is there.
 
 use crate::prelude::*;
 
@@ -129,6 +130,14 @@ pub struct Beckoner {
     over: Vec3,
     lamps: Vec<Lamp>,
     sign: Sign,
+    /// How far the works reach from the middle (m), for a mine with no way in.
+    reach_m: f32,
+}
+
+/// Where the eye hovers from afar: over the roof.
+fn over(full: &Model) -> Vec3 {
+    let tops = full.colliders.iter().map(|c| c.centre.y + c.half.y);
+    Vec3::Y * (tops.fold(0.0, f32::max) + OVER_M)
 }
 
 impl Beckoner {
@@ -142,11 +151,9 @@ impl Beckoner {
             .iter()
             .map(|w| (w.middle(), w.hover(&full.colliders)))
             .collect();
-        let tops = full.colliders.iter().map(|c| c.centre.y + c.half.y);
-        let top = tops.fold(0.0, f32::max);
         Some(Self {
             ways,
-            over: Vec3::Y * (top + OVER_M),
+            over: over(full),
             lamps: full.lamps.clone(),
             // Only a mine has rooms where daylight dies away.
             sign: if full.dusk.is_some() {
@@ -154,7 +161,18 @@ impl Beckoner {
             } else {
                 Sign::Eye
             },
+            reach_m: 0.0,
         })
+    }
+
+    /// The spade over a mine with no way in, whose works reach `reach_m` from the middle.
+    pub fn over_works(full: &Model, reach_m: f32) -> Self {
+        Self {
+            over: over(full),
+            sign: Sign::Spade,
+            reach_m,
+            ..Self::default()
+        }
     }
 
     /// The eye for a fly at `fly` (model space), with the building's doors as far `open` as its
@@ -162,7 +180,16 @@ impl Beckoner {
     pub fn eye(&self, fly: Vec3, open: f32) -> Eye {
         let away = |way: &(Vec3, Vec3)| way.0.distance(fly);
         let nearest = self.ways.iter().min_by(|a, b| away(a).total_cmp(&away(b)));
-        let &(way, hover) = nearest.expect("a beckoner has a way in");
+        let Some(&(way, hover)) = nearest else {
+            // None where the fly is down among the works, or low over them.
+            let off = Vec2::new(fly.xz().length() - self.reach_m, fly.y - self.over.y);
+            return Eye {
+                at: self.over,
+                shows: 1.0 - ease(FADES_M, off.max(Vec2::ZERO).length()),
+                arrow: 0.0,
+                sign: self.sign,
+            };
+        };
         let away_m = way.distance(fly);
         let down = ease(COMES_DOWN_M, away_m);
         let shut = if open > 0.0 { 0.0 } else { 1.0 };
@@ -250,6 +277,21 @@ mod tests {
         );
         for &(id, _) in ENTERABLE {
             assert_eq!(crate::is_mine(id), mines.contains(&id), "{id}");
+        }
+    }
+
+    #[test]
+    fn a_spade_with_no_arrow_hangs_over_a_mine_with_no_way_in() {
+        let b = Beckoner::over_works(&Model::default(), 200.0);
+        let eye = |x: f32, y: f32| b.eye(Vec3::new(x, y, 0.0), 0.0);
+        for (x, y) in [(5_000.0, 300.0), (310.0, 10.0), (0.0, 400.0)] {
+            let far = eye(x, y);
+            assert_eq!((far.at, far.shows), (Vec3::Y * OVER_M, 1.0), "{x}, {y}");
+            assert_eq!((far.arrow, far.sign), (0.0, Sign::Spade));
+        }
+        // Gone for a fly at the rim, low over the works or down in the pit.
+        for (x, y) in [(270.0, 10.0), (0.0, 80.0), (0.0, -150.0)] {
+            assert_eq!(eye(x, y).shows, 0.0, "{x}, {y}");
         }
     }
 
