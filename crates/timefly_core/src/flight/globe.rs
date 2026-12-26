@@ -306,9 +306,11 @@ mod tests {
         assert_eq!(globe_speed_km_s(2000.0, 4.0), cap);
         let near = |a: f64, b: f64| (a - b).abs() < 1e-3;
         assert!(near(globe_max_cruise_multiple(2000.0), 2.7394));
+        let top_cap =
+            GLOBE_MAX_TURN_DEG_PER_S.to_radians() * (EARTH_RADIUS_KM + GLOBE_MAX_ALTITUDE_KM);
         assert!(near(
             globe_max_cruise_multiple(GLOBE_MAX_ALTITUDE_KM),
-            1.2066
+            top_cap / (SPEED_PER_ALTITUDE * GLOBE_MAX_ALTITUDE_KM),
         ));
         // Past the multiple the cap allows, a higher one flies no faster.
         let m = globe_max_cruise_multiple(2000.0);

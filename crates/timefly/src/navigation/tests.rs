@@ -3164,7 +3164,7 @@ fn the_dive_swaps_worlds_under_the_cloud() {
     assert_eq!(at.fly.pitch, FlyState::default().pitch);
     let want = crate::fly_camera::region_chase_pose(&at.fly, |_, _| 500.0);
     let want = Transform::from_translation(at.origin.to_render(want.eye))
-        .looking_at(at.origin.to_render(want.target), Vec3::Y);
+        .looking_at(at.origin.to_render(want.target), want.up.as_vec3());
     assert_transform_near(&at.eye, &want, "the region camera on the swap frame");
     // Then the cloud thins as the fly emerges.
     let flying = first(&frames, swap, |p| *p == NavPhase::Flying);
@@ -3231,7 +3231,7 @@ fn the_climb_swaps_worlds_under_the_cloud() {
     assert_eq!(at.look_offset_deg, 0.0);
     let want = timefly_core::flight::chase::globe_chase_pose(&f, 0.0);
     let want = Transform::from_translation(want.eye.as_vec3())
-        .looking_at(want.target.as_vec3(), f.up().as_vec3());
+        .looking_at(want.target.as_vec3(), want.up.as_vec3());
     assert_transform_near(&at.eye, &want, "the globe camera on the swap frame");
     let down = -at
         .eye
@@ -3239,6 +3239,7 @@ fn the_climb_swaps_worlds_under_the_cloud() {
         .as_vec3()
         .as_dvec3()
         .dot(f.up())
+        .clamp(-1.0, 1.0)
         .asin()
         .to_degrees();
     let look = timefly_core::flight::chase::globe_look_pitch_deg(DIVE_ALTITUDE_KM);

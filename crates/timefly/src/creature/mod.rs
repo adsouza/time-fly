@@ -928,10 +928,10 @@ mod tests {
         if let Err(e) = wings_never_edge_on_from(chase.eye.normalize().as_vec3(), MAX_PITCH_DEG) {
             panic!("region: {e}");
         }
-        // A tilt of the view moves the eye too. In level flight the wings show from all of it, the
-        // lowest eye included; only a full-speed descent seen with the view tilted up is thinner.
+        // A tilt of the view moves the eye too. In level flight the wings show from all of it,
+        // from directly behind (0°) up through directly overhead (90°).
         let mut elevation = CHASE_LOWEST_ELEVATION_DEG as f32;
-        while elevation <= 50.0 {
+        while elevation <= 90.0 {
             let (sin, cos) = elevation.to_radians().sin_cos();
             if let Err(e) = wings_never_edge_on_from(Vec3::new(0.0, sin, cos), 0.0) {
                 panic!("region, eye {elevation}° up: {e}");
@@ -943,48 +943,25 @@ mod tests {
     #[test]
     fn the_wings_never_lie_edge_on_to_the_globe_chase_view() {
         use timefly_core::flight::altitudes::GLOBE_MAX_ALTITUDE_KM;
-        use timefly_core::flight::chase::{globe_chase_pose, globe_look_offset_range};
+        use timefly_core::flight::chase::globe_chase_pose;
         use timefly_core::flight::globe::{GLOBE_MIN_ALTITUDE_KM, GlobeFlight};
-        // On the globe the drag raises and lowers the eye itself (in a
-        // region too, from CHASE_ELEVATION_DEG): every altitude from the floor to the top, every drag offset
-        // across its range there and past it (the pose clamps). The eye's direction from the
-        // fly depends only on its elevation, so each whole degree of it is checked once.
-        let mut checked = std::collections::BTreeMap::new();
+        // On the globe the camera is always directly overhead (90° above the fly).
         let (lo, hi) = (GLOBE_MIN_ALTITUDE_KM.ln(), GLOBE_MAX_ALTITUDE_KM.ln());
-        for i in 0..=24 {
-            let alt = (lo + (hi - lo) * f64::from(i) / 24.0).exp();
+        for i in 0..=8 {
+            let alt = (lo + (hi - lo) * f64::from(i) / 8.0).exp();
             let f = GlobeFlight {
                 altitude_km: alt,
                 ..GlobeFlight::start(20.0, 30.0)
             };
             let (fwd, up) = (f.heading, f.up());
             let right = fwd.cross(up);
-            let (low, high) = globe_look_offset_range(alt);
-            for k in -2..=42 {
-                let offset = low + (high - low) * f64::from(k) / 40.0;
-                let back = globe_chase_pose(&f, offset).eye - f.position_km();
-                // In the fly's heading frame.
-                let behind = bevy::math::DVec3::new(back.dot(right), back.dot(up), -back.dot(fwd))
-                    .normalize()
-                    .as_vec3();
-                let elevation = behind.y.asin().to_degrees();
-                checked
-                    .entry(elevation.round() as i32)
-                    .or_insert((alt, offset, behind));
-            }
-        }
-        // The whole range, the dragged-low eye included.
-        let lowest = *checked.keys().next().unwrap();
-        let highest = *checked.keys().next_back().unwrap();
-        assert!(
-            (lowest as f64 - timefly_core::flight::chase::GLOBE_CHASE_MIN_ELEVATION_DEG).abs()
-                <= 0.5,
-            "{lowest}"
-        );
-        assert!(highest >= 45, "{highest}");
-        for (elevation, (alt, offset, behind)) in checked {
+            let back = globe_chase_pose(&f, 0.0).eye - f.position_km();
+            let behind = bevy::math::DVec3::new(back.dot(right), back.dot(up), -back.dot(fwd))
+                .normalize()
+                .as_vec3();
+            assert!(behind.y > 0.999, "{alt:.0} km: {behind:?}");
             if let Err(e) = wings_never_edge_on_from(behind, MAX_PITCH_DEG) {
-                panic!("globe, eye {elevation}° up ({alt:.0} km, drag {offset:.1}°): {e}");
+                panic!("globe overhead ({alt:.0} km): {e}");
             }
         }
     }

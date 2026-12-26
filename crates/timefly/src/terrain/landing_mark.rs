@@ -345,52 +345,30 @@ mod tests {
     }
 
     #[test]
-    fn hovering_the_eye_drops_and_pulls_back_until_the_ring_and_the_fly_both_show() {
-        use crate::fly_camera::{MAX_PITCH_DEG, START_PITCH_DEG, chase_look_pitch_deg};
-        use timefly_core::flight::landing::{LANDING_FLY_HIGH_DEG, LANDING_VIEW_LOW_DEG};
-        let half_view = f64::from(crate::terrain::view::REGION_FOV_DEG) / 2.0;
-        // At the start pitch and looking up to the horizon and past it; high up, and low down
-        // while the ring fades below the treetops: both stay in view, the fly near its centre,
-        // and the view looks where its pitch says (the eye moves, never the look). Only at the
-        // start pitch does the ring clear the HUD too: tilted higher, an eye kept above the fly
-        // can't bring it up that far.
-        for pitch in [-START_PITCH_DEG, -10.0, MAX_PITCH_DEG] {
-            for agl in [8_000.0, 25.0, 15.0, 11.0] {
-                let mut a = app(agl, (0.0, 0.0), (0.0, 0.0));
-                a.world_mut().resource_mut::<FlyState>().pitch = pitch.to_radians();
-                let (ring, fly, look) = seen_after(&mut a, 180);
-                let what = format!("pitch {pitch}, {agl} m");
-                let lowest = if pitch == -START_PITCH_DEG {
-                    LANDING_VIEW_LOW_DEG + 1.0
-                } else {
-                    half_view - 1.0
-                };
-                assert!(ring <= lowest, "{what}: ring {ring}° below");
-                assert!(
-                    fly.abs() <= LANDING_FLY_HIGH_DEG + 0.1,
-                    "{what}: fly {fly}° off the centre"
-                );
-                let want = chase_look_pitch_deg(pitch.to_radians());
-                assert!(
-                    (look - want).abs() < 0.1,
-                    "{what}: looks {look}° vs {want}°"
-                );
-            }
+    fn descending_aligns_the_camera_along_the_path_so_the_ring_and_fly_stay_centred() {
+        for (cruise, climb) in [(0.0, -1.0), (2.0, -2.0), (2.0, -0.5)] {
+            let mut a = app(4_000.0, (0.0, 30_000.0), (cruise, climb));
+            let (ring, fly, look) = seen_after(&mut a, 180);
+            let want_look = (-f64::from(climb)).atan2(f64::from(cruise)).to_degrees();
+            let what = format!("cruise {cruise}, climb {climb}");
+            assert!(
+                (look - want_look).abs() < 0.5,
+                "{what}: looks {look}° vs {want_look}°"
+            );
+            assert!(fly.abs() < 0.5, "{what}: fly {fly}° off centre");
+            assert!(ring.abs() < 0.5, "{what}: ring {ring}° off centre");
         }
     }
 
     #[test]
     fn cruising_fast_the_ring_is_already_in_view_and_the_eye_stays_put() {
-        use timefly_core::flight::chase::CHASE_FLY_BELOW_CENTRE_DEG;
-        let (ring, fly, _) = seen_after(&mut app(3_000.0, (0.0, 60_000.0), (4.0, 0.0)), 60);
-        // The fly where the chase's own rig holds it, and the ring above the low line.
+        let (ring, fly, look) = seen_after(&mut app(3_000.0, (0.0, 60_000.0), (4.0, 0.0)), 180);
+        // Cruising level aims straight ahead (0°), fly dead-centre, landing ring ahead in view.
+        assert!(look.abs() < 0.5, "look {look}°");
+        assert!(fly.abs() < 0.5, "fly {fly}° off centre");
         assert!(
-            (fly - CHASE_FLY_BELOW_CENTRE_DEG).abs() < 0.5,
-            "fly {fly}° below the centre"
-        );
-        assert!(
-            ring < 0.0,
-            "ring {ring}° below the centre: above it, far ahead"
+            ring > 0.0 && ring < f64::from(crate::terrain::view::REGION_FOV_DEG) / 2.0,
+            "ring {ring}° below the centre"
         );
     }
 

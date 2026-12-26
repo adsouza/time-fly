@@ -866,7 +866,7 @@ mod tests {
             };
             let pose = globe_chase_pose(&f, 0.0);
             let t = Transform::from_translation(pose.eye.as_vec3())
-                .looking_at(pose.target.as_vec3(), f.up().as_vec3());
+                .looking_at(pose.target.as_vec3(), pose.up.as_vec3());
             let p = PerspectiveProjection {
                 aspect_ratio: aspect,
                 ..default()

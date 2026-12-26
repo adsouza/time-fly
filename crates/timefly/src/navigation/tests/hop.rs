@@ -999,7 +999,7 @@ fn the_hop_swaps_worlds_under_the_cloud() {
     // The chase camera at its wanted pose: no glide from the old region's.
     let want = crate::fly_camera::region_chase_pose(&at.fly, |_, _| f64::from(HOP_GROUND_M));
     let want = Transform::from_translation(at.origin.to_render(want.eye))
-        .looking_at(at.origin.to_render(want.target), Vec3::Y);
+        .looking_at(at.origin.to_render(want.target), want.up.as_vec3());
     assert_transform_near(&at.eye, &want, "the region camera on the swap frame");
     // The old grid is gone; the new one is the region's and the scene's.
     assert!(old.upgrade().is_none(), "the old grid is still held");

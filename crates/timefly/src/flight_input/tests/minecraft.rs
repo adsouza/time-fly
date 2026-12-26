@@ -396,11 +396,7 @@ fn alt_with_arrows_turns_and_tilts_on_the_globe() {
             "{alt:?} + {arrow:?}"
         );
         let offset = app.world().resource::<GlobeLook>().offset_deg;
-        assert_eq!(
-            offset.signum(),
-            f64::from(sign),
-            "{alt:?} + {arrow:?}: {offset}°"
-        );
+        assert_eq!(offset, 0.0, "{alt:?} + {arrow:?}: locked overhead");
         assert!(flight(&app).dir.distance(start.dir) < 1e-6, "did not move");
     }
 

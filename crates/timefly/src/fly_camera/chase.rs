@@ -6,15 +6,10 @@ use crate::application::dive::Waters;
 use crate::application::view::{Canals, IceFloes, REGION_NEAR_M};
 use timefly_core::flight::chase::{CHASE_SINK_OVER_DEG, region_chase_elevation_deg};
 use timefly_core::flight::dive::SWIM_MPS;
-use timefly_core::flight::landing::{LANDING_MIN_ELEVATION_DEG, LandingRig, landing_rig};
 use timefly_core::flight::obstacles::sweep_share;
 
 /// The chase camera's smoothing time constant (s).
 pub const CHASE_SMOOTHING_S: f64 = 0.2;
-/// The time constant (s) of the chase eye's moves to make room for the landing spot
-/// ([`timefly_core::flight::landing::landing_rig`]): it eases in and out rather than jumping
-/// with each throttle step.
-pub const LANDING_RIG_EASE_S: f64 = 0.4;
 
 /// Looking up under a roof, the eye comes in to this far (m) from the fly over the first
 /// [`CHASE_SINK_OVER_DEG`] past the outdoor limit: swinging down from its usual distance, over
@@ -165,51 +160,40 @@ pub fn critically_damped(
 /// The chase pose the camera wants for `fly`: [`chase_pose_at`] behind and above it at
 /// [`chase_distance_m`] (close behind low down, M3's distance from 118 m up), looking
 /// [`chase_look_pitch_deg`] down from [`region_chase_elevation_deg`] above it, so a tilt of the
-/// view swings the eye round the fly and leaves it near the view's centre, then lifted to
-/// [`CHASE_CLEARANCE_M`] over `ground_m(x, z)` (the drawn surface, [`flight_surface_m`]: the
-/// higher of the drawn ground and the water).
+/// view swings the eye round the fly (from straight ahead at 0° to directly overhead at 90°),
+/// then lifted to [`CHASE_CLEARANCE_M`] over `ground_m(x, z)` (the drawn surface,
+/// [`flight_surface_m`]: the higher of the drawn ground and the water).
 pub fn region_chase_pose(fly: &FlyState, ground_m: impl Fn(f64, f64) -> f64) -> ChasePose {
-    region_chase_pose_rigged(fly, ground_m, None, &[])
+    region_chase_pose_among(fly, ground_m, &[])
 }
 
-/// [`region_chase_pose`] with the eye placed by `rig` (its elevation above the fly's horizon
-/// and its pull on the chase distance) to make room for the landing spot; `None` is the chase's
-/// own rig. The look stays the view pitch's; where that puts the eye below the fly, it keeps off
-/// the floor among `obstacles` ([`look_up_rig`]). Where the ground behind the fly rises into an
-/// eye lower than [`CHASE_ELEVATION_DEG`], the eye goes up round the fly as far as that first
-/// ([`clear_elevation_deg`]), which leaves the view's direction alone.
-pub fn region_chase_pose_rigged(
+/// [`region_chase_pose`] keeping the eye clear of `obstacles` when tilted up indoors. Where the
+/// ground behind the fly rises into an eye lower than [`CHASE_ELEVATION_DEG`], the eye goes up
+/// round the fly as far as that first ([`clear_elevation_deg`]), which leaves the view's
+/// direction alone.
+pub fn region_chase_pose_among(
     fly: &FlyState,
     ground_m: impl Fn(f64, f64) -> f64,
-    rig: Option<LandingRig>,
     obstacles: &[Obstacle],
 ) -> ChasePose {
     let p = fly.pos_m;
     let forward = (Quat::from_rotation_y(fly.yaw) * Vec3::NEG_Z).as_dvec3();
     let agl = p.y - ground_m(p.x, p.z);
     let look = chase_look_pitch_deg(fly.pitch);
-    let rig = rig.unwrap_or_else(|| own_rig(look));
-    let far = chase_distance_m(agl) * rig.pull;
+    let wanted_elev = region_chase_elevation_deg(look);
+    let far = chase_distance_m(agl);
     let room = |reach: f64| {
         let down = p - DVec3::Y * reach;
         let share = sweep_share(p, down, CHASE_ARM_RADIUS_M, obstacles);
         (reach * share - CHASE_ARM_RADIUS_M).min(agl - CHASE_CLEARANCE_M)
     };
-    let (distance, elevation) = look_up_rig(look, far, rig.elevation_deg, room);
+    let (distance, elevation) = look_up_rig(look, far, wanted_elev, room);
     let elevation = clear_elevation_deg(elevation, |e| {
         let eye = chase_pose_at(p, forward, DVec3::Y, distance, e, look).eye;
         eye.y >= ground_m(eye.x, eye.z) + CHASE_CLEARANCE_M
     });
     let pose = chase_pose_at(p, forward, DVec3::Y, distance, elevation, look);
     lift_above_ground(pose, |e| ground_m(e.x, e.z), CHASE_CLEARANCE_M)
-}
-
-/// The chase's own rig for a view looking `look_deg` below the horizontal.
-fn own_rig(look_deg: f64) -> LandingRig {
-    LandingRig {
-        elevation_deg: region_chase_elevation_deg(look_deg),
-        pull: 1.0,
-    }
 }
 
 /// The least elevation (degrees) from `wanted` up at which the eye `clears` the ground, or
@@ -254,43 +238,29 @@ pub(super) fn look_up_rig(
     (distance, elevation)
 }
 
-/// The rig the chase wants for the landing spot for `fly` over `ground_m`: the core's
-/// [`landing_rig`] for its own rig and the view's look, while the ring shows at all (a fading
-/// ring stays in view as it fades); the chase's own rig once it has gone.
-fn wanted_landing_rig(
-    fly: &FlyState,
-    landing: Option<&LandingSpot>,
-    ground_m: impl Fn(f64, f64) -> f64,
-) -> LandingRig {
-    let look = chase_look_pitch_deg(fly.pitch);
-    let own = own_rig(look);
-    let Some(spot) = landing.and_then(|l| l.spot) else {
-        return own;
-    };
-    let p = fly.pos_m;
-    let forward = (Quat::from_rotation_y(fly.yaw) * Vec3::NEG_Z).as_dvec3();
-    let agl = p.y - ground_m(p.x, p.z);
-    landing_rig(
-        p,
-        spot,
-        forward,
-        chase_distance_m(agl),
-        own.elevation_deg,
-        look,
-    )
+/// Returns a safe normalized camera up vector orthogonal enough to `view` to avoid
+/// `Transform::looking_at` singularities.
+fn safe_camera_up(view: DVec3, up: DVec3, fallback: DVec3) -> DVec3 {
+    let view_dir = view.try_normalize().unwrap_or(DVec3::NEG_Z);
+    for candidate in [up, fallback, DVec3::Y, DVec3::NEG_Z] {
+        if let Some(u) = candidate.try_normalize()
+            && u.cross(view_dir).length_squared() > 1e-6
+        {
+            return u;
+        }
+    }
+    DVec3::X
 }
 
 /// The chase camera's glide, shared by the region and the globe: the eye's and the target's
-/// **offsets from the fly** glide with [`critically_damped`] smoothing ([`CHASE_SMOOTHING_S`])
-/// and are added to where the fly is now. Translation is followed rigidly (a world-space
-/// follower lags 2τ·v behind steady flight, which at 0.8–3.2 × AGL per second is as long as the
-/// chase distance itself and runs the fly off the top of the frame); only turns, view changes
-/// and height changes glide.
+/// **offsets from the fly** and the camera's **up** vector glide with [`critically_damped`]
+/// smoothing ([`CHASE_SMOOTHING_S`]) and are added to where the fly is now. Translation is
+/// followed rigidly; only turns, view changes and height changes glide.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct ChaseGlide {
-    /// The smoothed eye and target offsets and their velocities; `None` until a world shows
-    /// (and after it goes), so the next one starts in place.
-    smooth: Option<[DVec3; 4]>,
+    /// The smoothed eye offset, target offset and camera up vector, each with its velocity;
+    /// `None` until a world shows (and after it goes), so the next one starts in place.
+    smooth: Option<[DVec3; 6]>,
 }
 
 impl ChaseGlide {
@@ -298,9 +268,9 @@ impl ChaseGlide {
         self.smooth = None;
     }
 
-    /// The eye and target this frame for the fly at `fly` wanting `want`. `carry` turns the held
-    /// offsets first: the rotation of the fly's frame since last frame that is travel, not a
-    /// turn (the globe's up turning beneath a fly crossing it; identity in a flat region). A
+    /// The pose this frame for the fly at `fly` wanting `want`. `carry` turns the held offsets
+    /// and up vector first: the rotation of the fly's frame since last frame that is travel, not
+    /// a turn (the globe's up turning beneath a fly crossing it; identity in a flat region). A
     /// wanted eye more than [`CHASE_SNAP_DISTANCES`] × `chase_distance` from the held one is
     /// taken at once.
     pub(crate) fn follow(
@@ -310,25 +280,51 @@ impl ChaseGlide {
         chase_distance: f64,
         carry: DQuat,
         dt_s: f64,
-    ) -> (DVec3, DVec3) {
+    ) -> ChasePose {
         let (want_eye, want_target) = (want.eye - fly, want.target - fly);
-        let [eye_off, eye_v, target_off, target_v] = match self.smooth {
+        let want_up = want.up.try_normalize().unwrap_or(DVec3::Y);
+        let [eye_off, eye_v, target_off, target_v, up, up_v] = match self.smooth {
             Some(held) => {
-                let [eye, eye_v, target, target_v] = held.map(|v| carry * v);
+                let [eye, eye_v, target, target_v, held_up, held_up_v] = held.map(|v| carry * v);
                 if (eye - want_eye).length() <= CHASE_SNAP_DISTANCES * chase_distance {
                     let (eye, eye_v) =
                         critically_damped(eye, eye_v, want_eye, dt_s, CHASE_SMOOTHING_S);
                     let (target, target_v) =
                         critically_damped(target, target_v, want_target, dt_s, CHASE_SMOOTHING_S);
-                    [eye, eye_v, target, target_v]
+                    let (up, up_v) = if held_up.dot(want_up) < -0.99 {
+                        (want_up, DVec3::ZERO)
+                    } else {
+                        critically_damped(held_up, held_up_v, want_up, dt_s, CHASE_SMOOTHING_S)
+                    };
+                    [eye, eye_v, target, target_v, up, up_v]
                 } else {
-                    [want_eye, DVec3::ZERO, want_target, DVec3::ZERO]
+                    [
+                        want_eye,
+                        DVec3::ZERO,
+                        want_target,
+                        DVec3::ZERO,
+                        want_up,
+                        DVec3::ZERO,
+                    ]
                 }
             }
-            None => [want_eye, DVec3::ZERO, want_target, DVec3::ZERO],
+            None => [
+                want_eye,
+                DVec3::ZERO,
+                want_target,
+                DVec3::ZERO,
+                want_up,
+                DVec3::ZERO,
+            ],
         };
-        self.smooth = Some([eye_off, eye_v, target_off, target_v]);
-        (fly + eye_off, fly + target_off)
+        self.smooth = Some([eye_off, eye_v, target_off, target_v, up, up_v]);
+        let eye = fly + eye_off;
+        let target = fly + target_off;
+        ChasePose {
+            eye,
+            target,
+            up: safe_camera_up(target - eye, up, want_up),
+        }
     }
 }
 
@@ -378,15 +374,6 @@ pub(crate) struct FlyTurn {
     pub(crate) idle: bool,
 }
 
-/// What the landing spot takes off the chase's own rig: eased by itself, so the eye still moves
-/// with a tilt of the view at once.
-#[derive(Copy, Clone, Debug)]
-struct LandingRoom {
-    /// How much lower the eye sits (degrees of elevation).
-    drop_deg: f64,
-    pull: f64,
-}
-
 /// The chase camera's smoothed pose and the fly's visual state between frames.
 #[derive(Resource, Clone, Debug, Default)]
 pub(crate) struct FlyChase {
@@ -395,8 +382,6 @@ pub(crate) struct FlyChase {
     /// The fly's state last frame, for the yaw rate and whether it is idle.
     last: Option<FlyState>,
     flourish: FlyFlourish,
-    /// The eased room made for the landing spot (`None` until it first moves).
-    room: Option<LandingRoom>,
     /// Whether it follows the nymph under the water.
     under: bool,
 }
@@ -427,54 +412,35 @@ impl FlyChase {
         &mut self,
         fly: &FlyState,
         ground: impl Fn(f64, f64) -> f64,
-        landing: Option<&LandingSpot>,
         obstacles: &[Obstacle],
         dt: f64,
     ) -> Followed {
-        let wanted = wanted_landing_rig(fly, landing, &ground);
-        let ease = 1.0 - (-dt / LANDING_RIG_EASE_S).exp();
-        let own_deg = region_chase_elevation_deg(chase_look_pitch_deg(fly.pitch));
-        let wanted = LandingRoom {
-            drop_deg: own_deg - wanted.elevation_deg,
-            pull: wanted.pull,
-        };
-        let room = self.room.map_or(wanted, |held| LandingRoom {
-            drop_deg: held.drop_deg + (wanted.drop_deg - held.drop_deg) * ease,
-            pull: held.pull + (wanted.pull - held.pull) * ease,
-        });
-        self.room = Some(room);
-        let rig = LandingRig {
-            // A drop still easing out never takes the eye under its lowest as the view tilts up.
-            elevation_deg: (own_deg - room.drop_deg).max(own_deg.min(LANDING_MIN_ELEVATION_DEG)),
-            pull: room.pull,
-        };
-        let want = region_chase_pose_rigged(fly, &ground, Some(rig), obstacles);
+        let want = region_chase_pose_among(fly, &ground, obstacles);
 
         // Smooth in the fly's frame (`ChaseGlide`); then the spring arm keeps trunks and boulders
         // from between the camera and the fly (ruling R11-1), and the result is lifted again, so
         // the glide never dips into the ground (cut again if the lift put a trunk in the way).
         let fly_m = fly.pos_m;
         let agl = fly_m.y - ground(fly_m.x, fly_m.z);
-        let (eye, target) =
-            self.glide
-                .follow(fly_m, &want, chase_distance_m(agl), DQuat::IDENTITY, dt);
-        let (eye, target) = self.arm.follow(fly_m, eye, target, obstacles, dt);
+        let glided = self
+            .glide
+            .follow(fly_m, &want, chase_distance_m(agl), DQuat::IDENTITY, dt);
+        let (eye, target) = self
+            .arm
+            .follow(fly_m, glided.eye, glided.target, obstacles, dt);
         let lifted = lift_above_ground(
             ChasePose {
                 eye,
                 target,
-                up: DVec3::Y,
+                up: glided.up,
             },
             |e| ground(e.x, e.z),
             CHASE_CLEARANCE_M,
         );
         let (eye, target) = self.arm.cut(fly_m, lifted.eye, lifted.target, obstacles);
+        let up = safe_camera_up(target - eye, lifted.up, want.up);
         Followed {
-            shown: ChasePose {
-                eye,
-                target,
-                up: DVec3::Y,
-            },
+            shown: ChasePose { eye, target, up },
             eye_agl_m: eye.y - ground(eye.x, eye.z),
             agl,
             // Against the speed the climb keys flew at from last frame's height.
@@ -494,14 +460,16 @@ impl FlyChase {
     ) -> Followed {
         let fly_m = fly.pos_m;
         let want = water_chase_pose(fly, waters);
-        let (eye, target) = self
+        let glided = self
             .glide
             .follow(fly_m, &want, SWIM_CHASE_M, DQuat::IDENTITY, dt);
-        let (eye, target) = self.arm.follow(fly_m, eye, target, obstacles, dt);
+        let (eye, target) = self
+            .arm
+            .follow(fly_m, glided.eye, glided.target, obstacles, dt);
         let pose = ChasePose {
             eye,
             target,
-            up: DVec3::Y,
+            up: glided.up,
         };
         Followed {
             shown: keep_eye_in_water(fly_m, pose, waters),
@@ -540,7 +508,6 @@ pub(crate) fn apply_fly(
     mut pose: ResMut<FlyPose>,
     mut altitude: ResMut<FlyAltitude>,
     (near, underground, dive, floes, canals): Surroundings,
-    landing: Option<Res<LandingSpot>>,
     mut cameras: Query<(&mut Transform, &Camera, Option<&mut Projection>)>,
 ) {
     let region = scene
@@ -550,7 +517,6 @@ pub(crate) fn apply_fly(
         chase.glide.reset();
         chase.arm = ChaseArm::default();
         chase.last = None;
-        chase.room = None;
         if altitude.0.is_some_and(regions) {
             altitude.0 = None;
         }
@@ -580,7 +546,7 @@ pub(crate) fn apply_fly(
         let ground = Underground::floor_from(underground.as_deref(), fly_m, |x, z| {
             flight_surface_m(grid, &scene.settings, x, z)
         });
-        chase.follow_fly(&fly, &ground, landing.as_deref(), obstacles, dt)
+        chase.follow_fly(&fly, &ground, obstacles, dt)
     };
     // The near plane follows the eye's distance to the fly and its height, and keeps out of what is
     // beside the eye.
@@ -603,7 +569,7 @@ pub(crate) fn apply_fly(
         debug!(origin_m = ?origin.origin_m, "render origin recentred");
     }
     let want_camera = Transform::from_translation(origin.to_render(shown.eye))
-        .looking_at(origin.to_render(shown.target), Vec3::Y);
+        .looking_at(origin.to_render(shown.target), shown.up.as_vec3());
     if *camera != want_camera {
         *camera = want_camera;
     }

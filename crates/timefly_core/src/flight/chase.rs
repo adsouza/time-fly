@@ -1,59 +1,26 @@
-//! The chase camera behind the fly, in one world's units (m in regions, km on the globe).
+//! The chase camera for the fly, in one world's units (m in regions, km on the globe).
 
 use super::altitudes::*;
 use super::cloud::smoothstep;
 use super::globe::GlobeFlight;
-use crate::globe::EARTH_RADIUS_KM;
 use bevy_math::DVec3;
 
-/// How far below the view's centre the fly sits (degrees): the chase look is this much
-/// shallower than the eye's elevation above the fly (M3 design §5.3, "a little below centre").
+/// How far below the view's centre the underwater nymph sits (degrees): `orbit_elevation_deg`
+/// keeps this offset when tilting under water.
 pub const CHASE_FLY_BELOW_CENTRE_DEG: f64 = 5.0;
-/// The chase view's look-down pitch at the region's start pitch (degrees):
-/// [`CHASE_FLY_BELOW_CENTRE_DEG`] shallower than [`CHASE_ELEVATION_DEG`].
-pub const CHASE_START_LOOK_DEG: f64 = CHASE_ELEVATION_DEG - CHASE_FLY_BELOW_CENTRE_DEG;
+/// The chase view's look-down pitch at the region's start pitch (degrees): equal to
+/// [`CHASE_ELEVATION_DEG`], so `FlyState::pitch` matches the look pitch directly with zero offset.
+pub const CHASE_START_LOOK_DEG: f64 = CHASE_ELEVATION_DEG;
 /// The lowest a tilt of the view brings the region's eye outdoors (degrees above the fly's
-/// horizon): always a little above the fly, looking slightly down on it (owner, 2026-12-23).
-pub const CHASE_LOWEST_ELEVATION_DEG: f64 = 5.0;
+/// horizon): level with the fly when directly behind pointing straight ahead.
+pub const CHASE_LOWEST_ELEVATION_DEG: f64 = 0.0;
 /// Looking up further than this (degrees above the horizontal), which only a roof allows, the
 /// region's eye sinks below the fly...
 pub const CHASE_SINK_FROM_DEG: f64 = 5.0;
 /// ...and this many degrees of tilt later it is back on the tilt's own circle round the fly.
 pub const CHASE_SINK_OVER_DEG: f64 = 20.0;
-/// The globe chase's look-down pitch at and below [`DIVE_ALTITUDE_KM`] (degrees), tuned so the
-/// ground under the fly fills at least the lower two-thirds of the frame there, landscape or
-/// portrait.
-pub const GLOBE_CHASE_DIVE_LOOK_DEG: f64 = 58.0;
-/// The lowest the globe's chase eye may sit above the fly's horizon (degrees): the region's
-/// [`CHASE_ELEVATION_DEG`]. A drag moves the eye and the look together, so at and below
-/// [`DIVE_ALTITUDE_KM`] a drag up stops with the view looking 15° down, the region's start look.
-/// It stops at 35° at the top. Lower,
-/// a fly descending nose down shows the eye its wings edge-on (M3 Task 14:
-/// below about 15°; 2° of wing at the old floor of 5°, `creature`'s edge-on test).
-pub const GLOBE_CHASE_MIN_ELEVATION_DEG: f64 = CHASE_ELEVATION_DEG;
-/// The globe chase eye's elevation above the fly's horizon at and below [`DIVE_ALTITUDE_KM`]
-/// (degrees): [`CHASE_FLY_BELOW_CENTRE_DEG`] above [`GLOBE_CHASE_DIVE_LOOK_DEG`], so at the dive
-/// the fly sits that far below the view's centre, as in a region.
-pub const GLOBE_CHASE_DIVE_ELEVATION_DEG: f64 =
-    GLOBE_CHASE_DIVE_LOOK_DEG + CHASE_FLY_BELOW_CENTRE_DEG;
-/// The globe chase eye's elevation at [`GLOBE_MAX_ALTITUDE_KM`] (degrees), owner's choice
-/// "A: globe centred" (M3 Task 14): behind the fly, never overhead, and high enough that the
-/// globe is behind the fly. From an eye at elevation `E` behind a fly at radius `r` the fly is
-/// seen over the globe only when `r·cos E < R`; at 70° the fly sits over the
-/// globe's upper part, and the look ([`CHASE_GLOBE_TOP_PITCH_DEG`]) centres the whole globe.
-pub const GLOBE_CHASE_TOP_ELEVATION_DEG: f64 = 70.0;
-/// The highest a drag may raise the globe's chase eye (degrees): still behind the fly.
-pub const GLOBE_CHASE_MAX_ELEVATION_DEG: f64 = 75.0;
-/// The steepest the globe's chase may look (degrees below the fly's horizon): 5° short of
-/// straight down, so the camera's up (the fly's) stays well defined.
-pub const GLOBE_CHASE_MAX_LOOK_DEG: f64 = 85.0;
-/// Half the globe view's vertical field of view in landscape (degrees): Bevy's default 45°,
-/// which `fit_globe_projection` keeps across the shorter axis (portrait sees more).
-pub const GLOBE_VIEW_HALF_FOV_DEG: f64 = 22.5;
-/// The highest the globe chase may show the fly, as a share of the view's height from the
-/// bottom, when a drag up slides the eye down behind it ([`globe_view_pitches_deg`]): a little
-/// above where the top of the globe's range already shows it (15° above the centre).
-pub const GLOBE_FLY_HIGHEST_IN_VIEW: f64 = 0.85;
+/// The globe camera is locked directly overhead (90° down through the fly toward Earth's centre).
+pub const GLOBE_OVERHEAD_DEG: f64 = 90.0;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ChasePose {
@@ -70,10 +37,9 @@ pub struct ChasePose {
 /// makes `CHASE_ELEVATION_DEG` with the fly's horizon.
 ///
 /// `look_pitch_deg` is how far below the horizontal the camera looks. The target is the point
-/// on the vertical line through the fly that the eye sees at that pitch: with
-/// `look_pitch_deg == CHASE_ELEVATION_DEG` the target is the fly itself; steeper looks aim
-/// below it. (Only the view ray matters: with the eye nearly over the fly, as at the globe's
-/// top, the target moves out along the same ray, see [`chase_pose_with_elevation`].)
+/// on the vertical line through the fly that the eye sees at that pitch when the eye is well back
+/// from the fly; near overhead it stays `d` out along the view ray. `pose.up` is the
+/// singularity-free camera up vector in the `(fwd, world_up)` plane.
 pub fn chase_pose(
     fly: DVec3,
     forward: DVec3,
@@ -95,7 +61,7 @@ pub fn chase_pose(
 
 /// [`chase_pose`] with the eye `elevation_deg` above the fly's horizon instead of
 /// [`CHASE_ELEVATION_DEG`]; the fly then sits `elevation_deg − look_pitch_deg` below the view's
-/// centre. The globe raises both with altitude ([`globe_chase_pose`]).
+/// centre.
 pub fn chase_pose_with_elevation(
     fly: DVec3,
     forward: DVec3,
@@ -110,7 +76,8 @@ pub fn chase_pose_with_elevation(
 }
 
 /// [`chase_pose_with_elevation`] with the eye `d` from the fly (in the caller's units): the
-/// region passes [`chase_distance_m`] (M4 Task 11).
+/// region passes [`chase_distance_m`] (M4 Task 11). Singularity-free across
+/// `look_pitch_deg ∈ [-90°, 90°]`, including exact 90° straight down.
 pub fn chase_pose_at(
     fly: DVec3,
     forward: DVec3,
@@ -119,82 +86,110 @@ pub fn chase_pose_at(
     elevation_deg: f64,
     look_pitch_deg: f64,
 ) -> ChasePose {
-    let up = up.try_normalize().unwrap_or(DVec3::Y);
-    let horizontal = forward - up * forward.dot(up);
+    let world_up = up.try_normalize().unwrap_or(DVec3::Y);
+    let horizontal = forward - world_up * forward.dot(world_up);
     let fwd = if horizontal.length_squared() > forward.length_squared() * 1e-24 {
         horizontal.normalize()
     } else {
-        up.any_orthonormal_vector()
+        world_up.any_orthonormal_vector()
     };
     let elev = elevation_deg.to_radians();
-    let eye = fly - fwd * (d * elev.cos()) + up * (d * elev.sin());
-    // The target is on the fly's vertical line while the eye is well back from it; nearer
-    // overhead (a steep eye on the globe) that point closes on the eye, so the target stays at
-    // least a quarter of the chase distance out along the same view ray.
-    let reach = (d * elev.cos()).max(0.25 * d);
+    let eye = fly - fwd * (d * elev.cos()) + world_up * (d * elev.sin());
     let look = look_pitch_deg.to_radians();
-    let target = eye + fwd * reach - up * (reach * look.tan());
-    ChasePose { eye, target, up }
+    let view_dir = fwd * look.cos() - world_up * look.sin();
+    // Target on the fly's vertical line when well behind it; distance `d` when near overhead
+    // (so target == fly when elev == look == 90°).
+    let dist = if elev.cos().abs() > 0.25 && look.cos().abs() > 0.25 {
+        d * elev.cos() / look.cos()
+    } else {
+        d
+    };
+    let target = eye + view_dir * dist;
+    // Singularity-free camera up in the (fwd, world_up) plane: world_up at look=0°,
+    // smoothly tilting to +fwd at look=90°, zero roll everywhere.
+    let cam_up = fwd * look.sin() + world_up * look.cos();
+    ChasePose {
+        eye,
+        target,
+        up: cam_up,
+    }
 }
 
-/// The eye's elevation above the fly's horizon (degrees) that shows the fly
+/// The eye's elevation above the fly's horizon (degrees) that shows the underwater nymph
 /// [`CHASE_FLY_BELOW_CENTRE_DEG`] below the centre of a view looking `look_deg` below the
-/// horizontal: tilting the view swings the eye round the fly.
+/// horizontal.
 pub fn orbit_elevation_deg(look_deg: f64) -> f64 {
     look_deg + CHASE_FLY_BELOW_CENTRE_DEG
 }
 
 /// The region chase eye's elevation above the fly's horizon (degrees) for a view looking
-/// `look_deg` below the horizontal. The tilt moves the eye with the view
-/// ([`orbit_elevation_deg`]; [`CHASE_ELEVATION_DEG`] at the start look), so the fly keeps its
-/// place near the view's centre (owner, 2026-12-23), but outdoors the eye stays
-/// [`CHASE_LOWEST_ELEVATION_DEG`] above the fly: over the last of the tilt up the fly sinks to
-/// twice its usual distance below the centre. Only under a roof does the view tilt higher than
-/// [`CHASE_SINK_FROM_DEG`]; there the eye sinks below the fly and catches the tilt up again.
-/// Continuous, and never rising as the view tilts up.
+/// `look_deg` below the horizontal. For `look_deg >= 0°` the eye sits directly opposite the
+/// view ray (`elevation == look`), looking straight through the fly from `0°` straight ahead to
+/// `90°` straight down. Outdoors (`look_deg >= -5°`) the eye never drops below
+/// [`CHASE_LOWEST_ELEVATION_DEG`] (`0°`). Under a roof, past `-5°`, the eye sinks down to catch
+/// the tilt up over [`CHASE_SINK_OVER_DEG`].
 pub fn region_chase_elevation_deg(look_deg: f64) -> f64 {
-    // What keeps the eye up outdoors, at most what the outdoor limit of the tilt takes; past
-    // that it goes again.
     let outdoors = look_deg.max(-CHASE_SINK_FROM_DEG);
-    let kept_up = (CHASE_LOWEST_ELEVATION_DEG - orbit_elevation_deg(outdoors)).max(0.0);
+    let kept_up = (CHASE_LOWEST_ELEVATION_DEG - outdoors).max(0.0);
     let sunk = ((-look_deg - CHASE_SINK_FROM_DEG) / CHASE_SINK_OVER_DEG).clamp(0.0, 1.0);
-    orbit_elevation_deg(look_deg) + kept_up * (1.0 - sunk)
+    look_deg + kept_up * (1.0 - sunk)
 }
 
-/// How far the globe chase's framing has gone from the dive's to the top's at `altitude_km`: 0
-/// at and below [`GLOBE_FRAMING_LOW_KM`] (down to the dive), 1 at [`GLOBE_MAX_ALTITUDE_KM`], smoothstep in
-/// `ln(altitude)` between (controller rulings, Task 4).
-fn globe_framing(altitude_km: f64) -> f64 {
-    smoothstep(
-        GLOBE_FRAMING_LOW_KM.ln(),
-        GLOBE_MAX_ALTITUDE_KM.ln(),
-        altitude_km.max(f64::MIN_POSITIVE).ln(),
-    )
+/// The desired region look-down pitch (degrees in `[0°, 90°]`) driven by the fly's motion in
+/// its vertical heading plane (`forward_mps` along heading, `vertical_mps` up).
+///
+/// - Hovering or pure strafing (`|forward| <= EPS && |vertical| <= EPS`): `None` (hold angle).
+/// - Cruising forward (`forward > 0`), level or ascending (`vertical >= 0`): `Some(0.0)`
+///   (directly behind pointing straight ahead).
+/// - Cruising forward (`forward > 0`), descending (`vertical < 0`):
+///   `Some((-vertical).atan2(forward).to_degrees())` (facing direction of travel).
+/// - Reversing (`forward < 0`), level (`vertical == 0`): `Some(0.0)` (facing where the fly is
+///   coming from, straight ahead).
+/// - Reversing (`forward < 0`), ascending (`vertical > 0`):
+///   `Some(vertical.atan2(-forward).to_degrees())` (facing `-v`, direction the fly is coming from).
+/// - Pure descending, pure ascending, or reversing while descending: `Some(90.0)` (directly
+///   overhead looking straight down).
+pub fn motion_look_pitch_deg(forward_mps: f64, vertical_mps: f64) -> Option<f64> {
+    const EPS: f64 = 1e-4;
+    if !forward_mps.is_finite() || !vertical_mps.is_finite() {
+        return None;
+    }
+    let has_fwd = forward_mps.abs() > EPS;
+    let has_vert = vertical_mps.abs() > EPS;
+    if !has_fwd && !has_vert {
+        return None;
+    }
+    if !has_fwd {
+        return Some(90.0);
+    }
+    if forward_mps > 0.0 {
+        if vertical_mps < -EPS {
+            Some((-vertical_mps).atan2(forward_mps).to_degrees())
+        } else {
+            Some(0.0)
+        }
+    } else if vertical_mps < -EPS {
+        Some(90.0)
+    } else if vertical_mps > EPS {
+        Some(vertical_mps.atan2(-forward_mps).to_degrees())
+    } else {
+        Some(0.0)
+    }
 }
 
-/// The globe chase's look-down pitch (degrees) at `altitude_km`: [`GLOBE_CHASE_DIVE_LOOK_DEG`]
-/// at and below [`DIVE_ALTITUDE_KM`], rising to [`CHASE_GLOBE_TOP_PITCH_DEG`] at
-/// [`GLOBE_MAX_ALTITUDE_KM`], where it centres the whole globe ([`globe_framing`]).
-pub fn globe_look_pitch_deg(altitude_km: f64) -> f64 {
-    let t = globe_framing(altitude_km);
-    GLOBE_CHASE_DIVE_LOOK_DEG + (CHASE_GLOBE_TOP_PITCH_DEG - GLOBE_CHASE_DIVE_LOOK_DEG) * t
+/// The globe camera's look-down pitch (degrees): always directly overhead ([`GLOBE_OVERHEAD_DEG`]).
+pub fn globe_look_pitch_deg(_altitude_km: f64) -> f64 {
+    GLOBE_OVERHEAD_DEG
 }
 
-/// The globe chase eye's elevation above the fly's horizon (degrees) at `altitude_km`:
-/// [`GLOBE_CHASE_DIVE_ELEVATION_DEG`] at and below the dive (the fly
-/// [`CHASE_FLY_BELOW_CENTRE_DEG`] below the view's centre, as in a region), rising on the look's
-/// curve to [`GLOBE_CHASE_TOP_ELEVATION_DEG`] at the top (behind the fly, the globe behind it;
-/// the fly then over the globe's upper part, [`globe_fly_below_centre_deg`]).
-pub fn globe_chase_elevation_deg(altitude_km: f64) -> f64 {
-    let t = globe_framing(altitude_km);
-    GLOBE_CHASE_DIVE_ELEVATION_DEG
-        + (GLOBE_CHASE_TOP_ELEVATION_DEG - GLOBE_CHASE_DIVE_ELEVATION_DEG) * t
+/// The globe camera eye's elevation above the fly's horizon (degrees): always directly overhead.
+pub fn globe_chase_elevation_deg(_altitude_km: f64) -> f64 {
+    GLOBE_OVERHEAD_DEG
 }
 
-/// How far below the view's centre the globe chase shows the fly at `altitude_km` (degrees,
-/// negative above): the eye's elevation less the look's pitch, which a drag moves together.
-pub fn globe_fly_below_centre_deg(altitude_km: f64) -> f64 {
-    globe_chase_elevation_deg(altitude_km) - globe_look_pitch_deg(altitude_km)
+/// How far below the view's centre the globe camera shows the fly (degrees): always dead-centre.
+pub fn globe_fly_below_centre_deg(_altitude_km: f64) -> f64 {
+    0.0
 }
 
 /// The globe chase distance (km) at `altitude_km`: as [`chase_pose`] reckons it, with the
@@ -203,122 +198,41 @@ pub fn globe_chase_distance_km(altitude_km: f64) -> f64 {
     (CHASE_MIN_DISTANCE_M / 1000.0).max(CHASE_DISTANCE_PER_AGL * altitude_km)
 }
 
-/// How far below the fly's horizon (degrees) the globe's upper limb lies, seen from the
-/// chase eye at `elevation_deg` above the horizon of a fly `altitude_km` up, along the heading
-/// (the plane the view tilts in). Relief is left out: the sphere is [`EARTH_RADIUS_KM`].
-pub fn globe_limb_below_horizon_deg(altitude_km: f64, elevation_deg: f64) -> f64 {
-    let r = EARTH_RADIUS_KM + altitude_km.max(0.0);
-    let d = globe_chase_distance_km(altitude_km);
-    let e = elevation_deg.to_radians();
-    // The eye in the fly's vertical plane: `back` behind it, `up` from the globe's centre.
-    let (back, up) = (d * e.cos(), r + d * e.sin());
-    let eye_r = back.hypot(up);
-    // The eye's own vertical leans back from the fly's by the arc between them; its horizon
-    // dips to the limb by acos(R / eye_r).
-    let lean = back.atan2(up);
-    ((EARTH_RADIUS_KM / eye_r).clamp(-1.0, 1.0).acos() - lean).to_degrees()
+/// The globe camera's look pitch and eye elevation (degrees): always locked directly overhead.
+pub fn globe_view_pitches_deg(_altitude_km: f64, _offset_deg: f64) -> (f64, f64) {
+    (GLOBE_OVERHEAD_DEG, GLOBE_OVERHEAD_DEG)
 }
 
-/// The most the globe chase may show the fly above the view's centre (degrees):
-/// [`GLOBE_FLY_HIGHEST_IN_VIEW`] of the landscape view's height.
-pub fn globe_fly_max_above_centre_deg() -> f64 {
-    ((2.0 * GLOBE_FLY_HIGHEST_IN_VIEW - 1.0) * GLOBE_VIEW_HALF_FOV_DEG.to_radians().tan())
-        .atan()
-        .to_degrees()
+/// The range of the view drag's vertical offset on the globe: disabled (`0.0..=0.0`).
+pub fn globe_look_offset_range(_altitude_km: f64) -> (f64, f64) {
+    (0.0, 0.0)
 }
 
-/// The globe chase eye's elevation and look pitch (degrees) at `altitude_km` for a drag
-/// `offset_deg` within [`globe_look_offset_range`]. The drag moves the eye and the look
-/// together, except that the look never rises past the globe's upper limb
-/// ([`globe_limb_below_horizon_deg`]): dragged up past that, the eye keeps sliding down behind
-/// the fly while the view stays on the globe, which then fills at least the lower half of the
-/// view (owner, 2026-12-08: "slide the camera so that the globe remains in view").
-pub fn globe_view_pitches_deg(altitude_km: f64, offset_deg: f64) -> (f64, f64) {
-    let elevation = globe_chase_elevation_deg(altitude_km) + offset_deg;
-    let look = (globe_look_pitch_deg(altitude_km) + offset_deg)
-        .max(globe_limb_below_horizon_deg(altitude_km, elevation))
-        .min(GLOBE_CHASE_MAX_LOOK_DEG);
-    (elevation, look)
-}
-
-/// The lowest the globe's chase eye may sit at `altitude_km` (degrees above the fly's
-/// horizon): [`GLOBE_CHASE_MIN_ELEVATION_DEG`], or higher where a view held on the globe's limb
-/// would otherwise show the fly more than [`globe_fly_max_above_centre_deg`] above the view's
-/// centre (the higher the fly, the further the globe falls below it). Low down this is the
-/// region's 15°; it rises to about 42° at the top.
-pub fn globe_chase_lowest_elevation_deg(altitude_km: f64) -> f64 {
-    let room = globe_fly_max_above_centre_deg();
-    let fits = |e: f64| globe_limb_below_horizon_deg(altitude_km, e) - e <= room;
-    let (mut lo, mut hi) = (
-        GLOBE_CHASE_MIN_ELEVATION_DEG,
-        globe_chase_elevation_deg(altitude_km),
-    );
-    if fits(lo) || !fits(hi) {
-        return if fits(lo) { lo } else { hi };
+/// The globe camera pose for `flight` (km, render frame): always directly overhead looking
+/// straight down through the fly toward Earth's centre, with the fly's heading pointing up on
+/// screen.
+pub fn globe_chase_pose(flight: &GlobeFlight, _look_offset_deg: f64) -> ChasePose {
+    let up = flight.up();
+    let fly = flight.position_km();
+    let d = globe_chase_distance_km(flight.altitude_km);
+    let horizontal = flight.heading - up * flight.heading.dot(up);
+    let cam_up = horizontal
+        .try_normalize()
+        .unwrap_or_else(|| up.any_orthonormal_vector());
+    ChasePose {
+        eye: fly + up * d,
+        target: fly,
+        up: cam_up,
     }
-    // The limb's dip less the eye's elevation falls as the eye rises: bisect for the edge.
-    for _ in 0..48 {
-        let mid = 0.5 * (lo + hi);
-        if fits(mid) {
-            hi = mid;
-        } else {
-            lo = mid;
-        }
-    }
-    hi
 }
 
-/// The range of the view drag's offset (degrees, added to both the look pitch and the eye's
-/// elevation; positive looks further down) at `altitude_km`: the eye stays between
-/// [`globe_chase_lowest_elevation_deg`] and [`GLOBE_CHASE_MAX_ELEVATION_DEG`] above the fly's
-/// horizon and within [`GLOBE_MAX_CAMERA_DISTANCE_KM`] of the centre, and the look no steeper
-/// than [`GLOBE_CHASE_MAX_LOOK_DEG`] (at the top, where the look centres the globe, that leaves
-/// a drag down little room).
-pub fn globe_look_offset_range(altitude_km: f64) -> (f64, f64) {
-    // |eye|² = r² + 2·r·d·sin(e) + d² for the eye at elevation e, distance d behind a fly at
-    // radius r: the camera distance cap bounds sin(e).
-    let altitude_km = if altitude_km.is_finite() {
-        altitude_km.clamp(0.0, GLOBE_MAX_ALTITUDE_KM)
-    } else {
-        return (0.0, 0.0);
-    };
-    let r = EARTH_RADIUS_KM + altitude_km;
-    let d = globe_chase_distance_km(altitude_km);
-    let cap = GLOBE_MAX_CAMERA_DISTANCE_KM;
-    let sin_cap = ((cap * cap - r * r - d * d) / (2.0 * r * d)).clamp(-1.0, 1.0);
-    let top = GLOBE_CHASE_MAX_ELEVATION_DEG.min(sin_cap.asin().to_degrees());
-    let base = globe_chase_elevation_deg(altitude_km);
-    let steepest = GLOBE_CHASE_MAX_LOOK_DEG - globe_look_pitch_deg(altitude_km);
-    (
-        globe_chase_lowest_elevation_deg(altitude_km) - base,
-        (top - base).min(steepest),
-    )
-}
-
-/// The globe chase pose for `flight` (km, render frame) with the view drag's `look_offset_deg`
-/// (clamped to [`globe_look_offset_range`], then [`globe_view_pitches_deg`]).
-pub fn globe_chase_pose(flight: &GlobeFlight, look_offset_deg: f64) -> ChasePose {
-    let alt = flight.altitude_km;
-    let (lo, hi) = globe_look_offset_range(alt);
-    let (elevation, look) = globe_view_pitches_deg(alt, look_offset_deg.clamp(lo, hi));
-    chase_pose_with_elevation(
-        flight.position_km(),
-        flight.heading,
-        flight.up(),
-        alt,
-        elevation,
-        look,
-        CHASE_MIN_DISTANCE_M / 1000.0,
-    )
-}
-
-/// Raise the eye over terrain, keeping the target.
+/// Raise the eye over terrain (world `+Y`), keeping the target.
 ///
-/// `ground_at(p)` is the ground level under `p` on the same scale as the eye's height, which is
-/// `eye.dot(pose.up)` (a flat world's height, or the radius on the globe). When the eye is below
-/// `ground + clearance` it rises to that height and its horizontal offset from the target
-/// shrinks so the eye-to-target distance is preserved; this repeats as the ground is resampled
-/// at the new position, and a final plain rise guarantees the clearance.
+/// `ground_at(p)` is the ground level under `p` on the same scale as the eye's height (`eye.y`).
+/// When the eye is below `ground + clearance` it rises to that height and its horizontal offset
+/// from the target shrinks so the eye-to-target distance is preserved; this repeats as the ground
+/// is resampled at the new position, and a final plain rise guarantees the clearance. If the eye
+/// was lifted, `up` is updated to preserve zero roll around the view axis.
 pub fn lift_above_ground(
     pose: ChasePose,
     ground_at: impl Fn(DVec3) -> f64,
@@ -327,33 +241,44 @@ pub fn lift_above_ground(
     let ChasePose {
         mut eye,
         target,
-        up,
+        up: orig_up,
     } = pose;
     let dist = (eye - target).length();
+    let right = (target - pose.eye).cross(orig_up).try_normalize();
+    let mut lifted = false;
     for _ in 0..8 {
         let need = ground_at(eye) + clearance;
-        let h = eye.dot(up);
-        if h >= need {
-            return ChasePose { eye, target, up };
+        if eye.y >= need {
+            break;
         }
+        lifted = true;
         let off = eye - target;
-        let horiz = off - up * off.dot(up);
-        let vert = need - target.dot(up);
+        let horiz = DVec3::new(off.x, 0.0, off.z);
+        let vert = need - target.y;
         let horiz_len = (dist * dist - vert * vert).max(0.0).sqrt();
         let dir = horiz.try_normalize().unwrap_or(DVec3::ZERO);
-        eye = target + up * vert + dir * horiz_len;
+        eye = target + DVec3::Y * vert + dir * horiz_len;
     }
-    let short = ground_at(eye) + clearance - eye.dot(up);
+    let short = ground_at(eye) + clearance - eye.y;
     if short > 0.0 {
-        eye += up * short;
+        lifted = true;
+        eye.y += short;
     }
+    if !lifted {
+        return pose;
+    }
+    let up = right
+        .and_then(|r| {
+            (target - eye)
+                .try_normalize()
+                .and_then(|v| r.cross(v).try_normalize())
+        })
+        .unwrap_or(orig_up);
     ChasePose { eye, target, up }
 }
 
 /// Uniform scale for the fly model (1 unit tall) so it spans `FLY_SCREEN_FRACTION` of the view
 /// height at `view_depth` along the view's axis, for a vertical field of view of `vfov_rad`.
-/// Regions pass the eye-to-fly distance (the fly is near the view's centre); the globe passes
-/// the depth, since off the centre perspective draws the fly 1 / cos larger.
 pub fn fly_scale(view_depth: f64, vfov_rad: f64) -> f64 {
     2.0 * view_depth * (vfov_rad / 2.0).tan() * FLY_SCREEN_FRACTION
 }
@@ -384,19 +309,53 @@ pub fn region_fly_scale(view_depth: f64, vfov_rad: f64, agl_m: f64) -> f64 {
 mod tests {
     use super::*;
     use crate::flight::globe::GLOBE_MIN_ALTITUDE_KM;
+    use crate::globe::EARTH_RADIUS_KM;
 
     #[test]
     fn vertical_forward_keeps_a_finite_chase_and_look_bounds_are_ordered() {
         let up = DVec3::new(1.0, 2.0, 3.0).normalize();
         for forward in [up, -up, DVec3::ZERO] {
             let pose = chase_pose(DVec3::ZERO, forward, up, 15.0, 20.0, 1.0);
-            assert!(pose.eye.is_finite() && pose.target.is_finite());
+            assert!(pose.eye.is_finite() && pose.target.is_finite() && pose.up.is_finite());
             assert!((pose.eye - pose.target).length() > 1.0);
         }
         for altitude in [f64::NAN, f64::INFINITY, -1e30, 1e30] {
-            let (low, high) = globe_look_offset_range(altitude);
-            assert!(low.is_finite() && high.is_finite() && low <= high);
+            assert_eq!(globe_look_offset_range(altitude), (0.0, 0.0));
         }
+    }
+
+    #[test]
+    fn motion_look_pitch_covers_all_flight_directions() {
+        // Hovering and near-zero motion hold the last angle.
+        assert_eq!(motion_look_pitch_deg(0.0, 0.0), None);
+        assert_eq!(motion_look_pitch_deg(1e-5, -1e-5), None);
+        assert_eq!(motion_look_pitch_deg(f64::NAN, 1.0), None);
+        assert_eq!(motion_look_pitch_deg(1.0, f64::INFINITY), None);
+
+        // Cruising forward, level or ascending: straight ahead (0°).
+        assert_eq!(motion_look_pitch_deg(10.0, 0.0), Some(0.0));
+        assert_eq!(motion_look_pitch_deg(10.0, 10.0), Some(0.0));
+        assert_eq!(motion_look_pitch_deg(10.0, 100.0), Some(0.0));
+
+        // Cruising forward and descending: along velocity direction.
+        assert!((motion_look_pitch_deg(10.0, -10.0).unwrap() - 45.0).abs() < 1e-9);
+        let shallow = motion_look_pitch_deg(4.0, -1.0).unwrap();
+        assert!((shallow - 1f64.atan2(4.0).to_degrees()).abs() < 1e-9);
+        let steep = motion_look_pitch_deg(1.0, -4.0).unwrap();
+        assert!((steep - 4f64.atan2(1.0).to_degrees()).abs() < 1e-9);
+
+        // Reversing level: facing where it came from (straight ahead, 0°).
+        assert_eq!(motion_look_pitch_deg(-10.0, 0.0), Some(0.0));
+
+        // Reversing and ascending: facing -v (forward and down).
+        assert!((motion_look_pitch_deg(-10.0, 10.0).unwrap() - 45.0).abs() < 1e-9);
+        let rev_up = motion_look_pitch_deg(-4.0, 1.0).unwrap();
+        assert!((rev_up - 1f64.atan2(4.0).to_degrees()).abs() < 1e-9);
+
+        // Pure vertical (up or down) or reversing while descending: directly overhead (90°).
+        assert_eq!(motion_look_pitch_deg(0.0, -10.0), Some(90.0));
+        assert_eq!(motion_look_pitch_deg(0.0, 10.0), Some(90.0));
+        assert_eq!(motion_look_pitch_deg(-10.0, -10.0), Some(90.0));
     }
 
     #[test]
@@ -419,8 +378,6 @@ mod tests {
 
     #[test]
     fn the_chase_never_closes_below_its_near_distance() {
-        // Review fix round 1: a fly under the drawn ground (a negative height above it) must
-        // not bring the eye to the fly or past it.
         for agl in [-0.5, -1.9, -2.0, -3.0, -100.0] {
             assert_eq!(chase_distance_m(agl), CHASE_NEAR_M, "{agl}");
         }
@@ -441,7 +398,6 @@ mod tests {
             let d = chase_distance_m(agl);
             assert_eq!(region_fly_scale(d, vfov, agl), fly_scale(d, vfov), "{agl}");
         }
-        // Monotone between, along the chase.
         let mut last = 0.0;
         for k in 0..=400 {
             let agl = TRUE_SIZE_FULL_AGL_M
@@ -458,24 +414,23 @@ mod tests {
         let start = region_chase_elevation_deg(CHASE_START_LOOK_DEG);
         assert!((start - CHASE_ELEVATION_DEG).abs() < 1e-12, "{start}");
         let mut last = f64::INFINITY;
-        for k in 0..=1_300 {
-            let look = 55.0 - f64::from(k) * 0.1;
+        for k in 0..=1_650 {
+            let look = 90.0 - f64::from(k) * 0.1;
             let elevation = region_chase_elevation_deg(look);
-            // The eye follows the tilt without a jump.
-            assert!(elevation <= last, "{look}: {last} -> {elevation}");
+            assert!(elevation <= last + 1e-12, "{look}: {last} -> {elevation}");
             assert!(
                 k == 0 || last - elevation < 0.3,
                 "{look}: {last} -> {elevation}"
             );
             last = elevation;
-            // The fly stays near the view's centre, a little below it.
             let below = elevation - look;
-            let most = 2.0 * CHASE_FLY_BELOW_CENTRE_DEG;
             assert!(
-                (CHASE_FLY_BELOW_CENTRE_DEG - 1e-9..=most + 1e-9).contains(&below),
+                (-1e-9..=CHASE_SINK_FROM_DEG + 1e-9).contains(&below),
                 "{look}: {below}"
             );
-            // Outdoors the eye never sinks to the fly's level.
+            if look >= 0.0 {
+                assert!((elevation - look).abs() < 1e-12, "{look}: {elevation}");
+            }
             if look >= -CHASE_SINK_FROM_DEG {
                 assert!(elevation >= CHASE_LOWEST_ELEVATION_DEG - 1e-9, "{look}");
             }
@@ -519,14 +474,20 @@ mod tests {
         let fly = DVec3::new(0.0, 500.0, 0.0);
         let at_fly = chase_pose(fly, FWD, UP, 800.0, CHASE_ELEVATION_DEG, 1.0);
         assert!((at_fly.target - fly).length() < 1e-9);
-        for pitch in [10.0, 45.0, CHASE_GLOBE_TOP_PITCH_DEG] {
-            let p = chase_pose(fly, FWD, UP, 800.0, pitch, 1.0);
+        for pitch in [0.0, 10.0, 45.0, 75.0, 85.0, 90.0] {
+            let p = chase_pose_at(fly, FWD, UP, 400.0, pitch, pitch);
             let v = p.target - p.eye;
+            assert!(v.is_finite() && v.length() > 1.0);
             let below = (-v.y).atan2(-v.z).to_degrees();
             assert!((below - pitch).abs() < 1e-9, "{below} vs {pitch}");
-            // The target stays on the vertical line through the fly.
-            assert!((p.target.x - fly.x).abs() < 1e-9 && (p.target.z - fly.z).abs() < 1e-9);
+            assert!(p.up.dot(v).abs() < 1e-9, "up not orthogonal to view");
+            assert!((p.up.length() - 1.0).abs() < 1e-9);
         }
+        // Straight down: eye directly above fly, target at fly, camera up == heading.
+        let top = chase_pose_at(fly, FWD, UP, 400.0, 90.0, 90.0);
+        assert!((top.eye - (fly + UP * 400.0)).length() < 1e-9);
+        assert!((top.target - fly).length() < 1e-9);
+        assert!((top.up - FWD).length() < 1e-9);
     }
 
     #[test]
@@ -557,7 +518,9 @@ mod tests {
         let lifted = lift_above_ground(pose, ridge, 50.0);
         assert!(lifted.eye.y >= ridge(lifted.eye) + 50.0);
         assert_eq!(lifted.target, pose.target);
-        assert_eq!(lifted.up, pose.up);
+        // Zero roll preserved (right stays horizontal).
+        let right = (lifted.target - lifted.eye).cross(lifted.up).normalize();
+        assert!(right.y.abs() < 1e-9, "{right}");
     }
 
     #[test]
@@ -568,8 +531,6 @@ mod tests {
 
     #[test]
     fn lifting_pulls_the_eye_in_toward_the_fly_at_constant_range() {
-        // Ground rises steeply toward the camera: the eye must climb, and it keeps its
-        // range to the target by closing the horizontal gap.
         let fly = DVec3::new(0.0, 500.0, 0.0);
         let pose = chase_pose(fly, FWD, UP, 1000.0, 20.0, 60.0);
         let slope = |p: DVec3| (p.z * 2.0).max(0.0);
@@ -592,7 +553,7 @@ mod tests {
     #[test]
     fn the_elevation_sets_the_eye_and_the_fly_sits_the_difference_below_centre() {
         let fly = DVec3::new(0.0, 500.0, 0.0);
-        for (elev, look) in [(20.0, 15.0), (45.0, 40.0), (75.0, 70.0), (85.0, 60.0)] {
+        for (elev, look) in [(0.0, 0.0), (20.0, 15.0), (45.0, 45.0), (75.0, 75.0)] {
             let p = chase_pose_with_elevation(fly, FWD, UP, 800.0, elev, look, 1.0);
             let back = p.eye - fly;
             assert!(((back).length() - 400.0).abs() < 1e-9);
@@ -603,93 +564,9 @@ mod tests {
             let below = v.angle_between(to_fly).to_degrees();
             assert!((below - (elev - look)).abs() < 1e-9, "{below}");
         }
-        // `chase_pose` is the fixed-elevation case.
         let a = chase_pose(fly, FWD, UP, 800.0, 33.0, 1.0);
         let b = chase_pose_with_elevation(fly, FWD, UP, 800.0, CHASE_ELEVATION_DEG, 33.0, 1.0);
         assert_eq!(a, b);
-    }
-
-    #[test]
-    fn the_globe_look_rises_from_the_dive_to_the_top() {
-        let dive = GLOBE_CHASE_DIVE_LOOK_DEG;
-        assert!((globe_look_pitch_deg(DIVE_ALTITUDE_KM) - dive).abs() < 1e-12);
-        assert!((globe_look_pitch_deg(GLOBE_MIN_ALTITUDE_KM) - dive).abs() < 1e-12);
-        assert!(
-            (globe_look_pitch_deg(GLOBE_MAX_ALTITUDE_KM) - CHASE_GLOBE_TOP_PITCH_DEG).abs() < 1e-12
-        );
-        let (lo, hi) = (GLOBE_FRAMING_LOW_KM.ln(), GLOBE_MAX_ALTITUDE_KM.ln());
-        let mut prev = dive;
-        for i in 1..100 {
-            let alt = (lo + (hi - lo) * f64::from(i) / 100.0).exp();
-            let p = globe_look_pitch_deg(alt);
-            assert!(p > prev, "{alt} km: {p} <= {prev}");
-            prev = p;
-        }
-        // Smoothstep in ln(altitude): halfway in ln is halfway in pitch.
-        let mid = ((lo + hi) / 2.0).exp();
-        let half = (dive + CHASE_GLOBE_TOP_PITCH_DEG) / 2.0;
-        assert!((globe_look_pitch_deg(mid) - half).abs() < 1e-9);
-        // The eye rises from the dive to the top on the same curve: behind the fly
-        // at every altitude, never overhead.
-        let elevation = globe_chase_elevation_deg;
-        assert!((elevation(GLOBE_MIN_ALTITUDE_KM) - GLOBE_CHASE_DIVE_ELEVATION_DEG).abs() < 1e-12);
-        assert!((elevation(DIVE_ALTITUDE_KM) - GLOBE_CHASE_DIVE_ELEVATION_DEG).abs() < 1e-12);
-        assert!((elevation(GLOBE_MAX_ALTITUDE_KM) - GLOBE_CHASE_TOP_ELEVATION_DEG).abs() < 1e-12);
-        let half_elevation = (GLOBE_CHASE_DIVE_ELEVATION_DEG + GLOBE_CHASE_TOP_ELEVATION_DEG) / 2.0;
-        assert!((elevation(mid) - half_elevation).abs() < 1e-9);
-        // At the dive the fly sits 5° below the centre, as in a region; at the top above it,
-        // where the look centres the globe.
-        assert!(
-            (globe_fly_below_centre_deg(DIVE_ALTITUDE_KM) - CHASE_FLY_BELOW_CENTRE_DEG).abs()
-                < 1e-12
-        );
-        assert!(globe_fly_below_centre_deg(GLOBE_MAX_ALTITUDE_KM) < -10.0);
-    }
-
-    #[test]
-    fn the_globe_chase_stays_behind_the_fly() {
-        // Owner, M3 Task 14 ("A: globe centred"): at every altitude, heading and drag offset
-        // (past its range too, which the pose clamps) the eye is behind the fly, at most
-        // GLOBE_CHASE_MAX_ELEVATION_DEG up (never overhead), and the look stays short of
-        // straight down.
-        const { assert!(GLOBE_CHASE_MAX_ELEVATION_DEG <= 80.0) };
-        let (lo, hi) = (GLOBE_MIN_ALTITUDE_KM.ln(), GLOBE_MAX_ALTITUDE_KM.ln());
-        for i in 0..=24 {
-            let alt = (lo + (hi - lo) * f64::from(i) / 24.0).exp();
-            let (low, high) = globe_look_offset_range(alt);
-            assert!(low < 0.0 && high >= 0.0, "{alt} km: {low}..{high}");
-            let base = globe_chase_elevation_deg(alt);
-            assert!(
-                (GLOBE_CHASE_DIVE_ELEVATION_DEG..=GLOBE_CHASE_TOP_ELEVATION_DEG).contains(&base),
-                "{alt}: {base}"
-            );
-            for mut f in flights() {
-                f.altitude_km = alt;
-                for k in 0..=16 {
-                    let offset = -100.0 + 200.0 * f64::from(k) / 16.0;
-                    let p = globe_chase_pose(&f, offset);
-                    let back = p.eye - f.position_km();
-                    let d = back.length();
-                    let rise = back.dot(f.up()).atan2(-back.dot(f.heading)).to_degrees();
-                    assert!(
-                        rise <= GLOBE_CHASE_MAX_ELEVATION_DEG + 1e-6,
-                        "{alt} km, offset {offset}: eye {rise}° up"
-                    );
-                    // Behind along the heading by at least the steepest eye's share.
-                    let behind = -back.dot(f.heading);
-                    assert!(
-                        behind >= d * GLOBE_CHASE_MAX_ELEVATION_DEG.to_radians().cos() - 1e-6,
-                        "{alt} km, offset {offset}: {behind} of {d} km behind"
-                    );
-                    let v = (p.target - p.eye).normalize();
-                    let look = -v.dot(f.up()).asin().to_degrees();
-                    assert!(
-                        look <= GLOBE_CHASE_MAX_LOOK_DEG + 1e-6,
-                        "{alt} km, offset {offset}: looking {look}° down"
-                    );
-                }
-            }
-        }
     }
 
     fn flights() -> Vec<GlobeFlight> {
@@ -706,236 +583,57 @@ mod tests {
     }
 
     #[test]
-    fn the_camera_stays_within_two_and_three_quarter_radii() {
-        // 64 headings, and look pitches across the drag's whole range (and beyond, which the
-        // pose clamps), at the top altitude and on the way down.
-        for alt in [
-            GLOBE_MAX_ALTITUDE_KM,
-            4_000.0,
-            DIVE_ALTITUDE_KM,
-            GLOBE_MIN_ALTITUDE_KM,
-        ] {
-            let (lo, hi) = globe_look_offset_range(alt);
-            assert!(lo < 0.0 && hi >= 0.0, "{alt}: {lo}..{hi}");
+    fn the_globe_camera_is_always_directly_overhead() {
+        let (lo, hi) = (GLOBE_MIN_ALTITUDE_KM.ln(), GLOBE_MAX_ALTITUDE_KM.ln());
+        for i in 0..=24 {
+            let alt = (lo + (hi - lo) * f64::from(i) / 24.0).exp();
+            assert_eq!(globe_look_pitch_deg(alt), GLOBE_OVERHEAD_DEG);
+            assert_eq!(globe_chase_elevation_deg(alt), GLOBE_OVERHEAD_DEG);
+            assert_eq!(globe_fly_below_centre_deg(alt), 0.0);
+            assert_eq!(globe_look_offset_range(alt), (0.0, 0.0));
+            assert_eq!(
+                globe_view_pitches_deg(alt, 25.0),
+                (GLOBE_OVERHEAD_DEG, GLOBE_OVERHEAD_DEG)
+            );
             for mut f in flights() {
                 f.altitude_km = alt;
-                for k in 0..=16 {
-                    let offset = -100.0 + 200.0 * f64::from(k) / 16.0;
+                for offset in [-100.0, 0.0, 100.0] {
                     let p = globe_chase_pose(&f, offset);
                     let r = p.eye.length();
                     assert!(
                         r <= GLOBE_MAX_CAMERA_DISTANCE_KM + 1e-6,
                         "{alt} km, offset {offset}: eye at {r} km"
                     );
-                    // Outside the fly's altitude, and above its horizon.
-                    assert!(r > EARTH_RADIUS_KM + alt, "{alt} km, offset {offset}: {r}");
+                    assert!(r > EARTH_RADIUS_KM + alt);
+                    let up = f.up();
+                    let back = p.eye - f.position_km();
+                    assert!((back.normalize() - up).length() < 1e-12);
+                    assert!((back.length() - globe_chase_distance_km(alt)).abs() < 1e-9);
+                    assert!((p.target - f.position_km()).length() < 1e-9);
+                    assert!((p.up - f.heading).length() < 1e-12);
                 }
             }
-        }
-    }
-
-    #[test]
-    fn the_globe_drag_offset_keeps_the_eye_between_its_limits() {
-        for alt in [
-            GLOBE_MIN_ALTITUDE_KM,
-            DIVE_ALTITUDE_KM,
-            3_000.0,
-            GLOBE_MAX_ALTITUDE_KM,
-        ] {
-            let (lo, hi) = globe_look_offset_range(alt);
-            let base = globe_chase_elevation_deg(alt);
-            assert!(
-                (base + lo - globe_chase_lowest_elevation_deg(alt)).abs() < 1e-9,
-                "{alt}"
-            );
-            assert!(base + hi <= GLOBE_CHASE_MAX_ELEVATION_DEG + 1e-9, "{alt}");
-            assert!(
-                globe_look_pitch_deg(alt) + hi <= GLOBE_CHASE_MAX_LOOK_DEG + 1e-9,
-                "{alt}"
-            );
-            // At the bottom of the drag the fly sits where the altitude puts it in the view (the
-            // drag moves the eye and the look together); at the top the look may have stopped
-            // at the globe's limb, which leaves the fly higher, but no higher than GLOBE_FLY_HIGHEST_IN_VIEW.
-            let fly_below = globe_fly_below_centre_deg(alt);
-            let f = GlobeFlight {
-                altitude_km: alt,
-                ..GlobeFlight::start(10.0, 20.0)
-            };
-            for offset in [lo, hi] {
-                let p = globe_chase_pose(&f, offset);
-                let v = (p.target - p.eye).normalize();
-                let to_fly = (f.position_km() - p.eye).normalize();
-                let below = v.angle_between(to_fly).to_degrees();
-                // The view angle is unsigned: the fly may sit above the centre.
-                if offset == hi {
-                    assert!((below - fly_below.abs()).abs() < 1e-6, "{alt}: {below}");
-                } else {
-                    assert!(
-                        below <= globe_fly_max_above_centre_deg() + 1e-6,
-                        "{alt}: {below}"
-                    );
-                }
-                let back = p.eye - f.position_km();
-                let rise = back.dot(f.up()).atan2(-back.dot(f.heading)).to_degrees();
-                assert!((rise - (base + offset)).abs() < 1e-6, "{alt}: {rise}");
-            }
-            // Past the limits the pose clamps.
-            assert_eq!(globe_chase_pose(&f, hi + 30.0), globe_chase_pose(&f, hi));
-            assert_eq!(globe_chase_pose(&f, lo - 30.0), globe_chase_pose(&f, lo));
-        }
-    }
-
-    /// The view's centre ray from `p` meets the globe (the limb at or above the centre: the
-    /// globe fills at least the lower half of the view), and how far above the view's centre
-    /// the fly is seen (degrees, negative below).
-    fn globe_view_framing(p: &ChasePose, f: &GlobeFlight) -> (bool, f64) {
-        let v = (p.target - p.eye).normalize();
-        // Closest approach of the centre ray to the globe's centre.
-        let along = -p.eye.dot(v);
-        let miss = (p.eye + v * along.max(0.0)).length();
-        let hits = along > 0.0 && miss <= EARTH_RADIUS_KM * (1.0 + 1e-9);
-        let to_fly = (f.position_km() - p.eye).normalize();
-        let side = v.cross(f.up()).normalize();
-        let view_up = side.cross(v);
-        let above = to_fly.dot(view_up).atan2(to_fly.dot(v)).to_degrees();
-        (hits, above)
-    }
-
-    #[test]
-    fn dragged_up_the_globe_keeps_the_lower_half_of_the_view() {
-        // Owner, 2026-12-08: tilting up on the globe slid most of it out of the view. Now, at
-        // every altitude and every drag across the range (and past it, which the pose clamps),
-        // the view's centre ray still meets the globe and the fly stays in the view, no higher
-        // than GLOBE_FLY_HIGHEST_IN_VIEW of its height.
-        let room = globe_fly_max_above_centre_deg();
-        let (lo, hi) = (GLOBE_MIN_ALTITUDE_KM.ln(), GLOBE_MAX_ALTITUDE_KM.ln());
-        for i in 0..=24 {
-            let alt = (lo + (hi - lo) * f64::from(i) / 24.0).exp();
-            let (low, high) = globe_look_offset_range(alt);
-            for f in flights().into_iter().step_by(7) {
-                let f = GlobeFlight {
-                    altitude_km: alt,
-                    ..f
-                };
-                for k in -4..=44 {
-                    let offset = low + (high - low) * f64::from(k) / 40.0;
-                    let p = globe_chase_pose(&f, offset);
-                    let (hits, above) = globe_view_framing(&p, &f);
-                    assert!(
-                        hits,
-                        "{alt:.0} km, drag {offset:.1}: the view misses the globe"
-                    );
-                    assert!(
-                        above <= room + 1e-6,
-                        "{alt:.0} km, drag {offset:.1}: the fly {above:.2}° above centre"
-                    );
-                }
-            }
-        }
-    }
-
-    #[test]
-    fn near_the_dive_the_drag_up_keeps_its_whole_range() {
-        // The slide replaces the cap low down: at the dive the eye still drags down to the
-        // region's 15°, as before; only higher up does the fly's place in the view stop it, at
-        // about 42° at the top.
-        for alt in [GLOBE_MIN_ALTITUDE_KM, DIVE_ALTITUDE_KM, 1_000.0] {
-            let low = globe_chase_lowest_elevation_deg(alt);
-            assert!(
-                (low - GLOBE_CHASE_MIN_ELEVATION_DEG).abs() < 1e-9,
-                "{alt}: {low}"
-            );
-        }
-        let top = globe_chase_lowest_elevation_deg(GLOBE_MAX_ALTITUDE_KM);
-        assert!((40.0..50.0).contains(&top), "{top}");
-        // Rising with altitude, so a climb only ever lifts a dragged-down eye.
-        let mut last = 0.0;
-        for i in 0..=60 {
-            let alt = GLOBE_MIN_ALTITUDE_KM
-                + (GLOBE_MAX_ALTITUDE_KM - GLOBE_MIN_ALTITUDE_KM) * f64::from(i) / 60.0;
-            let low = globe_chase_lowest_elevation_deg(alt);
-            assert!(low >= last - 1e-9, "{alt}: {low} < {last}");
-            last = low;
-        }
-    }
-
-    #[test]
-    fn the_look_follows_the_drag_until_the_limb_then_the_eye_slides() {
-        // Small drags move the eye and the look together, as before; past the limb the look
-        // holds the globe's limb at the view's centre while the eye keeps going down. Both
-        // stay continuous in the drag.
-        for alt in [DIVE_ALTITUDE_KM, 2_000.0, 4_289.0, GLOBE_MAX_ALTITUDE_KM] {
-            let (lo, hi) = globe_look_offset_range(alt);
-            let (e0, l0) = globe_view_pitches_deg(alt, 0.0);
-            assert!((e0 - globe_chase_elevation_deg(alt)).abs() < 1e-12);
-            assert!((l0 - globe_look_pitch_deg(alt)).abs() < 1e-12);
-            let (mut last_e, mut last_l) = globe_view_pitches_deg(alt, lo);
-            let mut slid = false;
-            for k in 1..=400 {
-                let offset = lo + (hi - lo) * f64::from(k) / 400.0;
-                let (e, l) = globe_view_pitches_deg(alt, offset);
-                let step = (hi - lo) / 400.0;
-                assert!(
-                    (e - last_e - step).abs() < 1e-9,
-                    "{alt}: eye {last_e} -> {e}"
-                );
-                assert!(
-                    l >= last_l - 1e-9 && l - last_l <= step + 1e-6,
-                    "{alt}: {last_l} -> {l}"
-                );
-                let limb = globe_limb_below_horizon_deg(alt, e);
-                assert!(
-                    l >= limb - 1e-9,
-                    "{alt}, {offset}: look {l} above the limb {limb}"
-                );
-                if (l - limb).abs() < 1e-9 && offset < 0.0 {
-                    slid = true;
-                }
-                (last_e, last_l) = (e, l);
-            }
-            assert!(slid, "{alt}: the look never stopped at the limb");
-        }
-    }
-
-    #[test]
-    fn at_the_top_the_globe_fills_the_view_ahead() {
-        // The view looks (nearly) at the globe's centre, and the eye sits behind the fly.
-        for f in flights() {
-            let f = GlobeFlight {
-                altitude_km: GLOBE_MAX_ALTITUDE_KM,
-                ..f
-            };
-            let p = globe_chase_pose(&f, 0.0);
-            let look = (p.target - p.eye).normalize();
-            assert!(look.dot(-p.eye.normalize()) > 0.99, "{p:?}");
-            // Behind the fly, looking ahead and down past it.
-            let back = p.eye - f.position_km();
-            assert!(-back.dot(f.heading) > 0.3 * back.length(), "{p:?}");
-            assert!(look.dot(f.heading) > 0.0);
         }
     }
 
     #[test]
     fn an_eye_straight_over_the_fly_still_has_a_view_direction() {
-        // At 90° elevation the eye is on the fly's vertical line: the target must still sit a
-        // well-conditioned distance along the view ray (not on the eye).
         let fly = DVec3::new(0.0, 14_653.0, 0.0);
-        let p = chase_pose_with_elevation(fly, FWD, UP, 8_282.0, 90.0, 85.0, 1.0);
+        let p = chase_pose_with_elevation(fly, FWD, UP, 8_282.0, 90.0, 90.0, 1.0);
         let v = p.target - p.eye;
         assert!(v.length() > 100.0, "{p:?}");
-        let v = v.normalize();
-        let below = (-v.y).atan2(-v.z).to_degrees();
-        assert!((below - 85.0).abs() < 1e-9, "{below}");
-        let to_fly = (fly - p.eye).normalize();
-        assert!((v.angle_between(to_fly).to_degrees() - 5.0).abs() < 1e-9);
+        assert!((p.target - fly).length() < 1e-9);
+        assert!((v.normalize() + UP).length() < 1e-9);
+        assert!((p.up - FWD).length() < 1e-9);
     }
 }
 
-/// The chase's invariants over generated poses (the examples above pin particular values).
+/// The chase's invariants over generated poses.
 #[cfg(test)]
 mod properties {
     use super::*;
     use crate::flight::globe::GLOBE_MIN_ALTITUDE_KM;
+    use crate::globe::EARTH_RADIUS_KM;
     use proptest::prelude::*;
 
     fn unit() -> impl Strategy<Value = DVec3> {
@@ -944,15 +642,12 @@ mod properties {
         })
     }
 
-    /// An up and a forward that is not along it (the near-vertical case has its own example).
     fn up_and_forward() -> impl Strategy<Value = (DVec3, DVec3)> {
         (unit(), unit()).prop_filter("forward off the vertical", |(up, fwd)| {
             up.dot(*fwd).abs() < 0.99
         })
     }
 
-    /// A height above the ground: often negative, zero, NaN or infinite (a fly a moment under
-    /// the drawn ground, a bad sample), otherwise up to the globe's.
     fn agl() -> impl Strategy<Value = f64> {
         prop_oneof![
             6 => -10.0f64..10_000.0,
@@ -964,7 +659,6 @@ mod properties {
         ]
     }
 
-    /// A globe flight anywhere, heading anywhere along the surface.
     fn flight() -> impl Strategy<Value = GlobeFlight> {
         (
             unit(),
@@ -982,8 +676,6 @@ mod properties {
     }
 
     proptest! {
-        /// Never nearer than `CHASE_NEAR_M`, whatever the height says, and never nearer for a
-        /// higher fly.
         #[test]
         fn the_chase_distance_is_floored_and_never_shrinks_with_height(a in agl(), b in agl()) {
             prop_assert!(chase_distance_m(a) >= CHASE_NEAR_M, "{a}");
@@ -992,9 +684,6 @@ mod properties {
             }
         }
 
-        /// The eye sits behind the fly and above it, in the vertical plane of its heading, at
-        /// the chase distance; only the heading's horizontal part matters; and the view drops
-        /// below the horizontal by the look pitch.
         #[test]
         fn the_eye_is_behind_and_above_at_the_chase_distance(
             fly in (-1.0e6f64..1.0e6, -1.0e6f64..1.0e6, -1.0e6f64..1.0e6),
@@ -1020,10 +709,8 @@ mod properties {
             prop_assert!((below - pitch).abs() < 1e-6, "{below} vs {pitch}");
         }
 
-        /// Whatever the altitude, heading and drag, the globe's camera stays outside the fly's
-        /// own sphere and inside `GLOBE_MAX_CAMERA_DISTANCE_KM`, behind the fly.
         #[test]
-        fn the_globe_camera_stays_between_the_fly_and_its_cap(
+        fn the_globe_camera_stays_overhead_and_within_cap(
             f in flight(),
             offset in -200.0f64..200.0,
         ) {
@@ -1031,53 +718,18 @@ mod properties {
             let r = p.eye.length();
             prop_assert!(r <= GLOBE_MAX_CAMERA_DISTANCE_KM + 1e-6, "{r}");
             prop_assert!(r > EARTH_RADIUS_KM + f.altitude_km, "{r}");
-            prop_assert!((p.eye - f.position_km()).dot(f.heading) < 0.0);
             let d = (p.eye - f.position_km()).length();
             let want = globe_chase_distance_km(f.altitude_km);
             prop_assert!((d - want).abs() <= 1e-9 * want, "{d} vs {want}");
+            prop_assert!(((p.eye - f.position_km()).normalize() - f.up()).length() < 1e-12);
+            prop_assert!((p.up - f.heading).length() < 1e-12);
         }
 
-        /// At the bottom of the drag the eye sits at the lowest elevation the altitude allows; at
-        /// the top it is no higher than the highest, the look no steeper than the steepest, and
-        /// one of those limits or the camera distance cap stops it.
         #[test]
-        fn the_drag_ends_at_the_elevation_and_look_limits(
-            altitude_km in 0.0f64..=GLOBE_MAX_ALTITUDE_KM,
-        ) {
-            let (lo, hi) = globe_look_offset_range(altitude_km);
-            let base = globe_chase_elevation_deg(altitude_km);
-            prop_assert!(
-                (base + lo - globe_chase_lowest_elevation_deg(altitude_km)).abs() < 1e-9,
-                "{lo}"
-            );
-            prop_assert!(
-                globe_chase_lowest_elevation_deg(altitude_km) >= GLOBE_CHASE_MIN_ELEVATION_DEG,
-                "{lo}"
-            );
-            prop_assert!(base + hi <= GLOBE_CHASE_MAX_ELEVATION_DEG + 1e-9, "{hi}");
-            let look = globe_look_pitch_deg(altitude_km) + hi;
-            prop_assert!(look <= GLOBE_CHASE_MAX_LOOK_DEG + 1e-9, "{look}");
-            let (r, d) = (EARTH_RADIUS_KM + altitude_km, globe_chase_distance_km(altitude_km));
-            let e = (base + hi).to_radians();
-            let eye_r = (r * r + 2.0 * r * d * e.sin() + d * d).sqrt();
-            let cap = GLOBE_MAX_CAMERA_DISTANCE_KM;
-            prop_assert!(
-                (base + hi - GLOBE_CHASE_MAX_ELEVATION_DEG).abs() < 1e-9
-                    || (look - GLOBE_CHASE_MAX_LOOK_DEG).abs() < 1e-9
-                    || (eye_r - cap).abs() < 1e-9 * cap,
-                "{hi} stops short of every limit"
-            );
+        fn the_look_offset_range_is_disabled(altitude_km in any::<f64>()) {
+            prop_assert_eq!(globe_look_offset_range(altitude_km), (0.0, 0.0));
         }
 
-        /// The drag's range is ordered and finite for any altitude, even a nonsense one.
-        #[test]
-        fn the_look_offset_range_is_ordered(altitude_km in any::<f64>()) {
-            let (lo, hi) = globe_look_offset_range(altitude_km);
-            prop_assert!(lo.is_finite() && hi.is_finite() && lo <= hi, "{lo} {hi}");
-        }
-
-        /// A lifted eye clears the ground by the clearance, at the same range from the same
-        /// target; an eye already clear is left alone.
         #[test]
         fn lifting_clears_the_ground_and_keeps_the_view(
             fly_y in 0.0f64..5_000.0,
@@ -1092,15 +744,11 @@ mod properties {
             let lifted = lift_above_ground(pose, ground, clearance);
             prop_assert!(lifted.eye.y >= ground(lifted.eye) + clearance - 1e-6);
             prop_assert_eq!(lifted.target, pose.target);
-            prop_assert_eq!(lifted.up, pose.up);
             if pose.eye.y >= ground(pose.eye) + clearance {
-                prop_assert_eq!(lifted.eye, pose.eye);
+                prop_assert_eq!(lifted, pose);
             }
         }
 
-        /// Over level ground an eye below the clearance swings up about the target to exactly
-        /// the clearance, keeping its range and its side of the target; when the range cannot
-        /// reach that high, it rises straight above the target.
         #[test]
         fn lifting_over_level_ground_swings_the_eye_up_at_its_range(
             (fly_x, fly_y, fly_z) in (-1.0e4f64..1.0e4, -1_000.0f64..5_000.0, -1.0e4f64..1.0e4),
@@ -1129,9 +777,6 @@ mod properties {
             }
         }
 
-        /// However the ground rises towards the target, so that every swing inward meets
-        /// higher ground (gently, so the swings close in on it more slowly than the loop
-        /// runs), the eye ends clear of the ground beneath it.
         #[test]
         fn lifting_ends_clear_of_ground_rising_towards_the_target(
             agl in 0.0f64..5_000.0,
@@ -1150,7 +795,6 @@ mod properties {
             prop_assert!(short <= 1e-9, "{short}");
         }
 
-        /// The fly's drawn size is proportional to its distance (so its screen size is fixed).
         #[test]
         fn fly_scale_is_linear_in_distance(
             d in 0.0f64..1.0e7,

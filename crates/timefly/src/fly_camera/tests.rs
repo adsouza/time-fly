@@ -1588,9 +1588,9 @@ fn a_slow_step_at_the_field_edge_moves_exactly() {
     let ground = flat(2.5 - f64::from(FLY_CLEARANCE_M));
     let start = FlyState {
         pos_m: DVec3::new(149_000.0, 2.5, -149_000.0),
-        // Facing south: the chase eye sits north of the fly, nearer the render origin.
+        // Facing south, already aligned for level flight so only translation moves the eye.
         yaw: std::f32::consts::PI,
-        pitch: -START_PITCH_DEG.to_radians(),
+        pitch: 0.0,
         ..Default::default()
     };
     let dt = 1.0 / 60.0;
@@ -1825,11 +1825,11 @@ fn dragging_down_looks_further_down() {
     }
     assert!((chase_look_pitch_deg(MIN_PITCH_DEG.to_radians()) - CHASE_LOOK_MAX_DEG).abs() < 1e-4);
     assert!((chase_look_pitch_deg(MAX_PITCH_DEG.to_radians()) - CHASE_LOOK_MIN_DEG).abs() < 1e-4);
-    assert_eq!((MIN_PITCH_DEG, MAX_PITCH_DEG), (-50.0, 0.0));
+    assert_eq!((MIN_PITCH_DEG, MAX_PITCH_DEG), (-90.0, 5.0));
 }
 
 #[test]
-fn at_the_start_pitch_the_fly_sits_a_little_below_centre() {
+fn at_the_start_pitch_the_fly_sits_at_the_view_centre() {
     let s = FlyState::start(&RegionGrid {
         spec: timefly_core::region::grid::RegionSpec::new(
             timefly_core::geo::geo_to_render(timefly_core::geo::latlon_to_geo(46.5, 10.0)),
@@ -1843,13 +1843,10 @@ fn at_the_start_pitch_the_fly_sits_a_little_below_centre() {
     let look = chase_look_pitch_deg(s.pitch);
     assert!((look - CHASE_START_LOOK_DEG).abs() < 1e-4, "{look}");
     let pose = region_chase_pose(&s, |_, _| 0.0);
-    // The target sits above the fly on its vertical, so the fly shows below the centre:
-    // by the elevation less the look, 5°.
-    assert!(pose.target.y > s.pos_m.y, "{pose:?}");
     let to_fly = (s.pos_m - pose.eye).normalize();
     let to_target = (pose.target - pose.eye).normalize();
     let below = to_fly.angle_between(to_target).to_degrees();
-    assert!((below - 5.0).abs() < 1e-3, "{below}");
+    assert!(below.abs() < 1e-3, "{below}");
 }
 
 fn flat_field(size_m: f64) -> timefly_core::region::grid::Field {
@@ -1889,18 +1886,39 @@ fn indoors_the_view_tilts_far_up_and_comes_back_outside() {
     assert_eq!(drag(up, 0.0, 0.0, outside).pitch, up.pitch);
     assert_eq!(drag(up, -50.0, 0.0, outside).pitch, up.pitch);
     assert!(drag(up, 50.0, 0.0, outside).pitch < up.pitch);
-    // Flying, the view comes down steadily to the usual limit and stays there.
+    // Flying (strafing so no forward auto-alignment overrides the decay rate check), the view
+    // comes down steadily to the usual limit and stays there.
     let mut out = up;
     for _ in 0..30 {
-        let next = drag(out, 0.0, 1.0, outside);
+        let next = fly_step(
+            out,
+            FlyInput {
+                indoors: outside,
+                ..input(Vec3::X, 0.1)
+            },
+            flat(0.0),
+        );
         let fall = (out.pitch - next.pitch).to_degrees();
         assert!((0.0..=0.1 * OUTDOOR_PITCH_DEG_PER_S + 1e-3).contains(&fall));
         out = next;
     }
     assert_eq!(out.pitch, highest);
-    // A view within the usual range is left alone.
-    let level = drag(s, 0.0, 1.0, outside);
+    // A view within the usual range is left alone while strafing.
+    let level = fly_step(
+        s,
+        FlyInput {
+            indoors: outside,
+            ..input(Vec3::X, 0.1)
+        },
+        flat(0.0),
+    );
     assert_eq!(level.pitch, s.pitch);
+    // Forward flight smoothly re-aligns pitch toward 0° (straight ahead).
+    let mut fwd = s;
+    for _ in 0..60 {
+        fwd = drag(fwd, 0.0, 1.0, outside);
+    }
+    assert!(fwd.pitch.abs() < 0.05, "{}", fwd.pitch.to_degrees());
 }
 
 #[test]
@@ -1914,25 +1932,25 @@ fn looking_up_indoors_keeps_the_fly_in_view_and_the_eye_off_the_floor() {
                 ..default()
             };
             let hall = hall(&s, under_m);
-            let pose = region_chase_pose_rigged(&s, |_, _| 0.0, None, &hall);
+            let pose = region_chase_pose_among(&s, |_, _| 0.0, &hall);
             let what = format!("{deg}° over a floor {under_m} m down: {pose:?}");
             // The view looks where its pitch says.
             let look = pose.target - pose.eye;
             let up = look.y.atan2(look.xz().length()).to_degrees();
-            assert!((up - f64::from(deg) - 5.0).abs() < 1e-3, "{what}");
+            assert!((up - f64::from(deg)).abs() < 1e-3, "{what}");
             // The eye stays behind the fly, clear of the floor, and only comes nearer.
             let eye = pose.eye - s.pos_m;
             assert!(eye.z > 0.0 && eye.y > -under_m, "{what}");
             assert!(eye.length() >= INDOOR_NEAREST_M - 1e-9, "{what}");
             assert!(eye.length() <= last + 1e-9, "{what}, {last} m before");
             last = eye.length();
-            // By the time it is level with the fly it is close behind.
-            assert!(deg < 20 || eye.length() <= INDOOR_FAR_M + 1e-3, "{what}");
+            // By the time it is tilted past 20° up it is close behind.
+            assert!(deg < 25 || eye.length() <= INDOOR_FAR_M + 1e-3, "{what}");
             // With room beneath it the eye sinks far enough to keep the fly near the centre.
             let below = up - (-eye.y).atan2(eye.z).to_degrees();
             if under_m >= 1.0 {
-                let kept = 2.0 * CHASE_FLY_BELOW_CENTRE_DEG + 1e-3;
-                assert!((0.0..=kept).contains(&below), "{below}° below in {what}");
+                let kept = CHASE_FLY_BELOW_CENTRE_DEG + 1e-3;
+                assert!((-1e-3..=kept).contains(&below), "{below}° below in {what}");
             }
         }
     }
@@ -1957,11 +1975,11 @@ fn tilting_outdoors_moves_the_eye_and_keeps_the_fly_near_the_centre() {
             let pose = region_chase_pose(&s, |_, _| 0.0);
             let what = format!("{deg}° at {agl} m: {pose:?}");
             let below = below_centre_deg(&pose, s.pos_m);
-            let kept = CHASE_FLY_BELOW_CENTRE_DEG - 1e-3..=2.0 * CHASE_FLY_BELOW_CENTRE_DEG + 1e-3;
+            let kept = -1e-3..=CHASE_FLY_BELOW_CENTRE_DEG + 1e-3;
             assert!(kept.contains(&below), "{below}° below in {what}");
-            // The eye comes down as the view tilts up, and stays above the fly.
+            // The eye comes down as the view tilts up, and never drops below the fly outdoors.
             let above = (pose.eye - s.pos_m).normalize().y;
-            assert!(above > 0.08 && above <= last + 1e-9, "{what}");
+            assert!(above >= -1e-9 && above <= last + 1e-9, "{what}");
             last = above;
         }
     }
@@ -2489,7 +2507,14 @@ mod chase {
         let down = drag + Vec2::Y * 100.0;
         send(&mut app, window, &[(2, Moved, a + down)]);
         let forward = *app.world().resource::<FlyState>();
-        assert_eq!((forward.yaw, forward.pitch), (turned.yaw, turned.pitch));
+        assert_eq!(forward.yaw, turned.yaw);
+        // Forward motion smoothly re-aligns pitch toward 0° (straight ahead).
+        assert!(
+            forward.pitch > turned.pitch && forward.pitch <= 0.0,
+            "{} -> {}",
+            turned.pitch,
+            forward.pitch
+        );
         let ahead = Quat::from_rotation_y(turned.yaw) * Vec3::NEG_Z;
         let went = (forward.pos_m - turned.pos_m).as_vec3();
         assert!(went.normalize().dot(ahead) > 0.999, "{went}");
@@ -2831,9 +2856,9 @@ mod chase {
             "{below}"
         );
         assert!(below.abs() < REGION_FOV_DEG / 2.0, "out of view: {below}");
-        // Tilted down as far as it goes the eye climbs round the fly, which keeps its place in
-        // the view all the way there.
-        for deg in 20..=50 {
+        // Tilted down as far as it goes (−90° overhead), the eye climbs straight above the fly
+        // with zero roll and the fly dead-centre all the way there.
+        for deg in 20..=90 {
             app.world_mut().resource_mut::<FlyState>().pitch = (-deg as f32).to_radians();
             for _ in 0..3 {
                 app.update();
@@ -2849,12 +2874,10 @@ mod chase {
         }
         let cam = camera(&mut app);
         let (below, side) = seen(&cam, fly.pos_m.as_vec3());
-        assert!(
-            (below - 5.0).abs() < 0.05 && side.abs() < 1e-4,
-            "{below} {side}"
-        );
+        assert!(below.abs() < 0.05 && side.abs() < 1e-4, "{below} {side}");
+        assert!(cam.right().y.abs() < 1e-4, "rolled at overhead: {cam:?}");
         let rise = (cam.translation.y - fly.pos_m.y as f32) / want;
-        assert!((rise.asin().to_degrees() - 50.0).abs() < 0.1, "{rise}");
+        assert!((rise - 1.0).abs() < 1e-3, "{rise}");
         // The fly is drawn where it is, at the scale that holds its size on screen.
         let cam = camera(&mut app);
         let pose = *app.world().resource::<FlyPose>();
@@ -2971,10 +2994,7 @@ mod chase {
         let fly = *app.world().resource::<FlyState>();
         let cam = camera(&mut app);
         let (below, side) = seen(&cam, fly.pos_m.as_vec3());
-        assert!(
-            (below - 5.0).abs() < 0.05 && side.abs() < 1e-3,
-            "{below} {side}"
-        );
+        assert!(below.abs() < 0.05 && side.abs() < 1e-3, "{below} {side}");
     }
 
     #[test]
@@ -3016,7 +3036,7 @@ mod chase {
                         "{what}: {below} vs {at_rest}"
                     );
                     if pitch_deg == -START_PITCH_DEG {
-                        assert!(below > 4.0, "{what}: {below}");
+                        assert!(below.abs() < 0.5, "{what}: {below}");
                     }
                 }
             }
@@ -4517,4 +4537,62 @@ fn a_fast_car_crossing_between_frames_hits_a_hovering_fly() {
     let (clear, bump) = hover(3.);
     assert!(bump.is_none());
     assert_eq!(clear.pos_m.x, 0.);
+}
+
+#[test]
+fn region_motion_realigns_chase_pitch_across_all_flight_modes() {
+    let run = |start_pitch_deg: f32, move_local: Vec3| {
+        let mut s = FlyState {
+            pos_m: DVec3::new(0.0, 2_000.0, 0.0),
+            yaw: 0.0,
+            pitch: start_pitch_deg.to_radians(),
+            ..default()
+        };
+        for _ in 0..240 {
+            s = fly_step(s, input(move_local, 1.0 / 60.0), flat(0.0));
+        }
+        chase_look_pitch_deg(s.pitch)
+    };
+
+    // Cruising forward (level) -> 0° straight ahead.
+    assert!(run(-45.0, Vec3::new(0.0, 0.0, -1.0)).abs() < 0.1);
+    // Cruising forward + ascending -> 0° straight ahead.
+    assert!(run(-60.0, Vec3::new(0.0, 1.0, -1.0)).abs() < 0.1);
+    // Cruising forward + descending -> along velocity ray (45° for equal speeds).
+    let diag = run(0.0, Vec3::new(0.0, -1.0, -1.0));
+    assert!((diag - 45.0).abs() < 0.1, "{diag}");
+    // Pure descending -> 90° overhead.
+    assert!((run(0.0, Vec3::new(0.0, -1.0, 0.0)) - 90.0).abs() < 0.1);
+    // Pure ascending -> 90° overhead.
+    assert!((run(0.0, Vec3::new(0.0, 1.0, 0.0)) - 90.0).abs() < 0.1);
+    // Reversing (level) -> 0° straight ahead.
+    assert!(run(-45.0, Vec3::new(0.0, 0.0, 1.0)).abs() < 0.1);
+    // Reversing + ascending -> facing -v (45° forward and down).
+    let rev_up = run(0.0, Vec3::new(0.0, 1.0, 1.0));
+    assert!((rev_up - 45.0).abs() < 0.1, "{rev_up}");
+    // Reversing + descending -> 90° overhead.
+    assert!((run(0.0, Vec3::new(0.0, -1.0, 1.0)) - 90.0).abs() < 0.1);
+
+    // Hovering and pure strafing hold the last angle.
+    assert!((run(-37.0, Vec3::ZERO) - 37.0).abs() < 1e-3);
+    assert!((run(-37.0, Vec3::X) - 37.0).abs() < 1e-3);
+
+    // Manual tilt during movement is never fought on that frame.
+    let moving = FlyState {
+        pos_m: DVec3::new(0.0, 2_000.0, 0.0),
+        pitch: -20f32.to_radians(),
+        ..default()
+    };
+    let tilted = fly_step(
+        moving,
+        FlyInput {
+            move_local: Vec3::new(0.0, 0.0, -1.0),
+            look_delta: Vec2::new(0.0, 50.0),
+            dt_s: 1.0 / 60.0,
+            ..default()
+        },
+        flat(0.0),
+    );
+    let expected = moving.pitch - 50.0 * LOOK_RADIANS_PER_PX;
+    assert!((tilted.pitch - expected).abs() < 1e-6);
 }

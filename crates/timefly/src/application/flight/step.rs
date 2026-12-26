@@ -88,7 +88,7 @@ pub fn orbit_fly_step(
         indoors,
         ..default()
     };
-    let new_pitch = view_pitch(&state, &look_input, true);
+    let new_pitch = view_pitch(&state, &look_input, true, None);
     let d_pitch = new_pitch - state.pitch;
     let off = state.pos_m - pivot;
     let off_h = bevy::math::DQuat::from_rotation_y(f64::from(d_yaw)) * off;
@@ -140,7 +140,13 @@ pub fn fly_step_reporting(
 ) -> (FlyState, Option<FlyBumped>) {
     let dt = step_dt(&input);
     let FlyWish { yaw, velocity, .. } = fly_wish(&state, &input, &surface_m);
-    let pitch = view_pitch(&state, &input, velocity != DVec3::ZERO);
+    let auto_look = if input.look_delta.y == 0.0 {
+        let fwd = (Quat::from_rotation_y(yaw) * Vec3::NEG_Z).as_dvec3();
+        timefly_core::flight::chase::motion_look_pitch_deg(velocity.dot(fwd), velocity.y)
+    } else {
+        None
+    };
+    let pitch = view_pitch(&state, &input, velocity != DVec3::ZERO, auto_look);
     let (moved, bumped) = sweep_fly(state, velocity, dt, input.confined, surface_m, obstacles);
     (
         FlyState {
@@ -370,21 +376,42 @@ fn step_dt(input: &FlyInput) -> f32 {
     }
 }
 
-/// The view pitch (radians) after a step's drag: up to [`MAX_PITCH_DEG`], or to
-/// [`INDOOR_MAX_PITCH_DEG`] indoors ([`FlyInput::indoors`]). A view tilted higher than that as the
-/// fly comes out comes down at [`OUTDOOR_PITCH_DEG_PER_S`], but only while the fly is `moving`: a
-/// view restored indoors keeps its tilt until the building has loaded round it.
-fn view_pitch(state: &FlyState, input: &FlyInput, moving: bool) -> f32 {
+/// The view pitch (radians) after a step's drag (and optional motion-driven target
+/// `auto_look_deg`): up to [`MAX_PITCH_DEG`], or to [`INDOOR_MAX_PITCH_DEG`] indoors
+/// ([`FlyInput::indoors`]). A view tilted higher than that as the fly comes out comes down at
+/// [`OUTDOOR_PITCH_DEG_PER_S`], but only while the fly is `moving`: a view restored indoors keeps
+/// its tilt until the building has loaded round it.
+fn view_pitch(state: &FlyState, input: &FlyInput, moving: bool, auto_look_deg: Option<f64>) -> f32 {
     let highest = MAX_PITCH_DEG.to_radians();
     let wanted = (state.pitch - input.look_delta.y * LOOK_RADIANS_PER_PX).clamp(
         MIN_PITCH_DEG.to_radians(),
         INDOOR_MAX_PITCH_DEG.to_radians(),
     );
+    let dt = step_dt(input);
+    if let Some(look_deg) = auto_look_deg {
+        let target = pitch_for_look_deg(look_deg).to_radians();
+        let ease = if dt > 0.0 {
+            1.0 - (-dt / AUTO_PITCH_EASE_S).exp()
+        } else {
+            0.0
+        };
+        let mut next = wanted + (target - wanted) * ease;
+        if (next - target).abs() < 1e-5 {
+            next = target;
+        }
+        if !input.indoors && wanted > highest {
+            next = next.min((wanted - OUTDOOR_PITCH_DEG_PER_S.to_radians() * dt).max(highest));
+        }
+        return next.clamp(
+            MIN_PITCH_DEG.to_radians(),
+            INDOOR_MAX_PITCH_DEG.to_radians(),
+        );
+    }
     if wanted <= highest || input.indoors {
         return wanted;
     }
     let back = if moving {
-        OUTDOOR_PITCH_DEG_PER_S.to_radians() * step_dt(input)
+        OUTDOOR_PITCH_DEG_PER_S.to_radians() * dt
     } else {
         0.0
     };
@@ -394,7 +421,10 @@ fn view_pitch(state: &FlyState, input: &FlyInput, moving: bool) -> f32 {
 /// The heading and view pitch (radians) after `input`'s turn and drag, for a fly that something
 /// other than [`fly_step`] moves (the nymph under the water); `moving` as [`view_pitch`] takes it.
 pub fn look_step(state: &FlyState, input: &FlyInput, moving: bool) -> (f32, f32) {
-    (turned_yaw(state, input), view_pitch(state, input, moving))
+    (
+        turned_yaw(state, input),
+        view_pitch(state, input, moving, None),
+    )
 }
 
 /// The heading (radians) after a step's turn and drag.

@@ -99,9 +99,9 @@ fn flight_input_touch_controls_the_globe_without_keyboard() {
         window,
         &[(0, Moved, a + down), (1, Moved, b + down)],
     );
-    // Two fingers down look further down, and move nothing.
+    // Two fingers down leave the globe camera locked overhead and move nothing.
     let tilted = look(&app);
-    assert!(tilted > 0.0);
+    assert_eq!(tilted, 0.0);
     assert_eq!(flight(&app), before);
 
     // Drifting apart meanwhile does nothing.
