@@ -317,7 +317,9 @@ jobs:
       # GitHub Pages: at most 1 GB per site and 100 MB per file.
       - name: Check the site against the Pages limits
         run: |
-          du -sh _site _site/*.wasm _site/assets/data/* _site/assets/landuse _site/assets/tables
+          # List subpaths separately from `_site` so GNU `du` does not suppress them as already-counted inodes.
+          du -sh _site/*.wasm _site/assets/data/* _site/assets/landuse _site/assets/tables
+          du -sh _site
           big=$(find _site -type f -size +100M)
           if [ -n "$big" ]; then echo "files over 100 MB: $big"; exit 1; fi
           total=$(du -sk _site | cut -f1)

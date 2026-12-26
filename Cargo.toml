@@ -68,9 +68,10 @@ incremental = false
 # File and line in panic backtraces, for crash reports (spec §20).
 debug = "line-tables-only"
 
-# Shipping builds: tagged Linux packages and, through `web-release`, the web build. Thin LTO
-# already optimizes across codegen units; keeping Cargo's default 16 avoids compiling huge
-# crates (`timefly`, `timefly_landmarks`) as a single monolithic LLVM module.
+# Shipping builds: tagged Linux packages and, through `web-release`, the web build. Keeping
+# Cargo's default 16 codegen units avoids compiling huge crates (`timefly`, `timefly_landmarks`)
+# as a single monolithic LLVM module for native packages (`web-release` overrides this to 1 for
+# wasm size).
 [profile.dist]
 inherits = "release"
 lto = "thin"
@@ -78,18 +79,34 @@ lto = "thin"
 # Web builds (ruling R15): the dist profile without debuginfo. Line tables are no use in the
 # browser (panics report file and line from the panic message itself), and `strip` also drops
 # the wasm `name` section (~31 MB), so browser stack traces show function indices, not names.
+# Single codegen unit is required for GitHub Pages' 100 MiB per-file limit: 16 CGUs under thin
+# LTO duplicated ~131k monomorphized functions and added ~16.5 MiB to each wasm (2026-12-26).
 # Build and serve from `crates/timefly` (wasm-server-runner serves `./assets`):
 #   cargo run --profile web-release -p timefly --target wasm32-unknown-unknown
 [profile.web-release]
 inherits = "dist"
 debug = false
 strip = true
+codegen-units = 1
 
 # Dependencies (Bevy and the rest) optimize for size on the web: GitHub Pages serves at most
-# 100 MB per file, and this took the wasm's code from 61.5 MB to 47.5 MB (2026-12-10). Our own
-# crates, where region generation spends its time, stay at opt-level 3, and so does the vector
-# math they lean on.
+# 100 MB per file, and this took the wasm's code from 61.5 MB to 47.5 MB (2026-12-10). Our
+# region-generation, simulation, rendering and vector-math crates stay at opt-level 3; the
+# one-shot procedural model builders and score crates optimize for size (`timefly_landmarks`
+# alone is ~7.8 MB of source and runs only when spawning a visited landmark).
 [profile.web-release.package."*"]
+opt-level = "s"
+
+[profile.web-release.package.timefly_landmarks]
+opt-level = "s"
+
+[profile.web-release.package.timefly_wildlife]
+opt-level = "s"
+
+[profile.web-release.package.timefly_railways]
+opt-level = "s"
+
+[profile.web-release.package.timefly_score]
 opt-level = "s"
 
 [profile.web-release.package.glam]
