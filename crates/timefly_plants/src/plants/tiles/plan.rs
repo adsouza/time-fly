@@ -19,9 +19,16 @@ pub(super) struct ClassCap {
 }
 
 /// The cap-plus-first nearest instance sets the exclusion distance. Apply symmetric
-/// 2 m hysteresis on both grow and shrink (shrinking immediately when transitioning
-/// from uncapped to capped) to avoid material churn.
-fn class_cap(d: &mut [f32], limit: usize, current: f32, warned: bool) -> ClassCap {
+/// 2 m hysteresis on both grow and shrink during steady flight (shrinking immediately
+/// when transitioning from uncapped to capped, or when newly shown tiles arrive for
+/// the class so parallel tile streaming never leaves more than `limit` instances drawn).
+fn class_cap(
+    d: &mut [f32],
+    limit: usize,
+    current: f32,
+    warned: bool,
+    newly_shown: bool,
+) -> ClassCap {
     let desired = if d.len() > limit {
         *d.select_nth_unstable_by(limit, f32::total_cmp).1
     } else {
@@ -29,6 +36,7 @@ fn class_cap(d: &mut [f32], limit: usize, current: f32, warned: bool) -> ClassCa
     };
     let distance = if current.is_nan()
         || (current == NO_CAP_M && desired < NO_CAP_M)
+        || (newly_shown && desired < current)
         || (desired - current).abs() > 2.0
     {
         desired
@@ -66,6 +74,7 @@ impl PlantTiles {
         for v in &mut self.plan_scratch.by_class {
             v.clear();
         }
+        let mut newly_shown = [false; 4];
         let cam_xz = camera.xz();
         for tile in self.tiles.values() {
             let c = tile.key.class as usize;
@@ -73,6 +82,9 @@ impl PlantTiles {
             let show = tile.last_needed == self.frame;
             if show != tile.shown {
                 visibility.push((tile.key, show));
+                if show {
+                    newly_shown[c] = true;
+                }
             }
             if !show {
                 continue;
@@ -93,6 +105,7 @@ impl PlantTiles {
                 settings.caps[c],
                 self.cap_m[c],
                 self.cap_warned[c],
+                newly_shown[c],
             )
         });
         let refresh = self.refresh_plan(camera, lod_scale, &caps);
@@ -320,12 +333,23 @@ mod tests {
         assert_eq!(plan.refresh, [(tree(0), 0.)]);
         let cap = plan.caps[SizeClass::Tree as usize];
         assert_eq!((cap.distance, cap.drawn, cap.warn_at), (4., 1, Some(4.)));
-        assert_eq!(class_cap(&mut [1., 6.], 1, cap.distance, true).distance, 4.);
-        assert_eq!(class_cap(&mut [1., 7.], 1, cap.distance, true).distance, 7.);
-        // Symmetric 2 m shrink hysteresis, but immediate transition from NO_CAP_M.
-        assert_eq!(class_cap(&mut [1., 2.5], 1, 4., true).distance, 4.);
-        assert_eq!(class_cap(&mut [1., 1.5], 1, 4., true).distance, 1.5);
-        assert_eq!(class_cap(&mut [1., 50.], 1, NO_CAP_M, false).distance, 50.);
+        assert_eq!(
+            class_cap(&mut [1., 6.], 1, cap.distance, true, false).distance,
+            4.
+        );
+        assert_eq!(
+            class_cap(&mut [1., 7.], 1, cap.distance, true, false).distance,
+            7.
+        );
+        // Symmetric 2 m shrink hysteresis during steady flight, but immediate shrink
+        // when transitioning from NO_CAP_M or when newly shown tiles arrive.
+        assert_eq!(class_cap(&mut [1., 2.5], 1, 4., true, false).distance, 4.);
+        assert_eq!(class_cap(&mut [1., 2.5], 1, 4., true, true).distance, 2.5);
+        assert_eq!(class_cap(&mut [1., 1.5], 1, 4., true, false).distance, 1.5);
+        assert_eq!(
+            class_cap(&mut [1., 50.], 1, NO_CAP_M, false, false).distance,
+            50.
+        );
         assert!(!tiles.tiles[&tree(0)].shown);
     }
 }
