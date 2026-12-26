@@ -201,9 +201,11 @@ pub struct TerrainLook {
     /// `xyz`: the region centre's unit direction in the era frame; `w`: `EARTH_RADIUS_M`.
     /// With `frame_north` and `frame_east`, the input of `planet_position_m`.
     pub frame_center: Vec4,
-    /// `xyz`: the unit tangent toward north at the centre (region-local `-z`); `w`: 0.
+    /// `xyz`: the unit tangent toward north at the centre (region-local `-z`); `w`: the ground
+    /// tile level bias (`saved_lens().x` in `ground.wesl`).
     pub frame_north: Vec4,
-    /// `xyz`: the unit tangent toward east at the centre (region-local `+x`); `w`: 0.
+    /// `xyz`: the unit tangent toward east at the centre (region-local `+x`); `w`: the ground
+    /// tile anisotropic stretch (`saved_lens().y` in `ground.wesl`).
     pub frame_east: Vec4,
     /// Dunes are enabled when w is one.
     pub wind: Vec4,
@@ -278,8 +280,11 @@ pub fn terrain_look(
             SNOW_HUE_FACTOR,
         ),
         frame_center: basis.center.as_vec3().extend(EARTH_RADIUS_M as f32),
-        frame_north: basis.north.as_vec3().extend(0.0),
-        frame_east: basis.east.as_vec3().extend(0.0),
+        frame_north: basis
+            .north
+            .as_vec3()
+            .extend(super::ground_tiles::DEFAULT_BIAS),
+        frame_east: basis.east.as_vec3().extend(1.0),
         wind: wind.as_vec3().extend(if dunes { 1.0 } else { 0.0 }),
         dunes: Vec4::new(
             DUNE_SPACING_M,
