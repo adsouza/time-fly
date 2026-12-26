@@ -116,12 +116,14 @@ mod tests {
     use crate::terrain::tests::scene::{region, scene_app};
 
     /// A tile with a mapped roof in the survey cell `(x, 0)`, or with none.
-    fn tile(world: &mut World, roof: Option<i32>) -> ShownTile {
+    fn tile(world: &mut World, key: SettlementTileKey, roof: Option<i32>) -> ShownTile {
         let mut layout = TileLayout::default();
         if let Some(x) = roof {
             Arc::make_mut(&mut layout.survey.roofs).cover(x, 0);
         }
         ShownTile {
+            key,
+            max_height_m: 0.0,
             kite_roofs: default(),
             pens: default(),
             layout: Arc::new(layout),
@@ -131,14 +133,16 @@ mod tests {
             entity: world.spawn_empty().id(),
             full: Vec::new(),
             block: Vec::new(),
+            block_hidden: Vec::new(),
             occupied_slots: 0,
         }
     }
 
     fn put(app: &mut App, ix: i64, roof: Option<i32>) {
-        let tile = tile(app.world_mut(), roof);
+        let key = SettlementTileKey { ix, iz: 0 };
+        let tile = tile(app.world_mut(), key, roof);
         let mut tiles = app.world_mut().resource_mut::<SettlementTiles>();
-        tiles.shown.insert(SettlementTileKey { ix, iz: 0 }, tile);
+        tiles.shown.insert(key, tile);
     }
 
     /// The rows the ground reads the roofs from after a frame, if it reads any.

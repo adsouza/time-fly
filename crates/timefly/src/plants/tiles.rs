@@ -150,7 +150,7 @@ const JUMP_M: f64 = 2_000.0;
 pub const PLANT_POOL_CHUNK: usize = 8;
 /// WebGL2 has no crossfade between levels of detail (`crate::webgl`): the sets change them at once
 /// themselves, which spares Bevy measuring the distance to every slot in every frame.
-pub(crate) const SUDDEN_LODS: bool = cfg!(all(feature = "webgl", target_arch = "wasm32"));
+pub(crate) use crate::scene::SUDDEN_LODS;
 /// Placed tiles kept per class: this many times the class's needed set.
 pub const CACHE_FACTOR: usize = 2;
 /// The classes streamed here: every one (boulders since M4 Task 10).

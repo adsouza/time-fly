@@ -19,6 +19,7 @@
 use crate::scene::RoadMeshSystems;
 use crate::scene::{PlantTileSystems, PlantViewSystems};
 pub use timefly_settlement::finishes;
+mod crowds;
 mod golf;
 mod kites;
 pub use timefly_settlement::kits;
@@ -49,6 +50,7 @@ use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::region::RegionSnapshotChanged;
 use crate::render_origin::RenderOriginSystems;
 
+pub use crowds::{LoneBuildingCrowd, building_crowd_layout};
 pub use pools::{SettlementAssets, SettlementBuilding, SettlementTileEntity};
 pub use tiles::{SettlementSettings, SettlementTileSystems, SettlementTiles, SettlementsReady};
 
@@ -78,6 +80,7 @@ impl Plugin for SettlementPlugin {
             .add_plugins((
                 material::SettlementMaterialPlugin,
                 markers::SettlementMarkersPlugin,
+                crowds::SettlementCrowdDrawPlugin,
             ))
             .init_resource::<crate::scene::RegionAssetTurn>()
             .add_systems(Startup, start_warming_settlement_tables)
@@ -143,10 +146,14 @@ fn start_warming_settlement_tables() {
 /// and `Assets<SettlementMaterial>`, and a [`crate::scene::PlantView`] the test writes.
 pub fn add_headless_settlement_systems(app: &mut App) {
     add_settlement_systems(app);
+    app.world_mut()
+        .resource_mut::<SettlementSettings>()
+        .block_crowds = false;
 }
 
 fn add_settlement_systems(app: &mut App) {
     crate::clock::add_load_clock(app);
+    crowds::add_building_crowd_systems(app);
     app.add_message::<RegionSnapshotChanged>()
         .init_resource::<SettlementSettings>()
         .init_resource::<SettlementTiles>()

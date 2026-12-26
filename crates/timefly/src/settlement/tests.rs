@@ -84,6 +84,8 @@ fn app(settings: SettlementSettings) -> App {
         .init_resource::<Ready>()
         .add_systems(Last, collect);
     add_headless_settlement_systems(&mut app);
+    let mut settings = settings;
+    settings.block_crowds = false;
     app.insert_resource(settings);
     app
 }

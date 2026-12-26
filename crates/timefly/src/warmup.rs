@@ -94,6 +94,11 @@ use crate::scatter::{ScatterMaterial, scatter_material};
 use crate::scene::GlobeRenderStatus;
 use crate::scene::ScatterRange;
 use crate::scene::region_look;
+use crate::settlement::LoneBuildingCrowd;
+use crate::settlement::kits::shipped_kits;
+use crate::settlement::material::{SettlementMaterial, settlement_crowd_material};
+use crate::settlement::meshes::block_mesh;
+use crate::settlement::textures::kit_texture_arrays;
 use crate::sky::{SkyMaterial, distance_fog, sky_params};
 use crate::terrain::ground_tiles::{GroundWarmUp, SavedImages};
 use crate::terrain::material::{
@@ -295,6 +300,7 @@ struct WarmupAssets<'w> {
     fly: ResMut<'w, Assets<DragonflyMaterial>>,
     scatter: ResMut<'w, Assets<ScatterMaterial>>,
     plant: ResMut<'w, Assets<PlantMaterial>>,
+    settlement: ResMut<'w, Assets<SettlementMaterial>>,
 }
 
 /// Gathers the globe's status and the render probe, decides with [`warmup_action`], and
@@ -545,12 +551,14 @@ fn spawn_secondary_warmup(
     secondary: SecondaryWarmup,
 ) -> Vec<Entity> {
     let WarmupAssets {
+        images,
         meshes,
         underwater: underwater_m,
         submerged: submerged_m,
         fly: fly_m,
         scatter: scatter_m,
         plant: plant_m,
+        settlement: settlement_m,
         ..
     } = assets;
     let SecondaryWarmup {
@@ -682,6 +690,26 @@ fn spawn_secondary_warmup(
                 .id()
         })
         .collect::<Vec<_>>();
+    let (kit_colour_img, kit_normal_img) = kit_texture_arrays();
+    let kit_colour = images.add(kit_colour_img);
+    let kit_normal = images.add(kit_normal_img);
+    let block_crowd = commands
+        .spawn((
+            Name::new("Warm-up building crowd"),
+            Mesh3d(stand_in(block_mesh())),
+            MeshMaterial3d(settlement_m.add(settlement_crowd_material(
+                &shipped_kits().families[0],
+                &kit_colour,
+                &kit_normal,
+            ))),
+            MeshTag::new(0),
+            Transform::IDENTITY,
+            NoFrustumCulling,
+            NotShadowCaster,
+            LoneBuildingCrowd,
+            layer.clone(),
+        ))
+        .id();
     let mut entities = vec![
         commands
             .spawn(fly("Warm-up dragonfly body", fly_m.add(body_material())))
@@ -692,6 +720,7 @@ fn spawn_secondary_warmup(
         commands.spawn(boulder).id(),
         commands.spawn(field_boulder).id(),
         commands.spawn(collar).id(),
+        block_crowd,
     ];
     entities.extend(under.map(|p| commands.spawn(p).id()));
     entities.extend(submerged.map(|part| commands.spawn(part).id()));
@@ -798,6 +827,7 @@ mod tests {
             .init_asset::<DragonflyMaterial>()
             .init_asset::<ScatterMaterial>()
             .init_asset::<PlantMaterial>()
+            .init_asset::<SettlementMaterial>()
             .insert_resource(GlobeRenderStatus::LoadingData)
             .add_plugins(RegionWarmupPlugin);
         app
@@ -862,9 +892,9 @@ mod tests {
             (counts.collect::<Vec<_>>(), ground)
         };
         let (drawn, ground) = triangles(None);
-        assert!(drawn.len() == 9 && !drawn.contains(&0), "{drawn:?}");
+        assert!(drawn.len() == 10 && !drawn.contains(&0), "{drawn:?}");
         assert!(ground, "the ground's tiles are drawn too");
-        assert_eq!(triangles(Some(chrome)), (vec![0; 9], false));
+        assert_eq!(triangles(Some(chrome)), (vec![0; 10], false));
     }
 
     /// Review Focus 5's rule for the warm-up: it leaves no entity and no asset behind.
@@ -931,8 +961,8 @@ mod tests {
         // and secondary stand-ins spawn now that the globe is interactive.
         app.update();
         let entities = app.world().resource::<RegionWarmup>().entities.clone();
-        assert_eq!(entities.len(), 22);
-        assert_eq!(asset_counts(&app), [14, 9, 3, 1, 2, 1, 1, 2, 3, 2, 3, 4]);
+        assert_eq!(entities.len(), 23);
+        assert_eq!(asset_counts(&app), [16, 10, 3, 1, 2, 1, 1, 2, 3, 2, 3, 4]);
         assert_eq!(
             parts(&app),
             (WarmupPhase::Shadows { frames: 0 }, true, true)

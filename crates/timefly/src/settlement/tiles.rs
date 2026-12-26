@@ -75,6 +75,8 @@ pub struct SettlementSettings {
     pub full_cap: usize,
     /// The most blocks drawn, ranked by apparent size with a mapped preference.
     pub block_cap: usize,
+    /// Draw block-tier buildings via instanced vertex-buffer crowds instead of one entity each.
+    pub block_crowds: bool,
 }
 
 impl Default for SettlementSettings {
@@ -84,6 +86,7 @@ impl Default for SettlementSettings {
             budgeted: web.then(|| Duration::from_secs_f64(WEB_SETTLEMENT_BUDGET_MS / 1000.0)),
             full_cap: if web { 3_000 } else { 6_000 },
             block_cap: if web { 10_000 } else { 20_000 },
+            block_crowds: true,
         }
     }
 }
@@ -97,6 +100,9 @@ pub struct SettlementsReady {
 
 /// A placed tile and its entity.
 pub struct ShownTile {
+    pub key: SettlementTileKey,
+    /// Maximum building height (m) in this tile, for coarse frustum culling.
+    pub max_height_m: f32,
     /// Full-detail buildings with a kite launch point in unit mesh space.
     pub kite_roofs: std::collections::BTreeMap<usize, Vec3>,
     /// Stockyards and the livestock each keeps.
@@ -110,9 +116,12 @@ pub struct ShownTile {
     pub obstacles: Arc<[timefly_core::flight::obstacles::Obstacle]>,
     pub entity: Entity,
     /// Each building's full and block entities, in the layout's order: only while drawn in that
-    /// tier (`super::pools::apply_caps`).
+    /// tier (`super::pools::apply_caps`). Under `block_crowds`, active block slots hold
+    /// `Entity::PLACEHOLDER`.
     pub full: Vec<Option<Entity>>,
     pub block: Vec<Option<Entity>>,
+    /// Per-building hidden flag when drawn via block crowds (`Entity::PLACEHOLDER`).
+    pub block_hidden: Vec<bool>,
     /// Both tiers count, including entities hidden within the keep margin.
     pub(super) occupied_slots: usize,
 }
@@ -449,7 +458,7 @@ pub(super) fn paint_clearings(
     tiles: Res<SettlementTiles>,
     view: Option<Res<PlantView>>,
     clearings: Option<ResMut<TerrainClearings>>,
-    mut last: Local<Option<ClearingSignature>>,
+    mut last: Local<Option<(u64, u64, [f64; 2])>>,
 ) {
     let Some(mut clearings) = clearings else {
         return;
@@ -461,12 +470,12 @@ pub(super) fn paint_clearings(
     };
     let side = f64::from(CLEARING_BUCKET_M);
     let centre = [view.camera_local_m.x, view.camera_local_m.z].map(|c| (c / side).round() * side);
-    let mut keys: Vec<SettlementTileKey> = tiles.shown.keys().copied().collect();
-    keys.sort_unstable();
-    let signature = (tiles.generation, keys, centre);
+    let signature = (tiles.generation, tiles.shown_revision, centre);
     if last.as_ref() == Some(&signature) {
         return;
     }
+    let mut keys: Vec<SettlementTileKey> = tiles.shown.keys().copied().collect();
+    keys.sort_unstable();
     // Landmarks first: their footprints and shoulders carry no field or painted canopy either.
     // Their wide edges wander, where a village's stays near its houses. A wild precinct is no
     // clearing: the works grade took its fields out of the land use, and its forest stays.
@@ -513,8 +522,7 @@ pub(super) fn paint_clearings(
     }));
     let verges = rects.len() - wandering;
     // The city districts' paved ground, which the paint lays under their houses.
-    let paved: Vec<u32> = signature
-        .1
+    let paved: Vec<u32> = keys
         .iter()
         .flat_map(|k| tiles.shown[k].field.paved().iter())
         .filter(|(r, _)| (r.centre[0] - centre[0]).hypot(r.centre[1] - centre[1]) < PAVED_RANGE_M)
@@ -526,7 +534,7 @@ pub(super) fn paint_clearings(
     // The ringed temple cities' rings, one square each on its temple, however many tiles its
     // districts lie in.
     let mut rings = Vec::new();
-    for k in &signature.1 {
+    for k in &keys {
         for &r in tiles.shown[k].field.rings() {
             timefly_core::settlement::field::add_ring(&mut rings, r);
         }
@@ -535,7 +543,7 @@ pub(super) fn paint_clearings(
     rects.extend(rings);
     // The bazaar streets, one rect each, however many districts they cross.
     let mut bazaars = Vec::new();
-    for k in &signature.1 {
+    for k in &keys {
         for &r in tiles.shown[k].field.bazaars() {
             timefly_core::settlement::field::add_ring(&mut bazaars, r);
         }
@@ -544,14 +552,13 @@ pub(super) fn paint_clearings(
     rects.extend(bazaars);
     // The villages' and towns' clearings, each the outline round its houses.
     let mut outlines = vec![None; rects.len()];
-    for k in &signature.1 {
+    for k in &keys {
         for (r, o) in tiles.shown[k].field.painted_land() {
             rects.push(*r);
             outlines.push(o.copied());
         }
     }
-    let farms = signature
-        .1
+    let farms = keys
         .iter()
         .flat_map(|k| tiles.shown[k].field.farms().iter().copied())
         .collect();

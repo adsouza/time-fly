@@ -27,18 +27,32 @@
 // the last stretch before the cap's rank, so they melt into the roofscape the terrain paints
 // under them instead of ending in a hard ring (NYC from 8 km, 2026-12-10).
 
+@if(!SETTLEMENT_CROWD)
 import bevy_pbr::render::mesh_functions::{get_world_from_local, get_tag, mesh_normal_local_to_world};
-@if(VISIBILITY_RANGE_DITHER)
+@if(VISIBILITY_RANGE_DITHER && !SETTLEMENT_CROWD)
 import bevy_pbr::render::mesh_functions::get_visibility_range_dither_level;
 @if(VISIBILITY_RANGE_DITHER)
 import bevy_pbr::render::pbr_functions::visibility_range_dither;
 import bevy_pbr::render::mesh_view_bindings::view;
+@if(DISTANCE_FOG)
+import bevy_pbr::render::mesh_view_bindings::fog;
+@if(DISTANCE_FOG)
+import bevy_pbr::render::mesh_view_types::FOG_MODE_EXPONENTIAL_SQUARED;
+@if(DISTANCE_FOG)
+import bevy_pbr::render::pbr_types::{pbr_input_new, STANDARD_MATERIAL_FLAGS_FOG_ENABLED_BIT};
 import bevy_pbr::render::view_transformations::position_world_to_clip;
 import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
 import bevy_pbr::render::pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing};
 import bevy_pbr::render::forward_io::{VertexOutput, FragmentOutput};
 import package::daylight::daylight_share;
 import package::growth::grown;
+
+@if(DISTANCE_FOG)
+fn use_fog_only(fog_world: vec3<f32>) -> bool {
+    let scaled_ray = (fog_world - view.world_position.xyz) * fog.be.x;
+    return fog.mode == FOG_MODE_EXPONENTIAL_SQUARED && fog.base_color.a >= 1.0
+        && dot(scaled_ray, scaled_ray) >= 8.0;
+}
 
 // `SettlementLook` in settlement/material.rs.
 struct SettlementLook {
@@ -66,15 +80,26 @@ struct Vertex {
     @location(1) normal: vec3<f32>,
     @location(2) uv: vec2<f32>,
     @location(5) color: vec4<f32>,
+    @if(SETTLEMENT_CROWD)
+    @location(6) origin_yaw: vec4<f32>,
+    @if(SETTLEMENT_CROWD)
+    @location(7) inst_scale: vec3<f32>,
+    @if(SETTLEMENT_CROWD)
+    @location(8) inst_tag: u32,
+    @if(SETTLEMENT_CROWD)
+    @location(9) inst_dither: i32,
 }
 
 struct SettlementVertexOutput {
     @builtin(position) position: vec4<f32>,
     @location(0) world_position: vec4<f32>,
     @location(1) world_normal: vec3<f32>,
+    @if(!SETTLEMENT_BLOCK)
     // Metres on the face, in textures (look.params.x), offset by the seed.
     @location(2) uv: vec2<f32>,
+    @if(!SETTLEMENT_BLOCK)
     @location(3) world_tangent: vec3<f32>,
+    @if(!SETTLEMENT_BLOCK)
     @location(4) world_bitangent: vec3<f32>,
     @location(5) @interpolate(flat) instance_index: u32,
     @location(10) @interpolate(flat) tag: u32,
@@ -990,15 +1015,42 @@ fn ivy(p: vec2<f32>, half: f32, height: f32, seed: u32, pixel: f32, base: vec3<f
     return mix(base, green, cover);
 }
 
+@if(SETTLEMENT_CROWD)
+fn inst_world_from_local(origin_yaw: vec4<f32>, scale: vec3<f32>) -> mat4x4<f32> {
+    let c = cos(origin_yaw.w);
+    let s = sin(origin_yaw.w);
+    return mat4x4<f32>(
+        vec4<f32>(c * scale.x, 0.0, -s * scale.x, 0.0),
+        vec4<f32>(0.0, scale.y, 0.0, 0.0),
+        vec4<f32>(s * scale.z, 0.0, c * scale.z, 0.0),
+        vec4<f32>(origin_yaw.xyz, 1.0),
+    );
+}
+
+@if(SETTLEMENT_CROWD)
+fn inst_normal_to_world(n: vec3<f32>, yaw: f32, scale: vec3<f32>) -> vec3<f32> {
+    let inv = n / max(scale, vec3<f32>(1e-6));
+    let c = cos(yaw);
+    let s = sin(yaw);
+    return normalize(vec3<f32>(c * inv.x + s * inv.z, inv.y, -s * inv.x + c * inv.z));
+}
+
 @vertex
 fn vertex(in: Vertex) -> SettlementVertexOutput {
+    @if(!SETTLEMENT_CROWD)
     let world_from_local = get_world_from_local(in.instance_index);
+    @if(SETTLEMENT_CROWD)
+    let world_from_local = inst_world_from_local(in.origin_yaw, in.inst_scale);
+    @if(!SETTLEMENT_CROWD)
+    let base_tag = get_tag(in.instance_index);
+    @if(SETTLEMENT_CROWD)
+    let base_tag = in.inst_tag;
     let painted_as = u32(round(in.color.b * 255.0));
     let packed = in.color.g > 0.5 && (painted_as == PACKED_ROOF || painted_as == PACKED_WALL);
     var place = in.position;
     if packed {
         // Each plot of a packed block at its own height.
-        let plot = pcg((get_tag(in.instance_index) & 0xFFFFFFu) ^ (u32(in.uv.x + 0.5) * 73856093u));
+        let plot = pcg((base_tag & 0xFFFFFFu) ^ (u32(in.uv.x + 0.5) * 73856093u));
         place.y *= mix(PACKED_LEAST, 1.0, unit(plot));
     }
     var world = (world_from_local * vec4<f32>(place, 1.0)).xyz;
@@ -1009,22 +1061,24 @@ fn vertex(in: Vertex) -> SettlementVertexOutput {
     if !survey {
         world.y -= dot(d, d) / (2.0 * look.params.z);
     }
+    @if(!SETTLEMENT_CROWD)
     let scale = vec3<f32>(
         length(world_from_local[0].xyz),
         length(world_from_local[1].xyz),
         length(world_from_local[2].xyz),
     );
+    @if(SETTLEMENT_CROWD)
+    let scale = in.inst_scale;
     let axis_a = face_axis_a(in.normal);
     let axis_b = face_axis_b(in.normal);
     // `face_uv_scale`: the instance's scale along the face's axes.
     let metres = in.uv * vec2<f32>(dot(axis_a, scale), dot(axis_b, scale));
     // A single survey chunk can hold walls from many buildings.
-    var tag = get_tag(in.instance_index);
+    var tag = base_tag;
     if survey {
         tag = (u32(in.color.b) << 24u) | u32(in.color.r);
     }
     let seed = tag & 0xFFFFFFu;
-    let offset = vec2<f32>(unit(seed), unit(seed ^ 0x5bd1e995u));
     var out: SettlementVertexOutput;
     // The block tier thins out before its cap: a box ranks as the cap ranks it (its distance,
     // scaled down for a tall one, `block_rank`), and is kept while its seed's draw is under
@@ -1044,11 +1098,20 @@ fn vertex(in: Vertex) -> SettlementVertexOutput {
     }
     out.position = position_world_to_clip(world);
     out.world_position = vec4<f32>(world, 1.0);
+    @if(!SETTLEMENT_CROWD)
     out.world_normal = mesh_normal_local_to_world(in.normal, in.instance_index);
-    out.uv = metres / look.params.x + offset;
-    out.world_tangent = normalize((world_from_local * vec4<f32>(axis_a, 0.0)).xyz);
-    out.world_bitangent = normalize((world_from_local * vec4<f32>(axis_b, 0.0)).xyz);
+    @if(SETTLEMENT_CROWD)
+    out.world_normal = inst_normal_to_world(in.normal, in.origin_yaw.w, scale);
+    @if(!SETTLEMENT_BLOCK) {
+        let offset = vec2<f32>(unit(seed), unit(seed ^ 0x5bd1e995u));
+        out.uv = metres / look.params.x + offset;
+        out.world_tangent = normalize((world_from_local * vec4<f32>(axis_a, 0.0)).xyz);
+        out.world_bitangent = normalize((world_from_local * vec4<f32>(axis_b, 0.0)).xyz);
+    }
+    @if(!SETTLEMENT_CROWD)
     out.instance_index = in.instance_index;
+    @if(SETTLEMENT_CROWD)
+    out.instance_index = 0u;
     out.tag = tag;
     out.part = vec2<f32>(round(in.color.r * 255.0), in.color.g);
     out.face_m = metres;
@@ -1081,6 +1144,7 @@ fn vertex(in: Vertex) -> SettlementVertexOutput {
             out.openings.x = f32(select(SASH_FRONT, CHURCH_WINDOW, church));
             out.part.y = HEAD_CODE;
         }
+        @if(!SETTLEMENT_BLOCK)
         out.world_tangent = cross(in.normal, face_axis_b(in.normal));
     }
     if u32(code) == STREET_BLOCK || u32(code) == STREET_YARD {
@@ -1100,7 +1164,9 @@ fn vertex(in: Vertex) -> SettlementVertexOutput {
         out.face_m = v.face_m;
         out.openings = vec3<f32>(code, v.detail);
     }
-    @if(VISIBILITY_RANGE_DITHER)
+    @if(VISIBILITY_RANGE_DITHER && SETTLEMENT_CROWD)
+    out.visibility_range_dither = in.inst_dither;
+    @if(VISIBILITY_RANGE_DITHER && !SETTLEMENT_CROWD)
     out.visibility_range_dither = get_visibility_range_dither_level(
         in.instance_index,
         world_from_local[3],
@@ -1112,10 +1178,16 @@ fn vertex(in: Vertex) -> SettlementVertexOutput {
 fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
     @if(VISIBILITY_RANGE_DITHER)
     visibility_range_dither(in.position, in.visibility_range_dither);
+    // Derivatives in uniform control flow only (Tint rejects fwidth under branches).
+    let face_w = fwidth(in.face_m);
+    let pixel = length(face_w);
     let tag = in.tag;
     let material = min((tag >> 24u) & 63u, 4u);
     let seed = tag & 0xFFFFFFu;
     let face = normalize(in.world_normal);
+    @if(SETTLEMENT_BLOCK)
+    let block = true;
+    @if(!SETTLEMENT_BLOCK)
     let block = in.part.y > 0.5;
     let code = u32(in.openings.x);
     // The generic block box marks every face as roof, including its walls.
@@ -1124,12 +1196,15 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     let entry = material * 2u + u32(roof);
     let surface = look.surfaces[entry];
     let jitter = finish_tint(seed, roof);
-    // Sampled whatever the tier (uniform control flow), the block tier's then unused.
     let layer = i32(surface.x);
+    @if(!SETTLEMENT_BLOCK)
     let texel = textureSample(colour_array, colour_sampler, in.uv, layer).rgb;
+    @if(!SETTLEMENT_BLOCK)
     let nr = textureSample(normal_array, normal_sampler, in.uv, layer);
+    @if(!SETTLEMENT_BLOCK)
     let tangent_normal = nr.xyz * 2.0 - 1.0;
     // Texture rows run down the face while its second axis runs up: flip the bitangent's.
+    @if(!SETTLEMENT_BLOCK)
     let bent = normalize(
         in.world_tangent * tangent_normal.x
             - in.world_bitangent * tangent_normal.y
@@ -1143,33 +1218,44 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     let modern = balcony != 0u || house || (urban && !town
         && (block || code == 5u || code == 6u) && abs(face.y) < 0.5);
     var o = vec2<f32>(0.0);
-    if wall && !modern {
-        o = opening(code, in.face_m, in.openings.y, in.openings.z, seed);
+    @if(!SETTLEMENT_BLOCK) {
+        if wall && !modern {
+            o = opening(code, in.face_m, in.openings.y, in.openings.z, seed);
+        }
     }
     let painted = max(o.x, o.y) > 0.5;
     let opening_colour = select(RECESS, TIMBER * jitter, o.y > 0.5);
-    let weather = select(vec3<f32>(1.0), weathering(in.face_m, seed), wall);
+    var weather = vec3<f32>(1.0);
+    @if(!SETTLEMENT_BLOCK) {
+        if wall {
+            weather = weathering(in.face_m, seed);
+        }
+    }
     let hue = select(
         vec3<f32>(1.0),
         wall_hue(seed, facade, u32(layer)),
         facade > 0u && !roof,
     );
     let mean_colour = look.means[entry].rgb;
+    @if(!SETTLEMENT_BLOCK)
     let near_base = texel * surface.yzw * weather;
+    @if(!SETTLEMENT_BLOCK)
     var base = select(near_base, mean_colour, block);
+    @if(SETTLEMENT_BLOCK)
+    var base = mean_colour;
     let flat_mix = select(0.0, flat_share(facade, u32(layer)), roof && face.y > 0.97);
     if flat_mix > 0.0 && (code >= STREET_BLOCK || code == OPENINGS_CITY_BLOCK) {
         // A whole block's roofs: their mean, for the houses' own to vary.
         base = mix(mean_colour, FLAT_ROOFS_MEAN, flat_mix);
     } else if flat_mix > 0.0 {
         // The covering's colour, with the kit's own grain close by.
+        @if(!SETTLEMENT_BLOCK)
         let grain = select(near_base / max(mean_colour, vec3<f32>(0.01)), vec3<f32>(1.0), block);
+        @if(SETTLEMENT_BLOCK)
+        let grain = vec3<f32>(1.0);
         base = flat_roof(seed, mean_colour, flat_mix) * clamp(grain, vec3<f32>(0.5), vec3<f32>(1.6));
     }
     var albedo = select(base * jitter * hue, opening_colour, painted);
-    // Derivatives in uniform control flow only (Tint rejects fwidth under the `block` branch).
-    let face_w = fwidth(in.face_m);
-    let pixel = length(face_w);
     var glazing = 0.0;
     if modern {
         let tower = !house && facade == FACADE_GLAZED && in.openings.z >= FACADE_TOWER_M;
@@ -1306,42 +1392,56 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     }
     // Surface layers: baked brick, whitewash and stone. Keep ivy off glass, modern curtain walls,
     // and apartment blocks.
-    let masonry = layer == 0 || layer == 2 || layer == 6;
-    if wall
-        && !modern
-        && code != 5u
-        && code < RECESSED
-        && code != 6u
-        && glazing <= 0.0
-        && !painted
-        && masonry
-        && (tag >> 31u) != 0u
-        && abs(face.y) < 0.08
-    {
-        let side = select(1u, 2u, face.x > 0.0) + select(0u, 2u, face.z > 0.0);
-        albedo = ivy(in.face_m, in.openings.y, in.openings.z, seed ^ (side * 7919u), pixel, albedo);
+    @if(!SETTLEMENT_BLOCK) {
+        let masonry = layer == 0 || layer == 2 || layer == 6;
+        if wall
+            && !modern
+            && code != 5u
+            && code < RECESSED
+            && code != 6u
+            && glazing <= 0.0
+            && !painted
+            && masonry
+            && (tag >> 31u) != 0u
+            && abs(face.y) < 0.08
+        {
+            let side = select(1u, 2u, face.x > 0.0) + select(0u, 2u, face.z > 0.0);
+            albedo = ivy(in.face_m, in.openings.y, in.openings.z, seed ^ (side * 7919u), pixel, albedo);
+        }
     }
     // The brick normal map belongs to the rear and party walls. The
     // dressed stone, wooden cornice and ironwork each have a smooth finish.
     let smooth_finish = code == BROWNSTONE_FRONT || code == SANDSTONE || code == CORNICE || code == IRON
             || code == MARBLE_FRONT || code == MARBLE_STEP;
+    @if(!SETTLEMENT_BLOCK)
     let normal = select(bent, face, block || smooth_finish || painted || glazing > 0.25);
+    @if(SETTLEMENT_BLOCK)
+    let normal = face;
+    @if(!SETTLEMENT_BLOCK)
     let roughness = mix(
         select(nr.w, 0.95, block || smooth_finish || painted),
         GLASS_ROUGHNESS,
         glazing,
     );
+    @if(SETTLEMENT_BLOCK)
+    let roughness = mix(0.95, GLASS_ROUGHNESS, glazing);
 
     var mesh: VertexOutput;
     mesh.position = in.position;
     mesh.world_position = in.world_position;
     mesh.world_normal = normal;
-    @if(VERTEX_UVS_A)
+    @if(VERTEX_UVS_A && !SETTLEMENT_BLOCK)
     mesh.uv = in.uv;
-    @if(VERTEX_UVS_B)
+    @if(VERTEX_UVS_A && SETTLEMENT_BLOCK)
+    mesh.uv = vec2<f32>(0.0);
+    @if(VERTEX_UVS_B && !SETTLEMENT_BLOCK)
     mesh.uv_b = in.uv;
-    @if(VERTEX_TANGENTS)
+    @if(VERTEX_UVS_B && SETTLEMENT_BLOCK)
+    mesh.uv_b = vec2<f32>(0.0);
+    @if(VERTEX_TANGENTS && !SETTLEMENT_BLOCK)
     mesh.world_tangent = vec4<f32>(in.world_tangent, 1.0);
+    @if(VERTEX_TANGENTS && SETTLEMENT_BLOCK)
+    mesh.world_tangent = vec4<f32>(1.0, 0.0, 0.0, 1.0);
     @if(VERTEX_COLORS)
     mesh.color = vec4<f32>(1.0);
     @if(VERTEX_OUTPUT_INSTANCE_INDEX)
@@ -1350,6 +1450,20 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     mesh.visibility_range_dither = in.visibility_range_dither;
 
     var pbr_input = pbr_input_from_standard_material(mesh, is_front);
+    // Placed after pbr_input_from_standard_material so textureSampleBias stays in uniform
+    // control flow (Tint), while still skipping PBR lighting and shadows behind full fog.
+    @if(DISTANCE_FOG)
+    if use_fog_only(in.world_position.xyz) {
+        var fog_input = pbr_input_new();
+        fog_input.material.flags = STANDARD_MATERIAL_FLAGS_FOG_ENABLED_BIT;
+        fog_input.world_position = in.world_position;
+        fog_input.frag_coord = in.position;
+        var out: FragmentOutput;
+        out.color = main_pass_post_lighting_processing(
+            fog_input, vec4<f32>(fog.base_color.rgb, 1.0),
+        );
+        return out;
+    }
     let finished = grown(albedo, in.world_position.xyz, pbr_input.N);
     pbr_input.material.base_color = vec4<f32>(finished, 1.0);
     pbr_input.material.perceptual_roughness = roughness;

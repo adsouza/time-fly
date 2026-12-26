@@ -52,6 +52,9 @@ pub const CLOUD_LAYER: usize = 7;
 /// Schlick's reflectance at normal incidence for water.
 pub const WATER_F0: f32 = 0.02;
 
+/// Whether LODs switch without a dithered crossfade (WebGL2 build).
+pub(crate) const SUDDEN_LODS: bool = cfg!(all(feature = "webgl", target_arch = "wasm32"));
+
 /// Direction toward the region's sun: west-south-west, about 26° up, so relief reads across a
 /// north-facing view *(call)*.
 pub const REGION_SUN_DIRECTION: Vec3 = Vec3::new(-0.72, 0.42, 0.52);
@@ -206,11 +209,15 @@ pub fn region_assets_due(
 }
 
 /// Claims the current frame for one deferred region-only asset generator. Returns `false` if
-/// another generator has already claimed this frame.
+/// another generator has already claimed this frame. `Startup` (frame 0) is never throttled so
+/// headless tests run every loader immediately.
 pub fn claim_region_asset_turn(turn: Option<&mut RegionAssetTurn>, frame: Option<u32>) -> bool {
     let (Some(turn), Some(frame)) = (turn, frame) else {
         return true;
     };
+    if frame == 0 {
+        return true;
+    }
     if turn.last_frame == Some(frame) {
         return false;
     }
