@@ -69,20 +69,36 @@ fn index_of(path: &str) -> Option<usize> {
     TABLES.iter().position(|t| t.path == path)
 }
 
+/// A table whose path, length and SHA-256 matched the build manifest.
+pub struct VerifiedTable {
+    index: usize,
+    bytes: Vec<u8>,
+}
+
+/// Verify a table's path, size and SHA-256 against the build manifest, releasing spare capacity.
+pub fn verify(path: &str, mut bytes: Vec<u8>) -> Result<VerifiedTable, InstallError> {
+    let index = index_of(path).ok_or_else(|| InstallError::Unknown(path.to_owned()))?;
+    let table = TABLES[index];
+    if bytes.len() as u64 != table.bytes || crate::sha256::sha256_hex(&bytes) != table.sha256 {
+        return Err(InstallError::Mismatch {
+            path: path.to_owned(),
+        });
+    }
+    bytes.shrink_to_fit();
+    Ok(VerifiedTable { index, bytes })
+}
+
 impl TableBatch {
+    /// Insert a table already verified by [`verify`].
+    pub fn insert_verified(&mut self, verified: VerifiedTable) {
+        self.0[verified.index] = Some(verified.bytes);
+    }
+
     /// Accept only the bytes pinned for this path by the build. The table is kept for the
     /// whole game, so spare capacity from reading it (a read grows its buffer by doubling, up
     /// to twice the table) is given back.
-    pub fn insert(&mut self, path: &str, mut bytes: Vec<u8>) -> Result<(), InstallError> {
-        let k = index_of(path).ok_or_else(|| InstallError::Unknown(path.to_owned()))?;
-        let table = TABLES[k];
-        if bytes.len() as u64 != table.bytes || crate::sha256::sha256_hex(&bytes) != table.sha256 {
-            return Err(InstallError::Mismatch {
-                path: path.to_owned(),
-            });
-        }
-        bytes.shrink_to_fit();
-        self.0[k] = Some(bytes);
+    pub fn insert(&mut self, path: &str, bytes: Vec<u8>) -> Result<(), InstallError> {
+        self.insert_verified(verify(path, bytes)?);
         Ok(())
     }
 

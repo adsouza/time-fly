@@ -36,7 +36,10 @@ use timefly_core::settlement::layout::MATERIAL_BAKED_BRICK;
 use timefly_core::settlement::{KitId, SettlementField};
 
 use super::finishes::Finish;
-use super::material::{SettlementMaterial, building_tag, settlement_material};
+use super::material::{
+    SettlementMaterial, building_tag, settlement_block_material, settlement_crowd_material,
+    settlement_material,
+};
 use super::meshes::balconies;
 use super::meshes::{
     MESHES, ROUND_BLOCK_MESHES, Skyline, TOWN_HOUSES, aerial_meshes, block_mesh,
@@ -92,9 +95,15 @@ pub struct SettlementAssets {
     pub street_blocks: Vec<[Handle<Mesh>; 2]>,
     /// A raised building's platform: a unit box ([`platform_mesh`]).
     pub platform: Handle<Mesh>,
-    /// Each kit family's material, by [`KitId`].
+    /// Each kit family's full-tier material, by [`KitId`].
     pub materials: Vec<Handle<SettlementMaterial>>,
     pub finishes: Vec<Handle<SettlementMaterial>>,
+    /// Entity-based block-tier materials (`SETTLEMENT_BLOCK`).
+    pub block_materials: Vec<Handle<SettlementMaterial>>,
+    pub block_finishes: Vec<Handle<SettlementMaterial>>,
+    /// Instanced block-tier crowd materials (`SETTLEMENT_BLOCK` + `SETTLEMENT_CROWD`).
+    pub crowd_materials: Vec<Handle<SettlementMaterial>>,
+    pub crowd_finishes: Vec<Handle<SettlementMaterial>>,
 }
 
 impl SettlementAssets {
@@ -102,6 +111,18 @@ impl SettlementAssets {
         self.materials
             .get(usize::from(kit.0))
             .unwrap_or(&self.materials[0])
+    }
+
+    pub(super) fn block_material(&self, kit: KitId) -> &Handle<SettlementMaterial> {
+        self.block_materials
+            .get(usize::from(kit.0))
+            .unwrap_or(&self.block_materials[0])
+    }
+
+    pub(super) fn crowd_material(&self, kit: KitId) -> &Handle<SettlementMaterial> {
+        self.crowd_materials
+            .get(usize::from(kit.0))
+            .unwrap_or(&self.crowd_materials[0])
     }
 }
 
@@ -111,7 +132,12 @@ pub(super) fn load_settlement_assets(
     mut meshes: ResMut<Assets<Mesh>>,
     mut images: ResMut<Assets<Image>>,
     mut materials: ResMut<Assets<SettlementMaterial>>,
+    mut turn: Option<ResMut<crate::scene::RegionAssetTurn>>,
+    frame: Option<Res<bevy::diagnostic::FrameCount>>,
 ) {
+    if !crate::scene::claim_region_asset_turn(turn.as_deref_mut(), frame.map(|f| f.0)) {
+        return;
+    }
     let (colour, normal) = ensure_kit_textures(&mut images);
     let kits = super::kits::shipped_kits();
     commands.insert_resource(SettlementAssets {
@@ -168,6 +194,58 @@ pub(super) fn load_settlement_assets(
             .families
             .iter()
             .map(|f| materials.add(settlement_material(f, &colour, &normal)))
+            .collect(),
+        block_finishes: {
+            let modern_base = kits
+                .families
+                .iter()
+                .find(|f| f.id == "metro")
+                .unwrap_or(&kits.families[0]);
+            Finish::ALL
+                .into_iter()
+                .map(|finish| {
+                    let base = match finish {
+                        Finish::Limestone
+                        | Finish::CivicBrick
+                        | Finish::FactoryBrick
+                        | Finish::Brownstone => modern_base,
+                        _ => &kits.families[0],
+                    };
+                    let palette = finish.family(base);
+                    materials.add(settlement_block_material(&palette, &colour, &normal))
+                })
+                .collect()
+        },
+        block_materials: kits
+            .families
+            .iter()
+            .map(|f| materials.add(settlement_block_material(f, &colour, &normal)))
+            .collect(),
+        crowd_finishes: {
+            let modern_base = kits
+                .families
+                .iter()
+                .find(|f| f.id == "metro")
+                .unwrap_or(&kits.families[0]);
+            Finish::ALL
+                .into_iter()
+                .map(|finish| {
+                    let base = match finish {
+                        Finish::Limestone
+                        | Finish::CivicBrick
+                        | Finish::FactoryBrick
+                        | Finish::Brownstone => modern_base,
+                        _ => &kits.families[0],
+                    };
+                    let palette = finish.family(base);
+                    materials.add(settlement_crowd_material(&palette, &colour, &normal))
+                })
+                .collect()
+        },
+        crowd_materials: kits
+            .families
+            .iter()
+            .map(|f| materials.add(settlement_crowd_material(f, &colour, &normal)))
             .collect(),
     });
 }
@@ -264,10 +342,20 @@ pub fn spawn_building_scaled(
     // Avoid climbing ivy on modern restyled civic/religious buildings (e.g. Coney Island synagogue).
     let temperate = b.temperate && !(b.band == Band::Mapped && design.is_some());
     let tag = tagged(b.building.material.0, temperate);
-    let finish = design
+    let finish_idx = design
         .and_then(|d| Finish::of(d, &super::kits::shipped_kits().family(b.kit).id))
-        .and_then(|f| assets.finishes.get(f as usize));
-    let material = MeshMaterial3d(finish.unwrap_or_else(|| assets.material(b.kit)).clone());
+        .map(|f| f as usize);
+    let material = MeshMaterial3d(if block {
+        finish_idx
+            .and_then(|i| assets.block_finishes.get(i))
+            .unwrap_or_else(|| assets.block_material(b.kit))
+            .clone()
+    } else {
+        finish_idx
+            .and_then(|i| assets.finishes.get(i))
+            .unwrap_or_else(|| assets.material(b.kit))
+            .clone()
+    });
     let balcony = balconies::variant(b.mesh, &b.building, block)
         .and_then(|index| assets.balconies.get(index));
     let mut street = None;
@@ -361,7 +449,7 @@ pub fn spawn_building_scaled(
 }
 
 /// Whether a building of `design` stands so seldom that its own form can be drawn afar too.
-fn keeps_its_form(design: Design) -> bool {
+pub(super) fn keeps_its_form(design: Design) -> bool {
     design.is_civic_landmark()
         || matches!(
             design,
@@ -377,7 +465,7 @@ fn keeps_its_form(design: Design) -> bool {
 }
 
 /// The street block that a city block `b` draws with, near and distant.
-fn street_block_of<'a>(
+pub(super) fn street_block_of<'a>(
     assets: &'a SettlementAssets,
     b: &PlacedBuilding,
 ) -> Option<(Skyline, &'a [Handle<Mesh>; 2])> {
@@ -530,9 +618,16 @@ pub(super) fn install_settlement_tiles(
             None => SettlementField::default(),
         };
         tiles.forget_fields_reading(key);
+        let max_height_m = layout
+            .buildings
+            .iter()
+            .map(|b| b.building.height_m)
+            .fold(0.0_f32, f32::max);
         tiles.shown.insert(
             key,
             ShownTile {
+                key,
+                max_height_m,
                 kite_roofs,
                 pens,
                 obstacles: layout_obstacles(&layout.buildings),
@@ -542,6 +637,7 @@ pub(super) fn install_settlement_tiles(
                 entity,
                 full: vec![None; n],
                 block: vec![None; n],
+                block_hidden: vec![false; n],
                 occupied_slots: 0,
             },
         );
@@ -607,7 +703,13 @@ pub(super) fn fade_blocks_at_cap(
     }
     *written = state.block_cap;
     let cap = cap_look(state.block_cap);
-    for handle in assets.materials.iter().chain(&assets.finishes) {
+    for handle in assets
+        .block_materials
+        .iter()
+        .chain(&assets.block_finishes)
+        .chain(&assets.crowd_materials)
+        .chain(&assets.crowd_finishes)
+    {
         if let Some(mut material) = materials.get_mut(handle) {
             material.extension.look.cap = cap;
         }
@@ -746,7 +848,7 @@ pub(super) fn apply_caps(
     let mut spawns = std::mem::take(&mut state.spawns);
     spawns.clear();
     for (&key, t) in tiles.shown.iter_mut() {
-        let (full, block) = (&mut t.full, &mut t.block);
+        let (full, block, block_hidden) = (&mut t.full, &mut t.block, &mut t.block_hidden);
         let (occupied, draw_dirty) = (&mut t.occupied_slots, &mut tiles.draw_dirty);
         t.ranking.apply(
             camera,
@@ -768,14 +870,21 @@ pub(super) fn apply_caps(
                         at,
                     }),
                     (Change::Despawn, Some(entity)) => {
-                        commands.entity(entity).despawn();
+                        if entity != Entity::PLACEHOLDER {
+                            commands.entity(entity).despawn();
+                        } else if in_block {
+                            block_hidden[building] = false;
+                        }
                         *slot = None;
                         *occupied -= 1;
                         *draw_dirty |= *occupied == 0;
                     }
                     (Change::Show | Change::Hide, Some(entity)) => {
-                        if let Ok(mut v) = visibility.get_mut(entity) {
-                            *v = if change == Change::Hide {
+                        let hidden = change == Change::Hide;
+                        if entity == Entity::PLACEHOLDER && in_block {
+                            block_hidden[building] = hidden;
+                        } else if let Ok(mut v) = visibility.get_mut(entity) {
+                            *v = if hidden {
                                 Visibility::Hidden
                             } else {
                                 Visibility::Inherited
@@ -787,12 +896,15 @@ pub(super) fn apply_caps(
             },
         );
     }
-    spawns.sort_by(|a, b| {
+    let order = |a: &Spawn, b: &Spawn| {
         let ((a_last, a_rank), (b_last, b_rank)) = (a.order, b.order);
         a_last.cmp(&b_last).then_with(|| a_rank.total_cmp(&b_rank))
-    });
+    };
     state.pending = spawns.len() > SLOTS_SPAWNED_PER_FRAME;
-    spawns.truncate(SLOTS_SPAWNED_PER_FRAME);
+    if state.pending {
+        spawns.select_nth_unstable_by(SLOTS_SPAWNED_PER_FRAME, order);
+        spawns.truncate(SLOTS_SPAWNED_PER_FRAME);
+    }
     for &Spawn {
         tile: key,
         building: k,
@@ -804,6 +916,14 @@ pub(super) fn apply_caps(
         let Some(t) = tiles.shown.get_mut(&key) else {
             continue;
         };
+        if block && settings.block_crowds {
+            tiles.draw_dirty |= t.occupied_slots == 0;
+            t.occupied_slots += 1;
+            t.ranking.hold(at, true);
+            t.block[k] = Some(Entity::PLACEHOLDER);
+            t.block_hidden[k] = false;
+            continue;
+        }
         let r = key.rect();
         let anchor = DVec3::new(r.min_m[0], 0.0, r.min_m[1]);
         let b = &t.layout.buildings[k];

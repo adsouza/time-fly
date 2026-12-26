@@ -1100,15 +1100,31 @@ fn bind_ground(
     if !scene.fields_pending() {
         overlays::apply_to_paint(&mut scene, rail_cuts.as_deref(), features.as_deref());
     }
+    let detail = ground.as_ref().and_then(|g| g.detail());
     let saved = ground
         .map(|ground| ground.images.clone())
         .unwrap_or_default();
     let held = |b: &Bound| b.0 == scene.material && b.1 == scene.paint && b.2 == saved;
     if bound.as_ref().is_some_and(held) {
+        if let Some((bias, stretch)) = detail
+            && materials.get(&scene.material).is_some_and(|cur| {
+                cur.extension.look.frame_north.w != bias
+                    || cur.extension.look.frame_east.w != stretch
+            })
+            && let Some(mut mat) = materials.get_mut(&scene.material)
+        {
+            mat.extension.look.frame_north.w = bias;
+            mat.extension.look.frame_east.w = stretch;
+        }
         return;
     }
     if let Some(mut material) = materials.get_mut(&scene.material) {
-        *material = terrain_material(&scene.paint, &saved);
+        let mut next = terrain_material(&scene.paint, &saved);
+        if let Some((bias, stretch)) = detail {
+            next.extension.look.frame_north.w = bias;
+            next.extension.look.frame_east.w = stretch;
+        }
+        *material = next;
         *bound = Some((scene.material.clone(), scene.paint.clone(), saved));
     }
 }

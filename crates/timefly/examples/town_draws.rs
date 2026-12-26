@@ -515,7 +515,7 @@ fn kit_scene(world: &mut World) -> (usize, usize) {
     };
     let block = world.resource_mut::<Assets<Mesh>>().add(block_mesh());
     let platform = world.resource_mut::<Assets<Mesh>>().add(platform_mesh());
-    let materials = {
+    let materials: Vec<_> = {
         let mut m =
             world.resource_mut::<Assets<timefly::settlement::material::SettlementMaterial>>();
         shipped_kits()
@@ -537,6 +537,10 @@ fn kit_scene(world: &mut World) -> (usize, usize) {
         street_blocks: Vec::new(),
         block,
         platform,
+        block_materials: materials.clone(),
+        block_finishes: Vec::new(),
+        crowd_materials: materials.clone(),
+        crowd_finishes: Vec::new(),
         materials,
     };
     let site = |tier: Tier, seed: u32, buildings: u32| Site {

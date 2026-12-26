@@ -219,6 +219,14 @@ pub struct GroundTiles {
 }
 
 impl GroundTiles {
+    /// Current ground-tile lens `(bias, stretch)` when tiles are selected.
+    pub(super) fn detail(&self) -> Option<(f32, f32)> {
+        (!self.wanted.tiles.is_empty()).then(|| {
+            let d = self.wanted.detail();
+            (d.bias as f32, d.stretch as f32)
+        })
+    }
+
     /// Whether `scene`'s ground isn't drawn yet, so the cloud should hide it.
     pub fn waits(&self, scene: &TerrainScene) -> bool {
         self.waited < LONGEST_WAIT && !self.painted.is(scene.paint.inner_height.id())
@@ -294,6 +302,9 @@ struct Places {
     samples: Arc<Vec<Sample>>,
     dunes: bool,
 }
+
+/// Default ground-tile level bias for [`crate::terrain::material::TerrainLook`].
+pub(super) const DEFAULT_BIAS: f32 = select::BIAS as f32;
 
 /// The most tiles' samples kept.
 const MOST_SAMPLES: usize = 8_192;

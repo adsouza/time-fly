@@ -280,10 +280,17 @@ async def check(url, software):
         # The globe page keeps a software adapter busy for as long as it is open, which starves
         # every other page. So these two come before it.
         probe = await browser.new_page()
+        probe_console = []
+        probe.on("pageerror", lambda error: probe_console.append(f"pageerror: {error}"))
+        probe.on("console", lambda message: probe_console.append(told(message)))
         await probe.goto(
             url + "?diagnostics-probe=render-error", wait_until="domcontentloaded"
         )
-        await check_error(probe, "Time Fly diagnostics probe")
+        try:
+            await check_error(probe, "Time Fly diagnostics probe")
+        except AssertionError:
+            print("The render-error probe failed. The page's console:", *probe_console, sep="\n")
+            raise
         await probe.close()
         await check_lost_device(browser, url)
         await check_failed_start(browser, url)

@@ -184,10 +184,12 @@ fn cache(
     view: Option<Res<PlantView>>,
     tiles: Res<PlantTiles>,
     known: Query<(), With<Perches>>,
-    assets: Res<PlantAssets>,
+    assets: Option<Res<PlantAssets>>,
     meshes: Res<Assets<Mesh>>,
 ) {
-    let Some(view) = view else { return };
+    let (Some(view), Some(assets)) = (view, assets) else {
+        return;
+    };
     if !has_perched_animals(view.grid.spec.snapshot) {
         return;
     }

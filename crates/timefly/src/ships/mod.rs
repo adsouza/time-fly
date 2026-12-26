@@ -430,7 +430,12 @@ pub(crate) fn load_ship_assets(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut images: ResMut<Assets<Image>>,
+    mut turn: Option<ResMut<crate::scene::RegionAssetTurn>>,
+    frame: Option<Res<bevy::diagnostic::FrameCount>>,
 ) {
+    if !crate::scene::claim_region_asset_turn(turn.as_deref_mut(), frame.map(|f| f.0)) {
+        return;
+    }
     let woods = Wood::ALL.map(|wood| WoodImages::new(wood, &mut images));
     // The bottoms are painted by their vertex colours.
     let bottom = |wood: Option<&WoodImages>| StandardMaterial {
@@ -560,7 +565,18 @@ pub fn add_headless_ship_systems(app: &mut App) {
         .init_resource::<Ships>()
         .init_resource::<harbour::Harbours>()
         .init_resource::<MovingObstacles>()
-        .add_systems(Startup, load_ship_assets)
+        .init_resource::<crate::scene::RegionAssetTurn>()
+        .add_systems(
+            Startup,
+            load_ship_assets.run_if(not(resource_exists::<crate::scene::GlobeRenderStatus>)),
+        )
+        .add_systems(
+            Update,
+            load_ship_assets
+                .run_if(resource_exists::<crate::scene::GlobeRenderStatus>)
+                .run_if(not(resource_exists::<ShipAssets>))
+                .run_if(crate::scene::region_assets_due),
+        )
         .configure_sets(PostUpdate, ShipSystems.before(TransformSystems::Propagate))
         // The foam's new shape is drawn with this frame's swell, not the last one's.
         .configure_sets(PostUpdate, ShipSystems.before(AssetEventSystems))

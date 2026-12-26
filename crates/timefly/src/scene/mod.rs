@@ -52,6 +52,9 @@ pub const CLOUD_LAYER: usize = 7;
 /// Schlick's reflectance at normal incidence for water.
 pub const WATER_F0: f32 = 0.02;
 
+/// Whether LODs switch without a dithered crossfade (WebGL2 build).
+pub(crate) const SUDDEN_LODS: bool = cfg!(all(feature = "webgl", target_arch = "wasm32"));
+
 /// Direction toward the region's sun: west-south-west, about 26° up, so relief reads across a
 /// north-facing view *(call)*.
 pub const REGION_SUN_DIRECTION: Vec3 = Vec3::new(-0.72, 0.42, 0.52);
@@ -187,4 +190,37 @@ pub fn fullscreen_triangle() -> Mesh {
         vec![[-1.0f32, -1.0, 0.0], [3.0, -1.0, 0.0], [-1.0, 3.0, 0.0]],
     )
     .with_inserted_indices(Indices::U32(vec![0, 1, 2]))
+}
+
+/// Ensures at most one deferred region-only asset generator runs per frame once the globe is
+/// interactive, avoiding both startup blocking and single-frame hitches.
+#[derive(Resource, Default)]
+pub struct RegionAssetTurn {
+    last_frame: Option<u32>,
+}
+
+/// Returns `true` when deferred region-only startup assets are allowed to run: the globe is
+/// already interactive, or a region view is active.
+pub fn region_assets_due(
+    status: Option<Res<GlobeRenderStatus>>,
+    view: Option<Res<PlantView>>,
+) -> bool {
+    view.is_some() || status.is_some_and(|s| matches!(*s, GlobeRenderStatus::Interactive { .. }))
+}
+
+/// Claims the current frame for one deferred region-only asset generator. Returns `false` if
+/// another generator has already claimed this frame. `Startup` (frame 0) is never throttled so
+/// headless tests run every loader immediately.
+pub fn claim_region_asset_turn(turn: Option<&mut RegionAssetTurn>, frame: Option<u32>) -> bool {
+    let (Some(turn), Some(frame)) = (turn, frame) else {
+        return true;
+    };
+    if frame == 0 {
+        return true;
+    }
+    if turn.last_frame == Some(frame) {
+        return false;
+    }
+    turn.last_frame = Some(frame);
+    true
 }

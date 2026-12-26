@@ -73,6 +73,10 @@ fn rail_cut(row: u32) -> vec4<f32> {
 @group(constants::MATERIAL_BIND_GROUP) @binding(117) var saved_shape: texture_2d_array<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(118) var saved_kinds: texture_2d_array<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(119) var saved_sampler: sampler;
+fn saved_lens() -> vec2<f32> {
+    return vec2<f32>(look.frame_north.w, max(look.frame_east.w, 1e-3));
+}
+
 @if(!TABLE_TEXTURES) {
 struct SavedTable {
     // The view's `Detail` (select.rs): x: the levels coarser than its size a pixel reads; y: how many
@@ -83,10 +87,6 @@ struct SavedTable {
     slots: array<vec2<u32>, 18432>,
 }
 @group(constants::MATERIAL_BIND_GROUP) @binding(120) var<storage, read> saved_table: SavedTable;
-
-fn saved_lens() -> vec2<f32> {
-    return saved_table.lens.xy;
-}
 
 fn saved_slot(i: i32) -> vec2<u32> {
     return saved_table.slots[i];
@@ -100,10 +100,6 @@ fn saved_word(i: i32) -> u32 {
     let layer = i32(textureNumLayers(saved_kinds)) - 1;
     let bytes = vec4<u32>(round(255.0 * textureLoad(saved_kinds, vec2<i32>(i % side, i / side), layer, 0)));
     return bytes.x | (bytes.y << 8u) | (bytes.z << 16u) | (bytes.w << 24u);
-}
-
-fn saved_lens() -> vec2<f32> {
-    return bitcast<vec2<f32>>(vec2<u32>(saved_word(0), saved_word(1)));
 }
 
 fn saved_slot(i: i32) -> vec2<u32> {
@@ -466,7 +462,9 @@ fn saved_at(cell: vec2<i32>, offset: vec2<f32>, pixel: PixelGround, near: bool) 
         );
     }
     var out = saved_read(fine, near);
-    let finer = min(select(1.0, 1.0 - (wanted - f32(k)), fine.level == k), fine.fade);
+    let frac = wanted - f32(k);
+    let level_blend = select(1.0, 1.0 - smoothstep(0.75, 1.0, frac), fine.level == k);
+    let finer = min(level_blend, fine.fade);
     if finer < 1.0 {
         let coarse = saved_place(fine.level + 1, cell, offset, pixel);
         if coarse.fade > 0.0 {
@@ -489,6 +487,12 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     let footprint = length(fwidth(in.cells)) * quad;
     let pixel = pixel_ground(dpdx(in.cells), dpdy(in.cells));
     let grid_width = fwidth(in.grid);
+    // A discard anywhere in the shader costs hidden-surface removal on Apple's GPUs, so only the
+    // patches a hole touches have one (terrain/holes.rs). Discard before fog, tile sampling, and PBR.
+    @if(!SOLID_GROUND) {
+        let xz = to_local(params, in.world_position.xz);
+        if in_rail_cut(xz, in.world_position.y) || in_mouth(xz, in.world_position.y) { discard; }
+    }
     @if(DISTANCE_FOG)
     if !wireframe && use_fog_only(fog_world) {
         // Reuse the main pass's fog (including sun scattering and its shadows) and tonemapping.
@@ -627,12 +631,6 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     if wireframe {
         let line = 1.0 - smoothstep(0.5, 1.5, edge_pixels(in.grid, grid_width));
         out.color = vec4<f32>(mix(out.color.rgb, vec3<f32>(0.02, 0.02, 0.03), line * 0.85), out.color.a);
-    }
-    // A discard anywhere in the shader costs hidden-surface removal on Apple's GPUs, so only the
-    // patches a hole touches have one (terrain/holes.rs).
-    @if(!SOLID_GROUND) {
-        let xz = to_local(params, in.world_position.xz);
-        if in_rail_cut(xz, in.world_position.y) || in_mouth(xz, in.world_position.y) { discard; }
     }
     return out;
 }

@@ -13,14 +13,28 @@
 //!   shadows, the block tier does not (R8).
 
 use bevy::asset::uuid_handle;
-use bevy::pbr::{ExtendedMaterial, MaterialExtension};
+use bevy::mesh::{MeshVertexAttribute, MeshVertexBufferLayoutRef};
+use bevy::pbr::{
+    ExtendedMaterial, MaterialExtension, MaterialExtensionKey, MaterialExtensionPipeline,
+};
 use bevy::prelude::*;
-use bevy::render::render_resource::{AsBindGroup, ShaderType};
+use bevy::render::render_resource::{
+    AsBindGroup, RenderPipelineDescriptor, ShaderType, SpecializedMeshPipelineError,
+};
 use bevy::shader::ShaderRef;
 
+use super::crowds::{SETTLEMENT_BLOCK_DEF, SETTLEMENT_CROWD_DEF, building_crowd_layout};
 use super::kits::{KitFamily, MAX_KIT_MATERIALS};
 use super::textures::KIT_TEXTURE_M;
-use crate::scene::full_sun_illumination;
+use crate::scene::{SUDDEN_LODS, full_sun_illumination};
+
+/// Vertex attributes and shader locations shared by all settlement meshes.
+pub const SETTLEMENT_VERTEX_ATTRIBUTES: [(MeshVertexAttribute, u32); 4] = [
+    (Mesh::ATTRIBUTE_POSITION, 0),
+    (Mesh::ATTRIBUTE_NORMAL, 1),
+    (Mesh::ATTRIBUTE_UV_0, 2),
+    (Mesh::ATTRIBUTE_COLOR, 5),
+];
 
 /// `settlement.wesl`: the settlement's vertex and fragment shaders.
 pub const SETTLEMENT_SHADER: Handle<Shader> = uuid_handle!("6b1f3a52-8d4e-4c7a-9f20-5e8c1d7b2a64");
@@ -82,8 +96,25 @@ impl SettlementLook {
     }
 }
 
+/// Pipeline key for [`SettlementExtension`].
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq, Hash)]
+pub struct SettlementMaterialKey {
+    pub block: bool,
+    pub crowd: bool,
+}
+
+impl From<&SettlementExtension> for SettlementMaterialKey {
+    fn from(ext: &SettlementExtension) -> Self {
+        Self {
+            block: ext.block,
+            crowd: ext.crowd,
+        }
+    }
+}
+
 /// The settlement's part of the material.
 #[derive(Asset, AsBindGroup, Reflect, Debug, Clone)]
+#[bind_group_data(SettlementMaterialKey)]
 pub struct SettlementExtension {
     #[texture(100, dimension = "2d_array")]
     #[sampler(101)]
@@ -93,6 +124,11 @@ pub struct SettlementExtension {
     pub normal: Handle<Image>,
     #[uniform(104)]
     pub look: SettlementLook,
+    /// Block-tier pipeline (`SETTLEMENT_BLOCK`): skips kit texture fetches, TBN, openings,
+    /// weathering, and ivy.
+    pub block: bool,
+    /// Instanced block-tier crowd pipeline (`SETTLEMENT_CROWD`).
+    pub crowd: bool,
 }
 
 impl MaterialExtension for SettlementExtension {
@@ -109,13 +145,68 @@ impl MaterialExtension for SettlementExtension {
     fn enable_shadows() -> bool {
         true
     }
+    fn specialize(
+        _pipeline: &MaterialExtensionPipeline,
+        descriptor: &mut RenderPipelineDescriptor,
+        layout: &MeshVertexBufferLayoutRef,
+        key: MaterialExtensionKey<Self>,
+    ) -> Result<(), SpecializedMeshPipelineError> {
+        let mut defs: Vec<&'static str> = Vec::new();
+        if key.bind_group_data.block {
+            defs.push(SETTLEMENT_BLOCK_DEF);
+        }
+        if key.bind_group_data.crowd {
+            let attributes = SETTLEMENT_VERTEX_ATTRIBUTES.map(|(a, at)| a.at_shader_location(at));
+            descriptor.vertex.buffers =
+                vec![layout.0.get_layout(&attributes)?, building_crowd_layout()];
+            defs.push(SETTLEMENT_CROWD_DEF);
+            if !SUDDEN_LODS {
+                defs.push("VISIBILITY_RANGE_DITHER");
+            }
+        }
+        for def in defs {
+            descriptor.vertex.shader_defs.push(def.into());
+            if let Some(fragment) = descriptor.fragment.as_mut() {
+                fragment.shader_defs.push(def.into());
+            }
+        }
+        Ok(())
+    }
 }
 
-/// The material of `family` over the kit textures.
+/// The full-tier material of `family` over the kit textures.
 pub fn settlement_material(
     family: &KitFamily,
     colour: &Handle<Image>,
     normal: &Handle<Image>,
+) -> SettlementMaterial {
+    make_settlement_material(family, colour, normal, false, false)
+}
+
+/// The entity-based block-tier material of `family` (`SETTLEMENT_BLOCK`).
+pub fn settlement_block_material(
+    family: &KitFamily,
+    colour: &Handle<Image>,
+    normal: &Handle<Image>,
+) -> SettlementMaterial {
+    make_settlement_material(family, colour, normal, true, false)
+}
+
+/// The instanced block-tier crowd material of `family` (`SETTLEMENT_BLOCK` + `SETTLEMENT_CROWD`).
+pub fn settlement_crowd_material(
+    family: &KitFamily,
+    colour: &Handle<Image>,
+    normal: &Handle<Image>,
+) -> SettlementMaterial {
+    make_settlement_material(family, colour, normal, true, true)
+}
+
+fn make_settlement_material(
+    family: &KitFamily,
+    colour: &Handle<Image>,
+    normal: &Handle<Image>,
+    block: bool,
+    crowd: bool,
 ) -> SettlementMaterial {
     SettlementMaterial {
         base: StandardMaterial {
@@ -128,6 +219,8 @@ pub fn settlement_material(
             colour: colour.clone(),
             normal: normal.clone(),
             look: SettlementLook::of(family, shade_floor()),
+            block,
+            crowd,
         },
     }
 }

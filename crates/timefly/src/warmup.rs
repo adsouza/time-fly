@@ -94,6 +94,11 @@ use crate::scatter::{ScatterMaterial, scatter_material};
 use crate::scene::GlobeRenderStatus;
 use crate::scene::ScatterRange;
 use crate::scene::region_look;
+use crate::settlement::LoneBuildingCrowd;
+use crate::settlement::kits::shipped_kits;
+use crate::settlement::material::{SettlementMaterial, settlement_crowd_material};
+use crate::settlement::meshes::block_mesh;
+use crate::settlement::textures::kit_texture_arrays;
 use crate::sky::{SkyMaterial, distance_fog, sky_params};
 use crate::terrain::ground_tiles::{GroundWarmUp, SavedImages};
 use crate::terrain::material::{
@@ -214,6 +219,18 @@ pub fn warmup_action(
     }
 }
 
+/// Inputs kept until [`WarmupPhase::Shadows`] so secondary region pipelines warm after the
+/// globe is already visible and interactive.
+#[derive(Debug)]
+struct SecondaryWarmup {
+    grid: RegionGrid,
+    palette: Handle<Image>,
+    buffer: Handle<ShaderBuffer>,
+    inner_water: Handle<Image>,
+    apron_water: Handle<Image>,
+    drawn_at_once: bool,
+}
+
 /// The warm-up's entities while it runs (they hold every asset it made).
 #[derive(Resource, Debug)]
 pub struct RegionWarmup {
@@ -224,6 +241,8 @@ pub struct RegionWarmup {
     /// The stand-in's paint, until the shadow phase draws the ground with it ([`GroundWarmUp`]).
     /// None where nothing is drawn.
     ground: Option<GroundPaint>,
+    /// Secondary stand-ins deferred until [`WarmupPhase::Shadows`].
+    secondary: Option<SecondaryWarmup>,
 }
 
 /// Set once the warm-up has run.
@@ -281,6 +300,7 @@ struct WarmupAssets<'w> {
     fly: ResMut<'w, Assets<DragonflyMaterial>>,
     scatter: ResMut<'w, Assets<ScatterMaterial>>,
     plant: ResMut<'w, Assets<PlantMaterial>>,
+    settlement: ResMut<'w, Assets<SettlementMaterial>>,
 }
 
 /// Gathers the globe's status and the render probe, decides with [`warmup_action`], and
@@ -330,6 +350,10 @@ fn region_warmup(
                 info!(phase = ?next, "region pipeline warm-up phase");
             }
             if let WarmupPhase::Shadows { frames } = next {
+                if let Some(secondary) = warmup.secondary.take() {
+                    let extra = spawn_secondary_warmup(&mut commands, &mut assets, secondary);
+                    warmup.entities.extend(extra);
+                }
                 if let Some(paint) = warmup.ground.take() {
                     commands.insert_resource(GroundWarmUp { paint, due: false });
                 }
@@ -369,11 +393,7 @@ fn spawn_warmup(
         water: water_m,
         sky: sky_m,
         cloud: cloud_m,
-        underwater: underwater_m,
-        submerged: submerged_m,
-        fly: fly_m,
-        scatter: scatter_m,
-        plant: plant_m,
+        ..
     } = assets;
     let grid = warmup_grid();
     let settings = LodSettings::region();
@@ -439,7 +459,124 @@ fn spawn_warmup(
             ..default()
         },
     });
-    // The parts under the water share a layout, not a pipeline: one is opaque, one blended.
+    let drawn = |name: &'static str| {
+        (
+            Name::new(name),
+            Mesh3d(mesh.clone()),
+            Transform::IDENTITY,
+            NoFrustumCulling,
+            layer.clone(),
+        )
+    };
+    let camera = commands
+        .spawn((
+            Name::new("Warm-up camera"),
+            Camera {
+                is_active: true,
+                order: WARMUP_CAMERA_ORDER,
+                clear_color: ClearColorConfig::Custom(REGION_SKY),
+                ..default()
+            },
+            RenderTarget::Image(target.into()),
+            region_camera_parts(&grid),
+            distance_fog(era, biome),
+            layer.clone(),
+        ))
+        .id();
+    // The region's sun, its shadows off until the shadow phase.
+    let sun = commands
+        .spawn((Name::new("Warm-up sun"), region_sun_parts(), layer.clone()))
+        .insert(DirectionalLight {
+            shadow_maps_enabled: false,
+            ..region_sun()
+        })
+        .id();
+    let entities = vec![
+        commands
+            .spawn((
+                drawn("Warm-up terrain patch"),
+                MeshMaterial3d(terrain.clone()),
+                MeshTag::new(0),
+            ))
+            .id(),
+        commands
+            .spawn((
+                drawn("Warm-up solid terrain patch"),
+                MeshMaterial3d(terrain),
+                MeshTag::new(0),
+            ))
+            .insert(Mesh3d(solid_mesh))
+            .id(),
+        // The sea rides the terrain's patches, reading its patch through the tag as they do.
+        commands
+            .spawn((drawn("Warm-up sea"), MeshMaterial3d(water), MeshTag::new(0)))
+            .id(),
+        commands
+            .spawn((
+                drawn("Warm-up shallows"),
+                MeshMaterial3d(shoals),
+                MeshTag::new(0),
+            ))
+            .id(),
+        commands
+            .spawn((drawn("Warm-up sky"), MeshMaterial3d(sky)))
+            .id(),
+        commands
+            .spawn((drawn("Warm-up cloud"), MeshMaterial3d(cloud)))
+            .id(),
+        camera,
+        sun,
+    ];
+    RegionWarmup {
+        entities,
+        camera,
+        sun,
+        phase: WarmupPhase::MainPass,
+        ground: drawn_at_once.then_some(paint),
+        secondary: Some(SecondaryWarmup {
+            grid,
+            palette,
+            buffer,
+            inner_water: fields.inner_water,
+            apron_water: fields.apron_water,
+            drawn_at_once,
+        }),
+    }
+}
+
+#[instrument(level = "debug", skip_all)]
+fn spawn_secondary_warmup(
+    commands: &mut Commands,
+    assets: &mut WarmupAssets,
+    secondary: SecondaryWarmup,
+) -> Vec<Entity> {
+    let WarmupAssets {
+        images,
+        meshes,
+        underwater: underwater_m,
+        submerged: submerged_m,
+        fly: fly_m,
+        scatter: scatter_m,
+        plant: plant_m,
+        settlement: settlement_m,
+        ..
+    } = assets;
+    let SecondaryWarmup {
+        grid,
+        palette,
+        buffer,
+        inner_water,
+        apron_water,
+        drawn_at_once,
+    } = secondary;
+    let mut stand_in = |mesh: Mesh| {
+        meshes.add(if drawn_at_once {
+            mesh
+        } else {
+            mesh.with_inserted_indices(Indices::U32(Vec::new()))
+        })
+    };
+    let layer = RenderLayers::layer(WARMUP_LAYER);
     let under_mesh = stand_in(surface_mesh());
     let mut under = |name: &'static str, part: UnderwaterPart| {
         (
@@ -473,7 +610,6 @@ fn spawn_warmup(
             layer.clone(),
         )
     });
-    // The fly's vertex layout (with the wing attribute) for both of its materials.
     let fly_mesh = stand_in(dragonfly_mesh());
     let fly = |name: &'static str, material: Handle<DragonflyMaterial>| {
         (
@@ -486,19 +622,7 @@ fn spawn_warmup(
             layer.clone(),
         )
     };
-    let drawn = |name: &'static str| {
-        (
-            Name::new(name),
-            Mesh3d(mesh.clone()),
-            Transform::IDENTITY,
-            NoFrustumCulling,
-            layer.clone(),
-        )
-    };
-    // The boulders' vertex layout (positions and normals) and material, binding the stand-in's
-    // water as the real ones bind the region's.
-    let scatter_water =
-        crate::scatter::ScatterWater::of(&buffer, &fields.inner_water, &fields.apron_water);
+    let scatter_water = crate::scatter::ScatterWater::of(&buffer, &inner_water, &apron_water);
     let [boulder_mesh, ..] = boulder_meshes();
     let boulder = (
         Name::new("Warm-up boulder"),
@@ -535,7 +659,6 @@ fn spawn_warmup(
         NotShadowCaster,
         layer.clone(),
     );
-    // The plants' vertex layout, with the trunks' and the foliage's materials.
     let card = stand_in(plant_card_mesh());
     let mut plant = |name: &'static str, surface: PlantSurface| {
         (
@@ -554,8 +677,6 @@ fn spawn_warmup(
         plant("Warm-up plant trunk", PlantSurface::Solid),
         plant("Warm-up plant foliage", PlantSurface::Foliage),
     ];
-    // Drawn in crowds, the plants have pipelines of their own beside those of the crops, canopies
-    // and parks.
     let crowds = [PlantSurface::Solid, PlantSurface::Foliage]
         .into_iter()
         .map(|surface| {
@@ -569,62 +690,27 @@ fn spawn_warmup(
                 .id()
         })
         .collect::<Vec<_>>();
-    let camera = commands
+    let (kit_colour_img, kit_normal_img) = kit_texture_arrays();
+    let kit_colour = images.add(kit_colour_img);
+    let kit_normal = images.add(kit_normal_img);
+    let block_crowd = commands
         .spawn((
-            Name::new("Warm-up camera"),
-            Camera {
-                is_active: true,
-                order: WARMUP_CAMERA_ORDER,
-                clear_color: ClearColorConfig::Custom(REGION_SKY),
-                ..default()
-            },
-            RenderTarget::Image(target.into()),
-            region_camera_parts(&grid),
-            distance_fog(era, biome),
+            Name::new("Warm-up building crowd"),
+            Mesh3d(stand_in(block_mesh())),
+            MeshMaterial3d(settlement_m.add(settlement_crowd_material(
+                &shipped_kits().families[0],
+                &kit_colour,
+                &kit_normal,
+            ))),
+            MeshTag::new(0),
+            Transform::IDENTITY,
+            NoFrustumCulling,
+            NotShadowCaster,
+            LoneBuildingCrowd,
             layer.clone(),
         ))
         .id();
-    // The region's sun, its shadows off until the shadow phase.
-    let sun = commands
-        .spawn((Name::new("Warm-up sun"), region_sun_parts(), layer.clone()))
-        .insert(DirectionalLight {
-            shadow_maps_enabled: false,
-            ..region_sun()
-        })
-        .id();
     let mut entities = vec![
-        commands
-            .spawn((
-                drawn("Warm-up terrain patch"),
-                MeshMaterial3d(terrain.clone()),
-                MeshTag::new(0),
-            ))
-            .id(),
-        commands
-            .spawn((
-                drawn("Warm-up solid terrain patch"),
-                MeshMaterial3d(terrain),
-                MeshTag::new(0),
-            ))
-            .insert(Mesh3d(solid_mesh))
-            .id(),
-        // The sea rides the terrain's patches, reading its patch through the tag as they do.
-        commands
-            .spawn((drawn("Warm-up sea"), MeshMaterial3d(water), MeshTag::new(0)))
-            .id(),
-        commands
-            .spawn((
-                drawn("Warm-up shallows"),
-                MeshMaterial3d(shoals),
-                MeshTag::new(0),
-            ))
-            .id(),
-        commands
-            .spawn((drawn("Warm-up sky"), MeshMaterial3d(sky)))
-            .id(),
-        commands
-            .spawn((drawn("Warm-up cloud"), MeshMaterial3d(cloud)))
-            .id(),
         commands
             .spawn(fly("Warm-up dragonfly body", fly_m.add(body_material())))
             .id(),
@@ -634,19 +720,13 @@ fn spawn_warmup(
         commands.spawn(boulder).id(),
         commands.spawn(field_boulder).id(),
         commands.spawn(collar).id(),
+        block_crowd,
     ];
     entities.extend(under.map(|p| commands.spawn(p).id()));
     entities.extend(submerged.map(|part| commands.spawn(part).id()));
     entities.extend(plants.map(|p| commands.spawn(p).id()));
     entities.extend(crowds);
-    entities.extend([camera, sun]);
-    RegionWarmup {
-        entities,
-        camera,
-        sun,
-        phase: WarmupPhase::MainPass,
-        ground: drawn_at_once.then_some(paint),
-    }
+    entities
 }
 
 #[cfg(test)]
@@ -747,6 +827,7 @@ mod tests {
             .init_asset::<DragonflyMaterial>()
             .init_asset::<ScatterMaterial>()
             .init_asset::<PlantMaterial>()
+            .init_asset::<SettlementMaterial>()
             .insert_resource(GlobeRenderStatus::LoadingData)
             .add_plugins(RegionWarmupPlugin);
         app
@@ -799,7 +880,10 @@ mod tests {
             }
             *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
             app.update();
-            let ground = app.world().resource::<RegionWarmup>().ground.is_some();
+            *app.world_mut().resource_mut::<GlobeRenderStatus>() =
+                GlobeRenderStatus::Interactive { first_frame: 1 };
+            app.update();
+            let ground = app.world().contains_resource::<GroundWarmUp>();
             let meshes = app.world().resource::<Assets<Mesh>>();
             let counts = meshes.iter().map(|(_, mesh)| {
                 assert!(mesh.count_vertices() > 0);
@@ -808,9 +892,9 @@ mod tests {
             (counts.collect::<Vec<_>>(), ground)
         };
         let (drawn, ground) = triangles(None);
-        assert!(drawn.len() == 9 && !drawn.contains(&0), "{drawn:?}");
+        assert!(drawn.len() == 10 && !drawn.contains(&0), "{drawn:?}");
         assert!(ground, "the ground's tiles are drawn too");
-        assert_eq!(triangles(Some(chrome)), (vec![0; 9], false));
+        assert_eq!(triangles(Some(chrome)), (vec![0; 10], false));
     }
 
     /// Review Focus 5's rule for the warm-up: it leaves no entity and no asset behind.
@@ -824,18 +908,15 @@ mod tests {
         *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
         app.update();
         let entities = app.world().resource::<RegionWarmup>().entities.clone();
-        assert_eq!(entities.len(), 22);
+        assert_eq!(
+            entities.len(),
+            8,
+            "core stand-ins only behind the loading screen"
+        );
         // Its camera has no clusters (ruling R28), without the app-wide observer.
         crate::clusters::assert_no_clusters(app.world_mut());
-        // Fourteen textures (six height, surface and ecology fields, the land use, the two water
-        // fields the sea binds, the palette, the ground's three saved ones, the 1 x 1 target), nine meshes (a stone on the bed's, the quad, the terrain's quad
-        // without holes, the water's surface from below, the dragonfly, a boulder, a fine field boulder, a foam collar and a plant card), three buffers
-        // (patches, railway cuts and volcanic features), one of
-        // each material, two of the sea (the see-through shallows are the second), the transition cloud's included (M3 Task 5), the two of the water from below, the stones' and the plants' on its bed and the jellies' over it, the dragonfly's body and
-        // wing materials (final review), the boulders', the field boulders' and the collars'
-        // (Tasks 9 and 11c, M4 Task 10), and the plants' trunk and foliage materials (M4 Task
-        // 7), each for a plant and for a crowd, over the same palette.
-        assert_eq!(asset_counts(&app), [14, 9, 3, 1, 2, 1, 1, 2, 3, 2, 3, 4]);
+        // Behind the loading screen only core terrain/sea/sky/cloud assets are created.
+        assert_eq!(asset_counts(&app), [14, 2, 3, 1, 2, 1, 1, 0, 0, 0, 0, 0]);
         {
             let world = app.world_mut();
             // Everything on its own layer, none of it the region's camera or sun.
@@ -876,8 +957,12 @@ mod tests {
                     .shadow_maps_enabled,
             )
         };
-        // Shadows on for the shadow pass's pipelines (no render probe here: always clean).
+        // Shadows on for the shadow pass's pipelines (no render probe here: always clean),
+        // and secondary stand-ins spawn now that the globe is interactive.
         app.update();
+        let entities = app.world().resource::<RegionWarmup>().entities.clone();
+        assert_eq!(entities.len(), 23);
+        assert_eq!(asset_counts(&app), [16, 10, 3, 1, 2, 1, 1, 2, 3, 2, 3, 4]);
         assert_eq!(
             parts(&app),
             (WarmupPhase::Shadows { frames: 0 }, true, true)
@@ -917,6 +1002,9 @@ mod tests {
     fn the_warm_up_draws_the_dragonfly() {
         let mut app = warmup_app();
         *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
+        app.update();
+        *app.world_mut().resource_mut::<GlobeRenderStatus>() =
+            GlobeRenderStatus::Interactive { first_frame: 1 };
         app.update();
         let entities = app.world().resource::<RegionWarmup>().entities.clone();
         let world = app.world_mut();
@@ -993,6 +1081,9 @@ mod tests {
         use bevy::camera::visibility::VisibilityRange;
         let mut app = warmup_app();
         *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
+        app.update();
+        *app.world_mut().resource_mut::<GlobeRenderStatus>() =
+            GlobeRenderStatus::Interactive { first_frame: 1 };
         app.update();
         let entities = app.world().resource::<RegionWarmup>().entities.clone();
         let world = app.world_mut();
@@ -1093,6 +1184,9 @@ mod tests {
         let mut app = warmup_app();
         *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
         app.update();
+        *app.world_mut().resource_mut::<GlobeRenderStatus>() =
+            GlobeRenderStatus::Interactive { first_frame: 1 };
+        app.update();
         let warmup = app.world().resource::<RegionWarmup>();
         let (entities, camera) = (warmup.entities.clone(), warmup.camera);
         let world = app.world_mut();
@@ -1176,6 +1270,9 @@ mod tests {
     fn the_warm_up_draws_a_crowd_of_each_plant_surface() {
         let mut app = warmup_app();
         *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
+        app.update();
+        *app.world_mut().resource_mut::<GlobeRenderStatus>() =
+            GlobeRenderStatus::Interactive { first_frame: 1 };
         app.update();
         let entities = app.world().resource::<RegionWarmup>().entities.clone();
         let world = app.world_mut();

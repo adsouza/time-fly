@@ -18,10 +18,10 @@ use bevy::{
 use std::{
     io::{self, Read},
     path::PathBuf,
-    sync::atomic::{AtomicBool, Ordering},
+    sync::atomic::{AtomicBool, AtomicUsize, Ordering},
     time::Duration,
 };
-use timefly_core::packed::{self, InstallError, InstalledTables, Table, TableBatch};
+use timefly_core::packed::{self, InstallError, InstalledTables, Table, TableBatch, VerifiedTable};
 
 fn local_only(args: &LaunchArgs) -> bool {
     args.hydro_check.is_some()
@@ -150,30 +150,86 @@ impl Sources {
     }
 
     fn load(&self) -> Result<&'static InstalledTables, TablesError> {
-        let mut batch = TableBatch::default();
-        // Bound simultaneous connections and transient file buffers. All workers
-        // finish before the next chunk, even on failure.
-        for chunk in packed::fetched_tables().chunks(6) {
+        let tables = packed::fetched_tables();
+        let next = AtomicUsize::new(0);
+        let first_failed = AtomicUsize::new(usize::MAX);
+        let worker_count = tables.len().min(6);
+        let results: Vec<Result<Vec<VerifiedTable>, (usize, TablesError)>> =
             std::thread::scope(|scope| {
-                let workers: Vec<_> = chunk
-                    .iter()
-                    .map(|table| (table, scope.spawn(move || self.read(table))))
+                let workers: Vec<_> = (0..worker_count)
+                    .map(|_| {
+                        scope.spawn(|| {
+                            let mut verified = Vec::new();
+                            loop {
+                                let idx = next.fetch_add(1, Ordering::Relaxed);
+                                if idx >= first_failed.load(Ordering::Acquire) {
+                                    break;
+                                }
+                                let Some(table) = tables.get(idx) else {
+                                    break;
+                                };
+                                let bytes = match self.read(table) {
+                                    Ok(bytes) => bytes,
+                                    Err(e) => {
+                                        first_failed.fetch_min(idx, Ordering::AcqRel);
+                                        return Err((
+                                            idx,
+                                            TablesError::Fetch {
+                                                path: table.path.to_owned(),
+                                                detail: e.to_string(),
+                                            },
+                                        ));
+                                    }
+                                };
+                                match packed::verify(table.path, bytes) {
+                                    Ok(item) => verified.push(item),
+                                    Err(e) => {
+                                        first_failed.fetch_min(idx, Ordering::AcqRel);
+                                        return Err((
+                                            idx,
+                                            match e {
+                                                InstallError::Mismatch { path } => {
+                                                    TablesError::Stale { path }
+                                                }
+                                                other => TablesError::Incomplete(other),
+                                            },
+                                        ));
+                                    }
+                                }
+                            }
+                            Ok(verified)
+                        })
+                    })
                     .collect();
-                for (table, worker) in workers {
-                    let bytes = worker
-                        .join()
-                        .map_err(|_| TablesError::Interrupted)?
-                        .map_err(|e| TablesError::Fetch {
-                            path: table.path.to_owned(),
-                            detail: e.to_string(),
-                        })?;
-                    batch.insert(table.path, bytes).map_err(|e| match e {
-                        InstallError::Mismatch { path } => TablesError::Stale { path },
-                        other => TablesError::Incomplete(other),
-                    })?;
+                workers
+                    .into_iter()
+                    .map(|worker| {
+                        worker
+                            .join()
+                            .unwrap_or(Err((usize::MAX, TablesError::Interrupted)))
+                    })
+                    .collect()
+            });
+        let mut first_error: Option<(usize, TablesError)> = None;
+        let mut batch = TableBatch::default();
+        for result in results {
+            match result {
+                Ok(items) => {
+                    if first_error.is_none() {
+                        for item in items {
+                            batch.insert_verified(item);
+                        }
+                    }
                 }
-                Ok::<_, TablesError>(())
-            })?;
+                Err(err) => {
+                    if first_error.as_ref().is_none_or(|(idx, _)| err.0 < *idx) {
+                        first_error = Some(err);
+                    }
+                }
+            }
+        }
+        if let Some((_, err)) = first_error {
+            return Err(err);
         }
         batch.publish().map_err(TablesError::Incomplete)
     }

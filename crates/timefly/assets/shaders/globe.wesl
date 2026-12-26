@@ -137,35 +137,30 @@ fn globe_patch(i: u32) -> GlobePatch {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Painterly palette (approved art direction B), authored in sRGB.
-
-fn srgb(r: f32, g: f32, b: f32) -> vec3<f32> {
-    let c = vec3<f32>(r, g, b) / 255.0;
-    let lo = c / 12.92;
-    let hi = pow((c + 0.055) / 1.055, vec3<f32>(2.4));
-    return select(hi, lo, c <= vec3<f32>(0.04045));
-}
+// Painterly palette (approved art direction B), precomputed in linear space from sRGB.
+const LOWLAND: vec3<f32> = vec3<f32>(0.158961, 0.274677, 0.072272);  // #6f8f4c
+const DRY: vec3<f32> = vec3<f32>(0.760525, 0.417885, 0.090842);      // #e2ad55
+const HIGHLAND: vec3<f32> = vec3<f32>(0.571125, 0.366253, 0.158961); // #c7a36f
+const PEAK: vec3<f32> = vec3<f32>(0.485150, 0.291771, 0.479320);     // #b993b8
+const SHALLOW: vec3<f32> = vec3<f32>(0.049707, 0.274677, 0.351533);  // #3f8fa0
+const DEEP: vec3<f32> = vec3<f32>(0.013702, 0.049707, 0.132868);     // #1f3f66 at -4000 m
+const ICE: vec3<f32> = vec3<f32>(0.854993, 0.904661, 0.955973);      // #eef4fa
+const SHADOW_TINT: vec3<f32> = vec3<f32>(0.104616, 0.042311, 0.084376); // #5b3a52
 
 fn land_albedo(elev_m: f32) -> vec3<f32> {
-    let lowland = srgb(111.0, 143.0, 76.0);   // #6f8f4c
-    let dry = srgb(226.0, 173.0, 85.0);       // #e2ad55
-    let highland = srgb(199.0, 163.0, 111.0); // #c7a36f
-    let peak = srgb(185.0, 147.0, 184.0);     // #b993b8
-    var c = mix(lowland, dry, smoothstep(250.0, 1100.0, elev_m));
-    c = mix(c, highland, smoothstep(1500.0, 2800.0, elev_m));
-    c = mix(c, peak, smoothstep(3200.0, 5200.0, elev_m));
+    var c = mix(LOWLAND, DRY, smoothstep(250.0, 1100.0, elev_m));
+    c = mix(c, HIGHLAND, smoothstep(1500.0, 2800.0, elev_m));
+    c = mix(c, PEAK, smoothstep(3200.0, 5200.0, elev_m));
     return c;
 }
 
 fn water_albedo(elev_m: f32) -> vec3<f32> {
-    let shallow = srgb(63.0, 143.0, 160.0); // #3f8fa0
-    let deep = srgb(31.0, 63.0, 102.0);     // #1f3f66 at -4000 m
     let t = clamp(-elev_m / 4000.0, 0.0, 1.0);
-    return mix(shallow, deep, sqrt(t));
+    return mix(SHALLOW, DEEP, sqrt(t));
 }
 
 fn ice_albedo() -> vec3<f32> {
-    return srgb(238.0, 244.0, 250.0); // #eef4fa
+    return ICE;
 }
 
 fn hash3(p: vec3<f32>) -> f32 {
@@ -202,8 +197,7 @@ fn brush(d: vec3<f32>) -> f32 {
 fn painterly(albedo: vec3<f32>, n: vec3<f32>, sun: vec3<f32>, anchor: vec3<f32>) -> vec3<f32> {
     let ndl = dot(n, sun);
     let ramp = smoothstep(-0.25, 0.65, ndl);
-    let shadow_tint = srgb(91.0, 58.0, 82.0); // #5b3a52
-    let shadow = mix(albedo * 0.35, shadow_tint, 0.5) * mix(0.55, 1.0, smoothstep(-0.7, -0.1, ndl));
+    let shadow = mix(albedo * 0.35, SHADOW_TINT, 0.5) * mix(0.55, 1.0, smoothstep(-0.7, -0.1, ndl));
     var c = mix(shadow, albedo, ramp);
     c = c * (1.0 + 0.06 * brush(anchor));
     return c;
@@ -1679,28 +1673,45 @@ fn vertex(v: PatchVertex) -> SphereOut {
 @fragment
 fn fragment(in: SphereOut) -> @location(0) vec4<f32> {
     let d = normalize(in.dir);
-    // The continuous detail first, before any branch (screen derivatives; see the plates).
+    // The continuous detail derivatives stay in uniform control flow (WGSL/Tint requirement).
     let dpx = dpdx(d);
     let dpy = dpdy(d);
     let s = recent_sample(d);
-    let fine = recent_fine(d, s.x, pixel_footprint_m(dpx, dpy));
-    let elev = fine.x;
-    let land = recent_land(s, fine);
-    // The shading's bump: the detail over the frames' lift. The patches already stand at the
-    // detail of their vertices' spacing; the normal still starts from the frames' and takes the
-    // whole difference, which is the surface the vertices sample.
-    let extra = recent_extra_km(s, fine, land);
+    let open_ocean = s.y <= 0.0 && s.x < -50.0;
+    let reach = detail_reach_m(select(DEEP_SPACING_M, OVERVIEW_SPACING_M, overview_bound()));
+    var elev = s.x;
+    var land = 0.0;
+    var extra = 0.0;
+    var lake_m = 0.0;
+    if !open_ocean {
+        let fine = recent_fine(d, s.x, pixel_footprint_m(dpx, dpy));
+        elev = fine.x;
+        land = recent_land(s, fine);
+        extra = recent_extra_km(s, fine, land);
+        if land > 0.0 {
+            lake_m = lake_margin_m(d, elev, reach);
+        }
+    }
     let dhx = dpdx(extra);
     let dhy = dpdy(extra);
-    // The lake shore's change across the pixel, for its antialiasing (land_water).
-    let reach = detail_reach_m(select(DEEP_SPACING_M, OVERVIEW_SPACING_M, overview_bound()));
-    let shore_m = fwidth(lake_margin_m(d, elev, reach));
+    let shore_m = fwidth(lake_m);
     if debug_view() {
         return vec4<f32>(0.0, 1.0, 0.0, 1.0);
     }
+    if open_ocean {
+        let ice = smoothstep(0.4, 0.6, s.z);
+        var albedo = water_albedo(min(elev, -1.0));
+        if ice > 0.0 {
+            albedo = mix(albedo, mix(ice_albedo(), albedo, 0.2), ice);
+        }
+        return vec4<f32>(painterly(albedo, d, sun(), d), 1.0);
+    }
     let ice = smoothstep(0.4, 0.6, s.z);
     let water = water_albedo(min(elev, -1.0));
-    var albedo = mix(water, painted_land(d, max(elev, 0.0)), land);
+    var albedo = water;
+    if land > 0.0 {
+        albedo = mix(water, painted_land(d, max(elev, 0.0)), land);
+    }
     // Grounded ice shades the elevated land; floating ice overlays water at sea level.
     albedo = mix(albedo, ice_albedo(), ice * land);
     albedo = mix(albedo, mix(ice_albedo(), water, 0.2), ice * (1.0 - land));
@@ -1713,10 +1724,12 @@ fn fragment(in: SphereOut) -> @location(0) vec4<f32> {
     let r = params.shape.x;
     var n = bump_normal(normal_from_lifts(d, frame, dh1, dh2, eps), dpx * r, dpy * r, dhx, dhy);
     // The era's rivers and lakes over the land, lying flat.
-    let wet = land_water(d, elev, dpx, dpy, reach, shore_m);
-    let w = wet.a * land * (1.0 - ice);
-    albedo = mix(albedo, wet.rgb, w);
-    n = normalize(mix(n, d, w));
+    if land > 0.0 && ice < 1.0 {
+        let wet = land_water(d, elev, dpx, dpy, reach, shore_m);
+        let w = wet.a * land * (1.0 - ice);
+        albedo = mix(albedo, wet.rgb, w);
+        n = normalize(mix(n, d, w));
+    }
     return vec4<f32>(painterly(albedo, n, sun(), d), 1.0);
 }
 }

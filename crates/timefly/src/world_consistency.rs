@@ -238,6 +238,7 @@ fn app(landuse: Option<LandUseSteps>) -> App {
     add_headless_ship_systems(&mut app);
     app.insert_resource(SettlementSettings {
         budgeted: Some(Duration::from_millis(1)),
+        block_crowds: false,
         ..default()
     });
     if let Some(steps) = landuse {

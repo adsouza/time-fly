@@ -397,7 +397,7 @@ fn put<G: GizmoConfigGroup>(
 /// at sea, read together so the mark system keeps few parameters.
 #[derive(bevy::ecs::system::SystemParam)]
 struct Marked<'w, 's> {
-    models: Res<'w, Models>,
+    models: Option<Res<'w, Models>>,
     colonies: Res<'w, colonies::Colonies>,
     sightings: Res<'w, sightings::Sightings>,
     sea: Option<Res<'w, aquatic::SeaSightings>>,
@@ -456,11 +456,13 @@ impl Marked<'_, '_> {
             let spot = *h.groups.first()?;
             Some(Mark::on_land(spot, haulout_look(h.herd), 0.0))
         }));
-        marks.extend(
-            self.sightings
-                .all()
-                .map(|s| Mark::on_land(s.at, sightings::look(s.sight, &self.models), s.yaw)),
-        );
+        if let Some(models) = &self.models {
+            marks.extend(
+                self.sightings
+                    .all()
+                    .map(|s| Mark::on_land(s.at, sightings::look(s.sight, models), s.yaw)),
+            );
+        }
         if let Some(sea) = &self.sea {
             for (e, level) in select_sea_marks(sea.on(grid), eye, elapsed) {
                 push_animal(&mut marks, &e, level, eye, elapsed);

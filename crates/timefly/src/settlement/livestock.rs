@@ -155,7 +155,12 @@ pub(super) fn load(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    mut turn: Option<ResMut<crate::scene::RegionAssetTurn>>,
+    frame: Option<Res<bevy::diagnostic::FrameCount>>,
 ) {
+    if !crate::scene::claim_region_asset_turn(turn.as_deref_mut(), frame.map(|f| f.0)) {
+        return;
+    }
     let beasts: Vec<[Beast; COATS]> = Livestock::ALL
         .iter()
         .map(|&kind| std::array::from_fn(|coat| model(kind, coat)))

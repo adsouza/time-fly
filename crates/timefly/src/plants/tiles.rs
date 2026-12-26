@@ -150,7 +150,7 @@ const JUMP_M: f64 = 2_000.0;
 pub const PLANT_POOL_CHUNK: usize = 8;
 /// WebGL2 has no crossfade between levels of detail (`crate::webgl`): the sets change them at once
 /// themselves, which spares Bevy measuring the distance to every slot in every frame.
-pub(crate) const SUDDEN_LODS: bool = cfg!(all(feature = "webgl", target_arch = "wasm32"));
+pub(crate) use crate::scene::SUDDEN_LODS;
 /// Placed tiles kept per class: this many times the class's needed set.
 pub const CACHE_FACTOR: usize = 2;
 /// The classes streamed here: every one (boulders since M4 Task 10).
@@ -493,6 +493,7 @@ impl PlantAssets {
 
 /// Builds every kind's meshes (Task 8) and the opaque and foliage materials over the palette,
 /// and the field boulders' meshes and material.
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn load_plant_assets(
     mut commands: Commands,
     settings: Res<PlantSettings>,
@@ -501,7 +502,12 @@ fn load_plant_assets(
     mut materials: ResMut<Assets<PlantMaterial>>,
     mut scatter_materials: ResMut<Assets<ScatterMaterial>>,
     mut buffers: Option<ResMut<Assets<bevy::render::storage::ShaderBuffer>>>,
+    mut turn: Option<ResMut<crate::scene::RegionAssetTurn>>,
+    frame: Option<Res<bevy::diagnostic::FrameCount>>,
 ) {
+    if !crate::scene::claim_region_asset_turn(turn.as_deref_mut(), frame.map(|f| f.0)) {
+        return;
+    }
     let start = Instant::now();
     let palette = images.add(palette_image());
     let mut handles = HashMap::new();
@@ -1179,8 +1185,19 @@ pub fn add_plant_tile_systems(app: &mut App) {
         .init_resource::<PlantSettings>()
         .init_resource::<PlantTiles>()
         .init_resource::<PlantReadiness>()
+        .init_resource::<crate::scene::RegionAssetTurn>()
         .add_domain_event::<PlantsChanged>()
-        .add_systems(Startup, load_plant_assets)
+        .add_systems(
+            Startup,
+            load_plant_assets.run_if(not(resource_exists::<crate::scene::GlobeRenderStatus>)),
+        )
+        .add_systems(
+            Update,
+            load_plant_assets
+                .run_if(resource_exists::<crate::scene::GlobeRenderStatus>)
+                .run_if(not(resource_exists::<PlantAssets>))
+                .run_if(crate::scene::region_assets_due),
+        )
         .add_systems(Update, bind_boulder_water.after(TerrainSceneSystems))
         .add_systems(
             PostUpdate,

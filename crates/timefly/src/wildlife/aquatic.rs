@@ -30,7 +30,20 @@ use timefly_landmarks::geometry::{Builder, profile};
 
 pub(crate) fn install(app: &mut App) {
     app.init_resource::<SeaSightings>()
-        .add_systems(Startup, setup.after(load_ship_assets))
+        .init_resource::<crate::scene::RegionAssetTurn>()
+        .add_systems(
+            Startup,
+            setup
+                .after(load_ship_assets)
+                .run_if(not(resource_exists::<crate::scene::GlobeRenderStatus>)),
+        )
+        .add_systems(
+            Update,
+            setup
+                .run_if(resource_exists::<crate::scene::GlobeRenderStatus>)
+                .run_if(resource_exists::<ShipAssets>)
+                .run_if(crate::scene::region_assets_due),
+        )
         .add_systems(
             PostUpdate,
             (
@@ -760,10 +773,21 @@ fn seek(
 
 fn setup(
     mut commands: Commands,
-    ships: Res<ShipAssets>,
+    ships: Option<Res<ShipAssets>>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    mut turn: Option<ResMut<crate::scene::RegionAssetTurn>>,
+    frame: Option<Res<bevy::diagnostic::FrameCount>>,
+    mut done: Local<bool>,
 ) {
+    if *done {
+        return;
+    }
+    let Some(ships) = ships else { return };
+    if !crate::scene::claim_region_asset_turn(turn.as_deref_mut(), frame.map(|f| f.0)) {
+        return;
+    }
+    *done = true;
     let mut spawn = |part,
                      mesh: Handle<Mesh>,
                      material: Handle<StandardMaterial>,
