@@ -34,6 +34,7 @@ const TRACK_Z: f32 = 1.6;
 const SLATE: [Colour; 4] = [[74, 78, 90], [92, 97, 111], [110, 114, 128], [104, 96, 112]];
 const TRODDEN: Colour = [98, 98, 104];
 const WALLING: Colour = [116, 120, 130];
+const PIER: Colour = [112, 116, 127];
 const PAVED: Colour = [124, 124, 128];
 const HILLSIDE: Colour = [108, 116, 78];
 const SPLIT: Colour = [84, 90, 106];
@@ -276,7 +277,7 @@ fn yard(s: &mut Site, age: Age) {
     // The drum over the head of the incline.
     let (x, z, y) = (13., -8.6, f + 2.1);
     for side in [-1.5, 1.5] {
-        s.block(WALLING, [x, z + side, 1.8, 0.5], f - 0.1, y + 0.3);
+        s.block(PIER, [x, z + side, 1.8, 0.5], f - 0.1, y + 0.3);
     }
     let at = |out: f32| Vec3::new(x, y, z + out);
     s.m.part(TIMBER).prism(at(-1.2), at(1.2), 0.9);

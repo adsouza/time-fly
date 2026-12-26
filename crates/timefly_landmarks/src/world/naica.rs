@@ -42,6 +42,8 @@ const RUSTY: [Colour; 4] = [[98, 70, 54], [122, 86, 64], [142, 104, 78], [160, 1
 const TRODDEN: Colour = [126, 108, 88];
 const CLAY: Colour = [134, 98, 74];
 const MASONRY: Colour = [170, 158, 140];
+/// The wall round the iron door.
+const BULKHEAD: Colour = [164, 153, 136];
 const GRAVEL: Colour = [158, 144, 122];
 const SCREE: Colour = [164, 146, 118];
 const TIMBER: Colour = [112, 86, 60];
@@ -571,7 +573,7 @@ fn door(s: &mut Site) {
     let (x, f) = (DOOR_X, LOWER_M);
     for side in [-1., 1.] {
         s.block(
-            MASONRY,
+            BULKHEAD,
             [x, side * 2.2, 0.5, 1.2],
             f - 0.2,
             f + HEIGHT_M + 0.3,
@@ -582,7 +584,7 @@ fn door(s: &mut Site) {
         );
         s.block(STEEL, [x, side * 1.55, 0.6, 0.16], f - 0.05, f + 3.9);
     }
-    s.block(MASONRY, [x, 0., 0.5, 3.4], f + 3.9, f + HEIGHT_M + 0.3);
+    s.block(BULKHEAD, [x, 0., 0.5, 3.4], f + 3.9, f + HEIGHT_M + 0.3);
     s.block(STEEL, [x, 0., 0.6, 3.2], f + 3.75, f + 3.95);
     // The leaf, swung back against the wall, with a pane in it.
     s.block(STEEL, [x - 1.8, 2.3, 2.9, 0.12], f + 0.05, f + 3.7);

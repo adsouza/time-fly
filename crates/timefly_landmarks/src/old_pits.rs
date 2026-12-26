@@ -61,6 +61,9 @@ pub(super) fn build([radius, depth]: [f32; 2], sheer: SheerPit, lod: Lod) -> Mod
         depth,
         falun: matches!(sheer.works, PitWorks::Windlasses | PitWorks::Slide),
     };
+    // The floor under the rock that is drawn on it.
+    let floor = 0.4 * radius;
+    m.collide(Vec3::new(0., -depth - 0.7, 0.), Vec3::new(floor, 2., floor));
     pit.walls(&mut m, lod);
     if let Some(level) = sheer.water_m {
         pit.lake(&mut m, level, lod);

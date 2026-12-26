@@ -57,6 +57,8 @@ const IRON: Colour = [96, 72, 58];
 const ORE: Colour = [96, 98, 108];
 const GALENA: Colour = [170, 176, 188];
 const CLAY: Colour = [160, 58, 42];
+const LIMBS: Colour = [156, 56, 41];
+const ALTAR: Colour = [140, 114, 94];
 const HORN: Colour = [232, 220, 192];
 const COCA: Colour = [96, 138, 62];
 /// Paper streamers hung on the Tío.
@@ -459,7 +461,7 @@ fn ore(s: &mut Site, age: Age) {
 fn tio(s: &mut Site) {
     let room = shrine();
     let (x, z, f) = (0.5 * (room.lo.x + room.hi.x), room.lo.z + 1.5, LEVEL_M);
-    s.block(STONES, [x, z, 3.4, 2.0], f - 0.1, f + 0.55);
+    s.block(ALTAR, [x, z, 3.4, 2.0], f - 0.1, f + 0.55);
     let y = f + 0.55;
     // Seated, facing the drive.
     lathe(
@@ -481,7 +483,7 @@ fn tio(s: &mut Site) {
     );
     let at = |dx: f32, dy: f32, dz: f32| Vec3::new(x + dx, y + dy, z + dz);
     for side in [-1., 1.] {
-        let part = s.m.part(CLAY);
+        let part = s.m.part(LIMBS);
         part.prism(at(0.3 * side, 0.24, 0.2), at(0.42 * side, 0.34, 1.0), 0.2);
         part.prism(
             at(0.42 * side, 0.4, 0.95),
