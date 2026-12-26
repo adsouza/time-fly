@@ -37,6 +37,8 @@ pub enum Stuff {
     /// Iron guns and anchors in their crust.
     Crust,
     Copper,
+    /// Silver, black with tarnish.
+    Silver,
     Clay,
     PaleClay,
     Marble,
@@ -73,6 +75,7 @@ impl Stuff {
             Stuff::Bronze => [84, 122, 104],
             Stuff::Crust => [92, 74, 60],
             Stuff::Copper => [74, 132, 112],
+            Stuff::Silver => [74, 76, 80],
             Stuff::Clay => [162, 108, 78],
             Stuff::PaleClay => [178, 150, 116],
             Stuff::Marble => [176, 172, 156],
@@ -97,6 +100,7 @@ impl Stuff {
             Stuff::Bronze
             | Stuff::Verdigris
             | Stuff::Copper
+            | Stuff::Silver
             | Stuff::Porcelain
             | Stuff::Celadon => 0.35,
             Stuff::BlackOak | Stuff::Marble | Stuff::Granite | Stuff::Carving => 0.5,
@@ -151,6 +155,17 @@ impl Sea {
         cover: 0.45,
         silt: 0.6,
         stands: 0.0,
+    };
+    /// A warm harbour, murky and still: silt, sponges and a few corals.
+    pub const HARBOUR: Sea = Sea {
+        growth: [
+            Vec3::new(0.21, 0.17, 0.09),
+            Vec3::new(0.28, 0.13, 0.07),
+            Vec3::new(0.17, 0.16, 0.10),
+        ],
+        cover: 0.45,
+        silt: 0.6,
+        stands: 2.0,
     };
     /// The brackish Baltic, where hardly anything grows on wood and no worm eats it.
     pub const BRACKISH: Sea = Sea {

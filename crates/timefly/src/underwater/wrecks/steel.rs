@@ -9,20 +9,20 @@ use super::hulk::{Hulk, Lines, Stuff, about, chance, mound};
 use super::stow::{Stow, tries};
 
 /// The usual painting: red under the waterline, `above` over it.
-fn painted(waterline: f32, above: Stuff) -> impl Fn(f32) -> Stuff {
+pub(super) fn painted(waterline: f32, above: Stuff) -> impl Fn(f32) -> Stuff {
     move |y| if y < waterline { Stuff::Boot } else { above }
 }
 
 /// A hatch or a hole: the middle and half sizes along `x` and `z`.
-type Gap = [f32; 4];
+pub(super) type Gap = [f32; 4];
 
-fn in_gap(gaps: &[Gap], x: f32, z: f32) -> bool {
+pub(super) fn in_gap(gaps: &[Gap], x: f32, z: f32) -> bool {
     gaps.iter()
         .any(|[cx, cz, hx, hz]| (x - cx).abs() < *hx && (z - cz).abs() < *hz)
 }
 
 /// The raised edge round a hatch, and some of its beams still across it.
-fn coaming(h: &mut Hulk, lines: &Lines, down: f32, [x, z, hx, hz]: Gap, beams: usize) {
+pub(super) fn coaming(h: &mut Hulk, lines: &Lines, down: f32, [x, z, hx, hz]: Gap, beams: usize) {
     let y = lines.top(lines.u(x)) - down;
     let at = |dx: f32, dz: f32| Vec3::new(x + dx, y + 0.45, z + dz);
     for (centre, size) in [
@@ -45,7 +45,7 @@ fn coaming(h: &mut Hulk, lines: &Lines, down: f32, [x, z, hx, hz]: Gap, beams: u
 }
 
 /// A steam winch on the deck.
-fn winch(h: &mut Hulk, at: Vec3) {
+pub(super) fn winch(h: &mut Hulk, at: Vec3) {
     h.block(
         Stuff::Rust,
         at + Vec3::Y * 0.35,
@@ -60,7 +60,7 @@ fn winch(h: &mut Hulk, at: Vec3) {
 }
 
 /// A pair of bollards.
-fn bollards(h: &mut Hulk, at: Vec3) {
+pub(super) fn bollards(h: &mut Hulk, at: Vec3) {
     for x in [-0.45, 0.45] {
         let foot = at + Vec3::X * x;
         h.drum(Stuff::Rust, foot, foot + Vec3::Y * 0.75, 0.2);
@@ -68,7 +68,7 @@ fn bollards(h: &mut Hulk, at: Vec3) {
 }
 
 /// A mast with its derricks swung out as `swing` says (x, z of each boom's far end).
-fn derricks(h: &mut Hulk, foot: Vec3, high: f32, swing: &[[f32; 2]]) {
+pub(super) fn derricks(h: &mut Hulk, foot: Vec3, high: f32, swing: &[[f32; 2]]) {
     let head = foot + Vec3::Y * high;
     h.spar(Stuff::Rust, foot, head, 0.34);
     h.block(
@@ -86,7 +86,7 @@ fn derricks(h: &mut Hulk, foot: Vec3, high: f32, swing: &[[f32; 2]]) {
 }
 
 /// Ladders of davits along a boat deck, `count` boats' worth from `from` forward, on one side.
-fn davits(h: &mut Hulk, from: Vec3, count: usize, every: f32, side: f32) {
+pub(super) fn davits(h: &mut Hulk, from: Vec3, count: usize, every: f32, side: f32) {
     for k in 0..count {
         for end in [0.0, 0.62 * every] {
             let foot = from + Vec3::X * (every * k as f32 + end);
@@ -103,7 +103,7 @@ fn davits(h: &mut Hulk, from: Vec3, count: usize, every: f32, side: f32) {
 }
 
 /// A rudder and its post at the stern, `aft` of the middle.
-fn rudder(h: &mut Hulk, aft: f32, high: f32, long: f32) {
+pub(super) fn rudder(h: &mut Hulk, aft: f32, high: f32, long: f32) {
     let at = Vec3::new(-aft - 0.45 * long, 0.55 * high, 0.0);
     h.block(Stuff::Boot, at, Vec3::new(long, high, 0.35), Quat::IDENTITY);
     h.spar(
@@ -115,7 +115,7 @@ fn rudder(h: &mut Hulk, aft: f32, high: f32, long: f32) {
 }
 
 /// An army lorry of the 1940s, or a trailer's lorry of the 1970s, at `at` with its nose along `+x`.
-fn lorry(long: f32, modern: bool) -> Hulk {
+pub(super) fn lorry(long: f32, modern: bool) -> Hulk {
     let mut h = Hulk::default();
     let wide = if modern { 2.4 } else { 2.1 };
     let wheel = if modern { 0.5 } else { 0.42 };
@@ -297,7 +297,7 @@ fn locomotive() -> Hulk {
 }
 
 /// Puts `thing` down at `at`, turned as `turn` says.
-fn set(h: &mut Hulk, thing: &Hulk, at: Vec3, turn: Quat) {
+pub(super) fn set(h: &mut Hulk, thing: &Hulk, at: Vec3, turn: Quat) {
     h.add(thing, |p| at + turn * p);
 }
 

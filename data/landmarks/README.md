@@ -134,7 +134,7 @@ mark, caption *placed in* the year, and count as public art. `underwater/wrecks/
 | `depth_m`, `falls_m` | The charted depth of the bed under the middle, and how much deeper the stern lies than the bow. The terrain is set to this along the hull, as the height map is far too coarse |
 | `room_m` | How far round the hull the bed is laid flat, for what lies beside it |
 | `length_m`, `beam_m` | The hull's size |
-| `stages` | What the sea has left from each year on: `whole`, `broken` or `mound`. The first is the sinking |
+| `stages` | What the sea has left from each year on: `whole`, `broken`, `mound` or `dug` (its finds raised, the rest left there). The first is the sinking |
 | `raised` | The year it was raised or dug up: it is gone from then on |
 | `source` | Where the facts come from, and what is the game's own choice |
 

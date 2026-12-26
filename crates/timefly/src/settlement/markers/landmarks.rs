@@ -348,7 +348,7 @@ mod tests {
             let all = sites(YearsBp::of_year(year), None);
             all.iter().filter(|s| s.glyph == Glyph::Ship).count()
         };
-        assert_eq!([-3499, 1655, 1900, 2026].map(ships), [0, 7, 9, 11]);
+        assert_eq!([-3499, 1655, 1900, 2026].map(ships), [0, 9, 12, 19]);
         let statues = |year| {
             let all = sites(YearsBp::of_year(year), None);
             all.iter().filter(|s| s.glyph == Glyph::Statue).count()
