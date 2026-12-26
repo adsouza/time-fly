@@ -31,12 +31,12 @@ pub enum InputKind {
     Touch,
 }
 
-/// Which keys the strip names: the throttle keys, or the Minecraft controls
+/// Which keys the strip names: the default Unity-style controls, or the Minecraft controls
 /// (`crate::flight_input::ControlScheme`) with the mouse grabbed or free
 /// (`crate::flight_input::MouseGrab`).
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum KeySet {
-    Classic,
+    Unity,
     Minecraft { mouse_grabbed: bool },
 }
 
@@ -51,30 +51,27 @@ pub enum World {
     Underwater,
 }
 
-use Chip::{Arrow, Arrows, Word, WordArrows};
+use Chip::{Arrows, Word, WordArrows};
 use Direction::{Down, Left, Right, Up};
 
 const fn hint(chips: &'static [Chip], word: &'static str) -> Hint {
     Hint { chips, word }
 }
 
-/// The keys (owner's wording), with the climb modifier and the leave key per platform.
-const TURN: Hint = hint(&[Arrow(Left), Arrow(Right)], "Turn");
-const PITCH: Hint = hint(&[Arrow(Up), Arrow(Down)], "Pitch");
-const CRUISE: Hint = hint(&[Word("Shift"), Arrows(&[Up, Down])], "Cruise");
-/// The throttle keys' altitude modifier (`crate::flight_input::altitude_modifiers`): `Alt`,
-/// printed `Opt`, on a Mac.
-const CLIMB_MAC: Hint = hint(&[Word("Opt"), Arrows(&[Up, Down])], "Climb");
-const CLIMB_OTHER: Hint = hint(&[Word("Ctrl"), Arrows(&[Up, Down])], "Climb");
-const STRAFE: Hint = hint(&[Word("Shift"), Arrows(&[Left, Right])], "Strafe");
-const STOP: Hint = hint(&[Word("Space")], "Stop");
-const LOOK: Hint = hint(&[Word("Drag")], "Look");
+/// The default Unity-style controls (`crate::flight_input::unity`).
+const UP_DOWN: Hint = hint(&[Word("E"), Word("Q")], "Up/down");
+const FAST: Hint = hint(&[Word("Shift")], "Fast");
+const PAN: Hint = hint(&[Word("Drag")], "Pan");
+const RIGHT_LOOK: Hint = hint(&[Word("Right-drag")], "Look");
+const ORBIT_MAC: Hint = hint(&[Word("Opt"), Word("Drag")], "Orbit");
+const ORBIT_OTHER: Hint = hint(&[Word("Alt"), Word("Drag")], "Orbit");
+const ZOOM: Hint = hint(&[Word("Scroll")], "Zoom");
 const FLY_TO: Hint = hint(&[Word("2×Click")], "Fly to");
 /// What the fly has seen ([`crate::ui::tally`]).
 const TALLY: Hint = hint(&[Word("T")], "Tally");
 /// The controls that `C` switches to (`crate::ui::controls_key::SWITCH_KEY`).
 const TO_MINECRAFT: Hint = hint(&[Word("C")], "Minecraft controls");
-const TO_CLASSIC: Hint = hint(&[Word("C")], "Default controls");
+const TO_DEFAULT: Hint = hint(&[Word("C")], "Default controls");
 const BORDERS: Hint = hint(&[Word("B")], "Borders");
 const SCROLL: Hint = hint(&[Word("Scroll")], "Climb");
 /// `Backspace` (`crate::flight_input::LEAVE_KEY`), which Mac keyboards print `Delete`.
@@ -137,9 +134,11 @@ pub fn hints(kind: InputKind, world: World, mac: bool, keys: KeySet) -> Vec<Hint
     }
     for hint in &mut row {
         hint.word = match (world, hint.word) {
+            (World::OnWater, "Up/down") => "Up/dive",
+            (World::OnWater, "Zoom") => "Zoom/dive",
             (World::OnWater, "Climb") => "Climb/dive",
             (World::OnWater, "Down") => "Dive",
-            (World::Underwater, "Climb") => "Rise/sink",
+            (World::Underwater, "Up/down" | "Climb") => "Rise/sink",
             (World::Underwater, "Leave") => "Surface",
             (_, word) => word,
         };
@@ -159,14 +158,12 @@ fn air_hints(kind: InputKind, world: World, mac: bool, keys: KeySet) -> Vec<Hint
             } else {
                 row.extend([GRAB, RIGHT_CLICK_FLY_TO, SCROLL]);
             }
-            row.extend([TO_CLASSIC, TALLY, last_hint(world, mac)]);
+            row.extend([TO_DEFAULT, TALLY, last_hint(world, mac)]);
             row
         }
-        (InputKind::Keyboard, KeySet::Classic) => {
-            let climb = if mac { CLIMB_MAC } else { CLIMB_OTHER };
-            let mut row = vec![
-                TURN, PITCH, CRUISE, climb, STRAFE, STOP, LOOK, FLY_TO, SCROLL,
-            ];
+        (InputKind::Keyboard, KeySet::Unity) => {
+            let orbit = if mac { ORBIT_MAC } else { ORBIT_OTHER };
+            let mut row = vec![MOVE, UP_DOWN, FAST, PAN, RIGHT_LOOK, orbit, ZOOM, FLY_TO];
             row.extend([TO_MINECRAFT, TALLY, last_hint(world, mac)]);
             row
         }
@@ -201,19 +198,18 @@ mod tests {
 
     #[test]
     fn the_mac_globe_keyboard_row() {
-        let row = hints(InputKind::Keyboard, World::Globe, true, KeySet::Classic);
+        let row = hints(InputKind::Keyboard, World::Globe, true, KeySet::Unity);
         assert_eq!(
             words(&row),
             [
-                "Turn",
-                "Pitch",
-                "Cruise",
-                "Climb",
-                "Strafe",
-                "Stop",
+                "Move",
+                "Up/down",
+                "Fast",
+                "Pan",
                 "Look",
+                "Orbit",
+                "Zoom",
                 "Fly to",
-                "Climb",
                 "Minecraft controls",
                 "Tally",
                 "Borders"
@@ -223,15 +219,19 @@ mod tests {
         assert_eq!(
             chips,
             [
-                &[Chip::Arrow(Left), Chip::Arrow(Right)][..],
-                &[Chip::Arrow(Up), Chip::Arrow(Down)],
-                &[Chip::Word("Shift"), Chip::Arrows(&[Up, Down])],
-                &[Chip::Word("Opt"), Chip::Arrows(&[Up, Down])],
-                &[Chip::Word("Shift"), Chip::Arrows(&[Left, Right])],
-                &[Chip::Word("Space")],
+                &[
+                    Chip::Word("W"),
+                    Chip::Word("A"),
+                    Chip::Word("S"),
+                    Chip::Word("D")
+                ][..],
+                &[Chip::Word("E"), Chip::Word("Q")],
+                &[Chip::Word("Shift")],
                 &[Chip::Word("Drag")],
-                &[Chip::Word("2×Click")],
+                &[Chip::Word("Right-drag")],
+                &[Chip::Word("Opt"), Chip::Word("Drag")],
                 &[Chip::Word("Scroll")],
+                &[Chip::Word("2×Click")],
                 &[Chip::Word("C")],
                 &[Chip::Word("T")],
                 &[Chip::Word("B")],
@@ -241,59 +241,56 @@ mod tests {
 
     #[test]
     fn the_windows_region_keyboard_row() {
-        let row = hints(InputKind::Keyboard, World::Region, false, KeySet::Classic);
+        let row = hints(InputKind::Keyboard, World::Region, false, KeySet::Unity);
         assert_eq!(
             words(&row),
             [
-                "Turn",
-                "Pitch",
-                "Cruise",
-                "Climb",
-                "Strafe",
-                "Stop",
+                "Move",
+                "Up/down",
+                "Fast",
+                "Pan",
                 "Look",
+                "Orbit",
+                "Zoom",
                 "Fly to",
-                "Climb",
                 "Minecraft controls",
                 "Tally",
                 "Leave"
             ]
         );
-        assert_eq!(
-            row[3].chips,
-            [Chip::Word("Ctrl"), Chip::Arrows(&[Up, Down])]
-        );
-        assert_eq!(row[11].chips, [Chip::Word("Bksp")]);
+        assert_eq!(row[5].chips, [Chip::Word("Alt"), Chip::Word("Drag")]);
+        assert_eq!(row[10].chips, [Chip::Word("Bksp")]);
         // The last hint follows the active world.
-        let globe = hints(InputKind::Keyboard, World::Globe, false, KeySet::Classic);
-        assert_eq!(globe[..11], row[..11]);
-        assert_eq!(globe[11], BORDERS);
+        let globe = hints(InputKind::Keyboard, World::Globe, false, KeySet::Unity);
+        assert_eq!(globe[..10], row[..10]);
+        assert_eq!(globe[10], BORDERS);
     }
 
     #[test]
     fn the_mac_region_reads_del() {
-        let row = hints(InputKind::Keyboard, World::Region, true, KeySet::Classic);
-        assert_eq!(row.len(), 12);
-        assert_eq!(row[3].chips[0], Chip::Word("Opt"));
+        let row = hints(InputKind::Keyboard, World::Region, true, KeySet::Unity);
+        assert_eq!(row.len(), 11);
+        assert_eq!(row[5].chips[0], Chip::Word("Opt"));
         assert_eq!(chips_of(&row, "Leave"), [&[Chip::Word("Del")][..]]);
         assert_eq!(
-            row[..11],
-            hints(InputKind::Keyboard, World::Globe, true, KeySet::Classic)[..11]
+            row[..10],
+            hints(InputKind::Keyboard, World::Globe, true, KeySet::Unity)[..10]
         );
     }
 
     #[test]
     fn the_rows_on_and_under_the_water_name_the_dive() {
         let row = |world, keys| words(&hints(InputKind::Keyboard, world, false, keys));
-        let classic = row(World::OnWater, KeySet::Classic);
-        assert_eq!(classic.iter().filter(|w| **w == "Climb/dive").count(), 2);
+        let unity = row(World::OnWater, KeySet::Unity);
+        assert!(unity.contains(&"Up/dive"));
+        assert!(unity.contains(&"Zoom/dive"));
         let grabbed = KeySet::Minecraft {
             mouse_grabbed: true,
         };
         assert!(row(World::OnWater, grabbed).contains(&"Dive"));
-        for keys in [KeySet::Classic, grabbed] {
+        for keys in [KeySet::Unity, grabbed] {
             let under = row(World::Underwater, keys);
-            assert!(!under.contains(&"Fly to") && !under.contains(&"Climb"));
+            assert!(!under.contains(&"Fly to") && !under.contains(&"Up/down"));
             assert!(under.contains(&"Rise/sink"));
             assert_eq!(under.last(), Some(&"Surface"));
         }
@@ -303,7 +300,7 @@ mod tests {
     fn the_touch_row() {
         for world in [World::Globe, World::Region] {
             for mac in [false, true] {
-                let row = hints(InputKind::Touch, world, mac, KeySet::Classic);
+                let row = hints(InputKind::Touch, world, mac, KeySet::Unity);
                 assert_eq!(
                     words(&row),
                     [
@@ -332,24 +329,20 @@ mod tests {
         }
     }
 
-    /// The chips name the keys the game reads: the throttle keys' altitude modifier and the
-    /// leave key.
+    /// The chips name the keys the game reads: the orbit modifier and the leave key.
     #[test]
     fn the_chips_name_the_keys_the_game_reads() {
         use bevy::input::keyboard::KeyCode;
 
         use crate::flight_input::LEAVE_KEY;
-        use crate::flight_input::altitude_modifiers;
+        use crate::flight_input::unity::ORBIT_MODIFIERS;
         use crate::ui::controls_key::SWITCH_KEY;
-        for (mac, modifier, name) in [
-            (true, KeyCode::AltLeft, "Opt"),
-            (false, KeyCode::ControlLeft, "Ctrl"),
-        ] {
-            assert_eq!(altitude_modifiers(mac)[0], modifier);
-            let row = hints(InputKind::Keyboard, World::Globe, mac, KeySet::Classic);
-            assert_eq!(row[3].chips[0], Chip::Word(name), "mac {mac}");
+        assert_eq!(ORBIT_MODIFIERS, [KeyCode::AltLeft, KeyCode::AltRight]);
+        for (mac, name) in [(true, "Opt"), (false, "Alt")] {
+            let row = hints(InputKind::Keyboard, World::Globe, mac, KeySet::Unity);
+            assert_eq!(row[5].chips[0], Chip::Word(name), "mac {mac}");
         }
-        for switch in [TO_MINECRAFT, TO_CLASSIC] {
+        for switch in [TO_MINECRAFT, TO_DEFAULT] {
             assert_eq!(switch.chips, [Chip::Word("C")]);
         }
         assert_eq!(SWITCH_KEY, "c");
@@ -365,7 +358,7 @@ mod tests {
         for kind in [InputKind::Keyboard, InputKind::Touch] {
             for world in [World::Globe, World::Region] {
                 for mac in [false, true] {
-                    let row = hints(kind, world, mac, KeySet::Classic);
+                    let row = hints(kind, world, mac, KeySet::Unity);
                     assert!(!row.is_empty(), "{kind:?} {world:?} mac {mac}");
                     // (The Minecraft controls name `Esc`, which frees their grabbed mouse.)
                     for chip in row.iter().flat_map(|h| h.chips) {
@@ -458,7 +451,7 @@ mod tests {
         // Touch keeps the gestures.
         assert_eq!(
             hints(InputKind::Touch, World::Region, false, grabbed),
-            hints(InputKind::Touch, World::Region, false, KeySet::Classic)
+            hints(InputKind::Touch, World::Region, false, KeySet::Unity)
         );
     }
 

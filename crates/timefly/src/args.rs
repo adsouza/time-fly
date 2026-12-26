@@ -4,7 +4,7 @@
 //! `--hydro-check[=OUT_DIR]` (hidden), `--scrub-bench`, `--region-bench`, `--low-flight-bench`,
 //! `--journey-bench`, `--globe-bench`, `--offscreen`,
 //! `--keep-going`, `--night`, `--no-dunes`, `--worker=0|1` (web), `--new-flight`, `--noise=full|simple`, `--render-scale=S`, `--target-fps N`,
-//! `--controls=classic|minecraft`, `--ambient=on|off`,
+//! `--controls=unity|minecraft`, `--ambient=on|off`,
 //! `--window WxH`, `--async-threads N`,
 //! `--region LAT,LON,AGE_YEARS`, `--view <link>` and `--from-shot <json>`. A value
 //! may follow its flag as `--flag=value` or as the next argument; a next argument that starts
@@ -67,13 +67,15 @@ impl ProbeMode {
     }
 }
 
-/// Which keys and mouse fly: the throttle keys (the default) or, opted into with
+/// Which keys and mouse fly: the Unity-style controls (the default) or, opted into with
 /// `--controls=minecraft` (web `?controls=minecraft`), Minecraft's.
 #[derive(Resource, Copy, Clone, Debug, Default, PartialEq, Eq)]
 pub enum ControlScheme {
-    /// The throttle keys, a drag looks and a double-click flies to a place.
+    /// Held `WASD` / `EQ` move, `Shift` boosts, Left/Middle-drag pans, Right-drag looks,
+    /// `Alt`/`Option`+Left-drag orbits, scroll dollies along the view, and double-click flies to a
+    /// place.
     #[default]
-    Classic,
+    Unity,
     /// Held `WASD` / `Space` / `Shift` move, `Ctrl` sprints, the grabbed mouse looks, `Esc`
     /// frees it, and a right-click flies to the place under the crosshair.
     Minecraft,
@@ -83,15 +85,15 @@ impl ControlScheme {
     /// The scheme that `C` switches to from this one.
     pub fn other(self) -> ControlScheme {
         match self {
-            ControlScheme::Classic => ControlScheme::Minecraft,
-            ControlScheme::Minecraft => ControlScheme::Classic,
+            ControlScheme::Unity => ControlScheme::Minecraft,
+            ControlScheme::Minecraft => ControlScheme::Unity,
         }
     }
 
     /// The word `--controls=` takes.
     pub fn parse(text: &str) -> Option<ControlScheme> {
         match text {
-            "classic" => Some(ControlScheme::Classic),
+            "unity" => Some(ControlScheme::Unity),
             "minecraft" => Some(ControlScheme::Minecraft),
             _ => None,
         }
@@ -100,7 +102,7 @@ impl ControlScheme {
     /// The scheme's name in logs and the launch flag.
     pub fn name(self) -> &'static str {
         match self {
-            ControlScheme::Classic => "classic",
+            ControlScheme::Unity => "unity",
             ControlScheme::Minecraft => "minecraft",
         }
     }
@@ -160,9 +162,9 @@ pub struct LaunchArgs {
     /// fixed `S` × the window's size, from `RENDER_SCALE_PIN_MIN` (0.25) to 1; absent, the scale
     /// adapts to the load. A bad or missing value goes to `unknown`.
     pub render_scale: Option<RenderScaleArg>,
-    /// `--controls=classic|minecraft` (web: `?controls=minecraft`): which keys and mouse fly
+    /// `--controls=unity|minecraft` (web: `?controls=minecraft`): which keys and mouse fly
     /// ([`ControlScheme`]); absent, the player's settings choose (`crate::settings`), else the
-    /// classic throttle keys. A bad or missing value goes to `unknown`.
+    /// Unity-style controls. A bad or missing value goes to `unknown`.
     pub controls: Option<ControlScheme>,
     /// `--ambient=on|off` (web: `?ambient=off`): whether the ambient sound beds (wind, water,
     /// the land's life, towns) and the music play this launch; absent, the player's settings choose
@@ -641,8 +643,8 @@ mod tests {
             assert!(parsed.unknown.is_empty(), "{list:?}");
         }
         assert_eq!(
-            parse_launch_args(args(&["--controls=classic"])).controls,
-            Some(ControlScheme::Classic)
+            parse_launch_args(args(&["--controls=unity"])).controls,
+            Some(ControlScheme::Unity)
         );
         for q in ["?controls=minecraft", "?new-flight&controls=minecraft"] {
             assert_eq!(

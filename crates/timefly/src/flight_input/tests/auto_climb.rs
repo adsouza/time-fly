@@ -119,8 +119,8 @@ fn a_climb_or_descent_of_the_players_own_ends_it() {
     };
     for way in [Way::Up, Way::Down] {
         for keys in [
-            &[KeyCode::ControlLeft, KeyCode::ArrowUp][..],
-            &[KeyCode::ControlLeft, KeyCode::ArrowDown],
+            &[KeyCode::KeyE][..],
+            &[KeyCode::KeyQ],
             &[KeyCode::Space],
             &[KeyCode::Backspace],
         ] {

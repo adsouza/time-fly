@@ -230,6 +230,7 @@ fn the_fly_flown_into_rock_bounces_and_never_ends_inside_it() {
                 FlyInput {
                     move_local: Vec3::new(0.0, 0.0, -1.0),
                     scroll_climb: 0.0,
+                    scroll_forward: 0.0,
                     look_delta: Vec2::ZERO,
                     turn: 0.0,
                     min_descent_mps: 0.0,

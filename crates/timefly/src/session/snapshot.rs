@@ -1199,14 +1199,14 @@ mod restore_tests {
     use super::*;
     use timefly_core::geo::{geo_to_render, latlon_to_geo};
 
-    /// `Shift` is half of a system shortcut with the classic keys and a descent with
+    /// `Shift` is a boost modifier with the Unity keys and a descent with
     /// Minecraft's, where it must let a held camera go.
     #[test]
     fn shift_plays_only_with_the_minecraft_controls() {
         let minecraft = Some(&ControlScheme::Minecraft);
         for shift in [KeyCode::ShiftLeft, KeyCode::ShiftRight] {
             assert!(plays(shift, minecraft));
-            assert!(!plays(shift, Some(&ControlScheme::Classic)) && !plays(shift, None));
+            assert!(!plays(shift, Some(&ControlScheme::Unity)) && !plays(shift, None));
         }
         assert!(!plays(KeyCode::ControlLeft, minecraft));
         assert!(!plays(SHOT_KEY, minecraft));

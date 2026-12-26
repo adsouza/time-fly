@@ -212,13 +212,12 @@ fn the_globe_limits_follow_the_altitude() {
     assert_eq!((between.max_cruise * 4.0).fract(), 0.0, "a whole step");
 }
 
-/// Review Focus 1: while the game holds the controls the throttle keys step nothing, and a combo
-/// held through it steps again only once pressed anew.
+/// While the game holds the controls, held flight keys move nothing and any running throttles
+/// stop; once flying returns, held keys work again.
 #[test]
-fn throttle_keys_do_nothing_while_uncontrolled() {
+fn flight_keys_do_nothing_while_uncontrolled() {
     let (mut app, _) = globe_app();
     app.init_resource::<ButtonInput<KeyCode>>();
-    // The hazard: the throttles run as the hold begins, and the key goes down during it.
     app.world_mut().resource_mut::<Throttles>().set(1.0, 0.5);
     app.insert_resource(Navigation {
         phase: changing_snapshot(),
@@ -226,29 +225,23 @@ fn throttle_keys_do_nothing_while_uncontrolled() {
     });
     {
         let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
-        keys.press(ShiftLeft);
-        keys.press(ArrowUp);
+        keys.press(KeyCode::KeyW);
+        keys.press(KeyCode::KeyE);
     }
-    for frame in 0..50 {
+    for frame in 0..10 {
         app.update();
         assert_eq!(throttles(&app), (0.0, 0.0), "frame {frame}");
+        assert_eq!(
+            app.world().resource::<FlightIntent>().movement.move_local,
+            Vec3::ZERO,
+            "frame {frame}"
+        );
     }
-    // Back to flying with the combo still held: it was held through the stop.
+    // Back to flying: held keys move again.
     app.world_mut().resource_mut::<Navigation>().phase = NavPhase::Flying;
-    for frame in 0..30 {
-        app.update();
-        assert_eq!(throttles(&app), (0.0, 0.0), "flying, frame {frame}");
-    }
-    // Pressed anew, the keys step the throttle (the fixture's keys reach it).
-    app.world_mut()
-        .resource_mut::<ButtonInput<KeyCode>>()
-        .release(ArrowUp);
     app.update();
-    app.world_mut()
-        .resource_mut::<ButtonInput<KeyCode>>()
-        .press(ArrowUp);
-    app.update();
-    assert_eq!(throttles(&app), (0.25, 0.0));
+    let m = app.world().resource::<FlightIntent>().movement.move_local;
+    assert!(m.z < 0.0 && m.y > 0.0, "{m:?}");
 }
 
 #[test]

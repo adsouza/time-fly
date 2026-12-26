@@ -176,20 +176,25 @@ fn clicking_app() -> (App, Vec3Flight) {
 
 type Vec3Flight = timefly_core::flight::globe::GlobeFlight;
 
-/// One frame with the given button edges and mouse motion.
-fn mouse_frame(app: &mut App, down: bool, up: bool, motion: Vec2) {
+/// One frame with the given mouse button edges and motion.
+fn button_frame(app: &mut App, btn: MouseButton, down: bool, up: bool, motion: Vec2) {
     let mut button = app.world_mut().resource_mut::<ButtonInput<MouseButton>>();
     button.clear();
     if down {
-        button.press(MouseButton::Left);
+        button.press(btn);
     }
     if up {
-        button.release(MouseButton::Left);
+        button.release(btn);
     }
     app.world_mut()
         .resource_mut::<bevy::input::mouse::AccumulatedMouseMotion>()
         .delta = motion;
     app.update();
+}
+
+/// One frame with the given left-button edges and mouse motion.
+fn mouse_frame(app: &mut App, down: bool, up: bool, motion: Vec2) {
+    button_frame(app, MouseButton::Left, down, up, motion);
 }
 
 #[test]
@@ -225,8 +230,8 @@ fn a_drag_stops_looking_when_the_window_loses_the_focus() {
     let look = |app: &App| app.world().resource::<FlightIntent>().look_delta;
     let motion = Vec2::new(8.0, 3.0);
 
-    mouse_frame(&mut app, true, false, motion);
-    assert_eq!(look(&app), motion, "a held drag looks");
+    button_frame(&mut app, MouseButton::Right, true, false, motion);
+    assert_eq!(look(&app), motion, "a held right-drag looks");
 
     // Another window's news, and this one gaining the focus, change nothing.
     let other = app.world_mut().spawn_empty().id();
@@ -234,20 +239,20 @@ fn a_drag_stops_looking_when_the_window_loses_the_focus() {
         app.world_mut()
             .write_message(WindowFocused { window, focused });
     }
-    mouse_frame(&mut app, false, false, motion);
+    button_frame(&mut app, MouseButton::Right, false, false, motion);
     assert_eq!(look(&app), motion);
 
     app.world_mut().write_message(WindowFocused {
         window,
         focused: false,
     });
-    mouse_frame(&mut app, false, false, motion);
+    button_frame(&mut app, MouseButton::Right, false, false, motion);
 
     // The release went to the other window: the button still reads as held, and must be
     // pressed afresh to look again.
-    mouse_frame(&mut app, false, false, motion);
+    button_frame(&mut app, MouseButton::Right, false, false, motion);
     assert_eq!(look(&app), Vec2::ZERO);
-    mouse_frame(&mut app, false, true, motion);
-    mouse_frame(&mut app, true, false, motion);
+    button_frame(&mut app, MouseButton::Right, false, true, motion);
+    button_frame(&mut app, MouseButton::Right, true, false, motion);
     assert_eq!(look(&app), motion);
 }

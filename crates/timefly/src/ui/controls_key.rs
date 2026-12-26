@@ -1,4 +1,4 @@
-//! `C` switches between the classic controls and Minecraft's ([`ControlScheme`]) in play, and
+//! `C` switches between the Unity controls and Minecraft's ([`ControlScheme`]) in play, and
 //! remembers the choice in the player's settings (`crate::settings`).
 //!
 //! The flight stops at a switch (`crate::flight_input`): a throttle left running would fly on

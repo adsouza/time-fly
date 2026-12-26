@@ -266,7 +266,7 @@ impl StripInputs<'_, '_> {
             Some(ControlScheme::Minecraft) => KeySet::Minecraft {
                 mouse_grabbed: self.grab.as_ref().is_some_and(|g| g.grabbed),
             },
-            Some(ControlScheme::Classic) | None => KeySet::Classic,
+            Some(ControlScheme::Unity) | None => KeySet::Unity,
         };
         Some(Variant {
             kind: self.last.0,

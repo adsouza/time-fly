@@ -5,7 +5,7 @@
 //!   `%APPDATA%\Time Fly\settings.json`, Linux `$XDG_CONFIG_HOME/time-fly/settings.json` (or
 //!   `~/.config/time-fly/settings.json`) ([`resolve_config_dir`]). `TIMEFLY_LOG_DIR` moves it
 //!   with the logs, so tests and CI never touch the player's file.
-//! - **What:** `"controls": "classic" | "minecraft"` (`crate::flight_input::ControlScheme`,
+//! - **What:** `"controls": "unity" | "minecraft"` (`crate::flight_input::ControlScheme`,
 //!   changed in play with `C`; a launch flag wins over the file, `--controls=`) and `"sound": {"volume": 0–10, "muted":
 //!   bool, "ambient": bool}` (`crate::audio`, changed in play with `M`, `-`, `=` and `N`;
 //!   `--ambient=on|off` overrides `"ambient"` for one launch), and `"hints": false` once the player
@@ -38,7 +38,7 @@ pub const SETTINGS_KEY: &str = "timefly.settings";
 #[derive(Resource, Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(default)]
 pub struct Settings {
-    /// Which keys and mouse fly: `"classic"` (the throttle keys) or `"minecraft"`. Kept as
+    /// Which keys and mouse fly: `"unity"` (the default) or `"minecraft"`. Kept as
     /// written, so a value this build does not know survives a save.
     pub controls: String,
     /// Whether the control hints show, unless the player put them away (`crate::ui`'s tab).
@@ -128,7 +128,7 @@ impl Settings {
 }
 
 /// The control scheme a launch flies with: the launch flag's, else the settings', else the
-/// classic one.
+/// default Unity one.
 pub fn chosen_controls(flag: Option<ControlScheme>, settings: &Settings) -> ControlScheme {
     flag.or_else(|| settings.control_scheme())
         .unwrap_or_default()
@@ -293,12 +293,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_defaults_name_the_classic_controls() {
+    fn the_defaults_name_the_unity_controls() {
         let s = Settings::default();
-        assert_eq!(s.control_scheme(), Some(ControlScheme::Classic));
+        assert_eq!(s.control_scheme(), Some(ControlScheme::Unity));
         assert_eq!(
             s.to_json(),
-            "{\n  \"controls\": \"classic\",\n  \"sound\": {\n    \"volume\": 7,\n    \"muted\": false,\n    \"ambient\": true\n  }\n}\n"
+            "{\n  \"controls\": \"unity\",\n  \"sound\": {\n    \"volume\": 7,\n    \"muted\": false,\n    \"ambient\": true\n  }\n}\n"
         );
         assert_eq!(Settings::parse(&s.to_json()).unwrap(), s);
     }
@@ -336,14 +336,14 @@ mod tests {
             },
             "a missing sound key takes its default"
         );
-        s.set_control_scheme(ControlScheme::Classic);
+        s.set_control_scheme(ControlScheme::Unity);
         s.sound.muted = true;
         s.sound.ambient = false;
         let saved: serde_json::Value = serde_json::from_str(&s.to_json()).unwrap();
         assert_eq!(
             saved,
             serde_json::json!({
-                "controls": "classic",
+                "controls": "unity",
                 "sound": {"volume": 3, "muted": true, "ambient": false, "radio": "on"},
                 "zoom": {"fov": 70}
             })
@@ -355,15 +355,15 @@ mod tests {
         let minecraft = Settings::parse(r#"{"controls": "minecraft"}"#).unwrap();
         assert_eq!(chosen_controls(None, &minecraft), ControlScheme::Minecraft);
         assert_eq!(
-            chosen_controls(Some(ControlScheme::Classic), &minecraft),
-            ControlScheme::Classic
+            chosen_controls(Some(ControlScheme::Unity), &minecraft),
+            ControlScheme::Unity
         );
         assert_eq!(
             chosen_controls(Some(ControlScheme::Minecraft), &Settings::default()),
             ControlScheme::Minecraft
         );
         let unknown = Settings::parse(r#"{"controls": "creative"}"#).unwrap();
-        assert_eq!(chosen_controls(None, &unknown), ControlScheme::Classic);
+        assert_eq!(chosen_controls(None, &unknown), ControlScheme::Unity);
     }
 
     #[test]
@@ -454,10 +454,7 @@ mod tests {
             false,
         );
         assert!(!native.save);
-        assert_eq!(
-            native.settings.control_scheme(),
-            Some(ControlScheme::Classic)
-        );
+        assert_eq!(native.settings.control_scheme(), Some(ControlScheme::Unity));
         let web = startup_settings(Ok(Some(saved)), Some(ControlScheme::Minecraft), true, true);
         assert!(web.save);
         assert_eq!(

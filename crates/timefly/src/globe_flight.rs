@@ -40,6 +40,7 @@ use bevy::prelude::*;
 use timefly_core::flight::altitudes::GLOBE_MAX_CAMERA_DISTANCE_KM;
 use timefly_core::flight::chase::{
     fly_scale, globe_chase_distance_km, globe_chase_pose, globe_look_offset_range,
+    globe_view_pitches_deg,
 };
 use timefly_core::flight::cloud::globe_exaggeration;
 use timefly_core::flight::globe::{
@@ -55,7 +56,8 @@ use crate::application::view::{GlobeCameraSync, GlobeExaggeration, GlobeExaggera
 use crate::creature::FlyPose;
 use crate::diagnostics::DiagnosticsContext;
 use crate::flight_input::{
-    FlightIntent, SCROLL_CLIMB_S_PER_LINE, ThrottleLimits, add_flight_input, clamp_axes,
+    FlightIntent, OrbitPivot, OrbitStep, SCROLL_CLIMB_S_PER_LINE, ThrottleLimits, add_flight_input,
+    clamp_axes,
 };
 use crate::fly_camera::{
     ChaseGlide, FlyFlourish, FlyTurn, KeyInput, LOOK_RADIANS_PER_PX, MAX_STEP_S, TURN_DEG_PER_S,
@@ -186,6 +188,107 @@ pub fn globe_input(
     (input, (f64::from(look_delta.y) * px).to_degrees())
 }
 
+/// [`globe_input`] with optional scroll dolly along the camera's look direction (`look_down_deg`
+/// below the fly's horizon): when `intent.scroll_dolly` is set, scrolling moves forward (`+cos`)
+/// and down (`−sin`) along the view ray rather than purely vertically.
+pub fn globe_input_for(intent: &FlightIntent, look_down_deg: f64) -> (GlobeInput, f64) {
+    let (mut input, look_change) = globe_input(
+        intent.movement,
+        intent.look_delta,
+        if intent.scroll_dolly {
+            0.0
+        } else {
+            intent.scroll_lines
+        },
+        intent.dt_s,
+    );
+    if intent.scroll_dolly {
+        let (scroll_forward, scroll_climb) = intent.scroll_move_at(look_down_deg);
+        input.forward += f64::from(scroll_forward);
+        input.climb += f64::from(scroll_climb);
+    }
+    (input, look_change)
+}
+
+/// Arc angle (radians) ahead of the fly on Earth's surface where the globe chase camera's centre
+/// ray meets the sphere at `altitude_km` and `offset_deg`.
+fn globe_center_arc(altitude_km: f64, offset_deg: f64) -> Option<f64> {
+    let canonical = GlobeFlight {
+        dir: DVec3::Z,
+        heading: DVec3::Y,
+        altitude_km,
+    };
+    let pose = globe_chase_pose(&canonical, offset_deg);
+    let direction = (pose.target - pose.eye).try_normalize()?;
+    let along = -pose.eye.dot(direction);
+    let cross = pose.eye + along * direction;
+    let chord_sq = EARTH_RADIUS_KM.powi(2) - cross.length_squared();
+    if chord_sq < 0.0 {
+        return None;
+    }
+    let near = along - chord_sq.sqrt();
+    if near < 0.0 {
+        return None;
+    }
+    let hit = (pose.eye + near * direction).normalize();
+    Some(canonical.dir.dot(hit).clamp(-1.0, 1.0).acos())
+}
+
+/// One frame of true orbit over the globe around the surface point `pivot` (unit direction):
+/// horizontal drag spins the fly and heading around `pivot` keeping `pivot` centred; vertical
+/// drag tilts the look offset and shifts the fly along the great circle through `pivot` so
+/// `pivot` stays centred.
+pub fn orbit_globe_step(
+    flight: GlobeFlight,
+    look: GlobeLook,
+    pivot: DVec3,
+    delta: Vec2,
+) -> (GlobeFlight, GlobeLook) {
+    let pivot = pivot.try_normalize().unwrap_or(flight.dir);
+    let d_yaw = -f64::from(delta.x) * f64::from(LOOK_RADIANS_PER_PX);
+    let rot_h = DQuat::from_axis_angle(pivot, d_yaw);
+    let mut dir = (rot_h * flight.dir).normalize();
+    let carried = rot_h * flight.heading;
+    let mut heading = (carried - dir * dir.dot(carried))
+        .try_normalize()
+        .unwrap_or(flight.heading);
+
+    let (lo, hi) = globe_look_offset_range(flight.altitude_km);
+    let old_offset = look.offset_deg.clamp(lo, hi);
+    let d_look_deg = (f64::from(delta.y) * f64::from(LOOK_RADIANS_PER_PX)).to_degrees();
+    let new_offset = (old_offset + d_look_deg).clamp(lo, hi);
+    if (new_offset - old_offset).abs() > 1e-9
+        && let (Some(old_alpha), Some(new_alpha)) = (
+            globe_center_arc(flight.altitude_km, old_offset),
+            globe_center_arc(flight.altitude_km, new_offset),
+        )
+    {
+        let delta_alpha = new_alpha - old_alpha;
+        let axis = pivot.cross(dir);
+        let axis = if axis.length() > 1e-9 {
+            axis.normalize()
+        } else {
+            dir.cross(-heading).try_normalize().unwrap_or(DVec3::X)
+        };
+        let rot_v = DQuat::from_axis_angle(axis, delta_alpha);
+        dir = (rot_v * dir).normalize();
+        let carried_v = rot_v * heading;
+        heading = (carried_v - dir * dir.dot(carried_v))
+            .try_normalize()
+            .unwrap_or(heading);
+    }
+    (
+        GlobeFlight {
+            dir,
+            heading,
+            altitude_km: flight.altitude_km,
+        },
+        GlobeLook {
+            offset_deg: new_offset,
+        },
+    )
+}
+
 /// A fly waiting in the cloud drifts at no more than this share of the M2 speed at its height
 /// (design §6: "eases to a gentle drift"; the waiting test's bound).
 pub const DIVE_DRIFT_SHARE: f64 = 0.05;
@@ -210,18 +313,33 @@ fn step_globe_flight(
     nav: Option<Res<Navigation>>,
     mut limits: ResMut<ThrottleLimits>,
 ) {
-    let (mut input, look_change) = globe_input(
-        intent.movement,
-        intent.look_delta,
-        intent.scroll_lines,
-        intent.dt_s,
-    );
+    let damps_dive = nav
+        .as_ref()
+        .is_some_and(|n| n.phase.damps_dive_drift(flight.0.altitude_km));
+    if let Some(OrbitStep {
+        pivot: OrbitPivot::Globe(pivot),
+        delta,
+    }) = intent.orbit
+        && !damps_dive
+    {
+        let (next_flight, next_look) = orbit_globe_step(flight.0, *look, pivot, delta);
+        if next_flight != flight.0 {
+            flight.0 = next_flight;
+        }
+        if next_look != *look {
+            *look = next_look;
+        }
+        let at = ThrottleLimits::globe(flight.0.altitude_km);
+        if *limits != at {
+            *limits = at;
+        }
+        return;
+    }
+    let (_, look_down_deg) = globe_view_pitches_deg(flight.0.altitude_km, look.offset_deg);
+    let (mut input, look_change) = globe_input_for(&intent, look_down_deg);
     // Waiting in the opaque cloud, the fly drifts over the dive point rather than flying off
     // it; climbed back above it, it flies freely (flying off calls the dive off).
-    if nav
-        .as_ref()
-        .is_some_and(|n| n.phase.damps_dive_drift(flight.0.altitude_km))
-    {
+    if damps_dive {
         let multiple = input.forward.abs().max(input.strafe.abs());
         let scale = dive_horizontal_scale(flight.0.altitude_km, multiple);
         input.forward *= scale;
@@ -807,7 +925,8 @@ mod tests {
         assert!(descending - coasting < start - descending);
         run(&mut app, 60);
         let low = flight(&app).altitude_km;
-        assert!((0.8 * start..0.82 * start).contains(&low), "{low}");
+        // At 3,000 km the look pitch is ~77° down, so 2 lines of dolly descend ~sin(77°) of 20 %.
+        assert!((0.78 * start..0.86 * start).contains(&low), "{low}");
         app.update();
         assert_eq!(flight(&app).altitude_km, low);
 
@@ -818,7 +937,7 @@ mod tests {
         assert!(flight(&app).altitude_km > climbing);
         run(&mut app, 60);
         let high = flight(&app).altitude_km;
-        assert!((1.2 * low..1.23 * low).contains(&high), "{high}");
+        assert!((1.16 * low..1.25 * low).contains(&high), "{high}");
         app.update();
         assert_eq!(flight(&app).altitude_km, high);
     }
@@ -880,27 +999,15 @@ mod tests {
 
         scroll_once(&mut app, MouseScrollUnit::Line, 3.0);
         let descending = flight(&app).altitude_km;
-        // The climb combo (one step up) drops the coasting scroll; `Space` stops the throttle
-        // again, and nothing moves the fly after it.
-        let climb_combo = [
-            crate::flight_input::altitude_modifiers_here()[0],
-            KeyCode::ArrowUp,
-        ];
-        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
-        keys.press(climb_combo[0]);
-        keys.press(climb_combo[1]);
+        // Holding `E` (climb) drops the coasting scroll; releasing it leaves the fly still.
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::KeyE);
         app.update();
         let climbing = flight(&app).altitude_km;
         assert!(climbing > descending);
         let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
-        keys.release(climb_combo[0]);
-        keys.release(climb_combo[1]);
-        keys.clear();
-        keys.press(KeyCode::Space);
-        app.update();
-        assert_eq!(flight(&app).altitude_km, climbing);
-        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
-        keys.release(KeyCode::Space);
+        keys.release(KeyCode::KeyE);
         keys.clear();
         run(&mut app, 10);
         assert_eq!(flight(&app).altitude_km, climbing);
@@ -988,7 +1095,7 @@ mod tests {
             (travelled - want).abs() < 1e-3 * want,
             "{travelled} vs {want}"
         );
-        // Climbing and turning.
+        // Climbing and strafing.
         throttle(&mut app, 0.0, 1.0);
         app.world_mut()
             .resource_mut::<ButtonInput<KeyCode>>()
@@ -996,8 +1103,8 @@ mod tests {
         run(&mut app, 10);
         let f2 = flight(&app);
         assert!(f2.altitude_km > f1.altitude_km);
-        let turned = f1.heading.cross(f2.heading).dot(f2.dir);
-        assert!(turned > 0.0, "← turns left: {turned}");
+        let right_of = f1.heading.cross(f1.up());
+        assert!((f2.dir - f1.dir).dot(right_of) < 0.0, "← strafes left");
     }
 
     #[test]
@@ -1016,11 +1123,11 @@ mod tests {
             i.turn_rad
         );
         assert_eq!((i.dt_s, look), (0.1, 0.0));
-        // The multiples pass through up to the throttle ranges, and no further.
+        // The multiples pass through up to the axis ranges, and no further.
         let (j, _) = globe_input(held(Vec3::new(0.5, -4.0, -4.0), 0.0), Vec2::ZERO, 0.0, 0.1);
         assert_eq!((j.forward, j.strafe, j.climb), (4.0, 0.5, -4.0));
-        let (j, _) = globe_input(held(Vec3::new(3.0, -9.0, -9.0), 0.0), Vec2::ZERO, 0.0, 0.1);
-        assert_eq!((j.forward, j.strafe, j.climb), (4.0, 1.0, -4.0));
+        let (j, _) = globe_input(held(Vec3::new(9.0, -9.0, -9.0), 0.0), Vec2::ZERO, 0.0, 0.1);
+        assert_eq!((j.forward, j.strafe, j.climb), (4.0, 4.0, -4.0));
         // A drag right turns right; a drag down looks further down.
         let (i, look) = globe_input(KeyInput::default(), Vec2::new(10.0, 20.0), 0.0, 0.1);
         let px = f64::from(LOOK_RADIANS_PER_PX);
@@ -1114,7 +1221,7 @@ mod tests {
         let before = pitch(&app);
         app.world_mut()
             .resource_mut::<ButtonInput<MouseButton>>()
-            .press(MouseButton::Left);
+            .press(MouseButton::Right);
         let drag = |app: &mut App, dy: f32, frames: usize| {
             for _ in 0..frames {
                 app.world_mut()

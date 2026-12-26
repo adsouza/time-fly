@@ -53,6 +53,84 @@ pub fn fly_step(
     fly_step_reporting(state, input, surface_m, obstacles).0
 }
 
+/// Maximum vertical elevation angle (degrees) when orbiting around a pivot, keeping the fly off
+/// the zenith/nadir singularity.
+const MAX_ORBIT_ELEV_DEG: f64 = 80.0;
+
+/// One frame of true orbit in a region: swings `state` around `pivot` horizontally by `delta.x`
+/// and vertically by `delta.y` (logical pixels, y down), turning `yaw` and tilting `pitch` to
+/// keep facing `pivot`, and sweeping through [`sweep_fly`] so ground clearance, obstacles,
+/// ceiling and inner-field confinement still apply.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "pure orbit step matching fly_step"
+)]
+pub fn orbit_fly_step(
+    state: FlyState,
+    pivot: DVec3,
+    delta: Vec2,
+    dt_s: f32,
+    confined: bool,
+    indoors: bool,
+    surface_m: impl Fn(f64, f64) -> f64,
+    obstacles: &[Obstacle],
+) -> (FlyState, Option<FlyBumped>) {
+    let dt = if dt_s.is_finite() {
+        dt_s.clamp(0.0, MAX_STEP_S)
+    } else {
+        0.0
+    };
+    let d_yaw = -delta.x * LOOK_RADIANS_PER_PX;
+    let new_yaw = state.yaw + d_yaw;
+    let look_input = FlyInput {
+        look_delta: delta,
+        dt_s: dt,
+        indoors,
+        ..default()
+    };
+    let new_pitch = view_pitch(&state, &look_input, true);
+    let d_pitch = new_pitch - state.pitch;
+    let off = state.pos_m - pivot;
+    let off_h = bevy::math::DQuat::from_rotation_y(f64::from(d_yaw)) * off;
+    let r = off_h.length();
+    if r <= 1e-6 || dt <= 0.0 {
+        return (
+            FlyState {
+                yaw: new_yaw,
+                pitch: new_pitch,
+                ..state
+            },
+            None,
+        );
+    }
+    let horiz = off_h.xz();
+    let r_h = horiz.length();
+    let elev = off_h.y.atan2(r_h);
+    let max_elev = MAX_ORBIT_ELEV_DEG.to_radians();
+    let new_elev = (elev - f64::from(d_pitch)).clamp(-max_elev, max_elev);
+    let u_xz = if r_h > 1e-6 {
+        horiz / r_h
+    } else {
+        let fwd = Quat::from_rotation_y(new_yaw) * Vec3::NEG_Z;
+        bevy::math::DVec2::new(f64::from(-fwd.x), f64::from(-fwd.z)).normalize_or_zero()
+    };
+    let new_off = DVec3::new(
+        u_xz.x * r * new_elev.cos(),
+        r * new_elev.sin(),
+        u_xz.y * r * new_elev.cos(),
+    );
+    let velocity = (pivot + new_off - state.pos_m) / f64::from(dt);
+    let (moved, bumped) = sweep_fly(state, velocity, dt, confined, surface_m, obstacles);
+    (
+        FlyState {
+            yaw: new_yaw,
+            pitch: new_pitch,
+            ..moved
+        },
+        bumped,
+    )
+}
+
 /// [`fly_step`], and the bounce it started, if any (the shell sends it as [`FlyBumped`]).
 pub fn fly_step_reporting(
     state: FlyState,
@@ -359,7 +437,13 @@ pub fn fly_wish(
     } else {
         0.0
     };
-    let mut velocity = level.as_dvec3() * speed + DVec3::Y * (f64::from(m.y + scroll) * speed);
+    let scroll_forward = if input.scroll_forward.is_finite() {
+        input.scroll_forward
+    } else {
+        0.0
+    };
+    let mut velocity = (level + forward * scroll_forward).as_dvec3() * speed
+        + DVec3::Y * (f64::from(m.y + scroll) * speed);
     if velocity.y < 0.0 {
         // A hop's return the player descends through keeps its pace (review fix round 1).
         velocity.y = velocity.y.min(-f64::from(input.min_descent_mps));

@@ -394,7 +394,7 @@ fn drawn() -> Vec<Drawn> {
         use crate::ui::key_strip::{Chip, InputKind, KeySet, World, hints};
         let mut strip = 0;
         let key_sets = [
-            KeySet::Classic,
+            KeySet::Unity,
             KeySet::Minecraft {
                 mouse_grabbed: false,
             },
