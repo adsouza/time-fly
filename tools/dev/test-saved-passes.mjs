@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { savePass, savedPass } from "../../crates/timefly/src/hydro/saved_passes.js";
+import { savePass, savedPass } from "../../crates/timefly_shell/src/hydro/saved_passes.js";
 
 // The parts of the browser's Cache Storage the module uses.
 function storage() {

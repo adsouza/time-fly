@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { installAudioQueue } from "../../crates/timefly/src/web_startup.js";
+import { installAudioQueue } from "../../crates/timefly_shell/src/web_startup.js";
 
 const RATE = 48_000;
 const BLOCK = 2048;

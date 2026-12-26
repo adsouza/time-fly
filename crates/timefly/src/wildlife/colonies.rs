@@ -5,55 +5,20 @@
 
 use super::*;
 use timefly_core::fauna::colonies::colony_spots;
-use timefly_core::fauna::haulouts::{HAULOUTS, HauledOut, charted, hauled_out};
+use timefly_core::fauna::haulouts::{HAULOUTS, charted, hauled_out};
 use timefly_core::fauna::modern::Animal;
-use timefly_core::region::grid::RegionGrid;
+pub(crate) use timefly_shell::wildlife_bridge::Colonies;
 
-/// The colonies' spots and the haulouts in the current region (region-local m), worked out once
-/// per region: the colonies at once, the haulouts one a frame, as each may search a long shore.
-#[derive(Resource, Default)]
-pub(crate) struct Colonies {
-    grid: Option<std::sync::Weak<RegionGrid>>,
-    pub spots: Vec<DVec3>,
-    pub haulouts: Vec<HauledOut>,
-    /// How many of [`HAULOUTS`] have been looked for.
-    looked_for: usize,
-}
-
-impl Colonies {
-    /// The spot of a colony inside the square `half` metres either side of `centre`, if any.
-    pub fn in_tile(&self, centre: DVec2, half: f64) -> Option<DVec3> {
-        self.spots
-            .iter()
-            .copied()
-            .find(|s| (s.xz() - centre).abs().max_element() <= half)
-    }
-
-    /// The leaders of the haulouts' groups inside the same square.
-    pub fn hauled_out_in_tile(&self, centre: DVec2, half: f64) -> Vec<DVec3> {
-        self.haulouts
-            .iter()
-            .flat_map(|h| &h.groups)
-            .copied()
-            .filter(|s| (s.xz() - centre).abs().max_element() < half)
-            .collect()
-    }
-
-    /// Whether every haulout has been looked for in the region.
-    pub fn settled(&self) -> bool {
-        self.looked_for >= HAULOUTS.len()
-    }
-
-    /// Searches the shore of the next haulout charted in the region, if any is left.
-    fn look_for_haulouts(&mut self, view: &PlantView) {
-        let top = modern::shore_top_m(Animal::Walrus);
-        while let Some(haulout) = HAULOUTS.get(self.looked_for) {
-            self.looked_for += 1;
-            if charted(&view.grid, haulout) {
-                self.haulouts
-                    .extend(hauled_out(&view.grid, &view.settings, haulout, top));
-                return;
-            }
+/// Searches the shore of the next haulout charted in the region, if any is left.
+fn look_for_haulouts(colonies: &mut Colonies, view: &PlantView) {
+    let top = modern::shore_top_m(Animal::Walrus);
+    while let Some(haulout) = HAULOUTS.get(colonies.looked_for) {
+        colonies.looked_for += 1;
+        if charted(&view.grid, haulout) {
+            colonies
+                .haulouts
+                .extend(hauled_out(&view.grid, &view.settings, haulout, top));
+            return;
         }
     }
 }
@@ -83,7 +48,7 @@ pub(super) fn update(
         .as_ref()
         .is_some_and(|g| g.ptr_eq(&std::sync::Arc::downgrade(&view.grid)))
     {
-        colonies.look_for_haulouts(&view);
+        look_for_haulouts(&mut colonies, &view);
         return;
     }
     let top = modern::shore_top_m(Animal::Penguin);
@@ -105,6 +70,7 @@ pub(super) fn update(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use timefly_core::fauna::haulouts::HauledOut;
 
     #[test]
     fn a_colony_spot_belongs_to_one_tile() {

@@ -4,82 +4,33 @@ use bevy::prelude::*;
 use bevy::window::{PresentMode, WindowResolution};
 use timefly_core::deep_time::{StopCatalog, YearsBp};
 
-mod aerialways;
-mod airports;
-mod airships;
-pub mod application;
-pub mod args;
-pub mod art;
-mod asset_retry;
-pub mod audio;
-mod balloons;
-pub mod bench;
-pub mod boulders;
-pub mod build_features;
+pub use timefly_bench::bench;
+pub use timefly_plants::plants;
+pub use timefly_settlement_scene::settlement;
+#[cfg(target_arch = "wasm32")]
+pub use timefly_shell::web_startup;
+pub use timefly_shell::{
+    aerialways, airports, airships, application, args, art, asset_retry, audio, balloons, boulders,
+    build_features, clock, cloud, clusters, creature, data, device_tilt, diagnostics, discoveries,
+    flight_input, fly_camera, geolocation, globe, globe_flight, gpu, gpu_table, grid_load, hydro,
+    idle_views, landmarks, landuse, navigation, railways, region, render_origin, resume, scatter,
+    scene, session, settings, sky, spotting, storage, tables, terrain, textures, time, volcano,
+    warplanes, water, webgl, work,
+};
 #[cfg(not(target_arch = "wasm32"))]
-pub mod check_data;
-pub mod clock;
-pub mod cloud;
-pub mod clusters;
-pub mod creature;
-pub mod data;
-pub mod device_tilt;
-pub mod diagnostics;
-pub mod discoveries;
-#[cfg(not(target_arch = "wasm32"))]
-mod downloads;
-pub mod flight_input;
-pub mod fly_camera;
-pub mod geolocation;
-pub mod globe;
-pub mod globe_flight;
-pub mod gpu;
-pub mod gpu_table;
-mod grid_load;
-pub mod hydro;
+pub use timefly_shell::{check_data, downloads, ridged_bake, task_pools, window_memory};
+pub use timefly_ui::ui;
+pub use timefly_underwater::underwater;
+
 #[cfg(not(target_arch = "wasm32"))]
 pub mod hydro_check;
-pub mod idle_views;
-pub mod landmarks;
-pub mod landuse;
-pub mod navigation;
-pub mod plants;
-mod railways;
-pub mod region;
-pub mod render_origin;
-pub mod resume;
-#[cfg(not(target_arch = "wasm32"))]
-pub mod ridged_bake;
-pub mod scatter;
-pub mod scene;
-pub mod session;
-pub mod settings;
-pub mod settlement;
 pub mod ships;
-pub mod sky;
-mod spotting;
-pub mod storage;
-pub mod tables;
-#[cfg(not(target_arch = "wasm32"))]
-pub mod task_pools;
-pub mod terrain;
-pub mod textures;
-pub mod time;
-pub mod ui;
-pub mod underwater;
-mod volcano;
 pub mod voxel;
 pub mod warmup;
-mod warplanes;
-pub mod water;
-pub mod webgl;
 mod wildlife;
 /// Every land animal model with its coat material (the `animal_sheet` example).
 pub use wildlife::coat::{CoatMaterial, register as register_coat_material};
 pub use wildlife::sheet as animal_sheet_models;
-#[cfg(not(target_arch = "wasm32"))]
-pub mod window_memory;
-mod work;
 #[cfg(test)]
 mod world_consistency;
 
@@ -622,23 +573,12 @@ pub fn app(
     app
 }
 
-fn osm_assets() -> String {
-    survey_assets(include_str!("../../../data/osm/history/revision.txt"))
-}
+#[cfg(target_arch = "wasm32")]
+use timefly_shell::{modern_assets, ohm_assets, osm_assets};
 
-fn ohm_assets() -> String {
-    survey_assets(include_str!("../../../data/historical/revision.txt"))
-}
-
-fn modern_assets() -> String {
-    survey_assets(include_str!("../../../data/modern/revision.txt"))
-}
-
-fn survey_assets(revision: &str) -> String {
-    let revision = revision.trim();
-    format!("https://raw.githubusercontent.com/adsouza/time-fly-data/{revision}")
-}
-
+#[cfg(test)]
+#[path = "tests/mod.rs"]
+mod cross_plugin_tests;
 #[cfg(test)]
 mod tests {
     use super::*;

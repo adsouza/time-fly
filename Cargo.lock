@@ -5819,15 +5819,21 @@ dependencies = [
  "serde_json",
  "tempfile",
  "thiserror 2.0.21",
+ "timefly_bench",
  "timefly_core",
  "timefly_flow",
  "timefly_geom",
  "timefly_landmarks",
  "timefly_materials",
+ "timefly_plants",
  "timefly_railways",
  "timefly_score",
  "timefly_settlement",
+ "timefly_settlement_scene",
+ "timefly_shell",
  "timefly_texgen",
+ "timefly_ui",
+ "timefly_underwater",
  "timefly_wildlife",
  "timefly_worker",
  "timefly_worldgen",
@@ -5840,6 +5846,24 @@ dependencies = [
  "web-sys",
  "wgpu",
  "wgsl-parse",
+]
+
+[[package]]
+name = "timefly_bench"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "libc",
+ "serde",
+ "serde_json",
+ "timefly_core",
+ "timefly_flow",
+ "timefly_materials",
+ "timefly_plants",
+ "timefly_shell",
+ "tracing",
+ "web-sys",
+ "wgpu",
 ]
 
 [[package]]
@@ -5919,6 +5943,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "timefly_plants"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bytemuck",
+ "libc",
+ "timefly_core",
+ "timefly_geom",
+ "timefly_landmarks",
+ "timefly_materials",
+ "timefly_railways",
+ "timefly_settlement_scene",
+ "timefly_shell",
+ "tracing",
+ "web-sys",
+]
+
+[[package]]
 name = "timefly_railways"
 version = "0.1.0"
 dependencies = [
@@ -5962,10 +6004,127 @@ dependencies = [
 ]
 
 [[package]]
+name = "timefly_settlement_scene"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bytemuck",
+ "half",
+ "js-sys",
+ "ruzstd",
+ "serde",
+ "serde_json",
+ "timefly_core",
+ "timefly_geom",
+ "timefly_landmarks",
+ "timefly_materials",
+ "timefly_railways",
+ "timefly_settlement",
+ "timefly_shell",
+ "timefly_texgen",
+ "tracing",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
+name = "timefly_shell"
+version = "0.1.0"
+dependencies = [
+ "async-lock",
+ "base64",
+ "bevy",
+ "bevy_anti_alias",
+ "bevy_internal",
+ "bevy_kira_audio",
+ "blocking",
+ "bytemuck",
+ "console_error_panic_hook",
+ "crc32fast",
+ "directories",
+ "fd-lock",
+ "futures-channel",
+ "half",
+ "js-sys",
+ "libc",
+ "opener",
+ "proptest",
+ "rfd",
+ "ruzstd",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "timefly_core",
+ "timefly_flow",
+ "timefly_geom",
+ "timefly_landmarks",
+ "timefly_materials",
+ "timefly_railways",
+ "timefly_score",
+ "timefly_settlement",
+ "timefly_texgen",
+ "timefly_worker",
+ "timefly_worldgen",
+ "tracing",
+ "tracing-appender",
+ "ttf-parser",
+ "ureq",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+ "wgpu",
+]
+
+[[package]]
 name = "timefly_texgen"
 version = "0.1.0"
 dependencies = [
  "proptest",
+]
+
+[[package]]
+name = "timefly_ui"
+version = "0.1.0"
+dependencies = [
+ "base64",
+ "bevy",
+ "bytemuck",
+ "crc32fast",
+ "directories",
+ "js-sys",
+ "opener",
+ "proptest",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "timefly_core",
+ "timefly_flow",
+ "timefly_landmarks",
+ "timefly_materials",
+ "timefly_settlement_scene",
+ "timefly_shell",
+ "tracing",
+ "ttf-parser",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+]
+
+[[package]]
+name = "timefly_underwater"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bytemuck",
+ "timefly_core",
+ "timefly_geom",
+ "timefly_landmarks",
+ "timefly_materials",
+ "timefly_plants",
+ "timefly_shell",
+ "timefly_wildlife",
+ "tracing",
 ]
 
 [[package]]

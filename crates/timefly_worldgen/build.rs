@@ -61,8 +61,8 @@ fn main() {
     for path in [
         "src",
         "../timefly_core/src",
-        "../timefly/src/region/generate.rs",
-        "../timefly/src/hydro/job.rs",
+        "../timefly_shell/src/region/generate.rs",
+        "../timefly_shell/src/hydro/job.rs",
         "../../data/culture",
         "../../data/terrain",
         "../../data/hydrology",

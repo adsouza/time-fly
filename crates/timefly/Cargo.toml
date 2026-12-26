@@ -16,14 +16,14 @@ default = ["system-spans", "webgpu"]
 # cannot depend on the target, so the spans go through a native-only dependency on
 # `bevy_internal` (what `bevy/trace` and `bevy/debug` enable; already in the tree under `bevy`):
 # its features unify with bevy's natively and do not exist on wasm.
-system-spans = ["dep:bevy_internal", "bevy_internal/trace", "bevy_internal/debug"]
+system-spans = ["dep:bevy_internal", "bevy_internal/trace", "bevy_internal/debug", "timefly_shell/system-spans", "timefly_bench/system-spans"]
 # What the web build draws with. Bevy has room for one of the two in a build, so the site has two
 # apps and its page picks one (`packaging/web/index.html`): this and, where the browser has no
 # WebGPU, `--no-default-features --features webgl`. Neither changes what a native build draws with.
-webgpu = ["bevy/webgpu"]
+webgpu = ["bevy/webgpu", "timefly_shell/webgpu"]
 # WebGL2 has no storage buffers: this also puts the shaders' tables in textures (`gpu_table`), on
 # every target, so `cargo run --no-default-features --features webgl` shows the same shaders.
-webgl = ["bevy/webgl2", "timefly_materials/webgl"]
+webgl = ["bevy/webgl2", "timefly_materials/webgl", "timefly_shell/webgl", "timefly_ui/webgl"]
 
 [dependencies]
 ruzstd = "0.9"
@@ -93,6 +93,12 @@ timefly_texgen = { path = "../timefly_texgen" }
 timefly_score = { path = "../timefly_score" }
 timefly_settlement = { path = "../timefly_settlement" }
 timefly_materials = { path = "../timefly_materials" }
+timefly_shell = { path = "../timefly_shell" }
+timefly_settlement_scene = { path = "../timefly_settlement_scene" }
+timefly_ui = { path = "../timefly_ui" }
+timefly_plants = { path = "../timefly_plants" }
+timefly_underwater = { path = "../timefly_underwater" }
+timefly_bench = { path = "../timefly_bench" }
 # Sound (sound plan 2026-12-13): Kira through Bevy, Ogg Vorbis only. Its own mixing replaces
 # Bevy's audio feature (left off above), and it plays on the web's single thread through cpal's
 # Web Audio backend.
