@@ -12,7 +12,11 @@ use super::select::{BORDER, COARSEST, FINEST, OWN, Tile, Wanted};
 pub(super) const SLOTS: i32 = 32;
 pub(super) const TABLE_SLOTS: usize = (COARSEST - FINEST + 1) as usize * (SLOTS * SLOTS) as usize;
 /// Frames a new tile takes to fade in over its parent.
-const FADE: u64 = 12;
+pub(super) const FADE: u64 = 12;
+/// Upper-16-bit slot marker for a tile whose fade-in has settled (wraparound-proof).
+pub(super) const FADE_DONE: u32 = 0xffff;
+/// Bitmask for a fading tile's `born` frame in the upper 16 bits of a slot entry.
+const FADE_MASK: u32 = 0x7fff;
 /// The most tiles drawn a frame, and how many times that where far more are due: a fast turn, or
 /// flight into a city that is still loading.
 pub(super) const BUDGET: usize = 6;
@@ -241,7 +245,23 @@ impl Pages {
         held.min_by_key(|&i| self.pages[i].map_or(0, |page| page.drawn))
     }
 
+    /// Current page-plan frame counter (low 15 bits match fading slot `born` tags).
+    pub fn frame(&self) -> u32 {
+        (self.frame as u32) & FADE_MASK
+    }
+
+    /// Whether any resident page is still fading in over its parent.
+    pub fn any_fading(&self) -> bool {
+        self.pages
+            .iter()
+            .flatten()
+            .any(|page| self.frame.saturating_sub(page.born) < FADE)
+    }
+
     /// The table `ground.wesl` finds a tile's page by (`SavedTable::slots`).
+    ///
+    /// Upper 16 bits of `slot.x` hold `(born & 0x7fff)` while fading (so slots stay constant
+    /// across all intermediate fade frames) and [`FADE_DONE`] (`0xffff`) once settled.
     pub fn table(&self) -> Vec<[u32; 2]> {
         let mut slots = vec![[0; 2]; TABLE_SLOTS];
         let mut held = vec![0; TABLE_SLOTS];
@@ -253,8 +273,12 @@ impl Pages {
                 continue;
             }
             held[slot] = page.wanted;
-            let fade = ((self.frame - page.born + 1) * 255 / FADE).min(255) as u32;
-            slots[slot] = [(i as u32 + 1) | (fade << 16), tag(&page.tile)];
+            let fade_code = if self.frame.saturating_sub(page.born) >= FADE {
+                FADE_DONE
+            } else {
+                (page.born as u32) & FADE_MASK
+            };
+            slots[slot] = [(i as u32 + 1) | (fade_code << 16), tag(&page.tile)];
         }
         slots
     }
@@ -364,7 +388,7 @@ mod tests {
             let page = pages.of[tile];
             let [entry, tag_] = table[slot(tile)];
             assert_eq!((entry & 0xffff) as usize, page + 1);
-            assert_eq!(entry >> 16, 255, "faded in");
+            assert_eq!(entry >> 16, FADE_DONE, "faded in");
             assert_eq!(tag_, tag(tile));
             assert_eq!(pages.pages[page].unwrap().tile, *tile);
         }
