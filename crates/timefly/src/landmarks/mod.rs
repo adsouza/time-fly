@@ -121,7 +121,7 @@ struct Shown {
     lamps: Vec<doors::Lamp>,
     /// How daylight dies away in it, if it is a mine.
     dusk: Option<models::Dusk>,
-    /// Where its eye hovers, if it has a way in.
+    /// Where its eye hovers, if it has a way in, or its spade, if it is a mine.
     beckoner: Option<beckon::Beckoner>,
 }
 
@@ -310,7 +310,11 @@ impl Scene {
                 seat,
                 rooms: Cavity(timefly_landmarks::rooms(&placed, base_m, &full.rooms)),
                 movers: moving::movers(&placed.stage.params, &full),
-                beckoner: beckon::Beckoner::of(&full),
+                beckoner: beckon::Beckoner::of(&full).or_else(|| {
+                    let reach_m = placed.half.max_element() as f32;
+                    timefly_landmarks::is_open_mine(placed.stage)
+                        .then(|| beckon::Beckoner::over_works(&full, reach_m))
+                }),
                 lamps: full.lamps,
                 dusk: full.dusk,
                 colliders: Arc::new(full.colliders),
@@ -1092,6 +1096,27 @@ mod tests {
         settle(&mut app, far);
         assert_eq!(tags(&mut app), [0], "dark again");
         assert!(shut(&app), "shut again");
+    }
+
+    #[test]
+    fn a_mine_with_no_way_in_has_a_spade_and_no_arrow_until_the_fly_is_there() {
+        let (mut app, hole) = app_round("kimberley-big-hole", -28.739095, 24.75849, 1219.5);
+        app.init_resource::<FlyState>();
+        let mut spade = |off_m: f64, up_m: f64| {
+            let x = hole.centre.x + off_m;
+            fly_to(&mut app, x, 1219.5 + up_m, hole.centre.y);
+            let all = &app.world().resource::<Beckons>().0;
+            let near = |b: &&Beckon| b.at.xz().distance(hole.centre) < 1.0;
+            *all.values().find(near).expect("a spade over the hole")
+        };
+        let far = spade(2_000.0, 300.0);
+        assert_eq!(
+            (far.sign, far.shows, far.arrow),
+            (beckon::Sign::Spade, 1.0, 0.0)
+        );
+        assert!(far.at.y > 1219.5, "over the rim, not down in the water");
+        assert_eq!(spade(400.0, 60.0).arrow, 0.0);
+        assert_eq!(spade(0.0, 30.0).shows, 0.0);
     }
 
     #[test]

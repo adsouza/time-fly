@@ -958,6 +958,11 @@ globe and at every height over its region. From 2,500 m the spade comes down fro
 before the entrance, and an arrow bounces over it, pointing down. Both are gone at 80 m, just before
 the mine's doors swing open at 75 m.
 
+A mine with no way in (`is_open_mine`: every `open_pit`, and the collieries at Zollverein and
+Loos-en-Gohelle) has a black spade too, but never an arrow. The spade hangs over the middle of the
+works and is gone once the fly is among them. Unlike a star, a mine's spade shows on the globe
+even inside a city (without `outside_city`).
+
 Stages may start as early as 26 ka, the oldest age that keeps modern coordinates.
 
 **The Sistine Chapel (rank 1178)** stands north of St. Peter's Basilica from 1483

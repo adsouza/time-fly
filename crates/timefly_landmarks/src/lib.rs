@@ -127,6 +127,7 @@ use bevy_math::{DQuat, DVec3};
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::flight::underground::Room;
 use timefly_core::landmarks::params::Params;
+use timefly_core::landmarks::table::Stage;
 use timefly_core::landmarks::{GroundKind, Placed};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::{LodSettings, blended_surface_m, drawn_ground_m};
@@ -247,6 +248,20 @@ pub struct Mouth {
 /// Whether the site `id` is a mine the fly may enter.
 pub fn is_mine(id: &str) -> bool {
     world::mouth(id).is_some()
+}
+
+/// The coal mines built over their shafts, whose works and heaps are what the fly comes to see.
+const COLLIERIES: [&str; 2] = ["loos-slag-heaps", "zollverein-shaft-xii"];
+
+/// Whether `stage` is a mine to look at from outside, with no way in: an open pit, or a colliery.
+/// An old pit filled in again is none.
+pub fn is_open_mine(stage: &Stage) -> bool {
+    stage.state.has_footprint()
+        && match &stage.params {
+            Params::OpenPit(_) => true,
+            Params::WorldSite(site) => COLLIERIES.contains(&site.site.as_str()),
+            _ => false,
+        }
 }
 
 /// Whether a landmark takes the place of the mapped railway edge from `a` to `b` (latitude,
