@@ -2,17 +2,26 @@
 //! calendar era, region- and era-aware pharmacy emblems, and the paired adjacent *Sole Mates*
 //! fishmonger + cobbler gag.
 //!
-//! All fascia signboards pack into one shared `1024 × 1024` texture atlas (`8 × 32` cells of
-//! `128 × 32` pixels each), so every storefront sign in a chunk renders in a single draw call.
+//! All fascia signboards pack into one shared `2048 × 2048` texture atlas (`8 × 32` cells of
+//! `256 × 64` pixels each), so every storefront sign in a chunk renders in a single draw call.
+
+mod translations;
+
+pub use translations::{SignLanguage, shop_name, sign_language};
 
 use crate::deep_time::YearCe;
 
 pub const SHOP_ATLAS_COLS: u32 = 8;
 pub const SHOP_ATLAS_ROWS: u32 = 32;
-pub const SHOP_CELL_W: u32 = 128;
-pub const SHOP_CELL_H: u32 = 32;
+pub const SHOP_CELL_W: u32 = 256;
+pub const SHOP_CELL_H: u32 = 64;
 pub const SHOP_ATLAS_W: u32 = SHOP_ATLAS_COLS * SHOP_CELL_W;
 pub const SHOP_ATLAS_H: u32 = SHOP_ATLAS_ROWS * SHOP_CELL_H;
+
+/// Total number of commercial shop entries in [`SHOPS`].
+pub const SHOP_COUNT: usize = 228;
+
+const _: () = assert!(SHOPS.len() == SHOP_COUNT);
 
 /// First calendar year (CE) at which procedural urban commercial storefronts appear.
 pub const SHOPFRONTS_FROM_CE: f64 = 1200.0;

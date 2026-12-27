@@ -1,7 +1,7 @@
 //! Commercial streetfront placement, storefront frame/awning/window geometry, and textured fascia
 //! signboard mesh batching.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 use bevy_asset::RenderAssetUsages;
 use bevy_math::{DVec2, Vec3};
@@ -11,7 +11,7 @@ use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::settlement::city::shopfronts::{
     PharmacyEmblem, SHOPFRONTS_FROM_CE, SOLE_MATES_COBBLER, SOLE_MATES_FISH, ShopProp, SignBadge,
-    pharmacy_emblem, pick_shop, shop, shop_uv, sole_mates_partner,
+    SignLanguage, pharmacy_emblem, pick_shop, shop, shop_uv, sign_language, sole_mates_partner,
 };
 use timefly_geom::Builder;
 
@@ -122,6 +122,10 @@ pub fn place_shopfronts(
         if hash_at(mid, SALT_WALL) >= w.commercial_chance {
             continue;
         }
+        let geo_mid = render_to_geo(basis.local_to_dir(mid.x, mid.y));
+        let Some(lang) = sign_language(geo_mid, year) else {
+            continue;
+        };
         let usable = len - 0.6;
         let bays = (usable / 5.2).floor().clamp(1.0, 6.0) as usize;
         let bay_w = usable / bays as f64;
@@ -144,6 +148,7 @@ pub fn place_shopfronts(
                 width: bay_w as f32,
                 height,
                 shop_id,
+                lang,
                 emblem,
                 wire_to,
             });
@@ -273,14 +278,19 @@ pub(super) fn shopfront_model(
     }
 }
 
-/// Builds a single triangle-list mesh holding one outward-facing UV-mapped fascia signboard quad
-/// per `Piece::Shopfront` in `pieces`. Returns `None` if no shopfronts are present.
-pub fn shopfront_signs_mesh(pieces: &[Piece], origin: DVec2) -> Option<Mesh> {
+#[derive(Default)]
+struct SignMeshBatch {
+    positions: Vec<[f32; 3]>,
+    normals: Vec<[f32; 3]>,
+    uvs: Vec<[f32; 2]>,
+    indices: Vec<u32>,
+}
+
+/// Builds one outward-facing UV-mapped fascia signboard mesh per [`SignLanguage`] present in
+/// `pieces`, in deterministic language order.
+pub fn shopfront_signs_meshes(pieces: &[Piece], origin: DVec2) -> Vec<(SignLanguage, Mesh)> {
     let o = Vec3::new(origin.x as f32, 0.0, origin.y as f32);
-    let mut positions = Vec::<[f32; 3]>::new();
-    let mut normals = Vec::<[f32; 3]>::new();
-    let mut uvs = Vec::<[f32; 2]>::new();
-    let mut indices = Vec::<u32>::new();
+    let mut batches = BTreeMap::<SignLanguage, SignMeshBatch>::new();
     for piece in pieces {
         let Piece::Shopfront {
             at,
@@ -288,11 +298,13 @@ pub fn shopfront_signs_mesh(pieces: &[Piece], origin: DVec2) -> Option<Mesh> {
             width,
             height,
             shop_id,
+            lang,
             ..
         } = piece
         else {
             continue;
         };
+        let batch = batches.entry(*lang).or_default();
         let rot = turn(*facing);
         let base_pt = *at - o;
         let pt = |x: f32, y: f32, z: f32| (base_pt + rot * Vec3::new(x, y, z)).to_array();
@@ -301,35 +313,38 @@ pub fn shopfront_signs_mesh(pieces: &[Piece], origin: DVec2) -> Option<Mesh> {
         let y_mid = *height - 0.36;
         let (y_top, y_bot) = (y_mid + 0.28, y_mid - 0.28);
         let (uv0, uv1) = shop_uv(*shop_id);
-        let base = positions.len() as u32;
-        positions.extend([
+        let base = batch.positions.len() as u32;
+        batch.positions.extend([
             pt(0.185, y_top, hw),
             pt(0.185, y_top, -hw),
             pt(0.185, y_bot, -hw),
             pt(0.185, y_bot, hw),
         ]);
-        normals.extend([n, n, n, n]);
-        uvs.extend([
+        batch.normals.extend([n, n, n, n]);
+        batch.uvs.extend([
             [uv0[0], uv0[1]],
             [uv1[0], uv0[1]],
             [uv1[0], uv1[1]],
             [uv0[0], uv1[1]],
         ]);
-        indices.extend([base, base + 3, base + 2, base, base + 2, base + 1]);
+        batch
+            .indices
+            .extend([base, base + 3, base + 2, base, base + 2, base + 1]);
     }
-    if positions.is_empty() {
-        return None;
-    }
-    Some(
-        Mesh::new(
-            PrimitiveTopology::TriangleList,
-            RenderAssetUsages::RENDER_WORLD,
-        )
-        .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
-        .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, normals)
-        .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, uvs)
-        .with_inserted_indices(Indices::U32(indices)),
-    )
+    batches
+        .into_iter()
+        .map(|(lang, batch)| {
+            let mesh = Mesh::new(
+                PrimitiveTopology::TriangleList,
+                RenderAssetUsages::RENDER_WORLD,
+            )
+            .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, batch.positions)
+            .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, batch.normals)
+            .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, batch.uvs)
+            .with_inserted_indices(Indices::U32(batch.indices));
+            (lang, mesh)
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -373,6 +388,7 @@ mod tests {
                 width: 5.0,
                 height: 3.4,
                 shop_id: id as u16,
+                lang: SignLanguage::English,
                 emblem,
                 wire_to: Some(Vec3::new(8.0, 8.0, 0.0)),
             };
@@ -459,10 +475,14 @@ mod tests {
             width: 5.0,
             height: 3.4,
             shop_id: 0,
+            lang: SignLanguage::English,
             emblem: PharmacyEmblem::GreenCross,
             wire_to: None,
         };
-        let mesh = shopfront_signs_mesh(&[piece], DVec2::ZERO).expect("sign mesh");
+        let meshes = shopfront_signs_meshes(&[piece], DVec2::ZERO);
+        assert_eq!(meshes.len(), 1);
+        assert_eq!(meshes[0].0, SignLanguage::English);
+        let mesh = &meshes[0].1;
         let Some(VertexAttributeValues::Float32x3(normals)) =
             mesh.attribute(Mesh::ATTRIBUTE_NORMAL)
         else {
@@ -478,5 +498,68 @@ mod tests {
                 .all(|uv| (0.0..=1.0).contains(&uv[0]) && (0.0..=1.0).contains(&uv[1]))
         );
         assert_eq!(mesh.indices().unwrap().len(), 6);
+    }
+
+    #[test]
+    fn pre_contact_skips_shopfronts_and_meshes_group_by_language() {
+        let wall = ShopWall {
+            a: DVec2::ZERO,
+            b: DVec2::new(12.0, 0.0),
+            out: DVec2::Y,
+            base_y: 0.0,
+            height: 10.0,
+            commercial_chance: 1.0,
+        };
+        let tenochtitlan = crate::test_support::flat_source_at(19.43, -99.13, 10.)
+            .grid
+            .spec
+            .frame()
+            .basis();
+        let mut pre = Vec::new();
+        place_shopfronts(&mut pre, &Flat, &tenochtitlan, &[wall], &[], YearCe(1450.0));
+        assert!(pre.is_empty());
+
+        let tokyo = crate::test_support::flat_source_at(35.68, 139.77, 10.)
+            .grid
+            .spec
+            .frame()
+            .basis();
+        let mut jp = Vec::new();
+        place_shopfronts(&mut jp, &Flat, &tokyo, &[wall], &[], YearCe(2026.0));
+        assert!(!jp.is_empty());
+        assert!(jp.iter().all(|p| match p {
+            Piece::Shopfront { lang, .. } => *lang == SignLanguage::Japanese,
+            _ => false,
+        }));
+        let jp_meshes = shopfront_signs_meshes(&jp, DVec2::ZERO);
+        assert_eq!(jp_meshes.len(), 1);
+        assert_eq!(jp_meshes[0].0, SignLanguage::Japanese);
+
+        let mixed = [
+            Piece::Shopfront {
+                at: Vec3::ZERO,
+                facing: 0.0,
+                width: 5.0,
+                height: 3.4,
+                shop_id: 0,
+                lang: SignLanguage::Arabic,
+                emblem: PharmacyEmblem::GreenCross,
+                wire_to: None,
+            },
+            Piece::Shopfront {
+                at: Vec3::new(6.0, 0.0, 0.0),
+                facing: 0.0,
+                width: 5.0,
+                height: 3.4,
+                shop_id: 1,
+                lang: SignLanguage::French,
+                emblem: PharmacyEmblem::GreenCross,
+                wire_to: None,
+            },
+        ];
+        let grouped = shopfront_signs_meshes(&mixed, DVec2::ZERO);
+        assert_eq!(grouped.len(), 2);
+        assert_eq!(grouped[0].0, SignLanguage::French);
+        assert_eq!(grouped[1].0, SignLanguage::Arabic);
     }
 }

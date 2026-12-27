@@ -16,6 +16,8 @@ timefly_geom = { path = "../timefly_geom" }
 timefly_landmarks = { path = "../timefly_landmarks" }
 timefly_railways = { path = "../timefly_railways" }
 timefly_texgen = { path = "../timefly_texgen" }
+parley = { version = "0.11.0", default-features = false, features = ["std"] }
+swash = "0.2.6"
 bevy = { version = "0.20", default-features = false, features = [
     "async_executor", "bevy_asset", "bevy_log", "bevy_state", "reflect_auto_register",
     "std", "bevy_winit", "default_font", "multi_threaded", "x11", "wayland", "system_clipboard",
