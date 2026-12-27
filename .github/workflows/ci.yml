@@ -303,8 +303,9 @@ jobs:
           grep -Eq 'test result: ok\. [1-9][0-9]+ passed; 0 failed;' "$RUNNER_TEMP/region-result"
           cargo test --locked --profile ci-test --workspace --test globe_fixture -- \
             --ignored --exact --test-threads=1 shader_matches_the_cpu_reference_on_the_two_plate_fixture \
+            the_sea_keeps_its_depth_where_the_land_fraction_ends \
             | tee "$RUNNER_TEMP/globe-result"
-          grep -Fq 'test result: ok. 1 passed; 0 failed;' "$RUNNER_TEMP/globe-result"
+          grep -Fq 'test result: ok. 2 passed; 0 failed;' "$RUNNER_TEMP/globe-result"
 
       # naga accepts shaders Chrome's compiler (Tint) rejects, and one rejected shader blanks the
       # web build (tools/shader-check/tint-check.mjs). Reuses the test step's shader_compile build.
