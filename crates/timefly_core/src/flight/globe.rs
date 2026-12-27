@@ -5,12 +5,11 @@ use bevy_math::DVec3;
 use super::altitudes::{
     DIVE_ALTITUDE_KM, GLOBE_MAX_ALTITUDE_KM, GLOBE_MAX_TURN_DEG_PER_S, GLOBE_START_ALTITUDE_KM,
 };
-use super::speed::cap_vertical_speed_while_cruising;
 use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::globe::EARTH_RADIUS_KM;
 
 /// Speed in altitudes per second, as in the regions (`SPEED_PER_M_AGL`).
-pub const SPEED_PER_ALTITUDE: f64 = 0.8;
+pub const SPEED_PER_ALTITUDE: f64 = 1.0;
 /// The flight floor at the terrain handoff.
 pub const GLOBE_MIN_ALTITUDE_KM: f64 = DIVE_ALTITUDE_KM;
 
@@ -87,17 +86,11 @@ pub fn globe_max_cruise_multiple(altitude_km: f64) -> f64 {
         / (SPEED_PER_ALTITUDE * altitude_km)
 }
 
-/// The globe's vertical speed (km/s) at `altitude_km` for `forward`, `strafe`, and `climb`
-/// multiples. Pure vertical motion stays uncapped; while cruising (`forward != 0.0`), vertical
-/// speed is capped at half the horizontal cruise speed.
-pub fn globe_climb_km_s(altitude_km: f64, forward: f64, strafe: f64, climb: f64) -> f64 {
-    let raw = climb * globe_speed_km_s(altitude_km, 1.0);
-    if forward != 0.0 {
-        let cruise = globe_speed_km_s(altitude_km, forward.abs().max(strafe.abs()));
-        cap_vertical_speed_while_cruising(raw, cruise, forward.abs())
-    } else {
-        raw
-    }
+/// The globe's vertical speed (km/s) at `altitude_km` for `climb` multiple of the plain speed:
+/// independent of horizontal cruise (altitude-driven scaling is applied by the unified vertical
+/// speed curve).
+pub fn globe_climb_km_s(altitude_km: f64, climb: f64) -> f64 {
+    climb * globe_speed_km_s(altitude_km, 1.0)
 }
 
 /// Advances the fly one frame: turn about up, then travel along the great circle toward the
@@ -136,7 +129,7 @@ pub fn globe_fly_step(state: GlobeFlight, input: GlobeInput) -> GlobeFlight {
     } else {
         0.0
     };
-    let climb_speed = globe_climb_km_s(state.altitude_km, input.forward, input.strafe, input.climb)
+    let climb_speed = globe_climb_km_s(state.altitude_km, input.climb)
         + scroll_climb * globe_speed_km_s(state.altitude_km, 1.0);
     out.altitude_km = (state.altitude_km + climb_speed * input.dt_s)
         .clamp(GLOBE_MIN_ALTITUDE_KM, GLOBE_MAX_ALTITUDE_KM);
@@ -168,7 +161,7 @@ pub fn predicted_dive_point(
             return Some((s.dir, t_s));
         }
         // The last step stops at the dive altitude rather than flying a whole step past it.
-        let sink_km_s = -globe_climb_km_s(s.altitude_km, forward, strafe, climb);
+        let sink_km_s = -globe_climb_km_s(s.altitude_km, climb);
         let dt_s = DT_S.min(above / sink_km_s);
         let input = GlobeInput {
             forward,
@@ -230,14 +223,14 @@ mod tests {
         // Straight down: right below.
         let (below, t) = predicted_dive_point(s, 0.0, 0.0, -1.0, 4.0).unwrap();
         assert!(below.dot(s.dir) > 1.0 - 1e-12);
-        // The altitude falls by 0.8 of itself a second: ln(800 / dive) / 0.8 s.
+        // The altitude falls by SPEED_PER_ALTITUDE of itself a second: ln(800 / dive) / SPEED_PER_ALTITUDE s.
         let want_s = (800.0f64 / DIVE_ALTITUDE_KM).ln() / SPEED_PER_ALTITUDE;
         assert!((t - want_s).abs() < 0.02, "{t} s vs {want_s}");
         // No descent, no dive.
         assert_eq!(predicted_dive_point(s, 1.0, 0.0, 0.0, 4.0), None);
         assert_eq!(predicted_dive_point(s, 1.0, 0.0, 0.5, 4.0), None);
-        // Forward at 2x while descending at -1x (uncapped since 1 <= 0.5 * 2): the ground track
-        // is twice the height to lose seen from the centre.
+        // Forward at 2x while descending at -1x: the ground track is twice the height to lose
+        // seen from the centre.
         let (ahead, _) = predicted_dive_point(s, 2.0, 0.0, -1.0, 4.0).unwrap();
         let angle = ahead.dot(s.dir).clamp(-1.0, 1.0).acos();
         let want = 2.0 * ((EARTH_RADIUS_KM + 800.0) / (EARTH_RADIUS_KM + DIVE_ALTITUDE_KM)).ln();
@@ -318,18 +311,18 @@ mod tests {
             s1.dir.dot(s.dir).acos() * (EARTH_RADIUS_KM + alt)
         };
         let (lo, hi) = (2_000.0, 4_000.0);
-        assert!((travelled(lo) - 0.8 * lo * 0.01).abs() < 1e-6);
+        assert!((travelled(lo) - SPEED_PER_ALTITUDE * lo * 0.01).abs() < 1e-6);
         assert!((travelled(hi) / travelled(lo) - 2.0).abs() < 1e-6);
     }
 
     #[test]
     fn globe_speed_takes_a_multiple_under_the_cap() {
-        assert_eq!(globe_speed_km_s(2000.0, 1.0), 1600.0);
+        assert_eq!(globe_speed_km_s(2000.0, 1.0), 2000.0);
         let cap = 30.0_f64.to_radians() * (EARTH_RADIUS_KM + 2000.0);
         assert!((cap - 4383.3).abs() < 0.5, "{cap}");
         assert_eq!(globe_speed_km_s(2000.0, 4.0), cap);
         let near = |a: f64, b: f64| (a - b).abs() < 1e-3;
-        assert!(near(globe_max_cruise_multiple(2000.0), 2.7394));
+        assert!(near(globe_max_cruise_multiple(2000.0), cap / 2000.0));
         let top_cap =
             GLOBE_MAX_TURN_DEG_PER_S.to_radians() * (EARTH_RADIUS_KM + GLOBE_MAX_ALTITUDE_KM);
         assert!(near(
@@ -344,7 +337,7 @@ mod tests {
 
     #[test]
     fn globe_climb_is_its_multiple_of_the_plain_speed() {
-        // Pure descent (-4x) stays uncapped; cruising caps vertical speed at half the cruise speed.
+        // Vertical speed is independent of horizontal cruise (no flat cruise cap).
         for alt in [3_000.0, GLOBE_MAX_ALTITUDE_KM] {
             let mut s = GlobeFlight::start(0.0, 0.0);
             s.altitude_km = alt;
@@ -360,11 +353,8 @@ mod tests {
                 alt - globe_fly_step(s, input).altitude_km
             };
             let pure = 4.0 * globe_speed_km_s(alt, 1.0) * 0.01;
-            assert!((drop(0.0) - pure).abs() < 1e-9, "{alt} km, pure");
-            for forward in [1.0_f64, 4.0, -1.0] {
-                let cruise = globe_speed_km_s(alt, forward.abs());
-                let want = pure.min(0.5 * cruise * 0.01);
-                assert!((drop(forward) - want).abs() < 1e-9, "{alt} km, {forward}");
+            for forward in [0.0_f64, 1.0, 4.0, -1.0] {
+                assert!((drop(forward) - pure).abs() < 1e-9, "{alt} km, {forward}");
             }
         }
     }

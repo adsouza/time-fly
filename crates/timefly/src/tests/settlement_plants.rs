@@ -410,7 +410,9 @@ fn install_with_region() -> Arc<RegionGrid> {
     );
     let inputs = GenInputs {
         spec: RegionSpec {
-            center: geo_to_render(latlon_to_geo(45.07, 7.69)),
+            // Salzburg (modern surveyed city, no walls): exercises full survey chunks and
+            // procedural buildings across all 40 tiles without Turin's ~740k-building sprawl.
+            center: geo_to_render(latlon_to_geo(47.79941, 13.04399)),
             snapshot: YearsBp(0.0),
             seed: 1,
             inner_res: 33,
@@ -440,7 +442,11 @@ fn the_worker_places_the_tiles_the_page_would() {
     use crate::region::worker;
     let grid = install_with_region();
     let app = || {
-        let mut app = app(unbounded());
+        let mut settings = unbounded();
+        // Only tile layouts are compared below, so skip spawning unused building meshes.
+        settings.full_cap = 0;
+        settings.block_cap = 0;
+        let mut app = app(settings);
         app.edit_schedule(PostUpdate, |s| {
             s.set_executor(bevy::ecs::schedule::SingleThreadedExecutor::new());
         });

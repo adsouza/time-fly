@@ -196,14 +196,14 @@ fn the_globe_limits_follow_the_altitude() {
             agl_m: 400_000.0,
         }
     );
-    assert_eq!(ThrottleLimits::globe(2_000.0).max_cruise, 2.5);
+    assert_eq!(ThrottleLimits::globe(2_000.0).max_cruise, 2.0);
     let top = ThrottleLimits::globe(GLOBE_MAX_ALTITUDE_KM);
     assert_eq!(
         top,
         ThrottleLimits {
             at_floor: false,
             at_ceiling: true,
-            max_cruise: 1.0,
+            max_cruise: 0.75,
             agl_m: (GLOBE_MAX_ALTITUDE_KM * 1000.0) as f32,
         }
     );
@@ -271,10 +271,10 @@ fn the_globe_cruise_clamps_to_the_cap_step() {
     app.update();
     app.world_mut().resource_mut::<Throttles>().set(4.0, 0.0);
     app.update();
-    assert_eq!(throttles(&app), (2.5, 0.0), "2,000 km");
-    // Climbing while cruising lowers it, step by step, to 1x at the top.
-    app.world_mut().resource_mut::<Throttles>().set(2.5, 1.0);
-    let mut last = 2.5;
+    assert_eq!(throttles(&app), (2.0, 0.0), "2,000 km");
+    // Climbing while cruising lowers it, step by step, to 0.75x at the top.
+    app.world_mut().resource_mut::<Throttles>().set(2.0, 1.0);
+    let mut last = 2.0;
     for _ in 0..1_000 {
         app.update();
         let (cruise, _) = throttles(&app);
@@ -289,11 +289,11 @@ fn the_globe_cruise_clamps_to_the_cap_step() {
     app.update();
     assert_eq!(
         throttles(&app),
-        (1.0, 0.0),
-        "the top: 1x, and the climb stops"
+        (0.75, 0.0),
+        "the top: 0.75x, and the climb stops"
     );
     // Back down at the floor, the cruise stays lowered and the descent stops.
-    app.world_mut().resource_mut::<Throttles>().set(1.0, -4.0);
+    app.world_mut().resource_mut::<Throttles>().set(0.75, -4.0);
     for _ in 0..1_000 {
         app.update();
         if flight(&app).altitude_km <= GLOBE_MIN_ALTITUDE_KM {
@@ -304,7 +304,7 @@ fn the_globe_cruise_clamps_to_the_cap_step() {
     app.update();
     assert_eq!(
         throttles(&app),
-        (1.0, 0.0),
+        (0.75, 0.0),
         "lowered still; the descent stops"
     );
 }

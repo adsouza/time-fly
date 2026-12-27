@@ -20,7 +20,7 @@
 
 use bevy::prelude::*;
 use timefly_core::flight::descent::{GLOBE_CLIMB_MULTIPLE, SWIM_CLIMB_MULTIPLE, descent_multiple};
-use timefly_core::flight::speed::held_climb_multiple;
+use timefly_core::flight::speed::vertical_speed_multiple;
 use timefly_flow::navigate::World;
 
 use super::{Asked, FlightView, Frame, ThrottleLimits};
@@ -188,7 +188,7 @@ impl Around {
                 Some(SWIM_CLIMB_MULTIPLE)
             }
             Leg::OutOfWater if !self.dry() => Some(SWIM_CLIMB_MULTIPLE),
-            Leg::Up if self.dry() => Some(held_climb_multiple(drop_m)),
+            Leg::Up if self.dry() => Some(vertical_speed_multiple(f64::from(drop_m)) as f32),
             _ => None,
         }
     }

@@ -169,7 +169,19 @@ fn drawn() -> Vec<Drawn> {
     // altitude.rs
     for step in 0..=450_u16 {
         let metres = f32::from(step) * 137.3;
-        add(Ui, "altitude", altitude_label(Altitude::Metres(metres)));
+        let agl = if step % 2 == 0 {
+            f32::from(step % 100) * 0.1
+        } else {
+            metres
+        };
+        add(
+            Ui,
+            "altitude",
+            altitude_label(Altitude::Metres {
+                asl_m: metres,
+                agl_m: agl,
+            }),
+        );
         add(
             Ui,
             "altitude",

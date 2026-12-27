@@ -125,7 +125,7 @@ mod tests {
     use bevy::render::storage::ShaderBuffer;
     use bevy::time::TimeUpdateStrategy;
     use timefly_core::deep_time::YearsBp;
-    use timefly_core::flight::landing::{ASSUMED_DESCENT, MARK_MAX_ALPHA};
+    use timefly_core::flight::landing::MARK_MAX_ALPHA;
     use timefly_core::geo::{geo_to_render, latlon_to_geo};
     use timefly_core::region::frame::RegionFrame;
     use timefly_core::region::grid::{Field, RegionGrid, RegionSpec};
@@ -255,26 +255,20 @@ mod tests {
     }
 
     #[test]
-    fn cruising_level_marks_the_assumed_descent_ahead_and_descending_its_own() {
-        // Level at 2x north: 2 x height ahead at the assumed 1x descent.
-        let (points, _, fly) = run(&mut app(4_000.0, (0.0, 30_000.0), (2.0, 0.0)));
-        let agl = fly.y - f64::from(GROUND_M);
-        let ahead = fly.z - centre(&points).z;
-        let want = agl * 2.0 / ASSUMED_DESCENT;
-        assert!(
-            (ahead - want).abs() < 0.01 * want,
-            "{ahead} m ahead vs {want}"
-        );
+    fn cruising_level_hides_the_ring_and_descending_marks_its_path() {
+        // Cruising horizontally at constant altitude: no ring.
+        let (points, alpha, _) = run(&mut app(4_000.0, (0.0, 30_000.0), (2.0, 0.0)));
+        assert!(points.is_empty());
+        assert_eq!(alpha, 0.0);
 
-        // Descending at -4x while cruising at 2x: descent capped at half cruise speed (-1x),
-        // so landing lies 2x the height ahead.
+        // Descending at -4x while cruising at 2x: landing lies 2/4 = 0.5x the height ahead.
         let (points, _, fly) = run(&mut app(4_000.0, (0.0, 30_000.0), (2.0, -4.0)));
         let agl = fly.y - f64::from(GROUND_M);
         let ahead = fly.z - centre(&points).z;
+        let want = agl * 0.5;
         assert!(
-            (ahead - agl * 2.0).abs() < 0.01 * agl,
-            "{ahead} m ahead vs {}",
-            agl * 2.0
+            (ahead - want).abs() < 0.01 * agl,
+            "{ahead} m ahead vs {want}"
         );
     }
 
@@ -348,14 +342,9 @@ mod tests {
     #[test]
     fn descending_aligns_the_camera_along_the_path_so_the_ring_and_fly_stay_centred() {
         for (cruise, climb) in [(0.0, -1.0), (2.0, -2.0), (2.0, -0.5)] {
-            let mut a = app(4_000.0, (0.0, 30_000.0), (cruise, climb));
+            let mut a = app(20_000.0, (0.0, 30_000.0), (cruise, climb));
             let (ring, fly, look) = seen_after(&mut a, 180);
-            let eff_climb = if cruise > 0.0 {
-                f64::from(climb).max(-0.5 * f64::from(cruise))
-            } else {
-                f64::from(climb)
-            };
-            let want_look = (-eff_climb).atan2(f64::from(cruise)).to_degrees();
+            let want_look = (-f64::from(climb)).atan2(f64::from(cruise)).to_degrees();
             let what = format!("cruise {cruise}, climb {climb}");
             assert!(
                 (look - want_look).abs() < 0.5,
@@ -367,26 +356,18 @@ mod tests {
     }
 
     #[test]
-    fn cruising_fast_the_ring_is_already_in_view_and_the_eye_stays_put() {
-        let (ring, fly, look) = seen_after(&mut app(3_000.0, (0.0, 60_000.0), (4.0, 0.0)), 180);
-        // Cruising level aims straight ahead (0°), fly dead-centre, landing ring ahead in view.
-        assert!(look.abs() < 0.5, "look {look}°");
-        assert!(fly.abs() < 0.5, "fly {fly}° off centre");
-        assert!(
-            ring > 0.0 && ring < f64::from(crate::terrain::view::REGION_FOV_DEG) / 2.0,
-            "ring {ring}° below the centre"
-        );
-    }
-
-    #[test]
-    fn near_the_ground_past_the_edge_climbing_or_off_the_flight_it_is_hidden() {
+    fn near_the_ground_past_the_edge_level_cruise_climbing_or_off_the_flight_it_is_hidden() {
         // Low down, below the treetops' fade: gone.
         let (points, alpha, _) = run(&mut app(3.0, (0.0, 0.0), (0.0, 0.0)));
         assert!(points.is_empty());
         assert_eq!(alpha, 0.0);
-        // Landing past the inner field's edge: nothing.
-        let (points, _, _) = run(&mut app(8_000.0, (0.0, -140_000.0), (4.0, 0.0)));
+        // Landing past the inner field's edge while descending: nothing.
+        let (points, _, _) = run(&mut app(8_000.0, (0.0, -140_000.0), (4.0, -1.0)));
         assert!(points.is_empty());
+        // Cruising at constant altitude: nothing.
+        let (points, alpha, _) = run(&mut app(3_000.0, (0.0, 60_000.0), (4.0, 0.0)));
+        assert!(points.is_empty());
+        assert_eq!(alpha, 0.0);
         // Faded past seeing (7 m, under a tenth of full): nothing, and the chase's own rig.
         let mut low = app(7.0, (0.0, 0.0), (0.0, 0.0));
         let (points, _, _) = run(&mut low);

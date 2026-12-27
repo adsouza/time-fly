@@ -1079,8 +1079,8 @@ mod tests {
             for w in frames.windows(2) {
                 let ((t, a), (_, b)) = (w[0], w[1]);
                 let step = (b.pos_m.xz() - a.pos_m.xz()).length();
-                // The boosted cruise at the 300 m top is 960 m/s: 16 m a frame.
-                assert!(step <= 17.0, "{t}: {step} m in a frame");
+                // The boosted cruise at the 300 m top is 1,200 m/s: 20 m a frame.
+                assert!(step <= 21.0, "{t}: {step} m in a frame");
             }
         }
         // The script's heights and turns.
@@ -1131,7 +1131,8 @@ mod tests {
             let mut x = lo.x;
             while x <= hi.x {
                 i += 1;
-                let jitter = |k: u32| ((i.wrapping_mul(2_654_435_761) >> k) & 255) as f64 / 255.0;
+                let jitter =
+                    |k: u32| (f64::from((i.wrapping_mul(2_654_435_761) >> k) & 255) + 0.5) / 256.0;
                 let at = DVec2::new(x + 3.0 * jitter(3), z + 3.0 * jitter(11));
                 // Only near the path, where it is low (the descent's and climb's high parts
                 // need none).
