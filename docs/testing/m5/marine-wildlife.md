@@ -56,6 +56,9 @@ and the [Smithsonian's range description](https://nationalzoo.si.edu/animals/chi
 Shallow water (0.25–1.8 m) within 24 m of a bank stands in for swamp habitat.
 Check for a broad snout and ridged back bobbing gently above the waterline,
 and still animals resting on nearby flat ground. Neither pose generates spray.
+Up close the skin has scales: rows of squarish keeled plates down the back and
+the tail, small rounded ones over the flanks, the head and the legs, and smooth
+oblong plates across the belly.
 
 ## Crocodiles
 

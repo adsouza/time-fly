@@ -15,6 +15,7 @@ mod desert;
 mod llama;
 pub(crate) mod marks;
 pub(crate) mod roamers;
+mod scales;
 pub(crate) mod sightings;
 mod voices;
 pub mod walkers;

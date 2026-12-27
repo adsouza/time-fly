@@ -16,9 +16,11 @@
 //!   biome and era keeps its look; its alpha is the height. [`Natural::palette`] is the colour
 //!   each surface was drawn for, the factor times which is the surface's look in tests and docs.
 //! - **Ship's timber** ([`wood`]): planks, lapped strakes and bare grain for the wooden boats.
+//! - **A crocodile's skin** ([`scales`]): its scutes, flank scales and belly plates.
 //! - **Budget.** Every generated texture, the kit's included, fits [`GENERATED_TEXTURE_BUDGET_BYTES`]
-//!   (15 MB) with mips.
+//!   (16 MB) with mips.
 
+pub mod scales;
 pub mod wood;
 
 /// A generated texture's side (texels).
@@ -27,10 +29,10 @@ pub const TEXTURE_PX: u32 = 256;
 pub const LAYER_TEXELS: usize = (TEXTURE_PX * TEXTURE_PX) as usize;
 /// A boxed mip-0 RGBA8 layer of exactly [`TEXTURE_PX`]² texels.
 pub type Layer = Box<[[u8; 4]; LAYER_TEXELS]>;
-/// Every generated texture together (the kit's, the natural surfaces' and the ships' timber), mips
-/// included, stays within this many bytes. The plan's 12 MB rose to 15 for the timber: the owner
-/// allows the cap to grow as needed.
-pub const GENERATED_TEXTURE_BUDGET_BYTES: usize = 15 * 1024 * 1024;
+/// Every generated texture together (the kit's, the natural surfaces', the ships' timber and the
+/// crocodiles' skin), mips included, stays within this many bytes. The plan's 12 MB rose to 15 for
+/// the timber and 16 for the skin: the owner allows the cap to grow as needed.
+pub const GENERATED_TEXTURE_BUDGET_BYTES: usize = 16 * 1024 * 1024;
 
 /// Converts a row-major vector of texels into a fixed-size [`Layer`].
 pub fn layer_from_vec(pixels: Vec<[u8; 4]>) -> Layer {
@@ -603,6 +605,32 @@ pub const DETAIL_SCALE: f32 = 2.0;
 pub struct NaturalTexture {
     pub detail: Layer,
     pub normal_rough: Layer,
+}
+
+/// The mip-0 layers of a surface laid over a paint: a boat's wood or an animal's scales.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PaintTexture {
+    /// The factor over the texture's mean, halved ([`DETAIL_SCALE`]), in linear light; opaque.
+    pub shade: Layer,
+    pub normal_rough: Layer,
+}
+
+/// The surface `texel` draws, its heights scaled by `relief`.
+pub fn paint_texture(texel: impl Fn(f32, f32) -> Texel, relief: f32) -> PaintTexture {
+    let all = texels(texel);
+    let mean = mean_shade(&all);
+    let byte = |factor: f32| (factor / DETAIL_SCALE * 255.0).round().clamp(0.0, 255.0) as u8;
+    let shade = all
+        .iter()
+        .map(|t| {
+            let [r, g, b] = [0, 1, 2].map(|k| byte(t.shade[k] / mean[k]));
+            [r, g, b, 255]
+        })
+        .collect();
+    PaintTexture {
+        shade: layer_from_vec(shade),
+        normal_rough: normal_rough_layer(&all, relief),
+    }
 }
 
 /// The factor `detail` encodes (per channel).

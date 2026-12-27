@@ -28,6 +28,8 @@ pub mod ships;
 pub mod voxel;
 pub mod warmup;
 mod wildlife;
+/// Every sea animal model with its material (the same example).
+pub use wildlife::aquatic::sheet as sea_animal_sheet_models;
 /// Every land animal model with its coat material (the `animal_sheet` example).
 pub use wildlife::coat::{CoatMaterial, register as register_coat_material};
 pub use wildlife::sheet as animal_sheet_models;

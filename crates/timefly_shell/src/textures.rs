@@ -21,7 +21,7 @@
 //!   scatter and plant plugins each add both ([`add_natural_textures`]), the first one building
 //!   the array.
 //! - **Budget.** Every generated texture, the kit's included, fits [`GENERATED_TEXTURE_BUDGET_BYTES`]
-//!   (15 MB) with mips.
+//!   (16 MB) with mips.
 
 use bevy::asset::{RenderAssetUsages, uuid_handle};
 use bevy::image::{ImageAddressMode, ImageFilterMode, ImageSampler, ImageSamplerDescriptor};
@@ -61,6 +61,23 @@ pub fn texture_array(layers: &[Vec<Vec<[u8; 4]>>], format: TextureFormat) -> Ima
         ..Default::default()
     });
     image
+}
+
+/// A [`PaintTexture`]'s two images: the shades that multiply a paint, halved, and the relief.
+#[derive(Clone)]
+pub struct PaintImages {
+    pub shade: Handle<Image>,
+    pub relief: Handle<Image>,
+}
+
+impl PaintImages {
+    pub fn new(texture: &PaintTexture, images: &mut Assets<Image>) -> Self {
+        let mut add = |levels| images.add(texture_array(&[levels], TextureFormat::Rgba8Unorm));
+        Self {
+            shade: add(mip_chain(&texture.shade, linear_mip)),
+            relief: add(mip_chain(&texture.normal_rough, normal_mip)),
+        }
+    }
 }
 
 /// The natural surfaces' array (`Rgba8Unorm`): for each surface in [`Natural::ALL`] order its
