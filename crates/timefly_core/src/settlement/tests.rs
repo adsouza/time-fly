@@ -6731,3 +6731,4 @@ fn the_dated_defaults_and_the_nearest_region_place_towns() {
 }
 
 mod friaries;
+mod modelled_buildings;
