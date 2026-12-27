@@ -4476,8 +4476,8 @@ fn region_motion_realigns_chase_pitch_across_all_flight_modes() {
 
     // Cruising forward (level) -> 0° straight ahead.
     assert!(run(-45.0, Vec3::new(0.0, 0.0, -1.0)).abs() < 0.1);
-    // Cruising forward + ascending -> 0° straight ahead.
-    assert!(run(-60.0, Vec3::new(0.0, 1.0, -1.0)).abs() < 0.1);
+    // Cruising forward + ascending (staying under 10 km AGL) -> 0° straight ahead.
+    assert!(run_at(500.0, -60.0, Vec3::new(0.0, 1.0, -1.0)).abs() < 0.1);
     // Cruising forward + descending -> 45° along motion (no flat cruise cap).
     let diag_want = 1.0f64.atan2(1.0).to_degrees();
     let diag = run(0.0, Vec3::new(0.0, -1.0, -1.0));
@@ -4526,6 +4526,43 @@ fn region_motion_realigns_chase_pitch_across_all_flight_modes() {
         // Hovering holds its current angle.
         assert!((run_at(agl_m, -37.0, Vec3::ZERO) - 37.0).abs() < 1e-3);
     }
+
+    // Cruising forward while ascending from 8 km past 25 km smoothly swings the camera from 0°
+    // behind to 90° overhead across 10..25 km without any abrupt jump at 25 km.
+    let mut climb = FlyState {
+        pos_m: DVec3::new(0.0, 8_000.0, 0.0),
+        yaw: 0.0,
+        pitch: 0.0,
+        ..default()
+    };
+    let mut prev_look = chase_look_pitch_deg(climb.pitch);
+    let mut saw_mid = false;
+    for _ in 0..300 {
+        let up = timefly_core::flight::speed::vertical_speed_multiple(climb.pos_m.y) as f32;
+        climb = fly_step(
+            climb,
+            input(Vec3::new(0.0, up, -1.0), 1.0 / 60.0),
+            flat(0.0),
+        );
+        let look = chase_look_pitch_deg(climb.pitch);
+        assert!(
+            look >= prev_look - 1e-6 && look - prev_look < 5.0,
+            "at {} m: {prev_look}° -> {look}°",
+            climb.pos_m.y
+        );
+        if (15_000.0..=20_000.0).contains(&climb.pos_m.y) && (10.0..=80.0).contains(&look) {
+            saw_mid = true;
+        }
+        prev_look = look;
+        if climb.pos_m.y > 40_000.0 && (look - 90.0).abs() < 0.2 {
+            break;
+        }
+    }
+    assert!(saw_mid, "never saw smooth mid-transition angle");
+    assert!(
+        (prev_look - 90.0).abs() < 0.5,
+        "settled at {prev_look}° above 25 km"
+    );
 
     // Manual tilt during movement is never fought on that frame, even above 25 km.
     for agl_m in [2_000.0, 30_000.0] {
