@@ -167,7 +167,8 @@ const WATER_PARITY_ENTRY: &str = r#"
 @group(0) @binding(0) var<storage, read> terrain: TerrainBuffer;
 @group(0) @binding(1) var inner_water: texture_2d<u32>;
 @group(0) @binding(2) var apron_water: texture_2d<u32>;
-@group(0) @binding(3) var<storage, read> queries: array<vec4<f32>>;   // (render x, z, 0, 0)
+// (render x, z, LOD or DRAWN, height)
+@group(0) @binding(3) var<storage, read> queries: array<vec4<f32>>;
 // Two per query: (level, thickness, ribbon, 0), then (flow, the local xz looked up).
 @group(0) @binding(4) var<storage, read_write> out: array<vec4<f32>>;
 
@@ -177,15 +178,24 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
     if (n >= arrayLength(&queries)) {
         return;
     }
-    // As water.wesl does: a render-space position, looked up at its region-local xz.
+    // As water.wesl does: a render-space position, looked up at its region-local xz, or from the
+    // render origin as its fragments are (`DRAWN`).
     let local = to_local(terrain.params, queries[n].xy);
-    let w = blended_water(inner_water, apron_water, terrain.params, local);
+    var w = blended_water(inner_water, apron_water, terrain.params, local);
+    if queries[n].z < 0.0 {
+        w = blended_water_from(
+            inner_water, apron_water, terrain.params, origin_local(terrain.params), queries[n].xy,
+        );
+    }
     let cell = vec2<u32>(round((local - vec2<f32>(terrain.params.lattice.y)) / terrain.params.lattice.x));
     let height = river_surface(inner_water, terrain.params, cell, u32(queries[n].z), queries[n].w);
     out[2u * n] = vec4<f32>(w.level, w.thickness, w.ribbon, height);
     out[2u * n + 1u] = vec4<f32>(w.flow, local);
 }
 "#;
+
+/// In a query's LOD: read the water as a fragment does.
+const DRAWN: f32 = -1.0;
 
 /// Points checked per case.
 const WATER_POINTS: usize = 4_096;
@@ -718,5 +728,62 @@ fn wesl_water_matches_rust() {
             "{name}: only {} points on standing water's shore",
             p.shore
         );
+    }
+}
+
+/// A river's edge runs smoothly at every place in the region, seen from half a metre up (Tony's
+/// shot of 2026-12-27, 86 km east of a region's centre in Nigeria: teeth 2 cm deep all along the
+/// bank). The river runs a little off the grid's north, so an f32 that steps 18 mm in region-local
+/// metres draws its edge as stairs. Read as the water's fragments read it, the edge lies within
+/// a few millimetres of the reference's.
+#[test]
+#[ignore = "needs a GPU adapter; run with --ignored"]
+fn a_rivers_edge_has_no_steps_far_from_the_centre() {
+    use timefly_core::region::grid::encode_river;
+    use timefly_core::terrain::blended_water;
+    const HALF_WIDTH_M: f64 = 20.0;
+    const LEAN: f64 = 0.17;
+    let center = geo_to_render(latlon_to_geo(8.48, 7.47));
+    for at in [DVec2::new(85_864.9, 22.2), DVec2::new(-120_310.4, 97_655.3)] {
+        let mut inner = rough_field(REGION_RES, REGION_SIZE_M, 7);
+        inner.elevation_m_mut().fill(78.0);
+        inner.water_level_m_mut().fill(80.0);
+        for row in 0..REGION_RES {
+            for col in 0..REGION_RES {
+                let (x, z) = inner.local_of(row, col);
+                let offset = x - at.x - LEAN * (z - at.y);
+                if offset.abs() < 900.0 {
+                    let i = (row * REGION_RES + col) as usize;
+                    let ribbon = (HALF_WIDTH_M - offset.abs()) as f32;
+                    inner.river_mut()[i] = encode_river(ribbon, 0.1, 0.6, offset as f32);
+                }
+            }
+        }
+        let grid = RegionGrid {
+            spec: RegionSpec::new(center, YearsBp(0.0), 1),
+            inner,
+            apron: rough_field(APRON_RES, APRON_SIZE_M, 8),
+            boulders: Vec::new(),
+        };
+        let origin = render_origin([at.x, at.y]);
+        // Two metres along the bank, a millimetre at a time.
+        let points: Vec<[f32; 4]> = (0..2_000)
+            .map(|k| {
+                let along = 0.001 * f64::from(k) - 1.0;
+                let x = at.x + HALF_WIDTH_M + LEAN * along;
+                let r = origin.to_render(DVec3::new(x, 0.0, at.y + along));
+                [r.x, r.z, DRAWN, 0.0]
+            })
+            .collect();
+        let got = gpu_blended_water(&grid, &points, &origin);
+        let worst = points.iter().zip(&got).fold(0.0f64, |worst, (q, (g, _))| {
+            let x = origin.origin_m.x + f64::from(q[0]);
+            let z = origin.origin_m.y + f64::from(q[1]);
+            let want = blended_water(&grid, x, z).ribbon_m;
+            assert!(want.abs() < 0.2, "({x}, {z}) is not at the edge: {want}");
+            worst.max(f64::from(g[2] - want).abs())
+        });
+        println!("the edge at {at} is off by {:.2} mm at most", 1e3 * worst);
+        assert!(worst < 0.003, "the edge at {at} is off by {worst} m");
     }
 }

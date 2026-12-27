@@ -67,7 +67,7 @@
 //   deeper it lies, with a net of sunlight on it.
 
 import package::terrain_cdlod::{
-    GORGE_RIBBON_M, TerrainParams, WaterSample, across_span_m, blended_water, cdlod_morph, cell_local,
+    GORGE_RIBBON_M, TerrainParams, WaterSample, across_span_m, blended_water_from, cdlod_morph, cell_local,
     fog_position, gorge_ground, gorge_water, grid_index_of, origin_local, river_surface, texel_step, to_local,
 };
 import package::terrain_table::{terrain_params, terrain_patch};
@@ -264,7 +264,18 @@ const STREAK_CONTRAST: f32 = 1.6;
 // gorges cut into it, in place of the fields' water, which the texels drew over the land before
 // the gorge was cut. Running gorge water is a river's channel, still gorge water standing water.
 fn water_at(params: TerrainParams, xz: vec2<f32>) -> WaterSample {
-    let w = blended_water(inner_water, apron_water, params, xz);
+    return water_from(params, vec2<f32>(0.0), xz);
+}
+
+// `water_at` at a render-space position, to a millimetre: region-local metres in an f32 step by
+// up to 18 mm in the fields, which shows as teeth along the water's edge from close by.
+fn water_seen(params: TerrainParams, render_xz: vec2<f32>) -> WaterSample {
+    return water_from(params, origin_local(params), render_xz);
+}
+
+fn water_from(params: TerrainParams, origin: vec2<f32>, offset: vec2<f32>) -> WaterSample {
+    let xz = origin + offset;
+    let w = blended_water_from(inner_water, apron_water, params, origin, offset);
     let g = gorge_water(xz, 0.0);
     if g.x < 0.5 {
         return w;
@@ -948,7 +959,7 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     let pixel_dx = dpdx(render_xz);
     let pixel_dy = dpdy(render_xz);
     let drop_pixel = length(fwidth(in.splash.xy)) * 0.7;
-    let w = water_at(params, xz);
+    let w = water_seen(params, render_xz);
     // Only the pixel span across the bank can cover the channel. Its span along
     // the river grows very large when looking downstream toward the horizon.
     // Bound discontinuities where the neighboring samples belong to different waters.
@@ -1026,7 +1037,7 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     var seaward = vec2<f32>(0.0);
     if surfs {
         seaward = -gradient / max(floor_slope_m, 1e-6);
-        let farther = water_at(params, xz + seaward * SURF_PROBE_M).thickness;
+        let farther = water_seen(params, render_xz + seaward * SURF_PROBE_M).thickness;
         beach_slope = clamp((farther - depth) / SURF_PROBE_M, 0.25 * floor_slope_m, 4.0 * floor_slope_m);
         beach_slope = max(beach_slope, 0.002);
         washed = wash_place(render_xz, seaward, beach_slope, level);
