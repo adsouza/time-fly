@@ -69,6 +69,35 @@ pub fn pharmacy_emblem(lat: f64, lon: f64, year: YearCe) -> PharmacyEmblem {
     }
 }
 
+/// Storefront architectural era controlling bay geometry and era-specific fixtures.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum ShopEra {
+    /// Pre-1200 CE: open-fronted stall with counter, timber lintel, woven canopy.
+    Ancient,
+    /// 1200–1969 CE: glazed storefront without late-20th-century fixtures (e.g. ATMs).
+    Historic,
+    /// 1970+ CE: modern glazed storefront (includes bank ATMs).
+    Modern,
+}
+
+impl ShopEra {
+    /// Returns the architectural era for calendar `year`.
+    pub fn of_year(year: YearCe) -> Self {
+        if year < MODERN_SHOPFRONTS_FROM_CE {
+            Self::Ancient
+        } else if year < 1970.0 {
+            Self::Historic
+        } else {
+            Self::Modern
+        }
+    }
+
+    /// Whether this era uses open-fronted ancient/early-medieval stall geometry.
+    pub const fn is_ancient(self) -> bool {
+        matches!(self, Self::Ancient)
+    }
+}
+
 /// Optional miniature icon or storefront visual gag tied to a specific shop entry.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum SignBadge {
@@ -135,6 +164,10 @@ pub enum ShopProp {
     ScrollRack,
     BronzeCauldron,
     ThermopoliumJars,
+    HearthLoaves,
+    TeaKettle,
+    GarmentRack,
+    PerfumeBottle,
 }
 
 /// Bitmask of world regions where a commercial storefront archetype may appear.
@@ -1174,7 +1207,7 @@ pub const SHOPS: &[ShopEntry] = &[
     // Garments (1850+)
     shop_entry(
         "Zara-thustra",
-        ShopProp::AwningOnly,
+        ShopProp::GarmentRack,
         SignBadge::None,
         (1974.0, INF),
         None,
@@ -1183,7 +1216,7 @@ pub const SHOPS: &[ShopEntry] = &[
     ),
     shop_entry(
         "Faux Pas Fashion",
-        ShopProp::AwningOnly,
+        ShopProp::GarmentRack,
         SignBadge::None,
         (1850.0, INF),
         Some([132, 48, 84]),
@@ -1192,7 +1225,7 @@ pub const SHOPS: &[ShopEntry] = &[
     ),
     shop_entry(
         "Threads of Regret",
-        ShopProp::AwningOnly,
+        ShopProp::GarmentRack,
         SignBadge::None,
         (1850.0, INF),
         Some([62, 58, 72]),
@@ -1257,7 +1290,7 @@ pub const SHOPS: &[ShopEntry] = &[
     // Cosmetics (1920+)
     shop_entry(
         "Blush Hour",
-        ShopProp::AwningOnly,
+        ShopProp::PerfumeBottle,
         SignBadge::None,
         (1920.0, INF),
         Some([176, 74, 104]),
@@ -1266,7 +1299,7 @@ pub const SHOPS: &[ShopEntry] = &[
     ),
     shop_entry(
         "Lash & Burn",
-        ShopProp::AwningOnly,
+        ShopProp::PerfumeBottle,
         SignBadge::None,
         (1920.0, INF),
         Some([152, 48, 78]),
@@ -1275,7 +1308,7 @@ pub const SHOPS: &[ShopEntry] = &[
     ),
     shop_entry(
         "Gloss Over It",
-        ShopProp::AwningOnly,
+        ShopProp::PerfumeBottle,
         SignBadge::None,
         (1920.0, INF),
         Some([168, 68, 96]),
@@ -1284,7 +1317,7 @@ pub const SHOPS: &[ShopEntry] = &[
     ),
     shop_entry(
         "The Pore House",
-        ShopProp::AwningOnly,
+        ShopProp::PerfumeBottle,
         SignBadge::None,
         (1920.0, INF),
         Some([144, 96, 108]),
@@ -1293,7 +1326,7 @@ pub const SHOPS: &[ShopEntry] = &[
     ),
     shop_entry(
         "Balm Squad",
-        ShopProp::AwningOnly,
+        ShopProp::PerfumeBottle,
         SignBadge::None,
         (1920.0, INF),
         Some([162, 84, 108]),
@@ -2496,7 +2529,7 @@ pub const SHOPS: &[ShopEntry] = &[
     ),
     regional_shop_entry(
         "Tandoor Flatbreads",
-        ShopProp::Pretzel,
+        ShopProp::HearthLoaves,
         SignBadge::None,
         (1200.0, INF),
         Some([168, 94, 44]),
@@ -2506,7 +2539,7 @@ pub const SHOPS: &[ShopEntry] = &[
     ),
     regional_shop_entry(
         "Royal Mithai Sweets",
-        ShopProp::Pretzel,
+        ShopProp::HearthLoaves,
         SignBadge::None,
         (1600.0, INF),
         Some([172, 62, 94]),
@@ -2526,7 +2559,7 @@ pub const SHOPS: &[ShopEntry] = &[
     ),
     regional_shop_entry(
         "Silk & Sari House",
-        ShopProp::AwningOnly,
+        ShopProp::BoltOfCloth,
         SignBadge::None,
         (1500.0, INF),
         Some([144, 44, 72]),
@@ -2556,7 +2589,7 @@ pub const SHOPS: &[ShopEntry] = &[
     ),
     regional_shop_entry(
         "Tea & Porcelain Hall",
-        ShopProp::SteamingMug,
+        ShopProp::TeaKettle,
         SignBadge::None,
         (1200.0, INF),
         Some([36, 78, 114]),
@@ -2646,7 +2679,7 @@ pub const SHOPS: &[ShopEntry] = &[
     ),
     regional_shop_entry(
         "Wax Print & Kanga",
-        ShopProp::AwningOnly,
+        ShopProp::BoltOfCloth,
         SignBadge::None,
         (1850.0, INF),
         Some([178, 86, 36]),
@@ -2656,7 +2689,7 @@ pub const SHOPS: &[ShopEntry] = &[
     ),
     regional_shop_entry(
         "Pirozhki & Pelmeni",
-        ShopProp::Pretzel,
+        ShopProp::HearthLoaves,
         SignBadge::None,
         (1600.0, INF),
         Some([142, 46, 42]),
@@ -2687,7 +2720,7 @@ pub const SHOPS: &[ShopEntry] = &[
     ),
     regional_shop_entry(
         "Hearth Bakery",
-        ShopProp::Pretzel,
+        ShopProp::HearthLoaves,
         SignBadge::None,
         (-3500.0, 1199.0),
         Some([168, 124, 52]),
@@ -2942,7 +2975,7 @@ pub const SHOPS: &[ShopEntry] = &[
     ),
     regional_shop_entry(
         "Tea & Broth Stall",
-        ShopProp::SteamingMug,
+        ShopProp::TeaKettle,
         SignBadge::None,
         (-200.0, 1199.0),
         Some([74, 86, 48]),
@@ -3095,6 +3128,10 @@ mod tests {
     #[test]
     fn catalogue_fits_atlas_and_matches_curated_edits() {
         assert!(SHOPS.len() <= (SHOP_ATLAS_COLS * SHOP_ATLAS_ROWS) as usize);
+        assert!(
+            SHOPS.iter().all(|s| s.prop != ShopProp::AwningOnly),
+            "every shop should have a dedicated 3D prop"
+        );
         let dropped = [
             "Broth & Order",
             "McFlurry",

@@ -297,7 +297,7 @@ mod tests {
 
     #[test]
     fn generic_street_pieces_build_across_all_layers() {
-        use timefly_core::settlement::city::shopfronts::PharmacyEmblem;
+        use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, ShopEra};
         use timefly_core::settlement::city::street_detail::LampStyle;
         let mut app = App::new();
         app.add_plugins((MinimalPlugins, AssetPlugin::default()));
@@ -347,7 +347,7 @@ mod tests {
                 height: 3.4,
                 shop_id: 0,
                 lang: Some(SignLanguage::English),
-                ancient: false,
+                era: ShopEra::Modern,
                 emblem: PharmacyEmblem::GreenCross,
                 wire_to: None,
             },

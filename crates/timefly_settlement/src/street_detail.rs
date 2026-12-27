@@ -18,7 +18,7 @@ use crate::frontages::StreetFrontages;
 use crate::prelude::*;
 use bevy_math::DVec2;
 use timefly_core::settlement::OrientedRect;
-use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, SignLanguage};
+use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, ShopEra, SignLanguage};
 use timefly_core::settlement::city::street_detail::{
     CYCLE_LANE_M, CYCLE_TRACK_M, Cycle, KERB_M, Kind, LampStyle, Markings, Mounting, Placed, Sides,
     Sidewalk, Style, sidewalk_m,
@@ -178,7 +178,7 @@ pub enum Piece {
         height: f32,
         shop_id: u16,
         lang: Option<SignLanguage>,
-        ancient: bool,
+        era: ShopEra,
         emblem: PharmacyEmblem,
         wire_to: Option<Vec3>,
     },
@@ -1180,7 +1180,7 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
                 height,
                 shop_id,
                 lang,
-                ancient,
+                era,
                 emblem,
                 wire_to,
             } => {
@@ -1192,7 +1192,7 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
                     *height,
                     *shop_id,
                     *lang,
-                    *ancient,
+                    *era,
                     *emblem,
                     wire_to.map(|w| w - o),
                 );

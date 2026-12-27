@@ -2424,7 +2424,7 @@ impl TileJob {
         let hi = lo + rect.size_m;
         let inside = |p: DVec2| p.x >= lo.x && p.y >= lo.y && p.x < hi.x && p.y < hi.y;
         let poles = collect_pole_tops(&self.survey.chunks);
-        let gen_edges = collect_gen_block_edges(&self.sites, basis);
+        let gen_edges = collect_gen_block_edges(&self.sites, &self.survey, basis);
         let mut walls = Vec::new();
         collect_mapped_shop_walls(
             &self.survey.chunks,
@@ -2474,6 +2474,7 @@ fn collect_pole_tops(
 
 fn collect_gen_block_edges(
     sites: &[(Site, Layout)],
+    survey: &crate::survey::Survey,
     basis: &timefly_core::region::frame::FrameBasis,
 ) -> Vec<(DVec2, DVec2, DVec2, f64)> {
     use timefly_core::settlement::city::Surface;
@@ -2508,7 +2509,15 @@ fn collect_gen_block_edges(
                 | Style::Grid
         );
         if urban_style && !d.homesteads && d.main != Surface::Garden {
-            push_mass_block_edges(d, site.style, &laid.masses, &carry, basis, &mut out_edges);
+            push_mass_block_edges(
+                d,
+                site.style,
+                &laid.masses,
+                survey,
+                &carry,
+                basis,
+                &mut out_edges,
+            );
         }
     }
     out_edges
@@ -2518,6 +2527,7 @@ fn push_mass_block_edges(
     d: timefly_core::settlement::city::fabric::District,
     style: Style,
     masses: &[Building],
+    survey: &crate::survey::Survey,
     carry: &SiteCarry,
     basis: &timefly_core::region::frame::FrameBasis,
     out_edges: &mut Vec<(DVec2, DVec2, DVec2, f64)>,
@@ -2526,6 +2536,20 @@ fn push_mass_block_edges(
     let edge = d.side_m() / 2.0 - g.main_m / 2.0 - g.street_m / 2.0;
     let (s, c) = f64::from(d.turn).sin_cos();
     for mass in masses {
+        let Some((x, z)) = carry.point(basis, mass.footprint.centre) else {
+            continue;
+        };
+        let outer = timefly_core::settlement::layout::OrientedRect {
+            centre: [x, z],
+            half: mass.footprint.half,
+            yaw: mass.footprint.yaw + carry.turn,
+        };
+        if survey.ground.overlaps(&outer)
+            || survey.lanes.overlaps(&outer)
+            || survey.blocks.overlaps(&outer)
+        {
+            continue;
+        }
         let site_corners = mass.footprint.corners();
         let corners = site_corners.map(|q| carry.point(basis, q).map(|(x, z)| DVec2::new(x, z)));
         let [Some(c0), Some(c1), Some(c2), Some(c3)] = corners else {
@@ -5380,9 +5404,28 @@ mod stream_tests {
             (site, laid)
         };
 
-        let castrum = collect_gen_block_edges(&[make_site(Style::Castrum, false)], &basis);
+        let empty_survey = crate::survey::Survey::default();
+        let castrum =
+            collect_gen_block_edges(&[make_site(Style::Castrum, false)], &empty_survey, &basis);
         assert_eq!(castrum.len(), 4);
-        assert!(collect_gen_block_edges(&[make_site(Style::Castrum, true)], &basis).is_empty());
-        assert!(collect_gen_block_edges(&[make_site(Style::Plaza, false)], &basis).is_empty());
+        assert!(
+            collect_gen_block_edges(&[make_site(Style::Castrum, true)], &empty_survey, &basis,)
+                .is_empty()
+        );
+        assert!(
+            collect_gen_block_edges(&[make_site(Style::Plaza, false)], &empty_survey, &basis)
+                .is_empty()
+        );
+
+        let mut covered_survey = crate::survey::Survey::default();
+        Arc::make_mut(&mut covered_survey.ground).insert([
+            DVec2::new(-5.0, -5.0),
+            DVec2::new(5.0, -5.0),
+            DVec2::new(0.0, 5.0),
+        ]);
+        assert!(
+            collect_gen_block_edges(&[make_site(Style::Castrum, false)], &covered_survey, &basis,)
+                .is_empty()
+        );
     }
 }

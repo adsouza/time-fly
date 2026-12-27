@@ -10,10 +10,9 @@ use timefly_core::deep_time::YearCe;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::settlement::city::shopfronts::{
-    MODERN_SHOPFRONTS_FROM_CE, PharmacyEmblem, SHOPFRONTS_FROM_CE, SOLE_MATES_COBBLER,
-    SOLE_MATES_FISH, ShopProp, ShopRegions, ShopfrontSign, SignBadge, SignLanguage,
-    pharmacy_emblem, pick_shop, shop, shop_badge, shop_region, shop_uv, shopfront_sign,
-    sole_mates_partner,
+    PharmacyEmblem, SHOPFRONTS_FROM_CE, SOLE_MATES_COBBLER, SOLE_MATES_FISH, ShopEra, ShopProp,
+    ShopRegions, ShopfrontSign, SignBadge, SignLanguage, pharmacy_emblem, pick_shop, shop,
+    shop_badge, shop_region, shop_uv, shopfront_sign, sole_mates_partner,
 };
 use timefly_geom::Builder;
 
@@ -126,7 +125,8 @@ pub fn place_shopfronts(
     if year < SHOPFRONTS_FROM_CE {
         return;
     }
-    let ancient = year < MODERN_SHOPFRONTS_FROM_CE;
+    let era = ShopEra::of_year(year);
+    let ancient = era.is_ancient();
     for w in walls {
         let len = w.a.distance(w.b);
         if len < 4.5 {
@@ -178,7 +178,7 @@ pub fn place_shopfronts(
                 height,
                 shop_id,
                 lang,
-                ancient,
+                era,
                 emblem,
                 wire_to,
             });
@@ -196,16 +196,16 @@ pub(super) fn shopfront_model(
     height: f32,
     shop_id: u16,
     lang: Option<SignLanguage>,
-    ancient: bool,
+    era: ShopEra,
     emblem: PharmacyEmblem,
     wire_to: Option<Vec3>,
 ) {
-    if ancient {
+    if era.is_ancient() {
         ancient_shopfront_model(out, at, facing, width, height, shop_id, emblem);
     } else {
         let badge = lang.map_or(SignBadge::None, |l| shop_badge(shop_id, l));
         modern_shopfront_model(
-            out, at, facing, width, height, shop_id, badge, emblem, wire_to,
+            out, at, facing, width, height, shop_id, era, badge, emblem, wire_to,
         );
     }
 }
@@ -294,6 +294,7 @@ fn ancient_shopfront_model(
         facing,
         (width, height),
         entry.prop,
+        ShopEra::Ancient,
         emblem,
         SignBadge::None,
     );
@@ -307,6 +308,7 @@ fn modern_shopfront_model(
     width: f32,
     height: f32,
     shop_id: u16,
+    era: ShopEra,
     badge: SignBadge,
     emblem: PharmacyEmblem,
     wire_to: Option<Vec3>,
@@ -406,7 +408,16 @@ fn modern_shopfront_model(
                 .prism(c + n * 0.04, c + n * 0.07, 0.17);
         }
     }
-    prop_model(out, at, facing, (width, height), entry.prop, emblem, badge);
+    prop_model(
+        out,
+        at,
+        facing,
+        (width, height),
+        entry.prop,
+        era,
+        emblem,
+        badge,
+    );
     if let Some(pole_top) = wire_to {
         let eave = pt(0.18, height - 0.10, 0.0);
         wire_model(out, eave, pole_top, 0.42);
@@ -434,7 +445,7 @@ pub fn shopfront_signs_meshes(pieces: &[Piece], origin: DVec2) -> Vec<(SignLangu
             height,
             shop_id,
             lang: Some(lang),
-            ancient,
+            era,
             ..
         } = piece
         else {
@@ -445,7 +456,7 @@ pub fn shopfront_signs_meshes(pieces: &[Piece], origin: DVec2) -> Vec<(SignLangu
         let base_pt = *at - o;
         let pt = |x: f32, y: f32, z: f32| (base_pt + rot * Vec3::new(x, y, z)).to_array();
         let n = (rot * Vec3::X).to_array();
-        let (x_front, hw, y_top, y_bot) = if *ancient {
+        let (x_front, hw, y_top, y_bot) = if era.is_ancient() {
             let y_mid = *height - 0.34;
             (
                 0.145,
@@ -539,7 +550,7 @@ mod tests {
                 height: 3.4,
                 shop_id: id as u16,
                 lang: Some(SignLanguage::English),
-                ancient: false,
+                era: ShopEra::Modern,
                 emblem,
                 wire_to: Some(Vec3::new(8.0, 8.0, 0.0)),
             };
@@ -627,7 +638,7 @@ mod tests {
             height: 3.4,
             shop_id: 0,
             lang: Some(SignLanguage::English),
-            ancient: false,
+            era: ShopEra::Modern,
             emblem: PharmacyEmblem::GreenCross,
             wire_to: None,
         };
@@ -695,7 +706,7 @@ mod tests {
                 height: 3.4,
                 shop_id: 0,
                 lang: Some(SignLanguage::Arabic),
-                ancient: false,
+                era: ShopEra::Modern,
                 emblem: PharmacyEmblem::GreenCross,
                 wire_to: None,
             },
@@ -706,7 +717,7 @@ mod tests {
                 height: 3.4,
                 shop_id: 1,
                 lang: Some(SignLanguage::French),
-                ancient: false,
+                era: ShopEra::Modern,
                 emblem: PharmacyEmblem::GreenCross,
                 wire_to: None,
             },
@@ -756,7 +767,7 @@ mod tests {
                 height: 3.4,
                 shop_id: buzz_kill,
                 lang: Some(lang),
-                ancient: false,
+                era: ShopEra::Modern,
                 emblem: PharmacyEmblem::GreenCross,
                 wire_to: None,
             };
@@ -913,7 +924,7 @@ mod tests {
         let uruk = place_at(31.32, 45.64, -2500.0);
         assert!(!uruk.is_empty());
         assert!(uruk.iter().all(|p| match p {
-            Piece::Shopfront { lang, ancient, .. } => *ancient && lang.is_none(),
+            Piece::Shopfront { lang, era, .. } => era.is_ancient() && lang.is_none(),
             _ => false,
         }));
         assert!(shopfront_signs_meshes(&uruk, DVec2::ZERO).is_empty());
@@ -941,7 +952,7 @@ mod tests {
             assert!(!pieces.is_empty(), "{label} placed no stalls");
             assert!(
                 pieces.iter().all(|p| match p {
-                    Piece::Shopfront { lang, ancient, .. } => *ancient && *lang == Some(want),
+                    Piece::Shopfront { lang, era, .. } => era.is_ancient() && *lang == Some(want),
                     _ => false,
                 }),
                 "{label} unexpected lang/ancient"
@@ -963,7 +974,7 @@ mod tests {
                     height: 3.0,
                     shop_id: id as u16,
                     lang,
-                    ancient: true,
+                    era: ShopEra::Ancient,
                     emblem: PharmacyEmblem::MortarPestle,
                     wire_to: None,
                 };
@@ -973,5 +984,34 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn bank_atm_bezel_only_appears_in_modern_era() {
+        let bank_id = SHOPS
+            .iter()
+            .position(|s| s.prop == ShopProp::BankVault)
+            .unwrap() as u16;
+        let verts = |era: ShopEra| -> usize {
+            let p = Piece::Shopfront {
+                at: Vec3::ZERO,
+                facing: 0.0,
+                width: 5.0,
+                height: 3.4,
+                shop_id: bank_id,
+                lang: Some(SignLanguage::English),
+                era,
+                emblem: PharmacyEmblem::GreenCross,
+                wire_to: None,
+            };
+            model(&[p], DVec2::ZERO)
+                .values()
+                .map(|b| b.positions().len())
+                .sum()
+        };
+        assert!(
+            verts(ShopEra::Modern) > verts(ShopEra::Historic),
+            "expected Modern bank to include the 1970+ ATM bezel"
+        );
     }
 }
