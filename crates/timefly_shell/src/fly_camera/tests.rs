@@ -4498,12 +4498,12 @@ fn region_motion_realigns_chase_pitch_across_all_flight_modes() {
     assert!((run(-37.0, Vec3::ZERO) - 37.0).abs() < 1e-3);
     assert!((run(-37.0, Vec3::X) - 37.0).abs() < 1e-3);
 
-    // Low altitude (below 100 m), mid transition (17.5 km), and high altitude (above 25 km):
+    // Mid-low (above 25 m), 10 km, mid transition (17.5 km), and high altitude (above 25 km):
     // level cruising is behind (0°) <= 10 km, smoothly swings to overhead (90°) between 10 km
     // and 25 km, and stays overhead (90°) >= 25 km; descending while cruising always follows
     // the velocity angle with no hard snap or overhead lock.
     for (agl_m, want_level) in [
-        (50.0, 0.0),
+        (250.0, 0.0),
         (10_000.0, 0.0),
         (17_500.0, 45.0),
         (30_000.0, 90.0),
@@ -4584,6 +4584,85 @@ fn region_motion_realigns_chase_pitch_across_all_flight_modes() {
         let expected = moving.pitch - 50.0 * LOOK_RADIANS_PER_PX;
         assert!((tilted.pitch - expected).abs() < 1e-6, "{agl_m} m");
     }
+
+    // Pure vertical ascent and descent below 25 m AGL smoothly transition between 90° overhead at
+    // 25 m and 0° directly behind at 2 m AGL (staying 0° at and below 2 m AGL).
+    let mut low_down = FlyState {
+        pos_m: DVec3::new(0.0, 30.0, 0.0),
+        yaw: 0.0,
+        pitch: -90f32.to_radians(),
+        ..default()
+    };
+    let mut prev_down = chase_look_pitch_deg(low_down.pitch);
+    let mut saw_down_mid = false;
+    for _ in 0..900 {
+        let down = -timefly_core::flight::speed::vertical_speed_multiple(low_down.pos_m.y) as f32;
+        low_down = fly_step(
+            low_down,
+            input(Vec3::new(0.0, down, 0.0), 1.0 / 60.0),
+            flat(0.0),
+        );
+        let look = chase_look_pitch_deg(low_down.pitch);
+        assert!(
+            look <= prev_down + 1e-6 && prev_down - look < 5.0,
+            "descending at {} m: {prev_down}° -> {look}°",
+            low_down.pos_m.y
+        );
+        if (10.0..=17.0).contains(&low_down.pos_m.y) && (15.0..=75.0).contains(&look) {
+            saw_down_mid = true;
+        }
+        prev_down = look;
+        if low_down.pos_m.y <= 1.0 && look < 0.2 {
+            break;
+        }
+    }
+    assert!(saw_down_mid, "never saw mid-transition angle descending");
+    assert!(
+        prev_down < 0.5,
+        "settled at {prev_down}° below 2 m descending"
+    );
+
+    let mut low_up = FlyState {
+        pos_m: DVec3::new(0.0, f64::from(FLY_CLEARANCE_M), 0.0),
+        yaw: 0.0,
+        pitch: 0.0,
+        ..default()
+    };
+    let mut prev_up = chase_look_pitch_deg(low_up.pitch);
+    let mut saw_up_mid = false;
+    for _ in 0..900 {
+        let up = timefly_core::flight::speed::vertical_speed_multiple(low_up.pos_m.y) as f32;
+        low_up = fly_step(
+            low_up,
+            input(Vec3::new(0.0, up, 0.0), 1.0 / 60.0),
+            flat(0.0),
+        );
+        let look = chase_look_pitch_deg(low_up.pitch);
+        assert!(
+            look >= prev_up - 1e-6 && look - prev_up < 5.0,
+            "ascending at {} m: {prev_up}° -> {look}°",
+            low_up.pos_m.y
+        );
+        if low_up.pos_m.y <= 2.0 {
+            assert!(
+                look < 1e-3,
+                "stayed behind below 2 m ascending: {look}° at {} m",
+                low_up.pos_m.y
+            );
+        }
+        if (10.0..=17.0).contains(&low_up.pos_m.y) && (15.0..=75.0).contains(&look) {
+            saw_up_mid = true;
+        }
+        prev_up = look;
+        if low_up.pos_m.y > 35.0 && (look - 90.0).abs() < 0.2 {
+            break;
+        }
+    }
+    assert!(saw_up_mid, "never saw mid-transition angle ascending");
+    assert!(
+        (prev_up - 90.0).abs() < 0.5,
+        "settled at {prev_up}° above 25 m ascending"
+    );
 
     // At the ground clearance floor (even over elevated terrain), holding descend (`Q` or `W+Q`)
     // cannot descend any further, so the camera does not swing overhead or tilt into the ground.

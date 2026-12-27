@@ -137,6 +137,22 @@ pub fn region_chase_elevation_deg(look_deg: f64) -> f64 {
     look_deg + kept_up * (1.0 - sunk)
 }
 
+/// Maximum motion-driven look-down pitch (degrees in `[0°, 90°]`) at `agl_m`: `0°` directly behind
+/// at and below [`CHASE_LOW_BEHIND_MAX_AGL_M`] (2 m), `90°` directly overhead at and above
+/// [`CHASE_LOW_OVERHEAD_MIN_AGL_M`] (25 m), and smoothly blended with `smoothstep` between them in
+/// both directions.
+pub fn low_altitude_max_look_pitch_deg(agl_m: f64) -> f64 {
+    if !agl_m.is_finite() {
+        return CHASE_OVERHEAD_DEG;
+    }
+    let t = smoothstep(
+        CHASE_LOW_BEHIND_MAX_AGL_M,
+        CHASE_LOW_OVERHEAD_MIN_AGL_M,
+        agl_m,
+    );
+    CHASE_BEHIND_DEG + (CHASE_OVERHEAD_DEG - CHASE_BEHIND_DEG) * t
+}
+
 /// The baseline look-down pitch (degrees in `[0°, 90°]`) for level and ascending forward
 /// cruising (and level reversing) at `agl_m`: `0°` directly behind at and below
 /// [`CHASE_LEVEL_BEHIND_MAX_AGL_M`] (10 km), `90°` directly overhead at and above
@@ -165,13 +181,13 @@ pub fn level_look_pitch_deg(agl_m: f64) -> f64 {
 ///   `Some(level_look_pitch_deg(agl_m))` (`0°` behind at and below 10 km, smoothly swinging to
 ///   `90°` overhead between 10 km and 25 km, `90°` overhead at and above 25 km).
 /// - Cruising forward (`forward > 0`), descending (`vertical < -EPS`):
-///   `Some((-vertical).atan2(forward).to_degrees())` (facing direction of travel across all
-///   altitudes — with the unified vertical speed curve this smoothly varies from ~17° near the
-///   ground through 45° at 10 km up to ~72° near cloud base).
+///   `(-vertical).atan2(forward).to_degrees()`, capped by [`low_altitude_max_look_pitch_deg`]
+///   below 25 m AGL so it smoothly levels out to `0°` by 2 m AGL.
 /// - Reversing (`forward < 0`), ascending (`vertical > EPS`):
-///   `Some(vertical.atan2(-forward).to_degrees())` (facing `-v`, direction the fly is coming from).
-/// - Pure descending, pure ascending, or reversing while descending: `Some(90.0)` (directly
-///   overhead looking straight down).
+///   `vertical.atan2(-forward).to_degrees()`, capped by [`low_altitude_max_look_pitch_deg`].
+/// - Pure descending, pure ascending, or reversing while descending: `90°` directly overhead at
+///   and above [`CHASE_LOW_OVERHEAD_MIN_AGL_M`] (25 m), smoothly transitioning to `0°` directly
+///   behind at [`CHASE_LOW_BEHIND_MAX_AGL_M`] (2 m).
 pub fn motion_look_pitch_deg(agl_m: f64, forward_mps: f64, vertical_mps: f64) -> Option<f64> {
     const EPS: f64 = 1e-4;
     if !forward_mps.is_finite() || !vertical_mps.is_finite() {
@@ -182,22 +198,22 @@ pub fn motion_look_pitch_deg(agl_m: f64, forward_mps: f64, vertical_mps: f64) ->
     if !has_fwd && !has_vert {
         return None;
     }
-    if !has_fwd {
-        return Some(CHASE_OVERHEAD_DEG);
-    }
-    if forward_mps > 0.0 {
+    let raw = if !has_fwd {
+        CHASE_OVERHEAD_DEG
+    } else if forward_mps > 0.0 {
         if vertical_mps < -EPS {
-            Some((-vertical_mps).atan2(forward_mps).to_degrees())
+            (-vertical_mps).atan2(forward_mps).to_degrees()
         } else {
-            Some(level_look_pitch_deg(agl_m))
+            level_look_pitch_deg(agl_m)
         }
     } else if vertical_mps < -EPS {
-        Some(CHASE_OVERHEAD_DEG)
+        CHASE_OVERHEAD_DEG
     } else if vertical_mps > EPS {
-        Some(vertical_mps.atan2(-forward_mps).to_degrees())
+        vertical_mps.atan2(-forward_mps).to_degrees()
     } else {
-        Some(level_look_pitch_deg(agl_m))
-    }
+        level_look_pitch_deg(agl_m)
+    };
+    Some(raw.min(low_altitude_max_look_pitch_deg(agl_m)))
 }
 
 /// The globe camera's look-down pitch (degrees): always directly overhead (90°).
@@ -398,8 +414,15 @@ mod tests {
         }
 
         // Cruising forward while descending, reversing while ascending, and pure vertical follow
-        // the motion angle across all altitudes.
-        for agl in [50.0, low, 17_500.0, 30_000.0, 200_000.0] {
+        // the motion angle at and above 25 m AGL.
+        for agl in [
+            CHASE_LOW_OVERHEAD_MIN_AGL_M,
+            50.0,
+            low,
+            17_500.0,
+            30_000.0,
+            200_000.0,
+        ] {
             // Cruising forward and descending: along velocity direction.
             assert!((motion_look_pitch_deg(agl, 10.0, -10.0).unwrap() - 45.0).abs() < 1e-9);
             let shallow = motion_look_pitch_deg(agl, 4.0, -1.0).unwrap();
@@ -417,6 +440,41 @@ mod tests {
             assert_eq!(motion_look_pitch_deg(agl, 0.0, 10.0), Some(90.0));
             assert_eq!(motion_look_pitch_deg(agl, -10.0, -10.0), Some(90.0));
         }
+
+        // Below 25 m AGL: smoothly transitions from 90° overhead at 25 m down to 0° directly
+        // behind at 2 m AGL (and stays 0° at and below 2 m AGL) for all motion modes.
+        for agl in [0.0, 0.5, CHASE_LOW_BEHIND_MAX_AGL_M] {
+            assert_eq!(motion_look_pitch_deg(agl, 0.0, 0.0), None);
+            assert_eq!(motion_look_pitch_deg(agl, 0.0, -10.0), Some(0.0), "{agl}");
+            assert_eq!(motion_look_pitch_deg(agl, 0.0, 10.0), Some(0.0), "{agl}");
+            assert_eq!(motion_look_pitch_deg(agl, 10.0, -3.0), Some(0.0), "{agl}");
+            assert_eq!(motion_look_pitch_deg(agl, -10.0, -10.0), Some(0.0), "{agl}");
+        }
+        let mid_low = 0.5 * (CHASE_LOW_BEHIND_MAX_AGL_M + CHASE_LOW_OVERHEAD_MIN_AGL_M);
+        assert!(
+            (motion_look_pitch_deg(mid_low, 0.0, -10.0).unwrap() - 45.0).abs() < 1e-9,
+            "midpoint of 2 m..25 m"
+        );
+        assert!(
+            (motion_look_pitch_deg(mid_low, 0.0, 10.0).unwrap() - 45.0).abs() < 1e-9,
+            "midpoint while ascending"
+        );
+        let mut prev_low = 0.0;
+        for step in 0..=230 {
+            let agl = CHASE_LOW_BEHIND_MAX_AGL_M + f64::from(step) * 0.1;
+            let pitch = motion_look_pitch_deg(agl, 0.0, -10.0).unwrap();
+            assert!(
+                pitch >= prev_low - 1e-12 && pitch <= 90.0 + 1e-12,
+                "{agl}: {pitch}"
+            );
+            assert_eq!(motion_look_pitch_deg(agl, 0.0, 10.0), Some(pitch));
+            assert!(
+                motion_look_pitch_deg(agl, 10.0, -3.0).unwrap() <= pitch + 1e-12,
+                "{agl}"
+            );
+            prev_low = pitch;
+        }
+        assert!((prev_low - 90.0).abs() < 1e-9);
     }
 
     #[test]

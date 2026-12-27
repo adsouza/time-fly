@@ -43,6 +43,13 @@ pub const GLOBE_MAX_TURN_DEG_PER_S: f64 = 30.0;
 pub const CHASE_DISTANCE_PER_AGL: f64 = 0.5;
 pub const CHASE_MIN_DISTANCE_M: f64 = 60.0;
 pub const CHASE_ELEVATION_DEG: f64 = 20.0;
+/// At and below this height above the ground (m), motion-driven chase camera alignment stays
+/// directly behind the fly (`0°`), even when ascending or descending without cruising.
+pub const CHASE_LOW_BEHIND_MAX_AGL_M: f64 = 2.0;
+/// Below this height above the ground (m), motion-driven chase camera look-down pitch smoothly
+/// transitions from `90°` directly overhead at this height down to `0°` directly behind at
+/// [`CHASE_LOW_BEHIND_MAX_AGL_M`].
+pub const CHASE_LOW_OVERHEAD_MIN_AGL_M: f64 = 25.0;
 /// At and below this height above the ground (m), level and ascending forward cruising keeps the
 /// chase camera directly behind the fly (`0°`). Between this and [`CHASE_OVERHEAD_MIN_AGL_M`], it
 /// smoothly swings between behind (`0°`) and directly overhead (`90°`).
