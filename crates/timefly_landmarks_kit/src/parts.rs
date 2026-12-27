@@ -656,3 +656,37 @@ pub fn hollow_dome(
         }
     }
 }
+
+/// Approximate a concave solid with horizontal strips. At each strip's midpoint the
+/// even–odd intersections give the occupied spans, including disjoint fronds and bastions.
+pub fn solid_spans(outline: &[Vec2], floor: f32, top: f32, out: &mut Vec<crate::models::Collider>) {
+    let min = outline.iter().map(|p| p.y).fold(f32::INFINITY, f32::min);
+    let max = outline
+        .iter()
+        .map(|p| p.y)
+        .fold(f32::NEG_INFINITY, f32::max);
+    let bands = ((max - min) / 14.0).ceil().max(1.0) as usize;
+    let depth = (max - min) / bands as f32;
+    let mut xs = Vec::new();
+    for band in 0..bands {
+        let z = min + (band as f32 + 0.5) * depth;
+        xs.clear();
+        for (a, b) in outline.iter().zip(outline.iter().cycle().skip(1)) {
+            if (a.y > z) != (b.y > z) {
+                xs.push(a.x + (b.x - a.x) * (z - a.y) / (b.y - a.y));
+            }
+        }
+        xs.sort_by(f32::total_cmp);
+        for &[left, right] in xs.as_chunks::<2>().0 {
+            let width = right - left;
+            if width > 0.0 {
+                out.push(crate::models::Collider {
+                    shell: None,
+                    yaw: 0.,
+                    centre: Vec3::new((left + right) * 0.5, (top + floor) * 0.5, z),
+                    half: Vec3::new(width, top - floor, depth) * 0.5,
+                });
+            }
+        }
+    }
+}

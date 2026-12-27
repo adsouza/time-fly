@@ -1,7 +1,7 @@
 //! Rock-hewn churches, fortified halls and their courts. All dimensions are metres.
 //! Each court, keep, tower or curtain has its own ground seat on sloping sites.
 use super::models::Model;
-use super::parts::{battered, lathe_caps, lathe_sides, round_colliders, solid};
+use super::parts::{battered, face, lathe_caps, lathe_sides, round_colliders, solid};
 use crate::prelude::*;
 
 pub type Colour = [u8; 3];
@@ -63,4 +63,22 @@ pub fn segment(m: &mut Model, c: Colour, a: Vec2, b: Vec2, lo: f32, hi: f32, wid
         );
     }
     m.extend_turned(straight, mid, delta.y.atan2(delta.x));
+}
+
+/// Extrude a convex 2D `(x, y)` cross-section along `z` from `z0` to `z1`.
+pub fn section(m: &mut Model, c: Colour, xy: &[Vec2], z0: f32, z1: f32) {
+    let geom = m.part(c);
+    let at = |v: Vec2, z: f32| Vec3::new(v.x, v.y, z);
+    let centre = xy.iter().copied().sum::<Vec2>() / xy.len() as f32;
+    for (z, out) in [(z0, Vec3::NEG_Z), (z1, Vec3::Z)] {
+        face(geom, &xy.iter().map(|v| at(*v, z)).collect::<Vec<_>>(), out);
+    }
+    for (&p, &q) in xy.iter().zip(xy.iter().cycle().skip(1)) {
+        let out = (p + q) * 0.5 - centre;
+        face(
+            geom,
+            &[at(p, z0), at(q, z0), at(q, z1), at(p, z1)],
+            Vec3::new(out.x, out.y, 0.),
+        );
+    }
 }

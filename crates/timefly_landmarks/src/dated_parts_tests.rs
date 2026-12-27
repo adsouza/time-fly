@@ -1,10 +1,10 @@
 //! A site file dates its parts and `landmarks.json` dates the stages, each drawn in a year of its
 //! own: at every stop of the slider the two must agree on what stands.
 
-use crate::models::ShippedJson;
 use serde_json::Value;
 use timefly_core::deep_time::StopCatalog;
 use timefly_core::landmarks::{standing_at, table};
+use timefly_landmarks_kit::test_json::ShippedJson;
 
 fn read(name: &str) -> Value {
     let path = format!(

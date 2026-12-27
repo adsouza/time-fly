@@ -1,5 +1,5 @@
-use super::models::{Lod, Model, build};
 use crate::Seat;
+use crate::models::{Lod, Model, build};
 use crate::prelude::*;
 use timefly_core::landmarks::table::shipped;
 fn model(id: &str, year: i32, lod: Lod) -> Model {

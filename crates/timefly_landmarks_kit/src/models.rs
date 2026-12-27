@@ -485,3 +485,9 @@ pub fn jitter([r, g, b]: [u8; 3], seed: u32, amount: i32) -> [u8; 3] {
     let d = (h % (2 * amount as u32 + 1)) as i32 - amount;
     [r, g, b].map(|c| (i32::from(c) + d).clamp(0, 255) as u8)
 }
+
+/// Combine the repeated material colours of a compound into a single mesh per colour.
+pub fn compact(mut model: Model) -> Option<Model> {
+    model.batch_flat_parts();
+    model.has_parts().then_some(model)
+}
