@@ -115,7 +115,7 @@ pub fn build(params: &Params, seat: &Seat, lod: Lod) -> Option<Model> {
         P::GuggenheimNy(p) => compact(super::guggenheim::manhattan(lod, p.annex_m, p.lobby)),
         P::GuggenheimAbuDhabi(_) => compact(super::guggenheim::abu_dhabi(lod)),
         P::Reflector(p) => super::engineering::reflector(p, lod),
-        P::OpenPit(p) => super::engineering::open_pit(p, lod),
+        P::OilRig(_) | P::OpenPit(_) => extractive(params, seat, lod),
         P::NationalMall(p) => super::engineering::mall(p, lod),
         P::ReclaimedShores(p) => super::engineering::shores(p, lod),
         P::KansaiTerminal(_) => super::engineering::terminal(lod),
@@ -140,6 +140,15 @@ fn abbey(params: &Params, lod: Lod) -> Option<Model> {
     match params {
         Params::Monastery(p) => super::world::abbey(p, lod),
         Params::AbbeyMount(p) => super::abbey::abbey_mount(p, lod),
+        _ => None,
+    }
+}
+
+/// An oil rig or an open-pit mine.
+fn extractive(params: &Params, seat: &Seat, lod: Lod) -> Option<Model> {
+    match params {
+        Params::OilRig(p) => super::oil_rigs::oil_rig(p, seat, lod),
+        Params::OpenPit(p) => super::engineering::open_pit(p, lod),
         _ => None,
     }
 }

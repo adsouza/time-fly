@@ -86,6 +86,7 @@ impl Plugin for LandmarksPlugin {
                 (
                     sync,
                     animate_eye,
+                    animate_pumpjacks,
                     animate_moving,
                     (animate_lights, (paintings::ask, paintings::unveil).chain()),
                     eyes::sync,
@@ -259,6 +260,8 @@ struct Materials {
     glass: HashMap<[u8; 3], Handle<glass::GlassMaterial>>,
     falls: HashMap<[u8; 3], Handle<falls::FallsMaterial>>,
     pond: HashMap<[u8; 3], Handle<pond::PondMaterial>>,
+    /// Emissive gas flare materials, visible day and night without Bevy point lights (R28).
+    flare: HashMap<[u8; 3], Handle<StandardMaterial>>,
     /// Textured looks, afloat (with [`AFLOAT_DEPTH_BIAS`]) or not.
     surface: HashMap<(Look, bool), Handle<surface::SurfaceMaterial>>,
     /// Matte looks lit by a landmark's lamps, by the landmark's place in the region's list.
@@ -356,6 +359,14 @@ struct MovingPart {
 #[derive(Component, Copy, Clone)]
 struct EyePart(london_eye::Motion);
 
+/// An oscillating pumpjack walking beam, posed each frame by [`animate_pumpjacks`].
+#[derive(Component, Copy, Clone)]
+struct PumpjackBeam {
+    pivot: Vec3,
+    phase_offset: f32,
+    speed_rad_s: f32,
+}
+
 /// The planted tops of a paddy landmark, for the crop tiles near it
 /// ([`landscapes::PaddySurface`]).
 #[derive(Component, Deref)]
@@ -416,6 +427,15 @@ fn animate_eye(time: Res<Time<Virtual>>, mut moving: Query<(&EyePart, &mut Trans
     for (part, mut transform) in &mut moving {
         let (translation, rotation) = part.0.pose(phase);
         *transform = Transform::from_translation(translation).with_rotation(rotation);
+    }
+}
+
+fn animate_pumpjacks(time: Res<Time<Virtual>>, mut beams: Query<(&PumpjackBeam, &mut Transform)>) {
+    let t = time.elapsed_secs_f64() as f32;
+    for (beam, mut transform) in &mut beams {
+        let pitch = 0.28 * (t * beam.speed_rad_s + beam.phase_offset).sin();
+        *transform =
+            Transform::from_translation(beam.pivot).with_rotation(Quat::from_rotation_z(pitch));
     }
 }
 
@@ -540,6 +560,23 @@ fn spawn_meshes(
                         .pond
                         .entry(colour)
                         .or_insert_with(|| pond.add(pond::material(colour)))
+                        .clone(),
+                ),
+                NotShadowCaster,
+            )),
+            (Finish::Flare, _) => child.insert((
+                MeshMaterial3d(
+                    looks
+                        .flare
+                        .entry(colour)
+                        .or_insert_with(|| {
+                            matte.add(StandardMaterial {
+                                base_color: Color::srgb_u8(colour[0], colour[1], colour[2]),
+                                emissive: LinearRgba::new(14.0, 5.2, 0.9, 1.0),
+                                unlit: true,
+                                ..default()
+                            })
+                        })
                         .clone(),
                 ),
                 NotShadowCaster,
@@ -763,6 +800,37 @@ fn spawn_drawn_landmark(
                 (materials, glass, falls, pond, surface, lamplit),
             );
         }
+    }
+    if let Params::OilRig(rig) = &p.stage.params
+        && let Some((pivot, beam)) = oil_rigs::pumpjack_motion_part(rig, &shown.seat, lod)
+    {
+        let beam_parts: ColourMeshes = beam
+            .looks()
+            .into_iter()
+            .map(|(look, mesh)| (look, meshes.add(mesh)))
+            .collect();
+        let speed_rad_s = 1.05 + (rig.seed % 40) as f32 * 0.01;
+        let phase_offset = (rig.seed % 628) as f32 * 0.01;
+        let piece = commands
+            .spawn((
+                PumpjackBeam {
+                    pivot,
+                    phase_offset,
+                    speed_rad_s,
+                },
+                Transform::from_translation(pivot),
+                Visibility::default(),
+                ChildOf(e),
+            ))
+            .id();
+        spawn_meshes(
+            commands,
+            piece,
+            &beam_parts,
+            Dress::default(),
+            caches.materials,
+            (materials, glass, falls, pond, surface, lamplit),
+        );
     }
     for (k, mover) in shown.movers.iter().enumerate() {
         let parts = caches.moving_parts.entry((i, k, lod)).or_insert_with(|| {
@@ -1014,6 +1082,7 @@ mod tests {
                 (
                     sync,
                     animate_eye,
+                    animate_pumpjacks,
                     animate_moving,
                     animate_lights,
                     eyes::sync,

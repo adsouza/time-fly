@@ -14,6 +14,7 @@ pub mod lines;
 pub mod marks;
 pub mod monasteries;
 pub mod narrow_land;
+pub mod oil_rigs;
 pub mod params;
 pub mod park_trees;
 pub mod pools;
@@ -335,6 +336,7 @@ pub fn for_region(spec: &RegionSpec) -> Vec<Placed> {
     out.extend(for_region_in(narrow_land::shipped(), spec));
     out.extend(for_region_in(dam_walls::shipped(), spec));
     out.extend(for_region_in(lighthouses::shipped(), spec));
+    out.extend(for_region_in(oil_rigs::shipped(), spec));
     out.extend(
         for_region_in(stadiums::shipped(), spec)
             .into_iter()

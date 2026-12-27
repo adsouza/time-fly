@@ -145,6 +145,8 @@ pub enum Finish {
     /// A lake's surface: small ripples that drift over it and mirror the sky at a low view. Its
     /// colour is the deep water's.
     Pond,
+    /// An emissive gas flare flame that glows brightly day and night without a Bevy point light.
+    Flare,
 }
 
 /// What one of a model's meshes is drawn with: its colour (sRGB) and finish.
@@ -385,7 +387,7 @@ impl Model {
             if b.is_empty() {
                 continue;
             }
-            let is_surface = !matches!(look.finish, Finish::Matte | Finish::Glass);
+            let is_surface = !matches!(look.finish, Finish::Matte | Finish::Glass | Finish::Flare);
             let m = if *smooth {
                 let mut m = b.smooth_mesh();
                 if !is_surface {

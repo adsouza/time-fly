@@ -241,6 +241,18 @@ def test_model_streets_in_shipped_packs():
         "khomani-camp",
         # Concrete boxes standing in the sea.
         "arromanches-mulberry",
+        # Offshore oil rigs and piers standing in the sea.
+        "summerland-oil-field",
+        "neft-dashlari",
+        "ship-shoal-32",
+        "ekofisk",
+        "troll-a",
+        "hibernia",
+        "thunder-horse",
+        # Onshore oilfield landmarks not yet in a modern-streets survey bake.
+        "drake-well",
+        "spindletop",
+        "bibi-heybat",
         # Cities under the sea.
         "canopus",
         "thonis-heracleion",

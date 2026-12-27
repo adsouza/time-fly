@@ -549,6 +549,8 @@ pub struct TileLayout {
     /// Its mapped car parks, pitches and schoolyards, for the paint
     /// ([`SettlementField::with_grounds`]).
     pub mapped_grounds: Vec<Ground>,
+    /// Scattered onshore oilfield pads inside this tile ([`crate::oilfields`]).
+    pub oil_pads: Vec<crate::oilfields::PlacedOilPad>,
 }
 
 impl TileLayout {
@@ -589,6 +591,8 @@ pub struct SettlementSource {
     /// The region's mapped grounds ([`timefly_core::settlement::city::mapped_grounds`]), read
     /// with its mapped playgrounds.
     mapped_grounds: Arc<std::sync::OnceLock<Vec<Ground>>>,
+    /// Active onshore oilfields projected into this region.
+    oilfields: Arc<std::sync::OnceLock<Vec<timefly_core::settlement::oilfields::RegionOilField>>>,
     /// The stone quays of the region's walled canals (Venice's side canals).
     pub canal_quays: Arc<[timefly_core::landmarks::canals::Quay]>,
 }
@@ -648,6 +652,7 @@ impl SettlementSource {
             documented: shipped_sites(),
             mapped_playgrounds: Default::default(),
             mapped_grounds: Default::default(),
+            oilfields: Default::default(),
             canal_quays,
         }
     }
@@ -672,6 +677,12 @@ impl SettlementSource {
                 MAPPED_PLAYGROUND_REACH_M,
             )
         })
+    }
+
+    /// Active onshore oilfields intersecting this region.
+    pub fn oilfields(&self) -> &[timefly_core::settlement::oilfields::RegionOilField] {
+        self.oilfields
+            .get_or_init(|| timefly_core::settlement::oilfields::region_oilfields(&self.grid.spec))
     }
 }
 
@@ -842,6 +853,8 @@ pub struct TileJob {
     playgrounds: Vec<crate::playgrounds::PlacedPlayground>,
     mapped_playgrounds: Vec<Playground>,
     mapped_grounds: Vec<Ground>,
+    oil_pads: Vec<crate::oilfields::PlacedOilPad>,
+    oilfields_laid: bool,
     modern_coverage: Option<Vec<[DVec2; 2]>>,
     placed_modern_ground: SurveyGround,
     /// How densely the present-day survey builds the ground round the tile.
@@ -1360,6 +1373,8 @@ impl TileJob {
             playgrounds: Vec::new(),
             mapped_playgrounds: Vec::new(),
             mapped_grounds: Vec::new(),
+            oil_pads: Vec::new(),
+            oilfields_laid: false,
             modern_coverage: None,
             placed_modern_ground: SurveyGround::default(),
             surveyed_roofs: crate::surveyed_city::SurveyedRoofs::default(),
@@ -1436,6 +1451,11 @@ impl TileJob {
             Stage::Seat(seat) => self.step_seat(source, &basis, seat),
             Stage::Done => Stage::Done,
         };
+        if matches!(self.stage, Stage::Done) && !self.oilfields_laid {
+            self.oilfields_laid = true;
+            self.oil_pads =
+                crate::oilfields::lay(source, self.key, &mut self.survey, source.oilfields());
+        }
         matches!(self.stage, Stage::Done)
     }
 
@@ -2674,6 +2694,7 @@ impl TileJob {
             playgrounds: self.playgrounds,
             mapped_playgrounds: self.mapped_playgrounds,
             mapped_grounds: self.mapped_grounds,
+            oil_pads: self.oil_pads,
         }
     }
 }

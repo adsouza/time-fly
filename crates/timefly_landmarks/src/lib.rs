@@ -79,6 +79,7 @@ pub mod mughal;
 mod mughal_tomb;
 mod notre_dame;
 pub mod nubian;
+pub mod oil_rigs;
 mod old_pits;
 pub mod pagan;
 pub mod park;

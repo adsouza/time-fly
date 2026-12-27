@@ -20,6 +20,7 @@ pub mod industry;
 pub mod kits;
 pub mod mapped_roofs;
 pub mod meshes;
+pub mod oilfields;
 pub mod playgrounds;
 pub mod quays;
 pub mod ranking;

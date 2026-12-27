@@ -20,6 +20,9 @@ mod grand_central;
 mod hallstatt;
 mod llechwedd;
 mod naica;
+mod oil_rigs;
+#[cfg(test)]
+mod oil_rigs_tests;
 mod old_timers;
 mod potosi;
 mod salt_cathedral;
@@ -449,6 +452,9 @@ pub fn build_direct(
     let mut s = Site::new(lod, phase, id.starts_with("crossing-"));
     if id.starts_with("crossing-") {
         crossings::build(&mut s, id, ends)?;
+        return Some(s.0.m);
+    }
+    if oil_rigs::build(&mut s, id) {
         return Some(s.0.m);
     }
     if build_direct_0(&mut s, id) {

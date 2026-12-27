@@ -218,8 +218,8 @@ fn a_journey_run_reaches_the_summary() {
         assert_eq!((hop.cycle, hop.hop), (0, i as u32 + 1), "{hop:?}");
         let from = hop.from_agl_m.expect("the lift began");
         // At the cruise: once down to it the fly holds its height, so ground falling away
-        // along the leg adds a little.
-        assert!(from <= CRUISE_AGL_M + 1_000.0, "{hop:?}");
+        // along the leg (e.g. off the Alps onto lower plains) adds up to a couple of kilometres.
+        assert!(from <= CRUISE_AGL_M + 3_000.0, "{hop:?}");
         assert!(from < HOP_ALTITUDE_M as f32, "{hop:?}");
         let peak = hop.peak_height_m.expect("a height in the hop");
         assert!(peak >= HOP_ALTITUDE_M as f32 - 1.0, "{hop:?}");

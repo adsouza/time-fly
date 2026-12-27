@@ -189871,6 +189871,591 @@
           ]
         }
       ]
+    },
+    {
+      "id": "drake-well",
+      "rank": 2076,
+      "group": "oil-rigs",
+      "name": "Drake Well",
+      "category": "engineering",
+      "anchor": [
+        41.6089,
+        -79.6569
+      ],
+      "yaw_deg": 25.0,
+      "footprint": {
+        "rect": [
+          48,
+          34
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1859,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "drake-well",
+            "phase": "original"
+          },
+          "caption": "Edwin Drake's wooden oil derrick and engine house beside Oil Creek",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Drake_Well (completed 27 August 1859 near Titusville, PA)"
+          ]
+        },
+        {
+          "from": 1860,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "drake-well",
+            "phase": "rebuilt"
+          },
+          "caption": "rebuilt wooden derrick after the October 1859 fire",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Drake_Well (rebuilt late 1859)"
+          ]
+        },
+        {
+          "from": 1934,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "drake-well",
+            "phase": "museum"
+          },
+          "caption": "replica derrick and Drake Well Museum",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Drake_Well (museum opened 1934)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spindletop",
+      "rank": 2077,
+      "group": "oil-rigs",
+      "name": "Spindletop Oil Field",
+      "category": "engineering",
+      "anchor": [
+        30.0155,
+        -94.0752
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          100,
+          100
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1901,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "spindletop",
+            "phase": "boom"
+          },
+          "caption": "dense wooden derrick forest on the Spindletop salt dome after the Lucas Gusher",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Spindletop (Lucas Gusher, 10 January 1901, Beaumont, TX)"
+          ]
+        },
+        {
+          "from": 1926,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "spindletop",
+            "phase": "deep-boom"
+          },
+          "caption": "second Spindletop boom with deeper flank wells and tank batteries",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Spindletop (second boom from late 1925/1926)"
+          ]
+        },
+        {
+          "from": 1950,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "spindletop",
+            "phase": "monument"
+          },
+          "caption": "Lucas Gusher granite obelisk and commemorative derrick",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Spindletop (Lucas Gusher Monument)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summerland-oil-field",
+      "rank": 2078,
+      "group": "oil-rigs",
+      "name": "Summerland Oil Piers",
+      "category": "engineering",
+      "anchor": [
+        34.4178,
+        -119.5965
+      ],
+      "yaw_deg": 190.0,
+      "footprint": {
+        "rect": [
+          130,
+          118
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1896,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "summerland-oil-field",
+            "phase": "early"
+          },
+          "caption": "first wooden offshore oil piers extending into the Santa Barbara Channel",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Summerland_Oil_Field (first offshore wells drilled from piers in 1896)"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "summerland-oil-field",
+            "phase": "peak"
+          },
+          "caption": "timber oil piers studded with derricks along Summerland beach",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Summerland_Oil_Field (peak around 1899-1910)"
+          ]
+        },
+        {
+          "from": 1930,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "summerland-oil-field",
+            "phase": "peak"
+          },
+          "caption": "Summerland offshore piers dismantled",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Summerland_Oil_Field (mostly dismantled by late 1920s/1930s)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bibi-heybat",
+      "rank": 2079,
+      "group": "oil-rigs",
+      "name": "Bibi-Heybat Oil Field",
+      "category": "engineering",
+      "anchor": [
+        40.3125,
+        49.821
+      ],
+      "yaw_deg": 12.0,
+      "footprint": {
+        "rect": [
+          124,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1871,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bibi-heybat",
+            "phase": "derricks"
+          },
+          "caption": "historic wooden derrick forest along Baku's Bibi-Heybat bay",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bibi-Heybat_oil_field (modern drilled wells from 1871)"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bibi-heybat",
+            "phase": "pumpjacks"
+          },
+          "caption": "steel pumpjacks, tank batteries and modern drilling rig",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bibi-Heybat_oil_field"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "neft-dashlari",
+      "rank": 2080,
+      "group": "oil-rigs",
+      "name": "Neft Dashlari (Oil Rocks)",
+      "category": "engineering",
+      "anchor": [
+        40.219,
+        50.835
+      ],
+      "yaw_deg": 30.0,
+      "footprint": {
+        "rect": [
+          232,
+          160
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1949,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "neft-dashlari",
+            "phase": "early"
+          },
+          "caption": "first Caspian offshore steel trestle and drilling platforms",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Neft_Dashlari (first well November 1949)"
+          ]
+        },
+        {
+          "from": 1958,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "neft-dashlari",
+            "phase": "city"
+          },
+          "caption": "offshore trestle-road city with housing blocks, tanks and flares",
+          "steam_m": [
+            [
+              112.0,
+              -14.0
+            ]
+          ],
+          "sources": [
+            "https://en.wikipedia.org/wiki/Neft_Dashlari (major trestle city built 1950s)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ship-shoal-32",
+      "rank": 2081,
+      "group": "oil-rigs",
+      "name": "Kerr-McGee Ship Shoal 32",
+      "category": "engineering",
+      "anchor": [
+        28.972,
+        -90.968
+      ],
+      "yaw_deg": 18.0,
+      "footprint": {
+        "rect": [
+          96,
+          40
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1947,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ship-shoal-32",
+            "phase": "standing"
+          },
+          "caption": "first out-of-sight-of-land offshore oil platform with moored tender barge",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Offshore_oil_and_gas_in_the_Gulf_of_Mexico (Kerr-McGee Rig 16, October 1947)"
+          ]
+        },
+        {
+          "from": 1984,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "ship-shoal-32",
+            "phase": "standing"
+          },
+          "caption": "Ship Shoal 32 platform removed",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Offshore_oil_and_gas_in_the_Gulf_of_Mexico"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ekofisk",
+      "rank": 2082,
+      "group": "oil-rigs",
+      "name": "Ekofisk Complex",
+      "category": "engineering",
+      "anchor": [
+        56.5464,
+        3.21
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          248,
+          128
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1971,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ekofisk",
+            "phase": "early"
+          },
+          "caption": "early Ekofisk North Sea jacket platforms",
+          "steam_m": [
+            [
+              58.0,
+              -24.0
+            ]
+          ],
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ekofisk_oil_field (production began 1971)"
+          ]
+        },
+        {
+          "from": 1973,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ekofisk",
+            "phase": "tank"
+          },
+          "caption": "Ekofisk concrete storage tank linked to satellite jackets",
+          "steam_m": [
+            [
+              -45.0,
+              -10.0
+            ]
+          ],
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ekofisk_oil_field (Ekofisk Tank installed 1973)"
+          ]
+        },
+        {
+          "from": 1989,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ekofisk",
+            "phase": "barrier"
+          },
+          "caption": "Ekofisk Tank encased in its protective concrete barrier wall",
+          "steam_m": [
+            [
+              -45.0,
+              -10.0
+            ]
+          ],
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ekofisk_oil_field (protective wall installed 1989)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "troll-a",
+      "rank": 2083,
+      "group": "oil-rigs",
+      "name": "Troll A Platform",
+      "category": "engineering",
+      "anchor": [
+        60.6458,
+        3.7265
+      ],
+      "yaw_deg": 40.0,
+      "footprint": {
+        "rect": [
+          210,
+          120
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1995,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "troll-a",
+            "phase": "standing"
+          },
+          "caption": "monumental four-shaft Condeep concrete gas platform",
+          "top_m": 99.5,
+          "steam_m": [
+            [
+              92.0,
+              -52.0
+            ]
+          ],
+          "sources": [
+            "https://en.wikipedia.org/wiki/Troll_A_platform (installed May 1995)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hibernia",
+      "rank": 2084,
+      "group": "oil-rigs",
+      "name": "Hibernia GBS",
+      "category": "engineering",
+      "anchor": [
+        46.7505,
+        -48.782
+      ],
+      "yaw_deg": 15.0,
+      "footprint": {
+        "rect": [
+          188,
+          120
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1997,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hibernia",
+            "phase": "standing"
+          },
+          "caption": "iceberg-resistant serrated concrete gravity-base platform",
+          "top_m": 81.8,
+          "steam_m": [
+            [
+              84.0,
+              -46.0
+            ]
+          ],
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hibernia_oil_field (installed 1997 on the Grand Banks)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thunder-horse",
+      "rank": 2085,
+      "group": "oil-rigs",
+      "name": "Thunder Horse PDQ",
+      "category": "engineering",
+      "anchor": [
+        28.1906,
+        -88.4958
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          188,
+          120
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2005,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "thunder-horse",
+            "phase": "standing"
+          },
+          "caption": "semi-submersible deepwater production, drilling and quarters platform",
+          "top_m": 77.5,
+          "steam_m": [
+            [
+              86.0,
+              -52.0
+            ]
+          ],
+          "sources": [
+            "https://en.wikipedia.org/wiki/Thunder_Horse_oil_field (installed 2005 in Gulf of Mexico)"
+          ]
+        }
+      ]
     }
   ]
 }
