@@ -39,27 +39,64 @@ class SiteServer(ThreadingHTTPServer):
             super().handle_error(request, client_address)
 
 
+def _page_closed(route):
+    """Returns True when the route's page is already closed or cannot be accessed."""
+    try:
+        return route.request.frame.page.is_closed()
+    except PlaywrightError:
+        return True
+
+
+def _is_closed_error(route, error):
+    """Returns True when an error reflects a closed page, context, or browser."""
+    return type(error).__name__ == "TargetClosedError" or _page_closed(route)
+
+
+async def _continue_route(route):
+    """Continues a route, ignoring errors if its page closed first."""
+    try:
+        await route.continue_()
+    except PlaywrightError as error:
+        if not _is_closed_error(route, error):
+            raise
+
+
 async def fetch_survey(route):
     """Asks again while the survey host is out of service, and names a file it never gave."""
+    if _page_closed(route):
+        return
     url = route.request.url
     for wait in (*SURVEY_WAITS_S, None):
         try:
             response = await route.fetch()
         except PlaywrightError as error:
+            if _is_closed_error(route, error):
+                return
             response, trouble = None, error.message
         else:
             if response.status < 500:
-                return await route.fulfill(response=response)
+                try:
+                    return await route.fulfill(response=response)
+                except PlaywrightError as error:
+                    if _is_closed_error(route, error):
+                        return
+                    raise
             trouble = f"HTTP {response.status}"
         if wait is None:
             break
         print(f"{trouble} for {url}, asking again in {wait} s", flush=True)
         await asyncio.sleep(wait)
+        if _page_closed(route):
+            return
     print(f"{trouble} for {url}, given up", flush=True)
-    if response is None:
-        await route.abort()
-    else:
-        await route.fulfill(response=response)
+    try:
+        if response is None:
+            await route.abort()
+        else:
+            await route.fulfill(response=response)
+    except PlaywrightError as error:
+        if not _is_closed_error(route, error):
+            raise
 
 
 def told(message):
@@ -216,34 +253,38 @@ async def check_webgl(browser, url):
     # Storage of its own: the other pages have left their sessions in theirs.
     context = await browser.new_context(viewport={"width": 800, "height": 600})
     page = await context.new_page()
-    await page.route(SURVEYS, fetch_survey)
-    await page.add_init_script(
-        "Object.defineProperty(Navigator.prototype, 'gpu', { value: undefined })"
-    )
-    errors = []
-    console = []
-
-    def heard(message):
-        console.append(told(message))
-        # The game's own log lines all come through console.log, its errors included.
-        if message.type == "error" or message.text.startswith("%cERROR"):
-            errors.append(told(message))
-
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    page.on("console", heard)
     try:
-        async with page.expect_console_message(
-            lambda message: "globe scene assembled" in message.text, timeout=60_000
-        ):
-            async with page.expect_response(WEBGL_BINDINGS) as bindings:
-                await page.goto(url, wait_until="commit")
-            assert (await bindings.value).ok
-    except PlaywrightTimeoutError:
-        print("The WebGL 2 build didn't start. The page's console:", *console, sep="\n")
-        raise
-    assert not errors, "\n".join(errors)
-    print("Verified that the WebGL 2 build starts.")
-    await context.close()
+        await page.route(SURVEYS, fetch_survey)
+        await page.add_init_script(
+            "Object.defineProperty(Navigator.prototype, 'gpu', { value: undefined })"
+        )
+        errors = []
+        console = []
+
+        def heard(message):
+            console.append(told(message))
+            # The game's own log lines all come through console.log, its errors included.
+            if message.type == "error" or message.text.startswith("%cERROR"):
+                errors.append(told(message))
+
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.on("console", heard)
+        try:
+            async with page.expect_console_message(
+                lambda message: "globe scene assembled" in message.text, timeout=60_000
+            ):
+                async with page.expect_response(WEBGL_BINDINGS) as bindings:
+                    await page.goto(url, wait_until="commit")
+                assert (await bindings.value).ok
+        except PlaywrightTimeoutError:
+            print("The WebGL 2 build didn't start. The page's console:", *console, sep="\n")
+            raise
+        assert not errors, "\n".join(errors)
+        print("Verified that the WebGL 2 build starts.", flush=True)
+    finally:
+        if not page.is_closed():
+            await page.unroute_all(behavior="ignoreErrors")
+        await context.close()
 
 
 async def check_lost_device(browser, url):
@@ -262,7 +303,7 @@ async def check_lost_device(browser, url):
         print(f"{len(loads)} loads. The page's console:", *console, sep="\n")
         raise
     assert len(loads) == 2, loads
-    print("Verified that the page starts again once after a lost graphics device.")
+    print("Verified that the page starts again once after a lost graphics device.", flush=True)
     await page.close()
 
 
@@ -298,128 +339,166 @@ async def check(url, software):
             await check_no_graphics(browser, url, firefox)
 
         page = await browser.new_page(viewport={"width": 800, "height": 600})
-        # Chrome accepts texture and sampler lets. Exercise the fallback and
-        # inspect the actual WGSL passed to the device during region warm-up.
-        await page.add_init_script(r"""
-            const features = navigator.gpu.wgslLanguageFeatures;
-            if (features) {
-                const has = features.has.bind(features);
-                Object.defineProperty(features, "has", {
-                    value: name => name !== "texture_and_sampler_let" && has(name),
-                });
-            }
-            window.pbrCheck = { direct: 0, aliases: 0 };
-            const create = GPUDevice.prototype.createShaderModule;
-            GPUDevice.prototype.createShaderModule = function (descriptor) {
-                const code = descriptor.code;
-                if (/textureSampleBias\(\s*\w+base_color_texture,/.test(code)) pbrCheck.direct++;
-                if (/\blet \w+ = \w+pbr_bindings_\w+_(texture|sampler);/.test(code)) pbrCheck.aliases++;
-                return create.call(this, descriptor);
-            };
-        """)
-        page.on("pageerror", lambda error: print(f"Page error: {error}", flush=True))
-
-        def log_console_error(message):
-            if message.type == "error":
-                print(told(message), flush=True)
-
-        page.on("console", log_console_error)
-        await page.route(SURVEYS, fetch_survey)
-        # The game looks for its stop's rivers in a folder named after its own sources: a site
-        # whose rivers another build made answers 404, and every phone works them out itself.
-        rivers = asyncio.get_running_loop().create_future()
-
-        def heard(response):
-            if "/data/rivers/" in response.url and not rivers.done():
-                rivers.set_result(response)
-
-        page.on("response", heard)
-        # Stall the module and the first data request independently. A fast local
-        # server must not hide an early handoff to a blank canvas.
         bindings = asyncio.Event()
         manifest = asyncio.Event()
         requested_manifest = asyncio.Event()
-
-        async def hold_bindings(route):
-            await bindings.wait()
-            await route.continue_()
-
-        async def hold_manifest(route):
-            requested_manifest.set()
-            await manifest.wait()
-            await route.continue_()
-
-        # Hold a single frame so the file-count state also lasts a paint on a warm cache.
         release_frame = asyncio.Event()
+        try:
+            # Chrome accepts texture and sampler lets. Exercise the fallback and
+            # inspect the actual WGSL passed to the device during region warm-up.
+            await page.add_init_script(r"""
+                const features = navigator.gpu.wgslLanguageFeatures;
+                if (features) {
+                    const has = features.has.bind(features);
+                    Object.defineProperty(features, "has", {
+                        value: name => name !== "texture_and_sampler_let" && has(name),
+                    });
+                }
+                window.pbrCheck = { direct: 0, aliases: 0 };
+                const create = GPUDevice.prototype.createShaderModule;
+                GPUDevice.prototype.createShaderModule = function (descriptor) {
+                    const code = descriptor.code;
+                    if (/textureSampleBias\(\s*\w+base_color_texture,/.test(code)) pbrCheck.direct++;
+                    if (/\blet \w+ = \w+pbr_bindings_\w+_(texture|sampler);/.test(code)) pbrCheck.aliases++;
+                    return create.call(this, descriptor);
+                };
+            """)
+            page_console = []
 
-        async def hold_frame(route):
-            await release_frame.wait()
-            await route.continue_()
+            def log_page_error(error):
+                entry = f"pageerror: {error}"
+                page_console.append(entry)
+                print(f"Page error: {error}", flush=True)
 
-        await page.route("**/data/globe/frames/*.tfgrid", hold_frame, times=1)
-        await page.route(BINDINGS, hold_bindings)
-        await page.route("**/data/globe/manifest.json", hold_manifest)
-        await page.goto(url, wait_until="commit")
-        preview = page.locator("#startup img")
-        await expect(preview).to_be_visible()
-        await preview.evaluate("img => img.decode()")
-        assert await preview.evaluate("img => img.naturalWidth > 0")
-        await page.evaluate("""() => {
-            const status = document.querySelector("#startup-status");
-            window.loadingMessages = new Set();
-            new MutationObserver(() => window.loadingMessages.add(status.textContent))
-                .observe(status, {childList: true});
-        }""")
-        texture_limit = await page.evaluate("""async () => {
-            const adapter = await navigator.gpu.requestAdapter({powerPreference: "high-performance"});
-            return adapter.limits.maxSampledTexturesPerShaderStage;
-        }""")
-        bindings.set()
-        await asyncio.wait_for(requested_manifest.wait(), timeout=180)
-        await expect(preview).to_be_visible()
-        manifest.set()
+            def log_console_message(message):
+                entry = told(message)
+                page_console.append(entry)
+                if message.type == "error":
+                    print(entry, flush=True)
 
-        await expect(page.get_by_role("status")).to_contain_text(
-            "globe files loaded", timeout=60_000
-        )
-        release_frame.set()
-        await wait_for_globe(page)
-        shipped = await asyncio.wait_for(rivers, timeout=60)
-        assert shipped.ok, f"{shipped.status}: {shipped.url}"
-        notice = page.get_by_text(re.compile(r"^Time Fly stopped rendering"))
-        if texture_limit < 17:
-            # A validation callback can trail the first interactive frame. Also allow
-            # successful rendering if the terrain fits a 16-slot adapter in a future build.
-            try:
-                await notice.wait_for(timeout=5000)
-            except PlaywrightTimeoutError:
-                pass
-        if await notice.is_visible():
-            pbr = await page.evaluate("window.pbrCheck")
-            assert pbr["aliases"] == 0, pbr
-            assert texture_limit < 17, await notice.inner_text()
-            await check_error(
-                page, re.compile(r"sampled textures.*exceeds", re.I | re.S)
+            page.on("pageerror", log_page_error)
+            page.on("console", log_console_message)
+            await page.route(SURVEYS, fetch_survey)
+            # The game looks for its stop's rivers in a folder named after its own sources: a site
+            # whose rivers another build made answers 404, and every phone works them out itself.
+            rivers = asyncio.get_running_loop().create_future()
+
+            def heard(response):
+                if "/data/rivers/" in response.url and not rivers.done():
+                    rivers.set_result(response)
+
+            page.on("response", heard)
+            # Stall the module and the first data request independently. A fast local
+            # server must not hide an early handoff to a blank canvas.
+
+            async def hold_bindings(route):
+                await bindings.wait()
+                await _continue_route(route)
+
+            async def hold_manifest(route):
+                requested_manifest.set()
+                await manifest.wait()
+                await _continue_route(route)
+
+            # Hold a single frame so the file-count state also lasts a paint on a warm cache.
+
+            async def hold_frame(route):
+                await release_frame.wait()
+                await _continue_route(route)
+
+            await page.route("**/data/globe/frames/*.tfgrid", hold_frame, times=1)
+            await page.route(BINDINGS, hold_bindings)
+            await page.route("**/data/globe/manifest.json", hold_manifest)
+            await page.goto(url, wait_until="commit")
+            preview = page.locator("#startup img")
+            await expect(preview).to_be_visible()
+            await preview.evaluate("img => img.decode()")
+            assert await preview.evaluate("img => img.naturalWidth > 0")
+            await page.evaluate("""() => {
+                const status = document.querySelector("#startup-status");
+                window.loadingMessages = new Set();
+                new MutationObserver(() => window.loadingMessages.add(status.textContent))
+                    .observe(status, {childList: true});
+            }""")
+            texture_limit = await page.evaluate("""async () => {
+                const adapter = await navigator.gpu.requestAdapter({powerPreference: "high-performance"});
+                return adapter.limits.maxSampledTexturesPerShaderStage;
+            }""")
+            bindings.set()
+            await asyncio.wait_for(requested_manifest.wait(), timeout=180)
+            await expect(preview).to_be_visible()
+            manifest.set()
+
+            await expect(page.get_by_role("status")).to_contain_text(
+                "globe files loaded", timeout=60_000
             )
-            print(
-                f"Verified the render-error notice on the {texture_limit}-slot adapter."
-            )
-        else:
-            # Secondary region warm-up runs once the globe is interactive; wait for its PBR
-            # shaders to reach createShaderModule rather than racing the error-notice window.
-            await page.wait_for_function(
-                "() => window.pbrCheck.direct > 0 || window.pbrCheck.aliases > 0",
-                timeout=30_000,
-            )
-            pbr = await page.evaluate("window.pbrCheck")
-            assert pbr["aliases"] == 0, pbr
-            assert pbr["direct"] > 0, pbr
-            await expect(page.locator("#startup")).to_have_count(0)
-            await expect(page.locator("canvas").first).to_be_visible()
-            messages = await page.evaluate("Array.from(window.loadingMessages)")
-            assert "Preparing graphics..." in messages, messages
-            print(f"Verified an interactive globe on the {texture_limit}-slot adapter.")
-        await page.close()
+            release_frame.set()
+            await wait_for_globe(page)
+            shipped = await asyncio.wait_for(rivers, timeout=60)
+            assert shipped.ok, f"{shipped.status}: {shipped.url}"
+            notice = page.get_by_text(re.compile(r"^Time Fly stopped rendering"))
+            if texture_limit < 17:
+                # A validation callback can trail the first interactive frame. Also allow
+                # successful rendering if the terrain fits a 16-slot adapter in a future build.
+                try:
+                    await notice.wait_for(timeout=5000)
+                except PlaywrightTimeoutError:
+                    pass
+            if not await notice.is_visible():
+                # Secondary region warm-up runs once the globe is interactive; on SwiftShader,
+                # compiling the shadow cascades and secondary stand-ins stalls rAF for tens of
+                # seconds per frame, so poll on a timer instead of rAF.
+                try:
+                    await page.wait_for_function(
+                        """() => window.pbrCheck.direct > 0 || window.pbrCheck.aliases > 0 ||
+                            Boolean(document.body?.innerText.includes("Time Fly stopped rendering"))""",
+                        timeout=120_000,
+                        polling=200,
+                    )
+                except PlaywrightTimeoutError:
+                    pbr = await page.evaluate("window.pbrCheck")
+                    startup_count = await page.locator("#startup").count()
+                    notice_visible = await notice.is_visible()
+                    print(
+                        f"Timed out waiting for secondary PBR warm-up: "
+                        f"pbrCheck={pbr}, texture_limit={texture_limit}, "
+                        f"startup_count={startup_count}, notice_visible={notice_visible}. "
+                        f"The page's console:",
+                        *page_console,
+                        sep="\n",
+                        flush=True,
+                    )
+                    raise
+            if await notice.is_visible():
+                pbr = await page.evaluate("window.pbrCheck")
+                assert pbr["aliases"] == 0, pbr
+                assert texture_limit < 17, await notice.inner_text()
+                await check_error(
+                    page, re.compile(r"sampled textures.*exceeds", re.I | re.S)
+                )
+                print(
+                    f"Verified the render-error notice on the {texture_limit}-slot adapter.",
+                    flush=True,
+                )
+            else:
+                pbr = await page.evaluate("window.pbrCheck")
+                assert pbr["aliases"] == 0, pbr
+                assert pbr["direct"] > 0, pbr
+                await expect(page.locator("#startup")).to_have_count(0)
+                await expect(page.locator("canvas").first).to_be_visible()
+                messages = await page.evaluate("Array.from(window.loadingMessages)")
+                assert "Preparing graphics..." in messages, messages
+                print(
+                    f"Verified an interactive globe on the {texture_limit}-slot adapter.",
+                    flush=True,
+                )
+        finally:
+            bindings.set()
+            manifest.set()
+            release_frame.set()
+            if not page.is_closed():
+                await page.unroute_all(behavior="ignoreErrors")
+                await page.close()
 
         await check_webgl(browser, url)
         await browser.close()
