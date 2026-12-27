@@ -115,9 +115,6 @@ debug-assertions = false
 # job. Run with `cargo test --profile ci-test`.
 [profile.ci-test]
 inherits = "dev"
-# Line tables keep file:line in test panic backtraces without bloating the incremental cache
-# with full DWARF debug info across workspace crates.
-debug = "line-tables-only"
 
 [profile.ci-test.package."*"]
 opt-level = 0
