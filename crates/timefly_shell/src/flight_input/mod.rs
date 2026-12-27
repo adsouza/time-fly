@@ -4,6 +4,7 @@ mod auto_climb;
 mod clicks;
 mod keyboard;
 pub mod minecraft;
+mod own_tilt;
 mod swipe;
 mod target;
 mod throttle_rules;
@@ -20,6 +21,8 @@ use bevy::picking::Pickable;
 use bevy::prelude::*;
 use bevy::ui::{CalculatedClip, UiGlobalTransform};
 use bevy::window::{CursorGrabMode, CursorOptions, PrimaryWindow, WindowFocused};
+
+use timefly_core::flight::altitudes::CHASE_LOW_BEHIND_MAX_AGL_M;
 
 use crate::application::dive::DiveState;
 use crate::application::flight::{LOOK_RADIANS_PER_PX, MAX_STEP_S};
@@ -42,6 +45,7 @@ pub use self::keyboard::{
 use self::auto_climb::{Around, Climbing};
 use self::clicks::Clicks;
 use self::minecraft::{MinecraftKeys, limit_cruise, speed_up_climb};
+use self::own_tilt::OwnTilt;
 use self::swipe::{SCREEN_S, Swipe};
 use self::target::{Destination, TargetWorld};
 pub use self::throttle_rules::ThrottleLimits;
@@ -137,6 +141,8 @@ pub struct FlightIntent {
     /// Unlike the climb itself, which a throttle keeps after its keys are let go and a floor
     /// stops while they are still held.
     pub climb_held: f32,
+    /// The view stays as the player tilted it ([`own_tilt`]), whichever way the fly moves.
+    pub keep_tilt: bool,
 }
 
 impl FlightIntent {
@@ -325,6 +331,8 @@ struct InputState {
     pinched_from_below: Option<bool>,
     /// The climb that flies itself, between frames.
     climbing: Climbing,
+    /// How long the player's own tilt lasts.
+    own_tilt: OwnTilt,
     /// Whether the flight keys went to a focused copyable message last frame.
     keys_were_in_text: bool,
     /// The Minecraft keys' sprint and double tap.
@@ -441,7 +449,7 @@ fn gather_intent(
     (mut auto_climb, mut output): (ResMut<AutoClimb>, ResMut<FlightIntent>),
 ) {
     let no_keys = ButtonInput::<KeyCode>::default();
-    let frame = read_frame(
+    let mut frame = read_frame(
         &mut devices,
         &ui,
         nav.as_ref().map_or(NavPhase::Globe, |n| n.phase),
@@ -451,6 +459,11 @@ fn gather_intent(
         (scheme.as_deref(), grab.as_deref()),
         &no_keys,
     );
+    let in_water = dive.as_ref().is_some_and(|d| d.holds_navigation());
+    if !in_water && low(&frame, *limits) {
+        // The camera looks ahead from behind the fly there (owner, 2026-12-27).
+        frame.touch.spread = 0.0;
+    }
     let mut asked = decide_intent(&mut state, &frame, *throttles, *limits);
     if !frame.touch.down || frame.touch.started {
         state.pinched_from_below = None;
@@ -469,7 +482,6 @@ fn gather_intent(
         state.destination = None;
     }
     // Under the water there is no flight to a place: what is on screen lies in the murk.
-    let in_water = dive.as_ref().is_some_and(|d| d.holds_navigation());
     if in_water {
         state.destination = None;
         asked.pick_at = None;
@@ -529,7 +541,13 @@ fn gather_intent(
         state.destination = None;
         state.climbing.arrived();
     }
+    intent.keep_tilt = state.own_tilt.step(&frame, &intent, *limits);
     *output = intent;
+}
+
+/// Whether the fly is so low over a region that the camera of a moving one looks straight ahead.
+fn low(f: &Frame, limits: ThrottleLimits) -> bool {
+    f.view == FlightView::Region && f64::from(limits.agl_m) < CHASE_LOW_BEHIND_MAX_AGL_M
 }
 
 /// Mouse drag and motion readings extracted by [`read_mouse_drag`].
@@ -990,6 +1008,7 @@ fn finish_intent(
             orbit: None,
             leave,
             climb_held,
+            keep_tilt: false,
         },
     )
 }

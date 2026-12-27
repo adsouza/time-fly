@@ -237,6 +237,7 @@ fn the_fly_flown_into_rock_bounces_and_never_ends_inside_it() {
                     dt_s: 1.0 / 30.0,
                     confined: false,
                     indoors: false,
+                    keep_tilt: false,
                 },
                 floor,
                 &rock,

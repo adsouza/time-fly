@@ -234,6 +234,8 @@ pub struct FlyInput {
     pub confined: bool,
     /// Whether the fly is in a building, where the view tilts up to [`INDOOR_MAX_PITCH_DEG`].
     pub indoors: bool,
+    /// The view keeps the player's own tilt: the motion doesn't turn it.
+    pub keep_tilt: bool,
 }
 
 /// The chase camera's look-down pitch stays within this margin of what would show the fly at the

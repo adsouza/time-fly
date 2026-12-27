@@ -194,6 +194,7 @@ impl Visit {
                 dt_s: DT.as_secs_f32(),
                 confined: true,
                 indoors: self.underground(),
+                keep_tilt: false,
             },
             floor,
             &world.resource::<NearObstacles>().0,
