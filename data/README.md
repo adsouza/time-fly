@@ -10,7 +10,7 @@ with file sizes and SHA-256 checksums. The sizes below cover each complete colle
 
 | Collection and rebuild guide | Pack directories in Time Fly Data | Installed size | Game pins |
 |---|---|---:|---|
-| [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-streets/`, `modern-piers/`, `modern-golf/` | 896 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
+| [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-streets/`, `modern-piers/`, `modern-golf/` | 904 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
 | [Dated OpenStreetMap](osm/history/) | `osm-buildings/`, `osm-roads/` | 247 MB | [Revision](osm/history/revision.txt) · [Checksums](osm/history/packs.json) |
 | [Railways](#railway-tracks) | `railways/` | 133 MB | [Revision](railways/revision.txt) · [Checksums](railways/packs.json) |
 | [World tables](tables/) | `tables/`, `sources/` | 178 MB | [Revision](tables/revision.txt) · [Checksums](tables/packs.json) |
@@ -1352,6 +1352,17 @@ latitude in turn, in 1e-5 degrees. Run
 four or more finger piers counts as a marina without an outline too. No survey counts the boats:
 their sizes, kinds and the one berth in eight left empty are rendering assumptions
 ([rules](../crates/timefly_core/src/settlement/marinas.rs)).
+
+The world's other marinas come with their own docks. Behind the 177 survey areas, the pier packs hold
+112,175 mapped piers of 10,642 marinas from the same release, in cells of a tenth of a degree. A
+row of form 19 is a marina's outline, which the game reads and doesn't draw. Lines get the same
+four-metre width, and these docks have no buildings or landings. The [coast mask](#present-day-coastline)
+is up to a kilometre from the real shore, so 1,880 marinas that it leaves on dry land move as a
+whole to the nearest open water, at most 1.5 km away. Those in a box with a finer shore, on lakes
+and up rivers stay where they are mapped, and their docks are drawn only where the game draws
+water. About 5,500 more marinas have no mapped pier and stay empty. Once the survey areas are baked, run
+`uv run --script tools/bakers/bake_marina_docks.py /tmp/marina-cache` to add the docks again,
+also after new boxes with a finer shore, whose marinas then keep their mapped places.
 
 ## Dated OpenHistoricalMap waterways
 

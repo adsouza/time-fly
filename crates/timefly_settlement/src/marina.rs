@@ -13,12 +13,12 @@ use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 use timefly_core::maritime::drawn::DrawnWater;
 use timefly_core::maritime::harbours::drawn_water_depth;
-use timefly_core::settlement::marinas::{self, Basin, Berth, Craft, unit};
+use timefly_core::settlement::marinas::{self, Berth, Craft, unit};
 use timefly_core::terrain::blended_water;
 use timefly_geom::Builder;
 
 use crate::prelude::*;
-use crate::survey::{CHUNK_M, Survey};
+use crate::survey::{CHUNK_M, Inputs, Survey};
 use crate::tiles::{SettlementSource, SettlementTileKey};
 
 /// Boats are drawn in full within this distance (m) of a chunk's middle, and plainly out to the
@@ -71,15 +71,16 @@ pub struct Moorings {
 }
 
 impl Moorings {
-    /// One step of mooring the boats of tile `key` along the docks in `basin`, once all else in
+    /// One step of mooring the boats of tile `key` along the docks in `inputs`, once all else in
     /// the tile stands; `true` when they lie in `survey`.
     pub fn step(
         &mut self,
         source: &SettlementSource,
         key: SettlementTileKey,
-        basin: &Basin,
+        inputs: &Inputs,
         survey: &mut Survey,
     ) -> bool {
+        let basin = &inputs.docks;
         if self.done || basin.sides() == 0 {
             return true;
         }
@@ -94,7 +95,7 @@ impl Moorings {
             let berths = basin.berths(side).into_iter().filter(|b| {
                 b.at.cmpge(lo - SEAM_M).all()
                     && b.at.cmple(hi + SEAM_M).all()
-                    && in_marina(source, outlines, b)
+                    && in_marina(source, outlines.iter().chain(&inputs.marinas), b)
                     && afloat(source, survey, b)
             });
             self.found.extend(berths);
@@ -132,8 +133,12 @@ fn outlines_near(source: &SettlementSource, key: SettlementTileKey) -> Vec<Vec<D
 
 /// Whether a berth is a marina's: a mapped one's, or on a comb of finger piers. In a city of
 /// canals such combs are the stages of water buses and gondolas.
-fn in_marina(source: &SettlementSource, outlines: &[Vec<DVec2>], berth: &Berth) -> bool {
-    outlines.iter().any(|ring| marinas::inside(ring, berth.at))
+fn in_marina<'a>(
+    source: &SettlementSource,
+    mut outlines: impl Iterator<Item = &'a Vec<DVec2>>,
+    berth: &Berth,
+) -> bool {
+    outlines.any(|ring| marinas::inside(ring, berth.at))
         || berth.comb && !crate::survey::in_canal_city(source, berth.at)
 }
 

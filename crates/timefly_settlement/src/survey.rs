@@ -602,6 +602,8 @@ pub struct Inputs {
     pier_levels: CellMap<u64, Pier>,
     /// The mapped docks near the tile, whose marinas [`crate::marina`] fills with boats.
     pub docks: timefly_core::settlement::marinas::Basin,
+    /// The marinas' outlines that come with their docks ([`MARINA`]).
+    pub marinas: Vec<Vec<DVec2>>,
 }
 
 #[derive(Default, Clone, Debug, serde::Serialize, serde::Deserialize)]
@@ -1001,6 +1003,10 @@ impl Inputs {
         // Its low surface excludes boats but leaves dry buildings in place.
         // Only full building outlines covered by measured decks are in
         // this layer. Old houses still pass the water test below ([`afloat`]).
+        if batch.layer == Layer::ModernPiers && row.form == MARINA {
+            self.marinas.extend(outline.rings.into_iter().next());
+            return;
+        }
         if batch.layer == Layer::ModernPiers && row.form != PIER_SHORE {
             self.place_pier(batch, row, site, outline, survey);
             return;
@@ -1172,8 +1178,10 @@ impl Inputs {
             }
         }
         if deck && survey.detail.chunks() {
-            // A row's pieces are told apart, so that no two docks' boats rank alike.
-            let id = row.id.wrapping_mul(64) + (outline.part % 64) as u64;
+            // Named by its corner, so that no two docks' boats rank alike: a row's number is only
+            // its place in its frame.
+            let corner = u64::from(row.lon.cast_unsigned()) << 32;
+            let id = (corner | u64::from(row.lat.cast_unsigned())) + outline.part as u64;
             self.docks.add(id, &outline.rings);
         }
         if site.owns {
@@ -1190,6 +1198,9 @@ impl Inputs {
     }
 }
 
+/// The form of a marina's outline among the docks of the world's other harbours
+/// (`tools/bakers/bake_marina_docks.py`): nothing is drawn of it.
+const MARINA: u8 = 19;
 /// The largest (m²) mapped pier of a city of canals that is a boats' landing stage.
 const STAGE_AREA_M2: f64 = 600.;
 /// How high (m) a landing stage floats over the still water of a canal: a step up from a boat.
