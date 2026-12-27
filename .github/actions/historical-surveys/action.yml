@@ -7,8 +7,10 @@ inputs:
 runs:
   using: composite
   steps:
+    # Share the superset cache (with intermediate inputs) so with-inputs=false does not store a second copy.
     - uses: actions/cache@v6
-      id: cache
+      id: cache-full
+      if: inputs.with-inputs == 'true'
       with:
         path: |
           crates/timefly/assets/ohm-buildings
@@ -17,11 +19,23 @@ runs:
           crates/timefly/assets/historical-roads
           crates/timefly/assets/today-districts
           data/culture/political/areas-*.bin
-        key: historical-surveys-${{ inputs.with-inputs }}-${{ hashFiles('data/historical/*.json', 'data/historical/revision.txt') }}
+        key: historical-surveys-true-${{ hashFiles('data/historical/*.json', 'data/historical/revision.txt') }}
+    - uses: actions/cache/restore@v6
+      id: cache-restore
+      if: inputs.with-inputs != 'true'
+      with:
+        path: |
+          crates/timefly/assets/ohm-buildings
+          crates/timefly/assets/ohm-industry
+          crates/timefly/assets/ohm-political
+          crates/timefly/assets/historical-roads
+          crates/timefly/assets/today-districts
+          data/culture/political/areas-*.bin
+        key: historical-surveys-true-${{ hashFiles('data/historical/*.json', 'data/historical/revision.txt') }}
     - shell: bash
       env:
         WITH_INPUTS: ${{ inputs.with-inputs }}
-        RESTORED: ${{ steps.cache.outputs.cache-hit }}
+        RESTORED: ${{ steps.cache-full.outputs.cache-hit == 'true' || steps.cache-restore.outputs.cache-hit == 'true' }}
       run: |
         args=(crates/timefly/assets)
         if [[ "$WITH_INPUTS" == true ]]; then args+=(--with-inputs); fi
