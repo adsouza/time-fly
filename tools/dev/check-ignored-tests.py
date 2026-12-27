@@ -17,13 +17,13 @@ from pathlib import Path
 
 # (file under crates/, test): where it runs.
 RUN_BY = {
-    ("timefly/src/downloads/ahead/tests.rs", "every_pack_downloads_in_one_go"): "by hand, as it downloads about 152 MB",
-    ("timefly/src/downloads/tests.rs", "buildings_then_offline"): "ci.yml, when a survey changes",
-    ("timefly/src/downloads/tests.rs", "pages_then_offline"): "proptest.yml, nightly",
-    ("timefly/src/tables/native.rs", "cold_start_then_offline"): "proptest.yml, nightly",
-    ("timefly/src/tables/native.rs", "the_data_repository_has_every_table_it_keeps"): "proptest.yml, nightly",
+    ("timefly_shell/src/downloads/ahead/tests.rs", "every_pack_downloads_in_one_go"): "by hand, as it downloads about 152 MB",
+    ("timefly_shell/src/downloads/tests.rs", "buildings_then_offline"): "ci.yml, when a survey changes",
+    ("timefly_shell/src/downloads/tests.rs", "pages_then_offline"): "proptest.yml, nightly",
+    ("timefly_shell/src/tables/native.rs", "cold_start_then_offline"): "proptest.yml, nightly",
+    ("timefly_shell/src/tables/native.rs", "the_data_repository_has_every_table_it_keeps"): "proptest.yml, nightly",
     ("timefly/tests/region_bench.rs", "the_plants_line_survives_a_busy_compute_pool"): "proptest.yml, nightly",
-    ("timefly/src/railways.rs", "shipped_network_spans_six_continents_and_both_eras"): "ci.yml, with the railway bake",
+    ("timefly_shell/src/railways.rs", "shipped_network_spans_six_continents_and_both_eras"): "ci.yml, with the railway bake",
     ("timefly_settlement/src/survey.rs", "dated_osm_adds_a_chapel_and_a_road_only_during_their_intervals"): "ci.yml, when a survey changes",
     ("timefly/tests/shader_compile.rs", "dump_composed_wgsl"): "tools/dev/tint-check.sh",
     ("timefly_core/src/globe/plate_lod/tests.rs", "patch_counts_on_the_real_plates"): "by hand, on a bake's plates",

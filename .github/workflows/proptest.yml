@@ -96,13 +96,13 @@ jobs:
 
       - name: Deep property tests (timefly shell modules)
         run: |
-          cargo test --locked --profile ci-test -p timefly --lib
+          cargo test --locked --profile ci-test -p timefly -p timefly_shell -p timefly_settlement_scene -p timefly_ui -p timefly_plants -p timefly_underwater -p timefly_bench --lib
 
       # The tests no pull request runs: a first launch's downloads from the live site, then play
       # offline, and a bench that needs the machine to itself.
       - name: First launch, then offline
         run: |
-          cargo test --locked --profile ci-test -p timefly --lib -- --ignored --exact \
+          cargo test --locked --profile ci-test -p timefly_shell --lib -- --ignored --exact \
             tables::native::tests::cold_start_then_offline \
             tables::native::tests::the_data_repository_has_every_table_it_keeps \
             downloads::tests::pages_then_offline

@@ -25,9 +25,9 @@ def test_the_key_counts_the_pass_its_data_and_the_bakes(counted):
         "crates/timefly_core/src/region/coarse/recent.rs",
         "crates/timefly_core/src/deep_time.rs",
         "crates/timefly_worldgen/src/pass.rs",
-        "crates/timefly/src/hydro/job.rs",
-        "crates/timefly/src/hydro/climate.rs",
-        "crates/timefly/src/region/tiles.rs",
+        "crates/timefly_shell/src/hydro/job.rs",
+        "crates/timefly_shell/src/hydro/climate.rs",
+        "crates/timefly_shell/src/region/tiles.rs",
         "crates/timefly/examples/stop_passes/mod.rs",
         "data/hydrology/rivers_past.json",
         "data/hydrology/rivers_hybrid.json",  # kept in Time Fly Data
@@ -76,7 +76,7 @@ def test_modules_are_followed_through_each_other():
 def test_a_named_module_that_is_no_file_is_refused(tmp_path):
     source = tmp_path / "a.rs"
     source.write_text("use timefly::hydro::job::{HydroInputs, run_parallel};\n")
-    assert rivers_key.named_modules("timefly", [source]) == ["crates/timefly/src/hydro/job"]
+    assert rivers_key.named_modules("timefly", [source]) == ["crates/timefly_shell/src/hydro/job"]
     source.write_text("use timefly::nowhere::thing;\n")
     with pytest.raises(ValueError, match="nowhere"):
         rivers_key.named_modules("timefly", [source])

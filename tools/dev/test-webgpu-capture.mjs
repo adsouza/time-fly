@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setImmediate } from "node:timers/promises";
-import { finishEngineStartup } from "../../crates/timefly/src/web_startup.js";
+import { finishEngineStartup } from "../../crates/timefly_shell/src/web_startup.js";
 
 test("web startup inlines Bevy PBR bindings only without texture_and_sampler_let", async t => {
     class Device {
@@ -71,7 +71,7 @@ test("web startup inlines Bevy PBR bindings only without texture_and_sampler_let
 });
 
 test("WebGPU capture reports an invalid module with its pipeline stages", async () => {
-    const { installWebGpuCapture } = await import("../../crates/timefly/src/diagnostics/webgpu.js");
+    const { installWebGpuCapture } = await import("../../crates/timefly_shell/src/diagnostics/webgpu.js");
     const failure = new Error("original WebGPU error");
     class Device {
         createRenderPipeline(descriptor) {

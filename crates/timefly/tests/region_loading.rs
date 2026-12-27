@@ -3079,13 +3079,21 @@ fn transient_climate_grid_failure_is_local_and_recovers_on_revisit() {
     app.world_mut().resource_mut::<Seen>().states.clear();
     let start = app.world().resource::<LoadClock>().elapsed_s;
     request(&mut app, 0.0, 0.0, 21_000.0);
-    // Both climate reads start in the same poll. Once today's grid is cached, advance
-    // only the stalled read's timeout. Worker scheduling consumes no simulated time.
-    update_until(&mut app, "present climate grid loaded", |app| {
-        app.world()
+    // Both climate reads start in the same poll. Wait until the job has finished
+    // loading frames and tiles and is waiting in `enter/climate` with today's grid
+    // cached, so advancing the clock times out only the stalled historical climate
+    // read (never `enter/frames`). Worker scheduling consumes no simulated time.
+    update_until(&mut app, "climate stage with present grid loaded", |app| {
+        let in_climate = matches!(
+            timefly::region::region_job_progress(app.world()),
+            Some((_, "enter/climate"))
+        );
+        let present = app
+            .world()
             .resource::<ClimateGridCache>()
             .paths()
-            .any(|p| p.contains("bio_0ka"))
+            .any(|p| p.contains("bio_0ka"));
+        in_climate && present
     });
     let timeout = start + LOAD_TIMEOUT_S;
     app.world_mut().resource_mut::<LoadClock>().elapsed_s = timeout - 0.25;

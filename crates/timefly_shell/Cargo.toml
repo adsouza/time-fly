@@ -1,0 +1,141 @@
+[package]
+name = "timefly_shell"
+version = "0.1.0"
+edition = "2024"
+
+# Core Bevy runtime shell shared by `timefly` and the plugin crates (`timefly_settlement_scene`,
+# `timefly_ui`, `timefly_plants`, `timefly_underwater`, `timefly_bench`).
+[features]
+default = []
+system-spans = ["dep:bevy_internal", "bevy_internal/trace", "bevy_internal/debug"]
+webgpu = ["bevy/webgpu"]
+webgl = ["bevy/webgl2", "timefly_materials/webgl"]
+
+[dependencies]
+ruzstd = "0.9"
+timefly_flow = { path = "../timefly_flow" }
+half = "2"
+bevy = { version = "0.20", default-features = false, features = [
+    "async_executor",
+    "bevy_asset",
+    "bevy_log",
+    "bevy_state",
+    "reflect_auto_register",
+    "std",
+    "bevy_winit",
+    "default_font",
+    "multi_threaded",
+    "x11",
+    "wayland",
+    "system_clipboard",
+    "bevy_camera",
+    "bevy_color",
+    "bevy_curve",
+    "bevy_gizmos",
+    "bevy_image",
+    "bevy_mesh",
+    "bevy_shader",
+    "bevy_material",
+    "bevy_text",
+    "bevy_window",
+    "jpeg",
+    "png",
+    "bevy_light",
+    "ktx2",
+    "zstd_rust",
+    "tonemapping_luts",
+    "bevy_input_focus",
+    "bevy_ui",
+    "bevy_ui_widgets",
+    "bevy_render",
+    "bevy_core_pipeline",
+    "bevy_pbr",
+    "bevy_gizmos_render",
+    "bevy_ui_render",
+    "bevy_picking",
+    "ui_picking",
+] }
+timefly_core = { path = "../timefly_core" }
+timefly_worldgen = { path = "../timefly_worldgen" }
+timefly_geom = { path = "../timefly_geom" }
+timefly_landmarks = { path = "../timefly_landmarks" }
+timefly_railways = { path = "../timefly_railways" }
+timefly_texgen = { path = "../timefly_texgen" }
+timefly_score = { path = "../timefly_score" }
+timefly_settlement = { path = "../timefly_settlement" }
+timefly_materials = { path = "../timefly_materials" }
+bevy_kira_audio = { version = "0.27", default-features = false, features = ["ogg"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+base64 = "0.23"
+crc32fast = "1.5"
+bytemuck = { version = "1.19", features = ["derive"] }
+tracing = "0.1"
+thiserror = "2"
+wgpu = { version = "30.0.2", default-features = false }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+bevy = { version = "0.20", default-features = false, features = ["basis-universal"] }
+bevy_internal = { version = "0.20", default-features = false, optional = true }
+tracing-appender = "0.2"
+directories = "6"
+async-lock = "3"
+blocking = "1"
+tempfile = "3"
+ureq = { version = "3", default-features = false, features = ["rustls"] }
+fd-lock = "4"
+opener = { version = "0.9", features = ["reveal"] }
+rfd = "0.18"
+
+[target.'cfg(all(unix, not(target_arch = "wasm32")))'.dependencies]
+libc = "0.2"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+bevy_anti_alias = { version = "0.20", default-features = false }
+futures-channel = "0.3"
+console_error_panic_hook = "0.1"
+wasm-bindgen = "0.2"
+js-sys = "0.3"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = [
+    "Window",
+    "Document",
+    "Element",
+    "HtmlElement",
+    "HtmlAnchorElement",
+    "HtmlCanvasElement",
+    "Storage",
+    "Location",
+    "History",
+    "Navigator",
+    "Performance",
+    "Blob",
+    "BlobPropertyBag",
+    "Url",
+    "Node",
+    "EventTarget",
+    "PageTransitionEvent",
+    "Geolocation",
+    "Coordinates",
+    "Position",
+    "PositionError",
+    "PositionOptions",
+    "DeviceOrientationEvent",
+    "Screen",
+    "ScreenOrientation",
+    "MediaQueryList",
+    "RequestInit",
+    "RequestCache",
+    "Response",
+    "Worker",
+    "WorkerOptions",
+    "WorkerType",
+    "MessageEvent",
+    "ErrorEvent",
+] }
+
+[dev-dependencies]
+timefly_core = { path = "../timefly_core", features = ["test-tables"] }
+timefly_worker = { path = "../timefly_worker" }
+proptest = "1.12"
+ttf-parser = "0.25"

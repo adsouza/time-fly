@@ -13,16 +13,8 @@ use timefly_core::vegetation::kinds::SizeClass;
 use timefly_wildlife::herds;
 
 use crate::plants::PlantTiles;
-
-/// An animal on its walk.
-#[derive(Component, Clone, Debug)]
-pub struct Walker {
-    pub kind: Swimmer,
-    pub walk: ShoreWalk,
-    pub seed: u32,
-    /// Its size, over its kind's.
-    pub scale: f32,
-}
+pub use crate::plants::solids;
+pub use timefly_shell::wildlife_bridge::Walker;
 
 /// Whether the trees round `at` have been placed on `grid`, or it grows none.
 pub fn trees_known(tiles: &PlantTiles, grid: &Arc<RegionGrid>, at: DVec2) -> bool {
@@ -31,28 +23,6 @@ pub fn trees_known(tiles: &PlantTiles, grid: &Arc<RegionGrid>, at: DVec2) -> boo
             let half = 0.5 * t.key.rect().size_m;
             t.key.class == SizeClass::Tree && (t.key.centre() - at).abs().max_element() <= half
         })
-}
-
-/// The trunks and boulders within `reach_m` of `at`: centre and radius (m).
-pub fn solids(tiles: &PlantTiles, at: DVec2, reach_m: f64) -> Vec<(DVec2, f64)> {
-    tiles
-        .placed()
-        .filter(|t| {
-            matches!(t.key.class, SizeClass::Tree | SizeClass::Boulder) && {
-                let half = 0.5 * t.key.rect().size_m;
-                (t.key.centre() - at).abs().max_element() < half + reach_m
-            }
-        })
-        .flat_map(|t| match t.key.class {
-            SizeClass::Boulder => t
-                .plants
-                .iter()
-                .filter(|p| (p.local_m.xz() - at).abs().max_element() <= reach_m)
-                .map(|p| (p.local_m.xz(), f64::from(p.height_m)))
-                .collect(),
-            _ => super::trunks(&t.plants, at, reach_m),
-        })
-        .collect()
 }
 
 /// The walk of the turtle that nests at `at`, round the `solids` and off cleared ground: a sea
