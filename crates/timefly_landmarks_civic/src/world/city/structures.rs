@@ -229,7 +229,7 @@ impl Site<'_> {
 impl Site<'_> {
     pub(super) fn ballpark(&mut self, c: Colour, [x, z, w, d]: [f32; 4], a: f32, b: f32) {
         self.bowl(c, [x, z, w, d], a, b);
-        let field = crate::stadium::BallField {
+        let field = timefly_landmarks_kit::stadium::BallField {
             plate: Vec2::new(x, z + d * 0.21),
             out: -Vec2::Y,
             scale: (w.min(d) / 200.).min(1.),

@@ -9,105 +9,21 @@
 //! and its model is told the drawn ground's height at the two ends of its footprint
 //! (`approach_end_m`), so its approaches run down to the streets.
 
+pub use timefly_landmarks_art::{guggenheim_pictures, landscapes, park, semuc, terraces};
+pub use timefly_landmarks_castles::{castles, walls};
+pub use timefly_landmarks_civic::{skydome, stadium};
+pub use timefly_landmarks_engineering::{arches, bridges, channel_terminals, london_eye, oil_rigs};
+#[cfg(test)]
+pub(crate) use timefly_landmarks_kit::interiors;
 pub use timefly_landmarks_kit::{
     EMBED_M, GroundGrid, Mouth, RIVER_FOOTING_M, Seat, aircraft, beckon, doors, geometry,
     paintings, parts, sculpt,
 };
-pub(crate) use timefly_landmarks_kit::{carved, interiors, mine, ornament, presidents};
 
-pub mod abbey;
-mod abu_simbel;
-pub mod ancient_monuments;
-pub mod arches;
-pub mod baroque;
-pub mod bascules;
-pub mod basilica;
-mod basilica_interior;
-pub mod blocks;
-mod blue_mosque;
-pub mod bridges;
-pub mod buddha;
-pub mod cantilevers;
-mod carthage;
-pub mod carvings;
-pub mod castles;
-pub mod causeways;
-mod ceilings;
-pub mod channel_terminals;
-mod city_towers;
-pub mod colosseum;
-mod cultural_sites;
-pub mod dams;
-mod djenne;
-mod dome_of_the_rock;
-pub mod domes;
-pub mod doric;
-mod earthworks;
-pub mod enclosures;
-pub mod engineering;
-mod european_castles;
 mod fit;
-pub mod gaudi;
-mod gaudi_interior;
-pub mod gorges;
-pub mod guggenheim;
-pub mod guggenheim_pictures;
-mod guggenheim_rotunda;
-pub mod hagia_sophia;
-mod historic_sanctuaries;
-pub mod imperial;
-pub mod inca;
-pub mod khmer;
-pub mod kofun;
-mod lalibela;
-pub mod landscapes;
-pub mod lattice;
-pub mod lighthouses;
-mod lincoln;
-pub mod locks;
-pub mod london_eye;
-mod lujiazui;
-pub mod mesoamerica;
-mod milecastle;
-pub mod moai;
 pub mod models;
-mod modern_sites;
-pub mod modern_spans;
-mod monuments;
 pub mod moving;
-pub mod mughal;
-mod mughal_tomb;
-mod notre_dame;
-pub mod nubian;
-pub mod oil_rigs;
-mod old_pits;
-pub mod pagan;
-pub mod park;
-mod prayer_hall;
-pub mod precincts;
-mod pudong_waterfront;
-mod ramesses;
-pub mod redeemer;
-pub mod river_temples;
-pub mod semuc;
-pub mod shells;
-pub mod sinhala;
-pub mod skydome;
-mod st_pauls;
-pub mod stadium;
-pub mod statues;
-mod stone_monuments;
-pub mod stones;
-mod sultanahmet;
-mod supreme_harmony;
 pub mod surveyed_ground;
-pub mod surveyed_mound;
-pub mod temples;
-pub mod terraces;
-pub mod tibetan;
-pub mod towers;
-pub mod walls;
-mod watercourse;
 mod world;
 
 // Shared by the motorway mesh and the railway beneath it.
@@ -135,8 +51,8 @@ mod camera_tests;
 
 /// The Bevy names the generators use, as `bevy::prelude` gave them in the shell.
 mod prelude {
-    pub use bevy_color::prelude::*;
     pub use bevy_math::prelude::*;
+    #[cfg(test)]
     pub use bevy_mesh::Mesh;
 }
 
@@ -432,6 +348,55 @@ mod tests {
     }
 
     #[test]
+    fn terraced_water_seats_on_its_bank_elevation() {
+        use timefly_core::geo::{geo_to_render, latlon_to_geo};
+        use timefly_core::landmarks::{for_region_in, table::shipped};
+        use timefly_core::region::grid::{Field, RegionGrid, RegionSpec};
+        use timefly_core::terrain::LodSettings;
+        use timefly_core::works::{Work, Works, analytic_pads, grade, texel_wet};
+        let table = shipped();
+        let e = table
+            .entries
+            .iter()
+            .find(|e| e.stages[0].model() == "terraced_water")
+            .expect("a terraced water site");
+        let [lat, lon] = e.anchor;
+        let spec = RegionSpec::new(
+            geo_to_render(latlon_to_geo(lat, lon)),
+            YearsBp::of_year(1850),
+            7,
+        );
+        let p = for_region_in(table, &spec)
+            .into_iter()
+            .find(|p| p.entry.id == e.id)
+            .unwrap();
+        let field = || Field::dry(65, 16384., vec![500.; 65 * 65], vec![[0; 4]; 65 * 65]);
+        let mut grid = RegionGrid {
+            spec,
+            inner: field(),
+            apron: field(),
+            boulders: vec![],
+        };
+        let works = Works::of([Work::Landmark(p.clone())]);
+        assert!(analytic_pads(&grid.inner, &works, &|_, _| true).is_empty());
+        grade(&mut grid, &texel_wet);
+        let bank = grid
+            .ground_features()
+            .iter()
+            .find(|g| {
+                g.centre == p.centre.as_vec2().to_array()
+                    && matches!(
+                        g.shape,
+                        timefly_core::region::ground_feature::GroundShape::Bank { .. }
+                    )
+            })
+            .expect("bank ground feature");
+        let (base, ends) = seat(&grid, &LodSettings::region(), &p);
+        assert_eq!(ends, None);
+        assert_eq!(base, f64::from(bank.elevation_m) - EMBED_M);
+    }
+
+    #[test]
     fn the_stage_swaps_with_the_era() {
         let casing = |year: i32| {
             giza(year)
@@ -449,13 +414,10 @@ mod tests {
 }
 
 #[cfg(test)]
-mod task28_tests;
-
+mod cross_crate_tests;
 #[cfg(test)]
-mod castles_tests;
-
-#[cfg(test)]
-mod ancient_monuments_tests;
-
+mod engineering_tests;
 #[cfg(test)]
 mod river_temples_tests;
+#[cfg(test)]
+mod task28_tests;

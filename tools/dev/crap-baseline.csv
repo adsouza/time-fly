@@ -9,8 +9,8 @@ crates/timefly_core/src/landmarks/params/mod.rs::Params::model,90,90.0
 crates/timefly_core/src/vegetation/mix.rs::shrubs,65,65.0
 crates/timefly_core/src/vegetation/mix.rs::trees,67,67.12
 crates/timefly_landmarks/src/models.rs::build,93,93.0
-crates/timefly_landmarks/src/stadium/plans.rs::ancient,91,91.0
-crates/timefly_landmarks/src/stadium/plans.rs::modern,467,467.0
+crates/timefly_landmarks_civic/src/stadium/plans.rs::ancient,91,91.0
+crates/timefly_landmarks_civic/src/stadium/plans.rs::modern,467,467.0
 crates/timefly_landmarks_civic/src/world/city/london.rs::build,44,44.0
 crates/timefly_landmarks_civic/src/world/city/los_angeles.rs::build,41,41.0
 crates/timefly_landmarks_civic/src/world/city/mod.rs::build,43,43.02

@@ -19,7 +19,22 @@ pub mod parts;
 pub mod presidents;
 pub mod sculpt;
 pub mod stadium;
+pub mod surveyed_parts;
+#[cfg(feature = "test-support")]
+#[path = "test_json_tests.rs"]
+pub mod test_json;
 pub mod world;
+
+/// `params` as its variant `$v`, for tests: panics, naming the model, where it is another.
+#[macro_export]
+macro_rules! typed {
+    ($params:expr, $v:ident) => {
+        match &$params {
+            timefly_core::landmarks::params::Params::$v(p) => p,
+            other => panic!("expected {}, got {}", stringify!($v), other.model()),
+        }
+    };
+}
 
 pub use timefly_core::deep_time::CalendarYear;
 pub use timefly_geom as geometry;
