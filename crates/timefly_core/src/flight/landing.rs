@@ -7,11 +7,10 @@
 //!   `crate::flight::speed`), so as the height (and with it the speed) changes the direction of
 //!   motion does not: a descent from here follows a ray, whatever the ground below does. The
 //!   ring marks where that ray meets the drawn surface ([`landing_spot`]).
-//! - **Which descent.** While the climb throttle descends, the ray is the fly's own motion, so
-//!   the ring marks where the fly is going to touch down. While it is level (say, cruising), it
-//!   marks where a descent at [`ASSUMED_DESCENT`] would land, keeping the current cruise
-//!   ([`descent_direction`]). With no cruise that is straight down. While it climbs there is no
-//!   ring (owner's ruling, 2026-12-08).
+//! - **Which descent.** While descending, the ray is the fly's own motion, so the ring marks
+//!   where the fly is going to touch down. While hovering stationary it points straight down
+//!   under the fly. While cruising horizontally at constant altitude or climbing there is no ring
+//!   ([`descent_direction`]).
 //! - **Looks** ([`mark_alpha`], [`mark_radius_m`]): a constant size on screen (an
 //!   [`MARK_ANGULAR_RADIUS_DEG`] ring seen from the eye), faint ([`MARK_MAX_ALPHA`]) at every
 //!   height above the treetops, fading out below them (gone at [`MARK_GONE_AGL_M`]), where the
@@ -22,12 +21,6 @@
 
 use bevy_math::{DVec2, DVec3};
 
-use super::speed::vertical_speed_multiple;
-
-/// The descent (a multiple of the fly speed, as the climb throttle counts it) the mark assumes
-/// while the fly is not descending *(call)*: 1×, the climb's own top speed and four presses of
-/// the descent key.
-pub const ASSUMED_DESCENT: f64 = 1.0;
 /// The ring's radius as an angle seen from the eye (degrees) *(call)*: the same size on screen
 /// at any height.
 pub const MARK_ANGULAR_RADIUS_DEG: f64 = 1.5;
@@ -50,27 +43,24 @@ const MAX_MARCH_SAMPLES: usize = 768;
 /// Halvings of the last step once the ray is under the surface.
 const REFINE_STEPS: usize = 20;
 
-/// The direction a descent from here takes, in region-local axes (`+y` up), as speed
-/// multiples: `velocity` is the fly's wished velocity this frame (any m/s scale: the step's
-/// `fly_wish`), `speed` the 1× speed it was reckoned at, and `agl_m` the height above ground
-/// (metres). A descending velocity is kept as it is; a level one keeps its horizontal part and
-/// descends at [`ASSUMED_DESCENT`] scaled by [`vertical_speed_multiple`] at `agl_m`. `None`
-/// while it climbs (no ring then), and when it would not descend (a speed that is zero or not
-/// finite).
-pub fn descent_direction(velocity: DVec3, speed: f64, agl_m: f64) -> Option<DVec3> {
-    if !velocity.is_finite() || !speed.is_finite() || speed <= 0.0 || velocity.y > 0.0 {
+/// The direction a descent from here takes, in region-local axes (`+y` up): `velocity` is the
+/// fly's wished velocity this frame (the step's `fly_wish`). A descending velocity
+/// (`velocity.y < 0`) is normalised as-is; a stationary hover (`velocity == DVec3::ZERO`) looks
+/// straight down (`DVec3::NEG_Y`). Cruising horizontally at constant altitude (`velocity.y == 0`
+/// with non-zero horizontal motion), climbing (`velocity.y > 0`), or non-finite velocities return
+/// `None` (no ring).
+pub fn descent_direction(velocity: DVec3) -> Option<DVec3> {
+    if !velocity.is_finite() || velocity.y > 0.0 {
         return None;
     }
-    let y = if velocity.y < 0.0 {
-        velocity.y
-    } else {
-        -ASSUMED_DESCENT * vertical_speed_multiple(agl_m) * speed
-    };
-    if velocity.x == 0.0 && velocity.z == 0.0 {
-        return (y < 0.0).then_some(DVec3::NEG_Y);
+    if velocity.y < 0.0 {
+        if velocity.x == 0.0 && velocity.z == 0.0 {
+            return Some(DVec3::NEG_Y);
+        }
+        let dir = velocity.try_normalize()?;
+        return (dir.y < 0.0).then_some(dir);
     }
-    let dir = DVec3::new(velocity.x, y, velocity.z).try_normalize()?;
-    (dir.y < 0.0).then_some(dir)
+    (velocity.x == 0.0 && velocity.z == 0.0).then_some(DVec3::NEG_Y)
 }
 
 /// Where the ray from `from` along `dir` (descending) first meets `surface_m(x, z)` (the drawn
@@ -178,34 +168,33 @@ mod tests {
     }
 
     #[test]
-    fn a_descent_keeps_its_own_slope_a_level_flight_assumes_one_and_a_climb_has_none() {
+    fn a_descent_keeps_its_own_slope_while_level_cruise_and_climb_have_none() {
         // Cruising north (−z) at 2× and descending at 0.5×: the descent's own direction.
         let speed = 100.0;
         let v = DVec3::new(0.0, -0.5 * speed, -2.0 * speed);
-        let d = descent_direction(v, speed, 100.0).unwrap();
+        let d = descent_direction(v).unwrap();
         assert!((d - DVec3::new(0.0, -0.5, -2.0).normalize()).length() < 1e-12);
-        // Level flight at various heights: assumed descent follows vertical_speed_multiple(agl).
-        for (agl, cruise) in [(0.0, 1.0), (100.0, 1.0), (10_000.0, 2.0), (200_000.0, 1.0)] {
-            let v = DVec3::new(0.0, 0.0, -cruise * speed);
-            let d = descent_direction(v, speed, agl).unwrap();
-            let r = vertical_speed_multiple(agl);
-            let want = DVec3::new(0.0, -ASSUMED_DESCENT * r, -cruise).normalize();
-            assert!(
-                (d - want).length() < 1e-12,
-                "{agl} m, {cruise}x: {d} vs {want}"
-            );
+        // Pure vertical descent: straight down.
+        assert_eq!(
+            descent_direction(DVec3::new(0.0, -speed, 0.0)),
+            Some(DVec3::NEG_Y)
+        );
+        // Cruising horizontally at constant altitude (forward, back, or strafe): no ring.
+        for level in [
+            DVec3::new(0.0, 0.0, -speed),
+            DVec3::new(0.0, 0.0, speed),
+            DVec3::new(speed, 0.0, 0.0),
+            DVec3::new(speed, 0.0, -2.0 * speed),
+        ] {
+            assert_eq!(descent_direction(level), None, "{level}");
         }
         // Climbing: no ring.
         let up = DVec3::new(0.0, 0.25 * speed, -2.0 * speed);
-        assert_eq!(descent_direction(up, speed, 100.0), None);
-        // Hovering: straight down.
-        assert_eq!(
-            descent_direction(DVec3::ZERO, speed, 100.0),
-            Some(DVec3::NEG_Y)
-        );
-        // No speed, or a bad one: nothing.
-        assert_eq!(descent_direction(DVec3::ZERO, 0.0, 100.0), None);
-        assert_eq!(descent_direction(DVec3::NAN, speed, 100.0), None);
+        assert_eq!(descent_direction(up), None);
+        // Hovering stationary: straight down.
+        assert_eq!(descent_direction(DVec3::ZERO), Some(DVec3::NEG_Y));
+        // Non-finite velocity: nothing.
+        assert_eq!(descent_direction(DVec3::NAN), None);
     }
 
     #[test]
