@@ -209,7 +209,8 @@ jobs:
           crash=$(find "$logs" -name crash.txt | head -1)
           test -n "$crash"
           grep -E '^Location: .*diagnostics/probe\.rs:[0-9]+' "$crash"
-          grep -F 'timefly::diagnostics::probe::probe_system' "$crash"
+          # The backtrace names the function. No crate name here, as modules move between crates.
+          grep -F 'diagnostics::probe::probe_system' "$crash"
           if [[ "$CARGO_PROFILE_RELEASE_DEBUG" != false ]]; then
             grep -E '^ +at .*diagnostics/probe\.rs:[0-9]+' "$crash"
           fi
