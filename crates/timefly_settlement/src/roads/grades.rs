@@ -262,6 +262,81 @@ impl Network {
         })
     }
 
+    fn furnish_streets(
+        &self,
+        lo: DVec2,
+        hi: DVec2,
+        present: bool,
+        survey: &Survey,
+    ) -> Vec<street_detail::Street> {
+        let near = |p: DVec2| {
+            p.x >= lo.x - 60. && p.y >= lo.y - 60. && p.x < hi.x + 60. && p.y < hi.y + 60.
+        };
+        let is_raised = |p: DVec2| self.nodes.get(&node(p)).is_some_and(|n| n.lift > 0.3);
+        self.edges
+            .iter()
+            .filter(|e| {
+                e.kerbs.is_some() && (near(e.a) || near(e.b)) && !is_raised(e.a) && !is_raised(e.b)
+            })
+            .map(|e| {
+                let mut kerbs = e.kerbs.unwrap();
+                if !present && let Some(axis) = (e.b - e.a).try_normalize() {
+                    let mid = (e.a + e.b) * 0.5;
+                    let right = axis.perp();
+                    for (m, out) in kerbs.sidewalk_m.iter_mut().zip([-right, right]) {
+                        if survey.streets.divided(mid, axis, e.width * 0.5, out) {
+                            *m = 0.;
+                        }
+                    }
+                }
+                street_detail::Street {
+                    a: e.a,
+                    b: e.b,
+                    half: e.width * 0.5,
+                    kerbs,
+                    one_way: e.one_way.is_some(),
+                }
+            })
+            .collect()
+    }
+
+    fn furnish_junctions(&self, lo: DVec2, hi: DVec2) -> Vec<street_detail::Junction> {
+        let near = |p: DVec2| {
+            p.x >= lo.x - 60. && p.y >= lo.y - 60. && p.x < hi.x + 60. && p.y < hi.y + 60.
+        };
+        let is_raised = |p: DVec2| self.nodes.get(&node(p)).is_some_and(|n| n.lift > 0.3);
+        self.streets
+            .keys()
+            .map(|k| k.as_dvec2() / 1000.)
+            .filter(|&p| near(p) && !is_raised(p))
+            .map(|at| street_detail::Junction {
+                at,
+                arms: self.arms(at, None),
+            })
+            .collect()
+    }
+
+    fn furnish_street_style(
+        &self,
+        source: &SettlementSource,
+        mid: DVec2,
+        present: bool,
+    ) -> timefly_core::settlement::city::street_detail::Style {
+        let basis = source.grid.spec.frame().basis();
+        let city = timefly_core::settlement::city::footprint::covering(
+            &source.city_footprints,
+            basis.local_to_dir(mid.x, mid.y),
+            0.,
+        );
+        let base_style = self.street_style();
+        match (present, city) {
+            (true, Some(c)) if self.detail.styles.is_empty() => c.street_style,
+            (true, Some(c)) => base_style.with_lanes_of(c.street_style),
+            (false, Some(c)) => c.street_style,
+            (_, None) => base_style,
+        }
+    }
+
     /// Lays the tile's street furniture on its streets and junctions: the mapped furniture at
     /// the Present stop, an older stop's era signals ([`era_signals`]) before it.
     fn furnish(&self, source: &SettlementSource, key: SettlementTileKey, survey: &mut Survey) {
@@ -287,49 +362,11 @@ impl Network {
         if !present && !detail::sidewalks_in(year) {
             return;
         }
-        let near = |p: DVec2| {
-            p.x >= lo.x - 60. && p.y >= lo.y - 60. && p.x < hi.x + 60. && p.y < hi.y + 60.
-        };
-        let is_raised = |p: DVec2| self.nodes.get(&node(p)).is_some_and(|n| n.lift > 0.3);
-        let streets: Vec<_> = self
-            .edges
-            .iter()
-            .filter(|e| {
-                e.kerbs.is_some() && (near(e.a) || near(e.b)) && !is_raised(e.a) && !is_raised(e.b)
-            })
-            .map(|e| {
-                let mut kerbs = e.kerbs.unwrap();
-                if !present && let Some(axis) = (e.b - e.a).try_normalize() {
-                    let mid = (e.a + e.b) * 0.5;
-                    let right = axis.perp();
-                    for (m, out) in kerbs.sidewalk_m.iter_mut().zip([-right, right]) {
-                        if survey.streets.divided(mid, axis, e.width * 0.5, out) {
-                            *m = 0.;
-                        }
-                    }
-                }
-                street_detail::Street {
-                    a: e.a,
-                    b: e.b,
-                    half: e.width * 0.5,
-                    kerbs,
-                    one_way: e.one_way.is_some(),
-                }
-            })
-            .collect();
+        let streets = self.furnish_streets(lo, hi, present, survey);
         if streets.is_empty() {
             return;
         }
-        let junctions: Vec<_> = self
-            .streets
-            .keys()
-            .map(|k| k.as_dvec2() / 1000.)
-            .filter(|&p| near(p) && !is_raised(p))
-            .map(|at| street_detail::Junction {
-                at,
-                arms: self.arms(at, None),
-            })
-            .collect();
+        let junctions = self.furnish_junctions(lo, hi);
         let furniture = if present {
             mapped
         } else {
@@ -355,20 +392,7 @@ impl Network {
         } else {
             Vec::new()
         };
-        let mid = (lo + hi) * 0.5;
-        let basis = source.grid.spec.frame().basis();
-        let city = timefly_core::settlement::city::footprint::covering(
-            &source.city_footprints,
-            basis.local_to_dir(mid.x, mid.y),
-            0.,
-        );
-        let base_style = self.street_style();
-        let style = match (present, city) {
-            (true, Some(c)) if self.detail.styles.is_empty() => c.street_style,
-            (true, Some(c)) => base_style.with_lanes_of(c.street_style),
-            (false, Some(c)) => c.street_style,
-            (_, None) => base_style,
-        };
+        let style = self.furnish_street_style(source, (lo + hi) * 0.5, present);
         street_detail::furnish_generic(
             &mut pieces,
             &SourceGround(source),

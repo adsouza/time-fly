@@ -2545,4 +2545,49 @@ mod tests {
             (true, true)
         );
     }
+
+    #[test]
+    fn mark_gorge_cells_flags_overlapping_cells_and_ignores_outside() {
+        use timefly_core::region::grid::Field;
+        use timefly_core::region::ground_feature::{GroundFeature, GroundShape, Segment};
+        let coarse = 4;
+        let size_m = 400.0;
+        let half = 200.0;
+        let mut cells = vec![WaterCell::default(); coarse * coarse];
+        for (min_m, max_m) in [
+            ([-300.0, 0.0], [-210.0, 10.0]),
+            ([210.0, 0.0], [300.0, 10.0]),
+            ([0.0, -300.0], [10.0, -210.0]),
+            ([0.0, 210.0], [10.0, 300.0]),
+        ] {
+            mark_gorge_cells(&mut cells, coarse, half, size_m, min_m, max_m);
+        }
+        assert!(cells.iter().all(|c| !c.force_both));
+
+        mark_gorge_cells(
+            &mut cells,
+            coarse,
+            half,
+            size_m,
+            [-50.0, -50.0],
+            [50.0, 50.0],
+        );
+        assert!(cells[5].force_both && cells[6].force_both);
+        assert!(cells[9].force_both && cells[10].force_both);
+        assert!(!cells[0].force_both && !cells[15].force_both);
+
+        let field = Field::dry(8, 1_000.0, vec![10.0; 64], vec![[0; 4]; 64]);
+        let feature = GroundFeature {
+            centre: [0.0, 0.0],
+            half_span_m: 10.0,
+            elevation_m: 10.0,
+            shape: GroundShape::GorgeWater(Segment {
+                yaw_rad: 0.0,
+                half_width_m: 5.0,
+                grade: 0.0,
+            }),
+        };
+        let mask = FieldWaterMask::from_field(&field, &[feature]);
+        assert!(mask.query([-20.0, -20.0], [20.0, 20.0]).force_both);
+    }
 }

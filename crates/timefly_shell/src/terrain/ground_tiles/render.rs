@@ -226,28 +226,44 @@ fn table_gpu_id(
     Some(images.get(handle)?.texture_view.id())
 }
 
+fn collect_ids<T, U, const N: usize>(
+    items: [&T; N],
+    lookup: impl Fn(&T) -> Option<U>,
+) -> Option<[U; N]> {
+    let mut out = Vec::with_capacity(N);
+    for item in items {
+        out.push(lookup(item)?);
+    }
+    out.try_into().ok()
+}
+
 fn paint_cache_key(
     paint: &GroundPaint,
     buffers: &RenderAssets<GpuShaderBuffer>,
     images: &RenderAssets<GpuImage>,
 ) -> Option<PaintCacheKey> {
-    let tables = [
-        table_gpu_id(&paint.patches, buffers, images)?,
-        table_gpu_id(&paint.coarse_paint_noise, buffers, images)?,
-        table_gpu_id(&paint.volcanic_features, buffers, images)?,
-    ];
-    let img = |h: &Handle<Image>| Some(images.get(h)?.texture_view.id());
-    let imgs = [
-        img(&paint.inner_height)?,
-        img(&paint.apron_height)?,
-        img(&paint.inner_surface)?,
-        img(&paint.apron_surface)?,
-        img(&paint.palette)?,
-        img(&paint.inner_ecology)?,
-        img(&paint.apron_ecology)?,
-        img(&paint.landuse)?,
-        img(&paint.inner_water)?,
-    ];
+    let tables = collect_ids(
+        [
+            &paint.patches,
+            &paint.coarse_paint_noise,
+            &paint.volcanic_features,
+        ],
+        |t| table_gpu_id(t, buffers, images),
+    )?;
+    let imgs = collect_ids(
+        [
+            &paint.inner_height,
+            &paint.apron_height,
+            &paint.inner_surface,
+            &paint.apron_surface,
+            &paint.palette,
+            &paint.inner_ecology,
+            &paint.apron_ecology,
+            &paint.landuse,
+            &paint.inner_water,
+        ],
+        |h| Some(images.get(h)?.texture_view.id()),
+    )?;
     Some(PaintCacheKey {
         look: paint.look,
         tables,
@@ -471,6 +487,62 @@ fn dirty_slot_range(old: &[[u32; 2]], new: &[[u32; 2]]) -> Option<(usize, usize)
     Some((first, last))
 }
 
+fn plan_tile_jobs(
+    tiles: &mut Tiles,
+    painted: &mut Painted,
+    prev_header: Option<[u32; 4]>,
+) -> (Vec<Job>, [u32; 4], [f32; 4]) {
+    let heights = tiles.paint.inner_height.id();
+    let shown = painted.is(heights);
+    let [pixel, height] = tiles.lens;
+    let Detail { bias, stretch } = tiles.wanted.detail();
+    let reach = height * stretch;
+    let mut jobs = tiles.pages.plan(
+        &tiles.wanted,
+        &tiles.creeping,
+        tile_pace(
+            height,
+            reach,
+            tiles.flies,
+            shown,
+            cfg!(all(feature = "webgl", target_arch = "wasm32")),
+            tiles.mobile,
+        ),
+    );
+    // Group jobs by array layer so `draw` issues one 3-MRT render pass per layer.
+    let per_layer = PAGES_A_SIDE.pow(2);
+    jobs.sort_unstable_by_key(|job| (u32::from(job.page) / per_layer, job.page));
+    if tiles.pages.shows(&tiles.wanted) {
+        painted.set(heights);
+    }
+    trace!(
+        wanted = tiles.wanted.tiles.len(),
+        seen = tiles.wanted.seen,
+        jobs = jobs.len(),
+        bias,
+        stretch,
+        "ground tiles"
+    );
+    let frame_word = if tiles.pages.any_fading() {
+        tiles.pages.frame()
+    } else {
+        prev_header.map_or(tiles.pages.frame(), |h| h[2])
+    };
+    let header = [
+        (bias as f32).to_bits(),
+        (stretch as f32).to_bits(),
+        frame_word,
+        0,
+    ];
+    let lens = [
+        super::select::BIAS as f32,
+        pixel as f32,
+        height as f32,
+        reach as f32,
+    ];
+    (jobs, header, lens)
+}
+
 /// Plans this frame's tiles once they can be drawn: a planned tile counts as saved.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn plan(
@@ -523,50 +595,8 @@ fn plan(
     if !ensure_layer_views(&mut drawing.layer_views, &tiles.images, &images) {
         return;
     }
-    let heights = tiles.paint.inner_height.id();
-    let shown = drawing.painted.is(heights);
-    let [pixel, height] = tiles.lens;
-    let Detail { bias, stretch } = tiles.wanted.detail();
-    let reach = height * stretch;
-    drawing.jobs = tiles.pages.plan(
-        &tiles.wanted,
-        &tiles.creeping,
-        tile_pace(
-            height,
-            reach,
-            tiles.flies,
-            shown,
-            cfg!(all(feature = "webgl", target_arch = "wasm32")),
-            tiles.mobile,
-        ),
-    );
-    // Group jobs by array layer so `draw` issues one 3-MRT render pass per layer.
-    let per_layer = PAGES_A_SIDE.pow(2);
-    drawing
-        .jobs
-        .sort_unstable_by_key(|job| (u32::from(job.page) / per_layer, job.page));
-    if tiles.pages.shows(&tiles.wanted) {
-        drawing.painted.set(heights);
-    }
-    trace!(
-        wanted = tiles.wanted.tiles.len(),
-        seen = tiles.wanted.seen,
-        jobs = drawing.jobs.len(),
-        bias,
-        stretch,
-        "ground tiles"
-    );
-    let frame_word = if tiles.pages.any_fading() {
-        tiles.pages.frame()
-    } else {
-        drawing.header.map_or(tiles.pages.frame(), |h| h[2])
-    };
-    let header = [
-        (bias as f32).to_bits(),
-        (stretch as f32).to_bits(),
-        frame_word,
-        0,
-    ];
+    let (jobs, header, lens) = plan_tile_jobs(tiles, &mut drawing.painted, drawing.header);
+    drawing.jobs = jobs;
     let slots = tiles.pages.table();
     upload_saved_table(
         &queue,
@@ -579,12 +609,6 @@ fn plan(
     if drawing.jobs.is_empty() {
         return;
     }
-    let lens = [
-        super::select::BIAS as f32,
-        pixel as f32,
-        height as f32,
-        reach as f32,
-    ];
     let Some(jobs_bg) =
         drawing.update_jobs_bind_group(&device, &queue, &cache, &pipeline, &globals, lens)
     else {
@@ -743,6 +767,35 @@ mod tests {
         assert_eq!(dirty_slot_range(&a, &b), Some((3, 3)));
         b[6] = [3, 4];
         assert_eq!(dirty_slot_range(&a, &b), Some((3, 6)));
+    }
+
+    #[test]
+    fn collect_ids_and_plan_tile_jobs_sort_and_record_painted() {
+        assert_eq!(collect_ids([&1, &2, &3], |x| Some(x * 2)), Some([2, 4, 6]));
+        assert_eq!(collect_ids([&1, &2, &3], |x| (*x != 2).then_some(*x)), None);
+
+        let mut app = app_over_ground();
+        app.update();
+        let mut render = World::new();
+        let painted = Painted::default();
+        render.insert_resource(Drawing::new(painted));
+        extract_from(&mut app, &mut render);
+        let mut drawing = render.resource_mut::<Drawing>();
+        let Drawing { tiles, painted, .. } = &mut *drawing;
+        let tiles = tiles.as_mut().expect("the scene's ground");
+        let empty_bufs = RenderAssets::<GpuShaderBuffer>::default();
+        let empty_imgs = RenderAssets::<GpuImage>::default();
+        assert!(paint_cache_key(&tiles.paint, &empty_bufs, &empty_imgs).is_none());
+        let (jobs, header, lens) = plan_tile_jobs(tiles, painted, None);
+        assert!(!jobs.is_empty());
+        let per_layer = PAGES_A_SIDE.pow(2);
+        assert!(
+            jobs.windows(2)
+                .all(|w| (u32::from(w[0].page) / per_layer, w[0].page)
+                    <= (u32::from(w[1].page) / per_layer, w[1].page))
+        );
+        assert_eq!(lens[0], super::super::select::BIAS as f32);
+        assert_eq!(header[3], 0);
     }
 
     #[test]

@@ -81,6 +81,12 @@ pub fn parse(text: &str) -> Result<Vec<OilField>, OilFieldsError> {
 }
 
 fn check(f: &OilField, fresh: bool) -> Result<(), &'static str> {
+    check_identity(f, fresh)?;
+    check_geometry(f)?;
+    check_dates_and_rates(f)
+}
+
+fn check_identity(f: &OilField, fresh: bool) -> Result<(), &'static str> {
     let plain = |b: u8| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-';
     if f.id.is_empty() || !f.id.bytes().all(plain) {
         return Err("id must be lowercase letters, digits and hyphens");
@@ -88,6 +94,10 @@ fn check(f: &OilField, fresh: bool) -> Result<(), &'static str> {
     if !fresh {
         return Err("duplicate id");
     }
+    Ok(())
+}
+
+fn check_geometry(f: &OilField) -> Result<(), &'static str> {
     let [lat, lon] = f.center;
     if !(lat.is_finite() && lon.is_finite() && lat.abs() <= 85.0 && lon.abs() <= 180.0) {
         return Err("center out of range");
@@ -96,6 +106,10 @@ fn check(f: &OilField, fresh: bool) -> Result<(), &'static str> {
     if !(a.is_finite() && b.is_finite() && a >= b && b > 0.0 && a <= 250.0) {
         return Err("semi_axes_km must satisfy 0 < minor <= major <= 250");
     }
+    Ok(())
+}
+
+fn check_dates_and_rates(f: &OilField) -> Result<(), &'static str> {
     if !(1850..=CalendarYear::PRESENT.get()).contains(&f.built) {
         return Err("built year out of range");
     }
@@ -234,5 +248,91 @@ mod tests {
         };
         assert!(f.contains(DVec2::new(900.0, 0.0)));
         assert!(!f.contains(DVec2::new(0.0, 300.0)));
+    }
+
+    #[test]
+    fn parse_rejects_invalid_oilfield_rows() {
+        let base = |id: &str,
+                    center: [f64; 2],
+                    axes: [f64; 2],
+                    built: i32,
+                    gone: Option<i32>,
+                    density: f32,
+                    flare: f32| {
+            OilField {
+                id: id.into(),
+                name: "Test".into(),
+                center,
+                semi_axes_km: axes,
+                yaw_deg: 0.0,
+                built,
+                gone,
+                wooden_until: 1935,
+                density,
+                flare_share: flare,
+            }
+        };
+        let valid = base(
+            "test-1",
+            [30.0, -100.0],
+            [10.0, 5.0],
+            1950,
+            Some(2000),
+            1.0,
+            0.2,
+        );
+        assert!(check(&valid, true).is_ok());
+        assert_eq!(
+            check(
+                &base("Bad_Id", [0.0, 0.0], [1.0, 1.0], 1950, None, 1.0, 0.0),
+                true
+            ),
+            Err("id must be lowercase letters, digits and hyphens")
+        );
+        assert_eq!(check(&valid, false), Err("duplicate id"));
+        assert_eq!(
+            check(
+                &base("ok", [90.0, 0.0], [1.0, 1.0], 1950, None, 1.0, 0.0),
+                true
+            ),
+            Err("center out of range")
+        );
+        assert_eq!(
+            check(
+                &base("ok", [0.0, 0.0], [2.0, 3.0], 1950, None, 1.0, 0.0),
+                true
+            ),
+            Err("semi_axes_km must satisfy 0 < minor <= major <= 250")
+        );
+        assert_eq!(
+            check(
+                &base("ok", [0.0, 0.0], [1.0, 1.0], 1800, None, 1.0, 0.0),
+                true
+            ),
+            Err("built year out of range")
+        );
+        assert_eq!(
+            check(
+                &base("ok", [0.0, 0.0], [1.0, 1.0], 1950, Some(1950), 1.0, 0.0),
+                true
+            ),
+            Err("gone year must follow built")
+        );
+        assert_eq!(
+            check(
+                &base("ok", [0.0, 0.0], [1.0, 1.0], 1950, None, 0.0, 0.0),
+                true
+            ),
+            Err("density out of range")
+        );
+        assert_eq!(
+            check(
+                &base("ok", [0.0, 0.0], [1.0, 1.0], 1950, None, 1.0, 1.5),
+                true
+            ),
+            Err("flare_share must be in 0..=1")
+        );
+        let no_meta = r#"{"version":1,"licence":" ","sources":[],"fields":[]}"#;
+        assert!(matches!(parse(no_meta), Err(OilFieldsError::Malformed(_))));
     }
 }

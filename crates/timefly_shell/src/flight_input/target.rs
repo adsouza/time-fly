@@ -97,6 +97,83 @@ impl TargetWorld<'_, '_> {
         }
     }
 
+    fn pick_globe_orbit_pivot(
+        &self,
+        centre: Option<Vec2>,
+        window: Option<Vec2>,
+    ) -> Option<OrbitPivot> {
+        if let Some(centre) = centre
+            && let Ok(cam) = self.globe_camera.single()
+            && let Some(ray) = viewport_ray(cam, centre, window)
+            && let Some(dir) = globe_target(ray)
+        {
+            return Some(OrbitPivot::Globe(dir));
+        }
+        self.globe.as_ref().map(|g| OrbitPivot::Globe(g.0.dir))
+    }
+
+    fn region_look_dir(&self, fly: &FlyState, centre: Option<Vec2>, window: Option<Vec2>) -> DVec3 {
+        if let Some(centre) = centre
+            && let Ok(cam) = self.region_camera.single()
+            && let Some(ray) = viewport_ray(cam, centre, window)
+        {
+            return ray.direction.as_dvec3().normalize();
+        }
+        let look_rad = chase_look_pitch_deg(fly.pitch).to_radians() as f32;
+        (Quat::from_rotation_y(fly.yaw) * Quat::from_rotation_x(-look_rad) * Vec3::NEG_Z)
+            .as_dvec3()
+            .normalize()
+    }
+
+    fn pick_region_orbit_pivot(
+        &self,
+        in_water: bool,
+        view: FlightView,
+        centre: Option<Vec2>,
+        window: Option<Vec2>,
+    ) -> Option<OrbitPivot> {
+        let fly = self.fly.as_ref()?;
+        let p = fly.pos_m;
+        if in_water {
+            return Some(OrbitPivot::Region(
+                p + self.region_look_dir(fly, centre, window) * 3.0,
+            ));
+        }
+        let agl = self.drop_m(view).map_or(100.0, |d| f64::from(d).max(0.0));
+        let max_r = (agl * 12.0).clamp(50.0, 40_000.0);
+        if let Some(hit) = centre.and_then(|c| self.region_surface_hit(c, window))
+            && let Some(pivot) = clamp_orbit_hit(p, hit, 1.5, max_r)
+        {
+            return Some(OrbitPivot::Region(pivot));
+        }
+        let fallback_r = (2.0 * chase_distance_m(agl)).max(10.0);
+        Some(OrbitPivot::Region(
+            p + self.region_look_dir(fly, centre, window) * fallback_r,
+        ))
+    }
+
+    fn region_surface_hit(&self, centre: Vec2, window: Option<Vec2>) -> Option<DVec3> {
+        let cam = self.region_camera.single().ok()?;
+        let ray = viewport_ray(cam, centre, window)?;
+        let region = self.region.as_ref()?;
+        let origin = self.origin.as_deref().copied().unwrap_or_default();
+        let local_ray = Ray3d {
+            origin: origin.to_local(ray.origin).as_vec3(),
+            direction: ray.direction,
+        };
+        let settings = LodSettings::region();
+        let hit_xz = region_target(local_ray, |x, z| {
+            flight_surface_m(&region.grid, &settings, x.into(), z.into()) as f32
+        })?;
+        let y = flight_surface_m(
+            &region.grid,
+            &settings,
+            f64::from(hit_xz.x),
+            f64::from(hit_xz.y),
+        );
+        Some(DVec3::new(f64::from(hit_xz.x), y, f64::from(hit_xz.y)))
+    }
+
     /// Picks the focus pivot for an orbit drag (`Alt`/`Option` + Left-drag) from the centre of the
     /// viewport, falling back to a comfortable distance ahead along the view direction when the
     /// centre ray misses the surface (sky, underwater, or headless tests).
@@ -104,73 +181,8 @@ impl TargetWorld<'_, '_> {
         let window = self.window.single().ok().map(Window::size);
         let centre = window.map(|s| s * 0.5);
         match view {
-            FlightView::Globe => {
-                if let Some(centre) = centre
-                    && let Ok(cam) = self.globe_camera.single()
-                    && let Some(ray) = viewport_ray(cam, centre, window)
-                    && let Some(dir) = globe_target(ray)
-                {
-                    return Some(OrbitPivot::Globe(dir));
-                }
-                self.globe.as_ref().map(|g| OrbitPivot::Globe(g.0.dir))
-            }
-            FlightView::Region => {
-                let fly = self.fly.as_ref()?;
-                let p = fly.pos_m;
-                let look_dir = || {
-                    if let Some(centre) = centre
-                        && let Ok(cam) = self.region_camera.single()
-                        && let Some(ray) = viewport_ray(cam, centre, window)
-                    {
-                        return ray.direction.as_dvec3().normalize();
-                    }
-                    let look_rad = chase_look_pitch_deg(fly.pitch).to_radians() as f32;
-                    (Quat::from_rotation_y(fly.yaw)
-                        * Quat::from_rotation_x(-look_rad)
-                        * Vec3::NEG_Z)
-                        .as_dvec3()
-                        .normalize()
-                };
-                if in_water {
-                    return Some(OrbitPivot::Region(p + look_dir() * 3.0));
-                }
-                let agl = self.drop_m(view).map_or(100.0, |d| f64::from(d).max(0.0));
-                let min_r = 1.5_f64;
-                let max_r = (agl * 12.0).clamp(50.0, 40_000.0);
-                if let Some(centre) = centre
-                    && let Ok(cam) = self.region_camera.single()
-                    && let Some(ray) = viewport_ray(cam, centre, window)
-                    && let Some(region) = self.region.as_ref()
-                {
-                    let origin = self.origin.as_deref().copied().unwrap_or_default();
-                    let local_ray = Ray3d {
-                        origin: origin.to_local(ray.origin).as_vec3(),
-                        direction: ray.direction,
-                    };
-                    let settings = LodSettings::region();
-                    if let Some(hit_xz) = region_target(local_ray, |x, z| {
-                        flight_surface_m(&region.grid, &settings, x.into(), z.into()) as f32
-                    }) {
-                        let y = flight_surface_m(
-                            &region.grid,
-                            &settings,
-                            f64::from(hit_xz.x),
-                            f64::from(hit_xz.y),
-                        );
-                        let hit = DVec3::new(f64::from(hit_xz.x), y, f64::from(hit_xz.y));
-                        let off = hit - p;
-                        let dist = off.length();
-                        if dist >= min_r && dist <= max_r {
-                            return Some(OrbitPivot::Region(hit));
-                        }
-                        if dist > max_r {
-                            return Some(OrbitPivot::Region(p + (off / dist) * max_r));
-                        }
-                    }
-                }
-                let fallback_r = (2.0 * chase_distance_m(agl)).max(10.0);
-                Some(OrbitPivot::Region(p + look_dir() * fallback_r))
-            }
+            FlightView::Globe => self.pick_globe_orbit_pivot(centre, window),
+            FlightView::Region => self.pick_region_orbit_pivot(in_water, view, centre, window),
             FlightView::Uncontrolled => None,
         }
     }
@@ -305,6 +317,18 @@ fn globe_target(ray: Ray3d) -> Option<DVec3> {
     (near >= 0.0).then(|| (origin + near * direction).normalize())
 }
 
+fn clamp_orbit_hit(p: DVec3, hit: DVec3, min_r: f64, max_r: f64) -> Option<DVec3> {
+    let off = hit - p;
+    let dist = off.length();
+    if dist < min_r {
+        None
+    } else if dist <= max_r {
+        Some(hit)
+    } else {
+        Some(p + (off / dist) * max_r)
+    }
+}
+
 /// Finds the first terrain or water intersection within the flyable part of this region.
 fn region_target(ray: Ray3d, surface_m: impl Fn(f32, f32) -> f32) -> Option<Vec2> {
     let mut start: f32 = 0.0;
@@ -349,4 +373,105 @@ fn region_target(ray: Ray3d, surface_m: impl Fn(f32, f32) -> f32) -> Option<Vec2
         start = next;
     }
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy::ecs::system::RunSystemOnce;
+    use timefly_core::flight::globe::GlobeFlight;
+
+    #[test]
+    fn clamp_orbit_hit_bounds_distance() {
+        let p = DVec3::ZERO;
+        assert_eq!(
+            clamp_orbit_hit(p, DVec3::new(1.0, 0.0, 0.0), 1.5, 50.0),
+            None
+        );
+        assert_eq!(
+            clamp_orbit_hit(p, DVec3::new(10.0, 0.0, 0.0), 1.5, 50.0),
+            Some(DVec3::new(10.0, 0.0, 0.0))
+        );
+        assert_eq!(
+            clamp_orbit_hit(p, DVec3::new(100.0, 0.0, 0.0), 1.5, 50.0),
+            Some(DVec3::new(50.0, 0.0, 0.0))
+        );
+    }
+
+    #[test]
+    fn pick_orbit_pivot_handles_uncontrolled_globe_and_region_fallbacks() {
+        let mut world = World::new();
+        let none = world
+            .run_system_once(|tw: TargetWorld| tw.pick_orbit_pivot(FlightView::Uncontrolled, false))
+            .unwrap();
+        assert!(none.is_none());
+
+        world.insert_resource(GlobeFlightState(GlobeFlight {
+            dir: DVec3::Y,
+            heading: DVec3::X,
+            altitude_km: 1_000.0,
+        }));
+        let globe = world
+            .run_system_once(|tw: TargetWorld| tw.pick_orbit_pivot(FlightView::Globe, false))
+            .unwrap();
+        assert_eq!(globe, Some(OrbitPivot::Globe(DVec3::Y)));
+
+        world.insert_resource(FlyState {
+            pos_m: DVec3::new(0.0, 50.0, 0.0),
+            yaw: 0.0,
+            pitch: 0.0,
+            ..default()
+        });
+        let water = world
+            .run_system_once(|tw: TargetWorld| tw.pick_orbit_pivot(FlightView::Region, true))
+            .unwrap();
+        let Some(OrbitPivot::Region(water_p)) = water else {
+            panic!("expected region pivot");
+        };
+        assert!((water_p.distance(DVec3::new(0.0, 50.0, 0.0)) - 3.0).abs() < 1e-5);
+
+        let fallback = world
+            .run_system_once(|tw: TargetWorld| tw.pick_orbit_pivot(FlightView::Region, false))
+            .unwrap();
+        let Some(OrbitPivot::Region(fb_p)) = fallback else {
+            panic!("expected region fallback pivot");
+        };
+        assert!(fb_p.distance(DVec3::new(0.0, 50.0, 0.0)) >= 10.0);
+
+        // With a PrimaryWindow, RegionCamera looking at the origin, and a flat ActiveRegion,
+        // region_surface_hit resolves the centre ray onto the terrain surface.
+        use std::sync::Arc;
+        use timefly_core::deep_time::YearsBp;
+        use timefly_core::geo::RenderDir;
+        use timefly_core::region::grid::{Field, RegionGrid, RegionSpec};
+        let size = UVec2::new(400, 300);
+        let mut window = Window::default();
+        window.resolution.set(size.x as f32, size.y as f32);
+        world.spawn((window, PrimaryWindow));
+        let projection = Projection::Perspective(default());
+        let mut camera = Camera::default();
+        camera.computed.target_info = Some(bevy::camera::RenderTargetInfo {
+            physical_size: size,
+            scale_factor: 1.0,
+        });
+        camera.computed.clip_from_view = projection.get_clip_from_view();
+        let cam_pose = Transform::from_xyz(0.0, 50.0, 50.0).looking_at(Vec3::ZERO, Vec3::Y);
+        world.spawn((camera, GlobalTransform::from(cam_pose), RegionCamera));
+        let field = Field::dry(4, 1_000.0, vec![0.0; 16], vec![[0; 4]; 16]);
+        let grid = Arc::new(RegionGrid {
+            spec: RegionSpec::new(RenderDir(DVec3::Y), YearsBp(0.0), 0),
+            inner: field.clone(),
+            apron: field,
+            boulders: Vec::new(),
+        });
+        let frame = grid.spec.frame();
+        world.insert_resource(ActiveRegion { grid, frame });
+        let hit = world
+            .run_system_once(|tw: TargetWorld| tw.pick_orbit_pivot(FlightView::Region, false))
+            .unwrap();
+        let Some(OrbitPivot::Region(hit_p)) = hit else {
+            panic!("expected region hit pivot");
+        };
+        assert!(hit_p.x.abs() < 1.0 && hit_p.z.abs() < 1.0, "{hit_p}");
+    }
 }

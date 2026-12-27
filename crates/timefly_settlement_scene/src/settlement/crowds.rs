@@ -771,4 +771,382 @@ mod tests {
         };
         assert_eq!(crowds.drawn().collect::<Vec<_>>(), [(e, &[want][..])]);
     }
+
+    fn distinct_mesh(meshes: &mut Assets<Mesh>) -> Handle<Mesh> {
+        meshes.add(Mesh::new(
+            bevy::mesh::PrimitiveTopology::TriangleList,
+            bevy::asset::RenderAssetUsages::default(),
+        ))
+    }
+
+    fn test_settlement_assets(
+        meshes: &mut Assets<Mesh>,
+        mats: &mut Assets<SettlementMaterial>,
+    ) -> SettlementAssets {
+        let mut mat = || {
+            mats.add(SettlementMaterial {
+                base: StandardMaterial::default(),
+                extension: super::super::material::SettlementExtension {
+                    colour: Handle::default(),
+                    normal: Handle::default(),
+                    look: Default::default(),
+                    block: true,
+                    crowd: true,
+                },
+            })
+        };
+        let forms: Vec<_> = (0..MESHES.len()).map(|_| distinct_mesh(meshes)).collect();
+        let balconies = (0..balconies::variants().count())
+            .map(|_| distinct_mesh(meshes))
+            .collect();
+        let street_blocks = (0..super::super::meshes::Skyline::ALL.len())
+            .map(|_| [distinct_mesh(meshes), distinct_mesh(meshes)])
+            .collect();
+        let rowhouses = [Design::Brownstone, Design::MarbleRowhouse]
+            .into_iter()
+            .map(|d| {
+                (
+                    super::super::meshes::regional_index(d),
+                    distinct_mesh(meshes),
+                )
+            })
+            .collect();
+        let town_houses = super::super::meshes::TOWN_HOUSES
+            .into_iter()
+            .map(|d| {
+                (
+                    super::super::meshes::regional_index(d),
+                    distinct_mesh(meshes),
+                )
+            })
+            .collect();
+        let aerial = super::super::meshes::aerial_meshes()
+            .into_iter()
+            .map(|(k, _)| (k, distinct_mesh(meshes)))
+            .collect();
+        let crowd_materials = vec![mat()];
+        let crowd_finishes = (0..Finish::ALL.len()).map(|_| mat()).collect();
+        SettlementAssets {
+            forms,
+            block: distinct_mesh(meshes),
+            balconies,
+            city_block: distinct_mesh(meshes),
+            round_block: distinct_mesh(meshes),
+            detached: distinct_mesh(meshes),
+            rowhouses,
+            town_houses,
+            aerial,
+            street_blocks,
+            platform: distinct_mesh(meshes),
+            materials: vec![mat()],
+            finishes: vec![mat()],
+            block_materials: vec![mat()],
+            block_finishes: vec![mat()],
+            crowd_materials,
+            crowd_finishes,
+        }
+    }
+
+    fn test_building(
+        mesh: u16,
+        band: Band,
+        half: [f64; 2],
+        height_m: f32,
+        form: timefly_core::settlement::layout::FormId,
+    ) -> PlacedBuilding {
+        use timefly_core::settlement::layout::{Building, OrientedRect};
+        PlacedBuilding {
+            building: Building {
+                footprint: OrientedRect {
+                    centre: [0.0, 0.0],
+                    half,
+                    yaw: 0.0,
+                },
+                height_m,
+                form,
+                material: MATERIAL_BAKED_BRICK,
+            },
+            ground_m: 0.0,
+            seed: 0,
+            kit: timefly_core::settlement::KitId(0),
+            mesh,
+            platform_base_m: None,
+            stone_platform: false,
+            temperate: false,
+            band,
+            block_offset: [0.0; 3],
+        }
+    }
+
+    #[test]
+    fn select_block_mesh_picks_expected_mesh_for_every_building_category() {
+        let mut meshes = Assets::<Mesh>::default();
+        let mut mats = Assets::<SettlementMaterial>::default();
+        let assets = test_settlement_assets(&mut meshes, &mut mats);
+        let origin = RenderOrigin::default();
+        let kits = super::super::kits::shipped_kits();
+        let ctx = CrowdGatherContext {
+            assets: &assets,
+            origin: &origin,
+            kits,
+            frustum: None,
+            eye: Vec3::ZERO,
+            camera_local: Vec3::ZERO,
+            scale: 1.0,
+        };
+        let form0 = timefly_core::settlement::layout::FormId(0);
+        let mesh_index = |name: &str| MESHES.iter().position(|m| *m == name).unwrap() as u16;
+
+        // Balcony variant with scale.z > scale.x swaps axes and rotates yaw by FRAC_PI_2.
+        let flats = mesh_index("flats");
+        let b_balc = (0..100).find_map(|i| {
+            let b = test_building(
+                flats,
+                Band::Any,
+                [6.0, 10.0 + f64::from(i) * 0.05],
+                18.0,
+                form0,
+            );
+            balconies::variant(b.mesh, &b.building, true).map(|idx| (b, idx))
+        });
+        let (b_balc, balc_idx) = b_balc.expect("balcony variant exists");
+        let mut t = Transform::from_scale(Vec3::new(12.0, 18.0, 20.0));
+        let mut yaw = 0.0;
+        let m = select_block_mesh(&ctx, &b_balc, None, Vec3::ZERO, &mut t, &mut yaw);
+        assert_eq!(m.id(), assets.balconies[balc_idx].id());
+        assert_eq!(t.scale, Vec3::new(20.0, 18.0, 12.0));
+        assert!((yaw - std::f32::consts::FRAC_PI_2).abs() < 1e-6);
+
+        // Street block near and far meshes.
+        let sb_b = (0..500u16)
+            .filter(|&m| (m as usize) < MESHES.len())
+            .find_map(|m| {
+                let mut b = test_building(m, Band::CityBlock, [10.0, 10.0], 20.0, form0);
+                for seed in 0..8 {
+                    b.seed = seed;
+                    if let Some(pair) = street_block_of(&assets, &b) {
+                        return Some((b, pair));
+                    }
+                }
+                None
+            });
+        let (sb_b, (skyline, [near_m, far_m])) = sb_b.expect("street block exists");
+        let mut t_near = Transform::from_scale(Vec3::splat(10.0));
+        let mut y = 0.0;
+        let m_near = select_block_mesh(&ctx, &sb_b, None, Vec3::ZERO, &mut t_near, &mut y);
+        assert_eq!(m_near.id(), near_m.id());
+        assert!((t_near.scale.y - 10.0 / skyline.mean()).abs() < 1e-5);
+        let far_pos = Vec3::new(STREET_BLOCK_DETAIL_M + 100.0, 0.0, 0.0);
+        let mut t_far = Transform::from_scale(Vec3::splat(10.0));
+        let m_far = select_block_mesh(&ctx, &sb_b, None, far_pos, &mut t_far, &mut y);
+        assert_eq!(m_far.id(), far_m.id());
+
+        let mut t = Transform::IDENTITY;
+        // CityBlock fallback (mesh index without a street block).
+        let cb_idx = (0..MESHES.len() as u16)
+            .find(|&m| {
+                street_block_of(
+                    &assets,
+                    &test_building(m, Band::CityBlock, [5.0, 5.0], 5.0, form0),
+                )
+                .is_none()
+            })
+            .expect("city block mesh without street block");
+        let cb = test_building(cb_idx, Band::CityBlock, [5.0, 5.0], 5.0, form0);
+        assert_eq!(
+            select_block_mesh(&ctx, &cb, None, Vec3::ZERO, &mut t, &mut y).id(),
+            assets.city_block.id()
+        );
+        // Town house.
+        let (&th_idx, th_mesh) = assets.town_houses.iter().next().unwrap();
+        let th = test_building(th_idx, Band::Any, [5.0, 5.0], 5.0, form0);
+        assert_eq!(
+            select_block_mesh(&ctx, &th, None, Vec3::ZERO, &mut t, &mut y).id(),
+            th_mesh.id()
+        );
+        // Aerial.
+        let (&ae_idx, ae_mesh) = assets.aerial.iter().next().unwrap();
+        let ae = test_building(ae_idx, Band::CityHouse, [5.0, 5.0], 5.0, form0);
+        assert_eq!(
+            select_block_mesh(&ctx, &ae, None, Vec3::ZERO, &mut t, &mut y).id(),
+            ae_mesh.id()
+        );
+        // Keeps its form.
+        let kf = test_building(0, Band::Any, [5.0, 5.0], 5.0, form0);
+        assert_eq!(
+            select_block_mesh(&ctx, &kf, Some(Design::Palace), Vec3::ZERO, &mut t, &mut y).id(),
+            assets.forms[0].id()
+        );
+        // Rowhouse.
+        let (&rh_idx, rh_mesh) = assets.rowhouses.iter().next().unwrap();
+        let rh = test_building(rh_idx, Band::Any, [5.0, 5.0], 5.0, form0);
+        assert_eq!(
+            select_block_mesh(&ctx, &rh, None, Vec3::ZERO, &mut t, &mut y).id(),
+            rh_mesh.id()
+        );
+        // Detached.
+        let det = test_building(0, Band::Detached, [5.0, 5.0], 5.0, form0);
+        assert_eq!(
+            select_block_mesh(&ctx, &det, None, Vec3::ZERO, &mut t, &mut y).id(),
+            assets.detached.id()
+        );
+        // Round block.
+        let round = test_building(
+            mesh_index(ROUND_BLOCK_MESHES[0]),
+            Band::Any,
+            [5.0, 5.0],
+            5.0,
+            form0,
+        );
+        assert_eq!(
+            select_block_mesh(&ctx, &round, None, Vec3::ZERO, &mut t, &mut y).id(),
+            assets.round_block.id()
+        );
+        // Default block.
+        let plain = test_building(0, Band::Any, [5.0, 5.0], 5.0, form0);
+        assert_eq!(
+            select_block_mesh(&ctx, &plain, None, Vec3::ZERO, &mut t, &mut y).id(),
+            assets.block.id()
+        );
+    }
+
+    #[test]
+    fn emit_tile_block_crowds_and_building_crowd_populate_batches() {
+        let mut meshes = Assets::<Mesh>::default();
+        let mut mats = Assets::<SettlementMaterial>::default();
+        let assets = test_settlement_assets(&mut meshes, &mut mats);
+        let origin = RenderOrigin::default();
+        let kits = super::super::kits::shipped_kits();
+        let form0 = timefly_core::settlement::layout::FormId(0);
+        let mut b_platform = test_building(0, Band::Any, [5.0, 5.0], 10.0, form0);
+        b_platform.ground_m = 2.0;
+        b_platform.platform_base_m = Some(0.0);
+        b_platform.stone_platform = true;
+        let mut b_house = test_building(0, Band::CityHouse, [5.0, 5.0], 8.0, form0);
+        b_house.block_offset = [0.0; 3];
+        let b_hidden = test_building(0, Band::Any, [5.0, 5.0], 8.0, form0);
+        let tile = super::super::tiles::ShownTile {
+            key: super::super::tiles::SettlementTileKey { ix: 0, iz: 0 },
+            max_height_m: 12.0,
+            kite_roofs: Default::default(),
+            pens: Default::default(),
+            layout: Arc::new(super::super::tiles::TileLayout {
+                buildings: vec![b_platform, b_house, b_hidden],
+                ..Default::default()
+            }),
+            field: Arc::new(timefly_core::settlement::SettlementField::default()),
+            ranking: timefly_settlement::ranking::Ranking::default(),
+            obstacles: Arc::from([]),
+            entity: Entity::PLACEHOLDER,
+            full: vec![None; 3],
+            block: vec![
+                Some(Entity::PLACEHOLDER),
+                Some(Entity::PLACEHOLDER),
+                Some(Entity::PLACEHOLDER),
+            ],
+            block_hidden: vec![false, false, true],
+            occupied_slots: 3,
+        };
+        let mut world = World::new();
+        let mut by_pair: HashMap<(AssetId<Mesh>, AssetId<SettlementMaterial>), CrowdBatch> =
+            HashMap::new();
+        // Inside range of Band::Any (block range ~600..12000) and CityHouse.
+        let eye = Vec3::new(0.0, 100.0, 800.0);
+        let ctx = CrowdGatherContext {
+            assets: &assets,
+            origin: &origin,
+            kits,
+            frustum: None,
+            eye,
+            camera_local: eye,
+            scale: 1.0,
+        };
+        let mut commands = world.commands();
+        emit_tile_block_crowds(&ctx, &mut commands, &mut by_pair, &tile);
+        let total: usize = by_pair.values().map(|b| b.instances.len()).sum();
+        assert_eq!(total, 3, "two visible buildings plus one platform");
+        // Empty tile returns early.
+        let empty = super::super::tiles::ShownTile {
+            occupied_slots: 0,
+            ..tile
+        };
+        let mut empty_batches = HashMap::new();
+        let mut commands = world.commands();
+        emit_tile_block_crowds(&ctx, &mut commands, &mut empty_batches, &empty);
+        assert!(empty_batches.is_empty());
+    }
+
+    #[test]
+    fn extract_building_crowds_tracks_materials_and_dirty_flag() {
+        use bevy::ecs::system::RunSystemOnce;
+        use bevy::render::MainWorld;
+        let run = |main: &mut World, render: &mut World| {
+            let mut mw = MainWorld::default();
+            std::mem::swap(&mut *mw, main);
+            render.insert_resource(mw);
+            render.run_system_once(extract_building_crowds).unwrap();
+            let mut mw = render.remove_resource::<MainWorld>().unwrap();
+            std::mem::swap(&mut *mw, main);
+        };
+        let mut main = World::new();
+        let mut mats = Assets::<SettlementMaterial>::default();
+        let crowd_id = mats
+            .add(SettlementMaterial {
+                base: StandardMaterial::default(),
+                extension: super::super::material::SettlementExtension {
+                    colour: Handle::default(),
+                    normal: Handle::default(),
+                    look: Default::default(),
+                    block: true,
+                    crowd: true,
+                },
+            })
+            .id();
+        mats.add(SettlementMaterial {
+            base: StandardMaterial::default(),
+            extension: super::super::material::SettlementExtension {
+                colour: Handle::default(),
+                normal: Handle::default(),
+                look: Default::default(),
+                block: true,
+                crowd: false,
+            },
+        });
+        main.insert_resource(mats);
+        let mut crowds = BuildingCrowds::default();
+        crowds.drawn.add(
+            Entity::from_bits(9),
+            &[BuildingCrowdInstance {
+                origin: [1.0, 2.0, 3.0],
+                yaw: 0.0,
+                scale: [4.0, 5.0, 6.0],
+                tag: 7,
+                dither: 0,
+            }],
+        );
+        main.insert_resource(crowds);
+
+        let mut render = World::new();
+        render.init_resource::<BuildingCrowdBuffer>();
+        render.init_resource::<BuildingCrowdMaterials>();
+
+        run(&mut main, &mut render);
+        assert_eq!(
+            render.resource::<BuildingCrowdMaterials>().0,
+            vec![crowd_id]
+        );
+        assert!(render.resource::<BuildingCrowdBuffer>().dirty);
+        assert_eq!(render.resource::<BuildingCrowdBuffer>().instances.len(), 1);
+        assert_eq!(render.resource::<BuildingCrowdBuffer>().ranges.len(), 1);
+
+        run(&mut main, &mut render);
+        assert!(!render.resource::<BuildingCrowdBuffer>().dirty);
+
+        main.remove_resource::<BuildingCrowds>();
+        run(&mut main, &mut render);
+        let buf = render.resource::<BuildingCrowdBuffer>();
+        assert!(buf.dirty);
+        assert!(buf.instances.is_empty());
+        assert!(buf.ranges.is_empty());
+    }
 }

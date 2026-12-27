@@ -892,4 +892,42 @@ mod tests {
         assert!(!hidden.visible && !hidden.focused);
         assert_eq!(hidden.resolution.width(), 800.0);
     }
+
+    #[test]
+    fn launch_model_lod_scale_pins_high_flight_and_journey_benches() {
+        assert!(!launch_model_lod_scale(None).is_pinned());
+        let high = chosen_bench(
+            &LaunchArgs {
+                region_bench: true,
+                ..default()
+            },
+            60,
+            true,
+        );
+        let pinned_high = launch_model_lod_scale(high.as_ref());
+        assert!(pinned_high.is_pinned());
+        assert_eq!(pinned_high.scale(), 1.0);
+
+        let low = chosen_bench(
+            &LaunchArgs {
+                low_flight_bench: true,
+                ..default()
+            },
+            60,
+            true,
+        );
+        assert!(!launch_model_lod_scale(low.as_ref()).is_pinned());
+
+        let journey = chosen_bench(
+            &LaunchArgs {
+                journey_bench: true,
+                ..default()
+            },
+            60,
+            true,
+        );
+        let pinned_journey = launch_model_lod_scale(journey.as_ref());
+        assert!(pinned_journey.is_pinned());
+        assert_eq!(pinned_journey.scale(), 1.0);
+    }
 }
