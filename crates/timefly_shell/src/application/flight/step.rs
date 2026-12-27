@@ -40,7 +40,6 @@
 use super::*;
 use timefly_core::flight::altitudes::CHASE_OVERHEAD_MIN_AGL_M;
 use timefly_core::flight::obstacles::CONTACT_SLOP_M;
-use timefly_core::flight::speed::cap_vertical_speed_while_cruising;
 
 /// The next camera state. `surface_m(x, z)` is the drawn surface's height at local metres, the
 /// floor: the region's [`flight_surface_m`] (the drawn ground with its relief, or the water
@@ -490,14 +489,8 @@ pub fn fly_wish(
     } else {
         0.0
     };
-    let cruise_horiz = level.as_dvec3() * speed;
     let horiz = (level + forward * scroll_forward).as_dvec3() * speed;
-    let continuous_y = cap_vertical_speed_while_cruising(
-        f64::from(m.y) * speed,
-        cruise_horiz.length(),
-        f64::from(m.z.abs()),
-    );
-    let mut velocity = horiz + DVec3::Y * (continuous_y + f64::from(scroll) * speed);
+    let mut velocity = horiz + DVec3::Y * (f64::from(m.y + scroll) * speed);
     if velocity.y < 0.0 {
         // A hop's return the player descends through keeps its pace (review fix round 1).
         velocity.y = velocity.y.min(-f64::from(input.min_descent_mps));

@@ -5,9 +5,10 @@
 //! - `W` / `S` (or `↑` / `↓`) fly forward and back, `A` / `D` (or `←` / `→`) fly sideways while
 //!   held. Let go to stop. Holding `Alt` (`Option` on a Mac) with `←` / `→` turns left or right
 //!   and with `↑` / `↓` tilts the view up or down, matching the Minecraft controls.
-//! - `E` climbs and `Q` descends while held, faster the higher the fly is ([`speed_up_climb`]:
-//!   1x up to 100 m above the surface, 4x from 10 km up, so long climbs and descents are quick and
-//!   landing stays gentle). Holding `Q` while hovering on water dives underwater.
+//! - `E` climbs and `Q` descends while held, scaled with height above the surface
+//!   ([`speed_up_climb`]: 0.3× near the ground, ~1× at 10 km, approaching 4× high up, so landing
+//!   stays gentle and long climbs and descents are quick). Holding `Q` while hovering on water
+//!   dives underwater.
 //! - `Shift` held with any movement key boosts speed ([`UNITY_BOOST_MULTIPLE`]).
 //!
 //! Mouse navigation (no pointer lock, so the cursor stays free for the time slider):
@@ -18,7 +19,7 @@
 //! - Double-click flies to the clicked spot.
 
 use bevy::prelude::*;
-use timefly_core::flight::speed::held_climb_multiple;
+use timefly_core::flight::speed::vertical_speed_multiple;
 
 use super::{CLIMB_AXIS_RANGE, CRUISE_RANGE, FlightAxes, KeyActivity};
 
@@ -85,10 +86,10 @@ pub fn limit_horizontal(axes: &mut FlightAxes, max_cruise: f32) {
     axes.move_local.z = axes.move_local.z.max(-cap).min(cap);
 }
 
-/// Scales held vertical movement (`E` / `Q`) with height above the surface, clamped to
-/// [`CLIMB_AXIS_RANGE`].
+/// Scales held vertical movement (`E` / `Q`) with height above the surface via
+/// [`vertical_speed_multiple`], clamped to [`CLIMB_AXIS_RANGE`].
 pub fn speed_up_climb(axes: &mut FlightAxes, agl_m: f32) {
-    let y = axes.move_local.y * held_climb_multiple(agl_m);
+    let y = axes.move_local.y * vertical_speed_multiple(f64::from(agl_m)) as f32;
     axes.move_local.y = y.clamp(CLIMB_AXIS_RANGE.0, CLIMB_AXIS_RANGE.1);
 }
 
@@ -163,14 +164,24 @@ mod tests {
             speed_up_climb(&mut axes, agl_m);
             axes.move_local.y
         };
-        assert_eq!(climb(1.0, 50.0), 1.0);
-        assert_eq!(climb(-1.0, 50.0), -1.0);
-        assert_eq!(climb(1.0, 10_000.0), 4.0);
-        assert_eq!(climb(-1.0, 10_000.0), -4.0);
-        // Shift boost low down raises climb speed, high up stays within CLIMB_AXIS_RANGE.
-        assert_eq!(climb(UNITY_BOOST_MULTIPLE, 50.0), UNITY_BOOST_MULTIPLE);
-        assert_eq!(climb(UNITY_BOOST_MULTIPLE, 10_000.0), CLIMB_AXIS_RANGE.1);
-        assert_eq!(climb(-UNITY_BOOST_MULTIPLE, 10_000.0), CLIMB_AXIS_RANGE.0);
+        let low = vertical_speed_multiple(50.0) as f32;
+        let mid = vertical_speed_multiple(10_000.0) as f32;
+        let high = vertical_speed_multiple(2_000_000.0) as f32;
+        assert_eq!(climb(1.0, 50.0), low);
+        assert_eq!(climb(-1.0, 50.0), -low);
+        assert!((low - 0.3).abs() < 0.01, "{low}");
+        assert_eq!(climb(1.0, 10_000.0), mid);
+        assert_eq!(climb(-1.0, 10_000.0), -mid);
+        assert!((mid - 1.0).abs() < 0.01, "{mid}");
+        assert_eq!(climb(1.0, 2_000_000.0), high);
+        assert!(high > 3.5 && high < 4.0, "{high}");
+        // Shift boost scales with the curve low down and clamps to CLIMB_AXIS_RANGE high up.
+        assert_eq!(
+            climb(UNITY_BOOST_MULTIPLE, 50.0),
+            UNITY_BOOST_MULTIPLE * low
+        );
+        assert_eq!(climb(UNITY_BOOST_MULTIPLE, 200_000.0), CLIMB_AXIS_RANGE.1);
+        assert_eq!(climb(-UNITY_BOOST_MULTIPLE, 200_000.0), CLIMB_AXIS_RANGE.0);
     }
 
     #[test]

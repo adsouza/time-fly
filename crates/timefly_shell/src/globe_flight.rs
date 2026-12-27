@@ -916,8 +916,8 @@ mod tests {
         assert!(descending - coasting < start - descending);
         run(&mut app, 60);
         let low = flight(&app).altitude_km;
-        // At 3,000 km the look pitch is ~77° down, so 2 lines of dolly descend ~sin(77°) of 20 %.
-        assert!((0.78 * start..0.86 * start).contains(&low), "{low}");
+        // Overhead (90° down) at 1x speed, 2 lines of dolly descend ~25 %.
+        assert!((0.73 * start..0.81 * start).contains(&low), "{low}");
         app.update();
         assert_eq!(flight(&app).altitude_km, low);
 
@@ -928,7 +928,7 @@ mod tests {
         assert!(flight(&app).altitude_km > climbing);
         run(&mut app, 60);
         let high = flight(&app).altitude_km;
-        assert!((1.16 * low..1.25 * low).contains(&high), "{high}");
+        assert!((1.22 * low..1.34 * low).contains(&high), "{high}");
         app.update();
         assert_eq!(flight(&app).altitude_km, high);
     }
@@ -1168,7 +1168,8 @@ mod tests {
         assert_eq!(drop(keys(0.0, 0.0), 1.0), drop(keys(0.0, 4.0), 1.0));
         // Climbing is 1x.
         assert!((drop(keys(1.0, 0.0), 0.0) + plain).abs() < 1e-12);
-        // Pure descent (-4x) stays uncapped; cruising caps descent at half the cruise speed.
+        // Vertical descent is independent of horizontal cruise (no flat cruise cap), here and
+        // high up where the ground track's cap holds the cruise back.
         for altitude_km in [4_000.0, GLOBE_MAX_ALTITUDE_KM - 1.0] {
             let at = GlobeFlight {
                 altitude_km,
@@ -1180,10 +1181,9 @@ mod tests {
             };
             let alone = drop(keys(-4.0, 0.0));
             let forward = drop(keys(-4.0, 4.0));
-            let capped = alone.min(0.5 * globe_speed_km_s(altitude_km, 4.0) * 0.01);
             assert!(
-                (forward - capped).abs() < 1e-9,
-                "{altitude_km} km: {forward} km against {capped} km"
+                (forward - alone).abs() < 1e-9,
+                "{altitude_km} km: {forward} km against {alone} km"
             );
             assert!(
                 (alone / drop(keys(-1.0, 0.0)) - 4.0).abs() < 1e-9,
@@ -1285,7 +1285,7 @@ mod tests {
         // Spec §5.1, the final review: nose up climbing, down descending, at the climb
         // throttle's 1x the limit.
         let (mut app, _) = app(16.0 / 9.0);
-        set_flight(&mut app, at(3_000.0));
+        set_flight(&mut app, at(2_000.0));
         run(&mut app, 3);
         let limit = crate::creature::MAX_PITCH_DEG.to_radians();
         for climb in [1.0, -1.0] {

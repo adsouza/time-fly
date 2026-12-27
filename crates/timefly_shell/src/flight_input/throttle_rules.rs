@@ -5,7 +5,7 @@ use bevy::prelude::*;
 use timefly_core::flight::altitudes::GLOBE_MAX_ALTITUDE_KM;
 use timefly_core::flight::globe::{GLOBE_MIN_ALTITUDE_KM, globe_max_cruise_multiple};
 #[cfg(doc)]
-use timefly_core::flight::speed::held_climb_multiple;
+use timefly_core::flight::speed::vertical_speed_multiple;
 
 use super::{CRUISE_RANGE, FlightView, THROTTLE_STEP, Throttles};
 use crate::application::navigation::NavPhase;
@@ -24,8 +24,8 @@ pub struct ThrottleLimits {
     /// region; on the globe the largest whole throttle step under its speed cap.
     pub max_cruise: f32,
     /// The fly's height above the surface (m) where the step ended: a region's above its drawn
-    /// surface, the globe's above sea level. The Minecraft keys' climb speeds up with it
-    /// ([`held_climb_multiple`]); 0 (1x) until a step writes it.
+    /// surface, the globe's above sea level. Held climbs and descents scale with it
+    /// ([`vertical_speed_multiple`]); 0 (0.3×) until a step writes it.
     pub agl_m: f32,
 }
 
@@ -43,7 +43,7 @@ impl Default for ThrottleLimits {
 impl ThrottleLimits {
     /// The globe's limits at `altitude_km`: the floor at [`GLOBE_MIN_ALTITUDE_KM`], the ceiling
     /// at [`GLOBE_MAX_ALTITUDE_KM`], and the cruise capped at the largest whole
-    /// [`THROTTLE_STEP`] under [`globe_max_cruise_multiple`] (4.0, the throttle's own limit, at the dive; 1.0 at the top).
+    /// [`THROTTLE_STEP`] under [`globe_max_cruise_multiple`] (4.0, the throttle's own limit, at the dive; 0.75 at the top).
     pub fn globe(altitude_km: f64) -> ThrottleLimits {
         let step = f64::from(THROTTLE_STEP);
         let cap = (globe_max_cruise_multiple(altitude_km) / step).floor() * step;

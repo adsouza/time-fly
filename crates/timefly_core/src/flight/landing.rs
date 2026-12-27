@@ -20,9 +20,9 @@
 //! The chase camera now faces the descent path directly, so no separate camera pullback rig is
 //! needed to keep the ring in frame.
 
-use bevy_math::{DVec2, DVec3, Vec3Swizzles};
+use bevy_math::{DVec2, DVec3};
 
-use super::speed::cap_vertical_speed_while_cruising;
+use super::speed::vertical_speed_multiple;
 
 /// The descent (a multiple of the fly speed, as the climb throttle counts it) the mark assumes
 /// while the fly is not descending *(call)*: 1×, the climb's own top speed and four presses of
@@ -52,24 +52,23 @@ const REFINE_STEPS: usize = 20;
 
 /// The direction a descent from here takes, in region-local axes (`+y` up), as speed
 /// multiples: `velocity` is the fly's wished velocity this frame (any m/s scale: the step's
-/// `fly_wish`), and `speed` the 1× speed it was reckoned at. A descending velocity is kept as
-/// it is; a level one keeps its horizontal part and descends at [`ASSUMED_DESCENT`]. `None`
+/// `fly_wish`), `speed` the 1× speed it was reckoned at, and `agl_m` the height above ground
+/// (metres). A descending velocity is kept as it is; a level one keeps its horizontal part and
+/// descends at [`ASSUMED_DESCENT`] scaled by [`vertical_speed_multiple`] at `agl_m`. `None`
 /// while it climbs (no ring then), and when it would not descend (a speed that is zero or not
 /// finite).
-pub fn descent_direction(velocity: DVec3, speed: f64) -> Option<DVec3> {
+pub fn descent_direction(velocity: DVec3, speed: f64, agl_m: f64) -> Option<DVec3> {
     if !velocity.is_finite() || !speed.is_finite() || speed <= 0.0 || velocity.y > 0.0 {
         return None;
     }
     let y = if velocity.y < 0.0 {
         velocity.y
     } else {
-        let cruise_speed = velocity.xz().length();
-        cap_vertical_speed_while_cruising(
-            -ASSUMED_DESCENT * speed,
-            cruise_speed,
-            cruise_speed / speed,
-        )
+        -ASSUMED_DESCENT * vertical_speed_multiple(agl_m) * speed
     };
+    if velocity.x == 0.0 && velocity.z == 0.0 {
+        return (y < 0.0).then_some(DVec3::NEG_Y);
+    }
     let dir = DVec3::new(velocity.x, y, velocity.z).try_normalize()?;
     (dir.y < 0.0).then_some(dir)
 }
@@ -183,26 +182,30 @@ mod tests {
         // Cruising north (−z) at 2× and descending at 0.5×: the descent's own direction.
         let speed = 100.0;
         let v = DVec3::new(0.0, -0.5 * speed, -2.0 * speed);
-        let d = descent_direction(v, speed).unwrap();
+        let d = descent_direction(v, speed, 100.0).unwrap();
         assert!((d - DVec3::new(0.0, -0.5, -2.0).normalize()).length() < 1e-12);
-        // Level at 1×: capped to half the cruise speed (−0.5× descent).
-        let v = DVec3::new(0.0, 0.0, -speed);
-        let d = descent_direction(v, speed).unwrap();
-        let want = DVec3::new(0.0, -0.5, -1.0).normalize();
-        assert!((d - want).length() < 1e-12);
-        // Level at 2×: the assumed descent's (−1× <= 0.5 × 2×).
-        let v = DVec3::new(0.0, 0.0, -2.0 * speed);
-        let d = descent_direction(v, speed).unwrap();
-        let want = DVec3::new(0.0, -ASSUMED_DESCENT, -2.0).normalize();
-        assert!((d - want).length() < 1e-12);
+        // Level flight at various heights: assumed descent follows vertical_speed_multiple(agl).
+        for (agl, cruise) in [(0.0, 1.0), (100.0, 1.0), (10_000.0, 2.0), (200_000.0, 1.0)] {
+            let v = DVec3::new(0.0, 0.0, -cruise * speed);
+            let d = descent_direction(v, speed, agl).unwrap();
+            let r = vertical_speed_multiple(agl);
+            let want = DVec3::new(0.0, -ASSUMED_DESCENT * r, -cruise).normalize();
+            assert!(
+                (d - want).length() < 1e-12,
+                "{agl} m, {cruise}x: {d} vs {want}"
+            );
+        }
         // Climbing: no ring.
         let up = DVec3::new(0.0, 0.25 * speed, -2.0 * speed);
-        assert_eq!(descent_direction(up, speed), None);
+        assert_eq!(descent_direction(up, speed, 100.0), None);
         // Hovering: straight down.
-        assert_eq!(descent_direction(DVec3::ZERO, speed), Some(DVec3::NEG_Y));
+        assert_eq!(
+            descent_direction(DVec3::ZERO, speed, 100.0),
+            Some(DVec3::NEG_Y)
+        );
         // No speed, or a bad one: nothing.
-        assert_eq!(descent_direction(DVec3::ZERO, 0.0), None);
-        assert_eq!(descent_direction(DVec3::NAN, speed), None);
+        assert_eq!(descent_direction(DVec3::ZERO, 0.0, 100.0), None);
+        assert_eq!(descent_direction(DVec3::NAN, speed, 100.0), None);
     }
 
     #[test]

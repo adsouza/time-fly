@@ -5,6 +5,7 @@
 use bevy::input::keyboard::Key;
 use bevy::input::mouse::AccumulatedMouseMotion;
 use timefly_core::flight::globe::globe_speed_km_s;
+use timefly_core::flight::speed::vertical_speed_multiple;
 
 use super::*;
 use crate::settings::{Settings, SettingsStore};
@@ -75,23 +76,30 @@ fn held_keys_fly_the_globe_and_leave_the_throttles() {
     clear(&mut app);
     keys(&mut app).release_all();
     keys(&mut app).press(KeyCode::Space);
+    let expected_up = vertical_speed_multiple(flight(&app).altitude_km * 1000.0) as f32;
     app.update();
-    // 2,100 km up, the held climb is at its top multiple (owner's ask, 2026-12-16).
-    assert_eq!(movement(&app).move_local, Vec3::new(0.0, 4.0, 0.0));
+    // 2,100 km up, the held climb follows vertical_speed_multiple.
+    assert_eq!(movement(&app).move_local, Vec3::new(0.0, expected_up, 0.0));
     let before = flight(&app).altitude_km;
+    let expected_step = vertical_speed_multiple(before * 1000.0);
     app.update();
     let rose = flight(&app).altitude_km - before;
     let plain = globe_speed_km_s(before, 1.0) * app.world().resource::<FlightIntent>().dt_s;
     assert!(
-        (rose / plain - 4.0).abs() < 1e-6,
-        "Space climbs at 4x: {rose} km"
+        (rose / plain - expected_step).abs() < 1e-5,
+        "Space climbs at R(h): {rose} km vs {expected_step}x"
     );
 
     clear(&mut app);
     keys(&mut app).release_all();
     keys(&mut app).press(KeyCode::ShiftLeft);
+    let expected_down = -(vertical_speed_multiple(flight(&app).altitude_km * 1000.0) as f32);
     app.update();
-    assert_eq!(movement(&app).move_local.y, -4.0, "Shift descends at 4x");
+    assert_eq!(
+        movement(&app).move_local.y,
+        expected_down,
+        "Shift descends at -R(h)"
+    );
 
     clear(&mut app);
     keys(&mut app).release_all();
@@ -102,6 +110,7 @@ fn held_keys_fly_the_globe_and_leave_the_throttles() {
 #[test]
 fn the_throttle_keys_do_nothing() {
     let (mut app, _) = minecraft_app();
+    let expected_down = -(vertical_speed_multiple(flight(&app).altitude_km * 1000.0) as f32);
     keys(&mut app).press(KeyCode::ShiftLeft);
     keys(&mut app).press(KeyCode::ArrowUp);
     app.update();
@@ -111,8 +120,8 @@ fn the_throttle_keys_do_nothing() {
     assert_eq!(m.pitch, 0.0, "no key tilts the view");
     assert_eq!(
         m.move_local,
-        Vec3::new(0.0, -4.0, -1.0),
-        "descends (4x, high up) and flies forward"
+        Vec3::new(0.0, expected_down, -1.0),
+        "descends (-R(h), high up) and flies forward"
     );
 }
 

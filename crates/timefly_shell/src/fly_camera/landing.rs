@@ -77,7 +77,11 @@ pub(super) fn find_landing_spot(
         if alpha < SHOWN_SHARE * MARK_MAX_ALPHA {
             return None;
         }
-        let dir = descent_direction(wish.velocity, f64::from(fly_speed(wish.agl)))?;
+        let dir = descent_direction(
+            wish.velocity,
+            f64::from(fly_speed(wish.agl)),
+            f64::from(wish.agl),
+        )?;
         let spot = landing_spot(fly.pos_m, dir, &ground, f64::from(EDGE_M))?;
         Some(LandingSpot {
             spot: Some(spot),
