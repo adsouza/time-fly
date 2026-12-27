@@ -89,8 +89,9 @@ fn height_with(grid: &RegionGrid, x_m: f64, z_m: f64, banks: Option<f32>, pads: 
     height_pair(grid, x_m, z_m, banks, pads).0
 }
 
-/// Returns `(ground, field_ground)`: the final terrain height after folding `ground_features`,
-/// and the blended field elevation (with river banks when `banks.is_some()`) before them.
+/// Returns `(ground, water_ground)`: the final terrain height after folding all `ground_features`
+/// (and pads if `pads`), and the blended field height folded with water-bed `Bank`/`Bed` features
+/// only.
 fn height_pair(
     grid: &RegionGrid,
     x_m: f64,
@@ -114,16 +115,25 @@ fn height_pair(
     } else {
         hi
     };
-    let fold = |pad: bool, h: f32| {
-        grid.ground_features()
-            .iter()
-            .filter(|c| c.is_pad() == pad)
-            .fold(h, |height, crater| {
-                crater.height(x_m as f32, z_m as f32, height)
-            })
-    };
-    let ground = fold(false, blended);
-    (if pads { fold(true, ground) } else { ground }, blended)
+    let (xf, zf) = (x_m as f32, z_m as f32);
+    let mut water_ground = blended;
+    let mut ground = blended;
+    for c in grid.ground_features().iter().filter(|c| !c.is_pad()) {
+        if matches!(
+            c.shape,
+            crate::region::ground_feature::GroundShape::Bank { .. }
+                | crate::region::ground_feature::GroundShape::Bed { .. }
+        ) {
+            water_ground = c.height(xf, zf, water_ground);
+        }
+        ground = c.height(xf, zf, ground);
+    }
+    if pads {
+        for c in grid.ground_features().iter().filter(|c| c.is_pad()) {
+            ground = c.height(xf, zf, ground);
+        }
+    }
+    (ground, water_ground)
 }
 
 /// Upper bound on bilinear terrain height within a square centred on (x, z).
@@ -220,8 +230,8 @@ pub struct WaterSample {
 /// level, not one dropping toward the dry texels' `h − NO_WATER_DROP_M`. The shoreline is then
 /// the terrain's own `h = L` contour. Rivers keep the plain blend.
 pub fn blended_water(grid: &RegionGrid, x_m: f64, z_m: f64) -> WaterSample {
-    let (ground, field_ground) = height_pair(grid, x_m, z_m, Some(detail::FINEST_QUAD_M), true);
-    sample_water(grid, x_m, z_m, ground, field_ground)
+    let (ground, water_ground) = height_pair(grid, x_m, z_m, Some(detail::FINEST_QUAD_M), true);
+    sample_water(grid, x_m, z_m, ground, water_ground)
 }
 
 fn sample_water(
@@ -229,7 +239,7 @@ fn sample_water(
     x_m: f64,
     z_m: f64,
     ground: f32,
-    field_ground: f32,
+    water_ground: f32,
 ) -> WaterSample {
     if let Some(w) = gorge_water(grid, x_m, z_m, ground) {
         return w;
@@ -244,12 +254,12 @@ fn sample_water(
     let a = if s > 0.0 { read(&grid.apron) } else { i };
     let mix = |k: usize| i[k] + (a[k] - i[k]) * s;
     let raw_level_m = mix(0);
-    // Dry analytic cuts (such as open-pit mines or dry craters) must not expose the dry field's
-    // `h - NO_WATER_DROP_M` sentinel or an adjacent shore's level as phantom water; match the
-    // water shader, which interpolates per-texel `level - field_elevation`.
-    let field_thickness_m = raw_level_m - field_ground;
-    let (level_m, thickness_m) = if ground < field_ground && field_thickness_m <= 0.0 {
-        (ground + field_thickness_m, field_thickness_m)
+    // Dry analytic cuts (`Pit`, `Cone`, dry `Gorge`, `Pad`) must not expose a dry field's
+    // `h - NO_WATER_DROP_M` sentinel or a coastal/lake shore's level as phantom water, while
+    // water-bed cuts (`Bank`, `Bed`, e.g. coastal wreck beds) remain submerged under real water.
+    let base_thickness_m = raw_level_m - water_ground;
+    let (level_m, thickness_m) = if ground < water_ground && base_thickness_m <= 0.0 {
+        (ground + base_thickness_m, base_thickness_m)
     } else {
         (raw_level_m, raw_level_m - ground)
     };
@@ -443,8 +453,8 @@ fn bilerp(v: [f32; 4], fu: f32, fv: f32) -> f32 {
 
 /// The flight floor follows the drawn water inside its ribbon and the terrain elsewhere.
 pub fn blended_surface_m(grid: &RegionGrid, x_m: f64, z_m: f64) -> f32 {
-    let (ground, field_ground) = height_pair(grid, x_m, z_m, Some(detail::FINEST_QUAD_M), true);
-    let water = sample_water(grid, x_m, z_m, ground, field_ground);
+    let (ground, water_ground) = height_pair(grid, x_m, z_m, Some(detail::FINEST_QUAD_M), true);
+    let water = sample_water(grid, x_m, z_m, ground, water_ground);
     if water.ribbon_m >= 0.0 {
         ground.max(water.level_m)
     } else {
@@ -458,8 +468,8 @@ pub fn water_stands_over(grid: &RegionGrid, x_m: f64, z_m: f64, over_m: f32) -> 
     if plainly_dry(grid, x_m, z_m, 0.0) {
         return false;
     }
-    let (ground, field_ground) = height_pair(grid, x_m, z_m, Some(detail::FINEST_QUAD_M), true);
-    let water = sample_water(grid, x_m, z_m, ground, field_ground);
+    let (ground, water_ground) = height_pair(grid, x_m, z_m, Some(detail::FINEST_QUAD_M), true);
+    let water = sample_water(grid, x_m, z_m, ground, water_ground);
     water.ribbon_m >= 0.0 && water.level_m > ground + over_m
 }
 

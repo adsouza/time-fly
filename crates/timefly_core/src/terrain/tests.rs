@@ -1653,3 +1653,80 @@ fn wet_gorge_cuts_and_raised_islands_keep_their_water_and_land() {
     assert_eq!(peak_water.thickness_m, -50.0);
     assert!(!drawn::drawn_wet(&island_grid, 0.0, 0.0));
 }
+
+/// A wreck's `Bank` bed carved under sea level in a coastal shore cell or steep coastal cliff
+/// stays under the sea (e.g. Christ of the Abyss off Portofino's cliff, where `water_level_m` is
+/// `0.0` even over `+100.9 m` cliff texels), while a dry `Pit` cut on that same cliff stays dry.
+#[test]
+fn a_coastal_wreck_bank_in_a_shore_cell_stays_under_sea_water() {
+    use crate::region::ground_feature::{GroundFeature, GroundShape};
+    let mut shore_grid = test_grid();
+    let texel = shore_grid.inner.spacing_m();
+    for f in [&mut shore_grid.inner, &mut shore_grid.apron] {
+        let elevation_m: Vec<f32> = texels_of(f, |x, _| (0.4 * x) as f32);
+        f.elevation_m_mut().copy_from_slice(&elevation_m);
+        let water_level_m: Vec<f32> = f
+            .elevation_m()
+            .iter()
+            .map(|&h| {
+                if h <= 0.0 {
+                    0.0
+                } else {
+                    h - NO_WATER_DROP_M as f32
+                }
+            })
+            .collect();
+        f.water_level_m_mut().copy_from_slice(&water_level_m);
+    }
+    let bank_x = (0.4 * texel) as f32;
+    let bank = GroundFeature {
+        centre: [bank_x, 0.0],
+        half_span_m: 15.0,
+        elevation_m: -17.0,
+        shape: GroundShape::Bank {
+            yaw_rad: 0.0,
+            shoulder_m: 30.0,
+            half_width_m: 15.0,
+        },
+    };
+    shore_grid.inner.ground_features_mut().push(bank);
+    let bed = blended_height_m(&shore_grid, f64::from(bank_x), 0.0);
+    let w = blended_water(&shore_grid, f64::from(bank_x), 0.0);
+    assert_eq!(bed, -17.0);
+    assert_eq!(w.level_m, 0.0);
+    assert_eq!(w.thickness_m, 17.0);
+    assert!(drawn::drawn_wet(&shore_grid, f64::from(bank_x), 0.0));
+
+    let mut cliff_bank_grid = test_grid();
+    for f in [&mut cliff_bank_grid.inner, &mut cliff_bank_grid.apron] {
+        f.elevation_m_mut().fill(100.9);
+        f.water_level_m_mut().fill(0.0);
+    }
+    cliff_bank_grid.inner.ground_features_mut().push(bank);
+    let cliff_w = blended_water(&cliff_bank_grid, f64::from(bank_x), 0.0);
+    assert_eq!(cliff_w.level_m, 0.0);
+    assert_eq!(cliff_w.thickness_m, 17.0);
+    assert!(drawn::drawn_wet(&cliff_bank_grid, f64::from(bank_x), 0.0));
+
+    let mut cliff_pit_grid = test_grid();
+    for f in [&mut cliff_pit_grid.inner, &mut cliff_pit_grid.apron] {
+        f.elevation_m_mut().fill(100.9);
+        f.water_level_m_mut().fill(0.0);
+    }
+    cliff_pit_grid
+        .inner
+        .ground_features_mut()
+        .push(GroundFeature {
+            centre: [0.0, 0.0],
+            half_span_m: 1_731.0,
+            elevation_m: 106.0,
+            shape: GroundShape::Pit {
+                yaw_rad: 0.0,
+                depth_m: 160.0,
+                half_width_m: 1_200.0,
+            },
+        });
+    let pit_w = blended_water(&cliff_pit_grid, 0.0, 0.0);
+    assert!(pit_w.thickness_m <= 0.0, "{pit_w:?}");
+    assert!(!drawn::drawn_wet(&cliff_pit_grid, 0.0, 0.0));
+}
