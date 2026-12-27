@@ -4176,6 +4176,98 @@ mod chase {
         }
     }
 
+    /// Garzweiler I regression: descending into a dry open-pit mine cut deeper than
+    /// `NO_WATER_DROP_M` (and below sea level) must never hit phantom water or dive underwater.
+    #[test]
+    fn descending_into_a_deep_dry_mine_never_dives_underwater() {
+        use crate::application::placement::FlyPlacements;
+        use timefly_core::hydrology::params::NO_WATER_DROP_M;
+        use timefly_core::region::ground_feature::{GroundFeature, GroundShape};
+
+        let mut grid = grid(|_, _| 0.0);
+        let g = Arc::get_mut(&mut grid).unwrap();
+        g.inner = field(257, REGION_SIZE_M, |_, _| 76.0);
+        g.apron = field(257, APRON_SIZE_M, |_, _| 76.0);
+        g.inner
+            .water_level_m_mut()
+            .fill(76.0 - NO_WATER_DROP_M as f32);
+        g.apron
+            .water_level_m_mut()
+            .fill(76.0 - NO_WATER_DROP_M as f32);
+        g.inner.ground_features_mut().push(GroundFeature {
+            centre: [0.0, 0.0],
+            half_span_m: 1_731.0,
+            elevation_m: 106.0,
+            shape: GroundShape::Pit {
+                yaw_rad: 0.0,
+                depth_m: 160.0,
+                half_width_m: 1_200.0,
+            },
+        });
+
+        let mut start = FlyState::start(&grid);
+        start.pos_m = DVec3::new(0.0, 20.0, 0.0);
+        let mut app = app(&grid, start);
+        add_cloud_density(&mut app);
+        app.init_resource::<Navigation>();
+        app.world_mut().resource_mut::<Navigation>().phase = NavPhase::Flying;
+        app.init_resource::<Hold>()
+            .init_resource::<Frames>()
+            .add_systems(
+                Update,
+                (|mut intent: ResMut<FlightIntent>, hold: Res<Hold>| {
+                    intent.movement = FlightAxes {
+                        move_local: Vec3::new(0.0, hold.climb, -hold.cruise),
+                        ..default()
+                    };
+                    intent.climb_held = hold.climb;
+                    intent.dt_s = STEP.as_secs_f64();
+                })
+                .after(crate::flight_input::FlightInputSystems::Gather)
+                .before(FlySystems::Step),
+            )
+            .add_systems(
+                Last,
+                |dive: Res<DiveState>,
+                 cloud: Res<CloudDensity>,
+                 fly: Res<FlyState>,
+                 mut frames: ResMut<Frames>| {
+                    assert!(!dive.submerged(), "dived underwater inside a dry mine");
+                    assert!(!dive.on_water, "reported on_water inside a dry mine");
+                    assert_eq!(dive.barred, None, "reported barred inside a dry mine");
+                    frames.0.push((dive.submerged(), cloud.0, fly.pos_m));
+                },
+            );
+
+        // Descend through both the dry sentinel (12 m) and sea level (0 m) to the pit floor (-54 m).
+        let frames = hold(&mut app, DOWN, 30.0);
+        let bottom = frames.last().unwrap().2.y;
+        let expected_floor =
+            flight_surface_m(&grid, &LodSettings::region(), 0.0, 0.0) + f64::from(FLY_CLEARANCE_M);
+        assert!(
+            expected_floor < -50.0,
+            "expected pit floor < -50 m, got {expected_floor}"
+        );
+        assert!(
+            (bottom - expected_floor).abs() < 0.25,
+            "stopped at {bottom} m instead of pit floor {expected_floor} m"
+        );
+        assert!(
+            matches!(
+                app.world().resource::<FlyAltitude>().0,
+                Some(Altitude::Metres { .. })
+            ),
+            "expected Altitude::Metres, got {:?}",
+            app.world().resource::<FlyAltitude>().0
+        );
+
+        // Directly placing the fly below ground/sea level inside the dry pit stays dry too.
+        app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(0.0, -30.0, 0.0);
+        app.insert_resource(FlyPlacements::fixture(1));
+        hold(&mut app, Hold::default(), 0.5);
+        assert!(!app.world().resource::<DiveState>().submerged());
+    }
+
     /// The owner's shot of 2026-12-25 (17.847° N, 77.384° W): on a beach as steep as this the
     /// waves draw half a metre of water off the bed, and the nymph stayed under where none was.
     #[test]
