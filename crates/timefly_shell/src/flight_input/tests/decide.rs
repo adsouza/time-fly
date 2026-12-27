@@ -176,3 +176,35 @@ fn a_tipped_phone_steers_but_not_the_flight_to_a_place() {
     covered.modal = true;
     assert_eq!(tip_right(&mut covered, false), (0.0, 0.0));
 }
+
+#[test]
+fn a_view_tilted_by_touch_or_by_the_phone_keeps_its_tilt_in_a_region() {
+    let keys = ButtonInput::default();
+    let mut own = OwnTilt::default();
+    let hover = FlightIntent::default();
+    let at = |agl_m| ThrottleLimits { agl_m, ..default() };
+    let high = at(50.0);
+    let mut region = frame(&keys, FlightView::Region);
+    assert!(!own.step(&region, &hover, high));
+    region.tilt = Reading::new(40.0, 0.0, 0);
+    assert!(own.step(&region, &hover, high), "the phone steers");
+    region.tilt = None;
+    assert!(!own.step(&region, &hover, high));
+    region.mouse_look = Vec2::Y;
+    assert!(!own.step(&region, &hover, high), "the mouse leaves it be");
+    region.touch.look = Vec2::Y;
+    assert!(own.step(&region, &hover, high));
+    region.touch.look = Vec2::ZERO;
+    assert!(own.step(&region, &hover, high));
+    // Near the ground a flight ends it.
+    let mut climb = FlightIntent::default();
+    climb.movement.move_local.y = 1.0;
+    assert!(own.step(&region, &climb, high));
+    assert!(own.step(&region, &hover, at(5.0)));
+    assert!(!own.step(&region, &climb, at(5.0)));
+    region.touch.look = Vec2::Y;
+    assert!(own.step(&region, &hover, high));
+    region.touch.look = Vec2::ZERO;
+    assert!(!own.step(&frame(&keys, FlightView::Globe), &hover, high));
+    assert!(!own.step(&region, &hover, high), "back from the globe");
+}

@@ -117,6 +117,7 @@ mod tests {
             scroll_forward: 0.,
             confined: false,
             indoors: false,
+            keep_tilt: false,
         };
         let ground = |_, _| 0.;
         let obstacles = path.obstacles(&[], &fly, &input, &ground);

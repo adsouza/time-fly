@@ -146,7 +146,7 @@ pub fn fly_step_reporting(
     } else {
         velocity.y
     };
-    let auto_look = if input.look_delta.y == 0.0 {
+    let auto_look = if input.look_delta.y == 0.0 && !input.keep_tilt {
         let fwd = (Quat::from_rotation_y(yaw) * Vec3::NEG_Z).as_dvec3();
         timefly_core::flight::chase::motion_look_pitch_deg(agl_m, velocity.dot(fwd), effective_vy)
     } else {

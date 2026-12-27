@@ -1,9 +1,10 @@
 //! Recognizes flight gestures in logical window pixels (owner, 2026-12-24): one finger turns and
-//! flies forward and back, two tilt the view and fly sideways. A swipe that turns or flies drags
-//! the ground under the fly along: down is forward, to the right turns or flies left (owner, after
-//! trying the opposite on a phone). Two fingers that spread bring the ground closer, as on a map,
-//! and that pinch take it away: the fly comes down or goes up exactly as far as they move, or the
-//! other way with the camera below it. To go farther there are buttons (`ui::climb_buttons`).
+//! flies forward and back, two tilt the view and fly sideways. A swipe drags what the player sees
+//! along: down is forward, to the right turns or flies left (owner, after trying the opposite on a
+//! phone), and with two fingers down looks up (owner, 2026-12-27). Two fingers that spread bring
+//! the ground closer, as on a map, and that pinch take it away: the fly comes down or goes up
+//! exactly as far as they move, or the other way with the camera below it. To go farther there are
+//! buttons (`ui::climb_buttons`).
 
 use bevy::input::touch::{TouchInput, TouchPhase};
 use bevy::platform::collections::HashMap;
@@ -246,7 +247,7 @@ impl Gestures {
                     return;
                 }
                 let swipe = straighten(after - before);
-                intent.look.y += swipe.y;
+                intent.look.y -= swipe.y;
                 intent.travel.x -= swipe.x;
             }
             _ => {}

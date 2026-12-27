@@ -179,6 +179,7 @@ fn step_fly(
         dt_s: intent.dt_s as f32,
         confined: controls.confined,
         indoors: indoors.at(p),
+        keep_tilt: intent.keep_tilt,
     };
     let obstacles = near.as_deref().map_or(&[][..], |n| &n.0);
     let candidates = path.obstacles(obstacles, &fly, &input, &ground);

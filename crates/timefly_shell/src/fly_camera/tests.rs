@@ -26,6 +26,7 @@ fn input(move_local: Vec3, dt_s: f32) -> FlyInput {
         dt_s,
         confined: false,
         indoors: false,
+        keep_tilt: false,
     }
 }
 
@@ -113,6 +114,7 @@ proptest! {
                 dt_s,
                 confined: false,
                 indoors: false,
+                keep_tilt: false,
             };
             state = fly_step(state, step, &ground);
             let p = state.pos_m;
@@ -1031,6 +1033,7 @@ fn obstacle_case(
             dt_s,
             confined: false,
             indoors: false,
+            keep_tilt: false,
         };
         let before = state;
         let (next, bump) = fly_step_reporting(before, step, &ground, &obstacles);
@@ -2329,7 +2332,8 @@ mod chase {
         let b = Vec2::new(280.0, 300.0);
 
         send(&mut app, window, &[(0, Started, a), (1, Started, b)]);
-        let pan = Vec2::new(60.0, 60.0);
+        // To the right they fly left, and up they look further down.
+        let pan = Vec2::new(60.0, -60.0);
         send(
             &mut app,
             window,
@@ -2361,16 +2365,34 @@ mod chase {
         send(&mut app, window, &[(2, Moved, a + down)]);
         let forward = *app.world().resource::<FlyState>();
         assert_eq!(forward.yaw, turned.yaw);
-        // Forward motion smoothly re-aligns pitch toward 0° (straight ahead).
-        assert!(
-            forward.pitch > turned.pitch && forward.pitch <= 0.0,
-            "{} -> {}",
-            turned.pitch,
-            forward.pitch
-        );
+        assert_eq!(forward.pitch, turned.pitch, "the player's own tilt stays");
         let ahead = Quat::from_rotation_y(turned.yaw) * Vec3::NEG_Z;
         let went = (forward.pos_m - turned.pos_m).as_vec3();
         assert!(went.normalize().dot(ahead) > 0.999, "{went}");
+
+        // Gliding too, until the fly has stopped: the next flight re-aligns the pitch toward 0°
+        // (straight ahead).
+        send(&mut app, window, &[(2, Ended, a + down)]);
+        for _ in 0..20 {
+            app.update();
+        }
+        let gliding = *app.world().resource::<FlyState>();
+        assert!(gliding.pos_m != forward.pos_m && gliding.pitch == forward.pitch);
+        send(&mut app, window, &[(3, Started, aside), (3, Ended, aside)]);
+        for _ in 0..200 {
+            app.update();
+        }
+        let rested = *app.world().resource::<FlyState>();
+        assert_eq!(rested.pitch, forward.pitch);
+        let on = Vec2::Y * 100.0;
+        send(&mut app, window, &[(2, Started, a), (2, Moved, a + on)]);
+        let again = *app.world().resource::<FlyState>();
+        assert!(
+            again.pitch > rested.pitch && again.pitch <= 0.0,
+            "{} -> {}",
+            rested.pitch,
+            again.pitch
+        );
     }
 
     #[test]
@@ -2519,11 +2541,16 @@ mod chase {
         assert!((forward.pos_m - turned.pos_m).dot(ahead) > 1.0);
         assert!(forward.pos_m.y < turned.pos_m.y);
         send(&mut app, window, &[(0, Ended, a + on)]);
-        // Two fingers tilt the view.
+        // Two fingers drag the view: up looks further down, and down looks up.
+        let pitch = |app: &App| app.world().resource::<FlyState>().pitch;
         send(&mut app, window, &[(1, Started, a), (2, Started, b)]);
+        let level = pitch(&app);
         let up = Vec2::Y * -40.0;
         send(&mut app, window, &[(1, Moved, a + up), (2, Moved, b + up)]);
-        assert!(app.world().resource::<FlyState>().pitch > forward.pitch);
+        let lower = pitch(&app);
+        assert!(lower < level);
+        send(&mut app, window, &[(1, Moved, a), (2, Moved, b)]);
+        assert!(pitch(&app) > lower);
         assert!(descends(&app));
     }
 
@@ -2569,6 +2596,86 @@ mod chase {
             app.update();
             assert_eq!(app.world().resource::<FlyState>().pos_m, end);
         }
+    }
+
+    /// Owner, 2026-12-27: the camera looks straight ahead below 10 m, also as the buttons take the
+    /// fly up or down, and there pinching and spreading do nothing.
+    #[test]
+    fn near_the_ground_the_camera_looks_ahead_and_pinches_do_nothing() {
+        use bevy::input::touch::TouchPhase::{Ended, Moved, Started};
+
+        use crate::flight_input::tests::send;
+        use crate::flight_input::{AutoClimb, Way};
+
+        let fly = |app: &App| *app.world().resource::<FlyState>();
+        let look = |app: &App| chase_look_pitch_deg(fly(app).pitch);
+        let put = |app: &mut App, agl_m: f64, look_deg: f64| {
+            let mut fly = app.world_mut().resource_mut::<FlyState>();
+            fly.pos_m.y = 500.0 + agl_m;
+            fly.pitch = pitch_for_look_deg(look_deg).to_radians();
+            app.update();
+        };
+        let (mut app, window) = descending();
+        app.world_mut().resource_mut::<AutoClimb>().stop();
+        let (a, b) = (Vec2::new(150.0, 300.0), Vec2::new(250.0, 300.0));
+        for (agl_m, spread_px, moves) in [
+            (12.0, 40.0, true),
+            (12.0, -40.0, true),
+            (9.0, 40.0, false),
+            (9.0, -40.0, false),
+        ] {
+            put(&mut app, agl_m, 0.0);
+            let start = fly(&app);
+            let apart = Vec2::X * spread_px * 0.5;
+            send(&mut app, window, &[(1, Started, a), (2, Started, b)]);
+            let to = [(1, Moved, a - apart), (2, Moved, b + apart)];
+            send(&mut app, window, &to);
+            let end = fly(&app);
+            assert_eq!(end.pos_m != start.pos_m, moves, "{agl_m} m, {spread_px} px");
+            if !moves {
+                assert_eq!(end, start);
+            }
+            let up = [(1, Ended, a - apart), (2, Ended, b + apart)];
+            send(&mut app, window, &up);
+        }
+
+        let toggle = |app: &mut App, way: Way| {
+            app.world_mut().resource_mut::<AutoClimb>().toggle(way);
+        };
+        put(&mut app, 0.5, 0.0);
+        toggle(&mut app, Way::Up);
+        let mut low = 0;
+        while fly(&app).pos_m.y < 540.0 {
+            app.update();
+            if fly(&app).pos_m.y <= 510.0 {
+                assert!(
+                    look(&app).abs() < 1e-3,
+                    "{} at {}",
+                    look(&app),
+                    fly(&app).pos_m
+                );
+                low += 1;
+            }
+        }
+        assert!(low > 5 && look(&app) > 45.0, "{low} {}", look(&app));
+        // Down again, a view the player had tilted comes back behind the fly there too.
+        toggle(&mut app, Way::Down);
+        let dragged = Vec2::Y * -60.0;
+        let to = [(1, Moved, a + dragged), (2, Moved, b + dragged)];
+        send(&mut app, window, &[(1, Started, a), (2, Started, b)]);
+        send(&mut app, window, &to);
+        let up = [(1, Ended, a + dragged), (2, Ended, b + dragged)];
+        send(&mut app, window, &up);
+        let tilted = look(&app);
+        while fly(&app).pos_m.y > 511.0 {
+            app.update();
+            assert!(descends(&app));
+            assert_eq!(look(&app), tilted, "{}", fly(&app).pos_m);
+        }
+        while descends(&app) {
+            app.update();
+        }
+        assert!(look(&app).abs() < 0.5, "{}", look(&app));
     }
 
     #[test]
@@ -4678,7 +4785,7 @@ fn region_motion_realigns_chase_pitch_across_all_flight_modes() {
     }
 
     // Pure vertical ascent and descent below 25 m AGL smoothly transition between 90° overhead at
-    // 25 m and 0° directly behind at 2 m AGL (staying 0° at and below 2 m AGL).
+    // 25 m and 0° directly behind at 10 m AGL (staying 0° at and below it).
     let mut low_down = FlyState {
         pos_m: DVec3::new(0.0, 30.0, 0.0),
         yaw: 0.0,
@@ -4700,7 +4807,7 @@ fn region_motion_realigns_chase_pitch_across_all_flight_modes() {
             "descending at {} m: {prev_down}° -> {look}°",
             low_down.pos_m.y
         );
-        if (10.0..=17.0).contains(&low_down.pos_m.y) && (15.0..=75.0).contains(&look) {
+        if (12.0..=23.0).contains(&low_down.pos_m.y) && (15.0..=75.0).contains(&look) {
             saw_down_mid = true;
         }
         prev_down = look;
@@ -4711,7 +4818,7 @@ fn region_motion_realigns_chase_pitch_across_all_flight_modes() {
     assert!(saw_down_mid, "never saw mid-transition angle descending");
     assert!(
         prev_down < 0.5,
-        "settled at {prev_down}° below 2 m descending"
+        "settled at {prev_down}° near the ground descending"
     );
 
     let mut low_up = FlyState {
@@ -4735,14 +4842,14 @@ fn region_motion_realigns_chase_pitch_across_all_flight_modes() {
             "ascending at {} m: {prev_up}° -> {look}°",
             low_up.pos_m.y
         );
-        if low_up.pos_m.y <= 2.0 {
+        if low_up.pos_m.y <= 10.0 {
             assert!(
                 look < 1e-3,
-                "stayed behind below 2 m ascending: {look}° at {} m",
+                "stayed behind below 10 m ascending: {look}° at {} m",
                 low_up.pos_m.y
             );
         }
-        if (10.0..=17.0).contains(&low_up.pos_m.y) && (15.0..=75.0).contains(&look) {
+        if (12.0..=23.0).contains(&low_up.pos_m.y) && (15.0..=75.0).contains(&look) {
             saw_up_mid = true;
         }
         prev_up = look;
