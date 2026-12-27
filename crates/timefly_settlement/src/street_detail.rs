@@ -1178,9 +1178,9 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
                 width,
                 height,
                 shop_id,
+                lang,
                 emblem,
                 wire_to,
-                ..
             } => {
                 shopfronts::shopfront_model(
                     &mut out,
@@ -1189,6 +1189,7 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
                     *width,
                     *height,
                     *shop_id,
+                    *lang,
                     *emblem,
                     wire_to.map(|w| w - o),
                 );

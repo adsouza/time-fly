@@ -20,7 +20,7 @@ use swash::scale::{Render, ScaleContext, Source};
 use swash::zeno::Format;
 use timefly_core::settlement::city::shopfronts::{
     SHOP_ATLAS_COLS, SHOP_ATLAS_H, SHOP_ATLAS_W, SHOP_CELL_H, SHOP_CELL_W, SHOPS, SignBadge,
-    SignLanguage, shop_name,
+    SignLanguage, shop_badge, shop_name,
 };
 use timefly_shell::scene::fonts::UI_BOLD_TTF;
 
@@ -251,7 +251,7 @@ impl SignRenderer {
         let ox = (u32::from(id) % SHOP_ATLAS_COLS) * SHOP_CELL_W;
         let oy = (u32::from(id) / SHOP_ATLAS_COLS) * SHOP_CELL_H;
         fill_cell(buf, ox, oy, entry.sign_bg, entry.sign_fg);
-        let badge_pad = draw_badge(buf, ox, oy, entry.badge, lang.is_rtl());
+        let badge_pad = draw_badge(buf, ox, oy, shop_badge(id, lang), lang.is_rtl());
         let text_x0 = ox + TEXT_PAD_X + if lang.is_rtl() { 0 } else { badge_pad };
         let avail_w = SHOP_CELL_W.saturating_sub(TEXT_PAD_X * 2 + badge_pad);
         let avail_h = SHOP_CELL_H - TEXT_PAD_Y * 2;
@@ -509,6 +509,15 @@ mod tests {
             }
             for &(name, id) in &badge_ids {
                 let entry = &SHOPS[id];
+                let active_badge = shop_badge(id as u16, lang);
+                if active_badge == SignBadge::None {
+                    assert_ne!(lang, SignLanguage::English);
+                    assert!(
+                        name == "Thread Bear" || name == "Buzz Kill",
+                        "unexpected suppressed badge for {name} in {lang:?}"
+                    );
+                    continue;
+                }
                 let ox = (id as u32 % SHOP_ATLAS_COLS) * SHOP_CELL_W;
                 let oy = (id as u32 / SHOP_ATLAS_COLS) * SHOP_CELL_H;
                 let x_range = if lang.is_rtl() {
