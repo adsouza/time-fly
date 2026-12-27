@@ -27,6 +27,9 @@ const SILVER: [u8; 3] = [172, 178, 184];
 const PINK: [u8; 3] = [214, 96, 134];
 const PURPLE: [u8; 3] = [132, 72, 158];
 const BLACK: [u8; 3] = [24, 24, 28];
+const TERRACOTTA: [u8; 3] = [182, 98, 66];
+const LINEN: [u8; 3] = [214, 200, 174];
+const OCHRE: [u8; 3] = [194, 146, 62];
 
 struct Rig {
     at: Vec3,
@@ -109,6 +112,13 @@ pub(super) fn prop_model(
         | ShopProp::SmilingMolar
         | ShopProp::ClinicPulse => services_prop(out, &rig, y_sign, width, z_side, prop, badge),
         ShopProp::LaundromatDrums | ShopProp::AwningOnly => {}
+        ShopProp::Amphorae
+        | ShopProp::PotteryVessels
+        | ShopProp::SpiceSacks
+        | ShopProp::BoltOfCloth
+        | ShopProp::ScrollRack
+        | ShopProp::BronzeCauldron
+        | ShopProp::ThermopoliumJars => ancient_prop(out, &rig, y_sign, z_side, prop),
         _ => era_prop(out, &rig, y_sign, z_side, prop),
     }
 }
@@ -812,6 +822,183 @@ fn services_prop(
                 RED,
                 Vec3::new(0.26, y + 0.52, 0.0),
                 Vec3::new(0.03, 0.22, 0.08),
+            );
+        }
+        _ => {}
+    }
+}
+
+fn ancient_prop(out: &mut HashMap<[u8; 3], Builder>, rig: &Rig, y: f32, z: f32, prop: ShopProp) {
+    match prop {
+        ShopProp::Amphorae => {
+            for dz in [-0.28, 0.24] {
+                rig.rod(
+                    out,
+                    TERRACOTTA,
+                    Vec3::new(0.46, 0.0, -z * 0.65 + dz),
+                    Vec3::new(0.46, 0.68, -z * 0.65 + dz),
+                    0.13,
+                );
+                rig.rod(
+                    out,
+                    TERRACOTTA,
+                    Vec3::new(0.46, 0.68, -z * 0.65 + dz),
+                    Vec3::new(0.46, 0.88, -z * 0.65 + dz),
+                    0.055,
+                );
+            }
+            rig.bracket(out, y + 0.22, z);
+            rig.rod(
+                out,
+                TERRACOTTA,
+                Vec3::new(0.54, y - 0.22, z),
+                Vec3::new(0.54, y + 0.04, z),
+                0.10,
+            );
+            rig.rod(
+                out,
+                TERRACOTTA,
+                Vec3::new(0.54, y + 0.04, z),
+                Vec3::new(0.54, y + 0.16, z),
+                0.045,
+            );
+        }
+        ShopProp::PotteryVessels => {
+            for (i, (r, h)) in [(0.11, 0.24), (0.09, 0.30), (0.12, 0.18)]
+                .into_iter()
+                .enumerate()
+            {
+                let dz = -0.95 + i as f32 * 0.42;
+                rig.rod(
+                    out,
+                    TERRACOTTA,
+                    Vec3::new(0.32, 0.96, dz),
+                    Vec3::new(0.32, 0.96 + h, dz),
+                    r,
+                );
+            }
+            rig.bracket(out, y + 0.22, z);
+            rig.rod(
+                out,
+                TERRACOTTA,
+                Vec3::new(0.54, y - 0.16, z),
+                Vec3::new(0.54, y + 0.08, z),
+                0.11,
+            );
+        }
+        ShopProp::SpiceSacks => {
+            for (i, spice) in [OCHRE, RED, YELLOW].into_iter().enumerate() {
+                let dz = -0.95 + i as f32 * 0.46;
+                rig.rod(
+                    out,
+                    LINEN,
+                    Vec3::new(0.34, 0.96, dz),
+                    Vec3::new(0.34, 1.24, dz),
+                    0.15,
+                );
+                rig.rod(
+                    out,
+                    spice,
+                    Vec3::new(0.34, 1.24, dz),
+                    Vec3::new(0.34, 1.36, dz),
+                    0.11,
+                );
+            }
+        }
+        ShopProp::BoltOfCloth => {
+            for (i, dye) in [BLUE, RED, OCHRE].into_iter().enumerate() {
+                let dz = -0.95 + i as f32 * 0.36;
+                rig.rod(
+                    out,
+                    dye,
+                    Vec3::new(0.46, 0.0, dz - 0.2),
+                    Vec3::new(0.28, 0.92, dz - 0.2),
+                    0.095,
+                );
+            }
+            rig.bracket(out, y + 0.22, z);
+            rig.box_at(
+                out,
+                RED,
+                Vec3::new(0.54, y - 0.14, z),
+                Vec3::new(0.22, 0.42, 0.05),
+            );
+        }
+        ShopProp::ScrollRack => {
+            rig.box_at(
+                out,
+                DARK_WOOD,
+                Vec3::new(0.32, 1.08, -0.55),
+                Vec3::new(0.28, 0.24, 0.86),
+            );
+            for i in 0..4 {
+                let dz = -0.84 + i as f32 * 0.20;
+                rig.rod(
+                    out,
+                    LINEN,
+                    Vec3::new(0.22, 1.14, dz),
+                    Vec3::new(0.48, 1.14, dz),
+                    0.045,
+                );
+            }
+            rig.bracket(out, y + 0.22, z);
+            rig.rod(
+                out,
+                LINEN,
+                Vec3::new(0.44, y - 0.06, z - 0.18),
+                Vec3::new(0.64, y - 0.06, z + 0.18),
+                0.06,
+            );
+        }
+        ShopProp::BronzeCauldron => {
+            rig.rod(
+                out,
+                BRASS,
+                Vec3::new(0.34, 0.96, -0.55),
+                Vec3::new(0.34, 1.24, -0.55),
+                0.17,
+            );
+            rig.bracket(out, y + 0.22, z);
+            rig.rod(
+                out,
+                BRASS,
+                Vec3::new(0.54, y - 0.20, z),
+                Vec3::new(0.54, y + 0.04, z),
+                0.16,
+            );
+            rig.rod(
+                out,
+                IRON,
+                Vec3::new(0.54, y + 0.04, z),
+                Vec3::new(0.54, y + 0.20, z),
+                0.025,
+            );
+        }
+        ShopProp::ThermopoliumJars => {
+            for (i, fill) in [PATTY, RED, OCHRE].into_iter().enumerate() {
+                let dz = -0.95 + i as f32 * 0.50;
+                rig.rod(
+                    out,
+                    TERRACOTTA,
+                    Vec3::new(0.32, 0.95, dz),
+                    Vec3::new(0.32, 1.03, dz),
+                    0.18,
+                );
+                rig.rod(
+                    out,
+                    fill,
+                    Vec3::new(0.32, 1.01, dz),
+                    Vec3::new(0.32, 1.05, dz),
+                    0.13,
+                );
+            }
+            rig.bracket(out, y + 0.22, z);
+            rig.rod(
+                out,
+                TERRACOTTA,
+                Vec3::new(0.54, y - 0.18, z),
+                Vec3::new(0.54, y + 0.06, z),
+                0.10,
             );
         }
         _ => {}

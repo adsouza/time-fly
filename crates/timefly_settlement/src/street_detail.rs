@@ -177,7 +177,8 @@ pub enum Piece {
         width: f32,
         height: f32,
         shop_id: u16,
-        lang: SignLanguage,
+        lang: Option<SignLanguage>,
+        ancient: bool,
         emblem: PharmacyEmblem,
         wire_to: Option<Vec3>,
     },
@@ -1179,6 +1180,7 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
                 height,
                 shop_id,
                 lang,
+                ancient,
                 emblem,
                 wire_to,
             } => {
@@ -1190,6 +1192,7 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
                     *height,
                     *shop_id,
                     *lang,
+                    *ancient,
                     *emblem,
                     wire_to.map(|w| w - o),
                 );

@@ -2,29 +2,38 @@
 //! calendar era, region- and era-aware pharmacy emblems, and the paired adjacent *Sole Mates*
 //! fishmonger + cobbler gag.
 //!
-//! All fascia signboards pack into one shared `2048 × 2048` texture atlas (`8 × 32` cells of
+//! All fascia signboards pack into one shared `2048 × 2304` texture atlas (`8 × 36` cells of
 //! `256 × 64` pixels each), so every storefront sign in a chunk renders in a single draw call.
 
 mod translations;
 
-pub use translations::{SignLanguage, shop_name, shop_region, sign_language};
+pub use translations::{
+    ShopfrontSign, SignLanguage, shop_name, shop_region, shopfront_sign, sign_language,
+};
 
 use crate::deep_time::YearCe;
 
 pub const SHOP_ATLAS_COLS: u32 = 8;
-pub const SHOP_ATLAS_ROWS: u32 = 32;
+pub const SHOP_ATLAS_ROWS: u32 = 36;
 pub const SHOP_CELL_W: u32 = 256;
 pub const SHOP_CELL_H: u32 = 64;
 pub const SHOP_ATLAS_W: u32 = SHOP_ATLAS_COLS * SHOP_CELL_W;
 pub const SHOP_ATLAS_H: u32 = SHOP_ATLAS_ROWS * SHOP_CELL_H;
 
 /// Total number of commercial shop entries in [`SHOPS`].
-pub const SHOP_COUNT: usize = 252;
+pub const SHOP_COUNT: usize = 284;
+/// Index of the first ancient/early-medieval shop entry in [`SHOPS`].
+pub const ANCIENT_SHOP_START: usize = 252;
+/// Number of ancient/early-medieval shop entries in [`SHOPS`].
+pub const ANCIENT_SHOP_COUNT: usize = SHOP_COUNT - ANCIENT_SHOP_START;
 
 const _: () = assert!(SHOPS.len() == SHOP_COUNT);
 
-/// First calendar year (CE) at which procedural urban commercial storefronts appear.
-pub const SHOPFRONTS_FROM_CE: f64 = 1200.0;
+/// First calendar year (CE) at which procedural urban commercial storefronts appear (3500 BCE).
+pub const SHOPFRONTS_FROM_CE: f64 = -3500.0;
+/// Boundary calendar year (CE) between open-fronted ancient/early-medieval stalls and glazed
+/// fascia storefronts.
+pub const MODERN_SHOPFRONTS_FROM_CE: f64 = 1200.0;
 
 /// Indices of the paired *Sole Mates* gag shops (always placed side by side).
 pub const SOLE_MATES_FISH: u16 = 0;
@@ -119,6 +128,13 @@ pub enum ShopProp {
     FloppyDisk,
     PixelScreen,
     AwningOnly,
+    Amphorae,
+    PotteryVessels,
+    SpiceSacks,
+    BoltOfCloth,
+    ScrollRack,
+    BronzeCauldron,
+    ThermopoliumJars,
 }
 
 /// Bitmask of world regions where a commercial storefront archetype may appear.
@@ -2648,6 +2664,346 @@ pub const SHOPS: &[ShopEntry] = &[
         C_CREAM,
         ShopRegions::EURASIA,
     ),
+    // Ancient & early-medieval market stalls (indices 252..=283, until 1199 CE)
+    regional_shop_entry(
+        "Grain & Flour Mill",
+        ShopProp::ProduceCrates,
+        SignBadge::None,
+        (-3500.0, 1199.0),
+        Some([168, 124, 52]),
+        [78, 54, 38],
+        [242, 232, 206],
+        ShopRegions::GLOBAL,
+    ),
+    regional_shop_entry(
+        "Clay & Pottery Kiln",
+        ShopProp::PotteryVessels,
+        SignBadge::None,
+        (-3500.0, 1199.0),
+        Some([154, 72, 46]),
+        [154, 72, 46],
+        [242, 232, 206],
+        ShopRegions::GLOBAL,
+    ),
+    regional_shop_entry(
+        "Hearth Bakery",
+        ShopProp::Pretzel,
+        SignBadge::None,
+        (-3500.0, 1199.0),
+        Some([168, 124, 52]),
+        [126, 42, 40],
+        [242, 232, 206],
+        ShopRegions::GLOBAL,
+    ),
+    regional_shop_entry(
+        "Bronze & Copper Smith",
+        ShopProp::BronzeCauldron,
+        SignBadge::None,
+        (-3500.0, 1199.0),
+        Some([78, 54, 38]),
+        [78, 54, 38],
+        [238, 196, 78],
+        ShopRegions::GLOBAL,
+    ),
+    regional_shop_entry(
+        "Woven Linen & Wool",
+        ShopProp::BoltOfCloth,
+        SignBadge::None,
+        (-3500.0, 1199.0),
+        Some([38, 56, 92]),
+        [38, 56, 92],
+        [236, 228, 208],
+        ShopRegions::GLOBAL,
+    ),
+    regional_shop_entry(
+        "Dyeworks & Cloth",
+        ShopProp::BoltOfCloth,
+        SignBadge::None,
+        (-3500.0, 1199.0),
+        Some([126, 42, 40]),
+        [126, 42, 40],
+        [242, 232, 206],
+        ShopRegions::GLOBAL,
+    ),
+    regional_shop_entry(
+        "Sandal & Leather Stall",
+        ShopProp::BootSign,
+        SignBadge::None,
+        (-3500.0, 1199.0),
+        Some([78, 54, 38]),
+        [78, 54, 38],
+        [242, 232, 206],
+        ShopRegions::GLOBAL,
+    ),
+    regional_shop_entry(
+        "Spices & Incense",
+        ShopProp::SpiceSacks,
+        SignBadge::None,
+        (-3500.0, 1199.0),
+        Some([168, 124, 52]),
+        [168, 124, 52],
+        [38, 28, 20],
+        ShopRegions::GLOBAL,
+    ),
+    regional_shop_entry(
+        "Dried Fruit & Dates",
+        ShopProp::ProduceCrates,
+        SignBadge::None,
+        (-3500.0, 1199.0),
+        Some([154, 72, 46]),
+        [74, 86, 48],
+        [242, 232, 206],
+        ShopRegions::GLOBAL,
+    ),
+    regional_shop_entry(
+        "Salt & Dried Fish",
+        ShopProp::FishSign,
+        SignBadge::None,
+        (-3500.0, 1199.0),
+        Some([36, 68, 112]),
+        [36, 68, 112],
+        [236, 228, 208],
+        ShopRegions::GLOBAL,
+    ),
+    regional_shop_entry(
+        "Butcher & Roasting Stall",
+        ShopProp::ButcherCleaver,
+        SignBadge::None,
+        (-3500.0, 1199.0),
+        Some([126, 42, 40]),
+        [126, 42, 40],
+        [236, 228, 208],
+        ShopRegions::GLOBAL,
+    ),
+    regional_shop_entry(
+        "Oil Lamp & Tallow Stall",
+        ShopProp::DippedCandles,
+        SignBadge::None,
+        (-3500.0, 1199.0),
+        Some([168, 124, 52]),
+        [78, 54, 38],
+        [238, 196, 78],
+        ShopRegions::GLOBAL,
+    ),
+    regional_shop_entry(
+        "Herbs & Unguents",
+        ShopProp::SpiceSacks,
+        SignBadge::None,
+        (-3500.0, 1199.0),
+        Some([74, 86, 48]),
+        [74, 86, 48],
+        [242, 232, 206],
+        ShopRegions::GLOBAL,
+    ),
+    regional_shop_entry(
+        "Gold & Bead Goldsmith",
+        ShopProp::BronzeCauldron,
+        SignBadge::None,
+        (-3500.0, 1199.0),
+        Some([36, 68, 112]),
+        [36, 68, 112],
+        [238, 196, 78],
+        ShopRegions::GLOBAL,
+    ),
+    regional_shop_entry(
+        "Iron Forge & Tools",
+        ShopProp::HorseshoeAnvil,
+        SignBadge::None,
+        (-1200.0, 1199.0),
+        Some([78, 54, 38]),
+        [42, 44, 48],
+        [236, 228, 208],
+        ShopRegions::GLOBAL,
+    ),
+    regional_shop_entry(
+        "Timber & Carpentry",
+        ShopProp::Barrels,
+        SignBadge::None,
+        (-3500.0, 1199.0),
+        Some([78, 54, 38]),
+        [154, 72, 46],
+        [236, 228, 208],
+        ShopRegions::GLOBAL,
+    ),
+    regional_shop_entry(
+        "Wine & Amphora Cellar",
+        ShopProp::Amphorae,
+        SignBadge::None,
+        (-2500.0, 1199.0),
+        Some([126, 42, 40]),
+        [126, 42, 40],
+        [238, 196, 78],
+        ShopRegions::FRANGISTAN.or(ShopRegions::EURASIA),
+    ),
+    regional_shop_entry(
+        "Olive Oil & Amphorae",
+        ShopProp::Amphorae,
+        SignBadge::None,
+        (-2500.0, 1199.0),
+        Some([74, 86, 48]),
+        [74, 86, 48],
+        [236, 228, 208],
+        ShopRegions::FRANGISTAN.or(ShopRegions::MENA),
+    ),
+    regional_shop_entry(
+        "Hot Cookshop Counter",
+        ShopProp::ThermopoliumJars,
+        SignBadge::None,
+        (-600.0, 1199.0),
+        Some([154, 72, 46]),
+        [154, 72, 46],
+        [238, 196, 78],
+        ShopRegions::FRANGISTAN.or(ShopRegions::MENA),
+    ),
+    regional_shop_entry(
+        "Garum & Pickled Fish",
+        ShopProp::Amphorae,
+        SignBadge::None,
+        (-500.0, 700.0),
+        Some([36, 68, 112]),
+        [36, 68, 112],
+        [242, 232, 206],
+        ShopRegions::FRANGISTAN.or(ShopRegions::MENA),
+    ),
+    regional_shop_entry(
+        "Fuller & Cloth Press",
+        ShopProp::BoltOfCloth,
+        SignBadge::None,
+        (-500.0, 1199.0),
+        Some([236, 228, 208]),
+        [38, 56, 92],
+        [242, 232, 206],
+        ShopRegions::FRANGISTAN.or(ShopRegions::MENA),
+    ),
+    regional_shop_entry(
+        "Papyrus & Scroll Scribe",
+        ShopProp::ScrollRack,
+        SignBadge::None,
+        (-1000.0, 1199.0),
+        Some([168, 124, 52]),
+        [242, 232, 206],
+        [78, 54, 38],
+        ShopRegions::FRANGISTAN
+            .or(ShopRegions::MENA)
+            .or(ShopRegions::SOUTH_ASIA)
+            .or(ShopRegions::EAST_ASIA)
+            .or(ShopRegions::EURASIA),
+    ),
+    regional_shop_entry(
+        "Perfumer & Attar Stall",
+        ShopProp::SpiceSacks,
+        SignBadge::None,
+        (-2500.0, 1199.0),
+        Some([36, 68, 112]),
+        [38, 56, 92],
+        [238, 196, 78],
+        ShopRegions::MENA
+            .or(ShopRegions::SOUTH_ASIA)
+            .or(ShopRegions::SUB_SAHARAN_AFRICA)
+            .or(ShopRegions::SOUTHEAST_ASIA),
+    ),
+    regional_shop_entry(
+        "Carpet & Loom Bazaar",
+        ShopProp::BoltOfCloth,
+        SignBadge::None,
+        (-1000.0, 1199.0),
+        Some([126, 42, 40]),
+        [126, 42, 40],
+        [238, 196, 78],
+        ShopRegions::MENA
+            .or(ShopRegions::EURASIA)
+            .or(ShopRegions::SOUTH_ASIA),
+    ),
+    regional_shop_entry(
+        "Copper & Brass Souk",
+        ShopProp::BronzeCauldron,
+        SignBadge::None,
+        (-2000.0, 1199.0),
+        Some([168, 124, 52]),
+        [78, 54, 38],
+        [238, 196, 78],
+        ShopRegions::MENA
+            .or(ShopRegions::SOUTH_ASIA)
+            .or(ShopRegions::EURASIA),
+    ),
+    regional_shop_entry(
+        "Silk & Brocade House",
+        ShopProp::BoltOfCloth,
+        SignBadge::None,
+        (-500.0, 1199.0),
+        Some([126, 42, 40]),
+        [38, 56, 92],
+        [238, 196, 78],
+        ShopRegions::EAST_ASIA
+            .or(ShopRegions::SOUTH_ASIA)
+            .or(ShopRegions::MENA)
+            .or(ShopRegions::EURASIA)
+            .or(ShopRegions::SOUTHEAST_ASIA),
+    ),
+    regional_shop_entry(
+        "Tea & Broth Stall",
+        ShopProp::SteamingMug,
+        SignBadge::None,
+        (-200.0, 1199.0),
+        Some([74, 86, 48]),
+        [74, 86, 48],
+        [242, 232, 206],
+        ShopRegions::EAST_ASIA.or(ShopRegions::SOUTHEAST_ASIA),
+    ),
+    regional_shop_entry(
+        "Noodle & Dumpling Stall",
+        ShopProp::NoodleBowl,
+        SignBadge::None,
+        (100.0, 1199.0),
+        Some([154, 72, 46]),
+        [126, 42, 40],
+        [242, 232, 206],
+        ShopRegions::EAST_ASIA
+            .or(ShopRegions::SOUTHEAST_ASIA)
+            .or(ShopRegions::EURASIA),
+    ),
+    regional_shop_entry(
+        "Porcelain & Lacquerware",
+        ShopProp::PotteryVessels,
+        SignBadge::None,
+        (-500.0, 1199.0),
+        Some([36, 68, 112]),
+        [36, 68, 112],
+        [236, 228, 208],
+        ShopRegions::EAST_ASIA.or(ShopRegions::SOUTHEAST_ASIA),
+    ),
+    regional_shop_entry(
+        "Medicinal Herbs Hall",
+        ShopProp::PotteryVessels,
+        SignBadge::None,
+        (-500.0, 1199.0),
+        Some([78, 54, 38]),
+        [74, 86, 48],
+        [238, 196, 78],
+        ShopRegions::EAST_ASIA
+            .or(ShopRegions::SOUTH_ASIA)
+            .or(ShopRegions::SOUTHEAST_ASIA),
+    ),
+    regional_shop_entry(
+        "Rice Wine Tavern",
+        ShopProp::Amphorae,
+        SignBadge::None,
+        (-1000.0, 1199.0),
+        Some([154, 72, 46]),
+        [78, 54, 38],
+        [242, 232, 206],
+        ShopRegions::EAST_ASIA.or(ShopRegions::SOUTHEAST_ASIA),
+    ),
+    regional_shop_entry(
+        "Betel & Sweetmeat Stall",
+        ShopProp::SpiceSacks,
+        SignBadge::None,
+        (-500.0, 1199.0),
+        Some([168, 124, 52]),
+        [154, 72, 46],
+        [238, 196, 78],
+        ShopRegions::SOUTH_ASIA.or(ShopRegions::SOUTHEAST_ASIA),
+    ),
 ];
 
 /// Returns the UV rectangle `(uv_min, uv_max)` in the shared sign atlas, inset by half a texel
@@ -2820,14 +3176,33 @@ mod tests {
                 .map(|id| shop(id).name)
                 .collect()
         };
-        assert!(active_names(1100.0).is_empty());
+        assert!(active_names(-4000.0).is_empty());
         assert_eq!(
-            pick_shop(YearCe(1100.0), ShopRegions::GLOBAL, 0, true),
+            pick_shop(YearCe(-4000.0), ShopRegions::GLOBAL, 0, true),
             None
         );
 
+        let y_bronze = active_names(-2500.0);
+        assert!(y_bronze.contains(&"Clay & Pottery Kiln"));
+        assert!(y_bronze.contains(&"Bronze & Copper Smith"));
+        assert!(!y_bronze.contains(&"Iron Forge & Tools"));
+        assert!(!y_bronze.contains(&"Heavy Metal"));
+
+        let y1 = active_names(1.0);
+        assert!(y1.contains(&"Hot Cookshop Counter"));
+        assert!(y1.contains(&"Garum & Pickled Fish"));
+        assert!(y1.contains(&"Iron Forge & Tools"));
+        assert!(!y1.contains(&"Heavy Metal"));
+
+        let y1026 = active_names(1026.0);
+        assert!(y1026.contains(&"Hot Cookshop Counter"));
+        assert!(y1026.contains(&"Noodle & Dumpling Stall"));
+        assert!(!y1026.contains(&"Garum & Pickled Fish"));
+        assert!(!y1026.contains(&"Heavy Metal"));
+
         let y1450 = active_names(1450.0);
         assert!(y1450.contains(&"Heavy Metal"));
+        assert!(!y1450.contains(&"Hot Cookshop Counter"));
         assert!(!y1450.contains(&"Dots & Dashes"));
         assert!(!y1450.contains(&"Byte Me"));
 
@@ -2977,6 +3352,25 @@ mod tests {
                 assert!(
                     count >= 30,
                     "region {r:?} in {year} has only {count} active shops"
+                );
+            }
+        }
+        for r in [
+            ShopRegions::FRANGISTAN,
+            ShopRegions::MENA,
+            ShopRegions::SOUTH_ASIA,
+            ShopRegions::EAST_ASIA,
+            ShopRegions::SOUTHEAST_ASIA,
+            ShopRegions::SUB_SAHARAN_AFRICA,
+            ShopRegions::EURASIA,
+        ] {
+            for year in [-2500.0, -500.0, 1.0, 700.0, 1026.0] {
+                let count = (ANCIENT_SHOP_START..SHOPS.len())
+                    .filter(|&i| active_in_region(i as u16, YearCe(year), r))
+                    .count();
+                assert!(
+                    count >= 15,
+                    "ancient region {r:?} in {year} has only {count} active shops"
                 );
             }
         }

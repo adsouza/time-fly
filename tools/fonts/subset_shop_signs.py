@@ -57,7 +57,7 @@ FACES = [
         "Devanagari.ttf",
         f"{NOTO_BASE}/NotoSansDevanagari/NotoSansDevanagari-Bold.ttf",
         "046ae364827052d146898fa1cdd95d4557af7b3d9a724598a550063f1548f136",
-        ("hi",),
+        ("hi", "sa"),
     ),
     (
         "Bengali",
@@ -103,7 +103,7 @@ FACES = [
     ),
 ]
 
-LATIN_LANGS = ("es", "fr", "pt", "de", "it", "nl", "pl", "tr", "id", "sw")
+LATIN_LANGS = ("es", "fr", "pt", "de", "it", "nl", "pl", "tr", "id", "sw", "la")
 
 
 def collect_codepoints(stems: tuple[str, ...], non_ascii_only: bool) -> set[int]:
