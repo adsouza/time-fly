@@ -19,6 +19,8 @@ use super::models::{Lod, Model};
 use super::parts::{block, face, slab, wire};
 use crate::geometry::Builder;
 
+mod promenade;
+
 /// The towers' and approaches' granite and limestone.
 const MASONRY: [u8; 3] = [176, 166, 146];
 /// The shadow inside an arch seen from far off, and the approaches' street arches.
@@ -29,8 +31,6 @@ const STEEL: [u8; 3] = [190, 172, 138];
 const DECK: [u8; 3] = [96, 92, 86];
 /// The roadways' surface.
 const ROAD: [u8; 3] = [74, 74, 76];
-/// The promenade's boards.
-const BOARDS: [u8; 3] = [150, 118, 84];
 /// International Orange, the Golden Gate Bridge's paint.
 const INTERNATIONAL_ORANGE: [u8; 3] = [192, 54, 36];
 /// The steel style's anchorages, pylons and piers.
@@ -65,10 +65,6 @@ const FOOTING_M: f32 = crate::RIVER_FOOTING_M;
 const DECK_DEPTH_M: f32 = 2.0;
 /// How much lower (m) the road meets the towers than it crosses mid-span (the deck's camber).
 const CAMBER_M: f32 = 5.2;
-/// The promenade's height above the roadways (m), its width and thickness.
-const PROMENADE_RISE_M: f32 = 5.5;
-const PROMENADE_WIDTH_M: f32 = 5.0;
-const PROMENADE_THICK_M: f32 = 0.5;
 /// The cables pass at least this far (m) over the trusses' top chords.
 const CABLE_OVER_TRUSS_M: f32 = 1.0;
 /// Over how many metres before an anchorage the trusses fade into the masonry.
@@ -356,7 +352,7 @@ impl Bridge {
         }
     }
 
-    /// Whether `x` passes through a tower's middle pier, where the promenade parts.
+    /// Whether `x` passes through a tower.
     fn in_tower(&self, x: f32, margin: f32) -> bool {
         self.towers_x()
             .iter()
@@ -448,8 +444,10 @@ pub fn suspension_bridge(params: &SuspensionBridge, seat: &Seat, lod: Lod) -> Op
     towers(&mut m, &br, lod);
     anchorages_and_approaches(&mut m, &br, lod);
     deck(&mut m, &br, lod);
+    promenade::build(&mut m, &br, lod);
     cables(&mut m, &br, lod);
     colliders(&mut m, &br);
+    promenade::colliders(&mut m, &br);
     Some(m)
 }
 
@@ -767,11 +765,15 @@ fn approach_bay(m: &mut Model, br: &Bridge, bay: &Bay, open: &Opening, stone: [u
         MASONRY[2].saturating_sub(12),
     ]);
     let ([x0, x1], [a, z]) = (bay.sides, open.edges);
-    for (lo, hi, top) in [(x0, a, a), (z, x1, z)] {
-        block(
+    // The piers' tops slope with the road: level ones stood up out of it as steps.
+    for (lo, hi) in [(x0, a), (z, x1)] {
+        ribbon(
             b,
-            Vec3::new(lo + s, -FOOTING_M, -hw),
-            Vec3::new(hi + s, br.road(top), hw),
+            &[lo + s, hi + s],
+            0.0,
+            hw,
+            |x| br.road(x - s),
+            |_| -FOOTING_M,
         );
     }
     let wall = m.part(stone);
@@ -808,7 +810,13 @@ fn anchorages_and_approaches(m: &mut Model, br: &Bridge, lod: Lod) {
             Vec3::new(hi, a.z, a.y / 2.0),
         );
     }
+    // The road runs on over the anchorages and down the approaches.
+    for [end, outer, inner] in [[e0, a0 - a.x, a0], [e1, a1 + a.x, a1]] {
+        pave(m, br, &[end.min(outer), end.max(outer)]);
+        pave(m, br, &[outer.min(inner), outer.max(inner)]);
+    }
     if lod == Lod::Far {
+        let b = m.part(MASONRY);
         for (from, to) in [(e0, a0 - a.x), (a1 + a.x, e1)] {
             let xs = samples(from, to, SEGMENT_M);
             let shifted: Vec<f32> = xs.iter().map(|x| x + s).collect();
@@ -913,6 +921,25 @@ fn steel_anchorages_and_viaducts(m: &mut Model, br: &Bridge) {
     }
 }
 
+/// The roadways' surface along `xs` (before the shift), just over what carries it.
+fn pave(m: &mut Model, br: &Bridge, xs: &[f32]) {
+    let half = br.deck_w / 2.0 - 0.4;
+    let at = |x: f32, z: f32| Vec3::new(x + br.shift, br.road(x) + 0.02, z);
+    let r = m.part(ROAD);
+    for w in xs.windows(2) {
+        face(
+            r,
+            &[
+                at(w[0], -half),
+                at(w[1], -half),
+                at(w[1], half),
+                at(w[0], half),
+            ],
+            Vec3::Y,
+        );
+    }
+}
+
 fn deck(m: &mut Model, br: &Bridge, lod: Lod) {
     let s = br.shift;
     let [a0, a1] = br.anchors_x();
@@ -927,47 +954,10 @@ fn deck(m: &mut Model, br: &Bridge, lod: Lod) {
     };
     let depth = br.deck_depth();
     ribbon(m.part(side), &shifted, 0.0, hw, road, |x| road(x) - depth);
-    let r = m.part(ROAD);
-    for w in shifted.windows(2) {
-        let (x0, x1) = (w[0], w[1]);
-        face(
-            r,
-            &[
-                Vec3::new(x0, road(x0) + 0.02, -hw + 0.4),
-                Vec3::new(x1, road(x1) + 0.02, -hw + 0.4),
-                Vec3::new(x1, road(x1) + 0.02, hw - 0.4),
-                Vec3::new(x0, road(x0) + 0.02, hw - 0.4),
-            ],
-            Vec3::Y,
-        );
-    }
+    pave(m, br, &xs);
     if lod == Lod::Far || br.style == Style::Steel {
         return;
     }
-    // The promenade, raised over the roadways, parting round the towers' middle piers.
-    let boards = m.part(BOARDS);
-    let mut run: Vec<f32> = Vec::new();
-    let flush = |run: &mut Vec<f32>, b: &mut Builder| {
-        if run.len() > 1 {
-            ribbon(
-                b,
-                run,
-                0.0,
-                PROMENADE_WIDTH_M / 2.0,
-                |x| road(x) + PROMENADE_RISE_M,
-                |x| road(x) + PROMENADE_RISE_M - PROMENADE_THICK_M,
-            );
-        }
-        run.clear();
-    };
-    for &x in &xs {
-        if br.in_tower(x, 1.0) || br.truss_at(x) < PROMENADE_RISE_M {
-            flush(&mut run, boards);
-        } else {
-            run.push(x + s);
-        }
-    }
-    flush(&mut run, boards);
     // The trusses on each cable's line: a top chord, and at full detail the diagonals.
     let steel = m.part(br.paint);
     let chord = |x: f32| road(x) + br.truss_at(x - s);
@@ -995,10 +985,14 @@ fn deck(m: &mut Model, br: &Bridge, lod: Lod) {
                 continue;
             }
             let (lo, hi) = if i % 2 == 0 { (x0, x1) } else { (x1, x0) };
+            // Under a tower's balcony they stop at its boards, which they carry.
+            let top = br
+                .balcony_underside(w[0], w[1], z)
+                .map_or(chord(hi), |under| under.min(chord(hi)));
             wire(
                 steel,
                 Vec3::new(lo, road(lo) - DECK_DEPTH_M, z),
-                Vec3::new(hi, chord(hi), z),
+                Vec3::new(hi, top, z),
                 0.08,
             );
         }
@@ -1202,38 +1196,27 @@ fn colliders(m: &mut Model, br: &Bridge) {
     }
     // The cables: each piece rises little, so its box hugs the cable.
     let rise = CABLE_COLLIDER_RISE_M.max(CABLE_COLLIDER_RISE_SHARE * br.sag);
-    // The cables on each side of the deck share their boxes, as the stays and suspenders
-    // between them make a web the fly doesn't pass.
+    // Each cable has its own boxes: the fly passes between two that hang side by side.
     let [t0, t1] = br.towers_x();
     let (c0, c1) = (a0 + ANCHOR_ENTRY_M.x, a1 - ANCHOR_ENTRY_M.x);
-    let sides = [
-        br.cables
-            .iter()
-            .copied()
-            .filter(|z| *z < 0.0)
-            .collect::<Vec<_>>(),
-        br.cables.iter().copied().filter(|z| *z >= 0.0).collect(),
-    ];
-    for side in sides.iter().filter(|s| !s.is_empty()) {
-        let lo_z = side.iter().copied().fold(f32::INFINITY, f32::min);
-        let hi_z = side.iter().copied().fold(f32::NEG_INFINITY, f32::max);
-        for (from, to) in [(c0, t0), (t0, t1), (t1, c1)] {
-            let mut x = from;
-            while x < to - 1e-3 {
-                let y0 = br.cable(x).unwrap_or(0.0);
-                let mut step = SEGMENT_M * 4.0;
-                while step > 0.5 && (br.cable((x + step).min(to)).unwrap_or(y0) - y0).abs() > rise {
-                    step /= 2.0;
-                }
-                let next = (x + step).min(to);
-                let y1 = br.cable(next).unwrap_or(y0);
+    for (from, to) in [(c0, t0), (t0, t1), (t1, c1)] {
+        let mut x = from;
+        while x < to - 1e-3 {
+            let y0 = br.cable(x).unwrap_or(0.0);
+            let mut step = SEGMENT_M * 4.0;
+            while step > 0.5 && (br.cable((x + step).min(to)).unwrap_or(y0) - y0).abs() > rise {
+                step /= 2.0;
+            }
+            let next = (x + step).min(to);
+            let y1 = br.cable(next).unwrap_or(y0);
+            for z in &br.cables {
                 add(
                     m,
-                    Vec3::new(x + s, y0.min(y1) - 0.3, lo_z - 0.3),
-                    Vec3::new(next + s, y0.max(y1) + 0.3, hi_z + 0.3),
+                    Vec3::new(x + s, y0.min(y1) - 0.3, z - 0.3),
+                    Vec3::new(next + s, y0.max(y1) + 0.3, z + 0.3),
                 );
-                x = next;
             }
+            x = next;
         }
     }
 }
