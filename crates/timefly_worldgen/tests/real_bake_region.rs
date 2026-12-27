@@ -5828,7 +5828,7 @@ fn narrow_harbours_draw_their_water_and_the_thames_is_drawn_once() {
     /// Water that must be drawn: name, latitude, longitude.
     type Probe = (&'static str, f64, f64);
     // Region centre, then the water that must be drawn there.
-    let sites: [((f64, f64), &[Probe]); 4] = [
+    let sites: [((f64, f64), &[Probe]); 5] = [
         (
             (-33.855, 151.21),
             &[
@@ -5858,6 +5858,15 @@ fn narrow_harbours_draw_their_water_and_the_thames_is_drawn_once() {
             &[
                 ("the Thames under Tower Bridge", 51.5055, -0.0754),
                 ("the Thames at Westminster Bridge", 51.5008, -0.1216),
+            ],
+        ),
+        // The Hudson's gorge through the Highlands, whose cells the elevation grid averages with
+        // the hills beside it to 80 m and more (a sandy neck across the river, 2026-12-27).
+        (
+            (40.5267, -74.0079),
+            &[
+                ("the Hudson off Yonkers", 40.9400, -73.9070),
+                ("the Hudson at the Bear Mountain Bridge", 41.3203, -73.9832),
             ],
         ),
     ];
@@ -5923,10 +5932,12 @@ fn narrow_harbours_draw_their_water_and_the_thames_is_drawn_once() {
             );
             wet_by_probe.push(wet);
         }
-        if lat > 51.0 {
-            // The Thames joins Westminster Bridge to Tower Bridge along texel sides: two wet
-            // texels meeting only at a corner draw a land neck between them.
+        if lat > 51.0 || water[0].0.contains("Hudson") {
+            // The Thames joins Westminster Bridge to Tower Bridge along texel sides, and the
+            // Hudson joins its two probes: two wet texels meeting only at a corner draw a land
+            // neck between them.
             let (start, goal) = (wet_by_probe[1][0], &wet_by_probe[0]);
+            let span = if lat > 51.0 { 30 } else { 200 };
             let mut seen = std::collections::HashSet::from([start]);
             let mut queue = std::collections::VecDeque::from([start]);
             let mut joined = false;
@@ -5936,7 +5947,7 @@ fn narrow_harbours_draw_their_water_and_the_thames_is_drawn_once() {
                     break;
                 }
                 for t in [(r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)] {
-                    let near = t.0.abs_diff(start.0) < 30 && t.1.abs_diff(start.1) < 30;
+                    let near = t.0.abs_diff(start.0) < span && t.1.abs_diff(start.1) < span;
                     if near && is_wet(t) && seen.insert(t) {
                         queue.push_back(t);
                     }
@@ -5944,7 +5955,8 @@ fn narrow_harbours_draw_their_water_and_the_thames_is_drawn_once() {
             }
             assert!(
                 joined,
-                "the Thames at ({lat}, {lon}) breaks between Westminster and Tower Bridge"
+                "the water at ({lat}, {lon}) breaks between {} and {}",
+                water[1].0, water[0].0
             );
         }
     }

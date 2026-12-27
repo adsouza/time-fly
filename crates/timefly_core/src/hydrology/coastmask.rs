@@ -118,7 +118,7 @@ fn land_metres(lat: f64, lon: f64, year: CalendarYear) -> f64 {
     match settled(lat, lon) {
         Some(true) => coarse_metres(LIMIT, lat),
         Some(false) => coarse_metres(-LIMIT, lat),
-        None => land_metres_searching(lat, lon, year),
+        None => land_metres_searching(lat, lon, year, true),
     }
 }
 
@@ -127,8 +127,8 @@ fn coarse_metres(units: f64, lat: f64) -> f64 {
     units * (1852.0 / LON_UNITS) * lat.to_radians().cos().max(0.01)
 }
 
-/// [`land_metres`] where a shore may be near.
-fn land_metres_searching(lat: f64, lon: f64, year: CalendarYear) -> f64 {
+/// [`land_metres`] where a shore may be near, with the harbour boxes' shores where `harbours`.
+fn land_metres_searching(lat: f64, lon: f64, year: CalendarYear, harbours: bool) -> f64 {
     let coarse = coarse_metres(land_units(lat, lon), lat);
     let blend = |under: f64, over: Option<(f64, f64)>| match over {
         Some((fine, weight)) => under + (fine - under) * weight,
@@ -136,10 +136,10 @@ fn land_metres_searching(lat: f64, lon: f64, year: CalendarYear) -> f64 {
     };
     // A harbour box over an island box (the IJsselmeer's in the Wadden's) blends into the
     // island shore across its edge, not into the coast mask.
-    let today = blend(
-        blend(coarse, islands::shore_m(lat, lon)),
-        harbours::shore_m(lat, lon),
-    );
+    let mut today = blend(coarse, islands::shore_m(lat, lon));
+    if harbours {
+        today = blend(today, harbours::shore_m(lat, lon));
+    }
     unmade(today, lat, lon, year)
 }
 
@@ -424,13 +424,15 @@ pub mod harbours {
     }
 
     /// The boxes' settings that the game reads from `data/hydrology/harbours.json` (the rest
-    /// is the bake's): each box's bounds, its `river_mouth_m`, whether it `draws_lakes` and its
-    /// `land_top_m`.
+    /// is the bake's): each box's bounds, its `river_mouth_m`, whether it `draws_lakes`, its
+    /// `land_top_m`, its `channel_ground_m` and whether it `routes_by_mask`.
     struct Setting {
         bbox: [f64; 4],
         river_mouth_m: f64,
         draws_lakes: bool,
         land_top_m: Option<f64>,
+        channel_ground_m: Option<f64>,
+        routes_by_mask: bool,
     }
 
     fn settings() -> &'static [Setting] {
@@ -446,6 +448,9 @@ pub mod harbours {
             #[serde(default)]
             draws_lakes: bool,
             land_top_m: Option<f64>,
+            channel_ground_m: Option<f64>,
+            #[serde(default)]
+            routes_by_mask: bool,
         }
         static SETTINGS: OnceLock<Vec<Setting>> = OnceLock::new();
         SETTINGS.get_or_init(|| {
@@ -454,12 +459,20 @@ pub mod harbours {
             config
                 .boxes
                 .into_iter()
-                .filter(|b| b.river_mouth_m > 0.0 || b.draws_lakes || b.land_top_m.is_some())
+                .filter(|b| {
+                    b.river_mouth_m > 0.0
+                        || b.draws_lakes
+                        || b.land_top_m.is_some()
+                        || b.channel_ground_m.is_some()
+                        || b.routes_by_mask
+                })
                 .map(|b| Setting {
                     bbox: b.bbox,
                     river_mouth_m: b.river_mouth_m,
                     draws_lakes: b.draws_lakes,
                     land_top_m: b.land_top_m,
+                    channel_ground_m: b.channel_ground_m,
+                    routes_by_mask: b.routes_by_mask,
                 })
                 .collect()
         })
@@ -486,6 +499,22 @@ pub mod harbours {
     /// Bonnet Carré Spillway, leaving the river below undrawn (2026-12-11).
     pub(crate) fn river_mouth_m(lat: f64, lon: f64) -> f64 {
         setting(lat, lon).map_or(0.0, |b| b.river_mouth_m)
+    }
+
+    /// The highest ground (m) the box's water floods: its `channel_ground_m`, else
+    /// [`HARBOUR_CHANNEL_GROUND_M`]. The Hudson's gorge through the Highlands, 400 to 600 m
+    /// wide between hills of 300 m and more, averages with them into cells of 80 to 120 m
+    /// (ETOPO 2022), which left dry necks across the river at Anthony's Nose and West Point.
+    pub(crate) fn channel_ground_m(lat: f64, lon: f64) -> f64 {
+        setting(lat, lon)
+            .and_then(|b| b.channel_ground_m)
+            .unwrap_or(HARBOUR_CHANNEL_GROUND_M)
+    }
+
+    /// Whether the hydrology's lattice keeps to the coast mask inside the box at the point
+    /// ([`surveyed_node_water`]).
+    pub(crate) fn routes_by_mask(lat: f64, lon: f64) -> bool {
+        setting(lat, lon).is_some_and(|b| b.routes_by_mask)
     }
 
     /// Whether a box that `draws_lakes` holds the point past its edge band's middle: there its
@@ -729,6 +758,20 @@ pub fn surveyed_water(dir: RenderDir, year: CalendarYear) -> bool {
     land_metres(lat, lon, year) <= 0.0
 }
 
+/// [`surveyed_water`] for a node of the hydrology's lattice: inside a harbour box that
+/// `routes_by_mask`, the shore beneath the box's own. The nodes lie 10 km apart, and the
+/// Hudson's course ends at the one past Peekskill: 2 km from the river in OpenStreetMap, it
+/// read as land, so the pass ran the Hudson on overland into the Hackensack's valley and the
+/// region lost the Hackensack (2026-12-27).
+pub(crate) fn surveyed_node_water(dir: RenderDir, year: CalendarYear) -> bool {
+    let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+    if harbours::routes_by_mask(lat, lon) {
+        land_metres_searching(lat, lon, year, false) <= 0.0
+    } else {
+        land_metres(lat, lon, year) <= 0.0
+    }
+}
+
 /// How deep surveyed water stands where the one-arcminute DEM reads it as ground. A channel
 /// a cell or two wide (the Hudson and East River at New York, Newark Bay, the Arthur Kill) is
 /// averaged with its banks into a cell at about 0 m, though it is 10 to 20 m deep. Sea level
@@ -837,12 +880,13 @@ pub fn harbour_bridge(
 }
 
 /// The highest ground a region floods where the survey holds water at `dir`:
-/// [`SURVEYED_CHANNEL_GROUND_M`], rising to [`HARBOUR_CHANNEL_GROUND_M`] inside a harbour box
-/// (across its edge band, with its weight).
+/// [`SURVEYED_CHANNEL_GROUND_M`], rising to the box's own limit ([`harbours::channel_ground_m`])
+/// inside a harbour box (across its edge band, with its weight).
 pub fn channel_ground_m(dir: RenderDir) -> f64 {
     let (lat, lon) = geo_to_latlon(render_to_geo(dir));
     let weight = harbours::shore_m(lat, lon).map_or(0.0, |(_, w)| w);
-    SURVEYED_CHANNEL_GROUND_M + (HARBOUR_CHANNEL_GROUND_M - SURVEYED_CHANNEL_GROUND_M) * weight
+    let harbour_m = harbours::channel_ground_m(lat, lon);
+    SURVEYED_CHANNEL_GROUND_M + (harbour_m - SURVEYED_CHANNEL_GROUND_M) * weight
 }
 
 /// How far the sea must stand above today's before surveyed land the DEM reads as sea floor
@@ -1498,6 +1542,36 @@ mod harbour_tests {
         ] {
             assert!(!water(lat, lon), "{place}");
         }
+    }
+
+    /// The Hudson runs unbroken from Yonkers to West Point, and its water floods the
+    /// ground the elevation grid averages with the gorge's hills; other boxes keep the usual
+    /// limit (sandy necks across the river past Peekskill and at Hastings, 2026-12-27). The
+    /// pass still ends the river at its node by Peekskill, which lies on land.
+    #[test]
+    fn the_hudson_floods_its_gorge_through_the_highlands() {
+        let at = |lat: f64, lon: f64| geo_to_render(latlon_to_geo(lat, lon));
+        for (place, lat, lon) in [
+            ("off Yonkers", 40.9400, -73.9070),
+            ("off Hastings", 40.9950, -73.8900),
+            ("the Tappan Zee", 41.0700, -73.8850),
+            ("Haverstraw Bay", 41.2150, -73.9300),
+            ("Peekskill Bay", 41.2830, -73.9450),
+            ("off Anthony's Nose", 41.3140, -73.9800),
+            ("the Bear Mountain Bridge", 41.3203, -73.9832),
+            ("off Garrison", 41.3800, -73.9520),
+        ] {
+            assert!(surveyed_water(at(lat, lon), TODAY_CE), "{place}");
+            assert_eq!(channel_ground_m(at(lat, lon)), 160.0, "{place}");
+        }
+        assert!(
+            !surveyed_water(at(41.3225, -73.9700), TODAY_CE),
+            "Anthony's Nose"
+        );
+        let node = at(41.30835, -73.94535);
+        assert!(!surveyed_water(node, TODAY_CE) && surveyed_node_water(node, TODAY_CE));
+        let manhattan = at(40.7500, -74.0150);
+        assert_eq!(channel_ground_m(manhattan), HARBOUR_CHANNEL_GROUND_M);
     }
 
     #[test]

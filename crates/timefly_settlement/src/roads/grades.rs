@@ -1,5 +1,6 @@
 //! A tile's ordinary and profiled roads, collected across dated frames before drawing.
 //! A grade travels along shared map vertices, never across intersecting lines.
+use super::openings::Carriageway;
 use super::*;
 use crate::street_detail;
 use timefly_core::cell_map::{CellMap, CellSet};
@@ -649,6 +650,7 @@ impl Edge {
             near_shore: false,
         };
         drawn.reserve_levels(survey, lo, hi);
+        drawn.note_surface(survey, [lo, hi], [start, end]);
         if !survey.detail.chunks() {
             return;
         }
@@ -871,6 +873,33 @@ impl Drawn<'_> {
         }
     }
 
+    /// Notes the road's surface for the walls of raised roads to keep off: not a path's, whose
+    /// sidewalk along a bridge would open the bridge's own wall.
+    fn note_surface(&self, survey: &mut Survey, tile: [DVec2; 2], nodes: [Option<&Node>; 2]) {
+        let edge = self.edge;
+        if edge.path || edge.crossing == 3 {
+            return;
+        }
+        let normals = if self.raised(edge.a, edge.b) {
+            [
+                self.normal(edge.a, nodes[0], 1.),
+                self.normal(edge.b, nodes[1], -1.),
+            ]
+        } else {
+            [self.axis.perp(); 2]
+        };
+        let side = |p| normals[0].lerp(normals[1], self.along(p) / self.length) * self.half;
+        // A bridge's row doesn't say which way its traffic runs.
+        Carriageway::note(
+            survey,
+            [edge.a, edge.b],
+            tile,
+            side,
+            |p| self.rise(p),
+            false,
+        );
+    }
+
     fn ground(&self, p: DVec2) -> f32 {
         drawn_ground_m(&self.source.grid, &self.source.settings, p.x, p.y, 0)
     }
@@ -1046,7 +1075,9 @@ impl Drawn<'_> {
         if raised {
             let parapets = !self.edge.path && max_rise >= 1.5;
             chunk.freeways.push(
-                freeway::Span::ordinary(corners, self.edge.colour, column).with_parapets(parapets),
+                freeway::Span::ordinary(corners, self.edge.colour, column)
+                    .with_lifts([u, v].map(|p| self.rise(p)))
+                    .with_parapets(parapets),
             );
         } else {
             chunk.roads.push(Strip {

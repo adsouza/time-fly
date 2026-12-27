@@ -190,7 +190,7 @@ mod tests {
                 let (la, lo) = geo_to_latlon(render_to_geo(dir));
                 let limit = coarse_metres(if settled { LIMIT } else { -LIMIT }, la);
                 for year in YEARS {
-                    let searched = land_metres_searching(la, lo, year);
+                    let searched = land_metres_searching(la, lo, year, true);
                     assert_eq!(searched, limit, "{lat} {lon} at {la} {lo} in {year:?}");
                     assert_eq!(land_metres(la, lo, year), searched, "{la} {lo}");
                 }
