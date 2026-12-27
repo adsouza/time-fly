@@ -1308,6 +1308,18 @@ water level, even when the renderer loads them in separate batches.
 These present-day records do not establish construction dates or port activity.
 Earlier years retain their dated OHM features.
 
+### Marinas
+
+[Marina outlines](industry/modern/marinas.json) say which of those docks have yachts, sailboats
+and small motor boats along them. They are the 492 OpenStreetMap `leisure=marina` areas that reach
+a pier survey area, from the land use of the same Overture release (© OpenStreetMap contributors
+and Overture Maps Foundation, ODbL 1.0), widened by 8 m. Each row is one outline: longitude and
+latitude in turn, in 1e-5 degrees. Run
+`uv run --script tools/bakers/bake_marinas.py /tmp/marina-cache` to rebuild the table. A dock with
+four or more finger piers counts as a marina without an outline too. No survey counts the boats:
+their sizes, kinds and the one berth in eight left empty are rendering assumptions
+([rules](../crates/timefly_core/src/maritime/marinas.rs)).
+
 ## Dated OpenHistoricalMap waterways
 
 The worldwide import adds dated channels, surveyed bank and reservoir outlines, dams and weirs to the regional hydrology. The import guide describes time bounds, precedence, coverage and reproduction. [Audit and source ledgers](hydrology/ohm/README.md)
