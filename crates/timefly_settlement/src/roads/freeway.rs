@@ -1,5 +1,6 @@
 //! Present-day motorway and trunk profiles. The bake solves relative heights
 //! on connected ways. Clip only afterwards so streaming can't reset a grade.
+use super::openings::{Carriageway, Opening, standing};
 use super::*;
 use timefly_core::flight::obstacles::{Obstacle, SlabBottom};
 use timefly_core::settlement::OrientedRect;
@@ -67,6 +68,10 @@ pub struct Span {
     pub(crate) length: f32,
     pub(crate) deck: bool,
     pub(crate) parapets: bool,
+    /// Where its parapets and edge lines are left out: on another road's surface.
+    pub(crate) openings: Vec<Opening>,
+    /// The lifts over the ground at its start and end.
+    pub(crate) lifts: [f32; 2],
     pub(crate) column: Option<Column>,
 }
 
@@ -364,6 +369,9 @@ impl Segment {
         if let Some((a, b)) = clip(start, end, lo - margin, hi + margin) {
             profile.levels(survey, a, b, axis.perp(), rise);
         }
+        let side = |p| normal_a.lerp(normal_b, along(p) / length) * profile.half_width();
+        let one_way = profile.flags & TWO_WAY == 0;
+        Carriageway::note(survey, [start, end], [lo, hi], side, rise, one_way);
         if !survey.detail.chunks() {
             return;
         }
@@ -379,7 +387,7 @@ impl Segment {
             0.0
         };
         let section = |p: DVec2| {
-            let side = normal_a.lerp(normal_b, along(p) / length) * profile.half_width();
+            let side = side(p);
             let lift = rise(p) as f32;
             let centre_h = ground(p);
             let water_level = blended_surface_m(&source.grid, p.x, p.y);
@@ -447,6 +455,8 @@ impl Segment {
                     length: len as f32,
                     deck: rise(u).max(rise(v)) > 0.01 || shallow_wet,
                     parapets: true,
+                    openings: Vec::new(),
+                    lifts: [rise(u) as f32, rise(v) as f32],
                     column,
                 });
         }
@@ -492,12 +502,28 @@ impl Span {
             length: 0.,
             deck: true,
             parapets: true,
+            openings: Vec::new(),
+            lifts: [0.; 2],
         }
+    }
+
+    pub fn with_lifts(mut self, lifts: [f64; 2]) -> Self {
+        self.lifts = lifts.map(|h| h as f32);
+        self
     }
 
     pub fn with_parapets(mut self, parapets: bool) -> Self {
         self.parapets = parapets;
         self
+    }
+
+    /// The road surface it draws.
+    pub fn carriageway(&self) -> Carriageway {
+        Carriageway {
+            corners: self.corners.map(|p| p.as_dvec3().xz()),
+            lifts: self.lifts,
+            one_way: self.lanes > 0 && !self.two_way,
+        }
     }
 
     // One set of vertices for the mesh, the fly and the chase camera.
@@ -570,10 +596,13 @@ impl Span {
             Self::slab(concrete, obstacles, p, depth, offset);
             if self.parapets {
                 let w = (0.31 / width).min(0.10);
-                for edge in [ribbon(0., w), ribbon(1. - w, 1.)] {
-                    let cap = edge.map(|v| v + Vec3::Y * 0.91);
-                    quad(concrete, cap);
-                    Self::slab(concrete, obstacles, cap, 0.91, offset);
+                for (side, [a, b, c, d]) in [(0, ribbon(0., w)), (1, ribbon(1. - w, 1.))] {
+                    for [u, v] in standing(&self.openings, side) {
+                        let cap = [a.lerp(b, u), a.lerp(b, v), d.lerp(c, v), d.lerp(c, u)]
+                            .map(|v| v + Vec3::Y * 0.91);
+                        quad(concrete, cap);
+                        Self::slab(concrete, obstacles, cap, 0.91, offset);
+                    }
                 }
             }
             if let Some(Column { top, floor, .. }) = self.column {
@@ -601,8 +630,10 @@ impl Span {
                     .map(|p| p + Vec3::Y * 0.055),
             );
         };
-        for edge in [0.58 / width, 1. - 0.58 / width] {
-            stripe(edge, 0.105, 0., self.length);
+        for (side, edge) in [(0, 0.58 / width), (1, 1. - 0.58 / width)] {
+            for [u, v] in standing(&self.openings, side) {
+                stripe(edge, 0.105, u * self.length, v * self.length);
+            }
         }
         for lane in 1..self.lanes {
             let at = f32::from(lane) / f32::from(self.lanes);
@@ -816,6 +847,8 @@ mod tests {
         for x in [20., 40., 60., 80.] {
             let point = Vec3::new(x, 13.03, 0.);
             chunk.freeways.push(Span {
+                openings: Vec::new(),
+                lifts: [12.8; 2],
                 corners: [
                     point + Vec3::Z * 6.,
                     point + Vec3::Z * 6. + Vec3::X * 12.,

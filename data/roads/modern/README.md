@@ -52,7 +52,7 @@ The packs leave out the lanes between the rows of a parking lot (`service=parkin
 
 The renderer estimates a 6.4 m lift for mapped road bridges without a freeway profile and 4.2 m for paths. These are heights above the local ground or water surface, before the road surface offset and deck thickness. The same estimates apply to dated roads. Approaches lose 8 cm of lift per metre along connected roads. A tile includes nearby vertices outside its boundary so an approach can continue across tiles and survey records. Fords stay at surface level and tunnels stay hidden.
 
-Both bridge types use the drawn road triangles for flight and chase camera collisions. The deck, edge barriers, pillar caps and shafts are solid. The space between pillars stays open. Pillar locations are estimates that avoid mapped lower roads and building footprints. Actual clearances depend on terrain and the available map data.
+Both bridge types use the drawn road triangles for flight and chase camera collisions. The deck, edge barriers, pillar caps and shafts are solid. An edge barrier or painted edge line is left out where it would lie on another road at the same level, so a slip road opens onto the lanes it joins. Two carriageways running opposite ways keep the barriers and lines between them unless they overlap by more than a metre. The space between pillars stays open. Pillar locations are estimates that avoid mapped lower roads and building footprints. Actual clearances depend on terrain and the available map data.
 
 ### Freeway profiles
 
