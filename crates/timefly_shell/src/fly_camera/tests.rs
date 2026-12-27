@@ -4585,46 +4585,24 @@ fn region_motion_realigns_chase_pitch_across_all_flight_modes() {
         assert!((tilted.pitch - expected).abs() < 1e-6, "{agl_m} m");
     }
 
-    // At the ground clearance floor (or resting on a roof), holding descend (`Q` or `W+Q`) cannot
-    // descend any further, so the camera does not swing overhead or tilt into the ground.
-    for move_local in [Vec3::new(0.0, -0.3, 0.0), Vec3::new(0.0, -0.3, -1.0)] {
-        let mut s = FlyState {
-            pos_m: DVec3::new(0.0, f64::from(FLY_CLEARANCE_M), 0.0),
-            yaw: 0.0,
-            pitch: 0.0,
-            ..default()
-        };
-        for _ in 0..60 {
-            s = fly_step(s, input(move_local, 1.0 / 60.0), flat(0.0));
+    // At the ground clearance floor (even over elevated terrain), holding descend (`Q` or `W+Q`)
+    // cannot descend any further, so the camera does not swing overhead or tilt into the ground.
+    for surface_y in [0.0, 140.0] {
+        for move_local in [Vec3::new(0.0, -0.3, 0.0), Vec3::new(0.0, -0.3, -1.0)] {
+            let mut s = FlyState {
+                pos_m: DVec3::new(0.0, surface_y + f64::from(FLY_CLEARANCE_M), 0.0),
+                yaw: 0.0,
+                pitch: 0.0,
+                ..default()
+            };
+            for _ in 0..60 {
+                s = fly_step(s, input(move_local, 1.0 / 60.0), flat(surface_y));
+            }
+            assert!(
+                chase_look_pitch_deg(s.pitch).abs() < 1e-3,
+                "at floor ({surface_y} m ASL) with {move_local}: {}",
+                chase_look_pitch_deg(s.pitch)
+            );
         }
-        assert!(
-            chase_look_pitch_deg(s.pitch).abs() < 1e-3,
-            "at floor with {move_local}: {}",
-            chase_look_pitch_deg(s.pitch)
-        );
     }
-    let roof = Obstacle::OrientedBox {
-        centre_m: DVec3::new(0.0, 5.0, 0.0),
-        half_m: Vec3::new(10.0, 5.0, 10.0),
-        yaw: 0.0,
-    };
-    let mut on_roof = FlyState {
-        pos_m: DVec3::new(0.0, 10.0 + f64::from(FLY_RADIUS_M), 0.0),
-        yaw: 0.0,
-        pitch: 0.0,
-        ..default()
-    };
-    for _ in 0..60 {
-        on_roof = super::fly_step(
-            on_roof,
-            input(Vec3::new(0.0, -0.3, 0.0), 1.0 / 60.0),
-            flat(0.0),
-            &[roof],
-        );
-    }
-    assert!(
-        chase_look_pitch_deg(on_roof.pitch).abs() < 1e-3,
-        "on roof: {}",
-        chase_look_pitch_deg(on_roof.pitch)
-    );
 }
