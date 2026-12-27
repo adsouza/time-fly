@@ -3025,11 +3025,15 @@ fn the_dive_swaps_worlds_under_the_cloud() {
     assert!(frames[..swap].iter().all(|f| !f.region_camera));
     assert!(frames[swap..].iter().all(|f| f.region_camera));
     assert_pose_follows_the_camera(&frames);
-    // The fly at the cloud base, heading north as it did over the globe, at the start pitch;
-    // the chase camera exactly at its wanted pose (no glide from the stale one).
+    // The fly at the cloud base, heading north as it did over the globe, overhead because it is
+    // above `CHASE_OVERHEAD_MIN_AGL_M`; the chase camera exactly at its wanted pose.
     assert_eq!(at.fly.pos_m, DVec3::new(0.0, REGION_CLOUD_BASE_M, 0.0));
     assert!(at.fly.yaw.abs() < 1e-6, "{}", at.fly.yaw);
-    assert_eq!(at.fly.pitch, FlyState::default().pitch);
+    assert_eq!(
+        at.fly.pitch,
+        crate::fly_camera::pitch_for_look_deg(timefly_core::flight::chase::CHASE_OVERHEAD_DEG)
+            .to_radians()
+    );
     let want = crate::fly_camera::region_chase_pose(&at.fly, |_, _| 500.0);
     let want = Transform::from_translation(at.origin.to_render(want.eye))
         .looking_at(at.origin.to_render(want.target), want.up.as_vec3());

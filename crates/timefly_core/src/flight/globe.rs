@@ -5,6 +5,7 @@ use bevy_math::DVec3;
 use super::altitudes::{
     DIVE_ALTITUDE_KM, GLOBE_MAX_ALTITUDE_KM, GLOBE_MAX_TURN_DEG_PER_S, GLOBE_START_ALTITUDE_KM,
 };
+use super::speed::cap_vertical_speed_while_cruising;
 use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::globe::EARTH_RADIUS_KM;
 
@@ -53,12 +54,15 @@ impl GlobeFlight {
 /// plain (1x) speed: the horizontal speed is the larger of `|forward|` and `|strafe|` along the
 /// normalised direction, and the vertical speed is `climb`, independent of it. `turn_rad`
 /// already includes drag and is positive to the left, as `yaw` is in the regions.
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Copy, Clone, Debug, Default, PartialEq)]
 pub struct GlobeInput {
     pub forward: f64,
     pub strafe: f64,
     pub turn_rad: f64,
     pub climb: f64,
+    /// Discrete scroll wheel climb burst (separate from continuous `climb` so wheel ticks are
+    /// never capped by cruising speed).
+    pub scroll_climb: f64,
     pub dt_s: f64,
 }
 
@@ -81,6 +85,19 @@ pub fn globe_speed_km_s(altitude_km: f64, multiple: f64) -> f64 {
 pub fn globe_max_cruise_multiple(altitude_km: f64) -> f64 {
     GLOBE_MAX_TURN_DEG_PER_S.to_radians() * (EARTH_RADIUS_KM + altitude_km)
         / (SPEED_PER_ALTITUDE * altitude_km)
+}
+
+/// The globe's vertical speed (km/s) at `altitude_km` for `forward`, `strafe`, and `climb`
+/// multiples. Pure vertical motion stays uncapped; while cruising (`forward != 0.0`), vertical
+/// speed is capped at half the horizontal cruise speed.
+pub fn globe_climb_km_s(altitude_km: f64, forward: f64, strafe: f64, climb: f64) -> f64 {
+    let raw = climb * globe_speed_km_s(altitude_km, 1.0);
+    if forward != 0.0 {
+        let cruise = globe_speed_km_s(altitude_km, forward.abs().max(strafe.abs()));
+        cap_vertical_speed_while_cruising(raw, cruise, forward.abs())
+    } else {
+        raw
+    }
 }
 
 /// Advances the fly one frame: turn about up, then travel along the great circle toward the
@@ -114,10 +131,14 @@ pub fn globe_fly_step(state: GlobeFlight, input: GlobeInput) -> GlobeFlight {
         out.dir = new_dir;
         out.heading = new_heading.normalize();
     }
-    // The vertical speed is its own multiple of the plain speed, whatever the cruise (ruling
-    // F1-R1: a fast descent is never slowed by forward input).
-    let climb_speed = globe_speed_km_s(state.altitude_km, 1.0);
-    out.altitude_km = (state.altitude_km + input.climb * climb_speed * input.dt_s)
+    let scroll_climb = if input.scroll_climb.is_finite() {
+        input.scroll_climb
+    } else {
+        0.0
+    };
+    let climb_speed = globe_climb_km_s(state.altitude_km, input.forward, input.strafe, input.climb)
+        + scroll_climb * globe_speed_km_s(state.altitude_km, 1.0);
+    out.altitude_km = (state.altitude_km + climb_speed * input.dt_s)
         .clamp(GLOBE_MIN_ALTITUDE_KM, GLOBE_MAX_ALTITUDE_KM);
     out
 }
@@ -147,13 +168,14 @@ pub fn predicted_dive_point(
             return Some((s.dir, t_s));
         }
         // The last step stops at the dive altitude rather than flying a whole step past it.
-        let sink_km_s = -climb * globe_speed_km_s(s.altitude_km, 1.0);
+        let sink_km_s = -globe_climb_km_s(s.altitude_km, forward, strafe, climb);
         let dt_s = DT_S.min(above / sink_km_s);
         let input = GlobeInput {
             forward,
             strafe,
             turn_rad: 0.0,
             climb,
+            scroll_climb: 0.0,
             dt_s,
         };
         s = globe_fly_step(s, input);
@@ -196,6 +218,7 @@ mod tests {
             strafe: 0.0,
             turn_rad: 0.0,
             climb: 0.0,
+            scroll_climb: 0.0,
             dt_s,
         }
     }
@@ -213,11 +236,11 @@ mod tests {
         // No descent, no dive.
         assert_eq!(predicted_dive_point(s, 1.0, 0.0, 0.0, 4.0), None);
         assert_eq!(predicted_dive_point(s, 1.0, 0.0, 0.5, 4.0), None);
-        // Forward at the descent's own multiple: the ground track is the height to lose seen
-        // from the centre, ln((R + 800) / (R + dive)) radians ahead.
-        let (ahead, _) = predicted_dive_point(s, 1.0, 0.0, -1.0, 4.0).unwrap();
+        // Forward at 2x while descending at -1x (uncapped since 1 <= 0.5 * 2): the ground track
+        // is twice the height to lose seen from the centre.
+        let (ahead, _) = predicted_dive_point(s, 2.0, 0.0, -1.0, 4.0).unwrap();
         let angle = ahead.dot(s.dir).clamp(-1.0, 1.0).acos();
-        let want = ((EARTH_RADIUS_KM + 800.0) / (EARTH_RADIUS_KM + DIVE_ALTITUDE_KM)).ln();
+        let want = 2.0 * ((EARTH_RADIUS_KM + 800.0) / (EARTH_RADIUS_KM + DIVE_ALTITUDE_KM)).ln();
         assert!((angle - want).abs() < 0.01 * want, "{angle} vs {want}");
         assert!((ahead - s.dir).dot(s.heading) > 0.0, "along the heading");
         // A frame-by-frame flight with the same input lands where it predicts, within the one
@@ -228,6 +251,7 @@ mod tests {
             strafe: 0.0,
             turn_rad: 0.0,
             climb: -0.5,
+            scroll_climb: 0.0,
             dt_s: 1.0 / 60.0,
         };
         while f.altitude_km > DIVE_ALTITUDE_KM {
@@ -320,8 +344,7 @@ mod tests {
 
     #[test]
     fn globe_climb_is_its_multiple_of_the_plain_speed() {
-        // A -4 climb descends at 4x the plain speed, whatever the forward multiple, even where
-        // the ground track's cap holds the forward speed back (ruling F1-R1).
+        // Pure descent (-4x) stays uncapped; cruising caps vertical speed at half the cruise speed.
         for alt in [3_000.0, GLOBE_MAX_ALTITUDE_KM] {
             let mut s = GlobeFlight::start(0.0, 0.0);
             s.altitude_km = alt;
@@ -331,12 +354,16 @@ mod tests {
                     strafe: 0.0,
                     turn_rad: 0.0,
                     climb: -4.0,
+                    scroll_climb: 0.0,
                     dt_s: 0.01,
                 };
                 alt - globe_fly_step(s, input).altitude_km
             };
-            let want = 4.0 * globe_speed_km_s(alt, 1.0) * 0.01;
-            for forward in [0.0, 1.0, 4.0, -1.0] {
+            let pure = 4.0 * globe_speed_km_s(alt, 1.0) * 0.01;
+            assert!((drop(0.0) - pure).abs() < 1e-9, "{alt} km, pure");
+            for forward in [1.0_f64, 4.0, -1.0] {
+                let cruise = globe_speed_km_s(alt, forward.abs());
+                let want = pure.min(0.5 * cruise * 0.01);
                 assert!((drop(forward) - want).abs() < 1e-9, "{alt} km, {forward}");
             }
         }
@@ -351,6 +378,7 @@ mod tests {
                 strafe,
                 turn_rad: 0.0,
                 climb: 0.0,
+                scroll_climb: 0.0,
                 dt_s: 0.01,
             };
             let t = globe_fly_step(s, input);
@@ -370,6 +398,7 @@ mod tests {
             strafe: 0.0,
             turn_rad: 0.0,
             climb: 1.0,
+            scroll_climb: 0.0,
             dt_s: 1.0,
         };
         assert_eq!(globe_fly_step(s, up).altitude_km, GLOBE_MAX_ALTITUDE_KM);
@@ -386,6 +415,7 @@ mod tests {
             strafe: 0.0,
             turn_rad: 0.1,
             climb: 0.0,
+            scroll_climb: 0.0,
             dt_s: DT,
         };
         let t = globe_fly_step(s, input);

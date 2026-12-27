@@ -444,9 +444,8 @@ fn a_minus_four_climb_is_the_old_fast_descent() {
         (alone.y + f64::from(4.0 * fly_speed(500.0))).abs() < 1e-3,
         "{alone}"
     );
-    // Strafing while descending fast: the strafe keeps its speed, and the descent is 4x
-    // the plain speed (ruling F1-R1: whatever the horizontal input), never slowed by
-    // forward input.
+    // Strafing while descending fast: pure vertical and strafe-only keep 4x; cruising caps
+    // descent at half the cruise speed.
     let strafe = |down: f32| wish(Vec3::new(1.0, -down, 0.0));
     assert!((strafe(4.0).x - strafe(1.0).x).abs() < 1e-9);
     assert!((strafe(4.0).y - alone.y).abs() < 1e-9);
@@ -454,12 +453,18 @@ fn a_minus_four_climb_is_the_old_fast_descent() {
         Vec3::new(0.0, -4.0, -4.0),
         Vec3::new(0.0, -4.0, -1.0),
         Vec3::new(1.0, -4.0, -4.0),
-        Vec3::new(1.0, -4.0, 0.0),
-        Vec3::new(0.0, -4.0, 1.0),
     ] {
-        let y = wish(horizontal).y;
-        assert!(y <= alone.y + 1e-9, "{horizontal}: {y} against {}", alone.y);
+        let v = wish(horizontal);
+        let want_y = -0.5 * v.xz().length();
+        assert!(
+            (v.y - want_y).abs() < 1e-9,
+            "{horizontal}: {} against {want_y}",
+            v.y
+        );
     }
+    // Reverse at 1x also caps vertical speed to half the cruise speed.
+    let rev = wish(Vec3::new(0.0, -4.0, 1.0));
+    assert!((rev.y + 0.5 * rev.xz().length()).abs() < 1e-9, "{rev}");
     // Climbing at 1x is the plain speed up.
     assert!((wish(Vec3::Y).y - f64::from(fly_speed(500.0))).abs() < 1e-3);
 }
@@ -507,38 +512,47 @@ fn strafe_with_cruise_is_no_faster_than_the_larger() {
 }
 
 /// Review fix round 1 (ruling F1-R1): horizontal input never slows the full descent. With
-/// the climb throttle at −4x and any cruise or a strafe, the fly descends at least as fast
-/// as with the descent alone: 4x the descend speed.
+/// Pure vertical descent and strafe-only descent stay at −4x; cruising caps vertical speed to
+/// half the horizontal cruise speed.
 #[test]
 fn horizontal_input_never_slows_the_full_descent() {
     let s = FlyState {
         pos_m: DVec3::new(0.0, 500.0, 0.0),
         ..default()
     };
-    let vertical = |cruise: f32, codes: &[KeyCode]| {
+    let wish = |cruise: f32, codes: &[KeyCode]| {
         let k = held(cruise, CLIMB_RANGE.0, codes);
         let i = FlyInput {
             move_local: k.move_local,
             ..input(Vec3::ZERO, 0.01)
         };
-        fly_wish(&s, &i, &flat(0.0)).velocity.y
+        fly_wish(&s, &i, &flat(0.0)).velocity
     };
-    let alone = vertical(0.0, &[]);
+    let alone = wish(0.0, &[]).y;
     assert!(
         (alone + f64::from(4.0 * fly_speed(500.0))).abs() < 1e-3,
         "{alone}"
     );
+    // Strafe without cruising keeps the full −4x descent.
+    let strafe = wish(0.0, &[KeyCode::ShiftLeft, KeyCode::ArrowLeft]);
+    assert!(
+        strafe.y <= alone + 1e-9,
+        "strafe only: {} m/s against {alone} m/s",
+        strafe.y
+    );
+    // Cruising caps vertical speed to half the horizontal cruise speed.
     for (cruise, codes) in [
         (4.0, &[][..]),
         (1.0, &[]),
         (-1.0, &[]),
-        (0.0, &[KeyCode::ShiftLeft, KeyCode::ArrowLeft]),
         (4.0, &[KeyCode::ShiftLeft, KeyCode::ArrowRight]),
     ] {
-        let y = vertical(cruise, codes);
+        let v = wish(cruise, codes);
+        let want_y = (-0.5 * v.xz().length()).max(alone);
         assert!(
-            y <= alone + 1e-9,
-            "cruise {cruise}, {codes:?}: {y} m/s against {alone} m/s"
+            (v.y - want_y).abs() < 1e-9,
+            "cruise {cruise}, {codes:?}: {} m/s against {want_y} m/s",
+            v.y
         );
     }
     // Full cruise still flies at 4x, with the descent beside it.
@@ -719,7 +733,7 @@ fn a_hitch_frames_fast_descent_never_tunnels_through_a_boulder() {
 #[test]
 fn descending_across_a_trunk_top_bounces_before_passing_it() {
     let state = FlyState {
-        pos_m: DVec3::new(0.0, 21.0, 2.0),
+        pos_m: DVec3::new(0.0, 20.6, 2.0),
         ..low(0.0, 2.0, 0.0)
     };
     let trunk = Obstacle::Capsule {
@@ -1066,10 +1080,7 @@ fn obstacle_case(
             // speed: the larger horizontal multiple and the vertical one, at right angles
             // (4 each at most: √2 × 4, ruling F1-R1; a faded bounce adds nothing once the
             // cooldown is over).
-            let agl = (before.pos_m.y - ground(before.pos_m.x, before.pos_m.z)) as f32;
-            let m = clamp_axes(step.move_local);
-            let share = m.x.abs().max(m.z.abs()).hypot(m.y + step.scroll_climb);
-            let fastest = fly_speed(agl) * share;
+            let fastest = wish.length() as f32;
             prop_assert!(
                 bump.speed_mps <= fastest * (1.0 + 1e-5),
                 "{bump:?} vs {fastest}"
@@ -3380,7 +3391,7 @@ mod chase {
         let ground = flight_surface_m(&grid, &LodSettings::region(), 0.0, 0.0);
         let floor = ground + f64::from(FLY_CLEARANCE_M);
         let start = FlyState {
-            pos_m: DVec3::new(0.0, ground + 100.0, 0.0),
+            pos_m: DVec3::new(0.0, ground + 500.0, 0.0),
             ..skimming()
         };
         let mut app = app(&grid, start);
@@ -3398,6 +3409,9 @@ mod chase {
             fell > 2.0 && forward > 8.0,
             "fell {fell} m, forward {forward} m"
         );
+        // Switch to vertical scrolling (Minecraft mode) for descending straight onto the floor
+        // (Unity dolly levels out to 0° behind the fly below 100 m AGL).
+        app.insert_resource(crate::flight_input::ControlScheme::Minecraft);
         // Plenty more lines than the height holds: it rests on the floor, no lower.
         for _ in 0..160 {
             scroll_lines_once(&mut app, 3.0);
@@ -4392,43 +4406,86 @@ fn a_fast_car_crossing_between_frames_hits_a_hovering_fly() {
 
 #[test]
 fn region_motion_realigns_chase_pitch_across_all_flight_modes() {
-    let run = |start_pitch_deg: f32, move_local: Vec3| {
+    let run_at = |agl_m: f64, start_pitch_deg: f32, move_local: Vec3| {
         let mut s = FlyState {
-            pos_m: DVec3::new(0.0, 2_000.0, 0.0),
+            pos_m: DVec3::new(0.0, agl_m, 0.0),
             yaw: 0.0,
             pitch: start_pitch_deg.to_radians(),
             ..default()
         };
-        for _ in 0..240 {
+        for _ in 0..120 {
             s = fly_step(s, input(move_local, 1.0 / 60.0), flat(0.0));
         }
         chase_look_pitch_deg(s.pitch)
     };
+    let run = |start_pitch_deg: f32, move_local: Vec3| run_at(2_000.0, start_pitch_deg, move_local);
 
     // Cruising forward (level) -> 0° straight ahead.
     assert!(run(-45.0, Vec3::new(0.0, 0.0, -1.0)).abs() < 0.1);
     // Cruising forward + ascending -> 0° straight ahead.
     assert!(run(-60.0, Vec3::new(0.0, 1.0, -1.0)).abs() < 0.1);
-    // Cruising forward + descending -> along velocity ray (45° for equal speeds).
+    // Cruising forward + descending -> capped vertical speed (0.5 vs 1.0 -> atan2(0.5, 1.0)).
+    let diag_want = 0.5f64.atan2(1.0).to_degrees();
     let diag = run(0.0, Vec3::new(0.0, -1.0, -1.0));
-    assert!((diag - 45.0).abs() < 0.1, "{diag}");
+    assert!((diag - diag_want).abs() < 0.1, "{diag} vs {diag_want}");
     // Pure descending -> 90° overhead.
     assert!((run(0.0, Vec3::new(0.0, -1.0, 0.0)) - 90.0).abs() < 0.1);
     // Pure ascending -> 90° overhead.
     assert!((run(0.0, Vec3::new(0.0, 1.0, 0.0)) - 90.0).abs() < 0.1);
     // Reversing (level) -> 0° straight ahead.
     assert!(run(-45.0, Vec3::new(0.0, 0.0, 1.0)).abs() < 0.1);
-    // Reversing + ascending -> facing -v (45° forward and down).
+    // Reversing + ascending -> facing -v (capped vertical speed 0.5 vs 1.0).
     let rev_up = run(0.0, Vec3::new(0.0, 1.0, 1.0));
-    assert!((rev_up - 45.0).abs() < 0.1, "{rev_up}");
+    assert!((rev_up - diag_want).abs() < 0.1, "{rev_up} vs {diag_want}");
     // Reversing + descending -> 90° overhead.
     assert!((run(0.0, Vec3::new(0.0, -1.0, 1.0)) - 90.0).abs() < 0.1);
 
-    // Hovering and pure strafing hold the last angle.
+    // Hovering and pure strafing hold the last angle at mid altitude.
     assert!((run(-37.0, Vec3::ZERO) - 37.0).abs() < 1e-3);
     assert!((run(-37.0, Vec3::X) - 37.0).abs() < 1e-3);
 
-    // Manual tilt during movement is never fought on that frame.
+    // Low altitude (<= 100 m AGL): any motion stays directly behind (0°); hovering holds.
+    // Start at 20 m so ascending for 2 s stays under 100 m AGL.
+    for move_local in [
+        Vec3::new(0.0, -1.0, 0.0),
+        Vec3::new(0.0, 1.0, 0.0),
+        Vec3::new(0.0, -1.0, -1.0),
+        Vec3::new(0.0, 1.0, 1.0),
+        Vec3::new(0.0, -1.0, 1.0),
+    ] {
+        let low = run_at(20.0, -45.0, move_local);
+        assert!(low.abs() < 0.1, "{move_local}: {low}");
+    }
+    assert!((run_at(20.0, -37.0, Vec3::ZERO) - 37.0).abs() < 1e-3);
+
+    // High altitude (>= 25,000 m AGL): always overhead (90°), even cruising or hovering.
+    for move_local in [
+        Vec3::ZERO,
+        Vec3::new(0.0, 0.0, -1.0),
+        Vec3::new(0.0, 1.0, -1.0),
+        Vec3::new(0.0, 0.0, 1.0),
+    ] {
+        let high = run_at(30_000.0, 0.0, move_local);
+        assert!((high - 90.0).abs() < 0.1, "{move_local}: {high}");
+    }
+    // Vertical drag is ignored above 25,000 m AGL.
+    let high_state = FlyState {
+        pos_m: DVec3::new(0.0, 30_000.0, 0.0),
+        pitch: -90f32.to_radians(),
+        ..default()
+    };
+    let high_drag = fly_step(
+        high_state,
+        FlyInput {
+            look_delta: Vec2::new(0.0, -100.0),
+            dt_s: 1.0 / 60.0,
+            ..default()
+        },
+        flat(0.0),
+    );
+    assert!((chase_look_pitch_deg(high_drag.pitch) - 90.0).abs() < 1e-3);
+
+    // Manual tilt during mid-altitude movement is never fought on that frame.
     let moving = FlyState {
         pos_m: DVec3::new(0.0, 2_000.0, 0.0),
         pitch: -20f32.to_radians(),

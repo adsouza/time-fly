@@ -8,16 +8,18 @@
 //!   (the player can climb back out to cancel it): the region's keys and throttles
 //!   ([`crate::flight_input::throttle_step`]), the drag and scroll momentum (up descends, down
 //!   climbs, M1's zoom habit), mapped by [`globe_input`] and stepped by `globe_fly_step`. The dive
-//!   altitude is the flight floor. Vertical view tilt is disabled on the globe so the camera
-//!   stays locked directly overhead ([`globe_look_offset_range`] is `(0.0, 0.0)`), while
-//!   horizontal drag turns/orbits the fly.
+//!   altitude is the flight floor. Vertical view tilt is disabled above
+//!   `CHASE_OVERHEAD_MIN_AGL_M` (which covers all globe altitudes), so the camera stays directly
+//!   overhead ([`globe_look_offset_range`] is `(0.0, 0.0)`), while horizontal drag turns/orbits
+//!   the fly.
 //! - **Chase** ([`GlobeFlightSystems::Apply`], after the camera switch
 //!   (`crate::terrain::RegionViewSystems`) and before the bridge cameras copy the globe camera,
-//!   [`GlobeCameraSync`]): `globe_chase_pose` in kilometres, always directly overhead looking
-//!   straight down through the fly toward Earth's centre with the fly's heading pointing up on
-//!   screen. The glide is the region's ([`ChaseGlide`]); the held offsets and up vector are
-//!   carried by the turn of the local up as the fly travels, so travel is followed rigidly and
-//!   only turns and altitude changes glide. The eye never leaves `GLOBE_MAX_CAMERA_DISTANCE_KM`.
+//!   [`GlobeCameraSync`]): `globe_chase_pose` in kilometres, derived from the same altitude rule as
+//!   regions (overhead looking straight down through the fly toward Earth's centre with the fly's
+//!   heading pointing up on screen). The glide is the region's ([`ChaseGlide`]); the held offsets
+//!   and up vector are carried by the turn of the local up as the fly travels, so travel is
+//!   followed rigidly and only turns and altitude changes glide. The eye never leaves
+//!   `GLOBE_MAX_CAMERA_DISTANCE_KM`.
 //! - **The fly** ([`FlyPose`], scaled by `fly_scale` at the globe camera's field of view, by its
 //!   depth along the view, so it holds its share of the view off the centre too) and
 //!   the overlay's [`FlyAltitude`] (`Kilometres`, true altitude above sea level) are written only
@@ -175,7 +177,8 @@ pub fn globe_input(
         strafe: m.x,
         // Positive turns left, as `yaw` does in a region.
         turn_rad: -keys_turn * dt - f64::from(look_delta.x) * px,
-        climb: m.y + scroll_climb,
+        climb: m.y,
+        scroll_climb,
         dt_s: dt,
     };
     (input, (f64::from(look_delta.y) * px).to_degrees())
@@ -198,7 +201,7 @@ pub fn globe_input_for(intent: &FlightIntent, look_down_deg: f64) -> (GlobeInput
     if intent.scroll_dolly {
         let (scroll_forward, scroll_climb) = intent.scroll_move_at(look_down_deg);
         input.forward += f64::from(scroll_forward);
-        input.climb += f64::from(scroll_climb);
+        input.scroll_climb += f64::from(scroll_climb);
     }
     (input, look_change)
 }
@@ -340,8 +343,11 @@ fn step_globe_flight(
     }
     // A neutral step would still re-normalise the heading and change its low bits, and the fly
     // would never count as idle (no hover bob): leave the state alone.
-    let neutral =
-        input.forward == 0.0 && input.strafe == 0.0 && input.climb == 0.0 && input.turn_rad == 0.0;
+    let neutral = input.forward == 0.0
+        && input.strafe == 0.0
+        && input.climb == 0.0
+        && input.scroll_climb == 0.0
+        && input.turn_rad == 0.0;
     if !neutral {
         let next = globe_fly_step(flight.0, input);
         if let Some(mut trace) = trace {
@@ -527,7 +533,7 @@ mod tests {
         CLOUD_TOP_KM, DIVE_ALTITUDE_KM, FLY_SCREEN_FRACTION, GLOBE_MAX_ALTITUDE_KM,
     };
     use timefly_core::flight::chase::{
-        GLOBE_OVERHEAD_DEG, globe_chase_elevation_deg, globe_fly_below_centre_deg,
+        CHASE_OVERHEAD_DEG, globe_chase_elevation_deg, globe_fly_below_centre_deg,
         globe_look_pitch_deg,
     };
     use timefly_core::flight::cloud::globe_density;
@@ -656,7 +662,7 @@ mod tests {
                 .clamp(-1.0, 1.0)
                 .asin()
                 .to_degrees();
-            assert!((down - GLOBE_OVERHEAD_DEG).abs() < 0.05, "{alt}: {down}");
+            assert!((down - CHASE_OVERHEAD_DEG).abs() < 0.05, "{alt}: {down}");
             // The fly is drawn there at the size that holds its share of the view: by its depth
             // along the view.
             let pose = *app.world().resource::<FlyPose>();
@@ -695,7 +701,7 @@ mod tests {
         assert!(below.abs() < 0.05 && side.abs() < 1e-3, "{below} {side}");
         assert_eq!(
             globe_look_pitch_deg(GLOBE_MAX_ALTITUDE_KM),
-            GLOBE_OVERHEAD_DEG
+            CHASE_OVERHEAD_DEG
         );
     }
 
@@ -1127,11 +1133,11 @@ mod tests {
         // with no frame time it does nothing.
         let (i, _) = globe_input(KeyInput::default(), Vec2::ZERO, 1.0, 0.02);
         assert!(
-            (i.climb * i.dt_s + SCROLL_CLIMB_S_PER_LINE).abs() < 1e-12,
+            (i.scroll_climb * i.dt_s + SCROLL_CLIMB_S_PER_LINE).abs() < 1e-12,
             "{i:?}"
         );
         let (i, _) = globe_input(KeyInput::default(), Vec2::ZERO, 1.0, 0.0);
-        assert_eq!(i.climb, 0.0);
+        assert_eq!(i.scroll_climb, 0.0);
     }
 
     /// F1: on the globe too, a −4 climb descends 4x as fast as −1; the scroll wheel's descent is
@@ -1162,8 +1168,7 @@ mod tests {
         assert_eq!(drop(keys(0.0, 0.0), 1.0), drop(keys(0.0, 4.0), 1.0));
         // Climbing is 1x.
         assert!((drop(keys(1.0, 0.0), 0.0) + plain).abs() < 1e-12);
-        // Ruling F1-R1: with the cruise on, the fast descent is as fast as without it, here and
-        // high up where the ground track's cap holds the cruise back.
+        // Pure descent (-4x) stays uncapped; cruising caps descent at half the cruise speed.
         for altitude_km in [4_000.0, GLOBE_MAX_ALTITUDE_KM - 1.0] {
             let at = GlobeFlight {
                 altitude_km,
@@ -1175,9 +1180,10 @@ mod tests {
             };
             let alone = drop(keys(-4.0, 0.0));
             let forward = drop(keys(-4.0, 4.0));
+            let capped = alone.min(0.5 * globe_speed_km_s(altitude_km, 4.0) * 0.01);
             assert!(
-                forward >= alone * (1.0 - 1e-12),
-                "{altitude_km} km: {forward} km against {alone} km"
+                (forward - capped).abs() < 1e-9,
+                "{altitude_km} km: {forward} km against {capped} km"
             );
             assert!(
                 (alone / drop(keys(-1.0, 0.0)) - 4.0).abs() < 1e-9,
@@ -1205,7 +1211,7 @@ mod tests {
                 .to_degrees()
         };
         let before = pitch(&app);
-        assert!((before - GLOBE_OVERHEAD_DEG).abs() < 0.05, "{before}");
+        assert!((before - CHASE_OVERHEAD_DEG).abs() < 0.05, "{before}");
         app.world_mut()
             .resource_mut::<ButtonInput<MouseButton>>()
             .press(MouseButton::Right);
@@ -1223,15 +1229,15 @@ mod tests {
         // Vertical drags keep the globe camera locked directly overhead.
         drag(&mut app, 20.0, 5);
         run(&mut app, 60);
-        assert!((pitch(&app) - GLOBE_OVERHEAD_DEG).abs() < 0.05);
+        assert!((pitch(&app) - CHASE_OVERHEAD_DEG).abs() < 0.05);
         drag(&mut app, -400.0, 30);
         assert_eq!(app.world().resource::<GlobeLook>().offset_deg, 0.0);
         run(&mut app, 60);
-        assert!((pitch(&app) - GLOBE_OVERHEAD_DEG).abs() < 0.05);
+        assert!((pitch(&app) - CHASE_OVERHEAD_DEG).abs() < 0.05);
         let (below, _) = seen(&camera(&app, cam), flight(&app).position_km());
         assert!(below.abs() < 0.05, "{below}");
         let elevation = globe_chase_elevation_deg(3_000.0);
-        assert_eq!(elevation, GLOBE_OVERHEAD_DEG);
+        assert_eq!(elevation, CHASE_OVERHEAD_DEG);
     }
 
     #[test]

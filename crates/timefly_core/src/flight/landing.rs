@@ -20,7 +20,9 @@
 //! The chase camera now faces the descent path directly, so no separate camera pullback rig is
 //! needed to keep the ring in frame.
 
-use bevy_math::{DVec2, DVec3};
+use bevy_math::{DVec2, DVec3, Vec3Swizzles};
+
+use super::speed::cap_vertical_speed_while_cruising;
 
 /// The descent (a multiple of the fly speed, as the climb throttle counts it) the mark assumes
 /// while the fly is not descending *(call)*: 1×, the climb's own top speed and four presses of
@@ -61,7 +63,12 @@ pub fn descent_direction(velocity: DVec3, speed: f64) -> Option<DVec3> {
     let y = if velocity.y < 0.0 {
         velocity.y
     } else {
-        -ASSUMED_DESCENT * speed
+        let cruise_speed = velocity.xz().length();
+        cap_vertical_speed_while_cruising(
+            -ASSUMED_DESCENT * speed,
+            cruise_speed,
+            cruise_speed / speed,
+        )
     };
     let dir = DVec3::new(velocity.x, y, velocity.z).try_normalize()?;
     (dir.y < 0.0).then_some(dir)
@@ -178,7 +185,12 @@ mod tests {
         let v = DVec3::new(0.0, -0.5 * speed, -2.0 * speed);
         let d = descent_direction(v, speed).unwrap();
         assert!((d - DVec3::new(0.0, -0.5, -2.0).normalize()).length() < 1e-12);
-        // Level at 2×: the assumed descent's.
+        // Level at 1×: capped to half the cruise speed (−0.5× descent).
+        let v = DVec3::new(0.0, 0.0, -speed);
+        let d = descent_direction(v, speed).unwrap();
+        let want = DVec3::new(0.0, -0.5, -1.0).normalize();
+        assert!((d - want).length() < 1e-12);
+        // Level at 2×: the assumed descent's (−1× <= 0.5 × 2×).
         let v = DVec3::new(0.0, 0.0, -2.0 * speed);
         let d = descent_direction(v, speed).unwrap();
         let want = DVec3::new(0.0, -ASSUMED_DESCENT, -2.0).normalize();
