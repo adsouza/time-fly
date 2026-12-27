@@ -1347,7 +1347,10 @@ pub fn sync_plant_view(
 }
 
 /// Every streamed class's tiles the camera needs, in one priority order (the soonest reached
-/// first, ties by distance), and how many each class needs.
+/// first; ties — notably tiles directly on the upcoming flight path at `priority_m == 0` —
+/// broken by size class (`Tree` first) then distance, so smaller shrub/boulder/ground tiles whose
+/// centres lie closer do not starve tree tiles ahead of a fast fly), and how many each class
+/// needs.
 fn needed_by_class(
     view: &PlantView,
     settings: &PlantSettings,
@@ -1371,6 +1374,7 @@ fn needed_by_class(
     needed.sort_by(|a, b| {
         a.priority_m
             .total_cmp(&b.priority_m)
+            .then((a.key.class as usize).cmp(&(b.key.class as usize)))
             .then(a.distance_m.total_cmp(&b.distance_m))
     });
     (needed, per_class)
