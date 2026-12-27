@@ -284,7 +284,7 @@ impl Network {
         } else {
             Vec::new()
         };
-        if (present && mapped.is_empty()) || (!present && detail::signal_width_m(year).is_none()) {
+        if !present && !detail::sidewalks_in(year) {
             return;
         }
         let near = |p: DVec2| {
@@ -297,14 +297,29 @@ impl Network {
             .filter(|e| {
                 e.kerbs.is_some() && (near(e.a) || near(e.b)) && !is_raised(e.a) && !is_raised(e.b)
             })
-            .map(|e| street_detail::Street {
-                a: e.a,
-                b: e.b,
-                half: e.width * 0.5,
-                kerbs: e.kerbs.unwrap(),
-                one_way: e.one_way.is_some(),
+            .map(|e| {
+                let mut kerbs = e.kerbs.unwrap();
+                if !present && let Some(axis) = (e.b - e.a).try_normalize() {
+                    let mid = (e.a + e.b) * 0.5;
+                    let right = axis.perp();
+                    for (m, out) in kerbs.sidewalk_m.iter_mut().zip([-right, right]) {
+                        if survey.streets.divided(mid, axis, e.width * 0.5, out) {
+                            *m = 0.;
+                        }
+                    }
+                }
+                street_detail::Street {
+                    a: e.a,
+                    b: e.b,
+                    half: e.width * 0.5,
+                    kerbs,
+                    one_way: e.one_way.is_some(),
+                }
             })
             .collect();
+        if streets.is_empty() {
+            return;
+        }
         let junctions: Vec<_> = self
             .streets
             .keys()
@@ -320,19 +335,47 @@ impl Network {
         } else {
             era_signals(source, year, &streets, &junctions, inside)
         };
+        let markings = |style| {
+            if present {
+                Some(detail::Markings::Lines)
+            } else {
+                detail::crossing_markings(year, style)
+            }
+        };
         let mut pieces = Vec::new();
-        street_detail::furnish(
+        let crossings = if !furniture.is_empty() {
+            street_detail::furnish(
+                &mut pieces,
+                &SourceGround(source),
+                &furniture,
+                (&streets, &junctions),
+                &markings,
+            );
+            street_detail::collect_crossings(&furniture, &streets, &junctions, &markings)
+        } else {
+            Vec::new()
+        };
+        let mid = (lo + hi) * 0.5;
+        let basis = source.grid.spec.frame().basis();
+        let city = timefly_core::settlement::city::footprint::covering(
+            &source.city_footprints,
+            basis.local_to_dir(mid.x, mid.y),
+            0.,
+        );
+        let base_style = self.street_style();
+        let style = match (present, city) {
+            (true, Some(c)) if self.detail.styles.is_empty() => c.street_style,
+            (true, Some(c)) => base_style.with_lanes_of(c.street_style),
+            (false, Some(c)) => c.street_style,
+            (_, None) => base_style,
+        };
+        street_detail::furnish_generic(
             &mut pieces,
             &SourceGround(source),
-            &furniture,
             (&streets, &junctions),
-            &|style| {
-                if present {
-                    Some(detail::Markings::Lines)
-                } else {
-                    detail::crossing_markings(year, style)
-                }
-            },
+            &crossings,
+            street_detail::GenericSpec { year, style },
+            &inside,
         );
         for piece in pieces {
             survey.lay_street_piece(piece);
@@ -1115,6 +1158,10 @@ impl street_detail::Ground for SourceGround<'_> {
         let coarse = |lod| drawn_ground_m(&self.0.grid, &self.0.settings, p.x, p.y, lod);
         clamp_coarse_clearance(h, coarse(4), coarse(5)) + ROAD_RISE
     }
+
+    fn canal_within(&self, p: DVec2, reach_m: f64) -> bool {
+        self.0.canal_within(p, reach_m)
+    }
 }
 
 #[test]
@@ -1302,6 +1349,62 @@ fn a_signalled_crossroads_gets_its_kerbs_and_furniture() {
         .filter(|p| matches!(p, street_detail::Piece::Paint { .. }))
         .count();
     assert_eq!(paint, 6 + 3 * 2, "{paint}");
+}
+
+#[test]
+fn unmapped_present_street_receives_generic_street_details() {
+    use crate::test_support::flat_source_at;
+    use timefly_core::settlement::city::street_detail::Sides;
+    let source = flat_source_at(40.75, -73.99, 10.);
+    let key = SettlementTileKey { ix: 0, iz: 0 };
+    let o = DVec2::from(key.rect().min_m) + DVec2::splat(500.);
+    let both = Sides(1 | 1 << 2);
+    let mut network = Network::default();
+    network.detail.sides.insert(1, both);
+    let basis = source.grid.spec.frame().basis();
+    let point = |dx: f64, dz: f64| {
+        let p = o + DVec2::new(dx, dz);
+        let (lat, lon) = timefly_core::geo::geo_to_latlon(timefly_core::geo::render_to_geo(
+            basis.local_to_dir(p.x, p.y),
+        ));
+        format!("[{},{}]", (lon * 1e7).round(), (lat * 1e7).round())
+    };
+    let row = format!(
+        r#"{{"id":12,"start":2026,"end":2027,"width":6.0,"surface":1,"crossing":0,"conjectural":0,"path":0,"points":[{},{}]}}"#,
+        point(-90., 0.),
+        point(90., 0.)
+    );
+    let mut survey = Survey::default();
+    let road: Road = serde_json::from_str(&row).unwrap();
+    road.project(&source, key, &mut survey, &mut network, false, None);
+    while network.pending() {
+        network.step(&source, key, &mut survey);
+    }
+    let pieces: Vec<_> = survey
+        .chunks
+        .values()
+        .flat_map(|c| c.street.iter())
+        .collect();
+    assert!(
+        pieces
+            .iter()
+            .any(|p| matches!(p, street_detail::Piece::StreetLamp { .. }))
+    );
+    assert!(
+        pieces
+            .iter()
+            .any(|p| matches!(p, street_detail::Piece::SewerLid { .. }))
+    );
+    assert!(
+        pieces
+            .iter()
+            .any(|p| matches!(p, street_detail::Piece::UtilityPole { .. }))
+    );
+    assert!(
+        pieces
+            .iter()
+            .any(|p| matches!(p, street_detail::Piece::Wire { .. }))
+    );
 }
 
 #[test]

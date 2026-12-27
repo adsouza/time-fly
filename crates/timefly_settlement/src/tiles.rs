@@ -2183,35 +2183,17 @@ impl TileJob {
         }
         let ground = PaintedGround(source);
         let mut pieces = Vec::new();
-        for block in &laid.street_blocks {
-            let reach = block.sidewalk_m.iter().copied().fold(0.0, f32::max);
-            let Some((x, z)) = seat.carry.point(basis, block.rect.centre) else {
-                continue;
-            };
-            let outer = timefly_core::settlement::layout::OrientedRect {
-                centre: [x, z],
-                half: block.rect.half.map(|h| h + f64::from(reach)),
-                yaw: block.rect.yaw + seat.carry.turn,
-            };
-            if self.survey.ground.overlaps(&outer)
-                || self.survey.lanes.overlaps(&outer)
-                || self.survey.blocks.overlaps(&outer)
-            {
-                continue;
-            }
-            let corners = block
-                .rect
-                .corners()
-                .map(|q| seat.carry.point(basis, q).map(|(x, z)| DVec2::new(x, z)));
-            if let [Some(a), Some(b), Some(c), Some(e)] = corners {
-                crate::street_detail::block_sidewalks(
-                    &mut pieces,
-                    &ground,
-                    [a, b, c, e],
-                    block.sidewalk_m,
-                );
-            }
-        }
+        let style = seat
+            .carry
+            .point(basis, [0.0, 0.0])
+            .and_then(|(x, z)| {
+                timefly_core::settlement::city::footprint::covering(
+                    &source.city_footprints,
+                    basis.local_to_dir(x, z),
+                    0.,
+                )
+            })
+            .map_or_else(Default::default, |c| c.street_style);
         if let Some((at, dirs, half)) = fabric::corner_signal(d, site, year)
             && let Some((x, z)) = seat.carry.point(basis, at)
             && !source.canal_within(DVec2::new(x, z), crate::street_detail::CANAL_CLEAR_M)
@@ -2246,15 +2228,62 @@ impl TileJob {
                 basis.local_to_dir(x, z),
                 0.,
             );
-            let style = city.map_or_else(Default::default, |c| c.street_style);
+            let signal_style = city.map_or(style, |c| c.street_style);
             crate::street_detail::signal_junction(
                 &mut pieces,
                 &ground,
                 &junction,
-                style,
+                signal_style,
                 &[],
-                detail::crossing_markings(year, style),
+                detail::crossing_markings(year, signal_style),
             );
+        }
+        let mut occupied: Vec<DVec2> = pieces
+            .iter()
+            .filter_map(|p| match p {
+                crate::street_detail::Piece::Signal { at, .. } => {
+                    Some(DVec2::new(f64::from(at.x), f64::from(at.z)))
+                }
+                _ => None,
+            })
+            .collect();
+        let spec = crate::street_detail::GenericSpec { year, style };
+        for block in &laid.street_blocks {
+            let reach = block.sidewalk_m.iter().copied().fold(0.0, f32::max);
+            let Some((x, z)) = seat.carry.point(basis, block.rect.centre) else {
+                continue;
+            };
+            let outer = timefly_core::settlement::layout::OrientedRect {
+                centre: [x, z],
+                half: block.rect.half.map(|h| h + f64::from(reach)),
+                yaw: block.rect.yaw + seat.carry.turn,
+            };
+            if self.survey.ground.overlaps(&outer)
+                || self.survey.lanes.overlaps(&outer)
+                || self.survey.blocks.overlaps(&outer)
+            {
+                continue;
+            }
+            let corners = block
+                .rect
+                .corners()
+                .map(|q| seat.carry.point(basis, q).map(|(x, z)| DVec2::new(x, z)));
+            if let [Some(a), Some(b), Some(c), Some(e)] = corners {
+                crate::street_detail::block_sidewalks(
+                    &mut pieces,
+                    &ground,
+                    [a, b, c, e],
+                    block.sidewalk_m,
+                );
+                crate::street_detail::furnish_block(
+                    &mut pieces,
+                    &ground,
+                    [a, b, c, e],
+                    block.sidewalk_m,
+                    spec,
+                    &mut occupied,
+                );
+            }
         }
         for piece in pieces {
             self.survey.lay_street_piece(piece);
