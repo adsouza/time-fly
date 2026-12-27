@@ -46,7 +46,7 @@ fn fixture() -> EraHydrology {
             nodes: tributary,
         },
         RiverChain {
-            q: vec![50.0; creek.len()],
+            q: vec![30.0; creek.len()],
             bed: vec![30.0; creek.len()],
             end: Down::Ocean(node(76, 30)),
             nodes: creek,

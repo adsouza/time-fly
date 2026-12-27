@@ -6,7 +6,7 @@ import package::spade::draw_spade;
 import package::statue::draw_statue;
 
 // Scale, opacity, Earth radius, regional fog end. Negative scale selects landmarks.
-// On the globe its magnitude is the desired diameter in physical pixels.
+// On both the globe and the region, its magnitude is the radius in 720p-normalized pixels.
 @group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> style: vec4<f32>;
 
 struct Vertex {
@@ -80,37 +80,31 @@ fn vertex(v: Vertex) -> Marker {
     if style.x < 0.0 {
         if v.glyph.y < 0.0 {
             halo.x = -1.0;
-            radius *= mix(0.22, 0.6, square_growth);
+            let globe_t = clamp((-style.x - 2.5) / 5.5, 0.0, 1.0);
+            let square_scale = select(
+                mix(0.22, 0.6, square_growth),
+                mix(0.28, 0.45, globe_t),
+                style.w == 0.0,
+            );
+            radius *= square_scale;
         }
         if is_spade || is_ship || is_statue {
             halo.x = select(select(SPADE, SHIP, is_ship), STATUE, is_statue);
-            let growth = clamp((-style.x - 3.0) * 0.25, 0.0, 1.0);
+            let growth = clamp((-style.x - 2.5) / 5.5, 0.0, 1.0);
             radius = mix(SPADE_PX.x, SPADE_PX.y, growth) * min(viewport.x, viewport.y) / 720.0;
             // A spade stands on the site on its tip, a statue on its block. A ship is as wide as a spade is high, and lies
             // over its wreck.
             centre.y += select(2.0 * radius * clip.w / viewport.y, 0.0, is_ship);
-        } else if style.w == 0.0 {
-            // Reserve a seven-pixel canvas for the growing asterisk. Keep its central
-            // sample exactly on a pixel, including on high-DPI displays.
-            radius = 3.5;
-            if clip.w > 0.0 {
-                let pixel = (0.5 * clip.xy / clip.w + 0.5) * viewport;
-                centre = (2.0 * (floor(pixel) + 0.5) / viewport - 1.0) * clip.w;
-            }
         }
     } else {
         let detailed = v.glyph.y < 0.0;
         let dot_size = abs(v.glyph.y);
-        let px_unit = select(min(viewport.x, viewport.y) / 720.0, style.x, style.w == 0.0);
-        let dot_r = select(style.x, 0.5 * dot_size, style.w == 0.0);
+        let px_unit = min(viewport.x, viewport.y) / 720.0;
+        let group_mul = select(1.0, 1.3, dot_size > 1.5);
+        let dot_r = select(style.x, style.x * group_mul, style.w == 0.0);
         let spike_len = select(0.0, 1.0 + max(dot_r - 0.5, 0.0) * 0.72, detailed);
         radius = (dot_r + spike_len) * px_unit;
         halo = vec2<f32>(dot_r, spike_len);
-        if style.w == 0.0 && (dot_r * px_unit <= 0.5 || (detailed && dot_r <= 0.5)) && clip.w > 0.0 {
-            // Keep a one-pixel site and its radiating spikes centred on pixels.
-            let pixel = (0.5 * clip.xy / clip.w + 0.5) * viewport;
-            centre = (2.0 * (floor(pixel) + 0.5) / viewport - 1.0) * clip.w;
-        }
     }
     let offset = (2.0 * radius * clip.w) * corner / viewport;
     return Marker(vec4<f32>(centre + offset, clip.zw), corner, opacity, halo);
@@ -162,16 +156,9 @@ fn spike_halo(p: vec2<f32>, dist: f32, dot_r: f32, spike_len: f32, aa: f32) -> f
     return spike;
 }
 
-// Rock art: a blue square, three physical pixels wide from orbit growing to five by the
-// dive, then edged in dark blue over the region.
+// Rock art: a blue square edged in dark blue on both globe and region.
 fn rock_art_square(in: Marker, edge: f32, edge_fw: f32) -> vec4<f32> {
     let blue = vec3<f32>(0.045, 0.24, 1.0);
-    if style.w == 0.0 {
-        let cell = floor(abs(in.corner) * 3.5 + 0.5);
-        let growth = (-style.x - 3.0) * 0.25;
-        let ink = clamp(2.0 + growth - max(cell.x, cell.y), 0.0, 1.0);
-        return vec4<f32>(blue, in.opacity * ink);
-    }
     let aa = clamp(edge_fw, 0.02, 0.36);
     let fill = 1.0 - smoothstep(0.76 - aa * 0.5, 0.76 + aa * 0.5, edge);
     let ink = 1.0 - smoothstep(1.0 - aa, 1.0, edge);
@@ -213,17 +200,6 @@ fn fragment(in: Marker) -> @location(0) vec4<f32> {
             return rock_art_square(in, square, square_fw);
         }
         let gold = vec3<f32>(1.0, 0.68, 0.055);
-        if style.w == 0.0 {
-            // Reveal the two outer rings of pixels and the upright cross as we dive.
-            let cell = floor(abs(in.corner) * 3.5 + 0.5);
-            let ring = max(cell.x, cell.y);
-            let growth = (-style.x - 3.0) * 0.5;
-            let diagonal = select(0.0, 1.0, cell.x == cell.y);
-            let crossbar = select(0.0, min(growth, 1.0), min(cell.x, cell.y) == 0.0);
-            let ink = max(diagonal, crossbar) * clamp(2.0 + growth - ring, 0.0, 1.0);
-            return vec4<f32>(gold, in.opacity * ink);
-        }
-
         let aa = clamp(edge_fw, 0.02, 0.36);
         let fill = 1.0 - smoothstep(0.73 - aa * 0.5, 0.73 + aa * 0.5, edge);
         let ink = 1.0 - smoothstep(1.0 - aa * 0.5, 1.0 + aa * 0.5, edge);

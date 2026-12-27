@@ -448,7 +448,7 @@ fn print_walls() {
 #[test]
 fn every_traced_section_belongs_to_a_wall_in_the_table() {
     let (walls, sections) = traced();
-    assert_eq!(walls.len(), 83);
+    assert_eq!(walls.len(), 84);
     let ids: std::collections::HashSet<_> = walls.iter().map(|w| &w.id).collect();
     assert_eq!(ids.len(), walls.len(), "a wall listed twice");
     let all = Sections::parse(include_bytes!(
@@ -1464,4 +1464,104 @@ fn a_river_beyond_the_fields_closes_no_town() {
             .count()
     };
     assert_eq!(enclosed(2_600.0), enclosed(f64::MAX));
+}
+
+#[test]
+fn srirangapatna_has_traced_fort_walls_and_kaveri_runs_north() {
+    use crate::hydrology::surveyed_reaches::{locate, shipped};
+    let (city, people) = standing_city("Srirangapatna", 1776);
+    assert!(
+        (city.lat_deg - 12.4225).abs() < 1e-4 && (city.lon_deg - 76.6835).abs() < 1e-4,
+        "Srirangapatna should centre inside the fort, got ({}, {})",
+        city.lat_deg,
+        city.lon_deg
+    );
+    let grid = flat_grid(city.lat_deg, city.lon_deg, 1776);
+    assert!(
+        walls(&grid).iter().all(|w| w.name != "Srirangapatna"),
+        "traced wall replaces the procedural rule wall"
+    );
+    let traced: Vec<Section> =
+        traced_standing(YearCe(1776.0), [city.lat_deg, city.lon_deg], 2_000.0)
+            .filter(|s| s.built == CalendarYear(1454))
+            .cloned()
+            .collect();
+    assert_eq!(traced.len(), 6, "six rampart runs around four gates");
+    assert!(traced.iter().all(|s| s.build == Build::Masonry));
+    let reach = shipped()
+        .iter()
+        .find(|r| r.id == "srirangapatna")
+        .expect("srirangapatna surveyed reach");
+    let min_dist = traced
+        .iter()
+        .flat_map(|s| &s.points)
+        .map(|p| locate(&reach.points, (p[0], p[1])).2)
+        .fold(f64::INFINITY, f64::min);
+    assert!(
+        min_dist > 100.0,
+        "Kaveri north branch should pass outside the fort wall, got {min_dist:.1} m"
+    );
+    let fp = footprint_of(&grid, city, people, YearsBp::of_year(1776));
+    let (built, walled) = built_and_walled(&fp, city, 1776);
+    assert!(
+        walled > 50.0,
+        "fort should enclose >50 ha, got {walled:.1} of {built:.1}"
+    );
+}
+
+#[test]
+fn a_rule_wall_beside_a_river_follows_the_dry_bank() {
+    // Place an east-west river immediately south of a town centre so a procedural
+    // footprint cell edge overhangs into the water before `pull_off_banks`.
+    let (city, people) = standing_city("Mysore", 1776);
+    let dry = flat_grid(city.lat_deg, city.lon_deg, 1776);
+    let mut wet = dry.clone();
+    // River centre z = 340 m south of city centre, half-width 60 m (spans z in [280, 400]).
+    // Because the town centre is at z = 0, a band of the south edge overhangs into the water.
+    let (river_z, half_w) = (340.0f64, 60.0f64);
+    for field in [&mut wet.inner, &mut wet.apron] {
+        let res = field.res() as usize;
+        for j in 0..res {
+            for i in 0..res {
+                let idx = j * res + i;
+                let (_, z) = field.local_of(j as u32, i as u32);
+                let dist = (z - river_z).abs();
+                field.river_mut()[idx] =
+                    encode_river((half_w - dist) as f32, 0.0, -0.5, (z - river_z) as f32);
+                if dist < half_w {
+                    field.water_level_m_mut()[idx] = field.elevation_m()[idx] + 2.0;
+                }
+            }
+        }
+    }
+    let fp = footprint_of(&wet, city, people, YearsBp::of_year(1776));
+    let ws = walls(&wet);
+    let mysore = ws
+        .iter()
+        .find(|w| w.name == "Mysore")
+        .expect("Mysore walled");
+    let frame = wet.spec.frame().basis();
+    let local = |p: [f64; 2]| {
+        let (x, z) = frame
+            .dir_to_local(geo_to_render(latlon_to_geo(p[0], p[1])))
+            .expect("in region");
+        DVec2::new(x, z)
+    };
+    let mut south_pts = 0usize;
+    let mut wet_pts = 0usize;
+    for p in mysore.runs.iter().flatten() {
+        if wet_at(&wet, geo_to_render(latlon_to_geo(p[0], p[1]))).unwrap_or(false) {
+            wet_pts += 1;
+        }
+        let l = local(*p);
+        if l.y > 150.0 && l.y <= river_z - half_w + 5.0 {
+            south_pts += 1;
+        }
+    }
+    assert_eq!(wet_pts, 0, "pulled rule wall vertices must stay dry");
+    assert!(
+        south_pts > 0,
+        "riverside wall should survive along the dry north bank (fp people={})",
+        fp.people
+    );
 }

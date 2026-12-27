@@ -102,7 +102,7 @@ pub const LAKE_SURFACE_TOL_M: f64 = 2.0;
 // Rivers.
 
 pub const RIVER_MIN_DISCHARGE_M3S: f64 = 20.0;
-pub const APRON_RIVER_MIN_DISCHARGE_M3S: f64 = 200.0;
+pub const APRON_RIVER_MIN_DISCHARGE_M3S: f64 = 50.0;
 /// The oldest age (ka) the Beyer et al. 2020 climate covers.
 pub const CLIMATE_MAX_KA: f64 = 120.0;
 pub const LARGE_LAKE_KM2: f64 = 1_000.0;
