@@ -893,6 +893,35 @@ impl School {
         }
         grid.map_or_else(|| e.pose(now), |g| e.placed_pose(g, now))
     }
+
+    fn refresh(
+        &mut self,
+        active: Option<(&PlantView, &Arc<RegionGrid>)>,
+        hydro: Option<&HydroCache>,
+        origin: RenderOrigin,
+    ) -> Vec3 {
+        let Some((v, g)) = active else {
+            if self.grid.strong_count() != 0 || !self.encounters.is_empty() {
+                *self = School::default();
+            }
+            return Vec3::ZERO;
+        };
+        let centre = v.camera_local_m.xz();
+        let same = self.grid.ptr_eq(&Arc::downgrade(g));
+        if !same {
+            self.walks.clear();
+        }
+        if !same || centre.distance_squared(self.centre) > 150. * 150. {
+            self.encounters.clear();
+            self.grid = Weak::new();
+            if let Some(HydroStatus::Ready(era)) = hydro.map(|h| h.status(g.spec.snapshot)) {
+                self.encounters = nearby(g, &era, centre);
+                self.grid = Arc::downgrade(g);
+                self.centre = centre;
+            }
+        }
+        origin.to_render(v.camera_local_m)
+    }
 }
 
 /// Where slot `index`'s `part` stands for an `animal` posed `p` at time `t` (s), if it shows.
@@ -1034,28 +1063,7 @@ fn animate(
         .as_deref()
         .zip(ships.grid())
         .filter(|(v, g)| Arc::ptr_eq(g, &v.grid) && v.camera_local_m.y.abs() < RANGE);
-    let mut camera = Vec3::ZERO;
-    if let Some((v, g)) = active {
-        camera = origin.to_render(v.camera_local_m);
-        let centre = v.camera_local_m.xz();
-        let same = school.grid.ptr_eq(&Arc::downgrade(g));
-        if !same {
-            school.walks.clear();
-        }
-        if !same || centre.distance_squared(school.centre) > 150. * 150. {
-            school.encounters.clear();
-            school.grid = Weak::new();
-            if let Some(HydroStatus::Ready(era)) =
-                hydro.as_deref().map(|h| h.status(g.spec.snapshot))
-            {
-                school.encounters = nearby(g, &era, centre);
-                school.grid = Arc::downgrade(g);
-                school.centre = centre;
-            }
-        }
-    } else if school.grid.strong_count() != 0 || !school.encounters.is_empty() {
-        *school = School::default();
-    }
+    let camera = school.refresh(active, hydro.as_deref(), origin);
     let elapsed = time.elapsed_secs_f64();
     if let Some(((v, _), tiles)) = active.zip(tiles.as_deref()) {
         school.lay_walks(v, tiles, elapsed);
@@ -1374,5 +1382,47 @@ mod tests {
             foam.scale.x
         });
         assert!(widths.is_sorted_by(|a, b| a < b), "{widths:?}");
+    }
+
+    #[test]
+    fn animate_refreshes_school_and_resets_when_out_of_range() {
+        use timefly_core::deep_time::YearsBp;
+        use timefly_core::geo::RenderDir;
+        use timefly_core::region::grid::{Field, RegionSpec};
+        use timefly_core::terrain::LodSettings;
+        let field = Field::dry(4, 1000.0, vec![-5.0; 16], vec![[0; 4]; 16]);
+        let grid = Arc::new(RegionGrid {
+            spec: RegionSpec::new(RenderDir(DVec3::Y), YearsBp(0.0), 0),
+            inner: field.clone(),
+            apron: field,
+            boulders: Vec::new(),
+        });
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+            .init_asset::<Mesh>()
+            .init_asset::<Image>()
+            .init_asset::<StandardMaterial>()
+            .add_plugins(crate::ships::ShipsPlugin);
+        install(&mut app);
+        app.world_mut()
+            .resource_mut::<Ships>()
+            .set_grid_for_test(grid.clone());
+        app.insert_resource(PlantView {
+            grid: grid.clone(),
+            settings: LodSettings::region(),
+            camera_local_m: DVec3::new(0.0, 20.0, 0.0),
+            heading: DVec2::Y,
+        });
+        app.update();
+        app.insert_resource(PlantView {
+            grid,
+            settings: LodSettings::region(),
+            camera_local_m: DVec3::new(0.0, RANGE + 100.0, 0.0),
+            heading: DVec2::Y,
+        });
+        app.update();
+        let world = app.world_mut();
+        let mut q = world.query_filtered::<&Visibility, With<Slot>>();
+        assert!(q.iter(world).all(|v| *v == Visibility::Hidden));
     }
 }

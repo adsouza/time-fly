@@ -32,7 +32,7 @@ use timefly::data::{GlobeDataPlugin, GlobeLoadState};
 use timefly::fly_camera::FlyCameraPlugin;
 use timefly::globe_flight::GlobeFlightPlugin;
 use timefly::hydro::{HydroPlugin, HydroSettings};
-use timefly::navigation::RegionNavigationPlugin;
+use timefly::navigation::{Navigation, RegionNavigationPlugin};
 use timefly::region::{GenMode, RegionPlugin, RegionSettings};
 use timefly::scene::GlobeRenderStatus;
 use timefly::time::TimePlugin;
@@ -130,24 +130,7 @@ fn a_journey_run_reaches_the_summary() {
     let mut config = JourneyBenchConfig::single(60, true, ALPS_ROUTE);
     config.journeys.truncate(1);
     let mut app = journey_app(config);
-    let deadline = Instant::now() + WALL_LIMIT;
-    let mut exit = Vec::new();
-    while app.world().resource::<JourneyBench>().summary().is_none() {
-        app.update();
-        if *app.world().resource::<State<GlobeLoadState>>().get() == GlobeLoadState::Ready {
-            app.insert_resource(GlobeRenderStatus::Interactive { first_frame: 1 });
-        }
-        exit.extend(exits(&mut app));
-        assert!(Instant::now() < deadline, "the bench did not finish");
-        std::thread::sleep(Duration::from_millis(1));
-    }
-    let summary = app
-        .world()
-        .resource::<JourneyBench>()
-        .summary()
-        .unwrap()
-        .to_string();
-    record_summary("a_journey_run_reaches_the_summary", &summary);
+    let (summary, exit) = run_to_summary(&mut app, "a_journey_run_reaches_the_summary");
     println!("{summary}");
     assert!(
         summary.starts_with("===== Time Fly journey bench summary ====="),
@@ -299,7 +282,14 @@ fn run_to_summary(app: &mut App, test: &str) -> (String, Vec<AppExit>) {
         }
         exit.extend(exits(app));
         assert!(Instant::now() < deadline, "the bench did not finish");
-        std::thread::sleep(Duration::from_millis(1));
+        // While holding under the opaque cloud, match wall time to STEP so simulated time
+        // does not outpace the background region job and trip HOLD_MAX_S under llvm-cov.
+        let wait = if app.world().resource::<Navigation>().density >= 1.0 {
+            STEP
+        } else {
+            Duration::from_millis(1)
+        };
+        std::thread::sleep(wait);
     }
     let summary = app.world().resource::<JourneyBench>().summary().unwrap();
     record_summary(test, summary);

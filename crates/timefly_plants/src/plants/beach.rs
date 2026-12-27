@@ -285,4 +285,48 @@ mod tests {
         let mut other = cell_random(IVec2::new(4, -7));
         assert_ne!(other(), draws[0]);
     }
+
+    #[test]
+    fn item_in_places_shells_on_sand_and_pebbles_on_shingle() {
+        use timefly_core::deep_time::YearsBp;
+        use timefly_core::geo::RenderDir;
+        use timefly_core::region::grid::{
+            Field, RegionSpec, SURFACE_SHORE, encode_continent_shore,
+        };
+        use timefly_core::region::shore::ShoreLevels;
+        use timefly_core::terrain::LodSettings;
+        let make_view = |elev: f32, water: f32, shore: u8, shingle: u8| {
+            let res = 8u32;
+            let n = (res * res) as usize;
+            let mut f = Field::dry(res, 64.0, vec![elev; n], vec![[0, 0, 0, shore]; n]);
+            f.water_level_m_mut().fill(water);
+            if shingle > 0 {
+                let b = encode_continent_shore(0, ShoreLevels { rock: 0, shingle });
+                for e in f.ecology_mut() {
+                    e[1] = b;
+                }
+            }
+            PlantView {
+                grid: Arc::new(RegionGrid {
+                    spec: RegionSpec::new(RenderDir(DVec3::Y), YearsBp(0.0), 0),
+                    inner: f.clone(),
+                    apron: f,
+                    boulders: Vec::new(),
+                }),
+                settings: LodSettings::region(),
+                camera_local_m: DVec3::new(0.0, 2.0, 0.0),
+                heading: bevy::math::DVec2::Y,
+            }
+        };
+        let sand = make_view(0.5, 0.0, SURFACE_SHORE, 0);
+        let found_sand = item_in(&sand, IVec2::ZERO).expect("shell on dry sand");
+        assert!(found_sand.0 < PEBBLES);
+        let shingle = make_view(0.5, 0.0, SURFACE_SHORE, 3);
+        let found_pebbles = item_in(&shingle, IVec2::ZERO).expect("pebbles on shingle");
+        assert_eq!(found_pebbles.0, PEBBLES);
+        let dry_inland = make_view(10.0, 0.0, 0, 0);
+        assert!(item_in(&dry_inland, IVec2::ZERO).is_none());
+        let wet_sand = make_view(0.5, 1.0, SURFACE_SHORE, 0);
+        assert!(item_in(&wet_sand, IVec2::ZERO).is_none());
+    }
 }

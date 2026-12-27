@@ -132,4 +132,50 @@ mod tests {
         }
         assert!((450..650).contains(&had), "{had}");
     }
+
+    #[test]
+    fn boulder_baskers_places_turtles_only_on_qualifying_tidal_river_boulders() {
+        use crate::deep_time::YearsBp;
+        use crate::geo::{geo_to_render, latlon_to_geo};
+        use crate::region::grid::{Field, RegionSpec};
+        let make_grid = |lat: f64, lon: f64| {
+            let res = 17u32;
+            let n = (res * res) as usize;
+            let mut elev = vec![0.5f32; n];
+            let water = vec![0.0f32; n];
+            // Deep water on the +x side of the centre.
+            for z in 0..res {
+                for x in (res / 2 + 1)..res {
+                    elev[(z * res + x) as usize] = -2.0;
+                }
+            }
+            let mut field = Field::dry(res, 64.0, elev, vec![[0; 4]; n]);
+            field.water_level_m_mut().copy_from_slice(&water);
+            RegionGrid {
+                spec: RegionSpec::new(geo_to_render(latlon_to_geo(lat, lon)), YearsBp(0.0), 0),
+                inner: field.clone(),
+                apron: field,
+                boulders: Vec::new(),
+            }
+        };
+        let hudson = make_grid(40.8020, -73.9840);
+        let away = make_grid(40.5500, -73.9500);
+        let plant = |kind, height_m, y, seed| Plant {
+            kind,
+            local_m: bevy_math::DVec3::new(0.0, y, 0.0),
+            height_m,
+            yaw: 0.0,
+            seed,
+            biome: crate::region::biome::BiomeClass::TemperateBroadleaf,
+            era: crate::region::biome::VegetationEra::Modern,
+        };
+        assert!(boulder_baskers(&hudson, &plant(PlantKind::ConiferTree, 1.0, 0.0, 0)).is_empty());
+        assert!(boulder_baskers(&hudson, &plant(PlantKind::Boulder, 0.5, 0.0, 0)).is_empty());
+        assert!(boulder_baskers(&hudson, &plant(PlantKind::Boulder, 1.0, 1.0, 0)).is_empty());
+        assert!(boulder_baskers(&hudson, &plant(PlantKind::Boulder, 1.0, 0.0, 1)).is_empty());
+        assert!(boulder_baskers(&away, &plant(PlantKind::Boulder, 1.0, 0.0, 0)).is_empty());
+        assert!((0..20).any(|k| {
+            !boulder_baskers(&hudson, &plant(PlantKind::Boulder, 1.0, 0.0, k * 3)).is_empty()
+        }));
+    }
 }

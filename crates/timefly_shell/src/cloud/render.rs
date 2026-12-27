@@ -194,6 +194,43 @@ struct Composite {
     bind_group: BindGroup,
 }
 
+fn cached_entry<K: Eq, V: Clone>(
+    slot: &mut Option<(K, V)>,
+    key: K,
+    create: impl FnOnce() -> V,
+) -> V {
+    if let Some((cached, value)) = slot.as_ref()
+        && *cached == key
+    {
+        return value.clone();
+    }
+    let value = create();
+    *slot = Some((key, value.clone()));
+    value
+}
+
+impl CloudPipelines {
+    fn composite_id(
+        &mut self,
+        cache: &PipelineCache,
+        key: (TextureFormat, u32),
+    ) -> CachedRenderPipelineId {
+        self.composite
+            .iter()
+            .find_map(|&(k, id)| (k == key).then_some(id))
+            .unwrap_or_else(|| {
+                let id = cache.queue_render_pipeline(pipeline(
+                    self.composite_layout.clone(),
+                    key.0,
+                    key.1,
+                    true,
+                ));
+                self.composite.push((key, id));
+                id
+            })
+    }
+}
+
 #[expect(clippy::too_many_arguments, reason = "a render system's parameters")]
 fn shade_cloud(
     view: ViewQuery<(
@@ -227,21 +264,8 @@ fn shade_cloud(
     else {
         return;
     };
-    let key = (target.main_texture_format(), msaa.samples());
-    let composite_id = pipelines
-        .composite
-        .iter()
-        .find_map(|&(k, id)| (k == key).then_some(id))
-        .unwrap_or_else(|| {
-            let id = cache.queue_render_pipeline(pipeline(
-                pipelines.composite_layout.clone(),
-                key.0,
-                key.1,
-                true,
-            ));
-            pipelines.composite.push((key, id));
-            id
-        });
+    let composite_id =
+        pipelines.composite_id(&cache, (target.main_texture_format(), msaa.samples()));
     let (Some(color), Some(_), Some(view_binding)) = (
         cache.get_render_pipeline(pipelines.color),
         cache.get_render_pipeline(composite_id),
@@ -278,24 +302,18 @@ fn shade_cloud(
     ) else {
         return;
     };
-    let color_key = (view_id, uniform_id);
-    let color_bind = match cloud.color_bind.as_ref() {
-        Some((k, bg)) if *k == color_key => bg.clone(),
-        _ => {
-            let bg = device.create_bind_group(
-                "cloud color",
-                &cache.get_bind_group_layout(&pipelines.color_layout),
-                &BindGroupEntries::sequential((view_binding.clone(), uniform_binding.clone())),
-            );
-            cloud.color_bind = Some((color_key, bg.clone()));
-            bg
-        }
-    };
-    let composite_key = (view_id, uniform_id, texture.default_view.id());
-    let composite_bind = match cloud.composite_bind.as_ref() {
-        Some((k, bg)) if *k == composite_key => bg.clone(),
-        _ => {
-            let bg = device.create_bind_group(
+    let color_bind = cached_entry(&mut cloud.color_bind, (view_id, uniform_id), || {
+        device.create_bind_group(
+            "cloud color",
+            &cache.get_bind_group_layout(&pipelines.color_layout),
+            &BindGroupEntries::sequential((view_binding.clone(), uniform_binding.clone())),
+        )
+    });
+    let composite_bind = cached_entry(
+        &mut cloud.composite_bind,
+        (view_id, uniform_id, texture.default_view.id()),
+        || {
+            device.create_bind_group(
                 "cloud composite",
                 &cache.get_bind_group_layout(&pipelines.composite_layout),
                 &BindGroupEntries::sequential((
@@ -304,11 +322,9 @@ fn shade_cloud(
                     &texture.default_view,
                     &pipelines.sampler,
                 )),
-            );
-            cloud.composite_bind = Some((composite_key, bg.clone()));
-            bg
-        }
-    };
+            )
+        },
+    );
     let diagnostics = ctx.diagnostic_recorder();
     let diagnostics = diagnostics.as_deref();
     let attachments = [Some(RenderPassColorAttachment {
@@ -381,5 +397,29 @@ impl RenderCommand<Transparent3d> for CompositeCloud {
         pass.set_bind_group(0, &active.bind_group, &[offset.offset]);
         pass.draw(0..3, 0..1);
         RenderCommandResult::Success
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cached_entry_reuses_matching_key_and_replaces_on_change() {
+        let mut slot = None;
+        let mut calls = 0;
+        let a = cached_entry(&mut slot, 1, || {
+            calls += 1;
+            "one"
+        });
+        let b = cached_entry(&mut slot, 1, || {
+            calls += 1;
+            "again"
+        });
+        let c = cached_entry(&mut slot, 2, || {
+            calls += 1;
+            "two"
+        });
+        assert_eq!((a, b, c, calls), ("one", "one", "two", 2));
     }
 }

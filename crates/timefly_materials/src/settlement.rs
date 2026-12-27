@@ -127,6 +127,20 @@ pub struct SettlementExtension {
     pub crowd: bool,
 }
 
+fn settlement_shader_defs(key: SettlementMaterialKey) -> Vec<&'static str> {
+    let mut defs = Vec::new();
+    if key.block {
+        defs.push(SETTLEMENT_BLOCK_DEF);
+    }
+    if key.crowd {
+        defs.push(SETTLEMENT_CROWD_DEF);
+        if !SUDDEN_LODS {
+            defs.push("VISIBILITY_RANGE_DITHER");
+        }
+    }
+    defs
+}
+
 impl MaterialExtension for SettlementExtension {
     fn vertex_shader() -> ShaderRef {
         SETTLEMENT_SHADER.into()
@@ -147,18 +161,11 @@ impl MaterialExtension for SettlementExtension {
         layout: &MeshVertexBufferLayoutRef,
         key: MaterialExtensionKey<Self>,
     ) -> Result<(), SpecializedMeshPipelineError> {
-        let mut defs: Vec<&'static str> = Vec::new();
-        if key.bind_group_data.block {
-            defs.push(SETTLEMENT_BLOCK_DEF);
-        }
+        let defs = settlement_shader_defs(key.bind_group_data);
         if key.bind_group_data.crowd {
             let attributes = SETTLEMENT_VERTEX_ATTRIBUTES.map(|(a, at)| a.at_shader_location(at));
             descriptor.vertex.buffers =
                 vec![layout.0.get_layout(&attributes)?, building_crowd_layout()];
-            defs.push(SETTLEMENT_CROWD_DEF);
-            if !SUDDEN_LODS {
-                defs.push("VISIBILITY_RANGE_DITHER");
-            }
         }
         for def in defs {
             descriptor.vertex.shader_defs.push(def.into());
@@ -205,4 +212,39 @@ pub fn register_settlement_material(app: &mut App) {
 /// Registers the settlement marker material plugin.
 pub fn register_marker_material(app: &mut App) {
     app.add_plugins(MaterialPlugin::<MarkerMaterial>::default());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn settlement_shader_defs_match_material_key() {
+        for block in [false, true] {
+            for crowd in [false, true] {
+                let key = SettlementMaterialKey { block, crowd };
+                let defs = settlement_shader_defs(key);
+                assert_eq!(defs.contains(&SETTLEMENT_BLOCK_DEF), block);
+                assert_eq!(defs.contains(&SETTLEMENT_CROWD_DEF), crowd);
+                assert_eq!(
+                    defs.contains(&"VISIBILITY_RANGE_DITHER"),
+                    crowd && !SUDDEN_LODS
+                );
+            }
+        }
+        let ext = SettlementExtension {
+            colour: Handle::default(),
+            normal: Handle::default(),
+            look: SettlementLook::default(),
+            block: true,
+            crowd: true,
+        };
+        assert_eq!(
+            SettlementMaterialKey::from(&ext),
+            SettlementMaterialKey {
+                block: true,
+                crowd: true
+            }
+        );
+    }
 }

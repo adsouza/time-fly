@@ -981,4 +981,42 @@ mod tests {
             Some(0.4)
         );
     }
+
+    #[test]
+    fn marked_all_collects_colonies_and_haulouts() {
+        use bevy::ecs::system::RunSystemOnce;
+        use timefly_core::deep_time::YearsBp;
+        use timefly_core::fauna::haulouts::HauledOut;
+        use timefly_core::geo::RenderDir;
+        use timefly_core::region::grid::{Field, RegionSpec};
+        let field = Field::dry(4, 1000.0, vec![0.0; 16], vec![[0; 4]; 16]);
+        let grid = Arc::new(RegionGrid {
+            spec: RegionSpec::new(RenderDir(DVec3::Y), YearsBp(0.0), 0),
+            inner: field.clone(),
+            apron: field,
+            boulders: Vec::new(),
+        });
+        let mut world = World::new();
+        world.init_resource::<Time<Virtual>>();
+        world.insert_resource(colonies::Colonies {
+            grid: Some(Arc::downgrade(&grid)),
+            spots: vec![DVec3::new(10.0, 0.0, 20.0)],
+            haulouts: vec![HauledOut {
+                herd: Herd::Few,
+                groups: vec![DVec3::new(-5.0, 0.0, 8.0)],
+            }],
+            looked_for: 0,
+        });
+        world.init_resource::<sightings::Sightings>();
+        world.init_resource::<Ships>();
+        let g = grid.clone();
+        let marks = world
+            .run_system_once(move |marked: Marked| marked.all(&g, DVec3::new(0.0, 500.0, 0.0)))
+            .unwrap();
+        assert_eq!(marks.len(), 2);
+        assert_eq!(marks[0].at, DVec3::new(10.0, 0.0, 20.0));
+        assert_eq!(marks[0].look, COLONY);
+        assert_eq!(marks[1].at, DVec3::new(-5.0, 0.0, 8.0));
+        assert_eq!(marks[1].look, haulout_look(Herd::Few));
+    }
 }

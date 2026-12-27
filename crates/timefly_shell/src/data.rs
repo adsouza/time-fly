@@ -970,6 +970,126 @@ fn poll_globe_load(
     }
 }
 
+fn is_valid_globe_frame_image(
+    timeline: &Timeline,
+    cube_size: u32,
+    slot: usize,
+    info: ImageInfo,
+) -> bool {
+    let expected = timeline
+        .frames()
+        .iter()
+        .find(|m| m.image_slot as usize == slot)
+        .map(|m| expected_slot_format(m.source));
+    info.size == cube_size && info.layers == 6 && expected.is_none_or(|e| e == info.format)
+}
+
+fn record_failed_globe_frame(
+    bg: &mut BackgroundGlobeFrames,
+    timeline: &Timeline,
+    slot: usize,
+    err: &AssetLoadError,
+    now_s: f64,
+) {
+    let retryable = crate::asset_retry::retryable_manifest_error::<GlobeDataError>(err, |e| {
+        matches!(
+            e,
+            GlobeDataError::Io(_)
+                | GlobeDataError::Read {
+                    retryable: true,
+                    ..
+                }
+        )
+    });
+    let age = timeline
+        .frames()
+        .iter()
+        .find(|m| m.image_slot as usize == slot)
+        .map_or(f64::MAX, |m| m.age_myr);
+    let mut retry = AssetRetry::default();
+    if let Some(pos) = bg.retries.iter().position(|(s, _, _)| *s == slot) {
+        retry = bg.retries.remove(pos).2;
+    }
+    retry.record(retryable, now_s);
+    if retry.retry_at_s.is_some() {
+        bg.retries.push((slot, age, retry));
+    } else {
+        warn!(slot, %err, "background globe frame failed to load");
+    }
+}
+
+fn poll_in_flight_globe_frames(
+    bg: &mut BackgroundGlobeFrames,
+    data: &mut GlobeData,
+    server: &AssetServer,
+    images: &Assets<Image>,
+    now_s: f64,
+) {
+    let mut completed = Vec::new();
+    let mut still_in_flight = Vec::with_capacity(bg.in_flight.len());
+    for (slot, handle) in std::mem::take(&mut bg.in_flight) {
+        match server.get_load_state(&handle) {
+            Some(LoadState::Loaded) => {
+                if let Some(info) = images.get(&handle).map(ImageInfo::of) {
+                    if is_valid_globe_frame_image(&data.timeline, data.cube_size, slot, info) {
+                        completed.push((slot, handle));
+                    } else {
+                        warn!(
+                            slot,
+                            ?info,
+                            "background globe frame failed validation; keeping placeholder"
+                        );
+                    }
+                }
+            }
+            Some(LoadState::Failed(err)) => {
+                record_failed_globe_frame(bg, &data.timeline, slot, &err, now_s);
+            }
+            _ => still_in_flight.push((slot, handle)),
+        }
+    }
+    bg.in_flight = still_in_flight;
+    for (slot, handle) in completed {
+        data.images[slot] = handle;
+    }
+}
+
+fn queue_due_globe_retries(bg: &mut BackgroundGlobeFrames, now_s: f64) {
+    let mut waiting_retries = Vec::new();
+    for (slot, age, retry) in std::mem::take(&mut bg.retries) {
+        if retry.due(now_s) {
+            bg.pending.push((slot, age));
+        } else {
+            waiting_retries.push((slot, age, retry));
+        }
+    }
+    bg.retries = waiting_retries;
+}
+
+fn launch_pending_globe_frames(
+    bg: &mut BackgroundGlobeFrames,
+    data: &GlobeData,
+    server: &AssetServer,
+    target_age: f64,
+) {
+    let room = BACKGROUND_FRAME_CONCURRENCY.saturating_sub(bg.in_flight.len());
+    if room == 0 || bg.pending.is_empty() {
+        return;
+    }
+    bg.pending.sort_by(|a, b| {
+        (a.1 - target_age)
+            .abs()
+            .total_cmp(&(b.1 - target_age).abs())
+            .then_with(|| a.0.cmp(&b.0))
+    });
+    let take = room.min(bg.pending.len());
+    let batch: Vec<_> = bg.pending.drain(..take).collect();
+    for (slot, _) in batch {
+        let h = server.load::<Image>(data.frame_paths[slot].clone());
+        bg.in_flight.push((slot, h));
+    }
+}
+
 /// Streams non-opening globe frame images in the background once the globe is ready, prioritizing
 /// slots closest to the current [`crate::time::GlobeTime`] age.
 fn stream_remaining_globe_frames(
@@ -984,101 +1104,9 @@ fn stream_remaining_globe_frames(
     let now_s = time.elapsed_secs_f64();
     let target_age = globe_time.map_or(0.0, |t| t.years().myr());
 
-    // Poll in-flight loads first.
-    let mut completed = Vec::new();
-    let mut still_in_flight = Vec::with_capacity(bg.in_flight.len());
-    for (slot, handle) in std::mem::take(&mut bg.in_flight) {
-        match server.get_load_state(&handle) {
-            Some(LoadState::Loaded) => {
-                if let Some(info) = images.get(&handle).map(ImageInfo::of) {
-                    let expected = data
-                        .timeline
-                        .frames()
-                        .iter()
-                        .find(|m| m.image_slot as usize == slot)
-                        .map(|m| expected_slot_format(m.source));
-                    if info.size == data.cube_size
-                        && info.layers == 6
-                        && expected.is_none_or(|e| e == info.format)
-                    {
-                        completed.push((slot, handle));
-                    } else {
-                        warn!(
-                            slot,
-                            ?info,
-                            ?expected,
-                            "background globe frame failed validation; keeping placeholder"
-                        );
-                    }
-                }
-            }
-            Some(LoadState::Failed(err)) => {
-                let retryable =
-                    crate::asset_retry::retryable_manifest_error::<GlobeDataError>(&err, |e| {
-                        matches!(
-                            e,
-                            GlobeDataError::Io(_)
-                                | GlobeDataError::Read {
-                                    retryable: true,
-                                    ..
-                                }
-                        )
-                    });
-                let age = data
-                    .timeline
-                    .frames()
-                    .iter()
-                    .find(|m| m.image_slot as usize == slot)
-                    .map_or(f64::MAX, |m| m.age_myr);
-                let mut retry = AssetRetry::default();
-                if let Some(pos) = bg.retries.iter().position(|(s, _, _)| *s == slot) {
-                    retry = bg.retries.remove(pos).2;
-                }
-                retry.record(retryable, now_s);
-                if retry.retry_at_s.is_some() {
-                    bg.retries.push((slot, age, retry));
-                } else {
-                    warn!(slot, %err, "background globe frame failed to load");
-                }
-            }
-            _ => still_in_flight.push((slot, handle)),
-        }
-    }
-    bg.in_flight = still_in_flight;
-
-    if !completed.is_empty() {
-        for (slot, handle) in completed {
-            data.images[slot] = handle;
-        }
-    }
-
-    // Move due retries back into pending.
-    let mut waiting_retries = Vec::new();
-    for (slot, age, retry) in std::mem::take(&mut bg.retries) {
-        if retry.due(now_s) {
-            bg.pending.push((slot, age));
-        } else {
-            waiting_retries.push((slot, age, retry));
-        }
-    }
-    bg.retries = waiting_retries;
-
-    // Launch new loads up to the concurrency cap, nearest to the current age first.
-    let room = BACKGROUND_FRAME_CONCURRENCY.saturating_sub(bg.in_flight.len());
-    if room > 0 && !bg.pending.is_empty() {
-        bg.pending.sort_by(|a, b| {
-            (a.1 - target_age)
-                .abs()
-                .total_cmp(&(b.1 - target_age).abs())
-                .then_with(|| a.0.cmp(&b.0))
-        });
-        let take = room.min(bg.pending.len());
-        let batch: Vec<_> = bg.pending.drain(..take).collect();
-        for (slot, _) in batch {
-            let h = server.load::<Image>(data.frame_paths[slot].clone());
-            bg.in_flight.push((slot, h));
-        }
-    }
+    poll_in_flight_globe_frames(&mut bg, &mut data, &server, &images, now_s);
+    queue_due_globe_retries(&mut bg, now_s);
+    launch_pending_globe_frames(&mut bg, &data, &server, target_age);
 
     if bg.pending.is_empty() && bg.in_flight.is_empty() && bg.retries.is_empty() {
         info!(
@@ -1352,5 +1380,72 @@ mod tests {
             check_frame_slots(&t, 8, &partial, Some(&[0, 1])),
             Err(GlobeDataError::ImageMissing { slot: 1 })
         ));
+    }
+
+    #[test]
+    fn background_frame_helpers_validate_retry_and_requeue() {
+        use std::sync::Arc;
+        let timeline = tiny_timeline();
+        assert!(is_valid_globe_frame_image(
+            &timeline,
+            8,
+            0,
+            ImageInfo {
+                format: TextureFormat::Rgba16Float,
+                size: 8,
+                layers: 6,
+            }
+        ));
+        assert!(!is_valid_globe_frame_image(
+            &timeline,
+            8,
+            0,
+            ImageInfo {
+                format: TextureFormat::Rg16Float,
+                size: 8,
+                layers: 6,
+            }
+        ));
+        assert!(!is_valid_globe_frame_image(
+            &timeline,
+            8,
+            0,
+            ImageInfo {
+                format: TextureFormat::Rgba16Float,
+                size: 16,
+                layers: 6,
+            }
+        ));
+        assert!(!is_valid_globe_frame_image(
+            &timeline,
+            8,
+            0,
+            ImageInfo {
+                format: TextureFormat::Rgba16Float,
+                size: 8,
+                layers: 1,
+            }
+        ));
+
+        let mut bg = BackgroundGlobeFrames {
+            pending: Vec::new(),
+            in_flight: Vec::new(),
+            retries: Vec::new(),
+        };
+        let fatal = AssetLoadError::AssetReaderError(AssetReaderError::NotFound("x".into()));
+        record_failed_globe_frame(&mut bg, &timeline, 1, &fatal, 10.0);
+        assert!(bg.retries.is_empty());
+
+        let io = AssetLoadError::AssetReaderError(AssetReaderError::Io(Arc::new(
+            std::io::Error::other("transient"),
+        )));
+        record_failed_globe_frame(&mut bg, &timeline, 1, &io, 10.0);
+        assert_eq!(bg.retries.len(), 1);
+        let due_at = bg.retries[0].2.retry_at_s.unwrap();
+        queue_due_globe_retries(&mut bg, due_at - 0.1);
+        assert!(bg.pending.is_empty() && bg.retries.len() == 1);
+        queue_due_globe_retries(&mut bg, due_at + 0.1);
+        assert_eq!(bg.pending, vec![(1, 0.03)]);
+        assert!(bg.retries.is_empty());
     }
 }

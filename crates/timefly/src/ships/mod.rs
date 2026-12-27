@@ -240,6 +240,11 @@ impl Ships {
         self.grid.as_ref()
     }
 
+    #[cfg(test)]
+    pub(crate) fn set_grid_for_test(&mut self, grid: Arc<RegionGrid>) {
+        self.grid = Some(grid);
+    }
+
     /// The routes traced in the shown region.
     pub fn shown(&self) -> &[ShownRoute] {
         &self.shown

@@ -741,6 +741,21 @@ mod tests {
     }
 
     #[test]
+    fn natural_shader_names_are_distinct_and_prefixed() {
+        let mut seen = std::collections::HashSet::new();
+        for kind in Natural::ALL {
+            let name = kind.shader_name();
+            assert!(name.starts_with("NATURAL_"), "{kind:?}: {name}");
+            assert!(seen.insert(name), "duplicate {name}");
+        }
+        assert_eq!(seen.len(), Natural::ALL.len());
+        assert_eq!(Natural::Soil.shader_name(), "NATURAL_SOIL");
+        assert_eq!(Natural::RockFace.shader_name(), "NATURAL_ROCK_FACE");
+        assert_eq!(Natural::BoulderRock.shader_name(), "NATURAL_BOULDER_ROCK");
+        assert_eq!(Natural::Leaf.shader_name(), "NATURAL_LEAF");
+    }
+
+    #[test]
     fn cells_keep_their_id_across_the_wrap() {
         let n = 64.0;
         for k in 0..64 {

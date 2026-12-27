@@ -759,4 +759,64 @@ mod tests {
             );
         }
     }
+
+    #[test]
+    fn extract_crowds_tracks_materials_and_dirty_flag() {
+        use bevy::ecs::system::RunSystemOnce;
+        use bevy::render::MainWorld;
+        let run = |main: &mut World, render: &mut World| {
+            let mut mw = MainWorld::default();
+            std::mem::swap(&mut *mw, main);
+            render.insert_resource(mw);
+            render.run_system_once(extract_crowds).unwrap();
+            let mut mw = render.remove_resource::<MainWorld>().unwrap();
+            std::mem::swap(&mut *mw, main);
+        };
+        let mut main = World::new();
+        let mut mats = Assets::<PlantMaterial>::default();
+        let mut crowd_mat = super::super::material::plant_material(
+            &Handle::default(),
+            timefly_materials::plants::PlantSurface::Solid,
+        );
+        crowd_mat.extension.crowd = true;
+        let plain_mat = super::super::material::plant_material(
+            &Handle::default(),
+            timefly_materials::plants::PlantSurface::Solid,
+        );
+        let crowd_id = mats.add(crowd_mat).id();
+        let _plain_id = mats.add(plain_mat).id();
+        main.insert_resource(mats);
+        let mut crowds = Crowds::default();
+        crowds.drawn.add(
+            Entity::from_bits(7),
+            &[CrowdInstance {
+                origin: [1.0, 2.0, 3.0],
+                height_m: 4.0,
+                yaw: 0.0,
+                tag: 9,
+                dither: 0,
+            }],
+        );
+        main.insert_resource(crowds);
+
+        let mut render = World::new();
+        render.init_resource::<CrowdBuffer>();
+        render.init_resource::<CrowdMaterials>();
+
+        run(&mut main, &mut render);
+        assert_eq!(render.resource::<CrowdMaterials>().0, vec![crowd_id]);
+        assert!(render.resource::<CrowdBuffer>().dirty);
+        assert_eq!(render.resource::<CrowdBuffer>().plants.len(), 1);
+        assert_eq!(render.resource::<CrowdBuffer>().ranges.len(), 1);
+
+        run(&mut main, &mut render);
+        assert!(!render.resource::<CrowdBuffer>().dirty);
+
+        main.remove_resource::<Crowds>();
+        run(&mut main, &mut render);
+        let buf = render.resource::<CrowdBuffer>();
+        assert!(buf.dirty);
+        assert!(buf.plants.is_empty());
+        assert!(buf.ranges.is_empty());
+    }
 }

@@ -337,6 +337,62 @@ pub fn spawn_building(
     spawn_building_scaled(commands, assets, tile, anchor, b, block, visibility, 1.0)
 }
 
+fn building_material(
+    assets: &SettlementAssets,
+    b: &PlacedBuilding,
+    design: Option<Design>,
+    block: bool,
+) -> MeshMaterial3d<SettlementMaterial> {
+    let finish_idx = design
+        .and_then(|d| Finish::of(d, &super::kits::shipped_kits().family(b.kit).id))
+        .map(|f| f as usize);
+    MeshMaterial3d(if block {
+        finish_idx
+            .and_then(|i| assets.block_finishes.get(i))
+            .unwrap_or_else(|| assets.block_material(b.kit))
+            .clone()
+    } else {
+        finish_idx
+            .and_then(|i| assets.finishes.get(i))
+            .unwrap_or_else(|| assets.material(b.kit))
+            .clone()
+    })
+}
+
+fn select_spawn_block_mesh(
+    assets: &SettlementAssets,
+    b: &PlacedBuilding,
+    design: Option<Design>,
+    local_m: Vec3,
+    transform: &mut Transform,
+) -> (Handle<Mesh>, Option<StreetBlock>) {
+    if let Some((skyline, [_, mesh])) = street_block_of(assets, b) {
+        // Its stretches of roof stand at their own heights below the instance's.
+        transform.scale.y /= skyline.mean();
+        (mesh.clone(), Some(StreetBlock::new(skyline, local_m)))
+    } else if b.band == Band::CityBlock {
+        (assets.city_block.clone(), None)
+    } else if let Some(mesh) = assets.town_houses.get(&b.mesh) {
+        (mesh.clone(), None)
+    } else if matches!(b.band, Band::CityHouse | Band::BesideWall)
+        && let Some(mesh) = assets.aerial.get(&b.mesh)
+    {
+        (mesh.clone(), None)
+    } else if design.is_some_and(keeps_its_form) {
+        // The halls and temples are sparse: keep their tiled eaves and domes instead of red and
+        // green cubes.
+        (assets.forms[usize::from(b.mesh)].clone(), None)
+    } else if let Some(mesh) = assets.rowhouses.get(&b.mesh) {
+        (mesh.clone(), None)
+    } else if b.band == Band::Detached {
+        (assets.detached.clone(), None)
+    } else if ROUND_BLOCK_MESHES.contains(&MESHES[usize::from(b.mesh)]) {
+        (assets.round_block.clone(), None)
+    } else {
+        (assets.block.clone(), None)
+    }
+}
+
 /// [`spawn_building`] with LOD transition ranges scaled by `lod_scale`.
 #[expect(
     clippy::too_many_arguments,
@@ -364,58 +420,22 @@ pub fn spawn_building_scaled(
     // Avoid climbing ivy on modern restyled civic/religious buildings (e.g. Coney Island synagogue).
     let temperate = b.temperate && !(b.band == Band::Mapped && design.is_some());
     let tag = tagged(b.building.material.0, temperate);
-    let finish_idx = design
-        .and_then(|d| Finish::of(d, &super::kits::shipped_kits().family(b.kit).id))
-        .map(|f| f as usize);
-    let material = MeshMaterial3d(if block {
-        finish_idx
-            .and_then(|i| assets.block_finishes.get(i))
-            .unwrap_or_else(|| assets.block_material(b.kit))
-            .clone()
-    } else {
-        finish_idx
-            .and_then(|i| assets.finishes.get(i))
-            .unwrap_or_else(|| assets.material(b.kit))
-            .clone()
-    });
+    let material = building_material(assets, b, design, block);
     let balcony = balconies::variant(b.mesh, &b.building, block)
         .and_then(|index| assets.balconies.get(index));
-    let mut street = None;
-    let (mesh, range) = if let Some(mesh) = balcony {
+    let (mesh, street, range) = if let Some(mesh) = balcony {
         // Both tiers run their two balcony stacks along the long walls.
         if transform.scale.z > transform.scale.x {
             transform.scale = Vec3::new(transform.scale.z, transform.scale.y, transform.scale.x);
             transform.rotate_local_y(std::f32::consts::FRAC_PI_2);
         }
-        (mesh.clone(), if block { block_range } else { full_range })
-    } else if block && let Some((skyline, [_, mesh])) = street_block_of(assets, b) {
-        street = Some(StreetBlock::new(skyline, local_m));
-        // Its stretches of roof stand at their own heights below the instance's.
-        transform.scale.y /= skyline.mean();
-        (mesh.clone(), block_range)
-    } else if block && b.band == Band::CityBlock {
-        (assets.city_block.clone(), block_range)
-    } else if block && let Some(mesh) = assets.town_houses.get(&b.mesh) {
-        (mesh.clone(), block_range)
-    } else if block
-        && matches!(b.band, Band::CityHouse | Band::BesideWall)
-        && let Some(mesh) = assets.aerial.get(&b.mesh)
-    {
-        (mesh.clone(), block_range)
-    } else if block && design.is_some_and(keeps_its_form) {
-        // The halls and temples are sparse: keep their tiled eaves and domes instead of red and
-        // green cubes.
-        (assets.forms[usize::from(b.mesh)].clone(), block_range)
-    } else if block && let Some(mesh) = assets.rowhouses.get(&b.mesh) {
-        (mesh.clone(), block_range)
-    } else if block && b.band == Band::Detached {
-        (assets.detached.clone(), block_range)
-    } else if block && ROUND_BLOCK_MESHES.contains(&MESHES[usize::from(b.mesh)]) {
-        (assets.round_block.clone(), block_range)
+        let range = if block { block_range } else { full_range };
+        (mesh.clone(), None, range)
     } else if block {
-        (assets.block.clone(), block_range)
+        let (mesh, street) = select_spawn_block_mesh(assets, b, design, local_m, &mut transform);
+        (mesh, street, block_range)
     } else {
-        (assets.forms[usize::from(b.mesh)].clone(), full_range)
+        (assets.forms[usize::from(b.mesh)].clone(), None, full_range)
     };
     let range_tag = BuildingRange {
         block,
@@ -871,6 +891,48 @@ pub(super) fn apply_caps(
     let tiles = tiles.bypass_change_detection();
     let mut spawns = std::mem::take(&mut state.spawns);
     spawns.clear();
+    apply_tile_ranking_changes(
+        tiles,
+        camera,
+        caps,
+        scale,
+        &mut commands,
+        &mut visibility,
+        &mut spawns,
+    );
+    let entity_limit = entity_spawns_per_frame(
+        cfg!(all(feature = "webgl", target_arch = "wasm32")),
+        crate::region::worker::on_mobile(),
+    );
+    state.pending = select_frame_spawns(
+        &mut spawns,
+        settings.block_crowds,
+        SLOTS_SPAWNED_PER_FRAME,
+        entity_limit,
+    );
+    spawn_frame_buildings(
+        tiles,
+        &spawns,
+        settings.block_crowds,
+        scale,
+        &view,
+        &assets,
+        kites.as_deref(),
+        livestock.as_deref(),
+        &mut commands,
+    );
+    state.spawns = spawns;
+}
+
+fn apply_tile_ranking_changes(
+    tiles: &mut SettlementTiles,
+    camera: DVec3,
+    caps: ranking::Caps,
+    scale: f32,
+    commands: &mut Commands,
+    visibility: &mut Query<&mut Visibility, With<SettlementBuilding>>,
+    spawns: &mut Vec<Spawn>,
+) {
     for (&key, t) in tiles.shown.iter_mut() {
         let (full, block, block_hidden) = (&mut t.full, &mut t.block, &mut t.block_hidden);
         let (occupied, draw_dirty) = (&mut t.occupied_slots, &mut tiles.draw_dirty);
@@ -920,28 +982,32 @@ pub(super) fn apply_caps(
             },
         );
     }
-    let entity_limit = entity_spawns_per_frame(
-        cfg!(all(feature = "webgl", target_arch = "wasm32")),
-        crate::region::worker::on_mobile(),
-    );
-    state.pending = select_frame_spawns(
-        &mut spawns,
-        settings.block_crowds,
-        SLOTS_SPAWNED_PER_FRAME,
-        entity_limit,
-    );
+}
+
+#[expect(clippy::too_many_arguments, reason = "extracted from apply_caps")]
+fn spawn_frame_buildings(
+    tiles: &mut SettlementTiles,
+    spawns: &[Spawn],
+    block_crowds: bool,
+    scale: f32,
+    view: &PlantView,
+    assets: &SettlementAssets,
+    kites: Option<&super::kites::KiteAssets>,
+    livestock: Option<&super::livestock::LivestockAssets>,
+    commands: &mut Commands,
+) {
     for &Spawn {
         tile: key,
         building: k,
         block,
         at,
         ..
-    } in &spawns
+    } in spawns
     {
         let Some(t) = tiles.shown.get_mut(&key) else {
             continue;
         };
-        if block && settings.block_crowds {
+        if block && block_crowds {
             tiles.draw_dirty |= t.occupied_slots == 0;
             t.occupied_slots += 1;
             t.ranking.hold(at, true);
@@ -953,8 +1019,8 @@ pub(super) fn apply_caps(
         let anchor = DVec3::new(r.min_m[0], 0.0, r.min_m[1]);
         let b = &t.layout.buildings[k];
         let entity = spawn_building_scaled(
-            &mut commands,
-            &assets,
+            commands,
+            assets,
             t.entity,
             anchor,
             b,
@@ -969,18 +1035,17 @@ pub(super) fn apply_caps(
             t.block[k] = Some(entity);
         } else {
             t.full[k] = Some(entity);
-            if let (Some(assets), Some(&roof)) = (kites.as_deref(), t.kite_roofs.get(&k)) {
-                super::kites::launch(&mut commands, assets, entity, b, roof);
+            if let (Some(assets), Some(&roof)) = (kites, t.kite_roofs.get(&k)) {
+                super::kites::launch(commands, assets, entity, b, roof);
             }
-            if let (Some(assets), Some(&kind)) = (livestock.as_deref(), t.pens.get(&k)) {
+            if let (Some(assets), Some(&kind)) = (livestock, t.pens.get(&k)) {
                 let ground_at = |x: f64, z: f64| {
                     timefly_core::terrain::drawn_ground_m(&view.grid, &view.settings, x, z, 0)
                 };
-                super::livestock::stock(&mut commands, assets, entity, b, kind, &ground_at);
+                super::livestock::stock(commands, assets, entity, b, kind, &ground_at);
             }
         }
     }
-    state.spawns = spawns;
 }
 
 fn compare_spawns(a: &Spawn, b: &Spawn) -> std::cmp::Ordering {
