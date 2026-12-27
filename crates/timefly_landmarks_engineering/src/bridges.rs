@@ -19,6 +19,8 @@ use super::models::{Lod, Model};
 use super::parts::{block, face, slab, wire};
 use crate::geometry::Builder;
 
+mod promenade;
+
 /// The towers' and approaches' granite and limestone.
 const MASONRY: [u8; 3] = [176, 166, 146];
 /// The shadow inside an arch seen from far off, and the approaches' street arches.
@@ -29,8 +31,6 @@ const STEEL: [u8; 3] = [190, 172, 138];
 const DECK: [u8; 3] = [96, 92, 86];
 /// The roadways' surface.
 const ROAD: [u8; 3] = [74, 74, 76];
-/// The promenade's boards.
-const BOARDS: [u8; 3] = [150, 118, 84];
 /// International Orange, the Golden Gate Bridge's paint.
 const INTERNATIONAL_ORANGE: [u8; 3] = [192, 54, 36];
 /// The steel style's anchorages, pylons and piers.
@@ -65,10 +65,6 @@ const FOOTING_M: f32 = crate::RIVER_FOOTING_M;
 const DECK_DEPTH_M: f32 = 2.0;
 /// How much lower (m) the road meets the towers than it crosses mid-span (the deck's camber).
 const CAMBER_M: f32 = 5.2;
-/// The promenade's height above the roadways (m), its width and thickness.
-const PROMENADE_RISE_M: f32 = 5.5;
-const PROMENADE_WIDTH_M: f32 = 5.0;
-const PROMENADE_THICK_M: f32 = 0.5;
 /// The cables pass at least this far (m) over the trusses' top chords.
 const CABLE_OVER_TRUSS_M: f32 = 1.0;
 /// Over how many metres before an anchorage the trusses fade into the masonry.
@@ -356,7 +352,7 @@ impl Bridge {
         }
     }
 
-    /// Whether `x` passes through a tower's middle pier, where the promenade parts.
+    /// Whether `x` passes through a tower.
     fn in_tower(&self, x: f32, margin: f32) -> bool {
         self.towers_x()
             .iter()
@@ -448,8 +444,10 @@ pub fn suspension_bridge(params: &SuspensionBridge, seat: &Seat, lod: Lod) -> Op
     towers(&mut m, &br, lod);
     anchorages_and_approaches(&mut m, &br, lod);
     deck(&mut m, &br, lod);
+    promenade::build(&mut m, &br, lod);
     cables(&mut m, &br, lod);
     colliders(&mut m, &br);
+    promenade::colliders(&mut m, &br);
     Some(m)
 }
 
@@ -944,30 +942,6 @@ fn deck(m: &mut Model, br: &Bridge, lod: Lod) {
     if lod == Lod::Far || br.style == Style::Steel {
         return;
     }
-    // The promenade, raised over the roadways, parting round the towers' middle piers.
-    let boards = m.part(BOARDS);
-    let mut run: Vec<f32> = Vec::new();
-    let flush = |run: &mut Vec<f32>, b: &mut Builder| {
-        if run.len() > 1 {
-            ribbon(
-                b,
-                run,
-                0.0,
-                PROMENADE_WIDTH_M / 2.0,
-                |x| road(x) + PROMENADE_RISE_M,
-                |x| road(x) + PROMENADE_RISE_M - PROMENADE_THICK_M,
-            );
-        }
-        run.clear();
-    };
-    for &x in &xs {
-        if br.in_tower(x, 1.0) || br.truss_at(x) < PROMENADE_RISE_M {
-            flush(&mut run, boards);
-        } else {
-            run.push(x + s);
-        }
-    }
-    flush(&mut run, boards);
     // The trusses on each cable's line: a top chord, and at full detail the diagonals.
     let steel = m.part(br.paint);
     let chord = |x: f32| road(x) + br.truss_at(x - s);
@@ -995,10 +969,14 @@ fn deck(m: &mut Model, br: &Bridge, lod: Lod) {
                 continue;
             }
             let (lo, hi) = if i % 2 == 0 { (x0, x1) } else { (x1, x0) };
+            // Under a tower's balcony they stop at its boards, which they carry.
+            let top = br
+                .balcony_underside(w[0], w[1], z)
+                .map_or(chord(hi), |under| under.min(chord(hi)));
             wire(
                 steel,
                 Vec3::new(lo, road(lo) - DECK_DEPTH_M, z),
-                Vec3::new(hi, chord(hi), z),
+                Vec3::new(hi, top, z),
                 0.08,
             );
         }
@@ -1202,38 +1180,27 @@ fn colliders(m: &mut Model, br: &Bridge) {
     }
     // The cables: each piece rises little, so its box hugs the cable.
     let rise = CABLE_COLLIDER_RISE_M.max(CABLE_COLLIDER_RISE_SHARE * br.sag);
-    // The cables on each side of the deck share their boxes, as the stays and suspenders
-    // between them make a web the fly doesn't pass.
+    // Each cable has its own boxes: the fly passes between two that hang side by side.
     let [t0, t1] = br.towers_x();
     let (c0, c1) = (a0 + ANCHOR_ENTRY_M.x, a1 - ANCHOR_ENTRY_M.x);
-    let sides = [
-        br.cables
-            .iter()
-            .copied()
-            .filter(|z| *z < 0.0)
-            .collect::<Vec<_>>(),
-        br.cables.iter().copied().filter(|z| *z >= 0.0).collect(),
-    ];
-    for side in sides.iter().filter(|s| !s.is_empty()) {
-        let lo_z = side.iter().copied().fold(f32::INFINITY, f32::min);
-        let hi_z = side.iter().copied().fold(f32::NEG_INFINITY, f32::max);
-        for (from, to) in [(c0, t0), (t0, t1), (t1, c1)] {
-            let mut x = from;
-            while x < to - 1e-3 {
-                let y0 = br.cable(x).unwrap_or(0.0);
-                let mut step = SEGMENT_M * 4.0;
-                while step > 0.5 && (br.cable((x + step).min(to)).unwrap_or(y0) - y0).abs() > rise {
-                    step /= 2.0;
-                }
-                let next = (x + step).min(to);
-                let y1 = br.cable(next).unwrap_or(y0);
+    for (from, to) in [(c0, t0), (t0, t1), (t1, c1)] {
+        let mut x = from;
+        while x < to - 1e-3 {
+            let y0 = br.cable(x).unwrap_or(0.0);
+            let mut step = SEGMENT_M * 4.0;
+            while step > 0.5 && (br.cable((x + step).min(to)).unwrap_or(y0) - y0).abs() > rise {
+                step /= 2.0;
+            }
+            let next = (x + step).min(to);
+            let y1 = br.cable(next).unwrap_or(y0);
+            for z in &br.cables {
                 add(
                     m,
-                    Vec3::new(x + s, y0.min(y1) - 0.3, lo_z - 0.3),
-                    Vec3::new(next + s, y0.max(y1) + 0.3, hi_z + 0.3),
+                    Vec3::new(x + s, y0.min(y1) - 0.3, z - 0.3),
+                    Vec3::new(next + s, y0.max(y1) + 0.3, z + 0.3),
                 );
-                x = next;
             }
+            x = next;
         }
     }
 }
