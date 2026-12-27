@@ -95,6 +95,7 @@ def _areas(shape):
     return [p for q in parts for p in sh.get_parts(q) if p.geom_type == "Polygon"]
 
 
+@traced
 def widened(area):
     """An outline with its margin, simplified, as the table's flat ring of coordinates."""
     k = math.cos(math.radians(area.centroid.y))
@@ -117,6 +118,7 @@ def bake(shapes, pier_areas):
     return sorted(list(r) for r in rings if len(r) >= 6)
 
 
+@traced
 def main():
     import pyarrow.parquet as pq
 
