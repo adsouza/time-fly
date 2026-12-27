@@ -12,15 +12,13 @@
 pub use timefly_landmarks_art::{guggenheim_pictures, landscapes, park, semuc, terraces};
 pub use timefly_landmarks_castles::{castles, walls};
 pub use timefly_landmarks_civic::{skydome, stadium};
-pub use timefly_landmarks_engineering::{
-    arches, bridges, channel_terminals, london_eye, oil_rigs,
-};
+pub use timefly_landmarks_engineering::{arches, bridges, channel_terminals, london_eye, oil_rigs};
+#[cfg(test)]
+pub(crate) use timefly_landmarks_kit::interiors;
 pub use timefly_landmarks_kit::{
     EMBED_M, GroundGrid, Mouth, RIVER_FOOTING_M, Seat, aircraft, beckon, doors, geometry,
     paintings, parts, sculpt,
 };
-#[cfg(test)]
-pub(crate) use timefly_landmarks_kit::interiors;
 
 mod fit;
 pub mod models;
