@@ -90,36 +90,79 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  # The game twice, as one build can't draw with both: with WebGPU, and with WebGL2 for browsers
-  # without it (packaging/web/index.html picks one). Side by side, for each takes many minutes.
+  # The game twice (with WebGPU, and with WebGL2 for browsers without it; packaging/web/index.html
+  # picks one) plus the region worker (packaging/web/region-worker.js). Side by side so building,
+  # bindgen, and wasm-opt all run in parallel.
   app:
     runs-on: ubuntu-24.04
     strategy:
       matrix:
         include:
           - name: timefly
+            package: timefly
             features: ''
+            cache_key: pages-webgpu
+            save_cache: true
           - name: timefly_webgl
+            package: timefly
             features: --no-default-features --features webgl
+            cache_key: pages-webgl
+            save_cache: true
+          - name: timefly_worker
+            package: timefly_worker
+            features: ''
+            cache_key: pages-webgpu
+            save_cache: false
     steps:
       - uses: actions/checkout@v7
       - run: rustup toolchain install
       # Saved from main only: PR runs restore main's cache instead of storing their own copy.
+      # timefly_worker shares pages-webgpu's wasm32 dependency cache without storing a separate one.
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          key: ${{ matrix.name }}
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          shared-key: ${{ matrix.cache_key }}
+          save-if: ${{ matrix.save_cache && github.ref == 'refs/heads/main' }}
+      - name: No trace spans on wasm (ruling R29)
+        if: matrix.name == 'timefly'
+        run: tools/dev/test-check-wasm-spans.sh
       - name: Build the app
         env:
           FEATURES: ${{ matrix.features }}
         run: |
           # shellcheck disable=SC2086 # several words
-          cargo build --locked --profile web-release --target wasm32-unknown-unknown -p timefly $FEATURES
-          mv target/wasm32-unknown-unknown/web-release/timefly.wasm "$RUNNER_TEMP/${{ matrix.name }}.wasm"
+          cargo build --locked --profile web-release --target wasm32-unknown-unknown -p "${{ matrix.package }}" $FEATURES
+          mv "target/wasm32-unknown-unknown/web-release/${{ matrix.package }}.wasm" "$RUNNER_TEMP/${{ matrix.name }}.wasm"
+      - name: Generate browser bindings and optimize WebAssembly
+        run: |
+          set -euo pipefail
+          version=$(cargo tree --locked --target wasm32-unknown-unknown -p wasm-bindgen --depth 0 --prefix none | awk '{print substr($2, 2)}')
+          cli="wasm-bindgen-${version}-x86_64-unknown-linux-musl"
+          url="https://github.com/wasm-bindgen/wasm-bindgen/releases/download/${version}/${cli}.tar.gz"
+          mkdir -p "$RUNNER_TEMP/gh-release" "$RUNNER_TEMP/pkg"
+          curl -fsSL "$url" -o "$RUNNER_TEMP/gh-release/$cli.tar.gz"
+          # The checksum is the repository's own: one fetched beside the download would vouch for
+          # a swapped file too. A wasm-bindgen update needs its line changed there.
+          (cd "$RUNNER_TEMP" && grep -F "$cli.tar.gz" "$GITHUB_WORKSPACE/packaging/web/wasm-bindgen-cli.sha256" | sha256sum -c - && tar -xzf "gh-release/$cli.tar.gz")
+          "$RUNNER_TEMP/$cli/wasm-bindgen" --target web --no-typescript --out-dir "$RUNNER_TEMP/pkg" "$RUNNER_TEMP/${{ matrix.name }}.wasm"
+
+          binaryen="binaryen-version_134.a-x86_64-linux"
+          url="https://github.com/WebAssembly/binaryen/releases/download/version_134.a/${binaryen}.tar.gz"
+          curl -fsSL "$url" -o "$RUNNER_TEMP/$binaryen.tar.gz"
+          (cd "$RUNNER_TEMP" && grep -F "$binaryen.tar.gz" "$GITHUB_WORKSPACE/packaging/web/binaryen.sha256" | sha256sum -c - && tar -xzf "$binaryen.tar.gz")
+          wasm_opt="$RUNNER_TEMP/binaryen-version_134.a/bin/wasm-opt"
+          wasm="$RUNNER_TEMP/pkg/${{ matrix.name }}_bg.wasm"
+          "$wasm_opt" -Os \
+            --enable-simd \
+            --enable-bulk-memory \
+            --enable-nontrapping-float-to-int \
+            --enable-sign-ext \
+            -o "$wasm.opt" "$wasm"
+          echo "$wasm: $(stat -c%s "$wasm") -> $(stat -c%s "$wasm.opt") bytes"
+          mv "$wasm.opt" "$wasm"
       - uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.name }}
-          path: ${{ runner.temp }}/${{ matrix.name }}.wasm
+          name: pkg-${{ matrix.name }}
+          path: ${{ runner.temp }}/pkg
           retention-days: 7
 
   # Every stop's rivers and lakes, worked out here so that a phone needn't (timefly_worldgen's
@@ -209,66 +252,21 @@ jobs:
       - uses: ./.github/actions/world-bakes
         id: bakes
 
-      - run: rustup toolchain install
-      # Saved from main only: PR runs restore main's cache instead of storing their own copy.
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          save-if: ${{ github.ref == 'refs/heads/main' }}
-
       - uses: ./.github/actions/railways
-
-      - name: No trace spans on wasm (ruling R29)
-        run: tools/dev/test-check-wasm-spans.sh
 
       - name: Tests of the page's own scripts
         run: node --test tools/dev/test-*.mjs
 
       - uses: actions/download-artifact@v8
         with:
-          pattern: timefly*
-          path: ${{ runner.temp }}
-          merge-multiple: true
+          pattern: pkg-*
+          path: ${{ runner.temp }}/pkgs
 
-      # The region worker (packaging/web/region-worker.js): generation off the page's main thread.
-      - name: Build the region worker
-        run: cargo build --locked --profile web-release --target wasm32-unknown-unknown -p timefly_worker
-
-      - name: Generate browser bindings
+      - name: Copy built WebAssembly packages into _site
         run: |
-          version=$(cargo tree --locked --target wasm32-unknown-unknown -p wasm-bindgen --depth 0 --prefix none | awk '{print substr($2, 2)}')
-          cli="wasm-bindgen-${version}-x86_64-unknown-linux-musl"
-          url="https://github.com/wasm-bindgen/wasm-bindgen/releases/download/${version}/${cli}.tar.gz"
-          cd "$RUNNER_TEMP"
-          mkdir -p gh-release
-          curl -fsSL "$url" -o "gh-release/$cli.tar.gz"
-          # The checksum is the repository's own: one fetched beside the download would vouch for
-          # a swapped file too. A wasm-bindgen update needs its line changed there.
-          grep -F "$cli.tar.gz" "$GITHUB_WORKSPACE/packaging/web/wasm-bindgen-cli.sha256" | sha256sum -c -
-          tar -xzf "gh-release/$cli.tar.gz"
-          for wasm in timefly.wasm timefly_webgl.wasm \
-            "$GITHUB_WORKSPACE/target/wasm32-unknown-unknown/web-release/timefly_worker.wasm"; do
-            "$cli/wasm-bindgen" --target web --no-typescript --out-dir "$GITHUB_WORKSPACE/_site" "$wasm"
-          done
-
-      - name: Optimize WebAssembly modules with wasm-opt
-        run: |
-          binaryen="binaryen-version_134.a-x86_64-linux"
-          url="https://github.com/WebAssembly/binaryen/releases/download/version_134.a/${binaryen}.tar.gz"
-          cd "$RUNNER_TEMP"
-          curl -fsSL "$url" -o "$binaryen.tar.gz"
-          grep -F "$binaryen.tar.gz" "$GITHUB_WORKSPACE/packaging/web/binaryen.sha256" | sha256sum -c -
-          tar -xzf "$binaryen.tar.gz"
-          wasm_opt="$RUNNER_TEMP/binaryen-version_134.a/bin/wasm-opt"
-          cd "$GITHUB_WORKSPACE"
-          for wasm in _site/timefly_bg.wasm _site/timefly_webgl_bg.wasm _site/timefly_worker_bg.wasm; do
-            "$wasm_opt" -Os \
-              --enable-simd \
-              --enable-bulk-memory \
-              --enable-nontrapping-float-to-int \
-              --enable-sign-ext \
-              -o "$wasm.opt" "$wasm"
-            echo "$wasm: $(stat -c%s "$wasm") -> $(stat -c%s "$wasm.opt") bytes"
-            mv "$wasm.opt" "$wasm"
+          mkdir -p _site
+          for name in timefly timefly_webgl timefly_worker; do
+            cp -a "$RUNNER_TEMP/pkgs/pkg-$name/." _site/
           done
 
       # Beside the climate and the rest, in the folder this build of the game looks in, whichever
