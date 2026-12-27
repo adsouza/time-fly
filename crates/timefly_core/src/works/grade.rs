@@ -41,11 +41,10 @@ pub const MAX_SHOULDER_M: f64 = 160.0;
 pub fn grade(grid: &mut RegionGrid, wet: Wet) {
     let works = Works::for_region(&grid.spec);
     grade_with(&mut grid.inner, &works);
-    let pads = analytic_pads(&grid.inner, &works, wet);
-    let knobs = relief_knobs(&grid.inner, &grid.spec, wet);
-    grid.inner.ground_features_mut().extend(knobs);
-    let hills = hill_knobs(&grid.inner, &grid.spec, wet);
-    grid.inner.ground_features_mut().extend(hills);
+    let mut raised = relief_knobs(&grid.inner, &grid.spec, wet);
+    raised.extend(hill_knobs(&grid.inner, &grid.spec, wet));
+    let pads = analytic_pads(&grid.inner, &works, &raised, wet);
+    grid.inner.ground_features_mut().extend(raised);
     // Cut surveyed channels after restoring narrow ridges, so their shores meet the ridge.
     if step_m(&grid.inner) <= MAX_GRADED_STEP_M {
         grid.inner
@@ -371,13 +370,33 @@ fn emit_sea_basin(
     ));
 }
 
+/// The bilinear ground (m) of `f` at region-local `p` with the knobs of `raised` on it, or
+/// `None` off the field.
+pub(super) fn raised_ground(f: &Field, raised: &[GroundFeature], p: DVec2) -> Option<f32> {
+    let ground = f.height_at(p.x, p.y)?;
+    Some(
+        raised
+            .iter()
+            .fold(ground, |h, k| k.height(p.x as f32, p.y as f32, h)),
+    )
+}
+
 /// The analytic ground features (D4) of the landmark pads that the grid grade leaves alone,
 /// narrower than [`GRID_PAD_TEXELS`]: each flat at its surveyed height, or the mean ground under
 /// its footprint, and blending into the land over its shoulder. A pad whose centre lies on a
 /// river or inland lake is left out, as is a non-negative pad on the sea. A negative-height pad
 /// whose centre lies in the sea is emitted as a submerged sea basin filled to sea level.
 /// Terraced water uses the pad height as a datum for sloping ground instead.
-pub fn analytic_pads(f: &Field, works: &Works, wet: Wet) -> Vec<GroundFeature> {
+///
+/// The ground under and round a pad is the field's with the knobs of `raised` on it, the
+/// hills and relief the pads are laid over: Sutro Tower's pad, levelled at the coarse field's
+/// height, stood 80 m down a pit in the hill its knobs restore (2026-12-27).
+pub fn analytic_pads(
+    f: &Field,
+    works: &Works,
+    raised: &[GroundFeature],
+    wet: Wet,
+) -> Vec<GroundFeature> {
     let step = step_m(f);
     if step > MAX_GRADED_STEP_M {
         return Vec::new();
@@ -399,11 +418,11 @@ pub fn analytic_pads(f: &Field, works: &Works, wet: Wet) -> Vec<GroundFeature> {
         let Some(height) = pad
             .height_m
             .map(|h| h as f32)
-            .or_else(|| pad.mean_ground(f).map(|h| h - pad.cut_m as f32))
+            .or_else(|| pad.mean_ground(f, raised).map(|h| h - pad.cut_m as f32))
         else {
             continue;
         };
-        let shoulder = pad.shoulder_for(f, f64::from(height));
+        let shoulder = pad.shoulder_for(f, raised, f64::from(height));
         let base = GroundFeature::pad(
             [pad.centre.x as f32, pad.centre.y as f32],
             [pad.half.x as f32, pad.half.y as f32],
@@ -553,8 +572,8 @@ impl Pad {
     }
 
     /// The mean bilinear ground (m) over a 5 × 5 lattice spanning the footprint, or `None` if
-    /// it lies off the field.
-    pub fn mean_ground(&self, f: &Field) -> Option<f32> {
+    /// it lies off the field, with the knobs of `raised` on it.
+    pub fn mean_ground(&self, f: &Field, raised: &[GroundFeature]) -> Option<f32> {
         let steps = [-1.0, -0.5, 0.0, 0.5, 1.0];
         let mut sum = 0.0f64;
         for u in steps {
@@ -562,7 +581,7 @@ impl Pad {
                 let p = self.centre
                     + self.axis * (u * self.half.x)
                     + self.axis.perp() * (v * self.half.y);
-                sum += f64::from(f.height_at(p.x, p.y)?);
+                sum += f64::from(raised_ground(f, raised, p)?);
             }
         }
         Some((sum / 25.0) as f32)
@@ -571,8 +590,8 @@ impl Pad {
     /// The shoulder (m) over which the pad at `height` meets the land round it no steeper than
     /// [`SHOULDER_GRADE`]: the table's, widened by the largest step between `height` and the
     /// ground where the bank ends, up to [`MAX_SHOULDER_M`]. The ground is read twice, at the
-    /// table's shoulder and again where the widened bank ends.
-    pub fn shoulder_for(&self, f: &Field, height: f64) -> f64 {
+    /// table's shoulder and again where the widened bank ends, with the knobs of `raised` on it.
+    pub fn shoulder_for(&self, f: &Field, raised: &[GroundFeature], height: f64) -> f64 {
         let mut shoulder = self.shoulder_m;
         if self.walled {
             return shoulder;
@@ -580,7 +599,7 @@ impl Pad {
         for _ in 0..2 {
             let step = self
                 .ring(shoulder)
-                .filter_map(|p| f.height_at(p.x, p.y))
+                .filter_map(|p| raised_ground(f, raised, p))
                 .fold(0.0f64, |m, g| m.max((f64::from(g) - height).abs()));
             shoulder = shoulder.max((step / SHOULDER_GRADE).min(MAX_SHOULDER_M));
         }
@@ -664,7 +683,7 @@ pub fn grade_pad(f: &mut Field, pad: &Pad, step: f64) {
             (sum / f64::from(count) - pad.cut_m) as f32
         }
     };
-    let feather = pad.shoulder_for(f, f64::from(height)) + step;
+    let feather = pad.shoulder_for(f, &[], f64::from(height)) + step;
     for (row, col) in texels() {
         let i = row * n + col;
         let (x, z) = f.local_of(row as u32, col as u32);

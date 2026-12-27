@@ -124,6 +124,9 @@ pub enum Openings {
     /// The street front of a rowhouse of brick, trimmed in marble, and its marble steps.
     MarbleFront = 28,
     MarbleStep = 29,
+    /// The foundation of a building on a slope ([`foundation_mesh`]): no openings, and concrete
+    /// under a modern kit's.
+    Foundation = 30,
 }
 
 /// A face's part, for its surface.
@@ -226,6 +229,12 @@ pub const MESHES: [&str; HIPPED_MESH as usize + 1] = {
 
 pub fn regional_index(design: Design) -> u16 {
     BASE_MESHES.len() as u16 + design as u16
+}
+
+/// The design `mesh` draws, where it is a regional one ([`regional_index`]).
+pub fn mesh_design(mesh: u16) -> Option<Design> {
+    let index = usize::from(mesh).checked_sub(BASE_MESHES.len())?;
+    Design::ALL.get(index).copied()
 }
 
 /// The index in [`MESHES`] of the mesh named `name`.
@@ -2047,6 +2056,23 @@ pub fn platform_mesh() -> Mesh {
         Part::Wall,
         Part::Roof,
         false,
+    );
+    b.mesh()
+}
+
+/// The foundation a building on a slope stands on, a unit box of plain wall; `block` for the
+/// block tier's.
+pub fn foundation_mesh(block: bool) -> Mesh {
+    let mut b = Builder {
+        openings: Openings::Foundation,
+        ..Default::default()
+    };
+    b.cuboid(
+        Vec3::new(-0.5, 0.0, -0.5),
+        Vec3::new(0.5, 1.0, 0.5),
+        Part::Wall,
+        Part::Wall,
+        block,
     );
     b.mesh()
 }

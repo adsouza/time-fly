@@ -6,7 +6,8 @@
 //!   along the ground ([`needed_settlement_tiles`]), nearest first.
 //! - **Placing** ([`place_settlement_tile`], pure): the tile's sites ([`sites_in`]), each laid out
 //!   ([`layout`]) and turned into the region's frame ([`SettlementField`]), each building seated
-//!   on the drawn ground (the lowest of its centre and corners, less [`BUILDING_EMBED_M`]).
+//!   on the drawn ground (the lowest of its centre and corners, less [`BUILDING_EMBED_M`], or a
+//!   level foundation where the ground climbs its walls: [`PlatformFace::Foundation`]).
 //!   Natively one [`AsyncComputeTaskPool`] task per tile, at most [`MAX_SETTLEMENT_TILES_IN_FLIGHT`]
 //!   at once; on the web the nearest tile is placed on the main thread while the frame's
 //!   [`WEB_SETTLEMENT_BUDGET_MS`] lasts (a tile is a few sites, so one tile is the smallest step).
@@ -148,7 +149,8 @@ pub const PLATFORM_MARGIN_M: f64 = 1.0;
 /// A building as drawn: region-local, seated at `ground_m`, with its seed, kit and mesh (its
 /// kit's mesh for its form in its site's climate, [`crate::kits::KitFamily::mesh`]). On a raised
 /// site ([`Site::platform_top_m`](timefly_core::settlement::Site)) it stands on a mud-brick
-/// platform from `platform_base_m` up to `ground_m`, [`PLATFORM_MARGIN_M`] wider all round.
+/// platform from `platform_base_m` up to `ground_m`, [`PLATFORM_MARGIN_M`] wider all round; on a
+/// slope, on a foundation ([`PlatformFace::Foundation`]).
 #[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct PlacedBuilding {
     pub building: Building,
@@ -158,9 +160,8 @@ pub struct PlacedBuilding {
     /// Its mesh's index in [`crate::meshes::MESHES`].
     pub mesh: u16,
     pub platform_base_m: Option<f32>,
-    /// Its platform is faced in stone (the kit's baked brick), not mud brick: a Tairona
-    /// terrace ([`terrace_levels`]) or a Diquís house mound faced with river cobbles.
-    pub stone_platform: bool,
+    /// What the platform is, where it has one.
+    pub platform: PlatformFace,
     /// Site climate permits climbing ivy on masonry.
     pub temperate: bool,
     /// Which tiers draw it, and how far.
@@ -169,6 +170,149 @@ pub struct PlacedBuilding {
     /// non-zero only for `Band::CityHouse` so far-end fade stays synchronized with the block.
     #[serde(default)]
     pub block_offset: [f32; 3],
+}
+
+/// What the platform under a building is, which decides its surface and how far it reaches past
+/// the walls.
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum PlatformFace {
+    /// A raised site's platform, of the building's own walls (mud brick).
+    #[default]
+    Walls,
+    /// One faced in stone (the kit's baked brick): a Tairona terrace ([`terrace_levels`]) or a
+    /// Diquís house mound faced with river cobbles.
+    Stone,
+    /// The foundation under a building on a slope ([`Standing::floor_m`]): plain walls from its
+    /// level floor down to the lowest ground, in concrete under a modern kit's building.
+    Foundation,
+}
+
+impl PlatformFace {
+    /// How far (m) it reaches beyond the footprint on every side.
+    pub fn margin_m(self) -> f64 {
+        match self {
+            PlatformFace::Walls | PlatformFace::Stone => PLATFORM_MARGIN_M,
+            PlatformFace::Foundation => FOUNDATION_MARGIN_M,
+        }
+    }
+}
+
+/// How far (m) a foundation stands out from the walls over it.
+const FOUNDATION_MARGIN_M: f64 = 0.1;
+
+/// How far (m) the ground may climb a building's walls before it is stood on a foundation
+/// ([`Standing`]): to about its ground floor's window sills.
+pub const SILL_M: f32 = 0.75;
+
+/// The steepest ground (rise over run, corner to corner) a generated house is built on, about
+/// 35 degrees: on a cliff its foundation would stand several storeys tall. A surveyed building
+/// is known to be there, so it stays.
+const CLIFF_GRADE: f64 = 0.7;
+
+/// Whether the ground under `f`, climbing from `lowest` to `highest`, is a cliff
+/// ([`CLIFF_GRADE`]).
+fn on_cliff(f: &timefly_core::settlement::OrientedRect, lowest: f32, highest: f32) -> bool {
+    let across = 2.0 * f.half[0].hypot(f.half[1]);
+    f64::from(highest - lowest) > CLIFF_GRADE * across
+}
+
+/// How a building stands on a slope. Seated at the lowest ground under it, as on the level, its
+/// ground floor's windows, doors and balconies went into the hill on every other side: a block
+/// by the Golden Gate Bridge had two of its storeys buried at its uphill corners (Tony,
+/// 2026-12-27).
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+enum Standing {
+    /// Sunk to the lowest ground: earthworks and solid monuments, tents and huts, walls, gates
+    /// and anything on posts. Nothing on them is lost in the ground.
+    Sunk,
+    /// Level with the highest ground along its front (+z), where its door is. The hill may climb
+    /// its back, as it does behind a real house.
+    Front,
+    /// Level with the highest ground along any of its walls, which all have rows of windows.
+    AllRound,
+}
+
+impl Standing {
+    /// How a building drawn with `mesh` in `band` stands.
+    fn of(mesh: u16, band: Band) -> Standing {
+        use timefly_core::settlement::architecture::Design;
+        if band == Band::CityBlock {
+            // A distant box, whose top alone has to meet its houses'.
+            return Standing::Sunk;
+        }
+        if let Some(design) = crate::meshes::mesh_design(mesh) {
+            use Design::*;
+            return match design {
+                Torii | Obelisk | Stele | Aqueduct | Enclosure | Stockyard | Hayrick | Granary
+                | Silo | Pyramid | Borobudur | Mound | Stupa | Bagan | EarthLodge | Turf
+                | RockChurch | SplitGate | PalaceGate | Gatehouse | Pylon | BallCourt | Theatre
+                | Arena | WaterTower | RoofWaterTower | RoofBadgir | Helipad | ConicalTower
+                | Friary | Greyfriars => Standing::Sunk,
+                Factory | StripMall | School | Hospital | WardHospital | ParkHouse
+                | FireStation | PoliceStation | FuelStation => Standing::AllRound,
+                _ => Standing::Front,
+            };
+        }
+        match crate::meshes::MESHES[usize::from(mesh)] {
+            "low_rise" | "flats" | "tower" | "hipped_house" => Standing::AllRound,
+            "courtyard_house" | "house" | "small_court" | "lime_terrace" | "gabled_house"
+            | "thatched_house" | "porch_house" | "plank_house" | "pueblo_block"
+            | "pueblo_court" | "veranda_house" => Standing::Front,
+            _ => Standing::Sunk,
+        }
+    }
+
+    /// The level (m) of the floor of a building over `f`, where it stands on a foundation:
+    /// `None` where the ground climbs its walls no higher than [`SILL_M`] over `lowest`, the
+    /// lowest ground under it. `ground_at` is a point's drawn height, `corners` the corners'.
+    fn floor_m(
+        self,
+        f: &timefly_core::settlement::OrientedRect,
+        lowest: f32,
+        corners: [f32; 4],
+        ground_at: impl Fn([f64; 2]) -> f32,
+    ) -> Option<f32> {
+        // The centre's ground is hidden by the building, so only its walls' counts.
+        let steep = |floor: f32| floor - lowest > SILL_M;
+        if self == Standing::Sunk || !steep(corners.into_iter().fold(f32::MIN, f32::max)) {
+            return None;
+        }
+        let c = f.corners();
+        let (s, cos) = f.yaw.sin_cos();
+        let side = |k: usize| {
+            let (a, b) = (c[k], c[(k + 1) % 4]);
+            let mid = [(a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0];
+            // Its outward direction's share along the front's (+z turned by the yaw).
+            let out = [mid[0] - f.centre[0], mid[1] - f.centre[1]];
+            let front = (out[0] * s + out[1] * cos) > 0.9 * f.half[1];
+            (
+                front,
+                corners[k].max(corners[(k + 1) % 4]).max(ground_at(mid)),
+            )
+        };
+        let floor = (0..4)
+            .map(side)
+            .filter(|&(front, _)| front || self == Standing::AllRound)
+            .map(|(_, high)| high)
+            .fold(f32::MIN, f32::max);
+        steep(floor).then_some(floor)
+    }
+}
+
+/// The seat of a works building of `mesh` over `f`: its base (m) and, on a slope, its
+/// foundation's foot.
+pub(crate) fn works_levels(
+    mesh: u16,
+    f: &timefly_core::settlement::OrientedRect,
+    ground_at: impl Fn([f64; 2]) -> f32,
+) -> (f32, Option<f32>) {
+    let corners = f.corners().map(&ground_at);
+    let lowest = corners.into_iter().fold(ground_at(f.centre), f32::min);
+    let foot = lowest - BUILDING_EMBED_M;
+    match Standing::of(mesh, Band::Any).floor_m(f, lowest, corners, ground_at) {
+        Some(floor) => (floor - BUILDING_EMBED_M, Some(foot)),
+        None => (foot, None),
+    }
 }
 
 /// Which tiers draw a placed building, and how far ([`Band::block_reach`]).
@@ -427,9 +571,9 @@ impl PlacedBuilding {
             Obstacle::OrientedBox {
                 centre_m: DVec3::new(f.centre[0], f64::from(base + half_h), f.centre[1]),
                 half_m: Vec3::new(
-                    (f.half[0] + PLATFORM_MARGIN_M) as f32,
+                    (f.half[0] + self.platform.margin_m()) as f32,
                     half_h,
-                    (f.half[1] + PLATFORM_MARGIN_M) as f32,
+                    (f.half[1] + self.platform.margin_m()) as f32,
                 ),
                 yaw: f.yaw as f32,
             }
@@ -989,9 +1133,9 @@ impl Placement {
                 ground
             }
         };
-        let (ground, highest) = std::iter::once(b.footprint.centre)
-            .chain(b.footprint.corners())
-            .map(ground_at)
+        let corners = b.footprint.corners().map(ground_at);
+        let (ground, highest) = std::iter::once(ground_at(b.footprint.centre))
+            .chain(corners)
             .fold((f32::MAX, f32::MIN), |(lo, hi), h| (lo.min(h), hi.max(h)));
         // A measured wing straddling the join needs its roof above both
         // surfaces. Only extend the wall down to the dry side of the join.
@@ -1010,19 +1154,40 @@ impl Placement {
         // the ground under them lies below it; a Tairona house on its own terrace,
         // level with the highest ground under it, walled down to the lowest under
         // the terrace's edge. A friary on a slope has a platform in its own finish. A stone
-        // sphere rests on the ground itself.
+        // sphere rests on the ground itself. Any other on a slope has a foundation, so that
+        // the hill buries no windows or door of its ground floor.
+        let floor = || Standing::of(mesh, band).floor_m(&b.footprint, ground, corners, ground_at);
+        let mut platform = if matches!(self.style, Style::Terraces | Style::Spheres) {
+            PlatformFace::Stone
+        } else {
+            PlatformFace::Walls
+        };
         let (ground_m, platform_base_m) = match self.platform_top_m {
             _ if b.form == FORM_SPHERE => (base, None),
             Some(top) if top > ground => (top, Some(base)),
             _ if terrace => terrace_levels(&b, ground_at),
             _ if is_friary(&b) => friary_levels(&b, ground_at),
-            _ => (base, None),
+            _ => match floor() {
+                Some(_) if band != Band::Mapped && on_cliff(&b.footprint, ground, highest) => {
+                    return None;
+                }
+                Some(floor) => {
+                    platform = PlatformFace::Foundation;
+                    (floor - BUILDING_EMBED_M, Some(base))
+                }
+                None => (base, None),
+            },
         };
-        let stone_platform = matches!(self.style, Style::Terraces | Style::Spheres);
         // Drawn (and collided) at its mesh's height: a house on stilts stands taller
         // than the layout's house.
         let b = Building {
-            height_m: drawn_height_m(&b, band, mesh, grade - ground, highest - ground_m),
+            height_m: drawn_height_m(
+                &b,
+                band,
+                mesh,
+                grade - (ground_m + BUILDING_EMBED_M),
+                highest - ground_m,
+            ),
             ..b
         };
         Some(PlacedBuilding {
@@ -1032,7 +1197,7 @@ impl Placement {
             kit: self.kit,
             mesh,
             platform_base_m,
-            stone_platform,
+            platform,
             temperate: self.climate == Climate::Temperate,
             band,
             block_offset: [0.0; 3],
@@ -1354,7 +1519,7 @@ fn seat_roof_attachments(
                 timefly_core::settlement::architecture::Design::Helipad,
             ),
             platform_base_m: None,
-            stone_platform: false,
+            platform: PlatformFace::Walls,
             temperate: host.temperate,
             band: Band::Mapped,
             block_offset: [0.0; 3],
@@ -1375,7 +1540,7 @@ fn seat_roof_attachments(
                 timefly_core::settlement::architecture::Design::RoofWaterTower
             }),
             platform_base_m: None,
-            stone_platform: false,
+            platform: PlatformFace::Walls,
             temperate: host.temperate,
             band: Band::CityHouse,
             block_offset: [0.0; 3],
@@ -2209,7 +2374,7 @@ impl TileJob {
                     kit: placed.kit,
                     mesh: tank_mesh,
                     platform_base_m: None,
-                    stone_platform: false,
+                    platform: PlatformFace::Walls,
                     temperate: placed.temperate,
                     band: Band::CityHouse,
                     block_offset: [0.0; 3],
@@ -2266,7 +2431,7 @@ impl TileJob {
                     kit: placed.kit,
                     mesh: badgir_mesh,
                     platform_base_m: None,
-                    stone_platform: false,
+                    platform: PlatformFace::Walls,
                     temperate: placed.temperate,
                     band: Band::CityHouse,
                     block_offset: [0.0; 3],
@@ -3007,6 +3172,7 @@ impl TileJob {
             }
             let seated_base = base_world.min(support_y);
             placed.ground_m = seated_base;
+            placed.platform_base_m = None;
             placed.building.height_m = (top_world - seated_base).max(0.5);
             // Elevated rooftop parts should never grow climbing vines starting in mid-air.
             placed.temperate = false;
@@ -3490,7 +3656,7 @@ mod mapped_neighbour_tests {
                 kit: KitId(0),
                 mesh,
                 platform_base_m: None,
-                stone_platform: false,
+                platform: PlatformFace::Walls,
                 temperate: true,
                 band: Band::Any,
                 block_offset: [0.0; 3],
@@ -3518,6 +3684,57 @@ mod mapped_neighbour_tests {
         job.inputs = crate::survey::Inputs::with_modern_test_rows(&[(part_base_dm, 120)]);
         job.stage = Stage::MappedNeighbours(Vec::new());
         job
+    }
+
+    /// `flat_source_at` with its ground climbing east by `grade`.
+    fn hillside(grade: f32) -> SettlementSource {
+        let mut source = flat_source_at(0., 0., 30.);
+        let mut grid = (*source.grid).clone();
+        for field in [&mut grid.inner, &mut grid.apron] {
+            *field = timefly_core::region::grid::Field::dry(
+                3,
+                2_000.,
+                (0..9)
+                    .map(|i| 2_000. + grade * 1_000. * ((i % 3) as f32 - 1.))
+                    .collect(),
+                vec![[0; 4]; 9],
+            );
+        }
+        source.grid = Arc::new(grid);
+        source
+    }
+
+    /// Tony's shot of 2026-12-27: a block of flats by the Golden Gate Bridge had its ground
+    /// floor at its lowest corner and two storeys of windows in the hill at the others.
+    #[test]
+    fn a_surveyed_building_on_a_hillside_stands_on_a_foundation() {
+        for (grade, steep) in [(0.01, false), (0.3, true)] {
+            let source = hillside(grade);
+            let mut job = modern_job(&source, 0, None);
+            job.step(&source);
+            let placed = job.buildings[0];
+            let f = placed.building.footprint;
+            let at = |[x, z]: [f64; 2]| drawn_ground_m(&source.grid, &source.settings, x, z, 0);
+            let walls = f.corners().map(at);
+            let (low, high) = walls
+                .into_iter()
+                .fold((f32::MAX, f32::MIN), |(l, h), y| (l.min(y), h.max(y)));
+            assert_eq!(high - low > SILL_M, steep, "{low} to {high}");
+            let floor = placed.ground_m + BUILDING_EMBED_M;
+            let roof = placed.ground_m + placed.building.height_m;
+            assert!((roof - (high + 12.)).abs() < 0.05, "{roof} over {high}");
+            if steep {
+                assert!((floor - high).abs() < 0.05, "{floor} not {high}");
+                assert_eq!(placed.platform, PlatformFace::Foundation);
+                let foot = placed.platform_base_m.expect("a foundation");
+                assert!((foot - (low - BUILDING_EMBED_M)).abs() < 1e-3);
+                // The fly can't pass through it.
+                assert_eq!(placed.obstacles().count(), 2);
+            } else {
+                assert!((floor - low).abs() < 1e-3);
+                assert!(placed.platform_base_m.is_none());
+            }
+        }
     }
 
     #[test]
@@ -4307,7 +4524,7 @@ mod stream_tests {
                 kit: timefly_core::settlement::KitId(0),
                 mesh: 1,
                 platform_base_m: None,
-                stone_platform: false,
+                platform: PlatformFace::Walls,
                 temperate: true,
                 band: Band::Mapped,
                 block_offset: [0.0; 3],
@@ -4356,7 +4573,7 @@ mod stream_tests {
                     kit: timefly_core::settlement::KitId(0),
                     mesh: tower,
                     platform_base_m: None,
-                    stone_platform: false,
+                    platform: PlatformFace::Walls,
                     temperate: true,
                     band: Band::Mapped,
                     block_offset: [0.0; 3],
@@ -4399,7 +4616,7 @@ mod stream_tests {
                 kit: timefly_core::settlement::KitId(0),
                 mesh,
                 platform_base_m: None,
-                stone_platform: false,
+                platform: PlatformFace::Walls,
                 temperate: true,
                 band: Band::Mapped,
                 block_offset: [0.0; 3],
@@ -4463,7 +4680,7 @@ mod stream_tests {
                 kit: timefly_core::settlement::KitId(0),
                 mesh: 0,
                 platform_base_m: None,
-                stone_platform: false,
+                platform: PlatformFace::Walls,
                 temperate: false,
                 band: Band::CityHouse,
                 block_offset: [0.0; 3],
@@ -4947,6 +5164,58 @@ mod stream_tests {
             "part should seat flush onto supporting roof"
         );
         assert!((placed.ground_m + placed.building.height_m - 45.0).abs() < 0.5);
+    }
+
+    /// A house stands level with the ground at its door, with the hill up its back; a block with
+    /// windows all round, level with the highest ground.
+    #[test]
+    fn a_house_on_a_slope_stands_level_with_its_door() {
+        let mesh = |name| crate::meshes::mesh_index(name).unwrap() as u16;
+        // It climbs one in five the way local +z faces for `yaw`, or away from it.
+        for yaw in [0.0, 0.7, 2.5] {
+            let f = timefly_core::settlement::OrientedRect {
+                centre: [0.0, 0.0],
+                half: [5.0, 6.0],
+                yaw,
+            };
+            for uphill in [1.0, -1.0] {
+                let (s, c) = f64::sin_cos(yaw);
+                let ground = |[x, z]: [f64; 2]| (0.2 * uphill * (x * s + z * c)) as f32;
+                let floor = |name| {
+                    Standing::of(mesh(name), Band::CityHouse).floor_m(
+                        &f,
+                        -1.2,
+                        f.corners().map(ground),
+                        ground,
+                    )
+                };
+                let near = |a: Option<f32>, b: f32| a.is_some_and(|a| (a - b).abs() < 1e-3);
+                assert!(near(floor("low_rise"), 1.2));
+                if uphill > 0.0 {
+                    assert!(near(floor("porch_house"), 1.2));
+                } else {
+                    // The door is at the lowest ground already.
+                    assert_eq!(floor("porch_house"), None);
+                }
+                for sunk in ["mound", "stepped", "hide_tent", "stilt_house", "Aqueduct"] {
+                    assert_eq!(floor(sunk), None, "{sunk}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn only_a_cliff_is_too_steep_for_a_generated_house() {
+        let plot = timefly_core::settlement::OrientedRect {
+            centre: [0.0, 0.0],
+            half: [3.3, 5.5],
+            yaw: 0.0,
+        };
+        // San Francisco's steepest streets climb about one in three; the plot is 12.8 m
+        // corner to corner.
+        assert!(!on_cliff(&plot, 0.0, 4.5));
+        assert!(!on_cliff(&plot, 100.0, 108.0));
+        assert!(on_cliff(&plot, 0.0, 10.0));
     }
 
     #[test]
