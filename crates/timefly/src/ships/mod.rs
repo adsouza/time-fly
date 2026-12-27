@@ -76,7 +76,7 @@ use timefly_core::region::grid::{RegionGrid, RegionSpec};
 use timefly_core::terrain::{blended_water, curvature_drop_m};
 use timefly_landmarks::geometry::Builder;
 use timefly_texgen::DETAIL_SCALE;
-use timefly_texgen::wood::Wood;
+use timefly_texgen::wood::{Wood, wood_texture};
 
 use crate::application::dive::DiveState;
 use crate::application::flight::FlyEye;
@@ -91,8 +91,8 @@ use crate::scene::UnderwaterOnly;
 use crate::scene::obstacles::{MovingObstacles, OBSTACLE_REACH_M};
 use crate::scene::shade_floor_emissive;
 use crate::spotting::Spottable;
+use crate::textures::PaintImages;
 use crate::water::{Swell, water_pull_m};
-use timber::WoodImages;
 
 /// Whether `v` sails at `age`: its era holds the age and its type has a kit ([`kits::kit`]) or
 /// is a submarine.
@@ -342,7 +342,7 @@ const WOOD_SHADE_LIFT: f32 = 2.5;
 
 /// A two-sided material in `paint` with the shade floor, transmissive for a sail, and on wood
 /// with its grain and relief.
-fn kit_material(paint: &kits::Paint, sail: bool, wood: Option<&WoodImages>) -> StandardMaterial {
+fn kit_material(paint: &kits::Paint, sail: bool, wood: Option<&PaintImages>) -> StandardMaterial {
     let [r, g, b] = paint.srgb;
     let shade = wood.map(|w| w.shade.clone());
     // The wood's shades are halved in their texture.
@@ -441,9 +441,9 @@ pub(crate) fn load_ship_assets(
     if !crate::scene::claim_region_asset_turn(turn.as_deref_mut(), frame.map(|f| f.0)) {
         return;
     }
-    let woods = Wood::ALL.map(|wood| WoodImages::new(wood, &mut images));
+    let woods = Wood::ALL.map(|wood| PaintImages::new(&wood_texture(wood), &mut images));
     // The bottoms are painted by their vertex colours.
-    let bottom = |wood: Option<&WoodImages>| StandardMaterial {
+    let bottom = |wood: Option<&PaintImages>| StandardMaterial {
         perceptual_roughness: 0.8,
         double_sided: true,
         cull_mode: None,

@@ -1,6 +1,6 @@
 //! A fixed pool on the same water surface, clock and snapshot as ships.
 //! Wildlife is decorative. No route, vessel or moving obstacle is created.
-use super::{marks, walkers};
+use super::{marks, scales, walkers};
 use crate::hydro::{HydroCache, HydroStatus};
 use crate::plants::PlantTiles;
 use crate::render_origin::RenderOrigin;
@@ -9,6 +9,7 @@ use crate::scene::TERRAIN_LAYER;
 use crate::scene::shade_floor_emissive;
 use crate::ships::{ShipAssets, ShipSystems, Ships, dropped, load_ship_assets, wake_placement};
 use crate::spotting::Spottable;
+use crate::textures::PaintImages;
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::color::Mix;
 use bevy::light::NotShadowCaster;
@@ -26,7 +27,9 @@ use timefly_core::region::grid::RegionGrid;
 use timefly_core::shore_walk::{CROCODILIAN, ShoreWalk, WalkPose};
 use timefly_core::spatial::TileRect;
 use timefly_core::terrain::blended_water;
-use timefly_landmarks::geometry::{Builder, profile};
+use timefly_landmarks::geometry::{Builder, oval, profile, textured};
+use timefly_texgen::DETAIL_SCALE;
+use timefly_texgen::scales::scale_texture;
 
 pub(crate) fn install(app: &mut App) {
     app.init_resource::<SeaSightings>()
@@ -176,7 +179,7 @@ const FOOT_OUT_M: f32 = 0.26;
 const LEG_DOWN: f32 = 0.19;
 
 /// A crocodilian's leg `k` about its root: bent and splayed, the foot flat on the bank.
-fn leg(k: usize) -> Builder {
+pub(super) fn leg(k: usize) -> Builder {
     let side = if k.is_multiple_of(2) { 1. } else { -1. };
     let reach = if k < 2 { 0.11 } else { -0.13 };
     let at = |x, y, z: f32| Vec3::new(x, y, z * side);
@@ -248,7 +251,7 @@ fn length_m(animal: Animal) -> f32 {
 }
 
 /// The section of a profile at `x`, between its neighbours.
-fn section_at(sections: &[[f32; 4]], x: f32) -> [f32; 4] {
+pub(super) fn section_at(sections: &[[f32; 4]], x: f32) -> [f32; 4] {
     let k = sections
         .windows(2)
         .position(|w| x <= w[1][0])
@@ -263,7 +266,7 @@ fn section_at(sections: &[[f32; 4]], x: f32) -> [f32; 4] {
 fn body(animal: Animal) -> Builder {
     let [mut front, tail] = body_parts(animal);
     front.append_shifted(&tail, Vec3::ZERO);
-    if matches!(animal, Animal::Alligator | Animal::Crocodile) {
+    if scaly(animal) {
         for (k, root) in LEG_ROOTS.into_iter().enumerate() {
             front.append_shifted(&leg(k), root);
         }
@@ -271,10 +274,9 @@ fn body(animal: Animal) -> Builder {
     front
 }
 
-// Profiles from tail to nose, in metres. The forward axis is +X.
-// Each section gives x, vertical centre, vertical radius and half beam.
-/// An animal's body ahead of its tail's joint, and its tail ([`tail`]).
-fn body_parts(animal: Animal) -> [Builder; 2] {
+/// An animal's profile from tail to nose, in metres. The forward axis is +X. Each section gives
+/// x, vertical centre, vertical radius and half beam.
+pub(super) fn sections(animal: Animal) -> Vec<[f32; 4]> {
     let sections: &[[f32; 4]] = match animal {
         Animal::Alligator | Animal::Crocodile => &[
             [-1.55, -0.125, 0.012, 0.012],
@@ -363,6 +365,12 @@ fn body_parts(animal: Animal) -> [Builder; 2] {
             _ => {}
         }
     }
+    sections
+}
+
+/// An animal's body ahead of its tail's joint, and its tail ([`tail`]).
+pub(super) fn body_parts(animal: Animal) -> [Builder; 2] {
+    let sections = sections(animal);
     let joint = tail(animal).0;
     let at = section_at(&sections, joint);
     let overlap = 0.6 * at[2].max(at[3]);
@@ -501,7 +509,7 @@ fn crocodilian_details(split: &mut Split, animal: Animal) {
     for side in [-1f32, 1.] {
         let at = |x, y, z| Vec3::new(x, y, z * side);
         // Paired eye ridges and nostrils just above the waterline.
-        b.prism(at(0.62, 0.117, 0.091), at(0.725, 0.122, 0.091), 0.047);
+        oval(b, at(0.67, 0.12, 0.085), Vec3::new(0.075, 0.045, 0.042));
         let nostril = if animal == Animal::Crocodile {
             0.029
         } else {
@@ -516,13 +524,33 @@ fn crocodilian_details(split: &mut Split, animal: Animal) {
             let x = 0.42 - i as f32 * 0.094;
             let taper = (-x - 0.3).max(0.);
             let y = 0.14 - 0.18 * taper - 0.2 * x.max(0.).powi(2);
-            split.at(x).cuboid(
-                at(x, y, 0.069 - 0.059 * taper),
-                Vec3::new(0.07, 0.054, 0.043),
-                Quat::from_rotation_z(0.18),
-            );
+            keel(split.at(x), at(x, y, 0.069 - 0.059 * taper));
         }
     }
+}
+
+/// The keel of a scute on the back at `at`: a ridge that rises to the rear, its foot in the skin.
+fn keel(b: &mut Builder, at: Vec3) {
+    let foot = |x, z| at + Vec3::new(x, -0.035, z);
+    let points = [
+        foot(0.045, 0.03),
+        foot(0.045, -0.03),
+        foot(-0.045, -0.03),
+        foot(-0.045, 0.03),
+        at + Vec3::new(0.015, 0.006, 0.),
+        at + Vec3::new(-0.03, 0.022, 0.),
+    ];
+    b.add(
+        &points,
+        &[
+            [0, 1, 4],
+            [2, 3, 5],
+            [3, 0, 4],
+            [3, 4, 5],
+            [1, 2, 5],
+            [1, 5, 4],
+        ],
+    );
 }
 
 /// A loose expanding plume of droplets, with a narrower stem.
@@ -579,6 +607,75 @@ fn countershaded(b: &Builder, colour: Color, belly: f32) -> Mesh {
     };
     mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colours);
     mesh
+}
+
+/// Whether an animal has a crocodile's scales ([`scales`]).
+fn scaly(animal: Animal) -> bool {
+    matches!(animal, Animal::Alligator | Animal::Crocodile)
+}
+
+/// An animal's wet skin, with a crocodilian's `scales`. The colour rides in the vertices
+/// ([`countershaded`]); the material keeps the shade floor.
+fn skin_material(animal: Animal, scales: &PaintImages) -> StandardMaterial {
+    let scales = scaly(animal).then_some(scales);
+    // The scales' shades are halved in their texture.
+    let scale = scales.map_or(1., |_| DETAIL_SCALE);
+    let shade = scales.map(|s| s.shade.clone());
+    StandardMaterial {
+        base_color: Color::from(LinearRgba::WHITE * scale),
+        base_color_texture: shade.clone(),
+        emissive: shade_floor_emissive(colour(animal).into()) * scale,
+        emissive_texture: shade,
+        normal_map_texture: scales.map(|s| s.relief.clone()),
+        // Every scale glints its own way, so together they shine less than smooth skin.
+        perceptual_roughness: if scales.is_some() { 0.5 } else { 0.31 },
+        alpha_mode: crate::scene::FADES,
+        double_sided: true,
+        cull_mode: None,
+        ..default()
+    }
+}
+
+/// The meshes of an animal's body, its tail, and what else of it moves by itself.
+fn meshes_of(animal: Animal) -> Vec<(Part, Mesh)> {
+    let [front, rear] = body_parts(animal);
+    let mut parts = vec![(Part::Body(animal), front), (Part::Tail(animal), rear)];
+    if animal == Animal::Plesiosaur {
+        parts.extend((0..4).map(|k| (Part::Flipper(k), flipper(k))));
+    }
+    if scaly(animal) {
+        parts.extend((0..4).map(|k| (Part::Leg(animal, k), leg(k))));
+    }
+    let hull = sections(animal);
+    let drawn = |(part, model): (Part, Builder)| {
+        let mesh = countershaded(&model, colour(animal).into(), belly(animal));
+        let mesh = match part {
+            _ if !scaly(animal) => mesh,
+            Part::Leg(..) => textured(mesh, &scales::leg(&model)),
+            _ => textured(mesh, &scales::body(&model, &hull)),
+        };
+        (part, mesh)
+    };
+    parts.into_iter().map(drawn).collect()
+}
+
+/// Every sea animal by name with its parts' meshes and materials, at rest (the `animal_sheet`
+/// example).
+pub fn sheet(images: &mut Assets<Image>) -> Vec<(String, Vec<(Mesh, StandardMaterial)>)> {
+    let skin = PaintImages::new(&scale_texture(), images);
+    let model = |animal| {
+        let placed = |(part, mesh): (Part, Mesh)| {
+            let root = match part {
+                Part::Leg(_, k) => LEG_ROOTS[k],
+                Part::Flipper(k) => FLIPPER_ROOTS[k],
+                _ => Vec3::ZERO,
+            };
+            (mesh.translated_by(root), skin_material(animal, &skin))
+        };
+        let parts = meshes_of(animal).into_iter().map(placed).collect();
+        (format!("sea_{animal:?}"), parts)
+    };
+    ANIMALS.into_iter().map(model).collect()
 }
 
 const ANIMALS: [Animal; 11] = [
@@ -644,7 +741,7 @@ pub fn look(animal: Animal) -> marks::Look {
 /// out of sight ([`super::marks`]): its body's full size at any distance, dark and see-through.
 /// None for crocodiles and alligators, which never dive.
 pub fn under(animal: Animal) -> Option<marks::Look> {
-    if matches!(animal, Animal::Alligator | Animal::Crocodile) {
+    if scaly(animal) {
         return None;
     }
     Some(marks::Look {
@@ -775,7 +872,7 @@ fn setup(
     mut commands: Commands,
     ships: Option<Res<ShipAssets>>,
     mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
+    (mut materials, mut images): (ResMut<Assets<StandardMaterial>>, ResMut<Assets<Image>>),
     mut turn: Option<ResMut<crate::scene::RegionAssetTurn>>,
     frame: Option<Res<bevy::diagnostic::FrameCount>>,
     mut done: Local<bool>,
@@ -818,28 +915,10 @@ fn setup(
             }
         }
     };
+    let skin = PaintImages::new(&scale_texture(), &mut images);
     for animal in ANIMALS {
-        let colour = Color::from(colour(animal));
-        // The colour rides in the vertices (countershaded); the material keeps the shade floor.
-        let material = materials.add(StandardMaterial {
-            base_color: Color::WHITE,
-            emissive: shade_floor_emissive(colour),
-            perceptual_roughness: 0.31,
-            alpha_mode: crate::scene::FADES,
-            double_sided: true,
-            cull_mode: None,
-            ..default()
-        });
-        let [front, rear] = body_parts(animal);
-        let mut parts = vec![(Part::Body(animal), front), (Part::Tail(animal), rear)];
-        if animal == Animal::Plesiosaur {
-            parts.extend((0..4).map(|k| (Part::Flipper(k), flipper(k))));
-        }
-        if matches!(animal, Animal::Alligator | Animal::Crocodile) {
-            parts.extend((0..4).map(|k| (Part::Leg(animal, k), leg(k))));
-        }
-        for (part, model) in parts {
-            let mesh = countershaded(&model, colour, belly(animal));
+        let material = materials.add(skin_material(animal, &skin));
+        for (part, mesh) in meshes_of(animal) {
             let body = crate::scene::obstacles::mobile::animal_body(&mesh);
             spawn(part, meshes.add(mesh), material.clone(), Some(body));
         }

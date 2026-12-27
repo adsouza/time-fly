@@ -2,14 +2,9 @@
 //! planks follow the rail from stern to prow and the grain of a spar runs along it. The woods
 //! themselves are [`timefly_texgen::wood`]'s.
 
-use bevy::image::Image;
-use bevy::mesh::VertexAttributeValues;
 use bevy::prelude::*;
-use bevy::render::render_resource::TextureFormat;
-use timefly_landmarks::geometry::Builder;
-use timefly_texgen::wood::{Wood, wood_texture};
-
-use crate::textures::{linear_mip, mip_chain, normal_mip, texture_array};
+use timefly_landmarks::geometry::{Builder, textured};
+use timefly_texgen::wood::Wood;
 
 /// The wood of a part and the width (m) of its boards.
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -90,42 +85,8 @@ impl Part {
             .flatten()
             .map(|at| *at / Vec2::new(along, across))
             .collect();
-        let vectors = |attribute| match mesh.attribute(attribute) {
-            Some(VertexAttributeValues::Float32x3(v)) => v.iter().map(|v| Vec3::from(*v)).collect(),
-            _ => Vec::new(),
-        };
-        let points: Vec<Vec3> = vectors(Mesh::ATTRIBUTE_POSITION);
-        let normals: Vec<Vec3> = vectors(Mesh::ATTRIBUTE_NORMAL);
-        let ((points, _), (uvs, _), (normals, _)) =
-            (points.as_chunks(), uv.as_chunks(), normals.as_chunks());
-        let tangents: Vec<[f32; 4]> = points
-            .iter()
-            .zip(uvs)
-            .zip(normals)
-            .flat_map(|((p, uv), n)| tangents(p, uv, n))
-            .collect();
-        let uv: Vec<[f32; 2]> = uv.iter().map(Vec2::to_array).collect();
-        mesh.with_removed_attribute(Mesh::ATTRIBUTE_UV_1)
-            .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, uv)
-            .with_inserted_attribute(Mesh::ATTRIBUTE_TANGENT, tangents)
+        textured(mesh, &uv)
     }
-}
-
-/// The tangents at a triangle's corners `p` with normals `n`: along the texture's `u`, and in `w`
-/// the side of `n × t` that its `v` runs to.
-fn tangents(p: &[Vec3; 3], uv: &[Vec2; 3], n: &[Vec3; 3]) -> [[f32; 4]; 3] {
-    let (e, f) = (p[1] - p[0], p[2] - p[0]);
-    let (a, b) = (uv[1] - uv[0], uv[2] - uv[0]);
-    let turn = a.perp_dot(b).signum();
-    let along = (e * b.y - f * a.y) * turn;
-    let across = (f * a.x - e * b.x) * turn;
-    [0, 1, 2].map(|k| {
-        let t = along.reject_from_normalized(n[k]);
-        let t = t
-            .try_normalize()
-            .unwrap_or_else(|| n[k].any_orthonormal_vector());
-        t.extend(n[k].cross(t).dot(across).signum()).to_array()
-    })
 }
 
 /// Boards over a face by the way it looks: along the hull on a deck, a roof or a side, and across
@@ -162,27 +123,10 @@ fn round(at: Vec3, axis: Vec3, t: [Vec3; 3]) -> Laid {
     })
 }
 
-/// A wood's two textures: the shades that multiply a paint, halved, and the relief.
-#[derive(Clone)]
-pub struct WoodImages {
-    pub shade: Handle<Image>,
-    pub relief: Handle<Image>,
-}
-
-impl WoodImages {
-    pub fn new(wood: Wood, images: &mut Assets<Image>) -> Self {
-        let texture = wood_texture(wood);
-        let mut add = |levels| images.add(texture_array(&[levels], TextureFormat::Rgba8Unorm));
-        Self {
-            shade: add(mip_chain(&texture.shade, linear_mip)),
-            relief: add(mip_chain(&texture.normal_rough, normal_mip)),
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::mesh::VertexAttributeValues;
 
     fn read<const N: usize>(
         mesh: &Mesh,

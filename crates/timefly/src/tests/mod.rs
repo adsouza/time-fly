@@ -90,9 +90,10 @@ fn all_generated_textures_fit_the_budget() {
     let natural_bytes = natural.data.unwrap().len();
     assert_eq!(natural_bytes, layer_bytes() * 2 * Natural::ALL.len());
     let (colour, normal) = crate::settlement::textures::kit_texture_arrays();
-    let wood_bytes = 2 * layer_bytes() * wood::Wood::ALL.len();
+    // The boats' woods and the crocodiles' skin have two layers each.
+    let paint_bytes = 2 * layer_bytes() * (wood::Wood::ALL.len() + 1);
     let total =
-        natural_bytes + wood_bytes + colour.data.unwrap().len() + normal.data.unwrap().len();
+        natural_bytes + paint_bytes + colour.data.unwrap().len() + normal.data.unwrap().len();
     assert!(total <= GENERATED_TEXTURE_BUDGET_BYTES, "{total}");
 }
 

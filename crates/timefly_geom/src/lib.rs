@@ -7,7 +7,9 @@ use bevy_math::prelude::*;
 use bevy_mesh::{Mesh, PrimitiveTopology};
 
 mod scutes;
+mod textured;
 pub use scutes::{Scute, scutes};
+pub use textured::textured;
 
 /// Sides of a regular prism.
 const PRISM_SIDES: usize = 6;

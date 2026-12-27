@@ -6,10 +6,7 @@
 //! share a texture. As the natural surfaces' ([`crate::Natural`]), a texture holds the factor that
 //! multiplies a paint, halved, with a mean of 1, so far off a boat keeps the paint's colour.
 
-use super::{
-    DETAIL_SCALE, Layer, Texel, fbm, hash3, layer_from_vec, mean_shade, normal_rough_layer,
-    periodic_noise, ramp, texels, unit,
-};
+use super::{PaintTexture, Texel, fbm, hash3, paint_texture, periodic_noise, ramp, unit};
 
 /// Boards across the planked textures, and board widths along them.
 const BOARDS: f32 = 8.0;
@@ -193,28 +190,8 @@ fn painted(u: f32, v: f32) -> Texel {
 }
 
 /// A wood's mip-0 layers.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct WoodTexture {
-    /// The factor over the texture's mean, halved ([`DETAIL_SCALE`]), in linear light; opaque.
-    pub shade: Layer,
-    pub normal_rough: Layer,
-}
-
-pub fn wood_texture(wood: Wood) -> WoodTexture {
-    let all = texels(|u, v| wood.texel(u, v));
-    let mean = mean_shade(&all);
-    let byte = |factor: f32| (factor / DETAIL_SCALE * 255.0).round().clamp(0.0, 255.0) as u8;
-    let shade = all
-        .iter()
-        .map(|t| {
-            let [r, g, b] = [0, 1, 2].map(|k| byte(t.shade[k] / mean[k]));
-            [r, g, b, 255]
-        })
-        .collect();
-    WoodTexture {
-        shade: layer_from_vec(shade),
-        normal_rough: normal_rough_layer(&all, wood.relief()),
-    }
+pub fn wood_texture(wood: Wood) -> PaintTexture {
+    paint_texture(|u, v| wood.texel(u, v), wood.relief())
 }
 
 #[cfg(test)]
