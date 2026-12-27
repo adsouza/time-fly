@@ -1498,6 +1498,7 @@ impl<'a> Batch<'a> {
             stone_platform: false,
             temperate: climate == timefly_core::settlement::Climate::Temperate,
             band: crate::tiles::Band::Any,
+            block_offset: [0.0; 3],
         }
     }
 

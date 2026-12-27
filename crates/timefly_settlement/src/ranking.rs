@@ -163,14 +163,17 @@ enum Slot {
 
 impl Tier {
     /// Wanted within the reach and the cap; kept up to `keep_m` past either (hidden past the
-    /// cap); dropped beyond.
-    fn slot(self, d: f32, rank: f32, keep_m: f32) -> Slot {
-        let kept = d > self.inner - keep_m && d < self.outer + keep_m && rank < self.cap + keep_m;
+    /// cap); dropped beyond. `d_inner` checks the inner reach and `d_outer` checks the outer
+    /// reach (differing for `Band::CityHouse`, whose far fade tracks its parent `CityBlock`).
+    fn slot(self, d_inner: f32, d_outer: f32, rank: f32, keep_m: f32) -> Slot {
+        let kept = d_inner > self.inner - keep_m
+            && d_outer < self.outer + keep_m
+            && rank < self.cap + keep_m;
         if !kept {
             Slot::Dropped
         } else if rank >= self.cap {
             Slot::Hidden
-        } else if d > self.inner && d < self.outer {
+        } else if d_inner > self.inner && d_outer < self.outer {
             Slot::Wanted
         } else {
             Slot::Shown
@@ -206,6 +209,8 @@ const HIDDEN: [u8; 2] = [4, 8];
 struct Key {
     /// Its footprint's centre on its ground, from the tile's anchor.
     at: Vec3,
+    /// Offset from `at` to its parent `CityBlock` origin (zero except for `Band::CityHouse`).
+    block_offset: Vec3,
     /// Its block rank per metre.
     nearness: f32,
     building: u32,
@@ -274,6 +279,7 @@ impl Ranking {
                 let c = b.building.footprint.centre;
                 Key {
                     at: (DVec3::new(c[0], f64::from(b.ground_m), c[1]) - anchor).as_vec3(),
+                    block_offset: Vec3::from_array(b.block_offset),
                     nearness: block_nearness(b.band, b.building.height_m),
                     building: i,
                     band: b.band,
@@ -284,8 +290,12 @@ impl Ranking {
         let groups = keys
             .chunks(GROUP)
             .map(|keys| Group {
-                lo: keys.iter().fold(Vec3::INFINITY, |lo, k| lo.min(k.at)),
-                hi: keys.iter().fold(Vec3::NEG_INFINITY, |hi, k| hi.max(k.at)),
+                lo: keys.iter().fold(Vec3::INFINITY, |lo, k| {
+                    lo.min(k.at).min(k.at + k.block_offset)
+                }),
+                hi: keys.iter().fold(Vec3::NEG_INFINITY, |hi, k| {
+                    hi.max(k.at).max(k.at + k.block_offset)
+                }),
                 nearness: keys.iter().fold(f32::INFINITY, |n, k| n.min(k.nearness)),
                 held: 0,
             })
@@ -319,9 +329,14 @@ impl Ranking {
                 if d < full_reach && k.band.full() {
                     ranks.push_full(k.band, d);
                 }
+                let d_outer = if k.band == Band::CityHouse {
+                    (k.at + k.block_offset).distance(camera)
+                } else {
+                    d
+                };
                 let (inner, outer) = block_reaches[k.band as usize];
-                let rank = d * k.nearness;
-                if d < outer && d > inner && rank < below {
+                let rank = d_outer * k.nearness;
+                if d_outer < outer && d > inner && rank < below {
                     ranks.block.push(rank);
                 }
             }
@@ -358,10 +373,19 @@ impl Ranking {
             }
             for (i, k) in keys.iter_mut().enumerate() {
                 let d = k.at.distance(camera);
+                let d_block_outer = if k.band == Band::CityHouse {
+                    (k.at + k.block_offset).distance(camera)
+                } else {
+                    d
+                };
                 let before = k.held;
                 for (t, tier) in tiers[k.band as usize].into_iter().enumerate() {
-                    let rank = if t == 1 { d * k.nearness } else { d };
-                    let slot = tier.slot(d, rank, keep_m);
+                    let (d_outer, rank) = if t == 1 {
+                        (d_block_outer, d_block_outer * k.nearness)
+                    } else {
+                        (d, d)
+                    };
+                    let slot = tier.slot(d, d_outer, rank, keep_m);
                     let held = k.held & HELD[t] != 0;
                     let hidden = k.held & HIDDEN[t] != 0;
                     let what = match slot {
@@ -458,7 +482,7 @@ mod tests {
             outer: 2_000.,
             cap: 900.,
         };
-        let slot = |d, rank| tier.slot(d, rank, KEEP_M);
+        let slot = |d, rank| tier.slot(d, d, rank, KEEP_M);
         assert_eq!(slot(1_000., 100.), Slot::Wanted);
         // Just outside the reach, within the keep margin: an entity stays, none is spawned.
         assert_eq!(slot(390., 100.), Slot::Shown);
@@ -564,6 +588,7 @@ mod tests {
                     Band::CityHouse,
                     Band::CityBlock,
                 ][i as usize % 6],
+                block_offset: [0.0; 3],
             })
             .collect()
     }
@@ -611,7 +636,7 @@ mod tests {
                         } else {
                             d
                         };
-                        held[t] = match (tier.slot(d, rank, KEEP_M), held[t]) {
+                        held[t] = match (tier.slot(d, d, rank, KEEP_M), held[t]) {
                             (Slot::Dropped, _) => None,
                             (Slot::Wanted, None) => Some(false),
                             (_, None) => None,
@@ -699,5 +724,54 @@ mod tests {
             assert!(differ <= 2, "step {step}: {differ} buildings differ");
         }
         assert!(hidden > 0 && partial > 40, "{hidden} {partial}");
+    }
+
+    #[test]
+    fn city_house_outer_reach_tracks_parent_block_offset() {
+        let anchor = DVec3::ZERO;
+        let house = PlacedBuilding {
+            building: Building {
+                footprint: OrientedRect {
+                    centre: [1_080.0, 0.0],
+                    half: [5.0, 7.0],
+                    yaw: 0.0,
+                },
+                height_m: 10.0,
+                form: FORM_HOUSE,
+                material: MATERIAL_BAKED_BRICK,
+            },
+            ground_m: 0.0,
+            seed: 1,
+            kit: KitId(0),
+            mesh: 0,
+            platform_base_m: None,
+            stone_platform: false,
+            temperate: false,
+            band: Band::CityHouse,
+            // Parent block centre is at x = 1000 (80 m closer to camera at origin).
+            block_offset: [-80.0, 0.0, 0.0],
+        };
+        let mut ranking = Ranking::of(&[house], anchor);
+        let camera = DVec3::ZERO;
+        let mut ranks = Ranks::default();
+        let caps = measure(
+            std::iter::once(&ranking),
+            camera,
+            1.0,
+            [100, 100],
+            None,
+            &mut ranks,
+        );
+        // The house at 1080 m would be outside CityHouse's 1050 m outer reach,
+        // but its block centre at 1000 m is inside, so its block tier is wanted.
+        assert_eq!(ranks.block_len(), 1);
+        let mut spawned_block = false;
+        ranking.apply(camera, caps, 1.0, 0.0, |i, band, block, change| {
+            if i == 0 && band == Band::CityHouse && block && matches!(change, Change::Spawn { .. })
+            {
+                spawned_block = true;
+            }
+        });
+        assert!(spawned_block);
     }
 }

@@ -592,6 +592,7 @@ fn kit_scene(world: &mut World) -> (usize, usize) {
                 stone_platform: false,
                 temperate: true,
                 band: Band::Any,
+                block_offset: [0.0; 3],
             });
         }
     }

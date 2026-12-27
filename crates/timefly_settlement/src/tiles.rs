@@ -165,6 +165,10 @@ pub struct PlacedBuilding {
     pub temperate: bool,
     /// Which tiers draw it, and how far.
     pub band: Band,
+    /// Offset from this house's origin to its parent `CityBlock` origin (region-local m),
+    /// non-zero only for `Band::CityHouse` so far-end fade stays synchronized with the block.
+    #[serde(default)]
+    pub block_offset: [f32; 3],
 }
 
 /// Which tiers draw a placed building, and how far ([`Band::block_reach`]).
@@ -924,6 +928,9 @@ struct Seating {
     next_pad: usize,
     /// Its street blocks' boxes ([`Layout::masses`]) that a town wall or water runs through.
     walled: Vec<usize>,
+    /// Region-local `[x, ground_m, z]` of each seated mass in [`Layout::masses`], indexed by
+    /// mass index (`None` if walled or rejected by `seat_one`).
+    seated_masses: Vec<Option<[f64; 3]>>,
 }
 
 /// Common seating for site layouts and streamed, region-local metro wings.
@@ -1028,6 +1035,7 @@ impl Placement {
             stone_platform,
             temperate: self.climate == Climate::Temperate,
             band,
+            block_offset: [0.0; 3],
         })
     }
 
@@ -1116,6 +1124,34 @@ fn drawn_height_m(b: &Building, band: Band, mesh: u16, above_ground_m: f32, uphi
     } else {
         b.height_m * height_scale(mesh) + (uphill_m - BUILDING_EMBED_M).max(0.0)
     }
+}
+
+/// Finds the region-local `[x, ground_m, z]` of the closest seated `CityBlock` containing
+/// `centre` (or within 12 m of its edge, to match `StreetFronts` rowhouses lined along a curb
+/// just outside a `StreetFit`-shrunk block).
+fn enclosing_seated_mass(
+    masses: &[Building],
+    seated: &[Option<[f64; 3]>],
+    centre: [f64; 2],
+) -> Option<[f64; 3]> {
+    let mut best: Option<(f64, [f64; 3])> = None;
+    for (j, mass) in masses.iter().enumerate() {
+        let Some(pos) = seated[j] else {
+            continue;
+        };
+        let block = &mass.footprint;
+        let [u, v] = block.to_local(centre[0], centre[1]);
+        let du = (u.abs() - block.half[0]).max(0.0);
+        let dv = (v.abs() - block.half[1]).max(0.0);
+        let dist = du.hypot(dv);
+        if dist == 0.0 {
+            return Some(pos);
+        }
+        if dist <= 12.0 && best.is_none_or(|(d, _)| dist < d) {
+            best = Some((dist, pos));
+        }
+    }
+    best.map(|(_, pos)| pos)
 }
 
 /// Whether a building footprint spanning `base_m..top_m` above ground intersects an elevated
@@ -1321,6 +1357,7 @@ fn seat_roof_attachments(
             stone_platform: false,
             temperate: host.temperate,
             band: Band::Mapped,
+            block_offset: [0.0; 3],
         });
     }
     if let Some(mut tank) = tank {
@@ -1341,6 +1378,7 @@ fn seat_roof_attachments(
             stone_platform: false,
             temperate: host.temperate,
             band: Band::CityHouse,
+            block_offset: [0.0; 3],
         });
     }
     out
@@ -1735,9 +1773,11 @@ impl TileJob {
             })
             .map(|(j, _)| j)
             .collect();
+        let seated_masses = vec![None; pair.1.masses.len()];
         Stage::Seat(Seating {
             index: next,
             walled,
+            seated_masses,
             carry,
             climate,
             first: self.buildings.len(),
@@ -1794,9 +1834,12 @@ impl TileJob {
 
     /// Seats site `seat.index`'s structures from `seat.next` up to `end`, each in its band:
     /// a suburb's detached house, a city house, a mapped house, any other house, or a city
-    /// district's block box. A district's landmark (its parish church, a ringed city's
-    /// temple) has no box of its own, so it draws as any building does, out to the block
-    /// range, not only as near as the houses.
+    /// district's block box. A city district seats its block boxes first so every house can track
+    /// its enclosing block (`PlacedBuilding::block_offset`); houses whose block is in `seat.walled`
+    /// draw as [`Band::BesideWall`], while houses whose block is absent or rejected stay in
+    /// [`Band::CityHouse`] (with zero `block_offset`). A district's landmark (its parish church,
+    /// a ringed city's temple) has no box of its own, so it draws as any building does, out to
+    /// the block range, not only as near as the houses.
     fn seat_structures(
         &mut self,
         source: &SettlementSource,
@@ -1806,50 +1849,100 @@ impl TileJob {
         roofs: &SurveyGround<f32>,
         end: usize,
     ) {
-        let (site, laid) = &self.sites[seat.index];
-        let houses = laid.buildings.len();
-        // A city district whose houses no street-block box stands in for past the near band (a
-        // homestead city's) draws them as any village's are, out to the block range.
-        let city = matches!(site.origin, SiteOrigin::Fabric(_)) && !laid.masses.is_empty();
-        let detached = crate::suburbs::district(site).is_some();
-        let mapped = matches!(site.origin, SiteOrigin::Skyline(d)
-            if skyline::has_mapped_footprints(d));
-        let rows = matches!(site.origin, SiteOrigin::Skyline(d) if skyline::has_street_rows(d, source.grid.spec.snapshot.year()));
-        let beside_wall = |b: &Building| {
-            seat.walled.iter().any(|&j| {
-                let block = &laid.masses[j].footprint;
-                let [u, v] = block.to_local(b.footprint.centre[0], b.footprint.centre[1]);
-                u.abs() <= block.half[0] && v.abs() <= block.half[1]
-            })
+        let (masses, city, detached, mapped, rows) = {
+            let (site, laid) = &self.sites[seat.index];
+            let masses = laid.masses.len();
+            // A city district whose houses no street-block box stands in for past the near band (a
+            // homestead city's) draws them as any village's are, out to the block range.
+            let city = matches!(site.origin, SiteOrigin::Fabric(_)) && masses > 0;
+            let detached = crate::suburbs::district(site).is_some();
+            let mapped = matches!(site.origin, SiteOrigin::Skyline(d)
+                if skyline::has_mapped_footprints(d));
+            let rows = matches!(site.origin, SiteOrigin::Skyline(d) if skyline::has_street_rows(d, source.grid.spec.snapshot.year()));
+            (masses, city, detached, mapped, rows)
         };
-        let band_of = |i: usize| match i.checked_sub(houses) {
-            None if city && beside_wall(&laid.buildings[i]) => {
-                (laid.buildings[i], Band::BesideWall)
+        if city && seat.next < masses {
+            let mass_list: Vec<(usize, Option<Building>)> = {
+                let (_, laid) = &self.sites[seat.index];
+                (seat.next..end.min(masses))
+                    .filter(|j| !seat.walled.contains(j))
+                    .map(|j| (j, seat.carry.building(basis, &laid.masses[j])))
+                    .collect()
+            };
+            for (j, b) in mass_list {
+                if b.is_some_and(|b| self.seat_one(source, placement, roofs, b, Band::CityBlock)) {
+                    let p = self.buildings.last().expect("just pushed");
+                    seat.seated_masses[j] = Some([
+                        p.building.footprint.centre[0],
+                        f64::from(p.ground_m),
+                        p.building.footprint.centre[1],
+                    ]);
+                }
             }
-            None if detached => (laid.buildings[i], Band::Detached),
-            None if city && !city_landmark(&laid.buildings[i]) => {
-                (laid.buildings[i], Band::CityHouse)
-            }
-            None if mapped => (laid.buildings[i], Band::Mapped),
-            None if rows && laid.buildings[i].form == FORM_HOUSE => {
-                (laid.buildings[i], Band::StreetRow)
-            }
-            None => (laid.buildings[i], Band::Any),
-            Some(j) => (laid.masses[j], Band::CityBlock),
+        }
+        let house_start = if city {
+            seat.next.max(masses)
+        } else {
+            seat.next
         };
-        let structures: Vec<(Option<Building>, Band, [f64; 2])> = (seat.next..end)
-            .filter(|i| {
-                i.checked_sub(houses)
-                    .is_none_or(|j| !seat.walled.contains(&j))
-            })
-            .map(band_of)
-            .map(|(b, band)| {
-                let house = b.footprint.centre;
-                (seat.carry.building(basis, &b), band, house)
-            })
-            .collect();
-        for (b, band, house) in structures {
+        if house_start >= end {
+            return;
+        }
+        let houses: Vec<_> = {
+            let (_, laid) = &self.sites[seat.index];
+            let beside_wall = |b: &Building| {
+                seat.walled.iter().any(|&j| {
+                    let block = &laid.masses[j].footprint;
+                    let [u, v] = block.to_local(b.footprint.centre[0], b.footprint.centre[1]);
+                    u.abs() <= block.half[0] && v.abs() <= block.half[1]
+                })
+            };
+            (house_start..end)
+                .map(|i| {
+                    let b = laid.buildings[if city { i - masses } else { i }];
+                    let (band, mass_pos) = if city {
+                        if city_landmark(&b) {
+                            (Band::Any, None)
+                        } else if beside_wall(&b) {
+                            (Band::BesideWall, None)
+                        } else {
+                            (
+                                Band::CityHouse,
+                                enclosing_seated_mass(
+                                    &laid.masses,
+                                    &seat.seated_masses,
+                                    b.footprint.centre,
+                                ),
+                            )
+                        }
+                    } else if detached {
+                        (Band::Detached, None)
+                    } else if mapped {
+                        (Band::Mapped, None)
+                    } else if rows && b.form == FORM_HOUSE {
+                        (Band::StreetRow, None)
+                    } else {
+                        (Band::Any, None)
+                    };
+                    (
+                        seat.carry.building(basis, &b),
+                        band,
+                        b.footprint.centre,
+                        mass_pos,
+                    )
+                })
+                .collect()
+        };
+        for (b, band, house, mass_pos) in houses {
             let seated = b.is_some_and(|b| self.seat_one(source, placement, roofs, b, band));
+            if seated && let Some(pos) = mass_pos {
+                let p = self.buildings.last_mut().expect("just pushed");
+                p.block_offset = [
+                    (pos[0] - p.building.footprint.centre[0]) as f32,
+                    (pos[1] - f64::from(p.ground_m)) as f32,
+                    (pos[2] - p.building.footprint.centre[1]) as f32,
+                ];
+            }
             if band == Band::Detached {
                 self.seat_hard_standing(source, basis, seat, house, seated);
             }
@@ -2119,6 +2212,7 @@ impl TileJob {
                     stone_platform: false,
                     temperate: placed.temperate,
                     band: Band::CityHouse,
+                    block_offset: [0.0; 3],
                 });
             }
         }
@@ -2175,6 +2269,7 @@ impl TileJob {
                     stone_platform: false,
                     temperate: placed.temperate,
                     band: Band::CityHouse,
+                    block_offset: [0.0; 3],
                 });
             }
         }
@@ -3398,6 +3493,7 @@ mod mapped_neighbour_tests {
                 stone_platform: false,
                 temperate: true,
                 band: Band::Any,
+                block_offset: [0.0; 3],
             };
             let world = crate::meshes::building_transform(&b.building, b.ground_m);
             let blocked = |[x, y, z]: [f32; 3], radius| {
@@ -4214,6 +4310,7 @@ mod stream_tests {
                 stone_platform: false,
                 temperate: true,
                 band: Band::Mapped,
+                block_offset: [0.0; 3],
             });
         }
         job.stand_rooftop_water_towers(&source, &basis, 0);
@@ -4254,6 +4351,7 @@ mod stream_tests {
                 stone_platform: false,
                 temperate: true,
                 band: Band::Mapped,
+                block_offset: [0.0; 3],
             };
             let tank = Building {
                 footprint: timefly_core::settlement::layout::OrientedRect {
@@ -4317,6 +4415,7 @@ mod stream_tests {
                 stone_platform: false,
                 temperate: false,
                 band: Band::CityHouse,
+                block_offset: [0.0; 3],
             });
         }
         job.stand_rooftop_badgirs(&source, &basis, 0);
@@ -4945,5 +5044,163 @@ mod stream_tests {
             assert!(g.near(-10.0, 105.0, 1.0));
             assert!(!g.near(5_005.0, 5_005.0, 1.0));
         }
+    }
+
+    #[test]
+    fn city_house_tracks_seated_block_offset_without_promoting_to_beside_wall() {
+        use timefly_core::settlement::city::FabricDistrict;
+        use timefly_core::settlement::city::fabric::{DISTRICT_CELLS, Surface};
+        use timefly_core::settlement::{
+            Building, Climate, KitId, OrientedRect, Setting, Site, SiteOrigin, Style, Tier,
+        };
+        let source = crate::test_support::flat_source_at(0., 0., 30.);
+        let basis = source.grid.spec.frame().basis();
+        let mut job = TileJob::new(&source, SettlementTileKey { ix: 0, iz: 0 });
+        let centre = basis.local_to_dir(0.0, 0.0);
+        let district = FabricDistrict {
+            mask: (1 << (DISTRICT_CELLS * DISTRICT_CELLS)) - 1,
+            core: 60,
+            cell_m: 100.0,
+            turn: 0.0,
+            per_ha: 30.0,
+            main: Surface::Earth,
+            lanes: Surface::Earth,
+            temple: None,
+            bazaars: 0,
+            port: false,
+            carthage: false,
+            atlas: None,
+            play: None,
+            hospital: None,
+            worship: None,
+            station: None,
+            water_tower: false,
+            homesteads: false,
+            compact: false,
+            town: None,
+        };
+        let site = Site {
+            origin: SiteOrigin::Fabric(district),
+            tier: Tier::MarketTown,
+            kit: KitId(0),
+            centre,
+            seed: 1,
+            buildings: 3,
+            city: true,
+            farming: false,
+            platform_top_m: None,
+            setting: Setting {
+                axis_yaw: None,
+                stretch: 1.0,
+            },
+            style: Style::Grid,
+            room_m: None,
+        };
+        let house_a = Building {
+            footprint: OrientedRect {
+                centre: [-10.0, 0.0],
+                half: [4.0, 4.0],
+                yaw: 0.0,
+            },
+            height_m: 8.0,
+            form: FORM_HOUSE,
+            material: timefly_core::settlement::layout::MATERIAL_BAKED_BRICK,
+        };
+        let house_edge = Building {
+            footprint: OrientedRect {
+                centre: [-26.0, 0.0],
+                half: [4.0, 4.0],
+                yaw: 0.0,
+            },
+            height_m: 8.0,
+            form: FORM_HOUSE,
+            material: timefly_core::settlement::layout::MATERIAL_BAKED_BRICK,
+        };
+        let house_b = Building {
+            footprint: OrientedRect {
+                centre: [40.0, 0.0],
+                half: [4.0, 4.0],
+                yaw: 0.0,
+            },
+            height_m: 8.0,
+            form: FORM_HOUSE,
+            material: timefly_core::settlement::layout::MATERIAL_BAKED_BRICK,
+        };
+        let mass_ok = Building {
+            footprint: OrientedRect {
+                centre: [0.0, 0.0],
+                half: [20.0, 20.0],
+                yaw: 0.0,
+            },
+            height_m: 8.0,
+            form: FORM_HOUSE,
+            material: timefly_core::settlement::layout::MATERIAL_BAKED_BRICK,
+        };
+        let mass_rejected = Building {
+            footprint: OrientedRect {
+                centre: [45.0, 0.0],
+                half: [20.0, 20.0],
+                yaw: 0.0,
+            },
+            height_m: 8.0,
+            form: FORM_HOUSE,
+            material: timefly_core::settlement::layout::MATERIAL_BAKED_BRICK,
+        };
+        let laid = Layout {
+            buildings: vec![house_a, house_edge, house_b],
+            masses: vec![mass_ok, mass_rejected],
+            ..Layout::default()
+        };
+        // Block the second mass's corner via survey ground so seat_one rejects it while
+        // leaving house_b itself unblocked.
+        Arc::make_mut(&mut job.survey.ground).insert([
+            DVec2::new(60.0, -15.0),
+            DVec2::new(64.0, -15.0),
+            DVec2::new(62.0, -11.0),
+        ]);
+        let carry = SiteCarry::new(&basis, &site).unwrap();
+        let placement = Placement::of_site(&site, Climate::Temperate);
+        job.sites.push((site, laid));
+        let mut seat = Seating {
+            index: 0,
+            carry,
+            climate: Climate::Temperate,
+            first: 0,
+            next: 0,
+            next_pad: 0,
+            walled: Vec::new(),
+            seated_masses: vec![None; 2],
+        };
+        job.seat_structures(
+            &source,
+            &basis,
+            &mut seat,
+            &placement,
+            &SurveyGround::default(),
+            5,
+        );
+        assert!(seat.seated_masses[0].is_some());
+        assert!(seat.seated_masses[1].is_none());
+        let seated_a = job
+            .buildings
+            .iter()
+            .find(|b| (b.building.footprint.centre[0] + 10.0).abs() < 1.0)
+            .expect("house_a");
+        let seated_edge = job
+            .buildings
+            .iter()
+            .find(|b| (b.building.footprint.centre[0] + 26.0).abs() < 1.0)
+            .expect("house_edge");
+        let seated_b = job
+            .buildings
+            .iter()
+            .find(|b| (b.building.footprint.centre[0] - 40.0).abs() < 1.0)
+            .expect("house_b");
+        assert_eq!(seated_a.band, Band::CityHouse);
+        assert!((seated_a.block_offset[0] - 10.0).abs() < 1e-3);
+        assert_eq!(seated_edge.band, Band::CityHouse);
+        assert!((seated_edge.block_offset[0] - 26.0).abs() < 1e-3);
+        assert_eq!(seated_b.band, Band::CityHouse);
+        assert_eq!(seated_b.block_offset, [0.0; 3]);
     }
 }

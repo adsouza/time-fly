@@ -866,6 +866,7 @@ fn raised_buildings_stand_on_their_platforms() {
         stone_platform: false,
         temperate: true,
         band: Band::Any,
+        block_offset: [0.0; 3],
     };
     let world = building_transform(&building, raised.ground_m)
         * platform_transform(&raised).expect("a platform");
@@ -966,6 +967,7 @@ fn check_courtyard_wings(mesh: u16) {
             stone_platform: false,
             temperate: true,
             band: Band::Any,
+            block_offset: [0.0; 3],
         };
         let boxes: Vec<Obstacle> = placed.obstacles().collect();
         assert_eq!(boxes.len(), 4, "{boxes:?}");
@@ -1077,6 +1079,7 @@ fn a_buildings_colliders_cover_whatever_its_mesh_roofs_over() {
             stone_platform: false,
             temperate: true,
             band: Band::Any,
+            block_offset: [0.0; 3],
         };
         let boxes: Vec<Obstacle> = placed.obstacles().collect();
         let world = building_transform(&placed.building, placed.ground_m);
@@ -1186,6 +1189,7 @@ fn the_fly_reaches_a_halls_walls_under_its_eaves() {
             stone_platform: false,
             temperate: true,
             band: Band::Any,
+            block_offset: [0.0; 3],
         };
         let world = super::meshes::building_transform(&b.building, b.ground_m);
         let blocked = |x, y, z| {
@@ -1275,6 +1279,7 @@ fn regional_gates_leave_a_flight_path() {
             stone_platform: false,
             temperate: true,
             band: Band::Any,
+            block_offset: [0.0; 3],
         };
         let world = super::meshes::building_transform(&b.building, b.ground_m);
         let blocked = |x, y| {
@@ -1315,6 +1320,7 @@ fn a_fly_can_pass_above_the_factory_hall_beside_the_chimney() {
         stone_platform: false,
         temperate: true,
         band: Band::Any,
+        block_offset: [0.0; 3],
     };
     let world = super::meshes::building_transform(&b.building, b.ground_m);
     let blocked = |p| {
@@ -1586,6 +1592,7 @@ fn brownstone_stoops_leave_the_front_garden_open() {
         stone_platform: false,
         temperate: true,
         band: Band::Any,
+        block_offset: [0.0; 3],
     };
     let world = super::meshes::building_transform(&b.building, b.ground_m);
     let blocked = |p| {
@@ -1623,6 +1630,7 @@ fn marble_steps_are_low_and_leave_the_pavement_open() {
         stone_platform: false,
         temperate: true,
         band: Band::Any,
+        block_offset: [0.0; 3],
     };
     let world = super::meshes::building_transform(&b.building, b.ground_m);
     let blocked = |p| {
@@ -1673,6 +1681,7 @@ fn rotated_stilt_houses_and_aqueducts_leave_the_bays_underneath_open() {
             stone_platform: false,
             temperate: true,
             band: Band::Any,
+            block_offset: [0.0; 3],
         };
         let world = meshes::building_transform(&b.building, b.ground_m);
         let blocked = |x, y, z| {

@@ -330,6 +330,79 @@ fn analytic_pads_keep_off_water() {
 }
 
 #[test]
+fn submerged_pad_in_sea_emits_bank_and_sea_level_water() {
+    // Itsukushima Shrine: height_m = -2.5, anchor in the bay, rear over dry shore.
+    let mut g = grid(1950, 34.296524, 132.319133);
+    let works = Works::for_region(&g.spec);
+    let shrine = works
+        .landmarks()
+        .find(|l| l.entry.id == "itsukushima-shrine")
+        .expect("Itsukushima Shrine stands in 1950");
+    // Sea water at 0.0 m over the centre and dry shore (+2.0 m) on the south-east half.
+    let n = g.inner.res() as usize;
+    let shore_dir = -shrine.axis.perp();
+    for r in 0..n {
+        for c in 0..n {
+            let (x, z) = g.inner.local_of(r as u32, c as u32);
+            let along = (DVec2::new(x, z) - shrine.centre).dot(shore_dir);
+            let i = r * n + c;
+            if along > 20.0 {
+                g.inner.elevation_m_mut()[i] = 2.0;
+                g.inner.water_level_m_mut()[i] =
+                    2.0 - crate::hydrology::params::NO_WATER_DROP_M as f32;
+            } else {
+                g.inner.elevation_m_mut()[i] = -3.0;
+                g.inner.water_level_m_mut()[i] = 0.0;
+            }
+        }
+    }
+    g.apron = g.inner.clone();
+    let laid = analytic_pads(&g.inner, &works, &texel_wet);
+    assert!(laid.iter().any(|f| {
+        matches!(
+            f.shape,
+            crate::region::ground_feature::GroundShape::Bank { .. }
+        ) && (f.elevation_m - (-2.5)).abs() < 1e-4
+    }));
+    assert!(
+        laid.iter()
+            .any(|f| f.is_gorge_water() && f.elevation_m == 0.0)
+    );
+    g.inner.ground_features_mut().extend(laid);
+    // A formerly-dry shore point inside the shrine's footprint is now at -2.5 m under sea water.
+    let rear = shrine.point(0.0, -100.0);
+    let raw_h = g.inner.height_at(rear.x, rear.y).expect("on the field");
+    let ground_h = g
+        .ground_features()
+        .iter()
+        .fold(raw_h, |h, f| f.height(rear.x as f32, rear.y as f32, h));
+    assert!((ground_h - (-2.5)).abs() < 0.01, "{ground_h}");
+    let (level_m, flow) =
+        GroundFeature::gorge_water_at(g.ground_features(), rear.x as f32, rear.y as f32)
+            .expect("sea-level water covers rear of footprint");
+    assert!((level_m - 0.0).abs() < 1e-4);
+    assert_eq!(flow, [0.0, 0.0]);
+    assert!((level_m - ground_h - 2.5).abs() < 0.01);
+
+    // On an inland lake (standing water > SEA_LEVEL_SLACK_M), the submerged pad is still skipped.
+    let mut lake = g.inner.clone();
+    lake.ground_features_mut().clear();
+    lake.elevation_m_mut().fill(-3.0);
+    lake.water_level_m_mut().fill(5.0);
+    let only_shrine = Works::of(vec![Work::Landmark(shrine.clone())]);
+    assert!(analytic_pads(&lake, &only_shrine, &texel_wet).is_empty());
+
+    // On a river texel, the submerged pad is also skipped.
+    let mut river = g.inner.clone();
+    river.ground_features_mut().clear();
+    river.elevation_m_mut().fill(-3.0);
+    river.water_level_m_mut().fill(0.0);
+    let ci = texel(&river, shrine.centre.x, shrine.centre.y);
+    river.river_mut()[ci] = crate::region::grid::encode_river(10.0, 1.0, 0.0, 0.0);
+    assert!(analytic_pads(&river, &only_shrine, &texel_wet).is_empty());
+}
+
+#[test]
 fn rushmore_s_relief_rises_round_the_carving_and_keeps_off_water() {
     // Mount Rushmore's neighbouring granite knobs (Tony, 2026-12-09: the mountain stood alone
     // on a plain): each a record among the craters, raising the ground toward its surveyed top
