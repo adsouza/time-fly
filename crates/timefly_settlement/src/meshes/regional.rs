@@ -99,6 +99,72 @@ const FRIARY_TURRET: ([f32; 2], f32) = ([0.24, 0.33], 0.1);
 /// doorway is painted near a face's middle, and is narrow enough for the gap between two windows.
 const FRIARY_DOOR: Solid = Solid::new([0., 0.485], [0.03, 0.015], [0., 0.18]);
 
+/// A Maya house's platform (a share of its height), and the house's share of the platform's side.
+const MAYA_PLATFORM: f32 = 0.11;
+const MAYA_HOUSE: f32 = 0.9;
+
+/// The underside of a Maya house's thatch at its eaves (a share of its height).
+fn maya_eaves() -> f32 {
+    super::THATCH_EAVES + MAYA_PLATFORM - super::THATCH_THICK
+}
+
+/// A thatched house on its own low platform, its margin a step round the walls.
+fn maya_house(b: &mut Builder) {
+    b.block([0.; 3], [1., MAYA_PLATFORM, 1.], Wall);
+    let mut house = Builder::default();
+    super::gabled_into(
+        &mut house,
+        MAYA_PLATFORM,
+        super::THATCH_EAVES + MAYA_PLATFORM,
+        super::THATCH_THICK,
+        Openings::Door,
+        Openings::None,
+        0.,
+    );
+    for (p, n) in house.positions.iter_mut().zip(&mut house.normals) {
+        (p[0], p[2]) = (p[0] * MAYA_HOUSE, p[2] * MAYA_HOUSE);
+        let [x, y, z] = *n;
+        *n = Vec3::new(x / MAYA_HOUSE, y, z / MAYA_HOUSE)
+            .normalize()
+            .to_array();
+    }
+    for ((p, n), uv) in house
+        .positions
+        .iter()
+        .zip(&house.normals)
+        .zip(&mut house.uvs)
+    {
+        let (a, c) = super::face_axes(Vec3::from(*n));
+        *uv = [p[a], p[c]];
+    }
+    b.append(house, 0., 0.);
+}
+
+/// A range of rooms in plastered masonry on its platform: doorways between piers along the front
+/// (+z), a blank upper zone over the vaults, set out on a moulding.
+fn maya_range(b: &mut Builder) {
+    b.block([0.; 3], [1., 0.12, 1.], Wall);
+    b.block([0., 0.12, -0.08], [0.92, 0.46, 0.64], Wall);
+    for x in [-0.39, -0.13, 0.13, 0.39] {
+        b.block([x, 0.12, 0.31], [0.12, 0.455, 0.17], Wall);
+    }
+    b.block([0., 0.56, 0.], [0.96, 0.05, 0.84], Roof);
+    b.block([0., 0.6, 0.], [0.92, 0.36, 0.8], Wall);
+    b.block([0., 0.95, 0.], [0.96, 0.05, 0.84], Roof);
+}
+
+/// A pueblo's set-back storeys, a terraced hill, or a mound with a house on top.
+fn stepped(b: &mut Builder, design: Design) {
+    b.steps(
+        if design == Design::Terrace { 6 } else { 3 },
+        if design == Design::Mound { 0.7 } else { 1. },
+        if design == Design::Terrace { 0.1 } else { 0.19 },
+    );
+    if design == Design::Mound {
+        b.block([0., 0.69, 0.], [0.37, 0.31, 0.33], Wall);
+    }
+}
+
 /// The segments of an arena's or a theatre's ring of seating, `n` of twelve round the centre.
 const RING_SEGMENT: Solid = Solid::new([0., 0.367], [0.1025, 0.11], [0., 1.]);
 
@@ -164,6 +230,16 @@ pub fn open_solids(design: Design) -> Option<Vec<Solid>> {
             s.push(Solid::new([0.; 2], [0.43; 2], [0.26, 0.71]));
             s.push(Solid::new([0.; 2], [0.5; 2], [0.69, 1.]));
             s
+        }
+        // The platform, the walls and the thatch over them.
+        MayaHouse => {
+            let wall = (0.5 - super::ROOF_OVERHANG) * MAYA_HOUSE;
+            let under = maya_eaves();
+            vec![
+                Solid::new([0.; 2], [0.5; 2], [0., MAYA_PLATFORM]),
+                Solid::new([0.; 2], [wall; 2], [0., under]),
+                Solid::new([0.; 2], [0.5 * MAYA_HOUSE; 2], [under, 1.]),
+            ]
         }
         GreekTemple | Basilica => {
             let mut s = vec![
@@ -868,22 +944,15 @@ pub fn mesh(design: Design) -> Mesh {
                 );
             }
         }
+        MayaHouse => maya_house(&mut b),
+        MayaRange => maya_range(&mut b),
         BallCourt | Kancha | Enclosure => {
             b.wings(if design == Enclosure { 0.12 } else { 0.24 }, 1.);
             if design != BallCourt {
                 b.block([0., 0., -0.38], [0.83, 0.92, 0.24], Wall);
             }
         }
-        Pueblo | Terrace | Mound => {
-            b.steps(
-                if design == Terrace { 6 } else { 3 },
-                if design == Mound { 0.7 } else { 1. },
-                if design == Terrace { 0.1 } else { 0.19 },
-            );
-            if design == Mound {
-                b.block([0., 0.69, 0.], [0.37, 0.31, 0.33], Wall);
-            }
-        }
+        Pueblo | Terrace | Mound => stepped(&mut b, design),
         GreekTemple | Basilica => {
             b.block([0.; 3], [1., 0.1, 1.], Wall);
             b.hall(0.55, 0.73, 0.63);
@@ -929,8 +998,8 @@ pub fn mesh(design: Design) -> Mesh {
                     .zip(&segment.normals)
                     .zip(&mut segment.uvs)
                 {
-                    let (a, b) = super::face_axes(Vec3::from(*n));
-                    *uv = [p[a], p[b]];
+                    let (a, c) = super::face_axes(Vec3::from(*n));
+                    *uv = [p[a], p[c]];
                 }
                 b.append(segment, 0., 0.);
             }

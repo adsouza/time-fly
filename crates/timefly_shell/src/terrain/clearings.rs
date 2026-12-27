@@ -321,7 +321,7 @@ pub fn land_slots_outlined(
             let ground = i
                 .checked_sub(wandering + verges)
                 .and_then(|j| paved.get(j))
-                .is_some_and(|&code| (code >> 4) & 0xf >= LOT_GROUND_CODE);
+                .is_some_and(|&code| (code >> 4) & 0xf >= LOT_GROUND_CODE || code == PATIO_CODE);
             let d = d
                 + if track { TRACK_DEFER_M } else { 0.0 }
                 + if ground { GROUND_DEFER_M } else { 0.0 };
@@ -525,6 +525,12 @@ fn outline_slot(o: &Outline) -> PatchInstance {
 pub const OUTLINE_CODE: u32 = 6;
 /// The `cells.w` of a landmark's clearing that is mown lawn (the shader's `LAWN_CODE`).
 pub const LAWN_CODE: u32 = 7;
+/// The code of a Maya patio's plastered floor
+/// ([`timefly_core::settlement::maya::patio_district`]): a city has hundreds round the camera.
+const PATIO_CODE: u32 = timefly_core::settlement::city::fabric::STREET_OVER
+    | (timefly_core::settlement::city::Surface::Plaster as u32) << 4
+    | timefly_core::settlement::city::Surface::Lawn as u32;
+
 /// The least lanes surface (bits 4–7 of a paved rect's code) of a lot's ground
 /// ([`timefly_core::settlement::city::Surface::Asphalt`] and after; the shader's `lot_ground`).
 const LOT_GROUND_CODE: u32 = timefly_core::settlement::city::Surface::Asphalt as u32;

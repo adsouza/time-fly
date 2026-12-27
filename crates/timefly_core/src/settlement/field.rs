@@ -26,7 +26,7 @@ fn urban_bounds(site: &Site, layout: &Layout) -> Option<OrientedRect> {
 }
 
 /// Whether a city district `site` is laid as homesteads, not streets of blocks: it paves no
-/// streets and clears its ground as a village does ([`super::africa::lays_compounds`]).
+/// streets and clears its ground as a village does ([`super::maya::lays_no_streets`]).
 fn homesteads(site: &Site) -> bool {
     matches!(site.origin, super::SiteOrigin::Fabric(d) if d.homesteads)
 }
