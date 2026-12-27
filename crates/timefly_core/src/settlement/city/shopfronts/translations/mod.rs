@@ -656,6 +656,10 @@ pub fn shop_region(geo: GeoDir) -> ShopRegions {
     if in_australia(geo) || ((-48.0..=-33.0).contains(&lat) && (165.0..=180.0).contains(&lon)) {
         return ShopRegions::OCEANIA;
     }
+    // Baja California / Tijuana lies just south of 32.53°N where the nearest shipped city is San Diego.
+    if (22.8..32.53).contains(&lat) && (-117.2..=-114.7).contains(&lon) {
+        return ShopRegions::LATIN_AMERICA;
+    }
     let Some(city) = shipped_cities()
         .iter()
         .max_by(|a, b| a.centre.0.dot(geo.0).total_cmp(&b.centre.0.dot(geo.0)))
