@@ -114,6 +114,8 @@ designs!(
     TileHouse,
     ParishChurch,
     MarbleRowhouse,
+    MayaHouse,
+    MayaRange,
 );
 
 impl Design {
@@ -573,6 +575,8 @@ fn traditional_layout(site: &Site, age: YearsBp) -> Layout {
     // standing on its ground, and none where none does ([`super::city::fabric::bazaars`]).
     let temples = match site.origin {
         super::SiteOrigin::Fabric(d) if d.bazaars != 0 => super::city::temples_held(d, site),
+        // The Maya's stand on the plots of their plazas alone.
+        _ if super::maya::patios(site) => usize::from(super::maya::has_plaza(&out)),
         _ => 1,
     };
     let town = (site.tier >= Tier::MarketTown || sanctuary) && !ringed_elsewhere && temples > 0;

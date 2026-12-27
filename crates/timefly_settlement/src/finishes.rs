@@ -59,7 +59,7 @@ impl Finish {
         use Design::*;
         Some(match d {
             TerraceHouse | ParapetHouse | GableHouse | JettyHouse | MansardHouse | TileHouse
-            | ParishChurch => return None,
+            | ParishChurch | MayaHouse | MayaRange => return None,
             Hayrick | Barn | Granary | Stockyard | Minka | Longhouse | WoodlandHouse | Stave
             | Turf => Self::Timber,
             Hanok | CastleKeep | ChineseHouse | TimberFrame => Self::WhiteTile,

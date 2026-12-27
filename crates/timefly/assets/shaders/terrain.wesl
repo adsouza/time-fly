@@ -3131,7 +3131,11 @@ fn paint(
     // stand between present-day buildings, often in a park.
     // A civic lot's car park, forecourt or field (`civic`) is wide enough to read from far off.
     let lot_ground = ((district.street_code >> 4u) & 0xfu) >= 11u;
-    let park_weight = select(near, district.paved, lot_ground)
+    // So is a Maya patio's plastered floor (`maya::patio_district`), which ends in a clean line.
+    let patio = lane_code == 8u && ((district.street_code >> 4u) & 0xfu) == 5u;
+    let edge = 0.2 + 0.5 * footprint;
+    let floor_share = select(1.0, smoothstep(-edge, edge, district.paved_inside_m), patio);
+    let park_weight = select(near, district.paved, lot_ground || patio) * floor_share
         * select(0.0, 1.0, over && lane_code >= 8u && lane_code <= 10u);
     // The district's own ground, wherever one of the uses below shows it.
     var district_ground = garden_ground;

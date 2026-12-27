@@ -314,7 +314,7 @@ pub struct District {
     /// Whether this district holds a freestanding municipal water tower.
     pub water_tower: bool,
     /// Whether it is laid as homesteads, not streets of blocks
-    /// ([`crate::settlement::africa::lays_compounds`]).
+    /// ([`crate::settlement::maya::lays_no_streets`]).
     pub homesteads: bool,
     /// Whether it is a thin modern city's district in a country that built no garden suburbs
     /// ([`GARDEN_SUBURB_COUNTRIES`]): rows of narrow houses along its streets
@@ -934,7 +934,7 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
                 water_tower: plain
                     && !suburban
                     && district_water_tower(style, year, district.core, lat, lon, seed),
-                homesteads: crate::settlement::africa::lays_compounds(
+                homesteads: crate::settlement::maya::lays_no_streets(
                     style,
                     render_to_geo(centre),
                     age,
@@ -1303,16 +1303,25 @@ pub(in crate::settlement) fn layout_with_brownstones(
 }
 
 /// A district of a homestead city (Great Zimbabwe, Mengo, Ibadan): its homesteads on its built
-/// ground ([`crate::settlement::africa::homestead_district`]), turned with the district.
+/// ground ([`crate::settlement::africa::homestead_district`]), turned with the district. A Maya
+/// city's patio groups the same way ([`crate::settlement::maya::patio_district`]).
 fn compounds(d: District, site: &Site) -> Layout {
+    use crate::settlement::{africa, maya};
     let (s, c) = f64::from(d.turn).sin_cos();
-    crate::settlement::africa::homestead_district(
-        site,
-        d.houses_wanted(site.style).round() as usize,
-        d.side_m() / 2.0,
-        |u, v| d.built_at(u, v),
-        |u, v| [u * c + v * s, -u * s + v * c],
-    )
+    let n = d.houses_wanted(site.style).round() as usize;
+    let half_m = d.side_m() / 2.0;
+    let built_at = |u, v| d.built_at(u, v);
+    let to_site = |u: f64, v: f64| [u * c + v * s, -u * s + v * c];
+    if maya::patios(site) {
+        let ground = maya::Ground {
+            half_m,
+            core: d.core,
+            built_at,
+            to_site,
+        };
+        return maya::patio_district(site, n, &ground);
+    }
+    africa::homestead_district(site, n, half_m, built_at, to_site)
 }
 
 /// A fire or police station's concrete forecourt/apron along its front (`+z`).
