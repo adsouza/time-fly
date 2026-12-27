@@ -1589,6 +1589,36 @@ fn recent_fine(d: vec3<f32>, s_x: f32, footprint_m: f32) -> vec2<f32> {
     return mix(out, vec2<f32>(tile, 1.0), clip.y);
 }
 
+// The sea floor's elevation (m) at `d`, from the finest source the pixels resolve and without
+// recent_fine's noise: the depth that tints open water. Every sea reads it, near land or far, so
+// no line shows where the frames' land fraction (blended over one coarse cell) reaches 0.
+fn recent_sea_m(d: vec3<f32>, s_x: f32, footprint_m: f32) -> f32 {
+    var clip = vec2<f32>(0.0, 0.0);
+    if clip_bound() {
+        clip = clip_sample(d, footprint_m);
+    }
+    var wide = 0.0;
+    if clip.y < 1.0 {
+        let ov = select(0.0, level_weight(OVERVIEW_SPACING_M, footprint_m), overview_bound());
+        wide = recent_source_m(d, s_x, ov);
+    }
+    if clip.y <= 0.0 {
+        return wide;
+    }
+    return mix(wide, s_x + clip.x - present_m(d), clip.y);
+}
+
+// The elevation (m) the water at `d` is tinted by: the detailed height along the coast, which
+// draws the shore, running out to the plain sea floor (recent_sea_m) as the frames' land
+// fraction `s.y` falls to 0.
+fn recent_water_m(d: vec3<f32>, s: vec3<f32>, fine_m: f32, footprint_m: f32) -> f32 {
+    let coast = smoothstep(0.0, 0.05, s.y);
+    if coast >= 1.0 {
+        return fine_m;
+    }
+    return mix(recent_sea_m(d, s.x, footprint_m), fine_m, coast);
+}
+
 // recent_fine from the overview alone. The detail starts at the overview's spacing, or the
 // cube's before the overview loads (RecentField::source_spacing_m's fallback).
 fn recent_fine_overview(d: vec3<f32>, s_x: f32, footprint_m: f32) -> vec2<f32> {
@@ -1677,15 +1707,21 @@ fn fragment(in: SphereOut) -> @location(0) vec4<f32> {
     let dpx = dpdx(d);
     let dpy = dpdy(d);
     let s = recent_sample(d);
-    let open_ocean = s.y <= 0.0 && s.x < -50.0;
+    let footprint = pixel_footprint_m(dpx, dpy);
+    // No land near enough to draw: recent_land is 0 wherever the frames' land fraction is.
+    let open_ocean = s.y <= 0.0;
     let reach = detail_reach_m(select(DEEP_SPACING_M, OVERVIEW_SPACING_M, overview_bound()));
-    var elev = s.x;
+    var elev = 0.0;
+    var sea_m = 0.0;
     var land = 0.0;
     var extra = 0.0;
     var lake_m = 0.0;
-    if !open_ocean {
-        let fine = recent_fine(d, s.x, pixel_footprint_m(dpx, dpy));
+    if open_ocean {
+        sea_m = recent_sea_m(d, s.x, footprint);
+    } else {
+        let fine = recent_fine(d, s.x, footprint);
         elev = fine.x;
+        sea_m = recent_water_m(d, s, elev, footprint);
         land = recent_land(s, fine);
         extra = recent_extra_km(s, fine, land);
         if land > 0.0 {
@@ -1700,14 +1736,14 @@ fn fragment(in: SphereOut) -> @location(0) vec4<f32> {
     }
     if open_ocean {
         let ice = smoothstep(0.4, 0.6, s.z);
-        var albedo = water_albedo(min(elev, -1.0));
+        var albedo = water_albedo(min(sea_m, -1.0));
         if ice > 0.0 {
             albedo = mix(albedo, mix(ice_albedo(), albedo, 0.2), ice);
         }
         return vec4<f32>(painterly(albedo, d, sun(), d), 1.0);
     }
     let ice = smoothstep(0.4, 0.6, s.z);
-    let water = water_albedo(min(elev, -1.0));
+    let water = water_albedo(min(sea_m, -1.0));
     var albedo = water;
     if land > 0.0 {
         albedo = mix(water, painted_land(d, max(elev, 0.0)), land);
@@ -1723,6 +1759,8 @@ fn fragment(in: SphereOut) -> @location(0) vec4<f32> {
         - recent_lift_km(recent_sample(normalize(d - frame[1] * eps)));
     let r = params.shape.x;
     var n = bump_normal(normal_from_lifts(d, frame, dh1, dh2, eps), dpx * r, dpy * r, dhx, dhy);
+    // The sea lies flat, as in the open ocean, whatever land stands within the differences' reach.
+    n = normalize(mix(d, n, land));
     // The era's rivers and lakes over the land, lying flat.
     if land > 0.0 && ice < 1.0 {
         let wet = land_water(d, elev, dpx, dpy, reach, shore_m);
