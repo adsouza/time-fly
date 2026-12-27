@@ -621,7 +621,8 @@ boxes of [`hydrology/harbours.json`](hydrology/harbours.json), read from the
 1.85 km apart, so harbours and straits narrower than that read as land: Port Jackson under
 the Sydney Harbour Bridge, the East River, the Golden Horn and the Bosporus, the tidal Thames,
 the Venetian Lagoon, the Golden Gate, the Forth at Queensferry, the bay of Mont-Saint-Michel,
-Marina Bay, the Huangpu and Elliott Bay. Five more boxes hold cities whose harbours the coast mask
+Marina Bay, the Huangpu and Elliott Bay. New York's box reaches west and south past Staten Island
+(2026-12-27), whose west shore the coast mask drew up to a kilometre inland of the Arthur Kill. Five more boxes hold cities whose harbours the coast mask
 fills in and whose shores moved by date ([Made land](#made-land)): Boston Harbor and the Charles
 River basin, Victoria Harbour and Chek Lap Kok, the head of Tokyo Bay, Mumbai's island city and
 harbour, and Dubai's coast with the Palms. The IJsselmeer's box holds the Zuiderzee closed off in

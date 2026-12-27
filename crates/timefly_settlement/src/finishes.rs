@@ -150,6 +150,14 @@ pub const FLAT_ROOFS: [[f32; 3]; 8] = [
     [0.4, 0.37, 0.32],
 ];
 
+/// A white roof membrane, on most large buildings since the 1990s: the palest of [`FLAT_ROOFS`].
+pub const MEMBRANE: Vec3 = Vec3::from_array(FLAT_ROOFS[3]);
+
+/// The covering (linear) of the flat roof of the building of `seed`.
+pub fn flat_covering(seed: u32) -> Vec3 {
+    Vec3::from(FLAT_ROOFS[(pcg(seed & 0xFF_FFFF ^ 0x6C62_272E) & 7) as usize])
+}
+
 /// The shader's hash (`settlement.wesl`'s `pcg`).
 fn pcg(v: u32) -> u32 {
     let v = v.wrapping_mul(747_796_405).wrapping_add(2_891_336_453);
@@ -170,8 +178,7 @@ pub fn roof_mean(material: &KitMaterial, seed: u32, flat: bool) -> Vec3 {
     } else {
         0.85
     };
-    let covering = FLAT_ROOFS[(pcg(seed & 0xFF_FFFF ^ 0x6C62_272E) & 7) as usize];
-    own.lerp(Vec3::from(covering), share)
+    own.lerp(flat_covering(seed), share)
 }
 
 #[cfg(test)]

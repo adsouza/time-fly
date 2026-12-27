@@ -65,6 +65,22 @@ struct Row {
 }
 
 impl Row {
+    /// The largest of its polygons' areas, courtyards included.
+    fn area_m2(&self) -> f64 {
+        // Local offsets in units of 1e-7 degrees.
+        let unit_m = timefly_core::region::frame::EARTH_RADIUS_M * 1e-7_f64.to_radians();
+        let east = (f64::from(self.lat) * 1e-7).to_radians().cos();
+        let outer = self.polygons.iter().filter_map(|rings| rings.first());
+        let twice = |ring: &Vec<[i32; 2]>| {
+            let next = ring.iter().cycle().skip(1);
+            let cross = ring.iter().zip(next).map(|(p, q)| {
+                f64::from(p[0]) * f64::from(q[1]) - f64::from(q[0]) * f64::from(p[1])
+            });
+            cross.sum::<f64>().abs()
+        };
+        outer.map(twice).fold(0., f64::max) * 0.5 * unit_m * unit_m * east
+    }
+
     fn top(&self, form: u8) -> f32 {
         if self.height > self.min_height {
             return self.height;
@@ -73,6 +89,9 @@ impl Row {
             // Ordinary footprints without a height or floor count used to
             // form a continuous 5 m shelf. Keep stacked parts aligned.
             0 if self.part == 0 && self.min_height == 0. => {
+                if since(self, BROAD_FROM_CE) && self.area_m2() >= BROAD_M2 {
+                    return BROAD_HEIGHT_M;
+                }
                 let seed = (self.id ^ (self.id >> 32)) as u32;
                 4. + 2. * timefly_core::settlement::sites::seed_unit_at(seed, 0, 0) as f32
             }
@@ -1511,6 +1530,7 @@ impl<'a> Batch<'a> {
         footing: Footing,
         survey: &mut Survey,
     ) -> Solid {
+        let outline_m2 = outline.area_m2();
         let Outline {
             rings,
             triangles,
@@ -1535,8 +1555,10 @@ impl<'a> Batch<'a> {
             &family.materials[(row.id as usize / 4) % mixed]
         };
         let seed = (row.id ^ (row.id >> 32)) as u32;
+        let broad = Broad::of(row, form, outline_m2, rings[0].len());
         // A house of a town of town houses stands under a pitched roof, whatever its century.
         let shape = match (row.roof_shape, form) {
+            (0, 0) if broad.is_some() => 0,
             (0, 0) if town => 2,
             (mapped, _) => roof_shape(mapped, point, form, self.style),
         };
@@ -1564,9 +1586,16 @@ impl<'a> Batch<'a> {
             };
             (foot, hi)
         };
-        let wall = wall_colour(form, site.inactive, self.year, material);
+        let shed = broad.is_some_and(|b| b.shed);
+        let wall = if shed {
+            SHED_WALL
+        } else {
+            wall_colour(form, site.inactive, self.year, material)
+        };
         let roof = if point && form == 3 {
             wall
+        } else if let Some(broad) = broad.filter(|_| shape == 0) {
+            srgb(broad.covering(seed))
         } else {
             srgb(crate::finishes::roof_mean(material, seed, shape == 0))
         };
@@ -1588,8 +1617,9 @@ impl<'a> Batch<'a> {
             point,
             roof_shape: shape,
             roof_rise: roof_rise.min((top - row.min_height) * 0.9),
-            facade: if town
-                && (matches!(form, 0 | 5) || (form == 6 && self.year >= PALACES_FROM_CE))
+            facade: if shed {
+                None
+            } else if town && (matches!(form, 0 | 5) || (form == 6 && self.year >= PALACES_FROM_CE))
             {
                 // Among town houses, a mapped block has their storeys of sashes, and a church,
                 // alone in the kit's church stone, its tall round-headed lights.
@@ -1605,6 +1635,61 @@ impl<'a> Batch<'a> {
             roof,
         }
     }
+}
+
+/// Ordinary buildings this broad (m²) since [`BROAD_FROM_CE`] are works, stores, depots and
+/// schools under flat roofs, never houses under tile.
+const BROAD_M2: f64 = 2500.;
+const BROAD_FROM_CE: YearCe = YearCe(1880.);
+/// The height (m) of one mapped without any: the median of the 117 with a height in the packs
+/// round Staten Island.
+const BROAD_HEIGHT_M: f32 = 10.5;
+/// From this area (m²) and year, one of plain outline and under this height (m) is a warehouse:
+/// windowless walls of pale panels.
+const SHED_M2: f64 = 10_000.;
+const SHED_FROM_CE: YearCe = YearCe(1950.);
+const SHED_CORNERS: usize = 12;
+const SHED_TOP_M: f32 = 20.;
+const SHED_WALL: [u8; 3] = [198, 200, 198];
+/// Large roofs are white membrane from here on.
+const MEMBRANE_FROM_CE: YearCe = YearCe(1990.);
+
+/// A mapped building far too broad for a house.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Broad {
+    shed: bool,
+    membrane: bool,
+}
+
+impl Broad {
+    /// `row`, drawn as `form` on an outline of `area_m2` with `corners`, if it is broad.
+    fn of(row: &Row, form: u8, area_m2: f64, corners: usize) -> Option<Broad> {
+        if form != 0 || area_m2 < BROAD_M2 || !since(row, BROAD_FROM_CE) {
+            return None;
+        }
+        Some(Broad {
+            shed: area_m2 >= SHED_M2
+                && corners <= SHED_CORNERS
+                && row.top(form) < SHED_TOP_M
+                && since(row, SHED_FROM_CE),
+            membrane: row.start >= MEMBRANE_FROM_CE,
+        })
+    }
+
+    /// Its flat roof's colour (linear).
+    fn covering(self, seed: u32) -> Vec3 {
+        if self.membrane {
+            crate::finishes::MEMBRANE
+        } else {
+            crate::finishes::flat_covering(seed)
+        }
+    }
+}
+
+/// Whether `row` was built in or after `year`, or at an unknown date: a start of 0, drawn from
+/// 1960 on only ([`corrections::misdated`]).
+fn since(row: &Row, year: YearCe) -> bool {
+    row.start >= year || row.start == 0.
 }
 
 /// Half the width and length of a point's square: measured, a factory's, or by form.

@@ -15,12 +15,17 @@ const FORM_CHURCH: u8 = 5;
 ///   <https://daytoninmanhattan.blogspot.com/2012/07/lost-1745-kennedy-house-no-1-broadway.html>.
 /// - St Paul's Chapel, New York (1766): a plain block 35 m tall, a height partway up its steeple.
 ///   18 m (estimated) is the ridge of the church.
+/// - The four warehouses of the Matrix Global Logistics Park, Staten Island (2017 to 2019):
+///   measured while they were being built, at 0, 2.4 and 4.3 m. They are let with 12.2 m (40 ft)
+///   clear under the roof: <https://www.loopnet.com/Listing/586-Gulf-Ave-Staten-Island-NY/34585037>.
+///   14 m (estimated) adds the roof and its parapet.
 /// - Three houses in Ithaca, New York (1876): 15 floors, where the same survey gives 242 of their
 ///   neighbours 1.5.
 pub(super) fn correct(row: &mut Row) {
     match row.id {
         10_785_694 => row.height = 16.,
         792_413_573 => (row.form, row.height) = (FORM_CHURCH, 18.),
+        793_458_413 | 793_493_877 | 793_733_141 | 793_832_077 => row.height = 14.,
         8_454_671_404 | 8_454_671_640 | 8_454_671_716 => row.height = 4.5,
         _ => {}
     }
