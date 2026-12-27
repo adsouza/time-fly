@@ -10,6 +10,7 @@ pub mod bridge;
 pub mod cable;
 pub mod historical;
 pub mod mountain;
+mod mouths;
 pub mod piers;
 mod ramps;
 pub mod streetcars;
@@ -40,7 +41,7 @@ mod prelude {
 }
 
 pub const ZSTD_MAGIC: [u8; 4] = [0x28, 0xb5, 0x2f, 0xfd];
-/// Largest raw tile in the pinned bake is 3,678,272 bytes.
+/// Largest raw tile in the pinned bake is 4,058,936 bytes.
 pub const RADIUS: f64 = 6000.;
 pub const TRAM_RADIUS: f64 = 2200.;
 pub const RESERVE_RADIUS: f64 = 9000.;
@@ -181,6 +182,8 @@ pub struct Build {
     pub crossings: Vec<RailCrossing>,
     pub clearance: RailClearance,
     pub edges: Vec<(DVec2, DVec2, Option<urban::Survey>, u8)>,
+    /// Where the edges run into tunnels.
+    pub mouths: Vec<mouths::Mouth>,
     pub routes: traffic::Networks<false>,
     pub trams: traffic::Networks<true>,
     pub decks: streetcars::Decks,
@@ -302,6 +305,8 @@ struct Edge {
     length: f64,
     survey: Option<urban::Survey>,
     class: u8,
+    /// Whether its line runs into a tunnel at its first end, and at its last.
+    mouths: [bool; 2],
 }
 
 impl Edge {
@@ -368,6 +373,7 @@ impl Build {
             let range = if TRAM { TRAM_RADIUS } else { RADIUS };
             if let Some((lo, hi)) = edge.within(range) {
                 self.emit_clear::<TRAM>(center, &edge, lo, hi);
+                self.mouths.extend(mouths::of(&edge, lo, hi));
             }
         }
     }
@@ -390,11 +396,12 @@ impl Build {
         if !active(word(8), word(10), year) {
             return None;
         }
-        let (class, raised) = if TRAM {
-            (class | streetcars::NETWORK, None)
+        let (class, raised, mouths) = if TRAM {
+            (class | streetcars::NETWORK, None, [false; 2])
         } else {
             let dated = urban::Survey::dated(class).filter(|_| word(8) != 0);
-            (class & !(traffic::ELEVATED | traffic::ARCHES), dated)
+            let mouths = [traffic::MOUTH_FIRST, traffic::MOUTH_LAST].map(|m| class & m != 0);
+            (class & !traffic::MARKS, dated, mouths)
         };
         let coord = |i| f64::from(word(i) as i16) * if TRAM { 5e-6 } else { 1e-5 };
         let geo = |i| [cell.lat + coord(i + 2), cell.lon + coord(i)];
@@ -437,6 +444,7 @@ impl Build {
             length,
             survey,
             class,
+            mouths,
         })
     }
 
@@ -515,6 +523,10 @@ impl Build {
             ramps::bank(&mut self.profiles);
             bridge::connect(&mut self.profiles);
             mountain::grade(&mut self.profiles);
+            let bores = mouths::sink(&mut self.profiles, &std::mem::take(&mut self.mouths));
+            self.profiles.extend(bores.into_iter().map(|bore| {
+                bore.profile(|a, b| bridge::Profile::sample(grid, center, a, b, None))
+            }));
             // Profiles are popped from the end. Build surveyed decks before
             // laying streetcar rails, preserving order within each network.
             if self
@@ -541,7 +553,11 @@ impl Build {
                 piers::group(&mut self.piers, center, support);
             }
         }
-        self.spans.is_empty()
+        let done = self.spans.is_empty();
+        if done {
+            self.routes.finish();
+        }
+        done
     }
 
     fn strip(
@@ -595,6 +611,9 @@ impl Build {
                 break;
             }
             s = next_station_s(&plan, &profile, &st, s, index, shore_height_m);
+        }
+        if let (true, Some(&end)) = (profile.sunk == mouths::Sunk::Bore, walk.contacts.last()) {
+            self.routes.bury(profile.class, end);
         }
         self.finish_strip(
             walk.contacts,
@@ -706,7 +725,7 @@ impl Build {
             self.bridge_span(plan, profile, st, panel, walk, shore_height_m);
         }
         if !span {
-            self.earthwork(plan, panel);
+            self.earthwork(plan, profile, panel);
         }
         walk.supported = span;
         walk.wet_before = panel.wet;
@@ -742,8 +761,13 @@ impl Build {
 
     /// A cutting where the graded bed dips under the ground, or a low viaduct where it rises
     /// over it.
-    fn earthwork(&mut self, plan: &StripPlan, panel: &Panel) {
+    fn earthwork(&mut self, plan: &StripPlan, profile: &bridge::Profile, panel: &Panel) {
         let (prior, delta) = (panel.prior, panel.delta);
+        if profile.sunk != mouths::Sunk::No {
+            self.structures
+                .trench(&mut self.cuts, profile, panel, [-prior, -delta]);
+            return;
+        }
         if prior.min(delta) < -0.05 {
             self.structures.cutting(
                 &mut self.cuts,
@@ -1376,6 +1400,8 @@ mod tests {
             grade: vec![0.; 5],
             step: 10.,
             connected_wet_end: false,
+            sunk: mouths::Sunk::No,
+            open: Vec::new(),
         };
         let station = |elevated| Station {
             p: DVec2::ZERO,

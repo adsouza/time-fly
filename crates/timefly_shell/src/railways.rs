@@ -620,9 +620,9 @@ mod tests {
                 let tile = RawTile::parse(frame).unwrap();
                 assert_eq!(tile.1.len(), (tile.0.len() - HEADER) / 12, "{name}");
                 assert!(
-                    tile.1.iter().all(|&class| {
-                        class & !(traffic::ELEVATED | traffic::ARCHES) <= traffic::SUSPENDED
-                    }),
+                    tile.1
+                        .iter()
+                        .all(|&class| { class & !traffic::MARKS <= traffic::SUSPENDED }),
                     "{name}"
                 );
                 assert!(

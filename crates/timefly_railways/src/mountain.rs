@@ -125,7 +125,7 @@ pub struct Cuts {
     bins: HashMap<usize, Vec<[[f32; 4]; 2]>>,
 }
 impl Cuts {
-    fn add(&mut self, a: Vec3, b: Vec3) {
+    pub(super) fn add(&mut self, a: Vec3, b: Vec3) {
         let bin =
             |v: Vec2| ((v / 128.).floor().as_ivec2() + 48).clamp(IVec2::ZERO, IVec2::splat(95));
         let lo = bin(a.xz().min(b.xz()) - HALF);
@@ -355,6 +355,8 @@ mod tests {
             samples: vec![None; n + 1],
             grade: vec![0.; n + 1],
             connected_wet_end: false,
+            sunk: mouths::Sunk::No,
+            open: Vec::new(),
         }
     }
     #[test]
