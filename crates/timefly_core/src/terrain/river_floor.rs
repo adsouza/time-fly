@@ -39,8 +39,19 @@
 //!
 //! Plains rivers barely move (their bed is metres under the banks); a gorge becomes a trench
 //! about two quads wide at range, deep enough for the water to show along its whole length.
+//!
+//! **Standing water** (the sea, tidal channels, lakes) needs the same, or the ground bridges the
+//! Hudson and the East River from high up and shows their beds as sand (New York from 91 km,
+//! 2026-12-27). Lowering whole shores to the bed would flatten sea cliffs seen from the side, so
+//! a corner sinks only to [`SHORE_SINK_M`] under the least standing level in the same cells
+//! (**shore level**), and only where it stands little higher than that for its quad's width
+//! ([`shore_share`]): a quad is a small part of its distance, so the move is a few pixels at most.
+//! The dry corners of the water's own mesh come down to the shore level by the same share
+//! ([`river_surface_m`]), so the water stays over the ground. The shore levels are the second
+//! channel of the height texture's and the water texture's mips.
 
 use super::cdlod::LodSettings;
+use super::detail::{FINEST_QUAD_M, smoothstep_f32};
 use crate::region::grid::Field;
 
 /// A cell with no wet river texel: `min(h, RIVER_FLOOR_NONE) = h`, and finite, so a blend
@@ -50,6 +61,40 @@ pub const RIVER_FLOOR_NONE: f32 = f32::MAX;
 /// Whether texel `i` is a river with its water over its ground.
 pub fn is_wet_river(field: &Field, i: usize) -> bool {
     field.is_river(i) && field.water_level_m()[i] > field.elevation_m()[i]
+}
+
+/// Whether texel `i` is standing water (the sea, a lake, a tidal channel) over its ground.
+pub fn is_wet_standing(field: &Field, i: usize) -> bool {
+    !field.is_river(i) && field.water_level_m()[i] > field.elevation_m()[i]
+}
+
+/// How far (m) under the shore level a lowered corner sits: more than the water's mesh sits
+/// under dry ground (`DRY_SINK_M` in the shell), so a corner lowered by half is under it too.
+pub const SHORE_SINK_M: f32 = 8.0;
+
+/// A corner's height over the shore level, as a share of its quad's width, up to which it is
+/// lowered in full and from which it isn't at all.
+pub const SHORE_RISE_SHARE: [f32; 2] = [0.05, 0.12];
+
+/// How much of the way a corner with ground at `ground_m` and quads `quad_m` wide goes down to
+/// the shore level `shore_m` ([`SHORE_RISE_SHARE`]). Mirrored by `shore_share` in
+/// `terrain_cdlod.wesl`.
+pub fn shore_share(ground_m: f32, shore_m: f32, quad_m: f32) -> f32 {
+    if shore_m >= RIVER_FLOOR_NONE {
+        return 0.0;
+    }
+    let [full, none] = SHORE_RISE_SHARE;
+    1.0 - smoothstep_f32(full, none, (ground_m - shore_m) / quad_m)
+}
+
+/// Ground `h` lowered under the standing water beside it ([`shore_share`]). Mirrored by
+/// `shore_lowered` in `terrain_cdlod.wesl`.
+fn shore_lowered_m(h: f32, shore_m: f32, quad_m: f32) -> f32 {
+    let share = shore_share(h, shore_m, quad_m);
+    if share <= 0.0 {
+        return h;
+    }
+    h + (h.min(shore_m - SHORE_SINK_M) - h) * share
 }
 
 /// The field's first texel in cells and `log2` of its texel spacing in cells, when the spacing is
@@ -99,6 +144,19 @@ fn floor_cells(
 /// The least elevation of a wet river texel in level-`j` cell `(mx, my)`, or
 /// [`RIVER_FLOOR_NONE`].
 fn cell_floor(field: &Field, j: u32, mx: i64, my: i64) -> f32 {
+    cell_least(field, field.elevation_m(), is_wet_river, j, mx, my)
+}
+
+/// The least of `values` over the texels of level-`j` cell `(mx, my)` that `counts` holds for, or
+/// [`RIVER_FLOOR_NONE`].
+fn cell_least(
+    field: &Field,
+    values: &[f32],
+    counts: fn(&Field, usize) -> bool,
+    j: u32,
+    mx: i64,
+    my: i64,
+) -> f32 {
     let (Some((x0, x1)), Some((y0, y1))) = (
         cell_texels(field.res(), j, mx),
         cell_texels(field.res(), j, my),
@@ -110,8 +168,8 @@ fn cell_floor(field: &Field, j: u32, mx: i64, my: i64) -> f32 {
     for row in y0 as usize..y1 as usize {
         for col in x0 as usize..x1 as usize {
             let i = row * n + col;
-            if is_wet_river(field, i) {
-                least = least.min(field.elevation_m()[i]);
+            if counts(field, i) {
+                least = least.min(values[i]);
             }
         }
     }
@@ -132,6 +190,36 @@ pub fn river_floor_m(field: &Field, settings: &LodSettings, cell: [u32; 2], lod:
         }
     }
     least
+}
+
+/// The least standing water level in a LOD `lod` vertex's cells, by the same scan as
+/// [`river_floor_m`]: [`RIVER_FLOOR_NONE`] where there is none.
+pub fn shore_level_m(field: &Field, settings: &LodSettings, cell: [u32; 2], lod: u32) -> f32 {
+    let Some((j, [xs, ys])) = floor_cells(field, settings, cell, lod) else {
+        return RIVER_FLOOR_NONE;
+    };
+    let mut least = RIVER_FLOOR_NONE;
+    for my in ys {
+        for mx in xs {
+            let level = cell_least(field, field.water_level_m(), is_wet_standing, j, mx, my);
+            least = least.min(level);
+        }
+    }
+    least
+}
+
+/// The ground `h` of a LOD `lod` vertex at `cell`, lowered onto its river floor and under the
+/// standing water in its cells (module docs). The CPU twin of `lod_lowered` in
+/// `terrain_cdlod.wesl`.
+pub fn lowered_m(field: &Field, settings: &LodSettings, cell: [u32; 2], lod: u32, h: f32) -> f32 {
+    let shore = shore_level_m(field, settings, cell, lod);
+    h.min(river_floor_m(field, settings, cell, lod))
+        .min(shore_lowered_m(h, shore, quad_m(lod)))
+}
+
+/// The width (m) of a LOD `lod` quad.
+fn quad_m(lod: u32) -> f32 {
+    FINEST_QUAD_M * (1u32 << lod) as f32
 }
 
 /// The pyramid cells a LOD `lod` vertex at `cell` reads (the shader's `river_mip`): level
@@ -177,48 +265,64 @@ pub fn river_mip(
     })
 }
 
-/// The level the coarse water draws at a LOD `lod` corner at `cell` whose own level is
-/// `height`: the least wet river surface in its floor footprint ([`river_mip`]) read from
-/// `levels` ([`river_surface_levels`] of `field`), or `height` where that is lower or there is
-/// none. The CPU twin of `river_surface` in `terrain_cdlod.wesl`, through the same pyramid; the
+/// The level the coarse water draws at a dry LOD `lod` corner at `cell` over ground at
+/// `ground_m`, whose own level is `height`: the least wet river surface in its floor footprint
+/// ([`river_mip`]) read from `rivers` ([`river_surface_levels`] of `field`), or `height` where
+/// that is lower or there is none; and down to the shore level read from `shores`
+/// ([`shore_levels`]) by the share the ground there goes ([`shore_share`]). The CPU twin of `river_surface` in `terrain_cdlod.wesl`, through the same pyramid; the
 /// manual GPU test `coarse_water_corners_draw_at_the_channel_level` compares the two.
 pub fn river_surface_m(
     field: &Field,
-    levels: &[Vec<f32>],
+    [rivers, shores]: [&[Vec<f32>]; 2],
     settings: &LodSettings,
     cell: [u32; 2],
     lod: u32,
     height: f32,
+    ground_m: f32,
 ) -> f32 {
     let Some(mip) = river_mip(field, settings, cell, lod) else {
         return height;
     };
-    let Some(level) = levels.get(mip.level as usize - 1) else {
-        return height;
-    };
     let side = (field.res() >> mip.level) as usize;
-    let mut least = height;
-    for y in mip.first[1]..=mip.last[1] {
-        for x in mip.first[0]..=mip.last[0] {
-            least = least.min(level[y as usize * side + x as usize]);
+    let least = |levels: &[Vec<f32>]| {
+        let mut least = RIVER_FLOOR_NONE;
+        if let Some(level) = levels.get(mip.level as usize - 1) {
+            for y in mip.first[1]..=mip.last[1] {
+                for x in mip.first[0]..=mip.last[0] {
+                    least = least.min(level[y as usize * side + x as usize]);
+                }
+            }
         }
+        least
+    };
+    let shore = least(shores);
+    let share = shore_share(ground_m, shore, quad_m(lod));
+    let mut level = height.min(least(rivers));
+    if share > 0.0 {
+        level = level.min(height + (height.min(shore) - height) * share);
     }
-    least
+    level
 }
 
 /// Mip levels `1..=floor(log2(res))` of the field's height texture: element `j − 1` is level `j`,
 /// `res >> j` cells a side in row-major order (row 0 north, as the heights), each the least
 /// elevation of a wet river texel in its cell, or [`RIVER_FLOOR_NONE`].
 pub fn river_floor_levels(field: &Field) -> Vec<Vec<f32>> {
-    river_min_levels(field, field.elevation_m())
+    min_levels(field, field.elevation_m(), is_wet_river)
 }
 
 /// The least wet river surface at each mip cell, using the same footprint as the bed.
 pub fn river_surface_levels(field: &Field) -> Vec<Vec<f32>> {
-    river_min_levels(field, field.water_level_m())
+    min_levels(field, field.water_level_m(), is_wet_river)
 }
 
-fn river_min_levels(field: &Field, values: &[f32]) -> Vec<Vec<f32>> {
+/// The least standing water level at each mip cell ([`shore_level_m`]), as
+/// [`river_floor_levels`] lays them out.
+pub fn shore_levels(field: &Field) -> Vec<Vec<f32>> {
+    min_levels(field, field.water_level_m(), is_wet_standing)
+}
+
+fn min_levels(field: &Field, values: &[f32], counts: fn(&Field, usize) -> bool) -> Vec<Vec<f32>> {
     let mut side = field.res() as usize;
     let mut levels: Vec<Vec<f32>> = Vec::new();
     while side >= 2 {
@@ -229,7 +333,7 @@ fn river_min_levels(field: &Field, values: &[f32]) -> Vec<Vec<f32>> {
                 let i = row * side + col;
                 let height = match levels.last() {
                     Some(children) => children[i],
-                    None if is_wet_river(field, i) => values[i],
+                    None if counts(field, i) => values[i],
                     None => continue,
                 };
                 // Odd final rows and columns fold into the last parent.
@@ -269,6 +373,108 @@ mod tests {
         f.water_level_m_mut()[i] = 40.0;
         f.river_mut()[i] = encode_river(5.0, 1.0, 0.0, 0.0);
         f
+    }
+
+    /// Flat land `land_m` high with a tidal channel one texel wide (its bed 10 m under the sea)
+    /// down column 18, in the region's own texels' proportions.
+    fn channel(land_m: f32) -> Field {
+        let res = 33usize;
+        let mut f = Field::dry(
+            res as u32,
+            crate::region::REGION_SIZE_M,
+            vec![land_m; res * res],
+            vec![[0; 4]; res * res],
+        );
+        for row in 0..res {
+            let i = row * res + 18;
+            f.elevation_m_mut()[i] = -10.0;
+            f.water_level_m_mut()[i] = 0.0;
+        }
+        f
+    }
+
+    /// New York from 91 km (2026-12-27): quads wider than a tidal channel bridged it and showed
+    /// its bed as sand. Every dry corner whose cells hold the channel now goes under the sea's
+    /// level, and the water's mesh there stays over the ground, at every share of the way down.
+    #[test]
+    fn coarse_corners_beside_a_tidal_channel_sink_under_its_water() {
+        let s = LodSettings::region();
+        let (_, shift) = texel_cell(&channel(1.0), &s, 0, 0);
+        let lod = shift + 2;
+        let quad = quad_m(lod);
+        let (mut full, mut part) = (0, 0);
+        for step in 0..=24 {
+            let land = 1.0 + quad * 0.006 * step as f32;
+            let f = channel(land);
+            let (rivers, shores) = (river_surface_levels(&f), shore_levels(&f));
+            for col in [16, 20] {
+                let (cell, _) = texel_cell(&f, &s, col, 16);
+                assert_eq!(shore_level_m(&f, &s, cell, lod), 0.0);
+                let ground = lowered_m(&f, &s, cell, lod, land);
+                let share = shore_share(land, 0.0, quad);
+                // The water's own corner sits 4 m under dry ground (`DRY_SINK_M`).
+                let own = land - 4.0;
+                let water = river_surface_m(&f, [&rivers, &shores], &s, cell, lod, own, land);
+                if share >= 1.0 {
+                    assert!((ground + SHORE_SINK_M).abs() < 1e-2, "{land} m: {ground}");
+                    assert!(water.abs() < 1e-2 || land < 4.0, "{land} m: {water}");
+                    full += 1;
+                } else if share > 0.35 {
+                    assert!(water > ground, "{land} m: water {water}, ground {ground}");
+                    part += 1;
+                }
+            }
+            // Out of the channel's cells nothing moves.
+            let (cell, _) = texel_cell(&f, &s, 8, 16);
+            assert_eq!(lowered_m(&f, &s, cell, lod, land), land);
+        }
+        assert!(
+            full > 5 && part > 3,
+            "{full} lowered in full, {part} in part"
+        );
+    }
+
+    /// Ground much higher than the water for its quad's width keeps its height, so a sea cliff's
+    /// outline stays; and quads no wider than a texel are drawn as they were.
+    #[test]
+    fn sea_cliffs_and_fine_quads_keep_their_height() {
+        let s = LodSettings::region();
+        let (_, shift) = texel_cell(&channel(1.0), &s, 0, 0);
+        let lod = shift + 2;
+        let cliff = quad_m(lod) * SHORE_RISE_SHARE[1] + 1.0;
+        let f = channel(cliff);
+        let (cell, _) = texel_cell(&f, &s, 16, 16);
+        assert_eq!(lowered_m(&f, &s, cell, lod, cliff), cliff);
+        let f = channel(30.0);
+        assert_eq!(lowered_m(&f, &s, cell, shift, 30.0), 30.0);
+        assert_eq!(shore_level_m(&f, &s, cell, shift), RIVER_FLOOR_NONE);
+    }
+
+    /// The shore levels' mips hold what a scan of the texels gives, and rivers count for nothing
+    /// in them.
+    #[test]
+    fn the_shore_mips_match_a_texel_scan() {
+        let mut f = field(&[(3, 3, 100.0)], (0, 0));
+        for (i, level) in [(17 * 33 + 17, 40.0), (32 * 33 + 32, 7.0)] {
+            f.water_level_m_mut()[i] = level;
+            f.elevation_m_mut()[i] = level - 3.0;
+        }
+        let shores = shore_levels(&f);
+        let mut held = 0;
+        for (k, level) in shores.iter().enumerate() {
+            let side = 33usize >> (k + 1);
+            for my in 0..side {
+                for mx in 0..side {
+                    let j = k as u32 + 1;
+                    let values = f.water_level_m();
+                    let want = cell_least(&f, values, is_wet_standing, j, mx as i64, my as i64);
+                    assert_eq!(level[my * side + mx], want, "level {j} cell ({mx}, {my})");
+                    held += usize::from(want < RIVER_FLOOR_NONE);
+                }
+            }
+        }
+        assert!(held >= 5, "{held}");
+        assert_eq!(shores[0][16 + 1], RIVER_FLOOR_NONE);
     }
 
     /// Every pyramid cell holds the scanned minimum of its texels, the folded last cell included
@@ -388,7 +594,7 @@ mod tests {
                     ];
                     let height = 1_000.0_f32;
                     let want = height.min(scanned_surface(&f, &s, cell, lod));
-                    let got = river_surface_m(&f, &levels, &s, cell, lod, height);
+                    let got = river_surface_m(&f, [&levels, &[]], &s, cell, lod, height, height);
                     assert_eq!(got, want, "LOD {lod} at {cell:?}");
                     if got < height {
                         bounded += 1;
@@ -399,7 +605,8 @@ mod tests {
             }
             // No floor at or below a texel's width.
             let (cell, _) = texel_cell(&f, &s, 17, 17);
-            assert_eq!(river_surface_m(&f, &levels, &s, cell, shift, 990.0), 990.0);
+            let got = river_surface_m(&f, [&levels, &[]], &s, cell, shift, 990.0, 994.0);
+            assert_eq!(got, 990.0);
         }
         assert!(bounded > 20 && kept > 20, "{bounded} bounded, {kept} kept");
     }
@@ -413,12 +620,15 @@ mod tests {
         let s = LodSettings::region();
         let levels = river_surface_levels(&f);
         let lod = texel_cell(&f, &s, 0, 0).1 + 2;
-        let at =
-            |col, row| river_surface_m(&f, &levels, &s, texel_cell(&f, &s, col, row).0, lod, 996.0);
+        let at = |col, row| {
+            let cell = texel_cell(&f, &s, col, row).0;
+            river_surface_m(&f, [&levels, &[]], &s, cell, lod, 996.0, 1_000.0)
+        };
         assert_eq!([at(0, 0), at(4, 0), at(0, 4), at(4, 4)], [110.0; 4]);
         assert_eq!(at(12, 12), 996.0);
         let (cell, _) = texel_cell(&f, &s, 4, 4);
-        assert_eq!(river_surface_m(&f, &levels, &s, cell, lod, 50.0), 50.0);
+        let got = river_surface_m(&f, [&levels, &[]], &s, cell, lod, 50.0, 54.0);
+        assert_eq!(got, 50.0);
     }
 
     /// Cells past the last that start inside the field fold into it; cells starting outside it,

@@ -87,7 +87,7 @@ pub fn cell_octave_noise(cell: [u32; 2], offset_cells: [f32; 2], shift: u32, see
 
 /// WGSL's `smoothstep(e0, e1, x)` in f32, step for step: `t = clamp((x − e0) / (e1 − e0), 0, 1)`,
 /// then `t × t × (3 − 2t)`.
-fn smoothstep_f32(e0: f32, e1: f32, x: f32) -> f32 {
+pub(super) fn smoothstep_f32(e0: f32, e1: f32, x: f32) -> f32 {
     let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
 }

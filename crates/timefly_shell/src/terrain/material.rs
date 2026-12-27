@@ -62,7 +62,7 @@ use timefly_core::region::frame::{EARTH_RADIUS_M, RegionFrame};
 use timefly_core::region::grid::{Field, RegionGrid};
 use timefly_core::region::wind::wind_axis;
 use timefly_core::terrain::river_bank::BankTap;
-use timefly_core::terrain::river_floor::river_floor_levels;
+use timefly_core::terrain::river_floor::{river_floor_levels, river_surface_levels, shore_levels};
 use timefly_core::terrain::{BLEND_APRON_TEXELS, LodSettings, Patch};
 pub use timefly_core::vegetation::place::{DUNE_SLOPE, SAND_SEA_SCALE_M};
 pub use timefly_materials::terrain::{
@@ -916,7 +916,8 @@ pub const BANKED_HEIGHT_TEXEL_BYTES: usize = 16;
 /// shaped from ([`BankTap`]): `Rgba32Float`, `[height, water level, half-width, centreline
 /// offset]`. The heights carry it, rather than the ground reading the water's texture, so that
 /// the banks change in the very frame the heights do ([`super::begin_replace`]) and WebGL2's
-/// textures suffice. The mips' floors stand in the first channel.
+/// textures suffice. The mips' floors stand in the first channel, their shore levels
+/// ([`shore_levels`]) in the second.
 pub fn banked_height_image(field: &Field) -> Image {
     texel_image(field, TextureFormat::Rgba32Float, |i| {
         let tap = BankTap::of(field, i);
@@ -931,6 +932,12 @@ fn texel_image<const N: usize>(
     texel: impl Fn(usize) -> [f32; N],
 ) -> Image {
     let levels = river_floor_levels(field);
+    // Only a texture with a second channel has room for the shore levels.
+    let shores = if N > 1 {
+        shore_levels(field)
+    } else {
+        Vec::new()
+    };
     // One allocation of exactly the texture's size (ruling R13-3): a clone grown by the mips and
     // then copied left ~15 MB of oddly sized blocks per field, which macOS keeps resident, so
     // every region entered crept the footprint by about 5.5 MiB (`tests/height_image_alloc.rs`).
@@ -939,9 +946,13 @@ fn texel_image<const N: usize>(
     for i in 0..field.elevation_m().len() {
         bytes.extend_from_slice(bytemuck::cast_slice(&texel(i)));
     }
+    let mut shores = shores.iter().flatten();
     for floor in levels.iter().flatten() {
         let mut texel = [0.0f32; N];
         texel[0] = *floor;
+        if let Some(shore) = shores.next() {
+            texel[1] = *shore;
+        }
         bytes.extend_from_slice(bytemuck::cast_slice(&texel));
     }
     let mut image = Image::new_uninit(
@@ -1123,15 +1134,13 @@ pub const WATER_TEXEL_BYTES: usize = 16;
 /// fly's floor and frees its river texels after the upload (`Field::free_rivers`); a freed
 /// field's texels carry no river.
 pub fn water_image(field: &Field) -> Image {
-    pack_water_image(field, &[])
+    pack_water_image(field, [&[], &[]])
 }
 
-/// Mips on the inner field bound water geometry over sub-quad river channels.
+/// Mips on the inner field bound water geometry over sub-quad channels: the least river surface
+/// in word 0 and the least standing level in word 1, f32 bits.
 pub fn inner_water_image(field: &Field) -> Image {
-    pack_water_image(
-        field,
-        &timefly_core::terrain::river_floor::river_surface_levels(field),
-    )
+    pack_water_image(field, [&river_surface_levels(field), &shore_levels(field)])
 }
 
 /// A 1×1 water texture with no river and no water (its level [`NO_WATER_DROP_M`] under a
@@ -1162,10 +1171,10 @@ pub fn no_water_image() -> Image {
     image
 }
 
-fn pack_water_image(field: &Field, levels: &[Vec<f32>]) -> Image {
+fn pack_water_image(field: &Field, [rivers, shores]: [&[Vec<f32>]; 2]) -> Image {
     const SIGN: u32 = 0x8000;
     let mut bytes = Vec::with_capacity(
-        (field.water_level_m().len() + levels.iter().map(Vec::len).sum::<usize>())
+        (field.water_level_m().len() + rivers.iter().map(Vec::len).sum::<usize>())
             * WATER_TEXEL_BYTES,
     );
     // `river_at`: a grid whose rivers were freed after an earlier upload draws none.
@@ -1184,10 +1193,13 @@ fn pack_water_image(field: &Field, levels: &[Vec<f32>]) -> Image {
         ];
         bytes.extend(words.iter().flat_map(|w| w.to_le_bytes()));
     }
-    for mip in levels {
-        for &height in mip {
-            bytes.extend_from_slice(bytemuck::bytes_of(&[height.to_bits(), 0, 0, 0]));
-        }
+    for (river, shore) in rivers.iter().flatten().zip(shores.iter().flatten()) {
+        bytes.extend_from_slice(bytemuck::bytes_of(&[
+            river.to_bits(),
+            shore.to_bits(),
+            0,
+            0,
+        ]));
     }
     let mut image = Image::new_uninit(
         field_extent(field),
@@ -1196,7 +1208,7 @@ fn pack_water_image(field: &Field, levels: &[Vec<f32>]) -> Image {
         RenderAssetUsages::RENDER_WORLD,
     );
     image.data = Some(bytes);
-    image.texture_descriptor.mip_level_count = 1 + levels.len() as u32;
+    image.texture_descriptor.mip_level_count = 1 + rivers.len() as u32;
     image
 }
 

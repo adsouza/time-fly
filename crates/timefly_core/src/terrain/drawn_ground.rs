@@ -6,7 +6,8 @@
 //! the root's minimum corner, each split on its `(i, j)–(i + 1, j + 1)` diagonal as the patch
 //! mesh splits it, over the corners' heights. A corner's height ([`vertex_ground_m`]) is what the
 //! shader's `cdlod_vertex` gives an unmorphed vertex there: [`quad_height_m`], lowered onto
-//! the vertex's river floor where its quad is wider than a texel ([`super::river_floor`]), plus
+//! the vertex's river floor and under standing water where its quad is wider than a texel
+//! ([`super::river_floor`]), plus
 //! [`detail_relief_m`] at that LOD's quad, on the ecology field's roughness and water fade read
 //! like the heights ([`detail_ecology`]). LOD 0 (0.286 m quads, every octave) is the full-detail
 //! ground that collision uses.
@@ -27,7 +28,7 @@
 
 use super::cdlod::LodSettings;
 use super::detail::{FINEST_QUAD_M, detail_relief_m};
-use super::river_floor::river_floor_m;
+use super::river_floor::lowered_m;
 use super::strata::{strata_offset_m, zone_at};
 use super::{blend_weight, mix_taps, quad_height_m, taps, terrain_gradient};
 use crate::region::grid::{ECOLOGY_ROUGHNESS, ECOLOGY_WATER_FADE};
@@ -55,7 +56,7 @@ pub fn detail_ecology(grid: &RegionGrid, x_m: f64, z_m: f64) -> [f32; 2] {
 
 /// The drawn height of an unmorphed vertex of LOD `lod` at `cell` (finest cells from the root's
 /// minimum corner, a multiple of `2^lod` on each axis): [`blended_height_m`] at its exact local
-/// position, no higher than its [`river_floor_m`], plus [`detail_relief_m`] there with offset 0, the ecology of [`detail_ecology`] and
+/// position, lowered onto its river floor and under standing water ([`lowered_m`]), plus [`detail_relief_m`] there with offset 0, the ecology of [`detail_ecology`] and
 /// quads `FINEST_QUAD_M × 2^lod` wide, plus the rock layers' offset ([`super::strata`]) in a
 /// canyon's zone.
 pub fn vertex_ground_m(grid: &RegionGrid, settings: &LodSettings, cell: [u32; 2], lod: u32) -> f32 {
@@ -76,7 +77,7 @@ pub fn vertex_ground_m(grid: &RegionGrid, settings: &LodSettings, cell: [u32; 2]
     // Summed as the shader sums them: the relief and the rock layers, then the ground.
     let relief = detail_relief_m(cell, [0.0, 0.0], roughness, water_fade, lod_quad)
         + vertex_strata_m(grid, x, z, blended, cell, water_fade, lod_quad);
-    blended.min(river_floor_m(&grid.inner, settings, cell, lod)) + relief
+    lowered_m(&grid.inner, settings, cell, lod, blended) + relief
 }
 
 /// The rock layers' offset ([`strata_offset_m`]) at a vertex over ground `blended` high, on
