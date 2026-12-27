@@ -483,6 +483,7 @@ impl Plugin for SettlementCrowdDrawPlugin {
 struct BuildingCrowdBuffer {
     instances: RawBufferVec<BuildingCrowdInstance>,
     ranges: MainEntityHashMap<Range<u32>>,
+    dirty: bool,
 }
 
 impl Default for BuildingCrowdBuffer {
@@ -490,6 +491,7 @@ impl Default for BuildingCrowdBuffer {
         BuildingCrowdBuffer {
             instances: RawBufferVec::new(BufferUsages::VERTEX),
             ranges: Default::default(),
+            dirty: false,
         }
     }
 }
@@ -506,11 +508,27 @@ fn extract_building_crowds(
     let crowd_mats = materials.iter().filter(|(_, m)| m.extension.crowd);
     ids.0.clear();
     ids.0.extend(crowd_mats.map(|(id, _)| id));
-    buffer.instances.clear();
-    buffer.ranges.clear();
     let Some(crowds) = crowds.as_deref() else {
+        if !buffer.instances.is_empty() || !buffer.ranges.is_empty() {
+            buffer.instances.clear();
+            buffer.ranges.clear();
+            buffer.dirty = true;
+        }
         return;
     };
+    let same_instances = buffer.instances.values() == crowds.drawn.instances.as_slice();
+    let same_ranges = buffer.ranges.len() == crowds.drawn.ranges.len()
+        && crowds
+            .drawn
+            .ranges
+            .iter()
+            .all(|(e, r)| buffer.ranges.get(&MainEntity::from(*e)) == Some(r));
+    if same_instances && same_ranges {
+        buffer.dirty = false;
+        return;
+    }
+    buffer.instances.clear();
+    buffer.ranges.clear();
     buffer
         .instances
         .extend(crowds.drawn.instances.iter().copied());
@@ -521,6 +539,7 @@ fn extract_building_crowds(
             .iter()
             .map(|(entity, range)| (MainEntity::from(*entity), range.clone())),
     );
+    buffer.dirty = true;
 }
 
 fn upload_building_crowds(
@@ -528,7 +547,10 @@ fn upload_building_crowds(
     device: Res<RenderDevice>,
     queue: Res<RenderQueue>,
 ) {
-    buffer.instances.write_buffer(&device, &queue);
+    if buffer.dirty || (buffer.instances.buffer().is_none() && !buffer.instances.is_empty()) {
+        buffer.instances.write_buffer(&device, &queue);
+        buffer.dirty = false;
+    }
 }
 
 fn draw_as_building_crowds(

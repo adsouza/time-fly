@@ -45,6 +45,22 @@ fn unchanged<T>(
         && shown.iter().map(|(id, _)| id).eq(atlas.tiles.iter())
 }
 
+/// On WebGL2, coalesce mapped-roof atlas rebuilds while settlement tiles stream in.
+const MAPPED_ROOFS_COALESCE_TILES: usize = 8;
+
+fn should_flush_roofs(
+    same_region: bool,
+    prev_len: usize,
+    new_len: usize,
+    settled: bool,
+    coalesce: bool,
+) -> bool {
+    if !coalesce || settled || !same_region || prev_len == 0 || new_len == 0 {
+        return true;
+    }
+    new_len.abs_diff(prev_len) >= MAPPED_ROOFS_COALESCE_TILES
+}
+
 pub(super) fn paint(
     scene: Option<Res<TerrainScene>>,
     tiles: Res<SettlementTiles>,
@@ -73,6 +89,15 @@ pub(super) fn paint(
     let weak = std::sync::Arc::downgrade(&scene.grid);
     let same_region = atlas.base.as_ref().is_some_and(|(g, _)| g.ptr_eq(&weak));
     if unchanged(&atlas, same_region, &shown) {
+        return;
+    }
+    if !should_flush_roofs(
+        same_region,
+        atlas.tiles.len(),
+        shown.len(),
+        tiles.settled(),
+        cfg!(all(feature = "webgl", target_arch = "wasm32")),
+    ) {
         return;
     }
     let Some(features) = features.as_mut() else {
@@ -186,5 +211,18 @@ mod tests {
             .remove_resource::<crate::region::ActiveRegion>();
         app.update();
         assert_eq!(painted(&mut app, &grid), None);
+    }
+
+    #[test]
+    fn roofs_coalesce_during_webgl_streaming_and_flush_on_boundaries() {
+        assert!(should_flush_roofs(true, 1, 2, false, false));
+        assert!(should_flush_roofs(false, 1, 2, false, true));
+        assert!(should_flush_roofs(true, 0, 1, false, true));
+        assert!(should_flush_roofs(true, 3, 0, false, true));
+        assert!(should_flush_roofs(true, 1, 2, true, true));
+        assert!(!should_flush_roofs(true, 1, 7, false, true));
+        assert!(should_flush_roofs(true, 1, 9, false, true));
+        assert!(!should_flush_roofs(true, 10, 4, false, true));
+        assert!(should_flush_roofs(true, 10, 2, false, true));
     }
 }

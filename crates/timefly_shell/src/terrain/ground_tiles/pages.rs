@@ -27,6 +27,10 @@ pub(super) const BARE_BUDGET: usize = 24;
 pub(super) const WEBGL_BUDGET: usize = 2;
 pub(super) const WEBGL_BARE_BUDGET: usize = 6;
 pub(super) const WEBGL_MOST_BUDGETS: usize = 2;
+/// Tighter tile-bake budgets on mobile WebGL2 so dense cities stay within GPU watchdog limits.
+pub(super) const WEBGL_MOBILE_BUDGET: usize = 1;
+pub(super) const WEBGL_MOBILE_BARE_BUDGET: usize = 2;
+pub(super) const WEBGL_MOBILE_MOST_BUDGETS: usize = 1;
 /// The most jobs a frame ever has (`terrain.wesl`'s `Jobs`).
 pub(super) const MOST_JOBS: usize = BARE_BUDGET * MOST_BUDGETS;
 /// The samples a texel of a page drawn again to smooth the paint's hard edges (`terrain.wesl`'s
@@ -94,6 +98,46 @@ pub(super) struct Pace {
     pub max_budgets: usize,
     /// Whether to run the 4× supersampled smoothing redraw pass (skipped on mobile WebGL2).
     pub allow_fine: bool,
+}
+
+/// Platform-appropriate tile-bake pace for a frame.
+pub(super) fn tile_pace(
+    height: f64,
+    reach: f64,
+    flies: bool,
+    shown: bool,
+    webgl: bool,
+    mobile: bool,
+) -> Pace {
+    let (budget, max_budgets, allow_fine) = match (webgl, mobile) {
+        (true, true) => (
+            if shown {
+                WEBGL_MOBILE_BUDGET
+            } else {
+                WEBGL_MOBILE_BARE_BUDGET
+            },
+            WEBGL_MOBILE_MOST_BUDGETS,
+            false,
+        ),
+        (true, false) => (
+            if shown {
+                WEBGL_BUDGET
+            } else {
+                WEBGL_BARE_BUDGET
+            },
+            WEBGL_MOST_BUDGETS,
+            true,
+        ),
+        (false, _) => (if shown { BUDGET } else { BARE_BUDGET }, MOST_BUDGETS, true),
+    };
+    Pace {
+        height,
+        reach,
+        flies,
+        budget,
+        max_budgets,
+        allow_fine,
+    }
 }
 
 /// What each page holds.
@@ -479,18 +523,14 @@ mod tests {
     fn webgl_mobile_pace_caps_bursts_and_skips_fine_smoothing() {
         let wanted = choose_flat(&eye(400.0, 15.0), 128);
         let mut pages = Pages::new(128);
-        let pace = Pace {
-            height: 400.0,
-            reach: 400.0,
-            flies: false,
-            budget: WEBGL_BARE_BUDGET,
-            max_budgets: WEBGL_MOST_BUDGETS,
-            allow_fine: false,
-        };
+        let mobile_bare = tile_pace(400.0, 400.0, false, false, true, true);
+        assert_eq!(mobile_bare.budget, WEBGL_MOBILE_BARE_BUDGET);
+        assert_eq!(mobile_bare.max_budgets, WEBGL_MOBILE_MOST_BUDGETS);
+        assert!(!mobile_bare.allow_fine);
         while !wanted.tiles.iter().all(|t| pages.of.contains_key(t)) {
-            let jobs = pages.plan(&wanted, &[], pace);
+            let jobs = pages.plan(&wanted, &[], mobile_bare);
             assert!(
-                (1..=WEBGL_BARE_BUDGET * WEBGL_MOST_BUDGETS).contains(&jobs.len()),
+                (1..=WEBGL_MOBILE_BARE_BUDGET).contains(&jobs.len()),
                 "{}",
                 jobs.len()
             );
@@ -498,7 +538,30 @@ mod tests {
         }
         // After filling, no FINE (4-sample) smoothing pass runs.
         for _ in 0..8 {
-            assert!(pages.plan(&wanted, &[], pace).is_empty());
+            assert!(pages.plan(&wanted, &[], mobile_bare).is_empty());
         }
+        // Shown mobile WebGL2 caps at 1 tile/frame even under a full backlog.
+        let mobile_shown = tile_pace(400.0, 400.0, false, true, true, true);
+        assert_eq!(mobile_shown.budget, WEBGL_MOBILE_BUDGET);
+        assert_eq!(mobile_shown.max_budgets, WEBGL_MOBILE_MOST_BUDGETS);
+        assert!(!mobile_shown.allow_fine);
+        pages.spoil(EVERYWHERE);
+        assert_eq!(pages.plan(&wanted, &[], mobile_shown).len(), 1);
+
+        // Desktop WebGL2 and non-WebGL keep their respective budgets and fine smoothing.
+        let webgl_desktop = tile_pace(400.0, 400.0, false, true, true, false);
+        assert_eq!(webgl_desktop.budget, WEBGL_BUDGET);
+        assert_eq!(webgl_desktop.max_budgets, WEBGL_MOST_BUDGETS);
+        assert!(webgl_desktop.allow_fine);
+        let webgl_desktop_bare = tile_pace(400.0, 400.0, false, false, true, false);
+        assert_eq!(webgl_desktop_bare.budget, WEBGL_BARE_BUDGET);
+        let native = tile_pace(400.0, 400.0, false, true, false, false);
+        assert_eq!(native.budget, BUDGET);
+        assert_eq!(native.max_budgets, MOST_BUDGETS);
+        assert!(native.allow_fine);
+        let native_bare = tile_pace(400.0, 400.0, false, false, false, true);
+        assert_eq!(native_bare.budget, BARE_BUDGET);
+        assert_eq!(native_bare.max_budgets, MOST_BUDGETS);
+        assert!(native_bare.allow_fine);
     }
 }
