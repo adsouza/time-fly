@@ -848,31 +848,67 @@ fn river_mip(params: TerrainParams, cell: vec2<u32>, lod: u32, levels: u32) -> R
     return RiverMip(j, min(first, edge), min(last, edge));
 }
 
-fn river_floor(inner: texture_2d<f32>, params: TerrainParams, cell: vec2<u32>, lod: u32) -> f32 {
+// x: the river floor; y: the shore level (`river_floor::shore_level_m`), the least standing water
+// level in the same cells.
+fn river_floor(inner: texture_2d<f32>, params: TerrainParams, cell: vec2<u32>, lod: u32) -> vec2<f32> {
     let mip = river_mip(params, cell, lod, height_levels(inner));
-    var least = RIVER_FLOOR_NONE;
+    var least = vec2<f32>(RIVER_FLOOR_NONE);
     for (var y = mip.first.y; y <= mip.last.y; y += 1) {
         for (var x = mip.first.x; x <= mip.last.x; x += 1) {
-            least = min(least, textureLoad(inner, vec2<i32>(x, y), i32(mip.level)).r);
+            least = min(least, textureLoad(inner, vec2<i32>(x, y), i32(mip.level)).rg);
         }
     }
     return least;
 }
 
-// Bound a dry corner by the lowest wet channel level in its terrain-floor footprint. The CPU
-// twin is timefly_core::terrain::river_floor::river_surface_m (compared in region_gpu.rs).
-fn river_surface(inner_water: texture_2d<u32>, params: TerrainParams, cell: vec2<u32>, lod: u32, height: f32) -> f32 {
-    let mip = river_mip(params, cell, lod, water_levels(inner_water));
-    var level = height;
-    for (var y = mip.first.y; y <= mip.last.y; y += 1) {
-        for (var x = mip.first.x; x <= mip.last.x; x += 1) {
-            level = min(level, bitcast<f32>(textureLoad(inner_water, vec2<i32>(x, y), i32(mip.level)).r));
-        }
+// `SHORE_SINK_M`, `SHORE_RISE_SHARE` and `shore_share` in river_floor.rs: how much of the way a
+// corner with quads `quad` wide goes down to the standing water beside it, so coarse ground never
+// bridges a tidal channel (New York's rivers drawn as sand from 91 km, 2026-12-27) while sea
+// cliffs keep their height.
+const SHORE_SINK_M: f32 = 8.0;
+const SHORE_RISE_SHARE: vec2<f32> = vec2<f32>(0.05, 0.12);
+fn shore_share(ground: f32, shore: f32, quad: f32) -> f32 {
+    if shore >= RIVER_FLOOR_NONE {
+        return 0.0;
     }
-    return level;
+    return 1.0 - smoothstep(SHORE_RISE_SHARE.x, SHORE_RISE_SHARE.y, (ground - shore) / quad);
 }
 
-// A vertex's blended height `h` lowered onto its river floors (timefly_core::terrain::
+fn shore_lowered(h: f32, shore: f32, quad: f32) -> f32 {
+    let share = shore_share(h, shore, quad);
+    if share <= 0.0 {
+        return h;
+    }
+    return h + (min(h, shore - SHORE_SINK_M) - h) * share;
+}
+
+// `river_floor::lowered_m`: the ground `h` of a LOD `lod` vertex at `cell`, lowered onto its river
+// floor and under the standing water beside it.
+fn lod_lowered(inner: texture_2d<f32>, params: TerrainParams, h: f32, cell: vec2<u32>, lod: u32) -> f32 {
+    let floors = river_floor(inner, params, cell, lod);
+    return min(min(h, floors.x), shore_lowered(h, floors.y, params.lattice.x * f32(1u << lod)));
+}
+
+// Bound a dry corner over ground at `ground` by the lowest wet channel level in its terrain-floor
+// footprint, and bring it down to the standing water there as far as the ground goes. The CPU
+// twin is timefly_core::terrain::river_floor::river_surface_m (compared in region_gpu.rs).
+fn river_surface(inner_water: texture_2d<u32>, params: TerrainParams, cell: vec2<u32>, lod: u32, height: f32, ground: f32) -> f32 {
+    let mip = river_mip(params, cell, lod, water_levels(inner_water));
+    var least = vec2<f32>(RIVER_FLOOR_NONE);
+    for (var y = mip.first.y; y <= mip.last.y; y += 1) {
+        for (var x = mip.first.x; x <= mip.last.x; x += 1) {
+            least = min(least, bitcast<vec2<f32>>(textureLoad(inner_water, vec2<i32>(x, y), i32(mip.level)).rg));
+        }
+    }
+    let level = min(height, least.x);
+    let share = shore_share(ground, least.y, params.lattice.x * f32(1u << lod));
+    if share <= 0.0 {
+        return level;
+    }
+    return min(level, height + (min(height, least.y) - height) * share);
+}
+
+// A vertex's blended height `h` lowered onto its river floors and under standing water (timefly_core::terrain::
 // river_floor): its own LOD's at its cell, blended by the morph factor into the next LOD's at the
 // cell it slides to, as `own (1 − k) + next k` so k = 0 and k = 1 give each exactly and a fully
 // morphed vertex matches the coarser patch beside it.
@@ -885,12 +921,12 @@ fn river_lowered(
     inst: PatchInstance,
     k: f32,
 ) -> f32 {
-    let own = min(h, river_floor(inner, params, cell, inst.cells.z));
+    let own = lod_lowered(inner, params, h, cell, inst.cells.z);
     if k <= 0.0 {
         return own;
     }
     let slid = cell - (grid_index & vec2<u32>(1u)) * inst.cells.w;
-    let next = min(h, river_floor(inner, params, slid, inst.cells.z + 1u));
+    let next = lod_lowered(inner, params, h, slid, inst.cells.z + 1u);
     return own * (1.0 - k) + next * k;
 }
 

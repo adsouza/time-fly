@@ -2475,7 +2475,7 @@ mod tests {
             "let inst = terrain_patch(tag);",
             "let grid_index = grid_index_of(in.position, params);",
             "let m = cdlod_morph(grid_index, inst, params);",
-            "bounded = river_surface(inner_water, params, m.cell, inst.cells.z, level);",
+            "bounded = river_surface(inner_water, params, m.cell, inst.cells.z, level, ground);",
             "let rel = m.xz - params.camera.xz;",
             "let local = cell_local(params, m.cell, m.slide);",
             "let surface = vec3<f32>(m.xz.x, bounded + swell + swash - drop, m.xz.y);",

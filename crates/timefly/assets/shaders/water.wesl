@@ -664,10 +664,11 @@ fn vertex(in: Vertex) -> WaterVertexOutput {
         // the water below the land and left the Spree in patches; the band clips it there.
         bounded = gorge.y;
     } else if w.thickness <= 0.0 {
-        bounded = river_surface(inner_water, params, m.cell, inst.cells.z, level);
+        let ground = w.level - w.thickness;
+        bounded = river_surface(inner_water, params, m.cell, inst.cells.z, level, ground);
         if m.k > 0.0 {
             let slid = m.cell - (grid_index & vec2<u32>(1u)) * inst.cells.w;
-            bounded = mix(bounded, river_surface(inner_water, params, slid, inst.cells.z + 1u, level), m.k);
+            bounded = mix(bounded, river_surface(inner_water, params, slid, inst.cells.z + 1u, level, ground), m.k);
         }
     }
     // How much of the depth pull applies: all of it on water, none on dry ground.

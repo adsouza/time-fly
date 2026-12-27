@@ -731,13 +731,43 @@ pub(super) fn gorge_grid() -> (RegionGrid, Vec<(usize, usize)>) {
 #[test]
 #[ignore = "needs a GPU adapter; run with --ignored"]
 fn wesl_river_floors_match_rust() {
+    let (grid, river) = gorge_grid();
+    check_lowered_vertices(&grid, &river);
+}
+
+/// New York's tidal rivers (2026-12-27): the same for standing water about 50 m under its banks,
+/// whose shores sink under it by [`shore_share`]: in full at LODs 13 and 16, in part at LOD 11.
+///
+/// [`shore_share`]: timefly_core::terrain::river_floor::shore_share
+#[test]
+#[ignore = "needs a GPU adapter; run with --ignored"]
+fn wesl_shores_sink_as_in_rust() {
+    let (mut grid, channel) = gorge_grid();
+    let field = &mut grid.inner;
+    let n = field.res() as usize;
+    for i in 0..n * n {
+        let land = 45.0 + (i / n % 7 + i % n % 5) as f32;
+        field.elevation_m_mut()[i] = land;
+        field.water_level_m_mut()[i] = land - 64.0;
+    }
+    for &(c, r) in &channel {
+        let i = r * n + c;
+        field.river_mut()[i] = timefly_core::region::grid::RIVER_NONE;
+        field.elevation_m_mut()[i] = -10.0;
+        field.water_level_m_mut()[i] = 0.0;
+    }
+    check_lowered_vertices(&grid, &channel);
+}
+
+/// Compares the GPU's vertices round the wet texels `river` with their CPU twins, unmorphed and
+/// partly morphed, where their height is the ground lowered to the water beside it.
+fn check_lowered_vertices(grid: &RegionGrid, river: &[(usize, usize)]) {
     use timefly_core::terrain::detail::FINEST_QUAD_M;
     use timefly_core::terrain::drawn_ground::vertex_ground_m;
     use timefly_core::terrain::quad_height_m;
-    use timefly_core::terrain::river_floor::river_floor_m;
-    let (grid, river) = gorge_grid();
+    use timefly_core::terrain::river_floor::lowered_m;
     let settings = LodSettings::region();
-    let rig = MorphRig::new(&grid);
+    let rig = MorphRig::new(grid);
     let cells = settings
         .field_cells(grid.inner.size_m, grid.inner.spacing_m())
         .expect("the inner field sits on whole cells");
@@ -768,7 +798,7 @@ fn wesl_river_floors_match_rust() {
     let origin = render_origin([0.0, 0.0]);
     let run = |patches: &[Patch]| {
         let instances = patch_instances(patches, &settings);
-        let params = TerrainParams::new(&grid, &settings)
+        let params = TerrainParams::new(grid, &settings)
             .with_origin(origin.cells(&settings))
             .with_camera(origin.to_render(camera_local))
             .with_ground(0.0);
@@ -802,7 +832,7 @@ fn wesl_river_floors_match_rust() {
         if !unblended(x, z) {
             continue;
         }
-        let want = vertex_ground_m(&grid, &settings, cell, patch.lod);
+        let want = vertex_ground_m(grid, &settings, cell, patch.lod);
         let d = (g[2] - want).abs();
         let tolerance = 1e-4f32.max(2.0 * ulp(want));
         assert!(
@@ -814,8 +844,8 @@ fn wesl_river_floors_match_rust() {
         worst = worst.max(d);
         // The fragment paints by the height before the lowering: the drop is exactly it.
         let lod_quad = FINEST_QUAD_M * (1u32 << patch.lod) as f32;
-        let h = quad_height_m(&grid, x, z, lod_quad);
-        let want_drop = h - h.min(river_floor_m(&grid.inner, &settings, cell, patch.lod));
+        let h = quad_height_m(grid, x, z, lod_quad);
+        let want_drop = h - lowered_m(&grid.inner, &settings, cell, patch.lod, h);
         assert!(
             (drop - want_drop).abs() <= 1e-4f32.max(2.0 * ulp(h)),
             "LOD {} cell {cell:?}: river drop {drop} vs {want_drop}",
@@ -860,10 +890,10 @@ fn wesl_river_floors_match_rust() {
         if !unblended(x, z) {
             continue;
         }
-        let h = quad_height_m(&grid, x, z, FINEST_QUAD_M * step as f32 * (1.0 + *k));
-        let own = h.min(river_floor_m(&grid.inner, &settings, cell, patch.lod));
+        let h = quad_height_m(grid, x, z, FINEST_QUAD_M * step as f32 * (1.0 + *k));
+        let own = lowered_m(&grid.inner, &settings, cell, patch.lod, h);
         let slid = [cell[0] - odd[0] * step, cell[1] - odd[1] * step];
-        let next = h.min(river_floor_m(&grid.inner, &settings, slid, patch.lod + 1));
+        let next = lowered_m(&grid.inner, &settings, slid, patch.lod + 1, h);
         let want = own * (1.0 - *k) + next * *k;
         let d = (g[2] - want).abs();
         assert!(

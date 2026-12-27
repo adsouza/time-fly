@@ -188,7 +188,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
         );
     }
     let cell = vec2<u32>(round((local - vec2<f32>(terrain.params.lattice.y)) / terrain.params.lattice.x));
-    let height = river_surface(inner_water, terrain.params, cell, u32(queries[n].z), queries[n].w);
+    let height = river_surface(inner_water, terrain.params, cell, u32(queries[n].z), queries[n].w, queries[n].w + 4.0);
     out[2u * n] = vec4<f32>(w.level, w.thickness, w.ribbon, height);
     out[2u * n + 1u] = vec4<f32>(w.flow, local);
 }
@@ -470,9 +470,10 @@ fn coarse_water_corners_draw_at_the_channel_level() {
 
     // The CPU twin (`river_surface_m`) agrees at every corner of LODs 11 to 15 round the
     // channel, at the cell the shader rounded its looked-up position to.
-    use timefly_core::terrain::river_floor::{river_surface_levels, river_surface_m};
+    use timefly_core::terrain::river_floor::{river_surface_levels, river_surface_m, shore_levels};
     let settings = LodSettings::region();
     let levels = river_surface_levels(&grid.inner);
+    let shores = shore_levels(&grid.inner);
     let lattice = TerrainParams::new(&grid, &settings).lattice;
     let mut sweep = Vec::new();
     for lod in 11u32..=15 {
@@ -488,7 +489,15 @@ fn coarse_water_corners_draw_at_the_channel_level() {
     let mut bounded = 0;
     for (q, (g, local)) in sweep.iter().zip(&got) {
         let cell = local.map(|l| ((l - lattice[1]) / lattice[0]).round() as u32);
-        let twin = river_surface_m(&grid.inner, &levels, &settings, cell, q[2] as u32, q[3]);
+        let twin = river_surface_m(
+            &grid.inner,
+            [&levels, &shores],
+            &settings,
+            cell,
+            q[2] as u32,
+            q[3],
+            q[3] + 4.0,
+        );
         assert_eq!(g[5], twin, "LOD {} at {local:?} (cell {cell:?})", q[2]);
         bounded += usize::from(twin < q[3]);
     }
