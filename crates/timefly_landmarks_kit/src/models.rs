@@ -139,6 +139,10 @@ pub enum Finish {
     Planking,
     /// Fired clay roof tiles (kit `Surface::RoofTile`).
     RoofTile,
+    /// Riveted steel plates under paint (kit `Surface::PaintedSteel`).
+    PaintedSteel,
+    /// A road's stone chips in tar (kit `Surface::Asphalt`).
+    Asphalt,
     /// Falling water: white strands that run down the part as time goes by, over darker water. On
     /// a level face it boils, as at a fall's foot. Its colour is the white water's.
     Falls,
@@ -203,6 +207,13 @@ impl Model {
             finish: self.finish,
         };
         self.parts.push((Builder::default(), look, false));
+        &mut self.parts.last_mut().expect("just pushed").0
+    }
+
+    /// A flat shaded part of `finish`, whatever the current one is.
+    pub fn finished_part(&mut self, finish: Finish, colour: [u8; 3]) -> &mut Builder {
+        self.parts
+            .push((Builder::default(), Look { colour, finish }, false));
         &mut self.parts.last_mut().expect("just pushed").0
     }
 
@@ -397,14 +408,8 @@ impl Model {
                 m
             } else {
                 let mut m = b.mesh();
-                if is_surface
-                    && let Some(bevy_mesh::VertexAttributeValues::Float32x3(pos)) =
-                        m.attribute(Mesh::ATTRIBUTE_POSITION)
-                {
-                    let uv0: Vec<[f32; 2]> = pos.iter().map(|q| [q[0], q[1]]).collect();
-                    let uv1: Vec<[f32; 2]> = pos.iter().map(|q| [q[2], 0.0]).collect();
-                    m.insert_attribute(Mesh::ATTRIBUTE_UV_0, uv0);
-                    m.insert_attribute(Mesh::ATTRIBUTE_UV_1, uv1);
+                if is_surface {
+                    carry_positions(&mut m);
                 }
                 m
             };
@@ -444,6 +449,20 @@ impl Model {
             .map(|(look, m)| (look.colour, m))
             .collect()
     }
+}
+
+/// Give a flat shaded mesh its model-space positions as texture coordinates, `(x, y)` and `z`:
+/// where the textured finishes' shader looks for them.
+pub fn carry_positions(m: &mut Mesh) {
+    let Some(bevy_mesh::VertexAttributeValues::Float32x3(pos)) =
+        m.attribute(Mesh::ATTRIBUTE_POSITION)
+    else {
+        return;
+    };
+    let uv0: Vec<[f32; 2]> = pos.iter().map(|q| [q[0], q[1]]).collect();
+    let uv1: Vec<[f32; 2]> = pos.iter().map(|q| [q[2], 0.0]).collect();
+    m.insert_attribute(Mesh::ATTRIBUTE_UV_0, uv0);
+    m.insert_attribute(Mesh::ATTRIBUTE_UV_1, uv1);
 }
 
 /// A frustum of a square pyramid's ring between half-sizes `s0` at `y0` and `s1` at `y1`,

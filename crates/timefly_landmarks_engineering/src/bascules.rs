@@ -12,7 +12,7 @@ use crate::prelude::*;
 use timefly_core::landmarks::params::bridges::{BasculeBridge, BasculePaint};
 
 use super::Seat;
-use super::models::{Lod, Model};
+use super::models::{Finish, Lod, Model};
 use super::parts::{block, face, wire};
 use crate::geometry::taper;
 
@@ -377,7 +377,7 @@ fn deck(m: &mut Model, br: &Bascule) {
             Vec3::NEG_Y,
         );
     }
-    let road = m.part(ROAD);
+    let road = m.finished_part(Finish::Asphalt, ROAD);
     for w in xs.windows(2) {
         let (x0, x1) = (w[0], w[1]);
         let (r0, r1) = (br.road_at(x0), br.road_at(x1));
