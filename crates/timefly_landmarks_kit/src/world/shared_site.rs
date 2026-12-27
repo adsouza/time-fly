@@ -654,3 +654,90 @@ impl Site<'_> {
         }
     }
 }
+
+/// Shared polygonal wall helper for Waterloo campus buildings and Blue Lagoon works.
+pub struct FacadeWall {
+    pub a: Vec2,
+    pub along: Vec2,
+    pub out: Vec2,
+    pub length: f32,
+    pub lo: f32,
+    pub hi: f32,
+}
+
+impl FacadeWall {
+    pub fn round(outline: &[Vec2], lo: f32, hi: f32) -> Vec<Self> {
+        let area: f32 = (0..outline.len())
+            .map(|i| outline[i].perp_dot(outline[(i + 1) % outline.len()]))
+            .sum();
+        let turn = area.signum();
+        let n = outline.len();
+        (0..n)
+            .filter_map(|i| {
+                let (a, b) = (outline[i], outline[(i + 1) % n]);
+                let along = (b - a).try_normalize()?;
+                (hi - lo > 0.1).then_some(Self {
+                    a,
+                    along,
+                    out: -along.perp() * turn,
+                    length: a.distance(b),
+                    lo,
+                    hi,
+                })
+            })
+            .collect()
+    }
+
+    fn at(&self, u: f32, y: f32, off: f32) -> Vec3 {
+        point(self.a + self.along * u + self.out * off, y)
+    }
+
+    pub fn panel(&self, s: &mut Site, c: Colour, [u0, u1]: [f32; 2], [y0, y1]: [f32; 2], off: f32) {
+        let corners = [
+            self.at(u0, y0, off),
+            self.at(u1, y0, off),
+            self.at(u1, y1, off),
+            self.at(u0, y1, off),
+        ];
+        face(s.m.part(c), &corners, point(self.out, 0.));
+    }
+
+    fn rib(&self, s: &mut Site, c: Colour, u: [f32; 2], y: [f32; 2], deep: f32) {
+        self.panel(s, c, u, y, deep);
+        let ([u0, u1], [y0, y1]) = (u, y);
+        let (along, up) = (point(self.along, 0.), Vec3::Y);
+        let sides = [
+            ([(u0, y1), (u1, y1)], up),
+            ([(u0, y0), (u0, y1)], -along),
+            ([(u1, y0), (u1, y1)], along),
+        ];
+        let flat = u1 - u0 > y1 - y0;
+        for ([p, q], out) in if flat { &sides[..1] } else { &sides[1..] }.iter().copied() {
+            let corners = [
+                self.at(p.0, p.1, 0.),
+                self.at(q.0, q.1, 0.),
+                self.at(q.0, q.1, deep),
+                self.at(p.0, p.1, deep),
+            ];
+            face(s.m.part(c), &corners, out);
+        }
+    }
+
+    pub fn piers(&self, s: &mut Site, c: Colour, width: f32, thick: f32, deep: f32) {
+        if !s.full() {
+            return;
+        }
+        let wide = if s.full() { width } else { width * 2. };
+        let n = (self.length / wide).round().max(1.) as usize;
+        for i in 0..=n {
+            let u = (self.length * i as f32 / n as f32).clamp(thick / 2., self.length - thick / 2.);
+            self.rib(
+                s,
+                c,
+                [u - thick / 2., u + thick / 2.],
+                [self.lo, self.hi],
+                deep,
+            );
+        }
+    }
+}

@@ -2,35 +2,36 @@
 
 pub use crate::prelude::*;
 pub use timefly_landmarks_kit::finished;
-pub use timefly_landmarks_kit::world::{
-    BRICK, Colour, DARK, FOUNDED_BELOW_M, Finish, GLASS, GRASS, Lod, METAL, Model, PALE, PI, RED,
-    STONE, TAU, TILE, WATER, WHITE, castles, face, persia_later, point, prism, prism_colliders,
-    radial, wire,
+pub use timefly_landmarks_kit::world::greek::order::spread;
+pub use timefly_landmarks_kit::world::greek::{EARTH, RUBBLE, SCRUB, TIMBER};
+pub use timefly_landmarks_kit::world::masonry::{
+    BUFF, COBALT, CREAM, FIRED, FLAGS, Iwan, LOW, NIGHT, TURQUOISE, WORN, facing, pointed,
 };
 pub use timefly_landmarks_kit::world::{
-    anatolia, falls, greek, holy_land, italy, maya, mining, parks, persia,
+    BRICK, Colour, DARK, FOUNDED_BELOW_M, Finish, GLASS, GRASS, Lod, METAL, Model, PALE, PI, RED,
+    STONE, TAU, TILE, WATER, WHITE, castles, face, masonry, point, prism, prism_colliders, radial,
+    wire,
+};
+pub use timefly_landmarks_kit::world::{
+    anatolia, east_asia, facade, falls, france_range, greek, historic as historic_kit, italy,
+    japan_roof, jordan, levant as levant_kit, maya, mining, parks, persia,
+    rain_forest as rain_forest_kit, stations,
 };
 
 use std::ops::{Deref, DerefMut};
-pub use timefly_landmarks_kit::world::anatolia::arch;
-pub use timefly_landmarks_kit::world::greek::TIMBER;
-pub use timefly_landmarks_kit::world::greek::order::spread;
-pub use timefly_landmarks_kit::world::greek::{EARTH, RUBBLE, SCRUB};
-pub use timefly_landmarks_kit::world::persia::{LEAF, MUD, PLASTER};
-pub use timefly_landmarks_kit::world::persia_later::{
-    BUFF, COBALT, CREAM, CYPRESS, FIRED, FLAGS, Iwan, LOW, NIGHT, TURQUOISE, WORN, facing, pointed,
-};
 
 mod abu_qir;
-mod africa;
 mod alexandria;
 mod amarna;
 mod cairo;
+mod catherine;
+mod classical_africa;
 mod coast;
-mod hassan_ii;
+mod historic;
 mod horn;
 mod limpopo;
 mod maghreb;
+mod medieval;
 mod savanna;
 mod thebes;
 mod zanj;
@@ -192,7 +193,7 @@ impl<'a> Site<'a> {
     pub fn broken(&mut self, a0: Colour, a1: [f32; 4], a2: f32, a3: f32) {
         self.0.broken(a0, a1, a2, a3)
     }
-    pub fn iwan(&mut self, a0: Colour, a1: persia_later::Iwan) {
+    pub fn iwan(&mut self, a0: Colour, a1: masonry::Iwan) {
         self.0.iwan(a0, a1)
     }
     pub fn panel(&mut self, a0: Colour, a1: Vec2, a2: Vec2, a3: [f32; 2], a4: f32) {
@@ -355,48 +356,29 @@ impl<'a> Site<'a> {
     // FWD_END
 }
 
-fn build_direct_0(s: &mut Site, id: &str) -> bool {
-    match id {
-        "hassan-ii" => hassan_ii::hassan_ii(s),
-        _ => return false,
-    }
-    true
-}
 fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
     let _ = ends;
-    cairo::build(s, id).or_else(|| {
-        alexandria::build(s, id).or_else(|| {
-            abu_qir::build(s, id).or_else(|| {
-                thebes::build(s, id)
-                    .or_else(|| amarna::build(s, id).or_else(|| africa::build(s, id)))
-            })
-        })
-    })
-}
-fn build_fallback_1(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
-    let _ = ends;
-    horn::build(s, id).or_else(|| {
-        limpopo::build(s, id).or_else(|| {
-            maghreb::build(s, id).or_else(|| {
-                savanna::build(s, id).or_else(|| zanj::build(s, id).or_else(|| coast::build(s, id)))
-            })
-        })
-    })
+    if id == "saint-catherines-monastery" {
+        catherine::monastery(s);
+        s.m.one_finish_a_colour();
+        return Some(());
+    }
+    cairo::build(s, id)
+        .or_else(|| alexandria::build(s, id))
+        .or_else(|| abu_qir::build(s, id))
+        .or_else(|| thebes::build(s, id))
+        .or_else(|| amarna::build(s, id))
+        .or_else(|| classical_africa::build(s, id))
+        .or_else(|| historic::build(s, id))
+        .or_else(|| medieval::build(s, id))
+        .or_else(|| horn::build(s, id))
+        .or_else(|| limpopo::build(s, id))
+        .or_else(|| maghreb::build(s, id))
+        .or_else(|| savanna::build(s, id))
+        .or_else(|| zanj::build(s, id))
+        .or_else(|| coast::build(s, id))
 }
 
-pub fn build_direct(
-    id: &str,
-    phase: Option<&str>,
-    ends: Option<[f32; 2]>,
-    lod: Lod,
-) -> Option<Model> {
-    let mut s = Site::new(lod, phase, id.starts_with("crossing-"));
-    let _ = ends;
-    if build_direct_0(&mut s, id) {
-        return Some(s.0.m);
-    }
-    None
-}
 pub fn build_fallback(
     id: &str,
     phase: Option<&str>,
@@ -407,14 +389,12 @@ pub fn build_fallback(
     if build_fallback_0(&mut s, id, ends).is_some() {
         return Some(s.0.m);
     }
-    if build_fallback_1(&mut s, id, ends).is_some() {
-        return Some(s.0.m);
-    }
     None
 }
+
 #[cfg(test)]
 pub fn build(id: &str, phase: Option<&str>, ends: Option<[f32; 2]>, lod: Lod) -> Option<Model> {
-    build_direct(id, phase, ends, lod).or_else(|| build_fallback(id, phase, ends, lod))
+    build_fallback(id, phase, ends, lod)
 }
 
 #[allow(dead_code)]

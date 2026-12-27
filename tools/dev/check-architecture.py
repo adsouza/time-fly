@@ -52,8 +52,12 @@ MATERIALS_DEPS = (
 LANDMARKS = ROOT / "timefly_landmarks"
 LANDMARKS_KIT = ROOT / "timefly_landmarks_kit"
 LANDMARK_WORLD_CRATES = (
+    "timefly_landmarks_castles",
+    "timefly_landmarks_mines",
+    "timefly_landmarks_sacred",
     "timefly_landmarks_frangistan",
     "timefly_landmarks_west_asia",
+    "timefly_landmarks_central_asia",
     "timefly_landmarks_africa",
     "timefly_landmarks_south_asia",
     "timefly_landmarks_east_asia",

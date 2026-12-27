@@ -1,7 +1,55 @@
 //! The south gate of the inner wall of Kaesong, capital of the Koryo kings, with their bell
 //! upstairs. `+z` is south, away from the old city.
-use super::forts::{BLOCKS, BRICKS, rampart, vault};
 use super::*;
+
+const BLOCKS: Colour = [184, 174, 154];
+const BRICKS: Colour = [112, 104, 98];
+
+/// A battlement: a wall from `a` to `b` with a parapet of brick along its outer side.
+fn rampart(s: &mut Site, [a, b]: [Vec2; 2], thick: f32, h: f32) {
+    s.walling(BLOCKS, [a, b], thick, [0., LOW + h]);
+    let way = (b - a).normalize();
+    let out = -way.perp() * (0.5 * thick - 0.4);
+    let n = (a.distance(b) / 5.).ceil() as usize;
+    for i in 0..n {
+        let [p, q] = [i, i + 1].map(|k| a.lerp(b, k as f32 / n as f32) + out);
+        s.walling(
+            BRICKS,
+            [p.lerp(q, 0.12), p.lerp(q, 0.88)],
+            0.8,
+            [LOW + h - 0.1, LOW + h + 1.5],
+        );
+    }
+}
+
+/// The way through a wall: half round overhead, along `z`.
+fn vault(s: &mut Site, p: Vec2, [r, h, long]: [f32; 3]) {
+    let n = s.steps(8, 6, 4);
+    let spring = LOW + h - r - 0.4;
+    for i in 0..n {
+        let [a, b] = [i, i + 1].map(|k| Vec2::from_angle(PI * k as f32 / n as f32) * r);
+        let mid = 0.5 * (a + b);
+        let ends = [-0.5 * long, 0.5 * long];
+        let at = |q: Vec2, z: f32| Vec3::new(p.x + q.x, spring + q.y.max(0.), p.y + z);
+        let quad = [
+            at(a, ends[0]),
+            at(b, ends[0]),
+            at(b, ends[1]),
+            at(a, ends[1]),
+        ];
+        face(s.m.part(BRICKS), &quad, Vec3::new(-mid.x, -mid.y, 0.));
+        for end in ends {
+            let top = |q: Vec2| Vec3::new(p.x + q.x, LOW + h, p.y + end);
+            let side = [at(a, end), at(b, end), top(b), top(a)];
+            face(s.m.part(BLOCKS), &side, Vec3::Z * end);
+        }
+        let lo = spring + a.y.min(b.y).max(0.);
+        if LOW + h - lo > 0.1 {
+            let size = Vec3::new((a.x - b.x).abs(), LOW + h - lo, long);
+            s.m.collide(Vec3::new(p.x + mid.x, 0.5 * (lo + LOW + h), p.y), size);
+        }
+    }
+}
 
 const BRONZE: Colour = [86, 92, 78];
 /// How high the gate's stone base is.

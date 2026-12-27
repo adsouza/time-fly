@@ -1,10 +1,10 @@
-//! Sri Lanka and the Pyu city of Sri Ksetra in Burma: the dagobas of Anuradhapura, Polonnaruwa's
-//! quadrangle and rock Buddhas, the painted caves of Dambulla, the Temple of the Tooth, the fort
-//! of Galle, Adam's Peak and the rain forest of Sinharaja.
+//! Sri Lanka: the dagobas of Anuradhapura, Polonnaruwa's quadrangle and rock Buddhas, the painted
+//! caves of Dambulla, the Temple of the Tooth, the fort of Galle, Adam's Peak and the rain forest
+//! of Sinharaja.
 use super::anatolia::arch;
 use super::greek::TIMBER;
 use super::greek::order::spread;
-use super::holy_land::acre::palm;
+use super::levant_kit::acre::palm;
 use super::maya::Plan;
 use super::persia::LEAF;
 use super::*;
@@ -16,7 +16,6 @@ mod galle;
 mod heights;
 mod kandy;
 mod polonnaruwa;
-mod pyu;
 
 pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     match id {
@@ -28,7 +27,6 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "kandy-temple-of-the-tooth" => kandy::temple(s),
         "galle-fort-land-front" => galle::front(s),
         "galle-lighthouse" => galle::light(s),
-        "sri-ksetra-bawbawgyi" => pyu::bawbawgyi(s),
         "adams-peak" => heights::peak(s),
         "sinharaja-giant-tree" => heights::forest_giant(s),
         _ => return None,

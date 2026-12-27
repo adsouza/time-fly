@@ -3,8 +3,8 @@
 //! the cathedral of León. `Plan` turns a survey's metres east and north into a model's own axes.
 use super::greek::order::spread;
 use super::greek::{EARTH, TIMBER};
-use super::holy_land::nativity::pitched;
 use super::italy::GRASS;
+use super::levant_kit::nativity::pitched;
 use super::*;
 
 mod antigua;

@@ -2,8 +2,8 @@
 //! where the oldest people were dug up, a fall off the edge of a mountain and a cave high on another.
 use super::*;
 use crate::castles::segment;
-use crate::world::persia_later::arabia::pane;
-use crate::world::persia_later::caucasus::Lie;
+use crate::world::masonry::arabia::pane;
+use crate::world::masonry::caucasus::Lie;
 
 mod aksum;
 mod digs;

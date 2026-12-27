@@ -9,7 +9,6 @@ use super::*;
 mod bali;
 mod caves;
 mod clan_house;
-mod coal;
 mod gardens;
 mod melaka;
 mod sangiran;
@@ -21,7 +20,6 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "taman-sari" => yogya::pools(s),
         "sumur-gumuling" => yogya::round_mosque(s),
         "pura-taman-ayun" => bali::water_temple(s),
-        "sawahlunto-silos" => coal::silos(s),
         "sangiran" => sangiran::beds(s),
         "melaka-dutch-square" => melaka::square(s),
         "khoo-kongsi" => clan_house::hall(s),

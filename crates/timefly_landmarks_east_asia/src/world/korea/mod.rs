@@ -7,7 +7,6 @@ use super::greek::order::spread;
 use super::*;
 
 mod dolmen;
-mod forts;
 mod gaeseong;
 mod haeinsa;
 mod hahoe;
@@ -24,8 +23,6 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     match id {
         "changdeokgung-injeongjeon" => palace::throne_hall(s),
         "jongmyo-jeongjeon" => jongmyo::shrine(s),
-        "hwaseong-janganmun" => forts::north_gate(s),
-        "namhansanseong-sueojangdae" => forts::command_post(s),
         "mireuksa-pagodas" => mireuksa::temple(s),
         "geonwolleung" => tombs::kings_mound(s),
         "haeinsa-janggyeong-panjeon" => haeinsa::library(s),

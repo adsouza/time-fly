@@ -7,17 +7,22 @@ pub use crate::prelude::*;
 pub use std::f32::consts::{PI, TAU};
 
 pub mod anatolia;
+pub mod east_asia;
+pub mod facade;
 pub mod falls;
+pub mod france_range;
 pub mod greek;
-pub mod holy_land;
+pub mod historic;
 pub mod italy;
+pub mod japan_roof;
 pub mod jordan;
 pub mod levant;
+pub mod masonry;
 pub mod maya;
 pub mod mining;
 pub mod parks;
 pub mod persia;
-pub mod persia_later;
+pub mod rain_forest;
 pub mod shared_site;
 pub mod stations;
 
@@ -168,6 +173,44 @@ impl Site<'_> {
         let lo = self.foot(lo);
         prism(self.m.part(c), outline, lo, hi, true);
         prism_colliders(&mut self.m, outline, lo, hi);
+    }
+    /// A wall from one point to another.
+    pub fn walling(&mut self, c: Colour, [a, b]: [Vec2; 2], thick: f32, [lo, hi]: [f32; 2]) {
+        let way = (b - a).normalize_or_zero();
+        let side = way.perp() * 0.5 * thick;
+        let end = way * 0.5 * thick;
+        let ring = [
+            a - end - side,
+            b + end - side,
+            b + end + side,
+            a - end + side,
+        ];
+        self.polygon(c, &ring, lo, hi);
+    }
+    /// A straight wall of any bearing.
+    pub fn strip(&mut self, c: Colour, [a, b]: [Vec2; 2], y: [f32; 2], thick: f32) {
+        let side = (b - a).normalize().perp() * 0.5 * thick;
+        self.polygon(c, &[a + side, b + side, b - side, a - side], y[0], y[1]);
+    }
+    /// Upright teeth from `a` to `b` on a wall's top, each `size` wide, high and thick.
+    pub fn merlons(&mut self, c: Colour, [a, b]: [Vec2; 2], y: f32, gap: f32, size: [f32; 3]) {
+        let way = (b - a).normalize();
+        let long = a.distance(b);
+        let n = ((long / gap) as usize).max(1);
+        if !self.near() {
+            self.strip(c, [a, b], [y, y + 0.6 * size[1]], size[2]);
+            return;
+        }
+        for i in 0..n {
+            let p = a.lerp(b, (i as f32 + 0.5) / n as f32);
+            let half = way * 0.5 * size[0];
+            self.strip(c, [p - half, p + half], [y, y + size[1]], size[2]);
+        }
+    }
+    /// A pointed arch of shadow lying on a wall that looks along `out`, its foot at `at`.
+    pub fn niche(&mut self, c: Colour, at: Vec3, out: Vec2, [w, h]: [f32; 2]) {
+        let line = anatolia::arch(w, h, true, self.steps(4, 2, 1));
+        self.relief(c, at, out, &line, 0.12);
     }
     pub fn rod(&mut self, c: Colour, a: Vec3, b: Vec3, r: f32) {
         if self.full() && r >= 0.5 {

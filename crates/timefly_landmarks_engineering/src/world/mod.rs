@@ -2,37 +2,43 @@
 
 pub use crate::prelude::*;
 pub use timefly_landmarks_kit::finished;
+pub use timefly_landmarks_kit::world::anatolia::arch;
+pub use timefly_landmarks_kit::world::facade::{Head, Opening, Wall, bays, column};
+pub use timefly_landmarks_kit::world::france_range::{Range, Top, Walls};
+pub use timefly_landmarks_kit::world::greek::order::spread;
+pub use timefly_landmarks_kit::world::greek::{EARTH, RUBBLE, SCRUB, TIMBER};
+pub use timefly_landmarks_kit::world::masonry::LOW;
 pub use timefly_landmarks_kit::world::{
     BRICK, Colour, DARK, FOUNDED_BELOW_M, Finish, GLASS, GRASS, Lod, METAL, Model, PALE, PI, RED,
-    STONE, TAU, TILE, WATER, WHITE, castles, face, persia_later, point, prism, prism_colliders,
-    radial, wire,
+    STONE, TAU, TILE, WATER, WHITE, castles, face, masonry, point, prism, prism_colliders, radial,
+    wire,
 };
 pub use timefly_landmarks_kit::world::{
-    anatolia, falls, greek, holy_land, italy, maya, mining, parks, persia,
+    anatolia, east_asia, facade, falls, france_range, greek, historic as historic_kit, italy,
+    japan_roof, jordan, levant as levant_kit, maya, mining, parks, persia,
+    rain_forest as rain_forest_kit, stations as stations_kit,
 };
 
 use std::ops::{Deref, DerefMut};
 
+mod arc_et_senans;
+mod arromanches;
+mod cordouan;
 mod crossings;
-mod falun;
-mod forts;
+mod dujiangyan;
+mod fonserannes_locks;
 mod grand_central;
-mod hallstatt;
-mod llechwedd;
-mod naica;
+mod long_bien;
+mod narrow_gauge;
 mod oil_rigs;
 #[cfg(test)]
 mod oil_rigs_tests;
-mod old_timers;
-mod potosi;
-mod salt_cathedral;
-mod st_elijah;
+mod santa_justa;
+mod shushtar;
 mod st_pancras;
 mod stations;
 mod towers;
-mod turda;
-mod wieliczka;
-mod zollverein;
+mod veresk;
 
 /// Thin wrapper around `timefly_landmarks_kit::world::Site` so this crate can attach its own
 /// inherent `impl Site<'_>` methods.
@@ -191,7 +197,7 @@ impl<'a> Site<'a> {
     pub fn broken(&mut self, a0: Colour, a1: [f32; 4], a2: f32, a3: f32) {
         self.0.broken(a0, a1, a2, a3)
     }
-    pub fn iwan(&mut self, a0: Colour, a1: persia_later::Iwan) {
+    pub fn iwan(&mut self, a0: Colour, a1: masonry::Iwan) {
         self.0.iwan(a0, a1)
     }
     pub fn panel(&mut self, a0: Colour, a1: Vec2, a2: Vec2, a3: [f32; 2], a4: f32) {
@@ -356,30 +362,8 @@ impl<'a> Site<'a> {
 
 fn build_direct_0(s: &mut Site, id: &str) -> bool {
     match id {
-        "goryokaku" => forts::goryokaku(s),
-        "citadelle-laferriere" => forts::citadelle_laferriere(s),
         "sutro-tower" => towers::sutro_tower(s),
         "canton-tower" => towers::canton_tower(s),
-        "fort-jesus" => forts::fort_jesus(s),
-        "mehrangarh" => forts::mehrangarh(s),
-        "krak-des-chevaliers" => forts::krak_des_chevaliers(s),
-        "suomenlinna" => forts::suomenlinna(s),
-        "malbork" => forts::malbork(s),
-        "elmina" => forts::elmina(s),
-        "san-felipe-barajas" => forts::san_felipe_barajas(s),
-        "fort-denison" => forts::fort_denison(s),
-        "fort-santiago" => forts::fort_santiago(s),
-        "san-marcos" => forts::san_marcos(s),
-        "bellver" => forts::bellver(s),
-        "fasil-ghebbi" => forts::fasil_ghebbi(s),
-        _ => return false,
-    }
-    true
-}
-fn build_direct_1(s: &mut Site, id: &str) -> bool {
-    match id {
-        "el-morro" => forts::el_morro(s),
-        "santa-teresa" => forts::santa_teresa(s),
         "shukhov" => towers::shukhov(s),
         "berlin-fernsehturm" => towers::berlin_fernsehturm(s),
         "zizkov" => towers::zizkov(s),
@@ -398,7 +382,8 @@ fn build_direct_1(s: &mut Site, id: &str) -> bool {
     }
     true
 }
-fn build_direct_2(s: &mut Site, id: &str) -> bool {
+
+fn build_direct_1(s: &mut Site, id: &str) -> bool {
     match id {
         "mumbai-terminus" => stations::mumbai_terminus(s),
         "liege-guillemins" => stations::liege_guillemins(s),
@@ -420,27 +405,50 @@ fn build_direct_2(s: &mut Site, id: &str) -> bool {
     }
     true
 }
+
 fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
-    let _ = ends;
-    salt_cathedral::build(s, id).or_else(|| {
-        wieliczka::build(s, id).or_else(|| {
-            turda::build(s, id).or_else(|| {
-                hallstatt::build(s, id).or_else(|| {
-                    old_timers::build(s, id).or_else(|| {
-                        st_elijah::build(s, id).or_else(|| {
-                            naica::build(s, id).or_else(|| {
-                                llechwedd::build(s, id).or_else(|| {
-                                    potosi::build(s, id).or_else(|| {
-                                        zollverein::build(s, id).or_else(|| falun::build(s, id))
-                                    })
-                                })
-                            })
-                        })
-                    })
-                })
-            })
-        })
-    })
+    let hit = match id {
+        "lisbon-elevador-de-santa-justa" => {
+            santa_justa::santa_justa(s);
+            true
+        }
+        "long-bien-bridge" => {
+            long_bien::long_bien(s, ends);
+            true
+        }
+        "arromanches-mulberry" => {
+            arromanches::harbour(s);
+            true
+        }
+        "cordouan-lighthouse" => {
+            cordouan::light(s);
+            true
+        }
+        "fonserannes-locks" => {
+            fonserannes_locks::flight(s);
+            true
+        }
+        "arc-et-senans-saltworks" => {
+            arc_et_senans::works(s);
+            true
+        }
+        _ => false,
+    };
+    if hit {
+        s.m.one_finish_a_colour();
+        return Some(());
+    }
+    match id {
+        "veresk-bridge" => veresk::bridge(s),
+        "shushtar-band-e-kaisar" => shushtar::weir(s),
+        "shushtar-water-mills" => shushtar::mills(s),
+        "dujiangyan-fish-mouth" => dujiangyan::fish_mouth(s),
+        "batasia-loop" => narrow_gauge::batasia(s),
+        "kanoh-bridge" => narrow_gauge::kanoh(s),
+        _ => return None,
+    }
+    s.m.one_finish_a_colour();
+    Some(())
 }
 
 pub fn build_direct(
@@ -457,17 +465,12 @@ pub fn build_direct(
     if oil_rigs::build(&mut s, id) {
         return Some(s.0.m);
     }
-    if build_direct_0(&mut s, id) {
-        return Some(s.0.m);
-    }
-    if build_direct_1(&mut s, id) {
-        return Some(s.0.m);
-    }
-    if build_direct_2(&mut s, id) {
+    if build_direct_0(&mut s, id) || build_direct_1(&mut s, id) {
         return Some(s.0.m);
     }
     None
 }
+
 pub fn build_fallback(
     id: &str,
     phase: Option<&str>,
@@ -480,28 +483,14 @@ pub fn build_fallback(
     }
     None
 }
+
+pub fn replaces_track(key: [[i32; 2]; 2]) -> bool {
+    narrow_gauge::TRACKS.contains(&key)
+}
+
 #[cfg(test)]
 pub fn build(id: &str, phase: Option<&str>, ends: Option<[f32; 2]>, lod: Lod) -> Option<Model> {
     build_direct(id, phase, ends, lod).or_else(|| build_fallback(id, phase, ends, lod))
-}
-
-pub fn mouth(site: &str) -> Option<crate::Mouth> {
-    match site {
-        salt_cathedral::ID => Some(salt_cathedral::mouth()),
-        wieliczka::ID => Some(wieliczka::mouth()),
-        turda::ID => Some(turda::mouth()),
-        hallstatt::ID => Some(hallstatt::mouth()),
-        llechwedd::ID => Some(llechwedd::mouth()),
-        old_timers::ID => Some(old_timers::mouth()),
-        st_elijah::ID => Some(st_elijah::mouth()),
-        naica::ID => Some(naica::mouth()),
-        potosi::ID => Some(potosi::mouth()),
-        _ => None,
-    }
-}
-
-pub fn replaces_track(key: [[i32; 2]; 2]) -> bool {
-    hallstatt::TRACKS.contains(&key)
 }
 
 #[allow(dead_code)]

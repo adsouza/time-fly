@@ -16,11 +16,8 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     match id {
         "haew-narok" => cascades::plunge(s),
         "pala-u" => cascades::steps(s),
-        "kaas-plateau" => heights::flowers(s),
         "carstensz-glacier" => heights::glacier(s),
         "hamiguitan" => heights::pygmy_wood(s),
-        "kasara-durbar" => houses::lodge(s),
-        "shangchul-mahadev" => houses::temple(s),
         "rinca-dragon-walk" => houses::walk(s),
         "sako-rafflesia" => glade::giants(s),
         "huai-kha-khaeng-lick" => glade::salt_lick(s),
@@ -32,7 +29,6 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
 
 /// The forest floor, and moss and grass where the sun gets in.
 const FLOOR: Colour = [96, 98, 58];
-const GRASS: Colour = [104, 124, 66];
 const BARK: Colour = [122, 104, 84];
 const LEAF: Colour = [64, 100, 48];
 const ROCK: Colour = [122, 116, 102];

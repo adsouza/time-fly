@@ -2,34 +2,36 @@
 
 pub use crate::prelude::*;
 pub use timefly_landmarks_kit::finished;
+pub use timefly_landmarks_kit::world::greek::order::spread;
+pub use timefly_landmarks_kit::world::greek::{EARTH, RUBBLE, SCRUB, TIMBER};
+pub use timefly_landmarks_kit::world::masonry::{
+    BUFF, COBALT, CREAM, FIRED, FLAGS, Iwan, LOW, NIGHT, TURQUOISE, WORN, facing, pointed,
+};
 pub use timefly_landmarks_kit::world::{
     BRICK, Colour, DARK, FOUNDED_BELOW_M, Finish, GLASS, GRASS, Lod, METAL, Model, PALE, PI, RED,
-    STONE, TAU, TILE, WATER, WHITE, castles, face, persia_later, point, prism, prism_colliders,
-    radial, wire,
+    STONE, TAU, TILE, WATER, WHITE, castles, face, masonry, point, prism, prism_colliders, radial,
+    wire,
 };
-pub use timefly_landmarks_kit::world::{falls, greek, italy, maya, mining, parks};
+pub use timefly_landmarks_kit::world::{
+    anatolia as anatolia_kit, east_asia, facade, falls, france_range, greek,
+    historic as historic_kit, italy, japan_roof, jordan as jordan_kit, levant as levant_kit, maya,
+    mining, parks, persia as persia_kit, rain_forest as rain_forest_kit, stations,
+};
 
 use std::ops::{Deref, DerefMut};
 
 mod anatolia;
-mod babylon;
+mod arabia;
 mod catalhoyuk;
+mod caucasus;
 mod damascus;
+mod gulf;
 mod hattusa;
-mod holy_land;
 mod isfahan;
 mod jordan;
-mod khorsabad;
 mod levant;
-mod mari;
-mod nimrud;
-mod nineveh;
+mod mesopotamia;
 mod persia;
-mod registan;
-mod shah_mosque;
-mod tilya_kori;
-mod ur;
-mod uruk;
 mod yazd;
 
 /// Thin wrapper around `timefly_landmarks_kit::world::Site` so this crate can attach its own
@@ -189,7 +191,7 @@ impl<'a> Site<'a> {
     pub fn broken(&mut self, a0: Colour, a1: [f32; 4], a2: f32, a3: f32) {
         self.0.broken(a0, a1, a2, a3)
     }
-    pub fn iwan(&mut self, a0: Colour, a1: persia_later::Iwan) {
+    pub fn iwan(&mut self, a0: Colour, a1: masonry::Iwan) {
         self.0.iwan(a0, a1)
     }
     pub fn panel(&mut self, a0: Colour, a1: Vec2, a2: Vec2, a3: [f32; 2], a4: f32) {
@@ -354,48 +356,27 @@ impl<'a> Site<'a> {
 
 fn build_direct_0(s: &mut Site, id: &str) -> bool {
     match id {
-        "shah-isfahan" => shah_mosque::shah_mosque(s),
         "umayyad" => damascus::umayyad_precinct(s),
-        "registan" => registan::registan(s),
         _ => return false,
     }
     true
 }
+
 fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
     let _ = ends;
-    yazd::build(s, id).or_else(|| {
-        damascus::build(s, id).or_else(|| {
-            ur::build(s, id).or_else(|| {
-                uruk::build(s, id).or_else(|| {
-                    babylon::build(s, id).or_else(|| {
-                        nineveh::build(s, id).or_else(|| {
-                            hattusa::build(s, id).or_else(|| {
-                                mari::build(s, id).or_else(|| {
-                                    nimrud::build(s, id).or_else(|| {
-                                        khorsabad::build(s, id).or_else(|| {
-                                            catalhoyuk::build(s, id)
-                                                .or_else(|| isfahan::build(s, id))
-                                        })
-                                    })
-                                })
-                            })
-                        })
-                    })
-                })
-            })
-        })
-    })
-}
-fn build_fallback_1(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
-    let _ = ends;
-    persia::later::qanat::build(s, id).or_else(|| {
-        anatolia::build(s, id).or_else(|| {
-            persia::build(s, id).or_else(|| {
-                levant::build(s, id)
-                    .or_else(|| holy_land::build(s, id).or_else(|| jordan::build(s, id)))
-            })
-        })
-    })
+    yazd::build(s, id)
+        .or_else(|| damascus::build(s, id))
+        .or_else(|| mesopotamia::build(s, id))
+        .or_else(|| hattusa::build(s, id))
+        .or_else(|| catalhoyuk::build(s, id))
+        .or_else(|| isfahan::build(s, id))
+        .or_else(|| anatolia::build(s, id))
+        .or_else(|| persia::build(s, id))
+        .or_else(|| levant::build(s, id))
+        .or_else(|| jordan::build(s, id))
+        .or_else(|| arabia::build(s, id))
+        .or_else(|| gulf::build(s, id))
+        .or_else(|| caucasus::build(s, id))
 }
 
 pub fn build_direct(
@@ -411,6 +392,7 @@ pub fn build_direct(
     }
     None
 }
+
 pub fn build_fallback(
     id: &str,
     phase: Option<&str>,
@@ -421,21 +403,12 @@ pub fn build_fallback(
     if build_fallback_0(&mut s, id, ends).is_some() {
         return Some(s.0.m);
     }
-    if build_fallback_1(&mut s, id, ends).is_some() {
-        return Some(s.0.m);
-    }
     None
 }
+
 #[cfg(test)]
 pub fn build(id: &str, phase: Option<&str>, ends: Option<[f32; 2]>, lod: Lod) -> Option<Model> {
     build_direct(id, phase, ends, lod).or_else(|| build_fallback(id, phase, ends, lod))
-}
-
-pub fn mouth(site: &str) -> Option<crate::Mouth> {
-    match site {
-        persia::later::qanat::ID => Some(persia::later::qanat::mouth()),
-        _ => None,
-    }
 }
 
 #[allow(dead_code)]

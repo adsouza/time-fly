@@ -1,8 +1,8 @@
 //! What is built on the lava: the spa and its hotels, low and dark; the power plant's pale
 //! halls, coolers, separators and flues; pipes, boardwalks and the first changing shed.
-use super::super::waterloo::Wall;
 use super::ground::{BURIED_M, Land, WATER_M};
 use super::*;
+use timefly_landmarks_kit::world::shared_site::FacadeWall as Wall;
 
 const CREAM: Colour = [216, 212, 200];
 const SHEET: Colour = [198, 199, 196];
@@ -160,12 +160,14 @@ impl Building {
             face(s.m.part(roof), &t.map(|i| point(outline[i], top)), Vec3::Y);
         }
         for w in Wall::round(outline, 0., top) {
-            s.with_finish(finish, |s| w.panel(s, wall, [0., w.length], [0., top], 0.));
+            let previous = s.m.set_finish(finish);
+            w.panel(&mut s.0, wall, [0., w.length], [0., top], 0.);
+            s.m.set_finish(previous);
             if !s.near() {
                 continue;
             }
             // A pale eave lines the roof; the glass below it runs wall to wall.
-            w.panel(s, FAIR, [0., w.length], [top - 0.45, top], 0.12);
+            w.panel(&mut s.0, FAIR, [0., w.length], [top - 0.45, top], 0.12);
             if glass > 0. && w.length > 5. {
                 let storeys = (self.high / 3.6).round().max(1.);
                 for k in 0..storeys as usize {
@@ -173,7 +175,7 @@ impl Building {
                     let tall = self.high / storeys;
                     s.with_finish(Finish::Glass, |s| {
                         w.panel(
-                            s,
+                            &mut s.0,
                             PANE,
                             [0.8, w.length - 0.8],
                             [y + tall * (0.86 - glass), y + tall * 0.86],
@@ -181,7 +183,7 @@ impl Building {
                         )
                     });
                 }
-                w.piers(s, wall, 3., 0.35, 0.3);
+                w.piers(&mut s.0, wall, 3., 0.35, 0.3);
             }
         }
         prism_colliders(&mut s.m, outline, 0., top);

@@ -1,11 +1,12 @@
 //! The savanna and the desert's edge: mosques of mud with wooden spikes, a king's tomb like a hill,
 //! painted courtyards, castles of earth for one family, walls nobody can explain, and granaries in
 //! a cliff.
+use super::anatolia::arch;
 use super::*;
 use crate::castles::segment;
-use crate::world::persia_later::arabia::pane;
-use crate::world::persia_later::caucasus::Lie;
-use crate::world::persia_later::maghreb::WAYS;
+use crate::world::masonry::arabia::pane;
+use crate::world::masonry::caucasus::Lie;
+use crate::world::masonry::maghreb::WAYS;
 
 mod abomey;
 mod abomey_halls;

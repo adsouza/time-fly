@@ -1,0 +1,136 @@
+//! Dated monuments and residential ensembles of historic towns in Southeast Asia.
+use super::*;
+use timefly_landmarks_kit::world::historic::{GOLD, LIME, SHADE, WOOD, hip};
+
+pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
+    match id {
+        "chua-cau" => chua_cau(s),
+        "hoi-an-merchants" => hoi_an_merchants(s),
+        "wat-xieng-thong" => wat_xieng_thong(s),
+        "haw-kham" => haw_kham(s),
+        _ => return None,
+    }
+    Some(())
+}
+
+/// Chùa Cầu (Hội An).
+pub(super) fn chua_cau(s: &mut Site) {
+    for x in [-8., -3., 3., 8.] {
+        s.block(STONE, [x, 2., 1.5, 5.], 0., 1.6);
+    }
+    s.with_finish(Finish::Timber, |s| {
+        s.block(WOOD, [0., 2., 19., 4.], 1.5, 2.);
+        for z in [0.2, 3.8] {
+            for i in -3..=3 {
+                s.block(RED, [3. * i as f32, z, 0.35, 0.35], 2., 4.5);
+            }
+            s.block(WOOD, [0., z, 18., 0.25], 2., 2.9);
+        }
+    });
+    hip(s, TILE, [0., 2., 21., 5.5], 4.4, 6.);
+    if s.phase == Some("shrine") {
+        s.block([211, 153, 74], [0., -3., 8., 6.], 0., 5.2);
+        hip(s, TILE, [0., -3., 10., 8.], 5.2, 8.);
+    }
+}
+
+/// Trần Phú merchant houses (Hội An).
+pub(super) fn hoi_an_merchants(s: &mut Site) {
+    for i in 0..9 {
+        let x = (i - 4) as f32 * 6.8;
+        let high = s.phase == Some("shop") && i % 3 != 0;
+        let h = if high { 7. } else { 4. };
+        let c = if i % 3 == 0 { LIME } else { [216, 158, 63] };
+        for z in [-11., 0., 11.] {
+            let eave = if z == 11. { h } else { 4. };
+            s.with_finish(Finish::Plaster, |s| s.block(c, [x, z, 6.6, 8.], 0., eave));
+            hip(s, [124, 85, 61], [x, z, 6.8, 9.], eave, eave + 2.);
+        }
+        s.block(WOOD, [x - 2.5, 0., 1.4, 28.], 0., 3.);
+        if s.near() {
+            s.block(SHADE, [x, 15., 4.8, 0.35], 0., 3.);
+            if high {
+                s.block(WOOD, [x, 15.5, 6.6, 1.4], 3.5, 3.8);
+                for dx in [-2., 0., 2.] {
+                    s.block(WOOD, [x + dx, 15., 1.4, 0.4], 4.2, 6.3);
+                }
+            }
+        }
+    }
+}
+
+/// Wat Xieng Thong (Luang Prabang).
+pub(super) fn wat_xieng_thong(s: &mut Site) {
+    s.block(LIME, [0., -8., 30., 15.], 0., 1.);
+    s.block(RED, [0., -8., 23., 10.], 1., 9.);
+    // Timber porch under the deep eaves, with a gilded central doorway.
+    s.block(GOLD, [11.6, -8., 0.4, 3.6], 1., 6.);
+    s.block(SHADE, [11.9, -8., 0.3, 2.5], 1., 5.4);
+    for z in [-14., -10., -6., -2.] {
+        s.block(GOLD, [13., z, 0.5, 0.5], 1., 4.);
+    }
+
+    for (l, w, y) in [(31., 21., 2.), (29., 17., 5.), (26., 13., 8.)] {
+        hip(s, [133, 66, 37], [0., -8., l, w], y, y + 4.);
+        for sign in [-1., 1.] {
+            s.beam(
+                GOLD,
+                Vec3::new(sign * l * 0.37, y + 4., -8.),
+                Vec3::new(sign * l * 0.44, y + 5.5, -8.),
+                0.2,
+            );
+        }
+    }
+    for i in -4..=4 {
+        let h = 15. - (i as f32).abs() * 0.4;
+        s.turn(GOLD, [i as f32 * 1.2, -8.], &[(0.45, 12.), (0., h)]);
+    }
+    if s.phase == Some("carriage") {
+        s.block(GOLD, [-8., 17., 28., 13.], 0., 10.);
+        for i in -3..=3 {
+            let x = -8. + i as f32 * 3.6;
+            s.block(RED, [x, 23.5, 2.7, 0.3], 1., 8.);
+            s.block(GOLD, [x, 23.8, 0.8, 0.4], 1., 8.);
+        }
+        hip(s, [133, 66, 37], [-8., 17., 31., 17.], 9., 14.);
+        hip(s, [133, 66, 37], [-8., 17., 25., 13.], 13., 18.);
+    }
+}
+
+/// Haw Kham (Luang Prabang).
+pub(super) fn haw_kham(s: &mut Site) {
+    s.with_finish(Finish::Whitewash, |s| {
+        s.block(WHITE, [0., 0., 68., 15.], 0., 7.);
+        for x in [-26., 26.] {
+            s.block(WHITE, [x, 0., 15., 41.], 0., 7.);
+        }
+    });
+    if s.near() {
+        for x in [-26., 26.] {
+            for i in -2..=2 {
+                s.block(WOOD, [x + 2.5 * i as f32, 20.5, 1.4, 0.35], 2., 5.8);
+            }
+        }
+        for i in -4..=4 {
+            s.block(WOOD, [i as f32 * 3.8, 7.5, 1.9, 0.4], 0., 5.5);
+        }
+    }
+    hip(s, RED, [0., 0., 72., 18.], 7., 11.);
+    for x in [-26., 26.] {
+        s.with_finish(Finish::RoofTile, |s| {
+            s.taper(RED, [x, 0., 18., 44.], 7., 11., [0.6, 35.]);
+        });
+    }
+    for i in 0..3 {
+        let a = i as f32;
+        let l = 16. - a * 3.;
+        s.taper(
+            GOLD,
+            [0., 0., l, l],
+            10. + 2.5 * a,
+            13. + 2.5 * a,
+            [l * 0.5, l * 0.5],
+        );
+    }
+    s.turn(GOLD, [0., 0.], &[(2., 18.), (0., 24.)]);
+}

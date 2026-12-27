@@ -33,8 +33,9 @@ The main components are listed below.
    `UiMaterialPlugin` registrations, with no `timefly_*` domain dependencies. Keeping them in
    their own crate compiles and caches those Bevy generic monomorphizations outside `timefly`.
 6. **`timefly_landmarks`** (Rust) is the facade over **`timefly_landmarks_kit`** (shared model
-   types, primitive builders and world-site helpers) and ten regional/thematic world-site crates
-   (`timefly_landmarks_{frangistan,west_asia,africa,south_asia,east_asia,southeast_asia,americas,art,engineering,civic}`).
+   types, primitive builders and world-site helpers) and fourteen world-site crates: six thematic
+   (`timefly_landmarks_{castles,mines,sacred,art,engineering,civic}`) and eight regional
+   (`timefly_landmarks_{frangistan,west_asia,central_asia,africa,south_asia,east_asia,southeast_asia,americas}`).
    Together they generate each landmark stage's model, coloured meshes and colliders in three levels
    of detail, from the core's typed params, and seat it on the drawn ground. They use
    `timefly_geom` and Bevy's math, mesh and colour crates with no ECS
@@ -108,7 +109,8 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | `crates/timefly_materials/` | Bevy PBR/UI material types, shader handles, and `MaterialPlugin` / `UiMaterialPlugin` registrations; no `timefly_*` dependencies. |
 | `crates/timefly_landmarks/` | Facade for the landmark models, non-world generators and drawn-ground seat; no ECS. |
 | `crates/timefly_landmarks_kit/` | Shared landmark model types, primitive builders and world-site helpers; no ECS. |
-| `crates/timefly_landmarks_{frangistan,west_asia,africa,south_asia,east_asia,southeast_asia,americas,art,engineering,civic}/` | Regional and thematic world-site landmark builders; no ECS. |
+| `crates/timefly_landmarks_{castles,mines,sacred,art,engineering,civic}/` | Thematic world-site landmark builders (castles/forts, mines/underground galleries, sacred monuments, art/rock art/parks, engineering/crossings/stations/locks, civic/cities/campuses); no ECS. |
+| `crates/timefly_landmarks_{frangistan,west_asia,central_asia,africa,south_asia,east_asia,southeast_asia,americas}/` | Regional world-site landmark builders for sites not in a thematic crate; no ECS. |
 | `crates/timefly_railways/` | Pure railway geometry, tile decoding, bridge/approach fitting, urban beds, cuts, cable paths, and train motion math; no ECS. |
 | `crates/timefly_wildlife/` | The animal models, rosters and the shrub-tile survey; no ECS. |
 | `crates/timefly_settlement/` | The settlements' building kits and tile layout (placement, survey, roads, frontages); no ECS. |

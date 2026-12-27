@@ -21,7 +21,6 @@ mod putuo;
 mod south;
 mod summit;
 mod tower;
-mod weir;
 mod xanadu;
 mod xixia;
 mod yinxu;
@@ -40,7 +39,6 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "songyue-pagoda" => tower::songyue(s),
         "gaocheng-observatory" => tower::observatory(s),
         "shaolin-pagoda-forest" => forest::pagodas(s),
-        "dujiangyan-fish-mouth" => weir::fish_mouth(s),
         "putuo-zongcheng" => putuo::red_platform(s),
         "yinxu-palace" => yinxu::palace(s),
         "liangzhu-palace-hill" => liangzhu::palace_hill(s),

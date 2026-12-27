@@ -4,7 +4,6 @@
 use super::anatolia::arch;
 use super::greek::TIMBER;
 use super::greek::order::spread;
-use super::maya::Plan;
 use super::persia::MUD;
 use super::*;
 
@@ -14,7 +13,6 @@ mod gujarat;
 mod lahore;
 mod makli;
 mod moenjodaro;
-mod rohtas;
 mod taxila;
 #[cfg(test)]
 mod tests;
@@ -30,7 +28,6 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "makli-isa-khan-tomb" => makli::tomb(s),
         "lahore-alamgiri-gate" => lahore::gate(s),
         "shalimar-gardens-lahore" => lahore::garden(s),
-        "rohtas-sohail-gate" => rohtas::walls(s),
         "champaner-jami-masjid" => gujarat::champaner(s),
         "ahmedabad-jama-masjid" => gujarat::ahmedabad(s),
         "rani-ki-vav" => vav::stepwell(s),

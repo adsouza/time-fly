@@ -62,10 +62,6 @@ fn doors_and_arches_let_a_fly_through() {
     ] {
         assert_eq!(stopped(&model(site, phase), a, b), None, "{site}");
     }
-    // The church's nave lies askew to the walls round it.
-    let nave = |x: f32| point(Vec2::new(9.5, -17.) + Vec2::from_angle(-0.49) * x, 2.);
-    let m = model("saint-catherines-monastery", "belfry");
-    assert_eq!(stopped(&m, nave(-19.), nave(8.)), None);
 }
 
 #[test]

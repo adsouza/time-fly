@@ -4,19 +4,23 @@ pub use crate::prelude::*;
 pub use timefly_landmarks_kit::finished;
 pub use timefly_landmarks_kit::world::{
     BRICK, Colour, DARK, FOUNDED_BELOW_M, Finish, GLASS, GRASS, Lod, METAL, Model, PALE, PI, RED,
-    STONE, TAU, TILE, WATER, WHITE, castles, face, persia_later, point, prism, prism_colliders,
-    radial, wire,
+    STONE, TAU, TILE, WATER, WHITE, castles, face, masonry, point, prism, prism_colliders, radial,
+    wire,
 };
 pub use timefly_landmarks_kit::world::{
-    anatolia, falls, greek, holy_land, italy, maya, mining, parks, persia,
+    anatolia, east_asia, facade, falls, france_range, greek, historic as historic_kit, italy,
+    japan_roof, jordan, levant as levant_kit, maya, mining, parks, persia,
+    rain_forest as rain_forest_kit, stations,
 };
 
 use std::ops::{Deref, DerefMut};
 
 mod angkor;
 mod hanoi;
+mod historic;
 mod khmer_cham;
 mod nusantara;
+mod pyu;
 mod rain_forest;
 mod siam_viet;
 
@@ -177,7 +181,7 @@ impl<'a> Site<'a> {
     pub fn broken(&mut self, a0: Colour, a1: [f32; 4], a2: f32, a3: f32) {
         self.0.broken(a0, a1, a2, a3)
     }
-    pub fn iwan(&mut self, a0: Colour, a1: persia_later::Iwan) {
+    pub fn iwan(&mut self, a0: Colour, a1: masonry::Iwan) {
         self.0.iwan(a0, a1)
     }
     pub fn panel(&mut self, a0: Colour, a1: Vec2, a2: Vec2, a3: [f32; 2], a4: f32) {
@@ -348,14 +352,20 @@ fn build_direct_0(s: &mut Site, id: &str) -> bool {
     }
     true
 }
+
 fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
     let _ = ends;
-    hanoi::build(s, id).or_else(|| {
-        khmer_cham::build(s, id).or_else(|| {
-            siam_viet::build(s, id)
-                .or_else(|| nusantara::build(s, id).or_else(|| rain_forest::build(s, id)))
-        })
-    })
+    if id == "sri-ksetra-bawbawgyi" {
+        pyu::bawbawgyi(s);
+        s.m.one_finish_a_colour();
+        return Some(());
+    }
+    hanoi::build(s, id)
+        .or_else(|| khmer_cham::build(s, id))
+        .or_else(|| siam_viet::build(s, id))
+        .or_else(|| nusantara::build(s, id))
+        .or_else(|| rain_forest::build(s, id))
+        .or_else(|| historic::build(s, id))
 }
 
 pub fn build_direct(
@@ -371,6 +381,7 @@ pub fn build_direct(
     }
     None
 }
+
 pub fn build_fallback(
     id: &str,
     phase: Option<&str>,
@@ -383,6 +394,7 @@ pub fn build_fallback(
     }
     None
 }
+
 #[cfg(test)]
 pub fn build(id: &str, phase: Option<&str>, ends: Option<[f32; 2]>, lod: Lod) -> Option<Model> {
     build_direct(id, phase, ends, lod).or_else(|| build_fallback(id, phase, ends, lod))

@@ -1,28 +1,25 @@
 //! Ottoman towns and the old Balkans: mosques of domes and of wooden pillars, steep towns of white
 //! houses, a castle and a bridge, a field of carved stones, and churches of the Byzantine kind.
 use super::*;
-use crate::world::persia_later::arabia::pane;
-use crate::world::persia_later::gulf::{each_side, rampart};
-use crate::world::persia_later::maghreb::{WAYS, hillside};
+use crate::world::anatolia::arch;
+use crate::world::greek::order::spread;
+use crate::world::masonry::arabia::pane;
+use crate::world::masonry::gulf::{each_side, rampart};
+use crate::world::masonry::maghreb::{WAYS, hillside};
+use crate::world::masonry::{CREAM, FLAGS, LOW, NIGHT, facing};
 
 mod berat;
-mod beysehir;
-mod bursa;
 mod drina;
 mod gjirokastra;
 mod gracanica;
 mod kaneo;
 mod kotor;
 mod radimlja;
-mod safranbolu;
 mod sopocani;
 mod studenica;
 
 pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     match id {
-        "bursa-ulu-cami" => bursa::mosque(s),
-        "safranbolu-houses" => safranbolu::town(s),
-        "esrefoglu-mosque" => beysehir::mosque(s),
         "mehmed-pasa-bridge" => drina::bridge(s),
         "berat-mangalem" => berat::quarter(s),
         "gjirokastra-castle" => gjirokastra::castle(s),
