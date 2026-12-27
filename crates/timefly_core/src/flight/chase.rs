@@ -19,8 +19,10 @@ pub const CHASE_LOWEST_ELEVATION_DEG: f64 = 0.0;
 pub const CHASE_SINK_FROM_DEG: f64 = 5.0;
 /// ...and this many degrees of tilt later it is back on the tilt's own circle round the fly.
 pub const CHASE_SINK_OVER_DEG: f64 = 20.0;
-/// The globe camera is locked directly overhead (90° down through the fly toward Earth's centre).
-pub const GLOBE_OVERHEAD_DEG: f64 = 90.0;
+/// The chase camera looking directly behind the fly along the horizon (0°).
+pub const CHASE_BEHIND_DEG: f64 = 0.0;
+/// The chase camera looking directly overhead (90° down through the fly toward Earth's centre).
+pub const CHASE_OVERHEAD_DEG: f64 = 90.0;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ChasePose {
@@ -135,22 +137,32 @@ pub fn region_chase_elevation_deg(look_deg: f64) -> f64 {
     look_deg + kept_up * (1.0 - sunk)
 }
 
-/// The desired region look-down pitch (degrees in `[0°, 90°]`) driven by the fly's motion in
-/// its vertical heading plane (`forward_mps` along heading, `vertical_mps` up).
+/// The desired look-down pitch (degrees in `[0°, 90°]`) driven by the fly's altitude (`agl_m`
+/// above the surface) and motion in its vertical heading plane (`forward_mps` along heading,
+/// `vertical_mps` up).
 ///
-/// - Hovering or pure strafing (`|forward| <= EPS && |vertical| <= EPS`): `None` (hold angle).
-/// - Cruising forward (`forward > 0`), level or ascending (`vertical >= 0`): `Some(0.0)`
-///   (directly behind pointing straight ahead).
-/// - Cruising forward (`forward > 0`), descending (`vertical < 0`):
-///   `Some((-vertical).atan2(forward).to_degrees())` (facing direction of travel).
-/// - Reversing (`forward < 0`), level (`vertical == 0`): `Some(0.0)` (facing where the fly is
-///   coming from, straight ahead).
-/// - Reversing (`forward < 0`), ascending (`vertical > 0`):
-///   `Some(vertical.atan2(-forward).to_degrees())` (facing `-v`, direction the fly is coming from).
-/// - Pure descending, pure ascending, or reversing while descending: `Some(90.0)` (directly
-///   overhead looking straight down).
-pub fn motion_look_pitch_deg(forward_mps: f64, vertical_mps: f64) -> Option<f64> {
+/// - High altitude (`agl_m >= CHASE_OVERHEAD_MIN_AGL_M`, including all globe altitudes):
+///   `Some(CHASE_OVERHEAD_DEG)` (90° directly overhead, even when hovering or cruising).
+/// - Hovering or pure strafing (`|forward| <= EPS && |vertical| <= EPS`), or non-finite velocity:
+///   `None` (hold angle).
+/// - Low altitude (`agl_m <= CHASE_BEHIND_MAX_AGL_M`): `Some(CHASE_BEHIND_DEG)` (0° directly
+///   behind the fly whenever moving forward/backward/vertically).
+/// - Mid altitude:
+///   - Cruising forward (`forward > 0`), level or ascending (`vertical >= 0`): `Some(0.0)`
+///     (directly behind pointing straight ahead).
+///   - Cruising forward (`forward > 0`), descending (`vertical < 0`):
+///     `Some((-vertical).atan2(forward).to_degrees())` (facing direction of travel).
+///   - Reversing (`forward < 0`), level (`vertical == 0`): `Some(0.0)` (facing where the fly is
+///     coming from, straight ahead).
+///   - Reversing (`forward < 0`), ascending (`vertical > 0`):
+///     `Some(vertical.atan2(-forward).to_degrees())` (facing `-v`, direction the fly is coming from).
+///   - Pure descending, pure ascending, or reversing while descending: `Some(90.0)` (directly
+///     overhead looking straight down).
+pub fn motion_look_pitch_deg(agl_m: f64, forward_mps: f64, vertical_mps: f64) -> Option<f64> {
     const EPS: f64 = 1e-4;
+    if agl_m.is_finite() && agl_m >= CHASE_OVERHEAD_MIN_AGL_M {
+        return Some(CHASE_OVERHEAD_DEG);
+    }
     if !forward_mps.is_finite() || !vertical_mps.is_finite() {
         return None;
     }
@@ -159,32 +171,37 @@ pub fn motion_look_pitch_deg(forward_mps: f64, vertical_mps: f64) -> Option<f64>
     if !has_fwd && !has_vert {
         return None;
     }
+    if agl_m.is_finite() && agl_m <= CHASE_BEHIND_MAX_AGL_M {
+        return Some(CHASE_BEHIND_DEG);
+    }
     if !has_fwd {
-        return Some(90.0);
+        return Some(CHASE_OVERHEAD_DEG);
     }
     if forward_mps > 0.0 {
         if vertical_mps < -EPS {
             Some((-vertical_mps).atan2(forward_mps).to_degrees())
         } else {
-            Some(0.0)
+            Some(CHASE_BEHIND_DEG)
         }
     } else if vertical_mps < -EPS {
-        Some(90.0)
+        Some(CHASE_OVERHEAD_DEG)
     } else if vertical_mps > EPS {
         Some(vertical_mps.atan2(-forward_mps).to_degrees())
     } else {
-        Some(0.0)
+        Some(CHASE_BEHIND_DEG)
     }
 }
 
-/// The globe camera's look-down pitch (degrees): always directly overhead ([`GLOBE_OVERHEAD_DEG`]).
-pub fn globe_look_pitch_deg(_altitude_km: f64) -> f64 {
-    GLOBE_OVERHEAD_DEG
+/// The globe camera's look-down pitch (degrees): derived from [`motion_look_pitch_deg`] at
+/// `altitude_km` (which is always overhead above [`CHASE_OVERHEAD_MIN_AGL_M`]).
+pub fn globe_look_pitch_deg(altitude_km: f64) -> f64 {
+    motion_look_pitch_deg(altitude_km * 1000.0, 0.0, 0.0).unwrap_or(CHASE_START_LOOK_DEG)
 }
 
-/// The globe camera eye's elevation above the fly's horizon (degrees): always directly overhead.
-pub fn globe_chase_elevation_deg(_altitude_km: f64) -> f64 {
-    GLOBE_OVERHEAD_DEG
+/// The globe camera eye's elevation above the fly's horizon (degrees): follows
+/// [`region_chase_elevation_deg`] at [`globe_look_pitch_deg`].
+pub fn globe_chase_elevation_deg(altitude_km: f64) -> f64 {
+    region_chase_elevation_deg(globe_look_pitch_deg(altitude_km))
 }
 
 /// How far below the view's centre the globe camera shows the fly (degrees): always dead-centre.
@@ -198,32 +215,40 @@ pub fn globe_chase_distance_km(altitude_km: f64) -> f64 {
     (CHASE_MIN_DISTANCE_M / 1000.0).max(CHASE_DISTANCE_PER_AGL * altitude_km)
 }
 
-/// The globe camera's look pitch and eye elevation (degrees): always locked directly overhead.
-pub fn globe_view_pitches_deg(_altitude_km: f64, _offset_deg: f64) -> (f64, f64) {
-    (GLOBE_OVERHEAD_DEG, GLOBE_OVERHEAD_DEG)
+/// The globe camera's eye elevation and look pitch (degrees), derived from altitude and offset.
+pub fn globe_view_pitches_deg(altitude_km: f64, offset_deg: f64) -> (f64, f64) {
+    let (lo, hi) = globe_look_offset_range(altitude_km);
+    let look = (globe_look_pitch_deg(altitude_km) + offset_deg.clamp(lo, hi))
+        .clamp(CHASE_BEHIND_DEG, CHASE_OVERHEAD_DEG);
+    (region_chase_elevation_deg(look), look)
 }
 
-/// The range of the view drag's vertical offset on the globe: disabled (`0.0..=0.0`).
-pub fn globe_look_offset_range(_altitude_km: f64) -> (f64, f64) {
-    (0.0, 0.0)
-}
-
-/// The globe camera pose for `flight` (km, render frame): always directly overhead looking
-/// straight down through the fly toward Earth's centre, with the fly's heading pointing up on
-/// screen.
-pub fn globe_chase_pose(flight: &GlobeFlight, _look_offset_deg: f64) -> ChasePose {
-    let up = flight.up();
-    let fly = flight.position_km();
-    let d = globe_chase_distance_km(flight.altitude_km);
-    let horizontal = flight.heading - up * flight.heading.dot(up);
-    let cam_up = horizontal
-        .try_normalize()
-        .unwrap_or_else(|| up.any_orthonormal_vector());
-    ChasePose {
-        eye: fly + up * d,
-        target: fly,
-        up: cam_up,
+/// The range of the view drag's vertical offset at `altitude_km`: disabled (`0.0..=0.0`) at and
+/// above [`CHASE_OVERHEAD_MIN_AGL_M`] (all globe altitudes) and for non-finite altitudes.
+pub fn globe_look_offset_range(altitude_km: f64) -> (f64, f64) {
+    if !altitude_km.is_finite() || altitude_km * 1000.0 >= CHASE_OVERHEAD_MIN_AGL_M {
+        (0.0, 0.0)
+    } else {
+        let base = globe_look_pitch_deg(altitude_km);
+        (-base, CHASE_OVERHEAD_DEG - base)
     }
+}
+
+/// The globe camera pose for `flight` (km, render frame): delegates to [`chase_pose_at`] using
+/// the altitude-derived pitches from [`globe_view_pitches_deg`]. Above
+/// [`CHASE_OVERHEAD_MIN_AGL_M`] that puts the eye directly overhead looking straight down through
+/// the fly toward Earth's centre, with the fly's heading pointing up on screen.
+pub fn globe_chase_pose(flight: &GlobeFlight, look_offset_deg: f64) -> ChasePose {
+    let (elevation, look) = globe_view_pitches_deg(flight.altitude_km, look_offset_deg);
+    let d = globe_chase_distance_km(flight.altitude_km);
+    chase_pose_at(
+        flight.position_km(),
+        flight.heading,
+        flight.up(),
+        d,
+        elevation,
+        look,
+    )
 }
 
 /// Raise the eye over terrain (world `+Y`), keeping the target.
@@ -319,43 +344,95 @@ mod tests {
             assert!(pose.eye.is_finite() && pose.target.is_finite() && pose.up.is_finite());
             assert!((pose.eye - pose.target).length() > 1.0);
         }
-        for altitude in [f64::NAN, f64::INFINITY, -1e30, 1e30] {
+        for altitude in [f64::NAN, f64::INFINITY, 1e30] {
             assert_eq!(globe_look_offset_range(altitude), (0.0, 0.0));
         }
+        let (lo, hi) = globe_look_offset_range(-1e30);
+        assert!(lo <= 0.0 && hi >= 0.0, "{lo}..={hi}");
     }
 
     #[test]
     fn motion_look_pitch_covers_all_flight_directions() {
-        // Hovering and near-zero motion hold the last angle.
-        assert_eq!(motion_look_pitch_deg(0.0, 0.0), None);
-        assert_eq!(motion_look_pitch_deg(1e-5, -1e-5), None);
-        assert_eq!(motion_look_pitch_deg(f64::NAN, 1.0), None);
-        assert_eq!(motion_look_pitch_deg(1.0, f64::INFINITY), None);
+        let mid = 2_000.0;
+        // Hovering and near-zero motion hold the last angle at mid altitude.
+        assert_eq!(motion_look_pitch_deg(mid, 0.0, 0.0), None);
+        assert_eq!(motion_look_pitch_deg(mid, 1e-5, -1e-5), None);
+        assert_eq!(motion_look_pitch_deg(mid, f64::NAN, 1.0), None);
+        assert_eq!(motion_look_pitch_deg(mid, 1.0, f64::INFINITY), None);
 
         // Cruising forward, level or ascending: straight ahead (0°).
-        assert_eq!(motion_look_pitch_deg(10.0, 0.0), Some(0.0));
-        assert_eq!(motion_look_pitch_deg(10.0, 10.0), Some(0.0));
-        assert_eq!(motion_look_pitch_deg(10.0, 100.0), Some(0.0));
+        assert_eq!(motion_look_pitch_deg(mid, 10.0, 0.0), Some(0.0));
+        assert_eq!(motion_look_pitch_deg(mid, 10.0, 10.0), Some(0.0));
+        assert_eq!(motion_look_pitch_deg(mid, 10.0, 100.0), Some(0.0));
 
         // Cruising forward and descending: along velocity direction.
-        assert!((motion_look_pitch_deg(10.0, -10.0).unwrap() - 45.0).abs() < 1e-9);
-        let shallow = motion_look_pitch_deg(4.0, -1.0).unwrap();
+        assert!((motion_look_pitch_deg(mid, 10.0, -10.0).unwrap() - 45.0).abs() < 1e-9);
+        let shallow = motion_look_pitch_deg(mid, 4.0, -1.0).unwrap();
         assert!((shallow - 1f64.atan2(4.0).to_degrees()).abs() < 1e-9);
-        let steep = motion_look_pitch_deg(1.0, -4.0).unwrap();
+        let steep = motion_look_pitch_deg(mid, 1.0, -4.0).unwrap();
         assert!((steep - 4f64.atan2(1.0).to_degrees()).abs() < 1e-9);
 
         // Reversing level: facing where it came from (straight ahead, 0°).
-        assert_eq!(motion_look_pitch_deg(-10.0, 0.0), Some(0.0));
+        assert_eq!(motion_look_pitch_deg(mid, -10.0, 0.0), Some(0.0));
 
         // Reversing and ascending: facing -v (forward and down).
-        assert!((motion_look_pitch_deg(-10.0, 10.0).unwrap() - 45.0).abs() < 1e-9);
-        let rev_up = motion_look_pitch_deg(-4.0, 1.0).unwrap();
+        assert!((motion_look_pitch_deg(mid, -10.0, 10.0).unwrap() - 45.0).abs() < 1e-9);
+        let rev_up = motion_look_pitch_deg(mid, -4.0, 1.0).unwrap();
         assert!((rev_up - 1f64.atan2(4.0).to_degrees()).abs() < 1e-9);
 
         // Pure vertical (up or down) or reversing while descending: directly overhead (90°).
-        assert_eq!(motion_look_pitch_deg(0.0, -10.0), Some(90.0));
-        assert_eq!(motion_look_pitch_deg(0.0, 10.0), Some(90.0));
-        assert_eq!(motion_look_pitch_deg(-10.0, -10.0), Some(90.0));
+        assert_eq!(motion_look_pitch_deg(mid, 0.0, -10.0), Some(90.0));
+        assert_eq!(motion_look_pitch_deg(mid, 0.0, 10.0), Some(90.0));
+        assert_eq!(motion_look_pitch_deg(mid, -10.0, -10.0), Some(90.0));
+
+        // Low altitude (<= 100 m AGL): any motion stays directly behind (0°); hovering holds.
+        for low in [0.0, 50.0, CHASE_BEHIND_MAX_AGL_M] {
+            assert_eq!(motion_look_pitch_deg(low, 0.0, 0.0), None);
+            assert_eq!(
+                motion_look_pitch_deg(low, 0.0, -10.0),
+                Some(CHASE_BEHIND_DEG)
+            );
+            assert_eq!(
+                motion_look_pitch_deg(low, 0.0, 10.0),
+                Some(CHASE_BEHIND_DEG)
+            );
+            assert_eq!(
+                motion_look_pitch_deg(low, 10.0, -10.0),
+                Some(CHASE_BEHIND_DEG)
+            );
+            assert_eq!(
+                motion_look_pitch_deg(low, -10.0, 10.0),
+                Some(CHASE_BEHIND_DEG)
+            );
+            assert_eq!(
+                motion_look_pitch_deg(low, -10.0, -10.0),
+                Some(CHASE_BEHIND_DEG)
+            );
+        }
+
+        // High altitude (>= 25,000 m AGL): always directly overhead (90°), even hovering or cruising.
+        for high in [CHASE_OVERHEAD_MIN_AGL_M, 60_000.0, 400_000.0] {
+            assert_eq!(
+                motion_look_pitch_deg(high, 0.0, 0.0),
+                Some(CHASE_OVERHEAD_DEG)
+            );
+            assert_eq!(
+                motion_look_pitch_deg(high, 10.0, 0.0),
+                Some(CHASE_OVERHEAD_DEG)
+            );
+            assert_eq!(
+                motion_look_pitch_deg(high, 10.0, 5.0),
+                Some(CHASE_OVERHEAD_DEG)
+            );
+            assert_eq!(
+                motion_look_pitch_deg(high, -10.0, 0.0),
+                Some(CHASE_OVERHEAD_DEG)
+            );
+            assert_eq!(
+                motion_look_pitch_deg(high, 10.0, -5.0),
+                Some(CHASE_OVERHEAD_DEG)
+            );
+        }
     }
 
     #[test]
@@ -587,13 +664,13 @@ mod tests {
         let (lo, hi) = (GLOBE_MIN_ALTITUDE_KM.ln(), GLOBE_MAX_ALTITUDE_KM.ln());
         for i in 0..=24 {
             let alt = (lo + (hi - lo) * f64::from(i) / 24.0).exp();
-            assert_eq!(globe_look_pitch_deg(alt), GLOBE_OVERHEAD_DEG);
-            assert_eq!(globe_chase_elevation_deg(alt), GLOBE_OVERHEAD_DEG);
+            assert_eq!(globe_look_pitch_deg(alt), CHASE_OVERHEAD_DEG);
+            assert_eq!(globe_chase_elevation_deg(alt), CHASE_OVERHEAD_DEG);
             assert_eq!(globe_fly_below_centre_deg(alt), 0.0);
             assert_eq!(globe_look_offset_range(alt), (0.0, 0.0));
             assert_eq!(
                 globe_view_pitches_deg(alt, 25.0),
-                (GLOBE_OVERHEAD_DEG, GLOBE_OVERHEAD_DEG)
+                (CHASE_OVERHEAD_DEG, CHASE_OVERHEAD_DEG)
             );
             for mut f in flights() {
                 f.altitude_km = alt;
@@ -727,7 +804,12 @@ mod properties {
 
         #[test]
         fn the_look_offset_range_is_disabled(altitude_km in any::<f64>()) {
-            prop_assert_eq!(globe_look_offset_range(altitude_km), (0.0, 0.0));
+            let (lo, hi) = globe_look_offset_range(altitude_km);
+            if !altitude_km.is_finite() || altitude_km * 1000.0 >= CHASE_OVERHEAD_MIN_AGL_M {
+                prop_assert_eq!((lo, hi), (0.0, 0.0));
+            } else {
+                prop_assert!(lo <= 0.0 && hi >= 0.0, "{altitude_km}: {lo}..={hi}");
+            }
         }
 
         #[test]

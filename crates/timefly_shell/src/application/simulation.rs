@@ -219,6 +219,7 @@ mod tests {
             strafe: 0.0,
             turn_rad: 0.02,
             climb: 0.0,
+            scroll_climb: 0.0,
             dt_s: 0.05,
         };
         trace.globe(start, input, globe_fly_step(start, input));

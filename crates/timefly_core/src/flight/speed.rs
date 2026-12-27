@@ -39,6 +39,37 @@ pub fn held_climb_multiple(agl_m: f32) -> f32 {
     1.0 + (HELD_CLIMB_MAX_MULTIPLE - 1.0) * t.min(1.0)
 }
 
+/// The maximum share of the horizontal cruise speed allowed for simultaneous elevation changes
+/// while cruising: keeps descending/climbing on the move from feeling like a nosedive.
+pub const CRUISE_VERTICAL_SPEED_SHARE: f64 = 0.5;
+/// The cruise multiple at which the vertical-speed cap reaches full strength (matches
+/// `THROTTLE_STEP`): smoothly releases below this so tiny steering inputs and scroll tails
+/// never stall pure vertical motion.
+pub const CRUISE_CAP_FULL_MULTIPLE: f64 = 0.25;
+
+/// Caps `vertical_speed` to `[-CRUISE_VERTICAL_SPEED_SHARE * cruise_speed,
+/// +CRUISE_VERTICAL_SPEED_SHARE * cruise_speed]` when `cruise_multiple >= CRUISE_CAP_FULL_MULTIPLE`,
+/// easing linearly from uncapped at `0.0` to full strength at `CRUISE_CAP_FULL_MULTIPLE`.
+/// Pure vertical motion and non-finite inputs are left unchanged.
+pub fn cap_vertical_speed_while_cruising(
+    vertical_speed: f64,
+    cruise_speed: f64,
+    cruise_multiple: f64,
+) -> f64 {
+    if !vertical_speed.is_finite()
+        || !cruise_speed.is_finite()
+        || !cruise_multiple.is_finite()
+        || cruise_speed <= 0.0
+        || cruise_multiple <= 0.0
+    {
+        return vertical_speed;
+    }
+    let t = (cruise_multiple / CRUISE_CAP_FULL_MULTIPLE).clamp(0.0, 1.0);
+    let limit = cruise_speed * CRUISE_VERTICAL_SPEED_SHARE;
+    let capped = vertical_speed.clamp(-limit, limit);
+    vertical_speed + (capped - vertical_speed) * t
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -101,5 +132,42 @@ mod tests {
         );
         assert!(boosted < 0.5 * plain, "{boosted} s against {plain} s");
         assert_eq!(seconds(2.0, 100.0, true), seconds(2.0, 100.0, false));
+    }
+
+    #[test]
+    fn vertical_speed_is_capped_at_half_cruise_speed_while_cruising() {
+        // Pure vertical motion (not cruising) is uncapped.
+        assert_eq!(cap_vertical_speed_while_cruising(-400.0, 0.0, 0.0), -400.0);
+        assert_eq!(cap_vertical_speed_while_cruising(400.0, 0.0, 0.0), 400.0);
+        // Tiny steering inputs release smoothly instead of stalling vertical motion.
+        let tiny = cap_vertical_speed_while_cruising(-400.0, 1e-11, 1e-13);
+        assert!((tiny - (-400.0)).abs() < 1e-9, "{tiny}");
+        // Halfway to CRUISE_CAP_FULL_MULTIPLE eases halfway toward the cap.
+        let half = cap_vertical_speed_while_cruising(-400.0, 100.0, 0.125);
+        assert!((half - (-225.0)).abs() < 1e-9, "{half}");
+        // At and above CRUISE_CAP_FULL_MULTIPLE caps both descent and ascent to half cruise speed.
+        assert_eq!(
+            cap_vertical_speed_while_cruising(-400.0, 100.0, CRUISE_CAP_FULL_MULTIPLE),
+            -50.0
+        );
+        assert_eq!(cap_vertical_speed_while_cruising(-400.0, 100.0, 1.0), -50.0);
+        assert_eq!(cap_vertical_speed_while_cruising(400.0, 100.0, 1.0), 50.0);
+        // Vertical speeds already within half the cruise speed are unchanged.
+        assert_eq!(cap_vertical_speed_while_cruising(-40.0, 100.0, 1.0), -40.0);
+        assert_eq!(cap_vertical_speed_while_cruising(25.0, 100.0, 1.0), 25.0);
+        // Non-finite inputs are left unchanged.
+        assert!(cap_vertical_speed_while_cruising(f64::NAN, 100.0, 1.0).is_nan());
+        assert_eq!(
+            cap_vertical_speed_while_cruising(-400.0, f64::NAN, 1.0),
+            -400.0
+        );
+        assert_eq!(
+            cap_vertical_speed_while_cruising(-400.0, f64::INFINITY, 1.0),
+            -400.0
+        );
+        assert_eq!(
+            cap_vertical_speed_while_cruising(-400.0, 100.0, f64::NAN),
+            -400.0
+        );
     }
 }

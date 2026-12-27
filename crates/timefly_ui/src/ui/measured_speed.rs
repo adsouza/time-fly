@@ -444,6 +444,7 @@ mod tests {
                 strafe: 1.0,
                 turn_rad: 1.57,
                 climb: 0.0,
+                scroll_climb: 0.0,
                 dt_s: 0.05,
             },
         );

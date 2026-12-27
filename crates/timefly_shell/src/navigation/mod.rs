@@ -72,7 +72,7 @@ use timefly_core::work::Doing;
 use tracing::instrument;
 
 use crate::application::dive::DiveState;
-use crate::application::flight::chase_look_pitch_deg;
+use crate::application::flight::{chase_look_pitch_deg, pitch_for_look_deg};
 pub use crate::application::navigation::Navigation;
 use crate::application::placement::{Arrival, FlyPlacements, FlyPlacer};
 pub use crate::application::schedule::NavigationSystems;
@@ -1228,7 +1228,7 @@ fn globe_dive(
         *flight,
         input.forward,
         input.strafe,
-        input.climb,
+        input.climb + input.scroll_climb,
         APPROACH_FORESIGHT_S,
     )
     .map(|(dir, s)| (RenderDir(dir), s))
@@ -1345,9 +1345,17 @@ fn apply_action(
             height_m,
             pos_m,
         } => {
+            let pitch = if f64::from(height_m)
+                >= timefly_core::flight::altitudes::CHASE_OVERHEAD_MIN_AGL_M
+            {
+                pitch_for_look_deg(timefly_core::flight::chase::CHASE_OVERHEAD_DEG).to_radians()
+            } else {
+                FlyState::default().pitch
+            };
             *flies.placer.place_in_region() = FlyState {
                 pos_m: DVec3::new(f64::from(pos_m.x), f64::from(height_m), f64::from(pos_m.y)),
                 yaw,
+                pitch,
                 ..default()
             };
             flies.clearance.pending = true;

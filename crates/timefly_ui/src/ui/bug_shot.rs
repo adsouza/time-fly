@@ -1232,6 +1232,7 @@ mod tests {
                         strafe: 0.0,
                         turn_rad: 0.05,
                         climb: 0.5,
+                        scroll_climb: 0.0,
                         dt_s: STEP.as_secs_f64(),
                     },
                 );

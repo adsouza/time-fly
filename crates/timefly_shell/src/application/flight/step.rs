@@ -38,7 +38,9 @@
 //!   confined step stops on the edge exactly (in f64, `confine_m`).
 
 use super::*;
+use timefly_core::flight::altitudes::CHASE_OVERHEAD_MIN_AGL_M;
 use timefly_core::flight::obstacles::CONTACT_SLOP_M;
+use timefly_core::flight::speed::cap_vertical_speed_while_cruising;
 
 /// The next camera state. `surface_m(x, z)` is the drawn surface's height at local metres, the
 /// floor: the region's [`flight_surface_m`] (the drawn ground with its relief, or the water
@@ -82,8 +84,14 @@ pub fn orbit_fly_step(
     };
     let d_yaw = -delta.x * LOOK_RADIANS_PER_PX;
     let new_yaw = state.yaw + d_yaw;
+    let overhead =
+        state.pos_m.y - surface_m(state.pos_m.x, state.pos_m.z) >= CHASE_OVERHEAD_MIN_AGL_M;
     let look_input = FlyInput {
-        look_delta: delta,
+        look_delta: if overhead {
+            Vec2::new(delta.x, 0.0)
+        } else {
+            delta
+        },
         dt_s: dt,
         indoors,
         ..default()
@@ -139,14 +147,24 @@ pub fn fly_step_reporting(
     obstacles: &[Obstacle],
 ) -> (FlyState, Option<FlyBumped>) {
     let dt = step_dt(&input);
-    let FlyWish { yaw, velocity, .. } = fly_wish(&state, &input, &surface_m);
-    let auto_look = if input.look_delta.y == 0.0 {
+    let FlyWish { yaw, velocity, agl } = fly_wish(&state, &input, &surface_m);
+    let agl_m = f64::from(agl);
+    let overhead = agl_m >= CHASE_OVERHEAD_MIN_AGL_M;
+    let auto_look = if overhead || input.look_delta.y == 0.0 {
         let fwd = (Quat::from_rotation_y(yaw) * Vec3::NEG_Z).as_dvec3();
-        timefly_core::flight::chase::motion_look_pitch_deg(velocity.dot(fwd), velocity.y)
+        timefly_core::flight::chase::motion_look_pitch_deg(agl_m, velocity.dot(fwd), velocity.y)
     } else {
         None
     };
-    let pitch = view_pitch(&state, &input, velocity != DVec3::ZERO, auto_look);
+    let pitch_input = if overhead {
+        FlyInput {
+            look_delta: Vec2::new(input.look_delta.x, 0.0),
+            ..input
+        }
+    } else {
+        input
+    };
+    let pitch = view_pitch(&state, &pitch_input, velocity != DVec3::ZERO, auto_look);
     let (moved, bumped) = sweep_fly(state, velocity, dt, input.confined, surface_m, obstacles);
     (
         FlyState {
@@ -472,8 +490,14 @@ pub fn fly_wish(
     } else {
         0.0
     };
-    let mut velocity = (level + forward * scroll_forward).as_dvec3() * speed
-        + DVec3::Y * (f64::from(m.y + scroll) * speed);
+    let cruise_horiz = level.as_dvec3() * speed;
+    let horiz = (level + forward * scroll_forward).as_dvec3() * speed;
+    let continuous_y = cap_vertical_speed_while_cruising(
+        f64::from(m.y) * speed,
+        cruise_horiz.length(),
+        f64::from(m.z.abs()),
+    );
+    let mut velocity = horiz + DVec3::Y * (continuous_y + f64::from(scroll) * speed);
     if velocity.y < 0.0 {
         // A hop's return the player descends through keeps its pace (review fix round 1).
         velocity.y = velocity.y.min(-f64::from(input.min_descent_mps));

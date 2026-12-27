@@ -266,14 +266,15 @@ mod tests {
             "{ahead} m ahead vs {want}"
         );
 
-        // Descending at 4x while cruising at 2x: half the height ahead.
+        // Descending at -4x while cruising at 2x: descent capped at half cruise speed (-1x),
+        // so landing lies 2x the height ahead.
         let (points, _, fly) = run(&mut app(4_000.0, (0.0, 30_000.0), (2.0, -4.0)));
         let agl = fly.y - f64::from(GROUND_M);
         let ahead = fly.z - centre(&points).z;
         assert!(
-            (ahead - agl / 2.0).abs() < 0.01 * agl,
+            (ahead - agl * 2.0).abs() < 0.01 * agl,
             "{ahead} m ahead vs {}",
-            agl / 2.0
+            agl * 2.0
         );
     }
 
@@ -349,7 +350,12 @@ mod tests {
         for (cruise, climb) in [(0.0, -1.0), (2.0, -2.0), (2.0, -0.5)] {
             let mut a = app(4_000.0, (0.0, 30_000.0), (cruise, climb));
             let (ring, fly, look) = seen_after(&mut a, 180);
-            let want_look = (-f64::from(climb)).atan2(f64::from(cruise)).to_degrees();
+            let eff_climb = if cruise > 0.0 {
+                f64::from(climb).max(-0.5 * f64::from(cruise))
+            } else {
+                f64::from(climb)
+            };
+            let want_look = (-eff_climb).atan2(f64::from(cruise)).to_degrees();
             let what = format!("cruise {cruise}, climb {climb}");
             assert!(
                 (look - want_look).abs() < 0.5,
