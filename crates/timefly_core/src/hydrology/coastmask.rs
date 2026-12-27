@@ -1476,6 +1476,30 @@ mod harbour_tests {
         }
     }
 
+    /// Staten Island's west shore runs along the Arthur Kill, not up to a kilometre inland of it,
+    /// where the coast mask had it (Tony's bug shot, 2026-12-27).
+    #[test]
+    fn staten_islands_west_shore_follows_the_arthur_kill() {
+        let water =
+            |lat: f64, lon: f64| surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), TODAY_CE);
+        for (place, lat, lon) in [
+            ("the Arthur Kill off Gulfport", 40.6215, -74.2045),
+            ("the Arthur Kill at Carteret", 40.5790, -74.2089),
+            ("Newark Bay", 40.6700, -74.1400),
+            ("Raritan Bay", 40.4900, -74.2000),
+        ] {
+            assert!(water(lat, lon), "{place}");
+        }
+        for (place, lat, lon) in [
+            ("the Gulfport reach of the west shore", 40.6130, -74.1940),
+            ("the warehouse on Gulf Avenue", 40.6146, -74.1902),
+            ("Tottenville", 40.5080, -74.2350),
+            ("Linden", 40.6250, -74.2400),
+        ] {
+            assert!(!water(lat, lon), "{place}");
+        }
+    }
+
     #[test]
     fn venices_new_islands_are_lagoon_before_they_were_built() {
         let water = |lat: f64, lon: f64, year: CalendarYear| {

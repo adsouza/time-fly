@@ -4,7 +4,7 @@
   "cell_arcsec": 2,
   "boxes": [
     {"id": "sydney", "name": "Port Jackson, Sydney", "bbox": [151.10, -33.90, 151.32, -33.79]},
-    {"id": "new-york", "name": "New York Harbor, the Hudson and the East River", "bbox": [-74.20, 40.55, -73.85, 40.86]},
+    {"id": "new-york", "name": "New York Harbor, the Hudson and the East River", "bbox": [-74.32, 40.47, -73.85, 40.86]},
     {"id": "london", "name": "The tidal Thames through London", "bbox": [-0.35, 51.42, 0.62, 51.55]},
     {"id": "istanbul", "name": "The Golden Horn, the Bosporus and the Anatolian Marmara shore", "bbox": [28.90, 40.83, 29.18, 41.25]},
     {"id": "venice", "name": "The Venetian Lagoon", "bbox": [12.15, 45.18, 12.62, 45.60], "min_water_m": 200, "land_top_m": 1.5},

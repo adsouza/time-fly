@@ -274,6 +274,83 @@ fn lower_manhattan_in_1857_has_no_later_buildings_height() {
     }
 }
 
+/// The four warehouses of the Matrix Global Logistics Park on Staten Island stand 14 m tall, not
+/// at the heights measured while they were being built (Tony's bug shot, 2026-12-27).
+#[test]
+fn staten_islands_warehouses_stand_at_their_built_height() {
+    let assets =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../timefly/assets/ohm-buildings");
+    let mut tops = std::collections::BTreeMap::new();
+    for i in nearby_frames(40.6175, -74.189, 0.01, YearCe::PRESENT) {
+        let bytes = std::fs::read(assets.join(format!("{}.ohb", i / FRAMES_PER_PACK)))
+            .expect("a fetched pack");
+        let pack = Pack::parse(&bytes).expect("a whole pack");
+        for r in pack.0[i % FRAMES_PER_PACK].rows().expect("sound rows") {
+            if (r.lat - e7(40.6175)).abs() < 60_000
+                && (r.lon + e7(74.189)).abs() < 60_000
+                && r.area_m2() > 30_000.
+            {
+                let broad = Broad::of(r, r.form, r.area_m2(), r.polygons[0][0].len());
+                assert_eq!(
+                    broad,
+                    Some(Broad {
+                        shed: true,
+                        membrane: true
+                    }),
+                    "{}",
+                    r.id
+                );
+                tops.insert(r.id, r.top(r.form));
+            }
+        }
+    }
+    assert_eq!(tops.len(), 4, "{tops:?}");
+    assert!(tops.values().all(|&top| top == 14.), "{tops:?}");
+}
+
+/// A building far too broad for a house takes a flat roof in a modern covering, and a warehouse
+/// blank pale walls; a house, a tall block and a building of an earlier day keep their kit's.
+#[test]
+fn broad_buildings_are_not_drawn_as_houses() {
+    let mut source = flat_source_at(LAT, LON, 10.);
+    let grid = Arc::get_mut(&mut source.grid).expect("one owner");
+    grid.spec.snapshot = YearsBp::of_year(2026);
+    let key = SettlementTileKey { ix: 0, iz: 0 };
+    let batch = Batch::new(&source, key, Layer::Buildings);
+    let solid = |id: u64, start: f64, w: f64, l: f64, height: f32| {
+        let mut row = mapped(row(4 * id, 0., 0.), w, l);
+        (row.start, row.height) = (start, height);
+        let site = batch.site(&row, (0, 0)).expect("in reach");
+        let outline = batch.outline(&row, &site, 0).expect("in reach");
+        batch.solid(
+            &row,
+            &site,
+            outline,
+            Footing::Ground,
+            &mut Survey::default(),
+        )
+    };
+    let white = srgb(crate::finishes::MEMBRANE);
+    for id in 0..8 {
+        let warehouse = solid(id, 2017., 300., 140., 14.);
+        assert_eq!(warehouse.roof_shape, 0);
+        assert_eq!((warehouse.roof, warehouse.wall), (white, SHED_WALL));
+        assert_eq!(warehouse.facade, None);
+
+        let school = solid(id, 1965., 80., 60., 0.);
+        assert_eq!((school.roof_shape, school.top), (0, BROAD_HEIGHT_M));
+        assert!(school.facade.is_some());
+        let covering = srgb(crate::finishes::flat_covering(4 * id as u32));
+        assert_eq!(school.roof, covering);
+
+        assert_ne!(solid(id, 2017., 300., 140., 60.).wall, SHED_WALL);
+        assert_ne!(solid(id, 1850., 300., 140., 14.).wall, SHED_WALL);
+        let house = solid(id, 2017., 12., 9., 0.);
+        assert_ne!(house.roof, white);
+        assert!((4. ..6.).contains(&house.top));
+    }
+}
+
 /// In London in 1820 a mapped building is drawn with the town houses' kit: their brick or
 /// stucco, their slate or brown tile, and their windows. By 2026, and in Seattle, it is not.
 #[test]
