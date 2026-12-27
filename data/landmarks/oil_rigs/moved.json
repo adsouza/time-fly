@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "licence": "CC0 1.0 (offset table derived from drawn coastline checks)",
+  "sources": [
+    "Offset positions (metres east, north) for nearshore rigs whose drawn shoreline places them on the wrong side."
+  ],
+  "moved": {}
+}

@@ -365,3 +365,51 @@ pub struct GuggenheimNy {
     #[serde(default)]
     pub lobby: bool,
 }
+
+/// The lattice (m) an oil rig's drawn ground is sampled on.
+pub const OIL_RIG_GROUND_STEP_M: f32 = 10.0;
+
+fn default_rig_size() -> u8 {
+    2
+}
+
+/// Archetype for a generic onshore or offshore oil & gas rig.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Hash)]
+#[serde(rename_all = "snake_case")]
+pub enum OilRigStyle {
+    WoodenDerrick,
+    Pumpjack,
+    LandRig,
+    OffshorePier,
+    OffshoreJacket,
+    OffshoreGravityBase,
+    OffshoreFloating,
+}
+
+impl OilRigStyle {
+    /// Whether this rig stands over water (`GroundKind::Fixed` at sea level).
+    pub fn offshore(self) -> bool {
+        matches!(
+            self,
+            Self::OffshorePier
+                | Self::OffshoreJacket
+                | Self::OffshoreGravityBase
+                | Self::OffshoreFloating
+        )
+    }
+}
+
+/// Typed parameters for a generic oil rig (`oil_rig`).
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct OilRig {
+    pub style: OilRigStyle,
+    #[serde(default = "default_rig_size")]
+    pub size: u8,
+    #[serde(default)]
+    pub water_m: Option<f32>,
+    #[serde(default)]
+    pub flare: bool,
+    #[serde(default)]
+    pub seed: u32,
+}

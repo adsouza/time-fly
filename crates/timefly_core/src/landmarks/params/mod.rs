@@ -126,6 +126,8 @@ pub enum Params {
     Neuschwanstein(sites::Year),
     #[serde(rename = "nubian_cemetery")]
     NubianCemetery(sites::NubianCemetery),
+    #[serde(rename = "oil_rig")]
+    OilRig(modern::OilRig),
     #[serde(rename = "open_pit")]
     OpenPit(modern::OpenPit),
     #[serde(rename = "palace_halls")]
@@ -265,7 +267,7 @@ impl Params {
             Params::NationalMall(_) => "national_mall",
             Params::Neuschwanstein(_) => "neuschwanstein",
             Params::NubianCemetery(_) => "nubian_cemetery",
-            Params::OpenPit(_) => "open_pit",
+            Params::OilRig(_) | Params::OpenPit(_) => self.extractive_model(),
             Params::PalaceHalls(_) => "palace_halls",
             Params::Park(_) => "park",
             Params::Petronas(_) => "petronas",
@@ -321,6 +323,15 @@ impl Params {
         }
     }
 
+    /// [`Params::model`] of oil rigs and open-pit mines.
+    fn extractive_model(&self) -> &'static str {
+        if matches!(self, Params::OilRig(_)) {
+            "oil_rig"
+        } else {
+            "open_pit"
+        }
+    }
+
     /// Parses `params` as the parameters of `model`; the error names the model and what is
     /// wrong with them.
     pub fn parse(model: &str, params: Map<String, Value>) -> Result<Params, ReadError> {
@@ -344,6 +355,7 @@ impl Params {
             Params::SteppedEarthwork(p) => p.ground_step_m,
             Params::TempleField(p) => p.ground_step_m,
             Params::Lighthouse(_) => Some(modern::LIGHTHOUSE_GROUND_STEP_M),
+            Params::OilRig(_) => Some(modern::OIL_RIG_GROUND_STEP_M),
             _ => None,
         }
     }

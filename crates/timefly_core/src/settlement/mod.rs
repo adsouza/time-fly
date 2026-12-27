@@ -45,6 +45,7 @@ pub mod languages;
 pub mod layout;
 pub mod madagascar;
 mod ohm;
+pub mod oilfields;
 pub mod outline;
 pub mod pacific;
 pub mod params;

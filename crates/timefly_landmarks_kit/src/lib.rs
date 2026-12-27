@@ -12,6 +12,7 @@ pub mod interiors;
 pub mod mine;
 pub mod models;
 pub mod moving;
+pub mod oil_rigs;
 pub mod ornament;
 pub mod paintings;
 pub mod parts;
