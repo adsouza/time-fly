@@ -65,7 +65,7 @@ pub struct CrossingSpot {
 }
 
 /// Deterministic spatial hash in `[0.0, 1.0)` quantised to a 1 m grid.
-fn hash_at(p: DVec2, salt: u32) -> f64 {
+pub(super) fn hash_at(p: DVec2, salt: u32) -> f64 {
     let x = p.x.round() as i64 as u64;
     let z = p.y.round() as i64 as u64;
     let mut h = x

@@ -1,0 +1,1143 @@
+//! 3D exterior visual gag props for commercial streetfronts (barber poles, region/era pharmacy
+//! signs, hanging bracket emblems, and pavement displays).
+
+use std::collections::HashMap;
+
+use bevy_math::{Quat, Vec3};
+use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, ShopProp, SignBadge};
+use timefly_geom::Builder;
+
+use super::turn;
+
+const IRON: [u8; 3] = [44, 46, 50];
+const CHROME: [u8; 3] = [196, 200, 206];
+const BRASS: [u8; 3] = [212, 174, 68];
+const WHITE: [u8; 3] = [244, 242, 238];
+const RED: [u8; 3] = [196, 42, 42];
+const BLUE: [u8; 3] = [42, 92, 176];
+const GREEN: [u8; 3] = [42, 168, 76];
+const YELLOW: [u8; 3] = [232, 198, 56];
+const ORANGE: [u8; 3] = [214, 114, 42];
+const WOOD: [u8; 3] = [118, 82, 50];
+const DARK_WOOD: [u8; 3] = [78, 52, 34];
+const BUN: [u8; 3] = [206, 154, 84];
+const PATTY: [u8; 3] = [94, 58, 36];
+const ICE: [u8; 3] = [184, 222, 238];
+const SILVER: [u8; 3] = [172, 178, 184];
+const PINK: [u8; 3] = [214, 96, 134];
+const PURPLE: [u8; 3] = [132, 72, 158];
+const BLACK: [u8; 3] = [24, 24, 28];
+
+struct Rig {
+    at: Vec3,
+    rot: Quat,
+}
+
+impl Rig {
+    fn pt(&self, x: f32, y: f32, z: f32) -> Vec3 {
+        self.at + self.rot * Vec3::new(x, y, z)
+    }
+
+    fn box_at(&self, out: &mut HashMap<[u8; 3], Builder>, c: [u8; 3], pos: Vec3, size: Vec3) {
+        out.entry(c)
+            .or_default()
+            .cuboid(self.pt(pos.x, pos.y, pos.z), size, self.rot);
+    }
+
+    fn rod(&self, out: &mut HashMap<[u8; 3], Builder>, c: [u8; 3], a: Vec3, b: Vec3, r: f32) {
+        out.entry(c)
+            .or_default()
+            .prism(self.pt(a.x, a.y, a.z), self.pt(b.x, b.y, b.z), r);
+    }
+
+    fn bracket(&self, out: &mut HashMap<[u8; 3], Builder>, y: f32, z: f32) {
+        self.rod(
+            out,
+            IRON,
+            Vec3::new(0.0, y, z),
+            Vec3::new(0.72, y, z),
+            0.025,
+        );
+        self.rod(
+            out,
+            IRON,
+            Vec3::new(0.0, y + 0.22, z),
+            Vec3::new(0.42, y, z),
+            0.018,
+        );
+    }
+}
+
+/// Builds the exterior 3D bracket sign and pavement props for a shopfront.
+pub(super) fn prop_model(
+    out: &mut HashMap<[u8; 3], Builder>,
+    at: Vec3,
+    facing: f32,
+    (width, height): (f32, f32),
+    prop: ShopProp,
+    emblem: PharmacyEmblem,
+    badge: SignBadge,
+) {
+    let rig = Rig {
+        at,
+        rot: turn(facing),
+    };
+    let z_side = (width * 0.5 - 0.26).max(0.8);
+    let y_sign = (height - 0.55).max(2.3);
+    match prop {
+        ShopProp::BarberPole => barber_pole(out, &rig, z_side, badge),
+        ShopProp::PharmacySign => pharmacy_sign(out, &rig, y_sign, z_side, emblem),
+        ShopProp::NoodleBowl
+        | ShopProp::Pretzel
+        | ShopProp::CrownedBurger
+        | ShopProp::FriesCarton
+        | ShopProp::Drumstick
+        | ShopProp::FastFoodSign
+        | ShopProp::SteamingMug
+        | ShopProp::BeerTankard => food_prop(out, &rig, y_sign, width, z_side, prop),
+        ShopProp::ProduceCrates
+        | ShopProp::ButcherCleaver
+        | ShopProp::FishSign
+        | ShopProp::BootSign => essentials_prop(out, &rig, y_sign, z_side, prop),
+        ShopProp::Scissors
+        | ShopProp::BikeWheel
+        | ShopProp::FlowerRack
+        | ShopProp::Spectacles
+        | ShopProp::CrossedWrench
+        | ShopProp::GiantPencil
+        | ShopProp::BankVault
+        | ShopProp::SmilingMolar
+        | ShopProp::ClinicPulse => services_prop(out, &rig, y_sign, width, z_side, prop, badge),
+        ShopProp::LaundromatDrums | ShopProp::AwningOnly => {}
+        _ => era_prop(out, &rig, y_sign, z_side, prop),
+    }
+}
+
+fn barber_pole(out: &mut HashMap<[u8; 3], Builder>, rig: &Rig, z: f32, badge: SignBadge) {
+    let x = 0.22;
+    rig.rod(
+        out,
+        CHROME,
+        Vec3::new(0.0, 1.45, z),
+        Vec3::new(x, 1.45, z),
+        0.025,
+    );
+    rig.rod(
+        out,
+        CHROME,
+        Vec3::new(0.0, 2.25, z),
+        Vec3::new(x, 2.25, z),
+        0.025,
+    );
+    rig.rod(
+        out,
+        CHROME,
+        Vec3::new(x, 1.32, z),
+        Vec3::new(x, 1.42, z),
+        0.085,
+    );
+    rig.rod(
+        out,
+        CHROME,
+        Vec3::new(x, 2.28, z),
+        Vec3::new(x, 2.40, z),
+        0.085,
+    );
+    for i in 0..8 {
+        let y0 = 1.42 + i as f32 * 0.1075;
+        let c = match i % 3 {
+            0 => RED,
+            1 => WHITE,
+            _ => BLUE,
+        };
+        rig.rod(
+            out,
+            c,
+            Vec3::new(x, y0, z),
+            Vec3::new(x, y0 + 0.1075, z),
+            0.072,
+        );
+    }
+    if badge == SignBadge::Fly {
+        rig.box_at(out, BLACK, Vec3::new(x + 0.08, 2.46, z), Vec3::splat(0.07));
+        rig.box_at(
+            out,
+            WHITE,
+            Vec3::new(x + 0.07, 2.50, z - 0.045),
+            Vec3::new(0.02, 0.05, 0.06),
+        );
+        rig.box_at(
+            out,
+            WHITE,
+            Vec3::new(x + 0.07, 2.50, z + 0.045),
+            Vec3::new(0.02, 0.05, 0.06),
+        );
+    }
+}
+
+fn pharmacy_sign(
+    out: &mut HashMap<[u8; 3], Builder>,
+    rig: &Rig,
+    y: f32,
+    z: f32,
+    emblem: PharmacyEmblem,
+) {
+    rig.bracket(out, y + 0.25, z);
+    match emblem {
+        PharmacyEmblem::GreenCross => {
+            rig.box_at(
+                out,
+                GREEN,
+                Vec3::new(0.54, y - 0.08, z),
+                Vec3::new(0.42, 0.14, 0.06),
+            );
+            rig.box_at(
+                out,
+                GREEN,
+                Vec3::new(0.54, y - 0.08, z),
+                Vec3::new(0.14, 0.42, 0.06),
+            );
+        }
+        PharmacyEmblem::RedApothekeA => {
+            rig.rod(
+                out,
+                RED,
+                Vec3::new(0.36, y - 0.30, z),
+                Vec3::new(0.54, y + 0.16, z),
+                0.045,
+            );
+            rig.rod(
+                out,
+                RED,
+                Vec3::new(0.72, y - 0.30, z),
+                Vec3::new(0.54, y + 0.16, z),
+                0.045,
+            );
+            rig.box_at(
+                out,
+                RED,
+                Vec3::new(0.54, y - 0.12, z),
+                Vec3::new(0.26, 0.06, 0.06),
+            );
+        }
+        PharmacyEmblem::RxBadge => {
+            rig.box_at(
+                out,
+                BLUE,
+                Vec3::new(0.54, y - 0.08, z),
+                Vec3::new(0.40, 0.40, 0.06),
+            );
+            rig.box_at(
+                out,
+                WHITE,
+                Vec3::new(0.46, y - 0.06, z),
+                Vec3::new(0.12, 0.22, 0.08),
+            );
+            rig.rod(
+                out,
+                WHITE,
+                Vec3::new(0.50, y - 0.04, z),
+                Vec3::new(0.66, y - 0.20, z),
+                0.025,
+            );
+        }
+        PharmacyEmblem::EastAsiaKanji => {
+            rig.box_at(
+                out,
+                WHITE,
+                Vec3::new(0.50, y - 0.26, z),
+                Vec3::new(0.28, 0.72, 0.06),
+            );
+            rig.box_at(
+                out,
+                RED,
+                Vec3::new(0.50, y - 0.26, z),
+                Vec3::new(0.18, 0.18, 0.08),
+            );
+            rig.box_at(
+                out,
+                GREEN,
+                Vec3::new(0.50, y + 0.0, z),
+                Vec3::new(0.18, 0.10, 0.08),
+            );
+        }
+        PharmacyEmblem::MortarPestle => {
+            rig.rod(
+                out,
+                BRASS,
+                Vec3::new(0.54, y - 0.24, z),
+                Vec3::new(0.54, y + 0.02, z),
+                0.15,
+            );
+            rig.rod(
+                out,
+                BRASS,
+                Vec3::new(0.54, y, z),
+                Vec3::new(0.68, y + 0.20, z),
+                0.04,
+            );
+        }
+    }
+}
+
+fn food_prop(
+    out: &mut HashMap<[u8; 3], Builder>,
+    rig: &Rig,
+    y: f32,
+    width: f32,
+    z: f32,
+    prop: ShopProp,
+) {
+    match prop {
+        ShopProp::NoodleBowl => {
+            rig.bracket(out, y + 0.2, z);
+            rig.rod(
+                out,
+                RED,
+                Vec3::new(0.54, y - 0.18, z),
+                Vec3::new(0.54, y + 0.02, z),
+                0.17,
+            );
+            rig.rod(
+                out,
+                WHITE,
+                Vec3::new(0.54, y + 0.02, z),
+                Vec3::new(0.54, y + 0.26, z),
+                0.025,
+            );
+            rig.rod(
+                out,
+                WOOD,
+                Vec3::new(0.42, y + 0.22, z),
+                Vec3::new(0.72, y + 0.28, z),
+                0.018,
+            );
+            // Red lanterns and noren curtain flaps
+            for sz in [-width * 0.34, width * 0.34] {
+                rig.rod(
+                    out,
+                    RED,
+                    Vec3::new(0.28, 2.02, sz),
+                    Vec3::new(0.28, 2.38, sz),
+                    0.12,
+                );
+            }
+            for i in 0..3 {
+                let nz = -0.32 + i as f32 * 0.32;
+                rig.box_at(
+                    out,
+                    BLUE,
+                    Vec3::new(0.22, 1.88, nz),
+                    Vec3::new(0.03, 0.42, 0.26),
+                );
+            }
+        }
+        ShopProp::Pretzel => {
+            rig.bracket(out, y + 0.24, z);
+            for dz in [-0.11, 0.11] {
+                rig.rod(
+                    out,
+                    BUN,
+                    Vec3::new(0.54 + dz, y - 0.16, z),
+                    Vec3::new(0.54 + dz * 1.4, y + 0.08, z),
+                    0.055,
+                );
+            }
+            rig.box_at(
+                out,
+                BUN,
+                Vec3::new(0.54, y - 0.02, z),
+                Vec3::new(0.32, 0.08, 0.08),
+            );
+        }
+        ShopProp::CrownedBurger => {
+            rig.bracket(out, y + 0.24, z);
+            rig.rod(
+                out,
+                BUN,
+                Vec3::new(0.54, y - 0.14, z),
+                Vec3::new(0.54, y - 0.06, z),
+                0.20,
+            );
+            rig.rod(
+                out,
+                PATTY,
+                Vec3::new(0.54, y - 0.06, z),
+                Vec3::new(0.54, y + 0.0, z),
+                0.21,
+            );
+            rig.rod(
+                out,
+                BUN,
+                Vec3::new(0.54, y + 0.0, z),
+                Vec3::new(0.54, y + 0.10, z),
+                0.20,
+            );
+            rig.rod(
+                out,
+                BRASS,
+                Vec3::new(0.54, y + 0.10, z),
+                Vec3::new(0.54, y + 0.24, z),
+                0.13,
+            );
+        }
+        ShopProp::FriesCarton => {
+            rig.bracket(out, y + 0.24, z);
+            rig.box_at(
+                out,
+                RED,
+                Vec3::new(0.54, y - 0.10, z),
+                Vec3::new(0.24, 0.28, 0.12),
+            );
+            for dx in [-0.08, 0.0, 0.08] {
+                rig.box_at(
+                    out,
+                    YELLOW,
+                    Vec3::new(0.54 + dx, y + 0.10, z),
+                    Vec3::new(0.05, 0.22, 0.05),
+                );
+            }
+        }
+        ShopProp::Drumstick => {
+            rig.bracket(out, y + 0.24, z);
+            rig.rod(
+                out,
+                BUN,
+                Vec3::new(0.42, y - 0.06, z),
+                Vec3::new(0.62, y + 0.06, z),
+                0.11,
+            );
+            rig.rod(
+                out,
+                WHITE,
+                Vec3::new(0.62, y + 0.06, z),
+                Vec3::new(0.76, y + 0.14, z),
+                0.032,
+            );
+        }
+        ShopProp::FastFoodSign => {
+            rig.bracket(out, y + 0.22, z);
+            rig.box_at(
+                out,
+                RED,
+                Vec3::new(0.54, y - 0.06, z),
+                Vec3::new(0.36, 0.34, 0.08),
+            );
+            rig.box_at(
+                out,
+                YELLOW,
+                Vec3::new(0.54, y - 0.06, z),
+                Vec3::new(0.22, 0.08, 0.10),
+            );
+        }
+        ShopProp::SteamingMug => {
+            rig.bracket(out, y + 0.24, z);
+            rig.rod(
+                out,
+                WHITE,
+                Vec3::new(0.54, y - 0.16, z),
+                Vec3::new(0.54, y + 0.06, z),
+                0.11,
+            );
+            rig.box_at(
+                out,
+                WHITE,
+                Vec3::new(0.68, y - 0.05, z),
+                Vec3::new(0.08, 0.14, 0.04),
+            );
+            // Pavement chalkboard A-frame & small bistro table
+            rig.box_at(
+                out,
+                BLACK,
+                Vec3::new(0.65, 0.45, -z * 0.72),
+                Vec3::new(0.38, 0.72, 0.06),
+            );
+            rig.rod(
+                out,
+                IRON,
+                Vec3::new(0.95, 0.0, z * 0.55),
+                Vec3::new(0.95, 0.72, z * 0.55),
+                0.03,
+            );
+            rig.rod(
+                out,
+                WOOD,
+                Vec3::new(0.95, 0.72, z * 0.55),
+                Vec3::new(0.95, 0.76, z * 0.55),
+                0.28,
+            );
+        }
+        ShopProp::BeerTankard => {
+            rig.bracket(out, y + 0.24, z);
+            rig.rod(
+                out,
+                YELLOW,
+                Vec3::new(0.54, y - 0.18, z),
+                Vec3::new(0.54, y + 0.08, z),
+                0.12,
+            );
+            rig.rod(
+                out,
+                WHITE,
+                Vec3::new(0.54, y + 0.08, z),
+                Vec3::new(0.54, y + 0.17, z),
+                0.135,
+            );
+            // Oak barrel outside the doorway
+            rig.rod(
+                out,
+                DARK_WOOD,
+                Vec3::new(0.45, 0.0, -z * 0.7),
+                Vec3::new(0.45, 0.85, -z * 0.7),
+                0.26,
+            );
+        }
+        _ => {}
+    }
+}
+
+fn essentials_prop(out: &mut HashMap<[u8; 3], Builder>, rig: &Rig, y: f32, z: f32, prop: ShopProp) {
+    match prop {
+        ShopProp::ProduceCrates => {
+            for (i, c) in [ORANGE, GREEN, RED].into_iter().enumerate() {
+                let cz = -0.55 + i as f32 * 0.52;
+                rig.box_at(
+                    out,
+                    WOOD,
+                    Vec3::new(0.42, 0.22, cz),
+                    Vec3::new(0.44, 0.44, 0.44),
+                );
+                rig.box_at(
+                    out,
+                    c,
+                    Vec3::new(0.44, 0.47, cz),
+                    Vec3::new(0.36, 0.10, 0.36),
+                );
+            }
+        }
+        ShopProp::ButcherCleaver => {
+            rig.bracket(out, y + 0.22, z);
+            rig.box_at(
+                out,
+                SILVER,
+                Vec3::new(0.52, y - 0.10, z),
+                Vec3::new(0.38, 0.20, 0.04),
+            );
+            rig.box_at(
+                out,
+                WOOD,
+                Vec3::new(0.76, y - 0.02, z),
+                Vec3::new(0.18, 0.06, 0.05),
+            );
+        }
+        ShopProp::FishSign => {
+            rig.bracket(out, y + 0.22, z);
+            rig.box_at(
+                out,
+                BLUE,
+                Vec3::new(0.52, y - 0.06, z),
+                Vec3::new(0.38, 0.18, 0.06),
+            );
+            rig.box_at(
+                out,
+                BLUE,
+                Vec3::new(0.76, y - 0.06, z),
+                Vec3::new(0.12, 0.24, 0.06),
+            );
+            // Iced crate on the pavement
+            rig.box_at(
+                out,
+                WOOD,
+                Vec3::new(0.42, 0.22, -z * 0.5),
+                Vec3::new(0.44, 0.44, 0.62),
+            );
+            rig.box_at(
+                out,
+                ICE,
+                Vec3::new(0.42, 0.46, -z * 0.5),
+                Vec3::new(0.38, 0.08, 0.54),
+            );
+        }
+        ShopProp::BootSign => {
+            rig.bracket(out, y + 0.22, z);
+            rig.box_at(
+                out,
+                DARK_WOOD,
+                Vec3::new(0.48, y - 0.02, z),
+                Vec3::new(0.16, 0.30, 0.08),
+            );
+            rig.box_at(
+                out,
+                DARK_WOOD,
+                Vec3::new(0.60, y - 0.14, z),
+                Vec3::new(0.34, 0.12, 0.08),
+            );
+        }
+        _ => {}
+    }
+}
+
+fn services_prop(
+    out: &mut HashMap<[u8; 3], Builder>,
+    rig: &Rig,
+    y: f32,
+    width: f32,
+    z: f32,
+    prop: ShopProp,
+    badge: SignBadge,
+) {
+    match prop {
+        ShopProp::Scissors => {
+            rig.bracket(out, y + 0.22, z);
+            rig.rod(
+                out,
+                BRASS,
+                Vec3::new(0.38, y - 0.22, z),
+                Vec3::new(0.72, y + 0.10, z),
+                0.026,
+            );
+            rig.rod(
+                out,
+                BRASS,
+                Vec3::new(0.38, y + 0.10, z),
+                Vec3::new(0.72, y - 0.22, z),
+                0.026,
+            );
+        }
+        ShopProp::BikeWheel => {
+            rig.bracket(out, y + 0.22, z);
+            for i in 0..8 {
+                let a = i as f32 * std::f32::consts::FRAC_PI_4;
+                let tip = Vec3::new(0.54 + a.cos() * 0.22, y - 0.08 + a.sin() * 0.22, z);
+                rig.rod(out, CHROME, Vec3::new(0.54, y - 0.08, z), tip, 0.012);
+                let b = (i + 1) as f32 * std::f32::consts::FRAC_PI_4;
+                let next = Vec3::new(0.54 + b.cos() * 0.22, y - 0.08 + b.sin() * 0.22, z);
+                rig.rod(out, BLACK, tip, next, 0.022);
+            }
+            // Sidewalk bike rack
+            rig.rod(
+                out,
+                CHROME,
+                Vec3::new(0.72, 0.0, -z * 0.45),
+                Vec3::new(0.72, 0.75, -z * 0.45),
+                0.025,
+            );
+            rig.rod(
+                out,
+                CHROME,
+                Vec3::new(0.72, 0.75, -z * 0.45),
+                Vec3::new(0.72, 0.75, -z * 0.45 + 0.6),
+                0.025,
+            );
+            rig.rod(
+                out,
+                CHROME,
+                Vec3::new(0.72, 0.0, -z * 0.45 + 0.6),
+                Vec3::new(0.72, 0.75, -z * 0.45 + 0.6),
+                0.025,
+            );
+        }
+        ShopProp::FlowerRack => {
+            for (tier, c) in [RED, YELLOW, PINK, PURPLE].into_iter().enumerate() {
+                let cz = -0.75 + tier as f32 * 0.48;
+                let ty = 0.25 + (tier % 2) as f32 * 0.22;
+                rig.box_at(
+                    out,
+                    WOOD,
+                    Vec3::new(0.45, ty * 0.5, cz),
+                    Vec3::new(0.44, ty, 0.42),
+                );
+                rig.rod(
+                    out,
+                    GREEN,
+                    Vec3::new(0.45, ty, cz),
+                    Vec3::new(0.45, ty + 0.22, cz),
+                    0.14,
+                );
+                rig.box_at(
+                    out,
+                    c,
+                    Vec3::new(0.45, ty + 0.26, cz),
+                    Vec3::new(0.24, 0.14, 0.24),
+                );
+            }
+        }
+        ShopProp::Spectacles => {
+            rig.bracket(out, y + 0.22, z);
+            for dx in [0.42, 0.68] {
+                rig.rod(
+                    out,
+                    IRON,
+                    Vec3::new(dx, y - 0.10, z - 0.02),
+                    Vec3::new(dx, y - 0.10, z + 0.02),
+                    0.11,
+                );
+                rig.rod(
+                    out,
+                    ICE,
+                    Vec3::new(dx, y - 0.10, z - 0.03),
+                    Vec3::new(dx, y - 0.10, z + 0.03),
+                    0.08,
+                );
+            }
+            rig.box_at(
+                out,
+                IRON,
+                Vec3::new(0.55, y - 0.08, z),
+                Vec3::new(0.10, 0.04, 0.04),
+            );
+        }
+        ShopProp::CrossedWrench => {
+            rig.bracket(out, y + 0.22, z);
+            rig.rod(
+                out,
+                CHROME,
+                Vec3::new(0.36, y - 0.22, z),
+                Vec3::new(0.72, y + 0.12, z),
+                0.035,
+            );
+            rig.rod(
+                out,
+                RED,
+                Vec3::new(0.36, y + 0.12, z),
+                Vec3::new(0.72, y - 0.22, z),
+                0.032,
+            );
+            rig.box_at(
+                out,
+                IRON,
+                Vec3::new(0.72, y - 0.22, z),
+                Vec3::new(0.14, 0.08, 0.08),
+            );
+        }
+        ShopProp::GiantPencil => {
+            let half = (width * 0.36).min(1.4);
+            rig.rod(
+                out,
+                YELLOW,
+                Vec3::new(0.28, y + 0.56, -half),
+                Vec3::new(0.28, y + 0.68, half * 0.8),
+                0.08,
+            );
+            rig.rod(
+                out,
+                PINK,
+                Vec3::new(0.28, y + 0.56, -half - 0.16),
+                Vec3::new(0.28, y + 0.56, -half),
+                0.08,
+            );
+            rig.rod(
+                out,
+                BUN,
+                Vec3::new(0.28, y + 0.68, half * 0.8),
+                Vec3::new(0.28, y + 0.72, half * 0.8 + 0.22),
+                0.06,
+            );
+        }
+        ShopProp::BankVault => {
+            // Circular vault wheel emblem above entrance
+            rig.rod(
+                out,
+                BRASS,
+                Vec3::new(0.16, y + 0.55, 0.0),
+                Vec3::new(0.26, y + 0.55, 0.0),
+                0.28,
+            );
+            rig.rod(
+                out,
+                IRON,
+                Vec3::new(0.24, y + 0.55, 0.0),
+                Vec3::new(0.30, y + 0.55, 0.0),
+                0.18,
+            );
+            // ATM bezel on the side
+            rig.box_at(
+                out,
+                CHROME,
+                Vec3::new(0.12, 1.35, -z * 0.65),
+                Vec3::new(0.10, 0.80, 0.56),
+            );
+            rig.box_at(
+                out,
+                BLUE,
+                Vec3::new(0.18, 1.48, -z * 0.65),
+                Vec3::new(0.02, 0.30, 0.38),
+            );
+        }
+        ShopProp::SmilingMolar => {
+            rig.bracket(out, y + 0.24, z);
+            rig.box_at(
+                out,
+                WHITE,
+                Vec3::new(0.54, y - 0.04, z),
+                Vec3::new(0.28, 0.24, 0.14),
+            );
+            rig.box_at(
+                out,
+                WHITE,
+                Vec3::new(0.47, y - 0.20, z),
+                Vec3::new(0.10, 0.16, 0.10),
+            );
+            rig.box_at(
+                out,
+                WHITE,
+                Vec3::new(0.61, y - 0.20, z),
+                Vec3::new(0.10, 0.16, 0.10),
+            );
+            if badge == SignBadge::GoldCrown {
+                rig.rod(
+                    out,
+                    BRASS,
+                    Vec3::new(0.54, y + 0.08, z),
+                    Vec3::new(0.54, y + 0.20, z),
+                    0.12,
+                );
+            }
+        }
+        ShopProp::ClinicPulse => {
+            rig.box_at(
+                out,
+                WHITE,
+                Vec3::new(0.22, y + 0.52, 0.0),
+                Vec3::new(0.06, 0.30, 0.90),
+            );
+            rig.box_at(
+                out,
+                RED,
+                Vec3::new(0.26, y + 0.52, 0.0),
+                Vec3::new(0.03, 0.08, 0.72),
+            );
+            rig.box_at(
+                out,
+                RED,
+                Vec3::new(0.26, y + 0.52, 0.0),
+                Vec3::new(0.03, 0.22, 0.08),
+            );
+        }
+        _ => {}
+    }
+}
+
+fn era_prop(out: &mut HashMap<[u8; 3], Builder>, rig: &Rig, y: f32, z: f32, prop: ShopProp) {
+    match prop {
+        ShopProp::HorseshoeAnvil => {
+            rig.bracket(out, y + 0.22, z);
+            rig.box_at(
+                out,
+                IRON,
+                Vec3::new(0.54, y - 0.08, z),
+                Vec3::new(0.38, 0.18, 0.14),
+            );
+            rig.box_at(
+                out,
+                IRON,
+                Vec3::new(0.54, y - 0.20, z),
+                Vec3::new(0.20, 0.12, 0.12),
+            );
+        }
+        ShopProp::Barrels => {
+            rig.rod(
+                out,
+                DARK_WOOD,
+                Vec3::new(0.42, 0.0, -z * 0.65),
+                Vec3::new(0.42, 0.80, -z * 0.65),
+                0.24,
+            );
+            rig.rod(
+                out,
+                WOOD,
+                Vec3::new(0.42, 0.0, -z * 0.65 + 0.52),
+                Vec3::new(0.42, 0.72, -z * 0.65 + 0.52),
+                0.22,
+            );
+        }
+        ShopProp::DippedCandles => {
+            rig.bracket(out, y + 0.22, z);
+            for dx in [0.46, 0.54, 0.62] {
+                rig.rod(
+                    out,
+                    WHITE,
+                    Vec3::new(dx, y - 0.22, z),
+                    Vec3::new(dx, y + 0.06, z),
+                    0.032,
+                );
+                rig.box_at(
+                    out,
+                    YELLOW,
+                    Vec3::new(dx, y + 0.10, z),
+                    Vec3::new(0.03, 0.06, 0.03),
+                );
+            }
+        }
+        ShopProp::ApothecaryGlobes => {
+            rig.rod(
+                out,
+                RED,
+                Vec3::new(0.22, 1.35, -0.55),
+                Vec3::new(0.22, 1.65, -0.55),
+                0.14,
+            );
+            rig.rod(
+                out,
+                BLUE,
+                Vec3::new(0.22, 1.35, 0.55),
+                Vec3::new(0.22, 1.65, 0.55),
+                0.14,
+            );
+        }
+        ShopProp::TopHat => {
+            rig.bracket(out, y + 0.24, z);
+            rig.rod(
+                out,
+                BLACK,
+                Vec3::new(0.54, y - 0.14, z),
+                Vec3::new(0.54, y - 0.08, z),
+                0.20,
+            );
+            rig.rod(
+                out,
+                BLACK,
+                Vec3::new(0.54, y - 0.08, z),
+                Vec3::new(0.54, y + 0.18, z),
+                0.13,
+            );
+        }
+        ShopProp::PrintingPress => {
+            rig.bracket(out, y + 0.22, z);
+            rig.box_at(
+                out,
+                IRON,
+                Vec3::new(0.54, y - 0.06, z),
+                Vec3::new(0.32, 0.30, 0.10),
+            );
+            rig.box_at(
+                out,
+                WHITE,
+                Vec3::new(0.54, y - 0.06, z),
+                Vec3::new(0.20, 0.18, 0.12),
+            );
+        }
+        ShopProp::TelegraphKey => {
+            rig.bracket(out, y + 0.22, z);
+            rig.box_at(
+                out,
+                DARK_WOOD,
+                Vec3::new(0.54, y - 0.14, z),
+                Vec3::new(0.36, 0.06, 0.14),
+            );
+            rig.rod(
+                out,
+                BRASS,
+                Vec3::new(0.40, y - 0.08, z),
+                Vec3::new(0.68, y + 0.02, z),
+                0.03,
+            );
+            rig.rod(
+                out,
+                BRASS,
+                Vec3::new(0.68, y + 0.02, z),
+                Vec3::new(0.68, y + 0.09, z),
+                0.06,
+            );
+        }
+        ShopProp::BellowsCamera => {
+            rig.bracket(out, y + 0.22, z);
+            rig.box_at(
+                out,
+                DARK_WOOD,
+                Vec3::new(0.54, y - 0.06, z),
+                Vec3::new(0.32, 0.26, 0.18),
+            );
+            rig.rod(
+                out,
+                BRASS,
+                Vec3::new(0.70, y - 0.06, z),
+                Vec3::new(0.80, y - 0.06, z),
+                0.08,
+            );
+        }
+        ShopProp::IceBlock => {
+            rig.bracket(out, y + 0.22, z);
+            rig.box_at(
+                out,
+                ICE,
+                Vec3::new(0.54, y - 0.06, z),
+                Vec3::new(0.30, 0.28, 0.22),
+            );
+        }
+        ShopProp::TypewriterSign => {
+            rig.bracket(out, y + 0.22, z);
+            rig.box_at(
+                out,
+                BLACK,
+                Vec3::new(0.54, y - 0.08, z),
+                Vec3::new(0.34, 0.22, 0.18),
+            );
+            rig.box_at(
+                out,
+                WHITE,
+                Vec3::new(0.54, y + 0.10, z),
+                Vec3::new(0.24, 0.18, 0.04),
+            );
+        }
+        ShopProp::GramophoneHorn => {
+            rig.bracket(out, y + 0.22, z);
+            rig.box_at(
+                out,
+                DARK_WOOD,
+                Vec3::new(0.46, y - 0.14, z),
+                Vec3::new(0.24, 0.14, 0.18),
+            );
+            rig.rod(
+                out,
+                BRASS,
+                Vec3::new(0.48, y - 0.06, z),
+                Vec3::new(0.72, y + 0.16, z),
+                0.12,
+            );
+        }
+        ShopProp::RabbitEarsTv => {
+            rig.bracket(out, y + 0.24, z);
+            rig.box_at(
+                out,
+                DARK_WOOD,
+                Vec3::new(0.54, y - 0.08, z),
+                Vec3::new(0.34, 0.26, 0.18),
+            );
+            rig.box_at(
+                out,
+                ICE,
+                Vec3::new(0.54, y - 0.08, z + 0.09),
+                Vec3::new(0.24, 0.18, 0.03),
+            );
+            rig.rod(
+                out,
+                CHROME,
+                Vec3::new(0.54, y + 0.05, z),
+                Vec3::new(0.42, y + 0.28, z),
+                0.015,
+            );
+            rig.rod(
+                out,
+                CHROME,
+                Vec3::new(0.54, y + 0.05, z),
+                Vec3::new(0.66, y + 0.28, z),
+                0.015,
+            );
+        }
+        ShopProp::VinylDisc => {
+            rig.bracket(out, y + 0.24, z);
+            rig.rod(
+                out,
+                BLACK,
+                Vec3::new(0.54, y - 0.08, z - 0.03),
+                Vec3::new(0.54, y - 0.08, z + 0.03),
+                0.26,
+            );
+            rig.rod(
+                out,
+                RED,
+                Vec3::new(0.54, y - 0.08, z - 0.04),
+                Vec3::new(0.54, y - 0.08, z + 0.04),
+                0.09,
+            );
+        }
+        ShopProp::FilmStrip => {
+            rig.bracket(out, y + 0.22, z);
+            rig.box_at(
+                out,
+                BLACK,
+                Vec3::new(0.54, y - 0.08, z),
+                Vec3::new(0.42, 0.22, 0.05),
+            );
+            for dx in [-0.12, 0.0, 0.12] {
+                rig.box_at(
+                    out,
+                    WHITE,
+                    Vec3::new(0.54 + dx, y - 0.08, z),
+                    Vec3::new(0.08, 0.12, 0.07),
+                );
+            }
+        }
+        ShopProp::PaperPlane => {
+            rig.bracket(out, y + 0.22, z);
+            rig.rod(
+                out,
+                WHITE,
+                Vec3::new(0.36, y - 0.14, z),
+                Vec3::new(0.76, y + 0.08, z),
+                0.06,
+            );
+        }
+        ShopProp::SodaGlass => {
+            rig.bracket(out, y + 0.22, z);
+            rig.rod(
+                out,
+                PINK,
+                Vec3::new(0.54, y - 0.18, z),
+                Vec3::new(0.54, y + 0.08, z),
+                0.09,
+            );
+            rig.rod(
+                out,
+                RED,
+                Vec3::new(0.54, y + 0.08, z),
+                Vec3::new(0.66, y + 0.24, z),
+                0.018,
+            );
+        }
+        ShopProp::VhsCassette => {
+            rig.bracket(out, y + 0.22, z);
+            rig.box_at(
+                out,
+                BLACK,
+                Vec3::new(0.54, y - 0.08, z),
+                Vec3::new(0.40, 0.24, 0.08),
+            );
+            rig.box_at(
+                out,
+                BLUE,
+                Vec3::new(0.54, y - 0.06, z),
+                Vec3::new(0.26, 0.10, 0.10),
+            );
+            // Pavement return drop box
+            rig.box_at(
+                out,
+                BLUE,
+                Vec3::new(0.45, 0.56, -z * 0.65),
+                Vec3::new(0.42, 1.12, 0.48),
+            );
+        }
+        ShopProp::FloppyDisk => {
+            rig.bracket(out, y + 0.22, z);
+            rig.box_at(
+                out,
+                BLUE,
+                Vec3::new(0.54, y - 0.08, z),
+                Vec3::new(0.30, 0.30, 0.05),
+            );
+            rig.box_at(
+                out,
+                CHROME,
+                Vec3::new(0.54, y - 0.14, z),
+                Vec3::new(0.14, 0.10, 0.07),
+            );
+        }
+        ShopProp::PixelScreen => {
+            rig.bracket(out, y + 0.22, z);
+            rig.box_at(
+                out,
+                BLACK,
+                Vec3::new(0.54, y - 0.08, z),
+                Vec3::new(0.38, 0.26, 0.07),
+            );
+            rig.box_at(
+                out,
+                ICE,
+                Vec3::new(0.54, y - 0.08, z),
+                Vec3::new(0.30, 0.18, 0.09),
+            );
+        }
+        _ => {}
+    }
+}

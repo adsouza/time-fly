@@ -18,6 +18,7 @@ use crate::frontages::StreetFrontages;
 use crate::prelude::*;
 use bevy_math::DVec2;
 use timefly_core::settlement::OrientedRect;
+use timefly_core::settlement::city::shopfronts::PharmacyEmblem;
 use timefly_core::settlement::city::street_detail::{
     CYCLE_LANE_M, CYCLE_TRACK_M, Cycle, KERB_M, Kind, LampStyle, Markings, Mounting, Placed, Sides,
     Sidewalk, Style, sidewalk_m,
@@ -26,7 +27,10 @@ use timefly_core::settlement::city::survey::MappedBlocks;
 use timefly_geom::Builder;
 
 mod generic;
+mod shop_props;
+mod shopfronts;
 pub use generic::{CrossingSpot, GenericSpec, collect_crossings, furnish_block, furnish_generic};
+pub use shopfronts::{ShopWall, place_shopfronts, shopfront_signs_mesh};
 
 /// A street's pieces are built within this distance (m) of the camera and dropped past
 /// [`KEEP_M`]; they fade out over [`FADE_M`] before it.
@@ -165,6 +169,17 @@ pub enum Piece {
         rise: f32,
         planter: bool,
     },
+    /// A commercial ground-floor storefront with fascia signboard, display window, optional
+    /// awning, region/era-aware pharmacy emblem, and 3D exterior visual gag props.
+    Shopfront {
+        at: Vec3,
+        facing: f32,
+        width: f32,
+        height: f32,
+        shop_id: u16,
+        emblem: PharmacyEmblem,
+        wire_to: Option<Vec3>,
+    },
     /// A golf green's flag, standing in its hole at `at` ([`crate::golf`]).
     Flag { at: Vec3 },
 }
@@ -183,6 +198,7 @@ impl Piece {
             | Piece::StreetLamp { at, .. }
             | Piece::UtilityPole { at, .. }
             | Piece::SewerLid { at, .. }
+            | Piece::Shopfront { at, .. }
             | Piece::Flag { at } => *at,
         }
     }
@@ -1153,6 +1169,26 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
                     base.map(|p| p - o),
                     *rise,
                     *planter,
+                );
+            }
+            Piece::Shopfront {
+                at,
+                facing,
+                width,
+                height,
+                shop_id,
+                emblem,
+                wire_to,
+            } => {
+                shopfronts::shopfront_model(
+                    &mut out,
+                    *at - o,
+                    *facing,
+                    *width,
+                    *height,
+                    *shop_id,
+                    *emblem,
+                    wire_to.map(|w| w - o),
                 );
             }
             Piece::Flag { at } => flag_model(&mut out, *at - o),

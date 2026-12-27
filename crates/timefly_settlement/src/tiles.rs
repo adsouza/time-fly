@@ -1703,6 +1703,9 @@ impl TileJob {
         next: usize,
     ) -> Stage {
         let Some(pair) = self.sites.get(next) else {
+            if self.survey.detail.street() {
+                self.seat_shopfronts(source, basis);
+            }
             return Stage::Done;
         };
         let Some(carry) = SiteCarry::new(basis, &pair.0) else {
@@ -2310,6 +2313,267 @@ impl TileJob {
         }
     }
 
+    /// Lays procedural ground-floor commercial storefronts on street-facing mapped and generated
+    /// urban building walls within this tile.
+    fn seat_shopfronts(
+        &mut self,
+        source: &SettlementSource,
+        basis: &timefly_core::region::frame::FrameBasis,
+    ) {
+        let year = source.grid.spec.snapshot.date();
+        if year < timefly_core::settlement::city::shopfronts::SHOPFRONTS_FROM_CE {
+            return;
+        }
+        let rect = self.key.rect();
+        let lo = DVec2::from(rect.min_m);
+        let hi = lo + rect.size_m;
+        let inside = |p: DVec2| p.x >= lo.x && p.y >= lo.y && p.x < hi.x && p.y < hi.y;
+        let poles = collect_pole_tops(&self.survey.chunks);
+        let gen_edges = collect_gen_block_edges(&self.sites, basis);
+        let mut walls = Vec::new();
+        collect_mapped_shop_walls(
+            &self.survey.chunks,
+            &self.survey.streets,
+            &gen_edges,
+            &inside,
+            &mut walls,
+        );
+        collect_placed_shop_walls(
+            &self.buildings,
+            &self.survey.streets,
+            &gen_edges,
+            &inside,
+            &mut walls,
+        );
+        if walls.is_empty() {
+            return;
+        }
+        let mut pieces = Vec::new();
+        crate::street_detail::place_shopfronts(
+            &mut pieces,
+            &PaintedGround(source),
+            basis,
+            &walls,
+            &poles,
+            year,
+        );
+        for piece in pieces {
+            self.survey.lay_street_piece(piece);
+        }
+    }
+}
+
+fn collect_pole_tops(
+    chunks: &timefly_core::cell_map::CellMap<(i32, i32), crate::survey::Chunk>,
+) -> Vec<Vec3> {
+    let mut poles = Vec::new();
+    for chunk in chunks.values() {
+        for piece in &chunk.street {
+            if let crate::street_detail::Piece::UtilityPole { at, height, .. } = piece {
+                poles.push(*at + Vec3::Y * (*height - 0.5));
+            }
+        }
+    }
+    poles
+}
+
+fn collect_gen_block_edges(
+    sites: &[(Site, Layout)],
+    basis: &timefly_core::region::frame::FrameBasis,
+) -> Vec<(DVec2, DVec2, DVec2, f64)> {
+    let mut out_edges = Vec::new();
+    for (site, laid) in sites {
+        let SiteOrigin::Fabric(_) = site.origin else {
+            continue;
+        };
+        let Some(carry) = SiteCarry::new(basis, site) else {
+            continue;
+        };
+        for block in &laid.street_blocks {
+            push_block_edges(block, &carry, basis, &mut out_edges);
+        }
+    }
+    out_edges
+}
+
+fn push_block_edges(
+    block: &timefly_core::settlement::city::StreetBlock,
+    carry: &SiteCarry,
+    basis: &timefly_core::region::frame::FrameBasis,
+    out_edges: &mut Vec<(DVec2, DVec2, DVec2, f64)>,
+) {
+    let corners = block
+        .rect
+        .corners()
+        .map(|q| carry.point(basis, q).map(|(x, z)| DVec2::new(x, z)));
+    let [Some(c0), Some(c1), Some(c2), Some(c3)] = corners else {
+        return;
+    };
+    let pts = [c0, c1, c2, c3];
+    let centre = (c0 + c1 + c2 + c3) * 0.25;
+    for (k, &sw) in block.sidewalk_m.iter().enumerate() {
+        if sw <= 0.0 {
+            continue;
+        }
+        let (a, b) = (pts[k], pts[(k + 1) % 4]);
+        let Some(axis) = (b - a).try_normalize() else {
+            continue;
+        };
+        let mut out = axis.perp();
+        if out.dot((a + b) * 0.5 - centre) < 0.0 {
+            out = -out;
+        }
+        out_edges.push((a, b, out, f64::from(sw)));
+    }
+}
+
+fn collect_mapped_shop_walls(
+    chunks: &timefly_core::cell_map::CellMap<(i32, i32), crate::survey::Chunk>,
+    streets: &crate::frontages::StreetFrontages,
+    gen_edges: &[(DVec2, DVec2, DVec2, f64)],
+    inside: &dyn Fn(DVec2) -> bool,
+    walls: &mut Vec<crate::street_detail::ShopWall>,
+) {
+    for chunk in chunks.values() {
+        for solid in &chunk.buildings {
+            let Some((ring, ground_m, top)) = solid.streetfront_outline() else {
+                continue;
+            };
+            let area: f64 = (0..ring.len())
+                .map(|i| {
+                    let (p, q) = (ring[i], ring[(i + 1) % ring.len()]);
+                    p.x * q.y - q.x * p.y
+                })
+                .sum();
+            let sign = if area >= 0.0 { 1.0 } else { -1.0 };
+            for i in 0..ring.len() {
+                let (a, b) = (ring[i], ring[(i + 1) % ring.len()]);
+                let mid = (a + b) * 0.5;
+                if a.distance(b) < 4.5 || !inside(mid) {
+                    continue;
+                }
+                let Some(axis) = (b - a).try_normalize() else {
+                    continue;
+                };
+                let out = DVec2::new(axis.y * sign, -axis.x * sign);
+                if let Some(chance) = match_shop_edge(mid, axis, out, streets, gen_edges) {
+                    walls.push(crate::street_detail::ShopWall {
+                        a,
+                        b,
+                        out,
+                        base_y: ground_m,
+                        height: top,
+                        commercial_chance: chance,
+                    });
+                }
+            }
+        }
+    }
+}
+
+fn collect_placed_shop_walls(
+    buildings: &[PlacedBuilding],
+    streets: &crate::frontages::StreetFrontages,
+    gen_edges: &[(DVec2, DVec2, DVec2, f64)],
+    inside: &dyn Fn(DVec2) -> bool,
+    walls: &mut Vec<crate::street_detail::ShopWall>,
+) {
+    for placed in buildings {
+        let eligible = matches!(
+            placed.band,
+            Band::CityHouse | Band::BesideWall | Band::StreetRow | Band::Mapped
+        ) && placed.building.height_m >= 4.0
+            && !city_landmark(&placed.building)
+            && !timefly_core::settlement::architecture::Design::from_form(placed.building.form)
+                .is_some_and(timefly_core::settlement::architecture::Design::is_rowhouse);
+        if !eligible {
+            continue;
+        }
+        let c = placed.building.footprint.corners().map(DVec2::from);
+        let centre = DVec2::from(placed.building.footprint.centre);
+        for k in 0..4 {
+            let (a, b) = (c[k], c[(k + 1) % 4]);
+            let mid = (a + b) * 0.5;
+            if a.distance(b) < 4.5 || !inside(mid) {
+                continue;
+            }
+            let Some(axis) = (b - a).try_normalize() else {
+                continue;
+            };
+            let mut out = axis.perp();
+            if out.dot(mid - centre) < 0.0 {
+                out = -out;
+            }
+            if let Some(chance) = match_shop_edge(mid, axis, out, streets, gen_edges) {
+                walls.push(crate::street_detail::ShopWall {
+                    a,
+                    b,
+                    out,
+                    base_y: placed.ground_m + BUILDING_EMBED_M,
+                    height: placed.building.height_m,
+                    commercial_chance: chance,
+                });
+            }
+        }
+    }
+}
+
+/// Returns the commercial probability for a building wall edge if it faces a mapped street or
+/// generated block sidewalk with at least `0.8 m` clearance from the carriageway.
+fn match_shop_edge(
+    mid: DVec2,
+    axis: DVec2,
+    out: DVec2,
+    streets: &crate::frontages::StreetFrontages,
+    gen_edges: &[(DVec2, DVec2, DVec2, f64)],
+) -> Option<f64> {
+    let mut best: Option<(f64, f64)> = None;
+    for (a, b, half) in streets.beside(mid, 12.0) {
+        let Some(sa) = (b - a).try_normalize() else {
+            continue;
+        };
+        if sa.dot(axis).abs() < 0.85 {
+            continue;
+        }
+        let len = a.distance(b);
+        let along = (mid - a).dot(sa);
+        if along < -1.0 || along > len + 1.0 {
+            continue;
+        }
+        let to_street = (a + sa * along.clamp(0.0, len)) - mid;
+        let dist = to_street.length();
+        let clearance = dist - half;
+        if (0.8..=7.0).contains(&clearance) && to_street.dot(out) > 0.0 {
+            let chance = if half >= 3.5 { 0.80 } else { 0.50 };
+            if best.is_none_or(|(d, _)| dist < d) {
+                best = Some((dist, chance));
+            }
+        }
+    }
+    if let Some((_, chance)) = best {
+        return Some(chance);
+    }
+    for &(a, b, edge_out, sw) in gen_edges {
+        let Some(ea) = (b - a).try_normalize() else {
+            continue;
+        };
+        if ea.dot(axis).abs() < 0.85 || edge_out.dot(out) < 0.85 {
+            continue;
+        }
+        let len = a.distance(b);
+        let along = (mid - a).dot(ea);
+        if along < -1.0 || along > len + 1.0 {
+            continue;
+        }
+        let proj = a + ea * along.clamp(0.0, len);
+        if mid.distance(proj) <= 2.5 {
+            return Some(if sw >= 2.2 { 0.80 } else { 0.50 });
+        }
+    }
+    None
+}
+
+impl TileJob {
     /// Stands the region's mapped playgrounds whose centres lie in this tile, where the
     /// middle of each is clear of the mapped buildings, railways, landmarks and water, and keeps
     /// every generated house and road off the parks of those in and near it (Paris's and Tokyo's

@@ -783,6 +783,20 @@ pub struct Solid {
     roof: [u8; 3],
 }
 
+impl Solid {
+    /// Outer ground-level ring, ground height (m), and top height (m) for walls eligible to host
+    /// streetfront commercial shopfronts.
+    pub(crate) fn streetfront_outline(&self) -> Option<(&[DVec2], f32, f32)> {
+        (self.base <= 0.15
+            && self.top >= 4.0
+            && self.form == 0
+            && !self.point
+            && !self.rings.is_empty()
+            && self.rings[0].len() >= 3)
+            .then(|| (self.rings[0].as_slice(), self.ground_m, self.top))
+    }
+}
+
 impl Inputs {
     pub fn pending(&self) -> bool {
         !self.frames.is_empty() || !self.approaches.is_empty() || self.roads.pending()
