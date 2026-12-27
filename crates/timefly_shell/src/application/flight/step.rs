@@ -140,18 +140,21 @@ pub fn fly_step_reporting(
 ) -> (FlyState, Option<FlyBumped>) {
     let dt = step_dt(&input);
     let FlyWish { yaw, velocity, agl } = fly_wish(&state, &input, &surface_m);
+    let (moved, bumped) = sweep_fly(state, velocity, dt, input.confined, &surface_m, obstacles);
+    let agl_m = f64::from(agl);
+    let floor_cap = f64::from(FLY_CLEARANCE_M) + 1e-3;
+    let agl_after = moved.pos_m.y - surface_m(moved.pos_m.x, moved.pos_m.z);
+    let descent_blocked = velocity.y < 0.0
+        && ((agl_m <= floor_cap && agl_after <= floor_cap)
+            || (dt > 0.0 && moved.pos_m.y >= state.pos_m.y - 1e-6));
+    let effective_vy = if descent_blocked { 0.0 } else { velocity.y };
     let auto_look = if input.look_delta.y == 0.0 {
         let fwd = (Quat::from_rotation_y(yaw) * Vec3::NEG_Z).as_dvec3();
-        timefly_core::flight::chase::motion_look_pitch_deg(
-            f64::from(agl),
-            velocity.dot(fwd),
-            velocity.y,
-        )
+        timefly_core::flight::chase::motion_look_pitch_deg(agl_m, velocity.dot(fwd), effective_vy)
     } else {
         None
     };
     let pitch = view_pitch(&state, &input, velocity != DVec3::ZERO, auto_look);
-    let (moved, bumped) = sweep_fly(state, velocity, dt, input.confined, surface_m, obstacles);
     (
         FlyState {
             yaw,
