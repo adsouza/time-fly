@@ -2101,8 +2101,12 @@ fn aa_line(dist: f32, width: f32, footprint: f32) -> f32 {
 fn parcel_meets_landmark(centre: vec2<f32>, axis: vec2<f32>, half_size: vec2<f32>, bucket: vec2<u32>) -> bool {
     let refs = CLEARING_SLOT + 1u + CLEARING_BUCKET_SLOTS + CLEARING_SUB_SLOTS;
     let side = vec2<f32>(-axis.y, axis.x);
-    for (var k = bucket.x; k < bucket.x + bucket.y; k++) {
-        let i = patch_cell(refs + k / 4u, k % 4u);
+    var k = bucket.x;
+    let end = bucket.x + bucket.y;
+    while k < end {
+        let r = k;
+        k += 1u;
+        let i = patch_cell(refs + r / 4u, r % 4u);
         let rect = terrain_patch(refs + CLEARING_REF_SLOTS + i);
         if rect.cells.w != 1u && rect.cells.w != LAWN_CODE { continue; }
         let along = vec2<f32>(bitcast<f32>(rect.cells.x), -bitcast<f32>(rect.cells.y));
@@ -2127,8 +2131,12 @@ fn parcel_meets_landmark(centre: vec2<f32>, axis: vec2<f32>, half_size: vec2<f32
 fn parcel_meets_town(centre: vec2<f32>, axis: vec2<f32>, half_size: vec2<f32>, bucket: vec2<u32>) -> bool {
     let refs = CLEARING_SLOT + 1u + CLEARING_BUCKET_SLOTS + CLEARING_SUB_SLOTS;
     let side = vec2<f32>(-axis.y, axis.x);
-    for (var k = bucket.x; k < bucket.x + bucket.y; k++) {
-        let i = patch_cell(refs + k / 4u, k % 4u);
+    var k = bucket.x;
+    let end = bucket.x + bucket.y;
+    while k < end {
+        let r = k;
+        k += 1u;
+        let i = patch_cell(refs + r / 4u, r % 4u);
         let town = terrain_patch(refs + CLEARING_REF_SLOTS + i);
         if town.cells.w != OUTLINE_CODE { continue; }
         let d = town.morph.xy - centre;

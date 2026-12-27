@@ -17,10 +17,9 @@ use bevy::render::{
 
 #[cfg(not(feature = "webgl"))]
 use super::SAVED_TABLE;
-use super::pages::{
-    BARE_BUDGET, BUDGET, Job, MOST_BUDGETS, MOST_JOBS, Pace, Pages, WEBGL_BARE_BUDGET,
-    WEBGL_BUDGET, WEBGL_MOST_BUDGETS,
-};
+use super::pages::{Job, MOST_JOBS, Pages, tile_pace};
+#[cfg(test)]
+use super::pages::{MOST_BUDGETS, Pace};
 use super::select::{Detail, PAGE, Tile, Wanted};
 use super::{GroundTiles, PAGES_A_SIDE, Painted, SAVED_FORMATS, SavedImages};
 use crate::terrain::TerrainScene;
@@ -532,28 +531,14 @@ fn plan(
     drawing.jobs = tiles.pages.plan(
         &tiles.wanted,
         &tiles.creeping,
-        Pace {
+        tile_pace(
             height,
             reach,
-            flies: tiles.flies,
-            budget: if cfg!(all(feature = "webgl", target_arch = "wasm32")) {
-                if shown {
-                    WEBGL_BUDGET
-                } else {
-                    WEBGL_BARE_BUDGET
-                }
-            } else if shown {
-                BUDGET
-            } else {
-                BARE_BUDGET
-            },
-            max_budgets: if cfg!(all(feature = "webgl", target_arch = "wasm32")) {
-                WEBGL_MOST_BUDGETS
-            } else {
-                MOST_BUDGETS
-            },
-            allow_fine: !(cfg!(all(feature = "webgl", target_arch = "wasm32")) && tiles.mobile),
-        },
+            tiles.flies,
+            shown,
+            cfg!(all(feature = "webgl", target_arch = "wasm32")),
+            tiles.mobile,
+        ),
     );
     // Group jobs by array layer so `draw` issues one 3-MRT render pass per layer.
     let per_layer = PAGES_A_SIDE.pow(2);

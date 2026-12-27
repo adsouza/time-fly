@@ -376,7 +376,7 @@ fn spawn_notices(
             TextColor(TEXT_COLOR.with_alpha(0.7)),
             Pickable::IGNORE,
         ));
-    // Non-blocking WebGL status pill while early region frames construct nearby buildings.
+    // Non-blocking WebGL status pill centered on screen while early region frames construct buildings.
     commands
         .spawn((
             Name::new("Building construction notice"),
@@ -386,8 +386,10 @@ fn spawn_notices(
                 position_type: PositionType::Absolute,
                 left: px(0),
                 right: px(0),
-                top: percent(8),
+                top: px(0),
+                bottom: px(0),
                 justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
                 display: Display::None,
                 ..default()
             },
@@ -714,5 +716,27 @@ mod tests {
         // Yields immediately to higher-priority overlays.
         assert!(notice.advance(true, false, 0.05));
         assert!(!notice.advance(true, true, 0.05));
+    }
+
+    #[test]
+    fn the_building_construction_notice_spawns_centered() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins);
+        app.add_systems(Startup, spawn_notices);
+        app.update();
+        let world = app.world_mut();
+        let (node, pickable) = world
+            .query_filtered::<(&Node, &Pickable), With<BuildingNotice>>()
+            .single(world)
+            .expect("building construction notice");
+        assert_eq!(node.position_type, PositionType::Absolute);
+        assert_eq!(node.left, px(0));
+        assert_eq!(node.right, px(0));
+        assert_eq!(node.top, px(0));
+        assert_eq!(node.bottom, px(0));
+        assert_eq!(node.justify_content, JustifyContent::Center);
+        assert_eq!(node.align_items, AlignItems::Center);
+        assert_eq!(node.display, Display::None);
+        assert_eq!(*pickable, Pickable::IGNORE);
     }
 }

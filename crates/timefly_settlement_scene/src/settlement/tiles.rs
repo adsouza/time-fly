@@ -499,6 +499,31 @@ impl SettlementTiles {
     }
 }
 
+/// On WebGL2, coalesce clearing uploads while settlement tiles stream in so each arriving tile
+/// does not re-upload `CLEARING_SLOTS` and spoil overlapping ground tiles every frame.
+const CLEARINGS_COALESCE_TILES: u64 = 8;
+
+fn should_flush_clearings(
+    last: Option<(u64, u64, [f64; 2])>,
+    now: (u64, u64, [f64; 2]),
+    settled: bool,
+    coalesce: bool,
+) -> bool {
+    if last == Some(now) {
+        return false;
+    }
+    if !coalesce || settled {
+        return true;
+    }
+    let Some((last_gen, last_rev, last_centre)) = last else {
+        return true;
+    };
+    last_gen != now.0
+        || last_centre != now.2
+        || last_rev == 0
+        || now.1.saturating_sub(last_rev) >= CLEARINGS_COALESCE_TILES
+}
+
 /// Hands the shown tiles' clearings to the terrain's paint ([`TerrainClearings`]), so no field
 /// parcel or painted forest runs under a settlement (as no tree stands in its clearing), with
 /// the paint's window round the camera, snapped to its buckets. Rebuilt only when the shown
@@ -520,7 +545,12 @@ pub(super) fn paint_clearings(
     let side = f64::from(CLEARING_BUCKET_M);
     let centre = [view.camera_local_m.x, view.camera_local_m.z].map(|c| (c / side).round() * side);
     let signature = (tiles.generation, tiles.shown_revision, centre);
-    if last.as_ref() == Some(&signature) {
+    if !should_flush_clearings(
+        *last,
+        signature,
+        tiles.settled(),
+        cfg!(all(feature = "webgl", target_arch = "wasm32")),
+    ) {
         return;
     }
     let mut keys: Vec<SettlementTileKey> = tiles.shown.keys().copied().collect();
@@ -1045,4 +1075,71 @@ pub fn tier_ranges(
     bevy::camera::visibility::VisibilityRange,
 ) {
     tier_ranges_scaled(band, 1.0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn clearings_coalesce_during_webgl_streaming_and_flush_on_boundaries() {
+        let c0 = [0.0, 0.0];
+        let c1 = [2_000.0, 0.0];
+        // Unchanged signature never flushes.
+        assert!(!should_flush_clearings(
+            Some((1, 2, c0)),
+            (1, 2, c0),
+            false,
+            true
+        ));
+        assert!(!should_flush_clearings(
+            Some((1, 2, c0)),
+            (1, 2, c0),
+            true,
+            false
+        ));
+        // Without coalescing every change flushes immediately.
+        assert!(should_flush_clearings(
+            Some((1, 1, c0)),
+            (1, 2, c0),
+            false,
+            false
+        ));
+        // First flush (None or last_rev == 0) always runs immediately.
+        assert!(should_flush_clearings(None, (1, 1, c0), false, true));
+        assert!(should_flush_clearings(
+            Some((1, 0, c0)),
+            (1, 1, c0),
+            false,
+            true
+        ));
+        // Intermediate tiles coalesce until CLEARINGS_COALESCE_TILES arrive.
+        for rev in 2..CLEARINGS_COALESCE_TILES + 1 {
+            let want = rev == CLEARINGS_COALESCE_TILES + 1;
+            assert_eq!(
+                should_flush_clearings(Some((1, 1, c0)), (1, rev, c0), false, true),
+                want,
+                "rev={rev}"
+            );
+        }
+        // Settled, generation change, or camera bucket move always flush immediately.
+        assert!(should_flush_clearings(
+            Some((1, 1, c0)),
+            (1, 2, c0),
+            true,
+            true
+        ));
+        assert!(should_flush_clearings(
+            Some((1, 1, c0)),
+            (2, 2, c0),
+            false,
+            true
+        ));
+        assert!(should_flush_clearings(
+            Some((1, 1, c0)),
+            (1, 2, c1),
+            false,
+            true
+        ));
+    }
 }
