@@ -86,6 +86,18 @@ pub fn lit_height_m(grid: &RegionGrid, x_m: f64, z_m: f64) -> f32 {
 /// the craters, then (with `pads`) the landmark pads: the order the shader's records keep
 /// (`volcanic_rows`), so the lit ground never reads a pad.
 fn height_with(grid: &RegionGrid, x_m: f64, z_m: f64, banks: Option<f32>, pads: bool) -> f32 {
+    height_pair(grid, x_m, z_m, banks, pads).0
+}
+
+/// Returns `(ground, field_ground)`: the final terrain height after folding `ground_features`,
+/// and the blended field elevation (with river banks when `banks.is_some()`) before them.
+fn height_pair(
+    grid: &RegionGrid,
+    x_m: f64,
+    z_m: f64,
+    banks: Option<f32>,
+    pads: bool,
+) -> (f32, f32) {
     let s = blend_weight(grid, x_m, z_m);
     let inner = &grid.inner;
     let at = taps(inner, x_m, z_m);
@@ -111,7 +123,7 @@ fn height_with(grid: &RegionGrid, x_m: f64, z_m: f64, banks: Option<f32>, pads: 
             })
     };
     let ground = fold(false, blended);
-    if pads { fold(true, ground) } else { ground }
+    (if pads { fold(true, ground) } else { ground }, blended)
 }
 
 /// Upper bound on bilinear terrain height within a square centred on (x, z).
@@ -208,10 +220,17 @@ pub struct WaterSample {
 /// level, not one dropping toward the dry texels' `h − NO_WATER_DROP_M`. The shoreline is then
 /// the terrain's own `h = L` contour. Rivers keep the plain blend.
 pub fn blended_water(grid: &RegionGrid, x_m: f64, z_m: f64) -> WaterSample {
-    sample_water(grid, x_m, z_m, blended_height_m(grid, x_m, z_m))
+    let (ground, field_ground) = height_pair(grid, x_m, z_m, Some(detail::FINEST_QUAD_M), true);
+    sample_water(grid, x_m, z_m, ground, field_ground)
 }
 
-fn sample_water(grid: &RegionGrid, x_m: f64, z_m: f64, ground: f32) -> WaterSample {
+fn sample_water(
+    grid: &RegionGrid,
+    x_m: f64,
+    z_m: f64,
+    ground: f32,
+    field_ground: f32,
+) -> WaterSample {
     if let Some(w) = gorge_water(grid, x_m, z_m, ground) {
         return w;
     }
@@ -224,10 +243,19 @@ fn sample_water(grid: &RegionGrid, x_m: f64, z_m: f64, ground: f32) -> WaterSamp
     // Where the apron has no weight it is not read.
     let a = if s > 0.0 { read(&grid.apron) } else { i };
     let mix = |k: usize| i[k] + (a[k] - i[k]) * s;
-    let level_m = mix(0);
+    let raw_level_m = mix(0);
+    // Dry analytic cuts (such as open-pit mines or dry craters) must not expose the dry field's
+    // `h - NO_WATER_DROP_M` sentinel or an adjacent shore's level as phantom water; match the
+    // water shader, which interpolates per-texel `level - field_elevation`.
+    let field_thickness_m = raw_level_m - field_ground;
+    let (level_m, thickness_m) = if ground < field_ground && field_thickness_m <= 0.0 {
+        (ground + field_thickness_m, field_thickness_m)
+    } else {
+        (raw_level_m, raw_level_m - ground)
+    };
     WaterSample {
         level_m,
-        thickness_m: level_m - ground,
+        thickness_m,
         ribbon_m: mix(1) - mix(2).abs(),
         half_width_m: mix(1),
         flow: [mix(3), mix(4)],
@@ -415,8 +443,8 @@ fn bilerp(v: [f32; 4], fu: f32, fv: f32) -> f32 {
 
 /// The flight floor follows the drawn water inside its ribbon and the terrain elsewhere.
 pub fn blended_surface_m(grid: &RegionGrid, x_m: f64, z_m: f64) -> f32 {
-    let ground = blended_height_m(grid, x_m, z_m);
-    let water = sample_water(grid, x_m, z_m, ground);
+    let (ground, field_ground) = height_pair(grid, x_m, z_m, Some(detail::FINEST_QUAD_M), true);
+    let water = sample_water(grid, x_m, z_m, ground, field_ground);
     if water.ribbon_m >= 0.0 {
         ground.max(water.level_m)
     } else {
@@ -430,8 +458,8 @@ pub fn water_stands_over(grid: &RegionGrid, x_m: f64, z_m: f64, over_m: f32) -> 
     if plainly_dry(grid, x_m, z_m, 0.0) {
         return false;
     }
-    let ground = blended_height_m(grid, x_m, z_m);
-    let water = sample_water(grid, x_m, z_m, ground);
+    let (ground, field_ground) = height_pair(grid, x_m, z_m, Some(detail::FINEST_QUAD_M), true);
+    let water = sample_water(grid, x_m, z_m, ground, field_ground);
     water.ribbon_m >= 0.0 && water.level_m > ground + over_m
 }
 

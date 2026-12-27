@@ -1520,3 +1520,136 @@ fn plainly_dry_ground_reads_dry_in_full() {
     }
     assert!(settled * 10 > dry * 7, "{settled} of {dry}");
 }
+
+/// An open-pit mine or sheer pit cut deeper than `NO_WATER_DROP_M` into dry ground stays dry
+/// instead of exposing the dry field's `h - NO_WATER_DROP_M` sentinel as phantom water.
+#[test]
+fn an_open_pit_cut_into_dry_ground_stays_dry() {
+    use crate::region::ground_feature::{GroundFeature, GroundShape};
+    for shape in [
+        GroundShape::Pit {
+            yaw_rad: 0.0,
+            depth_m: 160.0,
+            half_width_m: 1_200.0,
+        },
+        GroundShape::Cone {
+            depth_m: 240.0,
+            slope: 0.0,
+            extent_m: 1_800.0,
+        },
+    ] {
+        let mut grid = test_grid();
+        for f in [&mut grid.inner, &mut grid.apron] {
+            f.elevation_m_mut().fill(76.0);
+            f.water_level_m_mut().fill(76.0 - NO_WATER_DROP_M as f32);
+        }
+        grid.inner.ground_features_mut().push(GroundFeature {
+            centre: [0.0, 0.0],
+            half_span_m: 1_731.0,
+            elevation_m: 106.0,
+            shape,
+        });
+        let ground = blended_height_m(&grid, 0.0, 0.0);
+        let water = blended_water(&grid, 0.0, 0.0);
+        assert!(
+            ground < -50.0,
+            "{shape:?}: expected deep pit floor, got {ground}"
+        );
+        assert_eq!(water.thickness_m, -(NO_WATER_DROP_M as f32), "{shape:?}");
+        assert!(water.level_m <= ground, "{shape:?}: {water:?}");
+        assert_eq!(blended_surface_m(&grid, 0.0, 0.0), ground, "{shape:?}");
+        assert!(!water_stands_over(&grid, 0.0, 0.0, 0.0), "{shape:?}");
+        assert!(!drawn::drawn_wet(&grid, 0.0, 0.0), "{shape:?}");
+    }
+}
+
+/// A pit cut into the dry half of a shore cell beside a lake must not fill to the adjacent
+/// lake's surface level while the field ground itself is above the lake.
+#[test]
+fn a_pit_on_a_dry_shore_cell_does_not_flood_from_an_adjacent_lake() {
+    use crate::region::ground_feature::{GroundFeature, GroundShape};
+    const L: f32 = 100.0;
+    let mut grid = test_grid();
+    let texel = grid.inner.spacing_m();
+    for f in [&mut grid.inner, &mut grid.apron] {
+        let elevation_m: Vec<f32> = texels_of(f, |x, _| (100.0 + 0.05 * x) as f32);
+        f.elevation_m_mut().copy_from_slice(&elevation_m);
+        let water_level_m: Vec<f32> = f
+            .elevation_m()
+            .iter()
+            .map(|&h| if h < L { L } else { h - NO_WATER_DROP_M as f32 })
+            .collect();
+        f.water_level_m_mut().copy_from_slice(&water_level_m);
+    }
+    let pit_x = (0.4 * texel) as f32;
+    grid.inner.ground_features_mut().push(GroundFeature {
+        centre: [pit_x, 0.0],
+        half_span_m: 30.0,
+        elevation_m: 106.0,
+        shape: GroundShape::Pit {
+            yaw_rad: 0.0,
+            depth_m: 66.0,
+            half_width_m: 30.0,
+        },
+    });
+    let pit_ground = blended_height_m(&grid, f64::from(pit_x), 0.0);
+    let pit_water = blended_water(&grid, f64::from(pit_x), 0.0);
+    assert!(pit_ground < 50.0, "got {pit_ground}");
+    assert!(pit_water.thickness_m <= 0.0, "{pit_water:?}");
+    assert!(pit_water.level_m <= pit_ground, "{pit_water:?}");
+    assert_eq!(blended_surface_m(&grid, f64::from(pit_x), 0.0), pit_ground);
+
+    let lake_x = -0.4 * texel;
+    let lake_water = blended_water(&grid, lake_x, 0.0);
+    assert_eq!(lake_water.level_m, L);
+    assert!(lake_water.thickness_m > 0.0, "{lake_water:?}");
+}
+
+/// Wet gorge cuts keep their explicit `GorgeWater` surface, and raised island knobs stay dry
+/// where they emerge above sea level.
+#[test]
+fn wet_gorge_cuts_and_raised_islands_keep_their_water_and_land() {
+    use crate::region::ground_feature::GroundFeature;
+    let mut gorge_grid = test_grid();
+    for f in [&mut gorge_grid.inner, &mut gorge_grid.apron] {
+        f.elevation_m_mut().fill(500.0);
+        f.water_level_m_mut().fill(500.0 - NO_WATER_DROP_M as f32);
+    }
+    gorge_grid
+        .inner
+        .ground_features_mut()
+        .push(GroundFeature::gorge(
+            [-500.0, 0.0],
+            [500.0, 0.0],
+            [200.0, 200.0],
+            40.0,
+        ));
+    gorge_grid
+        .inner
+        .ground_features_mut()
+        .push(GroundFeature::gorge_water(
+            [-500.0, 0.0],
+            [500.0, 0.0],
+            [210.0, 210.0],
+            40.0,
+        ));
+    let w = blended_water(&gorge_grid, 0.0, 0.0);
+    assert_eq!(w.level_m, 210.0);
+    assert_eq!(w.thickness_m, 10.0);
+    assert!(drawn::drawn_wet(&gorge_grid, 0.0, 0.0));
+
+    let mut island_grid = test_grid();
+    for f in [&mut island_grid.inner, &mut island_grid.apron] {
+        f.elevation_m_mut().fill(-20.0);
+        f.water_level_m_mut().fill(0.0);
+    }
+    island_grid
+        .inner
+        .ground_features_mut()
+        .push(GroundFeature::knob([0.0, 0.0], 200.0, 50.0));
+    let peak = blended_height_m(&island_grid, 0.0, 0.0);
+    let peak_water = blended_water(&island_grid, 0.0, 0.0);
+    assert_eq!(peak, 50.0);
+    assert_eq!(peak_water.thickness_m, -50.0);
+    assert!(!drawn::drawn_wet(&island_grid, 0.0, 0.0));
+}
