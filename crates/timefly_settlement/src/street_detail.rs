@@ -18,7 +18,7 @@ use crate::frontages::StreetFrontages;
 use crate::prelude::*;
 use bevy_math::DVec2;
 use timefly_core::settlement::OrientedRect;
-use timefly_core::settlement::city::shopfronts::PharmacyEmblem;
+use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, SignLanguage};
 use timefly_core::settlement::city::street_detail::{
     CYCLE_LANE_M, CYCLE_TRACK_M, Cycle, KERB_M, Kind, LampStyle, Markings, Mounting, Placed, Sides,
     Sidewalk, Style, sidewalk_m,
@@ -30,7 +30,7 @@ mod generic;
 mod shop_props;
 mod shopfronts;
 pub use generic::{CrossingSpot, GenericSpec, collect_crossings, furnish_block, furnish_generic};
-pub use shopfronts::{ShopWall, place_shopfronts, shopfront_signs_mesh};
+pub use shopfronts::{ShopWall, place_shopfronts, shopfront_signs_meshes};
 
 /// A street's pieces are built within this distance (m) of the camera and dropped past
 /// [`KEEP_M`]; they fade out over [`FADE_M`] before it.
@@ -177,6 +177,7 @@ pub enum Piece {
         width: f32,
         height: f32,
         shop_id: u16,
+        lang: SignLanguage,
         emblem: PharmacyEmblem,
         wire_to: Option<Vec3>,
     },
@@ -1177,6 +1178,7 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
                 width,
                 height,
                 shop_id,
+                lang,
                 emblem,
                 wire_to,
             } => {
@@ -1187,6 +1189,7 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
                     *width,
                     *height,
                     *shop_id,
+                    *lang,
                     *emblem,
                     wire_to.map(|w| w - o),
                 );

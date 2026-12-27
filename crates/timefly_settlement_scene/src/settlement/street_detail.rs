@@ -13,8 +13,9 @@ use bevy::prelude::*;
 use super::tiles::{SettlementTileKey, SettlementTiles, ShownTile};
 use crate::scene::PlantView;
 use crate::scene::TERRAIN_LAYER;
+use timefly_core::settlement::city::shopfronts::SignLanguage;
 use timefly_settlement::street_detail::{
-    BUILT_PER_FRAME, FADE_M, KEEP_M, Piece, SPAWN_M, model, shopfront_signs_mesh,
+    BUILT_PER_FRAME, FADE_M, KEEP_M, Piece, SPAWN_M, model, shopfront_signs_meshes,
 };
 use timefly_settlement::survey::CHUNK_M;
 
@@ -29,7 +30,7 @@ pub(super) struct Drawn {
     materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
     slab_materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
     paint_materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
-    sign_material: Option<Handle<StandardMaterial>>,
+    sign_materials: HashMap<SignLanguage, Handle<StandardMaterial>>,
 }
 
 const SLAB_DEPTH_BIAS: f32 = super::survey::GROUND_ROAD_DEPTH_BIAS + 100.0;
@@ -62,6 +63,9 @@ pub(super) fn draw(
         }
         keep
     });
+    if drawn.built.is_empty() && drawn.sign_materials.len() > 2 {
+        drawn.sign_materials.clear();
+    }
     queue.sort_by(|a, b| a.0.total_cmp(&b.0));
     for (_, id, origin, tile_origin, pieces) in queue.into_iter().take(BUILT_PER_FRAME) {
         let parent = build(
@@ -202,13 +206,14 @@ fn build(
             ));
         }
     }
-    if let Some(sign_mesh) = shopfront_signs_mesh(pieces, centre) {
+    for (lang, sign_mesh) in shopfront_signs_meshes(pieces, centre) {
         let sign_mat = drawn
-            .sign_material
-            .get_or_insert_with(|| {
+            .sign_materials
+            .entry(lang)
+            .or_insert_with(|| {
                 materials.add(StandardMaterial {
                     base_color: Color::WHITE,
-                    base_color_texture: Some(images.add(super::shop_signs::build_sign_atlas())),
+                    base_color_texture: Some(images.add(super::shop_signs::build_sign_atlas(lang))),
                     emissive: crate::scene::shade_floor_emissive(Color::srgb(0.65, 0.65, 0.65)),
                     perceptual_roughness: 0.78,
                     reflectance: 0.2,
@@ -341,6 +346,7 @@ mod tests {
                 width: 5.0,
                 height: 3.4,
                 shop_id: 0,
+                lang: SignLanguage::English,
                 emblem: PharmacyEmblem::GreenCross,
                 wire_to: None,
             },
@@ -370,7 +376,7 @@ mod tests {
         assert!(!drawn.paint_materials.is_empty());
         assert!(!drawn.slab_materials.is_empty());
         assert!(!drawn.materials.is_empty());
-        assert!(drawn.sign_material.is_some());
+        assert!(!drawn.sign_materials.is_empty());
         let mut ranges = app
             .world_mut()
             .query_filtered::<&VisibilityRange, With<ChildOf>>();

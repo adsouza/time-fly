@@ -170,7 +170,7 @@ const DRAVIDIAN_NORTH: [(f64, f64); 11] = [
 ];
 
 /// Whether an Indian town is south of [`DRAVIDIAN_NORTH`].
-fn in_dravidian_india(lat: f64, lon: f64) -> bool {
+pub(crate) fn in_dravidian_india(lat: f64, lon: f64) -> bool {
     let (first, last) = (
         DRAVIDIAN_NORTH[0],
         DRAVIDIAN_NORTH[DRAVIDIAN_NORTH.len() - 1],
@@ -220,7 +220,7 @@ pub fn street_language(geo: GeoDir, age: YearsBp) -> Option<LanguageGroup> {
 }
 
 /// Whether `geo` lies in Australia, or within the outline's coastal slack of it.
-fn in_australia(geo: GeoDir) -> bool {
+pub(crate) fn in_australia(geo: GeoDir) -> bool {
     let regions = Regions::shipped();
     regions
         .containing_by_coast(geo)
