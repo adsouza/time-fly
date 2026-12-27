@@ -6,12 +6,14 @@
 //! and vegetation, and writes a [`RegionGrid`](timefly_core::region::grid::RegionGrid). It is a
 //! crate of its own so that an edit here rebuilds none of the core.
 
+pub mod climate;
 pub mod generate;
 mod generation_data;
 pub mod pass;
 pub mod ready;
 pub mod remote;
 pub mod run;
+pub mod tiles;
 
 #[cfg(test)]
 mod tests;

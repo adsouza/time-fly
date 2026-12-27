@@ -1849,7 +1849,7 @@ impl TileJob {
         roofs: &SurveyGround<f32>,
         end: usize,
     ) {
-        let (masses, city, detached, mapped, rows) = {
+        let (masses, city, detached, mapped, rows, patios) = {
             let (site, laid) = &self.sites[seat.index];
             let masses = laid.masses.len();
             // A city district whose houses no street-block box stands in for past the near band (a
@@ -1859,7 +1859,8 @@ impl TileJob {
             let mapped = matches!(site.origin, SiteOrigin::Skyline(d)
                 if skyline::has_mapped_footprints(d));
             let rows = matches!(site.origin, SiteOrigin::Skyline(d) if skyline::has_street_rows(d, source.grid.spec.snapshot.year()));
-            (masses, city, detached, mapped, rows)
+            let patios = timefly_core::settlement::maya::patios(site);
+            (masses, city, detached, mapped, rows, patios)
         };
         if city && seat.next < masses {
             let mass_list: Vec<(usize, Option<Building>)> = {
@@ -1919,6 +1920,9 @@ impl TileJob {
                         (Band::Detached, None)
                     } else if mapped {
                         (Band::Mapped, None)
+                    } else if patios && !city_landmark(&b) {
+                        // Its houses keep their own roofs afar, as no block stands in for them.
+                        (Band::BesideWall, None)
                     } else if rows && b.form == FORM_HOUSE {
                         (Band::StreetRow, None)
                     } else {

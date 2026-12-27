@@ -18,6 +18,7 @@ from mapbox_vector_tile.Mapbox import vector_tile_pb2
 import requests
 from shapely.geometry import box, shape
 import modern_road_codec
+import aisle_links
 import metro_flyovers
 from bake_ohm_roads import PROJECT, RoadWriter, _road_style
 from timefly_bake.log import traced
@@ -246,7 +247,7 @@ def _bake_group(directory, coords, output, pins, repin=False):
                 ) or props.get("indoor"):
                     continue
                 # The lanes between a parking lot's rows (Tony, 2026-12-22: "dispense with
-                # those in the game"); `strip_parking_aisles.py` took them out of older packs.
+                # those in the game"), but for the short pieces that join two roads, below.
                 if props.get("service") == "parking_aisle":
                     continue
                 kind = (
@@ -301,6 +302,9 @@ def _bake_group(directory, coords, output, pins, repin=False):
                     ]
                     writer.line(f.get("id", 0), [2026, 2027], style, geo)
                     counts[kind] += 1
+            if (x, y) not in _streets_only():
+                for link in aisle_links.rows(roads, x, y):
+                    writer.line(*link)
         frames = writer.finish(output, output, encode=modern_road_codec.encode)
     return source, frames, counts
 

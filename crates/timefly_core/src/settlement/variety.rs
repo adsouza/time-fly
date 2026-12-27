@@ -409,6 +409,8 @@ fn dwelling(design: Design) -> bool {
             | Kancha
             | Turf
             | Longhouse
+            | MayaHouse
+            | MayaRange
     )
 }
 
@@ -477,8 +479,8 @@ pub fn mix(site: &Site, age: YearsBp, out: &mut Layout) {
     let SiteOrigin::Fabric(d) = site.origin else {
         return;
     };
-    // Europe's town houses have mixed their own, blocks and all.
-    if d.town.is_some() {
+    // Europe's town houses and the Maya's patio groups have mixed their own.
+    if d.town.is_some() || super::maya::patios(site) {
         return;
     }
     let geo = render_to_geo(site.centre);

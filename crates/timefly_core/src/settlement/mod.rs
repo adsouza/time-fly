@@ -44,6 +44,7 @@ pub mod japan;
 pub mod languages;
 pub mod layout;
 pub mod madagascar;
+pub mod maya;
 mod ohm;
 pub mod oilfields;
 pub mod outline;

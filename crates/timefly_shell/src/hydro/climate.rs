@@ -20,100 +20,18 @@ use bevy::prelude::*;
 use serde::Deserialize;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::formats::Grid;
-use timefly_core::hydrology::climate::{
-    BIOME_ORDER, CLIMATE_GRID_COLS, CLIMATE_GRID_ROWS, Climate, ClimateTable, RegionClimate,
-    climate_bracket, is_climate_grid,
-};
+use timefly_core::hydrology::climate::{RegionClimate, is_climate_grid};
 use timefly_core::hydrology::params::CLIMATE_MAX_KA;
+pub use timefly_worldgen::climate::{
+    CLIMATE_MANIFEST_PATH, CLIMATE_MANIFEST_VERSION, CLIMATE_TABLE_JSON, ClimateManifestError,
+    ClimateTableError, climate_table, parse_climate_table,
+};
+use timefly_worldgen::climate::{ClimateFileEntry, ClimateManifestData};
 
 use crate::clock::LoadClock;
 use crate::data::{GlobeData, describe_load_error};
 use crate::grid_load::{GridLoad, admit};
 use crate::region::frames::{CpuGrid, CpuGridSettings};
-
-/// The climate manifest, relative to the asset root.
-pub const CLIMATE_MANIFEST_PATH: &str = "data/climate/manifest.json";
-/// The climate manifest version this build reads.
-pub const CLIMATE_MANIFEST_VERSION: u32 = 1;
-/// The owner's climate table, compiled in (Task 11's Python and `timefly_core`'s tests read the
-/// same file).
-pub const CLIMATE_TABLE_JSON: &str = include_str!("../../../../data/hydrology/climate_table.json");
-
-#[derive(Deserialize)]
-struct TableFile {
-    pet_mm: Vec<(f32, f32)>,
-    lake_evaporation_mm: Vec<(f32, f32)>,
-    turc_pike_n: f32,
-    tropical_turc_pike_n: Option<f32>,
-    floodplain_width_channels: f32,
-    ice_melt_runoff_mm: f32,
-    biome_climate: std::collections::HashMap<String, (f32, f32)>,
-}
-
-#[derive(Debug, thiserror::Error)]
-pub enum ClimateTableError {
-    #[error("invalid climate table: {0}")]
-    Json(#[from] serde_json::Error),
-    #[error("no biome_climate row for {0}")]
-    MissingBiome(String),
-    #[error("{0} is not an ascending breakpoint list")]
-    Breakpoints(&'static str),
-    #[error("floodplain_width_channels must be finite and nonnegative")]
-    FloodplainWidth,
-    #[error("{0} must be finite and positive")]
-    Exponent(&'static str),
-}
-
-/// Parses a climate table: breakpoint lists of `[°C, mm/yr]`, the Turc-Pike exponent, the ice
-/// melt runoff and `biome_climate` rows of `[precipitation mm/yr, temperature °C]` keyed by the
-/// [`BIOME_ORDER`] names.
-pub fn parse_climate_table(json: &str) -> Result<ClimateTable, ClimateTableError> {
-    let file: TableFile = serde_json::from_str(json)?;
-    let mut biome_climate = [Climate {
-        precip_mm: 0.0,
-        temp_c: 0.0,
-    }; 12];
-    for (k, biome) in BIOME_ORDER.iter().enumerate() {
-        let name = format!("{biome:?}");
-        let &(precip_mm, temp_c) = file
-            .biome_climate
-            .get(&name)
-            .ok_or(ClimateTableError::MissingBiome(name))?;
-        biome_climate[k] = Climate { precip_mm, temp_c };
-    }
-    for (key, points) in [
-        ("pet_mm", &file.pet_mm),
-        ("lake_evaporation_mm", &file.lake_evaporation_mm),
-    ] {
-        if points.is_empty() || points.windows(2).any(|w| w[0].0 >= w[1].0) {
-            return Err(ClimateTableError::Breakpoints(key));
-        }
-    }
-    if !file.floodplain_width_channels.is_finite() || file.floodplain_width_channels < 0.0 {
-        return Err(ClimateTableError::FloodplainWidth);
-    }
-    if !(file.turc_pike_n.is_finite() && file.turc_pike_n > 0.0) {
-        return Err(ClimateTableError::Exponent("turc_pike_n"));
-    }
-    let tropical_n = file.tropical_turc_pike_n.unwrap_or(file.turc_pike_n);
-    if !(tropical_n.is_finite() && tropical_n > 0.0) {
-        return Err(ClimateTableError::Exponent("tropical_turc_pike_n"));
-    }
-    Ok(ClimateTable {
-        pet_mm: file.pet_mm,
-        lake_evaporation_mm: file.lake_evaporation_mm,
-        turc_pike_n: file.turc_pike_n,
-        tropical_turc_pike_n: tropical_n,
-        floodplain_width_channels: file.floodplain_width_channels,
-        ice_melt_runoff_mm: file.ice_melt_runoff_mm,
-        biome_climate,
-    })
-}
-
-/// The shipped climate table. Its test guarantees it parses.
-pub fn climate_table() -> ClimateTable {
-    parse_climate_table(CLIMATE_TABLE_JSON).expect("the shipped climate table parses")
-}
 
 /// One baked age's grid in the manifest.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
@@ -140,45 +58,23 @@ impl ClimateFile {
     }
 }
 
+impl From<ClimateFileEntry> for ClimateFile {
+    fn from(entry: ClimateFileEntry) -> Self {
+        Self {
+            age_ka: entry.age_ka,
+            file: entry.file,
+            bytes: entry.bytes,
+            sha256: entry.sha256,
+        }
+    }
+}
+
 /// The parsed `data/climate/manifest.json`: the baked ages (ka, ascending) and their files.
 #[derive(Asset, TypePath, Clone, Debug, PartialEq)]
 pub struct ClimateManifest {
     pub manifest_sha256: String,
     pub ages_ka: Vec<f64>,
     pub files: Vec<ClimateFile>,
-}
-
-#[derive(Deserialize)]
-struct ManifestFile {
-    version: u32,
-    grid: GridShape,
-    ages_ka: Vec<f64>,
-    files: Vec<ClimateFile>,
-}
-
-#[derive(Deserialize)]
-struct GridShape {
-    rows: u32,
-    cols: u32,
-}
-
-/// Why the climate manifest could not be used.
-#[derive(Debug, thiserror::Error)]
-pub enum ClimateManifestError {
-    #[error("invalid climate manifest: {0}")]
-    Decode(#[from] serde_json::Error),
-    #[error("climate manifest version {0} is not supported (expected {CLIMATE_MANIFEST_VERSION})")]
-    Version(u32),
-    #[error(
-        "a {0} x {1} climate grid is not supported (expected {CLIMATE_GRID_ROWS} x {CLIMATE_GRID_COLS})"
-    )]
-    Shape(u32, u32),
-    #[error("the climate ages are not finite and ascending")]
-    Ages,
-    #[error("the climate files do not match the ages")]
-    FileAges,
-    #[error("{0:?} is not a plain file name")]
-    Filename(String),
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -193,44 +89,20 @@ impl ClimateManifest {
     /// Parses and checks a manifest: version [`CLIMATE_MANIFEST_VERSION`], the 1° grid, ages
     /// finite and strictly ascending, one plain file name per age.
     pub fn parse(bytes: &[u8]) -> Result<ClimateManifest, ClimateManifestError> {
-        let file: ManifestFile = serde_json::from_slice(bytes)?;
-        if file.version != CLIMATE_MANIFEST_VERSION {
-            return Err(ClimateManifestError::Version(file.version));
-        }
-        if (file.grid.rows, file.grid.cols) != (CLIMATE_GRID_ROWS, CLIMATE_GRID_COLS) {
-            return Err(ClimateManifestError::Shape(file.grid.rows, file.grid.cols));
-        }
-        let ascending = file.ages_ka.windows(2).all(|w| w[0] < w[1]);
-        if file.ages_ka.is_empty() || !ascending || file.ages_ka.iter().any(|a| !a.is_finite()) {
-            return Err(ClimateManifestError::Ages);
-        }
-        let matches = file.files.len() == file.ages_ka.len()
-            && file
-                .files
-                .iter()
-                .zip(&file.ages_ka)
-                .all(|(f, &a)| f.age_ka == a);
-        if !matches {
-            return Err(ClimateManifestError::FileAges);
-        }
-        if let Some(f) = file
-            .files
-            .iter()
-            .find(|f| f.file.is_empty() || f.file.contains(['/', '\\']) || f.file.starts_with('.'))
-        {
-            return Err(ClimateManifestError::Filename(f.file.clone()));
-        }
+        let data = ClimateManifestData::parse(bytes)?;
         Ok(ClimateManifest {
-            manifest_sha256: timefly_core::sha256::sha256_hex(bytes),
-            ages_ka: file.ages_ka,
-            files: file.files,
+            manifest_sha256: data.manifest_sha256,
+            ages_ka: data.ages_ka,
+            files: data.files.into_iter().map(ClimateFile::from).collect(),
         })
     }
 
     /// The files around `age` and the older one's weight, or `None` past the baked range
-    /// ([`climate_bracket`]), where the zonal rule applies.
+    /// ([`climate_bracket`](timefly_core::hydrology::climate::climate_bracket)), where the zonal
+    /// rule applies.
     pub fn bracket(&self, age: YearsBp) -> Option<([&ClimateFile; 2], f64)> {
-        let (younger, older, w) = climate_bracket(&self.ages_ka, age)?;
+        let (younger, older, w) =
+            timefly_core::hydrology::climate::climate_bracket(&self.ages_ka, age)?;
         Some(([&self.files[younger], &self.files[older]], w))
     }
 
@@ -661,7 +533,7 @@ mod tests {
         assert_eq!(t.pet_mm.len(), 6);
         assert_eq!(t.pet_mm[1], (-10.0, 120.0));
         assert_eq!(t.lake_evaporation_mm.last(), Some(&(30.0, 2200.0)));
-        let c = |precip_mm, temp_c| Climate { precip_mm, temp_c };
+        let c = |precip_mm, temp_c| timefly_core::hydrology::climate::Climate { precip_mm, temp_c };
         assert_eq!(t.biome(BiomeClass::HotDesert), c(60.0, 26.0));
         assert_eq!(t.biome(BiomeClass::Boreal), c(550.0, -2.0));
         assert_eq!(t.biome(BiomeClass::Alpine), c(900.0, -2.0));

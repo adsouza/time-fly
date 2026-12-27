@@ -33,14 +33,16 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
 CORE = "crates/timefly_core/src"
-EXAMPLES = ("crates/timefly/examples/ready_rivers.rs", "crates/timefly/examples/stop_passes")
+EXAMPLES = (
+    "crates/timefly_worldgen/examples/ready_rivers.rs",
+    "crates/timefly_worldgen/examples/stop_passes",
+)
 BUILD = (
-    "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", ".cargo",
-    "crates/timefly/Cargo.toml",
-    "crates/timefly_shell/Cargo.toml", "crates/timefly_shell/build.rs",
+    "Cargo.lock", "rust-toolchain.toml", ".cargo",
     "crates/timefly_core/Cargo.toml", "crates/timefly_core/build.rs",
     "crates/timefly_worldgen/Cargo.toml",
     "packaging/rivers_key.py",
@@ -127,16 +129,42 @@ def data_folders(sources):
 
 
 @traced
+def cargo_manifest_config(path=ROOT / "Cargo.toml"):
+    """Hash only the root Cargo.toml settings that affect `timefly_worldgen --release`."""
+    doc = tomllib.loads(path.read_text())
+    selected = {}
+    ws = doc.get("workspace", {})
+    ws_selected = {k: ws[k] for k in ("resolver", "dependencies") if k in ws}
+    if ws_selected:
+        selected["workspace"] = ws_selected
+    if doc.get("patch"):
+        selected["patch"] = doc["patch"]
+    all_profiles = doc.get("profile", {})
+    profiles = {}
+    todo = ["release"]
+    while todo:
+        name = todo.pop()
+        if name in profiles or name not in all_profiles:
+            continue
+        prof = all_profiles[name]
+        profiles[name] = prof
+        parent = prof.get("inherits")
+        if isinstance(parent, str):
+            todo.append(parent)
+    if profiles:
+        selected["profile"] = profiles
+    digest = hashlib.sha256(json.dumps(selected, sort_keys=True).encode()).hexdigest()
+    return f"Cargo.toml:release {digest}"
+
+
+@traced
 def sources():
     """The paths, from the repository root, that the rivers are made from."""
     architecture = _architecture()
     modules = [f"{CORE}/{name}" for name in reached(architecture.CONTEXTS)]
     examples = [p for e in EXAMPLES for p in module_files(e.removesuffix(".rs"))]
-    shell = named_modules("timefly", examples)
-    worldgen = named_modules("timefly_worldgen", [
-        *examples, *(p for module in shell for p in module_files(module)),
-    ])
-    modules += shell + worldgen
+    worldgen = named_modules("timefly_worldgen", examples)
+    modules += worldgen
     files = [p for module in modules for p in module_files(module)]
     folders = data_folders([architecture.production(p) for p in files])
     names = [p.relative_to(ROOT).as_posix() for p in files]
@@ -174,7 +202,7 @@ def bakes():
 @traced
 def inputs():
     paths = sources()
-    return [*committed(paths), *pins(paths), *bakes()]
+    return [*committed(paths), cargo_manifest_config(), *pins(paths), *bakes()]
 
 
 @traced

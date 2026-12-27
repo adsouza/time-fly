@@ -1,5 +1,10 @@
 {
-  "frames": 270782,
+  "aisle_link_packs": {
+    "first": 8554,
+    "links": 23037,
+    "packs": 641
+  },
+  "frames": 274445,
   "freeway_rows_by_layer": {
     "0": 607002,
     "1": 95013,

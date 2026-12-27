@@ -2,17 +2,26 @@
 //! calendar era, region- and era-aware pharmacy emblems, and the paired adjacent *Sole Mates*
 //! fishmonger + cobbler gag.
 //!
-//! All fascia signboards pack into one shared `1024 × 1024` texture atlas (`8 × 32` cells of
-//! `128 × 32` pixels each), so every storefront sign in a chunk renders in a single draw call.
+//! All fascia signboards pack into one shared `2048 × 2048` texture atlas (`8 × 32` cells of
+//! `256 × 64` pixels each), so every storefront sign in a chunk renders in a single draw call.
+
+mod translations;
+
+pub use translations::{SignLanguage, shop_name, shop_region, sign_language};
 
 use crate::deep_time::YearCe;
 
 pub const SHOP_ATLAS_COLS: u32 = 8;
 pub const SHOP_ATLAS_ROWS: u32 = 32;
-pub const SHOP_CELL_W: u32 = 128;
-pub const SHOP_CELL_H: u32 = 32;
+pub const SHOP_CELL_W: u32 = 256;
+pub const SHOP_CELL_H: u32 = 64;
 pub const SHOP_ATLAS_W: u32 = SHOP_ATLAS_COLS * SHOP_CELL_W;
 pub const SHOP_ATLAS_H: u32 = SHOP_ATLAS_ROWS * SHOP_CELL_H;
+
+/// Total number of commercial shop entries in [`SHOPS`].
+pub const SHOP_COUNT: usize = 252;
+
+const _: () = assert!(SHOPS.len() == SHOP_COUNT);
 
 /// First calendar year (CE) at which procedural urban commercial storefronts appear.
 pub const SHOPFRONTS_FROM_CE: f64 = 1200.0;
@@ -112,6 +121,53 @@ pub enum ShopProp {
     AwningOnly,
 }
 
+/// Bitmask of world regions where a commercial storefront archetype may appear.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
+pub struct ShopRegions(pub u16);
+
+impl ShopRegions {
+    pub const NORTH_AMERICA: Self = Self(1 << 0);
+    pub const LATIN_AMERICA: Self = Self(1 << 1);
+    pub const FRANGISTAN: Self = Self(1 << 2);
+    pub const MENA: Self = Self(1 << 3);
+    pub const SUB_SAHARAN_AFRICA: Self = Self(1 << 4);
+    pub const SOUTH_ASIA: Self = Self(1 << 5);
+    pub const EAST_ASIA: Self = Self(1 << 6);
+    pub const SOUTHEAST_ASIA: Self = Self(1 << 7);
+    pub const OCEANIA: Self = Self(1 << 8);
+    pub const EURASIA: Self = Self(1 << 9);
+    pub const GLOBAL: Self = Self(0x03FF);
+
+    /// Every distinct region flag.
+    pub const ALL_REGIONS: [Self; 10] = [
+        Self::NORTH_AMERICA,
+        Self::LATIN_AMERICA,
+        Self::FRANGISTAN,
+        Self::MENA,
+        Self::SUB_SAHARAN_AFRICA,
+        Self::SOUTH_ASIA,
+        Self::EAST_ASIA,
+        Self::SOUTHEAST_ASIA,
+        Self::OCEANIA,
+        Self::EURASIA,
+    ];
+
+    /// Combines two region bitmasks.
+    pub const fn or(self, other: Self) -> Self {
+        Self(self.0 | other.0)
+    }
+
+    /// Removes `other` from `self`.
+    pub const fn without(self, other: Self) -> Self {
+        Self(self.0 & !other.0)
+    }
+
+    /// Whether every bit in `other` is enabled in `self`.
+    pub const fn contains(self, other: Self) -> bool {
+        (self.0 & other.0) == other.0
+    }
+}
+
 /// One parody retail shop definition.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct ShopEntry {
@@ -123,6 +179,7 @@ pub struct ShopEntry {
     pub awning: Option<[u8; 3]>,
     pub sign_bg: [u8; 3],
     pub sign_fg: [u8; 3],
+    pub regions: ShopRegions,
 }
 
 const INF: f64 = f64::INFINITY;
@@ -145,6 +202,31 @@ const fn shop_entry(
         awning,
         sign_bg,
         sign_fg,
+        regions: ShopRegions::GLOBAL,
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+const fn regional_shop_entry(
+    name: &'static str,
+    prop: ShopProp,
+    badge: SignBadge,
+    (from_ce, until_ce): (f64, f64),
+    awning: Option<[u8; 3]>,
+    sign_bg: [u8; 3],
+    sign_fg: [u8; 3],
+    regions: ShopRegions,
+) -> ShopEntry {
+    ShopEntry {
+        name,
+        prop,
+        badge,
+        from_ce,
+        until_ce,
+        awning,
+        sign_bg,
+        sign_fg,
+        regions,
     }
 }
 
@@ -198,7 +280,7 @@ pub const SHOPS: &[ShopEntry] = &[
         C_CRIMSON,
         C_CREAM,
     ),
-    shop_entry(
+    regional_shop_entry(
         "Pho Real",
         ShopProp::NoodleBowl,
         SignBadge::None,
@@ -206,8 +288,12 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([158, 48, 38]),
         C_MAROON,
         C_GOLD,
+        ShopRegions::SOUTHEAST_ASIA
+            .or(ShopRegions::NORTH_AMERICA)
+            .or(ShopRegions::OCEANIA)
+            .or(ShopRegions::FRANGISTAN),
     ),
-    shop_entry(
+    regional_shop_entry(
         "Ramen Holiday",
         ShopProp::NoodleBowl,
         SignBadge::None,
@@ -215,8 +301,12 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([176, 52, 38]),
         C_CHARCOAL,
         C_GOLD,
+        ShopRegions::EAST_ASIA
+            .or(ShopRegions::SOUTHEAST_ASIA)
+            .or(ShopRegions::NORTH_AMERICA)
+            .or(ShopRegions::OCEANIA),
     ),
-    shop_entry(
+    regional_shop_entry(
         "Udon Know Me",
         ShopProp::NoodleBowl,
         SignBadge::None,
@@ -224,8 +314,12 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([38, 66, 108]),
         C_NAVY,
         C_CREAM,
+        ShopRegions::EAST_ASIA
+            .or(ShopRegions::SOUTHEAST_ASIA)
+            .or(ShopRegions::NORTH_AMERICA)
+            .or(ShopRegions::OCEANIA),
     ),
-    shop_entry(
+    regional_shop_entry(
         "Wok This Way",
         ShopProp::NoodleBowl,
         SignBadge::None,
@@ -233,6 +327,11 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([162, 46, 36]),
         C_RUST,
         C_WHITE,
+        ShopRegions::EAST_ASIA
+            .or(ShopRegions::SOUTHEAST_ASIA)
+            .or(ShopRegions::NORTH_AMERICA)
+            .or(ShopRegions::OCEANIA)
+            .or(ShopRegions::FRANGISTAN),
     ),
     shop_entry(
         "The Slurp Locker",
@@ -289,7 +388,7 @@ pub const SHOPS: &[ShopEntry] = &[
         C_COFFEE,
         C_GOLD,
     ),
-    shop_entry(
+    regional_shop_entry(
         "Naan of Your Business",
         ShopProp::Pretzel,
         SignBadge::None,
@@ -297,6 +396,10 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([168, 86, 42]),
         C_RUST,
         C_CREAM,
+        ShopRegions::SOUTH_ASIA
+            .or(ShopRegions::MENA)
+            .or(ShopRegions::FRANGISTAN)
+            .or(ShopRegions::NORTH_AMERICA),
     ),
     shop_entry(
         "Loaf Actually",
@@ -326,7 +429,7 @@ pub const SHOPS: &[ShopEntry] = &[
         C_CRIMSON,
         C_GOLD,
     ),
-    shop_entry(
+    regional_shop_entry(
         "Five Blokes",
         ShopProp::FastFoodSign,
         SignBadge::None,
@@ -334,8 +437,11 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([186, 36, 36]),
         C_CRIMSON,
         C_WHITE,
+        ShopRegions::NORTH_AMERICA
+            .or(ShopRegions::FRANGISTAN)
+            .or(ShopRegions::OCEANIA),
     ),
-    shop_entry(
+    regional_shop_entry(
         "Cluckingham Palace",
         ShopProp::Drumstick,
         SignBadge::None,
@@ -343,6 +449,9 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([172, 52, 36]),
         C_MAROON,
         C_GOLD,
+        ShopRegions::FRANGISTAN
+            .or(ShopRegions::NORTH_AMERICA)
+            .or(ShopRegions::OCEANIA),
     ),
     shop_entry(
         "Fry Hard",
@@ -399,7 +508,7 @@ pub const SHOPS: &[ShopEntry] = &[
         C_OLIVE,
         C_CREAM,
     ),
-    shop_entry(
+    regional_shop_entry(
         "Chai Hard",
         ShopProp::SteamingMug,
         SignBadge::None,
@@ -407,8 +516,12 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([152, 74, 38]),
         C_RUST,
         C_GOLD,
+        ShopRegions::SOUTH_ASIA
+            .or(ShopRegions::MENA)
+            .or(ShopRegions::SUB_SAHARAN_AFRICA)
+            .or(ShopRegions::EURASIA),
     ),
-    shop_entry(
+    regional_shop_entry(
         "Oolong Time No See",
         ShopProp::SteamingMug,
         SignBadge::None,
@@ -416,8 +529,9 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([44, 88, 68]),
         C_TEAL,
         C_CREAM,
+        ShopRegions::EAST_ASIA.or(ShopRegions::SOUTHEAST_ASIA),
     ),
-    shop_entry(
+    regional_shop_entry(
         "Matcha Made in Heaven",
         ShopProp::SteamingMug,
         SignBadge::None,
@@ -425,6 +539,10 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([76, 128, 68]),
         C_FOREST,
         C_WHITE,
+        ShopRegions::EAST_ASIA
+            .or(ShopRegions::NORTH_AMERICA)
+            .or(ShopRegions::OCEANIA)
+            .or(ShopRegions::FRANGISTAN),
     ),
     shop_entry(
         "Grounds for Divorce",
@@ -445,7 +563,7 @@ pub const SHOPS: &[ShopEntry] = &[
         C_GOLD,
     ),
     // Bars & pubs
-    shop_entry(
+    regional_shop_entry(
         "The Tipsy Turvy",
         ShopProp::BeerTankard,
         SignBadge::None,
@@ -453,8 +571,9 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([72, 42, 34]),
         C_MAROON,
         C_GOLD,
+        ShopRegions::GLOBAL.without(ShopRegions::MENA),
     ),
-    shop_entry(
+    regional_shop_entry(
         "Tequila Mockingbird",
         ShopProp::BeerTankard,
         SignBadge::None,
@@ -462,8 +581,9 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([44, 86, 74]),
         C_FOREST,
         C_GOLD,
+        ShopRegions::LATIN_AMERICA.or(ShopRegions::NORTH_AMERICA),
     ),
-    shop_entry(
+    regional_shop_entry(
         "The Pint of No Return",
         ShopProp::BeerTankard,
         SignBadge::None,
@@ -471,8 +591,11 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([62, 40, 32]),
         C_CHARCOAL,
         C_GOLD,
+        ShopRegions::FRANGISTAN
+            .or(ShopRegions::NORTH_AMERICA)
+            .or(ShopRegions::OCEANIA),
     ),
-    shop_entry(
+    regional_shop_entry(
         "Ale Mary",
         ShopProp::BeerTankard,
         SignBadge::None,
@@ -480,8 +603,11 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([52, 68, 44]),
         C_OLIVE,
         C_CREAM,
+        ShopRegions::FRANGISTAN
+            .or(ShopRegions::NORTH_AMERICA)
+            .or(ShopRegions::OCEANIA),
     ),
-    shop_entry(
+    regional_shop_entry(
         "The Swill & Spill",
         ShopProp::BeerTankard,
         SignBadge::None,
@@ -489,8 +615,9 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([86, 48, 34]),
         C_COFFEE,
         C_CREAM,
+        ShopRegions::GLOBAL.without(ShopRegions::MENA),
     ),
-    shop_entry(
+    regional_shop_entry(
         "Last Call Logistics",
         ShopProp::BeerTankard,
         SignBadge::None,
@@ -498,9 +625,10 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([38, 48, 66]),
         C_SLATE,
         C_GOLD,
+        ShopRegions::GLOBAL.without(ShopRegions::MENA),
     ),
     // General stores / bodegas / konbini / kirana / kiosko
-    shop_entry(
+    regional_shop_entry(
         "Family Martians",
         ShopProp::ProduceCrates,
         SignBadge::None,
@@ -508,8 +636,9 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([36, 134, 78]),
         C_COBALT,
         C_WHITE,
+        ShopRegions::EAST_ASIA.or(ShopRegions::SOUTHEAST_ASIA),
     ),
-    shop_entry(
+    regional_shop_entry(
         "Lawson & Order",
         ShopProp::ProduceCrates,
         SignBadge::None,
@@ -517,8 +646,9 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([38, 108, 174]),
         C_SKY,
         C_WHITE,
+        ShopRegions::EAST_ASIA.or(ShopRegions::SOUTHEAST_ASIA),
     ),
-    shop_entry(
+    regional_shop_entry(
         "Bodega Nights",
         ShopProp::ProduceCrates,
         SignBadge::None,
@@ -526,8 +656,9 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([176, 52, 42]),
         C_NAVY,
         C_GOLD,
+        ShopRegions::NORTH_AMERICA.or(ShopRegions::LATIN_AMERICA),
     ),
-    shop_entry(
+    regional_shop_entry(
         "Cat-on-the-Counter Deli",
         ShopProp::ProduceCrates,
         SignBadge::Cat,
@@ -535,8 +666,9 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([164, 74, 42]),
         C_FOREST,
         C_CREAM,
+        ShopRegions::NORTH_AMERICA,
     ),
-    shop_entry(
+    regional_shop_entry(
         "Kirana & Co. (Est. Tomorrow)",
         ShopProp::ProduceCrates,
         SignBadge::None,
@@ -544,8 +676,9 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([174, 96, 36]),
         C_RUST,
         C_CREAM,
+        ShopRegions::SOUTH_ASIA,
     ),
-    shop_entry(
+    regional_shop_entry(
         "Kiosko Inferno",
         ShopProp::ProduceCrates,
         SignBadge::None,
@@ -553,6 +686,7 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([178, 46, 38]),
         C_CRIMSON,
         C_GOLD,
+        ShopRegions::LATIN_AMERICA.or(ShopRegions::FRANGISTAN),
     ),
     shop_entry(
         "Cornered Market",
@@ -563,7 +697,7 @@ pub const SHOPS: &[ShopEntry] = &[
         C_FOREST,
         C_WHITE,
     ),
-    shop_entry(
+    regional_shop_entry(
         "Oxxo-moron",
         ShopProp::ProduceCrates,
         SignBadge::None,
@@ -571,6 +705,7 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([188, 44, 34]),
         C_CRIMSON,
         C_GOLD,
+        ShopRegions::LATIN_AMERICA,
     ),
     // Pharmacies (1850+)
     shop_entry(
@@ -600,7 +735,7 @@ pub const SHOPS: &[ShopEntry] = &[
         C_SLATE,
         C_CREAM,
     ),
-    shop_entry(
+    regional_shop_entry(
         "Rx Marks the Spot",
         ShopProp::PharmacySign,
         SignBadge::None,
@@ -608,6 +743,7 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([42, 118, 86]),
         C_NAVY,
         C_WHITE,
+        ShopRegions::NORTH_AMERICA,
     ),
     shop_entry(
         "Alchem-Ease",
@@ -618,7 +754,7 @@ pub const SHOPS: &[ShopEntry] = &[
         C_FOREST,
         C_CREAM,
     ),
-    shop_entry(
+    regional_shop_entry(
         "Band-Aid & Abet",
         ShopProp::PharmacySign,
         SignBadge::None,
@@ -626,6 +762,9 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([164, 48, 48]),
         C_COBALT,
         C_WHITE,
+        ShopRegions::NORTH_AMERICA
+            .or(ShopRegions::OCEANIA)
+            .or(ShopRegions::FRANGISTAN),
     ),
     // Grocers (1800+)
     shop_entry(
@@ -683,7 +822,7 @@ pub const SHOPS: &[ShopEntry] = &[
         C_CHARCOAL,
         C_CREAM,
     ),
-    shop_entry(
+    regional_shop_entry(
         "Chop Suey-generis",
         ShopProp::ButcherCleaver,
         SignBadge::None,
@@ -691,6 +830,9 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([164, 42, 42]),
         C_MAROON,
         C_GOLD,
+        ShopRegions::NORTH_AMERICA
+            .or(ShopRegions::EAST_ASIA)
+            .or(ShopRegions::OCEANIA),
     ),
     shop_entry(
         "The Minced Word",
@@ -1472,7 +1614,7 @@ pub const SHOPS: &[ShopEntry] = &[
         C_COBALT,
         C_WHITE,
     ),
-    shop_entry(
+    regional_shop_entry(
         "Drill Sergeant DDS",
         ShopProp::SmilingMolar,
         SignBadge::None,
@@ -1480,6 +1622,7 @@ pub const SHOPS: &[ShopEntry] = &[
         None,
         C_NAVY,
         C_WHITE,
+        ShopRegions::NORTH_AMERICA,
     ),
     shop_entry(
         "Plaque to the Future",
@@ -1955,7 +2098,7 @@ pub const SHOPS: &[ShopEntry] = &[
         C_CREAM,
     ),
     // Mid-Century Analog (1945..=1980, records/photo/travel 1945..=1995)
-    shop_entry(
+    regional_shop_entry(
         "Radio Shed",
         ShopProp::RabbitEarsTv,
         SignBadge::None,
@@ -1963,8 +2106,9 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([168, 42, 36]),
         C_CRIMSON,
         C_WHITE,
+        ShopRegions::NORTH_AMERICA,
     ),
-    shop_entry(
+    regional_shop_entry(
         "Tube Socks & Vacuum Tubes",
         ShopProp::RabbitEarsTv,
         SignBadge::None,
@@ -1972,6 +2116,9 @@ pub const SHOPS: &[ShopEntry] = &[
         None,
         C_TEAL,
         C_GOLD,
+        ShopRegions::NORTH_AMERICA
+            .or(ShopRegions::FRANGISTAN)
+            .or(ShopRegions::OCEANIA),
     ),
     shop_entry(
         "Rabbit Ears",
@@ -2090,7 +2237,7 @@ pub const SHOPS: &[ShopEntry] = &[
         C_SLATE,
         C_GOLD,
     ),
-    shop_entry(
+    regional_shop_entry(
         "Soda Pressing",
         ShopProp::SodaGlass,
         SignBadge::None,
@@ -2098,8 +2245,9 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([46, 138, 148]),
         C_TEAL,
         C_WHITE,
+        ShopRegions::NORTH_AMERICA,
     ),
-    shop_entry(
+    regional_shop_entry(
         "Shake, Rattle & Roll",
         ShopProp::SodaGlass,
         SignBadge::None,
@@ -2107,6 +2255,7 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([176, 56, 86]),
         C_PINK,
         C_WHITE,
+        ShopRegions::NORTH_AMERICA,
     ),
     // Early Digital (1985..=2002)
     shop_entry(
@@ -2118,7 +2267,7 @@ pub const SHOPS: &[ShopEntry] = &[
         C_NAVY,
         C_GOLD,
     ),
-    shop_entry(
+    regional_shop_entry(
         "Blockbluster",
         ShopProp::VhsCassette,
         SignBadge::None,
@@ -2126,6 +2275,10 @@ pub const SHOPS: &[ShopEntry] = &[
         Some([28, 62, 148]),
         C_COBALT,
         C_GOLD,
+        ShopRegions::NORTH_AMERICA
+            .or(ShopRegions::FRANGISTAN)
+            .or(ShopRegions::OCEANIA)
+            .or(ShopRegions::LATIN_AMERICA),
     ),
     shop_entry(
         "Late Fee Lounge",
@@ -2254,6 +2407,247 @@ pub const SHOPS: &[ShopEntry] = &[
         C_CHARCOAL,
         C_WHITE,
     ),
+    // Regional non-Anglophone storefront archetypes (indices 228..=251)
+    regional_shop_entry(
+        "Patisserie Royale",
+        ShopProp::Pretzel,
+        SignBadge::None,
+        (1600.0, INF),
+        Some([168, 122, 62]),
+        C_NAVY,
+        C_GOLD,
+        ShopRegions::FRANGISTAN,
+    ),
+    regional_shop_entry(
+        "Late Night Tabac",
+        ShopProp::ProduceCrates,
+        SignBadge::None,
+        (1950.0, INF),
+        Some([158, 40, 38]),
+        C_CRIMSON,
+        C_WHITE,
+        ShopRegions::FRANGISTAN,
+    ),
+    regional_shop_entry(
+        "Artisan Gelateria",
+        ShopProp::SodaGlass,
+        SignBadge::None,
+        (1850.0, INF),
+        Some([52, 134, 152]),
+        C_SKY,
+        C_CREAM,
+        ShopRegions::FRANGISTAN.or(ShopRegions::LATIN_AMERICA),
+    ),
+    regional_shop_entry(
+        "Old Wine Cellar",
+        ShopProp::BeerTankard,
+        SignBadge::None,
+        (1400.0, INF),
+        Some([102, 34, 42]),
+        C_MAROON,
+        C_GOLD,
+        ShopRegions::FRANGISTAN,
+    ),
+    regional_shop_entry(
+        "Spice & Attar Bazaar",
+        ShopProp::ApothecaryGlobes,
+        SignBadge::None,
+        (1200.0, INF),
+        Some([174, 108, 36]),
+        C_MUSTARD,
+        C_CHARCOAL,
+        ShopRegions::MENA.or(ShopRegions::SOUTH_ASIA),
+    ),
+    regional_shop_entry(
+        "Qahwa & Tea House",
+        ShopProp::SteamingMug,
+        SignBadge::None,
+        (1550.0, INF),
+        Some([42, 98, 92]),
+        C_TEAL,
+        C_GOLD,
+        ShopRegions::MENA.or(ShopRegions::EURASIA),
+    ),
+    regional_shop_entry(
+        "Corner Bakkal",
+        ShopProp::ProduceCrates,
+        SignBadge::None,
+        (1800.0, INF),
+        Some([158, 72, 38]),
+        C_RUST,
+        C_CREAM,
+        ShopRegions::MENA,
+    ),
+    regional_shop_entry(
+        "Tandoor Flatbreads",
+        ShopProp::Pretzel,
+        SignBadge::None,
+        (1200.0, INF),
+        Some([168, 94, 44]),
+        C_COFFEE,
+        C_GOLD,
+        ShopRegions::MENA.or(ShopRegions::EURASIA),
+    ),
+    regional_shop_entry(
+        "Royal Mithai Sweets",
+        ShopProp::Pretzel,
+        SignBadge::None,
+        (1600.0, INF),
+        Some([172, 62, 94]),
+        C_PINK,
+        C_GOLD,
+        ShopRegions::SOUTH_ASIA,
+    ),
+    regional_shop_entry(
+        "Chai & Paan Corner",
+        ShopProp::SteamingMug,
+        SignBadge::None,
+        (1850.0, INF),
+        Some([42, 108, 58]),
+        C_FOREST,
+        C_GOLD,
+        ShopRegions::SOUTH_ASIA,
+    ),
+    regional_shop_entry(
+        "Silk & Sari House",
+        ShopProp::AwningOnly,
+        SignBadge::None,
+        (1500.0, INF),
+        Some([144, 44, 72]),
+        C_PLUM,
+        C_GOLD,
+        ShopRegions::SOUTH_ASIA,
+    ),
+    regional_shop_entry(
+        "Steamed Bao & Dumplings",
+        ShopProp::NoodleBowl,
+        SignBadge::None,
+        (1200.0, INF),
+        Some([168, 46, 38]),
+        C_CRIMSON,
+        C_CREAM,
+        ShopRegions::EAST_ASIA,
+    ),
+    regional_shop_entry(
+        "Herbal Medicine Hall",
+        ShopProp::ApothecaryGlobes,
+        SignBadge::None,
+        (1200.0, INF),
+        Some([62, 46, 38]),
+        C_COFFEE,
+        C_GOLD,
+        ShopRegions::EAST_ASIA.or(ShopRegions::SOUTHEAST_ASIA),
+    ),
+    regional_shop_entry(
+        "Tea & Porcelain Hall",
+        ShopProp::SteamingMug,
+        SignBadge::None,
+        (1200.0, INF),
+        Some([36, 78, 114]),
+        C_NAVY,
+        C_CREAM,
+        ShopRegions::EAST_ASIA,
+    ),
+    regional_shop_entry(
+        "Fresh Tofu & Soy",
+        ShopProp::ProduceCrates,
+        SignBadge::None,
+        (1400.0, INF),
+        Some([78, 104, 66]),
+        C_OLIVE,
+        C_CREAM,
+        ShopRegions::EAST_ASIA,
+    ),
+    regional_shop_entry(
+        "Kopitiam & Warung",
+        ShopProp::SteamingMug,
+        SignBadge::None,
+        (1880.0, INF),
+        Some([38, 108, 72]),
+        C_FOREST,
+        C_CREAM,
+        ShopRegions::SOUTHEAST_ASIA,
+    ),
+    regional_shop_entry(
+        "Satay & Street Grill",
+        ShopProp::FastFoodSign,
+        SignBadge::None,
+        (1700.0, INF),
+        Some([166, 66, 36]),
+        C_RUST,
+        C_GOLD,
+        ShopRegions::SOUTHEAST_ASIA,
+    ),
+    regional_shop_entry(
+        "Rice & Dry Goods",
+        ShopProp::ProduceCrates,
+        SignBadge::None,
+        (1600.0, INF),
+        Some([152, 116, 44]),
+        C_MUSTARD,
+        C_CHARCOAL,
+        ShopRegions::SOUTHEAST_ASIA,
+    ),
+    regional_shop_entry(
+        "Taqueria & Tortillas",
+        ShopProp::FastFoodSign,
+        SignBadge::None,
+        (1800.0, INF),
+        Some([174, 48, 36]),
+        C_CRIMSON,
+        C_GOLD,
+        ShopRegions::LATIN_AMERICA,
+    ),
+    regional_shop_entry(
+        "Churrasco & Empanadas",
+        ShopProp::ButcherCleaver,
+        SignBadge::None,
+        (1850.0, INF),
+        Some([138, 42, 38]),
+        C_MAROON,
+        C_CREAM,
+        ShopRegions::LATIN_AMERICA,
+    ),
+    regional_shop_entry(
+        "Ribbon & Haberdashery",
+        ShopProp::Scissors,
+        SignBadge::None,
+        (1800.0, INF),
+        Some([112, 54, 104]),
+        C_PLUM,
+        C_CREAM,
+        ShopRegions::LATIN_AMERICA.or(ShopRegions::FRANGISTAN),
+    ),
+    regional_shop_entry(
+        "Corner Duka",
+        ShopProp::ProduceCrates,
+        SignBadge::None,
+        (1880.0, INF),
+        Some([46, 122, 68]),
+        C_FOREST,
+        C_GOLD,
+        ShopRegions::SUB_SAHARAN_AFRICA,
+    ),
+    regional_shop_entry(
+        "Wax Print & Kanga",
+        ShopProp::AwningOnly,
+        SignBadge::None,
+        (1850.0, INF),
+        Some([178, 86, 36]),
+        C_COBALT,
+        C_GOLD,
+        ShopRegions::SUB_SAHARAN_AFRICA,
+    ),
+    regional_shop_entry(
+        "Pirozhki & Pelmeni",
+        ShopProp::Pretzel,
+        SignBadge::None,
+        (1600.0, INF),
+        Some([142, 46, 42]),
+        C_NAVY,
+        C_CREAM,
+        ShopRegions::EURASIA,
+    ),
 ];
 
 /// Returns the UV rectangle `(uv_min, uv_max)` in the shared sign atlas, inset by half a texel
@@ -2276,10 +2670,26 @@ pub fn shop(id: u16) -> &'static ShopEntry {
     &SHOPS[usize::from(id) % SHOPS.len()]
 }
 
+/// Returns the active visual badge for shop `id` in `lang`.
+/// English-only wordplay badges (`Bear` for *Thread Bear*, `Fly` for *Buzz Kill*) are suppressed
+/// outside English; language-independent visual gags (`Cat`, `GoldCrown`, `CrackedGlass`,
+/// `TelegraphWire`) apply in every language.
+pub fn shop_badge(id: u16, lang: SignLanguage) -> SignBadge {
+    match shop(id).badge {
+        SignBadge::Bear | SignBadge::Fly if lang != SignLanguage::English => SignBadge::None,
+        badge => badge,
+    }
+}
+
 /// Whether shop `id` is open for business in calendar `year`.
 pub fn active_in(id: u16, year: YearCe) -> bool {
     let s = shop(id);
     year >= s.from_ce && year <= s.until_ce
+}
+
+/// Whether shop `id` is open for business in calendar `year` and allowed in `region`.
+pub fn active_in_region(id: u16, year: YearCe, region: ShopRegions) -> bool {
+    active_in(id, year) && shop(id).regions.contains(region)
 }
 
 /// Returns the twin shop id for the paired *Sole Mates* gag.
@@ -2291,13 +2701,13 @@ pub fn sole_mates_partner(id: u16) -> Option<u16> {
     }
 }
 
-/// Picks an active shop for calendar `year` from the ungrouped pool using `hash`.
+/// Picks an active shop for calendar `year` and `region` from the ungrouped pool using `hash`.
 /// When `allow_paired` is set and the year is 1800+, gives the paired *Sole Mates* gag ~3% odds.
-pub fn pick_shop(year: YearCe, hash: u64, allow_paired: bool) -> Option<u16> {
+pub fn pick_shop(year: YearCe, region: ShopRegions, hash: u64, allow_paired: bool) -> Option<u16> {
     if year < SHOPFRONTS_FROM_CE {
         return None;
     }
-    if allow_paired && active_in(SOLE_MATES_FISH, year) && (hash & 0xFF) < 8 {
+    if allow_paired && active_in_region(SOLE_MATES_FISH, year, region) && (hash & 0xFF) < 8 {
         return Some(if (hash >> 8) & 1 == 0 {
             SOLE_MATES_FISH
         } else {
@@ -2305,14 +2715,14 @@ pub fn pick_shop(year: YearCe, hash: u64, allow_paired: bool) -> Option<u16> {
         });
     }
     let count = (2..SHOPS.len())
-        .filter(|&i| active_in(i as u16, year))
+        .filter(|&i| active_in_region(i as u16, year, region))
         .count();
     if count == 0 {
         return None;
     }
     let mut target = (hash >> 16) as usize % count;
     for i in 2..SHOPS.len() {
-        if active_in(i as u16, year) {
+        if active_in_region(i as u16, year, region) {
             if target == 0 {
                 return Some(i as u16);
             }
@@ -2411,7 +2821,10 @@ mod tests {
                 .collect()
         };
         assert!(active_names(1100.0).is_empty());
-        assert_eq!(pick_shop(YearCe(1100.0), 0, true), None);
+        assert_eq!(
+            pick_shop(YearCe(1100.0), ShopRegions::GLOBAL, 0, true),
+            None
+        );
 
         let y1450 = active_names(1450.0);
         assert!(y1450.contains(&"Heavy Metal"));
@@ -2481,6 +2894,91 @@ mod tests {
             assert!(uv0[0] > 0.0 && uv0[1] > 0.0);
             assert!(uv1[0] < 1.0 && uv1[1] < 1.0);
             assert!(uv0[0] < uv1[0] && uv0[1] < uv1[1]);
+        }
+    }
+
+    #[test]
+    fn english_only_pun_badges_are_suppressed_outside_english() {
+        let find_id = |name: &str| SHOPS.iter().position(|s| s.name == name).unwrap() as u16;
+        let bear = find_id("Thread Bear");
+        let fly = find_id("Buzz Kill");
+        let crown = find_id("Crown Royal Dental");
+        let cat = find_id("Cat-on-the-Counter Deli");
+        let cracked = find_id("Cracked Screen Palace");
+        let wire = SHOPS
+            .iter()
+            .position(|s| s.badge == SignBadge::TelegraphWire)
+            .unwrap() as u16;
+
+        assert_eq!(shop_badge(bear, SignLanguage::English), SignBadge::Bear);
+        assert_eq!(shop_badge(fly, SignLanguage::English), SignBadge::Fly);
+        for lang in [
+            SignLanguage::French,
+            SignLanguage::Japanese,
+            SignLanguage::Arabic,
+        ] {
+            assert_eq!(shop_badge(bear, lang), SignBadge::None);
+            assert_eq!(shop_badge(fly, lang), SignBadge::None);
+            assert_eq!(shop_badge(crown, lang), SignBadge::GoldCrown);
+            assert_eq!(shop_badge(cat, lang), SignBadge::Cat);
+            assert_eq!(shop_badge(cracked, lang), SignBadge::CrackedGlass);
+            assert_eq!(shop_badge(wire, lang), SignBadge::TelegraphWire);
+        }
+    }
+
+    #[test]
+    fn regional_restrictions_and_pools_hold_across_eras() {
+        let find_id = |name: &str| SHOPS.iter().position(|s| s.name == name).unwrap() as u16;
+        let check_exact = |name: &str, allowed: ShopRegions| {
+            let id = find_id(name);
+            for r in ShopRegions::ALL_REGIONS {
+                assert_eq!(
+                    shop(id).regions.contains(r),
+                    allowed.contains(r),
+                    "{name} in region {r:?}"
+                );
+            }
+        };
+
+        check_exact("Cat-on-the-Counter Deli", ShopRegions::NORTH_AMERICA);
+        check_exact("Oxxo-moron", ShopRegions::LATIN_AMERICA);
+        check_exact("Kirana & Co. (Est. Tomorrow)", ShopRegions::SOUTH_ASIA);
+        check_exact("Royal Mithai Sweets", ShopRegions::SOUTH_ASIA);
+        check_exact(
+            "Family Martians",
+            ShopRegions::EAST_ASIA.or(ShopRegions::SOUTHEAST_ASIA),
+        );
+        check_exact(
+            "Lawson & Order",
+            ShopRegions::EAST_ASIA.or(ShopRegions::SOUTHEAST_ASIA),
+        );
+        check_exact("Corner Bakkal", ShopRegions::MENA);
+        check_exact("Corner Duka", ShopRegions::SUB_SAHARAN_AFRICA);
+        check_exact("Wax Print & Kanga", ShopRegions::SUB_SAHARAN_AFRICA);
+        check_exact("Pirozhki & Pelmeni", ShopRegions::EURASIA);
+        check_exact("Patisserie Royale", ShopRegions::FRANGISTAN);
+        check_exact("Late Night Tabac", ShopRegions::FRANGISTAN);
+
+        for (id, entry) in SHOPS.iter().enumerate() {
+            if entry.prop == ShopProp::BeerTankard {
+                assert!(
+                    !active_in_region(id as u16, YearCe(2026.0), ShopRegions::MENA),
+                    "beer tankard shop {:?} should be excluded from MENA",
+                    entry.name
+                );
+            }
+        }
+
+        for r in ShopRegions::ALL_REGIONS {
+            for year in [1200.0, 1450.0, 1857.0, 1950.0, 1991.0, 2026.0] {
+                let count = (2..SHOPS.len())
+                    .filter(|&i| active_in_region(i as u16, YearCe(year), r))
+                    .count();
+                assert!(
+                    count >= 30,
+                    "region {r:?} in {year} has only {count} active shops"
+                );
+            }
         }
     }
 }

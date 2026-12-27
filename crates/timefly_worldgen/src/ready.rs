@@ -1,7 +1,7 @@
 //! Eras' passes worked out ahead: the site ships each stop's [`EraHydrology`] as this build makes
 //! it, so a phone needn't spend its first descent on the pass (about 13 s of one desktop core).
 //!
-//! `cargo run --release -p timefly --example ready_rivers` writes the files, one per stop, and
+//! `cargo run --release -p timefly_worldgen --example ready_rivers` writes the files, one per stop, and
 //! the site's build compresses them (zstd, about 4.4 MB each). They lie in a folder named after
 //! [`generation_digest`](crate::generation_digest), so a build of the game never reads those of
 //! another site: where its own are missing, the pass runs as it always did. The site's build keeps

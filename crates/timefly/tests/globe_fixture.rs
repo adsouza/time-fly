@@ -512,3 +512,74 @@ fn shader_matches_the_cpu_reference_on_the_two_plate_fixture() {
         );
     }
 }
+
+/// The tiny bake with an overview whose sea floor lies 500 m down everywhere, where the frames'
+/// own lies at 3,500 m.
+fn tiny_with_shallow_overview() -> PathBuf {
+    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("globe_fixture-sea-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&root);
+    fs::create_dir_all(root.join("data/globe/frames")).unwrap();
+    fs::create_dir_all(root.join("data/tiles")).unwrap();
+    for f in [
+        "globe/manifest.json",
+        "globe/plates.tfplates",
+        "globe/rotations.tfrot",
+        "globe/frames/f0000.tfgrid",
+        "globe/frames/f0001.tfgrid",
+        "globe/frames/f0002.tfgrid",
+        "tiles/overview.tfgrid",
+    ] {
+        let source = globe_dir().join("..").join(f);
+        fs::copy(source, root.join("data").join(f)).unwrap();
+    }
+    edit_tfgrid(&root.join("data/tiles/overview.tfgrid"), |_| -500.0);
+    // No tiles: the overview alone draws the detail.
+    fs::write(
+        root.join("data/tiles/manifest.json"),
+        r#"{"version": 1, "tile_deg": 5, "samples": 301, "tiles": []}"#,
+    )
+    .unwrap();
+    root
+}
+
+/// Close up, the sea takes its tint from the detailed sea floor near land and far from it alike.
+/// The frames' land fraction runs from 0.70 at 58° W to 0 at 69.4° W along the equator; the
+/// detail used to stop dead there, which drew the frames' one-degree cells as jagged steps in
+/// the sea. Needs a GPU adapter.
+#[test]
+#[ignore = "needs a GPU adapter; run with --ignored"]
+fn the_sea_keeps_its_depth_where_the_land_fraction_ends() {
+    use timefly::globe::capture::CaptureSession;
+    let root = tiny_with_shallow_overview();
+    let mut session = CaptureSession::new(&root, (480, 480), false).expect("session");
+    let shot = session
+        .shoot(
+            timefly_core::deep_time::YearsBp(0.0),
+            (0.0, -69.4),
+            timefly_core::globe::EARTH_RADIUS_KM + 900.0,
+        )
+        .expect("capture");
+    if let Ok(out) = std::env::var("GLOBE_FIXTURE_SHOTS") {
+        shot.save_png(&PathBuf::from(out).join("sea.png")).unwrap();
+    }
+    let brightness = |lon: f64| {
+        let rows = [-0.5, -0.25, 0.0, 0.25, 0.5];
+        let sum: f64 = rows
+            .iter()
+            .map(|&lat| {
+                let px = shot.pixel_at(dir(lat, lon).0.as_vec3()).expect("in view");
+                f64::from(px[1]) + f64::from(px[2])
+            })
+            .sum();
+        sum / rows.len() as f64
+    };
+    let row: Vec<(f64, f64)> = (0..=24)
+        .map(|i| -72.4 + 0.25 * f64::from(i))
+        .map(|lon| (lon, brightness(lon)))
+        .collect();
+    let low = row.iter().map(|r| r.1).fold(f64::INFINITY, f64::min);
+    let high = row.iter().map(|r| r.1).fold(0.0, f64::max);
+    // The brush noise and the light's slow change across the view stay well inside this.
+    assert!(high < 1.12 * low, "the sea changes tint: {row:?}");
+}
