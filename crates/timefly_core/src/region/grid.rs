@@ -307,6 +307,9 @@ pub struct Field {
     /// The rock-layer zones over the field ([`super::strata`]): the inner field's, in eras
     /// drawn from today's terrain; empty elsewhere.
     pub(crate) strata: Vec<super::strata::StrataZone>,
+    /// The fine ground along harbour shores ([`super::fine_shore`]): the inner field's; empty
+    /// elsewhere.
+    pub(crate) shore: super::fine_shore::FineShore,
     pub(crate) res: u32,
     pub size_m: f64,
     /// Effective elevation (m): sea level is 0. Carved by the rivers where there are any.
@@ -367,6 +370,7 @@ impl Field {
             revision: Default::default(),
             ground_features: Default::default(),
             strata: Vec::new(),
+            shore: Default::default(),
             volcanic: vec![Default::default(); elevation_m.len()],
             res,
             size_m,
@@ -396,6 +400,14 @@ impl Field {
     pub fn strata_mut(&mut self) -> &mut Vec<super::strata::StrataZone> {
         &mut self.strata
     }
+    /// The fine ground along harbour shores ([`super::fine_shore`]).
+    pub fn shore(&self) -> &super::fine_shore::FineShore {
+        &self.shore
+    }
+    pub fn set_shore(&mut self, shore: super::fine_shore::FineShore) {
+        self.changing_ground();
+        self.shore = shore;
+    }
     /// An empty field of `res × res` texels, `size_m` across, for a generator to fill with
     /// [`Field::append_rows`]: room for its rows, land use unset, `ground_features` recorded.
     pub fn for_rows(
@@ -408,6 +420,7 @@ impl Field {
             revision: Default::default(),
             ground_features,
             strata: Vec::new(),
+            shore: Default::default(),
             res,
             size_m,
             elevation_m: Vec::with_capacity(total),
@@ -696,6 +709,7 @@ impl RegionGrid {
                         .iter()
                         .map(|z| z.datum_m.capacity() * 4)
                         .sum::<usize>()
+                    + f.shore.bytes()
                     + f.elevation_m.capacity() * 4
                     + f.volcanic.capacity()
                     + f.surface.capacity() * 4
