@@ -4255,7 +4255,7 @@ mod chase {
         assert!(
             matches!(
                 app.world().resource::<FlyAltitude>().0,
-                Some(Altitude::Metres(_))
+                Some(Altitude::Metres { .. })
             ),
             "expected Altitude::Metres, got {:?}",
             app.world().resource::<FlyAltitude>().0
