@@ -99,10 +99,13 @@ fn the_game_holding_the_controls_stops_the_throttles() {
     assert_eq!(intent.movement.move_local, Vec3::ZERO);
 }
 
-/// Both the Unity (`E` / `Q`) and Minecraft (`Space` / `Shift`) held climbs speed up with height
-/// above the surface, and stop when the game holds the controls.
+/// Both the Unity (`E` / `Q`) and Minecraft (`Space` / `Shift`) held climbs follow
+/// `vertical_speed_multiple` with height above the surface, and stop when the game holds the
+/// controls.
 #[test]
 fn held_climbs_follow_the_height_in_both_schemes() {
+    use timefly_core::flight::speed::vertical_speed_multiple;
+
     let held = |key: KeyCode, view: FlightView, agl_m: f32, minecraft: bool| {
         let mut keys = ButtonInput::default();
         keys.press(key);
@@ -117,21 +120,25 @@ fn held_climbs_follow_the_height_in_both_schemes() {
             .y
     };
     let region = FlightView::Region;
-    assert_eq!(held(KeyCode::Space, region, 50.0, true), 1.0);
-    assert_eq!(held(KeyCode::ShiftLeft, region, 50.0, true), -1.0);
-    assert_eq!(held(KeyCode::Space, region, 300_000.0, true), 4.0);
-    assert_eq!(held(KeyCode::ShiftLeft, region, 300_000.0, true), -4.0);
-    let mid = held(KeyCode::Space, region, 1_000.0, true);
-    assert!(mid > 1.0 && mid < 4.0, "{mid}");
+    let low = vertical_speed_multiple(50.0) as f32;
+    let mid = vertical_speed_multiple(10_000.0) as f32;
+    let high = vertical_speed_multiple(300_000.0) as f32;
+    assert_eq!(held(KeyCode::Space, region, 50.0, true), low);
+    assert_eq!(held(KeyCode::ShiftLeft, region, 50.0, true), -low);
+    assert_eq!(held(KeyCode::Space, region, 10_000.0, true), mid);
+    assert_eq!(held(KeyCode::Space, region, 300_000.0, true), high);
+    assert_eq!(held(KeyCode::ShiftLeft, region, 300_000.0, true), -high);
+    assert!(low < mid && mid < high && high < 4.0, "{low} {mid} {high}");
     assert_eq!(
         held(KeyCode::Space, FlightView::Uncontrolled, 300_000.0, true),
         0.0
     );
     // Unity controls: `E` climbs and `Q` descends, scaling the same way.
-    assert_eq!(held(KeyCode::KeyE, region, 50.0, false), 1.0);
-    assert_eq!(held(KeyCode::KeyQ, region, 50.0, false), -1.0);
-    assert_eq!(held(KeyCode::KeyE, region, 300_000.0, false), 4.0);
-    assert_eq!(held(KeyCode::KeyQ, region, 300_000.0, false), -4.0);
+    assert_eq!(held(KeyCode::KeyE, region, 50.0, false), low);
+    assert_eq!(held(KeyCode::KeyQ, region, 50.0, false), -low);
+    assert_eq!(held(KeyCode::KeyE, region, 10_000.0, false), mid);
+    assert_eq!(held(KeyCode::KeyE, region, 300_000.0, false), high);
+    assert_eq!(held(KeyCode::KeyQ, region, 300_000.0, false), -high);
     assert_eq!(
         held(KeyCode::KeyE, FlightView::Uncontrolled, 300_000.0, false),
         0.0

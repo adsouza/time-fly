@@ -5,8 +5,9 @@
 //!
 //! The fly's own wished velocity ([`fly_wish`], from the same flight intent and navigation
 //! controls as its step) gives the descent's direction ([`descent_direction`]: its own while it
-//! descends, an assumed 1× descent with the cruise kept while level or hovering, none while it
-//! climbs), and [`landing_spot`] follows that ray to the drawn surface ([`flight_surface_m`]).
+//! descends, straight down while hovering stationary, none while cruising horizontally at
+//! constant altitude or climbing), and [`landing_spot`] follows that ray to the drawn surface
+//! ([`flight_surface_m`]).
 //! Nothing while the player is not flying the region (`NavPhase::is_flying`), when the ray
 //! leaves the inner field (a hop would take the fly to the neighbour first), low down
 //! ([`mark_alpha`]: fading below the treetops, gone once under [`SHOWN_SHARE`] of full), or
@@ -17,7 +18,6 @@ use bevy::math::DVec3;
 use bevy::prelude::*;
 use timefly_core::flight::hop::EDGE_M;
 use timefly_core::flight::landing::{MARK_MAX_ALPHA, descent_direction, landing_spot, mark_alpha};
-use timefly_core::flight::speed::fly_speed;
 use timefly_core::terrain::LodSettings;
 
 use super::indoors::Indoors;
@@ -77,7 +77,7 @@ pub(super) fn find_landing_spot(
         if alpha < SHOWN_SHARE * MARK_MAX_ALPHA {
             return None;
         }
-        let dir = descent_direction(wish.velocity, f64::from(fly_speed(wish.agl)))?;
+        let dir = descent_direction(wish.velocity)?;
         let spot = landing_spot(fly.pos_m, dir, &ground, f64::from(EDGE_M))?;
         Some(LandingSpot {
             spot: Some(spot),

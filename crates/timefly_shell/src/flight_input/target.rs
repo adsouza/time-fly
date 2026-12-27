@@ -5,7 +5,7 @@ use bevy::math::DVec3;
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 use timefly_core::flight::chase::{chase_distance_m, globe_view_pitches_deg};
-use timefly_core::flight::globe::globe_speed_km_s;
+use timefly_core::flight::globe::SPEED_PER_ALTITUDE;
 use timefly_core::flight::obstacles::sweep_share;
 use timefly_core::globe::EARTH_RADIUS_KM;
 use timefly_core::terrain::LodSettings;
@@ -253,7 +253,9 @@ impl TargetWorld<'_, '_> {
                     .dir
                     .dot(flight.heading.cross(direction))
                     .atan2(flight.heading.dot(direction));
-                let speed = globe_speed_km_s(flight.altitude_km, 1.0);
+                // Use the uncapped linear base speed so sub-cap steps land on target without
+                // overshooting when `SPEED_PER_ALTITUDE * altitude_km` exceeds the angular turn cap.
+                let speed = SPEED_PER_ALTITUDE * flight.altitude_km;
                 steer(intent, turn, distance, speed);
                 true
             }

@@ -482,7 +482,7 @@ impl FlyChase {
 
 /// Whether a region's fly writes this altitude.
 fn regions(altitude: Altitude) -> bool {
-    matches!(altitude, Altitude::Metres(_) | Altitude::Depth(_))
+    matches!(altitude, Altitude::Metres { .. } | Altitude::Depth(_))
 }
 
 /// What keeps the camera clear of things: what is near, a mine's roof, the water and its ice.
@@ -614,11 +614,15 @@ pub fn apply_fly(
         *pose = next;
     }
 
-    // The overlay shows the fly's altitude while the region is on screen.
+    // The overlay shows the fly's altitude (ASL and AGL) while the region is on screen.
     let reading = if camera_settings.is_active {
-        Some(under.map_or(Altitude::Metres(fly.pos_m.y as f32), |w| {
-            Altitude::Depth(w.depth_m as f32)
-        }))
+        Some(under.map_or(
+            Altitude::Metres {
+                asl_m: fly.pos_m.y as f32,
+                agl_m: agl.max(0.0) as f32,
+            },
+            |w| Altitude::Depth(w.depth_m as f32),
+        ))
     } else if altitude.0.is_some_and(regions) {
         None
     } else {

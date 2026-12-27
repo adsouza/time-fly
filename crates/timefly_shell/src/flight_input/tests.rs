@@ -193,7 +193,7 @@ fn a_swipe_sends_the_fly_gliding_until_a_tap() {
         app.world_mut()
             .resource_mut::<GlobeFlightState>()
             .0
-            .altitude_km = 2_500.0;
+            .altitude_km = 1_500.0;
         app.update();
         glides(&mut app, window, px, frames)
     };
@@ -920,6 +920,7 @@ fn arrows_fly_forward_and_back_without_tilting() {
         .resource_mut::<GlobeFlightState>()
         .0
         .altitude_km = 5_000.0;
+    app.update();
     for (key, expected_z) in [(ArrowUp, -1.0), (ArrowDown, 1.0)] {
         app.world_mut().resource_mut::<GlobeLook>().offset_deg = 0.0;
         app.world_mut()

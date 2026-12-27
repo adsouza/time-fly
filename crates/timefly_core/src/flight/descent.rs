@@ -3,7 +3,7 @@
 //! it goes at each height, and where it ends. It goes down through the clouds into a region as
 //! any descent over the globe does.
 
-use super::speed::{fly_speed, held_climb_multiple};
+use super::speed::{fly_speed, vertical_speed_multiple};
 
 /// The descent ends at this height (m) above the ground or the water, or above a roof or a tree
 /// under the fly.
@@ -26,7 +26,7 @@ pub fn can_descend(drop_m: f32) -> bool {
 }
 
 /// The climb multiple (negative) of [`fly_speed`] a region's descent asks for over a frame of
-/// `dt_s`, from `drop_m` above the ground: as fast as the held keys' ([`held_climb_multiple`]),
+/// `dt_s`, from `drop_m` above the ground: as fast as [`vertical_speed_multiple`],
 /// then easing to [`DESCENT_END_M`], which no frame passes. `None` once it is there.
 pub fn descent_multiple(drop_m: f32, dt_s: f32) -> Option<f32> {
     if !can_descend(drop_m) {
@@ -34,7 +34,8 @@ pub fn descent_multiple(drop_m: f32, dt_s: f32) -> Option<f32> {
     }
     let left = drop_m - DESCENT_END_M;
     let speed = fly_speed(drop_m);
-    let mut mps = (held_climb_multiple(drop_m) * speed).min(left / EASE_S + EASE_FLOOR_MPS);
+    let mut mps = (vertical_speed_multiple(f64::from(drop_m)) as f32 * speed)
+        .min(left / EASE_S + EASE_FLOOR_MPS);
     if dt_s > 0.0 {
         mps = mps.min(left / dt_s);
     }
@@ -70,9 +71,9 @@ mod tests {
 
     /// From where the clouds let go of the fly (230 km), on the phone's 14 frames a second.
     #[test]
-    fn it_is_down_from_the_clouds_in_about_ten_seconds() {
+    fn it_is_down_from_the_clouds_in_a_few_dozen_seconds() {
         let (t, _) = fly(230_000.0, 1.0 / 14.0);
-        assert!((6.0..14.0).contains(&t), "{t} s");
+        assert!((15.0..30.0).contains(&t), "{t} s");
     }
 
     #[test]

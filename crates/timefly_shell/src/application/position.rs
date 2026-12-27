@@ -16,11 +16,12 @@ use timefly_core::geo::{EARTH_RADIUS_KM, RenderDir, geo_to_latlon, render_to_geo
 use timefly_core::region::frame::RegionFrame;
 use timefly_core::region::grid::RegionSpec;
 use timefly_core::surface::GEOGRAPHIC_FRAME_MAX_YEARS;
-/// The fly's altitude above sea level, in the active world's units.
+/// The fly's altitude above sea level (and height above the drawn surface in regions), in the
+/// active world's units.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub enum Altitude {
-    /// In a region (local metres above sea level).
-    Metres(f32),
+    /// In a region: local metres above sea level (`asl_m`) and above the drawn surface (`agl_m`).
+    Metres { asl_m: f32, agl_m: f32 },
     /// Under the water in a region (metres below its surface).
     Depth(f32),
     /// On the globe.
@@ -176,7 +177,7 @@ pub fn update_fly_place(
 ) {
     let placements = placements.map_or_else(FlyPlacements::default, |p| *p);
     let next = match altitude.0 {
-        Some(Altitude::Metres(_) | Altitude::Depth(_)) => {
+        Some(Altitude::Metres { .. } | Altitude::Depth(_)) => {
             scene.map(|s| region_place(&fly, &s.grid.spec))
         }
         Some(Altitude::Kilometres(_)) => Some(globe_place(
