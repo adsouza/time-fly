@@ -686,7 +686,7 @@ mod tests {
                     .iter()
                     .enumerate()
                 {
-                    let class = t.1[first + index];
+                    let class = t.1[first + index] & !traffic::MARKS;
                     if class == 0 {
                         continue;
                     }
