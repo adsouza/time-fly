@@ -765,11 +765,15 @@ fn approach_bay(m: &mut Model, br: &Bridge, bay: &Bay, open: &Opening, stone: [u
         MASONRY[2].saturating_sub(12),
     ]);
     let ([x0, x1], [a, z]) = (bay.sides, open.edges);
-    for (lo, hi, top) in [(x0, a, a), (z, x1, z)] {
-        block(
+    // The piers' tops slope with the road: level ones stood up out of it as steps.
+    for (lo, hi) in [(x0, a), (z, x1)] {
+        ribbon(
             b,
-            Vec3::new(lo + s, -FOOTING_M, -hw),
-            Vec3::new(hi + s, br.road(top), hw),
+            &[lo + s, hi + s],
+            0.0,
+            hw,
+            |x| br.road(x - s),
+            |_| -FOOTING_M,
         );
     }
     let wall = m.part(stone);
@@ -806,7 +810,13 @@ fn anchorages_and_approaches(m: &mut Model, br: &Bridge, lod: Lod) {
             Vec3::new(hi, a.z, a.y / 2.0),
         );
     }
+    // The road runs on over the anchorages and down the approaches.
+    for [end, outer, inner] in [[e0, a0 - a.x, a0], [e1, a1 + a.x, a1]] {
+        pave(m, br, &[end.min(outer), end.max(outer)]);
+        pave(m, br, &[outer.min(inner), outer.max(inner)]);
+    }
     if lod == Lod::Far {
+        let b = m.part(MASONRY);
         for (from, to) in [(e0, a0 - a.x), (a1 + a.x, e1)] {
             let xs = samples(from, to, SEGMENT_M);
             let shifted: Vec<f32> = xs.iter().map(|x| x + s).collect();
@@ -911,6 +921,25 @@ fn steel_anchorages_and_viaducts(m: &mut Model, br: &Bridge) {
     }
 }
 
+/// The roadways' surface along `xs` (before the shift), just over what carries it.
+fn pave(m: &mut Model, br: &Bridge, xs: &[f32]) {
+    let half = br.deck_w / 2.0 - 0.4;
+    let at = |x: f32, z: f32| Vec3::new(x + br.shift, br.road(x) + 0.02, z);
+    let r = m.part(ROAD);
+    for w in xs.windows(2) {
+        face(
+            r,
+            &[
+                at(w[0], -half),
+                at(w[1], -half),
+                at(w[1], half),
+                at(w[0], half),
+            ],
+            Vec3::Y,
+        );
+    }
+}
+
 fn deck(m: &mut Model, br: &Bridge, lod: Lod) {
     let s = br.shift;
     let [a0, a1] = br.anchors_x();
@@ -925,20 +954,7 @@ fn deck(m: &mut Model, br: &Bridge, lod: Lod) {
     };
     let depth = br.deck_depth();
     ribbon(m.part(side), &shifted, 0.0, hw, road, |x| road(x) - depth);
-    let r = m.part(ROAD);
-    for w in shifted.windows(2) {
-        let (x0, x1) = (w[0], w[1]);
-        face(
-            r,
-            &[
-                Vec3::new(x0, road(x0) + 0.02, -hw + 0.4),
-                Vec3::new(x1, road(x1) + 0.02, -hw + 0.4),
-                Vec3::new(x1, road(x1) + 0.02, hw - 0.4),
-                Vec3::new(x0, road(x0) + 0.02, hw - 0.4),
-            ],
-            Vec3::Y,
-        );
-    }
+    pave(m, br, &xs);
     if lod == Lod::Far || br.style == Style::Steel {
         return;
     }

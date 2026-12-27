@@ -486,3 +486,39 @@ fn the_fly_passes_between_two_cables_side_by_side() {
         }
     }
 }
+
+/// The approaches were bare stone, each pier's level top a step up out of the road's slope.
+#[test]
+fn brooklyns_approaches_are_paved_and_have_no_steps() {
+    let br = bridge();
+    let [e0, e1] = br.ends_x();
+    let [a0, a1] = br.anchors_x();
+    let al = br.anchorage.x;
+    for lod in [Lod::Full, Lod::Mid, Lod::Far] {
+        let m = suspension_bridge(&brooklyn(), lod).unwrap();
+        let (mut lo, mut hi) = (f32::INFINITY, f32::NEG_INFINITY);
+        for (colour, mesh) in m.meshes() {
+            let points = mesh
+                .attribute(Mesh::ATTRIBUTE_POSITION)
+                .and_then(|a| a.as_float3())
+                .unwrap();
+            for p in points {
+                let x = p[0] - br.shift;
+                if colour == ROAD {
+                    (lo, hi) = (lo.min(x), hi.max(x));
+                } else if !(a0 - al - 0.1..=a1 + al + 0.1).contains(&x)
+                    && p[2].abs() > br.deck_w / 2.0 - 0.1
+                {
+                    assert!(
+                        p[1] < br.road(x) + 0.01,
+                        "{lod:?}: stone over the road at {x}"
+                    );
+                }
+            }
+        }
+        assert!(
+            (lo - e0).abs() < 0.1 && (hi - e1).abs() < 0.1,
+            "{lod:?} {lo} {hi}"
+        );
+    }
+}
