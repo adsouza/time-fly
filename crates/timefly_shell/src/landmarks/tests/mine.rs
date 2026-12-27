@@ -171,11 +171,17 @@ impl Visit {
         let mut fly = *self.app.world().resource::<FlyState>();
         let d = to - fly.pos_m;
         fly.yaw = (-d.x).atan2(-d.z) as f32;
-        // A shaft is flown straight down.
-        let ahead = (d.xz().length() / 3.0).min(1.0) as f32;
-        let steep = (d.y / d.xz().length().max(0.5)).clamp(-1.0, 1.0) as f32;
         let world = self.app.world();
         let settings = LodSettings::region();
+        let floor = Underground::floor_from(world.get_resource(), fly.pos_m, |x, z| {
+            flight_surface_m(&self.grid, &settings, x, z)
+        });
+        let agl = (fly.pos_m.y - floor(fly.pos_m.x, fly.pos_m.z)) as f32;
+        let step_m = f64::from(crate::fly_camera::fly_speed(agl) * DT.as_secs_f32()).max(0.01);
+        let climb_cap = timefly_core::flight::speed::vertical_speed_multiple(f64::from(agl));
+        // A shaft is flown straight down; never overshoot the waypoint in one 100 ms step.
+        let ahead = (d.xz().length() / step_m).min(1.0) as f32;
+        let steep = (d.y / step_m).clamp(-climb_cap, climb_cap) as f32;
         let next = fly_step(
             fly,
             FlyInput {
@@ -189,9 +195,7 @@ impl Visit {
                 confined: true,
                 indoors: self.underground(),
             },
-            Underground::floor_from(world.get_resource(), fly.pos_m, |x, z| {
-                flight_surface_m(&self.grid, &settings, x, z)
-            }),
+            floor,
             &world.resource::<NearObstacles>().0,
         );
         *self.app.world_mut().resource_mut::<FlyState>() = next;
