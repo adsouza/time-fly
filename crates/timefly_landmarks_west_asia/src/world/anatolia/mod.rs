@@ -17,6 +17,8 @@ use super::super::parts::triangulate;
 mod ani;
 mod aphrodisias;
 mod arslantepe;
+mod beysehir;
+mod bursa;
 mod divrigi;
 mod ephesus;
 mod gordion;
@@ -24,6 +26,7 @@ mod goreme;
 mod lycia;
 mod nemrut;
 mod pergamon;
+mod safranbolu;
 mod sardis;
 #[cfg(test)]
 mod tests;
@@ -52,6 +55,9 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "ani-cathedral" => ani::cathedral(s),
         "goreme-rock-churches" => goreme::rocks_site(s),
         "divrigi-great-mosque" => divrigi::mosque(s),
+        "bursa-ulu-cami" => bursa::mosque(s),
+        "safranbolu-houses" => safranbolu::town(s),
+        "esrefoglu-mosque" => beysehir::mosque(s),
         _ => return None,
     }
     s.m.one_finish_a_colour();

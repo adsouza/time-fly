@@ -4,34 +4,25 @@ pub use crate::prelude::*;
 pub use timefly_landmarks_kit::finished;
 pub use timefly_landmarks_kit::world::{
     BRICK, Colour, DARK, FOUNDED_BELOW_M, Finish, GLASS, GRASS, Lod, METAL, Model, PALE, PI, RED,
-    STONE, TAU, TILE, WATER, WHITE, castles, face, persia_later, point, prism, prism_colliders,
-    radial, wire,
+    STONE, TAU, TILE, WATER, WHITE, castles, face, masonry, point, prism, prism_colliders, radial,
+    wire,
 };
-pub use timefly_landmarks_kit::world::{anatolia, falls, holy_land, maya, mining, parks, persia};
+pub use timefly_landmarks_kit::world::{
+    anatolia, east_asia, facade, falls, france_range, greek as greek_kit, historic as historic_kit,
+    italy as italy_kit, japan_roof, jordan, levant as levant_kit, maya, mining, parks, persia,
+    rain_forest as rain_forest_kit, stations,
+};
 
 use std::ops::{Deref, DerefMut};
-pub use timefly_landmarks_kit::world::anatolia::arch;
-pub use timefly_landmarks_kit::world::greek::TIMBER;
-pub use timefly_landmarks_kit::world::greek::order::spread;
-pub use timefly_landmarks_kit::world::greek::{EARTH, RUBBLE, SCRUB};
-pub use timefly_landmarks_kit::world::persia::{LEAF, MUD, PLASTER};
-pub use timefly_landmarks_kit::world::persia_later::{
-    BUFF, COBALT, CREAM, CYPRESS, FIRED, FLAGS, Iwan, LOW, NIGHT, TURQUOISE, WORN, facing, pointed,
-};
 
 mod blue_lagoon;
-mod europe;
+mod france;
 mod greek;
-mod historic;
 mod italy;
 mod knossos;
-mod medieval;
 mod mycenae;
 mod romans;
 mod rumelia;
-mod sedlec;
-mod sistine;
-mod waterloo;
 
 /// Thin wrapper around `timefly_landmarks_kit::world::Site` so this crate can attach its own
 /// inherent `impl Site<'_>` methods.
@@ -190,7 +181,7 @@ impl<'a> Site<'a> {
     pub fn broken(&mut self, a0: Colour, a1: [f32; 4], a2: f32, a3: f32) {
         self.0.broken(a0, a1, a2, a3)
     }
-    pub fn iwan(&mut self, a0: Colour, a1: persia_later::Iwan) {
+    pub fn iwan(&mut self, a0: Colour, a1: masonry::Iwan) {
         self.0.iwan(a0, a1)
     }
     pub fn panel(&mut self, a0: Colour, a1: Vec2, a2: Vec2, a3: [f32; 2], a4: f32) {
@@ -355,31 +346,14 @@ impl<'a> Site<'a> {
 
 fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
     let _ = ends;
-    knossos::build(s, id).or_else(|| {
-        mycenae::build(s, id).or_else(|| {
-            historic::build(s, id).or_else(|| {
-                medieval::build(s, id).or_else(|| {
-                    sistine::build(s, id).or_else(|| {
-                        waterloo::build(s, id).or_else(|| {
-                            blue_lagoon::build(s, id).or_else(|| {
-                                sedlec::build(s, id).or_else(|| {
-                                    greek::build(s, id).or_else(|| {
-                                        europe::build(s, id).or_else(|| {
-                                            italy::build(s, id).or_else(|| romans::build(s, id))
-                                        })
-                                    })
-                                })
-                            })
-                        })
-                    })
-                })
-            })
-        })
-    })
-}
-fn build_fallback_1(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
-    let _ = ends;
-    europe::cellar::build(s, id).or_else(|| rumelia::build(s, id))
+    knossos::build(s, id)
+        .or_else(|| mycenae::build(s, id))
+        .or_else(|| blue_lagoon::build(s, id))
+        .or_else(|| greek::build(s, id))
+        .or_else(|| france::build(s, id))
+        .or_else(|| italy::build(s, id))
+        .or_else(|| romans::build(s, id))
+        .or_else(|| rumelia::build(s, id))
 }
 
 pub fn build_fallback(
@@ -392,21 +366,12 @@ pub fn build_fallback(
     if build_fallback_0(&mut s, id, ends).is_some() {
         return Some(s.0.m);
     }
-    if build_fallback_1(&mut s, id, ends).is_some() {
-        return Some(s.0.m);
-    }
     None
 }
+
 #[cfg(test)]
 pub fn build(id: &str, phase: Option<&str>, ends: Option<[f32; 2]>, lod: Lod) -> Option<Model> {
     build_fallback(id, phase, ends, lod)
-}
-
-pub fn mouth(site: &str) -> Option<crate::Mouth> {
-    match site {
-        europe::cellar::ID => Some(europe::cellar::mouth()),
-        _ => None,
-    }
 }
 
 #[allow(dead_code)]

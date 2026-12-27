@@ -4,24 +4,25 @@ pub use crate::prelude::*;
 pub use timefly_landmarks_kit::finished;
 pub use timefly_landmarks_kit::world::{
     BRICK, Colour, DARK, FOUNDED_BELOW_M, Finish, GLASS, GRASS, Lod, METAL, Model, PALE, PI, RED,
-    STONE, TAU, TILE, WATER, WHITE, castles, face, persia_later, point, prism, prism_colliders,
-    radial, wire,
+    STONE, TAU, TILE, WATER, WHITE, castles, face, masonry, point, prism, prism_colliders, radial,
+    wire,
 };
 pub use timefly_landmarks_kit::world::{
-    anatolia, falls, greek, holy_land, italy, maya, mining, parks, persia,
+    anatolia, east_asia, facade, falls, france_range, greek, historic as historic_kit, italy,
+    japan_roof, jordan, levant as levant_kit, maya, mining, parks, persia,
+    rain_forest as rain_forest_kit, stations,
 };
 
 use std::ops::{Deref, DerefMut};
 
 mod beijing;
 mod china;
+mod historic;
 mod japan;
 mod korea;
 mod linzi;
-mod steppe;
 mod suzhou;
 mod xian;
-mod yamato;
 mod zhengzhou;
 
 /// Thin wrapper around `timefly_landmarks_kit::world::Site` so this crate can attach its own
@@ -181,7 +182,7 @@ impl<'a> Site<'a> {
     pub fn broken(&mut self, a0: Colour, a1: [f32; 4], a2: f32, a3: f32) {
         self.0.broken(a0, a1, a2, a3)
     }
-    pub fn iwan(&mut self, a0: Colour, a1: persia_later::Iwan) {
+    pub fn iwan(&mut self, a0: Colour, a1: masonry::Iwan) {
         self.0.iwan(a0, a1)
     }
     pub fn panel(&mut self, a0: Colour, a1: Vec2, a2: Vec2, a3: [f32; 2], a4: f32) {
@@ -346,25 +347,15 @@ impl<'a> Site<'a> {
 
 fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
     let _ = ends;
-    japan::build(s, id).or_else(|| {
-        beijing::build(s, id).or_else(|| {
-            suzhou::build(s, id).or_else(|| {
-                xian::build(s, id).or_else(|| {
-                    zhengzhou::build(s, id).or_else(|| {
-                        linzi::build(s, id).or_else(|| {
-                            yamato::meiji::silver::build(s, id).or_else(|| {
-                                china::build(s, id).or_else(|| {
-                                    korea::build(s, id).or_else(|| {
-                                        steppe::build(s, id).or_else(|| yamato::build(s, id))
-                                    })
-                                })
-                            })
-                        })
-                    })
-                })
-            })
-        })
-    })
+    beijing::build(s, id)
+        .or_else(|| suzhou::build(s, id))
+        .or_else(|| xian::build(s, id))
+        .or_else(|| zhengzhou::build(s, id))
+        .or_else(|| linzi::build(s, id))
+        .or_else(|| china::build(s, id))
+        .or_else(|| korea::build(s, id))
+        .or_else(|| japan::build(s, id))
+        .or_else(|| historic::build(s, id))
 }
 
 pub fn build_fallback(
@@ -379,16 +370,10 @@ pub fn build_fallback(
     }
     None
 }
+
 #[cfg(test)]
 pub fn build(id: &str, phase: Option<&str>, ends: Option<[f32; 2]>, lod: Lod) -> Option<Model> {
     build_fallback(id, phase, ends, lod)
-}
-
-pub fn mouth(site: &str) -> Option<crate::Mouth> {
-    match site {
-        yamato::meiji::silver::ID => Some(yamato::meiji::silver::mouth()),
-        _ => None,
-    }
 }
 
 #[allow(dead_code)]

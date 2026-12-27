@@ -4,21 +4,24 @@ pub use crate::prelude::*;
 pub use timefly_landmarks_kit::finished;
 pub use timefly_landmarks_kit::world::{
     BRICK, Colour, DARK, FOUNDED_BELOW_M, Finish, GLASS, GRASS, Lod, METAL, Model, PALE, PI, RED,
-    STONE, TAU, TILE, WATER, WHITE, castles, face, persia_later, point, prism, prism_colliders,
-    radial, wire,
+    STONE, TAU, TILE, WATER, WHITE, castles, face, masonry, point, prism, prism_colliders, radial,
+    wire,
 };
 pub use timefly_landmarks_kit::world::{
-    anatolia, falls, greek, holy_land, italy, maya, mining, parks, persia,
+    anatolia, east_asia, facade, falls, france_range, greek, historic as historic_kit, italy,
+    japan_roof, jordan, levant as levant_kit, maya, mining, parks, persia,
+    rain_forest as rain_forest_kit, stations,
 };
 
 use std::ops::{Deref, DerefMut};
 
+mod chitwan;
 mod delhi;
+mod historic;
 mod indus;
-mod khewra;
+mod kaas;
 mod konark;
 mod lanka;
-mod lotus;
 mod mandirs;
 mod rajput;
 mod stupas;
@@ -181,7 +184,7 @@ impl<'a> Site<'a> {
     pub fn broken(&mut self, a0: Colour, a1: [f32; 4], a2: f32, a3: f32) {
         self.0.broken(a0, a1, a2, a3)
     }
-    pub fn iwan(&mut self, a0: Colour, a1: persia_later::Iwan) {
+    pub fn iwan(&mut self, a0: Colour, a1: masonry::Iwan) {
         self.0.iwan(a0, a1)
     }
     pub fn panel(&mut self, a0: Colour, a1: Vec2, a2: Vec2, a3: [f32; 2], a4: f32) {
@@ -346,26 +349,40 @@ impl<'a> Site<'a> {
 
 fn build_direct_0(s: &mut Site, id: &str) -> bool {
     match id {
-        "lotus-temple" => lotus::lotus_temple(s),
         "konark" => konark::konark(s),
         _ => return false,
     }
     true
 }
+
 fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
     let _ = ends;
-    delhi::build(s, id).or_else(|| {
-        khewra::build(s, id).or_else(|| {
-            yogini::build(s, id).or_else(|| {
-                indus::build(s, id).or_else(|| {
-                    stupas::build(s, id).or_else(|| {
-                        mandirs::build(s, id)
-                            .or_else(|| rajput::build(s, id).or_else(|| lanka::build(s, id)))
-                    })
-                })
-            })
-        })
-    })
+    match id {
+        "kaas-plateau" => {
+            kaas::flowers(s);
+            s.m.one_finish_a_colour();
+            return Some(());
+        }
+        "kasara-durbar" => {
+            chitwan::lodge(s);
+            s.m.one_finish_a_colour();
+            return Some(());
+        }
+        "shangchul-mahadev" => {
+            chitwan::temple(s);
+            s.m.one_finish_a_colour();
+            return Some(());
+        }
+        _ => {}
+    }
+    delhi::build(s, id)
+        .or_else(|| yogini::build(s, id))
+        .or_else(|| indus::build(s, id))
+        .or_else(|| stupas::build(s, id))
+        .or_else(|| mandirs::build(s, id))
+        .or_else(|| rajput::build(s, id))
+        .or_else(|| lanka::build(s, id))
+        .or_else(|| historic::build(s, id))
 }
 
 pub fn build_direct(
@@ -381,6 +398,7 @@ pub fn build_direct(
     }
     None
 }
+
 pub fn build_fallback(
     id: &str,
     phase: Option<&str>,
@@ -393,20 +411,10 @@ pub fn build_fallback(
     }
     None
 }
+
 #[cfg(test)]
 pub fn build(id: &str, phase: Option<&str>, ends: Option<[f32; 2]>, lod: Lod) -> Option<Model> {
     build_direct(id, phase, ends, lod).or_else(|| build_fallback(id, phase, ends, lod))
-}
-
-pub fn mouth(site: &str) -> Option<crate::Mouth> {
-    match site {
-        khewra::ID => Some(khewra::mouth()),
-        _ => None,
-    }
-}
-
-pub fn replaces_track(key: [[i32; 2]; 2]) -> bool {
-    rajput::TRACKS.contains(&key)
 }
 
 #[allow(dead_code)]

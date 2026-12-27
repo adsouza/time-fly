@@ -4,23 +4,24 @@ pub use crate::prelude::*;
 pub use timefly_landmarks_kit::finished;
 pub use timefly_landmarks_kit::world::{
     BRICK, Colour, DARK, FOUNDED_BELOW_M, Finish, GLASS, GRASS, Lod, METAL, Model, PALE, PI, RED,
-    STONE, TAU, TILE, WATER, WHITE, castles, face, persia_later, point, prism, prism_colliders,
-    radial, wire,
+    STONE, TAU, TILE, WATER, WHITE, castles, face, masonry, point, prism, prism_colliders, radial,
+    wire,
 };
 pub use timefly_landmarks_kit::world::{
-    anatolia, falls, greek, holy_land, italy, mining, parks, persia,
+    anatolia, east_asia, facade, falls, france_range, greek, historic as historic_kit, italy,
+    japan_roof, jordan, levant as levant_kit, maya as maya_kit, mining, parks, persia,
+    rain_forest as rain_forest_kit, stations,
 };
 
 use std::ops::{Deref, DerefMut};
 
 mod anahuac;
 mod andes;
-mod brasilia_cathedral;
 mod caral;
+mod historic;
 mod lima;
 mod maya;
 mod mexico;
-mod vessel;
 
 /// Thin wrapper around `timefly_landmarks_kit::world::Site` so this crate can attach its own
 /// inherent `impl Site<'_>` methods.
@@ -179,7 +180,7 @@ impl<'a> Site<'a> {
     pub fn broken(&mut self, a0: Colour, a1: [f32; 4], a2: f32, a3: f32) {
         self.0.broken(a0, a1, a2, a3)
     }
-    pub fn iwan(&mut self, a0: Colour, a1: persia_later::Iwan) {
+    pub fn iwan(&mut self, a0: Colour, a1: masonry::Iwan) {
         self.0.iwan(a0, a1)
     }
     pub fn panel(&mut self, a0: Colour, a1: Vec2, a2: Vec2, a3: [f32; 2], a4: f32) {
@@ -344,18 +345,13 @@ impl<'a> Site<'a> {
 
 fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
     let _ = ends;
-    mexico::build(s, id).or_else(|| {
-        lima::build(s, id).or_else(|| {
-            caral::build(s, id).or_else(|| {
-                vessel::build(s, id).or_else(|| {
-                    brasilia_cathedral::build(s, id).or_else(|| {
-                        maya::build(s, id)
-                            .or_else(|| anahuac::build(s, id).or_else(|| andes::build(s, id)))
-                    })
-                })
-            })
-        })
-    })
+    caral::build(s, id)
+        .or_else(|| lima::build(s, id))
+        .or_else(|| mexico::build(s, id))
+        .or_else(|| maya::build(s, id))
+        .or_else(|| anahuac::build(s, id))
+        .or_else(|| andes::build(s, id))
+        .or_else(|| historic::build(s, id))
 }
 
 pub fn build_fallback(
@@ -370,6 +366,7 @@ pub fn build_fallback(
     }
     None
 }
+
 #[cfg(test)]
 pub fn build(id: &str, phase: Option<&str>, ends: Option<[f32; 2]>, lod: Lod) -> Option<Model> {
     build_fallback(id, phase, ends, lod)

@@ -3,11 +3,11 @@
 //! shells and a village on a hill; a goddess's grove, and two strongholds of dry stone.
 use super::*;
 use crate::castles::segment;
-use crate::world::persia_later::arabia::pane;
-use crate::world::persia_later::caucasus::Lie;
-use crate::world::persia_later::maghreb::{WAYS, hillside};
-use crate::world::persia_later::rumelia::hip;
-use crate::world::persia_later::savanna::{hut, mudwall, thatch};
+use crate::world::masonry::arabia::pane;
+use crate::world::masonry::caucasus::Lie;
+use crate::world::masonry::maghreb::{WAYS, hillside};
+use crate::world::masonry::rumelia::hip;
+use crate::world::masonry::savanna::{hut, mudwall, thatch};
 
 mod agua_ize;
 mod bassam;
@@ -18,6 +18,7 @@ mod goree;
 mod goree_plan;
 mod iwol;
 mod iwol_plan;
+mod kulumbimbi;
 mod kunta;
 mod osun;
 mod sukur;
@@ -25,6 +26,7 @@ mod wassu;
 
 pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     match id {
+        "kulumbimbi" => kulumbimbi::cathedral(s),
         "goree-island" => goree::island(s),
         "kunta-kinteh-island" => kunta::island(s),
         "cidade-velha-fort" => cidade::fort(s),

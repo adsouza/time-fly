@@ -1,15 +1,14 @@
-//! Southern Africa: two hills where kings lived, a church in ruins, a prison and a seat of
-//! government, the caves of the oldest people, and the camps of herders and hunters.
+//! Southern Africa: two hills where kings lived, a prison and a seat of government, the caves of
+//! the oldest people, and the camps of herders and hunters.
 use super::*;
 use crate::castles::segment;
 use crate::sculpt::{carve, melt};
-use crate::world::persia_later::arabia::pane;
-use crate::world::persia_later::coast::baobab;
-use crate::world::persia_later::savanna::{hut, thatch};
+use crate::world::masonry::arabia::pane;
+use crate::world::masonry::coast::baobab;
+use crate::world::masonry::savanna::hut;
 
 mod camps;
 mod khami;
-mod kulumbimbi;
 mod mapungubwe;
 mod robben;
 mod sterkfontein;
@@ -19,7 +18,6 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     match id {
         "mapungubwe-hill" => mapungubwe::hill(s),
         "khami-hill-complex" => khami::hill(s),
-        "kulumbimbi" => kulumbimbi::cathedral(s),
         "robben-island-prison" => robben::prison(s),
         "union-buildings" => union::offices(s),
         "sterkfontein-caves" => sterkfontein::cave(s),

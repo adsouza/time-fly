@@ -1,26 +1,37 @@
-//! Ancient Persia and Elam: Chogha Zanbil, Pasargadae, Bisotun, Susa, Persepolis, Hegmataneh,
-//! Firuzabad, Takht-e Soleyman, Shushtar and Bam, with the older town of Shahr-i Sokhta and a cave
-//! of the first hunters.
+//! Iran from Elam to the Qajars: Chogha Zanbil, Pasargadae, Bisotun, Susa, Persepolis,
+//! Hegmataneh, Firuzabad, Takht-e Soleyman, Bam, Shahr-i Sokhta, Kaldar Cave, and the later
+//! mosques, tombs, bazaars, caravanserai, palaces, villages and monastery.
 use super::anatolia::{ROOF, arch};
 use super::castles::segment;
 use super::greek::order::spread;
 use super::greek::{EARTH, RUBBLE, SCRUB, TIMBER};
 use super::*;
+use timefly_landmarks_kit::world::masonry::{
+    BUFF, COBALT, CREAM, FIRED, FLAGS, Iwan, LOW, NIGHT, TURQUOISE, WORN, facing, pointed,
+};
 
+mod ardabil;
 mod bam;
 mod bisotun;
 mod firuzabad;
+mod gachin;
+mod golestan;
+mod hawraman;
 mod hegmataneh;
+mod jameh;
 mod kaldar;
-pub(in crate::world) mod later;
+mod maymand;
 mod pasargadae;
 mod persepolis;
+mod qabus;
 mod shahr_i_sokhta;
-mod shushtar;
+mod soltaniyeh;
 mod susa;
+mod tabriz;
 mod takht;
 #[cfg(test)]
 mod tests;
+mod thaddeus;
 mod zanbil;
 
 pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
@@ -33,13 +44,21 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "chogha-zanbil" => zanbil::ziggurat(s),
         "firuzabad-ardashir-palace" => firuzabad::palace(s),
         "takht-e-soleyman" => takht::fort(s),
-        "shushtar-band-e-kaisar" => shushtar::weir(s),
-        "shushtar-water-mills" => shushtar::mills(s),
         "hegmataneh" => hegmataneh::town(s),
         "shahr-i-sokhta" => shahr_i_sokhta::town(s),
         "kaldar-cave" => kaldar::cave(s),
         "bam-citadel" => bam::citadel(s),
-        _ => return later::build(s, id),
+        "jameh-mosque-isfahan" => jameh::mosque(s),
+        "soltaniyeh-dome" => soltaniyeh::tomb(s),
+        "sheikh-safi-ardabil" => ardabil::shrine(s),
+        "tabriz-bazaar" => tabriz::bazaar(s),
+        "gonbad-e-qabus" => qabus::tower(s),
+        "golestan-palace" => golestan::palace(s),
+        "saint-thaddeus-monastery" => thaddeus::monastery(s),
+        "deyr-e-gachin" => gachin::inn(s),
+        "maymand" => maymand::village(s),
+        "hawraman-takht" => hawraman::village(s),
+        _ => return None,
     }
     s.m.one_finish_a_colour();
     Some(())

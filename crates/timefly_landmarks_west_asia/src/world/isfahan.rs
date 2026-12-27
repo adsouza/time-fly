@@ -5,8 +5,11 @@
 //! east. The fronts of its four ranges, the palace, the gate, the goals and today's pool stand
 //! where they are mapped; heights are the builder's.
 use super::*;
-use shah_mosque::beside;
-use timefly_landmarks_kit::world::persia_later::pishtak;
+use timefly_landmarks_kit::world::masonry::pishtak;
+
+fn beside<'a>(s: &Site<'a>) -> Site<'a> {
+    Site::new(s.lod, None, false)
+}
 
 const BRICK_PALE: Colour = [205, 170, 122];
 const PLASTER: Colour = [232, 222, 200];

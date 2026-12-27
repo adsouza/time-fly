@@ -1,25 +1,38 @@
-//! Syria, Iraq and Lebanon: Palmyra, Bosra, Aleppo, Saint Simeon, Hatra, Ashur, Erbil, Byblos,
-//! Anjar, the Cedars of God, the fair at Tripoli and Beaufort Castle. The Roman parts use the kit
-//! in [`greek`](super::greek), the mud-brick ones that in [`persia`](super::persia).
+//! Syria, Lebanon, Palestine and Israel: Palmyra, Bosra, Aleppo, Saint Simeon, Byblos, Anjar,
+//! the Cedars of God, the fair at Tripoli, Masada, Acre, Avdat, Megiddo, the bell caves of
+//! Bet Guvrin, the tombs of Bet She'arim, the caves of Mount Carmel, Bethlehem, Hebron, Sebastia,
+//! Saint Hilarion, Battir and Dizengoff Square. The Roman parts use the kit in
+//! [`greek`](super::greek), the mud-brick ones that in [`persia`](super::persia).
 use super::anatolia::{ROOF, arch};
 use super::castles::segment;
 use super::greek::order::{Order, spread};
-use super::greek::temple::Temple;
+use super::greek::temple::{PLAIN, Temple};
 use super::greek::theatre::{Seats, Theatre, Tier};
 use super::greek::{ASHLAR, BRONZE, CLAY_TILE, EARTH, MARBLE, PATCH, RUBBLE, SCRUB, TIMBER, WORN};
 use super::persia::{LEAF, MUD, PLASTER};
 use super::*;
 
+pub(super) mod acre;
 mod aleppo;
 mod anjar;
-mod ashur;
-mod beaufort;
+mod avdat;
+mod battir;
 mod bosra;
 mod byblos;
+mod carmel;
 mod cedars;
-mod erbil;
-mod hatra;
+mod dizengoff;
+mod guvrin;
+mod hebron;
+mod hilarion;
+#[cfg(test)]
+mod levant_extra_tests;
+mod masada;
+mod megiddo;
+pub(super) mod nativity;
 mod palmyra;
+mod sebastia;
+mod shearim;
 mod simeon;
 #[cfg(test)]
 mod tests;
@@ -34,19 +47,34 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "aleppo-citadel" => aleppo::citadel(s),
         "aleppo-great-mosque" => aleppo::mosque(s),
         "saint-simeon" => simeon::church(s),
-        "hatra-great-temple" => hatra::sanctuary(s),
-        "ashur-ziggurat" => ashur::ziggurat(s),
-        "erbil-citadel" => erbil::citadel(s),
         "byblos-castle" => byblos::castle(s),
         "byblos-obelisk-temple" => byblos::obelisks(s),
         "anjar" => anjar::city(s),
         "cedars-of-god" => cedars::grove(s),
         "tripoli-fair" => tripoli::fair(s),
-        "beaufort-castle" => beaufort::castle(s),
+        "masada" => masada::rock(s),
+        "acre-hospitaller-fortress" => acre::fortress(s),
+        "acre-jazzar-mosque" => acre::mosque(s),
+        "avdat" => avdat::town(s),
+        "megiddo" => megiddo::mound(s),
+        "bet-guvrin-bell-caves" => guvrin::bells(s),
+        "bet-shearim" => shearim::tombs(s),
+        "carmel-caves" => carmel::cliff(s),
+        "church-of-the-nativity" => nativity::church(s),
+        "hebron-ibrahimi-mosque" => hebron::enclosure(s),
+        "sebastia" => sebastia::hill(s),
+        "saint-hilarion" => hilarion::monastery(s),
+        "battir" => battir::terraces(s),
+        "dizengoff-square" => dizengoff::square(s),
         _ => return None,
     }
     s.m.one_finish_a_colour();
     Some(())
+}
+
+/// `outline` moved out from the origin by `d` on every side.
+fn wider(outline: &[Vec2], d: f32) -> Vec<Vec2> {
+    outline.iter().map(|p| *p + p.normalize() * d).collect()
 }
 
 /// The honey-coloured limestone of the desert cities.

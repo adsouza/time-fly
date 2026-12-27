@@ -1,9 +1,10 @@
 //! Towns of the Maghreb, from the red kasbahs of Morocco to the blue doors of Sidi Bou Saïd: gates,
 //! ramparts and square minarets, and two towns piled up on their hills.
+use super::anatolia::arch;
 use super::*;
-use crate::world::holy_land::acre::palm;
-use crate::world::persia_later::arabia::{DUST, GYPSUM, pane, ring, worn_wall};
-use crate::world::persia_later::gulf::{each_side, rampart};
+use crate::world::levant_kit::acre::palm;
+use crate::world::masonry::arabia::{DUST, GYPSUM, pane, ring, worn_wall};
+use crate::world::masonry::gulf::{each_side, rampart};
 
 mod algiers;
 mod gates;

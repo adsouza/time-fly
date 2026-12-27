@@ -1,8 +1,9 @@
-//! Thin facade dispatching world-site landmark builders across the ten regional/thematic crates.
+//! Thin facade dispatching world-site landmark builders across the fourteen regional and thematic crates.
 //!
-//! Site-specific geometry lives in `timefly_landmarks_{frangistan,west_asia,africa,south_asia,
-//! east_asia,southeast_asia,americas,art,engineering,civic}`, sharing types and helpers via
-//! `timefly_landmarks_kit`.
+//! Site-specific geometry lives in the six thematic crates (`timefly_landmarks_{castles,mines,
+//! sacred,art,engineering,civic}`) and eight regional crates (`timefly_landmarks_{frangistan,
+//! west_asia,central_asia,africa,south_asia,east_asia,southeast_asia,americas}`), sharing types
+//! and helpers via `timefly_landmarks_kit`.
 
 use super::models::{Lod, Model};
 use timefly_core::landmarks::params::monuments::Monastery;
@@ -10,10 +11,14 @@ use timefly_core::landmarks::params::monuments::Monastery;
 use timefly_landmarks_africa::world as africa;
 use timefly_landmarks_americas::world as americas;
 use timefly_landmarks_art::world as art;
+use timefly_landmarks_castles::world as castles;
+use timefly_landmarks_central_asia::world as central_asia;
 use timefly_landmarks_civic::world as civic;
 use timefly_landmarks_east_asia::world as east_asia;
 use timefly_landmarks_engineering::world as engineering;
 use timefly_landmarks_frangistan::world as frangistan;
+use timefly_landmarks_mines::world as mines;
+use timefly_landmarks_sacred::world as sacred;
 use timefly_landmarks_south_asia::world as south_asia;
 use timefly_landmarks_southeast_asia::world as southeast_asia;
 use timefly_landmarks_west_asia::world as west_asia;
@@ -28,16 +33,22 @@ pub(super) fn build(
     ends: Option<[f32; 2]>,
     lod: Lod,
 ) -> Option<Model> {
-    engineering::build_direct(id, phase, ends, lod)
+    castles::build_direct(id, phase, ends, lod)
+        .or_else(|| engineering::build_direct(id, phase, ends, lod))
+        .or_else(|| sacred::build_direct(id, phase, ends, lod))
         .or_else(|| art::build_direct(id, phase, ends, lod))
         .or_else(|| civic::build_direct(id, phase, ends, lod))
         .or_else(|| west_asia::build_direct(id, phase, ends, lod))
-        .or_else(|| africa::build_direct(id, phase, ends, lod))
+        .or_else(|| central_asia::build_direct(id, phase, ends, lod))
         .or_else(|| south_asia::build_direct(id, phase, ends, lod))
         .or_else(|| southeast_asia::build_direct(id, phase, ends, lod))
+        .or_else(|| castles::build_fallback(id, phase, ends, lod))
+        .or_else(|| mines::build_fallback(id, phase, ends, lod))
+        .or_else(|| sacred::build_fallback(id, phase, ends, lod))
         .or_else(|| civic::build_fallback(id, phase, ends, lod))
         .or_else(|| east_asia::build_fallback(id, phase, ends, lod))
         .or_else(|| west_asia::build_fallback(id, phase, ends, lod))
+        .or_else(|| central_asia::build_fallback(id, phase, ends, lod))
         .or_else(|| africa::build_fallback(id, phase, ends, lod))
         .or_else(|| americas::build_fallback(id, phase, ends, lod))
         .or_else(|| south_asia::build_fallback(id, phase, ends, lod))
@@ -47,18 +58,14 @@ pub(super) fn build(
         .or_else(|| engineering::build_fallback(id, phase, ends, lod))
 }
 
-/// A generic Cistercian abbey (`timefly_landmarks_art::world::monastery`).
+/// A generic Cistercian abbey (`timefly_landmarks_sacred::world::monastery`).
 pub(super) fn abbey(p: &Monastery, lod: Lod) -> Option<Model> {
-    art::abbey(p, lod)
+    sacred::abbey(p, lod)
 }
 
 /// The mouth of the mine at `site` in model space, if it is one.
 pub(super) fn mouth(site: &str) -> Option<super::Mouth> {
-    engineering::mouth(site)
-        .or_else(|| south_asia::mouth(site))
-        .or_else(|| east_asia::mouth(site))
-        .or_else(|| frangistan::mouth(site))
-        .or_else(|| west_asia::mouth(site))
+    mines::mouth(site)
 }
 
 /// Whether the mapped railway edge from `a` to `b` (latitude, longitude) lies in a mine, across its
@@ -66,5 +73,5 @@ pub(super) fn mouth(site: &str) -> Option<super::Mouth> {
 pub(super) fn replaces_track(a: [f64; 2], b: [f64; 2]) -> bool {
     let mut key = [a, b].map(|p| [p[1], p[0]].map(|v| (v * 1e5).round() as i32));
     key.sort_unstable();
-    engineering::replaces_track(key) || south_asia::replaces_track(key)
+    mines::replaces_track(key) || engineering::replaces_track(key)
 }

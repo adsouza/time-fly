@@ -1,22 +1,16 @@
-//! Rajput, Mughal and Maratha India, and the wild places beside it: Fatehpur Sikri, Jaipur's
-//! observatory and Palace of Winds, the sea fort of Sindhudurg, two mountain railways, and the
-//! parks of Keoladeo, Kaziranga and Manas.
+//! Rajput and Mughal India, and the wild places beside it: Fatehpur Sikri, Jaipur's observatory
+//! and Palace of Winds, and the parks of Keoladeo, Kaziranga and Manas.
 use super::anatolia::arch;
 use super::greek::TIMBER;
 use super::greek::order::spread;
-use super::holy_land::acre::palm;
 use super::maya::Plan;
 use super::*;
 
 mod hawa;
-mod narrow_gauge;
 mod observatory;
 mod sikri;
 mod sikri_mosque;
-mod sindhudurg;
 mod wild;
-
-pub(super) use narrow_gauge::TRACKS;
 
 pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     match id {
@@ -24,9 +18,6 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "fatehpur-sikri-palace" => sikri::palace(s),
         "jaipur-hawa-mahal" => hawa::mahal(s),
         "jaipur-jantar-mantar" => observatory::yard(s),
-        "sindhudurg-fort" => sindhudurg::fort(s),
-        "batasia-loop" => narrow_gauge::batasia(s),
-        "kanoh-bridge" => narrow_gauge::kanoh(s),
         "keoladeo-heronry" => wild::keoladeo(s),
         "kaziranga-high-ground" => wild::kaziranga(s),
         "manas-mathanguri" => wild::manas(s),

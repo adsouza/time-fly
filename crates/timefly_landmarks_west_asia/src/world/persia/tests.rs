@@ -43,23 +43,6 @@ fn a_fly_can_go_into_the_cave() {
 }
 
 #[test]
-fn the_weir_loses_its_middle_and_keeps_its_ends() {
-    let [whole, broken] = ["bridge", "broken"].map(|p| model("shushtar-band-e-kaisar", p));
-    // Bays are 11.1 m, counted from the northern bank.
-    let road = |m: &Model, bay: f32| {
-        let x = (bay - 21.5) * 11.1;
-        let z = 7. * (x * 0.017).sin() + 2.6 * (x * 0.049 + 1.).sin();
-        blocked(m, Vec3::new(x, 9.5, z))
-    };
-    for bay in [1., 20., 40.] {
-        assert!(road(&whole, bay), "bay {bay}");
-    }
-    assert!(road(&broken, 1.) && road(&broken, 40.) && !road(&broken, 20.));
-    // The arches are open.
-    assert!(!blocked(&whole, Vec3::new(-238.65, 5., -8.)));
-}
-
-#[test]
 fn the_palaces_can_be_flown_through() {
     let m = model("persepolis", "city");
     // In at the Gate of All Nations and out toward the audience hall's yard.

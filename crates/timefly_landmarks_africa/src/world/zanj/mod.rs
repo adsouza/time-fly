@@ -2,9 +2,9 @@
 //! the graves of kings, a painted rock, and three places by the Indian Ocean.
 use super::*;
 use crate::castles::segment;
-use crate::world::persia_later::arabia::pane;
-use crate::world::persia_later::coast::{baobab, palm};
-use crate::world::persia_later::savanna::hut;
+use crate::world::masonry::arabia::pane;
+use crate::world::masonry::coast::{baobab, palm};
+use crate::world::masonry::savanna::hut;
 
 mod gedi;
 mod ghat;

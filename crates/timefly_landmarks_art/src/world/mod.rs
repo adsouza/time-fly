@@ -4,25 +4,22 @@ pub use crate::prelude::*;
 pub use timefly_landmarks_kit::finished;
 pub use timefly_landmarks_kit::world::{
     BRICK, Colour, DARK, FOUNDED_BELOW_M, Finish, GLASS, GRASS, Lod, METAL, Model, PALE, PI, RED,
-    STONE, TAU, TILE, WATER, WHITE, castles, face, persia_later, point, prism, prism_colliders,
-    radial, wire,
+    STONE, TAU, TILE, WATER, WHITE, castles, face, masonry, point, prism, prism_colliders, radial,
+    wire,
 };
 pub use timefly_landmarks_kit::world::{
-    anatolia, falls, greek, holy_land, italy, maya, mining, persia, stations,
+    anatolia, east_asia, facade, falls, france_range, greek, historic as historic_kit, italy,
+    japan_roof, jordan, levant as levant_kit, maya, mining, parks as parks_kit, persia,
+    rain_forest as rain_forest_kit, stations,
 };
 
 use std::ops::{Deref, DerefMut};
 
 mod architecture;
-mod churches;
-mod cordoba;
-mod florence;
-mod monastery;
-mod mosques;
 mod parks;
 mod rock_art;
-mod temples;
 mod theme_parks;
+mod vessel;
 
 /// Thin wrapper around `timefly_landmarks_kit::world::Site` so this crate can attach its own
 /// inherent `impl Site<'_>` methods.
@@ -181,7 +178,7 @@ impl<'a> Site<'a> {
     pub fn broken(&mut self, a0: Colour, a1: [f32; 4], a2: f32, a3: f32) {
         self.0.broken(a0, a1, a2, a3)
     }
-    pub fn iwan(&mut self, a0: Colour, a1: persia_later::Iwan) {
+    pub fn iwan(&mut self, a0: Colour, a1: masonry::Iwan) {
         self.0.iwan(a0, a1)
     }
     pub fn panel(&mut self, a0: Colour, a1: Vec2, a2: Vec2, a3: [f32; 2], a4: f32) {
@@ -346,30 +343,8 @@ impl<'a> Site<'a> {
 
 fn build_direct_0(s: &mut Site, id: &str) -> bool {
     match id {
-        "hallgrimskirkja" => churches::hallgrimskirkja(s),
-        "las-lajas" => churches::las_lajas(s),
         "cctv-headquarters" => architecture::cctv_headquarters(s),
         "tjibaou-centre" => architecture::tjibaou_centre(s),
-        "kizhi" => churches::kizhi(s),
-        "florence-duomo" => churches::florence_duomo(s),
-        "yamoussoukro" => churches::yamoussoukro(s),
-        "cologne-cathedral" => churches::cologne_cathedral(s),
-        "maringa-cathedral" => churches::maringa_cathedral(s),
-        "saint-joseph-oratory" => churches::saint_joseph_oratory(s),
-        "paoay-church" => churches::paoay_church(s),
-        "good-shepherd-tekapo" => churches::good_shepherd_tekapo(s),
-        "saint-mary-tokyo" => churches::saint_mary_tokyo(s),
-        "saint-mary-sydney" => churches::saint_mary_sydney(s),
-        "saint-mary-sf" => churches::saint_mary_sf(s),
-        "ronchamp" => churches::ronchamp(s),
-        _ => return false,
-    }
-    true
-}
-fn build_direct_1(s: &mut Site, id: &str) -> bool {
-    match id {
-        "georgetown-cathedral" => churches::georgetown_cathedral(s),
-        "voto-nacional" => churches::voto_nacional(s),
         "mac-niteroi" => architecture::mac_niteroi(s),
         "guggenheim-bilbao" => architecture::guggenheim_bilbao(s),
         "zeitz-mocaa" => architecture::zeitz_mocaa(s),
@@ -388,74 +363,36 @@ fn build_direct_1(s: &mut Site, id: &str) -> bool {
     }
     true
 }
-fn build_direct_2(s: &mut Site, id: &str) -> bool {
+
+fn build_direct_1(s: &mut Site, id: &str) -> bool {
     match id {
         "gardens-by-the-bay" => parks::gardens_by_the_bay(s),
         "park-guell" => parks::park_guell(s),
-        "samarra" => mosques::samarra(s),
-        "kailasa-ellora" => temples::kailasa_ellora(s),
-        "wat-arun" => temples::wat_arun(s),
         "high-line" => parks::high_line(s),
         "ibirapuera" => parks::ibirapuera(s),
-        "sheikh-zayed" => mosques::sheikh_zayed(s),
-        "faisal" => mosques::faisal(s),
-        "meenakshi" => temples::meenakshi(s),
-        "kinkaku-ji" => temples::kinkaku_ji(s),
         "chapultepec" => parks::chapultepec(s),
         "kirstenbosch" => parks::kirstenbosch(s),
-        "xian-mosque" => mosques::xian_mosque(s),
-        "kiyomizu" => temples::kiyomizu(s),
-        "qufu" => temples::qufu(s),
-        _ => return false,
-    }
-    true
-}
-fn build_direct_3(s: &mut Site, id: &str) -> bool {
-    match id {
         "al-azhar" => parks::al_azhar(s),
         "kenrokuen" => parks::kenrokuen(s),
-        "omar-ali" => mosques::omar_ali(s),
-        "istiqlal" => mosques::istiqlal(s),
-        "hanging-temple" => temples::hanging_temple(s),
-        "bulguksa" => temples::bulguksa(s),
         "butchart" => parks::butchart(s),
         "summer-palace" => parks::summer_palace(s),
-        "ibn-tulun" => mosques::ibn_tulun(s),
-        "touba" => mosques::touba(s),
-        "ulun-danu" => temples::ulun_danu(s),
         "la-villette" => parks::la_villette(s),
         "keukenhof" => parks::keukenhof(s),
-        "selimiye" => mosques::selimiye(s),
-        "philae" | "philae-original" => temples::philae(s),
-        "hatshepsut" => temples::hatshepsut(s),
+        "sydney-garden" => parks::sydney_garden(s),
+        "majorelle" => parks::majorelle(s),
+        "cosmic-speculation" => parks::cosmic_speculation(s),
+        "parque-amor" => parks::parque_amor(s),
         _ => return false,
     }
     true
 }
-fn build_direct_4(s: &mut Site, id: &str) -> bool {
+
+fn build_direct_2(s: &mut Site, id: &str) -> bool {
     match id {
-        "sydney-garden" => parks::sydney_garden(s),
-        "majorelle" => parks::majorelle(s),
-        "cordoba" => mosques::cordoba(s),
-        "jama-masjid" => mosques::jama_masjid(s),
-        "bacchus" => temples::bacchus(s),
-        "inscriptions" => temples::inscriptions(s),
-        "cosmic-speculation" => parks::cosmic_speculation(s),
-        "parque-amor" => parks::parque_amor(s),
-        "west-sumatra" => mosques::west_sumatra(s),
-        "bobo-dioulasso" => mosques::bobo_dioulasso(s),
-        "paro-taktsang" => temples::paro_taktsang(s),
-        "concordia" => temples::concordia(s),
         "disneyland-matterhorn" => theme_parks::disneyland_matterhorn(s),
         "epcot-sphere" => theme_parks::epcot_sphere(s),
         "islands-coaster" => theme_parks::islands_coaster(s),
         "disneysea-volcano" => theme_parks::disneysea_volcano(s),
-        _ => return false,
-    }
-    true
-}
-fn build_direct_5(s: &mut Site, id: &str) -> bool {
-    match id {
         "efteling-entrance" => theme_parks::efteling_entrance(s),
         "tivoli-flyer" => theme_parks::tivoli_flyer(s),
         "ferrari-world" => theme_parks::ferrari_world(s),
@@ -464,9 +401,10 @@ fn build_direct_5(s: &mut Site, id: &str) -> bool {
     }
     true
 }
+
 fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
     let _ = ends;
-    rock_art::build(s, id)
+    vessel::build(s, id).or_else(|| rock_art::build(s, id))
 }
 
 pub fn build_direct(
@@ -477,26 +415,12 @@ pub fn build_direct(
 ) -> Option<Model> {
     let mut s = Site::new(lod, phase, id.starts_with("crossing-"));
     let _ = ends;
-    if build_direct_0(&mut s, id) {
-        return Some(s.0.m);
-    }
-    if build_direct_1(&mut s, id) {
-        return Some(s.0.m);
-    }
-    if build_direct_2(&mut s, id) {
-        return Some(s.0.m);
-    }
-    if build_direct_3(&mut s, id) {
-        return Some(s.0.m);
-    }
-    if build_direct_4(&mut s, id) {
-        return Some(s.0.m);
-    }
-    if build_direct_5(&mut s, id) {
+    if build_direct_0(&mut s, id) || build_direct_1(&mut s, id) || build_direct_2(&mut s, id) {
         return Some(s.0.m);
     }
     None
 }
+
 pub fn build_fallback(
     id: &str,
     phase: Option<&str>,
@@ -509,15 +433,10 @@ pub fn build_fallback(
     }
     None
 }
+
 #[cfg(test)]
 pub fn build(id: &str, phase: Option<&str>, ends: Option<[f32; 2]>, lod: Lod) -> Option<Model> {
     build_direct(id, phase, ends, lod).or_else(|| build_fallback(id, phase, ends, lod))
-}
-
-pub fn abbey(p: &timefly_core::landmarks::params::monuments::Monastery, lod: Lod) -> Option<Model> {
-    let mut s = Site::new(lod, None, false);
-    monastery::draw(&mut s, p)?;
-    Some(s.0.m)
 }
 
 #[allow(dead_code)]

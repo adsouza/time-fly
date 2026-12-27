@@ -2,24 +2,34 @@
 
 pub use crate::prelude::*;
 pub use timefly_landmarks_kit::finished;
+pub use timefly_landmarks_kit::world::facade::{Head, Opening, Wall, bays, column};
+pub use timefly_landmarks_kit::world::masonry::LOW;
 pub use timefly_landmarks_kit::world::{
     BRICK, Colour, DARK, FOUNDED_BELOW_M, Finish, GLASS, GRASS, Lod, METAL, Model, PALE, PI, RED,
-    STONE, TAU, TILE, WATER, WHITE, castles, face, persia_later, point, prism, prism_colliders,
-    radial, wire,
+    STONE, TAU, TILE, WATER, WHITE, castles, face, masonry, point, prism, prism_colliders, radial,
+    wire,
 };
 pub use timefly_landmarks_kit::world::{
-    anatolia, falls, greek, holy_land, italy, maya, mining, parks, persia, stations,
+    anatolia, east_asia, facade, falls, france_range, greek, historic as historic_kit, italy,
+    japan_roof, jordan, levant as levant_kit, maya, mining, parks, persia,
+    rain_forest as rain_forest_kit, stations,
 };
+const TURF: Colour = [112, 134, 78];
 
 use std::ops::{Deref, DerefMut};
 
+mod beit_al_ajaib;
+mod biodome;
+mod buckingham;
 mod campuses;
 mod city;
 mod colleges;
-mod famous;
 mod great_court;
 mod intrepid;
 mod reichstag;
+mod thiepval;
+mod waterloo;
+mod white_house;
 
 /// Thin wrapper around `timefly_landmarks_kit::world::Site` so this crate can attach its own
 /// inherent `impl Site<'_>` methods.
@@ -178,7 +188,7 @@ impl<'a> Site<'a> {
     pub fn broken(&mut self, a0: Colour, a1: [f32; 4], a2: f32, a3: f32) {
         self.0.broken(a0, a1, a2, a3)
     }
-    pub fn iwan(&mut self, a0: Colour, a1: persia_later::Iwan) {
+    pub fn iwan(&mut self, a0: Colour, a1: masonry::Iwan) {
         self.0.iwan(a0, a1)
     }
     pub fn panel(&mut self, a0: Colour, a1: Vec2, a2: Vec2, a3: [f32; 2], a4: f32) {
@@ -363,9 +373,37 @@ fn build_direct_0(s: &mut Site, id: &str) -> bool {
     }
     true
 }
+
 fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
     let _ = ends;
-    famous::build(s, id, ends)
+    let hit = match id {
+        "beit-al-ajaib" => {
+            beit_al_ajaib::beit_al_ajaib(s);
+            true
+        }
+        "montreal-biodome-de-montreal" => {
+            biodome::biodome(s);
+            true
+        }
+        "london-buckingham-palace" => {
+            buckingham::buckingham_palace(s);
+            true
+        }
+        "washingtondc-white-house" => {
+            white_house::white_house(s);
+            true
+        }
+        "thiepval-memorial" => {
+            thiepval::arch(s);
+            true
+        }
+        _ => false,
+    };
+    if hit {
+        s.m.one_finish_a_colour();
+        return Some(());
+    }
+    waterloo::build(s, id)
         .or_else(|| intrepid::build(s, id))
         .or_else(|| city::build(s, id))
 }
@@ -383,6 +421,7 @@ pub fn build_direct(
     }
     None
 }
+
 pub fn build_fallback(
     id: &str,
     phase: Option<&str>,
@@ -395,6 +434,7 @@ pub fn build_fallback(
     }
     None
 }
+
 #[cfg(test)]
 pub fn build(id: &str, phase: Option<&str>, ends: Option<[f32; 2]>, lod: Lod) -> Option<Model> {
     build_direct(id, phase, ends, lod).or_else(|| build_fallback(id, phase, ends, lod))
