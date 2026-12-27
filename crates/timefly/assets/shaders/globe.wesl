@@ -540,8 +540,8 @@ fn footprint_cell(p: vec3<f32>, n: u32) -> u32 {
 @group(constants::MATERIAL_BIND_GROUP) @binding(23) var region_paint: texture_cube<f32>;
 
 // The half width (m) of the thinnest drawn river: hydraulic_geometry's 5 * sqrt(Q) at
-// hydrology::params::APRON_RIVER_MIN_DISCHARGE_M3S (200 m3/s), halved.
-const RIVER_MIN_HALF_M: f32 = 35.36;
+// hydrology::params::APRON_RIVER_MIN_DISCHARGE_M3S (50 m3/s), halved.
+const RIVER_MIN_HALF_M: f32 = 17.68;
 // From orbit a river draws wider than its channel, by its size: the thinnest at 0.45 of a pixel
 // each side, growing with the square root of its width up to RIVER_MAX_HALF_PIXELS.
 const RIVER_MIN_HALF_PIXELS: f32 = 0.45;

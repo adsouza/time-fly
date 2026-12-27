@@ -2839,10 +2839,12 @@ mod water {
     /// (`rivers`, Speed; the Xuzhou renders).
     /// Re-pinned on 2026-12-23: the coast's texels record what the shore is made of, and a rocky
     /// one is rough. Leaving the shore's ground out reproduces the old hash.
+    /// Re-pinned on 2026-12-27: `APRON_RIVER_MIN_DISCHARGE_M3S` lowered from 200 to 50 m³/s so
+    /// medium rivers appear on the apron and globe.
     #[test]
     fn a_region_at_the_2260_bce_stop_is_pinned() {
         const AGE: YearsBp = YearsBp(4285.0);
-        const GOLDEN: u64 = 0x1370_0e81_b325_7e48;
+        const GOLDEN: u64 = 0x0435_70fb_7d3d_86b9;
         let c0 = DVec3::X;
         let f = move |d: RenderDir| continent(c0, d);
         let table = shipped_table();

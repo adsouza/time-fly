@@ -12,6 +12,7 @@ use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
 use bevy::mesh::PrimitiveTopology;
 use bevy::prelude::*;
 use timefly_core::deep_time::YearsBp;
+use timefly_core::flight::altitudes::{CLOUD_TOP_KM, GLOBE_START_ALTITUDE_KM};
 use timefly_core::geo::{EARTH_RADIUS_KM, geo_to_render};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::documented::historical_markers;
@@ -85,6 +86,17 @@ fn spawn(mut commands: Commands, mut materials: ResMut<Assets<MarkerMaterial>>) 
             RenderLayers::layer(FLY_LAYER),
         ));
     }
+}
+
+/// Logarithmic descent factor from high orbit (`0.0`) to cloud top (`1.0`).
+pub(super) fn globe_descent(altitude_m: f64) -> f32 {
+    let km = (altitude_m / 1000.).clamp(CLOUD_TOP_KM, GLOBE_START_ALTITUDE_KM);
+    ((GLOBE_START_ALTITUDE_KM / km).ln() / (GLOBE_START_ALTITUDE_KM / CLOUD_TOP_KM).ln()) as f32
+}
+
+/// Settlement dot radius at 720p on the globe, growing to match [`region_style`] at cloud top.
+fn globe_dot_radius_720(altitude_m: f64) -> f32 {
+    0.85 + (2.0 - 0.85) * globe_descent(altitude_m)
 }
 
 fn region_style(agl_m: f64, sea_level_m: f32) -> Vec4 {
@@ -242,12 +254,9 @@ fn update(
         eye: fly.pos_m,
         sections: wall.sections(),
         origin: origin.to_render(bevy::math::DVec3::ZERO),
-        globe: cameras.iter().find_map(|(camera, pose)| {
-            Some((
-                GlobeView::from_camera(camera, pose)?,
-                camera.target_scaling_factor()?,
-            ))
-        }),
+        globe: cameras
+            .iter()
+            .find_map(|(camera, pose)| GlobeView::from_camera(camera, pose)),
     };
     let under = dive.is_some_and(|d| d.submerged());
     for (mut batch, mut mesh, material, mut transform, mut visibility) in &mut batches {
@@ -279,14 +288,14 @@ fn update(
 }
 
 /// What the marker batches are drawn for this frame: the place, the region, the fly, the
-/// wall, the region's render origin and the globe camera's view and pixel scale.
+/// wall, the region's render origin and the globe camera's view.
 struct View<'a> {
     place: Option<crate::application::position::Place>,
     scene: Option<&'a TerrainScene>,
     eye: bevy::math::DVec3,
     sections: Option<&'a timefly_core::landmarks::lines::Sections>,
     origin: Vec3,
-    globe: Option<(GlobeView, f32)>,
+    globe: Option<GlobeView>,
 }
 
 /// How a batch draws this frame: its material style, translation and new dots, if they
@@ -362,7 +371,7 @@ impl MarkerBatch {
         changed: bool,
         view: &View,
     ) -> Option<BatchDraw> {
-        let (globe, pixel_scale) = view.globe?;
+        let globe = view.globe?;
         if changed {
             self.globe = if self.landmarks {
                 landmarks::globe(age, view.sections)
@@ -371,9 +380,9 @@ impl MarkerBatch {
             };
         }
         let scale = if self.landmarks {
-            -landmarks::diameter_px(altitude_m)
+            -landmarks::radius_720(altitude_m)
         } else {
-            pixel_scale
+            globe_dot_radius_720(altitude_m)
         };
         Some(BatchDraw {
             style: Vec4::new(scale, 0.9, EARTH_RADIUS_KM as f32, 0.),
@@ -495,6 +504,24 @@ mod tests {
         assert!(high.y > mid.y && mid.y > low.y);
         assert_eq!(low.y, 0.);
         assert_eq!(region_style(0., 0.), low);
+    }
+
+    #[test]
+    fn globe_markers_match_region_sizes_at_cloud_top() {
+        let start = GLOBE_START_ALTITUDE_KM * 1000.;
+        let cloud = CLOUD_TOP_KM * 1000.;
+        let mid = (start * cloud).sqrt();
+        assert_eq!(globe_dot_radius_720(start), 0.85);
+        assert!(globe_dot_radius_720(start) < globe_dot_radius_720(mid));
+        assert!(globe_dot_radius_720(mid) < globe_dot_radius_720(cloud));
+        assert_eq!(
+            globe_dot_radius_720(cloud),
+            region_style(230_000., 230_000.).x
+        );
+        assert_eq!(
+            landmarks::radius_720(cloud),
+            -landmarks::region_style(230_000.).x
+        );
     }
 
     #[test]

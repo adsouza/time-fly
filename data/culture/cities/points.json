@@ -50,5 +50,6 @@
   {"name": "Sarajevo", "country": "Bosnia and Herzegovina", "from": [43.84864, 18.35644], "to": [43.8593, 18.429], "why": "6 km west down the valley; the Ottoman city centres on Baščaršija."},
   {"name": "Jodhpur", "country": "India", "from": [26.26841, 73.00594], "to": [26.2945, 73.0225], "why": "3 km south-west; the walled city lies below Mehrangarh, round Sardar Market."},
   {"name": "Algiers", "country": "Algiers", "from": [36.7525, 3.04197], "to": [36.78488, 3.06105], "why": "In Hydra's hills, 4 km south; the walled city was the Casbah."},
-  {"name": "Grenoble", "country": "France", "from": [45.16667, 5.71667], "to": [45.1918, 5.729], "why": "3 km south; the walled town lay round Place Grenette and the cathedral."}
+  {"name": "Grenoble", "country": "France", "from": [45.16667, 5.71667], "to": [45.1918, 5.729], "why": "3 km south; the walled town lay round Place Grenette and the cathedral."},
+  {"name": "Srirangapatna", "country": "India", "from": [12.41796, 76.69469], "to": [12.4225, 76.6835], "why": "In Ganjam east of the fort; the walled island capital of Mysore centres inside Srirangapatna Fort near Ranganathaswamy Temple."}
 ]}

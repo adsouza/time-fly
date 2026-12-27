@@ -211,6 +211,106 @@ fn city_of(fp: &CityFootprint, year: YearCe) -> Option<&'static RecordedCity> {
     })
 }
 
+/// A procedural rule wall overhanging a river bank is pulled inward up to this many cells.
+const BANK_PULL_MAX_CELLS: f64 = 1.25;
+/// Step size (m) when probing inward from a wet bank overhang.
+const BANK_PULL_STEP_M: f64 = 10.0;
+/// Setback (m) from the dry edge of a river bank.
+const BANK_SETBACK_M: f64 = 12.0;
+/// Additional inward probe (m) that must stay dry so a narrow bar isn't mistaken for the bank.
+const BANK_DRY_CHECK_M: f64 = 15.0;
+
+/// Pulls vertices of a traced rule wall that overhang a river bank back onto dry built ground,
+/// leaving true cross-river bridge crossings open for [`runs`] to cut water gates.
+fn pull_off_banks(grid: &RegionGrid, then: &CityFootprint, ring: &[DVec2]) -> Vec<DVec2> {
+    if ring.len() < 4 {
+        return ring.to_vec();
+    }
+    let mut dense = Vec::new();
+    for w in ring.windows(2) {
+        let len = w[0].distance(w[1]);
+        let n = (len / PROBE_M).ceil().max(1.0) as usize;
+        for k in 0..n {
+            dense.push(w[0].lerp(w[1], k as f64 / n as f64));
+        }
+    }
+    let n = dense.len();
+    if n < 3 {
+        return ring.to_vec();
+    }
+    let area2: f64 = (0..n).map(|i| dense[i].perp_dot(dense[(i + 1) % n])).sum();
+    let sign = if area2 >= 0.0 { 1.0 } else { -1.0 };
+    let is_wet = |p: DVec2| wet_at(grid, then.frame.local_to_dir(p.x, p.y)).unwrap_or(false);
+    let side = then.side() as usize;
+    let half_i = i64::from(then.half);
+    let near_built = |p: DVec2, reach_m: f64| {
+        let r_cells = (reach_m / then.cell_m).ceil() as i64;
+        let cx = (p.x / then.cell_m + f64::from(then.half)).floor() as i64;
+        let cz = (p.y / then.cell_m + f64::from(then.half)).floor() as i64;
+        let reach2 = reach_m * reach_m;
+        for dz in -r_cells..=r_cells {
+            let j = cz + dz;
+            if j < 0 || j >= side as i64 {
+                continue;
+            }
+            for dx in -r_cells..=r_cells {
+                let i = cx + dx;
+                if i < 0 || i >= side as i64 {
+                    continue;
+                }
+                if then.cells[j as usize * side + i as usize] == 0 {
+                    continue;
+                }
+                let mx = ((i - half_i) as f64 + 0.5) * then.cell_m;
+                let mz = ((j - half_i) as f64 + 0.5) * then.cell_m;
+                if p.distance_squared(DVec2::new(mx, mz)) <= reach2 {
+                    return true;
+                }
+            }
+        }
+        false
+    };
+    let max_pull = BANK_PULL_MAX_CELLS * then.cell_m;
+    let mut out = dense.clone();
+    let mut moved = vec![false; n];
+    for i in 0..n {
+        let p = dense[i];
+        if !is_wet(p) {
+            continue;
+        }
+        let tangent = (dense[(i + 1) % n] - dense[(i + n - 1) % n]).normalize_or_zero();
+        if tangent == DVec2::ZERO {
+            continue;
+        }
+        let inward = tangent.perp() * sign;
+        let mut d = BANK_PULL_STEP_M;
+        while d <= max_pull {
+            let q = p + inward * (d + BANK_SETBACK_M);
+            if !is_wet(q) && !is_wet(q + inward * BANK_DRY_CHECK_M) {
+                if near_built(q, 0.6 * then.cell_m) {
+                    out[i] = q;
+                    moved[i] = true;
+                }
+                break;
+            }
+            d += BANK_PULL_STEP_M;
+        }
+    }
+    let mut smoothed = out.clone();
+    for i in 0..n {
+        let prev = (i + n - 1) % n;
+        let next = (i + 1) % n;
+        if moved[i] || moved[prev] || moved[next] {
+            let avg = out[prev] * 0.25 + out[i] * 0.5 + out[next] * 0.25;
+            if !is_wet(avg) {
+                smoothed[i] = avg;
+            }
+        }
+    }
+    smoothed.push(smoothed[0]);
+    smoothed
+}
+
 /// `city`'s wall under `rule`, its footprint now `fp` (module docs).
 fn wall_of(
     grid: &RegionGrid,
@@ -225,7 +325,8 @@ fn wall_of(
         .unwrap_or(0.0)
         .clamp(MIN_WALLED_PEOPLE.min(fp.people), fp.people);
     let then = footprint_of(grid, city, people, YearsBp::of_year(built.0 as i32));
-    let ring = trace(&then, then.style != Style::Wards)?;
+    let traced_ring = trace(&then, then.style != Style::Wards)?;
+    let ring = pull_off_banks(grid, &then, &traced_ring);
     let to_latlon = |p: DVec2| {
         let (lat, lon) = geo_to_latlon(render_to_geo(then.frame.local_to_dir(p.x, p.y)));
         [lat, lon]

@@ -4,24 +4,23 @@ use crate::landmarks::models::{FULL_RANGE_M, far_range_m};
 use bevy::{math::DVec2, prelude::*};
 use timefly_core::{
     deep_time::YearsBp,
-    flight::altitudes::{CLOUD_TOP_KM, GLOBE_START_ALTITUDE_KM},
     geo::{EARTH_RADIUS_KM, geo_to_render, latlon_to_geo},
     landmarks::{canals, lines, marks, standing_at, table, wrecks},
     region::{REGION_SIZE_M, grid::RegionGrid},
     terrain::blended_surface_m,
 };
 
-/// Grow evenly per doubling of zoom. Reach full size before the dive cloud closes.
-pub(super) fn diameter_px(altitude_m: f64) -> f32 {
-    let km = (altitude_m / 1000.).clamp(CLOUD_TOP_KM, GLOBE_START_ALTITUDE_KM);
-    let descent =
-        (GLOBE_START_ALTITUDE_KM / km).ln() / (GLOBE_START_ALTITUDE_KM / CLOUD_TOP_KM).ln();
-    3. + 4. * descent as f32
+pub(super) const GLOBE_RADIUS_MIN: f32 = 2.5;
+pub(super) const GLOBE_RADIUS_MAX: f32 = 8.0;
+
+/// Grow evenly per doubling of zoom, reaching the region star radius by the cloud top.
+pub(super) fn radius_720(altitude_m: f64) -> f32 {
+    GLOBE_RADIUS_MIN + (GLOBE_RADIUS_MAX - GLOBE_RADIUS_MIN) * super::globe_descent(altitude_m)
 }
 
 pub(super) fn region_style(sea_level_m: f32) -> Vec4 {
     Vec4::new(
-        -8.,
+        -GLOBE_RADIUS_MAX,
         1.,
         (EARTH_RADIUS_KM * 1000.) as f32,
         view_ranges(sea_level_m).fog_end_m,
@@ -216,18 +215,22 @@ pub(super) fn regional(grid: &RegionGrid, wall: Option<&lines::Sections>) -> Vec
 mod tests {
     use super::*;
     use timefly_core::{
-        flight::altitudes::DIVE_ALTITUDE_KM,
+        flight::altitudes::{CLOUD_TOP_KM, DIVE_ALTITUDE_KM, GLOBE_START_ALTITUDE_KM},
         region::grid::{Field, RegionSpec},
     };
 
     #[test]
-    fn grows_from_an_x_to_an_asterisk_before_the_cloud() {
+    fn grows_smoothly_to_region_star_radius_before_the_cloud() {
         let start = GLOBE_START_ALTITUDE_KM * 1000.;
         let end = CLOUD_TOP_KM * 1000.;
-        assert_eq!(diameter_px(start), 3.);
-        assert_eq!(diameter_px((start * end).sqrt()), 5.);
-        assert_eq!(diameter_px(end), 7.);
-        assert_eq!(diameter_px(DIVE_ALTITUDE_KM * 1000.), 7.);
+        assert_eq!(radius_720(start), GLOBE_RADIUS_MIN);
+        assert_eq!(
+            radius_720((start * end).sqrt()),
+            0.5 * (GLOBE_RADIUS_MIN + GLOBE_RADIUS_MAX)
+        );
+        assert_eq!(radius_720(end), GLOBE_RADIUS_MAX);
+        assert_eq!(radius_720(DIVE_ALTITUDE_KM * 1000.), GLOBE_RADIUS_MAX);
+        assert_eq!(radius_720(end), -region_style(230_000.).x);
     }
 
     #[test]

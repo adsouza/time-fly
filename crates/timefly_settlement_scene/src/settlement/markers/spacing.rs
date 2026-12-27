@@ -125,7 +125,7 @@ impl GlobeDots {
             return first.then(Vec::new);
         }
         // Keep the established globe spacing on oversized viewports.
-        let gap = MIN_SPACING_PX.max(view.size.min_element() * 6. / 720.);
+        let gap = MIN_SPACING_PX.max(view.size.min_element() * 7. / 720.);
         let mut occupied = ScreenGrid::new(view.size, gap);
         let mut next = vec![Representation::Hidden; self.points.len()];
         let ordinary = self.priority_count..self.points.len();
