@@ -9,6 +9,8 @@ with those in the game, in the spirit of not giving too much weight to private c
 infrastructure." `bake_metro_roads.py` now leaves them out. This applies the same rule to packs
 baked before it did, so that packs without an aisle keep their bytes and checksums.
 
+The short pieces that join two roads come back with `restore_aisle_links.py`.
+
     uv run --script tools/bakers/strip_parking_aisles.py collect AISLES.txt
     uv run --script tools/bakers/strip_parking_aisles.py strip AISLES.txt PACKS_DIR
 

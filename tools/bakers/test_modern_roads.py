@@ -377,6 +377,73 @@ def test_parking_aisles_leave_a_frame_and_profiles_follow_their_rows():
     assert strip_frame(codec.encode(rows[:2]), {12, 22}) == (None, 2)
 
 
+def _tile_of(*ways):
+    """A transportation layer of `(id, service tag, points)` roads."""
+    return {
+        "extent": 4096,
+        "features": [
+            {
+                "id": key,
+                "properties": {"class": "service", **({"service": service} if service else {})},
+                "geometry": {"type": "LineString", "coordinates": points},
+            }
+            for key, service, points in ways
+        ],
+    }
+
+
+def test_an_aisle_between_two_cut_roads_stays():
+    from aisle_links import links
+
+    # Miller Field's lot: the lane through it, the drive up to it, and the aisle that ran on
+    # from both. A unit is 0.45 m there.
+    lane = (1, None, [[1641, 2625], [1700, 2600], [1800, 2560]])
+    drive = (2, "driveway", [[1645, 2649], [1680, 2690]])
+    aisle = (3, "parking_aisle", [[1500, 2700], [1645, 2649], [1647, 2641], [1641, 2625], [1560, 2600]])
+    kept = links(_tile_of(lane, drive, aisle), 6168)
+    # Both ends find it, and it is kept once, without the rest of the aisle.
+    assert [f["id"] for f, _ in kept] == [3]
+    assert sorted(kept[0][1]) == [(1641, 2625), (1645, 2649), (1647, 2641)]
+    # It bends at the middle point, and it ends at both roads.
+    assert kept[0][1][1] == (1647, 2641)
+
+    # Nothing to join: one road alone, or a road that goes on where the aisle leaves it.
+    assert links(_tile_of(lane, aisle), 6168) == []
+    through = (1, None, [[1500, 2625], [1641, 2625], [1800, 2625]])
+    assert links(_tile_of(through, aisle), 6168) == []
+    # A row of parking between two roads is too long to keep.
+    far = (2, None, [[1500, 2700], [1480, 2720]])
+    assert links(_tile_of(lane, far, aisle), 6168) == []
+    # The way turns off one aisle into the next, and stops at the nearest road.
+    along = (3, "parking_aisle", [[1641, 2625], [1641, 2650]])
+    across = (4, "parking_aisle", [[1600, 2640], [1700, 2640]])
+    street = (5, None, [[1660, 2500], [1660, 2800]])
+    kept = links(_tile_of(lane, along, across, street), 6168)
+    assert [(f["id"], points) for f, points in kept] == [
+        (3, [(1641, 2625), (1641, 2640)]),
+        (4, [(1641, 2640), (1660, 2640)]),
+    ]
+
+
+def test_miller_fields_lane_and_drive_meet():
+    index = json.loads((DATA / "index.json").read_bytes())
+    # Their ends in the source tile.
+    lane, drive = [-741049665, 405698890], [-741049451, 405697912]
+    decoder = zstandard.ZstdDecompressor()
+    joined = False
+    for i, (w, s, e, n, *_) in enumerate(index):
+        if not (w <= lane[0] <= e and s <= lane[1] <= n):
+            continue
+        pack = (ASSETS / f"{i}.rds").read_bytes()
+        count = struct.unpack_from("<I", pack, 4)[0]
+        offset = 8 + count * 4
+        for size in struct.unpack_from(f"<{count}I", pack, 8):
+            for row in codec.decode(decoder.decompress(pack[offset + 32 : offset + size])):
+                joined |= lane in row[-1] and drive in row[-1]
+            offset += size
+    assert joined
+
+
 def test_freeway_mitres_match_split_ways_and_leave_forks_square():
     from metro_flyovers import end_cuts
 

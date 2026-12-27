@@ -373,7 +373,10 @@ const PLAY_SAND: vec3<f32> = vec3<f32>(0.62, 0.55, 0.40);
 // A suburb's civic lots' grounds (`settlement::city::civic`): a car park's asphalt and the
 // pale line of its kerb; a playing field's turf, mown in rounds of its width, and the white
 // line round it this far (m) in from its surround; a forecourt's or school yard's concrete.
-const LOT_ASPHALT: vec3<f32> = vec3<f32>(0.085, 0.085, 0.09);
+// The asphalt is set so that it looks like a street's (`Road::colour`, a mesh, which draws lighter than
+// this paint at one albedo): at the streets' own a lot was a black slab with a lane across it (Miller
+// Field, Staten Island, 2026-12-27).
+const LOT_ASPHALT: vec3<f32> = vec3<f32>(0.160, 0.157, 0.135);
 const LOT_KERB: vec3<f32> = vec3<f32>(0.42, 0.41, 0.38);
 const LOT_KERB_M: f32 = 0.4;
 const PITCH_TURF: vec3<f32> = vec3<f32>(0.17, 0.31, 0.09);
