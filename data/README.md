@@ -631,7 +631,12 @@ round Flevoland; from 4.5° E it also holds the IJ, the North Sea Canal to IJmui
 (2026-12-11), whose shores moved by date too. The New Orleans box holds Lake Pontchartrain's
 south shore, Lakes Maurepas, Salvador and Cataouatche, Lac des Allemands and the city's canals
 (2026-12-11): Natural Earth's lakes on the lake map's three-arc-minute cells drew Maurepas and
-Salvador as square lumps twice their size, and lost them before the present day. The Rotterdam
+Salvador as square lumps twice their size, and lost them before the present day. The Hudson's
+box holds the river from Yonkers up the Tappan Zee, past Peekskill and through the Highlands to West
+Point (2026-12-27): 400 m to 1.5 km wide between the wide bays, it broke off at Hastings and below
+Anthony's Nose. The elevation grid reads 80 to 120 m along its gorge, so the box's
+`channel_ground_m` lets the water flood that ground, and `routes_by_mask` keeps the river routing's
+nodes, 10 km apart, on the coast mask. The Rotterdam
 box follows the tidal water beneath the Hollandse IJssel, Maeslant and Hartel barriers. The
 lower-resolution regional river misses the gates by several hundred metres. Zeeland's shores
 trace the Delta Works through the Veerse Meer, Grevelingenmeer and Oosterschelde. The
