@@ -681,6 +681,7 @@ pub fn city(site: &Site, n: usize) -> Layout {
         Vec::<FieldPatch>::new()
     };
     Layout {
+        wholes: vec![],
         buildings,
         paths,
         fields,

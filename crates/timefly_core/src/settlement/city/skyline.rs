@@ -45,6 +45,7 @@
 //! those in drawn water (never the whole district), and landmarks' footprints keep their ground.
 
 mod mapped;
+pub use mapped::Whole;
 mod survey;
 
 use std::borrow::Cow;
@@ -681,6 +682,7 @@ impl Skyline {
                     height_m: h,
                     tower: true,
                     yard: false,
+                    whole: None,
                 }
             } else {
                 PlanBuilding {
@@ -690,6 +692,7 @@ impl Skyline {
                     height_m: h,
                     tower: false,
                     yard: false,
+                    whole: None,
                 }
             };
             if building.corners().iter().any(|&[u, v]| !self.in_clip(u, v)) {
@@ -760,6 +763,7 @@ impl Skyline {
                         height_m: h,
                         tower: h >= TOWER_M,
                         yard: false,
+                        whole: None,
                     },
                     &mut out,
                 );
@@ -783,6 +787,7 @@ impl Skyline {
                     height_m: lo + (hi - lo) * unit(STREAM_YARD, 0) as f32,
                     tower: false,
                     yard: true,
+                    whole: None,
                 },
                 &mut out,
             );
@@ -854,6 +859,8 @@ pub struct PlanBuilding {
     pub tower: bool,
     /// The workshops over a perimeter block's courtyard.
     pub yard: bool,
+    /// The mapped building it is a piece of.
+    pub whole: Option<Whole>,
 }
 
 impl PlanBuilding {
@@ -1638,6 +1645,10 @@ pub fn layout(d: District, centre: RenderDir) -> Layout {
         let Some(e) = to_local(u + 10. * axis[0], v + 10. * axis[1]) else {
             continue;
         };
+        if let Some(whole) = b.whole {
+            let [u, v] = whole.at_m();
+            out.wholes.push(to_local(u, v).unwrap_or(c).into());
+        }
         out.buildings.push(Building {
             footprint: OrientedRect {
                 centre: [c.0, c.1],
@@ -1656,8 +1667,10 @@ pub fn layout(d: District, centre: RenderDir) -> Layout {
             },
             material: if b.yard {
                 MATERIAL_REED
-            } else if b.tower || b.height_m > BRICK_M {
+            } else if b.whole.map_or(b.height_m, |w| w.height_m) > BRICK_M || b.tower {
+                // A tower's lower wings are faced as it is.
                 if s.masonry {
+                    let [u, v] = b.whole.map_or(b.centre, |w| w.at_m());
                     masonry(Facing::Mixed, [u.round() as i32, v.round() as i32])
                 } else {
                     MATERIAL_MONUMENT
@@ -1733,18 +1746,26 @@ mod tests {
             .fold(0.0, f32::max)
     }
 
-    /// The median height within `r` metres of a place.
+    /// The height half the built ground within `r` metres of a place reaches: a building counts
+    /// by its area, however many pieces it is cut into.
     fn median_near(lat: f64, lon: f64, r: f64) -> f32 {
         let s = manhattan();
         let [u, v] = s.uv(at(lat, lon)).unwrap();
-        let mut h: Vec<f32> = all()
+        let mut h: Vec<(f32, f64)> = all()
             .iter()
             .filter(|(_, b)| (b.centre[0] - u).hypot(b.centre[1] - v) < r)
-            .map(|(_, b)| b.height_m)
+            .map(|(_, b)| (b.height_m, b.half[0] * b.half[1]))
             .collect();
         assert!(h.len() > 10, "{lat} {lon}: {} buildings", h.len());
-        h.sort_by(f32::total_cmp);
-        h[h.len() / 2]
+        h.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let mut left = h.iter().map(|(_, area)| area).sum::<f64>() / 2.;
+        h.iter()
+            .find(|(_, area)| {
+                left -= area;
+                left <= 0.
+            })
+            .unwrap()
+            .0
     }
 
     #[test]
@@ -2117,6 +2138,44 @@ mod tests {
         ] {
             assert_eq!(tallest_in(plan(id), lat, lon, 25.), h);
         }
+    }
+
+    /// The building at the north-west corner of Broadway and West 96th Street is an L: a
+    /// 35-floor tower along 96th Street and a 14-storey wing along Broadway. It was drawn as
+    /// separate towers, all 88 m tall (bug shot, 2026-12-27).
+    #[test]
+    fn a_towers_low_wing_stands_at_its_own_height_and_is_faced_as_the_tower() {
+        let s = plan("manhattan");
+        let index = shipped().iter().position(|p| p.id == s.id).unwrap();
+        let (&ij, pieces) = s
+            .districts()
+            .iter()
+            .find_map(|ij| {
+                let mut b = s.district_buildings(*ij).into_owned();
+                b.retain(|b| b.whole.is_some_and(|w| w.at_dm == [-15_956, 30_162]));
+                (!b.is_empty()).then_some((ij, b))
+            })
+            .expect("the corner building");
+        let mut heights: Vec<_> = pieces.iter().map(|b| b.height_m).collect();
+        heights.sort_by(f32::total_cmp);
+        assert_eq!(heights, [8.8, 38.1, 38.2, 87.7]);
+        let d = District::Grid {
+            plan: index as u16,
+            ij,
+        };
+        let laid = layout(d, at(40.7951, -73.9722));
+        assert_eq!(laid.wholes.len(), laid.buildings.len());
+        let tower = laid
+            .buildings
+            .iter()
+            .find(|b| b.height_m == 87.7)
+            .expect("the tower");
+        let of_tower = laid.buildings.iter().zip(&laid.wholes);
+        let of_tower: Vec<_> = of_tower
+            .filter(|(_, w)| **w == tower.footprint.centre)
+            .collect();
+        assert_eq!(of_tower.len(), 4);
+        assert!(of_tower.iter().all(|(b, _)| b.material == tower.material));
     }
 
     /// Every building of a plan.

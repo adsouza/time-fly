@@ -286,7 +286,9 @@ fn is_friary(b: &Building) -> bool {
 impl PlacedBuilding {
     fn style_mapped_house(&mut self, source: &SettlementSource, survey: &crate::survey::Survey) {
         let spec = &source.grid.spec;
+        // The low wing of a tower is no house.
         if self.building.form == FORM_HOUSE
+            && self.building.material != MATERIAL_MONUMENT
             && let Some((lot, design)) = survey.streets.brownstone(
                 self.building.footprint,
                 self.building.height_m,
@@ -881,14 +883,14 @@ struct PendingElevated {
 
 #[derive(Clone)]
 enum Stage {
-    Scan(SiteScan),
+    Scan(Box<SiteScan>),
     /// Prepare one neighboring source district per step before seating any generated roofs.
     MappedNeighbours(Vec<Site>),
     /// Laying out the next found site.
     Layout,
     Frontages(Box<StreetFit>),
     Infill(Box<crate::suburbs::Infill>),
-    Fit(Site, WaterFit),
+    Fit(Site, Box<WaterFit>),
     /// Trading the last fitted site's lots that real houses share for rows of houses.
     Rows(Box<RowFit>),
     /// Seating site `next` (its field next).
@@ -1404,7 +1406,7 @@ impl TileJob {
             survey,
             replacements: SurveyGround::default(),
             key,
-            stage: Stage::Scan(scan),
+            stage: Stage::Scan(Box::new(scan)),
             found: Vec::new(),
             sites: Vec::new(),
             buildings: Vec::new(),
@@ -1505,7 +1507,7 @@ impl TileJob {
     ) -> Stage {
         if fit.step(&self.survey, basis, BUILDINGS_PER_STEP) {
             let StreetFit { site, layout, .. } = *fit;
-            Stage::Fit(site, WaterFit::new(&site, layout))
+            Stage::Fit(site, Box::new(WaterFit::new(&site, layout)))
         } else {
             Stage::Frontages(fit)
         }
@@ -1513,7 +1515,7 @@ impl TileJob {
 
     /// One lattice cell of the site scan; once it ends, the mapped neighbours next when any
     /// site (or the tile's present-day survey) needs them, else the layouts.
-    fn step_scan(&mut self, source: &SettlementSource, mut scan: SiteScan) -> Stage {
+    fn step_scan(&mut self, source: &SettlementSource, mut scan: Box<SiteScan>) -> Stage {
         if !with_inputs(source, |inputs| scan.step(inputs)) {
             return Stage::Scan(scan);
         }
@@ -1615,7 +1617,7 @@ impl TileJob {
                 year,
             )))
         } else {
-            Stage::Fit(site, WaterFit::new(&site, laid))
+            Stage::Fit(site, Box::new(WaterFit::new(&site, laid)))
         }
     }
 
@@ -1647,7 +1649,7 @@ impl TileJob {
         source: &SettlementSource,
         basis: &timefly_core::region::frame::FrameBasis,
         site: Site,
-        mut fit: WaterFit,
+        mut fit: Box<WaterFit>,
     ) -> Stage {
         let Some(fitted) = with_inputs(source, |inputs| fit.step(inputs, BUILDINGS_PER_STEP))
         else {
@@ -1870,7 +1872,9 @@ impl TileJob {
                     .collect()
             };
             for (j, b) in mass_list {
-                if b.is_some_and(|b| self.seat_one(source, placement, roofs, b, Band::CityBlock)) {
+                if b.is_some_and(|b| {
+                    self.seat_one(source, placement, roofs, b, Band::CityBlock, None)
+                }) {
                     let p = self.buildings.last().expect("just pushed");
                     seat.seated_masses[j] = Some([
                         p.building.footprint.centre[0],
@@ -1924,17 +1928,24 @@ impl TileJob {
                     } else {
                         (Band::Any, None)
                     };
+                    // A piece of a mapped building looks like the building's tallest piece.
+                    let look = laid.wholes.get(i).and_then(|&centre| {
+                        let mut tallest = b;
+                        tallest.footprint.centre = centre;
+                        Some(building_seed(&seat.carry.building(basis, &tallest)?))
+                    });
                     (
                         seat.carry.building(basis, &b),
                         band,
                         b.footprint.centre,
                         mass_pos,
+                        look,
                     )
                 })
                 .collect()
         };
-        for (b, band, house, mass_pos) in houses {
-            let seated = b.is_some_and(|b| self.seat_one(source, placement, roofs, b, band));
+        for (b, band, house, mass_pos, look) in houses {
+            let seated = b.is_some_and(|b| self.seat_one(source, placement, roofs, b, band, look));
             if seated && let Some(pos) = mass_pos {
                 let p = self.buildings.last_mut().expect("just pushed");
                 p.block_offset = [
@@ -1988,7 +1999,8 @@ impl TileJob {
     }
 
     /// Seats one structure, unless it is a mapped house a ground-level part replaces; a seated
-    /// mapped house takes its surveyed style and paints its roof into the skyline.
+    /// mapped house takes its surveyed style and paints its roof into the skyline. It takes the
+    /// seed `look`, if any, in place of its own.
     fn seat_one(
         &mut self,
         source: &SettlementSource,
@@ -1996,6 +2008,7 @@ impl TileJob {
         roofs: &SurveyGround<f32>,
         b: Building,
         band: Band,
+        look: Option<u32>,
     ) -> bool {
         if band == Band::Mapped && self.replacements.overlaps(&b.footprint) {
             return false;
@@ -2009,6 +2022,9 @@ impl TileJob {
         let Some(mut placed) = placement.seat(source, &self.survey, roofs, b, band) else {
             return false;
         };
+        if let Some(seed) = look {
+            placed.seed = seed;
+        }
         if placed.band == Band::Mapped {
             placed.style_mapped_house(source, &self.survey);
             let family = source.kits.family(placed.kit);
@@ -3313,7 +3329,7 @@ pub fn waits_for_rails(year: CalendarYear, landmark_carries_tracks: bool) -> boo
 /// One batch of a suburb's infill; the water fit next once its layout is done.
 fn step_infill(mut job: Box<crate::suburbs::Infill>) -> Stage {
     match job.step(BUILDINGS_PER_STEP / 4) {
-        Some(layout) => Stage::Fit(job.site, WaterFit::new(&job.site, layout)),
+        Some(layout) => Stage::Fit(job.site, Box::new(WaterFit::new(&job.site, layout))),
         None => Stage::Infill(job),
     }
 }
@@ -3509,8 +3525,10 @@ mod mapped_neighbour_tests {
         }
     }
 
+    const DRY_GROUND_M: f32 = 30.;
+
     fn dry_source(lat: f64, lon: f64) -> SettlementSource {
-        flat_source_at(lat, lon, 30.)
+        flat_source_at(lat, lon, DRY_GROUND_M)
     }
 
     fn modern_job(source: &SettlementSource, ix: i64, part_base_dm: Option<u16>) -> TileJob {
@@ -3887,6 +3905,37 @@ mod mapped_neighbour_tests {
         assert!(survey.reservations().any(|g| g.overlaps(&b.footprint)));
         survey.ground = std::mem::take(&mut survey.lanes);
         assert!(stopped(&survey, Band::CityBlock));
+    }
+
+    /// The pieces of one mapped building look like one: at Broadway and West 96th Street a tower,
+    /// its podium and the two parts of its wing along Broadway each had their own walls
+    /// (bug shot, 2026-12-27).
+    #[test]
+    fn the_pieces_of_a_mapped_building_share_its_look() {
+        let source = dry_source(40.7951, -73.9722);
+        let roof_dm = |b: &PlacedBuilding| {
+            ((b.ground_m + b.building.height_m - DRY_GROUND_M) * 10.).round() as i32
+        };
+        let pieces = [(0, 0), (0, -1), (-1, 0), (-1, -1)]
+            .into_iter()
+            .find_map(|(ix, iz)| {
+                let laid = place_settlement_tile(&source, SettlementTileKey { ix, iz });
+                let tower = laid.buildings.iter().find(|b| {
+                    let [x, z] = b.building.footprint.centre;
+                    roof_dm(b) == 877 && x.hypot(z) < 30.
+                })?;
+                let mut pieces = laid.buildings.clone();
+                pieces.retain(|b| b.seed == tower.seed);
+                Some(pieces)
+            })
+            .expect("the tower");
+        let mut roofs: Vec<_> = pieces.iter().map(roof_dm).collect();
+        roofs.sort_unstable();
+        assert_eq!(roofs, [88, 381, 382, 877]);
+        for b in &pieces {
+            assert_eq!(b.building.material, pieces[0].building.material);
+            assert_eq!(b.kit, pieces[0].kit);
+        }
     }
 
     #[test]
