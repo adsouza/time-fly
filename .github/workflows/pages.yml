@@ -25,8 +25,11 @@ on:
       - 'crates/timefly_shell/src/webgl.rs'
       - 'crates/timefly_ui/src/ui/status.rs'
       - '.github/actions/world-bakes/**'
-      - 'crates/timefly/examples/ready_rivers.rs'
-      - 'crates/timefly/examples/stop_passes/**'
+      - 'crates/timefly_worldgen/examples/ready_rivers.rs'
+      - 'crates/timefly_worldgen/examples/stop_passes/**'
+      - 'crates/timefly_worldgen/src/climate.rs'
+      - 'crates/timefly_worldgen/src/tiles.rs'
+      - 'crates/timefly_worldgen/src/pass.rs'
       - 'crates/timefly_worldgen/src/ready.rs'
       - 'crates/timefly_shell/src/hydro/shipped.rs'
       - 'crates/timefly_shell/src/hydro/saved.rs'
@@ -161,12 +164,6 @@ jobs:
           with-records: 'true'
       - uses: ./.github/actions/world-bakes
         if: steps.kept.outputs.run == ''
-      - name: Native build dependencies
-        if: steps.kept.outputs.run == ''
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
       - run: rustup toolchain install
         if: steps.kept.outputs.run == ''
       # Saved from main only: PR runs restore main's cache instead of storing their own copy.
@@ -177,7 +174,7 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Work out every stop's rivers
         if: steps.kept.outputs.run == ''
-        run: cargo run --locked --release -p timefly --example ready_rivers -- crates/timefly/assets "$RUNNER_TEMP/rivers"
+        run: cargo run --locked --release -p timefly_worldgen --example ready_rivers -- crates/timefly/assets "$RUNNER_TEMP/rivers"
       - name: Compress them
         if: steps.kept.outputs.run == ''
         run: |

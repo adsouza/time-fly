@@ -3,7 +3,7 @@
 //! (`timefly_core::hydrology::same_water`), and `open_sea.bin`, which parts of the world the sea
 //! covers at each stop (`timefly_core::hydrology::open_sea`).
 //!
-//! `cargo run --release -p timefly --example same_water -- <asset folder> data/hydrology`
+//! `cargo run --release -p timefly_worldgen --example same_water -- <asset folder> data/hydrology`
 //!
 //! The asset folder holds the full bake (`data/globe`, `data/tiles`, `data/climate`). It runs the
 //! rivers' pass of every stop, as the game does; run it again when the river tables, the

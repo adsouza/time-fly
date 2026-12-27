@@ -4,27 +4,102 @@
 
 use std::error::Error;
 use std::fs;
+use std::ops::Range;
 use std::path::Path;
 use std::sync::Arc;
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
-use bevy::tasks::{AsyncComputeTaskPool, TaskPool};
-use timefly::hydro::climate::{CLIMATE_MANIFEST_PATH, ClimateManifest, climate_table};
-use timefly::hydro::job::{HydroInputs, run_parallel};
-use timefly::region::tiles::{OVERVIEW_PATH, TILE_MANIFEST_PATH, TileManifest};
 use timefly_core::deep_time::StopCatalog;
 use timefly_core::formats::{Grid, read_tfgrid, read_tfplates, read_tfrot};
 use timefly_core::geodynamics::CrustModel;
-use timefly_core::hydrology::{EraHydrology, LatticeSizes};
+use timefly_core::hydrology::{
+    EraHydrology, HydroGraph, HydroPrep, LatticeSizes, NodeBlock, SnapshotSource,
+};
 use timefly_core::region::coarse::frames_needed;
 use timefly_core::region::tiles::TileSet;
 use timefly_core::surface::{FrameMeta, FrameSource, Timeline};
+// Separate module paths so `packaging/rivers_key.py` tracks each module in `timefly_worldgen`.
+use timefly_worldgen::climate::CLIMATE_MANIFEST_PATH;
+use timefly_worldgen::climate::ClimateManifestData;
+use timefly_worldgen::climate::climate_table;
+use timefly_worldgen::pass::HydroInputs;
+use timefly_worldgen::pass::PASS_STEP_UNITS;
+use timefly_worldgen::pass::PassError;
+use timefly_worldgen::tiles::OVERVIEW_PATH;
+use timefly_worldgen::tiles::TILE_MANIFEST_PATH;
+use timefly_worldgen::tiles::TileManifestData;
 
 pub type Outcome<T> = Result<T, Box<dyn Error>>;
+
+const SAMPLE_BLOCK_NODES: u32 = 4096;
 
 fn grid(path: &Path) -> Outcome<Arc<Grid>> {
     let bytes = fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
     Ok(Arc::new(read_tfgrid(&bytes)?))
+}
+
+fn node_blocks(len: u32, block: u32) -> Vec<Range<u32>> {
+    let block = block.max(1);
+    (0..len.div_ceil(block))
+        .map(|b| b * block..((b + 1) * block).min(len))
+        .collect()
+}
+
+fn run_parallel(inputs: &HydroInputs) -> Result<EraHydrology, PassError> {
+    let field = inputs.field()?;
+    let (lattice, mode) = inputs.lattice();
+    let source = SnapshotSource::new(
+        &field,
+        &inputs.tiles,
+        &inputs.timeline,
+        inputs.age.myr(),
+        mode,
+    );
+    let mut prep = HydroPrep::new(lattice, inputs.age);
+    let ranges = node_blocks(lattice.len(), SAMPLE_BLOCK_NODES);
+    let next = AtomicUsize::new(0);
+    let workers = std::thread::available_parallelism()
+        .map(usize::from)
+        .unwrap_or(1)
+        .min(ranges.len().max(1));
+    let mut blocks: Vec<(usize, NodeBlock)> = std::thread::scope(|s| {
+        let handles: Vec<_> = (0..workers)
+            .map(|_| {
+                let ranges = &ranges;
+                let source = &source;
+                let next = &next;
+                s.spawn(move || {
+                    let mut out = Vec::new();
+                    loop {
+                        let idx = next.fetch_add(1, Ordering::Relaxed);
+                        let Some(range) = ranges.get(idx) else {
+                            break;
+                        };
+                        out.push((
+                            idx,
+                            HydroPrep::sample_range(&lattice, source, range.clone()),
+                        ));
+                    }
+                    out
+                })
+            })
+            .collect();
+        handles
+            .into_iter()
+            .flat_map(|h| h.join().expect("sampling worker panicked"))
+            .collect()
+    });
+    // Add blocks in ascending range order so results match the game's `run_parallel` bit-for-bit.
+    blocks.sort_unstable_by_key(|(idx, _)| *idx);
+    for (_, block) in blocks {
+        prep.add_samples(block);
+    }
+    let zonal = inputs.zonal();
+    match inputs.beyer() {
+        Some(b) => while !prep.step(&source, &b, &inputs.table, PASS_STEP_UNITS) {},
+        None => while !prep.step(&source, &zonal, &inputs.table, PASS_STEP_UNITS) {},
+    }
+    Ok(prep.finish())
 }
 
 /// The globe's timeline and plates, and its frames' files.
@@ -69,14 +144,13 @@ fn globe(dir: &Path) -> Outcome<(Timeline, CrustModel, Vec<String>)> {
 
 /// Hands `take` each stop's pass, the present first.
 pub fn each(root: &Path, mut take: impl FnMut(&EraHydrology) -> Outcome<()>) -> Outcome<()> {
-    AsyncComputeTaskPool::get_or_init(TaskPool::new);
     let globe_dir = root.join("data/globe");
     let (timeline, crust, files) = globe(&globe_dir)?;
     let (timeline, crust) = (Arc::new(timeline), Arc::new(crust));
-    let manifest = TileManifest::parse(&fs::read(root.join(TILE_MANIFEST_PATH))?)?;
+    let manifest = TileManifestData::parse(&fs::read(root.join(TILE_MANIFEST_PATH))?)?;
     let mut tiles = TileSet::new();
     tiles.set_overview(grid(&root.join(manifest.payload_path(OVERVIEW_PATH)))?)?;
-    let climate = ClimateManifest::parse(&fs::read(root.join(CLIMATE_MANIFEST_PATH))?)?;
+    let climate = ClimateManifestData::parse(&fs::read(root.join(CLIMATE_MANIFEST_PATH))?)?;
     let today = climate.today().map(|t| grid(&root.join(t.path())));
     let today = today.transpose()?;
 
@@ -106,8 +180,8 @@ pub fn each(root: &Path, mut take: impl FnMut(&EraHydrology) -> Outcome<()>) -> 
             table: climate_table(),
             ready: None,
         };
-        let pass = run_parallel(&inputs, &AtomicBool::new(false))?;
-        take(&pass.hydrology)?;
+        let era = run_parallel(&inputs)?;
+        take(&era)?;
     }
     Ok(())
 }

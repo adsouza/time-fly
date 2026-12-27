@@ -7,7 +7,6 @@
 //! against the manifest ([`FileEntry::settings`]).
 
 use std::collections::HashMap;
-use std::fmt;
 use std::sync::Arc;
 
 use bevy::asset::io::Reader;
@@ -15,26 +14,20 @@ use bevy::asset::{AssetLoader, LoadContext};
 use bevy::prelude::*;
 use serde::Deserialize;
 use timefly_core::formats::Grid;
-use timefly_core::region::tiles::{TILE_COLS, TILE_DEG, TILE_ROWS, TILE_SAMPLES, TileSet};
+use timefly_core::region::tiles::TileSet;
+pub use timefly_worldgen::tiles::{
+    OVERVIEW_PATH, TILE_MANIFEST_PATH, TILE_MANIFEST_VERSION, TileManifestError, tile_path,
+};
+use timefly_worldgen::tiles::{TileFileEntry, TileManifestData, payload_path_for};
 use tracing::instrument;
 
 use super::frames::CpuGridSettings;
 
-/// The tile manifest, relative to the asset root.
-pub const TILE_MANIFEST_PATH: &str = "data/tiles/manifest.json";
-/// The global overview grid (ruling R7), relative to the asset root.
-pub const OVERVIEW_PATH: &str = "data/tiles/overview.tfgrid";
-pub const TILE_MANIFEST_VERSION: u32 = 2;
 /// The cache's normal limit. A region that reads more than `TILE_CACHE_TILES −
 /// TILE_CACHE_SLACK` tiles (near a pole, with moving plates) raises it to its own needs plus the
 /// slack while it is current: see [`TileCache::capacity_for`].
 pub const TILE_CACHE_TILES: usize = 96;
 pub const TILE_CACHE_SLACK: usize = 16;
-
-/// The asset path of tile `(row, col)`.
-pub fn tile_path(row: u8, col: u8) -> String {
-    format!("data/tiles/r{row:02}c{col:02}.tfgrid")
-}
 
 /// A file's manifest entry.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
@@ -53,6 +46,15 @@ impl FileEntry {
     }
 }
 
+impl From<TileFileEntry> for FileEntry {
+    fn from(entry: TileFileEntry) -> Self {
+        Self {
+            bytes: entry.bytes,
+            sha256: entry.sha256,
+        }
+    }
+}
+
 /// The parsed `data/tiles/manifest.json`.
 #[derive(Asset, TypePath, Clone, Debug, PartialEq)]
 pub struct TileManifest {
@@ -62,107 +64,25 @@ pub struct TileManifest {
     pub tiles: HashMap<(u8, u8), FileEntry>,
 }
 
-#[derive(Deserialize)]
-struct ManifestFile {
-    generation: Option<String>,
-    version: u32,
-    tile_deg: f64,
-    samples: u32,
-    #[serde(default)]
-    overview: Option<FileEntry>,
-    tiles: Vec<TileFile>,
-}
-
-#[derive(Deserialize)]
-struct TileFile {
-    row: u8,
-    col: u8,
-    #[serde(flatten)]
-    entry: FileEntry,
-}
-
-/// Why the tile manifest could not be used.
-#[derive(Clone, Debug, PartialEq)]
-pub enum TileManifestError {
-    Io(String),
-    Json(String),
-    Version(u32),
-    InvalidGeneration,
-    Layout { tile_deg: f64, samples: u32 },
-    BadTile { row: u8, col: u8 },
-}
-
-impl fmt::Display for TileManifestError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            TileManifestError::Io(e) => write!(f, "could not read: {e}"),
-            TileManifestError::Json(e) => write!(f, "invalid tile manifest: {e}"),
-            TileManifestError::InvalidGeneration => write!(f, "invalid tile generation digest"),
-            TileManifestError::Version(v) => write!(
-                f,
-                "tile manifest version {v} is not supported (supported versions: 1 and {TILE_MANIFEST_VERSION})"
-            ),
-            TileManifestError::Layout { tile_deg, samples } => write!(
-                f,
-                "tiles of {tile_deg}° with {samples} samples are not supported \
-                 (expected {TILE_DEG}° with {TILE_SAMPLES})"
-            ),
-            TileManifestError::BadTile { row, col } => {
-                write!(f, "tile r{row:02}c{col:02} is outside the tile map")
-            }
-        }
-    }
-}
-
-impl std::error::Error for TileManifestError {}
-
 impl TileManifest {
     /// Resolve a standard tile asset path in the generation selected by this manifest.
     pub fn payload_path(&self, standard: &str) -> String {
-        match &self.generation {
-            Some(id) => format!(
-                "data/tiles/{id}/{}",
-                standard.rsplit('/').next().unwrap_or(standard)
-            ),
-            None => standard.to_owned(),
-        }
+        payload_path_for(self.generation.as_deref(), standard)
     }
 
     /// Parses and checks a manifest.
     #[instrument(level = "debug", skip_all, fields(len = bytes.len()), err)]
     pub fn parse(bytes: &[u8]) -> Result<TileManifest, TileManifestError> {
-        let file: ManifestFile =
-            serde_json::from_slice(bytes).map_err(|e| TileManifestError::Json(e.to_string()))?;
-        if !matches!(file.version, 1 | TILE_MANIFEST_VERSION) {
-            return Err(TileManifestError::Version(file.version));
-        }
-        match (file.version, file.generation.as_deref()) {
-            (1, None) => {}
-            (TILE_MANIFEST_VERSION, Some(id))
-                if id.len() == 64 && id.bytes().all(|b| b.is_ascii_hexdigit()) => {}
-            _ => return Err(TileManifestError::InvalidGeneration),
-        }
-        if file.tile_deg != TILE_DEG || file.samples != TILE_SAMPLES {
-            return Err(TileManifestError::Layout {
-                tile_deg: file.tile_deg,
-                samples: file.samples,
-            });
-        }
-        let mut tiles = HashMap::with_capacity(file.tiles.len());
-        for t in file.tiles {
-            if t.row >= TILE_ROWS || t.col >= TILE_COLS {
-                return Err(TileManifestError::BadTile {
-                    row: t.row,
-                    col: t.col,
-                });
-            }
-            tiles.insert((t.row, t.col), t.entry);
-        }
+        let data = TileManifestData::parse(bytes)?;
         Ok(TileManifest {
-            manifest_sha256: timefly_core::sha256::sha256_hex(bytes),
-            generation: file.generation,
-            overview: file.overview,
-            tiles,
+            manifest_sha256: data.manifest_sha256,
+            generation: data.generation,
+            overview: data.overview.map(FileEntry::from),
+            tiles: data
+                .tiles
+                .into_iter()
+                .map(|(k, v)| (k, FileEntry::from(v)))
+                .collect(),
         })
     }
 }
@@ -380,7 +300,7 @@ mod tests {
     }
 
     fn tile_grid() -> Arc<Grid> {
-        let n = TILE_SAMPLES;
+        let n = timefly_core::region::tiles::TILE_SAMPLES;
         Arc::new(Grid {
             kind: GridKind::LatLon,
             dtype: DType::F16,
