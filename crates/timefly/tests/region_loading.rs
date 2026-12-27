@@ -3425,6 +3425,13 @@ fn a_stalled_climate_grid_fits_in_the_hops_hold() {
     });
     // The globe's own prefetch is for a deep era, which reads no climate grid.
     app.insert_resource(GlobeTime::at(YearsBp(1.0e6)));
+    // Wait for the climate manifest that loads with the globe, so `ClimateGate` starts
+    // fetching the stalled grid when the hop begins instead of after the clock jumps.
+    update_until(&mut app, "the climate manifest loaded", |app| {
+        app.world()
+            .resource::<timefly::hydro::climate::ClimateIndex>()
+            .settled()
+    });
     let clock = |app: &App| app.world().resource::<LoadClock>().elapsed_s;
     let start = clock(&app);
     request(&mut app, 0.0, 0.0, 21.0e3);

@@ -3,7 +3,7 @@
 //! ([`ready::folder`](timefly_worldgen::ready::folder)), and keeps them for later builds
 //! (`packaging/rivers_key.py`).
 //!
-//! `cargo run --release -p timefly --example ready_rivers -- <asset folder> <out folder>`
+//! `cargo run --release -p timefly_worldgen --example ready_rivers -- <asset folder> <out folder>`
 //!
 //! The asset folder holds the full bake (`data/globe`, `data/tiles`, `data/climate`). About 6 s a
 //! stop on four cores. The files are not compressed yet: the game reads `<name>.zst`, which the
