@@ -8,10 +8,9 @@
 //!   (the player can climb back out to cancel it): the region's keys and throttles
 //!   ([`crate::flight_input::throttle_step`]), the drag and scroll momentum (up descends, down
 //!   climbs, M1's zoom habit), mapped by [`globe_input`] and stepped by `globe_fly_step`. The dive
-//!   altitude is the flight floor. Vertical view tilt is disabled above
-//!   `CHASE_OVERHEAD_MIN_AGL_M` (which covers all globe altitudes), so the camera stays directly
-//!   overhead ([`globe_look_offset_range`] is `(0.0, 0.0)`), while horizontal drag turns/orbits
-//!   the fly.
+//!   altitude is the flight floor. Vertical view tilt is disabled on the globe so the camera stays
+//!   directly overhead ([`globe_look_offset_range`] is `(0.0, 0.0)`), while horizontal drag
+//!   turns/orbits the fly.
 //! - **Chase** ([`GlobeFlightSystems::Apply`], after the camera switch
 //!   (`crate::terrain::RegionViewSystems`) and before the bridge cameras copy the globe camera,
 //!   [`GlobeCameraSync`]): `globe_chase_pose` in kilometres, derived from the same altitude rule as
@@ -1323,7 +1322,10 @@ mod tests {
         assert_eq!(*app.world().resource::<FlyPose>(), other);
         assert_eq!(app.world().resource::<FlyAltitude>().0, None);
         // A region's reading is left alone.
-        let region = Some(Altitude::Metres(8_000.0));
+        let region = Some(Altitude::Metres {
+            asl_m: 8_000.0,
+            agl_m: 7_500.0,
+        });
         app.world_mut().resource_mut::<FlyAltitude>().0 = region;
         app.update();
         assert_eq!(app.world().resource::<FlyAltitude>().0, region);

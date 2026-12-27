@@ -2752,10 +2752,13 @@ mod chase {
             heading_of(pose.rotation).abs_diff_eq(heading, 1e-4),
             "{pose:?}"
         );
-        // The overlay reads the fly's altitude.
+        // The overlay reads the fly's altitude (ASL and AGL).
         assert_eq!(
             app.world().resource::<FlyAltitude>().0,
-            Some(Altitude::Metres(fly.pos_m.y as f32))
+            Some(Altitude::Metres {
+                asl_m: fly.pos_m.y as f32,
+                agl_m: agl as f32,
+            })
         );
     }
 
@@ -3338,6 +3341,64 @@ mod chase {
         );
     }
 
+    /// Holding `Q` in Unity controls descends smoothly all the way to `FLY_CLEARANCE_M` (0.5 m),
+    /// even when surrounded by nearby tree trunks.
+    #[test]
+    fn a_held_unity_q_descent_reaches_ground_clearance_near_trees() {
+        use crate::flight_input::ControlScheme;
+
+        let grid = grid(|_, _| 120.0);
+        let ground = flight_surface_m(&grid, &LodSettings::region(), 0.0, 0.0);
+        let floor = ground + f64::from(FLY_CLEARANCE_M);
+        let start = FlyState {
+            pos_m: DVec3::new(0.0, ground + 20.0, 0.0),
+            ..skimming()
+        };
+        let mut app = app(&grid, start);
+        flying(&mut app, 0.0, 0.0);
+        // Surrounding tree trunks (3 m away in each direction) do not stop vertical descent.
+        let trees = [
+            DVec3::new(3.0, ground, 0.0),
+            DVec3::new(-3.0, ground, 0.0),
+            DVec3::new(0.0, ground, 3.0),
+            DVec3::new(0.0, ground, -3.0),
+        ]
+        .into_iter()
+        .map(|base_m| Obstacle::Capsule {
+            base_m,
+            height_m: 15.0,
+            radius_m: 0.35,
+        })
+        .collect();
+        app.insert_resource(NearObstacles(trees))
+            .insert_resource(ControlScheme::Unity)
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<ButtonInput<MouseButton>>();
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::KeyQ);
+
+        let mut landed = None;
+        for frame in 0..(20.0 / STEP.as_secs_f64()) as usize {
+            app.update();
+            let h = fly_height(&app);
+            assert!(h >= floor - 1e-3, "frame {frame}: {h} under {floor}");
+            if (h - floor).abs() < 1e-3 {
+                landed = Some(frame);
+                break;
+            }
+        }
+        let seconds = landed.expect("Q descended to 0.5 m AGL") as f64 * STEP.as_secs_f64();
+        assert!(seconds < 15.0, "{seconds} s");
+        assert_eq!(
+            app.world().resource::<FlyAltitude>().0,
+            Some(Altitude::Metres {
+                asl_m: floor as f32,
+                agl_m: FLY_CLEARANCE_M,
+            })
+        );
+    }
+
     #[test]
     fn minecraft_alt_with_arrows_turns_and_tilts_in_a_region() {
         for (alt, arrow, yaw_sign, pitch_sign) in [
@@ -3400,7 +3461,7 @@ mod chase {
             "fell {fell} m, forward {forward} m"
         );
         // Switch to vertical scrolling (Minecraft mode) for descending straight onto the floor
-        // (Unity dolly levels out to 0° behind the fly below 100 m AGL).
+        // (Unity dolly moves along the view ray rather than straight down).
         app.insert_resource(crate::flight_input::ControlScheme::Minecraft);
         // Plenty more lines than the height holds: it rests on the floor, no lower.
         for _ in 0..160 {
@@ -3821,7 +3882,10 @@ mod chase {
         for _ in 0..3 {
             app.update();
         }
-        let shown = Some(Altitude::Metres(fly.pos_m.y as f32));
+        let shown = Some(Altitude::Metres {
+            asl_m: fly.pos_m.y as f32,
+            agl_m: CAMERA_START_ALTITUDE_M,
+        });
         assert_eq!(app.world().resource::<FlyAltitude>().0, shown);
         // A region held off screen (the globe drawing, a preload, a swap) writes neither
         // the fly's pose nor its altitude: the active world owns them.
@@ -4430,67 +4494,57 @@ fn region_motion_realigns_chase_pitch_across_all_flight_modes() {
     // Reversing + descending -> 90° overhead.
     assert!((run(0.0, Vec3::new(0.0, -1.0, 1.0)) - 90.0).abs() < 0.1);
 
-    // Hovering and pure strafing hold the last angle at mid altitude.
+    // Hovering and pure strafing hold the last angle at every altitude.
     assert!((run(-37.0, Vec3::ZERO) - 37.0).abs() < 1e-3);
     assert!((run(-37.0, Vec3::X) - 37.0).abs() < 1e-3);
 
-    // Low altitude (<= 100 m AGL): any motion stays directly behind (0°); hovering holds.
-    // Start at 10 m so ascending at 1× for 2 s stays under 100 m AGL.
-    for move_local in [
-        Vec3::new(0.0, -1.0, 0.0),
-        Vec3::new(0.0, 1.0, 0.0),
-        Vec3::new(0.0, -1.0, -1.0),
-        Vec3::new(0.0, 1.0, 1.0),
-        Vec3::new(0.0, -1.0, 1.0),
+    // Low altitude (below 100 m), mid transition (17.5 km), and high altitude (above 25 km):
+    // level cruising is behind (0°) <= 10 km, smoothly swings to overhead (90°) between 10 km
+    // and 25 km, and stays overhead (90°) >= 25 km; descending while cruising always follows
+    // the velocity angle with no hard snap or overhead lock.
+    for (agl_m, want_level) in [
+        (50.0, 0.0),
+        (10_000.0, 0.0),
+        (17_500.0, 45.0),
+        (30_000.0, 90.0),
     ] {
-        let low = run_at(10.0, -45.0, move_local);
-        assert!(low.abs() < 0.1, "{move_local}: {low}");
+        let start = if want_level > 45.0 { 0.0 } else { -60.0 };
+        let level = run_at(agl_m, start, Vec3::new(0.0, 0.0, -1.0));
+        assert!(
+            (level - want_level).abs() < 0.1,
+            "{agl_m} m level: {level} vs {want_level}"
+        );
+        // Cruising + descending -> follows velocity angle (atan2(0.3, 1.0) ≈ 16.7°).
+        let shallow_want = 0.3f64.atan2(1.0).to_degrees();
+        let shallow = run_at(agl_m, 0.0, Vec3::new(0.0, -0.3, -1.0));
+        assert!(
+            (shallow - shallow_want).abs() < 0.1,
+            "{agl_m} m descending: {shallow} vs {shallow_want}"
+        );
+        // Pure descending -> 90° overhead.
+        assert!((run_at(agl_m, 0.0, Vec3::new(0.0, -1.0, 0.0)) - 90.0).abs() < 0.1);
+        // Hovering holds its current angle.
+        assert!((run_at(agl_m, -37.0, Vec3::ZERO) - 37.0).abs() < 1e-3);
     }
-    assert!((run_at(10.0, -37.0, Vec3::ZERO) - 37.0).abs() < 1e-3);
 
-    // High altitude (>= 25,000 m AGL): always overhead (90°), even cruising or hovering.
-    for move_local in [
-        Vec3::ZERO,
-        Vec3::new(0.0, 0.0, -1.0),
-        Vec3::new(0.0, 1.0, -1.0),
-        Vec3::new(0.0, 0.0, 1.0),
-    ] {
-        let high = run_at(30_000.0, 0.0, move_local);
-        assert!((high - 90.0).abs() < 0.1, "{move_local}: {high}");
+    // Manual tilt during movement is never fought on that frame, even above 25 km.
+    for agl_m in [2_000.0, 30_000.0] {
+        let moving = FlyState {
+            pos_m: DVec3::new(0.0, agl_m, 0.0),
+            pitch: -20f32.to_radians(),
+            ..default()
+        };
+        let tilted = fly_step(
+            moving,
+            FlyInput {
+                move_local: Vec3::new(0.0, 0.0, -1.0),
+                look_delta: Vec2::new(0.0, 50.0),
+                dt_s: 1.0 / 60.0,
+                ..default()
+            },
+            flat(0.0),
+        );
+        let expected = moving.pitch - 50.0 * LOOK_RADIANS_PER_PX;
+        assert!((tilted.pitch - expected).abs() < 1e-6, "{agl_m} m");
     }
-    // Vertical drag is ignored above 25,000 m AGL.
-    let high_state = FlyState {
-        pos_m: DVec3::new(0.0, 30_000.0, 0.0),
-        pitch: -90f32.to_radians(),
-        ..default()
-    };
-    let high_drag = fly_step(
-        high_state,
-        FlyInput {
-            look_delta: Vec2::new(0.0, -100.0),
-            dt_s: 1.0 / 60.0,
-            ..default()
-        },
-        flat(0.0),
-    );
-    assert!((chase_look_pitch_deg(high_drag.pitch) - 90.0).abs() < 1e-3);
-
-    // Manual tilt during mid-altitude movement is never fought on that frame.
-    let moving = FlyState {
-        pos_m: DVec3::new(0.0, 2_000.0, 0.0),
-        pitch: -20f32.to_radians(),
-        ..default()
-    };
-    let tilted = fly_step(
-        moving,
-        FlyInput {
-            move_local: Vec3::new(0.0, 0.0, -1.0),
-            look_delta: Vec2::new(0.0, 50.0),
-            dt_s: 1.0 / 60.0,
-            ..default()
-        },
-        flat(0.0),
-    );
-    let expected = moving.pitch - 50.0 * LOOK_RADIANS_PER_PX;
-    assert!((tilted.pitch - expected).abs() < 1e-6);
 }

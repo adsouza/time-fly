@@ -16,6 +16,9 @@ use super::hud_rows::HudRow;
 use super::{GUTTER_PX, HUD_READOUT_COLOR, TEXT_COLOR, hud_readout_node};
 
 const REFRESH: Duration = Duration::from_millis(500);
+/// Above this altitude (m ASL) the difference between ASL and AGL is negligible, so only
+/// `Altitude <m> m` is shown.
+const AGL_HIDE_ABOVE_M: f32 = 100_000.0;
 
 #[derive(Component)]
 struct AltitudeText;
@@ -67,10 +70,33 @@ pub(super) fn spawn_altitude(mut commands: Commands) {
         ));
 }
 
+/// Formats height above ground level (m): one decimal place below 10 m, whole metres above.
+fn format_agl_m(agl_m: f32) -> String {
+    let agl = if agl_m.is_finite() {
+        agl_m.max(0.0)
+    } else {
+        0.0
+    };
+    let tenth = (agl * 10.0).round() / 10.0;
+    if tenth < 10.0 {
+        format!("{tenth:.1} m")
+    } else {
+        format!("{:.0} m", agl.round())
+    }
+}
+
 /// The readout's text for an altitude.
 pub fn altitude_label(altitude: Altitude) -> String {
     match altitude {
-        Altitude::Metres(m) => format!("Altitude {m:.0} m"),
+        Altitude::Metres { asl_m, .. } if asl_m >= AGL_HIDE_ABOVE_M => {
+            format!("Altitude {asl_m:.0} m")
+        }
+        Altitude::Metres { asl_m, agl_m } => {
+            format!(
+                "Altitude {asl_m:.0} m ASL\nHeight {} AGL",
+                format_agl_m(agl_m)
+            )
+        }
         Altitude::Depth(m) => format!("Depth {m:.0} m"),
         Altitude::Kilometres(km) => format!("Altitude {km:.0} km"),
     }
@@ -134,17 +160,59 @@ mod tests {
         let (mut app, entity) = overlay_app();
         // Nothing shows the fly and no camera is active: hidden.
         assert_eq!(visible(&app, entity), Visibility::Hidden);
-        // The region's fly, sampled every half second.
-        set(&mut app, Some(Altitude::Metres(8_100.6)));
+        // The region's fly, sampled every half second, showing both ASL and AGL.
+        set(
+            &mut app,
+            Some(Altitude::Metres {
+                asl_m: 8_100.6,
+                agl_m: 7_500.4,
+            }),
+        );
         app.update();
         app.update();
         assert_eq!(visible(&app, entity), Visibility::Visible);
-        assert_eq!(text(&app, entity), "Altitude 8101 m");
-        set(&mut app, Some(Altitude::Metres(8_200.0)));
+        assert_eq!(text(&app, entity), "Altitude 8101 m ASL\nHeight 7500 m AGL");
+        set(
+            &mut app,
+            Some(Altitude::Metres {
+                asl_m: 8_200.0,
+                agl_m: 2.34,
+            }),
+        );
         app.update();
-        assert_eq!(text(&app, entity), "Altitude 8101 m");
+        assert_eq!(text(&app, entity), "Altitude 8101 m ASL\nHeight 7500 m AGL");
         app.update();
-        assert_eq!(text(&app, entity), "Altitude 8200 m");
+        assert_eq!(text(&app, entity), "Altitude 8200 m ASL\nHeight 2.3 m AGL");
+        // Below 10 m AGL shows one decimal place; 9.96 rounds cleanly to 10 m.
+        assert_eq!(
+            altitude_label(Altitude::Metres {
+                asl_m: 100.0,
+                agl_m: 0.5,
+            }),
+            "Altitude 100 m ASL\nHeight 0.5 m AGL"
+        );
+        assert_eq!(
+            altitude_label(Altitude::Metres {
+                asl_m: 100.0,
+                agl_m: 9.96,
+            }),
+            "Altitude 100 m ASL\nHeight 10 m AGL"
+        );
+        // At and above 100,000 m, only altitude is shown (ASL vs AGL ceases to matter).
+        assert_eq!(
+            altitude_label(Altitude::Metres {
+                asl_m: 100_000.0,
+                agl_m: 98_500.0,
+            }),
+            "Altitude 100000 m"
+        );
+        assert_eq!(
+            altitude_label(Altitude::Metres {
+                asl_m: 150_000.0,
+                agl_m: 149_200.0,
+            }),
+            "Altitude 150000 m"
+        );
         // The globe's fly, in kilometres.
         set(&mut app, Some(Altitude::Kilometres(1_234.4)));
         app.update();
@@ -157,10 +225,16 @@ mod tests {
             Camera::default(),
             Transform::from_xyz(0.0, 99_999.0, 0.0),
         ));
-        set(&mut app, Some(Altitude::Metres(150.0)));
+        set(
+            &mut app,
+            Some(Altitude::Metres {
+                asl_m: 150.0,
+                agl_m: 12.0,
+            }),
+        );
         app.update();
         app.update();
-        assert_eq!(text(&app, entity), "Altitude 150 m");
+        assert_eq!(text(&app, entity), "Altitude 150 m ASL\nHeight 12 m AGL");
         // Neither world claims it: hidden again.
         set(&mut app, None);
         app.update();
