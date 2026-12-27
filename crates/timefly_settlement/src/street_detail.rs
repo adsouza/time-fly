@@ -19,11 +19,14 @@ use crate::prelude::*;
 use bevy_math::DVec2;
 use timefly_core::settlement::OrientedRect;
 use timefly_core::settlement::city::street_detail::{
-    CYCLE_LANE_M, CYCLE_TRACK_M, Cycle, KERB_M, Kind, Markings, Mounting, Placed, Sides, Sidewalk,
-    Style, sidewalk_m,
+    CYCLE_LANE_M, CYCLE_TRACK_M, Cycle, KERB_M, Kind, LampStyle, Markings, Mounting, Placed, Sides,
+    Sidewalk, Style, sidewalk_m,
 };
 use timefly_core::settlement::city::survey::MappedBlocks;
 use timefly_geom::Builder;
+
+mod generic;
+pub use generic::{CrossingSpot, GenericSpec, collect_crossings, furnish_block, furnish_generic};
 
 /// A street's pieces are built within this distance (m) of the camera and dropped past
 /// [`KEEP_M`]; they fade out over [`FADE_M`] before it.
@@ -127,6 +130,41 @@ pub enum Piece {
         shelter: bool,
         bench: bool,
     },
+    /// A street lamp on the kerb side at `at`, facing the carriageway (`facing` yaw), its arm
+    /// reaching `reach` m (`0.0` for post-top lanterns).
+    StreetLamp {
+        at: Vec3,
+        facing: f32,
+        reach: f32,
+        style: LampStyle,
+    },
+    /// A telephone/utility pole standing at `at`, its crossarms aligned along `crossarm` (yaw).
+    UtilityPole {
+        at: Vec3,
+        crossarm: f32,
+        height: f32,
+        concrete: bool,
+    },
+    /// An overhead sagged wire span from `a` to `b` with mid-span drop `sag` (m).
+    Wire { a: Vec3, b: Vec3, sag: f32 },
+    /// A cast-iron sewer manhole cover (`grate: false`) or kerb-side storm drain grate.
+    SewerLid { at: Vec3, yaw: f32, grate: bool },
+    /// A pedestrian curb ramp at a crossing or junction corner: `edge` at carriageway level,
+    /// `lip` along the kerb line, `back` behind it on the sidewalk, optionally with tactile paving.
+    CurbRamp {
+        edge: [Vec3; 2],
+        lip: [Vec3; 2],
+        back: [Vec3; 2],
+        tactile: bool,
+    },
+    /// A traffic-calming curb bumpout extending from kerb line `base` (at sidewalk top) out to
+    /// carriageway edge `edge` with kerb height `rise` (m), optionally carrying a planter.
+    Bumpout {
+        edge: [Vec3; 2],
+        base: [Vec3; 2],
+        rise: f32,
+        planter: bool,
+    },
     /// A golf green's flag, standing in its hole at `at` ([`crate::golf`]).
     Flag { at: Vec3 },
 }
@@ -135,9 +173,17 @@ impl Piece {
     /// A point of the piece, which places it in a chunk.
     pub fn anchor(&self) -> Vec3 {
         match self {
-            Piece::Slab { edge, .. } => (edge[0] + edge[1]) * 0.5,
+            Piece::Slab { edge, .. }
+            | Piece::CurbRamp { edge, .. }
+            | Piece::Bumpout { edge, .. } => (edge[0] + edge[1]) * 0.5,
             Piece::Paint { corners, .. } => (corners[0] + corners[2]) * 0.5,
-            Piece::Signal { at, .. } | Piece::BusStop { at, .. } | Piece::Flag { at } => *at,
+            Piece::Wire { a, b, .. } => (*a + *b) * 0.5,
+            Piece::Signal { at, .. }
+            | Piece::BusStop { at, .. }
+            | Piece::StreetLamp { at, .. }
+            | Piece::UtilityPole { at, .. }
+            | Piece::SewerLid { at, .. }
+            | Piece::Flag { at } => *at,
         }
     }
 }
@@ -1058,6 +1104,56 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
                 bench,
             } => {
                 stop_model(&mut out, *at - o, *facing, *shelter, *bench);
+            }
+            Piece::StreetLamp {
+                at,
+                facing,
+                reach,
+                style,
+            } => {
+                generic::lamp_model(&mut out, *at - o, *facing, *reach, *style);
+            }
+            Piece::UtilityPole {
+                at,
+                crossarm,
+                height,
+                concrete,
+            } => {
+                generic::utility_pole_model(&mut out, *at - o, *crossarm, *height, *concrete);
+            }
+            Piece::Wire { a, b, sag } => {
+                generic::wire_model(&mut out, *a - o, *b - o, *sag);
+            }
+            Piece::SewerLid { at, yaw, grate } => {
+                generic::sewer_lid_model(&mut out, *at - o, *yaw, *grate);
+            }
+            Piece::CurbRamp {
+                edge,
+                lip,
+                back,
+                tactile,
+            } => {
+                generic::curb_ramp_model(
+                    &mut out,
+                    edge.map(|p| p - o),
+                    lip.map(|p| p - o),
+                    back.map(|p| p - o),
+                    *tactile,
+                );
+            }
+            Piece::Bumpout {
+                edge,
+                base,
+                rise,
+                planter,
+            } => {
+                generic::bumpout_model(
+                    &mut out,
+                    edge.map(|p| p - o),
+                    base.map(|p| p - o),
+                    *rise,
+                    *planter,
+                );
             }
             Piece::Flag { at } => flag_model(&mut out, *at - o),
         }

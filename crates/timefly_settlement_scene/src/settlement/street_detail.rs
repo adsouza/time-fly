@@ -149,8 +149,10 @@ fn build(
     let mut other = Vec::new();
     for piece in pieces {
         match piece {
-            Piece::Paint { .. } => paint.push(piece.clone()),
-            Piece::Slab { .. } => slabs.push(piece.clone()),
+            Piece::Paint { .. } | Piece::SewerLid { .. } | Piece::CurbRamp { .. } => {
+                paint.push(piece.clone())
+            }
+            Piece::Slab { .. } | Piece::Bumpout { .. } => slabs.push(piece.clone()),
             _ => other.push(piece.clone()),
         }
     }
@@ -251,5 +253,80 @@ mod tests {
             );
             assert_eq!(range.end_margin.end, FADE_M.end);
         }
+    }
+
+    #[test]
+    fn generic_street_pieces_build_across_all_layers() {
+        use timefly_core::settlement::city::street_detail::LampStyle;
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()));
+        app.init_asset::<Mesh>();
+        app.init_asset::<StandardMaterial>();
+        let tile = app.world_mut().spawn_empty().id();
+        let pieces = vec![
+            Piece::StreetLamp {
+                at: Vec3::ZERO,
+                facing: 0.0,
+                reach: 1.5,
+                style: LampStyle::Cobra,
+            },
+            Piece::UtilityPole {
+                at: Vec3::new(10.0, 0.0, 0.0),
+                crossarm: 0.0,
+                height: 8.8,
+                concrete: false,
+            },
+            Piece::Wire {
+                a: Vec3::new(10.0, 8.4, 0.0),
+                b: Vec3::new(40.0, 8.4, 0.0),
+                sag: 0.5,
+            },
+            Piece::SewerLid {
+                at: Vec3::new(5.0, 0.04, 0.0),
+                yaw: 0.0,
+                grate: false,
+            },
+            Piece::CurbRamp {
+                edge: [Vec3::new(0.0, 0.02, 4.0), Vec3::new(1.6, 0.02, 4.0)],
+                lip: [Vec3::new(0.0, 0.16, 4.45), Vec3::new(1.6, 0.16, 4.45)],
+                back: [Vec3::new(0.0, 0.16, 5.1), Vec3::new(1.6, 0.16, 5.1)],
+                tactile: true,
+            },
+            Piece::Bumpout {
+                edge: [Vec3::new(4.0, 0.0, 4.0), Vec3::new(8.0, 0.0, 4.0)],
+                base: [Vec3::new(3.0, 0.15, 5.35), Vec3::new(9.0, 0.15, 5.35)],
+                rise: 0.15,
+                planter: true,
+            },
+        ];
+        let mut drawn = Drawn::default();
+        {
+            let mut meshes = app.world_mut().remove_resource::<Assets<Mesh>>().unwrap();
+            let mut materials = app
+                .world_mut()
+                .remove_resource::<Assets<StandardMaterial>>()
+                .unwrap();
+            let mut queue = bevy::ecs::world::CommandQueue::default();
+            let mut commands = Commands::new(&mut queue, app.world());
+            build(
+                &mut commands,
+                (&mut meshes, &mut materials),
+                &mut drawn,
+                ((tile, 0, 0), DVec2::ZERO, DVec2::ZERO, DVec2::ZERO, &pieces),
+            );
+            queue.apply(app.world_mut());
+            app.world_mut().insert_resource(meshes);
+            app.world_mut().insert_resource(materials);
+        }
+        app.world_mut().flush();
+        assert!(!drawn.paint_materials.is_empty());
+        assert!(!drawn.slab_materials.is_empty());
+        assert!(!drawn.materials.is_empty());
+        let mut ranges = app
+            .world_mut()
+            .query_filtered::<&VisibilityRange, With<ChildOf>>();
+        let found: Vec<_> = ranges.iter(app.world()).collect();
+        assert!(!found.is_empty());
+        assert!(found.iter().all(|r| r.is_abrupt()));
     }
 }

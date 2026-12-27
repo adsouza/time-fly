@@ -340,22 +340,44 @@ pub fn sidewalk_m(width: f64, tagged: bool) -> Option<f64> {
     }
 }
 
+/// How street lamps are shaped in a given era.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum LampStyle {
+    /// Cast-iron post-top lantern (1850–1949).
+    Lantern,
+    /// Tall slender pole with cantilevered cobra-head luminaire (1950+).
+    Cobra,
+}
+
 /// The year (CE) from which a paved city's streets have kerbed pavements beside them: the
-/// raised, flagged footway of London's 1762 Paving Act and the European and American cities after
-/// it, general by the mid-1800s (Tony, 2026-12-18: "pavements from 1850").
+/// raised, flagged footway of London's 1762 Paving Act and the Frangistan and American cities
+/// after it, general by the mid-1800s (Tony, 2026-12-18: "pavements from 1850").
 pub const SIDEWALKS_FROM_CE: f64 = 1850.0;
+/// The year (CE) from which kerbed city streets carry street lamps, and when tall cobra-head
+/// luminaires replace cast-iron post-top lanterns.
+pub const STREET_LAMPS_FROM_CE: f64 = 1850.0;
+pub const MODERN_LAMPS_FROM_CE: f64 = 1950.0;
+/// The year (CE) from which paved city streets carry cast-iron manhole covers and kerb grates.
+pub const SEWERS_FROM_CE: f64 = 1855.0;
+/// The year (CE) from which urban streets carry overhead telephone and power utility poles.
+pub const UTILITY_POLES_FROM_CE: f64 = 1880.0;
 /// The year from which a city's busiest junctions have traffic signals: electric signals from
 /// Cleveland (1914) and Detroit (1920), Berlin's Potsdamer Platz tower (1924), London's first
 /// automatic signals (1927); the 1929 stop has them at main junctions.
 pub const SIGNALS_FROM_CE: f64 = 1920.0;
 /// The years from which a signalled junction's approaches have painted crossings: two lines
-/// (from the 1930s), then zebra bars (Britain's 1951 zebra, continental Europe and Asia after
-/// it; North America keeps the two lines).
+/// (from the 1930s), then zebra bars (Britain's 1951 zebra, continental Frangistan and Asia
+/// after it; North America keeps the two lines).
 pub const LINES_FROM_CE: f64 = 1930.0;
 pub const ZEBRAS_FROM_CE: f64 = 1951.0;
 /// The year from which signal heads hang from mast arms over North American junctions and
 /// horizontal heads over Japan's ([`Mounting`]); posts at the corners before.
 pub const OVERHEAD_SIGNALS_FROM_CE: f64 = 1955.0;
+/// The years from which pedestrian curb ramps, detectable tactile warning pads, and traffic-
+/// calming curb bumpouts appear on urban streets.
+pub const CURB_RAMPS_FROM_CE: f64 = 1975.0;
+pub const TACTILE_PAVING_FROM_CE: f64 = 1990.0;
+pub const BUMPOUTS_FROM_CE: f64 = 1995.0;
 /// The junctions an older stop's mapped streets signal: two of their streets at least this wide
 /// (m, the street packs' width by class: primary 9, secondary 8), by year
 /// ([`signal_width_m`]).
@@ -367,6 +389,59 @@ pub const SIGNALS_SPREAD_CE: f64 = 1945.0;
 /// Whether a paved city's streets have kerbed pavements in calendar `year`.
 pub fn sidewalks_in(year: YearCe) -> bool {
     year >= SIDEWALKS_FROM_CE
+}
+
+/// The style of street lamp lining kerbed city streets in calendar `year`, if any.
+pub fn lamp_style_in(year: YearCe) -> Option<LampStyle> {
+    if year < STREET_LAMPS_FROM_CE {
+        None
+    } else if year < MODERN_LAMPS_FROM_CE {
+        Some(LampStyle::Lantern)
+    } else {
+        Some(LampStyle::Cobra)
+    }
+}
+
+/// Whether paved urban streets carry manhole covers and kerb-side storm drain grates in `year`.
+pub fn sewers_in(year: YearCe) -> bool {
+    year >= SEWERS_FROM_CE
+}
+
+/// Whether a kerbed street `street_width_m` wide carries overhead utility poles and wires in
+/// calendar `year` under `style`: absent on the widest primary avenues, widespread before 1960,
+/// and afterward kept underground in red-lane countries (Netherlands, Belgium) and limited to
+/// narrower streets in Frangistan and the rest of the world than in North America, Japan,
+/// Australia and New Zealand.
+pub fn utility_poles_in(year: YearCe, style: Style, street_width_m: f64) -> bool {
+    if year < UTILITY_POLES_FROM_CE || street_width_m >= 8.5 {
+        return false;
+    }
+    if year < 1960.0 {
+        return true;
+    }
+    if style.red_lanes() {
+        return false;
+    }
+    if style.mounting() != Mounting::Posts || style.green_lanes() {
+        street_width_m <= 7.5
+    } else {
+        street_width_m <= 6.5
+    }
+}
+
+/// Whether pedestrian curb ramps appear at crossings and corners in calendar `year`.
+pub fn curb_ramps_in(year: YearCe) -> bool {
+    year >= CURB_RAMPS_FROM_CE
+}
+
+/// Whether pedestrian curb ramps carry yellow tactile warning paving in calendar `year`.
+pub fn tactile_paving_in(year: YearCe) -> bool {
+    year >= TACTILE_PAVING_FROM_CE
+}
+
+/// Whether traffic-calming curb bumpouts appear beside crossings and corners in calendar `year`.
+pub fn bumpouts_in(year: YearCe) -> bool {
+    year >= BUMPOUTS_FROM_CE
 }
 
 /// Whether a city's busiest junctions have traffic signals in `year`.
@@ -676,5 +751,41 @@ mod tests {
         assert_eq!(gap_sidewalk_m(6.0), Some(1.2));
         assert_eq!(gap_sidewalk_m(12.0), Some(2.4));
         assert_eq!(gap_sidewalk_m(28.0), Some(3.5));
+    }
+
+    #[test]
+    fn generic_street_furniture_follows_era_and_region() {
+        let us = country_style("Chicago", "United States of America", YearCe(2026.0));
+        let jp = country_style("Tokyo", "Japan", YearCe(2026.0));
+        let frangistan = country_style("Paris", "France", YearCe(2026.0));
+        let nl = Style(1 << 3);
+
+        assert_eq!(lamp_style_in(YearCe(1776.0)), None);
+        assert_eq!(lamp_style_in(YearCe(1850.0)), Some(LampStyle::Lantern));
+        assert_eq!(lamp_style_in(YearCe(1929.0)), Some(LampStyle::Lantern));
+        assert_eq!(lamp_style_in(YearCe(1950.0)), Some(LampStyle::Cobra));
+        assert_eq!(lamp_style_in(YearCe(2026.0)), Some(LampStyle::Cobra));
+
+        assert!(!sewers_in(YearCe(1850.0)));
+        assert!(sewers_in(YearCe(1857.0)));
+        assert!(sewers_in(YearCe(2026.0)));
+
+        assert!(!utility_poles_in(YearCe(1857.0), us, 6.0));
+        assert!(utility_poles_in(YearCe(1880.0), frangistan, 7.5));
+        assert!(utility_poles_in(YearCe(1929.0), nl, 7.5));
+        assert!(!utility_poles_in(YearCe(1929.0), us, 9.0));
+        assert!(!utility_poles_in(YearCe(1991.0), nl, 6.0));
+        assert!(utility_poles_in(YearCe(1991.0), us, 7.5));
+        assert!(utility_poles_in(YearCe(1991.0), jp, 7.5));
+        assert!(!utility_poles_in(YearCe(1991.0), us, 9.0));
+        assert!(!utility_poles_in(YearCe(1991.0), frangistan, 7.5));
+        assert!(utility_poles_in(YearCe(1991.0), frangistan, 6.0));
+
+        assert!(!curb_ramps_in(YearCe(1950.0)));
+        assert!(curb_ramps_in(YearCe(1975.0)));
+        assert!(!tactile_paving_in(YearCe(1975.0)));
+        assert!(tactile_paving_in(YearCe(1991.0)));
+        assert!(!bumpouts_in(YearCe(1991.0)));
+        assert!(bumpouts_in(YearCe(2026.0)));
     }
 }
