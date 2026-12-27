@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["numpy", "shapely>=2", "pyarrow", "fsspec", "aiohttp", "rasterio"]
+# dependencies = ["numpy", "shapely>=2", "pyarrow", "fsspec", "aiohttp", "rasterio", "laspy", "lazrs"]
 # ///
 """Bake the building heights of the chosen skylines (`data/culture/skylines/<id>.json`).
 
@@ -50,7 +50,10 @@ A plan may also give:
 
 CACHE_DIR, if given, keeps the fetched buildings between runs; IDS, if given, bakes only those
 plans (comma-separated). With --footprints-only, use the existing mask and cached building
-rows to update only today's oriented footprints; this path performs no downloads.
+rows to update only today's oriented footprints; this path performs no downloads. With
+--sections-only, keep the shipped footprints and only join each building's pieces, and measure
+its sections where the plan names a `lidar` survey (tools/bakers/skyline_sections.py; needs
+laspy with lazrs). Run it on footprints it has not joined yet.
 """
 
 import base64
@@ -288,6 +291,19 @@ def _mapped_rects(poly):
             yield round(10 * (x * c - y * s)), round(10 * (x * s + y * c)), a, b, yaw
 
 
+def _sliver(w, l, h):
+    """Whether the game would drop a piece `w` by `l` and `h` tall (m) as a scrap of a cut
+    outline: `is_sliver_rect` in timefly_core::settlement::city::skyline."""
+    narrow = min(w, l)
+    return (
+        narrow < 2.2
+        or (h >= 24.0 and narrow < 4.0)
+        or (h >= 20.0 and narrow < 4.5 and h / narrow > 8.0)
+        or (h >= 20.0 and w * l < 20.0)
+        or (h >= 45.0 and h / narrow > 18.0)
+    )
+
+
 def _mask_polygon(cells, u0, v0, step):
     """The checked-in Barcelona street-alignment mask, in horizontal runs of occupied cells."""
     strips = []
@@ -300,6 +316,7 @@ def _mask_polygon(cells, u0, v0, step):
 
 
 def _mapped_footprints(plan, today, rows):
+    """Today's footprints, and each building's (source row, outline, packed rectangles)."""
     import struct
 
     frame = Frame(*plan["origin"], plan["yaw_deg"], plan.get("skew_deg", 0))
@@ -316,7 +333,7 @@ def _mapped_footprints(plan, today, rows):
     if exclusion is not None:
         shapely.prepare(exclusion)
     rectangles = []
-    buildings = 0
+    buildings = []
     for row in rows:
         g = shapely.transform(shapely.from_wkb(row["wkb"]), frame.uv)
         if g.is_empty:
@@ -329,7 +346,7 @@ def _mapped_footprints(plan, today, rows):
             g = g.intersection(clip)
         if exclusion is not None and exclusion.intersects(g):
             g = g.difference(exclusion)
-        if g.is_empty() or g.area < 36.0:
+        if g.is_empty or g.area < 36.0:
             continue
         x, y = g.centroid.coords[0]
         i, j = math.floor((x - u0) / step), math.floor((y - v0) / step)
@@ -343,23 +360,104 @@ def _mapped_footprints(plan, today, rows):
         start = len(rectangles)
         for poly in _pieces(g):
             for rect in _mapped_rects(poly):
-                w = rect[2] * 0.1
-                l = rect[3] * 0.1
-                min_w = min(w, l)
-                area = w * l
-                if (
-                    min_w < 2.2
-                    or (h >= 24.0 and min_w < 4.0)
-                    or (h >= 20.0 and min_w < 4.5 and h / min_w > 8.0)
-                    or (h >= 20.0 and area < 20.0)
-                    or (h >= 45.0 and h / min_w > 18.0)
-                ):
+                if _sliver(rect[2] * 0.2, rect[3] * 0.2, h):
                     continue
                 rectangles.append((*rect, hd))
-        buildings += len(rectangles) != start
+        if len(rectangles) != start:
+            buildings.append((row, g, rectangles[start:]))
     rectangles.sort()
     packed = b"".join(struct.pack("<iiHHHH", *r) for r in rectangles)
-    return {"year": int(RELEASE[:4]), "buildings": buildings, "rectangles_dm": base64.b64encode(packed).decode()}
+    footprints = {
+        "year": int(RELEASE[:4]),
+        "buildings": len(buildings),
+        "rectangles_dm": base64.b64encode(packed).decode(),
+    }
+    return footprints, buildings
+
+
+def _packed_sections(poly, height, old, surface, clip=None):
+    """`poly`'s surveyed sections as packed rectangles, all within `clip`, or None to keep its
+    `old` ones."""
+    import skyline_sections
+
+    yaw = old[0][4]
+    if any(r[4] != yaw for r in old):
+        return None
+    c, s = math.cos(math.radians(yaw / 10)), math.sin(math.radians(yaw / 10))
+    local = shapely.transform(poly, lambda xy: np.c_[xy[:, 0] * c + xy[:, 1] * s,
+                                                     xy[:, 1] * c - xy[:, 0] * s])
+    centre, (x0, y0, x1, y1) = poly.centroid, local.bounds
+    ground = surface.ground_near(centre.x, centre.y, max(x1 - x0, y1 - y0) / 2)
+    if not math.isfinite(ground):
+        return None
+    pieces = [((u * c + v * s) / 10, (v * c - u * s) / 10, a / 10, b / 10) for u, v, a, b, _, _ in old]
+    found = skyline_sections.measure(
+        local,
+        height,
+        pieces,
+        lambda x, y: surface.roof(x * c - y * s, x * s + y * c) - ground,
+        lambda part: (r for p in _pieces(part) for r in _inscribed(p)),
+    )
+    # A section's box may stand a little outside the outline, but not over the plan's edge.
+    if clip is not None and any(
+        not clip.covers(shapely.Point(x * c - y * s, x * s + y * c))
+        for cx, cy, hx, hy, _ in found or ()
+        for x in (cx - hx, cx + hx)
+        for y in (cy - hy, cy + hy)
+    ):
+        return None
+    packed = []
+    for x, y, hx, hy, h in found or ():
+        row = (round(10 * (x * c - y * s)), round(10 * (x * s + y * c)), round(10 * hx), round(10 * hy), yaw, round(10 * h))
+        if not _sliver(row[2] * 0.2, row[3] * 0.2, h):
+            packed.append(row)
+    return packed or None
+
+
+@traced
+def add_sections(plan, today, buildings, cache):
+    """Join each building's pieces in `today`'s footprints, measured by the plan's lidar."""
+    import skyline_sections
+
+    surface, parts, clip = None, None, None
+    if "clip_m" in plan:
+        # Packed rectangles are rounded to 0.1 m.
+        clip = shapely.Polygon(plan["clip_m"]).buffer(-0.2)
+    if "lidar" in plan:
+        outlines = np.array([shapely.from_wkb(row["wkb"]) for row, _, _ in buildings])
+        frame = Frame(*plan["origin"], plan["yaw_deg"], plan.get("skew_deg", 0))
+        surface = skyline_sections.surface(plan, frame, today, outlines, cache)
+        parts = shapely.STRtree(_parts(plan, cache))
+    joined, measured = [], 0
+    for row, shape, old in buildings:
+        new = None
+        if surface is not None and shape.geom_type == "Polygon" and not len(
+            parts.query(shapely.from_wkb(row["wkb"]), predicate="contains")
+        ):
+            new = _packed_sections(shape, row["h"], old, surface, clip)
+        measured += new is not None
+        joined.append((old, new or old))
+    rows = skyline_sections.join(skyline_sections.unpack(today["footprints"]), joined)
+    today["footprints"]["rectangles_dm"] = base64.b64encode(rows.tobytes()).decode()
+    if surface is not None:
+        today["footprints"]["measured"] = measured
+    return measured
+
+
+def _parts(plan, cache):
+    """A point in each mapped building part of the plan that has a height."""
+    path = cache and pathlib.Path(cache) / f"{plan['id']}-parts.json"
+    if path and path.exists():
+        points = json.loads(path.read_text())
+    else:
+        points = []
+        for r in fetch("buildings", "building_part", plan["bbox"], ["geometry", "height", "num_floors"]):
+            if r["height"] or r["num_floors"]:
+                p = shapely.from_wkb(r["geometry"]).representative_point()
+                points.append([p.x, p.y])
+        if path:
+            path.write_text(json.dumps(points))
+    return shapely.points(np.array(points).reshape(-1, 2))
 
 
 @traced
@@ -443,7 +541,8 @@ def bake(plan, cache):
         "rows": rows_n,
         "cells": base64.b64encode(out.tobytes()).decode(),
     }
-    today["footprints"] = _mapped_footprints(plan, today, rows)
+    today["footprints"], buildings = _mapped_footprints(plan, today, rows)
+    add_sections(plan, today, buildings, cache)
     return today
 
 
@@ -540,7 +639,7 @@ def era_from_today(plan, era, today, cache):
 
 
 @traced
-def main(config_path, out_dir, cache=None, ids=None, footprints_only=False):
+def main(config_path, out_dir, cache=None, ids=None, footprints_only=False, sections_only=False):
     config = json.loads(pathlib.Path(config_path).read_text())
     out = pathlib.Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -548,15 +647,18 @@ def main(config_path, out_dir, cache=None, ids=None, footprints_only=False):
     for plan in config["skylines"]:
         if only is not None and plan["id"] not in only:
             continue
-        if footprints_only:
+        if footprints_only or sections_only:
             source = pathlib.Path(cache) / (plan["id"] + "-buildings.json")
             path = out / (plan["id"] + ".json")
             baked = json.loads(path.read_text())
             if baked["release"] != RELEASE:
                 raise ValueError(f"{path}: a different source release")
-            baked["footprints"] = _mapped_footprints(plan, baked, json.loads(source.read_text()))
+            footprints, buildings = _mapped_footprints(plan, baked, json.loads(source.read_text()))
+            if footprints_only:
+                baked["footprints"] = footprints
+            measured = add_sections(plan, baked, buildings, cache)
             path.write_text(json.dumps(baked, indent=1) + "\n")
-            print(plan["id"], baked["footprints"]["buildings"], "mapped buildings", flush=True)
+            print(plan["id"], len(buildings), "mapped buildings,", measured, "measured", flush=True)
             continue
         baked = bake(plan, cache)
         (out / f"{plan['id']}.json").write_text(json.dumps(baked, indent=1) + "\n")
@@ -567,7 +669,7 @@ def main(config_path, out_dir, cache=None, ids=None, footprints_only=False):
                 (out / f"{then['id']}.json").write_text(json.dumps(then, indent=1) + "\n")
                 print(f"{then['id']}: today's cells to {era['cap_m']} m")
 
-    if footprints_only:
+    if footprints_only or sections_only:
         return
 
     from bake_skyline_surveys import bake_survey
@@ -585,7 +687,6 @@ def main(config_path, out_dir, cache=None, ids=None, footprints_only=False):
 if __name__ == "__main__":
     configure(None)
     args = sys.argv[1:]
-    footprints_only = "--footprints-only" in args
-    if footprints_only:
-        args.remove("--footprints-only")
-    main(*args, footprints_only=footprints_only)
+    flags = {f"--{name}-only" for name in ("footprints", "sections")}
+    chosen = {f.strip("-").replace("-", "_"): True for f in flags.intersection(args)}
+    main(*(a for a in args if a not in flags), **chosen)
