@@ -13,7 +13,9 @@ use bevy::prelude::*;
 use super::tiles::{SettlementTileKey, SettlementTiles, ShownTile};
 use crate::scene::PlantView;
 use crate::scene::TERRAIN_LAYER;
-use timefly_settlement::street_detail::{BUILT_PER_FRAME, FADE_M, KEEP_M, Piece, SPAWN_M, model};
+use timefly_settlement::street_detail::{
+    BUILT_PER_FRAME, FADE_M, KEEP_M, Piece, SPAWN_M, model, shopfront_signs_mesh,
+};
 use timefly_settlement::survey::CHUNK_M;
 
 type ChunkId = (Entity, i32, i32);
@@ -27,6 +29,7 @@ pub(super) struct Drawn {
     materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
     slab_materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
     paint_materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
+    sign_material: Option<Handle<StandardMaterial>>,
 }
 
 const SLAB_DEPTH_BIAS: f32 = super::survey::GROUND_ROAD_DEPTH_BIAS + 100.0;
@@ -40,6 +43,7 @@ pub(super) fn draw(
     view: Option<Res<PlantView>>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    mut images: ResMut<Assets<Image>>,
     mut drawn: Local<Drawn>,
 ) {
     let Some(view) = view else {
@@ -62,7 +66,7 @@ pub(super) fn draw(
     for (_, id, origin, tile_origin, pieces) in queue.into_iter().take(BUILT_PER_FRAME) {
         let parent = build(
             &mut commands,
-            (&mut meshes, &mut materials),
+            (&mut meshes, &mut materials, &mut images),
             &mut drawn,
             (id, origin, tile_origin, eye, pieces),
         );
@@ -127,7 +131,11 @@ fn sort_chunk<'a>(
 /// Builds one chunk's street detail meshes under its tile's entity, one mesh per colour.
 fn build(
     commands: &mut Commands,
-    (meshes, materials): (&mut Assets<Mesh>, &mut Assets<StandardMaterial>),
+    (meshes, materials, images): (
+        &mut Assets<Mesh>,
+        &mut Assets<StandardMaterial>,
+        &mut Assets<Image>,
+    ),
     drawn: &mut Drawn,
     (id, origin, tile_origin, eye, pieces): (ChunkId, DVec2, DVec2, DVec2, &[Piece]),
 ) -> Entity {
@@ -194,6 +202,30 @@ fn build(
             ));
         }
     }
+    if let Some(sign_mesh) = shopfront_signs_mesh(pieces, centre) {
+        let sign_mat = drawn
+            .sign_material
+            .get_or_insert_with(|| {
+                materials.add(StandardMaterial {
+                    base_color: Color::WHITE,
+                    base_color_texture: Some(images.add(super::shop_signs::build_sign_atlas())),
+                    emissive: crate::scene::shade_floor_emissive(Color::srgb(0.65, 0.65, 0.65)),
+                    perceptual_roughness: 0.78,
+                    reflectance: 0.2,
+                    ..default()
+                })
+            })
+            .clone();
+        commands.spawn((
+            Mesh3d(meshes.add(sign_mesh)),
+            MeshMaterial3d(sign_mat),
+            Transform::default(),
+            RenderLayers::layer(TERRAIN_LAYER),
+            NotShadowCaster,
+            VisibilityRange::abrupt(0.0, FADE_M.end),
+            ChildOf(parent),
+        ));
+    }
     parent
 }
 
@@ -209,6 +241,7 @@ mod tests {
         app.add_plugins((MinimalPlugins, AssetPlugin::default()));
         app.init_asset::<Mesh>();
         app.init_asset::<StandardMaterial>();
+        app.init_asset::<Image>();
         let tile = app.world_mut().spawn_empty().id();
         let pieces = vec![Piece::Paint {
             corners: [
@@ -226,17 +259,19 @@ mod tests {
                 .world_mut()
                 .remove_resource::<Assets<StandardMaterial>>()
                 .unwrap();
+            let mut images = app.world_mut().remove_resource::<Assets<Image>>().unwrap();
             let mut queue = bevy::ecs::world::CommandQueue::default();
             let mut commands = Commands::new(&mut queue, app.world());
             let entity = build(
                 &mut commands,
-                (&mut meshes, &mut materials),
+                (&mut meshes, &mut materials, &mut images),
                 &mut drawn,
                 ((tile, 0, 0), DVec2::ZERO, DVec2::ZERO, DVec2::ZERO, &pieces),
             );
             queue.apply(app.world_mut());
             app.world_mut().insert_resource(meshes);
             app.world_mut().insert_resource(materials);
+            app.world_mut().insert_resource(images);
             entity
         };
         app.world_mut().flush();
@@ -257,11 +292,13 @@ mod tests {
 
     #[test]
     fn generic_street_pieces_build_across_all_layers() {
+        use timefly_core::settlement::city::shopfronts::PharmacyEmblem;
         use timefly_core::settlement::city::street_detail::LampStyle;
         let mut app = App::new();
         app.add_plugins((MinimalPlugins, AssetPlugin::default()));
         app.init_asset::<Mesh>();
         app.init_asset::<StandardMaterial>();
+        app.init_asset::<Image>();
         let tile = app.world_mut().spawn_empty().id();
         let pieces = vec![
             Piece::StreetLamp {
@@ -298,6 +335,15 @@ mod tests {
                 rise: 0.15,
                 planter: true,
             },
+            Piece::Shopfront {
+                at: Vec3::new(0.0, 0.0, 10.0),
+                facing: 0.0,
+                width: 5.0,
+                height: 3.4,
+                shop_id: 0,
+                emblem: PharmacyEmblem::GreenCross,
+                wire_to: None,
+            },
         ];
         let mut drawn = Drawn::default();
         {
@@ -306,22 +352,25 @@ mod tests {
                 .world_mut()
                 .remove_resource::<Assets<StandardMaterial>>()
                 .unwrap();
+            let mut images = app.world_mut().remove_resource::<Assets<Image>>().unwrap();
             let mut queue = bevy::ecs::world::CommandQueue::default();
             let mut commands = Commands::new(&mut queue, app.world());
             build(
                 &mut commands,
-                (&mut meshes, &mut materials),
+                (&mut meshes, &mut materials, &mut images),
                 &mut drawn,
                 ((tile, 0, 0), DVec2::ZERO, DVec2::ZERO, DVec2::ZERO, &pieces),
             );
             queue.apply(app.world_mut());
             app.world_mut().insert_resource(meshes);
             app.world_mut().insert_resource(materials);
+            app.world_mut().insert_resource(images);
         }
         app.world_mut().flush();
         assert!(!drawn.paint_materials.is_empty());
         assert!(!drawn.slab_materials.is_empty());
         assert!(!drawn.materials.is_empty());
+        assert!(drawn.sign_material.is_some());
         let mut ranges = app
             .world_mut()
             .query_filtered::<&VisibilityRange, With<ChildOf>>();
