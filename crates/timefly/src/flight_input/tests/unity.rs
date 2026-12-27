@@ -157,8 +157,8 @@ fn right_drag_looks_and_combines_with_wasd() {
         "right-drag right turns right"
     );
     assert!(
-        app.world().resource::<GlobeLook>().offset_deg > 0.0,
-        "right-drag down tilts view down"
+        app.world().resource::<GlobeLook>().offset_deg == 0.0,
+        "vertical tilt is disabled on the globe"
     );
     assert!(
         (next.dir - start.dir).dot(start.heading) > 0.0,
@@ -168,7 +168,8 @@ fn right_drag_looks_and_combines_with_wasd() {
 
 #[test]
 fn scroll_dollies_along_the_look_direction_on_globe_and_region() {
-    // On the globe at 1,000 km (look pitch ~65° down): scrolling up moves both forward and down.
+    // On the globe (locked straight down at 90°): scrolling up descends straight toward Earth's
+    // centre without drifting horizontally.
     let (mut app, _) = unity_app();
     app.world_mut()
         .resource_mut::<GlobeFlightState>()
@@ -189,8 +190,8 @@ fn scroll_dollies_along_the_look_direction_on_globe_and_region() {
         "scroll up descends toward the globe"
     );
     assert!(
-        (after.dir - start.dir).dot(start.heading) > 0.0,
-        "scroll up also moves forward along the look ray"
+        (after.dir - start.dir).dot(start.heading).abs() < 1e-9,
+        "overhead scroll descends straight down"
     );
 
     // In Minecraft mode, scroll stays purely vertical.
@@ -301,7 +302,10 @@ fn alt_left_drag_orbits_the_globe_around_the_center_pivot() {
     let l0 = GlobeLook { offset_deg: 0.0 };
     let center0 = pose_hit(&f0, l0.offset_deg);
     let (f1, l1) = orbit_globe_step(f0, l0, center0, Vec2::new(60.0, 40.0));
-    assert!(l1.offset_deg > l0.offset_deg, "drag down steepens look");
+    assert_eq!(
+        l1.offset_deg, 0.0,
+        "vertical globe orbit offset stays locked overhead"
+    );
     let center1 = pose_hit(&f1, l1.offset_deg);
     assert!(
         center1.angle_between(center0) < 1e-3,
@@ -440,11 +444,7 @@ fn alt_with_arrows_turns_and_tilts_the_globe_view() {
             "{alt:?} + {arrow:?}"
         );
         let offset = app.world().resource::<GlobeLook>().offset_deg;
-        assert_eq!(
-            offset.signum(),
-            f64::from(sign),
-            "{alt:?} + {arrow:?}: {offset}°"
-        );
+        assert_eq!(offset, 0.0, "{alt:?} + {arrow:?}: locked overhead");
         assert!(flight(&app).dir.distance(start.dir) < 1e-6, "did not move");
     }
 }

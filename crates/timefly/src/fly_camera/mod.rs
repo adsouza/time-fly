@@ -22,24 +22,20 @@
 //! `Transform` is its world transform, which the patch planner reads). [`FlyState`] is a
 //! resource: the step system ([`FlySystems::Step`]) writes it from flight intent while
 //! the player is flying, and [`FlySystems::Apply`] places the camera every frame:
-//! [`region_chase_pose`] puts the eye behind the fly's heading and above it at
-//! `chase_distance_m` (close behind low down, about 1 m at grass height, M3's distance from
-//! 118 m up), looking [`chase_look_pitch_deg`] below the horizontal: the view pitch tilts the
-//! view, and swings the eye round the fly with it, so the fly stays near the view's centre
-//! (owner, 2026-12-23), the eye always a little above it outdoors. It is lifted clear of the
+//! [`region_chase_pose`] puts the eye opposite the view ray at `chase_distance_m` (close behind
+//! low down, about 1 m at grass height, M3's distance from 118 m up), looking
+//! [`chase_look_pitch_deg`] below the horizontal from `0°` (directly behind pointing straight
+//! ahead) to `90°` (directly overhead looking straight down), driven smoothly by the fly's
+//! motion in its vertical heading plane. It is lifted clear of the
 //! ground. The smoothing works in the fly's frame: the eye's and the
-//! target's offsets from the fly glide with [`critically_damped`] smoothing
-//! ([`CHASE_SMOOTHING_S`]) and are added to the fly's current position, so the camera follows
-//! the fly's motion rigidly and only turns and view changes glide. Then a spring arm
+//! target's offsets from the fly (and the camera's up vector) glide with [`critically_damped`]
+//! smoothing ([`CHASE_SMOOTHING_S`]) and are added to the fly's current position, so the camera
+//! follows the fly's motion rigidly and only turns and view changes glide. Then a spring arm
 //! ([`chase::ChaseArm`], ruling R11-1) pulls the eye in toward the fly when a trunk or boulder stands
 //! on the line between them (and eases it back out), and the result is lifted again to
 //! [`CHASE_CLEARANCE_M`], so the camera never enters a hill or looks at the fly through bark.
 //! The near plane follows the eye's distance to the fly and its height ([`region_near_m`]).
-//! While the fly's landing spot ([`LandingSpot`], found after the step) would sit low in the view,
-//! the eye drops lower relative to the fly (still a little above it) and then pulls further back
-//! ([`timefly_core::flight::landing::landing_rig`], eased over [`LANDING_RIG_EASE_S`]), leaving
-//! the view's pitch alone, so the spot's ring stays in sight above the HUD (owner's requests,
-//! 2026-12-08). Under a roof the view tilts on up to [`INDOOR_MAX_PITCH_DEG`], the eye swinging
+//! Under a roof the view tilts on up to [`INDOOR_MAX_PITCH_DEG`], the eye swinging
 //! on down below the fly. The same set writes the dragonfly's `FlyPose` (scaled by `region_fly_scale`: its true 8 cm low down, holding its
 //! screen share from 30 m up; banked and bobbing) and the overlay's `FlyAltitude`. A scripted
 //! driver (Task 10's bench) writes [`FlyState`] between the two sets.
@@ -59,8 +55,7 @@ use bevy::math::{DQuat, DVec3};
 use bevy::prelude::*;
 pub use chase::{
     CHASE_ARM_EASE_S, CHASE_ARM_RADIUS_M, CHASE_SMOOTHING_S, CHASE_SNAP_DISTANCES, INDOOR_FAR_M,
-    INDOOR_NEAREST_M, LANDING_RIG_EASE_S, critically_damped, region_chase_pose,
-    region_chase_pose_rigged, region_near_m,
+    INDOOR_NEAREST_M, critically_damped, region_chase_pose, region_chase_pose_among, region_near_m,
 };
 pub(crate) use chase::{ChaseGlide, FlyChase, FlyFlourish, FlyTurn, apply_fly};
 pub use landing::LandingSpot;

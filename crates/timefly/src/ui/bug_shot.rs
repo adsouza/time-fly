@@ -1221,7 +1221,7 @@ mod tests {
             let mut flight = GlobeFlight::start(-22.0, -18.0);
             flight.altitude_km = 3_000.0;
             app.world_mut().resource_mut::<GlobeFlightState>().0 = flight;
-            app.world_mut().resource_mut::<GlobeLook>().offset_deg = 4.5;
+            app.world_mut().resource_mut::<GlobeLook>().offset_deg = 0.0;
             app.update();
             for _ in 0..5 {
                 let mut f = app.world().resource::<GlobeFlightState>().0;
@@ -1231,7 +1231,7 @@ mod tests {
                         forward: 1.0,
                         strafe: 0.0,
                         turn_rad: 0.05,
-                        climb: 0.0,
+                        climb: 0.5,
                         dt_s: STEP.as_secs_f64(),
                     },
                 );
@@ -1246,7 +1246,7 @@ mod tests {
             let shot_camera = camera(&app, entity);
             let wanted = timefly_core::flight::chase::globe_chase_pose(
                 &app.world().resource::<GlobeFlightState>().0,
-                4.5,
+                0.0,
             );
             assert!(
                 (shot_camera.translation.as_dvec3() - wanted.eye).length() > 1.0,
@@ -1304,7 +1304,7 @@ mod tests {
                 assert_eq!(f.dir.to_array(), pose.globe.dir);
                 assert_eq!(f.heading.to_array(), pose.globe.heading);
                 assert_eq!(f.altitude_km, pose.globe.altitude_km);
-                assert_eq!(app.world().resource::<GlobeLook>().offset_deg, 4.5);
+                assert_eq!(app.world().resource::<GlobeLook>().offset_deg, 0.0);
                 // The same camera, every frame while nothing is pressed.
                 let c = CameraShot::of(&camera(&app, entity));
                 let gap = |a: [f64; 3], b: [f64; 3]| {

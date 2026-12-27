@@ -6,25 +6,18 @@
 //!   special case. [`GlobeLook`] holds the view drag's offset.
 //! - **Input** ([`GlobeFlightSystems::Step`]), on the globe and while a dive waits in the cloud
 //!   (the player can climb back out to cancel it): the region's keys and throttles
-//!   ([`crate::flight_input::throttle_step`]), the
-//!   drag and scroll momentum (up descends, down climbs, M1's zoom habit), mapped by
-//!   [`globe_input`] and stepped by `globe_fly_step`. The dive altitude is the flight floor.
-//!   A drag turns the fly and tilts the view (dragging down looks further down, as in a
-//!   region); the tilt is an offset added to both the chase look and the eye's elevation, and
-//!   the stored offset is clamped to [`globe_look_offset_range`], so a drag back never has a
-//!   dead zone. Dragged up, the look stops at the globe's upper limb and the eye slides on down
-//!   behind the fly, so the globe keeps the lower half of the view; the range stops the eye
-//!   where the fly would rise past 85% of the view's height (`globe_view_pitches_deg`).
+//!   ([`crate::flight_input::throttle_step`]), the drag and scroll momentum (up descends, down
+//!   climbs, M1's zoom habit), mapped by [`globe_input`] and stepped by `globe_fly_step`. The dive
+//!   altitude is the flight floor. Vertical view tilt is disabled on the globe so the camera
+//!   stays locked directly overhead ([`globe_look_offset_range`] is `(0.0, 0.0)`), while
+//!   horizontal drag turns/orbits the fly.
 //! - **Chase** ([`GlobeFlightSystems::Apply`], after the camera switch
 //!   (`crate::terrain::RegionViewSystems`) and before the bridge cameras copy the globe camera,
-//!   [`GlobeCameraSync`]): `globe_chase_pose` in kilometres, the look pitch rising with altitude
-//!   (`globe_look_pitch_deg`: 58° at the dive, so the ground fills the lower two-thirds of the
-//!   frame, to 85° at the top, where the whole globe is centred) and the eye behind the fly,
-//!   rising from 63° at the dive (the fly 5° below the view's centre, as in a region) to 70° at
-//!   the top (`globe_chase_elevation_deg`: never overhead, the fly over the globe's upper part;
-//!   owner's "A: globe centred", M3 Task 14). The glide is the region's ([`ChaseGlide`]); the held offsets are carried
-//!   by the turn of the local up as the fly travels, so travel is followed rigidly and only
-//!   turns and view changes glide. The eye never leaves `GLOBE_MAX_CAMERA_DISTANCE_KM`.
+//!   [`GlobeCameraSync`]): `globe_chase_pose` in kilometres, always directly overhead looking
+//!   straight down through the fly toward Earth's centre with the fly's heading pointing up on
+//!   screen. The glide is the region's ([`ChaseGlide`]); the held offsets and up vector are
+//!   carried by the turn of the local up as the fly travels, so travel is followed rigidly and
+//!   only turns and altitude changes glide. The eye never leaves `GLOBE_MAX_CAMERA_DISTANCE_KM`.
 //! - **The fly** ([`FlyPose`], scaled by `fly_scale` at the globe camera's field of view, by its
 //!   depth along the view, so it holds its share of the view off the centre too) and
 //!   the overlay's [`FlyAltitude`] (`Kilometres`, true altitude above sea level) are written only
@@ -37,7 +30,7 @@
 
 use bevy::math::{DMat3, DQuat, DVec3};
 use bevy::prelude::*;
-use timefly_core::flight::altitudes::GLOBE_MAX_CAMERA_DISTANCE_KM;
+use timefly_core::flight::altitudes::{CHASE_DISTANCE_PER_AGL, GLOBE_MAX_CAMERA_DISTANCE_KM};
 use timefly_core::flight::chase::{
     fly_scale, globe_chase_distance_km, globe_chase_pose, globe_look_offset_range,
     globe_view_pitches_deg,
@@ -72,15 +65,15 @@ pub const GLOBE_FAR_KM: f32 = (GLOBE_MAX_CAMERA_DISTANCE_KM + 2.0 * EARTH_RADIUS
 
 pub use crate::application::flight::{GlobeFlightState, GlobeLook};
 
-/// Opening chase pose calibrated to a camera at two Earth radii and a centre ray through
-/// 19.2° N, 109.7° E, the present-day coordinates of Hainan Island.
+/// Opening overhead pose calibrated to a camera at two Earth radii straight above 19.2° N,
+/// 109.7° E, the present-day coordinates of Hainan Island.
 pub(crate) fn opening_globe_flight() -> (GlobeFlightState, GlobeLook) {
     (
         GlobeFlightState(GlobeFlight {
-            altitude_km: 4_289.223,
-            ..GlobeFlight::start(16.198_330, 109.7)
+            altitude_km: EARTH_RADIUS_KM / (1.0 + CHASE_DISTANCE_PER_AGL),
+            ..GlobeFlight::start(19.2, 109.7)
         }),
-        GlobeLook { offset_deg: 7.5 },
+        GlobeLook { offset_deg: 0.0 },
     )
 }
 
@@ -412,7 +405,7 @@ pub(crate) fn apply_globe_flight(
     let carry = chase.last.map_or(DQuat::IDENTITY, |last| {
         DQuat::from_rotation_arc(last.up(), up)
     });
-    let (eye, target) = chase.glide.follow(
+    let glided = chase.glide.follow(
         fly,
         &want,
         globe_chase_distance_km(f.altitude_km),
@@ -421,11 +414,10 @@ pub(crate) fn apply_globe_flight(
     );
     // The glide can lag behind the desired eye as the fly climbs. Keep the smoothed eye
     // inside the distance limit and carry the target with it to preserve the view direction.
-    let capped_eye = eye.clamp_length_max(GLOBE_MAX_CAMERA_DISTANCE_KM);
-    let target = target + (capped_eye - eye);
-    let eye = capped_eye;
-    let want_camera =
-        Transform::from_translation(eye.as_vec3()).looking_at(target.as_vec3(), up.as_vec3());
+    let eye = glided.eye.clamp_length_max(GLOBE_MAX_CAMERA_DISTANCE_KM);
+    let target = glided.target + (eye - glided.eye);
+    let want_camera = Transform::from_translation(eye.as_vec3())
+        .looking_at(target.as_vec3(), glided.up.as_vec3());
     if *camera != want_camera {
         *camera = want_camera;
     }
@@ -532,11 +524,10 @@ mod tests {
     use bevy::camera::CameraProjection;
     use bevy::time::TimeUpdateStrategy;
     use timefly_core::flight::altitudes::{
-        CHASE_GLOBE_TOP_PITCH_DEG, CLOUD_TOP_KM, DIVE_ALTITUDE_KM, FLY_SCREEN_FRACTION,
-        GLOBE_MAX_ALTITUDE_KM,
+        CLOUD_TOP_KM, DIVE_ALTITUDE_KM, FLY_SCREEN_FRACTION, GLOBE_MAX_ALTITUDE_KM,
     };
     use timefly_core::flight::chase::{
-        GLOBE_CHASE_MAX_ELEVATION_DEG, globe_chase_elevation_deg, globe_fly_below_centre_deg,
+        GLOBE_OVERHEAD_DEG, globe_chase_elevation_deg, globe_fly_below_centre_deg,
         globe_look_pitch_deg,
     };
     use timefly_core::flight::cloud::globe_density;
@@ -635,39 +626,37 @@ mod tests {
             run(&mut app, 180);
             let t = camera(&app, cam);
             let eye = t.translation.as_dvec3();
-            // Outside the fly's altitude, behind it along the heading (f32 camera translations,
-            // so within a kilometre).
+            // Outside the fly's altitude, directly overhead along local up.
             assert!(
                 eye.length() > EARTH_RADIUS_KM + alt,
                 "{alt}: {} km",
                 eye.length()
             );
             assert!(
-                (eye - f.position_km()).dot(f.heading) < 1.0,
-                "{alt}: not behind"
+                (eye - f.position_km()).normalize().dot(f.up()) > 1.0 - 1e-6,
+                "{alt}: not overhead"
+            );
+            // The heading points straight up on screen.
+            assert!(
+                t.up().as_vec3().as_dvec3().dot(f.heading) > 1.0 - 1e-5,
+                "{alt}: heading not up on screen"
             );
             // No roll about the view axis: the camera's right is level in the fly's frame.
             assert!(t.right().as_vec3().as_dvec3().dot(f.up()).abs() < 1e-3);
-            // The fly where the altitude puts it (5° below the centre at the dive, above it at
-            // the top), on the vertical centre line.
+            // The fly sits dead-centre on screen.
             let (below, side) = seen(&t, f.position_km());
-            assert!(
-                (below - globe_fly_below_centre_deg(alt)).abs() < 0.05,
-                "{alt}: {below}"
-            );
+            assert!(below.abs() < 0.05, "{alt}: {below}");
             assert!(side.abs() < 1e-3, "{alt}: {side}");
-            // The view looks down by the altitude's pitch, measured in the fly's frame.
+            // The view looks straight down (90°) toward Earth's centre.
             let down = -t
                 .forward()
                 .as_vec3()
                 .as_dvec3()
                 .dot(f.up())
+                .clamp(-1.0, 1.0)
                 .asin()
                 .to_degrees();
-            assert!(
-                (down - globe_look_pitch_deg(alt)).abs() < 0.05,
-                "{alt}: {down}"
-            );
+            assert!((down - GLOBE_OVERHEAD_DEG).abs() < 0.05, "{alt}: {down}");
             // The fly is drawn there at the size that holds its share of the view: by its depth
             // along the view.
             let pose = *app.world().resource::<FlyPose>();
@@ -696,17 +685,17 @@ mod tests {
             let distance = context.camera_distance_km.unwrap();
             assert!((distance - eye.length()).abs() < 1.0, "{distance}");
         }
-        // At the top the globe centre is in front of the camera, below the view's centre.
+        // At the top the globe centre is straight ahead dead-centre.
         set_flight(&mut app, at(GLOBE_MAX_ALTITUDE_KM));
         run(&mut app, 60);
         let t = camera(&app, cam);
         let to_centre = -t.translation.as_dvec3().normalize();
-        assert!(t.forward().as_vec3().as_dvec3().dot(to_centre) > 0.9);
-        let (below, _) = seen(&t, DVec3::ZERO);
-        assert!(below > 0.0, "{below}");
+        assert!(t.forward().as_vec3().as_dvec3().dot(to_centre) > 0.9999);
+        let (below, side) = seen(&t, DVec3::ZERO);
+        assert!(below.abs() < 0.05 && side.abs() < 1e-3, "{below} {side}");
         assert_eq!(
             globe_look_pitch_deg(GLOBE_MAX_ALTITUDE_KM),
-            CHASE_GLOBE_TOP_PITCH_DEG
+            GLOBE_OVERHEAD_DEG
         );
     }
 
@@ -872,17 +861,14 @@ mod tests {
                     "aspect {aspect}: the outline leaves the view at {c}"
                 );
             }
-            // Nearly centred: the centre within a tenth of the height of the view's centre.
+            // Dead-centre: the centre ray hits the globe's centre.
             let (c, _) = ndc(&t, &p, DVec3::ZERO);
-            assert!(
-                c.y.abs() / 2.0 <= 0.1 && c.x.abs() < 1e-3,
-                "aspect {aspect}: {c}"
-            );
-            // The fly in view, in the upper half, over the disc; the eye behind it.
+            assert!(c.y.abs() < 1e-3 && c.x.abs() < 1e-3, "aspect {aspect}: {c}");
+            // The fly sits dead-centre over the disc, with the eye directly overhead.
             let f = flight(&app);
             let (c, ahead) = ndc(&t, &p, f.position_km());
             assert!(
-                ahead && c.y > 0.0 && c.y < 0.9 && c.x.abs() < 1e-3,
+                ahead && c.y.abs() < 1e-3 && c.x.abs() < 1e-3,
                 "aspect {aspect}: {c}"
             );
             assert!(
@@ -890,10 +876,9 @@ mod tests {
                 "the fly is off the disc"
             );
             let back = eye - f.position_km();
-            let rise = back.dot(f.up()).atan2(-back.dot(f.heading)).to_degrees();
             assert!(
-                rise < GLOBE_CHASE_MAX_ELEVATION_DEG && rise > 60.0,
-                "aspect {aspect}: eye {rise}° up"
+                back.normalize().dot(f.up()) > 1.0 - 1e-6,
+                "aspect {aspect}: not overhead"
             );
         }
     }
@@ -1215,10 +1200,12 @@ mod tests {
                 .as_vec3()
                 .as_dvec3()
                 .dot(flight(app).up())
+                .clamp(-1.0, 1.0)
                 .asin()
                 .to_degrees()
         };
         let before = pitch(&app);
+        assert!((before - GLOBE_OVERHEAD_DEG).abs() < 0.05, "{before}");
         app.world_mut()
             .resource_mut::<ButtonInput<MouseButton>>()
             .press(MouseButton::Right);
@@ -1233,28 +1220,18 @@ mod tests {
                 .resource_mut::<AccumulatedMouseMotion>()
                 .delta = Vec2::ZERO;
         };
+        // Vertical drags keep the globe camera locked directly overhead.
         drag(&mut app, 20.0, 5);
         run(&mut app, 60);
-        let down = pitch(&app);
-        assert!(down > before + 5.0, "{before} -> {down}");
-        // Far past the limit, then one pixel back: the view moves at once (no dead zone).
-        drag(&mut app, 400.0, 30);
-        let (_, hi) = globe_look_offset_range(3_000.0);
-        let offset = app.world().resource::<GlobeLook>().offset_deg;
-        assert!((offset - hi).abs() < 1e-9, "{offset} vs {hi}");
-        drag(&mut app, -1.0, 1);
-        assert!(app.world().resource::<GlobeLook>().offset_deg < hi);
-        // The eye's elevation follows: the fly stays where the altitude puts it in the view.
-        run(&mut app, 120);
+        assert!((pitch(&app) - GLOBE_OVERHEAD_DEG).abs() < 0.05);
+        drag(&mut app, -400.0, 30);
+        assert_eq!(app.world().resource::<GlobeLook>().offset_deg, 0.0);
+        run(&mut app, 60);
+        assert!((pitch(&app) - GLOBE_OVERHEAD_DEG).abs() < 0.05);
         let (below, _) = seen(&camera(&app, cam), flight(&app).position_km());
-        let want = globe_fly_below_centre_deg(3_000.0);
-        assert!((below - want).abs() < 0.05, "{below} vs {want}");
-        // Climbing re-clamps the stored offset to the new altitude's range.
-        let elevation = globe_chase_elevation_deg(3_000.0) + offset;
-        assert!(
-            elevation <= GLOBE_CHASE_MAX_ELEVATION_DEG + 1e-9,
-            "{elevation}"
-        );
+        assert!(below.abs() < 0.05, "{below}");
+        let elevation = globe_chase_elevation_deg(3_000.0);
+        assert_eq!(elevation, GLOBE_OVERHEAD_DEG);
     }
 
     #[test]

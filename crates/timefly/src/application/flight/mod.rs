@@ -19,17 +19,13 @@ pub use step::{
 use bevy::ecs::system::SystemParam;
 use bevy::math::DVec3;
 use bevy::prelude::*;
-use timefly_core::flight::altitudes::{
-    CHASE_ELEVATION_DEG, REGION_CLOUD_BAND_M, REGION_CLOUD_BASE_M,
-};
+use timefly_core::flight::altitudes::{REGION_CLOUD_BAND_M, REGION_CLOUD_BASE_M};
 use timefly_core::flight::chase::CHASE_START_LOOK_DEG;
 use timefly_core::flight::globe::GlobeFlight;
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::LodSettings;
 use timefly_core::terrain::swell::swell_crest_m;
-
-use super::view::REGION_FOV_DEG;
 
 /// The region camera's starting height above the ground at the region centre (design §6.1).
 pub const CAMERA_START_ALTITUDE_M: f32 = 8_000.0;
@@ -53,16 +49,18 @@ pub const LOOK_RADIANS_PER_PX: f32 = 0.003;
 /// How fast `←` / `→` turn the camera.
 pub const TURN_DEG_PER_S: f32 = 60.0;
 /// The view pitch's range (degrees): exactly the pitches whose chase look stays within
-/// [`CHASE_LOOK_MIN_DEG`]..=[`CHASE_LOOK_MAX_DEG`], so a drag never has a dead zone. With a 60°
-/// view: −50° (looking 45° down) to 0° (looking 5° up).
+/// [`CHASE_LOOK_MIN_DEG`]..=[`CHASE_LOOK_MAX_DEG`], so a drag never has a dead zone: −90° (looking
+/// straight down overhead) to 5° (looking 5° up outdoors).
 pub const MIN_PITCH_DEG: f32 = pitch_for_look_deg(CHASE_LOOK_MAX_DEG);
 /// See [`MIN_PITCH_DEG`].
 pub const MAX_PITCH_DEG: f32 = pitch_for_look_deg(CHASE_LOOK_MIN_DEG);
-/// The highest view pitch under a roof (degrees): 70°, the look [`INDOOR_LOOK_MIN_DEG`].
+/// The highest view pitch under a roof (degrees): 75°, the look [`INDOOR_LOOK_MIN_DEG`].
 pub const INDOOR_MAX_PITCH_DEG: f32 = pitch_for_look_deg(INDOOR_LOOK_MIN_DEG);
 /// How fast a view tilted above [`MAX_PITCH_DEG`] comes back down to it as the fly flies out from
 /// under the roof.
 pub const OUTDOOR_PITCH_DEG_PER_S: f32 = 60.0;
+/// Smoothing time constant (s) for motion-driven chase pitch alignment.
+pub const AUTO_PITCH_EASE_S: f32 = 0.25;
 /// A frame longer than this moves the camera only this far: a hitch never flings it.
 pub const MAX_STEP_S: f32 = 0.5;
 /// The longest horizontal move between two floor checks within a step.
@@ -239,16 +237,13 @@ pub struct FlyInput {
 }
 
 /// The chase camera's look-down pitch stays within this margin of what would show the fly at the
-/// view's edge from an eye [`CHASE_ELEVATION_DEG`] above it. The eye swings round the fly with the
-/// view ([`region_chase_elevation_deg`](timefly_core::flight::chase::region_chase_elevation_deg)),
-/// which keeps it near the centre; this holds it in the frame where the ground keeps the eye up.
+/// view's edge from a fixed eye. Outdoors, the eye now swings round the fly with the view
+/// ([`region_chase_elevation_deg`](timefly_core::flight::chase::region_chase_elevation_deg)).
 pub const CHASE_LOOK_MARGIN_DEG: f64 = 5.0;
 /// The shallowest chase look outdoors (degrees below the horizontal; negative looks up): 5° up.
-pub const CHASE_LOOK_MIN_DEG: f64 =
-    CHASE_ELEVATION_DEG - (REGION_FOV_DEG as f64 / 2.0 - CHASE_LOOK_MARGIN_DEG);
-/// The steepest chase look: 45° down.
-pub const CHASE_LOOK_MAX_DEG: f64 =
-    CHASE_ELEVATION_DEG + (REGION_FOV_DEG as f64 / 2.0 - CHASE_LOOK_MARGIN_DEG);
+pub const CHASE_LOOK_MIN_DEG: f64 = -5.0;
+/// The steepest chase look: 90° down (directly overhead).
+pub const CHASE_LOOK_MAX_DEG: f64 = 90.0;
 /// The shallowest chase look under a roof (Tony, 2026-12-22): 75° up, so a vault right overhead
 /// is well inside the view.
 pub const INDOOR_LOOK_MIN_DEG: f64 = -75.0;
@@ -261,9 +256,9 @@ pub const fn pitch_for_look_deg(look_deg: f64) -> f32 {
 
 /// How far below the horizontal the chase camera looks (degrees) for the view `pitch`
 /// (radians, negative looks down): [`CHASE_START_LOOK_DEG`] at the start pitch, and one degree
-/// further down per degree the pitch drops, so dragging down looks further down, as in M2
-/// (controller ruling, fix round 1). The start pose looks 15° down with the fly 5° below the
-/// view's centre. [`fly_step`] keeps the pitch within [`MIN_PITCH_DEG`]..=[`MAX_PITCH_DEG`]
+/// further down per degree the pitch drops, so dragging down looks further down, as in M2.
+/// Because `CHASE_START_LOOK_DEG == START_PITCH_DEG`, this is simply `-pitch.to_degrees()`.
+/// [`fly_step`] keeps the pitch within [`MIN_PITCH_DEG`]..=[`MAX_PITCH_DEG`]
 /// (under a roof, [`INDOOR_MAX_PITCH_DEG`]), which maps exactly onto
 /// [`CHASE_LOOK_MIN_DEG`]..=[`CHASE_LOOK_MAX_DEG`] (from [`INDOOR_LOOK_MIN_DEG`]); the clamp here
 /// only guards scripted poses.
