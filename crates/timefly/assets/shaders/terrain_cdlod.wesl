@@ -324,6 +324,31 @@ fn field_uv(field: vec4<f32>, xz: vec2<f32>) -> vec2<f32> {
     return (xz + vec2<f32>(field.x * 0.5)) / field.y;
 }
 
+// Where a point lies in one field: the texel at its cell's low corner, clamped to the field, and
+// how far across the cell it is (0..1).
+struct FieldSpot {
+    texel: vec2<i32>,
+    f: vec2<f32>,
+}
+
+// The spot at region-local `origin + offset`. `field_uv` counts texels from the field's corner in
+// one f32, which past texel 512 steps by 6e-5 texel: 18 mm in the inner field. Up close those
+// steps cut a river's edge into teeth (the Nigeria shot, 2026-12-27). Here the whole texels of
+// `origin` are taken off first, so a point given from the render origin keeps the precision of
+// its `offset`.
+fn field_spot(field: vec4<f32>, origin: vec2<f32>, offset: vec2<f32>) -> FieldSpot {
+    let last = field.z - 1.0;
+    let corner = origin + vec2<f32>(field.x * 0.5);
+    let whole = floor(corner / field.y);
+    let at = ((corner - whole * field.y) + offset) / field.y;
+    let step = floor(at);
+    let texel = whole + step;
+    let low = texel < vec2<f32>(0.0);
+    let high = texel > vec2<f32>(last - 1.0);
+    let f = select(select(at - step, vec2<f32>(1.0), high), vec2<f32>(0.0), low);
+    return FieldSpot(vec2<i32>(clamp(texel, vec2<f32>(0.0), vec2<f32>(last - 1.0))), f);
+}
+
 // `LodSettings::field_cells`: a field's first texel in finest cells from the root's minimum
 // corner, and its texel spacing in cells. Whole numbers for every region field, recovered
 // exactly by rounding.
@@ -1316,17 +1341,14 @@ fn flow_and_tide(w: vec4<u32>) -> vec4<f32> {
     return select(vec4<f32>(q, 0.0, 0.0), vec4<f32>(0.0, 0.0, q), w.z == RIVER_NONE_WORD);
 }
 
-// One field's water at xz, read as `field_height` reads heights, with `blended_water`'s
-// crossing guard: offsets of both signs further apart than CROSSING_REACH_TEXELS texels are two
+// One field's water at a spot (`field_spot`), read as `field_height` reads heights, with
+// `blended_water`'s crossing guard: offsets of both signs further apart than CROSSING_REACH_TEXELS texels are two
 // rivers, so the field gives its interpolated ribbons (as the half-width, offset 0) instead.
 // Standing water (`field_level`): where no tap is a river and some tap is wet, the level is
 // interpolated over the wet taps alone (n / d), and the thickness moves with it.
-fn field_water(tex: texture_2d<u32>, field: vec4<f32>, xz: vec2<f32>) -> FieldWater {
-    let last = field.z - 1.0;
-    let uv = clamp((xz + vec2<f32>(field.x * 0.5)) / field.y, vec2<f32>(0.0), vec2<f32>(last));
-    let c0 = min(floor(uv), vec2<f32>(last - 1.0));
-    let f = uv - c0;
-    let i = vec2<i32>(c0);
+fn field_water(tex: texture_2d<u32>, field: vec4<f32>, spot: FieldSpot) -> FieldWater {
+    let f = spot.f;
+    let i = spot.texel;
     let w00 = textureLoad(tex, i, 0);
     let w10 = textureLoad(tex, i + vec2<i32>(1, 0), 0);
     let w01 = textureLoad(tex, i + vec2<i32>(0, 1), 0);
@@ -1437,16 +1459,29 @@ fn blended_water(
     params: TerrainParams,
     xz: vec2<f32>,
 ) -> WaterSample {
+    return blended_water_from(inner, apron, params, vec2<f32>(0.0), xz);
+}
+
+// `blended_water` at region-local `origin + offset`, as finely as `offset` tells it
+// (`field_spot`): what a fragment reads, from its render-space position and `origin_local`.
+fn blended_water_from(
+    inner: texture_2d<u32>,
+    apron: texture_2d<u32>,
+    params: TerrainParams,
+    origin: vec2<f32>,
+    offset: vec2<f32>,
+) -> WaterSample {
+    let xz = origin + offset;
     let a = max(abs(xz.x), abs(xz.y));
     let s = smoothstep(params.inner.w, params.apron.w, a);
     var w: FieldWater;
     if s <= 0.0 {
-        w = banked_water(field_water(inner, params.inner, xz), params);
+        w = banked_water(field_water(inner, params.inner, field_spot(params.inner, origin, offset)), params);
     } else if s >= 1.0 {
-        w = field_water(apron, params.apron, xz);
+        w = field_water(apron, params.apron, field_spot(params.apron, origin, offset));
     } else {
-        let wi = banked_water(field_water(inner, params.inner, xz), params);
-        let wa = field_water(apron, params.apron, xz);
+        let wi = banked_water(field_water(inner, params.inner, field_spot(params.inner, origin, offset)), params);
+        let wa = field_water(apron, params.apron, field_spot(params.apron, origin, offset));
         w = FieldWater(
             wi.a + (wa.a - wi.a) * s,
             wi.flow + (wa.flow - wi.flow) * s,

@@ -60,7 +60,7 @@ import bevy_pbr::render::mesh_functions::get_visibility_range_dither_level;
 import bevy_pbr::render::pbr_functions::visibility_range_dither;
 import bevy_pbr::render::mesh_view_bindings::{view, globals, lights};
 import package::noise::gradient_noise3;
-import package::terrain_cdlod::{blended_water, to_local};
+import package::terrain_cdlod::{blended_water_from, origin_local, to_local};
 import package::terrain_table::terrain_params;
 import package::waves::TAU;
 import package::stream::{
@@ -513,9 +513,12 @@ fn foam_fragment(in: ScatterVertexOutput, is_front: bool) -> ScatterFragmentOutp
         discard;
     }
     // Only where the region's own water is drawn (the water shader's discard), read at the
-    // fragment's region-local position (it is drawn in render space).
-    let local = to_local(terrain_params(), in.world_position.xz);
-    let water = blended_water(inner_water, apron_water, terrain_params(), local);
+    // fragment's own position (it is drawn in render space).
+    let params = terrain_params();
+    let local = to_local(params, in.world_position.xz);
+    let water = blended_water_from(
+        inner_water, apron_water, params, origin_local(params), in.world_position.xz,
+    );
     if !(water.thickness > 0.0 && water.ribbon >= 0.0) && !drop {
         discard;
     }

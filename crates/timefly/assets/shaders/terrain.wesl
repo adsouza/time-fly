@@ -39,10 +39,11 @@
 import package::terrain_cdlod::{
     BANK_SLOPE, FieldWater, SIDES, TAP_RIBBON_NONE_M, TerrainLook, TerrainParams, across_span_m,
     bank_rise, beside_gorge_water, blend_fields, cell_octave_noise, detail_coarse_weight,
-    detail_relief_gradient, field_uv, field_water, ground_feature, last_feature, normal_between,
-    normal_step, origin_local, strata_datum, strata_rock, strata_terrace, strata_wander,
-    strata_wander_gradient, strata_weight, strata_zone, surveyed_land_at, surveyed_roof_cell,
-    surveyed_shares, surveyed_streets, to_local, vertex_ecology,
+    detail_relief_gradient, field_spot, field_uv, field_water, ground_feature, last_feature,
+    normal_between, normal_step, origin_cells, origin_local, strata_datum, strata_rock,
+    strata_terrace, strata_wander, strata_wander_gradient, strata_weight, strata_zone,
+    surveyed_land_at, surveyed_roof_cell, surveyed_shares, surveyed_streets, to_local,
+    vertex_ecology,
 };
 import package::terrain_table::{patch_cell, terrain_params, terrain_patch};
 @if(TABLE_TEXTURES)
@@ -847,19 +848,21 @@ fn ground_heights(params: TerrainParams, xz: vec2<f32>) -> GroundHeights {
     return out;
 }
 
-// The inner field's water at xz, read once for everything the ground shows of its rivers
-// (`field_water` is long, and drivers write it out at each call), and the inner field's share
-// there: none beyond the apron blend, nor while `inner_water` is the stand-in.
+// The inner field's water at a render-space position, read once for everything the ground shows of
+// its rivers (`field_water` is long, and drivers write it out at each call), and the inner field's
+// share there: none beyond the apron blend, nor while `inner_water` is the stand-in.
 struct RiverNear {
     water: FieldWater,
     inner: f32,
 }
 
-fn river_near(params: TerrainParams, xz: vec2<f32>) -> RiverNear {
+fn river_near(params: TerrainParams, render_xz: vec2<f32>) -> RiverNear {
     var out: RiverNear;
+    let origin = origin_local(params);
+    let xz = origin + render_xz;
     let inner = 1.0 - smoothstep(params.inner.w, params.apron.w, max(abs(xz.x), abs(xz.y)));
     if inner > 0.0 && textureDimensions(inner_water).x == u32(params.inner.z) {
-        out.water = field_water(inner_water, params.inner, xz);
+        out.water = field_water(inner_water, params.inner, field_spot(params.inner, origin, render_xz));
         out.inner = inner;
     }
     return out;
@@ -3490,7 +3493,8 @@ fn ground_at(k: i32, texel: vec2<i32>, within: vec2<f32>) -> Texel {
     let footprint = quad * exp2(f32(k) - jobs.lens.x);
     let step = 0.7071 * footprint;
 
-    let render_xz = xz - origin_local(params);
+    // From whole cells, not `xz` less the origin: that would carry the steps of `xz`'s f32.
+    let render_xz = (vec2<f32>(whole - vec2<i32>(origin_cells(params))) + offset) * quad;
     // A tile outlives the place it is drawn from, so what fades with the distance goes by the one
     // that flat ground is read at this footprint from, by the camera's height (`ground.wesl`'s
     // `pixel_ground`).
@@ -3505,7 +3509,7 @@ fn ground_at(k: i32, texel: vec2<i32>, within: vec2<f32>) -> Texel {
     let heights = ground_heights(params, xz);
     let height = heights.height;
     let normal = heights.normal;
-    let river = river_near(params, xz);
+    let river = river_near(params, render_xz);
     let gradient = normal.xz / max(normal.y, 1e-3) - curve;
     let slope = length(gradient);
     let lod_quad = relief_quad(away, quad);
