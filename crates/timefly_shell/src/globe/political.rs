@@ -16,6 +16,7 @@ use timefly_core::{
     deep_time::YearsBp,
     geo::{geo_to_render, latlon_to_geo},
     region::tiles::TileSet,
+    settlement::city_names::{CityNames, NamedCity},
 };
 
 use super::{EARTH_RADIUS_KM, GlobeExaggeration, RECENT_LAYER};
@@ -38,7 +39,19 @@ pub(crate) struct Tile(CaptionTile);
 #[derive(Asset, TypePath)]
 struct Districts(DistrictTile);
 #[derive(Asset, TypePath)]
-struct Borders(GlobeBorders);
+struct Borders {
+    survey: GlobeBorders,
+    names: CityNames,
+}
+
+impl Borders {
+    fn decode(bytes: &[u8]) -> io::Result<Self> {
+        let survey = GlobeBorders::decode(bytes)?;
+        let names = CityNames::new(&survey);
+        Ok(Self { survey, names })
+    }
+}
+
 #[derive(TypePath, Default)]
 struct TileLoader;
 #[derive(TypePath, Default)]
@@ -99,7 +112,7 @@ impl AssetLoader for BorderLoader {
     ) -> io::Result<Borders> {
         let mut bytes = Vec::new();
         reader.read_to_end(&mut bytes).await?;
-        Ok(Borders(GlobeBorders::decode(&bytes)?))
+        Borders::decode(&bytes)
     }
     fn extensions(&self) -> &[&str] {
         &["opg"]
@@ -342,13 +355,17 @@ fn retry_map(
     late.retry(&server, map.globe.iter(), now_s);
 }
 
+/// What the drawn map depends on: the year (its bits) and detail, whether the ground has loaded,
+/// and the exaggeration (its bits).
+type MapKey = (u64, bool, bool, u32);
+
 #[derive(Resource, Default)]
 struct DrawnMap {
-    key: Option<(usize, bool, bool, u32)>,
+    key: Option<MapKey>,
     lines: Option<Entity>,
     show_borders: bool,
     active: Vec<(usize, BorderStyle)>,
-    cities: Vec<(usize, Vec3)>,
+    cities: Vec<(NamedCity, Vec3)>,
 }
 
 fn surface(lon: f64, lat: f64, tiles: &TileSet, exaggeration: f32) -> Vec3 {
@@ -390,7 +407,7 @@ fn build_lines(
     let overview = overview.as_ref().and_then(|t| t.overview());
     let exaggeration = exaggeration.map_or(20., |e| e.0);
     let key = (
-        survey.0.epoch(year),
+        year.0.to_bits(),
         detail,
         overview.is_some(),
         exaggeration.to_bits(),
@@ -409,14 +426,17 @@ fn build_lines(
         let _ = ground.set_overview(grid.clone());
     }
     if !same_view {
-        drawn.cities = survey
-            .0
-            .active_cities(year, detail)
-            .map(|(i, p)| (i, surface(p.lon, p.lat, &ground, exaggeration)))
+        let cities = survey.names.at(&survey.survey, year, detail);
+        drawn.cities = cities
+            .into_iter()
+            .map(|c| {
+                let at = surface(c.lon, c.lat, &ground, exaggeration);
+                (c, at)
+            })
             .collect();
     }
     let active = if map.show_borders {
-        survey.0.active(year, detail).collect()
+        survey.survey.active(year, detail).collect()
     } else {
         Vec::new()
     };
@@ -437,7 +457,7 @@ fn build_lines(
             BorderStyle::Sovereign => Color::srgba(0.99, 0.87, 0.61, 0.88),
             BorderStyle::Division => Color::srgba(0.89, 0.84, 0.69, 0.43),
         };
-        for ring in &survey.0.polygons[i] {
+        for ring in &survey.survey.polygons[i] {
             // Subdivide long edges so their chords follow the relief and globe curvature.
             let mut path = Vec::new();
             for (a, b) in ring.iter().zip(ring.iter().cycle().skip(1)) {
@@ -499,7 +519,7 @@ fn spawn_labels(mut commands: Commands) {
 // selection briefly while flying and reproject its anchors at the camera frame rate.
 #[derive(Default)]
 struct LabelSelection {
-    epoch: Option<(usize, bool, bool, u32)>,
+    epoch: Option<MapKey>,
     size: Vec2,
     next: f64,
     anchors: Vec<(Vec3, String)>,
@@ -507,7 +527,7 @@ struct LabelSelection {
 
 impl LabelSelection {
     /// Whether to choose again: the map or the viewport changed, or the selection is stale.
-    fn due(&mut self, epoch: Option<(usize, bool, bool, u32)>, size: Vec2, now: f64) -> bool {
+    fn due(&mut self, epoch: Option<MapKey>, size: Vec2, now: f64) -> bool {
         if self.epoch == epoch && size == self.size && now < self.next {
             return false;
         }
@@ -567,37 +587,27 @@ fn in_label_frame(pos: Vec2, size: Vec2) -> bool {
     pos.x > size.x * 0.08 && pos.x < size.x * 0.85 && pos.y > 65. && pos.y < size.y - 105.
 }
 
-/// The drawn cities in the label frame, best first: cities before towns, then the most
-/// populous, then the nearest the centre (by index on ties), with where they show.
+/// The drawn cities in the label frame with where they show, best first: the biggest, then of
+/// those of unknown size cities before towns and the nearest the centre (in table order on ties).
 fn ranked_cities(
-    cities: &[(usize, Vec3)],
-    survey: &GlobeBorders,
+    cities: &[(NamedCity, Vec3)],
     size: Vec2,
     project: impl Fn(Vec3) -> Option<Vec2>,
-) -> Vec<(usize, Vec2, Vec3)> {
+) -> Vec<(&NamedCity, Vec2, Vec3)> {
     let mut ranked: Vec<_> = cities
         .iter()
-        .filter_map(|&(i, world)| {
+        .filter_map(|(city, world)| {
             // Exclude the far hemisphere and the limb, where labels bunch together.
-            let pos = project(world).filter(|&pos| in_label_frame(pos, size))?;
-            Some((i, pos, world))
+            let pos = project(*world).filter(|&pos| in_label_frame(pos, size))?;
+            Some((city, pos, *world))
         })
         .collect();
-    let key = |&(i, pos, _): &(usize, Vec2, Vec3)| {
-        let city = &survey.cities[i];
-        (
-            city.city,
-            city.population,
-            (pos - size * 0.5).length_squared(),
-            i,
-        )
-    };
-    ranked.sort_by(|a, b| {
-        let (a, b) = (key(a), key(b));
-        b.0.cmp(&a.0)
-            .then(b.1.cmp(&a.1))
-            .then(a.2.total_cmp(&b.2))
-            .then(a.3.cmp(&b.3))
+    let off_centre = |pos: Vec2| (pos - size * 0.5).length_squared();
+    ranked.sort_by(|(a, a_pos, _), (b, b_pos, _)| {
+        b.people
+            .total_cmp(&a.people)
+            .then(b.city.cmp(&a.city))
+            .then(off_centre(*a_pos).total_cmp(&off_centre(*b_pos)))
     });
     ranked
 }
@@ -605,7 +615,7 @@ fn ranked_cities(
 /// Up to `limit` names from `ranked`, each once, none running off the right edge or
 /// crowding a name already chosen.
 fn pick_labels(
-    ranked: Vec<(usize, Vec2, Vec3)>,
+    ranked: Vec<(&NamedCity, Vec2, Vec3)>,
     survey: &GlobeBorders,
     language: &str,
     size: Vec2,
@@ -613,8 +623,8 @@ fn pick_labels(
 ) -> Vec<(Vec3, String)> {
     let mut chosen: Vec<(Vec2, f32)> = Vec::new();
     let mut anchors: Vec<(Vec3, String)> = Vec::new();
-    for (i, pos, world) in ranked {
-        let Some(name) = survey.cities[i].label(language) else {
+    for (city, pos, world) in ranked {
+        let Some(name) = city.label(survey, language) else {
             continue;
         };
         let width = name.chars().count() as f32 * 9. + 12.;
@@ -652,13 +662,14 @@ fn position_labels(
     if let (Some(view), Some(survey)) = (&view, survey) {
         if selection.due(drawn.key, view.size, clock.elapsed_secs_f64()) {
             let project = |w| view.project(w, false);
-            let ranked = ranked_cities(&drawn.cities, &survey.0, view.size, project);
+            let ranked = ranked_cities(&drawn.cities, view.size, project);
             let limit = if view.altitude_m < 2_500_000. {
                 LABELS
             } else {
                 3
             };
-            selection.anchors = pick_labels(ranked, &survey.0, &map.language, view.size, limit);
+            selection.anchors =
+                pick_labels(ranked, &survey.survey, &map.language, view.size, limit);
         }
     } else {
         selection.reset();
@@ -825,20 +836,18 @@ mod tests {
         assert_eq!(line(&app), "Suzhou · Jiangsu · China");
     }
 
+    fn shipped() -> Borders {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let pack = std::fs::read(root.join("../timefly/assets/ohm-political/globe.opg"))
+            .expect("fetch historical packs with packaging/fetch_historical.py");
+        Borders::decode(&pack).unwrap()
+    }
+
     #[test]
     fn borders_start_hidden_and_b_toggles_only_the_linework() {
         let mut app = App::new();
         let mut surveys = Assets::<Borders>::default();
-        let atlas = surveys.add(Borders(
-            GlobeBorders::decode(
-                &std::fs::read(
-                    std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                        .join("../timefly/assets/ohm-political/globe.opg"),
-                )
-                .expect("fetch historical packs with packaging/fetch_historical.py"),
-            )
-            .unwrap(),
-        ));
+        let atlas = surveys.add(shipped());
         app.insert_resource(surveys)
             .init_resource::<Assets<GizmoAsset>>()
             .init_resource::<ButtonInput<Key>>()
@@ -886,31 +895,13 @@ mod tests {
         assert_eq!(view.cities, cities);
     }
 
-    /// Labels over Leipzig from 1,400 km: a globe camera without a window, given its viewport.
-    #[test]
-    fn labels_name_the_biggest_cities_in_view_without_crowding() {
+    /// The labels over a place on the globe in a year: a globe camera looking straight down,
+    /// without a window, given its viewport.
+    fn labels_over(place: Place) -> App {
         use bevy::camera::{ComputedCameraValues, RenderTargetInfo};
         let mut app = App::new();
         let mut surveys = Assets::<Borders>::default();
-        let atlas = surveys.add(Borders(
-            GlobeBorders::decode(
-                &std::fs::read(
-                    std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                        .join("../timefly/assets/ohm-political/globe.opg"),
-                )
-                .expect("fetch historical packs with packaging/fetch_historical.py"),
-            )
-            .unwrap(),
-        ));
-        let place = Place {
-            world: ShotWorld::Globe,
-            lat_deg: 51.34,
-            lon_deg: 12.37,
-            altitude_m: 1_400_000.,
-            heading_deg: 0.,
-            look_pitch_deg: 0.,
-            era_years: 36.,
-        };
+        let atlas = surveys.add(shipped());
         app.insert_resource(surveys)
             .init_resource::<Assets<GizmoAsset>>()
             .init_resource::<DrawnMap>()
@@ -923,12 +914,11 @@ mod tests {
             .insert_resource(FlyPlace(Some(place)))
             .add_systems(Update, (build_lines, position_labels).chain());
         app.update();
-        let cities = app.world().resource::<DrawnMap>().cities.clone();
-        assert!(!cities.is_empty());
+        let cities = &app.world().resource::<DrawnMap>().cities;
         let radius = cities[0].1.length();
-        let over = geo_to_render(latlon_to_geo(51.34, 12.37)).0.as_vec3();
-        let eye = over * radius * (1. + 1_400. / EARTH_RADIUS_KM as f32);
-        let size = UVec2::new(1280, 800);
+        let over = geo_to_render(latlon_to_geo(place.lat_deg, place.lon_deg));
+        let up = 1. + place.altitude_m / (EARTH_RADIUS_KM * 1_000.);
+        let eye = over.0.as_vec3() * radius * up as f32;
         app.world_mut().spawn((
             GlobeCamera,
             Camera {
@@ -942,7 +932,7 @@ mod tests {
                         },
                     ),
                     target_info: Some(RenderTargetInfo {
-                        physical_size: size,
+                        physical_size: UVec2::new(1280, 800),
                         scale_factor: 1.,
                     }),
                     ..default()
@@ -960,19 +950,66 @@ mod tests {
             ));
         }
         app.update();
-        let shown = |app: &mut App| {
-            app.world_mut()
-                .query::<(&Text, &Node, &Visibility)>()
-                .iter(app.world())
-                .filter(|(_, _, v)| **v == Visibility::Visible)
-                .map(|(t, n, _)| (t.0.clone(), n.left, n.top))
-                .collect::<Vec<_>>()
-        };
-        let labels = shown(&mut app);
-        assert!(!labels.is_empty() && labels.len() <= LABELS, "{labels:?}");
-        let names: std::collections::HashSet<_> = labels.iter().map(|l| &l.0).collect();
-        assert_eq!(names.len(), labels.len(), "each name once");
-        // Off the globe, every label hides.
+        app
+    }
+
+    fn globe_place(lat_deg: f64, lon_deg: f64, altitude_km: f64, era_years: f64) -> Place {
+        Place {
+            world: ShotWorld::Globe,
+            lat_deg,
+            lon_deg,
+            altitude_m: altitude_km * 1_000.,
+            heading_deg: 0.,
+            look_pitch_deg: 0.,
+            era_years,
+        }
+    }
+
+    /// The names on show, the first chosen first.
+    fn shown(app: &mut App) -> Vec<String> {
+        let mut labels: Vec<_> = app
+            .world_mut()
+            .query::<(&MapLabel, &Text, &Visibility)>()
+            .iter(app.world())
+            .filter(|(.., v)| **v == Visibility::Visible)
+            .map(|(label, text, _)| (label.0, text.0.clone()))
+            .collect();
+        labels.sort();
+        labels.into_iter().map(|(_, name)| name).collect()
+    }
+
+    #[test]
+    fn labels_name_the_biggest_cities_in_view_without_crowding() {
+        // Leipzig in 1991, France in 1776, and India, Java and Japan today.
+        for (lat, lon, km, era_years, expected) in [
+            (
+                51.34,
+                12.37,
+                1_400.,
+                36.,
+                &["Paris", "London", "Berlin"][..],
+            ),
+            (48., 5., 2_000., 251., &["London", "Paris", "Amsterdam"]),
+            (23., 79., 2_000., 0., &["Mumbai", "Delhi", "Kolkata"]),
+            (-5., 108., 1_400., 0., &["Jakarta"]),
+            (36., 137., 6_000., 0., &["Tokyo", "Mumbai", "Delhi"]),
+        ] {
+            let names = shown(&mut labels_over(globe_place(lat, lon, km, era_years)));
+            let most = if km < 2_500. { LABELS } else { 3 };
+            assert!(names.len() <= most, "{names:?}");
+            let once: std::collections::HashSet<_> = names.iter().collect();
+            assert_eq!(once.len(), names.len(), "each name once: {names:?}");
+            for name in expected {
+                assert!(names.iter().any(|n| n == name), "{name}: {names:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn labels_hide_off_the_globe() {
+        let place = globe_place(51.34, 12.37, 1_400., 36.);
+        let mut app = labels_over(place);
+        assert!(!shown(&mut app).is_empty());
         app.insert_resource(FlyPlace(Some(Place {
             world: ShotWorld::Region,
             ..place
