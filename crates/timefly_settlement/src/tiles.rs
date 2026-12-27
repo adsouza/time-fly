@@ -2192,14 +2192,14 @@ impl TileJob {
             {
                 continue;
             }
-            let Some(seat_frac) = crate::meshes::rooftop_seat_frac(placed.mesh) else {
+            let Some((seat_frac, roof_share)) = crate::meshes::water_tank_roof(placed.mesh) else {
                 continue;
             };
             let [x, z] = placed.building.footprint.centre;
             let (lat, lon) = geo_to_latlon(render_to_geo(basis.local_to_dir(x, z)));
-            if let Some(mut tank) =
-                water_tower::rooftop_on(&placed.building, lat, lon, year, placed.seed)
-            {
+            let mut roof = placed.building;
+            roof.footprint.half = roof.footprint.half.map(|h| h * roof_share);
+            if let Some(mut tank) = water_tower::rooftop_on(&roof, lat, lon, year, placed.seed) {
                 tank.height_m -= placed.building.height_m;
                 added.push(PlacedBuilding {
                     building: tank,
@@ -4325,6 +4325,57 @@ mod stream_tests {
         for t in tanks {
             assert!((t.ground_m - expected_y).abs() < 1e-4);
             assert_eq!(t.band, Band::CityHouse);
+        }
+    }
+
+    /// A prewar tower's tank stands on its plant floor's roof, clear of its edges, and a glass
+    /// tower of the same size has none (Tony's shot of lower Manhattan, 2026-12-27).
+    #[test]
+    fn prewar_towers_carry_tanks_on_their_plant_floors_and_glass_towers_none() {
+        use timefly_core::settlement::architecture::Design;
+        use timefly_core::settlement::layout::{FORM_STEPPED, MATERIAL_STONE};
+        let source = crate::test_support::flat_source_at(40.703, -74.013, 10.0);
+        let basis = source.grid.spec.frame().basis();
+        let tower = crate::meshes::mesh_index("tower").unwrap() as u16;
+        let tanks = |material| {
+            let mut job = TileJob::new(&source, SettlementTileKey { ix: 0, iz: 0 });
+            for i in 0..80 {
+                job.buildings.push(PlacedBuilding {
+                    building: Building {
+                        footprint: timefly_core::settlement::layout::OrientedRect {
+                            centre: [f64::from(i) * 40.0, 0.0],
+                            half: [14.0, 11.0],
+                            yaw: 0.0,
+                        },
+                        height_m: 80.0,
+                        form: FORM_STEPPED,
+                        material,
+                    },
+                    ground_m: 10.0,
+                    seed: i * 31 + 7,
+                    kit: timefly_core::settlement::KitId(0),
+                    mesh: tower,
+                    platform_base_m: None,
+                    stone_platform: false,
+                    temperate: true,
+                    band: Band::Mapped,
+                    block_offset: [0.0; 3],
+                });
+            }
+            job.stand_rooftop_water_towers(&source, &basis, 0);
+            job.buildings.split_off(80)
+        };
+        assert!(tanks(MATERIAL_MONUMENT).is_empty());
+        let stone = tanks(MATERIAL_STONE);
+        assert!(!stone.is_empty());
+        for t in stone {
+            assert_eq!(t.building.form, Design::RoofWaterTower.form());
+            assert!((t.ground_m - (10.0 + 80.0 - ROOF_TANK_EMBED_M)).abs() < 1e-4);
+            let [x, z] = t.building.footprint.centre;
+            let [hx, hz] = t.building.footprint.half;
+            let from_centre = x - (x / 40.0).round() * 40.0;
+            assert!(from_centre.abs() + hx < 14.0 * 0.76, "{from_centre}");
+            assert!(z.abs() + hz < 11.0 * 0.76, "{z}");
         }
     }
 

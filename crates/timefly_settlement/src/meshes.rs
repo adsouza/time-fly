@@ -246,6 +246,18 @@ pub(crate) fn rooftop_seat_frac(mesh: u16) -> Option<f32> {
     }
 }
 
+/// The roof a water tank stands on in the open: its share of the host's height, and the share of
+/// the host's footprint it covers. A tower's is its plant floor's: the ledge round that is
+/// narrower than a tank on any but the widest tower, so a tank there cut into the plant floor.
+pub(crate) fn water_tank_roof(mesh: u16) -> Option<(f32, f64)> {
+    let seat = rooftop_seat_frac(mesh)?;
+    Some(if MESHES[usize::from(mesh)] == "tower" {
+        (1.0, 1.0 - 2.0 * f64::from(TOWER_CROWN_INSET))
+    } else {
+        (seat, 1.0)
+    })
+}
+
 /// Fraction of a host building's height where a rooftop badgir seats, plus whether the host is
 /// a courtyard annulus (so the badgir stays over one outer wing).
 pub(crate) fn badgir_seat_frac(mesh: u16) -> Option<(f32, bool)> {

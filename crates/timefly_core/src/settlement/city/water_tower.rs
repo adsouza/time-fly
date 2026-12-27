@@ -1,11 +1,20 @@
 //! Rooftop cedar water tanks (iconic in New York and older northeastern / Great Lakes cities)
 //! and freestanding municipal water towers from [`WATER_TOWERS_FROM_CE`] onward.
+//!
+//! - **Hosts:** a rooftop tank stands on masonry only, never on a glass tower (Tony's shot of
+//!   lower Manhattan, 2026-12-27). Age decides, not height: New York asks for a tank on anything
+//!   over six storeys, and prewar towers carry them too, but a glass tower hides its tanks in its
+//!   plant floors and penthouse, or pumps from the basement. No survey dates today's buildings,
+//!   so what they are faced with stands in for their age.
 
 use crate::culture::Regions;
 use crate::deep_time::YearCe;
 use crate::geo::latlon_to_geo;
 use crate::settlement::architecture::Design;
-use crate::settlement::layout::{Building, MATERIAL_REED, OrientedRect};
+use crate::settlement::layout::{
+    Building, MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK, MATERIAL_REED, MATERIAL_STONE, MaterialId,
+    OrientedRect,
+};
 use crate::settlement::sites::seed_unit_at;
 
 /// First calendar year CE elevated wooden rooftop tanks and steel municipal water towers appear.
@@ -67,6 +76,15 @@ pub fn rooftop_chance(lat: f64, lon: f64, year: YearCe) -> f64 {
     chance
 }
 
+/// Whether a building faced with `material` is of the masonry age that stands its water tank in
+/// the open: brick, render or stone, not the kits' glass and concrete.
+fn masonry(material: MaterialId) -> bool {
+    matches!(
+        material,
+        MATERIAL_BAKED_BRICK | MATERIAL_MUD_BRICK | MATERIAL_STONE
+    )
+}
+
 /// A rooftop wooden water tank seated on `host`'s roof (as a building part: its `height_m` is
 /// the top above the ground, its base `host.height_m`), or `None` if `host` is unsuitable or not
 /// selected by `(lat, lon, year, seed)`.
@@ -79,6 +97,7 @@ pub fn rooftop_on(
 ) -> Option<Building> {
     let chance = rooftop_chance(lat, lon, year);
     if chance <= 0.0
+        || !masonry(host.material)
         || !(ROOF_MIN_HEIGHT_M..=ROOF_MAX_HEIGHT_M).contains(&host.height_m)
         || host.footprint.half[0].min(host.footprint.half[1]) < ROOF_MIN_HALF_M
         || seed_unit_at(seed, STREAM_ROOF_TANK, 0) >= chance
@@ -157,7 +176,9 @@ pub fn municipal_region(lat: f64, lon: f64, year: YearCe) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::settlement::layout::{FORM_HOUSE, MATERIAL_BAKED_BRICK};
+    use crate::deep_time::CalendarYear;
+    use crate::settlement::city::skyline::{dated_building, mapped_building};
+    use crate::settlement::layout::FORM_HOUSE;
 
     fn host(height_m: f32, half: [f64; 2]) -> Building {
         Building {
@@ -202,6 +223,24 @@ mod tests {
         assert!((0..200).all(|s| {
             rooftop_on(&host(30.0, [3.5, 10.0]), 40.73, -73.96, YearCe(2026.0), s).is_none()
         }));
+    }
+
+    /// Today's glass towers carry no wooden tank (Tony's shot of lower Manhattan, 2026-12-27);
+    /// a brick block and a prewar tower of stone as tall as they are do.
+    #[test]
+    fn roof_tanks_stand_on_masonry_not_on_glass_towers() {
+        let tanks = |b: Building| {
+            (0..200)
+                .filter(|s| rooftop_on(&b, 40.703, -74.013, YearCe(2026.0), s * 31 + 7).is_some())
+                .count()
+        };
+        let lot = host(30.0, [14.0, 10.0]).footprint;
+        for height_m in [50.0, 80.0, 105.0] {
+            assert_eq!(tanks(mapped_building(lot, height_m)), 0, "{height_m}");
+            let prewar = dated_building(lot, height_m, CalendarYear(1928), MATERIAL_STONE);
+            assert!(tanks(prewar) > 0, "{height_m}");
+        }
+        assert!(tanks(mapped_building(lot, 30.0)) > 0);
     }
 
     #[test]
