@@ -3133,11 +3133,24 @@ fn paint(
     // The district's own ground, wherever one of the uses below shows it.
     var district_ground = garden_ground;
     let laid = !detached && lu.z > TOWN_BUILT.x - 0.12;
-    if park_weight > 0.0 || (near > 0.0 && select(laid, stones, mapped != 0u)) {
+    if park_weight > 0.0 || (near > 0.0 && (laid || (stones && mapped != 0u))) {
         district_ground = city_ground(
             xz, town_brush.lawns, district.street_code, district.paved_inside_m, district.paved_uv, footprint,
         );
     }
+    // Street reservations outlive the meshes. Ease back to the
+    // roofscape across the chunks at the edge of the road draw range.
+    var streets = 0.0;
+    if lu.z > TOWN_BUILT.x - 0.12 {
+        let range = distance(xz, to_local(params, params.camera.xz));
+        let diagonal = SURVEY_CHUNK_M * sqrt(2.0);
+        let road_fade = smoothstep(SURVEY_MESH_M - diagonal, SURVEY_MESH_M + 2.0 * diagonal, range);
+        streets = surveyed_streets(xz) * (1.0 - road_fade);
+    }
+    // Mapped streets have their own surface. Keep the generic paving
+    // close to the eye so it doesn't wash out their contrast from above.
+    let mapped_paving = select(0.0, streets, !detached && !over && (district.street_code & 0xfu) == 4u);
+    let paving = near * (1.0 - mapped_paving * smoothstep(300.0, 650.0, camera_distance));
     // A golf course's rough, over fields, scrub and sand; the town's own ground lies over it.
     let golf = golf_ground(xz, footprint);
     c = mix(c, golf.ground.rgb, golf.rough * sea_margin * (1.0 - beach));
@@ -3149,12 +3162,22 @@ fn paint(
         // or a garden the lawn runs to its walls, not a pad of its cells. Its cells skip the town
         // branch below, which lays that lawn on the cells round them, so they lay it here with
         // the same weight; left out, they showed the bare ground under it, a tan pad.
-        let paved = select(0.0, 1.0, (mapped & MAPPED_PAVED) != 0u);
+        // In a laid district that isn't a garden suburb every cell is paved, close-set houses or
+        // not, as the town branch below paves the ground between the cells: Broadway is so wide
+        // that few roofs stand near its middle, and its cells lay there as green squares among
+        // the paving (bug shot, 2026-12-27).
+        let compact = select(0.0, district.paved, laid && !over);
+        let paved = select(compact, 1.0, (mapped & MAPPED_PAVED) != 0u);
         var urban = mix(smoothstep(TOWN_BUILT.x - 0.12, TOWN_BUILT.x, lu.z),
             smoothstep(TOWN_BUILT.x, TOWN_BUILT.y, lu.z), paved);
+        if compact > 0.0 {
+            urban = mix(urban, town_weight(town_brush.roofs, lu.z), compact);
+        }
         var substrate = mix(garden_ground, mix(TRACK, METRO_STREET, look.plants.w), paved);
         if stones {
             substrate = mix(substrate, district_ground, near * paved);
+        } else if compact > 0.0 {
+            substrate = mix(substrate, district_ground, paving);
         }
         // Only a laid garden district: a surveyed skyline's far blocks (Manhattan from across
         // the river) keep their paved substrate in a garden-suburb region. Its close-set cells
@@ -3186,12 +3209,6 @@ fn paint(
             c = mix(c, roof, far * coverage);
         }
     } else if lu.z > TOWN_BUILT.x - 0.12 {
-        // Street reservations outlive the meshes. Ease back to the
-        // roofscape across the chunks at the edge of the road draw range.
-        let range = distance(xz, to_local(params, params.camera.xz));
-        let diagonal = SURVEY_CHUNK_M * sqrt(2.0);
-        let road_fade = smoothstep(SURVEY_MESH_M - diagonal, SURVEY_MESH_M + 2.0 * diagonal, range);
-        let streets = surveyed_streets(xz) * (1.0 - road_fade);
         let town = town_at(xz, town_brush.roofs, wander, lu.z, footprint, district, camera_distance, streets);
         var far_colour = town.rgb;
         var weight = town.a;
@@ -3207,10 +3224,6 @@ fn paint(
         // a built footprint's cells (no crops left) keep their lawn and houses.
         let farms = smoothstep(SUBURB_FARMS_YIELD.x, SUBURB_FARMS_YIELD.y, lu.x + lu.y - lu.z);
         weight *= 1.0 - look.sun.w * farms;
-        // Mapped streets have their own surface. Keep the generic paving
-        // close to the eye so it doesn't wash out their contrast from above.
-        let mapped_paving = select(0.0, streets, !detached && !over && (district.street_code & 0xfu) == 4u);
-        let paving = near * (1.0 - mapped_paving * smoothstep(300.0, 650.0, camera_distance));
         let town_colour = mix(far_colour, district_ground, paving);
         c = mix(c, town_colour, weight * (1.0 - max(settled, verge)) * sea_margin * (1.0 - beach));
     }

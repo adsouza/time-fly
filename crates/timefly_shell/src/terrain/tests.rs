@@ -2485,6 +2485,27 @@ fn present_day_cities_paint_their_roofscape_in_the_metro_palette() {
     );
 }
 
+/// A laid district's paving runs on through the mapped cells near the camera, close-set houses or
+/// not: round a street as wide as Broadway few roofs stand near its middle, and its unpaved 12 m
+/// cells lay there as green squares among the paved ones (bug shot, 2026-12-27).
+#[test]
+fn a_districts_paving_runs_on_through_its_mapped_cells() {
+    let src = include_str!("../../../timefly/assets/shaders/terrain.wesl");
+    let mapped = &src[src.find("    if mapped != 0u {").unwrap()..];
+    let mapped = &mapped[..mapped.find("let mask = mapped & 65535u;").unwrap()];
+    for line in [
+        "let compact = select(0.0, district.paved, laid && !over);",
+        "let paved = select(compact, 1.0, (mapped & MAPPED_PAVED) != 0u);",
+        "substrate = mix(substrate, district_ground, paving);",
+    ] {
+        assert!(mapped.contains(line), "the mapped cells lack {line:?}");
+    }
+    assert!(
+        src.contains("(near > 0.0 && (laid || (stones && mapped != 0u)))"),
+        "the district's ground is worked out wherever the paving shows it"
+    );
+}
+
 /// The terrain closes its mangrove paint by the same curve the plants stand by
 /// (`timefly_core::vegetation::mangroves::stand`), so the painted forest and its trees agree.
 #[test]
