@@ -2034,11 +2034,16 @@ fn graves(patches: f32, wear: f32, uv: vec2<f32>, footprint: f32) -> vec3<f32> {
     let f = sp - (vec2<f32>(plot) + 0.5) * GRAVE_PLOT_M;
     let jitter = (vec2<f32>(unit_hash(key, 0x6a71u), unit_hash(key, 0x6a72u)) - 0.5) * vec2<f32>(0.3, 0.2);
     // The stone stands at the head of its plot, its shadow a stone's depth behind it.
+    let stone_c = (vec2<f32>(plot) + 0.5) * GRAVE_PLOT_M + jitter + vec2<f32>(0.0, 0.3 * GRAVE_PLOT_M.y);
     let at = f - jitter - vec2<f32>(0.0, 0.3 * GRAVE_PLOT_M.y);
     let q = abs(at) - 0.5 * GRAVE_STONE_M;
     let qs = abs(at - vec2<f32>(0.0, GRAVE_STONE_M.y)) - 0.5 * GRAVE_STONE_M;
     let soft = 0.5 * footprint;
-    let present = select(0.0, 1.0, unit_hash(key, 0x6a73u) >= GRAVE_EMPTY) * (1.0 - path);
+    let stone_in = stone_c.x - 0.5 * GRAVE_STONE_M.x >= GRAVE_PATH_M
+        && stone_c.x + 0.5 * GRAVE_STONE_M.x <= GRAVE_SECTION_M.x - GRAVE_PATH_M
+        && stone_c.y - 0.5 * GRAVE_STONE_M.y >= GRAVE_PATH_M
+        && stone_c.y + 1.5 * GRAVE_STONE_M.y <= GRAVE_SECTION_M.y - GRAVE_PATH_M;
+    let present = select(0.0, 1.0, stone_in && unit_hash(key, 0x6a73u) >= GRAVE_EMPTY);
     let stone = (1.0 - smoothstep(-soft, soft, max(q.x, q.y))) * present;
     let shadow = (1.0 - smoothstep(-soft, soft, max(qs.x, qs.y))) * present;
     let tone = mix(GRAVE_GRANITE, GRAVE_MARBLE, unit_hash(key, 0x6a74u)) * (0.9 + 0.2 * unit_hash(key, 0x6a75u));
@@ -2050,8 +2055,14 @@ fn graves(patches: f32, wear: f32, uv: vec2<f32>, footprint: f32) -> vec3<f32> {
     // each row, as much of it covered as the stones fill the row, thinned with distance to its
     // mean (`aa_line`), so the rows still stripe the lawn from the air (Green-Wood's first
     // renders read as plain lawn). The walks between sections stay lawn.
+    let row_y = (f32(plot.y) + 0.5) * GRAVE_PLOT_M.y + 0.3 * GRAVE_PLOT_M.y;
+    let row_in = row_y - 0.5 * GRAVE_STONE_M.y >= GRAVE_PATH_M
+        && row_y + 1.5 * GRAVE_STONE_M.y <= GRAVE_SECTION_M.y - GRAVE_PATH_M;
     let fill = (1.0 - GRAVE_EMPTY) * GRAVE_STONE_M.x / GRAVE_PLOT_M.x;
-    let row = aa_line(abs(f.y - 0.3 * GRAVE_PLOT_M.y), 2.0 * GRAVE_STONE_M.y, footprint) * fill * (1.0 - path);
+    let row = aa_line(abs(f.y - 0.3 * GRAVE_PLOT_M.y), 2.0 * GRAVE_STONE_M.y, footprint)
+        * fill
+        * (1.0 - path)
+        * select(0.0, 1.0, row_in);
     let row_tone = mix(lawn * (1.0 - GRAVE_SHADOW), 0.5 * (GRAVE_MARBLE + GRAVE_GRANITE), 0.6);
     let far = mix(lawn, row_tone, row);
     let seen = octave_weight(footprint, GRAVE_STONE_M.y);

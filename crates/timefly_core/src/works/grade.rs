@@ -334,10 +334,48 @@ fn wet_within(f: &Field, p: DVec2, radius: f64, wet: Wet) -> bool {
     })
 }
 
+/// Emits a submerged sea basin (`GroundShape::Bank`) and a matching sea-level
+/// `GroundShape::GorgeWater` capsule so sea water fills the pad and shoulder even where coarse
+/// coastal texels were dry.
+fn emit_sea_basin(
+    records: &mut Vec<GroundFeature>,
+    pad: &Pad,
+    mut base: GroundFeature,
+    shoulder: f64,
+) {
+    if let GroundShape::Pad {
+        yaw_rad,
+        shoulder_m,
+        half_width_m,
+    } = base.shape
+    {
+        base.shape = GroundShape::Bank {
+            yaw_rad,
+            shoulder_m,
+            half_width_m,
+        };
+    }
+    records.push(base);
+    let (long_axis, long_half, short_half) = if pad.half.y > pad.half.x {
+        (pad.axis.perp(), pad.half.y, pad.half.x)
+    } else {
+        (pad.axis, pad.half.x, pad.half.y)
+    };
+    let a = (pad.centre - long_axis * long_half).as_vec2().to_array();
+    let b = (pad.centre + long_axis * long_half).as_vec2().to_array();
+    records.push(GroundFeature::gorge_water(
+        a,
+        b,
+        [0.0, 0.0],
+        (short_half + shoulder) as f32,
+    ));
+}
+
 /// The analytic ground features (D4) of the landmark pads that the grid grade leaves alone,
 /// narrower than [`GRID_PAD_TEXELS`]: each flat at its surveyed height, or the mean ground under
 /// its footprint, and blending into the land over its shoulder. A pad whose centre lies on a
-/// river or open water is left out, as the grid grade leaves those texels.
+/// river or inland lake is left out, as is a non-negative pad on the sea. A negative-height pad
+/// whose centre lies in the sea is emitted as a submerged sea basin filled to sea level.
 /// Terraced water uses the pad height as a datum for sloping ground instead.
 pub fn analytic_pads(f: &Field, works: &Works, wet: Wet) -> Vec<GroundFeature> {
     let step = step_m(f);
@@ -349,7 +387,13 @@ pub fn analytic_pads(f: &Field, works: &Works, wet: Wet) -> Vec<GroundFeature> {
         let Some(pad) = Pad::of(landmark).filter(|p| !p.grid_graded(step)) else {
             continue;
         };
-        if texel(f, pad.centre).is_none() || wet(f, pad.centre) {
+        if texel(f, pad.centre).is_none() {
+            continue;
+        }
+        let sea_basin = pad.height_m.is_some_and(|h| h < 0.0)
+            && wet(f, pad.centre)
+            && !inland_wet(f, pad.centre, wet);
+        if wet(f, pad.centre) && !sea_basin {
             continue;
         }
         let Some(height) = pad
@@ -359,14 +403,17 @@ pub fn analytic_pads(f: &Field, works: &Works, wet: Wet) -> Vec<GroundFeature> {
         else {
             continue;
         };
+        let shoulder = pad.shoulder_for(f, f64::from(height));
         let base = GroundFeature::pad(
             [pad.centre.x as f32, pad.centre.y as f32],
             [pad.half.x as f32, pad.half.y as f32],
             pad.axis.y.atan2(pad.axis.x) as f32,
             height,
-            pad.shoulder_for(f, f64::from(height)) as f32,
+            shoulder as f32,
         );
-        if landmark.stage.model() == "terraced_water" {
+        if sea_basin {
+            emit_sea_basin(&mut records, &pad, base, shoulder);
+        } else if landmark.stage.model() == "terraced_water" {
             terraces::grade(&mut records, landmark, base, f, wet);
         } else {
             records.push(base);

@@ -115,16 +115,40 @@ impl BuildingCrowds {
 /// Bevy's visibility-range dither level for a building at `distance_m`, matching
 /// `PlacedPool::dither_level` (`-16..=-1` fading in, `0` whole, `1..=16` fading out, `None` out
 /// of range).
+#[cfg(test)]
 pub(super) fn dither_level(range: &VisibilityRange, distance_m: f32, sudden: bool) -> Option<i32> {
-    let start = &range.start_margin;
-    let end = &range.end_margin;
-    if !(start.start..end.end).contains(&distance_m) {
+    crowd_dither_level(Band::Any, range, distance_m, distance_m, sudden)
+}
+
+/// [`dither_level`] with separate distances for the near fade-in (`start_distance_m`) and far
+/// fade-out (`end_distance_m`), swapping `Band::CityHouse` and `Band::CityBlock` solidly at the
+/// midpoint of `CITY_NEAR_RANGE_M` because their silhouettes differ (rowhouses vs block boxes).
+pub(super) fn crowd_dither_level(
+    band: Band,
+    range: &VisibilityRange,
+    start_distance_m: f32,
+    end_distance_m: f32,
+    sudden: bool,
+) -> Option<i32> {
+    let solid_start = band == Band::CityBlock;
+    let solid_end = band == Band::CityHouse;
+    let start_cut = if solid_start {
+        0.5 * (range.start_margin.start + range.start_margin.end)
+    } else {
+        range.start_margin.start
+    };
+    let end_cut = if solid_end {
+        0.5 * (range.end_margin.start + range.end_margin.end)
+    } else {
+        range.end_margin.end
+    };
+    if start_distance_m < start_cut || end_distance_m >= end_cut {
         return None;
     }
     if sudden {
         return Some(0);
     }
-    let level = |band: &Range<f32>| {
+    let level = |band: &Range<f32>, distance_m: f32| {
         let span = band.end - band.start;
         if span <= 0.0 {
             return 16;
@@ -132,12 +156,12 @@ pub(super) fn dither_level(range: &VisibilityRange, distance_m: f32, sudden: boo
         let share = (distance_m - band.start) / span;
         ((share * 16.0).round() as i32).clamp(0, 16)
     };
-    Some(if distance_m >= end.start {
-        level(end)
-    } else if distance_m >= start.end {
-        0
+    Some(if !solid_end && end_distance_m >= range.end_margin.start {
+        level(&range.end_margin, end_distance_m)
+    } else if !solid_start && start_distance_m < range.start_margin.end {
+        level(&range.start_margin, start_distance_m) - 16
     } else {
-        level(start) - 16
+        0
     })
 }
 
@@ -286,7 +310,14 @@ fn emit_building_crowd(
     let mut transform = building_transform(&b.building, b.ground_m);
     let local_m = transform.translation;
     let world_origin = ctx.origin.to_render(local_m.as_dvec3());
-    let Some(dither) = dither_level(&range, ctx.eye.distance(world_origin), SUDDEN_LODS) else {
+    let house_dist = ctx.eye.distance(world_origin);
+    let end_dist = if b.band == Band::CityHouse {
+        ctx.eye
+            .distance(world_origin + Vec3::from_array(b.block_offset))
+    } else {
+        house_dist
+    };
+    let Some(dither) = crowd_dither_level(b.band, &range, house_dist, end_dist, SUDDEN_LODS) else {
         return;
     };
     if !in_view(ctx.frustum, world_origin, transform.scale) {
@@ -651,6 +682,40 @@ mod tests {
         assert_eq!(dither_level(&range, 900.0, false), Some(8));
         assert_eq!(dither_level(&range, 1000.0, false), None);
         assert_eq!(dither_level(&range, 150.0, true), Some(0));
+    }
+
+    #[test]
+    fn crowd_dither_level_swaps_city_house_and_block_solidly() {
+        let (_, house_range) = tier_ranges_scaled(Band::CityHouse, 1.0);
+        let (_, block_range) = tier_ranges_scaled(Band::CityBlock, 1.0);
+        // Full <-> Block transition at 600 m still dithers smoothly.
+        assert_eq!(
+            crowd_dither_level(Band::CityHouse, &house_range, 600.0, 600.0, false),
+            Some(-8)
+        );
+        // Just inside the 1000 m seam: house stays solid, block is absent.
+        assert_eq!(
+            crowd_dither_level(Band::CityHouse, &house_range, 1030.0, 999.0, false),
+            Some(0)
+        );
+        assert_eq!(
+            crowd_dither_level(Band::CityBlock, &block_range, 999.0, 999.0, false),
+            None
+        );
+        // At and past the 1000 m seam: house is absent, block is solid (no Bayer dither).
+        assert_eq!(
+            crowd_dither_level(Band::CityHouse, &house_range, 970.0, 1000.0, false),
+            None
+        );
+        assert_eq!(
+            crowd_dither_level(Band::CityBlock, &block_range, 1000.0, 1000.0, false),
+            Some(0)
+        );
+        // Far horizon fade at 12 km still dithers smoothly.
+        assert_eq!(
+            crowd_dither_level(Band::CityBlock, &block_range, 11_960.0, 11_960.0, false),
+            Some(8)
+        );
     }
 
     #[test]
