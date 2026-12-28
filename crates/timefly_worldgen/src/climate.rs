@@ -266,3 +266,27 @@ impl ClimateManifestData {
         (self.ages_ka.first() == Some(&0.0)).then(|| &self.files[0])
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_bad_climate_tables_error_names_what_is_wrong() {
+        let json = parse_climate_table("{").unwrap_err();
+        assert!(matches!(json, ClimateTableError::Json(_)), "{json:?}");
+        for (error, names) in [
+            (json, "invalid climate table: "),
+            (ClimateTableError::MissingBiome("Alpine".into()), "Alpine"),
+            (ClimateTableError::Breakpoints("pet_mm"), "pet_mm"),
+            (
+                ClimateTableError::FloodplainWidth,
+                "floodplain_width_channels",
+            ),
+            (ClimateTableError::Exponent("turc_pike_n"), "turc_pike_n"),
+        ] {
+            let told = error.to_string();
+            assert!(told.contains(names), "{told:?}");
+        }
+    }
+}
