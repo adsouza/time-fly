@@ -1,12 +1,11 @@
-//! London's double-decker buses: the streets they drive on, with the stops and traffic lights
-//! along them (`data/buses/london.bin`, baked by `tools/bakers/bake_buses.py`), and how they
+//! The buses of London and Karachi ([`Town`]): the streets they drive on, with the stops and
+//! traffic lights along them (`data/buses`, baked by `tools/bakers/bake_buses.py`), and how they
 //! drive ([`drive`]).
 //!
 //! The buses follow no real route: at each junction a bus picks one of the ways on. Every
 //! direction in the table leads on to others for ever, so a bus never reaches a dead end.
 use std::collections::HashMap;
 use std::io::Read;
-use std::sync::LazyLock;
 
 use bevy_math::DVec2;
 
@@ -16,14 +15,14 @@ use crate::region::frame::FrameBasis;
 pub mod drive;
 pub mod kinds;
 pub mod lights;
+mod town;
 
-const TABLE: &[u8] = include_bytes!("../../../../data/buses/london.bin");
+pub use town::Town;
+
 const MAGIC: &[u8; 4] = b"BUS1";
 /// The most the table may decompress to.
 const MAX_TABLE_BYTES: u64 = 4 * 1024 * 1024;
 
-/// The ground the table covers: its west, south, east and north edges (degrees).
-const BOX: [f64; 4] = [-0.27, 51.43, 0.04, 51.59];
 /// The side of the squares the streets are filed under (1e-7 degrees): some 560 m north to
 /// south, and 350 m across.
 const CELL: i32 = 50_000;
@@ -32,12 +31,6 @@ const DEGREE_M: f64 = 111_250.0;
 /// The sharpest turn a bus takes, as a cosine of the change of heading (the bake's `SHARPEST`).
 pub const SHARPEST: f64 = -0.35;
 const SHARPEST_SLACK: f64 = 0.02;
-
-/// Whether the table's streets lie about a place.
-pub fn covers(lat: f64, lon: f64) -> bool {
-    let [west, south, east, north] = BOX;
-    (west..east).contains(&lon) && (south..north).contains(&lat)
-}
 
 /// A stretch of street between two junctions.
 #[derive(Clone, Debug)]
@@ -101,21 +94,6 @@ impl Reader<'_> {
     }
 }
 
-/// London's streets, unpacked the first time they are asked for.
-pub fn london() -> &'static Network {
-    static LONDON: LazyLock<Network> = LazyLock::new(|| {
-        let packed = TABLE.strip_prefix(MAGIC).expect("a bus table");
-        let mut raw = Vec::new();
-        ruzstd::decoding::StreamingDecoder::new(packed)
-            .expect("the bus table is a zstd frame")
-            .take(MAX_TABLE_BYTES)
-            .read_to_end(&mut raw)
-            .expect("the bus table unpacks");
-        Network::read(&raw)
-    });
-    &LONDON
-}
-
 /// Metres east and south between two of the table's points.
 fn step_m(a: [i32; 2], b: [i32; 2]) -> DVec2 {
     let lat = (f64::from(a[1]) + f64::from(b[1])) * 0.5e-7;
@@ -126,6 +104,18 @@ fn step_m(a: [i32; 2], b: [i32; 2]) -> DVec2 {
 }
 
 impl Network {
+    /// Unpacks a table.
+    fn unpack(table: &[u8]) -> Network {
+        let packed = table.strip_prefix(MAGIC).expect("a bus table");
+        let mut raw = Vec::new();
+        ruzstd::decoding::StreamingDecoder::new(packed)
+            .expect("the bus table is a zstd frame")
+            .take(MAX_TABLE_BYTES)
+            .read_to_end(&mut raw)
+            .expect("the bus table unpacks");
+        Network::read(&raw)
+    }
+
     fn read(raw: &[u8]) -> Network {
         let mut r = Reader(raw);
         let [chains, _, stops, lights] = [(); 4].map(|()| r.u32() as usize);
@@ -378,35 +368,39 @@ pub(crate) mod tests {
 
     #[test]
     fn every_way_a_bus_can_drive_leads_on() {
-        let net = london();
-        assert!(runs(net).count() > 6_000);
-        for run in runs(net) {
-            assert!(net.onward(run).next().is_some(), "{run:?} is a dead end");
+        for (town, least) in [(Town::London, 6_000), (Town::Karachi, 5_000)] {
+            let net = town.streets();
+            assert!(runs(net).count() > least, "{town:?}");
+            for run in runs(net) {
+                assert!(net.onward(run).next().is_some(), "{run:?} is a dead end");
+            }
         }
     }
 
     #[test]
     fn stops_and_lights_lie_on_their_streets_inside_the_box() {
-        let net = london();
-        let (mut stops, mut lights) = (0, 0);
-        for run in runs(net) {
-            let length = 0.0..=net.length_m(run);
-            assert!(net.stops(run).all(|at| length.contains(&at)));
-            assert!(net.lights(run).all(|at| length.contains(&at)));
-            assert!((3.5..=5.0).contains(&net.half_m(run)));
-            stops += net.stops(run).count();
-            lights += net.lights(run).count();
-            for [lon, lat] in &net.street(run).points {
-                assert!(covers(f64::from(*lat) * 1e-7, f64::from(*lon) * 1e-7));
+        for (town, least) in [(Town::London, [4_000, 6_000]), (Town::Karachi, [40, 400])] {
+            let net = town.streets();
+            let (mut stops, mut lights) = (0, 0);
+            for run in runs(net) {
+                let length = 0.0..=net.length_m(run);
+                assert!(net.stops(run).all(|at| length.contains(&at)));
+                assert!(net.lights(run).all(|at| length.contains(&at)));
+                assert!((3.5..=5.0).contains(&net.half_m(run)));
+                stops += net.stops(run).count();
+                lights += net.lights(run).count();
+                for [lon, lat] in &net.street(run).points {
+                    let at = Town::at(f64::from(*lat) * 1e-7, f64::from(*lon) * 1e-7);
+                    assert_eq!(at, Some(town));
+                }
             }
+            assert!(stops > least[0] && lights > least[1], "{stops} {lights}");
         }
-        assert!(stops > 4_000 && lights > 6_000, "{stops} {lights}");
-        assert!(!covers(48.86, 2.35));
     }
 
     #[test]
     fn streets_are_found_from_the_squares_about_a_place() {
-        let net = london();
+        let net = Town::London.streets();
         let near = net.near(51.513, -0.1, 500.0);
         assert!((20..1_000).contains(&near.len()), "{}", near.len());
         let basis = frame(51.513, -0.1);
