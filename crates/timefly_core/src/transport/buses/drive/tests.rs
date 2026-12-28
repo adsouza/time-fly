@@ -55,7 +55,7 @@ fn drive_in(
         basis: &basis,
         roads,
     };
-    let mut fleet = Fleet::new(7, mix);
+    let mut fleet = Fleet::new(7, mix, town.most());
     for _ in 0..(minutes * 60.0 / DT) as usize {
         fleet.step(DT, DVec2::ZERO, &world);
         look(&fleet);
@@ -237,7 +237,7 @@ fn buses_keep_to_the_roads_that_are_drawn() {
         basis: &basis,
         roads: &West,
     };
-    let mut fleet = Fleet::new(3, TODAY);
+    let mut fleet = Fleet::new(3, TODAY, 26);
     let mut seen = 0;
     for _ in 0..(120.0 / DT) as usize {
         fleet.step(DT, DVec2::ZERO, &world);
@@ -260,7 +260,7 @@ fn a_long_frame_moves_them_no_more_than_a_second() {
         basis: &basis,
         roads: &Flat,
     };
-    let mut fleet = Fleet::new(3, TODAY);
+    let mut fleet = Fleet::new(3, TODAY, 26);
     for _ in 0..40 {
         fleet.step(0.1, DVec2::ZERO, &world);
     }
@@ -399,6 +399,62 @@ fn karachis_minibuses_race_and_halt_anywhere_along_the_road() {
     }
 }
 
+#[test]
+fn new_yorks_ambulances_keep_right_and_those_on_a_call_stop_for_nothing() {
+    let mix = Town::NewYork.buses(CalendarYear::PRESENT);
+    let (lat, lon) = (40.7549, -73.984);
+    let basis = frame(lat, lon);
+    let net = Town::NewYork.streets();
+    let streets: Vec<(bool, Vec<DVec2>)> = net
+        .near(lat, lon, 1_000.0)
+        .into_iter()
+        .map(|run| (net.turned(run).is_some(), net.path(run, &basis).unwrap()))
+        .collect();
+    // How far to the right of the middle of the nearest two-way street along `way` it is.
+    let right = |at: DVec2, way: DVec2| {
+        let segments = streets
+            .iter()
+            .flat_map(|(both, path)| path.windows(2).map(move |p| (*both, p[0], p[1] - p[0])));
+        segments
+            .filter(|(_, _, along)| along.normalize().dot(way).abs() > 0.98)
+            .map(|(both, from, along)| {
+                let t = ((at - from).dot(along) / along.length_squared()).clamp(0.0, 1.0);
+                (both, at - (from + along * t))
+            })
+            .min_by(|a, b| a.1.length().total_cmp(&b.1.length()))
+            .filter(|(both, off)| *both && off.length() < 6.0)
+            .map(|(_, off)| off.dot(way.perp()))
+    };
+    let (mut on_right, mut on_left) = (0, 0);
+    let (mut called, mut calm) = ([0.0, 0.0], [0.0, 0.0]);
+    drive_in((Town::NewYork, mix), &Flat, [lat, lon, 12.0], |fleet| {
+        assert!(fleet.buses.len() <= 2);
+        for bus in &fleet.buses {
+            let pose = bus.pose();
+            let way = pose.ahead.truncate_height().normalize();
+            match right(pose.at.truncate_height(), way) {
+                Some(m) if m > 0.5 => on_right += 1,
+                Some(m) if m < -0.5 => on_left += 1,
+                _ => {}
+            }
+            let tally = if bus.on_call() {
+                &mut called
+            } else {
+                &mut calm
+            };
+            tally[0] += DT;
+            tally[1] += f64::from(u8::from(bus.speed() < 0.05)) * DT;
+        }
+    });
+    assert!(
+        on_right > 1_000 && on_left * 20 < on_right,
+        "{on_right} {on_left}"
+    );
+    assert!(called[0] > 60.0 && calm[0] > 60.0, "{called:?} {calm:?}");
+    assert!(called[1] < called[0] * 0.05, "{called:?}");
+    assert!(calm[1] > calm[0] * 0.05, "{calm:?}");
+}
+
 /// A road from side to side of a stretch, `from` to `to` metres north of a line running east.
 struct Lying {
     from: f64,
@@ -416,17 +472,20 @@ impl Roads for Lying {
 /// the left of the road there is.
 #[test]
 fn a_bus_moves_over_to_the_road_that_is_drawn() {
-    let east = |from, to| aside_m(DVec2::ZERO, DVec2::X, &Lying { from, to });
+    let east = |from, to| aside_m(DVec2::ZERO, DVec2::X, 1.0, &Lying { from, to });
     // North is on its left, going east.
     assert_eq!(east(-4.0, 4.0), Some(0.0));
     assert_eq!(east(-9.0, -2.0), Some(-3.5), "a road to its right");
     assert_eq!(east(-7.0, 0.5), Some(-1.0), "its wheels off the edge");
     assert_eq!(east(2.0, 9.0), Some(7.5), "the far side of one to its left");
     assert_eq!(east(-30.0, -20.0), None);
+    let right = aside_m(DVec2::ZERO, DVec2::X, -1.0, &Lying { from: 2.0, to: 9.0 });
+    assert_eq!(right, Some(-3.5), "one that keeps right");
     assert_eq!(
         aside_m(
             DVec2::ZERO,
             DVec2::Y,
+            1.0,
             &Lying {
                 from: -4.0,
                 to: 4.0

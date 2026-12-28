@@ -1,12 +1,12 @@
-//! The kinds of bus: London's double-deckers of every age and Karachi's painted minibuses, and
-//! how big and how fast each is.
+//! The kinds of bus, London's double-deckers of every age and Karachi's painted minibuses, and of
+//! New York's ambulances, and how big and how fast each is.
 //!
 //! Sizes: London Transport Museum's garden seat bus of 1881 and Routemaster RM1737, and
 //! Wikipedia's pages on the AEC NS, AEC Regent III RT and MCW Metrobus. The sources leave out how
-//! far apart the axles are, and the sizes of the knifeboard bus and the minibus: those are close
-//! to photographs.
+//! far apart the axles are, and the sizes of the knifeboard bus, the minibus and the ambulances:
+//! those are close to photographs.
 
-/// A make of bus.
+/// A make of bus or ambulance.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Kind {
     /// Two horses, and one long bench along the roof: from the Great Exhibition's year.
@@ -22,6 +22,10 @@ pub enum Kind {
     LowFloor,
     /// Karachi's W-11 minibus: a small truck under a body of painted steel.
     Minibus,
+    /// New York's Emergency Medical Service's ambulance: a pickup truck's cab and a box.
+    NycEms,
+    /// The same of the Fire Department, since 1996.
+    Fdny,
 }
 
 /// How big a bus is and how it drives.
@@ -37,13 +41,16 @@ pub struct Build {
     /// How far (m) it drives, more or less, from one passenger who waves it down along the road
     /// to the next. `None` if it only halts at its stops.
     pub hailed_m: Option<f64>,
+    /// The share of them that are on their way to a call, with lights and siren: they halt for
+    /// nothing. The rest take their time.
+    pub on_call: f64,
 }
 
 /// The buses of a town in a year, each with its share of them.
 pub type Mix = &'static [(Kind, f64)];
 
 impl Kind {
-    pub const ALL: [Kind; 8] = [
+    pub const ALL: [Kind; 10] = [
         Kind::Knifeboard,
         Kind::GardenSeat,
         Kind::Ns,
@@ -52,6 +59,8 @@ impl Kind {
         Kind::Metrobus,
         Kind::LowFloor,
         Kind::Minibus,
+        Kind::NycEms,
+        Kind::Fdny,
     ];
 
     pub const fn build(self) -> Build {
@@ -67,6 +76,8 @@ impl Kind {
             Kind::LowFloor => (10.9, 2.75, 5.4, [7.4, 8.9]),
             // They race each other for passengers.
             Kind::Minibus => (7.3, 1.25, 3.85, [10.0, 13.5]),
+            // As fast as they go on a call.
+            Kind::NycEms | Kind::Fdny => (7.2, 1.0, 4.3, [12.0, 15.0]),
         };
         Build {
             length_m,
@@ -77,7 +88,12 @@ impl Kind {
                 Kind::Minibus => Some(450.0),
                 _ => None,
             },
+            on_call: if self.is_ambulance() { 0.5 } else { 0.0 },
         }
+    }
+
+    pub const fn is_ambulance(self) -> bool {
+        matches!(self, Kind::NycEms | Kind::Fdny)
     }
 
     /// Whether horses draw it.
