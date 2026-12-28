@@ -26,6 +26,7 @@ const LAMP_GLOW: [u8; 3] = [242, 232, 198];
 const WOOD_POLE: [u8; 3] = [108, 86, 66];
 const CONCRETE_POLE: [u8; 3] = [158, 156, 150];
 const WIRE: [u8; 3] = [36, 38, 40];
+const FENCE_POST: [u8; 3] = [122, 118, 108];
 const IRON_RIM: [u8; 3] = [56, 58, 60];
 const IRON: [u8; 3] = [74, 76, 78];
 const GRATE_SLOT: [u8; 3] = [28, 30, 32];
@@ -1177,6 +1178,24 @@ pub(super) fn wire_model(out: &mut HashMap<[u8; 3], Builder>, a: Vec3, b: Vec3, 
         let next = sample(i as f32 * 0.25);
         wire_tube(builder, prev, next, 0.022);
         prev = next;
+    }
+}
+
+/// A paddock fence's height (m), and how far its posts go on into the ground.
+const FENCE_M: f32 = 2.0;
+const FENCE_FOOT_M: f32 = 0.3;
+/// The heights (m) of its wires. A rail runs along its top.
+const FENCE_WIRES_M: [f32; 5] = [0.3, 0.6, 0.95, 1.3, 1.65];
+
+/// One bay of a paddock's fence, from the post at `a` to where the next stands at `b`.
+pub(super) fn fence_model(out: &mut HashMap<[u8; 3], Builder>, [a, b]: [Vec3; 2]) {
+    let up = |p: Vec3, m: f32| p + Vec3::Y * m;
+    let posts = out.entry(FENCE_POST).or_default();
+    posts.prism(up(a, -FENCE_FOOT_M), up(a, FENCE_M + 0.08), 0.05);
+    wire_tube(posts, up(a, FENCE_M), up(b, FENCE_M), 0.03);
+    let wires = out.entry(WIRE).or_default();
+    for m in FENCE_WIRES_M {
+        wire_tube(wires, up(a, m), up(b, m), 0.012);
     }
 }
 

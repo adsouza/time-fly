@@ -506,6 +506,8 @@ tables and answers that depend only on the place and the age.
   when each lived is in `data/ecology/animals.json`; the code keeps how often each turns up.
   The stops split into the Palaeozoic and dinosaur stops (`ancient`), fossil Cenozoic
   assemblages from 50 Ma (`cenozoic`) and living animals in the last 21,000 years (`modern`).
+  Fenced herds (`paddocks`, `paddocks.json`: Golden Gate Park's bison) keep places fixed on
+  Earth; `timefly_settlement::paddocks` clears their meadow and builds the fence.
   Real penguin colonies (`colonies`) and the rare animals worth marking from the air
   (`sightings`) are fauna rules too. Marine wildlife (`maritime::wildlife`) seeds ocean encounters on the drawn water,
   near the camera for the pool and tile by tile ahead of it for the marks.

@@ -1034,6 +1034,7 @@ pub struct TileJob {
     mapped_grounds: Vec<Ground>,
     oil_pads: Vec<crate::oilfields::PlacedOilPad>,
     oilfields_laid: bool,
+    paddocks_laid: bool,
     moorings: crate::marina::Moorings,
     modern_coverage: Option<Vec<[DVec2; 2]>>,
     placed_modern_ground: SurveyGround,
@@ -1650,6 +1651,7 @@ impl TileJob {
             mapped_grounds: Vec::new(),
             oil_pads: Vec::new(),
             oilfields_laid: false,
+            paddocks_laid: false,
             moorings: Default::default(),
             modern_coverage: None,
             placed_modern_ground: SurveyGround::default(),
@@ -1713,6 +1715,11 @@ impl TileJob {
             self.inputs
                 .step(source, self.key, &mut self.survey, &mut self.buildings);
             return false;
+        }
+        // Before the layouts, whose houses and lanes keep off them.
+        if !self.paddocks_laid {
+            self.paddocks_laid = true;
+            crate::paddocks::lay(source, self.key, &mut self.survey);
         }
         let basis = source.grid.spec.frame().basis();
         let stage = std::mem::replace(&mut self.stage, Stage::Done);

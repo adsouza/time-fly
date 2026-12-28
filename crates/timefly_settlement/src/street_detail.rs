@@ -210,6 +210,9 @@ pub enum Piece {
     StreetTree(StreetTree),
     /// A golf green's flag, standing in its hole at `at` ([`crate::golf`]).
     Flag { at: Vec3 },
+    /// One bay of a paddock's fence ([`crate::paddocks`]): a post standing on the ground at
+    /// `ends[0]` and the wires on to the next bay's, at `ends[1]`.
+    Fence { ends: [Vec3; 2] },
     /// A trough ([`crate::troughs`]) standing on the ground at `at`, its long side turned by `yaw`,
     /// with the animals on its local `+z` side: each of `horses` stands there on its own ground,
     /// facing the trough, its head down in it.
@@ -232,7 +235,7 @@ impl Piece {
             | Piece::Bumpout { edge, .. } => (edge[0] + edge[1]) * 0.5,
             Piece::Paint { corners, .. } => (corners[0] + corners[2]) * 0.5,
             Piece::Wire { a, b, .. } => (*a + *b) * 0.5,
-            Piece::BikeRack { ends, .. } => (ends[0] + ends[1]) * 0.5,
+            Piece::BikeRack { ends, .. } | Piece::Fence { ends } => (ends[0] + ends[1]) * 0.5,
             Piece::Signal { at, .. }
             | Piece::BusStop { at, .. }
             | Piece::StreetLamp { at, .. }
@@ -1277,6 +1280,7 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
             Piece::Canopy(canopy) => canopies::canopy_model(&mut out, canopy, o),
             Piece::StreetTree(tree) => street_trees::railing(&mut out, tree, o),
             Piece::Flag { at } => flag_model(&mut out, *at - o),
+            Piece::Fence { ends } => generic::fence_model(&mut out, ends.map(|p| p - o)),
             Piece::StreetBin(bin) => street_bins::bin_model(&mut out, bin, bin.at - o),
             Piece::Mailbox(mailbox) => mailboxes::mailbox_model(&mut out, mailbox, mailbox.at - o),
             Piece::BikeRack { .. } => {}
