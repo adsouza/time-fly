@@ -206,6 +206,7 @@ fn along_wall(rings: &[Vec<Vec2>], along: Vec2, eaves: f32) -> Option<(f32, Fit)
             roof: Vec::new(),
             open: false,
             blind,
+            balconies: None,
         },
     };
     Some((r.size().element_product(), fit))

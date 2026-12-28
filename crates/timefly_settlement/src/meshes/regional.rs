@@ -140,17 +140,27 @@ fn maya_house(b: &mut Builder) {
     b.append(house, 0., 0.);
 }
 
+/// The solids of a Maya range ([`maya_range`]): its platform, its rooms, the piers of the gallery
+/// before them, the moulding over those, and its frieze and roof.
+const MAYA_RANGE: [Solid; 9] = [
+    Solid::new([0.; 2], [0.5; 2], [0., 0.12]),
+    Solid::new([0., -0.08], [0.46, 0.32], [0.12, 0.58]),
+    Solid::new([-0.39, 0.31], [0.06, 0.085], [0.12, 0.575]),
+    Solid::new([-0.13, 0.31], [0.06, 0.085], [0.12, 0.575]),
+    Solid::new([0.13, 0.31], [0.06, 0.085], [0.12, 0.575]),
+    Solid::new([0.39, 0.31], [0.06, 0.085], [0.12, 0.575]),
+    Solid::new([0.; 2], [0.48, 0.42], [0.56, 0.61]),
+    Solid::new([0.; 2], [0.46, 0.4], [0.6, 0.96]),
+    Solid::new([0.; 2], [0.48, 0.42], [0.95, 1.]),
+];
+
 /// A range of rooms in plastered masonry on its platform: doorways between piers along the front
 /// (+z), a blank upper zone over the vaults, set out on a moulding.
 fn maya_range(b: &mut Builder) {
-    b.block([0.; 3], [1., 0.12, 1.], Wall);
-    b.block([0., 0.12, -0.08], [0.92, 0.46, 0.64], Wall);
-    for x in [-0.39, -0.13, 0.13, 0.39] {
-        b.block([x, 0.12, 0.31], [0.12, 0.455, 0.17], Wall);
+    for (k, s) in MAYA_RANGE.iter().enumerate() {
+        let part = if matches!(k, 6 | 8) { Roof } else { Wall };
+        b.block([s.centre[0], s.y[0], s.centre[1]], s.size(), part);
     }
-    b.block([0., 0.56, 0.], [0.96, 0.05, 0.84], Roof);
-    b.block([0., 0.6, 0.], [0.92, 0.36, 0.8], Wall);
-    b.block([0., 0.95, 0.], [0.96, 0.05, 0.84], Roof);
 }
 
 /// The solids of north China's earth house ([`earth_house`]): its rooms and their roof, the ell and
@@ -280,6 +290,7 @@ pub fn open_solids(design: Design) -> Option<Vec<Solid>> {
             s
         }
         EarthHouse => EARTH_HOUSE.to_vec(),
+        MayaRange => MAYA_RANGE.to_vec(),
         // The platform, the walls and the thatch over them.
         MayaHouse => {
             let wall = (0.5 - super::ROOF_OVERHANG) * MAYA_HOUSE;

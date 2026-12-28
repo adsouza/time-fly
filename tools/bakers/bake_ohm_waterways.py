@@ -84,6 +84,9 @@ def _reason(t):
                 return "unsupported-licence"
     if t.get("tunnel", "no") != "no" or t.get("location") == "underground":
         return "underground"
+    # A water main inside a bridge, as New York's High Bridge: no water on the ground.
+    if t.get("bridge") == "aqueduct" and t.get("usage") == "transmission":
+        return "inside-a-bridge"
     if t.get("intermittent") == "yes" or t.get("seasonal", "no") != "no":
         return "unresolved-season"
     return None

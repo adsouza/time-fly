@@ -290,7 +290,7 @@ job. `flight_input` turns the devices into intent, `fly_camera` and `globe_fligh
 | Layer | Modules |
 |---|---|
 | State and use cases | `clock`, `time`, `render_origin`, `application`, `region`, `flight_input`, `fly_camera`, `globe_flight`, `navigation`, `session` |
-| Adapters | `asset_retry`, `data`, `device_tilt`, `discoveries`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `usage`, `web_startup`, `window_memory`, `work` |
+| Adapters | `asset_retry`, `data`, `device_tilt`, `discoveries`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `updates`, `usage`, `web_startup`, `window_memory`, `work` |
 | Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `boulders`, `cloud`, `clusters`, `creature`, `escalators`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `night`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `subway`, `swings`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `webgl`, `wildlife`, `wildlife_bridge` |
 | Support & tools | `args`, `bench`, `build_features`, `check_data`, `diagnostics`, `gpu`, `hydro_check`, `ridged_bake`, `tables`, `task_pools`, `world_consistency` |
 <!-- /layers -->
@@ -506,9 +506,10 @@ so a place and an age always give the same answer on every region that covers it
   water moors boats. A boating place (Venice) is canals of the canal table with courses over the
   open water beside them. `rounds` works out closed rounds through them that keep right and clear
   of the walls and of every other boat, a water bus's line with its stops, and berths; a boat's
-  place on its round is a function of the clock. `ferries` sails a harbour's small ferries (New
-  York's, `ferries.json`) bow first to their berths and back off them, on a timetable in which no
-  two meet. A submarine's draft is the depth of its keel with the periscope up, so its
+  place on its round is a function of the clock. `ferries` sails a harbour's ferries (New
+  York's) on a timetable in which no two meet: today's small ones (`ferries.json`) bow first to
+  their berths and back off them, and double-enders, the Staten Island Ferry and the steam ferries
+  of 1820 to 1950 (`double_enders.json`), either end first in and out of their slips. A submarine's draft is the depth of its keel with the periscope up, so its
   lanes keep to water that hides it.
 
 ### Nature, works and landforms
@@ -537,7 +538,12 @@ tables and answers that depend only on the place and the age.
   accessible side, laid out in site metres after water fitting. Troughs (`settlement::troughs`,
   `troughs.json`) stand in every stockyard and, before 1900, outside some buildings where horses
   carried people; `timefly_settlement::troughs` places both as street detail, and the shell stands
-  animals at them.
+  animals at them. What goes on in a field (`settlement::farm_work`, `farm_machines.json`) follows
+  from the field's key alone: a tractor or a combine at work, or bales, stooks or haycocks lying
+  on it. So the crop rows (`timefly_plants`), which leave out what has been cut, and the machines
+  (`settlement/farm_work.rs` in the settlement scene, models in
+  `timefly_settlement::farm_machines`) agree without asking one another, but for how far a
+  combine has got.
 - **Aviation** (`timefly_core::aviation`, `data/aviation/`): dated landing areas from 1919 on,
   keyed to the year (each site opens, closes and changes layout between the 1929, 1991 and
   present tables; `years.json`), their strips, the real aircraft types and fleets that use them, and a representative
@@ -655,6 +661,7 @@ the player's username and hostname go along only if they said so.
 | `ShotRestorePlugin` | `session::snapshot` | Restores captured bug-shot camera/pose state. |
 | `SoundPlugin` | `audio` | Kira audio beds and cues (enabled in plain play; silent in benches and headless tools). |
 | `WindowMemoryPlugin` | `window_memory` | Remembers and restores native window size/position across launches. |
+| `UpdatesPlugin` | `updates` | Looks for another release of the Mac app, downloads it when asked, and ends the game to swap them. |
 
 Benchmarks (`--scrub-bench`, `--region-bench`, `--low-flight-bench`, `--journey-bench`) add their
 own plugins from `bench/`. The low-flight bench flies the region bench's machinery low over the
@@ -1055,7 +1062,7 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   Settlements at water moor the craft of the nearest route (`ships::harbour`). The boats of
   boating places (`ships::boating`) have rowers whose oars and bodies keep one stroke
   (`ships::craft`, with a module for each kind). It also runs harbour ferries, with the floating
-  landings they call at (`ships::landing`). Submarines
+  landings (`ships::landing`) or the slips and ferry houses (`ships::slip`) they call at. Submarines
   (`ships::submarine`, one row of measures a type) show only their periscope, its foam and a dim
   shape from the air, and their whole hull to the nymph under the water. A date or region
   change despawns every boat before the new world shows, and `world_consistency.rs` tests that
@@ -1070,9 +1077,9 @@ naming the culture or geologic epoch below the fly, chosen by the core's `captio
 back while a transition line or the cloud shows), loading and failure status, credits (`Esc`), altitude, position and
 compass readouts, the regional minimap (`?`: the land and water of the 7 × 7 regions round the
 current one, read from the region's apron and turned heading-up), frame-rate and polygon
-counters, and bug shots (`F12` or the desktop's camera button saves a screenshot plus a JSON pose that
-`--from-shot` can restore). On the web a shot downloads its picture and copies a shared link in
-place of the JSON (`ui::share_link`): the same pose packed into the page's `?view=` by `session::snapshot::link`,
+counters, and bug shots (`F12` or the camera button saves a screenshot plus a JSON pose that
+`--from-shot` can restore; on the web, a download without the JSON). The link button beside it copies a
+shared link (`ui::share_link`): the same pose packed into the web game's `?view=` by `session::snapshot::link`,
 which `--from-shot` also reads. The link holds the region's spec and the fly and camera to the bit,
 and a checksum of the ground's generation inputs, so a build that makes it from others says so; the camera
 is held all the same, unless the new ground is over it.
@@ -1294,6 +1301,14 @@ The same code builds for both targets. The main differences are:
   script runs it against the new release before that becomes the latest. So no other release of
   this repository may be marked as the latest. The program has only the linker's ad-hoc signature,
   which macOS accepts because `curl` sets no quarantine mark.
+- **Mac updates.** Each release also holds `time-fly-app.json`, the commit, size and SHA-256 of its
+  archive. At launch the packaged app (`updates`) compares the latest release's commit with the one
+  in its own `Info.plist`, and `ui::update_notice` offers the release if they differ, so marking an
+  older release as the latest takes players back to it. A click downloads the archive, checks it,
+  unpacks it with macOS's `tar` beside the installed app and ends the game. `main` then swaps the two
+  by renaming and opens the new one. A failure leaves the old app. `TIMEFLY_OFFLINE=1` turns the
+  check off. To try an update without publishing one, compile with `TIMEFLY_STAND_IN_RELEASES` set to
+  the address of a server that answers as GitHub's releases do. It may be plain HTTP.
 - **Terrain and railway pins.** Pages and slim package staging check these pins.
   After an intentional dataset update, verify
   the raw bake with `python3 packaging/check_railways.py crates/timefly/assets/railways`.

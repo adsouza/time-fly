@@ -8,14 +8,17 @@ use bevy::camera::visibility::VisibilitySystems;
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
+use crate::device_tilt::is_sideways;
 use crate::diagnostics::WEB_API;
 use crate::scene::{ModelLodScale, PolygonCount};
 use crate::terrain::NoiseQuality;
 use crate::terrain::render_scale::{RenderScale, ScaledView};
 
+use super::hud_scale::ui_scale_factor;
 use super::polygons::add_polygon_count;
 use super::{
-    CORNER_BUTTON_PX, CORNER_GAP_PX, GUTTER_PX, HUD_READOUT_COLOR, TEXT_COLOR, hud_readout_node,
+    CORNER_BUTTON_PX, GUTTER_PX, HUD_READOUT_COLOR, TEXT_COLOR, hud_readout_node,
+    left_of_corner_buttons,
 };
 use crate::scene::fonts::FontRole;
 
@@ -71,7 +74,7 @@ struct FpsWindow {
     secs: f32,
 }
 
-/// The frame-rate readout, in the top-right corner just left of the bug-shot button.
+/// The frame-rate readout, in the top-right corner just left of its buttons.
 pub struct FpsOverlayPlugin;
 
 impl Plugin for FpsOverlayPlugin {
@@ -79,7 +82,15 @@ impl Plugin for FpsOverlayPlugin {
     fn build(&self, app: &mut App) {
         add_polygon_count(app);
         app.add_systems(Startup, spawn_fps_overlay)
-            .add_systems(Update, (update_fps, update_window_size, update_polygons))
+            .add_systems(
+                Update,
+                (
+                    update_fps,
+                    update_window_size,
+                    update_polygons,
+                    place_readouts,
+                ),
+            )
             .add_systems(
                 PostUpdate,
                 (
@@ -92,45 +103,82 @@ impl Plugin for FpsOverlayPlugin {
     }
 }
 
+/// The row of the corner a readout is on: 0 is the buttons' own, left of them.
+#[derive(Component)]
+struct CornerRow(u8);
+
+/// How far row `row` is from the window's right and top edges (px). With no room for a readout
+/// beside the buttons (`under`), they all are under them.
+pub(super) fn readout_place(row: u8, under: bool) -> Vec2 {
+    let right = if row == 0 && !under {
+        left_of_corner_buttons(2)
+    } else {
+        GUTTER_PX
+    };
+    let rows = f32::from(row) + f32::from(u8::from(under));
+    Vec2::new(
+        right,
+        GUTTER_PX + rows * (CORNER_BUTTON_PX.y + READOUT_GAP_PX),
+    )
+}
+
+/// Whether the frame rate has no room beside the buttons: on a small phone it would reach the
+/// compass, or held sideways take the loudspeaker's place beside the tilt button.
+pub(super) fn goes_under_the_buttons(width: f32, sideways: bool) -> bool {
+    width < if sideways { 680.0 } else { 310.0 }
+}
+
+fn place_readouts(
+    window: Query<&Window, With<PrimaryWindow>>,
+    scale: Option<Res<UiScale>>,
+    mut readouts: Query<(&mut Node, &CornerRow)>,
+    mut placed: Local<bool>,
+) {
+    let Ok(window) = window.single() else {
+        return;
+    };
+    let width = window.width() / ui_scale_factor(scale.as_deref());
+    let under = goes_under_the_buttons(width, is_sideways(window));
+    if *placed == under {
+        return;
+    }
+    *placed = under;
+    for (mut node, row) in &mut readouts {
+        let place = readout_place(row.0, under);
+        (node.right, node.top) = (px(place.x), px(place.y));
+    }
+}
+
 fn spawn_fps_overlay(mut commands: Commands) {
-    let row_step = CORNER_BUTTON_PX.y + READOUT_GAP_PX;
-    commands.spawn((
-        Name::new("FPS readout"),
-        FpsText,
-        corner_readout(
-            "",
-            GUTTER_PX,
-            GUTTER_PX + CORNER_BUTTON_PX.x + CORNER_GAP_PX,
-        ),
-    ));
+    commands.spawn((Name::new("FPS readout"), FpsText, corner_readout("", 0)));
     commands.spawn((
         Name::new("Window size readout"),
         WindowSizeText,
-        corner_readout("", GUTTER_PX + row_step, GUTTER_PX),
+        corner_readout("", 1),
     ));
     commands.spawn((
         Name::new("Polygon count readout"),
         PolygonText,
-        corner_readout("", GUTTER_PX + 2.0 * row_step, GUTTER_PX),
+        corner_readout("", 2),
     ));
     commands.spawn((
         Name::new("Simplified noise status"),
         SimplifiedNoiseStatus,
         Visibility::Hidden,
-        corner_readout("Simplified noise", GUTTER_PX + 3.0 * row_step, GUTTER_PX),
+        corner_readout("Simplified noise", 3),
     ));
     // Its own row under the noise line, which stays put while the noise line is hidden.
     commands.spawn((
         Name::new("Render scale status"),
         RenderScaleStatus,
         Visibility::Hidden,
-        corner_readout("", GUTTER_PX + 4.0 * row_step, GUTTER_PX),
+        corner_readout("", 4),
     ));
     commands.spawn((
         Name::new("Model detail status"),
         ModelLodStatus,
         Visibility::Hidden,
-        corner_readout("", GUTTER_PX + 5.0 * row_step, GUTTER_PX),
+        corner_readout("", 5),
     ));
 }
 
@@ -210,9 +258,11 @@ fn update_render_scale_status(
     *shown = Some(label);
 }
 
-fn corner_readout(label: &'static str, top: f32, right: f32) -> impl Bundle {
+fn corner_readout(label: &'static str, row: u8) -> impl Bundle {
+    let place = readout_place(row, false);
     (
         CornerReadout,
+        CornerRow(row),
         Text::new(label),
         // Mono: the digits share one width, so the right-anchored rows do not shift as they change.
         FontRole::Readout.text_font(14.0),
@@ -220,8 +270,8 @@ fn corner_readout(label: &'static str, top: f32, right: f32) -> impl Bundle {
         // Each row matches the bug-shot button's height and centers its text.
         Node {
             position_type: PositionType::Absolute,
-            top: px(top),
-            right: px(right),
+            top: px(place.y),
+            right: px(place.x),
             height: px(CORNER_BUTTON_PX.y),
             ..hud_readout_node()
         },
@@ -426,6 +476,36 @@ mod tests {
     }
 
     #[test]
+    fn on_a_small_screen_the_readouts_go_under_the_buttons() {
+        use bevy::window::WindowResolution;
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, FpsOverlayPlugin));
+        let window = app
+            .world_mut()
+            .spawn((PrimaryWindow, Window::default()))
+            .id();
+        for (width, height, fps, size) in [
+            (1280, 720, (80.0, 16.0), (16.0, 40.0)),
+            (640, 320, (16.0, 40.0), (16.0, 64.0)),
+            (275, 520, (16.0, 40.0), (16.0, 64.0)),
+            (412, 780, (80.0, 16.0), (16.0, 40.0)),
+        ] {
+            app.world_mut()
+                .get_mut::<Window>(window)
+                .unwrap()
+                .resolution = WindowResolution::new(width, height);
+            app.update();
+            let world = app.world_mut();
+            let mut rows = world.query::<(&CornerRow, &Node)>();
+            for (row, at) in [(0, fps), (1, size)] {
+                let node = rows.iter(world).find(|(r, _)| r.0 == row).unwrap().1;
+                let at = (px(at.0), px(at.1));
+                assert_eq!((node.right, node.top), at, "{width}x{height}, row {row}");
+            }
+        }
+    }
+
+    #[test]
     fn the_window_size_names_the_web_builds_api() {
         let size = UVec2::new(1600, 900);
         assert_eq!(window_size_label(size, None), "1600 x 900");
@@ -461,15 +541,15 @@ mod tests {
             let (node, text) = q.single(world).unwrap();
             (node.clone(), text.0.clone())
         };
-        // Just left of the bug-shot button in the top-right corner, on its row, centred on it
-        // (fix round 2, the owner's request): the button's height, the button's width and a
-        // gap in from the gutter.
+        // Just left of the buttons in the top-right corner, on their row, centred on them (fix
+        // round 2, the owner's request): a button's height, and past the desktop's two buttons
+        // and their gaps from the gutter.
         use crate::ui::{CORNER_BUTTON_PX, CORNER_GAP_PX, GUTTER_PX};
         assert_eq!(node.position_type, PositionType::Absolute);
         assert_eq!(node.top, px(GUTTER_PX));
         assert_eq!(
             node.right,
-            px(GUTTER_PX + CORNER_BUTTON_PX.x + CORNER_GAP_PX)
+            px(GUTTER_PX + 2.0 * (CORNER_BUTTON_PX.x + CORNER_GAP_PX))
         );
         assert_eq!(node.height, px(CORNER_BUTTON_PX.y));
         assert_eq!(

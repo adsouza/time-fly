@@ -98,6 +98,19 @@ pub fn nearby_modern_road_frames(lat: f64, lon: f64, dy: f64, year: YearCe) -> V
     frames_in(&INDEX, lat, lon, dy, year.max(YearCe::PRESENT))
 }
 
+/// The zoom 14 tiles that the present-day street survey covers, sorted: each a little-endian `u32`
+/// of its column over its row (16 bits each).
+pub fn modern_street_tiles() -> &'static [[u8; 4]] {
+    crate::packed::packed_bytes!("roads/modern/coverage.bin")
+        .as_chunks()
+        .0
+}
+
+/// The street grids at that survey's edge, as `tools/bakers/bake_suburban_streets.py` lists them.
+pub fn modern_street_fringe() -> &'static str {
+    crate::packed::packed_text!("roads/modern/fringe.json")
+}
+
 /// Present-day Overture building bundles. Earlier snapshots need neither the
 /// index nor any frame payloads from this layer.
 pub fn nearby_modern_building_packs(lat: f64, lon: f64, dy: f64, year: YearCe) -> Vec<usize> {
@@ -124,7 +137,7 @@ pub fn nearby_golf_packs(lat: f64, lon: f64, dy: f64, year: YearCe) -> Vec<usize
 /// survey was cut to. A pack's own bounds reach over ground that no window covers.
 pub fn in_building_window(lat: f64, lon: f64) -> bool {
     static WINDOWS: std::sync::LazyLock<FrameIndex> = std::sync::LazyLock::new(|| {
-        let bytes = include_bytes!(concat!(env!("OUT_DIR"), "/survey_windows.bin"));
+        let bytes = crate::packed::packed_bytes!("buildings/modern/windows.bin");
         let window = |b: &[u8; 16]| {
             let edge = |i: usize| f64::from(i32::from_le_bytes(b.as_chunks::<4>().0[i]));
             [edge(0), edge(1), edge(2), edge(3), 2026., 2027.]

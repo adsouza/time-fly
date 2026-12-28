@@ -34,6 +34,8 @@ use crate::region::GenerationContract;
 
 /// The page's parameter that carries a shared view (`?view=`; natively `--view=`).
 pub const VIEW_PARAM: &str = "view";
+/// The web game's page, which the links made on the desktop open.
+pub const WEB_GAME: &str = "https://tf.adsouza.net/";
 /// The pose's format.
 const VERSION: u8 = 1;
 /// The world byte.

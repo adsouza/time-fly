@@ -117,7 +117,7 @@ pub fn water_holds(
         }
         // Its canals are the canal table's, dated there.
         Water::Boating { .. } => Ok(()),
-        // Its routes are the ferry table's, today's.
+        // Its routes are the ferry table's, dated there.
         Water::Ferries { .. } => Ok(()),
     }
 }
