@@ -180,6 +180,26 @@ impl ShownTile {
     fn drawing(&self) -> bool {
         self.layout.buildings.is_empty() || self.occupied_slots != 0
     }
+
+    /// `layout` at `key`, of no buildings.
+    #[cfg(test)]
+    pub(super) fn bare(world: &mut World, key: SettlementTileKey, layout: TileLayout) -> Self {
+        Self {
+            key,
+            max_height_m: 0.0,
+            kite_roofs: default(),
+            pens: default(),
+            layout: Arc::new(layout),
+            field: default(),
+            ranking: default(),
+            obstacles: Arc::from([]),
+            entity: world.spawn_empty().id(),
+            full: Vec::new(),
+            block: Vec::new(),
+            block_hidden: Vec::new(),
+            occupied_slots: 0,
+        }
+    }
 }
 
 /// The streamed settlement tiles (module docs).

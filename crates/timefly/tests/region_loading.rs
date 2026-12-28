@@ -2238,6 +2238,323 @@ fn an_ignored_neighbour_reports_failure() {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Neighbours made early and kept on the worker's disk
+
+mod early {
+    use std::cell::RefCell;
+    use std::rc::Rc;
+
+    use bevy::ecs::schedule::SingleThreadedExecutor;
+
+    use super::hops::{enter, fly_east, navigation_app, phase};
+    use super::*;
+    use timefly::fly_camera::FlyState;
+    use timefly::navigation::NavPhase;
+    use timefly::region::early::{FlightOutlook, KeptRegions};
+    use timefly::region::region_job_progress;
+    use timefly::region::worker::{Incoming, Link, Port, install, uninstall};
+    use timefly_core::flight::hop::{Crossing, EDGE_M, MadeRegions, neighbour_centre};
+    use timefly_worker::{Disk, Engine, MemoryDisk};
+
+    /// The worker in this thread: it takes messages at once and works when it is asked for its
+    /// replies, unless it is held.
+    struct Worker {
+        engine: Engine,
+        replies: Vec<Vec<u8>>,
+        held: bool,
+    }
+
+    /// What it has on disk, to look at.
+    struct Shared(Rc<RefCell<MemoryDisk>>);
+
+    impl Disk for Shared {
+        fn slots(&self) -> usize {
+            self.0.borrow().slots()
+        }
+        fn write(&mut self, slot: usize, bytes: &[u8]) -> bool {
+            self.0.borrow_mut().write(slot, bytes)
+        }
+        fn read(&mut self, slot: usize, len: usize) -> Option<Vec<u8>> {
+            self.0.borrow_mut().read(slot, len)
+        }
+        fn clear(&mut self, slot: usize) {
+            self.0.borrow_mut().clear(slot);
+        }
+    }
+
+    struct WorkerPort(Rc<RefCell<Worker>>);
+
+    impl Port for WorkerPort {
+        fn post(&mut self, bytes: Vec<u8>) {
+            let mut w = self.0.borrow_mut();
+            let replies = w.engine.receive(&bytes);
+            w.replies.extend(replies);
+        }
+        fn take(&mut self) -> Vec<Incoming> {
+            let mut w = self.0.borrow_mut();
+            if !w.held {
+                let replies = w.engine.run_all();
+                w.replies.extend(replies);
+            }
+            std::mem::take(&mut w.replies)
+                .into_iter()
+                .map(Incoming::Message)
+                .collect()
+        }
+    }
+
+    #[derive(Clone)]
+    struct Rig {
+        worker: Rc<RefCell<Worker>>,
+        disk: Rc<RefCell<MemoryDisk>>,
+    }
+
+    impl Rig {
+        /// Gives the app's thread a worker with room for `slots` regions.
+        fn install(app: &mut App, slots: usize) -> Rig {
+            // Its link is this thread's, so every system runs here, as on the web.
+            for (_, schedule) in app.world_mut().resource_mut::<Schedules>().iter_mut() {
+                schedule.set_executor(SingleThreadedExecutor::new());
+            }
+            let globe = app.world().resource::<GlobeData>();
+            let root = tiny_root().join("data/globe");
+            let setup = timefly_worldgen::remote::setup_bytes(
+                globe.timeline.frames(),
+                globe.timeline.sea_level_knots(),
+                &fs::read(root.join("plates.tfplates")).unwrap(),
+                &fs::read(root.join("rotations.tfrot")).unwrap(),
+                std::iter::empty(),
+            );
+            let disk = Rc::new(RefCell::new(MemoryDisk::new(slots)));
+            let mut engine = Engine::new();
+            let shelf = engine.open_shelf(Box::new(Shared(disk.clone())));
+            let worker = Rc::new(RefCell::new(Worker {
+                engine,
+                replies: Vec::new(),
+                held: false,
+            }));
+            let link = Link::new(Box::new(WorkerPort(worker.clone())), setup);
+            worker.borrow_mut().replies.push(shelf);
+            install(link);
+            Rig { worker, disk }
+        }
+
+        fn on_disk(&self) -> usize {
+            let disk = self.disk.borrow();
+            disk.slots.iter().filter(|s| !s.is_empty()).count()
+        }
+
+        fn hold(&self, held: bool) {
+            self.worker.borrow_mut().held = held;
+        }
+    }
+
+    impl Drop for Rig {
+        fn drop(&mut self) {
+            uninstall();
+        }
+    }
+
+    fn kept(app: &App) -> usize {
+        app.world().resource::<KeptRegions>().len()
+    }
+
+    /// The fixed neighbour a fly in the middle of `region` heading along `heading` hops to.
+    fn ahead(region: &ActiveRegion, heading: Vec2) -> RenderDir {
+        let crossing = Crossing::ahead(Vec2::ZERO, heading);
+        neighbour_centre(&region.frame, crossing, &MadeRegions::default())
+    }
+
+    fn ask(app: &mut App, centre: RenderDir) {
+        app.world_mut().write_message(RegionRequested {
+            era_dir: centre,
+            snapshot: YearsBp(0.0),
+            purpose: RequestPurpose::Neighbour,
+        });
+    }
+
+    fn stage(app: &App) -> Option<&'static str> {
+        region_job_progress(app.world()).map(|(_, stage)| stage)
+    }
+
+    /// In the region at (0°, 0°), made by a worker, its fly heading east from the middle.
+    fn app_with_worker(slots: usize) -> (App, Rig) {
+        let mut app = region_app(&tiny_root(), SMALL);
+        let rig = Rig::install(&mut app, slots);
+        app.update();
+        request(&mut app, 0.0, 0.0, 0.0);
+        run_until(&mut app, RegionState::InRegion);
+        app.insert_resource(FlightOutlook(Some((Vec2::ZERO, Vec2::X))));
+        (app, rig)
+    }
+
+    #[test]
+    fn the_neighbours_are_made_early_and_a_hop_reads_one_from_disk() {
+        let (mut app, rig) = app_with_worker(4);
+        assert_eq!(kept(&app), 1, "the region shown");
+        update_until(&mut app, "three neighbours", |a| kept(a) == 4);
+        settle(&mut app, 50);
+        assert_eq!((kept(&app), stage(&app)), (4, None), "no room for more");
+        assert_eq!(rig.on_disk(), 4);
+        // No one was told of them, and nothing changed on screen.
+        assert_eq!(app.world().resource::<Seen>().generated.len(), 1);
+        assert!(pending(&app).is_none());
+
+        // The hop's own request: the region comes from disk, as the page would have made it.
+        let before = active(&app);
+        let east = ahead(&before, Vec2::X);
+        let made = rig.worker.borrow().engine.finished();
+        ask(&mut app, east);
+        run_until_pending(&mut app);
+        assert_eq!(rig.worker.borrow().engine.finished(), made);
+        let ready = pending(&app).unwrap();
+        let expected = generate_parallel(&inputs(&app, ready.grid.spec)).unwrap();
+        assert_eq!(ready.grid.inner.elevation_m(), expected.inner.elevation_m());
+        app.world_mut().write_message(RegionSwapRequested);
+        app.update();
+        assert!(active(&app).grid.spec.center.0.dot(east.0) > 1.0 - 1e-12);
+
+        // The region just left waits there too.
+        ask(&mut app, before.grid.spec.center);
+        run_until_pending(&mut app);
+        assert_eq!(pending(&app).unwrap().grid.spec, before.grid.spec);
+        assert!(app.world().resource::<Seen>().failed.is_empty());
+    }
+
+    #[test]
+    fn a_hop_takes_over_the_neighbour_being_made_and_leaves_it_to_finish() {
+        let (mut app, rig) = app_with_worker(4);
+        rig.hold(true);
+        let at_work = |a: &App| stage(a) == Some("early/running");
+        update_until(&mut app, "the first neighbour", at_work);
+        let region = active(&app);
+        // A hop has begun: nothing else is begun meanwhile.
+        app.insert_resource(FlightOutlook(None));
+        ask(&mut app, ahead(&region, Vec2::X));
+        app.update();
+        assert_eq!(stage(&app), Some("neighbour/running"));
+        // Turned back: it goes on, unasked for.
+        app.world_mut().write_message(RegionPreloadCancelRequested);
+        app.update();
+        assert_eq!(stage(&app), Some("early/running"));
+        ask(&mut app, ahead(&region, Vec2::X));
+        app.update();
+        rig.hold(false);
+        run_until_pending(&mut app);
+        assert_eq!(rig.worker.borrow().engine.finished(), 2);
+        assert_eq!(kept(&app), 2);
+
+        // Dropped once ready, it is still on disk.
+        app.world_mut().write_message(RegionPreloadCancelRequested);
+        app.update();
+        assert!(pending(&app).is_none());
+        assert_eq!(kept(&app), 2);
+
+        // A hop to a place not begun goes first, and what gave way is made after all.
+        rig.hold(true);
+        app.insert_resource(FlightOutlook(Some((Vec2::ZERO, Vec2::X))));
+        update_until(&mut app, "the next neighbour", at_work);
+        ask(&mut app, ahead(&region, Vec2::NEG_X));
+        app.update();
+        assert!(stage(&app).is_some_and(|s| s.starts_with("neighbour/")));
+        rig.hold(false);
+        run_until_pending(&mut app);
+        app.world_mut().write_message(RegionPreloadCancelRequested);
+        update_until(&mut app, "the rest", |a| kept(a) == 4);
+    }
+
+    #[test]
+    fn the_kept_regions_go_with_the_place_and_the_time() {
+        let (mut app, rig) = app_with_worker(4);
+        for go in 0..3 {
+            update_until(&mut app, "the neighbours", |a| kept(a) == 4);
+            app.insert_resource(FlightOutlook(None));
+            match go {
+                0 => request_for(&mut app, RequestPurpose::Snapshot, 0.0, 0.0, 21_000.0),
+                1 => request(&mut app, 0.0, 0.3, 0.0),
+                _ => {
+                    app.world_mut().write_message(RegionLeaveRequested);
+                    settle(&mut app, 50);
+                    assert_eq!((kept(&app), rig.on_disk()), (0, 0));
+                    return;
+                }
+            }
+            let generated = app.world().resource::<Seen>().generated.len();
+            update_until(&mut app, "the next region", |a| {
+                a.world().resource::<Seen>().generated.len() > generated
+            });
+            settle(&mut app, 50);
+            assert_eq!((kept(&app), rig.on_disk()), (1, 1), "the region shown");
+            app.insert_resource(FlightOutlook(Some((Vec2::ZERO, Vec2::X))));
+        }
+    }
+
+    #[test]
+    fn a_region_gone_from_disk_is_made_again() {
+        let (mut app, rig) = app_with_worker(2);
+        update_until(&mut app, "the neighbour ahead", |a| kept(a) == 2);
+        for slot in &mut rig.disk.borrow_mut().slots {
+            slot.clear();
+        }
+        let east = ahead(&active(&app), Vec2::X);
+        ask(&mut app, east);
+        run_until_pending(&mut app);
+        assert!(pending(&app).unwrap().grid.spec.center.0.dot(east.0) > 1.0 - 1e-12);
+        assert_eq!(rig.worker.borrow().engine.finished(), 3);
+        assert!(app.world().resource::<Seen>().failed.is_empty());
+    }
+
+    #[test]
+    fn without_room_on_disk_nothing_is_made_early() {
+        let (mut app, rig) = app_with_worker(0);
+        settle(&mut app, 100);
+        assert_eq!((kept(&app), stage(&app)), (0, None));
+        assert_eq!(rig.worker.borrow().engine.finished(), 1);
+        neighbour(&mut app, 0.0, 0.3);
+        run_until_pending(&mut app);
+    }
+
+    /// The whole way through navigation: the hop east goes to the neighbour made while the fly was
+    /// still in the middle, and the hop back to the very region it left.
+    #[test]
+    fn a_hop_there_and_back_waits_for_nothing() {
+        let step = Duration::from_millis(50);
+        let mut app = navigation_app(None, 0.0, step, |_| {});
+        let _rig = Rig::install(&mut app, 7);
+        enter(&mut app, 0.0);
+        update_until(&mut app, "the neighbours", |a| {
+            kept(a) == 7 && stage(a).is_none()
+        });
+        let before = active(&app);
+        let swapped = |a: &App| matches!(phase(a), NavPhase::Hopping { swapped: true, .. });
+        // All that is asked of the worker from here on is what it has.
+        let kept_now = |a: &App| a.world().resource::<KeptRegions>().specs();
+        let made = kept_now(&app);
+        fly_east(&mut app, 10_000.0, step, swapped);
+        assert!(made.contains(&active(&app).grid.spec));
+        update_until(&mut app, "the clear sky", |a| phase(a) == NavPhase::Flying);
+        {
+            let mut fly = app.world_mut().resource_mut::<FlyState>();
+            // Back the way it came, north or south of this region's middle as it may be.
+            fly.pos_m.x = f64::from(25_000.0 - EDGE_M);
+            fly.yaw = std::f32::consts::FRAC_PI_2;
+        }
+        assert!(kept_now(&app).contains(&before.grid.spec));
+        app.update();
+        let deadline = Instant::now() + REGION_TIMEOUT;
+        while !swapped(&app) {
+            let share = phase(&app).fly_controls().map_or(0.0, |c| c.horizontal);
+            let dx = f64::from(10_000.0 * share * step.as_secs_f32());
+            app.world_mut().resource_mut::<FlyState>().pos_m.x -= dx;
+            app.update();
+            assert!(Instant::now() < deadline, "still {:?}", phase(&app));
+        }
+        assert_eq!(active(&app).grid.spec, before.grid.spec);
+        assert!(app.world().resource::<Seen>().failed.is_empty());
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
 // Task 9, fix round 1: hops through the real region job
 
 mod hops {
@@ -2260,6 +2577,18 @@ mod hops {
         step: Duration,
         more: impl FnOnce(&mut App),
     ) -> App {
+        let mut app = navigation_app(stalls, years, step, more);
+        enter(&mut app, years);
+        app
+    }
+
+    /// Navigation over the tiny bake, still at the globe.
+    pub(super) fn navigation_app(
+        stalls: Option<Stalls>,
+        years: f64,
+        step: Duration,
+        more: impl FnOnce(&mut App),
+    ) -> App {
         let mut app = region_app_with(&tiny_root(), SMALL, stalls, |app| {
             app.init_resource::<ButtonInput<KeyCode>>()
                 .add_plugins((TimePlugin, RegionNavigationPlugin));
@@ -2267,14 +2596,18 @@ mod hops {
         });
         app.insert_resource(TimeUpdateStrategy::ManualDuration(step));
         app.insert_resource(GlobeTime::at(YearsBp(years)));
-        request(&mut app, 0.0, 0.0, years);
+        app
+    }
+
+    /// Flies in the region at (0°, 0°).
+    pub(super) fn enter(app: &mut App, years: f64) {
+        request(app, 0.0, 0.0, years);
         let deadline = Instant::now() + REGION_TIMEOUT * 2;
-        while phase(&app) != NavPhase::Flying {
+        while phase(app) != NavPhase::Flying {
             app.update();
-            assert!(Instant::now() < deadline, "never flying: {:?}", phase(&app));
+            assert!(Instant::now() < deadline, "never flying: {:?}", phase(app));
             std::thread::sleep(Duration::from_millis(1));
         }
-        app
     }
 
     pub(super) fn phase(app: &App) -> NavPhase {
@@ -4920,6 +5253,8 @@ fn every_vessel_is_drawn_on_water_in_its_region() {
             continue;
         }
         let at = match &v.water {
+            // On canals dated by their own table.
+            Water::Boating { .. } => continue,
             Water::River { from, .. } => *from,
             Water::Lake { at, .. } => *at,
             Water::Coast { points, .. } | Water::SeaLane { points, .. } => points[0],

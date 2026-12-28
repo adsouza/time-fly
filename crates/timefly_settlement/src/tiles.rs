@@ -778,12 +778,26 @@ impl SettlementSource {
                 axis: f.axis,
                 half: f.half,
             });
+        // So do the subway's stairs, which open in the sidewalk.
+        let reach_m = timefly_core::region::REGION_SIZE_M * std::f64::consts::FRAC_1_SQRT_2;
+        let stairs = timefly_core::transport::subway::openings(
+            &grid.spec.frame().basis(),
+            grid.spec.snapshot.year(),
+            DVec2::ZERO,
+            reach_m,
+        )
+        .into_iter()
+        .map(|o| {
+            let [centre, axis, half] = o.ground();
+            timefly_core::landmarks::Area { centre, axis, half }
+        });
         let works = timefly_core::works::Works::for_region_with(&grid.spec, &walls)
             .with_canals(
                 timefly_core::landmarks::canals::shipped_courses(),
                 &grid.spec,
             )
-            .with_supports(supports);
+            .with_supports(supports)
+            .with_stairs(stairs);
         let terrace_slopes = works
             .landmarks()
             .filter(|p| matches!(p.stage.params, Params::TerracedWater(_)))
@@ -1436,6 +1450,7 @@ fn blocked(
             .chain(f.corners())
             .any(point_blocked)
         || source.works.overlaps_landmark(centre, axis, half)
+        || source.works.overlaps_stair(centre, axis, half)
         || source.works.within_canal(centre, axis, half, bank_m)
 }
 
@@ -1458,18 +1473,22 @@ pub(crate) fn open_spot(
         && !timefly_core::settlement::sites::water_crosses(&source.grid, rect)
 }
 
-/// The most of a surveyed house's side [`trim_to_quay`] takes off it.
+/// The most of a surveyed house's side [`trim_to_street`] takes off it.
 const QUAY_TRIM: f64 = 0.45;
 
 /// Cuts a surveyed house that reaches over a canal's drawn water back to its quay, from the side
 /// that loses least: a house bent along a canal is surveyed as a rectangle round its bend. One
-/// that would lose more than [`QUAY_TRIM`] of a side is left as it is, to be refused.
-fn trim_to_quay(
+/// that would lose more than [`QUAY_TRIM`] of a side is left as it is, to be refused. So is one
+/// drawn over a subway stair, which its real outline goes round.
+fn trim_to_street(
     works: &timefly_core::works::Works,
     f: &mut timefly_core::settlement::OrientedRect,
 ) {
     let axis = DVec2::new(f.yaw.cos(), -f.yaw.sin());
-    let over = |centre: DVec2, half: DVec2| works.within_canal(centre, axis, half, MAPPED_QUAY_M);
+    let over = |centre: DVec2, half: DVec2| {
+        works.within_canal(centre, axis, half, MAPPED_QUAY_M)
+            || works.overlaps_stair(centre, axis, half)
+    };
     let (centre, half) = (DVec2::from(f.centre), DVec2::from(f.half));
     if !over(centre, half) {
         return;
@@ -3325,7 +3344,7 @@ impl TileJob {
         let surveyed_roofs = &mut self.surveyed_roofs;
         self.inputs
             .step_modern(&basis, self.key, |mut b, owns, part, base, pad, tank| {
-                trim_to_quay(&source.works, &mut b.footprint);
+                trim_to_street(&source.works, &mut b.footprint);
                 let f = &b.footprint;
                 if source.works.in_ruins(f.centre.into()) {
                     return;
@@ -5174,7 +5193,7 @@ mod stream_tests {
                 half,
                 yaw: 0.,
             };
-            trim_to_quay(&works, &mut f);
+            trim_to_street(&works, &mut f);
             (f.centre, f.half)
         };
         assert_eq!(trimmed(19., [6., 6.]), ([0., 19.], [6., 6.]));

@@ -1164,7 +1164,7 @@ impl Inputs {
         outline: Outline,
         survey: &mut Survey,
     ) {
-        let deck = matches!(row.form, 15 | DOCK_GROUP);
+        let deck = matches!(row.form, 15 | DOCK_GROUP | BREAKWATER);
         let pier = if deck {
             let samples = outline.flat.iter().copied().chain(outline.centroids());
             let water = samples.map(|p| blended_water(&batch.source.grid, p.x, p.y));
@@ -1173,6 +1173,7 @@ impl Inputs {
                 return;
             };
             let kind = match in_canal_city(batch.source, site.anchor) {
+                _ if row.form == BREAKWATER => PierKind::Breakwater,
                 true if outline.area_m2() < STAGE_AREA_M2 => PierKind::Stage,
                 true => PierKind::Quay,
                 false => PierKind::Deck,
@@ -1221,6 +1222,10 @@ const MARINA: u8 = 19;
 /// The form of the corners of docks joined by walkways there, from which a gangway runs to the
 /// drawn shore ([`crate::quays::gangway_ashore`]).
 const DOCK_GROUP: u8 = 20;
+/// The form of a harbour's breakwaters and moles there: the land too narrow for the shore tables.
+const BREAKWATER: u8 = 21;
+/// How high (m) a breakwater stands over the sea.
+const BREAKWATER_M: f32 = 4.;
 /// The largest (m²) mapped pier of a city of canals that is a boats' landing stage.
 const STAGE_AREA_M2: f64 = 600.;
 /// How high (m) a landing stage floats over the still water of a canal: a step up from a boat.
@@ -1239,6 +1244,8 @@ enum PierKind {
     Deck,
     /// A canal's quay of pale stone (Venice's fondamente).
     Quay,
+    /// A harbour's breakwater or mole of stone, higher than its docks.
+    Breakwater,
     /// A wooden landing stage afloat on a canal (Venice's for its water buses and gondolas).
     Stage,
 }
@@ -1246,10 +1253,10 @@ enum PierKind {
 impl Pier {
     /// How far (m) its deck stands over the water.
     fn freeboard_m(self) -> f32 {
-        if self.kind == PierKind::Stage {
-            STAGE_FREEBOARD_M
-        } else {
-            crate::quays::DECK_M
+        match self.kind {
+            PierKind::Stage => STAGE_FREEBOARD_M,
+            PierKind::Breakwater => BREAKWATER_M,
+            PierKind::Deck | PierKind::Quay => crate::quays::DECK_M,
         }
     }
 
@@ -1257,7 +1264,7 @@ impl Pier {
     fn colours(self) -> ([u8; 3], [u8; 3]) {
         match self.kind {
             PierKind::Deck => ([84, 79, 73], [157, 149, 134]),
-            PierKind::Quay => (crate::industry::QUAY_STONE, [157, 149, 134]),
+            PierKind::Quay | PierKind::Breakwater => (crate::industry::QUAY_STONE, [157, 149, 134]),
             PierKind::Stage => ([74, 57, 41], [134, 109, 80]),
         }
     }
@@ -2659,7 +2666,8 @@ mod tests {
             (3, -36.84, 174.765, 216, 13),
             (4, 29.39, 47.98, 21, 0),
         ] {
-            assert_eq!(nearby_pier_frames(lat, lon, 0.001, YearCe(2026.)), vec![i]);
+            // A frame with the harbour's breakwaters may lie there too.
+            assert_eq!(nearby_pier_frames(lat, lon, 0.001, YearCe(2026.))[0], i);
             for year in [1900., 2025., 2027.] {
                 assert!(!nearby_pier_frames(lat, lon, 0.001, YearCe(year)).contains(&i));
             }
@@ -2699,7 +2707,7 @@ mod tests {
                 let bytes = std::fs::read(assets.join(format!("{id}.ohb"))).unwrap();
                 let pack = Pack::parse(&bytes).unwrap();
                 let rows = pack.0[i % FRAMES_PER_PACK].rows().unwrap();
-                assert!(rows.iter().any(|r| r.form == 15));
+                assert!(rows.iter().any(|r| matches!(r.form, 15 | BREAKWATER)));
                 for building in rows.iter().filter(|r| r.form == 0) {
                     let deck = &rows[building.group as usize];
                     assert_eq!(deck.form, 15);

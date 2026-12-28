@@ -1,0 +1,823 @@
+//! What there is to see under the street: tiled walls with the station's name, platforms and
+//! tracks, columns, lights, signs, and the stairs down.
+//!
+//! No sun reaches a station, so its colours are its own light: each face is painted as bright as
+//! the lamps leave it ([`Light`]), and a stair from the street grows brighter towards the top.
+//! The names, the companies' styles and the years of the lights and signs follow the real
+//! subway; which colour a station has, and where its fittings stand, are Claude's choices.
+
+use bevy_math::{Vec2, Vec3, Vec3Swizzles};
+use bevy_mesh::Mesh;
+use timefly_core::transport::subway::{BED_M, Division, STAIR_HALF_M, STAIR_WALL_M, Station};
+
+use super::letters::{self, Board};
+use super::paint::{ALL, Colour, Faces, Paint, STANDING, TILE_M, dim, rgb};
+use super::{BODY_HALF_M, BuiltHall, Era, Plan, Run, TUNNEL_M, Use, Wall, inside, spaced};
+
+/// The three parts of a station's inside: its tiled faces, its plain ones and its lights.
+pub struct Interior {
+    pub tiled: Mesh,
+    pub plain: Mesh,
+    pub glow: Mesh,
+}
+
+/// How bright the lamps leave each kind of face.
+struct Light;
+impl Light {
+    const WALL: f32 = 0.96;
+    const FLOOR: f32 = 0.84;
+    const CEILING: f32 = 0.76;
+    const BED: f32 = 0.46;
+    const TUNNEL: f32 = 0.16;
+    /// At the top of a stair from the street.
+    const DAY: f32 = 1.05;
+}
+
+const BASE_M: f32 = 0.22;
+const BAND_LOW_M: f32 = 2.02;
+const BAND_HIGH_M: f32 = 2.42;
+const RISER_M: f32 = 0.175;
+const NAME_EVERY_M: f32 = 13.7;
+
+/// A station's own colours.
+struct Look {
+    tile: Colour,
+    band: Colour,
+    edge: Colour,
+    /// The name's ground and its letters.
+    tablet: [Colour; 2],
+    steel: Colour,
+}
+
+impl Look {
+    fn of(station: &Station) -> Self {
+        let seed = station
+            .stop
+            .bytes()
+            .fold(7u32, |h, b| h.wrapping_mul(31).wrapping_add(u32::from(b)));
+        let pick = |of: &[u32], salt: u32| rgb(of[(seed / salt) as usize % of.len()]);
+        let steel = pick(
+            &[0x2f5d46, 0x27466e, 0x6b2a2a, 0x57605f, 0x8a7a3e, 0x35606b],
+            5,
+        );
+        let (band, edge) = match station.division {
+            // The first subway's mosaics: deep blues, greens and reds in buff frames.
+            Division::Irt => (
+                pick(&[0x1f4f7a, 0x2c6b4f, 0x7a2f2c, 0x5b4a86, 0x8a6a24], 1),
+                rgb(0xc9b27a),
+            ),
+            Division::Bmt => (
+                pick(&[0x2a6a8c, 0x8c4a2a, 0x3f7a4a, 0x7b3f5a, 0x4a5aa0], 1),
+                rgb(0x9fb4b0),
+            ),
+            // The city's own lines had one plain colour to a station, with a darker edge.
+            Division::Ind => {
+                let c = pick(&[0x7a3f8f, 0x2f6fb3, 0x2f8a55, 0xd9a22b, 0xb8342f], 1);
+                (c, dim(c, 0.45))
+            }
+        };
+        let tablet = match station.division {
+            Division::Ind => [dim(band, 0.55), rgb(0xf4f4ee)],
+            _ => [dim(band, 0.8), rgb(0xf0ead6)],
+        };
+        Self {
+            tile: rgb(0xf1efe6),
+            band,
+            edge,
+            tablet,
+            steel,
+        }
+    }
+}
+
+struct Works<'a> {
+    plan: &'a Plan,
+    station: &'a Station,
+    era: Era,
+    look: Look,
+    tiled: Paint,
+    plain: Paint,
+    glow: Paint,
+}
+
+/// Everything under the street of `plan`, in the metres of its origin.
+pub fn interior(plan: &Plan, station: &Station, era: Era) -> Interior {
+    let mut w = Works {
+        plan,
+        station,
+        era,
+        look: Look::of(station),
+        tiled: Paint::default(),
+        plain: Paint::default(),
+        glow: Paint::default(),
+    };
+    for wall in &plan.walls {
+        w.wall(wall);
+    }
+    w.ceilings_and_floors();
+    for hall in &plan.halls {
+        w.platforms(hall);
+        w.tracks(hall);
+        w.columns(hall);
+        w.platform_lights(hall);
+        w.platform_signs(hall);
+    }
+    for run in &plan.runs {
+        w.stair(run);
+    }
+    w.turnstiles();
+    Interior {
+        tiled: w.tiled.mesh(),
+        plain: w.plain.mesh(),
+        glow: w.glow.mesh(),
+    }
+}
+
+fn up(p: Vec2, y: f32) -> Vec3 {
+    Vec3::new(p.x, y, p.y)
+}
+
+/// `line` with each end moved `by` metres on.
+fn longer(line: &[Vec2], by: f32) -> Vec<Vec2> {
+    let mut out = line.to_vec();
+    let n = out.len();
+    out[0] -= (line[1] - line[0]).normalize_or_zero() * by;
+    out[n - 1] += (line[n - 1] - line[n - 2]).normalize_or_zero() * by;
+    out
+}
+
+fn midway(a: &[Vec2], b: &[Vec2]) -> Vec<Vec2> {
+    a.iter().zip(b).map(|(a, b)| (a + b) / 2.0).collect()
+}
+
+fn near_line(p: Vec2, line: &[Vec2]) -> bool {
+    line.windows(2).any(|w| {
+        let d = w[1] - w[0];
+        let t = ((p - w[0]).dot(d) / d.length_squared()).clamp(0.0, 1.0);
+        (w[0] + d * t).distance(p) < 0.12
+    })
+}
+
+impl Works<'_> {
+    fn in_a_stair(&self, p: Vec2, low: f32, high: f32) -> bool {
+        self.plan.runs.iter().any(|r| {
+            let quad = r.plan(-0.8, r.length + 0.5, BODY_HALF_M + 0.35);
+            r.foot() < high && r.top.y > low && inside(p, p + Vec2::splat(1e-3), &quad).is_some()
+        })
+    }
+
+    /// Whether this wall of a hall stands on a track bed.
+    fn on_bed(&self, wall: &Wall) -> bool {
+        let Use::Hall(i) = wall.kind else {
+            return false;
+        };
+        let hall = &self.plan.halls[i];
+        let mid = (wall.from + wall.to) / 2.0;
+        (0..2).any(|k| !hall.on_platform[k] && near_line(mid, &hall.walls[k]))
+    }
+
+    fn wall(&mut self, wall: &Wall) {
+        let ends = (wall.from, wall.to);
+        if wall.kind == Use::Tunnel {
+            let c = [0x5a5751, 0x4a4843].map(rgb);
+            let lit = Light::TUNNEL;
+            let q = [
+                up(wall.from, wall.floor),
+                up(wall.to, wall.floor),
+                up(wall.to, wall.top),
+                up(wall.from, wall.top),
+            ];
+            self.plain.quad(q, dim(c[0], lit), up(wall.inward, 0.0));
+            return;
+        }
+        let l = Light::WALL;
+        let tile = |by: f32| dim(self.look.tile, l * by);
+        let f = wall.floor;
+        let (base, band, edge) = (rgb(0x6d6a62), self.look.band, self.look.edge);
+        let mut bands = vec![
+            (f, f + BASE_M, [dim(base, l), dim(base, l)]),
+            (f + BASE_M, f + BAND_LOW_M, [tile(0.92), tile(1.0)]),
+            (f + BAND_LOW_M, f + BAND_LOW_M + 0.05, [dim(edge, l); 2]),
+            (
+                f + BAND_LOW_M + 0.05,
+                f + BAND_HIGH_M - 0.05,
+                [dim(band, l); 2],
+            ),
+            (f + BAND_HIGH_M - 0.05, f + BAND_HIGH_M, [dim(edge, l); 2]),
+            (f + BAND_HIGH_M, wall.top, [tile(1.0), tile(0.86)]),
+        ];
+        if self.on_bed(wall) {
+            let dark = rgb(0x4f4b44);
+            bands.insert(
+                0,
+                (f - BED_M as f32, f, [dim(dark, Light::BED), dim(dark, l)]),
+            );
+        }
+        for (low, high, colours) in bands {
+            self.tiled
+                .band(ends, (low, high), colours, 0.0, wall.inward);
+        }
+        self.names(wall);
+    }
+
+    /// The station's name along a wall, on tablets, or on the coloured band itself.
+    fn names(&mut self, wall: &Wall) {
+        let along = wall.to - wall.from;
+        let length = along.length();
+        let platform = matches!(wall.kind, Use::Hall(_));
+        let name = letters::shown(&self.station.name, 22);
+        let own_band = self.station.division == Division::Ind;
+        let height = if own_band { 0.2 } else { 0.24 };
+        let wide = letters::width(&name, height) + 0.36;
+        if length < wide + 0.6 || !(platform || length > 9.0) {
+            return;
+        }
+        // Text runs to the reader's right: the way of the wall as seen from the room.
+        let mut dir = along / length;
+        if up(dir, 0.0).cross(Vec3::Y).dot(up(wall.inward, 0.0)) < 0.0 {
+            dir = -dir;
+        }
+        let count = ((length - wide) / NAME_EVERY_M).floor() as usize + 1;
+        let first = (length - (count - 1) as f32 * NAME_EVERY_M) / 2.0;
+        let y = if own_band {
+            (BAND_LOW_M + BAND_HIGH_M) / 2.0
+        } else {
+            1.62
+        };
+        let l = Light::WALL;
+        for i in 0..count {
+            let at = wall.from + along / length * (first + i as f32 * NAME_EVERY_M);
+            let board = Board {
+                centre: up(at, wall.floor + y) + up(wall.inward, 0.0) * 0.012,
+                along: up(dir, 0.0),
+                out: up(wall.inward, 0.0),
+            };
+            let half = Vec2::new(wide / 2.0, height / 2.0 + 0.13);
+            let [ground, ink] = self.look.tablet.map(|c| dim(c, l));
+            if !own_band {
+                board.panel(
+                    &mut self.plain,
+                    Vec2::ZERO,
+                    half + 0.09,
+                    0.0,
+                    dim(self.look.edge, l),
+                );
+                board.panel(
+                    &mut self.plain,
+                    Vec2::ZERO,
+                    half + 0.045,
+                    0.004,
+                    dim(self.look.band, l),
+                );
+                board.panel(&mut self.plain, Vec2::ZERO, half, 0.008, ground);
+            } else {
+                board.panel(
+                    &mut self.plain,
+                    Vec2::ZERO,
+                    half - Vec2::Y * 0.06,
+                    0.004,
+                    ground,
+                );
+            }
+            board.write(&mut self.plain, &name, Vec2::ZERO, height, 0.014, ink);
+        }
+    }
+
+    fn flat(&mut self, piece: &[Vec2], y: f32, colour: Colour, facing: Vec3) {
+        let corners: Vec<_> = piece
+            .iter()
+            .map(|&p| (up(p, y), colour, Vec2::ZERO))
+            .collect();
+        self.plain.face(&corners, facing);
+    }
+
+    fn ceilings_and_floors(&mut self) {
+        for (piece, y, kind) in &self.plan.ceilings {
+            let c = match kind {
+                Use::Tunnel => dim(rgb(0x4a4843), Light::TUNNEL),
+                _ => dim(rgb(0xe6e1d2), Light::CEILING),
+            };
+            self.flat(piece, *y, c, Vec3::NEG_Y);
+        }
+        for (piece, y, _) in &self.plan.floors {
+            self.flat(piece, *y, dim(rgb(0x9b978d), Light::FLOOR), Vec3::Y);
+        }
+        for space in &self.plan.spaces {
+            let (y, light) = match space.kind {
+                Use::Hall(_) => (space.floor - BED_M as f32, Light::BED),
+                Use::Tunnel => (space.floor, Light::TUNNEL),
+                _ => continue,
+            };
+            self.flat(&space.corners, y, dim(rgb(0x4b463e), light), Vec3::Y);
+        }
+        // Lamps down the middle of the passages and in rows across the ticket halls.
+        for space in &self.plan.spaces {
+            if !matches!(space.kind, Use::TicketHall | Use::Passage) {
+                continue;
+            }
+            let c = space.corners;
+            let (mut a, mut b) = (c[1] - c[0], c[2] - c[1]);
+            let mut from = c[0];
+            if a.length() < b.length() {
+                (a, b, from) = (b, -a, c[1]);
+            }
+            let rows = (b.length() / 5.0).round().max(1.0) as usize;
+            let along = a.normalize_or_zero();
+            for r in 0..rows {
+                let line = b * ((r as f32 + 0.5) / rows as f32);
+                let n = (a.length() / 3.6).round().max(1.0) as usize;
+                for i in 0..n {
+                    let p = from + line + a * ((i as f32 + 0.5) / n as f32);
+                    let y = space.floor + space.height;
+                    if !self.in_a_stair(p, space.floor + 0.5, y + 0.5) {
+                        self.lamp(p, y, along);
+                    }
+                }
+            }
+        }
+    }
+
+    /// A lamp on the ceiling at `p`: a tube, or in the early years a bare bulb.
+    fn lamp(&mut self, p: Vec2, y: f32, along: Vec2) {
+        let dir = up(along, 0.0);
+        if self.era.tubes() {
+            let c = up(p, y - 0.07);
+            self.plain
+                .block(c, dir, Vec3::new(0.66, 0.05, 0.1), rgb(0xb9bcb8), ALL);
+            let q = [
+                (-0.62, -0.045),
+                (0.62, -0.045),
+                (0.62, 0.045),
+                (-0.62, 0.045),
+            ]
+            .map(|(u, v)| up(p + along * u + along.perp() * v, y - 0.126));
+            self.glow.quad(q, dim(rgb(0xf3fbff), 1.5), Vec3::NEG_Y);
+        } else {
+            self.plain
+                .bar(up(p, y), up(p, y - 0.12), [0.03, 0.03], 6, rgb(0x3a3630));
+            self.glow.ball(
+                up(p, y - 0.19),
+                0.075,
+                dim(rgb(0xffe6b0), 1.3),
+                dim(rgb(0xffe6b0), 1.7),
+            );
+        }
+    }
+
+    fn platforms(&mut self, hall: &BuiltHall) {
+        let y = hall.floor;
+        let tops = self.plan.platform_tops(hall);
+        for piece in tops.iter().flatten() {
+            self.flat(piece, y, dim(rgb(0xa09c92), Light::FLOOR), Vec3::Y);
+        }
+        let last = hall.platforms.len() - 1;
+        for (i, [left, right]) in hall.platforms.iter().enumerate() {
+            let walled = [
+                i == 0 && hall.on_platform[0],
+                i == last && hall.on_platform[1],
+            ];
+            for (edge, other, wall) in [(left, right, walled[0]), (right, left, walled[1])] {
+                if wall {
+                    continue;
+                }
+                for k in 1..edge.len() {
+                    let (a, b) = (edge[k - 1], edge[k]);
+                    let back = (
+                        (other[k - 1] - a).normalize_or_zero(),
+                        (other[k] - b).normalize_or_zero(),
+                    );
+                    let out = -up(back.0, 0.0);
+                    let low = y - BED_M as f32;
+                    self.plain.quad(
+                        [up(a, low), up(b, low), up(b, y), up(a, y)],
+                        dim(rgb(0x6b675f), Light::BED * 1.3),
+                        out,
+                    );
+                    // The warning strip along the edge.
+                    let (strip, wide) = if self.era.year >= 1990 {
+                        (rgb(0xe8b81c), 0.6)
+                    } else {
+                        (rgb(0xc9c3b2), 0.14)
+                    };
+                    let q = [a, b, b + back.1 * wide, a + back.0 * wide].map(|p| up(p, y + 0.006));
+                    self.plain.quad(q, dim(strip, Light::FLOOR * 1.15), Vec3::Y);
+                }
+            }
+            // Benches down the middle, clear of the stairs.
+            let mid = midway(left, right);
+            for (n, (p, dir)) in spaced(&mid, 9.14).enumerate() {
+                if n % 2 == 1 && !self.in_a_stair(p, y, y + 2.0) {
+                    let wood = dim(rgb(0x7a5230), Light::WALL);
+                    let along = up(dir, 0.0);
+                    self.plain.block(
+                        up(p, y + 0.43),
+                        along,
+                        Vec3::new(0.95, 0.03, 0.24),
+                        wood,
+                        STANDING,
+                    );
+                    for e in [-0.8, 0.8] {
+                        self.plain.block(
+                            up(p + dir * e, y + 0.2),
+                            along,
+                            Vec3::new(0.03, 0.2, 0.22),
+                            wood,
+                            STANDING,
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    fn tracks(&mut self, hall: &BuiltHall) {
+        let bed = hall.floor - BED_M as f32;
+        let bar = Faces {
+            ends: false,
+            bottom: false,
+        };
+        for track in &hall.tracks {
+            let line = longer(track, TUNNEL_M as f32);
+            let light = |p: Vec2| {
+                let inside = near_line(p, track);
+                if inside {
+                    Light::BED * 1.4
+                } else {
+                    Light::TUNNEL
+                }
+            };
+            for (p, dir) in spaced(&line, 0.62) {
+                let (a, b) = (dir * 0.12, dir.perp() * 1.25);
+                let q = [p - a - b, p + a - b, p + a + b, p - a + b].map(|p| up(p, bed + 0.1));
+                self.plain.quad(q, dim(rgb(0x5a4636), light(p)), Vec3::Y);
+            }
+            for (off, height, wide, colour) in [
+                (-0.7175, 0.13, 0.036, 0xb9b6b0),
+                (0.7175, 0.13, 0.036, 0xb9b6b0),
+                // The third rail under its board.
+                (1.38, 0.2, 0.13, 0x7d6a4c),
+            ] {
+                for w in line.windows(2) {
+                    let dir = (w[1] - w[0]).normalize_or_zero();
+                    let side = dir.perp() * off;
+                    let (a, b) = (w[0] + side, w[1] + side);
+                    self.plain.block(
+                        up((a + b) / 2.0, bed + 0.1 + height / 2.0),
+                        up(dir, 0.0),
+                        Vec3::new(a.distance(b) / 2.0, height / 2.0, wide),
+                        dim(rgb(colour), Light::BED * 1.3),
+                        bar,
+                    );
+                }
+            }
+            // A signal beside the far end of each track.
+            let n = track.len();
+            let dir = (track[n - 1] - track[n - 2]).normalize_or_zero();
+            let p = track[n - 1] + dir * 3.0 + dir.perp() * 1.5;
+            self.glow
+                .ball(up(p, hall.floor + 1.1), 0.07, rgb(0x2bd86a), rgb(0x2bd86a));
+            self.glow.ball(
+                up(p, hall.floor + 0.8),
+                0.07,
+                dim(rgb(0xd83a2b), 0.15),
+                dim(rgb(0xd83a2b), 0.15),
+            );
+        }
+    }
+
+    fn columns(&mut self, hall: &BuiltHall) {
+        let steel = self.look.steel;
+        for p in hall.columns() {
+            let low = if self.over_platform(hall, p) {
+                hall.floor
+            } else {
+                hall.floor - BED_M as f32
+            };
+            let top = hall.floor + hall.height;
+            let along = up(
+                (hall.walls[0][1] - hall.walls[0][0]).normalize_or_zero(),
+                0.0,
+            );
+            // An H of rolled steel: two flanges and the web between them.
+            let mid = up(p, (low + top) / 2.0);
+            let tall = (top - low) / 2.0;
+            let across = along.cross(Vec3::Y);
+            for side in [-0.12, 0.12] {
+                self.plain.block(
+                    mid + across * side,
+                    along,
+                    Vec3::new(0.14, tall, 0.018),
+                    dim(steel, Light::WALL),
+                    STANDING,
+                );
+            }
+            self.plain.block(
+                mid,
+                along,
+                Vec3::new(0.014, tall, 0.11),
+                dim(steel, Light::WALL * 0.8),
+                STANDING,
+            );
+        }
+        // Beams over the columns, across the hall.
+        let (a, b) = (&hall.walls[0], &hall.walls[1]);
+        for ((p, _), (q, _)) in spaced(a, 4.57).zip(spaced(b, 4.57)) {
+            let mid = (p + q) / 2.0;
+            let y = hall.floor + hall.height - 0.11;
+            if self.in_a_stair(mid, y - 0.5, y + 0.5) {
+                continue;
+            }
+            let across = (q - p).normalize_or_zero();
+            self.plain.block(
+                up(mid, y),
+                up(across, 0.0),
+                Vec3::new(p.distance(q) / 2.0, 0.11, 0.12),
+                dim(rgb(0xd9d3c2), Light::CEILING),
+                Faces {
+                    ends: false,
+                    bottom: true,
+                },
+            );
+        }
+    }
+
+    fn over_platform(&self, hall: &BuiltHall, p: Vec2) -> bool {
+        hall.platforms.iter().any(|[l, r]| {
+            (1..l.len()).any(|i| {
+                inside(p, p + Vec2::splat(1e-3), &[l[i - 1], l[i], r[i], r[i - 1]]).is_some()
+            })
+        })
+    }
+
+    fn platform_lights(&mut self, hall: &BuiltHall) {
+        let y = hall.floor + hall.height - if self.era.tubes() { 0.24 } else { 0.22 };
+        for [left, right] in &hall.platforms {
+            let width = left[0].distance(right[0]);
+            let rows: &[f32] = if width > 7.0 { &[0.25, 0.75] } else { &[0.5] };
+            for &t in rows {
+                let line: Vec<Vec2> = left.iter().zip(right).map(|(a, b)| a.lerp(*b, t)).collect();
+                for (p, dir) in spaced(&line, 4.57 / 2.0) {
+                    if !self.in_a_stair(p, y - 0.5, y + 0.5) {
+                        self.lamp(p, y, dir);
+                    }
+                }
+            }
+        }
+    }
+
+    /// The signs that hang over the platforms and tell the station and its trains.
+    fn platform_signs(&mut self, hall: &BuiltHall) {
+        let name = letters::shown(&self.station.name, 20);
+        let y = hall.floor + hall.height - 0.85;
+        let black = self.era.black_signs();
+        let discs = if black {
+            self.station.routes.len().min(6)
+        } else {
+            0
+        };
+        let height = 0.15;
+        let wide = letters::width(&name, height) + 0.3 + discs as f32 * 0.3;
+        for [left, right] in &hall.platforms {
+            for (p, dir) in spaced(&midway(left, right), 27.4) {
+                if self.in_a_stair(p, y - 0.4, y + 0.4) {
+                    continue;
+                }
+                let across = up(dir.perp(), 0.0);
+                let front = Board {
+                    centre: up(p, y),
+                    along: across,
+                    out: across.cross(Vec3::Y),
+                };
+                let half = Vec2::new(wide / 2.0, 0.17);
+                let (ground, ink) = if black {
+                    (rgb(0x111111), rgb(0xf6f6f2))
+                } else {
+                    (rgb(0x16325c), rgb(0xf6f6f2))
+                };
+                self.plain.block(
+                    front.centre,
+                    across,
+                    Vec3::new(half.x, half.y, 0.03),
+                    ground,
+                    ALL,
+                );
+                for e in [-0.8, 0.8] {
+                    let q = up(p, 0.0) + across * (e * half.x);
+                    self.plain.bar(
+                        q.with_y(y + 0.17),
+                        q.with_y(hall.floor + hall.height),
+                        [0.012, 0.012],
+                        5,
+                        rgb(0x303030),
+                    );
+                }
+                for board in [
+                    Board {
+                        centre: front.centre + front.out * 0.034,
+                        ..front
+                    },
+                    front.back(0.034),
+                ] {
+                    let mut x = -half.x + 0.2;
+                    for r in self.station.routes.iter().take(discs) {
+                        let ink = letters::route(r).map(rgb);
+                        board.disc(&mut self.plain, Vec2::new(x, 0.0), 0.125, r, ink);
+                        x += 0.3;
+                    }
+                    let middle = (x - 0.1 + half.x - 0.1) / 2.0;
+                    board.write(
+                        &mut self.plain,
+                        &name,
+                        Vec2::new(middle, 0.0),
+                        height,
+                        0.004,
+                        ink,
+                    );
+                }
+            }
+        }
+    }
+
+    fn stair(&mut self, run: &Run) {
+        let half = STAIR_HALF_M as f32;
+        let day = |u: f32| {
+            if run.street.is_none() {
+                return Light::WALL;
+            }
+            let t = (u / (run.open * 1.5)).clamp(0.0, 1.0);
+            Light::DAY + (Light::WALL - Light::DAY) * t
+        };
+        // The steps.
+        let steps = (run.drop / RISER_M).round().max(1.0);
+        let (rise, tread) = (run.drop / steps, run.length / steps);
+        let down = up(run.along, 0.0);
+        for i in 0..steps as usize {
+            let u = i as f32 * tread;
+            let y = run.top.y - i as f32 * rise;
+            let l = day(u) * 0.86;
+            let riser = [
+                run.at(u, -half, y),
+                run.at(u, half, y),
+                run.at(u, half, y - rise),
+                run.at(u, -half, y - rise),
+            ];
+            self.plain.quad(riser, dim(rgb(0x6e6a62), l), down);
+            let step = |from: f32, to: f32, y: f32| {
+                [(from, -half), (to, -half), (to, half), (from, half)].map(|(u, v)| run.at(u, v, y))
+            };
+            self.plain
+                .quad(step(u, u + tread, y - rise), dim(rgb(0x9a958a), l), Vec3::Y);
+            self.plain.quad(
+                step(u + tread - 0.05, u + tread, y - rise + 0.004),
+                dim(rgb(0xc9b24a), l),
+                Vec3::Y,
+            );
+        }
+        // Its walls inside, course by course of one height so that the tiles stay level, and the
+        // rail along each.
+        let walls = [half, -half];
+        for v in walls {
+            let inward = -run.along.perp() * v.signum();
+            let mut cut = vec![0.0, run.open * 0.5, run.open, run.length];
+            cut.dedup();
+            for k in 1..cut.len() {
+                let (a, b) = (cut[k - 1], cut[k]);
+                let top = |u: f32| {
+                    if b <= run.open + 1e-3 {
+                        run.top.y
+                    } else {
+                        run.soffit(u)
+                    }
+                };
+                let corner = |u: f32, y: f32| {
+                    (
+                        run.at(u, v, y),
+                        dim(self.look.tile, day(u)),
+                        Vec2::new(u, -y) / TILE_M,
+                    )
+                };
+                self.tiled.face(
+                    &[
+                        corner(a, run.floor(a) - 0.2),
+                        corner(b, run.floor(b) - 0.2),
+                        corner(b, top(b)),
+                        corner(a, top(a)),
+                    ],
+                    up(inward, 0.0),
+                );
+            }
+            let rail = v - 0.07 * v.signum();
+            self.plain.bar(
+                run.at(0.15, rail, run.floor(0.15) + 0.92),
+                run.at(run.length, rail, run.foot() + 0.92),
+                [0.025, 0.025],
+                6,
+                dim(rgb(0xa8adb0), Light::WALL),
+            );
+        }
+        // The ceiling over it, and the edge of the street or floor it goes in under.
+        let c = [
+            (run.open, -half),
+            (run.length, -half),
+            (run.length, half),
+            (run.open, half),
+        ]
+        .map(|(u, v)| run.at(u, v, run.soffit(u)));
+        self.plain
+            .quad(c, dim(rgb(0xe6e1d2), Light::CEILING), Vec3::NEG_Y);
+        let edge = |y: f32, v: f32| run.at(run.open, v, y);
+        let high = run.top.y + if run.street.is_some() { 0.1 } else { 0.0 };
+        let low = run.soffit(run.open);
+        self.plain.quad(
+            [
+                edge(low, -half),
+                edge(low, half),
+                edge(high, half),
+                edge(high, -half),
+            ],
+            dim(rgb(0xcfc9b8), day(run.open)),
+            -down,
+        );
+        if run.street.is_none() {
+            self.stairwell(run);
+            self.guard(run);
+        } else if self.station.direct {
+            self.stairwell(run);
+        }
+    }
+
+    /// The outside of a stair that stands in a hall.
+    fn stairwell(&mut self, run: &Run) {
+        let low = run.foot();
+        let top = low + run.arrival;
+        let back = -(STAIR_WALL_M as f32);
+        let half = BODY_HALF_M;
+        let l = Light::WALL;
+        let tile = [dim(self.look.tile, l * 0.9), dim(self.look.tile, l * 0.85)];
+        let p = |u: f32, v: f32| run.at(u, v, 0.0).xz();
+        let band = [dim(self.look.band, l); 2];
+        for (a, b, out) in [
+            (p(back, half), p(run.length, half), run.along.perp()),
+            (p(back, -half), p(run.length, -half), -run.along.perp()),
+            (p(back, -half), p(back, half), -run.along),
+        ] {
+            for (y0, y1, c) in [
+                (low, low + BAND_LOW_M, tile),
+                (low + BAND_LOW_M, low + BAND_HIGH_M, band),
+                (low + BAND_HIGH_M, top, tile),
+            ] {
+                self.tiled.band((a, b), (y0, y1), c, 0.0, out);
+            }
+        }
+        // The ends of its walls, either side of the way out.
+        for v in [half - 0.1, -half + 0.1] {
+            let (a, b) = (p(run.length, v - 0.1), p(run.length, v + 0.1));
+            self.tiled.band((a, b), (low, top), tile, 0.0, run.along);
+        }
+    }
+
+    /// The railing round the opening in the floor a stair goes down through.
+    fn guard(&mut self, run: &Run) {
+        let half = BODY_HALF_M - 0.08;
+        let y = run.top.y;
+        let steel = dim(rgb(0x8f9698), Light::WALL);
+        let far = run.open + 0.1;
+        for (a, b) in [
+            ((0.0, half), (far, half)),
+            ((far, half), (far, -half)),
+            ((far, -half), (0.0, -half)),
+        ] {
+            let (a, b) = (run.at(a.0, a.1, y), run.at(b.0, b.1, y));
+            for h in [0.5, 1.0] {
+                self.plain
+                    .bar(a + Vec3::Y * h, b + Vec3::Y * h, [0.025; 2], 6, steel);
+            }
+            let n = (a.distance(b) / 1.3).ceil() as usize;
+            for i in 0..=n {
+                let p = a.lerp(b, i as f32 / n as f32);
+                self.plain.bar(p, p + Vec3::Y, [0.022; 2], 5, steel);
+            }
+        }
+    }
+
+    fn turnstiles(&mut self) {
+        for (p, along) in self.plan.turnstiles() {
+            let y = -self.station.floor as f32;
+            let (body, dir) = (dim(rgb(0xa9b0b2), Light::WALL), up(along, 0.0));
+            self.plain.block(
+                up(p, y + 0.5),
+                dir,
+                Vec3::new(0.55, 0.5, 0.12),
+                body,
+                STANDING,
+            );
+            let hub = up(p + along.perp() * 0.13, y + 0.82);
+            let out = up(along.perp(), 0.0);
+            for k in 0..3 {
+                let (s, c) = (k as f32 * std::f32::consts::TAU / 3.0 + 0.4).sin_cos();
+                let tip = hub + out * 0.42 + (dir * c + Vec3::Y * s) * 0.2;
+                self.plain.bar(hub, tip, [0.02; 2], 5, body);
+            }
+        }
+    }
+}

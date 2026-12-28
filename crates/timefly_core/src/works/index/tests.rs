@@ -26,6 +26,9 @@ const LOOKUPS: &[(&str, Lookup)] = &[
     ("overlaps_landmark", |w, p| {
         w.overlaps_landmark(p, DVec2::X, BLOCK)
     }),
+    ("overlaps_stair", |w, p| {
+        w.overlaps_stair(p, DVec2::X, BLOCK)
+    }),
     ("overlaps_wall", |w, p| w.overlaps_wall(p, DVec2::X, BLOCK)),
     ("walled_across", |w, p| w.walled_across(p, p + BLOCK)),
     ("on_open_ground", |w, p| w.on_open_ground(p)),

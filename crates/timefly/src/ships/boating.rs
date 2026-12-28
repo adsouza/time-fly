@@ -1,0 +1,728 @@
+//! The boats of boating places in region worlds (Venice's gondolas and water buses): the shell over
+//! [`timefly_core::maritime::rounds`].
+//!
+//! - **Building** ([`stream_boating`]): once the region's boats are on its grid, each place in it
+//!   ([`timefly_core::maritime::BoatingPlace`]) whose canals hold water at that year gets the
+//!   traffic of its vessels: their rounds and berths, worked out a slice a frame.
+//! - **Each frame** ([`pose_boating`]): a boat's place on its round is a function of the clock. It
+//!   floats at the canal's level, rowed by its own beat; a water bus trails a wake.
+//! - **Berths** are [`harbour::Moored`] boats without their rowers. Those under a mapped landing
+//!   stage are cast off when its settlement tile shows ([`clear_stages`]).
+
+use std::sync::{Arc, Mutex};
+use std::task::{Context, Poll, Waker};
+
+use bevy::math::{DVec2, DVec3};
+use bevy::prelude::*;
+use timefly_core::discoveries::Find;
+use timefly_core::flight::obstacles::Obstacle;
+use timefly_core::geo::{GeoDir, geo_to_render};
+use timefly_core::landmarks::canals::{Piece, for_region, shipped_courses, shoal_m};
+use timefly_core::maritime::harbours::Berth;
+use timefly_core::maritime::motion::{slot_seed, sway};
+use timefly_core::maritime::rounds::{Channel, Service, Traffic, traffic};
+use timefly_core::maritime::{BoatingPlace, Vessel, Water, shipped_table, shipped_vessels};
+use timefly_core::region::grid::{RegionGrid, RegionSpec};
+use timefly_core::settlement::layout::OrientedRect;
+use timefly_core::terrain::blended_water;
+use timefly_core::work::Checkpoint;
+
+use super::harbour::Moored;
+use super::{
+    BoatPose, ShipAssets, ShipStroke, Ships, TRACE_BUDGET, WAKE_LIFT_M, craft, dropped, inside,
+    kit_heights, over_water, spawn_hull, spawn_wake, wake_placement, wake_size,
+};
+use crate::application::flight::FlyEye;
+use crate::render_origin::RenderOrigin;
+use crate::scene::RegionCamera;
+use crate::scene::obstacles::OBSTACLE_REACH_M;
+use crate::settlement::SettlementTiles;
+use crate::spotting::Spottable;
+use crate::work::{SharedBudget, Slice};
+
+/// How much of a boat's motion at sea it has on a canal.
+const CALM: f64 = 0.35;
+/// How far (radians) a rowed hull turns to and fro with each stroke.
+const YAW_RAD: f32 = 0.012;
+
+/// A vessel's traffic in the region.
+#[derive(Clone, Debug)]
+pub struct Shown {
+    /// Index into [`shipped_vessels`].
+    pub vessel: usize,
+    pub traffic: Traffic,
+    /// The level (m) its canals are held at; `None` where they stand at the water around them.
+    pub level_m: Option<f32>,
+}
+
+type Work = std::pin::Pin<Box<dyn Future<Output = Vec<Shown>> + Send>>;
+
+/// The boating places' boats of the shown region.
+#[derive(Resource, Default)]
+pub struct Boating {
+    grid: Option<Arc<RegionGrid>>,
+    built: bool,
+    work: Option<Mutex<Work>>,
+    shown: Vec<Shown>,
+    entities: Vec<Entity>,
+}
+
+impl Boating {
+    /// The traffic of each vessel there.
+    pub fn shown(&self) -> &[Shown] {
+        &self.shown
+    }
+
+    fn clear(&mut self, commands: &mut Commands) {
+        for e in self.entities.drain(..) {
+            // A berthed one may have been cast off.
+            commands.entity(e).try_despawn();
+        }
+        *self = Boating::default();
+    }
+}
+
+/// A boat on its round: the vessel's index in [`Boating::shown`], its round and its turn on it.
+#[derive(Component, Clone, Debug)]
+pub struct OnRound {
+    pub shown: usize,
+    pub round: usize,
+    pub turn: u32,
+    pub seed: u64,
+    pub wake: Option<Entity>,
+}
+
+/// The boats near enough to the fly to run into.
+#[derive(Resource, Default)]
+pub struct BoatingObstacles(pub Vec<Obstacle>);
+
+/// Where the place's own points are in the region.
+fn local(spec: &RegionSpec, at: GeoDir) -> Option<DVec2> {
+    let place = spec.frame().basis().dir_to_local(geo_to_render(at));
+    place.map(|(x, z)| DVec2::new(x, z))
+}
+
+/// The channels of `place` in the region of `spec`: its canals at that year, and the open water they
+/// lead into; with the reach each canal is of.
+fn channels(place: &BoatingPlace, pieces: &[Piece], spec: &RegionSpec) -> Vec<(String, Channel)> {
+    let canals = pieces.iter().filter(|p| place.holds(&p.reach)).map(|p| {
+        // Clear of a sloping bank's foot.
+        let half_m = (0..p.points.len())
+            .map(|i| (p.half_width(i) - shoal_m(p)).max(0.5))
+            .collect();
+        let canal = Channel {
+            points: p.points.clone(),
+            half_m,
+            open: false,
+        };
+        (p.reach.to_string(), canal)
+    });
+    let open = place.open.iter().filter_map(|o| {
+        let points: Option<Vec<DVec2>> = o.points.iter().map(|p| local(spec, *p)).collect();
+        let points = points?;
+        let half_m = vec![o.half_m; points.len()];
+        Some((
+            o.name.clone(),
+            Channel {
+                points,
+                half_m,
+                open: true,
+            },
+        ))
+    });
+    let mut canals: Vec<_> = canals.collect();
+    for n in &place.narrows {
+        if let Some(at) = local(spec, n.at).filter(|_| n.stands_at(spec.snapshot)) {
+            canals = canals
+                .into_iter()
+                .flat_map(|(reach, canal)| {
+                    let parts = canal.narrowed(at, n.half_m);
+                    parts.into_iter().map(move |part| (reach.clone(), part))
+                })
+                .collect();
+        }
+    }
+    if canals.is_empty() && !place.reaches.is_empty() {
+        // Before the canals were dug.
+        return Vec::new();
+    }
+    canals.into_iter().chain(open).collect()
+}
+
+/// The traffic of every boating place in the region of `spec`.
+pub async fn traffic_in(spec: RegionSpec, checkpoint: &mut impl Checkpoint) -> Vec<Shown> {
+    let mut out = Vec::new();
+    for place in &shipped_table().places {
+        let here = local(&spec, place.at).is_some_and(inside);
+        let sailing: Vec<(usize, &Vessel, bool)> = shipped_vessels()
+            .iter()
+            .enumerate()
+            .filter(|(_, v)| here && v.in_era(spec.snapshot) && craft::is_craft(&v.type_id))
+            .filter_map(|(k, v)| match &v.water {
+                Water::Boating {
+                    place: its,
+                    on_the_line,
+                } if its.id == place.id => Some((k, v, *on_the_line)),
+                _ => None,
+            })
+            .collect();
+        if sailing.is_empty() {
+            continue;
+        }
+        let pieces = for_region(shipped_courses(), &spec);
+        checkpoint.checkpoint().await;
+        let level_m = pieces
+            .iter()
+            .find(|p| place.holds(&p.reach))
+            .and_then(|p| p.look.level_m);
+        let (names, channels): (Vec<_>, Vec<_>) =
+            channels(place, &pieces, &spec).into_iter().unzip();
+        let line = place.line.as_ref().and_then(|line| {
+            let reach = names.iter().position(|n| *n == line.reach)?;
+            let stops: Option<Vec<DVec2>> = line.stops.iter().map(|s| local(&spec, *s)).collect();
+            Some((reach, stops?))
+        });
+        let services: Vec<(usize, Service)> = sailing
+            .into_iter()
+            .filter(|(.., on_the_line)| !on_the_line || line.is_some())
+            .map(|(k, v, on_the_line)| {
+                let service = Service {
+                    name: &v.id,
+                    hull: v.hull,
+                    speed_mps: v.speed_mps,
+                    traffic_per_100km: v.traffic_per_100km,
+                    line: line
+                        .as_ref()
+                        .filter(|_| on_the_line)
+                        .map(|(reach, stops)| (*reach, stops.as_slice())),
+                };
+                (k, service)
+            })
+            .collect();
+        if channels.is_empty() || services.is_empty() {
+            continue;
+        }
+        let (vessels, services): (Vec<usize>, Vec<Service>) = services.into_iter().unzip();
+        let all = traffic(&channels, &services, checkpoint).await;
+        out.extend(vessels.into_iter().zip(all).map(|(vessel, traffic)| Shown {
+            vessel,
+            traffic,
+            level_m: level_m.map(|m| m as f32),
+        }));
+    }
+    out
+}
+
+/// Builds the region's boating places and clears them as the region's boats change.
+pub fn stream_boating(
+    mut commands: Commands,
+    ships: Res<Ships>,
+    assets: Option<Res<ShipAssets>>,
+    mut boating: ResMut<Boating>,
+) {
+    let same = match (&boating.grid, ships.grid()) {
+        (Some(a), Some(b)) => Arc::ptr_eq(a, b),
+        (None, None) => true,
+        _ => false,
+    };
+    let boating = &mut *boating;
+    if !same {
+        boating.clear(&mut commands);
+        boating.grid = ships.grid().cloned();
+    }
+    let (Some(grid), Some(assets), false) = (&boating.grid, assets, boating.built) else {
+        return;
+    };
+    let spec = grid.spec;
+    let work = boating.work.get_or_insert_with(|| {
+        Mutex::new(Box::pin(async move {
+            let mut slice = Slice::new(SharedBudget::new(TRACE_BUDGET));
+            let shown = traffic_in(spec, &mut slice).await;
+            slice.record();
+            if !shown.is_empty() {
+                info!(
+                    slices = slice.count,
+                    longest_ms = slice.longest.as_secs_f64() * 1e3,
+                    "boating places' rounds worked out"
+                );
+            }
+            shown
+        }))
+    });
+    let mut cx = Context::from_waker(Waker::noop());
+    let Poll::Ready(shown) = work.get_mut().unwrap().as_mut().poll(&mut cx) else {
+        return;
+    };
+    boating.work = None;
+    boating.built = true;
+    for (s, one) in shown.iter().enumerate() {
+        let v = &shipped_vessels()[one.vessel];
+        let mut out = 0;
+        for (r, round) in one.traffic.rounds.iter().enumerate() {
+            for turn in 0..round.boats(one.traffic.fleet.headway_s) {
+                out += 1;
+                let root = spawn_hull(&mut commands, &assets, one.vessel, false);
+                let wake = craft::is_motor(&v.type_id)
+                    .then(|| spawn_wake(&mut commands, assets.wake.clone(), &assets));
+                commands.entity(root).insert((
+                    OnRound {
+                        shown: s,
+                        round: r,
+                        turn,
+                        seed: slot_seed(&v.id, (r as u32) << 8 | turn),
+                        wake,
+                    },
+                    crate::audio::SoundLoop {
+                        voice: voice(v),
+                        at_m: DVec3::INFINITY,
+                    },
+                    crate::audio::Carried,
+                ));
+                if let Some(find) = Find::boat(&v.type_id) {
+                    let spottable = Spottable::new(find, v.hull.length_m as f32);
+                    commands.entity(root).insert(spottable);
+                }
+                boating.entities.push(root);
+                boating.entities.extend(wake);
+            }
+        }
+        for (k, berth) in one.traffic.berths.iter().enumerate() {
+            let root = spawn_hull(&mut commands, &assets, one.vessel, true);
+            commands.entity(root).insert((
+                Berthed,
+                Moored {
+                    vessel: one.vessel,
+                    berth: Berth {
+                        at_m: berth.at_m,
+                        heading: berth.heading,
+                    },
+                    seed: slot_seed(&format!("{}-berthed", v.id), k as u32),
+                    level_m: one.level_m,
+                },
+            ));
+            boating.entities.push(root);
+        }
+        info!(
+            vessel = v.id,
+            boats = out,
+            berthed = one.traffic.berths.len(),
+            rounds = one.traffic.rounds.len(),
+            "boats of a boating place"
+        );
+    }
+    boating.shown = shown;
+}
+
+fn voice(v: &Vessel) -> crate::audio::Voice {
+    use crate::audio::{Cue, Voice};
+    Voice::of(if craft::is_motor(&v.type_id) {
+        Cue::BoatMotor
+    } else {
+        Cue::Oars
+    })
+}
+
+/// A boat at its berth in a boating place.
+#[derive(Component)]
+pub struct Berthed;
+
+/// Casts off the berthed boats that lie where the shown settlement has a landing stage.
+pub fn clear_stages(
+    mut commands: Commands,
+    tiles: Option<Res<SettlementTiles>>,
+    boats: Query<(Entity, &Moored), With<Berthed>>,
+    added: Query<(), Added<Berthed>>,
+) {
+    let Some(tiles) = tiles.filter(|t| t.is_changed() || !added.is_empty()) else {
+        return;
+    };
+    if boats.is_empty() {
+        return;
+    }
+    let decks: Vec<_> = tiles
+        .shown()
+        .map(|(_, t)| t.layout.pier_decks())
+        .filter(|d| !d.is_empty())
+        .collect();
+    for (entity, m) in &boats {
+        let hull = &shipped_vessels()[m.vessel].hull;
+        let bounds = OrientedRect {
+            centre: m.berth.at_m.to_array(),
+            half: [hull.length_m * 0.5, hull.beam_m * 0.5],
+            yaw: -m.berth.heading.y.atan2(m.berth.heading.x),
+        };
+        if decks.iter().any(|deck| deck.overlaps(&bounds)) {
+            commands.entity(entity).despawn();
+        }
+    }
+}
+
+/// Where a boat of `shown` floats at `elapsed_s`, and its speed (m/s).
+pub fn round_pose(
+    grid: &RegionGrid,
+    shown: &Shown,
+    boat: &OnRound,
+    elapsed_s: f64,
+) -> Option<(BoatPose, f64)> {
+    let Traffic { fleet, rounds, .. } = &shown.traffic;
+    let round = rounds.get(boat.round)?;
+    let (along, speed) = round.travel(boat.turn, fleet.headway_s, elapsed_s);
+    let at = round.pose(along, fleet.hull.length_m);
+    let level_m = shown
+        .level_m
+        .unwrap_or_else(|| blended_water(grid, at.at_m.x, at.at_m.y).level_m);
+    let s = sway(elapsed_s, boat.seed);
+    let pose = BoatPose {
+        at_m: DVec3::new(at.at_m.x, f64::from(level_m) + CALM * s.heave_m, at.at_m.y),
+        level_m,
+        heading: at.heading,
+        roll: (CALM * s.roll) as f32,
+        pitch: (CALM * s.pitch) as f32,
+        sail: 0.0,
+    };
+    Some((pose, speed))
+}
+
+type Boats<'w, 's> = Query<
+    'w,
+    's,
+    (
+        &'static OnRound,
+        &'static Children,
+        &'static mut Transform,
+        &'static mut Visibility,
+    ),
+    Without<ShipStroke>,
+>;
+type Strokes<'w, 's> =
+    Query<'w, 's, (&'static ShipStroke, &'static mut Transform), Without<OnRound>>;
+type Wakes<'w, 's> = Query<
+    'w,
+    's,
+    (&'static mut Transform, &'static mut Visibility),
+    (Without<OnRound>, Without<ShipStroke>),
+>;
+
+/// Nobody sees an oar move from farther off than this (m).
+const STROKE_RANGE_M: f32 = 1_200.0;
+
+/// Poses every boat on its round for this frame.
+#[allow(clippy::too_many_arguments)]
+pub fn pose_boating(
+    time: Res<Time<Virtual>>,
+    boating: Res<Boating>,
+    origin: Option<Res<RenderOrigin>>,
+    fly: FlyEye,
+    cameras: Query<&GlobalTransform, With<RegionCamera>>,
+    mut boats: Boats,
+    mut strokes: Strokes,
+    mut wakes: Wakes,
+    mut obstacles: ResMut<BoatingObstacles>,
+) {
+    if !obstacles.0.is_empty() {
+        obstacles.0.clear();
+    }
+    let Some(grid) = boating.grid.as_ref() else {
+        return;
+    };
+    let origin = origin.map(|o| *o).unwrap_or_default();
+    let camera = cameras.iter().next().map(GlobalTransform::translation);
+    let fly = fly.spot();
+    let elapsed = time.elapsed_secs_f64();
+    for (boat, children, mut transform, mut visibility) in &mut boats {
+        let Some(shown) = boating.shown.get(boat.shown) else {
+            continue;
+        };
+        let Some((pose, speed)) = round_pose(grid, shown, boat, elapsed) else {
+            continue;
+        };
+        let v = &shipped_vessels()[shown.vessel];
+        // Each to its own beat.
+        let beat = elapsed as f32 + (boat.seed % 997) as f32 * 0.01;
+        let rowed = !craft::is_motor(&v.type_id);
+        let swing = if rowed {
+            YAW_RAD * (beat * std::f32::consts::TAU / craft::STROKE_S).sin()
+        } else {
+            0.0
+        };
+        let yaw = Quat::from_rotation_y(pose.yaw() + swing);
+        let at = origin.to_render(pose.at_m);
+        // So low a hull that the water's pull toward the eye would fill it from a little way off.
+        let reach_m = v.hull.length_m as f32 / 2.0;
+        let (at, scale) = camera.map_or((at, 1.0), |c| over_water(dropped(at, c), c, reach_m));
+        *transform = Transform::from_translation(at)
+            .with_rotation(
+                yaw * Quat::from_rotation_x(pose.roll) * Quat::from_rotation_z(pose.pitch),
+            )
+            .with_scale(Vec3::splat(scale));
+        *visibility = Visibility::Inherited;
+        if camera.is_none_or(|c| c.distance(at) < STROKE_RANGE_M) {
+            for child in children.iter() {
+                if let Ok((stroke, mut t)) = strokes.get_mut(child) {
+                    *t = stroke.pose(beat);
+                }
+            }
+        }
+        if let Some((mut wake, mut seen)) = boat.wake.and_then(|w| wakes.get_mut(w).ok()) {
+            // None while it waits at a stage.
+            let size = wake_size(v.hull.length_m) * 0.7 * (speed / v.speed_mps).min(1.0) as f32;
+            *seen = if size > 0.05 {
+                Visibility::Inherited
+            } else {
+                Visibility::Hidden
+            };
+            let ahead = DVec3::new(pose.heading.x, 0.0, pose.heading.y);
+            let apex = pose.at_m - ahead * (v.hull.length_m / 2.0);
+            let at = DVec3::new(apex.x, f64::from(pose.level_m + WAKE_LIFT_M), apex.z);
+            let at = origin.to_render(at);
+            let (at, scale) = camera.map_or((at, 1.0), |c| wake_placement(dropped(at, c), c, size));
+            *wake = Transform::from_translation(at)
+                .with_rotation(yaw)
+                .with_scale(Vec3::splat(scale * size.max(0.01)));
+        }
+        if let (Some(fly), Some(heights)) = (fly.as_ref(), &kit_heights()[shown.vessel]) {
+            let near = pose.obstacles(v, heights);
+            obstacles.0.extend(
+                near.into_iter()
+                    .filter(|o| o.ground_distance_m(fly.pos_m.xz()) <= OBSTACLE_REACH_M),
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use timefly_core::deep_time::YearsBp;
+    use timefly_core::geo::latlon_to_geo;
+    use timefly_core::maritime::Hull;
+    use timefly_core::maritime::rounds::Pose;
+
+    fn venice(year: i32) -> RegionSpec {
+        let at = geo_to_render(latlon_to_geo(45.4371, 12.3345));
+        RegionSpec::new(at, YearsBp::of_year(year), 7)
+    }
+
+    fn sail(year: i32) -> Vec<Shown> {
+        bevy::tasks::block_on(traffic_in(venice(year), &mut ()))
+    }
+
+    fn type_of(s: &Shown) -> &'static str {
+        &shipped_vessels()[s.vessel].type_id
+    }
+
+    /// Every boat out at `elapsed_s`, and those at their berths.
+    fn afloat(shown: &[Shown], elapsed_s: f64) -> Vec<(Pose, Hull)> {
+        let mut out = Vec::new();
+        for Traffic {
+            fleet,
+            rounds,
+            berths,
+        } in shown.iter().map(|s| &s.traffic)
+        {
+            for round in rounds {
+                for turn in 0..round.boats(fleet.headway_s) {
+                    let (along, _) = round.travel(turn, fleet.headway_s, elapsed_s);
+                    out.push((round.pose(along, fleet.hull.length_m), fleet.hull));
+                }
+            }
+            out.extend(berths.iter().map(|p| (*p, fleet.hull)));
+        }
+        out
+    }
+
+    /// The hull's outline, sixteen points round it.
+    fn marks((p, h): &(Pose, Hull)) -> Vec<DVec2> {
+        const N: usize = 8;
+        let across = DVec2::new(-p.heading.y, p.heading.x) * h.beam_m * 0.5;
+        let along = p.heading * h.length_m * 0.5;
+        // Narrowing to both ends, a water bus only close to them.
+        let fullness = if h.length_m > 15.0 { 7.0 } else { 2.3 };
+        let edge = |k: usize, side: f64| {
+            let u = (k as f64 / N as f64 * 2.0 - 1.0) * side;
+            p.at_m + along * u + across * side * (1.0 - u.abs().powf(fullness))
+        };
+        (0..N)
+            .map(|k| edge(k, 1.0))
+            .chain((0..N).map(|k| edge(k, -1.0)))
+            .collect()
+    }
+
+    /// How far (m) apart two outlines are, 0 where one is in the other.
+    fn between(a: &[DVec2], b: &[DVec2]) -> f64 {
+        let outside = |ring: &[DVec2], p: DVec2| {
+            let (mut near, mut inside) = (f64::MAX, true);
+            for (k, &from) in ring.iter().enumerate() {
+                let edge = ring[(k + 1) % ring.len()] - from;
+                let t = ((p - from).dot(edge) / edge.length_squared()).clamp(0.0, 1.0);
+                near = near.min(p.distance(from + edge * t));
+                inside &= edge.perp_dot(p - from) <= 0.0;
+            }
+            if inside { 0.0 } else { near }
+        };
+        let one = a.iter().map(|&p| outside(b, p));
+        one.chain(b.iter().map(|&p| outside(a, p)))
+            .fold(f64::MAX, f64::min)
+    }
+
+    /// Each era has its own boats, all of them on the water of its canals and never in one another.
+    #[test]
+    fn venices_boats_keep_to_their_canals_and_apart() {
+        std::thread::scope(|scope| {
+            for (year, types, least) in [
+                (1200, &["painted-gondola"][..], 30),
+                (1526, &["painted-gondola"], 300),
+                (1776, &["two-oared-gondola"], 300),
+                (1900, &["cabin-gondola", "steam-vaporetto"], 200),
+                (2026, &["gondola", "vaporetto"], 200),
+            ] {
+                scope.spawn(move || check(year, types, least));
+            }
+        });
+    }
+
+    fn check(year: i32, types: &[&str], least: usize) {
+        let shown = sail(year);
+        let found: Vec<&str> = shown.iter().map(type_of).collect();
+        assert_eq!(found, types, "{year}");
+        let place = &shipped_table().places[0];
+        let spec = venice(year);
+        let pieces = for_region(shipped_courses(), &spec);
+        let water: Vec<Channel> = channels(place, &pieces, &spec)
+            .into_iter()
+            .map(|(_, c)| c)
+            .collect();
+        let inside_m = |p: DVec2| {
+            let mut best = f64::MIN;
+            for c in &water {
+                for (w, h) in c.points.windows(2).zip(c.half_m.windows(2)) {
+                    let ab = w[1] - w[0];
+                    let t = ((p - w[0]).dot(ab) / ab.length_squared()).clamp(0.0, 1.0);
+                    best = best.max(h[0] + (h[1] - h[0]) * t - p.distance(w[0] + ab * t));
+                }
+            }
+            best
+        };
+        let out: usize = shown
+            .iter()
+            .flat_map(|s| {
+                let headway_s = s.traffic.fleet.headway_s;
+                s.traffic
+                    .rounds
+                    .iter()
+                    .map(move |r| r.boats(headway_s) as usize)
+            })
+            .sum();
+        assert!(out >= least, "{year}: {out} boats out");
+        for k in 0..6 {
+            let elapsed_s = 47.3 + 1_234.5 * f64::from(k);
+            let boats = afloat(&shown, elapsed_s);
+            let marks: Vec<Vec<DVec2>> = boats.iter().map(marks).collect();
+            for (i, a) in marks.iter().enumerate() {
+                for &p in a {
+                    let m = inside_m(p);
+                    assert!(m > 0.0, "{year}: {m} m ashore at {p}, {elapsed_s} s");
+                }
+                for (j, b) in marks[..i].iter().enumerate() {
+                    let (one, other) = (boats[i], boats[j]);
+                    if one.0.at_m.distance(other.0.at_m) > 40.0 {
+                        continue;
+                    }
+                    let near = between(a, b);
+                    assert!(near > 0.1, "{year}: two boats {near} m apart");
+                }
+            }
+        }
+        for s in shown.iter().filter(|s| type_of(s).ends_with("vaporetto")) {
+            let r = &s.traffic.rounds;
+            assert_eq!(r.len(), 1, "{year}: one line up and down the Grand Canal");
+            assert!(s.traffic.berths.is_empty());
+            // It waits at every stop.
+            let line = place.line.as_ref().unwrap();
+            for stop in &line.stops {
+                let stop = local(&spec, *stop).unwrap();
+                let waits = (0..r[0].lap_s as u32)
+                    .filter(|t| {
+                        let (along, speed) =
+                            r[0].travel(0, s.traffic.fleet.headway_s, f64::from(*t));
+                        let at = r[0].pose(along, s.traffic.fleet.hull.length_m).at_m;
+                        speed < 0.01 && at.distance(stop) < 3.0
+                    })
+                    .count();
+                assert!(waits > 15, "{year}: {waits} s at {stop}");
+            }
+        }
+    }
+
+    /// Before the canals and before the boats there are none, and none elsewhere.
+    #[test]
+    fn no_gondolas_before_their_time_or_away_from_venice() {
+        assert!(sail(800).is_empty());
+        let paris = geo_to_render(latlon_to_geo(48.86, 2.35));
+        let spec = RegionSpec::new(paris, YearsBp::of_year(2026), 7);
+        assert!(bevy::tasks::block_on(traffic_in(spec, &mut ())).is_empty());
+    }
+
+    /// Level land 1 m up: the canals' own level is what the boats float at.
+    fn level_grid(spec: RegionSpec) -> Arc<RegionGrid> {
+        use timefly_core::region::grid::Field;
+        use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
+        let field = |res: u32, size_m: f64| {
+            let n = (res * res) as usize;
+            Field::dry(res, size_m, vec![1.0; n], vec![[0; 4]; n])
+        };
+        Arc::new(RegionGrid {
+            spec,
+            inner: field(spec.inner_res, REGION_SIZE_M),
+            apron: field(spec.apron_res, APRON_SIZE_M),
+            boulders: Vec::new(),
+        })
+    }
+
+    /// The boats come once the region is up, glide along with rowers at work, and go with it.
+    #[test]
+    fn boats_row_about_venice_until_the_region_goes() {
+        use crate::ships::tests::{app, look_at};
+        let mut app = app();
+        look_at(&mut app, &level_grid(venice(1900)));
+        for _ in 0..200_000 {
+            app.update();
+            if app.world().resource::<Boating>().built {
+                break;
+            }
+        }
+        app.update();
+        let shown = app.world().resource::<Boating>().shown.clone();
+        assert_eq!(shown.len(), 2);
+        let world = app.world_mut();
+        let mut afloat = world.query::<(&OnRound, &Transform, &Children)>();
+        let boats: Vec<_> = afloat
+            .iter(world)
+            .map(|(b, t, c)| (b.clone(), t.translation, c.len()))
+            .collect();
+        let expected: usize = shown
+            .iter()
+            .map(|s| {
+                let headway_s = s.traffic.fleet.headway_s;
+                let boats = s.traffic.rounds.iter().map(|r| r.boats(headway_s));
+                boats.sum::<u32>() as usize
+            })
+            .sum();
+        assert_eq!(boats.len(), expected);
+        for (boat, at, _) in &boats {
+            assert!((at.y - 0.0).abs() < 1.5, "floats at {} m", at.y);
+            let bus = type_of(&shown[boat.shown]).ends_with("vaporetto");
+            assert_eq!(boat.wake.is_some(), bus);
+        }
+        let berths: usize = shown.iter().map(|s| s.traffic.berths.len()).sum();
+        let moored = world.query::<&Berthed>().iter(world).count();
+        assert!(berths > 50, "{berths}");
+        assert_eq!(moored, berths);
+        app.world_mut().remove_resource::<crate::scene::PlantView>();
+        app.update();
+        let world = app.world_mut();
+        assert_eq!(world.query::<&OnRound>().iter(world).count(), 0);
+        assert_eq!(world.query::<&Berthed>().iter(world).count(), 0);
+        assert_eq!(world.query::<&ShipStroke>().iter(world).count(), 0);
+    }
+}
