@@ -287,6 +287,28 @@ pub fn kerbs(width: f64, sides: Sides, urban: bool, style: Style) -> Kerbs {
 }
 
 impl Kerbs {
+    /// These kerbs on the left (0) or right (1) side alone.
+    pub fn side(&self, k: usize) -> Self {
+        let mut one = *self;
+        one.sidewalk_m[1 - k] = 0.0;
+        one.cycle[1 - k] = Cycle::None;
+        one
+    }
+
+    /// How far (m) out from the carriageway's edge the wider side reaches.
+    pub fn width_m(&self) -> f64 {
+        let track = |c| {
+            if c == Cycle::Track {
+                CYCLE_TRACK_M
+            } else {
+                0.0
+            }
+        };
+        (0..2)
+            .map(|k| self.sidewalk_m[k] + track(self.cycle[k]))
+            .fold(0.0, f64::max)
+    }
+
     pub fn any(&self) -> bool {
         self.sidewalk_m.iter().any(|&w| w > 0.0) || self.cycle.iter().any(|&c| c != Cycle::None)
     }
