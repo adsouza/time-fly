@@ -121,7 +121,8 @@ impl Body {
 #[derive(Default, Resource)]
 pub struct Mobile(pub Vec<Obstacle>);
 
-/// A car transform is relative to the track anchor with an identity parent.
+/// A car transform is relative to the track anchor with an identity parent. The anchor is at sea
+/// level, so the transform holds the car's height.
 /// It is ready in Update, before global transform propagation.
 #[derive(Component)]
 pub struct TrackOrigin(pub bevy::math::DVec2);
