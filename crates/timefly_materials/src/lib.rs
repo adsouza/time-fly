@@ -4,6 +4,7 @@
 use bevy_mesh::{Mesh, MeshVertexBufferLayoutRef};
 use bevy_render::render_resource::{RenderPipelineDescriptor, SpecializedMeshPipelineError};
 
+pub mod aurora;
 pub mod cloud;
 pub mod creature;
 pub mod globe;
@@ -13,6 +14,7 @@ pub mod plants;
 pub mod scatter;
 pub mod settlement;
 pub mod sky;
+pub mod stars;
 pub mod terrain;
 pub mod ui;
 pub mod underwater;
