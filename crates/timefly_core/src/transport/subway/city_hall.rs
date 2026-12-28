@@ -29,9 +29,9 @@ const DOOR: usize = 6;
 const PLATFORM_M: f64 = 6.65;
 const TICKETS_M: f64 = 4.65;
 /// The offsets (m) out from the track of the wall behind it, of the platform's edge and of the
-/// wall behind the platform.
+/// wall behind the platform. A car's ends swing out by 0.3 m on so tight a curve.
 const INNER_M: f64 = -1.9;
-const EDGE_M: f64 = 1.55;
+const EDGE_M: f64 = 1.72;
 const OUTER_M: f64 = 5.75;
 /// Half the ticket hall's side, and of the stair's width up to it (m).
 const TICKETS_HALF_M: f64 = 4.2;

@@ -8,10 +8,13 @@ use bevy::math::{DVec2, Vec2, Vec3};
 use timefly_core::terrain::drawn_ground_m;
 use timefly_core::transport::subway::{Opening, openings};
 use timefly_geom::Hole;
-use timefly_settlement::street_detail::Piece;
+use timefly_settlement::street_detail::{Piece, patio_spots};
 use timefly_settlement::survey::CHUNK_M;
 
 use crate::terrain::TerrainScene;
+
+/// The least room between a café's railing and the way into a stair (m).
+const PATIO_MARGIN_M: f64 = 0.3;
 
 /// The stairs in and beside one chunk of the streets.
 #[derive(Default)]
@@ -57,26 +60,45 @@ impl Stairs {
         &self.holes
     }
 
-    /// `pieces` without those that stand in the way of a stair.
+    /// `pieces` without those that stand in the way of a stair. A shop there keeps its front and
+    /// loses its tables.
     pub fn clear<'a>(&self, pieces: &'a [Piece]) -> Cow<'a, [Piece]> {
         if self.openings.is_empty() {
             return pieces.into();
         }
         let clear = |p: &&Piece| !self.blocked_by(p);
-        pieces.iter().filter(clear).cloned().collect()
+        let mut left: Vec<Piece> = pieces.iter().filter(clear).cloned().collect();
+        for piece in &mut left {
+            if let Piece::Shopfront {
+                at,
+                facing,
+                width,
+                patio,
+                ..
+            } = piece
+            {
+                *patio = *patio
+                    && !patio_spots(*at, *facing, *width).any(|p| self.near(p, PATIO_MARGIN_M));
+            }
+        }
+        left.into()
+    }
+
+    /// Whether the way into a stair passes within `margin` m of `p`.
+    fn near(&self, p: Vec3, margin: f64) -> bool {
+        let p = DVec2::new(p.x.into(), p.z.into());
+        self.openings.iter().any(|o| o.in_the_way(p, margin))
     }
 
     /// Whether `piece` stands in the way of a stair. What lies flat on the street is cut instead.
     fn blocked_by(&self, piece: &Piece) -> bool {
-        let flat = |p: Vec3| DVec2::new(p.x.into(), p.z.into());
-        let near = |p: DVec2, margin: f64| self.openings.iter().any(|o| o.in_the_way(p, margin));
         match piece {
             // It is long: a point every half metre or so.
             Piece::BikeRack { ends, kind } => {
-                let [a, b] = ends.map(flat);
+                let [a, b] = *ends;
                 let steps = (a.distance(b) / 0.5).ceil().max(1.0) as usize;
-                let on = |i: usize| a.lerp(b, i as f64 / steps as f64);
-                (0..=steps).any(|i| near(on(i), kind.lay.depth_m() * 0.5))
+                let on = |i: usize| a.lerp(b, i as f32 / steps as f32);
+                (0..=steps).any(|i| self.near(on(i), kind.lay.depth_m() * 0.5))
             }
             Piece::Signal { .. }
             | Piece::BusStop { .. }
@@ -84,10 +106,11 @@ impl Stairs {
             | Piece::UtilityPole { .. }
             | Piece::SewerLid { .. }
             | Piece::StreetBin(_)
-            | Piece::StreetSign(_) => near(flat(piece.anchor()), 0.2),
-            Piece::Mailbox(_) => near(flat(piece.anchor()), 0.3),
+            | Piece::StreetSign(_) => self.near(piece.anchor(), 0.2),
+            Piece::Mailbox(_) => self.near(piece.anchor(), 0.3),
             // Every kind is named, so that a new one has to be thought about here. These are cut
-            // open, hang overhead, belong to a house, or are laid clear of the stairs.
+            // open, hang overhead, belong to a house (`clear` sees to a shop's tables), or are laid
+            // clear of the stairs.
             Piece::Slab { .. }
             | Piece::Paint { .. }
             | Piece::CurbRamp { .. }
@@ -109,6 +132,7 @@ mod tests {
     use super::*;
     use timefly_core::settlement::city::bike_racks::{Cycling, Lay, Rack};
     use timefly_core::settlement::city::mailboxes::{MailPaint, MailboxDesign};
+    use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, ShopEra};
     use timefly_core::settlement::city::street_bins::{Bin, BinPaint};
     use timefly_core::settlement::city::street_detail::Style;
     use timefly_settlement::street_detail::bike_racks::RackKind;
@@ -183,6 +207,36 @@ mod tests {
     }
 
     /// A signal in a stair's way goes with its lamps, which are drawn apart from its pole.
+    #[test]
+    fn a_cafe_by_a_stair_keeps_its_front_and_loses_its_tables() {
+        let stairs = Stairs {
+            openings: vec![Opening {
+                top: DVec2::ZERO,
+                along: DVec2::X,
+            }],
+            holes: vec![],
+        };
+        let cafe = |x: f32, patio: bool| Piece::Shopfront {
+            at: Vec3::new(x, 0.0, 0.0),
+            facing: 0.0,
+            width: 6.0,
+            height: 3.0,
+            shop_id: 0,
+            lang: None,
+            era: ShopEra::Modern,
+            emblem: PharmacyEmblem::GreenCross,
+            wire_to: None,
+            patio,
+        };
+        let left = |x: f32, patio: bool| match &*stairs.clear(&[cafe(x, patio)]) {
+            [Piece::Shopfront { patio, .. }] => *patio,
+            other => panic!("{other:?}"),
+        };
+        assert!(!left(-1.0, true));
+        assert!(left(-12.0, true));
+        assert!(!left(-12.0, false));
+    }
+
     #[test]
     fn no_signals_lamps_hang_over_a_stair() {
         let signal = |x: f32| Piece::Signal {

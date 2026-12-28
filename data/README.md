@@ -2404,6 +2404,12 @@ stairs is taken away in 1945; the other stands to this day.
 
 A row has its lengths in metres, `x` east and `y` north of `at`, and its depths under the datum,
 the lowest ground over it. `Station` in
+The trains are not from a timetable. [`trains.rs`](../crates/timefly_core/src/transport/subway/trains.rs)
+sends one along each track every 100 seconds, far oftener than the real ones, and picks its cars by
+line and year from the best known of each time. Which routes use a hall's inner tracks is written
+there by hand from today's service. The cars' sizes and doors follow the real ones; their fittings,
+their riders and the names painted on them in the 1970s are our own.
+
 [`subway.rs`](../crates/timefly_core/src/transport/subway.rs) describes the fields. To make the
 table again, run `uv run --script tools/bakers/bake_subway.py fetch CACHE`, then `bake CACHE`.
 
