@@ -10,6 +10,7 @@ use timefly_settlement::survey::Chunk;
 
 use super::*;
 use crate::application::flight::FlyState;
+use crate::scene::obstacles::mobile::{self, Mobile};
 use crate::settlement::scene_tests;
 use crate::settlement::street_detail;
 use crate::settlement::tiles::{ShownTile, TileLayout};
@@ -110,7 +111,8 @@ fn app_at(lat: f64, lon: f64, year: i32) -> App {
             pos_m: DVec3::Y * 30.0,
             ..default()
         })
-        .add_systems(Update, drive)
+        .init_resource::<Mobile>()
+        .add_systems(Update, (drive, mobile::collect).chain())
         .add_systems(Update, street_detail::draw.after(drive));
     town(&mut app, &grid.spec.frame().basis(), lat, lon);
     app.world_mut().insert_resource(crate::scene::PlantView {
@@ -140,13 +142,15 @@ fn buses_drive_the_drawn_roads_and_leave_when_the_fly_climbs_away() {
     let mut app = london_app(present());
     let mut far = 0.0_f32;
     let mut before = HashMap::new();
+    let mut solid = Vec::new();
     for _ in 0..1_200 {
         app.update();
+        solid.extend(scene_tests::moving_box_feet(app.world().resource()));
         let mut bodies = app
             .world_mut()
             .query::<(Entity, &Transform, &TrackOrigin, &Body)>();
         for (e, at, origin, body) in bodies.iter(app.world()) {
-            assert!(at.translation.y.abs() < 0.01, "{at:?}");
+            assert!((at.translation.y - ROAD_M).abs() < 0.01, "{at:?}");
             assert!((at.right().y).abs() < 0.01, "{at:?}");
             assert!(origin.0.length() < 1_000.0);
             assert_eq!(body.parts.len(), 1);
@@ -159,6 +163,11 @@ fn buses_drive_the_drawn_roads_and_leave_when_the_fly_climbs_away() {
     assert_eq!(count::<ScatterAnchor>(&mut app), on);
     assert_eq!(count::<SoundLoop>(&mut app), HEARD);
     assert!(far > 100.0, "{far}");
+    // What the fly bumps into stands on the road.
+    assert!(!solid.is_empty());
+    for foot in solid {
+        assert!((ROAD_M - 0.2..ROAD_M + 1.0).contains(&foot), "{foot}");
+    }
 
     fly_to(&mut app, DVec3::Y * (CEILING_M + 1.0));
     app.update();

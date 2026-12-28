@@ -459,7 +459,9 @@ fn body(boxes: impl IntoIterator<Item = (Vec3, Vec3)>) -> Body {
 }
 
 impl Paintshop<'_> {
-    fn spawn(&mut self, commands: &mut Commands, bus: &Bus, origin: DVec3) -> Drawn {
+    fn spawn(&mut self, commands: &mut Commands, bus: &Bus, at: DVec3) -> Drawn {
+        // At sea level, from which the solid boxes count their heights (`TrackOrigin`).
+        let origin = at.with_y(0.);
         let (kind, id) = (bus.kind, bus.id);
         let Looks { kinds, paints } = &mut *self.looks;
         let look = kinds
