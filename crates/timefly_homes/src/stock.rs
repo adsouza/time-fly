@@ -1458,13 +1458,51 @@ fn vessels(piece: Piece, m: &mut Maker) {
             m.cabinet(tint(front), w, [0.08, 0.86], 0.58, 4, 1);
             m.mid(S::Plain, tint(0x4b4a48), w, [0.86, 0.04], [0.0, 0.62]);
             // The hob, the sink and its tap.
-            m.block(
-                S::Plain,
-                tint(0x151517),
-                [-w / 2.0 + 0.1, 0.9, 0.08],
-                [-w / 2.0 + 0.66, 0.915, 0.54],
-            );
-            m.pot([-w / 2.0 + 0.25, 0.915, 0.2], 0.1, 0.16, shade(metal, 0.9));
+            if after(m, 1975.0) {
+                m.block(
+                    S::Plain,
+                    tint(0x151517),
+                    [-w / 2.0 + 0.1, 0.9, 0.08],
+                    [-w / 2.0 + 0.66, 0.93, 0.54],
+                );
+            } else {
+                // An enamelled cooker with four rings and an oven door.
+                let (x, enamel) = (-w / 2.0 + 0.38, tint(0xf0ece0));
+                m.block(
+                    S::Plain,
+                    enamel,
+                    [x - 0.3, 0.03, 0.02],
+                    [x + 0.3, 0.915, 0.62],
+                );
+                m.block(
+                    S::Plain,
+                    enamel,
+                    [x - 0.3, 0.915, 0.02],
+                    [x + 0.3, 1.1, 0.06],
+                );
+                m.block(
+                    S::Plain,
+                    tint(0x2a2a2c),
+                    [x - 0.22, 0.3, 0.62],
+                    [x + 0.22, 0.58, 0.63],
+                );
+                m.block(
+                    S::Plain,
+                    metal,
+                    [x - 0.24, 0.66, 0.62],
+                    [x + 0.24, 0.69, 0.66],
+                );
+                for (dx, z) in [(-0.13, 0.2), (0.13, 0.2), (-0.13, 0.45), (0.13, 0.45)] {
+                    m.turned(
+                        S::Plain,
+                        tint(0x1c1c1e),
+                        [x + dx, 0.915, z],
+                        8,
+                        &[[0.09, 0.0], [0.09, 0.015], [0.0, 0.015]],
+                    );
+                }
+            }
+            m.pot([-w / 2.0 + 0.25, 0.93, 0.2], 0.1, 0.16, shade(metal, 0.9));
             m.block(S::Plain, metal, [0.1, 0.9, 0.1], [0.66, 0.91, 0.52]);
             m.block(
                 S::Plain,
@@ -1475,7 +1513,7 @@ fn vessels(piece: Piece, m: &mut Maker) {
             m.block(S::Plain, metal, [0.36, 0.9, 0.05], [0.39, 1.16, 0.08]);
             m.block(S::Plain, metal, [0.36, 1.13, 0.05], [0.39, 1.16, 0.26]);
             // Under a window there are no cupboards over it.
-            if after(m, 1935.0) && m.dice.chance(0.6) {
+            if after(m, 1935.0) && m.dice.chance(0.85) {
                 m.mid(S::Tiles, tint(0xe6e8e4), w, [0.9, 0.5], [0.0, 0.012]);
                 m.cabinet(tint(front), w, [1.4, 2.0], 0.32, 4, 1);
             }

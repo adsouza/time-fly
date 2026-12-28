@@ -1197,6 +1197,8 @@ const FULL: f32 = 0.42;
 const BARE: f32 = 0.2;
 /// So does one with fewer pieces than this.
 const FEW: usize = 4;
+/// The floor from which a room holds several of a thing.
+const HALL_M2: f32 = 36.0;
 
 fn floor_m2(room: &Room) -> f32 {
     let c = room.outline();
@@ -1205,6 +1207,35 @@ fn floor_m2(room: &Room) -> f32 {
         .sum::<f32>()
         .abs()
         / 2.0
+}
+
+/// The pieces a room gets from its list, and those it gets besides if it is still bare.
+fn choose(
+    list: Vec<(Piece, f32)>,
+    dice: &mut Dice,
+    role: Role,
+    area: f32,
+) -> (Vec<Piece>, Vec<Piece>) {
+    let (mut chosen, mut spare) = (Vec::new(), Vec::new());
+    for (piece, chance) in list {
+        if dice.chance(chance) {
+            chosen.push(piece);
+        } else if chance > 0.0 && role != Role::Bath {
+            spare.push(piece);
+        }
+    }
+    // Nobody's bedroom goes without a bed, which comes first.
+    if role == Role::Bed && !chosen.iter().any(|p| to_sleep_on(*p)) {
+        let bed = spare.iter().position(|p| to_sleep_on(*p));
+        chosen.insert(0, bed.map_or(MatBed, |k| spare.remove(k)));
+    }
+    // A hall takes more of the same.
+    if area > HALL_M2 {
+        let all = chosen.iter().chain(&spare).copied();
+        let more: Vec<Piece> = all.filter(|p| comes_in_numbers(*p)).collect();
+        spare.extend([&more[..], &more[..]].concat());
+    }
+    (chosen, spare)
 }
 
 /// Furnishes the home in its `style`.
@@ -1221,24 +1252,12 @@ pub fn furnish(home: &Home, style: &Style) -> Furniture {
         let area = floor_m2(room);
         let mut fill = Filling::new(room, n, &home.stairs, seed, &mut out);
         let mut covered = 0.0;
-        let (mut chosen, mut left) = (Vec::new(), Vec::new());
-        for (piece, chance) in list {
-            if fill.dice.chance(chance) {
-                chosen.push(piece);
-            } else if chance > 0.0 && !bath {
-                left.push(piece);
-            }
-        }
-        // Nobody's bedroom goes without a bed, which comes first.
         let beds = room.role == Role::Bed;
-        if beds && !chosen.iter().any(|p| to_sleep_on(*p)) {
-            let bed = left.iter().position(|p| to_sleep_on(*p));
-            chosen.insert(0, bed.map_or(MatBed, |k| left.remove(k)));
-        }
+        let (chosen, spare) = choose(list, &mut fill.dice, room.role, area);
         let first = chosen.len();
         let mut placed = 0;
-        // A room still bare gets what it could have had besides.
-        for (k, piece) in chosen.into_iter().chain(left).enumerate() {
+        // A room still bare gets some of the spare ones too.
+        for (k, piece) in chosen.into_iter().chain(spare).enumerate() {
             let enough = k >= first && placed >= FEW && covered > BARE * area;
             if enough || (!bath && standing(piece) && covered > FULL * area) {
                 continue;
@@ -1274,6 +1293,29 @@ pub fn furnish(home: &Home, style: &Style) -> Furniture {
         }
     }
     out
+}
+
+/// What a large room has more than one of.
+fn comes_in_numbers(piece: Piece) -> bool {
+    matches!(
+        piece,
+        Divan
+            | Rug
+            | TrayTable
+            | Cushions
+            | Chest
+            | Bench
+            | Sofa
+            | Armchair
+            | Bookcase
+            | Lantern
+            | Pendant
+            | Picture
+            | Hanging
+            | Plant
+            | Jars
+            | ShelfOfPots
+    )
 }
 
 pub(crate) fn to_sleep_on(piece: Piece) -> bool {
