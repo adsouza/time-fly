@@ -9,13 +9,14 @@ use bevy_mesh::{Mesh, VertexAttributeValues};
 use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::world_parts::WorldPart;
 use timefly_settlement::kits::Facade;
-use timefly_settlement::meshes::{MESHES, SurveyWalls, form_meshes};
+use timefly_settlement::meshes::{MESHES, SurveyWalls, balconies, form_meshes};
 
 use crate::build::{Hour, Inside, habits, inside};
+use crate::cut::Side;
 use crate::facade::pcg;
 use crate::patch::Solid;
 use crate::plan::{Site, house};
-use crate::shell::shell;
+use crate::shell::{balconied, shell};
 use crate::style::Place;
 
 const HOUR: Hour = Hour {
@@ -311,6 +312,22 @@ fn cases() -> Vec<Case> {
         700.0,
     );
     add(
+        "MayaRange",
+        &[[16.0, 6.5, 7.0], [22.0, 7.5, 8.0]],
+        Plain,
+        "american-adobe-stone",
+        P::MesoamericaFirst,
+        700.0,
+    );
+    add(
+        "pueblo_court",
+        &[[14.0, 3.6, 14.0], [18.0, 6.2, 16.0]],
+        Plain,
+        "pueblo",
+        P::NorthAmericaFirst,
+        1300.0,
+    );
+    add(
         "ShopHouse",
         &[[7.0, 8.0, 12.0]],
         Plain,
@@ -552,6 +569,45 @@ fn a_new_house_has_a_bathroom_and_a_glass_in_it() {
     }
 }
 
+/// A tub with a shower over it needs a stretch of wall with no open window behind it, and most new
+/// homes have one.
+#[test]
+fn most_new_houses_have_room_for_a_bathtub() {
+    use crate::furnish::furnish;
+    use crate::stock::Piece;
+    use crate::style::style;
+    let cases = cases();
+    let new = ["gabled_house", "porch_house", "low_rise", "tower"];
+    for case in cases.iter().filter(|c| new.contains(&c.0)) {
+        let index = MESHES.iter().position(|m| *m == case.0).unwrap();
+        let place = Place {
+            part: WorldPart::NorthAmerica,
+            ..case.3
+        };
+        let (mut tubs, mut all) = (0, 0);
+        for seed in (0..12).map(pcg) {
+            let site = Site {
+                shell: shell(index as u16, Vec3::from(case.1)).unwrap(),
+                mesh: &form_meshes()[index],
+                scale: Vec3::from(case.1),
+                seed,
+                facade: case.2,
+                rise_m: 0.1,
+                modern: true,
+                bath: true,
+                clear: &|_| true,
+            };
+            for home in house(&site).unwrap().homes {
+                all += 1;
+                let furniture = furnish(&home, &style(&place, home.seed));
+                let tub = furniture.pieces.iter().any(|p| p.1 == Piece::Bathtub);
+                tubs += usize::from(tub);
+            }
+        }
+        assert!(tubs * 4 >= all * 3, "{}: {tubs} of {all}", case.0);
+    }
+}
+
 /// The homes in a mapped building of outline `ring`, drawn as the survey draws it.
 fn mapped(ring: &[[f32; 2]], case: &Case, seed: u32) -> Option<Inside> {
     let height = case.1[1];
@@ -636,6 +692,56 @@ fn a_mapped_buildings_open_windows_lead_to_each_other() {
             let whole = 4 * ring.len();
             assert!(home.cut.count_vertices() >= whole + 12, "seed {seed}");
         }
+    }
+}
+
+/// The fly comes into flats over their balconies' rails, and into no other part of the front.
+#[test]
+fn balcony_doors_lead_into_flats() {
+    let place = Place {
+        kit: "metro",
+        form: "low_rise",
+        part: WorldPart::Mediterranean,
+        year: YearCe(2026.0),
+    };
+    for (variant, mesh) in balconies::variants().enumerate().skip(2) {
+        let floors = 3 + (variant - 2) / 4;
+        if ![3, 6, 13].contains(&floors) {
+            continue;
+        }
+        let size = [[18.0, 10.0], [30.0, 20.0]][usize::from((variant - 2) % 4 >= 2)];
+        let size = [size[0], floors as f32 * 3.1, size[1]];
+        let case: Case = ("balconied", size, Facade::Windows, place);
+        let mut over_balconies = 0;
+        for k in 0..6 {
+            let seed = pcg(k);
+            let (modern, bath) = habits(&case.3, seed);
+            let site = Site {
+                shell: balconied(variant, Vec3::from(size)).unwrap(),
+                mesh: &mesh,
+                scale: Vec3::from(size),
+                seed,
+                facade: case.2,
+                rise_m: 0.1,
+                modern,
+                bath,
+                clear: &|_| true,
+            };
+            let home = inside(&site, &case.3, HOUR).expect("a way in");
+            check(&case, seed, &home).unwrap();
+            let balconies = site.shell.balconies.as_ref().unwrap();
+            for w in &home.ways {
+                let front = matches!(w.side, Side::Front | Side::Back);
+                if !front || w.out < 0.4 * size[2] {
+                    continue;
+                }
+                over_balconies += 1;
+                let p = w.middle(0.4);
+                let on = |[lo, hi]: &[Vec3; 2]| p.cmpge(*lo).all() && p.cmple(*hi).all();
+                assert!(balconies.recesses.iter().any(on), "{w:?}");
+            }
+        }
+        assert!(over_balconies > 0, "variant {variant}");
     }
 }
 

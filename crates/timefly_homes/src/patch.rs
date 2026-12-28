@@ -27,10 +27,12 @@ pub enum Surface {
     /// Woven cloth, and a carpet's figures.
     Cloth,
     Carpet,
+    /// Frosted glass, which light comes through but no shapes.
+    Frosted,
 }
 
 impl Surface {
-    pub const ALL: [Surface; 12] = [
+    pub const ALL: [Surface; 13] = [
         Surface::Plain,
         Surface::Plaster,
         Surface::Boards,
@@ -43,6 +45,7 @@ impl Surface {
         Surface::Flowers,
         Surface::Cloth,
         Surface::Carpet,
+        Surface::Frosted,
     ];
 
     /// How much of a wall or floor (m) one repeat of its texture covers.
@@ -57,7 +60,13 @@ impl Surface {
             Surface::Stripes | Surface::Flowers => 0.6,
             Surface::Cloth => 0.35,
             Surface::Carpet => 1.4,
+            Surface::Frosted => 0.4,
         }
+    }
+
+    /// How much of what is behind it a surface hides (0 to 1).
+    pub fn opacity(self) -> f32 {
+        if self == Surface::Frosted { 0.86 } else { 1.0 }
     }
 }
 

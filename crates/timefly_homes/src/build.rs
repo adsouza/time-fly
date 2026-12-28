@@ -52,7 +52,11 @@ pub struct Inside {
     pub inner: Vec<Solid>,
     /// What the building's own boxes no longer fill ([`solids::outside_of`]).
     pub hollow: Vec<(Rect, [f32; 2])>,
+    /// The air before its open windows, which those boxes don't fill either.
+    pub before: Vec<(Rect, [f32; 2])>,
     pub ways: Vec<Way>,
+    /// A place in the room before each bathtub, and the tub's middle.
+    pub tubs: Vec<[Vec3; 2]>,
 }
 
 /// Whether homes at `place` keep a room for each use, and whether they have a bathroom: a
@@ -147,6 +151,7 @@ pub fn inside(site: &Site, place: &Place, hour: Hour) -> Option<Inside> {
     let mut outer_patches: Vec<Patch> = Vec::new();
     let mut inner = Vec::new();
     let (mut rooms, mut mirrors, mut ways) = (Vec::new(), Vec::new(), Vec::new());
+    let mut tubs = Vec::new();
     for home in &house.homes {
         let style = style(place, home.seed);
         let furniture = furnish(home, &style);
@@ -166,6 +171,15 @@ pub fn inside(site: &Site, place: &Place, hour: Hour) -> Option<Inside> {
             (*m, whole)
         }));
         rooms.extend(own);
+        tubs.extend(furniture.tubs.iter().map(|(n, s)| {
+            let bounds = home.rooms[*n].bounds().grown(-0.3);
+            let eye = s.place(Vec3::new(0.5, 1.5, 2.2));
+            let eye = Vec2::new(eye.x, eye.z).clamp(bounds.lo, bounds.hi);
+            [
+                Vec3::new(eye.x, s.at.y + 1.5, eye.y),
+                s.place(Vec3::new(0.0, 1.0, 0.35)),
+            ]
+        }));
         outer_patches.extend(outside(home, &style));
         ways.extend(home.ways.iter().copied());
     }
@@ -191,7 +205,9 @@ pub fn inside(site: &Site, place: &Place, hour: Hour) -> Option<Inside> {
         outer: solids::outer(&house),
         inner,
         hollow: solids::hollow(&house),
+        before: ways.iter().map(solids::before).collect(),
         ways,
+        tubs,
     })
 }
 

@@ -4,6 +4,7 @@ use std::sync::Arc;
 
 use bevy::prelude::*;
 use timefly_core::flight::obstacles::{Obstacle, SlabBottom};
+use timefly_homes::build::Inside;
 use timefly_homes::facade::Rect;
 use timefly_homes::patch::Solid;
 use timefly_homes::solids::outside_of;
@@ -101,24 +102,25 @@ pub(super) fn placed(stand: &Stand, solids: &[Solid]) -> Vec<Obstacle> {
 
 /// What the building at `stand` meets the air with: what is left of its `own` boxes outside of
 /// its rooms, and its walls with their open windows.
-pub(super) fn outer(
-    stand: &Stand,
-    own: &[Obstacle],
-    hollow: &[(Rect, [f32; 2])],
-    walls: &[Solid],
-) -> Vec<Obstacle> {
+pub(super) fn outer(stand: &Stand, own: &[Obstacle], inside: &Inside) -> Vec<Obstacle> {
     let mut out = Vec::new();
     for o in own {
         let Obstacle::OrientedBox {
-            centre_m, half_m, ..
+            centre_m,
+            mut half_m,
+            yaw,
         } = *o
         else {
             out.push(*o);
             continue;
         };
+        if (f64::from(yaw) - stand.yaw).sin().abs() > 0.5 {
+            // The building's axes are a quarter turn from its boxes'.
+            half_m = half_m.zyx();
+        }
         let centre = stand.own(centre_m);
         let mut parts = vec![[centre - half_m, centre + half_m]];
-        for h in hollow {
+        for h in inside.hollow.iter().chain(&inside.before) {
             parts = parts.into_iter().flat_map(|p| outside_of(p, h)).collect();
         }
         let solids: Vec<Solid> = parts
@@ -127,7 +129,7 @@ pub(super) fn outer(
             .collect();
         out.extend(placed(stand, &solids));
     }
-    out.extend(placed(stand, walls));
+    out.extend(placed(stand, &inside.outer));
     out
 }
 
