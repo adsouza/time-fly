@@ -33,6 +33,7 @@ pub fn footprint(s: Animal) -> (f32, f32, f32, f64) {
         Armadillo => (-0.58, 0.55, 0.21, 0.04),
         Python | Boa => (-0.65, 0.65, 0.65, 0.04),
         Dodo => (-0.52, 0.68, 0.29, 0.06),
+        GilaMonster => (-0.27, 0.24, 0.1, 0.03),
         Llama => (-0.79, 0.98, 0.34, 0.082),
         SnowLeopard => (-1.18, 0.92, 0.45, 0.1),
         Ostrich => (-0.83, 0.94, 0.49, 0.09),
@@ -84,6 +85,7 @@ pub fn skin(s: Animal) -> coat::Skin {
         Giraffe | Zebra | Moose | Tiger | Lion | Leopard => Fur,
         Elephant | Rhino | Tapir | Walrus | Armadillo => Hide,
         Dragon | LandIguana | MarineIguana | Python | Boa => Scales,
+        GilaMonster => Beads,
     }
 }
 
@@ -103,6 +105,7 @@ fn bare_model(s: Animal) -> Model {
         Dodo => fauna::dodo(),
         Python | Boa => snakes::model(s == Boa),
         Panda => bamboo::panda(),
+        GilaMonster => gila::model(),
         _ => quadruped(s, true),
     }
 }
@@ -1709,6 +1712,7 @@ mod tests {
             (Eurasia, 62., 27., Boreal),
             (Australia, -27., 142., Steppe),
             (Americas, -5., -63., TropicalRainforest),
+            (Americas, 32.2, -110.9, HotDesert),
             (Americas, -16., -69., Alpine),
             (Eurasia, 28., 86.9, Alpine),
             (Eurasia, 18., 77., MonsoonSavanna),

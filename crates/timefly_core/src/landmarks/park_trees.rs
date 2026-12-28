@@ -1,5 +1,5 @@
 //! Parks whose trees are placed one by one rather than scattered: where each stands, in the
-//! park's model space. Central Park's come from `tools/bakers/bake_park_trees.py`.
+//! park's model space, from `tools/bakers/bake_park_trees.py`.
 
 use serde::Deserialize;
 
@@ -8,6 +8,7 @@ use serde::Deserialize;
 #[serde(rename_all = "snake_case")]
 pub enum TreeMap {
     CentralPark,
+    LumphiniPark,
 }
 
 impl TreeMap {
@@ -15,6 +16,9 @@ impl TreeMap {
         match self {
             Self::CentralPark => {
                 include_bytes!("../../../../data/landmarks/central_park_trees.bin")
+            }
+            Self::LumphiniPark => {
+                include_bytes!("../../../../data/landmarks/lumphini_park_trees.bin")
             }
         }
     }
@@ -34,30 +38,49 @@ mod tests {
     use crate::landmarks::params::Params;
     use crate::landmarks::table::shipped;
 
+    fn within(ring: &[[f32; 2]], [x, z]: [f32; 2]) -> bool {
+        (0..ring.len()).fold(false, |inside, i| {
+            let ([ax, az], [bx, bz]) = (ring[i], ring[(i + 1) % ring.len()]);
+            let crosses = (az > z) != (bz > z) && x < ax + (bx - ax) * (z - az) / (bz - az);
+            inside != crosses
+        })
+    }
+
     #[test]
-    fn central_parks_trees_stand_in_the_park_and_off_its_waters_and_meadows() {
-        let trees: Vec<[f32; 2]> = TreeMap::CentralPark.trees().collect();
-        assert_eq!(trees.len(), 18_000);
-        let within = |ring: &[[f32; 2]], [x, z]: [f32; 2]| {
-            (0..ring.len()).fold(false, |inside, i| {
-                let ([ax, az], [bx, bz]) = (ring[i], ring[(i + 1) % ring.len()]);
-                let crosses = (az > z) != (bz > z) && x < ax + (bx - ax) * (z - az) / (bz - az);
-                inside != crosses
-            })
-        };
-        let entry = shipped().entries.iter().find(|e| e.id == "central-park");
-        for stage in &entry.unwrap().stages {
-            let Params::Park(park) = &stage.params else {
-                panic!("Central Park is a park");
-            };
-            assert_eq!(park.trees, Some(TreeMap::CentralPark));
-            for &t in &trees {
-                assert!(t[0].abs() < park.half_m[0] && t[1].abs() < park.half_m[1]);
-                for o in park.water_outlines.iter().chain(&park.lawn_outlines) {
-                    assert!(!within(&o.ring, t), "{t:?} is in {:?}", o.name);
+    fn trees_stand_in_their_park_and_off_its_waters_and_meadows() {
+        for (id, map, count) in [
+            ("central-park", TreeMap::CentralPark, 18_000),
+            ("lumphini-park", TreeMap::LumphiniPark, 3_600),
+        ] {
+            let trees: Vec<[f32; 2]> = map.trees().collect();
+            assert_eq!(trees.len(), count, "{id}");
+            let entry = shipped().entries.iter().find(|e| e.id == id);
+            for stage in &entry.unwrap().stages {
+                let Params::Park(park) = &stage.params else {
+                    panic!("{id} is a park");
+                };
+                assert_eq!(park.trees, Some(map));
+                for &t in &trees {
+                    assert!(t[0].abs() < park.half_m[0] && t[1].abs() < park.half_m[1]);
+                    for o in park.water_outlines.iter().chain(&park.lawn_outlines) {
+                        let dry = o.islands.iter().any(|island| within(island, t));
+                        assert!(dry || !within(&o.ring, t), "{t:?} is in {:?}", o.name);
+                    }
                 }
             }
         }
+    }
+
+    #[test]
+    fn lumphinis_island_is_wooded() {
+        let entry = shipped().entries.iter().find(|e| e.id == "lumphini-park");
+        let Params::Park(park) = &entry.unwrap().stages[0].params else {
+            panic!("Lumphini is a park");
+        };
+        let mut islands = park.water_outlines.iter().flat_map(|o| &o.islands);
+        let island = islands.next().unwrap();
+        let on_it = TreeMap::LumphiniPark.trees().filter(|&t| within(island, t));
+        assert!(on_it.count() > 60);
     }
 
     #[test]

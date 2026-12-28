@@ -2914,3 +2914,10 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The plan shows the sand pit's outline but not its figures. The dragon, the fish, the turtle and the river god lie where one photograph seems to have them, and the hidden caves are only hinted at.
 * 1999 is the sand pit's date. When the river was laid isn't published: the flagpole is of 1997.
 * The words cut into the paving, "Adirondack Mountains" round the fountain and "New York Harbor" at the river's mouth, aren't drawn. The comfort station is the city's mapped building.
+
+### Lumphini Park, Bangkok (rank 2097)
+
+* The outlines of the park, its lakes and the island are today's (OpenStreetMap) at every date. The land was given in 1925; how the lakes looked then was not found.
+* Waters that touch under a footbridge are one lake here. The footbridges, pavilions and statue aren't modelled.
+* The depth (2 m) and the slope of the banks are guesses.
+* OpenStreetMap maps 62 single trees and its woods. The rest of the 3,600 are scattered over the lawns.

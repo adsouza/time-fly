@@ -43,6 +43,8 @@ pub struct Gait {
     /// The water it goes out to, and the least that will do (m deep).
     pub deep_m: f64,
     pub least_m: f64,
+    /// How far it swims on through water that deep (m).
+    pub swim_m: f64,
     /// The longest way it takes (m).
     pub reach_m: f64,
     /// Half the length it stands on (m), which the ground's slope is taken over.
@@ -63,6 +65,7 @@ pub const SEA_TURTLE: Gait = Gait {
     ashore_m: 6.0,
     deep_m: 0.75,
     least_m: 0.4,
+    swim_m: 0.0,
     reach_m: 40.0,
     half_m: 0.4,
     step_m: 0.5,
@@ -94,6 +97,7 @@ pub const CRAB: Gait = Gait {
     ashore_m: 1.0,
     deep_m: 0.3,
     least_m: 0.05,
+    swim_m: 0.0,
     reach_m: 8.0,
     half_m: 0.07,
     step_m: 0.25,
@@ -110,9 +114,27 @@ pub const CROCODILIAN: Gait = Gait {
     ashore_m: 3.0,
     deep_m: 0.8,
     least_m: 0.3,
+    swim_m: 0.0,
     reach_m: 30.0,
     half_m: 0.7,
     step_m: 0.5,
+};
+/// A water monitor, which walks with its body off the ground, swims out with sweeps of its tail and
+/// is soon on its way again.
+pub const WATER_MONITOR: Gait = Gait {
+    walk_mps: 0.5,
+    swim_mps: 0.75,
+    ashore_s: 16.0,
+    afloat_s: 3.0,
+    turn_s: 4.5,
+    draft_m: Some(0.135),
+    ashore_m: 2.0,
+    deep_m: 0.6,
+    least_m: 0.25,
+    swim_m: 14.0,
+    reach_m: 36.0,
+    half_m: 0.35,
+    ..CROCODILIAN
 };
 
 /// The steepest ground it takes (m per m).
@@ -210,7 +232,9 @@ impl Way {
             return self.shallows(gait);
         }
         self.spots.push(here);
-        here.depth_m() >= gait.deep_m && self.long_enough(gait)
+        let deep = self.spots.iter().rev();
+        let swum = deep.take_while(|s| s.depth_m() >= gait.deep_m).count();
+        swum > (gait.swim_m / gait.step_m).round() as usize && self.long_enough(gait)
     }
 
     /// Cuts the way off at its deepest spot: whether that is deep enough, if barely.
@@ -498,6 +522,7 @@ mod tests {
         ashore_m: 3.0,
         deep_m: 0.6,
         least_m: 0.3,
+        swim_m: 0.0,
         reach_m: 30.0,
         half_m: 0.7,
         step_m: 0.25,
@@ -517,6 +542,28 @@ mod tests {
             ground_m: -0.1 * p.x,
             level_m: (p.x > 0.0).then_some(0.0),
         })
+    }
+
+    #[test]
+    fn a_swimmer_goes_on_from_where_it_is_deep() {
+        let gait = Gait {
+            swim_m: 5.0,
+            ..WADER
+        };
+        let short = seek(DVec2::new(-4.0, 0.0), &WADER, beach).unwrap();
+        let long = seek(DVec2::new(-4.0, 0.0), &gait, beach).unwrap();
+        assert!((long.long_m() - short.long_m() - 5.0).abs() < 0.3);
+        // Where the water ends before that, it stops where it is deepest.
+        let pond = |p: DVec2| {
+            let r = p.distance(DVec2::new(3.5, 0.0)) / 3.5;
+            Some(Spot {
+                ground_m: -0.9 * (1.0 - r * r).max(0.0),
+                level_m: (r < 1.0).then_some(0.0),
+            })
+        };
+        let walk = seek(DVec2::new(-1.5, 0.0), &gait, pond).unwrap();
+        assert!((4.0..5.5).contains(&walk.long_m()), "{}", walk.long_m());
+        assert_eq!(walk.pose(gait.ashore_s + walk.parts()[1] + 1.0).afloat, 1.0);
     }
 
     #[test]

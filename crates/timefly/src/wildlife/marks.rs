@@ -963,6 +963,7 @@ mod tests {
                     member,
                     centre: DVec2::new(40.0, 0.0),
                     seed: 1,
+                    raised_m: 0.,
                 },
                 0.0,
             ));
@@ -977,6 +978,7 @@ mod tests {
                         member,
                         centre: DVec2::new(x, 0.0),
                         seed: 100 + i,
+                        raised_m: 0.,
                     },
                     0.0,
                 ));

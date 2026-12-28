@@ -1419,6 +1419,11 @@ plant whose roof it stood on until 2004, and the two pairs of railroad gantries 
 the real logo. The models are in
 [`world/city/gantry_plaza/`](../../crates/timefly_landmarks_civic/src/world/city/gantry_plaza/mod.rs).
 
+**Lumphini Park in Bangkok (rank 2097)** is there for its water monitors (owner's request, 2026-12-28). It is a `park`
+like Central Park, whose lakes have banks of earth (`"banks": "earth"` on a water outline) and an island (`islands`).
+The monitors walk on the same bank that is drawn (`timefly_core::landmarks::pools::bank_m`). Its trees are in
+`lumphini_park_trees.bin`, baked by `tools/bakers/bake_park_trees.py` from OpenStreetMap's.
+
 **The sunken cities of Abu Qir Bay (ranks 2060 and 2061)** are Thonis-Heracleion, the port at the Nile's Canopic
 mouth, and Canopus, the town of the temple of Serapis beside it (owner's request, 2026-12-25). The models are in
 [`world/abu_qir/`](../../crates/timefly_landmarks/src/world/abu_qir/mod.rs). The terrain is too coarse for the islands

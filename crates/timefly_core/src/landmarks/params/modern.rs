@@ -188,6 +188,23 @@ pub struct Outline {
     /// without it the water is only drawn.
     #[serde(default)]
     pub depth_m: Option<f64>,
+    /// What a dug water's shore is made of.
+    #[serde(default)]
+    pub banks: Banks,
+    /// The islands in a dug water: their shores, as `ring`.
+    #[serde(default)]
+    pub islands: Vec<Vec<[f32; 2]>>,
+}
+
+/// The shore of a park's dug water ([`crate::landmarks::pools`]).
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum Banks {
+    /// Rocks side by side, where turtles sun themselves.
+    #[default]
+    Rocks,
+    /// A low bank of trodden earth, which animals walk down into the water.
+    Earth,
 }
 
 /// The lattice (m) a light's drawn ground is sampled on.

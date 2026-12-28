@@ -15,6 +15,8 @@ pub enum Pattern {
     Leopard,
     /// Brown patches parted by pale lines, fading down the legs.
     Giraffe,
+    /// Black bands and blotches, bead by bead (with [`Skin::Beads`]).
+    Gila,
 }
 
 impl Pattern {
@@ -26,6 +28,7 @@ impl Pattern {
             Pattern::Tiger => 2.,
             Pattern::Leopard => 3.,
             Pattern::Giraffe => 4.,
+            Pattern::Gila => 5.,
         }
     }
     /// The markings' colour (sRGB).
@@ -35,7 +38,7 @@ impl Pattern {
             _ => [32, 26, 24],
         }
     }
-    /// Stripes per metre, or cells per metre for spots and patches.
+    /// Stripes or bands per metre, or cells per metre for spots and patches.
     pub fn frequency(self) -> f32 {
         match self {
             Pattern::Plain => 0.,
@@ -43,6 +46,7 @@ impl Pattern {
             Pattern::Tiger => 5.4,
             Pattern::Leopard => 10.,
             Pattern::Giraffe => 3.4,
+            Pattern::Gila => 19.,
         }
     }
     /// The belly's colour (sRGB) and how far it replaces the coat there, `None` for a coat
@@ -52,6 +56,7 @@ impl Pattern {
             Pattern::Tiger => Some(([240, 233, 214], 0.9)),
             Pattern::Leopard => Some(([236, 222, 190], 0.75)),
             Pattern::Giraffe => Some(([226, 204, 160], 0.55)),
+            Pattern::Gila => Some(([214, 150, 118], 0.4)),
             _ => None,
         }
     }
@@ -69,6 +74,8 @@ pub enum Skin {
     Shag,
     /// Rounded scales parted by dark seams, larger along the back.
     Scales,
+    /// Round beads side by side, each of one colour (Gila monsters).
+    Beads,
     /// Thick hide: mottled blotches and fine wrinkles (elephants, rhinos, tapirs, walruses).
     Hide,
 }
@@ -82,6 +89,7 @@ impl Skin {
             Skin::Shag => 2.,
             Skin::Scales => 3.,
             Skin::Hide => 4.,
+            Skin::Beads => 5.,
         }
     }
     /// How strongly its grain lightens and darkens the colour.
@@ -92,6 +100,7 @@ impl Skin {
             Skin::Shag => 0.34,
             Skin::Scales => 0.32,
             Skin::Hide => 0.24,
+            Skin::Beads => 0.55,
         }
     }
 }

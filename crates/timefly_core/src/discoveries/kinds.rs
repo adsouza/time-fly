@@ -355,7 +355,7 @@ fn bus(kind: Bus) -> (&'static str, &'static str) {
 }
 
 /// The animals of the last ages, all but one alive today.
-const ANIMALS: [(Animal, &str, Section); 32] = {
+const ANIMALS: [(Animal, &str, Section); 33] = {
     use Animal::*;
     [
         (Dragon, "Komodo dragon", Living),
@@ -390,6 +390,7 @@ const ANIMALS: [(Animal, &str, Section); 32] = {
         (GiantAnteater, "Giant anteater", Living),
         (SnowLeopard, "Snow leopard", Living),
         (Emu, "Emu", Living),
+        (GilaMonster, "Gila monster", Living),
     ]
 };
 
@@ -513,11 +514,12 @@ fn perched_kind(perched: PerchedAnimal) -> Named {
     animal(perched, name, Living)
 }
 
-const AT_SEA: [SeaAnimal; 11] = {
+const AT_SEA: [SeaAnimal; 12] = {
     use SeaAnimal::*;
     [
         Alligator,
         Crocodile,
+        WaterMonitor,
         Shark,
         Whale,
         Dolphin,
@@ -535,6 +537,7 @@ fn sea_kind(sea: SeaAnimal) -> Named {
     let (name, section) = match sea {
         Alligator => ("Alligator", Living),
         Crocodile => ("Crocodile", Living),
+        WaterMonitor => ("Water monitor", Living),
         Shark => ("Shark", Living),
         Whale => ("Whale", Living),
         Dolphin => ("Dolphin", Living),

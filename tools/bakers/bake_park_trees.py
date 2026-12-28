@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
-"""Central Park's trees (`data/landmarks/central_park_trees.bin`), from OpenStreetMap through
-Overture Maps.
+"""A park's trees (`data/landmarks/central_park_trees.bin`, `lumphini_park_trees.bin`), from
+OpenStreetMap through Overture Maps.
 
-    uv run --with pyarrow --with shapely --with numpy tools/bakers/bake_park_trees.py fetch CACHE
-    uv run --with shapely --with numpy --with zstandard tools/bakers/bake_park_trees.py bake CACHE
+    uv run --with pyarrow --with shapely --with numpy \
+        tools/bakers/bake_park_trees.py fetch PARK CACHE
+    uv run --with shapely --with numpy --with zstandard \
+        tools/bakers/bake_park_trees.py bake PARK CACHE
 
-`fetch` saves the park's features of one Overture release as JSON; `bake` places the trees. The
-park has over 18,000 (Central Park Conservancy). OpenStreetMap maps its woods and, in the south,
-about 1,500 trees one by one; those stand where they are mapped. The rest are made up: close
-together in the woods, a row along the walls, and in loose groves over the open ground. None
-stands in water or on a path, a meadow, a ball field, a playground, a rock or a building, nor
-within a block of tennis courts (`bake_metro_courts.py`), between its courts included.
+`fetch` saves the park's features of one Overture release as JSON, in a cache of its own; `bake`
+places the trees. Central Park has over 18,000 (Central Park Conservancy); for Lumphini Park no
+count was found, and its number is a guess at the same thickness on its dry ground. OpenStreetMap
+maps the parks' woods and some trees one by one; those stand where they are mapped. The rest are
+made up: close together in the woods, a row along the walls, and in loose groves over the open
+ground. None stands in water or on a path, a meadow, a ball field, a playground, a rock or a
+building, nor within a block of tennis courts (`bake_metro_courts.py`), between its courts included.
 
 The file is a list of `[x, z]` as little-endian 16-bit half-metres in the park's model space, in
 random order, so that every n-th tree is a fair sample of them.
@@ -23,6 +26,7 @@ import math
 import struct
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/bake"))
@@ -30,14 +34,28 @@ from timefly_bake import overture  # noqa: E402
 from timefly_bake.log import traced  # noqa: E402
 
 RELEASE = "2026-12-16.0"
-BBOX = (-73.9830, 40.7635, -73.9480, 40.8015)
 LAYERS = {"land": "base", "land_use": "base", "segment": "transportation", "building": "buildings"}
-OUT = ROOT / "data/landmarks/central_park_trees.bin"
 COURTS = ROOT / "data/buildings/modern/courts.bin"
-PARK = "central-park"
 
-TREES = 18_000
-SEED = 1858
+
+class Park(NamedTuple):
+    """What is baked for a park, by its landmark's id."""
+
+    # West, south, east, north.
+    bbox: tuple[float, float, float, float]
+    out: str
+    trees: int
+    seed: int
+
+
+PARKS = {
+    "central-park": Park(
+        (-73.9830, 40.7635, -73.9480, 40.8015), "central_park_trees.bin", 18_000, 1858
+    ),
+    "lumphini-park": Park(
+        (100.5355, 13.7250, 100.5475, 13.7370), "lumphini_park_trees.bin", 3_600, 1925
+    ),
+}
 # The least distance (m) between two trees in a wood and on open ground, and the woods' trees per
 # hectare.
 WOOD_GAP_M, OPEN_GAP_M = 4.5, 7.0
@@ -69,14 +87,14 @@ BARE = {
 
 
 @traced
-def fetch(cache: Path) -> None:
+def fetch(name: str, cache: Path) -> None:
     import pyarrow.parquet as pq
     import shapely
     from pyarrow import fs
 
     store = fs.S3FileSystem(anonymous=True, region="us-west-2")
     bucket = "overturemaps-us-west-2/"
-    west, south, east, north = BBOX
+    west, south, east, north = PARKS[name].bbox
 
     def rows(key: str) -> list[dict]:
         file = pq.ParquetFile(store.open_input_file(bucket + key))
@@ -116,7 +134,7 @@ def fetch(cache: Path) -> None:
 
 
 @traced
-def courts():
+def courts(bbox):
     """The mapped blocks of courts near the park, as polygons (longitude, latitude)."""
     import shapely
     import zstandard
@@ -125,7 +143,7 @@ def courts():
     data = COURTS.read_bytes()
     count = struct.unpack_from("<I", data, 4)[0]
     body = zstandard.ZstdDecompressor().decompress(data[8:], max_output_size=count * row.size)
-    west, south, east, north = BBOX
+    west, south, east, north = bbox
     for lat, lon, half_u, half_v, bearing, *_ in row.iter_unpack(body):
         lat, lon = lat * 1e-7, lon * 1e-7
         if not (west < lon < east and south < lat < north):
@@ -144,12 +162,14 @@ def courts():
 
 
 @traced
-def bake(cache: Path) -> None:
+def bake(name: str, cache: Path) -> None:
     import numpy as np
     import shapely
 
+    baked = PARKS[name]
+    out_path = ROOT / "data/landmarks" / baked.out
     table = json.loads((ROOT / "data/landmarks/landmarks.json").read_text())
-    entry = next(e for e in table["entries"] if e["id"] == PARK)
+    entry = next(e for e in table["entries"] if e["id"] == name)
     lat, lon = entry["anchor"]
     yaw = math.radians(entry["yaw_deg"])
     params = entry["stages"][-1]["params"]
@@ -175,19 +195,21 @@ def bake(cache: Path) -> None:
     def outlines(key, margin):
         # Every stage's: a meadow or a water is kept clear before and after it changed.
         stages = [s["params"].get(key, []) for s in entry["stages"]]
-        rings = [shapely.Polygon(o["ring"]) for stage in stages for o in stage]
+        rings = [
+            shapely.Polygon(o["ring"], o.get("islands", [])) for stage in stages for o in stage
+        ]
         return [shapely.make_valid(ring).buffer(margin) for ring in rings]
 
     paths = [s.buffer(PATHS.get(c, ROAD_M)) for c, s in features("segment")]
     bare = [s.buffer(BARE[c]) for c, s in land if c in BARE and s.area > 0]
     bare += [s.buffer(BARE[c]) for c, s in features("land_use") if c in BARE and s.area > 0]
     bare += [s.buffer(BARE["building"]) for _, s in features("building")]
-    bare += [shapely.transform(s, local).buffer(BARE["court"]) for s in courts()]
+    bare += [shapely.transform(s, local).buffer(BARE["court"]) for s in courts(baked.bbox)]
     clear = outlines("water_outlines", WATER_CLEAR_M) + outlines("lawn_outlines", MEADOW_CLEAR_M)
     taken = shapely.union_all([*clear, *paths, *bare])
     shapely.prepare([woods, taken, park])
 
-    rng = np.random.default_rng(SEED)
+    rng = np.random.default_rng(baked.seed)
     cell = WOOD_GAP_M
     grid: dict[tuple[int, int], list[tuple[float, float]]] = {}
     trees: list[tuple[float, float]] = []
@@ -248,29 +270,30 @@ def bake(cache: Path) -> None:
         return 1.0 / (1.0 + np.exp(-0.9 * total))
 
     tries = 0
-    while len(trees) < TREES:
+    while len(trees) < baked.trees:
         tries += 1
         if tries > 200:
             raise RuntimeError(f"only {len(trees)} trees fit")
         x, z = spots(20_000)
         chosen = rng.uniform(size=len(x)) < thick(x, z) ** 2
         for p, q in zip(x[chosen], z[chosen], strict=True):
-            if len(trees) < TREES:
+            if len(trees) < baked.trees:
                 plant(float(p), float(q), OPEN_GAP_M)
 
     out = np.round(np.array(trees) * 2.0).astype("<i2")
     rng.shuffle(out)
-    OUT.write_bytes(out.tobytes())
-    print(f"{len(out)} trees, {OUT.stat().st_size} bytes")
+    out_path.write_bytes(out.tobytes())
+    print(f"{len(out)} trees, {out_path.stat().st_size} bytes")
 
 
 @traced
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("step", choices=("fetch", "bake"))
+    parser.add_argument("park", choices=PARKS)
     parser.add_argument("cache", type=Path)
     args = parser.parse_args()
-    {"fetch": fetch, "bake": bake}[args.step](args.cache)
+    {"fetch": fetch, "bake": bake}[args.step](args.park, args.cache)
 
 
 if __name__ == "__main__":
