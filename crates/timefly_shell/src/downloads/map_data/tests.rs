@@ -12,6 +12,7 @@ pub(crate) fn lists() -> (List, List, [&'static [u8]; 2], String) {
     let own = List::of_build(OWN);
     let mut newer = own.clone();
     newer.commit = NEWER.to_owned();
+    newer.date = "28 December 2026".to_owned();
     let files: [&[u8]; 2] = [b"newer regions", b"newer streets"];
     let [table, pack] = files.map(|file| (file.len() as u64, sha256_hex(file)));
     let changed = newer.tables.get_mut(CHANGED_TABLE).unwrap();
@@ -138,6 +139,8 @@ fn a_list_that_lacks_something_or_could_leave_its_folder_is_refused() {
     let malformed = ListError::Malformed.to_string();
     let escapes = "../../../../../../../../../../../../../../../../../../../../../etc/x";
     assert_eq!(refused(&|list| list.commit = "main".to_owned()), malformed);
+    let date = "<b>28 December 2026</b>";
+    assert_eq!(refused(&|list| list.date = date.to_owned()), malformed);
     assert_eq!(
         refused(&|list| list.packs.get_mut("modern").unwrap().sha256 = escapes.to_owned()),
         malformed

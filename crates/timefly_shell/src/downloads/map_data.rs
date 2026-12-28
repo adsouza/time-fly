@@ -56,7 +56,7 @@ const COMPILED: [Compiled; 4] = [
 pub(crate) enum ListError {
     #[error("the list names no {0}")]
     Lacks(String),
-    #[error("the list has a malformed commit or hash")]
+    #[error("the list has a malformed commit, date or hash")]
     Malformed,
     #[error("the pins of {0} are missing or unreadable")]
     Pins(String),
@@ -68,6 +68,8 @@ pub(crate) enum ListError {
 pub(crate) struct List {
     /// The commit of this repository that it describes.
     pub commit: String,
+    /// The day of that commit, for the credits: "28 December 2026". Empty in a build's own.
+    pub date: String,
     /// The data repository's commit for the tables kept there.
     pub tables_revision: String,
     pub tables: BTreeMap<String, TablePin>,
@@ -126,6 +128,7 @@ impl List {
         };
         Self {
             commit: commit.to_owned(),
+            date: String::new(),
             tables_revision: packed::TABLES_REVISION.to_owned(),
             tables: packed::fetched_tables().iter().map(table).collect(),
             packs: COMPILED.iter().map(packs).collect(),
@@ -149,7 +152,10 @@ impl List {
         let revisions = self.packs.values().map(|p| &p.revision);
         let hashes = self.tables.values().map(|t| &t.sha256);
         let commits = revisions.chain([&self.commit, &self.tables_revision]);
+        let in_date = |c: char| c.is_ascii_alphanumeric() || c == ' ';
         let sound = commits.into_iter().all(|c| is_hex(c, 40))
+            && self.date.len() < 30
+            && self.date.chars().all(in_date)
             && hashes
                 .chain(self.packs.values().map(|p| &p.sha256))
                 .all(|h| is_hex(h, 64));
@@ -225,8 +231,9 @@ impl Layer {
 }
 
 pub(crate) struct MapData {
-    /// The commit of this repository that newer versions come from; none for the build's own.
-    commit: Option<String>,
+    /// The commit of this repository that newer versions come from, and its day; none for the
+    /// build's own.
+    source: Option<[String; 2]>,
     layers: Vec<Layer>,
     tables: &'static [Table],
     tables_revision: String,
@@ -240,7 +247,7 @@ impl MapData {
                 Layer::new(c.folder, c.revision, c.packs.as_bytes()).expect("compiled pack pins")
             };
             MapData {
-                commit: None,
+                source: None,
                 layers: COMPILED.iter().map(layer).collect(),
                 tables: packed::fetched_tables(),
                 tables_revision: packed::TABLES_REVISION.to_owned(),
@@ -278,7 +285,7 @@ impl MapData {
             }
         };
         Ok(Self {
-            commit: Some(list.commit.clone()),
+            source: Some([list.commit.clone(), list.date.clone()]),
             layers,
             tables: Vec::leak(packed::fetched_tables().iter().map(table).collect()),
             tables_revision: list.tables_revision.clone(),
@@ -297,7 +304,12 @@ impl MapData {
     }
 
     pub fn commit(&self) -> Option<&str> {
-        self.commit.as_deref()
+        self.source.as_ref().map(|[commit, _]| commit.as_str())
+    }
+
+    /// The day of [`Self::commit`].
+    pub fn date(&self) -> Option<&str> {
+        self.source.as_ref().map(|[_, date]| date.as_str())
     }
 
     pub fn tables(&self) -> &'static [Table] {
@@ -343,12 +355,12 @@ impl MapData {
 
     /// Whether the package's own file called `name` is of another version than these.
     pub fn replaces_pack(&self, name: &Path) -> bool {
-        self.commit.is_some() && self.pack(name) != Self::built().pack(name)
+        self.source.is_some() && self.pack(name) != Self::built().pack(name)
     }
 
     /// Whether the package's own `table` is of another version than these.
     pub fn replaces_table(&self, table: &Table) -> bool {
-        self.commit.is_some() && !packed::fetched_tables().contains(table)
+        self.source.is_some() && !packed::fetched_tables().contains(table)
     }
 }
 

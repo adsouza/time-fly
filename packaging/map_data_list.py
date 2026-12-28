@@ -77,7 +77,7 @@ def packs(checkout, folder):
 
 
 @traced
-def build(package, newer, commit):
+def build(package, newer, commit, date):
     """The list for the game of the checkout `package`. ValueError if `newer` lacks a table."""
     old, new = tables(package), tables(newer)
     chosen = {}
@@ -89,6 +89,7 @@ def build(package, newer, commit):
         chosen[path] = pin
     return {
         "commit": commit,
+        "date": date,
         "tables_revision": revision(newer / "data/tables"),
         "tables": chosen,
         "packs": {
@@ -116,9 +117,9 @@ def changed_packs(package, newer):
 
 
 @traced
-def write(package, newer, out, commit, published=None):
+def write(package, newer, out, commit, date, published=None):
     """Whether there was anything to write."""
-    made, own = build(package, newer, commit), build(package, package, commit)
+    made, own = (build(package, checkout, commit, date) for checkout in (newer, package))
     if pins(made) == pins(published or own):
         return False
     out.mkdir(parents=True, exist_ok=True)
@@ -139,10 +140,11 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument("--published", type=Path)
     args = parser.parse_args()
-    head = ["git", "-C", args.newer, "rev-parse", "HEAD"]
-    commit = subprocess.run(head, check=True, capture_output=True, text=True).stdout.strip()
+    head = ["git", "-C", args.newer, "show", "-s", "--format=%H%n%cd", "--date=format:%d %B %Y"]
+    shown = subprocess.run(head, check=True, capture_output=True, text=True).stdout
+    commit, date = shown.splitlines()
     published = args.published and json.loads(args.published.read_bytes())
-    written = write(args.package, args.newer, args.out, commit, published)
+    written = write(args.package, args.newer, args.out, commit, date.lstrip("0"), published)
     print("wrote a list" if written else "no newer data")
 
 

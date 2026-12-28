@@ -38,7 +38,10 @@ impl Plugin for CreditsPlugin {
     }
 }
 
-fn spawn_credits(mut commands: Commands) {
+fn spawn_credits(
+    mut commands: Commands,
+    #[cfg(not(target_arch = "wasm32"))] newer: Option<Res<crate::updates::data::MapDataDate>>,
+) {
     commands
         .spawn((
             Name::new("Credits"),
@@ -66,6 +69,14 @@ fn spawn_credits(mut commands: Commands) {
                 FontRole::Narrative.text_font(22.0),
                 TextColor(TEXT_COLOR),
             ));
+            #[cfg(not(target_arch = "wasm32"))]
+            if let Some(date) = newer {
+                root.spawn((
+                    Text::new(format!("Map data of {}", date.0)),
+                    TextFont::from_font_size(15.0),
+                    TextColor(TEXT_COLOR),
+                ));
+            }
             root.spawn((
                 ScrollArea,
                 Node {
@@ -140,6 +151,23 @@ mod tests {
             font_of(&mut app, CREDITS_TEXT),
             FontSource::Handle(FontRole::Ui.handle())
         );
+    }
+
+    #[test]
+    fn newer_map_data_than_the_packages_is_dated() {
+        use crate::updates::data::MapDataDate;
+        let dated = |app: &mut App| {
+            let mut texts = app.world_mut().query::<&Text>();
+            texts
+                .iter(app.world())
+                .any(|text| text.0 == "Map data of 28 December 2026")
+        };
+        assert!(!dated(&mut app()));
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, CreditsPlugin))
+            .insert_resource(MapDataDate("28 December 2026".to_owned()));
+        app.update();
+        assert!(dated(&mut app));
     }
 
     fn tap(app: &mut App, key: KeyCode) {

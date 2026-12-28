@@ -330,18 +330,25 @@ impl Trial {
     }
 }
 
+/// The day of the newer map data that the game draws. Without it, the package's own is drawn.
+#[derive(Resource)]
+pub struct MapDataDate(pub String);
+
 /// Tidies the cache and looks for newer map data while the game runs.
 pub struct MapDataPlugin;
 
 impl Plugin for MapDataPlugin {
     #[tracing::instrument(name = "MapDataPlugin::build", level = "debug", skip_all)]
-    fn build(&self, _: &mut App) {
+    fn build(&self, app: &mut App) {
         let (Some(package), Some(store)) = (PACKAGE, Store::here()) else {
             return;
         };
         // Chosen before there was a log.
         if let Some(commit) = MapData::in_use().commit() {
             info!(commit, "drawing newer map data than the package's");
+        }
+        if let Some(date) = MapData::in_use().date() {
+            app.insert_resource(MapDataDate(date.to_owned()));
         }
         for commit in store.state().refused {
             info!(commit, "went back from newer map data that didn't work");
