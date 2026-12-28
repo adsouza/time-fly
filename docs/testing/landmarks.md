@@ -144,7 +144,7 @@ For the Sultanahmet street comparison use the Present aerial at 41.0062846, 28.9
 | 118 | Kariba | Fly southwest down the arch from the tailwater. The Zambezi runs through the site in 1929. Lake Kariba stands behind the arched concrete crest in 1991. |
 | 119 | Neuschwanstein | Compare the earlier castle remnants in 1776 and the finished castle in 1929 and Present. Circle from the Pöllat Gorge past the limestone Palas, bower, square tower and red gatehouse. The earlier ruins are schematic. |
 | 120 | Marina Bay Sands | Approach from the bay. In 1929 the site is offshore. In 1991 it is reclaimed ground. At Present three hotel slabs support a roof garden extending beyond the northern tower. |
-| 121 | London Eye | Face the South Bank across the Thames. The bank is clear in 1991. At Present the wheel turns once in 30 minutes and its 32 cabins stay level. The cantilever frame stays fixed. |
+| 121 | London Eye | Face the South Bank across the Thames. The bank is clear in 1991. At Present the wheel turns once in five minutes (six times its real speed, so that it is seen to turn) and its 32 cabins stay level. The cantilever frame stays fixed. |
 | 122 | Tokyo Tower and Tokyo Skytree | Compare 1929, 1991 and Present at each location. In 1991 only the orange-and-white Tokyo Tower stands. At Present Skytree also rises in Sumida with two distinct observation decks. |
 | 123 | Taipei 101 | Look north across Xinyi in 1991 and Present. At Present count the eight flared sections and follow them up to the slender spire. |
 
@@ -766,3 +766,6 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 2073 | Cerro Rico, Potosí, -19.610761, -65.747507 | The mountain is a steep red cone south of the town. In 1600 a hut, hides of ore and a cross over the door. Inside, tall slots held open by timbers. From 1900 rails, and a red horned figure in a niche. |
 | 2074 | Zollverein coal mine, shaft XII, 51.486975, 7.043904 | From 1950 red halls round a winding tower like a letter A, and a tall chimney until 1974. At Present orange stairs climb to the washery. |
 | 2075 | Llechwedd Slate Caverns, 53.00488, -3.936219 | From 1857 a yard of slates in a hillside. Inside, a rail incline past dark chambers down to a lake. From 1974 coloured lights, and at Present nets across the last chamber. |
+| 2094 | Acme Koala Bottling Works, 40.74709, -73.957313 | In 1950 a long brick plant on the East River with a huge red ACME:KOALA in looping script on its roof, and a plain brown bottle beside it. In 1974 the same. In 1991 the bottle has white stripes. At the Present towers and a park. |
+| 2095 | Acme Koala Sign, 40.74756, -73.957704 | At the Present the red sign on eight dark posts in the riverside park, 21 m high, with a koala on the bottle's round label. The fly can go between the letters. |
+| 2096 | Long Island Gantries, 40.74478, -73.958755 and 40.744117, -73.959628 | From 1929 two pairs of black steel gantries at the water with LONG ISLAND in red on the river side, and railroad tracks under them. In 1991 no tracks. At the Present railings and granite posts. The fly can go through them. |

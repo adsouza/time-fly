@@ -1710,9 +1710,18 @@ fn flat_present(
     lat: f64,
     lon: f64,
 ) -> (Arc<RegionGrid>, timefly_settlement::tiles::SettlementSource) {
+    flat_in(timefly_core::deep_time::PRESENT_YEAR_CE, lat, lon)
+}
+
+/// The same in another year.
+fn flat_in(
+    year: i32,
+    lat: f64,
+    lon: f64,
+) -> (Arc<RegionGrid>, timefly_settlement::tiles::SettlementSource) {
     use timefly_core::deep_time::YearsBp;
     use timefly_settlement::tiles::SettlementSource;
-    let age = YearsBp(0.0);
+    let age = YearsBp::of_year(year);
     let era = vegetation_era(age) as u8;
     let field = |res: u32, size_m: f64| {
         let n = (res * res) as usize;
@@ -2176,75 +2185,147 @@ fn live_model_lod_scale_drop_updates_settlement_building_ranges_and_tier_counts(
     }
 }
 
+/// The West End's roads as they are drawn on flat ground, and the region's frame.
+struct WestEnd {
+    surfaces: std::collections::HashMap<(i32, i32), timefly_settlement::roads::surface::Surface>,
+    basis: timefly_core::region::frame::FrameBasis,
+}
+
+impl WestEnd {
+    const AT: [f64; 2] = [51.5155, -0.1417];
+    /// The tile laid, from the region's middle.
+    const SIZE_M: f64 = 1_500.0;
+
+    fn of(year: i32) -> WestEnd {
+        use timefly_settlement::roads::surface::Surface;
+        use timefly_settlement::tiles::TileJob;
+        let (_, source) = flat_in(year, Self::AT[0], Self::AT[1]);
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let mut job = TileJob::new(&source, key);
+        job.inputs = shipped_inputs(&source, key);
+        while !job.step(&source) {}
+        let layout = job.finish();
+        let chunks = layout.survey.chunks.iter();
+        WestEnd {
+            surfaces: chunks.map(|(c, k)| (*c, Surface::new(k))).collect(),
+            basis: source.grid.spec.frame().basis(),
+        }
+    }
+
+    fn about<T>(
+        &self,
+        at: DVec2,
+        look: impl Fn(&timefly_settlement::roads::surface::Surface) -> Option<T>,
+    ) -> Option<T> {
+        let cell = (at / timefly_settlement::survey::CHUNK_M)
+            .floor()
+            .as_ivec2();
+        let near = [(0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)];
+        near.iter()
+            .filter_map(|(i, j)| self.surfaces.get(&(cell.x + i, cell.y + j)))
+            .find_map(look)
+    }
+
+    /// How many points (2 m apart) of its bus lanes have a road drawn under them or a little
+    /// aside, how many haven't, and at how many the road's height jumps.
+    fn lanes(&self) -> (usize, usize, usize) {
+        use timefly_core::transport::buses::drive::{Roads, aside_m};
+        use timefly_core::transport::buses::london;
+        let (mut drawn, mut missing, mut steps) = (0, 0, 0);
+        for run in london().near(Self::AT[0], Self::AT[1], Self::SIZE_M) {
+            let mut from = None;
+            let path = london().path(run, &self.basis).unwrap();
+            for ends in path.windows(2) {
+                let (way, length) = (
+                    (ends[1] - ends[0]).normalize_or_zero(),
+                    ends[0].distance(ends[1]),
+                );
+                for k in 0..(length / 2.0) as usize {
+                    // Its lane is on the left.
+                    let at = ends[0] + way * (2.0 * k as f64) - way.perp() * 1.7;
+                    if at.min_element() < 30.0 || at.max_element() > Self::SIZE_M {
+                        from = None;
+                        continue;
+                    }
+                    let found = aside_m(at, way, self)
+                        .and_then(|m| self.height_m(at - way.perp() * m, way, from));
+                    if let (Some(a), Some(b)) = (from, found) {
+                        steps += usize::from((a - b).abs() > 0.5);
+                    }
+                    drawn += usize::from(found.is_some());
+                    missing += usize::from(found.is_none());
+                    from = found;
+                }
+            }
+        }
+        (drawn, missing, steps)
+    }
+}
+
+impl timefly_core::transport::buses::drive::Roads for WestEnd {
+    fn height_m(&self, at: DVec2, way: DVec2, from: Option<f64>) -> Option<f64> {
+        self.about(at, |s| s.height_m(at, way, from))
+    }
+
+    fn runs(&self, at: DVec2, way: DVec2) -> bool {
+        self.about(at, |s| s.runs(at, way).then_some(())).is_some()
+    }
+}
+
 /// London's buses find the road drawn nearly all along the streets they drive, and it carries
 /// them smoothly.
 #[test]
 fn londons_bus_streets_are_drawn_where_the_buses_drive() {
-    use timefly_core::transport::buses::{Run, london};
-    use timefly_settlement::roads::surface::Surface;
-    use timefly_settlement::survey::CHUNK_M;
-    use timefly_settlement::tiles::TileJob;
-    let (lat, lon) = (51.5155, -0.1417);
-    let (_, source) = flat_present(lat, lon);
-    let key = SettlementTileKey { ix: 0, iz: 0 };
-    let mut job = TileJob::new(&source, key);
-    job.inputs = shipped_inputs(&source, key);
-    while !job.step(&source) {}
-    let layout = job.finish();
-    let chunks = &layout.survey.chunks;
-    let start = std::time::Instant::now();
-    let surfaces: std::collections::HashMap<_, _> =
-        chunks.iter().map(|(c, k)| (*c, Surface::new(k))).collect();
-    let took = start.elapsed().as_secs_f64() / surfaces.len() as f64;
-    let height = |at: DVec2, way, from| {
-        let cell = (at / CHUNK_M).floor().as_ivec2();
-        let near = [(0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)];
-        near.iter()
-            .filter_map(|(i, j)| surfaces.get(&(cell.x + i, cell.y + j)))
-            .find_map(|s| s.height_m(at, way, from))
+    let (drawn, missing, steps) = WestEnd::of(timefly_core::deep_time::PRESENT_YEAR_CE).lanes();
+    assert!(drawn > 2_000, "{drawn}");
+    assert!(missing * 50 < drawn, "{missing} of {drawn}");
+    assert!(steps * 500 < drawn, "{steps} of {drawn}");
+}
+
+/// So do those of the older stops, whose streets ran a few metres aside of today's before they
+/// were split in two: a third of the lanes had none under them. The buses keep to them.
+#[test]
+fn older_buses_keep_to_londons_streets_as_they_ran() {
+    use timefly_core::transport::buses::drive::{Fleet, Pose, Roads, World};
+    use timefly_core::transport::buses::kinds::Kind;
+    let roads = WestEnd::of(1974);
+    let (drawn, missing, steps) = roads.lanes();
+    assert!(drawn > 5_000, "{drawn}");
+    assert!(missing * 10 < drawn, "{missing} of {drawn}");
+    assert!(steps * 500 < drawn, "{steps} of {drawn}");
+
+    let world = World {
+        net: timefly_core::transport::buses::london(),
+        basis: &roads.basis,
+        roads: &roads,
     };
-    let basis = source.grid.spec.frame().basis();
-    let (mut drawn, mut missing, mut steps) = (0, Vec::new(), 0);
-    let runs: Vec<Run> = london().near(lat, lon, 1_500.0);
-    for run in runs {
-        let mut from = None;
-        let path = london().path(run, &basis).unwrap();
-        for ends in path.windows(2) {
-            let (way, length) = (
-                (ends[1] - ends[0]).normalize_or_zero(),
-                ends[0].distance(ends[1]),
-            );
-            for k in 0..(length / 2.0) as usize {
-                // Its lane is on the left.
-                let at = ends[0] + way * (2.0 * k as f64) - way.perp() * 1.7;
-                if at.min_element() < 30.0 || at.max_element() > 1_500.0 {
-                    from = None;
-                    continue;
-                }
-                let found = height(at, way, from);
-                if let (Some(a), Some(b)) = (from, found) {
-                    steps += usize::from((a - b).abs() > 0.5);
-                }
-                drawn += usize::from(found.is_some());
-                if found.is_none() {
-                    missing.push(at.round());
-                }
-                from = found;
+    let mut fleet = Fleet::new(
+        7,
+        Kind::in_year(timefly_core::deep_time::CalendarYear(1974)),
+    );
+    let mut before = std::collections::HashMap::<u32, Pose>::new();
+    let (mut on, mut off, mut quickest) = (0.0, 0.0, 0.0_f64);
+    const DT: f64 = 0.05;
+    for _ in 0..(180.0 / DT) as usize {
+        fleet.step(DT, DVec2::splat(WestEnd::SIZE_M / 2.0), &world);
+        for bus in &fleet.buses {
+            let pose = bus.pose();
+            if roads
+                .height_m(pose.at.xz(), pose.ahead.xz().normalize(), None)
+                .is_some()
+            {
+                on += 1.0;
+            } else {
+                off += 1.0;
+            }
+            if let Some(old) = before.insert(bus.id, pose) {
+                quickest = quickest.max(old.ahead.angle_between(pose.ahead) / DT);
             }
         }
     }
-    println!(
-        "{drawn} drawn, {} missing, {steps} steps, {:.0} us a chunk",
-        missing.len(),
-        took * 1e6
-    );
-    assert!(drawn > 2_000, "{drawn}");
-    assert!(
-        missing.len() * 50 < drawn,
-        "{:?}",
-        &missing[..missing.len().min(20)]
-    );
-    assert!(steps * 500 < drawn, "{steps} of {drawn}");
+    println!("{on} {off} {quickest}");
+    assert!(on > 20_000.0 && off < on * 0.03, "{on} on, {off} off");
+    assert!(quickest < 0.8, "{quickest} radians a second");
 }
 
 /// The Upper West Side's shops stand along its avenues, as the city records them, and hardly any

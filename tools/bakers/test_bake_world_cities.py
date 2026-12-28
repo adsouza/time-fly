@@ -33,7 +33,7 @@ def baked(tmp_path, monkeypatch):
         monkeypatch.setattr(bake, "SHA256", hashlib.sha256(raw).hexdigest())
         (tmp_path / "places").write_bytes(raw)
         (tmp_path / "cities").write_text(json.dumps({"cities": list(cities)}))
-        fixed = {"shown": {}, "former": {}, "founded": {}, "recorded": {}, **fixed}
+        fixed = {"shown": {}, "former": {}, "founded": {}, "recorded": {}, "people": [], **fixed}
         (tmp_path / "names").write_text(json.dumps(fixed))
         bake.main(*(tmp_path / n for n in ("places", "cities", "names", "out")))
         table = json.loads((tmp_path / "out").read_text())
@@ -85,6 +85,18 @@ def test_names_change_on_their_dates(baked):
     assert rows["Kolkata"][4] == ["Calcutta"]
     assert rows["Prayagraj"][4:] == [["Allahabad"], [["Allahabad", 2018]], None]
     assert rows["Newtown"][6] == 1960
+
+
+def test_a_village_does_not_take_its_namesakes_people(baked):
+    village = {"name": "Port", "at": [68.0, 77.52], "people": 7_000}
+    twins = [place("Port", (42.0, 132.0), 150_000), place("Port", (68.001, 77.5199), 150_000)]
+    rows = baked([place("Big", (0, 0), **UN), twins[1]], people=[village])
+    assert rows["Port"][3][0] == 1_000
+    # The namesake itself keeps its own.
+    rows = baked([place("Big", (0, 0), **UN), *twins], people=[village])
+    assert rows["Port"][1] == 68.001
+    with pytest.raises(SystemExit, match="Port"):
+        baked([place("Big", (0, 0), **UN), twins[0]], people=[village])
 
 
 def test_a_correction_for_no_place_is_refused(baked):
