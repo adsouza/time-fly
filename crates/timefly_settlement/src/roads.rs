@@ -503,6 +503,10 @@ impl Road {
             edge.clearance,
             edge.street,
         );
+        if self.path == STEPPED_PATH && self.crossing == 1 && over_a_broad_canal(source, [a, b]) {
+            network.seed(a, BROAD_LIFT_M);
+            network.seed(b, BROAD_LIFT_M);
+        }
     }
 
     /// The least width (m) of a street that parts the distant blocks where it runs.
@@ -671,6 +675,17 @@ impl Road {
         if early && self.crossing == 1 && !self.bridged_by_then(source, &local) {
             return;
         }
+        if self.path == STEPPED_PATH
+            && self.crossing == 1
+            && year < BROAD_BRIDGED_FROM_CE
+            && let (Some(a), Some(b)) = (
+                self.points.first().and_then(|p| local(*p)),
+                self.points.last().and_then(|p| local(*p)),
+            )
+            && over_a_broad_canal(source, [a, b])
+        {
+            return;
+        }
         let mut prev = None;
         for (idx, &point) in self.points.iter().enumerate() {
             let next = local(point);
@@ -747,6 +762,33 @@ const PONTE_M: f64 = 2.4;
 /// The widest (m) surveyed street of Venice drawn as one: the survey's 6 m pedestrian streets,
 /// not its roads.
 const CALLE_FROM_M: f64 = 6.5;
+
+/// The lift (m) of a stepped bridge over a broad canal, for the boats with cabins and funnels under
+/// it: the Accademia's iron one of 1854 left 4.2 m, and was in their way.
+const BROAD_LIFT_M: f64 = 3.6;
+/// How far across (m) a broad canal of Venice is at the least: the Grand Canal alone.
+const BROAD_M: f64 = 33.0;
+/// When the Grand Canal's second bridge, the Accademia's, was built; the Rialto (a landmark) was the
+/// only one before it.
+const BROAD_BRIDGED_FROM_CE: YearCe = YearCe(1854.0);
+
+/// Whether the water that a bridge's piece runs over, or up to, is a broad canal's.
+fn over_a_broad_canal(source: &SettlementSource, [a, b]: [DVec2; 2]) -> bool {
+    const STEP_M: f64 = 3.0;
+    let axis = (b - a).normalize_or_zero();
+    let reach = ((a.distance(b) / 2.0 + BROAD_M + 12.0) / STEP_M).ceil() as i32;
+    let (mut wet, mut most) = (0, 0);
+    for k in -reach..=reach {
+        let p = (a + b) / 2.0 + axis * (STEP_M * f64::from(k));
+        wet = if drawn_water(&source.grid, p.x, p.y).is_some() {
+            wet + 1
+        } else {
+            0
+        };
+        most = most.max(wet);
+    }
+    f64::from(most) * STEP_M >= BROAD_M
+}
 
 /// Whether a city of `style`'s main streets are paved with kerbs in calendar `year`
 /// ([`timefly_core::settlement::city::fabric::kerbed`]).
@@ -1304,7 +1346,7 @@ mod tests {
             .collect();
         assert!(heights.len() > 40, "{} corners", heights.len());
         for y in heights {
-            assert!((y - 3.45).abs() < 0.15, "{y}");
+            assert!((y - 5.05).abs() < 0.15, "{y}");
         }
     }
 

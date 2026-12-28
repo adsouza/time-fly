@@ -58,6 +58,8 @@ pub struct Moored {
     pub vessel: usize,
     pub berth: Berth,
     pub seed: u64,
+    /// The level (m) of the water, where a canal is held at its own.
+    pub level_m: Option<f32>,
 }
 
 /// The moored boats of the shown settlement tiles.
@@ -302,6 +304,7 @@ pub fn moor_boats(
                     vessel,
                     berth,
                     seed: slot_seed(&format!("{}-moored-{}", v.id, seed), k as u32),
+                    level_m: None,
                 });
                 boats.push(root);
             }
@@ -355,7 +358,9 @@ fn landing_shore(local: &FrameBasis, region: &FrameBasis, l: &Landing) -> Option
 /// Where a moored boat floats in `grid` at `elapsed_s` (module docs).
 pub fn moored_pose(grid: &RegionGrid, m: &Moored, elapsed_s: f64) -> BoatPose {
     let p = m.berth.at_m;
-    let level_m = blended_water(grid, p.x, p.y).level_m;
+    let level_m = m
+        .level_m
+        .unwrap_or_else(|| blended_water(grid, p.x, p.y).level_m);
     let s = sway(elapsed_s, m.seed);
     BoatPose {
         at_m: DVec3::new(p.x, f64::from(level_m) + s.heave_m * MOORED_MOTION, p.y),

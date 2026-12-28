@@ -12,11 +12,14 @@
 //!   validates on that era's water ([`routes::validate_chain`] for rivers); a date or region
 //!   change despawns it before the new world shows (the shell, `crate::ships` in the app). Lakes,
 //!   coasts and sea lanes are routed by [`lanes`].
+//! - **Boating places** ([`BoatingPlace`]): towns whose canals are their streets (Venice). Boats
+//!   there go on rounds between the walls ([`rounds`]) instead of up and down a route.
 
 pub mod drawn;
 pub mod harbours;
 pub mod lanes;
 pub mod motion;
+pub mod rounds;
 pub mod routes;
 pub mod sea_ice;
 pub mod table;
@@ -24,6 +27,8 @@ pub mod wildlife;
 
 #[cfg(test)]
 mod tests;
+
+use std::sync::Arc;
 
 use crate::deep_time::{PRESENT_YEAR_CE, YearsBp, bce_age};
 use crate::geo::{GeoDir, latlon_to_geo};
@@ -52,6 +57,69 @@ pub enum Water {
     Coast { name: String, points: Vec<GeoDir> },
     /// A route across open sea: waypoints at sea, in order.
     SeaLane { name: String, points: Vec<GeoDir> },
+    /// The canals of a boating place: all of them, or up and down its [`BoatLine`].
+    Boating {
+        place: Arc<BoatingPlace>,
+        on_the_line: bool,
+    },
+}
+
+/// A place known for the boats on its small waters, which go on [`rounds`].
+#[derive(Clone, Debug, PartialEq)]
+pub struct BoatingPlace {
+    pub id: String,
+    pub name: String,
+    /// Its middle.
+    pub at: GeoDir,
+    /// The reaches of the canal table that are its waters: whole ids, or their beginnings.
+    pub reaches: Vec<String>,
+    /// Courses over open water that its canals open into.
+    pub open: Vec<OpenCourse>,
+    /// Bridges that leave boats less than the canal's width.
+    pub narrows: Vec<Narrows>,
+    /// Its water buses' line.
+    pub line: Option<BoatLine>,
+}
+
+/// A bridge that boats pass through an opening of, or not at all, while it stood.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Narrows {
+    pub at: GeoDir,
+    /// Half the opening's width (m): 0 where boats can't pass.
+    pub half_m: f64,
+    /// From its building until it went.
+    pub era: (YearsBp, YearsBp),
+}
+
+impl Narrows {
+    pub fn stands_at(&self, age: YearsBp) -> bool {
+        self.era.0.0 >= age.0 && age.0 > self.era.1.0
+    }
+}
+
+impl BoatingPlace {
+    /// Whether the canal table's `reach` is one of its waters.
+    pub fn holds(&self, reach: &str) -> bool {
+        self.reaches.iter().any(|r| reach.starts_with(r.as_str()))
+    }
+}
+
+/// A course over open water, clear of the shore on both sides.
+#[derive(Clone, Debug, PartialEq)]
+pub struct OpenCourse {
+    pub name: String,
+    /// How far (m) on each side of it a canal's mouth still opens into it.
+    pub half_m: f64,
+    pub points: Vec<GeoDir>,
+}
+
+/// A line of water buses up and down one canal.
+#[derive(Clone, Debug, PartialEq)]
+pub struct BoatLine {
+    /// The canal table's reach that it goes along.
+    pub reach: String,
+    /// Where the middle of a hull lies alongside each landing stage.
+    pub stops: Vec<GeoDir>,
 }
 
 impl Water {
@@ -62,6 +130,7 @@ impl Water {
             Water::Lake { .. } => "lake",
             Water::Coast { .. } => "coast",
             Water::SeaLane { .. } => "sea_lane",
+            Water::Boating { .. } => "boating",
         }
     }
 }
@@ -95,7 +164,7 @@ pub struct Vessel {
     pub hull: Hull,
     /// Its type's speed along its route (m/s).
     pub speed_mps: f64,
-    /// Vessels per 100 km of route.
+    /// Vessels per 100 km of route, or of a boating place's canals.
     pub traffic_per_100km: f64,
     /// The entry's own citations (for its water and era); its type has more.
     pub citations: Vec<String>,
@@ -170,6 +239,7 @@ pub fn traffic_factor(density_per_km2: Option<f32>) -> f64 {
 #[derive(Clone, Debug, PartialEq)]
 pub struct VesselTable {
     pub types: Vec<VesselType>,
+    pub places: Vec<Arc<BoatingPlace>>,
     pub vessels: Vec<Vessel>,
 }
 
@@ -179,6 +249,8 @@ pub enum VesselsError {
     Malformed(String),
     /// A type refused (its id and why).
     Type(String, &'static str),
+    /// A boating place refused (its id and why).
+    Place(String, &'static str),
     /// A vessel refused (its id and why).
     Vessel(String, &'static str),
 }
@@ -239,30 +311,88 @@ fn point_of(p: &serde_json::Value) -> Result<GeoDir, &'static str> {
     Ok(latlon_to_geo(lat, lon))
 }
 
-/// A `water` object.
-fn water_of(w: &serde_json::Value) -> Result<Water, &'static str> {
-    let name = |key: &str, why: &'static str| {
-        w[key]
-            .as_str()
-            .filter(|s| !s.trim().is_empty())
-            .map(str::to_string)
-            .ok_or(why)
-    };
-    let points = || -> Result<Vec<GeoDir>, &'static str> {
-        let points = w["points"]
-            .as_array()
-            .ok_or("points")?
+/// A list of `[lat, lon]` points, two or more.
+fn points_of(value: &serde_json::Value) -> Result<Vec<GeoDir>, &'static str> {
+    let points = value
+        .as_array()
+        .ok_or("points")?
+        .iter()
+        .map(point_of)
+        .collect::<Result<Vec<_>, _>>()?;
+    if points.len() < 2 {
+        return Err("fewer than two points");
+    }
+    Ok(points)
+}
+
+/// The non-empty text at `key`.
+fn text_of(w: &serde_json::Value, key: &'static str) -> Result<String, &'static str> {
+    w[key]
+        .as_str()
+        .filter(|s| !s.trim().is_empty())
+        .map(str::to_string)
+        .ok_or(key)
+}
+
+/// A `places` object but for its id.
+fn place_of(id: String, p: &serde_json::Value) -> Result<BoatingPlace, &'static str> {
+    let reaches: Vec<String> = p["reaches"]
+        .as_array()
+        .ok_or("reaches")?
+        .iter()
+        .filter_map(|r| r.as_str().map(str::to_string))
+        .collect();
+    let open = p["open"].as_array().map_or(&[][..], Vec::as_slice);
+    if citations_of(&p["citations"]).is_empty() {
+        return Err("no citation");
+    }
+    Ok(BoatingPlace {
+        id,
+        name: text_of(p, "name")?,
+        at: point_of(&p["at"])?,
+        reaches,
+        open: open
             .iter()
-            .map(point_of)
-            .collect::<Result<Vec<_>, _>>()?;
-        if points.len() < 2 {
-            return Err("fewer than two points");
-        }
-        Ok(points)
-    };
+            .map(|o| {
+                Ok(OpenCourse {
+                    name: text_of(o, "name")?,
+                    half_m: positive(&o["half_m"]).ok_or("half_m")?,
+                    points: points_of(&o["points"])?,
+                })
+            })
+            .collect::<Result<_, &'static str>>()?,
+        narrows: p["narrows"]
+            .as_array()
+            .map_or(&[][..], Vec::as_slice)
+            .iter()
+            .map(|n| {
+                Ok(Narrows {
+                    at: point_of(&n["at"])?,
+                    half_m: n["half_m"].as_f64().filter(|m| *m >= 0.0).ok_or("half_m")?,
+                    era: era_of(&n["era"])?,
+                })
+            })
+            .collect::<Result<_, &'static str>>()?,
+        line: match &p["line"] {
+            serde_json::Value::Null => None,
+            line => Some(BoatLine {
+                reach: text_of(line, "reach")?,
+                stops: line["stops"]
+                    .as_array()
+                    .ok_or("stops")?
+                    .iter()
+                    .map(|s| point_of(&s["at"]))
+                    .collect::<Result<_, _>>()?,
+            }),
+        },
+    })
+}
+
+/// A `water` object.
+fn water_of(w: &serde_json::Value, places: &[Arc<BoatingPlace>]) -> Result<Water, &'static str> {
     Ok(match w["kind"].as_str() {
         Some("river") => Water::River {
-            river: name("river", "river")?,
+            river: text_of(w, "river")?,
             from: point_of(&w["from"])?,
             to: if w["to"].is_null() {
                 None
@@ -271,27 +401,41 @@ fn water_of(w: &serde_json::Value) -> Result<Water, &'static str> {
             },
         },
         Some("lake") => Water::Lake {
-            lake: name("lake", "lake")?,
+            lake: text_of(w, "lake")?,
             at: point_of(&w["at"])?,
         },
         Some("coast") => Water::Coast {
-            name: name("name", "name")?,
-            points: points()?,
+            name: text_of(w, "name")?,
+            points: points_of(&w["points"])?,
         },
         Some("sea_lane") => Water::SeaLane {
-            name: name("name", "name")?,
-            points: points()?,
+            name: text_of(w, "name")?,
+            points: points_of(&w["points"])?,
         },
+        Some("boating") => {
+            let id = text_of(w, "place")?;
+            let place = places.iter().find(|p| p.id == id).ok_or("unknown place")?;
+            let on_the_line = w["on_the_line"].as_bool().unwrap_or(false);
+            if on_the_line && place.line.is_none() {
+                return Err("a place without a line");
+            }
+            Water::Boating {
+                place: place.clone(),
+                on_the_line,
+            }
+        }
         _ => return Err("water kind"),
     })
 }
 
 /// Parses a vessel table (`data/culture/maritime.json`): `{ "types": [{ "id", "name", "era":
 /// [start, end], "hull": { "length_m", "beam_m", "draft_m" }, "speed_mps", "citations": [...]
-/// }], "vessels": [{ "id", "type", "culture", "water": {...}, "era": [start, end],
+/// }], "places": [{ "id", "name", "at", "reaches": [...], "open": [{ "name", "half_m", "points" }],
+/// "narrows": [{ "name", "at", "half_m", "era" }], "line": { "reach", "stops": [{ "name", "at" }] } | null, "citations": [...] }], "vessels": [{ "id", "type", "culture", "water": {...}, "era": [start, end],
 /// "traffic_per_100km", "citations": [...] }] }`. A water is `{ "kind": "river", "river",
 /// "from": [lat, lon], "to": [lat, lon] | null }`, `{ "kind": "lake", "lake", "at": [lat, lon]
-/// }` or `{ "kind": "coast" | "sea_lane", "name", "points": [[lat, lon], ...] }`. Every type
+/// }`, `{ "kind": "coast" | "sea_lane", "name", "points": [[lat, lon], ...] }` or `{ "kind":
+/// "boating", "place", "on_the_line" }`. Every type
 /// and vessel needs an era whose start is no later than its end and at least one citation;
 /// every type a positive hull and speed; every vessel a known type, coordinates in range, two
 /// points or more on a coast or lane, and a positive traffic. What the parts say together (a
@@ -323,6 +467,12 @@ pub fn table_from_json(text: &str) -> Result<VesselTable, VesselsError> {
             id,
         });
     }
+    let mut places = Vec::new();
+    for p in value["places"].as_array().ok_or_else(|| bad("places"))? {
+        let id = p["id"].as_str().ok_or_else(|| bad("place id"))?;
+        let refuse = |why| VesselsError::Place(id.to_string(), why);
+        places.push(Arc::new(place_of(id.to_string(), p).map_err(refuse)?));
+    }
     let mut vessels = Vec::new();
     for v in value["vessels"].as_array().ok_or_else(|| bad("vessels"))? {
         let id = v["id"].as_str().ok_or_else(|| bad("id"))?.to_string();
@@ -331,7 +481,7 @@ pub fn table_from_json(text: &str) -> Result<VesselTable, VesselsError> {
             .as_str()
             .and_then(|t| types.iter().find(|ty: &&VesselType| ty.id == t))
             .ok_or_else(|| refuse("unknown type"))?;
-        let water = water_of(&v["water"]).map_err(refuse)?;
+        let water = water_of(&v["water"], &places).map_err(refuse)?;
         let era = era_of(&v["era"]).map_err(refuse)?;
         let citations = citations_of(&v["citations"]);
         if citations.is_empty() {
@@ -351,7 +501,11 @@ pub fn table_from_json(text: &str) -> Result<VesselTable, VesselsError> {
             id,
         });
     }
-    Ok(VesselTable { types, vessels })
+    Ok(VesselTable {
+        types,
+        places,
+        vessels,
+    })
 }
 
 /// The vessels of [`table_from_json`].
