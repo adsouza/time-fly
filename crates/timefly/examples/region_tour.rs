@@ -69,7 +69,7 @@
 //!
 //! `--boat=D[,AZ[,TYPE]]`, anywhere among the arguments, keeps the fly `D` metres from the
 //! region's boat nearest its centre (M5 Task 13), or that of vessel type or entry `TYPE` (Task
-//! 20),
+//! 20), a boating place's too,
 //! `AZ` degrees round from astern (0 astern, 90 to starboard; default 30) and `0.35 D` above
 //! its waterline, facing it, every frame once the boats are on the water, so the chase camera
 //! frames the boat and the plants and buildings stream round it. The shaded shot waits until
@@ -2393,11 +2393,14 @@ fn follow_boat(
     ships: Res<timefly::ships::Ships>,
     boats: Query<&timefly::ships::Ship>,
     moored: Query<(Entity, &timefly::ships::harbour::Moored)>,
+    boating: Res<timefly::ships::boating::Boating>,
+    rounds: Query<(Entity, &timefly::ships::boating::OnRound)>,
     time: Res<Time<Virtual>>,
     fly: Option<ResMut<FlyState>>,
     mut logged: Local<bool>,
     mut chosen: Local<Option<(usize, u32)>>,
     mut chosen_moored: Local<Option<Entity>>,
+    mut chosen_round: Local<Option<Entity>>,
     mut for_shot: Local<usize>,
 ) {
     if *for_shot != follow.shot {
@@ -2405,6 +2408,7 @@ fn follow_boat(
         *logged = false;
         *chosen = None;
         *chosen_moored = None;
+        *chosen_round = None;
     }
     let (Some(mut fly), Some(grid)) = (fly, ships.grid()) else {
         return;
@@ -2458,12 +2462,30 @@ fn follow_boat(
                 .min_by(|a, b| a.1.total_cmp(&b.1))
                 .map(|(c, _)| c);
         }
-        chosen.and_then(|c| {
-            boats
-                .iter()
-                .find(|s| (s.route, s.slot) == c)
-                .and_then(pose_of)
-        })
+        chosen
+            .and_then(|c| {
+                boats
+                    .iter()
+                    .find(|s| (s.route, s.slot) == c)
+                    .and_then(pose_of)
+            })
+            .or_else(|| {
+                // A boating place's, by the same rule.
+                let on_round = |b: &timefly::ships::boating::OnRound| {
+                    let shown = boating.shown().get(b.shown)?;
+                    let pose = timefly::ships::boating::round_pose(grid, shown, b, elapsed)?.0;
+                    of_type(shown.vessel).then_some(pose)
+                };
+                if chosen_round.is_none_or(|e| rounds.get(e).is_err()) {
+                    *chosen_round = rounds
+                        .iter()
+                        .filter_map(|(e, b)| Some((e, on_round(b)?.at_m.xz().length())))
+                        .min_by(|a, b| a.1.total_cmp(&b.1))
+                        .map(|(e, _)| e);
+                }
+                let (_, boat) = rounds.get((*chosen_round)?).ok()?;
+                on_round(boat)
+            })
     };
     let Some(pose) = pose else {
         return;

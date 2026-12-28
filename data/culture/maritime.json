@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "about": "The vessel table (M5 plan D8, Tasks 13 and 19). Corridors reuse later waypoints and densities are estimates. Edo coastal traders use the junk model and Bengali boats use the river barge as visual approximations. Each type gives a vessel's hull, speed, look and the span it was in use; each vessel entry puts a type on one water (a river reach, a lake, a coast or a sea lane) for an era inside the type's span. Eras are years like \"2600 BCE\", \"1950 CE\" or \"present\", both ends included. Sizes the evidence doesn't give are calls, listed with their entry. A submarine's draft is the depth of its keel with its periscope up. Coasts and sea lanes are polylines of waypoints at sea; Task 20 validates the whole lane against the era's ocean and depth.",
+  "about": "The vessel table (M5 plan D8, Tasks 13 and 19). Corridors reuse later waypoints and densities are estimates. Edo coastal traders use the junk model and Bengali boats use the river barge as visual approximations. Each type gives a vessel's hull, speed, look and the span it was in use; each vessel entry puts a type on one water (a river reach, a lake, a coast or a sea lane) for an era inside the type's span. A boating place is a town whose canals are its streets: its boats go on rounds through them, and a line of water buses up and down one canal, waiting at its stops. Eras are years like \"2600 BCE\", \"1950 CE\" or \"present\", both ends included. Sizes the evidence doesn't give are calls, listed with their entry. A submarine's draft is the depth of its keel with its periscope up. Coasts and sea lanes are polylines of waypoints at sea; Task 20 validates the whole lane against the era's ocean and depth.",
   "types": [
     {
       "id": "harappan-river-boat",
@@ -1166,6 +1166,152 @@
       ],
       "citations": [
         "Wikipedia, Typhoon-class submarine. https://en.wikipedia.org/wiki/Typhoon-class_submarine"
+      ]
+    },
+    {
+      "id": "painted-gondola",
+      "name": "Painted gondola",
+      "era": ["1094 CE", "1562 CE"],
+      "hull": { "length_m": 9.8, "beam_m": 1.5, "draft_m": 0.25 },
+      "speed_mps": 1.2,
+      "look": "A long low open hull without the tall irons, one rower standing at the stern, and amidships a cloth awning on hoops in a bright colour.",
+      "calls": [
+        "size: 9.8 m by 1.5 m, a little shorter than later ones; the paintings show shapes, not sizes",
+        "draft: 0.25 m, a call for a flat bottom under a laden weight of about half a tonne",
+        "speed: 1.2 m/s, an easy stroke with a passenger; each round is timed to it within a fifth",
+        "the colours of the hull and its cloth"
+      ],
+      "citations": [
+        "Wikipedia, Gondola. https://en.wikipedia.org/wiki/Gondola",
+        "Panorama, Oro, specchi e velluti: quando la gondola era la supercar dei nobili veneziani, prima che una legge la tingesse di nero. https://www.panorama.it/tempo-libero/cultura/oro-specchi-e-velluti-quando-la-gondola-era-la-supercar-dei-nobili-veneziani-prima-che-una-legge-la-tingesse-di-nero",
+        "Images of Venice, The gondolas of Venice. https://imagesofvenice.com/the-gondolas-of-venice/"
+      ]
+    },
+    {
+      "id": "two-oared-gondola",
+      "name": "Two-oared gondola",
+      "era": ["1562 CE", "1797 CE"],
+      "hull": { "length_m": 10.8, "beam_m": 1.4, "draft_m": 0.25 },
+      "speed_mps": 1.2,
+      "look": "A black hull with a tall toothed iron at the bow, a black boxed cabin (felze) amidships, and two rowers, one ahead of the cabin and one at the stern.",
+      "calls": [
+        "size: today's length and beam",
+        "draft: 0.25 m, a call for a flat bottom under a laden weight of about half a tonne",
+        "speed: 1.2 m/s, an easy stroke with a passenger; each round is timed to it within a fifth",
+        "its end in 1797, the fall of the Republic: two rowers were usual from the 16th to the 18th century"
+      ],
+      "citations": [
+        "Wikipedia, Gondola. https://en.wikipedia.org/wiki/Gondola",
+        "Images of Venice, The gondolas of Venice. https://imagesofvenice.com/the-gondolas-of-venice/",
+        "Royal Museums Greenwich, A closer look at Canaletto: gondolas in Venice. https://www.rmg.co.uk/stories/maritime-history/closer-look-canaletto-gondolas-venice"
+      ]
+    },
+    {
+      "id": "cabin-gondola",
+      "name": "Gondola with a cabin",
+      "era": ["1797 CE", "1929 CE"],
+      "hull": { "length_m": 10.8, "beam_m": 1.4, "draft_m": 0.25 },
+      "speed_mps": 1.2,
+      "look": "A black hull with a tall toothed iron at the bow, a black boxed cabin (felze) amidships, and one gondolier at the stern.",
+      "calls": [
+        "size: today's length and beam",
+        "draft: 0.25 m, a call for a flat bottom under a laden weight of about half a tonne",
+        "speed: 1.2 m/s, an easy stroke with a passenger; each round is timed to it within a fifth",
+        "its end in 1929: the cabin went out of use early in the 20th century"
+      ],
+      "citations": [
+        "Wikipedia, Gondola. https://en.wikipedia.org/wiki/Gondola",
+        "Images of Venice, The gondolas of Venice. https://imagesofvenice.com/the-gondolas-of-venice/"
+      ]
+    },
+    {
+      "id": "gondola",
+      "name": "Gondola",
+      "era": ["1930 CE", "present"],
+      "hull": { "length_m": 10.8, "beam_m": 1.4, "draft_m": 0.25 },
+      "speed_mps": 1.2,
+      "look": "A black hull curved like a banana, its ends high out of the water and lopsided to balance the one gondolier at the stern, a toothed iron at the bow, brass sea horses and red seats, and no cabin.",
+      "calls": [
+        "draft: 0.25 m, a call for a flat bottom under a laden weight of about half a tonne",
+        "speed: 1.2 m/s, an easy stroke with a passenger; each round is timed to it within a fifth"
+      ],
+      "citations": [
+        "Wikipedia, Gondola. https://en.wikipedia.org/wiki/Gondola",
+        "Images of Venice, The gondolas of Venice. https://imagesofvenice.com/the-gondolas-of-venice/"
+      ]
+    },
+    {
+      "id": "steam-vaporetto",
+      "name": "Steam vaporetto",
+      "era": ["1881 CE", "1949 CE"],
+      "hull": { "length_m": 20.0, "beam_m": 3.8, "draft_m": 1.2 },
+      "speed_mps": 3.0,
+      "look": "A narrow iron launch with a tall thin funnel amidships, a long low cabin fore and aft and an awning over its decks.",
+      "calls": [
+        "beam and draft: by the length of the first boat, about 20 m",
+        "speed: 3 m/s between stages"
+      ],
+      "citations": [
+        "Wikipedia, Vaporetto. https://en.wikipedia.org/wiki/Vaporetto",
+        "Venezia FC, Meet me in Sant'Elena, ti amo: la storia del primo vaporetto. https://en.veneziafc.it/news/meet-me-in-sant-elena-ti-amo-la-storia-del-primo-vaporetto"
+      ]
+    },
+    {
+      "id": "vaporetto",
+      "name": "Vaporetto",
+      "era": ["1950 CE", "present"],
+      "hull": { "length_m": 23.9, "beam_m": 4.2, "draft_m": 1.3 },
+      "speed_mps": 3.0,
+      "look": "A low broad white water bus with an open deck amidships between two glazed cabins, and a wheelhouse ahead of the deck.",
+      "calls": [
+        "size: the boats of the 1990s, 23.93 m by 4.22 m",
+        "draft: a call",
+        "speed: 3 m/s, near the limit on the Grand Canal"
+      ],
+      "citations": [
+        "Wikipedia, Vaporetto. https://en.wikipedia.org/wiki/Vaporetto"
+      ]
+    }
+  ],
+  "places": [
+    {
+      "id": "venice",
+      "name": "Canals of Venice",
+      "at": [45.4371, 12.3345],
+      "reaches": ["venice-canal-grande", "venice-rii-"],
+      "open": [
+        { "name": "Bacino di San Marco", "half_m": 84.0, "points": [[45.43154, 12.33777], [45.43245, 12.34169], [45.43296, 12.34443], [45.43267, 12.3475], [45.43173, 12.34972]] },
+        { "name": "Zattere", "half_m": 84.0, "points": [[45.43142, 12.33743], [45.43094, 12.33784], [45.42981, 12.3364], [45.42885, 12.33521], [45.42794, 12.33333], [45.42775, 12.33196], [45.42799, 12.32957], [45.42869, 12.3265], [45.42924, 12.32326], [45.42957, 12.32155], [45.42991, 12.32018], [45.43051, 12.31762], [45.43063, 12.31557]] },
+        { "name": "Fondamente Nove", "half_m": 84.0, "points": [[45.44718, 12.31779], [45.44819, 12.31858], [45.44843, 12.32155], [45.44896, 12.32394], [45.44987, 12.32633], [45.44968, 12.32787], [45.44718, 12.33538], [45.44654, 12.33633], [45.4457, 12.33695], [45.43987, 12.3475], [45.43912, 12.35177]] },
+        { "name": "Sacca della Misericordia", "half_m": 12.0, "points": [[45.44435, 12.33616], [45.44503, 12.33668], [45.4456, 12.33708]] }
+      ],
+      "line": {
+        "reach": "venice-canal-grande",
+        "stops": [
+          { "name": "Piazzale Roma", "at": [45.439563, 12.318374] },
+          { "name": "Ferrovia", "at": [45.440888, 12.322083] },
+          { "name": "Riva di Biasio", "at": [45.441854, 12.325061] },
+          { "name": "San Marcuola", "at": [45.442403, 12.328811] },
+          { "name": "San Stae", "at": [45.441777, 12.33083] },
+          { "name": "Ca' d'Oro", "at": [45.440525, 12.333874] },
+          { "name": "Rialto Mercato", "at": [45.439458, 12.335337] },
+          { "name": "Rialto", "at": [45.437101, 12.334734] },
+          { "name": "San Silvestro", "at": [45.43676, 12.333192] },
+          { "name": "Sant'Angelo", "at": [45.435612, 12.33035] },
+          { "name": "San Tomà", "at": [45.43515, 12.327932] },
+          { "name": "Ca' Rezzonico", "at": [45.433269, 12.327185] },
+          { "name": "San Samuele", "at": [45.433478, 12.327561] },
+          { "name": "Accademia", "at": [45.431758, 12.328552] },
+          { "name": "Giglio", "at": [45.431404, 12.332642] },
+          { "name": "Salute", "at": [45.431203, 12.33437] }
+        ]
+      },
+      "calls": [
+        "open: courses about 55 m off the quays, clear of the mapped piers, drawn by hand",
+        "stops: one stage of each stop's, where the middle of a hull lies alongside it, 2.7 m from the stage toward the canal's middle; each is served by the boat that passes on its side"
+      ],
+      "citations": [
+        "OpenStreetMap contributors (ODbL), read through Overture Maps release 2026-11-18.0: the shores, piers and ferry terminals"
       ]
     }
   ],
@@ -8572,6 +8718,75 @@
       "traffic_per_100km": 2.0,
       "citations": [
         "Wikipedia, Collins-class submarine. https://en.wikipedia.org/wiki/Collins-class_submarine"
+      ]
+    },
+    {
+      "id": "venice-painted-gondolas",
+      "type": "painted-gondola",
+      "culture": "Venetian",
+      "water": { "kind": "boating", "place": "venice" },
+      "era": ["1094 CE", "1562 CE"],
+      "traffic_per_100km": 800.0,
+      "citations": [
+        "Panorama, Oro, specchi e velluti: quando la gondola era la supercar dei nobili veneziani, prima che una legge la tingesse di nero. https://www.panorama.it/tempo-libero/cultura/oro-specchi-e-velluti-quando-la-gondola-era-la-supercar-dei-nobili-veneziani-prima-che-una-legge-la-tingesse-di-nero",
+        "The boats by number, about 10,000 in the 16th century: Wikipedia, Gondola. https://en.wikipedia.org/wiki/Gondola"
+      ]
+    },
+    {
+      "id": "venice-two-oared-gondolas",
+      "type": "two-oared-gondola",
+      "culture": "Venetian",
+      "water": { "kind": "boating", "place": "venice" },
+      "era": ["1562 CE", "1797 CE"],
+      "traffic_per_100km": 800.0,
+      "citations": [
+        "Eight to ten thousand gondolas in the 17th and 18th centuries: Wikipedia, Gondola. https://en.wikipedia.org/wiki/Gondola",
+        "Royal Museums Greenwich, A closer look at Canaletto: gondolas in Venice. https://www.rmg.co.uk/stories/maritime-history/closer-look-canaletto-gondolas-venice"
+      ]
+    },
+    {
+      "id": "venice-cabin-gondolas",
+      "type": "cabin-gondola",
+      "culture": "Venetian",
+      "water": { "kind": "boating", "place": "venice" },
+      "era": ["1797 CE", "1929 CE"],
+      "traffic_per_100km": 640.0,
+      "citations": [
+        "Some 4,000 gondolas in 1878: Images of Venice, The gondolas of Venice. https://imagesofvenice.com/the-gondolas-of-venice/"
+      ]
+    },
+    {
+      "id": "venice-gondolas",
+      "type": "gondola",
+      "culture": "Venetian",
+      "water": { "kind": "boating", "place": "venice" },
+      "era": ["1930 CE", "present"],
+      "traffic_per_100km": 640.0,
+      "citations": [
+        "Some 400 gondolas today, most of them on the canals of the middle of the city: Wikipedia, Gondola. https://en.wikipedia.org/wiki/Gondola"
+      ]
+    },
+    {
+      "id": "venice-steam-vaporetti",
+      "type": "steam-vaporetto",
+      "culture": "Venetian",
+      "water": { "kind": "boating", "place": "venice", "on_the_line": true },
+      "era": ["1881 CE", "1949 CE"],
+      "traffic_per_100km": 139.0,
+      "citations": [
+        "Wikipedia, Vaporetto. https://en.wikipedia.org/wiki/Vaporetto",
+        "Venezia FC, Meet me in Sant'Elena, ti amo: la storia del primo vaporetto. https://en.veneziafc.it/news/meet-me-in-sant-elena-ti-amo-la-storia-del-primo-vaporetto"
+      ]
+    },
+    {
+      "id": "venice-vaporetti",
+      "type": "vaporetto",
+      "culture": "Venetian",
+      "water": { "kind": "boating", "place": "venice", "on_the_line": true },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 139.0,
+      "citations": [
+        "Lines 1 and 2 along the Grand Canal: Wikipedia, Vaporetto. https://en.wikipedia.org/wiki/Vaporetto"
       ]
     }
   ]

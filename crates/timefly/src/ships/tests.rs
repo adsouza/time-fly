@@ -100,7 +100,7 @@ fn route(grid: &RegionGrid) -> Route {
     Route::new(points, true)
 }
 
-fn app() -> App {
+pub(super) fn app() -> App {
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, AssetPlugin::default()))
         .init_asset::<Mesh>()
@@ -110,7 +110,7 @@ fn app() -> App {
     app
 }
 
-fn look_at(app: &mut App, grid: &Arc<RegionGrid>) {
+pub(super) fn look_at(app: &mut App, grid: &Arc<RegionGrid>) {
     app.insert_resource(PlantView {
         grid: grid.clone(),
         settings: LodSettings::region(),
@@ -914,7 +914,8 @@ fn a_boat_is_spawned_with_all_its_kit() {
                 .filter(|e| world.get::<ShipStroke>(**e).is_some());
             let wheels = usize::from(kit.wheel.is_some());
             let scopes = usize::from(kit.scope.is_some());
-            assert_eq!(strokes.count(), oars + wheels + screws + scopes);
+            let crew = if furled { 0 } else { 2 * kit.crew.len() };
+            assert_eq!(strokes.count(), oars + wheels + screws + scopes + crew);
             let sails: Vec<Visibility> = parts
                 .iter()
                 .filter(|e| world.get::<ShipSail>(**e).is_some())
@@ -926,7 +927,7 @@ fn a_boat_is_spawned_with_all_its_kit() {
                 Visibility::Inherited
             };
             assert_eq!(sails, vec![look; kit.sails.len()]);
-            let whole = kit.body.len() + sails.len() + smoke + oars + wheels + scopes;
+            let whole = kit.body.len() + sails.len() + smoke + oars + wheels + scopes + crew;
             assert_eq!(parts.len(), whole + below.map_or(0, |_| 1 + screws));
             smoking += usize::from(smoke > 0);
             rowed += usize::from(oars > 0);

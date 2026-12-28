@@ -115,6 +115,8 @@ pub fn water_holds(
                 .map(|_| ())
                 .map_err(WaterFault::Route)
         }
+        // Its canals are the canal table's, dated there.
+        Water::Boating { .. } => Ok(()),
     }
 }
 
@@ -205,7 +207,7 @@ mod tests {
             );
         }
         // Every kind of water is sailed.
-        for kind in ["river", "lake", "coast", "sea_lane"] {
+        for kind in ["river", "lake", "coast", "sea_lane", "boating"] {
             assert!(
                 table.vessels.iter().any(|v| v.water.kind() == kind),
                 "{kind}"
