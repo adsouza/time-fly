@@ -91,7 +91,8 @@ pub fn latlon_to_geo(lat_deg: f64, lon_deg: f64) -> GeoDir {
 pub fn geo_to_latlon(v: GeoDir) -> (f64, f64) {
     let v = v.0;
     let lat = v.z.clamp(-1.0, 1.0).asin().to_degrees();
-    if v.x.hypot(v.y) < 1e-12 {
+    // Squared: a browser has no fast `hypot`, and generation asks for this at every point.
+    if v.x * v.x + v.y * v.y < 1e-12 * 1e-12 {
         return (lat, 0.0);
     }
     let lon = v.y.atan2(v.x).to_degrees();
