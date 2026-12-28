@@ -13,6 +13,7 @@
 //! entities. The shell's `settlement` module streams the tiles, loads the survey packs and
 //! draws what these build.
 
+pub mod buses;
 pub mod finishes;
 pub mod frontages;
 pub mod golf;

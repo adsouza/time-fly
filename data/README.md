@@ -2027,6 +2027,11 @@ and pylons. It is embedded in desktop and web builds and needs no additional dow
 The [streetcar database](streetcars/README.md) supplies modern and dated surface tram
 tracks, travel direction and regional rolling stock. Desktop and web builds embed it.
 
+## Buses
+
+The [bus street database](buses/README.md) supplies the streets London's double-deckers drive
+on, their stops and their traffic lights. Desktop and web builds embed it.
+
 ## Railway tracks
 
 The separate [railway database](../crates/timefly/assets/railways) is distributed under
