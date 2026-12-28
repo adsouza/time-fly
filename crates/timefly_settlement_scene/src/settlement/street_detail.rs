@@ -477,4 +477,60 @@ mod tests {
         assert!(!found.is_empty());
         assert!(found.iter().all(|r| r.is_abrupt()));
     }
+
+    #[test]
+    fn a_streets_detail_comes_and_goes_with_the_camera() {
+        use super::super::scene_tests::{region, scene_app};
+        use super::super::tiles::TileLayout;
+        use bevy::math::DVec3;
+        use timefly_core::terrain::LodSettings;
+
+        let grid = region(40.7, -74.0, 2026, |_, _| 5.0);
+        let mut app = scene_app(&grid);
+        app.init_resource::<SettlementTiles>()
+            .add_systems(Update, draw);
+        // A line painted across the street, in each of four chunks along it.
+        let mut layout = TileLayout::default();
+        for cx in 0..4 {
+            let x = cx as f32 * CHUNK_M as f32 + 100.0;
+            let corner = |dx: f32, z: f32| Vec3::new(x + dx, 5.0, z);
+            let line = Piece::Paint {
+                corners: [
+                    corner(0.0, 10.0),
+                    corner(4.0, 10.0),
+                    corner(4.0, 11.0),
+                    corner(0.0, 11.0),
+                ],
+                colour: [230, 230, 224],
+            };
+            let chunks = std::sync::Arc::make_mut(&mut layout.survey.chunks);
+            chunks.entry((cx, 0)).or_default().street = vec![line];
+        }
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let tile = ShownTile::bare(app.world_mut(), key, layout);
+        let entity = tile.entity;
+        let mut tiles = app.world_mut().resource_mut::<SettlementTiles>();
+        tiles.shown.insert(key, tile);
+        // How many chunks stand once the camera has been at `x` for a few frames.
+        let mut standing_at = |x: f64| {
+            app.insert_resource(PlantView {
+                grid: grid.clone(),
+                settings: LodSettings::region(),
+                camera_local_m: DVec3::new(x, 20.0, 10.0),
+                heading: DVec2::Y,
+            });
+            for _ in 0..4 {
+                app.update();
+            }
+            let chunks = app.world().get::<Children>(entity);
+            chunks.map_or(0, |c| c.len())
+        };
+        assert_eq!(standing_at(-SPAWN_M - 50.0), 0);
+        assert_eq!(standing_at(0.0), 2);
+        // Built, a chunk stays a little past where it came.
+        assert_eq!(standing_at(-KEEP_M + 10.0), 1);
+        assert_eq!(standing_at(-KEEP_M - 10.0), 0);
+        assert_eq!(standing_at(800.0), 4);
+        assert_eq!(standing_at(9_000.0), 0);
+    }
 }
