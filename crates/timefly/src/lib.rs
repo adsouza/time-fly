@@ -539,6 +539,8 @@ pub fn app(
             spotting::SpottingPlugin,
         ));
     }
+    #[cfg(target_arch = "wasm32")]
+    app.add_plugins(timefly_shell::usage::UsagePlugin);
     // The key strip (`ui::key_strip`) is for players: the benches hide it.
     if bench.is_some() {
         app.insert_resource(ui::key_strip::NoKeyStrip);

@@ -57,6 +57,7 @@ pub mod terrain;
 pub mod textures;
 pub mod time;
 pub mod ui_bridge;
+pub mod usage;
 pub mod volcano;
 pub mod voxel_bridge;
 pub mod warplanes;
