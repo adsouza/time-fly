@@ -4,7 +4,8 @@
 //!
 //! - **Building** ([`stream_boating`]): once the region's boats are on its grid, each place in it
 //!   ([`timefly_core::maritime::BoatingPlace`]) whose canals hold water at that year gets the
-//!   traffic of its vessels: their rounds and berths, worked out a slice a frame.
+//!   traffic of its vessels: their rounds and berths, worked out a slice a frame. A park's lake
+//!   ([`timefly_core::maritime::Pond`]) has loops about it and rows of boats for hire.
 //! - **Each frame** ([`pose_boating`]): a boat's place on its round is a function of the clock. It
 //!   floats at the canal's level, rowed by its own beat; a water bus trails a wake.
 //! - **Pools** ([`Pool`]) belong to a landmark: their boats come with it and float at its own level.
@@ -22,14 +23,16 @@ use timefly_core::discoveries::Find;
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::geo::{GeoDir, geo_to_render};
 use timefly_core::landmarks::canals::{Piece, for_region, shipped_courses, shoal_m};
-use timefly_core::landmarks::{Placed, for_region_in, table};
+use timefly_core::landmarks::{self, Placed, for_region_in, pools, table};
 use timefly_core::maritime::ferries::{self, shipped_ferries};
 use timefly_core::maritime::harbours::Berth;
 use timefly_core::maritime::motion::{slot_seed, sway};
 use timefly_core::maritime::rounds::{
-    Channel, Fleet, Pose, Service, Traffic, pool_traffic, traffic,
+    Channel, Fleet, Lake, Pose, Service, Traffic, on_pond, pool_traffic, traffic,
 };
-use timefly_core::maritime::{BoatingPlace, Pool, Vessel, Water, shipped_table, shipped_vessels};
+use timefly_core::maritime::{
+    BoatingPlace, Pond, Pool, Vessel, Water, shipped_table, shipped_vessels,
+};
 use timefly_core::region::grid::{RegionGrid, RegionSpec};
 use timefly_core::settlement::layout::OrientedRect;
 use timefly_core::terrain::{LodSettings, blended_water};
@@ -63,6 +66,8 @@ pub struct Shown {
     /// The level (m) of its pool, or that its canals are held at; `None` where they stand at the water
     /// around them.
     pub level_m: Option<f32>,
+    /// The park's lake it is on, whose level the region's ground tells.
+    pub pond: Option<&'static Pond>,
 }
 
 /// A landing where the region's ferries call.
@@ -122,6 +127,29 @@ pub struct BoatingObstacles(pub Vec<Obstacle>);
 fn local(spec: &RegionSpec, at: GeoDir) -> Option<DVec2> {
     let place = spec.frame().basis().dir_to_local(geo_to_render(at));
     place.map(|(x, z)| DVec2::new(x, z))
+}
+
+/// The boats drawn up in rows for hire at `pond`.
+fn rows(pond: &Pond, spec: &RegionSpec) -> Vec<Pose> {
+    let boats = pond.rows.iter().filter_map(|row| {
+        let [from, to] = [local(spec, row.ends[0])?, local(spec, row.ends[1])?];
+        // North is up the region's `-z`.
+        let (east, north) = row.heading_deg.to_radians().sin_cos();
+        let last = f64::from(row.boats - 1);
+        Some((0..row.boats).map(move |k| Pose {
+            at_m: from.lerp(to, f64::from(k) / last),
+            heading: DVec2::new(east, -north),
+        }))
+    });
+    boats.flatten().collect()
+}
+
+/// The level (m) of the water that the park's model draws at `pond`.
+fn pond_level_m(grid: &RegionGrid, pond: &Pond) -> Option<f32> {
+    let placed = landmarks::for_region_in(landmarks::table::shipped(), &grid.spec);
+    let park = placed.iter().find(|p| p.entry.id == pond.landmark)?;
+    let (base_m, _) = timefly_landmarks::seat(grid, &LodSettings::region(), park);
+    Some(base_m as f32 + timefly_landmarks::park::WATER_Y)
 }
 
 /// The channels of `place` in the region of `spec`: its canals at that year, and the open water they
@@ -185,14 +213,7 @@ fn pool_boats(pool: &Pool, landmark: &Placed, v: &Vessel) -> Traffic {
         at_m: at(*p),
         heading: at(*p + *heading) - at(*p),
     });
-    let service = Service {
-        name: &v.id,
-        hull: v.hull,
-        speed_mps: v.speed_mps,
-        traffic_per_100km: v.traffic_per_100km,
-        line: None,
-    };
-    pool_traffic(&course, berths.collect(), &service)
+    pool_traffic(&course, berths.collect(), &service(v, None))
 }
 
 /// How high (m) the pool that `v` is on, if it is on one, stands in `grid`.
@@ -226,59 +247,112 @@ pub async fn traffic_in(spec: RegionSpec, checkpoint: &mut impl Checkpoint) -> V
         if sailing.is_empty() {
             continue;
         }
-        if let Some(pool) = &place.pool {
-            let landmark = pool_site(pool, &spec);
-            out.extend(landmark.iter().flat_map(|landmark| {
-                sailing.iter().map(|&(vessel, v, _)| Shown {
-                    vessel,
-                    traffic: pool_boats(pool, landmark, v),
-                    level_m: None,
-                })
-            }));
-            continue;
-        }
-        let pieces = for_region(shipped_courses(), &spec);
-        checkpoint.checkpoint().await;
-        let level_m = pieces
-            .iter()
-            .find(|p| place.holds(&p.reach))
-            .and_then(|p| p.look.level_m);
-        let (names, channels): (Vec<_>, Vec<_>) =
-            channels(place, &pieces, &spec).into_iter().unzip();
-        let line = place.line.as_ref().and_then(|line| {
-            let reach = names.iter().position(|n| *n == line.reach)?;
-            let stops: Option<Vec<DVec2>> = line.stops.iter().map(|s| local(&spec, *s)).collect();
-            Some((reach, stops?))
+        out.extend(match (&place.pond, &place.pool) {
+            (Some(pond), _) => pond_traffic(&spec, pond, &sailing, checkpoint).await,
+            (None, Some(pool)) => landmark_traffic(&spec, pool, &sailing),
+            (None, None) => canal_traffic(&spec, place, &sailing, checkpoint).await,
         });
-        let services: Vec<(usize, Service)> = sailing
-            .into_iter()
-            .filter(|(.., on_the_line)| !on_the_line || line.is_some())
-            .map(|(k, v, on_the_line)| {
-                let service = Service {
-                    name: &v.id,
-                    hull: v.hull,
-                    speed_mps: v.speed_mps,
-                    traffic_per_100km: v.traffic_per_100km,
-                    line: line
-                        .as_ref()
-                        .filter(|_| on_the_line)
-                        .map(|(reach, stops)| (*reach, stops.as_slice())),
-                };
-                (k, service)
-            })
-            .collect();
-        if channels.is_empty() || services.is_empty() {
-            continue;
-        }
-        let (vessels, services): (Vec<usize>, Vec<Service>) = services.into_iter().unzip();
-        let all = traffic(&channels, &services, checkpoint).await;
-        out.extend(vessels.into_iter().zip(all).map(|(vessel, traffic)| Shown {
-            vessel,
-            traffic,
-            level_m: level_m.map(|m| m as f32),
-        }));
     }
     out
+}
+
+/// How a vessel of a boating place goes about, on the line of the channel and stages `line` or not.
+fn service<'a>(v: &'a Vessel, line: Option<(usize, &'a [DVec2])>) -> Service<'a> {
+    Service {
+        name: &v.id,
+        hull: v.hull,
+        speed_mps: v.speed_mps,
+        traffic_per_100km: v.traffic_per_100km,
+        line,
+    }
+}
+
+/// The traffic of the vessels `sailing` on a landmark's pool, without its level.
+fn landmark_traffic(
+    spec: &RegionSpec,
+    pool: &Pool,
+    sailing: &[(usize, &Vessel, bool)],
+) -> Vec<Shown> {
+    let Some(landmark) = pool_site(pool, spec) else {
+        return Vec::new();
+    };
+    let shown = sailing.iter().map(|&(vessel, v, _)| Shown {
+        vessel,
+        traffic: pool_boats(pool, &landmark, v),
+        level_m: None,
+        pond: None,
+    });
+    shown.collect()
+}
+
+/// The traffic of the vessels `sailing` on a park's lake.
+async fn pond_traffic(
+    spec: &RegionSpec,
+    pond: &'static Pond,
+    sailing: &[(usize, &Vessel, bool)],
+    checkpoint: &mut impl Checkpoint,
+) -> Vec<Shown> {
+    let Some(pool) = pools::of(spec, &pond.landmark, &pond.water) else {
+        return Vec::new();
+    };
+    let services: Vec<Service> = sailing.iter().map(|(_, v, _)| service(v, None)).collect();
+    let inside_m = |p| pool.inside_m(p, 0.0).unwrap_or(f64::NEG_INFINITY);
+    let lake = Lake {
+        bounds: pool.bounds(),
+        shore_m: pool.shore_m(),
+        inside_m: &inside_m,
+    };
+    let all = on_pond(lake, &services, &rows(pond, spec), checkpoint).await;
+    let vessels = sailing.iter().map(|(k, ..)| *k);
+    vessels
+        .zip(all)
+        .map(|(vessel, traffic)| Shown {
+            vessel,
+            traffic,
+            level_m: None,
+            pond: Some(pond),
+        })
+        .collect()
+}
+
+/// The traffic of the vessels `sailing` on the canals of `place`.
+async fn canal_traffic(
+    spec: &RegionSpec,
+    place: &BoatingPlace,
+    sailing: &[(usize, &Vessel, bool)],
+    checkpoint: &mut impl Checkpoint,
+) -> Vec<Shown> {
+    let pieces = for_region(shipped_courses(), spec);
+    checkpoint.checkpoint().await;
+    let level_m = pieces
+        .iter()
+        .find(|p| place.holds(&p.reach))
+        .and_then(|p| p.look.level_m);
+    let (names, channels): (Vec<_>, Vec<_>) = channels(place, &pieces, spec).into_iter().unzip();
+    let line = place.line.as_ref().and_then(|line| {
+        let reach = names.iter().position(|n| *n == line.reach)?;
+        let stops: Option<Vec<DVec2>> = line.stops.iter().map(|s| local(spec, *s)).collect();
+        Some((reach, stops?))
+    });
+    let line = line
+        .as_ref()
+        .map(|(reach, stops)| (*reach, stops.as_slice()));
+    let (vessels, services): (Vec<usize>, Vec<Service>) = sailing
+        .iter()
+        .filter(|(.., on_the_line)| !on_the_line || line.is_some())
+        .map(|(k, v, on_the_line)| (*k, service(v, line.filter(|_| *on_the_line))))
+        .unzip();
+    if channels.is_empty() || services.is_empty() {
+        return Vec::new();
+    }
+    let all = traffic(&channels, &services, checkpoint).await;
+    let shown = vessels.into_iter().zip(all).map(|(vessel, traffic)| Shown {
+        vessel,
+        traffic,
+        level_m: level_m.map(|m| m as f32),
+        pond: None,
+    });
+    shown.collect()
 }
 
 /// The traffic of every ferry route that lies in the region of `spec`, and the landings its boats
@@ -319,6 +393,7 @@ async fn ferries_in(
                 berths: Vec::new(),
             },
             level_m: None,
+            pond: None,
         });
         called.extend(route.calls.iter().map(|c| c.landing.as_str()));
     }
@@ -380,6 +455,11 @@ pub fn stream_boating(
     else {
         return;
     };
+    for one in &mut shown {
+        if let Some(pond) = one.pond {
+            one.level_m = pond_level_m(grid, pond);
+        }
+    }
     boating.work = None;
     boating.built = true;
     for one in &mut shown {
@@ -670,9 +750,13 @@ pub fn pose_boating(
         };
         let yaw = Quat::from_rotation_y(pose.yaw() + swing);
         let at = origin.to_render(pose.at_m);
-        // So low a hull that the water's pull toward the eye would fill it from a little way off.
+        // So low a hull that the water's pull toward the eye would fill it from a little way off. A
+        // park's lake is drawn without that.
         let reach_m = v.hull.length_m as f32 / 2.0;
-        let (at, scale) = camera.map_or((at, 1.0), |c| over_water(dropped(at, c), c, reach_m));
+        let (at, scale) = camera.map_or((at, 1.0), |c| match shown.pond {
+            Some(_) => (dropped(at, c), 1.0),
+            None => over_water(dropped(at, c), c, reach_m),
+        });
         *transform = Transform::from_translation(at)
             .with_rotation(
                 yaw * Quat::from_rotation_x(pose.roll) * Quat::from_rotation_z(pose.pitch),
@@ -873,6 +957,66 @@ mod tests {
                     })
                     .count();
                 assert!(waits > 15, "{year}: {waits} s at {stop}");
+            }
+        }
+    }
+
+    /// Each park's lake has its own rowing boats once people could take one out: in open water, off
+    /// each other and off those drawn up for hire.
+    #[test]
+    fn rowing_boats_keep_to_their_lakes_and_apart() {
+        let central_park = (40.7757, -73.9713, "central-park-lake");
+        let el_retiro = (40.4174, -3.6838, "el-retiro");
+        let hyde_park = (51.5054, -0.1655, "serpentine");
+        std::thread::scope(|scope| {
+            for (at, year, types) in [
+                (central_park, 1857, &[][..]),
+                (central_park, 1900, &["pleasure-skiff"]),
+                (central_park, 2026, &["central-park-rowing-boat", "gondola"]),
+                (el_retiro, 1857, &[]),
+                (el_retiro, 1900, &["pleasure-skiff"]),
+                (el_retiro, 2026, &["retiro-rowing-boat"]),
+                (hyde_park, 1776, &[]),
+                (hyde_park, 1857, &["pleasure-skiff"]),
+                (hyde_park, 2026, &["serpentine-rowing-boat"]),
+            ] {
+                scope.spawn(move || check_lake(at, year, types));
+            }
+        });
+    }
+
+    fn check_lake((lat, lon, id): (f64, f64, &str), year: i32, types: &[&str]) {
+        let at = geo_to_render(latlon_to_geo(lat, lon));
+        let spec = RegionSpec::new(at, YearsBp::of_year(year), 7);
+        let shown = bevy::tasks::block_on(traffic_in(spec, &mut ()));
+        let found: Vec<&str> = shown.iter().map(type_of).collect();
+        assert_eq!(found, types, "{id} {year}");
+        if types.is_empty() {
+            return;
+        }
+        let place = shipped_table().places.iter().find(|p| p.id == id).unwrap();
+        let pond = place.pond.as_ref().unwrap();
+        let pool = pools::of(&spec, &pond.landmark, &pond.water).expect("the lake");
+        let rows: u32 = pond.rows.iter().map(|r| r.boats).sum();
+        assert_eq!(shown[0].traffic.berths.len() as u32, rows, "{id} {year}");
+        for k in 0..12 {
+            let elapsed_s = 31.7 + 617.3 * f64::from(k);
+            let boats = afloat(&shown, elapsed_s);
+            assert!(
+                boats.len() as u32 >= rows + 8,
+                "{id} {year}: {}",
+                boats.len()
+            );
+            let marks: Vec<Vec<DVec2>> = boats.iter().map(marks).collect();
+            for (i, a) in marks.iter().enumerate() {
+                for &p in a {
+                    let m = pool.inside_m(p, 50.0).unwrap_or(-50.0);
+                    assert!(m > 0.2, "{id} {year}: {m} m from the shore");
+                }
+                for b in &marks[..i] {
+                    let near = between(a, b);
+                    assert!(near > 0.1, "{id} {year}: two boats {near} m apart");
+                }
             }
         }
     }
@@ -1079,7 +1223,13 @@ mod tests {
                 break;
             }
         }
-        let way = app.world().resource::<Boating>().shown[0].traffic.rounds[0].pose(0.0, 26.0);
+        // Rowing boats go about Central Park's lake too.
+        let shown = &app.world().resource::<Boating>().shown;
+        let is_ferry =
+            |one: &Shown| matches!(shipped_vessels()[one.vessel].water, Water::Ferries { .. });
+        let ferries: Vec<bool> = shown.iter().map(is_ferry).collect();
+        let ferry = shown.iter().find(|one| is_ferry(one)).expect("a ferry");
+        let way = ferry.traffic.rounds[0].pose(0.0, 26.0);
         let moored = |at_m: DVec2| Moored {
             vessel: 0,
             berth: Berth {
@@ -1096,7 +1246,9 @@ mod tests {
         let world = app.world_mut();
         assert!(world.get_entity(in_the_way).is_err());
         assert!(world.get_entity(clear).is_ok());
-        assert_eq!(world.query::<&OnRound>().iter(world).count(), 31);
+        let mut boats = world.query::<&OnRound>();
+        let sailing = boats.iter(world).filter(|boat| ferries[boat.shown]);
+        assert_eq!(sailing.count(), 31);
         let mut landings = world.query::<(&FerryLanding, &Transform, &Visibility)>();
         let landings: Vec<_> = landings.iter(world).collect();
         assert!(landings.len() >= 30);

@@ -6297,6 +6297,7 @@ dependencies = [
  "directories",
  "fd-lock",
  "futures-channel",
+ "gethostname",
  "half",
  "js-sys",
  "libc",

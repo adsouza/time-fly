@@ -360,7 +360,7 @@ fn bus(kind: Bus) -> (&'static str, &'static str) {
 }
 
 /// The animals of the last ages, all but one alive today.
-const ANIMALS: [(Animal, &str, Section); 32] = {
+const ANIMALS: [(Animal, &str, Section); 33] = {
     use Animal::*;
     [
         (Dragon, "Komodo dragon", Living),
@@ -395,6 +395,7 @@ const ANIMALS: [(Animal, &str, Section); 32] = {
         (GiantAnteater, "Giant anteater", Living),
         (SnowLeopard, "Snow leopard", Living),
         (Emu, "Emu", Living),
+        (IcelandicHorse, "Icelandic horse", Living),
     ]
 };
 

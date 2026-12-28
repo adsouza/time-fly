@@ -40,6 +40,7 @@ mod ice;
 pub mod kits;
 pub mod landing;
 pub mod meshes;
+mod rowboat;
 pub mod submarine;
 pub mod timber;
 mod vaporetto;
@@ -306,12 +307,11 @@ pub struct KitAssets {
     range_m: f32,
 }
 
-/// Someone rowing: where, and the meshes of the body and the oar.
+/// A part of someone rowing or of their oars, and how each of it moves.
 #[derive(Clone)]
 struct CrewAssets {
-    at: craft::RowerAt,
-    body: Handle<Mesh>,
-    oar: Handle<Mesh>,
+    mesh: Handle<Mesh>,
+    motions: Vec<craft::Motion>,
     look: Handle<StandardMaterial>,
 }
 
@@ -502,10 +502,9 @@ fn craft_assets(
         crew: craft
             .crew
             .into_iter()
-            .map(|r| CrewAssets {
-                at: r.at,
-                body: meshes.add(r.body),
-                oar: meshes.add(r.oar),
+            .map(|limb| CrewAssets {
+                mesh: meshes.add(limb.mesh),
+                motions: limb.motions,
                 look: look(craft::Finish::Matte),
             })
             .collect(),
@@ -1115,9 +1114,8 @@ pub enum ShipStroke {
     Scope {
         foot: Vec3,
     },
-    /// Someone rowing, and the oar.
-    Rower(craft::RowerAt),
-    Sweep(craft::RowerAt),
+    /// A part of someone rowing, or of their oars.
+    Crew(craft::Motion),
 }
 
 /// One stroke of the oars (s): about 26 a minute, a cruising galley's rate.
@@ -1161,8 +1159,7 @@ impl ShipStroke {
             Self::Scope { foot } => Transform::from_translation(foot).with_rotation(
                 Quat::from_rotation_y((SCOPE_RATE * t) % std::f32::consts::TAU),
             ),
-            Self::Rower(at) => at.body_at(t),
-            Self::Sweep(at) => at.oar_at(t),
+            Self::Crew(motion) => motion.pose(t),
         }
     }
 }
@@ -1353,11 +1350,8 @@ fn spawn_hull(commands: &mut Commands, assets: &ShipAssets, index: usize, furled
             }
             for crew in kit.iter().flat_map(|k| &k.crew).filter(|_| !furled) {
                 let shown = range_to(CREW_RANGE_M.min(range.end_margin.end));
-                for (stroke, mesh) in [
-                    (ShipStroke::Rower(crew.at), &crew.body),
-                    (ShipStroke::Sweep(crew.at), &crew.oar),
-                ] {
-                    let mut one = part(mesh, &crew.look, stroke.pose(0.0));
+                for stroke in crew.motions.iter().copied().map(ShipStroke::Crew) {
+                    let mut one = part(&crew.mesh, &crew.look, stroke.pose(0.0));
                     one.5 = shown.clone();
                     b.spawn((stroke, one));
                 }

@@ -2487,6 +2487,8 @@ pub async fn finalize_grid_sliced(
     timefly_core::works::clear_airport_grounds(grid);
     checkpoint.checkpoint().await;
     timefly_core::region::strata::lay(grid);
+    timefly_core::settlement::city::level_courts::lay(grid);
+    checkpoint.checkpoint().await;
     let survey = survey::project(&grid.spec, grid.inner.size_m, checkpoint).await;
     grid.inner.set_surveyed_land(survey);
 }

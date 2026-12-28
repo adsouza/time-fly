@@ -104,6 +104,7 @@ pub struct FountainLook {
     pub mini: Vec4,
     pub super_: Vec4,
     pub extreme: Vec4,
+    pub fan: Vec4,
     /// rgb: white water in the sun; w: a show and its rest (s).
     pub water: Vec4,
 }

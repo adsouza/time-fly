@@ -97,11 +97,19 @@ The first launch writes it with the defaults. Set `"controls"` to `"minecraft"` 
 - Tap the loudspeaker at the top center for two upright volume sliders, one for the ambient sound (wind, water, wildlife, towns and the music) and one for the sound effects. Tap it again, or anywhere else, to put them away.
 - Double-tap the globe or terrain within the current region to fly to that spot fast and come down there, to about 50 m above the ground. Double-click to fly there at the height you are at. A touch, click or key press on the way takes over.
 
-## What the web game counts
+## What the game counts
 
 The web game counts how much it is played, with [GoatCounter](https://www.goatcounter.com): that somebody opened the page, that the globe came up, that they started to play, that they dived into a region, which years they flew in, which landmarks and animals they came across, and whether they played for 3, 5, 10, 15, 20, 30 or 45 minutes. With each count go the width of the screen, the name of the site that linked to the game, and what every web request tells, such as the browser, its language and the internet address, from which GoatCounter works out the country. There are no cookies. Your own location, your position in the game and the links you share or open are never sent.
 
-To stay out of the count, open the game once with `?count=off` added to its address. That browser is then left out until you open the game with `?count=on`. The desktop game counts nothing.
+To stay out of the count, open the game once with `?count=off` added to its address. That browser is then left out until you open the game with `?count=on`.
+
+The [Mac download](#download-for-mac) and the Linux packages ask at their first launch, and send nothing before you answer:
+
+- **Share my name** counts the same things as the web game (without the screen and the linking site), and that you played: your username and your computer's name, such as `ada@engine`. GoatCounter shows how often each name played, not what it did.
+- **Count without my name** leaves out the username and the computer's name.
+- **Don't count** sends nothing.
+
+To change your answer, close the game and set `"count"` to `"named"`, `"anonymous"` or `"off"` in its `settings.json`, or delete that line to be asked again. The file is in `~/Library/Application Support/Time Fly` on a Mac and in `~/.config/time-fly` on Linux (for the Flatpak, `~/.var/app/io.github.adsouza.TimeFly/config/time-fly`). With `TIMEFLY_OFFLINE=1` the game neither asks nor counts, and neither does one you build yourself.
 
 ## Desktop data and desktop packages
 
