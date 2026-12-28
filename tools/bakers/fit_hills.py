@@ -120,6 +120,7 @@ HILLS = [
     ("diamond-head", "Diamond Head", "Honolulu", 21.2617, -157.8056, 232, 1800,
      "https://en.wikipedia.org/wiki/Diamond_Head,_Hawaii (summit 762 ft, 232 m)"),
     ("twin-peaks", "Twin Peaks and Mount Davidson", "San Francisco", 37.7470, -122.4500, 282, 2400, None),
+    ("golden-gate-bluffs", "Golden Gate bluffs and the Presidio", "San Francisco", 37.7990, -122.4740, 120, 2400, None),
     ("namsan", "Namsan", "Seoul", 37.5512, 126.9882, 262, 1800, None),
     ("camlica", "Çamlıca Hill", "Istanbul", 41.0270, 29.0690, 268, 1800, None),
     ("mount-victoria", "Mount Victoria", "Wellington", -41.2961, 174.7942, 196, 1500, None),
