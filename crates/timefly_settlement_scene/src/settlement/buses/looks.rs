@@ -302,14 +302,10 @@ impl Brush<'_> {
 }
 
 impl Paintshop<'_> {
-    /// Makes the entities of a bus that came on at `origin`, its driver in `garb`.
-    pub fn spawn(
-        &mut self,
-        commands: &mut Commands,
-        bus: &Bus,
-        origin: DVec3,
-        garb: Garb,
-    ) -> Drawn {
+    /// Makes the entities of a bus that came on at `at`, its driver in `garb`.
+    pub fn spawn(&mut self, commands: &mut Commands, bus: &Bus, at: DVec3, garb: Garb) -> Drawn {
+        // At sea level, from which the solid boxes count their heights (`TrackOrigin`).
+        let origin = at.with_y(0.);
         let (kind, id) = (bus.kind, bus.id);
         let Looks {
             kinds,

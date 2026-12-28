@@ -9,6 +9,8 @@ pub enum Pattern {
     Plain,
     /// Black stripes across the body, rings round the legs.
     Zebra,
+    /// The same, closer together, as on a zebra's face and shins.
+    FineZebra,
     /// Narrower, broken stripes over a white belly.
     Tiger,
     /// Rosettes on the body, solid spots on the legs.
@@ -24,7 +26,7 @@ impl Pattern {
     pub fn code(self) -> f32 {
         match self {
             Pattern::Plain => 0.,
-            Pattern::Zebra => 1.,
+            Pattern::Zebra | Pattern::FineZebra => 1.,
             Pattern::Tiger => 2.,
             Pattern::Leopard => 3.,
             Pattern::Giraffe => 4.,
@@ -44,6 +46,7 @@ impl Pattern {
         match self {
             Pattern::Plain => 0.,
             Pattern::Zebra => 6.,
+            Pattern::FineZebra => 13.,
             Pattern::Tiger => 5.4,
             Pattern::Leopard => 10.,
             Pattern::Giraffe => 3.4,

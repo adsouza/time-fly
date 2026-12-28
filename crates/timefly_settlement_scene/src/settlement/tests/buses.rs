@@ -17,7 +17,7 @@ use timefly_settlement::survey::{CHUNK_M, Chunk};
 use super::*;
 use crate::application::flight::FlyState;
 use crate::scatter::ScatterAnchor;
-use crate::scene::obstacles::mobile::{Body, TrackOrigin};
+use crate::scene::obstacles::mobile::{self, Body, Mobile, TrackOrigin};
 use crate::settlement::scene_tests;
 use crate::settlement::street_detail;
 use crate::settlement::tiles::{SettlementTileKey, ShownTile, TileLayout};
@@ -180,7 +180,8 @@ fn app_on_ground(lat: f64, lon: f64, year: i32, ground_m: f32) -> (App, FrameBas
             pos_m: DVec3::Y * 30.0,
             ..default()
         })
-        .add_systems(Update, drive)
+        .init_resource::<Mobile>()
+        .add_systems(Update, (drive, mobile::collect).chain())
         .add_systems(Update, street_detail::draw.after(drive));
     let basis = grid.spec.frame().basis();
     app.world_mut().insert_resource(crate::scene::PlantView {
@@ -210,13 +211,15 @@ fn buses_drive_the_drawn_roads_and_leave_when_the_fly_climbs_away() {
     let mut app = london_app(present());
     let mut far = 0.0_f32;
     let mut before = HashMap::new();
+    let mut solid = Vec::new();
     for _ in 0..1_200 {
         app.update();
+        solid.extend(scene_tests::moving_box_feet(app.world().resource()));
         let mut bodies = app
             .world_mut()
             .query::<(Entity, &Transform, &TrackOrigin, &Body)>();
         for (e, at, origin, body) in bodies.iter(app.world()) {
-            assert!(at.translation.y.abs() < 0.01, "{at:?}");
+            assert!((at.translation.y - ROAD_M).abs() < 0.01, "{at:?}");
             assert!((at.right().y).abs() < 0.01, "{at:?}");
             assert!(origin.0.length() < 1_000.0);
             assert_eq!(body.parts.len(), 1);
@@ -229,6 +232,11 @@ fn buses_drive_the_drawn_roads_and_leave_when_the_fly_climbs_away() {
     assert_eq!(count::<ScatterAnchor>(&mut app), on);
     assert_eq!(count::<SoundLoop>(&mut app), HEARD);
     assert!(far > 100.0, "{far}");
+    // What the fly bumps into stands on the road.
+    assert!(!solid.is_empty());
+    for foot in solid {
+        assert!((ROAD_M - 0.2..ROAD_M + 1.0).contains(&foot), "{foot}");
+    }
 
     fly_to(&mut app, DVec3::Y * (CEILING_M + 10.0));
     app.update();
@@ -396,8 +404,8 @@ fn carts(app: &mut App) -> HashMap<Find, usize> {
         app.update();
         let mut bodies = app.world_mut().query::<(Entity, &Transform, &Body)>();
         for (e, at, _) in bodies.iter(app.world()) {
-            assert!(at.translation.y.abs() < 0.01, "{at:?}");
             let start = *before.entry(e).or_insert(at.translation);
+            assert!((at.translation.y - start.y).abs() < 0.01, "{at:?}");
             far = far.max(at.translation.distance(start));
         }
     }
@@ -446,15 +454,21 @@ fn carts_drive_in_a_town_high_in_the_mountains() {
     const GROUND_M: f32 = 1_140.0;
     let (mut app, _) = app_on_ground(9.9333, -84.0833, 1929, GROUND_M);
     lay_blocks(&mut app, true);
-    let mut on = |over_m: f64| {
-        fly_to(&mut app, DVec3::Y * (f64::from(GROUND_M) + over_m));
+    let on = |app: &mut App, over_m: f64| {
+        fly_to(app, DVec3::Y * (f64::from(GROUND_M) + over_m));
         for _ in 0..100 {
             app.update();
         }
-        count::<Body>(&mut app)
+        count::<Body>(app)
     };
-    assert!(on(30.0) > 2);
-    assert_eq!(on(CEILING_M + 10.0), 0);
+    assert!(on(&mut app, 30.0) > 2);
+    // The fly bumps into them up there, not far below at the height of the sea.
+    let solid = scene_tests::moving_box_feet(app.world().resource());
+    assert!(!solid.is_empty());
+    for foot in solid {
+        assert!((GROUND_M - 0.2..GROUND_M + 1.0).contains(&foot), "{foot}");
+    }
+    assert_eq!(on(&mut app, CEILING_M + 10.0), 0);
 }
 
 #[test]

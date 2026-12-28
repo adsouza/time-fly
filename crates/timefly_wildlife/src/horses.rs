@@ -144,15 +144,14 @@ pub const NECK: roam::Neck = roam::Neck {
 /// How far the head slopes down from the poll to the nose.
 const FACE: f32 = 0.74;
 /// How far (m) either side of the middle the legs stand.
-const ASTRIDE: f32 = 0.135;
+pub(crate) const ASTRIDE: f32 = 0.135;
 
 /// A point of the head: `along` it from the poll, `up` off its axis, `side`ways.
-fn face(along: f32, up: f32, side: f32) -> Vec3 {
+pub(crate) fn face(along: f32, up: f32, side: f32) -> Vec3 {
     NECK.poll + Quat::from_rotation_z(-FACE) * Vec3::new(along, up, side)
 }
 
 /// Where its lips are, its head up.
-#[cfg(test)]
 pub(crate) fn nose() -> Vec3 {
     face(0.555, -0.06, 0.)
 }
@@ -161,6 +160,90 @@ fn swept(b: &mut Builder, sections: &[[f32; 4]]) {
     let mut level = Builder::default();
     profile(&mut level, sections, 0.);
     b.append_with(&level, |p| face(p.x, p.y, p.z));
+}
+
+/// The barrel, from the buttocks to the chest, and the root of the neck.
+pub(crate) fn trunk() -> Builder {
+    let mut b = Builder::default();
+    profile(
+        &mut b,
+        &[
+            [-0.83, 1.07, 0.07, 0.06],
+            [-0.78, 1.07, 0.18, 0.155],
+            [-0.66, 1.06, 0.262, 0.235],
+            [-0.48, 1.035, 0.293, 0.275],
+            [-0.26, 0.985, 0.308, 0.3],
+            [0., 0.962, 0.322, 0.312],
+            [0.2, 0.975, 0.333, 0.292],
+            [0.38, 1.013, 0.335, 0.25],
+            [0.54, 1.01, 0.28, 0.2],
+            [0.64, 1.0, 0.2, 0.15],
+            [0.7, 1.0, 0.1, 0.08],
+        ],
+        0.,
+    );
+    oval(&mut b, NECK.root, Vec3::new(0.24, 0.245, 0.155));
+    b
+}
+
+/// The neck's girth along its length: ahead, up, and half its depth and breadth.
+const CREST: [[f32; 4]; 7] = [
+    [0.3, 1.09, 0.21, 0.14],
+    [0.44, 1.11, 0.262, 0.163],
+    [0.58, 1.2, 0.243, 0.14],
+    [0.72, 1.305, 0.212, 0.12],
+    [0.86, 1.41, 0.174, 0.102],
+    [0.96, 1.48, 0.13, 0.09],
+    [1.01, 1.505, 0.07, 0.05],
+];
+
+pub(crate) fn neck() -> Builder {
+    let mut b = Builder::default();
+    profile(&mut b, &CREST, 0.);
+    b
+}
+
+/// The top of the neck `t` of the way (0 to 1) from the withers to the poll, and half the neck's
+/// breadth there.
+pub(crate) fn ridge(t: f32) -> Vec3 {
+    let i = (t * 5.).min(4.99);
+    let (a, b) = (CREST[1 + i as usize], CREST[2 + i as usize]);
+    let mix = |k: usize| a[k] + (b[k] - a[k]) * i.fract();
+    Vec3::new(mix(0) - 0.02, mix(1) + 0.94 * mix(2), mix(3))
+}
+
+/// The head but for its [`muzzle`].
+pub(crate) fn skull() -> Builder {
+    let mut b = Builder::default();
+    swept(
+        &mut b,
+        &[
+            [-0.07, -0.03, 0.05, 0.04],
+            [-0.01, -0.035, 0.1, 0.075],
+            [0.09, -0.055, 0.138, 0.09],
+            [0.19, -0.062, 0.13, 0.086],
+            [0.29, -0.05, 0.1, 0.068],
+            [0.39, -0.042, 0.078, 0.056],
+            [0.46, -0.044, 0.07, 0.055],
+            [0.48, -0.044, 0.05, 0.04],
+        ],
+    );
+    b
+}
+
+pub(crate) fn muzzle() -> Builder {
+    let mut b = Builder::default();
+    swept(
+        &mut b,
+        &[
+            [0.42, -0.044, 0.05, 0.04],
+            [0.45, -0.044, 0.073, 0.057],
+            [0.5, -0.048, 0.071, 0.06],
+            [0.54, -0.054, 0.055, 0.052],
+            [0.558, -0.058, 0.025, 0.026],
+        ],
+    );
+    b
 }
 
 /// The fore and the hind leg on one `side`: where they turn, high under the shoulder blade and at
@@ -183,9 +266,9 @@ fn joints(side: f32) -> [Limb; 2] {
     ]
 }
 
-/// The legs on one side, each its joints and its pieces: the flesh, the shin, the pastern and the
-/// hoof.
-fn legs(side: f32) -> [(Limb, [Builder; 4]); 2] {
+/// The legs on one side, each its joints and its pieces: the flesh, the shin (`feathered` or
+/// smooth), the pastern and the hoof.
+pub(crate) fn legs(side: f32, feathered: bool) -> [(Limb, [Builder; 4]); 2] {
     let [fore, hind] = joints(side);
     let at = |x, y, out: f32| Vec3::new(x, y, side * (ASTRIDE + out));
     let shoulder = || {
@@ -222,14 +305,16 @@ fn legs(side: f32) -> [(Limb, [Builder; 4]); 2] {
         let mut b = Builder::default();
         taper(&mut b, l.knee, l.ankle, 0.048, 0.039);
         oval(&mut b, l.ankle, Vec3::new(0.045, 0.046, 0.042));
-        // The feather of long hair behind the fetlock.
-        taper(
-            &mut b,
-            l.ankle + Vec3::new(-0.012, 0.07, 0.),
-            l.ankle + Vec3::new(-0.045, -0.035, 0.),
-            0.03,
-            0.014,
-        );
+        if feathered {
+            // The long hair behind the fetlock.
+            taper(
+                &mut b,
+                l.ankle + Vec3::new(-0.012, 0.07, 0.),
+                l.ankle + Vec3::new(-0.045, -0.035, 0.),
+                0.03,
+                0.014,
+            );
+        }
         b
     };
     let foot = |l: &Limb| {
@@ -259,50 +344,9 @@ fn legs(side: f32) -> [(Limb, [Builder; 4]); 2] {
 /// order.
 pub fn model(coat: usize) -> Model {
     let c = COATS[coat];
-    let [
-        mut trunk,
-        mut neck,
-        mut mane,
-        mut skull,
-        mut forelock,
-        mut muzzle,
-    ] = std::array::from_fn(|_| Builder::default());
+    let [mut mane, mut forelock] = std::array::from_fn(|_| Builder::default());
     let [mut ears, mut eyes, mut nostrils, mut tail] = std::array::from_fn(|_| Builder::default());
-    profile(
-        &mut trunk,
-        &[
-            [-0.83, 1.07, 0.07, 0.06],
-            [-0.78, 1.07, 0.18, 0.155],
-            [-0.66, 1.06, 0.262, 0.235],
-            [-0.48, 1.035, 0.293, 0.275],
-            [-0.26, 0.985, 0.308, 0.3],
-            [0., 0.962, 0.322, 0.312],
-            [0.2, 0.975, 0.333, 0.292],
-            [0.38, 1.013, 0.335, 0.25],
-            [0.54, 1.01, 0.28, 0.2],
-            [0.64, 1.0, 0.2, 0.15],
-            [0.7, 1.0, 0.1, 0.08],
-        ],
-        0.,
-    );
-    oval(&mut trunk, NECK.root, Vec3::new(0.24, 0.245, 0.155));
-    let crest = [
-        [0.3, 1.09, 0.21, 0.14],
-        [0.44, 1.11, 0.262, 0.163],
-        [0.58, 1.2, 0.243, 0.14],
-        [0.72, 1.305, 0.212, 0.12],
-        [0.86, 1.41, 0.174, 0.102],
-        [0.96, 1.48, 0.13, 0.09],
-        [1.01, 1.505, 0.07, 0.05],
-    ];
-    profile(&mut neck, &crest, 0.);
     // The mane: a thick roach along the crest, and locks down either side, longer on the right.
-    let ridge = |t: f32| {
-        let i = (t * 5.).min(4.99);
-        let (a, b) = (crest[1 + i as usize], crest[2 + i as usize]);
-        let mix = |k: usize| a[k] + (b[k] - a[k]) * i.fract();
-        Vec3::new(mix(0) - 0.02, mix(1) + 0.94 * mix(2), mix(3))
-    };
     const LOCKS: usize = 27;
     for i in 0..LOCKS {
         let t = i as f32 / (LOCKS - 1) as f32 * 0.95;
@@ -322,29 +366,6 @@ pub fn model(coat: usize) -> Model {
             taper(&mut mane, mid, tip, 0.036, 0.006);
         }
     }
-    swept(
-        &mut skull,
-        &[
-            [-0.07, -0.03, 0.05, 0.04],
-            [-0.01, -0.035, 0.1, 0.075],
-            [0.09, -0.055, 0.138, 0.09],
-            [0.19, -0.062, 0.13, 0.086],
-            [0.29, -0.05, 0.1, 0.068],
-            [0.39, -0.042, 0.078, 0.056],
-            [0.46, -0.044, 0.07, 0.055],
-            [0.48, -0.044, 0.05, 0.04],
-        ],
-    );
-    swept(
-        &mut muzzle,
-        &[
-            [0.42, -0.044, 0.05, 0.04],
-            [0.45, -0.044, 0.073, 0.057],
-            [0.5, -0.048, 0.071, 0.06],
-            [0.54, -0.054, 0.055, 0.052],
-            [0.558, -0.058, 0.025, 0.026],
-        ],
-    );
     for i in 0..5 {
         // The forelock, over the brow and between the eyes.
         let aside = (i as f32 - 2.) * 0.02;
@@ -385,7 +406,7 @@ pub fn model(coat: usize) -> Model {
             face(0.525, -0.022, side * 0.045),
             Vec3::new(0.016, 0.012, 0.012),
         );
-        model_legs.extend(legs(side));
+        model_legs.extend(legs(side, true));
     }
     let dock = Vec3::new(-0.8, 1.2, 0.);
     // The tail: one full fall of hair, thickest halfway down, in strands of their own lengths.
@@ -423,12 +444,12 @@ pub fn model(coat: usize) -> Model {
         Painted(mesh, colour, coat.with_skin(Skin::Shag))
     };
     let mut model = vec![
-        (fur(trunk), Motion::Still),
-        (fur(neck), Motion::Neck),
+        (fur(trunk()), Motion::Still),
+        (fur(neck()), Motion::Neck),
         (hair(mane), Motion::Neck),
-        (fur(skull), head),
+        (fur(skull()), head),
         (hair(forelock), head),
-        (painted(muzzle, c.muzzle), head),
+        (painted(muzzle(), c.muzzle), head),
         (painted(nostrils, INK), head),
         (painted(eyes, INK), Motion::Blink(blink)),
         (fur(ears), Motion::Ear(face(0., 0.045, 0.))),
