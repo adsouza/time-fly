@@ -158,33 +158,52 @@ fn lane_strip(
     if !survey.detail.chunks() {
         return;
     }
+    let off_town = [a, b, (a + b) * 0.5].into_iter().any(|p| {
+        (source.grid.surveyed_land().at(p.x, p.y))
+            .is_some_and(|c| c != timefly_core::region::land_cover::Cover::Urban)
+    });
+    if !off_town && lane_clear(source, survey, skyline, [a, b], width) {
+        lay_lane(source, survey, [a, b], width, (colour, rise));
+    }
+}
+
+/// Whether nothing mapped, no roof and no works stand on the stretch from `a` to `b`.
+fn lane_clear(
+    source: &SettlementSource,
+    survey: &Survey,
+    skyline: &timefly_core::settlement::city::survey::SurveyGround<f32>,
+    [a, b]: [DVec2; 2],
+    width: f64,
+) -> bool {
     let Some(axis) = (b - a).try_normalize() else {
-        return;
+        return false;
     };
     let mid = (a + b) * 0.5;
-    let side = axis.perp() * width * 0.5;
     let road = timefly_core::settlement::OrientedRect {
         centre: mid.to_array(),
         yaw: (-axis.y).atan2(axis.x),
         half: [a.distance(b) * 0.5, width * 0.5],
     };
-    if survey.ground.overlaps(&road)
+    !(survey.ground.overlaps(&road)
         || survey.generated_only.overlaps(&road)
         || survey.planted_only.overlaps(&road)
         || survey.blocks.overlaps(&road)
         || skyline.overlaps(&road)
-        || [a, b, mid].into_iter().any(|p| {
-            source.works.reserved(p.x, p.y)
-                || source.works.in_precinct(p.x, p.y)
-                || source
-                    .grid
-                    .surveyed_land()
-                    .at(p.x, p.y)
-                    .is_some_and(|c| c != timefly_core::region::land_cover::Cover::Urban)
-        })
-    {
-        return;
-    }
+        || [a, b, mid]
+            .into_iter()
+            .any(|p| source.works.reserved(p.x, p.y) || source.works.in_precinct(p.x, p.y)))
+}
+
+/// Lays the stretch of road from `a` to `b` on the drawn ground.
+fn lay_lane(
+    source: &SettlementSource,
+    survey: &mut Survey,
+    [a, b]: [DVec2; 2],
+    width: f64,
+    (colour, rise): ([u8; 3], f32),
+) {
+    let mid = (a + b) * 0.5;
+    let side = (b - a).normalize_or_zero().perp() * width * 0.5;
     let corners = [a + side, b + side, b - side, a - side].map(|p| {
         let h = drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
         Vec3::new(p.x as f32, h + 0.18 + rise, p.y as f32)
@@ -234,6 +253,40 @@ impl TownStreet {
 
 const TOWN_DIRT: [u8; 3] = [139, 121, 97];
 
+/// The most (m) a piece of an earth street is long or wide.
+const TOWN_DIRT_PIECE_M: f64 = 3.0;
+
+/// Lays an earth street from `a` to `b` right up to whatever stands in it: in small pieces, all
+/// but those that something mapped is in the way of. The pieces share their corners, so that no
+/// crack opens between two on uneven ground. What today's land cover says of the ground does not
+/// count, since some of these towns have shrunk (half of Tombstone's street was missing,
+/// 2026-12-28).
+fn dirt_street(
+    source: &SettlementSource,
+    survey: &mut Survey,
+    skyline: &timefly_core::settlement::city::survey::SurveyGround<f32>,
+    [a, b]: [DVec2; 2],
+    width: f64,
+) {
+    if !survey.detail.chunks() {
+        return;
+    }
+    let pieces = |m: f64| (m / TOWN_DIRT_PIECE_M).ceil().max(1.0) as usize;
+    let (long, wide) = (pieces(a.distance(b)), pieces(width));
+    let across = (b - a).normalize_or_zero().perp() * width;
+    for i in 0..long {
+        let [p, q] = [i, i + 1].map(|i| a.lerp(b, i as f64 / long as f64));
+        for j in 0..wide {
+            let off = across * ((j as f64 + 0.5) / wide as f64 - 0.5);
+            let piece = ([p + off, q + off], width / wide as f64);
+            if lane_clear(source, survey, skyline, piece.0, piece.1) {
+                let made = (TOWN_DIRT, TOWN_CARRIAGEWAY_RISE_M);
+                lay_lane(source, survey, piece.0, piece.1, made);
+            }
+        }
+    }
+}
+
 /// A street of a small modern town off the mapped ones, `width` m wide between its houses' lots:
 /// a carriageway between pavements where the years had them, else broken stone or earth alone.
 /// These towns' houses stood in open grass (bug shot of Maryland, 2026-12-27).
@@ -250,7 +303,10 @@ pub fn town_street(
     let (carriageway, share) = match made {
         TownStreet::Paved => (ASPHALT, TOWN_CARRIAGEWAY),
         TownStreet::Stone => (STREET, TOWN_CARRIAGEWAY),
-        TownStreet::Dirt => (TOWN_DIRT, 1.0),
+        TownStreet::Dirt => {
+            dirt_street(source, survey, skyline, [a, b], width);
+            return;
+        }
     };
     for i in 0..steps {
         let (p, q) = (at(i), at(i + 1));
@@ -1037,6 +1093,35 @@ fn follows_deck(p: &timefly_core::landmarks::Placed, mid: DVec2, axis: DVec2) ->
 mod tests {
     use super::*;
 
+    /// An earth street is laid right up to what stands in it, and on past it.
+    #[test]
+    fn an_earth_street_closes_round_what_stands_in_it() {
+        let source = crate::test_support::flat_source_at(39.4, -76.3, 30.);
+        let covered = |mapped: bool| {
+            let mut survey = Survey::default();
+            if mapped {
+                let [a, b, c, d] =
+                    [[29., 20.], [31., 20.], [31., 40.], [29., 40.]].map(DVec2::from);
+                let ground = Arc::make_mut(&mut survey.ground);
+                ground.insert([a, b, c]);
+                ground.insert([a, c, d]);
+            }
+            let ends = [DVec2::new(10., 30.), DVec2::new(58., 30.)];
+            let made = TownStreet::Dirt;
+            town_street(&source, &mut survey, &Default::default(), ends, 20., made);
+            let strips = survey.chunks.values().flat_map(|c| c.roads.clone());
+            strips
+                .map(|s| {
+                    let long = s.corners[0].distance(s.corners[1]);
+                    long * s.corners[0].distance(s.corners[3])
+                })
+                .sum::<f32>()
+        };
+        let (open, crossed) = (covered(false), covered(true));
+        assert!((open - 960.0).abs() < 1.0, "{open}");
+        assert!((830.0..=920.0).contains(&crossed), "{crossed}");
+    }
+
     /// A small modern town's street follows its ground in short stretches: asphalt between and
     /// above its pavements, or broken stone alone before there were any.
     #[test]
@@ -1051,8 +1136,11 @@ mod tests {
         };
         let wide = |s: &Strip| s.corners[0].distance(s.corners[3]);
         let dirt = strips(TownStreet::Dirt);
-        assert_eq!(dirt.len(), 4);
-        assert!(dirt.iter().all(|s| s.colour == TOWN_DIRT && wide(s) > 8.9));
+        assert_eq!(dirt.len(), 16 * 3);
+        assert!(
+            dirt.iter()
+                .all(|s| s.colour == TOWN_DIRT && (wide(s) - 3.0).abs() < 0.01)
+        );
         let plain = strips(TownStreet::Stone);
         assert_eq!(plain.len(), 4);
         assert!(plain.iter().all(|s| s.colour == STREET));

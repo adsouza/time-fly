@@ -114,7 +114,7 @@
 //! house of one room), or into the `K`th nearest (from 0), and holds it there, looking across the
 //! room. `mirror` holds it before a looking glass, `tub` before a bathtub, `window` in the air
 //! outside of an open window, `saloon` in a saloon looking out at the street, and `half-doors`
-//! pushing in through a saloon's doors. Hover low (an `AGL_M` of 12 or so) over a town.
+//! pushing in through a saloon's doors, and `sign` in the street before a saloon's sign. Hover low (an `AGL_M` of 12 or so) over a town.
 //! Nothing of the UI is drawn over these shots. A `region tour home` line logs where.
 //!
 //! `--stream=AGL[,HALF_WIDTH[,rapids]]`, anywhere among the arguments, holds the fly `AGL` metres
@@ -2924,6 +2924,8 @@ enum HomeSight {
     Window,
     /// A saloon's half doors, from between them.
     HalfDoors,
+    /// A saloon's sign, from the street.
+    Sign,
 }
 
 /// `--home=ROOM[,K]`: the fly held in a room of an open home, or before its looking glass, its
@@ -2949,6 +2951,9 @@ impl HomeView {
     const ENTERS_FROM_M: f64 = 2.0;
     /// How far (m) before a glass the fly is held.
     const BEFORE_GLASS_M: f64 = 0.45;
+    /// How far (m) before a saloon's doors the fly is held for its sign, and how high.
+    const BEFORE_SIGN_M: f64 = 12.0;
+    const SIGN_UP_M: f64 = 3.4;
 
     fn ready(&self, now: f32) -> bool {
         self.pose.is_some() && self.posed_at.is_some_and(|at| now - at >= BOAT_SETTLE_SECS)
@@ -2958,7 +2963,7 @@ impl HomeView {
     fn poses(&self, home: &HomeRooms) -> Vec<(DVec3, DVec3)> {
         let role = match self.what {
             HomeSight::Room(role) => role,
-            HomeSight::HalfDoors => Role::Saloon,
+            HomeSight::HalfDoors | HomeSight::Sign => Role::Saloon,
             HomeSight::Tub => return home.tubs.clone(),
             HomeSight::Window => return home.windows.clone(),
             HomeSight::Mirror => {
@@ -2973,6 +2978,15 @@ impl HomeView {
             }
         };
         let rooms = home.rooms.iter().filter(|(r, _)| *r == role);
+        if self.what == HomeSight::Sign {
+            return rooms
+                .map(|(_, r)| {
+                    let into = (r.ends[0] - r.ends[1]).normalize_or_zero();
+                    let up = DVec3::Y * Self::SIGN_UP_M;
+                    (r.ends[1] - into * Self::BEFORE_SIGN_M + up, r.ends[1] + up)
+                })
+                .collect();
+        }
         if self.what == HomeSight::HalfDoors {
             return rooms
                 .map(|(_, r)| {
@@ -3016,6 +3030,7 @@ fn take_home_flag(argv: &mut Vec<String>) -> Result<Option<HomeView>, String> {
         "one" => HomeSight::Room(Role::One),
         "saloon" => HomeSight::Room(Role::Saloon),
         "half-doors" => HomeSight::HalfDoors,
+        "sign" => HomeSight::Sign,
         _ => return Err(bad()),
     };
     Ok(Some(HomeView {
@@ -4959,6 +4974,7 @@ mod tests {
         assert_eq!((bath.what, bath.nth), (HomeSight::Room(Role::Bath), 0));
         let doors = home("--home=half-doors,1");
         assert_eq!((doors.what, doors.nth), (HomeSight::HalfDoors, 1));
+        assert_eq!(home("--home=sign").what, HomeSight::Sign);
         let glass = home("--home=mirror,2");
         assert_eq!((glass.what, glass.nth), (HomeSight::Mirror, 2));
         for bad in ["--home=", "--home=attic", "--home=bed,x"] {
