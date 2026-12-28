@@ -128,7 +128,7 @@ impl PlacedCourts {
                 ground_at(x, z)
             })
             .collect();
-        let fence = if courts.layout == Layout::Tennis || courts.fenced {
+        let fence = if courts.has_fence() {
             fence_runs(rect.half, |p| {
                 let [x, z] = at(&rect, p);
                 taken(x, z)
@@ -143,6 +143,12 @@ impl PlacedCourts {
             ground,
             fence,
         }
+    }
+
+    /// How long (m) its fence is.
+    #[cfg(test)]
+    pub(crate) fn fence_m(&self) -> f32 {
+        self.fence.iter().map(|[a, b]| a.distance(*b)).sum()
     }
 
     /// The ground (m) at block-local `p`, bilinear between the samples.
@@ -492,10 +498,6 @@ mod tests {
             })
     }
 
-    fn fence_m(p: &PlacedCourts) -> f32 {
-        p.fence.iter().map(|[a, b]| a.distance(*b)).sum()
-    }
-
     /// Three tennis courts side by side have a net each, 3 feet high in the middle, and a fence
     /// round them all but for one gate.
     #[test]
@@ -511,7 +513,7 @@ mod tests {
             .fold(f32::MAX, f32::min);
         assert!((lowest_top - 0.914).abs() < 1e-3, "{lowest_top}");
         assert!(nets.corners.iter().flatten().all(|c| c.x.abs() < 1e-3));
-        let (round, fence) = (4.0 * (18.0 + 25.5), fence_m(&p));
+        let (round, fence) = (4.0 * (18.0 + 25.5), p.fence_m());
         assert!((round - 3.1..round - 2.5).contains(&fence), "{fence}");
         let (lo, hi) = bounds(&parts, GREEN_STEEL);
         assert!((hi.x - 18.0).abs() < 0.1 && (lo.z + 25.5).abs() < 0.1);
@@ -529,7 +531,7 @@ mod tests {
         };
         let p = PlacedCourts::new(rect, courts, |_, _| 0.0, beside);
         assert!(p.fence.iter().all(|[a, b]| a.y < 8.4 || b.y < 8.4));
-        assert!((fence_m(&p) - (106.0 - 36.0 - 3.0)).abs() < 0.5);
+        assert!((p.fence_m() - (106.0 - 36.0 - 3.0)).abs() < 0.5);
     }
 
     /// A basketball court has a hoop 10 feet up at each end, over the court, and no fence; half a

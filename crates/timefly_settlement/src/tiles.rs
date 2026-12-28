@@ -3426,7 +3426,10 @@ impl TileJob {
         let near: Vec<&OrientedRect> = source
             .mapped_grounds()
             .iter()
-            .filter(|o| matches!(o.marks, Some(Marks::Courts(_))) && o.rect != g.rect)
+            // Two fenced blocks side by side share the ground between them, as a park's rows of
+            // tennis courts do. An unfenced one is outside the other's fence.
+            .filter(|o| matches!(o.marks, Some(Marks::Courts(c)) if c.has_fence()))
+            .filter(|o| o.rect != g.rect)
             .map(|o| &o.rect)
             .filter(|r| {
                 let apart = DVec2::from(r.centre).distance(g.rect.centre.into());
@@ -4966,6 +4969,37 @@ mod stream_tests {
         assert_eq!(job.mapped_grounds, [open, covered]);
         let stood: Vec<_> = job.courts.iter().map(|c| c.rect).collect();
         assert_eq!(stood, [open.rect]);
+    }
+
+    #[test]
+    fn a_cage_keeps_its_fence_beside_an_open_court() {
+        use timefly_core::settlement::city::courts::{Courts, Layout as Game, Look};
+        let runs = |neighbour_fenced: bool| {
+            let source = crate::test_support::flat_source_at(0., 0., 30.);
+            let court = |x: f64, fenced: bool| Ground {
+                rect: OrientedRect {
+                    centre: [x, 1_000.],
+                    half: [11., 7.],
+                    yaw: 0.,
+                },
+                surface: timefly_core::settlement::city::Surface::Concrete,
+                verge_m: 0.,
+                marks: Some(Marks::Courts(Courts {
+                    layout: Game::Basketball,
+                    look: Look::Asphalt,
+                    count: [1, 1],
+                    fenced,
+                })),
+            };
+            let cage = court(1_000., true);
+            let grounds = vec![cage, court(1_022., neighbour_fenced)];
+            assert!(source.mapped_grounds.set(grounds).is_ok());
+            let mut job = TileJob::new(&source, SettlementTileKey { ix: 0, iz: 0 });
+            job.seat_mapped_grounds(&source);
+            let cage = job.courts.iter().find(|c| c.rect == cage.rect).unwrap();
+            cage.fence_m()
+        };
+        assert!(runs(false) > runs(true) + 10.);
     }
 
     /// 1929, 1950 and 1991 draw the mapped cemeteries alone; earlier stops none (today's come

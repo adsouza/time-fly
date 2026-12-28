@@ -100,6 +100,13 @@ pub struct Courts {
     pub fenced: bool,
 }
 
+impl Courts {
+    /// Whether a fence stands round them: always round tennis courts, else where the map says so.
+    pub fn has_fence(&self) -> bool {
+        self.fenced || self.layout == Layout::Tennis
+    }
+}
+
 /// The paint code's bit that lays courts on a [`Surface::Concrete`]. The layout, the look and
 /// the counts side by side and end to end stand in the bits from these shifts.
 pub const COURT: u32 = 1 << 21;

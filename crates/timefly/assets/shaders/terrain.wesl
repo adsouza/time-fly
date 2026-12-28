@@ -3345,11 +3345,15 @@ fn paint(
         let town_colour = mix(far_colour, district_ground, paving);
         c = mix(c, town_colour, weight * (1.0 - max(settled, verge)) * sea_margin * (1.0 - beach));
     }
-    c = mix(c, district_ground, park_weight * sea_margin * (1.0 - beach));
+    // A court is laid whole, down to the water: no beach lies over it (Riverside Park's).
+    let on_court = (district.street_code & COURT) != 0u;
+    let laid_over = park_weight * select(sea_margin * (1.0 - beach), 1.0, on_court);
+    let court_cover = select(0.0, laid_over, on_court);
+    c = mix(c, district_ground, laid_over);
 
     c = mix(c, TRACK, land.z * octave_weight(footprint, 4.0) * sea_margin * (1.0 - district.open));
     // The rock on steep slopes (its weight is above).
-    c = mix(c, surf.rock, rock);
+    c = mix(c, surf.rock, rock * (1.0 - court_cover));
     // The course itself, whatever the land's own paint, down to the beach.
     let golf_cover = golf.ground.a * sea_margin;
     c = mix(c, golf.ground.rgb, golf_cover);
@@ -3385,7 +3389,6 @@ fn paint(
         max(max(rock, band_weight), ledge), snow, relief, canopy_floor_fade(camera_distance), fine_detail,
     );
     // None on a golf course or a court, which are swept.
-    let court_cover = park_weight * sea_margin * (1.0 - beach) * select(0.0, 1.0, (district.street_code & COURT) != 0u);
     c = c * mix(close.factor * (1.0 - close.shade), vec3<f32>(1.0), max(golf_cover, court_cover) * (1.0 - snow));
     c = mix(c, mix(POND_WATER, PAINTED_SKY, PAINTED_SKY_SHARE), golf.water * sea_margin * (1.0 - snow));
     // The ground marks: paler subsoil where the pebbles were cleared, under any snow; a painted
