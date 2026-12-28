@@ -78,6 +78,29 @@ pub fn drawn_water_at(grid: &RegionGrid, p: DVec2) -> DrawnWater {
     }
 }
 
+/// The course is checked for a river this often (m) along it and across it ([`beside_river`]):
+/// finer than a region's texels, so a river of any width is met.
+const BESIDE_STEP_M: f64 = 100.0;
+
+/// Whether the region draws a river within `reach_m` either side of `course` (region-local), even
+/// one too narrow for a hull. A tidal reach has none: the Thames at London is standing water all
+/// the way to the sea.
+pub fn beside_river(grid: &RegionGrid, course: &[DVec2], reach_m: f64) -> bool {
+    let across = (reach_m / BESIDE_STEP_M).ceil() as i32;
+    course.windows(2).any(|w| {
+        let leg = w[1] - w[0];
+        let side = leg.normalize_or(DVec2::X).perp() * BESIDE_STEP_M;
+        let n = (leg.length() / BESIDE_STEP_M).ceil().max(1.0) as usize;
+        (0..=n).any(|k| {
+            let at = w[0].lerp(w[1], k as f64 / n as f64);
+            (-across..=across).any(|j| {
+                let p = at + side * f64::from(j);
+                f64::from(blended_water(grid, p.x, p.y).ribbon_m) < RIBBON_NONE_M / 2.0
+            })
+        })
+    })
+}
+
 fn ribbon(w: DrawnWater) -> Option<f64> {
     match w {
         DrawnWater::River { ribbon_m } => Some(f64::from(ribbon_m)),

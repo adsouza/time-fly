@@ -19,11 +19,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.belfry(SAND, [61., 23., 13., 13.], 0., 49.);
             s.belfry(SAND, [-61., 23., 13., 13.], 0., 49.);
         }
-        "apollo-theater" => {
-            s.masonry(PALE, [0., 0., 23., 48.], 0., 15.);
-            s.block(RED, [0., 25., 25., 6.], 5., 7.);
-            s.block(RED, [-8., 25., 3., 2.], 6., 21.);
-        }
+        "apollo-theater" | "apollo-theater-auditorium" => return apollo::build(s, name),
         "apple-fifth-avenue" => {
             s.cube();
         }

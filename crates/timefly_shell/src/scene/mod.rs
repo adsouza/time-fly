@@ -53,6 +53,11 @@ pub const CLOUD_LAYER: usize = 7;
 /// draws what a looking glass shows: the room and the dragonfly, and nothing of the town.
 pub const HOME_LAYER: usize = 10;
 
+/// The render layer that the subway's cars and the tunnel round the one the fly rides draw on
+/// besides the terrain's: all the region camera sees in the dark between two stations
+/// ([`Underground::dark`](crate::application::view::Underground::dark)).
+pub const TUNNEL_LAYER: usize = 11;
+
 /// Schlick's reflectance at normal incidence for water.
 pub const WATER_F0: f32 = 0.02;
 

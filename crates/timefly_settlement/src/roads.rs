@@ -209,8 +209,36 @@ const TOWN_CARRIAGEWAY: f64 = 0.55;
 const TOWN_PAVEMENT: [u8; 3] = [158, 154, 146];
 const TOWN_CARRIAGEWAY_RISE_M: f32 = 0.04;
 
+/// How a small town's street is made.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TownStreet {
+    /// A carriageway between pavements.
+    Paved,
+    /// Broken stone.
+    Stone,
+    /// Bare trodden earth from side to side, as in the towns of the American West.
+    Dirt,
+}
+
+impl TownStreet {
+    pub fn of(
+        style: timefly_core::settlement::Style,
+        year: timefly_core::deep_time::YearCe,
+    ) -> Self {
+        if style == timefly_core::settlement::Style::Frontier {
+            Self::Dirt
+        } else if timefly_core::settlement::city::street_detail::sidewalks_in(year) {
+            Self::Paved
+        } else {
+            Self::Stone
+        }
+    }
+}
+
+const TOWN_DIRT: [u8; 3] = [139, 121, 97];
+
 /// A street of a small modern town off the mapped ones, `width` m wide between its houses' lots:
-/// a carriageway between pavements where the years had them (`paved`), else broken stone alone.
+/// a carriageway between pavements where the years had them, else broken stone or earth alone.
 /// These towns' houses stood in open grass (bug shot of Maryland, 2026-12-27).
 pub fn town_street(
     source: &SettlementSource,
@@ -218,14 +246,18 @@ pub fn town_street(
     skyline: &timefly_core::settlement::city::survey::SurveyGround<f32>,
     [a, b]: [DVec2; 2],
     width: f64,
-    paved: bool,
+    made: TownStreet,
 ) {
     let steps = (a.distance(b) / TOWN_STREET_STEP_M).ceil().max(1.0) as usize;
     let at = |i: usize| a.lerp(b, i as f64 / steps as f64);
-    let carriageway = if paved { ASPHALT } else { STREET };
+    let (carriageway, share) = match made {
+        TownStreet::Paved => (ASPHALT, TOWN_CARRIAGEWAY),
+        TownStreet::Stone => (STREET, TOWN_CARRIAGEWAY),
+        TownStreet::Dirt => (TOWN_DIRT, 1.0),
+    };
     for i in 0..steps {
         let (p, q) = (at(i), at(i + 1));
-        if paved {
+        if made == TownStreet::Paved {
             lane_strip(
                 source,
                 survey,
@@ -240,7 +272,7 @@ pub fn town_street(
             survey,
             skyline,
             [p, q],
-            width * TOWN_CARRIAGEWAY,
+            width * share,
             (carriageway, TOWN_CARRIAGEWAY_RISE_M),
         );
     }
@@ -1069,18 +1101,21 @@ mod tests {
     #[test]
     fn a_small_towns_street_lies_between_its_pavements() {
         let source = crate::test_support::flat_source_at(39.4, -76.3, 30.);
-        let strips = |paved| {
+        let strips = |made| {
             let mut survey = Survey::default();
             let ends = [DVec2::new(10., 30.), DVec2::new(58., 30.)];
-            town_street(&source, &mut survey, &Default::default(), ends, 9., paved);
+            town_street(&source, &mut survey, &Default::default(), ends, 9., made);
             let chunks = survey.chunks.values();
             chunks.flat_map(|c| c.roads.clone()).collect::<Vec<_>>()
         };
         let wide = |s: &Strip| s.corners[0].distance(s.corners[3]);
-        let plain = strips(false);
+        let dirt = strips(TownStreet::Dirt);
+        assert_eq!(dirt.len(), 4);
+        assert!(dirt.iter().all(|s| s.colour == TOWN_DIRT && wide(s) > 8.9));
+        let plain = strips(TownStreet::Stone);
         assert_eq!(plain.len(), 4);
         assert!(plain.iter().all(|s| s.colour == STREET));
-        let paved = strips(true);
+        let paved = strips(TownStreet::Paved);
         assert_eq!(paved.len(), 8);
         for pair in paved.chunks(2) {
             let [pavement, carriageway] = pair else {

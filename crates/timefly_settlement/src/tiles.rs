@@ -213,6 +213,9 @@ const FOUNDATION_MARGIN_M: f64 = 0.1;
 /// How far (m) the ground may climb a building's walls before it is stood on a foundation
 /// ([`Standing`]): to about its ground floor's window sills.
 pub const SILL_M: f32 = 0.75;
+/// As [`SILL_M`], for a building whose floor stands in the open ([`Standing::Floored`]): less than
+/// a boardwalk is over the ground.
+const FLOOR_SILL_M: f32 = 0.15;
 
 /// The steepest ground (rise over run, corner to corner) a generated house is built on, about
 /// 35 degrees: on a cliff its foundation would stand several storeys tall. A surveyed building
@@ -240,6 +243,9 @@ enum Standing {
     Front,
     /// Level with the highest ground along any of its walls, which all have rows of windows.
     AllRound,
+    /// As [`Self::AllRound`], and on any slope: its floor can be seen, on a boardwalk or through
+    /// an open door, and no ground may come through it.
+    Floored,
 }
 
 impl Standing {
@@ -257,9 +263,10 @@ impl Standing {
                 | Silo | Pyramid | Borobudur | Mound | Stupa | Bagan | EarthLodge | Turf
                 | RockChurch | SplitGate | PalaceGate | Gatehouse | Pylon | BallCourt | Theatre
                 | Arena | WaterTower | RoofWaterTower | RoofBadgir | Helipad | ConicalTower
-                | Friary | Greyfriars => Standing::Sunk,
+                | Friary | Greyfriars | HitchingRail => Standing::Sunk,
                 Factory | StripMall | School | Hospital | WardHospital | ParkHouse
                 | FireStation | PoliceStation | FuelStation => Standing::AllRound,
+                FalseFront | FrontierHotel | Saloon => Standing::Floored,
                 _ => Standing::Front,
             };
         }
@@ -273,8 +280,9 @@ impl Standing {
     }
 
     /// The level (m) of the floor of a building over `f`, where it stands on a foundation:
-    /// `None` where the ground climbs its walls no higher than [`SILL_M`] over `lowest`, the
-    /// lowest ground under it. `ground_at` is a point's drawn height, `corners` the corners'.
+    /// `None` where the ground climbs its walls no higher than its sill ([`SILL_M`]) over
+    /// `lowest`, the lowest ground under it. `ground_at` is a point's drawn height, `corners` the
+    /// corners'.
     fn floor_m(
         self,
         f: &timefly_core::settlement::OrientedRect,
@@ -283,7 +291,12 @@ impl Standing {
         ground_at: impl Fn([f64; 2]) -> f32,
     ) -> Option<f32> {
         // The centre's ground is hidden by the building, so only its walls' counts.
-        let steep = |floor: f32| floor - lowest > SILL_M;
+        let sill = if self == Standing::Floored {
+            FLOOR_SILL_M
+        } else {
+            SILL_M
+        };
+        let steep = |floor: f32| floor - lowest > sill;
         if self == Standing::Sunk || !steep(corners.into_iter().fold(f32::MIN, f32::max)) {
             return None;
         }
@@ -302,7 +315,7 @@ impl Standing {
         };
         let floor = (0..4)
             .map(side)
-            .filter(|&(front, _)| front || self == Standing::AllRound)
+            .filter(|&(front, _)| front || self != Standing::Front)
             .map(|(_, high)| high)
             .fold(f32::MIN, f32::max);
         steep(floor).then_some(floor)
@@ -2403,24 +2416,30 @@ impl TileJob {
     }
 
     /// Whether the site of `seat` is a small modern town whose houses line its own streets: no
-    /// mapped street comes near, or the houses would have turned to it ([`StreetFit`]).
+    /// mapped street comes near, or the houses would have turned to it ([`StreetFit`]). A frontier
+    /// town's houses keep to its own plan, and it has its streets wherever others run.
     fn lays_streets(
         &self,
         basis: &timefly_core::region::frame::FrameBasis,
         seat: &Seating,
     ) -> bool {
-        let site = &self.sites[seat.index].0;
-        matches!(
+        let (site, laid) = &self.sites[seat.index];
+        let generated = matches!(
             site.origin,
             SiteOrigin::Lattice(_) | SiteOrigin::Documented(_)
-        ) && matches!(site.style, Style::Modern | Style::Metro)
-            && site.tier >= timefly_core::settlement::Tier::MarketTown
-            && !site.city
-            && seat.carry.point(basis, [0.0; 2]).is_some_and(|at| {
-                let reach = timefly_core::settlement::layout_radius_m(&self.sites[seat.index].1);
+        );
+        if !generated || site.city || site.tier < timefly_core::settlement::Tier::MarketTown {
+            return false;
+        }
+        match site.style {
+            Style::Frontier => true,
+            Style::Modern | Style::Metro => seat.carry.point(basis, [0.0; 2]).is_some_and(|at| {
+                let reach = timefly_core::settlement::layout_radius_m(laid);
                 let mut near = self.survey.streets.nearby(DVec2::from(at), reach);
                 near.next().is_none()
-            })
+            }),
+            _ => false,
+        }
     }
 
     /// Draws a suburb's access lanes, or a small modern town's streets,
@@ -2437,7 +2456,7 @@ impl TileJob {
         let laid = &self.sites[seat.index].1;
         let town = self.lays_streets(basis, seat);
         let year = source.grid.spec.snapshot.date();
-        let paved = timefly_core::settlement::city::street_detail::sidewalks_in(year);
+        let made = crate::roads::TownStreet::of(self.sites[seat.index].0.style, year);
         for i in seat.next.max(structures)..end {
             let path = &laid.paths[i - structures];
             // A town house's own few steps to its street are not a street.
@@ -2450,7 +2469,7 @@ impl TileJob {
                     if town {
                         let survey = &mut self.survey;
                         let width = path.width_m;
-                        crate::roads::town_street(source, survey, roofs, [a, b], width, paved);
+                        crate::roads::town_street(source, survey, roofs, [a, b], width, made);
                         continue;
                     }
                     crate::roads::access_lane(source, &mut self.survey, roofs, a, b, path.width_m);
@@ -6279,6 +6298,9 @@ mod stream_tests {
         };
         let (own, laid) = strips(Style::Metro, false);
         assert!(own && laid > 100, "{laid}");
+        let (own, laid) = strips(Style::Frontier, false);
+        assert!(own && laid > 10, "{laid}");
+        assert!(strips(Style::Frontier, true).0);
         assert!(!strips(Style::Metro, true).0);
         assert!(!strips(Style::Plain, false).0);
     }

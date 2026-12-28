@@ -15,10 +15,11 @@ use timefly_core::terrain::{curvature_drop_m, drawn_ground_m};
 use timefly_core::transport::elevated::decks::Decks;
 use timefly_core::transport::elevated::near_by;
 use timefly_core::transport::elevated::trips::{Moment, Run, runs};
+use timefly_core::transport::subway::trains::{Stage, Stock};
 use timefly_railways::elevated::Rails;
 use timefly_railways::subway::Era;
 use timefly_railways::subway::raised::{Raised, RaisedModel};
-use timefly_railways::subway::trains::{OpenWay, Pose, slide_m};
+use timefly_railways::subway::trains::{OpenWay, Pose, TrackEnd, slide_m};
 
 use super::trains::{Consist, Frame, Heard, Running, nearest};
 use super::{Paints, finished, part};
@@ -89,6 +90,37 @@ fn runs_of(decks: &Decks) -> Vec<Run> {
     runs(decks.year)
 }
 
+/// A train of the timetable: its run's place there, and its number.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) struct LineTrain {
+    pub run: usize,
+    pub number: u64,
+}
+
+/// How a train leaves its line.
+pub enum Departs {
+    /// It has stood for so long (s) at the last station, and its doors are shut.
+    Standing(f64),
+    /// It is far from the last station.
+    Running,
+}
+
+/// So much (m) of the track past a train that stands at a station is taken for its way.
+const SPARE_M: f64 = 40.0;
+/// The most of a line's track (m) between a tunnel and its first station that a ride goes along.
+/// Only the Brighton and the Sea Beach line are longer there, for the stations in their open cuts
+/// are not in the table: the rest of them is gone through in the dark.
+const LONGEST_M: f64 = 3_000.0;
+
+/// Where a line begins, for a train that comes to it from under the ground.
+pub(super) struct Joins {
+    pub run: usize,
+    pub stock: Stock,
+    pub cars: usize,
+    pub end: TrackEnd,
+    pub side: f32,
+}
+
 struct Train {
     running: Running,
     leg: usize,
@@ -103,9 +135,209 @@ pub(super) struct Elevated {
     stations: BTreeMap<usize, Station>,
     timetable: Option<Timetable>,
     planning: Option<Task<Timetable>>,
-    /// By run and number.
-    trains: BTreeMap<(usize, u64), Train>,
+    trains: BTreeMap<LineTrain, Train>,
     clock_s: Option<f64>,
+    /// How far (s) the lines' clock is ahead of the game's, so that a train the fly comes on from
+    /// under the ground is in the timetable.
+    ahead_s: f64,
+    /// The train that the fly rides on from here, or comes on: it is not here now.
+    lent: Option<LineTrain>,
+}
+
+/// What a ride takes from the lines, and brings to them.
+impl Elevated {
+    pub fn running(&self, train: LineTrain) -> Option<&Running> {
+        self.trains.get(&train).map(|t| &t.running)
+    }
+
+    pub fn running_trains(&self) -> impl Iterator<Item = (LineTrain, &Running)> {
+        self.trains.iter().map(|(key, t)| (*key, &t.running))
+    }
+
+    fn moment(&self, train: LineTrain, clock_s: f64) -> Option<(&Timetable, &Run, Moment)> {
+        let timetable = self.timetable.as_ref()?;
+        let run = &timetable.runs[train.run];
+        let moment = run.one(train.number, clock_s + self.ahead_s)?;
+        Some((timetable, run, moment))
+    }
+
+    pub fn route(&self, train: LineTrain) -> Option<&'static str> {
+        let run = self.timetable.as_ref()?.runs.get(train.run)?;
+        let nth = train.number as usize % run.routes.len().max(1);
+        run.routes.get(nth).copied()
+    }
+
+    /// The station that it stands at.
+    pub fn calls_at(&self, train: LineTrain, clock_s: f64) -> Option<usize> {
+        let (_, _, moment) = self.moment(train, clock_s)?;
+        let stands = matches!(moment.stage, Stage::Standing(_));
+        moment.call.filter(|_| stands)?.station
+    }
+
+    /// Whether it comes to no other station but `here` before it goes under.
+    pub fn is_last(&self, train: LineTrain, here: usize, clock_s: f64) -> bool {
+        self.moment(train, clock_s).is_some_and(|(_, run, moment)| {
+            run.ends_at() == Some(here) && moment.leg + 1 == run.trip.legs.len()
+        })
+    }
+
+    /// The way it is on, and how far (m) along that its front is.
+    pub fn way_of(&self, train: LineTrain, clock_s: f64) -> Option<(&OpenWay, f64)> {
+        let (timetable, _, moment) = self.moment(train, clock_s)?;
+        let way = timetable.ways[train.run][moment.leg].as_ref()?;
+        Some((way, moment.nose_m))
+    }
+
+    /// Whether it leaves its line now for the dark.
+    pub fn departing(&self, train: LineTrain, clock_s: f64) -> Option<Departs> {
+        /// Its doors have been open by then.
+        const OPENED_S: f64 = 5.0;
+        let (timetable, run, moment) = self.moment(train, clock_s)?;
+        if moment.leg + 1 < run.trip.legs.len() {
+            return None;
+        }
+        let Some(call) = moment.call else {
+            // It turned back at the last station, and is on its way already.
+            let way = timetable.ways[train.run][moment.leg].as_ref()?;
+            let last = run.trip.legs[moment.leg].calls().last()?;
+            let far = last.at_m + run.length_m() / 2.0 + LONGEST_M;
+            let end = way.length_m() - 2.0 * SPARE_M;
+            return (moment.nose_m > far.min(end)).then_some(Departs::Running);
+        };
+        match moment.stage {
+            Stage::Standing(s)
+                if call.station == run.ends_at() && s > OPENED_S && moment.doors <= 0.0 =>
+            {
+                Some(Departs::Standing(s))
+            }
+            _ => None,
+        }
+    }
+
+    /// The end of its line, from where it is, and which side its platform is on.
+    pub fn leaving(&self, train: LineTrain, clock_s: f64) -> Option<(TrackEnd, f32)> {
+        let (timetable, run, moment) = self.moment(train, clock_s)?;
+        let way = timetable.ways[train.run][moment.leg].as_ref()?;
+        let half = run.length_m() / 2.0;
+        let middle = moment.nose_m - half;
+        let most = match moment.call {
+            Some(_) => LONGEST_M,
+            None => half + 2.0 * SPARE_M,
+        };
+        let to = way.length_m().min(middle + most);
+        let end = timetable.track(way, [middle - half - SPARE_M, middle, to], half);
+        Some((end, self.trains.get(&train)?.side))
+    }
+
+    /// Where a train of `route` that goes in the direction `goes` (east and north) comes up to
+    /// the station `index`, the first of its line.
+    pub fn joins(&self, index: usize, route: &str, goes: DVec2) -> Option<Joins> {
+        let timetable = self.timetable.as_ref()?;
+        let runs = timetable.runs.iter().enumerate();
+        let (at, run, way, first) = runs
+            .filter(|(_, run)| run.comes_to() == Some(index))
+            .filter_map(|(at, run)| {
+                let way = timetable.ways[at][0].as_ref()?;
+                let mut calls = run.trip.legs[0].calls();
+                Some((at, run, way, calls.find(|c| c.station == Some(index))?))
+            })
+            // A station alone between two tunnels is the first both ways.
+            .max_by_key(|(_, run, way, first)| {
+                let along = way.point(first.at_m).0 - way.point(0.0).0;
+                let agrees = DVec2::new(along.x, -along.z).dot(goes) > 0.0;
+                (agrees, run.routes.contains(&route))
+            })?;
+        let half = run.length_m() / 2.0;
+        Some(Joins {
+            run: at,
+            stock: run.stock,
+            cars: run.cars,
+            end: timetable.track(
+                way,
+                [
+                    (first.at_m - LONGEST_M).max(0.0),
+                    first.at_m,
+                    first.at_m + half + SPARE_M,
+                ],
+                half,
+            ),
+            side: -first.side as f32,
+        })
+    }
+
+    /// Sets the lines' clock so that a train of the run comes to its first station at `clock_s`,
+    /// which is on its way with the fly.
+    pub fn expect(&mut self, run: usize, clock_s: f64) -> LineTrain {
+        let mut train = LineTrain { run, number: 0 };
+        if let Some(timetable) = &self.timetable {
+            (train.number, self.ahead_s) = timetable.runs[run].joining(clock_s);
+        }
+        self.lent = Some(train);
+        train
+    }
+
+    /// Keeps all the trains where they are for `by_s` more.
+    pub fn hold(&mut self, by_s: f64) {
+        self.ahead_s -= by_s;
+    }
+
+    pub fn lend(&mut self, train: LineTrain) -> Option<Running> {
+        let lent = self.trains.remove(&train)?;
+        self.lent = Some(train);
+        Some(lent.running)
+    }
+
+    /// The train that was expected is here, its poses measured from `origin`.
+    pub fn give(
+        &mut self,
+        commands: &mut Commands,
+        train: LineTrain,
+        mut running: Running,
+        origin: DVec3,
+        side: f32,
+    ) {
+        running.number = train.number;
+        self.lent = None;
+        let given = Train {
+            running,
+            leg: 0,
+            origin,
+            side,
+        };
+        if let Some(old) = self.trains.insert(train, given) {
+            old.running.take_away(commands);
+        }
+    }
+
+    /// It will not come after all.
+    pub fn forget(&mut self) {
+        self.lent = None;
+    }
+}
+
+impl Timetable {
+    /// The track as it is drawn along `way`: from where to where (m), with the middle of a train
+    /// between those, which is `half` as long. The tunnel is at the end farther from that.
+    fn track(&self, way: &OpenWay, [from, middle, to]: [f64; 3], half: f64) -> TrackEnd {
+        let lowered = |p: DVec3| p - DVec3::Y * curvature_drop_m(p.xz().distance(self.center));
+        let mut points: Vec<DVec3> = way.stretch(from, middle).into_iter().map(lowered).collect();
+        let middle_m = points.windows(2).map(|w| w[0].distance(w[1])).sum();
+        points.extend(way.stretch(middle, to).into_iter().skip(1).map(lowered));
+        let ahead = to - middle > middle - from;
+        let (long, tunnel, on) = if ahead {
+            (to - middle, to, -1.0)
+        } else {
+            (middle - from, from, 1.0)
+        };
+        let steps = (0..(long - half).max(0.0) as usize).map(|i| i as f64);
+        let covered = steps.take_while(|m| way.point(tunnel + on * m).1);
+        TrackEnd {
+            points,
+            middle_m,
+            spare_m: (long - half).max(0.0),
+            covered_m: covered.last().unwrap_or(0.0),
+        }
+    }
 }
 
 impl Elevated {
@@ -246,8 +478,8 @@ impl Elevated {
         changed
     }
 
-    /// Moves the trains round the fly.
-    pub fn run_trains(&mut self, frame: &mut Frame) {
+    /// Moves the trains round the fly, which may be on one.
+    pub fn run_trains(&mut self, frame: &mut Frame, aboard: Option<LineTrain>) {
         if let Some(timetable) = finished(&mut self.planning) {
             self.timetable = Some(timetable);
         }
@@ -255,7 +487,7 @@ impl Elevated {
             return;
         };
         frame.yard.open(frame.era);
-        let clock_s = frame.clock_s;
+        let clock_s = frame.clock_s + self.ahead_s;
         let last_s = self.clock_s.replace(clock_s).unwrap_or(clock_s);
         let mut old = std::mem::take(&mut self.trains);
         for (index, run) in timetable.runs.iter().enumerate() {
@@ -263,7 +495,13 @@ impl Elevated {
                 let Some(way) = &timetable.ways[index][moment.leg] else {
                     continue;
                 };
-                let key = (index, moment.number);
+                let key = LineTrain {
+                    run: index,
+                    number: moment.number,
+                };
+                if self.lent == Some(key) {
+                    continue;
+                }
                 let middle = way.point(moment.nose_m - run.length_m() / 2.0).0;
                 let known = old.contains_key(&key);
                 let keep = if known { KEEP_M } else { 0.0 };
@@ -272,16 +510,17 @@ impl Elevated {
                 }
                 let mut train = old.remove(&key);
                 // Going back, its last car is the first.
-                if train.as_ref().is_some_and(|t| t.leg != moment.leg)
-                    && let Some(turned) = train.take()
-                {
-                    turned.running.take_away(frame.commands);
+                if let Some(turned) = train.as_mut().filter(|t| t.leg != moment.leg) {
+                    turned.leg = moment.leg;
+                    turned.running.go_back(frame.commands);
                 }
                 let going = Going {
                     run,
                     moment: &moment,
                     way,
                     center: timetable.center,
+                    clock_s,
+                    aboard: aboard == Some(key),
                 };
                 let Some(mut train) = train.or_else(|| going.spawn(frame, middle)) else {
                     continue;
@@ -318,6 +557,10 @@ struct Going<'a> {
     moment: &'a Moment,
     way: &'a OpenWay,
     center: DVec2,
+    /// The lines' clock.
+    clock_s: f64,
+    /// The fly is on it.
+    aboard: bool,
 }
 
 impl Going<'_> {
@@ -329,6 +572,8 @@ impl Going<'_> {
         let lowered = cars.map(|mut pose| {
             let place = origin.xz() + pose.at.xz().as_dvec2();
             pose.at.y -= curvature_drop_m(place.distance(self.center)) as f32;
+            // Whoever is on it sees it under a street too.
+            pose.shown |= self.aboard;
             pose
         });
         lowered.collect()
@@ -348,6 +593,7 @@ impl Going<'_> {
             routes: &run.routes,
             number: self.moment.number,
             outdoors: true,
+            origin,
         };
         let side = self.side().unwrap_or(1.0);
         let root = (
@@ -384,7 +630,7 @@ impl Going<'_> {
             level: 0.0,
         };
         train.running.sound(frame, run.stock, moment.stage, &from);
-        from.doors(frame, run.sounds(moment.number, last_s, frame.clock_s));
+        from.doors(frame, run.sounds(moment.number, last_s, self.clock_s));
     }
 }
 

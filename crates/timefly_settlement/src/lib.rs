@@ -17,6 +17,7 @@
 
 pub mod buses;
 pub mod courts;
+pub mod docks;
 pub mod farm_machines;
 pub mod finishes;
 pub mod frontages;
