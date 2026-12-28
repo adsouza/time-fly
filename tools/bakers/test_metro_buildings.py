@@ -336,14 +336,35 @@ def test_model_windows_cover_every_catalog_anchor():
             for w, s, e, n in boxes
         )
 
+    def surveyed(anchor):
+        """Whether the windows cover the ground round an anchor between them.
+
+        They need not do so alone: in the middle of a big city many windows meet.
+        """
+        lat, lon = anchor
+        dx = margin / np.cos(np.radians(lat))
+        west, south, east, north = lon - dx, lat - margin, lon + dx, lat + margin
+        near = [
+            (w, s, e, n)
+            for boxes in routes.values()
+            for w, s, e, n in boxes
+            if w < east and e > west and s < north and n > south
+        ]
+        # The windows' edges cut the ground into cells, each wholly in a window or out of it.
+        xs = sorted({west, east, *(x for w, _, e, _ in near for x in (w, e) if west < x < east)})
+        ys = sorted({south, north, *(y for _, s, _, n in near for y in (s, n) if south < y < north)})
+        return all(
+            any(w <= x0 and x1 <= e and s <= y0 and y1 <= n for w, s, e, n in near)
+            for x0, x1 in zip(xs, xs[1:])
+            for y0, y1 in zip(ys, ys[1:])
+        )
+
     by_id = {}
     for entry in entries:
         by_id.setdefault(entry["id"], []).append(entry["anchor"])
         if entry["id"] in UNDER_THE_SEA | OIL_RIG_SITES:
             continue
-        assert any(covers(boxes, entry["anchor"]) for boxes in routes.values()), entry[
-            "id"
-        ]
+        assert surveyed(entry["anchor"]), entry["id"]
 
     assigned = set()
     for filename in ("models.json", "model-edges.json", "model-additions.json", "rock-art.json", "rock-art-2.json", "rock-art-3.json", "rock-art-4.json", "waterloo.json", "pisa.json", "mines.json", "sedlec.json", "mines-2.json", "yogini.json", *(p.name for p in sorted((ROOT / "data/buildings/modern").glob("heritage-*.json")))):
