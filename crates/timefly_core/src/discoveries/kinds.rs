@@ -215,6 +215,11 @@ impl Find {
         Find::known(CONTAINER_TRUCK.0)
     }
 
+    /// A quay's crane that lifts containers off ships.
+    pub fn container_crane() -> Find {
+        Find::known(CONTAINER_CRANE.0)
+    }
+
     /// A tractor at work, whatever its age.
     pub fn tractor() -> Find {
         Find::known(TRACTOR.0)
@@ -349,6 +354,7 @@ const AERIAL_TRAM: (&str, &str) = ("cable/aerial-tram", "Aerial tram");
 const GONDOLA: (&str, &str) = ("cable/gondola", "Gondola lift");
 const ESCALATOR: (&str, &str) = ("cable/escalator", "Outdoor escalator");
 const CONTAINER_TRUCK: (&str, &str) = ("truck/container", "Container truck");
+const CONTAINER_CRANE: (&str, &str) = ("truck/container-crane", "Container crane");
 const TRACTOR: (&str, &str) = ("farm/tractor", "Tractor");
 const COMBINE_HARVESTER: (&str, &str) = ("farm/combine-harvester", "Combine harvester");
 
@@ -820,10 +826,12 @@ impl Catalogue {
         let cables = [cable::Kind::Funicular, cable::Kind::California].map(cable_kind);
         let buses = Bus::every().map(bus);
         let cables = cables.into_iter().chain([AERIAL_TRAM, GONDOLA, ESCALATOR]);
-        for (id, name) in cables
-            .chain(buses)
-            .chain([CONTAINER_TRUCK, TRACTOR, COMBINE_HARVESTER])
-        {
+        for (id, name) in cables.chain(buses).chain([
+            CONTAINER_TRUCK,
+            CONTAINER_CRANE,
+            TRACTOR,
+            COMBINE_HARVESTER,
+        ]) {
             self.add(id.into(), name, Section::Trains);
         }
         for model in Model::ALL {

@@ -7,6 +7,8 @@
 //! nearly always one to see. The cars are each system's best known of their years; their dates
 //! are when most of the line's trains were of that kind, rounded to what the game's stops show.
 
+use bevy_math::DVec2;
+
 use super::{BED_M, Design, Division, Hall, Station};
 use crate::deep_time::CalendarYear;
 
@@ -23,7 +25,7 @@ const THROUGH_MPS: f64 = 16.0;
 /// How long (s) before it comes out of the tunnel a train is on its way, to be heard.
 const LEAD_S: f64 = 5.0;
 /// How long (s) a train stands, when its doors begin to open and to close, and how long they take.
-pub(in crate::transport) const STAND_S: f64 = 15.0;
+pub const STAND_S: f64 = 15.0;
 pub(in crate::transport) const OPEN_S: f64 = 1.0;
 pub(in crate::transport) const CLOSE_S: f64 = 11.4;
 const SLIDE_S: f64 = 2.2;
@@ -306,6 +308,35 @@ impl Service {
         (self.hall_m + self.length_m()) / 2.0
     }
 
+    /// The way they run through the middle of `hall`, theirs: a unit vector east and north.
+    pub fn ahead(&self, hall: &Hall) -> DVec2 {
+        let middle = hall.length_m() / 2.0;
+        let [a, b] = [middle - 0.5, middle + 0.5].map(|s| DVec2::from(hall.point(s, 0.0)));
+        (b - a) * if self.backward { -1.0 } else { 1.0 }
+    }
+
+    /// Has a train of `route` come to a stand at `clock_s`, and the others keep their distance
+    /// from it. Its number.
+    pub fn meet(&mut self, route: &'static str, clock_s: f64) -> u64 {
+        let own = self.routes.iter().position(|r| *r == route);
+        let own = own.unwrap_or_else(|| {
+            self.routes.push(route);
+            self.routes.len() - 1
+        });
+        let sets_out = clock_s - self.comes_s();
+        // One of its route that comes late enough for the time to stay ahead of the clock.
+        let round = self.routes.len() as u64;
+        let number = (sets_out / self.every_s).ceil().max(0.0) as u64 / round * round + round;
+        let number = number + own as u64;
+        self.first_s = number as f64 * self.every_s - sets_out;
+        number
+    }
+
+    /// Has every train wait where it is for `by_s` more.
+    pub fn wait(&mut self, by_s: f64) {
+        self.first_s -= by_s;
+    }
+
     fn lead_m(&self) -> f64 {
         LEAD_S * self.speed_mps
     }
@@ -408,6 +439,20 @@ mod tests {
         let year = CalendarYear(year);
         let open = stations().iter().filter(move |s| s.is_open(year));
         open.flat_map(move |s| services(s, year).into_iter().map(move |v| (s, v)))
+    }
+
+    #[test]
+    fn a_train_stands_when_it_is_called() {
+        for (station, mut v) in all(2026).filter(|(_, v)| v.platform.is_some()) {
+            for (route, clock) in [("Z", 20.0), ("A", 112.5), ("6", 4_321.0)] {
+                let number = v.meet(route, clock);
+                let moment = v.at(clock + 0.01).expect("a train");
+                assert_eq!(moment.number, number, "{}", station.name);
+                assert_eq!(v.routes[number as usize % v.routes.len()], route);
+                assert!(matches!(moment.stage, Stage::Standing(s) if s < 0.02));
+                assert!(v.first_s >= 0.0);
+            }
+        }
     }
 
     #[test]
