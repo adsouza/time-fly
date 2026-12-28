@@ -1,0 +1,2240 @@
+{
+"canal": {
+  "id": "damnoen-canals",
+  "name": "Canals of Damnoen Saduak",
+  "reaches": [
+    {
+      "id": "damnoen-canal-1",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-2",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-3",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-4",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-5",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-6",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-7",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-8",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-9",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-10",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-11",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-12",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-13",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-14",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-15",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-16",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-17",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-18",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-19",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-20",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-21",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-22",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-23",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-24",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-25",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-26",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-27",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-28",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-29",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-30",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-31",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-32",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-33",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-34",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-35",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-36",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-37",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-38",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-39",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-40",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-41",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-42",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-43",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-44",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-45",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-46",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-47",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-48",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-49",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-50",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-51",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-52",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-53",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-54",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-55",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-56",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-57",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-58",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-59",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-60",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-61",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-62",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-63",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-64",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-65",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-66",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-67",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-68",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-69",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-70",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-71",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-72",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-73",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-74",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-75",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-76",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-77",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-78",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-79",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-80",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-81",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-82",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-83",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-84",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-85",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-86",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-87",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-88",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-89",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-90",
+      "name": "Canals of Damnoen Saduak",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-khlong-damnoen-saduak-1",
+      "name": "Khlong Damnoen Saduak",
+      "width_m": 19.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": true,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "its width the median of OpenStreetMap's water across it: 19 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-khut-lat-ratchaburi-1",
+      "name": "Khut Lat Ratchaburi",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-91",
+      "name": "คลองซีอิ้ว",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-92",
+      "name": "คลองตาลักษณ์",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-93",
+      "name": "คลองบันได",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-94",
+      "name": "คลองฮกเกี้ยน",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damnoen-canal-95",
+      "name": "คลองเต็กเฮง",
+      "width_m": 9.0,
+      "depth_m": 2.0,
+      "level_m": 2.2,
+      "painted": true,
+      "dug": true,
+      "walled": false,
+      "stages": [
+        {
+          "from": 1868,
+          "state": "water",
+          "caption": "a canal dug from the Damnoen Saduak",
+          "sources": [
+            "Wikipedia, Damnoen Saduak Floating Market (the canal dug 1866 to 1868 by order of Rama IV; some 200 smaller ones dug from it by the villagers). https://en.wikipedia.org/wiki/Damnoen_Saduak_Floating_Market",
+            "OpenStreetMap contributors (ODbL), read 2026-12-28: the course (tools/bakers/bake_boat_towns.py)",
+            "builder's estimate (to cite): its width, which OpenStreetMap doesn't map: 9 m"
+          ]
+        }
+      ]
+    }
+  ]
+},
+"courses": [
+["damnoen-canal-1",[[13528537,99973391],[13523700,99975013],[13518888,99977058],[13518843,99977097]]],
+["damnoen-canal-2",[[13522222,99960435],[13522386,99960343],[13522655,99960280],[13524438,99959973],[13525608,99959820],[13526540,99959746],[13527999,99959685],[13528586,99959674],[13529428,99959706]]],
+["damnoen-canal-3",[[13513150,99960084],[13513419,99960872],[13513724,99961650],[13513976,99962486],[13514350,99963536],[13514574,99964282],[13514965,99965357],[13515241,99966233]]],
+["damnoen-canal-4",[[13519052,99960970],[13519246,99961433],[13519599,99962492],[13520412,99964648],[13521051,99966425],[13521192,99966896]]],
+["damnoen-canal-5",[[13511875,99957460],[13512009,99957691],[13512114,99957928],[13512180,99958001],[13512266,99957985],[13516781,99956580],[13517008,99956405],[13517159,99956328],[13517283,99956319]]],
+["damnoen-canal-6",[[13529428,99959706],[13529726,99959763],[13530406,99959985],[13531810,99960322],[13532799,99960642],[13534179,99961044],[13535000,99961245]]],
+["damnoen-canal-7",[[13525736,99954739],[13525837,99954831],[13526824,99955500],[13528460,99956828],[13528728,99956981],[13529706,99957418],[13529938,99957499],[13530573,99957594]]],
+["damnoen-canal-8",[[13513150,99960084],[13513067,99960180],[13510532,99961318],[13509893,99961684],[13509378,99961939],[13509082,99962033],[13508847,99962069],[13508537,99962074],[13507967,99962239]]],
+["damnoen-canal-9",[[13516705,99949189],[13516112,99950662],[13515642,99951525],[13514994,99952579],[13514599,99952927],[13513523,99953427]]],
+["damnoen-canal-10",[[13515241,99966233],[13510222,99968017]]],
+["damnoen-canal-11",[[13511856,99944488],[13511355,99944306],[13510438,99943770],[13509854,99943727],[13509458,99943588],[13509062,99943577],[13508134,99943202],[13507000,99942654]]],
+["damnoen-canal-12",[[13516269,99969212],[13516665,99970586],[13517394,99972689],[13517535,99973236],[13517713,99973763]]],
+["damnoen-canal-13",[[13530573,99957594],[13532044,99957853],[13533374,99958189],[13535000,99958674]]],
+["damnoen-canal-14",[[13514041,99970056],[13515515,99974459]]],
+["damnoen-canal-15",[[13508952,99950958],[13508012,99948865],[13507408,99947675],[13508168,99947085]]],
+["damnoen-canal-16",[[13512108,99954251],[13510342,99950121]]],
+["damnoen-canal-17",[[13514401,99948686],[13513008,99948979],[13511098,99949623],[13510342,99950121]]],
+["damnoen-canal-18",[[13516247,99953633],[13514566,99954251],[13513699,99954522],[13513282,99954522],[13512689,99954431],[13512108,99954251]]],
+["damnoen-canal-19",[[13511834,99970717],[13513208,99974887]]],
+["damnoen-canal-20",[[13535000,99971359],[13534833,99971461],[13533027,99972374],[13532585,99972494],[13531092,99972784]]],
+["damnoen-canal-21",[[13508310,99958753],[13511046,99957773],[13511437,99957612],[13511723,99957461],[13511788,99957440],[13511875,99957460]]],
+["damnoen-canal-22",[[13508659,99973236],[13507864,99970624],[13507464,99969538]]],
+["damnoen-canal-23",[[13508790,99946601],[13508850,99946554],[13509974,99946036],[13510108,99945743],[13510460,99945278],[13511856,99944488]]],
+["damnoen-canal-24",[[13514289,99946249],[13514937,99947032],[13515604,99947766],[13515943,99948423],[13516600,99949119],[13516705,99949189]]],
+["damnoen-canal-25",[[13529773,99976370],[13526354,99978000]]],
+["damnoen-canal-26",[[13510342,99950121],[13508790,99946601]]],
+["damnoen-canal-27",[[13531092,99972784],[13530030,99970123],[13529799,99969515],[13529735,99969256]]],
+["damnoen-canal-28",[[13515515,99974459],[13516700,99978000]]],
+["damnoen-canal-29",[[13516705,99949189],[13517831,99949940],[13517018,99952028]]],
+["damnoen-canal-30",[[13509472,99975765],[13512827,99974977]]],
+["damnoen-canal-31",[[13517713,99973763],[13518134,99975063],[13518843,99977097]]],
+["damnoen-canal-32",[[13510380,99954134],[13508952,99950958]]],
+["damnoen-canal-33",[[13532320,99975976],[13531092,99972784]]],
+["damnoen-canal-34",[[13511235,99956036],[13508019,99956782]]],
+["damnoen-canal-35",[[13522164,99960343],[13521681,99960397],[13519052,99960970]]],
+["damnoen-canal-36",[[13513802,99978000],[13512827,99974977]]],
+["damnoen-canal-37",[[13507464,99969538],[13510482,99968840]]],
+["damnoen-canal-38",[[13515241,99966233],[13516269,99969212]]],
+["damnoen-canal-39",[[13509303,99965104],[13510222,99968017]]],
+["damnoen-canal-40",[[13515922,99959262],[13515400,99959438],[13514974,99959562],[13514566,99959650],[13513150,99960084]]],
+["damnoen-canal-41",[[13518527,99959565],[13518854,99959494],[13519457,99959413],[13520969,99959075],[13521318,99958960]]],
+["damnoen-canal-42",[[13517283,99956319],[13516247,99953633]]],
+["damnoen-canal-43",[[13510482,99968840],[13511158,99968666],[13511834,99970717]]],
+["damnoen-canal-44",[[13523334,99958242],[13524282,99956958],[13524869,99955966]]],
+["damnoen-canal-45",[[13509472,99975765],[13508659,99973236]]],
+["damnoen-canal-46",[[13513208,99974887],[13513275,99975073],[13515515,99974459]]],
+["damnoen-canal-47",[[13507967,99962239],[13507000,99959881]]],
+["damnoen-canal-48",[[13510380,99954134],[13508046,99954994]]],
+["damnoen-canal-49",[[13507091,99976324],[13509472,99975765]]],
+["damnoen-canal-50",[[13507000,99965834],[13509303,99965104]]],
+["damnoen-canal-51",[[13516269,99969212],[13514041,99970056]]],
+["damnoen-canal-52",[[13529428,99959706],[13529464,99959561],[13529998,99958621],[13530502,99957812],[13530573,99957594]]],
+["damnoen-canal-53",[[13516247,99953633],[13516027,99953062],[13516027,99952637],[13516281,99951999],[13516613,99951417]]],
+["damnoen-canal-54",[[13508046,99954994],[13507000,99952847]]],
+["damnoen-canal-55",[[13515515,99974459],[13517713,99973763]]],
+["damnoen-canal-56",[[13514041,99970056],[13511834,99970717]]],
+["damnoen-canal-57",[[13510189,99978000],[13509472,99975765]]],
+["damnoen-canal-58",[[13517518,99956769],[13518512,99956531],[13519663,99956326]]],
+["damnoen-canal-59",[[13513690,99945207],[13512794,99944735],[13512261,99944575],[13511856,99944488]]],
+["damnoen-canal-60",[[13508019,99956782],[13508310,99958753]]],
+["damnoen-canal-61",[[13517518,99956769],[13518158,99958561]]],
+["damnoen-canal-62",[[13511235,99956036],[13510473,99954341]]],
+["damnoen-canal-63",[[13508659,99973236],[13507000,99973660]]],
+["damnoen-canal-64",[[13507770,99955096],[13508019,99956782]]],
+["damnoen-canal-65",[[13512108,99954251],[13511449,99954375],[13510473,99954341]]],
+["damnoen-canal-66",[[13517521,99958761],[13517853,99959662],[13517900,99959697],[13517960,99959704],[13518527,99959565]]],
+["damnoen-canal-67",[[13510342,99950121],[13509967,99950368],[13508952,99950958]]],
+["damnoen-canal-68",[[13511875,99957460],[13511235,99956036]]],
+["damnoen-canal-69",[[13507000,99946258],[13507651,99946386],[13507858,99946584],[13508168,99947085]]],
+["damnoen-canal-70",[[13524869,99955966],[13525194,99955536],[13525736,99954739]]],
+["damnoen-canal-71",[[13518527,99959565],[13518620,99959853],[13518758,99960170],[13519052,99960970]]],
+["damnoen-canal-72",[[13524671,99953742],[13524927,99953943],[13525736,99954739]]],
+["damnoen-canal-73",[[13522800,99959011],[13522753,99958920],[13521726,99958067]]],
+["damnoen-canal-74",[[13523334,99958242],[13522556,99957576],[13522233,99957332]]],
+["damnoen-canal-75",[[13507000,99959222],[13508310,99958753]]],
+["damnoen-canal-76",[[13524869,99955966],[13524464,99955673],[13523992,99955274],[13523772,99955124]]],
+["damnoen-canal-77",[[13517521,99958761],[13516981,99958886],[13516241,99959161]]],
+["damnoen-canal-78",[[13521867,99959846],[13522040,99959742],[13522170,99959702],[13522279,99959715],[13522330,99959693],[13522454,99959541],[13522800,99959011]]],
+["damnoen-canal-79",[[13507464,99969538],[13507000,99968278]]],
+["damnoen-canal-80",[[13512623,99955278],[13512108,99954251]]],
+["damnoen-canal-81",[[13508019,99956782],[13507000,99957049]]],
+["damnoen-canal-82",[[13518158,99958561],[13518527,99959565]]],
+["damnoen-canal-83",[[13507967,99962239],[13507288,99962442],[13507000,99962499]]],
+["damnoen-canal-84",[[13516241,99959161],[13516322,99959484],[13516027,99959570],[13515922,99959262]]],
+["damnoen-canal-85",[[13518843,99977097],[13518832,99977188],[13519111,99978000]]],
+["damnoen-canal-86",[[13522800,99959011],[13523334,99958242]]],
+["damnoen-canal-87",[[13522712,99961172],[13522398,99961354],[13522640,99961784]]],
+["damnoen-canal-88",[[13510222,99968017],[13510482,99968840]]],
+["damnoen-canal-89",[[13507770,99955096],[13507000,99955380]]],
+["damnoen-canal-90",[[13508168,99947085],[13508790,99946601]]],
+["damnoen-khlong-damnoen-saduak-1",[[13530447,99978000],[13526953,99969562],[13525814,99966745],[13525181,99965316],[13524454,99963913],[13522712,99961172],[13522164,99960343],[13520612,99957802],[13519663,99956326],[13517055,99952084],[13516006,99950501],[13513696,99946881],[13509427,99940000]]],
+["damnoen-khut-lat-ratchaburi-1",[[13532244,99940000],[13530364,99943458],[13527486,99948833],[13525857,99951919],[13525308,99952823],[13524671,99953742],[13523325,99955813],[13522282,99957261],[13521220,99958800]]],
+["damnoen-canal-91",[[13531262,99973210],[13528693,99973769]]],
+["damnoen-canal-92",[[13535000,99977268],[13533018,99978000]]],
+["damnoen-canal-93",[[13535000,99975264],[13532797,99975872],[13532320,99975976],[13529904,99976686]]],
+["damnoen-canal-94",[[13535000,99967767],[13531553,99968840],[13529869,99969228],[13527058,99969815]]],
+["damnoen-canal-95",[[13534833,99971461],[13534312,99971001],[13534132,99970922],[13532460,99971651],[13530780,99972002],[13528220,99972605]]]
+]}

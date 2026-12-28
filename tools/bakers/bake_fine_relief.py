@@ -173,6 +173,10 @@ BOXES = [
     ("fonserannes", "Fonserannes", 43.28, 3.14, 43.38, 3.26, None),
     # The sharp ridge that a castle stands on, east of the Fenouillèdes.
     ("queribus", "Quéribus", 42.79, 2.56, 42.89, 2.69, None),
+    # The flat bed of the old lake that Xochimilco's canals run through, under the Ajusco's foot.
+    ("xochimilco", "Xochimilco", 19.18, -99.18, 19.36, -98.98, None),
+    # The gorge of the Gokase at Takachiho, in the edge of Aso's lava.
+    ("takachiho", "Takachiho Gorge", 32.64, 131.23, 32.77, 131.37, None),
 ]
 
 

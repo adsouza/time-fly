@@ -35,12 +35,15 @@ pub mod boating;
 pub mod craft;
 mod gondola;
 pub mod harbour;
+mod houseboat;
 mod ice;
 pub mod kits;
 pub mod meshes;
 mod rowboat;
 pub mod submarine;
 pub mod timber;
+mod townboat;
+mod trajinera;
 mod vaporetto;
 pub mod wake;
 

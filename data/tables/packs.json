@@ -16,7 +16,7 @@
   "hydrology/ohm/waterways.bin": {"bytes": 3624855, "sha256": "3a1c2bc4a5047f4a424d84471c31d7824af41fad49303c8b9a9ff58054d1ebcf"},
   "hydrology/rivers_hybrid.json": {"bytes": 10223151, "sha256": "32bb2fd2560a3ea200c27f06363e2edc08482519ae96754b1c4f3ee7162c8369"},
   "landuse/ohm/polygons.bin": {"bytes": 9699953, "sha256": "29d688a844cd7a99cc7aed42697e53f12cb1a97f816afab55f05cb4844f63129"},
-  "terrain/fine_relief.bin": {"bytes": 2432222, "sha256": "e48bc826e37bc4957d63d537cd921e0c61977b65690178f16fe78c9e26e99510"},
+  "terrain/fine_relief.bin": {"bytes": 2452930, "sha256": "74d11c987878d892c2345c1e868d83ea5746b8c74b9745e009f1f42efa83d614"},
   "terrain/shore_ground.bin": {"bytes": 2802519, "sha256": "3937f406782655efb128805eba0ae8f9d9c08b8ba2c5ad812f63a7274d0ed621"},
   "vegetation/forests.bin": {"bytes": 21815525, "sha256": "e5451d59d8ad6a0f98a2d80538bba6db803ad7d754bbffbdc50f11d8cc8d2ffe"},
   "vegetation/mangroves.bin": {"bytes": 1129411, "sha256": "d75499162fb61c3ba77677da91f321412e75b6cba970f1eeac733dbe9deccb6f"},

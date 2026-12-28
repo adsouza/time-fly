@@ -177,6 +177,17 @@ fn the_meintjieskop_box_raises_the_ridge_behind_the_union_buildings() {
     assert!(ridge > 20.0, "Meintjieskop: {ridge} m");
 }
 
+/// Two boxes for the boats of [`crate::maritime`]: the lake bed that Xochimilco's canals are dug in
+/// lies level, and the Gokase runs far below the rim at Takachiho.
+#[test]
+fn the_boating_boxes_level_xochimilco_and_cut_the_takachiho_gorge() {
+    let r = shipped();
+    let lake_bed = r.residual_m(19.2665, -99.0940);
+    assert!(lake_bed != 0.0, "Xochimilco: {lake_bed} m");
+    let [river, rim] = [(32.7016, 131.3009), (32.7016, 131.3030)].map(|(a, o)| r.residual_m(a, o));
+    assert!(rim - river > 25.0, "Takachiho: {river} m, {rim} m");
+}
+
 #[test]
 fn the_fonserannes_box_gives_the_locks_their_slope() {
     let r = shipped();
@@ -185,7 +196,7 @@ fn the_fonserannes_box_gives_the_locks_their_slope() {
 }
 
 /// Boxes for a spur or a cliff in low country, where the coarse ground is out by less.
-const LOW_HILLS: [&str; 8] = [
+const LOW_HILLS: [&str; 9] = [
     "derbent",
     "bandiagara",
     "cidade-velha",
@@ -194,6 +205,7 @@ const LOW_HILLS: [&str; 8] = [
     "le-morne",
     "port-louis",
     "moroni",
+    "xochimilco",
 ];
 
 /// Every shipped box deepens a canyon or valley by hundreds of metres somewhere, and meets the coarse
@@ -201,7 +213,7 @@ const LOW_HILLS: [&str; 8] = [
 #[test]
 fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
     let r = shipped();
-    assert_eq!(r.boxes.len(), 37);
+    assert_eq!(r.boxes.len(), 39);
     for b in &r.boxes {
         let deepest = b.resid().iter().copied().min().unwrap_or(0);
         let least = if LOW_HILLS.contains(&b.id.as_str()) {
