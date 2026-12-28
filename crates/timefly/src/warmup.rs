@@ -88,6 +88,7 @@ use crate::boulders::{
 use crate::cloud::{CloudMaterial, CloudParams};
 use crate::creature::{DragonflyMaterial, body_material, dragonfly_mesh, wing_material};
 use crate::globe::RenderProbe;
+use crate::landmarks::surface::SurfaceMaterial;
 use crate::plants::crowds::LoneCrowd;
 use crate::plants::material::{PlantMaterial, PlantSurface, plant_card_mesh, plant_material};
 use crate::scatter::{ScatterMaterial, scatter_material};
@@ -306,6 +307,7 @@ struct WarmupAssets<'w> {
     plant: ResMut<'w, Assets<PlantMaterial>>,
     settlement: ResMut<'w, Assets<SettlementMaterial>>,
     standard: ResMut<'w, Assets<StandardMaterial>>,
+    surface: ResMut<'w, Assets<SurfaceMaterial>>,
 }
 
 /// Gathers the globe's status and the render probe, decides with [`warmup_action`], and
@@ -566,6 +568,7 @@ fn spawn_secondary_warmup(
         plant: plant_m,
         settlement: settlement_m,
         standard: standard_m,
+        surface: surface_m,
         ..
     } = assets;
     let SecondaryWarmup {
@@ -735,18 +738,22 @@ fn spawn_secondary_warmup(
     #[cfg(any(test, all(feature = "webgl", target_arch = "wasm32")))]
     let standard = {
         let uv_mesh = stand_in(Mesh::from(Cuboid::from_length(1.0)));
+        let tar_mesh = stand_in(crate::landmarks::surface::road_mesh(Mesh::from(
+            Cuboid::from_length(1.0),
+        )));
         spawn_standard_warmup(
             commands,
             images,
-            standard_m,
+            (standard_m, surface_m),
             &boulder_mesh,
             &uv_mesh,
+            &tar_mesh,
             &layer,
         )
     };
     #[cfg(not(any(test, all(feature = "webgl", target_arch = "wasm32"))))]
     let standard: [Entity; 0] = {
-        let _ = standard_m;
+        let _ = (standard_m, surface_m);
         []
     };
     let mut entities = vec![
@@ -771,17 +778,19 @@ fn spawn_secondary_warmup(
 }
 
 /// Stand-ins for Bevy's `StandardMaterial` pipelines used in regions (landmarks, ground roads,
-/// surveyed roofs/concrete, and translucent/double-sided props), so WebGL2 links them during the
+/// surveyed roofs/concrete, and translucent/double-sided props) and the textured ones (landmarks'
+/// surfaces, asphalt on decks and on the ground), so WebGL2 links them during the
 /// post-interactive warm-up phase instead of mid-flight.
 #[cfg(any(test, all(feature = "webgl", target_arch = "wasm32")))]
 fn spawn_standard_warmup(
     commands: &mut Commands,
     images: &mut Assets<Image>,
-    standard_m: &mut Assets<StandardMaterial>,
+    (standard_m, surface_m): (&mut Assets<StandardMaterial>, &mut Assets<SurfaceMaterial>),
     pos_normal_mesh: &Handle<Mesh>,
     uv_mesh: &Handle<Mesh>,
+    tar_mesh: &Handle<Mesh>,
     layer: &RenderLayers,
-) -> [Entity; 4] {
+) -> [Entity; 6] {
     let pixel = images.add(Image::new_fill(
         bevy::render::render_resource::Extent3d::default(),
         bevy::render::render_resource::TextureDimension::D2,
@@ -805,7 +814,25 @@ fn spawn_standard_warmup(
         cull_mode: None,
         ..crate::landmarks::material([220, 220, 220])
     });
+    let mut tar = |name: &'static str, depth_bias: f32| {
+        commands
+            .spawn((
+                Name::new(name),
+                Mesh3d(tar_mesh.clone()),
+                MeshMaterial3d(
+                    surface_m.add(crate::landmarks::surface::asphalt([90, 90, 90], depth_bias)),
+                ),
+                Transform::IDENTITY,
+                NoFrustumCulling,
+                layer.clone(),
+            ))
+            .id()
+    };
+    let deck = tar("Warm-up textured surface", 0.0);
+    let street = tar("Warm-up asphalt street", 200.0);
     [
+        deck,
+        street,
         commands
             .spawn((
                 Name::new("Warm-up standard matte"),
@@ -951,12 +978,13 @@ mod tests {
             .init_asset::<PlantMaterial>()
             .init_asset::<SettlementMaterial>()
             .init_asset::<StandardMaterial>()
+            .init_asset::<SurfaceMaterial>()
             .insert_resource(GlobeRenderStatus::LoadingData)
             .add_plugins(RegionWarmupPlugin);
         app
     }
 
-    fn asset_counts(app: &App) -> [usize; 14] {
+    fn asset_counts(app: &App) -> [usize; 15] {
         let w = app.world();
         [
             w.resource::<Assets<Image>>().len(),
@@ -973,6 +1001,7 @@ mod tests {
             w.resource::<Assets<PlantMaterial>>().len(),
             w.resource::<Assets<SettlementMaterial>>().len(),
             w.resource::<Assets<StandardMaterial>>().len(),
+            w.resource::<Assets<SurfaceMaterial>>().len(),
         ]
     }
 
@@ -1017,9 +1046,9 @@ mod tests {
             (counts.collect::<Vec<_>>(), ground)
         };
         let (drawn, ground) = triangles(None);
-        assert!(drawn.len() == 11 && !drawn.contains(&0), "{drawn:?}");
+        assert!(drawn.len() == 12 && !drawn.contains(&0), "{drawn:?}");
         assert!(ground, "the ground's tiles are drawn too");
-        assert_eq!(triangles(Some(chrome)), (vec![0; 11], false));
+        assert_eq!(triangles(Some(chrome)), (vec![0; 12], false));
     }
 
     /// Review Focus 5's rule for the warm-up: it leaves no entity and no asset behind.
@@ -1028,7 +1057,7 @@ mod tests {
         let mut app = warmup_app();
         app.update();
         assert!(app.world().get_resource::<RegionWarmup>().is_none());
-        assert_eq!(asset_counts(&app), [0; 14]);
+        assert_eq!(asset_counts(&app), [0; 15]);
 
         *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
         app.update();
@@ -1043,7 +1072,7 @@ mod tests {
         // Behind the loading screen only core terrain/sea/sky/cloud assets are created.
         assert_eq!(
             asset_counts(&app),
-            [14, 2, 3, 1, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0]
+            [14, 2, 3, 1, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0]
         );
         {
             let world = app.world_mut();
@@ -1089,10 +1118,10 @@ mod tests {
         // and secondary stand-ins spawn now that the globe is interactive.
         app.update();
         let entities = app.world().resource::<RegionWarmup>().entities.clone();
-        assert_eq!(entities.len(), 28);
+        assert_eq!(entities.len(), 30);
         assert_eq!(
             asset_counts(&app),
-            [17, 11, 3, 1, 2, 1, 1, 2, 3, 2, 3, 4, 2, 4]
+            [17, 12, 3, 1, 2, 1, 1, 2, 3, 2, 3, 4, 2, 4, 2]
         );
         assert_eq!(
             parts(&app),
@@ -1120,7 +1149,7 @@ mod tests {
         for e in entities {
             assert!(app.world().get_entity(e).is_err());
         }
-        assert_eq!(asset_counts(&app), [0; 14]);
+        assert_eq!(asset_counts(&app), [0; 15]);
         // Never again.
         *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
         app.update();
@@ -1475,6 +1504,13 @@ mod tests {
                 .iter(world)
                 .count(),
             4
+        );
+        assert_eq!(
+            world
+                .query::<&MeshMaterial3d<SurfaceMaterial>>()
+                .iter(world)
+                .count(),
+            2
         );
     }
 }

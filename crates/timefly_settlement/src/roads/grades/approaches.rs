@@ -435,7 +435,7 @@ impl Landing {
         let colour = if source.grid.spec.snapshot.date() < 1850. || width < 4. {
             [157, 136, 111]
         } else {
-            [120, 116, 111]
+            crate::roads::STREET
         };
         // Keep this conjectural link out of the measured grade graph and
         // frontage index. Split before clipping so neighbours agree on grade.

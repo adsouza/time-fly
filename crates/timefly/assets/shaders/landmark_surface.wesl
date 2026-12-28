@@ -2,7 +2,8 @@
 // shared settlement kit texture arrays (zero extra VRAM, zero image files) using model-space
 // coordinates carried in UV_0 (x, y) and UV_1.x (z), matching coat.wesl. The linear tint matches
 // each part's chosen sRGB colour around the kit texture's mean, while the normal-and-roughness
-// layer adds coursed stone, brick, plaster, limewash, timber plank, and clay roof-tile relief.
+// layer adds coursed stone, brick, plaster, limewash, timber plank, clay roof-tile, riveted steel
+// and asphalt relief. A road's asphalt is drawn from above alone, with its wear.
 
 import bevy_pbr::render::forward_io::{VertexOutput, FragmentOutput};
 import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
@@ -12,6 +13,10 @@ import package::growth::grown;
 @if(VISIBILITY_RANGE_DITHER)
 import bevy_pbr::render::pbr_functions::visibility_range_dither;
 
+// The least mip level a road's wear is read at: its patches are a metre across and more, and its
+// stones, drawn large, never show.
+const WEAR_LEVEL: f32 = 4.0;
+
 struct SurfaceLook {
     // rgb: linear tint multiplier (target_linear / surface_mean_linear); w: array layer index.
     tint: vec4<f32>,
@@ -19,6 +24,9 @@ struct SurfaceLook {
     // y: normal relief strength; z: weathering amplitude;
     // w: shade-floor emissive scalar (BOULDER_SHADE_FLOOR * full_sun_illumination()).
     params: vec4<f32>,
+    // x: how much damp darkens the foot; for a road, y: metres per repeat of its broad wear (0 for
+    // every other surface), z: the texture's mean (linear), w: the wear's strength.
+    wear: vec4<f32>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var colour_array: texture_2d_array<f32>;
@@ -47,26 +55,44 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     let scale = max(abs(look.params.x), 0.1);
     let level = look.params.x < 0.0;
     let layer = i32(round(look.tint.w));
-    let uv_x = select(vec2<f32>(p.z, -p.y), vec2<f32>(-p.y, p.z), level) / scale;
-    let uv_y = select(vec2<f32>(p.x, p.z), vec2<f32>(p.z, p.x), level) / scale;
-    let uv_z = select(vec2<f32>(p.x, -p.y), vec2<f32>(-p.y, p.x), level) / scale;
+    var tex_col: vec3<f32>;
+    var tex_nr: vec4<f32>;
+    // The branch is on a uniform, so every sample stays in uniform control flow for Tint/WebGPU.
+    if look.wear.y > 0.0 {
+        // A road: seen from above, one plane is enough (a deck's sides take their own). The same
+        // texture drawn large, turned across the first and blurred past its stones, gives the
+        // patches and stains of its wear, so that it is neither a smooth ribbon from the air nor
+        // a row of repeats.
+        let side = vec2<f32>(p.x + p.z, p.y);
+        let uv = select(side, p.xz, abs(local_n.y) > 0.5);
+        tex_col = textureSample(colour_array, colour_sampler, uv / scale, layer).rgb;
+        tex_nr = textureSample(normal_array, normal_sampler, uv / scale, layer);
+        let broad_px = max(fwidth(uv.x), fwidth(uv.y)) / look.wear.y
+            * f32(textureDimensions(colour_array).x);
+        let blur = max(log2(max(broad_px, 1e-4)), WEAR_LEVEL);
+        let broad = textureSampleLevel(colour_array, colour_sampler, uv.yx / look.wear.y, layer, blur).g;
+        tex_col *= mix(1.0, broad / look.wear.z, look.wear.w);
+    } else {
+        let uv_x = select(vec2<f32>(p.z, -p.y), vec2<f32>(-p.y, p.z), level) / scale;
+        let uv_y = select(vec2<f32>(p.x, p.z), vec2<f32>(p.z, p.x), level) / scale;
+        let uv_z = select(vec2<f32>(p.x, -p.y), vec2<f32>(-p.y, p.x), level) / scale;
 
-    // Sample all three planes unconditionally in uniform control flow for Tint/WebGPU.
-    let col_x = textureSample(colour_array, colour_sampler, uv_x, layer);
-    let col_y = textureSample(colour_array, colour_sampler, uv_y, layer);
-    let col_z = textureSample(colour_array, colour_sampler, uv_z, layer);
-    let tex_col = col_x.rgb * w.x + col_y.rgb * w.y + col_z.rgb * w.z;
+        let col_x = textureSample(colour_array, colour_sampler, uv_x, layer);
+        let col_y = textureSample(colour_array, colour_sampler, uv_y, layer);
+        let col_z = textureSample(colour_array, colour_sampler, uv_z, layer);
+        tex_col = col_x.rgb * w.x + col_y.rgb * w.y + col_z.rgb * w.z;
 
-    let nr_x = textureSample(normal_array, normal_sampler, uv_x, layer);
-    let nr_y = textureSample(normal_array, normal_sampler, uv_y, layer);
-    let nr_z = textureSample(normal_array, normal_sampler, uv_z, layer);
-    let tex_nr = nr_x * w.x + nr_y * w.y + nr_z * w.z;
+        let nr_x = textureSample(normal_array, normal_sampler, uv_x, layer);
+        let nr_y = textureSample(normal_array, normal_sampler, uv_y, layer);
+        let nr_z = textureSample(normal_array, normal_sampler, uv_z, layer);
+        tex_nr = nr_x * w.x + nr_y * w.y + nr_z * w.z;
+    }
 
     // Large-scale subtle weathering plus damp darkening along the waterline courses.
     let wave = 0.6 * sin(p.x * 0.37 + p.z * 0.53) * cos(p.y * 0.41)
         + 0.4 * sin(p.x * 0.91 - p.y * 0.67 + p.z * 0.79);
     let weather = 1.0 + look.params.z * wave;
-    let damp = mix(0.84, 1.0, smoothstep(0.5, 3.8, p.y));
+    let damp = mix(1.0 - look.wear.x, 1.0, smoothstep(0.5, 3.8, p.y));
     let own = clamp(tex_col * look.tint.rgb * weather * damp, vec3<f32>(0.0), vec3<f32>(1.0));
     let colour = grown(own, in.world_position.xyz, pbr_input.N);
 

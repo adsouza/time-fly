@@ -3314,7 +3314,12 @@ fn paint(
     let green = smoothstep(1.02, 1.25, ground.g / max(max(ground.r, ground.b), 1e-3));
     let sand = max(max(beach, dune_sea), bank_cover * (1.0 - bank_face.gravel));
     let rock_face = max(max(rock, band_weight), ledge);
-    let gravel_ground = max(max(stony_ground, pebbles), bank_cover * bank_face.gravel);
+    // Broken stone and tar: a painted macadam street or a car park's asphalt is as rough as gravel.
+    let on_street = district.paved_inside_m < 0.5 * f32((district.street_code >> 8u) & 0xffu);
+    let paved_with = select((district.street_code >> 4u) & 0xfu, lane_code, on_street);
+    let tarred = select(0.0, near, laid && (paved_with == 4u || paved_with == 11u))
+        * (1.0 - max(settled, verge)) * sea_margin * (1.0 - beach);
+    let gravel_ground = max(max(max(stony_ground, pebbles), bank_cover * bank_face.gravel), tarred);
     let open = (1.0 - canopy) * (1.0 - sand) * (1.0 - gravel_ground) * (1.0 - rock_face);
     let under = canopy * (1.0 - sand) * (1.0 - gravel_ground) * (1.0 - rock_face);
     // Farmed ground: tilled parcels are soil, crops and pasture grass.
