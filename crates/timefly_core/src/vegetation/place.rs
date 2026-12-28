@@ -1005,6 +1005,21 @@ pub fn cropland(grid: &RegionGrid, x: f64, z: f64) -> bool {
         && !keeps_fields_off(&blended_water(grid, x, z))
 }
 
+/// The pasture part of the painted fields, as [`cropland`] is their crop part: no field that a
+/// settlement's edge has turned to grass, and no crop beside a river.
+pub fn meadow(grid: &RegionGrid, x: f64, z: f64) -> bool {
+    if grid.volcanic_at(x, z).excluded() {
+        return false;
+    }
+    let crop = land_share(grid, x, z, LANDUSE_CROPLAND);
+    let share = crop + land_share(grid, x, z, LANDUSE_PASTURE);
+    let xz = [x as f32, z as f32];
+    parcels::farmed(xz, share, 0.)
+        && !parcels::farmed(xz, crop, 0.)
+        && field_sea_margin(grid, x, z, share) >= 0.5
+        && !keeps_fields_off(&blended_water(grid, x, z))
+}
+
 /// How much of a river's gallery strip ([`GALLERY_REACH_M`]) a point with this drawn water lies
 /// in: 1 within `[0]` m of the river's edge (and in its channel), none from `[1]` m out, both
 /// farther by [`GALLERY_REACH_PER_HALF_WIDTH`] times the river's half-width (at most

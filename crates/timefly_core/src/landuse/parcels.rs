@@ -98,6 +98,13 @@ pub struct Parcel {
     pub h: f32,
 }
 
+impl Parcel {
+    /// What the parcel's own hashes are rolled from (its tilth, its crop, who works on it).
+    pub fn key(&self) -> [i32; 2] {
+        parcel_key(self.block, self.cell)
+    }
+}
+
 /// The parcel under region-local `xz` (m).
 pub fn parcel_at(xz: [f32; 2]) -> Parcel {
     parcel_frame(xz).0

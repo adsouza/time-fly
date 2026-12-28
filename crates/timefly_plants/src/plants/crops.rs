@@ -9,6 +9,7 @@ use crate::render_origin::RenderOriginSystems;
 use crate::scatter::ScatterAnchor;
 use crate::scene::TERRAIN_LAYER;
 use crate::scene::{PlantTileSystems, PlantView};
+use crate::settlement::farm_work::FarmWork;
 use bevy::{
     camera::visibility::{RenderLayers, VisibilityRange},
     math::{DVec2, DVec3},
@@ -18,9 +19,12 @@ use bevy::{
 use timefly_core::{
     deep_time::YearsBp,
     geo::{geo_to_latlon, render_to_geo},
-    landuse::crops::{Crop, choose},
+    landuse::crops::{Crop, SEED_CROP, choose},
     landuse::parcels::{parcel_at, planted_row, row_angle, unit_hash},
-    settlement::FieldPatch,
+    settlement::{
+        FieldPatch,
+        farm_work::{Holding, Practice, Work, fields::strip_key, practice},
+    },
     spatial::TileRect,
     terrain::{blended_water, drawn_ground_m, swash::swash_crest_m},
     vegetation::{
@@ -46,7 +50,10 @@ struct Checked;
 pub(super) fn install(app: &mut App) {
     app.add_systems(Startup, setup).add_systems(
         PostUpdate,
-        attach.after(PlantTileSystems).before(RenderOriginSystems),
+        (attach, mow)
+            .chain()
+            .after(PlantTileSystems)
+            .before(RenderOriginSystems),
     );
 }
 fn setup(mut commands: Commands, mut meshes: ResMut<Assets<Mesh>>) {
@@ -128,7 +135,7 @@ fn farm_rows(
         if (strip - strip.round()).abs() * farm.strip_m < 0.75 {
             return;
         }
-        let key = [strip.floor() as i32, (origin.x as f32 / 10.).floor() as i32];
+        let key = strip_key(v, farm.strip_m, origin.x);
         let kind = unit_hash(key, 0x51a7e9);
         if kind >= 0.33 {
             visit(at, axis, angle as f32, key, kind >= 0.66);
@@ -151,10 +158,12 @@ fn attach(
     (checked, paddies): (Query<(), With<Checked>>, Query<&PaddySurface>),
     models: Option<Res<Models>>,
     art: Option<Res<PlantAssets>>,
-    (settlements, clearings): (
+    (settlements, clearings, work): (
         Option<Res<crate::settlement::SettlementTiles>>,
         Option<Res<crate::terrain::clearings::TerrainClearings>>,
+        Option<Res<FarmWork>>,
     ),
+    time: Option<Res<Time<Virtual>>>,
 ) {
     let (Some(v), Some(models), Some(art)) = (view, models, art) else {
         return;
@@ -212,6 +221,8 @@ fn attach(
             terrace,
             settlements: settlements.as_deref(),
             rail,
+            work: work.as_deref(),
+            now: time.as_ref().map_or(0., |t| t.elapsed_secs_f64()),
         };
         for row in plan_rows(&tile_crops) {
             commands.spawn((
@@ -238,6 +249,36 @@ fn attach(
     }
 }
 
+/// How often (s) the rows a combine has cut are taken away, and how near (m) to its field the
+/// fly has to be.
+const MOW_EVERY_S: f32 = 0.25;
+const MOW_WITHIN_M: f64 = 30.0;
+
+/// Takes away the rows that a combine has cut since they were planted.
+fn mow(
+    mut commands: Commands,
+    view: Option<Res<PlantView>>,
+    work: Option<Res<FarmWork>>,
+    time: Option<Res<Time<Virtual>>>,
+    mut wait: Local<f32>,
+    rows: Query<(Entity, &ScatterAnchor), With<CropRow>>,
+) {
+    let (Some(view), Some(work), Some(time)) = (view, work, time) else {
+        return;
+    };
+    *wait -= time.delta_secs();
+    if *wait > 0. || !work.harvesting_near(view.camera_local_m.xz(), MOW_WITHIN_M) {
+        return;
+    }
+    *wait = MOW_EVERY_S;
+    let now = time.elapsed_secs_f64();
+    for (row, anchor) in &rows {
+        if work.harvested(anchor.local_m.xz(), now) {
+            commands.entity(row).try_despawn();
+        }
+    }
+}
+
 /// The slope a row takes with its ends on the ground at `a` and `b` and its middle at `y`
 /// (m), or `None` where the ground is too steep (over 0.23) or too uneven along it (the middle
 /// more than 4.5 cm off the ends' line) for a straight row to lie on.
@@ -260,6 +301,9 @@ struct TileCrops<'a> {
     terrace: Option<&'a PaddySurface>,
     settlements: Option<&'a crate::settlement::SettlementTiles>,
     rail: &'a crate::railways::RailClearance,
+    /// The machines on the fields, and the time (s) that says how far they have got.
+    work: Option<&'a FarmWork>,
+    now: f64,
 }
 
 /// One crop row: its crop, ripeness, anchor on the ground, tilt and heading, and its stretch
@@ -295,6 +339,8 @@ struct Planter<'a> {
     mapped_crops: Vec<timefly_core::region::land_cover::CropField>,
     lat: f64,
     lon: f64,
+    /// How the fields here are worked.
+    practice: Option<Practice>,
 }
 
 impl<'a> Planter<'a> {
@@ -313,6 +359,7 @@ impl<'a> Planter<'a> {
             mapped_crops,
             lat,
             lon,
+            practice: practice(t.age, lat, lon),
         }
     }
 
@@ -330,9 +377,12 @@ impl<'a> Planter<'a> {
         if source == FieldSource::Regional && self.meets_landmark(p) {
             return;
         }
-        let Some(crop) = choose(self.t.age, self.lat, self.lon, unit_hash(key, 0xa7cc91)) else {
+        let Some(crop) = choose(self.t.age, self.lat, self.lon, unit_hash(key, SEED_CROP)) else {
             return;
         };
+        if ripe && self.cut(p, key, crop, source) {
+            return;
+        }
         let r = axis * (LENGTH as f64 * 0.5);
         let Some(y) = self.foot(p, source) else {
             return;
@@ -351,6 +401,22 @@ impl<'a> Planter<'a> {
             rotation,
             stretch: slope.hypot(1.),
         });
+    }
+
+    /// Whether the ripe crop at `p` has been cut: its whole field, or as far as a combine at work
+    /// has got.
+    fn cut(&self, p: DVec2, key: [i32; 2], crop: Crop, source: FieldSource) -> bool {
+        let holding = match source {
+            FieldSource::Regional => Holding::Parcel,
+            FieldSource::Settlement => Holding::Farm,
+            FieldSource::Surveyed | FieldSource::Terrace => return false,
+        };
+        let work = self.practice.map(|p| p.on_crop(key, crop, holding));
+        match work {
+            Some(Work::Cut(_)) => true,
+            Some(Work::Harvest(..)) => self.t.work.is_some_and(|w| w.harvested(p, self.t.now)),
+            _ => false,
+        }
     }
 
     /// Whether a regional parcel at `p` off the surveyed land meets a landmark's ground.

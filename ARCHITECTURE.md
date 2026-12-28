@@ -536,7 +536,12 @@ tables and answers that depend only on the place and the age.
   accessible side, laid out in site metres after water fitting. Troughs (`settlement::troughs`,
   `troughs.json`) stand in every stockyard and, before 1900, outside some buildings where horses
   carried people; `timefly_settlement::troughs` places both as street detail, and the shell stands
-  animals at them.
+  animals at them. What goes on in a field (`settlement::farm_work`, `farm_machines.json`) follows
+  from the field's key alone: a tractor or a combine at work, or bales, stooks or haycocks lying
+  on it. So the crop rows (`timefly_plants`), which leave out what has been cut, and the machines
+  (`settlement/farm_work.rs` in the settlement scene, models in
+  `timefly_settlement::farm_machines`) agree without asking one another, but for how far a
+  combine has got.
 - **Aviation** (`timefly_core::aviation`, `data/aviation/`): dated landing areas from 1919 on,
   keyed to the year (each site opens, closes and changes layout between the 1929, 1991 and
   present tables; `years.json`), their strips, the real aircraft types and fleets that use them, and a representative
