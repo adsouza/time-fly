@@ -188,6 +188,9 @@ pub struct Outline {
     /// without it the water is only drawn.
     #[serde(default)]
     pub depth_m: Option<f64>,
+    /// Whether a dug water has a stone edge in place of rocks along its shore.
+    #[serde(default)]
+    pub quay: bool,
 }
 
 /// The lattice (m) a light's drawn ground is sampled on.

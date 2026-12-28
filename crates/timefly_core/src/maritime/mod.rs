@@ -57,7 +57,7 @@ pub enum Water {
     Coast { name: String, points: Vec<GeoDir> },
     /// A route across open sea: waypoints at sea, in order.
     SeaLane { name: String, points: Vec<GeoDir> },
-    /// The canals of a boating place: all of them, or up and down its [`BoatLine`].
+    /// The canals of a boating place, or its lake: all of them, or up and down its [`BoatLine`].
     Boating {
         place: Arc<BoatingPlace>,
         on_the_line: bool,
@@ -76,12 +76,34 @@ pub struct BoatingPlace {
     pub on_globe: bool,
     /// The reaches of the canal table that are its waters: whole ids, or their beginnings.
     pub reaches: Vec<String>,
+    /// The park's lake that is its water, in place of canals.
+    pub pond: Option<Pond>,
     /// Courses over open water that its canals open into.
     pub open: Vec<OpenCourse>,
     /// Bridges that leave boats less than the canal's width.
     pub narrows: Vec<Narrows>,
     /// Its water buses' line.
     pub line: Option<BoatLine>,
+}
+
+/// A park's lake that boats are let out on.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Pond {
+    /// The park's id in the landmark table, and the name of its water there.
+    pub landmark: String,
+    pub water: String,
+    /// The rows that boats for hire are drawn up in.
+    pub rows: Vec<Row>,
+}
+
+/// Boats side by side at a landing stage.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Row {
+    /// The middle of the first boat, and of the last.
+    pub ends: [GeoDir; 2],
+    pub boats: u32,
+    /// Which way they head (degrees clockwise from north).
+    pub heading_deg: f64,
 }
 
 /// A bridge that boats pass through an opening of, or not at all, while it stood.
@@ -337,6 +359,25 @@ fn text_of(w: &serde_json::Value, key: &'static str) -> Result<String, &'static 
         .ok_or(key)
 }
 
+/// A place's `pond`.
+fn pond_of(p: &serde_json::Value) -> Result<Pond, &'static str> {
+    let rows = p["rows"].as_array().map_or(&[][..], Vec::as_slice);
+    Ok(Pond {
+        landmark: text_of(p, "landmark")?,
+        water: text_of(p, "water")?,
+        rows: rows
+            .iter()
+            .map(|r| {
+                Ok(Row {
+                    ends: [point_of(&r["from"])?, point_of(&r["to"])?],
+                    boats: r["boats"].as_u64().filter(|n| *n > 1).ok_or("boats")? as u32,
+                    heading_deg: r["heading_deg"].as_f64().ok_or("heading_deg")?,
+                })
+            })
+            .collect::<Result<_, &'static str>>()?,
+    })
+}
+
 /// A `places` object but for its id.
 fn place_of(id: String, p: &serde_json::Value) -> Result<BoatingPlace, &'static str> {
     let reaches: Vec<String> = p["reaches"]
@@ -355,6 +396,10 @@ fn place_of(id: String, p: &serde_json::Value) -> Result<BoatingPlace, &'static 
         at: point_of(&p["at"])?,
         on_globe: p["on_globe"].as_bool().ok_or("on_globe")?,
         reaches,
+        pond: match &p["pond"] {
+            serde_json::Value::Null => None,
+            pond => Some(pond_of(pond)?),
+        },
         open: open
             .iter()
             .map(|o| {
@@ -447,7 +492,7 @@ pub fn boating_places(age: YearsBp) -> impl Iterator<Item = &'static BoatingPlac
 
 /// Parses a vessel table (`data/culture/maritime.json`): `{ "types": [{ "id", "name", "era":
 /// [start, end], "hull": { "length_m", "beam_m", "draft_m" }, "speed_mps", "citations": [...]
-/// }], "places": [{ "id", "name", "at", "on_globe", "reaches": [...], "open": [{ "name", "half_m", "points" }],
+/// }], "places": [{ "id", "name", "at", "on_globe", "reaches": [...], "pond": { "landmark", "water", "rows": [{ "from", "to", "boats", "heading_deg" }] } | null, "open": [{ "name", "half_m", "points" }],
 /// "narrows": [{ "name", "at", "half_m", "era" }], "line": { "reach", "stops": [{ "name", "at" }] } | null, "citations": [...] }], "vessels": [{ "id", "type", "culture", "water": {...}, "era": [start, end],
 /// "traffic_per_100km", "citations": [...] }] }`. A water is `{ "kind": "river", "river",
 /// "from": [lat, lon], "to": [lat, lon] | null }`, `{ "kind": "lake", "lake", "at": [lat, lon]

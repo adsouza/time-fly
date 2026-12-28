@@ -17,6 +17,11 @@
 //!   boats touch within one (`Timetable`), none ever do. A round's start is moved until it
 //!   keeps clear of those before it, and a round that never does is left out.
 //! - **Berths** (`berths`): where boats lie along the walls out of everyone's way.
+//! - **Lakes** ([`on_pond`]): loops about open water, in no lane.
+
+mod ponds;
+
+pub use ponds::{Lake, on_pond};
 
 use std::collections::{BinaryHeap, HashMap, HashSet};
 
@@ -689,6 +694,17 @@ impl Timetable {
         false
     }
 
+    /// Puts boats lying at `poses` on the water for good.
+    fn lay(&mut self, poses: &[Pose], hull: &Hull) {
+        for p in poses {
+            let c = cell(p.at_m);
+            for t in 0..self.seconds() {
+                self.at.entry((t, c)).or_default().push((*p, *hull));
+            }
+            self.ever.entry(c).or_default().push((*p, *hull));
+        }
+    }
+
     fn enter(&mut self, round: &Round, fleet: &Fleet) {
         let boats: Vec<_> = self.boats(round, fleet).collect();
         for (t, p) in boats {
@@ -899,7 +915,7 @@ pub struct Service<'a> {
     pub name: &'a str,
     pub hull: Hull,
     pub speed_mps: f64,
-    /// Boats per 100 km of canal.
+    /// Boats per 100 km of canal, or of a lake's shore.
     pub traffic_per_100km: f64,
     /// The channel (its index) it goes up and down as a water bus, and its stages.
     pub line: Option<(usize, &'a [DVec2])>,
