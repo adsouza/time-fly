@@ -468,14 +468,7 @@ fn crow(bird: WireBird) -> Model {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn bounds(mesh: &Mesh) -> (Vec3, Vec3) {
-        let points = mesh.attribute(Mesh::ATTRIBUTE_POSITION).unwrap();
-        let points = points.as_float3().unwrap();
-        points.iter().fold((Vec3::MAX, Vec3::MIN), |(lo, hi), &p| {
-            (lo.min(p.into()), hi.max(p.into()))
-        })
-    }
+    use crate::test_support::bounds;
 
     #[test]
     fn each_bird_is_its_own_size_with_its_head_on_its_neck() {

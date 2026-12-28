@@ -33,6 +33,8 @@ pub use wildlife::aquatic::sheet as sea_animal_sheet_models;
 /// Every land animal model with its coat material (the `animal_sheet` example).
 pub use wildlife::coat::{CoatMaterial, register as register_coat_material};
 pub use wildlife::sheet as animal_sheet_models;
+/// The squirrels' rounds near the camera, and holding them still, for region_tour's pictures.
+pub use wildlife::squirrels::{HoldSquirrels, Rounds as SquirrelRounds};
 #[cfg(test)]
 mod world_consistency;
 

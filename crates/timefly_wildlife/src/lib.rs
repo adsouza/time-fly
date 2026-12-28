@@ -21,10 +21,13 @@ pub mod herds;
 pub mod llama;
 pub mod modern;
 pub mod pond_turtle;
+pub mod raccoons;
 pub mod sightings;
 pub mod snakes;
+pub mod squirrels;
 pub mod style;
 pub mod survey;
+mod sweep;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_support;
 pub mod wire_birds;

@@ -31,6 +31,7 @@ use timefly_core::settlement::troughs::{Holds, Make, Size};
 use timefly_geom::Builder;
 
 pub mod bike_racks;
+pub mod dumpsters;
 mod generic;
 pub mod mailboxes;
 pub(crate) mod shop_props;
@@ -201,6 +202,8 @@ pub enum Piece {
     StreetBin(street_bins::StreetBin),
     /// A mailbox at the kerb ([`mailboxes`]).
     Mailbox(mailboxes::Mailbox),
+    /// An open dumpster behind a building ([`dumpsters`]).
+    Dumpster(dumpsters::Dumpster),
     /// Street names at a corner ([`crate::street_signs`]).
     StreetSign(StreetSign),
     /// A sign on a beam over a highway.
@@ -248,6 +251,7 @@ impl Piece {
             | Piece::Flag { at }
             | Piece::StreetBin(street_bins::StreetBin { at, .. })
             | Piece::Mailbox(mailboxes::Mailbox { at, .. })
+            | Piece::Dumpster(dumpsters::Dumpster { at, .. })
             | Piece::StreetSign(StreetSign { at, .. })
             | Piece::HighwaySign(HighwaySign { at, .. })
             | Piece::Canopy(Canopy { at, .. })
@@ -1289,6 +1293,7 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
             Piece::Fence { ends } => generic::fence_model(&mut out, ends.map(|p| p - o)),
             Piece::StreetBin(bin) => street_bins::bin_model(&mut out, bin, bin.at - o),
             Piece::Mailbox(mailbox) => mailboxes::mailbox_model(&mut out, mailbox, mailbox.at - o),
+            Piece::Dumpster(d) => dumpsters::dumpster_model(&mut out, d, d.at - o),
             Piece::BikeRack { .. } => {}
             Piece::Trough {
                 at,

@@ -6,7 +6,7 @@ use crate::audio::{Cue, Voice};
 use cenozoic::Species;
 use modern::Animal;
 use timefly_core::fauna::ranges::PerchedAnimal;
-use timefly_core::settlement::city::wire_birds::WireBird;
+use timefly_core::settlement::city::{Squirrel, WireBird};
 
 /// The voice of the animal drawn with model `kind`, if it calls.
 pub(super) fn of_kind(kind: usize) -> Option<Voice> {
@@ -64,6 +64,22 @@ pub(super) fn of_wire_bird(bird: WireBird) -> Voice {
         // Smaller, and higher.
         WireBird::HouseCrow => Voice::pitched(Cue::Crow, 1.2).at(-2.),
         WireBird::PiedCrow => Voice::pitched(Cue::Crow, 0.93),
+    }
+}
+
+/// The voice of a raccoon in a dumpster (raccoons.rs).
+pub(super) fn of_raccoon() -> Voice {
+    Voice::of(Cue::Raccoon)
+}
+
+/// The voice of a squirrel in a city's trees (squirrels.rs): the smaller, the higher.
+pub(super) fn of_squirrel(squirrel: Squirrel) -> Voice {
+    match squirrel {
+        Squirrel::Grey | Squirrel::Mexican => Voice::of(Cue::Squirrel),
+        Squirrel::Fox => Voice::pitched(Cue::Squirrel, 0.9),
+        Squirrel::Red | Squirrel::Finlaysons => Voice::pitched(Cue::Squirrel, 1.12),
+        Squirrel::Plantain => Voice::pitched(Cue::Squirrel, 1.2),
+        Squirrel::Palm => Voice::pitched(Cue::Squirrel, 1.45).at(-3.),
     }
 }
 

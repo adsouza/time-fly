@@ -14,9 +14,12 @@ pub(crate) mod colonies;
 mod desert;
 mod llama;
 pub(crate) mod marks;
+mod raccoons;
 pub(crate) mod roamers;
 mod scales;
 pub(crate) mod sightings;
+pub mod squirrels;
+mod street_animals;
 mod voices;
 pub mod walkers;
 mod wire_birds;
@@ -68,6 +71,8 @@ pub(super) fn install(app: &mut App) {
     birds::install(app);
     desert::install(app);
     wire_birds::install(app);
+    raccoons::install(app);
+    squirrels::install(app);
     app.init_resource::<colonies::Colonies>();
     // The sound plugin reads these; register them here too for launches that make no sound.
     app.add_message::<crate::audio::SoundAt>();

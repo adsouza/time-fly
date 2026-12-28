@@ -6,8 +6,8 @@
 //! mapped tennis, basketball and handball courts ([`courts`]), the
 //! uses of surveyed buildings in cemeteries and parks ([`building_uses`]), golf courses
 //! ([`golf`]), the trees along streets ([`street_trees`]), the pigeons and crows on the telephone
-//! wires ([`wire_birds`]), surveyed ground
-//! ([`survey`]) and the Harappan city plan ([`harappan`]).
+//! wires ([`wire_birds`]), the squirrels in the trees ([`squirrels`]), the dumpsters with raccoons
+//! in them ([`dumpsters`]), surveyed ground ([`survey`]) and the Harappan city plan ([`harappan`]).
 //!
 //! The rest of `settlement` (sites, villages, kits, farms) reaches the city only through the
 //! names re-exported here (review 3 F8); the architecture check refuses a path into a city
@@ -21,6 +21,7 @@ pub mod cairo;
 pub mod civic;
 pub mod courts;
 pub mod damascus;
+pub mod dumpsters;
 pub mod fabric;
 pub mod footprint;
 pub mod ghsl;
@@ -35,6 +36,7 @@ pub mod replanned;
 pub mod shop_streets;
 pub mod shopfronts;
 pub mod skyline;
+pub mod squirrels;
 pub mod street_bins;
 pub mod street_detail;
 pub mod street_rows;
@@ -70,6 +72,7 @@ pub use ghsl::{ModernCity, prepare_epoch};
 pub use playgrounds::Playground;
 pub use skyline::District as SkylineDistrict;
 pub use skyline::{clearing, green_code, green_ground, street_code};
+pub use squirrels::Squirrel;
 pub use survey::{SurveyGround, frame_covers, in_building_window};
 pub(in crate::settlement) use walls::{has_traced_wall_at, standalone_traced_wall_holds};
 pub use water_tower::{WATER_TOWERS_FROM_CE, municipal_region as water_tower_region};

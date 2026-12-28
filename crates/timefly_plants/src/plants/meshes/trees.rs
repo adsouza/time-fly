@@ -44,11 +44,15 @@ fn trunk_radii(base: f32, tip: f32, flare: f32, n: usize) -> Vec<f32> {
         .collect()
 }
 
+/// The middle of a branch from `from` to `to`, rising through a midpoint lifted by `lift`.
+fn branch_spine(from: Vec3, to: Vec3, lift: f32) -> [Vec3; 3] {
+    [from, (from + to) / 2.0 + Vec3::Y * lift, to]
+}
+
 /// A five-sided branch from `from` to `to`, rising through a midpoint lifted by `lift`,
 /// `radius.0` to `radius.1` across, its bark swaying `sway` at the top.
 fn branch(b: &mut PlantBuilder, from: Vec3, to: Vec3, lift: f32, radius: (f32, f32), sway: f32) {
-    let mid = (from + to) / 2.0 + Vec3::Y * lift;
-    let spine = vec![from, mid, to];
+    let spine = branch_spine(from, to, lift).to_vec();
     let (r0, r1) = radius;
     let radius = vec![r0, (r0 + r1) / 2.0, r1];
     b.tube(
@@ -143,6 +147,12 @@ fn envelope(lobes: &[Lobe]) -> (Vec3, Vec3) {
 
 // --- Broadleaf -------------------------------------------------------------------------------
 
+/// The sway of a broadleaf tree's bark at its top, how far its limbs are lifted in the middle,
+/// and their radius from the trunk to the end.
+const BROADLEAF_SWAY: f32 = 0.45;
+const BROADLEAF_LIFT: f32 = 0.03;
+const BROADLEAF_LIMB_R: (f32, f32) = (0.018, 0.007);
+
 /// A broadleaf tree's layout.
 struct Broadleaf {
     trunk_top: Vec3,
@@ -152,6 +162,16 @@ struct Broadleaf {
     lobes: Vec<Lobe>,
     /// Where each lobe's branch leaves the trunk.
     forks: Vec<Vec3>,
+}
+
+impl Broadleaf {
+    /// The trunk's spine and radii.
+    fn trunk(&self) -> (Vec<Vec3>, Vec<f32>) {
+        (
+            trunk_spine(self.trunk_top, self.bow, self.bow_dir, 4),
+            trunk_radii(self.base_r, self.base_r * 0.55, 0.35, 4),
+        )
+    }
 }
 
 fn broadleaf_layout(v: usize) -> Broadleaf {
@@ -211,15 +231,21 @@ fn broadleaf_canopy(v: usize, lod: PlantLod, vines: bool) -> PlantVariantMeshes 
         PlantLod::Full | PlantLod::Mid => {
             let mut b = PlantBuilder::detailed(lod);
             let mut rng = Rng::new(PlantKind::BroadleafTree, v + 16);
-            let spine = trunk_spine(l.trunk_top, l.bow, l.bow_dir, 4);
-            let radii = trunk_radii(l.base_r, l.base_r * 0.55, 0.35, 4);
+            let (spine, radii) = l.trunk();
             b.tube(
                 PlantPart::Bark,
-                &Tube::along(spine, radii, 7, bark_sway(0.45)),
+                &Tube::along(spine, radii, 7, bark_sway(BROADLEAF_SWAY)),
                 |_, _| 1.0,
             );
             for (lobe, fork) in l.lobes.iter().zip(&l.forks) {
-                branch(&mut b, *fork, lobe.centre, 0.03, (0.018, 0.007), 0.45);
+                branch(
+                    &mut b,
+                    *fork,
+                    lobe.centre,
+                    BROADLEAF_LIFT,
+                    BROADLEAF_LIMB_R,
+                    BROADLEAF_SWAY,
+                );
                 leaf_clump(
                     &mut b,
                     &mut rng,
@@ -1030,12 +1056,58 @@ pub(super) fn prototaxites(v: usize, lod: PlantLod) -> PlantVariantMeshes {
     }
 }
 
+/// A limb of a tree that can be climbed ([`climb`]), in mesh units.
+#[derive(Clone, Copy, Debug)]
+pub struct Limb {
+    /// The middle of its wood, from the trunk to the heart of its leaves.
+    pub wood: [Vec3; 3],
+    /// Its radius at the trunk and at its end.
+    pub radius: [f32; 2],
+    /// The radius of the leaves round its end.
+    pub leaves: f32,
+}
+
+/// The wood of a tree that can be climbed, in mesh units.
+#[derive(Clone, Debug)]
+pub struct Climb {
+    /// The middle of the trunk and its radius, from the ground up.
+    pub trunk: Vec<(Vec3, f32)>,
+    pub limbs: Vec<Limb>,
+}
+
+impl Climb {
+    /// How much the wind moves the wood at `p` ([`crate::plants::material::sway_offset`]'s
+    /// weight).
+    pub fn sway(p: Vec3) -> f32 {
+        bark_sway(BROADLEAF_SWAY)(p)
+    }
+}
+
+/// The trunk and limbs of `kind`'s mesh `variant`, if it is a tree with wide limbs.
+pub fn climb(kind: PlantKind, variant: usize) -> Option<Climb> {
+    if !matches!(kind, PlantKind::BroadleafTree | PlantKind::VineTree) {
+        return None;
+    }
+    let l = broadleaf_layout(variant);
+    let (spine, radii) = l.trunk();
+    let limbs = l.lobes.iter().zip(&l.forks);
+    let limbs = limbs.map(|(lobe, fork)| Limb {
+        wood: branch_spine(*fork, lobe.centre, BROADLEAF_LIFT),
+        radius: BROADLEAF_LIMB_R.into(),
+        leaves: lobe.radius,
+    });
+    Some(Climb {
+        trunk: spine.into_iter().zip(radii).collect(),
+        limbs: limbs.collect(),
+    })
+}
+
 /// Centre and sway weight of a trunk ring below the leafy crown, in mesh units.
 pub fn perch_ring(kind: PlantKind, variant: usize) -> Option<(Vec3, f32)> {
     let (ring, sway) = match kind {
         PlantKind::BroadleafTree | PlantKind::VineTree => {
             let l = broadleaf_layout(variant);
-            (trunk_spine(l.trunk_top, l.bow, l.bow_dir, 4)[2], 0.45)
+            (l.trunk().0[2], BROADLEAF_SWAY)
         }
         PlantKind::ConiferTree if variant == 1 => (conifer_layout(variant).trunk_top * 0.25, 0.4),
         _ => return None,

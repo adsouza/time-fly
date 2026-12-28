@@ -3,6 +3,7 @@
 
 use crate::Land;
 use bevy_math::Vec3;
+use bevy_mesh::Mesh;
 use std::sync::Arc;
 use timefly_core::{
     deep_time::YearsBp,
@@ -12,6 +13,15 @@ use timefly_core::{
     terrain::LodSettings,
     vegetation::kinds::PlantKind,
 };
+
+/// The lowest and highest corner of `mesh`'s box.
+pub fn bounds(mesh: &Mesh) -> (Vec3, Vec3) {
+    let points = mesh.attribute(Mesh::ATTRIBUTE_POSITION).unwrap();
+    let points = points.as_float3().unwrap();
+    points.iter().fold((Vec3::MAX, Vec3::MIN), |(lo, hi), &p| {
+        (lo.min(p.into()), hi.max(p.into()))
+    })
+}
 
 /// A region grid and its LOD lattice, owned: [`Bank::land`] borrows them as a [`Land`].
 pub struct Bank {

@@ -163,7 +163,11 @@ pub(crate) fn corner_houses(
 
 /// The room (m) between a wall and the carriageway of the street it faces: a mapped street, or
 /// the one along a generated block.
-fn pavement_m(wall: &Wall, streets: &StreetFrontages, blocks: &[BlockEdge]) -> Option<f64> {
+pub(crate) fn pavement_m(
+    wall: &Wall,
+    streets: &StreetFrontages,
+    blocks: &[BlockEdge],
+) -> Option<f64> {
     /// The farthest (m) a building with a door on the street stands from its kerb.
     const FRONT_M: f64 = 9.0;
     let middle = (wall.a + wall.b) * 0.5;

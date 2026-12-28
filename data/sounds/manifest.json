@@ -513,6 +513,38 @@
       "edits": "cut 9.80-11.30 s, mono 44.1 kHz, 220 Hz high-pass, 2.5 kHz low-pass, denoised, faded, levelled"
     },
     {
+      "file": "animals/raccoon_1.ogg",
+      "title": "racoon gecker.wav",
+      "author": "h_sylvan",
+      "source": "https://freesound.org/s/637445/",
+      "licence": "CC0-1.0",
+      "edits": "cut 1.02-3.10 s, mono 44.1 kHz, 450 Hz high-pass, 7 kHz low-pass, faded, levelled"
+    },
+    {
+      "file": "animals/raccoon_2.ogg",
+      "title": "racoon gecker.wav",
+      "author": "h_sylvan",
+      "source": "https://freesound.org/s/637445/",
+      "licence": "CC0-1.0",
+      "edits": "cut 7.30-8.35 s, mono 44.1 kHz, 450 Hz high-pass, 7 kHz low-pass, faded, levelled"
+    },
+    {
+      "file": "animals/squirrel_1.ogg",
+      "title": "Grey Squirrel",
+      "author": "naturenotesuk",
+      "source": "https://freesound.org/people/naturenotesuk/sounds/435372/",
+      "licence": "CC0-1.0",
+      "edits": "cut 1.20-5.50 s, mono 44.1 kHz, 1 kHz high-pass, 6.5 kHz low-pass, denoised, faded, levelled"
+    },
+    {
+      "file": "animals/squirrel_2.ogg",
+      "title": "Grey Squirrel",
+      "author": "naturenotesuk",
+      "source": "https://freesound.org/people/naturenotesuk/sounds/435372/",
+      "licence": "CC0-1.0",
+      "edits": "cut 12.20-15.60 s, mono 44.1 kHz, 1 kHz high-pass, 6.5 kHz low-pass, denoised, faded, levelled"
+    },
+    {
       "file": "animals/raptor_1.ogg",
       "title": "Bald Eagle Calls / Chirps",
       "author": "Kinoton",

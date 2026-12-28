@@ -111,6 +111,13 @@
 //! them faces (default 50) and a little above, facing it. A wire hangs near the houses, so an
 //! `AZ` near 90 keeps clear of them. A `region tour flock` line logs where they are.
 //!
+//! `--dumpster=D[,AZ[,K]]` does the same for the `K`th nearest dumpster with raccoons in it (from
+//! 0, the default), `AZ` degrees round from its front (default 25), looking down into it.
+//!
+//! `--squirrel=D[,AZ[,K[,T]]]` does the same for the `K`th nearest gap that squirrels leap, `AZ`
+//! degrees round from the way they go (default 90, side-on), and holds them `T` seconds past the
+//! middle of the leap (default 0). The fly must start within some 80 m of the gap.
+//!
 //! `--stream=AGL[,HALF_WIDTH[,rapids]]`, anywhere among the arguments, holds the fly `AGL` metres
 //! over a briskly flowing river near the region's centre, no more than `HALF_WIDTH` metres
 //! from its middle to its bank (default 15), looking upstream: running water up close. With
@@ -2837,13 +2844,24 @@ fn follow_camp(
     }
 }
 
+/// What `--flock`, `--dumpster` and `--squirrel` look for.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Quarry {
+    Flock(Option<WireBird>),
+    /// The nearest dumpster with raccoons but so many.
+    Dumpster(usize),
+    /// The nearest leap but so many, and how long (s) past its middle.
+    Squirrel(usize, f32),
+}
+
 /// `--flock=D[,AZ[,BIRD]]`: the fly held `D` metres from the flock on the telephone wires nearest
-/// the region's centre, `AZ` degrees round from where its first bird faces, facing it.
+/// the region's centre, `AZ` degrees round from where its first bird faces, facing it; and
+/// `--dumpster` and `--squirrel` likewise.
 #[derive(Resource, Clone)]
 struct FlockFollow {
     distance_m: f64,
     azimuth_deg: f64,
-    bird: Option<WireBird>,
+    quarry: Quarry,
     /// The shot's region: in a batch the last shot's stays up until this one's is ready.
     region: RegionRequested,
     /// The fly's place and yaw once the flock is found.
@@ -2859,32 +2877,80 @@ impl FlockFollow {
     }
 }
 
-/// `--flock`'s flag, taken out of the arguments.
-fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Option<WireBird>)>, String> {
-    let Some(i) = argv.iter().position(|a| a.starts_with("--flock=")) else {
+/// `--flock`'s flag, or `--dumpster`'s or `--squirrel`'s, taken out of the arguments.
+fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Quarry)>, String> {
+    const FLAGS: [&str; 3] = ["--flock=", "--dumpster=", "--squirrel="];
+    let ours = |a: &String| FLAGS.iter().any(|f| a.starts_with(f));
+    let Some(i) = argv.iter().position(ours) else {
         return Ok(None);
     };
     let flag = argv.remove(i);
-    let bad = || format!("bad {flag:?}: want --flock=<metres>[,<degrees>[,<bird>]]");
-    let mut raw = flag["--flock=".len()..].splitn(3, ',');
-    let number = |v: &str| v.parse().ok().filter(|v: &f64| v.is_finite());
-    let away = raw.next().and_then(number).filter(|d| *d > 0.0);
-    let round = raw.next().map_or(Some(50.0), number);
-    let named = |v: &str| (WireBird::ALL.into_iter()).find(|b| format!("{b:?}") == v);
-    let bird = match raw.next() {
-        Some(name) => Some(named(name).ok_or_else(bad)?),
-        None => None,
+    let bad = || {
+        format!(
+            "bad {flag:?}: want --flock=<metres>[,<degrees>[,<bird>]], \
+             --dumpster=<metres>[,<degrees>[,<k>]] or --squirrel=<metres>[,<degrees>[,<k>[,<s>]]]"
+        )
     };
-    Ok(Some((away.ok_or_else(bad)?, round.ok_or_else(bad)?, bird)))
+    let (name, values) = flag.split_once('=').ok_or_else(bad)?;
+    let raw: Vec<&str> = values.split(',').collect();
+    let number = |i: usize, usual: Option<f64>| match raw.get(i) {
+        Some(v) => v.parse().ok().filter(|v: &f64| v.is_finite()),
+        None => usual,
+    };
+    let nth = || match raw.get(2) {
+        Some(k) => k.parse().ok(),
+        None => Some(0),
+    };
+    let away = number(0, None).filter(|d| *d > 0.0);
+    let (most, usual_deg, quarry) = match name {
+        "--flock" => {
+            let named = |v: &&str| (WireBird::ALL.into_iter()).find(|b| format!("{b:?}") == **v);
+            let bird = match raw.get(2) {
+                Some(name) => Some(named(name).ok_or_else(bad)?),
+                None => None,
+            };
+            (3, 50.0, Some(Quarry::Flock(bird)))
+        }
+        "--dumpster" => (3, 25.0, nth().map(Quarry::Dumpster)),
+        _ => {
+            let past = number(3, Some(0.0));
+            let leap = nth().zip(past);
+            (4, 90.0, leap.map(|(k, s)| Quarry::Squirrel(k, s as f32)))
+        }
+    };
+    let round = number(1, Some(usual_deg));
+    match (away, round, quarry) {
+        (Some(away), Some(round), Some(quarry)) if raw.len() <= most => {
+            Ok(Some((away, round, quarry)))
+        }
+        _ => Err(bad()),
+    }
+}
+
+/// A place to look at (region-local, m), the way it faces, and how steeply down on it the fly
+/// looks (rise over run).
+type Sight = (DVec3, Vec3, f64);
+
+/// The sight of `seen` that is nearest the region's centre but `k`.
+fn nearest_sight(seen: impl Iterator<Item = Sight>, k: usize) -> Option<Sight> {
+    let mut seen: Vec<Sight> = seen.collect();
+    seen.sort_by(|a, b| a.0.xz().length().total_cmp(&b.0.xz().length()));
+    if !seen.is_empty() {
+        info!(found = seen.len(), "region tour quarry");
+    }
+    seen.into_iter().nth(k)
 }
 
 fn follow_flock(
+    mut commands: Commands,
     mut follow: ResMut<FlockFollow>,
     real: Res<Time<Real>>,
     settlements: Option<Res<SettlementTiles>>,
+    rounds: Query<&timefly::SquirrelRounds>,
     fly: Option<ResMut<FlyState>>,
 ) {
     use timefly_core::settlement::city::wire_birds::wire_birds;
+    use timefly_settlement::street_detail::Piece;
     use timefly_settlement::street_detail::wire_birds::perch;
     let Some(mut fly) = fly else {
         return;
@@ -2902,23 +2968,47 @@ fn follow_flock(
             return;
         };
         let spec = &source.grid.spec;
-        let geo = render_to_geo(spec.frame().local_to_dir(0.0, 0.0));
-        let birds = wire_birds(geo, spec.snapshot.date());
-        let first = tiles
+        let chunks = tiles
             .shown()
-            .flat_map(|(_, tile)| tile.layout.survey.chunks.values())
-            .flat_map(|chunk| perch(&chunk.street, birds))
-            .filter(|b| b.leads && follow.bird.is_none_or(|kind| kind == b.bird))
-            .min_by(|a, b| a.at.xz().length().total_cmp(&b.at.xz().length()));
-        let Some(first) = first else {
+            .flat_map(|(_, tile)| tile.layout.survey.chunks.values());
+        let facing = |yaw: f32| Quat::from_rotation_y(yaw) * Vec3::X;
+        let sight = match follow.quarry {
+            Quarry::Flock(wanted) => {
+                let geo = render_to_geo(spec.frame().local_to_dir(0.0, 0.0));
+                let birds = wire_birds(geo, spec.snapshot.date());
+                let flocks = chunks
+                    .flat_map(|chunk| perch(&chunk.street, birds))
+                    .filter(|b| b.leads && wanted.is_none_or(|kind| kind == b.bird))
+                    .map(|b| (b.at.as_dvec3() + DVec3::Y * 0.15, facing(b.yaw), 0.12));
+                nearest_sight(flocks, 0)
+            }
+            Quarry::Dumpster(k) => {
+                let dumpsters = chunks.flat_map(|c| &c.street).filter_map(|p| match p {
+                    Piece::Dumpster(d) if !d.raccoons().is_empty() => {
+                        Some((d.at.as_dvec3() + DVec3::Y * 1.25, facing(d.facing), 0.3))
+                    }
+                    _ => None,
+                });
+                nearest_sight(dumpsters, k)
+            }
+            Quarry::Squirrel(k, past) => {
+                commands.insert_resource(timefly::HoldSquirrels(past));
+                let leaps = rounds.iter().flat_map(|r| &r.0).map(|round| {
+                    let (at, ahead) = round.leap();
+                    (at, ahead, 0.05)
+                });
+                nearest_sight(leaps, k)
+            }
+        };
+        let Some((at, faces, steep)) = sight else {
             return;
         };
-        let turn = f64::from(first.yaw) - follow.azimuth_deg.to_radians();
-        let out = DVec3::new(turn.cos(), 0.12, -turn.sin());
-        let at = first.at.as_dvec3() + DVec3::Y * 0.15 + out * follow.distance_m;
-        follow.pose = Some((at, out.x.atan2(out.z) as f32));
+        let turn = f64::from((-faces.z).atan2(faces.x)) - follow.azimuth_deg.to_radians();
+        let out = DVec3::new(turn.cos(), steep, -turn.sin());
+        let eye = at + out * follow.distance_m;
+        follow.pose = Some((eye, out.x.atan2(out.z) as f32));
         follow.posed_at = Some(real.elapsed_secs());
-        info!(bird = ?first.bird, local = ?first.at, "region tour flock");
+        info!(quarry = ?follow.quarry, local = ?at, "region tour flock");
     }
     if let Some((at, yaw)) = follow.pose {
         fly.pos_m = at;
@@ -3609,7 +3699,7 @@ struct ShotSpec {
 }
 
 /// The usage line.
-const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--game-cache] [--eye-agl=M] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--flock=D[,AZ[,BIRD]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
+const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--game-cache] [--eye-agl=M] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--flock=D[,AZ[,BIRD]]] [--dumpster=D[,AZ[,K]]] [--squirrel=D[,AZ[,K[,T]]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
      [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|lowpath|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
      [--from-shot <json>]\n   or: region_tour --batch <shots.txt> [--show-window] [--game-cache]";
 
@@ -3904,10 +3994,10 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
         pose: None,
         posed_at: None,
     });
-    let flock_follow = flock_follow.map(|(distance_m, azimuth_deg, bird)| FlockFollow {
+    let flock_follow = flock_follow.map(|(distance_m, azimuth_deg, quarry)| FlockFollow {
         distance_m,
         azimuth_deg,
-        bird,
+        quarry,
         region: launch_request(&region),
         pose: None,
         posed_at: None,
@@ -4589,6 +4679,7 @@ fn start_shot(
     commands.remove_resource::<AloftFollow>();
     commands.remove_resource::<CampFollow>();
     commands.remove_resource::<FlockFollow>();
+    commands.remove_resource::<timefly::HoldSquirrels>();
     commands.remove_resource::<StreamView>();
     commands.remove_resource::<UnderView>();
     commands.remove_resource::<Beside>();
@@ -4810,11 +4901,18 @@ mod tests {
             |flag: &str| parse_batch(&format!("out 800x600 40.7,-74,0 a shaded {flag}"), &[]);
         let flock = |flag: &str| {
             let follow = spec(flag).unwrap()[0].1.flock_follow.clone().unwrap();
-            (follow.distance_m, follow.azimuth_deg, follow.bird)
+            (follow.distance_m, follow.azimuth_deg, follow.quarry)
         };
-        assert_eq!(flock("--flock=3"), (3.0, 50.0, None));
-        let crows = (4.0, 90.0, Some(WireBird::HouseCrow));
+        assert_eq!(flock("--flock=3"), (3.0, 50.0, Quarry::Flock(None)));
+        let crows = (4.0, 90.0, Quarry::Flock(Some(WireBird::HouseCrow)));
         assert_eq!(flock("--flock=4,90,HouseCrow"), crows);
+        let second = (3.0, 25.0, Quarry::Dumpster(1));
+        assert_eq!(flock("--dumpster=3,25,1"), second);
+        let landing = (2.0, 90.0, Quarry::Squirrel(0, 0.2));
+        assert_eq!(flock("--squirrel=2,90,0,0.2"), landing);
+        for bad in ["--dumpster=3,0,-1", "--squirrel=x", "--squirrel=2,0,0,0,0"] {
+            assert!(spec(bad).is_err(), "{bad}");
+        }
         for bad in ["--flock=", "--flock=0", "--flock=3,x", "--flock=3,90,Dodo"] {
             assert!(spec(bad).is_err(), "{bad}");
         }
