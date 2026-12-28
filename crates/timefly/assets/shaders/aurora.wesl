@@ -135,7 +135,9 @@ fn aurora_at(a: Aurora, here: AuroraPlace, before: AuroraPlace, t: f32) -> vec3<
     // The faint light spread between the arcs.
     let off = across.y / 0.035;
     let spread = 0.03 * exp(-off * off);
-    let phase = vec2<f32>(1150.0, 3900.0) * here.along;
+    // Looking square through a sheet, no ray blurs into the next: they are kept from standing out
+    // there as a bundle of hairs.
+    let phase = vec2<f32>(1150.0, 3900.0) * max(here.along, 0.8 * a.form.w);
     let kept = vec2<f32>(1.0) / (vec2<f32>(1.0) + phase * phase);
 
     // Rays: how high and how bright the sheet reaches here.
@@ -200,7 +202,7 @@ fn aurora_light(
     if max(abs(dot(first, a.axis.xyz)), abs(dot(last, a.axis.xyz))) < AURORA_NEAR_AXIS * AURORA_FOOT {
         return vec3<f32>(0.0);
     }
-    let steps = clamp(ceil((far - near) / a.form.w), 8.0, AURORA_MOST_STEPS);
+    let steps = clamp(ceil((far - near) / a.form.w), 14.0, AURORA_MOST_STEPS);
     let step = (far - near) / steps;
     var light = vec3<f32>(0.0);
     var before = aurora_place(a, eye + dir * (near + (jitter - 1.0) * step), dir * step, t);
