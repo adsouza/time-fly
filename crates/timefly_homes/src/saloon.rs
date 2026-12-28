@@ -61,7 +61,7 @@ fn plan(seed: u32) -> Home {
     let ([half], [front, back], ceiling) = SALOON_ROOM;
     let x = half - LINING_M;
     let (near, far) = (z_of(front) - FRONT_M, z_of(back) + LINING_M);
-    let floor = FLOOR_M as f32 + LINING_M;
+    let floor = FLOOR_M + LINING_M;
     let run = |a: [f32; 2], b: [f32; 2], openings| Run {
         a: a.into(),
         b: b.into(),
@@ -808,7 +808,7 @@ mod tests {
             for p in made.meshes.iter().flat_map(|(_, m)| points(m)) {
                 assert!(p.x.abs() <= half + 1e-3, "{p}");
                 assert!(p.z <= z_of(front) + 1e-3 && p.z >= z_of(back) - 1e-3, "{p}");
-                assert!(p.y >= FLOOR_M as f32 - 1e-3 && p.y <= ceiling + 1e-3, "{p}");
+                assert!(p.y >= FLOOR_M - 1e-3 && p.y <= ceiling + 1e-3, "{p}");
             }
             assert_eq!((made.mirrors.len(), made.leaves.len()), (1, 2));
         }
@@ -846,7 +846,7 @@ mod tests {
             for p in points(&leaf.mesh) {
                 let p = p + leaf.hinge;
                 assert!(
-                    p.x.abs() < half && p.y > FLOOR_M as f32 + 0.4 && p.y < head - 0.9,
+                    p.x.abs() < half && p.y > FLOOR_M + 0.4 && p.y < head - 0.9,
                     "{p}"
                 );
                 across = [across[0].min(p.x), across[1].max(p.x)];

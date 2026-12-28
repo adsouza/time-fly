@@ -256,6 +256,17 @@ fn a_saloons_half_doors_swing_as_the_fly_goes_through() {
         widest = turns(&mut app).into_iter().fold(widest, f32::max);
     }
     assert!(widest > 0.6, "{widest}");
+    // One that stops in the doorway holds them open, in slow frames too.
+    let within = room.ends[1] + (room.ends[0] - room.ends[1]).normalize() * 0.2;
+    for p in [at(8.0), within + DVec3::Y * 1.15] {
+        for _ in 0..4 {
+            move_to(&mut app, p);
+            std::thread::sleep(Duration::from_millis(250));
+            app.update();
+        }
+    }
+    let held = turns(&mut app);
+    assert_eq!(held.iter().filter(|a| **a > 0.15).count(), 2, "{held:?}");
 }
 
 /// From the air before each open window of every kind of building the fly gets in: nothing of the

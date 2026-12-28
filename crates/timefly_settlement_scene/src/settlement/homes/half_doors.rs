@@ -26,6 +26,8 @@ const WIND_M: f32 = 0.9;
 /// there, and did not fly.
 const STEP_M: f32 = 0.03;
 const LEAP_M: f32 = 12.0;
+/// The leaf and the fly move by turns of at most this long (s).
+const TURN_S: f32 = 1.0 / 60.0;
 /// A leaf this near its place and this slow has come to rest (radians, radians/s).
 const STILL: f32 = 0.002;
 
@@ -72,6 +74,22 @@ impl HalfDoor {
 }
 
 impl Swing {
+    /// Swings for `dt` (s) while the fly goes from one place to another. In a slow frame it does
+    /// both by turns, or the leaf would swing through a fly that holds it open.
+    fn step(&mut self, fly: Option<[Vec3; 2]>, dt: f32) {
+        let Some([from, to]) = fly.filter(|[from, to]| from.distance(*to) <= LEAP_M) else {
+            return self.free(dt);
+        };
+        let turns = (dt / TURN_S).ceil().clamp(1.0, 50.0);
+        let mut last = from;
+        for k in 1..=turns as u32 {
+            let at = from.lerp(to, k as f32 / turns);
+            self.free(dt / turns);
+            self.pushed(last, at, dt / turns);
+            last = at;
+        }
+    }
+
     /// Lets it swing for `dt` (s).
     fn free(&mut self, dt: f32) {
         // Short enough for the springs, however long the frame.
@@ -89,11 +107,10 @@ impl Swing {
     /// The fly goes `from` here `to` there in `dt` (s), as [`HalfDoor::seen`]: it pushes the leaf
     /// before it.
     fn pushed(&mut self, from: Vec3, to: Vec3, dt: f32) {
-        let long = from.distance(to);
-        if long > LEAP_M || dt <= 0.0 {
+        if dt <= 0.0 {
             return;
         }
-        let steps = (long / STEP_M).ceil().max(1.0);
+        let steps = (from.distance(to) / STEP_M).ceil().max(1.0);
         let mut last = from;
         for k in 1..=steps as u32 {
             let at = from.lerp(to, k as f32 / steps);
@@ -138,10 +155,7 @@ pub(super) fn swing(
         let now = fly.map(|p| door.seen(p));
         let last = std::mem::replace(&mut door.fly, now);
         let before = door.swing;
-        door.swing.free(dt);
-        if let (Some(last), Some(now)) = (last, now) {
-            door.swing.pushed(last, now, dt);
-        }
+        door.swing.step(last.zip(now).map(|(a, b)| [a, b]), dt);
         if door.swing != before {
             at.rotation = door.turn();
         }
@@ -162,8 +176,7 @@ mod tests {
         (0..1_200)
             .map(|_| {
                 let to = at + Vec3::Z * way * speed * DT;
-                leaf.free(DT);
-                leaf.pushed(at, to, DT);
+                leaf.step(Some([at, to]), DT);
                 at = to;
                 leaf
             })
@@ -193,8 +206,7 @@ mod tests {
         let (mut leaf, mut at) = (Swing::default(), Vec3::new(0.5, 0.5, 0.6));
         for _ in 0..120 {
             let to = at - Vec3::Z * DT;
-            leaf.free(DT);
-            leaf.pushed(at, to, DT);
+            leaf.step(Some([at, to]), DT);
             at = to;
             let along = Vec2::from_angle(leaf.angle);
             let off = at.xz().perp_dot(along).abs();
@@ -214,8 +226,24 @@ mod tests {
         );
         assert_eq!(widest(&through(4.0, 3.0, -1.0), -1.0), 0.0);
         let mut leaf = Swing::default();
-        leaf.pushed(Vec3::new(0.5, 0.5, 90.0), Vec3::new(0.5, 0.5, -90.0), DT);
+        let leapt = [Vec3::new(0.5, 0.5, 90.0), Vec3::new(0.5, 0.5, -90.0)];
+        leaf.step(Some(leapt), DT);
         assert_eq!(leaf, Swing::default(), "it was put there");
+    }
+
+    #[test]
+    fn a_fly_in_the_doorway_holds_the_leaf_open_however_slow_the_frames() {
+        for dt in [DT, 0.1, 0.25, 0.5] {
+            let (street, within) = (Vec3::new(0.7, 0.6, 1.5), Vec3::new(0.7, 0.6, -0.3));
+            let mut leaf = Swing::default();
+            leaf.step(Some([street, within]), dt);
+            // Flung wide at first, it falls back against the fly.
+            for _ in 0..(6.0 / dt) as u32 {
+                leaf.step(Some([within; 2]), dt);
+                assert!(leaf.angle < -0.5, "{dt}: {leaf:?}");
+            }
+            assert!(leaf.angle > -0.75, "{dt}: {leaf:?}");
+        }
     }
 
     #[test]

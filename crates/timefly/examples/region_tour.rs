@@ -2906,7 +2906,7 @@ impl HomeView {
                 .map(|(_, r)| {
                     // Just past the hinges, so that it holds the doors open before it.
                     let into = (r.ends[0] - r.ends[1]).normalize_or_zero();
-                    let at = r.ends[1] - into * 0.15 + DVec3::Y * Self::ENTERS_UP_M;
+                    let at = r.ends[1] + into * 0.2 + DVec3::Y * Self::ENTERS_UP_M;
                     (at, r.ends[0])
                 })
                 .collect();
