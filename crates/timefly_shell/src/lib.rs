@@ -38,6 +38,7 @@ pub mod idle_views;
 pub mod landmarks;
 pub mod landuse;
 pub mod navigation;
+pub mod night;
 pub mod railways;
 pub mod region;
 pub mod render_origin;

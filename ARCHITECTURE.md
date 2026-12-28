@@ -279,7 +279,7 @@ job. `flight_input` turns the devices into intent, `fly_camera` and `globe_fligh
 |---|---|
 | State and use cases | `clock`, `time`, `render_origin`, `application`, `region`, `flight_input`, `fly_camera`, `globe_flight`, `navigation`, `session` |
 | Adapters | `asset_retry`, `data`, `device_tilt`, `discoveries`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `usage`, `web_startup`, `window_memory`, `work` |
-| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `boulders`, `cloud`, `clusters`, `creature`, `escalators`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `webgl`, `wildlife`, `wildlife_bridge` |
+| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `boulders`, `cloud`, `clusters`, `creature`, `escalators`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `night`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `webgl`, `wildlife`, `wildlife_bridge` |
 | Support & tools | `args`, `bench`, `build_features`, `check_data`, `diagnostics`, `gpu`, `hydro_check`, `ridged_bake`, `tables`, `task_pools`, `world_consistency` |
 <!-- /layers -->
 
@@ -514,7 +514,10 @@ tables and answers that depend only on the place and the age.
 - **Crops and farms** (`landuse::crops`, `settlement::farms`): which crop a field grows
   (`data/ecology/crops.json`, with wheat standing in for the small grains), livestock by region
   (`livestock.json`), and the fields and tracks a farming settlement cultivates on its
-  accessible side, laid out in site metres after water fitting.
+  accessible side, laid out in site metres after water fitting. Troughs (`settlement::troughs`,
+  `troughs.json`) stand in every stockyard and, before 1900, outside some buildings where horses
+  carried people; `timefly_settlement::troughs` places both as street detail, and the shell stands
+  animals at them.
 - **Aviation** (`timefly_core::aviation`, `data/aviation/`): dated landing areas from 1919 on,
   keyed to the year (each site opens, closes and changes layout between the 1929, 1991 and
   present tables; `years.json`), their strips, the real aircraft types and fleets that use them, and a representative
@@ -719,7 +722,9 @@ through the region's own class warp (`detail_mirror::CLASS_WARP`), so biome edge
 region's do rather than following texel rows, and sea texels within two rings of land carry the
 land's colour whole. Over the same altitudes the globe's sun light turns from its fixed direction
 to a sun over the fly from the region's sun's bearing, 45° up (`paint::dive_sun`), since a region
-is always in daylight; captures switch this off (`SunFollowsDive`) and place their own light.
+is in daylight, or under the horizon where the region is in a polar night; captures switch this
+off (`SunFollowsDive`) and place their own light. The shell of air darkens both polar caps and
+carries the auroras' ovals (`night::globe_aurora`, `aurora.wesl`).
 
 `globe_flight.rs` flies the dragonfly over the sphere (a direction, heading and altitude in f64),
 and the globe camera chases it. `globe::dive_outline` draws a red square on the globe around the
@@ -875,6 +880,15 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   the same clipping and clearance pass with a narrower strip, lower waterfront
   decks and direction-aware routing. Articulated sections follow the bends separately.
 - **Sky** (`sky.rs`): a gradient dome and distance fog, tinted by vegetation era and biome.
+- **Polar night** (`night/`): the world has no day and night but this: a region is always in
+  daylight, except beyond the polar circles, where it is always night (`heavens::polar`, by the
+  fly's latitude, with a short dusk). The region camera's exposure falls with the night
+  (`NIGHT_STOPS`), so every material dims alike whatever its shade floor, and the sun's light turns
+  to a full moon's. A colour meant for the screen is raised by `night_gain` first. The dome walks
+  its line of sight through the auroras' layer (`aurora.wesl`, shared with the globe) and adds the
+  Milky Way; `night/stars.rs` draws the bright stars and the constellations as one mesh, for the
+  region's date (`heavens::stars`: precession, each star's own drift, and a made-up sky beyond a
+  million years). `--night` shows any region so.
 - **Scatter** (`scatter.rs`): a generic instanced-drawing pool. Boulders (`boulders.rs`) and plants
   (`plants/`) use it with their own materials.
 - **Geometry** (`timefly_geom`, re-exported as `timefly_landmarks::geometry`) builds flat-shaded meshes from boxes, prisms, sheets, elliptical
@@ -962,6 +976,12 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   between them, and say what suits their number of lanes (`highways`). Tall buildings have
   awnings over their doors, which take the place of a shop there (`canopies`). The lettering is
   drawn once for each language into an atlas (`settlement::street_signs` in the scene crate).
+- **Bicycle racks and corner bins** (`street_detail::bike_racks`, `street_detail::street_bins`):
+  the maps record neither, so the core's `city::bike_racks` and `city::street_bins` tell how many
+  a country has in a year and of which designs. Racks stand along the kerbs once the lamps, poles
+  and stops do; bins go out last, a few steps from a corner's signs. A rack and its bicycles are
+  one of a few shared meshes a kind, drawn as entities of their own near the camera; bins join
+  their chunk's shops.
 - **Marine wildlife** uses the maritime core's seeded ocean encounters and virtual-clock
   poses. The ship plugin supplies the active grid and draws the animals, spray and wakes
   from a fixed pool. [Habitat rules and checks](docs/testing/m5/marine-wildlife.md).

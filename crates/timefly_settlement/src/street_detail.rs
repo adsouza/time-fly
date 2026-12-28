@@ -26,11 +26,16 @@ use timefly_core::settlement::city::street_detail::{
     Sidewalk, Style, sidewalk_m,
 };
 use timefly_core::settlement::city::survey::MappedBlocks;
+use timefly_core::settlement::troughs::{Holds, Make, Size};
 use timefly_geom::Builder;
 
+pub mod bike_racks;
 mod generic;
 mod shop_props;
 mod shopfronts;
+pub mod street_bins;
+mod trough_model;
+pub(crate) use generic::hash_at;
 pub use generic::{CrossingSpot, GenericSpec, collect_crossings, furnish_block, furnish_generic};
 pub use shopfronts::{ShopWall, place_shopfronts, shopfront_signs_meshes};
 
@@ -186,6 +191,14 @@ pub enum Piece {
         emblem: PharmacyEmblem,
         wire_to: Option<Vec3>,
     },
+    /// A bicycle rack and the bicycles in it, its ends on the pavement at `ends`
+    /// ([`bike_racks`]). The shell draws it from its kind's shared mesh, not in [`model`].
+    BikeRack {
+        ends: [Vec3; 2],
+        kind: bike_racks::RackKind,
+    },
+    /// A litter or recycling bin at a corner ([`street_bins`]).
+    StreetBin(street_bins::StreetBin),
     /// Street names at a corner ([`crate::street_signs`]).
     StreetSign(StreetSign),
     /// A sign on a beam over a highway.
@@ -194,6 +207,17 @@ pub enum Piece {
     Canopy(Canopy),
     /// A golf green's flag, standing in its hole at `at` ([`crate::golf`]).
     Flag { at: Vec3 },
+    /// A trough ([`crate::troughs`]) standing on the ground at `at`, its long side turned by `yaw`,
+    /// with the animals on its local `+z` side: each of `horses` stands there on its own ground,
+    /// facing the trough, its head down in it.
+    Trough {
+        at: Vec3,
+        yaw: f32,
+        size: Size,
+        make: Make,
+        holds: Holds,
+        horses: Vec<Vec3>,
+    },
 }
 
 impl Piece {
@@ -205,13 +229,16 @@ impl Piece {
             | Piece::Bumpout { edge, .. } => (edge[0] + edge[1]) * 0.5,
             Piece::Paint { corners, .. } => (corners[0] + corners[2]) * 0.5,
             Piece::Wire { a, b, .. } => (*a + *b) * 0.5,
+            Piece::BikeRack { ends, .. } => (ends[0] + ends[1]) * 0.5,
             Piece::Signal { at, .. }
             | Piece::BusStop { at, .. }
             | Piece::StreetLamp { at, .. }
             | Piece::UtilityPole { at, .. }
             | Piece::SewerLid { at, .. }
             | Piece::Shopfront { at, .. }
+            | Piece::Trough { at, .. }
             | Piece::Flag { at }
+            | Piece::StreetBin(street_bins::StreetBin { at, .. })
             | Piece::StreetSign(StreetSign { at, .. })
             | Piece::HighwaySign(HighwaySign { at, .. })
             | Piece::Canopy(Canopy { at, .. }) => *at,
@@ -272,6 +299,28 @@ pub fn kerbs(width: f64, sides: Sides, urban: bool, style: Style) -> Kerbs {
 }
 
 impl Kerbs {
+    /// These kerbs on the left (0) or right (1) side alone.
+    pub fn side(&self, k: usize) -> Self {
+        let mut one = *self;
+        one.sidewalk_m[1 - k] = 0.0;
+        one.cycle[1 - k] = Cycle::None;
+        one
+    }
+
+    /// How far (m) out from the carriageway's edge the wider side reaches.
+    pub fn width_m(&self) -> f64 {
+        let track = |c| {
+            if c == Cycle::Track {
+                CYCLE_TRACK_M
+            } else {
+                0.0
+            }
+        };
+        (0..2)
+            .map(|k| self.sidewalk_m[k] + track(self.cycle[k]))
+            .fold(0.0, f64::max)
+    }
+
     pub fn any(&self) -> bool {
         self.sidewalk_m.iter().any(|&w| w > 0.0) || self.cycle.iter().any(|&c| c != Cycle::None)
     }
@@ -1219,6 +1268,16 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
             Piece::HighwaySign(sign) => faces::highway_model(&mut out, sign, o),
             Piece::Canopy(canopy) => canopies::canopy_model(&mut out, canopy, o),
             Piece::Flag { at } => flag_model(&mut out, *at - o),
+            Piece::StreetBin(bin) => street_bins::bin_model(&mut out, bin, bin.at - o),
+            Piece::BikeRack { .. } => {}
+            Piece::Trough {
+                at,
+                yaw,
+                size,
+                make,
+                holds,
+                horses: _,
+            } => trough_model::lay(&mut out, (*at - o, *yaw), *size, *make, *holds),
         }
     }
     out
