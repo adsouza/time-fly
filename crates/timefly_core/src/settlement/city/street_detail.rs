@@ -24,6 +24,7 @@
 //! crossings on their approaches from [`LINES_FROM_CE`] ([`crossing_markings`]), each in its
 //! country's street style of the time ([`country_style`]).
 
+use super::bike_racks::{Cycling, cycling_in};
 use crate::deep_time::YearCe;
 use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::region::frame::FrameBasis;
@@ -34,8 +35,8 @@ pub const FRAME_MAGIC: &[u8; 3] = b"MS1";
 const FURNITURE_BYTES: usize = 11;
 const SIDES_BYTES: usize = 10;
 
-/// A country's street style: the side its traffic keeps to, how its signal heads are mounted
-/// and the colour of its cycle lanes.
+/// A country's street style: the side its traffic keeps to, how its signal heads are mounted,
+/// the colour of its cycle lanes and how much its people cycle.
 #[derive(
     Copy, Clone, Debug, Default, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize,
 )]
@@ -79,10 +80,25 @@ impl Style {
         !self.red_lanes() && (self.mounting() == Mounting::MastArms || self.0 & GREEN_LANES != 0)
     }
 
-    /// This style with `city`'s green lanes ([`country_style`]'s bit): the street packs carry
-    /// no such bit, so a present-day street takes it from the city it runs through.
+    /// This style with `city`'s green lanes and cycling ([`country_style`]'s bits): the street
+    /// packs carry no such bits, so a present-day street takes them from the city it runs through.
     pub fn with_lanes_of(self, city: Style) -> Style {
-        Style(self.0 | city.0 & GREEN_LANES)
+        Style(self.0 | city.0 & (GREEN_LANES | CYCLING))
+    }
+
+    /// How much people cycle here ([`country_style`]); much wherever cycle lanes are red.
+    pub fn cycling(self) -> Cycling {
+        match (self.0 & CYCLING) >> CYCLING_SHIFT {
+            _ if self.red_lanes() => Cycling::Much,
+            0 => Cycling::Little,
+            1 => Cycling::Some,
+            _ => Cycling::Much,
+        }
+    }
+
+    /// Whether its painted crossings stay two lines ([`crossing_markings`]).
+    pub(super) fn paints_two_lines(self) -> bool {
+        self.0 & NORTH_AMERICA != 0
     }
 }
 
@@ -467,7 +483,7 @@ pub fn signal_width_m(year: YearCe) -> Option<f64> {
 pub fn crossing_markings(year: YearCe, style: Style) -> Option<Markings> {
     if year < LINES_FROM_CE {
         None
-    } else if year >= ZEBRAS_FROM_CE && style.0 & NORTH_AMERICA == 0 {
+    } else if year >= ZEBRAS_FROM_CE && !style.paints_two_lines() {
         Some(Markings::Zebra)
     } else {
         Some(Markings::Lines)
@@ -479,6 +495,9 @@ pub fn crossing_markings(year: YearCe, style: Style) -> Option<Markings> {
 const NORTH_AMERICA: u8 = 1 << 4;
 /// Its cycle lanes and tracks are painted green ([`Style::green_lanes`]).
 const GREEN_LANES: u8 = 1 << 5;
+/// How much its people cycle ([`Style::cycling`]): two bits, [`Cycling`] in order.
+const CYCLING_SHIFT: u8 = 6;
+const CYCLING: u8 = 3 << CYCLING_SHIFT;
 /// The countries (as `data/culture/cities/cities.json` names them) that paint their cycle lanes
 /// green.
 const GREEN_LANE_COUNTRIES: &[&str] = &[
@@ -557,8 +576,8 @@ const LEFT_UNTIL: &[(&str, f64)] = &[
 
 /// The street style of the city `name` in `country` (`data/culture/cities/cities.json`) in
 /// calendar `year`: the side its traffic keeps to then, its signals' mounting (overhead in North
-/// America and Japan from [`OVERHEAD_SIGNALS_FROM_CE`], posts before and elsewhere). The street
-/// packs' furniture carries its own present-day style.
+/// America and Japan from [`OVERHEAD_SIGNALS_FROM_CE`], posts before and elsewhere), and how much
+/// its people cycle. The street packs' furniture carries its own present-day style.
 pub fn country_style(name: &str, country: &str, year: YearCe) -> Style {
     let left = match name {
         // Kept left under Britain and Portugal and since; Gibraltar keeps right from 1929.
@@ -586,7 +605,8 @@ pub fn country_style(name: &str, country: &str, year: YearCe) -> Style {
         u8::from(left)
             | mounting << 1
             | if american { NORTH_AMERICA } else { 0 }
-            | if green { GREEN_LANES } else { 0 },
+            | if green { GREEN_LANES } else { 0 }
+            | (cycling_in(country, year) as u8) << CYCLING_SHIFT,
     )
 }
 

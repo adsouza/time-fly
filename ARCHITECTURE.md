@@ -980,6 +980,12 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   between them, and say what suits their number of lanes (`highways`). Tall buildings have
   awnings over their doors, which take the place of a shop there (`canopies`). The lettering is
   drawn once for each language into an atlas (`settlement::street_signs` in the scene crate).
+- **Bicycle racks and corner bins** (`street_detail::bike_racks`, `street_detail::street_bins`):
+  the maps record neither, so the core's `city::bike_racks` and `city::street_bins` tell how many
+  a country has in a year and of which designs. Racks stand along the kerbs once the lamps, poles
+  and stops do; bins go out last, a few steps from a corner's signs. A rack and its bicycles are
+  one of a few shared meshes a kind, drawn as entities of their own near the camera; bins join
+  their chunk's shops.
 - **Marine wildlife** uses the maritime core's seeded ocean encounters and virtual-clock
   poses. The ship plugin supplies the active grid and draws the animals, spray and wakes
   from a fixed pool. [Habitat rules and checks](docs/testing/m5/marine-wildlife.md).

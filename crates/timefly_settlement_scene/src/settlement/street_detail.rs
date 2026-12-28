@@ -1,8 +1,9 @@
 //! The present-day streets' close detail ([`timefly_settlement::street_detail`]): sidewalks and
 //! kerbs, cycle lanes and tracks, crossings, traffic signals, bus stops and signs. The settlement tiles
 //! lay the pieces into their survey chunks; this builds a chunk's pieces, one mesh per colour
-//! and one for its shopfronts, awnings and signs ([`super::shop_paint`]), only while the camera is within
-//! [`SPAWN_M`] of it, and drops them past [`KEEP_M`].
+//! and one for its shopfronts, awnings, signs and bins ([`super::shop_paint`]), only while the
+//! camera is within [`SPAWN_M`] of it, and drops them past [`KEEP_M`]. Its bicycle racks
+//! ([`bike_racks`]) share a mesh a kind.
 
 use std::collections::{HashMap, HashSet};
 
@@ -21,6 +22,7 @@ use crate::scene::PlantView;
 use crate::scene::TERRAIN_LAYER;
 use crate::terrain::TerrainScene;
 use timefly_core::settlement::city::shopfronts::SignLanguage;
+use timefly_settlement::street_detail::bike_racks::{self, RackKind};
 use timefly_settlement::street_detail::{
     BUILT_PER_FRAME, CYCLE_PAVING, FADE_M, KEEP_M, Piece, SPAWN_M, model, shopfront_signs_meshes,
 };
@@ -40,6 +42,8 @@ pub(super) struct Drawn {
     paint_materials: HashMap<[u8; 3], Paint>,
     sign_materials: HashMap<Texture, Handle<StandardMaterial>>,
     shops: Option<ShopPaint>,
+    /// The meshes of the kinds of rack in view: none is kept once its last rack is gone.
+    racks: HashMap<RackKind, AssetId<Mesh>>,
 }
 
 const SLAB_DEPTH_BIAS: f32 = super::survey::GROUND_ROAD_DEPTH_BIAS + 100.0;
@@ -212,6 +216,7 @@ fn build(
     let mut paint = Vec::new();
     let mut slabs = Vec::new();
     let mut shops = Vec::new();
+    let mut racks = Vec::new();
     let mut other = Vec::new();
     for piece in pieces {
         match piece {
@@ -222,7 +227,9 @@ fn build(
             Piece::Shopfront { .. }
             | Piece::Canopy(_)
             | Piece::StreetSign(_)
-            | Piece::HighwaySign(_) => shops.push(piece.clone()),
+            | Piece::HighwaySign(_)
+            | Piece::StreetBin(_) => shops.push(piece.clone()),
+            Piece::BikeRack { ends, kind } => racks.push((*ends, *kind)),
             _ => other.push(piece.clone()),
         }
     }
@@ -262,10 +269,24 @@ fn build(
             paint.dress(&mut part, lower(builder.mesh()), meshes);
         }
     }
-    if !shops.is_empty() {
+    if !shops.is_empty() || !racks.is_empty() {
         let paint = drawn
             .shops
             .get_or_insert_with(|| ShopPaint::new(materials, images));
+        for (ends, kind) in racks {
+            let mesh = rack_mesh(kind, paint, &mut drawn.racks, meshes);
+            let (at, turn) = bike_racks::seat(ends);
+            let middle = Vec3::new(centre.x as f32, height, centre.y as f32);
+            commands.spawn((
+                Mesh3d(mesh),
+                MeshMaterial3d(paint.material.clone()),
+                Transform::from_translation(at - middle).with_rotation(turn),
+                RenderLayers::layer(TERRAIN_LAYER),
+                NotShadowCaster,
+                VisibilityRange::abrupt(0.0, bike_racks::SEEN_M),
+                ChildOf(parent),
+            ));
+        }
         if let Some(mesh) = paint.mesh(&mut model(&shops, centre)) {
             commands.spawn((
                 Mesh3d(meshes.add(lower(mesh))),
@@ -301,6 +322,26 @@ fn build(
         ));
     }
     parent
+}
+
+/// The mesh that every rack of `kind` in view shares.
+fn rack_mesh(
+    kind: RackKind,
+    paint: &ShopPaint,
+    known: &mut HashMap<RackKind, AssetId<Mesh>>,
+    meshes: &mut Assets<Mesh>,
+) -> Handle<Mesh> {
+    let in_use = known
+        .get(&kind)
+        .and_then(|&id| meshes.get_strong_handle(id));
+    in_use.unwrap_or_else(|| {
+        let mesh = paint
+            .mesh(&mut bike_racks::rack_parts(kind))
+            .expect("a rack has parts");
+        let handle = meshes.add(mesh);
+        known.insert(kind, handle.id());
+        handle
+    })
 }
 
 /// The height (m) half way between the lowest and the highest of `pieces`.
@@ -486,6 +527,8 @@ mod tests {
                 emblem: PharmacyEmblem::GreenCross,
                 wire_to: None,
             },
+            rack(20.0),
+            rack(40.0),
         ];
         let mut drawn = Drawn::default();
         {
@@ -521,6 +564,39 @@ mod tests {
         let found: Vec<_> = ranges.iter(app.world()).collect();
         assert!(!found.is_empty());
         assert!(found.iter().all(|r| r.is_abrupt()));
+
+        // The two racks share a mesh and stand where they were laid.
+        let [&id] = drawn.racks.values().collect::<Vec<_>>()[..] else {
+            panic!("one kind of rack");
+        };
+        let mut drawn_at = Vec::new();
+        let mut parts = app.world_mut().query::<(&Mesh3d, &Transform, &ChildOf)>();
+        for (mesh, transform, parent) in parts.iter(app.world()) {
+            if mesh.id() == id {
+                let chunk = app.world().get::<Transform>(parent.parent()).unwrap();
+                drawn_at.push(chunk.transform_point(transform.translation));
+            }
+        }
+        drawn_at.sort_by(|a, b| a.x.total_cmp(&b.x));
+        assert_eq!(drawn_at.len(), 2);
+        for (at, x) in drawn_at.into_iter().zip([20.0, 40.0]) {
+            // The Earth curves away a little from the camera.
+            assert!(at.distance(Vec3::new(x, 0.0, 6.0)) < 0.02, "{at}");
+        }
+    }
+
+    fn rack(x: f32) -> Piece {
+        use timefly_core::settlement::city::bike_racks::{Cycling, Lay, Rack};
+        Piece::BikeRack {
+            ends: [Vec3::new(x - 1.4, 0.0, 6.0), Vec3::new(x + 1.4, 0.0, 6.0)],
+            kind: RackKind {
+                rack: Rack::Staples,
+                lay: Lay::Along,
+                cycling: Cycling::Much,
+                year: 2026,
+                variant: 0,
+            },
+        }
     }
 
     /// A chunk's horses stand under it, each at its own place, facing their trough.

@@ -4,7 +4,7 @@
 
 use std::borrow::Cow;
 
-use bevy::math::{DVec2, Vec2};
+use bevy::math::{DVec2, Vec2, Vec3};
 use timefly_core::terrain::drawn_ground_m;
 use timefly_core::transport::subway::{Opening, openings};
 use timefly_geom::Hole;
@@ -68,25 +68,35 @@ impl Stairs {
 
     /// Whether `piece` stands in the way of a stair. What lies flat on the street is cut instead.
     fn blocked_by(&self, piece: &Piece) -> bool {
-        let stands = matches!(
-            piece,
+        let flat = |p: Vec3| DVec2::new(p.x.into(), p.z.into());
+        let near = |p: DVec2, margin: f64| self.openings.iter().any(|o| o.in_the_way(p, margin));
+        match piece {
+            // It is long: a point every half metre or so.
+            Piece::BikeRack { ends, kind } => {
+                let [a, b] = ends.map(flat);
+                let steps = (a.distance(b) / 0.5).ceil().max(1.0) as usize;
+                let on = |i: usize| a.lerp(b, i as f64 / steps as f64);
+                (0..=steps).any(|i| near(on(i), kind.lay.depth_m() * 0.5))
+            }
             Piece::Signal { .. }
-                | Piece::BusStop { .. }
-                | Piece::StreetLamp { .. }
-                | Piece::UtilityPole { .. }
-                | Piece::SewerLid { .. }
-                | Piece::StreetSign(_)
-        );
-        let at = piece.anchor();
-        let at = DVec2::new(at.x.into(), at.z.into());
-        stands && self.openings.iter().any(|o| o.in_the_way(at, 0.2))
+            | Piece::BusStop { .. }
+            | Piece::StreetLamp { .. }
+            | Piece::UtilityPole { .. }
+            | Piece::SewerLid { .. }
+            | Piece::StreetBin(_)
+            | Piece::StreetSign(_) => near(flat(piece.anchor()), 0.2),
+            _ => false,
+        }
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use bevy::math::Vec3;
+    use timefly_core::settlement::city::bike_racks::{Cycling, Lay, Rack};
+    use timefly_core::settlement::city::street_bins::{Bin, BinPaint};
+    use timefly_settlement::street_detail::bike_racks::RackKind;
+    use timefly_settlement::street_detail::street_bins::StreetBin;
 
     #[test]
     fn what_stands_in_a_stairs_way_is_left_out() {
@@ -107,5 +117,41 @@ mod tests {
             holes: vec![],
         };
         assert_eq!(stairs.clear(&pieces)[..], pieces[2..]);
+    }
+
+    /// A rack is left out though its middle is clear of the stair, and a bin like any post.
+    #[test]
+    fn racks_and_bins_keep_off_the_stairs() {
+        let stairs = Stairs {
+            openings: vec![Opening {
+                top: DVec2::ZERO,
+                along: DVec2::X,
+            }],
+            holes: vec![],
+        };
+        let rack = |x: f32| Piece::BikeRack {
+            ends: [Vec3::new(x - 3.0, 0.0, 0.0), Vec3::new(x + 3.0, 0.0, 0.0)],
+            kind: RackKind {
+                rack: Rack::Staples,
+                lay: Lay::Along,
+                cycling: Cycling::Much,
+                year: 2026,
+                variant: 0,
+            },
+        };
+        let long = -5.0;
+        assert!(!stairs.openings[0].in_the_way(DVec2::new(long.into(), 0.0), 0.5));
+        assert!(stairs.blocked_by(&rack(long)));
+        assert!(!stairs.blocked_by(&rack(-12.0)));
+        let bin = |x: f32| {
+            Piece::StreetBin(StreetBin {
+                at: Vec3::new(x, 0.0, 0.0),
+                facing: 0.0,
+                bin: Bin::Wire,
+                paint: BinPaint::Green,
+                recycling: false,
+            })
+        };
+        assert!(stairs.blocked_by(&bin(1.0)) && !stairs.blocked_by(&bin(-9.0)));
     }
 }
