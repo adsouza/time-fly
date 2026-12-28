@@ -4,6 +4,7 @@ use super::openings::{Carriageway, Opening, standing};
 use super::*;
 use timefly_core::flight::obstacles::{Obstacle, SlabBottom};
 use timefly_core::settlement::OrientedRect;
+use timefly_core::transport::trucks;
 
 const MOTORWAY: u8 = 8;
 const RAMP: u8 = 16;
@@ -238,6 +239,7 @@ impl Profile {
                 base,
                 normal_a: join(axis, i.checked_sub(1).and_then(direction), self.cuts[0]),
                 normal_b: join(axis, direction(i + 1), self.cuts[1]),
+                trucks: self.flags & (MOTORWAY | RAMP) != 0 && !trucks::banned(road.id),
                 profile: self.clone(),
             });
         }
@@ -290,6 +292,8 @@ pub struct Segment {
     base: f64,
     normal_a: DVec2,
     normal_b: DVec2,
+    /// Whether trucks may drive here ([`trucks`]).
+    trucks: bool,
     profile: Profile,
 }
 
@@ -362,6 +366,7 @@ impl Segment {
             base,
             normal_a,
             normal_b,
+            trucks,
             profile,
         } = self;
         let rect = key.rect();
@@ -423,12 +428,14 @@ impl Segment {
             })
         };
         let steps = (a.distance(b) / 14.).ceil().max(1.) as usize;
+        let mut lanes = Lanes::new(&profile, trucks);
         for j in 0..steps {
             let u = a.lerp(b, j as f64 / steps as f64);
             let v = a.lerp(b, (j + 1) as f64 / steps as f64);
             let mid = (u + v) * 0.5;
             let mid_rise = rise(mid);
             if covered_by_landmark(source, fitted, u, v, axis, mid_rise) {
+                lanes.add([u, v], [[0.; 2]; 2], true);
                 continue;
             }
             let water_depth = blended_surface_m(&source.grid, mid.x, mid.y)
@@ -439,6 +446,7 @@ impl Segment {
             let shallow_wet = is_shallow_coastal(&survey.shore, mid, mid_rise as f32, water_depth);
             let [a0, a1] = section(u);
             let [b0, b1] = section(v);
+            lanes.add([u, v], [[a0.y, a1.y], [b0.y, b1.y]], false);
             let at = base + along(u);
             let len = u.distance(v);
             let next = (16. - at).rem_euclid(32.);
@@ -472,6 +480,67 @@ impl Segment {
                     column,
                 });
         }
+        Arc::make_mut(&mut survey.highways).append(&mut lanes.finish());
+    }
+}
+
+/// Gathers the panels of a segment that trucks can drive along ([`Survey::highways`]).
+struct Lanes {
+    drivable: bool,
+    now: trucks::Stretch,
+    done: Vec<trucks::Stretch>,
+}
+
+impl Lanes {
+    fn new(profile: &Profile, drivable: bool) -> Self {
+        Self {
+            drivable,
+            now: trucks::Stretch {
+                points: Vec::new(),
+                half_m: profile.half_width() as f32,
+                lanes: profile.lanes(),
+                two_way: profile.flags & TWO_WAY != 0,
+                ramp: profile.flags & RAMP != 0,
+                deck: false,
+            },
+            done: Vec::new(),
+        }
+    }
+
+    /// Adds the panel from `ends[0]` to `ends[1]`, with the heights of its right and left edges
+    /// there. A landmark carries a `deck` one itself.
+    fn add(&mut self, ends: [DVec2; 2], heights: [[f32; 2]; 2], deck: bool) {
+        if !self.drivable {
+            return;
+        }
+        let point = |k: usize| {
+            let ([x, z], [right, left]) = (ends[k].as_vec2().to_array(), heights[k]);
+            [x, z, right, left]
+        };
+        let start = point(0);
+        let goes_on =
+            self.now.deck == deck && self.now.points.last().is_some_and(|p| p[..2] == start[..2]);
+        if !goes_on {
+            self.cut();
+            self.now.deck = deck;
+            self.now.points.push(start);
+        }
+        self.now.points.push(point(1));
+    }
+
+    fn cut(&mut self) {
+        let points = std::mem::take(&mut self.now.points);
+        if !points.is_empty() {
+            self.done.push(trucks::Stretch {
+                points,
+                ..self.now.clone()
+            });
+        }
+    }
+
+    fn finish(mut self) -> Vec<trucks::Stretch> {
+        self.cut();
+        self.done
     }
 }
 
@@ -969,11 +1038,25 @@ mod tests {
             clearance: Clearance::default(),
             normal_a: DVec2::new(0.0, 1.0),
             normal_b: DVec2::new(0.0, 1.0),
+            trucks: true,
             profile,
             base: 0.0,
             fitted: false,
         };
-        seg.draw(&source, key, &mut survey, [0.0, 0.0]);
+        seg.clone().draw(&source, key, &mut survey, [0.0, 0.0]);
+        let truckless = Segment {
+            trucks: false,
+            ..seg
+        };
+        let mut without = Survey::default();
+        truckless.draw(&source, key, &mut without, [0.0, 0.0]);
+        assert!(without.highways.is_empty());
+        let [lane] = &survey.highways[..] else {
+            panic!("one stretch for trucks: {:?}", survey.highways);
+        };
+        assert_eq!(lane.points.len(), 4);
+        assert!(lane.two_way && !lane.ramp && !lane.deck);
+        assert!(lane.points.iter().all(|p| p[2] >= 0.5 && p[3] >= 0.5));
         let spans: Vec<_> = survey
             .chunks
             .values()

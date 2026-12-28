@@ -45,6 +45,7 @@ pub mod test_support;
 pub mod textures;
 pub mod tiles;
 pub mod troughs;
+pub mod trucks;
 
 /// What the layout modules took from Bevy's prelude: its maths and transforms, and `default()`.
 mod prelude {
