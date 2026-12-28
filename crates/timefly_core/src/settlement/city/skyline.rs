@@ -1424,16 +1424,13 @@ pub fn has_mapped_footprints(d: District) -> bool {
     }
 }
 
-/// Whether the site's buildings are whole street-block lots that at `year` give way to rows of
-/// houses where a survey's real houses share their block ([`super::street_rows`]).
-pub fn has_street_rows(d: District, year: CalendarYear) -> bool {
+/// Whether the site's buildings are whole street-block lots, which give way to rows of houses
+/// where a real street or a survey's real houses share their block ([`super::street_rows`]).
+pub fn has_street_rows(d: District) -> bool {
     match d {
-        District::Grid { plan, .. } => {
-            year < super::street_rows::ROWS_UNTIL
-                && shipped()
-                    .get(usize::from(plan))
-                    .is_some_and(|s| s.mapped.is_none() && s.perimeter.is_none())
-        }
+        District::Grid { plan, .. } => shipped()
+            .get(usize::from(plan))
+            .is_some_and(|s| s.mapped.is_none() && s.perimeter.is_none()),
         District::Survey { .. } => false,
     }
 }
