@@ -215,6 +215,8 @@ objc2-foundation = { version = "0.3", default-features = false, features = ["std
 timefly_core = { path = "../timefly_core", features = ["test-tables"] }
 timefly_wildlife = { path = "../timefly_wildlife", features = ["test-support"] }
 timefly_settlement = { path = "../timefly_settlement", features = ["test-support"] }
+# The homes' textures count toward the generated textures' budget.
+timefly_homes = { path = "../timefly_homes" }
 # The region worker's engine, run in-process to check its regions equal the game's.
 timefly_worker = { path = "../timefly_worker" }
 # Reads the UI fonts' cmaps in the glyph-coverage test (`ui::fonts`; already in the tree via

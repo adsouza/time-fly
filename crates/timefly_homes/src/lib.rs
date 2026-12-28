@@ -1,0 +1,25 @@
+//! The insides of people's homes, for the fly to enter by an open window and leave by any other.
+//!
+//! [`plan`] finds a building's rooms and which of its windows stand open, from its form
+//! ([`shell`]), the windows its walls are painted with ([`facade`]) and the stock of room layouts
+//! ([`layout`]); [`style`] and [`stock`] furnish them for their place and year ([`furnish`]); and
+//! [`cut`] opens the windows in the building's own mesh; and [`build`] makes it all: the lit
+//! meshes ([`rooms`], [`light`]) and what the fly meets there ([`solids`]).
+
+pub mod build;
+pub mod cut;
+pub mod facade;
+pub mod furnish;
+pub mod layout;
+pub mod light;
+pub mod patch;
+pub mod plan;
+pub mod rooms;
+pub mod shell;
+pub mod solids;
+pub mod stock;
+pub mod style;
+pub mod texture;
+
+#[cfg(test)]
+mod build_tests;

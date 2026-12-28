@@ -22,6 +22,7 @@ pub use timefly_settlement::finishes;
 pub mod buses;
 mod crowds;
 mod golf;
+pub mod homes;
 mod kites;
 pub use timefly_settlement::kits;
 mod livestock;
@@ -129,6 +130,7 @@ impl Plugin for SettlementPlugin {
                     .after(SettlementTileSystems)
                     .before(RenderOriginSystems),
             )
+            .add_plugins(homes::HomesPlugin)
             .init_resource::<buses::Buses>()
             .add_systems(
                 Update,
