@@ -155,6 +155,9 @@ pub struct CaptureSession {
     target: Handle<Image>,
     interactive: bool,
     assets: AssetFolder,
+    /// Lights the globe as the game does ([`super::paint::dive_sun`]), its night side too, instead of
+    /// always lighting the face the camera sees.
+    pub game_sun: bool,
 }
 
 impl CaptureSession {
@@ -186,6 +189,7 @@ impl CaptureSession {
             target,
             interactive: false,
             assets,
+            game_sun: false,
         };
         session.aim_camera(verification_view)?;
         Ok(session)
@@ -402,7 +406,16 @@ impl CaptureSession {
             *t = Transform::from_translation(eye).looking_at(target, up);
         }
         // Light the face the camera looks at, from the upper left.
-        let sun = (Quat::from_rotation_y(-0.6) * Quat::from_rotation_x(-0.35)) * look;
+        let sun = if self.game_sun {
+            let ground = if target == Vec3::ZERO {
+                look
+            } else {
+                target.normalize()
+            };
+            super::paint::dive_sun(ground, altitude_km)
+        } else {
+            (Quat::from_rotation_y(-0.6) * Quat::from_rotation_x(-0.35)) * look
+        };
         let mut lights = world.query_filtered::<&mut Transform, With<DirectionalLight>>();
         for mut t in lights.iter_mut(world) {
             *t = Transform::from_translation(sun).looking_at(Vec3::ZERO, Vec3::Y);

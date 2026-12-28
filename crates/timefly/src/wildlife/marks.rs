@@ -15,6 +15,7 @@
 
 use super::*;
 use crate::application::dive::DiveState;
+use crate::night::Night;
 use crate::scene::{REGION_SUN_DIRECTION, TerrainSun};
 use crate::ships::submarine::{FEATHER_M, is_submarine};
 use crate::ships::{SHIP_FADE_M, SHIP_RANGE_M, Ship, Ships, boat_pose, kits};
@@ -612,7 +613,7 @@ fn draw_mark(
     eye: DVec3,
     ground: &impl Fn(f64, f64) -> f64,
     render: (&RenderOrigin, Vec3),
-    sun: Vec3,
+    (sun, night): (Vec3, Night),
     gizmos: &mut Gizmos<MarkGizmos>,
     shadows: &mut Gizmos<MarkShadowGizmos>,
 ) {
@@ -630,7 +631,19 @@ fn draw_mark(
         let moved = strokes.iter().map(|s| s.moved(away));
         put_all(shadows, render, moved, fade(SHADOW));
     }
-    put_all(gizmos, render, strokes.into_iter(), fade(mark.look.color));
+    put_all(
+        gizmos,
+        render,
+        strokes.into_iter(),
+        fade(by_night(mark.look.color, night)),
+    );
+}
+
+/// A mark's colour in the `night`: gizmos escape the camera's lowered exposure, so a mark dims
+/// itself, down to a quarter of its light, where it still stands out from the dark ground.
+fn by_night(color: Srgba, night: Night) -> Srgba {
+    let dimmed = LinearRgba::from(color) * (1.0 - 0.75 * night.0);
+    Srgba::from(dimmed.with_alpha(color.alpha))
 }
 
 /// Draws every mark for the region camera. Under the water, whose murk doesn't dim them, only the
@@ -640,7 +653,7 @@ fn draw(
     marked: Marked,
     view: Option<Res<PlantView>>,
     origin: Res<RenderOrigin>,
-    suns: Query<&GlobalTransform, With<TerrainSun>>,
+    (suns, night): (Query<&GlobalTransform, With<TerrainSun>>, Res<Night>),
     mut gizmos: Gizmos<MarkGizmos>,
     mut shadows: Gizmos<MarkShadowGizmos>,
 ) {
@@ -662,7 +675,15 @@ fn draw(
         }),
     };
     for mark in marks {
-        draw_mark(&mark, eye, &ground, render, sun, &mut gizmos, &mut shadows);
+        draw_mark(
+            &mark,
+            eye,
+            &ground,
+            render,
+            (sun, *night),
+            &mut gizmos,
+            &mut shadows,
+        );
     }
 }
 
@@ -709,6 +730,15 @@ mod tests {
                 Stroke::Line { .. } => None,
             })
             .collect()
+    }
+
+    #[test]
+    fn marks_dim_in_a_polar_night() {
+        assert_eq!(by_night(COLONY.color, Night(0.0)).alpha, COLONY.color.alpha);
+        let day = by_night(Srgba::new(0.9, 0.5, 0.2, 0.95), Night(0.0));
+        let night = by_night(Srgba::new(0.9, 0.5, 0.2, 0.95), Night(1.0));
+        assert!((LinearRgba::from(night).red - 0.25 * LinearRgba::from(day).red).abs() < 1e-5);
+        assert_eq!(night.alpha, day.alpha);
     }
 
     #[test]

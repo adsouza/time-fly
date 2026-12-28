@@ -457,6 +457,7 @@ fn spawn_warmup(
     let (era, biome) = region_look(&grid);
     let sky = sky_m.add(SkyMaterial {
         params: sky_params(era, biome),
+        night: default(),
     });
     // Positions only, triangle lists: the quad gives the cloud's pipeline the same key as the
     // full-screen triangle's. Clear (density 0, so it draws nothing), at a depth of 1: at 0 its

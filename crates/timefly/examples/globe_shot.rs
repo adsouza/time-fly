@@ -1,9 +1,11 @@
 //! Renders the globe headless to a PNG through the real shaders, for visual review.
 //!
-//! `cargo run -p timefly --example globe_shot -- <asset_root> <age_years> <lat> <lon> <out.png> [size] [altitude_km back_deg] [--water] [--game-cache]`
+//! `cargo run -p timefly --example globe_shot -- <asset_root> <age_years> <lat> <lon> <out.png> [size] [altitude_km back_deg] [--water] [--game-sun] [--game-cache]`
 //!
 //! `--water` first runs the era's continental water pass (as the game does once the slider
 //! settles), so the shot shows the rivers and lakes the globe draws near the fly.
+//!
+//! `--game-sun` lights the globe as the game does, so the night side is dark and shows the auroras.
 //!
 //! `--game-cache` takes the terrain grids that `asset_root` lacks, and the world tables, from the
 //! game's download cache, and from the network unless `TIMEFLY_OFFLINE` is set. The globe and
@@ -30,10 +32,10 @@ fn main() -> Result<(), String> {
         args.retain(|a| a != name);
         given
     };
-    let (water, game_cache) = (flag("--water"), flag("--game-cache"));
+    let (water, game_sun, game_cache) = (flag("--water"), flag("--game-sun"), flag("--game-cache"));
     if args.len() < 5 {
         return Err(
-            "usage: globe_shot <asset_root> <age_years> <lat> <lon> <out.png> [size] [altitude_km back_deg] [--water] [--game-cache]"
+            "usage: globe_shot <asset_root> <age_years> <lat> <lon> <out.png> [size] [altitude_km back_deg] [--water] [--game-sun] [--game-cache]"
                 .into(),
         );
     }
@@ -58,6 +60,7 @@ fn main() -> Result<(), String> {
         AssetFolder::new(&root)
     };
     let mut session = CaptureSession::over(assets, (size, size), false)?;
+    session.game_sun = game_sun;
     if water {
         session.load_water(age)?;
     }
