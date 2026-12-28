@@ -27,6 +27,8 @@ use crate::scene::PlantView;
 use crate::scene::TERRAIN_LAYER;
 use crate::scene::obstacles::BoxObstacles;
 
+mod pillars;
+
 /// Mohenjo-daro, at the centre of the test region.
 fn mohenjo_daro() -> RenderDir {
     geo_to_render(latlon_to_geo(27.32917, 68.13889))
