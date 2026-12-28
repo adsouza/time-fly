@@ -324,7 +324,7 @@ impl Shape {
         if let Finish::Ribbed(low, high) = self.finish
             && (low..high).contains(&y)
         {
-            let rib = ((y - low) / RIB_M) as u32 % 2 == 0;
+            let rib = (((y - low) / RIB_M) as u32).is_multiple_of(2);
             return dim(self.side, if rib { 1.08 } else { 0.72 });
         }
         self.side

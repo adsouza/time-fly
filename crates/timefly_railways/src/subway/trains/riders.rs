@@ -172,8 +172,8 @@ pub(super) fn seat(paint: &mut Paint, shape: &Shape, cab: bool, variant: usize, 
 fn reader(paint: &mut Paint, place: &Place, n: usize, era: Era) {
     let wardrobe = match era.year.get() {
         ..=1965 => &HATTED,
-        ..=1985 => &SEVENTIES,
-        ..=2005 => &NINETIES,
+        1966..=1985 => &SEVENTIES,
+        1986..=2005 => &NINETIES,
         _ => &TODAY,
     };
     let dress = &wardrobe[(n * 5 + 1) % wardrobe.len()];

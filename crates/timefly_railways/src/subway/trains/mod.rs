@@ -133,7 +133,7 @@ impl Way {
     }
 
     /// The point whose middle of the train is at `s` by the hall's axis.
-    fn from_axis(&self, s: f32) -> f32 {
+    fn past_axis(&self, s: f32) -> f32 {
         // Round a bend the track is longer or shorter than the axis: they agree in the middle,
         // where the trains stop.
         s + (self.length_m() - self.axis_m) / 2.0
@@ -141,7 +141,7 @@ impl Way {
 
     /// Where each car of a train of `cars` is, from the first.
     pub fn cars(&self, moment: &Moment, cars: usize) -> impl Iterator<Item = Pose> + '_ {
-        let nose = self.from_axis(moment.nose_m as f32);
+        let nose = self.past_axis(moment.nose_m as f32);
         let long = self.stock.length_m() as f32;
         let (base, half) = (long * 0.33, long / 2.0);
         let hall = self.length_m();
@@ -166,7 +166,7 @@ impl Way {
     /// The middle of what there is of the train in and by the hall, at the height of a rider's
     /// ears: where it is heard from.
     pub fn heard_at(&self, moment: &Moment, cars: usize) -> Vec3 {
-        let nose = self.from_axis(moment.nose_m as f32);
+        let nose = self.past_axis(moment.nose_m as f32);
         let tail = nose - cars as f32 * self.stock.length_m() as f32;
         let edge = TUNNEL_M as f32;
         let hall = self.length_m();

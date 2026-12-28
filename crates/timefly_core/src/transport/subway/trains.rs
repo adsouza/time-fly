@@ -323,7 +323,7 @@ impl Service {
     }
 
     /// The way (m) and the speed `s` seconds before it stands, or after it set off.
-    fn from_stop(&self, s: f64) -> (f64, f64) {
+    fn past_stop(&self, s: f64) -> (f64, f64) {
         let full = self.speed_mps / BRAKING;
         if s < full {
             (BRAKING * s * s / 2.0, BRAKING * s)
@@ -355,7 +355,7 @@ impl Service {
         }
         let left = self.comes_s() - into;
         if left > 0.0 {
-            let (way, speed) = self.from_stop(left);
+            let (way, speed) = self.past_stop(left);
             return Some(moment(stop - way, speed, 0.0, Stage::Coming(left)));
         }
         let stood = -left;
@@ -364,7 +364,7 @@ impl Service {
             return Some(moment(stop, 0.0, doors, Stage::Standing(stood)));
         }
         let gone = stood - STAND_S;
-        let (way, speed) = self.from_stop(gone);
+        let (way, speed) = self.past_stop(gone);
         Some(moment(stop + way, speed, 0.0, Stage::Leaving(gone)))
     }
 

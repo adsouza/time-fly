@@ -641,7 +641,7 @@ impl Works {
     /// cleaned in 1989.
     fn painted_over(&self) -> bool {
         let y = self.era.year;
-        matches!(self.shape.stock, Stock::R36 | Stock::R32) && y >= 1971 && y <= 1988
+        matches!(self.shape.stock, Stock::R36 | Stock::R32) && (1971..=1988).contains(&y)
     }
 
     /// Names in fat letters over the windows' foot, with a dark edge, and quick ones about them.
