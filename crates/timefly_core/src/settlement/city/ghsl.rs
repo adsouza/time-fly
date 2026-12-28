@@ -537,30 +537,54 @@ mod tests {
         assert!(now > old * 1.5, "{old} ha in 1929, {now} ha now");
     }
 
-    #[test]
-    fn san_jose_and_dubai_draw_as_city_though_no_recorded_city_is_there() {
+    /// The hectares built within 10 km of a point in calendar `year`.
+    fn built_near(lat: f64, lon: f64, year: i32) -> f64 {
         use crate::settlement::city::footprint::footprints;
         use crate::settlement::recorded::shipped_cities;
-        // Built-up hectares within 10 km of the point.
-        let built_near = |lat: f64, lon: f64, year| {
-            let grid = flat_grid(lat, lon, year);
-            let here = crate::geo::geo_to_render(crate::geo::latlon_to_geo(lat, lon));
-            footprints(&grid, shipped_cities())
-                .iter()
-                .map(|f| {
-                    f.built()
-                        .filter(|&(i, j, _)| {
-                            let (x, z) = f.cell_centre(i, j);
-                            let at = f.frame.local_to_dir(x, z);
-                            at.0.distance(here.0) * crate::geo::EARTH_RADIUS_KM < 10.0
-                        })
-                        .count() as f64
-                        * f.cell_m
-                        * f.cell_m
-                        / 1e4
-                })
-                .sum::<f64>()
-        };
+        let grid = flat_grid(lat, lon, year);
+        let here = crate::geo::geo_to_render(crate::geo::latlon_to_geo(lat, lon));
+        footprints(&grid, shipped_cities())
+            .iter()
+            .map(|f| {
+                f.built()
+                    .filter(|&(i, j, _)| {
+                        let (x, z) = f.cell_centre(i, j);
+                        let at = f.frame.local_to_dir(x, z);
+                        at.0.distance(here.0) * crate::geo::EARTH_RADIUS_KM < 10.0
+                    })
+                    .count() as f64
+                    * f.cell_m
+                    * f.cell_m
+                    / 1e4
+            })
+            .sum()
+    }
+
+    /// Tony, 2026-12-28: Murmansk, Norilsk and Tromsø stand as cities in the polar night. Murmansk
+    /// was one by 1950; Norilsk's present town was begun in 1951, and Tromsø had 11,000 people.
+    #[test]
+    fn cities_stand_beyond_the_arctic_circle() {
+        for (name, lat, lon, least) in [
+            ("Murmansk", 68.9707, 33.075, 1_500.0),
+            ("Norilsk", 69.3498, 88.201, 900.0),
+            ("Tromsø", 69.6496, 18.956, 500.0),
+        ] {
+            assert!(lat > crate::heavens::polar::POLAR_CIRCLE_DEG);
+            for year in [1974, 1991, 2026] {
+                let ha = built_near(lat, lon, year);
+                assert!(ha > least, "{name} in {year}: {ha:.0} ha");
+            }
+            let early = built_near(lat, lon, 1950);
+            assert_eq!(
+                early > 0.0,
+                name == "Murmansk",
+                "{name} in 1950: {early:.0} ha"
+            );
+        }
+    }
+
+    #[test]
+    fn san_jose_and_dubai_draw_as_city_though_no_recorded_city_is_there() {
         for (lat, lon, what) in [(37.34, -121.89, "San Jose"), (25.2, 55.27, "Dubai")] {
             let now = built_near(lat, lon, 2026);
             assert!(now > 5_000.0, "{what}: {now} ha built within 10 km");

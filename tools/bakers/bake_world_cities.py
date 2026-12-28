@@ -12,7 +12,9 @@ takes the modern sizes from Natural Earth's populated places (public domain):
 - A city with a United Nations series there (`POP1950` to `POP2025`, thousands: every urban
   area of 750,000 people or more when it was compiled) takes that series.
 - Any other takes its own municipality's figure (`POP_MIN`, about 2005), at most UN_FLOOR: a
-  bigger figure is a satellite of a listed urban area, or a whole prefecture or county. Its
+  bigger figure is a satellite of a listed urban area, or a whole prefecture or county. Where
+  Natural Earth gives a village the people of its bigger namesake, `world_names.json` (`people`)
+  has the right figure. Its
   earlier and later sizes follow the listed cities of its country, or the world's where its
   country has none.
 
@@ -120,6 +122,12 @@ def growth(places):
 
 
 @traced
+def place_key(p):
+    """What `world_names.json` knows one of several namesakes by: its name and rounded point."""
+    return p["NAME"], round(p["LATITUDE"], 2), round(p["LONGITUDE"], 2)
+
+
+@traced
 def shown(p, corrections):
     """The name the globe shows for a place."""
     own = " ".join(p["NAME"].split())
@@ -179,12 +187,15 @@ def main(places, cities, corrections, out):
             sys.exit(f"{corrections}: no such place: {sorted(strangers)}")
     if strangers := set(fixed["recorded"]) - {c["name"] for c in recorded}:
         sys.exit(f"{corrections}: no such recorded city: {sorted(strangers)}")
+    counted = {(r["name"], *r["at"]): r["people"] for r in fixed["people"]}
+    if strangers := set(counted) - {place_key(p) for p in found}:
+        sys.exit(f"{corrections}: no such place: {sorted(strangers)}")
     shares = growth(found)
     rows, kept = [], defaultdict(list)
     for p in found:
         figures = series(p)
         if figures is None:
-            people = min(max(p["POP_MIN"] or 0, 0), UN_FLOOR)
+            people = counted.get(place_key(p), min(max(p["POP_MIN"] or 0, 0), UN_FLOOR))
             share = shares.get(p["ADM0_A3"], shares[None])
             figures = [people * s for s in share]
         at = (round(p["LATITUDE"], 3), round(p["LONGITUDE"], 3))

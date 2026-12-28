@@ -23,7 +23,8 @@ Each population epoch is one 9 GB file in the JRC's public Amazon bucket
 (https://registry.opendata.aws/ghs-pop/); only the blocks a city needs are read from it, four
 cities at once, or from a copy of the file in CACHE_DIR. With GHSL_EPOCHS (footprint epochs,
 comma-separated, e.g. 1990), only those epochs are counted again; the others keep their counts
-from the OUT already there.
+from the OUT already there. With GHSL_ONLY (names, comma-separated), only those cities and the
+ones OUT has no count for are counted, as after a bake of the footprints with the same names.
 
 Output: {"version", "why", "source", "epochs": {"1975": {"population": 1975, "cities":
 [[name, lat, lon, people], ...]}, "1990": {...}, "2020": {...}}}, the cities in the footprint file's order.
@@ -142,21 +143,30 @@ def main():
     cities_dir, out_path = Path(sys.argv[1]), Path(sys.argv[2])
     cache = sys.argv[3] if len(sys.argv) > 3 else None
     only = os.environ.get("GHSL_EPOCHS")
+    names = os.environ.get("GHSL_ONLY")
     epochs = {}
-    if only:
+    if only or names:
         epochs = json.loads(out_path.read_text())["epochs"]
     for built, pop in EPOCHS.items():
         if only and str(built) not in only.split(","):
             continue
         cities = read_footprints(cities_dir / f"ghsl_E{built}.bin")
         source = source_of(pop, cache)
-        people = []
+        kept = {}
+        if names:
+            again = set(names.split(","))
+            rows = epochs[str(built)]["cities"]
+            kept = {tuple(r[:3]): r[3] for r in rows if r[0] not in again}
+        todo = [city for city in cities if city[:3] not in kept]
         with ProcessPoolExecutor(4) as pool:
-            jobs = [(city, source) for city in cities]
-            for n in pool.map(people_of, jobs, chunksize=4):
-                people.append(n)
-                if len(people) % 100 == 0:
-                    print(f"E{built}: {len(people)} of {len(cities)} cities", file=sys.stderr)
+            jobs = [(city, source) for city in todo]
+            for n, (city, count) in enumerate(
+                zip(todo, pool.map(people_of, jobs, chunksize=4)), 1
+            ):
+                kept[city[:3]] = count
+                if n % 100 == 0:
+                    print(f"E{built}: {n} of {len(todo)} cities", file=sys.stderr)
+        people = [kept[city[:3]] for city in cities]
         epochs[str(built)] = {
             "population": pop,
             "cities": [
