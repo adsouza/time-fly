@@ -353,6 +353,22 @@
       "edits": "Synthesised by tools/sounds/synth_cues.py: three voiced hoots near 90 Hz with breath noise; no CC0 recording of an ostrich or emu boom fit."
     },
     {
+      "file": "animals/crow_1.ogg",
+      "title": "crow.wav",
+      "author": "nigelcoop",
+      "source": "https://freesound.org/people/nigelcoop/sounds/75162/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.00-2.75 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/crow_2.ogg",
+      "title": "Hooded Crow: Cawing",
+      "author": "Mish7913",
+      "source": "https://freesound.org/people/Mish7913/sounds/741366/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.00-1.70 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
       "file": "animals/deer_1.ogg",
       "title": "Deer_Bark_5_s",
       "author": "ferventtorpor",
@@ -479,6 +495,22 @@
       "source": "https://freesound.org/people/al.barbosa/sounds/150873/",
       "licence": "CC0-1.0",
       "edits": "cut 1.00-13.50 s, mono 44.1 kHz, 60 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "animals/pigeon_1.ogg",
+      "title": "Pigeon cooing",
+      "author": "Fsu2001",
+      "source": "https://freesound.org/people/Fsu2001/sounds/795558/",
+      "licence": "CC0-1.0",
+      "edits": "cut 4.30-8.30 s, mono 44.1 kHz, 220 Hz high-pass, 2.5 kHz low-pass, denoised, faded, levelled"
+    },
+    {
+      "file": "animals/pigeon_2.ogg",
+      "title": "Pigeon cooing",
+      "author": "Fsu2001",
+      "source": "https://freesound.org/people/Fsu2001/sounds/795558/",
+      "licence": "CC0-1.0",
+      "edits": "cut 9.80-11.30 s, mono 44.1 kHz, 220 Hz high-pass, 2.5 kHz low-pass, denoised, faded, levelled"
     },
     {
       "file": "animals/raptor_1.ogg",

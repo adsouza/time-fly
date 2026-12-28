@@ -38,6 +38,7 @@ mod shopfronts;
 pub mod signals;
 pub mod street_bins;
 mod trough_model;
+pub mod wire_birds;
 pub(crate) use generic::hash_at;
 pub use generic::{CrossingSpot, GenericSpec, collect_crossings, furnish_block, furnish_generic};
 pub use shopfronts::{ShopWall, place_shopfronts, shopfront_signs_meshes};

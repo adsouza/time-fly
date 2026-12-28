@@ -27,6 +27,7 @@ pub mod style;
 pub mod survey;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_support;
+pub mod wire_birds;
 
 use bevy_color::Color;
 use bevy_math::prelude::*;

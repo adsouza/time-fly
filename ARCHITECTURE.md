@@ -1014,6 +1014,11 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   squares of 220 m; a square has one mailbox at most, at the corner nearest a spot fixed in it, so
   a city's are still there on the way back. Where lanes have no kerbs it stands against a corner
   house. They go out before the bins and join their chunk's shops too.
+- **Pigeons and crows on the wires** (`street_detail::wire_birds`): the core's `city::wire_birds`
+  tells which crow a country's cities have, if any, and how many of the flocks on the wires are
+  crows; the rest are pigeons. One wire in ten holds a flock, always the same one while its tile
+  stays. The shell's `wildlife::wire_birds` draws the birds within 170 m of the camera and turns
+  their heads to the fly.
 - **Marine wildlife** uses the maritime core's seeded ocean encounters and virtual-clock
   poses. The ship plugin supplies the active grid and draws the animals, spray and wakes
   from a fixed pool. [Habitat rules and checks](docs/testing/m5/marine-wildlife.md).

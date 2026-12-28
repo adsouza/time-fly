@@ -5,6 +5,8 @@
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Style {
     Bird,
+    Pigeon,
+    Crow,
     Raptor,
     Parrot,
     Owl,
@@ -28,6 +30,8 @@ impl Style {
         match self {
             Snake => [4.5, 5.8, 0.94, 0.24, 0.58],
             Bird => [3.5, 12., 1.36, 0.68, 0.73],
+            Pigeon => [6., 11., 1.5, 0.8, 0.6],
+            Crow => [11., 9., 1.6, 1., 0.7],
             Arboreal => [8., 8., 1.4, 0.88, 0.75],
             Sloth => [8., 2.8, 1.88, 0.92, 0.8],
             Owl => [9., 9., 2.36, 1., 0.85],

@@ -19,6 +19,7 @@ mod scales;
 pub(crate) mod sightings;
 mod voices;
 pub mod walkers;
+mod wire_birds;
 use crate::plants::PlantTiles;
 use crate::render_origin::{RenderOrigin, RenderOriginSystems};
 use crate::scene::TERRAIN_LAYER;
@@ -66,6 +67,7 @@ impl Plugin for WildlifePlugin {
 pub(super) fn install(app: &mut App) {
     birds::install(app);
     desert::install(app);
+    wire_birds::install(app);
     app.init_resource::<colonies::Colonies>();
     // The sound plugin reads these; register them here too for launches that make no sound.
     app.add_message::<crate::audio::SoundAt>();

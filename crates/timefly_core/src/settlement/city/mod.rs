@@ -4,7 +4,8 @@
 //! bins ([`street_bins`]), mailboxes ([`mailboxes`]), playgrounds
 //! ([`playgrounds`], [`mapped_playgrounds`]), mapped car parks, pitches and cemeteries ([`mapped_grounds`]), the
 //! uses of surveyed buildings in cemeteries and parks ([`building_uses`]), golf courses
-//! ([`golf`]), the trees along streets ([`street_trees`]), surveyed ground
+//! ([`golf`]), the trees along streets ([`street_trees`]), the pigeons and crows on the telephone
+//! wires ([`wire_birds`]), surveyed ground
 //! ([`survey`]) and the Harappan city plan ([`harappan`]).
 //!
 //! The rest of `settlement` (sites, villages, kits, farms) reaches the city only through the
@@ -41,6 +42,7 @@ pub mod survey;
 pub mod venice;
 pub mod walls;
 pub mod water_tower;
+pub mod wire_birds;
 pub mod worship;
 
 use crate::region::frame::FrameBasis;
@@ -69,6 +71,7 @@ pub use skyline::{clearing, green_code, green_ground, street_code};
 pub use survey::{SurveyGround, frame_covers, in_building_window};
 pub(in crate::settlement) use walls::{has_traced_wall_at, standalone_traced_wall_holds};
 pub use water_tower::{WATER_TOWERS_FROM_CE, municipal_region as water_tower_region};
+pub use wire_birds::WireBird;
 pub use worship::{Faith, WORSHIP_FROM_CE, design_for as worship_design, faith_at, temple_design};
 
 /// Whether a city draws its own ground at `dir` at `age`: a chosen skyline, or a recorded city's

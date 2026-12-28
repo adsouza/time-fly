@@ -6,6 +6,7 @@ use crate::audio::{Cue, Voice};
 use cenozoic::Species;
 use modern::Animal;
 use timefly_core::fauna::ranges::PerchedAnimal;
+use timefly_core::settlement::city::wire_birds::WireBird;
 
 /// The voice of the animal drawn with model `kind`, if it calls.
 pub(super) fn of_kind(kind: usize) -> Option<Voice> {
@@ -53,6 +54,17 @@ pub(super) fn of_perched(animal: PerchedAnimal) -> Option<Voice> {
         P::RingTailedLemur => Voice::pitched(Cue::Ape, 1.5).at(-3.),
         P::Koala | P::ThreeToedSloth => return None,
     })
+}
+
+/// The voice of a bird on the telephone wires (wire_birds.rs).
+pub(super) fn of_wire_bird(bird: WireBird) -> Voice {
+    match bird {
+        WireBird::Pigeon => Voice::of(Cue::Pigeon),
+        WireBird::Crow | WireBird::HoodedCrow => Voice::of(Cue::Crow),
+        // Smaller, and higher.
+        WireBird::HouseCrow => Voice::pitched(Cue::Crow, 1.2).at(-2.),
+        WireBird::PiedCrow => Voice::pitched(Cue::Crow, 0.93),
+    }
 }
 
 fn fossil(species: Species) -> Option<Voice> {

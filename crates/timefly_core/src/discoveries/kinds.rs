@@ -19,6 +19,7 @@ use crate::landmarks::wrecks::{self, Ship};
 use crate::maritime::{shipped_table, wildlife::Animal as SeaAnimal};
 use crate::region::fine_relief::{self, FINE_RELIEF_MAX_YEARS};
 use crate::region::volcano::{self, ActivityKind};
+use crate::settlement::city::WireBird;
 use crate::settlement::farms::Livestock;
 use crate::transport::buses::kinds::Kind as Double;
 use crate::transport::{cable, stock::Car};
@@ -167,6 +168,10 @@ impl Find {
 
     pub fn perched(animal: PerchedAnimal) -> Find {
         Find::known(&perched_kind(animal).0)
+    }
+
+    pub fn wire_bird(bird: WireBird) -> Find {
+        Find::known(&wire_bird_kind(bird).0)
     }
 
     pub fn at_sea(animal: SeaAnimal) -> Find {
@@ -502,6 +507,18 @@ fn perched_kind(perched: PerchedAnimal) -> Named {
     animal(perched, name, Living)
 }
 
+/// The birds on the telephone wires.
+fn wire_bird_kind(bird: WireBird) -> Named {
+    let name = match bird {
+        WireBird::Pigeon => "Pigeon",
+        WireBird::Crow => "Crow",
+        WireBird::HoodedCrow => "Hooded crow",
+        WireBird::HouseCrow => "House crow",
+        WireBird::PiedCrow => "Pied crow",
+    };
+    animal(bird, name, Living)
+}
+
 const AT_SEA: [SeaAnimal; 11] = {
     use SeaAnimal::*;
     [
@@ -748,6 +765,7 @@ impl Catalogue {
             .chain([Camel::Dromedary, Camel::Bactrian].map(camel_kind))
             .chain([(SCORPION.0.to_string(), SCORPION.1, Living)])
             .chain(PERCHED.map(perched_kind))
+            .chain(WireBird::ALL.map(wire_bird_kind))
             .chain(AT_SEA.map(sea_kind))
             .chain(Swimmer::ALL.map(swimmer_kind))
             .chain(Livestock::ALL.map(livestock_kind))

@@ -102,6 +102,12 @@
 //! at random, so no place can be named for one. The shaded shot waits as for a boat, and a
 //! `region tour camp` line logs where it is.
 //!
+//! `--flock=D[,AZ[,BIRD]]`, anywhere among the arguments, keeps the fly `D` metres from the
+//! birds on the telephone wires nearest the region's centre (`BIRD`s only, if it is given, as
+//! `WireBird` names them: `Pigeon`, `HouseCrow`), `AZ` degrees round from the way the first of
+//! them faces (default 50) and a little above, facing it. A wire hangs near the houses, so an
+//! `AZ` near 90 keeps clear of them. A `region tour flock` line logs where they are.
+//!
 //! `--stream=AGL[,HALF_WIDTH[,rapids]]`, anywhere among the arguments, holds the fly `AGL` metres
 //! over a briskly flowing river near the region's centre, no more than `HALF_WIDTH` metres
 //! from its middle to its bank (default 15), looking upstream: running water up close. With
@@ -375,6 +381,7 @@ use timefly_core::region::biome::BiomeClass;
 use timefly_core::region::frame::RegionFrame;
 use timefly_core::region::grid::{RIBBON_NONE_M, RegionGrid, RegionSpec};
 use timefly_core::region::tidal_rivers;
+use timefly_core::settlement::city::wire_birds::WireBird;
 use timefly_core::terrain::{blended_surface_m, blended_water};
 use timefly_core::transport::buses::drive::Pose;
 use timefly_core::vegetation::bed_life::Habitat;
@@ -899,7 +906,7 @@ type Skim<'w, 's> = (
         Option<Res<'w, SettlementTiles>>,
         Option<Res<'w, BoatFollow>>,
         Option<Res<'w, AloftFollow>>,
-        Option<Res<'w, CampFollow>>,
+        (Option<Res<'w, CampFollow>>, Option<Res<'w, FlockFollow>>),
         Option<Res<'w, UnderView>>,
         Option<Res<'w, Beside>>,
         Option<Res<'w, BesideMet>>,
@@ -975,7 +982,7 @@ fn tour(
 ) {
     let (nav, mut fly, region, time, provenance) = flight;
     let ((near, tops), mut bumped, plants, held) = skim;
-    let (settlements, boat, aloft, camp, under, beside, met, files) = held;
+    let (settlements, boat, aloft, (camp, flock), under, beside, met, files) = held;
     let beside = beside.zip(met);
     let bumps: Vec<FlyBumped> = bumped.read().copied().collect();
     for b in &bumps {
@@ -1104,6 +1111,7 @@ fn tour(
                     && boat.as_deref().is_none_or(|b| b.ready(now))
                     && aloft.as_deref().is_none_or(|a| a.ready(now))
                     && camp.as_deref().is_none_or(|c| c.ready(now))
+                    && flock.as_deref().is_none_or(|f| f.ready(now))
                     && beside.as_ref().is_none_or(|(_, met)| met.ready(now)))
                     || now - tour.since
                         >= SETTLE_SECS
@@ -2800,6 +2808,95 @@ fn follow_camp(
     }
 }
 
+/// `--flock=D[,AZ[,BIRD]]`: the fly held `D` metres from the flock on the telephone wires nearest
+/// the region's centre, `AZ` degrees round from where its first bird faces, facing it.
+#[derive(Resource, Clone)]
+struct FlockFollow {
+    distance_m: f64,
+    azimuth_deg: f64,
+    bird: Option<WireBird>,
+    /// The shot's region: in a batch the last shot's stays up until this one's is ready.
+    region: RegionRequested,
+    /// The fly's place and yaw once the flock is found.
+    pose: Option<(DVec3, f32)>,
+    /// When (real seconds) the fly was first held by its flock.
+    posed_at: Option<f32>,
+}
+
+impl FlockFollow {
+    /// Whether the fly has been held by its flock long enough for the shaded shot.
+    fn ready(&self, now: f32) -> bool {
+        self.posed_at.is_some_and(|at| now - at >= BOAT_SETTLE_SECS)
+    }
+}
+
+/// `--flock`'s flag, taken out of the arguments.
+fn take_flock_flag(argv: &mut Vec<String>) -> Result<Option<(f64, f64, Option<WireBird>)>, String> {
+    let Some(i) = argv.iter().position(|a| a.starts_with("--flock=")) else {
+        return Ok(None);
+    };
+    let flag = argv.remove(i);
+    let bad = || format!("bad {flag:?}: want --flock=<metres>[,<degrees>[,<bird>]]");
+    let mut raw = flag["--flock=".len()..].splitn(3, ',');
+    let number = |v: &str| v.parse().ok().filter(|v: &f64| v.is_finite());
+    let away = raw.next().and_then(number).filter(|d| *d > 0.0);
+    let round = raw.next().map_or(Some(50.0), number);
+    let named = |v: &str| (WireBird::ALL.into_iter()).find(|b| format!("{b:?}") == v);
+    let bird = match raw.next() {
+        Some(name) => Some(named(name).ok_or_else(bad)?),
+        None => None,
+    };
+    Ok(Some((away.ok_or_else(bad)?, round.ok_or_else(bad)?, bird)))
+}
+
+fn follow_flock(
+    mut follow: ResMut<FlockFollow>,
+    real: Res<Time<Real>>,
+    settlements: Option<Res<SettlementTiles>>,
+    fly: Option<ResMut<FlyState>>,
+) {
+    use timefly_core::settlement::city::wire_birds::wire_birds;
+    use timefly_settlement::street_detail::wire_birds::perch;
+    let Some(mut fly) = fly else {
+        return;
+    };
+    if follow.pose.is_none() {
+        let ours = |spec: &RegionSpec| {
+            spec.snapshot == follow.region.snapshot
+                && spec.center.0.distance(follow.region.era_dir.0) < 1e-4
+        };
+        let settled = settlements.as_deref().filter(|s| s.settled());
+        let Some((tiles, source)) = settled
+            .and_then(|s| s.source().map(|source| (s, source)))
+            .filter(|(_, s)| ours(&s.grid.spec))
+        else {
+            return;
+        };
+        let spec = &source.grid.spec;
+        let geo = render_to_geo(spec.frame().local_to_dir(0.0, 0.0));
+        let birds = wire_birds(geo, spec.snapshot.date());
+        let first = tiles
+            .shown()
+            .flat_map(|(_, tile)| tile.layout.survey.chunks.values())
+            .flat_map(|chunk| perch(&chunk.street, birds))
+            .filter(|b| b.leads && follow.bird.is_none_or(|kind| kind == b.bird))
+            .min_by(|a, b| a.at.xz().length().total_cmp(&b.at.xz().length()));
+        let Some(first) = first else {
+            return;
+        };
+        let turn = f64::from(first.yaw) - follow.azimuth_deg.to_radians();
+        let out = DVec3::new(turn.cos(), 0.12, -turn.sin());
+        let at = first.at.as_dvec3() + DVec3::Y * 0.15 + out * follow.distance_m;
+        follow.pose = Some((at, out.x.atan2(out.z) as f32));
+        follow.posed_at = Some(real.elapsed_secs());
+        info!(bird = ?first.bird, local = ?first.at, "region tour flock");
+    }
+    if let Some((at, yaw)) = follow.pose {
+        fly.pos_m = at;
+        fly.yaw = yaw;
+    }
+}
+
 /// How far (m) from the region's centre `--stream` looks for one.
 const STREAM_REACH_M: f64 = 60_000.0;
 /// The steps (m) it looks for a river's middle in.
@@ -3472,6 +3569,7 @@ struct ShotSpec {
     boat_follow: Option<BoatFollow>,
     aloft_follow: Option<AloftFollow>,
     camp_follow: Option<CampFollow>,
+    flock_follow: Option<FlockFollow>,
     stream: Option<StreamView>,
     under: Option<UnderView>,
     beside: Option<Beside>,
@@ -3482,7 +3580,7 @@ struct ShotSpec {
 }
 
 /// The usage line.
-const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--game-cache] [--eye-agl=M] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
+const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--game-cache] [--eye-agl=M] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--flock=D[,AZ[,BIRD]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
      [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|lowpath|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
      [--from-shot <json>]\n   or: region_tour --batch <shots.txt> [--show-window] [--game-cache]";
 
@@ -3596,6 +3694,7 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
             _ => return Err(format!("bad {flag:?}: want --camp=<metres>[,<degrees>]")),
         };
     }
+    let flock_follow = take_flock_flag(&mut argv)?;
     let stream = take_stream_flag(&mut argv)?;
     let under = take_under_flag(&mut argv)?.map(|under| UnderView {
         look_along: heading_deg.is_none(),
@@ -3776,6 +3875,14 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
         pose: None,
         posed_at: None,
     });
+    let flock_follow = flock_follow.map(|(distance_m, azimuth_deg, bird)| FlockFollow {
+        distance_m,
+        azimuth_deg,
+        bird,
+        region: launch_request(&region),
+        pose: None,
+        posed_at: None,
+    });
     Ok(ShotSpec {
         settings: RunSettings {
             size,
@@ -3807,6 +3914,7 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
         boat_follow,
         aloft_follow,
         camp_follow,
+        flock_follow,
         stream,
         under,
         beside,
@@ -4216,6 +4324,9 @@ fn main() -> AppExit {
             follow_camp
                 .run_if(resource_exists::<CampFollow>)
                 .before(FlySystems::Step),
+            follow_flock
+                .run_if(resource_exists::<FlockFollow>)
+                .before(FlySystems::Step),
             hold_over_stream
                 .run_if(resource_exists::<StreamView>)
                 .before(FlySystems::Step),
@@ -4250,6 +4361,9 @@ fn main() -> AppExit {
         app.insert_resource(follow);
     }
     if let Some(follow) = first.camp_follow.clone() {
+        app.insert_resource(follow);
+    }
+    if let Some(follow) = first.flock_follow.clone() {
         app.insert_resource(follow);
     }
     if let Some(view) = first.stream {
@@ -4445,6 +4559,7 @@ fn start_shot(
     commands.remove_resource::<BoatFollow>();
     commands.remove_resource::<AloftFollow>();
     commands.remove_resource::<CampFollow>();
+    commands.remove_resource::<FlockFollow>();
     commands.remove_resource::<StreamView>();
     commands.remove_resource::<UnderView>();
     commands.remove_resource::<Beside>();
@@ -4470,6 +4585,9 @@ fn start_shot(
         commands.insert_resource(follow.clone());
     }
     if let Some(follow) = &shot.camp_follow {
+        commands.insert_resource(follow.clone());
+    }
+    if let Some(follow) = &shot.flock_follow {
         commands.insert_resource(follow.clone());
     }
     if let Some(beside) = &shot.beside {
@@ -4650,6 +4768,22 @@ mod tests {
         assert_eq!(near.region.snapshot, YearsBp(300_000.0));
         assert_eq!(camp("--camp=40,90").azimuth_deg, 90.0);
         for bad in ["--camp=", "--camp=0", "--camp=80,x", "--camp=80,90,1"] {
+            assert!(spec(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_flock_is_looked_for_by_its_bird() {
+        let spec =
+            |flag: &str| parse_batch(&format!("out 800x600 40.7,-74,0 a shaded {flag}"), &[]);
+        let flock = |flag: &str| {
+            let follow = spec(flag).unwrap()[0].1.flock_follow.clone().unwrap();
+            (follow.distance_m, follow.azimuth_deg, follow.bird)
+        };
+        assert_eq!(flock("--flock=3"), (3.0, 50.0, None));
+        let crows = (4.0, 90.0, Some(WireBird::HouseCrow));
+        assert_eq!(flock("--flock=4,90,HouseCrow"), crows);
+        for bad in ["--flock=", "--flock=0", "--flock=3,x", "--flock=3,90,Dodo"] {
             assert!(spec(bad).is_err(), "{bad}");
         }
     }

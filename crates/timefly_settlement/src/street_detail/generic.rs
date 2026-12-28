@@ -1171,14 +1171,24 @@ fn wire_tube(b: &mut Builder, p0: Vec3, p1: Vec3, radius: f32) {
     );
 }
 
+/// How many straight lengths a hanging wire is drawn in, and how thick it is (m, its radius).
+const WIRE_LENGTHS: usize = 4;
+pub(super) const WIRE_RADIUS_M: f32 = 0.022;
+
+/// The point `t` (0 to 1) of the way along the wire hung from `a` to `b`, where it is drawn: on
+/// the straight lengths between the points of its curve.
+pub(super) fn wire_point(a: Vec3, b: Vec3, sag: f32, t: f32) -> Vec3 {
+    let curve = |t: f32| a.lerp(b, t) - Vec3::Y * (4.0 * sag * t * (1.0 - t));
+    let n = WIRE_LENGTHS as f32;
+    let from = (t * n).floor().clamp(0.0, n - 1.0);
+    curve(from / n).lerp(curve((from + 1.0) / n), t * n - from)
+}
+
 pub(super) fn wire_model(out: &mut HashMap<[u8; 3], Builder>, a: Vec3, b: Vec3, sag: f32) {
     let builder = out.entry(WIRE).or_default();
-    let sample = |t: f32| a.lerp(b, t) - Vec3::Y * (4.0 * sag * t * (1.0 - t));
-    let mut prev = sample(0.0);
-    for i in 1..=4 {
-        let next = sample(i as f32 * 0.25);
-        wire_tube(builder, prev, next, 0.022);
-        prev = next;
+    let sample = |i: usize| wire_point(a, b, sag, i as f32 / WIRE_LENGTHS as f32);
+    for i in 0..WIRE_LENGTHS {
+        wire_tube(builder, sample(i), sample(i + 1), WIRE_RADIUS_M);
     }
 }
 

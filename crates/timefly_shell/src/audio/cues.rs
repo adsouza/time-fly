@@ -13,6 +13,10 @@ pub enum Cue {
     Parrot,
     /// An owl's hoot.
     Owl,
+    /// A crow's caw.
+    Crow,
+    /// A pigeon's coo.
+    Pigeon,
     /// An ape's or monkey's hoot or scream; pitched up for small monkeys and lemurs.
     Ape,
     /// A hiss: snakes, monitor lizards, tortoises.
@@ -92,11 +96,13 @@ pub enum Cue {
 
 impl Cue {
     /// Every cue, for preloading and the tests.
-    pub const ALL: [Cue; 41] = [
+    pub const ALL: [Cue; 43] = [
         Cue::Songbird,
         Cue::Raptor,
         Cue::Parrot,
         Cue::Owl,
+        Cue::Crow,
+        Cue::Pigeon,
         Cue::Ape,
         Cue::Hiss,
         Cue::Snort,
@@ -148,6 +154,8 @@ impl Cue {
             Raptor => &["animals/raptor_1.ogg", "animals/raptor_2.ogg"],
             Parrot => &["animals/parrot_1.ogg", "animals/parrot_2.ogg"],
             Owl => &["animals/owl_1.ogg", "animals/owl_2.ogg"],
+            Crow => &["animals/crow_1.ogg", "animals/crow_2.ogg"],
+            Pigeon => &["animals/pigeon_1.ogg", "animals/pigeon_2.ogg"],
             Ape => &["animals/ape_1.ogg", "animals/ape_2.ogg"],
             Hiss => &["animals/hiss_1.ogg", "animals/hiss_2.ogg"],
             Snort => &["animals/snort_1.ogg", "animals/snort_2.ogg"],
@@ -205,9 +213,9 @@ impl Cue {
         use Cue::*;
         match self {
             Spit | BarkScratch => 25.0,
-            Songbird | Hiss | Bleat | LlamaHum | Grunt => 60.0,
+            Songbird | Pigeon | Hiss | Bleat | LlamaHum | Grunt => 60.0,
             Parrot | Snort | Owl | Deer | Moo => 120.0,
-            Raptor | Ape | Growl | BearGrowl | Boom => 180.0,
+            Raptor | Crow | Ape | Growl | BearGrowl | Boom => 180.0,
             Trumpet | Bellow => 300.0,
             PenguinColony => 400.0,
             SailCreak | Oars | HotSpring => 60.0,
