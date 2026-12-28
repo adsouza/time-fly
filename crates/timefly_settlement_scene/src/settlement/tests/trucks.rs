@@ -5,6 +5,7 @@ use timefly_settlement::ranking::Ranking;
 
 use super::*;
 use crate::application::flight::FlyState;
+use crate::scene::obstacles::mobile::{self, Mobile};
 use crate::settlement::scene_tests;
 use crate::settlement::tiles::{SettlementTileKey, ShownTile, TileLayout};
 
@@ -63,7 +64,8 @@ fn app(year: i32) -> App {
             pos_m: DVec3::Y * 30.0,
             ..default()
         })
-        .add_systems(Update, drive);
+        .init_resource::<Mobile>()
+        .add_systems(Update, (drive, mobile::collect).chain());
     highway(&mut app);
     app
 }
@@ -82,8 +84,10 @@ fn trucks_drive_east_on_the_road_and_leave_with_the_region() {
     let mut app = app(present());
     let mut first: HashMap<u32, DVec3> = HashMap::new();
     let mut far = 0.0f64;
+    let mut solid = Vec::new();
     for _ in 0..600 {
         app.update();
+        solid.extend(scene_tests::moving_box_feet(app.world().resource()));
         for (id, _, pose) in app.world().resource::<Trucks>().poses() {
             // The right edge is the lower one.
             assert!((f64::from(ROAD_M)..3.6).contains(&pose.at.y), "{pose:?}");
@@ -98,6 +102,11 @@ fn trucks_drive_east_on_the_road_and_leave_with_the_region() {
     assert_eq!(count::<Body>(&mut app), 2 * trucks);
     assert_eq!(count::<Spottable>(&mut app), trucks);
     assert_eq!(count::<SoundLoop>(&mut app), HEARD);
+    // What the fly bumps into stands on the road too.
+    assert!(!solid.is_empty());
+    for foot in solid {
+        assert!((ROAD_M - 0.2..ROAD_M + 1.8).contains(&foot), "{foot}");
+    }
     // The bodies stand on the road, their roofs up.
     let mut bodies = app.world_mut().query_filtered::<&Transform, With<Body>>();
     for at in bodies.iter(app.world()) {

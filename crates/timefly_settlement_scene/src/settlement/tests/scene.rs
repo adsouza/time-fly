@@ -81,3 +81,15 @@ pub(crate) fn enter(app: &mut App, grid: &Arc<RegionGrid>) {
     }
     panic!("the terrain scene never held the region");
 }
+
+/// How high (m) the undersides of the moving boxes about the fly are.
+pub(crate) fn moving_box_feet(moving: &crate::scene::obstacles::mobile::Mobile) -> Vec<f32> {
+    use timefly_core::flight::obstacles::Obstacle;
+    let foot = |o: &Obstacle| match o {
+        Obstacle::MovingBox {
+            centre_m, half_m, ..
+        } => Some(centre_m.y as f32 - half_m.y),
+        _ => None,
+    };
+    moving.0.iter().filter_map(foot).collect()
+}
