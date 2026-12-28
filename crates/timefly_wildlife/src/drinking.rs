@@ -5,7 +5,7 @@ use modern::Animal::{self, Elephant, Zebra};
 use timefly_core::terrain::{WaterSample, blended_water};
 
 pub const TRUNK: Vec3 = Vec3::new(2.068, 2.36, 0.);
-pub const NECK: Vec3 = Vec3::new(0.576, 1.1, 0.);
+pub const NECK: Vec3 = horses::NECK.root;
 pub const BASE: usize = modern::BASE + modern::ALL.len();
 
 pub struct Site {
@@ -27,6 +27,8 @@ const FOOT_SLACK_M: f32 = 0.085;
 struct Drinker {
     pivot: Vec3,
     reach: f32,
+    /// How far (m) past the waterline its mouth comes down.
+    past: f64,
     // Half-length and half-width of the stance, followed by foot radius.
     stance: [f64; 3],
     model: usize,
@@ -37,13 +39,15 @@ impl Drinker {
             Elephant => Self {
                 pivot: TRUNK,
                 reach: 3.45,
+                past: 0.85,
                 stance: [1.19, 0.68, 0.37],
                 model: BASE,
             },
             Zebra => Self {
                 pivot: NECK,
-                reach: 1.64,
-                stance: [0.669, 0.264, 0.11],
+                reach: zebras::DRINKS_AT_M,
+                past: 0.3,
+                stance: [0.52, horses::ASTRIDE as f64, 0.06],
                 model: BASE + 1,
             },
             _ => unreachable!(),
@@ -125,9 +129,7 @@ pub fn find(
                         land = mid;
                     }
                 }
-                let pos = land
-                    - axis
-                        * (f64::from(drinker.reach) - if animal == Elephant { 0.85 } else { 0.39 });
+                let pos = land - axis * (f64::from(drinker.reach) - drinker.past);
                 if dry(pos).is_none() {
                     continue;
                 }

@@ -4,7 +4,7 @@
 use super::gait::{Figure, Gait, Ground, Neck, Step};
 use super::{Range, toward, way, wrapped};
 use crate::limbs::Limb;
-use crate::{BROWSER, HORNED, PLATED, clearance_ends, early, footprint, horses, theropods};
+use crate::{BROWSER, HORNED, PLATED, clearance_ends, early, footprint, horses, theropods, zebras};
 use bevy_math::DVec2;
 
 /// How a kind is built for walking, at its size (m, s).
@@ -44,7 +44,7 @@ fn pace(kind: usize) -> Option<(f64, f64)> {
         early::PROTERO => (0.5, 0.55),
         early::PROCOLOPHONID => (0.16, 1.1),
         early::SAIL => (0.22, 0.8),
-        horses::HORSE => (1.2, 0.8),
+        horses::HORSE | zebras::ZEBRA => (1.2, 0.8),
         _ => return None,
     })
 }
@@ -58,7 +58,7 @@ impl Build {
         let slower = size.sqrt();
         let biped = limbs.len() == 2;
         let step = match kind {
-            horses::HORSE => Step::HORSE,
+            horses::HORSE | zebras::ZEBRA => Step::HORSE,
             _ if biped => Step::TWO_LEGS,
             _ => Step::FOUR_LEGS,
         };
@@ -77,14 +77,14 @@ impl Build {
             girth: match kind {
                 BROWSER => 0.95,
                 HORNED | PLATED => 0.9,
-                horses::HORSE => 0.32,
+                horses::HORSE | zebras::ZEBRA => 0.32,
                 _ => 0.8 * f64::from(footprint(kind).2),
             } * size,
             walk_mps: walk * slower,
             turn_rps: turn / slower,
             stride_m: stride * size,
             step,
-            neck: (kind == horses::HORSE).then_some(horses::NECK),
+            neck: matches!(kind, horses::HORSE | zebras::ZEBRA).then_some(horses::NECK),
             limbs,
         })
     }
@@ -172,6 +172,22 @@ impl Mover {
             .fold(f64::MAX, f64::min)
     }
 
+    /// How far (m) all its body together runs into things, standing `at`, facing `heading`: 0
+    /// where it has room. Caught in two places at once, it comes out of the one as it turns
+    /// against the other.
+    fn tight(
+        build: &Build,
+        range: &Range,
+        others: &[(DVec2, f64)],
+        at: DVec2,
+        heading: f64,
+    ) -> f64 {
+        let ahead = way(heading);
+        (build.circles().iter())
+            .map(|(x, r)| (r - range.gap(at + ahead * *x, others)).max(0.))
+            .sum()
+    }
+
     /// The heading nearest `wanted` that has room ahead of it.
     pub(super) fn steer(
         &self,
@@ -216,15 +232,12 @@ impl Mover {
         self.spin = toward(self.spin, spin, build.turn_rps / EASE_S * 1.6 * dt);
         let pace = want.pace * off.cos().max(0.).powi(2);
         self.speed = toward(self.speed, pace, build.walk_mps / EASE_S * dt);
-        let room = |at, heading| Self::room(build, range, others, at, heading);
-        let now = room(self.at, self.heading);
+        let tight = |at, heading| Self::tight(build, range, others, at, heading);
+        let now = tight(self.at, self.heading);
         let turned = self.heading + self.spin * dt;
         let gone = |heading: f64| self.at + way(heading) * self.speed * dt;
         // It may always leave a place too tight for it, never go farther in.
-        let fits = |at, heading| {
-            let then = room(at, heading);
-            then >= 0. || then >= now
-        };
+        let fits = |at, heading| tight(at, heading) <= now;
         let (at, heading, free) = if fits(gone(turned), turned) {
             (gone(turned), turned, true)
         } else if fits(self.at, turned) {
