@@ -1,10 +1,9 @@
 //! All the buses about the eye: enough of them for the streets there, each minding the others.
 use bevy_math::DVec2;
 
-use super::{
-    Bus, DECIDE_M, Dice, Halt, LENGTH_M, ONE_PLACE_M, OnGround, Pose, Roads, Traffic, World, meet,
-};
+use super::{Bus, DECIDE_M, Dice, Halt, ONE_PLACE_M, OnGround, Pose, Roads, Traffic, World, meet};
 use crate::geo::{geo_to_latlon, render_to_geo};
+use crate::transport::buses::kinds::Mix;
 use crate::transport::buses::lights::Lights;
 
 /// Buses drive within this distance (m) of the eye, and are taken off a little beyond.
@@ -33,6 +32,8 @@ const FRAME_S: f64 = 1.0;
 pub struct Fleet {
     pub buses: Vec<Bus>,
     pub lights: Lights,
+    /// The kinds of bus that come on.
+    mix: Mix,
     dice: Dice,
     next_id: u32,
     tickets: u64,
@@ -42,8 +43,10 @@ pub struct Fleet {
 }
 
 impl Fleet {
-    pub fn new(seed: u64) -> Fleet {
+    /// No buses yet: those that come on are of the kinds in `mix`.
+    pub fn new(seed: u64, mix: Mix) -> Fleet {
         Fleet {
+            mix,
             buses: Vec::new(),
             lights: Lights::default(),
             dice: Dice(seed),
@@ -124,16 +127,20 @@ impl Fleet {
             let Some(k) = self.dice.pick(lengths.clone()) else {
                 break;
             };
+            let Some(kind) = self.dice.pick(self.mix.iter().map(|m| m.1)) else {
+                break;
+            };
+            let kind = self.mix[kind].0;
             let turned = world.net.turned(near[k]).filter(|_| self.dice.roll() < 0.5);
             let run = turned.unwrap_or(near[k]);
-            let room = LENGTH_M + 8.0;
+            let room = kind.build().length_m + 8.0;
             let length = world.net.length_m(run);
             if length < 2.0 * room + 10.0 {
                 continue;
             }
             let at = self.dice.between([room, length - room]);
             let dice = Dice(self.dice.0 ^ (u64::from(self.next_id) << 32));
-            let Some(bus) = Bus::new(self.next_id, run, at, world, dice) else {
+            let Some(bus) = Bus::new((self.next_id, kind), (run, at), world, dice) else {
                 continue;
             };
             let Pose { at, .. } = bus.pose();
@@ -155,7 +162,7 @@ fn stands(bus: &Bus) -> bool {
 /// Whether `other` stands waiting for a bus ahead of it, behind this one: it won't get out of a
 /// junction until this one goes.
 fn queues_behind(other: &Bus, bus: &Bus) -> bool {
-    let Pose { at, ahead } = bus.pose();
+    let Pose { at, ahead, .. } = bus.pose();
     other.held_up > 0.0 && (other.pose().at - at).dot(ahead) < 0.0
 }
 

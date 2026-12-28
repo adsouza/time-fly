@@ -14,6 +14,7 @@ use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::region::frame::FrameBasis;
 
 pub mod drive;
+pub mod kinds;
 pub mod lights;
 
 const TABLE: &[u8] = include_bytes!("../../../../data/buses/london.bin");
