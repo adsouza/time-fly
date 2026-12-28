@@ -553,6 +553,11 @@ const GOLF_BAND_TONE: f32 = 0.11;
 // The rough is whole this far past the mown ground, over streets and gardens too; from there it
 // thins out to its reach, where the land's own ground takes over.
 const GOLF_COLLAR_M: vec2<f32> = vec2<f32>(5.0, 11.0);
+// A tank circuit's churned earth, how much of the land's own colour shows in it, and how far from
+// its middle the tracks run (half the tanks' gauge, m).
+const DIRT: vec3<f32> = vec3<f32>(0.330, 0.255, 0.165);
+const DIRT_LAND: f32 = 0.35;
+const DIRT_RUT_M: f32 = 1.35;
 const MARK_LIFT: f32 = 1.55;
 const MARK_GREY: f32 = 0.45;
 const MARK_STRENGTH: f32 = 0.85;
@@ -1582,16 +1587,19 @@ fn ground_marks(xz: vec2<f32>, footprint: f32, dug: bool) -> GroundMarks {
 
 // A golf course's ground at xz (terrain/golf.rs): `rgb` its colour, `a` how far it covers the
 // pixel whatever lies there (the mown ground, the hazards and a collar of rough); `rough` how far
-// its rough reaches over open land; and the shares of sand and water.
+// its rough reaches over open land; and the shares of sand and water. Of a tank circuit, the
+// share of dirt and how deep in it the pixel's rut is.
 struct Golf {
     ground: vec4<f32>,
     rough: f32,
     sand: f32,
     water: f32,
+    dirt: f32,
+    rut: f32,
 }
 
 fn golf_ground(xz: vec2<f32>, footprint: f32) -> Golf {
-    var out = Golf(vec4<f32>(GOLF_ROUGH, 0.0), 0.0, 0.0, 0.0);
+    var out = Golf(vec4<f32>(GOLF_ROUGH, 0.0), 0.0, 0.0, 0.0, 0.0, 0.0);
     let head = terrain_patch(GOLF_SLOT);
     if head.cells.x == 0u {
         return out;
@@ -1617,6 +1625,7 @@ fn golf_ground(xz: vec2<f32>, footprint: f32) -> Golf {
     var fairway = 0.0;
     var band = 0.0;
     var fine = vec2<f32>(0.0);
+    var tracks = 1e6;
     var k = 0u;
     while k < count {
         let r = start + k;
@@ -1648,6 +1657,12 @@ fn golf_ground(xz: vec2<f32>, footprint: f32) -> Golf {
             case 2u: { fine.y = max(fine.y, share); }
             case 3u: { out.sand = max(out.sand, share); }
             case 4u: { out.water = max(out.water, share); }
+            case 6u: {
+                // Its edge is ragged, where tanks swung wide.
+                let ragged = d + 1.6 * brush(xz, 7.0, 0x6020u) + 0.5 * brush(xz, 1.7, 0x6021u);
+                out.dirt = max(out.dirt, clamp((aa + 0.5 - ragged) / (2.0 * aa + 1.0), 0.0, 1.0));
+                tracks = min(tracks, length(off));
+            }
             // A paddock's meadow (golf.rs, Shape::Meadow): its rough and collar alone.
             default: {}
         }
@@ -1662,6 +1677,13 @@ fn golf_ground(xz: vec2<f32>, footprint: f32) -> Golf {
     out.water *= 1.0 - fine.x;
     out.sand *= (1.0 - fine.x) * (1.0 - out.water);
     c = mix(c, GOLF_SAND, out.sand);
+    if out.dirt > 0.0 {
+        // A pair of ruts under the column's tracks, and older ones that wander beside them.
+        let old = tracks + 1.5 * brush(xz, 23.0, 0x6022u);
+        let fresh = smoothstep(0.42, 0.24, abs(tracks - DIRT_RUT_M));
+        let worn = smoothstep(0.4, 0.15, abs(old - 2.0 * DIRT_RUT_M));
+        out.rut = max(fresh, 0.55 * worn) * octave_weight(footprint, 1.5);
+    }
     let shapes = max(max(fairway, max(fine.x, fine.y)), max(out.sand, out.water));
     out.ground = vec4<f32>(c, max(collar, shapes));
     return out;
@@ -3360,6 +3382,8 @@ fn paint(
     // The course itself, whatever the land's own paint, down to the beach.
     let golf_cover = golf.ground.a * sea_margin;
     c = mix(c, golf.ground.rgb, golf_cover);
+    let dirt = golf.dirt * sea_margin;
+    c = mix(c, mix(DIRT, c, DIRT_LAND) * (1.0 - 0.3 * golf.rut), dirt);
 
     // The strata. Pixels with no weight evaluate no noise. The bands are keyed to `height`, which
     // in a tile is the true bilinear surface, so 14-60 m strata don't slide across the LOD morph
@@ -3453,6 +3477,9 @@ fn paint(
     // A golf course is grass and sand.
     p.natural_a = mix(p.natural_a, vec3<f32>(0.0, golf.sand, 0.0), golf_cover);
     p.natural_b = mix(p.natural_b, vec3<f32>(0.0, 1.0 - golf.sand, 0.0), golf_cover);
+    // A tank circuit is bare soil.
+    p.natural_a = mix(p.natural_a, vec3<f32>(1.0, 0.0, 0.0), dirt);
+    p.natural_b *= 1.0 - dirt;
     // A court has the finest grain there is, sand's.
     p.natural_a = mix(p.natural_a, vec3<f32>(0.0, 1.0, 0.0), court_cover);
     p.natural_b *= 1.0 - court_cover;

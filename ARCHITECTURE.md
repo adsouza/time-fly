@@ -291,7 +291,7 @@ job. `flight_input` turns the devices into intent, `fly_camera` and `globe_fligh
 |---|---|
 | State and use cases | `clock`, `time`, `render_origin`, `application`, `region`, `flight_input`, `fly_camera`, `globe_flight`, `navigation`, `session` |
 | Adapters | `asset_retry`, `data`, `device_tilt`, `discoveries`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `updates`, `usage`, `web_startup`, `window_memory`, `work` |
-| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `boulders`, `cloud`, `clusters`, `creature`, `escalators`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `night`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `subway`, `swings`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `webgl`, `wildlife`, `wildlife_bridge` |
+| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `boulders`, `cloud`, `clusters`, `creature`, `escalators`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `night`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `subway`, `swings`, `tanks`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `webgl`, `wildlife`, `wildlife_bridge` |
 | Support & tools | `args`, `bench`, `build_features`, `check_data`, `diagnostics`, `gpu`, `hydro_check`, `ridged_bake`, `tables`, `task_pools`, `world_consistency` |
 <!-- /layers -->
 
@@ -642,6 +642,7 @@ the player's username and hostname go along only if they said so.
 | `AirportsPlugin` | `airports` | Local airfields: strips, aprons and buildings, and aircraft flying the field's schedule. |
 | `AirshipsPlugin` | `airships` | The airships of the year over their home towns, each flying its round by the clock. |
 | `BalloonsPlugin` | `balloons` | The gas and hot-air balloons of the year over the places they flew, each drifting round its box by the clock. |
+| `TanksPlugin` | `tanks` | The tanks of the year on their training grounds, each column going round its dirt circuit by the clock. |
 | `WarplanesPlugin` | `warplanes` | The military aircraft of the year near their bases, each flight going round its oval by the clock. |
 | `LandmarksPlugin` | `landmarks` | The landmarks reaching the region, in their stage, in three tiers by distance, with colliders. |
 | `VolcanoPlugin` | `volcano` | Dated volcanic activity (eruption plumes, fumarole steam, lava lakes, sulfur glow) that follows the region grid across stop changes. |
@@ -997,6 +998,12 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   never to touch, and gives each one's place, and whether a hot-air balloon's burner is lit, as
   functions of the clock. The shell draws one mesh per size and look, and shows the flame, which
   carries the burner's roar, while it burns. A gas balloon has a net and a trail rope instead.
+- **Tanks** (`tanks/`): `timefly_core::transport::tanks` holds each type's size and, from the
+  [training grounds' table](data/military/README.md), the circuit over each ground and the tanks
+  that drive it in which years. A tank's place, its lie on the drawn ground and how far each of its
+  tracks has run are functions of the clock. The models are `timefly_landmarks::tanks`; the running
+  gear is drawn at eight steps, and the one shown follows how far its track has run. The settlement
+  tiles paint the circuit's dirt and keep trees and houses off it (`timefly_settlement::tank_circuits`).
 - **Military aircraft** (`warplanes/`): `timefly_core::aviation::warplanes` holds each type's size
   and, from the [military aircraft's table](data/aviation/README.md#military-aircraft), which unit
   flew what near which base in which years. A flight's place, turn and lean on its oval are

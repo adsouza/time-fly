@@ -20,6 +20,7 @@ pub mod parts;
 pub mod presidents;
 pub mod stadium;
 pub mod surveyed_parts;
+pub mod tanks;
 #[cfg(feature = "test-support")]
 #[path = "test_json_tests.rs"]
 pub mod test_json;

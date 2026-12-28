@@ -1768,6 +1768,7 @@ impl TileJob {
         if !self.paddocks_laid {
             self.paddocks_laid = true;
             crate::paddocks::lay(source, self.key, &mut self.survey);
+            crate::tank_circuits::lay(source, self.key, &mut self.survey);
         }
         let basis = source.grid.spec.frame().basis();
         let stage = std::mem::replace(&mut self.stage, Stage::Done);

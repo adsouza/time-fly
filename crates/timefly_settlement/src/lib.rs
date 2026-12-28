@@ -41,6 +41,7 @@ pub mod street_trees;
 pub mod suburbs;
 pub mod survey;
 pub mod surveyed_city;
+pub mod tank_circuits;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_support;
 pub mod textures;

@@ -24,6 +24,8 @@ use timefly_worldgen::generate::{RegionGenerator, RegionSpec};
 mod ferry_ways;
 #[path = "real_bake_region/lighthouse_shores.rs"]
 mod lighthouse_shores;
+#[path = "real_bake_region/tank_grounds.rs"]
+mod tank_grounds;
 #[path = "real_bake_region/wreck_beds.rs"]
 mod wreck_beds;
 
@@ -6802,7 +6804,8 @@ fn around(p: bevy_math::DVec2, radius_m: f64) -> impl Iterator<Item = bevy_math:
 /// The ground of the region round `[lat, lon]`, for the lights that stand on it.
 fn drawn_round([lat, lon]: [f64; 2], age: YearsBp) -> lighthouse_shores::Drawn {
     let hydro = past_pass(age.0 / 1_000.0, true);
-    let climate = baked_region_climate(age.0 / 1_000.0);
+    // The bake holds whole thousands of years.
+    let climate = baked_region_climate((age.0 / 1_000.0).round());
     let (grid, frame, _) = region_grid_with_water(lat, lon, age.0, Some(&hydro), Some(&climate));
     lighthouse_shores::Drawn { grid, frame }
 }
@@ -6819,6 +6822,25 @@ fn lighthouses_stand_on_their_own_side_of_the_drawn_shore() {
         "beachy-head",
     ];
     lighthouse_shores::check([50.95, 0.85], &channel, drawn_round);
+}
+
+/// The tanks' circuits were traced over satellite pictures, which show neither the slope of the
+/// game's ground nor its streams.
+#[test]
+#[ignore = "reads the real bake and climate"]
+fn tanks_drive_on_dry_ground_no_steeper_than_they_climb() {
+    for (id, centre, year) in [
+        ("bovington", [50.71, -2.24], 1929),
+        ("fort-meade", [39.10, -76.74], 1929),
+        ("fort-knox", [37.95, -85.94], 1991),
+        ("kubinka", [55.55, 36.74], 1991),
+        ("munster", [53.03, 10.17], 1991),
+        ("puckapunyal", [-36.98, 145.05], 1991),
+        ("mount-fuji", [35.27, 138.86], 1991),
+        ("fort-irwin", [35.34, -116.60], 1991),
+    ] {
+        tank_grounds::check(id, centre, year, drawn_round);
+    }
 }
 
 /// Rewrites `data/landmarks/lighthouses/moved.json` after a change to the shore or the lights.

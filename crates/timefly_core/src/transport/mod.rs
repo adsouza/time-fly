@@ -9,6 +9,7 @@ pub mod escalator;
 pub mod historical;
 pub mod stock;
 pub mod subway;
+pub mod tanks;
 pub mod trucks;
 
 use crate::{
