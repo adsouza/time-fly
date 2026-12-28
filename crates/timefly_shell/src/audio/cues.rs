@@ -86,11 +86,24 @@ pub enum Cue {
     LavaLake,
     /// A fumarole's steady hiss (a loop).
     Fumarole,
+    /// A subway train coming into a station until it stands; an older one with squealing brakes.
+    SubwayArrive,
+    SubwayArriveOld,
+    /// One setting off and away, its motors singing; an older one, its motors growling.
+    SubwayLeave,
+    SubwayLeaveOld,
+    /// An express running through without a stop.
+    SubwayPass,
+    /// Its doors.
+    SubwayDoorsOpen,
+    SubwayDoorsClose,
+    /// Two notes before they close (synthesised: `tools/sounds/synth_cues.py`).
+    SubwayChime,
 }
 
 impl Cue {
     /// Every cue, for preloading and the tests.
-    pub const ALL: [Cue; 40] = [
+    pub const ALL: [Cue; 48] = [
         Cue::Songbird,
         Cue::Raptor,
         Cue::Parrot,
@@ -131,7 +144,32 @@ impl Cue {
         Cue::VolcanoBlast,
         Cue::LavaLake,
         Cue::Fumarole,
+        Cue::SubwayArrive,
+        Cue::SubwayArriveOld,
+        Cue::SubwayLeave,
+        Cue::SubwayLeaveOld,
+        Cue::SubwayPass,
+        Cue::SubwayDoorsOpen,
+        Cue::SubwayDoorsClose,
+        Cue::SubwayChime,
     ];
+
+    /// Whether it is only heard in one city's subway, so that its file is not fetched until the
+    /// fly is there.
+    pub fn is_subway(self) -> bool {
+        use Cue::*;
+        matches!(
+            self,
+            SubwayArrive
+                | SubwayArriveOld
+                | SubwayLeave
+                | SubwayLeaveOld
+                | SubwayPass
+                | SubwayDoorsOpen
+                | SubwayDoorsClose
+                | SubwayChime
+        )
+    }
 
     /// The cue's files under `assets/sounds/`.
     pub fn files(self) -> &'static [&'static str] {
@@ -178,12 +216,39 @@ impl Cue {
             BoatMotor => &["vehicles/boat_motor.ogg"],
             SailCreak => &["vehicles/sail_creak.ogg"],
             Oars => &["vehicles/oars.ogg"],
+            GeyserErupt | HotSpring | VolcanoRumble | VolcanoBlast | LavaLake | Fumarole => {
+                self.earth_files()
+            }
+            SubwayArrive | SubwayArriveOld | SubwayLeave | SubwayLeaveOld | SubwayPass
+            | SubwayDoorsOpen | SubwayDoorsClose | SubwayChime => self.subway_files(),
+        }
+    }
+
+    fn earth_files(self) -> &'static [&'static str] {
+        use Cue::*;
+        match self {
             GeyserErupt => &["earth/geyser_1.ogg", "earth/geyser_2.ogg"],
             HotSpring => &["earth/hot_spring.ogg"],
             VolcanoRumble => &["earth/volcano_rumble.ogg"],
             VolcanoBlast => &["earth/volcano_blast_1.ogg", "earth/volcano_blast_2.ogg"],
             LavaLake => &["earth/lava_lake.ogg"],
             Fumarole => &["earth/fumarole.ogg"],
+            _ => &[],
+        }
+    }
+
+    fn subway_files(self) -> &'static [&'static str] {
+        use Cue::*;
+        match self {
+            SubwayArrive => &["vehicles/subway_arrive_1.ogg"],
+            SubwayArriveOld => &["vehicles/subway_arrive_2.ogg"],
+            SubwayLeave => &["vehicles/subway_leave_1.ogg"],
+            SubwayLeaveOld => &["vehicles/subway_leave_2.ogg"],
+            SubwayPass => &["vehicles/subway_pass.ogg"],
+            SubwayDoorsOpen => &["vehicles/subway_doors_open.ogg"],
+            SubwayDoorsClose => &["vehicles/subway_doors_close.ogg"],
+            SubwayChime => &["vehicles/subway_chime.ogg"],
+            _ => &[],
         }
     }
 
@@ -209,6 +274,8 @@ impl Cue {
             SteamTrain => 700.0,
             PropPlane | SteamWhistle | TrainHorn => 1500.0,
             JetEngine => 2500.0,
+            SubwayDoorsOpen | SubwayDoorsClose | SubwayChime => 70.0,
+            SubwayArrive | SubwayArriveOld | SubwayLeave | SubwayLeaveOld | SubwayPass => 220.0,
         }
     }
 
