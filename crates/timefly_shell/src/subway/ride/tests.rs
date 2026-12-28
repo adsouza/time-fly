@@ -37,7 +37,7 @@ impl Rider {
             .init_resource::<SubwayObstacles>()
             .init_resource::<FlyCarry>()
             .init_resource::<FlyState>()
-            .insert_resource(TimeUpdateStrategy::ManualDuration(STEP))
+            .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::ZERO))
             .add_systems(Update, sync);
         let decks = Decks::new(&basis, year, |_| GROUND_M).expect("the lines");
         app.world_mut().spawn(ElevatedLines {
@@ -60,10 +60,26 @@ impl Rider {
         let raised = raised
             .into_iter()
             .map(|(_, s, site)| (s.stop.as_str(), site.anchor));
-        Self {
-            places: under.chain(raised).collect(),
-            app,
+        let places = under.chain(raised).collect();
+        let mut rider = Self { app, places };
+        rider.wait_for_the_station();
+        rider
+    }
+
+    /// The clock stands until the station is laid out, which takes a busy computer longer: the
+    /// same trains come first on every run.
+    fn wait_for_the_station(&mut self) {
+        let start = std::time::Instant::now();
+        let laid = |app: &App| {
+            let fly = app.world().resource::<FlyState>().pos_m;
+            app.world().resource::<Underground>().stations.contains(fly)
+        };
+        while !laid(&self.app) {
+            assert!(start.elapsed().as_secs() < 60, "no station");
+            self.step();
         }
+        let mut clock = self.app.world_mut().resource_mut::<TimeUpdateStrategy>();
+        *clock = TimeUpdateStrategy::ManualDuration(STEP);
     }
 
     fn fly(&self) -> FlyState {
