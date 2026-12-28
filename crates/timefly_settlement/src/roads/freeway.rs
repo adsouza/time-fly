@@ -334,6 +334,18 @@ fn covered_by_landmark(
 }
 
 impl Segment {
+    pub fn lanes(&self) -> u8 {
+        self.profile.lanes()
+    }
+
+    pub fn is_ramp(&self) -> bool {
+        self.profile.flags & RAMP != 0
+    }
+
+    pub fn two_way(&self) -> bool {
+        self.profile.flags & TWO_WAY != 0
+    }
+
     pub fn draw(
         self,
         source: &SettlementSource,

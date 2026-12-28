@@ -8,7 +8,8 @@
 mod translations;
 
 pub use translations::{
-    ShopfrontSign, SignLanguage, shop_name, shop_region, shopfront_sign, sign_language,
+    ShopfrontSign, SignLanguage, SignPlace, shop_name, shop_region, shopfront_sign, sign_language,
+    sign_place,
 };
 
 use crate::deep_time::YearCe;

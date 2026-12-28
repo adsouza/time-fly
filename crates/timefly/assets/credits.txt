@@ -220,6 +220,12 @@ Modern coastline
   Natural Earth, 1:10m land (version 5.1.1), public domain.
   Sampled on parallels spaced one arcminute apart. Made with Natural Earth.
 
+Manhattan's shopping streets
+  NYC Open Data: Storefronts Reported Vacant or Not (Department of Finance), Primary Land Use
+  Tax Lot Output (Department of City Planning) and Centerline (Office of Technology and
+  Innovation), read on 2026-12-27. https://opendata.cityofnewyork.us
+  The lots' fronts are joined into runs along each side of a street.
+
 Aerial tramways and gondolas
   (c) OpenStreetMap contributors. https://www.openstreetmap.org/copyright
   The separate data/aerialways/lines.bin database is available under ODbL 1.0.
@@ -492,9 +498,9 @@ Source Serif 4 (Regular)
 
 Noto Sans Bold and Noto Sans CJK Bold (SC, TC, JP, KR): streetfront signboard subsets
   Copyright The Noto Project Authors (https://github.com/notofonts/noto-fonts,
-  https://github.com/notofonts/noto-cjk). Used for commercial storefront signs in Cyrillic,
-  Greek, Vietnamese, Arabic, Persian, Devanagari, Bengali, Thai, Chinese, Japanese, and
-  Korean. Licensed under the SIL Open Font License 1.1 (OFL-Noto.txt).
+  https://github.com/notofonts/noto-cjk). Used for storefront, street and highway signs in
+  Cyrillic, Greek, Vietnamese, Arabic, Persian, Devanagari, Bengali, Thai, Chinese, Japanese,
+  and Korean. Licensed under the SIL Open Font License 1.1 (OFL-Noto.txt).
   Changes: subset with OpenType layout features retained, hinting instructions removed,
   and renamed "Time Fly Sign <script>".
 
