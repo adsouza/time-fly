@@ -5,6 +5,7 @@
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
+use std::collections::hash_map::Entry;
 use std::sync::Weak;
 
 use bevy::camera::visibility::RenderLayers;
@@ -136,12 +137,15 @@ impl DrawnRoads<'_> {
         let tile = self.tiles.shown.get(&key)?;
         let id = (tile.entity, cell);
         let mut surfaces = self.surfaces.borrow_mut();
-        if !surfaces.contains_key(&id) {
-            self.left.set(self.left.get().checked_sub(1)?);
-            let chunk = tile.layout.survey.chunks.get(&(cell.x, cell.y));
-            surfaces.insert(id, chunk.map(Surface::new).unwrap_or_default());
-        }
-        look(&surfaces[&id])
+        let surface = match surfaces.entry(id) {
+            Entry::Occupied(held) => held.into_mut(),
+            Entry::Vacant(free) => {
+                self.left.set(self.left.get().checked_sub(1)?);
+                let chunk = tile.layout.survey.chunks.get(&(cell.x, cell.y));
+                free.insert(chunk.map(Surface::new).unwrap_or_default())
+            }
+        };
+        look(surface)
     }
 }
 
