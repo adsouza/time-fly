@@ -25,6 +25,7 @@ use timefly_core::settlement::sites::{biome_at, drawn_water};
 use timefly_core::works::Work;
 use timefly_geom::Builder;
 
+use crate::street_detail::shop_props::{PATIO_OUT_M, patio_ends};
 use crate::street_detail::{Ground, Kerbs, Piece, Street, turn, v3, yaw};
 use crate::street_signs::dice;
 use crate::street_signs::seat::{BlockEdge, by_square, stands};
@@ -62,6 +63,11 @@ const BY_HORSE_M: f64 = 2.2;
 const BY_RACK_M: f64 = 1.0;
 /// How far (m) a trunk keeps from a work's ground, such as a subway stair's: half its bed's length.
 const BY_WORK_M: f64 = 0.9;
+/// How far (m) from its wall the way out of a tall building's door is kept free.
+const TO_KERB_M: f64 = 8.0;
+/// How far (m) a trunk keeps from a restaurant's patio, out from the wall and along it: half its
+/// bed each way and a little room.
+const BY_PATIO_M: [f64; 2] = [0.8, 1.0];
 /// The side (m) of the squares things in a tree's way are filed under.
 const CELL_M: f64 = 8.0;
 /// A railing's style is one neighbourhood's, this wide (m).
@@ -388,17 +394,27 @@ fn from_end(s: &Street, p: DVec2) -> Street {
 enum Obstacle {
     /// Anything within `reach` m of `at`.
     Round { at: DVec2, reach: f64 },
-    /// The way from a door at `at` out to the kerb, `half` m to each side.
-    Way { at: DVec2, out: DVec2, half: f64 },
+    /// The ground before a wall at `at`, out to `deep` m from it and `half` m to each side.
+    Way {
+        at: DVec2,
+        out: DVec2,
+        half: f64,
+        deep: f64,
+    },
 }
 
 impl Obstacle {
     fn blocks(&self, p: DVec2) -> bool {
         match *self {
             Self::Round { at, reach } => at.distance_squared(p) < reach * reach,
-            Self::Way { at, out, half } => {
+            Self::Way {
+                at,
+                out,
+                half,
+                deep,
+            } => {
                 let d = p - at;
-                (-1.0..8.0).contains(&d.dot(out)) && d.perp_dot(out).abs() < half
+                (-1.0..deep).contains(&d.dot(out)) && d.perp_dot(out).abs() < half
             }
         }
     }
@@ -459,6 +475,7 @@ impl Taken {
                     at: flat(door.at),
                     out: DVec2::new(f64::from(out.x), f64::from(out.z)),
                     half: f64::from(door.half_m()) + 1.2,
+                    deep: TO_KERB_M,
                 });
                 return;
             }
@@ -480,6 +497,23 @@ impl Taken {
                 for k in 0..=steps as usize {
                     self.wires.insert(cell(a.lerp(b, k as f64 / steps)), ());
                 }
+                return;
+            }
+            Piece::Shopfront {
+                at,
+                facing,
+                width,
+                patio: true,
+                ..
+            } => {
+                let turned = turn(*facing);
+                let [lo, hi] = patio_ends(*width);
+                self.file(Obstacle::Way {
+                    at: flat(*at + turned * Vec3::Z * ((lo + hi) * 0.5)),
+                    out: flat(turned * Vec3::X),
+                    half: f64::from(hi - lo) * 0.5 + BY_PATIO_M[1],
+                    deep: f64::from(PATIO_OUT_M) + BY_PATIO_M[0],
+                });
                 return;
             }
             Piece::Slab { .. }
@@ -908,6 +942,7 @@ mod tests {
             at: DVec2::ZERO,
             out: DVec2::Y,
             half: 3.0,
+            deep: TO_KERB_M,
         };
         assert!(door.blocks(DVec2::new(2.0, 4.0)));
         assert!(!door.blocks(DVec2::new(4.0, 4.0)) && !door.blocks(DVec2::new(0.0, -4.0)));
@@ -958,6 +993,41 @@ mod tests {
         }
         assert!(!taken.free(DVec2::new(7.5, 0.0)));
         assert!(taken.free(DVec2::new(8.0, 0.0)));
+    }
+
+    /// A patio takes some of a sidewalk (2.8 m wide at least) but leaves a wide one its trees.
+    #[test]
+    fn trees_make_way_for_a_restaurants_patio() {
+        use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, ShopEra};
+        let taken = |patio| {
+            let mut taken = Taken::default();
+            taken.piece(&Piece::Shopfront {
+                at: Vec3::ZERO,
+                facing: 0.0,
+                width: 5.0,
+                height: 3.5,
+                shop_id: 0,
+                lang: None,
+                era: ShopEra::Modern,
+                emblem: PharmacyEmblem::GreenCross,
+                wire_to: None,
+                patio,
+            });
+            taken
+        };
+        for (sidewalk_m, along, free) in [
+            (2.8, 0.0, false),
+            (3.3, 0.0, false),
+            (3.5, 0.0, true),
+            (2.8, -3.2, false),
+            (2.8, -3.4, true),
+            // Before the door, on the other side of it.
+            (2.8, 2.4, true),
+        ] {
+            let p = DVec2::new(sidewalk_m - FROM_KERB_M, along);
+            assert_eq!(taken(true).free(p), free, "{sidewalk_m} {along}");
+            assert!(taken(false).free(p));
+        }
     }
 
     #[test]

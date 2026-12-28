@@ -8,6 +8,8 @@
 //!   alike, those with a floor under their shade too. The region's sun becomes a full moon: the
 //!   same light from the same place, bluer ([`air_light`]). The sky, the fog and the cloud have
 //!   night colours of their own (`crate::sky`, `crate::cloud`).
+//! - **Lit windows.** The settlements' shader tells the night by that lowered exposure and lights
+//!   some of a modern facade's windows (`window_light` in settlement.wesl).
 //! - **The sky.** [`night_sky`] gives the dome the auroras and the Milky Way; [`stars`] draws the stars
 //!   and the constellations of the region's date.
 //! - **The globe** draws the auroras' ovals in its shell of air ([`globe_aurora`]), and its sun sinks
@@ -223,6 +225,17 @@ mod tests {
         let off = color.to_linear().to_vec4() - REGION_SUN_COLOR.to_linear().to_vec4();
         assert!(off.length() < 1e-5);
         assert!((night_gain(1.0) * night_grading(1.0).global.exposure.exp2() - 1.0).abs() < 1e-5);
+    }
+
+    /// The shader that lights the windows works the night out from the camera's exposure.
+    #[test]
+    fn the_settlements_shader_knows_how_dark_a_night_is() {
+        let shader = include_str!("../../../timefly/assets/shaders/settlement.wesl");
+        assert!(shader.contains(&format!("const NIGHT_STOPS: f32 = {NIGHT_STOPS};")));
+        for night in [0.0, 0.4, 1.0] {
+            let told = -night_grading(night).global.exposure / NIGHT_STOPS;
+            assert!((told - night).abs() < 1e-6);
+        }
     }
 
     #[test]

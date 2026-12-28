@@ -17,6 +17,8 @@
 //!   boats touch within one (`Timetable`), none ever do. A round's start is moved until it
 //!   keeps clear of those before it, and a round that never does is left out.
 //! - **Berths** (`berths`): where boats lie along the walls out of everyone's way.
+//! - **Pools** ([`pool_traffic`]): a landmark's pool has no network, but one course and its berths,
+//!   both given.
 
 use std::collections::{BinaryHeap, HashMap, HashSet};
 
@@ -1041,6 +1043,25 @@ pub async fn traffic(
         }
     }
     out
+}
+
+/// The traffic of `service` on a pool: boats spread evenly round its one closed `course`, by their
+/// number to the length of it and at least one, and others lying at `berths`.
+pub fn pool_traffic(course: &[DVec2], berths: Vec<Pose>, service: &Service) -> Traffic {
+    /// How far (m) on each side its corners are rounded over.
+    const ROUNDING_M: f64 = 3.0;
+    let mut round = Round::new(smoothed(resampled(course), ROUNDING_M));
+    let boats = (service.traffic_per_100km * round.length_m / 100_000.0).round();
+    round.lap_s = round.length_m / service.speed_mps;
+    Traffic {
+        fleet: Fleet {
+            hull: service.hull,
+            speed_mps: service.speed_mps,
+            headway_s: round.lap_s / boats.max(1.0),
+        },
+        rounds: vec![round],
+        berths,
+    }
 }
 
 /// A channel shorter than this (m) has no shuttle of its own.
