@@ -278,7 +278,7 @@ job. `flight_input` turns the devices into intent, `fly_camera` and `globe_fligh
 | Layer | Modules |
 |---|---|
 | State and use cases | `clock`, `time`, `render_origin`, `application`, `region`, `flight_input`, `fly_camera`, `globe_flight`, `navigation`, `session` |
-| Adapters | `asset_retry`, `data`, `device_tilt`, `discoveries`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `usage`, `web_startup`, `window_memory`, `work` |
+| Adapters | `asset_retry`, `data`, `device_tilt`, `discoveries`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `updates`, `usage`, `web_startup`, `window_memory`, `work` |
 | Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `boulders`, `cloud`, `clusters`, `creature`, `escalators`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `night`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `subway`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `webgl`, `wildlife`, `wildlife_bridge` |
 | Support & tools | `args`, `bench`, `build_features`, `check_data`, `diagnostics`, `gpu`, `hydro_check`, `ridged_bake`, `tables`, `task_pools`, `world_consistency` |
 <!-- /layers -->
@@ -639,6 +639,7 @@ tally (`discoveries`) says they saw. It never sends the page's address, which ca
 | `ShotRestorePlugin` | `session::snapshot` | Restores captured bug-shot camera/pose state. |
 | `SoundPlugin` | `audio` | Kira audio beds and cues (enabled in plain play; silent in benches and headless tools). |
 | `WindowMemoryPlugin` | `window_memory` | Remembers and restores native window size/position across launches. |
+| `UpdatesPlugin` | `updates` | Looks for another release of the Mac app, downloads it when asked, and ends the game to swap them. |
 
 Benchmarks (`--scrub-bench`, `--region-bench`, `--low-flight-bench`, `--journey-bench`) add their
 own plugins from `bench/`. The low-flight bench flies the region bench's machinery low over the
@@ -1274,6 +1275,14 @@ The same code builds for both targets. The main differences are:
   script runs it against the new release before that becomes the latest. So no other release of
   this repository may be marked as the latest. The program has only the linker's ad-hoc signature,
   which macOS accepts because `curl` sets no quarantine mark.
+- **Mac updates.** Each release also holds `time-fly-app.json`, the commit, size and SHA-256 of its
+  archive. At launch the packaged app (`updates`) compares the latest release's commit with the one
+  in its own `Info.plist`, and `ui::update_notice` offers the release if they differ, so marking an
+  older release as the latest takes players back to it. A click downloads the archive, checks it,
+  unpacks it with macOS's `tar` beside the installed app and ends the game. `main` then swaps the two
+  by renaming and opens the new one. A failure leaves the old app. `TIMEFLY_OFFLINE=1` turns the
+  check off. To try an update without publishing one, compile with `TIMEFLY_STAND_IN_RELEASES` set to
+  the address of a server that answers as GitHub's releases do. It may be plain HTTP.
 - **Terrain and railway pins.** Pages and slim package staging check these pins.
   After an intentional dataset update, verify
   the raw bake with `python3 packaging/check_railways.py crates/timefly/assets/railways`.

@@ -32,8 +32,9 @@ notes="For Macs with Apple silicon. Built from [\`${commit:0:7}\`](https://githu
 
 Install it with [the Terminal command in the README](https://github.com/$GH_REPO#download-for-mac), not from the links below: macOS blocks this program when a browser downloaded it."
 
-# gh uploads to a hidden draft and publishes it when both files are up.
+# gh uploads to a hidden draft and publishes it when all the files are up.
 gh release create "$version" "$dist/time-fly-app.tar.xz" "$dist/time-fly-app.tar.xz.sha256" \
+  "$dist/time-fly-app.json" \
   --prerelease --target "$commit" --title "Time Fly for Mac, ${version#mac-}" --notes "$notes"
 
 # The exact text players copy, the README's only zsh block, with this version for the latest.
@@ -52,6 +53,8 @@ gh release edit "$version" --prerelease=false --latest
 for _ in 1 2 3 4 5 6; do
   latest=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "$releases/latest")
   if [ "$latest" = "$releases/tag/$version" ]; then
+    # What an installed game reads to learn of this version.
+    curl -fsSL "$releases/latest/download/time-fly-app.json" | cmp - "$dist/time-fly-app.json"
     echo "$version is the latest release"
     exit 0
   fi

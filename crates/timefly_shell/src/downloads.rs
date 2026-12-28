@@ -80,7 +80,20 @@ pub(crate) fn table_agent() -> ureq::Agent {
         .into()
 }
 
-/// How long a table's download may stand still.
+/// The clients for a release of the game ([`crate::updates`]): one that shows where GitHub
+/// redirects to, and one that goes there. Only a stand-in for GitHub may do without HTTPS.
+pub(crate) fn release_agents(https_only: bool) -> [ureq::Agent; 2] {
+    [0, 5].map(|redirects| {
+        agent_config()
+            .https_only(https_only)
+            .max_redirects(redirects)
+            .timeout_per_read(Some(STALL_LIMIT))
+            .build()
+            .into()
+    })
+}
+
+/// How long a table's or a release's download may stand still.
 const STALL_LIMIT: Duration = Duration::from_secs(25);
 
 fn agent_config() -> ureq::config::ConfigBuilder<ureq::typestate::AgentScope> {

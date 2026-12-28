@@ -60,6 +60,8 @@ pub mod terrain;
 pub mod textures;
 pub mod time;
 pub mod ui_bridge;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod updates;
 pub mod usage;
 pub mod volcano;
 pub mod voxel_bridge;

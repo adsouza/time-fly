@@ -29,7 +29,7 @@ On a Mac with Apple silicon (M1 or later) and macOS 13 or later, paste this into
 )
 ```
 
-Then start Time Fly from Spotlight or Finder like any other app. To update, quit the game and paste the command again. Your settings and saved flight are kept elsewhere, so they stay. Get the game this way rather than from the [release page](https://github.com/adsouza/time-fly/releases): the program isn't notarized by Apple, so macOS blocks a copy that a browser downloaded. Like the slim Linux packages [below](#desktop-data-and-desktop-packages), it downloads the world tables (several dozen MB) at first launch, and more as you explore.
+Then start Time Fly from Spotlight or Finder like any other app. When there is a newer version, the game says so in its top-left corner: click it to download the update and restart where you were, or `Later` to be asked again at the next launch. You can also quit the game and paste the command again. Your settings and saved flight are kept elsewhere, so they stay. Get the game this way rather than from the [release page](https://github.com/adsouza/time-fly/releases): the program isn't notarized by Apple, so macOS blocks a copy that a browser downloaded. Like the slim Linux packages [below](#desktop-data-and-desktop-packages), it downloads the world tables (several dozen MB) at first launch, and more as you explore.
 
 ## Keyboard and mouse controls
 

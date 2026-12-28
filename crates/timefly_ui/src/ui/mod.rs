@@ -38,6 +38,8 @@ pub mod swim_note;
 pub mod tally;
 pub mod throttle;
 pub mod tilt_button;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod update_notice;
 mod wider_names;
 
 use bevy::picking::hover::Hovered;
@@ -131,6 +133,8 @@ impl Plugin for GameUiPlugins {
         .add_plugins(sound_panel::SoundPanelPlugin)
         .init_resource::<PointerOverUi>()
         .add_systems(PreUpdate, track_pointer_over_ui);
+        #[cfg(not(target_arch = "wasm32"))]
+        app.add_plugins(update_notice::UpdateNoticePlugin);
     }
 }
 

@@ -35,6 +35,37 @@ pub(crate) fn cache_file(path: &Path, bytes: &[u8]) -> io::Result<()> {
     publish(path, bytes)
 }
 
+/// Makes `folder` an empty one, whatever it held.
+#[cfg(not(target_arch = "wasm32"))]
+#[tracing::instrument(level = "debug", err(level = "warn"))]
+pub(crate) fn empty_folder(folder: &Path) -> io::Result<()> {
+    remove_folder(folder)?;
+    std::fs::create_dir_all(folder)
+}
+
+/// Removes `folder` and all it holds, if there is one.
+#[cfg(not(target_arch = "wasm32"))]
+#[tracing::instrument(level = "debug", err(level = "warn"))]
+pub(crate) fn remove_folder(folder: &Path) -> io::Result<()> {
+    match std::fs::remove_dir_all(folder) {
+        Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e),
+        _ => Ok(()),
+    }
+}
+
+/// Puts the folder `new` in the place of `current`, which goes to `aside`. All three are on one
+/// disk. A failure leaves `current` where it was.
+#[cfg(not(target_arch = "wasm32"))]
+#[tracing::instrument(level = "debug", err(level = "warn"))]
+pub(crate) fn swap_folder(current: &Path, new: &Path, aside: &Path) -> io::Result<()> {
+    std::fs::rename(current, aside)?;
+    std::fs::rename(new, current).inspect_err(|_| {
+        if let Err(error) = std::fs::rename(aside, current) {
+            tracing::error!(%error, ?aside, "the old folder did not go back");
+        }
+    })
+}
+
 /// Replace native state, logging failures once at this seam (spec §20).
 #[tracing::instrument(level = "debug", skip(bytes), fields(len = bytes.len()), err(level = "warn"))]
 pub(crate) fn replace(path: &Path, bytes: &[u8]) -> io::Result<()> {
