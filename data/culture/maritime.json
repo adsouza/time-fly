@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "about": "The vessel table (M5 plan D8, Tasks 13 and 19). Corridors reuse later waypoints and densities are estimates. Edo coastal traders use the junk model and Bengali boats use the river barge as visual approximations. Each type gives a vessel's hull, speed, look and the span it was in use; each vessel entry puts a type on one water (a river reach, a lake, a coast or a sea lane) for an era inside the type's span. A boating place is a town whose canals are its streets: its boats go on rounds through them, and a line of water buses up and down one canal, waiting at its stops. Eras are years like \"2600 BCE\", \"1950 CE\" or \"present\", both ends included. Sizes the evidence doesn't give are calls, listed with their entry. A submarine's draft is the depth of its keel with its periscope up. Coasts and sea lanes are polylines of waypoints at sea; Task 20 validates the whole lane against the era's ocean and depth.",
+  "about": "The vessel table (M5 plan D8, Tasks 13 and 19). Corridors reuse later waypoints and densities are estimates. Edo coastal traders use the junk model and Bengali boats use the river barge as visual approximations. Each type gives a vessel's hull, speed, look and the span it was in use; each vessel entry puts a type on one water (a river reach, a lake, a coast or a sea lane) for an era inside the type's span. A boating place is a town whose canals are its streets: its boats go on rounds through them, and a line of water buses up and down one canal, waiting at its stops. One with a pool is part of a landmark: its boats go round one course on it. Eras are years like \"2600 BCE\", \"1950 CE\" or \"present\", both ends included. Sizes the evidence doesn't give are calls, listed with their entry. A submarine's draft is the depth of its keel with its periscope up. Coasts and sea lanes are polylines of waypoints at sea; Task 20 validates the whole lane against the era's ocean and depth.",
   "types": [
     {
       "id": "harappan-river-boat",
@@ -1317,6 +1317,30 @@
       ],
       "citations": [
         "OpenStreetMap contributors (ODbL), read through Overture Maps release 2026-11-18.0: the shores, piers and ferry terminals"
+      ]
+    },
+    {
+      "id": "las-vegas-venetian",
+      "name": "Lagoon of the Venetian, Las Vegas",
+      "at": [36.121704, -115.1697],
+      "reaches": [],
+      "pool": {
+        "landmark": "lasvegas-venetian",
+        "water_m": 0.62,
+        "course_m": [
+          [-105.8, -47], [-105.8, -68], [-103, -78], [-98.5, -88], [-92, -98], [-85.5, -104.6],
+          [-78.5, -105.6], [-75.2, -101.2], [-79, -97.2], [-86, -95], [-93, -90], [-97.2, -80],
+          [-98.4, -68], [-98.4, -47], [-97.6, -41.5], [-100, -37.6], [-103.6, -38.2], [-105.6, -42]
+        ],
+        "moorings_m": [[-90.9, -74.5, 90.8], [-91.3, -37.5, 90.8], [-60, -90.6, 0]]
+      },
+      "calls": [
+        "pool: metres east and south of the landmark's middle; its outline is `lagoon` in data/landmarks/sites/las-vegas.json, its surface the model's",
+        "course: drawn by hand, under the bridge to the palace's doors and back; the moorings lie between the model's painted posts"
+      ],
+      "citations": [
+        "OpenStreetMap contributors (ODbL), read through Overture Maps release 2026-11-18.0: the lagoon's outline",
+        "The Venetian Resort, Gondola rides: the outdoor ride goes round the lagoon before the Doge's Palace, facing the Strip. https://www.venetianlasvegas.com/resort/attractions/gondola-rides.html"
       ]
     }
   ],
@@ -8769,6 +8793,21 @@
       "traffic_per_100km": 640.0,
       "citations": [
         "Some 400 gondolas today, most of them on the canals of the middle of the city: Wikipedia, Gondola. https://en.wikipedia.org/wiki/Gondola"
+      ]
+    },
+    {
+      "id": "las-vegas-venetian-gondolas",
+      "type": "gondola",
+      "culture": "American",
+      "water": { "kind": "boating", "place": "las-vegas-venetian" },
+      "era": ["1999 CE", "present"],
+      "traffic_per_100km": 1920.0,
+      "calls": [
+        "traffic: three boats on the lagoon's one round of 156 m"
+      ],
+      "citations": [
+        "The Venetian Resort, Gondola rides: the outdoor ride goes round the lagoon before the Doge's Palace, facing the Strip. https://www.venetianlasvegas.com/resort/attractions/gondola-rides.html",
+        "Wikipedia, The Venetian Las Vegas: opened 3 May 1999. https://en.wikipedia.org/wiki/The_Venetian_Las_Vegas"
       ]
     },
     {
