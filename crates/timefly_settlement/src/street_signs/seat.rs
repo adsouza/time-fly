@@ -30,7 +30,7 @@ fn geo(basis: &FrameBasis, p: DVec2) -> GeoDir {
 }
 
 /// `look` by the place's square, each looked up once.
-fn by_square<T: Copy>(
+pub(crate) fn by_square<T: Copy>(
     basis: &FrameBasis,
     look: impl Fn(GeoDir) -> Option<T>,
 ) -> impl FnMut(DVec2) -> Option<T> {
@@ -44,7 +44,7 @@ fn by_square<T: Copy>(
 }
 
 /// Whether a post may stand at `p`: off the carriageways and the buildings, and dry.
-fn stands(survey: &Survey, ground: &impl Ground, p: DVec2) -> bool {
+pub(crate) fn stands(survey: &Survey, ground: &impl Ground, p: DVec2) -> bool {
     let on_street = |(a, b, half): (DVec2, DVec2, f64)| {
         let d = b - a;
         let t = ((p - a).dot(d) / d.length_squared().max(1e-9)).clamp(0.0, 1.0);

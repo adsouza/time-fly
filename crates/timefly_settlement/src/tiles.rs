@@ -2669,8 +2669,8 @@ impl TileJob {
     }
 
     /// Lays what hangs on the walls and stands by them once every building does: the awnings
-    /// over tall buildings' doors, the shops round them, and the street and highway signs
-    /// ([`crate::street_signs`]).
+    /// over tall buildings' doors, the shops round them, the street and highway signs
+    /// ([`crate::street_signs`]), and the bins at the corners.
     fn seat_fronts_and_signs(
         &mut self,
         source: &SettlementSource,
@@ -2681,11 +2681,15 @@ impl TileJob {
         let gen_edges = collect_gen_block_edges(&self.sites, &self.survey, basis);
         let doors = seat::canopies(&self.survey, &self.buildings, &gen_edges, source, &ground);
         self.seat_shopfronts(source, basis, &gen_edges, &doors);
+        let rails = source.rails.as_deref();
+        crate::street_detail::bike_racks::clear(&mut self.survey, rails, &ground, &doors);
         for door in doors {
             self.survey
                 .lay_street_piece(crate::street_detail::Piece::Canopy(door));
         }
+        let crossings = self.survey.crossings.clone();
         seat::put_up(&mut self.survey, &self.buildings, source, &ground);
+        crate::street_detail::street_bins::put_out(&mut self.survey, &crossings, source, &ground);
     }
 
     /// Lays procedural ground-floor commercial storefronts on the street-facing walls of this
