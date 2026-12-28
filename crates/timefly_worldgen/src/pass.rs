@@ -17,10 +17,12 @@ use timefly_core::hydrology::{
     hydro_lattice_for,
 };
 use timefly_core::region::coarse::{
-    FieldError, SnapshotField, frames_needed, snapshot_field, snapshot_sea_level_anomaly_m,
+    CoarseField, FieldError, SnapshotField, frames_needed, snapshot_field,
+    snapshot_sea_level_anomaly_m,
 };
 use timefly_core::region::tiles::TileSet;
 use timefly_core::surface::Timeline;
+use timefly_core::vegetation::iceland;
 use timefly_core::work::{Checkpoint, Step};
 
 use crate::ready::ReadyError;
@@ -166,7 +168,8 @@ impl HydroInputs {
 
     /// The era's biomes on an `n`-per-face cube for the globe's paint near the dive
     /// ([`GlobeBiomes`]), from these inputs and their pass `hydro`: the field and climate the
-    /// era's regions read (the climate only up to [`CLIMATE_MAX_KA`], as region jobs take it).
+    /// era's regions read (the climate only up to [`CLIMATE_MAX_KA`], as region jobs take it),
+    /// with Iceland as open as its woods' history has it ([`iceland::from_afar`]).
     /// `None` when the field cannot be built.
     pub async fn globe_biomes(
         &self,
@@ -177,18 +180,19 @@ impl HydroInputs {
         let field = self.field().ok()?;
         let climate = self.region_climate();
         let anomaly = snapshot_sea_level_anomaly_m(&self.timeline, self.age.myr());
-        Some(
-            GlobeBiomes::build_sliced(
-                n,
-                &field,
-                hydro,
-                climate.as_ref(),
-                self.age,
-                anomaly,
-                checkpoint,
-            )
-            .await,
+        let mut biomes = GlobeBiomes::build_sliced(
+            n,
+            &field,
+            hydro,
+            climate.as_ref(),
+            self.age,
+            anomaly,
+            checkpoint,
         )
+        .await;
+        let height_m = |dir| field.sample_sparse(dir).elevation_m;
+        biomes.retake(|dir, biome| iceland::from_afar(self.age, dir, height_m, biome));
+        Some(biomes)
     }
 }
 

@@ -56,7 +56,8 @@ pub fn detail_ecology(grid: &RegionGrid, x_m: f64, z_m: f64) -> [f32; 2] {
 
 /// The drawn height of an unmorphed vertex of LOD `lod` at `cell` (finest cells from the root's
 /// minimum corner, a multiple of `2^lod` on each axis): [`blended_height_m`] at its exact local
-/// position, lowered onto its river floor and under standing water ([`lowered_m`]), plus [`detail_relief_m`] there with offset 0, the ecology of [`detail_ecology`] and
+/// position, lowered onto its river floor and under standing water ([`lowered_m`]), plus [`detail_relief_m`] there with offset 0 (none on a level ground,
+/// [`crate::region::level_ground`]), the ecology of [`detail_ecology`] and
 /// quads `FINEST_QUAD_M × 2^lod` wide, plus the rock layers' offset ([`super::strata`]) in a
 /// canyon's zone.
 pub fn vertex_ground_m(grid: &RegionGrid, settings: &LodSettings, cell: [u32; 2], lod: u32) -> f32 {
@@ -76,6 +77,7 @@ pub fn vertex_ground_m(grid: &RegionGrid, settings: &LodSettings, cell: [u32; 2]
     let blended = quad_height_m(grid, x, z, lod_quad);
     // Summed as the shader sums them: the relief and the rock layers, then the ground.
     let relief = detail_relief_m(cell, [0.0, 0.0], roughness, water_fade, lod_quad)
+        * grid.inner.level_ground().relief_share(x, z)
         + vertex_strata_m(grid, x, z, blended, cell, water_fade, lod_quad);
     lowered_m(&grid.inner, settings, cell, lod, blended) + relief
 }

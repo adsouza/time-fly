@@ -84,7 +84,7 @@ def test_a_two_way_ring_is_driven_both_ways():
 
 
 @pytest.mark.parametrize(
-    "city, least", [("london", (5_000, 3_000, 5_000)), ("karachi", (4_000, 40, 400))]
+    "city, least", [("london", (5_000, 3_000, 5_000)), ("karachi", (4_000, 40, 400)), ("new_york", (2_000, 1_000, 6_000))]
 )
 def test_the_shipped_streets_read_back_whole(city, least, monkeypatch):
     monkeypatch.setattr(buses, "BOX", buses.CITIES[city])

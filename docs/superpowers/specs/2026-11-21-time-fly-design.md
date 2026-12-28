@@ -432,7 +432,7 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 | `transport` | dated railways, streetcars, cable railways and ropeways: when each runs, its rolling stock | shared, cell_map, packed, region, sha256 |
 | `culture` | the chronology, the regions it captions and the captions' wording | shared, globe, hydrology, landmarks, packed, region |
 | `terrain` | region terrain geometry, detail relief and the drawn ground | geo, hydrology, region |
-| `works` | the ground built works take in a region: airport strips, landmarks and rail track | shared, aviation, cell_map, hydrology, landmarks, lookup, region, transport |
+| `works` | the ground built works take in a region: airport strips, landmarks and rail track | shared, aviation, cell_map, hydrology, landmarks, lookup, packed, region, transport |
 | `landuse` | population, cropland, grazing and built-up shares; arrival; field crops | shared, culture, formats, packed, ranges, region, table_read |
 | `shore_walk` | the walk of an animal down the bank into the water and back | region, terrain |
 | `spatial` | the shared settlement and plant lattice | cube, geo, region, terrain |

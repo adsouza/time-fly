@@ -1,5 +1,5 @@
-//! London's and Karachi's buses, of the kinds that drove in the year shown, driving the streets
-//! about the fly
+//! London's and Karachi's buses and New York's ambulances, of the kinds that drove in the year
+//! shown, driving the streets about the fly
 //! ([`timefly_core::transport::buses`]): puts them where the core's motion says, on the roads the
 //! settlement tiles draw. The traffic lights they change are drawn with the rest of the street
 //! detail ([`super::street_detail`]).
@@ -45,6 +45,8 @@ const CHUNKS_PER_FRAME: u32 = 2;
 const STRIP_REACH_M: f64 = 24.0;
 /// How many buses are heard at once, the nearest: the other sounds need room too.
 const HEARD: usize = 2;
+/// How long (s) one half of an ambulance's lamps shine before the other half do.
+const BEAT_S: f64 = 0.33;
 
 /// A junction has traffic lights where a signal is drawn within this distance (m) of its middle.
 const SIGNAL_REACH_M: f64 = 20.0;
@@ -74,8 +76,15 @@ struct Local {
 struct Drawn {
     root: Entity,
     body: Entity,
+    lamps: Lamps,
     team: Option<DrawnTeam>,
     origin: DVec3,
+}
+
+/// An ambulance's lamps, each with its turn, and whose turn it is: no one's off a call.
+struct Lamps {
+    all: Vec<(Entity, bool)>,
+    shining: Option<bool>,
 }
 
 /// A horse bus's horses and wheels.
@@ -145,7 +154,7 @@ fn finish(paint: Paint, kind: Kind, id: u32) -> ([u8; 3], Finish) {
     let coat = horses::COATS[id / 2 % horses::COATS.len()];
     match paint {
         Paint::Fixed(colour) => (colour, Finish::Gloss),
-        Paint::Lit(colour) => (colour, Finish::Lit),
+        Paint::Lit(colour) | Paint::Flash(colour, _) => (colour, Finish::Lit),
         Paint::Livery => (livery(kind, id)[0], Finish::Gloss),
         Paint::Trim => (livery(kind, id)[1], Finish::Gloss),
         Paint::Coat => (coat.0, Finish::Matt),
@@ -287,11 +296,17 @@ fn voice(kind: Kind, speed: f64) -> Option<Voice> {
 }
 
 /// What a bus of `kind` plays as it comes toward the listener at `closing` m/s: Karachi's
-/// minibuses play film songs, which fall in pitch as they race by.
-fn music(kind: Kind, closing: f64) -> Option<Voice> {
+/// minibuses play film songs, and an ambulance on a call its siren. They fall in pitch as they
+/// race by.
+fn music(kind: Kind, on_call: bool, closing: f64) -> Option<Voice> {
     const SOUND_MS: f64 = 343.0;
     let rate = SOUND_MS / (SOUND_MS - closing);
-    (kind == Kind::Minibus).then(|| Voice::pitched(Cue::FilmSong, rate as f32))
+    let cue = match kind {
+        Kind::Minibus => Cue::FilmSong,
+        _ if on_call => Cue::Siren,
+        _ => return None,
+    };
+    Some(Voice::pitched(cue, rate as f32))
 }
 
 /// Drives the buses about the fly over a town, in the years that had any.
@@ -336,7 +351,7 @@ pub(super) fn drive(
         grid,
         basis: scene.grid.spec.frame().basis(),
         mapped_lights: year == CalendarYear::PRESENT,
-        fleet: Fleet::new(time.elapsed().as_millis() as u64, mix),
+        fleet: Fleet::new(time.elapsed().as_millis() as u64, mix, town.most()),
         drawn: HashMap::new(),
         surfaces: HashMap::new(),
     });
@@ -346,7 +361,8 @@ pub(super) fn drive(
         meshes: &mut meshes,
         materials: &mut materials,
     };
-    local.draw(&mut commands, &mut paintshop, fly.pos_m);
+    let beat = ((time.elapsed_secs_f64() / BEAT_S) as u64).is_multiple_of(2);
+    local.draw(&mut commands, &mut paintshop, fly.pos_m, beat);
 }
 
 impl Local {
@@ -368,7 +384,8 @@ impl Local {
     }
 
     /// Puts each bus's entity where the bus is, and takes away those of the buses gone.
-    fn draw(&mut self, commands: &mut Commands, shop: &mut Paintshop, eye: DVec3) {
+    /// `beat` is the turn of the lamps that shine.
+    fn draw(&mut self, commands: &mut Commands, shop: &mut Paintshop, eye: DVec3, beat: bool) {
         let buses = &self.fleet.buses;
         self.drawn.retain(|id, drawn| {
             let keep = buses.iter().any(|b| b.id == *id);
@@ -399,13 +416,14 @@ impl Local {
             let mut body = commands.entity(drawn.body);
             body.insert(placed(pose, drawn.origin));
             let closing = pose.ahead.dot((eye - pose.at).normalize_or_zero()) * bus.speed();
-            match music(bus.kind, closing).filter(|_| rank < HEARD) {
+            match music(bus.kind, bus.on_call(), closing).filter(|_| rank < HEARD) {
                 Some(voice) => body.insert(SoundLoop {
                     voice,
                     at_m: pose.at + DVec3::Y * 2.0,
                 }),
                 None => body.remove::<SoundLoop>(),
             };
+            drawn.lamps.shine(commands, bus.on_call().then_some(beat));
             if let Some((team, at)) = drawn.team.as_mut().zip(bus.team()) {
                 commands.entity(team.root).insert(placed(at, drawn.origin));
                 let look = shop.looks.kinds.get(&bus.kind);
@@ -413,6 +431,23 @@ impl Local {
                     team.step(commands, look, bus);
                 }
             }
+        }
+    }
+}
+
+impl Lamps {
+    fn shine(&mut self, commands: &mut Commands, now: Option<bool>) {
+        if self.shining == now {
+            return;
+        }
+        self.shining = now;
+        for (lamp, turn) in &self.all {
+            let look = if now == Some(*turn) {
+                Visibility::Inherited
+            } else {
+                Visibility::Hidden
+            };
+            commands.entity(*lamp).insert(look);
         }
     }
 }
@@ -489,7 +524,19 @@ impl Paintshop<'_> {
         let found = Spottable::new(Find::bus(kind), size);
         let bus = (part(root), track, body(solid(kind)), found);
         let bus = commands.spawn(bus).id();
-        paint(commands, bus, &look.parts);
+        let parts = paint(commands, bus, &look.parts);
+        let lamps = parts.into_iter().zip(&look.parts);
+        let mut lamps = Lamps {
+            all: lamps
+                .filter_map(|(part, (_, paint))| match paint {
+                    Paint::Flash(_, turn) => Some((part, *turn)),
+                    _ => None,
+                })
+                .collect(),
+            // So that they go out first.
+            shining: Some(true),
+        };
+        lamps.shine(commands, None);
         let route = id as usize % look.signs.len();
         paint(commands, bus, &look.signs[route..=route]);
         let team = look.team.as_ref().map(|look| {
@@ -515,6 +562,7 @@ impl Paintshop<'_> {
         Drawn {
             root,
             body: bus,
+            lamps,
             team,
             origin,
         }

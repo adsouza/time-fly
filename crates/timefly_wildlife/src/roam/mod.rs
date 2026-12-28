@@ -1,6 +1,7 @@
-//! Animals on the move at the older stops: a dinosaur that walks from plant to plant
-//! ([`Wander`]), and hunters that go round prey that keeps turning to face them ([`Hunt`]). A
-//! [`Party`] is whichever of the two sets out from an animal the survey placed.
+//! Animals on the move. At the older stops a dinosaur that walks from plant to plant
+//! ([`Wander`]), and hunters that go round prey that keeps turning to face them ([`Hunt`]); and
+//! today a herd of horses that grazes its way along and walks on together ([`Herd`]). A
+//! [`Party`] is whichever of them sets out from an animal the survey placed.
 //!
 //! Unlike the walks along a shore ([`timefly_core::shore_walk`]), which repeat, these are played
 //! forward a step at a time from a seed, so no two rounds are alike. An animal ([`Mover`]) gets
@@ -9,13 +10,15 @@
 //! Everything is in region-local metres; the shell runs it and draws the [`Figure`]s.
 
 mod gait;
+mod herd;
 mod hunt;
 mod mover;
 mod party;
 mod range;
 mod wander;
 
-pub use gait::{Figure, Ground};
+pub use gait::{Figure, Ground, Neck};
+pub use herd::{HOME_M, Herd};
 pub use hunt::{Cast, Hunt, room_for};
 pub use mover::{Build, Mover};
 pub use party::{Beast, Party, Stage, Start};

@@ -412,6 +412,7 @@ struct Marked<'w, 's> {
     sightings: Res<'w, sightings::Sightings>,
     sea: Option<Res<'w, aquatic::SeaSightings>>,
     roamers: Option<Res<'w, roamers::Roamers>>,
+    roaming: Query<'w, 's, &'static roaming::Roaming>,
     ships: Option<Res<'w, Ships>>,
     boats: Query<'w, 's, &'static Ship>,
     time: Res<'w, Time<Virtual>>,
@@ -471,11 +472,21 @@ impl Marked<'_, '_> {
                 let kind = model_index(timefly_core::fauna::Creature::Fossil(p.animal));
                 Mark::on_land(p.at, alone(models.land_marks[kind]), p.yaw)
             }));
-            marks.extend(
-                self.sightings
-                    .all()
-                    .map(|s| Mark::on_land(s.at, sightings::look(s.sight, models), s.yaw)),
-            );
+            for s in self.sightings.all() {
+                // A herd that has set out shows as it stands, each in its own coat.
+                let herd = sightings::is_herd(s.sight)
+                    .then(|| self.roaming.iter().find_map(|r| r.herd_at(s.at.xz())))
+                    .flatten();
+                match herd {
+                    Some(herd) => marks.extend(herd.into_iter().map(|(kind, at, yaw)| {
+                        Mark::on_land(at, alone(models.land_marks[kind]), yaw)
+                    })),
+                    None => {
+                        let look = sightings::look(s.sight, models);
+                        marks.push(Mark::on_land(s.at, look, s.yaw));
+                    }
+                }
+            }
         }
         if let Some(sea) = &self.sea {
             for (e, level) in select_sea_marks(sea.on(grid), eye, elapsed) {

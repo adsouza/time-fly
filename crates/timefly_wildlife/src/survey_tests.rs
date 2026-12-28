@@ -90,6 +90,42 @@ fn a_marked_animal_waits_at_its_spot_and_fills_the_tile() {
 }
 
 #[test]
+fn horses_stand_only_where_their_herd_is_marked() {
+    let mut bank = ground(YearsBp(0.));
+    let g = Arc::get_mut(&mut bank.grid).unwrap();
+    g.spec.center = timefly_core::geo::geo_to_render(timefly_core::geo::latlon_to_geo(65.6, -19.4));
+    for f in [&mut g.inner, &mut g.apron] {
+        for e in f.ecology_mut() {
+            e[timefly_core::region::grid::ECOLOGY_CONTINENT] =
+                timefly_core::vegetation::continent::Continent::Eurasia as u8;
+        }
+    }
+    let v = bank.land();
+    let horse = |out: &[Placement]| {
+        out.iter()
+            .filter(|p| matches!(p, Placement::Whole { kind, .. } if horses::is_horse(*kind)))
+            .count()
+    };
+    let shrub_there = |seed| Plant {
+        biome: BiomeClass::Tundra,
+        ..shrub(5., 5., 1., seed)
+    };
+    let picked = (0..200).filter(|&s| encounter(&v, &shrub_there(s)).0 == Some(horses::HORSE));
+    assert!(picked.count() > 5, "no shrub would have had a horse");
+    for seed in 0..200 {
+        assert_eq!(horse(&decide(&survey(&v, &[shrub_there(seed)]))), 0);
+    }
+    let mut s = survey(&v, &[]);
+    s.marked = Some(Sighting {
+        sight: Sight::Land(Creature::Living(Animal::IcelandicHorse)),
+        at: DVec3::new(3., 120., 4.),
+        yaw: 0.5,
+    });
+    // One is placed: its herd sets out from there.
+    assert_eq!(horse(&decide(&s)), 1);
+}
+
+#[test]
 fn a_colony_tile_always_has_its_penguins() {
     let bank = ground(YearsBp(0.));
     let v = bank.land();

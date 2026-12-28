@@ -1,24 +1,26 @@
-# Bus streets
+# Bus and ambulance streets
 
-[london.bin](london.bin) and [karachi.bin](karachi.bin) are separate databases derived from
+[london.bin](london.bin), [karachi.bin](karachi.bin) and [new_york.bin](new_york.bin) are separate databases derived from
 © OpenStreetMap contributors, available under
 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 See [OpenStreetMap copyright and attribution](https://www.openstreetmap.org/copyright).
 Their tiles come from [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://openmaptiles.org).
 
-They hold the streets that the game's buses drive on, with the bus stops and the traffic lights
-along them. Desktop and web builds embed them.
+They hold the streets that the game's buses and ambulances drive on, with the bus stops and the
+traffic lights along them. Desktop and web builds embed them.
 
-| | London | Karachi |
-| --- | --- | --- |
-| Ground | out to about the North and South Circular Roads | its surveyed streets, from Clifton to Liaquatabad and Gulshan-e-Iqbal |
-| Stretches of street | 6,381 | 4,567 |
-| Main streets kept | 986 of 1,111 km | 878 of 1,010 km |
-| Stops | 4,210 | 48 |
-| Lights | 6,502 | 481 |
+| | London | Karachi | New York |
+| --- | --- | --- | --- |
+| Ground | out to about the North and South Circular Roads | its surveyed streets, from Clifton to Liaquatabad and Gulshan-e-Iqbal | Manhattan up to about 155th Street, with the parts of Brooklyn and Queens across the river |
+| Stretches of street | 6,381 | 4,567 | 2,753 |
+| Main streets kept | 986 of 1,111 km | 878 of 1,010 km | 608 of 812 km |
+| Stops | 4,210 | 48 | 1,081 |
+| Lights | 6,502 | 481 | 6,762 |
 
-The buses of the older stops (London's back to 1857, Karachi's in 1991) use the same streets where
-the game draws them, and go by the signals drawn there instead of the lights in the table.
+The vehicles of the older stops (London's back to 1857, Karachi's and New York's in 1991) use the
+same streets where the game draws them, and go by the signals drawn there instead of the lights in
+the table.
+
 Karachi's map has few stops: its minibuses also halt anywhere along the road, as passengers wave
 them down.
 
@@ -29,7 +31,11 @@ them down.
   carry both.
 - Only streets that lead on to one another for ever are kept, so no bus is stranded in a dead end
   or has to turn round.
-- A stop belongs to the side of the street it stands on. Both cities drive on the left.
+- A stop belongs to the side of the street it stands on. London and Karachi drive on the
+  left, New York on the right.
+
+New York's streets are for its ambulances, which don't stop at the bus stops. Half of them are on a
+call: the lights turn green for those.
 
 The buses do not follow real routes. They turn where they like, and the numbers on their displays
 are only names. The lights change to suit them: no real timings are used.

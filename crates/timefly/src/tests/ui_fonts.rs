@@ -26,6 +26,7 @@ use crate::ui::altitude::{Altitude, altitude_label};
 use crate::ui::bug_shot::{NOTHING_TO_SHOOT_TEXT, shot_not_saved_text, shot_saved_text};
 use crate::ui::climb_buttons;
 use crate::ui::copyable::{COPIED_LABEL, COPY_LABEL};
+use crate::ui::count_question;
 use crate::ui::crash_notice::NoticeButton;
 use crate::ui::credits::{CREDITS_TEXT, CREDITS_TITLE};
 use crate::ui::fps::{
@@ -42,6 +43,7 @@ use crate::ui::status::{
 use crate::ui::swim_note;
 use crate::ui::throttle::{ThrottleKind, throttle_line};
 use crate::ui::tilt_button;
+use crate::ui::update_notice;
 
 /// A string the UI draws: the font role it draws in, where it comes from, the text.
 type Drawn = (FontRole, &'static str, String);
@@ -112,6 +114,12 @@ fn drawn() -> Vec<Drawn> {
     // copyable.rs: the Copy button under the failure message and the crash notice.
     add(Ui, "copy button", COPY_LABEL.to_string());
     add(Ui, "copy button", COPIED_LABEL.to_string());
+
+    // count_question.rs
+    add(Ui, "count question", count_question::question("ada@engine"));
+    for (label, _) in count_question::ANSWERS {
+        add(Ui, "count question", label.to_string());
+    }
 
     // credits.rs
     add(Ui, "credits body", CREDITS_TEXT.to_string());
@@ -291,6 +299,8 @@ fn drawn() -> Vec<Drawn> {
     for text in [
         share_link::COPIED_TEXT,
         share_link::REFUSED_TEXT,
+        share_link::NOT_COPIED_TEXT,
+        share_link::NOTHING_TO_SHARE_TEXT,
         share_link::UPDATED_TEXT,
         share_link::CHANGED_TEXT,
         share_link::FAILED_TEXT,
@@ -330,6 +340,9 @@ fn drawn() -> Vec<Drawn> {
     }
     for word in tilt_button::WORDS {
         add(Ui, "tilt button", word.to_string());
+    }
+    for word in update_notice::words() {
+        add(Ui, "update notice", word);
     }
     for kind in [
         crate::audio::SoundKind::Ambient,
@@ -713,6 +726,7 @@ fn the_files_that_spawn_text_are_all_in_the_coverage_list() {
             "ui/caption.rs",
             "ui/climb_buttons.rs",
             "ui/copyable.rs",
+            "ui/count_question.rs",
             "ui/crash_notice.rs",
             "ui/credits.rs",
             "ui/fps.rs",
@@ -727,6 +741,7 @@ fn the_files_that_spawn_text_are_all_in_the_coverage_list() {
             "ui/tally.rs",
             "ui/throttle.rs",
             "ui/tilt_button.rs",
+            "ui/update_notice.rs",
             "ui/wider_names.rs",
         ],
         "a file now spawns (or no longer spawns) text: update `drawn()` and this list"

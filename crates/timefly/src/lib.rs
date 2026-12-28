@@ -18,7 +18,7 @@ pub use timefly_shell::{
     swings, tables, terrain, textures, time, volcano, warplanes, water, webgl, work,
 };
 #[cfg(not(target_arch = "wasm32"))]
-pub use timefly_shell::{check_data, downloads, ridged_bake, task_pools, window_memory};
+pub use timefly_shell::{check_data, downloads, ridged_bake, task_pools, updates, window_memory};
 pub use timefly_ui::ui;
 pub use timefly_underwater::underwater;
 
@@ -439,6 +439,10 @@ pub fn app(
     if let Some(path) = remembered {
         app.add_plugins(window_memory::WindowMemoryPlugin { path });
     }
+    #[cfg(not(target_arch = "wasm32"))]
+    if resume::saves_flight(&args) && asset_reach(&args, bench.is_some()) == AssetReach::Play {
+        app.add_plugins(updates::UpdatesPlugin);
+    }
     app.world_mut()
         .resource_mut::<globe::political::PoliticalMap>()
         .language = args.map_language.clone().unwrap_or_else(|| "en".into());
@@ -566,6 +570,22 @@ pub fn app(
     }
     #[cfg(target_arch = "wasm32")]
     app.add_plugins(timefly_shell::usage::UsagePlugin);
+    // A choice that can't be kept would have to be asked for at every launch.
+    #[cfg(not(target_arch = "wasm32"))]
+    if play
+        && timefly_shell::usage::native::counts()
+        && app.world().contains_resource::<settings::SettingsStore>()
+    {
+        let choice =
+            timefly_shell::usage::native::Choice::of(app.world().resource::<settings::Settings>());
+        if choice != Some(timefly_shell::usage::native::Choice::Off) {
+            app.add_plugins((
+                timefly_shell::usage::UsagePlugin,
+                timefly_shell::usage::native::NativeUsagePlugin { choice },
+                ui::count_question::CountQuestionPlugin,
+            ));
+        }
+    }
     // The key strip (`ui::key_strip`) is for players: the benches hide it.
     if bench.is_some() {
         app.insert_resource(ui::key_strip::NoKeyStrip);

@@ -29,7 +29,7 @@ On a Mac with Apple silicon (M1 or later) and macOS 13 or later, paste this into
 )
 ```
 
-Then start Time Fly from Spotlight or Finder like any other app. To update, quit the game and paste the command again. Your settings and saved flight are kept elsewhere, so they stay. Get the game this way rather than from the [release page](https://github.com/adsouza/time-fly/releases): the program isn't notarized by Apple, so macOS blocks a copy that a browser downloaded. Like the slim Linux packages [below](#desktop-data-and-desktop-packages), it downloads the world tables (several dozen MB) at first launch, and more as you explore.
+Then start Time Fly from Spotlight or Finder like any other app. When there is a newer version, the game says so in its top-left corner: click it to download the update and restart where you were, or `Later` to be asked again at the next launch. You can also quit the game and paste the command again. Your settings and saved flight are kept elsewhere, so they stay. Get the game this way rather than from the [release page](https://github.com/adsouza/time-fly/releases): the program isn't notarized by Apple, so macOS blocks a copy that a browser downloaded. Like the slim Linux packages [below](#desktop-data-and-desktop-packages), it downloads the world tables (several dozen MB) at first launch, and more as you explore.
 
 ## Keyboard and mouse controls
 
@@ -53,8 +53,8 @@ Then start Time Fly from Spotlight or Finder like any other app. To update, quit
 - `T` shows or hides a tally of what you have seen: the animals, vehicles in motion, natural phenomena and landmarks, with how many of each there are left to find. Something counts once you are close enough to recognise it. For landmarks it also says which ones you went inside, and in how many different years you have visited. When it is wider than the window, the arrows below it (or `←` and `→`) slide it one column at a time.
 - `C` switches between these controls and the [Minecraft-style ones](#minecraft-style-controls), and back. The dragonfly stops, and the game remembers your choice.
 - `Esc` shows or hides the dataset credits.
-- On the desktop, `F12` or the camera button in the top-right corner saves a screenshot with a record of where you are, for bug reports.
-- In the browser, the link button in the same corner downloads a screenshot and copies a link to exactly what you are looking at. Anyone who opens the link starts at the same place, height, heading, camera angle and date. Use it to share a view you like, or to report something that looks wrong.
+- `F12` or the camera button in the top-right corner saves a screenshot, for bug reports. On the desktop a record of where you are goes beside it; in the browser the screenshot is a download, whose name says where you are.
+- The link button in the same corner copies a link to exactly what you are looking at. Anyone who opens the link starts in the browser at the same place, height, heading, camera angle and date. Use it to share a view you like, or to report something that looks wrong.
 
 In the browser, the target button in the top-left corner flies you to where you really are, at whatever date the slider shows. The browser asks for your permission first, and the game uses your location only to fly you there. If your device only knows roughly where you are, as many computers do, the dragonfly stops higher up. The button shows over the globe only, and only back to 5 million years ago, while the continents were still close to where they are today. A link you share after landing shows the spot, like any other shared view.
 
@@ -97,18 +97,26 @@ The first launch writes it with the defaults. Set `"controls"` to `"minecraft"` 
 - Tap the loudspeaker at the top center for two upright volume sliders, one for the ambient sound (wind, water, wildlife, towns and the music) and one for the sound effects. Tap it again, or anywhere else, to put them away.
 - Double-tap the globe or terrain within the current region to fly to that spot fast and come down there, to about 50 m above the ground. Double-click to fly there at the height you are at. A touch, click or key press on the way takes over.
 
-## What the web game counts
+## What the game counts
 
 The web game counts how much it is played, with [GoatCounter](https://www.goatcounter.com): that somebody opened the page, that the globe came up, that they started to play, that they dived into a region, which years they flew in, which landmarks and animals they came across, and whether they played for 3, 5, 10, 15, 20, 30 or 45 minutes. With each count go the width of the screen, the name of the site that linked to the game, and what every web request tells, such as the browser, its language and the internet address, from which GoatCounter works out the country. There are no cookies. Your own location, your position in the game and the links you share or open are never sent.
 
-To stay out of the count, open the game once with `?count=off` added to its address. That browser is then left out until you open the game with `?count=on`. The desktop game counts nothing.
+To stay out of the count, open the game once with `?count=off` added to its address. That browser is then left out until you open the game with `?count=on`.
+
+The [Mac download](#download-for-mac) and the Linux packages ask at their first launch, and send nothing before you answer:
+
+- **Share my name** counts the same things as the web game (without the screen and the linking site), and that you played: your username and your computer's name, such as `ada@engine`. GoatCounter shows how often each name played, not what it did.
+- **Count without my name** leaves out the username and the computer's name.
+- **Don't count** sends nothing.
+
+To change your answer, close the game and set `"count"` to `"named"`, `"anonymous"` or `"off"` in its `settings.json`, or delete that line to be asked again. The file is in `~/Library/Application Support/Time Fly` on a Mac and in `~/.config/time-fly` on Linux (for the Flatpak, `~/.var/app/io.github.adsouza.TimeFly/config/time-fly`). With `TIMEFLY_OFFLINE=1` the game neither asks nor counts, and neither does one you build yourself.
 
 ## Desktop data and desktop packages
 
 The Linux packaging workflow produces the slim Debian package and Flatpak by default, and builds the full offline packages only when dispatched with the `full` input. It builds for x86-64 unless its `arch` input is `arm64`, for 64-bit ARM computers: run `gh workflow run linux-package.yml -f arch=arm64`, or pick `arm64` under **Run workflow** on the [workflow's page](https://github.com/adsouza/time-fly/actions/workflows/linux-package.yml). Its `line-numbers` input adds file and line numbers to the backtraces in crash reports, for about 125 MB more to download; without them a report still names where the crash happened and the functions that led there.
 
 - **Full** (opt-in via the `full` workflow input) includes the world tables, regional terrain, railways and all survey packs. Choose this for fully offline play, benchmarks and headless tools.
-- **Slim** (`~slim` in the Debian filename or `-slim.flatpak`) omits the world tables, terrain grids, railway tiles, about 756 MB of surveyed buildings, 416 MB of modern streets, 102 MB of OpenHistoricalMap roads and 50 MB of regional borders. Dated OSM roads and the globe's borders are included. First launch needs internet access for the world tables (several dozen MB, with a small window showing the progress). The game also downloads the terrain overview (about 10 MB) and fetches regional tiles, railways, modern streets and nearby building packs as you explore. The OpenHistoricalMap roads and borders of the whole world (about 152 MB) download in the background while you play, four files at a time, starting closest to you. They are kept, so later launches fetch only what is missing. Only the slim Flatpak has network permission.
+- **Slim** (`~slim` in the Debian filename or `-slim.flatpak`) omits the world tables, terrain grids, railway tiles, about 756 MB of surveyed buildings, 416 MB of modern streets, 102 MB of OpenHistoricalMap roads and 50 MB of regional borders. Dated OSM roads and the globe's borders are included. First launch needs internet access for the world tables (about 156 MB, with a small window showing the progress). The game also downloads the terrain overview (about 10 MB) and fetches regional tiles, railways, modern streets and nearby building packs as you explore. The OpenHistoricalMap roads and borders of the whole world (about 152 MB) download in the background while you play, four files at a time, starting closest to you. They are kept, so later launches fetch only what is missing. Only the slim Flatpak has network permission.
 
 The [Mac download](#download-for-mac) holds the same data as the slim Linux packages. The `mac-package` workflow, run by hand on `main`, builds it on Linux and publishes each build as a release of its own. Its `full-opt` input optimizes the game fully, which takes much longer to build. Its `tests` input runs the tests too and publishes only if they pass; CI has already run them on `main`.
 

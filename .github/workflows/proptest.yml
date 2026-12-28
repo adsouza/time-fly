@@ -105,7 +105,8 @@ jobs:
           cargo test --locked --profile ci-test -p timefly_shell --lib -- --ignored --exact \
             tables::native::tests::cold_start_then_offline \
             tables::native::tests::the_data_repository_has_every_table_it_keeps \
-            downloads::tests::pages_then_offline
+            downloads::tests::pages_then_offline \
+            updates::tests::github_answers
           cargo test --locked --profile ci-test -p timefly --test region_bench -- --ignored --exact \
             the_plants_line_survives_a_busy_compute_pool
 

@@ -15,6 +15,8 @@ pub enum Pattern {
     Leopard,
     /// Brown patches parted by pale lines, fading down the legs.
     Giraffe,
+    /// A pinto's big white patches.
+    Pied,
 }
 
 impl Pattern {
@@ -26,12 +28,14 @@ impl Pattern {
             Pattern::Tiger => 2.,
             Pattern::Leopard => 3.,
             Pattern::Giraffe => 4.,
+            Pattern::Pied => 5.,
         }
     }
     /// The markings' colour (sRGB).
     pub fn mark(self) -> [u8; 3] {
         match self {
             Pattern::Giraffe => [128, 66, 30],
+            Pattern::Pied => [232, 224, 210],
             _ => [32, 26, 24],
         }
     }
@@ -43,6 +47,7 @@ impl Pattern {
             Pattern::Tiger => 5.4,
             Pattern::Leopard => 10.,
             Pattern::Giraffe => 3.4,
+            Pattern::Pied => 1.7,
         }
     }
     /// The belly's colour (sRGB) and how far it replaces the coat there, `None` for a coat

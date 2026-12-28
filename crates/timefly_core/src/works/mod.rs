@@ -93,7 +93,8 @@ pub enum Work {
     /// (`transport::supports`).
     Support(landmarks::Area),
     /// A subway stair's opening in the sidewalk and the way to it
-    /// (`transport::subway::Opening::ground`).
+    /// (`transport::subway::Opening::ground`), or the ground under a ferry house
+    /// (`maritime::ferries::house_grounds`).
     Stair(landmarks::Area),
 }
 
@@ -343,7 +344,7 @@ impl Works {
         )
     }
 
-    /// These works and the ground the region's open subway stairs take.
+    /// These works and the ground the region's open subway stairs and ferry houses take.
     pub fn with_stairs(self, stairs: impl IntoIterator<Item = landmarks::Area>) -> Works {
         let mut stairs = stairs.into_iter().map(Work::Stair).peekable();
         if stairs.peek().is_none() {

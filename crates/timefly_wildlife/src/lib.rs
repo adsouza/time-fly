@@ -18,6 +18,7 @@ pub mod early;
 pub mod fauna;
 pub mod grazers;
 pub mod herds;
+pub mod horses;
 pub mod limbs;
 pub mod llama;
 pub mod modern;
@@ -64,6 +65,8 @@ pub struct Land<'a> {
 #[derive(Clone, Copy)]
 pub enum Motion {
     Head(Vec3, Style),
+    /// The neck of a grazer whose head turns about a joint of its own ([`roam::Neck`]).
+    Neck,
     Jaw(Vec3, f32),
     Ear(Vec3),
     Blink(f32),
@@ -569,6 +572,9 @@ pub fn named_models() -> Vec<(String, Model)> {
         modern::clawing_bear(modern::Animal::Grizzly),
     ));
     all.push(("modern_draped_Leopard".into(), modern::draped_leopard()));
+    for coat in 1..horses::COATS.len() {
+        all.push((format!("modern_IcelandicHorse_{coat}"), horses::model(coat)));
+    }
     all.push(("x_bamboo_panda_grove".into(), bamboo::grove()));
     all
 }
@@ -913,6 +919,7 @@ mod tests {
     #[test]
     fn grazers_swish_their_tails() {
         const GRAZERS: &[&str] = &[
+            "modern_IcelandicHorse",
             "modern_Zebra",
             "modern_Giraffe",
             "modern_Moose",

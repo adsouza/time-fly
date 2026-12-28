@@ -202,3 +202,78 @@ fn a_mapped_house_opens_and_shuts() {
     assert!(!hidden(&app));
     assert!(middles.iter().all(|p| !meets(app.world(), *p)));
 }
+
+/// From the air before each open window of every kind of building the fly gets in: nothing of the
+/// building's own boxes is left before one.
+#[test]
+fn nothing_of_a_building_stands_before_its_open_windows() {
+    use timefly_core::settlement::{
+        Building as Outline, KitId, MaterialId, OrientedRect, architecture::Design,
+    };
+    use timefly_settlement::meshes::{form_meshes, regional_index};
+    let grid = region(48.8566, 2.3522, 1776, |_, _| 40.0);
+    let (forms, flats) = (form_meshes(), balconies::variants().collect::<Vec<_>>());
+    let mut stopped = Vec::new();
+    let (mut kinds, mut balconied) = (HashSet::new(), 0);
+    for (mesh, name) in MESHES.iter().enumerate() {
+        let design = Design::ALL
+            .iter()
+            .find(|d| usize::from(regional_index(**d)) == mesh);
+        for (half, height_m) in [([4.0, 4.5], 4.5), ([5.5, 9.5], 7.0), ([5.5, 9.5], 18.0)] {
+            for seed in 0..4 {
+                let b = PlacedBuilding {
+                    building: Outline {
+                        footprint: OrientedRect {
+                            centre: [7.0, 9.0],
+                            half,
+                            yaw: 0.77,
+                        },
+                        height_m,
+                        form: design
+                            .map_or(timefly_core::settlement::layout::FORM_HOUSE, |d| d.form()),
+                        material: MaterialId(0),
+                    },
+                    ground_m: 40.0,
+                    seed: pcg(seed),
+                    kit: KitId(0),
+                    mesh: mesh as u16,
+                    platform_base_m: None,
+                    platform: Default::default(),
+                    temperate: true,
+                    band: Band::Any,
+                    block_offset: [0.0; 3],
+                };
+                let with_balconies = balconies::variant(b.mesh, &b.building, false);
+                let form = with_balconies.map_or(&forms[mesh], |k| &flats[k]);
+                let order = Order {
+                    building: Building::Built(b, form.clone()),
+                    part: WorldPart::NorthernEurope,
+                    year: YearCe(1776.0),
+                    grid: Arc::clone(&grid),
+                    settings: LodSettings::region(),
+                    neighbours: Vec::new(),
+                    shops: Vec::new(),
+                    hour: Hour {
+                        night: 0.0,
+                        gain: 1.0,
+                    },
+                };
+                let Some(made) = order.make() else { continue };
+                kinds.insert(*name);
+                balconied += usize::from(with_balconies.is_some());
+                let own: Vec<Obstacle> = b.obstacles().collect();
+                let inside = &made.inside;
+                let boxes = solid::outer(&made.stand, &own, inside);
+                for w in &inside.ways {
+                    let into = |k: u8| made.stand.region(w.middle(0.7 - 0.1 * f32::from(k)));
+                    let held = (0..12).find(|k| boxes.iter().any(|o| o.holds(into(*k), 0.1)));
+                    if let Some(k) = held {
+                        stopped.push(format!("{name} {height_m} m: {:?} at {k}", w.side));
+                    }
+                }
+            }
+        }
+    }
+    println!("{} kinds, {balconied} with balconies", kinds.len());
+    assert!(stopped.is_empty(), "{} {stopped:#?}", stopped.len());
+}
