@@ -834,6 +834,8 @@ fn fittings(style: &Style, seed: u32) -> Wants {
             (wash, 1.0),
             (Basin, 1.0),
             (Toilet, 1.0),
+            (TowelRack, 1.0),
+            (TowelRing, 0.6),
             (light.0, 1.0),
             (Plant, 0.2),
         ],
@@ -841,6 +843,7 @@ fn fittings(style: &Style, seed: u32) -> Wants {
             (SquatToilet, 1.0),
             (Basin, if style.year.0 >= 1920.0 { 1.0 } else { 0.4 }),
             (if japan { SoakingTub } else { BucketAndTap }, 1.0),
+            (TowelRack, if style.year.0 >= 1950.0 { 0.9 } else { 0.0 }),
             light,
         ],
         Plumbing::Latrine => vec![

@@ -29,10 +29,12 @@ pub enum Surface {
     Carpet,
     /// Frosted glass, which light comes through but no shapes.
     Frosted,
+    /// Terry cloth, all small loops.
+    Towelling,
 }
 
 impl Surface {
-    pub const ALL: [Surface; 13] = [
+    pub const ALL: [Surface; 14] = [
         Surface::Plain,
         Surface::Plaster,
         Surface::Boards,
@@ -46,6 +48,7 @@ impl Surface {
         Surface::Cloth,
         Surface::Carpet,
         Surface::Frosted,
+        Surface::Towelling,
     ];
 
     /// How much of a wall or floor (m) one repeat of its texture covers.
@@ -61,6 +64,7 @@ impl Surface {
             Surface::Cloth => 0.35,
             Surface::Carpet => 1.4,
             Surface::Frosted => 0.4,
+            Surface::Towelling => 0.24,
         }
     }
 
@@ -257,8 +261,8 @@ pub fn turned(
     }
 }
 
-/// A smooth skin over `rings`, each as many points round the same upright axis, from x towards z,
-/// from its foot up. A ring drawn together into a line or a point closes it.
+/// A smooth skin over `rings`, each as many points round the same axis, from its foot on: round
+/// an upright one from x towards z, and round one along x from z upwards. A ring drawn together into a line or a point closes it.
 pub fn skin(surface: Surface, colour: Tint, rings: &[Vec<Vec3>], out: &mut Vec<Patch>) {
     let Some(sides) = rings.first().map(Vec::len) else {
         return;

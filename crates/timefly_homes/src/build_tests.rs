@@ -570,9 +570,9 @@ fn a_new_house_has_a_bathroom_and_a_glass_in_it() {
 }
 
 /// A tub with a shower over it needs a stretch of wall with no open window behind it, and most new
-/// homes have one.
+/// homes have one, with room left to hang a towel.
 #[test]
-fn most_new_houses_have_room_for_a_bathtub() {
+fn most_new_houses_have_room_for_a_bathtub_and_towels() {
     use crate::furnish::furnish;
     use crate::stock::Piece;
     use crate::style::style;
@@ -584,7 +584,7 @@ fn most_new_houses_have_room_for_a_bathtub() {
             part: WorldPart::NorthAmerica,
             ..case.3
         };
-        let (mut tubs, mut all) = (0, 0);
+        let (mut tubs, mut towels, mut all) = (0, 0, 0);
         for seed in (0..12).map(pcg) {
             let site = Site {
                 shell: shell(index as u16, Vec3::from(case.1)).unwrap(),
@@ -600,11 +600,13 @@ fn most_new_houses_have_room_for_a_bathtub() {
             for home in house(&site).unwrap().homes {
                 all += 1;
                 let furniture = furnish(&home, &style(&place, home.seed));
-                let tub = furniture.pieces.iter().any(|p| p.1 == Piece::Bathtub);
-                tubs += usize::from(tub);
+                let has = |piece| furniture.pieces.iter().any(|p| p.1 == piece);
+                tubs += usize::from(has(Piece::Bathtub));
+                towels += usize::from(has(Piece::TowelRack));
             }
         }
         assert!(tubs * 4 >= all * 3, "{}: {tubs} of {all}", case.0);
+        assert!(towels * 10 >= all * 9, "{}: {towels} of {all}", case.0);
     }
 }
 

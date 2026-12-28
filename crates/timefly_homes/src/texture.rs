@@ -27,6 +27,7 @@ pub fn texture(surface: Surface) -> Option<Texture> {
         Surface::Cloth => cloth,
         Surface::Carpet => carpet,
         Surface::Frosted => frosted,
+        Surface::Towelling => towelling,
     };
     let side = timefly_texgen::TEXTURE_PX;
     let at = |k: u32| (k as f32 + 0.5) / side as f32;
@@ -179,6 +180,17 @@ fn carpet(u: f32, v: f32) -> f32 {
 
 fn frosted(u: f32, v: f32) -> f32 {
     0.82 + 0.1 * fbm(u, v, 24, 24, 2, 121) + 0.1 * (periodic_noise(u, v, 100, 100, 122) - 0.5)
+}
+
+fn towelling(u: f32, v: f32) -> f32 {
+    // Rows of loops, each lying its own way, half a loop on from the row before.
+    const LOOPS: f32 = 40.0;
+    let row = (v * LOOPS).floor();
+    let x = u * LOOPS + 0.5 * (row % 2.0);
+    let own = each(x.floor() % LOOPS, row, 131);
+    let (p, q) = (x.fract() - 0.5, (v * LOOPS).fract() - 0.5);
+    let round = 1.0 - ramp(0.2, 0.62, p.hypot(q + 0.16 * (own - 0.5)));
+    0.62 + 0.3 * round + 0.12 * (own - 0.5) + 0.12 * (fbm(u, v, 4, 4, 3, 132) - 0.5)
 }
 
 #[cfg(test)]
