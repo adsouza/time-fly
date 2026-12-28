@@ -27,9 +27,10 @@ use crate::scene::obstacles::mobile::{Body, animal_body};
 use crate::scene::tail;
 use crate::scene::{PlantTileSystems, PlantView};
 use crate::spotting::Spottable;
-use bevy::camera::visibility::{RenderLayers, VisibilityRange};
+use bevy::camera::visibility::{NoFrustumCulling, RenderLayers, VisibilityRange};
 use bevy::light::NotShadowCaster;
 use bevy::math::{DVec2, DVec3};
+use bevy::mesh::skinning::{SkinnedMesh, SkinnedMeshInverseBindposes};
 use bevy::prelude::*;
 use bevy::transform::TransformSystems;
 use timefly_core::discoveries::Find;
@@ -100,6 +101,7 @@ pub(super) fn install(app: &mut App) {
             bears::scratch,
             basking::settle,
             basking::settle_on_boulders.after(PlantTileSystems),
+            roaming::bend.after(RenderOriginSystems),
             animate.after(RenderOriginSystems),
         )
             .chain()
@@ -140,6 +142,8 @@ struct Part {
     motion: Motion,
     /// The whole model's size, shared by all its parts.
     size: Size,
+    /// Where the joints lie that a snake's body bends at ([`Motion::Spine`]).
+    binds: Option<Handle<SkinnedMeshInverseBindposes>>,
 }
 /// Every land model by name with its parts' meshes and coat materials, at rest (the
 /// `animal_sheet` example). An ape also shows as `<name>_feeding`: the hand at its mouth and
@@ -177,6 +181,7 @@ fn setup(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<coat::CoatMaterial>>,
+    mut binds: Option<ResMut<Assets<SkinnedMeshInverseBindposes>>>,
     mut turn: Option<ResMut<crate::scene::RegionAssetTurn>>,
     frame: Option<Res<bevy::diagnostic::FrameCount>>,
 ) {
@@ -192,12 +197,25 @@ fn setup(
         let height = height.unwrap_or_else(|| model_height(&model));
         model
             .into_iter()
-            .map(|(Painted(mesh, colour, coat), motion)| Part {
-                size: Size::Body(0.),
-                body: animal_body(&mesh),
-                mesh: meshes.add(mesh),
-                paint: materials.add(coat::material(colour, coat, height)),
-                motion,
+            .map(|(Painted(mesh, colour, coat), motion)| {
+                let snake = match motion {
+                    Spine(snake) => Some(snake),
+                    _ => None,
+                };
+                Part {
+                    size: Size::Body(0.),
+                    body: animal_body(&mesh),
+                    mesh: meshes.add(match snake {
+                        Some(snake) => snake.rig(mesh),
+                        None => mesh,
+                    }),
+                    paint: materials.add(coat::material(colour, coat, height)),
+                    motion,
+                    // The headless tests draw nothing and do without.
+                    binds: snake
+                        .zip(binds.as_deref_mut())
+                        .map(|(snake, binds)| binds.add(snake.inverse_binds())),
+                }
             })
             .collect()
     };
@@ -245,6 +263,7 @@ fn setup(
                     Head(..) => p.motion,
                     _ => Still,
                 },
+                binds: None,
             }),
     );
     parts.push(elephant);
@@ -282,6 +301,7 @@ fn setup(
                 mesh: shape.mesh.clone(),
                 paint,
                 motion,
+                binds: None,
             });
         }
         parts.push(horse);
@@ -454,6 +474,7 @@ fn populate(
                         seed,
                         [lean, angle],
                         None,
+                        &[],
                     );
                 }
             }
@@ -532,6 +553,7 @@ fn spawn(
         seed,
         [0.; 2],
         None,
+        &[],
     );
 }
 /// What seeing the model `kind` counts as.
@@ -556,7 +578,8 @@ fn find_of(kind: usize) -> Find {
     }
 }
 
-/// Puts up an animal's parts; what minds the fly for it, if it has a head that turns.
+/// Puts up an animal's parts; what minds the fly for it, if it has a head that turns. A snake's
+/// body, bound to its `joints`, is only put up with them.
 #[allow(clippy::too_many_arguments)]
 fn spawn_parts(
     commands: &mut Commands,
@@ -569,6 +592,7 @@ fn spawn_parts(
     seed: u32,
     [lean, dip]: [f32; 2],
     roams: Option<(Entity, usize)>,
+    joints: &[Entity],
 ) -> Option<Entity> {
     let watcher = Attention::new(parts, at, yaw, scale, voices::of_kind(kind))
         .map(|a| commands.spawn((ChildOf(parent), a)).id());
@@ -600,6 +624,10 @@ fn spawn_parts(
             }
             continue;
         }
+        let spine = matches!(part.motion, Motion::Spine(_));
+        if spine && joints.is_empty() {
+            continue;
+        }
         let mut entity = commands.spawn((
             ChildOf(parent),
             Mesh3d(part.mesh.clone()),
@@ -625,6 +653,7 @@ fn spawn_parts(
                         | Motion::Claw(..)
                         | Motion::Leg(..)
                         | Motion::Sway(_)
+                        | Motion::Spine(_)
                 ) {
                     None
                 } else {
@@ -641,7 +670,16 @@ fn spawn_parts(
         if let Some(spottable) = spottable.take() {
             entity.insert(spottable);
         }
-        if matches!(size, Size::Body(_)) {
+        if spine {
+            // The skin is where its joints are, and so is what it bumps into ([`roaming`]).
+            entity.insert((
+                SkinnedMesh {
+                    inverse_bindposes: part.binds.clone().unwrap_or_default(),
+                    joints: joints.to_vec(),
+                },
+                NoFrustumCulling,
+            ));
+        } else if matches!(size, Size::Body(_)) {
             entity.insert(part.body.clone());
         }
         if !size.casts_shadow(scale) {
@@ -695,6 +733,7 @@ fn animate(
             | Motion::Ear(..)
             | Motion::Tongue
             | Motion::Neck
+            | Motion::Spine(_)
             | Motion::Blink(_) => {}
             Motion::Leg(limb, bone) => {
                 if let Some(figure) = figure {
