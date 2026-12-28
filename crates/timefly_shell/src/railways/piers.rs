@@ -70,8 +70,11 @@ mod tests {
     use std::collections::HashMap;
     use timefly_railways::{bridge::Structure, piers::group, urban};
 
-    fn sample(style: urban::Style) -> Group {
-        let span = urban::Span {
+    /// Where the span starts in the region.
+    const AT: DVec2 = DVec2::new(399., -2400.);
+
+    fn span(style: urban::Style) -> urban::Span {
+        urban::Span {
             a: Vec3::Y * 8.,
             b: Vec3::new(10., 8., 0.),
             side: Vec3::Z,
@@ -80,12 +83,16 @@ mod tests {
             pier: true,
             rails: [true; 2],
             bent: None,
-        };
+        }
+    }
+
+    fn sample(style: urban::Style) -> Group {
+        let span = span(style);
         let mut structure = Structure::default();
         let support = structure.urban_span(span, &urban::Beds::default()).unwrap();
         assert!(structure.mesh().is_some());
         let mut groups = HashMap::new();
-        group(&mut groups, DVec2::new(399., -2400.), support);
+        group(&mut groups, AT, support);
         Group::new(groups.into_values().next().unwrap())
     }
 
@@ -161,71 +168,86 @@ mod tests {
         );
     }
 
-    #[test]
-    fn elevated_columns_stand_in_their_own_street_only() {
-        let group = sample(urban::Style::Elevated);
-        // A road's first two corners run along it: `road` runs across the line, this along it.
-        let along = |y: f32| {
-            RoadDecks::new(vec![[
-                Vec3::new(390., y, -2405.),
-                Vec3::new(420., y, -2405.),
-                Vec3::new(420., y, -2395.),
-                Vec3::new(390., y, -2395.),
-            ]])
-            .unwrap()
+    /// The street that an elevated railway at (399, -2400) runs along, from `z[0]` to `z[1]`. A
+    /// road's first two corners run along it.
+    fn street(z: [f32; 2], y: f32) -> RoadDecks {
+        RoadDecks::new(vec![[
+            Vec3::new(390., y, z[0]),
+            Vec3::new(420., y, z[0]),
+            Vec3::new(420., y, z[1]),
+            Vec3::new(390., y, z[1]),
+        ]])
+        .unwrap()
+    }
+
+    /// Where what stands in the ground lies across the line.
+    fn feet(group: &Group, road: &RoadDecks) -> Vec<f32> {
+        let mesh = group.inner.mesh(&[road.faces.as_slice()]);
+        let mesh = mesh.expect("columns");
+        let points = mesh.attribute(Mesh::ATTRIBUTE_POSITION).unwrap();
+        let points = points.as_float3().unwrap().iter();
+        let deep = points.filter(|p| p[1] < -0.1);
+        deep.map(|p| p[2] - 2400.).collect()
+    }
+
+    /// A deck's bent, or an early line's column, that keeps off some ground.
+    fn stood(bent: Option<[f32; 2]>, keep_off: Vec<[DVec2; 3]>) -> Group {
+        let style = match bent {
+            Some(_) => urban::Style::Steel,
+            None => urban::Style::Elevated,
         };
-        let mesh = |road: &RoadDecks| group.inner.mesh(&[road.faces.as_slice()]);
-        assert!(mesh(&along(0.3)).is_some());
-        assert!(mesh(&along(4.)).is_none(), "a road above the street");
-        assert!(mesh(&road(390., 0.3)).is_none(), "a street that crosses");
+        let span = urban::Span {
+            bent,
+            ..span(style)
+        };
+        let support = urban::Support {
+            span,
+            arch: false,
+            keep_off,
+        };
+        let mut groups = HashMap::new();
+        group(&mut groups, AT, support);
+        Group::new(groups.into_values().next().unwrap())
+    }
+
+    /// Tony, 2026-12-28: "We should make sure the elevated train pillars never block the streets
+    /// below."
+    #[test]
+    fn elevated_columns_never_stand_in_a_street() {
+        let deck = stood(Some([-2., 6.]), Vec::new());
+        let mut crossing = road(390., 0.3);
+        for corner in &mut crossing.faces[0] {
+            corner.z = -2400. + (corner.z + 2400.) * 5.;
+        }
+        for (group, sides) in [(&deck, 2), (&stood(None, Vec::new()), 1)] {
+            let mesh = |road: &RoadDecks| group.inner.mesh(&[road.faces.as_slice()]);
+            assert!(mesh(&crossing).is_none(), "a street that crosses");
+            for z in [[-2405., -2395.], [-2408., -2399.], [-2400.1, -2391.]] {
+                let feet = feet(group, &street(z, 0.3));
+                assert!(feet.iter().all(|&f| f < z[0] || f > z[1]), "{z:?} {feet:?}");
+                let beside = [
+                    feet.iter().any(|&f| f < z[0]),
+                    feet.iter().any(|&f| f > z[1]),
+                ];
+                assert!(beside.into_iter().filter(|b| *b).count() >= sides, "{z:?}");
+            }
+        }
+        // A single track's deck may lean on one column, by the only kerb near.
+        let single = stood(Some([0.; 2]), Vec::new());
+        let side = feet(&single, &street([-2405., -2370.], 0.3));
+        assert!(!side.is_empty() && side.iter().all(|&f| f < -2405.));
+        // A plaza too wide to reach over.
+        let plaza = street([-2440., -2360.], 0.3);
+        assert!(deck.inner.mesh(&[plaza.faces.as_slice()]).is_none());
     }
 
     #[test]
-    fn a_columns_footing_is_never_cut_by_the_streets_edge() {
-        let group = sample(urban::Style::Elevated);
-        // The column's track passes (399, -2400) over ground at 0, its street running along x.
-        let footing = |z: [f32; 2], y: f32| {
-            let street = RoadDecks::new(vec![[
-                Vec3::new(390., y, z[0]),
-                Vec3::new(420., y, z[0]),
-                Vec3::new(420., y, z[1]),
-                Vec3::new(390., y, z[1]),
-            ]])
-            .unwrap();
-            let mesh = group.inner.mesh(&[street.faces.as_slice()]).unwrap();
-            let points = mesh.attribute(Mesh::ATTRIBUTE_POSITION).unwrap();
-            // The footing is the only part that goes down to half a metre under the ground.
-            let base = points.as_float3().unwrap();
-            let across = |p: &&[f32; 3]| (p[1] + 0.5).abs() < 0.01;
-            let (lo, hi) = base
-                .iter()
-                .filter(across)
-                .fold((f32::MAX, f32::MIN), |(lo, hi), p| {
-                    (lo.min(p[2]), hi.max(p[2]))
-                });
-            assert!((hi - lo - 1.2).abs() < 0.01);
-            let top = |y: f32| {
-                let corner = |p: &&[f32; 3]| {
-                    (p[1] - y).abs() < 0.01
-                        && ((p[2] - lo).abs() < 0.01 || (p[2] - hi).abs() < 0.01)
-                };
-                base.iter().filter(corner).count() >= 4
-            };
-            (lo - 2400., hi - 2400., top(y + 0.1), top(0.1))
-        };
-        for y in [0.23, 0.68] {
-            let (lo, hi, on, _) = footing([-2405., -2395.], y);
-            assert!(
-                on && (lo + hi + 4800.).abs() < 0.01,
-                "in the middle of the street"
-            );
-            let (_, hi, on, _) = footing([-2405., -2399.8], y);
-            assert!(on && hi <= -2399.8, "drawn into the street: {hi}");
-            let (lo, _, _, off) = footing([-2405., -2400.2], y);
-            assert!(off && lo >= -2400.2, "pushed out of the street: {lo}");
-            let (lo, hi, _, off) = footing([-2410., -2402.], y);
-            assert!(off && (lo + hi + 4800.).abs() < 0.01, "beside the street");
-        }
+    fn columns_beside_a_street_keep_off_its_stairs() {
+        let road = street([-2405., -2397.], 0.3);
+        let stair = [DVec2::new(399., -2395.5), DVec2::X, DVec2::new(3., 1.4)];
+        let by_stair = |f: &f32| (-2396.9..-2394.1).contains(f);
+        assert!(feet(&stood(None, Vec::new()), &road).iter().any(by_stair));
+        assert!(!feet(&stood(None, vec![stair]), &road).iter().any(by_stair));
     }
 
     #[test]

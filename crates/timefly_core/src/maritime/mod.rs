@@ -217,6 +217,8 @@ pub struct Vessel {
     /// Vessels per 100 km of route, or of a boating place's canals. 0 for ferries, whose
     /// timetable says how many there are.
     pub traffic_per_100km: f64,
+    /// Whether it comes to raid the shores it passes, whose harbours moor none of it.
+    pub raids: bool,
     /// The entry's own citations (for its water and era); its type has more.
     pub citations: Vec<String>,
 }
@@ -565,8 +567,8 @@ pub fn boating_places(age: YearsBp) -> impl Iterator<Item = &'static BoatingPlac
 /// "points" }], "narrows": [{ "name", "at", "half_m", "era" }], "line": { "reach", "stops": [{
 /// "name", "at" }] } | null, "pool": { "landmark", "water_m", "course_m": [[x, y], ...],
 /// "moorings_m": [[x, y, heading_deg], ...] } | null, "citations": [...] }], "vessels": [{ "id",
-/// "type", "culture", "water": {...}, "era": [start, end], "traffic_per_100km", "citations": [...]
-/// }] }`. A water is `{ "kind": "river", "river", "from": [lat, lon], "to": [lat, lon] | null }`,
+/// "type", "culture", "water": {...}, "era": [start, end], "traffic_per_100km", "raids": true,
+/// "citations": [...] }] }` (`raids` may be left out: not a raider). A water is `{ "kind": "river", "river", "from": [lat, lon], "to": [lat, lon] | null }`,
 /// `{ "kind": "lake", "lake", "at": [lat, lon] }`, `{ "kind": "coast" | "sea_lane", "name",
 /// "points": [[lat, lon], ...] }`, `{ "kind": "boating", "place", "on_the_line" }` or `{ "kind":
 /// "ferries", "network" }`. Every type
@@ -626,6 +628,10 @@ pub fn table_from_json(text: &str) -> Result<VesselTable, VesselsError> {
             (Water::Ferries { .. }, None) => 0.0,
             (_, traffic) => traffic.ok_or_else(|| refuse("traffic"))?,
         };
+        let raids = match &v["raids"] {
+            serde_json::Value::Null => false,
+            raids => raids.as_bool().ok_or_else(|| refuse("raids"))?,
+        };
         vessels.push(Vessel {
             type_id: ty.id.clone(),
             name: ty.name.clone(),
@@ -635,6 +641,7 @@ pub fn table_from_json(text: &str) -> Result<VesselTable, VesselsError> {
             hull: ty.hull,
             speed_mps: ty.speed_mps,
             traffic_per_100km,
+            raids,
             citations,
             id,
         });
