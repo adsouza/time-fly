@@ -2848,6 +2848,8 @@ struct HomeView {
     role: Option<Role>,
     /// Whether it comes in at the end of the room from outside.
     enters: bool,
+    /// Whether it is outside this frame.
+    out: bool,
     /// Which of them, by nearness to the region's centre.
     nth: usize,
     /// The fly's place and yaw once it is in.
@@ -2884,7 +2886,12 @@ impl HomeView {
         let rooms = home.rooms.iter().filter(|(r, _)| *r == role);
         if self.enters {
             return rooms
-                .map(|(_, r)| (r.ends[1] + DVec3::Y * Self::ENTERS_UP_M, r.ends[0]))
+                .map(|(_, r)| {
+                    // Just past the hinges, so that it holds the doors open before it.
+                    let into = (r.ends[0] - r.ends[1]).normalize_or_zero();
+                    let at = r.ends[1] - into * 0.15 + DVec3::Y * Self::ENTERS_UP_M;
+                    (at, r.ends[0])
+                })
                 .collect();
         }
         rooms
@@ -2923,6 +2930,7 @@ fn take_home_flag(argv: &mut Vec<String>) -> Result<Option<HomeView>, String> {
     Ok(Some(HomeView {
         role,
         enters: room == "half-doors",
+        out: false,
         nth: nth.parse().map_err(|_| bad())?,
         pose: None,
         posed_at: None,
@@ -2955,20 +2963,23 @@ fn stay_at_home(
             return;
         };
         let out = at - to;
-        if view.enters {
-            // There first, and in through the doors by the next frame.
-            fly.pos_m =
-                at + (out * DVec3::new(1.0, 0.0, 1.0)).normalize() * HomeView::ENTERS_FROM_M;
-        }
         view.pose = Some((at, out.x.atan2(out.z) as f32));
         view.posed_at = Some(now);
         info!(of = poses.len(), local = ?at, "region tour home");
-        if view.enters {
-            return;
-        }
     }
     if let Some((at, yaw)) = view.pose {
-        fly.pos_m = at;
+        // In and out through the doors at first, then held in them.
+        let settling = view
+            .posed_at
+            .is_some_and(|t| now - t < BOAT_SETTLE_SECS / 2.0);
+        view.out = view.enters && settling && !view.out;
+        let from = DVec3::new(f64::from(yaw).sin(), 0.0, f64::from(yaw).cos());
+        fly.pos_m = at
+            + if view.out {
+                from * HomeView::ENTERS_FROM_M
+            } else {
+                DVec3::ZERO
+            };
         fly.yaw = yaw;
     }
 }
@@ -4851,6 +4862,12 @@ mod tests {
         let home = |flag: &str| spec(flag).unwrap()[0].1.home.clone().unwrap();
         let bath = home("--home=bath");
         assert_eq!((bath.role, bath.nth), (Some(Role::Bath), 0));
+        let doors = home("--home=half-doors,1");
+        assert_eq!(
+            (doors.role, doors.nth, doors.enters),
+            (Some(Role::Saloon), 1, true)
+        );
+        assert!(!home("--home=saloon").enters);
         let glass = home("--home=mirror,2");
         assert_eq!((glass.role, glass.nth), (None, 2));
         for bad in ["--home=", "--home=attic", "--home=bed,x"] {
