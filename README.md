@@ -114,6 +114,8 @@ The [Mac download](#download-for-mac) holds the same data as the slim Linux pack
 
 The desktop game checks installed files first. Missing world tables come from [the web game](https://tf.adsouza.net/) or, when a table has changed, the matching revision of this repository or of Time Fly Data on `raw.githubusercontent.com`. Every required table must match the build before play starts. The game streams buildings, streets, industry, piers and political boundaries from [Time Fly Data](https://github.com/adsouza/time-fly-data). Modern surveys, dated OpenStreetMap surveys and OpenHistoricalMap surveys each use a separately pinned revision. These requests can reveal which areas you visit.
 
+When the surveyed streets, buildings, industry or golf courses are improved, the installed Mac game downloads the changed tables in the background and draws the newer data from its next launch on, without a new version of the game. If it then crashes twice in a row, it goes back to the data it came with.
+
 Verified downloads are kept in the system cache under `time-fly/tables` and `time-fly/tiles` (normally under `~/.cache` on Linux and `~/Library/Caches` on a Mac). Set `TIMEFLY_OFFLINE=1` to use only installed and cached data. Without cached data, terrain can be coarser and local railways, buildings, streets, piers or political boundaries can be absent. Clearing the tables cache on a slim install means the next launch needs internet access again.
 
 ## Run from source

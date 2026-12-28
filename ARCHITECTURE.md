@@ -138,7 +138,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | [Survey manifests](data/README.md#survey-storage) | The game pins three commits of [Time Fly Data](https://github.com/adsouza/time-fly-data). Local copies of the packs under `crates/timefly/assets/` are ignored by Git. |
 | `packaging/` | The web page (`web/index.html`), Linux and Mac packages and scripts for fetching surveys, checking railway tiles and staging assets. |
 | `docs/` | Design specs and plans (`superpowers/`), test evidence and performance notes (`testing/`), and developer notes (`dev/`). |
-| `.github/workflows/` | CI (`ci.yml`), the GitHub Pages deploy (`pages.yml`), Linux packages (`linux-package.yml`), the Mac download (`mac-package.yml`), the tests those two can run (`package-tests.yml`) and cache cleanup. |
+| `.github/workflows/` | CI (`ci.yml`), the GitHub Pages deploy (`pages.yml`), Linux packages (`linux-package.yml`), the Mac download (`mac-package.yml`), newer map data for that (`map-data.yml`), the tests the two packages can run (`package-tests.yml`) and cache cleanup. |
 
 ## Principles that shape the code
 
@@ -644,6 +644,7 @@ tally (`discoveries`) says they saw. It never sends the page's address, which ca
 | `SoundPlugin` | `audio` | Kira audio beds and cues (enabled in plain play; silent in benches and headless tools). |
 | `WindowMemoryPlugin` | `window_memory` | Remembers and restores native window size/position across launches. |
 | `UpdatesPlugin` | `updates` | Looks for another release of the Mac app, downloads it when asked, and ends the game to swap them. |
+| `MapDataPlugin` | `updates::data` | Downloads newer map data for a packaged game's next launch, and deletes from the cache what that replaced. |
 
 Benchmarks (`--scrub-bench`, `--region-bench`, `--low-flight-bench`, `--journey-bench`) add their
 own plugins from `bench/`. The low-flight bench flies the region bench's machinery low over the
@@ -1290,6 +1291,20 @@ The same code builds for both targets. The main differences are:
   by renaming and opens the new one. A failure leaves the old app. `TIMEFLY_OFFLINE=1` turns the
   check off. To try an update without publishing one, compile with `TIMEFLY_STAND_IN_RELEASES` set to
   the address of a server that answers as GitHub's releases do. It may be plain HTTP.
+- **Newer map data.** A packaged game can draw newer surveyed streets, buildings, industry and
+  golf courses than its package was made with. The binary holds its package's commit
+  (`TIMEFLY_PACKAGE_COMMIT`), and `updates::data` asks the release `map-data` for the list with that
+  name: the commits and hashes of the tables and packs to use, in place of the compiled ones
+  (`downloads::map_data`). The tables that differ are downloaded in the background and all of it
+  takes effect at the next launch. After two launches in a row that don't end well, the game goes
+  back to its package's data, until there is another list. The railways, borders, water, coasts and
+  ground stay as in the package, because other files or compiled data must agree with them.
+  `map-data.yml` runs when that data changes on main or a Mac package is published. It checks out
+  the latest Mac package's code, reads the changed packs with it and lays tiles out over them
+  (`survey::newer_packs_tests` in `timefly_settlement`), and only then publishes the list
+  (`packaging/map_data_list.py`). Data that this code can't read needs a new package.
+  To try it all without publishing, also compile with `TIMEFLY_STAND_IN_REPOSITORIES` set to the
+  address of a server that has files as `raw.githubusercontent.com/adsouza` does.
 - **Terrain and railway pins.** Pages and slim package staging check these pins.
   After an intentional dataset update, verify
   the raw bake with `python3 packaging/check_railways.py crates/timefly/assets/railways`.

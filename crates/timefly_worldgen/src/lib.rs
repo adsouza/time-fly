@@ -18,10 +18,10 @@ pub mod tiles;
 #[cfg(test)]
 mod tests;
 
-/// Combine the build fingerprint with the core's verified table pins. New tables
+/// Combine the build fingerprint with the pins of the tables in use. New tables
 /// participate by default. Survey packs used only after generation are excluded.
 pub fn generation_digest() -> String {
-    digest_with_tables(timefly_core::packed::fetched_tables())
+    digest_with_tables(timefly_core::packed::tables_in_use())
 }
 
 fn digest_with_tables(tables: &[timefly_core::packed::Table]) -> String {

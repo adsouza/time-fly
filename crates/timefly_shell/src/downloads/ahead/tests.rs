@@ -77,7 +77,8 @@ fn the_queue_follows_the_place_that_the_game_shows() {
 
 #[test]
 fn every_road_and_border_pack_is_downloaded_once() {
-    let packs = packs();
+    let data = MapData::built();
+    let packs = packs(data);
     let mut names: Vec<_> = packs.iter().map(|p| p.name.as_str()).collect();
     names.sort_unstable();
     names.dedup();
@@ -86,7 +87,8 @@ fn every_road_and_border_pack_is_downloaded_once() {
         name.starts_with("historical-roads/")
             || (name.starts_with("ohm-political/") && name.ends_with(".opm"))
     };
-    let pinned = OHM_PACKS.keys().filter(|k| left_out(k.to_str().unwrap()));
+    let pinned = data.pack_names();
+    let pinned = pinned.filter(|k| left_out(k.to_str().unwrap()));
     assert_eq!(names.len(), pinned.count());
     // Over London, the borders of its 10-degree cell and its own roads.
     let here = |name: &str| {
@@ -112,7 +114,7 @@ fn installed_and_cached_packs_are_left_alone() {
     };
     fs::write(cache.join(&paris.pin.sha256), b"paris").unwrap();
     fs::write(cache.join(&tokyo.pin.sha256), b"tok").unwrap();
-    let left = missing(cities(), &assets, &cache);
+    let left = missing(MapData::built(), cities(), &assets, &cache);
     let names: Vec<_> = left.iter().map(|p| p.name.as_str()).collect();
     assert_eq!(names, ["tokyo", "london"], "half a file is no pack");
 }
@@ -185,7 +187,8 @@ fn downloads_stand_aside_for_the_game() {
 #[ignore = "downloads every old road and border pack from the pinned Git revision"]
 fn every_pack_downloads_in_one_go() {
     let tmp = tempfile::tempdir().unwrap();
-    let queue = queue(packs());
+    let data = MapData::built();
+    let queue = queue(packs(data));
     let agent = https_agent();
     let failures = Mutex::new(Vec::new());
     let started = Instant::now();
@@ -193,7 +196,7 @@ fn every_pack_downloads_in_one_go() {
         for _ in 0..WORKERS {
             scope.spawn(|| {
                 queue.work(tmp.path(), &InUse::default(), &|pack| {
-                    let url = asset_url(&pack.name);
+                    let url = asset_url(data, &pack.name);
                     fetch(&agent, &url, pack.pin.bytes, |_| Ok(()))
                         .inspect_err(|e| failures.lock().unwrap().push(e.to_string()))
                 });
@@ -201,5 +204,5 @@ fn every_pack_downloads_in_one_go() {
         }
     });
     println!("{:?}, failures {failures:?}", started.elapsed());
-    assert!(missing(packs(), Path::new("none"), tmp.path()).is_empty());
+    assert!(missing(data, packs(data), Path::new("none"), tmp.path()).is_empty());
 }

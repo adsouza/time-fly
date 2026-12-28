@@ -76,6 +76,8 @@ jobs:
       # Artifacts don't keep the executable bit; tar does.
       - name: Optimized build
         run: |
+          # The commit by which the installed game finds newer map data (updates/data.rs).
+          export TIMEFLY_PACKAGE_COMMIT="$GITHUB_SHA"
           TIMEFLY_GIT_SHA=$(git rev-parse --short=7 HEAD) packaging/macos/cross.sh "$PROFILE"
           out="target/aarch64-apple-darwin/$PROFILE"
           ls -l "$out/timefly"

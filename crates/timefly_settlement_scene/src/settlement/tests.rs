@@ -1776,7 +1776,13 @@ fn shipped_inputs(
                 std::fs::read(&path).unwrap_or_else(|e| panic!("read {}: {e}", path.display()));
             Pack::parse_named(&bytes, &path.display().to_string()).unwrap()
         });
-        super::survey::take_frames(&mut inputs, layer, i, pack, (nlat, nlon, dy, year));
+        timefly_settlement::survey::take_frames(
+            &mut inputs,
+            layer,
+            i,
+            pack,
+            (nlat, nlon, dy, year),
+        );
     }
     inputs
 }

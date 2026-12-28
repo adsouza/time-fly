@@ -16,7 +16,6 @@ use super::subway_stairs::Stairs;
 use super::tiles::{SettlementSource, SettlementTileKey};
 use crate::landmarks::surface::{self, SurfaceMaterial};
 use crate::scene::RoadDecks;
-use timefly_core::deep_time::YearCe;
 use timefly_landmarks::geometry::Builder;
 use timefly_settlement::roads::tarred;
 pub(super) use timefly_settlement::survey::*;
@@ -178,44 +177,6 @@ fn pack_path(layer: Layer, bundle: usize) -> String {
         layer.directory(),
         layer.extension()
     )
-}
-
-/// The frames of `pack` a tile reads: every frame covering the tile for roads and mapped
-/// buildings, otherwise the one frame `i` names.
-pub(super) fn take_frames(
-    inputs: &mut Inputs,
-    layer: Layer,
-    i: usize,
-    pack: &timefly_settlement::survey::Pack,
-    at: (f64, f64, f64, YearCe),
-) {
-    if layer.covering() {
-        take_covering(inputs, layer, pack, at);
-    } else if let Some(frame) = pack.0.get(i % FRAMES_PER_PACK) {
-        inputs.frames.push((layer, frame.clone()));
-    }
-}
-
-fn take_covering(
-    inputs: &mut Inputs,
-    layer: Layer,
-    pack: &timefly_settlement::survey::Pack,
-    (lat, lon, dy, year): (f64, f64, f64, YearCe),
-) {
-    // Today's streets serve earlier stops too, but their frames are dated at the Present.
-    let year = if layer == Layer::ModernRoads {
-        year.max(YearCe::PRESENT)
-    } else {
-        year
-    };
-    let covers = |b| timefly_core::settlement::city::survey::frame_covers(&b, lat, lon, dy, year);
-    for frame in pack.0.iter().filter(|f| f.bounds.is_some_and(covers)) {
-        if layer == Layer::ModernBuildings {
-            inputs.modern.push(frame.clone());
-        } else {
-            inputs.frames.push((layer, frame.clone()));
-        }
-    }
 }
 
 /// Keep only the low-altitude neighbourhood resident on the GPU. Chunks share materials,

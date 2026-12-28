@@ -20,7 +20,7 @@ use std::{
     io::{self, Read},
     path::{Path, PathBuf},
     sync::{
-        Arc, LazyLock, OnceLock,
+        Arc, OnceLock,
         atomic::{AtomicUsize, Ordering},
     },
     time::Duration,
@@ -29,49 +29,18 @@ use timefly_core::sha256::sha256_hex;
 
 pub(crate) const PAGES: &str = "https://tf.adsouza.net/assets/";
 pub(crate) const DATA_REVISION: Option<&str> = option_env!("TIMEFLY_DATA_REVISION");
+/// Set while compiling a game that is to try newer map data from a stand-in for GitHub's files.
+pub(crate) const STAND_IN_REPOSITORIES: Option<&str> = option_env!("TIMEFLY_STAND_IN_REPOSITORIES");
 type Index = HashMap<PathBuf, FileEntry>;
 
 mod ahead;
+pub(crate) mod map_data;
+use map_data::MapData;
 
-static OHM_PACKS: LazyLock<Index> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../../data/historical/packs.json"))
-        .expect("compiled OpenHistoricalMap pins")
-});
-
-static MODERN_PACKS: LazyLock<Index> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../../data/modern/packs.json"))
-        .expect("compiled modern survey pins")
-});
-
-static OSM_PACKS: LazyLock<Index> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../../data/osm/history/packs.json"))
-        .expect("compiled OSM survey pins")
-});
-
-/// The tiles as they were baked. Pages has them compressed, for the browser.
-static RAILWAY_TILES: LazyLock<Index> = LazyLock::new(|| {
-    let tiles: Index = serde_json::from_str(include_str!("../../../data/railways/packs.json"))
-        .expect("compiled railway pins");
-    let named = |(name, pin)| (Path::new("railways").join(name), pin);
-    tiles.into_iter().map(named).collect()
-});
-
-fn asset_url(name: &str) -> String {
-    let base = match name.split_once('/').map(|(layer, _)| layer) {
-        Some("osm-roads" | "osm-buildings") => crate::osm_assets(),
-        Some(
-            "modern-buildings" | "modern-roads" | "modern-piers" | "modern-streets" | "modern-golf",
-        ) => crate::modern_assets(),
-        Some(
-            "historical-roads" | "ohm-buildings" | "ohm-industry" | "ohm-political"
-            | "today-districts",
-        ) => crate::ohm_assets(),
-        Some("railways") => {
-            crate::survey_assets(include_str!("../../../data/railways/revision.txt"))
-        }
-        _ => return format!("{PAGES}{name}"),
-    };
-    format!("{base}/{name}")
+/// Where `name` is downloaded.
+fn asset_url(data: &MapData, name: &str) -> String {
+    data.pack_url(name)
+        .unwrap_or_else(|| format!("{PAGES}{name}"))
 }
 
 /// The client for the game's tiles and packs, which a region waits for only so long: a request
@@ -257,6 +226,7 @@ impl Drop for Held {
 
 struct TileReader {
     local: FileAssetReader,
+    data: &'static MapData,
     pins: Index,
     terrain: OnceLock<Index>,
     cache: Option<PathBuf>,
@@ -270,6 +240,7 @@ impl TileReader {
     fn new(local: FileAssetReader, cache: Option<PathBuf>, online: bool) -> Self {
         Self {
             local,
+            data: MapData::in_use(),
             pins: serde_json::from_str(include_str!("../../../data/native_downloads.json"))
                 .expect("compiled download pins"),
             terrain: OnceLock::new(),
@@ -306,21 +277,19 @@ impl TileReader {
     }
 
     async fn missing(&self, path: &Path) -> Result<Vec<u8>, AssetReaderError> {
-        let Some((canonical, pin)) = self
+        let Some(pin) = self
             .pins
-            .get_key_value(path)
-            .or_else(|| self.terrain.get()?.get_key_value(path))
-            .or_else(|| OHM_PACKS.get_key_value(path))
-            .or_else(|| MODERN_PACKS.get_key_value(path))
-            .or_else(|| OSM_PACKS.get_key_value(path))
-            .or_else(|| RAILWAY_TILES.get_key_value(path))
+            .get(path)
+            .or_else(|| self.terrain.get()?.get(path))
+            .or_else(|| self.data.pack(path))
         else {
             return Err(AssetReaderError::NotFound(path.into()));
         };
         let cache = self.cache.as_ref().map(|dir| dir.join(&pin.sha256));
         let agent = self.agent.clone();
         let pin = pin.clone();
-        let name = canonical.to_str().expect("ASCII asset path").to_owned();
+        let name = path.to_str().expect("ASCII asset path").to_owned();
+        let url = asset_url(self.data, &name);
         // Files on the disk don't wait behind slow downloads for a slot.
         let held = {
             let (cache, pin) = (cache.clone(), pin.clone());
@@ -334,8 +303,7 @@ impl TileReader {
         // Never occupy a Bevy I/O thread waiting on a blocking HTTPS request.
         let read = blocking::unblock(move || {
             cached_or_fetch(cache.as_deref(), &pin, || {
-                let agent = agent.ok_or_else(|| AssetReaderError::NotFound(name.clone().into()))?;
-                let url = asset_url(&name);
+                let agent = agent.ok_or_else(|| AssetReaderError::NotFound(name.into()))?;
                 fetch(&agent, &url, pin.bytes, |_| Ok(()))
             })
         })
@@ -353,7 +321,7 @@ fn valid(bytes: &[u8], pin: &FileEntry) -> bool {
 
 /// The pinned file as the disk holds it at `cache`, if it does and it is whole.
 #[tracing::instrument(level = "trace", skip_all, fields(cache = ?cache, bytes = pin.bytes))]
-fn cached(cache: Option<&Path>, pin: &FileEntry) -> Option<Vec<u8>> {
+pub(crate) fn cached(cache: Option<&Path>, pin: &FileEntry) -> Option<Vec<u8>> {
     let file = std::fs::File::open(cache?).ok()?;
     let mut bytes = Vec::with_capacity(pin.bytes as usize + 1);
     file.take(pin.bytes + 1).read_to_end(&mut bytes).ok()?;
@@ -428,6 +396,9 @@ fn read_response(
 impl AssetReader for TileReader {
     async fn read<'a>(&'a self, path: &'a Path) -> Result<impl Reader + 'a, AssetReaderError> {
         let manifest = path == Path::new(TILE_MANIFEST_PATH);
+        if self.data.replaces_pack(path) {
+            return Ok(Box::new(VecReader::new(self.missing(path).await?)) as Box<dyn Reader>);
+        }
         let bytes = match self.local.read(path).await {
             Ok(reader) if !manifest => return Ok(Box::new(reader) as Box<dyn Reader>),
             Ok(mut reader) => {
