@@ -195,7 +195,7 @@ fn planted(s: &mut Site, i: usize) {
         let n = (long / s.steps(3, 6, 30) as f32) as usize;
         for j in 0..n {
             let seed = 71 * i + 13 * k + j;
-            if seed % 5 == 0 {
+            if seed.is_multiple_of(5) {
                 continue;
             }
             let u = ((j as f32 + spread(seed)) / n as f32 - 0.5) * (long - 2.4);
