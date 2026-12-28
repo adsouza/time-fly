@@ -1,4 +1,6 @@
 use super::*;
+use bevy_math::IVec2;
+use std::collections::HashSet;
 use std::sync::LazyLock;
 use timefly_core::flight::underground::Cavity;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
@@ -10,13 +12,17 @@ fn ground(p: DVec2) -> f64 {
     12.0 - p.y * 0.002 + (p.x / 90.0).sin() * 0.4
 }
 
+const NOW: Era = Era {
+    year: CalendarYear::PRESENT,
+};
+
 /// Every station on that ground.
 static PLANS: LazyLock<Vec<(&'static Station, Plan)>> = LazyLock::new(|| {
     let center = geo_to_render(latlon_to_geo(40.7, -74.0));
     let basis = RegionFrame { center }.basis();
     stations()
         .iter()
-        .map(|s| (s, Plan::new(s, &s.site(&basis).unwrap(), ground)))
+        .map(|s| (s, Plan::new(s, &s.site(&basis).unwrap(), NOW, ground)))
         .collect()
 });
 
@@ -191,7 +197,7 @@ fn a_dive_into_the_street_beside_a_stair_stays_on_it() {
 
 #[test]
 fn a_station_has_its_walls_and_its_name() {
-    for stop in ["634", "A32", "725", "R20"] {
+    for stop in ["634", "A32", "631", "127", "R20"] {
         let (station, plan) = PLANS.iter().find(|(s, _)| s.stop == stop).unwrap();
         for year in [1929, 1950, 2026] {
             let era = Era {
@@ -200,8 +206,10 @@ fn a_station_has_its_walls_and_its_name() {
             let inside = interior(plan, station, era);
             let count = |m: &bevy_mesh::Mesh| m.count_vertices();
             assert!(count(&inside.tiled) > 500, "{}", station.name);
+            // Times Square is four stations.
+            let most = if stop == "127" { 320_000 } else { 260_000 };
             assert!(
-                count(&inside.plain) < 260_000,
+                count(&inside.plain) < most,
                 "{} {}",
                 station.name,
                 count(&inside.plain)
@@ -224,4 +232,198 @@ fn openings_and_stairs_agree() {
         };
         assert_eq!(o.corners(0.0, 0.0)[1].x as f32, run.open);
     }
+}
+
+/// The first City Hall station in `year`.
+fn city_hall_in(year: i32) -> (&'static Station, Plan) {
+    let center = geo_to_render(latlon_to_geo(40.7, -74.0));
+    let basis = RegionFrame { center }.basis();
+    let station = stations()
+        .iter()
+        .find(|s| s.design == Design::CityHall)
+        .unwrap();
+    let era = Era {
+        year: CalendarYear(year),
+    };
+    let site = station.site(&basis).unwrap();
+    (station, Plan::new(station, &site, era, ground))
+}
+
+#[test]
+fn a_fly_gets_from_the_park_to_city_halls_track() {
+    for (year, ways) in [(1929, 2), (1950, 1), (2026, 1)] {
+        let (_, plan) = city_hall_in(year);
+        let cavity = Cavity(plan.rooms());
+        let obstacles = plan.obstacles();
+        let street: Vec<_> = plan.runs.iter().filter(|r| r.street.is_some()).collect();
+        assert_eq!(street.len(), ways);
+        let down = plan.runs.iter().find(|r| r.vaulted).unwrap();
+        let room = plan.spaces.iter().find(|s| s.kind == Use::Chamber).unwrap();
+        let tickets = mean(&room.corners);
+        let world = |p: Vec2, y: f32| plan.world(p, y);
+        for run in street {
+            let along = |r: &Run, u: f32| world(r.at(u, 0.0, 0.0).xz(), r.floor(u) + 0.8);
+            let landing = run.at(run.length + 1.2, 0.0, 0.0).xz();
+            // Through the passage in the middle of the ticket hall's side.
+            let across = down.along.perp();
+            let side = across * across.dot(landing - tickets).signum();
+            let path = [
+                along(run, 0.0),
+                along(run, run.length),
+                world(tickets + side * 6.4, room.floor + 0.8),
+                world(tickets, room.floor + 0.8),
+                along(down, 0.0),
+                along(down, down.length),
+                along(down, down.length + 5.5),
+            ];
+            let (end, left) = walk(&cavity, &obstacles, along(run, -1.5), &path);
+            assert!(left < 0.5, "{year}: {left:.1} m short at {end}");
+        }
+    }
+}
+
+#[test]
+fn nothing_gets_out_through_city_halls_vaults() {
+    let (_, plan) = city_hall_in(1929);
+    let cavity = Cavity(plan.rooms());
+    let obstacles = plan.obstacles();
+    let hall = &plan.halls[0];
+    let crown = hall.floor + 5.65;
+    for i in 0..hall.walls[0].len() - 1 {
+        let mid = |w: &[Vec2]| (w[i] + w[i + 1]) / 2.0;
+        let (inner, outer) = (mid(&hall.walls[0]), mid(&hall.walls[1]));
+        let from = plan.world(inner.lerp(outer, 0.5), hall.floor + 2.5);
+        for f in [0.12, 0.3, 0.5, 0.7, 0.88] {
+            let to = plan.world(inner.lerp(outer, f), hall.floor + 9.0);
+            let close = near(&obstacles, from, 12.0);
+            let (end, _) = walk(&cavity, &close, from, &[to]);
+            let over = end.y - plan.origin.y;
+            assert!(over < f64::from(crown), "vault {i} at {f}: {over:.2}");
+        }
+    }
+}
+
+#[test]
+fn city_hall_is_fitted_out_for_its_years() {
+    let count = |m: &bevy_mesh::Mesh| m.count_vertices();
+    let built = [1929, 1974, 2026].map(|year| {
+        let (station, plan) = city_hall_in(year);
+        let inside = interior(&plan, station, plan.era);
+        assert!(count(inside.woven.as_ref().expect("vaults")) > 5_000);
+        assert!(count(&inside.plain) < 260_000, "{}", count(&inside.plain));
+        let out = street(&plan, station, plan.era);
+        (count(&inside.plain), count(&out.globes))
+    });
+    // The plaques were away in the 1970s, and the lamps over the stairs went with the roofs.
+    assert!(built[1].0 < built[2].0 && built[2].0 < built[0].0);
+    assert!(built[0].1 > 0 && built[2].1 == 0);
+}
+
+fn by_hand(design: Design) -> &'static (&'static Station, Plan) {
+    PLANS.iter().find(|(s, _)| s.design == design).unwrap()
+}
+
+fn within(p: Vec2, space: &Space) -> bool {
+    inside(p, p + Vec2::splat(1e-3), &space.corners).is_some()
+}
+
+/// Which of `ends` can be flown to from each other over the floor of the concourses, as a number
+/// for each lot of them.
+fn joined_up(plan: &Plan, ends: &[Vec2]) -> Vec<usize> {
+    const CELL_M: f32 = 0.4;
+    // Over the turnstiles.
+    let eye = plan.spaces_floor() + 1.7;
+    let obstacles = plan.obstacles();
+    let cell = |p: Vec2| (p / CELL_M).round().as_ivec2();
+    let free = |c: IVec2| {
+        let p = c.as_vec2() * CELL_M;
+        let mut rooms = plan.spaces.iter();
+        rooms.any(|s| matches!(s.kind, Use::TicketHall | Use::Passage) && within(p, s))
+            && !obstacles
+                .iter()
+                .any(|o| o.contact(plan.world(p, eye), 0.15).is_some())
+    };
+    let mut lots: Vec<HashSet<IVec2>> = Vec::new();
+    let mut found = Vec::new();
+    for end in ends.iter().map(|&p| cell(p)) {
+        let known = lots.iter().position(|lot| lot.contains(&end));
+        found.push(known.unwrap_or(lots.len()));
+        if known.is_some() {
+            continue;
+        }
+        let mut seen = HashSet::from([end]);
+        let mut next = vec![end];
+        while let Some(c) = next.pop() {
+            for n in [IVec2::X, IVec2::NEG_X, IVec2::Y, IVec2::NEG_Y].map(|d| c + d) {
+                if !seen.contains(&n) && free(n) {
+                    seen.insert(n);
+                    next.push(n);
+                }
+            }
+        }
+        lots.push(seen);
+    }
+    found
+}
+
+/// From any stair of a joined station one gets to every line's platforms, and to every other
+/// stair: through the concourses, between their piers, or along a platform to the next concourse.
+#[test]
+fn the_great_stations_are_joined_under_the_street() {
+    for (design, lines) in [(Design::GrandCentral, 3), (Design::TimesSquare, 4)] {
+        let (station, plan) = by_hand(design);
+        assert_eq!(plan.halls.len(), lines);
+        assert!(plan.piers.len() > 12, "{}", plan.piers.len());
+        let heads: Vec<Vec2> = plan
+            .runs
+            .iter()
+            .map(|r| {
+                let u = match r.street {
+                    Some(_) => r.length + 0.8,
+                    None => -0.8,
+                };
+                r.at(u, 0.0, 0.0).xz()
+            })
+            .collect();
+        let mut lots = joined_up(plan, &heads);
+        // The concourses with stairs to the same platforms are one.
+        for index in 0..lines {
+            let to: Vec<usize> = (0..lots.len())
+                .filter(|&i| {
+                    let run = &plan.runs[i];
+                    let foot = run.at(run.length + 0.5, 0.0, 0.0).xz();
+                    let lands = |s: &Space| s.kind == Use::Hall(index) && within(foot, s);
+                    run.street.is_none()
+                        && (run.floor(run.length) - plan.halls[index].floor).abs() < 0.3
+                        && plan.spaces.iter().any(lands)
+                })
+                .map(|i| lots[i])
+                .collect();
+            let first = *to.first().expect("a stair to every line");
+            for lot in &mut lots {
+                if to.contains(lot) {
+                    *lot = first;
+                }
+            }
+        }
+        let apart: Vec<_> = lots
+            .iter()
+            .zip(&heads)
+            .filter(|(l, _)| **l != lots[0])
+            .collect();
+        assert!(apart.is_empty(), "{}: {apart:?}", station.name);
+    }
+}
+
+#[test]
+fn the_art_at_times_square_came_in_its_years() {
+    let (_, plan) = by_hand(Design::TimesSquare);
+    let hung = |year: i32| {
+        let era = Era {
+            year: CalendarYear(year),
+        };
+        [joined::mural_wall(plan, era), joined::revel_wall(plan, era)].map(|w| w.is_some())
+    };
+    assert_eq!(hung(1991), [false, false]);
+    assert_eq!(hung(2026), [true, true]);
 }

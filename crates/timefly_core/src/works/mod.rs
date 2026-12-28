@@ -88,8 +88,8 @@ pub enum Work {
     /// A piece of a canal holding water or a dry bed at the region's age: its water and its
     /// banks ([`canals::BANK_M`]).
     Canal(canals::Piece),
-    /// The ground a passenger ropeway's station or tower takes
-    /// (`transport::aerial::supports`).
+    /// The ground a passenger ropeway's station or tower takes, or an outdoor escalator
+    /// (`transport::supports`).
     Support(landmarks::Area),
     /// A subway stair's opening in the sidewalk and the way to it
     /// (`transport::subway::Opening::ground`).
@@ -366,12 +366,12 @@ impl Works {
         self.within(x, z, 0.0)
     }
 
-    /// [`Works::reserved`] but for canals: a surveyed house stands on a canal's very bank
-    /// ([`Works::within_canal`]).
-    pub fn reserved_ashore(&self, x: f64, z: f64) -> bool {
+    /// [`Works::within`] but for canals: a surveyed house stands on a canal's very bank
+    /// ([`Works::within_canal`]), and so does a street's tree.
+    pub fn reserved_ashore(&self, x: f64, z: f64, margin: f64) -> bool {
         let p = DVec2::new(x, z);
-        self.candidates("reserved_ashore", p, 0.0)
-            .any(|w| !matches!(w, Work::Canal(_)) && w.holds(p, 0.0))
+        self.candidates("reserved_ashore", p, margin)
+            .any(|w| !matches!(w, Work::Canal(_)) && w.holds(p, margin))
     }
 
     /// Whether region-local `(x, z)` lies within `margin` metres of a work's reserved ground.
@@ -571,6 +571,12 @@ impl Works {
         })
     }
 
+    /// Whether a canal's water lies within `reach_m` of `p`.
+    pub fn canal_near(&self, p: DVec2, reach_m: f64) -> bool {
+        self.candidates("canal_near", p, reach_m)
+            .any(|w| matches!(w, Work::Canal(c) if hits_canal(c, p, reach_m)))
+    }
+
     /// Whether any work reaches the region-local square `[lo, hi]`.
     pub fn touches(&self, lo: DVec2, hi: DVec2) -> bool {
         self.0.round("touches", lo, hi).any(|(_, w)| {
@@ -732,6 +738,9 @@ mod tests {
         };
         let reserved = |p: DVec2| works.reserved(p.x, p.y);
         assert!(reserved(at(3.4, 1.4)) && !reserved(at(3.6, 0.)) && !reserved(at(0., 1.6)));
+        // A street's tree stands a little farther off.
+        let tree = |p: DVec2| works.reserved_ashore(p.x, p.y, 0.9);
+        assert!(tree(at(0., 2.3)) && !tree(at(0., 2.5)));
         let house = |p: DVec2| works.overlaps_stair(p, stair.axis, DVec2::splat(4.));
         assert!(house(at(0., 5.4)) && !house(at(0., 5.6)));
         assert!(!works.overlaps_landmark(at(0., 0.), DVec2::X, DVec2::splat(4.)));
@@ -1294,8 +1303,12 @@ mod tests {
         assert!(works.reserved(0.0, 0.0));
         assert!(works.reserved(0.0, 12.5 + canals::BANK_M - 0.5));
         assert!(!works.reserved(0.0, 12.5 + canals::BANK_M + 0.5));
+        // Measured round, whichever way the canal runs.
+        assert!(works.canal_near(DVec2::new(0.0, 14.0), 1.6));
+        assert!(!works.canal_near(DVec2::new(0.0, 14.0), 1.4));
+        assert!(!works.canal_near(DVec2::new(405.0, 13.9), 1.5));
         // A surveyed house may stand on the quay, up to the water.
-        assert!(!works.reserved_ashore(0.0, 0.0));
+        assert!(!works.reserved_ashore(0.0, 0.0, 0.0));
         let house = |z: f64| (DVec2::new(0.0, z), DVec2::X, DVec2::splat(6.0));
         for (z, over_m, meets) in [
             (18.0, 0.0, true),

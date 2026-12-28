@@ -6,6 +6,8 @@ use bevy_mesh::{Indices, Mesh, PrimitiveTopology};
 
 /// One repeat of the wall tiles (m): a tile's length, and two courses of it high.
 pub(super) const TILE_M: f32 = 0.152;
+/// One repeat of the herringbone (m), four tiles' breadths.
+pub(super) const WEAVE_M: f32 = 0.6;
 
 /// A linear colour.
 pub(super) type Colour = [f32; 3];
@@ -170,6 +172,10 @@ impl Paint {
         }
     }
 
+    pub fn is_empty(&self) -> bool {
+        self.positions.is_empty()
+    }
+
     pub fn mesh(self) -> Mesh {
         Mesh::new(
             PrimitiveTopology::TriangleList,
@@ -221,11 +227,46 @@ pub fn tile_texture() -> (u32, u32, Vec<u8>) {
         };
         0.965 + bevel
     };
-    let mut level: Vec<f32> = (0..SIDE * SIDE)
-        .map(|i| texel(i % SIDE, i / SIDE))
+    with_smaller(SIDE, texel)
+}
+
+/// The vaults' tiles, one repeat of them as [`tile_texture`]'s: tiles twice as long as broad, laid
+/// in turn along and across.
+pub fn herringbone_texture() -> (u32, u32, Vec<u8>) {
+    const SIDE: usize = 128;
+    const BROAD: usize = SIDE / 4;
+    with_smaller(SIDE, |x, y| {
+        let (i, j) = (x / BROAD, y / BROAD);
+        let (u, v) = (x % BROAD, y % BROAD);
+        // Which half of a tile along or across this square is, by its diagonal.
+        let (long, short) = match (i + 4 - j) % 4 {
+            0 => (u, v),
+            1 => (u + BROAD, v),
+            2 => (v + BROAD, u),
+            _ => (v, u),
+        };
+        let edge = |at: usize, of: usize| at < 2 || at + 1 >= of;
+        if edge(long, 2 * BROAD) || edge(short, BROAD) {
+            return 0.55;
+        }
+        // No two tiles came out of the kiln alike.
+        let tile = match (i + 4 - j) % 4 {
+            1 => ((i + 3) % 4, j),
+            3 => (i, (j + 1) % 4),
+            _ => (i, j),
+        };
+        0.86 + 0.13 * ((tile.0 * 5 + tile.1 * 3) % 7) as f32 / 6.0
+    })
+}
+
+/// A square picture from its texels' brightness, with its smaller copies after it.
+fn with_smaller(side: usize, texel: impl Fn(usize, usize) -> f32) -> (u32, u32, Vec<u8>) {
+    let full = side as u32;
+    let mut level: Vec<f32> = (0..side * side)
+        .map(|i| texel(i % side, i / side))
         .collect();
     let mut data = Vec::new();
-    let mut side = SIDE;
+    let mut side = side;
     let mut levels = 0;
     loop {
         for v in &level {
@@ -234,7 +275,7 @@ pub fn tile_texture() -> (u32, u32, Vec<u8>) {
         }
         levels += 1;
         if side == 1 {
-            return (SIDE as u32, levels, data);
+            return (full, levels, data);
         }
         let half = side / 2;
         level = (0..half * half)

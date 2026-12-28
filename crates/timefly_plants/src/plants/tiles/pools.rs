@@ -69,7 +69,7 @@ impl PlantTiles {
         clippy::too_many_arguments,
         reason = "tile placement context and LOD scale"
     )]
-    pub(super) fn install(
+    pub(in crate::plants) fn install(
         &mut self,
         commands: &mut Commands,
         assets: &PlantAssets,
@@ -213,6 +213,7 @@ impl PlantTiles {
             PlacedTile {
                 key,
                 plants: plants.into(),
+                streets: Default::default(),
                 entity,
                 pools,
                 reach,
@@ -371,7 +372,7 @@ impl PlantTiles {
     }
 
     /// Return the evicted tiles' pools to the free list.
-    pub(super) fn evict(&mut self, commands: &mut Commands, keys: &[TileKey]) {
+    pub(in crate::plants) fn evict(&mut self, commands: &mut Commands, keys: &[TileKey]) {
         for k in keys {
             let t = self.tiles.remove(k).expect("planned from placed tiles");
             let root = self.free_root(commands);

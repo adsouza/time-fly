@@ -9,7 +9,9 @@
 //! A plan is built in metres from the station's anchor: `x` and `z` as the region's, and heights
 //! from its datum ([`Station::datum`]).
 
+mod city_hall;
 mod interior;
+mod joined;
 mod letters;
 mod paint;
 mod street;
@@ -19,12 +21,13 @@ use timefly_core::deep_time::CalendarYear;
 use timefly_core::flight::obstacles::{Obstacle, SlabBottom};
 use timefly_core::flight::underground::Room;
 use timefly_core::transport::subway::{
-    BED_M, LANDING_M, OPEN_M, PASSAGE_HALF_M, SLOPE, STAIR_HALF_M, STAIR_WALL_M, Site, Station,
+    BED_M, Chamber, Design, LANDING_M, OPEN_M, PASSAGE_HALF_M, SLOPE, STAIR_HALF_M, STAIR_WALL_M,
+    Site, Station,
 };
 use timefly_geom::Hole;
 
 pub use interior::{Interior, interior};
-pub use paint::tile_texture;
+pub use paint::{herringbone_texture, tile_texture};
 use street::SIDEWALK_M;
 pub use street::{Street, street};
 
@@ -55,6 +58,8 @@ enum Use {
     /// Part of the platform hall of this index.
     Hall(usize),
     TicketHall,
+    /// A room beside the halls, with a shape and an inside of its own.
+    Chamber,
     Passage,
     Tunnel,
 }
@@ -78,12 +83,16 @@ struct Run {
     along: Vec2,
     length: f32,
     drop: f32,
+    /// Half its clear width.
+    half: f32,
     /// The length open above, from its top.
     open: f32,
     /// The height of the space it arrives in.
     arrival: f32,
     /// From the sidewalk; whether people may only leave by it.
     street: Option<bool>,
+    /// Between two rooms' walls, under a vault that follows it down, not through a floor.
+    vaulted: bool,
 }
 
 impl Run {
@@ -125,7 +134,8 @@ impl Run {
 
     /// The plan of the whole of it with its walls.
     fn body(&self) -> [Vec2; 4] {
-        self.plan(-(STAIR_WALL_M as f32), self.length, BODY_HALF_M)
+        let half = self.half + STAIR_WALL_M as f32;
+        self.plan(-(STAIR_WALL_M as f32), self.length, half)
     }
 }
 
@@ -145,6 +155,13 @@ struct Wall {
 pub struct Plan {
     /// The station's datum over its anchor, in region metres.
     pub origin: DVec3,
+    /// How it is built, and in which year it stands.
+    design: Design,
+    era: Era,
+    /// The rooms beside the halls: the middle of each, its first side's direction and half its
+    /// sides. And the piers in them.
+    chambers: Vec<(Vec2, Vec2, Vec2)>,
+    piers: Vec<joined::Pier>,
     spaces: Vec<Space>,
     runs: Vec<Run>,
     walls: Vec<Wall>,
@@ -165,6 +182,10 @@ struct BuiltHall {
     tracks: Vec<Vec<Vec2>>,
     /// Which walls stand on a platform (the others on a track bed).
     on_platform: [bool; 2],
+    /// What carries its roof is not the usual rows of columns.
+    own_columns: bool,
+    /// The routes that stop at it, where they are not all of the station's.
+    routes: Vec<String>,
 }
 
 fn v2(p: DVec2) -> Vec2 {
@@ -228,13 +249,18 @@ fn inside(a: Vec2, b: Vec2, quad: &[Vec2; 4]) -> Option<(f32, f32)> {
 }
 
 impl Plan {
-    /// Lays out `station` at `site` on `ground(x, z)`, the region's drawn ground (m).
-    pub fn new(station: &Station, site: &Site, ground: impl Fn(DVec2) -> f64) -> Self {
+    /// Lays out `station` at `site` as it is in `era`, on `ground(x, z)`, the region's drawn
+    /// ground (m).
+    pub fn new(station: &Station, site: &Site, era: Era, ground: impl Fn(DVec2) -> f64) -> Self {
         let datum = station.datum(site, &ground);
         let place = |p: [f64; 2]| v2(site.along(p));
         let turn = |d: [f64; 2]| v2(site.along(d));
         let mut plan = Self {
             origin: DVec3::new(site.anchor.x, datum, site.anchor.y),
+            design: station.design,
+            era,
+            chambers: joined::placed(&station.chambers, place),
+            piers: Vec::new(),
             spaces: Vec::new(),
             runs: Vec::new(),
             walls: Vec::new(),
@@ -274,7 +300,10 @@ impl Plan {
                 }
             }
         }
-        for s in &station.stairs {
+        for room in &station.chambers {
+            plan.add_chamber(room, arrival, &place);
+        }
+        for s in station.stairs.iter().filter(|s| s.is_open(era.year)) {
             let at = place(s.at);
             let along = turn(s.dir).normalize();
             let top = ground(site.at(s.at)) - datum + f64::from(SIDEWALK_M);
@@ -293,9 +322,11 @@ impl Plan {
                 along,
                 length: length as f32,
                 drop: drop as f32,
+                half: STAIR_HALF_M as f32,
                 open: OPEN_M as f32,
                 arrival: height,
                 street: Some(s.exit),
+                vaulted: false,
             };
             let end = s.run.max(length) + LANDING_M;
             let half = PASSAGE_HALF_M as f32;
@@ -331,14 +362,35 @@ impl Plan {
                 along: turn(f.dir).normalize(),
                 length: drop / SLOPE as f32,
                 drop,
+                half: f.half.unwrap_or(STAIR_HALF_M) as f32,
                 open: ((HEADROOM_M + FLOOR_SLAB_M) / SLOPE as f32).min(drop / SLOPE as f32 - 0.3),
                 arrival: station.height_m(f.hall) as f32,
                 street: None,
+                vaulted: station.design == Design::CityHall,
             });
+        }
+        if matches!(plan.design, Design::GrandCentral | Design::TimesSquare) {
+            plan.piers = joined::piers(&plan, &plan.chambers);
         }
         plan.raise_walls();
         plan.lay_ceilings();
         plan
+    }
+
+    fn add_chamber(&mut self, room: &Chamber, floor: f32, place: &impl Fn([f64; 2]) -> Vec2) {
+        let (centre, dir) = (DVec2::from(room.centre), DVec2::from(room.dir));
+        let [a, b] = [dir * room.half[0], dir.perp() * room.half[1]];
+        let corners = [-a - b, a - b, a + b, b - a];
+        self.spaces.push(Space {
+            corners: wound(corners.map(|c| place((centre + c).to_array()))),
+            open: [false; 4],
+            floor,
+            height: room.height as f32,
+            kind: match self.design {
+                Design::CityHall => Use::Chamber,
+                _ => Use::TicketHall,
+            },
+        });
     }
 
     fn open_ends(
@@ -413,7 +465,17 @@ impl Plan {
                 .collect(),
             tracks: hall.tracks.iter().map(|&t| placed(line(t))).collect(),
             on_platform: hall.walls.map(edge),
+            own_columns: match self.design {
+                Design::CityHall => true,
+                Design::GrandCentral => index == 0,
+                _ => false,
+            },
+            routes: hall.routes.clone(),
         });
+        let bore = match self.design {
+            Design::CityHall => city_hall::BORE_M,
+            _ => height,
+        };
         // The tracks between two platforms, or beside the outer one, run on together.
         let mut edges = vec![hall.walls[0]];
         edges.extend(hall.platforms.iter().flatten());
@@ -437,7 +499,7 @@ impl Plan {
                     ]),
                     open: [false; 4],
                     floor: floor - BED_M as f32,
-                    height: height + BED_M as f32,
+                    height: bore + BED_M as f32,
                     kind: Use::Tunnel,
                 });
             }
@@ -471,7 +533,11 @@ impl Plan {
                     .enumerate()
                     .filter(|(j, s)| *j != i && Self::meet(space, s))
                     .map(|(_, s)| s.corners);
-                let bodies = self.arriving(space.floor).map(Run::body);
+                // A vaulted stair opens the wall it leaves by as well.
+                let leaving = self.runs.iter().filter(|r| {
+                    r.vaulted && space.kind == Use::Chamber && (r.top.y - space.floor).abs() < 0.1
+                });
+                let bodies = self.arriving(space.floor).chain(leaving).map(Run::body);
                 let mut gone: Vec<(f32, f32)> = others
                     .chain(bodies)
                     .filter_map(|q| inside(a, b, &q))
@@ -517,7 +583,7 @@ impl Plan {
                 let mut pieces = vec![space.corners.to_vec()];
                 for run in self.runs.iter().filter(|r| r.street.is_none()) {
                     if (run.top.y - space.floor).abs() < 0.1 {
-                        let hole = run.plan(0.0, run.open, STAIR_HALF_M as f32);
+                        let hole = run.plan(0.0, run.open, run.half);
                         pieces = pieces.into_iter().flat_map(|p| cut_out(p, &hole)).collect();
                     }
                 }
@@ -540,7 +606,7 @@ impl Plan {
                     let hole = if run.top.y > hall.floor + 1.0 {
                         run.body()
                     } else {
-                        run.plan(0.0, run.open, STAIR_HALF_M as f32)
+                        run.plan(0.0, run.open, run.half)
                     };
                     pieces = pieces.into_iter().flat_map(|p| cut_out(p, &hole)).collect();
                 }
@@ -603,7 +669,7 @@ impl Plan {
                 |a: f32, b: f32| [a, b].map(|u| self.world(run.at(u, 0.0, 0.0).xz(), run.floor(u)));
             rooms.push(Room {
                 ends: ends(0.0, run.length),
-                half_width_m: STAIR_HALF_M,
+                half_width_m: f64::from(run.half),
                 height_m: f64::from(HEADROOM_M),
             });
             if run.street.is_some() {
@@ -611,7 +677,7 @@ impl Plan {
                 let under = f64::from(run.top.y - run.floor(run.open));
                 rooms.push(Room {
                     ends: ends(0.0, run.open),
-                    half_width_m: STAIR_HALF_M,
+                    half_width_m: f64::from(run.half),
                     height_m: under + OVER_STREET_M,
                 });
             }
@@ -655,11 +721,38 @@ impl Plan {
             let floor = self.spaces_floor();
             slab(p - along * 0.55, p + along * 0.55, 0.24, floor, floor + 1.0);
         }
-        let half = (STAIR_HALF_M + STAIR_WALL_M / 2.0) as f32;
+        for p in &self.piers {
+            let side = p.along * joined::PIER_HALF_M;
+            let thick = 2.0 * joined::PIER_HALF_M;
+            slab(p.at - side, p.at + side, thick, p.floor, p.top);
+        }
+        if let Some((at, along, half)) = city_hall::booth(self) {
+            let floor = self.spaces_floor();
+            let side = along * half.x;
+            slab(
+                at - side,
+                at + side,
+                half.z * 2.0,
+                floor,
+                floor + half.y * 2.0,
+            );
+        }
         let wall = STAIR_WALL_M as f32;
         for run in &self.runs {
+            let half = run.half + wall / 2.0;
             let at = |u: f32, v: f32| run.at(u, v, 0.0).xz();
-            let railing = if run.street.is_some() { RAILING_M } else { 1.0 };
+            if run.vaulted {
+                for v in [-half, half] {
+                    let high = run.top.y + city_hall::OVER_STAIR_M;
+                    slab(at(0.0, v), at(run.length, v), wall, run.foot(), high);
+                }
+                continue;
+            }
+            let railing = match run.street {
+                Some(_) if self.has_kiosks() => city_hall::EAVES_M,
+                Some(_) => RAILING_M,
+                None => 1.0,
+            };
             let (low, rim) = (run.foot(), run.top.y + railing);
             for v in [-half, half] {
                 slab(at(0.0, v), at(run.open + wall, v), wall, low, rim);
@@ -699,9 +792,22 @@ impl Plan {
                 }
             }
         }
+        if self.design == Design::CityHall {
+            slabs.extend(city_hall::shells(self).map(|(face, thick)| {
+                let up = Vec3::Y * thick;
+                (
+                    face.map(|p| (self.origin + (p + up).as_dvec3()).as_vec3()),
+                    thick,
+                )
+            }));
+        }
         for run in &self.runs {
+            let half = run.half + wall / 2.0;
             // Its ceiling, and its steps: a room round it may have a lower floor.
             for (from, height) in [(run.open, None), (0.0, Some(0.0f32))] {
+                if run.vaulted && height.is_none() {
+                    continue;
+                }
                 let c = [
                     (from, -half),
                     (run.length, -half),
@@ -735,11 +841,22 @@ impl Plan {
         all.iter().filter(move |o| o.top_m() > least)
     }
 
+    /// Whether a room of `kind` is built and fitted as in every station, or by hand.
+    fn is_plain(&self, kind: Use) -> bool {
+        self.design != Design::CityHall || kind == Use::Passage
+    }
+
+    /// Whether its street stairs have roofs, as the first subway's entrances did.
+    fn has_kiosks(&self) -> bool {
+        self.design == Design::CityHall && self.era.year <= 1945
+    }
+
     /// The turnstiles across the landing at each street stair's foot, with the way through them.
+    /// City Hall closed before it had any.
     fn turnstiles(&self) -> impl Iterator<Item = (Vec2, Vec2)> + '_ {
         self.runs
             .iter()
-            .filter(|r| r.street.is_some())
+            .filter(|r| r.street.is_some() && self.design != Design::CityHall)
             .flat_map(|r| {
                 [-1.05f32, -0.1, 0.85].map(|v| (r.at(r.length + 1.2, v, 0.0).xz(), r.along))
             })
@@ -766,6 +883,9 @@ impl Plan {
 impl BuiltHall {
     /// The feet of its columns: along both edges of each platform and between its tracks.
     fn columns(&self) -> Vec<Vec2> {
+        if self.own_columns {
+            return Vec::new();
+        }
         /// Between columns, and from a platform's edge to its columns (m).
         const EVERY_M: f32 = 4.57;
         const IN_M: f32 = 0.62;

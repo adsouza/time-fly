@@ -314,6 +314,7 @@ mod tests {
             era: ShopEra::Modern,
             emblem: PharmacyEmblem::GreenCross,
             wire_to: None,
+            patio: false,
         };
         let mut pieces = vec![
             shop(15.0, 12.0, c.facing),

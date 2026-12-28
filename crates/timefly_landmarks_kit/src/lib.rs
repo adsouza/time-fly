@@ -8,6 +8,7 @@ pub mod beckon;
 pub mod carved;
 pub mod castles;
 pub mod doors;
+pub mod fountains;
 pub mod interiors;
 pub mod mine;
 pub mod models;

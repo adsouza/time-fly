@@ -35,7 +35,12 @@ pub fn surface_spec(finish: Finish) -> Option<(Surface, f32, f32, f32)> {
         Finish::RoofTile => Some((Surface::RoofTile, 1.6, 0.85, 0.09)),
         Finish::PaintedSteel => Some((Surface::PaintedSteel, 2.4, 0.45, 0.09)),
         Finish::Asphalt => Some((Surface::Asphalt, ROAD_REPEAT_M, 0.75, 0.0)),
-        Finish::Matte | Finish::Glass | Finish::Falls | Finish::Pond | Finish::Flare => None,
+        Finish::Matte
+        | Finish::Glass
+        | Finish::Falls
+        | Finish::Pond
+        | Finish::Flare
+        | Finish::Screen => None,
     }
 }
 

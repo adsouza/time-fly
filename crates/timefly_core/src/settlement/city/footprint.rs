@@ -1295,6 +1295,15 @@ pub fn covering(fps: &[CityFootprint], dir: RenderDir, margin_m: f64) -> Option<
     })
 }
 
+/// Whether a city's houses or a skyline's towers are built over direction `dir`.
+pub fn built_over(fps: &[CityFootprint], dir: RenderDir) -> bool {
+    fps.iter().any(|fp| {
+        fp.frame
+            .dir_to_local(dir)
+            .is_some_and(|(x, z)| fp.built_over_local(x, z))
+    })
+}
+
 /// Whether any footprint's built cells lie within `margin_m` of direction `dir`.
 pub fn covers(fps: &[CityFootprint], dir: RenderDir, margin_m: f64) -> bool {
     fps.iter().any(|fp| {

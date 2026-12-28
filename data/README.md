@@ -97,7 +97,7 @@ bundle check without `--remote-osm`.
 | Nazca lines (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Nazca lines](#nazca-lines) | ODbL 1.0, separate database ([`landmarks/nazca.json`](landmarks/nazca.json)) | [Nazca bake](../tools/bakers/bake_nazca.py) |
 | Surveyed city hills (region terrain) | Knobs fitted to [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA), over the region tiles (ETOPO 2022 60″); summit heights cited per hill in [`landmarks/hills.json`](landmarks/hills.json) | Copernicus DEM licence (free use with the attribution above); the knobs are the project's own fit | [Hill fit](../tools/bakers/fit_hills.py), compiled in |
 | Castle Nick and the Whin Sill crags (region terrain) | [Environment Agency 1 m LiDAR composite DTM](https://www.arcgis.com/home/item.html?id=f9c4694d7d5140638536c4afe4119e6d), bare-earth elevations in metres ODN. Surveyed 8 January 2018 (composite index P_10668), cropped to 2 × 1.05 km and sampled at 2 m. The fit raises the milecastle saddle and its flanking crags in [the hills table](landmarks/hills.json). | © Environment Agency copyright and/or database right 2025. All rights reserved. [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) | Shared analytic ground and terrain mesh |
-| Fine relief boxes (canyon, Olympus, La Paz, Kotor, Višegrad and Gjirokastër terrain) | [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), its 6″ cell means less the region tiles' ETOPO 2022 60″ ground, per box in [`terrain/fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin) (14 canyons, read 2026-12-11, Mount Olympus, read 2026-12-22, and La Paz's bowl, read 2026-12-24; the tiles the bake lists) | Copernicus DEM licence (free use with the attribution above) | [Fine relief bake](../tools/bakers/bake_fine_relief.py), fetched by the web build |
+| Fine relief boxes (canyon, Olympus, La Paz, Kotor, Višegrad and Gjirokastër terrain) | [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), its 6″ cell means less the region tiles' ETOPO 2022 60″ ground, per box in [`terrain/fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin) (14 canyons, read 2026-12-11, Mount Olympus, read 2026-12-22, La Paz's bowl, read 2026-12-24, and 11 hilly towns with outdoor escalators, read 2026-12-28; the tiles the bake lists) | Copernicus DEM licence (free use with the attribution above) | [Fine relief bake](../tools/bakers/bake_fine_relief.py), fetched by the web build |
 | Rock layers on canyon walls (canyon terrain) | Hand-written in [`terrain/strata.json`](terrain/strata.json): the Grand Canyon's units from the USGS Bright Angel Trail section, Canyonlands' from the NPS Island in the Sky section, the other eight canyons' dominant layered rock at a typical bed thickness; colours chosen to match photographs | Project data | none (hand-written) |
 | Recorded cities and their populations (city fabric) | Chandler (1987) and Modelski (2003) as digitised by Reba, Reitsma & Seto 2016; see [Recorded cities](#recorded-cities-reba-reitsma-and-seto-2016) | Openly shared with citation (SEDAC, doi:10.7927/H4ZG6QBX); cite Reba, Reitsma & Seto 2016 (Sci Data 3:160034) | `timefly-bake cities` (`timefly_bake.cities`), compiled in |
 | City sizes from 1950 (which cities the globe names first) | Natural Earth 1:10m populated places 5.1.2, whose series from 1950 are the United Nations' World Urbanization Prospects; see [City sizes from 1950](#city-sizes-from-1950-natural-earth) | Public domain | [World city bake](../tools/bakers/bake_world_cities.py) |
@@ -2134,6 +2134,11 @@ Reference files:
 The [aerialways database](aerialways/README.md) supplies dated passenger ropeways, stations
 and pylons. It is embedded in desktop and web builds and needs no additional download.
 
+## Outdoor escalators
+
+The [escalators database](escalators/README.md) supplies the world's outdoor, hillside
+escalators and which way each runs. It is embedded in desktop and web builds.
+
 ## Streetcars and trams
 
 The [streetcar database](streetcars/README.md) supplies modern and dated surface tram
@@ -2353,8 +2358,8 @@ the staged assets.
 
 ## New York subway stations
 
-[`nyc_subway.json`](railways/nyc_subway.json) holds the 280 underground stations of the
-New York City Subway and 1,138 stairs down to them from the sidewalk. It is a separate database
+[`nyc_subway.json`](railways/nyc_subway.json) holds the underground stations of the
+New York City Subway, 275 with Grand Central and Times Square as one each, and 1,138 stairs down to them from the sidewalk. It is a separate database
 under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), embedded in every build.
 
 - Where each entrance is, whether people may go in by it, and the stations' names, lines and
@@ -2381,10 +2386,20 @@ stairs lead straight to the platform, as the first subway's do.
 **What is left out.** Stations above the ground or in an open cut; elevators, escalators and
 entrances inside buildings (where a station has no other, stairs stand on the sidewalk by the
 door); 30 stairs with no way in past the neighbouring stations; closed stations; and the
-passages between stations. Today's entrances stand in every year from the station's opening.
+passages between stations, but for those of the two below. Today's entrances stand in every year from the station's opening.
 West 4th Street and 145th Street are one station each here, with two halls one over the other.
 The lower platform of 50th Street on the Eighth Avenue line has no stair of its own, and is reached
 across the tracks.
+
+**Three stations by hand.** Grand Central's three lines and Times Square's four are each one
+station, joined by concourses that [`subway_joined.py`](../tools/bakers/subway_joined.py) lays under
+the streets where the real ones lie; their widths and ends are drawn by eye. The first City Hall
+station (1904, closed in 1945) is not in the table:
+[`city_hall.rs`](../crates/timefly_core/src/transport/subway/city_hall.rs) builds it from the plan of
+1904 and the photographs of the
+[Historic American Engineering Record](https://nycsubway.org/wiki/The_Interborough_Subway_(Historic_American_Engineering_Record)),
+both in the public domain. The west one of its two
+stairs is taken away in 1945; the other stands to this day.
 
 A row has its lengths in metres, `x` east and `y` north of `at`, and its depths under the datum,
 the lowest ground over it. `Station` in
