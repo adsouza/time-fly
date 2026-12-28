@@ -1,7 +1,7 @@
 //! Procedural generic street details placed from street geometry alone (no extra map data):
 //! street lamps, telephone/utility poles with overhead sagged wires, cast-iron sewer lids and
-//! kerb-side storm grates, pedestrian curb ramps (no private-car driveways), and traffic-calming
-//! curb bumpouts.
+//! kerb-side storm grates, pedestrian curb ramps (no private-car driveways), traffic-calming
+//! curb bumpouts, and bicycle racks ([`super::bike_racks`]).
 
 use std::collections::HashMap;
 use std::f64::consts::PI;
@@ -13,11 +13,12 @@ use timefly_core::settlement::city::street_detail::{
 };
 use timefly_geom::Builder;
 
+use super::signals::MAST_POLE;
 use super::{
     CANAL_CLEAR_M, CROSSING_DEPTH_M, CROSSING_REACH_M, CYCLE_TRACK_M, Cycle, Ground,
-    JUNCTION_REACH_M, Junction, KERB, KERB_M, Kind, LampStyle, MAST_POLE, Markings, Mounting,
-    PAINT_RISE, POLE, Piece, Placed, SIDEWALK, SIGN, SIGNAL_CROSSING_M, Street, Style, heading,
-    quad_up, trim_m, turn, v3, wall, yaw,
+    JUNCTION_REACH_M, Junction, KERB, KERB_M, Kind, LampStyle, Markings, Mounting, PAINT_RISE,
+    POLE, Piece, Placed, SIDEWALK, SIGN, SIGNAL_CROSSING_M, Street, Style, heading, quad_up,
+    trim_m, turn, v3, wall, yaw,
 };
 
 const LAMP_POST: [u8; 3] = [46, 50, 52];
@@ -65,7 +66,7 @@ pub struct CrossingSpot {
 }
 
 /// Deterministic spatial hash in `[0.0, 1.0)` quantised to a 1 m grid.
-pub(super) fn hash_at(p: DVec2, salt: u32) -> f64 {
+pub(crate) fn hash_at(p: DVec2, salt: u32) -> f64 {
     let x = p.x.round() as i64 as u64;
     let z = p.y.round() as i64 as u64;
     let mut h = x
@@ -78,12 +79,12 @@ pub(super) fn hash_at(p: DVec2, salt: u32) -> f64 {
     (h >> 11) as f64 / ((1u64 << 53) as f64)
 }
 
-fn clear_of(p: DVec2, others: &[DVec2], min_m: f64) -> bool {
+pub(super) fn clear_of(p: DVec2, others: &[DVec2], min_m: f64) -> bool {
     let sq = min_m * min_m;
     others.iter().all(|&q| q.distance_squared(p) >= sq)
 }
 
-fn on_any_road(p: DVec2, streets: &[Street], margin_m: f64) -> bool {
+pub(super) fn on_any_road(p: DVec2, streets: &[Street], margin_m: f64) -> bool {
     streets.iter().any(|s| s.nearest(p).1 < s.half + margin_m)
 }
 
@@ -196,8 +197,8 @@ pub fn collect_crossings(
     out
 }
 
-/// Adds procedural lamps, utility poles with wires, sewer lids/grates, pedestrian curb ramps, and
-/// curb bumpouts onto mapped streets within `inside`.
+/// Adds procedural lamps, utility poles with wires, sewer lids/grates, pedestrian curb ramps, curb
+/// bumpouts and bicycle racks onto mapped streets within `inside`.
 pub fn furnish_generic(
     pieces: &mut Vec<Piece>,
     ground: &impl Ground,
@@ -234,6 +235,16 @@ pub fn furnish_generic(
     );
     place_street_lamps(pieces, ground, streets, &trims, &mut occupied, spec, inside);
     place_utility_poles_and_wires(pieces, ground, streets, &trims, &mut occupied, spec, inside);
+    super::bike_racks::place(
+        pieces,
+        ground,
+        streets,
+        &trims,
+        crossings,
+        &mut occupied,
+        spec,
+        inside,
+    );
 }
 
 fn bumpout_clear(
@@ -825,7 +836,7 @@ fn place_utility_poles_and_wires(
 }
 
 /// Furnishes one generated city block's four sides with bumpouts, pedestrian curb ramps, sewer
-/// lids/grates, street lamps, and utility poles with wires.
+/// lids/grates, street lamps, utility poles with wires, and bicycle racks.
 pub fn furnish_block(
     pieces: &mut Vec<Piece>,
     ground: &impl Ground,
@@ -871,6 +882,7 @@ pub fn furnish_block(
         if canonical {
             furnish_block_poles(pieces, ground, (a, axis, out, len, w, half), spec, occupied);
         }
+        super::bike_racks::place_on_block(pieces, ground, (a, axis, out, len, w), spec, occupied);
     }
 }
 

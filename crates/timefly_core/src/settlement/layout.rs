@@ -41,6 +41,7 @@
 
 use super::sites::seed_unit_at;
 use super::{Site, Style, Tier};
+use crate::geo::{geo_to_latlon, render_to_geo};
 
 /// A building form (Task 12's kit forms).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
@@ -195,6 +196,7 @@ pub(super) const STREAM_CAMP: u32 = 14;
 const STREAM_EMPTY: u32 = 15;
 const STREAM_BLOCK: u32 = 16;
 const STREAM_PALISADE: u32 = 17;
+const STREAM_MAIN_STREET: u32 = 18;
 
 /// A stockade's palisade: its stretches' length, thickness and height (m), how far outside the
 /// houses' corners it runs (m), and its gates (gaps of one stretch, evenly round it). The
@@ -325,8 +327,11 @@ enum Centre {
     Square,
 }
 
-/// A town grid's defaults, before a style's changes.
-fn town_grid() -> Grid {
+/// A town grid of `form`, before a style's other changes. The form is every style's own to name:
+/// the Harappan courtyard house was the default here, and each style that forgot to change it
+/// built Harappan towns (seven regions, 2026-12-16; Tony, 2026-12-28: "Why do they keep turning
+/// up everywhere!?").
+fn town_grid(form: FormId) -> Grid {
     Grid {
         plot_m: [18.0, 18.0],
         plots_per_block: 2,
@@ -336,7 +341,7 @@ fn town_grid() -> Grid {
         fill: [0.6, 0.85],
         fill_v: [0.6, 0.85],
         height_m: [4.0, 7.0],
-        form: FORM_COURTYARD_HOUSE,
+        form,
         material: MATERIAL_BAKED_BRICK,
         rows_only: false,
         cross_in_gap: false,
@@ -417,6 +422,35 @@ fn house_village_grid(style: Style) -> Grid {
     }
 }
 
+/// A town of today or of the last centuries: its streets are wide and its walls brick.
+fn modern_town_grid(style: Style) -> Grid {
+    match style {
+        // Dense blocks wall to wall along the streets, several storeys, flat roofs.
+        Style::Modern => Grid {
+            plot_m: [10.0, 20.0],
+            street_m: 12.0,
+            max_yaw: 10f64.to_radians(),
+            fill: [0.96, 1.0],
+            fill_v: [0.6, 0.8],
+            height_m: [10.0, 20.0],
+            material: MATERIAL_BAKED_BRICK,
+            ..town_grid(FORM_HOUSE)
+        },
+        // The present-day town on wide lots: its zones (centre, suburbs) are worked out
+        // plot by plot ([`metro_zone`]); these are its suburbs'.
+        _ => Grid {
+            plot_m: [12.0, 20.0],
+            street_m: 12.0,
+            max_yaw: 10f64.to_radians(),
+            fill: [0.55, 0.7],
+            fill_v: [0.38, 0.48],
+            height_m: [6.0, 8.5],
+            material: MATERIAL_BAKED_BRICK,
+            ..town_grid(FORM_HOUSE)
+        },
+    }
+}
+
 fn grid_for(site: &Site) -> Grid {
     let town = matches!(site.tier, Tier::Town | Tier::MarketTown);
     match site.style {
@@ -424,7 +458,11 @@ fn grid_for(site: &Site) -> Grid {
         // Lanes that wander block by block, yards and waste plots between, and in a town a
         // temple at the core.
         Style::Tell => {
-            let base = if town { town_grid() } else { village_grid() };
+            let base = if town {
+                town_grid(FORM_COURTYARD_HOUSE)
+            } else {
+                village_grid()
+            };
             Grid {
                 fill: [0.55, 0.78],
                 fill_v: [0.55, 0.78],
@@ -441,7 +479,7 @@ fn grid_for(site: &Site) -> Grid {
             max_yaw: 4f64.to_radians(),
             centre: Centre::Agora,
             cardinal: true,
-            ..town_grid()
+            ..town_grid(FORM_COURTYARD_HOUSE)
         },
         // Insulae round a forum where the two main streets cross.
         Style::Castrum if town => Grid {
@@ -449,7 +487,7 @@ fn grid_for(site: &Site) -> Grid {
             max_yaw: 3f64.to_radians(),
             centre: Centre::Forum,
             cardinal: true,
-            ..town_grid()
+            ..town_grid(FORM_COURTYARD_HOUSE)
         },
         // Walled wards of courtyard houses, square to the compass, the palace to the north.
         Style::Wards if town => Grid {
@@ -458,14 +496,14 @@ fn grid_for(site: &Site) -> Grid {
             height_m: [3.5, 6.0],
             centre: Centre::Palace,
             cardinal: true,
-            ..town_grid()
+            ..town_grid(FORM_COURTYARD_HOUSE)
         },
         // House lots with yards round a plaza and its pyramid or mound, loosely aligned.
         Style::Plaza => {
             let base = if town {
                 Grid {
                     street_m: 4.0,
-                    ..town_grid()
+                    ..town_grid(FORM_HOUSE)
                 }
             } else {
                 village_grid()
@@ -474,7 +512,6 @@ fn grid_for(site: &Site) -> Grid {
                 fill: [0.35, 0.55],
                 fill_v: [0.35, 0.55],
                 height_m: [3.0, 5.0],
-                form: FORM_HOUSE,
                 material: MATERIAL_MUD_BRICK,
                 centre: Centre::Plaza,
                 block_turn: 0.1,
@@ -491,12 +528,11 @@ fn grid_for(site: &Site) -> Grid {
             fill: [0.82, 0.96],
             fill_v: [0.3, 0.42],
             height_m: [6.0, 9.0],
-            form: FORM_SHELTER,
             material: MATERIAL_MUD_BRICK,
             rows_only: true,
             cross_in_gap: true,
             centre: Centre::Market,
-            ..town_grid()
+            ..town_grid(FORM_SHELTER)
         },
         // Courtyard houses wall to wall on narrow lanes that wander block by block, the great
         // mosque at the centre.
@@ -540,31 +576,7 @@ fn grid_for(site: &Site) -> Grid {
             cardinal: true,
             ..village_grid()
         },
-        // Dense blocks wall to wall along the streets, several storeys, flat roofs.
-        Style::Modern if town => Grid {
-            plot_m: [10.0, 20.0],
-            street_m: 12.0,
-            max_yaw: 10f64.to_radians(),
-            fill: [0.96, 1.0],
-            fill_v: [0.6, 0.8],
-            height_m: [10.0, 20.0],
-            form: FORM_HOUSE,
-            material: MATERIAL_BAKED_BRICK,
-            ..town_grid()
-        },
-        // The present-day town on wide lots: its zones (centre, suburbs) are worked out
-        // plot by plot ([`metro_zone`]); these are its suburbs'.
-        Style::Metro if town => Grid {
-            plot_m: [12.0, 20.0],
-            street_m: 12.0,
-            max_yaw: 10f64.to_radians(),
-            fill: [0.55, 0.7],
-            fill_v: [0.38, 0.48],
-            height_m: [6.0, 8.5],
-            form: FORM_HOUSE,
-            material: MATERIAL_BAKED_BRICK,
-            ..town_grid()
-        },
+        Style::Modern | Style::Metro if town => modern_town_grid(site.style),
         // Round houses in rows along the slope, each on its terrace (the shell walls it), on
         // stone paths; a town only has more rows (Ciudad Perdida's 169 terraces).
         Style::Terraces => Grid {
@@ -582,8 +594,39 @@ fn grid_for(site: &Site) -> Grid {
         Style::Malagasy => malagasy_grid(site, town),
         Style::Kampong => kampong_grid(town),
         Style::Machi => machi_grid(town),
-        _ if town => town_grid(),
-        _ => village_grid(),
+        // The Harappan town alone.
+        Style::Grid if town => town_grid(FORM_COURTYARD_HOUSE),
+        Style::Plain | Style::Lagoon if town => plain_town_grid(),
+        // Villages of a town's style, and the styles with a layout of their own ([`layout`]).
+        Style::Grid
+        | Style::Plain
+        | Style::Lagoon
+        | Style::Hippodamian
+        | Style::Castrum
+        | Style::Wards
+        | Style::Medieval
+        | Style::Modern
+        | Style::Metro
+        | Style::Ring
+        | Style::Spheres
+        | Style::Homesteads
+        | Style::TempleTown => village_grid(),
+    }
+}
+
+/// A town where no plan is known ([`Style::Plain`]): houses each on its own plot along lanes.
+fn plain_town_grid() -> Grid {
+    Grid {
+        plot_m: [14.0, 16.0],
+        street_m: 5.0,
+        fill: [0.5, 0.7],
+        fill_v: [0.45, 0.6],
+        height_m: [3.5, 6.0],
+        rows_only: false,
+        cross_in_gap: true,
+        block_turn: 0.06,
+        empty_share: 0.1,
+        ..village_grid()
     }
 }
 
@@ -639,11 +682,10 @@ fn machi_grid(town: bool) -> Grid {
             fill: [0.86, 0.98],
             fill_v: [0.35, 0.5],
             height_m: [6.0, 8.0],
-            form: FORM_SHELTER,
             material: MATERIAL_BAKED_BRICK,
             rows_only: true,
             cross_in_gap: true,
-            ..town_grid()
+            ..town_grid(FORM_SHELTER)
         }
     } else {
         Grid {
@@ -688,14 +730,19 @@ pub(super) fn house_height([lo, hi]: [f32; 2], draw: f64) -> f32 {
     lo + (hi - lo) * (t * t * (3.0 - 2.0 * t))
 }
 
-/// The share of a present-day town's plots, nearest the centre first, in the blocks of shops
-/// and flats of its centre; the rest are suburbs ([`metro_zone`]).
+/// The share of a present-day town's plots, nearest the centre first, in the main street's
+/// shops and flats at its centre; the rest are suburbs ([`metro_zone`]).
 pub const METRO_CENTRE: f64 = 0.3;
 /// Those blocks' height (m): two to four storeys. These towns are the lattice's small ones,
 /// some thousand people each; the cities with towers draw their own ground
 /// ([`super::city`]). One plot in 17 used to be a tower, up to 112 m tall in a town of 300
 /// buildings, so high-rises stood among Bagan's temples (2026-12-24).
 pub const METRO_CENTRE_M: [f32; 2] = [6.5, 14.0];
+/// The least height (m) of a plain flat-roofed block there: three storeys, past the tallest
+/// house drawn with a porch.
+const METRO_BLOCK_LEAST_M: f32 = 9.5;
+/// The most height (m) of a shop with its own roof there: three storeys.
+const METRO_SHOP_MOST_M: f32 = 11.0;
 
 /// How a plot's building is drawn: its fill along and across the plot, height range (m), form
 /// and material.
@@ -708,16 +755,27 @@ struct Zone {
     material: MaterialId,
 }
 
-/// A present-day town's plot `share` of the way out (0 at the centre): low blocks of shops and
-/// flats filling theirs round a yard, of concrete and glass (the kit's [`MATERIAL_MONUMENT`]);
-/// `None` in the suburbs, a detached house in its garden (the grid's own).
-fn metro_zone(share: f64) -> Option<Zone> {
-    (share < METRO_CENTRE).then_some(Zone {
-        fill: [0.92, 1.0],
-        fill_v: [0.85, 0.95],
-        height_m: METRO_CENTRE_M,
-        form: FORM_COURTYARD_HOUSE,
-        material: MATERIAL_MONUMENT,
+/// A present-day town's plot `share` of the way out (0 at the centre): a building of its main
+/// street, shops below and flats over them, wall to wall with its neighbour on the street with
+/// a yard behind, built `way` ([`super::variety::main_street`]); `None` in the suburbs, a
+/// detached house in its garden (the grid's own).
+fn metro_zone(share: f64, way: impl FnOnce() -> super::variety::Way) -> Option<Zone> {
+    if share >= METRO_CENTRE {
+        return None;
+    }
+    let way = way();
+    let [lo, hi] = METRO_CENTRE_M;
+    Some(Zone {
+        fill: [0.94, 1.0],
+        fill_v: [0.55, 0.8],
+        // A plain block of storeys stands taller than a suburb's house with its porch.
+        height_m: if way.form == FORM_HOUSE {
+            [METRO_BLOCK_LEAST_M, hi]
+        } else {
+            [lo, METRO_SHOP_MOST_M]
+        },
+        form: way.form,
+        material: way.material,
     })
 }
 
@@ -882,6 +940,13 @@ fn landmarks(g: &Grid, tier: Tier, n: usize, pitch: [f64; 2]) -> (Vec<Landmark>,
             vec![(0, 0)],
         ),
     }
+}
+
+/// How many of the first buildings of `site`'s grid are its landmarks (its temple, mosque,
+/// palace or church), not houses.
+pub(super) fn landmarks_first(site: &Site) -> usize {
+    let n = site.buildings.max(1) as usize;
+    landmarks(&grid_for(site), site.tier, n, [1.0; 2]).0.len()
 }
 
 /// The layout of `site` (module docs).
@@ -1067,14 +1132,19 @@ fn grid_layout(site: &Site) -> Layout {
     for m in &landmarks {
         extent = extent.max(frame.landmark(m, &mut out));
     }
-    let metro = site.style == Style::Metro && matches!(site.tier, Tier::Town | Tier::MarketTown);
+    let main_street = (site.style == Style::Metro
+        && matches!(site.tier, Tier::Town | Tier::MarketTown))
+    .then(|| {
+        let (lat, lon) = geo_to_latlon(render_to_geo(site.centre));
+        super::variety::main_street(lat, lon)
+    });
     let plot_count = plots.len().max(1);
     for (k, plot) in plots.iter().enumerate() {
-        let zone = if metro {
-            metro_zone(k as f64 / plot_count as f64)
-        } else {
-            None
-        };
+        let zone = main_street.as_ref().and_then(|ways| {
+            metro_zone(k as f64 / plot_count as f64, || {
+                super::variety::pick(ways, unit(STREAM_MAIN_STREET, k as u64))
+            })
+        });
         extent = extent.max(frame.house(site, k as u64, plot, zone, &mut out));
     }
     if site.farming {
@@ -1262,11 +1332,17 @@ impl GridFrame<'_> {
         let turned = side / 2.0 * bs + depth / 2.0 * (bc - 1.0);
         let street_side = if pj == 0 { -1.0 } else { 1.0 };
         let cv = v + street_side * ((pv - depth) / 2.0 - turned).max(0.0) * 0.8;
+        // Its front (+z) looks onto the street. Older towns' plans keep every house one way.
+        let faces = if street_side < 0.0 && matches!(site.style, Style::Modern | Style::Metro) {
+            std::f64::consts::PI
+        } else {
+            0.0
+        };
         out.buildings.push(Building {
             footprint: OrientedRect {
                 centre: self.rot(u, cv),
                 half: [side / 2.0, depth / 2.0],
-                yaw: self.yaw + block_yaw,
+                yaw: self.yaw + block_yaw + faces,
             },
             height_m: house_height(height_m, pick(2)),
             form,

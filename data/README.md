@@ -71,6 +71,7 @@ bundle check without `--remote-osm`.
 | Mangrove forests (region vegetation, Holocene) | [ESA WorldCover](https://esa-worldcover.org) 2021 (v200) 10 m mangrove class (Zanaga et al. 2022, doi:10.5281/zenodo.7254221) via [Overture Maps](https://overturemaps.org) base theme `type=land_cover`, release 2026-11-18.0; see [Mangrove forests](#mangrove-forests) | CC BY 4.0 (`vegetation/mangroves.bin`) | [Mangrove bake](../tools/bakers/bake_mangroves.py), fetched by the web build |
 | Shore ground (sand, shingle or rock, Holocene) | [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, via [Overture Maps](https://overturemaps.org) base theme `type=land`, release 2026-11-18.0; see [Shore ground](#shore-ground) | ODbL 1.0 ([`terrain/shore_ground.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/shore_ground.bin)) | [Shore ground bake](../tools/bakers/bake_shore_ground.py), fetched by the web build |
 | Forests and their kind of trees (region vegetation, 1991 and Present; kinds through the Holocene) | ESA Climate Change Initiative Land Cover plant functional type maps v2.0.81, 1992 and 2020 (300 m; Harper et al. 2023, doi:10.5285/26a0f46c95ee4c29b5c650b129aab788) from the [CEDA Archive](https://catalogue.ceda.ac.uk/uuid/313854aedcb04a5eb56f711401a87396); see [Forests](#forests) | Free for educational and scientific use with the credit "© ESA Climate Change Initiative - Land Cover led by UCLouvain (2017)" (`vegetation/forests.bin`) | [Forest bake](../tools/bakers/bake_forests.py), fetched by the web build |
+| Stars and constellations (polar nights) | Yale Bright Star Catalogue, 5th revised edition (Hoffleit & Warren 1991), from [YaleBrightStarCatalog](https://github.com/brettonw/YaleBrightStarCatalog); constellation lines from [d3-celestial](https://github.com/ofrohn/d3-celestial); see [Stars](#stars) | MIT and BSD 3-Clause (notices in `credits.txt`; [`sky/stars.json`](sky/stars.json)) | [Star bake](../tools/bakers/bake_stars.py), compiled in |
 | Tree heights (region vegetation, Holocene) | Meta and World Resources Institute global 1 m canopy height map (Tolan et al. 2024, doi:10.1016/j.rse.2023.113888; imagery mostly 2018–2020), 10° aggregate tiles' `p95` layer from [AWS open data](https://registry.opendata.aws/dataforgood-fb-forests/); see [Tree heights](#tree-heights) | CC BY 4.0, © Meta and World Resources Institute (`vegetation/tree_heights.bin`) | [Tree height bake](../tools/bakers/bake_tree_heights.py), fetched by the web build |
 | Lake island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0, cut at the lake's level with [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA); Toronto's dates cited per piece; see [Lake shores](#lake-shores) | ODbL 1.0, separate database (`hydrology/lake_shores.bin`, `hydrology/lake_shores.json`) | [Lake shore bake](../tools/bakers/bake_lake_shores.py) |
 | Lake outlines (every lake on the lake map) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; Natural Earth 1:10m lakes 5.0.0 (public domain) where OpenStreetMap lacks a lake; see [Lake outlines](#lake-outlines) | ODbL 1.0, separate database (`hydrology/lake_outlines.bin`) | [Lake outline bake](../tools/bakers/bake_lake_outlines.py) |
@@ -105,7 +106,8 @@ bundle check without `--remote-osm`.
 | Modern city outlines (city fabric, 1974, 1991 and Present) | European Commission, Joint Research Centre: [GHS-BUILT-S R2023A](https://human-settlement.emergency.copernicus.eu/ghs_buS2023.php) (Pesaresi & Politis 2023), epochs 1975, 1990 and 2020, WGS84 at 3 arcseconds; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [GHSL bake](../tools/bakers/bake_ghsl_cities.py) |
 | Modern city people (city fabric density, 1974, 1991 and Present) | European Commission, Joint Research Centre: [GHS-POP R2023A](https://human-settlement.emergency.copernicus.eu/ghs_pop2023.php) (Schiavina et al. 2023), epochs 1975, 1990 and 2025, WGS84 at 3 arcseconds; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [People bake](../tools/bakers/bake_ghsl_people.py) |
 | Modern metro anchors (city fabric, 1991 and Present) | European Commission, Joint Research Centre: [GHS-UCDB R2024A](https://human-settlement.emergency.copernicus.eu/ghs_ucdb_2024.php) (Mari Rivero et al. 2024), urban centres of 500,000 people or more in 2025; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [Anchor script](../tools/bakers/bake_modern_anchors.py) |
-| Manhattan's shopping streets (1974 stop on) | [NYC Open Data](https://opendata.cityofnewyork.us), City of New York: [storefront registry 2025](https://data.cityofnewyork.us/d/92iy-9c3n), [PLUTO](https://data.cityofnewyork.us/d/64uk-42ks) and [street centrelines](https://data.cityofnewyork.us/d/inkn-q76z), read 2026-12-27; see [the file's notes](buildings/modern/README.md#manhattans-shopping-streets) | Public data of the City of New York ([terms of use](https://www.nyc.gov/main/terms-of-use)) | [Manhattan shop bake](../tools/bakers/bake_manhattan_shops.py) |
+| Manhattan's shopping streets (1974 stop on) | [NYC Open Data](https://opendata.cityofnewyork.us), City of New York: [storefront registry 2025](https://data.cityofnewyork.us/d/92iy-9c3n), [PLUTO](https://data.cityofnewyork.us/d/64uk-42ks) and [street centrelines](https://data.cityofnewyork.us/d/inkn-q76z), read 2026-12-27; see [the file's notes](buildings/modern/README.md#manhattan) | Public data of the City of New York ([terms of use](https://www.nyc.gov/main/terms-of-use)) | [Manhattan shop bake](../tools/bakers/bake_manhattan_shops.py) |
+| Other cities' shopping streets (1974 stop on) | [Overture Maps](https://overturemaps.org) places theme, release 2026-11-18.0, on the streets of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [the file's notes](buildings/modern/README.md#shopping-streets) | Places: [CDLA Permissive 2.0](https://cdla.dev/permissive-2-0/), Foursquare's Apache 2.0, AllThePlaces' CC0; the table: ODbL 1.0 | [Shopping street bake](../tools/bakers/bake_shop_streets.py) |
 | Recorded clearings (islands HYDE leaves unknown) | Hand-kept boxes, years and shares in [`landuse/recorded_clearings.json`](landuse/recorded_clearings.json), each with its sources; see [Recorded clearings](#recorded-clearings) | The project's own approximations from the cited facts | Compiled in; no bake |
 | Walrus haulouts | USGS [Pacific Walrus Coastal Haulout Database 1852-2016](https://doi.org/10.5066/F7RX994P) (Fischbach, Kochnev, Garlich-Miller and Jay 2016); see [Walrus haulouts](ecology/README.md#walrus-haulouts) | CC0 1.0 (`ecology/walrus_haulouts.json`) | [Haulout table](../tools/bakers/bake_walrus_haulouts.py), compiled in |
 | Animal, crop and livestock ranges | Hand-kept boxes and dates in [`ecology/`](ecology/README.md) | The project's own approximations | Compiled in; no bake |
@@ -919,6 +921,25 @@ forest field (`timefly_core::vegetation::forests`):
   terrain turns the canopy toward the conifers' or the broadleaf green as that share passes or
   falls short of the biome's own. Older stops keep the climate and HYDE for how much forest
   stands; a kind of forest follows its climate and soil more than its clearing.
+
+## Stars
+
+[`sky/stars.json`](sky/stars.json) holds the 2,893 stars that a polar night shows: those of the Yale
+Bright Star Catalogue down to magnitude 5.5, and every fainter one that a constellation's line
+ends on. Each row is the J2000 right ascension and declination (degrees), the drift east and north
+(arcseconds a year), the V magnitude and the B-V colour, brightest first. `figures` holds the 88
+constellations' lines from d3-celestial, each a chain of rows; every end lies within 0.05° of its
+star. The bake pins both sources by commit:
+
+```sh
+cd tools/bake && uv run --locked python ../bakers/bake_stars.py --raw-dir ../../data/raw/stars
+```
+
+The game moves the stars to each date itself (`timefly_core::heavens::stars`): the axis' 25,772-year
+swing for every star, and each star's own drift. The drift is taken as a straight line, so the
+constellations' lines are left out beyond 300,000 years, and from a million years on the sky is made
+up. How bright and where the auroras are is a painter's choice round the measured shape of the
+auroral oval, not a forecast.
 
 ## Tree heights
 
@@ -2095,6 +2116,11 @@ and pylons. It is embedded in desktop and web builds and needs no additional dow
 
 The [streetcar database](streetcars/README.md) supplies modern and dated surface tram
 tracks, travel direction and regional rolling stock. Desktop and web builds embed it.
+
+## Buses
+
+The [bus street database](buses/README.md) supplies the streets London's double-deckers drive
+on, their stops and their traffic lights. Desktop and web builds embed it.
 
 ## Railway tracks
 
