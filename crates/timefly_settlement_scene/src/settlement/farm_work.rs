@@ -349,8 +349,10 @@ pub(super) fn drive(
     mut commands: Commands,
     view: Option<Res<PlantView>>,
     tiles: Res<SettlementTiles>,
-    clearings: Option<Res<TerrainClearings>>,
-    rails: Option<Res<crate::railways::RailReservations>>,
+    (clearings, rails): (
+        Option<Res<TerrainClearings>>,
+        Option<Res<crate::railways::RailReservations>>,
+    ),
     time: Res<Time<Virtual>>,
     (mut meshes, mut materials, mut images): Stores,
     mut work: ResMut<FarmWork>,
