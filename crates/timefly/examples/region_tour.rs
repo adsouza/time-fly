@@ -176,6 +176,10 @@
 //! it) facing `DEG` degrees clockwise from north instead of north, for views of a landmark's
 //! other faces (`bugshot` keeps its own heading).
 //!
+//! `--at=EAST,SOUTH`, anywhere among the arguments, holds the fly that many metres east and south
+//! of the region's centre until the shot, in place of over it: a field or a shore near by, seen
+//! without a region of its own.
+//!
 //! `--pitch=DEG`, anywhere among the arguments, starts the fly with the view pitch `DEG`
 //! degrees (the game's `FlyState::pitch`, negative looks down) instead of the start pitch
 //! (−20°, the chase looking 15° down), within [`MIN_PITCH_DEG`] (−50°, looking 45° down) and
@@ -644,6 +648,8 @@ struct Tour {
     drifted: bool,
     /// `--heading=DEG`: the fly starts facing this many degrees clockwise from north.
     heading_deg: Option<f32>,
+    /// `--at=EAST,SOUTH`: where the fly is held (region-local x and z, m).
+    at_m: [f64; 2],
     require_water: bool,
     /// `--pitch=DEG`: the fly starts with this view pitch (degrees, negative looks down).
     pitch_deg: Option<f32>,
@@ -1032,7 +1038,8 @@ fn tour(
             return;
         }
         if let Some(r) = region.as_ref() {
-            let surface = timefly_core::terrain::blended_surface_m(&r.grid, 0.0, 0.0);
+            let [x, z] = tour.at_m;
+            let surface = timefly_core::terrain::blended_surface_m(&r.grid, x, z);
             let above = (FLY_CLEARANCE_M..=CAMERA_CEILING_M - surface).contains(&tour.agl_m);
             if !above && tour.agl_m >= 0.0 {
                 error!(
@@ -1046,7 +1053,7 @@ fn tour(
             }
             // A nymph stays in the water it is held in, which tells the years open to it.
             if under.is_none_or(|view| view.depth_m <= 0.0) {
-                fly.pos_m = DVec3::new(0.0, f64::from(surface + tour.agl_m), 0.0);
+                fly.pos_m = DVec3::new(x, f64::from(surface + tour.agl_m), z);
             }
             if tour.mode == (Mode::Bug { globe: false }) {
                 // Yaw is positive to the west.
@@ -3776,6 +3783,7 @@ struct ShotSpec {
     eye_agl: Option<EyeAgl>,
     drift_m: Option<f32>,
     heading_deg: Option<f32>,
+    at_m: [f64; 2],
     require_water: bool,
     pitch_deg: Option<f32>,
     boat_follow: Option<BoatFollow>,
@@ -3793,7 +3801,7 @@ struct ShotSpec {
 }
 
 /// The usage line.
-const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--game-cache] [--eye-agl=M] [--plant=KIND,D[,AZ[,K]]] [--home=ROOM[,K]] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
+const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--game-cache] [--eye-agl=M] [--plant=KIND,D[,AZ[,K]]] [--home=ROOM[,K]] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--at=EAST,SOUTH] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
      [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|lowpath|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
      [--from-shot <json>]\n   or: region_tour --batch <shots.txt> [--show-window] [--game-cache]";
 
@@ -3839,6 +3847,17 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
                 ));
             }
         }
+    }
+    let mut at_m = [0.0; 2];
+    if let Some(i) = argv.iter().position(|a| a.starts_with("--at=")) {
+        let flag = argv.remove(i);
+        let read: Option<Vec<f64>> = flag["--at=".len()..]
+            .split(',')
+            .map(|v| v.parse().ok().filter(|v: &f64| v.is_finite()))
+            .collect();
+        at_m = read
+            .and_then(|v| v.try_into().ok())
+            .ok_or_else(|| format!("bad {flag:?}: want --at=<metres east>,<metres south>"))?;
     }
     let mut pitch_deg = None;
     if let Some(i) = argv.iter().position(|a| a.starts_with("--pitch=")) {
@@ -4116,6 +4135,7 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
         eye_agl,
         drift_m,
         heading_deg,
+        at_m,
         require_water: flag("--require-water"),
         pitch_deg,
         boat_follow,
@@ -4230,6 +4250,7 @@ fn tour_for(shot: &ShotSpec, batch: bool, started: f32) -> Tour {
         burst: 0,
         drift_m: shot.drift_m,
         heading_deg: shot.heading_deg,
+        at_m: shot.at_m,
         require_water: shot.require_water,
         pitch_deg: shot.pitch_deg,
         drifted: false,
@@ -4889,6 +4910,7 @@ mod tests {
                 burst: 0,
                 drift_m: None,
                 heading_deg: None,
+                at_m: [0.0; 2],
                 require_water: false,
                 pitch_deg: None,
                 drifted: false,
@@ -5060,6 +5082,11 @@ out 800x600 27.175,78.042,0 taj-low shaded 200 --eye-agl=40 --pitch=-10
         assert_eq!(low.eye_agl.map(|e| e.0), Some(40.0));
         assert_eq!(low.pitch_deg, Some(-10.0));
         assert_eq!(low.heading_deg, None);
+        assert_eq!(low.at_m, [0.0; 2]);
+        let field =
+            |flag: &str| parse_batch(&format!("out 800x600 48,34,0 a shaded 5 {flag}"), &[]);
+        assert_eq!(field("--at=190,-135").unwrap()[0].1.at_m, [190.0, -135.0]);
+        assert!(field("--at=190").is_err() && field("--at=1,x").is_err());
         assert!(!low.settings.show_window);
         // Only the high mode goes under the ground, into a mine.
         let mine = |mode: &str| parse_batch(&format!("out 800x600 5,-74,0 mine {mode} -60\n"), &[]);

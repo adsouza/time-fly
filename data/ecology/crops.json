@@ -1,5 +1,5 @@
 {
-  "about": "Where and when farm fields grow wheat, maize and rice, in present-day latitude and longitude. Wheat stands in for the other small grains. See data/ecology/README.md for the box format and how the lists are combined.",
+  "about": "Where and when farm fields grow wheat, maize, rice and sunflowers, in present-day latitude and longitude. Wheat stands in for the other small grains. See data/ecology/README.md for the box format and how the lists are combined.",
   "farming": [
     {
       "lat": [-65, 65],
@@ -33,5 +33,27 @@
     {"lat": [18, 90], "lon": [-180, 180]},
     {"lat": [-90, -18], "lon": [-180, 180]},
     {"lat": [-90, 90], "lon": [20, 55], "note": "the Near East and Ethiopian highlands"}
+  ],
+  "native_sunflower": [
+    {"lat": [30, 49], "lon": [-102, -75], "since": 4840, "note": "eastern North America, where they were first grown (Hayes site, Tennessee), and up the Missouri"}
+  ],
+  "sunflower_belt": [
+    {"lat": [49, 52.5], "lon": [36, 47], "since_ce": 1835, "note": "Voronezh to Saratov, where the oil was first pressed for sale about 1829"},
+    {"lat": [44, 51], "lon": [28.5, 46], "since_ce": 1880, "note": "Ukraine, Moldova, the Don and the Kuban"},
+    {"lat": [50, 55], "lon": [46, 60], "since_ce": 1920, "note": "the middle Volga and the southern Urals"},
+    {"lat": [42, 46], "lon": [22.5, 28.7], "since_ce": 1920, "note": "the lower Danube: Romania and Bulgaria"},
+    {"lat": [40.6, 42], "lon": [26, 29], "since_ce": 1950, "note": "Turkish Thrace"}
+  ],
+  "sunflower": [
+    {"lat": [45.8, 48.5], "lon": [16.5, 22.5], "since_ce": 1950, "note": "the Hungarian plain"},
+    {"lat": [36.5, 42.8], "lon": [-7, -1.5], "since_ce": 1965, "note": "Spain: hardly any in 1960, a million hectares by the 1980s"},
+    {"lat": [43, 47.2], "lon": [-1.5, 3], "since_ce": 1977, "note": "south-western France"},
+    {"lat": [42, 44], "lon": [10.5, 14], "since_ce": 1977, "note": "Tuscany, Umbria and the Marche"},
+    {"lat": [-39, -26], "lon": [-65.5, -57.5], "since_ce": 1930, "note": "the Argentine Pampas and the Chaco"},
+    {"lat": [49, 50.5], "lon": [-101, -96], "since_ce": 1946, "note": "southern Manitoba"},
+    {"lat": [37, 49], "lon": [-104, -96], "since_ce": 1972, "note": "the Dakotas to Kansas"},
+    {"lat": [-30, -25.5], "lon": [24.5, 30], "since_ce": 1970, "note": "South Africa's Free State and North West"},
+    {"lat": [37.5, 44], "lon": [105, 123], "since_ce": 1975, "note": "Inner Mongolia and its neighbours"},
+    {"lat": [43, 48], "lon": [80, 90], "since_ce": 1975, "note": "northern Xinjiang"}
   ]
 }
