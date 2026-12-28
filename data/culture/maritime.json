@@ -1278,6 +1278,7 @@
       "id": "venice",
       "name": "Canals of Venice",
       "at": [45.4371, 12.3345],
+      "on_globe": true,
       "reaches": ["venice-canal-grande", "venice-rii-"],
       "open": [
         { "name": "Bacino di San Marco", "half_m": 84.0, "points": [[45.43154, 12.33777], [45.43245, 12.34169], [45.43296, 12.34443], [45.43267, 12.3475], [45.43173, 12.34972]] },

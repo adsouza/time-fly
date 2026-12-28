@@ -161,6 +161,8 @@ enum Glyph {
     Ship,
     /// The tiny statue of sculpture on the bed (`statue.wesl`).
     Statue,
+    /// The tiny rowing boat of a boating place (`rowboat.wesl`; owner's request, 2026-12-28).
+    Rowboat,
 }
 
 impl MarkerDot {
@@ -193,7 +195,8 @@ impl MarkerDot {
 fn marker_mesh(dots: &[MarkerDot]) -> Mesh {
     // Three co-located vertices. UV_0 carries the billboard corner index and signed size
     // (negative marks the accent: a detailed city's yellow-spike halo, or rock art's square).
-    // A spade's corners are numbered from 3, a ship's from 6, a statue's from 9.
+    // A spade's corners are numbered from 3, a ship's from 6, a statue's from 9 and a rowing
+    // boat's from 12.
     let positions: Vec<_> = dots
         .iter()
         .flat_map(|dot| [dot.centre.to_array(); 3])
@@ -207,6 +210,7 @@ fn marker_mesh(dots: &[MarkerDot]) -> Mesh {
                 Glyph::Spade => (3., dot.size),
                 Glyph::Ship => (6., dot.size),
                 Glyph::Statue => (9., dot.size),
+                Glyph::Rowboat => (12., dot.size),
             };
             [0., 1., 2.].map(|corner| [first + corner, size])
         })
@@ -589,6 +593,7 @@ mod tests {
             MarkerDot::single(Vec3::Y).with_glyph(Glyph::Spade),
             MarkerDot::single(Vec3::Z).with_glyph(Glyph::Ship),
             MarkerDot::single(Vec3::NEG_X).with_glyph(Glyph::Statue),
+            MarkerDot::single(Vec3::NEG_Y).with_glyph(Glyph::Rowboat),
         ]);
         let Some(bevy::mesh::VertexAttributeValues::Float32x2(uvs)) =
             mesh.attribute(Mesh::ATTRIBUTE_UV_0)
@@ -600,7 +605,9 @@ mod tests {
         let corners: Vec<_> = uvs.iter().map(|uv| uv[0]).collect();
         assert_eq!(
             corners,
-            [0., 1., 2., 0., 1., 2., 3., 4., 5., 6., 7., 8., 9., 10., 11.]
+            [
+                0., 1., 2., 0., 1., 2., 3., 4., 5., 6., 7., 8., 9., 10., 11., 12., 13., 14.
+            ]
         );
     }
 }
