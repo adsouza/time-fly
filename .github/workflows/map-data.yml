@@ -1,5 +1,5 @@
-# Newer map data for the installed game: tries main's surveyed streets, buildings, industry and
-# golf courses with the code of the latest Mac package, and then publishes the list by which that
+# Newer map data for the installed game: tries main's surveyed streets, railways, buildings,
+# industry and golf courses with the code of the latest Mac package, and then publishes the list by which that
 # package's game takes them (crates/timefly_shell/src/updates/data.rs), without a new package.
 #
 # The lists are files of the release `map-data`, each named after its package's commit. That
@@ -23,6 +23,7 @@ on:
       - 'data/golf/**'
       - 'data/industry/**'
       - 'data/landmarks/ohm/**'
+      - 'data/railways/**'
       - 'data/roads/**'
   # The data can have changed since the commit that a new package was made from.
   workflow_run:
@@ -102,7 +103,7 @@ jobs:
           python3 newer/packaging/map_data_list.py . newer map-data "${args[@]}"
           if [[ ! -e map-data/list.json ]]; then
             echo "The game of ${PACKAGE:0:7} already has this data." >>"$GITHUB_STEP_SUMMARY"
-          elif ! grep -q 'fn installed_games_can_read_newer_packs' crates/timefly_settlement/src/survey/newer_packs_tests.rs; then
+          elif [[ ! -e crates/timefly_railways/src/newer_tiles_tests.rs ]]; then
             echo "The game of ${PACKAGE:0:7} is from before newer data could be tried with it." >>"$GITHUB_STEP_SUMMARY"
           else
             echo "newer=true" >>"$GITHUB_OUTPUT"
@@ -138,6 +139,10 @@ jobs:
             "${fetch[@]}" --check crates/timefly/assets || "${fetch[@]}" crates/timefly/assets
           done
           python3 newer/packaging/fetch_osm_history.py crates/timefly/assets
+          # These need the newer index beside them.
+          python3 newer/packaging/fetch_railways.py newer/crates/timefly/assets/railways
+          rm -r crates/timefly/assets/railways
+          mv newer/crates/timefly/assets/railways crates/timefly/assets/
 
       - name: Rust toolchain (rust-toolchain.toml)
         if: steps.compare.outputs.newer
@@ -147,9 +152,9 @@ jobs:
         with:
           shared-key: map-data
 
-      - name: Build the package's survey code
+      - name: Build the package's code
         if: steps.compare.outputs.newer
-        run: cargo test --locked --profile real-data -p timefly_settlement --lib --no-run
+        run: cargo test --locked --profile real-data -p timefly_settlement -p timefly_railways --lib --no-run
 
       - name: Read the newer data with it
         id: read
@@ -161,10 +166,12 @@ jobs:
           RUST_BACKTRACE: 0
         run: |
           packs=$(wc -l <"$TIMEFLY_CHANGED_PACKS")
-          if cargo test --locked --profile real-data -p timefly_settlement --lib -- \
-            --ignored --exact --nocapture survey::newer_packs_tests::installed_games_can_read_newer_packs \
+          if cargo test --locked --no-fail-fast --profile real-data -p timefly_settlement -p timefly_railways --lib -- \
+            --ignored --exact --nocapture \
+            survey::newer_packs_tests::installed_games_can_read_newer_packs \
+            newer_tiles_tests::installed_games_can_read_newer_railways \
             2>&1 | tee read.log; then
-            grep -Fq 'test result: ok. 1 passed; 0 failed;' read.log
+            test "$(grep -Fc 'test result: ok. 1 passed; 0 failed;' read.log)" = 2
             echo "readable=true" >>"$GITHUB_OUTPUT"
             echo "The game of ${PACKAGE:0:7} can read the $packs changed packs." >>"$GITHUB_STEP_SUMMARY"
           else

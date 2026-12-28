@@ -54,6 +54,7 @@ roads/modern/coverage.bin
 roads/modern/fringe.json
 roads/modern/road-clearance.bin
 roads/modern/rail-clearance.bin
+railways/traffic.bin
 osm/history/buildings/index.json
 osm/history/roads/index.json
 hydrology/ohm/waterways.bin

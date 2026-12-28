@@ -102,14 +102,15 @@ fn check(packs: &Packs, name: &Path, to_lay: bool) -> Result<usize, String> {
 }
 
 /// `TIMEFLY_PACKS` is the folder with all the newer packs, `TIMEFLY_CHANGED_PACKS` a file with the
-/// name of each one to check. The tables are read from `data/`, like every test's.
+/// name of each one to check. Railway tiles are for timefly_railways. The tables are read from `data/`, like every test's.
 #[test]
 #[ignore = "reads the packs that map-data.yml is about to publish"]
 fn installed_games_can_read_newer_packs() {
     let folder = |name: &str| std::env::var_os(name).unwrap_or_else(|| panic!("set {name}"));
     let packs = Packs(folder("TIMEFLY_PACKS").into());
     let names = std::fs::read_to_string(folder("TIMEFLY_CHANGED_PACKS")).unwrap();
-    let names: Vec<_> = names.lines().map(Path::new).collect();
+    let names = names.lines().filter(|name| !name.starts_with("railways/"));
+    let names: Vec<_> = names.map(Path::new).collect();
     // Newer tables are read wherever the fly is, also when no pack changed.
     for (lat, lon, year) in [
         (40.706, -74.004, CalendarYear::PRESENT),

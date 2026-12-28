@@ -1291,17 +1291,18 @@ The same code builds for both targets. The main differences are:
   by renaming and opens the new one. A failure leaves the old app. `TIMEFLY_OFFLINE=1` turns the
   check off. To try an update without publishing one, compile with `TIMEFLY_STAND_IN_RELEASES` set to
   the address of a server that answers as GitHub's releases do. It may be plain HTTP.
-- **Newer map data.** A packaged game can draw newer surveyed streets, buildings, industry and
-  golf courses than its package was made with. The binary holds its package's commit
+- **Newer map data.** A packaged game can draw newer surveyed streets, railways, buildings,
+  industry and golf courses than its package was made with. The binary holds its package's commit
   (`TIMEFLY_PACKAGE_COMMIT`), and `updates::data` asks the release `map-data` for the list with that
   name: the commits and hashes of the tables and packs to use, in place of the compiled ones
   (`downloads::map_data`). The tables that differ are downloaded in the background and all of it
   takes effect at the next launch. After two launches in a row that don't end well, the game goes
-  back to its package's data, until there is another list. The railways, borders, water, coasts and
-  ground stay as in the package, because other files or compiled data must agree with them.
+  back to its package's data, until there is another list. The borders, water, coasts and ground
+  stay as in the package, because other files or compiled data must agree with them.
   `map-data.yml` runs when that data changes on main or a Mac package is published. It checks out
-  the latest Mac package's code, reads the changed packs with it and lays tiles out over them
-  (`survey::newer_packs_tests` in `timefly_settlement`), and only then publishes the list
+  the latest Mac package's code, reads the changed packs with it and lays out some of their
+  settlements and tracks (`newer_packs_tests` in `timefly_settlement`, `newer_tiles_tests` in
+  `timefly_railways`), and only then publishes the list
   (`packaging/map_data_list.py`). Data that this code can't read needs a new package.
   To try it all without publishing, also compile with `TIMEFLY_STAND_IN_REPOSITORIES` set to the
   address of a server that has files as `raw.githubusercontent.com/adsouza` does.

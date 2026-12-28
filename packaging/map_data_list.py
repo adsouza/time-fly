@@ -9,11 +9,10 @@ OUT/changed-packs.txt, the names of the packs to try with the package's code. Fo
 tables are also copied into PACKAGE's data. Writes nothing if the data is the same as in LIST, the
 last one published for this package, or without one the same as in the package.
 
-What the game's surveyed streets, buildings, industry and golf courses are made of comes from the
-newer checkout (`NEWER_TABLES`, `NEWER_PACKS`). Everything else stays as in the package, because
-its code or its other files go with it: the railways' tiles have their traffic compiled in, the
-borders and districts have their cells, dates and names compiled in, and
-the ground, the water and the coasts have to agree with each other.
+What the game's surveyed streets, railways, buildings, industry and golf courses are made of comes
+from the newer checkout (`NEWER_TABLES`, `PACKS`). Everything else stays as in the package, because
+its code or its other files go with it: the borders and districts have their cells, dates and names
+compiled in, and the ground, the water and the coasts have to agree with each other.
 """
 
 import sys as _sys
@@ -38,12 +37,13 @@ NEWER_TABLES = (
     "industry/",
     "landmarks/ohm/",
     "osm/history/",
+    "railways/",
     "roads/",
 )
-NEWER_PACKS = ("historical", "modern", "osm/history")
+RAILWAYS = "railways"
+PACKS = ("historical", "modern", "osm/history", RAILWAYS)
 # In `historical`, but the game keeps its package's (BORDERS in downloads/map_data.rs).
 BORDERS = ("ohm-political/", "today-districts/")
-PACKS = (*NEWER_PACKS, "railways")
 
 
 @traced
@@ -92,7 +92,7 @@ def build(package, newer, commit):
         "tables_revision": revision(newer / "data/tables"),
         "tables": chosen,
         "packs": {
-            folder: packs(newer if folder in NEWER_PACKS else package, folder) for folder in PACKS
+            folder: packs(newer, folder) for folder in PACKS
         },
     }
 
@@ -106,13 +106,13 @@ def pins(made):
 @traced
 def changed_packs(package, newer):
     """The packs whose content the package doesn't have under their name."""
-    for folder in NEWER_PACKS:
+    for folder in PACKS:
         old, new = (
             json.loads((c / "data" / folder / "packs.json").read_bytes()) for c in (package, newer)
         )
         for name, pin in new.items():
             if old.get(name) != pin and not name.startswith(BORDERS):
-                yield name
+                yield f"{RAILWAYS}/{name}" if folder == RAILWAYS else name
 
 
 @traced

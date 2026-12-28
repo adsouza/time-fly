@@ -40,7 +40,7 @@ def test_surveys_are_the_newer_ones_and_all_else_is_the_packages(tmp_path):
         "golf/index.json": {**new, "data_repo": True},
     }
     revisions = {folder: pin["revision"][0] for folder, pin in made["packs"].items()}
-    assert revisions == {"historical": "n", "modern": "n", "osm/history": "n", "railways": "a"}
+    assert revisions == dict.fromkeys(map_data_list.PACKS, "n")
     pins = (newer / "data/modern/packs.json").read_bytes()
     assert made["packs"]["modern"] == {"revision": "n" * 40, **digest(pins)}
 
@@ -72,8 +72,8 @@ def test_only_other_data_is_written_with_what_there_is_to_try(tmp_path):
     assert map_data_list.write(package, newer, out, "c" * 40)
     made = json.loads((out / "list.json").read_text())
     assert made == map_data_list.build(package, newer, "c" * 40)
-    # The same name in `historical` and `osm/history`, and the one that `modern` adds.
-    assert (out / "changed-packs.txt").read_text().split() == ["0.rds", "0.rds", "1.rds"]
+    # One each in `historical` and `osm/history`, the one that `modern` adds, and a railway.
+    assert (out / "changed-packs.txt").read_text().split() == ["0.rds", "0.rds", "1.rds", "railways/0.rds"]
     tables = {table: (package / "data" / table).read_text() for table in TABLES}
     assert tables == {TABLES[0]: "a package", TABLES[1]: "newer", TABLES[2]: "newer"}
 

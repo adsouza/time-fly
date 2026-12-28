@@ -47,6 +47,7 @@ fn vegetation_pins_change_the_saved_world_but_survey_packs_do_not() {
         "vegetation/tree_heights.bin",
         "terrain/shore_ground.bin",
         "roads/modern/index.json",
+        "railways/traffic.bin",
         "landmarks/ohm/index.json",
     ] {
         let mut changed = tables.to_vec();
