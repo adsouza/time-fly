@@ -51,12 +51,9 @@ pub fn prepare(session: &Session) -> Result<&'static InstalledTables, TablesErro
         roots.push(PathBuf::from(dir).join("../../data"));
     }
     roots.push(FileAssetReader::get_base_path().join("assets/tables"));
-    let cache = directories::BaseDirs::new()
-        .filter(|_| !local)
-        .map(|d| d.cache_dir().join("time-fly/tables"));
     let sources = Sources {
         roots,
-        cache,
+        cache: cache_dir().filter(|_| !local),
         agent: (!local && !downloads::offline()).then(downloads::table_agent),
         progress: Progress::default(),
     };
@@ -74,6 +71,30 @@ pub fn prepare(session: &Session) -> Result<&'static InstalledTables, TablesErro
     let loaded = sources.load_in_view(window, total);
     session.set_waiting(false);
     loaded
+}
+
+/// [`prepare`] for a picture tool that may use the game's cache and downloads, before it reads its
+/// arguments: they are checked against the tables. The checkout that holds the assets folder is
+/// looked in first. Without this an example reads the `data/` folder it was built beside, which
+/// another machine doesn't have.
+#[tracing::instrument(level = "info", err)]
+pub fn prepare_for_tool() -> Result<&'static InstalledTables, TablesError> {
+    let base = FileAssetReader::get_base_path();
+    let sources = Sources {
+        roots: vec![base.join("../../data"), base.join("assets/tables")],
+        cache: cache_dir(),
+        agent: (!downloads::offline()).then(downloads::table_agent),
+        progress: Progress::default(),
+    };
+    let megabytes = sources.bytes_to_download() / 1_000_000;
+    if megabytes > 0 {
+        eprintln!("downloading {megabytes} MB of world tables");
+    }
+    sources.load()
+}
+
+fn cache_dir() -> Option<PathBuf> {
+    directories::BaseDirs::new().map(|d| d.cache_dir().join("time-fly/tables"))
 }
 
 /// Runs `attempt` up to [`TABLE_TRIES`] times while its failure may pass, `wait`ing between the

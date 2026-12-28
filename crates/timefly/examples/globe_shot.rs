@@ -1,9 +1,13 @@
 //! Renders the globe headless to a PNG through the real shaders, for visual review.
 //!
-//! `cargo run -p timefly --example globe_shot -- <asset_root> <age_years> <lat> <lon> <out.png> [size] [altitude_km back_deg] [--water]`
+//! `cargo run -p timefly --example globe_shot -- <asset_root> <age_years> <lat> <lon> <out.png> [size] [altitude_km back_deg] [--water] [--game-cache]`
 //!
 //! `--water` first runs the era's continental water pass (as the game does once the slider
 //! settles), so the shot shows the rivers and lakes the globe draws near the fly.
+//!
+//! `--game-cache` takes the terrain grids that `asset_root` lacks, and the world tables, from the
+//! game's download cache, and from the network unless `TIMEFLY_OFFLINE` is set. The globe and
+//! climate must be there.
 //!
 //! With `altitude_km` and `back_deg`, the camera is oblique: it sits `altitude_km` above the
 //! point `back_deg` degrees south of `(lat, lon)` and looks north at it, as the chase camera
@@ -13,6 +17,7 @@ mod capture_lock;
 
 use std::path::PathBuf;
 
+use timefly::downloads::AssetFolder;
 use timefly::globe::EARTH_RADIUS_KM;
 use timefly::globe::capture::CaptureSession;
 use timefly_core::deep_time::YearsBp;
@@ -20,13 +25,20 @@ use timefly_core::geo::{geo_to_render, latlon_to_geo};
 
 fn main() -> Result<(), String> {
     let mut args: Vec<String> = std::env::args().skip(1).collect();
-    let water = args.iter().any(|a| a == "--water");
-    args.retain(|a| a != "--water");
+    let mut flag = |name: &str| {
+        let given = args.iter().any(|a| a == name);
+        args.retain(|a| a != name);
+        given
+    };
+    let (water, game_cache) = (flag("--water"), flag("--game-cache"));
     if args.len() < 5 {
         return Err(
-            "usage: globe_shot <asset_root> <age_years> <lat> <lon> <out.png> [size] [altitude_km back_deg] [--water]"
+            "usage: globe_shot <asset_root> <age_years> <lat> <lon> <out.png> [size] [altitude_km back_deg] [--water] [--game-cache]"
                 .into(),
         );
+    }
+    if game_cache {
+        timefly::tables::native::prepare_for_tool().map_err(|e| e.detail())?;
     }
     let number = |i: usize| {
         args[i]
@@ -40,7 +52,12 @@ fn main() -> Result<(), String> {
     let _capture = capture_lock::acquire()?;
     let root = PathBuf::from(&args[0]);
     let age = YearsBp(number(1)?);
-    let mut session = CaptureSession::new(&root, (size, size), false)?;
+    let assets = if game_cache {
+        AssetFolder::with_game_cache(&root)
+    } else {
+        AssetFolder::new(&root)
+    };
+    let mut session = CaptureSession::over(assets, (size, size), false)?;
     if water {
         session.load_water(age)?;
     }
