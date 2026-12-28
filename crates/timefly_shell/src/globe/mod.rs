@@ -50,6 +50,7 @@ use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::diagnostics::{DiagnosticsContext, FirstInteractiveFrame};
 use crate::globe_flight::{GlobeFlightState, GlobeLook};
 use crate::gpu_table::table;
+use crate::night::globe_aurora;
 use crate::region::tiles::TileCache;
 use crate::scene::CLOUD_LAYER;
 use crate::scene::FLY_LAYER;
@@ -465,6 +466,7 @@ impl Plugin for GlobePlugin {
                     clip::follow_clip,
                     paint::follow_dive_sun,
                     sync_sun,
+                    sync_auroras,
                     sync_bridge_cameras.in_set(GlobeCameraSync),
                     patches::update_globe_patches,
                     patches::update_plate_patches,
@@ -723,6 +725,7 @@ fn assemble_globe(
         &atmospheres_m,
         AtmosphereMaterial {
             params: material::globe_params_atmosphere(sun),
+            aurora: globe_aurora(timefly_core::deep_time::YearsBp(0.0), sun),
         },
     );
 
@@ -1280,6 +1283,22 @@ fn sync_sun(
     }
     if let Some(mut m) = atmospheres_m.get_mut(&scene.atmosphere) {
         m.params = m.params.with_sun(sun);
+    }
+}
+
+/// Keeps the auroras' ovals round the date's magnetic poles, pushed away from the sun.
+fn sync_auroras(
+    time: Res<GlobeTime>,
+    scene: Res<GlobeScene>,
+    mut atmospheres_m: ResMut<Assets<AtmosphereMaterial>>,
+) {
+    let aurora = globe_aurora(time.years(), scene.sun);
+    if atmospheres_m
+        .get(&scene.atmosphere)
+        .is_some_and(|m| m.aurora != aurora)
+        && let Some(mut m) = atmospheres_m.get_mut(&scene.atmosphere)
+    {
+        m.aurora = aurora;
     }
 }
 

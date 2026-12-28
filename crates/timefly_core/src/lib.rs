@@ -12,6 +12,7 @@ pub mod formats;
 pub mod geo;
 pub mod geodynamics;
 pub mod globe;
+pub mod heavens;
 pub mod hydrology;
 pub mod landmarks;
 pub mod landuse;

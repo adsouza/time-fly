@@ -42,7 +42,7 @@ struct CloudParams {
     motion: vec4<f32>,
     // xyz: world direction toward the active world's sun; w: 1 to draw froth instead of cloud.
     sun: vec4<f32>,
-    // rgb: the sun's linear colour.
+    // rgb: the sun's linear colour; w: how much of the night there is (0..1).
     sun_color: vec4<f32>,
     // rgb: the era's sky overhead and at the horizon (linear); in froth, the water's colour.
     zenith: vec4<f32>,
@@ -170,6 +170,11 @@ fn fragment(in: CloudOut) -> CloudFragment {
     return CloudFragment(textureSample(cloud_image, cloud_sampler, uv), cloud_depth(in.ndc, in.clip.z));
 }
 
+// What a polar night leaves of the cloud's light: the moon's, as in the region's.
+fn night_tint() -> vec3<f32> {
+    return mix(vec3<f32>(1.0), vec3<f32>(0.075, 0.105, 0.18), cloud.sun_color.w);
+}
+
 fn cloud_color(in: CloudOut) -> vec4<f32> {
     let density = cloud.state.x;
     if density <= 0.0 {
@@ -177,7 +182,8 @@ fn cloud_color(in: CloudOut) -> vec4<f32> {
         return vec4<f32>(0.0);
     }
     if cloud.sun.w > 0.0 {
-        return froth_color(in.ndc, density);
+        let froth = froth_color(in.ndc, density);
+        return vec4<f32>(froth.rgb * night_tint(), froth.a);
     }
     // The view ray, rotated to the world without subtracting large world positions (the globe is
     // in kilometres thousands out).
@@ -204,7 +210,7 @@ fn cloud_color(in: CloudOut) -> vec4<f32> {
     color += cloud.sun_color.rgb * pow(max(facing, 0.0), 6.0) * 0.25;
     // The white-out: as the cloud closes the shade lifts toward the light; the wisps still move.
     color = mix(color, lit, smoothstep(0.75, 1.0, density) * 0.65);
-    color = min(color, vec3<f32>(1.0));
+    color = min(color, vec3<f32>(1.0)) * night_tint();
     if density >= OPAQUE_FROM {
         return vec4<f32>(color, 1.0);
     }
