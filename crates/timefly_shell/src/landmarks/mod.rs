@@ -44,6 +44,7 @@ use timefly_core::landmarks::params::Params;
 use timefly_core::landmarks::{self, Placed, pools};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::curvature_drop_m;
+use timefly_landmarks::geometry::swings::Swing;
 use timefly_landmarks::models::{Finish, Lod, Look};
 use timefly_landmarks::wheels::{Motion, Wheel};
 
@@ -55,6 +56,7 @@ use crate::scene::ModelLodScale;
 use crate::scene::TERRAIN_LAYER;
 use crate::scene::obstacles::{LandmarkObstacles, LandmarkRooms, Underground};
 use crate::spotting::AtLandmarks;
+use crate::swings::Swings;
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
 
 /// Colliders are handed to the fly within this distance (m) of a footprint.
@@ -127,6 +129,8 @@ struct Shown {
     full_loaded: bool,
     /// What of it opens for the fly.
     movers: Vec<moving::Mover>,
+    /// The seats of its swings, if it is a playground.
+    swings: Vec<Swing>,
     /// The lamps that light its rooms, if the fly may enter it.
     lamps: Vec<doors::Lamp>,
     /// How daylight dies away in it, if it is a mine.
@@ -149,6 +153,7 @@ impl Shown {
             timefly_landmarks::is_open_mine(self.placed.stage)
                 .then(|| beckon::Beckoner::over_works(full, reach_m))
         });
+        self.swings = full.swings.clone();
         self.lamps = full.lamps.clone();
         self.dusk = full.dusk;
         self.colliders = Arc::new(full.colliders.clone());
@@ -332,6 +337,7 @@ impl Scene {
                 seat,
                 rooms: Cavity::default(),
                 movers: Vec::new(),
+                swings: Vec::new(),
                 beckoner: None,
                 lamps: Vec::new(),
                 dusk: None,
@@ -821,6 +827,9 @@ fn spawn_drawn_landmark(
         (materials, glass, falls, pond, surface, lamplit, screen),
     );
     paintings::spawn(commands, e, i, caches.apart.0.get(&(i, lod)));
+    if lod != Lod::Far && !shown.swings.is_empty() {
+        commands.entity(e).insert(Swings(shown.swings.clone()));
+    }
     fountain::spawn(commands, e, caches.apart.1.get(&(i, lod)));
     if let Some(wheel) = Wheel::of(&p.stage.params) {
         let moving = caches

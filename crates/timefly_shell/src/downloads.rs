@@ -83,7 +83,7 @@ pub(crate) fn table_agent() -> ureq::Agent {
 /// How long a table's download may stand still.
 const STALL_LIMIT: Duration = Duration::from_secs(25);
 
-fn agent_config() -> ureq::config::ConfigBuilder<ureq::typestate::AgentScope> {
+pub(crate) fn agent_config() -> ureq::config::ConfigBuilder<ureq::typestate::AgentScope> {
     ureq::Agent::config_builder()
         .https_only(true)
         .max_redirects(0)

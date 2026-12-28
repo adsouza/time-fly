@@ -192,6 +192,8 @@ jobs:
       - name: Optimized build
         env:
           TIMEFLY_GIT_SHA: ${{ steps.meta.outputs.short_sha }}
+          # Players of the owner's packages are asked whether the game may count how it is played.
+          TIMEFLY_COUNT_USAGE: ${{ github.repository == 'adsouza/time-fly' && github.ref == 'refs/heads/main' && '1' || '' }}
         run: |
           echo "profile: $PROFILE"
           cargo build --locked --profile "$PROFILE" -p timefly 2>&1 | tee ci-logs/cargo-build.txt

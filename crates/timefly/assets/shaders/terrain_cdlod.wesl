@@ -398,7 +398,7 @@ fn crater_reach(vent: vec4<f32>, shape: vec4<f32>) -> f32 {
     // water (kind -6) its band.
     if shape.w == -5.0 { return vent.z + shape.y + GORGE_RELIEF_M / GORGE_WALL_SLOPE; }
     if shape.w == -6.0 { return vent.z + shape.y; }
-    if shape.w == -3.0 || shape.w == -8.0 { return length(vec2<f32>(vent.z, shape.z)) + shape.y; }
+    if shape.w == -3.0 || shape.w == -8.0 || shape.w == -10.0 { return length(vec2<f32>(vent.z, shape.z)) + shape.y; }
     if shape.w == -1.0 { return max(vent.z + 400.0, shape.z + 260.0); }
     return vent.z + 400.0;
 }
@@ -432,7 +432,7 @@ fn gorge_cut(vent: vec4<f32>, shape: vec4<f32>, xz: vec2<f32>, h: f32) -> f32 {
     return min(h, a.y + GORGE_WALL_SLOPE * max(a.x - shape.y, 0.0));
 }
 
-// GroundFeature::height for pads (-3) and channel beds and banks (-8).
+// GroundFeature::height for pads (-3), level grounds (-10) and channel beds and banks (-8).
 fn terrace_height(vent: vec4<f32>, shape: vec4<f32>, xz: vec2<f32>, h: f32) -> f32 {
     let cs = vec2<f32>(cos(shape.x), sin(shape.x));
     let delta = xz - vent.xy;
@@ -442,6 +442,19 @@ fn terrace_height(vent: vec4<f32>, shape: vec4<f32>, xz: vec2<f32>, h: f32) -> f
     if out >= shape.y { return h; }
     let t = out / shape.y;
     return vent.w + (h - vent.w) * (t*t*(3.0 - 2.0*t));
+}
+
+// `LevelGround::relief_share`: the share of the detail relief left at xz, none on a level ground.
+fn level_relief(xz: vec2<f32>) -> f32 {
+    var share = 1.0;
+    let span = volcanic_range(xz);
+    for (var i = span.z; i < span.y; i += 2u) {
+        let shape = ground_feature(i + 1u);
+        if shape.w != -10.0 { continue; }
+        let pad = ground_feature(i);
+        share = min(share, terrace_height(vec4<f32>(pad.xyz, 0.0), shape, xz, 1.0));
+    }
+    return share;
 }
 
 // The ground h at xz with gorges and banks applied in record order: the ground the
@@ -541,7 +554,7 @@ fn crater_height(params: TerrainParams, xz: vec2<f32>, h: f32, pads: bool) -> f3
             continue;
         }
         if shape.w == -6.0 { continue; }
-        if shape.w == -3.0 || shape.w == -8.0 {
+        if shape.w == -3.0 || shape.w == -8.0 || shape.w == -10.0 {
             height = terrace_height(vent, shape, xz, height);
             continue;
         }
@@ -1650,6 +1663,9 @@ fn cdlod_vertex(
     if with_relief && detail_coarse_weight(lod_quad, quad) > 0.0 {
         ecology = vertex_ecology(inner_ecology, apron_ecology, params, m.cell, m.slide);
         relief = detail_relief(m.cell, -m.slide, ecology.x, ecology.y, lod_quad, quad);
+        if relief != 0.0 {
+            relief = relief * level_relief(cell_local(params, m.cell, m.slide));
+        }
     }
     let blended = vertex_height(inner, apron, params, m.cell, m.slide, lod_quad);
     let ground = river_lowered(inner, params, blended, m.cell, grid_index, inst, m.k);

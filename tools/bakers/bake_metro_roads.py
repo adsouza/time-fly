@@ -86,6 +86,7 @@ MODEL_FILES = (
     *(name for name in HERITAGE if OLD_CITIES_AFTER < name <= LATER_TOWNS_AFTER),
     "arctic.json",
     "escalator-towns.json",
+    "metro-downtowns.json",
     *(name for name in HERITAGE if name > LATER_TOWNS_AFTER),
 )
 
@@ -109,14 +110,17 @@ def _window_tiles(windows):
 
 
 @cache
-def _streets_only():
-    """The tiles the old cities bring that hold only their streets."""
-    before = MODEL_FILES[: MODEL_FILES.index(OLD_CITIES)]
+def _streets_only(*, first_baked=False):
+    """The tiles the old cities bring that hold only their streets: no building survey covers them.
+    With `first_baked`, as the old cities' own packs were baked, before the surveys that came after
+    them in `MODEL_FILES` (`restore_ways_between.py` adds what those need)."""
+    at = MODEL_FILES.index(OLD_CITIES)
+    surveys = MODEL_FILES[:at] + (() if first_baked else MODEL_FILES[at + 1 :])
     rows = json.loads(OLD_CITIES.read_bytes())
     every_way = _window_tiles(
         (r["center"], r["half_width_m"]) for r in rows if r.get("every_way")
     )
-    return set(_tiles((OLD_CITIES,))) - set(_tiles(before)) - every_way
+    return set(_tiles((OLD_CITIES,))) - set(_tiles(surveys)) - every_way
 
 
 def _tiles(model_files=MODEL_FILES):
@@ -191,11 +195,11 @@ def _latitude(y):
     )
 
 
-@traced
-def _bake_group(directory, coords, output, pins, repin=False):
+def _fetch(directory, coords):
+    """Each tile's column, row and digest, once it is in `directory`."""
     directory.mkdir(exist_ok=True, parents=True)
 
-    def fetch(k):
+    def digest(k):
         x, y = k
         p = directory / f"{x}-{y}.pbf"
         if not p.exists():
@@ -207,8 +211,13 @@ def _bake_group(directory, coords, output, pins, repin=False):
         return hashlib.sha256(p.read_bytes()).hexdigest()
 
     with ThreadPoolExecutor(4) as pool:
-        hashes = list(pool.map(fetch, coords))
-    source = [[x, y, h] for (x, y), h in zip(coords, hashes)]
+        return [[x, y, h] for (x, y), h in zip(coords, pool.map(digest, coords))]
+
+
+@traced
+def _bake_group(directory, coords, output, pins, repin=False, *, between_only=False):
+    """With `between_only`, only the ways between buildings and the aisles' links."""
+    source = _fetch(directory, coords)
     changed = [f"{x}-{y}" for x, y, h in source if pins and pins.get((x, y), h) != h]
     if changed and not repin:
         raise ValueError(
@@ -280,7 +289,8 @@ def _bake_group(directory, coords, output, pins, repin=False):
                     "raceway",
                 }:
                     continue
-                if kind in WAYS_BETWEEN_BUILDINGS and (x, y) in _streets_only():
+                between = kind in WAYS_BETWEEN_BUILDINGS
+                if between and (x, y) in _streets_only() or between_only and not between:
                     continue
                 tags = dict(props)
                 if props.get("brunnel") in ("bridge", "tunnel", "ford"):

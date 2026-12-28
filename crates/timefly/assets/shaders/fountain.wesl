@@ -1,7 +1,8 @@
 // The Fountains of Bellagio (landmarks/fountain.rs): each jet a ribbon turned to the viewer, each
 // row of it the water that left the nozzle a while ago, thrown up and falling back. A show runs
 // over and over: the oarsmen sway alone, waves run along the rows of small shooters, the tall
-// ones join, the tallest fire over them, all of them together end it, and the lake rests.
+// ones join, the tallest fire over them, all of them together end it, and the lake rests. A play
+// fountain's fan of jets runs all the while.
 
 import bevy_pbr::render::mesh_functions::{get_world_from_local, mesh_position_local_to_world};
 import bevy_pbr::render::mesh_view_bindings::{globals, view};
@@ -17,6 +18,7 @@ struct FountainLook {
     mini: vec4<f32>,
     super_: vec4<f32>,
     extreme: vec4<f32>,
+    fan: vec4<f32>,
     // rgb: white water in the sun; w: how long (s) a show and its rest take.
     water: vec4<f32>,
 }
@@ -82,6 +84,10 @@ fn plays(kind: i32, order: f32, t: f32) -> vec2<f32> {
         let beat = pow(max(sin(TAU * t / 3.8), 0.0), 2.0);
         return vec2<f32>(max(0.75 * ring * scene(t, 44.0, 72.0, 2.0), max(0.9 * beat * scene(t, 72.0, 88.0, 1.0), (0.82 + 0.18 * beat) * scene(t, 94.0, 110.0, 0.8))), 0.0);
     }
+    if kind == 4 {
+        // A play fountain's fan: the outer holes lean the furthest, the mains tremble a little.
+        return vec2<f32>(0.9 + 0.1 * sin(2.3 * t + 40.0 * order), 0.62 * order);
+    }
     // The tallest: one after another across the lake, back again, then all at once.
     let out = shot(t, 64.0 + 9.0 * order, 0.7);
     let home = shot(t, 77.0 + 7.0 * (1.0 - order), 0.7);
@@ -99,6 +105,8 @@ fn vertex(v: Vertex) -> Ribbon {
         nozzle = look.super_;
     } else if kind == 3 {
         nozzle = look.extreme;
+    } else if kind == 4 {
+        nozzle = look.fan;
     }
     let reach = nozzle.x;
     let foot = vec3<f32>(v.position.x, v.position.y - reach * v.along.y, v.position.z);
