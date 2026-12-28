@@ -88,8 +88,8 @@ pub enum Work {
     /// A piece of a canal holding water or a dry bed at the region's age: its water and its
     /// banks ([`canals::BANK_M`]).
     Canal(canals::Piece),
-    /// The ground a passenger ropeway's station or tower takes
-    /// (`transport::aerial::supports`).
+    /// The ground a passenger ropeway's station or tower takes, or an outdoor escalator
+    /// (`transport::supports`).
     Support(landmarks::Area),
     /// A subway stair's opening in the sidewalk and the way to it
     /// (`transport::subway::Opening::ground`).
