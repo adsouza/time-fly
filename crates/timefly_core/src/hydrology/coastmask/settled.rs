@@ -7,7 +7,7 @@
 use std::ops::Range;
 use std::sync::OnceLock;
 
-use super::{HEIGHT, LIMIT, LON_UNITS, WORLD, harbours, islands, runs};
+use super::{HEIGHT, LIMIT, LON_UNITS, WORLD, cities, harbours, islands, runs};
 use crate::region::frame::EARTH_RADIUS_M;
 
 /// Cells to a degree, both ways.
@@ -32,7 +32,7 @@ enum Cell {
 
 /// `Some(true)` where the survey holds land in every year at `(lat, lon)` and everywhere within
 /// [`REACH_M`] of it, with the shore so far that the land function is at its limit; `Some(false)`
-/// where all that is water; `None` nearer a shore, a harbour or island box or made land.
+/// where all that is water; `None` nearer a shore, a harbour, island or city box or made land.
 pub fn settled(lat: f64, lon: f64) -> Option<bool> {
     let col = ((lon + 180.0) * PER_DEGREE as f64) as usize;
     let row = ((90.0 - lat) * PER_DEGREE as f64) as usize;
@@ -60,7 +60,9 @@ fn cells() -> &'static [Cell] {
         let mut cells = from_mask();
         let made = crate::hydrology::made_land::shipped().iter();
         let boxes = harbours::all().iter().map(harbours::Harbour::bbox);
-        let boxes = boxes.chain(islands::all().iter().map(|(_, h)| h.bbox()));
+        let boxes = boxes
+            .chain(islands::all().iter().map(|(_, h)| h.bbox()))
+            .chain(cities::bboxes());
         for bbox in boxes.chain(made.map(|p| p.bbox())) {
             unsettle(&mut cells, bbox);
         }
@@ -190,7 +192,7 @@ mod tests {
                 let (la, lo) = geo_to_latlon(render_to_geo(dir));
                 let limit = coarse_metres(if settled { LIMIT } else { -LIMIT }, la);
                 for year in YEARS {
-                    let searched = land_metres_searching(la, lo, year, true);
+                    let searched = land_metres_searching(la, lo, year, Boxes::ALL);
                     assert_eq!(searched, limit, "{lat} {lon} at {la} {lo} in {year:?}");
                     assert_eq!(land_metres(la, lo, year), searched, "{la} {lo}");
                 }

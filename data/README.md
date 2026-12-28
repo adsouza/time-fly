@@ -10,7 +10,7 @@ with file sizes and SHA-256 checksums. The sizes below cover each complete colle
 
 | Collection and rebuild guide | Pack directories in Time Fly Data | Installed size | Game pins |
 |---|---|---:|---|
-| [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-streets/`, `modern-piers/`, `modern-golf/` | 896 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
+| [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-streets/`, `modern-piers/`, `modern-golf/` | 908 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
 | [Dated OpenStreetMap](osm/history/) | `osm-buildings/`, `osm-roads/` | 247 MB | [Revision](osm/history/revision.txt) · [Checksums](osm/history/packs.json) |
 | [Railways](#railway-tracks) | `railways/` | 133 MB | [Revision](railways/revision.txt) · [Checksums](railways/packs.json) |
 | [World tables](tables/) | `tables/`, `sources/` | 178 MB | [Revision](tables/revision.txt) · [Checksums](tables/packs.json) |
@@ -67,6 +67,7 @@ bundle check without `--remote-osm`.
 | Harbour and strait shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Harbour shores](#harbour-shores) | ODbL 1.0, separate database (`hydrology/harbours.bin`) | [Harbour bake](../tools/bakers/bake_harbours.py) |
 | [Golf courses](golf/) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; opening years also from [Wikidata](https://www.wikidata.org) (CC0) and by hand | ODbL 1.0, separate database (`modern-golf/` packs) | [Golf bake](../tools/bakers/bake_golf_courses.py) |
 | Small-island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Island shores](#island-shores) | ODbL 1.0, separate database (`hydrology/islands.bin`) | [Island bake](../tools/bakers/bake_islands.py) |
+| City shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [City shores](#city-shores) | ODbL 1.0, separate database (`hydrology/city_shores.bin`) | [City shore bake](../tools/bakers/bake_city_shores.py) |
 | Mangrove forests (region vegetation, Holocene) | [ESA WorldCover](https://esa-worldcover.org) 2021 (v200) 10 m mangrove class (Zanaga et al. 2022, doi:10.5281/zenodo.7254221) via [Overture Maps](https://overturemaps.org) base theme `type=land_cover`, release 2026-11-18.0; see [Mangrove forests](#mangrove-forests) | CC BY 4.0 (`vegetation/mangroves.bin`) | [Mangrove bake](../tools/bakers/bake_mangroves.py), fetched by the web build |
 | Shore ground (sand, shingle or rock, Holocene) | [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, via [Overture Maps](https://overturemaps.org) base theme `type=land`, release 2026-11-18.0; see [Shore ground](#shore-ground) | ODbL 1.0 ([`terrain/shore_ground.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/shore_ground.bin)) | [Shore ground bake](../tools/bakers/bake_shore_ground.py), fetched by the web build |
 | Forests and their kind of trees (region vegetation, 1991 and Present; kinds through the Holocene) | ESA Climate Change Initiative Land Cover plant functional type maps v2.0.81, 1992 and 2020 (300 m; Harper et al. 2023, doi:10.5285/26a0f46c95ee4c29b5c650b129aab788) from the [CEDA Archive](https://catalogue.ceda.ac.uk/uuid/313854aedcb04a5eb56f711401a87396); see [Forests](#forests) | Free for educational and scientific use with the credit "© ESA Climate Change Initiative - Land Cover led by UCLouvain (2017)" (`vegetation/forests.bin`) | [Forest bake](../tools/bakers/bake_forests.py), fetched by the web build |
@@ -812,6 +813,33 @@ The 7,142,893-byte output (98 tiles) had SHA-256
 would place it: 7,155,368 bytes (99 tiles), SHA-256
 `fb96cc4fb750d1811bc2f7ded23dd152409c9bf7bd05c8dde985d9f751627ab8`. The shore is today's at every stop, as Natural Earth's coastline is.
 
+## City shores
+
+The [city shore database](https://github.com/adsouza/time-fly-data/blob/main/tables/hydrology/city_shores.bin)
+is distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), separately from
+the game. It holds the shore of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+inside the boxes of [`hydrology/city_shores.json`](hydrology/city_shores.json), read from the
+[Overture Maps](https://overturemaps.org) base theme (release 2026-11-18.0, `type=land` and
+`type=water`). The coast mask lies up to a kilometre off a city's quays, so 2,700 km² of the 640
+coastal cities' built-up cells (GHSL, 2020) stood in its water outside the harbour boxes. The
+boxes hold every 0.1° square with at least 0.3 km² of such cells, or with 2 km² of built-up cells
+in the mask's water or within a kilometre of it, and reach on along an inlet that a box's edge
+would cut across.
+
+Water is everything outside OSM's coastline, and its river, canal, dock, bay and lake areas that join
+the sea within 2.5 km of the coast mask's water: a dock is water and a pond behind the quay
+is not. A river that the mask fills in further up stays land, for the game's rivers to draw.
+Water and land narrower than 60 m are left out. Each box stores the signed distance to that shore
+(positive on land, in 8 m steps, clamped to ±1,016 m) on a grid 3 arcseconds apart,
+zstd-compressed, in the harbour shores' layout under the magic `TFC1`. The game takes it in place
+of the coast mask inside the box, blended across the box's outer 1.5 km, with the island and
+harbour boxes over it, and a region's rivers end in its water. It is not read
+by the continental pass. Run from the repository root:
+
+```sh
+uv run --script tools/bakers/bake_city_shores.py data/hydrology/city_shores.json data/hydrology/city_shores.bin [CACHE_DIR]
+```
+
 ## Mangrove forests
 
 The [mangrove map](https://github.com/adsouza/time-fly-data/blob/main/tables/vegetation/mangroves.bin) is the mangrove class of ESA WorldCover 2021 (v200, 10 m,
@@ -1373,6 +1401,34 @@ latitude in turn, in 1e-5 degrees. Run
 four or more finger piers counts as a marina without an outline too. No survey counts the boats:
 their sizes, kinds and the one berth in eight left empty are rendering assumptions
 ([rules](../crates/timefly_core/src/settlement/marinas.rs)).
+
+The world's other marinas come with their own docks. Behind the 177 survey areas, the pier packs
+hold 110,614 mapped piers of 10,489 marinas from the same release, in cells of a tenth of a degree.
+A row of form 19 is a marina's outline, which the game reads and doesn't draw. Lines get the same
+four-metre width, and these docks have no buildings or landings. OpenStreetMap leaves out most of
+the quays and gangways between docks, so walkways 3 m wide join each dock to its nearest neighbour
+within 150 m, or 600 m by the coarse seashore. A row of form 20 holds the outermost corners of one
+joined group, and the game runs a gangway of up to 400 m from them to the shore it draws. The
+walkways and gangways are rendering assumptions.
+
+The [coast mask](#present-day-coastline) is up to a kilometre from the real shore, so 3,238 seaside
+marinas that it leaves on dry land or far out in the water move as a whole to the nearest water by
+the shore, at most 1.5 km away. Another 153 stay more than 400 m from any land the mask has, and are
+left out. Those in a box with a finer shore, on lakes and up rivers stay where they are mapped, and
+their docks are drawn only where the game draws water. About 5,500 more marinas have no mapped pier
+and stay empty.
+
+Few marinas have a known date: 185 in OpenStreetMap (`start_date`) and Wikidata (CC0). So a
+country's marinas all come at one stop, by when at least half of its dated ones stood, or on
+judgement where fewer than three are dated: 1974 in the United States, Canada, France, Germany,
+Finland, Sweden, Denmark and Uruguay; 1991 in Spain, the Netherlands, Great Britain, Croatia,
+Turkey, Norway, Belgium, Italy, Ireland, Australia and New Zealand; and the Present elsewhere. The
+cities' own frames show the Present alone, so 279 of their harbours come again in frames for the
+years before it.
+
+Once the survey areas are baked, run `uv run --script tools/bakers/bake_marina_docks.py
+/tmp/marina-cache` to add the docks again, also after new boxes with a finer shore, whose marinas
+then keep their mapped places. Country borders are Natural Earth's (public domain).
 
 ## Dated OpenHistoricalMap waterways
 

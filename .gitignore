@@ -40,6 +40,7 @@ crates/timefly/assets/tables/
 /data/culture/cities/ghsl_E2020.bin
 /data/culture/sites/ohm.json.zst
 /data/culture/sites/pleiades.json
+/data/hydrology/city_shores.bin
 /data/hydrology/coast_mask.bin
 /data/hydrology/harbours.bin
 /data/hydrology/islands.bin
