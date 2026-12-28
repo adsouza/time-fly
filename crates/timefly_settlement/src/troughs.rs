@@ -55,7 +55,7 @@ const BLOCK_EDGE_M: f64 = 1.2;
 const LANE_M: f64 = 2.5;
 /// How far (m) in front of its middle a trough needs clear for people alone, and for horses.
 const REACH_M: f64 = 1.5;
-const HORSE_REACH_M: f64 = 2.9;
+pub(crate) const HORSE_REACH_M: f64 = 2.9;
 /// How far (m) the ground may rise or fall along a trough, and out to its horses' feet.
 const LEVEL_M: f32 = 0.25;
 /// How far (m) a trough's middle keeps from a lamp, a pole or a stop.
