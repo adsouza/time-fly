@@ -96,6 +96,7 @@ impl Stairs {
             | Piece::Shopfront { .. }
             | Piece::HighwaySign(_)
             | Piece::Canopy(_)
+            | Piece::StreetTree(_)
             | Piece::Flag { .. }
             | Piece::Trough { .. } => false,
         }

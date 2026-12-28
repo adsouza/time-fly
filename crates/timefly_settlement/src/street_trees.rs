@@ -60,6 +60,8 @@ const UNDER_WIRES_M: f64 = 6.8;
 const BY_HORSE_M: f64 = 2.2;
 /// How far (m) a trunk keeps from the bicycles in a rack: half its bed's length and room to pass.
 const BY_RACK_M: f64 = 1.0;
+/// How far (m) a trunk keeps from a work's ground, such as a subway stair's: half its bed's length.
+const BY_WORK_M: f64 = 0.9;
 /// The side (m) of the squares things in a tree's way are filed under.
 const CELL_M: f64 = 8.0;
 /// A railing's style is one neighbourhood's, this wide (m).
@@ -676,7 +678,7 @@ fn dry_and_clear(survey: &Survey, source: &SettlementSource, footing: Footing, p
             .height_near(p.x, p.y, off_deck_m)
             .is_none()
         && drawn_water(&source.grid, p.x, p.y).is_none()
-        && !source.works.reserved_ashore(p.x, p.y)
+        && !source.works.reserved_ashore(p.x, p.y, BY_WORK_M)
 }
 
 /// The height (m) a tree at `p` stands at: the top of the sidewalk as it is drawn, or the

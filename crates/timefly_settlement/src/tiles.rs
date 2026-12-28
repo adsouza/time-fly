@@ -1418,7 +1418,7 @@ fn blocked(
     let factory = b.form == timefly_core::settlement::architecture::Design::Factory.form();
     let point_blocked = |[x, z]: [f64; 2]| {
         (if mapped {
-            source.works.reserved_ashore(x, z)
+            source.works.reserved_ashore(x, z, 0.0)
         } else {
             source.works.reserved(x, z)
         }) || (!mapped
