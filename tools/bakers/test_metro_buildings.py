@@ -397,6 +397,11 @@ def test_model_windows_cover_every_catalog_anchor():
     for site in downtowns:
         boxes = routes["downtown-" + site["id"]]
         assert all(covers(boxes, (lat, lon)) for _, lat, lon in site["sites"])
+    more = json.loads((ROOT / "data/buildings/modern/metro-downtowns-2.json").read_bytes())
+    assert [site["name"] for site in more] == ["Riyadh", "Surabaya", "Bengaluru"]
+    for site in more:
+        boxes = routes["downtown-" + site["id"]]
+        assert all(covers(boxes, (lat, lon)) for _, lat, lon in site["sites"])
     neighbourhoods = json.loads(
         (ROOT / "data/buildings/modern/neighbourhoods.json").read_bytes()
     )
@@ -616,7 +621,7 @@ def test_shipped_approaches():
     ]
     assert len({key.rsplit("-", 1)[0] for key in original}) == 104
     assert len(original) == 109
-    assert len(routes) == len(audit["approaches"]) == 1677
+    assert len(routes) == len(audit["approaches"]) == 1680
     assert len({key for key, _, _ in routes}) == len(routes)
     assert audit["district_margins_m"] == [5000, 7000]
     cursor = total = size = 0

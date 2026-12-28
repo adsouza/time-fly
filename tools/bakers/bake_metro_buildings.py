@@ -49,6 +49,8 @@ PART = 0x8000
 METRES = math.pi * 6371000 / 180
 # The last heritage group whose packs come before the Arctic cities' and the escalator towns'.
 LATER_TOWNS_AFTER = "heritage-43b-mines.json"
+# The last heritage group whose packs come before the second list of metro downtowns.
+SECOND_DOWNTOWNS_AFTER = "heritage-44-pools.json"
 
 
 @traced
@@ -98,7 +100,13 @@ def windows(*, include_models=True):
                 ("arctic.json", "arctic-"),
                 ("escalator-towns.json", "gap-"),
                 ("metro-downtowns.json", "downtown-"),
-                *((name, "model-") for name in heritage if name > LATER_TOWNS_AFTER),
+                *(
+                    (name, "model-")
+                    for name in heritage
+                    if LATER_TOWNS_AFTER < name <= SECOND_DOWNTOWNS_AFTER
+                ),
+                ("metro-downtowns-2.json", "downtown-"),
+                *((name, "model-") for name in heritage if name > SECOND_DOWNTOWNS_AFTER),
             ]
         )
     for filename, prefix in files:
