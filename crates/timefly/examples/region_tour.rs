@@ -108,7 +108,7 @@
 //! `--home=ROOM[,K]`, anywhere among the arguments, takes the fly into the home that opens nearest
 //! the region's centre with such a room (`living`, `kitchen`, `bed`, `bath`, `hall`, `one` for a
 //! house of one room), or into the `K`th nearest (from 0), and holds it there, looking across the
-//! room. `mirror` holds it before a looking glass, `tub` before a bathtub, and `window` in the air
+//! room. `mirror` holds it before a looking glass, `tub` before a bathtub, `towel` before a towel rack, and `window` in the air
 //! outside of an open window. Hover low (an `AGL_M` of 12 or so) over a town.
 //! Nothing of the UI is drawn over these shots. A `region tour home` line logs where.
 //!
@@ -2847,6 +2847,8 @@ enum HomeSight {
     Room(Role),
     Mirror,
     Tub,
+    /// A towel rack.
+    Towel,
     /// An open window, from outside.
     Window,
 }
@@ -2879,6 +2881,7 @@ impl HomeView {
         let role = match self.what {
             HomeSight::Room(role) => role,
             HomeSight::Tub => return home.tubs.clone(),
+            HomeSight::Towel => return home.towels.clone(),
             HomeSight::Window => return home.windows.clone(),
             HomeSight::Mirror => {
                 return (home.glasses.iter())
@@ -2908,6 +2911,7 @@ fn take_home_flag(argv: &mut Vec<String>) -> Result<Option<HomeView>, String> {
     let what = match room {
         "mirror" => HomeSight::Mirror,
         "tub" => HomeSight::Tub,
+        "towel" => HomeSight::Towel,
         "window" => HomeSight::Window,
         "living" => HomeSight::Room(Role::Living),
         "kitchen" => HomeSight::Room(Role::Kitchen),

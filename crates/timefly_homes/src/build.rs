@@ -57,6 +57,8 @@ pub struct Inside {
     pub ways: Vec<Way>,
     /// A place in the room before each bathtub, and the tub's middle.
     pub tubs: Vec<[Vec3; 2]>,
+    /// A place before each towel rack, and the rack's middle.
+    pub towels: Vec<[Vec3; 2]>,
     /// A place in each furnished room that shows most of what is in it, and what to look at.
     pub views: Vec<(Role, [Vec3; 2])>,
 }
@@ -208,7 +210,7 @@ pub fn inside(site: &Site, place: &Place, hour: Hour) -> Option<Inside> {
     let mut outer_patches: Vec<Patch> = Vec::new();
     let mut inner = Vec::new();
     let (mut rooms, mut mirrors, mut ways) = (Vec::new(), Vec::new(), Vec::new());
-    let (mut tubs, mut views) = (Vec::new(), Vec::new());
+    let (mut tubs, mut towels, mut views) = (Vec::new(), Vec::new(), Vec::new());
     for home in &house.homes {
         let style = style(place, home.seed);
         let furniture = furnish(home, &style);
@@ -241,6 +243,15 @@ pub fn inside(site: &Site, place: &Place, hour: Hour) -> Option<Inside> {
                 s.place(Vec3::new(0.0, 1.0, 0.35)),
             ]
         }));
+        towels.extend(furniture.towels.iter().map(|(n, s)| {
+            let bounds = home.rooms[*n].bounds().grown(-0.3);
+            let eye = s.place(Vec3::new(1.4, 1.3, 0.0));
+            let eye = Vec2::new(eye.x, eye.z).clamp(bounds.lo, bounds.hi);
+            [
+                Vec3::new(eye.x, s.at.y + 1.3, eye.y),
+                s.place(Vec3::new(0.0, 0.6, 0.0)),
+            ]
+        }));
         outer_patches.extend(outside(home, &style));
         ways.extend(home.ways.iter().copied());
     }
@@ -269,6 +280,7 @@ pub fn inside(site: &Site, place: &Place, hour: Hour) -> Option<Inside> {
         before: ways.iter().map(solids::before).collect(),
         ways,
         tubs,
+        towels,
         views,
     })
 }

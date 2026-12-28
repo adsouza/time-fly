@@ -151,6 +151,8 @@ pub struct HomeRooms {
     pub glasses: Vec<(DVec3, Vec3)>,
     /// A place before each bathtub, and what to look at from there.
     pub tubs: Vec<(DVec3, DVec3)>,
+    /// A place before each towel rack, and what to look at from there.
+    pub towels: Vec<(DVec3, DVec3)>,
     /// A place in the open air before each open window, and the window.
     pub windows: Vec<(DVec3, DVec3)>,
     /// A place in each furnished room that shows most of it, and what to look at from there.
@@ -857,6 +859,9 @@ fn spawn(
         glasses: hung.iter().map(mirror::Hung::place).collect(),
         tubs: (inside.tubs.iter())
             .map(|[eye, tub]| (stand.region(*eye), stand.region(*tub)))
+            .collect(),
+        towels: (inside.towels.iter())
+            .map(|[eye, at]| (stand.region(*eye), stand.region(*at)))
             .collect(),
         windows: (inside.ways.iter())
             .map(|w| (stand.region(w.middle(4.5)), stand.region(w.middle(0.0))))
