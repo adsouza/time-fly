@@ -119,6 +119,8 @@ The cache stores compressed source windows keyed by route, bounds and data relea
 
 The [index](index.json) lists one envelope per numbered [pack](../../modern/). All values use little-endian byte order. A TMB2 pack starts with the four ASCII magic bytes, a u32 frame count (1–32) and one u32 byte length per frame. Each frame has four signed i32 coordinates (west, south, east, north in 10⁻⁷ degrees), then two f64 years (inclusive start, exclusive end). Bounds include each rectangle's reach.
 
+[`windows.bin`](windows.bin) lists the survey's windows themselves, four such coordinates each, for what must know where the survey ends. Run `python3 tools/bakers/bake_survey_windows.py` after adding or changing a window. A test fails until then.
+
 After that 32-byte header, a Zstandard stream holds up to 512 spatially sorted records. Each logical record has i32 longitude and latitude (10⁻⁷ degrees), u16 half-length and half-width (decimetres), u16 bearing clockwise from true north along the long axis (tenths of a degree modulo 180°), u16 top and u16 base (decimetres). The high bit of the base marks a part or inferred podium. Coordinates are absolute in the first row and differences thereafter. The stream groups all first bytes together, then all second bytes and so on through byte 18. Each frame decodes independently.
 
 ## Playgrounds

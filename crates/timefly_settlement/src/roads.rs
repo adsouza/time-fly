@@ -323,11 +323,8 @@ pub fn tile_position(lat: f64, lon: f64) -> DVec2 {
     )
 }
 pub fn surveyed(p: DVec2) -> bool {
-    static TILES: &[u8] = include_bytes!("../../../data/roads/modern/coverage.bin");
     let key = (p.x.floor() as u32) << 16 | p.y.floor() as u32;
-    TILES
-        .as_chunks::<4>()
-        .0
+    timefly_core::settlement::city::survey::modern_street_tiles()
         .binary_search_by_key(&key, |b| u32::from_le_bytes(*b))
         .is_ok()
 }

@@ -93,7 +93,7 @@ The Present bake finds exposed centreline crossings at angles of at least 15°. 
 
 The initial targets are 7.5 m above the lower track or 7 m above the lower road, with a margin for crossing width and angle. Approaches propagate along shared nodes at 8% for roads and 5% for rail. If an extended rail approach would collide with another deck, it continues over that deck on an open span. These constraints describe rises above local grade. Water crossings, terrain fitting and landmark geometry can affect the rendered separation.
 
-The game embeds `road-clearance.bin` and `rail-clearance.bin` for use before clipping. Both contain sorted 20-byte little-endian records. Each has four signed 32-bit integers for the original start and end longitude and latitude in ten-millionths of a degree, followed by two unsigned 16-bit integers for the fraction along the edge (0 to 65535) and minimum rise in centimetres. This keeps traffic tile digests unchanged and makes road and rail streaming independent.
+The game loads `road-clearance.bin` and `rail-clearance.bin` at startup for use before clipping. Both contain sorted 20-byte little-endian records. Each has four signed 32-bit integers for the original start and end longitude and latitude in ten-millionths of a degree, followed by two unsigned 16-bit integers for the fraction along the edge (0 to 65535) and minimum rise in centimetres. This keeps traffic tile digests unchanged and makes road and rail streaming independent.
 
 ## Street detail
 

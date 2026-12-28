@@ -20,6 +20,7 @@ import shapely
 import zstandard
 from shapely.affinity import rotate
 
+import bake_survey_windows
 import metro_wings
 import open_buildings
 from bake_skylines import DEFAULT_HEIGHT_M, FLOORS_M, RELEASE
@@ -761,6 +762,7 @@ def run(cache, jobs, discard_inputs=False):
             json.dumps(index, separators=(",", ":")) + "\n"
         )
         (tables / "audit.json").write_text(json.dumps(audit, indent=2) + "\n")
+        bake_survey_windows.write()
 
 
 if __name__ == "__main__":
