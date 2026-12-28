@@ -258,8 +258,7 @@ impl Params {
             Params::Liberty(_) => "liberty",
             Params::Lighthouse(_) => "lighthouse",
             Params::LockFlight(_) => "lock_flight",
-            Params::HighRoller(_) => "high-roller",
-            Params::LondonEye(_) => "london-eye",
+            Params::HighRoller(_) | Params::LondonEye(_) => self.wheel_model(),
             Params::LujiazuiTower(_) => "lujiazui-tower",
             Params::MarinaBaySands(_) => "marina_bay_sands",
             Params::MillauViaduct(_) => "millau_viaduct",
@@ -323,6 +322,15 @@ impl Params {
             "monastery"
         } else {
             "abbey_mount"
+        }
+    }
+
+    /// [`Params::model`] of the two observation wheels.
+    fn wheel_model(&self) -> &'static str {
+        if matches!(self, Params::HighRoller(_)) {
+            "high-roller"
+        } else {
+            "london-eye"
         }
     }
 
