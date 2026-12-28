@@ -896,7 +896,7 @@ mod tests {
 
     #[test]
     fn ancient_cities_place_open_fronted_stalls_and_classical_signs() {
-        use timefly_core::settlement::city::shopfronts::ANCIENT_SHOP_START;
+        use timefly_core::settlement::city::shopfronts::{ANCIENT_SHOP_END, ANCIENT_SHOP_START};
         let walls: Vec<ShopWall> = (0..12)
             .map(|row| {
                 let y = row as f64 * 17.0;
@@ -965,7 +965,7 @@ mod tests {
         let teotihuacan = place_at(19.69, -98.84, 300.0);
         assert!(teotihuacan.is_empty());
 
-        for id in ANCIENT_SHOP_START..SHOPS.len() {
+        for id in ANCIENT_SHOP_START..ANCIENT_SHOP_END {
             for lang in [None, Some(SignLanguage::Latin)] {
                 let p = Piece::Shopfront {
                     at: Vec3::ZERO,
@@ -1013,5 +1013,39 @@ mod tests {
             verts(ShopEra::Modern) > verts(ShopEra::Historic),
             "expected Modern bank to include the 1970+ ATM bezel"
         );
+    }
+
+    #[test]
+    fn expanded_restaurants_build_geometry_and_respect_regions() {
+        use timefly_core::settlement::city::shopfronts::{ANCIENT_SHOP_END, ShopRegions};
+        for id in ANCIENT_SHOP_END..SHOPS.len() {
+            let p = Piece::Shopfront {
+                at: Vec3::ZERO,
+                facing: 0.0,
+                width: 5.0,
+                height: 3.4,
+                shop_id: id as u16,
+                lang: Some(SignLanguage::English),
+                era: ShopEra::Modern,
+                emblem: PharmacyEmblem::GreenCross,
+                wire_to: None,
+            };
+            assert!(
+                !model(&[p], DVec2::ZERO).is_empty(),
+                "restaurant {id} ({:?}) built empty geometry",
+                shop(id as u16).name
+            );
+        }
+        let find = |name: &str| SHOPS.iter().find(|s| s.name == name).unwrap();
+        assert_eq!(
+            find("All-Night Chrome Diner").regions,
+            ShopRegions::NORTH_AMERICA
+        );
+        assert_eq!(find("Edo Sushi Counter").regions, ShopRegions::EAST_ASIA);
+        let jollof = find("Jollof & Suya Kitchen").regions;
+        assert!(jollof.contains(ShopRegions::SUB_SAHARAN_AFRICA));
+        assert!(jollof.contains(ShopRegions::FRANGISTAN));
+        assert!(jollof.contains(ShopRegions::NORTH_AMERICA));
+        assert!(!jollof.contains(ShopRegions::EAST_ASIA));
     }
 }

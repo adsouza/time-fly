@@ -127,6 +127,15 @@ pub(super) fn prop_model(
         | ShopProp::TeaKettle
         | ShopProp::GarmentRack
         | ShopProp::PerfumeBottle => trade_prop(out, &rig, y_sign, z_side, prop, era),
+        ShopProp::PizzaSlice
+        | ShopProp::SaladBowl
+        | ShopProp::KebabSpit
+        | ShopProp::TacoSign
+        | ShopProp::SushiRoll => restaurant_prop_a(out, &rig, y_sign, z_side, prop),
+        ShopProp::CurryPot
+        | ShopProp::ChefCloche
+        | ShopProp::SandwichSign
+        | ShopProp::DimSumBasket => restaurant_prop_b(out, &rig, y_sign, z_side, prop),
         _ => era_prop(out, &rig, y_sign, z_side, prop, era),
     }
 }
@@ -1531,6 +1540,313 @@ fn era_prop(
                 Vec3::new(0.54, y - 0.08, z),
                 Vec3::new(0.30, 0.18, 0.09),
             );
+        }
+        _ => {}
+    }
+}
+
+fn restaurant_prop_a(
+    out: &mut HashMap<[u8; 3], Builder>,
+    rig: &Rig,
+    y: f32,
+    z: f32,
+    prop: ShopProp,
+) {
+    rig.bracket(out, y + 0.24, z);
+    match prop {
+        ShopProp::PizzaSlice => {
+            // Hanging wedge slice: thick crust, tapering cheese body, pepperoni spots.
+            rig.box_at(
+                out,
+                BUN,
+                Vec3::new(0.54, y + 0.10, z),
+                Vec3::new(0.38, 0.09, 0.09),
+            );
+            rig.box_at(
+                out,
+                YELLOW,
+                Vec3::new(0.54, y - 0.01, z),
+                Vec3::new(0.30, 0.13, 0.07),
+            );
+            rig.box_at(
+                out,
+                YELLOW,
+                Vec3::new(0.54, y - 0.13, z),
+                Vec3::new(0.18, 0.11, 0.07),
+            );
+            rig.box_at(
+                out,
+                YELLOW,
+                Vec3::new(0.54, y - 0.23, z),
+                Vec3::new(0.08, 0.09, 0.06),
+            );
+            for (dx, dy) in [(-0.08, 0.0), (0.07, -0.02), (0.0, -0.14)] {
+                rig.rod(
+                    out,
+                    RED,
+                    Vec3::new(0.54 + dx, y + dy, z - 0.048),
+                    Vec3::new(0.54 + dx, y + dy, z + 0.048),
+                    0.042,
+                );
+            }
+        }
+        ShopProp::SaladBowl => {
+            // Ceramic bowl filled with heaped greens and tomato accents.
+            rig.rod(
+                out,
+                WHITE,
+                Vec3::new(0.54, y - 0.22, z),
+                Vec3::new(0.54, y - 0.06, z),
+                0.19,
+            );
+            rig.rod(
+                out,
+                GREEN,
+                Vec3::new(0.54, y - 0.06, z),
+                Vec3::new(0.54, y + 0.08, z),
+                0.17,
+            );
+            rig.rod(
+                out,
+                [98, 188, 72],
+                Vec3::new(0.49, y + 0.04, z),
+                Vec3::new(0.49, y + 0.14, z),
+                0.09,
+            );
+            for (dx, dy) in [(0.08, 0.09), (-0.06, 0.12)] {
+                rig.box_at(out, RED, Vec3::new(0.54 + dx, y + dy, z), Vec3::splat(0.08));
+            }
+        }
+        ShopProp::KebabSpit => {
+            // Vertical rotisserie cone of roasted meat on a chrome spindle.
+            rig.rod(
+                out,
+                CHROME,
+                Vec3::new(0.54, y - 0.30, z),
+                Vec3::new(0.54, y + 0.22, z),
+                0.022,
+            );
+            for (i, r) in [0.10, 0.13, 0.15, 0.13].into_iter().enumerate() {
+                let y0 = y - 0.22 + i as f32 * 0.09;
+                let c = if i % 2 == 0 { PATTY } else { BUN };
+                rig.rod(
+                    out,
+                    c,
+                    Vec3::new(0.54, y0, z),
+                    Vec3::new(0.54, y0 + 0.09, z),
+                    r,
+                );
+            }
+            rig.rod(
+                out,
+                CHROME,
+                Vec3::new(0.54, y - 0.25, z),
+                Vec3::new(0.54, y - 0.22, z),
+                0.16,
+            );
+        }
+        ShopProp::TacoSign => {
+            // Golden folded shell with lettuce, salsa, and cheddar stripes.
+            rig.box_at(
+                out,
+                YELLOW,
+                Vec3::new(0.54, y - 0.11, z),
+                Vec3::new(0.40, 0.18, 0.12),
+            );
+            rig.box_at(
+                out,
+                PATTY,
+                Vec3::new(0.54, y - 0.02, z),
+                Vec3::new(0.36, 0.08, 0.10),
+            );
+            rig.box_at(
+                out,
+                GREEN,
+                Vec3::new(0.54, y + 0.05, z),
+                Vec3::new(0.34, 0.06, 0.11),
+            );
+            for dx in [-0.09, 0.05] {
+                rig.box_at(
+                    out,
+                    RED,
+                    Vec3::new(0.54 + dx, y + 0.09, z),
+                    Vec3::new(0.08, 0.06, 0.08),
+                );
+            }
+        }
+        ShopProp::SushiRoll => {
+            // Dark nori maki ring showing white rice face and salmon center, plus chopsticks.
+            rig.rod(
+                out,
+                BLACK,
+                Vec3::new(0.54, y - 0.08, z - 0.08),
+                Vec3::new(0.54, y - 0.08, z + 0.08),
+                0.19,
+            );
+            rig.rod(
+                out,
+                WHITE,
+                Vec3::new(0.54, y - 0.08, z - 0.09),
+                Vec3::new(0.54, y - 0.08, z + 0.09),
+                0.15,
+            );
+            rig.rod(
+                out,
+                ORANGE,
+                Vec3::new(0.54, y - 0.08, z - 0.10),
+                Vec3::new(0.54, y - 0.08, z + 0.10),
+                0.075,
+            );
+            rig.rod(
+                out,
+                WOOD,
+                Vec3::new(0.36, y + 0.16, z),
+                Vec3::new(0.76, y + 0.22, z),
+                0.016,
+            );
+        }
+        _ => {}
+    }
+}
+
+fn restaurant_prop_b(
+    out: &mut HashMap<[u8; 3], Builder>,
+    rig: &Rig,
+    y: f32,
+    z: f32,
+    prop: ShopProp,
+) {
+    rig.bracket(out, y + 0.24, z);
+    match prop {
+        ShopProp::CurryPot => {
+            // Hanging brass/copper handi vessel with rim and lid finial.
+            rig.rod(
+                out,
+                BRASS,
+                Vec3::new(0.54, y - 0.22, z),
+                Vec3::new(0.54, y - 0.04, z),
+                0.18,
+            );
+            rig.rod(
+                out,
+                TERRACOTTA,
+                Vec3::new(0.54, y - 0.04, z),
+                Vec3::new(0.54, y + 0.04, z),
+                0.15,
+            );
+            rig.rod(
+                out,
+                BRASS,
+                Vec3::new(0.54, y + 0.04, z),
+                Vec3::new(0.54, y + 0.10, z),
+                0.11,
+            );
+            rig.rod(
+                out,
+                BRASS,
+                Vec3::new(0.54, y + 0.10, z),
+                Vec3::new(0.54, y + 0.18, z),
+                0.04,
+            );
+        }
+        ShopProp::ChefCloche => {
+            // Polished domed silver serving cloche on a wide platter.
+            rig.rod(
+                out,
+                CHROME,
+                Vec3::new(0.54, y - 0.16, z),
+                Vec3::new(0.54, y - 0.11, z),
+                0.24,
+            );
+            rig.rod(
+                out,
+                SILVER,
+                Vec3::new(0.54, y - 0.11, z),
+                Vec3::new(0.54, y + 0.04, z),
+                0.19,
+            );
+            rig.rod(
+                out,
+                CHROME,
+                Vec3::new(0.54, y + 0.04, z),
+                Vec3::new(0.54, y + 0.12, z),
+                0.11,
+            );
+            rig.rod(
+                out,
+                BRASS,
+                Vec3::new(0.54, y + 0.12, z),
+                Vec3::new(0.54, y + 0.20, z),
+                0.045,
+            );
+        }
+        ShopProp::SandwichSign => {
+            // Layered long sub/baguette roll with fillings.
+            rig.box_at(
+                out,
+                BUN,
+                Vec3::new(0.54, y - 0.14, z),
+                Vec3::new(0.46, 0.09, 0.14),
+            );
+            rig.box_at(
+                out,
+                PATTY,
+                Vec3::new(0.54, y - 0.07, z),
+                Vec3::new(0.42, 0.06, 0.13),
+            );
+            rig.box_at(
+                out,
+                YELLOW,
+                Vec3::new(0.54, y - 0.02, z),
+                Vec3::new(0.40, 0.04, 0.14),
+            );
+            rig.box_at(
+                out,
+                GREEN,
+                Vec3::new(0.54, y + 0.03, z),
+                Vec3::new(0.43, 0.05, 0.15),
+            );
+            rig.box_at(
+                out,
+                RED,
+                Vec3::new(0.54, y + 0.07, z),
+                Vec3::new(0.38, 0.04, 0.13),
+            );
+            rig.box_at(
+                out,
+                BUN,
+                Vec3::new(0.54, y + 0.13, z),
+                Vec3::new(0.46, 0.09, 0.14),
+            );
+        }
+        ShopProp::DimSumBasket => {
+            // Two stacked bamboo steamer tiers with dark rim bands.
+            for tier in 0..2 {
+                let y0 = y - 0.20 + tier as f32 * 0.16;
+                rig.rod(
+                    out,
+                    OCHRE,
+                    Vec3::new(0.54, y0, z),
+                    Vec3::new(0.54, y0 + 0.13, z),
+                    0.18,
+                );
+                rig.rod(
+                    out,
+                    DARK_WOOD,
+                    Vec3::new(0.54, y0 + 0.13, z),
+                    Vec3::new(0.54, y0 + 0.16, z),
+                    0.19,
+                );
+            }
+            for dx in [-0.07, 0.07] {
+                rig.rod(
+                    out,
+                    WHITE,
+                    Vec3::new(0.54 + dx, y + 0.10, z),
+                    Vec3::new(0.54 + dx, y + 0.19, z),
+                    0.06,
+                );
+            }
         }
         _ => {}
     }
