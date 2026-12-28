@@ -8,6 +8,12 @@
 //!
 //! The streets are open over the top [`OPEN_M`] of every street stair ([`openings`]): the terrain,
 //! the roads and the sidewalks all leave that rectangle out.
+//!
+//! A station built by hand has a [`Design`]. Grand Central and Times Square are each one station
+//! here (`tools/bakers/subway_joined.py` joins their lines'). The first City Hall station is no longer on any of
+//! those lists, so [`city_hall`] lays it out from the plans of 1904.
+
+mod city_hall;
 
 use std::sync::LazyLock;
 
@@ -64,6 +70,35 @@ pub struct Station {
     pub rooms: Vec<[f64; 2]>,
     pub stairs: Vec<Stair>,
     pub flights: Vec<Flight>,
+    /// Rooms beside the halls that the street stairs arrive in.
+    #[serde(default)]
+    pub chambers: Vec<Chamber>,
+    #[serde(default)]
+    pub design: Design,
+}
+
+/// How a station is built and fitted out.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Deserialize)]
+pub enum Design {
+    /// As its company built them all, from the table alone.
+    #[default]
+    Plain,
+    /// The first subway's showpiece of 1904: tiled vaults over one curved platform.
+    CityHall,
+    /// Three lines' stations and the concourse under 42nd Street that joins them.
+    GrandCentral,
+    /// Four lines' stations and the ring of concourses between them.
+    TimesSquare,
+}
+
+/// A rectangular room on the level the street stairs arrive on.
+#[derive(Clone, Debug, serde::Deserialize)]
+pub struct Chamber {
+    pub centre: [f64; 2],
+    /// The unit direction of its first side, and half its sides (m).
+    pub dir: [f64; 2],
+    pub half: [f64; 2],
+    pub height: f64,
 }
 
 /// The three systems that became the city's subway.
@@ -88,6 +123,12 @@ pub struct Hall {
     /// Each platform's two edges, and each track's middle, as offsets in order.
     pub platforms: Vec<[f64; 2]>,
     pub tracks: Vec<f64>,
+    /// Its height (m) from its platforms to its ceiling, where that is its own.
+    #[serde(default)]
+    pub height: Option<f64>,
+    /// The routes that stop at it today, where the station's others stop elsewhere.
+    #[serde(default)]
+    pub routes: Vec<String>,
 }
 
 /// A stair from the sidewalk.
@@ -104,6 +145,16 @@ pub struct Stair {
     /// Where the passage from its foot leads, if it needs one.
     #[serde(default)]
     pub to: Option<[f64; 2]>,
+    /// The last year it was open; a slab covers it since.
+    #[serde(default)]
+    pub until: Option<u16>,
+}
+
+impl Stair {
+    /// Whether it is open in `year`, in a station that is.
+    pub fn is_open(&self, year: CalendarYear) -> bool {
+        self.until.is_none_or(|last| year <= i32::from(last))
+    }
 }
 
 /// A stair inside the station, down to a platform.
@@ -114,14 +165,19 @@ pub struct Flight {
     /// The hall it goes down to.
     pub hall: usize,
     pub drop: f64,
+    /// Half its clear width (m), where that is not [`STAIR_HALF_M`].
+    #[serde(default)]
+    pub half: Option<f64>,
 }
 
 static STATIONS: LazyLock<Vec<Station>> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../../../data/railways/nyc_subway.json"))
-        .expect("the subway stations")
+    let table = include_str!("../../../../data/railways/nyc_subway.json");
+    let mut all: Vec<Station> = serde_json::from_str(table).expect("the subway stations");
+    all.push(city_hall::station());
+    all
 });
 
-/// Every station of the table, which is compiled in and checked by its tests.
+/// Every station: the table's, which is compiled in and checked by its tests, and City Hall's.
 pub fn stations() -> &'static [Station] {
     &STATIONS
 }
@@ -193,7 +249,9 @@ impl Station {
 
     /// The hall's height (m) from its platforms to its ceiling.
     pub fn height_m(&self, hall: usize) -> f64 {
-        if self.direct && hall == 0 {
+        if let Some(own) = self.halls[hall].height {
+            own
+        } else if self.direct && hall == 0 {
             SHALLOW_HALL_M
         } else {
             DEEP_HALL_M
@@ -323,7 +381,8 @@ impl Opening {
 pub fn openings(basis: &FrameBasis, year: CalendarYear, near: DVec2, reach_m: f64) -> Vec<Opening> {
     near_by(basis, year, near, reach_m)
         .flat_map(|(station, site)| {
-            station.stairs.iter().map(move |s| Opening {
+            let open = station.stairs.iter().filter(move |s| s.is_open(year));
+            open.map(move |s| Opening {
                 top: site.at(s.at),
                 along: site.along(s.dir),
             })
@@ -368,17 +427,24 @@ mod tests {
 
     #[test]
     fn the_table_holds_every_underground_station() {
-        assert_eq!(stations().len(), 280);
+        assert_eq!(stations().len(), 276);
         let stairs: usize = stations().iter().map(|s| s.stairs.len()).sum();
         assert!(stairs > 1_100, "{stairs}");
         for s in stations() {
             assert!((1904..=2017).contains(&s.opened), "{}", s.name);
             assert!(!s.stairs.is_empty(), "{} has no way in", s.name);
-            assert!(!s.halls.is_empty() && s.direct == s.rooms.is_empty());
+            let above = s.rooms.len() + s.chambers.len();
+            assert!(!s.halls.is_empty() && s.direct == (above == 0));
             for h in &s.halls {
                 assert!(h.platforms.iter().all(|p| p[1] - p[0] > 3.5), "{}", s.name);
                 assert!(!h.tracks.is_empty(), "{}", s.name);
-                assert!(h.length_m() > 90.0, "{}", s.name);
+                // The first City Hall station's trains had five cars.
+                let least = if s.design == Design::CityHall {
+                    60.0
+                } else {
+                    90.0
+                };
+                assert!(h.length_m() > least, "{}", s.name);
             }
             for i in 0..s.halls.len() {
                 let reached = s.flights.iter().any(|f| f.hall == i) || (i == 0 && s.direct);
@@ -400,7 +466,7 @@ mod tests {
         let at = |year| near_by(&basis(), CalendarYear(year), DVec2::ZERO, 60_000.0).count();
         assert_eq!(at(1900), 0);
         assert!(at(1929) > 100 && at(1929) < at(1950));
-        assert_eq!(at(2026), 280);
+        assert_eq!(at(2026), 276);
         let grand = stations().iter().find(|s| s.stop == "635").unwrap();
         assert_eq!(grand.opened(), 1904);
     }
@@ -430,6 +496,8 @@ mod tests {
             walls: [-5.0, 5.0],
             platforms: vec![[-5.0, 5.0]],
             tracks: vec![],
+            height: None,
+            routes: Vec::new(),
         };
         assert_eq!(hall.length_m(), 200.0);
         let left = hall.line(5.0);

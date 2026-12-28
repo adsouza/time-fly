@@ -633,6 +633,9 @@ pub struct Survey {
     /// go up ([`crate::street_signs`]).
     pub crossings: Vec<crate::street_signs::corners::Crossing>,
     pub highway_spots: Vec<crate::street_signs::highways::Spot>,
+    /// The sides of streets with room for trees, until they are planted
+    /// ([`crate::street_trees`]).
+    pub tree_rows: Vec<crate::street_trees::Row>,
     pub blocks: Arc<MappedBlocks>,
     pub factory_zones: crate::industry::FactoryZones,
     pub decks: Arc<SurveyGround>,

@@ -32,6 +32,7 @@ pub mod africa;
 pub mod architecture;
 mod atlas;
 pub mod caribbean;
+pub mod china;
 pub mod city;
 pub mod city_names;
 pub mod contact;

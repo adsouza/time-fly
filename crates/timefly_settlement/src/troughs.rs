@@ -593,6 +593,7 @@ fn hosts(b: &PlacedBuilding) -> bool {
                 d,
                 Minka
                     | ChineseHouse
+                    | ShopHouse
                     | Hanok
                     | Gatehouse
                     | Mughal
@@ -850,6 +851,7 @@ mod tests {
             era: ShopEra::of_year(timefly_core::deep_time::YearCe(1857.0)),
             emblem: PharmacyEmblem::GreenCross,
             wire_to: None,
+            patio: false,
         };
         let hidden = |z: f32| {
             let trough = Piece::Trough {

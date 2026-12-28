@@ -1099,6 +1099,8 @@ fn tour(
                 tour.frames = 0;
             } else if now - tour.since >= SETTLE_SECS
                 && ((settlements.as_deref().is_none_or(SettlementTiles::settled)
+                    // The street trees come a frame or more after their streets.
+                    && plants.as_deref().is_none_or(PlantTiles::settled)
                     && boat.as_deref().is_none_or(|b| b.ready(now))
                     && aloft.as_deref().is_none_or(|a| a.ready(now))
                     && camp.as_deref().is_none_or(|c| c.ready(now))
