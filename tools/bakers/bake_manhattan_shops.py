@@ -50,8 +50,32 @@ TABLES = {
     ),
     "streets": ("inkn-q76z", "physicalid,full_street_name,the_geom", "boroughcode='1'"),
 }
-# South, west, north, east: also `BOX` in `city/shop_streets.rs`.
+# South, west, north, east.
 BOX = (40.68, -74.03, 40.89, -73.90)
+# Manhattan with Marble Hill, Roosevelt Island and Governors Island, down the middle of the rivers
+# round it: latitude and longitude.
+MANHATTAN = (
+    (40.6840, -74.0270),
+    (40.7200, -74.0225),
+    (40.7600, -74.0080),
+    (40.8200, -73.9660),
+    (40.8800, -73.9330),
+    (40.8785, -73.9240),
+    (40.8790, -73.9075),
+    (40.8755, -73.9065),
+    (40.8730, -73.9070),
+    (40.8660, -73.9120),
+    (40.8450, -73.9300),
+    (40.8280, -73.9345),
+    (40.8080, -73.9325),
+    (40.8000, -73.9270),
+    (40.7760, -73.9390),
+    (40.7480, -73.9590),
+    (40.7280, -73.9680),
+    (40.7085, -73.9760),
+    (40.7030, -74.0030),
+    (40.6880, -74.0110),
+)
 METRES_LAT = 110_574.0
 METRES_LON = 111_320.0 * math.cos(math.radians(40.78))
 FOOT_M = 0.3048
@@ -216,6 +240,27 @@ def bake(cache: Path) -> None:
     OUT.write_bytes(b"".join(struct.pack("<4H", *row) for row in rows))
     total = sum(math.dist(*ends) for ends in found) / 1000
     print(f"{len(rows)} runs, {total:.0f} km, {OUT.stat().st_size} bytes")
+
+
+@traced
+def in_manhattan(lat: float, lon: float) -> bool:
+    inside = False
+    for (ay, ax), (by, bx) in zip(MANHATTAN, MANHATTAN[1:] + MANHATTAN[:1]):
+        if (ay > lat) != (by > lat) and lon < ax + (bx - ax) * (lat - ay) / (by - ay):
+            inside = not inside
+    return inside
+
+
+@traced
+def shipped():
+    """The baked runs as an array of `(lon, lat, lon, lat)`, for `bake_shop_streets.py`."""
+    import numpy as np
+
+    south, west, north, east = BOX
+    share = (
+        np.frombuffer(OUT.read_bytes(), "<u2").reshape(-1, 4)[:, [1, 0, 3, 2]] / 65_535
+    )
+    return share * np.tile([east - west, north - south], 2) + np.tile([west, south], 2)
 
 
 if __name__ == "__main__":

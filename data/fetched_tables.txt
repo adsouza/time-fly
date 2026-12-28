@@ -43,6 +43,7 @@ buildings/modern/cemeteries.bin
 buildings/modern/building_uses.bin
 buildings/modern/index.json
 buildings/modern/playgrounds.bin
+buildings/modern/shop_streets.bin
 streetcars/lines.bin
 roads/historical/index.json
 roads/modern/index.json

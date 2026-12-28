@@ -95,7 +95,9 @@ mod tests {
     use super::*;
     use timefly_core::settlement::city::bike_racks::{Cycling, Lay, Rack};
     use timefly_core::settlement::city::street_bins::{Bin, BinPaint};
+    use timefly_core::settlement::city::street_detail::Style;
     use timefly_settlement::street_detail::bike_racks::RackKind;
+    use timefly_settlement::street_detail::signals;
     use timefly_settlement::street_detail::street_bins::StreetBin;
 
     #[test]
@@ -153,5 +155,29 @@ mod tests {
             })
         };
         assert!(stairs.blocked_by(&bin(1.0)) && !stairs.blocked_by(&bin(-9.0)));
+    }
+
+    /// A signal in a stair's way goes with its lamps, which are drawn apart from its pole.
+    #[test]
+    fn no_signals_lamps_hang_over_a_stair() {
+        let signal = |x: f32| Piece::Signal {
+            at: Vec3::new(x, 0.0, 0.0),
+            arm: 0.0,
+            reach: 0.0,
+            faces: vec![0.0],
+            pedestrian: vec![],
+            style: Style(2),
+        };
+        let stairs = Stairs {
+            openings: vec![Opening {
+                top: DVec2::ZERO,
+                along: DVec2::X,
+            }],
+            holes: vec![],
+        };
+        let lamps = |pieces: &[Piece]| signals::lamps(pieces, DVec2::ZERO, |_, _| None).len();
+        assert!(lamps(&[signal(1.0)]) > 0);
+        assert_eq!(lamps(&stairs.clear(&[signal(1.0)])), 0);
+        assert!(lamps(&stairs.clear(&[signal(-9.0)])) > 0);
     }
 }
