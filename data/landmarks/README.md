@@ -18,7 +18,7 @@ railway and tram connections that supplement the regional maps at individual cro
 | `anchor` | `[lat, lon]` of the model origin and footprint centre, WGS84 degrees |
 | `yaw_deg` | Bearing of the model’s local +X axis, clockwise from geographic north |
 | `footprint.rect` | `[length, width]` in metres, centred on the anchor |
-| `ground` | How the footprint's ground is shaped: `pad` (graded flat), with a feather `shoulder_m` and an optional surveyed `height_m`; `fixed` (left as drawn, the model standing at `height_m`); or `river` (left as drawn, a bridge standing on the river's drawn level under its deck). `halls_m` gives how far a mine's halls run underground beyond the footprint, so that it captions over all of them |
+| `ground` | How the footprint's ground is shaped: `pad` (graded flat), with a feather `shoulder_m` and an optional surveyed `height_m`; `fixed` (left as drawn, the model standing at `height_m`); or `river` (left as drawn, a bridge standing on the river's drawn level under its deck). `halls_m` gives how far a mine's halls run underground beyond the footprint, so that it captions over all of them. `lawn` mows the cleared ground like a garden suburb; `paved` paves it like the city round it, as a desert city's hotels need |
 | `tier` | Close-up detail (ruling L1): 1 for ranks 1–41, 2 otherwise |
 | `kind` | `surveyed` (traced from a survey or plan) or `schematic` (from published sizes) |
 | `part_of` | Optional: the entry whose scene this structure belongs to (Giza's queens' pyramids to Khufu's and Menkaure's). Drawn and reserved as its own entry, but not captioned on its own |
@@ -49,6 +49,9 @@ letter per cell), its terrace and free-standing walls (`[x, z, top, bottom]` poi
 houses (outline, floor, foot and gable box), in the entry's model frame, from OpenStreetMap
 (ODbL, via Overture) and Copernicus GLO-30. The stages only say which roofs stand and whether
 the forest has taken the site.
+`las-vegas.json` is the outlines of the Strip's hotels, their podiums and their lakes, in metres
+east and south of each entry's anchor, from OpenStreetMap (ODbL, via Overture). Where Bellagio's
+fountains stand in the lake is laid out from the look of the show, since no plan is published.
 `rikers-island.json` (model `footprint_blocks`) is Rikers Island's jail buildings: each outline
 (`[x, z]` points, split round its courtyards), its roof height and its material, from
 OpenStreetMap (ODbL, via Overture).

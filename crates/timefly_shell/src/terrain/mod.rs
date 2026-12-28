@@ -416,7 +416,7 @@ fn clearing_section(clearings: Option<&TerrainClearings>) -> Vec<PatchInstance> 
             &c.rects,
             &c.outlines,
             c.wandering,
-            c.lawns,
+            c.grounds,
             c.verges,
             &c.paved,
             c.rings,

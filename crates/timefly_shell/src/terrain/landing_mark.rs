@@ -299,11 +299,14 @@ mod tests {
         app.insert_resource(LandmarkRooms::default());
         let hall = |aside_m: f64| {
             let floor = fly + DVec3::new(aside_m, -50.0, 0.0);
-            Underground(Cavity(vec![Room {
-                ends: [floor - DVec3::X * 40.0, floor + DVec3::X * 40.0],
-                half_width_m: 30.0,
-                height_m: 100.0,
-            }]))
+            Underground {
+                mines: Cavity(vec![Room {
+                    ends: [floor - DVec3::X * 40.0, floor + DVec3::X * 40.0],
+                    half_width_m: 30.0,
+                    height_m: 100.0,
+                }]),
+                ..Default::default()
+            }
         };
         app.insert_resource(hall(500.0));
         assert!(!run(&mut app).0.is_empty(), "beside the mine");

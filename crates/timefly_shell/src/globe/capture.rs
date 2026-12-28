@@ -29,6 +29,7 @@ use timefly_core::region::tiles::TileSet;
 use super::clip::{CLIP_ACTIVE_KM, CLIP_MAX_TILES, CLIP_TILE_RADIUS_M, GlobeClip, clip_focus};
 use super::{EARTH_RADIUS_KM, GlobeDebugView, GlobeExaggeration, GlobePlugin, GlobeScene};
 use crate::data::{GlobeData, GlobeDataPlugin};
+use crate::downloads::AssetFolder;
 use crate::hydro::climate::{CLIMATE_MANIFEST_PATH, ClimateManifest, climate_table};
 use crate::hydro::job::{HydroInputs, run_parallel};
 use crate::hydro::{HydroCache, HydroStatus};
@@ -153,7 +154,7 @@ pub struct CaptureSession {
     app: App,
     target: Handle<Image>,
     interactive: bool,
-    asset_root: PathBuf,
+    assets: AssetFolder,
     /// Lights the globe as the game does ([`super::paint::dive_sun`]), its night side too, instead of
     /// always lighting the face the camera sees.
     pub game_sun: bool,
@@ -167,7 +168,17 @@ impl CaptureSession {
         size: (u32, u32),
         verification_view: bool,
     ) -> Result<CaptureSession, String> {
-        let mut app = headless_app(asset_root, verification_view);
+        Self::over(AssetFolder::new(asset_root), size, verification_view)
+    }
+
+    /// [`Self::new`] over `assets`, which may reach into the game's download cache for the
+    /// terrain grids.
+    pub fn over(
+        assets: AssetFolder,
+        size: (u32, u32),
+        verification_view: bool,
+    ) -> Result<CaptureSession, String> {
+        let mut app = headless_app(&assets, verification_view);
         let (width, height) = size;
         let mut target =
             Image::new_target_texture(width, height, TextureFormat::Rgba8UnormSrgb, None);
@@ -177,7 +188,7 @@ impl CaptureSession {
             app,
             target,
             interactive: false,
-            asset_root: asset_root.to_path_buf(),
+            assets,
             game_sun: false,
         };
         session.aim_camera(verification_view)?;
@@ -217,9 +228,9 @@ impl CaptureSession {
     }
 }
 
-/// The headless globe app for `asset_root`, its plugins built; `verification_view` switches the
+/// The headless globe app over `assets`, its plugins built; `verification_view` switches the
 /// globe to its plate-index view.
-fn headless_app(asset_root: &std::path::Path, verification_view: bool) -> App {
+fn headless_app(assets: &AssetFolder, verification_view: bool) -> App {
     let mut app = App::new();
     app.add_plugins(
         DefaultPlugins
@@ -233,7 +244,7 @@ fn headless_app(asset_root: &std::path::Path, verification_view: bool) -> App {
                 ..default()
             })
             .set(AssetPlugin {
-                file_path: asset_root.to_string_lossy().into_owned(),
+                file_path: assets.root().to_string_lossy().into_owned(),
                 meta_check: AssetMetaCheck::Never,
                 ..default()
             })
@@ -251,7 +262,7 @@ fn headless_app(asset_root: &std::path::Path, verification_view: bool) -> App {
     .insert_resource(super::paint::SunFollowsDive(false));
     // The globe's continuous detail reads the 5′ overview, which the region loader keeps in
     // the game; read it straight from the bake when there is one.
-    if let Some(tiles) = overview_cache(asset_root) {
+    if let Some(tiles) = overview_cache(assets) {
         app.insert_resource(tiles);
     }
     while app.plugins_state() == PluginsState::Adding {
@@ -271,7 +282,7 @@ impl CaptureSession {
     pub fn load_water(&mut self, age: YearsBp) -> Result<(), String> {
         let stop = nearest_stop(age);
         self.wait_for_globe_data()?;
-        let root = self.asset_root.clone();
+        let root = self.assets.root().to_path_buf();
         let world = self.app.world_mut();
         let data = world.resource::<GlobeData>();
         let (timeline, crust) = (data.timeline.clone(), data.crust.clone());
@@ -411,7 +422,7 @@ impl CaptureSession {
         }
         let placed = lights.iter(world).next().is_some();
         if placed {
-            preload_clip_tiles(world, &self.asset_root, eye, target);
+            preload_clip_tiles(world, &self.assets, eye, target);
         }
         placed
     }
@@ -548,29 +559,29 @@ fn read_bracket(
 
 /// Reads the tiles the globe's clipmap will want for a shot from `eye` toward `target` into the
 /// [`TileCache`] (the game streams them through the region loader, which capture lacks).
-#[tracing::instrument(level = "debug", skip(world))]
-fn preload_clip_tiles(world: &mut World, asset_root: &std::path::Path, eye: Vec3, target: Vec3) {
+#[tracing::instrument(level = "debug", skip(world, assets))]
+fn preload_clip_tiles(world: &mut World, assets: &AssetFolder, eye: Vec3, target: Vec3) {
     let (lat, lon, altitude_km) =
         clip_focus(eye.as_dvec3(), (target - eye).as_dvec3(), EARTH_RADIUS_KM);
     if altitude_km >= CLIP_ACTIVE_KM || !world.contains_resource::<TileCache>() {
         return;
     }
-    let Some(manifest) = read_manifest(asset_root) else {
+    let Some(manifest) = read_manifest(assets) else {
         return;
     };
     let keys = Clipmap::new().tiles_wanted(lat, lon, CLIP_TILE_RADIUS_M, CLIP_MAX_TILES);
     let mut cache = world.resource_mut::<TileCache>();
     for &key in &keys {
-        preload_tile(&mut cache, asset_root, &manifest, key, &keys);
+        preload_tile(&mut cache, assets, &manifest, key, &keys);
     }
 }
 
 /// Reads tile `key` into `cache` unless it is there already (`keys` are the shot's tiles, which
 /// the cache keeps).
-#[tracing::instrument(level = "debug", skip(cache, manifest, keys))]
+#[tracing::instrument(level = "debug", skip(cache, assets, manifest, keys))]
 fn preload_tile(
     cache: &mut TileCache,
-    asset_root: &std::path::Path,
+    assets: &AssetFolder,
     manifest: &TileManifest,
     key: (u8, u8),
     keys: &[(u8, u8)],
@@ -578,8 +589,8 @@ fn preload_tile(
     if cache.contains(key) {
         return;
     }
-    let path = asset_root.join(manifest.payload_path(&tile_path(key.0, key.1)));
-    let grid = std::fs::read(&path)
+    let grid = assets
+        .read(&manifest.payload_path(&tile_path(key.0, key.1)))
         .ok()
         .and_then(|bytes| read_tfgrid(&bytes).ok());
     if let Some(grid) = grid {
@@ -587,17 +598,17 @@ fn preload_tile(
     }
 }
 
-#[tracing::instrument(level = "debug")]
-fn read_manifest(asset_root: &std::path::Path) -> Option<TileManifest> {
-    let manifest = std::fs::read(asset_root.join(TILE_MANIFEST_PATH)).ok()?;
+#[tracing::instrument(level = "debug", skip_all)]
+fn read_manifest(assets: &AssetFolder) -> Option<TileManifest> {
+    let manifest = assets.read(TILE_MANIFEST_PATH).ok()?;
     TileManifest::parse(&manifest).ok()
 }
 
-/// The tile cache holding just the bake's overview under `asset_root`, if it has one.
-#[tracing::instrument(level = "debug")]
-fn overview_cache(asset_root: &std::path::Path) -> Option<TileCache> {
-    let manifest = read_manifest(asset_root)?;
-    let bytes = std::fs::read(asset_root.join(manifest.payload_path(OVERVIEW_PATH))).ok()?;
+/// The tile cache holding just the bake's overview from `assets`, if it has one.
+#[tracing::instrument(level = "debug", skip_all)]
+fn overview_cache(assets: &AssetFolder) -> Option<TileCache> {
+    let manifest = read_manifest(assets)?;
+    let bytes = assets.read(&manifest.payload_path(OVERVIEW_PATH)).ok()?;
     let grid = read_tfgrid(&bytes).ok()?;
     let mut cache = TileCache::default();
     cache.set_overview(Arc::new(grid)).ok()?;

@@ -14,6 +14,7 @@ mod mouths;
 pub mod piers;
 mod ramps;
 pub mod streetcars;
+pub mod subway;
 pub mod traffic;
 pub mod urban;
 
@@ -25,6 +26,7 @@ use std::{
 use bevy_asset::RenderAssetUsages;
 use bevy_math::{DVec2, IVec2, Vec3};
 use bevy_mesh::{Indices, Mesh, PrimitiveTopology};
+pub use mountain::Cuts;
 use timefly_core::deep_time::{CalendarYear, PRESENT_YEAR_CE};
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
 use timefly_core::region::frame::FrameBasis;
@@ -194,7 +196,7 @@ pub struct Build {
     pub beds: urban::Beds,
     pub piers: HashMap<IVec2, piers::Group>,
     pub structures: bridge::Structure,
-    pub cuts: mountain::Cuts,
+    pub cuts: Cuts,
     pub points: Vec<[f32; 3]>,
     pub uv: Vec<[f32; 2]>,
     pub indices: Vec<u32>,

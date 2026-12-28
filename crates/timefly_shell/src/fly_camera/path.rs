@@ -3,7 +3,7 @@
 use super::{FLY_RADIUS_M, FlyInput, FlyState, MAX_STEP_S, bounce_share, fly_wish};
 use crate::scene::obstacles::{
     BoxObstacles, LandmarkObstacles, MAX_OBSTACLES, OBSTACLE_REACH_M, OBSTACLE_REBUILD_M,
-    SurveyObstacles, Underground,
+    SubwayObstacles, SurveyObstacles, Underground,
 };
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
@@ -15,6 +15,7 @@ pub(crate) struct FlightPath<'w, 's> {
     chunks: Query<'w, 's, &'static SurveyObstacles>,
     buildings: Option<Res<'w, BoxObstacles>>,
     landmarks: Option<Res<'w, LandmarkObstacles>>,
+    subway: Option<Res<'w, SubwayObstacles>>,
     pub(crate) underground: Option<Res<'w, Underground>>,
 }
 
@@ -55,7 +56,8 @@ impl FlightPath<'_, '_> {
                     .filter(|_| !below)
                     .flat_map(|b| b.iter()),
             )
-            .chain(self.landmarks.iter().flat_map(|l| &l.0));
+            .chain(self.landmarks.iter().flat_map(|l| &l.0))
+            .chain(SubwayObstacles::of(self.subway.as_deref(), below));
         let mut list = Cow::Borrowed(near);
         for o in extra {
             if o.top_m() >= low

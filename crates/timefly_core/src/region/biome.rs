@@ -15,7 +15,7 @@ pub struct Climate {
 }
 
 #[repr(u8)]
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, serde::Deserialize)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum BiomeClass {
     TropicalRainforest,
     MonsoonSavanna,

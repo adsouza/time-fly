@@ -126,16 +126,27 @@ pub struct Cuts {
 }
 impl Cuts {
     pub(super) fn add(&mut self, a: Vec3, b: Vec3) {
+        self.push(a, b, HALF, APERTURE);
+    }
+
+    /// Opens the ground from `a` to `b` (metres from the centre), `half` to either side: a stair
+    /// down from the street, with nothing to keep above it.
+    pub fn open(&mut self, a: Vec2, b: Vec2, half: f32) {
+        const SKY_M: f32 = 1e5;
+        self.push(a.extend(0.).xzy(), b.extend(0.).xzy(), half, SKY_M);
+    }
+
+    fn push(&mut self, a: Vec3, b: Vec3, half: f32, aperture: f32) {
         let bin =
             |v: Vec2| ((v / 128.).floor().as_ivec2() + 48).clamp(IVec2::ZERO, IVec2::splat(95));
-        let lo = bin(a.xz().min(b.xz()) - HALF);
-        let hi = bin(a.xz().max(b.xz()) + HALF);
+        let lo = bin(a.xz().min(b.xz()) - half);
+        let hi = bin(a.xz().max(b.xz()) + half);
         for z in lo.y..=hi.y {
             for x in lo.x..=hi.x {
                 self.bins
                     .entry((z * 96 + x) as usize)
                     .or_default()
-                    .push([a.extend(HALF).to_array(), b.extend(APERTURE).to_array()]);
+                    .push([a.extend(half).to_array(), b.extend(aperture).to_array()]);
             }
         }
     }

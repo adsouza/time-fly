@@ -8,7 +8,7 @@
 //! round it; a wall piece (the Great Wall, a city's wall), the ground within [`WALL_RESERVE_M`] of its course;
 //! a canal standing at the region's age, its water and [`canals::BANK_M`] of bank either side
 //! ([`Works::with_canals`]); a passenger ropeway's station or tower, its footprint and
-//! [`SUPPORT_MARGIN_M`] round it.
+//! [`SUPPORT_MARGIN_M`] round it; a subway stair, its opening and the way to it.
 
 use crate::aviation::{self, Strip};
 use crate::deep_time::CalendarYear;
@@ -88,9 +88,12 @@ pub enum Work {
     /// A piece of a canal holding water or a dry bed at the region's age: its water and its
     /// banks ([`canals::BANK_M`]).
     Canal(canals::Piece),
-    /// The ground a passenger ropeway's station or tower takes
-    /// (`transport::aerial::supports`).
+    /// The ground a passenger ropeway's station or tower takes, or an outdoor escalator
+    /// (`transport::supports`).
     Support(landmarks::Area),
+    /// A subway stair's opening in the sidewalk and the way to it
+    /// (`transport::subway::Opening::ground`).
+    Stair(landmarks::Area),
 }
 
 /// How far (m) from a canal piece's course its work holds: its half-width and its bank.
@@ -170,6 +173,7 @@ impl Work {
                     && d.dot(a.axis.perp()).abs() <= a.half.y + margin
             }
             Work::Support(a) => widened(a, SUPPORT_MARGIN_M + margin).contains(p),
+            Work::Stair(a) => widened(a, margin).contains(p),
         }
     }
 
@@ -203,7 +207,7 @@ impl Work {
                 );
                 (lo - r, hi + r)
             }
-            Work::Open(a) => {
+            Work::Open(a) | Work::Stair(a) => {
                 let r = DVec2::splat(a.half.length());
                 (a.centre - r, a.centre + r)
             }
@@ -329,6 +333,15 @@ impl Works {
         )
     }
 
+    /// These works and the ground the region's open subway stairs take.
+    pub fn with_stairs(self, stairs: impl IntoIterator<Item = landmarks::Area>) -> Works {
+        let mut stairs = stairs.into_iter().map(Work::Stair).peekable();
+        if stairs.peek().is_none() {
+            return self;
+        }
+        Works::of(self.0.into_works().into_iter().chain(stairs))
+    }
+
     /// An index of `works`, in the order given.
     pub fn of(works: impl IntoIterator<Item = Work>) -> Works {
         let mut index = Index::default();
@@ -353,12 +366,12 @@ impl Works {
         self.within(x, z, 0.0)
     }
 
-    /// [`Works::reserved`] but for canals: a surveyed house stands on a canal's very bank
-    /// ([`Works::within_canal`]).
-    pub fn reserved_ashore(&self, x: f64, z: f64) -> bool {
+    /// [`Works::within`] but for canals: a surveyed house stands on a canal's very bank
+    /// ([`Works::within_canal`]), and so does a street's tree.
+    pub fn reserved_ashore(&self, x: f64, z: f64, margin: f64) -> bool {
         let p = DVec2::new(x, z);
-        self.candidates("reserved_ashore", p, 0.0)
-            .any(|w| !matches!(w, Work::Canal(_)) && w.holds(p, 0.0))
+        self.candidates("reserved_ashore", p, margin)
+            .any(|w| !matches!(w, Work::Canal(_)) && w.holds(p, margin))
     }
 
     /// Whether region-local `(x, z)` lies within `margin` metres of a work's reserved ground.
@@ -437,6 +450,17 @@ impl Works {
                 .collect();
             enclosure::outside(&lines, p, WALLED_TOWN_REACH_M, |_, _| false)
         }
+    }
+
+    /// Whether a rectangle (as [`Works::overlaps_landmark`] takes it) stands over a subway stair or
+    /// in the way of it.
+    pub fn overlaps_stair(&self, centre: DVec2, axis: DVec2, half: DVec2) -> bool {
+        self.near("overlaps_stair", centre, half.length())
+            .into_iter()
+            .any(|w| {
+                matches!(w, Work::Stair(a)
+                    if rects_overlap((centre, axis, half), (a.centre, a.axis, a.half)))
+            })
     }
 
     fn overlaps_support(&self, centre: DVec2, axis: DVec2, half: DVec2) -> bool {
@@ -519,9 +543,12 @@ impl Works {
                         .into_iter()
                         .any(|sq| rects_overlap((centre, axis, half), sq))
             }
-            Work::Strip(_) | Work::Wall(_) | Work::Open(_) | Work::Canal(_) | Work::Support(_) => {
-                false
-            }
+            Work::Strip(_)
+            | Work::Wall(_)
+            | Work::Open(_)
+            | Work::Canal(_)
+            | Work::Support(_)
+            | Work::Stair(_) => false,
         })
     }
 
@@ -544,6 +571,12 @@ impl Works {
         })
     }
 
+    /// Whether a canal's water lies within `reach_m` of `p`.
+    pub fn canal_near(&self, p: DVec2, reach_m: f64) -> bool {
+        self.candidates("canal_near", p, reach_m)
+            .any(|w| matches!(w, Work::Canal(c) if hits_canal(c, p, reach_m)))
+    }
+
     /// Whether any work reaches the region-local square `[lo, hi]`.
     pub fn touches(&self, lo: DVec2, hi: DVec2) -> bool {
         self.0.round("touches", lo, hi).any(|(_, w)| {
@@ -559,7 +592,9 @@ impl Works {
         self.candidates("in_precinct", p, 0.).any(|w| match w {
             Work::Landmark(l) => l.precinct.is_some_and(|a| a.contains(p)),
             Work::Open(a) => a.contains(p),
-            Work::Strip(_) | Work::Wall(_) | Work::Canal(_) | Work::Support(_) => false,
+            Work::Strip(_) | Work::Wall(_) | Work::Canal(_) | Work::Support(_) | Work::Stair(_) => {
+                false
+            }
         })
     }
 
@@ -570,7 +605,9 @@ impl Works {
         self.candidates("in_open_precinct", p, 0.).any(|w| match w {
             Work::Landmark(l) => l.treeless(p),
             Work::Open(a) => a.contains(p),
-            Work::Strip(_) | Work::Wall(_) | Work::Canal(_) | Work::Support(_) => false,
+            Work::Strip(_) | Work::Wall(_) | Work::Canal(_) | Work::Support(_) | Work::Stair(_) => {
+                false
+            }
         })
     }
 
@@ -600,7 +637,8 @@ impl Works {
             | Work::Landmark(_)
             | Work::Open(_)
             | Work::Canal(_)
-            | Work::Support(_) => None,
+            | Work::Support(_)
+            | Work::Stair(_) => None,
         })
     }
 
@@ -612,7 +650,8 @@ impl Works {
             | Work::Landmark(_)
             | Work::Wall(_)
             | Work::Canal(_)
-            | Work::Support(_) => None,
+            | Work::Support(_)
+            | Work::Stair(_) => None,
         })
     }
 
@@ -620,9 +659,12 @@ impl Works {
     pub fn landmarks(&self) -> impl Iterator<Item = &Placed> {
         self.0.landmarks().filter_map(|w| match w {
             Work::Landmark(l) => Some(l),
-            Work::Strip(_) | Work::Wall(_) | Work::Open(_) | Work::Canal(_) | Work::Support(_) => {
-                None
-            }
+            Work::Strip(_)
+            | Work::Wall(_)
+            | Work::Open(_)
+            | Work::Canal(_)
+            | Work::Support(_)
+            | Work::Stair(_) => None,
         })
     }
 }
@@ -680,6 +722,29 @@ mod tests {
         assert!(house(tower.centre + DVec2::X * 11.), "over a bucket's edge");
         assert!(!house(tower.centre + 20.));
         assert!(!works.in_precinct(490., -1_000.));
+    }
+
+    /// No plant or house stands on a subway stair or in the way of it, but one may stand by it.
+    #[test]
+    fn a_subway_stair_keeps_its_ground() {
+        let stair = landmarks::Area {
+            centre: DVec2::new(490., -1_000.),
+            axis: DVec2::new(0.6, 0.8),
+            half: DVec2::new(3.5, 1.5),
+        };
+        let works = Works::default().with_stairs([stair]);
+        let at = |along: f64, across: f64| {
+            stair.centre + stair.axis * along + stair.axis.perp() * across
+        };
+        let reserved = |p: DVec2| works.reserved(p.x, p.y);
+        assert!(reserved(at(3.4, 1.4)) && !reserved(at(3.6, 0.)) && !reserved(at(0., 1.6)));
+        // A street's tree stands a little farther off.
+        let tree = |p: DVec2| works.reserved_ashore(p.x, p.y, 0.9);
+        assert!(tree(at(0., 2.3)) && !tree(at(0., 2.5)));
+        let house = |p: DVec2| works.overlaps_stair(p, stair.axis, DVec2::splat(4.));
+        assert!(house(at(0., 5.4)) && !house(at(0., 5.6)));
+        assert!(!works.overlaps_landmark(at(0., 0.), DVec2::X, DVec2::splat(4.)));
+        assert!(Works::default().with_stairs([]).is_empty());
     }
 
     /// Karachi's Jinnah airport (bug shots, 2026-12-14): a trunk airport in 1991 and a hub
@@ -1238,8 +1303,12 @@ mod tests {
         assert!(works.reserved(0.0, 0.0));
         assert!(works.reserved(0.0, 12.5 + canals::BANK_M - 0.5));
         assert!(!works.reserved(0.0, 12.5 + canals::BANK_M + 0.5));
+        // Measured round, whichever way the canal runs.
+        assert!(works.canal_near(DVec2::new(0.0, 14.0), 1.6));
+        assert!(!works.canal_near(DVec2::new(0.0, 14.0), 1.4));
+        assert!(!works.canal_near(DVec2::new(405.0, 13.9), 1.5));
         // A surveyed house may stand on the quay, up to the water.
-        assert!(!works.reserved_ashore(0.0, 0.0));
+        assert!(!works.reserved_ashore(0.0, 0.0, 0.0));
         let house = |z: f64| (DVec2::new(0.0, z), DVec2::X, DVec2::splat(6.0));
         for (z, over_m, meets) in [
             (18.0, 0.0, true),

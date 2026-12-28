@@ -238,7 +238,7 @@ impl Visit {
             .unwrap()
             .translation;
         let eye = self.app.world().resource::<RenderOrigin>().to_local(drawn);
-        let rooms = &self.app.world().resource::<Underground>().0;
+        let rooms = &self.app.world().resource::<Underground>().mines;
         let [mouth, out] = self.site.mouth;
         let away = self.world(mouth + out) - self.world(mouth);
         let outside = (eye - self.world(mouth)).dot(away) > 0.0;
@@ -346,7 +346,7 @@ fn the_hill_opens_at_the_mouth_and_covers_the_halls() {
         let visit = Visit::new(site, Vec3::new(0.0, 4.0, 0.0));
         let settings = LodSettings::region();
         let mouth = timefly_landmarks::mouth(&visit.grid, &settings, &visit.mine).expect("a mouth");
-        let rooms = &visit.app.world().resource::<Underground>().0;
+        let rooms = &visit.app.world().resource::<Underground>().mines;
         assert!(rooms.contains(mouth.ends[0].lerp(mouth.ends[1], 0.9) + DVec3::Y * 2.0));
         let mut thinnest = f64::INFINITY;
         for room in &rooms.0 {

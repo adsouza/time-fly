@@ -4,6 +4,7 @@ import json
 import math
 
 import bake_marinas as marinas
+import numpy as np
 import pytest
 import shapely as sh
 
@@ -14,9 +15,15 @@ def _area(w, s, e, n):
     return [round(v * E7) for v in (w, s, e, n)] + [2026, 2027]
 
 
+def _bake(shapes, pier_areas):
+    """The rings of the mapped marinas `shapes`, where the only dock lies alone, far away."""
+    alone = np.array([sh.LineString([(40.0, 40.0), (40.0, 40.0002)])])
+    return marinas.bake(marinas.known(alone, shapes), pier_areas)
+
+
 def test_only_marinas_at_surveyed_piers_are_kept():
     near, far = sh.box(1.0, 1.0, 1.001, 1.001), sh.box(5.0, 5.0, 5.001, 5.001)
-    kept = marinas.bake([near, far, sh.Point(1.0, 1.0)], [_area(0.9, 0.9, 1.1, 1.1)])
+    kept = _bake([near, far, sh.Point(1.0, 1.0)], [_area(0.9, 0.9, 1.1, 1.1)])
     assert len(kept) == 1
     assert min(kept[0][::2]) == pytest.approx(100_000, abs=8)
 
@@ -35,7 +42,7 @@ def test_an_outline_grows_by_its_margin_at_any_latitude():
 
 def test_a_marina_of_two_basins_gives_two_outlines():
     two = sh.MultiPolygon([sh.box(1, 1, 1.001, 1.001), sh.box(1.01, 1, 1.011, 1.001)])
-    assert len(marinas.bake([two], [_area(0.9, 0.9, 1.1, 1.1)])) == 2
+    assert len(_bake([two], [_area(0.9, 0.9, 1.1, 1.1)])) == 2
 
 
 def test_the_shipped_table_holds_the_marinas_of_san_francisco():

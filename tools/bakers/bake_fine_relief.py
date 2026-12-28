@@ -173,6 +173,21 @@ BOXES = [
     ("fonserannes", "Fonserannes", 43.28, 3.14, 43.38, 3.26, None),
     # The sharp ridge that a castle stands on, east of the Fenouillèdes.
     ("queribus", "Quéribus", 42.79, 2.56, 42.89, 2.69, None),
+    # Hilly towns with outdoor escalators (data/escalators/README.md), whose streets the coarse
+    # ground leaves nearly level: 2% where they climb 14%.
+    # Barcelona from the sea to Collserola: Montjuïc, el Carmel, Roquetes, Santa Coloma.
+    ("barcelona", "Barcelona", 41.32, 2.04, 41.53, 2.30, None),
+    # Hong Kong Island's north shore and Kowloon, Tsuen Wan to Sha Tin.
+    ("hong-kong", "Hong Kong", 22.20, 114.05, 22.46, 114.34, None),
+    ("san-sebastian", "San Sebastián, Pasaia and Hernani", 43.17, -2.08, 43.42, -1.73, None),
+    ("bilbao", "Bilbao and Portugalete", 43.20, -3.08, 43.37, -2.82, None),
+    ("monaco", "Monaco", 43.68, 7.35, 43.79, 7.50, None),
+    ("porto", "Porto", 41.09, -8.68, 41.20, -8.55, None),
+    ("mecca", "Mecca", 21.37, 39.76, 21.48, 39.89, None),
+    ("xiamen", "Xiamen", 24.39, 118.05, 24.50, 118.17, None),
+    ("chongqing", "Chongqing", 29.49, 106.45, 29.63, 106.64, None),
+    ("medellin", "Medellín", 6.19, -75.68, 6.31, -75.52, None),
+    ("nagasaki", "Nagasaki", 32.68, 129.80, 32.79, 129.94, None),
 ]
 
 

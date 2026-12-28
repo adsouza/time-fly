@@ -180,6 +180,7 @@ pub fn entry(r: &Row, sources: &[String]) -> Entry {
             height_m: Some(r.crest_m - r.height_m),
             walled: false,
             lawn: false,
+            paved: false,
             inland_until: None,
             halls_m: 0.0,
             cut_m: 0.0,

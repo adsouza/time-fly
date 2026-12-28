@@ -127,10 +127,13 @@ pub fn water_crosses(grid: &RegionGrid, r: &super::OrientedRect) -> bool {
 /// would read there for `seed` ([`crate::spatial::pick_texel`]), as that era's
 /// vegetation sees it.
 pub fn climate_at(grid: &RegionGrid, age: YearsBp, x: f64, z: f64, seed: u32) -> Climate {
+    Climate::of(biome_at(grid, age, x, z, seed))
+}
+
+/// The era's biome at region-local `(x, z)`, dithered by `seed` where texels of two meet.
+pub fn biome_at(grid: &RegionGrid, age: YearsBp, x: f64, z: f64, seed: u32) -> Option<BiomeClass> {
     let (f, i) = crate::spatial::pick_texel(grid, x, z, seed);
-    let biome =
-        BiomeClass::from_u8(f.surface()[i][0]).map(|b| effective_biome(vegetation_era(age), b));
-    Climate::of(biome)
+    BiomeClass::from_u8(f.surface()[i][0]).map(|b| effective_biome(vegetation_era(age), b))
 }
 
 // Documented sites only need these local samples and drawn water at the point.

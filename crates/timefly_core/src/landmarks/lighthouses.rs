@@ -402,6 +402,7 @@ pub fn entry(r: &Row, left: u8, sources: &[String]) -> Entry {
             walled: false,
             // A keepers' yard is grass; without this a town's would be bare soil.
             lawn: r.style == Style::Tower,
+            paved: false,
             inland_until: None,
             halls_m: 0.0,
             cut_m: 0.0,

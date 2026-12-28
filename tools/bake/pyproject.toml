@@ -20,6 +20,7 @@ timefly-hydro-ref = "timefly_bake.hydro_ref:main"
 
 [dependency-groups]
 dev = [
+    "contourpy==1.4.0",
     "hypothesis>=6.170.17",
     "osmium==4.4.0",
     "pytest",

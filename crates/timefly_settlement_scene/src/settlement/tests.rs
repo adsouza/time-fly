@@ -761,7 +761,7 @@ fn the_terrain_paints_every_sites_clearing() {
         &clearings.rects,
         &clearings.outlines,
         clearings.wandering,
-        clearings.lawns,
+        clearings.grounds,
         clearings.verges,
         &clearings.paved,
         clearings.rings,
@@ -2308,4 +2308,38 @@ fn manhattans_avenues_are_lined_with_shops() {
     let (sides, len) = fronts([40.78804, -73.97179], [40.78876, -73.97350], 20.0);
     // West 88th Street between Columbus and Amsterdam Avenues has brownstones and no shops.
     assert!(sides[0] + sides[1] < 0.1 * len, "{sides:?} m of {len}");
+}
+
+/// No house stands on a subway stair: a surveyed one drawn as a rectangle round its bends is cut
+/// back from it (Jay Street in Brooklyn had two stairs indoors, 2026-12-28).
+#[test]
+fn subway_stairs_stay_clear_of_houses() {
+    use timefly_core::transport::subway::openings;
+    use timefly_settlement::tiles::TileJob;
+    let (grid, source) = flat_present(40.6915, -73.9882);
+    let key = SettlementTileKey { ix: 0, iz: -1 };
+    let mut job = TileJob::new(&source, key);
+    job.inputs = shipped_inputs(&source, key);
+    while !job.step(&source) {}
+    let houses = job.finish().buildings;
+    let basis = grid.spec.frame().basis();
+    let stairs = openings(&basis, grid.spec.snapshot.year(), DVec2::ZERO, 900.0);
+    let stairs: Vec<_> = stairs
+        .iter()
+        .filter(|s| s.top.x > 30.0 && s.top.y < -30.0)
+        .collect();
+    assert!(stairs.len() >= 6, "{} stairs", stairs.len());
+    let mut near = 0;
+    for stair in stairs {
+        let middle = stair.top + stair.along * 2.4;
+        for b in &houses {
+            let f = &b.building.footprint;
+            assert!(
+                !f.contains(middle.x, middle.y, 0.0),
+                "a house over the stair at {middle}"
+            );
+            near += usize::from(middle.distance(f.centre.into()) < 60.0);
+        }
+    }
+    assert!(near > 20, "{near} houses by the stairs");
 }

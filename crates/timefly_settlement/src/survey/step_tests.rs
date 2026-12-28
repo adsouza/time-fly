@@ -602,6 +602,43 @@ fn piers_stand_at_the_water_their_deck_resolved() {
     assert!(placed.is_empty());
 }
 
+/// The marina of Antibes lay in the open sea without its breakwater (the owner, 2026-12-27). A
+/// breakwater stands over the docks behind it, in Venice too, and only in the water.
+#[test]
+fn a_breakwater_stands_higher_than_the_docks() {
+    let tops = |[lat, lon]: [f64; 2], height_m: f32| {
+        let source = flat_source_at(lat, lon, height_m);
+        let place = |id, form, north| {
+            let at = Row {
+                lat: e7(lat) - lat_units(north),
+                lon: e7(lon) + lon_units(100.),
+                form,
+                ..row(id, 0., 0.)
+            };
+            mapped(at, 80., 10.)
+        };
+        let rows = vec![place(1, BREAKWATER, 100.), place(2, 15, 150.)];
+        let inputs = Inputs {
+            frames: vec![(Layer::ModernPiers, frame(rows))],
+            ..Default::default()
+        };
+        let mut survey = Survey::default();
+        run(
+            &source,
+            SettlementTileKey { ix: 0, iz: 0 },
+            inputs,
+            &mut survey,
+        );
+        let mut tops: Vec<f32> = solids(&survey).iter().map(|s| s.top).collect();
+        tops.sort_by(f32::total_cmp);
+        tops
+    };
+    let quays = [crate::quays::DECK_M, BREAKWATER_M];
+    assert_eq!(tops([43., 5.], -5.), quays);
+    assert_eq!(tops([45.4371, 12.3349], -5.), quays);
+    assert!(tops([43., 5.], 5.).is_empty());
+}
+
 /// Venice's landing stages for its water buses and gondolas are low wooden pontoons (they stood
 /// in the Grand Canal as blocks of stone 2.5 m tall, 2026-12-23); its port's quays, and piers
 /// elsewhere, are stone decks.
