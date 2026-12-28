@@ -1251,7 +1251,8 @@ The same code builds for both targets. The main differences are:
 - **Native downloads.** During play, `downloads.rs` wraps Bevy's file reader before the asset
   plugin starts. For a missing file it checks the verified cache before trying HTTPS.
   The three survey manifests authorize downloads from the same commits as the browser.
-  `data/native_downloads.json` pins the railway files and terrain manifest on Pages.
+  `data/railways/packs.json` does so for the raw railway tiles, which the browser gets compressed
+  from Pages. `data/native_downloads.json` pins the terrain manifest on Pages.
   That terrain manifest pins the overview and regional grids.
   Six concurrent workers share a connection pool. Downloads and cache reads
   are size-limited and checked against SHA-256. Each cache entry is named by digest and published
@@ -1284,8 +1285,8 @@ The same code builds for both targets. The main differences are:
   After an intentional dataset update, verify
   the raw bake with `python3 packaging/check_railways.py crates/timefly/assets/railways`.
   Pages and full Linux builds run `packaging/stage_railways.py` to compress each tile.
-  Regenerate pins from the staged assets with
-  `python3 packaging/native_downloads.py _site/assets --write` so hashes cover the wire bytes.
+  Regenerate the terrain manifest's pin from the staged assets with
+  `python3 packaging/native_downloads.py _site/assets --write` so its hash covers the wire bytes.
   To smoke-test the deployed data with a temporary cache, run
   `cargo test --locked -p timefly --lib downloads::tests::pages_then_offline -- --ignored`.
 - **World tables.** Both targets load the tables in `data/fetched_tables.txt` before play.
