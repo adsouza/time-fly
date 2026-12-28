@@ -8,7 +8,7 @@ use timefly_core::settlement::OrientedRect;
 use timefly_core::settlement::city::street_signs::{highway_signs, street_signs};
 
 use super::canopies::{self, Canopy};
-use super::walls::{Wall, WallEnds, each_outline};
+use super::walls::{Wall, WallEnd, WallEnds, each_outline};
 use super::{corners, highways};
 use crate::frontages::StreetFrontages;
 use crate::street_detail::{CANAL_CLEAR_M, Ground};
@@ -131,6 +131,35 @@ pub(crate) fn canopies(
     doors
 }
 
+/// How far (m) from the corner of a block its corner house may stand.
+const CORNER_M: f64 = 3.0;
+
+/// The walls of the houses at the ends of the `blocks`' sides, on those sides. A block may have
+/// lost a corner house, or all its houses, to water or a slope.
+pub(crate) fn corner_houses(
+    survey: &Survey,
+    buildings: &[PlacedBuilding],
+    blocks: &[BlockEdge],
+) -> Vec<WallEnd> {
+    let ends = || {
+        let both = |&(a, b, out, _): &BlockEdge| [(a, b, out), (b, a, out)];
+        blocks.iter().flat_map(both)
+    };
+    let mut walls = WallEnds::near(ends().map(|e| e.0), CORNER_M);
+    if !blocks.is_empty() {
+        each_outline(&survey.chunks, buildings, |outline| walls.add(&outline));
+    }
+    ends()
+        .filter_map(|(end, other, out)| {
+            let along = (other - end).try_normalize()?;
+            let on_side = |e: &&WallEnd| e.wall.out.dot(out) > ALONG && e.along.dot(along) > ALONG;
+            let off = |e: &&WallEnd| e.at.distance_squared(end);
+            let near = walls.round(end).filter(on_side);
+            near.min_by(|a, b| off(a).total_cmp(&off(b))).copied()
+        })
+        .collect()
+}
+
 /// The room (m) between a wall and the carriageway of the street it faces: a mapped street, or
 /// the one along a generated block.
 fn pavement_m(wall: &Wall, streets: &StreetFrontages, blocks: &[BlockEdge]) -> Option<f64> {
@@ -168,6 +197,40 @@ mod tests {
         fn ground(&self, _: DVec2) -> f32 {
             0.0
         }
+    }
+
+    #[test]
+    fn a_blocks_corner_houses_are_found_where_they_stand() {
+        use timefly_core::settlement::layout::{Building, FORM_HOUSE, MATERIAL_BAKED_BRICK};
+        let house = |x: f64| PlacedBuilding {
+            building: Building {
+                footprint: OrientedRect {
+                    centre: [x, -5.5],
+                    half: [4.0, 5.0],
+                    yaw: 0.0,
+                },
+                height_m: 7.0,
+                form: FORM_HOUSE,
+                material: MATERIAL_BAKED_BRICK,
+            },
+            band: crate::tiles::Band::CityHouse,
+            ground_m: 0.0,
+            seed: 1,
+            kit: timefly_core::settlement::KitId(0),
+            mesh: 0,
+            platform_base_m: None,
+            platform: Default::default(),
+            temperate: true,
+            block_offset: [0.0; 3],
+        };
+        // A side 40 m long whose east end has lost its house.
+        let side = (DVec2::ZERO, DVec2::X * 40.0, DVec2::Y, 1.4);
+        let found = corner_houses(&Survey::default(), &[house(4.6), house(14.0)], &[side]);
+        assert_eq!(found.len(), 1);
+        let end = found[0];
+        assert!(end.at.distance(DVec2::new(0.6, -0.5)) < 1e-9, "{end:?}");
+        assert!(end.along.distance(DVec2::X) < 1e-9 && end.wall.out.distance(DVec2::Y) < 1e-9);
+        assert!(corner_houses(&Survey::default(), &[], &[side]).is_empty());
     }
 
     #[test]
