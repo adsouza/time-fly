@@ -72,10 +72,11 @@ use timefly_core::geo::render_to_geo;
 use timefly_core::hydrology::EraHydrology;
 use timefly_core::landuse::{self, LandUseSteps};
 use timefly_core::maritime::drawn::{
-    DrawnPath, DrawnWater, drawn_water_at, people_along, trace_all_sliced,
+    DrawnPath, DrawnWater, beside_river, drawn_water_at, people_along, trace_all_sliced,
 };
 use timefly_core::maritime::lanes::{
-    SHOAL_MARGIN_M, lake_path_sliced, lake_route, lane_paths_sliced, lane_route, standing_depth_at,
+    OFFSHORE_REACH_M, SHOAL_MARGIN_M, is_tidal, lake_path_sliced, lake_route, lane_paths_sliced,
+    lane_route, standing_depth_at, tide_reaches,
 };
 use timefly_core::maritime::motion::{slot_seed, sway, travel};
 use timefly_core::maritime::routes::{Route, RouteError, river_route};
@@ -844,6 +845,7 @@ async fn trace_routes_sliced(
             }
             water => {
                 let runs = route_in_region(grid, route);
+                let mut tidal = false;
                 if matches!(water, Water::River { .. }) {
                     for run in &runs {
                         paths.extend(
@@ -858,10 +860,19 @@ async fn trace_routes_sliced(
                         );
                     }
                     // An estuary continues over standing water only if the hull fits its river.
+                    // Where the tide reaches the vessel's port and past it there is no river to
+                    // fit, and it sails the tidal water alone.
                     if paths.is_empty() {
-                        continue;
+                        tidal = runs.first().is_some_and(|run| tide_reaches(grid, run[0]))
+                            && !runs
+                                .iter()
+                                .any(|run| beside_river(grid, run, OFFSHORE_REACH_M));
+                        if !tidal {
+                            continue;
+                        }
                     }
                 }
+                let depth = |p| depth(p).filter(|_| !tidal || is_tidal(grid, p));
                 for run in &runs {
                     paths.extend(lane_paths_sliced(depth, run, inside, need_m, checkpoint).await);
                 }

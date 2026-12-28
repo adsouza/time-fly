@@ -197,6 +197,30 @@ fn boats_sail_their_drawn_river_in_their_era() {
     assert_eq!(hidden, 0);
 }
 
+/// A river vessel whose whole course is tidal sails it: the region draws no river there for its
+/// hull to fit (2026-12-28: no barge was under way on the Thames at London).
+#[test]
+fn a_river_boat_sails_a_course_that_is_all_tidal_water() {
+    let grid = river_grid(bce_age(2260.0));
+    let basis = grid.spec.frame().basis();
+    let tidal = [-60_000.0, 0.0, 60_000.0].map(|z| basis.local_to_dir(120_000.0, z).0);
+    let shown = trace_routes(
+        &grid,
+        &VesselRoutes {
+            age: Some(grid.spec.snapshot),
+            routes: vec![(indus(), Ok(Route::new(tidal.to_vec(), true)))],
+        },
+    );
+    assert_eq!(shown.len(), 1);
+    let path = &shown[0].path;
+    assert!(path.length_m() > 100_000.0, "{}", path.length_m());
+    assert!(
+        path.points()
+            .iter()
+            .all(|&p| drawn_water_at(&grid, p) == DrawnWater::Standing)
+    );
+}
+
 #[test]
 fn a_hull_near_the_fly_is_an_obstacle_that_moves_with_it() {
     let grid = river_grid(bce_age(2260.0));
