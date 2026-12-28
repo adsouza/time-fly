@@ -75,6 +75,9 @@ jobs:
 
       # Artifacts don't keep the executable bit; tar does.
       - name: Optimized build
+        env:
+          # Players of the owner's packages are asked whether the game may count how it is played.
+          TIMEFLY_COUNT_USAGE: ${{ github.repository == 'adsouza/time-fly' && github.ref == 'refs/heads/main' && '1' || '' }}
         run: |
           # The commit by which the installed game finds newer map data (updates/data.rs).
           export TIMEFLY_PACKAGE_COMMIT="$GITHUB_SHA"

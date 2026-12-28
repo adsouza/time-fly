@@ -1,48 +1,97 @@
-//! Tells the web page when the player dives, which years they fly in and which landmarks and animals
-//! they come across, for its count of how the game is played (`packaging/web/usage.js`). Only that:
-//! never the fly's position.
+//! Notices when the player dives, which years they fly in and which landmarks and animals they come
+//! across, for the count of how the game is played: the web page sends it (`packaging/web/usage.js`),
+//! the desktop packages do so themselves ([`native`]). Only that: never the fly's position.
 use bevy::prelude::*;
 use timefly_core::deep_time::{CULTURAL_STOP_MAX_AGE, YearsBp, format_years_bp};
 use timefly_core::discoveries::{Chapter, Find, Kind};
 
+use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::discoveries::Sighted;
 use crate::navigation::{DescentTo, ResumeDescent};
 use crate::region::{RegionEntered, RegionLeft, RegionSnapshotChanged};
 
-/// Counts dives, years, landmarks and animals. Only the web game has it.
-#[cfg(target_arch = "wasm32")]
+#[cfg(not(target_arch = "wasm32"))]
+pub mod native;
+
+/// Something that happened, to be counted the first time it does in this launch or page load.
+#[derive(Message, Clone, Debug, PartialEq, Eq)]
+pub struct Count {
+    /// Its path in GoatCounter.
+    pub id: String,
+    /// What GoatCounter shows beside it.
+    pub name: String,
+}
+
+impl Count {
+    pub fn new(id: impl Into<String>, name: impl Into<String>) -> Self {
+        Count {
+            id: id.into(),
+            name: name.into(),
+        }
+    }
+
+    fn log(&self) {
+        debug!(id = self.id, "usage: noticed");
+    }
+}
+
+/// Notices dives, years, landmarks and animals. On the web the page counts them; the desktop
+/// packages add [`native::NativeUsagePlugin`].
 pub struct UsagePlugin;
 
-#[cfg(target_arch = "wasm32")]
 impl Plugin for UsagePlugin {
     #[tracing::instrument(name = "UsagePlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
-        use crate::web_startup::count_usage;
         // Before a flight that is resumed can land, which ends its `ResumeDescent`.
-        app.add_systems(
+        app.add_structured_domain_event(Count::log).add_systems(
             Update,
-            (|| count_usage("dived", "Dived into a region"))
-                .run_if(dived)
-                .after(crate::region::RegionSystems)
-                .before(crate::application::schedule::NavigationSystems),
+            (|mut counts: MessageWriter<Count>| {
+                counts.write(Count::new("dived", "Dived into a region"));
+            })
+            .run_if(dived)
+            .after(crate::region::RegionSystems)
+            .before(crate::application::schedule::NavigationSystems),
         );
         app.add_systems(
             Last,
             (
-                years_flown_in.pipe(|In(years): In<Vec<YearsBp>>| {
-                    for year in years.into_iter().map(year_name) {
-                        count_usage(&format!("year/{year}"), &year);
-                    }
-                }),
-                |mut sighted: MessageReader<Sighted>| {
-                    for kind in sighted.read().filter_map(landmark_or_animal) {
-                        count_usage(&kind.id, &kind.name);
-                    }
+                years_flown_in.pipe(
+                    |In(years): In<Vec<YearsBp>>, mut counts: MessageWriter<Count>| {
+                        counts.write_batch(
+                            years
+                                .into_iter()
+                                .map(year_name)
+                                .map(|year| Count::new(format!("year/{year}"), year)),
+                        );
+                    },
+                ),
+                |mut sighted: MessageReader<Sighted>, mut counts: MessageWriter<Count>| {
+                    counts.write_batch(
+                        sighted
+                            .read()
+                            .filter_map(landmark_or_animal)
+                            .map(|kind| Count::new(&*kind.id, &*kind.name)),
+                    );
                 },
-            ),
+            )
+                .in_set(Noticing),
+        );
+        #[cfg(target_arch = "wasm32")]
+        app.add_systems(
+            Last,
+            (|mut counts: MessageReader<Count>| {
+                for Count { id, name } in counts.read() {
+                    crate::web_startup::count_usage(id, name);
+                }
+            })
+            .after(Noticing),
         );
     }
 }
+
+/// The systems that notice what to count; what sends the counts runs after them.
+#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Noticing;
 
 /// Whether the player has just dived: entered a region from the globe because they wanted to. A hop
 /// comes from another region, and the game itself takes them to a saved or shared place.

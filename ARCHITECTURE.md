@@ -614,6 +614,9 @@ only and each thing once a visit: the page is opened, the globe is up (`showGlob
 `web_startup.js`), the player's first input, the minutes they have played, and, from the game
 (`usage`), their first dive, each date they fly in a region at, and each landmark and animal the
 tally (`discoveries`) says they saw. It never sends the page's address, which can hold a shared view.
+The packaged desktop game (`TIMEFLY_COUNT_USAGE` at build time) sends the same counts itself
+(`usage::native`), and only after the player has answered `ui::count_question` at the first launch;
+the player's username and hostname go along only if they said so.
 
 `lib.rs::app` assembles the plugins:
 

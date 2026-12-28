@@ -13,6 +13,8 @@ pub mod caption;
 pub mod climb_buttons;
 pub mod controls_key;
 pub mod copyable;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod count_question;
 pub mod crash_notice;
 pub mod credits;
 pub mod crosshair;

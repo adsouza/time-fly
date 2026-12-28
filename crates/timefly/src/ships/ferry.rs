@@ -380,6 +380,7 @@ fn commuter(hull: &Hull) -> Craft {
         fullness: 5.5,
         floor: 0.62,
         lopsided_m: 0.0,
+        transom: 0.0,
     };
     l.skin(gloss.of(NAVY));
     l.band(gloss.of(WHITE), [0.86, 0.99], 0.02);
