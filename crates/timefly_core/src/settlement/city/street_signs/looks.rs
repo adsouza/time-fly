@@ -141,27 +141,50 @@ const NORTH_AMERICA: [&str; 2] = ["United States of America", "Canada"];
 const BRITISH_ISLES: [&str; 4] = ["United Kingdom", "Britain", "Wales", "Ireland"];
 const ANTIPODES: [&str; 2] = ["Australia", "New Zealand"];
 
+/// How the streets of `place` speak: in the country's own language, else in its shop signs', with
+/// the country's accent.
 fn voice(place: &SignPlace, year: YearCe) -> StreetVoice {
-    use StreetVoice as V;
-    let country = place.country;
-    if let Some(&(_, from, own)) = OWN_VOICES.iter().find(|&&(name, ..)| name == country) {
-        if year >= from {
-            return own;
-        }
-        if HABSBURG.contains(&country) {
-            return V::German;
-        }
+    own_voice(place.country, year)
+        .or_else(|| accent(place.lang, place.country))
+        .unwrap_or_else(|| plain_voice(place.lang))
+}
+
+fn own_voice(country: &str, year: YearCe) -> Option<StreetVoice> {
+    let &(_, from, own) = OWN_VOICES.iter().find(|&&(name, ..)| name == country)?;
+    if year >= from {
+        Some(own)
+    } else {
+        HABSBURG.contains(&country).then_some(StreetVoice::German)
     }
-    match place.lang {
-        SignLanguage::English if NORTH_AMERICA.contains(&country) => V::AmericanEnglish,
-        SignLanguage::English if BRITISH_ISLES.contains(&country) => V::BritishEnglish,
-        SignLanguage::English if ANTIPODES.contains(&country) => V::AntipodeanEnglish,
+}
+
+/// The voice of a language in the countries that speak it their own way.
+fn accent(lang: SignLanguage, country: &str) -> Option<StreetVoice> {
+    match lang {
+        SignLanguage::English if NORTH_AMERICA.contains(&country) => {
+            Some(StreetVoice::AmericanEnglish)
+        }
+        SignLanguage::English if BRITISH_ISLES.contains(&country) => {
+            Some(StreetVoice::BritishEnglish)
+        }
+        SignLanguage::English if ANTIPODES.contains(&country) => {
+            Some(StreetVoice::AntipodeanEnglish)
+        }
+        SignLanguage::Spanish if country == "Spain" => Some(StreetVoice::EuropeanSpanish),
+        SignLanguage::French if country == "Canada" => Some(StreetVoice::QuebecFrench),
+        SignLanguage::Portuguese if country == "Brazil" => Some(StreetVoice::BrazilianPortuguese),
+        _ => None,
+    }
+}
+
+/// The voice of a language everywhere else. Latin and Sanskrit speak as the languages of the
+/// same streets today.
+fn plain_voice(lang: SignLanguage) -> StreetVoice {
+    use StreetVoice as V;
+    match lang {
         SignLanguage::English => V::WorldEnglish,
-        SignLanguage::Spanish if country == "Spain" => V::EuropeanSpanish,
         SignLanguage::Spanish => V::AmericanSpanish,
-        SignLanguage::French if country == "Canada" => V::QuebecFrench,
         SignLanguage::French => V::EuropeanFrench,
-        SignLanguage::Portuguese if country == "Brazil" => V::BrazilianPortuguese,
         SignLanguage::Portuguese => V::EuropeanPortuguese,
         SignLanguage::German => V::German,
         SignLanguage::Italian | SignLanguage::Latin => V::Italian,
