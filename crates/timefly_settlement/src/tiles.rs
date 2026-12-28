@@ -1413,6 +1413,25 @@ fn blocked(
         || source.works.within_canal(centre, axis, half, bank_m)
 }
 
+/// Whether something `height_m` tall may stand on the open ground `rect` of a street.
+pub(crate) fn open_spot(
+    source: &SettlementSource,
+    survey: &crate::survey::Survey,
+    rect: &timefly_core::settlement::OrientedRect,
+    height_m: f32,
+) -> bool {
+    let thing = Building {
+        footprint: *rect,
+        height_m,
+        form: FORM_HOUSE,
+        material: MATERIAL_MONUMENT,
+    };
+    let skyline = source.mapped_skyline.read().unwrap();
+    // As a house of a street's row: it keeps off the mapped outlines, not the ground between.
+    !blocked(source, survey, &skyline.roofs, &thing, Band::StreetRow)
+        && !timefly_core::settlement::sites::water_crosses(&source.grid, rect)
+}
+
 /// The most of a surveyed house's side [`trim_to_quay`] takes off it.
 const QUAY_TRIM: f64 = 0.45;
 
@@ -1910,6 +1929,7 @@ impl TileJob {
         let Some(pair) = self.sites.get(next) else {
             if self.survey.detail.street() {
                 self.seat_shopfronts(source, basis);
+                self.seat_troughs(source, basis);
             }
             return Stage::Done;
         };
@@ -2637,6 +2657,27 @@ impl TileJob {
             &poles,
             year,
         );
+        for piece in pieces {
+            self.survey.lay_street_piece(piece);
+        }
+    }
+
+    /// Stands the tile's troughs ([`crate::troughs`]), clear of all that is placed by now.
+    fn seat_troughs(
+        &mut self,
+        source: &SettlementSource,
+        basis: &timefly_core::region::frame::FrameBasis,
+    ) {
+        let rect = self.key.rect();
+        let lo = DVec2::from(rect.min_m);
+        let pieces = crate::troughs::pieces(&crate::troughs::Placed {
+            source,
+            basis,
+            survey: &self.survey,
+            buildings: &self.buildings,
+            sites: &self.sites,
+            bounds: [lo, lo + rect.size_m],
+        });
         for piece in pieces {
             self.survey.lay_street_piece(piece);
         }
@@ -5173,7 +5214,7 @@ mod stream_tests {
         let make_part = |x: f64, z: f64, base: f32, height: f32| PendingElevated {
             building: Building {
                 form: FORM_HOUSE,
-                material: timefly_core::settlement::layout::MATERIAL_MONUMENT,
+                material: MATERIAL_MONUMENT,
                 height_m: height,
                 footprint: timefly_core::settlement::OrientedRect {
                     centre: [x, z],

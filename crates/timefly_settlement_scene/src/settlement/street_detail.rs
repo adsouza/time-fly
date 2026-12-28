@@ -10,6 +10,7 @@ use bevy::light::NotShadowCaster;
 use bevy::math::DVec2;
 use bevy::prelude::*;
 
+use super::livestock::{LivestockAssets, stand_at_trough};
 use super::tiles::{SettlementTileKey, SettlementTiles, ShownTile};
 use crate::scene::PlantView;
 use crate::scene::TERRAIN_LAYER;
@@ -45,6 +46,7 @@ pub(super) fn draw(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut images: ResMut<Assets<Image>>,
+    livestock: Option<Res<LivestockAssets>>,
     mut drawn: Local<Drawn>,
 ) {
     let Some(view) = view else {
@@ -68,14 +70,34 @@ pub(super) fn draw(
     }
     queue.sort_by(|a, b| a.0.total_cmp(&b.0));
     for (_, id, origin, tile_origin, pieces) in queue.into_iter().take(BUILT_PER_FRAME) {
+        // The horses at its troughs come with it, so it waits for them to load.
+        if livestock.is_none() && horses(pieces).next().is_some() {
+            continue;
+        }
         let parent = build(
             &mut commands,
             (&mut meshes, &mut materials, &mut images),
             &mut drawn,
             (id, origin, tile_origin, eye, pieces),
         );
+        if let Some(assets) = &livestock {
+            let centre = origin + CHUNK_M / 2.;
+            let centre = Vec3::new(centre.x as f32, 0., centre.y as f32);
+            for (at, yaw) in horses(pieces) {
+                let at = at.iter().map(|p| *p - centre);
+                stand_at_trough(&mut commands, assets, parent, at, yaw);
+            }
+        }
         drawn.built.insert(id, parent);
     }
+}
+
+/// The horses' places at each trough that has some among `pieces`, and the trough's yaw.
+fn horses(pieces: &[Piece]) -> impl Iterator<Item = (&[Vec3], f32)> {
+    pieces.iter().filter_map(|piece| match piece {
+        Piece::Trough { horses, yaw, .. } if !horses.is_empty() => Some((&horses[..], *yaw)),
+        _ => None,
+    })
 }
 
 /// Sorts one shown tile's non-empty street chunks against `eye`.

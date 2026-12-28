@@ -514,7 +514,10 @@ tables and answers that depend only on the place and the age.
 - **Crops and farms** (`landuse::crops`, `settlement::farms`): which crop a field grows
   (`data/ecology/crops.json`, with wheat standing in for the small grains), livestock by region
   (`livestock.json`), and the fields and tracks a farming settlement cultivates on its
-  accessible side, laid out in site metres after water fitting.
+  accessible side, laid out in site metres after water fitting. Troughs (`settlement::troughs`,
+  `troughs.json`) stand in every stockyard and, before 1900, outside some buildings where horses
+  carried people; `timefly_settlement::troughs` places both as street detail, and the shell stands
+  animals at them.
 - **Aviation** (`timefly_core::aviation`, `data/aviation/`): dated landing areas from 1919 on,
   keyed to the year (each site opens, closes and changes layout between the 1929, 1991 and
   present tables; `years.json`), their strips, the real aircraft types and fleets that use them, and a representative
