@@ -19,6 +19,7 @@ pub mod golf;
 pub mod industry;
 pub mod kits;
 pub mod mapped_roofs;
+pub mod marina;
 pub mod meshes;
 pub mod oilfields;
 pub mod playgrounds;
