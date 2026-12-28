@@ -5,21 +5,28 @@
 //! A car is built about its middle, its floor at height 0, `x` ahead and `z` to the right. No sun
 //! reaches it, so like the station it is painted as bright as the lamps leave it.
 
+mod cabin;
 mod cars;
 mod open;
 mod riders;
 mod shape;
 #[cfg(test)]
 mod tests;
+mod tunnel;
 
-use bevy_math::{Vec2, Vec3};
+use bevy_math::{DVec3, Vec2, Vec3};
 use bevy_mesh::Mesh;
-use timefly_core::transport::subway::trains::{Moment, Service, Stock};
+use timefly_core::transport::subway::trains::{FLOOR_M, Moment, Service, Stock};
 
+pub use cabin::{Block, Cabin};
 pub use cars::{fleet, signs};
-pub use open::OpenWay;
+pub use open::{Joined, OpenWay, TrackEnd};
+pub use tunnel::{TUBE_M, Tunnel, tunnel};
 
 use super::{Era, Plan, TUNNEL_M};
+
+/// How far (m) past a hall's ends its own tunnels are drawn.
+pub const STUB_M: f64 = TUNNEL_M;
 
 /// How far (m) a door leaf slides.
 pub fn slide_m(stock: Stock) -> f32 {
@@ -76,6 +83,19 @@ pub struct Pose {
     pub shown: bool,
 }
 
+impl Pose {
+    /// The same car, with what was its front behind.
+    #[must_use]
+    pub fn about(self) -> Self {
+        Self {
+            yaw: self.yaw + std::f32::consts::PI,
+            pitch: -self.pitch,
+            turned: !self.turned,
+            ..self
+        }
+    }
+}
+
 /// The way a service's trains take through a hall, from the end they come in at.
 #[derive(Clone, Debug)]
 pub struct Way {
@@ -126,6 +146,19 @@ impl Way {
 
     fn length_m(&self) -> f32 {
         self.along[self.along.len() - 1]
+    }
+
+    /// The track in the region, `origin` being the plan's, with the middle of a train that stands
+    /// in the hall.
+    pub fn rails(&self, origin: DVec3) -> TrackEnd {
+        let rail = self.floor - FLOOR_M as f32;
+        let at = |p: &Vec2| origin + Vec3::new(p.x, rail, p.y).as_dvec3();
+        TrackEnd {
+            points: self.points.iter().map(at).collect(),
+            middle_m: f64::from(self.length_m()) / 2.0,
+            spare_m: 0.0,
+            covered_m: 0.0,
+        }
     }
 
     /// The point `s` metres along the track, straight on past its ends.
