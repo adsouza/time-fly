@@ -260,3 +260,25 @@ and [Brazilian phylogeography study](https://www.mdpi.com/1424-2818/14/7/542)
 inform the lowland forest, savanna and grassland boxes from Honduras to northern
 Argentina. The 1,500 m ceiling and the usual 21,000-year window are simulation
 choices. The boxes approximate suitable habitat and omit local population losses.
+
+## Gila monster
+
+It lives in the deserts and dry scrub of south-western Utah, southern Nevada, Arizona,
+south-western New Mexico, Sonora and northern Sinaloa, up to about 1,500 m
+([Animal Diversity Web](https://animaldiversity.org/accounts/Heloderma_suspectum/),
+[Wikipedia](https://en.wikipedia.org/wiki/Gila_Monster)). The boxes follow that outline
+roughly, and the usual 21,000-year window is a simulation choice. It spends about 90% of its
+life underground, so it is one of the sparse animals, met a third as often as the others. From
+the air a dot marks it.
+
+## Water monitors
+
+Bangkok's water monitors (*Varanus salvator*) are in
+`crates/timefly_core/src/maritime/wildlife/monitors.rs`, as they walk in and out of the water
+with the crocodiles. They live on low banks within a box round greater Bangkok, and thickest
+round the lakes of Lumphini Park, which has
+[about 400](https://en.wikipedia.org/wiki/Lumphini_Park): the game puts one on about every 34 m of
+shore, some 180. They grow to [about 2 m](https://www.thestar.com.my/lifestyle/living/2026/03/31/monitor-lizards-the-giants-of-bangkok039s-urban-jungle).
+The species ranges from Sri Lanka to Sulawesi; only Bangkok's are in the game. The 21,000-year
+window is a simulation choice, and the low banks they need keep them off the ground the sea
+covered.

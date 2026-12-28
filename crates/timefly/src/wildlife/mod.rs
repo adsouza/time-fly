@@ -14,6 +14,7 @@ pub(crate) mod colonies;
 mod desert;
 mod llama;
 pub(crate) mod marks;
+mod monitor;
 pub(crate) mod roamers;
 pub(crate) mod roaming;
 mod scales;

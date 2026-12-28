@@ -9,7 +9,8 @@
 //! - `water_outlines`: `{name, ring, rim}`: a water's surveyed shore, `ring` its `[x, z]`
 //!   points (anticlockwise from `+x` towards `+z`), `rim` a masonry edge (a reservoir), `depth_m`
 //!   how deep it is dug ([`timefly_core::landmarks::pools`]): real water that ripples, with rocks
-//!   along its shore, or a stone edge (`quay`).
+//!   along its shore, or with `banks` of `earth` or a stone edge (`quay`), and `islands`, their
+//!   shores as `ring`.
 //! - `lawns`: `[x, z, length, width]`: an oval meadow, mown lighter.
 //! - `lawn_outlines`: `{name, ring}`: a meadow's surveyed edge, as `water_outlines`.
 //! - `trees`: the table of where each tree stands ([`timefly_core::landmarks::park_trees`]).
@@ -20,9 +21,11 @@
 //! on short trunks. Far off only the water and the woods' crowns remain.
 
 use crate::prelude::*;
-use timefly_core::landmarks::params::modern::{Outline, Park};
+use timefly_core::landmarks::params::modern::{Banks, Outline, Park};
 use timefly_core::landmarks::park_trees::TreeMap;
-use timefly_core::landmarks::pools::{Rock, dug, rocks};
+use timefly_core::landmarks::pools::{
+    BANK_TO_M, CROWN as BANK_CROWN, CROWN_M as BANK_M, Rock, bank_m, dug, rocks,
+};
 
 use super::models::{Finish, Lod, Model, jitter};
 use super::parts::{crown, prism, unit_of};
@@ -34,6 +37,9 @@ const WATER: [u8; 3] = [46, 70, 84];
 const DEEP_WATER: [u8; 3] = [69, 82, 82];
 /// The rocks along its shore: the park's grey schist.
 const ROCKS: [[u8; 3]; 3] = [[112, 110, 106], [94, 93, 91], [128, 124, 116]];
+/// Trodden earth along a bank, and the grass of an island.
+const EARTH: [u8; 3] = [124, 108, 80];
+const GRASS: [u8; 3] = [102, 134, 80];
 /// A reservoir's masonry rim.
 const RIM: [u8; 3] = [150, 144, 132];
 /// A mown meadow colour (kept for regression tests ensuring meadows stay off the mesh).
@@ -198,9 +204,20 @@ pub fn park(params: &Park, lod: Lod) -> Option<Model> {
         // Its sides look out over the lawn: from under the water it does not show.
         prism(m.part(DEEP_WATER), &ring, -SINK_M, WATER_Y, false);
         m.set_finish(finish);
-        if outline.quay && lod != Lod::Far {
-            rim(m.part(RIM), &ring, &grown(&ring, RIM_M[1]));
-        } else if lod != Lod::Far {
+        for island in &outline.islands {
+            lay_island(&mut m, island, lod);
+        }
+        if lod != Lod::Far {
+            match outline.banks {
+                Banks::Earth => {
+                    let [crown, over] = BANK_CROWN.map(|m| m as f32);
+                    bank(m.part(EARTH), &ring, &[-UNDER_M, crown], false);
+                    let grown_over = [crown, over, BANK_TO_M as f32];
+                    bank(m.part(GRASS), &ring, &grown_over, false);
+                }
+                Banks::Quay => rim(m.part(RIM), &ring, &grown(&ring, RIM_M[1])),
+                Banks::Rocks => {}
+            }
             for rock in rocks(outline) {
                 lay_rock(&mut m, &rock, lod);
             }
@@ -233,6 +250,48 @@ pub fn park(params: &Park, lod: Lod) -> Option<Model> {
     // No boxes but the rocks': the fly bounces off the trunks of the trees the shell plants, as
     // in any wood.
     Some(m)
+}
+
+/// How far (m) into the water a bank of earth is drawn.
+const UNDER_M: f32 = 1.0;
+
+/// A bank along the shore `ring`, through the points `out` metres from it onto the land: away from
+/// the ring's middle, or toward it on an island.
+fn bank(b: &mut Builder, ring: &[Vec2], out: &[f32], island: bool) {
+    let side = if island { -1.0 } else { 1.0 };
+    let lines: Vec<Vec<Vec3>> = out
+        .iter()
+        .map(|&d| {
+            let y = WATER_Y + bank_m(f64::from(d), island) as f32;
+            let line = grown(ring, side * d).into_iter();
+            line.map(|p| Vec3::new(p.x, y, p.y)).collect()
+        })
+        .collect();
+    let n = ring.len();
+    for pair in lines.windows(2) {
+        for k in 0..n {
+            let j = (k + 1) % n;
+            let quad = [pair[0][k], pair[0][j], pair[1][j], pair[1][k]];
+            let tris = if island {
+                [[0, 2, 1], [0, 3, 2]]
+            } else {
+                [[0, 1, 2], [0, 2, 3]]
+            };
+            b.add(&quad, &tris);
+        }
+    }
+}
+
+/// An island with its shore along `ring`: level, but for its bank.
+fn lay_island(m: &mut Model, ring: &[[f32; 2]], lod: Lod) {
+    let ring: Vec<Vec2> = ring.iter().copied().map(Vec2::from).collect();
+    let crown = BANK_CROWN[0] as f32;
+    let top = WATER_Y + BANK_M as f32;
+    let inner = grown(&ring, -crown);
+    prism(m.part(GRASS), &inner, WATER_Y - 0.1, top, false);
+    if lod != Lod::Far {
+        bank(m.part(EARTH), &ring, &[-UNDER_M, crown], true);
+    }
 }
 
 /// The fly bounces off rocks at least this wide (m, their half-width).
@@ -413,6 +472,62 @@ mod tests {
             .map(|p| (Vec2::new(p.x, p.z) - rock.at).length())
             .filter(|r| *r > 0.01);
         assert!(rim.fold(f32::MAX, f32::min) > 0.7);
+    }
+
+    #[test]
+    fn a_lake_with_banks_of_earth_has_an_island_and_no_rocks() {
+        let round = |r: f32| -> Vec<[f32; 2]> {
+            (0..60)
+                .map(|k| Vec2::from_angle(std::f32::consts::TAU * k as f32 / 60.0) * r)
+                .map(|v| v.to_array())
+                .collect()
+        };
+        let mut p = params();
+        p.insert("waters".into(), serde_json::json!([]));
+        p.insert(
+            "water_outlines".into(),
+            serde_json::json!([{
+                "name": "A lake", "ring": round(60.0), "islands": [round(20.0)],
+                "depth_m": 2.0, "banks": "earth"
+            }]),
+        );
+        let m = park(&typed(p), Lod::Full).unwrap();
+        assert!(m.colliders.is_empty());
+        // What animals walk on is what is drawn.
+        let mut out = [f32::MAX, f32::MIN];
+        for (colour, mesh) in m.meshes() {
+            if ![EARTH, GRASS].contains(&colour) {
+                continue;
+            }
+            let points = mesh.attribute(bevy_mesh::Mesh::ATTRIBUTE_POSITION).unwrap();
+            for p in points.as_float3().unwrap() {
+                let from_middle = Vec2::new(p[0], p[2]).length();
+                let island = from_middle < 40.0;
+                // The island's level top is a plate of its own.
+                if island && colour == GRASS {
+                    assert!(p[1] <= WATER_Y + BANK_M as f32 + 1e-3);
+                    continue;
+                }
+                let onto = if island {
+                    20.0 - from_middle
+                } else {
+                    from_middle - 60.0
+                };
+                let height = WATER_Y + bank_m(f64::from(onto), island) as f32;
+                assert!((p[1] - height).abs() < 0.02, "{p:?}: {height}");
+                out = [out[0].min(onto), out[1].max(onto)];
+            }
+        }
+        assert!(out[0] < -0.9 && out[1] > 3.7, "{out:?}");
+        // All of it faces up, and the ground of the pad is as far under the water as animals
+        // take it to be.
+        let bank_up = m.triangles().filter(|t| t.iter().all(|p| p.y > WATER_Y));
+        for t in bank_up {
+            assert!((t[1] - t[0]).cross(t[2] - t[0]).y >= 0.0, "{t:?}");
+        }
+        const EMBED_M: f32 = 0.3;
+        let over = WATER_Y - EMBED_M - timefly_core::landmarks::pools::SURFACE_M as f32;
+        assert!(over.abs() < 1e-5, "{over}");
     }
 
     #[test]

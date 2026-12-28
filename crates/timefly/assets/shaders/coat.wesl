@@ -6,13 +6,14 @@
 // Every part takes soft gradients: darker toward the feet and along the back, and a paler belly
 // (`look.under`). The striped and spotted species add their markings: zebra stripes across the
 // body and rings round the legs, broken tiger stripes, leopard rosettes (solid spots on the
-// legs), giraffe patches parted by pale lines, and a pinto's big white patches. A python's
-// blotches and a boa's saddles lie along a body that is straight in model space, however it bends.
-// Markings finer than a pixel fade to their average tint, so a far-off zebra greys instead of
-// shimmering.
+// legs), giraffe patches parted by pale lines, a pinto's big white patches, and a Gila monster's
+// black bands and blotches, each of its beads one colour or the other. A python's blotches and a
+// boa's saddles lie along a body that is straight in model space, however it bends. Markings finer
+// than a pixel fade to their average tint, so a far-off zebra greys instead of shimmering.
 //
 // Under it all lies the skin (`look.skin`): fur streaks running back along the body and down
-// the legs, wavy shaggy locks, rounded scales parted by dark seams, or a mottled, wrinkled hide.
+// the legs, wavy shaggy locks, rounded scales parted by dark seams, beads side by side, or a
+// mottled, wrinkled hide.
 // The fine grain fades to the plain colour as it shrinks toward a pixel.
 
 import bevy_pbr::render::forward_io::{VertexOutput, FragmentOutput};
@@ -28,14 +29,19 @@ const TIGER: f32 = 2.0;
 const LEOPARD: f32 = 3.0;
 const GIRAFFE: f32 = 4.0;
 const PIED: f32 = 5.0;
-const PYTHON: f32 = 6.0;
-const BOA: f32 = 7.0;
+const GILA: f32 = 6.0;
+const PYTHON: f32 = 7.0;
+const BOA: f32 = 8.0;
 
 // The skin codes (coat.rs `Skin::code`).
 const FUR: f32 = 1.0;
 const SHAG: f32 = 2.0;
 const SCALES: f32 = 3.0;
 const HIDE: f32 = 4.0;
+const BEADS: f32 = 5.0;
+
+// Beads per metre: a Gila monster's are some 5 mm across.
+const BEADS_PER_M: f32 = 170.0;
 
 struct CoatLook {
     // rgb: the markings' colour (linear); w: the pattern code.
@@ -97,6 +103,27 @@ fn cells(p: vec3<f32>) -> vec2<f32> {
         }
     }
     return vec2<f32>(f1, f2);
+}
+
+// The jittered cell point nearest `p`.
+fn nearest(p: vec3<f32>) -> vec3<f32> {
+    let i = vec3<i32>(floor(p));
+    var best = p;
+    var least = 9.0;
+    for (var z = -1; z <= 1; z++) {
+        for (var y = -1; y <= 1; y++) {
+            for (var x = -1; x <= 1; x++) {
+                let c = i + vec3<i32>(x, y, z);
+                let point = vec3<f32>(c) + 0.15 + 0.7 * hash3(c);
+                let d = length(p - point);
+                if d < least {
+                    least = d;
+                    best = point;
+                }
+            }
+        }
+    }
+    return best;
 }
 
 // How much of a pixel lies where `v` < `edge`, with `aa` the pixel's footprint in `v`: a hard
@@ -162,6 +189,15 @@ fn markings(kind: f32, p: vec3<f32>) -> f32 {
         // Big patches with ragged edges, one or two to a flank and different on either side.
         let v = noise(p * freq + 5.3) + 0.16 * noise(p * 9.0);
         return 1.0 - cover(v, 0.04, fwidth(v), 0.5);
+    }
+    if kind == GILA {
+        // Every bead takes the colour at its middle, until the beads shrink toward a pixel.
+        let bead = nearest(p * BEADS_PER_M) / BEADS_PER_M;
+        let q = mix(p, bead, grain_fade(p, BEADS_PER_M));
+        // Bands across the body and the tail, broken up into blotches.
+        let band = cos(6.2832 * (q.x + 0.012 * noise(q * 31.0)) * freq);
+        let blotch = noise(q * 52.0 + 5.0) + 0.45 * noise(q * 118.0 + 2.0);
+        return smoothstep(-0.12, 0.12, 0.62 * band + 0.95 * blotch + 0.02);
     }
     return 0.0;
 }
@@ -249,6 +285,13 @@ fn skin_grain(kind: f32, p: vec3<f32>, up: f32) -> f32 {
         let seam = cover(e, 0.1, fwidth(e), 0.2);
         let dome = 0.5 - f.x;
         return (0.5 * dome - seam) * grain_fade(p, freq);
+    }
+    if kind == BEADS {
+        let f = cells(p * BEADS_PER_M);
+        // Domes that touch, dark where they meet.
+        let dome = 1.0 - 1.7 * f.x;
+        let seam = 1.0 - smoothstep(0.05, 0.3, f.y - f.x);
+        return (0.55 * dome - 0.75 * seam) * grain_fade(p, BEADS_PER_M);
     }
     if kind == HIDE {
         // Grey-on-grey blotches half a metre to a metre across...

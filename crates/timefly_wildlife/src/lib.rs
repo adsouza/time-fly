@@ -16,6 +16,7 @@ pub mod desert;
 pub mod drinking;
 pub mod early;
 pub mod fauna;
+pub mod gila;
 pub mod grazers;
 pub mod herds;
 pub mod horses;
@@ -996,6 +997,7 @@ mod tests {
             ("modern_Rhino", Skin::Hide),
             ("modern_Dragon", Skin::Scales),
             ("modern_Python", Skin::Scales),
+            ("modern_GilaMonster", Skin::Beads),
             ("cenozoic_Woolly", Skin::Shag),
             ("cenozoic_StraightTusk", Skin::Hide),
             ("desert_Bactrian", Skin::Shag),

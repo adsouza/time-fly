@@ -2973,7 +2973,8 @@ fn paint(
     let suppressed_fields = surveyed == 0u && mapped != 0u && lu.x + lu.y > 0.002;
     if surveyed != 0u {
         land.y = 0.0;
-        if surveyed != 5u { land.x = 0.0; }
+        // A landmark's lawn lies over the mapped parcel (Lumphini Park's is a park).
+        if surveyed != 5u { land.x *= smoothstep(0.0, 0.5, district.lawn); }
         lu = surveyed_shares(surveyed);
         if surveyed == 1u && surf.flags.y < 0.5 {
             surf.flags.x = max(0.8, surf.flags.x);
