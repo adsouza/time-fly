@@ -28,7 +28,8 @@
 //! 3. **The kind** by its share, from another seed stream (in the Americas' hot deserts, where
 //!    the riparian byte reaches `OASIS_RIPARIAN`, the oasis trees: fan palms; ruling R9-2; on a
 //!    gallery strip in open land, with the gallery's chance, the riverside wood's
-//!    ([`gallery_trees`]), worn in the riparian green, [`GALLERY_BIOME`]), and
+//!    ([`gallery_trees`]), worn in the riparian green, [`GALLERY_BIOME`]; Iceland's rivers have
+//!    no such strip, [`iceland`]), and
 //!    its height uniformly in the kind's range from a third (a barrel cactus's own range,
 //!    [`variant_height_m`], by the variant the plant draws; a Modern tree where the tree height
 //!    map knows its stand, round the stand's height, [`stand_heights`]); the yaw from a fourth.
@@ -91,6 +92,7 @@ use crate::terrain::{
 };
 use crate::vegetation::continent::{Continent, conifers_native, flora};
 use crate::vegetation::forests::{self, FOREST_COVER, FOREST_KIND};
+use crate::vegetation::iceland;
 use crate::vegetation::kinds::plant_variant;
 use crate::vegetation::kinds::{PlantKind, SizeClass};
 use crate::vegetation::lattice::{LatticeCell, TileRect, lattice_cells, seed_unit};
@@ -437,22 +439,27 @@ fn mapped_forest(
 /// the tree height map's stand ([`forests::texel_height_m`]), a tree in the Modern era takes
 /// [`STAND_HEIGHT_SHARES`] of the map's stand height at the plant's own place (not the texel's,
 /// so overlapping regions grow the same tree), whatever its kind's own `range`; otherwise
-/// `range`.
+/// `range`. `iceland`'s trees take the same shares of its woods' own stands
+/// ([`iceland::stand_height_m`]).
 fn stand_heights(
+    entry: &MixEntry,
     range: [f32; 2],
     texel: [u8; 4],
     dir: crate::geo::RenderDir,
-    class: SizeClass,
     era: VegetationEra,
+    iceland: Option<YearsBp>,
 ) -> [f32; 2] {
-    if class != SizeClass::Tree
-        || era != VegetationEra::Modern
-        || forests::texel_height_m(texel).is_none()
+    if era != VegetationEra::Modern
+        || (iceland.is_none() && forests::texel_height_m(texel).is_none())
     {
         return range;
     }
     let (lat, lon) = crate::geo::geo_to_latlon(crate::geo::render_to_geo(dir));
-    match tree_heights::at(lat, lon) {
+    let stand = match iceland {
+        Some(age) => Some(iceland::stand_height_m(entry.kind, age, lat, lon)),
+        None => tree_heights::at(lat, lon),
+    };
+    match stand {
         Some(stand) => {
             STAND_HEIGHT_SHARES.map(|share| share * stand.min(forests::FOREST_HEIGHT_MAX_M))
         }
@@ -606,6 +613,8 @@ struct Stand<'a> {
     mangrove: bool,
     mix: ClassMix,
     mapped: Option<(forests::Forest, u8)>,
+    /// A tree or shrub of Iceland's birch age ([`iceland::holds`]).
+    iceland: bool,
 }
 
 /// The ground rules read at a cell that may keep a plant.
@@ -681,6 +690,9 @@ impl<'a> Stand<'a> {
         if mix.per_ha <= 0.0 {
             return None;
         }
+        let iceland = matches!(class, SizeClass::Tree | SizeClass::Shrub)
+            && era == VegetationEra::Modern
+            && iceland::holds(field.age, cell.dir);
         Some(Stand {
             field,
             class,
@@ -695,6 +707,7 @@ impl<'a> Stand<'a> {
             mangrove,
             mix,
             mapped,
+            iceland,
         })
     }
 
@@ -712,7 +725,12 @@ impl<'a> Stand<'a> {
         // The ground factor is at most the riparian gain's `1 + RIPARIAN_GAIN`, or a gallery's
         // floor ([`gallery_floor`]) where a river's taps are near: most cells of a sparse mix
         // are decided before reading anything more.
-        let floor = gallery_floor(class, self.mix.per_ha);
+        // Iceland's rivers have no gallery.
+        let floor = if self.iceland {
+            0.0
+        } else {
+            gallery_floor(class, self.mix.per_ha)
+        };
         if !exact_p && let Some(p) = sparse_bound(grid, x, z, d.keep, expected, floor) {
             // `p` is then only bounded: at most this.
             d.p = p;
@@ -729,6 +747,7 @@ impl<'a> Stand<'a> {
         let ice = blended_byte(grid, x, z, |f, i| f.surface()[i][2]);
         let riparian = blended_byte(grid, x, z, |f, i| f.ecology()[i][ECOLOGY_RIPARIAN]);
         let (early_water, gallery) = woody_gallery(class, grid, x, z);
+        let gallery = if self.iceland { 0.0 } else { gallery };
         let snowline = self.snowline_m();
         let rule = |riparian| {
             ground_factor(
@@ -837,7 +856,8 @@ impl<'a> Stand<'a> {
         } else {
             (self.mix.entries, false)
         };
-        let native = tree_conifers_native(tree, self.era, self.cell.dir, ground.height);
+        let native =
+            !self.iceland && tree_conifers_native(tree, self.era, self.cell.dir, ground.height);
         let entry = &pick_entry(
             entries,
             seed_unit(seed, STREAM_KIND) as f32,
@@ -880,10 +900,13 @@ impl<'a> Stand<'a> {
         } else {
             let range = variant_height_m(entry, plant_variant(seed));
             let forest = self.texel.forest()[self.i];
-            (
-                entry.kind,
-                stand_heights(range, forest, self.cell.dir, class, self.era),
-            )
+            let range = if class == SizeClass::Tree {
+                let iceland = self.iceland.then_some(self.field.age);
+                stand_heights(entry, range, forest, self.cell.dir, self.era, iceland)
+            } else {
+                range
+            };
+            (entry.kind, range)
         };
         d.kind = Some(kind);
         let height_m = lo + (hi - lo) * seed_unit(seed, STREAM_HEIGHT) as f32;
@@ -906,6 +929,9 @@ impl<'a> Stand<'a> {
                 return;
             }
         }
+        // Birches are the riverside wood's bright broadleaf green, as the canopy painted under
+        // them is, not the dark of the climate's conifers.
+        let birch = tree && self.iceland && kind == PlantKind::BroadleafTree;
         // Turn and seat.
         let yaw = (std::f64::consts::TAU * seed_unit(seed, STREAM_YAW)) as f32;
         let seat = drawn_ground_m(grid, &self.field.settings, x, z, 0);
@@ -915,7 +941,11 @@ impl<'a> Stand<'a> {
             height_m,
             yaw,
             seed,
-            biome: if riverside { GALLERY_BIOME } else { self.biome },
+            biome: if riverside || birch {
+                GALLERY_BIOME
+            } else {
+                self.biome
+            },
             era: self.era,
         });
     }

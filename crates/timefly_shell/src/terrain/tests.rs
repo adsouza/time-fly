@@ -681,6 +681,21 @@ fn every_region_look_keeps_the_dune_switch() {
     }
 }
 
+/// The paint lines no river of Iceland's with trees (`look.sky_horizon.w`), as the plants do not,
+/// from its birch age on; elsewhere it does.
+#[test]
+fn only_icelands_rivers_have_bare_banks() {
+    let mut g = (*grid()).clone();
+    let mut bare = |lat, lon, age| {
+        g.spec.center = timefly_core::geo::geo_to_render(latlon_to_geo(lat, lon));
+        g.spec.snapshot = YearsBp(age);
+        look_for(&g, TerrainOptions::default()).sky_horizon.w
+    };
+    assert_eq!(bare(65.65, -19.45, 0.0), 1.0);
+    assert_eq!(bare(65.65, -19.45, 5.0e6), 0.0);
+    assert_eq!(bare(57.0, -4.0, 0.0), 0.0);
+}
+
 #[test]
 fn the_scene_takes_the_dune_switch_from_the_options() {
     let grid = grid();
