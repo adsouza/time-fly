@@ -12,7 +12,7 @@ use crate::usage::native::{Choice, Counter};
 
 const BUTTON: Color = Color::srgb(0.24, 0.24, 0.28);
 /// The answers, all alike: none is the one to press.
-const ANSWERS: [(&str, Choice); 3] = [
+pub const ANSWERS: [(&str, Choice); 3] = [
     ("Share my name", Choice::Named),
     ("Count without my name", Choice::Anonymous),
     ("Don\u{2019}t count", Choice::Off),
@@ -44,7 +44,8 @@ fn notice_globe(mut counts: MessageWriter<Count>, mut noticed: Local<bool>) {
     }
 }
 
-fn question(player: &str) -> String {
+/// The question's text, with the name it would send.
+pub fn question(player: &str) -> String {
     format!(
         "May Time Fly count how it is played?\n\n\
          It would tell its maker, through GoatCounter, that the game was started, for how long it is \
