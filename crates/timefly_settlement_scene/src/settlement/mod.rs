@@ -21,6 +21,7 @@ use crate::scene::{PlantTileSystems, PlantViewSystems};
 pub use timefly_settlement::finishes;
 pub mod buses;
 mod crowds;
+pub mod docks;
 mod golf;
 mod kites;
 pub use timefly_settlement::kits;
@@ -132,9 +133,11 @@ impl Plugin for SettlementPlugin {
             )
             .init_resource::<buses::Buses>()
             .init_resource::<trucks::Trucks>()
+            .init_resource::<trucks::look::Looks>()
+            .init_resource::<docks::Docks>()
             .add_systems(
                 Update,
-                (buses::drive, trucks::drive)
+                (buses::drive, trucks::drive, docks::work)
                     .after(crate::terrain::TerrainSceneSystems)
                     .before(crate::scene::obstacles::ObstacleSystems),
             )

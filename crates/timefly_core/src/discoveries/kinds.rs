@@ -214,6 +214,11 @@ impl Find {
         Find::known(CONTAINER_TRUCK.0)
     }
 
+    /// A quay's crane that lifts containers off ships.
+    pub fn container_crane() -> Find {
+        Find::known(CONTAINER_CRANE.0)
+    }
+
     pub fn aircraft(model: Model) -> Find {
         Find::known(&variant_id("plane", model))
     }
@@ -339,6 +344,7 @@ const AERIAL_TRAM: (&str, &str) = ("cable/aerial-tram", "Aerial tram");
 const GONDOLA: (&str, &str) = ("cable/gondola", "Gondola lift");
 const ESCALATOR: (&str, &str) = ("cable/escalator", "Outdoor escalator");
 const CONTAINER_TRUCK: (&str, &str) = ("truck/container", "Container truck");
+const CONTAINER_CRANE: (&str, &str) = ("truck/container-crane", "Container crane");
 
 /// Today's keeps the plain id that finds from before the older ones were saved under.
 fn bus(kind: Double) -> (&'static str, &'static str) {
@@ -776,7 +782,10 @@ impl Catalogue {
         let cables = [cable::Kind::Funicular, cable::Kind::California].map(cable_kind);
         let buses = Double::ALL.map(bus);
         let cables = cables.into_iter().chain([AERIAL_TRAM, GONDOLA, ESCALATOR]);
-        for (id, name) in cables.chain(buses).chain([CONTAINER_TRUCK]) {
+        for (id, name) in cables
+            .chain(buses)
+            .chain([CONTAINER_TRUCK, CONTAINER_CRANE])
+        {
             self.add(id.into(), name, Section::Trains);
         }
         for model in Model::ALL {

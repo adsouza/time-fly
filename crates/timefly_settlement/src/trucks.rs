@@ -421,10 +421,6 @@ fn lettered(mesh: Mesh, livery: usize) -> Mesh {
     };
     let points = vectors(Mesh::ATTRIBUTE_POSITION);
     let normals = vectors(Mesh::ATTRIBUTE_NORMAL);
-    let [left, top] = origin(livery).map(|n| n as f32);
-    let [wide, tall] = SIDE.map(|n| n as f32);
-    // Kept clear of the next livery's texels, also on the smaller copies.
-    let edge = 8.0;
     let uv = points.iter().zip(&normals).map(|(p, n)| {
         let (u, v) = if n[2].abs() > 0.5 {
             let along = (p[0] - (NOSE - LONG)) / LONG;
@@ -433,12 +429,21 @@ fn lettered(mesh: Mesh, livery: usize) -> Mesh {
         } else {
             (0.03, 0.12)
         };
-        let x = left + edge + u.clamp(0.0, 1.0) * (wide - 2.0 * edge);
-        let y = top + edge + v.clamp(0.0, 1.0) * (tall - 2.0 * edge);
-        Vec2::new(x / ATLAS[0] as f32, y / ATLAS[1] as f32)
+        on_atlas(livery, Vec2::new(u, v))
     });
     let uv: Vec<Vec2> = uv.collect();
     textured(mesh, &uv)
+}
+
+/// Where a point of livery `livery`'s side of a container lies on the liveries' texture: `at` is
+/// its share of the way along the side and down it.
+pub fn on_atlas(livery: usize, at: Vec2) -> Vec2 {
+    /// Kept clear of the next livery's texels, also on the smaller copies.
+    const EDGE: f32 = 8.0;
+    let [corner, side, whole] =
+        [origin(livery), SIDE, ATLAS].map(|[x, y]| Vec2::new(x as f32, y as f32));
+    let at = at.clamp(Vec2::ZERO, Vec2::ONE);
+    (corner + EDGE + at * (side - 2.0 * EDGE)) / whole
 }
 
 /// The boxes (centre and half size, m) that a fly bumps into: the tractor's and the trailer's.

@@ -265,6 +265,13 @@ Highways without trucks
   https://opendatacommons.org/licenses/odbl/1-0/
   The highways and slip roads that trucks may not use.
 
+Container docks
+  (c) OpenStreetMap contributors. https://www.openstreetmap.org/copyright
+  Overture Maps Foundation. https://overturemaps.org
+  The separate data/ports/quays.json database is available under ODbL 1.0.
+  https://opendatacommons.org/licenses/odbl/1-0/
+  The quays of container yards, moved onto the shore that the game draws.
+
 Railway tracks
   (c) OpenStreetMap contributors via Protomaps, RailGlobe, BBBike and Geofabrik.
   https://download.bbbike.org/osm/bbbike/

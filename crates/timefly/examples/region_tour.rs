@@ -96,7 +96,8 @@
 //! `--bus=D[,AZ]` does the same for the London bus nearest the region's centre when the buses
 //! first come, `AZ` degrees round from astern (default 60) and `0.25 D` above the road.
 //!
-//! `--truck=D[,AZ[,K]]` does the same for the container truck nearest the region's centre (of
+//! `--crane=D[,AZ]` does it for the container dock nearest the region's centre, `AZ` from
+//! straight out over the water. `--truck=D[,AZ[,K]]` does the same for the container truck nearest the region's centre (of
 //! those with livery number `K`, if given).
 //!
 //! `--camp=D[,AZ]`, anywhere among the arguments, keeps the fly `D` metres from the foragers'
@@ -356,6 +357,7 @@ use timefly::scene::obstacles::{NearObstacles, NearTreeTops};
 use timefly::scene::{GlobeCamera, GlobeRenderStatus};
 use timefly::settlement::SettlementTiles;
 use timefly::settlement::buses::Buses;
+use timefly::settlement::docks::Docks;
 use timefly::settlement::trucks::Trucks;
 use timefly::sky::RegionSky;
 use timefly::terrain::{
@@ -380,6 +382,7 @@ use timefly_core::region::frame::RegionFrame;
 use timefly_core::region::grid::{RIBBON_NONE_M, RegionGrid, RegionSpec};
 use timefly_core::region::tidal_rivers;
 use timefly_core::terrain::{blended_surface_m, blended_water};
+use timefly_core::transport::docks::Berth;
 use timefly_core::vegetation::bed_life::Habitat;
 use timefly_core::vegetation::kinds::SizeClass;
 
@@ -2608,6 +2611,9 @@ enum Craft {
     Bus(Option<u32>),
     /// The same for the truck of this number, of those with a livery.
     Truck(Option<u32>, Option<usize>),
+    /// The middle crane of the working berth nearest the region's centre, its azimuth from
+    /// straight out over the water.
+    Crane,
 }
 
 /// The one of `poses` with the number `chosen`, or the one nearest the region's centre, whose
@@ -2627,7 +2633,7 @@ impl AloftFollow {
     /// The argument that asks for one, if `arg` is that.
     fn parse(arg: &str) -> Option<Result<AloftFollow, String>> {
         let (kind, value) = arg.strip_prefix("--")?.split_once('=')?;
-        if !["airship", "warplane", "balloon", "bus", "truck"].contains(&kind) {
+        if !["airship", "warplane", "balloon", "bus", "truck", "crane"].contains(&kind) {
             return None;
         }
         let raw: Vec<&str> = value.split(',').collect();
@@ -2640,6 +2646,7 @@ impl AloftFollow {
             "airship" => (Craft::Airship(id), 3, 60.0),
             "warplane" => (Craft::Warplane(id), 3, 60.0),
             "bus" => (Craft::Bus(None), 2, 60.0),
+            "crane" => (Craft::Crane, 2, 40.0),
             "truck" => {
                 let livery = id.map(|k| k.parse::<usize>().map_err(|_| ()));
                 let Ok(livery) = livery.transpose() else {
@@ -2660,7 +2667,8 @@ impl AloftFollow {
             _ => Err(format!(
                 "bad {arg:?}: want --airship=<metres>[,<degrees>[,<id>]], \
                      --warplane=<metres>[,<degrees>[,<id>]], --balloon=<metres>[,<degrees>], \
-                     --bus=<metres>[,<degrees>] or --truck=<metres>[,<degrees>[,<livery>]]"
+                     --bus=<metres>[,<degrees>], --crane=<metres>[,<degrees>] or \
+                     --truck=<metres>[,<degrees>[,<livery>]]"
             )),
         })
     }
@@ -2674,7 +2682,7 @@ impl AloftFollow {
     fn pose(
         &mut self,
         grid: &RegionGrid,
-        (buses, trucks): (&Buses, &Trucks),
+        (buses, trucks, docks): (&Buses, &Trucks, &Docks),
         now: f64,
     ) -> Option<(DVec3, DVec3)> {
         let ground = |p: DVec2| f64::from(blended_surface_m(grid, p.x, p.y));
@@ -2716,6 +2724,14 @@ impl AloftFollow {
                 let (at, yaw) = on_road(chosen, poses)?;
                 (at, yaw + std::f64::consts::PI + azimuth)
             }
+            Craft::Crane => {
+                let busy = docks.berths().filter(|b| !b.empty);
+                let far = |b: &&Berth| b.origin.length();
+                let berth = busy.min_by(|a, b| far(a).total_cmp(&far(b)))?;
+                let out = (-berth.out.y).atan2(berth.out.x);
+                let at = DVec3::new(berth.origin.x, 14.0, berth.origin.y);
+                (at, out + azimuth)
+            }
         };
         Some((at, DVec3::new(turn.cos(), 0.0, -turn.sin())))
     }
@@ -2726,20 +2742,23 @@ fn follow_aloft(
     real: Res<Time<Real>>,
     time: Res<Time<Virtual>>,
     scene: Option<Res<timefly::terrain::TerrainScene>>,
-    (buses, trucks): (Res<Buses>, Res<Trucks>),
+    (buses, trucks, docks): (Res<Buses>, Res<Trucks>, Res<Docks>),
     fly: Option<ResMut<FlyState>>,
 ) {
     let (Some(mut fly), Some(scene)) = (fly, scene) else {
         return;
     };
-    let Some((at, out)) = follow.pose(&scene.grid, (&buses, &trucks), time.elapsed_secs_f64())
-    else {
+    let Some((at, out)) = follow.pose(
+        &scene.grid,
+        (&buses, &trucks, &docks),
+        time.elapsed_secs_f64(),
+    ) else {
         return;
     };
-    let rise = if matches!(follow.craft, Craft::Bus(_) | Craft::Truck(..)) {
-        0.25
-    } else {
-        -0.1
+    let rise = match follow.craft {
+        Craft::Bus(_) | Craft::Truck(..) => 0.25,
+        Craft::Crane => 0.35,
+        _ => -0.1,
     };
     fly.pos_m = at + (out + DVec3::Y * rise) * follow.distance_m;
     // The fly's yaw: about +y from north (−z), positive turning west.

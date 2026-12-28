@@ -906,6 +906,13 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   stretches of all tiles near the fly into one network and drives the trucks over it: they keep
   their lanes and distance, and come and go where the player can't see it. They stay off the
   landmarks' own bridges, whose decks the settlement doesn't draw.
+- **Container docks** (`settlement/docks.rs` in the settlement scene): cranes lift containers off a
+  ship and onto trucks, which take them to a yard crane and come back for more, from the year
+  [each dock](data/ports/README.md) opened. `timefly_core::transport::docks` cuts the quays into
+  berths; its `cycle` says where everything at a berth is at any time, with no state of its own,
+  so nothing has to be simulated for the docks out of sight. The region's ground is levelled under
+  the yard and dredged before the quay (`works::grade`). Models: `timefly_settlement::docks`; the
+  trucks and their companies are the highways'.
 - **Sky** (`sky.rs`): a gradient dome and distance fog, tinted by vegetation era and biome.
 - **Polar night** (`night/`): the world has no day and night but this: a region is always in
   daylight, except beyond the polar circles, where it is always night (`heavens::polar`, by the

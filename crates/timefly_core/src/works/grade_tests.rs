@@ -68,13 +68,14 @@ fn digest(f: &Field) -> u64 {
 /// survey correction changes this grid. Grand Central Terminal (1913) also falls inside it.
 /// Ellis Island's station lost its pad on 2026-12-23: it stands on narrow land.
 /// London and New York city pads also reach the London and Newark grids.
+/// Both Hong Kong grids have Kwai Chung's container yards levelled and dredged (2026-12-28).
 /// The controls below reproduce the earlier fields without those pads.
 const AIRPORTS: [(i32, f64, f64, u64); 6] = [
     (1929, 51.36, -0.12, 0xc0cf1bc9cf2d3df9),
     (1991, 51.4775, -0.4614, 0x47cdfea9cd862bda),
     (2026, 51.4775, -0.4614, 0x11e250cdc07c8880),
-    (1991, 22.31355, 114.2055, 0x19a431d21f8891f0),
-    (2026, 22.308, 113.918, 0x2a24cccfe117e1b0),
+    (1991, 22.31355, 114.2055, 0xec5585f0044e5610),
+    (2026, 22.308, 113.918, 0x5fdd9d9d2d7bf410),
     (1929, 40.69, -74.17, 0x7b2142469765a1eb),
 ];
 
@@ -959,5 +960,27 @@ fn a_pads_mean_ground_covers_its_footprint() {
         let want = 0.6 * (40.96 + 20.48);
         let got = f64::from(pad.mean_ground(&f, &[]).unwrap());
         assert!((got - want).abs() < 0.01, "{got} for {want}");
+    }
+}
+
+#[test]
+fn ships_have_deep_water_right_up_to_every_quay() {
+    // Hong Kong's quays look at each other over a narrow channel, and lie end to end.
+    let mut grid = grid(2026, 22.3434, 114.1214);
+    grade(&mut grid, &nowhere_wet);
+    let mut docks = crate::transport::docks::for_region(&grid.spec);
+    docks.retain(|d| d.middle.abs().max_element() < SIZE_M / 2.0 - 2_000.0);
+    assert!(docks.len() > 3);
+    let ground = |p: DVec2| raised_ground(&grid.inner, grid.ground_features(), p).unwrap();
+    for dock in docks {
+        for along in [-0.45, -0.2, 0.0, 0.2, 0.45] {
+            let edge = dock.middle + dock.along() * along * dock.length_m;
+            for out in [15.0, 40.0, 60.0] {
+                let bed = ground(edge + dock.out * out);
+                assert!(bed < -12.0, "{along} {out}: {bed}");
+            }
+            let yard = ground(edge - dock.out * 60.0);
+            assert!((yard - 3.0).abs() < 0.05, "{along}: {yard}");
+        }
     }
 }

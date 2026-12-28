@@ -4,6 +4,7 @@
 pub mod aerial;
 pub mod buses;
 pub mod cable;
+pub mod docks;
 pub mod escalator;
 pub mod historical;
 pub mod stock;
