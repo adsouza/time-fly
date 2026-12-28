@@ -1,4 +1,6 @@
 use super::*;
+use crate::deep_time::CalendarYear;
+use crate::transport::buses::kinds::Mix;
 use crate::transport::buses::london;
 use crate::transport::buses::tests::{frame, made_up};
 
@@ -20,17 +22,40 @@ impl Roads for West {
     }
 }
 
+/// Roads everywhere, with no traffic lights drawn.
+struct Unlit;
+
+impl Roads for Unlit {
+    fn height_m(&self, _: DVec2, _: DVec2, _: Option<f64>) -> Option<f64> {
+        Some(5.0)
+    }
+    fn lit(&self, _: DVec2) -> Option<bool> {
+        Some(false)
+    }
+}
+
 const DT: f64 = 0.05;
+const TODAY: Mix = &[(Kind::LowFloor, 1.0)];
 
 /// Drives a fleet about a place in London for `minutes`, handing each step's fleet to `look`.
-fn drive_about(lat: f64, lon: f64, minutes: f64, mut look: impl FnMut(&Fleet)) {
+fn drive_about(lat: f64, lon: f64, minutes: f64, look: impl FnMut(&Fleet)) {
+    drive_in(TODAY, &Flat, [lat, lon, minutes], look);
+}
+
+/// The same with the buses of `mix`, on `roads`.
+fn drive_in(
+    mix: Mix,
+    roads: &impl Roads,
+    [lat, lon, minutes]: [f64; 3],
+    mut look: impl FnMut(&Fleet),
+) {
     let basis = frame(lat, lon);
     let world = World {
         net: london(),
         basis: &basis,
-        roads: &Flat,
+        roads,
     };
-    let mut fleet = Fleet::new(7);
+    let mut fleet = Fleet::new(7, mix);
     for _ in 0..(minutes * 60.0 / DT) as usize {
         fleet.step(DT, DVec2::ZERO, &world);
         look(&fleet);
@@ -95,12 +120,14 @@ fn overlap(a: &Pose, b: &Pose) -> bool {
         let way = p.ahead.truncate_height().normalize();
         [way, way.perp()]
     });
-    let half = DVec2::new(LENGTH_M / 2.0 - 0.2, 1.1);
     let between = (b.at - a.at).truncate_height();
     axes.iter().flatten().all(|axis| {
         let reach: f64 = axes
             .iter()
-            .map(|[l, w]| l.dot(*axis).abs() * half.x + w.dot(*axis).abs() * half.y)
+            .zip([a, b])
+            .map(|([l, w], p)| {
+                l.dot(*axis).abs() * (p.length_m / 2.0 - 0.2) + w.dot(*axis).abs() * 1.1
+            })
             .sum();
         between.dot(*axis).abs() < reach
     })
@@ -167,7 +194,7 @@ fn a_bus_keeps_left_and_swings_out_for_a_left_turn() {
         roads: &Flat,
     };
     let run = net.near(51.5, 0.0, 10.0)[0];
-    let mut bus = Bus::new(0, run, 60.0, &world, Dice(1)).unwrap();
+    let mut bus = Bus::new((0, Kind::LowFloor), (run, 60.0), &world, Dice(1)).unwrap();
     let mut lights = Lights::default();
     let mut slowest = f64::MAX;
     let mut laps = 0;
@@ -194,7 +221,8 @@ fn a_bus_keeps_left_and_swings_out_for_a_left_turn() {
         // The kerb's corner stays outside the bus.
         let way = pose.ahead.truncate_height();
         let corner = DVec2::new(195.5, -4.5) - at;
-        let clear = corner.dot(way).abs() > LENGTH_M / 2.0 || corner.perp_dot(way).abs() > 1.27;
+        let clear =
+            corner.dot(way).abs() > pose.length_m / 2.0 || corner.perp_dot(way).abs() > 1.27;
         assert!(clear, "over the kerb at {at}");
     }
     assert_eq!(laps, 2);
@@ -209,7 +237,7 @@ fn buses_keep_to_the_roads_that_are_drawn() {
         basis: &basis,
         roads: &West,
     };
-    let mut fleet = Fleet::new(3);
+    let mut fleet = Fleet::new(3, TODAY);
     let mut seen = 0;
     for _ in 0..(120.0 / DT) as usize {
         fleet.step(DT, DVec2::ZERO, &world);
@@ -232,7 +260,7 @@ fn a_long_frame_moves_them_no_more_than_a_second() {
         basis: &basis,
         roads: &Flat,
     };
-    let mut fleet = Fleet::new(3);
+    let mut fleet = Fleet::new(3, TODAY);
     for _ in 0..40 {
         fleet.step(0.1, DVec2::ZERO, &world);
     }
@@ -261,7 +289,7 @@ fn close_junctions_are_one_and_stops_move_clear_of_them() {
     let laid = |added: Vec<Halt>| {
         let mut halts = VecDeque::new();
         for h in added {
-            track::add_halt(&mut halts, h);
+            track::add_halt(&mut halts, h, 10.9);
         }
         halts.iter().map(Halt::mark).collect::<Vec<_>>()
     };
@@ -275,4 +303,103 @@ fn close_junctions_are_one_and_stops_move_clear_of_them() {
     );
     // No room for the stop between them.
     assert_eq!(laid(vec![gate(10, 20), stop(22), gate(31, 40)]), [10]);
+}
+
+#[test]
+fn the_buses_of_every_age_drive_without_running_into_one_another() {
+    for year in [1857, 1900, 1929, 1974, 1991] {
+        let mix = Kind::in_year(CalendarYear(year));
+        let quickest = mix.iter().map(|m| m.0.build().cruise[1]);
+        let quickest = quickest.fold(0.0, f64::max);
+        let mut met = std::collections::HashSet::new();
+        let (mut most, mut gone) = (0, 0.0_f64);
+        let mut before: Vec<(u32, DVec3)> = Vec::new();
+        drive_in(mix, &Unlit, [51.513, -0.1, 4.0], |fleet| {
+            most = most.max(fleet.buses.len());
+            for (k, bus) in fleet.buses.iter().enumerate() {
+                met.insert(bus.kind);
+                assert!(bus.speed() <= quickest);
+                let pose = bus.pose();
+                assert_eq!(pose.length_m, bus.kind.build().length_m);
+                let clear = |b: &Bus| !overlap(&pose, &b.pose());
+                assert!(fleet.buses[k + 1..].iter().all(clear), "{year} {pose:?}");
+                if let Some((_, old)) = before.iter().find(|(id, _)| *id == bus.id) {
+                    gone += pose.at.distance(*old);
+                }
+            }
+            before = fleet.buses.iter().map(|b| (b.id, b.pose().at)).collect();
+        });
+        assert!(most > 12, "{year}: {most}");
+        assert_eq!(met.len(), mix.len(), "{year}");
+        assert!(gone > 4_000.0, "{year}: {gone}");
+    }
+}
+
+#[test]
+fn no_light_changes_where_none_is_drawn_and_no_bus_drives_before_there_were_any() {
+    let horses = Kind::in_year(CalendarYear(1857));
+    drive_in(horses, &Unlit, [51.513, -0.1, 1.0], |fleet| {
+        assert_eq!(fleet.lights.changes, 0);
+    });
+    let none = Kind::in_year(CalendarYear(1820));
+    drive_in(none, &Flat, [51.513, -0.1, 0.5], |fleet| {
+        assert!(fleet.buses.is_empty());
+    });
+}
+
+#[test]
+fn horses_go_before_their_bus_and_turn_first() {
+    let mix = Kind::in_year(CalendarYear(1900));
+    let mut sharpest = 1.0_f64;
+    drive_in(mix, &Unlit, [51.513, -0.1, 2.0], |fleet| {
+        for bus in &fleet.buses {
+            let (pose, team) = (bus.pose(), bus.team().unwrap());
+            // The pivot is under the bus, `front_m` from its front.
+            let pivot = pose.at + pose.ahead * (pose.length_m / 2.0 - team.length_m);
+            assert!(pivot.distance(team.at) < 1e-6);
+            sharpest = sharpest.min(team.ahead.dot(pose.ahead));
+        }
+    });
+    // They never fold back against the bus, but they do turn from it.
+    assert!((0.3..0.97).contains(&sharpest), "{sharpest}");
+    drive_about(51.513, -0.1, 0.1, |fleet| {
+        assert!(fleet.buses.iter().all(|b| b.team().is_none()));
+    });
+}
+
+/// A road from side to side of a stretch, `from` to `to` metres north of a line running east.
+struct Lying {
+    from: f64,
+    to: f64,
+}
+
+impl Roads for Lying {
+    fn height_m(&self, at: DVec2, way: DVec2, _: Option<f64>) -> Option<f64> {
+        let across = -at.y;
+        ((self.from..=self.to).contains(&across) && way.x.abs() > 0.8).then_some(0.0)
+    }
+}
+
+/// London's dated streets, as they ran before they were split in two or moved: a bus keeps to
+/// the left of the road there is.
+#[test]
+fn a_bus_moves_over_to_the_road_that_is_drawn() {
+    let east = |from, to| aside_m(DVec2::ZERO, DVec2::X, &Lying { from, to });
+    // North is on its left, going east.
+    assert_eq!(east(-4.0, 4.0), Some(0.0));
+    assert_eq!(east(-9.0, -2.0), Some(-3.5), "a road to its right");
+    assert_eq!(east(-7.0, 0.5), Some(-1.0), "its wheels off the edge");
+    assert_eq!(east(2.0, 9.0), Some(7.5), "the far side of one to its left");
+    assert_eq!(east(-30.0, -20.0), None);
+    assert_eq!(
+        aside_m(
+            DVec2::ZERO,
+            DVec2::Y,
+            &Lying {
+                from: -4.0,
+                to: 4.0
+            }
+        ),
+        None
+    );
 }

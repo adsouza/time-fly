@@ -1407,7 +1407,7 @@ Earlier years retain their dated OHM features.
 and small motor boats along them. They are the OpenStreetMap `leisure=marina` areas that reach a pier
 survey area, from the land use of the same Overture release (© OpenStreetMap contributors and
 Overture Maps Foundation, ODbL 1.0), widened by 8 m, and the harbours there without one (a cluster of
-docks, as described below): 621 in all. Each row is one outline: longitude and
+docks, as described below), but for the walking and fishing piers of Gantry Plaza in New York: 620 in all. Each row is one outline: longitude and
 latitude in turn, in 1e-5 degrees. Run
 `uv run --script tools/bakers/bake_marinas.py /tmp/marina-cache` to rebuild the table. A dock with
 four or more finger piers counts as a marina without an outline too. No survey counts the boats:

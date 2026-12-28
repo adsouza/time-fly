@@ -3,6 +3,7 @@
 use std::collections::HashMap;
 
 use crate::prelude::*;
+use crate::street_detail::Piece;
 use crate::survey::Chunk;
 use timefly_core::lookup::examined;
 
@@ -16,10 +17,12 @@ const ASKEW_M: f64 = 1.0;
 /// How nearly along it a road must run (a cosine).
 const ALONG: f64 = 0.8;
 
-/// The strips of road drawn in one survey chunk, filed by the ground they cover.
+/// The strips of road drawn in one survey chunk, filed by the ground they cover, and where its
+/// traffic signals stand.
 #[derive(Clone, Debug, Default)]
 pub struct Surface {
     cells: HashMap<IVec2, Vec<[Vec3; 4]>>,
+    signals: Vec<DVec2>,
 }
 
 fn cell(at: DVec2) -> IVec2 {
@@ -42,7 +45,19 @@ impl Surface {
                 }
             }
         }
-        Surface { cells }
+        let signals = chunk.street.iter().filter_map(|piece| match piece {
+            Piece::Signal { at, .. } => Some(at.as_dvec3().xz()),
+            _ => None,
+        });
+        Surface {
+            cells,
+            signals: signals.collect(),
+        }
+    }
+
+    /// Whether a traffic signal stands within `reach_m` of `at`.
+    pub fn signal_near(&self, at: DVec2, reach_m: f64) -> bool {
+        examined("Surface::signal_near", &self.signals).any(|p| p.distance(at) < reach_m)
     }
 
     /// The heights (m) of the roads drawn at `at`, each with whether it runs along `way`.
@@ -53,6 +68,11 @@ impl Surface {
             let runs = along.normalize_or_zero().dot(way).abs() > ALONG;
             Some((f64::from(height_on(corners, at)?), runs))
         })
+    }
+
+    /// Whether a road runs along `way` at `at`.
+    pub fn runs(&self, at: DVec2, way: DVec2) -> bool {
+        self.heights(at, way).any(|(_, runs)| runs)
     }
 
     /// The height (m) of the road at `at` that runs along `way`, the nearest to `from` or else
@@ -123,6 +143,22 @@ mod tests {
         assert_eq!(at(1010.0, 55.0), None);
         assert_eq!(at(1045.0, 50.0), None);
         assert_eq!(at(-90.0, 50.0), None);
+    }
+
+    #[test]
+    fn signals_are_found_only_near_where_they_stand() {
+        let mut chunk = Chunk::default();
+        chunk.street.push(Piece::Signal {
+            at: Vec3::new(30.0, 1.0, 40.0),
+            arm: 0.0,
+            reach: 0.0,
+            faces: vec![0.0],
+            pedestrian: vec![],
+            style: Default::default(),
+        });
+        let s = Surface::new(&chunk);
+        assert!(s.signal_near(DVec2::new(20.0, 40.0), 12.0));
+        assert!(!s.signal_near(DVec2::new(10.0, 40.0), 12.0));
     }
 
     #[test]
