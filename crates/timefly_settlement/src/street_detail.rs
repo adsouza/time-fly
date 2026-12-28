@@ -30,6 +30,7 @@ use timefly_geom::Builder;
 
 pub mod bike_racks;
 mod generic;
+pub mod mailboxes;
 mod shop_props;
 mod shopfronts;
 pub mod street_bins;
@@ -196,6 +197,8 @@ pub enum Piece {
     },
     /// A litter or recycling bin at a corner ([`street_bins`]).
     StreetBin(street_bins::StreetBin),
+    /// A mailbox at the kerb ([`mailboxes`]).
+    Mailbox(mailboxes::Mailbox),
     /// Street names at a corner ([`crate::street_signs`]).
     StreetSign(StreetSign),
     /// A sign on a beam over a highway.
@@ -224,6 +227,7 @@ impl Piece {
             | Piece::Shopfront { at, .. }
             | Piece::Flag { at }
             | Piece::StreetBin(street_bins::StreetBin { at, .. })
+            | Piece::Mailbox(mailboxes::Mailbox { at, .. })
             | Piece::StreetSign(StreetSign { at, .. })
             | Piece::HighwaySign(HighwaySign { at, .. })
             | Piece::Canopy(Canopy { at, .. }) => *at,
@@ -1232,6 +1236,7 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
             Piece::Canopy(canopy) => canopies::canopy_model(&mut out, canopy, o),
             Piece::Flag { at } => flag_model(&mut out, *at - o),
             Piece::StreetBin(bin) => street_bins::bin_model(&mut out, bin, bin.at - o),
+            Piece::Mailbox(mailbox) => mailboxes::mailbox_model(&mut out, mailbox, mailbox.at - o),
             Piece::BikeRack { .. } => {}
         }
     }

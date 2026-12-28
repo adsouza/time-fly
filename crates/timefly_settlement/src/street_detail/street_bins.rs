@@ -2,7 +2,8 @@
 //! ([`timefly_core::settlement::city::street_bins`] has each place's designs).
 //!
 //! [`put_out`] stands them once the lamps, signals, signs, awnings and racks have their places,
-//! a few steps from the corner along one of its kerbs, out of the way of the curb ramps.
+//! a few steps from the corner along one of its kerbs, out of the way of the curb ramps. The
+//! mailboxes ([`super::mailboxes`]) go up just before them, on the same terms.
 //!
 //! In a bin's own frame its opening is on the +x side, toward the walls.
 
@@ -11,11 +12,14 @@ use std::f32::consts::{SQRT_2, TAU};
 
 use bevy_math::{DVec2, Quat, Vec3};
 use timefly_core::cell_map::CellMap;
+use timefly_core::settlement::SiteTile;
+use timefly_core::settlement::city::mailboxes::mailboxes;
 use timefly_core::settlement::city::street_bins::{Bin, BinPaint, StreetBins, street_bins};
 use timefly_geom::{Builder, taper};
 
 use super::bike_racks::{by_railway, tube};
 use super::generic::hash_at;
+use super::mailboxes::Squares;
 use super::{CYCLE_TRACK_M, Ground, Piece, SIDEWALK, turn, yaw};
 use crate::street_signs::Stand;
 use crate::street_signs::corners::{Corner, Crossing};
@@ -32,7 +36,7 @@ const PAVEMENT_M: f64 = 1.5;
 /// How far (m) a bin's middle keeps from anything else that stands there.
 const CLEAR_M: f64 = 0.55;
 /// How far apart (m) a litter bin and the one for recycling beside it stand, and two corners'.
-const PAIR_M: f64 = 0.75;
+pub(super) const PAIR_M: f64 = 0.75;
 const APART_M: f64 = 10.0;
 
 const SALT_CORNER: u32 = 0xB145_0001;
@@ -75,6 +79,7 @@ impl Obstacle {
                 Some(Self([flat(c.at), flat(c.at + out)], f64::from(c.half_m())))
             }
             Piece::BikeRack { ends, kind } => Some(Self(ends.map(flat), kind.lay.depth_m() * 0.5)),
+            Piece::Mailbox(mailbox) => round(mailbox.at, 0.3),
             Piece::CurbRamp { lip, .. } => Some(Self(lip.map(flat), 0.7)),
             _ => None,
         }
@@ -132,7 +137,7 @@ impl Strip {
 
 /// What a tile's streets already hold, by squares of [`Around::SQUARE_M`].
 #[derive(Default)]
-struct Around {
+pub(super) struct Around {
     obstacles: CellMap<(i32, i32), Vec<Obstacle>>,
     strips: CellMap<(i32, i32), Vec<Strip>>,
 }
@@ -164,17 +169,21 @@ impl Around {
     fn of<'a>(chunks: impl Iterator<Item = &'a Chunk>) -> Self {
         let mut around = Self::default();
         for piece in chunks.flat_map(|c| &c.street) {
-            if let Some(o) = Obstacle::of(piece) {
-                for square in Self::squares(&o.0, o.1 + CLEAR_M) {
-                    around.obstacles.entry(square).or_default().push(o);
-                }
-            } else if let Some(s) = Strip::of(piece) {
-                for square in Self::squares(&s.corners.map(flat), 0.0) {
-                    around.strips.entry(square).or_default().push(s);
-                }
-            }
+            around.add(piece);
         }
         around
+    }
+
+    fn add(&mut self, piece: &Piece) {
+        if let Some(o) = Obstacle::of(piece) {
+            for square in Self::squares(&o.0, o.1 + CLEAR_M) {
+                self.obstacles.entry(square).or_default().push(o);
+            }
+        } else if let Some(s) = Strip::of(piece) {
+            for square in Self::squares(&s.corners.map(flat), 0.0) {
+                self.strips.entry(square).or_default().push(s);
+            }
+        }
     }
 
     fn free(&self, p: DVec2) -> bool {
@@ -199,17 +208,17 @@ impl Around {
     }
 }
 
-/// What bins are put out by.
-struct Site<'a, G: Ground> {
+/// What bins and mailboxes are put out by.
+pub(super) struct Site<'a, G: Ground> {
     ground: &'a G,
     around: &'a Around,
     clear: &'a dyn Fn(DVec2) -> bool,
 }
 
 impl<G: Ground> Site<'_, G> {
-    /// The foot of a bin `along` m from `corner` on the kerb of its street `i`, and the way its
-    /// opening faces, if it may stand there.
-    fn foot(&self, corner: &Corner, i: usize, along: f64) -> Option<(Vec3, DVec2)> {
+    /// The foot of a bin or a mailbox `along` m from `corner` on the kerb of its street `i`, and
+    /// the way its opening faces, if it may stand there.
+    pub(super) fn foot(&self, corner: &Corner, i: usize, along: f64) -> Option<(Vec3, DVec2)> {
         let dir = corner.ways[i].dir;
         let inward = (corner.out - dir * corner.out.dot(dir)).try_normalize()?;
         let mut kerb = corner.kerb + dir * along;
@@ -288,10 +297,12 @@ fn place(
     placed
 }
 
-/// Puts out the bins at the `crossings` of a tile whose streets are otherwise furnished.
+/// Puts out the mailboxes and then the bins at the `crossings` of the tile `rect`, whose streets
+/// are otherwise furnished.
 pub(crate) fn put_out(
     survey: &mut Survey,
     crossings: &[Crossing],
+    rect: SiteTile,
     source: &SettlementSource,
     ground: &impl Ground,
 ) {
@@ -300,17 +311,40 @@ pub(crate) fn put_out(
     }
     let basis = source.grid.spec.frame().basis();
     let year = source.grid.spec.snapshot.date();
-    let around = Around::of(survey.chunks.values());
+    let mut around = Around::of(survey.chunks.values());
+    let clear =
+        |p| stands(survey, ground, p) && !by_railway(survey, source.rails.as_deref(), p, 0.3);
     let site = Site {
         ground,
         around: &around,
-        clear: &|p| {
-            stands(survey, ground, p) && !by_railway(survey, source.rails.as_deref(), p, 0.3)
-        },
+        clear: &clear,
+    };
+    let mut put: Vec<Piece> = super::mailboxes::place(
+        &site,
+        crossings,
+        &Squares(&basis),
+        &|p| rect.contains(p.x, p.y),
+        &mut by_square(&basis, |at| mailboxes(at, year)),
+    )
+    .into_iter()
+    .map(Piece::Mailbox)
+    .collect();
+    for mailbox in &put {
+        around.add(mailbox);
+    }
+    let site = Site {
+        ground,
+        around: &around,
+        clear: &clear,
     };
     let mut look = by_square(&basis, |at| street_bins(at, year));
-    for bin in place(&site, crossings, &mut look) {
-        survey.lay_street_piece(Piece::StreetBin(bin));
+    put.extend(
+        place(&site, crossings, &mut look)
+            .into_iter()
+            .map(Piece::StreetBin),
+    );
+    for piece in put {
+        survey.lay_street_piece(piece);
     }
 }
 
@@ -550,12 +584,12 @@ fn bag(out: &mut Out, paint: [u8; 3]) {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::super::{Cycle, KERB_M, Kerbs, lay_strip};
     use super::*;
     use crate::street_signs::corners::Way;
 
-    struct Flat;
+    pub struct Flat;
     impl Ground for Flat {
         fn ground(&self, _: DVec2) -> f32 {
             0.0
@@ -573,10 +607,14 @@ mod tests {
         paired: 1.0,
     };
 
-    /// The crossing at the origin of two streets 10 m wide.
     fn crossing() -> Crossing {
+        crossing_at(DVec2::ZERO)
+    }
+
+    /// The crossing at `at` of two streets 10 m wide.
+    pub fn crossing_at(at: DVec2) -> Crossing {
         let corner = |x: f64, z: f64| Corner {
-            kerb: DVec2::new(x, z) * 5.0,
+            kerb: at + DVec2::new(x, z) * 5.0,
             out: DVec2::new(x, z).normalize(),
             ways: [DVec2::X * x, DVec2::Y * z].map(|dir| Way {
                 dir,
@@ -585,15 +623,20 @@ mod tests {
             }),
         };
         Crossing {
-            at: DVec2::ZERO,
+            at,
             corners: [(1.0, 1.0), (-1.0, 1.0), (-1.0, -1.0), (1.0, -1.0)]
                 .map(|(x, z)| corner(x, z))
                 .to_vec(),
         }
     }
 
-    /// The four arms' sidewalks from 5 m on, `walk` m wide, beyond `cycle` lanes.
     fn arms(walk: f64, cycle: Cycle) -> Vec<Piece> {
+        arms_at(DVec2::ZERO, walk, cycle)
+    }
+
+    /// The sidewalks of the four arms of the crossing at `at` from 5 m on, `walk` m wide, beyond
+    /// `cycle` lanes.
+    pub fn arms_at(at: DVec2, walk: f64, cycle: Cycle) -> Vec<Piece> {
         let kerbs = Kerbs {
             sidewalk_m: [walk; 2],
             walked: true,
@@ -602,25 +645,35 @@ mod tests {
         };
         let mut pieces = Vec::new();
         for dir in [DVec2::X, DVec2::Y, -DVec2::X, -DVec2::Y] {
-            let line = (dir * 5.0, dir * 60.0);
+            let line = (at + dir * 5.0, at + dir * 60.0);
             let normals = [dir.perp(); 2];
             lay_strip(&mut pieces, &Flat, line, normals, 5.0, &kerbs, (0.0, 60.0));
         }
         pieces
     }
 
-    fn put(street: Vec<Piece>, bins: StreetBins, clear: &dyn Fn(DVec2) -> bool) -> Vec<StreetBin> {
+    /// Calls `run` with the site of streets that hold `street`.
+    pub fn on_site<T>(
+        street: Vec<Piece>,
+        clear: &dyn Fn(DVec2) -> bool,
+        run: impl FnOnce(&Site<Flat>) -> T,
+    ) -> T {
         let chunk = Chunk {
             street,
             ..Default::default()
         };
         let around = Around::of([&chunk].into_iter());
-        let site = Site {
+        run(&Site {
             ground: &Flat,
             around: &around,
             clear,
-        };
-        place(&site, &[crossing()], &mut |_| Some(bins))
+        })
+    }
+
+    fn put(street: Vec<Piece>, bins: StreetBins, clear: &dyn Fn(DVec2) -> bool) -> Vec<StreetBin> {
+        on_site(street, clear, |site| {
+            place(site, &[crossing()], &mut |_| Some(bins))
+        })
     }
 
     /// How far a bin is from the nearer street's middle, and along it from the other's.
@@ -691,6 +744,24 @@ mod tests {
         assert_eq!((bins.len(), here.len()), (7, 1));
         let along = off(here[0]).1;
         assert!([8.6f32, 10.2].iter().all(|p| (p - along).abs() >= 0.75));
+    }
+
+    #[test]
+    fn a_bin_keeps_off_a_mailbox() {
+        let mut street = arms(3.0, Cycle::None);
+        street.extend([8.6f32, 9.4, 10.2, 11.0].map(|along| {
+            Piece::Mailbox(super::super::mailboxes::Mailbox {
+                at: Vec3::new(along, 0.17, 5.55),
+                facing: 0.0,
+                design: timefly_core::settlement::city::mailboxes::MailboxDesign::Pillar,
+                paint: timefly_core::settlement::city::mailboxes::MailPaint::Red,
+            })
+        }));
+        let mailboxes: Vec<_> = street.iter().filter_map(Obstacle::of).collect();
+        assert_eq!(mailboxes.len(), 4);
+        for bin in put(street, BINS, &|_| true) {
+            assert!(mailboxes.iter().all(|m| m.clear_of(flat(bin.at))));
+        }
     }
 
     #[test]

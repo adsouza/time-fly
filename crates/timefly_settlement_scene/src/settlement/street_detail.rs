@@ -1,7 +1,7 @@
 //! The present-day streets' close detail ([`timefly_settlement::street_detail`]): sidewalks and
 //! kerbs, cycle lanes and tracks, crossings, traffic signals, bus stops and signs. The settlement tiles
 //! lay the pieces into their survey chunks; this builds a chunk's pieces, one mesh per colour
-//! and one for its shopfronts, awnings, signs and bins ([`super::shop_paint`]), only while the
+//! and one for its shopfronts, awnings, signs, bins and mailboxes ([`super::shop_paint`]), only while the
 //! camera is within [`SPAWN_M`] of it, and drops them past [`KEEP_M`]. Its bicycle racks
 //! ([`bike_racks`]) share a mesh a kind.
 
@@ -188,7 +188,8 @@ fn build(
             | Piece::Canopy(_)
             | Piece::StreetSign(_)
             | Piece::HighwaySign(_)
-            | Piece::StreetBin(_) => shops.push(piece.clone()),
+            | Piece::StreetBin(_)
+            | Piece::Mailbox(_) => shops.push(piece.clone()),
             Piece::BikeRack { ends, kind } => racks.push((*ends, *kind)),
             _ => other.push(piece.clone()),
         }

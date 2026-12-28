@@ -2610,7 +2610,7 @@ impl TileJob {
 
     /// Lays what hangs on the walls and stands by them once every building does: the awnings
     /// over tall buildings' doors, the shops round them, the street and highway signs
-    /// ([`crate::street_signs`]), and the bins at the corners.
+    /// ([`crate::street_signs`]), and the mailboxes and bins near the corners.
     fn seat_fronts_and_signs(
         &mut self,
         source: &SettlementSource,
@@ -2629,7 +2629,14 @@ impl TileJob {
         }
         let crossings = self.survey.crossings.clone();
         seat::put_up(&mut self.survey, &self.buildings, source, &ground);
-        crate::street_detail::street_bins::put_out(&mut self.survey, &crossings, source, &ground);
+        let rect = self.key.rect();
+        crate::street_detail::street_bins::put_out(
+            &mut self.survey,
+            &crossings,
+            rect,
+            source,
+            &ground,
+        );
     }
 
     /// Lays procedural ground-floor commercial storefronts on the street-facing walls of this
