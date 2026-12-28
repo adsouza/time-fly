@@ -220,6 +220,12 @@ Modern coastline
   Natural Earth, 1:10m land (version 5.1.1), public domain.
   Sampled on parallels spaced one arcminute apart. Made with Natural Earth.
 
+Manhattan's shopping streets
+  NYC Open Data: Storefronts Reported Vacant or Not (Department of Finance), Primary Land Use
+  Tax Lot Output (Department of City Planning) and Centerline (Office of Technology and
+  Innovation), read on 2026-12-27. https://opendata.cityofnewyork.us
+  The lots' fronts are joined into runs along each side of a street.
+
 Aerial tramways and gondolas
   (c) OpenStreetMap contributors. https://www.openstreetmap.org/copyright
   The separate data/aerialways/lines.bin database is available under ODbL 1.0.

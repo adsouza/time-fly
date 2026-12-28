@@ -35,6 +35,7 @@ pub mod material;
 pub use timefly_settlement::meshes;
 pub mod pools;
 pub mod roads;
+mod shop_paint;
 mod shop_signs;
 mod stepped;
 mod street_detail;
