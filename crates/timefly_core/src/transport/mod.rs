@@ -7,6 +7,7 @@ pub mod cable;
 pub mod elevated;
 pub mod escalator;
 pub mod historical;
+pub mod routes;
 pub mod stock;
 pub mod subway;
 pub mod trucks;

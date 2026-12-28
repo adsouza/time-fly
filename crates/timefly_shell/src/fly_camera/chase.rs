@@ -392,6 +392,21 @@ impl FlyChase {
     pub(crate) fn reset(&mut self) {
         *self = FlyChase::default();
     }
+
+    /// The fly was moved from `from` to where it is, and turned by `yaw`, by what it is in: the
+    /// camera comes along, and it is no motion of the fly's own.
+    pub(super) fn carry(&mut self, from: DVec3, fly: &FlyState, yaw: f32) {
+        let turn = DQuat::from_rotation_y(f64::from(yaw));
+        if let Some(held) = &mut self.glide.smooth {
+            *held = held.map(|v| turn * v);
+        }
+        if let Some(last) = &mut self.last {
+            last.pos_m += fly.pos_m - from;
+            last.yaw += yaw;
+            last.bounce = fly.bounce;
+            last.pushing = fly.pushing;
+        }
+    }
 }
 
 /// The camera's pose this frame and what the fly's drawn motion is measured against.

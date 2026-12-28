@@ -301,7 +301,15 @@ WRITERS = {
     # globe bench points the globe camera along its path.
     "GlobeLook": {"globe_flight.rs", "navigation/mod.rs", "session/snapshot.rs", "bench/globe.rs"},
     "GlobeChase": {"globe_flight.rs", "navigation/mod.rs", "session/snapshot.rs"},
-    "FlyChase": {"fly_camera/chase.rs", "navigation/mod.rs", "session/snapshot.rs"},
+    # A vehicle the fly is in takes its camera along.
+    "FlyChase": {
+        "fly_camera/chase.rs",
+        "fly_camera/mod.rs",
+        "navigation/mod.rs",
+        "session/snapshot.rs",
+    },
+    # The train the fly rides says how it moved; the fly's camera takes the move.
+    "FlyCarry": {"fly_camera/mod.rs", "subway.rs"},
     # The keys and pointer set the fly's intent; navigation clears it across a swap; the journey
     # bench scripts it.
     "FlightIntent": {"flight_input/mod.rs", "navigation/mod.rs", "bench/journey/mod.rs"},

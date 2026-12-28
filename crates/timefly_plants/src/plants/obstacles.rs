@@ -226,7 +226,16 @@ fn update_near_obstacles(
         // The nearest are chosen by their distance along the ground: the wood and the streets on
         // the hill above would take the place of the mine's own walls.
         let built = landmarks.as_deref().map_or(&[][..], |l| &l.0[..]);
-        let built = [built, SubwayObstacles::of(subway.as_deref(), true)].concat();
+        let subway = subway.as_deref();
+        let (inside, cars) = (
+            SubwayObstacles::of(subway, true),
+            SubwayObstacles::cars(subway, true),
+        );
+        let built = if SubwayObstacles::is_shut_in(subway) {
+            cars.to_vec()
+        } else {
+            [built, inside, cars].concat()
+        };
         near.set_if_neq(NearObstacles(with_moving(&[], &built, p)));
         tops.set_if_neq(NearTreeTops::default());
         *build = ObstacleBuild::default();
