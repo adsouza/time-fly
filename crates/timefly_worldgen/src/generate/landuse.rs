@@ -60,6 +60,9 @@
 //!   In a forest biome ([`forests::forest_biome`]) the clearing is then at least the ground out
 //!   of the forest, so the plants and the painted canopy thin to the map's cover there too;
 //!   elsewhere (steppe, savanna) the climate's open land keeps its own canopy and grass.
+//!   Iceland's texels hold the cover of its woods' own history at every stop
+//!   ([`timefly_core::vegetation::iceland`]), and are cleared to it alike, even at stops whose
+//!   land use is otherwise unknown.
 
 use std::collections::HashMap;
 
@@ -81,6 +84,7 @@ use timefly_core::settlement::params::SITE_CELL_M;
 use timefly_core::settlement::sites::{STREAM_KEEP, keep_bound, site_salt};
 use timefly_core::spatial::{TileRect, lattice_cells_seeded, seed_unit};
 use timefly_core::vegetation::forests::{self, FOREST_COVER, OpenMeans};
+use timefly_core::vegetation::iceland;
 
 /// How far (m) a village's fields reach: the weight falls to 1/e here (Uruk-period villagers
 /// farmed within a kilometre or two of home).
@@ -672,6 +676,7 @@ impl LandUsePass {
         let res = field.res();
         if !self.ready {
             field.landuse_mut().fill(LANDUSE_NONE);
+            self.clear_to_woods(field);
             self.row = res;
             return true;
         }
@@ -683,7 +688,8 @@ impl LandUsePass {
         for row in self.row..end {
             for col in 0..res {
                 let (x, z) = local_of(res, field.size_m, row, col);
-                let geo = render_to_geo(self.basis.local_to_dir(x, z));
+                let dir = self.basis.local_to_dir(x, z);
+                let geo = render_to_geo(dir);
                 let mut lu = values(steps, geo, self.age);
                 if gather && lu.cropland.is_some_and(|c| c > 0.0) {
                     let nearest = self
@@ -703,12 +709,15 @@ impl LandUsePass {
                 }
                 let (forest, flags) = forests::of_texel(field.forest()[i]);
                 let mut cleared = None;
-                if let Some(means) = &mut self.forest
-                    && flags & FOREST_COVER != 0
-                {
+                if flags & FOREST_COVER != 0 {
                     let open = forests::open_share(forest.cover);
-                    let (lat, lon) = geo_to_latlon(geo);
-                    lu = fit_to_forest(&lu, open, means.at(lat, lon));
+                    // Without a map to say where a HYDE cell's open ground lies, its fields only
+                    // keep off the woods.
+                    let mean_open = self.forest.as_mut().map_or(open, |means| {
+                        let (lat, lon) = geo_to_latlon(geo);
+                        means.at(lat, lon)
+                    });
+                    lu = fit_to_forest(&lu, open, mean_open);
                     if BiomeClass::from_u8(field.surface()[i][0]).is_some_and(forests::forest_biome)
                     {
                         cleared = Some(encode_landuse_share(Some(open as f32)));
@@ -726,10 +735,12 @@ impl LandUsePass {
                     *fade = (f64::from(*fade) * (1.0 - urban)).round().clamp(0.0, 255.0) as u8;
                 }
                 let clearing = &mut field.landuse_mut()[i][LANDUSE_CLEARING];
-                if let Some(cleared) = cleared
-                    && *clearing != LANDUSE_UNKNOWN
-                {
-                    *clearing = (*clearing).max(cleared);
+                if let Some(cleared) = cleared {
+                    if *clearing != LANDUSE_UNKNOWN {
+                        *clearing = (*clearing).max(cleared);
+                    } else if iceland::holds(self.age, dir) {
+                        *clearing = cleared;
+                    }
                 }
             }
             if gather {
@@ -739,6 +750,20 @@ impl LandUsePass {
         }
         self.row = end;
         self.row >= res
+    }
+
+    /// Where nothing is known of the land's use, clears a forest biome's texels to the cover of
+    /// the woods whose history is known all the same (Iceland's, long before HYDE).
+    fn clear_to_woods(&self, field: &mut Field) {
+        for i in 0..field.forest().len() {
+            let (forest, flags) = forests::of_texel(field.forest()[i]);
+            if flags & FOREST_COVER != 0
+                && BiomeClass::from_u8(field.surface()[i][0]).is_some_and(forests::forest_biome)
+            {
+                let open = forests::open_share(forest.cover) as f32;
+                field.landuse_mut()[i][LANDUSE_CLEARING] = encode_landuse_share(Some(open));
+            }
+        }
     }
 }
 

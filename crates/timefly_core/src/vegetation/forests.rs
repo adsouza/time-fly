@@ -239,13 +239,23 @@ pub fn map_for(age: YearsBp) -> Option<CalendarYear> {
 }
 
 /// A forest texel's bytes (module docs) at a Holocene region's texel at `age`, at a present-day
-/// latitude and longitude, with the trees' height ([`super::tree_heights`]) above the flags:
-/// [`FOREST_NONE`] before the Holocene ([`FOREST_MAX_AGE_Y`]).
-pub fn texel(age: YearsBp, lat: f64, lon: f64) -> [u8; 4] {
+/// latitude and longitude, `height_m` above the sea, with the trees' height
+/// ([`super::tree_heights`]) above the flags: [`FOREST_NONE`] before the Holocene
+/// ([`FOREST_MAX_AGE_Y`]). Iceland's come from its own woods' history at every stop
+/// ([`super::iceland`]).
+pub fn texel(age: YearsBp, lat: f64, lon: f64, height_m: f64) -> [u8; 4] {
+    let byte = |x: f64| (x.clamp(0.0, 1.0) * 255.0).round() as u8;
+    if let Some(woods) = super::iceland::forest(age, lat, lon, height_m) {
+        return [
+            byte(woods.cover),
+            byte(woods.needle),
+            byte(woods.deciduous),
+            FOREST_COVER | FOREST_KIND,
+        ];
+    }
     if age.0 > FOREST_MAX_AGE_Y {
         return FOREST_NONE;
     }
-    let byte = |x: f64| (x.clamp(0.0, 1.0) * 255.0).round() as u8;
     let oldest = map_years()[0];
     let kind = at(oldest, lat, lon);
     let (mut out, mut flags) = (FOREST_NONE, 0);

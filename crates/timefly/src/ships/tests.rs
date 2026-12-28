@@ -347,8 +347,9 @@ fn whole_hull(
 }
 
 /// Every kit's hull keeps to its type's length and beam and reaches its draft; its spars,
-/// cabins, funnels and sails keep to its length; and a boat stays a handful of draws of at most
-/// a couple of thousand triangles.
+/// cabins, funnels and sails keep to its length (a dragon reaches a little past it); and a boat
+/// stays a handful of draws of at most a couple of thousand triangles, a few hundred more where
+/// it is hung with shields.
 #[test]
 fn every_kit_keeps_to_its_hull() {
     let table = timefly_core::maritime::shipped_table();
@@ -377,10 +378,11 @@ fn every_kit_keeps_to_its_hull() {
         );
         let g = meshes::kit_geometry(&kit, &t.hull);
         let mut triangles = 0;
+        let reach = half_l + if kit.dragon.is_some() { 1.4 } else { 0.0 };
         for b in g.body.iter().map(|p| p.part.shape()) {
             triangles += meshes::triangle_count(&b.mesh());
             for p in b.positions() {
-                assert!(p.x.abs() <= half_l + 1e-3, "{}: {p:?}", t.id);
+                assert!(p.x.abs() <= reach + 1e-3, "{}: {p:?}", t.id);
             }
         }
         for (b, foot) in g
@@ -411,7 +413,8 @@ fn every_kit_keeps_to_its_hull() {
             + usize::from(g.oars.is_some())
             + usize::from(g.wheel.is_some());
         assert!(draws <= 8, "{}: {draws} draws", t.id);
-        assert!(triangles < 2_000, "{}: {triangles}", t.id);
+        let most = if kit.shields.is_some() { 2_800 } else { 2_000 };
+        assert!(triangles < most, "{}: {triangles}", t.id);
     }
     // The river types sail first.
     for id in [
@@ -466,6 +469,65 @@ fn cargo_ship_hull_closes_ends_and_extends_deck_to_bow_and_stern() {
     };
     assert!(has_deck_at(-1.0), "deck must reach stern ring");
     assert!(has_deck_at(1.0), "deck must reach bow ring");
+}
+
+/// A longship's stem and sternpost sweep clear of the water into a dragon that stands over the
+/// rail and looks ahead, and its shields hang along both sides over the oars' ports; a knarr, a
+/// merchant's ship, has neither.
+#[test]
+fn a_longship_carries_a_dragon_and_a_row_of_shields_a_side() {
+    let table = timefly_core::maritime::shipped_table();
+    let of = |id: &str| {
+        let t = table.types.iter().find(|t| t.id == id).unwrap();
+        (kits::kit(id).unwrap(), t.hull)
+    };
+    let (kit, h) = of("norse-longship");
+    let (half_l, half_b) = (h.length_m as f32 / 2.0, h.beam_m as f32 / 2.0);
+    let ends = meshes::bottom_m(&kit.form, 1.0, h.draft_m as f32);
+    assert!(ends > 2.0, "the stem's foot at {ends} m");
+    let g = meshes::kit_geometry(&kit, &h);
+    let points = |colour: usize| -> Vec<Vec3> {
+        let pieces = g.body.iter().filter(|p| p.colour == colour);
+        pieces
+            .flat_map(|p| p.part.shape().positions().to_vec())
+            .collect()
+    };
+    let stem = meshes::sheer_m(&kit.form, 1.0);
+    let head = points(kit.spar_colour)
+        .into_iter()
+        .filter(|p| p.x > half_l + 0.7)
+        .collect::<Vec<_>>();
+    assert!(!head.is_empty() && head.iter().all(|p| p.y > stem + 1.0));
+
+    let shields = kit.shields.unwrap();
+    let bosses = points(shields.boss_colour);
+    // Each boss stands farthest out at its middle.
+    let middles: Vec<Vec3> = bosses.chunks(bosses.len() / 64).map(|b| b[0]).collect();
+    assert_eq!(middles.len(), 64);
+    let oars = g.oars.as_ref().unwrap();
+    assert_eq!(oars.1.len(), 32);
+    for m in &middles {
+        let u = m.x / half_l;
+        let rail = half_b * meshes::half_beam_share(&kit.form, u);
+        assert!(m.z.abs() > rail - 0.05, "{m}: outside the rail at {rail}");
+        let near = |a: f32, b: f32| (a - b).abs() < 0.6;
+        let port = oars
+            .1
+            .iter()
+            .find(|(p, side)| near(p.x, m.x) && side * m.z > 0.0);
+        assert!(
+            port.is_some_and(|(p, _)| p.y < m.y - 0.3 && p.y > 0.3),
+            "{m}"
+        );
+    }
+    // Yellow and black by turns.
+    let [yellow, black] = shields
+        .colours
+        .map(|c| points(c).iter().filter(|p| p.x.abs() < 9.0).count());
+    assert_eq!(yellow, black);
+
+    let (knarr, _) = of("norse-knarr");
+    assert!(knarr.dragon.is_none() && knarr.shields.is_none());
 }
 
 /// Oars sweep aft through the water and come out of it to swing forward; the stern wheel's

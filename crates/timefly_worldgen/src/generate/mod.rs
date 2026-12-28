@@ -72,7 +72,7 @@ use timefly_core::region::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
 use timefly_core::region::tiles::SourceLevel;
 use timefly_core::region::{APRON_RES, APRON_SIZE_M, REGION_SIZE_M};
 use timefly_core::vegetation::continent::{Continent, continent_of_key};
-use timefly_core::vegetation::{forests, mangroves};
+use timefly_core::vegetation::{forests, iceland, mangroves};
 
 mod detail;
 pub mod ecology;
@@ -1456,8 +1456,9 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
             LatticeKey::Geographic(present) => {
                 let (lat, lon) = geo_to_latlon(render_to_geo(RenderDir(present)));
                 let age = self.spec.snapshot;
-                let forest = if h > 0.0 {
-                    forests::texel(age, lat, lon)
+                // Iceland's river beds at the sea's level too, or a forest is painted along them.
+                let forest = if h > 0.0 || iceland::holds(age, RenderDir(present)) {
+                    forests::texel(age, lat, lon, h)
                 } else {
                     forests::FOREST_NONE
                 };

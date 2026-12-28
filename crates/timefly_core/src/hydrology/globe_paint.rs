@@ -13,8 +13,9 @@ use super::EraHydrology;
 use super::climate::RegionClimate;
 use crate::cube::{CubeFace, texel_center_dir};
 use crate::deep_time::YearsBp;
+use crate::geo::RenderDir;
 use crate::region::biome::{
-    VegetationEra, effective_biome, snowline_raise_m, surface_biome, vegetation_era,
+    BiomeClass, VegetationEra, effective_biome, snowline_raise_m, surface_biome, vegetation_era,
 };
 use crate::region::coarse::CoarseField;
 use crate::work::Checkpoint;
@@ -109,6 +110,21 @@ impl GlobeBiomes {
             }
         }
         GlobeBiomes { n, era, biomes }
+    }
+
+    /// Gives every land texel the biome `take` has for its direction and its own biome.
+    pub fn retake(&mut self, take: impl Fn(RenderDir, BiomeClass) -> BiomeClass) {
+        let n = self.n;
+        let mut texels = self.biomes.iter_mut();
+        for face in CubeFace::ALL {
+            for row in 0..n {
+                for (col, texel) in (0..n).zip(&mut texels) {
+                    if let Some(biome) = BiomeClass::from_u8(*texel) {
+                        *texel = take(texel_center_dir(face, col, row, n), biome) as u8;
+                    }
+                }
+            }
+        }
     }
 
     /// The bytes the biomes hold.
