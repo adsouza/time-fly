@@ -116,7 +116,8 @@ pub enum Division {
 /// Platforms and tracks side by side.
 #[derive(Clone, Debug, serde::Deserialize)]
 pub struct Hall {
-    /// How far (m) its platforms lie under the datum.
+    /// How far (m) its platforms lie under the datum; an elevated station has no use for it.
+    #[serde(default)]
     pub depth: f64,
     pub axis: Vec<[f64; 2]>,
     /// The offsets of its two walls.
@@ -371,11 +372,15 @@ impl Opening {
     /// Whether `p` is within `margin` metres of the stair or in the way of people going down it:
     /// nothing else may stand on the sidewalk there.
     pub fn in_the_way(&self, p: DVec2, margin: f64) -> bool {
-        let [centre, axis, half] = self.ground();
-        let d = p - centre;
-        let off = DVec2::new(d.dot(axis), d.dot(axis.perp())).abs();
-        off.cmple(half + margin).all()
+        on_ground(self.ground(), p, margin)
     }
+}
+
+/// Whether `p` is within `margin` metres of the `ground` a stair takes ([`Opening::ground`]).
+pub fn on_ground([centre, axis, half]: [DVec2; 3], p: DVec2, margin: f64) -> bool {
+    let d = p - centre;
+    let off = DVec2::new(d.dot(axis), d.dot(axis.perp())).abs();
+    off.cmple(half + margin).all()
 }
 
 /// The street stairs open in `year` within `reach_m` of `near`, in the region of `basis`.

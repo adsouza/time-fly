@@ -78,6 +78,8 @@ mod tests {
             style,
             rise: [8.; 2],
             pier: true,
+            rails: [true; 2],
+            bent: None,
         };
         let mut structure = Structure::default();
         let support = structure.urban_span(span, &urban::Beds::default()).unwrap();
