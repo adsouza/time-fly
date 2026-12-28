@@ -12,6 +12,9 @@ pub mod stock;
 pub mod subway;
 pub mod trucks;
 
+// No line, but where the trucks' containers come ashore.
+pub mod docks;
+
 use crate::{
     deep_time::CalendarYear,
     geo::{geo_to_render, latlon_to_geo},

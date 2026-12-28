@@ -3,6 +3,9 @@ use std::time::Duration;
 use bevy::time::TimeUpdateStrategy;
 use timefly_settlement::ranking::Ranking;
 
+use timefly_core::transport::trucks::liveries::LIVERIES;
+use timefly_settlement::trucks::PAINTS;
+
 use super::*;
 use crate::application::flight::FlyState;
 use crate::scene::obstacles::mobile::{self, Mobile};
@@ -56,6 +59,7 @@ fn app(year: i32) -> App {
     let mut app = scene_tests::scene_app(&grid);
     app.init_resource::<SettlementTiles>()
         .init_resource::<Trucks>()
+        .init_resource::<Looks>()
         .init_resource::<Assets<Image>>()
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
             50,
