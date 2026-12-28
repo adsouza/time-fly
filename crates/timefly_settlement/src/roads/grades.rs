@@ -2,7 +2,7 @@
 //! A grade travels along shared map vertices, never across intersecting lines.
 use super::openings::Carriageway;
 use super::*;
-use crate::street_detail;
+use crate::{street_detail, street_signs};
 use timefly_core::cell_map::{CellMap, CellSet};
 use timefly_core::deep_time::{CalendarYear, YearCe};
 use timefly_core::settlement::architecture::{Design, brownstone_share, rowhouse_at};
@@ -368,6 +368,8 @@ impl Network {
             return;
         }
         let junctions = self.furnish_junctions(lo, hi);
+        survey.crossings =
+            street_signs::corners::of_network(&streets, &junctions, &inside, key.checker());
         let furniture = if present {
             mapped
         } else {
@@ -548,6 +550,11 @@ impl Network {
         self.draw_landings(source, key, survey);
         if !self.furnished {
             self.furnished = true;
+            if survey.detail.street() {
+                survey.highway_spots = street_signs::highways::spots(&self.profiles, &|p| {
+                    key.rect().contains(p.x, p.y)
+                });
+            }
             if survey.detail.street() && !self.streets.is_empty() {
                 self.furnish(source, key, survey);
             }
