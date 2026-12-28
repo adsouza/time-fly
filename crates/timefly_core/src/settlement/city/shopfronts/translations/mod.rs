@@ -114,7 +114,7 @@ impl SignLanguage {
     }
 
     /// Whether this language only provides names for ancient/early-medieval shop entries
-    /// (`ANCIENT_SHOP_START..SHOP_COUNT`).
+    /// (`ANCIENT_SHOP_START..ANCIENT_SHOP_END`).
     pub const fn is_classical(self) -> bool {
         matches!(self, Self::Latin | Self::Sanskrit)
     }
@@ -163,10 +163,12 @@ pub fn shop_name(id: u16, lang: SignLanguage) -> &'static str {
         SignLanguage::English => super::SHOPS[idx].name,
         SignLanguage::Latin => idx
             .checked_sub(ANCIENT_SHOP_START)
-            .map_or("", |k| la::ANCIENT_NAMES[k]),
+            .and_then(|k| la::ANCIENT_NAMES.get(k).copied())
+            .unwrap_or(""),
         SignLanguage::Sanskrit => idx
             .checked_sub(ANCIENT_SHOP_START)
-            .map_or("", |k| sa::ANCIENT_NAMES[k]),
+            .and_then(|k| sa::ANCIENT_NAMES.get(k).copied())
+            .unwrap_or(""),
         _ => TABLES[lang as usize - 1][idx],
     }
 }
@@ -886,6 +888,13 @@ pub fn sign_place(geo: GeoDir, year: YearCe) -> Option<SignPlace> {
     Some(SignPlace { lang, country })
 }
 
+/// The recorded city nearest to `geo` in `year`, and the country it lies in today.
+pub fn nearest_city(geo: GeoDir, year: YearCe) -> Option<(&'static str, &'static str)> {
+    let city = nearest_recorded_city(geo, year)?;
+    let country = todays_country(&city.name).unwrap_or(&city.country);
+    Some((&city.name, country))
+}
+
 /// The country of the cities the table lists under an older one's name.
 fn todays_country(city: &str) -> Option<&'static str> {
     match city {
@@ -899,7 +908,9 @@ fn todays_country(city: &str) -> Option<&'static str> {
 mod tests {
     use super::*;
     use crate::geo::latlon_to_geo;
-    use crate::settlement::city::shopfronts::{SHOPS, SOLE_MATES_COBBLER, SOLE_MATES_FISH};
+    use crate::settlement::city::shopfronts::{
+        ANCIENT_SHOP_END, SHOPS, SOLE_MATES_COBBLER, SOLE_MATES_FISH,
+    };
 
     fn lang_at(lat: f64, lon: f64, year: f64) -> Option<SignLanguage> {
         sign_language(latlon_to_geo(lat, lon), YearCe(year))
@@ -915,20 +926,20 @@ mod tests {
         );
         for lang in SignLanguage::ALL {
             if lang.is_classical() {
-                for id in 0..ANCIENT_SHOP_START as u16 {
+                for id in (0..ANCIENT_SHOP_START).chain(ANCIENT_SHOP_END..SHOP_COUNT) {
                     assert_eq!(
-                        shop_name(id, lang),
+                        shop_name(id as u16, lang),
                         "",
-                        "classical language {lang:?} must be empty for modern shop {id}"
+                        "classical language {lang:?} must be empty for non-ancient shop {id}"
                     );
                 }
             }
-            let start = if lang.is_classical() {
-                ANCIENT_SHOP_START as u16
+            let (start, end) = if lang.is_classical() {
+                (ANCIENT_SHOP_START as u16, ANCIENT_SHOP_END as u16)
             } else {
-                0
+                (0, SHOP_COUNT as u16)
             };
-            for id in start..SHOP_COUNT as u16 {
+            for id in start..end {
                 let s = shop_name(id, lang);
                 assert!(!s.is_empty(), "empty name in {lang:?} at {id}");
                 assert_eq!(s.trim(), s, "untrimmed name {s:?} in {lang:?} at {id}");
@@ -971,12 +982,12 @@ mod tests {
             (SignLanguage::Korean, is_hangul),
         ];
         for &(lang, pred) in checks {
-            let start = if lang.is_classical() {
-                ANCIENT_SHOP_START as u16
+            let (start, end) = if lang.is_classical() {
+                (ANCIENT_SHOP_START as u16, ANCIENT_SHOP_END as u16)
             } else {
-                0
+                (0, SHOP_COUNT as u16)
             };
-            for id in start..SHOP_COUNT as u16 {
+            for id in start..end {
                 let s = shop_name(id, lang);
                 assert!(has_range(s, pred), "{lang:?}[{id}] = {s:?} missing script");
             }
@@ -985,13 +996,13 @@ mod tests {
             if lang == SignLanguage::English {
                 continue;
             }
-            let start = if lang.is_classical() {
-                ANCIENT_SHOP_START
+            let (start, end) = if lang.is_classical() {
+                (ANCIENT_SHOP_START, ANCIENT_SHOP_END)
             } else {
-                0
+                (0, SHOP_COUNT)
             };
-            let total = SHOP_COUNT - start;
-            let same = (start..SHOP_COUNT)
+            let total = end - start;
+            let same = (start..end)
                 .filter(|&i| shop_name(i as u16, lang) == SHOPS[i].name)
                 .count();
             assert!(

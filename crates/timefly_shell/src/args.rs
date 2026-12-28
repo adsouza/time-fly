@@ -202,6 +202,11 @@ pub struct LaunchArgs {
     /// that renders offscreen never shows a window or takes the focus (macOS: the app is not
     /// activated either). Native only.
     pub background: bool,
+    /// Set by a capture tour's own flag: take what the assets folder lacks from the game's
+    /// download cache, and from the network unless `TIMEFLY_OFFLINE` is set, as play does
+    /// (`crate::downloads`). Without it a [`LaunchArgs::background`] launch reads only the
+    /// folder. The benches never look further. Native only.
+    pub game_cache: bool,
     /// Set by the capture tours, not a flag: make no sound and leave the audio device closed
     /// (`crate::audio`).
     pub silent: bool,

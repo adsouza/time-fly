@@ -9,7 +9,13 @@
 //! would. `--show-window`, anywhere among the arguments, opens it shown and focused as before;
 //! `time` without `--offscreen` draws to the window, so it always shows it.
 //!
-//! `--batch <shots.txt>` (or `--batch=<shots.txt>`, beside nothing but `--show-window`) takes
+//! `--game-cache`, anywhere among the arguments, takes the terrain, railways, buildings, streets
+//! and world tables that the assets folder lacks from the game's download cache, and from the
+//! network unless `TIMEFLY_OFFLINE` is set, as the game itself does. So the folder needs only what
+//! Git holds and the baked globe and climate. A shot then waits for its files, up to
+//! [`FILES_WAIT_SECS`]. Without the flag a tour reads the folder alone.
+//!
+//! `--batch <shots.txt>` (or `--batch=<shots.txt>`, beside nothing but [`BATCH_FLAGS`]) takes
 //! many shots in one run, so the app starts once: each line of the file is one shot, written as
 //! this command line's arguments without the program's name, e.g.
 //!
@@ -320,6 +326,7 @@ use timefly::cloud::CloudDensity;
 use timefly::creature::{FlyPose, dragonfly_wings_mesh};
 use timefly::diagnostics;
 use timefly::diagnostics::gpu_time::{GpuFrameMeasured, GpuFrameTime};
+use timefly::downloads::ToolDownloads;
 use timefly::flight_input::LEAVE_KEY;
 use timefly::flight_input::{CRUISE_RANGE, FlightInputSystems, FlightIntent, clamp_axes};
 use timefly::fly_camera::flight_surface_m;
@@ -389,6 +396,13 @@ const LOW_SHOT_FRAMES: u32 = 4;
 const WIRE_FRAMES: u32 = 20;
 /// `high` mode with a `LATER_S`: this many more down shots, `LATER_S` seconds apart.
 const DOWN_BURST: u32 = 6;
+/// `--game-cache`: how long no download may have been under way before a shot (s). The railways
+/// are laid within it once their files are in.
+const FILES_QUIET_SECS: f32 = 3.0;
+/// The same after a read that failed: the game asks a busy server again within 10 s.
+const FILES_RETRY_SECS: f32 = 12.0;
+/// The longest a shot waits for its downloads after the settle (s).
+const FILES_WAIT_SECS: f32 = 120.0;
 /// Frames after the last shot before exiting.
 const DONE_FRAMES: u32 = 240;
 /// Seconds to wait for the region.
@@ -889,8 +903,48 @@ type Skim<'w, 's> = (
         Option<Res<'w, UnderView>>,
         Option<Res<'w, Beside>>,
         Option<Res<'w, BesideMet>>,
+        Option<Res<'w, FilesIn>>,
     ),
 );
+
+/// `--game-cache`: when the downloads will have been quiet for long enough to shoot.
+#[derive(Resource, Default)]
+struct FilesIn {
+    /// In real seconds; pushed on while one is under way.
+    at: f32,
+    failed: usize,
+}
+
+impl FilesIn {
+    fn note(&mut self, under_way: bool, failed: usize, now: f32) {
+        if under_way {
+            self.at = self.at.max(now + FILES_QUIET_SECS);
+        }
+        if failed > self.failed {
+            warn!(
+                failed = failed - self.failed,
+                "region tour: map files not loaded; the picture may lack them"
+            );
+            self.failed = failed;
+            self.at = self.at.max(now + FILES_RETRY_SECS);
+        }
+    }
+
+    /// Whether a shot that began to settle at `since` may be taken.
+    fn ready(&self, since: f32, now: f32) -> bool {
+        now >= self.at || now - since >= SETTLE_SECS + FILES_WAIT_SECS
+    }
+}
+
+fn watch_files(
+    downloads: Option<Res<ToolDownloads>>,
+    real: Res<Time<Real>>,
+    mut files: ResMut<FilesIn>,
+) {
+    if let Some(d) = downloads {
+        files.note(d.under_way(), d.failed(), real.elapsed_secs());
+    }
+}
 
 type TourFlight<'w> = (
     Res<'w, Navigation>,
@@ -920,8 +974,8 @@ fn tour(
     skim: Skim<'_, '_>,
 ) {
     let (nav, mut fly, region, time, provenance) = flight;
-    let ((near, tops), mut bumped, plants, (settlements, boat, aloft, camp, under, beside, met)) =
-        skim;
+    let ((near, tops), mut bumped, plants, held) = skim;
+    let (settlements, boat, aloft, camp, under, beside, met, files) = held;
     let beside = beside.zip(met);
     let bumps: Vec<FlyBumped> = bumped.read().copied().collect();
     for b in &bumps {
@@ -1029,6 +1083,9 @@ fn tour(
                 tour.step = Step::WaitRegion;
                 return;
             }
+            if files.is_some_and(|f| !f.ready(tour.since, now)) {
+                return;
+            }
             if now - tour.since >= SETTLE_SECS && tour.mode == Mode::Time {
                 info!(agl_m = tour.agl_m, "region tour: timing frames");
                 tour.step = Step::Timing;
@@ -1042,6 +1099,8 @@ fn tour(
                 tour.frames = 0;
             } else if now - tour.since >= SETTLE_SECS
                 && ((settlements.as_deref().is_none_or(SettlementTiles::settled)
+                    // The street trees come a frame or more after their streets.
+                    && plants.as_deref().is_none_or(PlantTiles::settled)
                     && boat.as_deref().is_none_or(|b| b.ready(now))
                     && aloft.as_deref().is_none_or(|a| a.ready(now))
                     && camp.as_deref().is_none_or(|c| c.ready(now))
@@ -2071,6 +2130,7 @@ fn shot_tour(
     status: Option<Res<GlobeRenderStatus>>,
     restore: Option<Res<ShotRestore>>,
     held: Option<Res<HeldCamera>>,
+    files: Res<FilesIn>,
     last_shot: Res<LastShot>,
     mut keys: ResMut<ButtonInput<KeyCode>>,
     mut globe: (GlobeTimeWriter, ResMut<GlobeFlightState>, ResMut<GlobeLook>),
@@ -2121,7 +2181,7 @@ fn shot_tour(
             }
         }
         ShotStep::Settle => {
-            if now - shot.since < SETTLE_SECS {
+            if now - shot.since < SETTLE_SECS || !files.ready(shot.since, now) {
                 return;
             }
             if shot.descend {
@@ -3384,7 +3444,13 @@ struct RunSettings {
     web_plants: Option<u32>,
     /// `--show-window`: open the window shown and focused, as before the background default.
     show_window: bool,
+    /// `--game-cache`: files the assets folder lacks come from the game's cache or the network.
+    game_cache: bool,
 }
+
+const GAME_CACHE_FLAG: &str = "--game-cache";
+/// The flags a batch's own command line may hold; they go to every line.
+const BATCH_FLAGS: [&str; 2] = ["--show-window", GAME_CACHE_FLAG];
 
 /// One shot: a `region_tour` command line, or one line of a batch.
 #[derive(Clone)]
@@ -3416,14 +3482,14 @@ struct ShotSpec {
 }
 
 /// The usage line.
-const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--eye-agl=M] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
+const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--game-cache] [--eye-agl=M] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
      [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|lowpath|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
-     [--from-shot <json>]\n   or: region_tour --batch <shots.txt> [--show-window]";
+     [--from-shot <json>]\n   or: region_tour --batch <shots.txt> [--show-window] [--game-cache]";
 
 /// Reads one shot's arguments (a command line's, or a batch line's).
 fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
     // The flags and `--from-shot <json>` may come anywhere; the rest are positional.
-    const FLAGS: [&str; 8] = [
+    const FLAGS: [&str; 9] = [
         "--require-water",
         "--night",
         "--no-dunes",
@@ -3432,6 +3498,7 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
         "--no-water",
         "--minimap",
         "--show-window",
+        GAME_CACHE_FLAG,
     ];
     let mut eye_agl = None;
     if let Some(i) = argv.iter().position(|a| a.starts_with("--eye-agl=")) {
@@ -3722,6 +3789,7 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
             no_water: flag("--no-water"),
             web_plants,
             show_window: flag("--show-window"),
+            game_cache: flag(GAME_CACHE_FLAG),
         },
         out,
         region,
@@ -3777,7 +3845,7 @@ fn split_line(line: &str) -> Result<Vec<String>, String> {
 
 /// Reads a batch file: one shot per line, as a `region_tour` command line's arguments (no
 /// program name), with blank lines and `#` comments skipped. `extra` (the batch command line's
-/// own `--show-window`) is added to every line. Each shot is returned with its line number.
+/// own [`BATCH_FLAGS`]) is added to every line. Each shot is returned with its line number.
 fn parse_batch(text: &str, extra: &[String]) -> Result<Vec<(usize, ShotSpec)>, String> {
     let mut shots = Vec::new();
     for (i, line) in text.lines().enumerate() {
@@ -3785,6 +3853,12 @@ fn parse_batch(text: &str, extra: &[String]) -> Result<Vec<(usize, ShotSpec)>, S
         let mut argv = split_line(line).map_err(|e| format!("line {n}: {e}"))?;
         if argv.is_empty() {
             continue;
+        }
+        if argv.iter().any(|a| a == GAME_CACHE_FLAG) {
+            // The tables are loaded before any line is read.
+            return Err(format!(
+                "line {n}: {GAME_CACHE_FLAG} goes on the command line, beside --batch"
+            ));
         }
         argv.extend(extra.iter().cloned());
         let shot = parse_shot(argv).map_err(|e| format!("line {n}: {e}"))?;
@@ -3924,14 +3998,25 @@ impl KeepAwake {
 
 fn main() -> AppExit {
     let mut argv: Vec<String> = std::env::args().skip(1).collect();
+    #[cfg(not(target_arch = "wasm32"))]
+    if argv.iter().any(|a| a == GAME_CACHE_FLAG)
+        && let Err(e) = timefly::tables::native::prepare_for_tool(
+            &bevy::asset::io::file::FileAssetReader::get_base_path().join("assets"),
+        )
+    {
+        eprintln!("the world tables did not load: {}", e.detail());
+        return AppExit::error();
+    }
     let shots = match take_batch_flag(&mut argv) {
         Err(e) => {
             eprintln!("{e}");
             return AppExit::error();
         }
         Ok(Some(path)) => {
-            if argv.iter().any(|a| a != "--show-window") {
-                eprintln!("--batch takes only --show-window beside it: put the rest on its lines");
+            if argv.iter().any(|a| !BATCH_FLAGS.contains(&a.as_str())) {
+                eprintln!(
+                    "--batch takes only {BATCH_FLAGS:?} beside it: put the rest on its lines"
+                );
                 return AppExit::error();
             }
             let parsed = std::fs::read_to_string(&path)
@@ -3995,6 +4080,7 @@ fn main() -> AppExit {
             .then(|| first.from_shot.clone())
             .flatten(),
         background,
+        game_cache: settings.game_cache,
         silent: true,
         ..default()
     });
@@ -4179,6 +4265,8 @@ fn main() -> AppExit {
         // The game's shots go to the tour's folder.
         app.insert_resource(ShotFolder(Some(first.out.clone())));
     }
+    app.init_resource::<FilesIn>()
+        .add_systems(First, watch_files.after(bevy::time::TimeSystems));
     app.init_resource::<BesideMet>();
     app.add_systems(
         PostUpdate,
@@ -4593,9 +4681,32 @@ out 800x600 27.175,78.042,0 taj-low shaded 200 --eye-agl=40 --pitch=-10
         let mine = |mode: &str| parse_batch(&format!("out 800x600 5,-74,0 mine {mode} -60\n"), &[]);
         assert_eq!(mine("high").unwrap()[0].1.agl_m, -60.0);
         assert!(mine("shaded").is_err());
-        // The batch command line's `--show-window` goes to every line.
-        let shown = parse_batch(text, &["--show-window".into()]).unwrap();
-        assert!(shown.iter().all(|(_, s)| s.settings.show_window));
+        // The batch command line's own flags go to every line.
+        assert!(!low.settings.game_cache);
+        let both = parse_batch(text, &BATCH_FLAGS.map(String::from)).unwrap();
+        assert!(
+            both.iter()
+                .all(|(_, s)| s.settings.show_window && s.settings.game_cache)
+        );
+        assert!(parse_batch("--game-cache out 800x600 1,2,0 a shaded\n", &[]).is_err());
+    }
+
+    #[test]
+    fn a_shot_waits_for_its_downloads_and_longer_after_a_failure_but_not_for_ever() {
+        let mut files = FilesIn::default();
+        files.note(false, 0, 10.0);
+        assert!(files.ready(10.0, 10.0), "no download, no wait");
+        files.note(true, 0, 12.0);
+        assert!(!files.ready(10.0, 12.0 + FILES_QUIET_SECS - 0.1));
+        assert!(files.ready(10.0, 12.0 + FILES_QUIET_SECS));
+        files.note(false, 1, 20.0);
+        assert!(!files.ready(10.0, 20.0 + FILES_RETRY_SECS - 0.1));
+        // The same failure is not waited out twice.
+        files.note(false, 1, 40.0);
+        assert!(files.ready(10.0, 40.0));
+        let late = 10.0 + SETTLE_SECS + FILES_WAIT_SECS;
+        files.note(true, 1, late);
+        assert!(!files.ready(11.0, late) && files.ready(10.0, late));
     }
 
     #[test]

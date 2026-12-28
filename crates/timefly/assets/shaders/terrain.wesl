@@ -478,6 +478,7 @@ const OUTLINE_SECTORS: u32 = 12u;
 const OUTLINE_CODE: u32 = 6u;
 // A landmark's clearing that is mown lawn (a campus): cells.w 1 in all but its ground.
 const LAWN_CODE: u32 = 7u;
+const FORECOURT_CODE: u32 = 8u;
 // A landmark's clearing (a pad or precinct, marked by cells.w) whose shorter half-side passes
 // CLEARING_WIDE_M (m) swings its edge inward by up to CLEARING_SWING_SHARE of the excess, at most
 // CLEARING_SWING_M (m; terrain/clearings.rs widens its buckets by as much), over
@@ -1222,6 +1223,8 @@ struct SettlementLand {
     open: f32,
     // Such a clearing that is mown lawn (cells.w LAWN_CODE).
     lawn: f32,
+    // Such a clearing that is paved (cells.w FORECOURT_CODE).
+    forecourt: f32,
     // References in this bucket, populated only within a parcel diagonal of an open landmark.
     parcel_refs: vec2<u32>,
     // References in this bucket, populated only within a parcel diagonal (and the grazing
@@ -1351,10 +1354,12 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
             } else {
                 let fade = clearing_fade(dist + wobble + swing);
                 land.cover.x = max(land.cover.x, fade);
-                if rect.cells.w == 1u || rect.cells.w == LAWN_CODE {
+                if rect.cells.w == 1u || rect.cells.w == LAWN_CODE || rect.cells.w == FORECOURT_CODE {
                     land.open = max(land.open, fade);
                     if rect.cells.w == LAWN_CODE {
                         land.lawn = max(land.lawn, fade);
+                    } else if rect.cells.w == FORECOURT_CODE {
+                        land.forecourt = max(land.forecourt, fade);
                     }
                     if dist <= MAX_PARCEL_DIAGONAL_M {
                         land.parcel_refs = vec2<u32>(start, count);
@@ -3074,7 +3079,7 @@ fn paint(
     }
     // Built ground, its edges, a laid district and a campus are painted with these.
     var town_brush: TownBrushes;
-    if lu.z > TOWN_BUILT.x - 0.12 || district.paved > 0.0 || district.lawn > 0.0 {
+    if lu.z > TOWN_BUILT.x - 0.12 || district.paved > 0.0 || district.lawn > 0.0 || district.forecourt > 0.0 {
         town_brush = town_brushes(xz);
     }
     // The clearing is the village's own ground, never field or forest (both are gone above).
@@ -3098,6 +3103,11 @@ fn paint(
         if district.lawn > 0.0 {
             let lawn = garden_lots(town_brush.lawns, footprint, 1.0 - surf.sand, surf.ground);
             c = mix(c, lawn, smoothstep(0.0, 0.5, district.lawn) * (1.0 - beach));
+        }
+        // A desert city's forecourts: without their paving the hotels stood on bare sand.
+        if district.forecourt > 0.0 {
+            let slabs = SURFACE_PLAZA * (0.9 + 0.1 * town_brush.lawns.x + 0.08 * town_brush.lawns.z);
+            c = mix(c, slabs, smoothstep(0.0, 0.5, district.forecourt) * (1.0 - beach));
         }
     }
     c *= 1.0 + grain * (0.16 * reduction + 0.78 * stands + 0.22 * (field_weight + field_cleared));

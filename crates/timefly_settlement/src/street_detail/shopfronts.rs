@@ -10,9 +10,10 @@ use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::settlement::city::shopfronts::{
     PharmacyEmblem, SHOPFRONTS_FROM_CE, SOLE_MATES_COBBLER, SOLE_MATES_FISH, ShopEra, ShopProp,
-    ShopRegions, ShopfrontSign, SignBadge, SignLanguage, pharmacy_emblem, pick_shop, shop,
-    shop_badge, shop_region, shop_uv, shopfront_sign, sole_mates_partner,
+    ShopRegions, ShopfrontSign, SignBadge, SignLanguage, allows_patio, pharmacy_emblem, pick_shop,
+    shop, shop_badge, shop_region, shop_uv, shopfront_sign, sole_mates_partner,
 };
+use timefly_core::settlement::city::street_detail::sidewalks_in;
 use timefly_geom::Builder;
 
 use super::generic::{hash_at, wire_model};
@@ -38,6 +39,12 @@ const LINEN_NATURAL: [u8; 3] = [214, 200, 174];
 
 const SALT_WALL: u32 = 0x540F_0001;
 const SALT_PICK: u32 = 0x540F_0002;
+const SALT_PATIO: u32 = 0x540F_0003;
+
+/// Minimum sidewalk clearance (m) required to place outdoor restaurant patio seating.
+pub const PATIO_MIN_SIDEWALK_M: f32 = 2.8;
+const PATIO_MIN_BAY_WIDTH_M: f32 = 4.2;
+const PATIO_CHANCE: f64 = 0.50;
 
 /// One street-facing ground-floor building wall eligible for commercial retail bays.
 #[derive(Copy, Clone, Debug)]
@@ -48,6 +55,7 @@ pub struct ShopWall {
     pub base_y: f32,
     pub height: f32,
     pub commercial_chance: f64,
+    pub sidewalk_m: f32,
 }
 
 fn hash_u64(p: DVec2, salt: u32) -> u64 {
@@ -162,6 +170,10 @@ pub fn place_shopfronts(
             (w.height * 0.45).clamp(3.1, 3.8)
         };
         let facing = yaw(w.out);
+        let patio_room = sidewalks_in(year)
+            && !ancient
+            && w.sidewalk_m >= PATIO_MIN_SIDEWALK_M
+            && bay_w as f32 >= PATIO_MIN_BAY_WIDTH_M;
         for (i, shop_id) in ids.into_iter().enumerate() {
             let t = 0.3 + (i as f64 + 0.5) * bay_w;
             let at_2d = w.a + axis * t + w.out * 0.04;
@@ -171,6 +183,10 @@ pub fn place_shopfronts(
             let wire_to = lang
                 .filter(|&l| shop_badge(shop_id, l) == SignBadge::TelegraphWire)
                 .and_then(|_| nearest_pole_front(at_2d, w.out, utility_poles));
+            let patio = patio_room
+                && allows_patio(shop_id)
+                && !ground.canal_within(at_2d + w.out * 2.0, CANAL_CLEAR_M)
+                && hash_at(at_2d, SALT_PATIO) < PATIO_CHANCE;
             pieces.push(Piece::Shopfront {
                 at: v3(at_2d, at_y),
                 facing,
@@ -181,6 +197,7 @@ pub fn place_shopfronts(
                 era,
                 emblem,
                 wire_to,
+                patio,
             });
         }
     }
@@ -199,13 +216,14 @@ pub(super) fn shopfront_model(
     era: ShopEra,
     emblem: PharmacyEmblem,
     wire_to: Option<Vec3>,
+    patio: bool,
 ) {
     if era.is_ancient() {
         ancient_shopfront_model(out, at, facing, width, height, shop_id, emblem);
     } else {
         let badge = lang.map_or(SignBadge::None, |l| shop_badge(shop_id, l));
         modern_shopfront_model(
-            out, at, facing, width, height, shop_id, era, badge, emblem, wire_to,
+            out, at, facing, width, height, shop_id, era, badge, emblem, wire_to, patio,
         );
     }
 }
@@ -297,6 +315,7 @@ fn ancient_shopfront_model(
         ShopEra::Ancient,
         emblem,
         SignBadge::None,
+        false,
     );
 }
 
@@ -312,6 +331,7 @@ fn modern_shopfront_model(
     badge: SignBadge,
     emblem: PharmacyEmblem,
     wire_to: Option<Vec3>,
+    patio: bool,
 ) {
     let entry = shop(shop_id);
     let rot = turn(facing);
@@ -417,7 +437,11 @@ fn modern_shopfront_model(
         era,
         emblem,
         badge,
+        patio,
     );
+    if patio {
+        super::shop_props::patio_model(out, at, facing, width, entry.awning, shop_id);
+    }
     if let Some(pole_top) = wire_to {
         let eave = pt(0.18, height - 0.10, 0.0);
         wire_model(out, eave, pole_top, 0.42);
@@ -523,6 +547,7 @@ mod tests {
                 era: ShopEra::Modern,
                 emblem,
                 wire_to: Some(Vec3::new(8.0, 8.0, 0.0)),
+                patio: false,
             };
             let built = model(&[p], DVec2::ZERO);
             assert!(!built.is_empty(), "shop {id} built empty geometry");
@@ -546,6 +571,7 @@ mod tests {
                 base_y: 0.0,
                 height: 10.0,
                 commercial_chance: 1.0,
+                sidewalk_m: 3.0,
             };
             let mut pieces = Vec::new();
             place_shopfronts(&mut pieces, &Flat, &basis, &[wall], &[], YearCe(2026.0));
@@ -596,6 +622,7 @@ mod tests {
             base_y: 0.0,
             height: 10.0,
             commercial_chance: 1.0,
+            sidewalk_m: 3.0,
         };
         let mut wet = Vec::new();
         place_shopfronts(&mut wet, &AllCanal, &basis, &[wall], &[], YearCe(2026.0));
@@ -611,6 +638,7 @@ mod tests {
             era: ShopEra::Modern,
             emblem: PharmacyEmblem::GreenCross,
             wire_to: None,
+            patio: false,
         };
         let meshes = shopfront_signs_meshes(&[piece], DVec2::ZERO);
         assert_eq!(meshes.len(), 1);
@@ -642,6 +670,7 @@ mod tests {
             base_y: 0.0,
             height: 10.0,
             commercial_chance: 1.0,
+            sidewalk_m: 3.0,
         };
         let tenochtitlan = crate::test_support::flat_source_at(19.43, -99.13, 10.)
             .grid
@@ -679,6 +708,7 @@ mod tests {
                 era: ShopEra::Modern,
                 emblem: PharmacyEmblem::GreenCross,
                 wire_to: None,
+                patio: false,
             },
             Piece::Shopfront {
                 at: Vec3::new(6.0, 0.0, 0.0),
@@ -690,6 +720,7 @@ mod tests {
                 era: ShopEra::Modern,
                 emblem: PharmacyEmblem::GreenCross,
                 wire_to: None,
+                patio: false,
             },
         ];
         let grouped = shopfront_signs_meshes(&mixed, DVec2::ZERO);
@@ -714,6 +745,7 @@ mod tests {
                 base_y: 0.0,
                 height: 10.0,
                 commercial_chance: 1.0,
+                sidewalk_m: 3.0,
             };
             let mut pieces = Vec::new();
             place_shopfronts(&mut pieces, &Flat, &paris, &[wall], &[], YearCe(2026.0));
@@ -740,6 +772,7 @@ mod tests {
                 era: ShopEra::Modern,
                 emblem: PharmacyEmblem::GreenCross,
                 wire_to: None,
+                patio: false,
             };
             model(&[p], DVec2::ZERO)
                 .values()
@@ -770,6 +803,7 @@ mod tests {
                     base_y: 0.0,
                     height: 10.0,
                     commercial_chance: 1.0,
+                    sidewalk_m: 3.0,
                 };
                 let mut pieces = Vec::new();
                 place_shopfronts(&mut pieces, &Flat, &basis, &[wall], &[], YearCe(2026.0));
@@ -838,6 +872,7 @@ mod tests {
                 base_y: 0.0,
                 height: 10.0,
                 commercial_chance: 1.0,
+                sidewalk_m: 3.0,
             };
             let mut jp = Vec::new();
             place_shopfronts(&mut jp, &Flat, &tokyo, &[wall], &[], YearCe(2026.0));
@@ -866,7 +901,7 @@ mod tests {
 
     #[test]
     fn ancient_cities_place_open_fronted_stalls_and_classical_signs() {
-        use timefly_core::settlement::city::shopfronts::ANCIENT_SHOP_START;
+        use timefly_core::settlement::city::shopfronts::{ANCIENT_SHOP_END, ANCIENT_SHOP_START};
         let walls: Vec<ShopWall> = (0..12)
             .map(|row| {
                 let y = row as f64 * 17.0;
@@ -877,6 +912,7 @@ mod tests {
                     base_y: 0.0,
                     height: 6.0,
                     commercial_chance: 1.0,
+                    sidewalk_m: 3.0,
                 }
             })
             .collect();
@@ -935,7 +971,7 @@ mod tests {
         let teotihuacan = place_at(19.69, -98.84, 300.0);
         assert!(teotihuacan.is_empty());
 
-        for id in ANCIENT_SHOP_START..SHOPS.len() {
+        for id in ANCIENT_SHOP_START..ANCIENT_SHOP_END {
             for lang in [None, Some(SignLanguage::Latin)] {
                 let p = Piece::Shopfront {
                     at: Vec3::ZERO,
@@ -947,6 +983,7 @@ mod tests {
                     era: ShopEra::Ancient,
                     emblem: PharmacyEmblem::MortarPestle,
                     wire_to: None,
+                    patio: false,
                 };
                 assert!(
                     !model(&[p], DVec2::ZERO).is_empty(),
@@ -973,6 +1010,7 @@ mod tests {
                 era,
                 emblem: PharmacyEmblem::GreenCross,
                 wire_to: None,
+                patio: false,
             };
             model(&[p], DVec2::ZERO)
                 .values()
@@ -983,5 +1021,146 @@ mod tests {
             verts(ShopEra::Modern) > verts(ShopEra::Historic),
             "expected Modern bank to include the 1970+ ATM bezel"
         );
+    }
+
+    #[test]
+    fn expanded_restaurants_build_geometry_and_respect_regions() {
+        use timefly_core::settlement::city::shopfronts::{ANCIENT_SHOP_END, ShopRegions};
+        for id in ANCIENT_SHOP_END..SHOPS.len() {
+            let p = Piece::Shopfront {
+                at: Vec3::ZERO,
+                facing: 0.0,
+                width: 5.0,
+                height: 3.4,
+                shop_id: id as u16,
+                lang: Some(SignLanguage::English),
+                era: ShopEra::Modern,
+                emblem: PharmacyEmblem::GreenCross,
+                wire_to: None,
+                patio: false,
+            };
+            assert!(
+                !model(&[p], DVec2::ZERO).is_empty(),
+                "restaurant {id} ({:?}) built empty geometry",
+                shop(id as u16).name
+            );
+        }
+        let find = |name: &str| SHOPS.iter().find(|s| s.name == name).unwrap();
+        assert_eq!(
+            find("All-Night Chrome Diner").regions,
+            ShopRegions::NORTH_AMERICA
+        );
+        assert_eq!(find("Edo Sushi Counter").regions, ShopRegions::EAST_ASIA);
+        let jollof = find("Jollof & Suya Kitchen").regions;
+        assert!(jollof.contains(ShopRegions::SUB_SAHARAN_AFRICA));
+        assert!(jollof.contains(ShopRegions::FRANGISTAN));
+        assert!(jollof.contains(ShopRegions::NORTH_AMERICA));
+        assert!(!jollof.contains(ShopRegions::EAST_ASIA));
+    }
+
+    #[test]
+    fn restaurant_patios_only_spawn_on_wide_sidewalks_for_eligible_restaurants() {
+        let paris = crate::test_support::flat_source_at(48.85, 2.35, 10.)
+            .grid
+            .spec
+            .frame()
+            .basis();
+        let walls = |sidewalk_m: f32| -> Vec<ShopWall> {
+            (0..250)
+                .map(|row| ShopWall {
+                    a: DVec2::new(0.0, row as f64 * 17.0),
+                    b: DVec2::new(22.0, row as f64 * 17.0),
+                    out: DVec2::Y,
+                    base_y: 0.0,
+                    height: 10.0,
+                    commercial_chance: 1.0,
+                    sidewalk_m,
+                })
+                .collect()
+        };
+        let mut wide = Vec::new();
+        place_shopfronts(&mut wide, &Flat, &paris, &walls(3.4), &[], YearCe(2026.0));
+        let mut saw_patio = false;
+        let mut saw_no_patio = false;
+        for p in &wide {
+            if let Piece::Shopfront { shop_id, patio, .. } = *p {
+                if patio {
+                    assert!(
+                        allows_patio(shop_id),
+                        "non-eligible shop {:?} got a patio",
+                        shop(shop_id).name
+                    );
+                    saw_patio = true;
+                } else if allows_patio(shop_id) {
+                    saw_no_patio = true;
+                }
+            }
+        }
+        assert!(saw_patio, "expected some eligible shops to get patios");
+        assert!(
+            saw_no_patio,
+            "expected not every eligible shop to get a patio"
+        );
+
+        for (label, sw, year) in [
+            ("narrow sidewalk", 2.2, 2026.0),
+            ("pre-sidewalk 1750", 3.4, 1750.0),
+            ("ancient 100", 3.4, 100.0),
+        ] {
+            let mut out = Vec::new();
+            place_shopfronts(&mut out, &Flat, &paris, &walls(sw), &[], YearCe(year));
+            assert!(
+                out.iter().all(|p| match p {
+                    Piece::Shopfront { patio, .. } => !patio,
+                    _ => true,
+                }),
+                "unexpected patio for {label}"
+            );
+        }
+
+        let verts = |shop_id: u16, patio: bool| -> usize {
+            let p = Piece::Shopfront {
+                at: Vec3::ZERO,
+                facing: 0.0,
+                width: 5.0,
+                height: 3.4,
+                shop_id,
+                lang: Some(SignLanguage::English),
+                era: ShopEra::Modern,
+                emblem: PharmacyEmblem::GreenCross,
+                wire_to: None,
+                patio,
+            };
+            model(&[p], DVec2::ZERO)
+                .values()
+                .map(|b| b.positions().len())
+                .sum()
+        };
+        for name in ["Corner Bistro & Brasserie", "Slice of Heaven"] {
+            let id = SHOPS.iter().position(|s| s.name == name).unwrap() as u16;
+            assert!(
+                verts(id, true) > verts(id, false),
+                "expected patio geometry for {name}"
+            );
+            let mut patio_only = HashMap::new();
+            super::super::shop_props::patio_model(
+                &mut patio_only,
+                Vec3::ZERO,
+                0.0,
+                5.0,
+                shop(id).awning,
+                id,
+            );
+            assert!(!patio_only.is_empty());
+            for b in patio_only.values() {
+                for pos in b.positions() {
+                    assert!(pos[0] <= 2.05, "{name} patio vertex x={} too far", pos[0]);
+                    assert!(pos[1] <= 2.30, "{name} patio vertex y={} too high", pos[1]);
+                    if pos[2] > 5.0 * 0.5 - 1.10 {
+                        assert!(pos[0] <= 0.25, "{name} patio blocks doorway at {:?}", pos);
+                    }
+                }
+            }
+        }
     }
 }

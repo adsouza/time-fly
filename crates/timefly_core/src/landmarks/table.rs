@@ -199,6 +199,10 @@ pub struct Ground {
     /// field away: in a town, whose built share grows neither, that is bare soil.
     #[serde(default)]
     pub lawn: bool,
+    /// Whether the cleared ground is paved like the city round it: a desert city's hotels stood
+    /// on bare sand.
+    #[serde(default)]
+    pub paved: bool,
     /// The year from which the landmark stands at the shore, as `kind` and `height_m` say. In a
     /// stage that starts before it the sea was lower and far off (a cave in what is now a sea
     /// cliff): the landmark then stands on a pad at the height of its own ground.

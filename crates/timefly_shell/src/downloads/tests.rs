@@ -319,3 +319,66 @@ fn cached_files_do_not_wait_behind_downloads() {
         .collect();
     assert_eq!(read(&reader, rail).unwrap(), b"cached");
 }
+
+/// A capture tool waits while a file is on its way and hears of one that could not be had.
+#[test]
+fn a_tool_sees_its_downloads_and_the_files_it_lacks() {
+    let tmp = tempfile::tempdir().unwrap();
+    let tool = ToolDownloads::default();
+    let mut reader = TileReader {
+        wanted_now: tool.wanted_now.clone(),
+        lacking: tool.lacking.clone(),
+        ..TileReader::new(FileAssetReader::new(tmp.path()), None, false)
+    };
+    reader.pins.insert("railways/525.rail".into(), pin(b"rail"));
+    let held = tool.wanted_now.hold();
+    assert!(tool.under_way());
+    drop(held);
+    assert!(!tool.under_way());
+    assert!(read(&reader, "railways/none.rail").is_err());
+    assert_eq!(tool.failed(), 0, "no such file is pinned");
+    assert!(read(&reader, "railways/525.rail").is_err());
+    assert_eq!(tool.failed(), 1);
+}
+
+#[test]
+fn a_tools_assets_folder_reaches_the_cache_only_when_asked() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (root, cache) = (tmp.path().join("assets"), tmp.path().join("cache"));
+    fs::create_dir_all(root.join("railways")).unwrap();
+    fs::create_dir(&cache).unwrap();
+    let rail = "railways/525.rail";
+    fs::write(cache.join(sha256_hex(b"cached")), b"cached").unwrap();
+    let mut assets = AssetFolder::with_missing(&root, Some(cache), false);
+    let pins = &mut assets.missing.as_mut().unwrap().pins;
+    pins.insert(rail.into(), pin(b"cached"));
+    assert_eq!(assets.read(rail).unwrap(), b"cached");
+    assert!(assets.read("railways/526.rail").is_err());
+    assert!(AssetFolder::new(&root).read(rail).is_err());
+    fs::write(root.join(rail), b"local").unwrap();
+    assert_eq!(assets.read(rail).unwrap(), b"local");
+    assert_eq!(AssetFolder::new(&root).read(rail).unwrap(), b"local");
+}
+
+/// The grids of the terrain are pinned by its manifest, from the cache as from the folder.
+#[test]
+fn a_tools_assets_folder_finds_the_grids_of_a_cached_manifest() {
+    let tmp = tempfile::tempdir().unwrap();
+    let id = "a".repeat(64);
+    let manifest = format!(
+        r#"{{"version":2,"generation":"{id}","tile_deg":5,"samples":301,
+        "overview":{{"bytes":4,"sha256":"{}"}},"tiles":[]}}"#,
+        sha256_hex(b"grid"),
+    );
+    for bytes in [manifest.as_bytes(), b"grid"] {
+        fs::write(tmp.path().join(sha256_hex(bytes)), bytes).unwrap();
+    }
+    let root = tmp.path().join("assets");
+    let mut assets = AssetFolder::with_missing(&root, Some(tmp.path().into()), false);
+    let pins = &mut assets.missing.as_mut().unwrap().pins;
+    pins.insert(TILE_MANIFEST_PATH.into(), pin(manifest.as_bytes()));
+    let overview = format!("data/tiles/{id}/overview.tfgrid");
+    assert!(assets.read(&overview).is_err());
+    assets.read(TILE_MANIFEST_PATH).unwrap();
+    assert_eq!(assets.read(&overview).unwrap(), b"grid");
+}

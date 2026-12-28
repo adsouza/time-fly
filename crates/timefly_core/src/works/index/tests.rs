@@ -20,10 +20,14 @@ const BLOCK: DVec2 = DVec2::new(60., 35.);
 /// Every lookup placement asks at a spot, by the name of its method.
 const LOOKUPS: &[(&str, Lookup)] = &[
     ("reserved", |w, p| w.reserved(p.x, p.y)),
-    ("reserved_ashore", |w, p| w.reserved_ashore(p.x, p.y)),
+    ("reserved_ashore", |w, p| w.reserved_ashore(p.x, p.y, 0.0)),
     ("within", |w, p| w.within(p.x, p.y, 25.)),
+    ("canal_near", |w, p| w.canal_near(p, 1.5)),
     ("overlaps_landmark", |w, p| {
         w.overlaps_landmark(p, DVec2::X, BLOCK)
+    }),
+    ("overlaps_stair", |w, p| {
+        w.overlaps_stair(p, DVec2::X, BLOCK)
     }),
     ("overlaps_wall", |w, p| w.overlaps_wall(p, DVec2::X, BLOCK)),
     ("walled_across", |w, p| w.walled_across(p, p + BLOCK)),
@@ -55,13 +59,11 @@ const WHOLE_REGION: [&str; 5] = ["is_empty", "works", "walls", "open_areas", "la
 fn turin() -> Works {
     let centre = geo_to_render(latlon_to_geo(45.07, 7.69));
     let spec = RegionSpec::new(centre, YearsBp(0.0), 1);
-    let supports = crate::transport::aerial::supports(&spec)
-        .into_iter()
-        .map(|f| landmarks::Area {
-            centre: f.centre,
-            axis: f.axis,
-            half: f.half,
-        });
+    let supports = crate::transport::supports(&spec, |_, _| true).map(|f| landmarks::Area {
+        centre: f.centre,
+        axis: f.axis,
+        half: f.half,
+    });
     Works::for_region(&spec)
         .with_canals(canals::shipped_courses(), &spec)
         .with_supports(supports)

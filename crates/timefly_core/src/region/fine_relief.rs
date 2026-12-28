@@ -18,6 +18,8 @@
 //!   country that is rugged all round (Colca, the Yarlung Tsangpo). Two boxes are no canyon:
 //!   Mount Olympus, and the bowl La Paz lies in under the edge of El Alto's plateau (owner,
 //!   2026-12-24, of the airport: "I thought it was on the edge of a cliff above the city!").
+//!   Later boxes sharpen the hills round historic towns, and those of the towns with the most
+//!   outdoor escalators.
 //! - **The rule.** [`FineRelief::residual_m`] is the box's residual read bilinearly, times a
 //!   weight rising from 0 on the box's edge to 1 at its `feather_m` inside it, so the ground
 //!   meets the coarse terrain without a step. The region generator adds it where the inner

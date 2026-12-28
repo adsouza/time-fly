@@ -6,8 +6,10 @@ use bevy_color::{Luminance, Mix};
 use bevy_math::prelude::*;
 use bevy_mesh::{Mesh, PrimitiveTopology};
 
+mod pierce;
 mod scutes;
 mod textured;
+pub use pierce::Hole;
 pub use scutes::{Scute, scutes};
 pub use textured::textured;
 

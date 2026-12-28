@@ -279,7 +279,7 @@ job. `flight_input` turns the devices into intent, `fly_camera` and `globe_fligh
 |---|---|
 | State and use cases | `clock`, `time`, `render_origin`, `application`, `region`, `flight_input`, `fly_camera`, `globe_flight`, `navigation`, `session` |
 | Adapters | `asset_retry`, `data`, `device_tilt`, `discoveries`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `usage`, `web_startup`, `window_memory`, `work` |
-| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `boulders`, `cloud`, `clusters`, `creature`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `night`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `webgl`, `wildlife`, `wildlife_bridge` |
+| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `boulders`, `cloud`, `clusters`, `creature`, `escalators`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `night`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `subway`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `webgl`, `wildlife`, `wildlife_bridge` |
 | Support & tools | `args`, `bench`, `build_features`, `check_data`, `diagnostics`, `gpu`, `hydro_check`, `ridged_bake`, `tables`, `task_pools`, `world_consistency` |
 <!-- /layers -->
 
@@ -614,6 +614,8 @@ tally (`discoveries`) says they saw. It never sends the page's address, which ca
 | `ScatterPlugin`, `BoulderPlugin`, `PlantPlugin` | `scatter`, `boulders`, `plants` | Instanced rocks and plants around the fly, and the obstacles the fly collides with near it. |
 | `SettlementPlugin` | `settlement` | Settlement tiles streamed around the camera, drawn with each culture's kit. |
 | `AerialwaysPlugin` | `aerialways` | Fits nearby passenger cables to the terrain and animates trams and gondolas. |
+| `EscalatorsPlugin` | `escalators` | Fits nearby outdoor escalators to the terrain and moves their steps. |
+| `SubwayPlugin` | `subway` | Lays out New York's subway stations near the fly, draws their entrances and insides, and publishes their rooms and obstacles. |
 | `RailwayPlugin` | `railways` | Streams dated track, reserves space for railways, builds bridges and viaducts and animates nearby trains. |
 | `ShipsPlugin` | `ships` | Vessel routes for the shown era, boats sailing on the region's drawn water, and boats moored at harbours. Marine wildlife shares its pool. |
 | `WildlifePlugin` | `wildlife` | Land, air and sea animals over the plant tiles and beside the boats, and their coat material. |
@@ -831,6 +833,16 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
 - **Aerialways** (`aerialways/`) project the [embedded line database](data/aerialways/README.md)
   into the current terrain grid. A line owns its structures and cabins under one floating-origin
   anchor. Cabins follow the same sampled spans as the cables, driven by virtual time.
+- **Escalators** (`escalators/`) fit the [mapped outdoor escalators](data/escalators/README.md)
+  near the fly to the drawn ground, where it climbs. A flight's steps are one mesh that slides a
+  step's length and starts again, its ends hidden under the landing plates.
+- **Subway** (`subway.rs`) draws New York's underground stations. The table of stations and the
+  rules for where the street is open are `timefly_core::transport::subway`; the plans, collision
+  shapes and models `timefly_railways::subway`. Whatever stands on a sidewalk asks
+  `subway::openings` and `Opening::in_the_way` to keep clear of a stair. The street is opened by
+  what draws it: the ground by `railways` through `TerrainRailCuts`, the roads and sidewalks by
+  the settlements' meshes (`Builder::pierce`). Under the street the fly's floor is
+  `Underground::stations`, as a mine's is `Underground::mines`.
 - **Railways** (`railways.rs`, `railways/bridge.rs`) load [5-degree tiles](data/README.md#railway-tracks)
   for the current region. A rebuild reads the tracks round the fly for 3 ms a frame
   (`railways/gather.rs`), then lays them in slices of its own. The tree and canopy streams
@@ -982,12 +994,19 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   between them, and say what suits their number of lanes (`highways`). Tall buildings have
   awnings over their doors, which take the place of a shop there (`canopies`). The lettering is
   drawn once for each language into an atlas (`settlement::street_signs` in the scene crate).
+- **Street trees**: `timefly_core`'s `settlement::city::street_trees` tells which cities planted
+  their streets in a year, how many of them, with what and behind which railing: a few recorded
+  ones before 1850, all of them after. `timefly_settlement::street_trees` notes the sides of the
+  streets as they are laid (`Row`) and plants them once the lamps, signs, awnings, racks,
+  mailboxes and bins are out, evenly from corner to corner. The railings are drawn with the
+  street detail. The trees join the plant tiles over them (`plants::street_trees`), so they
+  thin, sway and stand in the fly's way like any other.
 - **Bicycle racks and corner bins** (`street_detail::bike_racks`, `street_detail::street_bins`):
   the maps record neither, so the core's `city::bike_racks` and `city::street_bins` tell how many
   a country has in a year and of which designs. Racks stand along the kerbs once the lamps, poles
-  and stops do; bins go out last, a few steps from a corner's signs. A rack and its bicycles are
-  one of a few shared meshes a kind, drawn as entities of their own near the camera; bins join
-  their chunk's shops.
+  and stops do; bins go out after the signs, a few steps from a corner's. A rack and its
+  bicycles are one of a few shared meshes a kind, drawn as entities of their own near the
+  camera; bins join their chunk's shops.
 - **Postal mailboxes** (`street_detail::mailboxes`): the maps the game carries record none
   either. The core's `city::mailboxes` tells which design and paint a country's have in a year,
   from 1850 on, and whether a second box for other mail stands beside them. The Earth is ruled in
@@ -1222,7 +1241,10 @@ The same code builds for both targets. The main differences are:
   that a slim install leaves out: four at a time, closest to the fly first. It stands aside while
   the game waits for a download, holds back after a failure, and carries on at the next launch.
   Set `TIMEFLY_OFFLINE=1` to disable HTTPS. Benchmarks, background captures and headless checks
-  bypass the wrapper and need local packs for surveyed scenery.
+  bypass the wrapper and need local packs for surveyed scenery. With `--game-cache` the picture
+  tools `region_tour` and `globe_shot` use it too, without the downloads ahead of need, and
+  `region_tour` waits for a shot's files before taking it. The assets folder then needs only what
+  Git holds and the baked globe and climate.
 - **Linux packages.** CI builds slim packages by default; full packages are opt-in via the
   `full` `workflow_dispatch` input. Full packages ship all runtime surveys. Slim packages retain dated
   OSM roads, industry, piers and the globe's borders. They download OpenHistoricalMap roads,
@@ -1262,7 +1284,8 @@ The same code builds for both targets. The main differences are:
   For missing files, `tables::native` checks the digest cache, then Pages, then the repository
   that keeps the table: Time Fly Data at its pinned commit, or this one at the last Git revision
   touching the tables when known. Only verified downloads
-  enter the cache. Tools and benchmarks read local files only. Offline play can use cached files.
+  enter the cache. Tools and benchmarks read local files only, but for the picture tools
+  with `--game-cache`. Offline play can use cached files.
   Run `cargo test --locked -p timefly --lib tables::native::tests::cold_start_then_offline -- --ignored`
   to exercise a fresh cache, an offline restart and repair of a corrupt entry.
 

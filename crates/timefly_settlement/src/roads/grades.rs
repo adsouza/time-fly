@@ -69,6 +69,8 @@ struct StreetEnd {
 #[derive(Clone, Default)]
 struct Node {
     lift: f64,
+    /// Whether an escalator starts or ends here ([`Network::meet_escalators`]).
+    grounded: bool,
     has_level_edge: bool,
     has_road_edge: bool,
     /// Whether a way that isn't stepped ([`Edge::stepped`]) meets here.
@@ -118,9 +120,24 @@ impl Network {
         }
         let key = node(p);
         let n = self.nodes.entry(key).or_default();
-        if lift > n.lift {
+        if lift > n.lift && !n.grounded {
             n.lift = lift;
             self.queue.push_back(key);
+        }
+    }
+
+    /// Brings the footpaths by the ends of the region's escalators, which stand on the ground,
+    /// down to it.
+    fn meet_escalators(&mut self, source: &SettlementSource) {
+        if source.escalators.is_empty() {
+            return;
+        }
+        for (k, n) in &mut self.nodes {
+            let at = k.as_dvec2() / 1000.;
+            if n.all_path_edges() && super::escalators::landing(at, &source.escalators) {
+                n.grounded = true;
+                n.lift = 0.;
+            }
         }
     }
 
@@ -351,6 +368,39 @@ impl Network {
         }
     }
 
+    /// The sides of an older stop's city streets that are drawn without kerbs, for its street
+    /// trees.
+    fn old_tree_rows(
+        &self,
+        source: &SettlementSource,
+        key: SettlementTileKey,
+    ) -> Vec<crate::street_trees::Row> {
+        use timefly_core::settlement::city::{footprint, street_trees};
+        /// The narrowest street (m) with trees: a lane has no room beside its carts.
+        const LEAST_M: f64 = 5.0;
+        let snapshot = source.grid.spec.snapshot;
+        if snapshot.year() == CalendarYear::PRESENT || !street_trees::any_in(snapshot.date()) {
+            return Vec::new();
+        }
+        let rect = key.rect();
+        let basis = source.grid.spec.frame().basis();
+        let in_city =
+            |p: DVec2| footprint::built_over(&source.city_footprints, basis.local_to_dir(p.x, p.y));
+        let level = |p: DVec2| self.nodes.get(&node(p)).is_none_or(|n| n.lift <= 0.3);
+        let streets = self.edges.iter().filter(|e| {
+            let middle = (e.a + e.b) * 0.5;
+            !e.path
+                && e.kerbs.is_none()
+                && e.crossing == 0
+                && e.width >= LEAST_M
+                && rect.contains(middle.x, middle.y)
+                && level(e.a)
+                && level(e.b)
+                && in_city(middle)
+        });
+        crate::street_trees::rows_of_roads(streets.map(|e| (e.a, e.b, e.width * 0.5)))
+    }
+
     /// Lays the tile's street furniture on its streets and junctions: the mapped furniture at
     /// the Present stop, an older stop's era signals ([`era_signals`]) before it.
     fn furnish(&self, source: &SettlementSource, key: SettlementTileKey, survey: &mut Survey) {
@@ -380,6 +430,7 @@ impl Network {
         if streets.is_empty() {
             return;
         }
+        survey.tree_rows = crate::street_trees::rows_of_streets(&streets);
         let junctions = self.furnish_junctions(lo, hi);
         survey.crossings =
             street_signs::corners::of_network(&streets, &junctions, &inside, key.checker());
@@ -527,6 +578,7 @@ impl Network {
     pub fn step(&mut self, source: &SettlementSource, key: SettlementTileKey, survey: &mut Survey) {
         if !self.checked_gaps {
             self.checked_gaps = true;
+            self.meet_escalators(source);
             self.suppress_dead_end_piers(source, survey);
             if !self.queue.is_empty() {
                 self.close_gaps(source, survey);
@@ -571,6 +623,9 @@ impl Network {
             if survey.detail.street() && !self.streets.is_empty() {
                 self.file_mouths();
                 self.furnish(source, key, survey);
+            }
+            if survey.detail.street() {
+                survey.tree_rows.extend(self.old_tree_rows(source, key));
             }
         }
         for _ in 0..128 {
@@ -1145,7 +1200,7 @@ fn clamp_coarse_clearance(h: f32, coarse4: f32, coarse5: f32) -> f32 {
 }
 
 /// The drawn ground of a source, for the street pieces.
-struct SourceGround<'a>(&'a SettlementSource);
+pub(crate) struct SourceGround<'a>(pub(crate) &'a SettlementSource);
 
 /// A drawn street's ground for its kerbs: the terrain beside it, and its carriageway at the
 /// height the road strip is drawn at (on a bank by the shore, in a valley, on a ramp).
@@ -1776,4 +1831,55 @@ fn detached_all_wet_pier_fragment_is_dropped_and_multi_segment_pier_stays_flat()
         survey2.chunks.values().all(|c| c.freeways.is_empty()),
         "multi-segment T-shaped waterfront pier must stay at quay height, not lifted as a bridge"
     );
+}
+
+/// A footbridge that ends at an escalator's foot comes down to it: Hong Kong's walkways hung
+/// 3 m over the escalators between them (render, 2026-12-27).
+#[test]
+fn a_footbridge_comes_down_to_an_escalator() {
+    let mut source = crate::test_support::flat_source_at(0., 0., 10.);
+    let key = SettlementTileKey { ix: 0, iz: 0 };
+    let lo = DVec2::from(key.rect().min_m);
+    let bridge: Road = serde_json::from_str("[1,1900,2027,2,1,1,0,0,[[0,0],[20000,0]]]").unwrap();
+    let bridge = Road { path: 1, ..bridge };
+    let heights = |source: &SettlementSource| {
+        let mut survey = Survey::default();
+        let mut net = Network::default();
+        let [a, b, c] = [10., 40., 70.].map(|x| DVec2::new(x, 20.));
+        for ends in [[a, b], [b, c]] {
+            let bounds = [lo, lo + key.rect().size_m];
+            net.add(
+                ends,
+                &bridge,
+                [144, 142, 136],
+                bounds,
+                Clearance::default(),
+                None,
+            );
+        }
+        while net.pending() {
+            net.step(source, key, &mut survey);
+        }
+        [a, b, c].map(|p| {
+            let slabs = survey.chunks.values().flat_map(|k| {
+                let roads = k.roads.iter().map(|r| r.corners);
+                roads.chain(k.freeways.iter().map(|s| s.corners))
+            });
+            let near = slabs
+                .flatten()
+                .filter(|q| (f64::from(q.x) - p.x).abs() < 0.5);
+            near.map(|q| q.y - 10.).fold(f32::MIN, f32::max)
+        })
+    };
+    assert!(heights(&source).iter().all(|&h| f64::from(h) > PATH_LIFT));
+    // An escalator climbs away to the south from the first bridge's end.
+    source.escalators = [timefly_core::transport::aerial::Footprint {
+        centre: DVec2::new(10., 36.),
+        axis: DVec2::X,
+        half: DVec2::new(0.8, 14.),
+    }]
+    .into();
+    let [foot, middle, end] = heights(&source);
+    assert!(foot < 0.5, "{foot}");
+    assert!([middle, end].iter().all(|&h| f64::from(h) > PATH_LIFT));
 }

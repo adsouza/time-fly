@@ -306,6 +306,7 @@ mod tests {
                     key,
                     entity: Entity::PLACEHOLDER,
                     plants: Arc::from([]),
+                    streets: Default::default(),
                     pools: vec![],
                     reach: vec![(100., DVec2::X, 1), (100., DVec2::X * 4., 2)],
                     y_bounds: [0.0, 0.0],

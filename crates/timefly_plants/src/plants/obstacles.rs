@@ -21,8 +21,8 @@ use crate::plants::tiles::{PlacedTile, PlantTiles};
 use crate::scatter::ScatterInstance;
 use crate::scene::obstacles::{
     BOULDER_COLLIDER_SHARE, BoxObstacles, MAX_OBSTACLES, MovingObstacles, NearObstacles,
-    NearTreeTops, OBSTACLE_REACH_M, OBSTACLE_REBUILD_M, ObstacleSystems, SurveyObstacles, TreeTop,
-    Underground, mobile, plant_obstacle, tree_top, with_moving,
+    NearTreeTops, OBSTACLE_REACH_M, OBSTACLE_REBUILD_M, ObstacleSystems, SubwayObstacles,
+    SurveyObstacles, TreeTop, Underground, mobile, plant_obstacle, tree_top, with_moving,
 };
 use crate::voxel::RockObstacles;
 
@@ -189,6 +189,7 @@ type OtherObstacles<'w> = (
     Option<Res<'w, RockObstacles>>,
     Option<Res<'w, crate::scene::obstacles::LandmarkObstacles>>,
     Option<Res<'w, BoxObstacles>>,
+    Option<Res<'w, SubwayObstacles>>,
     Option<Res<'w, Underground>>,
 );
 
@@ -205,7 +206,7 @@ fn update_near_obstacles(
     tiles: Option<Res<PlantTiles>>,
     rocks: Option<Res<RegionBoulders>>,
     (roads, parks): StreetsAndParks,
-    (mobile, moving, aviation, voxel, landmarks, boxes, underground): OtherObstacles,
+    (mobile, moving, aviation, voxel, landmarks, boxes, subway, underground): OtherObstacles,
     mut build: ResMut<ObstacleBuild>,
     (mut near, mut tops): (ResMut<NearObstacles>, ResMut<NearTreeTops>),
 ) {
@@ -225,7 +226,8 @@ fn update_near_obstacles(
         // The nearest are chosen by their distance along the ground: the wood and the streets on
         // the hill above would take the place of the mine's own walls.
         let built = landmarks.as_deref().map_or(&[][..], |l| &l.0[..]);
-        near.set_if_neq(NearObstacles(with_moving(&[], built, p)));
+        let built = [built, SubwayObstacles::of(subway.as_deref(), true)].concat();
+        near.set_if_neq(NearObstacles(with_moving(&[], &built, p)));
         tops.set_if_neq(NearTreeTops::default());
         *build = ObstacleBuild::default();
         return;
@@ -233,9 +235,9 @@ fn update_near_obstacles(
     let rock_set: &[ScatterInstance] = rocks.as_deref().map_or(&[], |r| &r.rocks);
     let voxel_set: &[Obstacle] = voxel.as_deref().map_or(&[], |v| &v.0);
     let built = landmarks.as_deref().map_or(&[][..], |l| &l.0[..]);
-    if landmarks
-        .as_ref()
-        .is_some_and(bevy::ecs::change_detection::DetectChanges::is_changed)
+    let entrances = SubwayObstacles::of(subway.as_deref(), false);
+    if landmarks.as_ref().is_some_and(DetectChanges::is_changed)
+        || subway.as_ref().is_some_and(DetectChanges::is_changed)
     {
         build.landmarks_rev = build.landmarks_rev.wrapping_add(1);
     }
@@ -278,6 +280,7 @@ fn update_near_obstacles(
             .flat_map(|b| b.iter())
             .chain(voxel_set)
             .chain(built)
+            .chain(entrances)
             .chain(&trunks)
             .chain(
                 roads
@@ -356,6 +359,7 @@ mod tests {
                 iz: 0,
             },
             plants: plants.into(),
+            streets: Default::default(),
             entity: Entity::PLACEHOLDER,
             pools: Vec::new(),
             reach: Vec::new(),

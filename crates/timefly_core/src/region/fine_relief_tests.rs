@@ -208,12 +208,23 @@ const LOW_HILLS: [&str; 9] = [
     "xochimilco",
 ];
 
+/// Towns whose hills the coarse ground levels: their boxes raise more than they cut.
+const HILL_TOWNS: [&str; 7] = [
+    "barcelona",
+    "hong-kong",
+    "porto",
+    "mecca",
+    "xiamen",
+    "chongqing",
+    "nagasaki",
+];
+
 /// Every shipped box deepens a canyon or valley by hundreds of metres somewhere, and meets the coarse
 /// ground on its edge: its corners take nothing, so no box shows as a step.
 #[test]
 fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
     let r = shipped();
-    assert_eq!(r.boxes.len(), 39);
+    assert_eq!(r.boxes.len(), 50);
     for b in &r.boxes {
         let deepest = b.resid().iter().copied().min().unwrap_or(0);
         let least = if LOW_HILLS.contains(&b.id.as_str()) {
@@ -226,8 +237,9 @@ fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
         let ridge = matches!(b.id.as_str(), "meintjieskop" | "queribus") && highest > 150;
         // Or a gentle slope that eight locks stand on, where a few metres count.
         let slope = b.id == "fonserannes" && highest > 30;
+        let hills = HILL_TOWNS.contains(&b.id.as_str()) && highest > 100;
         assert!(
-            deepest < least || ridge || slope,
+            deepest < least || ridge || slope || hills,
             "{}: deepest {deepest} m, highest {highest} m",
             b.id
         );
@@ -240,6 +252,16 @@ fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
             assert_eq!(r.residual_m(lat, lon), 0.0, "{} at {lat}, {lon}", b.id);
         }
     }
+}
+
+/// The hills Barcelona's outdoor escalators climb stand up from the plain again.
+#[test]
+fn the_barcelona_box_raises_the_hills_behind_the_city() {
+    let r = shipped();
+    let at = |lat, lon| r.residual_m(lat, lon);
+    assert!(at(41.4186, 2.1617) > 60.0, "the Turó de la Rovira");
+    assert!(at(41.4140, 2.1510) > 25.0, "Park Güell's hill");
+    assert!(at(41.3890, 2.1650).abs() < 15.0, "the Eixample");
 }
 
 #[test]
