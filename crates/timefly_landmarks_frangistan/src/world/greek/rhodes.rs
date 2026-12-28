@@ -204,9 +204,6 @@ fn head(s: &mut Site, [skin, gold]: [Colour; 2], lay: impl Fn(Vec3) -> Vec3) {
     let hi = CHIN + v(2.6, 5.2, 2.6);
     cast(s, skin, |p| HEAD_M * face_of(own(p)), [lo, hi], cell, &lay);
     cast(s, gold, |p| HEAD_M * hair(own(p)), [lo, hi], cell, &lay);
-    if !s.near() {
-        return;
-    }
     // The rays stand out all round the crown of the head, upright behind the brow.
     let hub = CHIN + v(-0.3, 0.64 * HEAD_M, 0.);
     for i in 0..9 {
