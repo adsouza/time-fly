@@ -1975,15 +1975,19 @@ fn toilets(piece: Piece, m: &mut Maker) {
                 ],
             );
             m.mid(S::Plain, china, 0.2, [0.0, 0.36], [0.02, z + 0.12]);
-            let seat = if fitted(m) { shade(china, 1.03) } else { wood };
+            let (stuff, seat) = if fitted(m) {
+                (S::Plain, shade(china, 1.03))
+            } else {
+                (S::Wood, wood)
+            };
             m.turned(
-                S::Wood,
+                stuff,
                 seat,
                 [0.0, 0.39, z + 0.27],
                 14,
                 &[[0.215, 0.0], [0.215, 0.025], [0.13, 0.025], [0.13, 0.0]],
             );
-            m.mid(S::Wood, seat, 0.4, [0.41, 0.4], [z + 0.02, 0.025]);
+            m.mid(stuff, seat, 0.4, [0.41, 0.4], [z + 0.02, 0.025]);
             if fitted(m) {
                 m.mid(S::Plain, china, 0.42, [0.4, 0.36], [0.0, 0.17]);
                 m.mid(

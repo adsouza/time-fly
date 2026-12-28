@@ -42,6 +42,7 @@ pub use timefly_homes::layout::Role;
 use timefly_homes::patch::Surface;
 use timefly_homes::plan::Site;
 use timefly_homes::shell::{balconied, shell};
+pub use timefly_homes::stock::Piece as Fitting;
 use timefly_homes::style::Place;
 use timefly_homes::texture::{Texture, texture};
 use timefly_settlement::roads::paved_m;
@@ -149,10 +150,8 @@ pub struct HomeRooms {
     pub rooms: Vec<(Role, Room)>,
     /// The middle of each looking glass and the way it faces, in the region.
     pub glasses: Vec<(DVec3, Vec3)>,
-    /// A place before each bathtub, and what to look at from there.
-    pub tubs: Vec<(DVec3, DVec3)>,
-    /// A place before each towel rack, and what to look at from there.
-    pub towels: Vec<(DVec3, DVec3)>,
+    /// A place before each bathtub, toilet and towel rack, and what to look at from there.
+    pub fittings: Vec<(Fitting, DVec3, DVec3)>,
     /// A place in the open air before each open window, and the window.
     pub windows: Vec<(DVec3, DVec3)>,
     /// A place in each furnished room that shows most of it, and what to look at from there.
@@ -857,11 +856,8 @@ fn spawn(
     commands.entity(root).insert(HomeRooms {
         rooms: rooms.collect(),
         glasses: hung.iter().map(mirror::Hung::place).collect(),
-        tubs: (inside.tubs.iter())
-            .map(|[eye, tub]| (stand.region(*eye), stand.region(*tub)))
-            .collect(),
-        towels: (inside.towels.iter())
-            .map(|[eye, at]| (stand.region(*eye), stand.region(*at)))
+        fittings: (inside.fittings.iter())
+            .map(|(what, [eye, to])| (*what, stand.region(*eye), stand.region(*to)))
             .collect(),
         windows: (inside.ways.iter())
             .map(|w| (stand.region(w.middle(4.5)), stand.region(w.middle(0.0))))

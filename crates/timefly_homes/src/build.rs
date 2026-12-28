@@ -15,7 +15,7 @@ use crate::plan::{Home, House, PARTITION_M, Site, Way, house};
 use crate::rooms::{outside, room};
 use crate::shell::Plan;
 use crate::solids;
-use crate::stock::{Plumbing, Spot, plumbing};
+use crate::stock::{Piece, Plumbing, Spot, plumbing};
 use crate::style::{Place, Style, modern, style, tradition};
 
 /// The light the homes are made for.
@@ -55,10 +55,8 @@ pub struct Inside {
     /// The air before its open windows, which those boxes don't fill either.
     pub before: Vec<(Rect, [f32; 2])>,
     pub ways: Vec<Way>,
-    /// A place in the room before each bathtub, and the tub's middle.
-    pub tubs: Vec<[Vec3; 2]>,
-    /// A place before each towel rack, and the rack's middle.
-    pub towels: Vec<[Vec3; 2]>,
+    /// A place in the room before each bathtub, toilet and towel rack, and what to look at.
+    pub fittings: Vec<(Piece, [Vec3; 2])>,
     /// A place in each furnished room that shows most of what is in it, and what to look at.
     pub views: Vec<(Role, [Vec3; 2])>,
 }
@@ -210,7 +208,7 @@ pub fn inside(site: &Site, place: &Place, hour: Hour) -> Option<Inside> {
     let mut outer_patches: Vec<Patch> = Vec::new();
     let mut inner = Vec::new();
     let (mut rooms, mut mirrors, mut ways) = (Vec::new(), Vec::new(), Vec::new());
-    let (mut tubs, mut towels, mut views) = (Vec::new(), Vec::new(), Vec::new());
+    let (mut fittings, mut views) = (Vec::new(), Vec::new());
     for home in &house.homes {
         let style = style(place, home.seed);
         let furniture = furnish(home, &style);
@@ -234,23 +232,19 @@ pub fn inside(site: &Site, place: &Place, hour: Hour) -> Option<Inside> {
             (*m, whole)
         }));
         rooms.extend(own);
-        tubs.extend(furniture.tubs.iter().map(|(n, s)| {
-            let bounds = home.rooms[*n].bounds().grown(-0.3);
-            let eye = s.place(Vec3::new(0.5, 1.5, 2.2));
-            let eye = Vec2::new(eye.x, eye.z).clamp(bounds.lo, bounds.hi);
-            [
-                Vec3::new(eye.x, s.at.y + 1.5, eye.y),
-                s.place(Vec3::new(0.0, 1.0, 0.35)),
-            ]
-        }));
-        towels.extend(furniture.towels.iter().map(|(n, s)| {
-            let bounds = home.rooms[*n].bounds().grown(-0.3);
-            let eye = s.place(Vec3::new(1.4, 1.3, 0.0));
-            let eye = Vec2::new(eye.x, eye.z).clamp(bounds.lo, bounds.hi);
-            [
-                Vec3::new(eye.x, s.at.y + 1.3, eye.y),
-                s.place(Vec3::new(0.0, 0.6, 0.0)),
-            ]
+        fittings.extend(furniture.fittings.iter().map(|(n, piece, s)| {
+            // How far before it, how high, and what is looked at, from the middle of its foot.
+            let (far, up, to) = match piece {
+                Piece::Bathtub => (2.2, 1.5, Vec3::new(0.0, 1.0, 0.35)),
+                Piece::Toilet => (1.6, 1.3, Vec3::new(0.0, 0.6, 0.2)),
+                _ => (1.5, 1.4, Vec3::new(0.0, 0.2, 0.0)),
+            };
+            let room = &home.rooms[*n];
+            let bounds = room.bounds().grown(-0.3);
+            let eye = s.place(Vec3::new(0.5, 0.0, far)).xz();
+            let eye = eye.clamp(bounds.lo, bounds.hi);
+            let eye = Vec3::new(eye.x, room.y[0] + up, eye.y);
+            (*piece, [eye, s.place(to)])
         }));
         outer_patches.extend(outside(home, &style));
         ways.extend(home.ways.iter().copied());
@@ -279,8 +273,7 @@ pub fn inside(site: &Site, place: &Place, hour: Hour) -> Option<Inside> {
         hollow: solids::hollow(&house),
         before: ways.iter().map(solids::before).collect(),
         ways,
-        tubs,
-        towels,
+        fittings,
         views,
     })
 }

@@ -108,8 +108,9 @@
 //! `--home=ROOM[,K]`, anywhere among the arguments, takes the fly into the home that opens nearest
 //! the region's centre with such a room (`living`, `kitchen`, `bed`, `bath`, `hall`, `one` for a
 //! house of one room), or into the `K`th nearest (from 0), and holds it there, looking across the
-//! room. `mirror` holds it before a looking glass, `tub` before a bathtub, `towel` before a towel rack, and `window` in the air
-//! outside of an open window. Hover low (an `AGL_M` of 12 or so) over a town.
+//! room. `mirror` holds it before a looking glass, `tub`, `toilet` and `towel` before a bathtub,
+//! a toilet or a towel rack, and `window` in the air outside of an open window. Hover low (an
+//! `AGL_M` of 12 or so) over a town.
 //! Nothing of the UI is drawn over these shots. A `region tour home` line logs where.
 //!
 //! `--stream=AGL[,HALF_WIDTH[,rapids]]`, anywhere among the arguments, holds the fly `AGL` metres
@@ -365,7 +366,7 @@ use timefly::scene::obstacles::{NearObstacles, NearTreeTops};
 use timefly::scene::{GlobeCamera, GlobeRenderStatus};
 use timefly::settlement::SettlementTiles;
 use timefly::settlement::buses::Buses;
-use timefly::settlement::homes::{HomeRooms, Role};
+use timefly::settlement::homes::{Fitting, HomeRooms, Role};
 use timefly::settlement::trucks::Trucks;
 use timefly::sky::RegionSky;
 use timefly::terrain::{
@@ -2846,9 +2847,7 @@ fn follow_camp(
 enum HomeSight {
     Room(Role),
     Mirror,
-    Tub,
-    /// A towel rack.
-    Towel,
+    Fitting(Fitting),
     /// An open window, from outside.
     Window,
 }
@@ -2880,8 +2879,10 @@ impl HomeView {
     fn poses(&self, home: &HomeRooms) -> Vec<(DVec3, DVec3)> {
         let role = match self.what {
             HomeSight::Room(role) => role,
-            HomeSight::Tub => return home.tubs.clone(),
-            HomeSight::Towel => return home.towels.clone(),
+            HomeSight::Fitting(what) => {
+                let those = home.fittings.iter().filter(|(f, ..)| *f == what);
+                return those.map(|(_, at, to)| (*at, *to)).collect();
+            }
             HomeSight::Window => return home.windows.clone(),
             HomeSight::Mirror => {
                 return (home.glasses.iter())
@@ -2910,8 +2911,9 @@ fn take_home_flag(argv: &mut Vec<String>) -> Result<Option<HomeView>, String> {
     let (room, nth) = raw.split_once(',').unwrap_or((raw, "0"));
     let what = match room {
         "mirror" => HomeSight::Mirror,
-        "tub" => HomeSight::Tub,
-        "towel" => HomeSight::Towel,
+        "tub" => HomeSight::Fitting(Fitting::Bathtub),
+        "toilet" => HomeSight::Fitting(Fitting::Toilet),
+        "towel" => HomeSight::Fitting(Fitting::TowelRack),
         "window" => HomeSight::Window,
         "living" => HomeSight::Room(Role::Living),
         "kitchen" => HomeSight::Room(Role::Kitchen),

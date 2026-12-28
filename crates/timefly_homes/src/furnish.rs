@@ -28,10 +28,8 @@ pub struct Furniture {
     /// Each lamp with its room.
     pub lamps: Vec<(usize, Lamp)>,
     pub mirrors: Vec<Mirror>,
-    /// Where each bathtub stands, and its room.
-    pub tubs: Vec<(usize, Stand)>,
-    /// Where each towel rack hangs, and its room.
-    pub towels: Vec<(usize, Stand)>,
+    /// Where each bathtub, toilet and towel rack stands, and its room.
+    pub fittings: Vec<(usize, Piece, Stand)>,
 }
 
 /// A rectangle on the floor turned any way.
@@ -1165,11 +1163,8 @@ impl Filling<'_> {
             ..*p
         });
         self.out.pieces.push((self.index, piece, patches.collect()));
-        if piece == Bathtub {
-            self.out.tubs.push((self.index, stand));
-        }
-        if piece == TowelRack {
-            self.out.towels.push((self.index, stand));
+        if matches!(piece, Bathtub | Toilet | TowelRack) {
+            self.out.fittings.push((self.index, piece, stand));
         }
         self.out
             .solids
