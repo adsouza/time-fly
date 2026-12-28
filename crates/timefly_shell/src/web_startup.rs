@@ -19,6 +19,8 @@ extern "C" {
     pub fn show_globe();
     #[wasm_bindgen::prelude::wasm_bindgen(js_name = endLoadingMusic)]
     pub fn end_loading_music();
+    #[wasm_bindgen::prelude::wasm_bindgen(js_name = countUsage)]
+    pub fn count_usage(name: &str, title: &str);
     #[wasm_bindgen::prelude::wasm_bindgen(js_name = failStartup)]
     pub fn fail_startup();
     #[wasm_bindgen::prelude::wasm_bindgen(js_name = memoryWaitsForGraphics)]

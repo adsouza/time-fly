@@ -135,6 +135,25 @@ pub fn access_lane(
     b: DVec2,
     width: f64,
 ) {
+    lane_strip(
+        source,
+        survey,
+        skyline,
+        [a, b],
+        width,
+        ([127, 121, 111], 0.0),
+    );
+}
+
+/// One stretch of road from `a` to `b` in its colour, `rise` m over the lanes' own height.
+fn lane_strip(
+    source: &SettlementSource,
+    survey: &mut Survey,
+    skyline: &timefly_core::settlement::city::survey::SurveyGround<f32>,
+    [a, b]: [DVec2; 2],
+    width: f64,
+    (colour, rise): ([u8; 3], f32),
+) {
     if !survey.detail.chunks() {
         return;
     }
@@ -167,17 +186,60 @@ pub fn access_lane(
     }
     let corners = [a + side, b + side, b - side, a - side].map(|p| {
         let h = drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
-        Vec3::new(p.x as f32, h + 0.18, p.y as f32)
+        Vec3::new(p.x as f32, h + 0.18 + rise, p.y as f32)
     });
     let cell = (mid / CHUNK_M).floor().as_ivec2();
     Arc::make_mut(&mut survey.chunks)
         .entry((cell.x, cell.y))
         .or_default()
         .roads
-        .push(Strip {
-            corners,
-            colour: [127, 121, 111],
-        });
+        .push(Strip { corners, colour });
+}
+
+/// A small modern town's street, laid in stretches this long (m) that follow its ground.
+const TOWN_STREET_STEP_M: f64 = 12.0;
+/// The carriageway's share of the town's street; the rest is its pavements.
+const TOWN_CARRIAGEWAY: f64 = 0.55;
+/// The pavements' concrete, and how far (m) the carriageway lies over it, so that a street's
+/// pavement never crosses the one it meets.
+const TOWN_PAVEMENT: [u8; 3] = [158, 154, 146];
+const TOWN_CARRIAGEWAY_RISE_M: f32 = 0.04;
+
+/// A street of a small modern town off the mapped ones, `width` m wide between its houses' lots:
+/// a carriageway between pavements where the years had them (`paved`), else broken stone alone.
+/// These towns' houses stood in open grass (bug shot of Maryland, 2026-12-27).
+pub fn town_street(
+    source: &SettlementSource,
+    survey: &mut Survey,
+    skyline: &timefly_core::settlement::city::survey::SurveyGround<f32>,
+    [a, b]: [DVec2; 2],
+    width: f64,
+    paved: bool,
+) {
+    let steps = (a.distance(b) / TOWN_STREET_STEP_M).ceil().max(1.0) as usize;
+    let at = |i: usize| a.lerp(b, i as f64 / steps as f64);
+    let carriageway = if paved { ASPHALT } else { STREET };
+    for i in 0..steps {
+        let (p, q) = (at(i), at(i + 1));
+        if paved {
+            lane_strip(
+                source,
+                survey,
+                skyline,
+                [p, q],
+                width - 1.0,
+                (TOWN_PAVEMENT, 0.0),
+            );
+        }
+        lane_strip(
+            source,
+            survey,
+            skyline,
+            [p, q],
+            width * TOWN_CARRIAGEWAY,
+            (carriageway, TOWN_CARRIAGEWAY_RISE_M),
+        );
+    }
 }
 
 /// A house's driveway or patio ([`timefly_core::settlement::HardStanding`]), by its
@@ -893,6 +955,37 @@ fn follows_deck(p: &timefly_core::landmarks::Placed, mid: DVec2, axis: DVec2) ->
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A small modern town's street follows its ground in short stretches: asphalt between and
+    /// above its pavements, or broken stone alone before there were any.
+    #[test]
+    fn a_small_towns_street_lies_between_its_pavements() {
+        let source = crate::test_support::flat_source_at(39.4, -76.3, 30.);
+        let strips = |paved| {
+            let mut survey = Survey::default();
+            let ends = [DVec2::new(10., 30.), DVec2::new(58., 30.)];
+            town_street(&source, &mut survey, &Default::default(), ends, 9., paved);
+            let chunks = survey.chunks.values();
+            chunks.flat_map(|c| c.roads.clone()).collect::<Vec<_>>()
+        };
+        let wide = |s: &Strip| s.corners[0].distance(s.corners[3]);
+        let plain = strips(false);
+        assert_eq!(plain.len(), 4);
+        assert!(plain.iter().all(|s| s.colour == STREET));
+        let paved = strips(true);
+        assert_eq!(paved.len(), 8);
+        for pair in paved.chunks(2) {
+            let [pavement, carriageway] = pair else {
+                unreachable!()
+            };
+            assert_eq!(
+                [pavement.colour, carriageway.colour],
+                [TOWN_PAVEMENT, ASPHALT]
+            );
+            assert!(wide(carriageway) + 2.0 < wide(pavement));
+            assert!(carriageway.corners[0].y > pavement.corners[0].y);
+        }
+    }
 
     /// A segment within one surveyed tile of the modern road survey is left to it; one within
     /// an unsurveyed tile is kept whole; one leaving the survey is kept from the tile edge on;
