@@ -2837,6 +2837,13 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * Today's wharf stands in for the old one, and its other sheds and houses aren't modelled.
 * The Chesapeake Marine Railway and Dry Dock Company worked near here from 1868 to 1884. Its own yard isn't modelled.
 
+### George Peabody Library, Baltimore (rank 2055)
+
+* The glass ceiling's height over the floor is published, 61 feet. Every other height is a guess, and so are the stack room's length and width, read from photographs and the roof.
+* The entrance hall and the reading room are simplified, and the rooms over them and behind the stacks aren't modelled. The stairs between the tiers aren't either: the fly doesn't need them.
+* The first building, the Peabody Conservatory's today, is closed to the fly.
+* A skylight stands over the glass ceiling from 1878, as it does today.
+
 ### Thonis-Heracleion (rank 2060)
 
 * Three years are guesses: 700 BCE for the first town (the oldest finds are of the late 8th or the 7th century), 450 BCE for the temple of Amun-Gereb (founded between 450 and 380), and 110 BCE for its fall (late in the 2nd century).
