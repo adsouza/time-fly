@@ -1565,3 +1565,54 @@ fn a_rule_wall_beside_a_river_follows_the_dry_bank() {
         fp.people
     );
 }
+
+#[test]
+fn a_wall_over_the_water_is_pulled_back_to_its_bank() {
+    // A river 120 m wide runs east along the south side of a town 1 km by 600 m, which reaches
+    // 30 m into it.
+    let (river_z, half_w) = (330.0, 60.0);
+    let mut grid = flat_grid(0.0, 0.0, 1776);
+    for (field, size) in [(&mut grid.inner, 3_000.0), (&mut grid.apron, 4_000.0)] {
+        let res = field.res();
+        let n = (res * res) as usize;
+        *field = Field::dry(res, size, vec![100.0; n], vec![[0; 4]; n]);
+        for i in 0..res * res {
+            let off = field.local_of(i / res, i % res).1 - river_z;
+            let i = i as usize;
+            field.river_mut()[i] = encode_river((half_w - off.abs()) as f32, 0.5, 0.0, off as f32);
+            field.water_level_m_mut()[i] = 102.0;
+        }
+    }
+    let fp = footprint(10, |i, j| (5..15).contains(&i) && (7..13).contains(&j));
+    let wet = |p: &DVec2| wet_at(&grid, fp.frame.local_to_dir(p.x, p.y)).unwrap();
+    let ring = trace(&fp, false).expect("a ring");
+    let wet_corners = ring.iter().filter(|p| wet(p)).count();
+    assert!(wet_corners >= 2, "{ring:?}");
+
+    let pulled = pull_off_banks(&grid, &fp, &ring);
+    assert_eq!(pulled.first(), pulled.last());
+    let south: Vec<_> = pulled
+        .iter()
+        .filter(|p| p.y > 200.0 && p.x.abs() < 400.0)
+        .collect();
+    assert!(south.len() > 30, "{}", south.len());
+    for p in south {
+        assert!(!wet(p) && (220.0..270.0).contains(&p.y), "{p}");
+    }
+    // The north side stands where it did.
+    assert!(pulled.iter().any(|p| (p.y + 300.0).abs() < 1e-9));
+
+    // On dry ground, and round no town, nothing moves.
+    let dry = flat_grid(0.0, 0.0, 1776);
+    let on = |m: f64, side: f64| (m.abs() - side).abs() < 1e-9;
+    let on_the_ring = |p: &DVec2| on(p.x, 500.0) || on(p.y, 300.0);
+    assert!(pull_off_banks(&dry, &fp, &ring).iter().all(on_the_ring));
+    let nowhere = footprint(10, |_, _| false);
+    assert!(
+        pull_off_banks(&grid, &nowhere, &ring)
+            .iter()
+            .all(on_the_ring)
+    );
+    // Too short a ring is no wall.
+    assert_eq!(pull_off_banks(&grid, &fp, &ring[..3]), ring[..3]);
+}

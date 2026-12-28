@@ -36,6 +36,13 @@ pub const REGION_EMERGE_TO_M: f64 = 230_000.0;
 pub const HOP_ALTITUDE_M: f64 = 60_000.0;
 pub const PRELOAD_MIN_M: f64 = 50_000.0;
 pub const NEIGHBOUR_PAST_EDGE_M: f64 = 100_000.0;
+/// Between the three fixed neighbours past an edge.
+pub const NEIGHBOUR_ALONG_M: f64 = 100_000.0;
+/// A hop into a region made for another place lands at least this far inside it, and at least
+/// this far short of its middle.
+pub const REUSE_MARGIN_M: f64 = 40_000.0;
+/// How near its edge the fly must be for the neighbour ahead to be made in place of another.
+pub const REMAKE_WITHIN_M: f64 = 100_000.0;
 pub const LIFT_LEAD_M: f64 = 20_000.0;
 pub const EXPECTED_GEN_S_NATIVE: f64 = 3.0;
 pub const EXPECTED_GEN_S_WEB: f64 = 8.0;

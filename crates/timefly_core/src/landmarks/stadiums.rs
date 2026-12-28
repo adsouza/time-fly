@@ -304,13 +304,21 @@ fn shares_site(e: &Entry, n: &Entry) -> bool {
 /// architecture can stand next door inside the usual clearance band.
 pub fn covered_by(e: &Entry, named: &table::Table) -> bool {
     let reach = |x: &Entry| 0.5 * x.footprint.rect[0].hypot(x.footprint.rect[1]);
+    let own = reach(e);
     named.entries.iter().any(|n| {
+        // No circle round a rectangle is wider than its two sides together. Few pairs of a
+        // world-wide table get past this, and a browser has no fast `hypot` for the rest.
+        let [l, w] = n.footprint.rect;
+        let at_most = own + 0.5 * (l.abs() + w.abs()) + LANDMARK_CLEARANCE_M;
+        if !within_north(e.anchor, n.anchor, at_most) {
+            return false;
+        }
         // The city plan spans both axes of Brasilia. Its actual streets and ministries
         // leave the sports complex clear, despite the overlap of the bounding circles.
         if n.id == "brasilia" && e.id == "stadium-estadio-nacional-de-brasilia" {
             return false;
         }
-        let near = reach(e) + reach(n) + LANDMARK_CLEARANCE_M;
+        let near = own + reach(n) + LANDMARK_CLEARANCE_M;
         closer_than(e.anchor, n.anchor, near)
             && (n.stages.first().is_none_or(|s| s.model() != "world_site") || shares_site(e, n))
     })
@@ -319,9 +327,14 @@ pub fn covered_by(e: &Entry, named: &table::Table) -> bool {
 /// Whether two `[lat, lon]` points are less than `near_m` apart. Most pairs of a world-wide table
 /// are told apart by their latitudes, which spares the great circle.
 pub(super) fn closer_than(a: [f64; 2], b: [f64; 2], near_m: f64) -> bool {
+    within_north(a, b, near_m) && distance_m(a, b) < near_m
+}
+
+/// Whether two `[lat, lon]` points may be less than `near_m` apart, by their latitudes alone.
+pub(super) fn within_north(a: [f64; 2], b: [f64; 2], near_m: f64) -> bool {
     let north_m = (a[0] - b[0]).abs().to_radians() * crate::geo::EARTH_RADIUS_KM * 1_000.0;
     // A metre covers the rounding.
-    north_m < near_m + 1.0 && distance_m(a, b) < near_m
+    north_m < near_m + 1.0
 }
 
 /// The great-circle distance (m) between two `[lat, lon]` points.
