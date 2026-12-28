@@ -15,11 +15,13 @@ use bevy::prelude::*;
 use super::buses::Buses;
 use super::livestock::{LivestockAssets, stand_at_trough};
 use super::shop_paint::ShopPaint;
+use super::subway_stairs::Stairs;
 use super::survey::Paint;
 use super::tiles::{SettlementTileKey, SettlementTiles, ShownTile};
 use crate::landmarks::surface::SurfaceMaterial;
 use crate::scene::PlantView;
 use crate::scene::TERRAIN_LAYER;
+use crate::terrain::TerrainScene;
 use timefly_core::settlement::city::shopfronts::SignLanguage;
 use timefly_core::transport::buses::lights::Lights;
 use timefly_settlement::street_detail::bike_racks::{self, RackKind};
@@ -66,7 +68,7 @@ const PAINT_DEPTH_BIAS: f32 = super::survey::GROUND_ROAD_DEPTH_BIAS + 200.0;
 pub(super) fn draw(
     mut commands: Commands,
     tiles: Res<SettlementTiles>,
-    view: Option<Res<PlantView>>,
+    (view, terrain): (Option<Res<PlantView>>, Option<Res<TerrainScene>>),
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut tar: ResMut<Assets<SurfaceMaterial>>,
@@ -95,25 +97,33 @@ pub(super) fn draw(
         drawn.sign_materials.clear();
     }
     let lights = buses.lights();
-    drawn.change_lights(&mut commands, &tiles, lights, &mut meshes, &mut materials);
+    drawn.change_lights(
+        &mut commands,
+        (&tiles, terrain.as_deref()),
+        lights,
+        &mut meshes,
+        &mut materials,
+    );
     queue.sort_by(|a, b| a.0.total_cmp(&b.0));
     for (_, id, origin, tile_origin, pieces) in queue.into_iter().take(BUILT_PER_FRAME) {
         // The horses at its troughs come with it, so it waits for them to load.
         if livestock.is_none() && horses(pieces).next().is_some() {
             continue;
         }
+        let stairs = Stairs::of_chunk(terrain.as_deref(), origin, origin + CHUNK_M / 2.);
         let parent = build(
             &mut commands,
             (&mut meshes, &mut materials, &mut tar, &mut images),
             &mut drawn,
             (id, origin, tile_origin, eye, pieces),
+            &stairs,
         );
         if let Some(assets) = &livestock {
             stand_horses(&mut commands, assets, parent, origin, pieces);
         }
         let lamps = drawn.lamps(
             &mut commands,
-            (parent, id, pieces),
+            (parent, id, &stairs.clear(pieces)),
             lights,
             &mut meshes,
             &mut materials,
@@ -131,7 +141,7 @@ impl Drawn {
     fn change_lights(
         &mut self,
         commands: &mut Commands,
-        tiles: &SettlementTiles,
+        (tiles, terrain): (&SettlementTiles, Option<&TerrainScene>),
         lights: Option<&Lights>,
         meshes: &mut Assets<Mesh>,
         materials: &mut Assets<StandardMaterial>,
@@ -157,14 +167,16 @@ impl Drawn {
                 if let Some(lamps) = old {
                     commands.entity(lamps).try_despawn();
                 }
-                let of = (parent, id, &chunk.street[..]);
+                let stairs = Stairs::of_chunk(terrain, corner(id), corner(id));
+                let pieces = stairs.clear(&chunk.street);
+                let of = (parent, id, &pieces[..]);
                 let lamps = self.lamps(commands, of, lights, meshes, materials);
                 self.built.insert(id, Built { parent, lamps });
             }
         }
     }
 
-    /// Draws the lamps of a chunk's traffic signals, if it has any: as the `lights` the buses
+    /// Draws the lamps of the traffic signals among a chunk's pieces that stand, if any do: as the `lights` the buses
     /// have come to say, and the rest in colours of their own.
     fn lamps(
         &mut self,
@@ -290,7 +302,9 @@ fn build(
     ),
     drawn: &mut Drawn,
     (id, origin, tile_origin, eye, pieces): (ChunkId, DVec2, DVec2, DVec2, &[Piece]),
+    stairs: &Stairs,
 ) -> Entity {
+    let pieces = &stairs.clear(pieces)[..];
     // The meshes stand at the chunk's middle: the shader fades a mesh by the camera's
     // distance to its origin, whatever its bounds (Lyon and London 1929, 2026-12-18: from
     // the chunk's corner, pavements by the camera faded out as sky-blue strips). And at its
@@ -338,10 +352,13 @@ fn build(
         if slice.is_empty() {
             continue;
         }
-        for (colour, builder) in model(slice, centre)
-            .into_iter()
-            .filter(|(_, b)| !b.is_empty())
-        {
+        for (colour, mut builder) in model(slice, centre) {
+            if depth_bias > 0.0 {
+                builder.pierce(stairs.holes());
+            }
+            if builder.is_empty() {
+                continue;
+            }
             // Of what lies on the ground, the cycle tracks are asphalt.
             let paved = depth_bias > 0.0 && CYCLE_PAVING.contains(&colour);
             let paint = shared
@@ -528,6 +545,7 @@ mod tests {
                 (&mut meshes, &mut materials, &mut tar, &mut images),
                 &mut drawn,
                 ((tile, 0, 0), DVec2::ZERO, DVec2::ZERO, DVec2::ZERO, &pieces),
+                &Stairs::default(),
             );
             queue.apply(app.world_mut());
             app.world_mut().insert_resource(meshes);
@@ -638,6 +656,7 @@ mod tests {
                 (&mut meshes, &mut materials, &mut tar, &mut images),
                 &mut drawn,
                 ((tile, 0, 0), DVec2::ZERO, DVec2::ZERO, DVec2::ZERO, &pieces),
+                &Stairs::default(),
             );
             queue.apply(app.world_mut());
             app.world_mut().insert_resource(meshes);
@@ -688,6 +707,63 @@ mod tests {
                 variant: 0,
             },
         }
+    }
+
+    #[test]
+    fn a_streets_detail_comes_and_goes_with_the_camera() {
+        use super::super::scene_tests::{region, scene_app};
+        use super::super::tiles::TileLayout;
+        use bevy::math::DVec3;
+        use timefly_core::terrain::LodSettings;
+
+        let grid = region(40.7, -74.0, 2026, |_, _| 5.0);
+        let mut app = scene_app(&grid);
+        app.init_resource::<SettlementTiles>()
+            .init_resource::<Buses>()
+            .add_systems(Update, draw);
+        // A line painted across the street, in each of four chunks along it.
+        let mut layout = TileLayout::default();
+        for cx in 0..4 {
+            let x = cx as f32 * CHUNK_M as f32 + 100.0;
+            let corner = |dx: f32, z: f32| Vec3::new(x + dx, 5.0, z);
+            let line = Piece::Paint {
+                corners: [
+                    corner(0.0, 10.0),
+                    corner(4.0, 10.0),
+                    corner(4.0, 11.0),
+                    corner(0.0, 11.0),
+                ],
+                colour: [230, 230, 224],
+            };
+            let chunks = std::sync::Arc::make_mut(&mut layout.survey.chunks);
+            chunks.entry((cx, 0)).or_default().street = vec![line];
+        }
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let tile = ShownTile::bare(app.world_mut(), key, layout);
+        let entity = tile.entity;
+        let mut tiles = app.world_mut().resource_mut::<SettlementTiles>();
+        tiles.shown.insert(key, tile);
+        // How many chunks stand once the camera has been at `x` for a few frames.
+        let mut standing_at = |x: f64| {
+            app.insert_resource(PlantView {
+                grid: grid.clone(),
+                settings: LodSettings::region(),
+                camera_local_m: DVec3::new(x, 20.0, 10.0),
+                heading: DVec2::Y,
+            });
+            for _ in 0..4 {
+                app.update();
+            }
+            let chunks = app.world().get::<Children>(entity);
+            chunks.map_or(0, |c| c.len())
+        };
+        assert_eq!(standing_at(-SPAWN_M - 50.0), 0);
+        assert_eq!(standing_at(0.0), 2);
+        // Built, a chunk stays a little past where it came.
+        assert_eq!(standing_at(-KEEP_M + 10.0), 1);
+        assert_eq!(standing_at(-KEEP_M - 10.0), 0);
+        assert_eq!(standing_at(800.0), 4);
+        assert_eq!(standing_at(9_000.0), 0);
     }
 
     /// A chunk's horses stand under it, each at its own place, facing their trough.

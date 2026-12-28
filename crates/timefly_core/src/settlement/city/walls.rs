@@ -226,14 +226,7 @@ fn pull_off_banks(grid: &RegionGrid, then: &CityFootprint, ring: &[DVec2]) -> Ve
     if ring.len() < 4 {
         return ring.to_vec();
     }
-    let mut dense = Vec::new();
-    for w in ring.windows(2) {
-        let len = w[0].distance(w[1]);
-        let n = (len / PROBE_M).ceil().max(1.0) as usize;
-        for k in 0..n {
-            dense.push(w[0].lerp(w[1], k as f64 / n as f64));
-        }
-    }
+    let dense = probed(ring);
     let n = dense.len();
     if n < 3 {
         return ring.to_vec();
@@ -241,74 +234,62 @@ fn pull_off_banks(grid: &RegionGrid, then: &CityFootprint, ring: &[DVec2]) -> Ve
     let area2: f64 = (0..n).map(|i| dense[i].perp_dot(dense[(i + 1) % n])).sum();
     let sign = if area2 >= 0.0 { 1.0 } else { -1.0 };
     let is_wet = |p: DVec2| wet_at(grid, then.frame.local_to_dir(p.x, p.y)).unwrap_or(false);
-    let side = then.side() as usize;
-    let half_i = i64::from(then.half);
-    let near_built = |p: DVec2, reach_m: f64| {
-        let r_cells = (reach_m / then.cell_m).ceil() as i64;
-        let cx = (p.x / then.cell_m + f64::from(then.half)).floor() as i64;
-        let cz = (p.y / then.cell_m + f64::from(then.half)).floor() as i64;
-        let reach2 = reach_m * reach_m;
-        for dz in -r_cells..=r_cells {
-            let j = cz + dz;
-            if j < 0 || j >= side as i64 {
-                continue;
-            }
-            for dx in -r_cells..=r_cells {
-                let i = cx + dx;
-                if i < 0 || i >= side as i64 {
-                    continue;
-                }
-                if then.cells[j as usize * side + i as usize] == 0 {
-                    continue;
-                }
-                let mx = ((i - half_i) as f64 + 0.5) * then.cell_m;
-                let mz = ((j - half_i) as f64 + 0.5) * then.cell_m;
-                if p.distance_squared(DVec2::new(mx, mz)) <= reach2 {
-                    return true;
-                }
-            }
-        }
-        false
-    };
-    let max_pull = BANK_PULL_MAX_CELLS * then.cell_m;
-    let mut out = dense.clone();
-    let mut moved = vec![false; n];
-    for i in 0..n {
-        let p = dense[i];
-        if !is_wet(p) {
-            continue;
-        }
-        let tangent = (dense[(i + 1) % n] - dense[(i + n - 1) % n]).normalize_or_zero();
-        if tangent == DVec2::ZERO {
-            continue;
-        }
-        let inward = tangent.perp() * sign;
-        let mut d = BANK_PULL_STEP_M;
-        while d <= max_pull {
-            let q = p + inward * (d + BANK_SETBACK_M);
-            if !is_wet(q) && !is_wet(q + inward * BANK_DRY_CHECK_M) {
-                if near_built(q, 0.6 * then.cell_m) {
-                    out[i] = q;
-                    moved[i] = true;
-                }
-                break;
-            }
-            d += BANK_PULL_STEP_M;
-        }
-    }
-    let mut smoothed = out.clone();
-    for i in 0..n {
-        let prev = (i + n - 1) % n;
-        let next = (i + 1) % n;
-        if moved[i] || moved[prev] || moved[next] {
-            let avg = out[prev] * 0.25 + out[i] * 0.5 + out[next] * 0.25;
-            if !is_wet(avg) {
-                smoothed[i] = avg;
-            }
-        }
-    }
+    let pulled: Vec<_> = (0..n)
+        .map(|i| {
+            let tangent = (dense[(i + 1) % n] - dense[(i + n - 1) % n]).normalize_or_zero();
+            onto_bank(then, dense[i], tangent.perp() * sign, is_wet)
+        })
+        .collect();
+    let mut smoothed: Vec<_> = (0..n)
+        .map(|i| {
+            let beside = [(i + n - 1) % n, i, (i + 1) % n];
+            let [prev, here, next] = beside.map(|k| pulled[k].unwrap_or(dense[k]));
+            let avg = prev * 0.25 + here * 0.5 + next * 0.25;
+            let moved = beside.iter().any(|&k| pulled[k].is_some());
+            if moved && !is_wet(avg) { avg } else { here }
+        })
+        .collect();
     smoothed.push(smoothed[0]);
     smoothed
+}
+
+/// The closed `ring` with a point at least every [`PROBE_M`], its first not repeated.
+fn probed(ring: &[DVec2]) -> Vec<DVec2> {
+    let sides = ring.windows(2).flat_map(|w| {
+        let n = (w[0].distance(w[1]) / PROBE_M).ceil().max(1.0) as usize;
+        (0..n).map(move |k| w[0].lerp(w[1], k as f64 / n as f64))
+    });
+    sides.collect()
+}
+
+/// Where the wall's point `p` goes from over the water: straight `inward` to the nearest dry
+/// bank, if the town is built up to there. `None` where it stays.
+fn onto_bank(
+    then: &CityFootprint,
+    p: DVec2,
+    inward: DVec2,
+    is_wet: impl Fn(DVec2) -> bool,
+) -> Option<DVec2> {
+    if inward == DVec2::ZERO || !is_wet(p) {
+        return None;
+    }
+    let steps = (BANK_PULL_MAX_CELLS * then.cell_m / BANK_PULL_STEP_M).floor() as u32;
+    (1..=steps)
+        .map(|k| p + inward * (f64::from(k) * BANK_PULL_STEP_M + BANK_SETBACK_M))
+        .find(|&q| !is_wet(q) && !is_wet(q + inward * BANK_DRY_CHECK_M))
+        .filter(|&q| built_near(then, q, 0.6 * then.cell_m))
+}
+
+/// Whether a built cell's centre lies within `reach_m` of `p`.
+fn built_near(then: &CityFootprint, p: DVec2, reach_m: f64) -> bool {
+    let cells = |m: f64| {
+        let at = |m: f64| (m / then.cell_m + f64::from(then.half)).floor().max(0.0) as u32;
+        at(m - reach_m)..(at(m + reach_m) + 1).min(then.side())
+    };
+    cells(p.y)
+        .flat_map(|j| cells(p.x).map(move |i| (i, j)))
+        .filter(|&(i, j)| then.cells[(j * then.side() + i) as usize] != 0)
+        .any(|(i, j)| p.distance_squared(then.cell_centre(i, j).into()) <= reach_m * reach_m)
 }
 
 /// `city`'s wall under `rule`, its footprint now `fp` (module docs).

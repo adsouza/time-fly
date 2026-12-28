@@ -14,6 +14,10 @@
 //! ([`crate::asset_retry::PATIENT_DELAYS_S`]); what it was at falls back, and the page does the
 //! work until the new one is ready.
 //!
+//! The worker keeps the regions it makes on disk where the browser lets it, so that the game can
+//! have the neighbours of the region shown made ahead of need ([`super::early`]) and go back to
+//! one ([`WorkerRun::recall`]) in the time it takes to read it.
+//!
 //! The worker takes some 500 MB more, so a phone or tablet gets one only where its browser says
 //! that it has plenty of memory ([`HAS_ROOM_GB`]): Chrome on Android does, Safari never says, and
 //! iPhones have closed the game for less. `?worker=0` keeps generation on the main thread;
@@ -22,7 +26,7 @@
 //! [`EraHydrology`]: timefly_core::hydrology::EraHydrology
 
 use std::cell::RefCell;
-use std::collections::{HashMap, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::{Arc, Weak};
 use std::time::Duration;
 
@@ -265,6 +269,8 @@ struct RegionWork {
     seq: u64,
     spec: RegionSpec,
     pass_id: Option<u32>,
+    /// Whether the game wants it when it is made, or only wants it kept.
+    send: bool,
 }
 
 struct PassWork {
@@ -328,7 +334,13 @@ pub struct Link {
     awaiting: HashMap<u32, Option<EraBack>>,
     /// What the worker last said it does, and for which pass or region.
     doing: Option<(u32, Doing)>,
-    /// The last regions made there, oldest first: it keeps their grids for their settlements.
+    /// How many regions it can keep on disk; none until it says so.
+    shelf_slots: usize,
+    /// The regions it keeps on disk.
+    kept: HashSet<u32>,
+    /// Those the game asked it only to keep, now kept: the compute there (ms).
+    kept_only: HashMap<u32, f64>,
+    /// The last regions sent from there, oldest first: it keeps their grids for their settlements.
     regions: VecDeque<(RegionSpec, u32)>,
     /// Each settlement tile asked for, and its bytes once it is in.
     tiles: HashMap<u32, Option<TileBack>>,
@@ -360,6 +372,9 @@ impl Link {
             passes: HashMap::new(),
             awaiting: HashMap::new(),
             doing: None,
+            shelf_slots: 0,
+            kept: HashSet::new(),
+            kept_only: HashMap::new(),
             regions: VecDeque::new(),
             tiles: HashMap::new(),
             revival: None,
@@ -409,6 +424,9 @@ impl Link {
         self.pass = None;
         self.passes.clear();
         self.regions.clear();
+        self.shelf_slots = 0;
+        self.kept.clear();
+        self.kept_only.clear();
     }
 
     /// Starts another worker once the wait after a death is over.
@@ -548,6 +566,16 @@ impl Link {
                 }
                 Ok(())
             }
+            FromWorker::Shelf { slots } => {
+                self.shelf_slots = slots as usize;
+                self.events
+                    .push(super::RegionWorkerEvent::CanKeep { regions: slots });
+                Ok(())
+            }
+            FromWorker::Kept { id, ms } => {
+                self.region_kept(id, ms);
+                Ok(())
+            }
             FromWorker::Progress { id, doing } => {
                 self.doing = Some((id, doing));
                 Ok(())
@@ -628,6 +656,22 @@ impl Link {
         Ok(())
     }
 
+    /// Region `id` is on the worker's disk.
+    fn region_kept(&mut self, id: u32, ms: f64) {
+        let Some(region) = self.in_flight.get(&id) else {
+            // Cancelled as it finished: no one can ask for it.
+            self.port.post(ToWorker::Forget { id }.to_bytes());
+            return;
+        };
+        self.kept.insert(id);
+        if !region.send {
+            self.in_flight.remove(&id);
+            self.kept_only.insert(id, ms);
+            self.made += 1;
+            self.proved();
+        }
+    }
+
     /// A region's reply, checked against its request.
     fn region_done(&mut self, id: u32, run: RegionRun, ms: f64) -> Result<(), WorkerError> {
         // A result may already have been posted when its owner cancelled.
@@ -639,6 +683,7 @@ impl Link {
         }
         let spec = expected.spec;
         self.proved();
+        self.regions.retain(|(_, k)| *k != id);
         self.regions.push_back((spec, id));
         while self.regions.len() > REGIONS_KEPT {
             self.regions.pop_front();
@@ -786,8 +831,14 @@ impl Link {
     }
 
     /// Sends a region; its id, or `None` when the worker can't take it (broken, starting after a
-    /// death, or the era's pass inputs are not `pass`).
-    pub fn submit(&mut self, inputs: &GenInputs, pass: Option<&HydroInputs>) -> Option<u32> {
+    /// death, or the era's pass inputs are not `pass`). It is kept on the worker's disk where
+    /// there is one, and sent when made only if `send`.
+    pub fn submit(
+        &mut self,
+        inputs: &GenInputs,
+        pass: Option<&HydroInputs>,
+        send: bool,
+    ) -> Option<u32> {
         self.pump();
         if !self.takes_work() {
             return None;
@@ -848,6 +899,8 @@ impl Link {
             pass_id,
             climate,
             landuse,
+            keep: self.shelf_slots > 0,
+            send,
         };
         self.in_flight.insert(
             id,
@@ -855,6 +908,7 @@ impl Link {
                 seq,
                 spec: inputs.spec,
                 pass_id,
+                send,
             },
         );
         match pass_request {
@@ -880,6 +934,40 @@ impl Link {
         self.in_flight.remove(&id);
         self.fell_back += 1;
         Some(Err(why))
+    }
+
+    /// Asks for region `id` with this `spec`, which was only to be kept: sent once it is made, or
+    /// from disk. Whether the worker has it or is at it; its outcome then comes by [`Link::poll`].
+    pub fn want(&mut self, id: u32, spec: &RegionSpec) -> bool {
+        self.pump();
+        if !(self.kept.contains(&id) || self.in_flight.contains_key(&id)) {
+            return false;
+        }
+        self.kept_only.remove(&id);
+        let seq = self.keys.now;
+        let region = self.in_flight.entry(id).or_insert(RegionWork {
+            seq,
+            spec: *spec,
+            pass_id: None,
+            send: false,
+        });
+        region.send = true;
+        self.port.post(ToWorker::Want { id }.to_bytes());
+        true
+    }
+
+    /// The compute (ms) of region `id`, once it is made and kept, if it was only to be kept.
+    pub fn take_kept(&mut self, id: u32) -> Option<f64> {
+        self.pump();
+        self.kept_only.remove(&id)
+    }
+
+    /// Region `id` need not be kept any more.
+    pub fn forget_kept(&mut self, id: u32) {
+        self.kept_only.remove(&id);
+        if self.kept.remove(&id) {
+            self.port.post(ToWorker::Forget { id }.to_bytes());
+        }
     }
 
     /// Region `id` is no longer wanted.
@@ -1091,6 +1179,47 @@ pub fn forget_era(id: u32) {
     LINK.with_borrow_mut(|l| {
         if let Some(l) = l.as_mut() {
             l.forget_era(id);
+        }
+    });
+}
+
+/// How many regions the worker can keep on disk: none without a worker, and none from one that
+/// replaced a dead one, which may have died of the work this adds.
+pub fn shelf_slots() -> usize {
+    LINK.with_borrow(|l| {
+        l.as_ref()
+            .filter(|l| l.restarts == 0)
+            .map_or(0, |l| l.shelf_slots)
+    })
+}
+
+/// Whether region `id` is on the worker's disk.
+pub fn is_kept(id: u32) -> bool {
+    LINK.with_borrow(|l| l.as_ref().is_some_and(|l| l.kept.contains(&id)))
+}
+
+/// Region `id` need not be kept any more ([`Link::forget_kept`]).
+pub fn forget_kept(id: u32) {
+    LINK.with_borrow_mut(|l| {
+        if let Some(l) = l.as_mut() {
+            l.forget_kept(id);
+        }
+    });
+}
+
+/// Of the kept regions, only `ids` are still wanted.
+pub fn keep_only(ids: &[u32]) {
+    LINK.with_borrow_mut(|l| {
+        if let Some(l) = l.as_mut() {
+            let others: Vec<u32> = l
+                .kept
+                .iter()
+                .copied()
+                .filter(|id| !ids.contains(id))
+                .collect();
+            for id in others {
+                l.forget_kept(id);
+            }
         }
     });
 }
@@ -1356,10 +1485,14 @@ pub(crate) fn start_worker(
     }
 }
 
-/// A region running in the worker. Dropping it before it finishes cancels it there.
+/// A region running in the worker, or on its way from its disk. Dropping it before it finishes
+/// cancels it there.
 pub struct WorkerRun {
     id: u32,
-    /// The inputs, kept to run on the main thread if the worker can't; `None` once finished.
+    spec: RegionSpec,
+    finished: bool,
+    /// The inputs, kept to run on the main thread if the worker can't; `None` for a region from
+    /// disk.
     inputs: Option<GenInputs>,
     probe: Duration,
     started: bevy::platform::time::Instant,
@@ -1369,22 +1502,30 @@ pub struct WorkerRun {
 pub enum WorkerPoll {
     Pending,
     Done(Box<(RegionGrid, PrepTimes)>),
+    /// It is made and on the worker's disk, as asked.
+    Kept,
+    /// It could not be read from disk: it must be made again.
+    Lost,
     /// The worker could not make it: run these inputs on the main thread (with the tile probe's
     /// time, as [`super::generate::BudgetedRun::new`] takes it).
     Fallback(Box<GenInputs>, Duration),
 }
 
 /// Sends a region to the worker, if there is one that can take it; `pass` is the era's pass
-/// inputs, needed when `inputs` has a pass.
+/// inputs, needed when `inputs` has a pass. Without `send` it is only made and kept, until
+/// [`WorkerRun::want`].
 pub fn submit(
     inputs: GenInputs,
     pass: Option<&HydroInputs>,
     probe: Duration,
+    send: bool,
 ) -> Result<WorkerRun, Box<GenInputs>> {
-    let id = LINK.with_borrow_mut(|l| l.as_mut().and_then(|l| l.submit(&inputs, pass)));
+    let id = LINK.with_borrow_mut(|l| l.as_mut().and_then(|l| l.submit(&inputs, pass, send)));
     match id {
         Some(id) => Ok(WorkerRun {
             id,
+            spec: inputs.spec,
+            finished: false,
             inputs: Some(inputs),
             probe,
             started: bevy::platform::time::Instant::now(),
@@ -1394,18 +1535,51 @@ pub fn submit(
 }
 
 impl WorkerRun {
+    /// Region `id` with this `spec`, from the worker's disk.
+    pub fn recall(id: u32, spec: RegionSpec) -> Option<WorkerRun> {
+        let run = WorkerRun {
+            id,
+            spec,
+            finished: false,
+            inputs: None,
+            probe: Duration::ZERO,
+            started: bevy::platform::time::Instant::now(),
+        };
+        run.want().then_some(run)
+    }
+
+    /// The game wants this region, which was only to be kept ([`Link::want`]).
+    pub fn want(&self) -> bool {
+        LINK.with_borrow_mut(|l| l.as_mut().is_some_and(|l| l.want(self.id, &self.spec)))
+    }
+
+    /// What the worker keeps it on disk as, if it does ([`is_kept`]).
+    pub fn id(&self) -> u32 {
+        self.id
+    }
+
     pub fn doing(&self) -> Option<Doing> {
         doing(self.id)
     }
 
     pub fn poll(&mut self) -> WorkerPoll {
+        if let Some(worker_ms) =
+            LINK.with_borrow_mut(|l| l.as_mut().and_then(|l| l.take_kept(self.id)))
+        {
+            self.finished = true;
+            note(super::RegionWorkerEvent::RegionKept {
+                worker_ms,
+                wall_ms: self.started.elapsed().as_secs_f64() * 1e3,
+            });
+            return WorkerPoll::Kept;
+        }
         let Some(outcome) = LINK.with_borrow_mut(|l| match l.as_mut() {
             Some(l) => l.poll(self.id),
             None => Some(Err(WorkerError::NoWorker)),
         }) else {
             return WorkerPoll::Pending;
         };
-        let inputs = self.inputs.take().expect("polled after it finished");
+        self.finished = true;
         match outcome {
             Ok(made) => {
                 let decoded_ms = self.started.elapsed().as_secs_f64() * 1e3;
@@ -1413,34 +1587,45 @@ impl WorkerRun {
                 if let Some(year) = made.run.city_footprints_year {
                     debug!(year, "city footprints decoded");
                 }
-                let event = super::RegionWorkerEvent::RegionGenerated {
-                    worker_ms: made.worker_ms,
-                    wall_ms: decoded_ms,
-                    prep_ms: made.run.prep_ms,
-                };
-                LINK.with_borrow_mut(|l| {
-                    if let Some(l) = l.as_mut() {
-                        l.events.push(event);
+                note(if self.inputs.is_some() {
+                    super::RegionWorkerEvent::RegionGenerated {
+                        worker_ms: made.worker_ms,
+                        wall_ms: decoded_ms,
+                        prep_ms: made.run.prep_ms,
+                    }
+                } else {
+                    super::RegionWorkerEvent::RegionRecalled {
+                        wall_ms: decoded_ms,
                     }
                 });
                 WorkerPoll::Done(Box::new((made.run.grid, made.run.times)))
             }
             Err(why) => {
-                let event = super::RegionWorkerEvent::RegionFallback { error: why };
-                LINK.with_borrow_mut(|l| {
-                    if let Some(l) = l.as_mut() {
-                        l.events.push(event);
+                note(super::RegionWorkerEvent::RegionFallback { error: why });
+                match self.inputs.take() {
+                    Some(inputs) => WorkerPoll::Fallback(Box::new(inputs), self.probe),
+                    None => {
+                        forget_kept(self.id);
+                        WorkerPoll::Lost
                     }
-                });
-                WorkerPoll::Fallback(Box::new(inputs), self.probe)
+                }
             }
         }
     }
 }
 
+/// Adds to the link's events.
+fn note(event: super::RegionWorkerEvent) {
+    LINK.with_borrow_mut(|l| {
+        if let Some(l) = l.as_mut() {
+            l.events.push(event);
+        }
+    });
+}
+
 impl Drop for WorkerRun {
     fn drop(&mut self) {
-        if self.inputs.is_some() {
+        if !self.finished {
             let id = self.id;
             LINK.with_borrow_mut(|l| {
                 if let Some(l) = l.as_mut() {
@@ -1594,7 +1779,7 @@ mod tests {
                 bevy::tasks::block_on(run_region(inputs.clone(), WEB_PREP_STEP, &mut (), || 0.0))
                     .unwrap();
             let id = link
-                .submit(&inputs, Some(&pass))
+                .submit(&inputs, Some(&pass), true)
                 .expect("the worker takes it");
             let made = link.poll(id).expect("finished in-process").unwrap();
             assert_eq!(made.run.grid.to_bytes(), expected.grid.to_bytes());
@@ -1602,7 +1787,7 @@ mod tests {
         }
         // EnginePort has queued the completed grid, but the page hasn't pumped it yet.
         for _ in 0..2 {
-            let id = link.submit(&region(45.0, 7.0), Some(&pass)).unwrap();
+            let id = link.submit(&region(45.0, 7.0), Some(&pass), true).unwrap();
             link.cancel(id);
             // Even an unreadable body is irrelevant once its ID is retired.
             state.borrow_mut().1.last_mut().unwrap().pop();
@@ -1623,7 +1808,132 @@ mod tests {
         );
 
         // A region without its era's pass inputs stays with the game.
-        assert!(link.submit(&region(45.0, 7.0), None).is_none());
+        assert!(link.submit(&region(45.0, 7.0), None, true).is_none());
+    }
+
+    type InProcess = std::rc::Rc<RefCell<(timefly_worker::Engine, Vec<Vec<u8>>)>>;
+
+    /// A link to an engine with room on its disk for `slots` regions, and a region for it.
+    fn keeping_link(slots: usize) -> (Link, InProcess, GenInputs) {
+        let pass = crate::hydro::job::tests::tiny_inputs(
+            0.,
+            timefly_core::hydrology::LatticeSizes {
+                recent_n: 16,
+                deep_n: 8,
+            },
+        );
+        let state: InProcess =
+            std::rc::Rc::new(RefCell::new((timefly_worker::Engine::new(), Vec::new())));
+        let mut link = Link::new(Box::new(EnginePort(state.clone())), tiny_setup(&pass));
+        if slots > 0 {
+            let (engine, out) = &mut *state.borrow_mut();
+            out.push(engine.open_shelf(Box::new(timefly_worker::MemoryDisk::new(slots))));
+        }
+        link.tick(0.);
+        assert_eq!(link.shelf_slots, slots);
+        let mut inputs = tiny_region();
+        inputs.timeline = pass.timeline.clone();
+        inputs.crust = pass.crust.clone();
+        (link, state, inputs)
+    }
+
+    #[test]
+    fn a_region_only_kept_comes_when_it_is_wanted_as_often_as_it_is() {
+        let (mut link, _, inputs) = keeping_link(2);
+        let sent = link.submit(&inputs, None, true).unwrap();
+        let expected = link.poll(sent).unwrap().unwrap().run.grid.to_bytes();
+        assert!(link.kept.contains(&sent), "one that is sent is kept too");
+        assert_eq!(link.take_kept(sent), None);
+
+        let id = link.submit(&inputs, None, false).unwrap();
+        assert!(link.take_kept(id).is_some());
+        assert_eq!(link.take_kept(id), None, "said once");
+        assert!(link.in_flight.is_empty() && link.finished.is_empty());
+        for _ in 0..2 {
+            assert!(link.want(id, &inputs.spec));
+            let back = link.poll(id).unwrap().unwrap();
+            assert_eq!(back.run.grid.to_bytes(), expected);
+        }
+        // It can place that region's settlements again.
+        assert_eq!(link.regions.back(), Some(&(inputs.spec, id)));
+
+        link.forget_kept(id);
+        assert!(!link.want(id, &inputs.spec));
+        assert!(link.want(sent, &inputs.spec));
+    }
+
+    #[test]
+    fn a_region_wanted_before_it_is_made_is_sent_when_it_is() {
+        let (mut link, state, inputs) = keeping_link(2);
+        // Wanted as word that it is kept is on its way.
+        let id = link.submit(&inputs, None, false).unwrap();
+        assert!(link.want(id, &inputs.spec));
+        assert_eq!(link.take_kept(id), None);
+        assert!(link.poll(id).unwrap().is_ok());
+        assert!(link.kept.contains(&id));
+
+        // Wanted while the engine is at it.
+        let (engine, _) = &mut *state.borrow_mut();
+        let generate = ToWorker::Generate(GenerateRequest {
+            id: 90,
+            spec: inputs.spec,
+            prep_step: WORKER_PREP_STEP,
+            tiles: Vec::new(),
+            overview: None,
+            frames: Vec::new(),
+            fallback: true,
+            pass_id: None,
+            climate: None,
+            landuse: None,
+            keep: true,
+            send: false,
+        });
+        assert!(engine.receive(&generate.to_bytes()).is_empty());
+        assert!(
+            engine
+                .receive(&ToWorker::Want { id: 90 }.to_bytes())
+                .is_empty()
+        );
+        let last = engine.run_all().pop().unwrap();
+        // This one lacks its frames, so it is an error that is sent, not silence.
+        assert!(matches!(
+            FromWorker::from_bytes(&last).unwrap(),
+            FromWorker::Failed { id: 90, .. } | FromWorker::Done { id: 90, .. }
+        ));
+    }
+
+    #[test]
+    fn a_region_that_cannot_be_kept_or_read_back_is_an_error() {
+        // No disk, and so nothing to keep it for.
+        let (mut link, _, inputs) = keeping_link(0);
+        let id = link.submit(&inputs, None, false).unwrap();
+        assert!(link.poll(id).unwrap().is_err());
+        // Gone from the disk behind the game's back.
+        let (mut link, state, inputs) = keeping_link(1);
+        let id = link.submit(&inputs, None, false).unwrap();
+        assert!(link.take_kept(id).is_some());
+        let forget = ToWorker::Forget { id }.to_bytes();
+        assert!(state.borrow_mut().0.receive(&forget).is_empty());
+        assert!(link.want(id, &inputs.spec));
+        assert!(link.poll(id).unwrap().is_err());
+        assert!(link.broken().is_none());
+    }
+
+    #[test]
+    fn a_region_cancelled_as_it_is_kept_does_not_stay_on_disk() {
+        let (mut link, state, inputs) = keeping_link(1);
+        let id = link.submit(&inputs, None, false).unwrap();
+        link.cancel(id);
+        link.tick(0.);
+        assert!(link.kept.is_empty());
+        // The one slot is free again.
+        let id = link.submit(&inputs, None, false).unwrap();
+        assert!(link.take_kept(id).is_some());
+        // A dead worker's disk is gone with it.
+        link.retire(WorkerError::Browser("gone".into()));
+        assert!(!link.want(id, &inputs.spec));
+        assert_eq!((link.shelf_slots, link.kept.len()), (0, 0));
+        drop(state);
     }
 
     #[test]
@@ -1656,7 +1966,7 @@ mod tests {
         assert_eq!(state.borrow().0.eras(), vec![YearsBp(0.0)]);
         let mut region = tiny_region();
         region.hydro = Some(era);
-        let id = link.submit(&region, Some(&pass)).unwrap();
+        let id = link.submit(&region, Some(&pass), true).unwrap();
         assert!(link.poll(id).unwrap().is_ok());
         assert_eq!(state.borrow().0.finished(), 2, "one pass and one region");
 
@@ -1674,7 +1984,7 @@ mod tests {
             ready: None,
             ..pass
         };
-        let id = link.submit(&region, Some(&read)).unwrap();
+        let id = link.submit(&region, Some(&read), true).unwrap();
         assert!(link.poll(id).unwrap().is_ok());
         assert_eq!(
             state.borrow().0.finished(),
@@ -1738,7 +2048,7 @@ mod tests {
 
         let mut region = tiny_region();
         region.hydro = Some(era);
-        let id = link.submit(&region, Some(&pass)).unwrap();
+        let id = link.submit(&region, Some(&pass), true).unwrap();
         said.clear();
         while link.poll(id).is_none() {
             said.extend(link.doing(id));
@@ -1763,7 +2073,7 @@ mod tests {
         // Use the same fixture globe on the two sides.
         inputs.timeline = pass.timeline.clone();
         inputs.crust = pass.crust.clone();
-        let id = link.submit(&inputs, None).unwrap();
+        let id = link.submit(&inputs, None, true).unwrap();
         let bytes = state.borrow_mut().1.pop().unwrap();
         let mut done = FromWorker::from_bytes(&bytes).unwrap();
         let FromWorker::Done { run, .. } = &mut done else {
@@ -1828,8 +2138,8 @@ mod tests {
                 ))
                 .unwrap(),
             ));
-            let a = link.submit(&region, Some(pass)).unwrap();
-            let b = link.submit(&region, Some(pass)).unwrap();
+            let a = link.submit(&region, Some(pass), true).unwrap();
+            let b = link.submit(&region, Some(pass), true).unwrap();
             link.cancel(a);
             assert_eq!(link.passes.len(), 1);
             assert!(engine.borrow().busy());
@@ -1838,7 +2148,7 @@ mod tests {
             assert!(!engine.borrow().busy());
         }
         let page = link.start_pass(&first).unwrap();
-        let id = link.submit(&region, Some(&first)).unwrap();
+        let id = link.submit(&region, Some(&first), true).unwrap();
         link.forget_era(page);
         assert!(link.passes.contains_key(&page));
         link.cancel(id);
@@ -2082,7 +2392,7 @@ mod tests {
         );
         let sent = std::rc::Rc::new(RefCell::new(Vec::new()));
         let mut link = Link::new(Box::new(Recorder(sent.clone())), setup);
-        link.submit(&inputs, Some(&pass)).unwrap();
+        link.submit(&inputs, Some(&pass), true).unwrap();
         std::fs::create_dir_all(&dir).unwrap();
         for (i, bytes) in sent.borrow().iter().enumerate() {
             std::fs::write(dir.join(format!("{i:02}.bin")), bytes).unwrap();
@@ -2170,7 +2480,7 @@ mod tests {
         let (mut link, worker) = mortal();
         let inputs = tiny_region();
         let lost = link
-            .submit(&inputs, None)
+            .submit(&inputs, None, true)
             .expect("the first start takes work");
         worker.borrow_mut().says = vec![ready()];
         link.tick(0.);
@@ -2185,12 +2495,15 @@ mod tests {
         // The page has not looked since: it still learns that the work is lost.
         assert!(link.poll(lost).unwrap().is_err());
         assert!(link.take_tile(tile).unwrap().is_err());
-        assert!(link.submit(&inputs, None).is_none(), "the page won't wait");
+        assert!(
+            link.submit(&inputs, None, true).is_none(),
+            "the page won't wait"
+        );
         let stale = link.ask_tile(1, vec![]);
         assert!(link.take_tile(stale).unwrap().is_err());
         worker.borrow_mut().says = vec![ready()];
         link.tick(13.);
-        let id = link.submit(&inputs, None).expect("ready again");
+        let id = link.submit(&inputs, None, true).expect("ready again");
         assert!(id > lost, "a late reply to the old id fits nothing");
         let sent = &worker.borrow().posted;
         assert!(
@@ -2303,12 +2616,12 @@ mod tests {
         let mut link = Link::new(Box::new(EnginePort(state.clone())), tiny_setup(&pass));
         let inputs = tiny_region();
         let timeout = crate::grid_load::LOAD_TIMEOUT_S;
-        let first = link.submit(&inputs, None).unwrap();
+        let first = link.submit(&inputs, None, true).unwrap();
         let late = std::mem::take(&mut state.borrow_mut().1);
         link.tick(0.);
         link.tick(timeout - 0.1);
         link.cancel(first);
-        let next = link.submit(&inputs, None).unwrap();
+        let next = link.submit(&inputs, None, true).unwrap();
         // Let the cancelled reply arrive first. The replacement still has its own window.
         let replacement = std::mem::replace(&mut state.borrow_mut().1, late);
         link.tick(timeout + 0.1);
@@ -2324,21 +2637,21 @@ mod tests {
         let inputs = tiny_region();
         let timeout = crate::grid_load::LOAD_TIMEOUT_S;
         let mut link = Link::new(Box::new(Silent(true)), vec![]);
-        let first = link.submit(&inputs, None).unwrap();
+        let first = link.submit(&inputs, None, true).unwrap();
         link.tick(0.);
         link.tick(timeout - 0.1);
         link.cancel(first);
-        let next = link.submit(&inputs, None).unwrap();
+        let next = link.submit(&inputs, None, true).unwrap();
         link.tick(timeout);
         assert!(link.poll(next).is_none());
-        let other = link.submit(&inputs, None).unwrap();
+        let other = link.submit(&inputs, None, true).unwrap();
         link.cancel(other);
         link.tick(2. * timeout);
         assert!(link.poll(next).unwrap().is_err());
 
         let mut link = Link::new(Box::new(Silent(false)), vec![]);
         link.tick(0.);
-        let first = link.submit(&inputs, None).unwrap();
+        let first = link.submit(&inputs, None, true).unwrap();
         link.cancel(first);
         link.tick(timeout);
         assert!(link.broken().is_some());
@@ -2366,7 +2679,7 @@ mod tests {
         said.borrow_mut()
             .push(Incoming::Message(FromWorker::Ready.to_bytes()));
         link.tick(2.5 * timeout);
-        let id = link.submit(&tiny_region(), None).unwrap();
+        let id = link.submit(&tiny_region(), None, true).unwrap();
         for k in 0..50 {
             said.borrow_mut().push(Incoming::Working);
             link.tick(3. * timeout + f64::from(k));
@@ -2392,7 +2705,7 @@ mod tests {
             let inputs = tiny_region();
             let spec = inputs.spec;
             let probe = Duration::from_millis(2);
-            let Ok(mut job) = submit(inputs, None, probe) else {
+            let Ok(mut job) = submit(inputs, None, probe, true) else {
                 panic!("silent worker should accept the job")
             };
             tick(1001.);
@@ -2427,7 +2740,7 @@ mod tests {
         install(Link::new(Box::new(Dead), Vec::new()));
         let inputs = tiny_region();
         // Broken before the region goes: it never leaves the game.
-        assert!(submit(inputs, None, Duration::ZERO).is_err());
+        assert!(submit(inputs, None, Duration::ZERO, true).is_err());
         assert!(describe().contains("native tasks") || describe().contains("broken"));
         uninstall();
     }

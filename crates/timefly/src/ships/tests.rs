@@ -100,7 +100,7 @@ fn route(grid: &RegionGrid) -> Route {
     Route::new(points, true)
 }
 
-fn app() -> App {
+pub(super) fn app() -> App {
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, AssetPlugin::default()))
         .init_asset::<Mesh>()
@@ -110,7 +110,7 @@ fn app() -> App {
     app
 }
 
-fn look_at(app: &mut App, grid: &Arc<RegionGrid>) {
+pub(super) fn look_at(app: &mut App, grid: &Arc<RegionGrid>) {
     app.insert_resource(PlantView {
         grid: grid.clone(),
         settings: LodSettings::region(),
@@ -549,6 +549,21 @@ fn boats_drop_with_the_curvature_and_wakes_are_drawn_over_the_pulled_water() {
     }
     assert_eq!(wake_placement(c, c, 1.0), (c, 1.0));
 
+    // A gondola's low floor hides the water behind it from near and far (the renders of 2026-12-28
+    // showed the canal in the boats).
+    let c = Vec3::new(0.0, 4.0, 0.0);
+    for away in [12.0, 30.0, 80.0, 300.0] {
+        let (at, reach_m) = (Vec3::new(away, 0.0, 0.0), 5.4);
+        let (placed, k) = over_water(at, c, reach_m);
+        for along in [-2.6, 0.0, 2.2] {
+            let floor = Vec3::new(along, craft::FLOOR_M, 0.0);
+            let drawn = (placed + floor * k - c).length();
+            let sees = at + floor - c;
+            let water = sees.length() * c.y / -sees.y;
+            assert!(drawn < water - water_pull_m(water, 1.0), "{away} {along}");
+        }
+    }
+
     // In the app: a camera 3 km off the route drops every boat by its own distance.
     let grid = river_grid(bce_age(2260.0));
     let mut app = app_with(&grid);
@@ -914,7 +929,8 @@ fn a_boat_is_spawned_with_all_its_kit() {
                 .filter(|e| world.get::<ShipStroke>(**e).is_some());
             let wheels = usize::from(kit.wheel.is_some());
             let scopes = usize::from(kit.scope.is_some());
-            assert_eq!(strokes.count(), oars + wheels + screws + scopes);
+            let crew = if furled { 0 } else { 2 * kit.crew.len() };
+            assert_eq!(strokes.count(), oars + wheels + screws + scopes + crew);
             let sails: Vec<Visibility> = parts
                 .iter()
                 .filter(|e| world.get::<ShipSail>(**e).is_some())
@@ -926,7 +942,7 @@ fn a_boat_is_spawned_with_all_its_kit() {
                 Visibility::Inherited
             };
             assert_eq!(sails, vec![look; kit.sails.len()]);
-            let whole = kit.body.len() + sails.len() + smoke + oars + wheels + scopes;
+            let whole = kit.body.len() + sails.len() + smoke + oars + wheels + scopes + crew;
             assert_eq!(parts.len(), whole + below.map_or(0, |_| 1 + screws));
             smoking += usize::from(smoke > 0);
             rowed += usize::from(oars > 0);

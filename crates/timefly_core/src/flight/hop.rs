@@ -4,9 +4,11 @@
 //! Positions are the region frame's local metres: `+x` east, `−z` north, and on a [`Vec2`]
 //! `(x, z)`. The inner field's edge is [`EDGE_M`] from the centre on either axis.
 
-use bevy_math::{DVec3, Vec2};
+use bevy_math::{DVec2, DVec3, Vec2};
 
-use super::altitudes::{NEIGHBOUR_PAST_EDGE_M, PRELOAD_MIN_M};
+use super::altitudes::{
+    NEIGHBOUR_ALONG_M, NEIGHBOUR_PAST_EDGE_M, PRELOAD_MIN_M, REMAKE_WITHIN_M, REUSE_MARGIN_M,
+};
 use crate::geo::RenderDir;
 use crate::region::REGION_SIZE_M;
 use crate::region::frame::RegionFrame;
@@ -53,17 +55,228 @@ pub fn exit_edge(pos_m: Vec2, heading: Vec2) -> (usize, f32, f32) {
     })
 }
 
-/// The neighbour's centre for the fly at `pos_m` flying along `heading` (local metres): past
-/// the edge it reaches first ([`exit_edge`]), [`NEIGHBOUR_PAST_EDGE_M`] beyond it along that
-/// axis, level with where the fly crosses it, so the fly arrives that far inside the neighbour
-/// with room to go on. Not snapped to a lattice: every centre agrees on the shared one.
-pub fn neighbour_centre(frame: &RegionFrame, pos_m: Vec2, heading: Vec2) -> RenderDir {
-    let heading = heading.normalize_or_zero();
-    let (axis, side, t) = exit_edge(pos_m, heading);
-    let crossing = pos_m.as_dvec2() + heading.as_dvec2() * f64::from(t);
-    let mut centre = crossing;
-    centre[axis] = f64::from(side) * (f64::from(EDGE_M) + NEIGHBOUR_PAST_EDGE_M);
-    frame.local_to_dir(centre.x, centre.y)
+/// Where a flight leaves the inner field: the edge's axis (0 for `x`, 1 for `z`) and side (±1),
+/// and the place on it (local metres).
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Crossing {
+    pub axis: usize,
+    pub side: f32,
+    pub at_m: DVec2,
+}
+
+impl Crossing {
+    /// Where the fly at `pos_m` flying along `heading` leaves the field ([`exit_edge`]).
+    pub fn ahead(pos_m: Vec2, heading: Vec2) -> Crossing {
+        let heading = heading.normalize_or_zero();
+        let (axis, side, t) = exit_edge(pos_m, heading);
+        let at = pos_m.as_dvec2() + heading.as_dvec2() * f64::from(t);
+        Crossing::level(axis, side, at)
+    }
+
+    /// Across the edge on `side` of `axis`, level with `pos_m`.
+    pub fn level(axis: usize, side: f32, pos_m: DVec2) -> Crossing {
+        let mut at_m = pos_m;
+        at_m[axis] = f64::from(side) * f64::from(EDGE_M);
+        Crossing { axis, side, at_m }
+    }
+
+    /// The nearest of the edge's fixed neighbours.
+    fn slot(self) -> Slot {
+        let step = (self.at_m[1 - self.axis] / NEIGHBOUR_ALONG_M).round();
+        Slot {
+            axis: self.axis,
+            side: self.side,
+            along_m: step.clamp(-1.0, 1.0) * NEIGHBOUR_ALONG_M,
+        }
+    }
+
+    /// Whether the region centred on `centre` can stand in for the fixed neighbour: a hop here
+    /// lands in it at least [`REUSE_MARGIN_M`] from its edges, with most of it still ahead.
+    fn served_by(self, frame: &RegionFrame, centre: RenderDir) -> bool {
+        let Some((x, z)) = frame.dir_to_local(centre) else {
+            return false;
+        };
+        let c = DVec2::new(x, z);
+        let out = f64::from(self.side) * c[self.axis];
+        // The hop reads its edge from the centre: the axis it lies farthest along.
+        if out < f64::from(EDGE_M) + REUSE_MARGIN_M || out <= c[1 - self.axis].abs() {
+            return false;
+        }
+        let there = RegionFrame { center: centre }.basis();
+        there
+            .dir_to_local(frame.local_to_dir(self.at_m.x, self.at_m.y))
+            .is_some_and(|(x, z)| x.abs().max(z.abs()) <= f64::from(EDGE_M) - REUSE_MARGIN_M)
+    }
+}
+
+/// One of the twelve fixed neighbours of a region, three past each edge: known as soon as the
+/// region is, so they can be made before the fly picks one.
+#[derive(Copy, Clone, Debug, PartialEq)]
+struct Slot {
+    axis: usize,
+    side: f32,
+    along_m: f64,
+}
+
+impl Slot {
+    fn all() -> impl Iterator<Item = Slot> {
+        (0..2).flat_map(|axis| {
+            [-1.0, 1.0].into_iter().flat_map(move |side| {
+                [-1.0, 0.0, 1.0].into_iter().map(move |step| Slot {
+                    axis,
+                    side,
+                    along_m: step * NEIGHBOUR_ALONG_M,
+                })
+            })
+        })
+    }
+
+    fn centre_m(self) -> DVec2 {
+        let mut c = DVec2::splat(self.along_m);
+        c[self.axis] = f64::from(self.side) * (f64::from(EDGE_M) + NEIGHBOUR_PAST_EDGE_M);
+        c
+    }
+
+    fn centre(self, frame: &RegionFrame) -> RenderDir {
+        let c = self.centre_m();
+        frame.local_to_dir(c.x, c.y)
+    }
+
+    /// Whether the region centred on `centre` can stand in for this one wherever the fly crosses
+    /// the edge on its way here.
+    fn covered_by(self, frame: &RegionFrame, centre: RenderDir) -> bool {
+        [-0.5, 0.5].into_iter().all(|end| {
+            let at = DVec2::splat(self.along_m + end * NEIGHBOUR_ALONG_M);
+            Crossing::level(self.axis, self.side, at).served_by(frame, centre)
+        })
+    }
+}
+
+/// The regions around the one shown that are already made, by their centres.
+#[derive(Copy, Clone, Debug, Default, PartialEq)]
+pub struct MadeRegions([Option<RenderDir>; MADE_MOST]);
+
+/// The most regions kept made: every fixed neighbour, and the region shown.
+pub const MADE_MOST: usize = 13;
+
+impl FromIterator<RenderDir> for MadeRegions {
+    /// The first [`MADE_MOST`] centres.
+    fn from_iter<I: IntoIterator<Item = RenderDir>>(centres: I) -> MadeRegions {
+        let mut made = MadeRegions::default();
+        for (slot, centre) in made.0.iter_mut().zip(centres) {
+            *slot = Some(centre);
+        }
+        made
+    }
+}
+
+impl MadeRegions {
+    fn iter(&self) -> impl Iterator<Item = RenderDir> {
+        self.0.iter().flatten().copied()
+    }
+}
+
+/// The neighbour's centre for a fly leaving the field at `crossing`: a region already `made`
+/// that has it well inside, or else the nearest of the edge's three fixed neighbours,
+/// [`NEIGHBOUR_PAST_EDGE_M`] past it and [`NEIGHBOUR_ALONG_M`] apart. The fly arrives with room
+/// to go on, at most half that spacing off the neighbour's middle.
+pub fn neighbour_centre(frame: &RegionFrame, crossing: Crossing, made: &MadeRegions) -> RenderDir {
+    let slot = crossing.slot().centre(frame);
+    made.iter()
+        .filter(|&c| crossing.served_by(frame, c))
+        .max_by(|a, b| a.0.dot(slot.0).total_cmp(&b.0.dot(slot.0)))
+        .unwrap_or(slot)
+}
+
+/// A neighbour to make before the fly needs it.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Early {
+    pub centre: RenderDir,
+    /// A made region (its index) to drop for it.
+    pub instead_of: Option<usize>,
+}
+
+/// The next neighbour to make early for the fly at `pos_m` flying along `heading`: of the `most`
+/// likeliest fixed ones (the one ahead, then by how little the fly would turn for it), the first
+/// that no region in `made` stands in for and that did not fail before. With `most` made, one
+/// that is no use here makes way; one that is only makes way for the neighbour ahead, and only
+/// within [`REMAKE_WITHIN_M`] of its edge, so a fly that circles does not have them made over
+/// and over.
+pub fn early_neighbour(
+    frame: &RegionFrame,
+    pos_m: Vec2,
+    heading: Vec2,
+    made: &[RenderDir],
+    failed: &[RenderDir],
+    most: usize,
+) -> Option<Early> {
+    let likeliest = likeliest_slots(pos_m, heading);
+    let (rank, slot) = likeliest.iter().take(most).enumerate().find(|(_, s)| {
+        let centre = s.centre(frame);
+        !failed.contains(&centre) && !made.iter().any(|&m| s.covered_by(frame, m))
+    })?;
+    let centre = slot.centre(frame);
+    if made.len() < most {
+        return Some(Early {
+            centre,
+            instead_of: None,
+        });
+    }
+    let (worst, its_rank) = least_useful(frame, &likeliest, made)?;
+    let left_m = f64::from(EDGE_M - slot.side * pos_m[slot.axis]);
+    let heads_out = rank == 0 && its_rank > 0 && left_m <= REMAKE_WITHIN_M;
+    (its_rank == usize::MAX || heads_out).then_some(Early {
+        centre,
+        instead_of: Some(worst),
+    })
+}
+
+/// The region of `made` that the fly at `pos_m` flying along `heading` is least likely to hop to.
+pub fn least_likely(
+    frame: &RegionFrame,
+    pos_m: Vec2,
+    heading: Vec2,
+    made: &[RenderDir],
+) -> Option<usize> {
+    least_useful(frame, &likeliest_slots(pos_m, heading), made).map(|(i, _)| i)
+}
+
+/// The region of `made` that stands in for the last of the `likeliest` slots, and which that is:
+/// `usize::MAX` for a region that stands in for none.
+fn least_useful(
+    frame: &RegionFrame,
+    likeliest: &[Slot],
+    made: &[RenderDir],
+) -> Option<(usize, usize)> {
+    let use_of = |centre: RenderDir| {
+        likeliest
+            .iter()
+            .position(|s| s.covered_by(frame, centre))
+            .unwrap_or(usize::MAX)
+    };
+    made.iter()
+        .map(|&m| use_of(m))
+        .enumerate()
+        .max_by_key(|&(_, rank)| rank)
+}
+
+/// The fixed neighbours, the one ahead first and the rest by how far the fly at `pos_m` would
+/// turn from `heading` to reach them (the nearer first, for the same turn or no heading).
+fn likeliest_slots(pos_m: Vec2, heading: Vec2) -> Vec<Slot> {
+    let ahead = Crossing::ahead(pos_m, heading).slot();
+    let heading = heading.normalize_or_zero().as_dvec2();
+    let mut slots: Vec<_> = Slot::all()
+        .map(|s| {
+            let to = s.centre_m() - pos_m.as_dvec2();
+            let turn = 1.0 - heading.dot(to.normalize_or_zero());
+            (s != ahead, turn, to.length(), s)
+        })
+        .collect();
+    slots.sort_by(|a, b| {
+        let by = a.0.cmp(&b.0).then(a.1.total_cmp(&b.1));
+        by.then(a.2.total_cmp(&b.2))
+    });
+    slots.into_iter().map(|(.., s)| s).collect()
 }
 
 /// The fly at `pos_m` (`x`, height, `z`) heading `yaw` (about `+y` from north, positive west)
@@ -97,8 +310,8 @@ pub fn confine(prev_m: Vec2, next_m: Vec2) -> Vec2 {
 /// [`confine`] in f64, for the fly's own f64 position (M4 Task 11, Task 1's minor M1): the f32
 /// rule moved an axis it left alone by the f64 step, which near the edge could end up to half
 /// an f32 ulp (about 8 mm at 150 km) past it.
-pub fn confine_m(prev_m: bevy_math::DVec2, next_m: bevy_math::DVec2) -> bevy_math::DVec2 {
-    let limit = prev_m.abs().max(bevy_math::DVec2::splat(f64::from(EDGE_M)));
+pub fn confine_m(prev_m: DVec2, next_m: DVec2) -> DVec2 {
+    let limit = prev_m.abs().max(DVec2::splat(f64::from(EDGE_M)));
     next_m.clamp(-limit, limit)
 }
 
@@ -207,34 +420,196 @@ mod tests {
         }
     }
 
+    /// The neighbour for a fly at `p` flying along `heading`, with none made.
+    fn ahead(frame: &RegionFrame, p: Vec2, heading: Vec2) -> RenderDir {
+        neighbour_centre(frame, Crossing::ahead(p, heading), &MadeRegions::default())
+    }
+
     #[test]
     fn the_neighbour_lies_ahead_past_the_edge() {
         let frame = alps();
-        let local = |d: RenderDir| frame.dir_to_local(d).unwrap();
-        // The fly at (140 km, 0) heading east: the neighbour 100 km past the east edge.
-        let (x, z) = local(neighbour_centre(&frame, Vec2::new(140_000.0, 0.0), Vec2::X));
-        assert!((x - 250_000.0).abs() < 1.0, "{x}");
-        assert!(z.abs() < 1.0, "{z}");
-        // Each edge, heading out of it: 100 km past it, level with the fly.
-        for out in OUT {
-            let p = out * 140_000.0 + out.perp() * 20_000.0;
-            let (x, z) = local(neighbour_centre(&frame, p, out));
-            let want = out * 250_000.0 + out.perp() * 20_000.0;
+        let at = |c: RenderDir, want: Vec2| {
+            let (x, z) = frame.dir_to_local(c).unwrap();
             assert!(
                 (x - f64::from(want.x)).abs() < 1.0 && (z - f64::from(want.y)).abs() < 1.0,
-                "{out}: ({x}, {z})"
+                "({x}, {z}), not {want}"
             );
+        };
+        // Out of each edge: 100 km past it, on the nearest of three places along it.
+        for out in OUT {
+            for (along, place) in [
+                (0.0, 0.0),
+                (20_000.0, 0.0),
+                (-49_000.0, 0.0),
+                (51_000.0, 100_000.0),
+                (-149_000.0, -100_000.0),
+            ] {
+                let p = out * 140_000.0 + out.perp() * along;
+                at(ahead(&frame, p, out), out * 250_000.0 + out.perp() * place);
+            }
         }
-        // Heading diagonally, the neighbour lies past the edge the fly reaches first, level with
-        // where it crosses: from (100 km, 120 km) heading south-east (+x, +z), the south edge
-        // (z = 150 km) comes first, at x = 130 km.
-        let (x, z) = local(neighbour_centre(
-            &frame,
-            Vec2::new(100_000.0, 120_000.0),
-            Vec2::new(1.0, 1.0).normalize(),
-        ));
-        assert!((z - 250_000.0).abs() < 1.0, "{z}");
-        assert!((x - 130_000.0).abs() < 1.0, "{x}");
+        // Diagonally, past the edge the fly reaches first, by where it crosses: from
+        // (100 km, 120 km) heading south-east (+x, +z), the south edge at x = 130 km.
+        at(
+            ahead(
+                &frame,
+                Vec2::new(100_000.0, 120_000.0),
+                Vec2::new(1.0, 1.0).normalize(),
+            ),
+            Vec2::new(100_000.0, 250_000.0),
+        );
+        // Held past another edge, no farther along than the last place.
+        let past = Crossing::level(0, 1.0, DVec2::new(140_000.0, 190_000.0));
+        at(
+            neighbour_centre(&frame, past, &MadeRegions::default()),
+            Vec2::new(250_000.0, 100_000.0),
+        );
+    }
+
+    /// Everywhere a hop can leave the field, it lands well inside its neighbour, whether that is a
+    /// fixed one or a made one standing in for it.
+    #[test]
+    fn a_hop_lands_well_inside_its_neighbour() {
+        for (lat, lon) in [(0.0, 0.0), (46.5, 10.0), (-80.0, 100.0), (88.5, -30.0)] {
+            let frame = RegionFrame {
+                center: geo_to_render(latlon_to_geo(lat, lon)),
+            };
+            let made: MadeRegions = [
+                Vec2::new(-245_000.0, 30_000.0),
+                Vec2::new(60_000.0, 220_000.0),
+                Vec2::new(0.0, -100_000.0),
+                Vec2::new(250_000.0, 190_000.0),
+            ]
+            .map(|c| frame.local_to_dir(f64::from(c.x), f64::from(c.y)))
+            .into_iter()
+            .collect();
+            for axis in 0..2 {
+                for side in [-1.0, 1.0] {
+                    for along in (-150..=150).step_by(10) {
+                        let p = DVec2::splat(f64::from(along) * 1e3);
+                        let crossing = Crossing::level(axis, side, p);
+                        let c = neighbour_centre(&frame, crossing, &made);
+                        let (x, z) = RegionFrame { center: c }
+                            .dir_to_local(frame.local_to_dir(crossing.at_m.x, crossing.at_m.y))
+                            .unwrap();
+                        let farthest = x.abs().max(z.abs());
+                        assert!(farthest < 125_000.0, "{lat} {crossing:?}: {farthest}");
+                        // Most of it lies ahead.
+                        let (x, z) = frame.dir_to_local(c).unwrap();
+                        let out = f64::from(side) * [x, z][axis];
+                        assert!(out >= 190_000.0, "{crossing:?}: {out}");
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_made_region_stands_in_for_the_fixed_neighbour() {
+        let frame = alps();
+        // Hop east, then turn round: the region just left is not where the fixed neighbour is
+        // (the meridians converge), but it is the one to go back to.
+        let east = RegionFrame {
+            center: ahead(&frame, Vec2::ZERO, Vec2::X),
+        };
+        let made: MadeRegions = [east.center, frame.center].into_iter().collect();
+        let west = Crossing::ahead(Vec2::new(-100_000.0, 20_000.0), Vec2::NEG_X);
+        let fixed = neighbour_centre(&east, west, &MadeRegions::default());
+        assert!(fixed.0.angle_between(frame.center.0) * 6.371e6 > 5_000.0);
+        assert_eq!(neighbour_centre(&east, west, &made), frame.center);
+        // Not from a corner, where the fly would land near its edge, nor out of another edge.
+        let corner = Crossing::level(0, -1.0, DVec2::splat(149_000.0));
+        assert_ne!(neighbour_centre(&east, corner, &made), frame.center);
+        let north = Crossing::ahead(Vec2::ZERO, Vec2::NEG_Y);
+        assert_ne!(neighbour_centre(&east, north, &made), frame.center);
+    }
+
+    /// Makes early neighbours until there is nothing left to make: their centres in order.
+    fn make_all(
+        frame: &RegionFrame,
+        p: Vec2,
+        heading: Vec2,
+        made: &mut Vec<RenderDir>,
+        most: usize,
+    ) -> Vec<RenderDir> {
+        let mut order = Vec::new();
+        while let Some(early) = early_neighbour(frame, p, heading, made, &[], most) {
+            if let Some(i) = early.instead_of {
+                made.remove(i);
+            }
+            made.push(early.centre);
+            order.push(early.centre);
+            assert!(order.len() <= 12, "made over and over");
+        }
+        order
+    }
+
+    #[test]
+    fn the_likeliest_neighbours_are_made_first() {
+        let frame = alps();
+        let local = |d: RenderDir| {
+            let (x, z) = frame.dir_to_local(d).unwrap();
+            ((x / 1e4).round() as i32 * 10, (z / 1e4).round() as i32 * 10)
+        };
+        let mut made = Vec::new();
+        let order = make_all(&frame, Vec2::ZERO, Vec2::X, &mut made, 5);
+        let order: Vec<_> = order.into_iter().map(local).collect();
+        assert_eq!(order[0], (250, 0));
+        assert_eq!(order.len(), 5);
+        for place in [(250, -100), (250, 100), (100, -250), (100, 250)] {
+            assert!(order.contains(&place), "{order:?}");
+        }
+        // Given room, all twelve.
+        let mut made = Vec::new();
+        assert_eq!(
+            make_all(&frame, Vec2::ZERO, Vec2::X, &mut made, 12).len(),
+            12
+        );
+        // What the fly heads for is always what is made first.
+        for (p, v) in [
+            (Vec2::new(20_000.0, -70_000.0), Vec2::new(0.3, -1.0)),
+            (Vec2::new(-90_000.0, 110_000.0), Vec2::new(1.0, 0.8)),
+        ] {
+            let first = early_neighbour(&frame, p, v, &[], &[], 5).unwrap().centre;
+            assert_eq!(first, ahead(&frame, p, v));
+        }
+        // One that failed is passed over.
+        let first = ahead(&frame, Vec2::ZERO, Vec2::X);
+        let next = early_neighbour(&frame, Vec2::ZERO, Vec2::X, &[], &[first], 5).unwrap();
+        assert_ne!(next.centre, first);
+    }
+
+    #[test]
+    fn turning_round_only_remakes_the_neighbour_ahead() {
+        let frame = alps();
+        let mut made = Vec::new();
+        make_all(&frame, Vec2::ZERO, Vec2::X, &mut made, 5);
+        // Turning on the spot makes nothing.
+        for v in [Vec2::NEG_X, Vec2::Y, Vec2::NEG_Y] {
+            assert_eq!(make_all(&frame, Vec2::ZERO, v, &mut made, 5), []);
+        }
+        // On the way out, the neighbour ahead takes the place of one, and that is all.
+        let p = Vec2::new(-60_000.0, 0.0);
+        let order = make_all(&frame, p, Vec2::NEG_X, &mut made, 5);
+        assert_eq!(order, [ahead(&frame, p, Vec2::NEG_X)]);
+        assert_eq!(made.len(), 5);
+        assert_eq!(make_all(&frame, p, Vec2::NEG_X, &mut made, 5), []);
+    }
+
+    #[test]
+    fn after_a_hop_the_useless_regions_make_way() {
+        let frame = alps();
+        let mut made = vec![frame.center];
+        make_all(&frame, Vec2::ZERO, Vec2::X, &mut made, 5);
+        let next = RegionFrame {
+            center: ahead(&frame, Vec2::ZERO, Vec2::X),
+        };
+        made.retain(|c| *c != next.center);
+        made.push(frame.center);
+        let p = Vec2::new(-90_000.0, 0.0);
+        make_all(&next, p, Vec2::X, &mut made, 5);
+        assert!(made.contains(&ahead(&next, p, Vec2::X)));
+        assert!(made.len() <= 5);
     }
 
     #[test]
@@ -247,7 +622,7 @@ mod tests {
         ] {
             let heading = Vec2::new(-yaw.sin(), -yaw.cos());
             let new = RegionFrame {
-                center: neighbour_centre(&old, xz(p), heading),
+                center: ahead(&old, xz(p), heading),
             };
             // A neighbour, not the region itself (or the carry would be the identity).
             assert!(old.center.0.angle_between(new.center.0) * 6.371e6 > 200_000.0);
@@ -268,7 +643,7 @@ mod tests {
         // convergence between the centres) and lands 100 km from the new centre, on its west.
         let p = DVec3::new(EDGE_M as f64, 5_000.0, 0.0);
         let new = RegionFrame {
-            center: neighbour_centre(&old, Vec2::new(EDGE_M, 0.0), Vec2::X),
+            center: ahead(&old, Vec2::new(EDGE_M, 0.0), Vec2::X),
         };
         let (q, yaw) = carry_pose(&old, &new, p, -std::f32::consts::FRAC_PI_2);
         assert!((q.x.hypot(q.z) - NEIGHBOUR_PAST_EDGE_M).abs() < 1.0, "{q}");

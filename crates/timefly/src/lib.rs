@@ -14,8 +14,8 @@ pub use timefly_shell::{
     build_features, clock, cloud, clusters, creature, data, device_tilt, diagnostics, discoveries,
     escalators, flight_input, fly_camera, geolocation, globe, globe_flight, gpu, gpu_table,
     grid_load, hydro, idle_views, landmarks, landuse, navigation, night, railways, region,
-    render_origin, resume, scatter, scene, session, settings, sky, spotting, storage, tables,
-    terrain, textures, time, volcano, warplanes, water, webgl, work,
+    render_origin, resume, scatter, scene, session, settings, sky, spotting, storage, subway,
+    tables, terrain, textures, time, volcano, warplanes, water, webgl, work,
 };
 #[cfg(not(target_arch = "wasm32"))]
 pub use timefly_shell::{check_data, downloads, ridged_bake, task_pools, window_memory};
@@ -377,7 +377,7 @@ pub fn app(
             water::WaterPlugin,
             scatter::ScatterPlugin,
             boulders::BoulderPlugin,
-            railways::RailwayPlugin,
+            (railways::RailwayPlugin, subway::SubwayPlugin),
             aerialways::AerialwaysPlugin,
             escalators::EscalatorsPlugin,
             airports::AirportsPlugin,

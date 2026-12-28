@@ -24,17 +24,23 @@
 //!   their water.
 //! - **Submarines** ([`submarine`]) sail the same lanes with only their periscopes out of the
 //!   water. Their foam and the hull's dim shape are their wake; they never moor and make no sound.
+//! - **Boating places** ([`boating`]): the gondolas and water buses of Venice's canals, which go on
+//!   rounds instead of up and down a route, with people rowing ([`craft`]).
 //!
 //! [`ShipsPlugin`] is all of it; [`add_headless_ship_systems`] the same without assets that need
 //! the renderer's material plugin, for tests.
 
 pub mod below;
+pub mod boating;
+pub mod craft;
+mod gondola;
 pub mod harbour;
 mod ice;
 pub mod kits;
 pub mod meshes;
 pub mod submarine;
 pub mod timber;
+mod vaporetto;
 pub mod wake;
 
 #[cfg(test)]
@@ -101,12 +107,14 @@ pub fn sails(v: &Vessel, age: YearsBp) -> bool {
 }
 
 /// `v`'s route on an era's continental pass: its river's ([`river_route`]), its lane's
-/// ([`lane_route`]) or its lake's ([`lake_route`]).
+/// ([`lane_route`]) or its lake's ([`lake_route`]). A boating place's vessels have none.
 pub fn vessel_route(v: &Vessel, era: &EraHydrology) -> Result<Route, RouteError> {
     match &v.water {
         Water::River { .. } => river_route(&era.lattice, &era.rivers, &v.water, &v.hull),
         Water::Coast { .. } | Water::SeaLane { .. } => lane_route(&v.water, |d| era.ocean_tap(d)),
         Water::Lake { .. } => lake_route(&v.water, |d| era.lake_tap(d).is_some()),
+        // Its boats go on rounds ([`boating`]).
+        Water::Boating { .. } => Err(RouteError::NoRiver),
     }
 }
 
@@ -143,12 +151,18 @@ pub fn dropped(at: Vec3, camera: Vec3) -> Vec3 {
 /// than its apex: every point is pulled at least as far as the water under it. (Taken at the
 /// apex, a wake seen from astern lost its near arms under the water.)
 pub fn wake_placement(at: Vec3, camera: Vec3, size: f32) -> (Vec3, f32) {
+    over_water(at, camera, WAKE_REACH_M * size)
+}
+
+/// As [`wake_placement`], for anything that reaches `reach_m` from render-space `at`: the water's
+/// surface is drawn through it where the surface truly is, and no higher.
+pub fn over_water(at: Vec3, camera: Vec3, reach_m: f32) -> (Vec3, f32) {
     let ray = at - camera;
     let distance = ray.length();
     if distance <= f32::EPSILON {
         return (at, 1.0);
     }
-    let nearest = (distance - WAKE_REACH_M * size).max(1.0);
+    let nearest = (distance - reach_m).max(1.0);
     // At most a half (`water_pull_m` keeps to half the distance).
     let k = 1.0 - water_pull_m(nearest, 1.0) / nearest;
     (camera + ray * k, k)
@@ -283,6 +297,19 @@ pub struct KitAssets {
     /// What the surface shows of a submarine, in place of a wake: each boat lays its own on the
     /// swell.
     surface: Option<Mesh>,
+    /// Those who row a boating place's craft.
+    crew: Vec<CrewAssets>,
+    /// How far off it is drawn (m).
+    range_m: f32,
+}
+
+/// Someone rowing: where, and the meshes of the body and the oar.
+#[derive(Clone)]
+struct CrewAssets {
+    at: craft::RowerAt,
+    body: Handle<Mesh>,
+    oar: Handle<Mesh>,
+    look: Handle<StandardMaterial>,
 }
 
 #[derive(Clone)]
@@ -312,7 +339,8 @@ pub fn kit_heights() -> &'static [Option<KitHeights>] {
             .iter()
             .map(|v| {
                 let Some(kit) = kits::kit(&v.type_id) else {
-                    return submarine::heights(&v.type_id, &v.hull);
+                    return submarine::heights(&v.type_id, &v.hull)
+                        .or_else(|| Some(craft::craft(&v.type_id, &v.hull)?.heights));
                 };
                 let (top_m, top_x_m) = meshes::tallest(&kit, &v.hull);
                 Some(KitHeights {
@@ -427,6 +455,56 @@ fn submarine_assets(
             .scope
             .map(|(mesh, foot)| (meshes.add(mesh), scopes.clone(), foot)),
         surface: Some(surface),
+        crew: Vec::new(),
+        range_m: SHIP_RANGE_M,
+    })
+}
+
+/// How far off (m) the craft of a boating place are drawn, by their length, and those who row them.
+const CRAFT_RANGE_PER_M: f32 = 180.0;
+const CREW_RANGE_M: f32 = 900.0;
+
+/// The parts of a boating place's craft, each finish in one of `finishes` ([`craft::Finish::ALL`]'s
+/// order), its bottom in `paint`. `None` for a vessel that isn't one.
+fn craft_assets(
+    v: &Vessel,
+    meshes: &mut Assets<Mesh>,
+    paint: &Handle<StandardMaterial>,
+    finishes: &[Handle<StandardMaterial>; 3],
+) -> Option<KitAssets> {
+    let craft = craft::craft(&v.type_id, &v.hull)?;
+    let look = |finish| {
+        let k = craft::Finish::ALL.iter().position(|f| *f == finish);
+        finishes[k.expect("every finish is listed")].clone()
+    };
+    Some(KitAssets {
+        exhaust: craft.exhaust.into_iter().collect(),
+        body: craft
+            .body
+            .into_iter()
+            .map(|(finish, mesh)| (meshes.add(mesh), look(finish)))
+            .collect(),
+        sails: Vec::new(),
+        oars: None,
+        wheel: None,
+        below: Some(BelowAssets {
+            hull: meshes.add(craft.below),
+            screw: None,
+            paint: paint.clone(),
+        }),
+        scope: None,
+        surface: None,
+        crew: craft
+            .crew
+            .into_iter()
+            .map(|r| CrewAssets {
+                at: r.at,
+                body: meshes.add(r.body),
+                oar: meshes.add(r.oar),
+                look: look(craft::Finish::Matte),
+            })
+            .collect(),
+        range_m: (v.hull.length_m as f32 * CRAFT_RANGE_PER_M).min(SHIP_RANGE_M),
     })
 }
 
@@ -460,6 +538,20 @@ pub(crate) fn load_ship_assets(
         alpha_mode: crate::scene::FADES,
         ..bottom(None)
     });
+    let finishes = craft::Finish::ALL.map(|finish| {
+        let (roughness, metallic, floor) = match finish {
+            craft::Finish::Gloss => (0.28, 0.0, 0.05),
+            craft::Finish::Matte => (0.85, 0.0, 0.16),
+            craft::Finish::Metal => (0.35, 0.6, 0.3),
+        };
+        materials.add(StandardMaterial {
+            perceptual_roughness: roughness,
+            metallic,
+            emissive: shade_floor_emissive(Color::srgb(floor, floor, floor)),
+            alpha_mode: crate::scene::FADES,
+            ..bottom(None)
+        })
+    });
     let planked = Wood::ALL.map(|wood| materials.add(bottom(Some(&woods[wood as usize]))));
     // One material per distinct paint and wood (and per sail paint), shared by every kit.
     type Look = (kits::Paint, bool, Option<Wood>);
@@ -478,7 +570,8 @@ pub(crate) fn load_ship_assets(
         .iter()
         .map(|v| {
             let Some(kit) = kits::kit(&v.type_id) else {
-                return submarine_assets(v, &mut meshes, &bottoms, &scopes);
+                return submarine_assets(v, &mut meshes, &bottoms, &scopes)
+                    .or_else(|| craft_assets(v, &mut meshes, &bottoms, &finishes));
             };
             let geometry = meshes::kit_geometry(&kit, &v.hull);
             Some(KitAssets {
@@ -528,6 +621,8 @@ pub(crate) fn load_ship_assets(
                     .collect(),
                 scope: None,
                 surface: None,
+                crew: Vec::new(),
+                range_m: SHIP_RANGE_M,
             })
         })
         .collect();
@@ -569,6 +664,8 @@ pub fn add_headless_ship_systems(app: &mut App) {
         .init_resource::<VesselRoutes>()
         .init_resource::<Ships>()
         .init_resource::<harbour::Harbours>()
+        .init_resource::<boating::Boating>()
+        .init_resource::<boating::BoatingObstacles>()
         .init_resource::<MovingObstacles>()
         .init_resource::<crate::scene::RegionAssetTurn>()
         .add_systems(
@@ -591,6 +688,9 @@ pub fn add_headless_ship_systems(app: &mut App) {
                 route_vessels,
                 stream_ships,
                 harbour::moor_boats,
+                boating::stream_boating,
+                boating::clear_stages,
+                boating::pose_boating,
                 pose_ships,
                 ride_swell,
                 drift_smoke,
@@ -990,13 +1090,25 @@ pub struct ShipSail;
 
 /// A part that moves while its boat is under way, a child of its boat: an oar at its thole
 /// (on its side, −1 port or 1 starboard), the stern wheel at its axle, a propeller on its shaft,
-/// or a periscope on its foot.
+/// a periscope on its foot, or someone rowing on theirs.
 #[derive(Component, Copy, Clone, Debug)]
 pub enum ShipStroke {
-    Oar { thole: Vec3, side: f32 },
-    Wheel { axle: Vec3 },
-    Screw { shaft: Vec3 },
-    Scope { foot: Vec3 },
+    Oar {
+        thole: Vec3,
+        side: f32,
+    },
+    Wheel {
+        axle: Vec3,
+    },
+    Screw {
+        shaft: Vec3,
+    },
+    Scope {
+        foot: Vec3,
+    },
+    /// Someone rowing, and the oar.
+    Rower(craft::RowerAt),
+    Sweep(craft::RowerAt),
 }
 
 /// One stroke of the oars (s): about 26 a minute, a cruising galley's rate.
@@ -1040,6 +1152,8 @@ impl ShipStroke {
             Self::Scope { foot } => Transform::from_translation(foot).with_rotation(
                 Quat::from_rotation_y((SCOPE_RATE * t) % std::f32::consts::TAU),
             ),
+            Self::Rower(at) => at.body_at(t),
+            Self::Sweep(at) => at.oar_at(t),
         }
     }
 }
@@ -1070,14 +1184,16 @@ fn exhausts(kit: &kits::VesselKit, length: f32) -> Vec<Vec3> {
 struct Smoke {
     mouth: Vec3,
     phase: f64,
+    /// Its puffs' size as a share of a liner's.
+    size: f32,
 }
 
 fn drift_smoke(time: Res<Time<Virtual>>, mut smoke: Query<(&Smoke, &mut Transform)>) {
     for (p, mut transform) in &mut smoke {
         let t = (time.elapsed_secs_f64() / 5. + p.phase).fract() as f32;
         let radius = (2.5 + 7. * t) * (1. - t.powi(4));
-        transform.translation = p.mouth + Vec3::new(-48. * t, 23. * t.sqrt(), 2. * t);
-        transform.scale = Vec3::new(1.65, 1., 1.) * radius;
+        transform.translation = p.mouth + Vec3::new(-48. * t, 23. * t.sqrt(), 2. * t) * p.size;
+        transform.scale = Vec3::new(1.65, 1., 1.) * radius * p.size;
     }
 }
 
@@ -1095,21 +1211,27 @@ fn spawn_boat(
         .and_then(|k| k.surface.clone())
         .map(|mesh| meshes.add(mesh));
     let submarine = surface.is_some();
-    let wake = commands
-        .spawn((
-            Mesh3d(surface.unwrap_or_else(|| assets.wake.clone())),
-            MeshMaterial3d(assets.foam.clone()),
-            Transform::default(),
-            Visibility::Hidden,
-            RenderLayers::layer(TERRAIN_LAYER),
-            ship_range(),
-            NotShadowCaster,
-        ))
-        .id();
+    let shape = surface.unwrap_or_else(|| assets.wake.clone());
+    let wake = spawn_wake(commands, shape, assets);
     if submarine {
         commands.entity(wake).insert(SeenFromAbove);
     }
     (root, wake)
+}
+
+/// A wake of this shape, hidden until posed.
+fn spawn_wake(commands: &mut Commands, shape: Handle<Mesh>, assets: &ShipAssets) -> Entity {
+    commands
+        .spawn((
+            Mesh3d(shape),
+            MeshMaterial3d(assets.foam.clone()),
+            Transform::default(),
+            Visibility::Hidden,
+            RenderLayers::layer(TERRAIN_LAYER),
+            range_to(SHIP_RANGE_M),
+            NotShadowCaster,
+        ))
+        .id()
 }
 
 /// What the surface shows of a submarine: under the water its hull itself is seen instead.
@@ -1121,7 +1243,7 @@ struct SeenFromAbove;
 const UNDER_RANGE_M: f32 = 400.0;
 
 /// A boat's root, under way or moored.
-type Afloat = Or<(With<Ship>, With<harbour::Moored>)>;
+type Afloat = Or<(With<Ship>, With<harbour::Moored>, With<boating::OnRound>)>;
 
 /// Hides the boats and wakes the murk swallows. They are not left to the fog: a boat fading out at
 /// [`SHIP_RANGE_M`] leaves pixels out that its depth keeps from the water behind it.
@@ -1129,6 +1251,7 @@ fn lose_far_boats(
     dive: Option<Res<DiveState>>,
     cameras: Query<&GlobalTransform, With<RegionCamera>>,
     ships: Query<&Ship>,
+    rounds: Query<&boating::OnRound>,
     boats: Query<Entity, Afloat>,
     mut drawn: Query<(&Transform, &mut Visibility, Has<SeenFromAbove>)>,
 ) {
@@ -1136,7 +1259,9 @@ fn lose_far_boats(
     let Some(eye) = eye.filter(|_| dive.is_some_and(|d| d.submerged())) else {
         return;
     };
-    for entity in boats.iter().chain(ships.iter().map(|s| s.wake)) {
+    let wakes = ships.iter().map(|s| s.wake);
+    let wakes = wakes.chain(rounds.iter().filter_map(|r| r.wake));
+    for entity in boats.iter().chain(wakes) {
         if let Ok((at, mut visibility, from_above)) = drawn.get_mut(entity)
             && (from_above || at.translation.distance(eye) > UNDER_RANGE_M)
         {
@@ -1145,21 +1270,23 @@ fn lose_far_boats(
     }
 }
 
-/// Boats draw out to [`SHIP_RANGE_M`], fading over the last [`SHIP_FADE_M`].
-fn ship_range() -> VisibilityRange {
+/// Drawn out to `range_m`, fading over the last [`SHIP_FADE_M`] of it, or its last fifth where
+/// that is less.
+fn range_to(range_m: f32) -> VisibilityRange {
+    let fade_m = SHIP_FADE_M.min(range_m * 0.2);
     VisibilityRange {
         start_margin: 0.0..0.0,
-        end_margin: SHIP_RANGE_M - SHIP_FADE_M..SHIP_RANGE_M,
+        end_margin: range_m - fade_m..range_m,
         use_aabb: false,
     }
 }
 
 /// A boat of vessel `index` without its wake: its body parts and its sails at their mast feet
-/// (hidden until posed). A `furled` boat's sails are taken in: not drawn.
+/// (hidden until posed). A `furled` boat's sails are taken in: not drawn, and nobody rows it.
 fn spawn_hull(commands: &mut Commands, assets: &ShipAssets, index: usize, furled: bool) -> Entity {
-    let range = ship_range();
     let layer = RenderLayers::layer(TERRAIN_LAYER);
     let kit = assets.kits[index].as_ref();
+    let range = range_to(kit.map_or(SHIP_RANGE_M, |k| k.range_m));
     commands
         .spawn((Transform::default(), Visibility::Hidden))
         .with_children(|b| {
@@ -1174,11 +1301,16 @@ fn spawn_hull(commands: &mut Commands, assets: &ShipAssets, index: usize, furled
                 )
             };
             if !furled {
+                let size = if craft::is_craft(&shipped_vessels()[index].type_id) {
+                    0.16
+                } else {
+                    1.0
+                };
                 for (stack, &mouth) in kit.iter().flat_map(|k| &k.exhaust).enumerate() {
                     for i in 0..5 {
                         let phase = f64::from(i) / 5. + stack as f64 * 0.13;
                         b.spawn((
-                            Smoke { mouth, phase },
+                            Smoke { mouth, phase, size },
                             part(
                                 &assets.puff,
                                 &assets.smoke,
@@ -1209,6 +1341,17 @@ fn spawn_hull(commands: &mut Commands, assets: &ShipAssets, index: usize, furled
             for (mesh, material, foot) in kit.iter().flat_map(|k| &k.scope) {
                 let stroke = ShipStroke::Scope { foot: *foot };
                 b.spawn((stroke, part(mesh, material, stroke.pose(0.0))));
+            }
+            for crew in kit.iter().flat_map(|k| &k.crew).filter(|_| !furled) {
+                let shown = range_to(CREW_RANGE_M.min(range.end_margin.end));
+                for (stroke, mesh) in [
+                    (ShipStroke::Rower(crew.at), &crew.body),
+                    (ShipStroke::Sweep(crew.at), &crew.oar),
+                ] {
+                    let mut one = part(mesh, &crew.look, stroke.pose(0.0));
+                    one.5 = shown.clone();
+                    b.spawn((stroke, one));
+                }
             }
             for below in kit.iter().flat_map(|k| &k.below) {
                 let under = |mesh: &Handle<Mesh>, t: Transform| {
@@ -1448,6 +1591,7 @@ pub fn pose_ships(
     mut moving: ResMut<MovingObstacles>,
     cameras: Query<&GlobalTransform, With<RegionCamera>>,
     moored: Query<&harbour::Moored>,
+    boating: Res<boating::BoatingObstacles>,
     dive: Option<Res<DiveState>>,
 ) {
     let fly = fly.spot();
@@ -1461,7 +1605,7 @@ pub fn pose_ships(
     let camera = cameras.iter().next().map(GlobalTransform::translation);
     let elapsed = time.elapsed_secs_f64();
     let vessels = shipped_vessels();
-    let mut obstacles = Vec::new();
+    let mut obstacles = boating.0.clone();
     for (ship, children, mut transform, mut visibility) in &mut boats {
         let Some(shown) = ships.shown.get(ship.route) else {
             continue;

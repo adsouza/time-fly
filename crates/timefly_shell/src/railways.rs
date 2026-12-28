@@ -29,10 +29,11 @@ use timefly_core::deep_time::YearsBp;
 use timefly_core::discoveries::Find;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::region::grid::RegionGrid;
+use timefly_core::transport::subway;
 pub use timefly_core::works::RailClearance;
 pub use timefly_railways::carries_tracks;
 use timefly_railways::{
-    Build, BuildConfig, HEADER, RADIUS, RailCrossing, Tile as RawTile, historical, nearby,
+    Build, BuildConfig, Cuts, HEADER, RADIUS, RailCrossing, Tile as RawTile, historical, nearby,
     streetcars, track_atlas,
 };
 #[cfg(test)]
@@ -218,6 +219,19 @@ fn sync(
     );
 }
 
+/// Opens the street over the subway stairs round `center`: past where the next rebuild starts, as
+/// far as a stair can be made out.
+fn open_subway_stairs(cuts: &mut Cuts, scene: &TerrainScene, center: DVec2) {
+    const REACH_M: f64 = 3_000.0;
+    let spec = &scene.grid.spec;
+    let basis = spec.frame().basis();
+    for opening in subway::openings(&basis, spec.snapshot.year(), center, REACH_M) {
+        let (ends, half) = opening.cut();
+        let [a, b] = ends.map(|p| (p - center).as_vec2());
+        cuts.open(a, b, half as f32);
+    }
+}
+
 /// Leaves the tracks of a region that is gone (or no longer has railways): despawns them,
 /// clears their cuts from the terrain and forgets the rail reservations.
 fn clear_tracks(
@@ -343,7 +357,8 @@ fn show_build(
         commands.entity(id).despawn();
     }
     if let Some(cuts) = rail_cuts {
-        let built = std::mem::take(&mut finished.cuts);
+        let mut built = std::mem::take(&mut finished.cuts);
+        open_subway_stairs(&mut built, scene, st.center);
         let areas = built.areas(st.center);
         let rows = built.rows(st.center);
         cuts.set(
