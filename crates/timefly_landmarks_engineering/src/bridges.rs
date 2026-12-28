@@ -12,7 +12,9 @@
 //! the middle of the two ends, not of the main span.
 
 use crate::prelude::*;
-use timefly_core::landmarks::params::bridges::{SuspensionBridge, SuspensionPaint, TowerStyle};
+use timefly_core::landmarks::params::bridges::{
+    PathSide, SidePaths, SuspensionBridge, SuspensionPaint, TowerStyle,
+};
 
 use super::Seat;
 use super::models::{Finish, Lod, Model};
@@ -20,6 +22,7 @@ use super::parts::{block, face, slab, wire};
 use crate::geometry::Builder;
 
 mod promenade;
+mod side_paths;
 
 /// The towers' and approaches' granite and limestone.
 const MASONRY: [u8; 3] = [176, 166, 146];
@@ -92,6 +95,9 @@ const CABLE_COLLIDER_RISE_SHARE: f32 = 0.04;
 /// on the steel style's flatter, longer deck.
 const DECK_COLLIDER_M: f32 = 25.0;
 const STEEL_DECK_COLLIDER_M: f32 = 50.0;
+/// The most (m) a steel deck's collider piece rises: a level box stands over the road's low end
+/// by as much, and stopped the fly in clear air 8 m over the approaches.
+const STEEL_DECK_COLLIDER_RISE_M: f32 = 1.0;
 
 /// How a bridge's towers, deck and approaches are built.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -142,6 +148,8 @@ struct Bridge {
     cables: Vec<f32>,
     stay_reach: f32,
     stays: u32,
+    /// The raised paths beside a steel bridge's roadway, if it has them.
+    paths: Option<SidePaths>,
     /// Added to every `x` so the model centres on its whole length.
     shift: f32,
 }
@@ -205,6 +213,7 @@ impl Bridge {
             cables: params.cables_m.clone(),
             stay_reach: params.stay_reach_m,
             stays: params.stays_per_side,
+            paths: params.side_paths,
             shift: 0.0,
         };
         let valid = [
@@ -225,6 +234,7 @@ impl Bridge {
         .all(|v| v.is_finite() && *v > 0.0)
             && approaches.iter().all(|a| *a > al)
             && b.street_openings_fit()
+            && b.paths_fit()
             && match style {
                 Style::Masonry => {
                     2.0 * aw < tw && b.road_at_tower() + ah < b.tower_h - SADDLE_DROP_M
@@ -360,6 +370,19 @@ impl Bridge {
         }
     }
 
+    /// Where the suspenders hang, before the shift: at even steps from anchorage to anchorage, but
+    /// not in a tower or where the side paths turn out round one.
+    fn suspender_xs(&self) -> Vec<f32> {
+        let [a0, a1] = self.anchors_x();
+        let turn = self.pass().map_or(0.0, |p| p.far);
+        let clear = |x: &f32| self.towers_x().iter().all(|t| (x - t).abs() > turn);
+        let entry = ANCHOR_ENTRY_M.x;
+        samples(a0 + entry, a1 - entry, self.suspender_step)
+            .into_iter()
+            .filter(|x| !self.in_tower(*x, 0.5) && clear(x))
+            .collect()
+    }
+
     /// Whether `x` passes through a tower.
     fn in_tower(&self, x: f32, margin: f32) -> bool {
         self.towers_x()
@@ -379,6 +402,18 @@ impl Bridge {
 pub(super) fn samples(a: f32, b: f32, step: f32) -> Vec<f32> {
     let n = ((b - a) / step).ceil().max(1.0) as usize;
     (0..=n).map(|i| a + (b - a) * i as f32 / n as f32).collect()
+}
+
+/// Samples along a stretch at most `step` apart, with every one of `bends` that lies inside it.
+pub(super) fn samples_through([from, to]: [f32; 2], bends: &[f32], step: f32) -> Vec<f32> {
+    let mut ends = vec![from];
+    ends.extend(bends.iter().copied().filter(|x| *x > from && *x < to));
+    ends.push(to);
+    let mut xs = vec![from];
+    for w in ends.windows(2) {
+        xs.extend_from_slice(&samples(w[0], w[1], step)[1..]);
+    }
+    xs
 }
 
 /// A ribbon along `xs` between `top(x)` and `bottom(x)`, `half` either side of `z0` across:
@@ -453,9 +488,11 @@ pub fn suspension_bridge(params: &SuspensionBridge, seat: &Seat, lod: Lod) -> Op
     anchorages_and_approaches(&mut m, &br, lod);
     deck(&mut m, &br, lod);
     promenade::build(&mut m, &br, lod);
+    side_paths::build(&mut m, &br, lod);
     cables(&mut m, &br, lod);
     colliders(&mut m, &br);
     promenade::colliders(&mut m, &br);
+    side_paths::colliders(&mut m, &br);
     Some(m)
 }
 
@@ -926,7 +963,10 @@ fn steel_anchorages_and_viaducts(m: &mut Model, br: &Bridge) {
 
 /// The roadways' surface along `xs` (before the shift), just over what carries it.
 fn pave(m: &mut Model, br: &Bridge, xs: &[f32]) {
-    let half = br.deck_w / 2.0 - 0.4;
+    // As wide as the deck, or up to the paths' kerbs.
+    let half = br
+        .path_edges()
+        .map_or(br.deck_w / 2.0 - 0.4, |[kerb, _]| kerb);
     let at = |x: f32, z: f32| Vec3::new(x + br.shift, br.road(x) + 0.02, z);
     let r = m.finished_part(Finish::Asphalt, ROAD);
     for w in xs.windows(2) {
@@ -1056,10 +1096,7 @@ fn cables(m: &mut Model, br: &Bridge, lod: Lod) {
     }
     // The suspenders, from each cable down to its truss.
     for &z in &br.cables {
-        for x in samples(e0, e1, br.suspender_step) {
-            if br.in_tower(x, 0.5) {
-                continue;
-            }
+        for x in br.suspender_xs() {
             let Some(top) = br.cable(x) else { continue };
             let foot = br.road(x) + br.truss_at(x);
             if top - foot > 1.0 {
@@ -1178,7 +1215,10 @@ fn colliders(m: &mut Model, br: &Bridge) {
     for (from, to, solid) in [(e0, a0 - a.x, true), (a0, a1, false), (a1 + a.x, e1, true)] {
         let piece = match br.style {
             Style::Masonry => DECK_COLLIDER_M,
-            Style::Steel => STEEL_DECK_COLLIDER_M,
+            Style::Steel => {
+                let slope = (br.road(to) - br.road(from)).abs() / (to - from);
+                STEEL_DECK_COLLIDER_M.min(STEEL_DECK_COLLIDER_RISE_M / slope.max(1e-3))
+            }
         };
         let mut xs = samples(from, to, piece);
         if solid {

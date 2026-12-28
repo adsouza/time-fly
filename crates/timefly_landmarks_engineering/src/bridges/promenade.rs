@@ -68,29 +68,19 @@ impl Bridge {
     }
 
     /// Samples along one stretch at most `step` apart, with every bend of the road and ramps.
-    fn promenade_samples(&self, [from, to]: [f32; 2], step: f32) -> Vec<f32> {
+    fn promenade_samples(&self, run: [f32; 2], step: f32) -> Vec<f32> {
         let [a0, a1] = self.anchors_x();
         let [e0, e1] = self.ends_x();
         let al = self.anchorage.x;
-        let mut bends = vec![from];
-        bends.extend(
-            [
-                (a0 - al - RAMP_M).max(e0),
-                a0 - al,
-                a0,
-                a1,
-                a1 + al,
-                (a1 + al + RAMP_M).min(e1),
-            ]
-            .into_iter()
-            .filter(|x| *x > from + 0.01 && *x < to - 0.01),
-        );
-        bends.push(to);
-        let mut xs = vec![from];
-        for w in bends.windows(2) {
-            xs.extend(samples(w[0], w[1], step).into_iter().skip(1));
-        }
-        xs
+        let bends = [
+            (a0 - al - RAMP_M).max(e0),
+            a0 - al,
+            a0,
+            a1,
+            a1 + al,
+            (a1 + al + RAMP_M).min(e1),
+        ];
+        samples_through(run, &bends, step)
     }
 
     /// How far across from the middle the balconies and the passages through the arches reach.
