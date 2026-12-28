@@ -13,8 +13,10 @@ use std::f32::consts::{SQRT_2, TAU};
 use bevy_math::{DVec2, Quat, Vec3};
 use timefly_core::cell_map::CellMap;
 use timefly_core::settlement::SiteTile;
-use timefly_core::settlement::city::mailboxes::mailboxes;
-use timefly_core::settlement::city::street_bins::{Bin, BinPaint, StreetBins, street_bins};
+use timefly_core::settlement::city::mailboxes::{MAILBOXES_FROM_CE, mailboxes};
+use timefly_core::settlement::city::street_bins::{
+    BINS_FROM_CE, Bin, BinPaint, StreetBins, street_bins,
+};
 use timefly_geom::{Builder, taper};
 
 use super::bike_racks::{by_railway, tube};
@@ -23,9 +25,9 @@ use super::mailboxes::Squares;
 use super::{CYCLE_TRACK_M, Ground, Piece, SIDEWALK, turn, yaw};
 use crate::street_signs::Stand;
 use crate::street_signs::corners::{Corner, Crossing};
-use crate::street_signs::seat::{by_square, stands};
+use crate::street_signs::seat::{BlockEdge, by_square, corner_houses, stands};
 use crate::survey::{Chunk, Survey};
-use crate::tiles::SettlementSource;
+use crate::tiles::{PlacedBuilding, SettlementSource};
 
 /// How far (m) from the corner of the kerbs a bin may stand, tried in turn: past the signs and
 /// the curb ramps there.
@@ -238,6 +240,13 @@ impl<G: Ground> Site<'_, G> {
         stands.then_some((Vec3::new(p.x as f32, top, p.y as f32), inward))
     }
 
+    /// The foot of a mailbox at `p` by a wall, if it may stand there: where no pavement runs.
+    pub(super) fn by_wall(&self, p: DVec2) -> Option<Vec3> {
+        let bare = self.around.strips(p).next().is_none();
+        let stands = bare && self.around.free(p) && (self.clear)(p);
+        stands.then(|| Vec3::new(p.x as f32, self.ground.ground(p), p.y as f32))
+    }
+
     /// The bins of a corner: one for litter and, where `pair`, one for recycling beside it.
     fn at_corner(&self, corner: &Corner, bins: &StreetBins, pair: bool) -> Option<Vec<StreetBin>> {
         let first = usize::from(hash_at(corner.kerb, SALT_SIDE) < 0.5);
@@ -298,19 +307,22 @@ fn place(
 }
 
 /// Puts out the mailboxes and then the bins at the `crossings` of the tile `rect`, whose streets
-/// are otherwise furnished.
+/// are otherwise furnished; mailboxes stand at the corner houses of its `blocks` without
+/// pavements too, among its `buildings`.
 pub(crate) fn put_out(
     survey: &mut Survey,
     crossings: &[Crossing],
+    blocks: &[BlockEdge],
+    buildings: &[PlacedBuilding],
     rect: SiteTile,
     source: &SettlementSource,
     ground: &impl Ground,
 ) {
-    if crossings.is_empty() {
+    let year = source.grid.spec.snapshot.date();
+    if year < MAILBOXES_FROM_CE.min(BINS_FROM_CE) || crossings.is_empty() && blocks.is_empty() {
         return;
     }
     let basis = source.grid.spec.frame().basis();
-    let year = source.grid.spec.snapshot.date();
     let mut around = Around::of(survey.chunks.values());
     let clear =
         |p| stands(survey, ground, p) && !by_railway(survey, source.rails.as_deref(), p, 0.3);
@@ -322,6 +334,7 @@ pub(crate) fn put_out(
     let mut put: Vec<Piece> = super::mailboxes::place(
         &site,
         crossings,
+        &corner_houses(survey, buildings, blocks),
         &Squares(&basis),
         &|p| rect.contains(p.x, p.y),
         &mut by_square(&basis, |at| mailboxes(at, year)),

@@ -63,6 +63,7 @@ pub use crate::reach::{
     wanted_detail,
 };
 use crate::reach::{SETTLEMENT_TILE_M, SITE_REACH_M};
+use crate::street_signs::seat::BlockEdge;
 
 /// How far (m) from a region's centre its mapped playgrounds are read.
 pub const MAPPED_PLAYGROUND_REACH_M: f64 = 200_000.0;
@@ -2618,7 +2619,8 @@ impl TileJob {
     ) {
         use crate::street_signs::seat;
         let ground = PaintedGround(source);
-        let gen_edges = collect_gen_block_edges(&self.sites, &self.survey, basis);
+        let (mut gen_edges, bare) = collect_gen_block_edges(&self.sites, &self.survey, basis);
+        gen_edges.extend(&bare);
         let doors = seat::canopies(&self.survey, &self.buildings, &gen_edges, source, &ground);
         self.seat_shopfronts(source, basis, &gen_edges, &doors);
         let rails = source.rails.as_deref();
@@ -2633,6 +2635,8 @@ impl TileJob {
         crate::street_detail::street_bins::put_out(
             &mut self.survey,
             &crossings,
+            &bare,
+            &self.buildings,
             rect,
             source,
             &ground,
@@ -2646,7 +2650,7 @@ impl TileJob {
         &mut self,
         source: &SettlementSource,
         basis: &timefly_core::region::frame::FrameBasis,
-        gen_edges: &[crate::street_signs::seat::BlockEdge],
+        gen_edges: &[BlockEdge],
         doors: &[crate::street_signs::canopies::Canopy],
     ) {
         let year = source.grid.spec.snapshot.date();
@@ -2704,13 +2708,15 @@ fn collect_pole_tops(
     poles
 }
 
+/// The sides of the generated blocks along streets with pavements, and of those along streets
+/// with none.
 fn collect_gen_block_edges(
     sites: &[(Site, Layout)],
     survey: &crate::survey::Survey,
     basis: &timefly_core::region::frame::FrameBasis,
-) -> Vec<(DVec2, DVec2, DVec2, f64)> {
+) -> (Vec<BlockEdge>, Vec<BlockEdge>) {
     use timefly_core::settlement::city::Surface;
-    let mut out_edges = Vec::new();
+    let (mut paved, mut bare) = (Vec::new(), Vec::new());
     for (site, laid) in sites {
         let SiteOrigin::Fabric(d) = site.origin else {
             continue;
@@ -2720,7 +2726,7 @@ fn collect_gen_block_edges(
         };
         if !laid.street_blocks.is_empty() {
             for block in &laid.street_blocks {
-                push_block_edges(block, &carry, basis, &mut out_edges);
+                push_block_edges(block, &carry, basis, &mut paved);
             }
             continue;
         }
@@ -2748,11 +2754,11 @@ fn collect_gen_block_edges(
                 survey,
                 &carry,
                 basis,
-                &mut out_edges,
+                &mut bare,
             );
         }
     }
-    out_edges
+    (paved, bare)
 }
 
 fn push_mass_block_edges(
@@ -5806,17 +5812,16 @@ mod stream_tests {
         };
 
         let empty_survey = crate::survey::Survey::default();
-        let castrum =
-            collect_gen_block_edges(&[make_site(Style::Castrum, false)], &empty_survey, &basis);
+        // None of these towns has pavements.
+        let bare = |site, survey: &crate::survey::Survey| {
+            let (paved, bare) = collect_gen_block_edges(&[site], survey, &basis);
+            assert!(paved.is_empty());
+            bare
+        };
+        let castrum = bare(make_site(Style::Castrum, false), &empty_survey);
         assert_eq!(castrum.len(), 4);
-        assert!(
-            collect_gen_block_edges(&[make_site(Style::Castrum, true)], &empty_survey, &basis,)
-                .is_empty()
-        );
-        assert!(
-            collect_gen_block_edges(&[make_site(Style::Plaza, false)], &empty_survey, &basis)
-                .is_empty()
-        );
+        assert!(bare(make_site(Style::Castrum, true), &empty_survey).is_empty());
+        assert!(bare(make_site(Style::Plaza, false), &empty_survey).is_empty());
 
         let mut covered_survey = crate::survey::Survey::default();
         Arc::make_mut(&mut covered_survey.ground).insert([
@@ -5824,9 +5829,6 @@ mod stream_tests {
             DVec2::new(5.0, -5.0),
             DVec2::new(0.0, 5.0),
         ]);
-        assert!(
-            collect_gen_block_edges(&[make_site(Style::Castrum, false)], &covered_survey, &basis,)
-                .is_empty()
-        );
+        assert!(bare(make_site(Style::Castrum, false), &covered_survey).is_empty());
     }
 }

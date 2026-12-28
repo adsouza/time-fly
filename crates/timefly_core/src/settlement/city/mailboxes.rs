@@ -21,6 +21,9 @@ use crate::deep_time::YearCe;
 use crate::geo::{EARTH_RADIUS_KM, GeoDir, latlon_to_geo};
 use crate::settlement::city::shopfronts::sign_place;
 
+/// The year (CE) from which streets have mailboxes anywhere.
+pub const MAILBOXES_FROM_CE: f64 = 1850.0;
+
 /// A mailbox's design.
 #[derive(
     Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
@@ -559,6 +562,7 @@ mod tests {
         assert_eq!(named.len(), all, "a country is in two rows");
         for eras in LOOKS.iter().map(|l| l.1).chain([HONG_KONG, ELSEWHERE]) {
             assert!(eras.windows(2).all(|w| w[0].0 < w[1].0));
+            assert!(eras[0].0 >= MAILBOXES_FROM_CE);
         }
     }
 }

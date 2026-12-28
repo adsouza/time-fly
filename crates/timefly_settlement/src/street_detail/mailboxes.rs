@@ -6,7 +6,11 @@
 //! elsewhere. It stands farther along the kerb than the corner's bins, which go out after it
 //! ([`super::street_bins::put_out`]).
 //!
-//! In a mailbox's own frame its slot is on the +x side, toward the walls.
+//! In a town whose lanes have no kerbs (Tokyo's of 1929) it stands against a corner house
+//! instead.
+//!
+//! In a mailbox's own frame its slot is on the +x side: from a kerb toward the walls, from a wall
+//! toward the lane.
 
 use std::collections::{BTreeMap, HashMap};
 use std::f32::consts::{PI, TAU};
@@ -21,6 +25,7 @@ use super::generic::hash_at;
 use super::street_bins::{PAIR_M, Site};
 use super::{Ground, Piece, turn, yaw};
 use crate::street_signs::corners::Crossing;
+use crate::street_signs::walls::WallEnd;
 
 /// A mailbox stands at most one to a square of this side (m).
 const SQUARE_M: f64 = 220.0;
@@ -29,6 +34,10 @@ const SQUARE_M: f64 = 220.0;
 const MARGIN: f64 = 0.2;
 /// How far (m) from the corner of the kerbs one may stand, tried in turn: past the bins there.
 const ALONG_M: [f64; 6] = [8.6, 9.6, 10.6, 11.8, 13.0, 14.5];
+
+/// How far (m) a mailbox at a wall stands from the end of the wall, and out from it.
+const WALL_ALONG_M: f64 = 1.2;
+const WALL_OFF_M: f64 = 0.45;
 
 const SALT_EAST: u32 = 0x4D41_0001;
 const SALT_NORTH: u32 = 0x4D41_0002;
@@ -84,7 +93,48 @@ impl Squares<'_> {
     }
 }
 
+/// Where the mailbox of a square may stand.
+#[derive(Copy, Clone)]
+enum Spot<'a> {
+    /// By the kerbs of a corner of a crossing.
+    Kerb(&'a Crossing, usize),
+    /// Against a corner house on a lane without a pavement.
+    Wall(&'a WallEnd),
+}
+
+impl Spot<'_> {
+    fn at(&self) -> DVec2 {
+        match self {
+            Self::Kerb(crossing, k) => crossing.corners[*k].kerb,
+            Self::Wall(end) => end.at,
+        }
+    }
+}
+
 impl<G: Ground> Site<'_, G> {
+    /// The mailboxes at `spot`: the usual one and, where the country has it and there is room,
+    /// the one for other mail beside it. `first`: the street of a corner's two that is tried
+    /// first.
+    fn mailboxes_by(&self, spot: Spot, first: usize, look: &Mailboxes) -> Option<Vec<Mailbox>> {
+        match spot {
+            Spot::Kerb(crossing, k) => self.mailboxes_at((crossing, k), first, look),
+            Spot::Wall(end) => {
+                let foot = end.at + end.wall.out * WALL_OFF_M;
+                let stood = |along, paint| {
+                    Some(Mailbox {
+                        at: self.by_wall(foot + end.along * along)?,
+                        facing: yaw(end.wall.out),
+                        design: look.design,
+                        paint,
+                    })
+                };
+                let mut put = vec![stood(WALL_ALONG_M, look.paint)?];
+                put.extend(look.second.and_then(|p| stood(WALL_ALONG_M + PAIR_M, p)));
+                Some(put)
+            }
+        }
+    }
+
     /// The mailboxes at the corner `k` of `crossing`: the usual one and, where the country has
     /// it and there is room, the one for other mail beside it. `first`: the street of the two
     /// that is tried first.
@@ -115,23 +165,28 @@ impl<G: Ground> Site<'_, G> {
     }
 }
 
-/// The mailboxes at the `crossings` of a tile that holds the squares aimed at where it is
-/// `inside`, `look` telling a place's.
+/// The mailboxes at the `crossings` of a tile, and at its corner `houses` on lanes without
+/// pavements, for the squares aimed at where it is `inside`, `look` telling a place's.
 pub(super) fn place(
     site: &Site<impl Ground>,
     crossings: &[Crossing],
+    houses: &[WallEnd],
     squares: &Squares,
     inside: &dyn Fn(DVec2) -> bool,
     look: &mut dyn FnMut(DVec2) -> Option<Mailboxes>,
 ) -> Vec<Mailbox> {
-    let mut corners: BTreeMap<Square, Vec<(&Crossing, usize)>> = BTreeMap::new();
+    let mut spots: BTreeMap<Square, Vec<Spot>> = BTreeMap::new();
     for crossing in crossings {
-        let here = (0..crossing.corners.len()).map(|k| (crossing, k));
+        let here = (0..crossing.corners.len()).map(|k| Spot::Kerb(crossing, k));
         let square = squares.of(crossing.at);
-        corners.entry(square).or_default().extend(here);
+        spots.entry(square).or_default().extend(here);
+    }
+    for house in houses {
+        let here = spots.entry(squares.of(house.at)).or_default();
+        here.push(Spot::Wall(house));
     }
     let mut placed = Vec::new();
-    for (square, mut corners) in corners {
+    for (square, mut spots) in spots {
         let Some(aim) = squares.aim(square).filter(|&aim| inside(aim)) else {
             continue;
         };
@@ -139,12 +194,11 @@ pub(super) fn place(
             continue;
         };
         let first = usize::from(Squares::roll(square, SALT_SIDE) < 0.5);
-        let off =
-            |(crossing, k): &(&Crossing, usize)| crossing.corners[*k].kerb.distance_squared(aim);
-        corners.sort_by(|a, b| off(a).total_cmp(&off(b)));
-        let put = corners
+        let off = |spot: &Spot| spot.at().distance_squared(aim);
+        spots.sort_by(|a, b| off(a).total_cmp(&off(b)));
+        let put = spots
             .into_iter()
-            .find_map(|corner| site.mailboxes_at(corner, first, &look));
+            .find_map(|spot| site.mailboxes_by(spot, first, &look));
         placed.extend(put.into_iter().flatten());
     }
     placed
@@ -408,6 +462,7 @@ mod tests {
     use super::super::street_bins::tests::{arms_at, crossing_at, on_site};
     use super::super::{Cycle, KERB_M};
     use super::*;
+    use crate::street_signs::walls::Wall;
     use timefly_core::region::frame::RegionFrame;
 
     const LOOK: Mailboxes = Mailboxes {
@@ -441,7 +496,7 @@ mod tests {
         let street = town.iter().flat_map(|&at| arms_at(at, 3.0, Cycle::None));
         let crossings: Vec<Crossing> = town.iter().map(|&at| crossing_at(at)).collect();
         on_site(street.collect(), &|_| true, |site| {
-            place(site, &crossings, &Squares(basis), inside, &mut |_| {
+            place(site, &crossings, &[], &Squares(basis), inside, &mut |_| {
                 Some(look)
             })
         })
@@ -529,6 +584,48 @@ mod tests {
     }
 
     #[test]
+    fn where_lanes_have_no_kerbs_it_stands_against_a_corner_house() {
+        let basis = basis(35.67, 139.76);
+        // Houses along lanes that run west to east.
+        let house = |a: DVec2| WallEnd {
+            at: a,
+            along: DVec2::X,
+            wall: Wall {
+                a,
+                b: a + DVec2::X * 8.0,
+                out: DVec2::Y,
+                base_y: 0.0,
+                height: 6.0,
+            },
+        };
+        let houses: Vec<WallEnd> = town(DVec2::ZERO, 3).into_iter().map(house).collect();
+        let look = Mailboxes {
+            design: MailboxDesign::Domed,
+            ..LOOK
+        };
+        let on = |pieces, clear: &dyn Fn(DVec2) -> bool| {
+            on_site(pieces, clear, |site| {
+                place(site, &[], &houses, &Squares(&basis), &|_| true, &mut |_| {
+                    Some(look)
+                })
+            })
+        };
+        let boxes = on(Vec::new(), &|_| true);
+        assert!((4..=16).contains(&boxes.len()), "{}", boxes.len());
+        for m in &boxes {
+            let p = flat(m.at);
+            let from_end = houses.iter().map(|h| p - h.at);
+            let near = from_end.min_by(|a, b| a.length().total_cmp(&b.length()));
+            let near = near.unwrap();
+            assert!((near.x - WALL_ALONG_M).abs() < 1e-3, "{near}");
+            assert!((near.y - WALL_OFF_M).abs() < 1e-3, "{near}");
+            let faces = turn(m.facing) * Vec3::X;
+            assert!(faces.distance(Vec3::Z) < 1e-5, "toward the lane: {faces}");
+        }
+        assert!(on(Vec::new(), &|_| false).is_empty());
+    }
+
+    #[test]
     fn every_mailbox_stands_within_its_foot_and_shows_its_paint() {
         for piece in one_of_each() {
             let Piece::Mailbox(m) = piece else {
@@ -551,7 +648,8 @@ mod tests {
 
     #[test]
     fn a_models_own_shapes_face_outward() {
-        let shapes: [(fn(&mut Builder), Vec3); 3] = [
+        type Shape = (fn(&mut Builder), Vec3);
+        let shapes: [Shape; 3] = [
             (
                 |b| turned(b, &[(0.2, 0.0), (0.2, 1.0), (0.1, 1.1)]),
                 Vec3::Y * 0.5,
