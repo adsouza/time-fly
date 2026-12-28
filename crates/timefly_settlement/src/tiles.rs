@@ -63,6 +63,7 @@ pub use crate::reach::{
     wanted_detail,
 };
 use crate::reach::{SETTLEMENT_TILE_M, SITE_REACH_M};
+use crate::street_signs::seat::BlockEdge;
 
 /// How far (m) from a region's centre its mapped playgrounds are read.
 pub const MAPPED_PLAYGROUND_REACH_M: f64 = 200_000.0;
@@ -1072,13 +1073,15 @@ enum Stage {
 }
 
 /// The walls of a tile's buildings that shops may stand on, the tops of its utility poles, the
-/// ground under its troughs, and the doors of its tall buildings under their awnings.
+/// ground under its troughs, the doors of its tall buildings under their awnings, and the `bare`
+/// sides of its blocks, which have no pavement.
 #[derive(Clone)]
 struct ShopFit {
     walls: Vec<crate::street_detail::ShopWall>,
     poles: Vec<Vec3>,
     troughs: SurveyGround,
     doors: Vec<crate::street_signs::canopies::Canopy>,
+    bare: Vec<BlockEdge>,
 }
 
 /// A historical plan's lots being fitted round the surveyed houses that stand on them
@@ -2728,7 +2731,8 @@ impl TileJob {
         source: &SettlementSource,
         basis: &timefly_core::region::frame::FrameBasis,
     ) -> Stage {
-        let gen_edges = collect_gen_block_edges(&self.sites, &self.survey, basis);
+        let (mut gen_edges, bare) = collect_gen_block_edges(&self.sites, &self.survey, basis);
+        gen_edges.extend(&bare);
         let doors = crate::street_signs::seat::canopies(
             &self.survey,
             &self.buildings,
@@ -2738,7 +2742,7 @@ impl TileJob {
         );
         let walls = self.shop_walls(source, basis, &gen_edges);
         if walls.is_empty() {
-            self.seat_signs(source, doors);
+            self.seat_signs(source, doors, &bare);
             return Stage::Done;
         }
         Stage::Shops(ShopFit {
@@ -2746,6 +2750,7 @@ impl TileJob {
             poles: collect_pole_tops(&self.survey.chunks),
             troughs: crate::troughs::stood(self.survey.chunks.values().flat_map(|c| &c.street)),
             doors,
+            bare,
         })
     }
 
@@ -2755,7 +2760,7 @@ impl TileJob {
         &self,
         source: &SettlementSource,
         basis: &timefly_core::region::frame::FrameBasis,
-        gen_edges: &[crate::street_signs::seat::BlockEdge],
+        gen_edges: &[BlockEdge],
     ) -> Vec<crate::street_detail::ShopWall> {
         let mut walls = Vec::new();
         let year = source.grid.spec.snapshot.date();
@@ -2805,7 +2810,7 @@ impl TileJob {
             self.survey.lay_street_piece(piece);
         }
         if fit.walls.is_empty() {
-            self.seat_signs(source, fit.doors);
+            self.seat_signs(source, fit.doors, &fit.bare);
             Stage::Done
         } else {
             Stage::Shops(fit)
@@ -2813,11 +2818,13 @@ impl TileJob {
     }
 
     /// Lays the awnings over tall buildings' `doors`, the street and highway signs
-    /// ([`crate::street_signs`]), and the bins at the corners.
+    /// ([`crate::street_signs`]), and the mailboxes and bins near the corners, those of blocks
+    /// with a `bare` side too.
     fn seat_signs(
         &mut self,
         source: &SettlementSource,
         doors: Vec<crate::street_signs::canopies::Canopy>,
+        bare: &[BlockEdge],
     ) {
         use crate::street_detail::{bike_racks, street_bins};
         let ground = PaintedGround(source);
@@ -2828,7 +2835,16 @@ impl TileJob {
         }
         let crossings = self.survey.crossings.clone();
         crate::street_signs::seat::put_up(&mut self.survey, &self.buildings, source, &ground);
-        street_bins::put_out(&mut self.survey, &crossings, source, &ground);
+        let rect = self.key.rect();
+        street_bins::put_out(
+            &mut self.survey,
+            &crossings,
+            bare,
+            &self.buildings,
+            rect,
+            source,
+            &ground,
+        );
     }
 }
 
@@ -2846,13 +2862,15 @@ fn collect_pole_tops(
     poles
 }
 
+/// The sides of the generated blocks along streets with pavements, and of those along streets
+/// with none.
 fn collect_gen_block_edges(
     sites: &[(Site, Layout)],
     survey: &crate::survey::Survey,
     basis: &timefly_core::region::frame::FrameBasis,
-) -> Vec<(DVec2, DVec2, DVec2, f64)> {
+) -> (Vec<BlockEdge>, Vec<BlockEdge>) {
     use timefly_core::settlement::city::Surface;
-    let mut out_edges = Vec::new();
+    let (mut paved, mut bare) = (Vec::new(), Vec::new());
     for (site, laid) in sites {
         let SiteOrigin::Fabric(d) = site.origin else {
             continue;
@@ -2862,7 +2880,7 @@ fn collect_gen_block_edges(
         };
         if !laid.street_blocks.is_empty() {
             for block in &laid.street_blocks {
-                push_block_edges(block, &carry, basis, &mut out_edges);
+                push_block_edges(block, &carry, basis, &mut paved);
             }
             continue;
         }
@@ -2891,11 +2909,11 @@ fn collect_gen_block_edges(
                 survey,
                 &carry,
                 basis,
-                &mut out_edges,
+                &mut bare,
             );
         }
     }
-    out_edges
+    (paved, bare)
 }
 
 fn push_mass_block_edges(
@@ -6005,17 +6023,16 @@ mod stream_tests {
         };
 
         let empty_survey = crate::survey::Survey::default();
-        let castrum =
-            collect_gen_block_edges(&[make_site(Style::Castrum, false)], &empty_survey, &basis);
+        // None of these towns has pavements.
+        let bare = |site, survey: &crate::survey::Survey| {
+            let (paved, bare) = collect_gen_block_edges(&[site], survey, &basis);
+            assert!(paved.is_empty());
+            bare
+        };
+        let castrum = bare(make_site(Style::Castrum, false), &empty_survey);
         assert_eq!(castrum.len(), 4);
-        assert!(
-            collect_gen_block_edges(&[make_site(Style::Castrum, true)], &empty_survey, &basis,)
-                .is_empty()
-        );
-        assert!(
-            collect_gen_block_edges(&[make_site(Style::Plaza, false)], &empty_survey, &basis)
-                .is_empty()
-        );
+        assert!(bare(make_site(Style::Castrum, true), &empty_survey).is_empty());
+        assert!(bare(make_site(Style::Plaza, false), &empty_survey).is_empty());
 
         let mut covered_survey = crate::survey::Survey::default();
         Arc::make_mut(&mut covered_survey.ground).insert([
@@ -6023,9 +6040,6 @@ mod stream_tests {
             DVec2::new(5.0, -5.0),
             DVec2::new(0.0, 5.0),
         ]);
-        assert!(
-            collect_gen_block_edges(&[make_site(Style::Castrum, false)], &covered_survey, &basis,)
-                .is_empty()
-        );
+        assert!(bare(make_site(Style::Castrum, false), &covered_survey).is_empty());
     }
 }
