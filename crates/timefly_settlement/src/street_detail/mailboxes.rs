@@ -39,6 +39,10 @@ const ALONG_M: [f64; 6] = [8.6, 9.6, 10.6, 11.8, 13.0, 14.5];
 const WALL_ALONG_M: f64 = 1.2;
 const WALL_OFF_M: f64 = 0.45;
 
+/// How near (m) its aim a spot past the edge of its tile must lie: another tile, whose ground it
+/// is on, has the first claim to the square.
+const OVERHANG_M: f64 = 45.0;
+
 const SALT_EAST: u32 = 0x4D41_0001;
 const SALT_NORTH: u32 = 0x4D41_0002;
 const SALT_HAS: u32 = 0x4D41_0003;
@@ -166,7 +170,10 @@ impl<G: Ground> Site<'_, G> {
 }
 
 /// The mailboxes at the `crossings` of a tile, and at its corner `houses` on lanes without
-/// pavements, for the squares aimed at where it is `inside`, `look` telling a place's.
+/// pavements, `look` telling a place's: for the squares aimed at where it is `inside` the tile,
+/// and for those aimed past its edge where one of its own districts reaches over that. (Four tiles
+/// meet at a region's middle, where the player comes down: a district there is one tile's, and
+/// only that one knows its corners.)
 pub(super) fn place(
     site: &Site<impl Ground>,
     crossings: &[Crossing],
@@ -187,9 +194,12 @@ pub(super) fn place(
     }
     let mut placed = Vec::new();
     for (square, mut spots) in spots {
-        let Some(aim) = squares.aim(square).filter(|&aim| inside(aim)) else {
+        let Some(aim) = squares.aim(square) else {
             continue;
         };
+        if !inside(aim) {
+            spots.retain(|s| !inside(s.at()) && s.at().distance(aim) < OVERHANG_M);
+        }
         let Some(look) = look(aim).filter(|l| Squares::roll(square, SALT_HAS) < l.share) else {
             continue;
         };
@@ -562,6 +572,21 @@ mod tests {
             halves <= whole && halves + 4 >= whole,
             "{halves} of {whole}"
         );
+    }
+
+    #[test]
+    fn a_district_that_reaches_past_its_tile_has_them_there_too() {
+        let basis = basis(40.7, -74.0);
+        // Streets 90 m apart: no aim is over 64 m from a crossing.
+        let town = town(DVec2::ZERO, 5);
+        let whole = put(&basis, &town, &|_| true, LOOK);
+        let past: Vec<Mailbox> = put(&basis, &town, &|p| p.x < 10.0, LOOK)
+            .into_iter()
+            .filter(|m| m.at.x >= 10.0)
+            .collect();
+        let there = whole.iter().filter(|m| m.at.x >= 10.0).count();
+        assert!(past.len() * 3 > there * 2, "{} of {there}", past.len());
+        assert!(past.iter().all(|m| whole.contains(m)));
     }
 
     #[test]
