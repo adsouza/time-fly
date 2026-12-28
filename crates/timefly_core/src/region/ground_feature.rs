@@ -36,6 +36,12 @@ pub enum GroundShape {
         shoulder_m: f32,
         half_width_m: f32,
     },
+    /// A pad with the terrain's detail relief taken off it too ([`super::level_ground`]).
+    Level {
+        yaw_rad: f32,
+        shoulder_m: f32,
+        half_width_m: f32,
+    },
     /// A river bed, bank or approach. Unlike a building pad this is part of the
     /// relief, including its lighting and the ground read by the water shader.
     Bank {
@@ -123,6 +129,24 @@ impl GroundFeature {
         }
     }
 
+    /// A level ground ([`GroundShape::Level`]).
+    pub fn level(
+        centre: [f32; 2],
+        half: [f32; 2],
+        yaw_rad: f32,
+        height: f32,
+        shoulder: f32,
+    ) -> Self {
+        Self {
+            shape: GroundShape::Level {
+                yaw_rad,
+                shoulder_m: shoulder.max(1.),
+                half_width_m: half[1],
+            },
+            ..Self::pad(centre, half, yaw_rad, height, shoulder)
+        }
+    }
+
     pub fn knob(centre: [f32; 2], radius: f32, top: f32) -> Self {
         Self {
             centre,
@@ -179,7 +203,10 @@ impl GroundFeature {
             })
     }
     pub fn is_pad(&self) -> bool {
-        matches!(self.shape, GroundShape::Pad { .. })
+        matches!(
+            self.shape,
+            GroundShape::Pad { .. } | GroundShape::Level { .. }
+        )
     }
     pub fn is_gorge_water(&self) -> bool {
         matches!(self.shape, GroundShape::GorgeWater(_))
@@ -199,6 +226,11 @@ impl GroundFeature {
                 ..
             }
             | GroundShape::Pad {
+                half_width_m,
+                shoulder_m,
+                ..
+            }
+            | GroundShape::Level {
                 half_width_m,
                 shoulder_m,
                 ..
@@ -280,6 +312,11 @@ impl GroundFeature {
                 half_width_m,
             }
             | GroundShape::Pad {
+                yaw_rad,
+                shoulder_m,
+                half_width_m,
+            }
+            | GroundShape::Level {
                 yaw_rad,
                 shoulder_m,
                 half_width_m,

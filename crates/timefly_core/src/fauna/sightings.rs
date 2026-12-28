@@ -76,6 +76,8 @@ fn marked(creature: Creature, seed: u32) -> bool {
         Creature::Living(a) => a.sparse(),
         Creature::Ancient(Ancient::Bones)
         | Creature::Fossil(MammothBones | HornedBones | BirdBones | CatBones) => false,
+        // A hunt is worth the flight: half of them show.
+        Creature::Ancient(a) if a.hunts() => seed_unit(seed, 8) < 0.5,
         Creature::Fossil(_) | Creature::Ancient(_) => seed_unit(seed, 8) < 0.125,
     }
 }
@@ -146,6 +148,7 @@ mod tests {
             Ancient::Sleeper,
             Ancient::Plated,
             Ancient::Horned,
+            Ancient::Tyrannosaur,
             Ancient::Bones,
         ] {
             let count = (0..2048)
@@ -153,6 +156,8 @@ mod tests {
                 .count();
             if a == Ancient::Bones {
                 assert_eq!(count, 0);
+            } else if a.hunts() {
+                assert!((900..1150).contains(&count), "{a:?} {count}");
             } else {
                 assert!((160..360).contains(&count), "{a:?} {count}");
             }

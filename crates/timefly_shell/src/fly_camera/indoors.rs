@@ -8,7 +8,7 @@ use timefly_core::flight::obstacles::under_a_roof;
 
 use crate::application::view::{LandmarkRooms, NearObstacles, Underground};
 
-/// What tells whether a place is indoors: the landmarks' lit rooms, their mines, and whatever
+/// What tells whether a place is indoors: the landmarks' lit rooms, their mines, people's homes, and whatever
 /// solid stands overhead ([`under_a_roof`]). None is enough alone: many domes have no boxes, a
 /// cave or a station has no lamps, and a mine's hall may be too high for its lamps' rooms.
 #[derive(SystemParam)]
@@ -24,6 +24,7 @@ impl Indoors<'_> {
         let near = self.near.as_deref().map_or(&[][..], |n| &n.0);
         rooms.iter().any(|room| room.holds(p, 0.0))
             || Underground::holds(self.underground.as_deref(), p)
+            || Underground::at_home(self.underground.as_deref(), p)
             || under_a_roof(p, near)
     }
 }

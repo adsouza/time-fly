@@ -5,7 +5,7 @@ use timefly_core::transport::subway::stations;
 #[test]
 fn an_arrival_ends_as_the_train_stands() {
     for stock in Stock::ALL {
-        let at = |stage| heard(stock, stage);
+        let at = |stage| heard(stock, stage).expect("a recording");
         let (coming, since) = at(Stage::Coming(0.0));
         let (standing, then) = at(Stage::Standing(0.0));
         assert_eq!((coming, since), (standing, then));
@@ -14,7 +14,7 @@ fn an_arrival_ends_as_the_train_stands() {
         assert_eq!(at(Stage::Leaving(1.5)).1, 1.5);
         assert!(at(Stage::Through(-2.0)).1 > at(Stage::Through(2.0)).1);
     }
-    let cue = |stock| heard(stock, Stage::Leaving(0.0)).0.cue;
+    let cue = |stock| heard(stock, Stage::Leaving(0.0)).unwrap().0.cue;
     assert_eq!(cue(Stock::R142), Cue::SubwayLeave);
     assert_eq!(cue(Stock::Redbird), Cue::SubwayLeaveOld);
 }

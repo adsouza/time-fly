@@ -85,7 +85,8 @@ pub fn lit_height_m(grid: &RegionGrid, x_m: f64, z_m: f64) -> f32 {
 }
 
 /// The blended fields, the inner one with its rivers' banks as quads `banks` wide draw them, then
-/// the craters, then (with `pads`) the landmark pads: the order the shader's records keep
+/// the craters, then (with `pads`) the level grounds and the landmark pads: the order the shader's
+/// records keep
 /// (`volcanic_rows`), so the lit ground never reads a pad.
 fn height_with(grid: &RegionGrid, x_m: f64, z_m: f64, banks: Option<f32>, pads: bool) -> f32 {
     height_pair(grid, x_m, z_m, banks, pads).0
@@ -134,6 +135,9 @@ fn height_pair(
         ground = c.height(xf, zf, ground);
     }
     if pads {
+        for c in inner.level_ground().near(x_m, z_m) {
+            ground = c.height(xf, zf, ground);
+        }
         for c in grid.ground_features().iter().filter(|c| c.is_pad()) {
             ground = c.height(xf, zf, ground);
         }
@@ -191,6 +195,7 @@ pub fn nearby_height_bound_m(grid: &RegionGrid, x: f64, z: f64, radius: f64) -> 
         .ground_features()
         .iter()
         .filter(|c| c.near(x, z, radius))
+        .chain(grid.inner.level_ground().within(x, z, radius))
         .map(|c| c.elevation_m)
         .fold(f32::NEG_INFINITY, f32::max);
     if blend_weight(
@@ -323,7 +328,10 @@ pub fn river_taps_near(grid: &RegionGrid, x_m: f64, z_m: f64) -> bool {
 /// where the apron blends in and the ground features' reach are left to the full reading.
 pub fn plainly_dry(grid: &RegionGrid, x_m: f64, z_m: f64, below_m: f32) -> bool {
     let inner = &grid.inner;
-    let bare = || !grid.ground_features().iter().any(|f| f.near(x_m, z_m, 1.0));
+    let bare = || {
+        !grid.ground_features().iter().any(|f| f.near(x_m, z_m, 1.0))
+            && inner.level_ground().near(x_m, z_m).next().is_none()
+    };
     if let Some(h) = shore_height_m(grid, x_m, z_m) {
         return h > below_m + DRY_ROUNDING_M && bare();
     }

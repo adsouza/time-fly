@@ -26,6 +26,7 @@ use crate::ui::altitude::{Altitude, altitude_label};
 use crate::ui::bug_shot::{NOTHING_TO_SHOOT_TEXT, shot_not_saved_text, shot_saved_text};
 use crate::ui::climb_buttons;
 use crate::ui::copyable::{COPIED_LABEL, COPY_LABEL};
+use crate::ui::count_question;
 use crate::ui::crash_notice::NoticeButton;
 use crate::ui::credits::{CREDITS_TEXT, CREDITS_TITLE};
 use crate::ui::fps::{
@@ -112,6 +113,12 @@ fn drawn() -> Vec<Drawn> {
     // copyable.rs: the Copy button under the failure message and the crash notice.
     add(Ui, "copy button", COPY_LABEL.to_string());
     add(Ui, "copy button", COPIED_LABEL.to_string());
+
+    // count_question.rs
+    add(Ui, "count question", count_question::question("ada@engine"));
+    for (label, _) in count_question::ANSWERS {
+        add(Ui, "count question", label.to_string());
+    }
 
     // credits.rs
     add(Ui, "credits body", CREDITS_TEXT.to_string());
@@ -713,6 +720,7 @@ fn the_files_that_spawn_text_are_all_in_the_coverage_list() {
             "ui/caption.rs",
             "ui/climb_buttons.rs",
             "ui/copyable.rs",
+            "ui/count_question.rs",
             "ui/crash_notice.rs",
             "ui/credits.rs",
             "ui/fps.rs",

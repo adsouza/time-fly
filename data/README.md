@@ -10,7 +10,7 @@ with file sizes and SHA-256 checksums. The sizes below cover each complete colle
 
 | Collection and rebuild guide | Pack directories in Time Fly Data | Installed size | Game pins |
 |---|---|---:|---|
-| [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-streets/`, `modern-piers/`, `modern-golf/` | 1,117 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
+| [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-streets/`, `modern-piers/`, `modern-golf/` | 1,172 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
 | [Dated OpenStreetMap](osm/history/) | `osm-buildings/`, `osm-roads/` | 247 MB | [Revision](osm/history/revision.txt) · [Checksums](osm/history/packs.json) |
 | [Railways](#railway-tracks) | `railways/` | 133 MB | [Revision](railways/revision.txt) · [Checksums](railways/packs.json) |
 | [World tables](tables/) | `tables/`, `sources/` | 178 MB | [Revision](tables/revision.txt) · [Checksums](tables/packs.json) |
@@ -66,6 +66,7 @@ bundle check without `--remote-osm`.
 | Present-day coastline | Natural Earth 1:10m land 5.1.1 | Public domain | `timefly_bake.coastmask` |
 | Harbour and strait shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Harbour shores](#harbour-shores) | ODbL 1.0, separate database (`hydrology/harbours.bin`) | [Harbour bake](../tools/bakers/bake_harbours.py) |
 | New York subway stations | Metropolitan Transportation Authority entrance and station lists via [data.ny.gov](https://data.ny.gov/d/i9wp-a4ja); [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org), release 2026-12-16.0; USGS 3DEP; see [New York subway stations](#new-york-subway-stations) | ODbL 1.0, separate database (`railways/nyc_subway.json`) | [Subway bake](../tools/bakers/bake_subway.py) |
+| New York elevated lines | Metropolitan Transportation Authority entrance and station lists via [data.ny.gov](https://data.ny.gov/d/i9wp-a4ja); [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org), release 2026-12-16.0; see [New York elevated lines](#new-york-elevated-lines) | ODbL 1.0, separate database (`railways/nyc_elevated.json`) | [Elevated bake](../tools/bakers/bake_elevated.py) |
 | [Golf courses](golf/) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; opening years also from [Wikidata](https://www.wikidata.org) (CC0) and by hand | ODbL 1.0, separate database (`modern-golf/` packs) | [Golf bake](../tools/bakers/bake_golf_courses.py) |
 | [Animal paddocks](ecology/README.md#paddocks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via the Overpass API, 2026-12-28; dates and counts by hand | ODbL 1.0, separate database (`ecology/paddocks.json`) | Kept by hand |
 | Small-island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Island shores](#island-shores) | ODbL 1.0, separate database (`hydrology/islands.bin`) | [Island bake](../tools/bakers/bake_islands.py) |
@@ -110,6 +111,7 @@ bundle check without `--remote-osm`.
 | Modern city people (city fabric density, 1974, 1991 and Present) | European Commission, Joint Research Centre: [GHS-POP R2023A](https://human-settlement.emergency.copernicus.eu/ghs_pop2023.php) (Schiavina et al. 2023), epochs 1975, 1990 and 2025, WGS84 at 3 arcseconds; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [People bake](../tools/bakers/bake_ghsl_people.py) |
 | Modern metro anchors (city fabric, 1991 and Present) | European Commission, Joint Research Centre: [GHS-UCDB R2024A](https://human-settlement.emergency.copernicus.eu/ghs_ucdb_2024.php) (Mari Rivero et al. 2024), urban centres of 500,000 people or more in 2025; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [Anchor script](../tools/bakers/bake_modern_anchors.py) |
 | Manhattan's shopping streets (1974 stop on) | [NYC Open Data](https://opendata.cityofnewyork.us), City of New York: [storefront registry 2025](https://data.cityofnewyork.us/d/92iy-9c3n), [PLUTO](https://data.cityofnewyork.us/d/64uk-42ks) and [street centrelines](https://data.cityofnewyork.us/d/inkn-q76z), read 2026-12-27; see [the file's notes](buildings/modern/README.md#manhattan) | Public data of the City of New York ([terms of use](https://www.nyc.gov/main/terms-of-use)) | [Manhattan shop bake](../tools/bakers/bake_manhattan_shops.py) |
+| New York's playground sprinklers (Present) | [NYC Open Data](https://opendata.cityofnewyork.us), City of New York: [spray showers](https://data.cityofnewyork.us/d/ckaz-6gaa) of the Department of Parks and Recreation, read 2026-12-28; see [the file's notes](buildings/modern/README.md#new-yorks-sprinklers) | Public data of the City of New York ([terms of use](https://www.nyc.gov/main/terms-of-use)) | [Spray shower bake](../tools/bakers/bake_spray_showers.py) |
 | Other cities' shopping streets (1974 stop on) | [Overture Maps](https://overturemaps.org) places theme, release 2026-11-18.0, on the streets of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [the file's notes](buildings/modern/README.md#shopping-streets) | Places: [CDLA Permissive 2.0](https://cdla.dev/permissive-2-0/), Foursquare's Apache 2.0, AllThePlaces' CC0; the table: ODbL 1.0 | [Shopping street bake](../tools/bakers/bake_shop_streets.py) |
 | Recorded clearings (islands HYDE leaves unknown) | Hand-kept boxes, years and shares in [`landuse/recorded_clearings.json`](landuse/recorded_clearings.json), each with its sources; see [Recorded clearings](#recorded-clearings) | The project's own approximations from the cited facts | Compiled in; no bake |
 | Walrus haulouts | USGS [Pacific Walrus Coastal Haulout Database 1852-2016](https://doi.org/10.5066/F7RX994P) (Fischbach, Kochnev, Garlich-Miller and Jay 2016); see [Walrus haulouts](ecology/README.md#walrus-haulouts) | CC0 1.0 (`ecology/walrus_haulouts.json`) | [Haulout table](../tools/bakers/bake_walrus_haulouts.py), compiled in |
@@ -2432,6 +2434,37 @@ their riders and the names painted on them in the 1970s are our own.
 
 [`subway.rs`](../crates/timefly_core/src/transport/subway.rs) describes the fields. To make the
 table again, run `uv run --script tools/bakers/bake_subway.py fetch CACHE`, then `bake CACHE`.
+
+## New York elevated lines
+
+[`nyc_elevated.json`](railways/nyc_elevated.json) holds the 152 stations of the New York City
+Subway's elevated lines with 439 stairs up to them, every track in the open that their trains
+use (378 km), and the trips of the trains. It is a separate database under
+[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), embedded in every build. Its sources are
+those of the [underground stations](#new-york-subway-stations): the MTA's lists of
+entrances and stations, and OpenStreetMap's platforms, tracks, streets and buildings through
+Overture.
+
+**What is real and what is not.** The platforms, the tracks with their switches, the levels they
+run at and the year each line ran through are mapped or known. The map only has levels: the first
+two are drawn 8 m over the street, the next 14.5 m and the highest, over the Gowanus Canal, 22 m.
+[`decks.rs`](../crates/timefly_core/src/transport/elevated/decks.rs) then has a line stride over dips
+and ramp down to the ground and the tunnels. Each street stair stands on the sidewalk nearest to
+the city's point for it where there is room. The station houses, the stairs from them to the
+platforms, the canopies and the colours follow the usual pattern of these lines, not each
+station's own. Trains go every four minutes from end to end;
+[`trips.rs`](../crates/timefly_core/src/transport/elevated/trips.rs) times them so that no two
+meet on a track. Where a line has a middle track that a route uses today, expresses run on it both
+ways.
+
+**What is left out.** The lines before 1920 and those torn down since (the first elevated railways
+are the dated survey's), stations on the ground or in an open cut, which the trains run through,
+elevators, and transfer passages. Every station stands from the year its line ran through in its
+present form, under its present name.
+
+`Station`, `Track` and `Trip` in [`elevated.rs`](../crates/timefly_core/src/transport/elevated.rs)
+describe the fields. To make the table again, run `bake_subway.py fetch CACHE` as above, then
+`uv run --script tools/bakers/bake_elevated.py CACHE`.
 
 ## Street cable cars and funiculars
 

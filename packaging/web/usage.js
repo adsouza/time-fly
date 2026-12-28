@@ -1,7 +1,7 @@
 // Counts how much the web game is played, in GoatCounter (owner, 2026-12-28): how many people open
 // the page, wait until the globe is up, start to play, dive into a region, fly in each of its
-// years, come across each landmark and animal, and play for so many minutes. The desktop game
-// counts nothing.
+// years, come across each landmark and animal, and play for so many minutes. The desktop packages count
+// the same things themselves, once the player agrees (`crates/timefly_shell/src/usage/native.rs`).
 //
 // GoatCounter keeps no cookies. Its own script sends the page's address along, which here can hold
 // a shared view, and with it the exact place somebody is looking at. So this sends the counts

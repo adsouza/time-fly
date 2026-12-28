@@ -304,6 +304,8 @@ impl PartialEq for GroundRevision {
 pub struct Field {
     pub(super) revision: GroundRevision,
     pub(super) ground_features: Vec<super::ground_feature::GroundFeature>,
+    /// The small level grounds in sloping land ([`super::level_ground`]): the inner field's.
+    pub(super) level_ground: super::level_ground::LevelGround,
     /// The rock-layer zones over the field ([`super::strata`]): the inner field's, in eras
     /// drawn from today's terrain; empty elsewhere.
     pub(crate) strata: Vec<super::strata::StrataZone>,
@@ -369,6 +371,7 @@ impl Field {
         let field = Field {
             revision: Default::default(),
             ground_features: Default::default(),
+            level_ground: Default::default(),
             strata: Vec::new(),
             shore: Default::default(),
             volcanic: vec![Default::default(); elevation_m.len()],
@@ -419,6 +422,7 @@ impl Field {
         Field {
             revision: Default::default(),
             ground_features,
+            level_ground: Default::default(),
             strata: Vec::new(),
             shore: Default::default(),
             res,
@@ -453,6 +457,14 @@ impl Field {
     pub fn ground_features_mut(&mut self) -> &mut Vec<super::ground_feature::GroundFeature> {
         self.changing_ground();
         &mut self.ground_features
+    }
+    /// The small level grounds in sloping land ([`super::level_ground`]).
+    pub fn level_ground(&self) -> &super::level_ground::LevelGround {
+        &self.level_ground
+    }
+    pub fn set_level_ground(&mut self, level: super::level_ground::LevelGround) {
+        self.changing_ground();
+        self.level_ground = level;
     }
     /// The surveyed land cover projected onto the field.
     pub fn set_surveyed_land(&mut self, survey: crate::region::land_cover::Survey) {
@@ -705,6 +717,7 @@ impl RegionGrid {
             .map(|f| {
                 f.ground_features.capacity()
                     * std::mem::size_of::<super::ground_feature::GroundFeature>()
+                    + f.level_ground.bytes()
                     + f.strata
                         .iter()
                         .map(|z| z.datum_m.capacity() * 4)

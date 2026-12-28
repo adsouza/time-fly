@@ -14,6 +14,7 @@ mod interior;
 mod joined;
 mod letters;
 mod paint;
+pub mod raised;
 mod street;
 pub mod trains;
 

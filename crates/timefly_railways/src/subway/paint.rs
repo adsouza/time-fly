@@ -172,6 +172,33 @@ impl Paint {
         }
     }
 
+    /// Moves the faces turned away from `sun` to `other`, dimmed `by`: no light falls on them but
+    /// what the street and the walls throw back, which the scene has none of.
+    pub fn part_from_sun(&mut self, sun: Vec3, by: f32, other: &mut Self) {
+        let whole = std::mem::take(self);
+        let shaded = |i: u32| Vec3::from(whole.normals[i as usize]).dot(sun) <= 0.0;
+        let mut places = vec![u32::MAX; whole.positions.len()];
+        for corners in whole.indices.as_chunks::<3>().0 {
+            let (to, light) = if shaded(corners[0]) {
+                (&mut *other, by)
+            } else {
+                (&mut *self, 1.0)
+            };
+            for &corner in corners {
+                let i = corner as usize;
+                if places[i] == u32::MAX {
+                    places[i] = to.positions.len() as u32;
+                    let [r, g, b, a] = whole.colours[i];
+                    to.positions.push(whole.positions[i]);
+                    to.normals.push(whole.normals[i]);
+                    to.colours.push([r * light, g * light, b * light, a]);
+                    to.uvs.push(whole.uvs[i]);
+                }
+                to.indices.push(places[i]);
+            }
+        }
+    }
+
     pub fn is_empty(&self) -> bool {
         self.positions.is_empty()
     }

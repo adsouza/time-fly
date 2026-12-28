@@ -1,0 +1,20 @@
+[package]
+name = "timefly_homes"
+version = "0.1.0"
+edition = "2024"
+
+# The insides of people's homes, for the fly to enter by an open window: where a drawn building's
+# windows are, its rooms, their furniture by place and year, the meshes and what the fly meets
+# there. Pure builders from a placed building; no ECS. The settlement scene's `homes` module
+# spawns them.
+[dependencies]
+timefly_core = { path = "../timefly_core" }
+timefly_settlement = { path = "../timefly_settlement" }
+timefly_texgen = { path = "../timefly_texgen" }
+bevy_asset = "0.20"
+bevy_math = "0.20"
+bevy_mesh = "0.20"
+
+[dev-dependencies]
+timefly_core = { path = "../timefly_core", features = ["test-tables"] }
+proptest = "1.12"

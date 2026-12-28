@@ -250,7 +250,7 @@ fn gathered(spent: &mut dyn FnMut() -> bool) -> (Build, RailClearance, usize) {
     }
     let tile = RawTile::parse([offsets, bytes].concat()).unwrap();
     let mut trams = streetcars::Cache::default();
-    let mut gathering = Gathering::new(scene, DVec2::ZERO, cells, true);
+    let mut gathering = Gathering::new(scene, DVec2::ZERO, cells, true, None);
     let find = |id| (id == home.tile).then_some(&tile);
     let frames = (1..)
         .find(|_| gathering.advance(&scene.grid, DVec2::ZERO, &mut trams, find, &mut *spent))
