@@ -1318,7 +1318,7 @@ latitude in turn, in 1e-5 degrees. Run
 `uv run --script tools/bakers/bake_marinas.py /tmp/marina-cache` to rebuild the table. A dock with
 four or more finger piers counts as a marina without an outline too. No survey counts the boats:
 their sizes, kinds and the one berth in eight left empty are rendering assumptions
-([rules](../crates/timefly_core/src/maritime/marinas.rs)).
+([rules](../crates/timefly_core/src/settlement/marinas.rs)).
 
 ## Dated OpenHistoricalMap waterways
 

@@ -601,7 +601,7 @@ pub struct Inputs {
     // A terminal and its deck can be projected in separate batches of a frame.
     pier_levels: CellMap<u64, Pier>,
     /// The mapped docks near the tile, whose marinas [`crate::marina`] fills with boats.
-    pub docks: timefly_core::maritime::marinas::Basin,
+    pub docks: timefly_core::settlement::marinas::Basin,
 }
 
 #[derive(Default, Clone, Debug, serde::Serialize, serde::Deserialize)]

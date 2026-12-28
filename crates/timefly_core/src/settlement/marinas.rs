@@ -22,6 +22,7 @@ use std::sync::LazyLock;
 use bevy_math::DVec2;
 
 use crate::lookup::examined;
+use crate::maritime::sea_ice::hash;
 use crate::settlement::layout::OrientedRect;
 
 /// A dock with at least this many finger piers is a marina's, whatever the map says of it.
@@ -120,7 +121,7 @@ impl Berth {
 
 /// A repeatable number in `0..1` for `seed`'s use `k`.
 pub fn unit(seed: u32, k: u32) -> f32 {
-    let h = super::sea_ice::hash(seed ^ super::sea_ice::hash(k.wrapping_add(0x9E37_79B9)));
+    let h = hash(seed ^ hash(k.wrapping_add(0x9E37_79B9)));
     (h & 0x00FF_FFFF) as f32 / 16_777_216.0
 }
 
@@ -382,7 +383,6 @@ impl Basin {
 
 impl Side {
     fn seed(&self, slot: u32) -> u32 {
-        use super::sea_ice::hash;
         let dock = hash(self.dock as u32) ^ hash((self.dock >> 32) as u32).rotate_left(7);
         hash(dock ^ hash(self.index.wrapping_mul(8191).wrapping_add(slot)))
     }

@@ -1,7 +1,7 @@
 //! The yachts, sailboats and motor boats of a marina, moored along the present-day pier survey's
 //! docks inside settlement tiles.
 //!
-//! [`timefly_core::maritime::marinas`] says where boats lie along a dock; here each berth is held
+//! [`timefly_core::settlement::marinas`] says where boats lie along a dock; here each berth is held
 //! against the drawn water, the mapped marinas' outlines and what else stands there
 //! ([`Moorings`]), and the boats are modelled ([`model`]), one mesh per colour for a survey chunk's
 //! boats together: a marina holds hundreds. They lie still, with their sails stowed.
@@ -13,7 +13,7 @@ use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 use timefly_core::maritime::drawn::DrawnWater;
 use timefly_core::maritime::harbours::drawn_water_depth;
-use timefly_core::maritime::marinas::{self, Basin, Berth, Craft, unit};
+use timefly_core::settlement::marinas::{self, Basin, Berth, Craft, unit};
 use timefly_core::terrain::blended_water;
 use timefly_geom::Builder;
 

@@ -184,7 +184,7 @@ fn build(
 mod tests {
     use super::*;
     use bevy::asset::AssetPlugin;
-    use timefly_core::maritime::marinas::Craft;
+    use timefly_core::settlement::marinas::Craft;
 
     #[test]
     fn near_boats_are_solid_and_the_levels_meet() {
