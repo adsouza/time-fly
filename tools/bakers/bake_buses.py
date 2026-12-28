@@ -2,9 +2,11 @@
 # requires-python = ">=3.11"
 # dependencies = ["numpy==2.5.5","zstandard==0.25.0","mapbox-vector-tile==2.3.0","requests>=2.32"]
 # ///
-"""Bake the streets London's buses drive on (data/buses/README.md).
+"""Bake the streets a city's buses drive on (data/buses/README.md).
 
-    uv run --script tools/bakers/bake_buses.py TILE_CACHE [--assets crates/timefly/assets]
+    uv run --script tools/bakers/bake_buses.py CITY TILE_CACHE [--assets crates/timefly/assets]
+
+CITY is one of `CITIES`.
 
 The streets are the ones the game draws at the Present: the main streets (tertiary and up) of the
 street packs, with the bus stops and traffic signals of the street detail packs. A pack's row
@@ -41,9 +43,13 @@ import modern_road_codec  # noqa: E402
 from timefly_bake.log import traced  # noqa: E402
 
 SOURCE = "https://tiles.openfreemap.org/planet/20261122_124456_pt/14"
-OUTPUT = ROOT / "data/buses/london.bin"
-# Inner London, out to about the South and North Circular Roads: west, south, east, north.
-BOX = (-0.26, 51.44, 0.03, 51.58)
+# The ground baked for each city: west, south, east, north. `town.rs` names the same.
+CITIES = {
+    # Inner London, out to about the South and North Circular Roads.
+    "london": (-0.26, 51.44, 0.03, 51.58),
+    # Karachi. Its surveyed streets reach from Clifton to Liaquatabad and Gulshan-e-Iqbal.
+    "karachi": (66.93, 24.78, 67.16, 25.02),
+}
 # The pack rows' widths (m) of the main streets: tertiary, secondary, primary and trunk.
 WIDTHS = (7, 8, 9, 10)
 TUNNEL = 2
@@ -59,8 +65,16 @@ JUNCTION_M = 4.0
 # How far (m) from its chain's ends a stop must lie for a bus to stand clear of the corner.
 STOP_CLEAR_M = 14.0
 
-LAT = math.radians((BOX[1] + BOX[3]) / 2)
-SCALE = (111320 * math.cos(LAT) / 1e7, 111250 / 1e7)
+# The city being baked, and metres to its table's units.
+BOX = SCALE = None
+
+
+@traced
+def bake_city(name):
+    global BOX, SCALE
+    BOX = CITIES[name]
+    lat = math.radians((BOX[1] + BOX[3]) / 2)
+    SCALE = (111320 * math.cos(lat) / 1e7, 111250 / 1e7)
 
 
 @traced
@@ -565,10 +579,13 @@ def bake(cache, assets, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("city", choices=CITIES)
     parser.add_argument("cache", type=Path)
     parser.add_argument(
         "--assets", type=Path, default=ROOT / "crates/timefly/assets"
     )
-    parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    bake(args.cache, args.assets, args.output)
+    bake_city(args.city)
+    output = args.output or ROOT / f"data/buses/{args.city}.bin"
+    bake(args.cache, args.assets, output)

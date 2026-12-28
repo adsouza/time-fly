@@ -1,4 +1,5 @@
-//! London's buses, of the kinds that drove in the year shown, driving the streets about the fly
+//! London's and Karachi's buses, of the kinds that drove in the year shown, driving the streets
+//! about the fly
 //! ([`timefly_core::transport::buses`]): puts them where the core's motion says, on the roads the
 //! settlement tiles draw. The traffic lights they change are drawn with the rest of the street
 //! detail ([`super::street_detail`]).
@@ -16,10 +17,10 @@ use timefly_core::discoveries::Find;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::region::grid::RegionGrid;
+use timefly_core::transport::buses::Town;
 use timefly_core::transport::buses::drive::{Bus, Fleet, Pose, Roads, World};
 use timefly_core::transport::buses::kinds::Kind;
 use timefly_core::transport::buses::lights::Lights;
-use timefly_core::transport::buses::{covers, london};
 use timefly_settlement::buses::horses;
 use timefly_settlement::buses::{Paint, Parts, displays, livery, model, routes, solid};
 use timefly_settlement::roads::surface::Surface;
@@ -53,12 +54,13 @@ type ChunkId = (Entity, IVec2);
 /// The buses on the road.
 #[derive(Resource, Default)]
 pub struct Buses {
-    town: Option<Town>,
+    local: Option<Local>,
     looks: Looks,
 }
 
 /// The buses of the region shown.
-struct Town {
+struct Local {
+    town: Town,
     grid: Weak<RegionGrid>,
     basis: FrameBasis,
     /// Whether the traffic lights are those of today's map, or only those drawn.
@@ -144,7 +146,8 @@ fn finish(paint: Paint, kind: Kind, id: u32) -> ([u8; 3], Finish) {
     match paint {
         Paint::Fixed(colour) => (colour, Finish::Gloss),
         Paint::Lit(colour) => (colour, Finish::Lit),
-        Paint::Livery => (livery(kind, id % routes(kind).len()), Finish::Gloss),
+        Paint::Livery => (livery(kind, id)[0], Finish::Gloss),
+        Paint::Trim => (livery(kind, id)[1], Finish::Gloss),
         Paint::Coat => (coat.0, Finish::Matt),
         Paint::Mane => (coat.1, Finish::Matt),
     }
@@ -170,17 +173,17 @@ fn material((colour, finish): ([u8; 3], Finish)) -> StandardMaterial {
 impl Buses {
     /// The traffic lights the buses have come to.
     pub(super) fn lights(&self) -> Option<&Lights> {
-        self.town.as_ref().map(|t| &t.fleet.lights)
+        self.local.as_ref().map(|t| &t.fleet.lights)
     }
 
     /// Each bus's number and where it is.
     pub fn poses(&self) -> impl Iterator<Item = (u32, Pose)> + Clone {
-        let buses = self.town.iter().flat_map(|t| &t.fleet.buses);
+        let buses = self.local.iter().flat_map(|t| &t.fleet.buses);
         buses.map(|b| (b.id, b.pose()))
     }
 
     fn clear(&mut self, commands: &mut Commands) {
-        for drawn in self.town.take().into_iter().flat_map(|t| t.drawn) {
+        for drawn in self.local.take().into_iter().flat_map(|t| t.drawn) {
             commands.entity(drawn.1.root).try_despawn();
         }
     }
@@ -276,12 +279,22 @@ fn voice(kind: Kind, speed: f64) -> Option<Voice> {
         // A petrol engine, lighter than the diesels.
         Kind::Ns => 1.3,
         Kind::Rt | Kind::Routemaster => 0.95,
+        // A small truck's, that works hard.
+        Kind::Minibus => 1.35,
         _ => 1.05,
     };
     Some(Voice::pitched(Cue::DieselTrain, idle + 0.05 * speed).at(-9.0))
 }
 
-/// Drives the buses about the fly over London, in the years that had any.
+/// What a bus of `kind` plays as it comes toward the listener at `closing` m/s: Karachi's
+/// minibuses play film songs, which fall in pitch as they race by.
+fn music(kind: Kind, closing: f64) -> Option<Voice> {
+    const SOUND_MS: f64 = 343.0;
+    let rate = SOUND_MS / (SOUND_MS - closing);
+    (kind == Kind::Minibus).then(|| Voice::pitched(Cue::FilmSong, rate as f32))
+}
+
+/// Drives the buses about the fly over a town, in the years that had any.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn drive(
     mut commands: Commands,
@@ -293,54 +306,56 @@ pub(super) fn drive(
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut buses: ResMut<Buses>,
 ) {
-    let over = scene.zip(fly.spot()).filter(|(scene, fly)| {
+    let over = scene.zip(fly.spot()).and_then(|(scene, fly)| {
         let at = scene
             .grid
             .spec
             .frame()
             .local_to_dir(fly.pos_m.x, fly.pos_m.z);
         let (lat, lon) = geo_to_latlon(render_to_geo(at));
-        !Kind::in_year(scene.grid.spec.snapshot.year()).is_empty()
-            && fly.pos_m.y < CEILING_M
-            && covers(lat, lon)
+        let town = Town::at(lat, lon).filter(|_| fly.pos_m.y < CEILING_M)?;
+        let mix = town.buses(scene.grid.spec.snapshot.year());
+        (!mix.is_empty()).then_some((scene, fly, town, mix))
     });
-    let Some((scene, fly)) = over else {
+    let Some((scene, fly, town, mix)) = over else {
         // Not touched needlessly: the street detail redraws its lights when this changes.
-        if buses.town.is_some() {
+        if buses.local.is_some() {
             buses.clear(&mut commands);
         }
         return;
     };
     let grid = std::sync::Arc::downgrade(&scene.grid);
-    if buses.town.as_ref().is_some_and(|t| !t.grid.ptr_eq(&grid)) {
+    let stays = |l: &Local| l.town == town && l.grid.ptr_eq(&grid);
+    if buses.local.as_ref().is_some_and(|l| !stays(l)) {
         buses.clear(&mut commands);
     }
-    let Buses { town, looks } = &mut *buses;
+    let Buses { local, looks } = &mut *buses;
     let year = scene.grid.spec.snapshot.year();
-    let town = town.get_or_insert_with(|| Town {
+    let local = local.get_or_insert_with(|| Local {
+        town,
         grid,
         basis: scene.grid.spec.frame().basis(),
         mapped_lights: year == CalendarYear::PRESENT,
-        fleet: Fleet::new(time.elapsed().as_millis() as u64, Kind::in_year(year)),
+        fleet: Fleet::new(time.elapsed().as_millis() as u64, mix),
         drawn: HashMap::new(),
         surfaces: HashMap::new(),
     });
-    town.step(time.delta_secs_f64(), fly.pos_m, &tiles);
+    local.step(time.delta_secs_f64(), fly.pos_m, &tiles);
     let mut paintshop = Paintshop {
         looks,
         meshes: &mut meshes,
         materials: &mut materials,
     };
-    town.draw(&mut commands, &mut paintshop, fly.pos_m);
+    local.draw(&mut commands, &mut paintshop, fly.pos_m);
 }
 
-impl Town {
+impl Local {
     fn step(&mut self, dt: f64, eye: DVec3, tiles: &SettlementTiles) {
         if self.surfaces.len() > MOST_CHUNKS {
             self.surfaces.clear();
         }
         let world = World {
-            net: london(),
+            net: self.town.streets(),
             basis: &self.basis,
             roads: &DrawnRoads {
                 tiles,
@@ -381,9 +396,16 @@ impl Town {
                 }),
                 None => root.remove::<SoundLoop>(),
             };
-            commands
-                .entity(drawn.body)
-                .insert(placed(pose, drawn.origin));
+            let mut body = commands.entity(drawn.body);
+            body.insert(placed(pose, drawn.origin));
+            let closing = pose.ahead.dot((eye - pose.at).normalize_or_zero()) * bus.speed();
+            match music(bus.kind, closing).filter(|_| rank < HEARD) {
+                Some(voice) => body.insert(SoundLoop {
+                    voice,
+                    at_m: pose.at + DVec3::Y * 2.0,
+                }),
+                None => body.remove::<SoundLoop>(),
+            };
             if let Some((team, at)) = drawn.team.as_mut().zip(bus.team()) {
                 commands.entity(team.root).insert(placed(at, drawn.origin));
                 let look = shop.looks.kinds.get(&bus.kind);

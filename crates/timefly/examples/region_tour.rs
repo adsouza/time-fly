@@ -126,7 +126,8 @@
 //! shot waits for it as for a boat. With a `DEPTH` below 0 the fly is held in the air south of that
 //! home, half again as far as it is high, facing it. Nothing of the UI is drawn over these shots.
 //! A `region tour beside` line logs where. With a negative `DEPTH` it is seen from the air: one
-//! that walks on the shore is named as `SeaTurtle ashore`.
+//! that walks on the shore is named as `SeaTurtle ashore`, a dinosaur on its own as `Browser roaming`
+//! (what `Ancient` calls it) and hunters with their prey as `Hunt`.
 //!
 //! `--render-scale=S`, anywhere among the arguments, pins the region view's render scale at `S`
 //! (0.25 to 1) as the game's flag does (M4 Task 13d); absent, it adapts to the load. Every saved

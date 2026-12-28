@@ -52,7 +52,10 @@ The main components are listed below.
    shrub tile shows (`survey::decide`): which animals, where they stand on the drawn ground and
    what they feed at. Like the landmarks it uses `timefly_geom` and Bevy's math, mesh and colour
    crates with no ECS; the shell's `wildlife` module spawns, animates and sounds them, and gives it
-   the plant meshes' leaf cards (`Land::leaves`).
+   the plant meshes' leaf cards (`Land::leaves`). Its `roam` module walks the animals of the older
+   stops: `Party` is a dinosaur going from plant to plant (`Wander`) or hunters round prey that
+   keeps turning to face them (`Hunt`), played forward from a seed in short steps. Each foot stays
+   where it is set down (`Gait`) and `limbs` bends the leg to reach it.
 9. **`timefly_settlement`** (Rust) builds the settlements' buildings from the core's layouts
    (the form meshes, the kit families with their materials and finishes, the kit textures'
    texels) and lays out a settlement tile a step at a time (`tiles::TileJob`): its sites, the
@@ -506,7 +509,8 @@ tables and answers that depend only on the place and the age.
 
 - **Fauna** (`timefly_core::fauna`): which land animal turns up at a place and date. Where and
   when each lived is in `data/ecology/animals.json`; the code keeps how often each turns up.
-  The stops split into the Palaeozoic and dinosaur stops (`ancient`), fossil Cenozoic
+  The stops split into the Palaeozoic and dinosaur stops (`ancient`, which also says who hunted
+  whom, by age and land), fossil Cenozoic
   assemblages from 50 Ma (`cenozoic`) and living animals in the last 21,000 years (`modern`).
   Fenced herds (`paddocks`, `paddocks.json`: Golden Gate Park's bison) keep places fixed on
   Earth; `timefly_settlement::paddocks` clears their meadow and builds the fence.
@@ -939,7 +943,9 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   animals on snow, ice and sand are picked ahead of it and marked from altitude with dots and
   dashes in each animal's colour, shadowed away from the sun, that swell into blobs and fade
   as the animals draw (`colonies`, `sightings`, `marks`); the survey puts the animal on its
-  spot. Sea animals are sought the same way in 2 km tiles out to 12 km (`aquatic`), and boats
+  spot. The dinosaurs and the reptiles before them walk about their tiles, clear of trunks, rocks,
+  water and steep ground, and hunt there (`roaming`); parties farther off than they are drawn
+  stand still. Sea animals are sought the same way in 2 km tiles out to 12 km (`aquatic`), and boats
   on coasts and sea lanes are marked too, as dashes in their sails' or decks' colour.
 - **Plants** (`plants/`): every plant kind's meshes are generated in code. Tiles of plants stream
   around the fly, placed by the pure `timefly_core::vegetation::place`, with distance thinning
