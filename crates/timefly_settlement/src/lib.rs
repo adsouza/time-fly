@@ -5,7 +5,7 @@
 //! the surveyed buildings and roads it reads
 //! ([`survey`], [`roads`]), the street frontages, suburban infill and factories it fits
 //! ([`frontages`], [`suburbs`], [`industry`]), its playgrounds ([`playgrounds`]) and the
-//! mapped roofs it paints ([`mapped_roofs`]), its golf courses ([`golf`]); the decks that join piers and waterside buildings to
+//! mapped roofs it paints ([`mapped_roofs`]), its street and highway signs ([`street_signs`]), its golf courses ([`golf`]); the decks that join piers and waterside buildings to
 //! the drawn shore ([`quays`]); how far all of it reaches ([`reach`]); and how the
 //! web's worker places tiles for the page ([`remote`]).
 //!
@@ -32,6 +32,7 @@ pub mod roads;
 mod shop_runs;
 pub mod street_detail;
 pub mod street_fronts;
+pub mod street_signs;
 pub mod suburbs;
 pub mod survey;
 pub mod surveyed_city;

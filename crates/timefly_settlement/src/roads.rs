@@ -726,7 +726,8 @@ impl Road {
                                 2 => Some(false),
                                 _ => None,
                             };
-                            (kerbs.any() || one_way.is_some()).then_some((kerbs, one_way))
+                            (kerbs.any() || kerbs.walked || one_way.is_some())
+                                .then_some((kerbs, one_way))
                         }),
                     };
                     self.project_segment(source, survey, network, edge);
