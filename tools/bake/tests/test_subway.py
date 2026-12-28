@@ -8,6 +8,7 @@ import pytest
 
 shapely = pytest.importorskip("shapely")
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "bakers"))
+import subway_joined  # noqa: E402
 from subway_hall import EAST_M, NORTH_M, ORIGIN, PLATFORM_M, TRACK_M, Hall  # noqa: E402
 from subway_plan import OPEN_M, SLOPE, Streets, plan  # noqa: E402
 
@@ -82,3 +83,52 @@ def test_a_station_under_another_keeps_clear_of_it():
     upper, lower = station("1", -1), station("2", -2)
     plan([upper, lower], lambda p: 10.0, streets)
     assert upper["halls"][0].y - lower["halls"][0].y > 4.8
+
+
+def row(stop, at, turn, level):
+    """A table row of one line's station at `at`, its axis turned by `turn`, with one stair."""
+    d = np.array([np.sin(turn), np.cos(turn)])
+    left = np.array([-d[1], d[0]])
+    stair = d * 5 + left * 30
+    return {
+        "stop": stop,
+        "name": "Test",
+        "at": [ORIGIN[0] + at[1] / NORTH_M, ORIGIN[1] + at[0] / EAST_M],
+        "opened": 1904 + int(stop[-1]),
+        "routes": [stop],
+        "direct": False,
+        "halls": [
+            {
+                "depth": 9.0 if level == -1 else 19.0,
+                "axis": [(d * -80).tolist(), (d * 80).tolist()],
+                "walls": [-7.8, 7.8],
+                "platforms": [[-4.0, 4.0]],
+                "tracks": [-5.8, 5.8],
+            }
+        ],
+        "rooms": [],
+        "stairs": [{"at": stair.tolist(), "dir": (-d).tolist(), "run": 8.0}],
+        "flights": [],
+    }
+
+
+def test_a_great_station_keeps_its_lines_and_their_stairs():
+    cross = np.radians(120)
+    rows = [
+        row("631", (0, 0), 0.0, -1),
+        row("723", (110, -63), cross + np.pi, -2),
+        row("901", (-180, 104), cross + np.pi, -1),
+        row("999", (900, 900), 0.0, -1),
+    ]
+    only = {"GrandCentral": subway_joined.JOINED["GrandCentral"]}
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(subway_joined, "JOINED", only)
+        joined, other = subway_joined.join(rows, lambda p: 12.0)
+    assert other == rows[3]
+    assert joined["design"] == "GrandCentral"
+    assert joined["routes"] == ["631", "723", "901"]
+    assert [h["routes"] for h in joined["halls"]] == [["631"], ["723"], ["901"]]
+    assert joined["opened"] == 1905
+    # Every line can be reached from a concourse.
+    assert {f["hall"] for f in joined["flights"]} == {0, 1, 2}
+    assert joined["chambers"] and not joined["rooms"]

@@ -8,23 +8,27 @@
 
 use bevy_math::{Vec2, Vec3, Vec3Swizzles};
 use bevy_mesh::Mesh;
-use timefly_core::transport::subway::{BED_M, Division, STAIR_HALF_M, STAIR_WALL_M, Station};
+use timefly_core::transport::subway::{BED_M, Design, Division, STAIR_WALL_M, Station};
 
 use super::letters::{self, Board};
 use super::paint::{ALL, Colour, Faces, Paint, STANDING, TILE_M, dim, rgb};
-use super::{BODY_HALF_M, BuiltHall, Era, Plan, Run, TUNNEL_M, Use, Wall, inside, spaced};
+use super::{
+    BODY_HALF_M, BuiltHall, Era, Plan, Run, TUNNEL_M, Use, Wall, city_hall, inside, joined, spaced,
+};
 
-/// The three parts of a station's inside: its tiled faces, its plain ones and its lights.
+/// The parts of a station's inside: its tiled faces, its plain ones and its lights, and vaults of
+/// herringbone tile where it has any.
 pub struct Interior {
     pub tiled: Mesh,
     pub plain: Mesh,
     pub glow: Mesh,
+    pub woven: Option<Mesh>,
 }
 
 /// How bright the lamps leave each kind of face.
-struct Light;
+pub(super) struct Light;
 impl Light {
-    const WALL: f32 = 0.96;
+    pub const WALL: f32 = 0.96;
     const FLOOR: f32 = 0.84;
     const CEILING: f32 = 0.76;
     const BED: f32 = 0.46;
@@ -40,12 +44,12 @@ const RISER_M: f32 = 0.175;
 const NAME_EVERY_M: f32 = 13.7;
 
 /// A station's own colours.
-struct Look {
+pub(super) struct Look {
     tile: Colour,
-    band: Colour,
-    edge: Colour,
+    pub band: Colour,
+    pub edge: Colour,
     /// The name's ground and its letters.
-    tablet: [Colour; 2],
+    pub tablet: [Colour; 2],
     steel: Colour,
 }
 
@@ -61,6 +65,9 @@ impl Look {
             5,
         );
         let (band, edge) = match station.division {
+            _ if station.design == Design::CityHall => (rgb(0x2d5c38), rgb(0xd9b983)),
+            _ if station.design == Design::GrandCentral => (rgb(0xb7a052), rgb(0x40597f)),
+            _ if station.design == Design::TimesSquare => (rgb(0x23508c), rgb(0xd39a86)),
             // The first subway's mosaics: deep blues, greens and reds in buff frames.
             Division::Irt => (
                 pick(&[0x1f4f7a, 0x2c6b4f, 0x7a2f2c, 0x5b4a86, 0x8a6a24], 1),
@@ -77,6 +84,7 @@ impl Look {
             }
         };
         let tablet = match station.division {
+            _ if station.design == Design::GrandCentral => [rgb(0x54463a), rgb(0xe6d6a4)],
             Division::Ind => [dim(band, 0.55), rgb(0xf4f4ee)],
             _ => [dim(band, 0.8), rgb(0xf0ead6)],
         };
@@ -90,14 +98,15 @@ impl Look {
     }
 }
 
-struct Works<'a> {
-    plan: &'a Plan,
+pub(super) struct Works<'a> {
+    pub plan: &'a Plan,
     station: &'a Station,
-    era: Era,
-    look: Look,
-    tiled: Paint,
-    plain: Paint,
-    glow: Paint,
+    pub era: Era,
+    pub look: Look,
+    pub tiled: Paint,
+    pub plain: Paint,
+    pub glow: Paint,
+    pub woven: Paint,
 }
 
 /// Everything under the street of `plan`, in the metres of its origin.
@@ -110,30 +119,39 @@ pub fn interior(plan: &Plan, station: &Station, era: Era) -> Interior {
         tiled: Paint::default(),
         plain: Paint::default(),
         glow: Paint::default(),
+        woven: Paint::default(),
     };
-    for wall in &plan.walls {
+    for wall in plan.walls.iter().filter(|w| plan.is_plain(w.kind)) {
         w.wall(wall);
     }
     w.ceilings_and_floors();
     for hall in &plan.halls {
-        w.platforms(hall);
         w.tracks(hall);
-        w.columns(hall);
-        w.platform_lights(hall);
-        w.platform_signs(hall);
+        if station.design != Design::CityHall {
+            w.platforms(hall);
+            w.columns(hall);
+            w.platform_lights(hall);
+            w.platform_signs(hall);
+        }
     }
-    for run in &plan.runs {
+    for run in plan.runs.iter().filter(|r| !r.vaulted) {
         w.stair(run);
+    }
+    match station.design {
+        Design::Plain => {}
+        Design::CityHall => city_hall::build(&mut w),
+        Design::GrandCentral | Design::TimesSquare => joined::build(&mut w),
     }
     w.turnstiles();
     Interior {
         tiled: w.tiled.mesh(),
         plain: w.plain.mesh(),
         glow: w.glow.mesh(),
+        woven: (!w.woven.is_empty()).then(|| w.woven.mesh()),
     }
 }
 
-fn up(p: Vec2, y: f32) -> Vec3 {
+pub(super) fn up(p: Vec2, y: f32) -> Vec3 {
     Vec3::new(p.x, y, p.y)
 }
 
@@ -161,7 +179,7 @@ fn near_line(p: Vec2, line: &[Vec2]) -> bool {
 impl Works<'_> {
     fn in_a_stair(&self, p: Vec2, low: f32, high: f32) -> bool {
         self.plan.runs.iter().any(|r| {
-            let quad = r.plan(-0.8, r.length + 0.5, BODY_HALF_M + 0.35);
+            let quad = r.plan(-0.8, r.length + 0.5, r.half + STAIR_WALL_M as f32 + 0.35);
             r.foot() < high && r.top.y > low && inside(p, p + Vec2::splat(1e-3), &quad).is_some()
         })
     }
@@ -174,6 +192,15 @@ impl Works<'_> {
         let hall = &self.plan.halls[i];
         let mid = (wall.from + wall.to) / 2.0;
         (0..2).any(|k| !hall.on_platform[k] && near_line(mid, &hall.walls[k]))
+    }
+
+    /// The heights between which the coloured band runs round a room of `kind`. Over the platforms
+    /// of Grand Central and Times Square it is a deep frieze under the ceiling.
+    pub fn band(&self, kind: Use) -> [f32; 2] {
+        match (self.station.design, kind) {
+            (Design::GrandCentral | Design::TimesSquare, Use::Hall(_)) => [2.72, 3.24],
+            _ => [BAND_LOW_M, BAND_HIGH_M],
+        }
     }
 
     fn wall(&mut self, wall: &Wall) {
@@ -193,18 +220,15 @@ impl Works<'_> {
         let l = Light::WALL;
         let tile = |by: f32| dim(self.look.tile, l * by);
         let f = wall.floor;
+        let [band_low, band_high] = self.band(wall.kind);
         let (base, band, edge) = (rgb(0x6d6a62), self.look.band, self.look.edge);
         let mut bands = vec![
             (f, f + BASE_M, [dim(base, l), dim(base, l)]),
-            (f + BASE_M, f + BAND_LOW_M, [tile(0.92), tile(1.0)]),
-            (f + BAND_LOW_M, f + BAND_LOW_M + 0.05, [dim(edge, l); 2]),
-            (
-                f + BAND_LOW_M + 0.05,
-                f + BAND_HIGH_M - 0.05,
-                [dim(band, l); 2],
-            ),
-            (f + BAND_HIGH_M - 0.05, f + BAND_HIGH_M, [dim(edge, l); 2]),
-            (f + BAND_HIGH_M, wall.top, [tile(1.0), tile(0.86)]),
+            (f + BASE_M, f + band_low, [tile(0.92), tile(1.0)]),
+            (f + band_low, f + band_low + 0.05, [dim(edge, l); 2]),
+            (f + band_low + 0.05, f + band_high - 0.05, [dim(band, l); 2]),
+            (f + band_high - 0.05, f + band_high, [dim(edge, l); 2]),
+            (f + band_high, wall.top, [tile(1.0), tile(0.86)]),
         ];
         if self.on_bed(wall) {
             let dark = rgb(0x4f4b44);
@@ -217,7 +241,15 @@ impl Works<'_> {
             self.tiled
                 .band(ends, (low, high), colours, 0.0, wall.inward);
         }
-        self.names(wall);
+        // Art has the wall to itself.
+        let taken = [
+            joined::mural_wall(self.plan, self.era),
+            joined::revel_wall(self.plan, self.era),
+        ];
+        let same = |w: &Wall| w.from == wall.from && w.to == wall.to;
+        if !taken.iter().flatten().any(same) {
+            self.names(wall);
+        }
     }
 
     /// The station's name along a wall, on tablets, or on the coloured band itself.
@@ -292,7 +324,8 @@ impl Works<'_> {
     }
 
     fn ceilings_and_floors(&mut self) {
-        for (piece, y, kind) in &self.plan.ceilings {
+        let plan = self.plan;
+        for (piece, y, kind) in plan.ceilings.iter().filter(|c| plan.is_plain(c.2)) {
             let c = match kind {
                 Use::Tunnel => dim(rgb(0x4a4843), Light::TUNNEL),
                 _ => dim(rgb(0xe6e1d2), Light::CEILING),
@@ -486,6 +519,27 @@ impl Works<'_> {
     }
 
     fn columns(&mut self, hall: &BuiltHall) {
+        const BEAM_M: f32 = 0.22;
+        // Beams across the hall, but where a stair comes down through them.
+        let y = hall.floor + hall.height - BEAM_M / 2.0;
+        let [left, right] = &hall.walls;
+        let beams: Vec<[Vec2; 2]> = spaced(left, 4.57)
+            .zip(spaced(right, 4.57))
+            .map(|((p, _), (q, _))| [p, q])
+            .filter(|[p, q]| !self.in_a_stair((p + q) / 2.0, y - 0.5, y + 0.5))
+            .collect();
+        for &[p, q] in &beams {
+            self.plain.block(
+                up((p + q) / 2.0, y),
+                up((q - p).normalize_or_zero(), 0.0),
+                Vec3::new(p.distance(q) / 2.0, BEAM_M / 2.0, 0.12),
+                dim(rgb(0xd9d3c2), Light::CEILING),
+                Faces {
+                    ends: false,
+                    bottom: true,
+                },
+            );
+        }
         let steel = self.look.steel;
         for p in hall.columns() {
             let low = if self.over_platform(hall, p) {
@@ -493,7 +547,8 @@ impl Works<'_> {
             } else {
                 hall.floor - BED_M as f32
             };
-            let top = hall.floor + hall.height;
+            let under_beam = beams.iter().any(|b| near_line(p, b));
+            let top = hall.floor + hall.height - if under_beam { BEAM_M } else { 0.0 };
             let along = up(
                 (hall.walls[0][1] - hall.walls[0][0]).normalize_or_zero(),
                 0.0,
@@ -517,26 +572,6 @@ impl Works<'_> {
                 Vec3::new(0.014, tall, 0.11),
                 dim(steel, Light::WALL * 0.8),
                 STANDING,
-            );
-        }
-        // Beams over the columns, across the hall.
-        let (a, b) = (&hall.walls[0], &hall.walls[1]);
-        for ((p, _), (q, _)) in spaced(a, 4.57).zip(spaced(b, 4.57)) {
-            let mid = (p + q) / 2.0;
-            let y = hall.floor + hall.height - 0.11;
-            if self.in_a_stair(mid, y - 0.5, y + 0.5) {
-                continue;
-            }
-            let across = (q - p).normalize_or_zero();
-            self.plain.block(
-                up(mid, y),
-                up(across, 0.0),
-                Vec3::new(p.distance(q) / 2.0, 0.11, 0.12),
-                dim(rgb(0xd9d3c2), Light::CEILING),
-                Faces {
-                    ends: false,
-                    bottom: true,
-                },
             );
         }
     }
@@ -570,11 +605,12 @@ impl Works<'_> {
         let name = letters::shown(&self.station.name, 20);
         let y = hall.floor + hall.height - 0.85;
         let black = self.era.black_signs();
-        let discs = if black {
-            self.station.routes.len().min(6)
+        let routes = if hall.routes.is_empty() {
+            &self.station.routes
         } else {
-            0
+            &hall.routes
         };
+        let discs = if black { routes.len().min(6) } else { 0 };
         let height = 0.15;
         let wide = letters::width(&name, height) + 0.3 + discs as f32 * 0.3;
         for [left, right] in &hall.platforms {
@@ -619,7 +655,7 @@ impl Works<'_> {
                     front.back(0.034),
                 ] {
                     let mut x = -half.x + 0.2;
-                    for r in self.station.routes.iter().take(discs) {
+                    for r in routes.iter().take(discs) {
                         let ink = letters::route(r).map(rgb);
                         board.disc(&mut self.plain, Vec2::new(x, 0.0), 0.125, r, ink);
                         x += 0.3;
@@ -639,7 +675,7 @@ impl Works<'_> {
     }
 
     fn stair(&mut self, run: &Run) {
-        let half = STAIR_HALF_M as f32;
+        let half = run.half;
         let day = |u: f32| {
             if run.street.is_none() {
                 return Light::WALL;

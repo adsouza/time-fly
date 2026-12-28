@@ -27,6 +27,7 @@ _HERE = str(Path(__file__).resolve().parent)
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 from subway_hall import EAST_M, NORTH_M, ORIGIN, Hall, metres
+from subway_joined import join
 from subway_plan import ROAD_M, Ground, Streets, plan
 
 from timefly_bake.log import configure, traced
@@ -428,7 +429,8 @@ def bake(cache, out):
             streets,
             lambda job, *of: pool.starmap(job, zip(*of), chunksize=16),
         )
-    lines = [json.dumps(row, separators=(",", ":")) for row in table(stations)]
+    rows = join(table(stations), ground)
+    lines = [json.dumps(row, separators=(",", ":")) for row in rows]
     out.write_text("[\n" + ",\n".join(lines) + "\n]\n")
     print(len(lines), "stations:", ", ".join(f"{n} {what}" for what, n in log.items()))
 
