@@ -336,7 +336,7 @@
         "baked_brick": {
           "wall": "baked_brick",
           "roof": "roof_tile",
-          "wall_tint": [0.78, 1.02, 1.25],
+          "wall_tint": [0.56, 1.29, 2.2],
           "roof_tint": [0.34, 1.08, 2.2],
           "note": "Town houses and halls of grey brick (fired in reduction) on a timber frame, under grey pan-and-cover tile."
         },

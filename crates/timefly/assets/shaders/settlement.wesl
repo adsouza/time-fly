@@ -26,6 +26,9 @@
 // the block cap binds (look.cap), the boxes thin out, one building at a time by its seed, over
 // the last stretch before the cap's rank, so they melt into the roofscape the terrain paints
 // under them instead of ending in a hard ring (NYC from 8 km, 2026-12-10).
+//
+// In a polar night (`night/` in the shell) the lamps are on behind some of a modern facade's
+// windows (`window_light`): the light is added to what the wall shows by moonlight.
 
 @if(!SETTLEMENT_CROWD)
 import bevy_pbr::render::mesh_functions::{get_world_from_local, get_tag, mesh_normal_local_to_world};
@@ -218,6 +221,15 @@ const FACADE_WINDOWS: u32 = 1u;
 const FACADE_GLAZED: u32 = 2u;
 const FACADE_HOUSE: u32 = 3u;
 const FACADE_TOWER_M: f32 = 45.0;
+// How far (stops) the region camera's exposure falls in a whole night (`NIGHT_STOPS` in the
+// shell's night/mod.rs), the share of the windows lit then, how many of them (bays and storeys)
+// have as many lit, and their lamps' light on the screen (linear): warm bulbs, and the whiter tubes
+// and screens.
+const NIGHT_STOPS: f32 = 1.9;
+const WINDOWS_LIT: f32 = 0.38;
+const WINDOW_GROUP: vec2<u32> = vec2<u32>(4u, 3u);
+const LAMP_WARM: vec3<f32> = vec3<f32>(1.0, 0.50, 0.15);
+const LAMP_WHITE: vec3<f32> = vec3<f32>(0.80, 0.72, 0.52);
 const FACADE_HUES: array<vec3<f32>, 4> = array<vec3<f32>, 4>(
     vec3<f32>(1.0, 1.0, 1.0),
     vec3<f32>(0.78, 0.74, 0.74),
@@ -724,17 +736,50 @@ fn street_block_vertex(position: vec3<f32>, normal: vec3<f32>, uv: vec2<f32>, sl
     return out;
 }
 
+// A modern facade at a point: its colour, its share of glass, and the light from its windows.
+struct Facade {
+    colour: vec3<f32>,
+    glazing: f32,
+    light: vec3<f32>,
+}
+
+// How much of the night there is: the region camera's exposure tells every material at once
+// (`night_grading` in the shell's night/mod.rs).
+fn night_here() -> f32 {
+    return clamp(-view.color_grading.exposure / NIGHT_STOPS, 0.0, 1.0);
+}
+
+// The light of a building's window `at` (its bay and storey) in a `night`, or as much of it as is
+// `seen` singly: warm lamps for the most part, some whiter, some off. Farther off, a stretch of
+// windows shines as one, brighter where more people are at home (as much of it as is `grouped`),
+// and beyond that a wall shines evenly, always as bright on the whole. They are lit as the dusk
+// falls, and stay as bright on the screen in the dark as they were made.
+fn window_light(at: vec2<u32>, seed: u32, seen: f32, grouped: f32, night: f32) -> vec3<f32> {
+    if night <= 0.0 {
+        return vec3<f32>(0.0);
+    }
+    let window = pcg(seed ^ (at.x * 0x9e3779b1u) ^ (at.y * 0x165667b1u));
+    let group = at / WINDOW_GROUP;
+    let homes = pcg(seed ^ 0x3c6ef372u ^ (group.x * 0x9e3779b1u) ^ (group.y * 0x165667b1u));
+    let share = WINDOWS_LIT * mix(0.45, 1.55, unit(homes));
+    let lit = step(unit(window), share) * mix(0.55, 1.45, unit(window ^ 0x6a09e667u));
+    let lamp = mix(LAMP_WARM, LAMP_WHITE, step(0.72, unit(window ^ 0xbb67ae85u)));
+    let mean = mix(LAMP_WARM, LAMP_WHITE, 0.28) * mix(WINDOWS_LIT, share, grouped);
+    let dusk = smoothstep(0.15, 0.7, night);
+    return mix(mean, lit * lamp, seen) * dusk * exp2(NIGHT_STOPS * night);
+}
+
 // A whole number of bays fits between corners, including on short return
 // walls. Integrate the grid over a pixel so individual windows merge into
 // bands and then into their average colour in distant and grazing views.
 fn facade_colour(
     p: vec2<f32>, half: f32, height: f32, w: vec2<f32>, seed: u32,
     tower: bool, house: bool, front: bool, wall: vec3<f32>, balcony: u32, block: bool,
-) -> vec4<f32> {
+) -> Facade {
     let span = 2.0 * half;
     let h = select(height, height * 0.75, house);
     if span < 1.8 || h < 2.5 || p.y < 0.0 || p.y > h {
-        return vec4<f32>(wall, 0.0);
+        return Facade(wall, 0.0, vec3<f32>(0.0));
     }
     let style = pcg(seed ^ 0x3c6ef372u);
     let bays = select(max(1.0, round(span / select(3.25, 1.55, tower))), 7.0, balcony != 0u);
@@ -746,6 +791,10 @@ fn facade_colour(
     let floor_id = u32(floor(uv.y));
     let pane = unit(seed ^ (bay * 0x85ebca6bu) ^ (floor_id * 0xc2b2ae35u));
     let detail = 1.0 - smoothstep(0.18, 0.85, max(pixel.x, pixel.y));
+    let groups = pixel / vec2<f32>(WINDOW_GROUP);
+    let light = window_light(vec2<u32>(bay, floor_id), seed,
+        1.0 - smoothstep(0.4, 1.1, max(pixel.x, pixel.y)),
+        1.0 - smoothstep(0.3, 1.2, max(groups.x, groups.y)), night_here());
 
     // Punched windows, wider ribbon windows, or a glazed curtain wall.
     let wide = !house && h > 8.0 && (style & 4u) != 0u;
@@ -772,7 +821,7 @@ fn facade_colour(
         let reflection = 0.72 + 0.65 * p.y / h;
         let glass = GLASS * tint * lift * reflection * (1.0 + detail * (pane - 0.5) * 0.72);
         let glazing = cover * (1.0 - rib);
-        return vec4<f32>(mix(frame, glass, glazing), glazing);
+        return Facade(mix(frame, glass, glazing), glazing, light * glazing);
     }
     // Dark reveals and a light sill. The centre bar stays inside the glass.
     let reveal = filtered_band(uv.y, pixel.y, 1.0, head - 0.065, head);
@@ -781,11 +830,13 @@ fn facade_colour(
     var glass = GLASS * vec3<f32>(0.78, 0.92, 1.06) * (1.0 + detail * (pane - 0.42) * 1.5);
     glass *= 1.0 - 0.65 * reveal;
     var colour = mix(frame, glass, glass_share);
+    var lit = glass_share * (1.0 - 0.65 * reveal);
     // The entrance occupies a middle bay under the porch.
     if front && floor_id == 0u && bay == u32(bays * 0.5) {
         let door = (1.0 - smoothstep(0.47 - w.x * 0.5, 0.47 + w.x * 0.5,
             abs(fract(uv.x) - 0.5) * pitch.x)) * (1.0 - smoothstep(2.0, 2.15, p.y));
         colour = mix(colour, mix(wall, TIMBER * 0.24, door), detail);
+        lit *= 1.0 - detail;
     }
     if balcony != 0u {
         let shade = select(0.75, 0.50, balcony == RECESSED);
@@ -803,9 +854,10 @@ fn facade_colour(
             let below_roof = 1.0 - smoothstep(floors - 0.2 - pixel.y, floors, uv.y);
             colour = mix(colour, GUARD_GLASS, stacks * guard * upper);
             colour = mix(colour, CONCRETE, stacks * slab * below_roof);
+            lit *= (1.0 - 0.5 * stacks * guard * upper) * (1.0 - stacks * slab * below_roof);
         }
     }
-    return vec4<f32>(colour, 0.68 * glass_share);
+    return Facade(colour, 0.68 * glass_share, light * lit);
 }
 
 fn pcg(v: u32) -> u32 {
@@ -1260,12 +1312,14 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     }
     var albedo = select(base * jitter * hue, opening_colour, painted);
     var glazing = 0.0;
+    var lamps = vec3<f32>(0.0);
     if modern {
         let tower = !house && facade == FACADE_GLAZED && in.openings.z >= FACADE_TOWER_M;
         let finish = facade_colour(in.face_m, in.openings.y, in.openings.z,
             max(face_w, vec2<f32>(1e-3)), seed, tower, house, code == 1u, albedo, balcony, block);
-        albedo = finish.rgb;
-        glazing = finish.a;
+        albedo = finish.colour;
+        glazing = finish.glazing;
+        lamps = finish.light;
     }
     if code == BROWNSTONE_FRONT || code == BROWNSTONE_REAR || code == SANDSTONE {
         let stone = mix(vec3<f32>(0.19, 0.072, 0.039), vec3<f32>(0.43, 0.235, 0.145),
@@ -1340,8 +1394,10 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
         let w = max(face_w, vec2<f32>(1e-3));
         albedo = base * finish_tint(plot, false);
         if facade > 0u {
-            albedo = facade_colour(in.face_m, in.openings.y, in.openings.z, w, plot, false,
-                false, false, albedo * wall_hue(plot, facade, u32(layer)), 0u, true).rgb;
+            let finish = facade_colour(in.face_m, in.openings.y, in.openings.z, w, plot, false,
+                false, false, albedo * wall_hue(plot, facade, u32(layer)), 0u, true);
+            albedo = finish.colour;
+            lamps = finish.light;
         } else {
             albedo = small_windows(albedo, in.face_m, max(f32((seed >> 8u) & 0xffu) * 0.25, 4.0), w);
         }
@@ -1476,7 +1532,7 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     pbr_input.material.base_color = vec4<f32>(finished, 1.0);
     pbr_input.material.perceptual_roughness = roughness;
     var color = apply_pbr_lighting(pbr_input);
-    color = vec4<f32>(max(color.rgb, finished * look.params.y * daylight_share()), 1.0);
+    color = vec4<f32>(max(color.rgb, finished * look.params.y * daylight_share()) + lamps, 1.0);
     var out: FragmentOutput;
     out.color = main_pass_post_lighting_processing(pbr_input, color);
     return out;

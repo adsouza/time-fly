@@ -7,6 +7,7 @@
 //!   ([`timefly_core::maritime::Pond`]) has loops about it and rows of boats for hire.
 //! - **Each frame** ([`pose_boating`]): a boat's place on its round is a function of the clock. It
 //!   floats at the canal's level, rowed by its own beat; a water bus trails a wake.
+//! - **Pools** ([`Pool`]) belong to a landmark: their boats come with it and float at its own level.
 //! - **Berths** are [`harbour::Moored`] boats without their rowers. Those under a mapped landing
 //!   stage are cast off when its settlement tile shows ([`clear_stages`]).
 
@@ -19,11 +20,15 @@ use timefly_core::discoveries::Find;
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::geo::{GeoDir, geo_to_render};
 use timefly_core::landmarks::canals::{Piece, for_region, shipped_courses, shoal_m};
-use timefly_core::landmarks::{self, pools};
+use timefly_core::landmarks::{self, Placed, for_region_in, pools, table};
 use timefly_core::maritime::harbours::Berth;
 use timefly_core::maritime::motion::{slot_seed, sway};
-use timefly_core::maritime::rounds::{Channel, Lake, Pose, Service, Traffic, on_pond, traffic};
-use timefly_core::maritime::{BoatingPlace, Pond, Vessel, Water, shipped_table, shipped_vessels};
+use timefly_core::maritime::rounds::{
+    Channel, Lake, Pose, Service, Traffic, on_pond, pool_traffic, traffic,
+};
+use timefly_core::maritime::{
+    BoatingPlace, Pond, Pool, Vessel, Water, shipped_table, shipped_vessels,
+};
 use timefly_core::region::grid::{RegionGrid, RegionSpec};
 use timefly_core::settlement::layout::OrientedRect;
 use timefly_core::terrain::{LodSettings, blended_water};
@@ -53,7 +58,8 @@ pub struct Shown {
     /// Index into [`shipped_vessels`].
     pub vessel: usize,
     pub traffic: Traffic,
-    /// The level (m) its canals are held at; `None` where they stand at the water around them.
+    /// The level (m) of its pool, or that its canals are held at; `None` where they stand at the water
+    /// around them.
     pub level_m: Option<f32>,
     /// The park's lake it is on, whose level the region's ground tells.
     pub pond: Option<&'static Pond>,
@@ -176,7 +182,35 @@ fn channels(place: &BoatingPlace, pieces: &[Piece], spec: &RegionSpec) -> Vec<(S
     canals.into_iter().chain(open).collect()
 }
 
-/// The traffic of every boating place in the region of `spec`.
+/// The landmark that `pool` is part of, if it stands in the region of `spec` at that year.
+fn pool_site(pool: &Pool, spec: &RegionSpec) -> Option<Placed> {
+    let mut sites = for_region_in(table::shipped(), spec).into_iter();
+    sites.find(|p| p.entry.id == pool.landmark)
+}
+
+/// The boats of `v` on the pool of `landmark`.
+fn pool_boats(pool: &Pool, landmark: &Placed, v: &Vessel) -> Traffic {
+    let at = |p: DVec2| landmark.point(p.x, p.y);
+    let course: Vec<DVec2> = pool.course.iter().map(|p| at(*p)).collect();
+    let berths = pool.moorings.iter().map(|(p, heading)| Pose {
+        at_m: at(*p),
+        heading: at(*p + *heading) - at(*p),
+    });
+    pool_traffic(&course, berths.collect(), &service(v, None))
+}
+
+/// How high (m) the pool that `v` is on, if it is on one, stands in `grid`.
+fn pool_level_m(v: &Vessel, grid: &RegionGrid) -> Option<f32> {
+    let Water::Boating { place, .. } = &v.water else {
+        return None;
+    };
+    let pool = place.pool.as_ref()?;
+    let landmark = pool_site(pool, &grid.spec)?;
+    let (base_m, _) = timefly_landmarks::seat(grid, &LodSettings::region(), &landmark);
+    Some((base_m + pool.water_m) as f32)
+}
+
+/// The traffic of every boating place in the region of `spec`, a pool's without its level.
 pub async fn traffic_in(spec: RegionSpec, checkpoint: &mut impl Checkpoint) -> Vec<Shown> {
     let mut out = Vec::new();
     for place in &shipped_table().places {
@@ -196,9 +230,10 @@ pub async fn traffic_in(spec: RegionSpec, checkpoint: &mut impl Checkpoint) -> V
         if sailing.is_empty() {
             continue;
         }
-        out.extend(match &place.pond {
-            Some(pond) => pond_traffic(&spec, pond, &sailing, checkpoint).await,
-            None => canal_traffic(&spec, place, &sailing, checkpoint).await,
+        out.extend(match (&place.pond, &place.pool) {
+            (Some(pond), _) => pond_traffic(&spec, pond, &sailing, checkpoint).await,
+            (None, Some(pool)) => landmark_traffic(&spec, pool, &sailing),
+            (None, None) => canal_traffic(&spec, place, &sailing, checkpoint).await,
         });
     }
     out
@@ -213,6 +248,24 @@ fn service<'a>(v: &'a Vessel, line: Option<(usize, &'a [DVec2])>) -> Service<'a>
         traffic_per_100km: v.traffic_per_100km,
         line,
     }
+}
+
+/// The traffic of the vessels `sailing` on a landmark's pool, without its level.
+fn landmark_traffic(
+    spec: &RegionSpec,
+    pool: &Pool,
+    sailing: &[(usize, &Vessel, bool)],
+) -> Vec<Shown> {
+    let Some(landmark) = pool_site(pool, spec) else {
+        return Vec::new();
+    };
+    let shown = sailing.iter().map(|&(vessel, v, _)| Shown {
+        vessel,
+        traffic: pool_boats(pool, &landmark, v),
+        level_m: None,
+        pond: None,
+    });
+    shown.collect()
 }
 
 /// The traffic of the vessels `sailing` on a park's lake.
@@ -332,6 +385,10 @@ pub fn stream_boating(
     }
     boating.work = None;
     boating.built = true;
+    for one in &mut shown {
+        let pool_m = pool_level_m(&shipped_vessels()[one.vessel], grid);
+        one.level_m = one.level_m.or(pool_m);
+    }
     for (s, one) in shown.iter().enumerate() {
         let v = &shipped_vessels()[one.vessel];
         let mut out = 0;
@@ -577,7 +634,7 @@ mod tests {
     use timefly_core::deep_time::YearsBp;
     use timefly_core::geo::latlon_to_geo;
     use timefly_core::maritime::Hull;
-    use timefly_core::maritime::rounds::Pose;
+    use timefly_landmarks::models::Lod;
 
     fn venice(year: i32) -> RegionSpec {
         let at = geo_to_render(latlon_to_geo(45.4371, 12.3345));
@@ -802,6 +859,84 @@ mod tests {
         let paris = geo_to_render(latlon_to_geo(48.86, 2.35));
         let spec = RegionSpec::new(paris, YearsBp::of_year(2026), 7);
         assert!(bevy::tasks::block_on(traffic_in(spec, &mut ())).is_empty());
+    }
+
+    fn las_vegas(year: i32) -> RegionSpec {
+        let at = geo_to_render(latlon_to_geo(36.1217, -115.1697));
+        RegionSpec::new(at, YearsBp::of_year(year), 7)
+    }
+
+    fn the_pool() -> &'static Pool {
+        let mut pools = shipped_table().places.iter();
+        pools.find_map(|p| p.pool.as_ref()).expect("the Venetian's")
+    }
+
+    /// The Venetian's gondolas came with it, and keep off its bridge, quays and mooring posts.
+    #[test]
+    fn the_venetians_gondolas_keep_clear_of_its_walls_and_each_other() {
+        let sail = |year| bevy::tasks::block_on(traffic_in(las_vegas(year), &mut ()));
+        assert!(sail(1991).is_empty());
+        let shown = sail(2026);
+        assert_eq!(shown.iter().map(type_of).collect::<Vec<_>>(), ["gondola"]);
+        let Traffic {
+            fleet,
+            rounds,
+            berths,
+        } = &shown[0].traffic;
+        assert_eq!((rounds.len(), rounds[0].boats(fleet.headway_s)), (1, 3));
+        assert_eq!(berths.len(), 3);
+
+        let pool = the_pool();
+        let site = pool_site(pool, &las_vegas(2026)).unwrap();
+        let model =
+            timefly_landmarks::model_of(&site, Lod::Full, &Default::default()).expect("a model");
+        // From just over the water to over a gondolier's hat: the least boxes round what is there.
+        let heights = (pool.water_m as f32 + 0.05, pool.water_m as f32 + 2.6);
+        let solid: Vec<[DVec2; 3]> = model
+            .triangles()
+            .filter(|t| t.iter().any(|p| p.y > heights.0) && t.iter().any(|p| p.y < heights.1))
+            .map(|t| t.map(|p| site.point(f64::from(p.x), f64::from(p.z))))
+            .collect();
+        let far_from = |a: DVec2, b: DVec2, p: DVec2| {
+            let ab = b - a;
+            let t = ((p - a).dot(ab) / ab.length_squared().max(1e-9)).clamp(0.0, 1.0);
+            p.distance(a + ab * t)
+        };
+        for k in 0..60 {
+            let boats = afloat(&shown, f64::from(k) * fleet.headway_s / 60.0);
+            let outlines: Vec<Vec<DVec2>> = boats.iter().map(marks).collect();
+            for (i, hull) in outlines.iter().enumerate() {
+                let at = boats[i].0.at_m;
+                for other in &outlines[..i] {
+                    let near = between(hull, other);
+                    assert!(near > 1.0, "two boats {near} m apart at {at}");
+                }
+                for t in &solid {
+                    for (a, b) in [(t[0], t[1]), (t[1], t[2]), (t[2], t[0])] {
+                        if far_from(a, b, at) > 7.0 {
+                            continue;
+                        }
+                        let near = hull.iter().map(|&p| far_from(a, b, p));
+                        let near = near.fold(f64::MAX, f64::min);
+                        let from = site.centre;
+                        assert!(near > 0.2, "{near} m from a wall at {}", at - from);
+                    }
+                }
+            }
+        }
+    }
+
+    /// They float on its pool, which stands on its own ground.
+    #[test]
+    fn the_venetians_gondolas_float_at_its_pools_level() {
+        let grid = level_grid(las_vegas(2026));
+        let vessels = shipped_vessels().iter();
+        let levels: Vec<f32> = vessels.filter_map(|v| pool_level_m(v, &grid)).collect();
+        let [level_m] = levels[..] else {
+            panic!("one vessel on a pool: {levels:?}");
+        };
+        let above_m = level_m - the_pool().water_m as f32;
+        assert!((above_m - 1.0).abs() < 0.5, "its ground at {above_m} m");
     }
 
     /// Level land 1 m up: the canals' own level is what the boats float at.

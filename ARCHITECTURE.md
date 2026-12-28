@@ -906,7 +906,8 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   its line of sight through the auroras' layer (`aurora.wesl`, shared with the globe) and adds the
   Milky Way; `night/stars.rs` draws the bright stars and the constellations as one mesh, for the
   region's date (`heavens::stars`: precession, each star's own drift, and a made-up sky beyond a
-  million years). `--night` shows any region so.
+  million years). Some of a modern facade's windows are lit: `settlement.wesl` tells the night by the
+  lowered exposure (`window_light`). `--night` shows any region so.
 - **Scatter** (`scatter.rs`): a generic instanced-drawing pool. Boulders (`boulders.rs`) and plants
   (`plants/`) use it with their own materials.
 - **Geometry** (`timefly_geom`, re-exported as `timefly_landmarks::geometry`) builds flat-shaded meshes from boxes, prisms, sheets, elliptical

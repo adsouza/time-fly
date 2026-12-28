@@ -315,42 +315,118 @@ fn columns(s: &mut Site) {
     }
 }
 
-/// The lagoon, the flat bridge to the palace's doors and the painted mooring posts.
+/// The bridge to the palace's doors, about its middle: one flat arch between two banks, high enough
+/// for a gondolier standing, under a balustrade.
+fn palace_bridge(s: &mut Site) {
+    /// Half the bridge's length, its width and the arch.
+    const HALF: Vec3 = Vec3::new(14., 7.5, 9.);
+    let deck = |x: f32| 1.2 + 3.6 * (0.5 * PI * x / HALF.x).cos();
+    let under = |x: f32| 4.2 * (1. - (x / HALF.z).powi(2)).max(0.).sqrt();
+    let n = s.steps(20, 12, 6);
+    let arch = (0..=n).map(|i| HALF.z * (PI * (i as f32 / n as f32 - 0.5)).sin());
+    let xs: Vec<f32> = [-HALF.x, -11.5]
+        .into_iter()
+        .chain(arch)
+        .chain([11.5, HALF.x])
+        .collect();
+    for w in xs.windows(2) {
+        let [x0, x1] = [w[0], w[1]];
+        let at = |x: f32, y: f32, z: f32| Vec3::new(x, y, z);
+        let stone = s.m.part(LACE);
+        for side in [-1., 1.] {
+            let z = side * HALF.y;
+            let front = [
+                at(x0, under(x0), z),
+                at(x1, under(x1), z),
+                at(x1, deck(x1), z),
+                at(x0, deck(x0), z),
+            ];
+            face(stone, &front, Vec3::Z * side);
+        }
+        let across = |y: &dyn Fn(f32) -> f32| {
+            [
+                at(x0, y(x0), -HALF.y),
+                at(x1, y(x1), -HALF.y),
+                at(x1, y(x1), HALF.y),
+                at(x0, y(x0), HALF.y),
+            ]
+        };
+        face(stone, &across(&deck), Vec3::Y);
+        face(stone, &across(&under), Vec3::NEG_Y);
+        let middle = 0.5 * (x0 + x1);
+        let (lo, hi) = (under(middle), deck(middle));
+        s.m.collide(
+            at(middle, 0.5 * (lo + hi), 0.),
+            at(x1 - x0, hi - lo, 2. * HALF.y),
+        );
+    }
+    for end in [-1., 1.] {
+        let at = |y: f32, side: f32| Vec3::new(end * HALF.x, y, side * HALF.y);
+        let y = deck(HALF.x);
+        let foot = [at(0., -1.), at(0., 1.), at(y, 1.), at(y, -1.)];
+        face(s.m.part(LACE), &foot, Vec3::X * end);
+    }
+    if !s.near() {
+        return;
+    }
+    // The balustrade, over a string course along the face of the bridge.
+    let bays = 28;
+    let step = 2. * HALF.x / bays as f32;
+    for side in [-1., 1.] {
+        for i in 0..bays {
+            let [x0, x1] = [i, i + 1].map(|i| i as f32 * step - HALF.x);
+            let z = side * (HALF.y - 0.2);
+            let foot = |x: f32, y: f32| Vec3::new(x, deck(x) + y, z);
+            for (y, half) in [(-0.1, [0.42, 0.14]), (1.05, [0.24, 0.1])] {
+                let sides = [[-1., -1.], [1., -1.], [1., 1.], [-1., 1.]];
+                let corner =
+                    |x: f32, [w, h]: [f32; 2]| foot(x, y + h * half[1]) + Vec3::Z * w * half[0];
+                for k in 0..4 {
+                    let (c, d) = (sides[k], sides[(k + 1) % 4]);
+                    let out = Vec3::new(0., c[1] + d[1], c[0] + d[0]);
+                    let strip = [corner(x0, c), corner(x1, c), corner(x1, d), corner(x0, d)];
+                    face(s.m.part(LACE), &strip, out);
+                }
+            }
+            let posts = if s.full() { 2 } else { 1 };
+            for k in 0..posts {
+                let x = x0 + step * (k as f32 + 0.5) / posts as f32;
+                let y = deck(x);
+                s.block(LACE, [x, z, 0.24, 0.24], y, y + 1.);
+            }
+        }
+        for end in [-1., 1.] {
+            let y = deck(HALF.x);
+            s.block(
+                LACE,
+                [end * (HALF.x - 0.3), side * (HALF.y - 0.2), 0.7, 0.7],
+                y,
+                y + 1.5,
+            );
+        }
+    }
+}
+
+/// The lagoon, the bridge to the palace's doors and the painted mooring posts. Gondolas go round
+/// under the bridge and lie between the posts by the quays (`data/culture/maritime.json`).
 fn lagoon(s: &mut Site, plan: &Plan) {
     for name in ["lagoon", "basin"] {
         s.lake_on(LAGOON, &plan.ring(name), WATER_M);
     }
-    let n = s.steps(14, 8, 4);
-    for i in 0..n {
-        let t = (i as f32 + 0.5) / n as f32;
-        let x = -116. + 28. * t;
-        let deck = 1.2 + 1.9 * (PI * t).sin();
-        s.block(LACE, [x, -56.5, 28. / n as f32, 15.], 0., deck);
-        if s.near() {
-            for side in [-1., 1.] {
-                s.block(
-                    LACE,
-                    [x, -56.5 + side * 7.3, 28. / n as f32, 0.4],
-                    deck,
-                    deck + 1.1,
-                );
-            }
-        }
-    }
+    s.placed(Vec2::new(-102., -56.5), 0., palace_bridge);
     if s.full() {
         let posts = [
             [-104., -92.],
-            [-101., -86.],
-            [-108., -74.],
+            [-109.5, -76.],
             [-111., -68.],
-            [-111., -43.],
-            [-105., -37.],
-            [-99., -31.],
+            [-111.5, -44.],
             [-93., -25.],
-            [-91., -80.],
-            [-91., -72.],
-            [-91., -40.],
-            [-91., -32.],
+            [-89.7, -80.7],
+            [-89.7, -68.3],
+            [-90.1, -43.7],
+            [-90.1, -31.3],
+            [-66.2, -89.4],
+            [-53.8, -89.4],
         ];
         for [x, z] in posts {
             for i in 0..6 {
