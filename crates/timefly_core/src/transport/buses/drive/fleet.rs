@@ -11,9 +11,8 @@ pub const REACH_M: f64 = 900.0;
 const OFF_M: f64 = REACH_M * 1.1;
 /// New ones come on beyond this distance (m) once there are some.
 const COME_ON_M: f64 = REACH_M * 0.75;
-/// Metres of street to a bus, and the most buses.
+/// Metres of street to a bus.
 const STREET_M: f64 = 1_300.0;
-const MOST: usize = 26;
 /// How far apart (m) two buses are when one comes on.
 const APART_M: f64 = 70.0;
 /// How often (s) one may come on, and the places tried for it each time.
@@ -34,6 +33,8 @@ pub struct Fleet {
     pub lights: Lights,
     /// The kinds of bus that come on.
     mix: Mix,
+    /// The most of them at once.
+    most: usize,
     dice: Dice,
     next_id: u32,
     tickets: u64,
@@ -43,10 +44,11 @@ pub struct Fleet {
 }
 
 impl Fleet {
-    /// No buses yet: those that come on are of the kinds in `mix`.
-    pub fn new(seed: u64, mix: Mix) -> Fleet {
+    /// No buses yet: those that come on are of the kinds in `mix`, `most` at once.
+    pub fn new(seed: u64, mix: Mix, most: usize) -> Fleet {
         Fleet {
             mix,
+            most,
             buses: Vec::new(),
             lights: Lights::default(),
             dice: Dice(seed),
@@ -118,7 +120,7 @@ impl Fleet {
         let (lat, lon) = geo_to_latlon(render_to_geo(world.basis.local_to_dir(eye.x, eye.y)));
         let near = world.net.near(lat, lon, REACH_M);
         let lengths = near.iter().map(|&r| world.net.length_m(r));
-        let wanted = ((lengths.clone().sum::<f64>() / STREET_M) as usize).min(MOST);
+        let wanted = ((lengths.clone().sum::<f64>() / STREET_M) as usize).min(self.most);
         let from = if self.filling > 0.0 { 0.0 } else { COME_ON_M };
         for _ in 0..TRIES {
             if self.buses.len() >= wanted {

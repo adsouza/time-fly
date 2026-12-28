@@ -253,6 +253,45 @@ fn karachis_minibuses_play_their_songs_as_they_race_by() {
 }
 
 #[test]
+fn an_ambulance_on_a_call_flashes_and_wails() {
+    for (year, kind) in [(1991, Kind::NycEms), (present(), Kind::Fdny)] {
+        let mut app = app_at(40.757, -73.985, year);
+        let (mut turns, mut calls, mut quiet) = ([0; 2], 0, 0);
+        for _ in 0..1_200 {
+            app.update();
+            let buses = app.world().resource::<Buses>();
+            let Some(local) = &buses.local else { continue };
+            assert!(local.fleet.buses.len() <= 2);
+            for bus in &local.fleet.buses {
+                assert_eq!(bus.kind, kind);
+                let drawn = &local.drawn[&bus.id];
+                let lit = |turn: bool| {
+                    let mut lamps = drawn.lamps.all.iter().filter(|(_, t)| *t == turn);
+                    lamps.all(|(lamp, _)| {
+                        app.world().get::<Visibility>(*lamp) == Some(&Visibility::Inherited)
+                    })
+                };
+                let siren = app.world().get::<SoundLoop>(drawn.body);
+                assert_eq!(siren.is_some(), bus.on_call());
+                assert!(siren.is_none_or(|s| s.voice.cue == Cue::Siren));
+                assert!(drawn.lamps.all.len() > 1);
+                assert_eq!(lit(false) ^ lit(true), bus.on_call());
+                if bus.on_call() {
+                    calls += 1;
+                    turns[usize::from(lit(true))] += 1;
+                } else {
+                    quiet += 1;
+                }
+            }
+        }
+        println!("{year}: {turns:?} {calls} {quiet}");
+        assert!(turns[0] > 50 && turns[1] > 50, "{year}: {turns:?}");
+        let found = found(&mut app);
+        assert!(found.keys().all(|f| *f == Find::bus(kind)), "{found:?}");
+    }
+}
+
+#[test]
 fn horses_step_and_wheels_roll_as_a_horse_bus_goes() {
     let mut app = london_app(1900);
     let mut gaits = std::collections::HashSet::new();

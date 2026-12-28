@@ -1,4 +1,5 @@
-//! The buses of London and Karachi ([`Town`]): the streets they drive on, with the stops and
+//! The buses of London and Karachi and the ambulances of New York ([`Town`]): the streets they drive
+//! on, with the stops and
 //! traffic lights along them (`data/buses`, baked by `tools/bakers/bake_buses.py`), and how they
 //! drive ([`drive`]).
 //!
@@ -65,6 +66,7 @@ pub struct Network {
     meeting: Vec<Vec<u32>>,
     /// The streets that pass through each square.
     cells: HashMap<[i32; 2], Vec<u32>>,
+    keeps_right: bool,
 }
 
 /// Reads the table's little-endian values in turn. The table is compiled in and checked by its
@@ -182,7 +184,21 @@ impl Network {
             leaving,
             meeting,
             cells,
+            keeps_right: false,
         }
+    }
+
+    /// The same streets where one drives on the right.
+    fn on_the_right(self) -> Network {
+        Network {
+            keeps_right: true,
+            ..self
+        }
+    }
+
+    /// Which side of a street one keeps to: 1 for the left and -1 for the right.
+    pub fn side(&self) -> f64 {
+        if self.keeps_right { -1.0 } else { 1.0 }
     }
 
     fn street(&self, run: Run) -> &Street {
@@ -368,7 +384,11 @@ pub(crate) mod tests {
 
     #[test]
     fn every_way_a_bus_can_drive_leads_on() {
-        for (town, least) in [(Town::London, 6_000), (Town::Karachi, 5_000)] {
+        for (town, least) in [
+            (Town::London, 6_000),
+            (Town::Karachi, 5_000),
+            (Town::NewYork, 3_000),
+        ] {
             let net = town.streets();
             assert!(runs(net).count() > least, "{town:?}");
             for run in runs(net) {
@@ -379,7 +399,11 @@ pub(crate) mod tests {
 
     #[test]
     fn stops_and_lights_lie_on_their_streets_inside_the_box() {
-        for (town, least) in [(Town::London, [4_000, 6_000]), (Town::Karachi, [40, 400])] {
+        for (town, least) in [
+            (Town::London, [4_000, 6_000]),
+            (Town::Karachi, [40, 400]),
+            (Town::NewYork, [1_000, 6_000]),
+        ] {
             let net = town.streets();
             let (mut stops, mut lights) = (0, 0);
             for run in runs(net) {
