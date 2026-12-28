@@ -1010,6 +1010,7 @@ pub struct TileJob {
     mapped_grounds: Vec<Ground>,
     oil_pads: Vec<crate::oilfields::PlacedOilPad>,
     oilfields_laid: bool,
+    moorings: crate::marina::Moorings,
     modern_coverage: Option<Vec<[DVec2; 2]>>,
     placed_modern_ground: SurveyGround,
     /// How densely the present-day survey builds the ground round the tile.
@@ -1585,6 +1586,7 @@ impl TileJob {
             mapped_grounds: Vec::new(),
             oil_pads: Vec::new(),
             oilfields_laid: false,
+            moorings: Default::default(),
             modern_coverage: None,
             placed_modern_ground: SurveyGround::default(),
             surveyed_roofs: crate::surveyed_city::SurveyedRoofs::default(),
@@ -1666,7 +1668,11 @@ impl TileJob {
             self.oil_pads =
                 crate::oilfields::lay(source, self.key, &mut self.survey, source.oilfields());
         }
+        // The marinas' boats last, when all they keep off stands.
         matches!(self.stage, Stage::Done)
+            && self
+                .moorings
+                .step(source, self.key, &self.inputs.docks, &mut self.survey)
     }
 
     /// One batch of a street fit's frontages; the water fit next once they are all placed.
