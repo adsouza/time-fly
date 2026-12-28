@@ -9,7 +9,7 @@ use bevy::asset::RenderAssetUsages;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use timefly_core::settlement::city::shopfronts::{
-    PharmacyEmblem, SHOPS, ShopEra, SignLanguage, shop_badge,
+    PharmacyEmblem, SHOPS, ShopEra, SignLanguage, allows_patio, shop_badge,
 };
 use timefly_landmarks::geometry::Builder;
 use timefly_settlement::street_detail::{Piece, bike_racks, mailboxes, model, street_bins};
@@ -43,18 +43,26 @@ fn colours() -> BTreeSet<[u8; 3]> {
             }
             badges.push(badge);
             for emblem in emblems {
-                let shop = Piece::Shopfront {
-                    at: Vec3::ZERO,
-                    facing: 0.0,
-                    width: 5.0,
-                    height: 3.4,
-                    shop_id,
-                    lang: Some(lang),
-                    era,
-                    emblem,
-                    wire_to: Some(Vec3::new(8.0, 8.0, 0.0)),
+                let patios: &[bool] = if !era.is_ancient() && allows_patio(shop_id) {
+                    &[false, true]
+                } else {
+                    &[false]
                 };
-                found.extend(model(&[shop], default()).into_keys());
+                for &patio in patios {
+                    let shop = Piece::Shopfront {
+                        at: Vec3::ZERO,
+                        facing: 0.0,
+                        width: 5.0,
+                        height: 3.4,
+                        shop_id,
+                        lang: Some(lang),
+                        era,
+                        emblem,
+                        wire_to: Some(Vec3::new(8.0, 8.0, 0.0)),
+                        patio,
+                    };
+                    found.extend(model(&[shop], default()).into_keys());
+                }
             }
         }
     }
@@ -148,6 +156,7 @@ mod tests {
                 era,
                 emblem: PharmacyEmblem::RxBadge,
                 wire_to: None,
+                patio: !era.is_ancient() && allows_patio(shop_id),
             })
             .collect();
         let mut parts = model(&street, default());

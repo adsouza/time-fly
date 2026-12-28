@@ -28,7 +28,9 @@ use timefly_core::flight::underground::Room;
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::drawn_ground_m;
 use timefly_core::transport::subway::{self as stations, Station};
-use timefly_railways::subway::{Era, Interior, Plan, Street, interior, street, tile_texture};
+use timefly_railways::subway::{
+    Era, Interior, Plan, Street, herringbone_texture, interior, street, tile_texture,
+};
 
 use crate::application::flight::FlyEye;
 use crate::application::view::Underground;
@@ -83,6 +85,7 @@ struct Paints {
     iron: Handle<StandardMaterial>,
     globes: Handle<StandardMaterial>,
     tiled: Handle<StandardMaterial>,
+    woven: Handle<StandardMaterial>,
     plain: Handle<StandardMaterial>,
 }
 
@@ -185,11 +188,12 @@ fn look_round(
             let (grid, settings) = (Arc::clone(&scene.grid), scene.settings);
             let laying = AsyncComputeTaskPool::get().spawn(async move {
                 let ground = |p: DVec2| f64::from(drawn_ground_m(&grid, &settings, p.x, p.y, 0));
-                let plan = Plan::new(station, &site, ground);
+                let era = Era { year };
+                let plan = Plan::new(station, &site, era, ground);
                 Laid {
                     rooms: plan.rooms(),
                     obstacles: plan.obstacles(),
-                    street: Some(street(&plan, station, Era { year })),
+                    street: Some(street(&plan, station, era)),
                     plan,
                 }
             });
@@ -303,7 +307,7 @@ fn spawn_inside(
     root: Entity,
     built: Interior,
 ) -> Entity {
-    commands
+    let inside = commands
         .spawn((
             part(meshes.add(built.tiled), &paints.tiled),
             NotShadowCaster,
@@ -317,7 +321,15 @@ fn spawn_inside(
             part(meshes.add(built.glow), &paints.globes),
             NotShadowCaster,
         ))
-        .id()
+        .id();
+    if let Some(woven) = built.woven {
+        commands.spawn((
+            part(meshes.add(woven), &paints.woven),
+            NotShadowCaster,
+            ChildOf(inside),
+        ));
+    }
+    inside
 }
 
 /// Puts the laid stations' rooms and obstacles where the flight reads them.
@@ -345,7 +357,11 @@ impl Paints {
             }),
             globes: materials.add(unlit.clone()),
             tiled: materials.add(StandardMaterial {
-                base_color_texture: Some(images.add(tiles())),
+                base_color_texture: Some(images.add(tiles(tile_texture()))),
+                ..unlit.clone()
+            }),
+            woven: materials.add(StandardMaterial {
+                base_color_texture: Some(images.add(tiles(herringbone_texture()))),
                 ..unlit.clone()
             }),
             plain: materials.add(unlit),
@@ -353,9 +369,8 @@ impl Paints {
     }
 }
 
-/// The wall tiles' texture.
-fn tiles() -> Image {
-    let (side, levels, data) = tile_texture();
+/// The texture of a wall's or a vault's tiles: its side, its sizes and their texels.
+fn tiles((side, levels, data): (u32, u32, Vec<u8>)) -> Image {
     let mut image = Image::new_uninit(
         Extent3d {
             width: side,
@@ -459,10 +474,12 @@ mod tests {
 
     #[test]
     fn the_tiles_have_every_mip_level() {
-        let image = tiles();
-        let levels = image.texture_descriptor.mip_level_count;
-        let texels: u32 = (0..levels).map(|l| (image.width() >> l).pow(2)).sum();
-        assert_eq!(image.width() >> (levels - 1), 1);
-        assert_eq!(image.data.map(|d| d.len()), Some(texels as usize * 4));
+        for picture in [tile_texture(), herringbone_texture()] {
+            let image = tiles(picture);
+            let levels = image.texture_descriptor.mip_level_count;
+            let texels: u32 = (0..levels).map(|l| (image.width() >> l).pow(2)).sum();
+            assert_eq!(image.width() >> (levels - 1), 1);
+            assert_eq!(image.data.map(|d| d.len()), Some(texels as usize * 4));
+        }
     }
 }

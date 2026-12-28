@@ -359,6 +359,7 @@ mod tests {
                 iz: 0,
             },
             plants: plants.into(),
+            streets: Default::default(),
             entity: Entity::PLACEHOLDER,
             pools: Vec::new(),
             reach: Vec::new(),

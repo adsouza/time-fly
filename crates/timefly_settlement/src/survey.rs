@@ -635,6 +635,9 @@ pub struct Survey {
     pub highway_spots: Vec<crate::street_signs::highways::Spot>,
     /// The highways and slip roads drawn, for the trucks.
     pub highways: Arc<Vec<timefly_core::transport::trucks::Stretch>>,
+    /// The sides of streets with room for trees, until they are planted
+    /// ([`crate::street_trees`]).
+    pub tree_rows: Vec<crate::street_trees::Row>,
     pub blocks: Arc<MappedBlocks>,
     pub factory_zones: crate::industry::FactoryZones,
     pub decks: Arc<SurveyGround>,

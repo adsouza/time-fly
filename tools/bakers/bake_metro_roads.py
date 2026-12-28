@@ -82,6 +82,7 @@ MODEL_FILES = (
     # An absolute path stands for itself beside the building survey's names.
     OLD_CITIES,
     *(name for name in HERITAGE if name > OLD_CITIES_AFTER),
+    "arctic.json",
 )
 
 

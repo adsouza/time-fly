@@ -1,9 +1,10 @@
-//! Lines people ride: railways, streetcars, cable railways, aerial ropeways and buses. When a
-//! line runs at a date, what runs on it, and the tables that say so. How a line is drawn (its
-//! bed, supports and the poses of its cars) stays with the shell.
+//! Lines people ride: railways, streetcars, cable railways, aerial ropeways, buses and outdoor
+//! escalators. When a line runs at a date, what runs on it, and the tables that say so. How a
+//! line is drawn (its bed, supports and the poses of its cars) stays with the shell.
 pub mod aerial;
 pub mod buses;
 pub mod cable;
+pub mod escalator;
 pub mod historical;
 pub mod stock;
 pub mod subway;
@@ -12,7 +13,7 @@ pub mod trucks;
 use crate::{
     deep_time::CalendarYear,
     geo::{geo_to_render, latlon_to_geo},
-    region::frame::FrameBasis,
+    region::{frame::FrameBasis, grid::RegionSpec},
 };
 use bevy_math::DVec2;
 
@@ -62,9 +63,19 @@ pub fn open(opened: u16, year: CalendarYear) -> bool {
     year == CalendarYear::PRESENT || (opened != 0 && year >= i32::from(opened))
 }
 
-/// A line table's point (latitude and longitude in 1e-7 degrees, then one byte of the table's
+/// The ground the ropeways' stations and towers and the outdoor escalators take in a region.
+pub fn supports(
+    spec: &RegionSpec,
+    surveyed: escalator::Surveyed,
+) -> impl Iterator<Item = aerial::Footprint> {
+    aerial::supports(spec)
+        .into_iter()
+        .chain(escalator::supports(spec, surveyed))
+}
+
+/// A line table's point (latitude and longitude in 1e-7 degrees, then any bytes of the table's
 /// own) in the region's local frame, if it lies on the region's side of the globe.
-pub fn local(basis: &FrameBasis, point: &[u8; 9]) -> Option<DVec2> {
+pub fn local(basis: &FrameBasis, point: &[u8]) -> Option<DVec2> {
     let degrees = |b: &[u8]| f64::from(i32::from_le_bytes(b.try_into().unwrap())) * 1e-7;
     let dir = geo_to_render(latlon_to_geo(degrees(&point[..4]), degrees(&point[4..8])));
     basis.dir_to_local(dir).map(|(x, z)| DVec2::new(x, z))

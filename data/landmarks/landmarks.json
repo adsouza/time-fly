@@ -71682,14 +71682,15 @@
       "group": "lasvegas-bellagio",
       "name": "Bellagio",
       "category": "hotels, dining & retail",
-      "anchor": [36.11306, -115.17639],
-      "yaw_deg": 96,
+      "anchor": [36.1129, -115.1755],
+      "yaw_deg": 90,
       "footprint": {
-        "rect": [152, 315]
+        "rect": [416, 348]
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 3
+        "shoulder_m": 3,
+        "paved": true
       },
       "tier": 2,
       "kind": "schematic",
@@ -71703,9 +71704,10 @@
           },
           "caption": "Las Vegas, 1998",
           "sources": [
-            "https://en.wikipedia.org/wiki/Bellagio_(resort)"
+            "https://en.wikipedia.org/wiki/Bellagio_(resort)",
+            "https://en.wikipedia.org/wiki/Fountains_of_Bellagio"
           ],
-          "top_m": 117.0
+          "top_m": 155.0
         }
       ]
     },
@@ -71715,14 +71717,15 @@
       "group": "lasvegas-caesars-palace",
       "name": "Caesars Palace",
       "category": "hotels, dining & retail",
-      "anchor": [36.11778, -115.175],
+      "anchor": [36.116371, -115.175834],
       "yaw_deg": 90,
       "footprint": {
-        "rect": [140, 166]
+        "rect": [370, 320]
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 3
+        "shoulder_m": 3,
+        "paved": true
       },
       "tier": 2,
       "kind": "schematic",
@@ -71732,13 +71735,64 @@
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "lasvegas-caesars-palace"
+            "site": "lasvegas-caesars-palace",
+            "phase": "founded"
           },
           "caption": "Las Vegas, 1966",
           "sources": [
-            "https://en.wikipedia.org/wiki/Caesars_Palace"
+            "https://en.wikipedia.org/wiki/Caesars_Palace",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0: the towers' and the podium's outlines and the towers' heights"
           ],
-          "top_m": 111.0
+          "top_m": 71.0
+        },
+        {
+          "from": 2012,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-caesars-palace"
+          },
+          "caption": "with its towers of 1998 to 2012",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Caesars_Palace",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0: the towers' and the podium's outlines and the towers' heights"
+          ],
+          "top_m": 133.0
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-aria",
+      "rank": 2090,
+      "group": "lasvegas-aria",
+      "name": "Aria",
+      "category": "hotels, dining & retail",
+      "anchor": [36.10767, -115.177078],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [270, 276]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2009,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-aria"
+          },
+          "caption": "Las Vegas, 2009",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Aria_Resort_and_Casino",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0: the towers' and the podium's outlines and the towers' heights"
+          ],
+          "top_m": 183.0
         }
       ]
     },
@@ -71755,7 +71809,8 @@
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 3
+        "shoulder_m": 3,
+        "paved": true
       },
       "tier": 2,
       "kind": "schematic",
@@ -71776,6 +71831,120 @@
       ]
     },
     {
+      "id": "lasvegas-cosmopolitan",
+      "rank": 2089,
+      "group": "lasvegas-cosmopolitan",
+      "name": "The Cosmopolitan",
+      "category": "hotels, dining & retail",
+      "anchor": [36.109908, -115.175401],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [302, 116]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2010,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-cosmopolitan"
+          },
+          "caption": "Las Vegas, 2010",
+          "sources": [
+            "https://en.wikipedia.org/wiki/The_Cosmopolitan_of_Las_Vegas",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0: the towers' and the podium's outlines and the towers' heights"
+          ],
+          "top_m": 184.0
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-eiffel-tower",
+      "rank": 2092,
+      "group": "lasvegas-eiffel-tower",
+      "name": "Eiffel Tower, Las Vegas",
+      "category": "tower",
+      "anchor": [36.112467, -115.172169],
+      "yaw_deg": 45,
+      "footprint": {
+        "rect": [66, 66]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1999,
+          "state": "built",
+          "model": "lattice_tower",
+          "params": {
+            "outer_m": [[0.0, 31.225], [15.0, 23.4], [28.8, 18.1], [45.0, 13.2], [57.85, 10.3], [80.0, 6.9], [100.0, 4.95], [120.0, 3.55], [138.05, 2.7], [150.0, 1.8], [170.0, 1.8]],
+            "leg_m": [[0.0, 12.5], [28.8, 8.25], [57.85, 4.75], [80.0, 3.2], [100.0, 2.3], [120.0, 1.7], [138.05, 1.3], [150.0, 0.9], [170.0, 0.9]],
+            "braced_from_m": 57.85,
+            "floors_m": [[28.8, 18.4, 0.75, 2.75], [57.85, 10.7, 0.6, 1.5], [138.05, 4.15, 0.4, 0.0]],
+            "arch_m": [[5.0, 25.25]],
+            "top_m": 150.0,
+            "cabin_m": [[138.05, 2.25, 3.8]],
+            "paint": "golden_brown",
+            "masts_m": [[150.0, 159.0, 0.65], [159.0, 162.0, 0.3], [162.0, 165.0, 0.2]]
+          },
+          "caption": "Las Vegas, 1999",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Paris_Las_Vegas",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0: the tower's outline and height",
+            "Half the size of the Paris tower: its measures are that entry's, halved"
+          ],
+          "top_m": 165.0
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-encore",
+      "rank": 2088,
+      "group": "lasvegas-encore",
+      "name": "Encore Las Vegas",
+      "category": "hotels, dining & retail",
+      "anchor": [36.12946, -115.164716],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [158, 130]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2008,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-encore"
+          },
+          "caption": "Las Vegas, 2008",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Encore_Las_Vegas",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0: the towers' and the podium's outlines and the towers' heights"
+          ],
+          "top_m": 192.0
+        }
+      ]
+    },
+    {
       "id": "lasvegas-excalibur-hotel-casino",
       "rank": 553,
       "group": "lasvegas-excalibur-hotel-casino",
@@ -71788,7 +71957,8 @@
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 3
+        "shoulder_m": 3,
+        "paved": true
       },
       "tier": 2,
       "kind": "schematic",
@@ -71821,7 +71991,8 @@
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 3
+        "shoulder_m": 3,
+        "paved": true
       },
       "tier": 2,
       "kind": "schematic",
@@ -71847,14 +72018,15 @@
       "group": "lasvegas-fontainebleau-las-vegas",
       "name": "Fontainebleau Las Vegas",
       "category": "hotels, dining & retail",
-      "anchor": [36.1375, -115.15889],
-      "yaw_deg": 95,
+      "anchor": [36.137461, -115.159191],
+      "yaw_deg": 90,
       "footprint": {
-        "rect": [158, 130]
+        "rect": [384, 284]
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 3
+        "shoulder_m": 3,
+        "paved": true
       },
       "tier": 2,
       "kind": "schematic",
@@ -71868,9 +72040,10 @@
           },
           "caption": "Las Vegas, 2023",
           "sources": [
-            "https://en.wikipedia.org/wiki/Fontainebleau_Las_Vegas"
+            "https://en.wikipedia.org/wiki/Fontainebleau_Las_Vegas",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0: the tower's and the podium's outlines and the tower's height"
           ],
-          "top_m": 228.0
+          "top_m": 224.0
         }
       ]
     },
@@ -71887,7 +72060,8 @@
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 3
+        "shoulder_m": 3,
+        "paved": true
       },
       "tier": 2,
       "kind": "schematic",
@@ -71913,30 +72087,48 @@
       "group": "lasvegas-hard-rock-hotel-casino",
       "name": "Hard Rock Hotel & Casino",
       "category": "hotels, dining & retail",
-      "anchor": [36.12111, -115.17528],
+      "anchor": [36.12123, -115.17448],
       "yaw_deg": 90,
       "footprint": {
-        "rect": [143, 150]
+        "rect": [368, 176]
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 3
+        "shoulder_m": 3,
+        "paved": true
       },
       "tier": 2,
       "kind": "schematic",
       "stages": [
         {
+          "from": 1989,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-hard-rock-hotel-casino",
+            "phase": "mirage"
+          },
+          "caption": "as The Mirage, 1989",
+          "sources": [
+            "https://en.wikipedia.org/wiki/The_Mirage",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0: the towers' and the podium's outlines and the towers' heights"
+          ],
+          "top_m": 102.0
+        },
+        {
           "from": 2026,
-          "state": "begun",
+          "state": "altered",
           "model": "world_site",
           "params": {
             "site": "lasvegas-hard-rock-hotel-casino"
           },
-          "caption": "Guitar tower under construction, 2026",
+          "caption": "with the guitar tower, topped out in 2026",
           "sources": [
-            "https://en.wikipedia.org/wiki/Hard_Rock_Las_Vegas"
+            "https://en.wikipedia.org/wiki/Hard_Rock_Las_Vegas",
+            "https://cdcgaming.com/brief/guitar-tower-exterior-nearing-completion-hard-rock-las-vegas-pacing-toward-2027-opening/",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0: the towers' and the podium's outlines and the towers' heights"
           ],
-          "top_m": 119.01
+          "top_m": 201.0
         }
       ]
     },
@@ -71947,13 +72139,14 @@
       "name": "High Roller Wheel",
       "category": "parks & attractions",
       "anchor": [36.117698, -115.16815],
-      "yaw_deg": 90,
+      "yaw_deg": 0,
       "footprint": {
-        "rect": [165, 67]
+        "rect": [162, 98]
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 3
+        "shoulder_m": 3,
+        "paved": true
       },
       "tier": 2,
       "kind": "schematic",
@@ -71961,15 +72154,13 @@
         {
           "from": 2014,
           "state": "built",
-          "model": "world_site",
-          "params": {
-            "site": "lasvegas-high-roller-wheel"
-          },
+          "model": "high-roller",
+          "params": {},
           "caption": "Las Vegas, 2014",
           "sources": [
-            "https://en.wikipedia.org/wiki/High_Roller_(Ferris_wheel)"
-          ],
-          "top_m": 170.53
+            "https://en.wikipedia.org/wiki/High_Roller_(Ferris_wheel) (167.6 m tall, 158.5 m across, 28 cabins, one turn in thirty minutes)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0: the boarding deck, which runs north to south under the wheel"
+          ]
         }
       ]
     },
@@ -71986,7 +72177,8 @@
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 3
+        "shoulder_m": 3,
+        "paved": true
       },
       "tier": 2,
       "kind": "schematic",
@@ -72012,14 +72204,15 @@
       "group": "lasvegas-luxor",
       "name": "Luxor",
       "category": "hotels, dining & retail",
-      "anchor": [36.0956, -115.1758],
-      "yaw_deg": 88,
+      "anchor": [36.095892, -115.175167],
+      "yaw_deg": 90,
       "footprint": {
-        "rect": [217, 250]
+        "rect": [352, 296]
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 3
+        "shoulder_m": 3,
+        "paved": true
       },
       "tier": 2,
       "kind": "schematic",
@@ -72033,7 +72226,8 @@
           },
           "caption": "Las Vegas, 1993",
           "sources": [
-            "https://en.wikipedia.org/wiki/Luxor_Las_Vegas"
+            "https://en.wikipedia.org/wiki/Luxor_Las_Vegas",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0: the towers' and the podium's outlines and the towers' heights"
           ],
           "top_m": 107.0
         }
@@ -72052,7 +72246,8 @@
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 3
+        "shoulder_m": 3,
+        "paved": true
       },
       "tier": 2,
       "kind": "schematic",
@@ -72085,7 +72280,8 @@
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 3
+        "shoulder_m": 3,
+        "paved": true
       },
       "tier": 2,
       "kind": "schematic",
@@ -72111,14 +72307,15 @@
       "group": "lasvegas-new-york-new-york-hotel-casino",
       "name": "New York-New York Hotel & Casino",
       "category": "hotels, dining & retail",
-      "anchor": [36.102, -115.1746],
+      "anchor": [36.1021, -115.1743],
       "yaw_deg": 90,
       "footprint": {
-        "rect": [111, 127]
+        "rect": [264, 244]
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 3
+        "shoulder_m": 3,
+        "paved": true
       },
       "tier": 2,
       "kind": "schematic",
@@ -72132,7 +72329,8 @@
           },
           "caption": "Las Vegas, 1997",
           "sources": [
-            "https://en.wikipedia.org/wiki/New_York-New_York_Hotel_and_Casino"
+            "https://en.wikipedia.org/wiki/New_York-New_York_Hotel_and_Casino",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0: the towers' and the podium's outlines and the towers' heights"
           ],
           "top_m": 161.0
         }
@@ -72144,14 +72342,15 @@
       "group": "lasvegas-paris-las-vegas-hotel-casino",
       "name": "Paris Las Vegas Hotel & Casino",
       "category": "hotels, dining & retail",
-      "anchor": [36.1125, -115.1722],
+      "anchor": [36.112194, -115.171122],
       "yaw_deg": 90,
       "footprint": {
-        "rect": [139, 180]
+        "rect": [284, 200]
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 3
+        "shoulder_m": 3,
+        "paved": true
       },
       "tier": 2,
       "kind": "schematic",
@@ -72165,9 +72364,45 @@
           },
           "caption": "Las Vegas, 1999",
           "sources": [
-            "https://en.wikipedia.org/wiki/Paris_Las_Vegas"
+            "https://en.wikipedia.org/wiki/Paris_Las_Vegas",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0: the towers' and the podium's outlines and the towers' heights"
           ],
-          "top_m": 165.42
+          "top_m": 112.0
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-palazzo",
+      "rank": 2087,
+      "group": "lasvegas-palazzo",
+      "name": "The Palazzo",
+      "category": "hotels, dining & retail",
+      "anchor": [36.124183, -115.168154],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [276, 218]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2007,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-palazzo"
+          },
+          "caption": "Las Vegas, 2007",
+          "sources": [
+            "https://en.wikipedia.org/wiki/The_Palazzo",
+            "https://en.wikipedia.org/wiki/The_Venetian_Las_Vegas"
+          ],
+          "top_m": 196.0
         }
       ]
     },
@@ -72184,7 +72419,8 @@
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 3
+        "shoulder_m": 3,
+        "paved": true
       },
       "tier": 2,
       "kind": "schematic",
@@ -72217,7 +72453,8 @@
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 3
+        "shoulder_m": 3,
+        "paved": true
       },
       "tier": 2,
       "kind": "schematic",
@@ -72243,14 +72480,15 @@
       "group": "lasvegas-sphere",
       "name": "Sphere",
       "category": "performance & entertainment",
-      "anchor": [36.12111, -115.16194],
+      "anchor": [36.121244, -115.162067],
       "yaw_deg": 90,
       "footprint": {
-        "rect": [159, 159]
+        "rect": [170, 170]
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 3
+        "shoulder_m": 3,
+        "paved": true
       },
       "tier": 2,
       "kind": "schematic",
@@ -72271,6 +72509,49 @@
       ]
     },
     {
+      "id": "lasvegas-statue-of-liberty",
+      "rank": 2093,
+      "group": "lasvegas-statue-of-liberty",
+      "name": "Statue of Liberty, Las Vegas",
+      "category": "statue",
+      "anchor": [36.1013068499324, -115.17321050583658],
+      "yaw_deg": 110,
+      "footprint": {
+        "rect": [56, 56]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1997,
+          "state": "built",
+          "model": "liberty",
+          "params": {
+            "island_m": [[27.0, 0.0], [26.1, 7.0], [23.4, 13.5], [19.1, 19.1], [13.5, 23.4], [7.0, 26.1], [0.0, 27.0], [-7.0, 26.1], [-13.5, 23.4], [-19.1, 19.1], [-23.4, 13.5], [-26.1, 7.0], [-27.0, 0.0], [-26.1, -7.0], [-23.4, -13.5], [-19.1, -19.1], [-13.5, -23.4], [-7.0, -26.1], [-0.0, -27.0], [7.0, -26.1], [13.5, -23.4], [19.1, -19.1], [23.4, -13.5], [26.1, -7.0]],
+            "island_height_m": 1.2,
+            "fort_m": [[-9.45, 17.65], [-17.6, 17.5], [-17.15, 9.15], [-22.25, 6.95], [-23.05, 6.6], [-23.55, 6.35], [-23.8, 6.2], [-19.65, 2.15], [-19.75, 0.55], [-19.75, -0.75], [-24.05, -4.7], [-23.6, -4.95], [-17.4, -8.1], [-17.25, -16.5], [-14.85, -16.35], [-10.95, -16.35], [-9.1, -16.25], [-6.35, -22.65], [-0.55, -17.3], [4.9, -23.3], [8.55, -16.45], [18.4, -16.55], [17.0, -9.65], [16.85, -9.0], [16.75, -8.7], [17.55, -7.95], [26.05, 0.35], [16.65, 9.6], [18.15, 17.75], [8.45, 17.75], [5.1, 24.6], [-0.3, 18.85], [-6.4, 24.55]],
+            "fort_height_m": 4.6,
+            "foundation_m": [13.85, 10.15],
+            "pedestal_base_m": 8.2,
+            "pedestal_m": [9.5, 6.0, 13.6],
+            "statue_m": 23.0,
+            "copper": "verdigris",
+            "flame": "gilt"
+          },
+          "caption": "Las Vegas, 1997",
+          "sources": [
+            "https://en.wikipedia.org/wiki/New_York-New_York_Hotel_and_Casino",
+            "Half the size of the New York statue: its measures are that entry's, halved"
+          ]
+        }
+      ]
+    },
+    {
       "id": "lasvegas-strat-hotel-casino-tower",
       "rank": 568,
       "group": "lasvegas-strat-hotel-casino-tower",
@@ -72283,7 +72564,8 @@
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 3
+        "shoulder_m": 3,
+        "paved": true
       },
       "tier": 2,
       "kind": "schematic",
@@ -72316,7 +72598,8 @@
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 3
+        "shoulder_m": 3,
+        "paved": true
       },
       "tier": 2,
       "kind": "schematic",
@@ -72342,14 +72625,15 @@
       "group": "lasvegas-treasure-island-las-vegas",
       "name": "Treasure Island Las Vegas",
       "category": "hotels, dining & retail",
-      "anchor": [36.12472, -115.17194],
+      "anchor": [36.12458, -115.171599],
       "yaw_deg": 90,
       "footprint": {
-        "rect": [147, 187]
+        "rect": [250, 178]
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 3
+        "shoulder_m": 3,
+        "paved": true
       },
       "tier": 2,
       "kind": "schematic",
@@ -72363,9 +72647,79 @@
           },
           "caption": "Las Vegas, 1993",
           "sources": [
-            "https://en.wikipedia.org/wiki/Treasure_Island_Hotel_and_Casino"
+            "https://en.wikipedia.org/wiki/Treasure_Island_Hotel_and_Casino",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0: the towers' and the podium's outlines and the towers' heights"
           ],
-          "top_m": 100.0
+          "top_m": 112.0
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-veer-towers",
+      "rank": 2091,
+      "group": "lasvegas-veer-towers",
+      "name": "Veer Towers",
+      "category": "hotels, dining & retail",
+      "anchor": [36.107405, -115.174683],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [100, 56]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2010,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-veer-towers"
+          },
+          "caption": "Las Vegas, 2010",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Veer_Towers",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0: the towers' and the podium's outlines and the towers' heights"
+          ],
+          "top_m": 132.0
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-venetian",
+      "rank": 2086,
+      "group": "lasvegas-venetian",
+      "name": "The Venetian",
+      "category": "hotels, dining & retail",
+      "anchor": [36.121704, -115.1697],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [322, 356]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1999,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-venetian"
+          },
+          "caption": "Las Vegas, 1999",
+          "sources": [
+            "https://en.wikipedia.org/wiki/The_Venetian_Las_Vegas"
+          ],
+          "top_m": 145.0
         }
       ]
     },
@@ -72382,7 +72736,8 @@
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 3
+        "shoulder_m": 3,
+        "paved": true
       },
       "tier": 2,
       "kind": "schematic",
@@ -72408,14 +72763,15 @@
       "group": "lasvegas-wynn-las-vegas",
       "name": "Wynn Las Vegas",
       "category": "hotels, dining & retail",
-      "anchor": [36.12861, -115.16639],
+      "anchor": [36.126665, -115.165516],
       "yaw_deg": 90,
       "footprint": {
-        "rect": [178, 175]
+        "rect": [190, 250]
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 3
+        "shoulder_m": 3,
+        "paved": true
       },
       "tier": 2,
       "kind": "schematic",
@@ -72429,7 +72785,8 @@
           },
           "caption": "Las Vegas, 2005",
           "sources": [
-            "https://en.wikipedia.org/wiki/Wynn_Las_Vegas"
+            "https://en.wikipedia.org/wiki/Wynn_Las_Vegas",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0: the towers' and the podium's outlines and the towers' heights"
           ],
           "top_m": 187.0
         }

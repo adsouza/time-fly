@@ -32,6 +32,7 @@ pub mod meshes;
 pub mod obstacles;
 mod park;
 mod sandcastles;
+mod street_trees;
 pub mod thinning;
 
 pub mod tiles;

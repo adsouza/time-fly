@@ -44,11 +44,14 @@ use timefly_core::settlement::{SettlementField, SiteOrigin};
 use super::stepped::{Placed, StepClock, Stepped, Wanted, reaches_trees};
 use super::{BUILDING_FULL_RANGE_M, CITY_BAND_M, TIER_BAND_M};
 use crate::region::RegionSnapshotChanged;
-use crate::scene::BUILDING_BLOCK_RANGE_M;
 use crate::scene::PlantView;
+use crate::scene::{BUILDING_BLOCK_RANGE_M, SETTLEMENT_TILE_M};
 use crate::terrain::clearings::{CLEARING_BUCKET_M, TerrainClearings};
 use crate::work::paced_budget;
 use timefly_settlement::remote::{FrameKeys, MAX_AWAITED, SourceParts};
+use timefly_settlement::street_detail::Piece;
+use timefly_settlement::street_trees::StreetTree;
+use timefly_settlement::survey::CHUNK_M;
 pub use timefly_settlement::tiles::*;
 
 pub(super) fn publish_drawn(
@@ -148,6 +151,29 @@ pub struct ShownTile {
     pub block_hidden: Vec<bool>,
     /// Both tiers count, including entities hidden within the keep margin.
     pub(super) occupied_slots: usize,
+}
+
+impl ShownTile {
+    /// Its street trees within `rect` ([`timefly_settlement::street_trees`]).
+    pub fn street_trees(
+        &self,
+        rect: &timefly_core::vegetation::lattice::TileRect,
+    ) -> impl Iterator<Item = &StreetTree> + use<'_> {
+        let lo = DVec2::from(rect.min_m);
+        let hi = lo + rect.size_m;
+        let [c0, c1] = [lo, hi].map(|p| (p / CHUNK_M).floor().as_ivec2());
+        (c0.x..=c1.x)
+            .flat_map(move |x| (c0.y..=c1.y).map(move |z| (x, z)))
+            .filter_map(|cell| self.layout.survey.chunks.get(&cell))
+            .flat_map(|c| &c.street)
+            .filter_map(move |piece| match piece {
+                Piece::StreetTree(t) => {
+                    let p = DVec2::new(f64::from(t.at.x), f64::from(t.at.z));
+                    (p.cmpge(lo).all() && p.cmplt(hi).all()).then_some(t)
+                }
+                _ => None,
+            })
+    }
 }
 
 impl ShownTile {
@@ -365,6 +391,24 @@ impl SettlementTiles {
         self.source.as_ref()
     }
 
+    /// The shown tiles over `rect` whose streets are laid in detail.
+    pub fn streets_over(
+        &self,
+        rect: &timefly_core::vegetation::lattice::TileRect,
+    ) -> impl Iterator<Item = &ShownTile> {
+        let lo = DVec2::from(rect.min_m);
+        let [k0, k1] = [lo, lo + rect.size_m].map(|p| {
+            let k = (p / SETTLEMENT_TILE_M).floor();
+            SettlementTileKey {
+                ix: k.x as i64,
+                iz: k.y as i64,
+            }
+        });
+        tiles_in(k0, k1)
+            .filter_map(|key| self.shown.get(&key))
+            .filter(|t| t.layout.survey.detail.street())
+    }
+
     /// The tiles shown.
     pub fn shown(&self) -> impl Iterator<Item = (&SettlementTileKey, &ShownTile)> {
         self.shown.iter()
@@ -578,11 +622,11 @@ pub(super) fn paint_clearings(
     // Landmarks first: their footprints and shoulders carry no field or painted canopy either.
     // Their wide edges wander, where a village's stays near its houses. A wild precinct is no
     // clearing: the works grade took its fields out of the land use, and its forest stays.
-    // Those that are mown lawn come before the rest, as the paint is told only how many.
-    let landmark_rects = |lawn: bool| {
+    // Those that are mown lawn come first, then the paved, as the paint is told only how many.
+    let landmark_rects = |lawn: bool, paved: bool| {
         let landmarks = tiles.source.iter().flat_map(|s| s.works.landmarks());
         landmarks
-            .filter(move |l| l.entry.ground.lawn == lawn)
+            .filter(move |l| [l.entry.ground.lawn, l.entry.ground.paved] == [lawn, paved])
             .flat_map(|l| {
                 let open = l.open_ground();
                 landmark_clearings(l)
@@ -590,10 +634,12 @@ pub(super) fn paint_clearings(
                     .chain(open.iter().map(area_clearing).collect::<Vec<_>>())
             })
     };
-    let mut rects: Vec<_> = landmark_rects(true).collect();
+    let mut rects: Vec<_> = landmark_rects(true, false).collect();
     let lawns = rects.len();
+    rects.extend(landmark_rects(false, true));
+    let grounds = [lawns, rects.len() - lawns];
     rects.extend(
-        landmark_rects(false).chain(
+        landmark_rects(false, false).chain(
             tiles
                 .source
                 .iter()
@@ -665,7 +711,7 @@ pub(super) fn paint_clearings(
         rects,
         outlines,
         wandering,
-        lawns,
+        grounds,
         verges,
         paved,
         [ring_count, bazaar_count],

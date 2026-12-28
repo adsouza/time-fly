@@ -199,6 +199,10 @@ impl Find {
         Find::known(if tram { AERIAL_TRAM.0 } else { GONDOLA.0 })
     }
 
+    pub fn escalator() -> Find {
+        Find::known(ESCALATOR.0)
+    }
+
     /// A London double-decker.
     pub fn bus() -> Find {
         Find::known(BUS.0)
@@ -275,7 +279,7 @@ const CANYONS: [(&str, &str); 14] = [
 
 /// The boxes of [`fine_relief`] that sharpen a mountain, a bay, a city's valley or the hills round a
 /// town, no canyon to count.
-const NOT_CANYONS: [&str; 23] = [
+const NOT_CANYONS: [&str; 34] = [
     "mount-olympus",
     "la-paz-rim",
     "bay-of-kotor",
@@ -299,6 +303,17 @@ const NOT_CANYONS: [&str; 23] = [
     "meintjieskop",
     "fonserannes",
     "queribus",
+    "barcelona",
+    "hong-kong",
+    "san-sebastian",
+    "bilbao",
+    "monaco",
+    "porto",
+    "mecca",
+    "xiamen",
+    "chongqing",
+    "medellin",
+    "nagasaki",
 ];
 
 /// `family/variant`, the variant in lower case.
@@ -317,6 +332,7 @@ use Section::{ExtinctAnimals as Extinct, LivingAnimals as Living};
 const SCORPION: (&str, &str) = ("animal/scorpion", "Scorpion");
 const AERIAL_TRAM: (&str, &str) = ("cable/aerial-tram", "Aerial tram");
 const GONDOLA: (&str, &str) = ("cable/gondola", "Gondola lift");
+const ESCALATOR: (&str, &str) = ("cable/escalator", "Outdoor escalator");
 const BUS: (&str, &str) = ("bus/double-decker", "Double-decker bus");
 const CONTAINER_TRUCK: (&str, &str) = ("truck/container", "Container truck");
 
@@ -741,9 +757,10 @@ impl Catalogue {
             self.add(variant_id("train", engine), name, Section::Trains);
         }
         let cables = [cable::Kind::Funicular, cable::Kind::California].map(cable_kind);
-        for (id, name) in cables
-            .into_iter()
-            .chain([AERIAL_TRAM, GONDOLA, BUS, CONTAINER_TRUCK])
+        for (id, name) in
+            cables
+                .into_iter()
+                .chain([AERIAL_TRAM, GONDOLA, ESCALATOR, BUS, CONTAINER_TRUCK])
         {
             self.add(id.into(), name, Section::Trains);
         }

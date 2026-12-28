@@ -1,5 +1,6 @@
 //! GPU parity tests for M6 settlement shaders:
 //! - `surveyed_roof_cell` (`terrain_cdlod.wesl`) against `timefly_settlement::mapped_roofs::append_atlas`.
+//! - `window_light` (`settlement.wesl`): dark by day, and the same light from afar as from near.
 //! - `city_roofs` (`settlement.wesl`) against a Rust mirror using `timefly_settlement::tiles::city_block_seed`.
 use super::white_water::{wesl_const, wesl_fn};
 use super::*;
@@ -363,4 +364,74 @@ fn wesl_city_roofs_match_rust() {
         "city_roofs parity: {} samples, worst error {worst:.2e}",
         queries.len()
     );
+}
+
+const WINDOW_ENTRY: &str = r#"
+@group(0) @binding(0) var<storage, read> queries: array<vec4<f32>>;
+@group(0) @binding(1) var<storage, read_write> out: array<vec4<f32>>;
+@group(0) @binding(2) var<storage, read> seeds: array<u32>;
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3<u32>) {
+    let n = id.x;
+    if (n >= arrayLength(&out)) {
+        return;
+    }
+    // (seen singly, seen in groups, night, 0): 128 walls of 16 bays and 12 storeys and their seeds.
+    let q = queries[n];
+    let at = vec2<u32>(n % 16u, n / 16u % 12u);
+    out[n] = vec4<f32>(window_light(at, seeds[n / 192u], q.x, q.y, q.z), 1.0);
+}
+"#;
+
+#[test]
+#[ignore = "needs a GPU adapter; run with --ignored"]
+fn wesl_windows_light_up_only_at_night() {
+    let mut src = String::new();
+    for c in [
+        "NIGHT_STOPS",
+        "WINDOWS_LIT",
+        "WINDOW_GROUP",
+        "LAMP_WARM",
+        "LAMP_WHITE",
+    ] {
+        src += &format!("{}\n", wesl_const(SETTLEMENT, c));
+    }
+    for f in ["pcg", "unit", "window_light"] {
+        src += &format!("{}\n", wesl_fn(SETTLEMENT, f));
+    }
+    src += WINDOW_ENTRY;
+    let windows = 128 * 192;
+    let seeds: Vec<[f32; 4]> = (0..32u32)
+        .map(|k| [0, 1, 2, 3].map(|i| f32::from_bits(4 * k + i + 1)))
+        .collect();
+    let light = |seen: f32, grouped: f32, night: f32| -> Vec<Vec3> {
+        let queries = vec![[seen, grouped, night, 0.0]; windows];
+        let got = evaluate_with_buffer(src.clone(), &queries, &seeds);
+        got.iter().map(|g| Vec3::new(g[0], g[1], g[2])).collect()
+    };
+    let looks = [(1.0, 1.0), (0.0, 1.0), (0.0, 0.0)];
+    for (seen, grouped) in looks {
+        let dark = light(seen, grouped, 0.0);
+        assert!(dark.iter().all(|l| *l == Vec3::ZERO), "lit by day");
+    }
+    let lit = |lights: &[Vec3]| lights.iter().filter(|l| l.x > 0.0).count() as f32;
+    let near = light(1.0, 1.0, 1.0);
+    let share = lit(&near) / windows as f32;
+    assert!(
+        (0.35..0.41).contains(&share),
+        "{share} of the windows are lit"
+    );
+    // A wall is as bright on the whole from near, from afar and between.
+    let far = light(0.0, 0.0, 1.0)[0];
+    for (seen, grouped) in looks {
+        let lights = light(seen, grouped, 1.0);
+        let mean = lights.iter().sum::<Vec3>() / windows as f32;
+        let off = (mean - far).abs() / far;
+        assert!(
+            off.max_element() < 0.05,
+            "{mean} from near, {far} from afar"
+        );
+    }
+    assert!(far.x > far.y && far.y > far.z, "lamplight is warm: {far}");
 }

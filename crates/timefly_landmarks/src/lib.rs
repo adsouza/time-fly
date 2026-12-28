@@ -12,12 +12,12 @@
 pub use timefly_landmarks_art::{guggenheim_pictures, landscapes, park, semuc, terraces};
 pub use timefly_landmarks_castles::{castles, walls};
 pub use timefly_landmarks_civic::{skydome, stadium};
-pub use timefly_landmarks_engineering::{arches, bridges, channel_terminals, london_eye, oil_rigs};
+pub use timefly_landmarks_engineering::{arches, bridges, channel_terminals, oil_rigs, wheels};
 #[cfg(test)]
 pub(crate) use timefly_landmarks_kit::interiors;
 pub use timefly_landmarks_kit::{
-    EMBED_M, GroundGrid, Mouth, RIVER_FOOTING_M, Seat, aircraft, beckon, doors, geometry,
-    paintings, parts, sculpt,
+    EMBED_M, GroundGrid, Mouth, RIVER_FOOTING_M, Seat, aircraft, beckon, doors, fountains,
+    geometry, paintings, parts, sculpt,
 };
 
 mod fit;
@@ -186,13 +186,13 @@ pub fn mouth(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> Option<Mo
     })
 }
 
-/// The model of `p` at `lod`, seated on `seat`: the London Eye's standing frame only (its
-/// moving parts are drawn apart, [`london_eye::rim`]) and SkyDome without its moving roof
+/// The model of `p` at `lod`, seated on `seat`: an observation wheel's standing frame only
+/// (its moving parts are drawn apart, [`wheels`]) and SkyDome without its moving roof
 /// ([`skydome`]), else the stage's generator.
 pub fn model_of(p: &Placed, lod: Lod, seat: &Seat) -> Option<Model> {
     // Moving meshes are installed separately so the supports stay attached to the bank.
-    if matches!(p.stage.params, Params::LondonEye(_)) {
-        return Some(london_eye::frame(lod));
+    if let Some(wheel) = wheels::Wheel::of(&p.stage.params) {
+        return Some(wheel.frame(lod));
     }
     if let Params::Stadium(s) = &p.stage.params
         && skydome::Roof::of(s).is_some()

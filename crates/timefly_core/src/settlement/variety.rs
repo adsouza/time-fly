@@ -456,6 +456,8 @@ fn dwelling(design: Design) -> bool {
             | Longhouse
             | MayaHouse
             | MayaRange
+            | EarthHouse
+            | ShopHouse
     )
 }
 

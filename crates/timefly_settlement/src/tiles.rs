@@ -731,6 +731,8 @@ pub struct SettlementSource {
     // Only these local slopes need the finer road mesh. Cache them once
     // per region rather than searching all landmarks for every road.
     pub terrace_slopes: Arc<[(DVec2, f64)]>,
+    /// The outdoor escalators' flights, which stand in place of their mapped footpaths.
+    pub escalators: Arc<[timefly_core::transport::aerial::Footprint]>,
     pub rails: Option<Arc<timefly_core::works::RailClearance>>,
     pub grid: Arc<RegionGrid>,
     pub settings: LodSettings,
@@ -771,13 +773,15 @@ impl SettlementSource {
             walls.into_iter().chain([&*city_walls]).collect();
         // Painted canals (Amsterdam's) and every other canal keep houses and plants off
         // their water and banks.
-        let supports = timefly_core::transport::aerial::supports(&grid.spec)
-            .into_iter()
-            .map(|f| timefly_core::landmarks::Area {
-                centre: f.centre,
-                axis: f.axis,
-                half: f.half,
-            });
+        let supports = timefly_core::transport::supports(
+            &grid.spec,
+            timefly_core::settlement::city::in_building_window,
+        )
+        .map(|f| timefly_core::landmarks::Area {
+            centre: f.centre,
+            axis: f.axis,
+            half: f.half,
+        });
         // So do the subway's stairs, which open in the sidewalk.
         let reach_m = timefly_core::region::REGION_SIZE_M * std::f64::consts::FRAC_1_SQRT_2;
         let stairs = timefly_core::transport::subway::openings(
@@ -811,6 +815,7 @@ impl SettlementSource {
             works: Arc::new(works),
             loaded_walls,
             terrace_slopes,
+            escalators: crate::roads::escalators::standing(&grid, &settings).into(),
             rails: None,
             landuse,
             first_farming: first_farming(Chronology::shipped(), Regions::shipped(), centre),
@@ -1073,14 +1078,15 @@ enum Stage {
 }
 
 /// The walls of a tile's buildings that shops may stand on, the tops of its utility poles, the
-/// ground under its troughs, the doors of its tall buildings under their awnings, and the `bare`
-/// sides of its blocks, which have no pavement.
+/// ground under its troughs, the doors of its tall buildings under their awnings, the sides of its
+/// blocks, and the `bare` ones among those, which have no pavement.
 #[derive(Clone)]
 struct ShopFit {
     walls: Vec<crate::street_detail::ShopWall>,
     poles: Vec<Vec3>,
     troughs: SurveyGround,
     doors: Vec<crate::street_signs::canopies::Canopy>,
+    gen_edges: Vec<BlockEdge>,
     bare: Vec<BlockEdge>,
 }
 
@@ -1286,7 +1292,7 @@ impl Placement {
 
 /// The ground under a generated city's streets, whose carriageway is the terrain's paint
 /// ([`crate::street_detail::Ground`]).
-struct PaintedGround<'a>(&'a SettlementSource);
+pub(crate) struct PaintedGround<'a>(pub(crate) &'a SettlementSource);
 
 impl crate::street_detail::Ground for PaintedGround<'_> {
     fn ground(&self, p: DVec2) -> f32 {
@@ -1307,7 +1313,7 @@ impl crate::street_detail::Ground for PaintedGround<'_> {
 impl SettlementSource {
     /// Whether a canal's water lies within `reach_m` of `p`.
     pub(crate) fn canal_within(&self, p: DVec2, reach_m: f64) -> bool {
-        self.works.within_canal(p, DVec2::X, DVec2::ZERO, reach_m)
+        self.works.canal_near(p, reach_m)
     }
 }
 
@@ -1417,7 +1423,7 @@ fn blocked(
     let factory = b.form == timefly_core::settlement::architecture::Design::Factory.form();
     let point_blocked = |[x, z]: [f64; 2]| {
         (if mapped {
-            source.works.reserved_ashore(x, z)
+            source.works.reserved_ashore(x, z, 0.0)
         } else {
             source.works.reserved(x, z)
         }) || (!mapped
@@ -2700,6 +2706,12 @@ impl TileJob {
         }
         let crossings = crate::street_signs::corners::of_blocks(&paved, self.key.checker());
         self.survey.crossings.extend(crossings);
+        let mut kerbs = Vec::new();
+        for (corners, walk_m) in &paved {
+            push_outlined_block(*corners, *walk_m, &mut kerbs);
+        }
+        let rows = crate::street_trees::rows_of_blocks(&kerbs, year);
+        self.survey.tree_rows.extend(rows);
         for piece in pieces {
             self.survey.lay_street_piece(piece);
         }
@@ -2742,7 +2754,7 @@ impl TileJob {
         );
         let walls = self.shop_walls(source, basis, &gen_edges);
         if walls.is_empty() {
-            self.seat_signs(source, doors, &bare);
+            self.seat_signs(source, doors, &gen_edges, &bare);
             return Stage::Done;
         }
         Stage::Shops(ShopFit {
@@ -2750,6 +2762,7 @@ impl TileJob {
             poles: collect_pole_tops(&self.survey.chunks),
             troughs: crate::troughs::stood(self.survey.chunks.values().flat_map(|c| &c.street)),
             doors,
+            gen_edges,
             bare,
         })
     }
@@ -2810,7 +2823,7 @@ impl TileJob {
             self.survey.lay_street_piece(piece);
         }
         if fit.walls.is_empty() {
-            self.seat_signs(source, fit.doors, &fit.bare);
+            self.seat_signs(source, fit.doors, &fit.gen_edges, &fit.bare);
             Stage::Done
         } else {
             Stage::Shops(fit)
@@ -2818,12 +2831,13 @@ impl TileJob {
     }
 
     /// Lays the awnings over tall buildings' `doors`, the street and highway signs
-    /// ([`crate::street_signs`]), and the mailboxes and bins near the corners, those of blocks
-    /// with a `bare` side too.
+    /// ([`crate::street_signs`]), the mailboxes and bins near the corners, those of blocks with a
+    /// `bare` side too, and the street trees between them all.
     fn seat_signs(
         &mut self,
         source: &SettlementSource,
         doors: Vec<crate::street_signs::canopies::Canopy>,
+        gen_edges: &[BlockEdge],
         bare: &[BlockEdge],
     ) {
         use crate::street_detail::{bike_racks, street_bins};
@@ -2845,6 +2859,7 @@ impl TileJob {
             source,
             &ground,
         );
+        crate::street_trees::plant(&mut self.survey, &self.buildings, gen_edges, source, &rect);
     }
 }
 
@@ -2982,12 +2997,15 @@ fn push_block_edges(
         .rect
         .corners()
         .map(|q| carry.point(basis, q).map(|(x, z)| DVec2::new(x, z)));
-    let [Some(c0), Some(c1), Some(c2), Some(c3)] = corners else {
-        return;
-    };
-    let pts = [c0, c1, c2, c3];
-    let centre = (c0 + c1 + c2 + c3) * 0.25;
-    for (k, &sw) in block.sidewalk_m.iter().enumerate() {
+    if let [Some(c0), Some(c1), Some(c2), Some(c3)] = corners {
+        push_outlined_block([c0, c1, c2, c3], block.sidewalk_m, out_edges);
+    }
+}
+
+/// The sides of the block with corners `pts` that have a pavement.
+fn push_outlined_block(pts: [DVec2; 4], sidewalk_m: [f32; 4], out_edges: &mut Vec<BlockEdge>) {
+    let centre = pts.iter().sum::<DVec2>() * 0.25;
+    for (k, &sw) in sidewalk_m.iter().enumerate() {
         if sw <= 0.0 {
             continue;
         }
@@ -3038,6 +3056,7 @@ fn collect_mapped_shop_walls(
                     base_y: ground_m,
                     height: top,
                     commercial_chance: 1.0,
+                    sidewalk_m: 0.0,
                 };
                 walls.extend(shop_parts(wall, streets, gen_edges, runs, false));
             }
@@ -3088,10 +3107,45 @@ fn collect_placed_shop_walls(
                 base_y: placed.ground_m + BUILDING_EMBED_M,
                 height: placed.building.height_m,
                 commercial_chance: 1.0,
+                sidewalk_m: 0.0,
             };
             walls.extend(shop_parts(wall, streets, gen_edges, runs, tower));
         }
     }
+}
+
+/// Estimates available sidewalk clearance (m) in front of a recorded shopping wall segment,
+/// defaulting to `3.5 m` when the avenue centreline lies beyond `24 m`.
+fn recorded_sidewalk_m(
+    a: DVec2,
+    b: DVec2,
+    out: DVec2,
+    streets: &crate::frontages::StreetFrontages,
+) -> f32 {
+    let Some(axis) = (b - a).try_normalize() else {
+        return 3.5;
+    };
+    let mid = (a + b) * 0.5;
+    let mut best: Option<(f64, f32)> = None;
+    for (sa, sb, half) in streets.beside(mid, 24.0) {
+        let Some(saxis) = (sb - sa).try_normalize() else {
+            continue;
+        };
+        if saxis.dot(axis).abs() < 0.85 {
+            continue;
+        }
+        let len = sa.distance(sb);
+        let along = (mid - sa).dot(saxis).clamp(0.0, len);
+        let to_street = (sa + saxis * along) - mid;
+        if to_street.dot(out) <= 0.0 {
+            continue;
+        }
+        let dist = to_street.length();
+        if best.is_none_or(|(d, _)| dist < d) {
+            best = Some((dist, (dist - half).max(0.0) as f32));
+        }
+    }
+    best.map_or(3.5, |(_, sw)| sw)
 }
 
 /// The parts of `wall` where shops may stand: where the city's shops are mapped, those along its
@@ -3107,7 +3161,12 @@ fn shop_parts(
     if let Some(parts) = runs.on(wall.a, wall.b, wall.out) {
         return parts
             .into_iter()
-            .map(|(a, b)| ShopWall { a, b, ..wall })
+            .map(|(a, b)| ShopWall {
+                a,
+                b,
+                sidewalk_m: recorded_sidewalk_m(a, b, wall.out, streets),
+                ..wall
+            })
             .collect();
     }
     let guess = || {
@@ -3115,26 +3174,26 @@ fn shop_parts(
         let mid = (wall.a + wall.b) * 0.5;
         match_shop_edge(mid, axis, wall.out, streets, gen_edges)
     };
-    let chance = if mapped_only { None } else { guess() };
-    chance
-        .map(|commercial_chance| ShopWall {
-            commercial_chance,
-            ..wall
-        })
-        .into_iter()
-        .collect()
+    let hit = if mapped_only { None } else { guess() };
+    hit.map(|(commercial_chance, sidewalk_m)| ShopWall {
+        commercial_chance,
+        sidewalk_m,
+        ..wall
+    })
+    .into_iter()
+    .collect()
 }
 
-/// Returns the commercial probability for a building wall edge if it faces a mapped street or
-/// generated block sidewalk with at least `0.8 m` clearance from the carriageway.
+/// Returns `(commercial_chance, sidewalk_m)` for a building wall edge if it faces a mapped
+/// street or generated block sidewalk with at least `0.8 m` clearance from the carriageway.
 fn match_shop_edge(
     mid: DVec2,
     axis: DVec2,
     out: DVec2,
     streets: &crate::frontages::StreetFrontages,
     gen_edges: &[(DVec2, DVec2, DVec2, f64)],
-) -> Option<f64> {
-    let mut best: Option<(f64, f64)> = None;
+) -> Option<(f64, f32)> {
+    let mut best: Option<(f64, f64, f32)> = None;
     for (a, b, half) in streets.beside(mid, 12.0) {
         let Some(sa) = (b - a).try_normalize() else {
             continue;
@@ -3152,13 +3211,13 @@ fn match_shop_edge(
         let clearance = dist - half;
         if (0.8..=7.0).contains(&clearance) && to_street.dot(out) > 0.0 {
             let chance = if half >= 3.5 { 0.80 } else { 0.50 };
-            if best.is_none_or(|(d, _)| dist < d) {
-                best = Some((dist, chance));
+            if best.is_none_or(|(d, _, _)| dist < d) {
+                best = Some((dist, chance, clearance as f32));
             }
         }
     }
-    if let Some((_, chance)) = best {
-        return Some(chance);
+    if let Some((_, chance, sw)) = best {
+        return Some((chance, sw));
     }
     for &(a, b, edge_out, sw) in gen_edges {
         let Some(ea) = (b - a).try_normalize() else {
@@ -3174,7 +3233,10 @@ fn match_shop_edge(
         }
         let proj = a + ea * along.clamp(0.0, len);
         if mid.distance(proj) <= 2.5 {
-            return Some(if sw >= 2.2 { 0.80 } else { 0.50 });
+            let inset = (proj - mid).dot(edge_out);
+            let avail = (sw + inset).clamp(0.0, 7.0) as f32;
+            let chance = if sw >= 2.2 { 0.80 } else { 0.50 };
+            return Some((chance, avail));
         }
     }
     None
@@ -4686,6 +4748,29 @@ mod stream_tests {
             before.snapshot = timefly_core::deep_time::YearsBp::of_year(year);
             assert!(supports(&before).is_empty(), "{year}");
         }
+    }
+
+    /// No house or plant stands on Hong Kong's hillside escalators once they opened. Santander
+    /// has none until its streets are surveyed.
+    #[test]
+    fn outdoor_escalators_run_over_kept_ground() {
+        use timefly_core::{settlement::city::in_building_window, transport::escalator::supports};
+        let source = crate::test_support::flat_source_at(22.2805, 114.1517, 3_600.);
+        let runs = supports(&source.grid.spec, in_building_window);
+        assert!(runs.len() > 50, "{}", runs.len());
+        for r in &runs {
+            assert!(source.works.reserved(r.centre.x, r.centre.y), "{r:?}");
+        }
+        let mut before = source.grid.spec;
+        before.snapshot = timefly_core::deep_time::YearsBp::of_year(1991);
+        assert!(supports(&before, in_building_window).is_empty());
+        let santander = crate::test_support::flat_source_at(43.4602, -3.8220, 3_600.);
+        let near = |surveyed| {
+            let all = supports(&santander.grid.spec, surveyed);
+            all.iter().filter(|r| r.centre.length() < 3_000.).count()
+        };
+        assert_eq!(near(in_building_window), 0);
+        assert!(near(|_, _| true) > 5);
     }
 
     /// The Sedlec Ossuary stands among its graves; a cemetery it is only at the edge of, or a

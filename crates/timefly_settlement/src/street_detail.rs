@@ -18,6 +18,7 @@ use crate::frontages::StreetFrontages;
 use crate::prelude::*;
 use crate::street_signs::canopies::{self, Canopy};
 use crate::street_signs::{HighwaySign, StreetSign, faces};
+use crate::street_trees::{self, StreetTree};
 use bevy_math::DVec2;
 use timefly_core::settlement::OrientedRect;
 use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, ShopEra, SignLanguage};
@@ -32,7 +33,7 @@ use timefly_geom::Builder;
 pub mod bike_racks;
 mod generic;
 pub mod mailboxes;
-mod shop_props;
+pub(crate) mod shop_props;
 mod shopfronts;
 pub mod signals;
 pub mod street_bins;
@@ -174,7 +175,8 @@ pub enum Piece {
         planter: bool,
     },
     /// A commercial ground-floor storefront with fascia signboard, display window, optional
-    /// awning, region/era-aware pharmacy emblem, and 3D exterior visual gag props.
+    /// awning, region/era-aware pharmacy emblem, 3D exterior visual gag props, and optional
+    /// sidewalk patio seating.
     Shopfront {
         at: Vec3,
         facing: f32,
@@ -185,6 +187,7 @@ pub enum Piece {
         era: ShopEra,
         emblem: PharmacyEmblem,
         wire_to: Option<Vec3>,
+        patio: bool,
     },
     /// A bicycle rack and the bicycles in it, its ends on the pavement at `ends`
     /// ([`bike_racks`]). The shell draws it from its kind's shared mesh, not in [`model`].
@@ -202,6 +205,9 @@ pub enum Piece {
     HighwaySign(HighwaySign),
     /// An awning over a tall building's door.
     Canopy(Canopy),
+    /// A tree in a railed bed, its railing drawn here and the tree with the region's plants
+    /// ([`crate::street_trees`]).
+    StreetTree(StreetTree),
     /// A golf green's flag, standing in its hole at `at` ([`crate::golf`]).
     Flag { at: Vec3 },
     /// A trough ([`crate::troughs`]) standing on the ground at `at`, its long side turned by `yaw`,
@@ -239,7 +245,8 @@ impl Piece {
             | Piece::Mailbox(mailboxes::Mailbox { at, .. })
             | Piece::StreetSign(StreetSign { at, .. })
             | Piece::HighwaySign(HighwaySign { at, .. })
-            | Piece::Canopy(Canopy { at, .. }) => *at,
+            | Piece::Canopy(Canopy { at, .. })
+            | Piece::StreetTree(StreetTree { at, .. }) => *at,
         }
     }
 }
@@ -355,7 +362,7 @@ pub trait Ground {
     }
 }
 
-fn v3(p: DVec2, y: f32) -> Vec3 {
+pub(crate) fn v3(p: DVec2, y: f32) -> Vec3 {
     Vec3::new(p.x as f32, y, p.y as f32)
 }
 
@@ -1249,6 +1256,7 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
                 era,
                 emblem,
                 wire_to,
+                patio,
             } => {
                 shopfronts::shopfront_model(
                     &mut out,
@@ -1261,11 +1269,13 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
                     *era,
                     *emblem,
                     wire_to.map(|w| w - o),
+                    *patio,
                 );
             }
             Piece::StreetSign(sign) => faces::street_model(&mut out, sign, o),
             Piece::HighwaySign(sign) => faces::highway_model(&mut out, sign, o),
             Piece::Canopy(canopy) => canopies::canopy_model(&mut out, canopy, o),
+            Piece::StreetTree(tree) => street_trees::railing(&mut out, tree, o),
             Piece::Flag { at } => flag_model(&mut out, *at - o),
             Piece::StreetBin(bin) => street_bins::bin_model(&mut out, bin, bin.at - o),
             Piece::Mailbox(mailbox) => mailboxes::mailbox_model(&mut out, mailbox, mailbox.at - o),

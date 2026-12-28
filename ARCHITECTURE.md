@@ -279,7 +279,7 @@ job. `flight_input` turns the devices into intent, `fly_camera` and `globe_fligh
 |---|---|
 | State and use cases | `clock`, `time`, `render_origin`, `application`, `region`, `flight_input`, `fly_camera`, `globe_flight`, `navigation`, `session` |
 | Adapters | `asset_retry`, `data`, `device_tilt`, `discoveries`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `usage`, `web_startup`, `window_memory`, `work` |
-| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `boulders`, `cloud`, `clusters`, `creature`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `night`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `subway`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `webgl`, `wildlife`, `wildlife_bridge` |
+| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `boulders`, `cloud`, `clusters`, `creature`, `escalators`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `night`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `subway`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `webgl`, `wildlife`, `wildlife_bridge` |
 | Support & tools | `args`, `bench`, `build_features`, `check_data`, `diagnostics`, `gpu`, `hydro_check`, `ridged_bake`, `tables`, `task_pools`, `world_consistency` |
 <!-- /layers -->
 
@@ -614,6 +614,7 @@ tally (`discoveries`) says they saw. It never sends the page's address, which ca
 | `ScatterPlugin`, `BoulderPlugin`, `PlantPlugin` | `scatter`, `boulders`, `plants` | Instanced rocks and plants around the fly, and the obstacles the fly collides with near it. |
 | `SettlementPlugin` | `settlement` | Settlement tiles streamed around the camera, drawn with each culture's kit. |
 | `AerialwaysPlugin` | `aerialways` | Fits nearby passenger cables to the terrain and animates trams and gondolas. |
+| `EscalatorsPlugin` | `escalators` | Fits nearby outdoor escalators to the terrain and moves their steps. |
 | `SubwayPlugin` | `subway` | Lays out New York's subway stations near the fly, draws their entrances and insides, and publishes their rooms and obstacles. |
 | `RailwayPlugin` | `railways` | Streams dated track, reserves space for railways, builds bridges and viaducts and animates nearby trains. |
 | `ShipsPlugin` | `ships` | Vessel routes for the shown era, boats sailing on the region's drawn water, and boats moored at harbours. Marine wildlife shares its pool. |
@@ -832,6 +833,9 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
 - **Aerialways** (`aerialways/`) project the [embedded line database](data/aerialways/README.md)
   into the current terrain grid. A line owns its structures and cabins under one floating-origin
   anchor. Cabins follow the same sampled spans as the cables, driven by virtual time.
+- **Escalators** (`escalators/`) fit the [mapped outdoor escalators](data/escalators/README.md)
+  near the fly to the drawn ground, where it climbs. A flight's steps are one mesh that slides a
+  step's length and starts again, its ends hidden under the landing plates.
 - **Subway** (`subway.rs`) draws New York's underground stations. The table of stations and the
   rules for where the street is open are `timefly_core::transport::subway`; the plans, collision
   shapes and models `timefly_railways::subway`. Whatever stands on a sidewalk asks
@@ -909,7 +913,8 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   its line of sight through the auroras' layer (`aurora.wesl`, shared with the globe) and adds the
   Milky Way; `night/stars.rs` draws the bright stars and the constellations as one mesh, for the
   region's date (`heavens::stars`: precession, each star's own drift, and a made-up sky beyond a
-  million years). `--night` shows any region so.
+  million years). Some of a modern facade's windows are lit: `settlement.wesl` tells the night by the
+  lowered exposure (`window_light`). `--night` shows any region so.
 - **Scatter** (`scatter.rs`): a generic instanced-drawing pool. Boulders (`boulders.rs`) and plants
   (`plants/`) use it with their own materials.
 - **Geometry** (`timefly_geom`, re-exported as `timefly_landmarks::geometry`) builds flat-shaded meshes from boxes, prisms, sheets, elliptical
@@ -997,12 +1002,19 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   between them, and say what suits their number of lanes (`highways`). Tall buildings have
   awnings over their doors, which take the place of a shop there (`canopies`). The lettering is
   drawn once for each language into an atlas (`settlement::street_signs` in the scene crate).
+- **Street trees**: `timefly_core`'s `settlement::city::street_trees` tells which cities planted
+  their streets in a year, how many of them, with what and behind which railing: a few recorded
+  ones before 1850, all of them after. `timefly_settlement::street_trees` notes the sides of the
+  streets as they are laid (`Row`) and plants them once the lamps, signs, awnings, racks,
+  mailboxes and bins are out, evenly from corner to corner. The railings are drawn with the
+  street detail. The trees join the plant tiles over them (`plants::street_trees`), so they
+  thin, sway and stand in the fly's way like any other.
 - **Bicycle racks and corner bins** (`street_detail::bike_racks`, `street_detail::street_bins`):
   the maps record neither, so the core's `city::bike_racks` and `city::street_bins` tell how many
   a country has in a year and of which designs. Racks stand along the kerbs once the lamps, poles
-  and stops do; bins go out last, a few steps from a corner's signs. A rack and its bicycles are
-  one of a few shared meshes a kind, drawn as entities of their own near the camera; bins join
-  their chunk's shops.
+  and stops do; bins go out after the signs, a few steps from a corner's. A rack and its
+  bicycles are one of a few shared meshes a kind, drawn as entities of their own near the
+  camera; bins join their chunk's shops.
 - **Postal mailboxes** (`street_detail::mailboxes`): the maps the game carries record none
   either. The core's `city::mailboxes` tells which design and paint a country's have in a year,
   from 1850 on, and whether a second box for other mail stands beside them. The Earth is ruled in

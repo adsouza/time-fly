@@ -6,7 +6,7 @@ use crate::prelude::*;
 use bevy_mesh::{Mesh, VertexAttributeValues};
 use timefly_core::deep_time::YearCe;
 use timefly_core::geo::GeoDir;
-use timefly_core::settlement::city::shopfronts::nearest_recorded_city;
+use timefly_core::settlement::city::shopfronts::nearest_city;
 use timefly_core::settlement::city::street_detail::country_style;
 use timefly_core::transport::trucks::liveries::{ATLAS, SIDE, origin};
 use timefly_core::transport::trucks::{Manners, Tractor};
@@ -23,15 +23,15 @@ const HOODS: [&str; 5] = [
 
 /// How trucks look and drive in the country round the city nearest to `geo`.
 pub fn manners(geo: GeoDir, year: YearCe) -> Manners {
-    let city = nearest_recorded_city(geo, year);
-    let hood = city.is_some_and(|c| HOODS.contains(&&*c.country));
+    let city = nearest_city(geo, year);
+    let hood = city.is_some_and(|(_, country)| HOODS.contains(&country));
     Manners {
         tractor: if hood {
             Tractor::Conventional
         } else {
             Tractor::CabOver
         },
-        left: city.is_some_and(|c| country_style(&c.name, &c.country, year).left_hand()),
+        left: city.is_some_and(|(name, country)| country_style(name, country, year).left_hand()),
         // 55 to 62 mph against the 80 to 90 km/h that most countries allow trucks.
         cruise: if hood { [24.6, 27.7] } else { [22.4, 24.6] },
     }

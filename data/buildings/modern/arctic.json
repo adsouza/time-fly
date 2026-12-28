@@ -1,0 +1,6 @@
+[
+  {"id": "murmansk", "name": "Murmansk", "center": [68.957, 33.085], "half_width_m": 7500, "sheds": true, "sites": [["Five Corners", 68.9707, 33.0750], ["Alyosha monument", 68.9931, 33.0713]]},
+  {"id": "norilsk", "name": "Norilsk", "center": [69.343, 88.200], "half_width_m": 5000, "sheds": true, "sites": [["Lenin Avenue", 69.3498, 88.2010]]},
+  {"id": "talnakh", "name": "Norilsk: Talnakh", "center": [69.492, 88.397], "half_width_m": 3000, "sheds": true, "sites": [["Talnakh", 69.4900, 88.3960]]},
+  {"id": "tromso", "name": "Tromsø", "center": [69.665, 18.950], "half_width_m": 6000, "sheds": true, "sites": [["Tromsø Cathedral", 69.6496, 18.9560], ["Arctic Cathedral", 69.6481, 18.9876]]}
+]

@@ -68,6 +68,7 @@ pub use tiles::{SettlementSettings, SettlementTileSystems, SettlementTiles, Sett
 pub use timefly_settlement::reach::{
     BUILDING_FULL_RANGE_M, CITY_BAND_M, CITY_NEAR_RANGE_M, TIER_BAND_M,
 };
+pub use timefly_settlement::street_trees::StreetTree;
 
 /// Settlements: the material, the assets and the streaming.
 pub struct SettlementPlugin;
