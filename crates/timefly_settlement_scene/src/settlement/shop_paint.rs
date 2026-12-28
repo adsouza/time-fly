@@ -1,4 +1,5 @@
-//! The shopfronts of a chunk in one draw, with its awnings and signs. They come in some 200 colours, so a mesh and a
+//! The shopfronts of a chunk in one draw, with its awnings, signs and bins; its bicycle racks take
+//! the same material. They come in some 200 colours, so a mesh and a
 //! material for each made hundreds of draws of a street of shops. Every colour is a texel of one
 //! small texture instead, and a face's texture coordinates pick its own.
 
@@ -11,7 +12,7 @@ use timefly_core::settlement::city::shopfronts::{
     PharmacyEmblem, SHOPS, ShopEra, SignLanguage, shop_badge,
 };
 use timefly_landmarks::geometry::Builder;
-use timefly_settlement::street_detail::{Piece, model};
+use timefly_settlement::street_detail::{Piece, bike_racks, model, street_bins};
 
 /// The texture's side in texels.
 const SIDE: u32 = 32;
@@ -22,7 +23,7 @@ pub(super) struct ShopPaint {
     pub(super) material: Handle<StandardMaterial>,
 }
 
-/// Every colour a shopfront, an awning or a sign is drawn in.
+/// Every colour a shopfront, an awning, a sign, a bin or a bicycle rack is drawn in.
 fn colours() -> BTreeSet<[u8; 3]> {
     let emblems = [
         PharmacyEmblem::GreenCross,
@@ -57,7 +58,9 @@ fn colours() -> BTreeSet<[u8; 3]> {
             }
         }
     }
-    for piece in timefly_settlement::street_signs::one_of_each() {
+    found.extend(bike_racks::colours());
+    let bins = street_bins::one_of_each().into_iter();
+    for piece in bins.chain(timefly_settlement::street_signs::one_of_each()) {
         found.extend(model(&[piece], default()).into_keys());
     }
     found
@@ -168,5 +171,8 @@ mod tests {
                 .or_default() += 1;
         }
         assert_eq!(read, of);
+        let bins = street_bins::one_of_each();
+        let mut parts = model(&bins, default());
+        assert!(paint.mesh(&mut parts).is_some() && parts.is_empty());
     }
 }

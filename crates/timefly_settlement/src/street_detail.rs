@@ -32,6 +32,7 @@ pub mod bike_racks;
 mod generic;
 mod shop_props;
 mod shopfronts;
+pub mod street_bins;
 pub use generic::{CrossingSpot, GenericSpec, collect_crossings, furnish_block, furnish_generic};
 pub use shopfronts::{ShopWall, place_shopfronts, shopfront_signs_meshes};
 
@@ -193,6 +194,8 @@ pub enum Piece {
         ends: [Vec3; 2],
         kind: bike_racks::RackKind,
     },
+    /// A litter or recycling bin at a corner ([`street_bins`]).
+    StreetBin(street_bins::StreetBin),
     /// Street names at a corner ([`crate::street_signs`]).
     StreetSign(StreetSign),
     /// A sign on a beam over a highway.
@@ -220,6 +223,7 @@ impl Piece {
             | Piece::SewerLid { at, .. }
             | Piece::Shopfront { at, .. }
             | Piece::Flag { at }
+            | Piece::StreetBin(street_bins::StreetBin { at, .. })
             | Piece::StreetSign(StreetSign { at, .. })
             | Piece::HighwaySign(HighwaySign { at, .. })
             | Piece::Canopy(Canopy { at, .. }) => *at,
@@ -1227,6 +1231,7 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
             Piece::HighwaySign(sign) => faces::highway_model(&mut out, sign, o),
             Piece::Canopy(canopy) => canopies::canopy_model(&mut out, canopy, o),
             Piece::Flag { at } => flag_model(&mut out, *at - o),
+            Piece::StreetBin(bin) => street_bins::bin_model(&mut out, bin, bin.at - o),
             Piece::BikeRack { .. } => {}
         }
     }

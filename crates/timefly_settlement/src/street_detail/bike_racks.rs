@@ -2,28 +2,29 @@
 //! ([`timefly_core::settlement::city::bike_racks`] has the rules).
 //!
 //! [`place`] and [`place_on_block`] stand the racks once the lamps, poles, signals and stops have
-//! their places. A rack and its bicycles are one mesh of [`VARIANTS`] a kind ([`RackKind`]), its
-//! colours in its vertices, so the shell draws every rack in view from a few shared meshes with one
-//! material. They are small and thin: it draws them only within [`SEEN_M`].
+//! their places. A rack and its bicycles come in [`VARIANTS`] arrangements a kind ([`RackKind`]),
+//! so the shell draws every rack in view from a few shared meshes with one material. They are small and thin: it draws them only within [`SEEN_M`].
 //!
 //! In a rack's own frame the kerb runs along x, the walls are on the +z side, and the origin is on
 //! the pavement at the rack's middle.
 
+use std::collections::HashMap;
 use std::f32::consts::{FRAC_PI_2, FRAC_PI_4, TAU};
 
 use bevy_math::{DVec2, Quat, Vec2, Vec3};
-use bevy_mesh::Mesh;
 use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::city::bike_racks::{
     Bike, Cycling, KERB_GAP_M, Lay, Rack, TRY_EVERY_M, bike_in, filled, rack_chance, rack_in,
 };
-use timefly_geom::{Builder, coloured_mesh};
+use timefly_geom::Builder;
 
 use super::generic::{CrossingSpot, GenericSpec, clear_of, hash_at, on_any_road};
+use crate::street_signs::canopies::Canopy;
+
 use super::{CANAL_CLEAR_M, CYCLE_TRACK_M, Cycle, Ground, KERB_M, Piece, Street, v3};
 
 /// How near (m) the camera must be to a rack for it to be drawn.
-pub const SEEN_M: f32 = 160.0;
+pub const SEEN_M: f32 = 130.0;
 /// How many arrangements of bicycles each kind of rack comes in.
 pub const VARIANTS: u8 = 6;
 
@@ -269,16 +270,11 @@ const PAINT: [[u8; 3]; 10] = [
 
 /// The parts of a rack or a bicycle, one builder a colour.
 #[derive(Default)]
-struct Parts(Vec<([u8; 3], Builder)>);
+struct Parts(HashMap<[u8; 3], Builder>);
 
 impl Parts {
     fn of(&mut self, colour: [u8; 3]) -> &mut Builder {
-        let i = self.0.iter().position(|p| p.0 == colour);
-        let i = i.unwrap_or_else(|| {
-            self.0.push((colour, Builder::default()));
-            self.0.len() - 1
-        });
-        &mut self.0[i].1
+        self.0.entry(colour).or_default()
     }
 
     /// Adds `other`, turned and moved by `f`.
@@ -291,7 +287,7 @@ impl Parts {
 
 /// A thin square tube through `points`, open at its ends: bicycles are too small to need
 /// round ones.
-fn tube(b: &mut Builder, points: &[Vec3], radius: f32) {
+pub(super) fn tube(b: &mut Builder, points: &[Vec3], radius: f32) {
     for pair in points.windows(2) {
         let axis = (pair[1] - pair[0]).normalize_or(Vec3::Y);
         let (u, v) = axis.any_orthonormal_pair();
@@ -475,7 +471,11 @@ fn frame(parts: &mut Parts, bike: Bike, shape: &Shape, paint: [u8; 3]) {
 fn cargo_front(parts: &mut Parts, column: Vec3, cranks: Vec3, front: Vec3, paint: [u8; 3]) {
     let b = parts.of(paint);
     let nose = Vec3::new(front.x - 0.08, 0.62, 0.0);
-    tube(b, &[cranks, Vec3::new(front.x - 0.32, 0.27, 0.0), nose], 0.024);
+    tube(
+        b,
+        &[cranks, Vec3::new(front.x - 0.32, 0.27, 0.0), nose],
+        0.024,
+    );
     tube(b, &[column, Vec3::new(column.x + 0.03, 0.27, 0.0)], 0.018);
     for z in [-0.05, 0.05] {
         tube(b, &[nose + Vec3::Z * z, front + Vec3::Z * z], 0.012);
@@ -635,7 +635,8 @@ fn rack_model(parts: &mut Parts, kind: RackKind) {
         Rack::WheelSlots => {
             for x in [0.38, 0.86] {
                 let z = (slot_turn(kind.lay) * Vec3::X * x).z;
-                let rail = [-half, half].map(|x| Vec3::new(x, 0.02, z));
+                let reach = half - kind.pitch_m() * 0.1;
+                let rail = [-reach, reach].map(|x| Vec3::new(x, 0.02, z));
                 let shift = Vec3::X * (slot_turn(kind.lay) * Vec3::X * x).x;
                 tube(parts.of(steel), &rail.map(|p| p + shift), 0.022);
             }
@@ -711,12 +712,45 @@ fn bicycles(parts: &mut Parts, kind: RackKind) {
     }
 }
 
-/// The mesh of a rack of `kind` and its bicycles, its colours in its vertices.
-pub fn rack_mesh(kind: RackKind) -> Mesh {
+/// A rack of `kind` and its bicycles, one builder a colour.
+pub fn rack_parts(kind: RackKind) -> HashMap<[u8; 3], Builder> {
     let mut parts = Parts::default();
     rack_model(&mut parts, kind);
     bicycles(&mut parts, kind);
-    coloured_mesh(parts.0.into_iter().map(|(colour, b)| (b, colour)))
+    parts.0
+}
+
+/// Every colour of a rack or a bicycle.
+pub fn colours() -> impl Iterator<Item = [u8; 3]> {
+    let parts = [
+        GALVANISED,
+        BLACK_STEEL,
+        OLD_IRON,
+        CAST_RING,
+        TYRE,
+        CHROME,
+        LEATHER,
+        BLACK_SEAT,
+        WICKER,
+        BOX_WOOD,
+    ];
+    parts.into_iter().chain(OLD_PAINT).chain(PAINT)
+}
+
+/// Takes the racks away that stand before the `doors` with an awning.
+pub(crate) fn clear_doors(pieces: &mut Vec<Piece>, doors: &[Canopy]) {
+    pieces.retain(|piece| {
+        let Piece::BikeRack { ends, kind } = piece else {
+            return true;
+        };
+        let depth = kind.lay.depth_m() as f32 * 0.5;
+        !doors.iter().any(|door| {
+            let [a, b] = ends.map(|p| super::turn(door.facing).inverse() * (p - door.at));
+            let (low, high) = (a.min(b), a.max(b));
+            let half = door.half_m() + depth;
+            low.z < half && high.z > -half && low.x < door.depth + depth && high.x > 0.0
+        })
+    });
 }
 
 /// Where a rack standing between `ends` ([`Piece::BikeRack`]) is, and its turn.
@@ -725,4 +759,265 @@ pub fn seat(ends: [Vec3; 2]) -> (Vec3, Quat) {
     let across = run.cross(Vec3::Y).normalize_or(Vec3::Z);
     let turn = Quat::from_mat3(&bevy_math::Mat3::from_cols(run, across.cross(run), across));
     ((ends[0] + ends[1]) * 0.5, turn)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::{Arm, Junction, Kerbs, furnish_block, furnish_generic};
+    use super::*;
+    use crate::street_signs::canopies::Make;
+    use std::collections::HashSet;
+    use timefly_core::settlement::city::street_detail::country_style;
+
+    struct Flat;
+    impl Ground for Flat {
+        fn ground(&self, _: DVec2) -> f32 {
+            0.0
+        }
+    }
+
+    struct Quay;
+    impl Ground for Quay {
+        fn ground(&self, _: DVec2) -> f32 {
+            0.0
+        }
+        fn canal_within(&self, _: DVec2, _: f64) -> bool {
+            true
+        }
+    }
+
+    struct Hill;
+    impl Ground for Hill {
+        fn ground(&self, p: DVec2) -> f32 {
+            p.x as f32 * 0.12
+        }
+    }
+
+    fn amsterdam(year: f64) -> GenericSpec {
+        let year = YearCe(year);
+        GenericSpec {
+            year,
+            style: country_style("Amsterdam", "Netherlands", year),
+        }
+    }
+
+    /// A street of 400 m along x from a crossing at the origin, its sidewalks `walk` m wide.
+    fn furnished(ground: &impl Ground, spec: GenericSpec, walk: f64) -> Vec<Piece> {
+        let kerbs = Kerbs {
+            sidewalk_m: [walk; 2],
+            walked: true,
+            cycle: [Cycle::None; 2],
+            surface: None,
+        };
+        let street = |b: DVec2| Street {
+            a: DVec2::ZERO,
+            b,
+            half: 5.0,
+            kerbs,
+            one_way: false,
+        };
+        let ends = [DVec2::X * 400.0, DVec2::Y * 200.0, DVec2::Y * -200.0];
+        let streets = ends.map(street);
+        let junctions = [Junction {
+            at: DVec2::ZERO,
+            arms: ends
+                .map(|end| Arm {
+                    dir: end.normalize(),
+                    half: 5.0,
+                    inbound: true,
+                })
+                .to_vec(),
+        }];
+        let crossings = [CrossingSpot {
+            at: DVec2::X * 200.0,
+            axis: DVec2::X,
+            half: 5.0,
+        }];
+        let mut pieces = vec![Piece::BusStop {
+            at: Vec3::new(120.0, 0.0, 6.0),
+            facing: 0.0,
+            shelter: true,
+            bench: true,
+        }];
+        let places = (&streets[..], &junctions[..]);
+        furnish_generic(&mut pieces, ground, places, &crossings, spec, &|_| true);
+        pieces
+    }
+
+    fn racks(pieces: &[Piece]) -> Vec<([Vec3; 2], RackKind)> {
+        let rack = |p: &Piece| match p {
+            Piece::BikeRack { ends, kind } => Some((*ends, *kind)),
+            _ => None,
+        };
+        pieces.iter().filter_map(rack).collect()
+    }
+
+    /// The least distance from `p` to the line between `ends`, on the ground.
+    fn gap(ends: [Vec3; 2], p: Vec3) -> f32 {
+        let [a, b] = ends.map(|e| Vec3::new(e.x, 0.0, e.z));
+        let d = b - a;
+        let p = Vec3::new(p.x, 0.0, p.z);
+        let t = ((p - a).dot(d) / d.length_squared()).clamp(0.0, 1.0);
+        (a + d * t).distance(p)
+    }
+
+    #[test]
+    fn racks_stand_on_the_pavement_clear_of_what_is_there() {
+        let pieces = furnished(&Flat, amsterdam(2026.0), 3.5);
+        let racks = racks(&pieces);
+        assert!(racks.len() >= 10, "{}", racks.len());
+        for (ends, kind) in racks {
+            let half_depth = kind.lay.depth_m() as f32 * 0.5;
+            let middle = (ends[0] + ends[1]) * 0.5;
+            // How far from the nearer street's middle.
+            let off = middle.z.abs().min(middle.x.abs());
+            assert!(off - half_depth >= 5.0 + 0.29, "over the kerb: {middle}");
+            assert!(off + half_depth <= 5.0 + 3.5 - 0.89, "in the way: {middle}");
+            for piece in &pieces {
+                let (at, least) = match piece {
+                    Piece::StreetLamp { at, .. } | Piece::UtilityPole { at, .. } => (at, 0.9),
+                    Piece::BusStop { at, .. } => (at, 3.5),
+                    _ => continue,
+                };
+                assert!(gap(ends, *at) >= least, "{middle} by {piece:?}");
+            }
+            assert!(
+                (middle.x - 200.0).abs() > 4.0 || off > 100.0,
+                "at a crossing"
+            );
+            assert!(middle.length() > 12.0, "at the corner");
+        }
+    }
+
+    #[test]
+    fn racks_wait_for_their_time_and_need_room_level_ground_and_no_quay() {
+        let count = |ground: &dyn Fn() -> Vec<Piece>| racks(&ground()).len();
+        assert_eq!(count(&|| furnished(&Flat, amsterdam(1857.0), 3.5)), 0);
+        assert!(count(&|| furnished(&Flat, amsterdam(1929.0), 3.5)) > 0);
+        assert_eq!(count(&|| furnished(&Flat, amsterdam(2026.0), 1.8)), 0);
+        assert_eq!(count(&|| furnished(&Quay, amsterdam(2026.0), 3.5)), 0);
+        let hill = racks(&furnished(&Hill, amsterdam(2026.0), 3.5));
+        assert!(!hill.is_empty(), "the level streets have theirs");
+        assert!(hill.iter().all(|r| r.0[0].x.abs() < 12.0), "on the slope");
+    }
+
+    #[test]
+    fn a_generated_block_has_racks_with_their_backs_to_its_houses() {
+        let corners = [(0.0, 0.0), (90.0, 0.0), (90.0, 90.0), (0.0, 90.0)].map(DVec2::from);
+        let mut pieces = Vec::new();
+        for k in 0..6 {
+            let at = corners.map(|c| c + DVec2::X * 200.0 * f64::from(k));
+            let mut occupied = Vec::new();
+            let spec = amsterdam(2026.0);
+            furnish_block(&mut pieces, &Flat, at, [3.5; 4], spec, &mut occupied);
+        }
+        let racks = racks(&pieces);
+        assert!(racks.len() >= 6, "{}", racks.len());
+        for (ends, _) in racks {
+            let (at, turn) = seat(ends);
+            let toward_walls = at + turn * Vec3::Z * 6.0;
+            let x = toward_walls.x.rem_euclid(200.0);
+            let inside = (0.0..=90.0).contains(&x) && (0.0..=90.0).contains(&toward_walls.z);
+            assert!(inside, "{at} faces {toward_walls}");
+        }
+    }
+
+    fn every_kind() -> Vec<RackKind> {
+        let lays = [
+            (Rack::WheelSlots, Lay::Across),
+            (Rack::WheelSlots, Lay::Slanted),
+            (Rack::Staples, Lay::Across),
+            (Rack::Staples, Lay::Along),
+            (Rack::PostAndRing, Lay::Along),
+            (Rack::Wave, Lay::Across),
+        ];
+        let mut kinds = Vec::new();
+        for (rack, lay) in lays {
+            for year in [1929, 2026] {
+                for variant in 0..VARIANTS {
+                    kinds.push(RackKind {
+                        rack,
+                        lay,
+                        cycling: Cycling::Much,
+                        year,
+                        variant,
+                    });
+                }
+            }
+        }
+        kinds
+    }
+
+    #[test]
+    fn a_rack_and_its_bicycles_stay_on_their_footprint() {
+        let known: HashSet<[u8; 3]> = colours().collect();
+        for kind in every_kind() {
+            let parts = rack_parts(kind);
+            let (half, depth) = (kind.half_m() as f32, kind.lay.depth_m() as f32 * 0.5);
+            let mut faces = 0;
+            for (colour, part) in &parts {
+                assert!(known.contains(colour), "{colour:?} is not in the list");
+                faces += part.faces().count();
+                for p in part.positions() {
+                    let on = p.x.abs() <= half + 0.05 && p.z.abs() <= depth + 0.1;
+                    assert!(on && p.y > -0.11 && p.y < 1.3, "{kind:?}: {p}");
+                }
+            }
+            assert!((200..6_000).contains(&faces), "{kind:?}: {faces}");
+        }
+    }
+
+    #[test]
+    fn a_tube_faces_outward() {
+        let mut b = Builder::default();
+        let ends = [Vec3::new(0.3, 0.0, 0.1), Vec3::new(1.0, 2.0, -0.4)];
+        tube(&mut b, &ends, 0.1);
+        let axis = (ends[1] - ends[0]).normalize();
+        for [p, q, r] in b.faces() {
+            let from = (p + q + r) / 3.0 - ends[0];
+            let out = from - axis * from.dot(axis);
+            assert!((q - p).cross(r - p).dot(out) > 0.0);
+        }
+    }
+
+    #[test]
+    fn every_form_stands_on_its_wheels() {
+        for bike in [
+            Bike::Roadster,
+            Bike::StepThrough,
+            Bike::Racer,
+            Bike::Mountain,
+            Bike::Cargo,
+        ] {
+            let parts = bicycle(bike, PAINT[2], true, false);
+            let points = || parts.0.values().flat_map(|b| b.positions());
+            let low = points().map(|p| p.y).fold(f32::MAX, f32::min);
+            let high = points().map(|p| p.y).fold(f32::MIN, f32::max);
+            let long = points().map(|p| p.x.abs()).fold(0.0, f32::max);
+            assert!(low.abs() < 0.02, "{bike:?}: {low}");
+            assert!((0.95..1.25).contains(&high), "{bike:?}: {high}");
+            let most = if bike == Bike::Cargo { 1.4 } else { 0.95 };
+            assert!((0.8..most).contains(&long), "{bike:?}: {long}");
+        }
+    }
+
+    #[test]
+    fn an_awning_takes_the_place_of_the_rack_before_its_door() {
+        let kind = every_kind()[0];
+        let rack = |x: f32| Piece::BikeRack {
+            ends: [Vec3::new(x - 1.5, 0.0, 3.0), Vec3::new(x + 1.5, 0.0, 3.0)],
+            kind,
+        };
+        let door = Canopy {
+            at: Vec3::ZERO,
+            // Toward +z.
+            facing: super::super::yaw(DVec2::Y),
+            width: 2.5,
+            depth: 3.0,
+            make: Make::Marquee,
+        };
+        let mut pieces = vec![rack(1.0), rack(12.0)];
+        clear_doors(&mut pieces, &[door]);
+        assert_eq!(pieces, vec![rack(12.0)]);
+    }
 }

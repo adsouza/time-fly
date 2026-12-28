@@ -1,6 +1,7 @@
 //! City fabric: the footprints of recorded cities through time and the districts drawn on them
 //! ([`footprint`], [`fabric`]), their walls ([`walls`]), modern skylines ([`skyline`],
-//! [`perimeter`]), GHSL outlines ([`ghsl`]), bicycle racks ([`bike_racks`]), playgrounds
+//! [`perimeter`]), GHSL outlines ([`ghsl`]), bicycle racks ([`bike_racks`]), corner
+//! bins ([`street_bins`]), playgrounds
 //! ([`playgrounds`], [`mapped_playgrounds`]), mapped car parks, pitches and cemeteries ([`mapped_grounds`]), the
 //! uses of surveyed buildings in cemeteries and parks ([`building_uses`]), golf courses
 //! ([`golf`]), surveyed ground
@@ -30,6 +31,7 @@ pub mod replanned;
 pub mod shop_streets;
 pub mod shopfronts;
 pub mod skyline;
+pub mod street_bins;
 pub mod street_detail;
 pub mod street_rows;
 pub mod street_signs;

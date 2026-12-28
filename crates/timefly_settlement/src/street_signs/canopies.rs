@@ -241,7 +241,7 @@ pub(crate) fn canopy_model(out: &mut HashMap<[u8; 3], Builder>, c: &Canopy, o: V
 mod tests {
     use super::*;
     use timefly_core::geo::latlon_to_geo;
-    use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, SignLanguage};
+    use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, ShopEra, SignLanguage};
 
     struct Flat;
     impl Ground for Flat {
@@ -310,7 +310,8 @@ mod tests {
             width: 5.0,
             height: 3.4,
             shop_id: 0,
-            lang: SignLanguage::English,
+            lang: Some(SignLanguage::English),
+            era: ShopEra::Modern,
             emblem: PharmacyEmblem::GreenCross,
             wire_to: None,
         };
