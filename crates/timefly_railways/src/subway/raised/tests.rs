@@ -158,3 +158,22 @@ fn from_far_off_it_is_plain() {
     assert!(near.0 > 3 * far.0 && far.0 < 20_000, "{near:?} {far:?}");
     assert!(near.0 < 150_000 && far.1 > 0);
 }
+
+#[test]
+fn clocks_hang_clear_over_the_elevated_platforms() {
+    let mut without = Vec::new();
+    for (station, raised) in all(2026) {
+        assert!(raised.clocks(era(1991)).is_empty());
+        let clocks = raised.clocks(era(2026));
+        let platforms: usize = raised.levels.iter().map(|l| l.platforms.len()).sum();
+        if clocks.len() < platforms {
+            without.push(station.name.as_str());
+        }
+        for platform in &clocks {
+            let [level, _] = platform.platform;
+            let floor = raised.levels[level].rails + TOP_M;
+            assert!(platform.lowest() > floor + 2.1, "{}", station.name);
+        }
+    }
+    assert!(without.len() < 8, "{without:?}");
+}

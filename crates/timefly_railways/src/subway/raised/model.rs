@@ -2,6 +2,7 @@
 
 use bevy_math::Vec3;
 use timefly_core::flight::obstacles::Obstacle;
+use timefly_core::transport::arrivals::has_clocks;
 use timefly_core::transport::elevated::Station;
 
 use super::super::Era;
@@ -41,6 +42,11 @@ pub(super) fn build(
     }
     for climb in &raised.climbs {
         house::climb(&mut works, climb, station);
+    }
+    if near && has_clocks(era.year) {
+        for clocks in top::clocks(raised) {
+            clocks.cases(&mut works.body);
+        }
     }
     works.body.part_from_sun(sun, SHADE, &mut works.glow);
     let model = RaisedModel {

@@ -14,6 +14,7 @@
 //! The stations of the elevated lines are [`raised`]'s, and the fly's rides on the trains
 //! [`ride`]'s.
 
+mod clocks;
 mod raised;
 mod ride;
 mod trains;

@@ -2,6 +2,7 @@
 //! escalators. When a line runs at a date, what runs on it, and the tables that say so. How a
 //! line is drawn (its bed, supports and the poses of its cars) stays with the shell.
 pub mod aerial;
+pub mod arrivals;
 pub mod buses;
 pub mod cable;
 pub mod elevated;

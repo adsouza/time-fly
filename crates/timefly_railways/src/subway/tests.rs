@@ -427,3 +427,33 @@ fn the_art_at_times_square_came_in_its_years() {
     assert_eq!(hung(1991), [false, false]);
     assert_eq!(hung(2026), [true, true]);
 }
+
+/// Tony, 2026-12-28: "Can we add countdown clock displays to show imminent train arrivals on
+/// platforms in the present?"
+#[test]
+fn the_platforms_have_clocks_today() {
+    let (mut clocks, mut without) = (0, 0);
+    for (station, plan) in PLANS.iter().filter(|(s, _)| s.design != Design::CityHall) {
+        let all = plan.clocks();
+        let platforms: usize = station.halls.iter().map(|h| h.platforms.len()).sum();
+        clocks += all.len();
+        without += platforms - all.len();
+        for platform in &all {
+            let hall = &station.halls[platform.platform[0]];
+            let floor = -hall.depth as f32;
+            assert!(platform.lowest() > floor + 2.1, "{}", station.name);
+        }
+    }
+    println!("{clocks} platforms with clocks, {without} without");
+    assert!(without * 20 < clocks);
+    let basis = RegionFrame {
+        center: geo_to_render(latlon_to_geo(40.7, -74.0)),
+    }
+    .basis();
+    let (station, _) = PLANS[0];
+    let then = Era {
+        year: CalendarYear(1991),
+    };
+    let plan = Plan::new(station, &station.site(&basis).unwrap(), then, ground);
+    assert!(plan.clocks().is_empty());
+}

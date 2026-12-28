@@ -14,14 +14,16 @@ use bevy::math::{DQuat, DVec3};
 use bevy::prelude::*;
 use bevy::tasks::{AsyncComputeTaskPool, Task};
 use timefly_core::discoveries::Find;
+use timefly_core::transport::arrivals;
 use timefly_core::transport::stock::Car as Engine;
-use timefly_core::transport::subway::Station;
 use timefly_core::transport::subway::trains::{Service, Sound, Stage, Stock, services};
+use timefly_core::transport::subway::{Station, stations};
 use timefly_railways::subway::trains::{
     Block, Cabin, Car, Fleet, Pose, TrackEnd, Way, fleet, signs, slide_m,
 };
 use timefly_railways::subway::{Era, Plan};
 
+use super::clocks::Clocks;
 use super::{finished, seen, tunnel_part};
 use crate::audio::{Cue, SoundAt, SoundLoop, SoundTake, Voice, play_at, takes};
 use crate::scatter::ScatterAnchor;
@@ -260,6 +262,9 @@ struct Line {
 /// The trains of a station near the fly.
 pub(super) struct Trains {
     lines: Vec<Line>,
+    /// The station's number in the table.
+    index: usize,
+    clocks: Clocks,
     /// When they were last looked at (s).
     clock_s: Option<f64>,
 }
@@ -288,8 +293,11 @@ impl Trains {
                 lent: None,
             }
         });
+        let all = stations().iter();
         Self {
             lines: lines.collect(),
+            index: all.take_while(|s| s.stop != station.stop).count(),
+            clocks: Clocks::new(plan.clocks()),
             clock_s: None,
         }
     }
@@ -314,6 +322,20 @@ impl Trains {
         for line in &mut self.lines {
             line.run(frame, plan, station_root, last_s.unwrap_or(frame.clock_s));
         }
+        let (index, lines) = (self.index, &self.lines);
+        let next = |platform| {
+            let services: Vec<Service> = lines.iter().map(|l| l.service.clone()).collect();
+            arrivals::under(index, &services, platform, frame.era.year, frame.clock_s)
+        };
+        let (commands, meshes) = (&mut *frame.commands, &mut *frame.meshes);
+        self.clocks.show(
+            commands,
+            meshes,
+            frame.plain,
+            station_root,
+            frame.clock_s,
+            next,
+        );
     }
 }
 

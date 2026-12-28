@@ -3,11 +3,12 @@
 use bevy_math::{Vec2, Vec3};
 use timefly_core::transport::elevated::Station;
 
+use super::super::clocks::{self, PlatformClocks};
 use super::super::letters;
 use super::super::paint::{ALL, dim};
 use super::super::posters::facing;
 use super::works::{Works, corners, strips};
-use super::{Level, Platform, TOP_M, left, up};
+use super::{Level, Platform, Raised, TOP_M, left, up};
 
 const THICK_M: f32 = 0.28;
 /// The least height (m) of a canopy over its platform, and how much its ridge is higher.
@@ -24,15 +25,7 @@ const COVERED: f32 = 0.58;
 
 /// The level number `index` of the station, with another over it if `roofed`.
 pub(super) fn level(works: &mut Works, level: &Level, station: &Station, roofed: bool) {
-    let length = level.axis.length();
-    let covered = if roofed {
-        [0.0, length]
-    } else {
-        [
-            length * (1.0 - COVERED) / 2.0,
-            length * (1.0 + COVERED) / 2.0,
-        ]
-    };
+    let covered = covered(level, roofed);
     for platform in &level.platforms {
         let build = Build {
             level,
@@ -52,6 +45,56 @@ pub(super) fn level(works: &mut Works, level: &Level, station: &Station, roofed:
         }
         build.names(works, station);
     }
+}
+
+/// How far along the level its platforms have a roof.
+fn covered(level: &Level, roofed: bool) -> [f32; 2] {
+    let length = level.axis.length();
+    if roofed {
+        [0.0, length]
+    } else {
+        [
+            length * (1.0 - COVERED) / 2.0,
+            length * (1.0 + COVERED) / 2.0,
+        ]
+    }
+}
+
+/// The countdown clocks under the roofs, between the signs with the station's name.
+pub(super) fn clocks(raised: &Raised) -> Vec<PlatformClocks> {
+    const DOWN_M: f32 = 0.42;
+    /// Clear of the post there.
+    const PAST_M: f32 = 1.0;
+    let mut all = Vec::new();
+    for (h, level) in raised.levels.iter().enumerate() {
+        let roofed = h + 1 < raised.levels.len();
+        let axis = &level.axis;
+        let [from, to] = covered(level, roofed);
+        let stops = axis.stops(from, to, 3.0 * BAY_M);
+        for (p, platform) in level.platforms.iter().enumerate() {
+            let build = Build {
+                level,
+                platform,
+                top: level.rails + TOP_M,
+                covered: [from, to],
+                roofed,
+            };
+            let mut clocks = PlatformClocks::new([h, p]);
+            let t = platform.middle();
+            for s in stops[1..stops.len() - 1].iter().step_by(2) {
+                let s = s + PAST_M;
+                if !build.in_well(s, t, clocks::HALF.x + 0.1) {
+                    let along = up(axis.dir(s), 0.0);
+                    let from = build.top + CANOPY_M;
+                    clocks.hang(build.at(s, t, CANOPY_M - DOWN_M), along, from);
+                }
+            }
+            if !clocks.is_empty() {
+                all.push(clocks);
+            }
+        }
+    }
+    all
 }
 
 struct Build<'a> {

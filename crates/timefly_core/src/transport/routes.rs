@@ -121,6 +121,13 @@ impl Stop {
         routes.iter().map(String::as_str)
     }
 
+    pub fn name(self) -> &'static str {
+        match self {
+            Stop::Under(i) => &subway::stations()[i].name,
+            Stop::Raised(i) => &elevated::stations()[i].name,
+        }
+    }
+
     /// Where it is, in metres east and north of the city's middle.
     pub fn place(self) -> DVec2 {
         let [lat, lon] = match self {
@@ -141,17 +148,24 @@ pub struct Onward {
     pub turns: bool,
 }
 
-/// Where a train of `route` goes on to from `here` in `year`, that leaves it in the direction
-/// `ahead` (east and north), or that came from the stop `from`. `number` tells the trains of
-/// several branches apart. `None` if the route has nowhere to go: no other stop of it is open.
-pub fn onward(
+/// A train at a stop: the open stops of its way, its own place among them, and whether it runs on
+/// toward the end of them.
+struct Heading {
+    way: Vec<Stop>,
+    at: usize,
+    up: bool,
+}
+
+/// How a train of `route` stands in its way at `here`, that leaves it in the direction `ahead`, or
+/// that came from the stop `from`.
+fn heading(
     route: &str,
     number: u64,
     year: CalendarYear,
     here: Stop,
     ahead: DVec2,
     from: Option<Stop>,
-) -> Option<Onward> {
+) -> Option<Heading> {
     let open = |way: &Way| -> Vec<Stop> {
         let stops = way.stops.iter().copied();
         stops.filter(|s| s.is_open(year)).collect()
@@ -163,7 +177,11 @@ pub fn onward(
     {
         ways.retain(|w| w.contains(&from));
     }
-    let way = ways.get(number as usize % ways.len().max(1))?;
+    let nth = number as usize % ways.len().max(1);
+    if nth >= ways.len() {
+        return None;
+    }
+    let way = ways.swap_remove(nth);
     let at = way.iter().position(|s| *s == here)?;
     // By the stop it came from, else by which neighbour lies more nearly ahead.
     let up = match from.and_then(|f| way.iter().position(|s| *s == f)) {
@@ -184,6 +202,21 @@ pub fn onward(
             }
         }
     };
+    Some(Heading { way, at, up })
+}
+
+/// Where a train of `route` goes on to from `here` in `year`, that leaves it in the direction
+/// `ahead` (east and north), or that came from the stop `from`. `number` tells the trains of
+/// several branches apart. `None` if the route has nowhere to go: no other stop of it is open.
+pub fn onward(
+    route: &str,
+    number: u64,
+    year: CalendarYear,
+    here: Stop,
+    ahead: DVec2,
+    from: Option<Stop>,
+) -> Option<Onward> {
+    let Heading { way, at, up } = heading(route, number, year, here, ahead, from)?;
     let step = |i: usize, up: bool| if up { Some(i + 1) } else { i.checked_sub(1) };
     let get = |i: Option<usize>| i.and_then(|i| way.get(i)).copied();
     let (turns, up) = match get(step(at, up)) {
@@ -196,6 +229,25 @@ pub fn onward(
         after: get(step(next, up)),
         turns,
     })
+}
+
+/// The end of the line that such a train is bound for: the other one, where it is at one.
+pub fn bound_for(
+    route: &str,
+    number: u64,
+    year: CalendarYear,
+    here: Stop,
+    ahead: DVec2,
+    from: Option<Stop>,
+) -> Option<Stop> {
+    let Heading { way, at, up } = heading(route, number, year, here, ahead, from)?;
+    let last = way.len() - 1;
+    let end = if (up && at < last) || at == 0 {
+        last
+    } else {
+        0
+    };
+    way.get(end).copied()
 }
 
 /// Which of `trains`, the services of the underground station `index`, a train of `route` comes in

@@ -10,6 +10,7 @@
 //! from its datum ([`Station::datum`]).
 
 mod city_hall;
+mod clocks;
 mod interior;
 mod joined;
 mod letters;
@@ -23,12 +24,14 @@ use bevy_math::{DVec2, DVec3, Vec2, Vec3, Vec3Swizzles};
 use timefly_core::deep_time::CalendarYear;
 use timefly_core::flight::obstacles::{Obstacle, SlabBottom};
 use timefly_core::flight::underground::Room;
+use timefly_core::transport::arrivals::has_clocks;
 use timefly_core::transport::subway::{
     BED_M, Chamber, Design, LANDING_M, OPEN_M, PASSAGE_HALF_M, SLOPE, STAIR_HALF_M, STAIR_WALL_M,
     Site, Station,
 };
 use timefly_geom::Hole;
 
+pub use clocks::{PlatformClocks, Row};
 pub use interior::{Interior, interior};
 pub use paint::{herringbone_texture, tile_texture};
 use street::SIDEWALK_M;
@@ -52,6 +55,8 @@ const OVERLAP_M: f64 = 0.3;
 const WALL_M: f32 = 0.3;
 /// How high (m) over the street the railings stop the fly.
 const RAILING_M: f32 = 1.1;
+/// How far apart (m) the signs with the station's name hang over a platform.
+const SIGNS_EVERY_M: f32 = 27.4;
 /// How high (m) over the street a fly over a stair counts as in it.
 const OVER_STREET_M: f64 = 1.6;
 
@@ -628,6 +633,53 @@ impl Plan {
                 pieces
             })
             .collect()
+    }
+
+    /// Whether a stair goes through the space over `p` between the heights `low` and `high`.
+    fn in_a_stair(&self, p: Vec2, low: f32, high: f32) -> bool {
+        self.runs.iter().any(|r| {
+            let quad = r.plan(-0.8, r.length + 0.5, r.half + STAIR_WALL_M as f32 + 0.35);
+            r.foot() < high && r.top.y > low && inside(p, p + Vec2::splat(1e-3), &quad).is_some()
+        })
+    }
+
+    /// The countdown clocks over its platforms, between the signs with its name.
+    pub fn clocks(&self) -> Vec<PlatformClocks> {
+        /// How far (m) a clock hangs under the ceiling, and from a sign or a stair at the least.
+        const DOWN_M: f32 = 0.72;
+        const CLEAR_M: f32 = 2.0;
+        if self.design == Design::CityHall || !has_clocks(self.era.year) {
+            return Vec::new();
+        }
+        let mut all = Vec::new();
+        for (h, hall) in self.halls.iter().enumerate() {
+            for (p, [left, right]) in hall.platforms.iter().enumerate() {
+                let mid: Vec<Vec2> = left.iter().zip(right).map(|(a, b)| (a + b) / 2.0).collect();
+                let signs: Vec<Vec2> = spaced(&mid, SIGNS_EVERY_M).map(|s| s.0).collect();
+                let top = hall.floor + hall.height;
+                let y = top - DOWN_M;
+                let free = |(at, _): &(Vec2, Vec2)| {
+                    signs.iter().all(|s| s.distance(*at) > CLEAR_M)
+                        && !self.in_a_stair(*at, y - 0.5, y + 0.5)
+                };
+                let mut clocks = PlatformClocks::new([h, p]);
+                let places: Vec<(Vec2, Vec2)> = spaced(&mid, 1.0).filter(free).collect();
+                // Three to a full train's length, each as near to its best place as may be.
+                for share in [1, 3, 5] {
+                    let best = mid[0].lerp(mid[mid.len() - 1], share as f32 / 6.0);
+                    let near = places
+                        .iter()
+                        .min_by(|a, b| a.0.distance(best).total_cmp(&b.0.distance(best)));
+                    if let Some(&(at, dir)) = near.filter(|n| n.0.distance(best) < 12.0) {
+                        clocks.hang(Vec3::new(at.x, y, at.y), Vec3::new(dir.x, 0.0, dir.y), top);
+                    }
+                }
+                if !clocks.is_empty() {
+                    all.push(clocks);
+                }
+            }
+        }
+        all
     }
 
     /// The floor the street stairs arrive on.

@@ -15,7 +15,8 @@ use super::letters::{self, Board};
 use super::paint::{ALL, Colour, Faces, Paint, STANDING, TILE_M, dim, rgb};
 use super::posters;
 use super::{
-    BODY_HALF_M, BuiltHall, Era, Plan, Run, TUNNEL_M, Use, Wall, city_hall, inside, joined, spaced,
+    BODY_HALF_M, BuiltHall, Era, Plan, Run, SIGNS_EVERY_M, TUNNEL_M, Use, Wall, city_hall, inside,
+    joined, spaced,
 };
 
 /// The parts of a station's inside: its tiled faces, its plain ones and its lights, and vaults of
@@ -160,6 +161,9 @@ pub fn interior(plan: &Plan, station: &Station, era: Era) -> Interior {
         Design::GrandCentral | Design::TimesSquare => joined::build(&mut w),
     }
     w.turnstiles();
+    for clocks in plan.clocks() {
+        clocks.cases(&mut w.plain);
+    }
     Interior {
         tiled: w.tiled.mesh(),
         plain: w.plain.mesh(),
@@ -197,10 +201,7 @@ fn near_line(p: Vec2, line: &[Vec2]) -> bool {
 
 impl Works<'_> {
     fn in_a_stair(&self, p: Vec2, low: f32, high: f32) -> bool {
-        self.plan.runs.iter().any(|r| {
-            let quad = r.plan(-0.8, r.length + 0.5, r.half + STAIR_WALL_M as f32 + 0.35);
-            r.foot() < high && r.top.y > low && inside(p, p + Vec2::splat(1e-3), &quad).is_some()
-        })
+        self.plan.in_a_stair(p, low, high)
     }
 
     /// Whether this wall of a hall stands on a track bed.
@@ -668,7 +669,7 @@ impl Works<'_> {
         let height = 0.15;
         let wide = letters::width(&name, height) + 0.3 + discs as f32 * 0.3;
         for [left, right] in &hall.platforms {
-            for (p, dir) in spaced(&midway(left, right), 27.4) {
+            for (p, dir) in spaced(&midway(left, right), SIGNS_EVERY_M) {
                 if self.in_a_stair(p, y - 0.4, y + 0.4) {
                     continue;
                 }
