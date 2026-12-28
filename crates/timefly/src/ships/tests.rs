@@ -929,7 +929,8 @@ fn a_boat_is_spawned_with_all_its_kit() {
                 .filter(|e| world.get::<ShipStroke>(**e).is_some());
             let wheels = usize::from(kit.wheel.is_some());
             let scopes = usize::from(kit.scope.is_some());
-            let crew = if furled { 0 } else { 2 * kit.crew.len() };
+            let limbs = kit.crew.iter().map(|limb| limb.motions.len());
+            let crew = if furled { 0 } else { limbs.sum() };
             assert_eq!(strokes.count(), oars + wheels + screws + scopes + crew);
             let sails: Vec<Visibility> = parts
                 .iter()

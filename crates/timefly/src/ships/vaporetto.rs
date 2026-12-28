@@ -118,6 +118,7 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
         fullness: if look.steam { 4.0 } else { 7.0 },
         floor: 0.6,
         lopsided_m: 0.0,
+        transom: 0.0,
     };
     let (mut gloss, mut matte, mut metal) =
         (Layers::default(), Layers::default(), Layers::default());
