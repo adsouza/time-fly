@@ -22,6 +22,8 @@ pub(super) fn build(
     let mut works = Works {
         body: Paint::default(),
         glow: Paint::default(),
+        ads: Paint::default(),
+        hung: station.name.len() * 5,
         solid: Vec::new(),
         look: Look::of(era),
         near,
@@ -44,6 +46,7 @@ pub(super) fn build(
     let model = RaisedModel {
         body: works.body.mesh(),
         glow: (!works.glow.is_empty()).then(|| works.glow.mesh()),
+        ads: (!works.ads.is_empty()).then(|| works.ads.mesh()),
     };
     (model, works.solid)
 }

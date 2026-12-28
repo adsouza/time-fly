@@ -8,10 +8,12 @@
 
 use bevy_math::{Vec2, Vec3, Vec3Swizzles};
 use bevy_mesh::Mesh;
+use timefly_core::ads;
 use timefly_core::transport::subway::{BED_M, Design, Division, STAIR_WALL_M, Station};
 
 use super::letters::{self, Board};
 use super::paint::{ALL, Colour, Faces, Paint, STANDING, TILE_M, dim, rgb};
+use super::posters;
 use super::{
     BODY_HALF_M, BuiltHall, Era, Plan, Run, TUNNEL_M, Use, Wall, city_hall, inside, joined, spaced,
 };
@@ -22,6 +24,8 @@ pub struct Interior {
     pub tiled: Mesh,
     pub plain: Mesh,
     pub glow: Mesh,
+    /// The advertisements on the walls, which are on the year's sheet of them.
+    pub ads: Mesh,
     pub woven: Option<Mesh>,
     /// What shuts the tunnels off a little way past the halls' ends. A train that the fly rides
     /// goes on through there.
@@ -46,6 +50,12 @@ const BAND_HIGH_M: f32 = 2.42;
 const RISER_M: f32 = 0.175;
 const NAME_EVERY_M: f32 = 13.7;
 
+/// What a station's own choices are made by.
+fn seed(station: &Station) -> u32 {
+    let stop = station.stop.bytes();
+    stop.fold(7, |h, b| h.wrapping_mul(31).wrapping_add(u32::from(b)))
+}
+
 /// A station's own colours.
 pub(super) struct Look {
     tile: Colour,
@@ -58,10 +68,7 @@ pub(super) struct Look {
 
 impl Look {
     fn of(station: &Station) -> Self {
-        let seed = station
-            .stop
-            .bytes()
-            .fold(7u32, |h, b| h.wrapping_mul(31).wrapping_add(u32::from(b)));
+        let seed = seed(station);
         let pick = |of: &[u32], salt: u32| rgb(of[(seed / salt) as usize % of.len()]);
         let steel = pick(
             &[0x2f5d46, 0x27466e, 0x6b2a2a, 0x57605f, 0x8a7a3e, 0x35606b],
@@ -111,6 +118,9 @@ pub(super) struct Works<'a> {
     pub glow: Paint,
     pub woven: Paint,
     ends: Paint,
+    ads: Paint,
+    /// How many of those hang so far.
+    hung: usize,
 }
 
 /// Everything under the street of `plan`, in the metres of its origin.
@@ -125,6 +135,8 @@ pub fn interior(plan: &Plan, station: &Station, era: Era) -> Interior {
         glow: Paint::default(),
         woven: Paint::default(),
         ends: Paint::default(),
+        ads: Paint::default(),
+        hung: seed(station) as usize % ads::PLACES,
     };
     for wall in plan.walls.iter().filter(|w| plan.is_plain(w.kind)) {
         w.wall(wall);
@@ -154,6 +166,7 @@ pub fn interior(plan: &Plan, station: &Station, era: Era) -> Interior {
         glow: w.glow.mesh(),
         woven: (!w.woven.is_empty()).then(|| w.woven.mesh()),
         ends: w.ends.mesh(),
+        ads: w.ads.mesh(),
     }
 }
 
@@ -273,6 +286,7 @@ impl Works<'_> {
         let height = if own_band { 0.2 } else { 0.24 };
         let wide = letters::width(&name, height) + 0.36;
         if length < wide + 0.6 || !(platform || length > 9.0) {
+            self.posters(wall, &[], 0.0);
             return;
         }
         // Text runs to the reader's right: the way of the wall as seen from the room.
@@ -288,8 +302,12 @@ impl Works<'_> {
             1.62
         };
         let l = Light::WALL;
-        for i in 0..count {
-            let at = wall.from + along / length * (first + i as f32 * NAME_EVERY_M);
+        let places: Vec<_> = (0..count)
+            .map(|i| first + i as f32 * NAME_EVERY_M)
+            .collect();
+        self.posters(wall, &places, if own_band { 0.0 } else { wide + 0.2 });
+        for s in places {
+            let at = wall.from + along / length * s;
             let board = Board {
                 centre: up(at, wall.floor + y) + up(wall.inward, 0.0) * 0.012,
                 along: up(dir, 0.0),
@@ -323,6 +341,31 @@ impl Works<'_> {
                 );
             }
             board.write(&mut self.plain, &name, Vec2::ZERO, height, 0.014, ink);
+        }
+    }
+
+    /// The posters on a wall, clear of the station's `names`, which are `wide`.
+    fn posters(&mut self, wall: &Wall, names: &[f32], wide: f32) {
+        const MIDDLE_M: f32 = 1.3;
+        // Old City Hall was built without any.
+        if self.station.design == Design::CityHall {
+            return;
+        }
+        let along = wall.to - wall.from;
+        let length = along.length();
+        let way = along / length.max(1e-3);
+        let out = up(wall.inward, 0.0);
+        for s in posters::between(length, names, wide) {
+            let centre = up(wall.from + way * s, wall.floor + MIDDLE_M);
+            let ends = [-1.0, 1.0].map(|e| wall.from + way * (s + e * posters::POSTER_M.x));
+            let (low, high) = (centre.y - 0.6, centre.y + 0.6);
+            if ends.iter().any(|&p| self.in_a_stair(p, low, high)) {
+                continue;
+            }
+            let board = posters::facing(centre, up(way, 0.0), out);
+            let paints = (&mut self.plain, &mut self.ads);
+            posters::poster(paints, &board, self.look.steel, self.hung, Light::WALL);
+            self.hung += 1;
         }
     }
 

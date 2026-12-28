@@ -207,7 +207,7 @@ fn a_station_has_its_walls_and_its_name() {
             let count = |m: &bevy_mesh::Mesh| m.count_vertices();
             assert!(count(&inside.tiled) > 500, "{}", station.name);
             // Times Square is four stations.
-            let most = if stop == "127" { 320_000 } else { 260_000 };
+            let most = if stop == "127" { 320_000 } else { 265_000 };
             assert!(
                 count(&inside.plain) < most,
                 "{} {}",

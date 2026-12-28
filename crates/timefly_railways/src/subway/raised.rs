@@ -252,6 +252,8 @@ pub struct RaisedModel {
     pub body: Mesh,
     /// The lamps, and the faces in shade: as bright as they are painted.
     pub glow: Option<Mesh>,
+    /// The advertisements on its screens, which are on the year's sheet of them.
+    pub ads: Option<Mesh>,
 }
 
 impl Raised {

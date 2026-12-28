@@ -36,6 +36,7 @@ impl Rider {
         app.init_resource::<Underground>()
             .init_resource::<SubwayObstacles>()
             .init_resource::<FlyCarry>()
+            .init_resource::<crate::scene::AdSheet>()
             .init_resource::<FlyState>()
             .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::ZERO))
             .add_systems(Update, sync);

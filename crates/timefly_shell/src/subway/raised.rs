@@ -341,6 +341,11 @@ impl Timetable {
 }
 
 impl Elevated {
+    /// Whether any station is near.
+    pub fn any(&self) -> bool {
+        !self.stations.is_empty()
+    }
+
     /// Takes everything down; whether there was anything.
     pub fn clear(&mut self, commands: &mut Commands) -> bool {
         let old = std::mem::take(self);
@@ -457,6 +462,13 @@ impl Elevated {
             if let Some(glow) = built.model.glow {
                 commands.spawn((
                     part(meshes.add(glow), &paints.globes),
+                    bevy::light::NotShadowCaster,
+                    ChildOf(root),
+                ));
+            }
+            if let Some(ads) = built.model.ads {
+                commands.spawn((
+                    part(meshes.add(ads), &paints.ads),
                     bevy::light::NotShadowCaster,
                     ChildOf(root),
                 ));

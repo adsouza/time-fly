@@ -81,6 +81,7 @@ fn step_of(lit: f32) -> usize {
 struct CarMeshes {
     body: Handle<Mesh>,
     inside: Handle<Mesh>,
+    ads: Handle<Mesh>,
     riders: Handle<Mesh>,
     shut: Handle<Mesh>,
     leaves: [Handle<Mesh>; 2],
@@ -91,6 +92,7 @@ impl CarMeshes {
         Self {
             body: meshes.add(car.body),
             inside: meshes.add(car.inside),
+            ads: meshes.add(car.ads),
             riders: meshes.add(car.riders),
             shut: meshes.add(car.shut),
             leaves: [car.fore, car.aft].map(|m| meshes.add(m)),
@@ -268,6 +270,7 @@ pub(super) struct Frame<'a, 'w, 's> {
     pub meshes: &'a mut Assets<Mesh>,
     pub cars: &'a CarPaints,
     pub plain: &'a Handle<StandardMaterial>,
+    pub ads: &'a Handle<StandardMaterial>,
     pub yard: &'a mut Yard,
     pub era: Era,
     pub clock_s: f64,
@@ -564,6 +567,7 @@ impl Running {
             };
             let straight = Transform::default();
             hang(&meshes.inside, frame.plain, straight);
+            hang(&meshes.ads, frame.ads, straight);
             let riders = hang(&meshes.riders, frame.plain, straight);
             let side = own_side(side, pose.turned);
             let shut = hang(&meshes.shut, outside, facing(-side));

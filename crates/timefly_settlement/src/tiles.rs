@@ -724,6 +724,8 @@ pub struct TileLayout {
     pub mapped_grounds: Vec<Ground>,
     /// The nets, hoops, walls and fences of its mapped courts ([`crate::courts`]).
     pub courts: Vec<crate::courts::PlacedCourts>,
+    /// The advertisements round Times Square ([`crate::billboards`]).
+    pub billboards: Vec<crate::billboards::Billboard>,
     /// Scattered onshore oilfield pads inside this tile ([`crate::oilfields`]).
     pub oil_pads: Vec<crate::oilfields::PlacedOilPad>,
 }
@@ -1064,6 +1066,7 @@ pub struct TileJob {
     mapped_playgrounds: Vec<Playground>,
     mapped_grounds: Vec<Ground>,
     courts: Vec<crate::courts::PlacedCourts>,
+    billboards: Vec<crate::billboards::Billboard>,
     oil_pads: Vec<crate::oilfields::PlacedOilPad>,
     oilfields_laid: bool,
     paddocks_laid: bool,
@@ -1713,6 +1716,7 @@ impl TileJob {
             mapped_playgrounds: Vec::new(),
             mapped_grounds: Vec::new(),
             courts: Vec::new(),
+            billboards: Vec::new(),
             oil_pads: Vec::new(),
             oilfields_laid: false,
             paddocks_laid: false,
@@ -2950,6 +2954,8 @@ impl TileJob {
         let crossings = self.survey.crossings.clone();
         crate::street_signs::seat::put_up(&mut self.survey, &self.buildings, source, &ground);
         let rect = self.key.rect();
+        self.billboards =
+            crate::billboards::hang(&self.survey, &self.buildings, source, &rect, &ground);
         street_bins::put_out(
             &mut self.survey,
             &crossings,
@@ -3795,6 +3801,7 @@ impl TileJob {
             mapped_playgrounds: self.mapped_playgrounds,
             mapped_grounds: self.mapped_grounds,
             courts: self.courts,
+            billboards: self.billboards,
             oil_pads: self.oil_pads,
         }
     }

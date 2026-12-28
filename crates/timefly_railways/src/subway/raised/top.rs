@@ -3,8 +3,9 @@
 use bevy_math::{Vec2, Vec3};
 use timefly_core::transport::elevated::Station;
 
-use super::super::letters::{self, Board};
+use super::super::letters;
 use super::super::paint::{ALL, dim};
+use super::super::posters::facing;
 use super::works::{Works, corners, strips};
 use super::{Level, Platform, TOP_M, left, up};
 
@@ -313,7 +314,16 @@ impl Build<'_> {
         );
         let axis = &self.level.axis;
         let [from, to] = self.covered;
-        for &[a, b] in axis.stops(from, to, 3.0 * BAY_M).array_windows() {
+        let stops = axis.stops(from, to, 3.0 * BAY_M);
+        if let Some((edge, out)) = self.platform.back() {
+            // Posters on the screen, halfway between the names.
+            for &s in &stops[1..stops.len() - 1] {
+                let centre = self.at(s, edge - out * 0.17, 1.55);
+                let towards = up(left(axis.dir(s)), 0.0) * -out;
+                works.poster(&facing(centre, up(axis.dir(s), 0.0), towards));
+            }
+        }
+        for &[a, b] in stops.array_windows() {
             let s = (a + b) / 2.0;
             let along = up(axis.dir(s), 0.0);
             let across = up(left(axis.dir(s)), 0.0);
@@ -322,30 +332,21 @@ impl Build<'_> {
                 Some((edge, out)) => {
                     let out = -out;
                     let centre = self.at(s, edge + out * 0.17, 1.72);
-                    let facing = across * out;
-                    works.board(board(centre, along, facing), half, &name);
+                    let towards = across * out;
+                    works.board(facing(centre, along, towards), half, &name);
                 }
                 // Under the canopy, to either side.
                 None if !self.in_well(s, self.platform.middle(), 0.6) => {
                     let y = if self.roofed { 2.7 } else { CANOPY_M - 0.35 };
                     let centre = self.at(s, self.platform.middle(), y);
                     for side in [1.0, -1.0] {
-                        let facing = across * side;
-                        works.board(board(centre + facing * 0.04, along, facing), half, &name);
+                        let towards = across * side;
+                        let centre = centre + towards * 0.04;
+                        works.board(facing(centre, along, towards), half, &name);
                     }
                 }
                 None => {}
             }
         }
     }
-}
-
-/// A board that faces `out`, its lines running left to right for whoever reads it.
-pub(super) fn board(centre: Vec3, along: Vec3, out: Vec3) -> Board {
-    let along = if out.cross(along).y > 0.0 {
-        along
-    } else {
-        -along
-    };
-    Board { centre, along, out }
 }

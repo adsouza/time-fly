@@ -48,7 +48,7 @@ use crate::application::view::Underground;
 use crate::railways::ElevatedLines;
 use crate::scatter::ScatterAnchor;
 use crate::scene::obstacles::SubwayObstacles;
-use crate::scene::{TERRAIN_LAYER, TUNNEL_LAYER};
+use crate::scene::{AdSheet, TERRAIN_LAYER, TUNNEL_LAYER};
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
 
 /// How far (m) from the fly the entrances on the street are drawn.
@@ -70,6 +70,7 @@ impl Plugin for SubwayPlugin {
         app.init_resource::<Underground>()
             .init_resource::<SubwayObstacles>()
             .init_resource::<FlyCarry>()
+            .init_resource::<AdSheet>()
             .add_systems(Update, sync.in_set(CarrySystems).after(TerrainSceneSystems));
     }
 }
@@ -106,6 +107,7 @@ struct Paints {
     tiled: Handle<StandardMaterial>,
     woven: Handle<StandardMaterial>,
     plain: Handle<StandardMaterial>,
+    ads: Handle<StandardMaterial>,
     cars: CarPaints,
 }
 
@@ -152,6 +154,7 @@ struct Drawing<'w> {
     meshes: ResMut<'w, Assets<Mesh>>,
     materials: ResMut<'w, Assets<StandardMaterial>>,
     images: ResMut<'w, Assets<Image>>,
+    ads: ResMut<'w, AdSheet>,
 }
 
 fn sync(
@@ -173,6 +176,9 @@ fn sync(
         .as_ref()
         .is_some_and(|(s, _)| net.grid.ptr_eq(&Arc::downgrade(&s.grid)));
     let mut changed = !same && net.clear(&mut commands);
+    if !same && assets.ads.wanted().is_some() {
+        assets.ads.put_away();
+    }
     let mut cars = (Vec::new(), Vec::new(), false);
     if let Some((scene, fly)) = current {
         net.grid = Arc::downgrade(&scene.grid);
@@ -192,11 +198,12 @@ fn sync(
             year: scene.grid.spec.snapshot.year(),
         };
         changed |= build(net, &mut commands, &mut assets, era, eye);
+        if assets.ads.wanted().is_none() && (!net.near.is_empty() || net.elevated.any()) {
+            assets.ads.ask(era.year);
+        }
         // Where the tracks are being laid again, both are there for a moment.
         net.elevated.follow(&mut commands, lines.iter().last());
-        let paints = net
-            .paints
-            .get_or_insert_with(|| Paints::new(&mut assets.materials, &mut assets.images));
+        let paints = net.paints.get_or_insert_with(|| Paints::new(&mut assets));
         let meshes = &mut *assets.meshes;
         changed |= net
             .elevated
@@ -318,17 +325,11 @@ fn build(
     era: Era,
     eye: DVec2,
 ) -> bool {
-    let Drawing {
-        meshes,
-        materials,
-        images,
-    } = assets;
     let mut more = false;
     let wanted = net.wanted.map(|i| stations::stations()[i].stop.as_str());
     for near in net.near.values_mut() {
-        let paints = net
-            .paints
-            .get_or_insert_with(|| Paints::new(materials, images));
+        let paints = net.paints.get_or_insert_with(|| Paints::new(assets));
+        let meshes = &mut *assets.meshes;
         if let Some(mut laid) = finished(&mut near.laying) {
             let street = laid.street.take().expect("a station's street, drawn once");
             near.root = Some(spawn_street(commands, meshes, paints, &laid.plan, street));
@@ -382,6 +383,7 @@ fn run_trains(
         meshes: &mut assets.meshes,
         cars: &paints.cars,
         plain: &paints.plain,
+        ads: &paints.ads,
         yard: &mut net.yard,
         era,
         clock_s,
@@ -494,6 +496,7 @@ fn spawn_inside(
             part(meshes.add(built.glow), &paints.globes),
             NotShadowCaster,
         ))
+        .with_child((part(meshes.add(built.ads), &paints.ads), NotShadowCaster))
         .id();
     let ends = commands
         .spawn((
@@ -525,7 +528,8 @@ fn publish(net: &Network, underground: &mut Underground, obstacles: &mut SubwayO
 }
 
 impl Paints {
-    fn new(materials: &mut Assets<StandardMaterial>, images: &mut Assets<Image>) -> Self {
+    fn new(assets: &mut Drawing) -> Self {
+        let (materials, images) = (&mut *assets.materials, &mut *assets.images);
         // Under the street there is no sun: the colours are as bright as the lamps leave them.
         let unlit = StandardMaterial {
             unlit: true,
@@ -547,6 +551,7 @@ impl Paints {
                 ..unlit.clone()
             }),
             plain: materials.add(unlit),
+            ads: assets.ads.material(materials),
             cars: CarPaints::new(materials),
         }
     }
@@ -600,6 +605,7 @@ mod tests {
         app.init_resource::<Underground>()
             .init_resource::<SubwayObstacles>()
             .init_resource::<FlyCarry>()
+            .init_resource::<AdSheet>()
             .init_resource::<FlyState>()
             .add_systems(Update, sync);
         app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(0., 60., 0.);
@@ -635,6 +641,7 @@ mod tests {
         app.init_resource::<Underground>()
             .init_resource::<SubwayObstacles>()
             .init_resource::<FlyCarry>()
+            .init_resource::<AdSheet>()
             .init_resource::<FlyState>()
             .insert_resource(Time::<()>::default())
             .add_systems(Update, sync);
@@ -671,6 +678,7 @@ mod tests {
         app.init_resource::<Underground>()
             .init_resource::<SubwayObstacles>()
             .init_resource::<FlyCarry>()
+            .init_resource::<AdSheet>()
             .init_resource::<FlyState>()
             .add_systems(Update, sync);
         app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(0., 60., 0.);
