@@ -8,7 +8,6 @@ mod constellation;
 mod domino;
 mod douglass;
 mod fort_mchenry;
-mod letters;
 mod maritime;
 mod pratt;
 mod roundhouse;
@@ -55,7 +54,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
 impl Site<'_> {
     /// Something drawn about its own origin, then stood at `at` with its `+x` turned `yaw`
     /// (radians) toward `+z`.
-    fn set_down(&mut self, at: [f32; 2], yaw: f32, draw: impl FnOnce(&mut Site)) {
+    pub(super) fn set_down(&mut self, at: [f32; 2], yaw: f32, draw: impl FnOnce(&mut Site)) {
         let mut own = Site::new(self.lod, self.phase, self.founded);
         draw(&mut own);
         self.m.extend_placed(own.0.m, at.into(), yaw);

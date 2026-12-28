@@ -5,8 +5,9 @@ available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 See [OpenStreetMap copyright and attribution](https://www.openstreetmap.org/copyright).
 Its tiles come from [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://openmaptiles.org).
 
-It holds the streets that the game's double-deckers drive on at the present stop, with the bus
-stops and the traffic lights along them. It covers inner London, out to about the North and South
+It holds the streets that the game's double-deckers drive on, with the bus stops and the traffic
+lights along them. The buses of the older stops, back to 1857, use the same streets where the
+game draws them, and go by the signals drawn there instead of the lights below. It covers inner London, out to about the North and South
 Circular Roads: 6,381 stretches of street (986 of 1,111 km of main streets), 4,210 stops and
 6,502 lights. Desktop and web builds embed it.
 
