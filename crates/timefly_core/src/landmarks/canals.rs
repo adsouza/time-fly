@@ -587,16 +587,22 @@ struct Claim {
     raise: bool,
 }
 
-/// Write the region's canals holding water into its inner field ([module docs](self)). `sounding`
-/// tells the water off their mouths ([`crate::terrain::drawn::sounding`]).
-pub fn grade(grid: &mut RegionGrid, courses: &Courses, sounding: Sounding) {
+/// Write the region's canals holding water into its inner field ([module docs](self)).
+pub fn grade(grid: &mut RegionGrid, courses: &Courses) {
     let pieces = for_region(courses, &grid.spec);
     grade_pieces(&mut grid.inner, &pieces);
     if grid.inner.spacing_m() <= MAX_GRADED_STEP_M {
+        grid.inner.ground_features_mut().extend(dug(&pieces));
+    }
+}
+
+/// Dredge the shoals off the mouths of the region's walled canals ([`dredged`]), once its shores
+/// are laid. `sounding` tells the water there ([`crate::terrain::drawn::sounding`]).
+pub fn dredge(grid: &mut RegionGrid, courses: &Courses, sounding: Sounding) {
+    if grid.inner.spacing_m() <= MAX_GRADED_STEP_M {
+        let pieces = for_region(courses, &grid.spec);
         let dredged = dredged(&pieces, &|p| sounding(grid, p));
-        let features = grid.inner.ground_features_mut();
-        features.extend(dug(&pieces));
-        features.extend(dredged);
+        grid.inner.ground_features_mut().extend(dredged);
     }
 }
 

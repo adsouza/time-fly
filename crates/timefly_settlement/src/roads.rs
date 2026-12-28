@@ -386,20 +386,32 @@ fn duplicates(
     })
 }
 
+/// The paints of the roads made of stone in tar: a street known to be asphalt, any other street
+/// since 1850 (broken stone at first, then bound with tar), and a freeway.
+pub const ASPHALT: [u8; 3] = [91, 91, 89];
+pub const STREET: [u8; 3] = [120, 116, 111];
+pub const FREEWAY: [u8; 3] = [70, 74, 78];
+
+/// Whether a road painted `colour` is one of those, drawn with their rough texture. Earth tracks,
+/// cobbles, flagstones and footways are not.
+pub fn tarred(colour: [u8; 3]) -> bool {
+    [ASPHALT, STREET, FREEWAY].contains(&colour)
+}
+
 impl Road {
     /// The road's paint in `year`: conjectural, by surface, a path, or a plain road before or
     /// after 1850.
     fn colour(&self, year: YearCe) -> [u8; 3] {
         match (self.surface, self.path, self.conjectural) {
             (_, _, 1) => [153, 136, 105],
-            (1, _, _) => [91, 91, 89],
+            (1, _, _) => ASPHALT,
             (2, _, _) => [147, 140, 128],
             (3, _, _) => [156, 147, 129],
             (4, _, _) => [159, 134, 104],
             (0, 1, _) if year >= 2026. => [144, 142, 136],
             (_, 1, _) => [159, 134, 104],
             _ if year < 1850. => [157, 136, 111],
-            _ => [120, 116, 111],
+            _ => STREET,
         }
     }
 
@@ -451,7 +463,7 @@ impl Road {
             Surface::Earth => [157, 136, 111],
             Surface::Cobbles | Surface::Setts | Surface::Stone => [147, 140, 128],
             Surface::Plaster => [178, 170, 152],
-            _ => [120, 116, 111],
+            _ => STREET,
         }
     }
 

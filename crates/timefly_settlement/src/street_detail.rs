@@ -18,7 +18,7 @@ use crate::frontages::StreetFrontages;
 use crate::prelude::*;
 use bevy_math::DVec2;
 use timefly_core::settlement::OrientedRect;
-use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, SignLanguage};
+use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, ShopEra, SignLanguage};
 use timefly_core::settlement::city::street_detail::{
     CYCLE_LANE_M, CYCLE_TRACK_M, Cycle, KERB_M, Kind, LampStyle, Markings, Mounting, Placed, Sides,
     Sidewalk, Style, sidewalk_m,
@@ -83,6 +83,8 @@ const KERB: [u8; 3] = [150, 148, 143];
 const TRACK: [u8; 3] = [92, 92, 90];
 const RED_TRACK: [u8; 3] = [146, 74, 62];
 const GREEN_TRACK: [u8; 3] = [64, 146, 84];
+/// The cycle tracks and lanes, asphalt whatever its colour.
+pub const CYCLE_PAVING: [[u8; 3]; 3] = [TRACK, RED_TRACK, GREEN_TRACK];
 const PAINT: [u8; 3] = [228, 226, 218];
 const POLE: [u8; 3] = [72, 76, 78];
 const MAST_POLE: [u8; 3] = [118, 122, 120];
@@ -180,7 +182,8 @@ pub enum Piece {
         width: f32,
         height: f32,
         shop_id: u16,
-        lang: SignLanguage,
+        lang: Option<SignLanguage>,
+        era: ShopEra,
         emblem: PharmacyEmblem,
         wire_to: Option<Vec3>,
     },
@@ -1194,6 +1197,7 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
                 height,
                 shop_id,
                 lang,
+                era,
                 emblem,
                 wire_to,
             } => {
@@ -1205,6 +1209,7 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
                     *height,
                     *shop_id,
                     *lang,
+                    *era,
                     *emblem,
                     wire_to.map(|w| w - o),
                 );

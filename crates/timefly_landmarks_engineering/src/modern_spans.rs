@@ -1,5 +1,5 @@
 //! Forth's double cantilevers and Millau's continuous cable-stayed deck.
-use super::models::{Lod, Model};
+use super::models::{Finish, Lod, Model};
 use super::parts::{battered, block, face, lathe, solid, wire};
 use crate::geometry::taper;
 use crate::prelude::*;
@@ -108,7 +108,7 @@ pub fn millau(lod: Lod) -> Option<Model> {
         let a = -1230. + 2460. * i as f32 / n as f32;
         let b = -1230. + 2460. * (i + 1) as f32 / n as f32;
         let at = |x: f32, w: f32, dy: f32| Vec3::new(x, h(x) + dy, z(x) + w);
-        let deck = m.part(ROAD);
+        let deck = m.finished_part(Finish::Asphalt, ROAD);
         face(
             deck,
             &[

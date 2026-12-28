@@ -1899,12 +1899,16 @@ fn serdica_stands_dry_above_the_iskar_gorge() {
 fn venice_stands_low_over_its_lagoon() {
     use timefly_core::region::frame::EARTH_RADIUS_M;
     use timefly_core::terrain::{blended_height_m, blended_surface_m};
-    use timefly_worldgen::generate::RegionPrep;
+    use timefly_worldgen::generate::{RegionPrep, finalize_grid};
     let (lat, lon) = (45.4372, 12.3320);
     with_real_region(lat, lon, YearsBp(0.0).myr(), |hydro, field, spec| {
-        let grid = RegionPrep::new(spec, field, Some(hydro), None)
+        let mut grid = RegionPrep::new(spec, field, Some(hydro), None)
             .finish()
             .finish();
+        finalize_grid(
+            &mut grid,
+            Some(timefly_core::landmarks::canals::shipped_courses()),
+        );
         let basis = grid.spec.frame().basis();
         let mut dry = 0;
         for i in -10..=10 {
@@ -1932,13 +1936,13 @@ fn venices_canals_open_on_the_lagoon() {
     use timefly_core::flight::dive::ROOMY_DEPTH_M;
     use timefly_core::landmarks::canals;
     use timefly_core::terrain::drawn::sounding;
-    use timefly_worldgen::generate::RegionPrep;
+    use timefly_worldgen::generate::{RegionPrep, finalize_grid};
     let (lat, lon) = (45.4372, 12.3320);
     with_real_region(lat, lon, YearsBp(0.0).myr(), |hydro, field, spec| {
         let mut grid = RegionPrep::new(spec, field, Some(hydro), None)
             .finish()
             .finish();
-        canals::grade(&mut grid, canals::shipped_courses(), &sounding);
+        finalize_grid(&mut grid, Some(canals::shipped_courses()));
         let pieces = canals::for_region(canals::shipped_courses(), &grid.spec);
         let depth_m = |p: DVec2| sounding(&grid, p).map_or(0.0, |[_, depth_m]| depth_m);
         for (rio, from_start) in [
@@ -5812,10 +5816,10 @@ fn sea_animals_marked_from_the_air_are_the_ones_met_up_close() {
 #[test]
 #[ignore = "reads the real bake (frames, tiles, climate grids)"]
 fn narrow_harbours_draw_their_water_and_the_thames_is_drawn_once() {
+    use timefly_core::landmarks::canals;
     use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
-    use timefly_worldgen::generate::FieldKind;
-    use timefly_worldgen::generate::RegionPrep;
-    use timefly_worldgen::generate::river_tile_margin_m;
+    use timefly_core::terrain::{blended_height_m, blended_surface_m};
+    use timefly_worldgen::generate::{FieldKind, RegionPrep, finalize_grid, river_tile_margin_m};
     let years = YearsBp(0.0);
     let h = past_pass(0.0, true);
     let climate = baked_region_climate(0.0);
@@ -5838,11 +5842,18 @@ fn narrow_harbours_draw_their_water_and_the_thames_is_drawn_once() {
         ),
         (
             (40.705, -74.0),
-            &[(
-                "the East River under the Brooklyn Bridge",
-                40.7055,
-                -73.9975,
-            )],
+            &[
+                (
+                    "the East River under the Brooklyn Bridge",
+                    40.7055,
+                    -73.9975,
+                ),
+                (
+                    "the Harlem River at the Macombs Dam Bridge",
+                    40.8282,
+                    -73.9338,
+                ),
+            ],
         ),
         (
             (51.505, -0.09),
@@ -5905,47 +5916,30 @@ fn narrow_harbours_draw_their_water_and_the_thames_is_drawn_once() {
                 "a river is drawn beside the Thames: {drawn:?}"
             );
         }
-        let grid = generator.finish();
-        let f = &grid.inner;
-        let n = f.res() as usize;
-        let step = f.spacing_m();
-        let half = (n as f64 - 1.0) * 0.5;
-        let (hgt, level) = (f.elevation_m(), f.water_level_m());
-        let is_wet = |(r, c): (usize, usize)| level[r * n + c] > hgt[r * n + c];
-        let mut wet_by_probe = Vec::new();
+        let mut grid = generator.finish();
+        finalize_grid(&mut grid, Some(canals::shipped_courses()));
+        // As drawn, on the fine shore's nodes: the texels are wider apart than the narrows.
+        let step = grid.inner.spacing_m() / 8.0;
+        let node = |x: f64| (x / step).round() as i32;
+        let is_wet = |(r, c): (i32, i32)| {
+            let (x, z) = (f64::from(c) * step, f64::from(r) * step);
+            blended_surface_m(&grid, x, z) > blended_height_m(&grid, x, z) + 0.01
+        };
+        let mut probes = Vec::new();
         for &(name, la, lo) in water {
             let (x, z) = frame
                 .dir_to_local(geo_to_render(latlon_to_geo(la, lo)))
                 .unwrap();
-            let (c, r) = (
-                (x / step + half).floor() as usize,
-                (z / step + half).floor() as usize,
-            );
-            let wet: Vec<(usize, usize)> = [(r, c), (r, c + 1), (r + 1, c), (r + 1, c + 1)]
-                .into_iter()
-                .filter(|&t| is_wet(t))
-                .collect();
-            assert!(
-                wet.len() >= 2,
-                "{name}: {} of the 4 texels around it hold water",
-                wet.len()
-            );
-            wet_by_probe.push(wet);
+            let at = (node(z), node(x));
+            assert!(is_wet(at), "{name} is dry");
+            probes.push(at);
         }
-        if lat > 51.0 || water[0].0.contains("Hudson") {
-            // The Thames joins Westminster Bridge to Tower Bridge along texel sides, and the
-            // Hudson joins its two probes: two wet texels meeting only at a corner draw a land
-            // neck between them.
-            let (start, goal) = (wet_by_probe[1][0], &wet_by_probe[0]);
-            let span = if lat > 51.0 { 30 } else { 200 };
+        // One water joins them, however narrow (the Harlem River, the Thames).
+        if let [goal, start] = probes[..] {
+            let span = (goal.0.abs_diff(start.0)).max(goal.1.abs_diff(start.1)) + 100;
             let mut seen = std::collections::HashSet::from([start]);
             let mut queue = std::collections::VecDeque::from([start]);
-            let mut joined = false;
             while let Some((r, c)) = queue.pop_front() {
-                if goal.contains(&(r, c)) {
-                    joined = true;
-                    break;
-                }
                 for t in [(r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)] {
                     let near = t.0.abs_diff(start.0) < span && t.1.abs_diff(start.1) < span;
                     if near && is_wet(t) && seen.insert(t) {
@@ -5954,24 +5948,20 @@ fn narrow_harbours_draw_their_water_and_the_thames_is_drawn_once() {
                 }
             }
             assert!(
-                joined,
-                "the water at ({lat}, {lon}) breaks between {} and {}",
-                water[1].0, water[0].0
+                seen.contains(&goal),
+                "({lat}, {lon}): land stands between {} and {}",
+                water[0].0,
+                water[1].0
             );
         }
     }
 }
 
-/// Regression for the Governors Island bug shots (2026-12-18/19): the island's playground and
-/// foreground perimeter road must stand dry above harbour swash, while Buttermilk Channel and
-/// the East River remain wet.
-#[test]
-#[ignore = "reads the real bake (frames, tiles, climate grids)"]
-fn governors_island_stands_above_harbour_swash() {
+/// The finished region today round `centre`, one of the owner's bug shots', with the
+/// game's own seed, water and climate.
+fn region_today(centre: [f64; 3]) -> (timefly_core::region::grid::RegionGrid, RegionFrame) {
     use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
-    use timefly_core::terrain::swash::{SWASH_MAX_AMPLITUDE_M, swash_crest_m};
-    use timefly_core::terrain::{blended_height_m, blended_water};
-    use timefly_worldgen::generate::{RegionPrep, river_tile_margin_m};
+    use timefly_worldgen::generate::{RegionPrep, finalize_grid, river_tile_margin_m};
 
     let years = YearsBp(0.0);
     let h = past_pass(0.0, true);
@@ -5982,14 +5972,7 @@ fn governors_island_stands_above_harbour_swash() {
     for i in frames_needed(&b.timeline, 0.0) {
         grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
     }
-    let centre = RenderDir(
-        bevy_math::DVec3::new(
-            -0.728_197_808_090_885_5,
-            0.652_160_646_216_149_8,
-            0.210_747_345_934_804_51,
-        )
-        .normalize(),
-    );
+    let centre = RenderDir(bevy_math::DVec3::from_array(centre).normalize());
     let frame = RegionFrame { center: centre };
     let empty = TileSet::new();
     let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, 0.0, |i| {
@@ -6007,9 +5990,105 @@ fn governors_island_stands_above_harbour_swash() {
         sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, 0.0),
         ..RegionSpec::new(centre, years, 0)
     };
-    let grid = RegionPrep::new(spec, &field, Some(&h), Some(&climate))
+    let mut grid = RegionPrep::new(spec, &field, Some(&h), Some(&climate))
         .finish()
         .finish();
+    finalize_grid(
+        &mut grid,
+        Some(timefly_core::landmarks::canals::shipped_courses()),
+    );
+    (grid, frame)
+}
+
+/// The owner's shots of 2026-12-27: Governors Island, the Battery and San Francisco's Marina had
+/// straight shores between texels 293 m apart, up to 60 m inside the real ones, so the sea washed
+/// over their roads. The drawn shore keeps within 15 m of the survey's, and the swash within 20 m.
+/// Two region centres for New York, since the texels fall elsewhere in each.
+#[test]
+#[ignore = "reads the real bake (frames, tiles, climate grids)"]
+fn built_up_shores_keep_to_the_survey_from_any_region() {
+    use timefly_core::hydrology::coastmask::harbours;
+    use timefly_core::terrain::blended_height_m;
+    use timefly_core::terrain::swash::swash_crest_m;
+
+    let year = YearsBp(0.0).year();
+    let island = ("Governors Island", 40.6895, -74.0165);
+    let battery = ("the Battery", 40.7035, -74.0150);
+    let marina = ("the Marina", 37.8045, -122.4440);
+    for (centre, places) in [
+        (
+            [
+                -0.731_052_184_815_969_8,
+                0.648_234_946_173_799,
+                0.212_965_155_917_227_78,
+            ],
+            vec![island, battery],
+        ),
+        (
+            [
+                -0.728_197_808_090_885_5,
+                0.652_160_646_216_149_8,
+                0.210_747_345_934_804_51,
+            ],
+            vec![island, battery],
+        ),
+        (
+            [
+                -0.678_914_870_862_841_5,
+                0.603_981_521_571_476_4,
+                -0.417_469_663_234_941_45,
+            ],
+            vec![marina],
+        ),
+    ] {
+        let (grid, frame) = region_today(centre);
+        for (name, lat, lon) in places {
+            let (x0, z0) = frame
+                .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+                .unwrap();
+            let (mut land, mut washed, mut astray) = (0, Vec::new(), Vec::new());
+            for (i, j) in (-45..=45).flat_map(|i| (-45..=45).map(move |j| (i, j))) {
+                let (x, z) = (x0 + f64::from(i) * 20.0, z0 + f64::from(j) * 20.0);
+                let m = harbours::land_m(frame.local_to_dir(x, z), year).unwrap();
+                if m.abs() < 15.0 {
+                    continue;
+                }
+                let h = blended_height_m(&grid, x, z);
+                if (h > 0.0) != (m > 0.0) {
+                    astray.push((x.round(), z.round(), h, m));
+                }
+                if m > 0.0 {
+                    land += 1;
+                    if m > 20.0 && swash_crest_m(&grid, x, z) > 0.0 {
+                        washed.push((x, z, m));
+                    }
+                }
+            }
+            println!("{name}: {land} points on land");
+            assert!(land > 500, "{name}: {land} points on land");
+            assert!(
+                astray.is_empty(),
+                "{name}: on the wrong side of the shore, (x, z, height, land_m): {astray:.1?}"
+            );
+            assert!(washed.is_empty(), "{name}: the swash reaches {washed:?}");
+        }
+    }
+}
+
+/// Regression for the Governors Island bug shots (2026-12-18/19): the island's playground and
+/// foreground perimeter road must stand dry above harbour swash, while Buttermilk Channel and
+/// the East River remain wet.
+#[test]
+#[ignore = "reads the real bake (frames, tiles, climate grids)"]
+fn governors_island_stands_above_harbour_swash() {
+    use timefly_core::terrain::swash::{SWASH_MAX_AMPLITUDE_M, swash_crest_m};
+    use timefly_core::terrain::{blended_height_m, blended_water};
+
+    let (grid, frame) = region_today([
+        -0.728_197_808_090_885_5,
+        0.652_160_646_216_149_8,
+        0.210_747_345_934_804_51,
+    ]);
 
     for (name, x, z) in [
         ("playground center", -13_086.7, 1_844.9),

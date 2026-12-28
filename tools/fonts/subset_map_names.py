@@ -84,6 +84,12 @@ def place_names():
                 yield name
     for city in table(culture / "cities/cities.json")["cities"]:
         yield city["name"]
+    world = table(culture / "cities/world_cities.json")
+    for name, *_, former, _founded in world["cities"]:
+        yield name
+        yield from (n for n, _until in former)
+    for names in world["recorded"].values():
+        yield from (n for n, _until in names)
     for province in table(culture / "political/china-provinces.json").values():
         yield from province["names"].values()
 

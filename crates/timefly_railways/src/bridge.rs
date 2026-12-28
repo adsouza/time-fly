@@ -49,6 +49,11 @@ pub struct Profile {
     pub(super) grade: Vec<f32>,
     pub(super) step: f32,
     pub(super) connected_wet_end: bool,
+    /// Whether it runs down to a tunnel's mouth, or on inside.
+    pub(super) sunk: mouths::Sunk,
+    /// For each panel of a sunk edge, whether another sunk track runs close by on its left and
+    /// on its right, so that no wall stands between them.
+    pub(super) open: Vec<[bool; 2]>,
 }
 impl Profile {
     /// Dry, level ground from `a` to `b`, in one panel.
@@ -64,6 +69,8 @@ impl Profile {
             grade: vec![0.; 2],
             step: a.distance(b) as f32,
             connected_wet_end: false,
+            sunk: mouths::Sunk::No,
+            open: Vec::new(),
         }
     }
 
@@ -103,6 +110,8 @@ impl Profile {
             grade: vec![0.; n + 1],
             step: (a.distance(b) / n as f64) as f32,
             connected_wet_end: false,
+            sunk: mouths::Sunk::No,
+            open: Vec::new(),
         }
     }
     pub fn panels(&self) -> usize {
@@ -500,6 +509,8 @@ mod tests {
             grade: vec![0.; 11],
             step: 10.,
             connected_wet_end: false,
+            sunk: mouths::Sunk::No,
+            open: Vec::new(),
         };
         let mut edges = [
             edge(0., 100.),
@@ -713,6 +724,8 @@ mod tests {
             grade: vec![0.; samples.len()],
             step: 10.,
             connected_wet_end: false,
+            sunk: mouths::Sunk::No,
+            open: Vec::new(),
             samples,
         };
         // Two spans across a 0.1° cell seam separated by 1.2 m connect without terminal end posts.

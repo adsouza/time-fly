@@ -67,8 +67,9 @@
 //   deeper it lies, with a net of sunlight on it.
 
 import package::terrain_cdlod::{
-    GORGE_RIBBON_M, TerrainParams, WaterSample, across_span_m, blended_water_from, cdlod_morph, cell_local,
-    fog_position, gorge_ground, gorge_water, grid_index_of, origin_local, river_surface, texel_step, to_local,
+    GORGE_RIBBON_M, SHORE_CELLS, TerrainParams, WaterSample, across_span_m, blended_water_from,
+    cdlod_morph, cell_local, field_spot, fine_shore, fog_position, gorge_ground, gorge_water,
+    grid_index_of, origin_local, river_surface, texel_step, to_local,
 };
 import package::terrain_table::{terrain_params, terrain_patch};
 import package::daylight::{SUN_LEAN, light_nets};
@@ -275,7 +276,13 @@ fn water_seen(params: TerrainParams, render_xz: vec2<f32>) -> WaterSample {
 
 fn water_from(params: TerrainParams, origin: vec2<f32>, offset: vec2<f32>) -> WaterSample {
     let xz = origin + offset;
-    let w = blended_water_from(inner_water, apron_water, params, origin, offset);
+    var w = blended_water_from(inner_water, apron_water, params, origin, offset);
+    // A harbour's sea stands at 0 m over the fine ground of its shore (`shore_height_m`).
+    let spot = field_spot(params.inner, origin, offset);
+    let shore = fine_shore(spot.texel, spot.f);
+    if shore.x > 0.0 {
+        w = WaterSample(0.0, -shore.y, RIBBON_NONE_M, vec2<f32>(0.0), w.tide, RIBBON_NONE_M);
+    }
     let g = gorge_water(xz, 0.0);
     if g.x < 0.5 {
         return w;
@@ -308,14 +315,22 @@ fn floor_at(params: TerrainParams, xz: vec2<f32>) -> f32 {
     return w.level - w.thickness;
 }
 
+// `floor_step_m` in timefly_core's swash.rs: one step of the ground at xz, a fine shore's or one
+// texel of the dominant field.
+fn floor_step(params: TerrainParams, xz: vec2<f32>) -> f32 {
+    let spot = field_spot(params.inner, xz, vec2<f32>(0.0));
+    let fine = fine_shore(spot.texel, spot.f).x > 0.0;
+    return select(texel_step(params, xz), params.inner.y / SHORE_CELLS, fine);
+}
+
 // The floor's elevation gradient under standing water (uphill, rise over run) at xz: the
-// gradient of the ground (`floor_at`), by a central difference over one texel of the dominant
-// field, so it varies smoothly across texel edges (`floor_gradient` in timefly_core's swash.rs).
+// gradient of the ground (`floor_at`), by a central difference over one step of the ground
+// (`floor_step`), so it varies smoothly across texel edges (`floor_gradient` in timefly_core's swash.rs).
 // Not minus the thickness's gradient: the level drops 64 m at the edge of a cell whose taps are
 // all dry, which read as a slope of 0.1 over the texel beside it and drew foam and swash in
 // texel-wide blocks on flat shores.
 fn floor_gradient(params: TerrainParams, xz: vec2<f32>) -> vec2<f32> {
-    let e = texel_step(params, xz);
+    let e = floor_step(params, xz);
     let dx = floor_at(params, xz + vec2<f32>(e, 0.0)) - floor_at(params, xz - vec2<f32>(e, 0.0));
     let dz = floor_at(params, xz + vec2<f32>(0.0, e)) - floor_at(params, xz - vec2<f32>(0.0, e));
     return vec2<f32>(dx, dz) / (2.0 * e);

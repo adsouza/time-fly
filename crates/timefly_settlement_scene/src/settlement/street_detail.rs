@@ -11,12 +11,14 @@ use bevy::math::DVec2;
 use bevy::prelude::*;
 
 use super::livestock::{LivestockAssets, stand_at_trough};
+use super::survey::Paint;
 use super::tiles::{SettlementTileKey, SettlementTiles, ShownTile};
+use crate::landmarks::surface::SurfaceMaterial;
 use crate::scene::PlantView;
 use crate::scene::TERRAIN_LAYER;
 use timefly_core::settlement::city::shopfronts::SignLanguage;
 use timefly_settlement::street_detail::{
-    BUILT_PER_FRAME, FADE_M, KEEP_M, Piece, SPAWN_M, model, shopfront_signs_meshes,
+    BUILT_PER_FRAME, CYCLE_PAVING, FADE_M, KEEP_M, Piece, SPAWN_M, model, shopfront_signs_meshes,
 };
 use timefly_settlement::survey::CHUNK_M;
 
@@ -28,9 +30,9 @@ type Queued<'a> = (f64, ChunkId, DVec2, DVec2, &'a [Piece]);
 #[derive(Default)]
 pub(super) struct Drawn {
     built: HashMap<ChunkId, Entity>,
-    materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
-    slab_materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
-    paint_materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
+    materials: HashMap<[u8; 3], Paint>,
+    slab_materials: HashMap<[u8; 3], Paint>,
+    paint_materials: HashMap<[u8; 3], Paint>,
     sign_materials: HashMap<SignLanguage, Handle<StandardMaterial>>,
 }
 
@@ -39,12 +41,14 @@ const PAINT_DEPTH_BIAS: f32 = super::survey::GROUND_ROAD_DEPTH_BIAS + 200.0;
 
 /// Builds the street detail of the survey chunks within [`SPAWN_M`] of the camera (at most
 /// [`BUILT_PER_FRAME`] a frame, nearest first) and drops it past [`KEEP_M`].
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn draw(
     mut commands: Commands,
     tiles: Res<SettlementTiles>,
     view: Option<Res<PlantView>>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    mut tar: ResMut<Assets<SurfaceMaterial>>,
     mut images: ResMut<Assets<Image>>,
     livestock: Option<Res<LivestockAssets>>,
     mut drawn: Local<Drawn>,
@@ -76,17 +80,12 @@ pub(super) fn draw(
         }
         let parent = build(
             &mut commands,
-            (&mut meshes, &mut materials, &mut images),
+            (&mut meshes, &mut materials, &mut tar, &mut images),
             &mut drawn,
             (id, origin, tile_origin, eye, pieces),
         );
         if let Some(assets) = &livestock {
-            let centre = origin + CHUNK_M / 2.;
-            let centre = Vec3::new(centre.x as f32, 0., centre.y as f32);
-            for (at, yaw) in horses(pieces) {
-                let at = at.iter().map(|p| *p - centre);
-                stand_at_trough(&mut commands, assets, parent, at, yaw);
-            }
+            stand_horses(&mut commands, assets, parent, origin, pieces);
         }
         drawn.built.insert(id, parent);
     }
@@ -98,6 +97,23 @@ fn horses(pieces: &[Piece]) -> impl Iterator<Item = (&[Vec3], f32)> {
         Piece::Trough { horses, yaw, .. } if !horses.is_empty() => Some((&horses[..], *yaw)),
         _ => None,
     })
+}
+
+/// Stands the horses at the troughs among a chunk's `pieces` under its `parent`, which [`build`]
+/// puts at its middle.
+fn stand_horses(
+    commands: &mut Commands,
+    assets: &LivestockAssets,
+    parent: Entity,
+    origin: DVec2,
+    pieces: &[Piece],
+) {
+    let centre = origin + CHUNK_M / 2.;
+    let centre = Vec3::new(centre.x as f32, 0., centre.y as f32);
+    for (at, yaw) in horses(pieces) {
+        let at = at.iter().map(|p| *p - centre);
+        stand_at_trough(commands, assets, parent, at, yaw);
+    }
 }
 
 /// Sorts one shown tile's non-empty street chunks against `eye`.
@@ -157,9 +173,10 @@ fn sort_chunk<'a>(
 /// Builds one chunk's street detail meshes under its tile's entity, one mesh per colour.
 fn build(
     commands: &mut Commands,
-    (meshes, materials, images): (
+    (meshes, materials, tar, images): (
         &mut Assets<Mesh>,
         &mut Assets<StandardMaterial>,
+        &mut Assets<SurfaceMaterial>,
         &mut Assets<Image>,
     ),
     drawn: &mut Drawn,
@@ -203,18 +220,12 @@ fn build(
             .into_iter()
             .filter(|(_, b)| !b.is_empty())
         {
-            let material = shared
+            // Of what lies on the ground, the cycle tracks are asphalt.
+            let paved = depth_bias > 0.0 && CYCLE_PAVING.contains(&colour);
+            let paint = shared
                 .entry(colour)
-                .or_insert_with(|| {
-                    materials.add(StandardMaterial {
-                        depth_bias,
-                        ..crate::landmarks::material(colour)
-                    })
-                })
-                .clone();
-            commands.spawn((
-                Mesh3d(meshes.add(builder.mesh())),
-                MeshMaterial3d(material),
+                .or_insert_with(|| Paint::new(colour, paved, depth_bias, materials, tar));
+            let mut part = commands.spawn((
                 Transform::default(),
                 RenderLayers::layer(TERRAIN_LAYER),
                 // Kerbs, paint and street furniture are too low or thin for their shadows to
@@ -226,6 +237,7 @@ fn build(
                 VisibilityRange::abrupt(0.0, FADE_M.end),
                 ChildOf(parent),
             ));
+            paint.dress(&mut part, builder.mesh(), meshes);
         }
     }
     for (lang, sign_mesh) in shopfront_signs_meshes(pieces, centre) {
@@ -287,11 +299,12 @@ mod tests {
                 .remove_resource::<Assets<StandardMaterial>>()
                 .unwrap();
             let mut images = app.world_mut().remove_resource::<Assets<Image>>().unwrap();
+            let mut tar = Assets::default();
             let mut queue = bevy::ecs::world::CommandQueue::default();
             let mut commands = Commands::new(&mut queue, app.world());
             let entity = build(
                 &mut commands,
-                (&mut meshes, &mut materials, &mut images),
+                (&mut meshes, &mut materials, &mut tar, &mut images),
                 &mut drawn,
                 ((tile, 0, 0), DVec2::ZERO, DVec2::ZERO, DVec2::ZERO, &pieces),
             );
@@ -319,7 +332,7 @@ mod tests {
 
     #[test]
     fn generic_street_pieces_build_across_all_layers() {
-        use timefly_core::settlement::city::shopfronts::PharmacyEmblem;
+        use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, ShopEra};
         use timefly_core::settlement::city::street_detail::LampStyle;
         let mut app = App::new();
         app.add_plugins((MinimalPlugins, AssetPlugin::default()));
@@ -368,7 +381,8 @@ mod tests {
                 width: 5.0,
                 height: 3.4,
                 shop_id: 0,
-                lang: SignLanguage::English,
+                lang: Some(SignLanguage::English),
+                era: ShopEra::Modern,
                 emblem: PharmacyEmblem::GreenCross,
                 wire_to: None,
             },
@@ -381,11 +395,12 @@ mod tests {
                 .remove_resource::<Assets<StandardMaterial>>()
                 .unwrap();
             let mut images = app.world_mut().remove_resource::<Assets<Image>>().unwrap();
+            let mut tar = Assets::default();
             let mut queue = bevy::ecs::world::CommandQueue::default();
             let mut commands = Commands::new(&mut queue, app.world());
             build(
                 &mut commands,
-                (&mut meshes, &mut materials, &mut images),
+                (&mut meshes, &mut materials, &mut tar, &mut images),
                 &mut drawn,
                 ((tile, 0, 0), DVec2::ZERO, DVec2::ZERO, DVec2::ZERO, &pieces),
             );
@@ -405,5 +420,48 @@ mod tests {
         let found: Vec<_> = ranges.iter(app.world()).collect();
         assert!(!found.is_empty());
         assert!(found.iter().all(|r| r.is_abrupt()));
+    }
+
+    /// A chunk's horses stand under it, each at its own place, facing their trough.
+    #[test]
+    fn horses_stand_at_the_troughs_that_have_them() {
+        use bevy::ecs::system::RunSystemOnce;
+        use timefly_core::settlement::troughs::{Holds, Make, STREET_SIZE};
+        let trough = |horses: Vec<Vec3>| Piece::Trough {
+            at: Vec3::new(210.0, 5.0, 190.0),
+            yaw: 0.0,
+            size: STREET_SIZE,
+            make: Make::Stone,
+            holds: Holds::Water,
+            horses,
+        };
+        let places = vec![Vec3::new(209.5, 5.0, 191.5), Vec3::new(210.5, 5.0, 191.5)];
+        let pieces = vec![trough(places), trough(Vec::new())];
+        assert_eq!(horses(&pieces).count(), 1);
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+            .init_asset::<Mesh>()
+            .init_asset::<StandardMaterial>();
+        let world = app.world_mut();
+        world
+            .run_system_once(super::super::livestock::load)
+            .unwrap();
+        let parent = world.spawn_empty().id();
+        world
+            .run_system_once(
+                move |mut commands: Commands, assets: Res<LivestockAssets>| {
+                    stand_horses(&mut commands, &assets, parent, DVec2::ZERO, &pieces);
+                },
+            )
+            .unwrap();
+        let stood: Vec<Transform> = (world.get::<Children>(parent).unwrap().iter())
+            .map(|e| *world.get::<Transform>(e).unwrap())
+            .collect();
+        assert_eq!(stood.len(), 2);
+        for (t, x) in stood.iter().zip([9.5, 10.5]) {
+            assert_eq!(t.translation, Vec3::new(x, 5.0, -8.5));
+            // The trough lies on the side they face, −z of them.
+            assert!((t.rotation * Vec3::X).z < -0.999);
+        }
     }
 }

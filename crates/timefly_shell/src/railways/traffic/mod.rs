@@ -10,7 +10,7 @@ use timefly_core::discoveries::Find;
 use timefly_core::region::grid::RegionGrid;
 #[cfg(test)]
 pub(super) use timefly_railways::traffic::{
-    ARCHES, ELEVATED, LIGHT_RAIL, STRADDLE, SUBWAY, SUSPENDED,
+    ARCHES, ELEVATED, LIGHT_RAIL, MARKS, STRADDLE, SUBWAY, SUSPENDED,
 };
 use timefly_railways::traffic::{
     Car::{self, *},
@@ -277,12 +277,12 @@ impl Dispatcher {
                         old.motion.route.class,
                     )),
                 )?;
-                Some((route, old.motion.stock, old.motion.speed, old.motion.cruise))
+                Some((route, old.motion))
             });
             let dt = view.time.delta_secs();
             if let Some(run) = &mut state.run {
                 run.motion.advance(dt);
-                if run.motion.nose >= run.motion.route.length()
+                if run.motion.gone()
                     || run.motion.route.at(run.motion.nose).distance(view.eye)
                         > if TRAM { 420. } else { 1200. }
                 {
@@ -299,31 +299,41 @@ impl Dispatcher {
                 continue;
             }
             let resumed = resume.as_ref().map(|_| ());
-            let (route, stock, speed, cruise, nose) =
-                if let Some((route, stock, speed, cruise)) = resume {
-                    let nose = route.nearest;
-                    (route, stock, speed, cruise, nose)
-                } else {
-                    let Some(route) = graph.route(view.eye, None) else {
-                        state.wait = 0.6;
-                        continue;
-                    };
-                    let p = view.origin + route.at(route.nearest).as_dvec3();
-                    let (lat, lon) = timefly_core::geo::geo_to_latlon(
-                        timefly_core::geo::render_to_geo(view.frame.local_to_dir(p.x, p.z)),
-                    );
-                    let north_america = lat > 20. && (-168. ..-52.).contains(&lon);
-                    let (_, cruise, stock) = service::<TRAM>(
-                        view.year,
-                        route.class,
-                        north_america ^ state.alternate,
-                        (lat, lon),
-                    );
-                    state.alternate = !state.alternate;
-                    let nose = route.nearest - cruise * 4.;
-                    (route, stock, cruise, cruise, nose)
+            let motion = if let Some((route, old)) = resume {
+                TrainMotion {
+                    nose: route.nearest,
+                    route,
+                    ..old
+                }
+            } else {
+                let Some(route) = graph.route(view.eye, None) else {
+                    state.wait = 0.6;
+                    continue;
                 };
-            let length = stock.iter().map(|c| c.length()).sum::<f32>();
+                let p = view.origin + route.at(route.nearest).as_dvec3();
+                let (lat, lon) = timefly_core::geo::geo_to_latlon(
+                    timefly_core::geo::render_to_geo(view.frame.local_to_dir(p.x, p.z)),
+                );
+                let north_america = lat > 20. && (-168. ..-52.).contains(&lon);
+                let (_, cruise, stock) = service::<TRAM>(
+                    view.year,
+                    route.class,
+                    north_america ^ state.alternate,
+                    (lat, lon),
+                );
+                state.alternate = !state.alternate;
+                let length = stock.iter().map(|c| c.length()).sum::<f32>();
+                TrainMotion {
+                    nose: (route.nearest - cruise * 4.).max(length),
+                    route,
+                    speed: cruise,
+                    cruise,
+                    stock,
+                    back: false,
+                    rest: 0.,
+                }
+            };
+            let stock = motion.stock;
             let root = commands
                 .spawn((
                     ChildOf(view.parent),
@@ -333,13 +343,7 @@ impl Dispatcher {
                 .id();
             let mut run = Run {
                 root,
-                motion: TrainMotion {
-                    route,
-                    nose: nose.max(length),
-                    speed,
-                    cruise,
-                    stock,
-                },
+                motion,
                 cars: Vec::with_capacity(stock.len()),
                 rods: None,
                 smoke: vec![],
@@ -509,6 +513,8 @@ mod tests {
             .as_mut()
             .unwrap();
         metro.motion.nose = metro.motion.route.length() - 0.1;
+        // It goes out of sight in a tunnel.
+        metro.motion.route.buried = [false, true];
         let old = metro.root;
         let remaining = tick(&mut world, &mut dispatcher, &rebuilt, &view);
         assert!(world.get_entity(old).is_err());

@@ -386,12 +386,18 @@ impl MorphRig {
     }
 }
 
-/// The rough test grid both morph tests draw.
+/// The rough test grid both morph tests draw, with a harbour's fine shore under the first of
+/// [`LOW_CAMERAS`].
 pub(super) fn morph_grid() -> RegionGrid {
     let center = geo_to_render(latlon_to_geo(46.5, 10.0));
+    let mut inner = rough_field(REGION_RES, REGION_SIZE_M, 1);
+    let [x, _, z] = LOW_CAMERAS[0].map(f64::from);
+    let texel = |m: f64| ((m + REGION_SIZE_M / 2.0) / inner.spacing_m()) as u32;
+    let shore = timefly_core::region::fine_shore::test_shore(texel(x), texel(z));
+    inner.set_shore(shore);
     RegionGrid {
         spec: RegionSpec::new(center, YearsBp(0.0), 1),
-        inner: rough_field(REGION_RES, REGION_SIZE_M, 1),
+        inner,
         apron: rough_field(APRON_RES, APRON_SIZE_M, 2),
         boulders: Vec::new(),
     }
@@ -495,6 +501,7 @@ fn wesl_morph_matches_rust() {
     let (mut partial, mut odd, mut apron_far, mut checked) = (0, 0, 0, 0);
     let (mut exact, mut differing, mut near_partial) = (0, 0, 0);
     let (mut near_modelled, mut near_fused) = (0, 0);
+    let mut ashore = 0;
     let mut near_mismatches: Vec<String> = Vec::new();
     let quad = settings.finest_quad_m() as f32;
     for case in &cases {
@@ -590,6 +597,11 @@ fn wesl_morph_matches_rust() {
                 local.z
             );
             worst_h = worst_h.max(dh);
+            // A fine shore's ground, a few metres high, follows Rust far closer.
+            if timefly_core::terrain::shore_height_m(&grid, local.x, local.z).is_some() {
+                assert!(dh <= 0.01, "shore: gpu {} vs rust {h}", g[2]);
+                ashore += 1;
+            }
             let horizontal = (f64::from(g[0]) - f64::from(camera.x))
                 .hypot(f64::from(g[1]) - f64::from(camera.z));
             let y = h - curvature_drop_m(horizontal) as f32;
@@ -633,6 +645,7 @@ fn wesl_morph_matches_rust() {
         "only {apron_far} far apron vertices"
     );
     assert!(exact >= 100, "only {exact} coordinates near the camera");
+    assert!(ashore >= 10 * origins, "only {ashore} on a fine shore");
     println!(
         "near the camera: {near_modelled} partly morphed odd coordinates off Rust's, every one \
          the GPU's own morph factor through the morph ({near_fused} with the slide fused)"

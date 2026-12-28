@@ -12,7 +12,7 @@ use crate::prelude::*;
 use timefly_core::landmarks::params::bridges::{Causeway as CausewayParams, Facing, Road};
 
 use super::Seat;
-use super::models::{Lod, Model};
+use super::models::{Finish, Lod, Model};
 use super::parts::{face, wire};
 
 /// The embankment's stone facing, or a dike's grassed slopes, and the roads on it.
@@ -54,6 +54,14 @@ struct Causeway {
 }
 
 impl Causeway {
+    fn road_finish(&self) -> Finish {
+        if self.road == ASPHALT {
+            Finish::Asphalt
+        } else {
+            Finish::Matte
+        }
+    }
+
     fn from_params(params: &CausewayParams, seat: &Seat) -> Option<Causeway> {
         let mut course: Vec<Vec3> = params
             .course_m
@@ -194,7 +202,7 @@ pub fn causeway(params: &CausewayParams, seat: &Seat, lod: Lod) -> Option<Model>
             }
         } else {
             // The embankment: the road on top, battered stone sides to below the water.
-            let road = m.part(c.road);
+            let road = m.finished_part(c.road_finish(), c.road);
             face(
                 road,
                 &[
@@ -293,7 +301,11 @@ fn fill_bends(c: &Causeway, m: &mut Model) {
         // The outside of the bend is away from the way it turns.
         let s = -turn.signum();
         let (top_in, top_out) = (p + across_in * half * s, p + across_out * half * s);
-        face(m.part(c.road), &[p, top_in, top_out], Vec3::Y);
+        face(
+            m.finished_part(c.road_finish(), c.road),
+            &[p, top_in, top_out],
+            Vec3::Y,
+        );
         let wide = half + (p.y + FOOTING_M) * BATTER;
         let foot = p.with_y(-FOOTING_M);
         face(

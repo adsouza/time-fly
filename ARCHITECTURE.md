@@ -848,6 +848,10 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   From 1825 onward, each group can run one nearby train with its own departure
   clock. Ordinary, freight and electric rail share a graph. The two high-speed
   classes, metro, light rail and each kind of monorail have independent graphs.
+  Where a high-speed line stops, its trains run on over ordinary track.
+  A train that reaches the end of its line stands there and goes back with its last car
+  leading. `railways/mouths.rs` leads tracks that the tiles mark as running into a tunnel
+  down a walled ramp to a portal, and a train is removed once it is inside.
   The metro uses the nearest track point and the survey's city bounds to select
   Chicago, New York or Vancouver cars, with generic stock elsewhere.
   Each vehicle samples two bogie positions on its route. When the track mesh

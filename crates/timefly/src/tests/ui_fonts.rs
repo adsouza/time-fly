@@ -598,6 +598,7 @@ fn the_map_faces_draw_every_place_name() {
             .iter()
             .map(|city| city.name.as_str()),
     );
+    names.extend(timefly_core::settlement::city_names::table_names());
     names.extend(timefly_core::culture::province_names());
     assert!(names.len() > 10_000, "{} names", names.len());
     let missing: Vec<_> = names

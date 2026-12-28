@@ -12,7 +12,7 @@ from timefly_bake.log import configure, traced
 
 
 # Hash the filename and binary digest of each canonical tile in filename order.
-DIGEST = "a631a2a8616b14e3e6736ce8742f5c1e3e43dc32b7168ac791057e54417c9d36"
+DIGEST = "946806b3619d3edcadc8203db5efd9b336bf687d0392fdbd41eec608b39a2518"
 
 
 @traced

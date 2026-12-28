@@ -416,6 +416,7 @@ fn house_at(x: f64) -> Outline {
     let (min, max) = (DVec2::new(x - 6., -4.), DVec2::new(x + 6., 4.));
     let flat = vec![min, DVec2::new(max.x, min.y), max, DVec2::new(min.x, max.y)];
     Outline {
+        part: 0,
         rings: vec![flat.clone()],
         triangles: vec![[0, 1, 2], [0, 2, 3]],
         flat,
@@ -910,4 +911,74 @@ fn a_street_detail_frame_feeds_the_tiles_streets() {
         timefly_core::settlement::city::street_detail::Sidewalk::Yes
     );
     assert_eq!(inputs.roads.street_style().0, 0);
+}
+
+/// The boats a comb of six finger piers gets, 100 m south-east of the middle of a flat region.
+fn boats_at_a_comb(lat: f64, lon: f64, height: f32) -> Vec<crate::marina::Moored> {
+    let source = flat_source_at(lat, lon, height);
+    let (x, z) = (|m: f64| lon_units(m), |m: f64| lat_units(m));
+    let end = 6. * 13.;
+    let mut ring = vec![[0, 0], [x(end), 0], [x(end), z(3.)]];
+    let mut caps = vec![[0, 1, 2], [0, 2, 27]];
+    for k in (0..6).rev() {
+        let at = f64::from(k) * 13. + 6.5;
+        let first = ring.len() as u32;
+        caps.extend([[0, 1, 2], [0, 2, 3]].map(|t: [u32; 3]| t.map(|i| (first + i) as usize)));
+        ring.extend([
+            [x(at + 1.), z(3.)],
+            [x(at + 1.), z(14.)],
+            [x(at - 1.), z(14.)],
+            [x(at - 1.), z(3.)],
+        ]);
+    }
+    ring.push([0, z(3.)]);
+    let comb = Row {
+        lat: e7(lat) - lat_units(100.),
+        lon: e7(lon) + lon_units(100.),
+        polygons: vec![vec![ring]],
+        caps: vec![caps],
+        form: 15,
+        height: 3.,
+        ..row(900, 0., 0.)
+    };
+    let key = SettlementTileKey { ix: 0, iz: 0 };
+    let mut survey = Survey::default();
+    let mut inputs = Inputs {
+        frames: vec![(Layer::ModernPiers, frame(vec![comb]))],
+        ..Default::default()
+    };
+    let mut placed = Vec::new();
+    while inputs.pending() {
+        inputs.step(&source, key, &mut survey, &mut placed);
+    }
+    let mut moorings = crate::marina::Moorings::default();
+    let mut steps = 0;
+    while !moorings.step(&source, key, &inputs.docks, &mut survey) {
+        steps += 1;
+        assert!(steps < 100, "the moorings never finish");
+    }
+    let boats: Vec<_> = survey
+        .chunks
+        .values()
+        .flat_map(|c| c.boats.iter().copied())
+        .collect();
+    for boat in &boats {
+        assert!(survey.decks.near(boat.at.x.into(), boat.at.z.into(), 0.1));
+    }
+    boats
+}
+
+/// Yachts and sailboats fill a marina's fingers (Hyde Street Harbor's docks lay empty in the San
+/// Francisco bug shot of 2026-12-27), afloat on its water.
+#[test]
+fn a_comb_of_finger_piers_is_full_of_boats() {
+    // Far from any mapped marina: the fingers alone make it one.
+    let boats = boats_at_a_comb(30.0, -40.0, -5.);
+    assert!((7..=12).contains(&boats.len()), "{}", boats.len());
+    assert!(boats.iter().all(|b| b.at.y.abs() < 0.01));
+    // On dry land the docks aren't drawn, and in Venice they are the water buses' stages.
+    assert!(boats_at_a_comb(30.0, -40.0, 5.).is_empty());
+    let [lat, lon] = [45.4335, 12.3400];
+    let stages = boats_at_a_comb(lat, lon, -5.);
+    assert!(stages.len() < boats.len(), "{}", stages.len());
 }

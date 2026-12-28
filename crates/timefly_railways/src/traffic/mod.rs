@@ -9,7 +9,8 @@ use bevy_math::Vec3;
 use bevy_transform::components::Transform;
 use timefly_core::deep_time::CalendarYear;
 pub use timefly_core::transport::stock::{
-    ARCHES, ELEVATED, LIGHT_RAIL, STRADDLE, SUBWAY, SUSPENDED, classes,
+    ARCHES, ELEVATED, LIGHT_RAIL, MARKS, MOUTH_FIRST, MOUTH_LAST, STRADDLE, SUBWAY, SUSPENDED,
+    classes,
 };
 
 pub use models::{Car, Model};
@@ -41,35 +42,118 @@ impl<const TRAM: bool> Networks<TRAM> {
     }
 }
 
+/// The class of an ordinary high-speed line (the Shinkansen has its own gauge).
+const HIGH_SPEED: u8 = 2;
+
 impl Networks<false> {
+    /// Marks an end of a track of `class` as inside a tunnel.
+    pub fn bury(&mut self, class: u8, end: Vec3) {
+        if class != 0 {
+            let graph = self.0.entry(route::network(class)).or_default();
+            graph.bury(end);
+        }
+    }
+
+    /// Once every track is in: lets high-speed trains run on over ordinary track.
+    pub fn finish(&mut self) {
+        if let Some(mut fast) = self.0.remove(&HIGH_SPEED) {
+            if let Some(ordinary) = self.0.get(&1) {
+                fast.invite(ordinary);
+            }
+            self.0.insert(HIGH_SPEED, fast);
+        }
+    }
+
     pub fn nearby_service(&self, class: u8, eye: Vec3) -> Option<u8> {
         let graph = self.0.get(&route::network(class))?;
         graph.route(eye, None).map(|route| route.class)
     }
 }
 
+/// How long (s) a train stands at the end of its line before it goes back.
+pub const TURNROUND_S: f32 = 20.;
+/// How far (m) short of the end it stops.
+const BUFFER_M: f32 = 2.;
+
 /// Pure kinematic state of an active train or streetcar along its [`Route`].
 pub struct TrainMotion {
     pub route: Route,
+    /// Where the engine's front is along the route. The engine stays at this end of the train.
     pub nose: f32,
     pub speed: f32,
     pub cruise: f32,
     pub stock: &'static [Car],
+    /// Going back the way it came, the last car leading.
+    pub back: bool,
+    /// How much longer (s) it stands at the end of the line.
+    pub rest: f32,
 }
 
 impl TrainMotion {
+    pub fn length(&self) -> f32 {
+        self.stock.iter().map(|c| c.length()).sum()
+    }
+
+    /// The front of the train as it moves, and the way it goes along the route.
+    fn lead(&self) -> (f32, f32) {
+        if self.back {
+            (self.nose - self.length(), -1.)
+        } else {
+            (self.nose, 1.)
+        }
+    }
+
+    /// Whether the end it goes toward lies inside a tunnel.
+    fn runs_in(&self) -> bool {
+        self.route.buried[usize::from(!self.back)]
+    }
+
+    /// Whether it has gone into a tunnel, out of sight.
+    pub fn gone(&self) -> bool {
+        self.runs_in() && self.left() <= 0.
+    }
+
+    /// How much track lies ahead of it (m).
+    fn left(&self) -> f32 {
+        let (lead, _) = self.lead();
+        if self.back {
+            lead
+        } else {
+            self.route.length() - lead
+        }
+    }
+
+    /// Runs on for `dt` seconds. At the end of its line a train stops, stands a while and goes
+    /// back; into a tunnel it runs on.
     pub fn advance(&mut self, dt: f32) {
-        let here = self.route.heading(self.nose);
-        let turn = (self.route.heading(self.nose + self.speed * 2.) - here).length();
+        if self.rest > 0. {
+            self.rest -= dt;
+            if self.rest > 0. {
+                return;
+            }
+            self.back = !self.back;
+        }
+        let (lead, way) = self.lead();
+        let left = if self.runs_in() {
+            f32::INFINITY
+        } else {
+            self.left() - BUFFER_M
+        };
+        if left <= 0.05 {
+            self.speed = 0.;
+            self.rest = TURNROUND_S;
+            return;
+        }
+        let here = self.route.heading(lead);
+        let turn = (self.route.heading(lead + way * self.speed * 2.) - here).length();
         // Slow on tight bends and brake at the end of the visible line. The look ahead shrinks
         // with the speed, so a standing train takes its bend at a walk's pace, not at nothing.
         let bend_limit = (2.6 * self.speed / turn.max(0.001)).sqrt().max(2.);
-        let stop_limit = (4. * (self.route.length() - self.nose).max(0.))
-            .sqrt()
-            .max(2.);
+        // It creeps over the last metre, and stops at the end even from a run too fast to brake.
+        let stop_limit = (4. * left).sqrt().max(0.4);
         let target = self.cruise.min(bend_limit).min(stop_limit);
         self.speed += (target - self.speed).clamp(-2. * dt, dt);
-        self.nose += self.speed * dt;
+        self.nose += way * (self.speed * dt).min(left);
     }
 
     /// World-relative pose of every car in `self.stock`, reversing trailing duplicate cabs.
@@ -96,7 +180,9 @@ impl TrainMotion {
         (0..count)
             .map(|i| {
                 let t = (time * 0.6 + i as f32 / count as f32).fract();
-                let s = self.nose - engine.length() / 2. - t * self.speed * 1.65;
+                // The smoke hangs where the engine was.
+                let (_, way) = self.lead();
+                let s = self.nose - engine.length() / 2. - way * t * self.speed * 1.65;
                 let p = self.route.pose(s, engine.length()).transform_point(stack);
                 let radius = (0.44 + 2.15 * t) * (1. - t.powi(5));
                 Transform::from_translation(
@@ -229,6 +315,8 @@ mod tests {
                 speed: cruise,
                 cruise,
                 stock,
+                back: false,
+                rest: 0.,
             };
             motion.advance(1.);
             let poses = motion.car_poses();
@@ -243,6 +331,86 @@ mod tests {
     }
 
     #[test]
+    fn a_train_stops_at_the_end_of_its_line_and_goes_back() {
+        for (dt, cruise) in [(1. / 60., 23.), (0.25, 72.)] {
+            let mut graph = Graph::<false>::default();
+            graph.add(1, vec![Vec3::ZERO, Vec3::X * 1000.]);
+            let route = graph.route(Vec3::X * 500., None).unwrap();
+            let mut motion = TrainMotion {
+                route,
+                nose: 500.,
+                speed: cruise,
+                cruise,
+                stock: &[Diesel, Coach, Coach],
+                back: false,
+                rest: 0.,
+            };
+            let (mut stops, mut stood, mut before) = (Vec::new(), 0., motion.car_poses());
+            while stops.len() < 2 {
+                motion.advance(dt);
+                let poses = motion.car_poses();
+                for (old, new) in before.iter().zip(&poses) {
+                    let step = old.translation.distance(new.translation);
+                    assert!(step <= cruise * dt + 0.01, "it jumped {step} m");
+                    assert!(old.local_x().dot(*new.local_x()) > 0.999, "it turned about");
+                }
+                before = poses;
+                if motion.speed == 0. {
+                    stood += dt;
+                } else if stood > 0. {
+                    assert!((stood - TURNROUND_S).abs() < 3. * dt, "{stood}");
+                    stops.push(if motion.back {
+                        motion.nose
+                    } else {
+                        motion.nose - motion.length()
+                    });
+                    stood = 0.;
+                }
+                assert!(!motion.gone());
+            }
+            assert!((stops[0] - 998.).abs() < 0.2, "{stops:?}");
+            assert!((stops[1] - 2.).abs() < 0.2, "{stops:?}");
+        }
+    }
+
+    #[test]
+    fn a_train_runs_on_into_a_tunnel_at_speed() {
+        let mut graph = Graph::<false>::default();
+        graph.add(1, vec![Vec3::ZERO, Vec3::X * 1000.]);
+        graph.bury(Vec3::X * 1000.);
+        let route = graph.route(Vec3::X * 500., None).unwrap();
+        assert_eq!(route.buried, [false, true]);
+        let mut motion = TrainMotion {
+            route,
+            nose: 900.,
+            speed: 23.,
+            cruise: 23.,
+            stock: &[Pacific],
+            back: false,
+            rest: 0.,
+        };
+        while !motion.gone() {
+            motion.advance(0.1);
+            assert_eq!(motion.speed, 23.);
+        }
+        assert!(motion.nose >= 1000.);
+    }
+
+    #[test]
+    fn high_speed_trains_run_on_over_ordinary_track_but_do_not_start_there() {
+        let mut networks = Networks::<false>::default();
+        networks.add(2, vec![Vec3::ZERO, Vec3::X * 500.]);
+        networks.add(4, vec![Vec3::X * 500., Vec3::X * 1500.]);
+        networks.finish();
+        let route = |key, x: f32| networks.0[&key].route(Vec3::X * x, None);
+        assert_eq!(route(2, 250.).unwrap().length(), 1500.);
+        let ordinary = route(1, 1000.).unwrap();
+        assert_eq!((ordinary.length(), ordinary.class), (1000., 4));
+        // The nearest high-speed track, not the ordinary one beside the fly.
+        assert!(route(2, 1450.).is_none_or(|r| r.class == 2));
+    }
+
+    #[test]
     fn movement_uses_elapsed_time_and_brakes_at_a_dead_end() {
         let mut graph = Graph::<false>::default();
         graph.add(1, vec![Vec3::ZERO, Vec3::X * 1000.]);
@@ -253,6 +421,8 @@ mod tests {
             speed: 23.,
             cruise: 23.,
             stock: &[Pacific],
+            back: false,
+            rest: 0.,
         };
         motion.advance(0.);
         assert_eq!(motion.nose, 300.);
@@ -296,13 +466,16 @@ mod tests {
                     speed: 0.0,
                     cruise,
                     stock: &[Pacific],
+                    back: false,
+                    rest: 0.,
                 };
                 // From a stand, it starts.
                 for dt in dts {
                     let prev_nose = motion.nose;
                     motion.advance(dt);
                     prop_assert!(motion.speed.is_finite() && motion.speed >= 0.0);
-                    prop_assert!(motion.nose.is_finite() && motion.nose >= prev_nose);
+                    prop_assert!(motion.nose.is_finite());
+                    prop_assert!(motion.back || motion.nose >= prev_nose);
                     let poses = motion.car_poses();
                     prop_assert_eq!(poses.len(), motion.stock.len());
                     for pose in poses {
@@ -310,7 +483,8 @@ mod tests {
                         prop_assert!(pose.rotation.is_finite());
                     }
                 }
-                prop_assert!(motion.nose > 0.0 && motion.speed > 0.0);
+                prop_assert!(motion.nose > 0.0);
+                    prop_assert!(motion.speed > 0.0 || motion.rest > 0.0);
             }
 
             #[test]
