@@ -13,16 +13,19 @@
 //! The pieces stand in the play area's cells (its quarters at the generated sizes; a mapped play
 //! area holds one to eight, by its size), which the seed deals out and turns, each on the ground
 //! under it (sampled when the tile is placed, [`PlacedPlayground`]); their posts reach [`SINK_M`]
-//! under it. Benches stand on the lawn and trees in its corners where it is wide enough.
+//! under it. Benches stand on the lawn and trees in its corners where it is wide enough. The seats
+//! of the swings move, with children on most of them ([`crate::swings`]).
 //!
 //! A playground's parts are built only while the camera is within [`SPAWN_M`] of it, one
 //! mesh per colour under one entity, and dropped past [`KEEP_M`]: a city of today holds
-//! thousands of them, and they are a few metres tall.
+//! thousands of them, and they are a few metres tall. New York City's animals to climb on share
+//! one mesh to a kind.
 //!
 //! A city core's plaza ([`Era::Plaza`](timefly_core::settlement::city::playgrounds::Era)) is
 //! furnished the same way: trees in planters, benches and, on a large one, a fountain. Within
-//! [`SPRAY_M`] its fountain sprays ([`spray`]): like a geyser's eruption, one translucent mesh of
-//! drops per fountain, rebuilt each frame, for the [`MAX_SPRAYS`] nearest ([`spray_fountains`]).
+//! [`SPRAY_M`] its fountain sprays ([`spray`]), as a playground's sprinkler does
+//! ([`sprinklers::drops`]): like a geyser's eruption, one translucent mesh of drops each, rebuilt
+//! each frame, for the [`MAX_SPRAYS`] nearest ([`spray_water`]).
 
 use std::collections::{HashMap, HashSet};
 
@@ -36,6 +39,7 @@ use bevy::prelude::*;
 use super::tiles::{SettlementTileKey, SettlementTiles, ShownTile};
 use crate::scene::PlantView;
 use crate::scene::TERRAIN_LAYER;
+use timefly_core::settlement::city::play_statues::Animal;
 pub use timefly_settlement::playgrounds::*;
 
 /// The playgrounds built near the camera: each one's entity, by its tile's entity and its index
@@ -44,6 +48,8 @@ pub use timefly_settlement::playgrounds::*;
 pub(super) struct Drawn {
     built: HashMap<(Entity, usize), Entity>,
     materials: HashMap<Colour, Handle<StandardMaterial>>,
+    /// The animals' meshes, each kind's shared by all that stand.
+    animals: HashMap<Animal, Handle<Mesh>>,
 }
 
 /// Builds the playgrounds within [`SPAWN_M`] of the camera (at most [`BUILT_PER_FRAME`] a
@@ -77,7 +83,7 @@ pub(super) fn draw(
         let parent = build(
             &mut commands,
             (&mut meshes, &mut materials),
-            &mut drawn.materials,
+            &mut drawn,
             (id.0, anchor, p),
         );
         drawn.built.insert(id, parent);
@@ -113,29 +119,52 @@ fn sort_tile<'a>(
 }
 
 /// Builds playground `p` of the tile at `anchor` under the tile's entity: one mesh per colour,
-/// its materials shared by colour.
+/// its materials shared by colour, and its animals.
 fn build(
     commands: &mut Commands,
     (meshes, materials): (&mut Assets<Mesh>, &mut Assets<StandardMaterial>),
-    shared: &mut HashMap<Colour, Handle<StandardMaterial>>,
+    shared: &mut Drawn,
     (tile, anchor, p): (Entity, DVec2, &PlacedPlayground),
 ) -> Entity {
     let parent = commands
         .spawn((p.transform(anchor), Visibility::Inherited, ChildOf(tile)))
         .id();
-    for (colour, builder) in model(p) {
-        let material = shared
+    let seats = seats(p);
+    if !seats.is_empty() {
+        commands.entity(parent).insert(crate::swings::Swings(seats));
+    }
+    let mut paint = |colour| {
+        shared
+            .materials
             .entry(colour)
             .or_insert_with(|| materials.add(crate::landmarks::material(colour)))
-            .clone();
+            .clone()
+    };
+    let mut spawn = |mesh, material, transform: Transform| {
         commands.spawn((
-            Mesh3d(meshes.add(builder.mesh())),
+            Mesh3d(mesh),
             MeshMaterial3d(material),
-            Transform::default(),
+            transform,
             RenderLayers::layer(TERRAIN_LAYER),
             drawn_range(),
             ChildOf(parent),
         ));
+    };
+    let parts = model(p);
+    for one in animals(p, &parts) {
+        let mesh = shared
+            .animals
+            .entry(one.animal)
+            .or_insert_with(|| meshes.add(animal_mesh(one.animal)))
+            .clone();
+        spawn(mesh, paint(one.paint), one.transform);
+    }
+    for (colour, builder) in parts {
+        spawn(
+            meshes.add(builder.mesh()),
+            paint(colour),
+            Transform::default(),
+        );
     }
     parent
 }
@@ -147,14 +176,14 @@ fn drawn_range() -> VisibilityRange {
     VisibilityRange::abrupt(0.0, FADE_M.end)
 }
 
-/// A fountain sprays within this distance (m) of the camera, fading out over the last
+/// A fountain or a sprinkler sprays within this distance (m) of the camera, fading out over the last
 /// [`SPRAY_FADE_M`].
 pub const SPRAY_M: f64 = 160.0;
 pub const SPRAY_FADE_M: f64 = 40.0;
-/// The most fountains spraying at once (the nearest).
+/// The most spraying at once (the nearest).
 pub const MAX_SPRAYS: usize = 4;
 
-/// The fountains spraying: each one's mesh entity and mesh, by its playground's id, and their
+/// What is spraying: each one's mesh entity and mesh, by its playground's id, and their
 /// shared material.
 #[derive(Default)]
 pub(super) struct Sprays {
@@ -162,8 +191,9 @@ pub(super) struct Sprays {
     material: Option<Handle<StandardMaterial>>,
 }
 
-/// Sprays the nearest plazas' fountains (module docs), dropping those that fall out of range.
-pub(super) fn spray_fountains(
+/// Sprays the nearest fountains and sprinklers (module docs), dropping those that fall out of
+/// range.
+pub(super) fn spray_water(
     mut commands: Commands,
     tiles: Res<SettlementTiles>,
     view: Option<Res<PlantView>>,
@@ -172,7 +202,7 @@ pub(super) fn spray_fountains(
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut sprays: Local<Sprays>,
 ) {
-    let near = nearest_fountains(&tiles, view.as_deref());
+    let near = nearest_water(&tiles, view.as_deref());
     let keep: HashSet<_> = near.iter().map(|n| n.1).collect();
     sprays.drawn.retain(|id, (entity, _)| {
         let kept = keep.contains(id);
@@ -193,8 +223,8 @@ pub(super) fn spray_fountains(
     }
 }
 
-/// The [`MAX_SPRAYS`] nearest plazas with fountains within [`SPRAY_M`] of the camera.
-fn nearest_fountains<'a>(tiles: &'a SettlementTiles, view: Option<&PlantView>) -> Vec<Queued<'a>> {
+/// The [`MAX_SPRAYS`] nearest plazas and playgrounds with water to spray within [`SPRAY_M`] of the camera.
+fn nearest_water<'a>(tiles: &'a SettlementTiles, view: Option<&PlantView>) -> Vec<Queued<'a>> {
     let Some(view) = view else {
         return Vec::new();
     };
@@ -207,7 +237,7 @@ fn nearest_fountains<'a>(tiles: &'a SettlementTiles, view: Option<&PlantView>) -
             .playgrounds
             .iter()
             .enumerate()
-            .filter(|(_, p)| has_fountain(&p.play))
+            .filter(|(_, p)| p.sprinkler.is_some() || has_fountain(&p.play))
         {
             let d = DVec2::from(p.play.park.centre).distance(camera);
             if d <= SPRAY_M {
@@ -220,7 +250,7 @@ fn nearest_fountains<'a>(tiles: &'a SettlementTiles, view: Option<&PlantView>) -
     near
 }
 
-/// Rebuilds one fountain's spray mesh, spawning its entity on first sight.
+/// Rebuilds one fountain's or sprinkler's spray mesh, spawning its entity on first sight.
 fn update_spray(
     commands: &mut Commands,
     (meshes, materials): (&mut Assets<Mesh>, &mut Assets<StandardMaterial>),
@@ -229,7 +259,13 @@ fn update_spray(
     (d, id, anchor, p): Queued<'_>,
 ) {
     let fade = ((SPRAY_M - d) / SPRAY_FADE_M).clamp(0.0, 1.0) as f32;
-    let mesh = spray_mesh(t + (p.play.seed % 997) as f32 * 0.01, fade);
+    let t = t + (p.play.seed % 997) as f32 * 0.01;
+    let drops = if p.sprinkler.is_some() {
+        sprinklers::drops(p, t)
+    } else {
+        spray(t)
+    };
+    let mesh = spray_mesh(&drops, fade);
     if let Some((_, handle)) = sprays.drawn.get(&id) {
         if let Some(mut current) = meshes.get_mut(handle) {
             *current = mesh;
@@ -262,14 +298,13 @@ fn update_spray(
     sprays.drawn.insert(id, (entity, handle));
 }
 
-/// A fountain's spray at time `t` (s) as a mesh: each drop a small cross of three quads, so it
+/// A spray's drops as a mesh: each a small cross of three quads, so it
 /// reads from any side without facing the camera, its alpha scaled by `fade`.
-fn spray_mesh(t: f32, fade: f32) -> Mesh {
-    let drops = timefly_settlement::playgrounds::spray(t);
+fn spray_mesh(drops: &[(Vec3, f32, [f32; 4])], fade: f32) -> Mesh {
     let mut positions = Vec::with_capacity(12 * drops.len());
     let mut colors = Vec::with_capacity(12 * drops.len());
     let mut indices = Vec::with_capacity(18 * drops.len());
-    for (p, size, [r, g, b, a]) in drops {
+    for &(p, size, [r, g, b, a]) in drops {
         for (u, v) in [(Vec3::X, Vec3::Y), (Vec3::Z, Vec3::Y), (Vec3::X, Vec3::Z)] {
             let base = positions.len() as u32;
             // Drawn out along the fall a little: drops in flight read as streaks.
@@ -309,9 +344,9 @@ mod tests {
     /// The spray's mesh has a cross of three quads per drop, faded as asked.
     #[test]
     fn the_spray_mesh_holds_every_drop() {
-        let drops = timefly_settlement::playgrounds::spray(1.0).len();
-        let mesh = spray_mesh(1.0, 0.5);
-        assert_eq!(mesh.count_vertices(), 12 * drops);
+        let drops = spray(1.0);
+        let mesh = spray_mesh(&drops, 0.5);
+        assert_eq!(mesh.count_vertices(), 12 * drops.len());
         let Some(bevy::mesh::VertexAttributeValues::Float32x4(colors)) =
             mesh.attribute(Mesh::ATTRIBUTE_COLOR)
         else {

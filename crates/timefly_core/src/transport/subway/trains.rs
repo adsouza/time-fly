@@ -17,18 +17,18 @@ pub const FLOOR_M: f64 = BED_M - RAIL_M;
 
 /// The speed (m/s) trains come in and leave at, how fast (m/s²) they stop and start, and the
 /// speed those that don't stop run through at.
-const SPEED_MPS: f64 = 14.0;
-const BRAKING: f64 = 1.2;
+pub(in crate::transport) const SPEED_MPS: f64 = 14.0;
+pub(in crate::transport) const BRAKING: f64 = 1.2;
 const THROUGH_MPS: f64 = 16.0;
 /// How long (s) before it comes out of the tunnel a train is on its way, to be heard.
 const LEAD_S: f64 = 5.0;
 /// How long (s) a train stands, when its doors begin to open and to close, and how long they take.
-const STAND_S: f64 = 15.0;
-const OPEN_S: f64 = 1.0;
-const CLOSE_S: f64 = 11.4;
+pub(in crate::transport) const STAND_S: f64 = 15.0;
+pub(in crate::transport) const OPEN_S: f64 = 1.0;
+pub(in crate::transport) const CLOSE_S: f64 = 11.4;
 const SLIDE_S: f64 = 2.2;
 /// How long (s) before the doors close the chime sounds.
-const CHIME_S: f64 = 1.6;
+pub(in crate::transport) const CHIME_S: f64 = 1.6;
 /// The least time (s) between two trains on one track.
 const EVERY_S: f64 = 100.0;
 
@@ -145,6 +145,8 @@ pub enum Stage {
     Leaving(f64),
     /// Its middle passes the hall's this many seconds from now, or did where that is negative.
     Through(f64),
+    /// It runs between two stations, neither of them near.
+    Between,
 }
 
 /// Where a train is.
@@ -204,7 +206,7 @@ fn routes(station: &Station, hall: &Hall, track: usize, stops: bool) -> Vec<&'st
     if own.is_empty() { all } else { own }
 }
 
-const ALL_ROUTES: [&str; 23] = [
+pub(in crate::transport) const ALL_ROUTES: [&str; 23] = [
     "1", "2", "3", "4", "5", "6", "7", "A", "B", "C", "D", "E", "F", "G", "J", "L", "M", "N", "Q",
     "R", "S", "W", "Z",
 ];
@@ -392,7 +394,7 @@ impl Service {
 }
 
 /// How far a door has slid `s` seconds after it began to: gently at both ends.
-fn slid(s: f64) -> f64 {
+pub(in crate::transport) fn slid(s: f64) -> f64 {
     let t = (s / SLIDE_S).clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
 }

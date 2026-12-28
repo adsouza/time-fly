@@ -52,7 +52,10 @@ The main components are listed below.
    shrub tile shows (`survey::decide`): which animals, where they stand on the drawn ground and
    what they feed at. Like the landmarks it uses `timefly_geom` and Bevy's math, mesh and colour
    crates with no ECS; the shell's `wildlife` module spawns, animates and sounds them, and gives it
-   the plant meshes' leaf cards (`Land::leaves`).
+   the plant meshes' leaf cards (`Land::leaves`). Its `roam` module walks the animals of the older
+   stops: `Party` is a dinosaur going from plant to plant (`Wander`) or hunters round prey that
+   keeps turning to face them (`Hunt`), played forward from a seed in short steps. Each foot stays
+   where it is set down (`Gait`) and `limbs` bends the leg to reach it.
 9. **`timefly_settlement`** (Rust) builds the settlements' buildings from the core's layouts
    (the form meshes, the kit families with their materials and finishes, the kit textures'
    texels) and lays out a settlement tile a step at a time (`tiles::TileJob`): its sites, the
@@ -62,14 +65,20 @@ The main components are listed below.
    buildings and roads, packing the textures into GPU arrays. The texels come from **`timefly_texgen`**,
    plain procedural texture helpers (periodic noise, cells, mips, the natural ground textures)
    with no dependencies, which the shell's ground and plant textures share.
-10. **`timefly`** (Rust, Bevy 0.20) is the game: the imperative shell that loads the assets, runs
+10. **`timefly_homes`** (Rust) makes the insides of people's homes: it finds the windows that the
+   settlement shader paints on a building, cuts the open ones through its mesh, plans the rooms
+   and stairs behind them from a stock of layouts, and furnishes and lights them for their place
+   and year. It gives back meshes, the boxes the fly meets and the rooms it may be in. It has no
+   ECS; the settlement scene's `homes` module opens the homes near the fly, draws them and its
+   looking glasses.
+11. **`timefly`** (Rust, Bevy 0.20) is the game: the imperative shell that loads the assets, runs
    the core's functions from Bevy systems, renders with WESL shaders, and handles input, UI and
    diagnostics. It builds natively and for the web (`wasm32-unknown-unknown`, once for WebGPU and once for WebGL2).
-11. **`timefly_score`** (Rust) holds the game's music, MIDI files, and the sampler that performs
+12. **`timefly_score`** (Rust) holds the game's music, MIDI files, and the sampler that performs
    it: the score's events, the orchestra's table, voices, the hall and the player that fades,
    rests and starts over. It has no Bevy and does not allocate while playing; the shell's
    `audio::music` loads the instruments' recordings and runs it on the audio thread.
-12. **`timefly_worker`** (Rust, WebAssembly) schedules generation and water passes for the web,
+13. **`timefly_worker`** (Rust, WebAssembly) schedules generation and water passes for the web,
    and between them places the settlement tiles of the regions it made. It depends only on the
    core, worldgen, the settlements and the JavaScript bindings. The game tests its engine
    natively using the same wire messages.
@@ -95,6 +104,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
                                          timefly_railways (railway geometry, tiles, routing, stock)
                                          timefly_wildlife (animal models and survey)
                                          timefly_settlement (building kits, tile layout) + timefly_texgen
+                                         timefly_homes (the insides of homes)
                                          timefly_score (the game's music)
 ```
 
@@ -115,11 +125,12 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | `crates/timefly_railways/` | Pure railway geometry, tile decoding, bridge/approach fitting, urban beds, cuts, cable paths, and train motion math; no ECS. |
 | `crates/timefly_wildlife/` | The animal models, rosters and the shrub-tile survey; no ECS. |
 | `crates/timefly_settlement/` | The settlements' building kits and tile layout (placement, survey, roads, frontages); no ECS. |
+| `crates/timefly_homes/` | The insides of homes: room layouts, furniture by place and year, open windows and what is solid; no ECS. |
 | `crates/timefly_texgen/` | Procedural texture texels (noise, cells, mips, natural ground textures); no dependencies. |
 | `crates/timefly_score/` | The game's music (`data/deep_time.mid`, `data/ages/`, `data/clouds/`) and the sampler that plays it; no Bevy. |
 | `crates/timefly/` | The game binary and library: assembly, `warmup`, `ships`, `voxel`, `wildlife`, `hydro_check`, shaders (`assets/shaders/*.wesl`), examples and integration tests. |
 | `crates/timefly_shell/` | Core Bevy runtime shell shared by `timefly` and the plugin crates (terrain, region, globe, navigation, cameras, input, audio, diagnostics, landmarks, railways, water, sky). |
-| `crates/timefly_settlement_scene/` | Settlement streaming, pools, crowds, markers, and livestock scene plugin. |
+| `crates/timefly_settlement_scene/` | Settlement streaming, pools, crowds, markers, livestock, and the homes the fly can enter. |
 | `crates/timefly_ui/` | In-game UI plugin suite (HUD, slider, key strip, minimap, captions, tally, credits, bug shots, share links). |
 | `crates/timefly_plants/` | Region vegetation plugin (procedural plant meshes, thinning, crowds, tiles, obstacles). |
 | `crates/timefly_underwater/` | Underwater (nymph mode) plugin (bed, growth, shipwrecks, canals, submerged animals, fog). |
@@ -279,7 +290,7 @@ job. `flight_input` turns the devices into intent, `fly_camera` and `globe_fligh
 |---|---|
 | State and use cases | `clock`, `time`, `render_origin`, `application`, `region`, `flight_input`, `fly_camera`, `globe_flight`, `navigation`, `session` |
 | Adapters | `asset_retry`, `data`, `device_tilt`, `discoveries`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `updates`, `usage`, `web_startup`, `window_memory`, `work` |
-| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `boulders`, `cloud`, `clusters`, `creature`, `escalators`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `night`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `subway`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `webgl`, `wildlife`, `wildlife_bridge` |
+| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `boulders`, `cloud`, `clusters`, `creature`, `escalators`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `night`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `subway`, `swings`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `webgl`, `wildlife`, `wildlife_bridge` |
 | Support & tools | `args`, `bench`, `build_features`, `check_data`, `diagnostics`, `gpu`, `hydro_check`, `ridged_bake`, `tables`, `task_pools`, `world_consistency` |
 <!-- /layers -->
 
@@ -506,7 +517,8 @@ tables and answers that depend only on the place and the age.
 
 - **Fauna** (`timefly_core::fauna`): which land animal turns up at a place and date. Where and
   when each lived is in `data/ecology/animals.json`; the code keeps how often each turns up.
-  The stops split into the Palaeozoic and dinosaur stops (`ancient`), fossil Cenozoic
+  The stops split into the Palaeozoic and dinosaur stops (`ancient`, which also says who hunted
+  whom, by age and land), fossil Cenozoic
   assemblages from 50 Ma (`cenozoic`) and living animals in the last 21,000 years (`modern`).
   Fenced herds (`paddocks`, `paddocks.json`: Golden Gate Park's bison) keep places fixed on
   Earth; `timefly_settlement::paddocks` clears their meadow and builds the fence.
@@ -933,7 +945,9 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   animals on snow, ice and sand are picked ahead of it and marked from altitude with dots and
   dashes in each animal's colour, shadowed away from the sun, that swell into blobs and fade
   as the animals draw (`colonies`, `sightings`, `marks`); the survey puts the animal on its
-  spot. Sea animals are sought the same way in 2 km tiles out to 12 km (`aquatic`), and boats
+  spot. The dinosaurs and the reptiles before them walk about their tiles, clear of trunks, rocks,
+  water and steep ground, and hunt there (`roaming`); parties farther off than they are drawn
+  stand still. Sea animals are sought the same way in 2 km tiles out to 12 km (`aquatic`), and boats
   on coasts and sea lanes are marked too, as dashes in their sails' or decks' colour.
 - **Plants** (`plants/`): every plant kind's meshes are generated in code. Tiles of plants stream
   around the fly, placed by the pure `timefly_core::vegetation::place`, with distance thinning

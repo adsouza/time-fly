@@ -18,15 +18,18 @@ pub mod early;
 pub mod fauna;
 pub mod grazers;
 pub mod herds;
+pub mod limbs;
 pub mod llama;
 pub mod modern;
 pub mod pond_turtle;
+pub mod roam;
 pub mod sightings;
 pub mod snakes;
 pub mod style;
 pub mod survey;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_support;
+pub mod theropods;
 
 use bevy_color::Color;
 use bevy_math::prelude::*;
@@ -85,6 +88,10 @@ pub enum Motion {
     /// A reared bear's fore leg raking down a tree's bark about its shoulder, in bouts; the
     /// angle offsets one paw's strokes from the other's.
     Claw(Vec3, f32),
+    /// A piece of a leg that walks.
+    Leg(limbs::Limb, limbs::Bone),
+    /// A long tail that sways about its root as the animal walks and turns.
+    Sway(Vec3),
 }
 
 #[derive(Clone, Copy)]
@@ -192,10 +199,23 @@ pub type Model = Vec<(Painted, Motion)>;
 pub fn split_neck(body: &mut Builder, head: &mut Builder, sections: &[[f32; 4]], i: usize) -> Vec3 {
     profile(body, &sections[..=i], 0.);
     profile(head, &sections[i..], 0.);
-    let [x, y, h, w] = sections[i];
+    joint(body, sections[i])
+}
+fn joint(b: &mut Builder, [x, y, h, w]: [f32; 4]) -> Vec3 {
     let pivot = Vec3::new(x, y, 0.);
-    oval(body, pivot, Vec3::new(h.max(w), h, w) * 1.05);
+    oval(b, pivot, Vec3::new(h.max(w), h, w) * 1.05);
     pivot
+}
+/// [`split_neck`] with the tail split off as well: `parts` are the tail, the trunk and the head,
+/// `at` the rings the tail and the head turn about. Both pivots, in that order.
+pub fn split_body(
+    [tail, trunk, head]: [&mut Builder; 3],
+    sections: &[[f32; 4]],
+    [root, neck]: [usize; 2],
+) -> [Vec3; 2] {
+    let root = split_neck(tail, trunk, &sections[..=neck], root);
+    profile(head, &sections[neck..], 0.);
+    [root, joint(trunk, sections[neck])]
 }
 pub fn browser() -> Model {
     skinned_all(browser_bare(), coat::Skin::Scales)
@@ -228,33 +248,45 @@ pub fn browser_bare() -> Model {
     ];
     let mut skull = Builder::default();
     let mut face = Builder::default();
-    let pivot = split_neck(&mut body, &mut skull, &sections, 14);
-    bars(&mut details, &sections[2..13]);
+    let [mut tail, mut stripes] = [Builder::default(), Builder::default()];
+    let [root, pivot] = split_body([&mut tail, &mut body, &mut skull], &sections, [4, 14]);
+    bars(&mut stripes, &sections[2..5]);
+    bars(&mut details, &sections[4..13]);
+    let mut legs = Vec::new();
     for side in [-1., 1.] {
         let at = |x, y, z: f32| Vec3::new(x, y, z * side);
         for (x, bend, girth) in [(-1.08, 0.24, 0.48), (0.97, -0.15, 0.38)] {
-            let hip = at(x, 1.92, 0.58);
-            let knee = at(x + bend + side * 0.07, 1.04, 0.65);
-            let ankle = at(x + side * 0.16, 0.29, 0.65);
-            oval(&mut body, hip, Vec3::new(girth + 0.05, 0.79, girth));
-            taper(&mut body, hip, knee, girth, 0.27);
-            oval(&mut body, knee, Vec3::new(0.3, 0.33, 0.28));
-            taper(&mut body, knee, ankle, 0.26, 0.21);
+            let limb = limbs::Limb {
+                hip: at(x, 1.92, 0.58),
+                knee: at(x + bend, 1.04, 0.65),
+                ankle: at(x, 0.29, 0.65),
+                ball: at(x, 0., 0.65),
+            };
+            oval(&mut body, limb.hip, Vec3::new(girth + 0.05, 0.79, girth));
+            let mut leg = limbs::Leg::new(
+                limb,
+                limbs::Girth {
+                    hip: girth,
+                    knee: 0.27,
+                    ankle: 0.21,
+                },
+            );
             oval(
-                &mut body,
-                ankle + Vec3::new(0.055, -0.14, 0.),
+                &mut leg.foot,
+                limb.ankle + Vec3::new(0.055, -0.14, 0.),
                 Vec3::new(0.34, 0.31, 0.29),
             );
             for toe in [-1., 0., 1.] {
-                let base = ankle + Vec3::new(0.27, -0.16, toe * 0.135);
+                let base = limb.ankle + Vec3::new(0.27, -0.16, toe * 0.135);
                 taper(
-                    &mut details,
+                    &mut leg.claws,
                     base,
                     base + Vec3::new(0.15, -0.11, toe * 0.04),
                     0.085,
                     0.028,
                 );
             }
+            legs.push(leg);
         }
         oval(
             &mut skull,
@@ -285,16 +317,23 @@ pub fn browser_bare() -> Model {
         0.,
     );
     let look = Motion::Head(pivot, Style::Giant);
-    vec![
-        (painted(body, [117, 143, 91]), Motion::Still),
-        (painted(details, [53, 65, 47]), Motion::Still),
-        (painted(skull, [117, 143, 91]), look),
-        (painted(face, [53, 65, 47]), look),
+    let (skin, dark) = ([117, 143, 91], [53, 65, 47]);
+    let mut model = vec![
+        (painted(body, skin), Motion::Still),
+        (painted(details, dark), Motion::Still),
+        (painted(skull, skin), look),
+        (painted(face, dark), look),
         (
             painted(jaw, [186, 177, 116]),
             Motion::Chew(Vec3::new(3.84, 1., 0.)),
         ),
-    ]
+        (painted(tail, skin), Motion::Sway(root)),
+        (painted(stripes, dark), Motion::Sway(root)),
+    ];
+    for leg in legs {
+        leg.onto(&mut model, skin, dark);
+    }
+    model
 }
 
 pub fn sleeper() -> Model {
@@ -505,6 +544,10 @@ pub fn named_models() -> Vec<(String, Model)> {
         ("dino_horned".into(), grazers::horned()),
         ("dino_plated".into(), grazers::plated()),
     ];
+    for kind in theropods::ALL {
+        let name = timefly_core::fauna::ancient::Ancient::ALL[kind];
+        all.push((format!("dino_{name:?}"), theropods::model(kind)));
+    }
     for (i, m) in early::models().into_iter().enumerate() {
         all.push((format!("early_{i}"), m));
     }
@@ -574,14 +617,16 @@ pub fn footprint(kind: usize) -> (f32, f32, f32, f64) {
         modern::footprint(modern::ALL[kind - modern::BASE])
     } else if kind >= cenozoic::BASE {
         cenozoic::footprint(cenozoic::ALL[kind - cenozoic::BASE])
+    } else if theropods::ALL.contains(&kind) {
+        theropods::footprint(kind)
     } else {
         early::footprint(kind)
     }
 }
 
-// Distance from a trunk to the entire animal, including the tail and muzzle.
-pub fn clearance(at: DVec2, axis: DVec2, kind: usize, trees: &[(DVec2, f64)]) -> f64 {
-    let (tail, nose) = match kind {
+/// How far (m) the tail and the nose of an animal of `kind` lie from its middle, along its body.
+pub fn clearance_ends(kind: usize) -> (f64, f64) {
+    match kind {
         BROWSER => (
             -6. * f64::from(SAUROPOD_SCALE),
             f64::from(MUZZLE * SAUROPOD_SCALE),
@@ -591,10 +636,16 @@ pub fn clearance(at: DVec2, axis: DVec2, kind: usize, trees: &[(DVec2, f64)]) ->
         HORNED => (-3.7, 3.4),
         PLATED => (-4.8, 3.1),
         _ => {
-            let (a, b, _, _) = footprint(kind);
-            (a as f64, b as f64)
+            let (tail, nose, _, _) = footprint(kind);
+            let scale = animal_scale(kind);
+            (f64::from(tail * scale), f64::from(nose * scale))
         }
-    };
+    }
+}
+
+// Distance from a trunk to the entire animal, including the tail and muzzle.
+pub fn clearance(at: DVec2, axis: DVec2, kind: usize, trees: &[(DVec2, f64)]) -> f64 {
+    let (tail, nose) = clearance_ends(kind);
     let mut gap = 6.0_f64;
     for &(centre, radius) in trees {
         let d = centre - at;
@@ -613,6 +664,22 @@ pub fn clearance(at: DVec2, axis: DVec2, kind: usize, trees: &[(DVec2, f64)]) ->
     gap
 }
 
+/// Where plant `p` grows, in the era frame (degrees).
+fn latlon_of(view: &Land<'_>, p: &timefly_core::vegetation::place::Plant) -> (f64, f64) {
+    use timefly_core::geo::{geo_to_latlon, render_to_geo};
+    let frame = view.grid.spec.frame();
+    geo_to_latlon(render_to_geo(frame.local_to_dir(p.local_m.x, p.local_m.z)))
+}
+
+/// The land whose dinosaurs live where plant `p` grows.
+pub fn realm(
+    view: &Land<'_>,
+    p: &timefly_core::vegetation::place::Plant,
+) -> timefly_core::fauna::ancient::Realm {
+    let continent = timefly_core::vegetation::continent::at_plant(view.grid, p);
+    timefly_core::fauna::ancient::Realm::at(continent, latlon_of(view, p).0)
+}
+
 /// The model an encounter anchored at plant `first` shows, if any, and whether a bamboo grove
 /// grows beside it: [`timefly_core::fauna::encounter`] decides, and this maps its animal to the
 /// model index.
@@ -621,14 +688,8 @@ pub fn encounter(
     first: &timefly_core::vegetation::place::Plant,
 ) -> (Option<usize>, bool) {
     use timefly_core::fauna::Site;
-    use timefly_core::geo::{geo_to_latlon, render_to_geo};
     use timefly_core::vegetation::continent::at_plant;
-    let (lat, lon) = geo_to_latlon(render_to_geo(
-        view.grid
-            .spec
-            .frame()
-            .local_to_dir(first.local_m.x, first.local_m.z),
-    ));
+    let (lat, lon) = latlon_of(view, first);
     let e = timefly_core::fauna::encounter(Site {
         age: view.grid.spec.snapshot,
         continent: at_plant(view.grid, first),
@@ -642,7 +703,11 @@ pub fn encounter(
 }
 
 pub fn animal_scale(kind: usize) -> f32 {
-    if kind == BROWSER { SAUROPOD_SCALE } else { 1. }
+    match kind {
+        BROWSER => SAUROPOD_SCALE,
+        k if theropods::ALL.contains(&k) => theropods::scale(k),
+        _ => 1.,
+    }
 }
 
 pub fn model_index(creature: Creature) -> usize {
@@ -673,6 +738,7 @@ pub fn muzzle(kind: usize) -> f32 {
 pub fn stance_bounds(kind: usize) -> (f32, f32, f32, f64) {
     let scale = animal_scale(kind);
     match kind {
+        k if theropods::ALL.contains(&k) => (-1.2, 1.2, 0.6, 0.18 * f64::from(scale)),
         k if k >= early::LYSTRO => footprint(k),
         BROWSER => (-1.3, 1.2, 0.85, 0.13 * f64::from(scale)),
         HORNED | PLATED => (-1.3, 1.3, 0.88, 0.12),
@@ -766,12 +832,11 @@ pub fn feeding_site<'a>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use timefly_core::deep_time::YearsBp;
+    use timefly_core::{deep_time::YearsBp, fauna::ancient::Realm};
     #[test]
     fn low_grazers_follow_their_snapshots() {
-        let encounter = |seed, years: f64, north_america| {
-            timefly_core::fauna::ancient::encounter(seed, YearsBp(years), north_america)
-                .map(|a| a as usize)
+        let encounter = |seed, years: f64, realm| {
+            timefly_core::fauna::ancient::encounter(seed, YearsBp(years), realm).map(|a| a as usize)
         };
         for (age, kind) in [
             (66., Some(HORNED)),
@@ -779,13 +844,13 @@ mod tests {
             (150., Some(PLATED)),
             (200., None),
         ] {
-            assert_eq!(encounter(4, age * 1e6, true), kind);
+            assert_eq!(encounter(4, age * 1e6, Realm::NorthAmerica), kind);
             let browser = (age < 195.).then_some(BROWSER);
-            assert_eq!(encounter(0, age * 1e6, true), browser);
+            assert_eq!(encounter(0, age * 1e6, Realm::NorthAmerica), browser);
         }
         // Horned grazers stay in North America; plated ones roam wider.
-        assert_eq!(encounter(4, 66e6, false), None);
-        assert_eq!(encounter(4, 150e6, false), Some(PLATED));
+        assert_eq!(encounter(4, 66e6, Realm::Asia), None);
+        assert_eq!(encounter(4, 150e6, Realm::South), Some(PLATED));
         for model in [grazers::horned(), grazers::plated()] {
             for (Painted(mesh, ..), _) in model {
                 assert!(mesh.count_vertices() > 0);

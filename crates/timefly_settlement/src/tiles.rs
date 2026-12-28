@@ -787,18 +787,17 @@ impl SettlementSource {
             axis: f.axis,
             half: f.half,
         });
-        // So do the subway's stairs, which open in the sidewalk.
+        // So do the subway's stairs, which open in the sidewalk, and those up to its elevated
+        // stations.
         let reach_m = timefly_core::region::REGION_SIZE_M * std::f64::consts::FRAC_1_SQRT_2;
-        let stairs = timefly_core::transport::subway::openings(
-            &grid.spec.frame().basis(),
-            grid.spec.snapshot.year(),
-            DVec2::ZERO,
-            reach_m,
-        )
-        .into_iter()
-        .map(|o| {
-            let [centre, axis, half] = o.ground();
-            timefly_core::landmarks::Area { centre, axis, half }
+        let (basis, year) = (grid.spec.frame().basis(), grid.spec.snapshot.year());
+        let down = timefly_core::transport::subway::openings(&basis, year, DVec2::ZERO, reach_m);
+        let up = timefly_core::transport::elevated::stairs_near(&basis, year, DVec2::ZERO, reach_m);
+        let grounds = down.into_iter().map(|o| o.ground()).chain(up);
+        let stairs = grounds.map(|[centre, axis, half]| timefly_core::landmarks::Area {
+            centre,
+            axis,
+            half,
         });
         let works = timefly_core::works::Works::for_region_with(&grid.spec, &walls)
             .with_canals(
@@ -2431,10 +2430,11 @@ impl TileJob {
             {
                 continue;
             }
-            self.playgrounds
-                .push(crate::playgrounds::PlacedPlayground::new(region, |x, z| {
-                    drawn_ground_m(&source.grid, &source.settings, x, z, 0)
-                }));
+            let placed = crate::playgrounds::PlacedPlayground::new(region, |x, z| {
+                drawn_ground_m(&source.grid, &source.settings, x, z, 0)
+            });
+            let (statues, sprinkler) = extras(source, basis, &region);
+            self.playgrounds.push(placed.with(statues, sprinkler));
             kept.push(p);
         }
         self.sites[seat.index].1.playgrounds = kept;
@@ -3278,6 +3278,22 @@ fn match_shop_edge(
     None
 }
 
+/// The animals to climb on in playground `p` (region-local), and its sprinkler.
+fn extras(
+    source: &SettlementSource,
+    basis: &timefly_core::region::frame::FrameBasis,
+    p: &Playground,
+) -> (
+    Vec<timefly_core::settlement::city::play_statues::Animal>,
+    Option<timefly_core::settlement::city::spray_showers::Sprinkler>,
+) {
+    use timefly_core::settlement::city::{play_statues::statues, spray_showers::sprinkler};
+    let [x, z] = p.park.centre;
+    let geo = render_to_geo(basis.local_to_dir(x, z));
+    let year = source.grid.spec.snapshot.year().into();
+    (statues(geo, year, p.seed), sprinkler(basis, p, year))
+}
+
 impl TileJob {
     /// Stands the region's mapped playgrounds whose centres lie in this tile, where the
     /// middle of each is clear of the mapped buildings, railways, landmarks and water, and keeps
@@ -3287,6 +3303,7 @@ impl TileJob {
         let tile = self.key.rect();
         let [x0, z0] = tile.min_m;
         let (x1, z1) = (x0 + SETTLEMENT_TILE_M, z0 + SETTLEMENT_TILE_M);
+        let basis = source.grid.spec.frame().basis();
         for p in source.mapped_playgrounds() {
             let [x, z] = p.park.centre;
             let reach = MAPPED_PLAYGROUND_KEEP_OFF_M + p.park.half[0].hypot(p.park.half[1]);
@@ -3322,9 +3339,11 @@ impl TileJob {
                 continue;
             };
             let blocks = &self.survey.blocks;
+            let (statues, sprinkler) = extras(source, &basis, &p);
             let placed = crate::playgrounds::PlacedPlayground::new(p, |x, z| {
                 drawn_ground_m(&source.grid, &source.settings, x, z, 0)
             })
+            .with(statues, sprinkler)
             .with_tree_clearance(|tx, tz| {
                 !blocks.overlaps(&timefly_core::settlement::layout::OrientedRect {
                     centre: [tx, tz],

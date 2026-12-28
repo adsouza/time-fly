@@ -13,7 +13,9 @@
 //! The pieces stand in the play area's cells (its quarters at the generated sizes; a mapped play
 //! area holds one to eight, by its size), which the seed deals out and turns, each on the ground
 //! under it (sampled when the tile is placed, [`PlacedPlayground`]); their posts reach [`SINK_M`]
-//! under it. Benches stand on the lawn and trees in its corners where it is wide enough.
+//! under it. The swings' seats move ([`seats`]), most with a child on them. Benches stand on the lawn and trees in its corners where it is wide enough. New York
+//! City's have animals to climb on too ([`animals()`]), and some a sprinkler in one of the cells
+//! ([`sprinklers`]).
 //!
 //! A playground's parts are built only while the camera is within [`SPAWN_M`] of it, one
 //! mesh per colour under one entity, and dropped past [`KEEP_M`]: a city of today holds
@@ -23,11 +25,18 @@ use std::collections::HashMap;
 
 use crate::prelude::*;
 use bevy_math::DVec2;
+use timefly_core::settlement::city::play_statues::Animal;
 use timefly_core::settlement::city::playgrounds::{Era, Playground};
 use timefly_core::settlement::layout::OrientedRect;
 use timefly_core::settlement::sites::seed_unit_at;
 
 use timefly_geom::Builder;
+use timefly_geom::swings::{Seat, Swing, Wardrobe};
+
+mod animals;
+pub use animals::{Standing, animal_mesh, animals};
+pub mod sprinklers;
+use timefly_core::settlement::city::spray_showers::Sprinkler;
 
 /// A playground's parts are built within this distance (m) of the camera, and dropped past
 /// [`KEEP_M`]; they fade out over [`FADE_M`] before it.
@@ -48,6 +57,10 @@ pub struct PlacedPlayground {
     pub play: Playground,
     pub ground: [f32; 9],
     pub corner_trees_clear: [bool; 4],
+    /// Its animals to climb on ([`animals()`]).
+    pub statues: Vec<Animal>,
+    /// Its sprinkler ([`sprinklers`]).
+    pub sprinkler: Option<Sprinkler>,
 }
 
 impl PlacedPlayground {
@@ -64,6 +77,17 @@ impl PlacedPlayground {
             play,
             ground,
             corner_trees_clear: [true; 4],
+            statues: Vec::new(),
+            sprinkler: None,
+        }
+    }
+
+    /// The same playground with these animals and this sprinkler in it.
+    pub fn with(self, statues: Vec<Animal>, sprinkler: Option<Sprinkler>) -> Self {
+        Self {
+            statues,
+            sprinkler,
+            ..self
         }
     }
 
@@ -127,12 +151,9 @@ pub type Colour = [u8; 3];
 // Timber, weathered; its planks a shade darker; hemp rope; iron chain; a sand pit's sand.
 const TIMBER: Colour = [128, 96, 64];
 const PLANK: Colour = [104, 78, 52];
-const ROPE: Colour = [150, 132, 98];
 const IRON: Colour = [66, 66, 70];
 const SAND: Colour = [212, 194, 150];
 // Galvanised chain, black rubber seats, a bench's slats.
-const CHAIN: Colour = [150, 152, 156];
-const RUBBER: Colour = [34, 34, 36];
 const SLATS: Colour = [150, 104, 62];
 // A railing's and a bench's frame: park green.
 const PARK_GREEN: Colour = [42, 96, 64];
@@ -295,14 +316,14 @@ impl Look {
     }
 }
 
-/// Swings: two A-frames and a beam, two or three seats hung under it.
+/// The swings' two A-frames and beam. The seats hung under it are [`swing_seats`].
 fn swings(p: &mut Parts, l: &Look) {
-    let (frame, r, top) = if l.timber() {
-        (TIMBER, 0.09, 2.9)
+    let (frame, r) = if l.timber() {
+        (TIMBER, 0.09)
     } else {
-        (l.frame, 0.05, 2.5)
+        (l.frame, 0.05)
     };
-    let half = 2.6;
+    let (half, top) = (2.6, swing_beam_m(l));
     for x in [-half, half] {
         for z in [-1.3, 1.3] {
             p.bar(
@@ -319,44 +340,33 @@ fn swings(p: &mut Parts, l: &Look) {
         Vec3::new(half + 0.2, top, 0.0),
         r * 1.1,
     );
-    let seats: &[f32] = if l.timber() {
-        &[-1.2, 1.2]
+}
+
+/// The seats under the beam of [`swings`], in its own frame: they move, so they are drawn apart
+/// ([`seats`]).
+fn swing_seats(l: &Look) -> Vec<Swing> {
+    // A bucket seat for the little ones in the middle of three.
+    let (along, wardrobe): (&[(f32, Seat)], _) = if l.timber() {
+        (&[(-1.2, Seat::Plank), (1.2, Seat::Plank)], Wardrobe::Old)
     } else {
-        &[-1.6, 0.0, 1.6]
+        let seats = &[(-1.6, Seat::Belt), (0.0, Seat::Bucket), (1.6, Seat::Belt)];
+        (seats, Wardrobe::New)
     };
-    for (k, &x) in seats.iter().enumerate() {
-        let seat_y = 0.5;
-        // A bucket seat for the little ones in the middle of three.
-        let bucket = !l.timber() && k == 1;
-        let (hang, seat) = if l.timber() {
-            (ROPE, PLANK)
-        } else {
-            (CHAIN, RUBBER)
-        };
-        for dx in [-0.22, 0.22] {
-            p.bar(
-                hang,
-                Vec3::new(x + dx, top, 0.0),
-                Vec3::new(x + dx, seat_y + 0.04, 0.0),
-                0.015,
-            );
-        }
-        if bucket {
-            p.cuboid(
-                l.deck,
-                Vec3::new(x, seat_y, 0.0),
-                Vec3::new(0.46, 0.3, 0.4),
-                Quat::IDENTITY,
-            );
-        } else {
-            p.cuboid(
-                seat,
-                Vec3::new(x, seat_y, 0.0),
-                Vec3::new(0.5, 0.05, 0.2),
-                Quat::IDENTITY,
-            );
-        }
-    }
+    let top = swing_beam_m(l);
+    let hung = |(k, &(x, seat)): (usize, &(f32, Seat))| Swing {
+        pivot: Vec3::new(x, top, 0.0),
+        yaw: 0.0,
+        drop_m: top - SEAT_M,
+        seat,
+        wardrobe,
+        seed: u64::from(l.seed) << 8 | k as u64,
+    };
+    along.iter().enumerate().map(hung).collect()
+}
+
+/// How high (m) the swings' beam is.
+fn swing_beam_m(l: &Look) -> f32 {
+    if l.timber() { 2.9 } else { 2.5 }
 }
 
 /// A slide: a timber platform with a ladder and a chute of planks; or a play tower with a deck,
@@ -620,11 +630,141 @@ fn bench(p: &mut Parts, l: &Look) {
 /// A piece's room (m, along and across the play area): the generated playgrounds' play areas
 /// hold two by two.
 const CELL_M: [f32; 2] = [12.0, 8.0];
+/// The most a piece takes along the play area (m), but for the slide.
+const PIECE_M: f32 = 5.8;
 /// The narrowest lawn (m) with benches on it.
 const MIN_BENCH_LAWN_M: f32 = 1.5;
 
+/// How high (m) a swing's seat hangs over the ground.
+const SEAT_M: f32 = 0.5;
+
 /// The pieces dealt out to the play area's cells.
 const PIECES: [Piece; 4] = [swings, slide, climber, seesaw];
+const SWINGS: usize = 0;
+const SLIDE: usize = 1;
+const CLIMBER: usize = 2;
+
+/// The play area's cells (its quarters at the generated playgrounds' sizes), the longer way along
+/// its length: as many pieces as it holds room for, up to two rows of four.
+struct Cells {
+    /// The play area's half extents (m).
+    half: [f32; 2],
+    long_x: bool,
+    cols: usize,
+    rows: usize,
+    /// Whether one cell was halved to give a piece and a sprinkler their places.
+    shared: bool,
+}
+
+impl Cells {
+    fn of(p: &PlacedPlayground) -> Cells {
+        let pad = p.play.pad();
+        let long_x = pad.half[0] >= pad.half[1];
+        let half = pad.half.map(|h| h as f32);
+        let [a, b] = half;
+        let (along, across) = if long_x { (a, b) } else { (b, a) };
+        let cols = ((2.0 * along / CELL_M[0]).round() as usize).clamp(1, 4);
+        let rows = ((2.0 * across / CELL_M[1]).round() as usize).clamp(1, 2);
+        // A small one keeps its piece beside the sprinkler where both fit.
+        let shared = p.sprinkler.is_some() && cols * rows == 1 && along >= PIECE_M;
+        Cells {
+            half,
+            long_x,
+            cols: if shared { 2 } else { cols },
+            rows,
+            shared,
+        }
+    }
+
+    fn count(&self) -> usize {
+        self.cols * self.rows
+    }
+
+    /// The turn that lays a piece along the play area.
+    fn turn(&self) -> f32 {
+        if self.long_x {
+            0.0
+        } else {
+            std::f32::consts::FRAC_PI_2
+        }
+    }
+
+    /// The middle of cell `q`.
+    fn middle(&self, q: usize) -> Vec2 {
+        let [a, b] = self.half;
+        let (i, j) = ((q % self.cols) as f32, (q / self.cols) as f32);
+        let u = (2.0 * i + 1.0) / self.cols as f32 - 1.0;
+        let v = (2.0 * j + 1.0) / self.rows as f32 - 1.0;
+        if self.long_x {
+            Vec2::new(u * a, v * b)
+        } else {
+            Vec2::new(v * a, u * b)
+        }
+    }
+}
+
+/// A piece of equipment and where it stands, park-local.
+struct Laid {
+    /// Its index in [`PIECES`].
+    piece: usize,
+    rotation: Quat,
+    lift: Vec3,
+}
+
+/// The pieces dealt out to the cells of `p`'s play area, all four before any repeats, each turned
+/// a half turn now and then and on its own ground.
+fn dealt(p: &PlacedPlayground) -> Vec<Laid> {
+    let unit = |stream: u32, k: u64| seed_unit_at(p.play.seed, stream, k);
+    let cells = Cells::of(p);
+    let wet = sprinklers::cell(p);
+    let mut order = [0usize, 1, 2, 3];
+    for k in (1..4).rev() {
+        let j = (unit(70, k as u64) * (k + 1) as f64) as usize % (k + 1);
+        order.swap(k, j);
+    }
+    let lay = |q: usize| {
+        let piece = match order[q % 4] {
+            SLIDE if cells.shared => CLIMBER,
+            piece => piece,
+        };
+        let centre = cells.middle(q);
+        let flip = if unit(71, q as u64) < 0.5 {
+            0.0
+        } else {
+            std::f32::consts::PI
+        };
+        let ground = p.ground_at([f64::from(centre.x), f64::from(centre.y)]) - p.ground[4];
+        Laid {
+            piece,
+            rotation: Quat::from_rotation_y(cells.turn() + flip),
+            lift: Vec3::new(centre.x, ground, centre.y),
+        }
+    };
+    (0..cells.count())
+        .filter(|q| Some(*q) != wet)
+        .map(lay)
+        .collect()
+}
+
+/// The seats of `p`'s swings, park-local over the ground at its centre: they move, and most have
+/// a child on them.
+pub fn seats(p: &PlacedPlayground) -> Vec<Swing> {
+    if p.play.era == Era::Plaza {
+        return Vec::new();
+    }
+    let look = Look::new(p.play.era, p.play.seed);
+    let sets = dealt(p).into_iter().filter(|laid| laid.piece == SWINGS);
+    sets.enumerate()
+        .flat_map(|(set, laid)| {
+            swing_seats(&look).into_iter().map(move |one| Swing {
+                pivot: laid.rotation * one.pivot + laid.lift,
+                yaw: laid.rotation.to_euler(EulerRot::YXZ).0,
+                seed: one.seed ^ (set as u64) << 48,
+                ..one
+            })
+        })
+        .collect()
+}
 
 /// The playground's parts (module docs), one builder per colour, in park-local metres over
 /// the ground at its centre.
@@ -636,54 +776,19 @@ pub fn model(p: &PlacedPlayground) -> Vec<(Colour, Builder)> {
         plaza(&mut parts, &look, p);
         return by_colour(parts);
     }
-    let pad = play.pad();
     let unit = |stream: u32, k: u64| seed_unit_at(play.seed, stream, k);
-    // The play area's cells (its quarters at the generated playgrounds' sizes), the longer way
-    // along its length: as many pieces as it holds room for, up to two rows of four.
-    let long_x = pad.half[0] >= pad.half[1];
-    let [a, b] = pad.half.map(|h| h as f32);
-    let (along, across) = if long_x { (a, b) } else { (b, a) };
-    let cols = ((2.0 * along / CELL_M[0]).round() as usize).clamp(1, 4);
-    let rows = ((2.0 * across / CELL_M[1]).round() as usize).clamp(1, 2);
-    let turn = if long_x {
-        0.0
-    } else {
-        std::f32::consts::FRAC_PI_2
-    };
-    let cell = |q: usize| -> Vec2 {
-        let (i, j) = ((q % cols) as f32, (q / cols) as f32);
-        let u = (2.0 * i + 1.0) / cols as f32 - 1.0;
-        let v = (2.0 * j + 1.0) / rows as f32 - 1.0;
-        if long_x {
-            Vec2::new(u * a, v * b)
-        } else {
-            Vec2::new(v * a, u * b)
-        }
-    };
+    let [a, b] = Cells::of(p).half;
     let ground = |x: f32, z: f32| p.ground_at([f64::from(x), f64::from(z)]) - p.ground[4];
-    // Deal the pieces out, all four before any repeats.
-    let mut order = [0usize, 1, 2, 3];
-    for k in (1..4).rev() {
-        let j = (unit(70, k as u64) * (k + 1) as f64) as usize % (k + 1);
-        order.swap(k, j);
-    }
-    for q in 0..cols * rows {
-        let piece = order[q % 4];
-        let centre = cell(q);
-        // Each piece turned a half turn now and then, and on its own ground.
-        let flip = if unit(71, q as u64) < 0.5 {
-            0.0
-        } else {
-            std::f32::consts::PI
-        };
-        let rotation = Quat::from_rotation_y(turn + flip);
-        let lift = Vec3::new(centre.x, ground(centre.x, centre.y), centre.y);
+    for laid in dealt(p) {
         let mut one = Parts::default();
-        PIECES[piece](&mut one, &look);
+        PIECES[laid.piece](&mut one, &look);
         for (c, b) in one.by_colour {
-            parts.of(c).append_with(&b, |v| rotation * v + lift);
+            parts
+                .of(c)
+                .append_with(&b, |v| laid.rotation * v + laid.lift);
         }
     }
+    sprinklers::fittings(&mut parts, &look, p);
     // The fence round the play area, with a gate in the middle of each long side.
     fence(&mut parts, &look, [a, b], &ground);
     // Benches on the lawn, facing the play area, and trees in its corners.
@@ -978,6 +1083,21 @@ mod tests {
         PlacedPlayground::new(play, |x, _| 40.0 + tilt * (x - 300.0) as f32)
     }
 
+    /// A painted play area with no lawn, on level ground.
+    pub(super) fn play_area(half: [f64; 2], seed: u32) -> PlacedPlayground {
+        let play = Playground {
+            park: OrientedRect {
+                centre: [0.0, 0.0],
+                half,
+                yaw: 0.7,
+            },
+            lawn_m: 0.0,
+            era: Era::Painted,
+            seed,
+        };
+        PlacedPlayground::new(play, |_, _| 3.0)
+    }
+
     #[test]
     fn the_ground_is_sampled_over_the_park_and_interpolated_between() {
         let p = placed(Era::Painted, 9.0, 0.05);
@@ -1048,6 +1168,28 @@ mod tests {
         }
     }
 
+    /// No piece but the slide is longer than [`PIECE_M`], and a small playground with a sprinkler
+    /// keeps one.
+    #[test]
+    fn a_small_playground_keeps_a_piece_beside_its_sprinkler() {
+        for seed in 0..8 {
+            let look = Look::new(Era::Painted, seed);
+            for piece in (0..PIECES.len()).filter(|&k| k != SLIDE) {
+                let mut one = Parts::default();
+                PIECES[piece](&mut one, &look);
+                let points = one.by_colour.values().flat_map(|b| b.faces()).flatten();
+                let long = points.map(|p| p.x.abs()).fold(0.0, f32::max) * 2.0;
+                assert!(long <= PIECE_M, "{long}");
+            }
+            let towards = [5.0, 0.0];
+            let spray = timefly_core::settlement::city::spray_showers::Spray::Post;
+            let p =
+                play_area([8.2, 4.4], seed).with(Vec::new(), Some(Sprinkler { spray, towards }));
+            let wet = sprinklers::cell(&p);
+            assert_eq!((Cells::of(&p).count(), wet), (2, Some(1)));
+        }
+    }
+
     /// A mapped play area (no lawn) holds as many pieces as it has room for, all within it, and
     /// no benches outside it.
     #[test]
@@ -1105,7 +1247,7 @@ mod tests {
             assert!(
                 !colours
                     .iter()
-                    .any(|c| PAINT.contains(c) || [TIMBER, SAND, RUBBER, CHAIN].contains(c)),
+                    .any(|c| PAINT.contains(c) || [TIMBER, SAND].contains(c)),
                 "{half:?}: {colours:?}"
             );
             // A crown is a ball of 34 vertices.
@@ -1149,6 +1291,31 @@ mod tests {
                 assert!(p.y < FOUNTAIN_JET_Y, "{p}");
             }
         }
+    }
+
+    /// Each set of swings has its seats under its beam, none in a plaza.
+    #[test]
+    fn the_seats_hang_from_the_beams() {
+        for (era, each) in [(Era::Timber, 2), (Era::Painted, 3)] {
+            let p = placed(era, 4.5, 0.05);
+            let sets: Vec<Laid> = dealt(&p)
+                .into_iter()
+                .filter(|l| l.piece == SWINGS)
+                .collect();
+            let seats = seats(&p);
+            assert_eq!(seats.len(), each * sets.len(), "{era:?}");
+            assert!(!sets.is_empty(), "{era:?}: four cells hold all four pieces");
+            for (k, seat) in seats.iter().enumerate() {
+                let own = &sets[k / each];
+                let hung = own.rotation.inverse() * (seat.pivot - own.lift);
+                assert!(hung.x.abs() < 2.0 && hung.z.abs() < 1e-3, "{hung}");
+                assert!((hung.y - seat.drop_m - SEAT_M).abs() < 1e-3);
+                let ahead = Quat::from_rotation_y(seat.yaw) * Vec3::Z;
+                assert!(ahead.distance(own.rotation * Vec3::Z) < 1e-3);
+            }
+        }
+        let plaza = placed(Era::Plaza, 0.0, 0.0);
+        assert!(super::seats(&plaza).is_empty());
     }
 
     #[test]

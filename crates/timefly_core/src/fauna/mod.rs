@@ -91,9 +91,9 @@ pub fn encounter(s: Site) -> Encounter {
     if s.age.0 > CENOZOIC_MAX_YEARS {
         // The era frame's latitude splits the Americas' crust at the Cretaceous stops; the
         // Western Interior Seaway is not modelled.
-        let north_america = s.continent == Continent::Americas && s.lat >= 20.;
+        let realm = ancient::Realm::at(s.continent, s.lat);
         return Encounter {
-            creature: ancient::encounter(s.seed, s.age, north_america).map(Creature::Ancient),
+            creature: ancient::encounter(s.seed, s.age, realm).map(Creature::Ancient),
             bamboo: false,
         };
     }

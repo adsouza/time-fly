@@ -20,7 +20,7 @@ use timefly_core::region::frame::RegionFrame;
 use timefly_core::region::grid::{Field, RegionGrid, RegionSpec};
 use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
 use timefly_core::settlement::bce_age;
-use timefly_core::terrain::{LodSettings, blended_height_m};
+use timefly_core::terrain::{LodSettings, blended_height_m, drawn_ground_m};
 use timefly_core::vegetation::continent::Continent;
 use timefly_core::vegetation::kinds::SizeClass;
 use timefly_core::vegetation::place::{Plant, PlantField, place_tile};
@@ -906,6 +906,51 @@ fn wildlife_descent_to_a_dinosaur_mark_streams_the_full_sized_browser() {
         }
     }
     panic!("no full-size sauropod at {spot:?}");
+}
+
+#[test]
+fn wildlife_dinosaurs_walk_and_hunt_on_the_drawn_ground() {
+    use crate::wildlife;
+    let mut app = plant_app(GenMode::Parallel);
+    app.init_asset::<StandardMaterial>()
+        .init_asset::<wildlife::coat::CoatMaterial>();
+    wildlife::install(&mut app);
+    // Open country, where there is room to hunt.
+    let grid = finland(YearsBp::from_myr(150.), BiomeClass::Steppe);
+    enter(&mut app, &grid);
+    place_camera(&mut app, 1000., 2000., 10., DVec2::Y);
+    settle_plants(&mut app, 400);
+    app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+        std::time::Duration::from_millis(200),
+    ));
+    let mut parties = app
+        .world_mut()
+        .query_filtered::<(Entity, &Name, &Transform), With<wildlife::roaming::Roaming>>();
+    let mut places = |app: &App| -> Vec<(Entity, bool, DVec3)> {
+        let origin = *app.world().resource::<RenderOrigin>();
+        parties
+            .iter(app.world())
+            .map(|(id, name, t)| (id, name.as_str() == "Hunt", origin.to_local(t.translation)))
+            .collect()
+    };
+    app.update();
+    let before = places(&app);
+    assert!(before.iter().any(|(_, hunt, _)| *hunt), "a hunt");
+    assert!(before.iter().any(|(_, hunt, _)| !hunt), "one on its own");
+    for _ in 0..200 {
+        app.update();
+    }
+    let after = places(&app);
+    let walked = |(id, hunt, at): &&(Entity, bool, DVec3)| {
+        let now = after.iter().find(|(other, ..)| other == id);
+        !hunt && now.is_some_and(|(_, _, now)| now.distance(*at) > 2.)
+    };
+    assert!(before.iter().filter(walked).count() > 0, "none walked");
+    let view = app.world().resource::<PlantView>();
+    for (_, _, at) in &after {
+        let ground = drawn_ground_m(&view.grid, &view.settings, at.x, at.z, 0);
+        assert!((at.y - f64::from(ground)).abs() < 0.5, "{at} over {ground}");
+    }
 }
 
 #[test]

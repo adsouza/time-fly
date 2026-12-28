@@ -8,6 +8,7 @@
 pub mod approaches;
 pub mod bridge;
 pub mod cable;
+pub mod elevated;
 pub mod historical;
 pub mod mountain;
 mod mouths;
@@ -197,6 +198,8 @@ pub struct Build {
     pub piers: HashMap<IVec2, piers::Group>,
     pub structures: bridge::Structure,
     pub cuts: Cuts,
+    /// New York's elevated lines, where they are near.
+    pub elevated: elevated::Lines,
     pub points: Vec<[f32; 3]>,
     pub uv: Vec<[f32; 2]>,
     pub indices: Vec<u32>,
@@ -418,6 +421,14 @@ impl Build {
                 .map(|(x, z)| DVec2::new(x, z) - center)
         };
         let (a, b) = (point(0)?, point(4)?);
+        if !TRAM && elevated::may_replace(class) {
+            let (from, to) = (a + center, b + center);
+            let mut near = self.crossings.iter();
+            let bridge = near.any(|c| c.nearby(from, to, year, false));
+            if self.elevated.replaces(from, to, bridge) {
+                return None;
+            }
+        }
         let [a, b] = if TRAM {
             [a, b]
         } else {
@@ -516,6 +527,10 @@ impl Build {
                 } else {
                     class
                 };
+                if survey.is_some_and(|s| s.level(0.).is_some()) {
+                    // It has its height over the water already.
+                    profile.samples.fill(None);
+                }
                 sampled += profile.panels() + 1;
                 self.profiles.push(profile);
                 if sampled >= 8192 && !self.edges.is_empty() {
@@ -555,7 +570,18 @@ impl Build {
                 piers::group(&mut self.piers, center, support);
             }
         }
-        let done = self.spans.is_empty();
+        if !self.spans.is_empty() {
+            return false;
+        }
+        let ground = |p: DVec2| drawn_ground_m(grid, settings, p.x, p.y, 0);
+        for _ in 0..256 {
+            match self.next_bent(center, ground) {
+                Some(Some(support)) => piers::group(&mut self.piers, center, support),
+                Some(None) => {}
+                None => break,
+            }
+        }
+        let done = self.elevated.is_done();
         if done {
             self.routes.finish();
         }
@@ -570,7 +596,9 @@ impl Build {
         profile: bridge::Profile,
         shore_height_m: f32,
     ) {
-        let year = grid.spec.snapshot.year();
+        // The elevated lines' table has today's tracks for every year.
+        let own = profile.survey.and_then(|s| s.deck);
+        let year = own.map_or(grid.spec.snapshot.year(), |_| CalendarYear::PRESENT);
         let tram = profile.class & streetcars::NETWORK != 0;
         // A long chord can pass several bridges in the East River.
         // Test the individual station against all nearby spans.
@@ -617,6 +645,9 @@ impl Build {
         if let (true, Some(&end)) = (profile.sunk == mouths::Sunk::Bore, walk.contacts.last()) {
             self.routes.bury(profile.class, end);
         }
+        if let Some(deck) = own {
+            self.elevated.laid.insert(deck.piece, walk.contacts.clone());
+        }
         self.finish_strip(
             walk.contacts,
             profile.class,
@@ -631,6 +662,10 @@ impl Build {
             let q = st.p + plan.side * (2. * k as f64 - 1.) * st.width;
             self.points.push([q.x as f32, h + st.lift, q.y as f32]);
             self.uv.push(track_uv(plan.monorail, plan.tram, k, s));
+            if let (Some(uv), true) = (self.uv.last_mut(), plan.level) {
+                // The same ballast, cut off where the next track's begins.
+                uv[0] = 0.25 + (uv[0] - 0.25) * (st.width / 2.) as f32;
+            }
         }
         let i = self.points.len() as u32 - 2;
         if i > base {
@@ -701,7 +736,7 @@ impl Build {
         shore_height_m: f32,
     ) {
         if matches!(profile.class, 0 | traffic::LIGHT_RAIL)
-            && plan.mapped.is_some_and(|v| !v.early)
+            && plan.mapped.is_some_and(|v| !v.early && v.deck.is_none())
             && !plan.monorail
             && st.dist < TRAM_RADIUS + 20.
         {
@@ -717,11 +752,18 @@ impl Build {
                 a: panel.prev,
                 b: panel.here,
                 side: panel.across,
-                style: v.style,
+                style: if plan.level {
+                    elevated::style(walk.rise_before.min(st.rise))
+                } else {
+                    v.style
+                },
+                rails: v.deck.map_or([true; 2], |d| d.rails),
+                bent: None,
                 // The deck runs level over a dip, so its supports there are the taller.
                 rise: [walk.rise_before, st.rise],
                 // An early elevated railway stood on closely set columns.
-                pier: v.style == urban::Style::Elevated || panel.index % 3 == 1,
+                // The elevated lines' own decks stand on bents, which come after them.
+                pier: v.style == urban::Style::Elevated || (panel.index % 3 == 1 && !plan.level),
             });
         } else if span && st.shared.is_none() && !walk.shared_before {
             self.bridge_span(plan, profile, st, panel, walk, shore_height_m);
@@ -754,6 +796,8 @@ impl Build {
                 style: urban::Style::Concrete,
                 rise: [shore_height_m; 2],
                 pier,
+                rails: [true; 2],
+                bent: None,
             });
         } else {
             self.structures
@@ -829,6 +873,8 @@ struct StripPlan {
     side: DVec2,
     tram: bool,
     monorail: bool,
+    /// One of the elevated lines' decks, at a height of its own.
+    level: bool,
     /// The survey's deck, unless it lies on the ground.
     mapped: Option<urban::Survey>,
     panels: usize,
@@ -856,6 +902,7 @@ impl StripPlan {
             monorail: profile.survey.is_some_and(|v| {
                 matches!(v.style, urban::Style::Monorail | urban::Style::Suspended)
             }),
+            level: profile.survey.is_some_and(|v| v.level(0.).is_some()),
             mapped: profile.survey.filter(|v| v.style != urban::Style::Ground),
             panels,
             step: length / panels as f64,
@@ -947,6 +994,7 @@ fn station(
         });
     let dist = p.length();
     let lod = ((dist / near.settings.range_m(0)).log2().ceil() as u32).min(9);
+    let level = plan.mapped.and_then(|v| v.level(s / plan.length));
     let deck = profile.deck(s, near.shore_height_m);
     let graded = plan.panels > 1 || profile.panels() == 1;
     let shift = if graded { profile.grade[index] } else { 0. };
@@ -961,7 +1009,13 @@ fn station(
     } else {
         BALLAST_LIFT
     };
-    let lift = (surface + dist * DISTANCE_LIFT - curvature_drop_m(dist)) as f32;
+    // A deck has no ground to stand clear of from afar.
+    let clear = if level.is_some() {
+        0.
+    } else {
+        dist * DISTANCE_LIFT
+    };
+    let lift = (surface + clear - curvature_drop_m(dist)) as f32;
     let ground = [-1., 1.].map(|sign| {
         let q = p + plan.side * sign * width + near.center;
         drawn_ground_m(near.grid, near.settings, q.x, q.y, lod)
@@ -970,6 +1024,7 @@ fn station(
     // Span surveyed concrete, steel, and stone viaducts level between their abutment ends
     // instead of draping them down into steep coastal valleys.
     let rise = match plan.mapped {
+        _ if level.is_some() => level.unwrap_or_default() - terrain,
         Some(v)
             if rise > 0.
                 && plan.panels > 1
@@ -992,6 +1047,9 @@ fn station(
     let (mut heights, elevated) = settle_heights(ground, terrain, rise, shift, deck, || {
         profile.ground[index] + shift
     });
+    if let Some(level) = level {
+        heights = [level; 2];
+    }
     // A surveyed tram viaduct already has a bed and supports. Lay the
     // street rails on it, following the actual ramp and water clearance.
     let shared = if plan.tram && fitted.is_none() {
@@ -1024,6 +1082,9 @@ fn station(
 fn half_width(plan: &StripPlan, fixed: bool, dist: f64) -> f64 {
     if plan.monorail {
         0.44
+    } else if plan.level {
+        // The tracks on one deck lie closer than their beds are wide.
+        1.76
     } else if plan.tram {
         1.2
     } else if fixed {
@@ -1372,6 +1433,7 @@ mod tests {
             side: DVec2::Y,
             tram: false,
             monorail: false,
+            level: false,
             mapped: None,
             panels: 4,
             step: 10.,

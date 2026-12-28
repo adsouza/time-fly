@@ -4,7 +4,7 @@
 pub(crate) use timefly_shell::water;
 pub(crate) use timefly_shell::{
     application, asset_retry, audio, clock, cloud, diagnostics, fly_camera, landmarks, landuse,
-    railways, region, render_origin, scatter, scene, spotting, terrain, textures, work,
+    railways, region, render_origin, scatter, scene, spotting, swings, terrain, textures, work,
 };
 
 pub mod settlement;
