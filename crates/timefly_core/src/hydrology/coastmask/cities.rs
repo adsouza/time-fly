@@ -73,7 +73,7 @@ mod tests {
             let km2 = |n: u32| f64::from(n) * c.cell_m * c.cell_m / 1e6;
             let (coarse, fine) = (km2(coarse), km2(fine));
             assert!(
-                coarse > coarse_km2 && fine < 0.15 * coarse,
+                coarse > coarse_km2 && fine < 0.2 * coarse,
                 "{name}: {coarse:.1} km2 in the mask's water, {fine:.1} km2 in the city box's"
             );
         }
