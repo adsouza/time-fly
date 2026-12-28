@@ -593,6 +593,7 @@ fn hosts(b: &PlacedBuilding) -> bool {
                 d,
                 Minka
                     | ChineseHouse
+                    | ShopHouse
                     | Hanok
                     | Gatehouse
                     | Mughal
