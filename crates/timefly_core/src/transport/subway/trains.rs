@@ -248,12 +248,16 @@ pub fn services(station: &Station, year: CalendarYear) -> Vec<Service> {
                     .any(|off| (0.0..BESIDE_M).contains(&off))
             };
             let platform = [right, -right].into_iter().find(|&s| beside(s) && !closed);
-            let routes = routes(station, hall, track, platform.is_some());
+            let mut routes = routes(station, hall, track, platform.is_some());
             // The newest cars are the A's and the C's.
+            let newest = |r: &&str| ["A", "C"].contains(r);
             let stock = match usual {
-                Stock::R211 if !routes.iter().any(|r| ["A", "C"].contains(r)) => Stock::R160,
+                Stock::R211 if !routes.iter().any(newest) => Stock::R160,
                 usual => usual,
             };
+            if stock == Stock::R211 {
+                routes.retain(newest);
+            }
             let (cars, speed_mps) = match (station.design, platform) {
                 // Its platform was as long as five cars less the ends of the outer two.
                 (Design::CityHall, Some(_)) => (5, 7.0),
