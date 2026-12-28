@@ -10,7 +10,7 @@
   "culture/cities/ghsl_E2020.bin": {"bytes": 11997262, "sha256": "2bebe908be6c38bccbba58d47b34e0d002ce5458d49aa37b696db89946609f27"},
   "culture/sites/ohm.json.zst": {"bytes": 1562782, "sha256": "48053a4abc9cecbc4d3f241be6aa93575dce2f7432b698f4430b9ea6aa546cf1"},
   "culture/sites/pleiades.json": {"bytes": 4011398, "sha256": "640b4518873558a72e88b6e46c401a27132c5b5788508eaa1079eec0ceb6a9c1"},
-  "hydrology/city_shores.bin": {"bytes": 15857840, "sha256": "1306a443f77972f85fb1ae44484631b2e47006b5550bdb024c3cdcfd38e29ef2"},
+  "hydrology/city_shores.bin": {"bytes": 15896289, "sha256": "129fbc3b703f973aa51157a355e7fc377e6755885c901eafd771d3c73ddd6c4b"},
   "hydrology/coast_mask.bin": {"bytes": 685016, "sha256": "2481c96e5b28dfc106e774573cdf395bdea54af88b9f87062ba456070d755f7d"},
   "hydrology/harbours.bin": {"bytes": 2530551, "sha256": "6bd0e44c975c496778fed2800086d8288a6e1b92bdc450813336af3e92bb1e2f"},
   "hydrology/islands.bin": {"bytes": 7342872, "sha256": "978786009bf9a4445b954fa5a7821930a65f9ac35d3c5a0872d800d09a6761b5"},
