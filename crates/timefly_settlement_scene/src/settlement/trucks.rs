@@ -22,7 +22,7 @@ use crate::application::flight::FlyEye;
 use crate::audio::{Cue, SoundLoop, Voice};
 use crate::scatter::ScatterAnchor;
 use crate::scene::obstacles::mobile::{Body, Bounds, TrackOrigin};
-use crate::scene::{FADES, RegionCamera, TERRAIN_LAYER};
+use crate::scene::{RegionCamera, TERRAIN_LAYER};
 use crate::spotting::Spottable;
 use crate::terrain::TerrainScene;
 
@@ -106,7 +106,7 @@ impl Look {
                 materials.add(StandardMaterial {
                     // Paint, glass and chrome shine a little, tires don't.
                     perceptual_roughness: if colour == BLACK { 0.95 } else { 0.45 },
-                    alpha_mode: FADES,
+                    alpha_mode: crate::scene::FADES,
                     ..crate::landmarks::material(colour)
                 })
             });
@@ -139,7 +139,7 @@ impl Look {
         let lettered = materials.add(StandardMaterial {
             base_color_texture: Some(texture.clone()),
             emissive_texture: Some(texture),
-            alpha_mode: FADES,
+            alpha_mode: crate::scene::FADES,
             ..crate::landmarks::material([255; 3])
         });
         Look {
