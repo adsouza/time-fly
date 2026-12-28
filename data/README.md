@@ -2585,7 +2585,9 @@ else Ming; the build is a trench for the Jin works and ditches, else the mapped 
 (stone, soil), else Ming masonry east of 111.5°E and rammed earth west of it. The decay rules
 and dated restorations are in `timefly_core::landmarks::lines` and the landmark rulings log.
 The 2026-12-08 bake: 8,174 sections, 6,642 km (Ming masonry 2,336, Ming earth 1,860, Jin trench
-1,861, Qin 296, Han 276, Warring States 11, Northern Qi 1).
+1,861, Qin 296, Han 276, Warring States 11, Northern Qi 1). Where a fort on the wall is a landmark
+with walls of its own (Jiayuguan), the course is cut at its footprint: 8,170 sections since
+2026-12-28.
 
 Rebuild on a machine with osmium-tool, from the repository root (the extract is 1.7 GB; only
 the filtered file is kept):

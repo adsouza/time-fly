@@ -22,6 +22,9 @@ the name; closed rings (city and fort walls, towers) and ways shorter than MIN_M
 Era by the way's name token, else its relation's (the Han and Jin sites), else Ming. Build:
 trench for the Jin works and ditches, else the mapped material (stone, soil), else Ming masonry
 east of MASONRY_EAST_LON (Beijing and Hebei) and rammed earth west of it.
+
+The forts in MODELLED are landmarks with walls of their own: the course is cut where it enters
+one's footprint in data/landmarks/landmarks.json.
 """
 
 import argparse
@@ -38,6 +41,9 @@ _BAKE = str(ROOT / "tools" / "bake")
 if _BAKE not in sys.path:
     sys.path.insert(0, _BAKE)
 from timefly_bake.log import configure, traced
+LANDMARKS = ROOT / "data" / "landmarks" / "landmarks.json"
+# The forts on the wall that the landmark table models, walls and all.
+MODELLED = {"jiayuguan-fort"}
 OUT = ROOT / "crates/timefly/assets/landmarks/great_wall.tfl"
 NAMES = re.compile(r"长城|長城|边墙|邊牆|界壕|Great Wall", re.I)
 # Era order is lines.rs Era::ALL; built years are Era::built_year.
@@ -245,6 +251,64 @@ def bake(doc):
     return sections, stats
 
 
+def _model_frame(entry):
+    """A landmark's footprint as a function from [lat, lon] to metres along its two sides,
+    and half its size."""
+    lat0, lon0 = entry["anchor"]
+    turn = math.radians(entry["yaw_deg"])
+    east = 111_320 * math.cos(math.radians(lat0))
+
+    def at(p):
+        x, y = (p[1] - lon0) * east, (p[0] - lat0) * 110_980
+        return (x * math.sin(turn) + y * math.cos(turn),
+                x * math.cos(turn) - y * math.sin(turn))
+
+    return at, [v / 2 for v in entry["footprint"]["rect"]]
+
+
+@traced
+def outside(points, at, half):
+    """The runs of `points` that lie outside the rectangle `half` across in the frame `at`."""
+    runs, run = [], []
+    for a, b in zip(points, points[1:]):
+        p, q = at(a), at(b)
+        lo, hi = 0.0, 1.0
+        for u, v, h in zip(p, q, half):
+            if u == v:
+                if abs(u) > h:
+                    lo, hi = 1.0, 0.0
+                continue
+            s, t = sorted(((-h - u) / (v - u), (h - u) / (v - u)))
+            lo, hi = max(lo, s), min(hi, t)
+
+        def on(t, a=a, b=b):
+            return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+
+        if lo >= hi:
+            run = run or [a]
+            run.append(b)
+            continue
+        if lo > 0:
+            run = run or [a]
+            run.append(on(lo))
+        if len(run) > 1:
+            runs.append(run)
+        run = [on(hi), b] if hi < 1 else []
+    if len(run) > 1:
+        runs.append(run)
+    return runs
+
+
+@traced
+def clear_forts(sections, entries):
+    """`sections` without the stretches inside the forts that have models of their own."""
+    for entry in entries:
+        if entry["id"] in MODELLED:
+            at, half = _model_frame(entry)
+            sections = [(*s[:3], run) for s in sections for run in outside(s[3], at, half)]
+    return sorted(sections, key=lambda s: (s[0], s[3][0]))
+
+
 @traced
 def to_bytes(sections):
     out = bytearray(b"TFL1")
@@ -265,6 +329,7 @@ def main():
     path = args.input.expanduser()
     doc = read_opl(path.read_text()) if path.suffix == ".opl" else json.loads(path.read_text())
     sections, stats = bake(doc)
+    sections = clear_forts(sections, json.loads(LANDMARKS.read_text())["entries"])
     if not sections:
         sys.exit("no wall sections found")
     data = to_bytes(sections)

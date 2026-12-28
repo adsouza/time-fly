@@ -257,6 +257,10 @@ def test_model_streets_in_shipped_packs():
         "drake-well",
         "spindletop",
         "bibi-heybat",
+        # A fortress drowned by Lake Nasser, and two forts not yet in a survey bake.
+        "buhen-fortress",
+        "saalburg-fort",
+        "jiayuguan-fort",
         # Cities under the sea.
         "canopus",
         "thonis-heracleion",
