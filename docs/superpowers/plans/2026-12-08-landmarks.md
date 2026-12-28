@@ -151,7 +151,8 @@ Recorded here so the work doesn't stop on them. Each is reversible.
   streets, WTC's 1929 grid). Beyond it the generated town stands as today. Full city fabric
   stays with chosen sites (M5 ruling R31).
 - **B11. Slow motion only.** The London Eye turns at its real speed on the deterministic clock,
-  as ships move. Bascules, locks and lifts stay at rest. Nothing else moves.
+  as ships move. Bascules, locks and lifts stay at rest. Nothing else moves. (Amended 2026-12-28:
+  the owner had the observation wheels sped up to one turn in five minutes.)
 - **B12. PRs by scene group.** One PR per scene group or tooling task, about 30 in all, so the
   Mac renders once per group, not once per landmark.
 - **B14. The interiors (L2).** Pantheon, Hagia Sophia and St. Peter's, as the owner's card

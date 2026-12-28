@@ -609,6 +609,91 @@ fn flyover_obstacles_arrive_and_leave_with_the_drawn_chunk() {
 }
 
 #[test]
+fn street_trees_grow_among_the_plants_and_go_with_their_streets() {
+    use crate::settlement::StreetTree;
+    use timefly_core::settlement::city::street_trees::{Guard, StreetTreeKind};
+    use timefly_core::vegetation::kinds::PlantKind;
+    use timefly_settlement::reach::TileDetail;
+    use timefly_settlement::street_detail::Piece;
+
+    let mut app = plant_app(GenMode::Budgeted {
+        budget: Duration::from_secs(600),
+    });
+    app.init_asset::<SettlementMaterial>()
+        .init_resource::<Ready>()
+        .add_systems(Last, collect);
+    add_headless_settlement_systems(&mut app);
+    let mut settings = unbounded();
+    settings.block_crowds = false;
+    app.insert_resource(settings);
+    let grid = finland(YearsBp(0.0), BiomeClass::Boreal);
+    enter(&mut app, &grid);
+    place_camera(&mut app, 200.0, 200.0, 60.0, DVec2::Y);
+    settle(&mut app, 60);
+    settle_plants(&mut app, 200);
+
+    // The trees of every plant tile, by kind.
+    let trees = |app: &App| {
+        let mut natural = 0;
+        let mut street = Vec::new();
+        let tiles = app.world().resource::<PlantTiles>();
+        for t in tiles.placed().filter(|t| t.key.class == SizeClass::Tree) {
+            assert_eq!(t.reach.len(), t.plants.len());
+            for p in t.plants.iter() {
+                match p.kind {
+                    PlantKind::Palm => street.push(*p),
+                    _ => natural += 1,
+                }
+            }
+        }
+        (natural, street)
+    };
+    // The settlement tile under the fly laid again, as its streets' packs arrive or go.
+    let detail = |app: &mut App, detail: TileDetail| {
+        let again = app.world_mut().spawn_empty().id();
+        let mut tiles = app.world_mut().resource_mut::<SettlementTiles>();
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let tile = tiles.shown.get_mut(&key).unwrap();
+        tile.entity = again;
+        let survey = &mut Arc::make_mut(&mut tile.layout).survey;
+        survey.detail = detail;
+        // Two plant tiles' worth of a street, in palms that no Finnish wood has.
+        let chunks = Arc::make_mut(&mut survey.chunks);
+        let street = &mut chunks.entry((0, 0)).or_default().street;
+        street.clear();
+        street.extend((0..20).map(|k| {
+            Piece::StreetTree(StreetTree {
+                at: Vec3::new(150.0 + 11.0 * k as f32, 300.0, 200.0),
+                facing: 0.0,
+                kind: StreetTreeKind::Palm,
+                height: 9.0,
+                seed: 7919 * k,
+                guard: Guard::Hoops,
+                biome: BiomeClass::TemperateBroadleaf,
+            })
+        }));
+    };
+    let (natural, street) = trees(&app);
+    assert!(natural > 100 && street.is_empty());
+
+    detail(&mut app, TileDetail::Street);
+    app.update();
+    settle_plants(&mut app, 200);
+    let (still, street) = trees(&app);
+    assert_eq!(still, natural);
+    assert_eq!(street.len(), 20);
+    for p in &street {
+        assert!(crate::plants::thinning::thin_unit(p.seed) <= 0.01);
+        assert!((299.8..300.0).contains(&p.local_m.y));
+    }
+
+    detail(&mut app, TileDetail::Far);
+    app.update();
+    settle_plants(&mut app, 200);
+    assert_eq!(trees(&app), (natural, Vec::new()));
+}
+
+#[test]
 fn a_fast_low_fly_meets_no_missing_or_late_trees() {
     use crate::bench::region::LowPath;
     use crate::bench::region::path::SEGMENT_SECS;

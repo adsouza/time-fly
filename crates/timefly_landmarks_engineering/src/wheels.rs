@@ -22,9 +22,13 @@ pub enum Motion {
     Pod(usize),
 }
 
-/// How far a wheel has turned (rad) after `seconds`: both go round once in thirty minutes.
+/// The time (s) in which a wheel goes round once. The real ones take thirty minutes, too slow to be
+/// seen to turn.
+const TURN_S: f64 = 300.0;
+
+/// How far a wheel has turned (rad) after `seconds`.
 pub fn phase(seconds: f64) -> f32 {
-    (seconds.rem_euclid(1800.0) / 1800.0 * std::f64::consts::TAU) as f32
+    (seconds.rem_euclid(TURN_S) / TURN_S * std::f64::consts::TAU) as f32
 }
 
 impl Wheel {
@@ -142,9 +146,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn wheels_turn_once_in_thirty_minutes_with_level_cabins_and_matching_collision() {
-        assert_eq!(phase(1800.0), phase(0.0));
-        let quarter = phase(450.0);
+    fn wheels_turn_once_in_five_minutes_with_level_cabins_and_matching_collision() {
+        assert_eq!(phase(300.0), phase(0.0));
+        let quarter = phase(75.0);
         for (wheel, top) in [(Wheel::LondonEye, 135.0), (Wheel::HighRoller, 167.6)] {
             let (_, hub, orbit, half) = wheel.measures();
             let (_, rim) = wheel.pose(Motion::Rim, quarter);

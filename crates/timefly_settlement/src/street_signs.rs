@@ -103,7 +103,7 @@ fn flat(p: Vec3) -> DVec2 {
 }
 
 /// A well-mixed number for the spot `p` (to the metre), the same on every run.
-fn dice(p: DVec2, salt: u64) -> u64 {
+pub(crate) fn dice(p: DVec2, salt: u64) -> u64 {
     let q = p.round().as_i64vec2();
     let mut h = (q.x as u64)
         .wrapping_mul(0x9E37_79B9_7F4A_7C15)

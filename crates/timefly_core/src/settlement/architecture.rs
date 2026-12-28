@@ -116,6 +116,8 @@ designs!(
     MarbleRowhouse,
     MayaHouse,
     MayaRange,
+    EarthHouse,
+    ShopHouse,
 );
 
 impl Design {
@@ -395,7 +397,12 @@ fn japan(at: &Place) -> Option<Tradition> {
     }
 }
 
+/// China: a palace or a pavilion under the emperor's yellow tiles where a city or a recorded town
+/// stood. A made-up small town has its temple instead, red-walled behind a timber gate.
 fn china(at: &Place) -> Option<Tradition> {
+    if matches!(at.site.origin, super::SiteOrigin::Lattice(_)) {
+        return pair(TempleHall, PalaceGate, Some(ChineseHouse));
+    }
     let civic = if at.year >= 300 && at.site.seed.is_multiple_of(3) {
         Pavilion
     } else {
@@ -631,6 +638,7 @@ fn traditional_layout(site: &Site, age: YearsBp) -> Layout {
         }
         b.form = design.form();
     }
+    super::china::mix(site, age, &mut out);
     out
 }
 
