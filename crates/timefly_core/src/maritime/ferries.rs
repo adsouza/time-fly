@@ -1,5 +1,6 @@
-//! Small passenger ferries that shuttle about a harbour (New York's), from
-//! `data/culture/ferries.json`: their landings, and how each route's boats sail.
+//! Ferries that shuttle about a harbour (New York's): their landings, and how each route's boats
+//! sail. `data/culture/ferries.json` holds today's small passenger boats;
+//! `data/culture/double_enders.json` the Staten Island Ferry and the steam ferries of older dates.
 //!
 //! - **A route** is a round ([`Round`]): out by its landings and back again, one boat every
 //!   headway, each boat's place a function of the clock.
@@ -7,16 +8,21 @@
 //!   backs off, turns on the spot and makes for the next landing, on the right of the course.
 //!   It slows for bends and landings. What is left of the last headway is spent at the two ends,
 //!   `layover_s` of it at the far one.
+//! - **Double-enders** have a bow and a wheelhouse at each end. One comes straight in to its slip and
+//!   leaves the other way, straight out, without turning: it sails every other leg astern.
+//! - **Large boats** gather way, turn and slow down more gently than small ones ([`Handling`]).
 //! - **Apart.** Each route's `start_s` and `layover_s` are chosen so that no two boats ever meet.
 //!
-//! `tools/bakers/bake_ferries.py` writes the table; those times come from the test
+//! `tools/bakers/bake_ferries.py` and `bake_double_enders.py` write the tables; those times come from the test
 //! `rewrite_the_ferry_times`.
 
 use bevy_math::DVec2;
 
-use super::Hull;
 use super::rounds::{Pose, Round};
-use crate::geo::{GeoDir, geo_to_latlon, latlon_to_geo};
+use super::{Hull, Vessel, Water, parse_year, shipped_vessels};
+use crate::deep_time::YearsBp;
+use crate::geo::{GeoDir, geo_to_latlon, geo_to_render, latlon_to_geo};
+use crate::region::grid::RegionSpec;
 use crate::work::Checkpoint;
 
 /// A landing's roof.
@@ -51,6 +57,59 @@ pub struct Gangway {
     pub width_m: f64,
 }
 
+/// What holds a double-ender in its place: racks of piles either side of it, and a hinged bridge
+/// from the shore to its bow.
+#[derive(Clone, Copy, Debug, PartialEq, serde::Deserialize)]
+pub struct Slip {
+    /// The water between the racks (m).
+    pub clear_m: f64,
+    /// How far (m) the racks reach out past the bow.
+    pub racks_m: f64,
+    pub bridge_m: f64,
+}
+
+impl Slip {
+    /// How much farther (m) apart the racks stand at their outer end, each.
+    const FLARE_M: f64 = 0.9;
+
+    /// The faces of its two racks, from beside the bow outward: how far (m) along the way out and to
+    /// the side of it each corner is.
+    pub fn racks(&self) -> [[DVec2; 3]; 2] {
+        [-1.0, 1.0].map(|side| {
+            let half = self.clear_m / 2.0;
+            [
+                DVec2::new(0.0, side * half),
+                DVec2::new(self.racks_m * 0.7, side * half),
+                DVec2::new(self.racks_m, side * (half + Self::FLARE_M)),
+            ]
+        })
+    }
+}
+
+/// How a ferry house is built.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum HouseLook {
+    /// An open shed.
+    Shed,
+    /// Boarded, with a gable and a bell tower.
+    Timber,
+    /// Large, clad in sheet metal, with an arch over each slip.
+    Terminal,
+}
+
+/// The building over the shore end of a landing's slips.
+#[derive(Clone, Debug, PartialEq, serde::Deserialize)]
+pub struct House {
+    #[serde(deserialize_with = "place")]
+    pub at: GeoDir,
+    /// The way out over the water that it faces (degrees clockwise from north).
+    pub heading_deg: f64,
+    /// Its width along the shore and its depth (m).
+    pub size_m: [f64; 2],
+    pub look: HouseLook,
+}
+
 /// Where a boat puts its bow.
 #[derive(Clone, Debug, PartialEq, serde::Deserialize)]
 pub struct Berth {
@@ -59,6 +118,8 @@ pub struct Berth {
     pub bow: GeoDir,
     /// The way it heads there (degrees clockwise from north).
     pub heading_deg: f64,
+    #[serde(default)]
+    pub slip: Option<Slip>,
 }
 
 /// A ferry stop.
@@ -71,6 +132,8 @@ pub struct Landing {
     #[serde(deserialize_with = "places")]
     pub piles: Vec<GeoDir>,
     pub berths: Vec<Berth>,
+    #[serde(default)]
+    pub house: Option<House>,
 }
 
 /// A stop on a route's way round.
@@ -90,6 +153,12 @@ pub struct Route {
     /// The operator, whose boats are a vessel of the maritime table.
     pub network: String,
     pub name: String,
+    /// The first and last year it runs; `None` for as long as its operator does.
+    #[serde(default, deserialize_with = "era")]
+    pub era: Option<(YearsBp, YearsBp)>,
+    /// Whether its boats sail either end first.
+    #[serde(default)]
+    pub double_ended: bool,
     pub per_hour: u32,
     /// How far on its boats are at the clock's zero (s).
     pub start_s: u32,
@@ -115,12 +184,22 @@ fn places<'de, D: serde::Deserializer<'de>>(from: D) -> Result<Vec<GeoDir>, D::E
     Ok(all.iter().map(|[a, b]| latlon_to_geo(*a, *b)).collect())
 }
 
-/// The compiled-in ferry table, parsed once.
+fn era<'de, D: serde::Deserializer<'de>>(from: D) -> Result<Option<(YearsBp, YearsBp)>, D::Error> {
+    let [first, last]: [String; 2] = serde::Deserialize::deserialize(from)?;
+    let year = |text: &str| parse_year(text).ok_or_else(|| serde::de::Error::custom("era"));
+    Ok(Some((year(&first)?, year(&last)?)))
+}
+
+/// The compiled-in ferry tables, parsed once, as one.
 pub fn shipped_ferries() -> &'static Ferries {
     static DATA: std::sync::OnceLock<Ferries> = std::sync::OnceLock::new();
     DATA.get_or_init(|| {
-        serde_json::from_str(crate::packed::packed_text!("culture/ferries.json"))
-            .expect("the shipped ferry table")
+        let parsed = |text| serde_json::from_str::<Ferries>(text).expect("a shipped ferry table");
+        let mut all = parsed(crate::packed::packed_text!("culture/ferries.json"));
+        let older = parsed(crate::packed::packed_text!("culture/double_enders.json"));
+        all.landings.extend(older.landings);
+        all.routes.extend(older.routes);
+        all
     })
 }
 
@@ -139,6 +218,18 @@ impl Route {
     /// The time (s) from one of its boats to the next.
     pub fn headway_s(&self) -> f64 {
         3600.0 / f64::from(self.per_hour)
+    }
+
+    /// The index into [`shipped_vessels`] of the boat that sails it at `age`; `None` if none does.
+    pub fn vessel(&self, age: YearsBp) -> Option<usize> {
+        let runs = self
+            .era
+            .is_none_or(|(first, last)| (last.0..=first.0).contains(&age.0));
+        let sails = |v: &Vessel| {
+            matches!(&v.water, Water::Ferries { network } if *network == self.network)
+                && v.in_era(age)
+        };
+        shipped_vessels().iter().position(sails).filter(|_| runs)
     }
 }
 
@@ -159,29 +250,88 @@ pub fn aligned(
     Some((here, (local(ahead)? - here).normalize_or_zero()))
 }
 
+/// The ground under the ferry houses of the region of `spec` at its age, each as its centre, the unit
+/// vector it faces along and its half sizes along and across that (m, region frame).
+pub fn house_grounds(spec: &RegionSpec) -> Vec<[DVec2; 3]> {
+    let basis = spec.frame().basis();
+    let half_m = crate::region::REGION_SIZE_M / 2.0;
+    let local = |at| {
+        let (x, z) = basis.dir_to_local(geo_to_render(at))?;
+        (x.abs().max(z.abs()) <= half_m).then_some(DVec2::new(x, z))
+    };
+    let table = shipped_ferries();
+    let sailed = table
+        .routes
+        .iter()
+        .filter(|r| r.vessel(spec.snapshot).is_some());
+    let called: std::collections::HashSet<&str> = sailed
+        .flat_map(|r| &r.calls)
+        .map(|c| c.landing.as_str())
+        .collect();
+    let stands = table
+        .landings
+        .iter()
+        .filter(|l| called.contains(l.id.as_str()));
+    let grounds = stands.filter_map(|l| l.house.as_ref()).filter_map(|h| {
+        let (at, out) = aligned(&local, h.at, h.heading_deg)?;
+        let [width, depth] = h.size_m;
+        Some([at, out, DVec2::new(depth, width) / 2.0])
+    });
+    grounds.collect()
+}
+
 /// Each boat waits this long (s) at a landing, at least.
 const WAIT_S: f64 = 50.0;
 /// It backs off its berth by this share of its length before it turns, clear of the piles beside
 /// its slip, in this time (s).
 const BACK_OFF: f64 = 1.3;
 const BACK_OFF_S: f64 = 26.0;
-/// The fastest it turns (rad/s), on the spot or on its way.
-const TURN_RAD_S: f64 = 0.11;
-/// How fast it gathers way and loses it (m/s²).
-const ACCEL_MPS2: f64 = 0.35;
-/// It comes straight in to a berth from this far (m).
-const RUN_IN_M: f64 = 60.0;
-/// How far (m) right of the course it keeps in open water, and how far from its berths that begins
-/// and is whole.
-const LANE_M: f64 = 9.0;
-const LANE_FROM_M: [f64; 2] = [70.0, 260.0];
-/// Nearing a berth it goes no faster than the first (m/s) and the second (1/s) times what is left.
-const NEARING: [f64; 2] = [0.8, 0.12];
+
+/// How a boat goes about its way.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Handling {
+    /// The fastest it turns (rad/s), on the spot or on its way.
+    turn_rad_s: f64,
+    /// How fast it gathers way and loses it (m/s²).
+    accel_mps2: f64,
+    /// Nearing a berth it goes no faster than the first (m/s) and the second (1/s) times what is
+    /// left.
+    nearing: [f64; 2],
+    /// It comes straight in to a berth from this far (m).
+    run_in_m: f64,
+    /// How far (m) right of the course it keeps in open water, and how far from its berths that
+    /// begins and is whole.
+    lane_m: f64,
+    lane_from_m: [f64; 2],
+    /// Its course is rounded over at most this far (m) each way.
+    round_m: f64,
+}
+
+impl Handling {
+    /// How a boat of up to this length (m) goes; a longer one is slower to turn and to stop, in
+    /// step with its length.
+    const NIMBLE_M: f64 = 26.0;
+
+    fn of(hull: &Hull) -> Handling {
+        let length_m = hull.length_m;
+        let nimble = (Self::NIMBLE_M / length_m).min(1.0);
+        let lane_begins_m = (1.3 * length_m).max(70.0);
+        Handling {
+            turn_rad_s: 0.11 * nimble,
+            accel_mps2: 0.35 * nimble.sqrt(),
+            nearing: [0.8, 0.12 * nimble],
+            run_in_m: (1.2 * length_m).max(60.0),
+            lane_m: (hull.beam_m / 2.0 + 4.0).max(9.0),
+            lane_from_m: [lane_begins_m, lane_begins_m + 190.0],
+            round_m: (2.2 * length_m).max(70.0),
+        }
+    }
+}
+
 /// The spacing (m) of a course's points.
 const STEP_M: f64 = 2.0;
-/// A course is rounded over at most this far (m) each way, and at most this share of the way left
-/// to its ends, so that it leaves and arrives straight.
-const ROUND_M: f64 = 70.0;
+/// A course is rounded over at most this share of the way left to its ends, so that it leaves and
+/// arrives straight.
 const ROUND_SHARE: f64 = 0.45;
 
 /// The points of a course every [`STEP_M`] or so, both ends kept.
@@ -203,19 +353,25 @@ fn stepped(points: &[DVec2]) -> Vec<DVec2> {
     out
 }
 
-/// `points` with their bends rounded.
-fn rounded(mut points: Vec<DVec2>) -> Vec<DVec2> {
+/// `points` with their bends rounded over up to `round_m` each way.
+fn rounded(mut points: Vec<DVec2>, round_m: f64) -> Vec<DVec2> {
     let last = points.len() - 1;
     for _ in 0..3 {
         let mut sums = vec![DVec2::ZERO];
         for p in &points {
             sums.push(*sums.last().unwrap() + *p);
         }
+        // The sum of the points before `t`, a part of the last one with it.
+        let before = |t: f64| {
+            let k = (t as usize).min(last);
+            sums[k].lerp(sums[k + 1], t - k as f64)
+        };
         points = (0..=last)
             .map(|k| {
-                let left = k.min(last - k);
-                let reach = (left as f64 * ROUND_SHARE).min(ROUND_M / STEP_M / 1.7) as usize;
-                (sums[k + reach + 1] - sums[k - reach]) / (2 * reach + 1) as f64
+                let left = k.min(last - k) as f64;
+                let reach = (left * ROUND_SHARE).min(round_m / STEP_M / 1.7);
+                let k = k as f64;
+                (before(k + 1.0 + reach) - before(k - reach)) / (2.0 * reach + 1.0)
             })
             .collect();
     }
@@ -233,26 +389,26 @@ fn ease(t: f64) -> f64 {
     t * t * (3.0 - 2.0 * t)
 }
 
-/// The course from `from` by `then` straight in to a boat's place `to`, heading `heading`.
-fn course(from: DVec2, then: &[DVec2], to: DVec2, heading: DVec2) -> Vec<DVec2> {
+/// The course from `from` by `then` straight in to a boat's place `to`.
+fn course(from: DVec2, then: &[DVec2], to: &Pose, goes: &Handling) -> Vec<DVec2> {
     let mut points = vec![from];
     points.extend(then);
-    points.extend([to - heading * RUN_IN_M, to]);
-    let middle = rounded(stepped(&points));
+    points.extend([to.at_m - to.heading * goes.run_in_m, to.at_m]);
+    let middle = rounded(stepped(&points), goes.round_m);
     let last = middle.len() - 1;
-    let [begins, whole] = LANE_FROM_M;
+    let [begins, whole] = goes.lane_from_m;
     let in_lane = (0..=last)
         .map(|k| {
             let left_m = k.min(last - k) as f64 * STEP_M;
             let right = along(&middle, k).perp();
-            middle[k] + right * LANE_M * ease((left_m - begins) / (whole - begins))
+            middle[k] + right * goes.lane_m * ease((left_m - begins) / (whole - begins))
         })
         .collect::<Vec<_>>();
     stepped(&in_lane)
 }
 
 /// The time (s) at each point of `course`, from rest to rest at up to `speed_mps`.
-fn timed(course: &[DVec2], speed_mps: f64) -> Vec<f64> {
+fn timed(course: &[DVec2], speed_mps: f64, goes: &Handling) -> Vec<f64> {
     let last = course.len() - 1;
     let steps: Vec<f64> = course.windows(2).map(|w| w[0].distance(w[1])).collect();
     let mut left_m = 0.0;
@@ -264,13 +420,13 @@ fn timed(course: &[DVec2], speed_mps: f64) -> Vec<f64> {
         let bend = along(course, a).angle_to(along(course, b)).abs();
         let far = course[a].distance(course[b]).max(STEP_M);
         speeds[k] = speed_mps
-            .min(TURN_RAD_S * far / bend.max(1e-9))
-            .min(NEARING[0] + NEARING[1] * left_m)
-            .min((speeds[k + 1] * speeds[k + 1] + 2.0 * ACCEL_MPS2 * steps[k]).sqrt());
+            .min(goes.turn_rad_s * far / bend.max(1e-9))
+            .min(goes.nearing[0] + goes.nearing[1] * left_m)
+            .min((speeds[k + 1] * speeds[k + 1] + 2.0 * goes.accel_mps2 * steps[k]).sqrt());
     }
     let mut times = vec![0.0];
     for k in 0..last {
-        let gathered = (speeds[k] * speeds[k] + 2.0 * ACCEL_MPS2 * steps[k]).sqrt();
+        let gathered = (speeds[k] * speeds[k] + 2.0 * goes.accel_mps2 * steps[k]).sqrt();
         speeds[k + 1] = speeds[k + 1].min(gathered);
         let mean = (speeds[k] + speeds[k + 1]) / 2.0;
         times.push(times[k] + steps[k] / mean.max(0.1));
@@ -278,47 +434,53 @@ fn timed(course: &[DVec2], speed_mps: f64) -> Vec<f64> {
     times
 }
 
-/// A boat's way from one berth to the next, each second from casting off.
-fn passage(from: Pose, then: &[DVec2], to: Pose, hull: &Hull, speed_mps: f64) -> Vec<Pose> {
-    let back_m = hull.length_m * BACK_OFF;
-    let off = from.at_m - from.heading * back_m;
-    let course = course(off, then, to.at_m, to.heading);
-    let times = timed(&course, speed_mps);
-    let sail_s = *times.last().unwrap();
-    let swing = from.heading.angle_to(along(&course, 0));
-    let turn_s = (1.5 * swing.abs() / TURN_RAD_S).max(1.0);
-    let whole = (BACK_OFF_S + turn_s + sail_s).ceil();
+/// The pose each second of a boat that sails `course` from rest to rest and ends at `to`.
+fn sailed(course: &[DVec2], to: Pose, speed_mps: f64, goes: &Handling) -> Vec<Pose> {
+    let times = timed(course, speed_mps, goes);
     let mut k = 0;
-    (0..whole as usize)
+    (0..times.last().unwrap().ceil() as usize)
         .map(|s| {
             let t = s as f64;
-            if t < BACK_OFF_S {
-                let back = from.heading * back_m * ease(t / BACK_OFF_S);
-                return Pose {
-                    at_m: from.at_m - back,
-                    heading: from.heading,
-                };
-            }
-            let t = t - BACK_OFF_S;
-            if t < turn_s {
-                return Pose {
-                    at_m: off,
-                    heading: DVec2::from_angle(swing * ease(t / turn_s)).rotate(from.heading),
-                };
-            }
-            let t = t - turn_s;
             while k + 2 < times.len() && times[k + 1] < t {
                 k += 1;
             }
             let share = ((t - times[k]) / (times[k + 1] - times[k])).clamp(0.0, 1.0);
             Pose {
                 at_m: course[k].lerp(course[k + 1], share),
-                heading: along(&course, k)
-                    .lerp(along(&course, k + 1), share)
+                heading: along(course, k)
+                    .lerp(along(course, k + 1), share)
                     .normalize_or(to.heading),
             }
         })
         .collect()
+}
+
+/// A double-ender's way from one slip to the next, each second from casting off: straight out, the
+/// end that came in last now leading. Heads the way it goes.
+fn crossing(from: Pose, then: &[DVec2], to: Pose, hull: &Hull, speed_mps: f64) -> Vec<Pose> {
+    let goes = Handling::of(hull);
+    let course = course(from.at_m, then, &to, &goes);
+    sailed(&course, to, speed_mps, &goes)
+}
+
+/// A boat's way from one berth to the next, each second from casting off: it backs off and turns.
+fn passage(from: Pose, then: &[DVec2], to: Pose, hull: &Hull, speed_mps: f64) -> Vec<Pose> {
+    let goes = Handling::of(hull);
+    let back_m = hull.length_m * BACK_OFF;
+    let off = from.at_m - from.heading * back_m;
+    let course = course(off, then, &to, &goes);
+    let swing = from.heading.angle_to(along(&course, 0));
+    let turn_s = (1.5 * swing.abs() / goes.turn_rad_s).max(1.0).ceil();
+    let backing = (0..BACK_OFF_S as usize).map(|s| Pose {
+        at_m: from.at_m - from.heading * back_m * ease(s as f64 / BACK_OFF_S),
+        heading: from.heading,
+    });
+    let turning = (0..turn_s as usize).map(|s| Pose {
+        at_m: off,
+        heading: DVec2::from_angle(swing * ease(s as f64 / turn_s)).rotate(from.heading),
+    });
+    let sailing = sailed(&course, to, speed_mps, &goes);
+    backing.chain(turning).chain(sailing).collect()
 }
 
 /// `route`'s round for `hull` on the plane of `local`; `None` where a part of it is off the plane.
@@ -346,7 +508,12 @@ pub async fn round(
     for (k, call) in route.calls.iter().enumerate() {
         let then: Vec<DVec2> = call.then.iter().map(|p| local(*p)).collect::<Option<_>>()?;
         let to = berths[(k + 1) % berths.len()];
-        passages.push(passage(berths[k], &then, to, hull, speed_mps));
+        let sail = if route.double_ended {
+            crossing
+        } else {
+            passage
+        };
+        passages.push(sail(berths[k], &then, to, hull, speed_mps));
         checkpoint.checkpoint().await;
     }
     let sailing: usize = passages.iter().map(Vec::len).sum();
@@ -355,13 +522,24 @@ pub async fn round(
     let spare_s = ((least / headway_s).ceil() * headway_s - least).round();
     let layover_s = f64::from(route.layover_s).min(spare_s);
     let mut log = Vec::new();
-    for (k, passage) in passages.into_iter().enumerate() {
+    for (k, mut passage) in passages.into_iter().enumerate() {
+        let mut berth = berths[k];
+        if route.double_ended {
+            // The same end leads on every other leg, out and back an even number.
+            let turned = |pose: &mut Pose, turned: bool| {
+                if turned {
+                    pose.heading = -pose.heading;
+                }
+            };
+            turned(&mut berth, k % 2 == 1);
+            passage.iter_mut().for_each(|p| turned(p, k % 2 == 0));
+        }
         let more = match k {
             0 => spare_s - layover_s,
             _ if k == berths.len() / 2 => layover_s,
             _ => 0.0,
         };
-        log.extend(std::iter::repeat_n(berths[k], (WAIT_S + more) as usize));
+        log.extend(std::iter::repeat_n(berth, (WAIT_S + more) as usize));
         log.extend(passage);
     }
     Some(Round::logged(&log, f64::from(route.start_s)))

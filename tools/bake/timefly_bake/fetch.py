@@ -19,11 +19,11 @@ import os
 import re
 import ssl
 import tempfile
-import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
+from time import sleep
 from urllib.parse import urlsplit
 
 from timefly_bake import log
@@ -35,7 +35,9 @@ _log = logging.getLogger(__name__)
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 _CHUNK = 1 << 20
 _TIMEOUT_S = 60
-_ATTEMPTS = 3
+# How long (s) to wait after each failed try before the next. GitHub's file server can refuse
+# everyone for several seconds ("503 Backend.max_conn reached"), which outlasted waits of 2 and 4 s.
+RETRY_DELAYS_S = (5, 15, 30)
 _USER_AGENT = "timefly-fetch/0.1"
 
 
@@ -326,7 +328,7 @@ def fetch_file(source: Source, raw_dir: Path) -> str:
     parts = urlsplit(source.url)
     host_key = (parts.hostname or "", parts.port or 443)
     context = _AIA_CONTEXTS.get(host_key) if parts.scheme == "https" else None
-    attempt = 1
+    delays = iter(RETRY_DELAYS_S)
     while True:
         fd, name = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".part", dir=target.parent)
         os.close(fd)
@@ -350,10 +352,9 @@ def fetch_file(source: Source, raw_dir: Path) -> str:
                         f"AIA issuer fetch failed: {aia_exc}"
                     ) from aia_exc
                 continue  # one more try with the completed chain; not counted as an attempt
-            if attempt < _ATTEMPTS and _retryable(exc):
-                _log.warning("%s: attempt %d failed (%s); retrying", source.path, attempt, exc)
-                time.sleep(2**attempt)
-                attempt += 1
+            if _retryable(exc) and (delay := next(delays, None)) is not None:
+                _log.warning("%s: failed (%s); trying again in %d s", source.path, exc, delay)
+                sleep(delay)
                 continue
             raise FetchError(f"{source.path}: download from {source.url} failed: {exc}") from exc
         finally:

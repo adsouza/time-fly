@@ -65,20 +65,20 @@ fn rondonia_loses_its_forest_between_the_maps() {
 #[test]
 fn texels_carry_cover_at_map_stops_and_kind_through_the_holocene() {
     let (lat, lon) = (48.2, 8.2);
-    let (now, flags) = of_texel(texel(PRESENT, lat, lon));
+    let (now, flags) = of_texel(texel(PRESENT, lat, lon, 300.0));
     assert_eq!(flags, FOREST_COVER | FOREST_KIND);
     let map = at(CalendarYear(2020), lat, lon);
     assert!((now.cover - map.cover).abs() < 0.01, "{now:?} {map:?}");
     assert!((now.needle - map.needle).abs() < 0.01, "{now:?} {map:?}");
 
-    let (old, flags) = of_texel(texel(age(1776), lat, lon));
+    let (old, flags) = of_texel(texel(age(1776), lat, lon, 300.0));
     assert_eq!(flags, FOREST_KIND);
     assert_eq!(old.cover, 0.0);
     assert!(old.needle >= 0.6, "{old:?}");
 
-    assert_eq!(texel(YearsBp(20_000.0), lat, lon), FOREST_NONE);
+    assert_eq!(texel(YearsBp(20_000.0), lat, lon, 300.0), FOREST_NONE);
     // Open fields carry no kind to borrow.
-    assert_eq!(of_texel(texel(age(1776), 48.3, 1.8)).1, 0);
+    assert_eq!(of_texel(texel(age(1776), 48.3, 1.8, 300.0)).1, 0);
 }
 
 /// A texel carries its trees' height above the flags at every Holocene stop, whatever the
@@ -91,11 +91,14 @@ fn texels_carry_the_trees_height_through_the_holocene() {
         .expect("the Black Forest's trees")
         .round();
     for stop in [PRESENT, age(1776), YearsBp(9_000.0)] {
-        let t = texel(stop, lat, lon);
+        let t = texel(stop, lat, lon, 300.0);
         assert_eq!(texel_height_m(t), Some(want), "{stop:?}");
         assert_eq!(of_texel(t).1 & !FOREST_FLAG_BITS, 0);
     }
-    assert_eq!(texel_height_m(texel(YearsBp(20_000.0), lat, lon)), None);
+    assert_eq!(
+        texel_height_m(texel(YearsBp(20_000.0), lat, lon, 300.0)),
+        None
+    );
     // Tall stands clamp to what the byte holds.
     let tall = [0, 0, 0, FOREST_COVER | (u8::MAX << FOREST_HEIGHT_SHIFT)];
     assert_eq!(texel_height_m(tall), Some(FOREST_HEIGHT_MAX_M));
