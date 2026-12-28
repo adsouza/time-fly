@@ -1,7 +1,8 @@
 //! The present-day streets' close detail ([`timefly_settlement::street_detail`]): sidewalks and
 //! kerbs, cycle lanes and tracks, crossings, traffic signals and bus stops. The settlement tiles
-//! lay the pieces into their survey chunks; this builds a chunk's pieces, one mesh per colour,
-//! only while the camera is within [`SPAWN_M`] of it, and drops them past [`KEEP_M`].
+//! lay the pieces into their survey chunks; this builds a chunk's pieces, one mesh per colour
+//! and one for its shopfronts ([`super::shop_paint`]), only while the camera is within
+//! [`SPAWN_M`] of it, and drops them past [`KEEP_M`].
 
 use std::collections::{HashMap, HashSet};
 
@@ -10,6 +11,7 @@ use bevy::light::NotShadowCaster;
 use bevy::math::DVec2;
 use bevy::prelude::*;
 
+use super::shop_paint::ShopPaint;
 use super::survey::Paint;
 use super::tiles::{SettlementTileKey, SettlementTiles, ShownTile};
 use crate::landmarks::surface::SurfaceMaterial;
@@ -33,6 +35,7 @@ pub(super) struct Drawn {
     slab_materials: HashMap<[u8; 3], Paint>,
     paint_materials: HashMap<[u8; 3], Paint>,
     sign_materials: HashMap<SignLanguage, Handle<StandardMaterial>>,
+    shops: Option<ShopPaint>,
 }
 
 const SLAB_DEPTH_BIAS: f32 = super::survey::GROUND_ROAD_DEPTH_BIAS + 100.0;
@@ -163,6 +166,7 @@ fn build(
         .id();
     let mut paint = Vec::new();
     let mut slabs = Vec::new();
+    let mut shops = Vec::new();
     let mut other = Vec::new();
     for piece in pieces {
         match piece {
@@ -170,6 +174,7 @@ fn build(
                 paint.push(piece.clone())
             }
             Piece::Slab { .. } | Piece::Bumpout { .. } => slabs.push(piece.clone()),
+            Piece::Shopfront { .. } => shops.push(piece.clone()),
             _ => other.push(piece.clone()),
         }
     }
@@ -204,6 +209,22 @@ fn build(
                 ChildOf(parent),
             ));
             paint.dress(&mut part, builder.mesh(), meshes);
+        }
+    }
+    if !shops.is_empty() {
+        let paint = drawn
+            .shops
+            .get_or_insert_with(|| ShopPaint::new(materials, images));
+        if let Some(mesh) = paint.mesh(&mut model(&shops, centre)) {
+            commands.spawn((
+                Mesh3d(meshes.add(mesh)),
+                MeshMaterial3d(paint.material.clone()),
+                Transform::default(),
+                RenderLayers::layer(TERRAIN_LAYER),
+                NotShadowCaster,
+                VisibilityRange::abrupt(0.0, FADE_M.end),
+                ChildOf(parent),
+            ));
         }
     }
     for (lang, sign_mesh) in shopfront_signs_meshes(pieces, centre) {
