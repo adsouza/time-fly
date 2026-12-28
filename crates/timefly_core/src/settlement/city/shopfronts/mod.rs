@@ -7,7 +7,9 @@
 
 mod translations;
 
-pub use translations::{SignLanguage, shop_name, shop_region, sign_language};
+pub use translations::{
+    SignLanguage, SignPlace, shop_name, shop_region, sign_language, sign_place,
+};
 
 use crate::deep_time::YearCe;
 

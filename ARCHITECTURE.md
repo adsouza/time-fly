@@ -939,6 +939,15 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   Distant blocks compete for one budget by apparent height, with mapped roofs
   eligible 25% farther away than equally tall generated roofs at the cap.
   The tiles hand the plants their reservation.
+- **Signs and awnings** (`timefly_settlement::street_signs`): the maps hold no street names, so
+  every junction has made-up ones ("This Way" at "That Way"). `timefly_core`'s
+  `settlement::city::street_signs` holds the words, for streets and for highways, in each
+  language the shops speak and a few more, and tells how each country hangs and paints them:
+  plates on a corner post, on the houses' walls, or on low boards. A street keeps its name
+  across a tile's crossings (`names`). Signs over highways stand past exits and now and then
+  between them, and say what suits their number of lanes (`highways`). Tall buildings have
+  awnings over their doors, which take the place of a shop there (`canopies`). The lettering is
+  drawn once for each language into an atlas (`settlement::street_signs` in the scene crate).
 - **Marine wildlife** uses the maritime core's seeded ocean encounters and virtual-clock
   poses. The ship plugin supplies the active grid and draws the animals, spray and wakes
   from a fixed pool. [Habitat rules and checks](docs/testing/m5/marine-wildlife.md).

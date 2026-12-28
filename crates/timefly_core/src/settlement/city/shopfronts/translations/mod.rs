@@ -672,6 +672,14 @@ pub fn shop_region(geo: GeoDir) -> ShopRegions {
         .map_or(ShopRegions::FRANGISTAN, |&(_, region)| region)
 }
 
+/// Whose signs stand at a place: their language, and the present-day country of the
+/// nearest recorded city.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub struct SignPlace {
+    pub lang: SignLanguage,
+    pub country: &'static str,
+}
+
 /// Picks the signboard language appropriate to `geo` in calendar `year`, or `None` when
 /// procedural commercial fascia signboards should not appear (pre-contact Americas, Australia,
 /// or New Zealand).
@@ -680,11 +688,41 @@ pub fn sign_language(geo: GeoDir, year: YearCe) -> Option<SignLanguage> {
     if let Some(decision) = pre_contact_language(geo, lat, lon, year) {
         return decision;
     }
+    sign_place_by_city(geo, year).map(|place| place.lang)
+}
+
+/// [`sign_language`] at `geo` in `year`, with the country it is spoken in.
+pub fn sign_place(geo: GeoDir, year: YearCe) -> Option<SignPlace> {
+    let (lat, lon) = geo_to_latlon(geo);
+    let decision = pre_contact_language(geo, lat, lon, year);
+    if decision == Some(None) {
+        return None;
+    }
+    let place = sign_place_by_city(geo, year)?;
+    Some(SignPlace {
+        lang: decision.flatten().unwrap_or(place.lang),
+        ..place
+    })
+}
+
+fn sign_place_by_city(geo: GeoDir, year: YearCe) -> Option<SignPlace> {
+    let (lat, lon) = geo_to_latlon(geo);
     let city = nearest_recorded_city(geo, year)?;
     let (name, country) = (city.name.as_str(), city.country.as_str());
-    historical_override(name, country, lat, lon, year)
+    let lang = historical_override(name, country, lat, lon, year)
         .or_else(|| regional_override(name, country, lat, lon, year))
-        .or_else(|| Some(country_language(country)))
+        .unwrap_or_else(|| country_language(country));
+    let country = todays_country(name).unwrap_or(country);
+    Some(SignPlace { lang, country })
+}
+
+/// The country of the cities the table lists under an older one's name.
+fn todays_country(city: &str) -> Option<&'static str> {
+    match city {
+        "Prague" | "Brunn" => Some("Czech Republic"),
+        "Lvov" => Some("Ukraine"),
+        _ => None,
+    }
 }
 
 #[cfg(test)]

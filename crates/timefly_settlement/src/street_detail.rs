@@ -16,6 +16,8 @@ use std::f64::consts::PI;
 
 use crate::frontages::StreetFrontages;
 use crate::prelude::*;
+use crate::street_signs::canopies::{self, Canopy};
+use crate::street_signs::{HighwaySign, StreetSign, faces};
 use bevy_math::DVec2;
 use timefly_core::settlement::OrientedRect;
 use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, SignLanguage};
@@ -181,6 +183,12 @@ pub enum Piece {
         emblem: PharmacyEmblem,
         wire_to: Option<Vec3>,
     },
+    /// Street names at a corner ([`crate::street_signs`]).
+    StreetSign(StreetSign),
+    /// A sign on a beam over a highway.
+    HighwaySign(HighwaySign),
+    /// An awning over a tall building's door.
+    Canopy(Canopy),
     /// A golf green's flag, standing in its hole at `at` ([`crate::golf`]).
     Flag { at: Vec3 },
 }
@@ -200,7 +208,10 @@ impl Piece {
             | Piece::UtilityPole { at, .. }
             | Piece::SewerLid { at, .. }
             | Piece::Shopfront { at, .. }
-            | Piece::Flag { at } => *at,
+            | Piece::Flag { at }
+            | Piece::StreetSign(StreetSign { at, .. })
+            | Piece::HighwaySign(HighwaySign { at, .. })
+            | Piece::Canopy(Canopy { at, .. }) => *at,
         }
     }
 }
@@ -220,6 +231,8 @@ pub struct Arm {
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Kerbs {
     pub sidewalk_m: [f64; 2],
+    /// Whether people walk along it: on its own sidewalks or on ones mapped as paths beside it.
+    pub walked: bool,
     pub cycle: [Cycle; 2],
     /// The colour its cycle lanes and tracks are surfaced in, where they are (red in the
     /// Netherlands and Belgium, green in North America).
@@ -241,6 +254,9 @@ pub fn kerbs(width: f64, sides: Sides, urban: bool, style: Style) -> Kerbs {
     };
     Kerbs {
         sidewalk_m: [side(true), side(false)],
+        walked: [true, false]
+            .into_iter()
+            .any(|left| side(left) > 0.0 || sides.sidewalk(left) == Sidewalk::Separate),
         cycle: [cycle(true), cycle(false)],
         surface: if style.red_lanes() {
             Some(RED_TRACK)
@@ -492,7 +508,7 @@ pub fn crossing(
 }
 
 /// The yaw (local, [`Piece::Signal`]) of a horizontal direction `d`.
-fn yaw(d: DVec2) -> f32 {
+pub(crate) fn yaw(d: DVec2) -> f32 {
     (-d.y).atan2(d.x) as f32
 }
 
@@ -528,7 +544,7 @@ pub struct Junction {
 
 /// The kerb corners round `junction`: between each street and the next counter-clockwise, the
 /// point where their kerb lines meet, and the yaw pointing out into the corner.
-fn corners(junction: &Junction) -> Vec<(DVec2, DVec2, usize, usize)> {
+pub(crate) fn corners(junction: &Junction) -> Vec<(DVec2, DVec2, usize, usize)> {
     let mut order: Vec<usize> = (0..junction.arms.len()).collect();
     let angle = |a: &Arm| a.dir.y.atan2(a.dir.x);
     order.sort_by(|&i, &j| angle(&junction.arms[i]).total_cmp(&angle(&junction.arms[j])));
@@ -1194,6 +1210,9 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
                     wire_to.map(|w| w - o),
                 );
             }
+            Piece::StreetSign(sign) => faces::street_model(&mut out, sign, o),
+            Piece::HighwaySign(sign) => faces::highway_model(&mut out, sign, o),
+            Piece::Canopy(canopy) => canopies::canopy_model(&mut out, canopy, o),
             Piece::Flag { at } => flag_model(&mut out, *at - o),
         }
     }
@@ -1217,7 +1236,7 @@ fn wall(b: &mut Builder, [p, q]: [Vec3; 2], height: f32) {
     b.add(&pts, &[[0, 1, 2], [0, 2, 3], [0, 2, 1], [0, 3, 2]]);
 }
 
-fn turn(yaw: f32) -> Quat {
+pub(crate) fn turn(yaw: f32) -> Quat {
     Quat::from_rotation_y(yaw)
 }
 
@@ -1501,6 +1520,9 @@ mod tests {
         // sidewalk:left=no, right mapped separately.
         let k = kerbs(8.0, Sides(2 | 3 << 2), true, Style::default());
         assert_eq!(k.sidewalk_m, [0.0, 0.0]);
+        assert!(k.walked, "on the path mapped beside it");
+        let none = kerbs(8.0, Sides(2 | 2 << 2), true, Style::default());
+        assert!(!none.walked);
     }
 
     #[test]
@@ -1874,6 +1896,7 @@ mod tests {
         let mut pieces = Vec::new();
         let k = Kerbs {
             sidewalk_m: [0.0, 0.0],
+            walked: true,
             cycle: [Cycle::Lane, Cycle::SharedLane],
             surface: Some(RED_TRACK),
         };
@@ -1895,6 +1918,7 @@ mod tests {
         let mut plain = Vec::new();
         let plain_k = Kerbs {
             sidewalk_m: [0.0, 0.0],
+            walked: true,
             cycle: [Cycle::Lane, Cycle::None],
             surface: None,
         };
@@ -1919,6 +1943,7 @@ mod tests {
             let mut pieces = Vec::new();
             let k = Kerbs {
                 sidewalk_m: [2.0, 0.0],
+                walked: true,
                 cycle: [Cycle::Track, Cycle::Track],
                 surface,
             };

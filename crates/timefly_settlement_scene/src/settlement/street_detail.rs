@@ -1,7 +1,7 @@
 //! The present-day streets' close detail ([`timefly_settlement::street_detail`]): sidewalks and
-//! kerbs, cycle lanes and tracks, crossings, traffic signals and bus stops. The settlement tiles
+//! kerbs, cycle lanes and tracks, crossings, traffic signals, bus stops and signs. The settlement tiles
 //! lay the pieces into their survey chunks; this builds a chunk's pieces, one mesh per colour
-//! and one for its shopfronts ([`super::shop_paint`]), only while the camera is within
+//! and one for its shopfronts, awnings and signs ([`super::shop_paint`]), only while the camera is within
 //! [`SPAWN_M`] of it, and drops them past [`KEEP_M`].
 
 use std::collections::{HashMap, HashSet};
@@ -19,6 +19,7 @@ use timefly_core::settlement::city::shopfronts::SignLanguage;
 use timefly_settlement::street_detail::{
     BUILT_PER_FRAME, FADE_M, KEEP_M, Piece, SPAWN_M, model, shopfront_signs_meshes,
 };
+use timefly_settlement::street_signs::faces::{Lettering, sign_faces};
 use timefly_settlement::survey::CHUNK_M;
 
 type ChunkId = (Entity, i32, i32);
@@ -32,7 +33,7 @@ pub(super) struct Drawn {
     materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
     slab_materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
     paint_materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
-    sign_materials: HashMap<SignLanguage, Handle<StandardMaterial>>,
+    sign_materials: HashMap<Texture, Handle<StandardMaterial>>,
     shops: Option<ShopPaint>,
 }
 
@@ -169,7 +170,10 @@ fn build(
                 paint.push(piece.clone())
             }
             Piece::Slab { .. } | Piece::Bumpout { .. } => slabs.push(piece.clone()),
-            Piece::Shopfront { .. } => shops.push(piece.clone()),
+            Piece::Shopfront { .. }
+            | Piece::Canopy(_)
+            | Piece::StreetSign(_)
+            | Piece::HighwaySign(_) => shops.push(piece.clone()),
             _ => other.push(piece.clone()),
         }
     }
@@ -227,24 +231,21 @@ fn build(
             ));
         }
     }
-    for (lang, sign_mesh) in shopfront_signs_meshes(pieces, centre) {
-        let sign_mat = drawn
+    let shop_signs = shopfront_signs_meshes(pieces, centre)
+        .into_iter()
+        .map(|(lang, mesh)| (Texture::Shops(lang), mesh));
+    let signs = sign_faces(pieces, centre)
+        .into_iter()
+        .map(|(lettering, mesh)| (Texture::Signs(lettering), mesh));
+    for (texture, mesh) in shop_signs.chain(signs) {
+        let material = drawn
             .sign_materials
-            .entry(lang)
-            .or_insert_with(|| {
-                materials.add(StandardMaterial {
-                    base_color: Color::WHITE,
-                    base_color_texture: Some(images.add(super::shop_signs::build_sign_atlas(lang))),
-                    emissive: crate::scene::shade_floor_emissive(Color::srgb(0.65, 0.65, 0.65)),
-                    perceptual_roughness: 0.78,
-                    reflectance: 0.2,
-                    ..default()
-                })
-            })
+            .entry(texture)
+            .or_insert_with(|| sign_material(materials, images.add(texture.image())))
             .clone();
         commands.spawn((
-            Mesh3d(meshes.add(sign_mesh)),
-            MeshMaterial3d(sign_mat),
+            Mesh3d(meshes.add(mesh)),
+            MeshMaterial3d(material),
             Transform::default(),
             RenderLayers::layer(TERRAIN_LAYER),
             NotShadowCaster,
@@ -253,6 +254,36 @@ fn build(
         ));
     }
     parent
+}
+
+/// The texture of a kind of lettered sign.
+#[derive(Copy, Clone, PartialEq, Eq, Hash)]
+enum Texture {
+    Shops(SignLanguage),
+    Signs(Lettering),
+}
+
+impl Texture {
+    fn image(self) -> Image {
+        match self {
+            Self::Shops(lang) => super::shop_signs::build_sign_atlas(lang),
+            Self::Signs(lettering) => super::street_signs::build_atlas(lettering),
+        }
+    }
+}
+
+fn sign_material(
+    materials: &mut Assets<StandardMaterial>,
+    texture: Handle<Image>,
+) -> Handle<StandardMaterial> {
+    materials.add(StandardMaterial {
+        base_color: Color::WHITE,
+        base_color_texture: Some(texture),
+        emissive: crate::scene::shade_floor_emissive(Color::srgb(0.65, 0.65, 0.65)),
+        perceptual_roughness: 0.78,
+        reflectance: 0.2,
+        ..default()
+    })
 }
 
 #[cfg(test)]
