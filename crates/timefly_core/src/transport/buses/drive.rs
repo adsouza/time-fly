@@ -5,6 +5,7 @@ use std::collections::VecDeque;
 
 use bevy_math::{DVec2, DVec3};
 
+use super::kinds::{Build, Kind};
 use super::lights::{Light, Lights};
 use super::{Network, Run};
 use crate::region::frame::FrameBasis;
@@ -14,15 +15,8 @@ mod track;
 
 pub use fleet::{Fleet, REACH_M};
 use track::Track;
+pub use track::aside_m;
 
-/// A bus's length, and how far apart its axles are, about its middle (m).
-pub const LENGTH_M: f64 = 10.9;
-pub const WHEELBASE_M: f64 = 5.4;
-/// From its front to its front axle (m).
-const OVERHANG_M: f64 = (LENGTH_M - WHEELBASE_M) / 2.0;
-
-/// The speeds (m/s) buses drive at on a clear road: up to 20 mph, most of London's limit.
-const CRUISE: [f64; 2] = [7.4, 8.9];
 const SPEED_UP: f64 = 1.0;
 /// How a bus slows for what it sees coming, and the hardest it brakes (m/s²).
 const SLOW_DOWN: f64 = 1.2;
@@ -56,6 +50,17 @@ pub trait Roads {
     /// The height (m) of the road at `at` that runs along `way` (either way), the nearest to
     /// height `from` where one lies over another. `None` where none is drawn.
     fn height_m(&self, at: DVec2, way: DVec2, from: Option<f64>) -> Option<f64>;
+
+    /// Whether a road runs along `way` (either way) at `at`.
+    fn runs(&self, at: DVec2, way: DVec2) -> bool {
+        self.height_m(at, way, None).is_some()
+    }
+
+    /// Whether traffic lights are drawn about `at`. `None` where they stand as today's map has
+    /// them.
+    fn lit(&self, _at: DVec2) -> Option<bool> {
+        None
+    }
 }
 
 /// What the buses drive in: their streets, the region's frame and the drawn roads.
@@ -67,11 +72,11 @@ pub struct World<'a, R> {
 
 /// A run of numbers that look drawn at random, the same every time from one seed.
 #[derive(Clone, Debug)]
-struct Dice(u64);
+pub(crate) struct Dice(pub(crate) u64);
 
 impl Dice {
     /// The next number, from 0 up to 1.
-    fn roll(&mut self) -> f64 {
+    pub(crate) fn roll(&mut self) -> f64 {
         self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
         let mut z = self.0;
         z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
@@ -79,12 +84,12 @@ impl Dice {
         (z >> 40) as f64 / (1u64 << 24) as f64
     }
 
-    fn between(&mut self, [low, high]: [f64; 2]) -> f64 {
+    pub(crate) fn between(&mut self, [low, high]: [f64; 2]) -> f64 {
         low + (high - low) * self.roll()
     }
 
     /// Which of `weights` comes up.
-    fn pick(&mut self, weights: impl Iterator<Item = f64> + Clone) -> Option<usize> {
+    pub(crate) fn pick(&mut self, weights: impl Iterator<Item = f64> + Clone) -> Option<usize> {
         let mut left = self.roll() * weights.clone().sum::<f64>();
         let mut last = None;
         for (k, w) in weights.enumerate() {
@@ -136,17 +141,21 @@ impl Halt {
     }
 }
 
-/// Where a bus stands: the ground under its middle and the way it faces, a unit vector.
+/// Where a bus stands: the ground under its middle, the way it faces, a unit vector, and its
+/// length (m).
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Pose {
     pub at: DVec3,
     pub ahead: DVec3,
+    pub length_m: f64,
 }
 
 /// One bus on the road.
 #[derive(Clone, Debug)]
 pub struct Bus {
     pub id: u32,
+    pub kind: Kind,
+    build: Build,
     track: Track,
     halts: VecDeque<Halt>,
     /// The junctions it is in the middle of.
@@ -196,11 +205,19 @@ fn halting(left: f64) -> f64 {
 }
 
 impl Bus {
-    /// A bus `at` metres along `run`, if the road there is drawn.
-    fn new<R: Roads>(id: u32, run: Run, at: f64, world: &World<R>, dice: Dice) -> Option<Bus> {
+    /// A bus of `kind`, `at` metres along `run`, if the road there is drawn.
+    fn new<R: Roads>(
+        (id, kind): (u32, Kind),
+        (run, at): (Run, f64),
+        world: &World<R>,
+        dice: Dice,
+    ) -> Option<Bus> {
+        let build = kind.build();
         let mut bus = Bus {
             id,
-            track: Track::new(run, world)?,
+            kind,
+            build,
+            track: Track::new(run, build, world)?,
             halts: VecDeque::new(),
             inside: Vec::new(),
             front_m: 0.0,
@@ -210,9 +227,9 @@ impl Bus {
             idle: 0.0,
             dice,
         };
-        bus.cruise = bus.dice.between(CRUISE);
+        bus.cruise = bus.dice.between(build.cruise);
         bus.lay(world);
-        bus.front_m = at + OVERHANG_M;
+        bus.front_m = at + build.front_m;
         let front = bus.front_m;
         if bus.track.end_m() < front + 40.0 {
             return None;
@@ -243,12 +260,40 @@ impl Bus {
 
     /// Where it stands: its axles are on its track.
     pub fn pose(&self) -> Pose {
-        let axle = self.front_m - OVERHANG_M;
-        let [front, back] = [axle, axle - WHEELBASE_M].map(|m| self.track.point(m));
+        let Build {
+            length_m,
+            front_m,
+            wheelbase_m,
+            ..
+        } = self.build;
+        let axle = self.front_m - front_m;
+        let [front, back] = [axle, axle - wheelbase_m].map(|m| self.track.point(m));
+        let ahead = (front - back).normalize_or(DVec3::X);
         Pose {
-            at: (front + back) * 0.5,
-            ahead: (front - back).normalize_or(DVec3::X),
+            at: front + ahead * (front_m - length_m / 2.0),
+            ahead,
+            length_m,
         }
+    }
+
+    /// Where its horses stand, if it has any: the road under its front axle, which turns with
+    /// them, and the way from there to their noses, which go before it along its track.
+    pub fn team(&self) -> Option<Pose> {
+        self.kind.has_horses().then(|| {
+            let length_m = self.build.front_m;
+            let at = self.track.point(self.front_m - length_m);
+            let nose = self.track.point(self.front_m);
+            Pose {
+                at,
+                ahead: (nose - at).normalize_or(DVec3::X),
+                length_m,
+            }
+        })
+    }
+
+    /// How far (m) it has come.
+    pub fn driven_m(&self) -> f64 {
+        self.front_m
     }
 
     /// Its speed (m/s).
@@ -285,7 +330,7 @@ impl Bus {
             0.0
         };
         self.front_m += self.speed * dt;
-        let back = self.front_m - LENGTH_M;
+        let back = self.front_m - self.build.length_m;
         let track = &self.track;
         self.inside
             .retain(|g| track.at_mark(g.clear).is_none_or(|m| m > back));
@@ -294,7 +339,7 @@ impl Bus {
 
     /// Drops the track well behind it.
     fn forget_passed(&mut self) {
-        self.track.forget(self.front_m - LENGTH_M - 30.0);
+        self.track.forget(self.front_m - self.build.length_m - 30.0);
     }
 
     /// The fastest it may go for the stop or junction ahead, which it stands at as long as it
@@ -346,7 +391,7 @@ impl Bus {
             let p = self.track.point(self.front_m + f64::from(k) * SEEN_STEP_M);
             standing.iter().all(|bus| {
                 let along = (p - bus.at).dot(bus.ahead);
-                let body = LENGTH_M / 2.0 - 1.3;
+                let body = bus.length_m / 2.0 - 1.3;
                 let nearest = bus.at + bus.ahead * along.clamp(-body, body);
                 (p - nearest).truncate_height().length() > 2.8
             })
@@ -369,7 +414,7 @@ impl Bus {
             .iter()
             .filter(|o| o.at.distance(front) < SEEN_STEP_M * f64::from(SEEN_STEPS))
             .filter(in_way)
-            .map(|o| (o.at - o.ahead * (LENGTH_M / 2.0)).distance(front) - GAP_M)
+            .map(|o| (o.at - o.ahead * (o.length_m / 2.0)).distance(front) - GAP_M)
             .fold(f64::MAX, f64::min)
             .max(0.0)
     }

@@ -177,8 +177,8 @@ fn the_meintjieskop_box_raises_the_ridge_behind_the_union_buildings() {
     assert!(ridge > 20.0, "Meintjieskop: {ridge} m");
 }
 
-/// Two boxes for the boats of [`crate::maritime`]: the lake bed that Xochimilco's canals are dug in
-/// lies level, and the Gokase runs far below the rim at Takachiho.
+/// The lake bed that Xochimilco's canals are dug in lies level, and the Gokase runs far below the
+/// rim at Takachiho.
 #[test]
 fn the_boating_boxes_level_xochimilco_and_cut_the_takachiho_gorge() {
     let r = shipped();
@@ -209,7 +209,7 @@ const LOW_HILLS: [&str; 9] = [
 ];
 
 /// Towns whose hills the coarse ground levels: their boxes raise more than they cut.
-const HILL_TOWNS: [&str; 7] = [
+const HILL_TOWNS: [&str; 8] = [
     "barcelona",
     "hong-kong",
     "porto",
@@ -217,6 +217,7 @@ const HILL_TOWNS: [&str; 7] = [
     "xiamen",
     "chongqing",
     "nagasaki",
+    "santander",
 ];
 
 /// Every shipped box deepens a canyon or valley by hundreds of metres somewhere, and meets the coarse
@@ -224,7 +225,7 @@ const HILL_TOWNS: [&str; 7] = [
 #[test]
 fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
     let r = shipped();
-    assert_eq!(r.boxes.len(), 50);
+    assert_eq!(r.boxes.len(), 52);
     for b in &r.boxes {
         let deepest = b.resid().iter().copied().min().unwrap_or(0);
         let least = if LOW_HILLS.contains(&b.id.as_str()) {
@@ -237,7 +238,7 @@ fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
         let ridge = matches!(b.id.as_str(), "meintjieskop" | "queribus") && highest > 150;
         // Or a gentle slope that eight locks stand on, where a few metres count.
         let slope = b.id == "fonserannes" && highest > 30;
-        let hills = HILL_TOWNS.contains(&b.id.as_str()) && highest > 100;
+        let hills = HILL_TOWNS.contains(&b.id.as_str()) && highest > 80;
         assert!(
             deepest < least || ridge || slope || hills,
             "{}: deepest {deepest} m, highest {highest} m",

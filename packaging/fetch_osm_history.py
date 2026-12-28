@@ -59,7 +59,9 @@ def fetch(assets):
     with tempfile.TemporaryDirectory() as work:
         archive = Path(work) / "packs.tar.gz"
         subprocess.run(
-            ["curl", "-fsSL", "--retry", "3", "--max-time", "300", "-o", archive, url],
+            # Without --retry-all-errors, curl gives up at once on a dropped connection.
+            ["curl", "-fsSL", "--retry", "3", "--retry-delay", "5", "--retry-all-errors",
+             "--connect-timeout", "30", "--max-time", "300", "-o", archive, url],
             check=True,
         )
         # Only unpack known regular files. Check each before replacing a local pack.

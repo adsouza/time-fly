@@ -192,6 +192,8 @@ BOXES = [
     ("xochimilco", "Xochimilco", 19.18, -99.18, 19.36, -98.98, None),
     # The gorge of the Gokase at Takachiho, in the edge of Aso's lava.
     ("takachiho", "Takachiho Gorge", 32.64, 131.23, 32.77, 131.37, None),
+    ("santander", "Santander", 43.40, -3.90, 43.53, -3.72, None),
+    ("eibar", "Eibar, Ermua and Elgoibar", 43.13, -2.56, 43.27, -2.34, None),
 ]
 
 

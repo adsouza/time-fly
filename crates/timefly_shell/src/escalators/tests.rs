@@ -1,6 +1,6 @@
 use super::*;
 use crate::terrain::tests::scene;
-use timefly_core::transport::escalator::Roof;
+use timefly_core::{terrain::drawn_ground_m, transport::escalator::Roof};
 
 const FOOT: DVec2 = DVec2::new(1_000., -2_000.);
 
@@ -120,6 +120,43 @@ fn an_escalator_is_solid_under_foot_and_open_above() {
         assert_eq!(roofed, roof != Roof::Open, "the roof");
         assert!(!hit(1., 1.5), "beside it");
     }
+}
+
+/// A ramp leads down to the grass from a plate that stands at a pavement's height, and none
+/// into water.
+#[test]
+fn ramps_lead_from_the_plates_to_the_ground() {
+    let paved = hill(0.3);
+    let bare = |x: f64| f64::from(paved(FOOT + DVec2::X * x)) - 0.38;
+    let on = |built: &model::Built, x: f64, y: f64| {
+        let p = DVec3::new(FOOT.x + x, y, FOOT.y);
+        built.solids.iter().any(|o| o.holds(p, 0.02))
+    };
+    let built = flight(0.3, Roof::Open).unwrap();
+    for (x, name) in [(-1.5, "the foot"), (21.5, "the top")] {
+        assert!(!on(&built, x, bare(x) + 0.25), "a step up at {name}");
+    }
+    assert!(on(&built, -0.1, bare(0.) + 0.3) && on(&built, 20.1, bare(20.) + 0.3));
+
+    let pond = |p: DVec2| {
+        if p.x < FOOT.x {
+            f32::INFINITY
+        } else {
+            hill(0.3)(p)
+        }
+    };
+    let built = model::build(FOOT, FOOT + DVec2::X * 20., Roof::Open, pond).unwrap();
+    assert!(!on(&built, -0.2, bare(0.) + 0.3), "a ramp over water");
+}
+
+/// Beside a street the pavement hid the steps (render of Santander, 2026-12-28).
+#[test]
+fn an_escalator_stands_on_the_pavement() {
+    let settings = LodSettings::region();
+    let grid = scene::region(43.46, -3.8, 2026, |x, _| (60. + x * 0.2) as f32);
+    let q = DVec2::new(30., 3.);
+    let over = footing(&grid, &settings, q) - drawn_ground_m(&grid, &settings, q.x, q.y, 0);
+    assert!((0.38..0.84).contains(&over), "{over}");
 }
 
 /// Dry ground a little uneven underfoot was taken for water, and nearly no escalator stood

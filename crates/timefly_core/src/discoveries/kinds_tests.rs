@@ -89,7 +89,10 @@ fn everything_the_game_draws_has_a_kind() {
         .into_iter()
         .map(Find::aerialway)
         .for_each(drop);
-    Find::bus();
+    for kind in Double::ALL {
+        Find::bus(kind);
+    }
+    Find::container_truck();
     Find::scorpion();
     Find::camel(Camel::Bactrian);
     Find::cable_car(cable::Kind::Hyde);

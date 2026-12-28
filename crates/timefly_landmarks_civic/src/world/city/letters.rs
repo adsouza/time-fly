@@ -1,4 +1,4 @@
-//! Block letters in rods, for the harbour's signs and a ship's name.
+//! Block letters in rods, for signs, girders and a ship's name.
 use super::*;
 
 /// A letter's strokes, as pairs of points on a grid of three by three read row by row.
@@ -39,11 +39,11 @@ pub(super) struct Lettering {
 }
 
 impl Lettering {
-    /// Spell `word` in the plane `z`, centred on `x`, from `foot` up, to be read from `+z`.
-    /// Letters large enough to fly between are solid; painted ones are not.
-    pub(super) fn spell(&self, s: &mut Site, word: &str, [x, foot, z]: [f32; 3], solid: bool) {
+    /// Each stroke's two ends as `word` lies in the plane `z`, centred on `x`, from `foot` up.
+    fn lines(&self, word: &str, [x, foot, z]: [f32; 3]) -> Vec<[Vec3; 2]> {
         let [w, h] = self.size;
         let first = x - self.pitch * (word.len() as f32 - 1.) / 2.;
+        let mut lines = Vec::new();
         for (i, letter) in word.chars().enumerate() {
             let at = |c: u8| {
                 let n = f32::from(c - b'0');
@@ -53,14 +53,32 @@ impl Lettering {
                     z,
                 )
             };
-            for pair in strokes(letter).as_bytes().as_chunks::<2>().0 {
-                let ends = [at(pair[0]), at(pair[1])];
-                if solid {
-                    s.beam(self.colour, ends[0], ends[1], self.stroke);
-                } else {
-                    s.rod(self.colour, ends[0], ends[1], self.stroke);
-                }
+            let pairs = strokes(letter).as_bytes().as_chunks::<2>().0;
+            lines.extend(pairs.iter().map(|pair| pair.map(at)));
+        }
+        lines
+    }
+
+    /// Spell `word` in the plane `z`, centred on `x`, from `foot` up, to be read from `+z`.
+    /// Letters large enough to fly between are solid; painted ones are not.
+    pub(super) fn spell(&self, s: &mut Site, word: &str, at: [f32; 3], solid: bool) {
+        for [a, b] in self.lines(word, at) {
+            if solid {
+                s.beam(self.colour, a, b, self.stroke);
+            } else {
+                s.rod(self.colour, a, b, self.stroke);
             }
+        }
+    }
+
+    /// Paint `word` flat on a wall that faces `+z`, placed as [`Lettering::spell`] places it.
+    pub(super) fn paint(&self, s: &mut Site, word: &str, at: [f32; 3]) {
+        for [a, b] in self.lines(word, at) {
+            let along = (b - a).normalize_or_zero() * self.stroke;
+            let across = along.cross(Vec3::Z);
+            let (a, b) = (a - along, b + along);
+            let stroke = [a - across, b - across, b + across, a + across];
+            face(s.m.part(self.colour), &stroke, Vec3::Z);
         }
     }
 }

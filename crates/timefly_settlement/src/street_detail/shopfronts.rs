@@ -186,6 +186,7 @@ pub fn place_shopfronts(
             let patio = patio_room
                 && allows_patio(shop_id)
                 && !ground.canal_within(at_2d + w.out * 2.0, CANAL_CLEAR_M)
+                && !escalator_by(ground, at_2d, axis * bay_w, w.out)
                 && hash_at(at_2d, SALT_PATIO) < PATIO_CHANCE;
             pieces.push(Piece::Shopfront {
                 at: v3(at_2d, at_y),
@@ -201,6 +202,16 @@ pub fn place_shopfronts(
             });
         }
     }
+}
+
+/// Whether an escalator runs through the room that a patio takes up before a `bay` whose front's
+/// middle is `at`, its rail about 2 m `out`.
+fn escalator_by(ground: &impl Ground, at: DVec2, bay: DVec2, out: DVec2) -> bool {
+    [-0.5, -0.25, 0.0, 0.25, 0.5].iter().any(|&along| {
+        [0.3, 1.1, 1.9]
+            .iter()
+            .any(|&off| ground.escalator_at(at + bay * along + out * off))
+    })
 }
 
 /// Builds the 3D storefront architecture, awning, window gags, and exterior props for one bay.
@@ -523,6 +534,17 @@ mod tests {
         }
         fn canal_within(&self, _p: DVec2, _reach_m: f64) -> bool {
             true
+        }
+    }
+
+    /// An escalator climbs across the walls' way at `x` 6 to 7.4 m.
+    struct Escalator;
+    impl Ground for Escalator {
+        fn ground(&self, _p: DVec2) -> f32 {
+            0.0
+        }
+        fn escalator_at(&self, p: DVec2) -> bool {
+            (6.0..7.4).contains(&p.x)
         }
     }
 
@@ -1101,6 +1123,34 @@ mod tests {
             saw_no_patio,
             "expected not every eligible shop to get a patio"
         );
+
+        // The shop behind an escalator keeps its front and has no tables; the others keep theirs.
+        let mut beside = Vec::new();
+        place_shopfronts(
+            &mut beside,
+            &Escalator,
+            &paris,
+            &walls(3.4),
+            &[],
+            YearCe(2026.0),
+        );
+        assert_eq!(beside.len(), wide.len());
+        let mut cleared = 0;
+        for (p, q) in wide.iter().zip(&beside) {
+            let (
+                Piece::Shopfront {
+                    at, width, patio, ..
+                },
+                Piece::Shopfront { patio: kept, .. },
+            ) = (p, q)
+            else {
+                continue;
+            };
+            let over = at.x - width / 2.0 < 7.4 && at.x + width / 2.0 > 6.0;
+            assert_eq!(*kept, *patio && !over, "{at}");
+            cleared += usize::from(*patio && over);
+        }
+        assert!(cleared > 0, "expected a patio in an escalator's way");
 
         for (label, sw, year) in [
             ("narrow sidewalk", 2.2, 2026.0),

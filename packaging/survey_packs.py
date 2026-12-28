@@ -11,12 +11,18 @@ from timefly_bake.log import traced  # noqa: E402
 import json
 from pathlib import Path
 import re
+import shutil
 import subprocess
+import sys
 import tempfile
+from time import sleep
 
 from fetch_osm_history import digest
 
 REPO = "https://github.com/adsouza/time-fly-data.git"
+# How long (s) to wait after each failed download before the next. A runner loses GitHub for a
+# few seconds now and then, and one lost connection failed a whole check.
+RETRY_DELAYS_S = (5, 15, 30)
 
 
 @traced
@@ -51,28 +57,50 @@ def write_pins(manifest, root, paths):
     manifest.write_text("{\n" + ",\n".join(entries) + "\n}\n")
 
 
+def _download(root, commit, folders, targets):
+    def git(*args):
+        subprocess.run(["git", *args], cwd=root, check=True, timeout=300)
+
+    git("init", "-q")
+    git("remote", "add", "origin", REPO)
+    git("fetch", "--no-tags", "--depth=1", "--filter=blob:none", "origin", commit)
+    # Switching trees with sparse checkout batches the missing blobs. A path
+    # checkout can issue a separate request per file. Never fetch screenshots.
+    if folders is None:
+        files = [Path("/") / prefix / name for prefix, (_, pins) in targets.items() for name in pins]
+        git("sparse-checkout", "set", "--no-cone", *map(str, files))
+    else:
+        git("sparse-checkout", "set", "--cone", *folders)
+    git("checkout", "-q", "--detach", commit)
+
+
+@traced
+def download(work, commit, folders, targets):
+    """The data repository at `commit`, checked out in a new directory under `work`.
+
+    A try that fails is made again after each of RETRY_DELAYS_S, from nothing: git can leave a
+    lock or half a checkout behind."""
+    for attempt, delay in enumerate((*RETRY_DELAYS_S, None)):
+        root = work / str(attempt)
+        root.mkdir()
+        try:
+            _download(root, commit, folders, targets)
+            return root
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+            if delay is None:
+                raise
+            print(error, f"Trying Time Fly Data again in {delay} s", sep="\n", file=sys.stderr, flush=True)
+            shutil.rmtree(root)
+            sleep(delay)
+
+
 @traced
 def fetch(commit, folders, targets):
     """Each target maps a repository prefix to (local directory, verified pins).
 
     `folders` are the repository directories to download, or None for only the pinned files."""
     with tempfile.TemporaryDirectory() as work:
-        root = Path(work)
-
-        def git(*args):
-            subprocess.run(["git", *args], cwd=root, check=True, timeout=300)
-
-        git("init", "-q")
-        git("remote", "add", "origin", REPO)
-        git("fetch", "--no-tags", "--depth=1", "--filter=blob:none", "origin", commit)
-        # Switching trees with sparse checkout batches the missing blobs. A path
-        # checkout can issue a separate request per file. Never fetch screenshots.
-        if folders is None:
-            files = [Path("/") / prefix / name for prefix, (_, pins) in targets.items() for name in pins]
-            git("sparse-checkout", "set", "--no-cone", *map(str, files))
-        else:
-            git("sparse-checkout", "set", "--cone", *folders)
-        git("checkout", "-q", "--detach", commit)
+        root = download(Path(work), commit, folders, targets)
         # Reject an incomplete download before replacing any installed files.
         for prefix, (_, pins) in targets.items():
             check(root / prefix, pins)

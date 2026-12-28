@@ -1858,13 +1858,26 @@ fn restaurant_prop_b(
     }
 }
 
-/// How far (m) a patio's railing stands out from its shop's wall.
+/// How far (m) a patio's railing stands out from its shop's wall, and where it begins there.
 pub(crate) const PATIO_OUT_M: f32 = 1.92;
+const PATIO_IN_M: f32 = 0.28;
 
 /// The ends of the patio of a shop `width` m wide, along its wall from the shop's middle.
 pub(crate) fn patio_ends(width: f32) -> [f32; 2] {
     let lo = -width * 0.5 + 0.18;
     [lo, (width * 0.5 - 1.26).max(lo + 1.2)]
+}
+
+/// Points of the pavement that the patio of the shopfront at `at` takes up, at most half a metre
+/// apart and its corners among them.
+pub fn patio_spots(at: Vec3, facing: f32, width: f32) -> impl Iterator<Item = Vec3> {
+    let along = patio_ends(width);
+    let spread = |[from, to]: [f32; 2]| {
+        let steps = ((to - from) / 0.5).ceil();
+        (0..=steps as u32).map(move |i| from + (to - from) * i as f32 / steps)
+    };
+    spread([PATIO_IN_M, PATIO_OUT_M])
+        .flat_map(move |x| spread(along).map(move |z| at + turn(facing) * Vec3::new(x, 0.0, z)))
 }
 
 /// Builds sidewalk patio seating (perimeter railing, corner planters, bistro tables, chairs, and
@@ -1881,8 +1894,7 @@ pub(super) fn patio_model(
         at,
         rot: turn(facing),
     };
-    let x_in = 0.28_f32;
-    let x_out = PATIO_OUT_M;
+    let (x_in, x_out) = (PATIO_IN_M, PATIO_OUT_M);
     let [z_lo, z_hi] = patio_ends(width);
     patio_railing(out, &rig, x_in, x_out, z_lo, z_hi);
 

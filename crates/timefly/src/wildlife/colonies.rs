@@ -1,6 +1,7 @@
-//! Penguin colonies and walrus haulouts in the region: where each charted colony's penguins gather
-//! ([`timefly_core::fauna::colonies`]) and each haulout's walruses lie
-//! ([`timefly_core::fauna::haulouts`]), and the groups the survey always puts there. Their marks
+//! Penguin colonies, walrus haulouts and paddocks in the region: where each charted colony's
+//! penguins gather ([`timefly_core::fauna::colonies`]), each haulout's walruses lie
+//! ([`timefly_core::fauna::haulouts`]) and each paddock's herd grazes
+//! ([`timefly_core::fauna::paddocks`]), and the groups the survey always puts there. Their marks
 //! from altitude are [`super::marks`].
 
 use super::*;
@@ -55,6 +56,7 @@ pub(super) fn update(
     colonies.spots = colony_spots(&view.grid, &view.settings, top)
         .map(|(_, p)| p)
         .collect();
+    colonies.penned = timefly_core::fauna::paddocks::penned(&view.grid, &view.settings);
     colonies.haulouts.clear();
     colonies.looked_for = 0;
     colonies.grid = Some(std::sync::Arc::downgrade(&view.grid));
@@ -80,6 +82,24 @@ mod tests {
         };
         assert!(colonies.in_tile(DVec2::new(0., 60.), 32.).is_some());
         assert!(colonies.in_tile(DVec2::new(64., 60.), 32.).is_none());
+    }
+
+    #[test]
+    fn a_penned_animal_belongs_to_one_tile() {
+        use timefly_core::fauna::cenozoic::Species;
+        use timefly_core::fauna::paddocks::Penned;
+        let at = |x| Penned {
+            animal: Species::Bison,
+            at: DVec3::new(x, 1., 0.),
+            yaw: 0.,
+            seed: 0,
+        };
+        let colonies = Colonies {
+            penned: vec![at(20.), at(70.)],
+            ..default()
+        };
+        assert_eq!(colonies.penned_in_tile(DVec2::new(32., 0.), 32.), [at(20.)]);
+        assert_eq!(colonies.penned_in_tile(DVec2::new(96., 0.), 32.), [at(70.)]);
     }
 
     #[test]

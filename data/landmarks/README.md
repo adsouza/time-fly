@@ -1413,6 +1413,12 @@ Couvertoirade, and the Chauvet Cave. The models are in
 Quéribus, through the gates of La Couvertoirade, and into the cave. The ridge under Quéribus has a box in
 [`fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin).
 
+**Gantry Plaza in New York (ranks 2094 to 2096)** is the giant neon soft drink sign on the East River, the bottling
+plant whose roof it stood on until 2004, and the two pairs of railroad gantries beside it. The sign reads "Acme Koala"
+(owner's request, 2026-12-28). Its letters are brush strokes in a table of points and widths, traced in the style of
+the real logo. The models are in
+[`world/city/gantry_plaza/`](../../crates/timefly_landmarks_civic/src/world/city/gantry_plaza/mod.rs).
+
 **The sunken cities of Abu Qir Bay (ranks 2060 and 2061)** are Thonis-Heracleion, the port at the Nile's Canopic
 mouth, and Canopus, the town of the temple of Serapis beside it (owner's request, 2026-12-25). The models are in
 [`world/abu_qir/`](../../crates/timefly_landmarks/src/world/abu_qir/mod.rs). The terrain is too coarse for the islands
@@ -1420,7 +1426,7 @@ and canals of Thonis, so they are part of its model. The land they stood on is i
 [`made_land.json`](../hydrology/made_land.json), and goes down with them. What the divers found is on the sea floor
 from then on, in [Shipwrecks](#shipwrecks).
 
-**Two parks round a boating lake (ranks 2096 and 2097)** are El Retiro's Estanque Grande in Madrid and the
+**Two parks round a boating lake (ranks 2098 and 2099)** are El Retiro's Estanque Grande in Madrid and the
 Serpentine in Hyde Park (owner's request, 2026-12-28). Each is a `park` model, as Central Park is, of the ground
 round its lake alone: the lake's outline and islands, the paths and the trees are © OpenStreetMap contributors
 ([ODbL](https://www.openstreetmap.org/copyright)), through Overture Maps release 2026-12-16.0, and

@@ -1,4 +1,4 @@
-//! Small craft of boating places, modelled whole instead of from a [`super::kits`] kit: their hulls
+//! Small craft of boating places and harbour ferries, modelled whole instead of from a [`super::kits`] kit: their hulls
 //! ([`Lines`]), the people who row them ([`Rower`]) and the parts a boat of one is drawn with
 //! ([`Craft`]). Local `+x` is ahead, `+y` up from the waterline, `+z` to starboard.
 //!
@@ -12,7 +12,7 @@ use timefly_geom::{Builder, oval, taper};
 
 use super::KitHeights;
 use super::below::painted;
-use super::{gondola, houseboat, rowboat, townboat, trajinera, vaporetto};
+use super::{ferry, gondola, houseboat, rowboat, townboat, trajinera, vaporetto};
 
 /// How a part takes the light.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -22,10 +22,12 @@ pub enum Finish {
     /// Cloth, skin and bare wood.
     Matte,
     Metal,
+    /// White paint and canvas, which stay light in the shade.
+    White,
 }
 
 impl Finish {
-    pub const ALL: [Finish; 3] = [Finish::Gloss, Finish::Matte, Finish::Metal];
+    pub const ALL: [Finish; 4] = [Finish::Gloss, Finish::Matte, Finish::Metal, Finish::White];
 }
 
 /// A craft's parts.
@@ -47,21 +49,23 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
         .or_else(|| townboat::craft(type_id, hull))
         .or_else(|| trajinera::craft(type_id, hull))
         .or_else(|| houseboat::craft(type_id, hull))
+        .or_else(|| ferry::craft(type_id, hull))
 }
 
 /// Whether [`craft`] has a model for `type_id`.
 pub fn is_craft(type_id: &str) -> bool {
     gondola::look(type_id).is_some()
-        || vaporetto::look(type_id).is_some()
         || rowboat::look(type_id).is_some()
         || townboat::kind(type_id).is_some()
         || trajinera::kind(type_id).is_some()
         || houseboat::kind(type_id).is_some()
+        || is_motor(type_id)
 }
 
 /// Whether an engine drives a craft of `type_id`.
 pub fn is_motor(type_id: &str) -> bool {
     vaporetto::look(type_id).is_some()
+        || ferry::look(type_id).is_some()
         || townboat::kind(type_id).is_some_and(townboat::Kind::is_motor)
         || houseboat::kind(type_id) == Some(houseboat::Kind::Houseboat)
 }
@@ -116,6 +120,13 @@ impl Layers {
             self.0.len() - 1
         });
         &mut self.0[k].0
+    }
+
+    /// The parts of this colour, taken out for another finish.
+    pub fn split_off(&mut self, colour: [u8; 3]) -> Layers {
+        let (of, others) = self.0.drain(..).partition(|(_, c)| *c == colour);
+        self.0 = others;
+        Layers(of)
     }
 
     /// All of them as one mesh, painted by its vertices.
@@ -818,8 +829,8 @@ mod tests {
         }
         assert!(seen >= 10, "{seen}");
         for v in &shipped_table().vessels {
-            let boating = v.water.kind() == "boating";
-            assert_eq!(is_craft(&v.type_id), boating, "{}", v.id);
+            let modelled = ["boating", "ferries"].contains(&v.water.kind());
+            assert_eq!(is_craft(&v.type_id), modelled, "{}", v.id);
         }
     }
 

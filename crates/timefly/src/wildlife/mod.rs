@@ -354,6 +354,7 @@ fn populate(
             field: field.as_deref(),
             marked,
             colony: colonies.in_tile(centre, half),
+            penned: colonies.penned_in_tile(centre, half),
             haulout: colonies.hauled_out_in_tile(centre, half),
             survey_shores,
             habitat,
