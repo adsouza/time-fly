@@ -424,7 +424,35 @@ fn trees_stay_off_farmed_parcels() {
     }
 }
 
-/// Nor in the grassy margin where a wood meets a field: the paint stops the wood at a ragged
+/// Farmers cleared the boulders from their fields, but not from ground too steep for one.
+#[test]
+fn boulders_stay_off_level_fields_of_crops() {
+    let boulders = |crop: u8, steep: f64| {
+        let mut g = grid_with(
+            dir(48.0, 10.0),
+            YearsBp(0.0),
+            BiomeClass::TemperateBroadleaf,
+            Continent::Eurasia,
+            150,
+            |x, _| (2_000.0 - steep * x) as f32,
+        );
+        for f in [&mut g.inner, &mut g.apron] {
+            f.landuse_mut().fill([crop, 0, 0, crop]);
+        }
+        place_tile(
+            &field_of(&g),
+            SizeClass::Boulder,
+            tile(0.0, 0.0, SizeClass::Boulder),
+        )
+        .len()
+    };
+    let wild = boulders(0, 0.02);
+    assert!(wild > 0);
+    assert_eq!(boulders(254, 0.02), 0);
+    assert_eq!(boulders(254, 0.5), boulders(0, 0.5));
+}
+
+/// Nor do trees stand in the grassy margin where a wood meets a field: the paint stops the wood at a ragged
 /// line inside the wild parcel and draws grass out to the field, and trees standing on that grass
 /// read as trees in the field (bug shots of Finland, 2026-12-04). The layout has margins to keep
 /// out of: over a 2 km square, well over a thousand sample points fall in one.

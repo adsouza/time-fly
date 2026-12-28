@@ -99,6 +99,9 @@
 //! `--truck=D[,AZ[,K]]` does the same for the container truck nearest the region's centre (of
 //! those with livery number `K`, if given).
 //!
+//! `--farm=D[,AZ[,WHAT]]` does the same for the `tractor`, the `combine` or the field of `bales`
+//! (`WHAT`; whichever, if none) nearest the region's centre, out to 900 m.
+//!
 //! `--camp=D[,AZ]`, anywhere among the arguments, keeps the fly `D` metres from the foragers'
 //! camp nearest the region's centre, `AZ` degrees clockwise from north of it (default 180, so
 //! looking north) and `0.35 D` above the ground there, facing it. Camps stand about 20 km apart
@@ -365,6 +368,7 @@ use timefly::scene::obstacles::{NearObstacles, NearTreeTops};
 use timefly::scene::{GlobeCamera, GlobeRenderStatus};
 use timefly::settlement::SettlementTiles;
 use timefly::settlement::buses::Buses;
+use timefly::settlement::farm_work::{FarmWork, Sight};
 use timefly::settlement::homes::{HomeRooms, Role};
 use timefly::settlement::trucks::Trucks;
 use timefly::sky::RegionSky;
@@ -2597,7 +2601,8 @@ fn follow_boat(
 
 /// `--airship=D[,AZ[,ID]]`, `--warplane=D[,AZ[,ID]]` or `--balloon=D[,AZ]`: the fly held `D`
 /// metres from an aircraft that flies by the clock, a little below it and facing it. Or
-/// `--bus=D[,AZ]` or `--truck=D[,AZ[,K]]`: from a bus or a truck, and above it.
+/// `--bus=D[,AZ]`, `--truck=D[,AZ[,K]]` or `--farm=D[,AZ[,WHAT]]`: from a bus, a truck or what is
+/// on a field, and above it.
 #[derive(Resource, Clone, Debug, PartialEq)]
 struct AloftFollow {
     craft: Craft,
@@ -2620,6 +2625,39 @@ enum Craft {
     Bus(Option<u32>),
     /// The same for the truck of this number, of those with a livery.
     Truck(Option<u32>, Option<usize>),
+    /// The machine or the bales on a field, once chosen by where they are.
+    Farm(Option<DVec3>, OnField),
+}
+
+/// What `--farm` looks for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum OnField {
+    Any,
+    Tractor,
+    Combine,
+    Bales,
+}
+
+impl OnField {
+    fn parse(what: Option<&str>) -> Option<OnField> {
+        Some(match what {
+            None => OnField::Any,
+            Some("tractor") => OnField::Tractor,
+            Some("combine") => OnField::Combine,
+            Some("bales") => OnField::Bales,
+            Some(_) => return None,
+        })
+    }
+
+    fn is(self, sight: &Sight) -> bool {
+        use timefly_core::settlement::farm_work::Work;
+        match self {
+            OnField::Any => true,
+            OnField::Tractor => matches!(sight.work, Work::Tillage(_)),
+            OnField::Combine => matches!(sight.work, Work::Harvest(..)),
+            OnField::Bales => matches!(sight.work, Work::Cut(_)),
+        }
+    }
 }
 
 /// The one of `poses` with the number `chosen`, or the one nearest the region's centre, whose
@@ -2639,7 +2677,7 @@ impl AloftFollow {
     /// The argument that asks for one, if `arg` is that.
     fn parse(arg: &str) -> Option<Result<AloftFollow, String>> {
         let (kind, value) = arg.strip_prefix("--")?.split_once('=')?;
-        if !["airship", "warplane", "balloon", "bus", "truck"].contains(&kind) {
+        if !["airship", "warplane", "balloon", "bus", "truck", "farm"].contains(&kind) {
             return None;
         }
         let raw: Vec<&str> = value.split(',').collect();
@@ -2659,6 +2697,12 @@ impl AloftFollow {
                 };
                 (Craft::Truck(None, livery), 3, 60.0)
             }
+            "farm" => {
+                let Some(what) = OnField::parse(id.as_deref()) else {
+                    return Some(Err(format!("bad {arg:?}: want tractor, combine or bales")));
+                };
+                (Craft::Farm(None, what), 3, 60.0)
+            }
             _ => (Craft::Balloon, 2, 0.0),
         };
         let distance = number(0).flatten().filter(|d| *d > 0.0);
@@ -2672,7 +2716,8 @@ impl AloftFollow {
             _ => Err(format!(
                 "bad {arg:?}: want --airship=<metres>[,<degrees>[,<id>]], \
                      --warplane=<metres>[,<degrees>[,<id>]], --balloon=<metres>[,<degrees>], \
-                     --bus=<metres>[,<degrees>] or --truck=<metres>[,<degrees>[,<livery>]]"
+                     --bus=<metres>[,<degrees>], --truck=<metres>[,<degrees>[,<livery>]] or \
+                     --farm=<metres>[,<degrees>[,<what>]]"
             )),
         })
     }
@@ -2686,7 +2731,7 @@ impl AloftFollow {
     fn pose(
         &mut self,
         grid: &RegionGrid,
-        (buses, trucks): (&Buses, &Trucks),
+        (buses, trucks, farms): (&Buses, &Trucks, &FarmWork),
         now: f64,
     ) -> Option<(DVec3, DVec3)> {
         let ground = |p: DVec2| f64::from(blended_surface_m(grid, p.x, p.y));
@@ -2728,6 +2773,15 @@ impl AloftFollow {
                 let (at, yaw) = on_road(chosen, poses)?;
                 (at, yaw + std::f64::consts::PI + azimuth)
             }
+            Craft::Farm(chosen, what) => {
+                let from = chosen.unwrap_or(DVec3::ZERO).xz();
+                let far = |s: &Sight| s.at.xz().distance(from);
+                let sights = farms.sights().filter(|s| what.is(s));
+                let sight = sights.min_by(|a, b| far(a).total_cmp(&far(b)))?;
+                *chosen = Some(sight.at);
+                let yaw = (-sight.ahead.z).atan2(sight.ahead.x);
+                (sight.at + DVec3::Y, yaw + std::f64::consts::PI + azimuth)
+            }
         };
         Some((at, DVec3::new(turn.cos(), 0.0, -turn.sin())))
     }
@@ -2738,17 +2792,20 @@ fn follow_aloft(
     real: Res<Time<Real>>,
     time: Res<Time<Virtual>>,
     scene: Option<Res<timefly::terrain::TerrainScene>>,
-    (buses, trucks): (Res<Buses>, Res<Trucks>),
+    (buses, trucks, farms): (Res<Buses>, Res<Trucks>, Res<FarmWork>),
     fly: Option<ResMut<FlyState>>,
 ) {
     let (Some(mut fly), Some(scene)) = (fly, scene) else {
         return;
     };
-    let Some((at, out)) = follow.pose(&scene.grid, (&buses, &trucks), time.elapsed_secs_f64())
-    else {
+    let vehicles = (&*buses, &*trucks, &*farms);
+    let Some((at, out)) = follow.pose(&scene.grid, vehicles, time.elapsed_secs_f64()) else {
         return;
     };
-    let rise = if matches!(follow.craft, Craft::Bus(_) | Craft::Truck(..)) {
+    let rise = if matches!(
+        follow.craft,
+        Craft::Bus(_) | Craft::Truck(..) | Craft::Farm(..)
+    ) {
         0.25
     } else {
         -0.1
@@ -4813,7 +4870,12 @@ mod tests {
         assert_eq!((bus.azimuth_deg, bus.craft), (60.0, Craft::Bus(None)));
         let truck = parse("--truck=30,-70,2").unwrap();
         assert_eq!(truck.craft, Craft::Truck(None, Some(2)));
+        let farm = parse("--farm=12,-40,combine").unwrap();
+        assert_eq!(farm.craft, Craft::Farm(None, OnField::Combine));
+        let any = parse("--farm=12").unwrap();
+        assert_eq!(any.craft, Craft::Farm(None, OnField::Any));
         for bad in [
+            "--farm=30,40,cow",
             "--truck=30,40,red",
             "--bus=25,40,11",
             "--airship=",

@@ -14,6 +14,7 @@ crop turns up, rarity, and where on a tile it stands.
 | `plants.json` | `crates/timefly/src/plants/ranges.rs` | Coconut palms, bananas, pineapples and Venus flytraps |
 | `livestock.json` | `crates/timefly_core/src/settlement/farms.rs` | Cattle, zebu, water buffalo, sheep, goats, pigs, chickens, horses and llamas in farm stockyards |
 | `troughs.json` | `crates/timefly_core/src/settlement/troughs.rs` | Where horses carried people and goods in towns before cars, and what troughs were made of |
+| `farm_machines.json` | `crates/timefly_core/src/settlement/farm_work/mod.rs` | Tractors and combine harvesters on the fields, and the bales, stooks and haycocks a harvest leaves |
 
 ## Boxes
 
@@ -106,9 +107,34 @@ A spot is in a range when any of its boxes holds it.
   the car; and horses have been in West Africa for [perhaps 1,000 years or
   more](https://www.scientificamerican.com/blog/tetrapod-zoology/domestic-horses-of-africa/),
   north of the tsetse belt.
+- `farm_machines.json` (Tony, 2026-12-28): in each list the first row whose boxes hold the place and
+  date decides, and a field takes one of its kinds by its own hash (repeat one to make it
+  commoner). `machines` gives the tractors (`Steel` wheels, `Open` seat, `Cab`, `Modern`) and
+  combines (`Open` platform, `Cab`, `Large`), and `common` scales how many fields have one at
+  work; `straw` is what lies on a cut field of small grain and `hay` on a mown meadow;
+  `corn_shocks` and `paddy_combines` are plain boxes. How many fields are cut or worked is in the
+  code. Only machines that drive themselves are shown, so a combine towed by a tractor (common in
+  North America by 1929) is not. The dates are the project's own approximations, moved to where
+  the game's stops tell them apart. What they lean on:
+  - North America: about 246,000 tractors in the United States in 1920 and 920,000 in 1930.
+    Massey-Harris sold a [self-propelled combine](https://en.wikipedia.org/wiki/Combine_harvester)
+    from the late 1930s, and John Deere from 1946.
+  - Europe: British farms took to tractors in the 1930s and most of western continental Europe
+    around 1955; Mexico did after 1960, and India's Punjab from the mid-1960s ([World Bank,
+    1982](https://documents1.worldbank.org/curated/en/726831468175471872/pdf/aru1.pdf)). Britain
+    had about 50 combines in 1937 and many after 1946, cabs in the 1970s and 1980s, and cuts 20 ft
+    wide in 1990 ([Farmers Weekly](https://www.fwi.co.uk/machinery/harvest-equipment/combines/machinery-milestones-history-of-the-combine-harvester)).
+  - The Soviet Union's [machine and tractor stations](https://en.wikipedia.org/wiki/Machine_tractor_station)
+    date from 1928 on, with 75,000 tractors by 1932.
+  - China cut 97.6% of its wheat and 86.9% of its rice by machine in 2022
+    ([Sustainability, 2025](https://www.mdpi.com/2071-1050/17/5/1777/htm)).
+  - [Balers](https://en.wikipedia.org/wiki/Baler): small square bales tied by machine from about
+    1940, big round ones from 1972 and big square ones from 1978. Before them sheaves stood in
+    [stooks](https://en.wikipedia.org/wiki/Stook). Silage bales in plastic, haycocks, corn shocks
+    and the dates of the other countries are general knowledge, without a source here.
 
 Unknown keys, unknown animal or biome names, and malformed boxes fail the tests
-(`cargo test -p timefly_core --lib fauna` and `cargo test -p timefly_core --lib farms`).
+(`cargo test -p timefly_core --lib fauna` and `cargo test -p timefly_core --lib farm`).
 
 ## Bird ranges and evidence
 
