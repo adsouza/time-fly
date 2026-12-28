@@ -2,10 +2,12 @@
 //! cloths, pots and metal are the home's own, and its size varies a little from home to home.
 //! A piece stands with its back at z = 0 and its front towards +z, its middle at x = 0.
 
+use std::f32::consts::{FRAC_PI_2, TAU};
+
 use bevy_math::{Vec2, Vec3};
 use timefly_core::settlement::world_parts::WorldPart;
 
-use crate::patch::{Lamp, Patch, Surface as S, Tint, block, flat, mix, shade, tint, turned};
+use crate::patch::{Lamp, Patch, Surface as S, Tint, block, flat, mix, shade, skin, tint, turned};
 use crate::style::{Dice, Style};
 
 /// Something a home can hold.
@@ -150,6 +152,8 @@ pub struct Model {
     pub solids: Vec<[Vec3; 2]>,
     pub lamp: Option<Lamp>,
     pub glass: Option<Glass>,
+    /// The boxes it needs free, where the one round all of it is far too large.
+    pub parts: Vec<[Vec3; 2]>,
 }
 
 impl Model {
@@ -488,7 +492,7 @@ fn fires(piece: Piece, m: &mut Maker) {
         Piece::Hearth => {
             let r = m.dice.between(0.36, 0.5);
             for k in 0..9 {
-                let a = Vec2::from_angle(k as f32 / 9.0 * std::f32::consts::TAU) * r;
+                let a = Vec2::from_angle(k as f32 / 9.0 * TAU) * r;
                 let (s, h) = (m.dice.between(0.09, 0.13), m.dice.between(0.1, 0.17));
                 let c = shade(tint(0x7d766c), m.dice.between(0.75, 1.1));
                 m.turned(
@@ -2022,6 +2026,252 @@ fn toilets(piece: Piece, m: &mut Maker) {
     }
 }
 
+/// How high (m) the rod or the frame over a bathtub is.
+const ROD_M: f32 = 1.96;
+
+/// A curtain drawn aside to the stretch `x` of its rod, in folds, from `y` up, about `z`.
+fn drawn_aside(m: &mut Maker, c: Tint, x: [f32; 2], y: [f32; 2], z: f32) {
+    let folds = ((x[1] - x[0]) / 0.045).round().max(3.0);
+    let each = (x[1] - x[0]) / folds;
+    for k in 0..folds as u32 {
+        let (at, near) = (x[0] + each * k as f32, k % 2 == 0);
+        let (z, c) = if near {
+            (z, c)
+        } else {
+            (z - 0.035, shade(c, 0.78))
+        };
+        m.block(
+            S::Cloth,
+            c,
+            [at, y[0], z - 0.02],
+            [at + each, y[1], z + 0.02],
+        );
+    }
+    m.out
+        .solids
+        .push([v(x[0], y[0], z - 0.055), v(x[1], y[1], z + 0.02)]);
+}
+
+/// What keeps a shower's water in a bathtub `w` wide with its front rim at `z` and `rim` high: a
+/// curtain that hides what is behind it, drawn aside on a rod, or, once homes had them, doors of
+/// frosted glass that slide or swing, standing open. Either way at least half of the front is
+/// free.
+fn screen(m: &mut Maker, w: f32, z: f32, rim: f32, doors: bool) {
+    let metal = chrome(m);
+    let end = w / 2.0;
+    if !doors || m.dice.chance(0.5) {
+        // The rod goes back to the wall at both ends.
+        m.mid(S::Plain, metal, w, [ROD_M, 0.022], [z, 0.022]);
+        for x in [-end, end - 0.022] {
+            m.block(
+                S::Plain,
+                metal,
+                [x, ROD_M, 0.0],
+                [x + 0.022, ROD_M + 0.022, z],
+            );
+        }
+        let c = if m.dice.chance(0.5) {
+            tint(0xece8de)
+        } else {
+            m.cloth(1)
+        };
+        let wide = w * m.dice.between(0.2, 0.28);
+        let x = if m.dice.chance(0.5) {
+            [-end, wide - end]
+        } else {
+            [end - wide, end]
+        };
+        // It hangs outside of the tub, clear of the floor.
+        drawn_aside(m, c, x, [0.18, ROD_M], z + 0.055);
+        m.out
+            .parts
+            .push([v(x[0], 0.0, z - 0.05), v(x[1], 2.0, z + 0.08)]);
+        return;
+    }
+    m.out
+        .parts
+        .push([v(-end, 0.0, z - 0.05), v(end, 2.0, z + 0.01)]);
+    let glass = tint(0xd9e6e4);
+    let sliding = m.dice.chance(0.5);
+    let top = if sliding { ROD_M } else { ROD_M - 0.05 };
+    let pane = |m: &mut Maker, lo: [f32; 3], hi: [f32; 3]| {
+        m.block(S::Frosted, glass, lo, hi);
+        m.out.solids.push([lo.into(), hi.into()]);
+    };
+    if sliding {
+        // Two panes on a track, one slid behind the other.
+        for y in [rim, ROD_M] {
+            m.mid(S::Plain, metal, w, [y, 0.025], [z - 0.045, 0.05]);
+        }
+        for x in [-end, end - 0.02] {
+            m.block(
+                S::Plain,
+                metal,
+                [x, rim, z - 0.045],
+                [x + 0.02, ROD_M, z + 0.005],
+            );
+        }
+        let far = -end + w * 0.48;
+        for (x, z) in [(-end + 0.02, z - 0.035), (-end + 0.05, z - 0.012)] {
+            pane(
+                m,
+                [x, rim + 0.025, z],
+                [far + x + end - 0.02, top, z + 0.007],
+            );
+            // Its handle, a bar across it.
+            m.block(
+                S::Plain,
+                metal,
+                [x + 0.1, 1.2, z + 0.007],
+                [far - 0.12, 1.22, z + 0.02],
+            );
+        }
+    } else {
+        // One pane stands fast by the taps, and the door beside it is swung in over the tub.
+        let door = (z - 0.12).min(0.56);
+        let fast = (w - door - 0.1).min(w * 0.42);
+        pane(
+            m,
+            [end - fast, rim, z - 0.03],
+            [end - 0.004, top, z - 0.022],
+        );
+        let x = -end + 0.03;
+        pane(
+            m,
+            [x, rim + 0.02, z - 0.03 - door],
+            [x + 0.008, top, z - 0.04],
+        );
+        m.block(
+            S::Plain,
+            metal,
+            [-end, rim, z - 0.04],
+            [-end + 0.025, top, z - 0.015],
+        );
+        for y in [rim + 0.2, top - 0.25] {
+            m.block(
+                S::Plain,
+                metal,
+                [x - 0.01, y, z - 0.09],
+                [x + 0.018, y + 0.06, z - 0.03],
+            );
+        }
+        m.block(
+            S::Plain,
+            metal,
+            [x + 0.008, 1.1, z - door],
+            [x + 0.03, 1.3, z - door + 0.02],
+        );
+    }
+}
+
+/// A bathtub of enamelled cast iron `w` long: rounded and sloping where one leans back, nearly
+/// square at the taps, with a rolled rim, on four claw feet that hold a ball each.
+fn claw_foot_tub(m: &mut Maker, w: f32, full: bool) {
+    const MIDDLE_Z: f32 = 0.36;
+    const HALF_M: f32 = 0.32;
+    /// Points round each corner.
+    const ARC: u8 = 5;
+    // Its outline at the height `y`, `inset` from the rim's, and `lean` further in at the back.
+    let ring = |[y, inset, lean]: [f32; 3]| -> Vec<Vec3> {
+        let half = HALF_M - inset;
+        let taps = (0.17 - inset * 0.4).min(half);
+        let (back, front) = (-w / 2.0 + inset + lean, w / 2.0 - inset);
+        [(1.0, 1.0), (-1.0, 1.0), (-1.0, -1.0), (1.0, -1.0)]
+            .into_iter()
+            .enumerate()
+            .flat_map(|(quarter, (x, z))| {
+                let r = if x > 0.0 { taps } else { half };
+                let middle = [if x > 0.0 { front - r } else { back + r }, z * (half - r)];
+                // The back is one half round, so its two corners share a point.
+                (u8::from(quarter == 2)..ARC).map(move |k| {
+                    let part = f32::from(k) / f32::from(ARC - 1);
+                    let way = Vec2::from_angle((quarter as f32 + part) * FRAC_PI_2) * r;
+                    v(middle[0] + way.x, y, MIDDLE_Z + middle[1] + way.y)
+                })
+            })
+            .collect()
+    };
+    let rings = |profile: &[[f32; 3]]| profile.iter().map(|p| ring(*p)).collect::<Vec<_>>();
+    // Painted outside, as often as not.
+    let paints = [china(), china(), tint(0x2a2c2e), tint(0x37483f), m.cloth(0)];
+    let paint = paints[(m.dice.roll() * paints.len() as f32) as usize % paints.len()];
+    let outside = [
+        [0.125, HALF_M, 0.1],
+        [0.13, 0.2, 0.1],
+        [0.165, 0.115, 0.08],
+        [0.26, 0.075, 0.055],
+        [0.5, 0.045, 0.01],
+        [0.522, 0.03, 0.0],
+    ];
+    let inside = [
+        [0.522, 0.03, 0.0],
+        [0.521, 0.012, 0.0],
+        [0.532, 0.0, 0.0],
+        [0.55, 0.003, 0.0],
+        [0.56, 0.018, 0.0],
+        [0.554, 0.04, 0.0],
+        [0.52, 0.054, 0.005],
+        [0.3, 0.085, 0.055],
+        [0.21, 0.125, 0.09],
+        [0.18, 0.2, 0.1],
+        [0.175, HALF_M, 0.1],
+    ];
+    skin(S::Plain, paint, &rings(&outside), &mut m.out.patches);
+    skin(S::Plain, china(), &rings(&inside), &mut m.out.patches);
+    if full {
+        let top = [[0.38, 0.074, 0.037], [0.38, HALF_M, 0.037]];
+        skin(S::Plain, tint(0x7fa3a8), &rings(&top), &mut m.out.patches);
+    }
+    let metal = chrome(m);
+    for (x, z) in [(-w / 2.0 + 0.42, 1.0), (w / 2.0 - 0.24, 1.0)]
+        .into_iter()
+        .flat_map(|(x, z)| [(x, z), (x, -z)])
+    {
+        let out = Vec2::new(0.35 * x.signum(), z).normalize();
+        claw_foot(m, metal, v(x, 0.0, MIDDLE_Z + z * 0.15), out);
+    }
+}
+
+/// A cast foot standing out from `at` towards `out`: a bowed leg, and claws round a ball.
+fn claw_foot(m: &mut Maker, c: Tint, at: Vec3, out: Vec2) {
+    const BALL_M: f32 = 0.026;
+    let round = |middle: Vec3, r: f32, sides: u8| -> Vec<Vec3> {
+        let way = |k| Vec2::from_angle(f32::from(k) / f32::from(sides) * TAU) * r;
+        let point = |p: Vec2| middle + v(p.x, 0.0, p.y);
+        (0..sides).map(way).map(point).collect()
+    };
+    let off = |way: Vec2, far: f32, y: f32| at + v(way.x * far, y, way.y * far);
+    let leg = [
+        [0.052, 0.07, 0.018],
+        [0.075, 0.058, 0.017],
+        [0.105, 0.06, 0.024],
+        [0.14, 0.068, 0.032],
+        [0.18, 0.072, 0.034],
+        [0.215, 0.078, 0.0],
+    ]
+    .map(|[y, far, r]| round(off(out, far, y), r, 8));
+    skin(S::Plain, c, &leg, &mut m.out.patches);
+    let foot = off(out, 0.08, 0.0);
+    let ball = [0.0, 0.7, 1.0, 0.7, 0.0].map(|r| r * BALL_M);
+    let ball: Vec<_> = (ball.into_iter().zip([0.0, 0.3, 1.0, 1.7, 2.0]))
+        .map(|(r, y)| [r, y * BALL_M])
+        .collect();
+    m.turned(S::Plain, c, foot.into(), 8, &ball);
+    for turn in [-0.9_f32, 0.0, 0.9] {
+        let way = Vec2::from_angle(turn).rotate(out);
+        // From the ankle down over the ball to the claw's point.
+        let claw = [
+            [0.004, 0.031, 0.0],
+            [0.016, 0.031, 0.006],
+            [0.034, 0.028, 0.009],
+            [0.05, 0.014, 0.011],
+            [0.062, 0.0, 0.0],
+        ]
+        .map(|[y, far, r]| round(foot + v(way.x * far, y, way.y * far), r, 5));
+        skin(S::Plain, shade(c, 0.9), &claw, &mut m.out.patches);
+    }
+}
+
 fn baths(piece: Piece, m: &mut Maker) {
     let metal = m.style.metal;
     let china = china();
@@ -2030,28 +2280,25 @@ fn baths(piece: Piece, m: &mut Maker) {
     match piece {
         Piece::Bathtub => {
             let w = m.dice.between(1.38, 1.68);
-            if fitted(m) {
-                m.mid(S::Tiles, shade(china, 0.95), w, [0.0, 0.52], [0.68, 0.04]);
+            // Some homes keep an old one.
+            let claws = !fitted(m) || m.dice.chance(0.12);
+            let full = m.dice.chance(0.4);
+            if claws {
+                claw_foot_tub(m, w, full);
             } else {
-                // Cast iron on claw feet, open to the floor.
-                for x in [-w / 2.0 + 0.2, w / 2.0 - 0.28] {
-                    for z in [0.14, 0.54] {
-                        m.block(S::Plain, chrome, [x, 0.0, z], [x + 0.08, 0.14, z + 0.08]);
-                    }
+                m.mid(S::Tiles, shade(china, 0.95), w, [0.0, 0.52], [0.68, 0.04]);
+                m.mid(S::Plain, china, w, [0.0, 0.1], [0.04, 0.64]);
+                for (lo, hi) in [
+                    ([-w / 2.0, 0.04], [w / 2.0, 0.1]),
+                    ([-w / 2.0, 0.62], [w / 2.0, 0.68]),
+                    ([-w / 2.0, 0.04], [-w / 2.0 + 0.07, 0.68]),
+                    ([w / 2.0 - 0.07, 0.04], [w / 2.0, 0.68]),
+                ] {
+                    m.block(S::Plain, china, [lo[0], 0.0, lo[1]], [hi[0], 0.56, hi[1]]);
                 }
-            }
-            let foot = if fitted(m) { 0.0 } else { 0.12 };
-            m.mid(S::Plain, china, w, [foot, 0.1], [0.04, 0.64]);
-            for (lo, hi) in [
-                ([-w / 2.0, 0.04], [w / 2.0, 0.1]),
-                ([-w / 2.0, 0.62], [w / 2.0, 0.68]),
-                ([-w / 2.0, 0.04], [-w / 2.0 + 0.07, 0.68]),
-                ([w / 2.0 - 0.07, 0.04], [w / 2.0, 0.68]),
-            ] {
-                m.block(S::Plain, china, [lo[0], foot, lo[1]], [hi[0], 0.56, hi[1]]);
-            }
-            if m.dice.chance(0.4) {
-                m.mid(S::Plain, water, w - 0.14, [0.36, 0.004], [0.1, 0.52]);
+                if full {
+                    m.mid(S::Plain, water, w - 0.14, [0.36, 0.004], [0.1, 0.52]);
+                }
             }
             m.block(
                 S::Plain,
@@ -2066,6 +2313,28 @@ fn baths(piece: Piece, m: &mut Maker) {
                 [w / 2.0 - 0.03, 0.74, 0.375],
             );
             m.solid(w, [0.0, 0.58], [0.02, 0.7]);
+            // Its shower: a pipe up the wall over the taps, and what keeps the water in.
+            let x = w / 2.0 - 0.2;
+            m.block(
+                S::Plain,
+                chrome,
+                [x - 0.01, 0.74, 0.012],
+                [x + 0.01, 1.9, 0.03],
+            );
+            m.block(
+                S::Plain,
+                chrome,
+                [x - 0.01, 1.88, 0.012],
+                [x + 0.01, 1.9, 0.26],
+            );
+            let rose = [[0.07, 0.0], [0.02, 0.05]];
+            m.turned(S::Plain, chrome, [x, 1.83, 0.26], 10, &rose);
+            screen(m, w, 0.65, 0.56, !claws);
+            // Beside the curtain and the pipe there may be a window over the tub.
+            m.out.parts.extend([
+                [v(-w / 2.0, 0.0, 0.0), v(w / 2.0, 0.6, 0.73)],
+                [v(x - 0.08, 0.0, 0.0), v(x + 0.08, 1.92, 0.34)],
+            ]);
         }
         Piece::SoakingTub => {
             // Japan's deep tub, with its stool and pail for washing first.
@@ -2093,6 +2362,10 @@ fn baths(piece: Piece, m: &mut Maker) {
                 &[[0.11, 0.0], [0.13, 0.2], [0.11, 0.2], [0.0, 0.05]],
             );
             m.solid(1.1, [0.0, 0.7], [0.0, 0.8]);
+            if modern {
+                screen(m, 1.1, 0.77, 0.68, true);
+                m.out.parts.push([v(-1.0, 0.0, 0.0), v(1.0, 0.7, 0.88)]);
+            }
         }
         Piece::Shower => {
             m.mid(S::Plain, china, 0.86, [0.0, 0.1], [0.0, 0.86]);
@@ -2102,7 +2375,8 @@ fn baths(piece: Piece, m: &mut Maker) {
                 m.block(S::Plain, chrome, [x, 1.98, 0.0], [x + 0.02, 2.0, 0.86]);
             }
             let curtain = m.cloth(1);
-            m.block(S::Cloth, curtain, [-0.42, 0.14, 0.835], [-0.05, 1.97, 0.85]);
+            m.block(S::Plain, chrome, [-0.43, 1.98, 0.84], [0.43, 2.0, 0.86]);
+            drawn_aside(m, curtain, [-0.41, -0.1], [0.14, 1.97], 0.835);
             m.block(S::Plain, chrome, [-0.01, 0.95, 0.012], [0.01, 1.95, 0.03]);
             m.block(S::Plain, chrome, [-0.01, 1.93, 0.012], [0.01, 1.95, 0.24]);
             m.turned(
@@ -2220,5 +2494,95 @@ fn new_plumbing(style: &Style, seed: u32) -> Plumbing {
         Plumbing::Seat
     } else {
         Plumbing::Squat
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::style::{Place, style};
+    use timefly_core::deep_time::YearCe;
+
+    /// The tub `seed` makes in a North American home of `year`.
+    fn tub(year: f64, seed: u32) -> Model {
+        let place = Place {
+            kit: "metro",
+            form: "porch_house",
+            part: WorldPart::NorthAmerica,
+            year: YearCe(year),
+        };
+        make(Piece::Bathtub, &style(&place, seed), seed)
+    }
+
+    /// Every tub before 1955, and a few kept since, stands on claw feet clear of the floor, with
+    /// a rounded back; the others are boxed in with tiles.
+    #[test]
+    fn old_bathtubs_stand_on_claw_feet() {
+        let mut kept = 0;
+        for (year, seed) in [1929.0, 2026.0]
+            .into_iter()
+            .flat_map(|y| (0..60).map(move |s| (y, s)))
+        {
+            let model = tub(year, seed);
+            if model.patches.iter().any(|p| p.surface == S::Tiles) {
+                assert!(year > 1955.0, "{year} {seed}");
+                continue;
+            }
+            kept += u32::from(year > 1955.0);
+            let iron = || model.patches.iter().filter(|p| p.surface == S::Plain);
+            let points = || iron().flat_map(|p| p.at);
+            let low = points().map(|p| p.y).fold(f32::MAX, f32::min);
+            assert!(low.abs() < 1e-3, "{year} {seed}: {low}");
+            let end = -model.solids[0][1].x;
+            let body = || points().filter(|p| (0.13..0.57).contains(&p.y));
+            assert!(body().all(|p| p.x > end - 1e-3 && p.z > 0.0 && p.z < 0.74));
+            // Its back is round: nothing is in the corners there.
+            assert!(!body().any(|p| p.x < end + 0.05 && (p.z - 0.36).abs() > 0.25));
+            // Its feet end against its sides, not inside.
+            let metal = tint(if year > 1955.0 { 0xc4c8cc } else { 0xa98443 });
+            let feet = |p: &&Patch| p.colour == metal && p.at.iter().all(|q| q.y < 0.3);
+            let mut tops = iron().filter(feet).flat_map(|p| p.at).filter(|p| p.y > 0.2);
+            assert!(tops.all(|p| (p.z - 0.36).abs() > 0.2), "{year} {seed}");
+            for p in &model.patches {
+                let wound = (p.at[2] - p.at[0]).cross(p.at[3] - p.at[1]);
+                assert!(p.normal.iter().all(|n| n.dot(wound) > 0.0), "{p:?}");
+            }
+        }
+        assert!((3..20).contains(&kept), "{kept}");
+    }
+
+    /// A bathtub has a curtain on a rod overhead or doors of frosted glass, those only once homes
+    /// had them, and the fly gets in over its rim beside them.
+    #[test]
+    fn a_bathtub_has_a_curtain_drawn_aside_or_frosted_doors() {
+        let (mut curtains, mut doors) = (0, 0);
+        for (year, seed) in [1929.0, 1974.0, 2026.0]
+            .into_iter()
+            .flat_map(|y| (0..60).map(move |s| (y, s)))
+        {
+            let model = tub(year, seed);
+            let high = |s: S| {
+                let of = model.patches.iter().filter(|p| p.surface == s);
+                of.flat_map(|p| p.at).any(|p| p.y > 1.8)
+            };
+            assert_ne!(high(S::Cloth), high(S::Frosted), "{year} {seed}");
+            if high(S::Cloth) {
+                curtains += 1;
+            } else {
+                assert!(year > 1950.0);
+                doors += 1;
+            }
+            let half = model.bounds()[1].x;
+            let free = |x: f32| {
+                let p = v(x, 1.2, 0.65);
+                !model
+                    .solids
+                    .iter()
+                    .any(|[lo, hi]| p.cmpgt(*lo - 0.1).all() && p.cmplt(*hi + 0.1).all())
+            };
+            let open = (-20..=20).filter(|k| free(half * *k as f32 / 20.0)).count();
+            assert!(open >= 14, "{year} {seed}: {open}");
+        }
+        assert!(curtains > 60 && doors > 30, "{curtains} {doors}");
     }
 }

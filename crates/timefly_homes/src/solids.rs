@@ -7,7 +7,7 @@ use bevy_math::{Vec2, Vec3};
 use crate::cut::Side;
 use crate::facade::Rect;
 use crate::patch::Solid;
-use crate::plan::{Home, House, Run};
+use crate::plan::{Home, House, Run, Way};
 use crate::rooms::treads;
 use crate::shell::{Plan, Shell, under};
 
@@ -142,6 +142,30 @@ fn outer_walls(shell: &Shell, second: f32) -> Vec<Outer> {
 /// The rectangles a building's walls enclose, with the heights between which it is hollow: what
 /// its own boxes no longer fill.
 pub fn hollow(house: &House) -> Vec<(Rect, [f32; 2])> {
+    let mut out = rooms(house);
+    let balconies = house.shell.balconies.iter();
+    out.extend(balconies.flat_map(|b| &b.recesses).map(|[lo, hi]| {
+        let plan = Rect::new([lo.x, lo.z], [hi.x, hi.z]);
+        (plan, [lo.y, hi.y])
+    }));
+    out
+}
+
+/// The air before an open window or door. A building's own boxes stand in for eaves that slope and
+/// walls that lean, and would stop a fly there that sees its way in.
+pub fn before(way: &Way) -> (Rect, [f32; 2]) {
+    /// How far (m) out it reaches, and how much larger than the window it is.
+    const OUT_M: f32 = 0.9;
+    const ROUND_M: f32 = 0.12;
+    let r = way.rect.grown(ROUND_M);
+    let a = way.side.at(r.lo.x, 0.0, way.out - 0.05);
+    let b = way.side.at(r.hi.x, 0.0, way.out + OUT_M);
+    let (lo, hi) = (a.min(b), a.max(b));
+    (Rect::new([lo.x, lo.z], [hi.x, hi.z]), [r.lo.y, r.hi.y])
+}
+
+/// The part of it that its rooms are in.
+fn rooms(house: &House) -> Vec<(Rect, [f32; 2])> {
     let shell = &house.shell;
     let top = if shell.open {
         f32::INFINITY
@@ -228,6 +252,8 @@ pub fn outer(house: &House) -> Vec<Solid> {
             out.push(Solid::between(a.min(b), a.max(b)));
         }
     }
+    let balconies = shell.balconies.iter().flat_map(|b| &b.solid);
+    out.extend(balconies.map(|&[lo, hi]| Solid::between(lo, hi)));
     if let Plan::Round(_) = shell.plan {
         for home in &house.homes {
             for run in home.rooms.iter().flat_map(|r| &r.walls) {

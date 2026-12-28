@@ -107,6 +107,11 @@ fn is(code: u8, one_of: &[Openings]) -> bool {
     one_of.iter().any(|&o| o as u8 == code)
 }
 
+/// Whether a wall of this code has balconies: `balcony` in the shader.
+pub fn balconied(code: u8) -> bool {
+    is(code, &[Openings::Recessed, Openings::Projecting])
+}
+
 impl Wall {
     /// `house` in the shader: a modern kit's house.
     fn house(&self) -> bool {
@@ -116,7 +121,9 @@ impl Wall {
     /// `modern` in the shader, for the walls of a single building near by.
     fn modern(&self) -> bool {
         let urban = matches!(self.facade, Facade::Windows | Facade::Glazed);
-        self.house() || (urban && is(self.code, &[Openings::Curtain, Openings::Flats]))
+        self.house()
+            || balconied(self.code)
+            || (urban && is(self.code, &[Openings::Curtain, Openings::Flats]))
     }
 
     /// The doors and windows painted on it.
@@ -179,7 +186,11 @@ impl Wall {
         let h = self.height * if house { 0.75 } else { 1.0 };
         let tower = self.tower();
         let span = 2.0 * self.half;
-        let bays = round(span / if tower { 1.55 } else { 3.25 }).max(1.0);
+        let bays = if balconied(self.code) {
+            7.0
+        } else {
+            round(span / if tower { 1.55 } else { 3.25 }).max(1.0)
+        };
         let floors = round(h / if tower { 3.6 } else { 3.1 }).max(1.0);
         (bays, (Vec2::new(span / bays, h / floors), floors as u32))
     }
@@ -198,11 +209,6 @@ impl Wall {
         let (bays, (pitch, floors)) = self.facade_grid();
         let style = pcg(self.seed ^ 0x3c6e_f372);
         let wide = !house && h > 8.0 && style & 4 != 0;
-        let margin = match (tower, wide) {
-            (true, _) => 0.04,
-            (_, true) => 0.105,
-            _ => 0.215,
-        };
         let mut out = Vec::new();
         for level in 0..floors {
             let (sill, head) = match (tower, level) {
@@ -211,6 +217,14 @@ impl Wall {
                 _ => (0.245, 0.82),
             };
             for bay in 0..bays as u32 {
+                // The doors to the balconies.
+                let sliding = balconied(self.code) && level > 0 && (bay == 1 || bay == 5);
+                let sill = if sliding { 0.055 } else { sill };
+                let margin = match (tower, wide || sliding) {
+                    (true, _) => 0.04,
+                    (_, true) => 0.105,
+                    _ => 0.215,
+                };
                 let at = Vec2::new(bay as f32 * pitch.x - self.half, level as f32 * pitch.y);
                 let door =
                     self.code == Openings::Door as u8 && level == 0 && bay == (bays * 0.5) as u32;
@@ -471,6 +485,11 @@ mod tests {
             "let margin = select(select(0.215, 0.105, wide || sliding), 0.04, tower);",
             "let sill = select(0.245, select(0.17, 0.045, floor_id == 0u), tower);",
             "let head = select(0.82, 0.94, tower);",
+            "let bays = select(max(1.0, round(span / select(3.25, 1.55, tower))), 7.0, balcony != 0u);",
+            "let sliding = balcony != 0u && floor_id > 0u && (bay == 1u || bay == 5u);",
+            "let up = filtered_band(uv.y, pixel.y, 1.0, select(sill, 0.055, sliding), head);",
+            "let modern = balcony != 0u || house",
+            "out.openings.y = scale.x * 0.5;",
             "if front && floor_id == 0u && bay == u32(bays * 0.5) {",
             "return (word >> 22u) ^ word;",
         ] {
