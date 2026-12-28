@@ -48,6 +48,9 @@ NEAR_DEG = 1.5e-4
 # of them are docks: at least so many, and half of them, or a great many. A dock is at least so
 # long and a pier at most so wide (m), or it is a ship's quay.
 APART_M, ENOUGH_M, DOCKS, MANY_DOCKS, DOCK_M, WIDE_M = 50.0, 400.0, 4, 15, 30.0, 12.0
+# Places (longitude, latitude) among piers where no boats moor: Gantry Plaza State Park in New York,
+# whose four piers are for walking and fishing (no boat on the aerial photograph of 2024).
+NO_BOATS = [(-73.9599, 40.7443)]
 
 
 @traced
@@ -193,7 +196,11 @@ def bake(marinas, pier_areas):
     """The rings of the marinas that reach a pier area, in west-to-east order."""
     areas = sh.STRtree([sh.box(*(v * 1e-7 for v in b[:4])) for b in pier_areas])
     reaching = np.unique(areas.query(marinas, "intersects")[0])
-    rings = {tuple(widened(p)) for p in marinas[reaching]}
+    rings = {
+        tuple(widened(p))
+        for p in marinas[reaching]
+        if not sh.intersects_xy(p, *np.transpose(NO_BOATS)).any()
+    }
     return sorted(list(r) for r in rings if len(r) >= 6)
 
 
