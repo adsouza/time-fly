@@ -28,7 +28,8 @@
 //! [`kind_allowed`](super::kinds::kind_allowed) (tested over all inputs).
 //!
 //! - **Modern** (< 20 Ma):
-//!   - *Tropical rainforest:* tall broadleaf (20–45 m) with palms; ferns and shrubs below; a
+//!   - *Tropical rainforest:* tall broadleaf (20–45 m), a fifth of the trees giants on buttress
+//!     roots (28–50 m), with palms; ferns and shrubs below; a
 //!     dark floor of moss and mushrooms.
 //!   - *Monsoon savanna:* scattered broadleaf (acacia, baobab look, 4–14 m) and palms; shrubs,
 //!     with candelabra spurges in Africa and Asia and cacti in the Americas; tall grass.
@@ -615,7 +616,11 @@ mod tables {
                 TropicalRainforest => {
                     const {
                         &[
-                            e(BroadleafTree, 0.58, 20., 45.),
+                            e(BroadleafTree, 0.38, 20., 45.),
+                            // 12 to 35 trees in a hundred stand on buttresses in tropical
+                            // forests (Chapman et al. 1998, Milliken 1998), the big ones above
+                            // all.
+                            e(ButtressTree, 0.2, 28., 50.),
                             e(VineTree, 0.22, 20., 45.),
                             e(Palm, 0.2, 8., 25.),
                         ]
@@ -981,7 +986,7 @@ mod tests {
         let pine = pick_by_leaf(rain, 0.5, Some(1.0));
         assert_eq!(
             (pine.kind, pine.height_m),
-            (PlantKind::ConiferTree, [8.0, 45.0])
+            (PlantKind::ConiferTree, [8.0, 50.0])
         );
         // A mix of none: a plain tree by the map's leaf, broadleaf when unknown.
         assert_eq!(
@@ -1198,13 +1203,14 @@ mod tests {
             (Eucalyptus, Australia, TemperateBroadleaf),
             (Eucalyptus, Australia, TemperateRainforest),
             (VineTree, Americas, TropicalRainforest),
+            (ButtressTree, Africa, TropicalRainforest),
         ] {
             let share = |ma, c, b| share_of(&mix(ma, b, c, SizeClass::Tree), kind);
             assert!(share(0., home, biome) > 0.);
             assert!(share(5., home, biome) > 0.);
             assert_eq!(share(50., home, biome), 0.);
             assert_eq!(share(0., home, Boreal), 0.);
-            if kind != VineTree {
+            if !matches!(kind, VineTree | ButtressTree) {
                 assert_eq!(share(0., Americas, biome), 0.);
             }
         }
@@ -1248,7 +1254,9 @@ mod tests {
             SizeClass::Tree,
         );
         assert!(share_of(&trees, PlantKind::Palm) > 0.0);
-        assert!(share_of(&trees, PlantKind::BroadleafTree) >= 0.5);
+        let broadleaved =
+            share_of(&trees, PlantKind::BroadleafTree) + share_of(&trees, PlantKind::ButtressTree);
+        assert!(broadleaved >= 0.5);
     }
 
     #[test]

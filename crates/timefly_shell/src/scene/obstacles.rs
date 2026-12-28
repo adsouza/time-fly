@@ -17,7 +17,8 @@
 //! class (grass, moss, mushrooms, early stalks, mats) lies under the fly's 0.5 m clearance:
 //! neither has a collider (design §5.5, "leaves, fronds and grass have no collider"). Each
 //! trunk's radius and height are shares of the plant's height read from its mesh's layout
-//! ([`trunk_shares`]), so the fly stops at the bark it sees. Boulders, the fields' and the
+//! ([`trunk_shares`]), so the fly stops at the bark it sees; the plank-like roots round a
+//! rainforest giant's foot are thin plates ([`buttress_obstacles`]) near the fly. Boulders, the fields' and the
 //! rapids', are spheres of [`BOULDER_COLLIDER_SHARE`] of their drawn radius (their meshes span
 //! ±1 radius in height and up to 1.25 across).
 //!
@@ -35,6 +36,7 @@ use std::sync::Arc;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use timefly_core::flight::obstacles::Obstacle;
+use timefly_core::vegetation::buttress;
 pub use timefly_core::vegetation::kinds::trunk_shares;
 use timefly_core::vegetation::kinds::{PlantKind, SizeClass, plant_variant};
 use timefly_core::vegetation::place::Plant;
@@ -47,6 +49,15 @@ pub const MAX_OBSTACLES: usize = 512;
 pub const OBSTACLE_REBUILD_M: f64 = 5.0;
 /// A boulder's collision sphere, as a share of its drawn radius (module docs).
 pub const BOULDER_COLLIDER_SHARE: f32 = 1.15;
+
+/// The planks of the buttressed trees within this far of the fly collide (m, along the ground to
+/// the trunk): the longest plank and the distance the fly covers before the next rebuild, and
+/// some to spare, so that a wood's far planks don't crowd nearer things out of the list.
+pub const BUTTRESS_REACH_M: f64 = 20.0;
+/// Where along a plank its plates bend as it does, and half their thickness as a share of the tree's
+/// height (the drawn plank's about halfway out).
+const BUTTRESS_KNEE: f32 = 0.45;
+const BUTTRESS_HALF_THICK: f32 = 0.0035;
 
 /// A tree near the fly, for what keeps clear of crowns rather than trunks (the low-flight
 /// bench's treetop run): where it stands (region-local `x, z`), its top (m, region-local `y`)
@@ -187,6 +198,34 @@ pub fn plant_obstacle(p: &Plant) -> Option<Obstacle> {
         base_m: p.local_m,
         height_m: p.height_m * height,
         radius_m: p.height_m * radius,
+    })
+}
+
+/// A buttressed tree's planks ([`buttress`]) as thin plates, three to a plank along its hollow top
+/// edge, as the drawn tree stands and is turned: the fly stops at them and can slip between
+/// them. Nothing for any other plant, whose foot is its trunk ([`plant_obstacle`]).
+pub fn buttress_obstacles(p: &Plant) -> impl Iterator<Item = Obstacle> + use<> {
+    let planks = if p.kind == PlantKind::ButtressTree {
+        buttress::buttresses(plant_variant(p.seed))
+    } else {
+        &[]
+    };
+    let (base, height, turn) = (p.local_m, p.height_m, Quat::from_rotation_y(p.yaw));
+    planks.iter().flat_map(move |plank| {
+        let at = |t: f32, up: f32| {
+            let [x, y, z] = plank.edge(t);
+            let p = turn * Vec3::new(x, y * up, z) * height;
+            (base + p.as_dvec3()).as_vec3()
+        };
+        let plate = |corners_m| Obstacle::Plate {
+            corners_m,
+            half_thick_m: BUTTRESS_HALF_THICK * height,
+        };
+        [
+            plate([at(0., 0.), at(0., 1.), at(BUTTRESS_KNEE, 1.)]),
+            plate([at(0., 0.), at(BUTTRESS_KNEE, 1.), at(BUTTRESS_KNEE, 0.)]),
+            plate([at(BUTTRESS_KNEE, 0.), at(BUTTRESS_KNEE, 1.), at(1., 1.)]),
+        ]
     })
 }
 

@@ -5,6 +5,7 @@
 use bevy::asset::RenderAssetUsages;
 use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
+use timefly_core::vegetation::buttress::Buttress;
 use timefly_core::vegetation::kinds::PlantKind;
 
 use super::PlantVariantMeshes;
@@ -158,6 +159,9 @@ const MID_THIN: Thin = Thin {
 /// silhouette, such as a baobab's barrel: thinned, it keeps [`THICK_TRUNK_SIDES`] sides.
 const THICK_TRUNK: f32 = 0.08;
 const THICK_TRUNK_SIDES: usize = 5;
+
+/// Half a buttress root's thickness at the trunk and at its toe, as shares of the tree's height.
+const BUTTRESS_HALF_THICK: [f32; 2] = [0.0045, 0.002];
 
 /// A vertex in a builder: which mesh it is in, and its index there.
 #[derive(Copy, Clone, Debug)]
@@ -317,13 +321,7 @@ impl PlantBuilder {
     /// The finished meshes, scaled about the base so the top is at `y = 1` (the base is on the
     /// ground, `y = 0`: every shape starts there).
     pub fn finish(self) -> PlantVariantMeshes {
-        let top = self
-            .opaque
-            .positions
-            .iter()
-            .chain(&self.foliage.positions)
-            .map(|p| p.y)
-            .fold(0.0f32, f32::max);
+        let top = self.top();
         assert!(top > 0.0, "a plant with no height");
         let scale = 1.0 / top;
         PlantVariantMeshes {
@@ -487,6 +485,63 @@ impl PlantBuilder {
                     self.triangle(last[j], last[after(j, last.len())], apex);
                 }
             }
+        }
+    }
+
+    /// The height the shapes so far reach: what [`PlantBuilder::finish`] scales to 1.
+    pub fn top(&self) -> f32 {
+        let positions = self.opaque.positions.iter().chain(&self.foliage.positions);
+        positions.map(|p| p.y).fold(0.0, f32::max)
+    }
+
+    /// A buttress root, its lengths times `scale`: a plank of bark from the trunk's axis out to
+    /// its toe under [`Buttress::edge`], thinning outward, in `steps` lengths (half as many in
+    /// the middle LOD), swaying with the trunk it braces.
+    pub fn buttress(&mut self, b: &Buttress, scale: f32, steps: usize, sway: impl Fn(Vec3) -> f32) {
+        let steps = if self.thin.is_some() {
+            steps.div_ceil(2)
+        } else {
+            steps
+        };
+        let edge = |i: usize| Vec3::from(b.edge(i as f32 / steps as f32)) * scale;
+        // The bark runs along the plank as it runs round a stem this far about.
+        let round = 2.0 * b.reach * scale;
+        let mut last: Option<[[Vx; 2]; 3]> = None;
+        // How far down the top edge the bark has run.
+        let mut run_down = 0.0;
+        for i in 0..=steps {
+            let t = i as f32 / steps as f32;
+            let top = edge(i);
+            let along = edge((i + 1).min(steps)) - edge(i.min(steps - 1));
+            let run = Vec3::new(along.x, 0.0, along.z).normalize();
+            let side = Vec3::new(-run.z, 0.0, run.x);
+            let half = side * (BUTTRESS_HALF_THICK[0].lerp(BUTTRESS_HALF_THICK[1], t) * scale);
+            // Across the plank's top edge, square to its fall.
+            let up = (Vec3::Y * run.dot(along) - run * along.y).normalize();
+            if i > 0 {
+                run_down += top.distance(edge(i - 1));
+            }
+            let across = half.length() / round;
+            let mut at = |p: Vec3, n: Vec3, uv: [f32; 2]| {
+                self.bark_vertex(p, n, Vec2::from(uv), sway(p), round)
+            };
+            let foot = Vec3::new(top.x, 0.0, top.z);
+            let mut side_at = |p: Vec3, n: Vec3| at(p, n, [0.5 * t, p.y]);
+            let [left, right] = [
+                [side_at(foot + half, side), side_at(top + half, side)],
+                [side_at(foot - half, -side), side_at(top - half, -side)],
+            ];
+            let ridge = [
+                at(top + half, up, [2.0 * across, run_down]),
+                at(top - half, up, [0.0, run_down]),
+            ];
+            let faces = [left, right, ridge];
+            if let Some(before) = last {
+                for (a, b) in before.into_iter().zip(faces) {
+                    self.quad(a[0], b[0], b[1], a[1]);
+                }
+            }
+            last = Some(faces);
         }
     }
 

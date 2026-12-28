@@ -89,7 +89,7 @@ fn every_plant_mesh() -> Vec<(PlantKind, PlantLod, Vec<PlantVariantMeshes>)> {
     }
     assert_eq!(
         out.len(),
-        14 * 3 + 6 * 2 + 6,
+        15 * 3 + 6 * 2 + 6,
         "trees at three LODs, shrubs at two, ground at one"
     );
     out
@@ -315,7 +315,9 @@ fn kinds_are_built_from_their_parts() {
         }
         let want: &[PlantPart] = match kind {
             Acacia | Baobab | Eucalyptus | VineTree | BroadleafTree | ConiferTree | Ginkgo
-            | GiantClubmoss | GiantHorsetail | Shrub | Mangrove | Larch => &[Bark, Leaf],
+            | GiantClubmoss | GiantHorsetail | Shrub | Mangrove | Larch | ButtressTree => {
+                &[Bark, Leaf]
+            }
             Palm | TreeFern | Cycad | SeedFern => &[Bark, Frond],
             Fern => &[Frond],
             Bulrush => &[Grass, Bark],
@@ -339,6 +341,7 @@ fn kinds_are_built_from_their_parts() {
                 | GiantClubmoss
                 | Mangrove
                 | Larch
+                | ButtressTree
         );
         let variants = plant_meshes(kind, PlantLod::Full);
         assert_eq!(variants.len(), PLANT_VARIANTS, "{kind:?}");

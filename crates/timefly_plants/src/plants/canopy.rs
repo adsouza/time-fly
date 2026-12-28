@@ -115,6 +115,8 @@ impl Crowns {
             PlantKind::ConiferTree | PlantKind::GiantClubmoss => (0.27, 0.45, 0.26),
             // A larch's open cone, narrower and starting higher.
             PlantKind::Larch => (0.2, 0.5, 0.34),
+            // A giant's broad, flat crown above the rest, on a bare trunk.
+            PlantKind::ButtressTree => (0.45, 0.82, 0.58),
             PlantKind::Palm | PlantKind::TreeFern | PlantKind::GiantHorsetail => (0.36, 0.88, 0.64),
             _ => (0.48, 0.73, 0.36),
         };

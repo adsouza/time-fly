@@ -1038,6 +1038,10 @@ pub fn perch_ring(kind: PlantKind, variant: usize) -> Option<(Vec3, f32)> {
             (trunk_spine(l.trunk_top, l.bow, l.bow_dir, 4)[2], 0.45)
         }
         PlantKind::ConiferTree if variant == 1 => (conifer_layout(variant).trunk_top * 0.25, 0.4),
+        PlantKind::ButtressTree => {
+            let l = regional::buttress_layout(variant);
+            (trunk_spine(l.trunk_top, l.bow, l.bow_dir, 4)[2], 0.4)
+        }
         _ => return None,
     };
     Some((ring, bark_sway(sway)(ring)))

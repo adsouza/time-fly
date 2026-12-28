@@ -93,6 +93,7 @@ pub fn plant_meshes(kind: PlantKind, lod: PlantLod) -> Vec<PlantVariantMeshes> {
         VineTree => trees::vine_tree,
         Mangrove => trees::regional::mangrove,
         Larch => trees::regional::larch,
+        ButtressTree => trees::regional::buttress_tree,
         Acacia | Baobab | Eucalyptus => {
             return (0..PLANT_VARIANTS)
                 .map(|v| trees::regional::woodland(kind, v, lod))
