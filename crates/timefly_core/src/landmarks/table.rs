@@ -109,6 +109,7 @@ use std::sync::LazyLock;
 /// Southern Africa: 1648–1659.
 /// French cathedrals and abbeys: 1660–1669.
 /// French towns and palaces: 1670–1680.
+/// Parks round a boating lake: 2098 and 2099.
 /// French forts and memorials: 1681–1688.
 /// Baltimore: 2040–2054.
 /// Six more kinds of mine: 2070–2075.

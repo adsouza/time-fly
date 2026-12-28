@@ -472,6 +472,7 @@ fn double_ender(hull: &Hull, look: &Look) -> Craft {
         fullness: 2.6,
         floor: 0.6,
         lopsided_m: 0.0,
+        transom: 0.0,
     };
     l.skin(gloss.of(look.hull));
     // The main deck reaches out over the hull on a flare.
@@ -665,6 +666,7 @@ fn twin(hull: &Hull) -> Craft {
         fullness: 3.0,
         floor: 0.7,
         lopsided_m: 0.0,
+        transom: 0.0,
     };
     let mut below = Builder::default();
     let mut one = Builder::default();

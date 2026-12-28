@@ -1425,3 +1425,11 @@ mouth, and Canopus, the town of the temple of Serapis beside it (owner's request
 and canals of Thonis, so they are part of its model. The land they stood on is in
 [`made_land.json`](../hydrology/made_land.json), and goes down with them. What the divers found is on the sea floor
 from then on, in [Shipwrecks](#shipwrecks).
+
+**Two parks round a boating lake (ranks 2098 and 2099)** are El Retiro's Estanque Grande in Madrid and the
+Serpentine in Hyde Park (owner's request, 2026-12-28). Each is a `park` model, as Central Park is, of the ground
+round its lake alone: the lake's outline and islands, the paths and the trees are © OpenStreetMap contributors
+([ODbL](https://www.openstreetmap.org/copyright)), through Overture Maps release 2026-12-16.0, and
+[`bake_park_trees.py`](../../tools/bakers/bake_park_trees.py) places the trees in `el_retiro_trees.bin` and
+`hyde_park_trees.bin`. A lake with `depth_m` is dug as real water (`quay` gives it a stone edge in place of rocks), so
+that the rowing boats of [`maritime.json`](../culture/maritime.json) float on it.

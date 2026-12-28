@@ -3,8 +3,8 @@
 //! ([`Craft`]). Local `+x` is ahead, `+y` up from the waterline, `+z` to starboard.
 //!
 //! Each craft paints its parts by their vertices, so that it is one mesh to a [`Finish`]. A rower
-//! stands, and leans forward from the feet with each stroke; the oar turns in its crutch so that
-//! its loom stays in the rower's hands.
+//! stands ([`RowerAt`]), and leans forward from the feet with each stroke, or sits facing astern and
+//! sculls ([`Sculler`]); an oar turns in its crutch so that its loom stays in the rower's hands.
 
 use bevy::prelude::*;
 use timefly_core::maritime::Hull;
@@ -12,7 +12,7 @@ use timefly_geom::{Builder, oval, taper};
 
 use super::KitHeights;
 use super::below::painted;
-use super::{double_ender, ferry, gondola, vaporetto};
+use super::{double_ender, ferry, gondola, rowboat, vaporetto};
 
 /// How a part takes the light.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -61,7 +61,7 @@ pub struct Craft {
     pub body: Vec<(Finish, Mesh)>,
     /// What lies under the water, for a nymph.
     pub below: Mesh,
-    pub crew: Vec<Rower>,
+    pub crew: Vec<Limb>,
     pub heights: KitHeights,
     /// The mouth of its funnel.
     pub exhaust: Option<Vec3>,
@@ -71,13 +71,14 @@ pub struct Craft {
 pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
     gondola::craft(type_id, hull)
         .or_else(|| vaporetto::craft(type_id, hull))
+        .or_else(|| rowboat::craft(type_id, hull))
         .or_else(|| ferry::craft(type_id, hull))
         .or_else(|| double_ender::craft(type_id, hull))
 }
 
 /// Whether [`craft`] has a model for `type_id`.
 pub fn is_craft(type_id: &str) -> bool {
-    gondola::look(type_id).is_some() || is_motor(type_id)
+    gondola::look(type_id).is_some() || rowboat::look(type_id).is_some() || is_motor(type_id)
 }
 
 /// Whether an engine drives a craft of `type_id`.
@@ -153,6 +154,8 @@ pub struct Lines {
     pub floor: f32,
     /// How far to port the middle of the hull bows out of the line between its ends.
     pub lopsided_m: f32,
+    /// How wide a flat stern is, as a share of the beam; 0 for a boat that is pointed at both ends.
+    pub transom: f32,
 }
 
 /// How high (m) over the waterline an open boat's floor lies: the water's surface is drawn right
@@ -187,7 +190,11 @@ impl Lines {
 
     /// Half the width at the sheer.
     pub fn half_m(&self, u: f32) -> f32 {
-        let least = 0.035;
+        let least = if u < 0.0 {
+            (self.transom * self.half_beam_m).max(0.035)
+        } else {
+            0.035
+        };
         least + (self.half_beam_m - least) * (1.0 - u.abs().powf(self.fullness)).max(0.0)
     }
 
@@ -210,6 +217,9 @@ impl Lines {
         b.sheet(3, STATIONS, |s, t| self.at(u(s), 1.0, 1.0 - t, 0.0));
         b.sheet(3, STATIONS, |s, t| self.at(u(s), -1.0, t, 0.0));
         b.sheet(1, STATIONS, |s, t| self.at(u(s), 1.0 - 2.0 * t, 0.0, 0.0));
+        if self.transom > 0.0 {
+            b.sheet(3, 1, |s, t| self.at(-1.0, 2.0 * s - 1.0, 1.0 - t, 0.0));
+        }
     }
 
     /// A band along the whole hull, a second skin over the first, between two shares of the way up.
@@ -294,14 +304,189 @@ const DRIVE: f32 = 0.45;
 const LOOM_M: f32 = 1.0;
 const SHAFT_M: f32 = 2.75;
 
-/// Someone standing to row with one oar, facing ahead.
+/// A part of someone aboard, or their oar, and each place it is drawn in.
 #[derive(Clone)]
-pub struct Rower {
-    pub at: RowerAt,
-    /// About the feet, upright.
-    pub body: Mesh,
-    /// About the crutch, its blade along `+x`.
-    pub oar: Mesh,
+pub struct Limb {
+    pub mesh: Mesh,
+    pub motions: Vec<Motion>,
+}
+
+/// How a [`Limb`] moves with the stroke.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Motion {
+    /// Not at all.
+    Still,
+    /// The body of someone standing, about the feet.
+    Stand(RowerAt),
+    /// The oar of one who stands, about its crutch, its blade along `+x`.
+    Oar(RowerAt),
+    /// The body of someone sculling, about the hips.
+    Sit(Sculler),
+    /// A sculler's arm on this side, about the shoulder, a metre long along `+x`.
+    Arm(Sculler, f32),
+    /// A sculler's oar on this side, about its pin, its blade along `+x`.
+    Scull(Sculler, f32),
+}
+
+impl Motion {
+    /// Its pose `t` seconds into the voyage.
+    pub fn pose(&self, t: f32) -> Transform {
+        match self {
+            Motion::Still => Transform::IDENTITY,
+            Motion::Stand(at) => at.body_at(t),
+            Motion::Oar(at) => at.oar_at(t),
+            Motion::Sit(at) => at.body_at(t),
+            Motion::Arm(at, side) => at.arm_at(t, *side),
+            Motion::Scull(at, side) => at.oar_at(t, *side),
+        }
+    }
+}
+
+/// How far through its drive a stroke is at `t` (s): 0 at the catch, 1 at the finish.
+fn drive(t: f32) -> f32 {
+    let phase = (t / STROKE_S).rem_euclid(1.0);
+    let share = if phase < DRIVE {
+        phase / DRIVE
+    } else {
+        (1.0 - phase) / (1.0 - DRIVE)
+    };
+    0.5 - 0.5 * (std::f32::consts::PI * share).cos()
+}
+
+/// How far a sculler's blade is up between two strokes at `t` (s): 0 all through the drive.
+fn feather(t: f32) -> f32 {
+    let phase = (t / STROKE_S).rem_euclid(1.0);
+    let back = ((phase - DRIVE) / (1.0 - DRIVE)).max(0.0);
+    (std::f32::consts::PI * back).sin()
+}
+
+/// Someone sitting to row with a pair of oars, facing astern.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Sculler {
+    pub hips: Vec3,
+    /// Where the starboard oar turns; the other's is across the boat from it.
+    pub pin: Vec3,
+    /// The floor that the feet are on.
+    pub floor_m: f32,
+}
+
+/// How a sculler leans toward the stern at the catch and toward the bow at the finish (radians).
+const SWING: [f32; 2] = [0.42, -0.2];
+/// How far (m) astern of the hips a sculler's hands are at the catch and the finish, and out from
+/// the middle.
+const REACH_M: [f32; 2] = [0.66, 0.2];
+const APART_M: f32 = 0.13;
+/// How long a scull is outboard of its pin and inboard (m), how deep its blade goes, and how high it
+/// comes back.
+const SCULL_M: [f32; 2] = [1.6, 0.62];
+const DIP_M: [f32; 2] = [-0.09, 0.14];
+/// A sculler's shoulders over the hips, and how far apart they are (m).
+const SHOULDER_M: Vec3 = Vec3::new(0.05, 0.44, 0.19);
+
+impl Sculler {
+    pub fn body_at(&self, t: f32) -> Transform {
+        let lean = SWING[0] + (SWING[1] - SWING[0]) * drive(t);
+        // The body is modelled facing ahead.
+        Transform::from_translation(self.hips).with_rotation(
+            Quat::from_rotation_z(lean) * Quat::from_rotation_y(std::f32::consts::PI),
+        )
+    }
+
+    fn pin_on(&self, side: f32) -> Vec3 {
+        self.pin * Vec3::new(1.0, 1.0, side)
+    }
+
+    /// Where the hand on `side` is at `t`: as high as puts the blade where it should be.
+    pub fn hand_at(&self, t: f32, side: f32) -> Vec3 {
+        let astern = REACH_M[0] + (REACH_M[1] - REACH_M[0]) * drive(t);
+        let pin = self.pin_on(side);
+        let level = Vec3::new(self.hips.x - astern, pin.y, side * APART_M);
+        let loom = level.distance(pin);
+        let blade_m = DIP_M[0] + (DIP_M[1] - DIP_M[0]) * feather(t);
+        level + Vec3::Y * ((pin.y - blade_m) * loom / SCULL_M[0])
+    }
+
+    pub fn oar_at(&self, t: f32, side: f32) -> Transform {
+        let pin = self.pin_on(side);
+        let out = (pin - self.hand_at(t, side)).normalize_or(Vec3::Z * side);
+        Transform::from_translation(pin).with_rotation(Quat::from_rotation_arc(Vec3::X, out))
+    }
+
+    pub fn arm_at(&self, t: f32, side: f32) -> Transform {
+        // The body faces the other way about.
+        let shoulder = self
+            .body_at(t)
+            .transform_point(SHOULDER_M * Vec3::new(1.0, 1.0, -side));
+        let reach = self.hand_at(t, side) - shoulder;
+        Transform::from_translation(shoulder)
+            .with_rotation(Quat::from_rotation_arc(
+                Vec3::X,
+                reach.normalize_or(Vec3::X),
+            ))
+            .with_scale(Vec3::new(reach.length(), 1.0, 1.0))
+    }
+
+    /// The sculler in `dress`, with oars of `wood`.
+    pub fn limbs(self, dress: &Dress, wood: [u8; 3]) -> Vec<Limb> {
+        let mut legs = Layers::default();
+        for side in [-1.0, 1.0] {
+            let hip = self.hips + Vec3::new(0.0, 0.0, side * 0.09);
+            let foot = Vec3::new(self.hips.x - 0.74, self.floor_m, side * 0.12);
+            let knee = hip.lerp(foot, 0.5) + Vec3::new(-0.04, 0.24, side * 0.03);
+            let cloth = legs.of(dress.legs[0]);
+            taper(cloth, hip, knee, 0.092, 0.066);
+            taper(cloth, knee, foot + Vec3::Y * 0.08, 0.066, 0.048);
+            legs.of(SHOE).cuboid(
+                foot + Vec3::new(-0.04, 0.05, 0.0),
+                Vec3::new(0.24, 0.09, 0.09),
+                Quat::from_rotation_z(-0.5),
+            );
+        }
+        let mut body = Layers::default();
+        torso(&mut body, dress, |t| {
+            Vec3::new(0.04 * t, 0.54 * t - 0.05, 0.0)
+        });
+        let mut arm = Layers::default();
+        let sleeve = arm.of(dress.shirt[0]);
+        oval(sleeve, Vec3::ZERO, Vec3::new(0.09, 0.06, 0.06));
+        taper(sleeve, Vec3::ZERO, Vec3::X * 0.55, 0.056, 0.044);
+        let skin = arm.of(SKIN);
+        taper(skin, Vec3::X * 0.55, Vec3::X * 0.97, 0.038, 0.028);
+        oval(skin, Vec3::X * 0.98, Vec3::new(0.07, 0.042, 0.042));
+        let mut oar = Builder::default();
+        let [out, inboard] = SCULL_M;
+        taper(
+            &mut oar,
+            Vec3::X * -inboard,
+            Vec3::X * (out - 0.5),
+            0.02,
+            0.024,
+        );
+        oar.cuboid(
+            Vec3::X * (out - 0.25),
+            Vec3::new(0.55, 0.13, 0.02),
+            Quat::IDENTITY,
+        );
+        let both = |f: fn(Sculler, f32) -> Motion| vec![f(self, -1.0), f(self, 1.0)];
+        vec![
+            Limb {
+                mesh: legs.mesh().expect("legs"),
+                motions: vec![Motion::Still],
+            },
+            Limb {
+                mesh: body.mesh().expect("a body"),
+                motions: vec![Motion::Sit(self)],
+            },
+            Limb {
+                mesh: arm.mesh().expect("an arm"),
+                motions: both(Motion::Arm),
+            },
+            Limb {
+                mesh: painted(&oar, |_| linear(wood)),
+                motions: both(Motion::Scull),
+            },
+        ]
+    }
 }
 
 /// Where a rower stands, the crutch the oar turns in, and the oar's side (1 starboard).
@@ -313,19 +498,8 @@ pub struct RowerAt {
 }
 
 impl RowerAt {
-    /// How far through its drive the stroke is at `t` (s): 0 upright, 1 leaning in.
-    fn drive(t: f32) -> f32 {
-        let phase = (t / STROKE_S).rem_euclid(1.0);
-        let share = if phase < DRIVE {
-            phase / DRIVE
-        } else {
-            (1.0 - phase) / (1.0 - DRIVE)
-        };
-        0.5 - 0.5 * (std::f32::consts::PI * share).cos()
-    }
-
     pub fn body_at(&self, t: f32) -> Transform {
-        let lean = LEAN[0] + (LEAN[1] - LEAN[0]) * Self::drive(t);
+        let lean = LEAN[0] + (LEAN[1] - LEAN[0]) * drive(t);
         Transform::from_translation(self.feet).with_rotation(Quat::from_rotation_z(-lean))
     }
 
@@ -340,10 +514,24 @@ impl RowerAt {
         Transform::from_translation(self.crutch)
             .with_rotation(Quat::from_rotation_arc(Vec3::X, out))
     }
+
+    /// The rower in `dress`, with an oar of `wood`.
+    pub fn limbs(self, dress: &Dress, wood: [u8; 3]) -> [Limb; 2] {
+        [
+            Limb {
+                mesh: person_mesh(dress, self.side),
+                motions: vec![Motion::Stand(self)],
+            },
+            Limb {
+                mesh: oar_mesh(wood),
+                motions: vec![Motion::Oar(self)],
+            },
+        ]
+    }
 }
 
 /// An oar about its crutch: the loom inboard, the blade out along `+x`.
-pub fn oar_mesh(wood: [u8; 3]) -> Mesh {
+fn oar_mesh(wood: [u8; 3]) -> Mesh {
     let mut b = Builder::default();
     taper(
         &mut b,
@@ -367,6 +555,8 @@ pub enum Hat {
     Boater([u8; 3]),
     /// A soft cap.
     Cap,
+    /// None.
+    Bare,
 }
 
 /// What a rower wears.
@@ -386,7 +576,7 @@ const SHOE: [u8; 3] = [30, 27, 26];
 
 /// A person 1.75 m tall about the feet, standing with one foot ahead of the other, both hands on
 /// an oar on `side`.
-pub fn person_mesh(dress: &Dress, side: f32) -> Mesh {
+fn person_mesh(dress: &Dress, side: f32) -> Mesh {
     let mut layers = Layers::default();
     let hip = 0.92;
     for (k, foot) in [Vec3::new(0.2, 0.0, 0.1), Vec3::new(-0.2, 0.0, -0.1)]
@@ -403,32 +593,10 @@ pub fn person_mesh(dress: &Dress, side: f32) -> Mesh {
             .of(SHOE)
             .cuboid(toe, Vec3::new(0.26, 0.08, 0.09), Quat::IDENTITY);
     }
-    // The body in bands from the waist to the neck, leaning a little into the oar.
+    // Leaning a little into the oar.
     let spine = |t: f32| Vec3::new(0.02 + 0.07 * t, hip - 0.04 + 0.54 * t, 0.0);
-    let waist = |t: f32| 0.125 + 0.05 * (std::f32::consts::PI * (0.1 + 0.62 * t)).sin();
-    const BANDS: usize = 8;
-    for k in 0..BANDS {
-        let (a, b) = (k as f32 / BANDS as f32, (k + 1) as f32 / BANDS as f32);
-        let mut band = Builder::default();
-        taper(&mut band, spine(a), spine(b), waist(a), waist(b));
-        // Broader across the shoulders than it is deep.
-        let colour = if k == 0 {
-            dress.sash
-        } else {
-            dress.shirt[k % 2]
-        };
-        layers
-            .of(colour)
-            .append_with(&band, |p| p * Vec3::new(1.0, 1.0, 1.28));
-    }
+    torso(&mut layers, dress, spine);
     let shoulders = spine(0.9);
-    taper(
-        layers.of(dress.shirt[0]),
-        spine(1.0),
-        spine(1.0) + Vec3::Y * 0.05,
-        waist(1.0),
-        0.06,
-    );
     let hands = Vec3::new(HANDS_M.x, HANDS_M.y, side * HANDS_OUT_M);
     for arm in [-1.0, 1.0] {
         let shoulder = shoulders + Vec3::new(0.0, 0.0, arm * 0.2);
@@ -446,6 +614,34 @@ pub fn person_mesh(dress: &Dress, side: f32) -> Mesh {
         taper(skin, elbow.lerp(hand, 0.55), hand, 0.034, 0.03);
         oval(skin, hand, Vec3::splat(0.045));
     }
+    layers.mesh().expect("a person has parts")
+}
+
+/// Someone's body and head: in bands up `spine`, from the waist (0) to the neck (1).
+fn torso(layers: &mut Layers, dress: &Dress, spine: impl Fn(f32) -> Vec3) {
+    let waist = |t: f32| 0.125 + 0.05 * (std::f32::consts::PI * (0.1 + 0.62 * t)).sin();
+    const BANDS: usize = 8;
+    for k in 0..BANDS {
+        let (a, b) = (k as f32 / BANDS as f32, (k + 1) as f32 / BANDS as f32);
+        let mut band = Builder::default();
+        taper(&mut band, spine(a), spine(b), waist(a), waist(b));
+        // Broader across the shoulders than it is deep.
+        let colour = if k == 0 {
+            dress.sash
+        } else {
+            dress.shirt[k % 2]
+        };
+        layers
+            .of(colour)
+            .append_with(&band, |p| p * Vec3::new(1.0, 1.0, 1.28));
+    }
+    taper(
+        layers.of(dress.shirt[0]),
+        spine(1.0),
+        spine(1.0) + Vec3::Y * 0.05,
+        waist(1.0),
+        0.06,
+    );
     let head = spine(1.0) + Vec3::new(0.03, 0.2, 0.0);
     let skin = layers.of(SKIN);
     taper(skin, spine(1.0), head, 0.055, 0.05);
@@ -483,8 +679,8 @@ pub fn person_mesh(dress: &Dress, side: f32) -> Mesh {
                 Vec3::new(0.12, 0.07, 0.11),
             );
         }
+        Hat::Bare => {}
     }
-    layers.mesh().expect("a person has parts")
 }
 
 #[cfg(test)]
@@ -540,16 +736,17 @@ mod tests {
             let crew: usize = c
                 .crew
                 .iter()
-                .map(|r| triangle_count(&r.body) + triangle_count(&r.oar))
+                .map(|limb| limb.motions.len() * triangle_count(&limb.mesh))
                 .sum();
             let most = if hull.length_m < 40.0 { 4_500 } else { 9_000 };
             assert!(
                 triangles + crew < most,
                 "{id}: {triangles} and {crew} triangles"
             );
-            assert!(c.body.len() + 2 * c.crew.len() <= 8, "{id}");
+            let moving: usize = c.crew.iter().map(|limb| limb.motions.len()).sum();
+            assert!(c.body.len() + moving <= 9, "{id}");
         }
-        assert!(seen >= 6, "{seen}");
+        assert!(seen >= 10, "{seen}");
         for v in &shipped_table().vessels {
             let modelled = ["boating", "ferries"].contains(&v.water.kind());
             assert_eq!(is_craft(&v.type_id), modelled, "{}", v.id);
@@ -562,24 +759,63 @@ mod tests {
     fn a_rower_keeps_hold_of_an_oar_whose_blade_is_in_the_water() {
         let mut rowers = 0;
         for (id, _, c) in crafts() {
-            for r in &c.crew {
+            for limb in &c.crew {
+                let [Motion::Oar(at)] = limb.motions[..] else {
+                    continue;
+                };
                 rowers += 1;
-                let blade = |t: f32| r.at.oar_at(t).transform_point(Vec3::X * SHAFT_M);
+                let blade = |t: f32| at.oar_at(t).transform_point(Vec3::X * SHAFT_M);
                 for k in 0..26 {
                     let t = k as f32 * 0.1;
-                    let oar = r.at.oar_at(t);
-                    let hands = r.at.hands_at(t);
+                    let oar = at.oar_at(t);
+                    let hands = at.hands_at(t);
                     let along = (hands - oar.translation).length();
                     assert!(along < LOOM_M, "{id}: hands {along} m up the loom");
                     let held = oar.transform_point(Vec3::X * -along);
                     assert!(held.distance(hands) < 1e-3, "{id}");
                     let tip = blade(t);
                     assert!((-1.1..-0.1).contains(&tip.y), "{id}: blade at {tip}");
-                    assert!(tip.z * r.at.side > 0.9, "{id}: blade at {tip}");
+                    assert!(tip.z * at.side > 0.9, "{id}: blade at {tip}");
                 }
                 assert!(blade(0.0).x > blade(STROKE_S * DRIVE).x + 0.5, "{id}");
             }
         }
         assert_eq!(rowers, 5);
+    }
+    /// A sculler's hands stay on the looms and within an arm's reach; both blades are in the water
+    /// through the drive, going aft, and out of it on the way back; the oars clear the gunwales.
+    #[test]
+    fn a_sculler_pulls_both_blades_through_the_water_and_lifts_them_back() {
+        let mut scullers = 0;
+        for (id, _, c) in crafts() {
+            for limb in &c.crew {
+                let [Motion::Scull(at, a), Motion::Scull(_, b)] = limb.motions[..] else {
+                    continue;
+                };
+                scullers += 1;
+                for side in [a, b] {
+                    let blade = |t: f32| at.oar_at(t, side).transform_point(Vec3::X * SCULL_M[0]);
+                    for k in 0..26 {
+                        let t = k as f32 * 0.1;
+                        let hand = at.hand_at(t, side);
+                        let loom = hand.distance(at.pin_on(side));
+                        assert!(loom < SCULL_M[1] + 0.12, "{id}: {loom} m up the loom");
+                        let arm = at.arm_at(t, side);
+                        assert!((0.3..0.75).contains(&arm.scale.x), "{id}: {}", arm.scale.x);
+                        assert!(arm.transform_point(Vec3::X).distance(hand) < 1e-3, "{id}");
+                        let tip = blade(t);
+                        assert!(tip.z * side > 1.3, "{id}: blade at {tip}");
+                        let phase = t / STROKE_S;
+                        if phase < DRIVE {
+                            assert!((-0.2..0.0).contains(&tip.y), "{id}: blade at {tip}");
+                        } else if (0.6..0.85).contains(&phase) {
+                            assert!(tip.y > 0.02, "{id}: blade at {tip}");
+                        }
+                    }
+                    assert!(blade(0.0).x > blade(STROKE_S * DRIVE).x + 0.7, "{id}");
+                }
+            }
+        }
+        assert_eq!(scullers, 4);
     }
 }
