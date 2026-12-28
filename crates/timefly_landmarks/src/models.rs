@@ -7,6 +7,7 @@ pub use timefly_landmarks_kit::models::*;
 
 use super::Seat;
 use timefly_core::landmarks::params::Params;
+use timefly_landmarks_engineering::wheels::Wheel;
 
 #[cfg(test)]
 use crate::prelude::*;
@@ -108,7 +109,8 @@ pub fn build(params: &Params, seat: &Seat, lod: Lod) -> Option<Model> {
         }
         P::Lighthouse(p) => timefly_landmarks_engineering::lighthouses::lighthouse(p, seat, lod),
         P::LockFlight(p) => timefly_landmarks_engineering::locks::lock_flight(p, lod),
-        P::LondonEye(_) => Some(timefly_landmarks_engineering::london_eye::build(lod)),
+        P::HighRoller(_) => Some(Wheel::HighRoller.build(lod)),
+        P::LondonEye(_) => Some(Wheel::LondonEye.build(lod)),
         P::LatticeTower(p) => timefly_landmarks_engineering::lattice::lattice_tower(p, lod),
         P::Causeway(p) => timefly_landmarks_engineering::causeways::causeway(p, seat, lod),
         P::Dam(p) => timefly_landmarks_engineering::dams::dam(p, lod),

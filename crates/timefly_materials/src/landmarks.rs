@@ -1,4 +1,4 @@
-//! Landmark material types (`pond`, `falls`, `surface`, `glass`, `lamps`, `eyes`) and
+//! Landmark material types (`pond`, `falls`, `fountain`, `screen`, `surface`, `glass`, `lamps`, `eyes`) and
 //! idempotent plugin registrations.
 
 use bevy_app::App;
@@ -6,9 +6,15 @@ use bevy_asset::{Asset, Handle, uuid_handle};
 use bevy_image::Image;
 use bevy_material::AlphaMode;
 use bevy_math::Vec4;
-use bevy_pbr::{ExtendedMaterial, Material, MaterialExtension, MaterialPlugin, StandardMaterial};
+use bevy_mesh::MeshVertexBufferLayoutRef;
+use bevy_pbr::{
+    ExtendedMaterial, Material, MaterialExtension, MaterialPipeline, MaterialPipelineKey,
+    MaterialPlugin, StandardMaterial,
+};
 use bevy_reflect::{Reflect, TypePath};
-use bevy_render::render_resource::{AsBindGroup, ShaderType};
+use bevy_render::render_resource::{
+    AsBindGroup, RenderPipelineDescriptor, ShaderType, SpecializedMeshPipelineError,
+};
 use bevy_shader::{Shader, ShaderRef};
 
 /// Must equal `timefly_landmarks::doors::MAX_LAMPS` (verified by const assertion in `timefly`).
@@ -18,6 +24,10 @@ pub const MAX_LAMPS: usize = 56;
 pub const POND_SHADER: Handle<Shader> = uuid_handle!("b7d1a2c6-3f58-4e0b-8c94-61f0a7e2d935");
 /// `falling_water.wesl`.
 pub const FALLS_SHADER: Handle<Shader> = uuid_handle!("8c2e5b14-90d7-4f3a-9a61-e2b7c40f5d93");
+/// `fountain.wesl`.
+pub const FOUNTAIN_SHADER: Handle<Shader> = uuid_handle!("d4b8f03a-1e67-4c2d-a95f-7c30e9b2186a");
+/// `led_sphere.wesl`.
+pub const SCREEN_SHADER: Handle<Shader> = uuid_handle!("2a7e94d1-5c0b-4f68-93ad-e80c1b6f27d4");
 /// `landmark_surface.wesl`.
 pub const SURFACE_SHADER: Handle<Shader> = uuid_handle!("3f9a1d7c-6e24-4b88-a5c2-7d0e9b3f41a2");
 /// `glass.wesl`.
@@ -77,6 +87,84 @@ pub struct FallsExtension {
 impl MaterialExtension for FallsExtension {
     fn fragment_shader() -> ShaderRef {
         FALLS_SHADER.into()
+    }
+
+    // The region camera's prepass is the plants'.
+    fn enable_prepass() -> bool {
+        false
+    }
+}
+
+/// `fountain.wesl`'s `FountainLook`.
+#[derive(Clone, Copy, Debug, Default, ShaderType, PartialEq)]
+pub struct FountainLook {
+    /// For each kind of nozzle, x: its reach (m); y: half width at the foot (m); z: widening
+    /// (m/s); w: how long its water is seen, in times of its climb.
+    pub oarsman: Vec4,
+    pub mini: Vec4,
+    pub super_: Vec4,
+    pub extreme: Vec4,
+    /// rgb: white water in the sun; w: a show and its rest (s).
+    pub water: Vec4,
+}
+
+/// Dancing jets of water.
+#[derive(Asset, TypePath, AsBindGroup, Debug, Clone)]
+pub struct FountainMaterial {
+    #[uniform(0)]
+    pub look: FountainLook,
+}
+
+impl Material for FountainMaterial {
+    fn vertex_shader() -> ShaderRef {
+        FOUNTAIN_SHADER.into()
+    }
+    fn fragment_shader() -> ShaderRef {
+        FOUNTAIN_SHADER.into()
+    }
+    fn alpha_mode(&self) -> AlphaMode {
+        AlphaMode::Blend
+    }
+    fn enable_prepass() -> bool {
+        false
+    }
+    fn enable_shadows() -> bool {
+        false
+    }
+    fn specialize(
+        _pipeline: &MaterialPipeline,
+        descriptor: &mut RenderPipelineDescriptor,
+        _layout: &MeshVertexBufferLayoutRef,
+        _key: MaterialPipelineKey<Self>,
+    ) -> Result<(), SpecializedMeshPipelineError> {
+        // A ribbon turned to the viewer shows whichever side its water bends.
+        descriptor.primitive.cull_mode = None;
+        Ok(())
+    }
+}
+
+/// The Sphere's skin of lights.
+pub type ScreenMaterial = ExtendedMaterial<StandardMaterial, ScreenExtension>;
+
+/// `led_sphere.wesl`'s `ScreenLook`.
+#[derive(Clone, Copy, Debug, Default, ShaderType, Reflect, PartialEq)]
+pub struct ScreenLook {
+    /// x: a full-on puck's light; y: the ball's radius (m); z: puck spacing (m); w: the picture
+    /// to hold, or below 0 for each in turn.
+    pub pucks: Vec4,
+    /// x: a picture's time (s); y: a change's time (s); z: tiles from pole to pole; w: unused.
+    pub turns: Vec4,
+}
+
+#[derive(Asset, AsBindGroup, Reflect, Debug, Clone, Default)]
+pub struct ScreenExtension {
+    #[uniform(100)]
+    pub look: ScreenLook,
+}
+
+impl MaterialExtension for ScreenExtension {
+    fn fragment_shader() -> ShaderRef {
+        SCREEN_SHADER.into()
     }
 
     // The region camera's prepass is the plants'.
@@ -258,6 +346,24 @@ pub fn register_falls_material(app: &mut App) -> bool {
         return false;
     }
     app.add_plugins(MaterialPlugin::<FallsMaterial>::default());
+    true
+}
+
+/// Registers the fountain material plugin if not already added. Returns `true` if newly added.
+pub fn register_fountain_material(app: &mut App) -> bool {
+    if app.is_plugin_added::<MaterialPlugin<FountainMaterial>>() {
+        return false;
+    }
+    app.add_plugins(MaterialPlugin::<FountainMaterial>::default());
+    true
+}
+
+/// Registers the screen material plugin if not already added. Returns `true` if newly added.
+pub fn register_screen_material(app: &mut App) -> bool {
+    if app.is_plugin_added::<MaterialPlugin<ScreenMaterial>>() {
+        return false;
+    }
+    app.add_plugins(MaterialPlugin::<ScreenMaterial>::default());
     true
 }
 
