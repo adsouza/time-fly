@@ -6,6 +6,9 @@
 //! While it has no region or pass to make, it also places the settlement tiles of the regions it
 //! made ([`timefly_settlement::remote`]), which took the page a millisecond a frame.
 //!
+//! A region can be kept on disk ([`Disk`]) and sent later: the neighbours of the region shown are
+//! made this way before the fly heads for one. Settlement tiles go before those.
+//!
 //! [`Engine`] is the worker without the browser: it takes messages ([`Engine::receive`]) and
 //! works through its queue in slices ([`Engine::run_for`]), so a cancel can arrive between
 //! slices. The `wasm32` build wraps it for the worker script (`packaging/web/region-worker.js`).
@@ -33,8 +36,14 @@ use timefly_worldgen::remote::{
 };
 use timefly_worldgen::run::{GenError, RegionRun, run_region};
 
+mod shelf;
 #[cfg(target_arch = "wasm32")]
 mod web;
+
+pub use shelf::Disk;
+#[cfg(not(target_arch = "wasm32"))]
+pub use shelf::MemoryDisk;
+use shelf::Shelf;
 
 /// Milliseconds on a clock that only goes forward, for the run's own timings.
 #[cfg(target_arch = "wasm32")]
@@ -111,12 +120,20 @@ enum Outcome {
 struct Running {
     /// Region and pass requests share one ID sequence.
     id: u32,
-    region: bool,
+    /// What becomes of the region, if it is one.
+    region: Option<Delivery>,
     future: Pin<Box<dyn Future<Output = Outcome> + Send>>,
     ms: f64,
     watch: Watch,
     /// What the game was last told of it.
     told: Option<Doing>,
+}
+
+/// What becomes of a finished region.
+#[derive(Clone, Copy)]
+struct Delivery {
+    keep: bool,
+    send: bool,
 }
 
 impl Running {
@@ -190,10 +207,11 @@ fn tile_failed(id: u32, why: &TileError) -> Vec<u8> {
 }
 
 impl Settlements {
-    /// Keeps a region made here, its rivers packed as the page packs them.
+    /// Keeps a region sent from here, its rivers packed as the page packs them.
     fn keep(&mut self, id: u32, mut grid: RegionGrid) {
         grid.inner.free_rivers();
         grid.apron.free_rivers();
+        self.regions.retain(|(k, _)| *k != id);
         self.regions.push_back((id, Arc::new(grid)));
         while self.regions.len() > KEEP_REGIONS {
             self.regions.pop_front();
@@ -297,6 +315,8 @@ pub struct Engine {
     queue: VecDeque<Task>,
     running: Option<Running>,
     settlements: Settlements,
+    /// The regions kept on disk.
+    shelf: Shelf,
     /// Why the last settlements asked for are not here.
     unsettled: Option<TileError>,
     /// Tables sent one per message ahead of the setup, which publishes them.
@@ -375,6 +395,84 @@ impl Engine {
         self.running.is_some() || !self.queue.is_empty() || self.settlements.busy()
     }
 
+    /// Takes the disk it can keep regions on; word of it for the game.
+    pub fn open_shelf(&mut self, disk: Box<dyn Disk>) -> Vec<u8> {
+        self.shelf = Shelf::new(disk);
+        let slots = u32::try_from(self.shelf.slots()).unwrap_or(u32::MAX);
+        FromWorker::Shelf { slots }.to_bytes()
+    }
+
+    /// The game wants region `id`: one still to be made is sent when it is, a kept one now.
+    fn want(&mut self, id: u32) -> Vec<Vec<u8>> {
+        let queued = self.queue.iter_mut().find_map(|t| match t {
+            Task::Generate(g) if g.id == id => Some(&mut g.send),
+            _ => None,
+        });
+        let running = self
+            .running
+            .as_mut()
+            .filter(|r| r.id == id)
+            .and_then(|r| r.region.as_mut())
+            .map(|d| &mut d.send);
+        if let Some(send) = queued.or(running) {
+            *send = true;
+            return Vec::new();
+        }
+        self.last = "region from disk";
+        self.settlements.make_room();
+        let kept = self.shelf.get(id).and_then(|bytes| {
+            // Read back for its settlements, and to be sure of it before the game gets it.
+            match FromWorker::from_bytes(&bytes) {
+                Ok(FromWorker::Done { run, .. }) => Some((bytes, run)),
+                _ => None,
+            }
+        });
+        vec![match kept {
+            Some((bytes, run)) => {
+                self.settlements.keep(id, run.grid);
+                bytes
+            }
+            None => {
+                self.shelf.forget(id);
+                FromWorker::Failed {
+                    id,
+                    error: "it is not on disk".to_owned(),
+                }
+                .to_bytes()
+            }
+        }]
+    }
+
+    /// A finished region: kept, sent, or both.
+    fn deliver(&mut self, id: u32, to: Delivery, run: Box<RegionRun>, ms: f64) -> Vec<Vec<u8>> {
+        let done = FromWorker::Done { id, run, ms };
+        let bytes = done.to_bytes();
+        let mut replies = Vec::new();
+        if to.keep && self.shelf.put(id, &bytes) {
+            replies.push(FromWorker::Kept { id, ms }.to_bytes());
+        } else if !to.send {
+            let error = "no room to keep it on disk".to_owned();
+            replies.push(FromWorker::Failed { id, error }.to_bytes());
+        }
+        if to.send {
+            replies.push(bytes);
+            if let FromWorker::Done { run, .. } = done {
+                self.settlements.keep(id, run.grid);
+            }
+        }
+        replies
+    }
+
+    /// Whether tiles go first: nothing the game waits for is running or next.
+    fn tiles_first(&self) -> bool {
+        match (&self.running, self.queue.front()) {
+            (Some(r), _) => r.region.is_some_and(|d| !d.send),
+            (None, Some(Task::Generate(g))) => !g.send,
+            (None, Some(Task::Pass(_))) => false,
+            (None, None) => true,
+        }
+    }
+
     /// Takes one message; any replies it gives at once (to a setup, or to a message it could
     /// not read, which it otherwise ignores).
     pub fn receive(&mut self, bytes: &[u8]) -> Vec<Vec<u8>> {
@@ -395,6 +493,8 @@ impl Engine {
             ToWorker::Settlements { .. } => "settlements",
             ToWorker::Tile { .. } => "tile queued",
             ToWorker::Cancel { .. } => "cancel",
+            ToWorker::Want { .. } => "want",
+            ToWorker::Forget { .. } => "forget",
         };
         match message {
             ToWorker::Table { path, bytes } => {
@@ -445,21 +545,26 @@ impl Engine {
                     return vec![tile_failed(id, why)];
                 }
             }
-            ToWorker::Cancel { id } => {
-                self.settlements.cancel(id);
-                self.queue.retain(|t| match t {
-                    Task::Generate(g) => g.id != id,
-                    Task::Pass(p) => p.id != id,
-                });
-                if self.era.as_ref().is_some_and(|(pass, _)| *pass == id) {
-                    self.era = None;
-                }
-                if self.running.as_ref().is_some_and(|r| r.id == id) {
-                    self.running = None;
-                }
-            }
+            ToWorker::Want { id } => return self.want(id),
+            ToWorker::Forget { id } => self.shelf.forget(id),
+            ToWorker::Cancel { id } => self.cancel(id),
         }
         Vec::new()
+    }
+
+    /// Drops the pass, the region or the settlements `id`, begun or not.
+    fn cancel(&mut self, id: u32) {
+        self.settlements.cancel(id);
+        self.queue.retain(|t| match t {
+            Task::Generate(g) => g.id != id,
+            Task::Pass(p) => p.id != id,
+        });
+        if self.era.as_ref().is_some_and(|(pass, _)| *pass == id) {
+            self.era = None;
+        }
+        if self.running.as_ref().is_some_and(|r| r.id == id) {
+            self.running = None;
+        }
     }
 
     fn start(&mut self, task: Task) -> Result<Running, Vec<u8>> {
@@ -482,7 +587,7 @@ impl Engine {
                 let mut checkpoint = Yield(watch.clone());
                 Ok(Running {
                     id,
-                    region: false,
+                    region: None,
                     watch,
                     told: None,
                     future: Box::pin(async move {
@@ -496,6 +601,10 @@ impl Engine {
             Task::Generate(g) => {
                 self.settlements.make_room();
                 let id = g.id;
+                let delivery = Delivery {
+                    keep: g.keep,
+                    send: g.send,
+                };
                 let era = |id| {
                     self.era
                         .as_ref()
@@ -514,7 +623,7 @@ impl Engine {
                 let mut checkpoint = Yield(watch.clone());
                 Ok(Running {
                     id,
-                    region: true,
+                    region: Some(delivery),
                     watch,
                     told: None,
                     future: Box::pin(async move {
@@ -534,6 +643,11 @@ impl Engine {
         let mut replies = Vec::new();
         let mut cx = Context::from_waker(Waker::noop());
         while clock() - started < budget_ms {
+            if self.settlements.busy() && self.tiles_first() {
+                self.last = "tile";
+                replies.extend(self.settlements.step(clock));
+                continue;
+            }
             let mut running = match self.running.take() {
                 Some(r) => r,
                 None => match self.queue.pop_front() {
@@ -544,15 +658,14 @@ impl Engine {
                             continue;
                         }
                     },
-                    None if self.settlements.busy() => {
-                        self.last = "tile";
-                        replies.extend(self.settlements.step(clock));
-                        continue;
-                    }
                     None => break,
                 },
             };
-            self.last = if running.region { "region" } else { "pass" };
+            self.last = if running.region.is_some() {
+                "region"
+            } else {
+                "pass"
+            };
             let t = clock();
             let poll = running.future.as_mut().poll(&mut cx);
             running.ms += clock() - t;
@@ -581,15 +694,11 @@ impl Engine {
                     );
                 }
                 Poll::Ready(Outcome::Region(id, Ok(run))) => {
-                    let done = FromWorker::Done {
-                        id,
-                        run,
-                        ms: running.ms,
-                    };
-                    replies.push(done.to_bytes());
-                    if let FromWorker::Done { run, .. } = done {
-                        self.settlements.keep(id, run.grid);
-                    }
+                    let to = running.region.unwrap_or(Delivery {
+                        keep: false,
+                        send: true,
+                    });
+                    replies.extend(self.deliver(id, to, run, running.ms));
                 }
                 Poll::Ready(Outcome::Region(id, Err(e))) => replies.push(
                     FromWorker::Failed {
@@ -659,6 +768,8 @@ mod tests {
             pass_id: None,
             climate: None,
             landuse: None,
+            keep: false,
+            send: true,
         })
         .to_bytes()
     }
@@ -859,6 +970,33 @@ mod tests {
         let expected = job.finish();
         assert!(!expected.buildings.is_empty());
         assert_eq!(layout.buildings, expected.buildings);
+    }
+
+    #[test]
+    fn tiles_go_before_a_region_made_ahead_of_need_until_it_is_wanted() {
+        for wanted in [false, true] {
+            let mut engine = Engine::new();
+            let grid = timefly_settlement::test_support::flat_source_at(40.755, -73.985, 12.0).grid;
+            engine.settlements.keep(7, (*grid).clone());
+            settlements(&mut engine, 20, 7);
+            let ToWorker::Generate(request) = ToWorker::from_bytes(&generate(24)).unwrap() else {
+                unreachable!()
+            };
+            let early = ToWorker::Generate(GenerateRequest {
+                keep: true,
+                send: false,
+                ..request
+            });
+            engine.receive(&early.to_bytes());
+            engine.receive(&tile(21, 20, 0));
+            if wanted {
+                engine.receive(&ToWorker::Want { id: 24 }.to_bytes());
+            }
+            let replies = engine.run_all();
+            let first = FromWorker::from_bytes(&replies[0]).unwrap();
+            assert_eq!(matches!(first, FromWorker::Failed { id: 24, .. }), wanted);
+            assert_eq!(replies.len(), 2);
+        }
     }
 
     #[test]

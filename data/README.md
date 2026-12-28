@@ -10,7 +10,7 @@ with file sizes and SHA-256 checksums. The sizes below cover each complete colle
 
 | Collection and rebuild guide | Pack directories in Time Fly Data | Installed size | Game pins |
 |---|---|---:|---|
-| [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-streets/`, `modern-piers/`, `modern-golf/` | 908 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
+| [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-streets/`, `modern-piers/`, `modern-golf/` | 1,117 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
 | [Dated OpenStreetMap](osm/history/) | `osm-buildings/`, `osm-roads/` | 247 MB | [Revision](osm/history/revision.txt) · [Checksums](osm/history/packs.json) |
 | [Railways](#railway-tracks) | `railways/` | 133 MB | [Revision](railways/revision.txt) · [Checksums](railways/packs.json) |
 | [World tables](tables/) | `tables/`, `sources/` | 178 MB | [Revision](tables/revision.txt) · [Checksums](tables/packs.json) |
@@ -65,6 +65,7 @@ bundle check without `--remote-osm`.
 | Past climate, 0–120 ka (rivers) | Beyer, Krapp & Manica (2020), figshare 12293345; see [Past climate](#past-climate-beyer-et-al-2020) | CC BY 4.0 | Rivers and lakes Task 1 (`timefly_bake.beyer`) |
 | Present-day coastline | Natural Earth 1:10m land 5.1.1 | Public domain | `timefly_bake.coastmask` |
 | Harbour and strait shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Harbour shores](#harbour-shores) | ODbL 1.0, separate database (`hydrology/harbours.bin`) | [Harbour bake](../tools/bakers/bake_harbours.py) |
+| New York subway stations | Metropolitan Transportation Authority entrance and station lists via [data.ny.gov](https://data.ny.gov/d/i9wp-a4ja); [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org), release 2026-12-16.0; USGS 3DEP; see [New York subway stations](#new-york-subway-stations) | ODbL 1.0, separate database (`railways/nyc_subway.json`) | [Subway bake](../tools/bakers/bake_subway.py) |
 | [Golf courses](golf/) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; opening years also from [Wikidata](https://www.wikidata.org) (CC0) and by hand | ODbL 1.0, separate database (`modern-golf/` packs) | [Golf bake](../tools/bakers/bake_golf_courses.py) |
 | Small-island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Island shores](#island-shores) | ODbL 1.0, separate database (`hydrology/islands.bin`) | [Island bake](../tools/bakers/bake_islands.py) |
 | City shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [City shores](#city-shores) | ODbL 1.0, separate database (`hydrology/city_shores.bin`) | [City shore bake](../tools/bakers/bake_city_shores.py) |
@@ -106,7 +107,8 @@ bundle check without `--remote-osm`.
 | Modern city outlines (city fabric, 1974, 1991 and Present) | European Commission, Joint Research Centre: [GHS-BUILT-S R2023A](https://human-settlement.emergency.copernicus.eu/ghs_buS2023.php) (Pesaresi & Politis 2023), epochs 1975, 1990 and 2020, WGS84 at 3 arcseconds; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [GHSL bake](../tools/bakers/bake_ghsl_cities.py) |
 | Modern city people (city fabric density, 1974, 1991 and Present) | European Commission, Joint Research Centre: [GHS-POP R2023A](https://human-settlement.emergency.copernicus.eu/ghs_pop2023.php) (Schiavina et al. 2023), epochs 1975, 1990 and 2025, WGS84 at 3 arcseconds; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [People bake](../tools/bakers/bake_ghsl_people.py) |
 | Modern metro anchors (city fabric, 1991 and Present) | European Commission, Joint Research Centre: [GHS-UCDB R2024A](https://human-settlement.emergency.copernicus.eu/ghs_ucdb_2024.php) (Mari Rivero et al. 2024), urban centres of 500,000 people or more in 2025; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [Anchor script](../tools/bakers/bake_modern_anchors.py) |
-| Manhattan's shopping streets (1974 stop on) | [NYC Open Data](https://opendata.cityofnewyork.us), City of New York: [storefront registry 2025](https://data.cityofnewyork.us/d/92iy-9c3n), [PLUTO](https://data.cityofnewyork.us/d/64uk-42ks) and [street centrelines](https://data.cityofnewyork.us/d/inkn-q76z), read 2026-12-27; see [the file's notes](buildings/modern/README.md#manhattans-shopping-streets) | Public data of the City of New York ([terms of use](https://www.nyc.gov/main/terms-of-use)) | [Manhattan shop bake](../tools/bakers/bake_manhattan_shops.py) |
+| Manhattan's shopping streets (1974 stop on) | [NYC Open Data](https://opendata.cityofnewyork.us), City of New York: [storefront registry 2025](https://data.cityofnewyork.us/d/92iy-9c3n), [PLUTO](https://data.cityofnewyork.us/d/64uk-42ks) and [street centrelines](https://data.cityofnewyork.us/d/inkn-q76z), read 2026-12-27; see [the file's notes](buildings/modern/README.md#manhattan) | Public data of the City of New York ([terms of use](https://www.nyc.gov/main/terms-of-use)) | [Manhattan shop bake](../tools/bakers/bake_manhattan_shops.py) |
+| Other cities' shopping streets (1974 stop on) | [Overture Maps](https://overturemaps.org) places theme, release 2026-11-18.0, on the streets of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [the file's notes](buildings/modern/README.md#shopping-streets) | Places: [CDLA Permissive 2.0](https://cdla.dev/permissive-2-0/), Foursquare's Apache 2.0, AllThePlaces' CC0; the table: ODbL 1.0 | [Shopping street bake](../tools/bakers/bake_shop_streets.py) |
 | Recorded clearings (islands HYDE leaves unknown) | Hand-kept boxes, years and shares in [`landuse/recorded_clearings.json`](landuse/recorded_clearings.json), each with its sources; see [Recorded clearings](#recorded-clearings) | The project's own approximations from the cited facts | Compiled in; no bake |
 | Walrus haulouts | USGS [Pacific Walrus Coastal Haulout Database 1852-2016](https://doi.org/10.5066/F7RX994P) (Fischbach, Kochnev, Garlich-Miller and Jay 2016); see [Walrus haulouts](ecology/README.md#walrus-haulouts) | CC0 1.0 (`ecology/walrus_haulouts.json`) | [Haulout table](../tools/bakers/bake_walrus_haulouts.py), compiled in |
 | Animal, crop and livestock ranges | Hand-kept boxes and dates in [`ecology/`](ecology/README.md) | The project's own approximations | Compiled in; no bake |
@@ -826,6 +828,14 @@ boxes hold every 0.1° square with at least 0.3 km² of such cells, or with 2 km
 in the mask's water or within a kilometre of it, and reach on along an inlet that a box's edge
 would cut across.
 
+The boxes whose names start with `marina-` hold the seaside marinas that no other box holds well
+([rules](../tools/bakers/pick_marina_shores.py)), each with the open sea its water joins: those
+outside all boxes, those within 1.2 km of a box's edge, where its shore blends into the one below,
+and those in an [island box](#island-shores), whose shore the ground follows closely only where
+a city or harbour box lies too. In them an
+entrance up to 250 m long and narrower than 60 m is widened to 140 m, as the grid would lose it. Run
+`uv run --script tools/bakers/pick_marina_shores.py /tmp/marina-cache` to add boxes for new ones.
+
 Water is everything outside OSM's coastline, and its river, canal, dock, bay and lake areas that join
 the sea within 2.5 km of the coast mask's water: a dock is water and a pond behind the quay
 is not. A river that the mask fills in further up stays land, for the game's rivers to draw.
@@ -1393,9 +1403,10 @@ Earlier years retain their dated OHM features.
 ### Marinas
 
 [Marina outlines](industry/modern/marinas.json) say which of those docks have yachts, sailboats
-and small motor boats along them. They are the 492 OpenStreetMap `leisure=marina` areas that reach
-a pier survey area, from the land use of the same Overture release (© OpenStreetMap contributors
-and Overture Maps Foundation, ODbL 1.0), widened by 8 m. Each row is one outline: longitude and
+and small motor boats along them. They are the OpenStreetMap `leisure=marina` areas that reach a pier
+survey area, from the land use of the same Overture release (© OpenStreetMap contributors and
+Overture Maps Foundation, ODbL 1.0), widened by 8 m, and the harbours there without one (a cluster of
+docks, as described below): 621 in all. Each row is one outline: longitude and
 latitude in turn, in 1e-5 degrees. Run
 `uv run --script tools/bakers/bake_marinas.py /tmp/marina-cache` to rebuild the table. A dock with
 four or more finger piers counts as a marina without an outline too. No survey counts the boats:
@@ -1403,32 +1414,39 @@ their sizes, kinds and the one berth in eight left empty are rendering assumptio
 ([rules](../crates/timefly_core/src/settlement/marinas.rs)).
 
 The world's other marinas come with their own docks. Behind the 177 survey areas, the pier packs
-hold 110,614 mapped piers of 10,489 marinas from the same release, in cells of a tenth of a degree.
-A row of form 19 is a marina's outline, which the game reads and doesn't draw. Lines get the same
-four-metre width, and these docks have no buildings or landings. OpenStreetMap leaves out most of
-the quays and gangways between docks, so walkways 3 m wide join each dock to its nearest neighbour
-within 150 m, or 600 m by the coarse seashore. A row of form 20 holds the outermost corners of one
-joined group, and the game runs a gangway of up to 400 m from them to the shore it draws. The
-walkways and gangways are rendering assumptions.
+hold 159,864 mapped piers from the same release, in cells of a tenth of a degree. They belong to the
+mapped `leisure=marina` areas, or make up a harbour without one, as in Marseille and Nantucket: a
+cluster of narrow piers at most 50 m apart, 400 m long in all, of which half and at least four are
+docks 30 m long or more. A row of form 19 is a marina's outline, which the game reads and doesn't
+draw. Lines get the same four-metre width, and these docks have no buildings or landings.
+OpenStreetMap leaves out most of the gangways between docks and quays, so walkways 3 m wide join
+each dock to a mapped quay within 60 m, or else to its nearest neighbour within 150 m. A row of form
+20 holds the outermost corners of one joined group, and the game runs a gangway of up to 400 m from
+them to the shore it draws. The walkways and gangways are rendering assumptions.
 
-The [coast mask](#present-day-coastline) is up to a kilometre from the real shore, so 3,238 seaside
-marinas that it leaves on dry land or far out in the water move as a whole to the nearest water by
-the shore, at most 1.5 km away. Another 153 stay more than 400 m from any land the mask has, and are
-left out. Those in a box with a finer shore, on lakes and up rivers stay where they are mapped, and
-their docks are drawn only where the game draws water. About 5,500 more marinas have no mapped pier
-and stay empty.
+A row of form 21 is a breakwater, a mole or a quay by a harbour's docks, also of a survey area's:
+OpenStreetMap's land narrower than 60 m within 400 m of them, which the shore databases leave out;
+the release's `breakwater` features; and the land within 60 m of any of these that the drawn shore
+cuts off, so each stands on the shore. They are drawn in stone, 4 m high, which is a rendering
+assumption.
+
+The [coast mask](#present-day-coastline) is up to a kilometre from the real shore, so marinas by the
+sea are drawn only in a box with a finer shore: a harbour's, an island's or a city's, or one of the
+3,313 [boxes chosen for them](#city-shores). The 237 harbours without one are left out. Those on
+lakes and up rivers are drawn only where the game draws water. The marinas without a mapped pier
+stay empty.
 
 Few marinas have a known date: 185 in OpenStreetMap (`start_date`) and Wikidata (CC0). So a
 country's marinas all come at one stop, by when at least half of its dated ones stood, or on
 judgement where fewer than three are dated: 1974 in the United States, Canada, France, Germany,
 Finland, Sweden, Denmark and Uruguay; 1991 in Spain, the Netherlands, Great Britain, Croatia,
 Turkey, Norway, Belgium, Italy, Ireland, Australia and New Zealand; and the Present elsewhere. The
-cities' own frames show the Present alone, so 279 of their harbours come again in frames for the
+cities' own frames show the Present alone, so 362 of their harbours come again in frames for the
 years before it.
 
 Once the survey areas are baked, run `uv run --script tools/bakers/bake_marina_docks.py
-/tmp/marina-cache` to add the docks again, also after new boxes with a finer shore, whose marinas
-then keep their mapped places. Country borders are Natural Earth's (public domain).
+/tmp/marina-cache` to add the docks again, also after new boxes with a finer shore. Country borders
+are Natural Earth's (public domain).
 
 ## Dated OpenHistoricalMap waterways
 
@@ -2116,6 +2134,11 @@ and pylons. It is embedded in desktop and web builds and needs no additional dow
 The [streetcar database](streetcars/README.md) supplies modern and dated surface tram
 tracks, travel direction and regional rolling stock. Desktop and web builds embed it.
 
+## Buses
+
+The [bus street database](buses/README.md) supplies the streets London's double-deckers drive
+on, their stops and their traffic lights. Desktop and web builds embed it.
+
 ## Railway tracks
 
 The separate [railway database](../crates/timefly/assets/railways) is distributed under
@@ -2322,6 +2345,46 @@ the tracked occupancy index if the set of tiles changes. Pin the new tiles with
 and put their commit in [`revision.txt`](railways/revision.txt). Regenerate the native
 download pins with `python3 packaging/native_downloads.py ASSETS --write` on
 the staged assets.
+
+## New York subway stations
+
+[`nyc_subway.json`](railways/nyc_subway.json) holds the 280 underground stations of the
+New York City Subway and 1,138 stairs down to them from the sidewalk. It is a separate database
+under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), embedded in every build.
+
+- Where each entrance is, whether people may go in by it, and the stations' names, lines and
+  routes come from the Metropolitan Transportation Authority's
+  [Subway Entrances and Exits: 2024](https://data.ny.gov/d/i9wp-a4ja) and
+  [Subway Stations](https://data.ny.gov/d/39hk-dx4f) lists on New York State's open data site,
+  fetched December 28, 2026.
+- The platforms, their levels, the tracks and the years the stations opened are
+  [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)', via
+  [Overture Maps](https://overturemaps.org) release 2026-12-16.0, as are the streets and mapped
+  stairs that say which way an entrance faces. The buildings it keeps clear of are Overture's.
+- The ground is [USGS 3DEP](https://www.usgs.gov/3d-elevation-program)'s 1/3 arc-second
+  elevation, in the public domain.
+
+**What is real and what is not.** The place of each entrance, the length and bends of the
+platforms, how many there are, the tracks between them and which station lies over which are
+mapped. Nobody publishes the rest, so [the bake](../tools/bakers/bake_subway.py) works it out: each
+stair's direction (along its street, or as OSM draws it), the depths (as shallow as the levels
+and the other stations allow), the ticket halls, the passages and the stairs between floors. The
+median stair stands 1 m from the city's point for it. Narrow platforms are widened to 3.7 m so that a
+stair fits. Stations one level down with platforms at both sides have no ticket hall: their
+stairs lead straight to the platform, as the first subway's do.
+
+**What is left out.** Stations above the ground or in an open cut; elevators, escalators and
+entrances inside buildings (where a station has no other, stairs stand on the sidewalk by the
+door); 30 stairs with no way in past the neighbouring stations; closed stations; and the
+passages between stations. Today's entrances stand in every year from the station's opening.
+West 4th Street and 145th Street are one station each here, with two halls one over the other.
+The lower platform of 50th Street on the Eighth Avenue line has no stair of its own, and is reached
+across the tracks.
+
+A row has its lengths in metres, `x` east and `y` north of `at`, and its depths under the datum,
+the lowest ground over it. `Station` in
+[`subway.rs`](../crates/timefly_core/src/transport/subway.rs) describes the fields. To make the
+table again, run `uv run --script tools/bakers/bake_subway.py fetch CACHE`, then `bake CACHE`.
 
 ## Street cable cars and funiculars
 

@@ -51,6 +51,7 @@ pub mod settings;
 pub mod sky;
 pub mod spotting;
 pub mod storage;
+pub mod subway;
 pub mod tables;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod task_pools;

@@ -410,6 +410,7 @@ impl StreetFit {
             && (matches!(
                 site.style,
                 Style::Grid
+                    | Style::Plain
                     | Style::Packed
                     | Style::Longhouses
                     | Style::Tell
@@ -458,7 +459,11 @@ impl StreetFit {
             layout,
             carry,
             masses,
-            in_row: joined(&houses),
+            in_row: if own_lots(&site) {
+                vec![false; houses.len()]
+            } else {
+                joined(&houses)
+            },
             of_rows: Vec::new(),
             houses,
             transforms: Vec::new(),
@@ -607,7 +612,7 @@ impl StreetFit {
             Some(_) => None,
             // A town house stands wall to wall with its row: it goes with its block, or stays
             // where it was laid. Turned to a street by itself it would show its blank sides.
-            None if terraced(b.form) => (!reserved(&original)
+            None if terraced(b.form) && !own_lots(&self.site) => (!reserved(&original)
                 && !survey.blocks.overlaps(&original)
                 && !self.occupied.overlaps(&original))
             .then_some(original),
@@ -769,6 +774,12 @@ fn guard(fit: &OrientedRect) -> [[DVec2; 3]; 2] {
 /// rowhouse in Fells Point (Baltimore 1900 renders, 2026-12-24).
 fn terraced(form: FormId) -> bool {
     europe::town_house(form) || Design::from_form(form).is_some_and(Design::is_rowhouse)
+}
+
+/// Whether each building of `site` takes its own place along the mapped streets, whatever its
+/// form: a small present-day town's shops, which turn to the streets as its houses do.
+fn own_lots(site: &Site) -> bool {
+    site.style == Style::Metro && !matches!(site.origin, SiteOrigin::Fabric(_))
 }
 
 /// Whether `b` stands where its district laid it, whatever streets are mapped there.

@@ -131,9 +131,7 @@ pub(super) fn paint(
 mod tests {
     use std::sync::Arc;
 
-    use bevy::math::DVec3;
     use timefly_core::region::grid::RegionGrid;
-    use timefly_settlement::ranking::Ranking;
 
     use super::*;
     use crate::settlement::scene_tests::{region, scene_app};
@@ -146,21 +144,7 @@ mod tests {
         if let Some(x) = roof {
             Arc::make_mut(&mut layout.survey.roofs).cover(x, 0);
         }
-        ShownTile {
-            key,
-            max_height_m: 0.0,
-            kite_roofs: default(),
-            pens: default(),
-            layout: Arc::new(layout),
-            field: default(),
-            ranking: Ranking::of(&[], DVec3::ZERO),
-            obstacles: Arc::from([]),
-            entity: world.spawn_empty().id(),
-            full: Vec::new(),
-            block: Vec::new(),
-            block_hidden: Vec::new(),
-            occupied_slots: 0,
-        }
+        ShownTile::bare(world, key, layout)
     }
 
     fn put(app: &mut App, ix: i64, roof: Option<i32>) {

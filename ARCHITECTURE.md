@@ -279,7 +279,7 @@ job. `flight_input` turns the devices into intent, `fly_camera` and `globe_fligh
 |---|---|
 | State and use cases | `clock`, `time`, `render_origin`, `application`, `region`, `flight_input`, `fly_camera`, `globe_flight`, `navigation`, `session` |
 | Adapters | `asset_retry`, `data`, `device_tilt`, `discoveries`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `usage`, `web_startup`, `window_memory`, `work` |
-| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `boulders`, `cloud`, `clusters`, `creature`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `night`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `webgl`, `wildlife`, `wildlife_bridge` |
+| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `boulders`, `cloud`, `clusters`, `creature`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `night`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `subway`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `webgl`, `wildlife`, `wildlife_bridge` |
 | Support & tools | `args`, `bench`, `build_features`, `check_data`, `diagnostics`, `gpu`, `hydro_check`, `ridged_bake`, `tables`, `task_pools`, `world_consistency` |
 <!-- /layers -->
 
@@ -517,7 +517,10 @@ tables and answers that depend only on the place and the age.
 - **Crops and farms** (`landuse::crops`, `settlement::farms`): which crop a field grows
   (`data/ecology/crops.json`, with wheat standing in for the small grains), livestock by region
   (`livestock.json`), and the fields and tracks a farming settlement cultivates on its
-  accessible side, laid out in site metres after water fitting.
+  accessible side, laid out in site metres after water fitting. Troughs (`settlement::troughs`,
+  `troughs.json`) stand in every stockyard and, before 1900, outside some buildings where horses
+  carried people; `timefly_settlement::troughs` places both as street detail, and the shell stands
+  animals at them.
 - **Aviation** (`timefly_core::aviation`, `data/aviation/`): dated landing areas from 1919 on,
   keyed to the year (each site opens, closes and changes layout between the 1929, 1991 and
   present tables; `years.json`), their strips, the real aircraft types and fleets that use them, and a representative
@@ -611,6 +614,7 @@ tally (`discoveries`) says they saw. It never sends the page's address, which ca
 | `ScatterPlugin`, `BoulderPlugin`, `PlantPlugin` | `scatter`, `boulders`, `plants` | Instanced rocks and plants around the fly, and the obstacles the fly collides with near it. |
 | `SettlementPlugin` | `settlement` | Settlement tiles streamed around the camera, drawn with each culture's kit. |
 | `AerialwaysPlugin` | `aerialways` | Fits nearby passenger cables to the terrain and animates trams and gondolas. |
+| `SubwayPlugin` | `subway` | Lays out New York's subway stations near the fly, draws their entrances and insides, and publishes their rooms and obstacles. |
 | `RailwayPlugin` | `railways` | Streams dated track, reserves space for railways, builds bridges and viaducts and animates nearby trains. |
 | `ShipsPlugin` | `ships` | Vessel routes for the shown era, boats sailing on the region's drawn water, and boats moored at harbours. Marine wildlife shares its pool. |
 | `WildlifePlugin` | `wildlife` | Land, air and sea animals over the plant tiles and beside the boats, and their coat material. |
@@ -828,6 +832,13 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
 - **Aerialways** (`aerialways/`) project the [embedded line database](data/aerialways/README.md)
   into the current terrain grid. A line owns its structures and cabins under one floating-origin
   anchor. Cabins follow the same sampled spans as the cables, driven by virtual time.
+- **Subway** (`subway.rs`) draws New York's underground stations. The table of stations and the
+  rules for where the street is open are `timefly_core::transport::subway`; the plans, collision
+  shapes and models `timefly_railways::subway`. Whatever stands on a sidewalk asks
+  `subway::openings` and `Opening::in_the_way` to keep clear of a stair. The street is opened by
+  what draws it: the ground by `railways` through `TerrainRailCuts`, the roads and sidewalks by
+  the settlements' meshes (`Builder::pierce`). Under the street the fly's floor is
+  `Underground::stations`, as a mine's is `Underground::mines`.
 - **Railways** (`railways.rs`, `railways/bridge.rs`) load [5-degree tiles](data/README.md#railway-tracks)
   for the current region. A rebuild reads the tracks round the fly for 3 ms a frame
   (`railways/gather.rs`), then lays them in slices of its own. The tree and canopy streams
@@ -875,6 +886,13 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   Nearby tram cells load independently of network tiles. Their street rails use
   the same clipping and clearance pass with a narrower strip, lower waterfront
   decks and direction-aware routing. Articulated sections follow the bends separately.
+- **Buses** (`settlement/buses.rs` in the settlement scene) drive about the fly over London at the
+  Present. `timefly_core::transport::buses` holds the [street network](data/buses/README.md), the
+  lights and the motion: each bus picks its turns, asks the lights ahead to let it through, and
+  minds the others. The scene gives it the height of the drawn roads
+  (`timefly_settlement::roads::surface`) and places the models. The street detail draws the lamps
+  of the traffic signals apart from their poles, and draws a chunk's lamps anew when a light in it
+  changes.
 - **Sky** (`sky.rs`): a gradient dome and distance fog, tinted by vegetation era and biome.
 - **Polar night** (`night/`): the world has no day and night but this: a region is always in
   daylight, except beyond the polar circles, where it is always night (`heavens::polar`, by the
@@ -972,6 +990,18 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   between them, and say what suits their number of lanes (`highways`). Tall buildings have
   awnings over their doors, which take the place of a shop there (`canopies`). The lettering is
   drawn once for each language into an atlas (`settlement::street_signs` in the scene crate).
+- **Bicycle racks and corner bins** (`street_detail::bike_racks`, `street_detail::street_bins`):
+  the maps record neither, so the core's `city::bike_racks` and `city::street_bins` tell how many
+  a country has in a year and of which designs. Racks stand along the kerbs once the lamps, poles
+  and stops do; bins go out last, a few steps from a corner's signs. A rack and its bicycles are
+  one of a few shared meshes a kind, drawn as entities of their own near the camera; bins join
+  their chunk's shops.
+- **Postal mailboxes** (`street_detail::mailboxes`): the maps the game carries record none
+  either. The core's `city::mailboxes` tells which design and paint a country's have in a year,
+  from 1850 on, and whether a second box for other mail stands beside them. The Earth is ruled in
+  squares of 220 m; a square has one mailbox at most, at the corner nearest a spot fixed in it, so
+  a city's are still there on the way back. Where lanes have no kerbs it stands against a corner
+  house. They go out before the bins and join their chunk's shops too.
 - **Marine wildlife** uses the maritime core's seeded ocean encounters and virtual-clock
   poses. The ship plugin supplies the active grid and draws the animals, spray and wakes
   from a fixed pool. [Habitat rules and checks](docs/testing/m5/marine-wildlife.md).
@@ -1149,6 +1179,14 @@ The same code builds for both targets. The main differences are:
   most two tiles, nearest first, and region work goes ahead of them. A region the worker did not
   make, one with the Great Wall in it, or a lost worker leaves the tiles to the page, which
   places them in 1 ms a frame.
+  While the fly is in a region the worker makes its likeliest neighbours ahead of need
+  (`region::early`; the positions are fixed, `flight::hop::early_neighbour`): 5 on a phone or
+  tablet, 8 elsewhere, 43 MB each. The script opens a file for each in the browser's private file
+  system and the engine keeps them there (`timefly_worker::shelf`), so a hop, or the way back,
+  reads its region instead of making it. They go when the player leaves for the globe, picks
+  another region or moves in time; files left by a closed page go at the next visit. Where the
+  browser has no such files or too little room, and wherever the page makes the regions, a
+  neighbour is made when the fly nears the edge, as natively.
 - **Tracing spans.** The `system-spans` feature wraps every system in a span on native builds only.
   On the web those spans would leak browser memory, and CI checks the wasm build has none.
 - **Storage and files.** Native builds use the platform's log, data and pictures folders and

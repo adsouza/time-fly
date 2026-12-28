@@ -65,13 +65,14 @@ use bevy_math::{DVec2, DVec3, Vec2};
 use timefly_core::deep_time::{StopCatalog, YearsBp};
 use timefly_core::flight::altitudes::{
     APPROACH_ALTITUDE_KM, APPROACH_LEAD_S, APPROACH_MAX_ALTITUDE_KM, CLOUD_CLEAR_S, CLOUD_GATHER_S,
-    CLOUD_TOP_KM, DIVE_ALTITUDE_KM, EMERGE_S, HOP_ALTITUDE_M, LIFT_LEAD_M, NEIGHBOUR_PAST_EDGE_M,
-    REGION_CLOUD_BASE_M, REGION_EMERGE_TO_M,
+    CLOUD_TOP_KM, DIVE_ALTITUDE_KM, EMERGE_S, HOP_ALTITUDE_M, LIFT_LEAD_M, REGION_CLOUD_BASE_M,
+    REGION_EMERGE_TO_M,
 };
 use timefly_core::flight::cloud::{globe_density, region_density};
 use timefly_core::flight::globe::heading_to_region_yaw;
 use timefly_core::flight::hop::{
-    EDGE_M, carry_pose, into_field, neighbour_centre, preload_distance_m, should_preload,
+    Crossing, EDGE_M, MadeRegions, carry_pose, into_field, neighbour_centre, preload_distance_m,
+    should_preload,
 };
 use timefly_core::geo::RenderDir;
 use timefly_core::region::frame::RegionFrame;
@@ -740,6 +741,8 @@ pub struct NavInputs {
     pub region_vel_mps: Vec2,
     /// The neighbour ready in `PendingRegion`: its centre and snapshot.
     pub neighbour: Option<(RenderDir, YearsBp)>,
+    /// The regions kept made for the shown one's snapshot: a hop goes to one that fits it.
+    pub made: MadeRegions,
     /// `RegionPreloadFailed` arrived.
     pub preload_failed: bool,
     /// Climb or descend is held.
@@ -935,7 +938,11 @@ fn neighbour_to_preload(i: &NavInputs) -> Option<RenderDir> {
     {
         return None;
     }
-    let centre = neighbour_centre(&RegionFrame { center: region }, p, v);
+    let centre = neighbour_centre(
+        &RegionFrame { center: region },
+        Crossing::ahead(p, v),
+        &i.made,
+    );
     let edge = HopEdge::toward(region, centre);
     let near = EDGE_M - edge.out(p) <= preload_distance_m(v.length(), EXPECTED_GEN_S);
     (near && edge.out(v) > 0.0 && !same_region(centre, snapshot, region, snapshot))
@@ -955,12 +962,13 @@ fn carried_m(region: RenderDir, centre: RenderDir, pos_m: Vec2) -> DVec2 {
     DVec2::new(q.x, q.z)
 }
 
-/// The neighbour across `edge` of the region centred on `region`, level with the fly at `pos_m`:
-/// [`NEIGHBOUR_PAST_EDGE_M`] past the edge, as [`neighbour_centre`] places it.
-fn neighbour_level(region: RenderDir, edge: HopEdge, pos_m: Vec2) -> RenderDir {
-    let mut c = pos_m.as_dvec2();
-    c[edge.axis] = f64::from(edge.side) * (f64::from(EDGE_M) + NEIGHBOUR_PAST_EDGE_M);
-    RegionFrame { center: region }.local_to_dir(c.x, c.y)
+/// The neighbour across `edge` for the fly at `pos_m`, as [`neighbour_centre`] picks it.
+fn neighbour_level(edge: HopEdge, i: &NavInputs, region: RenderDir) -> RenderDir {
+    neighbour_centre(
+        &RegionFrame { center: region },
+        Crossing::level(edge.axis, edge.side, i.region_pos_m.as_dvec2()),
+        &i.made,
+    )
 }
 
 /// A hop starting now, to `centre` past `edge`.
@@ -1444,12 +1452,12 @@ impl Hop {
             self.edge = HopEdge::toward(region, c);
         }
         // The neighbour must carry the fly inside its field (I1). One asked for along an
-        // older heading lies level with where that heading crossed the edge; a fly that
+        // older heading lies near where that heading crossed the edge; a fly that
         // turned since (sliding along another edge to a corner, say) can come out more than
-        // a field's half from it along the edge, so ask again, level with the fly.
+        // a field's half from it along the edge, so ask again for the one nearest the fly.
         let along = carried_m(region, self.centre, i.region_pos_m)[1 - self.edge.axis];
         if along.abs() > f64::from(EDGE_M) {
-            let c = neighbour_level(region, self.edge, i.region_pos_m);
+            let c = neighbour_level(self.edge, i, region);
             actions.push(NavAction::Preload(c));
             self.centre = c;
             self.failed = false;

@@ -12,6 +12,7 @@ crop turns up, rarity, and where on a tile it stands.
 | `crops.json` | `crates/timefly/src/plants/ranges.rs` | Wheat, maize and rice in farm fields |
 | `plants.json` | `crates/timefly/src/plants/ranges.rs` | Coconut palms, bananas, pineapples and Venus flytraps |
 | `livestock.json` | `crates/timefly_core/src/settlement/farms.rs` | Cattle, zebu, water buffalo, sheep, goats, pigs, chickens, horses and llamas in farm stockyards |
+| `troughs.json` | `crates/timefly_core/src/settlement/troughs.rs` | Where horses carried people and goods in towns before cars, and what troughs were made of |
 
 ## Boxes
 
@@ -79,6 +80,21 @@ A spot is in a range when any of its boxes holds it.
   otherwise none, so herds are listed newest first. A herd marked `"settlers": true` is kept
   only once settlers farm the place, by the same contact table. Each pen keeps one of the herd's
   animals, picked by the farm's seed: repeat an animal to make it commoner.
+- `troughs.json`: every stockyard has a trough of water and one of feed, at every date. A street's
+  horse troughs follow `horses`: the first row whose boxes hold the place decides (Venice, which
+  went by boat, comes before Europe), and they stand there while one of its boxes is in date, up
+  to 1900, when cars came in (Tony, 2026-12-28). `"never": true` keeps a place without them, and
+  `"settlers": true` waits for settlers, by the contact table. `makes` gives what a trough is made
+  of: the first row whose boxes hold the place and date decides, and each trough takes one of its
+  `makes` by seed (repeat one to make it commoner).
+  The dates are the project's own approximations. What they lean on: public houses kept troughs for their
+  customers' horses before the free ones of the [Metropolitan Drinking Fountain and Cattle Trough
+  Association](https://en.wikipedia.org/wiki/Metropolitan_Drinking_Fountain_and_Cattle_Trough_Association)
+  (1859 on), whose early ones were cast iron or timber lined with zinc and later ones granite;
+  [watering troughs](https://en.wikipedia.org/wiki/Watering_trough) were common in towns before
+  the car; and horses have been in West Africa for [perhaps 1,000 years or
+  more](https://www.scientificamerican.com/blog/tetrapod-zoology/domestic-horses-of-africa/),
+  north of the tsetse belt.
 
 Unknown keys, unknown animal or biome names, and malformed boxes fail the tests
 (`cargo test -p timefly_core --lib fauna` and `cargo test -p timefly_core --lib farms`).
