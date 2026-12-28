@@ -1,0 +1,316 @@
+//! Draws the nets, hoops, walls and fences of the mapped courts near the camera
+//! ([`timefly_settlement::courts`] models them): one mesh per colour a block, and one more for
+//! its netting, which has a texture of cords or wire with clear gaps between them.
+
+use std::collections::{HashMap, HashSet};
+
+use bevy::asset::RenderAssetUsages;
+use bevy::camera::visibility::{RenderLayers, VisibilityRange};
+use bevy::light::NotShadowCaster;
+use bevy::math::DVec2;
+use bevy::mesh::PrimitiveTopology;
+use bevy::prelude::*;
+use bevy::render::render_resource::TextureFormat;
+use timefly_settlement::courts::{
+    BUILT_PER_FRAME, KEEP_M, MESH_CELLS, Netting, PlacedCourts, SEEN_M, SPAWN_M, model, obstacles,
+};
+use timefly_settlement::playgrounds::Colour;
+
+use super::tiles::{SettlementTileKey, SettlementTiles, ShownTile};
+use crate::scene::obstacles::SurveyObstacles;
+use crate::scene::{PlantView, TERRAIN_LAYER};
+use crate::textures::{TEXTURE_PX, linear_mip, mip_chain, rgba_layer, texture_array};
+
+/// The blocks built near the camera, by their tile's entity and their index in the tile, and the
+/// materials: by colour, solid and netting.
+#[derive(Default)]
+pub(super) struct Drawn {
+    built: HashMap<(Entity, usize), Entity>,
+    materials: HashMap<(Colour, bool), Handle<StandardMaterial>>,
+    netting: Option<Handle<Image>>,
+}
+
+type Queued<'a> = (f64, (Entity, usize), DVec2, &'a PlacedCourts);
+
+/// Builds the blocks within [`SPAWN_M`] of the camera (at most [`BUILT_PER_FRAME`] a frame,
+/// nearest first) and drops those past [`KEEP_M`].
+pub(super) fn draw(
+    mut commands: Commands,
+    tiles: Res<SettlementTiles>,
+    view: Option<Res<PlantView>>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+    mut images: ResMut<Assets<Image>>,
+    mut drawn: Local<Drawn>,
+) {
+    let Some(view) = view else {
+        return;
+    };
+    let eye = DVec2::new(view.camera_local_m.x, view.camera_local_m.z);
+    let mut wanted = HashSet::new();
+    let mut queue = Vec::new();
+    for tile in tiles.shown() {
+        sort_tile(tile, eye, &drawn.built, &mut wanted, &mut queue);
+    }
+    drawn.built.retain(|id, entity| {
+        let keep = wanted.contains(id);
+        if !keep {
+            commands.entity(*entity).try_despawn();
+        }
+        keep
+    });
+    queue.sort_by(|a, b| a.0.total_cmp(&b.0));
+    for (_, id, anchor, courts) in queue.into_iter().take(BUILT_PER_FRAME) {
+        let entity = build(
+            &mut commands,
+            (&mut meshes, &mut materials, &mut images),
+            &mut drawn,
+            (id.0, anchor, courts),
+        );
+        drawn.built.insert(id, entity);
+    }
+}
+
+/// Sorts one shown tile's blocks: built ones within [`KEEP_M`] of the `eye` are `wanted`,
+/// unbuilt ones within [`SPAWN_M`] join the `queue`.
+fn sort_tile<'a>(
+    (key, tile): (&SettlementTileKey, &'a ShownTile),
+    eye: DVec2,
+    built: &HashMap<(Entity, usize), Entity>,
+    wanted: &mut HashSet<(Entity, usize)>,
+    queue: &mut Vec<Queued<'a>>,
+) {
+    if key.distance_m(eye) > KEEP_M {
+        return;
+    }
+    let anchor = DVec2::from(key.rect().min_m);
+    for (i, courts) in tile.layout.courts.iter().enumerate() {
+        let dist = DVec2::from(courts.rect.centre).distance(eye);
+        let id = (tile.entity, i);
+        if built.contains_key(&id) {
+            if dist <= KEEP_M {
+                wanted.insert(id);
+            }
+        } else if dist <= SPAWN_M {
+            queue.push((dist, id, anchor, courts));
+        }
+    }
+}
+
+/// Builds one block of courts under its tile's entity.
+fn build(
+    commands: &mut Commands,
+    (meshes, materials, images): (
+        &mut Assets<Mesh>,
+        &mut Assets<StandardMaterial>,
+        &mut Assets<Image>,
+    ),
+    drawn: &mut Drawn,
+    (tile, anchor, courts): (Entity, DVec2, &PlacedCourts),
+) -> Entity {
+    let mut parent = commands.spawn((
+        courts.transform(anchor),
+        Visibility::Inherited,
+        ChildOf(tile),
+    ));
+    if let Some(wall) = obstacles(courts) {
+        parent.insert(SurveyObstacles::new(vec![wall]));
+    }
+    let parent = parent.id();
+    let netting = drawn
+        .netting
+        .get_or_insert_with(|| images.add(netting_image()));
+    for part in model(courts) {
+        let mut spawn = |mesh: Mesh, net: bool| {
+            let material = drawn
+                .materials
+                .entry((part.colour, net))
+                .or_insert_with(|| {
+                    let solid = crate::landmarks::material(part.colour);
+                    materials.add(if net {
+                        netting_material(solid, netting.clone())
+                    } else {
+                        solid
+                    })
+                });
+            let child = (
+                Mesh3d(meshes.add(mesh)),
+                MeshMaterial3d(material.clone()),
+                Transform::default(),
+                RenderLayers::layer(TERRAIN_LAYER),
+                VisibilityRange::abrupt(0.0, SEEN_M),
+                ChildOf(parent),
+            );
+            if net {
+                commands.spawn((child, NotShadowCaster));
+            } else {
+                commands.spawn(child);
+            }
+        };
+        if !part.solid.is_empty() {
+            spawn(part.solid.mesh(), false);
+        }
+        if !part.mesh.corners.is_empty() {
+            spawn(netting_mesh(&part.mesh), true);
+        }
+    }
+    parent
+}
+
+fn netting_material(solid: StandardMaterial, cords: Handle<Image>) -> StandardMaterial {
+    StandardMaterial {
+        base_color_texture: Some(cords),
+        alpha_mode: AlphaMode::Blend,
+        double_sided: true,
+        cull_mode: None,
+        ..solid
+    }
+}
+
+/// The netting's texture: white, clear but for the cords round its square openings. Its smaller
+/// levels keep the cords' share of the whole, so a far net is a thin veil.
+fn netting_image() -> Image {
+    let cell = TEXTURE_PX as usize / MESH_CELLS;
+    let pixels = rgba_layer(|x, y| {
+        let cord = |k: u32| (k as usize) % cell < cell / 8;
+        [255, 255, 255, if cord(x) || cord(y) { 255 } else { 0 }]
+    });
+    texture_array(&[mip_chain(&pixels, linear_mip)], TextureFormat::Rgba8Unorm)
+}
+
+fn netting_mesh(netting: &Netting) -> Mesh {
+    let mut positions = Vec::new();
+    let mut normals = Vec::new();
+    let mut uvs = Vec::new();
+    for (p, uv) in netting.corners.iter().zip(&netting.uv) {
+        let normal = (p[1] - p[0]).cross(p[3] - p[0]).normalize_or(Vec3::X);
+        for k in [0, 1, 2, 0, 2, 3] {
+            positions.push(p[k].to_array());
+            normals.push(normal.to_array());
+            uvs.push(uv[k].to_array());
+        }
+    }
+    Mesh::new(
+        PrimitiveTopology::TriangleList,
+        RenderAssetUsages::RENDER_WORLD,
+    )
+    .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
+    .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, normals)
+    .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, uvs)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::Arc;
+
+    use bevy::asset::AssetPlugin;
+    use bevy::math::DVec3;
+    use timefly_core::settlement::city::courts::{Courts, Layout, Look};
+    use timefly_core::settlement::layout::OrientedRect;
+    use timefly_core::terrain::LodSettings;
+    use timefly_settlement::ranking::Ranking;
+    use timefly_settlement::tiles::TileLayout;
+
+    use crate::settlement::scene_tests::region;
+
+    fn courts(x: f64, layout: Layout) -> PlacedCourts {
+        let rect = OrientedRect {
+            centre: [x, 200.0],
+            half: [18.0, 8.5],
+            yaw: 0.3,
+        };
+        let courts = Courts {
+            layout,
+            look: Look::Green,
+            count: [1, 1],
+            fenced: false,
+        };
+        PlacedCourts::new(rect, courts, |_, _| 3.0, |_, _| false)
+    }
+
+    /// How many blocks stand after a frame, and how many of them are solid.
+    fn standing(app: &mut App) -> (usize, usize) {
+        app.update();
+        let world = app.world_mut();
+        let mut blocks = world.query_filtered::<&Children, Without<ShownMark>>();
+        let blocks = blocks.iter(world).count();
+        let solid = world.query::<&SurveyObstacles>().iter(world).count();
+        (blocks, solid)
+    }
+
+    /// Marks the tile's entity, whose children the blocks are.
+    #[derive(Component)]
+    struct ShownMark;
+
+    /// The blocks near the camera stand, a handball wall solid; they go once it is far away.
+    #[test]
+    fn courts_stand_near_the_camera() {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()));
+        app.init_asset::<Mesh>()
+            .init_asset::<StandardMaterial>()
+            .init_asset::<Image>()
+            .init_resource::<SettlementTiles>()
+            .add_systems(Update, draw);
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let entity = app.world_mut().spawn(ShownMark).id();
+        let layout = TileLayout {
+            courts: vec![
+                courts(100.0, Layout::Tennis),
+                courts(200.0, Layout::Handball),
+                courts(1_500.0, Layout::Basketball),
+            ],
+            ..default()
+        };
+        let tile = ShownTile {
+            key,
+            max_height_m: 0.0,
+            kite_roofs: default(),
+            pens: default(),
+            layout: Arc::new(layout),
+            field: default(),
+            ranking: Ranking::of(&[], DVec3::ZERO),
+            obstacles: Arc::from([]),
+            entity,
+            full: Vec::new(),
+            block: Vec::new(),
+            block_hidden: Vec::new(),
+            occupied_slots: 0,
+        };
+        let mut tiles = app.world_mut().resource_mut::<SettlementTiles>();
+        tiles.shown.insert(key, tile);
+        assert_eq!(standing(&mut app), (0, 0), "no camera is in the region");
+
+        let grid = region(40.7, -74.0, 2026, |_, _| 5.0);
+        for (x, expected) in [(150.0, (2, 1)), (850.0, (3, 1)), (1_600.0, (1, 0))] {
+            app.insert_resource(PlantView {
+                grid: grid.clone(),
+                settings: LodSettings::region(),
+                camera_local_m: DVec3::new(x, 50.0, 200.0),
+                heading: DVec2::X,
+            });
+            assert_eq!(standing(&mut app), expected, "from {x}");
+        }
+        let materials = app.world().resource::<Assets<StandardMaterial>>();
+        assert!(materials.iter().any(|(_, m)| {
+            m.alpha_mode == AlphaMode::Blend && m.cull_mode.is_none() && m.double_sided
+        }));
+    }
+
+    /// The netting is mostly gaps, and its smallest level a thin veil of the same colour.
+    #[test]
+    fn netting_is_mostly_gaps() {
+        let image = netting_image();
+        let texels = image.data.as_ref().unwrap().as_chunks::<4>().0;
+        let clear = texels[..(TEXTURE_PX * TEXTURE_PX) as usize]
+            .iter()
+            .filter(|t| t[3] == 0)
+            .count() as f32
+            / (TEXTURE_PX * TEXTURE_PX) as f32;
+        assert!((0.7..0.8).contains(&clear), "{clear}");
+        let last = texels.last().unwrap();
+        assert_eq!(last[..3], [255; 3]);
+        assert!((50..70).contains(&last[3]), "{last:?}");
+    }
+}

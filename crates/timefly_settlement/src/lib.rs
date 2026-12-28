@@ -16,6 +16,7 @@
 //! draws what these build.
 
 pub mod buses;
+pub mod courts;
 pub mod finishes;
 pub mod frontages;
 pub mod golf;
@@ -45,6 +46,7 @@ pub mod test_support;
 pub mod textures;
 pub mod tiles;
 pub mod troughs;
+pub mod trucks;
 
 /// What the layout modules took from Bevy's prelude: its maths and transforms, and `default()`.
 mod prelude {
