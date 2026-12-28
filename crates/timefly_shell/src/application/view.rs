@@ -74,6 +74,11 @@ pub struct Underground {
     pub mines: Cavity,
     /// The subway stations near the fly.
     pub stations: Cavity,
+    /// The subway car it is in, which may be over the street as well.
+    pub car: Cavity,
+    /// That car is in a tunnel between two stations. There is nothing to see but the tunnel,
+    /// though its way is made up and may cross other rooms, or dip out of a slope.
+    pub dark: bool,
     /// The rooms of the homes that stand open near the fly. They are over the ground, but as in
     /// a mine their floors are not the terrain's; the street outside is still near, so
     /// [`Self::holds`] leaves them out.
@@ -89,7 +94,9 @@ impl Underground {
     ) -> impl Fn(f64, f64) -> f64 + 'a {
         static SOLID: Cavity = Cavity(Vec::new());
         let hollow = this.map_or(&SOLID, |u| {
-            if Self::at_home(this, from) {
+            if u.car.contains(from) {
+                &u.car
+            } else if Self::at_home(this, from) {
                 &u.homes
             } else if u.stations.contains(from) {
                 &u.stations
@@ -102,7 +109,11 @@ impl Underground {
 
     /// Whether the fly at `p` is in one of them.
     pub fn holds(this: Option<&Self>, p: DVec3) -> bool {
-        this.is_some_and(|u| u.mines.contains(p) || u.stations.contains(p))
+        this.is_some_and(|u| {
+            [&u.mines, &u.stations, &u.car]
+                .iter()
+                .any(|c| c.contains(p))
+        })
     }
 
     /// Whether the fly at `p` is in someone's home: over its floor, not in the open under a

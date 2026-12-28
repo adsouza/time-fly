@@ -23,6 +23,9 @@ pub struct Interior {
     pub plain: Mesh,
     pub glow: Mesh,
     pub woven: Option<Mesh>,
+    /// What shuts the tunnels off a little way past the halls' ends. A train that the fly rides
+    /// goes on through there.
+    pub ends: Mesh,
 }
 
 /// How bright the lamps leave each kind of face.
@@ -32,7 +35,7 @@ impl Light {
     const FLOOR: f32 = 0.84;
     const CEILING: f32 = 0.76;
     const BED: f32 = 0.46;
-    const TUNNEL: f32 = 0.16;
+    pub const TUNNEL: f32 = 0.16;
     /// At the top of a stair from the street.
     const DAY: f32 = 1.05;
 }
@@ -107,6 +110,7 @@ pub(super) struct Works<'a> {
     pub plain: Paint,
     pub glow: Paint,
     pub woven: Paint,
+    ends: Paint,
 }
 
 /// Everything under the street of `plan`, in the metres of its origin.
@@ -120,6 +124,7 @@ pub fn interior(plan: &Plan, station: &Station, era: Era) -> Interior {
         plain: Paint::default(),
         glow: Paint::default(),
         woven: Paint::default(),
+        ends: Paint::default(),
     };
     for wall in plan.walls.iter().filter(|w| plan.is_plain(w.kind)) {
         w.wall(wall);
@@ -148,6 +153,7 @@ pub fn interior(plan: &Plan, station: &Station, era: Era) -> Interior {
         plain: w.plain.mesh(),
         glow: w.glow.mesh(),
         woven: (!w.woven.is_empty()).then(|| w.woven.mesh()),
+        ends: w.ends.mesh(),
     }
 }
 
@@ -214,7 +220,12 @@ impl Works<'_> {
                 up(wall.to, wall.top),
                 up(wall.from, wall.top),
             ];
-            self.plain.quad(q, dim(c[0], lit), up(wall.inward, 0.0));
+            let paint = if self.plan.is_across_a_track(wall) {
+                &mut self.ends
+            } else {
+                &mut self.plain
+            };
+            paint.quad(q, dim(c[0], lit), up(wall.inward, 0.0));
             return;
         }
         let l = Light::WALL;

@@ -17,6 +17,7 @@ use crate::landmarks::enclosure::{self, WallLine};
 use crate::landmarks::lines::{self, Piece, Sections};
 use crate::landmarks::{self, Placed};
 use crate::region::grid::{RegionGrid, RegionSpec};
+use crate::transport::docks;
 use bevy_math::DVec2;
 
 mod clearance;
@@ -80,8 +81,8 @@ pub enum Work {
     Strip(Strip),
     /// A landmark's footprint at the region's age.
     Landmark(Placed),
-    /// Open ground round a ground mark (a Nazca figure): no plant, crop or house, and no
-    /// painted field ([`crate::landmarks::marks::open_areas`]).
+    /// Open ground round a ground mark (a Nazca figure) or of a container dock: no plant, crop or
+    /// house, and no painted field ([`crate::landmarks::marks::open_areas`]).
     Open(landmarks::Area),
     /// A piece of a line landmark's course (the Great Wall) standing at the region's age.
     Wall(Piece),
@@ -295,6 +296,15 @@ impl Works {
                         centre: g.centre,
                         axis: g.axis,
                         half: g.half,
+                    })
+                }))
+                .chain(docks::for_region(spec).into_iter().flat_map(|dock| {
+                    [dock.ground(), dock.basin()].map(|(centre, half)| {
+                        Work::Open(crate::landmarks::Area {
+                            centre,
+                            axis: dock.along(),
+                            half,
+                        })
                     })
                 }))
                 .chain(landmarks::for_region(spec).into_iter().map(Work::Landmark))

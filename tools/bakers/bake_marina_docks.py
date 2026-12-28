@@ -212,14 +212,13 @@ class Drawn:
             at += 36 + size
             yield *box, data[at - size : at]
 
-    def sea(self, around):
-        """What the bounds `around` hold of the drawn sea and the land by it; nothing where no
-        box holds their middle."""
-        w, s, e, n = around
-        x, y = (w + e) / 2, (s + n) / 2
+    def grid(self, x, y):
+        """The drawn shore about a place (degrees): the west and south edges of the box that the
+        game takes there, its cell, and its heights over the sea (m). None where no box holds
+        the place."""
         held = self.tree.query(sh.Point(x, y), "within")
         if not len(held):
-            return sh.Polygon()
+            return None
         east = math.cos(math.radians(y))
         near = np.abs(self.bounds[held] - [x, y, x, y]) * [east, 1, east, 1]
         inside = near.min(1) * M_PER_DEG
@@ -229,7 +228,16 @@ class Drawn:
         )[0]
         west, south, cell, cols, rows, packed = self.boxes[best]
         land = np.frombuffer(zstandard.ZstdDecompressor().decompress(packed), np.int8)
-        land = land.reshape(rows, cols) * STEP_M
+        return west, south, cell, land.reshape(rows, cols) * STEP_M
+
+    def sea(self, around):
+        """What the bounds `around` hold of the drawn sea and the land by it; nothing where no
+        box holds their middle."""
+        w, s, e, n = around
+        held = self.grid((w + e) / 2, (s + n) / 2)
+        if held is None:
+            return sh.Polygon()
+        west, south, cell, land = held
         step = GRID_M / M_PER_DEG
         x = np.arange(w, e, step / math.cos(math.radians((s + n) / 2)))
         y = np.arange(s, n, step)

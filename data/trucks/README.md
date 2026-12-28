@@ -6,7 +6,7 @@ See [OpenStreetMap copyright and attribution](https://www.openstreetmap.org/copy
 It comes by way of the [Overture Maps Foundation](https://overturemaps.org), release 2026-12-16.0.
 
 It lists the highways and slip roads that trucks may never use, such as New York's parkways and
-FDR Drive: 6,079 OpenStreetMap ways, by their ids. The game's container trucks keep off them.
+FDR Drive: 6,080 OpenStreetMap ways, by their ids. The game's container trucks keep off them.
 Desktop and web builds embed it.
 
 - Only ways that the [modern street packs](../roads/modern/README.md) draw as a highway or slip

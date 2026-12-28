@@ -93,6 +93,7 @@ fn everything_the_game_draws_has_a_kind() {
         Find::bus(kind);
     }
     Find::container_truck();
+    Find::container_crane();
     Find::tractor();
     Find::combine_harvester();
     Find::scorpion();

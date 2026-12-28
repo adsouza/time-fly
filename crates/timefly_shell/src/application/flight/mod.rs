@@ -132,6 +132,20 @@ impl FlyEye<'_> {
     }
 }
 
+/// How the vehicle the fly is in has moved in this frame, written in
+/// [`CarrySystems`](super::schedule::CarrySystems) and taken by the fly's camera at once.
+#[derive(Resource, Copy, Clone, Debug, Default, PartialEq)]
+pub struct FlyCarry(pub Option<Carry>);
+
+/// A move of a vehicle with the fly in it.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Carry {
+    /// Where the fly is now.
+    pub pos_m: DVec3,
+    /// How far the vehicle turned about the vertical (radians).
+    pub yaw: f32,
+}
+
 /// The fly over the globe, as a resource.
 #[derive(Resource, Copy, Clone, Debug, PartialEq)]
 pub struct GlobeFlightState(pub GlobeFlight);

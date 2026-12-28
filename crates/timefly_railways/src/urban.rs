@@ -14,8 +14,8 @@ pub enum Style {
     Earth,
     Monorail,
     Suspended,
-    /// An early elevated railway: one row of iron columns under each track, standing in the
-    /// street it runs along.
+    /// An early elevated railway: one row of iron columns under each track, or beside the street
+    /// where it runs along one.
     Elevated,
 }
 
@@ -25,9 +25,6 @@ const ELEVATED_RISE_M: f32 = 6.;
 /// How far the rails of an early railway's masonry arches ran above the street (m): as high as
 /// today's survey has the Berlin Stadtbahn, which still stands on them.
 const ARCHES_RISE_M: f32 = 8.;
-/// How far above the pavement (m) a road no longer counts as the street an elevated railway's
-/// columns stand in.
-const STREET_M: f32 = 1.5;
 
 #[derive(Clone, Copy, Debug)]
 pub struct Survey {
@@ -175,17 +172,16 @@ const GRANITE: [f32; 3] = [0.27, 0.26, 0.24];
 /// out of the street or the ground (m).
 const FOOTING_M: f32 = 1.2;
 const FOOTING_KERB_M: f32 = 0.1;
-/// How far a column may stand to the side of its track (m), and the steps it is tried in.
-const COLUMN_SHIFTS: i32 = 6;
-const COLUMN_SHIFT_M: f32 = 0.15;
-
-/// Where an elevated railway's column stands: how far to the side of its track, and how high
-/// the street under it is above the ground (m).
-#[derive(Clone, Copy, Default)]
-pub(super) struct Foot {
-    aside: f32,
-    street: f32,
-}
+/// How far from its place under the deck a column may stand to keep out of the street (m), and the
+/// steps it is tried in.
+const ASIDE_M: f32 = 14.0;
+const ASIDE_STEP_M: f32 = 0.25;
+/// How far a column may stand from the only track of a deck that it carries alone (m).
+const LEAN_M: f32 = 8.0;
+/// The least that two columns of a bent stand apart (m).
+const APART_M: f32 = 2.5;
+/// How far a column reaches to every side, with a little room at the kerb (m).
+const COLUMN_FOOT_M: f32 = 0.5;
 
 #[derive(Clone, Copy)]
 pub struct Span {
@@ -198,10 +194,13 @@ pub struct Span {
     /// Whether a steel deck has a handrail on its left and on its right.
     pub rails: [bool; 2],
     /// How far to the right the outer tracks lie that stand on this one's bent (m): it has a
-    /// column under the far side of each, and between them where they are far apart. A track by itself has its own.
+    /// column under the far side of each, and between them where they are far apart; beside the
+    /// street where one runs under it. A track by itself has its own.
     pub bent: Option<[f32; 2]>,
 }
 
+/// How far to either side of its outer tracks a steel deck's crossbeam reaches (m).
+const DECK_HALF_M: f32 = 2.14;
 /// How far from its track a steel deck's column stands (m).
 const COLUMN_M: f32 = 1.72;
 /// The most a bent spans from column to column (m).
@@ -280,6 +279,22 @@ impl Beds {
         })
     }
 
+    /// The ground that the tracks take under a deck at `top`, `rise` over the ground, as far as
+    /// `reach` from it: each piece's centre, its direction, and half its length and width (m).
+    pub(super) fn below(&self, top: Vec3, rise: f32, reach: f32) -> Vec<[DVec2; 3]> {
+        const HALF_M: f64 = 2.0;
+        let [bottom, ceiling] = clearance_heights(top.y, rise);
+        self.nearby(top.xz().as_dvec2(), reach.into())
+            .filter_map(|track| track.clip(bottom, ceiling))
+            .map(|(a, b)| [a, b].map(|p| p.xz().as_dvec2()))
+            .filter(|[a, b]| a != b)
+            .map(|[a, b]| {
+                let half = DVec2::new(a.distance(b) / 2.0, HALF_M);
+                [a.midpoint(b), (b - a).normalize(), half]
+            })
+            .collect()
+    }
+
     /// Test a road column's shaft or cap, in uncurved region coordinates.
     pub fn overlaps_box(&self, center: Vec3, half: Vec3, yaw: f32) -> bool {
         let p = center.xz().as_dvec2() - self.center;
@@ -311,12 +326,21 @@ impl Beds {
 pub struct Support {
     pub span: Span,
     pub arch: bool,
+    /// Ground in the region that its columns leave free: each part's centre, the direction of its
+    /// first side, and half its sides (m).
+    pub keep_off: Vec<[DVec2; 3]>,
 }
 
 impl Span {
     pub fn footprint(&self) -> f32 {
         match self.style {
-            Style::Steel => self.columns().fold(0., |far, c| f32::max(far, c.abs())) + 0.88,
+            Style::Steel => {
+                let far = self
+                    .columns()
+                    .iter()
+                    .fold(0., |far, c| f32::max(far, c.abs()));
+                far + 0.88
+            }
             Style::Suspended => 2.4,
             Style::Monorail => 1.2,
             // The footing's corners.
@@ -325,78 +349,62 @@ impl Span {
         }
     }
 
-    /// How far to the right of the track the columns of a steel deck stand (m).
-    fn columns(&self) -> impl Iterator<Item = f32> + use<> {
+    /// How far to the right of the track its columns stand (m) where nothing is in their way.
+    fn columns(&self) -> Vec<f32> {
+        if self.style == Style::Elevated {
+            return vec![0.0];
+        }
         let [left, right] = self.bent.unwrap_or_default();
         let (first, last) = (left - COLUMN_M, right + COLUMN_M);
         let spans = ((last - first) / BENT_SPAN_M).ceil();
-        (0..=spans as u32).map(move |i| first + (last - first) * i as f32 / spans)
+        let column = |i: u32| first + (last - first) * i as f32 / spans;
+        (0..=spans as u32).map(column).collect()
     }
 
-    /// The boxes that the columns take up: their middles from the track, and how far they reach
-    /// to every side.
-    pub(super) fn feet(&self) -> impl Iterator<Item = (f32, f32)> + use<> {
-        let own = self.bent.is_none().then_some((0., self.footprint()));
-        let apart = self.bent.map(|_| self.columns().map(|c| (c, 0.5)));
-        own.into_iter().chain(apart.into_iter().flatten())
+    /// Whether its columns may stand beside the deck, a crossbeam carrying it over the street, and
+    /// how far each reaches to every side (m).
+    pub(super) fn straddles(&self) -> Option<f32> {
+        match self.style {
+            Style::Elevated => Some(self.footprint()),
+            _ => self.bent.map(|_| COLUMN_FOOT_M),
+        }
     }
 
-    /// Whether a road face passes under this span as the street its columns stand in: along
-    /// the line, at the foot of a column under rails at `top`. A street that crosses the line
-    /// stays open. A road face's first two corners run along the road.
-    pub(super) fn street(&self, top: f32, rise: f32, face: &[Vec3; 4]) -> bool {
-        let along = |v: Vec3| v.xz().normalize_or_zero();
-        let level = (face[0].y + face[1].y + face[2].y + face[3].y) * 0.25;
-        (self.style == Style::Elevated || self.bent.is_some())
-            && along(face[1] - face[0]).dot(along(self.b - self.a)).abs() > 0.7
-            && level < top - rise + STREET_M
+    /// The farthest that a column can stand from the track (m).
+    pub(super) fn reach(&self) -> f32 {
+        self.footprint() + ASIDE_M
     }
 
-    /// Where the column under rails at `top` stands. A street's surface lies a little above the
-    /// ground beside it, so a footing across the street's edge would be cut by it: the column
-    /// stands far enough aside to be wholly on the street or wholly off it.
-    pub(super) fn foot(&self, top: Vec3, rise: f32, roads: &[&[[Vec3; 4]]]) -> Foot {
-        let streets: Vec<_> = roads
-            .iter()
-            .flat_map(|faces| faces.iter())
-            .filter(|face| self.street(top.y, rise, face))
-            .collect();
-        let along = (self.b - self.a).normalize_or_zero();
-        let level = |p: Vec3| {
-            let on = streets.iter().filter_map(|face| level_at(face, p));
-            on.fold(None, |high: Option<f32>, y| {
-                Some(high.map_or(y, |h| h.max(y)))
-            })
+    /// How far to the right of the track its columns stand (m), each at the `free` place nearest
+    /// to its own. None where the deck's outer ones have no such place: then the bents before and
+    /// after carry it, as over a street that it crosses. The narrow deck of a single track may
+    /// lean on one column.
+    pub(super) fn stands(&self, free: impl Fn(f32) -> bool) -> Vec<f32> {
+        let own = self.columns();
+        let last = own.len() - 1;
+        let place = |i: usize| {
+            let column = own[i];
+            // It keeps to its side of the middle between it and the next one.
+            let room =
+                |next: Option<&f32>| next.map_or(ASIDE_M, |n| ((n - column).abs() - APART_M) * 0.5);
+            let left = room(i.checked_sub(1).map(|i| &own[i]));
+            let right = room(own.get(i + 1));
+            // Away from the street first.
+            let out = if i == 0 { -1.0 } else { 1.0 };
+            (0..=(ASIDE_M / ASIDE_STEP_M) as u32)
+                .flat_map(|step| [out, -out].map(|way| way * step as f32 * ASIDE_STEP_M))
+                .filter(|&aside| -left <= aside && aside <= right)
+                .map(|aside| column + aside)
+                .find(|&at| free(at))
         };
-        let stand = |aside: f32| {
-            let half = FOOTING_M * 0.5;
-            let corners = [(-1., -1.), (-1., 1.), (1., 1.), (1., -1.), (0., 0.)]
-                .map(|(u, v)| level(top + self.side * (aside + u * half) + along * (v * half)));
-            let on = corners.iter().flatten().count();
-            (on == 0 || on == corners.len()).then(|| Foot {
-                aside,
-                street: corners
-                    .iter()
-                    .flatten()
-                    .fold(0., |high, y| f32::max(high, y - (top.y - rise))),
-            })
-        };
-        (0..=COLUMN_SHIFTS)
-            .flat_map(|i| [i, -i])
-            .find_map(|i| stand(i as f32 * COLUMN_SHIFT_M))
-            .unwrap_or_default()
+        let stands: Vec<_> = (0..=last).map(place).collect();
+        let single = self.bent.is_none_or(|[left, right]| left == right);
+        match (stands[0], stands[last]) {
+            (Some(_), Some(_)) => stands.into_iter().flatten().collect(),
+            (Some(one), None) | (None, Some(one)) if single && one.abs() < LEAN_M => vec![one],
+            _ => Vec::new(),
+        }
     }
-}
-
-/// The height of a road face at `p` in plan, if it reaches there.
-fn level_at(&[a, b, c, d]: &[Vec3; 4], p: Vec3) -> Option<f32> {
-    [[a, b, c], [a, c, d]].into_iter().find_map(|[a, b, c]| {
-        let (u, v, w) = ((b - a).xz(), (c - a).xz(), (p - a).xz());
-        let area = u.perp_dot(v);
-        let (s, t) = (w.perp_dot(v) / area, u.perp_dot(w) / area);
-        (area.abs() > 1e-6 && s >= 0. && t >= 0. && s + t <= 1.)
-            .then_some(a.y + (b.y - a.y) * s + (c.y - a.y) * t)
-    })
 }
 
 impl Structure {
@@ -422,7 +430,11 @@ impl Structure {
         let arch = style == Style::Brick
             && a.xz().length_squared() < 800. * 800.
             && beds.clear(b, rise[1], footprint);
-        Some(Support { span, arch })
+        Some(Support {
+            span,
+            arch,
+            keep_off: Vec::new(),
+        })
     }
 
     fn urban_deck(&mut self, span: Span) {
@@ -539,8 +551,8 @@ impl Structure {
         }
     }
 
-    /// `foot` is where an elevated railway's column stands.
-    pub(super) fn urban_support(&mut self, support: &Support, arch: bool, foot: Foot) {
+    /// `stands` is where the columns of a steel deck do ([`Span::stands`]).
+    pub(super) fn urban_support(&mut self, support: &Support, arch: bool, stands: &[f32]) {
         let Span {
             a,
             b,
@@ -577,16 +589,23 @@ impl Structure {
             self.beam(a - y * (ha + 2.), a - y * 1.55, side, 1.1, 1.2, CONCRETE);
             self.beam(a - y * 1.85, a - y * 1.45, side, 1.8, 1.5, CONCRETE);
         } else if style == Style::Elevated {
-            self.street_column(a, along, side, ha, foot, near);
+            for &aside in stands {
+                self.street_column(a, along, side, ha, aside, near);
+            }
         } else if arch {
             self.arch(a, b, side, rise);
         } else {
             let foot = a - y * (ha + 3.);
             if style == Style::Steel {
-                for column in support.span.columns() {
+                let [left, right] = support.span.bent.unwrap_or_default();
+                let (left, right) = (left - DECK_HALF_M, right + DECK_HALF_M);
+                let under_deck = |c: f32| left < c && c < right;
+                for &column in stands {
                     let post = side * column;
-                    self.beam(foot + post, a + post - y, side, 0.42, 0.46, IRON);
-                    if near {
+                    // Beside the deck, it ends at the crossbeam.
+                    let head = if under_deck(column) { 1.0 } else { 1.18 };
+                    self.beam(foot + post, a + post - y * head, side, 0.42, 0.46, IRON);
+                    if near && under_deck(column) {
                         for dir in [-1., 1.] {
                             let knee = a + post - y * 3.;
                             self.beam(
@@ -600,12 +619,19 @@ impl Structure {
                         }
                     }
                 }
-                let [left, right] = support.span.bent.unwrap_or_default();
-                let deep = if right > left { 0.9 } else { 0.48 };
+                let ends = [
+                    stands.iter().fold(left, |far, c| far.min(c - 0.3)),
+                    stands.iter().fold(right, |far, c| far.max(c + 0.3)),
+                ];
+                let deep = if ends[1] - ends[0] > 2.0 * DECK_HALF_M {
+                    0.9
+                } else {
+                    0.48
+                };
                 let under = a - y * (1.16 + deep * 0.5);
                 self.beam(
-                    under + side * (left - 2.14),
-                    under + side * (right + 2.14),
+                    under + side * ends[0],
+                    under + side * ends[1],
                     along,
                     0.55,
                     deep,
@@ -624,34 +650,35 @@ impl Structure {
         }
     }
 
-    /// A single iron column under the track, on a square foot over a granite footing, its head
-    /// flaring out to the girders on both sides and along the track. The rails run `rise` above
-    /// the ground.
+    /// A single iron column on a square foot over a granite footing, `aside` to the right of the
+    /// track. Under the track its head flares out to the girders on both sides and along it;
+    /// beside the track a beam carries them. The rails run `rise` above the ground.
     fn street_column(
         &mut self,
         top: Vec3,
         along: Vec3,
         side: Vec3,
         rise: f32,
-        foot: Foot,
+        aside: f32,
         near: bool,
     ) {
         let y = Vec3::Y;
-        let head = top + side * foot.aside;
+        let head = top + side * aside;
         let ground = head - y * rise;
+        let under_deck = aside.abs() < 1.9;
         self.beam(ground - y * 3., head - y * 1.2, side, 0.42, 0.42, IRON);
         self.beam(
-            top - side * 2.14 - y * 1.4,
-            top + side * 2.14 - y * 1.4,
+            top + side * (aside - 0.3).min(-DECK_HALF_M) - y * 1.4,
+            top + side * (aside + 0.3).max(DECK_HALF_M) - y * 1.4,
             along,
             0.4,
-            0.44,
+            if under_deck { 0.44 } else { 0.7 },
             IRON,
         );
         if !near {
             return;
         }
-        let footing = ground + y * (foot.street + FOOTING_KERB_M);
+        let footing = ground + y * FOOTING_KERB_M;
         self.beam(
             ground - y * 0.5,
             footing,
@@ -662,16 +689,19 @@ impl Structure {
         );
         self.beam(footing, footing + y * 0.55, side, 0.74, 0.74, IRON);
         let neck = head - y * 2.9;
-        for sign in [-1., 1.] {
-            for (reach, across) in [
-                (side * (1.9 - foot.aside * sign), along),
-                (along * 1.6, side),
-            ] {
-                // Two straights stand in for the bracket's curve.
-                let knee = head + reach * (sign * 0.4) - y * 2.0;
-                self.beam(neck, knee, across, 0.2, 0.24, RUST);
-                self.beam(knee, head + reach * sign - y * 1.4, across, 0.2, 0.24, RUST);
+        let mut bracket = |reach: Vec3, across: Vec3| {
+            // Two straights stand in for the bracket's curve.
+            let knee = head + reach * 0.4 - y * 2.0;
+            self.beam(neck, knee, across, 0.2, 0.24, RUST);
+            self.beam(knee, head + reach - y * 1.4, across, 0.2, 0.24, RUST);
+        };
+        if under_deck {
+            for sign in [-1., 1.] {
+                bracket(side * (1.9 * sign - aside), along);
+                bracket(along * (1.6 * sign), side);
             }
+        } else {
+            bracket(side * (-1.6 * aside.signum()), along);
         }
     }
 

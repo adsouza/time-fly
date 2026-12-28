@@ -241,3 +241,11 @@ The old emirate seat is represented at Suleja from 1829. In February 1979 the to
 The Futian library dates the first written use of the name Shenzhen to 1410. The municipal history locates Shenzhenxu at Dongmen. Neither locates this settlement at the modern civic centre. The pinned OHM node there is recorded as an unverified historical location. The independently documented settlements at Dongmen and Nantou retain their own positions and dates. [Futian library](https://www.szftlib.org.cn/zyts/ftwx/ftys/content/post_1234455.html) · [Shenzhen municipal history](https://drc.sz.gov.cn/ywb/szfj/whys/content/post_9319950.html)
 
 The independent Neolithic record for nearby Ulucak Höyük covers about 6850–5670 BCE. The excavators distinguish a later Early Chalcolithic occupation after a gap. The Pleiades location attests only the Neolithic phase. [Çevik and Erdoğu, radiocarbon series](https://www.maajournal.com/index.php/maa/article/view/153) · [Ulucak excavation report](https://www.hurefemuzecilik.com/images/projelerimiz/kemalpasa-sempozyum-kitabi.pdf#page=43)
+
+## Frontier towns of the American West
+
+`frontier_towns.json` holds 58 mining camps, cattle railheads and river and stage towns of the American West, each with the
+years its main street was of timber. They are drawn as such streets, false fronts, boardwalks, saloon and all
+(`timefly_core::settlement::frontier_town`), while the recorded cities (Denver, San Francisco) keep their brick. The points
+are Wikidata's. The years run from the town's founding or its last rebuilding in timber to 1915, or to the fire after which
+it was rebuilt in brick or left empty. The areas are estimates.
