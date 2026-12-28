@@ -1,4 +1,4 @@
-//! The recorded shopping streets round a tile
+//! The mapped shopping streets round a tile
 //! ([`shop_streets`](timefly_core::settlement::city::shop_streets)), laid on its ground: which
 //! parts of a building's wall hold shops.
 
@@ -8,7 +8,7 @@ use timefly_core::deep_time::YearCe;
 use timefly_core::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 use timefly_core::lookup::examined;
 use timefly_core::region::frame::FrameBasis;
-use timefly_core::settlement::city::shop_streets::{MIDDLE, RADIUS_M, recorded, runs};
+use timefly_core::settlement::city::shop_streets::{ShopStreets, covers, shipped};
 use timefly_core::settlement::city::survey::MappedBlocks;
 use timefly_core::settlement::layout::OrientedRect;
 use timefly_core::spatial::TileRect;
@@ -40,7 +40,8 @@ struct Run {
 pub struct ShopRuns<'a> {
     basis: &'a FrameBasis,
     blocks: &'a MappedBlocks,
-    year: YearCe,
+    /// `None` in a year the table tells nothing of.
+    streets: Option<&'static ShopStreets>,
     runs: Vec<Run>,
     cells: CellMap<(i32, i32), Vec<usize>>,
 }
@@ -58,12 +59,16 @@ impl<'a> ShopRuns<'a> {
         rect: &TileRect,
         year: YearCe,
     ) -> Self {
+        let streets = covers(year).then(shipped);
         let mut found = Self {
             basis,
             blocks,
-            year,
+            streets,
             runs: Vec::new(),
             cells: CellMap::default(),
+        };
+        let Some(streets) = streets else {
+            return found;
         };
         let local = |[lat, lon]: [f64; 2]| {
             let at = basis.dir_to_local(geo_to_render(latlon_to_geo(lat, lon)));
@@ -71,11 +76,10 @@ impl<'a> ShopRuns<'a> {
         };
         let lo = DVec2::from(rect.min_m) - OVER_M;
         let hi = DVec2::from(rect.min_m) + rect.size_m + OVER_M;
-        let away = |middle: DVec2| middle.distance((lo + hi) * 0.5);
-        if local(MIDDLE).is_none_or(|m| away(m) > RADIUS_M + rect.size_m) {
-            return found;
-        }
-        for run in runs() {
+        let mid = (lo + hi) * 0.5;
+        let (lat, lon) = geo_to_latlon(render_to_geo(basis.local_to_dir(mid.x, mid.y)));
+        // As far as the tile's corners, for its sides needn't run north and east.
+        for run in streets.near(lat, lon, mid.distance(hi)) {
             let (Some(from), Some(to)) = (local(run.from), local(run.to)) else {
                 continue;
             };
@@ -97,17 +101,11 @@ impl<'a> ShopRuns<'a> {
         found
     }
 
-    /// The parts with shops of the wall from `a` to `b`, which faces `out`; `None` where nothing
-    /// is recorded and they have to be guessed.
+    /// The parts with shops of the wall from `a` to `b`, which faces `out`; `None` where the
+    /// table has none and doesn't know the city's shops well, so they have to be guessed.
     pub fn on(&self, a: DVec2, b: DVec2, out: DVec2) -> Option<Vec<(DVec2, DVec2)>> {
-        if self.runs.is_empty() {
-            return None;
-        }
+        let streets = self.streets?;
         let mid = (a + b) * 0.5;
-        let (lat, lon) = geo_to_latlon(render_to_geo(self.basis.local_to_dir(mid.x, mid.y)));
-        if !recorded(lat, lon, self.year) {
-            return None;
-        }
         let len = a.distance(b);
         let axis = (b - a) / len;
         let mut spans = Vec::new();
@@ -130,6 +128,10 @@ impl<'a> ShopRuns<'a> {
             if hi > lo && !self.hidden(a + axis * (lo + hi) * 0.5, out, away) {
                 spans.push((lo, hi));
             }
+        }
+        if spans.is_empty() {
+            let (lat, lon) = geo_to_latlon(render_to_geo(self.basis.local_to_dir(mid.x, mid.y)));
+            return streets.known(lat, lon).then(Vec::new);
         }
         spans.sort_by(|p, q| p.0.total_cmp(&q.0));
         let mut joined: Vec<(f64, f64)> = Vec::new();
@@ -170,8 +172,8 @@ mod tests {
     use super::*;
     use timefly_core::region::frame::RegionFrame;
 
-    /// Shops on the right of a street that runs 40 m along x from the origin, in Manhattan.
-    fn street<'a>(basis: &'a FrameBasis, blocks: &'a MappedBlocks, year: i32) -> ShopRuns<'a> {
+    /// Shops on the right of a street that runs 40 m along x from the origin.
+    fn street<'a>(basis: &'a FrameBasis, blocks: &'a MappedBlocks) -> ShopRuns<'a> {
         let run = Run {
             from: DVec2::ZERO,
             axis: DVec2::X,
@@ -181,15 +183,14 @@ mod tests {
         ShopRuns {
             basis,
             blocks,
-            year: YearCe(year.into()),
+            streets: Some(shipped()),
             runs: vec![run],
             cells: cells.collect(),
         }
     }
 
     fn manhattan() -> FrameBasis {
-        let [lat, lon] = MIDDLE;
-        let center = geo_to_render(latlon_to_geo(lat, lon));
+        let center = geo_to_render(latlon_to_geo(40.785, -73.965));
         RegionFrame { center }.basis()
     }
 
@@ -199,7 +200,7 @@ mod tests {
     #[test]
     fn a_wall_has_shops_where_they_are_recorded() {
         let (basis, open) = (manhattan(), MappedBlocks::default());
-        let shops = street(&basis, &open, 2020);
+        let shops = street(&basis, &open);
         let [a, b] = WALL;
         let parts = shops.on(a, b, DVec2::NEG_Y).unwrap();
         assert_eq!(parts, [(DVec2::new(0.0, 12.0), b)]);
@@ -209,8 +210,16 @@ mod tests {
         assert!(shops.on(a + over, b + over, DVec2::Y).unwrap().is_empty());
         let far = DVec2::new(0.0, 25.0);
         assert!(shops.on(a + far, b + far, DVec2::NEG_Y).unwrap().is_empty());
-        // Before the record starts nothing is known.
-        assert!(street(&basis, &open, 1929).on(a, b, DVec2::NEG_Y).is_none());
+    }
+
+    #[test]
+    fn where_few_shops_are_known_the_other_walls_are_guessed() {
+        let center = geo_to_render(latlon_to_geo(30.0500, 31.2400));
+        let (cairo, open) = (RegionFrame { center }.basis(), MappedBlocks::default());
+        let shops = street(&cairo, &open);
+        let [a, b] = WALL;
+        assert_eq!(shops.on(a, b, DVec2::NEG_Y).unwrap().len(), 1);
+        assert_eq!(shops.on(a, b, DVec2::Y), None);
     }
 
     #[test]
@@ -223,11 +232,35 @@ mod tests {
             DVec2::new(50.0, 16.0),
             DVec2::new(-20.0, 16.0),
         ]);
-        let shops = street(&basis, &blocks, 2020);
+        let shops = street(&basis, &blocks);
         let [a, b] = WALL.map(|p| p + DVec2::new(0.0, 13.0));
         assert!(shops.on(a, b, DVec2::NEG_Y).unwrap().is_empty());
         // Its own outline may reach past the box it is drawn as, but not by a whole row of rooms.
         let [a, b] = WALL.map(|p| p + DVec2::new(0.0, 3.0));
         assert_eq!(shops.on(a, b, DVec2::NEG_Y).unwrap().len(), 1);
+    }
+
+    /// The shops round the middle of a 1 km tile centred on `(lat, lon)`.
+    fn known(lat: f64, lon: f64, year: f64) -> Option<usize> {
+        let center = geo_to_render(latlon_to_geo(lat, lon));
+        let (basis, open) = (RegionFrame { center }.basis(), MappedBlocks::default());
+        let rect = TileRect {
+            min_m: [-500.0, -500.0],
+            size_m: 1_000.0,
+        };
+        let shops = ShopRuns::round(&basis, &open, &rect, YearCe(year));
+        shops.on(DVec2::ZERO, DVec2::X * 10.0, DVec2::Y)?;
+        Some(shops.runs.len())
+    }
+
+    #[test]
+    fn a_tile_takes_the_shopping_streets_round_it() {
+        // The West End, Richmond Park, and years or cities the table doesn't tell of.
+        let west_end = known(51.5150, -0.1420, 2026.0).unwrap();
+        assert!(west_end > 100, "{west_end}");
+        let park = known(51.4420, -0.2750, 2026.0).unwrap();
+        assert!(park < 10, "{park}");
+        assert_eq!(known(51.5150, -0.1420, 1929.0), None);
+        assert_eq!(known(39.9100, 116.4000, 2026.0), None);
     }
 }

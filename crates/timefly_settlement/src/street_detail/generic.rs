@@ -13,11 +13,12 @@ use timefly_core::settlement::city::street_detail::{
 };
 use timefly_geom::Builder;
 
+use super::signals::MAST_POLE;
 use super::{
     CANAL_CLEAR_M, CROSSING_DEPTH_M, CROSSING_REACH_M, CYCLE_TRACK_M, Cycle, Ground,
-    JUNCTION_REACH_M, Junction, KERB, KERB_M, Kind, LampStyle, MAST_POLE, Markings, Mounting,
-    PAINT_RISE, POLE, Piece, Placed, SIDEWALK, SIGN, SIGNAL_CROSSING_M, Street, Style, heading,
-    quad_up, trim_m, turn, v3, wall, yaw,
+    JUNCTION_REACH_M, Junction, KERB, KERB_M, Kind, LampStyle, Markings, Mounting, PAINT_RISE,
+    POLE, Piece, Placed, SIDEWALK, SIGN, SIGNAL_CROSSING_M, Street, Style, heading, quad_up,
+    trim_m, turn, v3, wall, yaw,
 };
 
 const LAMP_POST: [u8; 3] = [46, 50, 52];
