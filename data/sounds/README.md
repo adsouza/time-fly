@@ -72,7 +72,9 @@ The music itself is in `crates/timefly_score/data/`: `deep_time.mid`, over the g
 also over the globe, by `tools/music/compose_ages.py`; and `clouds/*.mid`, one short piece for each
 part of the world, by `tools/music/compose_clouds.py`. `loading.mid` is the web page's loading music, which
 `tools/music/compose_loading.py` writes together with the recording the page plays,
-`packaging/web/loading-music.mp3`. The libraries have no sitar, koto, oud, erhu or gamelan, so
+`packaging/web/loading-music.mp3`. `vehicles/minibus_song_*.ogg`, the film songs of Karachi's minibuses,
+are `tools/music/compose_minibus.py`'s: written for the game too, and recorded as a bus's speakers
+would play them. The libraries have no sitar, koto, oud, erhu or gamelan, so
 their nearest relatives play. The `beast_*` files are not recordings: `tools/music/beasts.py` makes
 them. So does `tools/music/machines.py` the electric and electronic ones (guitar, bass, organ,
 electric piano, clavinet, synthesisers, the log drum and the drum machine in `drum_kit_*`).

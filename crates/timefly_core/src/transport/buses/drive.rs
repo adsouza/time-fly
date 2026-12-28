@@ -32,6 +32,8 @@ const STOPS: f64 = 0.75;
 const WAITS: f64 = 0.55;
 /// How long (s) it stands at a stop, and at a red light before it asks for green.
 const AT_STOP_S: [f64; 2] = [6.0, 14.0];
+/// How long (s) one stands for a passenger who waved it down.
+const HAILED_S: [f64; 2] = [2.0, 6.0];
 const AT_RED_S: [f64; 2] = [2.0, 9.0];
 /// The gap (m) a bus leaves to the one it halts behind.
 const GAP_M: f64 = 3.0;

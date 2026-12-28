@@ -1,12 +1,12 @@
-//! The double-deckers of each age of London: which drive in a year, and how big and how fast
-//! each is.
+//! The kinds of bus: London's double-deckers of every age and Karachi's painted minibuses, and
+//! how big and how fast each is.
 //!
 //! Sizes: London Transport Museum's garden seat bus of 1881 and Routemaster RM1737, and
 //! Wikipedia's pages on the AEC NS, AEC Regent III RT and MCW Metrobus. The sources leave out how
-//! far apart the axles are, and the knifeboard bus's size: those are close to photographs.
-use crate::deep_time::CalendarYear;
+//! far apart the axles are, and the sizes of the knifeboard bus and the minibus: those are close
+//! to photographs.
 
-/// A make of double-decker.
+/// A make of bus.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Kind {
     /// Two horses, and one long bench along the roof: from the Great Exhibition's year.
@@ -20,6 +20,8 @@ pub enum Kind {
     Metrobus,
     /// Today's low-floor bus.
     LowFloor,
+    /// Karachi's W-11 minibus: a small truck under a body of painted steel.
+    Minibus,
 }
 
 /// How big a bus is and how it drives.
@@ -32,13 +34,16 @@ pub struct Build {
     pub wheelbase_m: f64,
     /// The speeds (m/s) it drives at on a clear road, from the slowest driver to the fastest.
     pub cruise: [f64; 2],
+    /// How far (m) it drives, more or less, from one passenger who waves it down along the road
+    /// to the next. `None` if it only halts at its stops.
+    pub hailed_m: Option<f64>,
 }
 
-/// The buses of a year, each with its share of them.
+/// The buses of a town in a year, each with its share of them.
 pub type Mix = &'static [(Kind, f64)];
 
 impl Kind {
-    pub const ALL: [Kind; 7] = [
+    pub const ALL: [Kind; 8] = [
         Kind::Knifeboard,
         Kind::GardenSeat,
         Kind::Ns,
@@ -46,6 +51,7 @@ impl Kind {
         Kind::Routemaster,
         Kind::Metrobus,
         Kind::LowFloor,
+        Kind::Minibus,
     ];
 
     pub const fn build(self) -> Build {
@@ -59,12 +65,18 @@ impl Kind {
             Kind::Metrobus => (9.7, 2.5, 5.0, [7.2, 9.1]),
             // Up to 20 mph, most of London's limit now.
             Kind::LowFloor => (10.9, 2.75, 5.4, [7.4, 8.9]),
+            // They race each other for passengers.
+            Kind::Minibus => (7.3, 1.25, 3.85, [10.0, 13.5]),
         };
         Build {
             length_m,
             front_m,
             wheelbase_m,
             cruise,
+            hailed_m: match self {
+                Kind::Minibus => Some(450.0),
+                _ => None,
+            },
         }
     }
 
@@ -72,47 +84,11 @@ impl Kind {
     pub const fn has_horses(self) -> bool {
         matches!(self, Kind::Knifeboard | Kind::GardenSeat)
     }
-
-    /// The double-deckers on London's streets in `year`: none before 1851, when seats along the
-    /// roof became general.
-    pub fn in_year(year: CalendarYear) -> Mix {
-        const LAST: [(i32, Mix); 7] = [
-            (1850, &[]),
-            (1880, &[(Kind::Knifeboard, 1.0)]),
-            (1910, &[(Kind::GardenSeat, 1.0)]),
-            (1938, &[(Kind::Ns, 1.0)]),
-            (1958, &[(Kind::Rt, 1.0)]),
-            // The last RTs ran until 1979.
-            (1979, &[(Kind::Routemaster, 0.85), (Kind::Rt, 0.15)]),
-            (2005, &[(Kind::Routemaster, 0.6), (Kind::Metrobus, 0.4)]),
-        ];
-        LAST.iter()
-            .find(|(last, _)| year <= *last)
-            .map_or(&[(Kind::LowFloor, 1.0)], |(_, mix)| mix)
-    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn every_stop_from_1857_has_its_own_buses() {
-        let most = |year| {
-            let mix = Kind::in_year(CalendarYear(year));
-            let top = mix.iter().max_by(|a, b| a.1.total_cmp(&b.1));
-            top.map(|(kind, _)| *kind)
-        };
-        assert_eq!(most(1820), None);
-        assert_eq!(most(1857), Some(Kind::Knifeboard));
-        assert_eq!(most(1900), Some(Kind::GardenSeat));
-        assert_eq!(most(1929), Some(Kind::Ns));
-        assert_eq!(most(1950), Some(Kind::Rt));
-        assert_eq!(most(1974), Some(Kind::Routemaster));
-        assert_eq!(most(1991), Some(Kind::Routemaster));
-        let now = Kind::in_year(CalendarYear::PRESENT);
-        assert_eq!(now, [(Kind::LowFloor, 1.0)]);
-    }
 
     #[test]
     fn axles_are_under_the_bus_and_horses_are_slow() {
