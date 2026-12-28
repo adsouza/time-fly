@@ -114,7 +114,7 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
         side_m: if look.steam { 0.75 } else { 0.68 },
         rise_m: if look.steam { [0.15, 0.5] } else { [0.1, 0.45] },
         rise_power: 2.6,
-        rocker_m: hull.draft_m as f32 * 0.7,
+        rocker_m: [hull.draft_m as f32 * 0.7; 2],
         fullness: if look.steam { 4.0 } else { 7.0 },
         floor: 0.6,
         lopsided_m: 0.0,

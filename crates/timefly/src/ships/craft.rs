@@ -98,8 +98,8 @@ pub struct Lines {
     /// How much higher the sheer is at the stern and at the bow, and how late it rises.
     pub rise_m: [f32; 2],
     pub rise_power: f32,
-    /// How far up the ends of the bottom curve.
-    pub rocker_m: f32,
+    /// How far up the bottom curves at the stern and at the bow.
+    pub rocker_m: [f32; 2],
     /// How full the ends are: the power of the station that the beam falls off with.
     pub fullness: f32,
     /// The bottom's width as a share of the sheer's.
@@ -107,6 +107,10 @@ pub struct Lines {
     /// How far to port the middle of the hull bows out of the line between its ends.
     pub lopsided_m: f32,
 }
+
+/// How high (m) over the waterline an open boat's floor lies: the water's surface is drawn right
+/// through the hull, and would stand in a lower one.
+pub const FLOOR_M: f32 = 0.1;
 
 /// Stations along a hull.
 const STATIONS: usize = 24;
@@ -131,7 +135,7 @@ impl Lines {
     }
 
     pub fn bottom_m(&self, u: f32) -> f32 {
-        -self.draft_m + self.rocker_m * u.abs().powi(3)
+        -self.draft_m + self.rocker_m[usize::from(u > 0.0)] * u.abs().powi(3)
     }
 
     /// Half the width at the sheer.
@@ -193,14 +197,19 @@ impl Lines {
         }
     }
 
-    /// The open well between two stations: its floor, and the inside of its sides.
+    /// The open well between two stations: its floor at [`FLOOR_M`], and the inside of its sides.
     pub fn well(&self, b: &mut Builder, from: f32, to: f32) {
-        const FLOOR: f32 = 0.2;
         let u = |s: f32| from + (to - from) * s;
-        b.sheet(1, 10, |s, t| self.at(u(s), 1.0 - 2.0 * t, FLOOR, 0.03));
+        let floor = |u: f32| {
+            let bottom = self.bottom_m(u);
+            ((FLOOR_M - bottom) / (self.sheer_m(u) - bottom)).max(0.05)
+        };
+        b.sheet(1, 10, |s, t| {
+            self.at(u(s), 1.0 - 2.0 * t, floor(u(s)), 0.03)
+        });
         for side in [-1.0, 1.0] {
             b.sheet(1, 10, |s, t| {
-                self.at(u(s), side, 1.0 - (1.0 - FLOOR) * t, 0.03)
+                self.at(u(s), side, 1.0 + (floor(u(s)) - 1.0) * t, 0.03)
             });
         }
     }

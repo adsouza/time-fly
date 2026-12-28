@@ -17,7 +17,7 @@ use bevy::prelude::*;
 use timefly_core::discoveries::Find;
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::geo::{GeoDir, geo_to_render};
-use timefly_core::landmarks::canals::{Piece, for_region, shipped_courses};
+use timefly_core::landmarks::canals::{Piece, for_region, shipped_courses, shoal_m};
 use timefly_core::maritime::harbours::Berth;
 use timefly_core::maritime::motion::{slot_seed, sway};
 use timefly_core::maritime::rounds::{Channel, Service, Traffic, traffic};
@@ -106,7 +106,10 @@ fn local(spec: &RegionSpec, at: GeoDir) -> Option<DVec2> {
 /// lead into; with the reach each canal is of.
 fn channels(place: &BoatingPlace, pieces: &[Piece], spec: &RegionSpec) -> Vec<(String, Channel)> {
     let canals = pieces.iter().filter(|p| place.holds(&p.reach)).map(|p| {
-        let half_m = (0..p.points.len()).map(|i| p.half_width(i)).collect();
+        // Clear of a sloping bank's foot.
+        let half_m = (0..p.points.len())
+            .map(|i| (p.half_width(i) - shoal_m(p)).max(0.5))
+            .collect();
         let canal = Channel {
             points: p.points.clone(),
             half_m,
