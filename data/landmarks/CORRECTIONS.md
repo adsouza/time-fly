@@ -2884,7 +2884,21 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The real mine has 16 floors and 25 miles of tunnels. Here a few chambers lie beside one incline at the real slope of 1 in 1.8.
 * The chambers' sizes, the lights and the nets' heights are guesses.
 
-### New York's outdoor pools of 1936 (rank 2094)
+### Acme Koala sign and bottling works, New York (ranks 2094 and 2095)
+
+* The real sign reads "Pepsi:Cola". Here it reads "Acme:Koala", in letters drawn after the real ones (owner's request, 2026-12-28). So the bottle has a koala on its label, and the board that says "Trade Mark, Reg. U.S. Pat. Off." says "Trade Mark, No Refunds".
+* The new bottle came in "the 1970s": 1975 stands for that. The older bottle's shape is a guess.
+* Until the mid-1940s the sign was 60 by 120 feet and also read "5c", with a blue edge. The game doesn't stop in those years, so it isn't modelled.
+* The bottling plant's two halls are squared up from an aerial photograph of 1996. Their heights, walls and windows are guesses. The newer halls north of them, along Anable Basin, aren't modelled.
+* From 2004 to 2009 the sign stood a little south of its present place, on the building site. The game doesn't stop in those years.
+
+### Long Island gantries, New York (rank 2096)
+
+* The southern pair goes back to 1904 and was rebuilt twice. Both pairs start in 1925 here.
+* 1978 stands for "the 1970s", when the last car floats ran.
+* Heights are read off photographs against the mapped outlines. The float bridges under the gantries are guesses, and the barges aren't modelled.
+
+### New York's outdoor pools of 1936 (rank 2097)
 
 * Eleven pools opened between 24 June and 17 August 1936. Each stage has the year of an opening, a closing, a rebuilding or a change of use, though the slider stops at only a few of them.
 * Stand-ins for years nobody gives: Hamilton Fish drained 1990 (paid for in 1987, reopened June 1992), Astoria's diving pool dry from 1985 (closed "in the 1980s"), Betsy Head shut 1980 (three years before it reopened), Lyons's diving pool empty from 2010, Jackie Robinson's play area 2005 (there by 2007), Highbridge's sprays 2020, and turf at Sunset Park and Betsy Head 2021.

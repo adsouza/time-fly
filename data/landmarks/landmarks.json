@@ -190857,8 +190857,284 @@
       ]
     },
     {
-      "id": "newyorkcity-hamilton-fish-pool",
+      "id": "newyorkcity-acme-koala-works",
       "rank": 2094,
+      "group": "gantry-plaza",
+      "name": "Acme Koala Bottling Works",
+      "category": "other architecture",
+      "anchor": [
+        40.74709,
+        -73.957313
+      ],
+      "yaw_deg": 207.6,
+      "footprint": {
+        "rect": [
+          131,
+          96
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1940,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-acme-koala-works",
+            "phase": "embossed"
+          },
+          "caption": "neon sign on the roof of the bottling plant",
+          "top_m": 30,
+          "sources": [
+            "https://a860-gpp.nyc.gov/downloads/jw827b93q?locale=en (New York City Landmarks Preservation Commission, 2016: 49 feet by 150, letters up to 44 feet, a 50-foot bottle; on the bottling plant's roof by August 1940; new bottle in the 1970s; rebuilt 1993; taken down 2004; in the park since 2009)",
+            "https://en.wikipedia.org/wiki/Pepsi-Cola_sign (the real sign, which reads \"Pepsi:Cola\")",
+            "The project's owner: the sign reads \"Acme Koala\" in this game, lettered like the real one",
+            "New York City orthophoto of 1996 (NYC OTI, through the city's Now & Then map): the plant's halls and the sign's struts along the river front",
+            "Builder's estimates: the plant's heights, walls and windows, and the older bottle's shape"
+          ]
+        },
+        {
+          "from": 1975,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-acme-koala-works",
+            "phase": "swirled"
+          },
+          "caption": "new bottle on the neon sign",
+          "top_m": 30,
+          "sources": [
+            "https://a860-gpp.nyc.gov/downloads/jw827b93q?locale=en (New York City Landmarks Preservation Commission, 2016: 49 feet by 150, letters up to 44 feet, a 50-foot bottle; on the bottling plant's roof by August 1940; new bottle in the 1970s; rebuilt 1993; taken down 2004; in the park since 2009)",
+            "https://en.wikipedia.org/wiki/Pepsi-Cola_sign (the real sign, which reads \"Pepsi:Cola\")",
+            "The project's owner: the sign reads \"Acme Koala\" in this game, lettered like the real one",
+            "New York City orthophoto of 1996 (NYC OTI, through the city's Now & Then map): the plant's halls and the sign's struts along the river front",
+            "Builder's estimates: the plant's heights, walls and windows, and the older bottle's shape",
+            "The year stands for \"the 1970s\""
+          ]
+        },
+        {
+          "from": 2004,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-acme-koala-works",
+            "phase": "swirled"
+          },
+          "caption": "plant sold and its sign taken down",
+          "sources": [
+            "https://a860-gpp.nyc.gov/downloads/jw827b93q?locale=en (New York City Landmarks Preservation Commission, 2016: 49 feet by 150, letters up to 44 feet, a 50-foot bottle; on the bottling plant's roof by August 1940; new bottle in the 1970s; rebuilt 1993; taken down 2004; in the park since 2009)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-acme-koala-sign",
+      "rank": 2095,
+      "group": "gantry-plaza",
+      "name": "Acme Koala Sign",
+      "category": "other architecture",
+      "anchor": [
+        40.74756,
+        -73.957704
+      ],
+      "yaw_deg": 198.6,
+      "footprint": {
+        "rect": [
+          48,
+          8
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 2009,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-acme-koala-sign"
+          },
+          "caption": "neon sign of 1940, from the roof of the old bottling plant",
+          "top_m": 20.6,
+          "sources": [
+            "https://a860-gpp.nyc.gov/downloads/jw827b93q?locale=en (New York City Landmarks Preservation Commission, 2016: 49 feet by 150, letters up to 44 feet, a 50-foot bottle; on the bottling plant's roof by August 1940; new bottle in the 1970s; rebuilt 1993; taken down 2004; in the park since 2009)",
+            "https://en.wikipedia.org/wiki/Pepsi-Cola_sign (the real sign, which reads \"Pepsi:Cola\")",
+            "The project's owner: the sign reads \"Acme Koala\" in this game, lettered like the real one",
+            "USDA NAIP orthophoto of 2024 (public domain, via Microsoft Planetary Computer): the place and bearing",
+            "Photographs on Wikimedia Commons (heights measured against the published sizes): the letters' style, the bottle and the frame"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-long-island-gantries-north",
+      "rank": 2096,
+      "group": "gantry-plaza",
+      "name": "Long Island Gantries",
+      "category": "engineering",
+      "anchor": [
+        40.7447801,
+        -73.9587545
+      ],
+      "yaw_deg": 193.5,
+      "footprint": {
+        "rect": [
+          41,
+          29
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 2.0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1925,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-long-island-gantries-north",
+            "phase": "bridges"
+          },
+          "caption": "gantries that lifted float bridges for railroad barges",
+          "top_m": 14.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gantry_Plaza_State_Park (the gantries of 1925; the park opened in May 1998)",
+            "http://members.trainweb.com/bedt/indloco/lirrlic.html (the float bridges, rebuilt in 1925; the last car floats in the 1970s)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Photographs on Wikimedia Commons (heights measured against the outlines)",
+            "Builder's estimates: the float bridges"
+          ]
+        },
+        {
+          "from": 1978,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-long-island-gantries-north",
+            "phase": "idle"
+          },
+          "caption": "idle since the last car floats",
+          "top_m": 14.6,
+          "sources": [
+            "http://members.trainweb.com/bedt/indloco/lirrlic.html (the float bridges, rebuilt in 1925; the last car floats in the 1970s)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Photographs on Wikimedia Commons (heights measured against the outlines)",
+            "Builder's estimates: the year, and what was left of the wharf"
+          ]
+        },
+        {
+          "from": 1998,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-long-island-gantries-north",
+            "phase": "park"
+          },
+          "caption": "kept as the centerpiece of a riverside park",
+          "top_m": 14.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gantry_Plaza_State_Park (the gantries of 1925; the park opened in May 1998)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Photographs on Wikimedia Commons (heights measured against the outlines)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-long-island-gantries-south",
+      "rank": 2096,
+      "group": "gantry-plaza",
+      "name": "Long Island Gantries, South",
+      "category": "engineering",
+      "anchor": [
+        40.7441171,
+        -73.9596283
+      ],
+      "yaw_deg": 192.5,
+      "footprint": {
+        "rect": [
+          33,
+          29
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 2.0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1925,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-long-island-gantries-south",
+            "phase": "bridges"
+          },
+          "caption": "gantries that lifted float bridges for railroad barges",
+          "top_m": 14.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gantry_Plaza_State_Park (the gantries of 1925; the park opened in May 1998)",
+            "http://members.trainweb.com/bedt/indloco/lirrlic.html (the float bridges, rebuilt in 1925; the last car floats in the 1970s)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Photographs on Wikimedia Commons (heights measured against the outlines)",
+            "Builder's estimates: the float bridges"
+          ]
+        },
+        {
+          "from": 1978,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-long-island-gantries-south",
+            "phase": "idle"
+          },
+          "caption": "idle since the last car floats",
+          "top_m": 14.6,
+          "sources": [
+            "http://members.trainweb.com/bedt/indloco/lirrlic.html (the float bridges, rebuilt in 1925; the last car floats in the 1970s)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Photographs on Wikimedia Commons (heights measured against the outlines)",
+            "Builder's estimates: the year, and what was left of the wharf"
+          ]
+        },
+        {
+          "from": 1998,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-long-island-gantries-south",
+            "phase": "park"
+          },
+          "caption": "kept as the centerpiece of a riverside park",
+          "top_m": 14.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gantry_Plaza_State_Park (the gantries of 1925; the park opened in May 1998)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Photographs on Wikimedia Commons (heights measured against the outlines)"
+          ]
+        }
+      ],
+      "part_of": "newyorkcity-long-island-gantries-north"
+    },
+    {
+      "id": "newyorkcity-hamilton-fish-pool",
+      "rank": 2097,
       "group": "new-york-pools",
       "name": "Hamilton Fish Pool",
       "category": "parks & attractions",
@@ -190930,7 +191206,7 @@
     },
     {
       "id": "newyorkcity-thomas-jefferson-pool",
-      "rank": 2094,
+      "rank": 2097,
       "group": "new-york-pools",
       "name": "Thomas Jefferson Pool",
       "category": "parks & attractions",
@@ -190988,7 +191264,7 @@
     },
     {
       "id": "newyorkcity-astoria-pool",
-      "rank": 2094,
+      "rank": 2097,
       "group": "new-york-pools",
       "name": "Astoria Pool",
       "category": "parks & attractions",
@@ -191102,7 +191378,7 @@
     },
     {
       "id": "newyorkcity-lyons-pool",
-      "rank": 2094,
+      "rank": 2097,
       "group": "new-york-pools",
       "name": "Lyons Pool",
       "category": "parks & attractions",
@@ -191187,7 +191463,7 @@
     },
     {
       "id": "newyorkcity-highbridge-pool",
-      "rank": 2094,
+      "rank": 2097,
       "group": "new-york-pools",
       "name": "Highbridge Pool",
       "category": "parks & attractions",
@@ -191259,7 +191535,7 @@
     },
     {
       "id": "newyorkcity-sunset-park-pool",
-      "rank": 2094,
+      "rank": 2097,
       "group": "new-york-pools",
       "name": "Sunset Park Pool",
       "category": "parks & attractions",
@@ -191358,7 +191634,7 @@
     },
     {
       "id": "newyorkcity-crotona-pool",
-      "rank": 2094,
+      "rank": 2097,
       "group": "new-york-pools",
       "name": "Crotona Pool",
       "category": "parks & attractions",
@@ -191443,7 +191719,7 @@
     },
     {
       "id": "newyorkcity-mccarren-park-pool",
-      "rank": 2094,
+      "rank": 2097,
       "group": "new-york-pools",
       "name": "McCarren Park Pool",
       "category": "parks & attractions",
@@ -191516,7 +191792,7 @@
     },
     {
       "id": "newyorkcity-betsy-head-pool",
-      "rank": 2094,
+      "rank": 2097,
       "group": "new-york-pools",
       "name": "Betsy Head Pool",
       "category": "parks & attractions",
@@ -191629,7 +191905,7 @@
     },
     {
       "id": "newyorkcity-jackie-robinson-pool",
-      "rank": 2094,
+      "rank": 2097,
       "group": "new-york-pools",
       "name": "Jackie Robinson Pool",
       "category": "parks & attractions",
@@ -191715,7 +191991,7 @@
     },
     {
       "id": "newyorkcity-red-hook-pool",
-      "rank": 2094,
+      "rank": 2097,
       "group": "new-york-pools",
       "name": "Red Hook Pool",
       "category": "parks & attractions",
