@@ -1,0 +1,392 @@
+//! The elevated stations round the fly and the trains of their lines. The table and the timetable
+//! are [`timefly_core::transport::elevated`]'s, the models [`timefly_railways::subway::raised`]'s.
+//!
+//! The tracks are drawn with the region's others, by [`crate::railways`], which says where it has
+//! laid them ([`ElevatedLines`]). A station stands on its deck, so it waits for that.
+
+use std::collections::BTreeMap;
+use std::sync::Arc;
+
+use bevy::math::{DVec2, DVec3};
+use bevy::prelude::*;
+use bevy::tasks::{AsyncComputeTaskPool, Task};
+use timefly_core::flight::obstacles::Obstacle;
+use timefly_core::terrain::{curvature_drop_m, drawn_ground_m};
+use timefly_core::transport::elevated::decks::Decks;
+use timefly_core::transport::elevated::near_by;
+use timefly_core::transport::elevated::trips::{Moment, Run, runs};
+use timefly_railways::elevated::Rails;
+use timefly_railways::subway::Era;
+use timefly_railways::subway::raised::{Raised, RaisedModel};
+use timefly_railways::subway::trains::{OpenWay, Pose, slide_m};
+
+use super::trains::{Consist, Frame, Heard, Running, nearest};
+use super::{Paints, finished, part};
+use crate::railways::ElevatedLines;
+use crate::scatter::ScatterAnchor;
+use crate::scene::{REGION_SUN_DIRECTION, TERRAIN_LAYER};
+use crate::terrain::TerrainScene;
+
+/// How far (m) from the fly a station is drawn at all, and with its small parts; past those it
+/// stays as it is for a while longer.
+const FAR_M: f64 = 3_000.0;
+const NEAR_M: f64 = 500.0;
+const KEEP_M: f64 = 80.0;
+/// How far (m) from the fly the trains are drawn, and heard.
+const TRAINS_M: f64 = 1_100.0;
+const HEARD_M: f64 = 450.0;
+/// The stations are looked up again once the fly has moved this far (m).
+const LOOK_AGAIN_M: f64 = 25.0;
+
+/// A station as it is drawn.
+struct Drawn {
+    raised: Arc<Raised>,
+    /// With its small parts, and solid.
+    near: bool,
+    solid: Vec<Obstacle>,
+    root: Entity,
+}
+
+struct Built {
+    raised: Arc<Raised>,
+    near: bool,
+    model: RaisedModel,
+    solid: Vec<Obstacle>,
+}
+
+#[derive(Default)]
+struct Station {
+    drawn: Option<Drawn>,
+    building: Option<Task<Built>>,
+}
+
+/// The lines' trains, and the ways they take over the tracks as laid.
+struct Timetable {
+    runs: Arc<Vec<Run>>,
+    /// By run and leg.
+    ways: Vec<Vec<Option<OpenWay>>>,
+    /// The tracks are drawn as low as the Earth curves away from here.
+    center: DVec2,
+}
+
+impl Timetable {
+    fn new(runs: Option<Arc<Vec<Run>>>, decks: &Decks, rails: &Rails) -> Self {
+        let runs = runs.unwrap_or_else(|| Arc::new(runs_of(decks)));
+        let ways = runs.iter().map(|run| {
+            let legs = run.trip.legs.iter();
+            legs.map(|leg| OpenWay::new(rails.way(&decks.way(leg))))
+                .collect()
+        });
+        Self {
+            ways: ways.collect(),
+            center: rails.center,
+            runs,
+        }
+    }
+}
+
+fn runs_of(decks: &Decks) -> Vec<Run> {
+    runs(decks.year)
+}
+
+struct Train {
+    running: Running,
+    leg: usize,
+    origin: DVec3,
+    side: f32,
+}
+
+#[derive(Default)]
+pub(super) struct Elevated {
+    lines: Option<(Arc<Decks>, Arc<Rails>)>,
+    looked_from: Option<DVec2>,
+    stations: BTreeMap<usize, Station>,
+    timetable: Option<Timetable>,
+    planning: Option<Task<Timetable>>,
+    /// By run and number.
+    trains: BTreeMap<(usize, u64), Train>,
+    clock_s: Option<f64>,
+}
+
+impl Elevated {
+    /// Takes everything down; whether there was anything.
+    pub fn clear(&mut self, commands: &mut Commands) -> bool {
+        let old = std::mem::take(self);
+        let any = !old.stations.is_empty();
+        for station in old.stations.into_values() {
+            station.take_down(commands);
+        }
+        for train in old.trains.into_values() {
+            train.running.take_away(commands);
+        }
+        any
+    }
+
+    /// What the fly meets at the stations by it.
+    pub fn solid(&self) -> impl Iterator<Item = Obstacle> + '_ {
+        let drawn = self.stations.values().filter_map(|s| s.drawn.as_ref());
+        drawn.flat_map(|d| d.solid.iter().copied())
+    }
+
+    /// Takes note of where the tracks are laid now.
+    pub fn follow(&mut self, commands: &mut Commands, lines: Option<&ElevatedLines>) {
+        let Some(lines) = lines else {
+            return;
+        };
+        let same = self
+            .lines
+            .as_ref()
+            .is_some_and(|(_, rails)| Arc::ptr_eq(rails, &lines.rails));
+        if same {
+            return;
+        }
+        let (decks, rails) = (Arc::clone(&lines.decks), Arc::clone(&lines.rails));
+        for drawn in self.stations.values().filter_map(|s| s.drawn.as_ref()) {
+            let anchor = anchor(&drawn.raised, &rails);
+            commands.entity(drawn.root).insert(anchor);
+        }
+        let runs = self.timetable.as_ref().map(|t| Arc::clone(&t.runs));
+        self.lines = Some((Arc::clone(&decks), Arc::clone(&rails)));
+        self.looked_from = None;
+        self.planning = Some(
+            AsyncComputeTaskPool::get().spawn(async move { Timetable::new(runs, &decks, &rails) }),
+        );
+    }
+
+    /// Starts building the stations the fly has come near and takes down those it has left, and
+    /// draws what is built. Whether what the fly may meet has changed.
+    pub fn build(
+        &mut self,
+        commands: &mut Commands,
+        meshes: &mut Assets<Mesh>,
+        paints: &Paints,
+        scene: &TerrainScene,
+        eye: DVec2,
+    ) -> bool {
+        let Some((decks, rails)) = &self.lines else {
+            return false;
+        };
+        let moved = self
+            .looked_from
+            .is_none_or(|p| p.distance(eye) > LOOK_AGAIN_M);
+        let mut changed = false;
+        if moved {
+            self.looked_from = Some(eye);
+            let basis = scene.grid.spec.frame().basis();
+            let mut old = std::mem::take(&mut self.stations);
+            for (index, station, site) in near_by(&basis, decks.year, eye, FAR_M + KEEP_M) {
+                let away = site.anchor.distance(eye);
+                let mut own = match old.remove(&index) {
+                    Some(own) => own,
+                    None if away < FAR_M => Station::default(),
+                    None => continue,
+                };
+                let is_near = own.drawn.as_ref().map(|d| d.near);
+                let near = away < NEAR_M + if is_near == Some(true) { KEEP_M } else { 0.0 };
+                if is_near != Some(near) && own.building.is_none() {
+                    let laid = own.drawn.as_ref().map(|d| Arc::clone(&d.raised));
+                    let (grid, settings) = (Arc::clone(&scene.grid), scene.settings);
+                    let decks = Arc::clone(decks);
+                    let sun = REGION_SUN_DIRECTION;
+                    let task = async move {
+                        let raised = laid.unwrap_or_else(|| {
+                            let ground =
+                                |p: DVec2| f64::from(drawn_ground_m(&grid, &settings, p.x, p.y, 0));
+                            Arc::new(Raised::new(station, index, &site, &decks, ground))
+                        });
+                        let (model, solid) =
+                            raised.build(station, Era { year: decks.year }, near, sun);
+                        Built {
+                            raised,
+                            near,
+                            model,
+                            solid,
+                        }
+                    };
+                    own.building = Some(AsyncComputeTaskPool::get().spawn(task));
+                }
+                self.stations.insert(index, own);
+            }
+            for station in old.into_values() {
+                changed = true;
+                station.take_down(commands);
+            }
+        }
+        for station in self.stations.values_mut() {
+            let Some(built) = finished(&mut station.building) else {
+                continue;
+            };
+            let root = commands
+                .spawn((
+                    anchor(&built.raised, rails),
+                    part(meshes.add(built.model.body), &paints.iron),
+                ))
+                .id();
+            if let Some(glow) = built.model.glow {
+                commands.spawn((
+                    part(meshes.add(glow), &paints.globes),
+                    bevy::light::NotShadowCaster,
+                    ChildOf(root),
+                ));
+            }
+            let drawn = Drawn {
+                raised: built.raised,
+                near: built.near,
+                // From farther off nothing of it can be met.
+                solid: if built.near { built.solid } else { Vec::new() },
+                root,
+            };
+            if let Some(old) = station.drawn.replace(drawn) {
+                commands.entity(old.root).despawn();
+            }
+            // The fly may have come or gone meanwhile.
+            self.looked_from = None;
+            changed = true;
+        }
+        changed
+    }
+
+    /// Moves the trains round the fly.
+    pub fn run_trains(&mut self, frame: &mut Frame) {
+        if let Some(timetable) = finished(&mut self.planning) {
+            self.timetable = Some(timetable);
+        }
+        let Some(timetable) = &self.timetable else {
+            return;
+        };
+        frame.yard.open(frame.era);
+        let clock_s = frame.clock_s;
+        let last_s = self.clock_s.replace(clock_s).unwrap_or(clock_s);
+        let mut old = std::mem::take(&mut self.trains);
+        for (index, run) in timetable.runs.iter().enumerate() {
+            for moment in run.at(clock_s) {
+                let Some(way) = &timetable.ways[index][moment.leg] else {
+                    continue;
+                };
+                let key = (index, moment.number);
+                let middle = way.point(moment.nose_m - run.length_m() / 2.0).0;
+                let known = old.contains_key(&key);
+                let keep = if known { KEEP_M } else { 0.0 };
+                if middle.distance(frame.eye) > TRAINS_M + keep {
+                    continue;
+                }
+                let mut train = old.remove(&key);
+                // Going back, its last car is the first.
+                if train.as_ref().is_some_and(|t| t.leg != moment.leg)
+                    && let Some(turned) = train.take()
+                {
+                    turned.running.take_away(frame.commands);
+                }
+                let going = Going {
+                    run,
+                    moment: &moment,
+                    way,
+                    center: timetable.center,
+                };
+                let Some(mut train) = train.or_else(|| going.spawn(frame, middle)) else {
+                    continue;
+                };
+                going.place(frame, &mut train, last_s);
+                self.trains.insert(key, train);
+            }
+        }
+        for train in old.into_values() {
+            train.running.take_away(frame.commands);
+        }
+    }
+}
+
+/// Where a station is hung: as low as the tracks beside it are drawn.
+fn anchor(raised: &Raised, rails: &Rails) -> ScatterAnchor {
+    let away = raised.origin.xz().distance(rails.center);
+    ScatterAnchor {
+        local_m: raised.origin - DVec3::Y * curvature_drop_m(away),
+    }
+}
+
+impl Station {
+    fn take_down(self, commands: &mut Commands) {
+        if let Some(drawn) = self.drawn {
+            commands.entity(drawn.root).despawn();
+        }
+    }
+}
+
+/// A train on its way.
+struct Going<'a> {
+    run: &'a Run,
+    moment: &'a Moment,
+    way: &'a OpenWay,
+    center: DVec2,
+}
+
+impl Going<'_> {
+    fn poses(&self, origin: DVec3) -> Vec<Pose> {
+        let run = self.run;
+        let cars = self
+            .way
+            .cars(run.stock, run.cars, self.moment.nose_m, origin);
+        let lowered = cars.map(|mut pose| {
+            let place = origin.xz() + pose.at.xz().as_dvec2();
+            pose.at.y -= curvature_drop_m(place.distance(self.center)) as f32;
+            pose
+        });
+        lowered.collect()
+    }
+
+    /// Which side its platform is on, if it comes to one: 1 its right, -1 its left.
+    fn side(&self) -> Option<f32> {
+        let call = self.moment.call.filter(|c| c.station.is_some())?;
+        Some(-call.side as f32)
+    }
+
+    fn spawn(&self, frame: &mut Frame, origin: DVec3) -> Option<Train> {
+        let run = self.run;
+        let consist = Consist {
+            stock: run.stock,
+            cars: run.cars,
+            routes: &run.routes,
+            number: self.moment.number,
+            outdoors: true,
+        };
+        let side = self.side().unwrap_or(1.0);
+        let root = (
+            ScatterAnchor { local_m: origin },
+            // The anchor only moves what has a place.
+            Transform::default(),
+            bevy::camera::visibility::RenderLayers::layer(TERRAIN_LAYER),
+        );
+        let running = Running::spawn(frame, &consist, &self.poses(origin), side, root)?;
+        Some(Train {
+            running,
+            leg: self.moment.leg,
+            origin,
+            side,
+        })
+    }
+
+    fn place(&self, frame: &mut Frame, train: &mut Train, last_s: f64) {
+        let (run, moment) = (self.run, self.moment);
+        let poses = self.poses(train.origin);
+        let eye = (frame.eye - train.origin).as_vec3();
+        train.side = self.side().unwrap_or(train.side);
+        let open = slide_m(run.stock) * moment.doors as f32;
+        train.running.place(frame, eye, &poses, open, train.side);
+        let near = nearest(&poses, eye);
+        if f64::from(near.distance(eye)) > HEARD_M {
+            train.running.hush(frame.commands);
+            return;
+        }
+        let from = Heard {
+            origin: train.origin,
+            train: near,
+            doors: near,
+            level: 0.0,
+        };
+        train.running.sound(frame, run.stock, moment.stage, &from);
+        from.doors(frame, run.sounds(moment.number, last_s, frame.clock_s));
+    }
+}
+
+#[cfg(test)]
+mod tests;

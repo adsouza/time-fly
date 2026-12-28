@@ -6,6 +6,7 @@
 //! reaches it, so like the station it is painted as bright as the lamps leave it.
 
 mod cars;
+mod open;
 mod riders;
 mod shape;
 #[cfg(test)]
@@ -16,6 +17,7 @@ use bevy_mesh::Mesh;
 use timefly_core::transport::subway::trains::{Moment, Service, Stock};
 
 pub use cars::{fleet, signs};
+pub use open::OpenWay;
 
 use super::{Era, Plan, TUNNEL_M};
 
@@ -64,6 +66,8 @@ pub struct Pose {
     pub at: Vec3,
     /// Its turn about the vertical from facing along `x`.
     pub yaw: f32,
+    /// How far its front is up from level.
+    pub pitch: f32,
     /// It is a last car, with its cab behind.
     pub turned: bool,
     /// How far (0 to 1) it has come out of the tunnel into the station's light.
@@ -156,6 +160,7 @@ impl Way {
             Pose {
                 at: Vec3::new(mid.x, self.floor, mid.y),
                 yaw: (-dir.y).atan2(dir.x) + if turned { std::f32::consts::PI } else { 0.0 },
+                pitch: 0.0,
                 turned,
                 lit: ((to - from) / long).clamp(0.0, 1.0),
                 shown: s - half < hall + TUNNEL_M as f32 && s + half > -(TUNNEL_M as f32),
