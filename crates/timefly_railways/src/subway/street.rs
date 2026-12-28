@@ -7,11 +7,11 @@
 
 use bevy_math::{Vec2, Vec3};
 use bevy_mesh::Mesh;
-use timefly_core::transport::subway::{STAIR_HALF_M, Station};
+use timefly_core::transport::subway::{Design, STAIR_HALF_M, Station};
 
 use super::letters::{self, Board};
 use super::paint::{ALL, Paint, STANDING, dim, rgb};
-use super::{Era, Plan, Run};
+use super::{Era, Plan, Run, city_hall};
 
 /// How high (m) a stair's top step lies over the drawn ground: level with the paving.
 pub(super) const SIDEWALK_M: f32 = 0.24;
@@ -32,6 +32,13 @@ pub struct Street {
 pub fn street(plan: &Plan, station: &Station, era: Era) -> Street {
     let mut iron = Paint::default();
     let mut globes = Paint::default();
+    if station.design == Design::CityHall {
+        city_hall::park(plan, &mut iron, &mut globes);
+        return Street {
+            iron: iron.mesh(),
+            globes: globes.mesh(),
+        };
+    }
     for (i, run) in plan.runs.iter().enumerate() {
         let Some(exit) = run.street else {
             continue;
@@ -53,15 +60,7 @@ fn railing(iron: &mut Paint, run: &Run) {
     // Just behind the stair's tiles, which would flicker in one plane with it.
     let mid = STAIR_HALF_M as f32 + CURB_WIDE_M / 2.0 + 0.012;
     let far = run.open + CURB_WIDE_M / 2.0 + 0.012;
-    // The threshold: what is behind the top step where the street stops short of it or lies lower.
-    let (deep, back) = (0.5, 0.45);
-    iron.block(
-        run.at(-back / 2.0, 0.0, run.top.y + 0.012 - deep / 2.0),
-        up(run.along.perp()),
-        Vec3::new(STAIR_HALF_M as f32, deep / 2.0, back / 2.0),
-        stone,
-        STANDING,
-    );
+    threshold(iron, run);
     let sides = [
         ((0.0, mid), (far, mid)),
         ((far, mid), (far, -mid)),
@@ -116,6 +115,18 @@ fn railing(iron: &mut Paint, run: &Run) {
         );
         iron.ball(post + Vec3::Y * 1.19, 0.075, green, green);
     }
+}
+
+/// What is behind the top step where the street stops short of it or lies lower.
+pub(super) fn threshold(iron: &mut Paint, run: &Run) {
+    let (deep, back) = (0.5, 0.45);
+    iron.block(
+        run.at(-back / 2.0, 0.0, run.top.y + 0.012 - deep / 2.0),
+        up(run.along.perp()),
+        Vec3::new(STAIR_HALF_M as f32, deep / 2.0, back / 2.0),
+        rgb(0x9d9a92),
+        STANDING,
+    );
 }
 
 fn lamps(iron: &mut Paint, globes: &mut Paint, run: &Run, era: Era, exit: bool, index: usize) {

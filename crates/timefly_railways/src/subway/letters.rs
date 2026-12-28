@@ -68,7 +68,8 @@ pub(super) fn width(text: &str, height: f32) -> f32 {
     (n * (WIDE + 1.0) - 1.0) * height / HIGH
 }
 
-/// A sign's face: the middle of it, the way its lines run and the way it faces.
+/// A sign's face: the middle of it, the way its lines run and the way it faces, which are at a
+/// right angle.
 #[derive(Clone, Copy)]
 pub(super) struct Board {
     pub centre: Vec3,
@@ -78,7 +79,7 @@ pub(super) struct Board {
 
 impl Board {
     pub fn at(&self, p: Vec2, out: f32) -> Vec3 {
-        self.centre + self.along * p.x + Vec3::Y * p.y + self.out * out
+        self.centre + self.along * p.x + self.out.cross(self.along) * p.y + self.out * out
     }
 
     /// The board that faces the other way, `thick` metres behind this one.

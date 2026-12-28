@@ -2348,8 +2348,8 @@ the staged assets.
 
 ## New York subway stations
 
-[`nyc_subway.json`](railways/nyc_subway.json) holds the 280 underground stations of the
-New York City Subway and 1,138 stairs down to them from the sidewalk. It is a separate database
+[`nyc_subway.json`](railways/nyc_subway.json) holds the underground stations of the
+New York City Subway, 275 with Grand Central and Times Square as one each, and 1,138 stairs down to them from the sidewalk. It is a separate database
 under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), embedded in every build.
 
 - Where each entrance is, whether people may go in by it, and the stations' names, lines and
@@ -2376,10 +2376,20 @@ stairs lead straight to the platform, as the first subway's do.
 **What is left out.** Stations above the ground or in an open cut; elevators, escalators and
 entrances inside buildings (where a station has no other, stairs stand on the sidewalk by the
 door); 30 stairs with no way in past the neighbouring stations; closed stations; and the
-passages between stations. Today's entrances stand in every year from the station's opening.
+passages between stations, but for those of the two below. Today's entrances stand in every year from the station's opening.
 West 4th Street and 145th Street are one station each here, with two halls one over the other.
 The lower platform of 50th Street on the Eighth Avenue line has no stair of its own, and is reached
 across the tracks.
+
+**Three stations by hand.** Grand Central's three lines and Times Square's four are each one
+station, joined by concourses that [`subway_joined.py`](../tools/bakers/subway_joined.py) lays under
+the streets where the real ones lie; their widths and ends are drawn by eye. The first City Hall
+station (1904, closed in 1945) is not in the table:
+[`city_hall.rs`](../crates/timefly_core/src/transport/subway/city_hall.rs) builds it from the plan of
+1904 and the photographs of the
+[Historic American Engineering Record](https://nycsubway.org/wiki/The_Interborough_Subway_(Historic_American_Engineering_Record)),
+both in the public domain. The west one of its two
+stairs is taken away in 1945; the other stands to this day.
 
 A row has its lengths in metres, `x` east and `y` north of `at`, and its depths under the datum,
 the lowest ground over it. `Station` in
