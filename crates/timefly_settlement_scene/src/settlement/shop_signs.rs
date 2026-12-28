@@ -504,7 +504,7 @@ pub fn build_sign_atlas(lang: SignLanguage) -> Image {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use timefly_core::settlement::city::shopfronts::ANCIENT_SHOP_START;
+    use timefly_core::settlement::city::shopfronts::{ANCIENT_SHOP_END, ANCIENT_SHOP_START};
 
     #[test]
     fn sign_atlas_renders_every_language_without_notdef_and_with_badges() {
@@ -515,12 +515,12 @@ mod tests {
         for lang in SignLanguage::ALL {
             let mut renderer = SignRenderer::new(lang);
             let mut data = vec![0u8; (SHOP_ATLAS_W * SHOP_ATLAS_H * 4) as usize];
-            let start = if lang.is_classical() {
-                ANCIENT_SHOP_START as u16
+            let (start, end) = if lang.is_classical() {
+                (ANCIENT_SHOP_START as u16, ANCIENT_SHOP_END as u16)
             } else {
-                0
+                (0, SHOPS.len() as u16)
             };
-            for id in start..SHOPS.len() as u16 {
+            for id in start..end {
                 let text = shop_name(id, lang);
                 let layout = renderer.fit_layout(text, lang, (220.0, 48.0));
                 for line in layout.lines() {

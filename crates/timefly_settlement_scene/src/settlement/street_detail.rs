@@ -636,6 +636,7 @@ mod tests {
                 era: ShopEra::Modern,
                 emblem: PharmacyEmblem::GreenCross,
                 wire_to: None,
+                patio: false,
             },
             rack(20.0),
             rack(40.0),
