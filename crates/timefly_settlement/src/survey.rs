@@ -623,6 +623,8 @@ pub struct Survey {
     /// Retained copy of elevated road levels (`-lift`) for vertical building-viaduct checks;
     /// cleared in `TileJob::finish()` once modern buildings have been seated.
     pub viaduct_levels: Arc<SurveyGround<f32>>,
+    // The road surfaces that raised roads' walls and edge lines keep off, released before streaming meshes.
+    pub carriageways: Arc<Vec<crate::roads::openings::Carriageway>>,
     pub blocks: Arc<MappedBlocks>,
     pub factory_zones: crate::industry::FactoryZones,
     pub decks: Arc<SurveyGround>,
@@ -693,6 +695,7 @@ impl Survey {
 
     pub fn finish_roof_paint(&mut self) {
         crate::roads::freeway::check_columns(self);
+        crate::roads::openings::open_edges(self);
         self.prune_orphan_elevated_solids();
         let raster = Arc::make_mut(&mut self.roofs);
         // Reservations include unplaced modern proxies and neighbouring tiles.
@@ -1059,7 +1062,7 @@ impl Inputs {
             return;
         }
         if site.factory_point {
-            placed.push(batch.factory(row, site, &outline.flat));
+            placed.push(batch.factory(row, site));
         } else {
             let solid = batch.solid(row, site, outline, footing, survey);
             push_solid(survey, site.anchor, solid);
@@ -1483,7 +1486,7 @@ impl<'a> Batch<'a> {
     }
 
     /// A works building drawn from the kit for a point mapped as a factory.
-    fn factory(&self, row: &Row, site: &Site, flat: &[DVec2]) -> crate::tiles::PlacedBuilding {
+    fn factory(&self, row: &Row, site: &Site) -> crate::tiles::PlacedBuilding {
         use timefly_core::settlement::{
             Building, OrientedRect, architecture::Design, layout::MATERIAL_BAKED_BRICK,
         };
@@ -1492,29 +1495,28 @@ impl<'a> Batch<'a> {
         let seed = (row.id ^ (row.id >> 32)) as u32;
         let climate =
             timefly_core::settlement::climate_at(&source.grid, self.age, anchor.x, anchor.y, seed);
-        let ground_m = flat
-            .iter()
-            .chain(std::iter::once(&anchor))
-            .map(|p| drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0))
-            .fold(f32::INFINITY, f32::min)
-            - crate::tiles::BUILDING_EMBED_M;
+        let footprint = OrientedRect {
+            centre: anchor.to_array(),
+            half: [site.w, site.l],
+            yaw: 0.,
+        };
+        let mesh = self.family.mesh(form, climate);
+        let (ground_m, platform_base_m) = crate::tiles::works_levels(mesh, &footprint, |[x, z]| {
+            drawn_ground_m(&source.grid, &source.settings, x, z, 0)
+        });
         crate::tiles::PlacedBuilding {
             building: Building {
                 form,
                 material: MATERIAL_BAKED_BRICK,
-                footprint: OrientedRect {
-                    centre: anchor.to_array(),
-                    half: [site.w, site.l],
-                    yaw: 0.,
-                },
+                footprint,
                 height_m: if row.height > 0. { row.height } else { 12. },
             },
             ground_m,
             seed,
             kit: self.kit,
-            mesh: self.family.mesh(form, climate),
-            platform_base_m: None,
-            stone_platform: false,
+            mesh,
+            platform_base_m,
+            platform: crate::tiles::PlatformFace::Foundation,
             temperate: climate == timefly_core::settlement::Climate::Temperate,
             band: crate::tiles::Band::Any,
             block_offset: [0.0; 3],

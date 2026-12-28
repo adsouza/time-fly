@@ -43,12 +43,12 @@ use super::material::{
 use super::meshes::balconies;
 use super::meshes::{
     MESHES, ROUND_BLOCK_MESHES, Skyline, TOWN_HOUSES, aerial_meshes, block_mesh,
-    building_transform, city_block_mesh, form_meshes, platform_mesh, regional_index,
-    round_block_mesh, street_block, town_house,
+    building_transform, city_block_mesh, form_meshes, foundation_mesh, platform_mesh,
+    regional_index, round_block_mesh, street_block, town_house,
 };
 use super::textures::ensure_kit_textures;
 use super::tiles::{
-    Band, PLATFORM_MARGIN_M, PlacedBuilding, STREET_BLOCK_DETAIL_M, SettlementSettings,
+    Band, PlacedBuilding, PlatformFace, STREET_BLOCK_DETAIL_M, SettlementSettings,
     SettlementTileKey, SettlementTiles, ShownTile, TileLayout, city_block_packed,
     tier_ranges_scaled,
 };
@@ -117,6 +117,8 @@ pub struct SettlementAssets {
     pub street_blocks: Vec<[Handle<Mesh>; 2]>,
     /// A raised building's platform: a unit box ([`platform_mesh`]).
     pub platform: Handle<Mesh>,
+    /// A foundation on a slope ([`foundation_mesh`]), for the full tier and the block tier.
+    pub foundation: [Handle<Mesh>; 2],
     /// Each kit family's full-tier material, by [`KitId`].
     pub materials: Vec<Handle<SettlementMaterial>>,
     pub finishes: Vec<Handle<SettlementMaterial>>,
@@ -191,6 +193,7 @@ pub(super) fn load_settlement_assets(
             .map(|skyline| [false, true].map(|distant| meshes.add(street_block(skyline, distant))))
             .collect(),
         platform: meshes.add(platform_mesh()),
+        foundation: [false, true].map(|block| meshes.add(foundation_mesh(block))),
         finishes: {
             let modern_base = kits
                 .families
@@ -460,22 +463,27 @@ pub fn spawn_building_scaled(
     if let Some(street) = street {
         building.insert(street);
     }
-    // The platform is the building's child, so it shows and hides with it. It casts no shadow,
-    // so the shadow passes keep R8's count of shadow-casting forms.
+    let id = building.id();
+    // The platform is the building's child, so it shows and hides with it. A raised site's casts
+    // no shadow, so the shadow passes keep R8's count of shadow-casting forms; a foundation is
+    // the foot of its building's walls, whose shadow would start short of them without it.
     if let Some(local) = platform_transform(b) {
         // A stone-faced platform is walled in the kit's baked brick (the Tairona's terraces,
         // the Diquís cobble-faced mounds).
-        let tag = if b.stone_platform {
+        let tag = if b.platform == PlatformFace::Stone {
             tagged(MATERIAL_BAKED_BRICK.0, false)
         } else {
             tag
         };
-        let platform = if block {
+        let foundation = b.platform == PlatformFace::Foundation;
+        let platform = if foundation {
+            assets.foundation[usize::from(block)].clone()
+        } else if block {
             assets.block.clone()
         } else {
             assets.platform.clone()
         };
-        building.with_child((
+        let mut platform = commands.spawn((
             Visibility::Inherited,
             RenderLayers::layer(TERRAIN_LAYER),
             Mesh3d(platform),
@@ -484,10 +492,13 @@ pub fn spawn_building_scaled(
             tag,
             range,
             range_tag,
-            NotShadowCaster,
+            ChildOf(id),
         ));
+        if block || !foundation {
+            platform.insert(NotShadowCaster);
+        }
     }
-    building.id()
+    id
 }
 
 /// Whether a building of `design` stands so seldom that its own form can be drawn afar too.
@@ -587,12 +598,12 @@ pub fn spawn_tile(
 }
 
 /// A raised building's platform, in its building's unit frame: from its platform's base up to
-/// its own base, [`PLATFORM_MARGIN_M`] wider all round. `None` on the ground.
+/// its own base, [`PlatformFace::margin_m`] wider all round. `None` on the ground.
 pub(super) fn platform_transform(b: &PlacedBuilding) -> Option<Transform> {
     let base = b.platform_base_m?;
     let (h, f) = (b.building.height_m, &b.building.footprint);
     let rise = b.ground_m - base;
-    let wider = |half: f64| ((half + PLATFORM_MARGIN_M) / half) as f32;
+    let wider = |half: f64| ((half + b.platform.margin_m()) / half) as f32;
     Some(Transform {
         translation: Vec3::new(0.0, -rise / h, 0.0),
         rotation: Quat::IDENTITY,

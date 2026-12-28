@@ -14,10 +14,12 @@ mod id;
 mod it;
 mod ja;
 mod ko;
+mod la;
 mod nl;
 mod pl;
 mod pt;
 mod ru;
+mod sa;
 mod sw;
 mod th;
 mod tr;
@@ -31,7 +33,18 @@ use crate::settlement::contact::native_area;
 use crate::settlement::languages::{in_australia, in_dravidian_india, indigenous_americas};
 use crate::settlement::recorded::{RecordedCity, shipped_cities};
 
-use super::{SHOP_COUNT, ShopRegions};
+use super::{
+    ANCIENT_SHOP_START, MODERN_SHOPFRONTS_FROM_CE, SHOP_COUNT, SHOPFRONTS_FROM_CE, ShopRegions,
+};
+
+/// Whether a storefront bay has no commercial presence, an emblem-only stall, or a signboard
+/// written in a specific [`SignLanguage`].
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum ShopfrontSign {
+    Disabled,
+    EmblemOnly,
+    Text(SignLanguage),
+}
 
 /// Language used on a storefront's fascia signboard.
 #[derive(
@@ -61,11 +74,13 @@ pub enum SignLanguage {
     Japanese,
     Korean,
     Thai,
+    Latin,
+    Sanskrit,
 }
 
 impl SignLanguage {
     /// Every supported signboard language.
-    pub const ALL: [SignLanguage; 23] = [
+    pub const ALL: [SignLanguage; 25] = [
         Self::English,
         Self::Spanish,
         Self::French,
@@ -89,11 +104,19 @@ impl SignLanguage {
         Self::Japanese,
         Self::Korean,
         Self::Thai,
+        Self::Latin,
+        Self::Sanskrit,
     ];
 
     /// Whether the script is written right-to-left.
     pub const fn is_rtl(self) -> bool {
         matches!(self, Self::Arabic | Self::Persian)
+    }
+
+    /// Whether this language only provides names for ancient/early-medieval shop entries
+    /// (`ANCIENT_SHOP_START..SHOP_COUNT`).
+    pub const fn is_classical(self) -> bool {
+        matches!(self, Self::Latin | Self::Sanskrit)
     }
 
     /// Whether the paired *Sole Mates* fishmonger + cobbler wordplay works in this language
@@ -133,12 +156,18 @@ const TABLES: [&[&str; SHOP_COUNT]; 22] = [
 ];
 
 /// Returns the translated signboard name for shop `id` in `lang`.
+/// Classical languages (`Latin`, `Sanskrit`) return `""` for modern shop indices.
 pub fn shop_name(id: u16, lang: SignLanguage) -> &'static str {
     let idx = usize::from(id) % SHOP_COUNT;
-    if lang == SignLanguage::English {
-        super::SHOPS[idx].name
-    } else {
-        TABLES[lang as usize - 1][idx]
+    match lang {
+        SignLanguage::English => super::SHOPS[idx].name,
+        SignLanguage::Latin => idx
+            .checked_sub(ANCIENT_SHOP_START)
+            .map_or("", |k| la::ANCIENT_NAMES[k]),
+        SignLanguage::Sanskrit => idx
+            .checked_sub(ANCIENT_SHOP_START)
+            .map_or("", |k| sa::ANCIENT_NAMES[k]),
+        _ => TABLES[lang as usize - 1][idx],
     }
 }
 
@@ -672,19 +701,173 @@ pub fn shop_region(geo: GeoDir) -> ShopRegions {
         .map_or(ShopRegions::FRANGISTAN, |&(_, region)| region)
 }
 
-/// Picks the signboard language appropriate to `geo` in calendar `year`, or `None` when
-/// procedural commercial fascia signboards should not appear (pre-contact Americas, Australia,
-/// or New Zealand).
-pub fn sign_language(geo: GeoDir, year: YearCe) -> Option<SignLanguage> {
+fn ancient_east_asia(country: &str, year: YearCe) -> Option<ShopfrontSign> {
+    use SignLanguage::{ChineseTraditional, Japanese};
+    match country {
+        "China" | "Taiwan" => Some(ShopfrontSign::Text(ChineseTraditional)),
+        "Republic of Korea" | "Dem. People's Republic of Korea" | "Vietnam" => {
+            Some(if year >= -200.0 {
+                ShopfrontSign::Text(ChineseTraditional)
+            } else {
+                ShopfrontSign::EmblemOnly
+            })
+        }
+        "Japan" => Some(if year >= 900.0 {
+            ShopfrontSign::Text(Japanese)
+        } else if year >= 600.0 {
+            ShopfrontSign::Text(ChineseTraditional)
+        } else {
+            ShopfrontSign::EmblemOnly
+        }),
+        _ => None,
+    }
+}
+
+fn ancient_mediterranean_mena(country: &str, lon: f64, year: YearCe) -> Option<ShopfrontSign> {
+    use SignLanguage::{Arabic, Greek, Latin, Persian};
+    let sign = match country {
+        "Greece" | "Cyprus" => ShopfrontSign::Text(Greek),
+        "Turkey" | "Syria/Turkey" | "Turkey/Syria" => {
+            if year < 1071.0 || lon < 31.0 {
+                ShopfrontSign::Text(Greek)
+            } else {
+                ShopfrontSign::Text(Persian)
+            }
+        }
+        "Egypt" | "Syria" | "Lebanon" | "Israel" | "Palestine" | "Jordan" => {
+            if year >= 650.0 {
+                ShopfrontSign::Text(Arabic)
+            } else if year >= -332.0 {
+                ShopfrontSign::Text(Greek)
+            } else {
+                ShopfrontSign::EmblemOnly
+            }
+        }
+        "Iraq" | "Sumer" => {
+            if year >= 650.0 {
+                ShopfrontSign::Text(Arabic)
+            } else if (YearCe(-331.0)..YearCe(224.0)).contains(&year) {
+                ShopfrontSign::Text(Greek)
+            } else {
+                ShopfrontSign::EmblemOnly
+            }
+        }
+        "Saudi Arabia" | "Yemen" | "Oman" | "Kuwait" => {
+            if year >= 650.0 {
+                ShopfrontSign::Text(Arabic)
+            } else {
+                ShopfrontSign::EmblemOnly
+            }
+        }
+        "Tunisia" | "Libya" | "Algeria" | "Algiers" | "Morocco" | "Mauritania" => {
+            if year >= 700.0 {
+                ShopfrontSign::Text(Arabic)
+            } else if year >= -146.0 {
+                ShopfrontSign::Text(if lon > 19.0 { Greek } else { Latin })
+            } else {
+                ShopfrontSign::EmblemOnly
+            }
+        }
+        "Iran" | "Afghanistan" | "Tajikistan" | "Uzbekistan" | "Turkmenistan" => {
+            if year >= 700.0 {
+                ShopfrontSign::Text(Persian)
+            } else {
+                ShopfrontSign::EmblemOnly
+            }
+        }
+        _ => return None,
+    };
+    Some(sign)
+}
+
+fn ancient_frangistan_eurasia(country: &str, lat: f64, year: YearCe) -> Option<ShopfrontSign> {
+    use SignLanguage::{Arabic, Greek, Latin, Russian};
+    let sign = match country {
+        "Italy" | "Malta" if year >= -500.0 => ShopfrontSign::Text(Latin),
+        "Spain" if year >= 711.0 && (lat < 39.5 || (lat < 41.0 && year < 1085.0)) => {
+            ShopfrontSign::Text(Arabic)
+        }
+        "Spain" if year >= -200.0 => ShopfrontSign::Text(Latin),
+        "France" | "Portugal" | "Belgium" if year >= -120.0 => ShopfrontSign::Text(Latin),
+        "United Kingdom" | "Britain" | "Wales"
+            if (YearCe(43.0)..YearCe(450.0)).contains(&year)
+                || (YearCe(800.0)..YearCe(1200.0)).contains(&year) =>
+        {
+            ShopfrontSign::Text(Latin)
+        }
+        "Bulgaria" | "North Macedonia" | "Albania" | "Crimea" if year >= -300.0 => {
+            ShopfrontSign::Text(Greek)
+        }
+        "Germany" | "Austria" | "Switzerland" | "Netherlands" | "Croatia" | "Slovenia"
+            if (YearCe(-15.0)..YearCe(450.0)).contains(&year)
+                || (YearCe(800.0)..YearCe(1200.0)).contains(&year) =>
+        {
+            ShopfrontSign::Text(Latin)
+        }
+        "Hungary" | "Romania" | "Serbia" | "Bosnia and Herzegovina"
+            if (YearCe(-15.0)..YearCe(450.0)).contains(&year) =>
+        {
+            ShopfrontSign::Text(Latin)
+        }
+        "Russian Federation" | "Ukraine" | "Belarus" if year >= 988.0 => {
+            ShopfrontSign::Text(Russian)
+        }
+        _ => return None,
+    };
+    Some(sign)
+}
+
+fn ancient_shopfront_sign(country: &str, lat: f64, lon: f64, year: YearCe) -> ShopfrontSign {
+    if year < -800.0 {
+        return ShopfrontSign::EmblemOnly;
+    }
+    if matches!(
+        country,
+        "India" | "Pakistan" | "Bangladesh" | "Nepal" | "Sri Lanka"
+    ) {
+        return if year >= 600.0 {
+            ShopfrontSign::Text(SignLanguage::Sanskrit)
+        } else {
+            ShopfrontSign::EmblemOnly
+        };
+    }
+    ancient_east_asia(country, year)
+        .or_else(|| ancient_mediterranean_mena(country, lon, year))
+        .or_else(|| ancient_frangistan_eurasia(country, lat, year))
+        .unwrap_or(ShopfrontSign::EmblemOnly)
+}
+
+/// Picks whether a storefront appears at `geo` in calendar `year`, and whether it carries an
+/// emblem-only stall or a signboard written in a specific [`SignLanguage`].
+pub fn shopfront_sign(geo: GeoDir, year: YearCe) -> ShopfrontSign {
+    if year < SHOPFRONTS_FROM_CE {
+        return ShopfrontSign::Disabled;
+    }
     let (lat, lon) = geo_to_latlon(geo);
     if let Some(decision) = pre_contact_language(geo, lat, lon, year) {
-        return decision;
+        return decision.map_or(ShopfrontSign::Disabled, ShopfrontSign::Text);
     }
-    let city = nearest_recorded_city(geo, year)?;
+    let Some(city) = nearest_recorded_city(geo, year) else {
+        return ShopfrontSign::Disabled;
+    };
     let (name, country) = (city.name.as_str(), city.country.as_str());
-    historical_override(name, country, lat, lon, year)
+    if year < MODERN_SHOPFRONTS_FROM_CE {
+        return ancient_shopfront_sign(country, lat, lon, year);
+    }
+    let lang = historical_override(name, country, lat, lon, year)
         .or_else(|| regional_override(name, country, lat, lon, year))
-        .or_else(|| Some(country_language(country)))
+        .unwrap_or_else(|| country_language(country));
+    ShopfrontSign::Text(lang)
+}
+
+/// Picks the signboard language appropriate to `geo` in calendar `year`, or `None` when
+/// procedural commercial fascia signboards should not carry text (pre-contact Americas,
+/// Australia, New Zealand, or emblem-only ancient/early-medieval market stalls).
+pub fn sign_language(geo: GeoDir, year: YearCe) -> Option<SignLanguage> {
+    match shopfront_sign(geo, year) {
+        ShopfrontSign::Text(lang) => Some(lang),
+        ShopfrontSign::Disabled | ShopfrontSign::EmblemOnly => None,
+    }
 }
 
 #[cfg(test)]
@@ -699,14 +882,28 @@ mod tests {
 
     #[test]
     fn every_language_table_is_complete_clean_and_preserves_sole_mates() {
-        assert_eq!(TABLES.len() + 1, SignLanguage::ALL.len());
+        assert_eq!(TABLES.len() + 3, SignLanguage::ALL.len());
         assert_eq!(
             shop_name(SOLE_MATES_FISH, SignLanguage::English),
             shop_name(SOLE_MATES_COBBLER, SignLanguage::English),
             "English Sole Mates pair mismatch"
         );
         for lang in SignLanguage::ALL {
-            for id in 0..SHOP_COUNT as u16 {
+            if lang.is_classical() {
+                for id in 0..ANCIENT_SHOP_START as u16 {
+                    assert_eq!(
+                        shop_name(id, lang),
+                        "",
+                        "classical language {lang:?} must be empty for modern shop {id}"
+                    );
+                }
+            }
+            let start = if lang.is_classical() {
+                ANCIENT_SHOP_START as u16
+            } else {
+                0
+            };
+            for id in start..SHOP_COUNT as u16 {
                 let s = shop_name(id, lang);
                 assert!(!s.is_empty(), "empty name in {lang:?} at {id}");
                 assert_eq!(s.trim(), s, "untrimmed name {s:?} in {lang:?} at {id}");
@@ -740,6 +937,7 @@ mod tests {
             (SignLanguage::Arabic, is_arabic),
             (SignLanguage::Persian, is_arabic),
             (SignLanguage::Hindi, is_devanagari),
+            (SignLanguage::Sanskrit, is_devanagari),
             (SignLanguage::Bengali, is_bengali),
             (SignLanguage::Thai, is_thai),
             (SignLanguage::ChineseSimplified, is_han),
@@ -748,7 +946,12 @@ mod tests {
             (SignLanguage::Korean, is_hangul),
         ];
         for &(lang, pred) in checks {
-            for id in 0..SHOP_COUNT as u16 {
+            let start = if lang.is_classical() {
+                ANCIENT_SHOP_START as u16
+            } else {
+                0
+            };
+            for id in start..SHOP_COUNT as u16 {
                 let s = shop_name(id, lang);
                 assert!(has_range(s, pred), "{lang:?}[{id}] = {s:?} missing script");
             }
@@ -757,11 +960,17 @@ mod tests {
             if lang == SignLanguage::English {
                 continue;
             }
-            let same = (0..SHOP_COUNT)
+            let start = if lang.is_classical() {
+                ANCIENT_SHOP_START
+            } else {
+                0
+            };
+            let total = SHOP_COUNT - start;
+            let same = (start..SHOP_COUNT)
                 .filter(|&i| shop_name(i as u16, lang) == SHOPS[i].name)
                 .count();
             assert!(
-                same <= SHOP_COUNT / 20,
+                same <= total / 20,
                 "{lang:?} has too many untranslated entries: {same}"
             );
         }
@@ -914,5 +1123,84 @@ mod tests {
                 SignLanguage::Dutch,
             ]
         );
+    }
+
+    #[test]
+    fn ancient_shopfront_sign_follows_classical_history() {
+        use ShopfrontSign::{Disabled, EmblemOnly, Text};
+        use SignLanguage::*;
+        let sign_at =
+            |lat: f64, lon: f64, year: f64| shopfront_sign(latlon_to_geo(lat, lon), YearCe(year));
+        for (label, lat, lon, year, want) in [
+            ("Uruk -2500", 31.32, 45.64, -2500.0, EmblemOnly),
+            ("Memphis -1500", 29.85, 31.25, -1500.0, EmblemOnly),
+            ("Babylon -1000", 32.54, 44.42, -1000.0, EmblemOnly),
+            ("Athens -500", 37.98, 23.73, -500.0, Text(Greek)),
+            ("Alexandria 1", 31.20, 29.92, 1.0, Text(Greek)),
+            ("Rome 1", 41.90, 12.50, 1.0, Text(Latin)),
+            ("Carthage -200", 36.85, 10.33, -200.0, EmblemOnly),
+            ("Carthage 300", 36.85, 10.33, 300.0, Text(Latin)),
+            ("Tunis 1026", 36.80, 10.18, 1026.0, Text(Arabic)),
+            ("London 300", 51.51, -0.13, 300.0, Text(Latin)),
+            ("Constantinople 500", 41.01, 28.98, 500.0, Text(Greek)),
+            ("Constantinople 1026", 41.01, 28.98, 1026.0, Text(Greek)),
+            ("Chang'an 1", 34.27, 108.94, 1.0, Text(ChineseTraditional)),
+            (
+                "Chang'an 700",
+                34.27,
+                108.94,
+                700.0,
+                Text(ChineseTraditional),
+            ),
+            (
+                "Kaifeng 1026",
+                34.80,
+                114.31,
+                1026.0,
+                Text(ChineseTraditional),
+            ),
+            ("Baghdad 700", 33.31, 44.36, 700.0, Text(Arabic)),
+            ("Baghdad 1026", 33.31, 44.36, 1026.0, Text(Arabic)),
+            ("Cairo 1026", 30.04, 31.24, 1026.0, Text(Arabic)),
+            ("Cordoba 1026", 37.88, -4.78, 1026.0, Text(Arabic)),
+            ("Samarkand 1026", 39.65, 66.96, 1026.0, Text(Persian)),
+            ("Patna -200", 25.59, 85.14, -200.0, EmblemOnly),
+            ("Varanasi 1026", 25.32, 83.00, 1026.0, Text(Sanskrit)),
+            ("Madurai 1026", 9.92, 78.12, 1026.0, Text(Sanskrit)),
+            ("Kyoto 1026", 35.01, 135.77, 1026.0, Text(Japanese)),
+            (
+                "Hanoi 1026",
+                21.03,
+                105.85,
+                1026.0,
+                Text(ChineseTraditional),
+            ),
+            ("Angkor Thom 1026", 13.44, 103.86, 1026.0, EmblemOnly),
+            ("Kyiv 1026", 50.45, 30.52, 1026.0, Text(Russian)),
+            ("Teotihuacan 300", 19.69, -98.84, 300.0, Disabled),
+            ("Tikal 700", 17.22, -89.62, 700.0, Disabled),
+            ("Cahokia 1026", 38.66, -90.06, 1026.0, Disabled),
+        ] {
+            assert_eq!(sign_at(lat, lon, year), want, "{label}");
+        }
+        // Pre-3500 BCE disabled everywhere
+        assert_eq!(sign_at(31.32, 45.64, -3600.0), Disabled);
+        // Modern era (1200+) never returns classical Latin or Sanskrit
+        for (lat, lon) in [
+            (41.90, 12.50),
+            (51.51, -0.13),
+            (25.32, 83.00),
+            (9.92, 78.12),
+            (37.98, 23.73),
+        ] {
+            for year in [1200.0, 1450.0, 1857.0, 2026.0] {
+                if let Text(lang) = sign_at(lat, lon, year) {
+                    assert!(
+                        !lang.is_classical(),
+                        "unexpected classical language {lang:?} at ({lat}, {lon}) in {year}"
+                    );
+                }
+            }
+        }
     }
 }

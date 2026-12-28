@@ -165,6 +165,9 @@ const PACKED_WALL: u32 = 26u;
 const AERIAL_WALL: u32 = 27u;
 const MARBLE_FRONT: u32 = 28u;
 const MARBLE_STEP: u32 = 29u;
+// The foundation of a building on a slope (`meshes::foundation_mesh`), and its weathered concrete.
+const FOUNDATION: u32 = 30u;
+const FOUNDATION_CONCRETE: vec3<f32> = vec3<f32>(0.30, 0.285, 0.26);
 // Baltimore County marble, scrubbed.
 const STEP_MARBLE = vec3<f32>(0.60, 0.585, 0.54);
 // The top of a marble-stepped house's stoop and basement, as a share of its height
@@ -1216,7 +1219,7 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     let house = (urban || facade == FACADE_HOUSE) && u32(in.part.x) == 0u && (code == 1u || code == 2u || code == AERIAL_WALL);
     let balcony = select(0u, code, code == RECESSED || code == PROJECTING);
     let modern = balcony != 0u || house || (urban && !town
-        && (block || code == 5u || code == 6u) && abs(face.y) < 0.5);
+        && (block || code == 5u || code == 6u) && code != FOUNDATION && abs(face.y) < 0.5);
     var o = vec2<f32>(0.0);
     @if(!SETTLEMENT_BLOCK) {
         if wall && !modern {
@@ -1353,6 +1356,11 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
         let front = max(f32((seed >> 8u) & 0xffu) * 0.25, 4.0);
         albedo = street_yard(in.face_m, in.openings.yz, front, seed, face_w);
     }
+    // An older kit's foundation is of its own walls.
+    let concrete = code == FOUNDATION && facade > 0u;
+    if concrete {
+        albedo = FOUNDATION_CONCRETE * jitter * weather;
+    }
     if code == IRON {
         albedo = RAIL_METAL * 0.52;
     }
@@ -1412,7 +1420,7 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     // The brick normal map belongs to the rear and party walls. The
     // dressed stone, wooden cornice and ironwork each have a smooth finish.
     let smooth_finish = code == BROWNSTONE_FRONT || code == SANDSTONE || code == CORNICE || code == IRON
-            || code == MARBLE_FRONT || code == MARBLE_STEP;
+            || code == MARBLE_FRONT || code == MARBLE_STEP || concrete;
     @if(!SETTLEMENT_BLOCK)
     let normal = select(bent, face, block || smooth_finish || painted || glazing > 0.25);
     @if(SETTLEMENT_BLOCK)
