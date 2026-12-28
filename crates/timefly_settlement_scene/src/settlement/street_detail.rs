@@ -158,13 +158,17 @@ fn build(
 ) -> Entity {
     // The meshes stand at the chunk's middle: the shader fades a mesh by the camera's
     // distance to its origin, whatever its bounds (Lyon and London 1929, 2026-12-18: from
-    // the chunk's corner, pavements by the camera faded out as sky-blue strips).
+    // the chunk's corner, pavements by the camera faded out as sky-blue strips). And at its
+    // streets' height: from the sea's, nothing showed in a city higher than the fade is long
+    // (Mexico City, 2026-12-28).
     let centre = origin + CHUNK_M / 2.;
     let offset = centre - tile_origin;
     let drop = timefly_core::terrain::curvature_drop_m(eye.distance(centre)) as f32;
+    let height = street_height(pieces);
+    let lower = |mesh: Mesh| mesh.translated_by(Vec3::Y * -height);
     let parent = commands
         .spawn((
-            Transform::from_xyz(offset.x as f32, -drop, offset.y as f32),
+            Transform::from_xyz(offset.x as f32, height - drop, offset.y as f32),
             Visibility::Inherited,
             ChildOf(id.0),
         ))
@@ -219,7 +223,7 @@ fn build(
                 VisibilityRange::abrupt(0.0, FADE_M.end),
                 ChildOf(parent),
             ));
-            paint.dress(&mut part, builder.mesh(), meshes);
+            paint.dress(&mut part, lower(builder.mesh()), meshes);
         }
     }
     if !shops.is_empty() || !racks.is_empty() {
@@ -229,7 +233,7 @@ fn build(
         for (ends, kind) in racks {
             let mesh = rack_mesh(kind, paint, &mut drawn.racks, meshes);
             let (at, turn) = bike_racks::seat(ends);
-            let middle = Vec3::new(centre.x as f32, 0.0, centre.y as f32);
+            let middle = Vec3::new(centre.x as f32, height, centre.y as f32);
             commands.spawn((
                 Mesh3d(mesh),
                 MeshMaterial3d(paint.material.clone()),
@@ -242,7 +246,7 @@ fn build(
         }
         if let Some(mesh) = paint.mesh(&mut model(&shops, centre)) {
             commands.spawn((
-                Mesh3d(meshes.add(mesh)),
+                Mesh3d(meshes.add(lower(mesh))),
                 MeshMaterial3d(paint.material.clone()),
                 Transform::default(),
                 RenderLayers::layer(TERRAIN_LAYER),
@@ -265,7 +269,7 @@ fn build(
             .or_insert_with(|| sign_material(materials, images.add(texture.image())))
             .clone();
         commands.spawn((
-            Mesh3d(meshes.add(mesh)),
+            Mesh3d(meshes.add(lower(mesh))),
             MeshMaterial3d(material),
             Transform::default(),
             RenderLayers::layer(TERRAIN_LAYER),
@@ -295,6 +299,15 @@ fn rack_mesh(
         known.insert(kind, handle.id());
         handle
     })
+}
+
+/// The height (m) half way between the lowest and the highest of `pieces`.
+fn street_height(pieces: &[Piece]) -> f32 {
+    let heights = || pieces.iter().map(|p| p.anchor().y);
+    heights()
+        .reduce(f32::min)
+        .zip(heights().reduce(f32::max))
+        .map_or(0.0, |(low, high)| (low + high) * 0.5)
 }
 
 /// The texture of a kind of lettered sign.
@@ -356,10 +369,10 @@ mod tests {
         let tile = app.world_mut().spawn_empty().id();
         let pieces = vec![Piece::Paint {
             corners: [
-                Vec3::new(0.0, 0.1, 0.0),
-                Vec3::new(4.0, 0.1, 0.0),
-                Vec3::new(4.0, 0.1, 1.0),
-                Vec3::new(0.0, 0.1, 1.0),
+                Vec3::new(0.0, 2240.0, 0.0),
+                Vec3::new(4.0, 2240.0, 0.0),
+                Vec3::new(4.0, 2240.0, 1.0),
+                Vec3::new(0.0, 2240.0, 1.0),
             ],
             colour: [230, 230, 224],
         }];
@@ -390,9 +403,21 @@ mod tests {
         let mut ranges = app
             .world_mut()
             .query_filtered::<&VisibilityRange, With<ChildOf>>();
-        let found: Vec<_> = ranges.iter(app.world()).filter(|_| true).collect();
+        let found: Vec<_> = ranges.iter(app.world()).cloned().collect();
         assert!(!found.is_empty(), "expected street detail child entity");
         assert!(app.world().get::<ChildOf>(parent).is_some());
+        // The range is measured from the mesh's origin: in a high city it is up at the streets.
+        let height = app.world().get::<Transform>(parent).unwrap().translation.y;
+        assert!((height - 2240.0).abs() < 1.0, "{height}");
+        let heights: Vec<f32> = app
+            .world()
+            .resource::<Assets<Mesh>>()
+            .iter()
+            .filter_map(|(_, mesh)| mesh.attribute(Mesh::ATTRIBUTE_POSITION)?.as_float3())
+            .flatten()
+            .map(|p| p[1])
+            .collect();
+        assert!(!heights.is_empty() && heights.iter().all(|y| y.abs() < 1.0));
         for range in found {
             assert!(
                 range.is_abrupt(),
@@ -504,11 +529,14 @@ mod tests {
         for (mesh, transform, parent) in parts.iter(app.world()) {
             if mesh.id() == id {
                 let chunk = app.world().get::<Transform>(parent.parent()).unwrap();
-                drawn_at.push(chunk.transform_point(transform.translation).x);
+                drawn_at.push(chunk.transform_point(transform.translation));
             }
         }
-        drawn_at.sort_by(f32::total_cmp);
-        assert_eq!(drawn_at, [20.0, 40.0]);
+        drawn_at.sort_by(|a, b| a.x.total_cmp(&b.x));
+        assert_eq!(drawn_at.len(), 2);
+        for (at, x) in drawn_at.into_iter().zip([20.0, 40.0]) {
+            assert!(at.distance(Vec3::new(x, 0.0, 6.0)) < 1e-3, "{at}");
+        }
     }
 
     fn rack(x: f32) -> Piece {
