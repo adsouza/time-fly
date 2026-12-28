@@ -602,6 +602,8 @@ pub struct Inputs {
     pier_levels: CellMap<u64, Pier>,
     /// The mapped docks near the tile, whose marinas [`crate::marina`] fills with boats.
     pub docks: timefly_core::settlement::marinas::Basin,
+    /// The marinas' outlines that come with their docks ([`MARINA`]).
+    pub marinas: Vec<Vec<DVec2>>,
 }
 
 #[derive(Default, Clone, Debug, serde::Serialize, serde::Deserialize)]
@@ -1005,6 +1007,20 @@ impl Inputs {
         // Its low surface excludes boats but leaves dry buildings in place.
         // Only full building outlines covered by measured decks are in
         // this layer. Old houses still pass the water test below ([`afloat`]).
+        if batch.layer == Layer::ModernPiers && row.form == MARINA {
+            self.marinas.extend(outline.rings.into_iter().next());
+            return;
+        }
+        if batch.layer == Layer::ModernPiers && row.form == DOCK_GROUP {
+            let wet = |p: DVec2| {
+                timefly_core::maritime::drawn::drawn_water_at(&batch.source.grid, p)
+                    != timefly_core::maritime::drawn::DrawnWater::Dry
+            };
+            if let Some(ring) = crate::quays::gangway_ashore(&outline.rings[0], wet) {
+                self.place_pier(batch, row, site, Outline::quad(ring), survey);
+            }
+            return;
+        }
         if batch.layer == Layer::ModernPiers && row.form != PIER_SHORE {
             self.place_pier(batch, row, site, outline, survey);
             return;
@@ -1145,7 +1161,7 @@ impl Inputs {
         outline: Outline,
         survey: &mut Survey,
     ) {
-        let deck = row.form == 15;
+        let deck = matches!(row.form, 15 | DOCK_GROUP);
         let pier = if deck {
             let samples = outline.flat.iter().copied().chain(outline.centroids());
             let water = samples.map(|p| blended_water(&batch.source.grid, p.x, p.y));
@@ -1175,9 +1191,11 @@ impl Inputs {
                 Arc::make_mut(&mut survey.pier_decks).insert_with(face, top);
             }
         }
-        if deck && survey.detail.chunks() {
-            // A row's pieces are told apart, so that no two docks' boats rank alike.
-            let id = row.id.wrapping_mul(64) + (outline.part % 64) as u64;
+        if row.form == 15 && survey.detail.chunks() {
+            // Named by its corner, so that no two docks' boats rank alike: a row's number is only
+            // its place in its frame.
+            let corner = u64::from(row.lon.cast_unsigned()) << 32;
+            let id = (corner | u64::from(row.lat.cast_unsigned())) + outline.part as u64;
             self.docks.add(id, &outline.rings);
         }
         if site.owns {
@@ -1194,6 +1212,12 @@ impl Inputs {
     }
 }
 
+/// The form of a marina's outline among the docks of the world's other harbours
+/// (`tools/bakers/bake_marina_docks.py`): nothing is drawn of it.
+const MARINA: u8 = 19;
+/// The form of the corners of docks joined by walkways there, from which a gangway runs to the
+/// drawn shore ([`crate::quays::gangway_ashore`]).
+const DOCK_GROUP: u8 = 20;
 /// The largest (m²) mapped pier of a city of canals that is a boats' landing stage.
 const STAGE_AREA_M2: f64 = 600.;
 /// How high (m) a landing stage floats over the still water of a canal: a step up from a boat.
@@ -1336,6 +1360,18 @@ struct Outline {
 }
 
 impl Outline {
+    /// A deck with four corners, in order round it.
+    fn quad(ring: [DVec2; 4]) -> Self {
+        Self {
+            part: 0,
+            triangles: vec![[0, 1, 2], [0, 2, 3]],
+            flat: ring.to_vec(),
+            min: ring.into_iter().fold(DVec2::INFINITY, DVec2::min),
+            max: ring.into_iter().fold(DVec2::NEG_INFINITY, DVec2::max),
+            rings: vec![ring.to_vec()],
+        }
+    }
+
     fn centroids(&self) -> impl Iterator<Item = DVec2> + '_ {
         self.triangles
             .iter()
@@ -2622,7 +2658,7 @@ mod tests {
         ] {
             assert_eq!(nearby_pier_frames(lat, lon, 0.001, YearCe(2026.)), vec![i]);
             for year in [1900., 2025., 2027.] {
-                assert!(nearby_pier_frames(lat, lon, 0.001, YearCe(year)).is_empty());
+                assert!(!nearby_pier_frames(lat, lon, 0.001, YearCe(year)).contains(&i));
             }
             let rows = pack.0[i].rows().unwrap();
             let shores = rows.iter().filter(|r| r.form == PIER_SHORE).count();
@@ -2651,7 +2687,7 @@ mod tests {
             (45.432, 12.338),
             (35.458, 139.643),
         ] {
-            assert!(nearby_pier_frames(lat, lon, 0.001, YearCe(2025.)).is_empty());
+            assert!(nearby_pier_frames(lat, lon, 0.001, YearCe(1973.)).is_empty());
             let nearby = nearby_pier_frames(lat, lon, 0.001, YearCe(2026.));
             assert!(!nearby.is_empty(), "{lat}, {lon}");
             for i in nearby {
@@ -2669,6 +2705,21 @@ mod tests {
             }
         }
         assert!(packs.len() > 1);
+    }
+
+    #[test]
+    fn some_countries_marinas_come_before_the_present() {
+        use timefly_core::settlement::city::survey::nearby_pier_frames;
+        let stands = |lat, lon| {
+            [1929., 1974., 1991., 2026.]
+                .map(|year| !nearby_pier_frames(lat, lon, 0.02, YearCe(year)).is_empty())
+        };
+        // Sausalito, Antibes; Lymington; San Francisco, a surveyed city; and Dubai.
+        assert_eq!(stands(37.860, -122.482), [false, true, true, true]);
+        assert_eq!(stands(43.588, 7.132), [false, true, true, true]);
+        assert_eq!(stands(50.753, -1.529), [false, false, true, true]);
+        assert_eq!(stands(37.807, -122.435), [false, true, true, true]);
+        assert_eq!(stands(25.078, 55.138), [false, false, false, true]);
     }
 
     #[test]
