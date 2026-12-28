@@ -164,6 +164,28 @@ pub fn chosen_bench(
     }
 }
 
+/// Where a launch finds the assets that its folder lacks.
+#[cfg(not(target_arch = "wasm32"))]
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+enum AssetReach {
+    /// Nowhere: the benchmarks and headless tools measure only the supplied bake.
+    Folder,
+    /// In the game's cache or a download, as its pictures ask for them.
+    Tool,
+    /// In the cache or a download, some of them ahead of need.
+    Play,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn asset_reach(args: &LaunchArgs, bench: bool) -> AssetReach {
+    match (bench, args.game_cache, args.background) {
+        (true, ..) => AssetReach::Folder,
+        (_, true, _) => AssetReach::Tool,
+        (_, _, true) => AssetReach::Folder,
+        _ => AssetReach::Play,
+    }
+}
+
 /// The region view's render scale for a launch outside a bug-shot repro: `--render-scale=` pins
 /// it; without it the region and journey benches pin 1.0 (ruling F-2: their gates measure raw
 /// cost against M3's numbers, and a dynamic scale would pass a high-flight regression at a lower
@@ -286,10 +308,11 @@ pub fn app(
     let target_fps = args.target_fps.unwrap_or(default_fps);
     let exit_when_done = !cfg!(target_arch = "wasm32");
     let bench = chosen_bench(&args, target_fps, exit_when_done);
-    // Benchmarks and headless tools must measure only the supplied bake.
     #[cfg(not(target_arch = "wasm32"))]
-    if bench.is_none() && !args.background {
-        downloads::register(&mut app);
+    match asset_reach(&args, bench.is_some()) {
+        AssetReach::Folder => {}
+        AssetReach::Tool => downloads::register_for_tool(&mut app),
+        AssetReach::Play => downloads::register(&mut app),
     }
     // Each survey collection has an independent pin in the data repository.
     // Native builds also support local packs and a cache.
@@ -896,6 +919,25 @@ mod tests {
         });
         assert!(!hidden.visible && !hidden.focused);
         assert_eq!(hidden.resolution.width(), 800.0);
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn only_play_and_a_tour_that_asks_look_past_the_assets_folder() {
+        let reach = |background, game_cache, bench| {
+            let args = LaunchArgs {
+                background,
+                game_cache,
+                ..default()
+            };
+            asset_reach(&args, bench)
+        };
+        assert_eq!(reach(false, false, false), AssetReach::Play);
+        assert_eq!(reach(true, false, false), AssetReach::Folder);
+        assert_eq!(reach(true, true, false), AssetReach::Tool);
+        assert_eq!(reach(false, true, false), AssetReach::Tool);
+        assert_eq!(reach(false, false, true), AssetReach::Folder);
+        assert_eq!(reach(true, true, true), AssetReach::Folder);
     }
 
     #[test]

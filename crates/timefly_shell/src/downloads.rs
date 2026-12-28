@@ -12,6 +12,7 @@ use bevy::{
             VecReader, file::FileAssetReader,
         },
     },
+    prelude::Resource,
 };
 use std::{
     collections::HashMap,
@@ -94,21 +95,115 @@ pub(crate) fn offline() -> bool {
     std::env::var_os("TIMEFLY_OFFLINE").is_some()
 }
 
+/// Where the game keeps the files it downloads, named by hash.
+fn cache_dir() -> Option<PathBuf> {
+    directories::BaseDirs::new().map(|d| d.cache_dir().join("time-fly/tiles"))
+}
+
+/// Play's asset reader: a file the assets folder lacks comes from the cache or its download, and
+/// the packs a slim install leaves out are downloaded [`ahead`] of need.
 pub fn register(app: &mut App) {
-    let cache = directories::BaseDirs::new().map(|d| d.cache_dir().join("time-fly/tiles"));
     let wanted_now = InUse::default();
-    if let Some(cache) = cache.clone().filter(|_| !offline()) {
+    if let Some(cache) = cache_dir().filter(|_| !offline()) {
         ahead::start(app, cache, wanted_now.clone());
     }
+    read_through(app, wanted_now, Lacking::default());
+}
+
+/// A capture tool's asset reader: [`register`]'s, but it downloads only what its pictures ask
+/// for. The tool watches [`ToolDownloads`] to take each once its files are in.
+pub fn register_for_tool(app: &mut App) {
+    let downloads = ToolDownloads::default();
+    app.insert_resource(downloads.clone());
+    read_through(app, downloads.wanted_now, downloads.lacking);
+}
+
+fn read_through(app: &mut App, wanted_now: InUse, lacking: Lacking) {
     app.register_asset_source(
         AssetSourceId::Default,
         AssetSourceBuilder::platform_default("assets", None).with_reader(move || {
             Box::new(TileReader {
                 wanted_now: wanted_now.clone(),
-                ..TileReader::new(FileAssetReader::new("assets"), cache.clone(), !offline())
+                lacking: lacking.clone(),
+                ..TileReader::new(FileAssetReader::new("assets"), cache_dir(), !offline())
             })
         }),
     );
+}
+
+/// How often a pinned file could be had from neither the cache nor a download.
+type Lacking = Arc<AtomicUsize>;
+
+/// How a capture tool's downloads stand ([`register_for_tool`]).
+#[derive(Resource, Clone, Default)]
+pub struct ToolDownloads {
+    wanted_now: InUse,
+    lacking: Lacking,
+}
+
+impl ToolDownloads {
+    /// Whether any is under way.
+    pub fn under_way(&self) -> bool {
+        self.wanted_now.any()
+    }
+
+    /// How many reads have failed so far. The game asks again for a file that a server refused.
+    pub fn failed(&self) -> usize {
+        self.lacking.load(Ordering::Relaxed)
+    }
+}
+
+/// An assets folder read outside the asset server, by a headless tool.
+pub struct AssetFolder {
+    root: PathBuf,
+    /// Where the files that the folder lacks come from.
+    missing: Option<TileReader>,
+}
+
+impl AssetFolder {
+    /// The folder at `root` and nothing else.
+    pub fn new(root: &Path) -> Self {
+        Self {
+            root: root.into(),
+            missing: None,
+        }
+    }
+
+    /// The folder at `root`, and the game's cache and downloads for what it lacks.
+    pub fn with_game_cache(root: &Path) -> Self {
+        Self::with_missing(root, cache_dir(), !offline())
+    }
+
+    fn with_missing(root: &Path, cache: Option<PathBuf>, online: bool) -> Self {
+        let reader = TileReader::new(FileAssetReader::new(root), cache, online);
+        Self {
+            missing: Some(reader),
+            ..Self::new(root)
+        }
+    }
+
+    pub fn root(&self) -> &Path {
+        &self.root
+    }
+
+    /// The file at `path`. The terrain grids' manifest has to be read before any grid.
+    #[tracing::instrument(level = "debug", skip_all, fields(path), err(level = "debug"))]
+    pub fn read(&self, path: &str) -> io::Result<Vec<u8>> {
+        let local = std::fs::read(self.root.join(path));
+        let Some(reader) = &self.missing else {
+            return local;
+        };
+        let bytes = match local {
+            Err(e) if e.kind() == io::ErrorKind::NotFound => {
+                bevy::tasks::block_on(reader.missing(Path::new(path))).map_err(io::Error::other)?
+            }
+            local => local?,
+        };
+        if path == TILE_MANIFEST_PATH {
+            reader.index_terrain(&bytes);
+        }
+        Ok(bytes)
+    }
 }
 
 /// How many downloads the game is waiting for, so that the ones [`ahead`] of need stand aside.
@@ -143,6 +238,7 @@ struct TileReader {
     agent: Option<ureq::Agent>,
     slots: async_lock::Semaphore,
     wanted_now: InUse,
+    lacking: Lacking,
 }
 
 impl TileReader {
@@ -156,6 +252,7 @@ impl TileReader {
             agent: online.then(https_agent),
             slots: async_lock::Semaphore::new(6),
             wanted_now: InUse::default(),
+            lacking: Lacking::default(),
         }
     }
 
@@ -209,14 +306,18 @@ impl TileReader {
         let _held = agent.is_some().then(|| self.wanted_now.hold());
         let _slot = self.slots.acquire().await;
         // Never occupy a Bevy I/O thread waiting on a blocking HTTPS request.
-        blocking::unblock(move || {
+        let read = blocking::unblock(move || {
             cached_or_fetch(cache.as_deref(), &pin, || {
                 let agent = agent.ok_or_else(|| AssetReaderError::NotFound(name.clone().into()))?;
                 let url = asset_url(&name);
                 fetch(&agent, &url, pin.bytes, |_| Ok(()))
             })
         })
-        .await
+        .await;
+        if read.is_err() {
+            self.lacking.fetch_add(1, Ordering::Relaxed);
+        }
+        read
     }
 }
 

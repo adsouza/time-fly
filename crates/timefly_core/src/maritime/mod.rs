@@ -72,8 +72,11 @@ pub enum Water {
 pub struct BoatingPlace {
     pub id: String,
     pub name: String,
-    /// Its middle.
+    /// Its middle, where its mark stands.
     pub at: GeoDir,
+    /// Whether its mark shows on the globe as well as over its region. A place in a big city
+    /// that other landmarks already lead to is left off, so as not to crowd it.
+    pub on_globe: bool,
     /// The reaches of the canal table that are its waters: whole ids, or their beginnings.
     pub reaches: Vec<String>,
     /// Courses over open water that its canals open into.
@@ -405,6 +408,7 @@ fn place_of(id: String, p: &serde_json::Value) -> Result<BoatingPlace, &'static 
         id,
         name: text_of(p, "name")?,
         at: point_of(&p["at"])?,
+        on_globe: p["on_globe"].as_bool().ok_or("on_globe")?,
         reaches,
         open: open
             .iter()
@@ -487,20 +491,33 @@ fn water_of(w: &serde_json::Value, places: &[Arc<BoatingPlace>]) -> Result<Water
     })
 }
 
+/// The boating places that have boats at `age`.
+pub fn boating_places(age: YearsBp) -> impl Iterator<Item = &'static BoatingPlace> {
+    let table = shipped_table();
+    let boats_on = move |place: &BoatingPlace| {
+        table.vessels.iter().any(|v| {
+            v.in_era(age)
+                && matches!(&v.water, Water::Boating { place: on, .. } if on.id == place.id)
+        })
+    };
+    let places = table.places.iter().map(|place| &**place);
+    places.filter(move |place| boats_on(place))
+}
+
 /// Parses a vessel table (`data/culture/maritime.json`): `{ "types": [{ "id", "name", "era":
 /// [start, end], "hull": { "length_m", "beam_m", "draft_m" }, "speed_mps", "citations": [...] }],
-/// "places": [{ "id", "name", "at", "reaches": [...], "open": [{ "name", "half_m", "points" }],
-/// "narrows": [{ "name", "at", "half_m", "era" }], "line": { "reach", "stops": [{ "name", "at" }] }
-/// | null, "pool": { "landmark", "water_m", "course_m": [[x, y], ...], "moorings_m": [[x, y,
-/// heading_deg], ...] } | null, "citations": [...] }], "vessels": [{ "id", "type", "culture",
-/// "water": {...}, "era": [start, end], "traffic_per_100km", "citations": [...] }] }`. A water is
-/// `{ "kind": "river", "river", "from": [lat, lon], "to": [lat, lon] | null }`, `{ "kind": "lake",
-/// "lake", "at": [lat, lon] }`, `{ "kind": "coast" | "sea_lane", "name", "points": [[lat, lon],
-/// ...] }` or `{ "kind": "boating", "place", "on_the_line" }`. Every type and vessel needs an era
-/// whose start is no later than its end and at least one citation; every type a positive hull and
-/// speed; every vessel a known type, coordinates in range, two points or more on a coast or lane,
-/// and a positive traffic. What the parts say together (a vessel's era inside its type's, a stop in
-/// range) is [`table::faults`]'s.
+/// "places": [{ "id", "name", "at", "on_globe", "reaches": [...], "open": [{ "name", "half_m",
+/// "points" }], "narrows": [{ "name", "at", "half_m", "era" }], "line": { "reach", "stops": [{
+/// "name", "at" }] } | null, "pool": { "landmark", "water_m", "course_m": [[x, y], ...],
+/// "moorings_m": [[x, y, heading_deg], ...] } | null, "citations": [...] }], "vessels": [{ "id",
+/// "type", "culture", "water": {...}, "era": [start, end], "traffic_per_100km", "citations": [...]
+/// }] }`. A water is `{ "kind": "river", "river", "from": [lat, lon], "to": [lat, lon] | null }`,
+/// `{ "kind": "lake", "lake", "at": [lat, lon] }`, `{ "kind": "coast" | "sea_lane", "name",
+/// "points": [[lat, lon], ...] }` or `{ "kind": "boating", "place", "on_the_line" }`. Every type
+/// and vessel needs an era whose start is no later than its end and at least one citation; every
+/// type a positive hull and speed; every vessel a known type, coordinates in range, two points or
+/// more on a coast or lane, and a positive traffic. What the parts say together (a vessel's era
+/// inside its type's, a stop in range) is [`table::faults`]'s.
 pub fn table_from_json(text: &str) -> Result<VesselTable, VesselsError> {
     let bad = |what: &str| VesselsError::Malformed(what.to_string());
     let value: serde_json::Value =
