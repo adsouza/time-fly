@@ -1016,22 +1016,24 @@ fn check_courtyard_wings(mesh: u16) {
     }
 }
 
-/// Whether `mesh` (a unit form) has a face above its floor over the point (`x`, `z`) of its
-/// footprint: a roof there, where a courtyard's open square has none.
-fn roofs_over(mesh: &Mesh, x: f32, z: f32) -> bool {
+/// The height of the highest face `mesh` (a unit form) has above its floor over the point (`x`,
+/// `z`) of its footprint: a roof there, where a courtyard's open square has none.
+fn roof_over(mesh: &Mesh, x: f32, z: f32) -> Option<f32> {
     use bevy::mesh::VertexAttributeValues::Float32x3;
     let Some(Float32x3(pos)) = mesh.attribute(Mesh::ATTRIBUTE_POSITION) else {
         panic!("a form without positions");
     };
     let indices: Vec<usize> = mesh.indices().expect("an indexed form").iter().collect();
-    indices.as_chunks::<3>().0.iter().any(|tri| {
+    let over = indices.as_chunks::<3>().0.iter().filter_map(|tri| {
         let [a, b, c] = tri.map(|i| Vec3::from(pos[i]));
         // The side of each edge the point lies on, seen from above.
         let side = |p: Vec3, q: Vec3| (q.x - p.x) * (z - p.z) - (q.z - p.z) * (x - p.x);
         let (d0, d1, d2) = (side(a, b), side(b, c), side(c, a));
         let inside = (d0 > 0.0 && d1 > 0.0 && d2 > 0.0) || (d0 < 0.0 && d1 < 0.0 && d2 < 0.0);
-        inside && a.y.max(b.y).max(c.y) > 0.1
-    })
+        let top = a.y.max(b.y).max(c.y);
+        (inside && top > 0.1).then_some(top)
+    });
+    over.reduce(f32::max)
 }
 
 /// A building's colliders follow the mesh it is drawn with, not its role in the layout: a kit
@@ -1084,13 +1086,16 @@ fn a_buildings_colliders_cover_whatever_its_mesh_roofs_over() {
         };
         let boxes: Vec<Obstacle> = placed.obstacles().collect();
         let world = building_transform(&placed.building, placed.ground_m);
-        let covered = roofs_over(&forms[usize::from(mesh)], u, w);
+        let roof = roof_over(&forms[usize::from(mesh)], u, w);
+        let covered = roof.is_some();
+        // A kiva before a row of rooms is far lower than they are.
+        let up = roof.filter(|r| *r < 0.5).unwrap_or(1.0);
         if covered {
             roofed += 1;
         } else {
             open += 1;
         }
-        let middle = world.transform_point(Vec3::new(u, 0.5, w)).as_dvec3();
+        let middle = world.transform_point(Vec3::new(u, 0.5 * up, w)).as_dvec3();
         assert_eq!(
             boxes.iter().any(|b| b.holds(middle, 0.0)),
             covered,
@@ -1109,7 +1114,7 @@ fn a_buildings_colliders_cover_whatever_its_mesh_roofs_over() {
         for _ in 0..1_200 {
             s = crate::fly_camera::fly_step(s, down, |_, _| 60.3, &boxes);
         }
-        let top = f64::from(placed.ground_m + placed.building.height_m);
+        let top = f64::from(placed.ground_m + placed.building.height_m * up);
         assert_eq!(s.pos_m.y >= top, covered, "{name}: stopped at {}", s.pos_m);
     }
     // Both kinds are drawn today, so neither half of the rule passes for want of a case.

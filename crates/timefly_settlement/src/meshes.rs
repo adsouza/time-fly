@@ -389,6 +389,7 @@ pub fn open_solids(mesh: u16) -> Option<&'static [Solid]> {
             let base = BASE_MESHES.iter().map(|&name| match name {
                 "porch_house" => Some(porch_solids(GABLED_EAVES, None)),
                 "veranda_house" => Some(porch_solids(VERANDA_EAVES, Some(VERANDA_FLOOR))),
+                "pueblo_court" => Some(PUEBLO_COURT.to_vec()),
                 _ => None,
             });
             base.chain(Design::ALL.iter().map(|&d| regional::open_solids(d)))
@@ -1791,6 +1792,12 @@ fn pueblo_block() -> Mesh {
     b.mesh()
 }
 
+/// The pueblo court's solids ([`pueblo_court`]): its row of rooms, and the kiva.
+const PUEBLO_COURT: [Solid; 2] = [
+    Solid::new([0.0, -0.31], [0.5, 0.19], [0.0, 1.0]),
+    Solid::new([0.0, 0.19], [0.275; 2], [0.0, 0.18]),
+];
+
 /// A plaza kiva with a central roof opening in front of a row of rooms.
 fn pueblo_court() -> Mesh {
     let mut b = Builder::default();
@@ -2142,7 +2149,7 @@ mod tests {
                 assert!(held, "{design:?}: {v:?} outside its solids");
             }
         }
-        assert_eq!(forms, 17);
+        assert_eq!(forms, 19);
     }
 
     fn triangles(mesh: &Mesh) -> Vec<[usize; 3]> {

@@ -237,11 +237,8 @@ pub fn house(site: &Site) -> Option<House> {
         })
         .filter_map(|d| furnishable(site, &shell, &faces, d));
     // A family's house is laid out one way or another; a block's flats all stand.
-    let homes: Vec<Home> = if flats {
-        homes.collect()
-    } else {
-        homes.next().into_iter().collect()
-    };
+    let most = if flats { FLATS } else { 1 };
+    let homes: Vec<Home> = homes.by_ref().take(most).collect();
     (!homes.is_empty()).then(|| finish(shell, homes))
 }
 
@@ -386,8 +383,8 @@ fn court_dwellings(site: &Site, outer: Rect, court: Rect, heights: &[[f32; 2]]) 
     }
 }
 
-/// The flats that stand open in a block of `wings`: some of those on its lower storeys, each a
-/// stretch of a wing on one side of it.
+/// The flats on the lower storeys of a block of `wings`, each a stretch of a wing on one side of
+/// it, in the order they are to be opened in.
 fn flats(site: &Site, wings: &[Rect], heights: &[[f32; 2]]) -> Vec<Dwelling> {
     let mut all = Vec::new();
     for (storey, &y) in heights.iter().enumerate().take(FLAT_STOREYS) {
@@ -419,18 +416,19 @@ fn flats(site: &Site, wings: &[Rect], heights: &[[f32; 2]]) -> Vec<Dwelling> {
         }
     }
     all.sort_by(|a, b| a.0.total_cmp(&b.0));
-    let open = all.into_iter().take(FLATS);
-    open.map(|(_, flat, y, seed)| Dwelling {
-        floors: layouts(flat, Kind::Flat, seed)
-            .into_iter()
-            .take(1)
-            .collect(),
-        heights: vec![y],
-        stairs: None,
-        flat: true,
-        seed,
-    })
-    .collect()
+    let flats = all.into_iter();
+    flats
+        .map(|(_, flat, y, seed)| Dwelling {
+            floors: layouts(flat, Kind::Flat, seed)
+                .into_iter()
+                .take(1)
+                .collect(),
+            heights: vec![y],
+            stairs: None,
+            flat: true,
+            seed,
+        })
+        .collect()
 }
 
 /// Where a stair fits in one room on every floor, against its walls.
@@ -1019,8 +1017,16 @@ fn way(
         out,
         door: matches!(c.opening, Ok(n) if matches!(run.openings[n].gap, Gap::Door { .. })),
     };
-    let free = [0.35, 0.8].into_iter().all(|o| (site.clear)(way.middle(o)));
+    let free = [0.35, 0.8]
+        .into_iter()
+        .all(|o| open_at(site, way.middle(o)));
     free.then_some(way)
+}
+
+/// Whether there is open air at `p` outside of a wall.
+fn open_at(site: &Site, p: Vec3) -> bool {
+    let balconies = site.shell.balconies.as_ref();
+    balconies.is_none_or(|b| b.open_at(p)) && (site.clear)(p)
 }
 
 /// Walls up the shut windows that something stands against: there is nothing to see through them.
@@ -1037,7 +1043,7 @@ fn blind_blocked(site: &Site, rooms: &mut [Room], outlines: &[Rect]) {
                 let m = o.rect.mid();
                 let p = a + dir * m.x + inward;
                 let across = side.place(Vec3::new(p.x, 0.0, p.y)).0.x;
-                (site.clear)(side.at(across, m.y, out + 0.3))
+                open_at(site, side.at(across, m.y, out + 0.3))
             });
         }
     }
