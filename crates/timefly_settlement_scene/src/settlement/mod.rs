@@ -20,6 +20,7 @@ use crate::scene::RoadMeshSystems;
 use crate::scene::{PlantTileSystems, PlantViewSystems};
 pub use timefly_settlement::finishes;
 pub mod buses;
+mod courts;
 mod crowds;
 mod golf;
 mod kites;
@@ -123,6 +124,7 @@ impl Plugin for SettlementPlugin {
                     playgrounds::draw,
                     playgrounds::spray_fountains,
                     oilfields::draw,
+                    courts::draw,
                     marina::draw,
                     street_detail::draw,
                 )

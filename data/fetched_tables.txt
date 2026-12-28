@@ -39,6 +39,7 @@ landmarks/monasteries/places.json
 landmarks/oil_rigs/rigs.json
 landmarks/ohm/index.json
 buildings/modern/grounds.bin
+buildings/modern/courts.bin
 buildings/modern/cemeteries.bin
 buildings/modern/building_uses.bin
 buildings/modern/index.json

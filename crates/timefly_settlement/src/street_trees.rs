@@ -21,10 +21,12 @@ use timefly_core::settlement::city::street_detail::{CYCLE_TRACK_M, Cycle, KERB_M
 use timefly_core::settlement::city::street_trees::{
     COMMON_FROM_CE, Guard, StreetTreeKind, StreetTrees,
 };
+use timefly_core::settlement::layout::OrientedRect;
 use timefly_core::settlement::sites::{biome_at, drawn_water};
 use timefly_core::works::Work;
 use timefly_geom::Builder;
 
+use crate::courts::PlacedCourts;
 use crate::street_detail::shop_props::{PATIO_OUT_M, patio_ends};
 use crate::street_detail::{Ground, Kerbs, Piece, Street, turn, v3, yaw};
 use crate::street_signs::dice;
@@ -57,6 +59,8 @@ const OVER_FRONT_M: f64 = 0.6;
 /// The heights (m) street trees grow to, and the most under overhead wires.
 const HEIGHT_M: [f64; 2] = [5.0, 10.0];
 const UNDER_WIRES_M: f64 = 6.8;
+/// How far (m) a trunk keeps from a ball court: half its bed and its railing.
+const BY_COURT_M: f64 = 1.0;
 /// How far (m) a trunk keeps from the middle of a horse at a trough: half its length and the bed's.
 const BY_HORSE_M: f64 = 2.2;
 /// How far (m) a trunk keeps from the bicycles in a rack: half its bed's length and room to pass.
@@ -426,6 +430,8 @@ struct Taken {
     obstacles: CellMap<(i32, i32), Vec<Obstacle>>,
     walls: CellMap<(i32, i32), Vec<[DVec2; 2]>>,
     wires: CellMap<(i32, i32), ()>,
+    /// The tile's ball courts: a tree on their edge would grow through the fence.
+    courts: Vec<OrientedRect>,
 }
 
 fn cell(p: DVec2) -> (i32, i32) {
@@ -545,7 +551,9 @@ impl Taken {
         let near = cells_round(p)
             .filter_map(|c| self.obstacles.get(&c))
             .flatten();
+        let on_court = |court: &OrientedRect| court.contains(p.x, p.y, BY_COURT_M);
         !examined("things by a street tree", near).any(|o| o.blocks(p))
+            && !examined("courts by a street tree", &self.courts).any(on_court)
     }
 
     /// The distance (m) to the nearest wall, at most [`CELL_M`].
@@ -581,10 +589,10 @@ fn height_m(wall_m: f64, under_wires: bool, dice: f64) -> Option<f64> {
 }
 
 /// Plants the tile's streets along the rows the survey has noted, or before raised pavements
-/// along its generated `blocks` too, among what already stands there.
+/// along its generated `blocks` too, among what already stands there and off its `courts`.
 pub(crate) fn plant(
     survey: &mut Survey,
-    buildings: &[PlacedBuilding],
+    (buildings, courts): (&[PlacedBuilding], &[PlacedCourts]),
     blocks: &[BlockEdge],
     source: &SettlementSource,
     tile: &SiteTile,
@@ -627,7 +635,10 @@ pub(crate) fn plant(
     if planted.is_empty() {
         return;
     }
-    let mut taken = Taken::default();
+    let mut taken = Taken {
+        courts: courts.iter().map(|c| c.rect).collect(),
+        ..Taken::default()
+    };
     for piece in survey.chunks.values().flat_map(|c| &c.street) {
         taken.piece(piece);
     }
@@ -876,7 +887,7 @@ mod tests {
             min_m: [-2000.0; 2],
             size_m: 4000.0,
         };
-        plant(&mut survey, &[], &[], &source, &tile);
+        plant(&mut survey, (&[], &[]), &[], &source, &tile);
         assert!(survey.tree_rows.is_empty());
         let pieces = survey.chunks.values().flat_map(|c| &c.street);
         pieces
@@ -946,6 +957,26 @@ mod tests {
         };
         assert!(door.blocks(DVec2::new(2.0, 4.0)));
         assert!(!door.blocks(DVec2::new(4.0, 4.0)) && !door.blocks(DVec2::new(0.0, -4.0)));
+    }
+
+    #[test]
+    fn trees_keep_off_a_ball_court_and_its_fence() {
+        let taken = Taken {
+            courts: vec![OrientedRect {
+                centre: [0.0, 0.0],
+                half: [9.0, 18.0],
+                yaw: 0.0,
+            }],
+            ..Taken::default()
+        };
+        for (x, z, free) in [
+            (0.0, 0.0, false),
+            (9.8, 10.0, false),
+            (10.2, 10.0, true),
+            (0.0, 19.2, true),
+        ] {
+            assert_eq!(taken.free(DVec2::new(x, z)), free, "{x} {z}");
+        }
     }
 
     #[test]

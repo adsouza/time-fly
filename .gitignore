@@ -33,6 +33,7 @@ crates/timefly/assets/tables/
 # Baked world tables and source records fetched from adsouza/time-fly-data (data/tables/).
 /data/buildings/modern/building_uses.bin
 /data/buildings/modern/cemeteries.bin
+/data/buildings/modern/courts.bin
 /data/buildings/modern/grounds.bin
 /data/buildings/modern/playgrounds.bin
 /data/buildings/modern/shop_streets.bin

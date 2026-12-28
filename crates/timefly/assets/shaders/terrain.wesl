@@ -407,6 +407,43 @@ const BALL_PATH_M: f32 = 0.9;
 const BALL_YOUTH: f32 = 0.667;
 const BALL_HOME_IN_M: vec2<f32> = vec2<f32>(6.0, 3.5);
 const LOT_CONCRETE: vec3<f32> = vec3<f32>(0.44, 0.43, 0.40);
+// Courts (`city::courts`: `COURT` and the bits round it, on concrete): a full-size court's length and
+// width (m) by its layout (`Layout::standard_m`), and the colours inside its lines and round them
+// by its look (`Look`).
+const COURT: u32 = 2097152u;
+const COURT_LAYOUT_SHIFT: u32 = 17u;
+const COURT_LOOK_SHIFT: u32 = 22u;
+const COURT_ACROSS_SHIFT: u32 = 25u;
+const COURT_ALONG_SHIFT: u32 = 29u;
+const COURT_LINE_M: f32 = 0.07;
+const COURT_M = array<vec2<f32>, 6>(
+    vec2<f32>(23.77, 10.97),
+    vec2<f32>(28.65, 15.24),
+    vec2<f32>(12.8, 15.24),
+    vec2<f32>(10.36, 6.1),
+    vec2<f32>(20.72, 6.1),
+    vec2<f32>(40.0, 20.0),
+);
+const COURT_IN = array<vec3<f32>, 8>(
+    vec3<f32>(0.10, 0.25, 0.13),
+    vec3<f32>(0.08, 0.17, 0.40),
+    vec3<f32>(0.10, 0.27, 0.14),
+    vec3<f32>(0.50, 0.20, 0.10),
+    vec3<f32>(0.23, 0.30, 0.22),
+    vec3<f32>(0.21, 0.36, 0.11),
+    vec3<f32>(0.150, 0.150, 0.145),
+    vec3<f32>(0.42, 0.41, 0.38),
+);
+const COURT_OUT = array<vec3<f32>, 8>(
+    vec3<f32>(0.14, 0.33, 0.18),
+    vec3<f32>(0.13, 0.30, 0.16),
+    vec3<f32>(0.42, 0.13, 0.09),
+    vec3<f32>(0.50, 0.20, 0.10),
+    vec3<f32>(0.23, 0.30, 0.22),
+    vec3<f32>(0.18, 0.32, 0.09),
+    vec3<f32>(0.160, 0.157, 0.150),
+    vec3<f32>(0.44, 0.43, 0.40),
+);
 const PLAY_RUBBER = array<vec3<f32>, 3>(
     vec3<f32>(0.50, 0.16, 0.11),
     vec3<f32>(0.16, 0.36, 0.18),
@@ -1238,6 +1275,8 @@ struct SettlementLand {
     // The paved rect's own axes at xz (OrientedRect::to_local; m): a cemetery's rows run
     // along its first. A ball field's run in from the corner at home plate.
     paved_uv: vec2<f32>,
+    // The paved rect's half extents (m) along those axes, of a block of courts.
+    paved_half: vec2<f32>,
     // A ringed temple city's rings (cells.w 4) over xz: 1 inside its square, and its temple
     // (centre x, z) with the city's axes (cos, sin of its turn).
     ringed: f32,
@@ -1337,13 +1376,17 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
                 let fade = clearing_fade(dist - CLEARING_FADE_M);
                 let over = (rect.cells.z & STREET_OVER) != 0u;
                 let held = (land.street_code & STREET_OVER) != 0u && land.paved >= 1.0;
-                if (over && dist <= 0.0)
+                // Courts keep their lines where a playground or a lawn is mapped over them.
+                let courts = (land.street_code & COURT) != 0u && (rect.cells.z & COURT) == 0u;
+                if (over && dist <= 0.0 && !courts)
                     || (!held && (fade > land.paved || (fade >= 1.0 && -dist > land.paved_inside_m))) {
                     land.paved = fade;
                     land.street_code = rect.cells.z;
                     land.paved_inside_m = -dist;
                     land.paved_uv = uv;
-                    if (rect.cells.z & BALL_FIELD) != 0u {
+                    if (rect.cells.z & COURT) != 0u {
+                        land.paved_half = rect.morph.zw;
+                    } else if (rect.cells.z & BALL_FIELD) != 0u {
                         // Its paint starts at home plate's corner.
                         let end = vec2<bool>((rect.cells.z & BALL_FAR_END) != 0u, (rect.cells.z & BALL_RIGHT) != 0u);
                         land.paved_uv = rect.morph.zw - uv * select(vec2<f32>(-1.0), vec2<f32>(1.0), end);
@@ -1883,7 +1926,7 @@ fn park_lawn(patches: f32) -> vec3<f32> {
 // A city district's street ground at xz (city fabric, near band): the main streets' surface
 // within half their width of the district's edge, the lanes' elsewhere (`fabric::Surface::code`),
 // each with its stones where the pixel is small enough to see them.
-fn city_ground(xz: vec2<f32>, lawns: vec3<f32>, code: u32, inside_m: f32, uv: vec2<f32>, footprint: f32) -> vec3<f32> {
+fn city_ground(xz: vec2<f32>, lawns: vec3<f32>, code: u32, inside_m: f32, uv: vec2<f32>, half_m: vec2<f32>, footprint: f32) -> vec3<f32> {
     let main_m = f32((code >> 8u) & 0xffu);
     // A ball field's surround is the turf it is played on.
     let ball = (code & BALL_FIELD) != 0u && ((code >> 4u) & 0xfu) == 12u;
@@ -1929,6 +1972,10 @@ fn city_ground(xz: vec2<f32>, lawns: vec3<f32>, code: u32, inside_m: f32, uv: ve
             colour = mix(colour, PARK_PATH, path);
         }
         case 11u, 13u: {
+            if (code & COURT) != 0u {
+                colour = court_ground(patches, code, uv, half_m, footprint);
+                break;
+            }
             // A car park's asphalt, a forecourt's concrete; scuffed and stained, a kerb round it.
             let stain = 0.9 + 0.12 * patches * octave_weight(footprint, 4.0);
             colour = select(LOT_CONCRETE, LOT_ASPHALT, surface == 11u) * stain;
@@ -2025,6 +2072,59 @@ fn ball_field(turf: vec3<f32>, corner: vec2<f32>, full_size: bool, footprint: f3
     let slab = edge_cover(max(abs(along.x) - 0.31, abs(along.y) - 0.1), f) * min(1.0, 0.2 / max(f, 1e-3));
     white = max(white, max(bag, slab));
     return mix(colour, PITCH_LINE, white);
+}
+
+// A block of courts at `uv` (m) from its middle, `half_m` its half extents (`city::courts`): the
+// colour inside each court's lines and round them, and the lines, to each game's rules. A court
+// smaller than full size has everything smaller. `a` is the distance in from the end line or the
+// wall, `y` the distance off the court's long axis, `d` the distance to the nearest line's middle.
+fn court_ground(patches: f32, code: u32, uv: vec2<f32>, half_m: vec2<f32>, footprint: f32) -> vec3<f32> {
+    let game = min((code >> COURT_LAYOUT_SHIFT) & 7u, 5u);
+    let look = (code >> COURT_LOOK_SHIFT) & 7u;
+    let cell = 2.0 * half_m / vec2<f32>(f32(code >> COURT_ALONG_SHIFT), f32((code >> COURT_ACROSS_SHIFT) & 15u));
+    let full = COURT_M[game];
+    let size = min(1.0, min(cell.x / full.x, cell.y / full.y));
+    let p = (fract((uv + half_m) / cell) - 0.5) * cell / size;
+    let f = footprint / size;
+    let y = abs(p.y);
+    var a = 0.5 * full.x - abs(p.x);
+    if game == 2u || game == 3u {
+        // `Courts::start_m`.
+        a = p.x + 0.5 * full.x + 0.3 * (cell.x / size - full.x);
+    } else if game == 4u {
+        a = abs(p.x);
+    }
+    let long = select(select(0.5 * full.x, full.x, game == 2u || game == 3u), 10.36, game == 4u);
+    // How far outside the court: its far side is a line only where the court ends there.
+    let out = max(max(-a, y - 0.5 * full.y), a - long);
+    var d = abs(out);
+    var key = 1e6;
+    if game == 0u {
+        let service = a - 5.485;
+        d = min(d, min(abs(y - 4.115), max(abs(service), y - 4.115)));
+        d = min(d, max(y, -service));
+    } else if game <= 2u {
+        let line = a - 5.8;
+        key = max(line, y - 2.44);
+        let ring = length(vec2<f32>(line, y)) - 1.83;
+        let centre = length(vec2<f32>(a - long, y)) - 1.83;
+        let three = select(length(vec2<f32>(a - 1.6, y)) - 6.75, y - 6.6, a < 3.015);
+        d = min(min(d, abs(key)), min(abs(three), min(abs(ring), abs(centre))));
+    } else if game <= 4u {
+        d = min(d, abs(a - 4.88));
+    } else {
+        let mouth = length(vec2<f32>(a, max(y - 1.5, 0.0)));
+        d = min(d, abs(mouth - 6.0));
+        if fract((y - a) / 0.9) < 0.5 {
+            d = min(d, abs(mouth - 9.0));
+        }
+    }
+    let inside = edge_cover(out, f);
+    var colour = mix(COURT_OUT[look], COURT_IN[look], inside * (1.0 - edge_cover(key, f)));
+    colour *= 0.95 + 0.07 * patches * octave_weight(footprint, 4.0);
+    // The line is on the inside of the edge, so that half of it shows past `out`.
+    let lines = aa_line(d, COURT_LINE_M, f) * edge_cover(out - COURT_LINE_M, f);
+    return mix(colour, PITCH_LINE, lines);
 }
 
 // A cemetery's ground at xz (`Surface::Graves`), `uv` in its mapped rect's axes (m): lawn in
@@ -3152,7 +3252,8 @@ fn paint(
     let laid = !detached && lu.z > TOWN_BUILT.x - 0.12;
     if park_weight > 0.0 || (near > 0.0 && (laid || (stones && mapped != 0u))) {
         district_ground = city_ground(
-            xz, town_brush.lawns, district.street_code, district.paved_inside_m, district.paved_uv, footprint,
+            xz, town_brush.lawns, district.street_code, district.paved_inside_m,
+            district.paved_uv, district.paved_half, footprint,
         );
     }
     // Street reservations outlive the meshes. Ease back to the
@@ -3283,7 +3384,9 @@ fn paint(
         cell, offset, params.lattice.x, footprint, cover, max(desert_ground, beach * (1.0 - ledge)),
         max(max(rock, band_weight), ledge), snow, relief, canopy_floor_fade(camera_distance), fine_detail,
     );
-    c = c * mix(close.factor * (1.0 - close.shade), vec3<f32>(1.0), golf_cover * (1.0 - snow));
+    // None on a golf course or a court, which are swept.
+    let court_cover = park_weight * sea_margin * (1.0 - beach) * select(0.0, 1.0, (district.street_code & COURT) != 0u);
+    c = c * mix(close.factor * (1.0 - close.shade), vec3<f32>(1.0), max(golf_cover, court_cover) * (1.0 - snow));
     c = mix(c, mix(POND_WATER, PAINTED_SKY, PAINTED_SKY_SHARE), golf.water * sea_margin * (1.0 - snow));
     // The ground marks: paler subsoil where the pebbles were cleared, under any snow; a painted
     // canal's still water between its quays' stone edges, over the town's roofs and streets.
@@ -3344,6 +3447,9 @@ fn paint(
     // A golf course is grass and sand.
     p.natural_a = mix(p.natural_a, vec3<f32>(0.0, golf.sand, 0.0), golf_cover);
     p.natural_b = mix(p.natural_b, vec3<f32>(0.0, 1.0 - golf.sand, 0.0), golf_cover);
+    // A court has the finest grain there is, sand's.
+    p.natural_a = mix(p.natural_a, vec3<f32>(0.0, 1.0, 0.0), court_cover);
+    p.natural_b *= 1.0 - court_cover;
     return p;
 }
 
