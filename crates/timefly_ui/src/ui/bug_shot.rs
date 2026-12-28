@@ -1,4 +1,4 @@
-//! Bug shots (M3 Task 12): `F12` ([`SHOT_KEY`]) or the desktop's camera button saves the window as
+//! Bug shots (M3 Task 12): `F12` ([`SHOT_KEY`]) or the camera button saves the window as
 //! a PNG named by where the fly is and how it looks, so the picture serves as a visual bug
 //! report, with a JSON sidecar ([`ShotPose`]) of the full pose beside it; `--from-shot <json>`
 //! starts the game at that pose ([`ShotRestore`]).
@@ -11,8 +11,8 @@
 //!   in whole degrees, and the era in whole years. Captures append a unique ID before `.png`
 //!   so consecutive shots of the same place keep distinct pairs. [`parse_shot_name`] reads both forms.
 //! - **The folder** ([`shot_folder`]): the pictures folder's `Time Fly`, or without one the
-//!   data folder's `shots`. On the web the PNG is a browser download, and in place of the sidecar
-//!   a link that opens the same view goes to the clipboard (`super::share_link`).
+//!   data folder's `shots`. On the web the PNG is a browser download without a sidecar;
+//!   the link button beside it copies a link that opens the view (`super::share_link`).
 //! - **Timing.** A Bevy screenshot captures a frame a few frames after its request, so the name
 //!   and the sidecar are fixed at the key press; a toast names the saved file's full path once
 //!   the picture is written (never before, and hidden while a shot is pending, so no toast is
@@ -126,8 +126,6 @@ pub struct ShotRequested;
 /// The toast's text and when it was shown (real seconds).
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub(super) struct ShotToast {
-    /// What became of the shot's link (`ui::share_link`), on a line of its own above `text`.
-    link: Option<&'static str>,
     text: String,
     shown_at: Option<f64>,
 }
@@ -163,11 +161,8 @@ impl Plugin for BugShotPlugin {
             .init_resource::<LastShot>()
             .add_plugins(ToastUiPlugin)
             .add_message::<ShotRequested>()
+            .add_systems(Startup, spawn_button)
             .add_systems(Update, take_shot.after(update_fly_place));
-        // The web's corner has the button that also copies a link instead (`ui::share_link`).
-        if !cfg!(target_arch = "wasm32") {
-            app.add_systems(Startup, spawn_button);
-        }
     }
 }
 
@@ -299,35 +294,18 @@ fn spawn_toast(mut commands: Commands) {
 
 impl ShotToast {
     pub(super) fn show(&mut self, text: String, now_s: f64) {
-        self.link = None;
-        self.show_picture(text, now_s);
-    }
-
-    /// Says what became of the shot's picture, below what is said of its link.
-    pub(super) fn show_picture(&mut self, text: String, now_s: f64) {
         self.text = text;
         self.shown_at = Some(now_s);
     }
 
-    /// Says what became of the shot's link, above what is said of its picture: either can be
-    /// done first.
-    pub(super) fn show_link(&mut self, text: &'static str, now_s: f64) {
-        self.link = Some(text);
-        self.shown_at = Some(now_s);
-    }
-
-    /// Drops what was said of an earlier shot.
+    /// Drops what was said before.
     pub(super) fn clear(&mut self) {
         *self = ShotToast::default();
     }
 
-    /// The lines as drawn.
-    pub(super) fn text(&self) -> String {
-        match self.link {
-            Some(link) if self.text.is_empty() => link.to_string(),
-            Some(link) => format!("{link}\n{}", self.text),
-            None => self.text.clone(),
-        }
+    #[cfg(test)]
+    pub(super) fn text(&self) -> &str {
+        &self.text
     }
 }
 
@@ -372,11 +350,8 @@ fn show_toast(
     // Never in a picture: hidden while a shot is pending.
     let shooting = pending.active(now);
     let shown = !shooting && toast.shown_at.is_some_and(|at| now - at < TOAST_S);
-    if toast.is_changed() {
-        let next = toast.text();
-        if text.0 != next {
-            text.0 = next;
-        }
+    if toast.is_changed() && text.0 != toast.text {
+        text.0.clone_from(&toast.text);
     }
     if let Ok(mut visibility) = roots.get_mut(parent.parent()) {
         visibility.set_if_neq(if shown {
@@ -387,8 +362,8 @@ fn show_toast(
     }
 }
 
-/// `F12` or the button: fixes the name and writes the sidecar now (on the web `super::share_link`
-/// copies a link instead), and asks for the picture, which resolves a few frames later.
+/// `F12` or the button: fixes the name and writes the sidecar now (not on the web, where
+/// the picture is a download), and asks for the picture, which resolves a few frames later.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn take_shot(
     keys: Option<Res<ButtonInput<KeyCode>>>,
@@ -419,7 +394,7 @@ pub(super) fn take_shot(
         Some(dir) => dir.join(&pose.file),
         None => PathBuf::from(&pose.file),
     };
-    // On the web the shared link carries the pose (`ui::share_link`).
+    // On the web a shared link carries the pose (`ui::share_link`).
     if !cfg!(target_arch = "wasm32")
         && let Err(e) = save_sidecar(&png, &pose)
     {
@@ -452,10 +427,10 @@ pub(super) fn take_shot(
                 if last.png.as_ref() == Some(&png) {
                     last.saved = true;
                 }
-                toast.show_picture(shot_saved_text(&png, cfg!(target_arch = "wasm32")), now);
+                toast.show(shot_saved_text(&png, cfg!(target_arch = "wasm32")), now);
             } else {
                 drop_partial_shot(&png);
-                toast.show_picture(shot_not_saved_text(&png.display().to_string()), now);
+                toast.show(shot_not_saved_text(&png.display().to_string()), now);
             }
         },
     );

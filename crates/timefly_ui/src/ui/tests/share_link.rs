@@ -68,26 +68,6 @@ fn an_opened_view_is_followed_until_the_flight_is_the_players_own() {
     }
 }
 
-/// The picture and the clipboard answer in either order; a new shot drops the last one's lines.
-#[test]
-fn the_toast_says_what_became_of_the_link_and_the_picture() {
-    let both = "Link to this view copied\nScreenshot downloaded: a.png";
-    let picture = || "Screenshot downloaded: a.png".to_string();
-    let mut toast = ShotToast::default();
-    toast.show_link(COPIED_TEXT, 1.0);
-    assert_eq!(toast.text(), COPIED_TEXT);
-    toast.show_picture(picture(), 2.0);
-    assert_eq!(toast.text(), both);
-    toast.clear();
-    assert_eq!(toast, ShotToast::default());
-    toast.show_picture(picture(), 1.0);
-    toast.show_link(COPIED_TEXT, 2.0);
-    assert_eq!(toast.text(), both);
-    // Any other message stands alone.
-    toast.show(CHANGED_TEXT.to_string(), 3.0);
-    assert_eq!(toast.text(), CHANGED_TEXT);
-}
-
 mod apps {
     use std::time::Duration;
 
@@ -103,7 +83,7 @@ mod apps {
     use crate::scene::GlobeCamera;
     use crate::session::snapshot::ShotRestorePlugin;
     use crate::time::GlobeTime;
-    use crate::ui::bug_shot::ShotFolder;
+    use crate::ui::bug_shot::{LastShot, ShotFolder, ShotRequested};
     use crate::ui::{BlocksCamera, CORNER_BUTTON_PX, CORNER_GAP_PX, GUTTER_PX};
 
     /// The globe's flight and HUD in a page at `query`, at 60 fps.
@@ -117,7 +97,6 @@ mod apps {
     }
 
     fn game_in(share: SharePage) -> App {
-        let desktop = share.0.is_none();
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
             .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_micros(
@@ -142,7 +121,7 @@ mod apps {
                 crate::ui::altitude::AltitudeOverlayPlugin,
                 crate::ui::position::PositionOverlayPlugin,
                 crate::ui::bug_shot::BugShotPlugin,
-                ShareLinkPlugin { desktop },
+                ShareLinkPlugin,
             ));
         app.world_mut().spawn((
             GlobeCamera,
@@ -163,7 +142,7 @@ mod apps {
     }
 
     fn toast(app: &App) -> String {
-        app.world().resource::<ShotToast>().text()
+        app.world().resource::<ShotToast>().text().to_string()
     }
 
     fn view_on_screen(app: &mut App) -> (GlobeFlightState, f64, YearsBp, Transform) {
@@ -194,7 +173,7 @@ mod apps {
         for _ in 0..240 {
             sender.update();
         }
-        sender.world_mut().write_message(ShotRequested);
+        sender.world_mut().write_message(LinkRequested);
         sender.update();
         let link = sender.world().resource::<TestClipboard>().0.clone();
         assert!(
@@ -202,10 +181,8 @@ mod apps {
             "{link}"
         );
         assert_eq!(toast(&sender), COPIED_TEXT);
-        // The picture is asked for too, and the link is copied once.
+        // The link is copied once.
         let world = sender.world_mut();
-        let screenshots = world.query::<&Screenshot>().iter(world).count();
-        assert_eq!(screenshots, 1);
         world.resource_mut::<TestClipboard>().0.clear();
         sender.update();
         assert_eq!(sender.world().resource::<TestClipboard>().0, "");
@@ -248,7 +225,7 @@ mod apps {
         assert_eq!(toast(&reader), "");
     }
 
-    /// The desktop's button copies a link to the web game and takes no picture.
+    /// The desktop has no page of its own, so its link opens the web game's. No picture is taken.
     #[test]
     fn the_desktops_link_opens_its_view_in_the_web_game() {
         let mut app = desktop_game();
@@ -327,27 +304,18 @@ mod apps {
         assert_eq!(app.world().resource::<SharePage>(), &SharePage(None));
     }
 
-    /// The bug shot's button keeps the corner; the link's is the next one in.
+    /// The camera button's shot leaves the clipboard alone, on the web as on the desktop.
     #[test]
-    fn the_desktops_button_sits_left_of_the_bug_shots() {
-        let mut app = desktop_game();
-        app.update();
-        let world = app.world_mut();
-        let mut q = world.query_filtered::<(Entity, &Node), With<ShareButton>>();
-        let (button, node) = q.single(world).unwrap();
-        assert_eq!(
-            (node.top, node.right),
-            (
-                px(GUTTER_PX),
-                px(GUTTER_PX + CORNER_BUTTON_PX.x + CORNER_GAP_PX)
-            )
-        );
-        assert!(
-            world
-                .get::<bevy::ecs::observer::ObservedBy>(button)
-                .is_some_and(|o| !o.get().is_empty()),
-            "the click observer"
-        );
+    fn a_bug_shot_copies_no_link() {
+        for mut app in [game(""), desktop_game()] {
+            app.update();
+            app.update();
+            app.world_mut().write_message(ShotRequested);
+            app.update();
+            let world = app.world_mut();
+            assert_eq!(world.query::<&Screenshot>().iter(world).count(), 1);
+            assert_eq!(world.resource::<TestClipboard>().0, "");
+        }
     }
 
     #[test]
@@ -382,13 +350,14 @@ mod apps {
     }
 
     #[test]
-    fn the_button_sits_in_the_bug_shot_buttons_corner() {
+    fn the_button_sits_left_of_the_bug_shots() {
         let mut app = game("");
         app.update();
         let world = app.world_mut();
         let mut q = world.query_filtered::<(Entity, &Node, Has<BlocksCamera>), With<ShareButton>>();
         let (button, node, blocks) = q.single(world).unwrap();
-        assert_eq!((node.top, node.right), (px(GUTTER_PX), px(GUTTER_PX)));
+        let right = GUTTER_PX + CORNER_BUTTON_PX.x + CORNER_GAP_PX;
+        assert_eq!((node.top, node.right), (px(GUTTER_PX), px(right)));
         assert_eq!(
             (node.width, node.height),
             (px(CORNER_BUTTON_PX.x), px(CORNER_BUTTON_PX.y))

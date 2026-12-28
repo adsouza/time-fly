@@ -62,10 +62,6 @@ pub const GUTTER_PX: f32 = 16.0;
 pub const CORNER_BUTTON_PX: Vec2 = Vec2::new(26.0, 20.0);
 /// The gap (px) between those buttons, and between them and the frame-rate readout on their row.
 pub const CORNER_GAP_PX: f32 = 6.0;
-/// The buttons in that corner: the desktop's bug shot and, left of it, its shared link; on the
-/// web the shared link, which takes the picture too.
-const CORNER_BUTTONS: u8 = if cfg!(target_arch = "wasm32") { 1 } else { 2 };
-
 /// How far (px) from the window's right edge what stands left of `buttons` corner buttons is.
 fn left_of_corner_buttons(buttons: u8) -> f32 {
     GUTTER_PX + f32::from(buttons) * (CORNER_BUTTON_PX.x + CORNER_GAP_PX)
@@ -125,9 +121,7 @@ impl Plugin for GameUiPlugins {
             tally::TallyPlugin,
             hud_scale::HudScalePlugin,
         ))
-        .add_plugins(share_link::ShareLinkPlugin {
-            desktop: cfg!(not(target_arch = "wasm32")),
-        })
+        .add_plugins(share_link::ShareLinkPlugin)
         .add_plugins(own_place::OwnPlacePlugin {
             button: cfg!(target_arch = "wasm32"),
         })
