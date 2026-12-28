@@ -25,8 +25,8 @@ impl RegionFrame {
     /// toward longitude 0 (render +Z); east is `north x centre`, so the frame stays right-handed.
     pub fn north_east(&self) -> (DVec3, DVec3) {
         let c = self.center.0.normalize();
-        let horizontal = c.x.hypot(c.z);
-        if horizontal < POLE_EPS {
+        // Squared: a browser has no fast `hypot`, and generation asks for this at every point.
+        if c.x * c.x + c.z * c.z < POLE_EPS * POLE_EPS {
             let north = DVec3::Z;
             return (north, north.cross(c).normalize());
         }

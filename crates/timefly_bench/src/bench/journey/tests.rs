@@ -945,13 +945,16 @@ const DIVE_ACCURACY_DEG: f64 = 0.5;
 
 /// The neighbours of a route flown straight out from its start: hop `n`'s frame and centre.
 fn hops_of(route: &JourneyRoute, n: u32) -> Vec<(RegionFrame, RenderDir)> {
+    use timefly_core::flight::hop::{Crossing, MadeRegions, neighbour_centre};
+
     let mut frame = RegionFrame {
         center: RenderDir(dir(route.region.arg.lat_deg, route.region.arg.lon_deg)),
     };
     let heading = Vec2::new(-route.yaw.sin(), -route.yaw.cos());
     (0..n)
         .map(|_| {
-            let centre = timefly_core::flight::hop::neighbour_centre(&frame, Vec2::ZERO, heading);
+            let crossing = Crossing::ahead(Vec2::ZERO, heading);
+            let centre = neighbour_centre(&frame, crossing, &MadeRegions::default());
             frame = RegionFrame { center: centre };
             (frame, centre)
         })
