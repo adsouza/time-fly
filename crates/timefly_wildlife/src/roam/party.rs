@@ -1,8 +1,8 @@
 //! What sets out from the animal a survey places: a grazer or a hunter that walks about on its
-//! own, or a hunt round the prey of that hunter's time.
+//! own, or a hunt round the prey of that hunter's time; or a herd of horses.
 
 use super::gait::{Figure, Ground};
-use super::{Build, Cast, Dice, Hunt, Mover, Range, Wander, room_for};
+use super::{Build, Cast, Dice, Herd, Hunt, Mover, Range, Wander, room_for};
 use crate::limbs::Limb;
 use crate::{BROWSER, HORNED, PLATED, animal_scale};
 use bevy_math::{DVec2, Vec3Swizzles};
@@ -50,6 +50,7 @@ pub struct Beast {
 enum Act {
     Alone(Box<Wander>),
     Hunt(Box<Hunt>),
+    Herd(Box<Herd>),
 }
 
 /// Animals on the move together, or one alone.
@@ -76,11 +77,24 @@ impl Party {
         Some(Self(Act::Alone(Box::new(alone))))
     }
 
+    /// The herd of horses round the one of `start`, on `range`, with legs like `limbs`; `None`
+    /// where there is no room for it.
+    pub fn herd(range: Range, limbs: &[Limb], start: Start) -> Option<Self> {
+        let heading = f64::from(-start.yaw);
+        let herd = Herd::new(limbs, range, start.at, heading, start.seed)?;
+        Some(Self(Act::Herd(Box::new(herd))))
+    }
+
     pub fn is_hunt(&self) -> bool {
         matches!(self.0, Act::Hunt(_))
     }
 
-    /// Its animals: the prey first and then its hunters, or the one.
+    pub fn is_herd(&self) -> bool {
+        matches!(self.0, Act::Herd(_))
+    }
+
+    /// Its animals: the prey first and then its hunters, the lead mare and then her herd, or the
+    /// one.
     pub fn beasts(&self) -> Vec<Beast> {
         let beast = |b: &Build| Beast {
             kind: b.kind,
@@ -93,6 +107,9 @@ impl Party {
                 let hunters = std::iter::repeat_n(beast(&cast.hunter), h.hunters().count());
                 std::iter::once(beast(&cast.prey)).chain(hunters).collect()
             }
+            Act::Herd(h) => (h.horses())
+                .map(|(kind, scale)| Beast { kind, scale })
+                .collect(),
         }
     }
 
@@ -101,6 +118,7 @@ impl Party {
         match &self.0 {
             Act::Alone(w) => vec![w.mover()],
             Act::Hunt(h) => std::iter::once(h.prey()).chain(h.hunters()).collect(),
+            Act::Herd(h) => h.movers().collect(),
         }
     }
 
@@ -109,6 +127,7 @@ impl Party {
         match &self.0 {
             Act::Alone(w) => vec![w.figure(ground)],
             Act::Hunt(h) => h.figures(ground),
+            Act::Herd(h) => h.figures(ground),
         }
     }
 
@@ -121,6 +140,7 @@ impl Party {
             match &mut self.0 {
                 Act::Alone(w) => w.advance(dt / steps),
                 Act::Hunt(h) => calls.extend(h.advance(dt / steps).into_iter().map(|i| i + 1)),
+                Act::Herd(h) => h.advance(dt / steps),
             }
         }
         calls
@@ -131,6 +151,7 @@ impl Party {
         match &self.0 {
             Act::Alone(w) => w.range(),
             Act::Hunt(h) => h.range(),
+            Act::Herd(h) => h.range(),
         }
     }
 
@@ -138,6 +159,7 @@ impl Party {
         match &mut self.0 {
             Act::Alone(w) => w.range_mut(),
             Act::Hunt(h) => h.range_mut(),
+            Act::Herd(h) => h.range_mut(),
         }
     }
 }

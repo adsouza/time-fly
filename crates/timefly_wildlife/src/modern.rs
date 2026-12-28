@@ -38,6 +38,7 @@ pub fn footprint(s: Animal) -> (f32, f32, f32, f64) {
         SnowLeopard => (-1.18, 0.92, 0.45, 0.1),
         Ostrich => (-0.83, 0.94, 0.49, 0.09),
         Emu => (-0.70, 0.74, 0.38, 0.08),
+        IcelandicHorse => (-0.93, 1.4, 0.3, 0.09),
         Elephant => (-2.5, 3.5, 1.3, 0.16),
         Giraffe => (-1.8, 2.5, 0.7, 0.13),
         Dragon | Peacock | Roo => (-2., 1., 0.45, 0.075),
@@ -82,7 +83,7 @@ pub fn skin(s: Animal) -> coat::Skin {
         // The plates of their shells; the scales on their legs and heads are `fauna::turtle`'s.
         Tortoise | Turtle => Smooth,
         Grizzly | Polar | Gorilla | Orangutan | Llama | Panda | GiantAnteater | SnowLeopard => Shag,
-        Giraffe | Zebra | Moose | Tiger | Lion | Leopard => Fur,
+        Giraffe | Zebra | Moose | Tiger | Lion | Leopard | IcelandicHorse => Fur,
         Elephant | Rhino | Tapir | Walrus | Armadillo => Hide,
         Dragon | LandIguana | MarineIguana | Python | Boa => Scales,
         GilaMonster => Beads,
@@ -105,6 +106,7 @@ fn bare_model(s: Animal) -> Model {
         Dodo => fauna::dodo(),
         Python | Boa => snakes::model(s == Boa),
         Panda => bamboo::panda(),
+        IcelandicHorse => horses::model(0),
         GilaMonster => gila::model(),
         _ => quadruped(s, true),
     }
@@ -1719,6 +1721,7 @@ mod tests {
             (Americas, 58., -126., Boreal),
             (Africa, 0., 14., TropicalRainforest),
             (Eurasia, 1., 114., TropicalRainforest),
+            (Eurasia, 65.6, -19.4, Tundra),
         ] {
             let elevation = if b == Alpine { 3800. } else { 300. };
             for seed in 0..100 {

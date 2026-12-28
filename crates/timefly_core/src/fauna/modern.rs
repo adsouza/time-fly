@@ -40,6 +40,7 @@ pub enum Animal {
     GiantAnteater,
     SnowLeopard,
     Emu,
+    IcelandicHorse,
     GilaMonster,
 }
 pub const ALL: &[Animal] = &[
@@ -75,6 +76,7 @@ pub const ALL: &[Animal] = &[
     GiantAnteater,
     SnowLeopard,
     Emu,
+    IcelandicHorse,
     GilaMonster,
 ];
 
@@ -138,8 +140,15 @@ impl Animal {
                 | Orangutan
                 | Panda
                 | Rhino
+                | IcelandicHorse
                 | GilaMonster
         )
+    }
+
+    /// Whether it lives in herds that roam wide country: a herd is met only where it is marked
+    /// from the air ([`super::sightings`]), never by chance in every few tiles.
+    pub fn roams_in_herds(self) -> bool {
+        self == IcelandicHorse
     }
 }
 
@@ -336,5 +345,34 @@ mod tests {
                 "{age}"
             );
         }
+    }
+    #[test]
+    fn horses_roam_iceland_from_the_settlement_on() {
+        let at = |year: i32, lat, lon, b, height| {
+            let age = if year > 2025 {
+                0.
+            } else {
+                YearsBp::of_year(year).0
+            };
+            (0..300).any(|s| {
+                choose(YearsBp(age), Eurasia, lat, lon, b, height, s) == Some(IcelandicHorse)
+            })
+        };
+        // Skagafjörður, the southern lowlands and the edge of the highlands.
+        for (lat, lon, b, height) in [
+            (65.6, -19.4, Tundra, 120.),
+            (63.8, -20.4, TemperateBroadleaf, 60.),
+            (64.0, -19.4, Tundra, 550.),
+        ] {
+            for year in [880, 1200, 1900, 2026] {
+                assert!(at(year, lat, lon, b, height), "{year} {lat} {lon}");
+            }
+            assert!(!at(800, lat, lon, b, height), "before the Norse");
+        }
+        // Not on the bare high desert, the ice, Surtsey or over the sea.
+        assert!(!at(2026, 64.8, -18.5, Tundra, 900.));
+        assert!(!at(2026, 64.4, -16.8, IceCap, 500.));
+        assert!(!at(2026, 63.3, -20.6, Tundra, 40.));
+        assert!(!at(2026, 62.0, -6.8, Tundra, 100.));
     }
 }

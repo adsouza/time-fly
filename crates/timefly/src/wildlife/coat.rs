@@ -77,6 +77,7 @@ mod tests {
             (Pattern::Tiger, "TIGER"),
             (Pattern::Leopard, "LEOPARD"),
             (Pattern::Giraffe, "GIRAFFE"),
+            (Pattern::Pied, "PIED"),
             (Pattern::Gila, "GILA"),
         ] {
             let line = format!("const {name}: f32 = {:.1};", p.code());

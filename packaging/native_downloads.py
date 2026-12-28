@@ -1,8 +1,8 @@
-"""Pin native on-demand downloads.
+"""Pin what the native game downloads from Pages.
 
-Run on a staged Pages or full Linux assets tree after stage_railways.py.
+Run on a staged Pages or full Linux assets tree.
 Only the terrain manifest needs a pin: it authenticates every grid.
-Survey packs have independent pins in the data repository.
+Survey packs and railway tiles have their own pins, by which they come from the data repository.
 """
 
 import sys as _sys
@@ -23,15 +23,10 @@ PINS = Path(__file__).resolve().parents[1] / "data/native_downloads.json"
 
 @traced
 def pins(assets: Path) -> str:
-    index = (assets / "railways/index.bin").read_bytes()
-    paths = ["data/tiles/manifest.json"]
-    paths.extend(f"railways/{i}.rail" for i, used in enumerate(index) if used)
-    lines = []
-    for path in paths:
-        data = (assets / path).read_bytes()
-        entry = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
-        lines.append(f'  "{path}": {json.dumps(entry)}')
-    return "{\n" + ",\n".join(lines) + "\n}\n"
+    path = "data/tiles/manifest.json"
+    data = (assets / path).read_bytes()
+    entry = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+    return f'{{\n  "{path}": {json.dumps(entry)}\n}}\n'
 
 
 if __name__ == "__main__":

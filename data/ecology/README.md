@@ -47,6 +47,16 @@ A spot is in a range when any of its boxes holds it.
   row that holds a spot adds its animal, in table order, and the seed picks one of
   them. Rows for the same animal (Lion in Africa, Lion in the Maghreb) can sit side by side.
   Undated areas default to the last 21,000 years. Ostrich, emu and peacock areas need explicit start dates.
+- `animals.json`, `modern`, `IcelandicHorse`: the horses that graze loose in Iceland. They are
+  not truly wild: every one has an owner, but the herds roam the hill pastures by themselves from
+  June until the [round-ups of late September](https://horsesoficeland.is/upkeep-in-iceland), and
+  live outdoors all year. The game has no seasons, so they are always out. They came with the Norse
+  settlers ([860 to 935](https://en.wikipedia.org/wiki/Icelandic_horse)), so none before 870. A
+  herd stands in about one in ten of the 750 m squares that have pasture for it, near two horses to
+  the square kilometre: today's [some 80,000](https://en.wikipedia.org/wiki/Icelandic_horse) over the
+  country's lower ground. The numbers are the same at every date, though they were not: the Laki
+  eruption of 1783 cut [33,000 to 8,500](https://publication.nordgen.org/Equines-in-the-Nordics/3-4-iceland.html).
+  The height limit, 650 m, is the project's own.
 - `animals.json`, `cenozoic`: rows are tried in order and the first that holds gives the
   choice of animals (repeat an animal to make it more likely). `except_biomes` excludes
   biomes. Deep-time boxes use the present-day latitude and longitude of the crust under
