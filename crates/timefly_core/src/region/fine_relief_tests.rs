@@ -287,6 +287,10 @@ fn only_an_old_lake_bed_goes_without_the_mountains_detail() {
     assert_eq!(levelled(20.0, -99.094), 0.0, "off the box");
     for id in LAKE_BEDS {
         let b = relief.boxes.iter().find(|b| b.id == id).expect(id);
-        assert_eq!(levelled(b.south, 0.5 * (b.west + b.east())), 0.0, "{id}'s edge");
+        assert_eq!(
+            levelled(b.south, 0.5 * (b.west + b.east())),
+            0.0,
+            "{id}'s edge"
+        );
     }
 }

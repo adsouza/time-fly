@@ -31,8 +31,8 @@ use timefly_core::work::Checkpoint;
 
 use super::harbour::Moored;
 use super::{
-    BoatPose, ShipAssets, ShipStroke, Ships, TRACE_BUDGET, WAKE_LIFT_M, craft, dropped, inside,
-    kit_heights, over_water, spawn_hull, spawn_wake, wake_placement, wake_size,
+    BoatPose, ShipAssets, ShipStroke, Ships, TRACE_BUDGET, craft, dropped, inside, kit_heights,
+    over_water, spawn_hull, spawn_wake, wake_placement, wake_size,
 };
 use crate::application::flight::FlyEye;
 use crate::render_origin::RenderOrigin;
@@ -461,6 +461,11 @@ pub fn round_pose(
     Some((pose, speed))
 }
 
+/// A wake floats this far above a canal's water (m): higher than one at sea, since where a canal
+/// opens into a lagoon the water drawn there stands a few centimetres over the canal's own level
+/// and hid the wake just astern (a houseboat's in Kerala).
+const CANAL_WAKE_LIFT_M: f32 = 0.15;
+
 type Boats<'w, 's> = Query<
     'w,
     's,
@@ -555,7 +560,7 @@ pub fn pose_boating(
             };
             let ahead = DVec3::new(pose.heading.x, 0.0, pose.heading.y);
             let apex = pose.at_m - ahead * (v.hull.length_m / 2.0);
-            let at = DVec3::new(apex.x, f64::from(pose.level_m + WAKE_LIFT_M), apex.z);
+            let at = DVec3::new(apex.x, f64::from(pose.level_m + CANAL_WAKE_LIFT_M), apex.z);
             let at = origin.to_render(at);
             let (at, scale) = camera.map_or((at, 1.0), |c| wake_placement(dropped(at, c), c, size));
             *wake = Transform::from_translation(at)

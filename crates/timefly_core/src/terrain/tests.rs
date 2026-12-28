@@ -1393,6 +1393,31 @@ fn tilt_deg(n: [f32; 3]) -> f64 {
     f64::from(n[1]).clamp(-1.0, 1.0).acos().to_degrees()
 }
 
+/// The level street beside a canal is lit as level ground, not as the canal's bank 8 m off (a
+/// blue-black band lay along every quay of Bruges, 2026-12-28).
+#[test]
+fn a_street_beside_a_canal_is_lit_level() {
+    use crate::region::ground_feature::{GroundFeature, GroundShape};
+    let mut grid = flat_grid(|_, _| 5.);
+    let bed = |shoulder_m| GroundFeature {
+        centre: [0., 0.],
+        half_span_m: 100.,
+        elevation_m: 1.,
+        shape: GroundShape::Bed {
+            yaw_rad: 0.,
+            half_width_m: 7.,
+            shoulder_m,
+        },
+    };
+    let tilt = |grid: &RegionGrid, z| tilt_deg(surface_normal(grid, [0., z], 0., z));
+    grid.inner.ground_features_mut().push(bed(0.8));
+    assert_eq!(tilt(&grid, 9.0), 0.0, "past the quay");
+    assert!(tilt(&grid, 7.4) > 30.0, "the wall itself");
+    // A broad bank keeps its smoother light.
+    grid.inner.ground_features_mut()[0] = bed(40.);
+    assert!(tilt(&grid, 27.0) > 3.0);
+}
+
 #[test]
 fn volcano_lake_beds_keep_the_crater_wall_lighting() {
     use crate::region::ground_feature::{GroundFeature, GroundShape};
