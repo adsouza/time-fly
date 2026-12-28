@@ -1,4 +1,4 @@
-//! Dancing fountains ([`timefly_landmarks::fountains`]): the jets' ribbons, thrown and lit by
+//! Fountains ([`timefly_landmarks::fountains`]): the jets' ribbons, thrown and lit by
 //! `fountain.wesl`, whose show runs over and over while anyone is near enough to see it.
 
 use bevy::camera::visibility::RenderLayers;
@@ -22,6 +22,7 @@ fn shape(nozzle: Nozzle) -> [f32; 3] {
         Nozzle::MiniShooter => [0.13, 0.17, 1.7],
         Nozzle::SuperShooter => [0.24, 0.26, 1.6],
         Nozzle::ExtremeShooter => [0.50, 0.42, 1.5],
+        Nozzle::Fan => [0.012, 0.035, 2.05],
     }
 }
 
@@ -37,6 +38,7 @@ pub fn material() -> FountainMaterial {
             mini: of(Nozzle::MiniShooter),
             super_: of(Nozzle::SuperShooter),
             extreme: of(Nozzle::ExtremeShooter),
+            fan: of(Nozzle::Fan),
             water: (WHITE * full_sun_illumination()).extend(SHOW_S),
         },
     }
@@ -89,7 +91,7 @@ mod tests {
     #[test]
     fn the_shader_reads_the_look_it_is_given() {
         let wesl = include_str!("../../../timefly/assets/shaders/fountain.wesl");
-        for field in ["oarsman", "mini", "super_", "extreme", "water"] {
+        for field in ["oarsman", "mini", "super_", "extreme", "fan", "water"] {
             let field = format!("{field}: vec4<f32>,");
             assert!(wesl.contains(&field), "fountain.wesl lacks `{field}`");
         }

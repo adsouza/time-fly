@@ -42,7 +42,9 @@ use timefly_core::landuse::{Arrival, LandUseSteps, sample};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::city::civic::{Ground, Marks};
 use timefly_core::settlement::city::playgrounds::Playground;
-use timefly_core::settlement::city::street_rows::street_rows;
+use timefly_core::settlement::city::street_rows::{
+    GAPS_OPEN_FROM, SURVEYED_REACH_M, SURVEYED_SHARE, moved_lots, street_rows,
+};
 use timefly_core::settlement::city::survey::SurveyGround;
 use timefly_core::settlement::city::{footprint, harappan, skyline};
 use timefly_core::settlement::layout::{
@@ -1051,6 +1053,8 @@ pub struct TileJob {
     moorings: crate::marina::Moorings,
     modern_coverage: Option<Vec<[DVec2; 2]>>,
     placed_modern_ground: SurveyGround,
+    /// The ground a historical plan's lots and rows stand on ([`RowFit`]).
+    plan_ground: SurveyGround,
     /// How densely the present-day survey builds the ground round the tile.
     surveyed_roofs: crate::surveyed_city::SurveyedRoofs,
     /// World-space roof tops of accepted modern buildings, used to verify elevated `base > 0`
@@ -1079,7 +1083,7 @@ enum Stage {
     Frontages(Box<StreetFit>),
     Infill(Box<crate::suburbs::Infill>),
     Fit(Site, Box<WaterFit>),
-    /// Trading the last fitted site's lots that real houses share for rows of houses.
+    /// Trading the last fitted site's lots that real houses or streets share for rows of houses.
     Rows(Box<RowFit>),
     /// Seating site `next` (its field next).
     Field {
@@ -1104,7 +1108,7 @@ struct ShopFit {
     bare: Vec<BlockEdge>,
 }
 
-/// A historical plan's lots being fitted round the surveyed houses that stand on them
+/// A historical plan's lots being fitted round the real houses and streets that lie on them
 /// ([`timefly_core::settlement::city::street_rows`]): the lots left to try and those kept,
 /// carried into the region's frame by `carry`.
 #[derive(Clone)]
@@ -1113,6 +1117,27 @@ struct RowFit {
     lots: Vec<Building>,
     next: usize,
     kept: Vec<Building>,
+    /// The ground of those kept and of the sites' before, in the region's frame: a lot that moved
+    /// may stand on another's.
+    taken: SurveyGround,
+}
+
+impl RowFit {
+    /// Keeps `b`, standing at `room` in the region's frame.
+    fn stand(
+        &mut self,
+        basis: &timefly_core::region::frame::FrameBasis,
+        b: Building,
+        room: &timefly_core::settlement::OrientedRect,
+    ) {
+        let Some(footprint) = self.carry.local_footprint(basis, room) else {
+            return;
+        };
+        self.kept.push(Building { footprint, ..b });
+        let [a, b, c, d] = room.corners().map(DVec2::from);
+        self.taken.insert([a, b, c]);
+        self.taken.insert([a, c, d]);
+    }
 }
 
 /// Lots a [`RowFit`] tries per step: each blocked one asks after some sixty houses.
@@ -1677,6 +1702,7 @@ impl TileJob {
             moorings: Default::default(),
             modern_coverage: None,
             placed_modern_ground: SurveyGround::default(),
+            plan_ground: SurveyGround::default(),
             surveyed_roofs: crate::surveyed_city::SurveyedRoofs::default(),
             placed_modern_tops: SurveyGround::default(),
             pending_modern_elevated: Vec::new(),
@@ -1931,7 +1957,7 @@ impl TileJob {
                 add_landing(inputs, &site, &mut l);
                 timefly_core::settlement::farms::fit_farm(inputs, &site, &mut l);
             });
-            let rows = matches!(site.origin, SiteOrigin::Skyline(d) if skyline::has_street_rows(d, source.grid.spec.snapshot.year()));
+            let rows = matches!(site.origin, SiteOrigin::Skyline(d) if skyline::has_street_rows(d));
             let carry = rows.then(|| SiteCarry::new(basis, &site)).flatten();
             let lots = if carry.is_some() {
                 std::mem::take(&mut l.buildings)
@@ -1945,15 +1971,16 @@ impl TileJob {
                     lots,
                     next: 0,
                     kept: Vec::new(),
+                    taken: std::mem::take(&mut self.plan_ground),
                 }));
             }
         }
         Stage::Layout
     }
 
-    /// Fits a few of a plan's lots round the real houses: a lot that can stand is kept whole,
-    /// any other becomes the rows of houses its streets have room for. The site's layout takes
-    /// them once all are tried.
+    /// Fits a few of a plan's lots round the real houses and streets: a lot that can stand, there
+    /// or a little way off, is kept whole; any other becomes the rows of houses its streets have
+    /// room for. The site's layout takes them once all are tried.
     fn step_rows(
         &mut self,
         source: &SettlementSource,
@@ -1961,6 +1988,7 @@ impl TileJob {
         mut fit: Box<RowFit>,
     ) -> Stage {
         let end = (fit.next + LOTS_PER_STEP).min(fit.lots.len());
+        let gaps_open = source.grid.spec.snapshot.year() >= GAPS_OPEN_FROM;
         let skyline = source.mapped_skyline.read().unwrap();
         for i in fit.next..end {
             let lot = fit.lots[i];
@@ -1974,8 +2002,27 @@ impl TileJob {
                 };
                 !blocked(source, &self.survey, &skyline.roofs, &b, band)
             };
-            if stands(&placed.footprint, Band::Any) {
-                fit.kept.push(lot);
+            let apart = |footprint: &timefly_core::settlement::OrientedRect| {
+                !fit.taken.overlaps(footprint) && stands(footprint, Band::Any)
+            };
+            if apart(&placed.footprint) {
+                fit.stand(basis, lot, &placed.footprint);
+                continue;
+            }
+            // The survey knows the gaps of a block it has mapped.
+            if gaps_open
+                && self
+                    .survey
+                    .blocks
+                    .share_round(&placed.footprint, SURVEYED_REACH_M)
+                    >= SURVEYED_SHARE
+            {
+                continue;
+            }
+            // A block with a real house on it keeps its place, and its houses' size.
+            let vacant = self.survey.blocks.share_round(&placed.footprint, 0.0) == 0.0;
+            if vacant && let Some(room) = moved_lots(&placed).into_iter().find(apart) {
+                fit.stand(basis, lot, &room);
                 continue;
             }
             let avenues = [-1.0, 1.0].map(|side| {
@@ -1987,13 +2034,12 @@ impl TileJob {
                     .iter()
                     .any(|o| o.footprint.contains(past[0], past[1], 0.0))
             });
-            let rows = street_rows(&placed, avenues, |f| stands(f, Band::StreetRow));
-            fit.kept.extend(rows.into_iter().filter_map(|b| {
-                Some(Building {
-                    footprint: fit.carry.local_footprint(basis, &b.footprint)?,
-                    ..b
-                })
-            }));
+            let rows = street_rows(&placed, avenues, |f| {
+                !fit.taken.overlaps(f) && stands(f, Band::StreetRow)
+            });
+            for b in rows {
+                fit.stand(basis, b, &b.footprint);
+            }
         }
         fit.next = end;
         if end < fit.lots.len() {
@@ -2002,6 +2048,7 @@ impl TileJob {
         if let Some((_, laid)) = self.sites.last_mut() {
             laid.buildings = fit.kept;
         }
+        self.plan_ground = fit.taken;
         Stage::Layout
     }
 
@@ -2134,7 +2181,7 @@ impl TileJob {
             let detached = crate::suburbs::district(site).is_some();
             let mapped = matches!(site.origin, SiteOrigin::Skyline(d)
                 if skyline::has_mapped_footprints(d));
-            let rows = matches!(site.origin, SiteOrigin::Skyline(d) if skyline::has_street_rows(d, source.grid.spec.snapshot.year()));
+            let rows = matches!(site.origin, SiteOrigin::Skyline(d) if skyline::has_street_rows(d));
             let patios = timefly_core::settlement::maya::patios(site);
             (masses, city, detached, mapped, rows, patios)
         };
@@ -2430,10 +2477,11 @@ impl TileJob {
             {
                 continue;
             }
-            self.playgrounds
-                .push(crate::playgrounds::PlacedPlayground::new(region, |x, z| {
-                    drawn_ground_m(&source.grid, &source.settings, x, z, 0)
-                }));
+            let placed = crate::playgrounds::PlacedPlayground::new(region, |x, z| {
+                drawn_ground_m(&source.grid, &source.settings, x, z, 0)
+            });
+            let (statues, sprinkler) = extras(source, basis, &region);
+            self.playgrounds.push(placed.with(statues, sprinkler));
             kept.push(p);
         }
         self.sites[seat.index].1.playgrounds = kept;
@@ -3277,6 +3325,22 @@ fn match_shop_edge(
     None
 }
 
+/// The animals to climb on in playground `p` (region-local), and its sprinkler.
+fn extras(
+    source: &SettlementSource,
+    basis: &timefly_core::region::frame::FrameBasis,
+    p: &Playground,
+) -> (
+    Vec<timefly_core::settlement::city::play_statues::Animal>,
+    Option<timefly_core::settlement::city::spray_showers::Sprinkler>,
+) {
+    use timefly_core::settlement::city::{play_statues::statues, spray_showers::sprinkler};
+    let [x, z] = p.park.centre;
+    let geo = render_to_geo(basis.local_to_dir(x, z));
+    let year = source.grid.spec.snapshot.year().into();
+    (statues(geo, year, p.seed), sprinkler(basis, p, year))
+}
+
 impl TileJob {
     /// Stands the region's mapped playgrounds whose centres lie in this tile, where the
     /// middle of each is clear of the mapped buildings, railways, landmarks and water, and keeps
@@ -3286,6 +3350,7 @@ impl TileJob {
         let tile = self.key.rect();
         let [x0, z0] = tile.min_m;
         let (x1, z1) = (x0 + SETTLEMENT_TILE_M, z0 + SETTLEMENT_TILE_M);
+        let basis = source.grid.spec.frame().basis();
         for p in source.mapped_playgrounds() {
             let [x, z] = p.park.centre;
             let reach = MAPPED_PLAYGROUND_KEEP_OFF_M + p.park.half[0].hypot(p.park.half[1]);
@@ -3321,9 +3386,11 @@ impl TileJob {
                 continue;
             };
             let blocks = &self.survey.blocks;
+            let (statues, sprinkler) = extras(source, &basis, &p);
             let placed = crate::playgrounds::PlacedPlayground::new(p, |x, z| {
                 drawn_ground_m(&source.grid, &source.settings, x, z, 0)
             })
+            .with(statues, sprinkler)
             .with_tree_clearance(|tx, tz| {
                 !blocks.overlaps(&timefly_core::settlement::layout::OrientedRect {
                     centre: [tx, tz],
@@ -5424,7 +5491,7 @@ mod stream_tests {
     fn one_real_house_leaves_the_rest_of_its_midtown_block_built_up() {
         // The Midtown of 1900 stood half empty: one mapped house dropped its block's whole lot
         // (Tony's report, 2026-12-23).
-        let laid = |year: i32, real: Option<timefly_core::settlement::OrientedRect>| {
+        let laid = |year: i32, real: &[timefly_core::settlement::OrientedRect]| {
             let mut source = crate::test_support::flat_source_at(40.7484, -73.9857, 10.);
             let mut grid = (*source.grid).clone();
             grid.spec = timefly_core::region::grid::RegionSpec {
@@ -5443,7 +5510,7 @@ mod stream_tests {
                 None,
             );
             let mut job = TileJob::new(&source, SettlementTileKey { ix: -1, iz: 0 });
-            if let Some(real) = real {
+            for real in real {
                 let ring = real.corners().map(DVec2::from);
                 Arc::make_mut(&mut job.survey.blocks).insert_outline(&ring);
                 let ground = Arc::make_mut(&mut job.survey.ground);
@@ -5453,7 +5520,7 @@ mod stream_tests {
             while !job.step(&source) {}
             job.finish().buildings
         };
-        let lots = laid(1900, None);
+        let lots = laid(1900, &[]);
         let lot = lots
             .iter()
             .map(|b| &b.building)
@@ -5483,16 +5550,31 @@ mod stream_tests {
                 })
                 .collect()
         };
-        let rows = on_lot(&laid(1900, Some(real)));
-        let front: f64 = rows.iter().map(|b| 2.0 * b.footprint.half[0]).sum();
-        assert!(front > 3.0 * lot.half[0], "{front} m of houses");
+        let rows = on_lot(&laid(1900, &[real]));
+        let front =
+            |rows: &[Building]| -> f64 { rows.iter().map(|b| 2.0 * b.footprint.half[0]).sum() };
+        let long = front(&rows);
+        assert!(long > 3.0 * lot.half[0], "{long} m of houses");
         let mut ground = SurveyGround::<()>::default();
         let [p, q, r, t] = real.corners().map(DVec2::from);
         ground.insert([p, q, r]);
         ground.insert([p, r, t]);
         assert!(rows.iter().all(|b| !ground.overlaps(&b.footprint)));
-        // From the housing estates on, open ground is as often meant to be open.
-        assert!(on_lot(&laid(1950, Some(real))).is_empty());
+        // In 1950 a lone house still says nothing of its block (Harlem stood bare, Tony's report,
+        // 2026-12-28).
+        let long = front(&on_lot(&laid(1950, &[real])));
+        assert!(long > 3.0 * lot.half[0], "{long} m of houses in 1950");
+        // Among well mapped streets open ground is as often a housing estate's lawn.
+        let across = |side: f64| {
+            let v = side * (lot.half[1] + 25.0);
+            timefly_core::settlement::OrientedRect {
+                centre: [lot.centre[0] + v * s, lot.centre[1] + v * c],
+                half: [lot.half[0], 14.0],
+                yaw: lot.yaw,
+            }
+        };
+        let mapped = [real, across(-1.0), across(1.0)];
+        assert!(on_lot(&laid(1950, &mapped)).is_empty());
     }
 
     #[test]

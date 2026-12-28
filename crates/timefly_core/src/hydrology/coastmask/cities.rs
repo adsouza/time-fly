@@ -54,6 +54,7 @@ mod tests {
             ("Auckland", 50.0),
             ("Qingdao", 30.0),
             ("Lagos", 20.0),
+            ("Tromsø", 5.0),
         ] {
             let c = epoch.cities.iter().find(|c| c.name == name).unwrap();
             let c = c.unpack();

@@ -19,6 +19,7 @@ pub mod grid;
 pub mod grid_codec;
 pub mod ground_feature;
 pub mod land_cover;
+pub mod level_ground;
 pub mod noise;
 pub mod shore;
 pub mod strata;

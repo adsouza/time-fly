@@ -2,8 +2,9 @@
 //! ([`footprint`], [`fabric`]), their walls ([`walls`]), modern skylines ([`skyline`],
 //! [`perimeter`]), GHSL outlines ([`ghsl`]), bicycle racks ([`bike_racks`]), corner
 //! bins ([`street_bins`]), mailboxes ([`mailboxes`]), playgrounds
-//! ([`playgrounds`], [`mapped_playgrounds`]), mapped car parks, pitches and cemeteries ([`mapped_grounds`]),
-//! mapped tennis, basketball and handball courts ([`courts`]), the
+//! ([`playgrounds`], [`mapped_playgrounds`]) with New York's climb-on animals
+//! ([`play_statues`]) and sprinklers ([`spray_showers`]), mapped car parks, pitches and
+//! cemeteries ([`mapped_grounds`]), mapped tennis, basketball and handball courts ([`courts`]), the
 //! uses of surveyed buildings in cemeteries and parks ([`building_uses`]), golf courses
 //! ([`golf`]), the trees along streets ([`street_trees`]), surveyed ground
 //! ([`survey`]) and the Harappan city plan ([`harappan`]).
@@ -25,15 +26,18 @@ pub mod footprint;
 pub mod ghsl;
 pub mod golf;
 pub mod harappan;
+pub mod level_courts;
 pub mod mailboxes;
 pub mod mapped_grounds;
 pub mod mapped_playgrounds;
 pub mod perimeter;
+pub mod play_statues;
 pub mod playgrounds;
 pub mod replanned;
 pub mod shop_streets;
 pub mod shopfronts;
 pub mod skyline;
+pub mod spray_showers;
 pub mod street_bins;
 pub mod street_detail;
 pub mod street_rows;

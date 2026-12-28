@@ -18,7 +18,6 @@ pub mod ornament;
 pub mod paintings;
 pub mod parts;
 pub mod presidents;
-pub mod sculpt;
 pub mod stadium;
 pub mod surveyed_parts;
 #[cfg(feature = "test-support")]
@@ -39,6 +38,7 @@ macro_rules! typed {
 
 pub use timefly_core::deep_time::CalendarYear;
 pub use timefly_geom as geometry;
+pub use timefly_geom::sculpt;
 
 use bevy_math::DVec3;
 

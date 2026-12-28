@@ -1,5 +1,5 @@
-//! A park's waters that are dug as deep as they are, so that the nymph can dive into them: Central
-//! Park's reservoir (Tony, 2026-12-23). The park's model draws a water's surface over the ground,
+//! A park's waters that are dug as deep as they are, so that the nymph can dive into them and boats
+//! float on them: Central Park's reservoir (Tony, 2026-12-23) and the lakes people row on. The park's model draws a water's surface over the ground,
 //! far finer than the terrain's texels could hold it; a water whose outline gives a depth
 //! ([`Outline::depth_m`]) also has a bed here, which slopes down from a shore of rocks
 //! ([`rocks`]), where turtles sun themselves ([`crate::fauna::basking`]).
@@ -48,17 +48,32 @@ pub fn for_region(spec: &RegionSpec) -> Vec<Pool> {
         .collect()
 }
 
+/// The water called `water` of the park `landmark` in the region, as it stands at its age; dug or
+/// only drawn.
+pub fn of(spec: &RegionSpec, landmark: &str, water: &str) -> Option<Pool> {
+    let placed = for_region_in(table::shipped(), spec);
+    let placed = placed.iter().find(|p| p.entry.id == landmark)?;
+    let Params::Park(park) = &placed.stage.params else {
+        return None;
+    };
+    let named = |o: &&Outline| o.name.as_deref() == Some(water) && o.ring.len() >= 3;
+    let outline = park.water_outlines.iter().find(named)?;
+    Some(pool(placed, outline, outline.depth_m.unwrap_or_default()))
+}
+
+fn pool(placed: &Placed, outline: &'static Outline, depth_m: f64) -> Pool {
+    let corner = |&[x, z]: &[f32; 2]| placed.point(f64::from(x), f64::from(z));
+    let ring: Vec<DVec2> = outline.ring.iter().map(corner).collect();
+    let name = outline.name.as_deref().unwrap_or_default();
+    Pool::new(ring, depth_m, (&placed.entry.id, name))
+}
+
 fn of_landmark(placed: &Placed) -> Vec<Pool> {
     let Params::Park(park) = &placed.stage.params else {
         return Vec::new();
     };
     dug(park)
-        .map(|(outline, depth_m)| {
-            let corner = |&[x, z]: &[f32; 2]| placed.point(f64::from(x), f64::from(z));
-            let ring: Vec<DVec2> = outline.ring.iter().map(corner).collect();
-            let name = outline.name.as_deref().unwrap_or_default();
-            Pool::new(ring, depth_m, (&placed.entry.id, name))
-        })
+        .map(|(outline, depth_m)| pool(placed, outline, depth_m))
         .collect()
 }
 
@@ -73,6 +88,21 @@ impl Pool {
             depth_m,
             of,
         }
+    }
+
+    /// The corners of the box round it.
+    pub fn bounds(&self) -> [DVec2; 2] {
+        [self.lo, self.hi]
+    }
+
+    /// The length (m) of its shore.
+    pub fn shore_m(&self) -> f64 {
+        let next = self.ring.iter().cycle().skip(1);
+        self.ring
+            .iter()
+            .zip(next)
+            .map(|(a, b)| a.distance(*b))
+            .sum()
     }
 
     /// How far (m) `p` is inside the water, negative on its shore; `None` farther than `reach_m`
@@ -151,8 +181,11 @@ fn turns_on(ring: &[Vec2]) -> bool {
     twice > 0.0
 }
 
-/// The rocks along the shore of the water `outline`.
+/// The rocks along the shore of the water `outline`; none where it has a stone edge.
 pub fn rocks(outline: &Outline) -> Vec<Rock> {
+    if outline.quay {
+        return Vec::new();
+    }
     let ring: Vec<Vec2> = outline.ring.iter().copied().map(Vec2::from).collect();
     let n = ring.len();
     let side = if turns_on(&ring) { 1.0 } else { -1.0 };
@@ -203,8 +236,8 @@ mod tests {
     #[test]
     fn central_parks_reservoir_is_deep_in_its_middle_and_slopes_to_its_shore() {
         let pools = for_region(&park(2025));
-        assert_eq!(pools.len(), 1);
-        let pool = &pools[0];
+        assert_eq!(pools.len(), 2, "the reservoir and the lake");
+        let pool = pools.iter().find(|p| p.depth_m > 5.0).expect("dug");
         let inside = pool.inside_m(DVec2::ZERO, 8.0).expect("over the reservoir");
         assert!(inside > 100.0, "{inside}");
         assert_eq!(pool.depth_at(inside), 8.8);
@@ -217,10 +250,12 @@ mod tests {
     fn it_is_there_from_the_parks_first_years_on() {
         assert!(for_region(&park(1800)).is_empty());
         let pools = for_region(&park(1929));
-        assert_eq!(pools.len(), 1);
+        assert_eq!(pools.len(), 2);
         for (year, there) in [(1800, false), (1929, true), (2025, true)] {
             let age = year_bp(year);
-            assert_eq!(pools[0].stands(age), there, "{year}");
+            for pool in &pools {
+                assert_eq!(pool.stands(age), there, "{year}: {:?}", pool.of);
+            }
         }
     }
 
@@ -247,9 +282,8 @@ mod tests {
             Params::Park(park) => Some(park),
             _ => None,
         });
-        let outlines: Vec<_> = parks.flat_map(dug).collect();
-        assert_eq!(outlines.len(), 1);
-        let outline = outlines[0].0;
+        let deepest = parks.flat_map(dug).max_by(|a, b| a.1.total_cmp(&b.1));
+        let outline = deepest.expect("the reservoir").0;
         let rocks = rocks(outline);
         assert!((900..2_200).contains(&rocks.len()), "{}", rocks.len());
         let ring = outline

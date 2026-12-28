@@ -2873,6 +2873,14 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The mine has no electric light today. Its lamps hang where the miners carry theirs.
 * The hole that opened at the summit in 2011 isn't modelled.
 
+### Apollo Theater, New York (rank 345)
+
+* It stood as three plain boxes, wholly east of the front. Now the front on 125th Street and the hall on 126th Street stand on their mapped outlines, and the shops between them are the city's own.
+* The marquee and the tall sign went up in 1940. Until then the front is drawn without signs: what Hurtig & Seamon's hung there from 1914, and the first Apollo from 1934, isn't recorded well enough.
+* 2005 stands for the whole restoration: the grey glaze, the marquee of lights, the ticket booth and the renewed sign. The game doesn't stop in the years around 1980 when the theater was shut.
+* The marquee always bills Amateur Night, which has run on Wednesdays since 1934.
+* The heights are the lidar survey's of 2013 and 2014, and those of the front and signs are read off photographs. The doors, windows and stairs on 126th Street are guesses. The inside isn't modelled.
+
 ### Zollverein coal mine, shaft XII (rank 2074)
 
 * Of the heights only the winding tower's 55 m, the chimney's 106 m and the moving stairs' 24 m are published. The other halls' are guesses.
@@ -2898,10 +2906,19 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * 1978 stands for "the 1970s", when the last car floats ran.
 * Heights are read off photographs against the mapped outlines. The float bridges under the gantries are guesses, and the barges aren't modelled.
 
-### Apollo Theater, New York (rank 345)
+### The Sturgeons at Pier 26 (rank 2100)
 
-* It stood as three plain boxes, wholly east of the front. Now the front on 125th Street and the hall on 126th Street stand on their mapped outlines, and the shops between them are the city's own.
-* The marquee and the tall sign went up in 1940. Until then the front is drawn without signs: what Hurtig & Seamon's hung there from 1914, and the first Apollo from 1934, isn't recorded well enough.
-* 2005 stands for the whole restoration: the grey glaze, the marquee of lights, the ticket booth and the renewed sign. The game doesn't stop in the years around 1980 when the theater was shut.
-* The marquee always bills Amateur Night, which has run on Wednesdays since 1934.
-* The heights are the lidar survey's of 2013 and 2014, and those of the front and signs are read off photographs. The doors, windows and stairs on 126th Street are guesses. The inside isn't modelled.
+* The plan gives where everything stands. Of the sizes only the fishes' lengths are published, so their heights, and each post's height and lean, are guesses.
+* The game's shore ends the pier's deck short of the real one, so the playground's east half stands on footings.
+
+### The Pipefish at Chelsea Waterside (rank 2101)
+
+* The page says 35 m for the fish and its drawing 60 feet. The plan's scale gives about 26 m, which the game uses.
+* The heights of the fish and the hill are guesses. The water maze at the play area's north end isn't modelled.
+
+### River Run Playground (rank 2102)
+
+* The plan gives every place. Heights are guesses, as are the climbers' shapes and colours and which swings have buckets.
+* The plan shows the sand pit's outline but not its figures. The dragon, the fish, the turtle and the river god lie where one photograph seems to have them, and the hidden caves are only hinted at.
+* 1999 is the sand pit's date. When the river was laid isn't published: the flagpole is of 1997.
+* The words cut into the paving, "Adirondack Mountains" round the fountain and "New York Harbor" at the river's mouth, aren't drawn. The comfort station is the city's mapped building.

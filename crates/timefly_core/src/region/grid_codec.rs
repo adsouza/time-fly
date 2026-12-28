@@ -17,7 +17,7 @@ use crate::deep_time::YearsBp;
 use crate::geo::RenderDir;
 
 const MAGIC: &[u8; 4] = b"TFRG";
-const VERSION: u32 = 3;
+const VERSION: u32 = 4;
 
 /// Why bytes could not be read as a region.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -312,6 +312,16 @@ fn write_feature(w: &mut Writer, f: &GroundFeature) {
             w.f32(shoulder_m);
             w.f32(half_width_m);
         }
+        GroundShape::Level {
+            yaw_rad,
+            shoulder_m,
+            half_width_m,
+        } => {
+            w.u8(10);
+            w.f32(yaw_rad);
+            w.f32(shoulder_m);
+            w.f32(half_width_m);
+        }
         GroundShape::Bank {
             yaw_rad,
             shoulder_m,
@@ -410,6 +420,14 @@ fn read_shape(r: &mut Reader) -> Result<GroundShape, GridDecodeError> {
         }
         8 => GroundShape::Gorge(read_segment(r)?),
         9 => GroundShape::GorgeWater(read_segment(r)?),
+        10 => {
+            let [yaw_rad, shoulder_m, half_width_m] = r.floats()?;
+            GroundShape::Level {
+                yaw_rad,
+                shoulder_m,
+                half_width_m,
+            }
+        }
         _ => return Err(GridDecodeError::Invalid("ground shape")),
     })
 }
@@ -419,6 +437,10 @@ fn write_field(w: &mut Writer, f: &Field) {
     w.f64(f.size_m);
     w.len(f.ground_features.len());
     for g in &f.ground_features {
+        write_feature(w, g);
+    }
+    w.len(f.level_ground.pads().len());
+    for g in f.level_ground.pads() {
         write_feature(w, g);
     }
     w.len(f.strata.len());
@@ -453,6 +475,8 @@ fn read_field(r: &mut Reader) -> Result<Field, GridDecodeError> {
     let size_m = r.f64()?;
     let n = r.len(17)?;
     let ground_features = (0..n).map(|_| read_feature(r)).collect::<Result<_, _>>()?;
+    let n = r.len(17)?;
+    let level = (0..n).map(|_| read_feature(r)).collect::<Result<_, _>>()?;
     let n = r.len(1)?;
     let strata = (0..n)
         .map(|_| StrataZone::read(r))
@@ -472,6 +496,7 @@ fn read_field(r: &mut Reader) -> Result<Field, GridDecodeError> {
     let field = Field {
         revision: Default::default(),
         ground_features,
+        level_ground: super::level_ground::LevelGround::new(level),
         strata,
         shore,
         res,
@@ -633,6 +658,8 @@ pub mod fixtures {
                 shape: GroundShape::Knob,
             },
         ];
+        let court = GroundFeature::level([3.0, -4.0], [18.0, 17.0], 0.3, 21.0, 2.0);
+        field.level_ground = super::super::level_ground::LevelGround::new(vec![court]);
         field.surveyed_land = Survey::from_rows(vec![[1.0, 2.0, 3.0, 4.0], [5.0, 6.0, 7.0, 8.0]]);
         field
     }
@@ -796,6 +823,11 @@ pub(crate) mod tests {
             },
             GroundShape::Gorge(segment),
             GroundShape::GorgeWater(segment),
+            GroundShape::Level {
+                yaw_rad: 0.75,
+                shoulder_m: 1.5,
+                half_width_m: 17.5,
+            },
         ];
         for (k, shape) in shapes.into_iter().enumerate() {
             let feature = GroundFeature {
@@ -817,7 +849,7 @@ pub(crate) mod tests {
         for v in [0.0, 0.0, 1.0, 1.0] {
             w.f32(v);
         }
-        w.u8(10);
+        w.u8(11);
         assert_eq!(
             read_feature(&mut Reader::new(&w.0)),
             Err(GridDecodeError::Invalid("ground shape"))

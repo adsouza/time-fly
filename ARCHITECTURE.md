@@ -290,7 +290,7 @@ job. `flight_input` turns the devices into intent, `fly_camera` and `globe_fligh
 |---|---|
 | State and use cases | `clock`, `time`, `render_origin`, `application`, `region`, `flight_input`, `fly_camera`, `globe_flight`, `navigation`, `session` |
 | Adapters | `asset_retry`, `data`, `device_tilt`, `discoveries`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `usage`, `web_startup`, `window_memory`, `work` |
-| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `boulders`, `cloud`, `clusters`, `creature`, `escalators`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `night`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `subway`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `webgl`, `wildlife`, `wildlife_bridge` |
+| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `boulders`, `cloud`, `clusters`, `creature`, `escalators`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `night`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `subway`, `swings`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `webgl`, `wildlife`, `wildlife_bridge` |
 | Support & tools | `args`, `bench`, `build_features`, `check_data`, `diagnostics`, `gpu`, `hydro_check`, `ridged_bake`, `tables`, `task_pools`, `world_consistency` |
 <!-- /layers -->
 
@@ -614,6 +614,9 @@ only and each thing once a visit: the page is opened, the globe is up (`showGlob
 `web_startup.js`), the player's first input, the minutes they have played, and, from the game
 (`usage`), their first dive, each date they fly in a region at, and each landmark and animal the
 tally (`discoveries`) says they saw. It never sends the page's address, which can hold a shared view.
+The packaged desktop game (`TIMEFLY_COUNT_USAGE` at build time) sends the same counts itself
+(`usage::native`), and only after the player has answered `ui::count_question` at the first launch;
+the player's username and hostname go along only if they said so.
 
 `lib.rs::app` assembles the plugins:
 
@@ -1259,7 +1262,8 @@ The same code builds for both targets. The main differences are:
 - **Native downloads.** During play, `downloads.rs` wraps Bevy's file reader before the asset
   plugin starts. For a missing file it checks the verified cache before trying HTTPS.
   The three survey manifests authorize downloads from the same commits as the browser.
-  `data/native_downloads.json` pins the railway files and terrain manifest on Pages.
+  `data/railways/packs.json` does so for the raw railway tiles, which the browser gets compressed
+  from Pages. `data/native_downloads.json` pins the terrain manifest on Pages.
   That terrain manifest pins the overview and regional grids.
   Six concurrent workers share a connection pool. Downloads and cache reads
   are size-limited and checked against SHA-256. Each cache entry is named by digest and published
@@ -1292,8 +1296,8 @@ The same code builds for both targets. The main differences are:
   After an intentional dataset update, verify
   the raw bake with `python3 packaging/check_railways.py crates/timefly/assets/railways`.
   Pages and full Linux builds run `packaging/stage_railways.py` to compress each tile.
-  Regenerate pins from the staged assets with
-  `python3 packaging/native_downloads.py _site/assets --write` so hashes cover the wire bytes.
+  Regenerate the terrain manifest's pin from the staged assets with
+  `python3 packaging/native_downloads.py _site/assets --write` so its hash covers the wire bytes.
   To smoke-test the deployed data with a temporary cache, run
   `cargo test --locked -p timefly --lib downloads::tests::pages_then_offline -- --ignored`.
 - **World tables.** Both targets load the tables in `data/fetched_tables.txt` before play.

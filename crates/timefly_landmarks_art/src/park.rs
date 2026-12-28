@@ -9,7 +9,7 @@
 //! - `water_outlines`: `{name, ring, rim}`: a water's surveyed shore, `ring` its `[x, z]`
 //!   points (anticlockwise from `+x` towards `+z`), `rim` a masonry edge (a reservoir), `depth_m`
 //!   how deep it is dug ([`timefly_core::landmarks::pools`]): real water that ripples, with rocks
-//!   along its shore.
+//!   along its shore, or a stone edge (`quay`).
 //! - `lawns`: `[x, z, length, width]`: an oval meadow, mown lighter.
 //! - `lawn_outlines`: `{name, ring}`: a meadow's surveyed edge, as `water_outlines`.
 //! - `trees`: the table of where each tree stands ([`timefly_core::landmarks::park_trees`]).
@@ -46,7 +46,7 @@ const TRUNK: [u8; 3] = [72, 58, 46];
 /// How high (m) the water lies over the pad, and how far (m) its sides, the rims and the
 /// trunks reach down under it. `grade_pad` zeroes terrain detail relief on the pad, so water sits
 /// just above [`GROUND_TOP_M`] without floating into a raised mesa.
-const WATER_Y: f32 = super::models::GROUND_TOP_M + 0.10;
+pub const WATER_Y: f32 = super::models::GROUND_TOP_M + 0.10;
 const SINK_M: f32 = 2.0;
 /// A reservoir's rim: its height (m) over the water and its width.
 const RIM_M: [f32; 2] = [0.5, 2.5];
@@ -198,7 +198,9 @@ pub fn park(params: &Park, lod: Lod) -> Option<Model> {
         // Its sides look out over the lawn: from under the water it does not show.
         prism(m.part(DEEP_WATER), &ring, -SINK_M, WATER_Y, false);
         m.set_finish(finish);
-        if lod != Lod::Far {
+        if outline.quay && lod != Lod::Far {
+            rim(m.part(RIM), &ring, &grown(&ring, RIM_M[1]));
+        } else if lod != Lod::Far {
             for rock in rocks(outline) {
                 lay_rock(&mut m, &rock, lod);
             }

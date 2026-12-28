@@ -323,6 +323,11 @@ fn ground_rows(feature: &timefly_core::region::ground_feature::GroundFeature) ->
             shoulder_m,
             half_width_m,
         } => [yaw_rad, shoulder_m, half_width_m, -3.],
+        GroundShape::Level {
+            yaw_rad,
+            shoulder_m,
+            half_width_m,
+        } => [yaw_rad, shoulder_m, half_width_m, -10.],
         GroundShape::Pit {
             yaw_rad,
             depth_m,
@@ -349,7 +354,7 @@ fn ground_rows(feature: &timefly_core::region::ground_feature::GroundFeature) ->
 /// `[0, 0, 0, 0]`; a non-empty one holds in `z` the row of its 16 by 16 table of 512 m sub-bins.
 /// Each sub-bin is `[start, end, pads_start, fine]`: the half-open range `[start, end)` of pairs of
 /// rows of the records whose reach touches it, the craters in catalog order and then the
-/// landmark pads from `pads_start` (the order the CPU folds them in, `blended_height_m`), so the
+/// level grounds and landmark pads from `pads_start` (the order the CPU folds them in, `blended_height_m`), so the
 /// lit ground (`lit_height`) walks `[start, pads_start)` and never reads a pad. Records are duplicated across sub-bins to avoid indirect
 /// reads. Where more than [`VOLCANIC_CROWD`] share a sub-bin (Venice's canals), `fine` is the row
 /// of its 8 by 8 table of [`VOLCANIC_FINE_M`] cells, each such a range, and it has no records of
@@ -437,7 +442,9 @@ fn push_records(
 /// A grid's ground-feature rows: its craters ([`volcanic_rows`]) and then its rock-layer zones
 /// ([`strata_rows`]), whose first row row 0's `y` names (0: none).
 pub fn feature_rows(grid: &timefly_core::region::grid::RegionGrid) -> Vec<[f32; 4]> {
-    let mut rows = volcanic_rows(grid.ground_features());
+    // The level grounds first: a landmark's pad lies over them, as on the CPU.
+    let mut rows =
+        volcanic_rows(&[grid.inner.level_ground().pads(), grid.ground_features()].concat());
     let zones = grid.inner.strata();
     if !zones.is_empty() {
         let start = rows.len();

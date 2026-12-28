@@ -6,15 +6,25 @@
 //! the rest of its block lay empty: the Midtown of 1900 stood half built (Tony's report,
 //! 2026-12-23). So such a lot gives way to rows of houses along its streets, each where nothing
 //! real stands, with the yards between them open as the surveyed blocks have theirs.
+//!
+//! The same goes for a lot a real street runs through. The plan's streets lie some metres off the
+//! real ones uptown, and once today's streets were drawn at past stops, three lots in four fell
+//! on one: Harlem lay bare in 1950 (Tony's report, 2026-12-28). A lot taller than its rows would
+//! be first looks for room between the streets near by ([`moved_lots`]).
 
 use super::super::layout::{Building, FORM_HOUSE, OrientedRect};
 use crate::deep_time::CalendarYear;
 use crate::region::noise::hash3;
 use crate::settlement::sites::seed_unit_at;
 
-/// The first year whose gaps stay open: from here on the ground between a block's mapped
-/// buildings is as often a housing estate's lawn (Stuyvesant Town, 1947) or a car park.
-pub const ROWS_UNTIL: CalendarYear = CalendarYear(1945);
+/// The first year a well surveyed block's gaps stay open: from here on the ground between its
+/// mapped buildings is as often a housing estate's lawn (Stuyvesant Town, 1947) or a car park.
+pub const GAPS_OPEN_FROM: CalendarYear = CalendarYear(1945);
+/// The least share of the ground in and round a lot its mapped buildings cover for the survey to
+/// know its gaps. A lone church among streets of houses nobody has mapped yet says nothing of them.
+pub const SURVEYED_SHARE: f64 = 0.12;
+/// How far (m) round a lot that share is taken.
+pub const SURVEYED_REACH_M: f64 = 40.0;
 
 /// A house's width along the street (m): a New York lot's 25 feet.
 const HOUSE_M: f64 = 7.62;
@@ -28,6 +38,11 @@ const YARD_M: f64 = 6.0;
 const TERRACE_HOUSES: usize = 5;
 /// A row stands no taller than this (m), six storeys, whatever tower its lot was to hold.
 const ROW_MAX_M: f32 = 21.0;
+/// How far (m) a tall lot may move across its block and along it to find room, a try every
+/// [`MOVE_STEP_M`], and the shares of its depth it is tried at.
+const MOVE_M: [i32; 2] = [6, 3];
+const MOVE_STEP_M: f64 = 4.0;
+const MOVED_DEPTHS: [f64; 2] = [1.0, 0.8];
 /// A terrace's height as a share of its lot's.
 const HEIGHT_SHARE: [f64; 2] = [0.78, 1.0];
 /// Party walls stand this far (m) inside each terrace's ends.
@@ -95,6 +110,36 @@ pub fn street_rows(
         rows.lay(&front, across, corners, &free);
     }
     rows.out
+}
+
+/// Where else near by `lot` might stand, if it is taller than rows of houses in its place would
+/// be: the nearest first, whole before cut shallower.
+pub fn moved_lots(lot: &Building) -> Vec<OrientedRect> {
+    if lot.height_m <= ROW_MAX_M {
+        return Vec::new();
+    }
+    let rect = lot.footprint;
+    let (s, c) = rect.yaw.sin_cos();
+    let mut moves: Vec<[i32; 2]> = (-MOVE_M[1]..=MOVE_M[1])
+        .flat_map(|u| (-MOVE_M[0]..=MOVE_M[0]).map(move |v| [u, v]))
+        .collect();
+    moves.sort_by_key(|[u, v]| u * u + v * v);
+    MOVED_DEPTHS
+        .iter()
+        .flat_map(|depth| {
+            moves.iter().map(move |&[u, v]| {
+                let [u, v] = [u, v].map(|k| f64::from(k) * MOVE_STEP_M);
+                OrientedRect {
+                    centre: [
+                        rect.centre[0] + u * c + v * s,
+                        rect.centre[1] - u * s + v * c,
+                    ],
+                    half: [rect.half[0], rect.half[1] * depth],
+                    yaw: rect.yaw,
+                }
+            })
+        })
+        .collect()
 }
 
 /// The rows laid so far, with each one's ground in the lot's axes (centre and half-sides).
@@ -305,5 +350,31 @@ mod tests {
     fn a_towers_lot_gets_no_row_as_tall_as_the_tower() {
         let rows = street_rows(&lot(150.0), [false, false], |_| true);
         assert!(!rows.is_empty() && rows.iter().all(|b| b.height_m <= ROW_MAX_M));
+    }
+
+    #[test]
+    fn a_tall_lot_looks_for_room_near_by_and_a_low_one_becomes_rows() {
+        assert!(moved_lots(&lot(18.0)).is_empty());
+        let tall = lot(60.0);
+        let moves = moved_lots(&tall);
+        // Where it lies first, then ever farther off, then all again cut shallower.
+        assert_eq!(moves[0], tall.footprint);
+        let away = |r: &OrientedRect| {
+            let [u, v] = tall.footprint.to_local(r.centre[0], r.centre[1]);
+            u.hypot(v)
+        };
+        let (whole, cut) = moves.split_at(moves.len() / 2);
+        for tries in [whole, cut] {
+            assert!(tries.is_sorted_by(|a, b| away(a) <= away(b) + 1e-6));
+        }
+        assert!(whole.iter().all(|r| r.half == tall.footprint.half));
+        assert!(cut.iter().all(|r| r.half[1] < tall.footprint.half[1]));
+        // Room 20 m up the block, past a street, is found.
+        let street = |r: &OrientedRect| {
+            let [_, v] = tall.footprint.to_local(r.centre[0], r.centre[1]);
+            v - r.half[1] < -12.0
+        };
+        let room = moves.iter().find(|r| !street(r)).unwrap();
+        assert!((away(room) - 20.0).abs() < 1e-6, "{}", away(room));
     }
 }
