@@ -144,7 +144,7 @@ For the Sultanahmet street comparison use the Present aerial at 41.0062846, 28.9
 | 118 | Kariba | Fly southwest down the arch from the tailwater. The Zambezi runs through the site in 1929. Lake Kariba stands behind the arched concrete crest in 1991. |
 | 119 | Neuschwanstein | Compare the earlier castle remnants in 1776 and the finished castle in 1929 and Present. Circle from the Pöllat Gorge past the limestone Palas, bower, square tower and red gatehouse. The earlier ruins are schematic. |
 | 120 | Marina Bay Sands | Approach from the bay. In 1929 the site is offshore. In 1991 it is reclaimed ground. At Present three hotel slabs support a roof garden extending beyond the northern tower. |
-| 121 | London Eye | Face the South Bank across the Thames. The bank is clear in 1991. At Present the wheel turns once in 30 minutes and its 32 cabins stay level. The cantilever frame stays fixed. |
+| 121 | London Eye | Face the South Bank across the Thames. The bank is clear in 1991. At Present the wheel turns once in five minutes (six times its real speed, so that it is seen to turn) and its 32 cabins stay level. The cantilever frame stays fixed. |
 | 122 | Tokyo Tower and Tokyo Skytree | Compare 1929, 1991 and Present at each location. In 1991 only the orange-and-white Tokyo Tower stands. At Present Skytree also rises in Sumida with two distinct observation decks. |
 | 123 | Taipei 101 | Look north across Xinyi in 1991 and Present. At Present count the eight flared sections and follow them up to the slender spire. |
 

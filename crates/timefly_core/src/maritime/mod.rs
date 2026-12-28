@@ -13,7 +13,8 @@
 //!   change despawns it before the new world shows (the shell, `crate::ships` in the app). Lakes,
 //!   coasts and sea lanes are routed by [`lanes`].
 //! - **Boating places** ([`BoatingPlace`]): towns whose canals are their streets (Venice). Boats
-//!   there go on rounds between the walls ([`rounds`]) instead of up and down a route.
+//!   there go on rounds between the walls ([`rounds`]) instead of up and down a route. So do those
+//!   on a landmark's pool ([`Pool`]).
 
 pub mod drawn;
 pub mod harbours;
@@ -29,6 +30,8 @@ pub mod wildlife;
 mod tests;
 
 use std::sync::Arc;
+
+use bevy_math::DVec2;
 
 use crate::deep_time::{PRESENT_YEAR_CE, YearsBp, bce_age};
 use crate::geo::{GeoDir, latlon_to_geo};
@@ -84,6 +87,23 @@ pub struct BoatingPlace {
     pub narrows: Vec<Narrows>,
     /// Its water buses' line.
     pub line: Option<BoatLine>,
+    /// The pool of a landmark, where that is its only water.
+    pub pool: Option<Pool>,
+}
+
+/// The pool of a landmark (the lagoon of the Venetian in Las Vegas), which stands on the landmark's
+/// ground and not at the level of any water about it. Its points are metres from the landmark's
+/// middle, along its footprint and across it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Pool {
+    /// The landmark's id.
+    pub landmark: String,
+    /// Its surface above the landmark's base (m).
+    pub water_m: f64,
+    /// The closed course that its boats go round.
+    pub course: Vec<DVec2>,
+    /// Where boats lie moored, and the way each heads.
+    pub moorings: Vec<(DVec2, DVec2)>,
 }
 
 /// A park's lake that boats are let out on.
@@ -378,6 +398,41 @@ fn pond_of(p: &serde_json::Value) -> Result<Pond, &'static str> {
     })
 }
 
+/// `[x, y, ...]`: `N` numbers.
+fn metres_of<const N: usize>(p: &serde_json::Value) -> Result<[f64; N], &'static str> {
+    let p = p.as_array().ok_or("not a list of numbers")?;
+    let p: Option<Vec<f64>> = p.iter().map(serde_json::Value::as_f64).collect();
+    let p: Option<[f64; N]> = p.and_then(|p| p.try_into().ok());
+    p.ok_or("not a list of numbers")
+}
+
+/// A place's `pool` object.
+fn pool_of(p: &serde_json::Value) -> Result<Pool, &'static str> {
+    let list = |key: &'static str| p[key].as_array().ok_or(key);
+    let course: Vec<DVec2> = list("course_m")?
+        .iter()
+        .map(|p| metres_of(p).map(DVec2::from_array))
+        .collect::<Result<_, _>>()?;
+    if course.len() < 3 {
+        return Err("a course of fewer than three points");
+    }
+    Ok(Pool {
+        landmark: text_of(p, "landmark")?,
+        water_m: positive(&p["water_m"]).ok_or("water_m")?,
+        course,
+        moorings: list("moorings_m")?
+            .iter()
+            .map(|m| {
+                let [x, y, heading_deg] = metres_of(m)?;
+                Ok((
+                    DVec2::new(x, y),
+                    DVec2::from_angle(heading_deg.to_radians()),
+                ))
+            })
+            .collect::<Result<_, &'static str>>()?,
+    })
+}
+
 /// A `places` object but for its id.
 fn place_of(id: String, p: &serde_json::Value) -> Result<BoatingPlace, &'static str> {
     let reaches: Vec<String> = p["reaches"]
@@ -433,6 +488,10 @@ fn place_of(id: String, p: &serde_json::Value) -> Result<BoatingPlace, &'static 
                     .map(|s| point_of(&s["at"]))
                     .collect::<Result<_, _>>()?,
             }),
+        },
+        pool: match &p["pool"] {
+            serde_json::Value::Null => None,
+            pool => Some(pool_of(pool)?),
         },
     })
 }
@@ -491,17 +550,20 @@ pub fn boating_places(age: YearsBp) -> impl Iterator<Item = &'static BoatingPlac
 }
 
 /// Parses a vessel table (`data/culture/maritime.json`): `{ "types": [{ "id", "name", "era":
-/// [start, end], "hull": { "length_m", "beam_m", "draft_m" }, "speed_mps", "citations": [...]
-/// }], "places": [{ "id", "name", "at", "on_globe", "reaches": [...], "pond": { "landmark", "water", "rows": [{ "from", "to", "boats", "heading_deg" }] } | null, "open": [{ "name", "half_m", "points" }],
-/// "narrows": [{ "name", "at", "half_m", "era" }], "line": { "reach", "stops": [{ "name", "at" }] } | null, "citations": [...] }], "vessels": [{ "id", "type", "culture", "water": {...}, "era": [start, end],
-/// "traffic_per_100km", "citations": [...] }] }`. A water is `{ "kind": "river", "river",
-/// "from": [lat, lon], "to": [lat, lon] | null }`, `{ "kind": "lake", "lake", "at": [lat, lon]
-/// }`, `{ "kind": "coast" | "sea_lane", "name", "points": [[lat, lon], ...] }` or `{ "kind":
-/// "boating", "place", "on_the_line" }`. Every type
-/// and vessel needs an era whose start is no later than its end and at least one citation;
-/// every type a positive hull and speed; every vessel a known type, coordinates in range, two
-/// points or more on a coast or lane, and a positive traffic. What the parts say together (a
-/// vessel's era inside its type's, a stop in range) is [`table::faults`]'s.
+/// [start, end], "hull": { "length_m", "beam_m", "draft_m" }, "speed_mps", "citations": [...] }],
+/// "places": [{ "id", "name", "at", "on_globe", "reaches": [...], "pond": { "landmark", "water",
+/// "rows": [{ "from", "to", "boats", "heading_deg" }] } | null, "open": [{ "name", "half_m",
+/// "points" }], "narrows": [{ "name", "at", "half_m", "era" }], "line": { "reach", "stops": [{
+/// "name", "at" }] } | null, "pool": { "landmark", "water_m", "course_m": [[x, y], ...],
+/// "moorings_m": [[x, y, heading_deg], ...] } | null, "citations": [...] }], "vessels": [{ "id",
+/// "type", "culture", "water": {...}, "era": [start, end], "traffic_per_100km", "citations": [...]
+/// }] }`. A water is `{ "kind": "river", "river", "from": [lat, lon], "to": [lat, lon] | null }`,
+/// `{ "kind": "lake", "lake", "at": [lat, lon] }`, `{ "kind": "coast" | "sea_lane", "name",
+/// "points": [[lat, lon], ...] }` or `{ "kind": "boating", "place", "on_the_line" }`. Every type
+/// and vessel needs an era whose start is no later than its end and at least one citation; every
+/// type a positive hull and speed; every vessel a known type, coordinates in range, two points or
+/// more on a coast or lane, and a positive traffic. What the parts say together (a vessel's era
+/// inside its type's, a stop in range) is [`table::faults`]'s.
 pub fn table_from_json(text: &str) -> Result<VesselTable, VesselsError> {
     let bad = |what: &str| VesselsError::Malformed(what.to_string());
     let value: serde_json::Value =

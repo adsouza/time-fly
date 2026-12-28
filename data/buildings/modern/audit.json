@@ -30435,17 +30435,97 @@
         "fitted": 1,
         "wings": 4
       }
+    },
+    "arctic-murmansk": {
+      "first_pack": 4494,
+      "packs": 1,
+      "buildings": 7679,
+      "heights": {
+        "reported": 191,
+        "floors": 2617,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4894,
+        "default": 29,
+        "part_floors": 101,
+        "podium": 14,
+        "part_height": 103
+      },
+      "street_fits": {
+        "large": 217,
+        "conflicts": 43,
+        "fitted": 33,
+        "wings": 136
+      }
+    },
+    "arctic-norilsk": {
+      "first_pack": 4495,
+      "packs": 1,
+      "buildings": 2855,
+      "heights": {
+        "reported": 4,
+        "floors": 1214,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1709,
+        "default": 31,
+        "part_floors": 18
+      },
+      "street_fits": {
+        "large": 207,
+        "conflicts": 51,
+        "fitted": 36,
+        "wings": 147
+      }
+    },
+    "arctic-talnakh": {
+      "first_pack": 4496,
+      "packs": 1,
+      "buildings": 1016,
+      "heights": {
+        "reported": 2,
+        "floors": 616,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 372,
+        "default": 26,
+        "part_floors": 16
+      },
+      "street_fits": {
+        "large": 36,
+        "conflicts": 5,
+        "fitted": 3,
+        "wings": 10
+      }
+    },
+    "arctic-tromso": {
+      "first_pack": 4497,
+      "packs": 2,
+      "buildings": 19099,
+      "heights": {
+        "reported": 55,
+        "floors": 6021,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 12450,
+        "default": 669,
+        "podium": 10,
+        "part_floors": 31,
+        "part_height": 24
+      },
+      "street_fits": {
+        "large": 122,
+        "conflicts": 52,
+        "fitted": 38,
+        "wings": 148
+      }
     }
   },
-  "buildings": 57531371,
-  "records": 58486021,
-  "bytes": 505729000,
+  "buildings": 57562020,
+  "records": 58517238,
+  "bytes": 506010362,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 324428,
-    "conflicts": 117898,
-    "fitted": 89303,
-    "wings": 416804
+    "large": 325010,
+    "conflicts": 118049,
+    "fitted": 89413,
+    "wings": 417245
   }
 }

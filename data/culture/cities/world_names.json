@@ -1,5 +1,9 @@
 {
-  "why": "Hand-checked names for world_cities.json, keyed by Natural Earth's NAME: shown, where neither its name nor its English one reads right; former, the names since 1950 that the OpenHistoricalMap survey has no record of, each with the year it gave way (null: still the name); founded, the year a planned city began. recorded, the same for the names of cities.json before 1950: each name with the year it gave way (null: until 1950). Read by tools/bakers/bake_world_cities.py.",
+  "why": "Hand-checked names for world_cities.json, keyed by Natural Earth's NAME: shown, where neither its name nor its English one reads right; former, the names since 1950 that the OpenHistoricalMap survey has no record of, each with the year it gave way (null: still the name); founded, the year a planned city began. recorded, the same for the names of cities.json before 1950: each name with the year it gave way (null: until 1950). people, about 2005, for the villages to which Natural Earth gives the people of a bigger town of the same name, each found by its name and its point rounded to 0.01 degrees. Read by tools/bakers/bake_world_cities.py.",
+  "people": [
+    {"name": "Nakhodka", "at": [67.75, 77.52], "people": 2676, "source": "A village by the Taz Estuary, given the people of the Pacific port. https://en.wikipedia.org/wiki/Nakhodka,_Yamalo-Nenets_Autonomous_Okrug"},
+    {"name": "Boyarka", "at": [70.77, 97.5], "people": 10, "source": "A lone station on the Kheta, given the people of the town near Kyiv (35,968). No count was found: the figure is the one Natural Earth gives the other small stations of the region, such as Khorgo."}
+  ],
   "shown": {
     "Agana": "Hagåtña",
     "Al Amarah": "Amarah",

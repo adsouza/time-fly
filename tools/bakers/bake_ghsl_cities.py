@@ -389,23 +389,23 @@ def main(cities_path, epoch, out_path, cache=None):
             done[c.name, c.lat, c.lon] = record
             if n % 100 == 0:
                 print(f"{n} of {len(baked)} cities", flush=True)
+    # Every record of OUT keeps its place, also one whose city has since moved or changed its name;
+    # new cities follow.
+    records = {**kept, **{k: r for k, r in done.items() if r is not None}}
+    for key, record in done.items():
+        if record is None:
+            records.pop(key, None)
     body = bytearray()
     count = 0
-    for c in cities:
-        got = done.get((c.name, c.lat, c.lon))
-        if got is None and c not in baked:
-            got = kept.get((c.name, c.lat, c.lon))
-        if got is None:
-            continue
-        cell_m, half, cells = got
-        name = c.name.encode("utf-8")
+    for (city, lat, lon), (cell_m, half, cells) in records.items():
+        name = city.encode("utf-8")
         body += struct.pack("<B", len(name)) + name
-        body += struct.pack("<ddHH", c.lat, c.lon, int(cell_m), half)
+        body += struct.pack("<ddHH", lat, lon, int(cell_m), half)
         body += cells.tobytes()
         count += 1
         built = int((cells > 0).sum())
         print(
-            f"{c.name:24} cell {int(cell_m):5} m half {half:4} built {built:6} cells "
+            f"{city:24} cell {int(cell_m):5} m half {half:4} built {built:6} cells "
             f"{built * cell_m * cell_m / 1e6:8.1f} km2"
         )
     packed = zstandard.ZstdCompressor(level=19).compress(bytes(body))
