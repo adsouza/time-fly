@@ -190855,6 +190855,934 @@
           ]
         }
       ]
+    },
+    {
+      "id": "newyorkcity-hamilton-fish-pool",
+      "rank": 2094,
+      "group": "new-york-pools",
+      "name": "Hamilton Fish Pool",
+      "category": "parks & attractions",
+      "anchor": [
+        40.7198109,
+        -73.9808019
+      ],
+      "yaw_deg": 111.36,
+      "footprint": {
+        "rect": [
+          141,
+          78
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1936,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-hamilton-fish-pool",
+            "phase": "opened"
+          },
+          "caption": "opened 24 June 1936, the first of eleven that summer",
+          "top_m": 12,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hamilton_Fish_Park (pavilion by Carrère and Hastings, 1900; pool of 1936; renovation paid for in 1987 and finished in June 1992)",
+            "https://www.nycgovparks.org/about/history/pools (the opening dates)",
+            "USDA NAIP orthophotos of 2011, 2022 and 2024 and the USGS 3DEP lidar of 2013-14 (public domain): the outlines and heights of the pools, stands and buildings",
+            "Builder's estimates: windows, boards, chairs and fences; the deck stands 1.8 m over a level site"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-hamilton-fish-pool",
+            "phase": "closed"
+          },
+          "caption": "drained and closed for rebuilding",
+          "top_m": 12,
+          "sources": [
+            "Stand-in: 1990. The money came in 1987 and the pool reopened in the summer of 1992; the day it shut is not published"
+          ]
+        },
+        {
+          "from": 1992,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-hamilton-fish-pool",
+            "phase": "rebuilt"
+          },
+          "caption": "rebuilt in 1992, the diving pool now for children",
+          "top_m": 12,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hamilton_Fish_Park"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-thomas-jefferson-pool",
+      "rank": 2094,
+      "group": "new-york-pools",
+      "name": "Thomas Jefferson Pool",
+      "category": "parks & attractions",
+      "anchor": [
+        40.7933909,
+        -73.9361659
+      ],
+      "yaw_deg": 119.05,
+      "footprint": {
+        "rect": [
+          143,
+          75
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1936,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-thomas-jefferson-pool",
+            "phase": "opened"
+          },
+          "caption": "opened 27 June 1936 in East Harlem",
+          "top_m": 7,
+          "sources": [
+            "https://www.nycgovparks.org/about/history/pools",
+            "https://a860-gpp.nyc.gov/downloads/gt54kn818 (Thomas Jefferson Play Center, landmark report LP-2236: main pool 246 by 100 ft, diving pool 100 by 51 ft with bevelled corners)",
+            "USDA NAIP orthophotos of 2011, 2022 and 2024 and the USGS 3DEP lidar of 2013-14 (public domain): the outlines and heights of the pools, stands and buildings",
+            "Builder's estimates: windows, boards, chairs and fences; the deck stands 1.8 m over a level site"
+          ]
+        },
+        {
+          "from": 1992,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-thomas-jefferson-pool",
+            "phase": "rebuilt"
+          },
+          "caption": "renovated in 1992, the diving pool now for wading",
+          "top_m": 7,
+          "sources": [
+            "https://a860-gpp.nyc.gov/downloads/gt54kn818 (Thomas Jefferson Play Center, landmark report LP-2236: renovation by Richard Dattner)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-astoria-pool",
+      "rank": 2094,
+      "group": "new-york-pools",
+      "name": "Astoria Pool",
+      "category": "parks & attractions",
+      "anchor": [
+        40.778832,
+        -73.9225688
+      ],
+      "yaw_deg": 42.89,
+      "footprint": {
+        "rect": [
+          198,
+          115
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1936,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-astoria-pool",
+            "phase": "opened"
+          },
+          "caption": "opened 2 July 1936; held the Olympic swimming trials that month",
+          "top_m": 13,
+          "sources": [
+            "https://s-media.nyc.gov/agencies/lpc/lp/2196.pdf (main pool 330 by 165 ft, two half-rounds of 165 ft, diving tower of 32 ft)",
+            "https://en.wikipedia.org/wiki/Astoria_Park",
+            "USDA NAIP orthophotos of 2011, 2022 and 2024 and the USGS 3DEP lidar of 2013-14 (public domain): the outlines and heights of the pools, stands and buildings",
+            "Builder's estimates: windows, boards, chairs and fences; the deck stands 1.8 m over a level site"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-astoria-pool",
+            "phase": "drained"
+          },
+          "caption": "the diving pool drained and fenced off",
+          "top_m": 13,
+          "sources": [
+            "Stand-in: 1985. The diving pool closed at some time in the 1980s"
+          ]
+        },
+        {
+          "from": 2019,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-astoria-pool",
+            "phase": "plaza"
+          },
+          "caption": "the diving pool filled in as a plaza, its tower kept",
+          "top_m": 13,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Astoria_Park"
+          ]
+        },
+        {
+          "from": 2021,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-astoria-pool",
+            "phase": "today"
+          },
+          "caption": "the wading pool rebuilt as a spray ground",
+          "top_m": 13,
+          "sources": [
+            "New York City Parks, September 2021 (the wading pool's reopening)"
+          ]
+        },
+        {
+          "from": 2023,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-astoria-pool",
+            "phase": "closed"
+          },
+          "caption": "closed for a $19 million repair",
+          "top_m": 13,
+          "sources": [
+            "New York City Parks, 2023 and 2024 (closed for the summer of 2023, reopened in June 2024)"
+          ]
+        },
+        {
+          "from": 2024,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-astoria-pool",
+            "phase": "today"
+          },
+          "caption": "reopened in June 2024",
+          "top_m": 13,
+          "sources": [
+            "New York City Parks, June 2024"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-lyons-pool",
+      "rank": 2094,
+      "group": "new-york-pools",
+      "name": "Lyons Pool",
+      "category": "parks & attractions",
+      "anchor": [
+        40.6371637,
+        -74.0742833
+      ],
+      "yaw_deg": 83.06,
+      "footprint": {
+        "rect": [
+          91,
+          118
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1936,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-lyons-pool",
+            "phase": "opened"
+          },
+          "caption": "opened 7 July 1936 as Tompkinsville Pool",
+          "top_m": 12,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lyons_Pool_Recreation_Center (main pool 100 by 165 ft; two side pools 68 by 100 ft)",
+            "USDA NAIP orthophotos of 2011, 2022 and 2024 and the USGS 3DEP lidar of 2013-14 (public domain): the outlines and heights of the pools, stands and buildings",
+            "Builder's estimates: windows, boards, chairs and fences; the deck stands 1.8 m over a level site"
+          ]
+        },
+        {
+          "from": 1984,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-lyons-pool",
+            "phase": "closed"
+          },
+          "caption": "closed for rebuilding from 1984 to 1986",
+          "top_m": 12,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lyons_Pool_Recreation_Center"
+          ]
+        },
+        {
+          "from": 1986,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-lyons-pool",
+            "phase": "opened"
+          },
+          "caption": "reopened 11 August 1986",
+          "top_m": 12,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lyons_Pool_Recreation_Center"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-lyons-pool",
+            "phase": "today"
+          },
+          "caption": "the main pool in use; the diving pool empty",
+          "top_m": 12,
+          "sources": [
+            "Stand-in: 2010. The orthophotos of 2011, 2022 and 2024 show the diving pool dry with plants on its floor, and the wading pool dry with a red one"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-highbridge-pool",
+      "rank": 2094,
+      "group": "new-york-pools",
+      "name": "Highbridge Pool",
+      "category": "parks & attractions",
+      "anchor": [
+        40.8425622,
+        -73.9337094
+      ],
+      "yaw_deg": 29.23,
+      "footprint": {
+        "rect": [
+          133,
+          139
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "height_m": 20,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1936,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-highbridge-pool",
+            "phase": "opened"
+          },
+          "caption": "opened 14 July 1936 on the site of a reservoir",
+          "top_m": 10,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Highbridge_Park and https://en.wikipedia.org/wiki/Highbridge_Pool (main pool 228 by 165 ft, wading pool 228 by 97 ft)",
+            "USDA NAIP orthophotos of 2011, 2022 and 2024 and the USGS 3DEP lidar of 2013-14 (public domain): the outlines and heights of the pools, stands and buildings",
+            "Builder's estimates: windows, boards, chairs and fences; the deck stands 1.8 m over a level site"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-highbridge-pool",
+            "phase": "opened"
+          },
+          "caption": "renovated and reopened 14 June 1985",
+          "top_m": 10,
+          "sources": [
+            "New York City Landmarks Preservation Commission, Highbridge Play Center"
+          ]
+        },
+        {
+          "from": 2020,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-highbridge-pool",
+            "phase": "today"
+          },
+          "caption": "sprays play over the wading pool",
+          "top_m": 10,
+          "sources": [
+            "Stand-in: 2020. The sprays are missing from the orthophoto of 2011 and present in that of 2022"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-sunset-park-pool",
+      "rank": 2094,
+      "group": "new-york-pools",
+      "name": "Sunset Park Pool",
+      "category": "parks & attractions",
+      "anchor": [
+        40.647203,
+        -74.0025737
+      ],
+      "yaw_deg": 38.41,
+      "footprint": {
+        "rect": [
+          161,
+          127
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1936,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-sunset-park-pool",
+            "phase": "opened"
+          },
+          "caption": "opened 20 July 1936, with a brick rotunda",
+          "top_m": 12,
+          "sources": [
+            "https://s-media.nyc.gov/agencies/lpc/lp/2242.pdf (main pool 256 by 165 ft and two half-rounds)",
+            "USDA NAIP orthophotos of 2011, 2022 and 2024 and the USGS 3DEP lidar of 2013-14 (public domain): the outlines and heights of the pools, stands and buildings",
+            "Builder's estimates: windows, boards, chairs and fences; the deck stands 1.8 m over a level site"
+          ]
+        },
+        {
+          "from": 1982,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-sunset-park-pool",
+            "phase": "closed"
+          },
+          "caption": "closed for rebuilding from 1982 to 1984",
+          "top_m": 12,
+          "sources": [
+            "https://s-media.nyc.gov/agencies/lpc/lp/2242.pdf"
+          ]
+        },
+        {
+          "from": 1984,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-sunset-park-pool",
+            "phase": "reopened"
+          },
+          "caption": "reopened 8 August 1984; volleyball where the divers were",
+          "top_m": 12,
+          "sources": [
+            "https://s-media.nyc.gov/agencies/lpc/lp/2242.pdf (the change to a volleyball court is undated)"
+          ]
+        },
+        {
+          "from": 1988,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-sunset-park-pool",
+            "phase": "fountain"
+          },
+          "caption": "a spray fountain in the wading pool",
+          "top_m": 12,
+          "sources": [
+            "https://s-media.nyc.gov/agencies/lpc/lp/2242.pdf"
+          ]
+        },
+        {
+          "from": 2021,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-sunset-park-pool",
+            "phase": "today"
+          },
+          "caption": "the volleyball court laid with turf",
+          "top_m": 12,
+          "sources": [
+            "Stand-in: 2021. The court is sand in the orthophoto of 2011 and turf in that of 2022"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-crotona-pool",
+      "rank": 2094,
+      "group": "new-york-pools",
+      "name": "Crotona Pool",
+      "category": "parks & attractions",
+      "anchor": [
+        40.8398504,
+        -73.898112
+      ],
+      "yaw_deg": 23.06,
+      "footprint": {
+        "rect": [
+          196,
+          83
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1936,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-crotona-pool",
+            "phase": "opened"
+          },
+          "caption": "opened 24 July 1936; its arch and towers face Fulton Avenue",
+          "top_m": 15,
+          "sources": [
+            "https://s-media.nyc.gov/agencies/lpc/lp/2232.pdf (main pool 330 by 125 ft, half-round diving pool)",
+            "USDA NAIP orthophotos of 2011, 2022 and 2024 and the USGS 3DEP lidar of 2013-14 (public domain): the outlines and heights of the pools, stands and buildings",
+            "Builder's estimates: windows, boards, chairs and fences; the deck stands 1.8 m over a level site"
+          ]
+        },
+        {
+          "from": 1982,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-crotona-pool",
+            "phase": "closed"
+          },
+          "caption": "closed for rebuilding from 1982 to 1984",
+          "top_m": 15,
+          "sources": [
+            "https://s-media.nyc.gov/agencies/lpc/lp/2232.pdf"
+          ]
+        },
+        {
+          "from": 1984,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-crotona-pool",
+            "phase": "opened"
+          },
+          "caption": "reopened 2 August 1984",
+          "top_m": 15,
+          "sources": [
+            "https://s-media.nyc.gov/agencies/lpc/lp/2232.pdf"
+          ]
+        },
+        {
+          "from": 1995,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-crotona-pool",
+            "phase": "today"
+          },
+          "caption": "the diving pool filled in; a painted sun with sprays",
+          "top_m": 15,
+          "sources": [
+            "https://s-media.nyc.gov/agencies/lpc/lp/2232.pdf (filled in 1995; the paint is from the orthophotos of 2022 and 2024)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-mccarren-park-pool",
+      "rank": 2094,
+      "group": "new-york-pools",
+      "name": "McCarren Park Pool",
+      "category": "parks & attractions",
+      "anchor": [
+        40.7201943,
+        -73.9494895
+      ],
+      "yaw_deg": 173.11,
+      "footprint": {
+        "rect": [
+          191,
+          108
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1936,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-mccarren-park-pool",
+            "phase": "opened"
+          },
+          "caption": "opened 31 July 1936 for 6,800 swimmers",
+          "top_m": 16,
+          "sources": [
+            "https://a860-gpp.nyc.gov/downloads/5425kb719 (McCarren Play Center, landmark report LP-2244)",
+            "https://en.wikipedia.org/wiki/McCarren_Park (main pool 330 by 165 ft, two half-rounds)",
+            "USDA NAIP orthophotos of 2011, 2022 and 2024 and the USGS 3DEP lidar of 2013-14 (public domain): the outlines and heights of the pools, stands and buildings",
+            "Builder's estimates: windows, boards, chairs and fences; the deck stands 1.8 m over a level site"
+          ]
+        },
+        {
+          "from": 1984,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-mccarren-park-pool",
+            "phase": "empty"
+          },
+          "caption": "closed in 1984 and left empty for 28 years",
+          "top_m": 16,
+          "sources": [
+            "https://en.wikipedia.org/wiki/McCarren_Park (the last summer was 1983)",
+            "Builder's estimates: the weeds; the bathhouse's red paint is described in the landmark report"
+          ]
+        },
+        {
+          "from": 2012,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-mccarren-park-pool",
+            "phase": "today"
+          },
+          "caption": "reopened 28 June 2012, rebuilt round a beach",
+          "top_m": 16,
+          "sources": [
+            "https://en.wikipedia.org/wiki/McCarren_Park (38,000 sq ft of water)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-betsy-head-pool",
+      "rank": 2094,
+      "group": "new-york-pools",
+      "name": "Betsy Head Pool",
+      "category": "parks & attractions",
+      "anchor": [
+        40.6628088,
+        -73.9125184
+      ],
+      "yaw_deg": 169.07,
+      "footprint": {
+        "rect": [
+          153,
+          87
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1936,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-betsy-head-pool",
+            "phase": "opened"
+          },
+          "caption": "opened 6 August 1936 beside an older bathhouse",
+          "top_m": 6,
+          "sources": [
+            "https://s-media.nyc.gov/agencies/lpc/lp/2240.pdf (main pool 330 by 165 ft; it gives 7 August)",
+            "USDA NAIP orthophotos of 2011, 2022 and 2024 and the USGS 3DEP lidar of 2013-14 (public domain): the outlines and heights of the pools, stands and buildings",
+            "Builder's estimates: windows, boards, chairs and fences; the deck stands 1.8 m over a level site"
+          ]
+        },
+        {
+          "from": 1939,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-betsy-head-pool",
+            "phase": "bathhouse"
+          },
+          "caption": "the new bathhouse has a roof on eight arches",
+          "top_m": 14,
+          "sources": [
+            "https://s-media.nyc.gov/agencies/lpc/lp/2240.pdf (the old bathhouse burned in August 1937; this one was finished on 27 May 1939)"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-betsy-head-pool",
+            "phase": "closed"
+          },
+          "caption": "closed for rebuilding until 1983",
+          "top_m": 14,
+          "sources": [
+            "Stand-in: 1980. It was shut for about three years before it reopened on 28 June 1983"
+          ]
+        },
+        {
+          "from": 1983,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-betsy-head-pool",
+            "phase": "bathhouse"
+          },
+          "caption": "reopened 28 June 1983",
+          "top_m": 14,
+          "sources": [
+            "https://s-media.nyc.gov/agencies/lpc/lp/2240.pdf"
+          ]
+        },
+        {
+          "from": 2006,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-betsy-head-pool",
+            "phase": "sand"
+          },
+          "caption": "the diving pool filled with sand for volleyball",
+          "top_m": 14,
+          "sources": [
+            "https://s-media.nyc.gov/agencies/lpc/lp/2240.pdf"
+          ]
+        },
+        {
+          "from": 2021,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-betsy-head-pool",
+            "phase": "today"
+          },
+          "caption": "turf where the divers were",
+          "top_m": 14,
+          "sources": [
+            "Stand-in: 2021. The court is sand in the orthophoto of 2011 and turf in that of 2022"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-jackie-robinson-pool",
+      "rank": 2094,
+      "group": "new-york-pools",
+      "name": "Jackie Robinson Pool",
+      "category": "parks & attractions",
+      "anchor": [
+        40.8243501,
+        -73.9426494
+      ],
+      "yaw_deg": 28.89,
+      "footprint": {
+        "rect": [
+          131,
+          61
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1936,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-jackie-robinson-pool",
+            "phase": "opened"
+          },
+          "caption": "opened 8 August 1936 as Colonial Park Pool",
+          "top_m": 10,
+          "sources": [
+            "https://s-media.nyc.gov/agencies/lpc/lp/2238.pdf (main pool 82 by 236 ft)",
+            "https://en.wikipedia.org/wiki/Jackie_Robinson_Park",
+            "USDA NAIP orthophotos of 2011, 2022 and 2024 and the USGS 3DEP lidar of 2013-14 (public domain): the outlines and heights of the pools, stands and buildings",
+            "Builder's estimates: windows, boards, chairs and fences; the deck stands 1.8 m over a level site"
+          ]
+        },
+        {
+          "from": 1978,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-jackie-robinson-pool",
+            "phase": "closed"
+          },
+          "caption": "closed for repair and renamed for Jackie Robinson",
+          "top_m": 10,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jackie_Robinson_Park"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-jackie-robinson-pool",
+            "phase": "opened"
+          },
+          "caption": "reopened 14 July 1980",
+          "top_m": 10,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jackie_Robinson_Park"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-jackie-robinson-pool",
+            "phase": "today"
+          },
+          "caption": "water play where the diving pool was",
+          "top_m": 10,
+          "sources": [
+            "Stand-in: 2005. The landmark report of 2007 has the play area in place and gives no date; the planted roof is newer, from the orthophoto of 2022"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-red-hook-pool",
+      "rank": 2094,
+      "group": "new-york-pools",
+      "name": "Red Hook Pool",
+      "category": "parks & attractions",
+      "anchor": [
+        40.672795,
+        -74.0038446
+      ],
+      "yaw_deg": 110.27,
+      "footprint": {
+        "rect": [
+          143,
+          128
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1936,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-red-hook-pool",
+            "phase": "opened"
+          },
+          "caption": "opened 17 August 1936, the last of the eleven",
+          "top_m": 8,
+          "sources": [
+            "https://s-media.nyc.gov/agencies/lpc/lp/2241.pdf (main pool 330 by 130 ft, diving pool 150 by 65 ft with cut corners)",
+            "USDA NAIP orthophotos of 2011, 2022 and 2024 and the USGS 3DEP lidar of 2013-14 (public domain): the outlines and heights of the pools, stands and buildings",
+            "Builder's estimates: windows, boards, chairs and fences; the deck stands 1.8 m over a level site"
+          ]
+        },
+        {
+          "from": 1983,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-red-hook-pool",
+            "phase": "closed"
+          },
+          "caption": "closed for rebuilding from 1983 to 1986",
+          "top_m": 8,
+          "sources": [
+            "https://s-media.nyc.gov/agencies/lpc/lp/2241.pdf"
+          ]
+        },
+        {
+          "from": 1986,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-red-hook-pool",
+            "phase": "rebuilt"
+          },
+          "caption": "reopened in 1986 as the Sol Goldman Pool",
+          "top_m": 9,
+          "sources": [
+            "https://s-media.nyc.gov/agencies/lpc/lp/2241.pdf (the pavilion in the middle of the bathhouse, and the wading pool where the diving pool was)"
+          ]
+        }
+      ]
     }
   ]
 }

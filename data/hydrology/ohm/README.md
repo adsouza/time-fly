@@ -15,6 +15,8 @@ The table contains 2,271 canals, 787 dams, 94 weirs, 872 reservoirs, 2,971 river
 
 ## Time and geometry
 
+New York's High Bridge (way 198423847) is mapped as a canal but carried water mains inside the bridge. The game leaves it out, and so will the next bake.
+
 Each feature uses a half-open interval in Gregorian calendar years. Opening day is included and closing day is excluded. Month and day precision are retained. An EDTF endpoint range uses its inner bound. Single approximate dates use the tagged estimate and keep its qualifiers in the ledger. An unclosed active feature extends through the pinned snapshot year. A closure alone supplies no opening date. A dated survey, source date or single EDTF observation can establish a bounded observation period. An arbitrary start without better evidence, or an abandoned course without a closure, stays out. Source dates and literals such as year zero reflect the mapper's evidence and can be uncertain.
 
 Full member geometry supplies channels, reservoir outlines and holes. Waterway relations use their member ways and yield to independently dated members. Lines simplify to 0.00004 degrees and coordinates round to 0.00001 degrees. Features crossing the date line are split at the meridian. Lines crossing both sides of a region survive projection even with no vertex inside. Water follows the mapped width when supplied. Otherwise the display widths are 35 m for rivers, 4 m for streams, 12 m for canals, 10 m for dams and 5 m for weirs.
