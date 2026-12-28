@@ -670,7 +670,7 @@ impl Hand<'_, '_> {
     /// The bronze plaques went to Brooklyn Bridge station by 1962 and came back in 1996.
     fn has_plaques(&self) -> bool {
         let year = self.w.era.year;
-        year < 1962 || year >= 1996
+        !(1962..1996).contains(&year)
     }
 
     /// A wall of `courses` (each from and to a height, and its facing), up to `top(d)` along it
