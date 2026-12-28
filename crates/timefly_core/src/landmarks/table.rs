@@ -113,8 +113,8 @@ use std::sync::LazyLock;
 /// Baltimore: 2040–2054.
 /// Six more kinds of mine: 2070–2075.
 /// Gantry Plaza in New York: 2094–2096.
-/// New York's playgrounds, 2097 (the Pier 26 sturgeons) to 2099 (River Run).
-pub const MAX_RANK: u32 = 2100;
+/// New York's playgrounds, 2100 (the Pier 26 sturgeons) to 2102 (River Run).
+pub const MAX_RANK: u32 = 2200;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on
