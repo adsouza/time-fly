@@ -4279,10 +4279,11 @@ mod mapped_neighbour_tests {
 
     /// The pieces of one mapped building look like one: at Broadway and West 96th Street a tower,
     /// its podium and the two parts of its wing along Broadway each had their own walls
-    /// (bug shot, 2026-12-27).
+    /// (bug shot, 2026-12-27). That building has a model of its own since, so this one is
+    /// three blocks south.
     #[test]
     fn the_pieces_of_a_mapped_building_share_its_look() {
-        let source = dry_source(40.7951, -73.9722);
+        let source = dry_source(40.7927, -73.9737);
         let roof_dm = |b: &PlacedBuilding| {
             ((b.ground_m + b.building.height_m - DRY_GROUND_M) * 10.).round() as i32
         };
@@ -4292,7 +4293,7 @@ mod mapped_neighbour_tests {
                 let laid = place_settlement_tile(&source, SettlementTileKey { ix, iz });
                 let tower = laid.buildings.iter().find(|b| {
                     let [x, z] = b.building.footprint.centre;
-                    roof_dm(b) == 877 && x.hypot(z) < 30.
+                    roof_dm(b) == 643 && x.hypot(z) < 30.
                 })?;
                 let mut pieces = laid.buildings.clone();
                 pieces.retain(|b| b.seed == tower.seed);
@@ -4301,7 +4302,7 @@ mod mapped_neighbour_tests {
             .expect("the tower");
         let mut roofs: Vec<_> = pieces.iter().map(roof_dm).collect();
         roofs.sort_unstable();
-        assert_eq!(roofs, [88, 381, 382, 877]);
+        assert_eq!(roofs, [105, 105, 111, 433, 643]);
         for b in &pieces {
             assert_eq!(b.building.material, pieces[0].building.material);
             assert_eq!(b.kit, pieces[0].kit);
