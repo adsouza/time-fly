@@ -67,6 +67,7 @@ bundle check without `--remote-osm`.
 | Harbour and strait shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Harbour shores](#harbour-shores) | ODbL 1.0, separate database (`hydrology/harbours.bin`) | [Harbour bake](../tools/bakers/bake_harbours.py) |
 | [Golf courses](golf/) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; opening years also from [Wikidata](https://www.wikidata.org) (CC0) and by hand | ODbL 1.0, separate database (`modern-golf/` packs) | [Golf bake](../tools/bakers/bake_golf_courses.py) |
 | Small-island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Island shores](#island-shores) | ODbL 1.0, separate database (`hydrology/islands.bin`) | [Island bake](../tools/bakers/bake_islands.py) |
+| City shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [City shores](#city-shores) | ODbL 1.0, separate database (`hydrology/city_shores.bin`) | [City shore bake](../tools/bakers/bake_city_shores.py) |
 | Mangrove forests (region vegetation, Holocene) | [ESA WorldCover](https://esa-worldcover.org) 2021 (v200) 10 m mangrove class (Zanaga et al. 2022, doi:10.5281/zenodo.7254221) via [Overture Maps](https://overturemaps.org) base theme `type=land_cover`, release 2026-11-18.0; see [Mangrove forests](#mangrove-forests) | CC BY 4.0 (`vegetation/mangroves.bin`) | [Mangrove bake](../tools/bakers/bake_mangroves.py), fetched by the web build |
 | Shore ground (sand, shingle or rock, Holocene) | [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, via [Overture Maps](https://overturemaps.org) base theme `type=land`, release 2026-11-18.0; see [Shore ground](#shore-ground) | ODbL 1.0 ([`terrain/shore_ground.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/shore_ground.bin)) | [Shore ground bake](../tools/bakers/bake_shore_ground.py), fetched by the web build |
 | Forests and their kind of trees (region vegetation, 1991 and Present; kinds through the Holocene) | ESA Climate Change Initiative Land Cover plant functional type maps v2.0.81, 1992 and 2020 (300 m; Harper et al. 2023, doi:10.5285/26a0f46c95ee4c29b5c650b129aab788) from the [CEDA Archive](https://catalogue.ceda.ac.uk/uuid/313854aedcb04a5eb56f711401a87396); see [Forests](#forests) | Free for educational and scientific use with the credit "© ESA Climate Change Initiative - Land Cover led by UCLouvain (2017)" (`vegetation/forests.bin`) | [Forest bake](../tools/bakers/bake_forests.py), fetched by the web build |
@@ -811,6 +812,33 @@ The 7,142,893-byte output (98 tiles) had SHA-256
 (2026-12-21, Overture release 2026-11-18.0) was baked alone and appended last, as a full bake
 would place it: 7,155,368 bytes (99 tiles), SHA-256
 `fb96cc4fb750d1811bc2f7ded23dd152409c9bf7bd05c8dde985d9f751627ab8`. The shore is today's at every stop, as Natural Earth's coastline is.
+
+## City shores
+
+The [city shore database](https://github.com/adsouza/time-fly-data/blob/main/tables/hydrology/city_shores.bin)
+is distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), separately from
+the game. It holds the shore of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+inside the boxes of [`hydrology/city_shores.json`](hydrology/city_shores.json), read from the
+[Overture Maps](https://overturemaps.org) base theme (release 2026-11-18.0, `type=land` and
+`type=water`). The coast mask lies up to a kilometre off a city's quays, so 2,700 km² of the 640
+coastal cities' built-up cells (GHSL, 2020) stood in its water outside the harbour boxes. The
+boxes hold every 0.1° square with at least 0.3 km² of such cells, or with 2 km² of built-up cells
+in the mask's water or within a kilometre of it, and reach on along an inlet that a box's edge
+would cut across.
+
+Water is everything outside OSM's coastline, and its river, canal, dock, bay and lake areas that join
+the sea within 2.5 km of the coast mask's water: a dock is water and a pond behind the quay
+is not. A river that the mask fills in further up stays land, for the game's rivers to draw.
+Water and land narrower than 60 m are left out. Each box stores the signed distance to that shore
+(positive on land, in 8 m steps, clamped to ±1,016 m) on a grid 3 arcseconds apart,
+zstd-compressed, in the harbour shores' layout under the magic `TFC1`. The game takes it in place
+of the coast mask inside the box, blended across the box's outer 1.5 km, with the island and
+harbour boxes over it, and a region's rivers end in its water. It is not read
+by the continental pass. Run from the repository root:
+
+```sh
+uv run --script tools/bakers/bake_city_shores.py data/hydrology/city_shores.json data/hydrology/city_shores.bin [CACHE_DIR]
+```
 
 ## Mangrove forests
 
