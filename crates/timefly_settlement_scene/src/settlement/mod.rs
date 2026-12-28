@@ -45,6 +45,7 @@ mod subway_stairs;
 pub mod survey;
 pub mod textures;
 pub mod tiles;
+pub mod trucks;
 
 #[cfg(test)]
 mod layout_tests;
@@ -130,9 +131,10 @@ impl Plugin for SettlementPlugin {
                     .before(RenderOriginSystems),
             )
             .init_resource::<buses::Buses>()
+            .init_resource::<trucks::Trucks>()
             .add_systems(
                 Update,
-                buses::drive
+                (buses::drive, trucks::drive)
                     .after(crate::terrain::TerrainSceneSystems)
                     .before(crate::scene::obstacles::ObstacleSystems),
             )

@@ -3817,6 +3817,70 @@
       "edits": "cut 16.50-23.00 s, mono 44.1 kHz, 200 Hz high-pass, faded, levelled"
     },
     {
+      "file": "vehicles/subway_arrive_1.ogg",
+      "title": "NYC Subway Train Approach Doors Announce Depart.wav",
+      "author": "8ahpu",
+      "source": "https://freesound.org/people/8ahpu/sounds/238303/",
+      "licence": "CC0-1.0",
+      "edits": "cut 18.90-39.90 s, mono 44.1 kHz, 70 Hz high-pass, ends faded, levelled, Vorbis q1"
+    },
+    {
+      "file": "vehicles/subway_arrive_2.ogg",
+      "title": "Subway train arrive",
+      "author": "Black_River_Phonogram",
+      "source": "https://freesound.org/people/Black_River_Phonogram/sounds/416998/",
+      "licence": "CC0-1.0",
+      "edits": "cut 9.00-29.80 s, mono 44.1 kHz, 70 Hz high-pass, ends faded, levelled, Vorbis q1"
+    },
+    {
+      "file": "vehicles/subway_chime.ogg",
+      "title": "Subway door chime (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/sounds/synth_cues.py",
+      "licence": "CC0-1.0",
+      "edits": "Synthesised by tools/sounds/synth_cues.py: two struck notes, 740 and 587 Hz."
+    },
+    {
+      "file": "vehicles/subway_doors_close.ogg",
+      "title": "20231228 - Düsseldorf U-bahn doors open doors close",
+      "author": "LG",
+      "source": "https://freesound.org/people/LG/sounds/718047/",
+      "licence": "CC0-1.0",
+      "edits": "cut 8.35-11.15 s, mono 44.1 kHz, 160 Hz high-pass, ends faded, levelled, Vorbis q1"
+    },
+    {
+      "file": "vehicles/subway_doors_open.ogg",
+      "title": "20231228 - Düsseldorf U-bahn doors open doors close",
+      "author": "LG",
+      "source": "https://freesound.org/people/LG/sounds/718047/",
+      "licence": "CC0-1.0",
+      "edits": "cut 1.00-3.95 s, mono 44.1 kHz, 160 Hz high-pass, ends faded, levelled, Vorbis q1"
+    },
+    {
+      "file": "vehicles/subway_leave_1.ogg",
+      "title": "NYC Subway Train Approach Doors Announce Depart.wav",
+      "author": "8ahpu",
+      "source": "https://freesound.org/people/8ahpu/sounds/238303/",
+      "licence": "CC0-1.0",
+      "edits": "cut 55.00-75.00 s, mono 44.1 kHz, 70 Hz high-pass, ends faded, levelled, Vorbis q1"
+    },
+    {
+      "file": "vehicles/subway_leave_2.ogg",
+      "title": "subway platform train depart arrive.wav",
+      "author": "AviZiv",
+      "source": "https://freesound.org/people/AviZiv/sounds/331506/",
+      "licence": "CC0-1.0",
+      "edits": "cut 16.60-32.60 s, mono 44.1 kHz, 70 Hz high-pass, ends faded, levelled, Vorbis q1"
+    },
+    {
+      "file": "vehicles/subway_pass.ogg",
+      "title": "Subway, passing, brake squeaks, annoucements, NYC (June 2012).mp3",
+      "author": "TRP",
+      "source": "https://freesound.org/people/TRP/sounds/616536/",
+      "licence": "CC0-1.0",
+      "edits": "cut 69.50-86.00 s, mono 44.1 kHz, 70 Hz high-pass, ends faded, levelled, Vorbis q1"
+    },
+    {
       "file": "vehicles/train_horn_1.ogg",
       "title": "Train horn",
       "author": "L83",
