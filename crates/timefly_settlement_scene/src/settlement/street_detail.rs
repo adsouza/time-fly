@@ -535,7 +535,8 @@ mod tests {
         drawn_at.sort_by(|a, b| a.x.total_cmp(&b.x));
         assert_eq!(drawn_at.len(), 2);
         for (at, x) in drawn_at.into_iter().zip([20.0, 40.0]) {
-            assert!(at.distance(Vec3::new(x, 0.0, 6.0)) < 1e-3, "{at}");
+            // The Earth curves away a little from the camera.
+            assert!(at.distance(Vec3::new(x, 0.0, 6.0)) < 0.02, "{at}");
         }
     }
 
