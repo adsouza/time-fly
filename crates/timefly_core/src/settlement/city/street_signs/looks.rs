@@ -376,6 +376,22 @@ mod tests {
     }
 
     #[test]
+    fn every_language_has_its_own_voice_or_its_daughters() {
+        for lang in SignLanguage::ALL {
+            let heard = match lang {
+                SignLanguage::Latin => SignLanguage::Italian,
+                SignLanguage::Sanskrit => SignLanguage::Hindi,
+                _ => lang,
+            };
+            let voice = format!("{:?}", plain_voice(lang));
+            assert!(
+                voice.ends_with(&format!("{heard:?}")),
+                "{lang:?} speaks {voice}"
+            );
+        }
+    }
+
+    #[test]
     fn signs_speak_as_their_readers_do() {
         use StreetVoice::*;
         for (city, lat, lon, want) in [

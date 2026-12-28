@@ -12,6 +12,7 @@ use bevy::light::NotShadowCaster;
 use bevy::math::DVec2;
 use bevy::prelude::*;
 
+use super::livestock::{LivestockAssets, stand_at_trough};
 use super::shop_paint::ShopPaint;
 use super::survey::Paint;
 use super::tiles::{SettlementTileKey, SettlementTiles, ShownTile};
@@ -57,6 +58,7 @@ pub(super) fn draw(
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut tar: ResMut<Assets<SurfaceMaterial>>,
     mut images: ResMut<Assets<Image>>,
+    livestock: Option<Res<LivestockAssets>>,
     mut drawn: Local<Drawn>,
 ) {
     let Some(view) = view else {
@@ -80,13 +82,45 @@ pub(super) fn draw(
     }
     queue.sort_by(|a, b| a.0.total_cmp(&b.0));
     for (_, id, origin, tile_origin, pieces) in queue.into_iter().take(BUILT_PER_FRAME) {
+        // The horses at its troughs come with it, so it waits for them to load.
+        if livestock.is_none() && horses(pieces).next().is_some() {
+            continue;
+        }
         let parent = build(
             &mut commands,
             (&mut meshes, &mut materials, &mut tar, &mut images),
             &mut drawn,
             (id, origin, tile_origin, eye, pieces),
         );
+        if let Some(assets) = &livestock {
+            stand_horses(&mut commands, assets, parent, origin, pieces);
+        }
         drawn.built.insert(id, parent);
+    }
+}
+
+/// The horses' places at each trough that has some among `pieces`, and the trough's yaw.
+fn horses(pieces: &[Piece]) -> impl Iterator<Item = (&[Vec3], f32)> {
+    pieces.iter().filter_map(|piece| match piece {
+        Piece::Trough { horses, yaw, .. } if !horses.is_empty() => Some((&horses[..], *yaw)),
+        _ => None,
+    })
+}
+
+/// Stands the horses at the troughs among a chunk's `pieces` under its `parent`, which [`build`]
+/// puts at its middle.
+fn stand_horses(
+    commands: &mut Commands,
+    assets: &LivestockAssets,
+    parent: Entity,
+    origin: DVec2,
+    pieces: &[Piece],
+) {
+    let centre = origin + CHUNK_M / 2.;
+    let centre = Vec3::new(centre.x as f32, 0., centre.y as f32);
+    for (at, yaw) in horses(pieces) {
+        let at = at.iter().map(|p| *p - centre);
+        stand_at_trough(commands, assets, parent, at, yaw);
     }
 }
 
@@ -551,6 +585,49 @@ mod tests {
                 year: 2026,
                 variant: 0,
             },
+        }
+    }
+
+    /// A chunk's horses stand under it, each at its own place, facing their trough.
+    #[test]
+    fn horses_stand_at_the_troughs_that_have_them() {
+        use bevy::ecs::system::RunSystemOnce;
+        use timefly_core::settlement::troughs::{Holds, Make, STREET_SIZE};
+        let trough = |horses: Vec<Vec3>| Piece::Trough {
+            at: Vec3::new(210.0, 5.0, 190.0),
+            yaw: 0.0,
+            size: STREET_SIZE,
+            make: Make::Stone,
+            holds: Holds::Water,
+            horses,
+        };
+        let places = vec![Vec3::new(209.5, 5.0, 191.5), Vec3::new(210.5, 5.0, 191.5)];
+        let pieces = vec![trough(places), trough(Vec::new())];
+        assert_eq!(horses(&pieces).count(), 1);
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+            .init_asset::<Mesh>()
+            .init_asset::<StandardMaterial>();
+        let world = app.world_mut();
+        world
+            .run_system_once(super::super::livestock::load)
+            .unwrap();
+        let parent = world.spawn_empty().id();
+        world
+            .run_system_once(
+                move |mut commands: Commands, assets: Res<LivestockAssets>| {
+                    stand_horses(&mut commands, &assets, parent, DVec2::ZERO, &pieces);
+                },
+            )
+            .unwrap();
+        let stood: Vec<Transform> = (world.get::<Children>(parent).unwrap().iter())
+            .map(|e| *world.get::<Transform>(e).unwrap())
+            .collect();
+        assert_eq!(stood.len(), 2);
+        for (t, x) in stood.iter().zip([9.5, 10.5]) {
+            assert_eq!(t.translation, Vec3::new(x, 5.0, -8.5));
+            // The trough lies on the side they face, −z of them.
+            assert!((t.rotation * Vec3::X).z < -0.999);
         }
     }
 }

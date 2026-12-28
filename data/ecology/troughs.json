@@ -1,0 +1,188 @@
+{
+  "about": "Where and when horses carried people and goods in towns, so troughs stand outside some buildings, and what a place's troughs were made of. Both lists are tried in order. In `horses`, the first row whose areas cover the place decides: horses are there if one of its covering areas is within its dates, unless the row says never. In `makes`, the first row with an area that holds the place and date decides, and each trough takes one of its makes by its seed: repeat a make to make it commoner. See data/ecology/README.md for the box format.",
+  "horses": [
+    {
+      "region": "Venice and its lagoon islands",
+      "never": true,
+      "areas": [{"lat": [45.4, 45.49], "lon": [12.29, 12.43], "note": "Goods and people went by boat"}]
+    },
+    {
+      "region": "Greenland and the high Arctic",
+      "never": true,
+      "areas": [
+        {"lat": [59, 84], "lon": [-74, -10], "except": [{"lat": [63, 67], "lon": [-25, -10], "note": "Iceland"}]},
+        {"lat": [71.5, 90], "lon": [-180, 180]}
+      ]
+    },
+    {
+      "region": "Hawaii",
+      "areas": [{"lat": [18, 23], "lon": [-161, -154], "since_ce": 1803}]
+    },
+    {
+      "region": "The Americas",
+      "settlers": true,
+      "areas": [{"lat": [-60, 71.5], "lon": [-170, -30], "since_ce": 1500, "note": "With settlers' towns, area by area"}]
+    },
+    {
+      "region": "Australia and New Zealand",
+      "settlers": true,
+      "areas": [
+        {"lat": [-45, -10.4], "lon": [110, 155], "since_ce": 1788},
+        {"lat": [-48, -34], "lon": [166, 179], "since_ce": 1840}
+      ]
+    },
+    {
+      "region": "New Guinea, Borneo and the Pacific islands",
+      "never": true,
+      "areas": [
+        {"lat": [-30, 20], "lon": [130, 180]},
+        {"lat": [-60, 30], "lon": [-180, -120]},
+        {"lat": [-4.2, 7.2], "lon": [108.8, 119.3]}
+      ]
+    },
+    {
+      "region": "The Philippines",
+      "areas": [{"lat": [4.5, 21], "lon": [116.9, 127], "since_ce": 1570, "note": "Brought by the Spanish"}]
+    },
+    {
+      "region": "Maritime Southeast Asia",
+      "areas": [{"lat": [-11, 6], "lon": [95, 130], "since_ce": 1300, "note": "Ponies of Java, Sumatra, Sulawesi and the lesser Sundas"}]
+    },
+    {
+      "region": "Mainland Southeast Asia",
+      "areas": [{"lat": [6, 22], "lon": [92, 109.5], "since_ce": 1000, "note": "Ponies from Yunnan and Burma"}]
+    },
+    {
+      "region": "Taiwan",
+      "areas": [{"lat": [21.8, 25.4], "lon": [119.9, 122.1], "since_ce": 1660}]
+    },
+    {
+      "region": "Hokkaido",
+      "areas": [{"lat": [41.4, 45.6], "lon": [139.3, 146], "since_ce": 1800}]
+    },
+    {
+      "region": "Japan",
+      "areas": [
+        {"lat": [30, 34.9], "lon": [128.5, 132.5], "since_ce": 450},
+        {"lat": [33, 41.4], "lon": [131, 146], "since_ce": 450, "note": "Horse gear in graves from the fifth century"}
+      ]
+    },
+    {
+      "region": "Korea",
+      "areas": [{"lat": [33, 43], "lon": [124.5, 131], "since_ce": -300}]
+    },
+    {
+      "region": "South Asia",
+      "areas": [{"lat": [5, 36], "lon": [60, 95], "since_ce": -1000}]
+    },
+    {
+      "region": "China and Mongolia",
+      "areas": [{"lat": [18, 55], "lon": [95, 135], "since_ce": -1200, "note": "Chariot horses at late Shang Anyang"}]
+    },
+    {
+      "region": "The Near East and Egypt",
+      "areas": [{"lat": [22, 42], "lon": [25, 60], "since_ce": -1600}]
+    },
+    {
+      "region": "The Maghreb and Libya",
+      "areas": [{"lat": [25, 37.4], "lon": [-13.2, 25], "since_ce": -900}]
+    },
+    {
+      "region": "Arabia",
+      "areas": [{"lat": [12, 22], "lon": [42.5, 60], "since_ce": 1}]
+    },
+    {
+      "region": "Ethiopia",
+      "areas": [{"lat": [6, 17], "lon": [36, 42.5], "since_ce": 1300}]
+    },
+    {
+      "region": "The Sahel and Sudan",
+      "areas": [{"lat": [9.5, 25], "lon": [-17.6, 36], "since_ce": 1000, "note": "North of the tsetse belt"}]
+    },
+    {
+      "region": "Southern Africa",
+      "areas": [
+        {"lat": [-35, -31.5], "lon": [17.5, 27], "since_ce": 1655, "note": "The Cape"},
+        {"lat": [-35, -24], "lon": [16, 33], "since_ce": 1838}
+      ]
+    },
+    {
+      "region": "The rest of Africa",
+      "never": true,
+      "areas": [{"lat": [-36, 25], "lon": [-26, 60], "note": "Tsetse flies kill horses across the wet and wooded tropics"}]
+    },
+    {
+      "region": "Europe, Central and North Asia",
+      "areas": [{"lat": [-90, 90], "lon": [-180, 180], "since_ce": -1000}]
+    }
+  ],
+  "makes": [
+    {
+      "region": "Industrial farms' galvanised tanks",
+      "makes": ["Steel", "Steel", "Concrete", "Plank"],
+      "areas": [
+        {"lat": [24, 72], "lon": [-170, -50], "since_ce": 1890},
+        {"lat": [36, 72], "lon": [-25, 45], "since_ce": 1920},
+        {"lat": [-48, -10.4], "lon": [110, 180], "since_ce": 1890}
+      ]
+    },
+    {
+      "region": "Everywhere else today",
+      "makes": ["Concrete", "Concrete", "Steel", "Stone"],
+      "areas": [{"lat": [-90, 90], "lon": [-180, 180], "since_ce": 1950}]
+    },
+    {
+      "region": "Foundry towns",
+      "makes": ["Iron", "Stone", "Plank", "Plank"],
+      "areas": [
+        {"lat": [36, 72], "lon": [-25, 45], "since_ce": 1840},
+        {"lat": [24, 72], "lon": [-170, -50], "since_ce": 1840}
+      ]
+    },
+    {
+      "region": "Mesopotamia, Egypt and the Indus",
+      "makes": ["Clay", "Clay", "Stone"],
+      "areas": [
+        {"lat": [22, 32], "lon": [29, 34]},
+        {"lat": [29.5, 37], "lon": [40, 49]},
+        {"lat": [23, 33], "lon": [66, 77]}
+      ]
+    },
+    {
+      "region": "The Mediterranean, the Near East and Arabia",
+      "makes": ["Stone", "Stone", "Stone", "Log"],
+      "areas": [
+        {"lat": [12, 42], "lon": [25, 60]},
+        {"lat": [25, 44], "lon": [-13.2, 25]}
+      ]
+    },
+    {
+      "region": "Northern Europe with saws",
+      "makes": ["Plank", "Stone", "Log"],
+      "areas": [{"lat": [44, 72], "lon": [-25, 60], "since_ce": 1200}]
+    },
+    {
+      "region": "The Andes and Mexico",
+      "makes": ["Stone", "Stone", "Log"],
+      "areas": [
+        {"lat": [-35, 8], "lon": [-81.5, -63]},
+        {"lat": [14, 24], "lon": [-106, -86]}
+      ]
+    },
+    {
+      "region": "Settlers' North America",
+      "makes": ["Log", "Plank"],
+      "areas": [{"lat": [24, 72], "lon": [-170, -50], "since_ce": 1550}]
+    },
+    {
+      "region": "South and East Asia",
+      "makes": ["Stone", "Log", "Plank"],
+      "areas": [{"lat": [5, 46], "lon": [60, 146], "since": 3000}]
+    },
+    {
+      "region": "Anywhere",
+      "makes": ["Log", "Log", "Stone"],
+      "areas": [{"lat": [-90, 90], "lon": [-180, 180]}]
+    }
+  ]
+}

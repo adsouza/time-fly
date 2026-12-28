@@ -72,11 +72,12 @@ pub use timefly_materials::underwater::{
 use crate::application::dive::{DiveState, WaterHere};
 use crate::application::schedule::FlySystems;
 use crate::application::view::{BedHere, BedObstacles};
+use crate::night::{Night, air_light};
 use crate::render_origin::RenderOrigin;
 use crate::scene::{
     REGION_AMBIENT, REGION_SUN_DIRECTION, RegionCamera, TERRAIN_LAYER, TerrainSun, UnderwaterOnly,
 };
-use crate::sky::{NightPreview, RegionSky, SkyMaterial, SkyParams, camera_look, regional_sky};
+use crate::sky::{RegionSky, SkyMaterial, SkyParams, camera_look, regional_sky};
 use crate::water::RegionWater;
 
 /// The disc that stands for the surface reaches this far (m) from the eye: its rim lies so near
@@ -324,14 +325,6 @@ fn spawn_parts(
     }
 }
 
-/// The region's sun as it was in the air, to be put back.
-#[derive(Clone, Debug)]
-struct InAir {
-    sun: Entity,
-    illuminance: f32,
-    color: Color,
-}
-
 /// Turns the region camera's fog, the lights and the sky's dome to the water's while the nymph is
 /// under it, hides the water made to be seen from above, and puts the air's look back after.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -339,18 +332,19 @@ fn flood_view(
     dive: Res<DiveState>,
     sky: Option<Res<RegionSky>>,
     water: Option<Res<RegionWater>>,
-    night: Option<Res<NightPreview>>,
-    mut in_air: Local<Option<InAir>>,
+    night: Option<Res<Night>>,
+    mut was_under: Local<bool>,
     mut cameras: Query<(&mut DistanceFog, &mut AmbientLight), With<RegionCamera>>,
-    mut suns: Query<(Entity, &mut DirectionalLight), With<TerrainSun>>,
+    mut suns: Query<&mut DirectionalLight, With<TerrainSun>>,
     mut domes: ResMut<Assets<SkyMaterial>>,
     mut visibilities: Query<&mut Visibility>,
 ) {
     let here = dive.view();
-    if here.is_none() && in_air.is_none() {
+    let was_under = std::mem::replace(&mut *was_under, here.is_some());
+    if here.is_none() && !was_under {
         return;
     }
-    let night = night.is_some();
+    let night = night.map_or(0.0, |n| n.0);
     if let Some(sky) = &sky {
         let air = regional_sky(sky.era, sky.biome, night);
         let (fog, ambient, params) = match &here {
@@ -380,39 +374,25 @@ fn flood_view(
             Visibility::Inherited
         });
     }
-    let Ok((sun, mut light)) = suns.single_mut() else {
-        *in_air = None;
+    let Ok(mut light) = suns.single_mut() else {
         return;
     };
-    // A sun not dimmed yet (another region's) is remembered as it is.
-    if in_air.as_ref().is_none_or(|air| air.sun != sun) {
-        *in_air = Some(InAir {
-            sun,
-            illuminance: light.illuminance,
-            color: light.color,
-        });
-    }
-    let air = in_air.as_ref().expect("set above");
-    match &here {
+    let (illuminance, color) = air_light(night);
+    (light.illuminance, light.color) = match &here {
         Some(water) => {
             let (hue, daylight) = light_in(water);
-            let color = Vec3::from_array(air.color.to_linear().to_f32_array_no_alpha());
-            light.illuminance = air.illuminance * daylight;
-            light.color = linear_rgb(color * hue);
+            let color = Vec3::from_array(color.to_linear().to_f32_array_no_alpha());
+            (illuminance * daylight, linear_rgb(color * hue))
         }
-        None => {
-            light.illuminance = air.illuminance;
-            light.color = air.color;
-            *in_air = None;
-        }
-    }
+        None => (illuminance, color),
+    };
 }
 
 /// Shows the surface and the specks round the eye while it is under the water.
 fn draw_parts(
     dive: Res<DiveState>,
     sky: Option<Res<RegionSky>>,
-    night: Option<Res<NightPreview>>,
+    night: Option<Res<Night>>,
     origin: Option<Res<RenderOrigin>>,
     eyes: Query<&Transform, With<RegionCamera>>,
     mut materials: ResMut<Assets<UnderwaterMaterial>>,
@@ -425,7 +405,7 @@ fn draw_parts(
             continue;
         };
         let origin = origin.as_deref().copied().unwrap_or_default();
-        let air = regional_sky(sky.era, sky.biome, night.is_some());
+        let air = regional_sky(sky.era, sky.biome, night.as_ref().map_or(0.0, |n| n.0));
         if let Some(mut material) = materials.get_mut(&part.0) {
             let eye_m = origin.to_local(eye.translation);
             material.params = under_params(material.part, water, eye_m, &air);
