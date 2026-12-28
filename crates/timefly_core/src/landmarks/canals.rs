@@ -703,7 +703,7 @@ const QUAY_CUT_M: f64 = 0.5;
 /// How far (m) in from its edge a dug canal's bank comes up to the water, or near enough to it to
 /// ground a boat: nothing where it runs between quays.
 pub fn shoal_m(piece: &Piece) -> f64 {
-    if is_walled(piece) { 0.0 } else { 1.7 }
+    if is_walled(piece) { 0.0 } else { 2.6 }
 }
 
 /// Whether `piece` runs between quay walls ([`Reach::walled`]).

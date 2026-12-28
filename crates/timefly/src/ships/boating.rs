@@ -30,7 +30,7 @@ use timefly_core::work::Checkpoint;
 use super::harbour::Moored;
 use super::{
     BoatPose, ShipAssets, ShipStroke, Ships, TRACE_BUDGET, WAKE_LIFT_M, craft, dropped, inside,
-    kit_heights, spawn_hull, spawn_wake, wake_placement, wake_size,
+    kit_heights, over_water, spawn_hull, spawn_wake, wake_placement, wake_size,
 };
 use crate::application::flight::FlyEye;
 use crate::render_origin::RenderOrigin;
@@ -447,10 +447,14 @@ pub fn pose_boating(
         };
         let yaw = Quat::from_rotation_y(pose.yaw() + swing);
         let at = origin.to_render(pose.at_m);
-        let at = camera.map_or(at, |c| dropped(at, c));
-        *transform = Transform::from_translation(at).with_rotation(
-            yaw * Quat::from_rotation_x(pose.roll) * Quat::from_rotation_z(pose.pitch),
-        );
+        // So low a hull that the water's pull toward the eye would fill it from a little way off.
+        let reach_m = v.hull.length_m as f32 / 2.0;
+        let (at, scale) = camera.map_or((at, 1.0), |c| over_water(dropped(at, c), c, reach_m));
+        *transform = Transform::from_translation(at)
+            .with_rotation(
+                yaw * Quat::from_rotation_x(pose.roll) * Quat::from_rotation_z(pose.pitch),
+            )
+            .with_scale(Vec3::splat(scale));
         *visibility = Visibility::Inherited;
         if camera.is_none_or(|c| c.distance(at) < STROKE_RANGE_M) {
             for child in children.iter() {
