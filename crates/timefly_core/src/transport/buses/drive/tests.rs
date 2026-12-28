@@ -1,7 +1,7 @@
 use super::*;
 use crate::deep_time::CalendarYear;
+use crate::transport::buses::Town;
 use crate::transport::buses::kinds::Mix;
-use crate::transport::buses::london;
 use crate::transport::buses::tests::{frame, made_up};
 
 /// Flat ground with roads everywhere.
@@ -39,19 +39,19 @@ const TODAY: Mix = &[(Kind::LowFloor, 1.0)];
 
 /// Drives a fleet about a place in London for `minutes`, handing each step's fleet to `look`.
 fn drive_about(lat: f64, lon: f64, minutes: f64, look: impl FnMut(&Fleet)) {
-    drive_in(TODAY, &Flat, [lat, lon, minutes], look);
+    drive_in((Town::London, TODAY), &Flat, [lat, lon, minutes], look);
 }
 
-/// The same with the buses of `mix`, on `roads`.
+/// The same in any town, with the buses of `mix`, on `roads`.
 fn drive_in(
-    mix: Mix,
+    (town, mix): (Town, Mix),
     roads: &impl Roads,
     [lat, lon, minutes]: [f64; 3],
     mut look: impl FnMut(&Fleet),
 ) {
     let basis = frame(lat, lon);
     let world = World {
-        net: london(),
+        net: town.streets(),
         basis: &basis,
         roads,
     };
@@ -233,7 +233,7 @@ fn a_bus_keeps_left_and_swings_out_for_a_left_turn() {
 fn buses_keep_to_the_roads_that_are_drawn() {
     let basis = frame(51.513, -0.1);
     let world = World {
-        net: london(),
+        net: Town::London.streets(),
         basis: &basis,
         roads: &West,
     };
@@ -256,7 +256,7 @@ fn buses_keep_to_the_roads_that_are_drawn() {
 fn a_long_frame_moves_them_no_more_than_a_second() {
     let basis = frame(51.513, -0.1);
     let world = World {
-        net: london(),
+        net: Town::London.streets(),
         basis: &basis,
         roads: &Flat,
     };
@@ -308,13 +308,13 @@ fn close_junctions_are_one_and_stops_move_clear_of_them() {
 #[test]
 fn the_buses_of_every_age_drive_without_running_into_one_another() {
     for year in [1857, 1900, 1929, 1974, 1991] {
-        let mix = Kind::in_year(CalendarYear(year));
+        let mix = Town::London.buses(CalendarYear(year));
         let quickest = mix.iter().map(|m| m.0.build().cruise[1]);
         let quickest = quickest.fold(0.0, f64::max);
         let mut met = std::collections::HashSet::new();
         let (mut most, mut gone) = (0, 0.0_f64);
         let mut before: Vec<(u32, DVec3)> = Vec::new();
-        drive_in(mix, &Unlit, [51.513, -0.1, 4.0], |fleet| {
+        drive_in((Town::London, mix), &Unlit, [51.513, -0.1, 4.0], |fleet| {
             most = most.max(fleet.buses.len());
             for (k, bus) in fleet.buses.iter().enumerate() {
                 met.insert(bus.kind);
@@ -337,21 +337,26 @@ fn the_buses_of_every_age_drive_without_running_into_one_another() {
 
 #[test]
 fn no_light_changes_where_none_is_drawn_and_no_bus_drives_before_there_were_any() {
-    let horses = Kind::in_year(CalendarYear(1857));
-    drive_in(horses, &Unlit, [51.513, -0.1, 1.0], |fleet| {
-        assert_eq!(fleet.lights.changes, 0);
-    });
-    let none = Kind::in_year(CalendarYear(1820));
-    drive_in(none, &Flat, [51.513, -0.1, 0.5], |fleet| {
+    let horses = Town::London.buses(CalendarYear(1857));
+    drive_in(
+        (Town::London, horses),
+        &Unlit,
+        [51.513, -0.1, 1.0],
+        |fleet| {
+            assert_eq!(fleet.lights.changes, 0);
+        },
+    );
+    let none = Town::London.buses(CalendarYear(1820));
+    drive_in((Town::London, none), &Flat, [51.513, -0.1, 0.5], |fleet| {
         assert!(fleet.buses.is_empty());
     });
 }
 
 #[test]
 fn horses_go_before_their_bus_and_turn_first() {
-    let mix = Kind::in_year(CalendarYear(1900));
+    let mix = Town::London.buses(CalendarYear(1900));
     let mut sharpest = 1.0_f64;
-    drive_in(mix, &Unlit, [51.513, -0.1, 2.0], |fleet| {
+    drive_in((Town::London, mix), &Unlit, [51.513, -0.1, 2.0], |fleet| {
         for bus in &fleet.buses {
             let (pose, team) = (bus.pose(), bus.team().unwrap());
             // The pivot is under the bus, `front_m` from its front.
@@ -365,6 +370,33 @@ fn horses_go_before_their_bus_and_turn_first() {
     drive_about(51.513, -0.1, 0.1, |fleet| {
         assert!(fleet.buses.iter().all(|b| b.team().is_none()));
     });
+}
+
+#[test]
+fn karachis_minibuses_race_and_halt_anywhere_along_the_road() {
+    let mix = Town::Karachi.buses(CalendarYear::PRESENT);
+    // The old town and Tariq Road.
+    for (lat, lon) in [(24.855, 67.005), (24.875, 67.06)] {
+        let mut stood = std::collections::HashMap::<u32, f64>::new();
+        let (mut quickest, mut longest, mut halts) = (0.0_f64, 0.0_f64, 0);
+        drive_in((Town::Karachi, mix), &Flat, [lat, lon, 8.0], |fleet| {
+            for (k, bus) in fleet.buses.iter().enumerate() {
+                quickest = quickest.max(bus.speed());
+                let s = stood.entry(bus.id).or_default();
+                let stands = bus.speed() < 0.05;
+                halts += usize::from(stands && *s == 0.0);
+                *s = if stands { *s + DT } else { 0.0 };
+                longest = longest.max(*s);
+                let pose = bus.pose();
+                let clear = |b: &Bus| !overlap(&pose, &b.pose());
+                assert!(fleet.buses[k + 1..].iter().all(clear), "{pose:?}");
+            }
+        });
+        assert!(quickest > 11.0, "{quickest}");
+        // Few stops are mapped there.
+        assert!(halts > 60, "{halts}");
+        assert!(longest < 90.0, "a bus stood for {longest} s");
+    }
 }
 
 /// A road from side to side of a stretch, `from` to `to` metres north of a line running east.

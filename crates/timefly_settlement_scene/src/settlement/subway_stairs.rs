@@ -1,12 +1,14 @@
 //! The streets' openings over the subway stairs ([`timefly_core::transport::subway`]): a hole in
 //! every road and sidewalk mesh over each, and nothing standing in the way of people going down.
 //! The ground under them is opened by `crate::railways`, and the stairs are `crate::subway`'s.
+//! The stairs up to the elevated stations need no hole, but as much room.
 
 use std::borrow::Cow;
 
 use bevy::math::{DVec2, Vec2, Vec3};
 use timefly_core::terrain::drawn_ground_m;
-use timefly_core::transport::subway::{Opening, openings};
+use timefly_core::transport::elevated;
+use timefly_core::transport::subway::{Opening, on_ground, openings};
 use timefly_geom::Hole;
 use timefly_settlement::street_detail::{Piece, patio_spots};
 use timefly_settlement::survey::CHUNK_M;
@@ -21,6 +23,8 @@ const PATIO_MARGIN_M: f64 = 0.3;
 pub(super) struct Stairs {
     openings: Vec<Opening>,
     holes: Vec<Hole>,
+    /// The ground of those that go up.
+    raised: Vec<[DVec2; 3]>,
 }
 
 impl Stairs {
@@ -38,7 +42,8 @@ impl Stairs {
         let spec = &scene.grid.spec;
         let reach = CHUNK_M * std::f64::consts::FRAC_1_SQRT_2 + PAST_M;
         let middle = corner + CHUNK_M / 2.0;
-        let openings = openings(&spec.frame().basis(), spec.snapshot.year(), middle, reach);
+        let (basis, year) = (spec.frame().basis(), spec.snapshot.year());
+        let openings = openings(&basis, year, middle, reach);
         let hole = |o: &Opening| {
             let ground = drawn_ground_m(&scene.grid, &scene.settings, o.top.x, o.top.y, 0);
             let ([a, b], half) = o.cut();
@@ -53,6 +58,7 @@ impl Stairs {
         Self {
             holes: openings.iter().map(hole).collect(),
             openings,
+            raised: elevated::stairs_near(&basis, year, middle, reach),
         }
     }
 
@@ -63,7 +69,7 @@ impl Stairs {
     /// `pieces` without those that stand in the way of a stair. A shop there keeps its front and
     /// loses its tables.
     pub fn clear<'a>(&self, pieces: &'a [Piece]) -> Cow<'a, [Piece]> {
-        if self.openings.is_empty() {
+        if self.openings.is_empty() && self.raised.is_empty() {
             return pieces.into();
         }
         let clear = |p: &&Piece| !self.blocked_by(p);
@@ -88,6 +94,7 @@ impl Stairs {
     fn near(&self, p: Vec3, margin: f64) -> bool {
         let p = DVec2::new(p.x.into(), p.z.into());
         self.openings.iter().any(|o| o.in_the_way(p, margin))
+            || self.raised.iter().any(|g| on_ground(*g, p, margin))
     }
 
     /// Whether `piece` stands in the way of a stair. What lies flat on the street is cut instead.
@@ -157,9 +164,15 @@ mod tests {
         assert_eq!(Stairs::default().clear(&pieces).len(), 4);
         let stairs = Stairs {
             openings: vec![stair],
-            holes: vec![],
+            ..Stairs::default()
         };
         assert_eq!(stairs.clear(&pieces)[..], pieces[2..]);
+        // The same by a stair that goes up.
+        let raised = Stairs {
+            raised: vec![stair.ground()],
+            ..Stairs::default()
+        };
+        assert_eq!(raised.clear(&pieces)[..], pieces[2..]);
     }
 
     /// A rack is left out though its middle is clear of the stair, and a bin or a mailbox like any post.
@@ -170,7 +183,7 @@ mod tests {
                 top: DVec2::ZERO,
                 along: DVec2::X,
             }],
-            holes: vec![],
+            ..Stairs::default()
         };
         let rack = |x: f32| Piece::BikeRack {
             ends: [Vec3::new(x - 3.0, 0.0, 0.0), Vec3::new(x + 3.0, 0.0, 0.0)],
@@ -215,7 +228,7 @@ mod tests {
                 top: DVec2::ZERO,
                 along: DVec2::X,
             }],
-            holes: vec![],
+            ..Stairs::default()
         };
         let cafe = |x: f32, patio: bool| Piece::Shopfront {
             at: Vec3::new(x, 0.0, 0.0),
@@ -253,7 +266,7 @@ mod tests {
                 top: DVec2::ZERO,
                 along: DVec2::X,
             }],
-            holes: vec![],
+            ..Stairs::default()
         };
         let lamps = |pieces: &[Piece]| signals::lamps(pieces, DVec2::ZERO, |_, _| None).len();
         assert!(lamps(&[signal(1.0)]) > 0);

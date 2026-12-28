@@ -10,7 +10,10 @@
 //!
 //! An entrance is drawn from [`STREET_M`]. What is under it is only drawn from [`INSIDE_M`]:
 //! nothing of it can be seen from farther off, and the ground is whole there.
+//!
+//! The stations of the elevated lines are [`raised`]'s.
 
+mod raised;
 mod trains;
 
 use std::collections::BTreeMap;
@@ -34,9 +37,11 @@ use timefly_railways::subway::{
     Era, Interior, Plan, Street, herringbone_texture, interior, street, tile_texture,
 };
 
+use self::raised::Elevated;
 use self::trains::{CarPaints, Frame, Trains, Yard};
 use crate::application::flight::FlyEye;
 use crate::application::view::Underground;
+use crate::railways::ElevatedLines;
 use crate::scatter::ScatterAnchor;
 use crate::scene::TERRAIN_LAYER;
 use crate::scene::obstacles::SubwayObstacles;
@@ -100,6 +105,8 @@ struct Network {
     grid: Weak<RegionGrid>,
     looked_from: Option<DVec2>,
     near: BTreeMap<&'static str, Near>,
+    /// The stations over the streets, with their lines' trains.
+    elevated: Elevated,
     paints: Option<Paints>,
     yard: Yard,
 }
@@ -107,7 +114,7 @@ struct Network {
 impl Network {
     /// Takes down every station; whether there were any.
     fn clear(&mut self, commands: &mut Commands) -> bool {
-        let any = !self.near.is_empty();
+        let any = self.elevated.clear(commands) || !self.near.is_empty();
         for (_, near) in std::mem::take(&mut self.near) {
             near.take_down(commands);
         }
@@ -138,7 +145,7 @@ fn sync(
     scene: Option<Res<TerrainScene>>,
     fly: FlyEye,
     mut assets: Drawing,
-    time: Option<Res<Time>>,
+    (time, lines): (Option<Res<Time>>, Query<&ElevatedLines>),
     (mut underground, mut obstacles): (ResMut<Underground>, ResMut<SubwayObstacles>),
     mut network: Local<Network>,
 ) {
@@ -162,6 +169,15 @@ fn sync(
             year: scene.grid.spec.snapshot.year(),
         };
         changed |= build(net, &mut commands, &mut assets, era, eye);
+        // Where the tracks are being laid again, both are there for a moment.
+        net.elevated.follow(&mut commands, lines.iter().last());
+        let paints = net
+            .paints
+            .get_or_insert_with(|| Paints::new(&mut assets.materials, &mut assets.images));
+        let meshes = &mut *assets.meshes;
+        changed |= net
+            .elevated
+            .build(&mut commands, meshes, paints, scene, eye);
         if let Some(time) = time {
             run_trains(
                 net,
@@ -313,6 +329,7 @@ fn run_trains(
             trains.run(&mut frame, &laid.plan, inside);
         }
     }
+    net.elevated.run_trains(&mut frame);
 }
 
 /// The task's result once it has one; the task is then gone.
@@ -390,6 +407,7 @@ fn publish(net: &Network, underground: &mut Underground, obstacles: &mut SubwayO
     underground.stations.0 = laid().flat_map(|l| l.rooms.iter().cloned()).collect();
     obstacles.street = laid()
         .flat_map(|l| l.plan.over_street(&l.obstacles).copied())
+        .chain(net.elevated.solid())
         .collect();
     obstacles.inside = laid().flat_map(|l| l.obstacles.iter().copied()).collect();
 }

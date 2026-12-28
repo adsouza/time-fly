@@ -21,7 +21,7 @@ use crate::region::fine_relief::{self, FINE_RELIEF_MAX_YEARS};
 use crate::region::volcano::{self, ActivityKind};
 use crate::settlement::city::{Squirrel, WireBird};
 use crate::settlement::farms::Livestock;
-use crate::transport::buses::kinds::Kind as Double;
+use crate::transport::buses::kinds::Kind as Bus;
 use crate::transport::{cable, stock::Car};
 use crate::voxel::RockKind;
 use std::collections::HashMap;
@@ -218,8 +218,8 @@ impl Find {
         Find::known(ESCALATOR.0)
     }
 
-    /// A London double-decker.
-    pub fn bus(kind: Double) -> Find {
+    /// A bus of London or Karachi.
+    pub fn bus(kind: Bus) -> Find {
         Find::known(bus(kind).0)
     }
 
@@ -355,15 +355,16 @@ const ESCALATOR: (&str, &str) = ("cable/escalator", "Outdoor escalator");
 const CONTAINER_TRUCK: (&str, &str) = ("truck/container", "Container truck");
 
 /// Today's keeps the plain id that finds from before the older ones were saved under.
-fn bus(kind: Double) -> (&'static str, &'static str) {
+fn bus(kind: Bus) -> (&'static str, &'static str) {
     match kind {
-        Double::LowFloor => ("bus/double-decker", "Double-decker bus"),
-        Double::Metrobus => ("bus/metrobus", "Metrobus"),
-        Double::Routemaster => ("bus/routemaster", "Routemaster bus"),
-        Double::Rt => ("bus/rt", "RT bus"),
-        Double::Ns => ("bus/ns", "NS bus"),
-        Double::GardenSeat => ("bus/garden-seat", "Garden seat horse bus"),
-        Double::Knifeboard => ("bus/knifeboard", "Knifeboard horse bus"),
+        Bus::LowFloor => ("bus/double-decker", "Double-decker bus"),
+        Bus::Minibus => ("bus/w-11", "W-11 minibus"),
+        Bus::Metrobus => ("bus/metrobus", "Metrobus"),
+        Bus::Routemaster => ("bus/routemaster", "Routemaster bus"),
+        Bus::Rt => ("bus/rt", "RT bus"),
+        Bus::Ns => ("bus/ns", "NS bus"),
+        Bus::GardenSeat => ("bus/garden-seat", "Garden seat horse bus"),
+        Bus::Knifeboard => ("bus/knifeboard", "Knifeboard horse bus"),
     }
 }
 
@@ -476,6 +477,10 @@ fn ancient_name(ancient: Ancient) -> &'static str {
         Arthropleura => "Giant millipede (Arthropleura)",
         Meganeura => "Giant dragonfly (Meganeura)",
         Sail => "Sail-backed synapsid",
+        Tyrannosaur => "Tyrannosaur",
+        Allosaur => "Allosaur",
+        Abelisaur => "Abelisaur",
+        Coelophysoid => "Crested theropod",
     }
 }
 
@@ -819,7 +824,7 @@ impl Catalogue {
             self.add(variant_id("train", engine), name, Section::Trains);
         }
         let cables = [cable::Kind::Funicular, cable::Kind::California].map(cable_kind);
-        let buses = Double::ALL.map(bus);
+        let buses = Bus::ALL.map(bus);
         let cables = cables.into_iter().chain([AERIAL_TRAM, GONDOLA, ESCALATOR]);
         for (id, name) in cables.chain(buses).chain([CONTAINER_TRUCK]) {
             self.add(id.into(), name, Section::Trains);

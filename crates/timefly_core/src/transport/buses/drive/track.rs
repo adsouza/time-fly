@@ -3,7 +3,7 @@ use std::collections::VecDeque;
 
 use bevy_math::{DVec2, DVec3};
 
-use super::{AT_STOP_S, Build, Dice, Gate, Halt, OnGround, Roads, STOPS, World};
+use super::{AT_STOP_S, Build, Dice, Gate, HAILED_S, Halt, OnGround, Roads, STOPS, World};
 use crate::transport::buses::Run;
 
 /// The middle of a bus keeps this far (m) from the kerb, and at least [`OFF_MIDDLE_M`] from the
@@ -378,6 +378,15 @@ impl Track {
                     wait: dice.between(AT_STOP_S),
                 });
             }
+        }
+        if let Some(every_m) = self.build.hailed_m {
+            // Anywhere along the street but at its ends.
+            let room = length - 2.0 * AT_END_M;
+            let count = (room / every_m + dice.roll()).max(0.0) as usize;
+            found.extend((0..count).map(|_| Halt::Stop {
+                mark: mark(AT_END_M + room * dice.roll()),
+                wait: dice.between(HAILED_S),
+            }));
         }
         if net.at_junction(run) {
             found.push(Halt::Gate(self.junction(world, next, (&mark, &spot))));

@@ -3793,6 +3793,22 @@
       "edits": "cut 2.00-14.00 s, mono 44.1 kHz, 40 Hz high-pass, tail crossfaded into a loop, levelled"
     },
     {
+      "file": "vehicles/minibus_song_1.ogg",
+      "title": "Seven Colours",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/compose_minibus.py",
+      "licence": "CC0-1.0",
+      "edits": "Written for the game and played on its own instruments by tools/music/compose_minibus.py (a disco in D minor), then narrowed to 150 Hz-6 kHz and squashed as a bus's loud speakers would, mono 44.1 kHz, levelled; goes round without a seam"
+    },
+    {
+      "file": "vehicles/minibus_song_2.ogg",
+      "title": "Rain on the Sea Road",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/compose_minibus.py",
+      "licence": "CC0-1.0",
+      "edits": "Written for the game and played on its own instruments by tools/music/compose_minibus.py (a song in 6/8 in Khamaj), then narrowed to 150 Hz-6 kHz and squashed as a bus's loud speakers would, mono 44.1 kHz, levelled; goes round without a seam"
+    },
+    {
       "file": "vehicles/oars.ogg",
       "title": "rowrow.mp3",
       "author": "theredshore",
