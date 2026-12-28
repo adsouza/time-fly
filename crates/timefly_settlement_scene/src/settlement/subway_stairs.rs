@@ -85,7 +85,19 @@ impl Stairs {
             | Piece::SewerLid { .. }
             | Piece::StreetBin(_)
             | Piece::StreetSign(_) => near(flat(piece.anchor()), 0.2),
-            _ => false,
+            Piece::Mailbox(_) => near(flat(piece.anchor()), 0.3),
+            // Every kind is named, so that a new one has to be thought about here. These are cut
+            // open, hang overhead, belong to a house, or are laid clear of the stairs.
+            Piece::Slab { .. }
+            | Piece::Paint { .. }
+            | Piece::CurbRamp { .. }
+            | Piece::Bumpout { .. }
+            | Piece::Wire { .. }
+            | Piece::Shopfront { .. }
+            | Piece::HighwaySign(_)
+            | Piece::Canopy(_)
+            | Piece::Flag { .. }
+            | Piece::Trough { .. } => false,
         }
     }
 }
@@ -94,9 +106,11 @@ impl Stairs {
 mod tests {
     use super::*;
     use timefly_core::settlement::city::bike_racks::{Cycling, Lay, Rack};
+    use timefly_core::settlement::city::mailboxes::{MailPaint, MailboxDesign};
     use timefly_core::settlement::city::street_bins::{Bin, BinPaint};
     use timefly_core::settlement::city::street_detail::Style;
     use timefly_settlement::street_detail::bike_racks::RackKind;
+    use timefly_settlement::street_detail::mailboxes::Mailbox;
     use timefly_settlement::street_detail::signals;
     use timefly_settlement::street_detail::street_bins::StreetBin;
 
@@ -121,9 +135,9 @@ mod tests {
         assert_eq!(stairs.clear(&pieces)[..], pieces[2..]);
     }
 
-    /// A rack is left out though its middle is clear of the stair, and a bin like any post.
+    /// A rack is left out though its middle is clear of the stair, and a bin or a mailbox like any post.
     #[test]
-    fn racks_and_bins_keep_off_the_stairs() {
+    fn racks_bins_and_mailboxes_keep_off_the_stairs() {
         let stairs = Stairs {
             openings: vec![Opening {
                 top: DVec2::ZERO,
@@ -155,6 +169,15 @@ mod tests {
             })
         };
         assert!(stairs.blocked_by(&bin(1.0)) && !stairs.blocked_by(&bin(-9.0)));
+        let mailbox = |x: f32| {
+            Piece::Mailbox(Mailbox {
+                at: Vec3::new(x, 0.0, 0.0),
+                facing: 0.0,
+                design: MailboxDesign::Barrel,
+                paint: MailPaint::Blue,
+            })
+        };
+        assert!(stairs.blocked_by(&mailbox(1.0)) && !stairs.blocked_by(&mailbox(-9.0)));
     }
 
     /// A signal in a stair's way goes with its lamps, which are drawn apart from its pole.
