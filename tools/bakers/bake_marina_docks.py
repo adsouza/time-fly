@@ -1,6 +1,9 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["osmium==4.4.0","numpy","pyarrow","fsspec","aiohttp","requests","shapely==2.2.0","zstandard==0.25.0"]
+# dependencies = [
+#   "osmium==4.4.0", "numpy", "scipy", "pyarrow", "fsspec", "aiohttp",
+#   "requests", "shapely==2.2.0", "contourpy==1.4.0", "zstandard==0.25.0",
+# ]
 # ///
 """The docks of the world's marinas outside the surveyed cities (`modern-piers/N.ohb`).
 
@@ -16,9 +19,12 @@ A frame holds the linked docks (form 15), the corners of each linked group (form
 marinas' outlines (form 19), which say where boats lie. No shore or buildings are added.
 
 The game's shore is Natural Earth's, up to a kilometre from the real one, so a harbour basin can
-lie on what the game draws as dry land, or far out from it. Such a marina moves as a whole to the
-nearest water by the shore, at most `REACH_M` away (`berth`). Where a finer shore is baked
-(`FINE_SHORES`) it stays where it is, as does one far from the sea, on a lake or a river.
+lie on what the game draws as dry land, or far out from it. So a marina by the sea is drawn only
+where a finer shore is baked (`FINE_SHORES`; `pick_marina_shores.py` picks boxes for the rest).
+There its docks are joined to OpenStreetMap's quays too, and its breakwaters and moles are drawn
+(form 21, `walls`): the land too narrow for the shore tables' grid, the quays that the drawn shore
+cuts off beside the docks, and Overture's class `breakwater`. Without them the docks of Antibes and
+Cascais lay in the open sea (Tony, 2026-12-27).
 
     uv run --script tools/bakers/bake_marina_docks.py /tmp/marina-cache
 
@@ -35,14 +41,18 @@ import json
 import math
 import struct
 from concurrent.futures import ProcessPoolExecutor
+from itertools import pairwise
 from pathlib import Path
 
+import contourpy
 import numpy as np
 import shapely as sh
-from bake_marinas import MODERN, PROJECT, RELEASE, areas_of, fetch, widen
+import zstandard
+from bake_city_shores import STEP_M, features
+from bake_marinas import M_PER_DEG, MODERN, NEAR_DEG, PROJECT, RELEASE, known, read, widen
 from bake_ohm_buildings import _record, _write_bundle, _write_pack
 from bake_ohm_industry import _geometry
-from shapely.affinity import translate
+from scipy.ndimage import map_coordinates
 from shapely.geometry import mapping, shape
 
 from timefly_bake.log import configure, traced
@@ -54,8 +64,13 @@ COUNTRIES = (
 HYDROLOGY = PROJECT / "data/hydrology"
 # The tables of finer shores than the coast mask's, each with its boxes; `city_shores` when baked.
 FINE_SHORES = ("harbours", "islands", "city_shores")
+# Those by whose boxes the ground follows the shore closely (`hydrology::coastmask::fine_land_m`).
+DRAWN_SHORES = ("harbours", "city_shores")
+# Whose shore it is where boxes overlap, unless its box ends within so far (m).
+OVER, EDGE_M = ("harbours", "islands", "city_shores"), 1_000.0
 PACKS = PROJECT / "crates/timefly/assets/modern-piers"
 FRAMES_PER_PACK = 32
+CELLS_AT_ONCE = 256
 YEAR = int(RELEASE[:4])
 # The countries (ISO 3166-1 alpha-3) whose marinas are drawn from each year; the rest appear at the
 # Present alone. Few marinas have a known date: 185 in OpenStreetMap (`start_date`) and Wikidata
@@ -70,24 +85,29 @@ FIRST_YEARS = {
         *("NOR", "BEL", "ITA", "IRL", "AUS", "NZL"),
     },
 }
-DOCK, MARINA, GROUP = 15, 19, 20
+DOCK, MARINA, GROUP, WALL = 15, 19, 20, 21
 # A frame's docks lie in one square of this size (degrees).
 CELL_DEG = 0.1
-# How far (degrees, about 15 m) from a marina's outline its piers may lie.
-NEAR_DEG = 1.5e-4
-# How far a seaside marina moves at most and in steps of how much; how far from the shore all its
-# docks then lie at least, and the nearest of them at most (m).
-REACH_M, STEP_M, CLEAR_M, NEAR_M = 1_500.0, 50.0, 60.0, 160.0
-# Docks within this distance (m) are linked, by walkways this wide (m). Those of a harbour that
-# lies by the coarse shore reach farther, as its far side has no land of its own there.
-LINK_M, SEA_LINK_M, WALKWAY_M = 150.0, 600.0, 3.0
-# The game's gangway reaches a shore this far off (m; `GANGWAY_REACH_M` in quays.rs). A harbour
-# farther out in the coarse sea, such as one on an island the coast mask lacks, is left out.
-GANGWAY_M = 400.0
+# A marina so far (m) or less from the coast mask's shore is by the sea.
+REACH_M = 1_500.0
+# Docks within this distance (m) are linked, by walkways this wide (m).
+LINK_M, WALKWAY_M = 150.0, 3.0
+# Docks this near (m) to a mapped quay are joined to it.
+QUAY_M = 60.0
+# Land narrower than this (m) is missing from the finer shores (`bake_city_shores.MIN_LAND_M`). It
+# is drawn as a breakwater up to so far (m) from a harbour's docks, where it covers at least so
+# much (m2) and is so many times as long as it is wide, and runs so far (m) into the wider land.
+NARROW_M, WALLS_M, WALL_M2, SLENDER, ROOT_M = 60.0, 400.0, 300.0, 4.0, 12.0
+# Mapped land that the game draws as sea is a quay within `QUAY_M` of a harbour's docks and
+# breakwaters, the whole of it where it is less than `ISLE_M` across (Limassol's made islands),
+# but for slivers thinner than this (m). It goes on to where the drawn shore stands so
+# far (m) off, which is told at points so far apart (m).
+SLIVER_M, ASHORE_M, GRID_M = 8.0, 8.0, 10.0
+ISLE_M = 700.0
+# The width (m) of a breakwater mapped as a line.
+WALL_M = 6.0
 # A linked group's corners, at most.
 CORNERS = 12
-BEARINGS = np.arange(16) * math.tau / 16
-M_PER_DEG = 111_195.0
 SLOPE_M = 30.0
 
 
@@ -138,32 +158,6 @@ class Coast:
             return self.land_m(lon, lat) / np.where(steep < 1e-3, 0, steep)
 
 
-def _moves(lat):
-    """Every move (degrees) a marina may make, the nearest first."""
-    far = np.arange(STEP_M, REACH_M + STEP_M / 2, STEP_M)[:, None]
-    east = far * np.sin(BEARINGS) / math.cos(math.radians(lat))
-    return np.c_[east.ravel(), (far * np.cos(BEARINGS)).ravel()] / M_PER_DEG
-
-
-@traced
-def berth(coast, docks, taken):
-    """How far (degrees) to move a marina's `docks` so that they lie in drawn water by the shore,
-    clear of the places in `taken`; `None` where they stay as they are."""
-    hull = sh.convex_hull(sh.union_all(docks))
-    at = sh.get_coordinates(sh.segmentize(hull, STEP_M / M_PER_DEG))
-    moves = np.r_[[[0.0, 0.0]], _moves(at[:, 1].mean())]
-    moved = (at + moves[:, None]).reshape(-1, 2)
-    shore = coast.shore_m(*moved.T).reshape(len(moves), -1).max(1)
-    by_shore = (shore < -CLEAR_M) & (shore > -NEAR_M)
-    if by_shore[0]:
-        return None
-    for move in moves[by_shore]:
-        there = translate(hull, *move)
-        if not any(there.intersects(other) for other in taken):
-            return move
-    return None
-
-
 def _groups(of_pier):
     """The marinas that share piers, each with its piers, in order."""
     parent = {}
@@ -182,34 +176,6 @@ def _groups(of_pier):
     return groups.values()
 
 
-@traced
-def launch(coast, finer, piers, marinas, groups, of_pier):
-    """Moves the seaside marinas to the game's shore (`berth`), all but those in the `finer` boxes;
-    says how many."""
-    hulls = {}
-    for number, group in enumerate(groups):
-        hull = sh.convex_hull(sh.union_all(piers[group]))
-        hulls[number] = hull.buffer(NEAR_DEG)
-    placed = sh.STRtree(list(hulls.values()))
-    moved = 0
-    for number, group in enumerate(groups):
-        if finer.intersects(hulls[number]):
-            continue
-        reach = hulls[number].buffer(4 * REACH_M / M_PER_DEG)
-        others = [hulls[i] for i in placed.query(reach) if i != number]
-        move = berth(coast, piers[group], others)
-        if move is None:
-            continue
-        for shapes, mine in (
-            (piers, group),
-            (marinas, sorted({m for p in group for m in of_pier[p]})),
-        ):
-            shapes[mine] = sh.transform(shapes[mine], lambda at, by=move: at + by)
-        hulls[number] = translate(hulls[number], *move)
-        moved += 1
-    return moved
-
-
 def _polygon(pier):
     """A mapped pier's outline: its own, or its centreline's at the usual width."""
     if sh.get_dimensions(pier) == 2:
@@ -222,11 +188,131 @@ def _ends(dock, k):
     return sh.get_coordinates(sh.convex_hull(dock))[:-1] * k
 
 
+class Drawn:
+    """The shores the game draws in the finer boxes."""
+
+    def __init__(self):
+        self.boxes, self.level = [], []
+        for level, name in enumerate(OVER):
+            boxes = list(self._boxes(HYDROLOGY / f"{name}.bin"))
+            self.boxes += boxes
+            self.level += [level] * len(boxes)
+        self.bounds = np.array(
+            [(w, s, w + c * cell, s + r * cell) for w, s, cell, c, r, _ in self.boxes]
+        )
+        self.tree = sh.STRtree(sh.box(*self.bounds.T))
+
+    @staticmethod
+    def _boxes(path):
+        data = path.read_bytes()
+        at = 8
+        for _ in range(struct.unpack_from("<I", data, 4)[0]):
+            at += 1 + data[at]
+            *box, size = struct.unpack_from("<dddIII", data, at)
+            at += 36 + size
+            yield *box, data[at - size : at]
+
+    def sea(self, around):
+        """What the bounds `around` hold of the drawn sea and the land by it; nothing where no
+        box holds their middle."""
+        w, s, e, n = around
+        x, y = (w + e) / 2, (s + n) / 2
+        held = self.tree.query(sh.Point(x, y), "within")
+        if not len(held):
+            return sh.Polygon()
+        east = math.cos(math.radians(y))
+        near = np.abs(self.bounds[held] - [x, y, x, y]) * [east, 1, east, 1]
+        inside = near.min(1) * M_PER_DEG
+        best = min(
+            zip(held, inside, strict=True),
+            key=lambda b: (b[1] < EDGE_M, self.level[b[0]] if b[1] >= EDGE_M else 0, -b[1]),
+        )[0]
+        west, south, cell, cols, rows, packed = self.boxes[best]
+        land = np.frombuffer(zstandard.ZstdDecompressor().decompress(packed), np.int8)
+        land = land.reshape(rows, cols) * STEP_M
+        step = GRID_M / M_PER_DEG
+        x = np.arange(w, e, step / math.cos(math.radians((s + n) / 2)))
+        y = np.arange(s, n, step)
+        at = np.meshgrid((y - south) / cell, (x - west) / cell, indexing="ij")
+        land = map_coordinates(land, at, order=1, mode="nearest")
+        fill = contourpy.contour_generator(x, y, land, fill_type="OuterOffset")
+        shapes = [
+            sh.Polygon(points[at[0] : at[1]], [points[a:b] for a, b in pairwise(at[1:])])
+            for points, at in zip(*fill.filled(-np.inf, ASHORE_M), strict=True)
+        ]
+        return sh.union_all(sh.make_valid(shapes))
+
+
+def _slender(part):
+    """Whether a shape is long for its width."""
+    length = part.length / 2
+    return length > SLENDER * part.area / length
+
+
 @traced
-def links(docks, landward, reach_m=LINK_M):
-    """The walkways that join separate `docks`, each to its nearest neighbour within `reach_m` by
+def walls(piers, land, water, breakwaters, sea):
+    """The mapped land round a harbour's `piers` that the shore tables hold, and the breakwaters,
+    moles and quays that they lack: `water` is mapped inside the land (Sydney Harbour), and `sea`
+    is what the game draws as water."""
+    k = np.array([math.cos(math.radians(sh.get_coordinates(piers)[0][1])), 1]) * M_PER_DEG
+    piers, land, water, breakwaters = (
+        sh.transform(np.array(shapes, dtype=object), lambda at: at * k)
+        for shapes in (piers, land, water, breakwaters)
+    )
+    sea = sh.transform(sea, lambda at: at * k)
+    basin = sh.convex_hull(sh.union_all(piers))
+    near = basin.buffer(WALLS_M)
+    around = near.buffer(4 * NARROW_M).bounds
+    land, water = (
+        sh.union_all(sh.make_valid(sh.clip_by_rect(sh.make_valid(shapes), *around)))
+        for shapes in (land, water)
+    )
+    ground = land.difference(water)
+    wide = ground.buffer(-NARROW_M / 2).buffer(NARROW_M / 2 + 1, join_style="mitre")
+    mapped = [b if sh.get_dimensions(b) == 2 else b.buffer(WALL_M / 2) for b in breakwaters]
+    mapped = sh.union_all(sh.make_valid(mapped)) if mapped else sh.Polygon()
+    narrow = [
+        part
+        for part in sh.get_parts(ground.difference(wide))
+        if part.area > WALL_M2 and (_slender(part) or part.intersects(mapped))
+    ]
+    rooted = sh.union_all(narrow).buffer(ROOT_M).intersection(ground)
+    moles = [p for p in [*narrow, *sh.get_parts(mapped)] if p.intersects(near)]
+    beside = sh.union_all([basin, *moles]).buffer(QUAY_M)
+    cut = ground.intersection(sea).buffer(-SLIVER_M / 2)
+    cut = sh.get_parts(cut.buffer(SLIVER_M / 2, join_style="mitre"))
+    cut = cut[sh.intersects(cut, beside)]
+    west, south, east, north = sh.bounds(cut).T
+    small = np.hypot(east - west, north - south) < ISLE_M
+    quays = sh.union_all([*cut[small], *sh.intersection(cut[~small], beside)])
+    parts = sh.get_parts(sh.union_all([rooted, mapped.difference(wide), quays]).simplify(0.5))
+    parts = parts[(sh.get_dimensions(parts) == 2) & (sh.area(parts) > WALL_M2)]
+    kept = parts[sh.intersects(parts, near)]
+    return sh.transform(wide, lambda at: at / k), [sh.transform(p, lambda at: at / k) for p in kept]
+
+
+@traced
+def ashore(docks, quays):
+    """The walkways that join `docks` to the mapped `quays` near them, and the docks so joined."""
+    k = np.array([math.cos(math.radians(docks[0].centroid.y)), 1]) * M_PER_DEG
+    quays = sh.transform(sh.union_all(quays), lambda at: at * k)
+    walkways, joined = [], []
+    for i, dock in enumerate(docks):
+        line = sh.shortest_line(sh.transform(dock, lambda at: at * k), quays)
+        if line is None or line.length > QUAY_M:
+            continue
+        joined.append(i)
+        if line.length > 0.5:
+            walkway = line.buffer(WALKWAY_M / 2, cap_style="square")
+            walkways.append(sh.transform(walkway, lambda at: at / k))
+    return walkways, joined
+
+
+@traced
+def links(docks, landward, joined=()):
+    """The walkways that join separate `docks`, each to its nearest neighbour within LINK_M by
     way of their ends, the `landward` ones where it makes little difference; and the docks of each
-    joined group."""
+    joined group. The docks `joined` already are the first group's."""
     k = np.array([math.cos(math.radians(docks[0].centroid.y)), 1]) * M_PER_DEG
     ends = [_ends(d, k) for d in docks]
     of = np.repeat(np.arange(len(docks)), [len(e) for e in ends])
@@ -234,11 +320,11 @@ def links(docks, landward, reach_m=LINK_M):
     inland = ends @ landward
     apart = np.linalg.norm(ends[:, None] - ends, axis=2)
     cost = apart - 0.2 * (inland[:, None] + inland - 2 * inland.max())
-    cost[apart > reach_m] = np.inf
+    cost[apart > LINK_M] = np.inf
     walkways, groups, left = [], [], set(range(len(docks)))
     while left:
-        group = [min(left)]
-        left.remove(group[0])
+        group = list(joined) if joined and not groups else [min(left)]
+        left.difference_update(group)
         while left:
             near = np.where(
                 np.isin(of, group)[:, None] & np.isin(of, list(left)), cost, np.inf
@@ -267,23 +353,41 @@ def _corners(docks):
 @traced
 def records(harbours):
     """A frame's rows, for each harbour its linked docks, each group's corners and the outlines of
-    its marinas. A harbour is its piers, its outlines, the way to the land, the reach of its
-    walkways (`links`), and its first year and the one after its last."""
+    its marinas, then its breakwaters. A harbour is its piers, its outlines, the way to the land,
+    the first year of its docks and the one after their last, and the mapped land, water and
+    breakwaters and the drawn sea round it, if it lies by them. Breakwaters stay to the Present,
+    where a surveyed city's docks come from its own frames."""
     rows = []
-    for piers, outlines, landward, reach_m, years in harbours:
+
+    def add(shapes, years):
+        for form, place in shapes:
+            if record := _record(mapping(place)):
+                rows.append([len(rows), *years, *record, 0, 0, form, 0, 0, 0, 0])
+
+    for piers, outlines, landward, years, land, water, breakwaters, sea in harbours:
+        wide, moles = sh.Polygon(), []
+        if len(land) or len(breakwaters):
+            wide, moles = walls(piers, land, water, breakwaters, sea)
+            add([(WALL, m) for m in moles], (years[0], YEAR + 1))
+        if years[0] >= years[1]:
+            continue
         merged = sh.union_all([_polygon(p) for p in piers], grid_size=1e-7)
         parts = [p for p in sh.get_parts(merged) if p.geom_type == "Polygon"]
         docks = sorted(parts, key=lambda p: p.bounds)
         if not docks:
             continue
-        walkways, groups = links(docks, landward, reach_m)
+        quays, landed = ashore(docks, [wide, *moles])
+        walkways, groups = links(docks, landward, landed)
+        if landed:
+            # Each meets the drawn shore by its own quay, but for those on a breakwater.
+            by_land = sh.distance(docks, wide) < QUAY_M / M_PER_DEG
+            groups = [[i] for i in landed if by_land[i]] + groups[1:]
+        walkways += quays
         joined = sh.get_parts(sh.union_all([*docks, *walkways], grid_size=1e-7))
         shapes = [(DOCK, d) for d in sorted(joined, key=lambda p: p.bounds)]
         shapes += [(GROUP, _corners([docks[i] for i in g])) for g in groups]
         shapes += [(MARINA, o) for o in outlines]
-        for form, place in shapes:
-            if record := _record(mapping(place)):
-                rows.append([len(rows), *years, *record, 0, 0, form, 0, 0, 0, 0])
+        add(shapes, years)
     return rows
 
 
@@ -315,17 +419,22 @@ def _winding(cell):
 
 def _landward(coast, piers, areas):
     """The direction (east, north) of the land from a harbour's docks: up the game's shore, or
-    from a lake or river towards the middle of the marina's area, which holds its yard. And
-    whether the docks lie in the drawn sea by the shore."""
+    from a lake or river towards the middle of the marina's area, which holds its yard."""
     at = sh.centroid(sh.union_all(piers))
     lon, lat = np.array([at.x]), np.array([at.y])
     way = coast.slope(lon, lat)[0]
-    seaside = np.hypot(*way) >= 1e-3 and coast.land_m(lon, lat)[0] < 0
     if np.hypot(*way) < 1e-3:
         yard = sh.centroid(sh.union_all(areas))
         way = np.array([(yard.x - at.x) * math.cos(math.radians(at.y)), yard.y - at.y])
     size = np.hypot(*way)
-    return way / size if size > 0 else np.array([0.0, 1.0]), seaside
+    return way / size if size > 0 else np.array([0.0, 1.0])
+
+
+@traced
+def by_the_sea(coast, piers):
+    """Whether some of a harbour's `piers` lie in the coast mask's sea or by its shore."""
+    at = sh.get_coordinates(sh.segmentize(piers, 100 / M_PER_DEG)).T
+    return np.minimum(coast.land_m(*at), coast.shore_m(*at)).min() < REACH_M
 
 
 @traced
@@ -338,16 +447,28 @@ def first_years(countries, places):
     return [years.get(code, YEAR) for code in of]
 
 
-def _offshore_m(coast, piers):
-    """How far (m) the drawn shore is from the nearest of a harbour's docks."""
-    lon, lat = sh.get_coordinates(sh.segmentize(piers, STEP_M / M_PER_DEG)).T
-    return -coast.shore_m(lon, lat).max()
-
-
 def _frame(job):
-    harbours = [(sh.from_wkb(p), sh.from_wkb(o), *rest) for p, o, *rest in job]
+    harbours = [
+        (sh.from_wkb(p), sh.from_wkb(o), way, years, *map(sh.from_wkb, around))
+        for p, o, way, years, *around in job
+    ]
     rows, index = records(harbours), []
     return (_write_pack(rows, None, index), index[0]) if rows else None
+
+
+@traced
+def framed(cells, shores):
+    """The frames of the `cells` of harbours, a few at a time: all their shores are large."""
+
+    def job(piers, outlines, way, years):
+        around = map(sh.to_wkb, shores.near(piers))
+        return sh.to_wkb(piers), sh.to_wkb(outlines), way, years, *around
+
+    with ProcessPoolExecutor() as pool:
+        for first in range(0, len(cells), CELLS_AT_ONCE):
+            some = cells[first : first + CELLS_AT_ONCE]
+            jobs = [[job(*harbour) for harbour in cell] for cell in some]
+            yield from filter(None, pool.map(_frame, jobs, chunksize=4))
 
 
 @traced
@@ -378,30 +499,54 @@ class Harbours:
         """The numbers of the marinas a harbour's piers belong to."""
         return sorted({m for p in group for m in self.of_pier[p]})
 
-    def job(self, coast, group, reach_m, years):
-        """A harbour for a worker process's `records`."""
+    def harbour(self, coast, group, years):
+        """A harbour of `records`, but for the mapped shore round it."""
         areas = self.marinas[self.areas(group)]
         piers = self.piers[group]
-        landward = _landward(coast, piers, areas)[0]
-        outlines = [widen(a) for a in areas]
-        return sh.to_wkb(piers), sh.to_wkb(outlines), landward, reach_m, years
+        return piers, [widen(a) for a in areas], _landward(coast, piers, areas), years
+
+
+class Shores:
+    """OpenStreetMap's land, water and breakwaters round the harbours in the `finer` boxes."""
+
+    def __init__(self, finer, harbours, cache, release):
+        self.finer, self.drawn = finer, Drawn()
+        frames = [
+            _around(h.piers[group])
+            for h in harbours
+            for group in h.groups
+            if finer.intersects(sh.union_all(h.piers[group]))
+        ]
+        ground = features(release, np.array(frames), str(cache / "shores"))
+        breakwaters = read(cache, "infrastructure", "breakwater", release)
+        breakwaters = breakwaters[sh.get_dimensions(breakwaters) > 0]
+        self.kinds = [(np.array(g, dtype=object), sh.STRtree(g)) for g in (*ground, breakwaters)]
+
+    def near(self, piers):
+        """The land, the water in it, the breakwaters and the drawn sea round `piers`; none
+        outside the finer boxes."""
+        if not self.finer.intersects(sh.multipoints(sh.centroid(piers))):
+            return [], [], [], sh.Polygon()
+        bounds = _around(piers)
+        around = sh.box(*bounds)
+        kinds = [g[np.sort(tree.query(around))] for g, tree in self.kinds]
+        return *kinds, self.drawn.sea(bounds)
+
+
+def _around(piers):
+    """The bounds of what `walls` reads round a harbour's piers."""
+    w, s, e, n = sh.total_bounds(piers)
+    north = 2 * WALLS_M / M_PER_DEG
+    east = north / math.cos(math.radians(n if n > -s else s))
+    return w - east, s - north, e + east, n + north
 
 
 @traced
 def beyond(coast, finer, harbours, countries):
     """The harbours outside the surveyed cities, by the shore the game draws, cell by cell."""
-    moved = launch(
-        coast,
-        finer,
-        harbours.piers,
-        harbours.marinas,
-        harbours.groups,
-        harbours.of_pier,
-    )
-    print(f"{moved} of {len(harbours.groups)} harbours moved to the shore")
     whole = [sh.union_all(harbours.piers[g]) for g in harbours.groups]
     years = first_years(countries, sh.centroid(whole))
-    jobs, drawn, adrift = [], set(), 0
+    jobs, drawn, unshored = [], set(), 0
     for cell in cells(whole):
         job = []
         for i in cell:
@@ -409,15 +554,13 @@ def beyond(coast, finer, harbours, countries):
             piers = harbours.piers[group]
             areas = harbours.marinas[harbours.areas(group)]
             middles = sh.multipoints(sh.centroid(areas))
-            coarse = _landward(coast, piers, areas)[1] and not finer.intersects(middles)
-            if coarse and _offshore_m(coast, piers) > GANGWAY_M:
-                adrift += len(group)
+            if by_the_sea(coast, piers) and not finer.intersects(middles):
+                unshored += 1
                 continue
             drawn.update(group)
-            reach_m = SEA_LINK_M if coarse else LINK_M
-            job.append(harbours.job(coast, group, reach_m, (years[i], YEAR + 1)))
+            job.append(harbours.harbour(coast, group, (years[i], YEAR + 1)))
         jobs.append(job)
-    print(f"{adrift} piers too far from the drawn shore are left out")
+    print(f"{unshored} harbours by the sea without a finer shore are left out")
     print(f"{len(drawn)} piers of {len(harbours.areas(drawn))} marinas")
     return jobs
 
@@ -425,31 +568,44 @@ def beyond(coast, finer, harbours, countries):
 @traced
 def earlier(coast, harbours, countries):
     """The surveyed cities' marinas before the Present, cell by cell: the cities' own frames show
-    the Present alone."""
+    the Present alone, and without breakwaters."""
     whole = [sh.union_all(harbours.piers[g]) for g in harbours.groups]
     years = first_years(countries, sh.centroid(whole))
     jobs = [
         [
-            harbours.job(coast, harbours.groups[i], LINK_M, (years[i], YEAR))
+            harbours.harbour(coast, harbours.groups[i], (years[i], YEAR))
             for i in cell
-            if years[i] < YEAR
         ]
         for cell in cells(whole)
     ]
-    print(f"{sum(map(len, jobs))} harbours of the surveyed cities stand earlier")
+    count = sum(year < YEAR for year in years)
+    print(f"{count} of {len(years)} harbours of the surveyed cities stand earlier")
     return jobs
 
 
 @traced
-def bake(piers, marinas, countries):
-    audit = json.loads((MODERN / "audit.json").read_text())
-    count = len(audit["sites"])
-    index = json.loads((MODERN / "index.json").read_text())[:count]
-    surveyed = sh.STRtree([sh.box(*(v * 1e-7 for v in b[:4])) for b in index])
+def surveyed():
+    """The frames of the surveyed cities, by their bounds."""
+    count = len(json.loads((MODERN / "audit.json").read_text())["sites"])
+    return json.loads((MODERN / "index.json").read_text())[:count]
+
+
+@traced
+def outside(piers, index):
+    """Which piers lie outside the surveyed cities' frames."""
+    tree = sh.STRtree([sh.box(*(v * 1e-7 for v in b[:4])) for b in index])
     free = np.ones(len(piers), bool)
-    free[np.unique(surveyed.query(piers, "intersects")[0])] = False
+    free[np.unique(tree.query(piers, "intersects")[0])] = False
+    return free
+
+
+@traced
+def bake(piers, marinas, countries, cache, release):
+    index = surveyed()
+    count = len(index)
+    free = outside(piers, index)
     solid = sh.get_dimensions(piers) > 0
-    marinas = np.array([p for m in marinas for p in areas_of(m)])
+    marinas = known(piers, marinas)
     boxes = [
         sh.box(*box["bbox"])
         for name in FINE_SHORES
@@ -459,14 +615,14 @@ def bake(piers, marinas, countries):
     finer = sh.union_all(boxes)
     sh.prepare(finer)
     coast = Coast((HYDROLOGY / "coast_mask.bin").read_bytes())
-    jobs = beyond(coast, finer, Harbours(piers[free & solid], marinas), countries)
-    jobs += earlier(coast, Harbours(piers[~free & solid], marinas), countries)
+    outer, inner = (Harbours(piers[which & solid], marinas) for which in (free, ~free))
+    shores = Shores(finer, (outer, inner), cache, release)
+    jobs = beyond(coast, finer, outer, countries)
+    jobs += earlier(coast, inner, countries)
     frames = surveyed_frames(count)
-    with ProcessPoolExecutor() as pool:
-        for made in pool.map(_frame, jobs, chunksize=8):
-            if made:
-                frames.append(made[0])
-                index.append(made[1])
+    for frame, bounds in framed(jobs, shores):
+        frames.append(frame)
+        index.append(bounds)
     for first in range(0, len(frames), FRAMES_PER_PACK):
         number = first // FRAMES_PER_PACK
         _write_bundle(PACKS, number, frames[first : first + FRAMES_PER_PACK])
@@ -480,7 +636,6 @@ def bake(piers, marinas, countries):
 
 @traced
 def main():
-    import pyarrow.parquet as pq
     import requests
 
     parser = argparse.ArgumentParser(description=__doc__)
@@ -489,17 +644,12 @@ def main():
     args = parser.parse_args()
     configure(args.cache)
 
-    def shapes(kind, wanted):
-        folder = args.cache if wanted == "marina" else args.cache / wanted
-        fetch(folder, args.release, kind, wanted)
-        parts = [p for p in sorted(folder.glob("*.parquet")) if p.stat().st_size]
-        tables = (pq.read_table(p, columns=["geometry"]) for p in parts)
-        return sh.from_wkb([g for t in tables for g in t["geometry"].to_pylist()])
-
     countries = args.cache / "countries.geojson"
     if not countries.exists():
         countries.write_bytes(requests.get(COUNTRIES, timeout=60).content)
-    bake(shapes("infrastructure", "pier"), shapes("land_use", "marina"), countries)
+    piers = read(args.cache, "infrastructure", "pier", args.release)
+    marinas = read(args.cache, "land_use", "marina", args.release)
+    bake(piers, marinas, countries, args.cache, args.release)
 
 
 if __name__ == "__main__":

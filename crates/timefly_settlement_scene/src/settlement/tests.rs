@@ -1821,9 +1821,15 @@ fn venices_surveyed_houses_stand_by_their_canals() {
     println!("Venice: {plastered} of {real} plastered");
     assert!(real > 40, "{real} houses");
     assert!(plastered * 10 > real * 9, "{plastered} of {real}");
-    // Its streets, in the 400 m chunk at the region's middle, have no pavements.
+    // Its streets, in the 400 m chunk at the region's middle, have shops but no pavements.
     let chunk = &layout.survey.chunks[&(0, 0)];
-    assert!(!chunk.roads.is_empty() && chunk.street.is_empty());
+    let shop = |p: &_| {
+        matches!(
+            p,
+            timefly_settlement::street_detail::Piece::Shopfront { .. }
+        )
+    };
+    assert!(!chunk.roads.is_empty() && chunk.street.iter().all(shop));
 }
 
 /// Kitchener's middle is laid as its survey stands, on lawns with nothing made up between its
@@ -2170,6 +2176,77 @@ fn live_model_lod_scale_drop_updates_settlement_building_ranges_and_tier_counts(
     }
 }
 
+/// London's buses find the road drawn nearly all along the streets they drive, and it carries
+/// them smoothly.
+#[test]
+fn londons_bus_streets_are_drawn_where_the_buses_drive() {
+    use timefly_core::transport::buses::{Run, london};
+    use timefly_settlement::roads::surface::Surface;
+    use timefly_settlement::survey::CHUNK_M;
+    use timefly_settlement::tiles::TileJob;
+    let (lat, lon) = (51.5155, -0.1417);
+    let (_, source) = flat_present(lat, lon);
+    let key = SettlementTileKey { ix: 0, iz: 0 };
+    let mut job = TileJob::new(&source, key);
+    job.inputs = shipped_inputs(&source, key);
+    while !job.step(&source) {}
+    let layout = job.finish();
+    let chunks = &layout.survey.chunks;
+    let start = std::time::Instant::now();
+    let surfaces: std::collections::HashMap<_, _> =
+        chunks.iter().map(|(c, k)| (*c, Surface::new(k))).collect();
+    let took = start.elapsed().as_secs_f64() / surfaces.len() as f64;
+    let height = |at: DVec2, way, from| {
+        let cell = (at / CHUNK_M).floor().as_ivec2();
+        let near = [(0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)];
+        near.iter()
+            .filter_map(|(i, j)| surfaces.get(&(cell.x + i, cell.y + j)))
+            .find_map(|s| s.height_m(at, way, from))
+    };
+    let basis = source.grid.spec.frame().basis();
+    let (mut drawn, mut missing, mut steps) = (0, Vec::new(), 0);
+    let runs: Vec<Run> = london().near(lat, lon, 1_500.0);
+    for run in runs {
+        let mut from = None;
+        let path = london().path(run, &basis).unwrap();
+        for ends in path.windows(2) {
+            let (way, length) = (
+                (ends[1] - ends[0]).normalize_or_zero(),
+                ends[0].distance(ends[1]),
+            );
+            for k in 0..(length / 2.0) as usize {
+                // Its lane is on the left.
+                let at = ends[0] + way * (2.0 * k as f64) - way.perp() * 1.7;
+                if at.min_element() < 30.0 || at.max_element() > 1_500.0 {
+                    from = None;
+                    continue;
+                }
+                let found = height(at, way, from);
+                if let (Some(a), Some(b)) = (from, found) {
+                    steps += usize::from((a - b).abs() > 0.5);
+                }
+                drawn += usize::from(found.is_some());
+                if found.is_none() {
+                    missing.push(at.round());
+                }
+                from = found;
+            }
+        }
+    }
+    println!(
+        "{drawn} drawn, {} missing, {steps} steps, {:.0} us a chunk",
+        missing.len(),
+        took * 1e6
+    );
+    assert!(drawn > 2_000, "{drawn}");
+    assert!(
+        missing.len() * 50 < drawn,
+        "{:?}",
+        &missing[..missing.len().min(20)]
+    );
+    assert!(steps * 500 < drawn, "{steps} of {drawn}");
+}
+
 /// The Upper West Side's shops stand along its avenues, as the city records them, and hardly any
 /// on the side streets of brownstones (Tony's shot of Broadway, 2026-12-27: "I'd expect far more
 /// in Manhattan"). Before, only walls within 7 m of the roadway had any, which few avenues' are.
@@ -2231,4 +2308,38 @@ fn manhattans_avenues_are_lined_with_shops() {
     let (sides, len) = fronts([40.78804, -73.97179], [40.78876, -73.97350], 20.0);
     // West 88th Street between Columbus and Amsterdam Avenues has brownstones and no shops.
     assert!(sides[0] + sides[1] < 0.1 * len, "{sides:?} m of {len}");
+}
+
+/// No house stands on a subway stair: a surveyed one drawn as a rectangle round its bends is cut
+/// back from it (Jay Street in Brooklyn had two stairs indoors, 2026-12-28).
+#[test]
+fn subway_stairs_stay_clear_of_houses() {
+    use timefly_core::transport::subway::openings;
+    use timefly_settlement::tiles::TileJob;
+    let (grid, source) = flat_present(40.6915, -73.9882);
+    let key = SettlementTileKey { ix: 0, iz: -1 };
+    let mut job = TileJob::new(&source, key);
+    job.inputs = shipped_inputs(&source, key);
+    while !job.step(&source) {}
+    let houses = job.finish().buildings;
+    let basis = grid.spec.frame().basis();
+    let stairs = openings(&basis, grid.spec.snapshot.year(), DVec2::ZERO, 900.0);
+    let stairs: Vec<_> = stairs
+        .iter()
+        .filter(|s| s.top.x > 30.0 && s.top.y < -30.0)
+        .collect();
+    assert!(stairs.len() >= 6, "{} stairs", stairs.len());
+    let mut near = 0;
+    for stair in stairs {
+        let middle = stair.top + stair.along * 2.4;
+        for b in &houses {
+            let f = &b.building.footprint;
+            assert!(
+                !f.contains(middle.x, middle.y, 0.0),
+                "a house over the stair at {middle}"
+            );
+            near += usize::from(middle.distance(f.centre.into()) < 60.0);
+        }
+    }
+    assert!(near > 20, "{near} houses by the stairs");
 }

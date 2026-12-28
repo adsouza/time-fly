@@ -718,7 +718,7 @@ fn ensure_full(
         return;
     };
     shown.populate_full(&full);
-    underground.0.0.extend(shown.rooms.0.iter().cloned());
+    underground.mines.0.extend(shown.rooms.0.iter().cloned());
     let key = (index, Lod::Full);
     cache
         .entry(key)
@@ -945,11 +945,11 @@ fn sync(
         openings.0.clear();
         lights.0.clear();
         beckons.0.clear();
-        underground.0.0.clear();
+        underground.mines.0.clear();
         if let Some(v) = scene.as_deref() {
             s.enter(v);
             let rooms = s.shown.iter().flat_map(|x| &x.rooms.0);
-            underground.0.0.extend(rooms.cloned());
+            underground.mines.0.extend(rooms.cloned());
         }
     }
     s.obstacles_scratch.clear();

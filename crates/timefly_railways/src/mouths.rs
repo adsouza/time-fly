@@ -227,6 +227,15 @@ fn share(edges: &mut [Profile]) {
     }
 }
 
+/// The ends of `panel`, `up` over the rails at each, a little past the joints with the next ones.
+fn along(panel: &Panel, up: [f32; 2]) -> (Vec3, Vec3) {
+    let past = (panel.here - panel.prev).normalize_or_zero() * 0.1;
+    (
+        panel.prev - past + Vec3::Y * up[0],
+        panel.here + past + Vec3::Y * up[1],
+    )
+}
+
 impl Structure {
     /// A panel of the way into a tunnel, its rails `depth` under the ground at each end: a
     /// trench down the ramp, then the mouth and the tunnel.
@@ -240,60 +249,64 @@ impl Structure {
         if depth[0].max(depth[1]) < 0.05 {
             return;
         }
-        let (a, b, side, y) = (panel.prev, panel.here, panel.across, Vec3::Y);
-        let dir = (b - a).normalize_or_zero();
+        cuts.add(panel.prev, panel.here);
         let bore = profile.sunk == Sunk::Bore;
         let open = profile
             .open
             .get(panel.index - 1)
             .copied()
             .unwrap_or_default();
-        cuts.add(a, b);
-        let ends = |up: [f32; 2]| (a - dir * 0.1 + y * up[0], b + dir * 0.1 + y * up[1]);
-        let (p, q) = ends([-0.24; 2]);
-        self.beam(p, q, side, 6.2, 0.4, BED);
+        let (p, q) = along(panel, [-0.24; 2]);
+        self.beam(p, q, panel.across, 6.2, 0.4, BED);
         for (sign, open) in [(-1., open[0]), (1., open[1])] {
-            if open {
-                continue;
-            }
-            let wall = side * (sign * WALL);
-            let top = if bore {
-                [ROOM + 0.2; 2]
-            } else {
-                depth.map(|d| d.max(0.) + 0.9)
-            };
-            // From under the bed to the top, as a sloping beam would lean away from the wall.
-            let color = if bore { DARK } else { CONCRETE };
-            self.wall(
-                [a - dir * 0.1 + wall, b + dir * 0.1 + wall],
-                side * HALF_WALL,
-                top,
-                color,
-            );
-            if !bore {
-                let (p, q) = ends(top.map(|t| t + 0.08));
-                self.beam(p + wall, q + wall, side, 0.8, 0.16, COPING);
+            if !open {
+                self.trench_wall(panel, sign, depth, bore);
             }
         }
+        if bore {
+            self.tunnel(panel, open, depth[0], profile.panels());
+        }
+    }
+
+    /// The wall of a trench or of the tunnel (`bore`) on one side, `sign` of the way across.
+    fn trench_wall(&mut self, panel: &Panel, sign: f32, depth: [f32; 2], bore: bool) {
+        let side = panel.across;
+        let wall = side * (sign * WALL);
+        let (top, color) = if bore {
+            ([ROOM + 0.2; 2], DARK)
+        } else {
+            (depth.map(|d| d.max(0.) + 0.9), CONCRETE)
+        };
+        // From under the bed to the top, as a sloping beam would lean away from the wall.
+        let (p, q) = along(panel, [0.; 2]);
+        self.wall([p + wall, q + wall], side * HALF_WALL, top, color);
         if !bore {
-            return;
+            let (p, q) = along(panel, top.map(|t| t + 0.08));
+            self.beam(p + wall, q + wall, side, 0.8, 0.16, COPING);
         }
+    }
+
+    /// The tunnel's roof, the face over its mouth, `depth` under the ground, at its first panel
+    /// and the wall at the end of its last (`panels`).
+    fn tunnel(&mut self, panel: &Panel, open: [bool; 2], depth: f32, panels: usize) {
+        let (a, b, side, y) = (panel.prev, panel.here, panel.across, Vec3::Y);
+        let dir = (b - a).normalize_or_zero();
         // The roof reaches to the walls, or half way to the next track.
         let reach = |sign: f32, open: bool| side * sign * if open { 2.7 } else { WALL + HALF_WALL };
         let (left, right) = (reach(-1., open[0]), reach(1., open[1]));
         let width = (right - left).length();
         let middle = (left + right) * 0.5;
-        let (p, q) = ends([ROOM + 0.3; 2]);
+        let (p, q) = along(panel, [ROOM + 0.3; 2]);
         self.beam(p + middle, q + middle, side, width, 0.6, DARK);
         if panel.index == 1 {
             // The face over the mouth, up to a parapet over the street.
-            let face = depth[0] + 1. - ROOM;
+            let face = depth + 1. - ROOM;
             let at = a + y * (ROOM + face * 0.5);
             self.beam(at + left, at + right, dir, 0.9, face, CONCRETE);
             let cap = a + y * (ROOM + face + 0.08);
             self.beam(cap + left, cap + right, dir, 1.2, 0.16, COPING);
         }
-        if panel.index == profile.panels() {
+        if panel.index == panels {
             let end = b + y * (ROOM * 0.5);
             self.beam(end + left, end + right, dir, 0.4, ROOM + 0.6, DARK);
         }
@@ -403,5 +416,74 @@ mod tests {
         let mut apart = [edge([-300., 0.], [0., 0.]), edge([-300., 9.], [0., 9.])];
         sink(&mut apart, &[mouth([0., 0.]), mouth([0., 9.])]);
         assert!(apart.iter().flat_map(|e| &e.open).all(|o| *o == [false; 2]));
+    }
+
+    /// The corners of what [`Structure::trench`] builds of panel `index` of `track`, 10 m long,
+    /// its rails at height 0 and `depth` under the ground at its ends; and whether it opens the
+    /// ground.
+    fn trench(track: &Profile, index: usize, depth: [f32; 2]) -> (Vec<Vec3>, bool) {
+        let panel = Panel {
+            prev: Vec3::ZERO,
+            here: Vec3::X * 10.,
+            across: Vec3::Z,
+            wet: false,
+            index,
+            raised: false,
+            prior: -depth[0],
+            delta: -depth[1],
+        };
+        let (mut built, mut cuts) = (Structure::default(), Cuts::default());
+        built.trench(&mut cuts, track, &panel, depth);
+        let cut = !cuts.areas(DVec2::ZERO).is_empty();
+        let Some(mesh) = built.mesh() else {
+            return (Vec::new(), cut);
+        };
+        let corners = mesh.attribute(Mesh::ATTRIBUTE_POSITION).unwrap();
+        let corners = corners.as_float3().unwrap();
+        (corners.iter().map(|&p| Vec3::from(p)).collect(), cut)
+    }
+
+    fn highest(corners: &[Vec3], within: impl Fn(&Vec3) -> bool) -> f32 {
+        let heights = corners.iter().filter(|p| within(p)).map(|p| p.y);
+        heights.fold(f32::NEG_INFINITY, f32::max)
+    }
+
+    #[test]
+    fn a_ramps_walls_rise_over_the_ground_but_not_between_two_tracks() {
+        let mut ramp = edge([0., 0.], [30., 0.]);
+        ramp.sunk = Sunk::Ramp;
+        assert_eq!(trench(&ramp, 1, [0., 0.04]), (Vec::new(), false));
+        let (walled, cut) = trench(&ramp, 2, [2., 3.]);
+        assert!(cut);
+        for side in [-1., 1.] {
+            for (x, ground) in [(0., 2.), (10., 3.)] {
+                let top = highest(&walled, |p| p.z * side > 0. && (p.x - x).abs() < 1.);
+                assert!((ground + 0.9..ground + 1.2).contains(&top), "{top}");
+            }
+        }
+        ramp.open = vec![[false, true]; 3];
+        let (shared, _) = trench(&ramp, 2, [2., 3.]);
+        assert!(highest(&shared, |p| p.z < 0.) > 3.);
+        assert!(highest(&shared, |p| p.z > 0.) < 0.);
+    }
+
+    #[test]
+    fn a_tunnel_has_a_roof_a_face_over_its_mouth_and_an_end() {
+        let mut bore = edge([0., 0.], [30., 0.]);
+        bore.sunk = Sunk::Bore;
+        let [mouth, inside, end] = [1, 2, 3].map(|i| trench(&bore, i, [DEPTH; 2]).0);
+        // Inside, the roof lies under the street; over the mouth a parapet stands above it.
+        let roof = highest(&inside, |_| true);
+        assert!(roof > ROOM && roof < DEPTH, "{roof}");
+        let parapet = highest(&mouth, |p| p.x.abs() < 1.);
+        assert!(parapet > DEPTH + 0.9, "{parapet}");
+        // The track runs through the middle, and stops at a wall at the end of the tunnel.
+        let closed = |corners: &[Vec3]| corners.len() - inside.len();
+        assert_eq!((closed(&mouth), closed(&end)), (2 * 24, 24));
+        // Beside another track the roof reaches half way to it.
+        bore.open = vec![[true, false]; 3];
+        let shared = trench(&bore, 2, [DEPTH; 2]).0;
+        let left = shared.iter().filter(|p| p.y > ROOM).map(|p| p.z);
+        assert!((left.fold(0., f32::min) + 2.7).abs() < 1e-4);
     }
 }

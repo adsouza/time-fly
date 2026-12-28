@@ -143,6 +143,7 @@ CONTEXTS = {
     "works": SHARED | {"aviation", "cell_map", "hydrology", "landmarks", "lookup", "region"},
     "culture": SHARED | {"globe", "hydrology", "landmarks", "packed", "region"},
     "flight": SHARED | {"globe", "region", "voxel"},
+    "heavens": SHARED,
     "hydrology": SHARED | {"cube", "formats", "lookup", "packed", "region", "surface", "table_read", "work"},
     "terrain": {"geo", "hydrology", "region"},
     "transport": SHARED | {"packed", "region", "sha256"},
@@ -182,6 +183,7 @@ OWNS = {
     "works": "the ground built works take in a region: airport strips, landmarks and rail track",
     "culture": "the chronology, the regions it captions and the captions' wording",
     "flight": "altitudes, cloud density, the chase camera, fly speed, the landing mark, position and compass",
+    "heavens": "the polar nights: where they fall, the auroras' ovals, the stars and constellations of a date",
     "hydrology": "the continental water pass: routing, rivers, lakes",
     "terrain": "region terrain geometry, detail relief and the drawn ground",
     "transport": "dated railways, streetcars, cable railways and ropeways: when each runs, its rolling stock",
@@ -270,7 +272,7 @@ WRITERS = {
     # Diagnostics context receives status snapshots from the session, data, globe and time systems.
     "DiagnosticsContext": {"data.rs", "diagnostics/mod.rs", "globe/mod.rs", "globe_flight.rs", "time.rs"},
     # Shared loader caches owned by the region and hydro jobs (and hydro's climate/cache cleanup).
-    "FrameCache": {"hydro/job.rs", "region/job.rs"},
+    "FrameCache": {"hydro/job.rs", "region/early.rs", "region/job.rs"},
     "HydroCache": {"hydro/job.rs", "hydro/mod.rs"},
     "ClimateGridCache": {"hydro/climate.rs", "hydro/job.rs"},
     # Each world updates throttle bounds while it flies the creature.
@@ -337,7 +339,7 @@ STATE_LAYER = ("clock", "time", "render_origin", "application", "region", "fligh
 ADAPTERS = ("asset_retry", "data", "device_tilt", "discoveries", "downloads", "geolocation", "grid_load", "hydro", "landuse", "resume", "settings",
             "storage", "usage", "web_startup", "window_memory", "work")
 PRESENTATION = ("aerialways", "airports", "airships", "art", "audio", "balloons", "boulders", "cloud", "clusters", "creature",
-                "globe", "gpu_table", "idle_views", "landmarks", "plants", "railways", "scatter", "scene", "settlement", "ships", "sky", "spotting", "terrain",
+                "globe", "gpu_table", "idle_views", "landmarks", "night", "plants", "railways", "scatter", "scene", "settlement", "ships", "sky", "spotting", "subway", "terrain",
                 "textures", "ui", "ui_bridge", "underwater", "volcano", "voxel", "voxel_bridge", "warmup", "warplanes", "water", "webgl", "wildlife", "wildlife_bridge")
 SHELL_SUPPORT = ("args", "bench", "build_features", "check_data", "diagnostics", "gpu", "hydro_check",
                  "ridged_bake", "tables", "task_pools", "world_consistency")

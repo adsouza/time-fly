@@ -227,9 +227,15 @@ fn entry(h: &House, at: [f64; 2]) -> Entry {
 
 /// Whether a named landmark stands on an abbey's ground, or on the next plot to it.
 fn covered(e: &Entry, named: &table::Table) -> bool {
+    use super::stadiums::{closer_than, within_north};
+
+    let own = e.reach_m();
     named.entries.iter().any(|n| {
-        let near = e.reach_m() + n.reach_m() + LANDMARK_CLEARANCE_M;
-        super::stadiums::closer_than(e.anchor, n.anchor, near)
+        // As in `stadiums::covered_by`: the sides bound the reach without a square root.
+        let [l, w] = n.footprint.rect;
+        let at_most = own + 0.5 * (l.abs() + w.abs()) + n.ground.shoulder_m + LANDMARK_CLEARANCE_M;
+        within_north(e.anchor, n.anchor, at_most)
+            && closer_than(e.anchor, n.anchor, own + n.reach_m() + LANDMARK_CLEARANCE_M)
     })
 }
 

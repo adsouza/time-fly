@@ -11,6 +11,8 @@ use bevy_render::render_resource::{
 };
 use bevy_shader::{Shader, ShaderRef};
 
+use crate::aurora::AuroraParams;
+
 /// `sky.wesl`: the gradient dome.
 pub const SKY_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e21");
 
@@ -31,11 +33,29 @@ pub struct SkyParams {
     pub fog_sun: Vec4,
 }
 
+/// What the night adds to the dome (`NightSky` in `sky.wesl`), in the region's own axes (x east, y
+/// up, z south). The default is a day's: nothing.
+#[derive(ShaderType, Copy, Clone, Debug, Default, PartialEq, Reflect)]
+pub struct NightSky {
+    /// `x`: how much of the night there is (0..1); `y`: what brings a colour meant for the screen
+    /// up to the camera's lowered exposure.
+    pub state: Vec4,
+    /// `xz`: the render origin from the region's centre (Earth radii).
+    pub origin: Vec4,
+    /// `xyz`: the Milky Way's north pole; `w`: its brightness.
+    pub galactic_pole: Vec4,
+    /// `xyz`: the Milky Way's centre.
+    pub galactic_centre: Vec4,
+    pub aurora: AuroraParams,
+}
+
 /// The gradient sky dome's material.
 #[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
 pub struct SkyMaterial {
     #[uniform(0)]
     pub params: SkyParams,
+    #[uniform(1)]
+    pub night: NightSky,
 }
 
 impl Material for SkyMaterial {

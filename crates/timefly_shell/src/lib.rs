@@ -37,6 +37,7 @@ pub mod idle_views;
 pub mod landmarks;
 pub mod landuse;
 pub mod navigation;
+pub mod night;
 pub mod railways;
 pub mod region;
 pub mod render_origin;
@@ -50,6 +51,7 @@ pub mod settings;
 pub mod sky;
 pub mod spotting;
 pub mod storage;
+pub mod subway;
 pub mod tables;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod task_pools;

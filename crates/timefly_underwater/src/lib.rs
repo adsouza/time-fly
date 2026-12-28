@@ -4,7 +4,7 @@ pub(crate) use timefly_plants::plants;
 #[cfg(test)]
 pub(crate) use timefly_shell::region;
 pub(crate) use timefly_shell::{
-    application, landmarks, render_origin, scatter, scene, sky, spotting, terrain, water,
+    application, landmarks, night, render_origin, scatter, scene, sky, spotting, terrain, water,
     wildlife_bridge,
 };
 
