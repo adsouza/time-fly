@@ -12,7 +12,7 @@ with file sizes and SHA-256 checksums. The sizes below cover each complete colle
 |---|---|---:|---|
 | [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-streets/`, `modern-piers/`, `modern-golf/` | 896 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
 | [Dated OpenStreetMap](osm/history/) | `osm-buildings/`, `osm-roads/` | 247 MB | [Revision](osm/history/revision.txt) · [Checksums](osm/history/packs.json) |
-| [Railways](#railway-tracks) | `railways/` | 112 MB | [Revision](railways/revision.txt) · [Checksums](railways/packs.json) |
+| [Railways](#railway-tracks) | `railways/` | 133 MB | [Revision](railways/revision.txt) · [Checksums](railways/packs.json) |
 | [World tables](tables/) | `tables/`, `sources/` | 178 MB | [Revision](tables/revision.txt) · [Checksums](tables/packs.json) |
 | [OpenHistoricalMap](historical/) | `ohm-buildings/`, `historical-roads/`, `ohm-industry/`, `ohm-political/`, `today-districts/` | 309 MB | [Revision](historical/revision.txt) · [Checksums](historical/packs.json) |
 
@@ -2051,6 +2051,10 @@ only nearby tiles. The original RailGlobe and OHM snapshots were fetched Decembe
   trams, and bridge geometry for conventional urban rail. The regional
   shapefiles have bridge and tunnel flags but lack some of the original tags.
   These sources do not supply a historical opening date for each span.
+- The [tunnel mouths](railways/mouths.bin) of today's detailed tracks are ODbL 1.0, from
+  [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via the transportation
+  theme of [Overture Maps](https://overturemaps.org), release 2026-12-16.0. Those of the past
+  come from the tunnels in the OpenHistoricalMap snapshot.
 - Earlier years use [OpenHistoricalMap contributors](https://www.openhistoricalmap.org/copyright),
   snapshot 2026-12-06T03:13:05Z. Include surface rail, light rail, narrow gauge,
   preserved and disused ways with exact year, month or day dates, under the default
@@ -2091,6 +2095,26 @@ Stadtbahn on arches. Each is tagged as a bridge or above the ground
 (`layer=1`) in the pinned snapshot. A dated edge holds two years and no
 height, so the bits leave every tile unchanged.
 
+Bits 6 and 7 are set where a track runs into a tunnel: 64 at the edge's first end
+and 128 at its last. The tiles hold the detailed tracks and those of the past only
+where they run in the open, so without the mark they would just stop there. The
+game leads a marked track on the ground down a walled ramp (an estimate: 6.4 m deep, 5.5%
+where there is room) and through a portal, and trains run on inside. A mark needs
+a track that ends within 12 m of a tunnel's end and points into it. A tunnel of the
+past must stand for most of the track's years. The mouths are a zlib stream of
+9,576 little-endian `<iiB` records with longitude and latitude in 0.00001 degrees and the
+way in, in 1/256 turns anticlockwise from east.
+[Their bake](../tools/bakers/bake_rail_mouths.py) reads about 8 GB of Overture's release.
+
+[The bake](../tools/bakers/rail_joins.py) also joins broken tracks, since a train follows only
+tracks that share an end. The zoom-10 lines are cut at every map tile, shift by up
+to 10 m and lack short pieces. A track that ends in the open gets a joint to one up to 90 m
+ahead that lines up with it, at a height within 1 m. Corners between two tracks on
+the ground become curves. The added track is a guess, not a survey. Tracks without trains stay as
+they were, and so do those by landmark models that fit their own rails to
+these (`exact_sites`). Where the source has a longer gap, or a line
+really ends, trains stop, stand for a while and go back.
+
 The rails on columns run 6 m above the ground, an estimate from the 14 feet
 (4.3 m) of clear height above the pavement in New York's
 [1867 charter](https://nycsubway.org/wiki/Chapter_06:_Elevated_Railroads) and
@@ -2113,7 +2137,8 @@ Only lines marked `rail` qualify for conventional trains. Exclude sidings,
 yards, spurs, crossovers, disused lines and other restricted uses when
 identified by tags. RailGlobe and regional shapefiles lack service tags,
 so some tracks are ambiguous.
-Names and explicit high-speed tags identify express routes. The train models,
+Names and explicit high-speed tags identify express routes, except ordinary track
+named after a high-speed project that is to use it. The train models,
 speeds and departure times are game scenery. They approximate eras, with
 visual references including [early steam](https://blog.railwaymuseum.org.uk/picture-of-the-week-a-dinosaur/),
 [diesel passenger trains](https://www.americanhistory.si.edu/pt/node/30178),
@@ -2135,8 +2160,8 @@ aggregate SHA-256 and compiled index before installing any tiles. Use
 update must review the new digest, index, counts and attribution together.
 
 The RailGlobe input SHA-256 was `47b8e72964d320a85e8965a959ec6abee4aeb0312aa4139be2ea40149f1f1e34`.
-The bake yielded 604 occupied 5-degree tiles, 4,214,205 modern edges and
-4,587,278 historical edges from 186,138 dated ways. Tile IDs count east from
+The bake yielded 604 occupied 5-degree tiles, 5,739,205 modern edges and
+4,802,505 historical edges from 186,138 dated ways. Tile IDs count east from
 180 W, then north from 90 S. Each decoded tile starts with 2,501 little-endian u32
 byte offsets into its body for 50 by 50 midpoint cells in the same order.
 Each edge stores two longitude/latitude pairs as signed 16-bit offsets from the

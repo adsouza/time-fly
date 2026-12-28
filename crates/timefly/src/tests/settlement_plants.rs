@@ -500,6 +500,7 @@ fn flyover_obstacles_arrive_and_leave_with_the_drawn_chunk() {
     use crate::scene::obstacles::{NearObstacles, SurveyObstacles};
     let mut app = app(unbounded());
     app.init_asset::<StandardMaterial>()
+        .init_asset::<crate::landmarks::surface::SurfaceMaterial>()
         .init_resource::<PlantTiles>()
         .insert_resource(FlyState {
             pos_m: DVec3::new(211., 62., 200.),

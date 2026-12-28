@@ -461,7 +461,7 @@ impl Segment {
                 .push(Span {
                     corners: [a0, b0, b1, a1],
                     lanes: profile.lanes(),
-                    colour: [70, 74, 78],
+                    colour: crate::roads::FREEWAY,
                     two_way: profile.flags & TWO_WAY != 0,
                     station: at as f32,
                     length: len as f32,

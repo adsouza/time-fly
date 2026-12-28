@@ -82,6 +82,8 @@ const KERB: [u8; 3] = [150, 148, 143];
 const TRACK: [u8; 3] = [92, 92, 90];
 const RED_TRACK: [u8; 3] = [146, 74, 62];
 const GREEN_TRACK: [u8; 3] = [64, 146, 84];
+/// The cycle tracks and lanes, asphalt whatever its colour.
+pub const CYCLE_PAVING: [[u8; 3]; 3] = [TRACK, RED_TRACK, GREEN_TRACK];
 const PAINT: [u8; 3] = [228, 226, 218];
 const POLE: [u8; 3] = [72, 76, 78];
 const MAST_POLE: [u8; 3] = [118, 122, 120];

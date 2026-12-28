@@ -13,9 +13,11 @@ use bevy::{
 };
 
 use super::tiles::{SettlementSource, SettlementTileKey};
+use crate::landmarks::surface::{self, SurfaceMaterial};
 use crate::scene::RoadDecks;
 use timefly_core::deep_time::YearCe;
 use timefly_landmarks::geometry::Builder;
+use timefly_settlement::roads::tarred;
 pub(super) use timefly_settlement::survey::*;
 
 /// A survey pack as a Bevy asset: [`timefly_settlement::survey::Pack`], loaded by [`Loader`].
@@ -219,18 +221,51 @@ fn take_covering(
 /// follow their settlement tile on recentres, and disappear with it on a snapshot change.
 pub(super) const GROUND_ROAD_DEPTH_BIAS: f32 = 200.0;
 
-fn ground_road_material(colour: [u8; 3]) -> StandardMaterial {
-    StandardMaterial {
-        depth_bias: GROUND_ROAD_DEPTH_BIAS,
-        ..crate::landmarks::material(colour)
+/// The handle to a survey mesh's material: stone in tar for the paved roads, matte paint for the
+/// rest (earth, cobbles, paths, lane lines, piers).
+pub(super) enum Paint {
+    Matte(Handle<StandardMaterial>),
+    Tar(Handle<SurfaceMaterial>),
+}
+
+impl Paint {
+    /// `colour`'s paint, `paved` with stone in tar or not, lifted over the ground by `depth_bias`.
+    pub(super) fn new(
+        colour: [u8; 3],
+        paved: bool,
+        depth_bias: f32,
+        matte: &mut Assets<StandardMaterial>,
+        tar: &mut Assets<SurfaceMaterial>,
+    ) -> Paint {
+        if paved {
+            Paint::Tar(tar.add(surface::asphalt(colour, depth_bias)))
+        } else {
+            Paint::Matte(matte.add(StandardMaterial {
+                depth_bias,
+                ..crate::landmarks::material(colour)
+            }))
+        }
+    }
+
+    /// `mesh` drawn in it.
+    pub(super) fn dress(&self, child: &mut EntityCommands, mesh: Mesh, meshes: &mut Assets<Mesh>) {
+        match self {
+            Paint::Matte(material) => {
+                child.insert((Mesh3d(meshes.add(mesh)), MeshMaterial3d(material.clone())))
+            }
+            Paint::Tar(material) => child.insert((
+                Mesh3d(meshes.add(surface::road_mesh(mesh))),
+                MeshMaterial3d(material.clone()),
+            )),
+        };
     }
 }
 
 #[derive(Default)]
 pub struct Drawn {
     chunks: HashMap<(Entity, i32, i32), Entity>,
-    materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
-    road_materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
+    materials: HashMap<[u8; 3], Paint>,
+    road_materials: HashMap<[u8; 3], Paint>,
     solid_materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
     roof_texture: Option<Handle<Image>>,
     concrete: Option<Handle<StandardMaterial>>,
@@ -289,6 +324,7 @@ pub fn draw(
     view: Option<Res<crate::scene::PlantView>>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    mut tar: ResMut<Assets<SurfaceMaterial>>,
     mut images: ResMut<Assets<Image>>,
     assets: Option<Res<super::SettlementAssets>>,
     mut drawn: Local<Drawn>,
@@ -410,28 +446,30 @@ pub fn draw(
             ));
         }
         for (colour, builder) in road_colours {
-            let material = drawn
-                .road_materials
-                .entry(colour)
-                .or_insert_with(|| materials.add(ground_road_material(colour)));
-            commands.spawn((
-                Mesh3d(meshes.add(builder.mesh())),
-                MeshMaterial3d(material.clone()),
+            let paint = drawn.road_materials.entry(colour).or_insert_with(|| {
+                Paint::new(
+                    colour,
+                    tarred(colour),
+                    GROUND_ROAD_DEPTH_BIAS,
+                    &mut materials,
+                    &mut tar,
+                )
+            });
+            let mut road = commands.spawn((
                 bevy::camera::visibility::RenderLayers::layer(crate::scene::TERRAIN_LAYER),
                 ChildOf(chunk),
             ));
+            paint.dress(&mut road, builder.mesh(), &mut meshes);
         }
         for (colour, builder) in colours {
-            let material = drawn
-                .materials
-                .entry(colour)
-                .or_insert_with(|| materials.add(crate::landmarks::material(colour)));
-            commands.spawn((
-                Mesh3d(meshes.add(builder.mesh())),
-                MeshMaterial3d(material.clone()),
+            let paint = drawn.materials.entry(colour).or_insert_with(|| {
+                Paint::new(colour, tarred(colour), 0., &mut materials, &mut tar)
+            });
+            let mut part = commands.spawn((
                 bevy::camera::visibility::RenderLayers::layer(crate::scene::TERRAIN_LAYER),
                 ChildOf(chunk),
             ));
+            paint.dress(&mut part, builder.mesh(), &mut meshes);
         }
         if !solid_colours.is_empty() {
             let tex = drawn
@@ -483,9 +521,32 @@ mod tests {
     use super::*;
 
     #[test]
-    fn ground_road_material_uses_positive_integer_depth_bias() {
-        let m = ground_road_material([84, 84, 84]);
-        assert!(m.depth_bias >= 1.0 && m.depth_bias.fract() == 0.0);
+    fn paved_ground_roads_are_tar_and_all_keep_a_positive_integer_depth_bias() {
+        use timefly_settlement::roads::{ASPHALT, FREEWAY, STREET};
+        let (mut matte, mut tar) = (Assets::default(), Assets::default());
+        let mut bias = |colour| {
+            let paint = Paint::new(
+                colour,
+                tarred(colour),
+                GROUND_ROAD_DEPTH_BIAS,
+                &mut matte,
+                &mut tar,
+            );
+            match paint {
+                Paint::Matte(m) => (false, matte.get(&m).unwrap().depth_bias),
+                Paint::Tar(m) => (true, tar.get(&m).unwrap().base.depth_bias),
+            }
+        };
+        let earth = [157, 136, 111];
+        for (colour, paved) in [
+            (ASPHALT, true),
+            (STREET, true),
+            (FREEWAY, true),
+            (earth, false),
+        ] {
+            assert_eq!(bias(colour), (paved, GROUND_ROAD_DEPTH_BIAS), "{colour:?}");
+        }
+        assert!(GROUND_ROAD_DEPTH_BIAS >= 1.0 && GROUND_ROAD_DEPTH_BIAS.fract() == 0.0);
     }
 
     #[test]

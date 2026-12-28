@@ -16,7 +16,7 @@
 use crate::prelude::*;
 use timefly_core::landmarks::params::bridges::{Dam as DamParams, DamFinish, DamStyle};
 
-use super::models::{Lod, Model};
+use super::models::{Finish, Lod, Model};
 use super::parts::{face, lathe, prism};
 use crate::geometry::Builder;
 
@@ -221,7 +221,13 @@ pub fn dam(params: &DamParams, lod: Lod) -> Option<Model> {
     let (up0, down0) = d.reach(0.0);
     let mut m = Model::default();
     // The crest road.
-    strip(m.part(ROAD), &frames, (-half, h), (half, h), 1.0);
+    strip(
+        m.finished_part(Finish::Asphalt, ROAD),
+        &frames,
+        (-half, h),
+        (half, h),
+        1.0,
+    );
     match d.style {
         Style::Embankment { down, .. } => {
             strip(m.part(RIP_RAP), &frames, (half, h), (up0, 0.0), 1.0);

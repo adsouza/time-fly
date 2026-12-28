@@ -71,6 +71,8 @@ pub struct SettlementPlugin;
 impl Plugin for SettlementPlugin {
     #[tracing::instrument(name = "SettlementPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
+        // The paved roads' asphalt is the landmarks' (`landmarks::surface`).
+        crate::landmarks::surface::register(app);
         app.init_asset::<survey::Pack>()
             .init_asset_loader::<survey::Loader>()
             .add_systems(
