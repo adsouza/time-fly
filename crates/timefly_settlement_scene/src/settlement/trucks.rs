@@ -344,7 +344,9 @@ fn drawn_to(range: f32) -> VisibilityRange {
     }
 }
 
-fn spawn(commands: &mut Commands, look: &Look, truck: &Truck, origin: DVec3) -> Drawn {
+fn spawn(commands: &mut Commands, look: &Look, truck: &Truck, at: DVec3) -> Drawn {
+    // At sea level, from which the solid boxes count their heights (`TrackOrigin`).
+    let origin = at.with_y(0.);
     let root = commands
         .spawn((
             ScatterAnchor { local_m: origin },

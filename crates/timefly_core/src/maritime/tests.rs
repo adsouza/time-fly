@@ -680,6 +680,54 @@ fn a_lane_keeps_to_the_drawn_sea() {
     assert!(lane_path(depth, &route, inside, 6.0).is_none());
 }
 
+/// A course is beside a river of any width, wherever it runs within reach; over the sea it is not.
+#[test]
+fn a_course_is_beside_a_river_too_narrow_to_sail_but_not_beside_the_sea() {
+    use super::drawn::beside_river;
+    let grid = meander_grid(2.0);
+    let line = |x0: f64, x1: f64, z: f64| [DVec2::new(x0, z), DVec2::new(x1, z)];
+    let near = line(-20_000.0, 20_000.0, 0.0);
+    assert!(beside_river(&grid, &near, 4_000.0));
+    assert!(!beside_river(
+        &grid,
+        &line(-20_000.0, 20_000.0, 60_000.0),
+        4_000.0
+    ));
+    assert!(!beside_river(
+        &grid,
+        &line(110_000.0, 140_000.0, 0.0),
+        4_000.0
+    ));
+}
+
+/// The tide reaches a port near water at the sea's level, not one by a lake above it nor one far
+/// inland.
+#[test]
+fn the_tide_reaches_a_port_by_the_sea_but_not_by_a_lake() {
+    use super::lanes::{is_tidal, tide_reaches};
+    // The sea at 0 m beyond x = 100 km.
+    let mut grid = meander_grid(60.0);
+    let (port, inland) = (DVec2::new(95_000.0, 50_000.0), DVec2::new(0.0, 50_000.0));
+    assert!(is_tidal(&grid, DVec2::new(120_000.0, 0.0)));
+    assert!(!is_tidal(&grid, port));
+    assert!(tide_reaches(&grid, port));
+    assert!(!tide_reaches(&grid, inland));
+    // A lake at 10 m about the inland port.
+    let res = grid.inner.res();
+    for row in 0..res {
+        for col in 0..res {
+            let (x, z) = grid.inner.local_of(row, col);
+            if DVec2::new(x, z).distance(inland) < 5_000.0 {
+                let i = (row * res + col) as usize;
+                grid.inner.elevation_m_mut()[i] = 5.0;
+                grid.inner.water_level_m_mut()[i] = 10.0;
+            }
+        }
+    }
+    assert_eq!(drawn_water_at(&grid, inland), DrawnWater::Standing);
+    assert!(!tide_reaches(&grid, inland));
+}
+
 /// Where a river meets standing water the blend reads a "river" just under half of
 /// RIBBON_NONE_M wide in a strip along the join; the trace must seed on the river itself, not
 /// there (the boat renders of 2026-12-04 sat on a side channel 15 km off the Nile).
