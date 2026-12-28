@@ -635,6 +635,8 @@ pub struct Survey {
     /// go up ([`crate::street_signs`]).
     pub crossings: Vec<crate::street_signs::corners::Crossing>,
     pub highway_spots: Vec<crate::street_signs::highways::Spot>,
+    /// The highways and slip roads drawn, for the trucks.
+    pub highways: Arc<Vec<timefly_core::transport::trucks::Stretch>>,
     /// The sides of streets with room for trees, until they are planted
     /// ([`crate::street_trees`]).
     pub tree_rows: Vec<crate::street_trees::Row>,
@@ -710,6 +712,10 @@ impl Survey {
         crate::roads::freeway::check_columns(self);
         crate::roads::openings::open_edges(self);
         self.prune_orphan_elevated_solids();
+        let highways = std::mem::take(&mut self.highways);
+        self.highways = Arc::new(timefly_core::transport::trucks::strung(
+            Arc::unwrap_or_clone(highways),
+        ));
         let raster = Arc::make_mut(&mut self.roofs);
         // Reservations include unplaced modern proxies and neighbouring tiles.
         // Only the owners of actual roofs contribute ground colour and infill.

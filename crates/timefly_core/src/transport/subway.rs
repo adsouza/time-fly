@@ -14,6 +14,7 @@
 //! those lists, so [`city_hall`] lays it out from the plans of 1904.
 
 mod city_hall;
+pub mod trains;
 
 use std::sync::LazyLock;
 

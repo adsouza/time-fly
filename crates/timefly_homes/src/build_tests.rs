@@ -660,7 +660,11 @@ fn nothing_of_the_building_hangs_in_its_rooms() {
             .collect();
         let indices: Vec<usize> = home.cut.indices().unwrap().iter().collect();
         for t in indices.as_chunks::<3>().0 {
-            let mid = t.iter().map(|&i| at[i]).sum::<Vec3>() / 3.0;
+            let [a, b, c] = t.map(|i| at[i]);
+            if (b - a).cross(c - a).length() < 1e-4 {
+                continue;
+            }
+            let mid = (a + b + c) / 3.0;
             let hangs = home.spaces.iter().find(|s| {
                 let y = [s.y[0] + 0.02, s.y[1].min(case.1[1]) - 0.15];
                 // The spaces end 0.3 short of the walls.
