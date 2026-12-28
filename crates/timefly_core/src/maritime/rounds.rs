@@ -36,6 +36,8 @@ pub struct Channel {
     pub open: bool,
 }
 
+/// How far (m) along a channel a bridge's opening reaches on each side of its middle.
+const OPENING_M: f64 = 9.0;
 /// How far (m) a channel's end may lie from another's water and still open into it.
 const JOIN_M: f64 = 4.0;
 /// Junctions within this (m) of each other along a channel are one.
@@ -80,6 +82,48 @@ impl Channel {
             left -= length;
         }
         (self.points[0], self.half_m[0])
+    }
+
+    /// It with an opening `half_m` wide on each side of the middle for [`OPENING_M`] either side of
+    /// `at`, if that is on it; in two, with a gap between, where `half_m` is 0.
+    pub fn narrowed(self, at: DVec2, half_m: f64) -> Vec<Channel> {
+        /// How far (m) either side of the opening it takes to widen again.
+        const WIDENS_M: f64 = 4.0;
+        let (off, along, ..) = nearest(&self.points, at);
+        if off > self.at(along).1 {
+            return vec![self];
+        }
+        let length = self.length_m();
+        let (from, to) = (along - OPENING_M, along + OPENING_M);
+        let mut parts = Vec::new();
+        if half_m <= 0.0 {
+            if from > OPENING_M {
+                parts.push(self.part(0.0, from));
+            }
+            if to < length - OPENING_M {
+                parts.push(self.part(to, length));
+            }
+            return parts;
+        }
+        let mut one = self.part(0.0, 0.0);
+        one.points.clear();
+        one.half_m.clear();
+        for (a, b, within) in [
+            (0.0, from - WIDENS_M, false),
+            (from, to, true),
+            (to + WIDENS_M, length, false),
+        ] {
+            let (a, b) = (a.max(0.0), b.min(length));
+            if a >= b {
+                continue;
+            }
+            let part = self.part(a, b);
+            one.points.extend(part.points);
+            let half = part.half_m.into_iter();
+            one.half_m
+                .extend(half.map(|h| if within { h.min(half_m) } else { h }));
+        }
+        vec![one]
     }
 
     /// The part of it from `a` to `b` (m along it).
@@ -1132,7 +1176,7 @@ fn berths(net: &Network, table: &Timetable, hull: &Hull, count: usize, name: &st
     let step = hull.length_m + GAP_M;
     let mut rows: Vec<(u64, usize, f64, bool)> = Vec::new();
     for (k, e) in net.edges.iter().enumerate() {
-        if e.way.open || e.least_half_m < BERTH_HALF_M {
+        if e.way.open {
             continue;
         }
         let places = ((e.length_m - 2.0 * CORNER_M) / (step * 3.0))
@@ -1160,6 +1204,9 @@ fn berths(net: &Network, table: &Timetable, hull: &Hull, count: usize, name: &st
             }
             let (a, half) = e.way.at(along - 1.0);
             let (b, _) = e.way.at(along + 1.0);
+            if half < BERTH_HALF_M {
+                continue;
+            }
             let heading = (b - a).normalize_or(DVec2::X);
             let side = DVec2::new(-heading.y, heading.x) * if right { 1.0 } else { -1.0 };
             let pose = Pose {
@@ -1297,6 +1344,32 @@ mod tests {
     }
 
     /// A town with one canal has boats up and down it.
+    #[test]
+    fn a_bridge_leaves_an_opening_or_none() {
+        let whole = channel(&[[0.0, 0.0], [100.0, 0.0], [200.0, 0.0]], 20.0);
+        let opened = whole.clone().narrowed(DVec2::new(100.0, 3.0), 3.5);
+        let [one] = &opened[..] else {
+            panic!("{opened:?}")
+        };
+        assert!((one.length_m() - 200.0).abs() < 1e-6);
+        for (along, half) in [
+            (50.0, 20.0),
+            (92.0, 3.5),
+            (100.0, 3.5),
+            (108.0, 3.5),
+            (150.0, 20.0),
+        ] {
+            assert_eq!(one.at(along).1, half, "{along}");
+        }
+        let closed = whole.clone().narrowed(DVec2::new(100.0, 3.0), 0.0);
+        let lengths: Vec<f64> = closed.iter().map(Channel::length_m).collect();
+        assert_eq!(lengths, [91.0, 91.0]);
+        assert_eq!(
+            whole.clone().narrowed(DVec2::new(100.0, 30.0), 0.0),
+            [whole]
+        );
+    }
+
     #[test]
     fn a_lone_canal_has_boats_up_and_down_it() {
         let lone = [channel(&[[0.0, 0.0], [600.0, 40.0]], 12.0)];

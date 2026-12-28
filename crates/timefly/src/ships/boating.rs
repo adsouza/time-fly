@@ -127,7 +127,18 @@ fn channels(place: &BoatingPlace, pieces: &[Piece], spec: &RegionSpec) -> Vec<(S
             },
         ))
     });
-    let canals: Vec<_> = canals.collect();
+    let mut canals: Vec<_> = canals.collect();
+    for n in &place.narrows {
+        if let Some(at) = local(spec, n.at).filter(|_| n.stands_at(spec.snapshot)) {
+            canals = canals
+                .into_iter()
+                .flat_map(|(reach, canal)| {
+                    let parts = canal.narrowed(at, n.half_m);
+                    parts.into_iter().map(move |part| (reach.clone(), part))
+                })
+                .collect();
+        }
+    }
     if canals.is_empty() && !place.reaches.is_empty() {
         // Before the canals were dug.
         return Vec::new();

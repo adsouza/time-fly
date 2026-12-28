@@ -27,6 +27,9 @@ const ORANGE: [u8; 3] = [226, 96, 32];
 const CREAM: [u8; 3] = [234, 229, 212];
 const TEAK: [u8; 3] = [118, 74, 42];
 
+/// The funnel's height (m) over the deck: it goes under the Grand Canal's bridges.
+const FUNNEL_M: f32 = 3.5;
+
 /// The look of `type_id`; `None` for a type that isn't a water bus.
 pub fn look(type_id: &str) -> Option<Look> {
     Some(match type_id {
@@ -164,12 +167,12 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
             }
         }
         let foot = Vec3::new(0.06 * long, deck, 0.0);
-        let mouth = foot + Vec3::Y * 4.2;
+        let mouth = foot + Vec3::Y * FUNNEL_M;
         taper(gloss.of([24, 24, 26]), foot, mouth, 0.27, 0.24);
         taper(
             gloss.of([176, 44, 36]),
-            foot + Vec3::Y * 3.1,
-            foot + Vec3::Y * 3.45,
+            foot + Vec3::Y * (FUNNEL_M - 0.8),
+            foot + Vec3::Y * (FUNNEL_M - 0.5),
             0.265,
             0.262,
         );

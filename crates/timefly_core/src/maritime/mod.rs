@@ -75,8 +75,26 @@ pub struct BoatingPlace {
     pub reaches: Vec<String>,
     /// Courses over open water that its canals open into.
     pub open: Vec<OpenCourse>,
+    /// Bridges that leave boats less than the canal's width.
+    pub narrows: Vec<Narrows>,
     /// Its water buses' line.
     pub line: Option<BoatLine>,
+}
+
+/// A bridge that boats pass through an opening of, or not at all, while it stood.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Narrows {
+    pub at: GeoDir,
+    /// Half the opening's width (m): 0 where boats can't pass.
+    pub half_m: f64,
+    /// From its building until it went.
+    pub era: (YearsBp, YearsBp),
+}
+
+impl Narrows {
+    pub fn stands_at(&self, age: YearsBp) -> bool {
+        self.era.0.0 >= age.0 && age.0 > self.era.1.0
+    }
 }
 
 impl BoatingPlace {
@@ -343,6 +361,18 @@ fn place_of(id: String, p: &serde_json::Value) -> Result<BoatingPlace, &'static 
                 })
             })
             .collect::<Result<_, &'static str>>()?,
+        narrows: p["narrows"]
+            .as_array()
+            .map_or(&[][..], Vec::as_slice)
+            .iter()
+            .map(|n| {
+                Ok(Narrows {
+                    at: point_of(&n["at"])?,
+                    half_m: n["half_m"].as_f64().filter(|m| *m >= 0.0).ok_or("half_m")?,
+                    era: era_of(&n["era"])?,
+                })
+            })
+            .collect::<Result<_, &'static str>>()?,
         line: match &p["line"] {
             serde_json::Value::Null => None,
             line => Some(BoatLine {
@@ -401,7 +431,7 @@ fn water_of(w: &serde_json::Value, places: &[Arc<BoatingPlace>]) -> Result<Water
 /// Parses a vessel table (`data/culture/maritime.json`): `{ "types": [{ "id", "name", "era":
 /// [start, end], "hull": { "length_m", "beam_m", "draft_m" }, "speed_mps", "citations": [...]
 /// }], "places": [{ "id", "name", "at", "reaches": [...], "open": [{ "name", "half_m", "points" }],
-/// "line": { "reach", "stops": [{ "name", "at" }] } | null, "citations": [...] }], "vessels": [{ "id", "type", "culture", "water": {...}, "era": [start, end],
+/// "narrows": [{ "name", "at", "half_m", "era" }], "line": { "reach", "stops": [{ "name", "at" }] } | null, "citations": [...] }], "vessels": [{ "id", "type", "culture", "water": {...}, "era": [start, end],
 /// "traffic_per_100km", "citations": [...] }] }`. A water is `{ "kind": "river", "river",
 /// "from": [lat, lon], "to": [lat, lon] | null }`, `{ "kind": "lake", "lake", "at": [lat, lon]
 /// }`, `{ "kind": "coast" | "sea_lane", "name", "points": [[lat, lon], ...] }` or `{ "kind":

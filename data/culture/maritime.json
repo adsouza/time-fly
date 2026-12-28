@@ -1285,6 +1285,10 @@
         { "name": "Fondamente Nove", "half_m": 84.0, "points": [[45.44718, 12.31779], [45.44819, 12.31858], [45.44843, 12.32155], [45.44896, 12.32394], [45.44987, 12.32633], [45.44968, 12.32787], [45.44718, 12.33538], [45.44654, 12.33633], [45.4457, 12.33695], [45.43987, 12.3475], [45.43912, 12.35177]] },
         { "name": "Sacca della Misericordia", "half_m": 12.0, "points": [[45.44435, 12.33616], [45.44503, 12.33668], [45.4456, 12.33708]] }
       ],
+      "narrows": [
+        { "name": "Ponte della Moneta, on moored hulls", "at": [45.438036, 12.335974], "half_m": 0, "era": ["1181 CE", "1255 CE"] },
+        { "name": "Rialto drawbridge", "at": [45.438036, 12.335974], "half_m": 3.5, "era": ["1255 CE", "1591 CE"] }
+      ],
       "line": {
         "reach": "venice-canal-grande",
         "stops": [
@@ -1307,6 +1311,7 @@
         ]
       },
       "calls": [
+        "narrows: as the landmark's models of the Rialto's bridges leave them",
         "open: courses about 55 m off the quays, clear of the mapped piers, drawn by hand",
         "stops: one stage of each stop's, where the middle of a hull lies alongside it, 2.7 m from the stage toward the canal's middle; each is served by the boat that passes on its side"
       ],
