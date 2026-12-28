@@ -122,6 +122,43 @@ pub struct SuspensionBridge {
     /// `[centre, width]` along the bridge from mid-span.
     #[serde(default)]
     pub street_openings_m: Vec<[f32; 2]>,
+    /// The raised paths beside a steel bridge's roadway.
+    #[serde(default)]
+    pub side_paths: Option<SidePaths>,
+}
+
+/// A raised path along each side of a bridge's roadway, round the outside of its towers.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct SidePaths {
+    /// The roadway's width between the paths' kerbs.
+    pub roadway_m: f32,
+    /// A path's width where it passes a tower.
+    pub at_towers_m: f32,
+    /// Whether a railing stands between the paths and the traffic.
+    #[serde(default)]
+    pub barriers: bool,
+    /// The side whose path is for bicycles.
+    #[serde(default)]
+    pub cycles: Option<PathSide>,
+}
+
+/// A side of a bridge, looking along its length (north along the Golden Gate Bridge).
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum PathSide {
+    Left,
+    Right,
+}
+
+impl PathSide {
+    /// The side's direction across the bridge in its model.
+    pub fn sign(self) -> f32 {
+        match self {
+            PathSide::Left => -1.0,
+            PathSide::Right => 1.0,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]

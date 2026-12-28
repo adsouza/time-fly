@@ -1673,7 +1673,7 @@ impl TileJob {
         matches!(self.stage, Stage::Done)
             && self
                 .moorings
-                .step(source, self.key, &self.inputs.docks, &mut self.survey)
+                .step(source, self.key, &self.inputs, &mut self.survey)
     }
 
     /// One batch of a street fit's frontages; the water fit next once they are all placed.
