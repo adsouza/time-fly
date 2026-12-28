@@ -5,6 +5,7 @@ pub mod aerial;
 pub mod cable;
 pub mod historical;
 pub mod stock;
+pub mod subway;
 
 use crate::{
     deep_time::CalendarYear,

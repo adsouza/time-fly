@@ -12,6 +12,7 @@ use bevy::{
     prelude::*,
 };
 
+use super::subway_stairs::Stairs;
 use super::tiles::{SettlementSource, SettlementTileKey};
 use crate::landmarks::surface::{self, SurfaceMaterial};
 use crate::scene::RoadDecks;
@@ -387,6 +388,10 @@ pub fn draw(
         let mut shore = Builder::default();
         for face in &solids.surfaces {
             face.draw(origin, &mut colours, &mut shore);
+        }
+        let stairs = Stairs::of_chunk(terrain.as_deref(), origin, origin);
+        for paving in road_colours.values_mut().chain(colours.values_mut()) {
+            paving.pierce(stairs.holes());
         }
         let mut facades = Facades::default();
         let mut solid_colours = HashMap::new();

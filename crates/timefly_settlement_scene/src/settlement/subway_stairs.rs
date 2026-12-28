@@ -1,0 +1,111 @@
+//! The streets' openings over the subway stairs ([`timefly_core::transport::subway`]): a hole in
+//! every road and sidewalk mesh over each, and nothing standing in the way of people going down.
+//! The ground under them is opened by `crate::railways`, and the stairs are `crate::subway`'s.
+
+use std::borrow::Cow;
+
+use bevy::math::{DVec2, Vec2};
+use timefly_core::terrain::drawn_ground_m;
+use timefly_core::transport::subway::{Opening, openings};
+use timefly_geom::Hole;
+use timefly_settlement::street_detail::Piece;
+use timefly_settlement::survey::CHUNK_M;
+
+use crate::terrain::TerrainScene;
+
+/// The stairs in and beside one chunk of the streets.
+#[derive(Default)]
+pub(super) struct Stairs {
+    openings: Vec<Opening>,
+    holes: Vec<Hole>,
+}
+
+impl Stairs {
+    /// Those of the chunk whose corner is `corner`, for meshes built about `origin`.
+    pub fn of_chunk(scene: Option<&TerrainScene>, corner: DVec2, origin: DVec2) -> Self {
+        /// What a chunk's own pieces may reach past it (m).
+        const PAST_M: f64 = 60.0;
+        /// How far under and over the ground (m) the street is opened: its paving, not a viaduct
+        /// over it.
+        const UNDER_M: f32 = 1.5;
+        const OVER_M: f32 = 2.0;
+        let Some(scene) = scene else {
+            return Self::default();
+        };
+        let spec = &scene.grid.spec;
+        let reach = CHUNK_M * std::f64::consts::FRAC_1_SQRT_2 + PAST_M;
+        let middle = corner + CHUNK_M / 2.0;
+        let openings = openings(&spec.frame().basis(), spec.snapshot.year(), middle, reach);
+        let hole = |o: &Opening| {
+            let ground = drawn_ground_m(&scene.grid, &scene.settings, o.top.x, o.top.y, 0);
+            let ([a, b], half) = o.cut();
+            let side = o.along.perp() * half;
+            Hole {
+                corners: [a - side, b - side, b + side, a + side]
+                    .map(|p| -> Vec2 { (p - origin).as_vec2() }),
+                low: ground - UNDER_M,
+                high: ground + OVER_M,
+            }
+        };
+        Self {
+            holes: openings.iter().map(hole).collect(),
+            openings,
+        }
+    }
+
+    pub fn holes(&self) -> &[Hole] {
+        &self.holes
+    }
+
+    /// `pieces` without those that stand in the way of a stair.
+    pub fn clear<'a>(&self, pieces: &'a [Piece]) -> Cow<'a, [Piece]> {
+        if self.openings.is_empty() {
+            return pieces.into();
+        }
+        let clear = |p: &&Piece| !self.blocked_by(p);
+        pieces.iter().filter(clear).cloned().collect()
+    }
+
+    /// Whether `piece` stands in the way of a stair. What lies flat on the street is cut instead.
+    fn blocked_by(&self, piece: &Piece) -> bool {
+        let stands = matches!(
+            piece,
+            Piece::Signal { .. }
+                | Piece::BusStop { .. }
+                | Piece::StreetLamp { .. }
+                | Piece::UtilityPole { .. }
+                | Piece::SewerLid { .. }
+                | Piece::StreetSign(_)
+        );
+        let at = piece.anchor();
+        let at = DVec2::new(at.x.into(), at.z.into());
+        stands && self.openings.iter().any(|o| o.in_the_way(at, 0.2))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy::math::Vec3;
+
+    #[test]
+    fn what_stands_in_a_stairs_way_is_left_out() {
+        let stair = Opening {
+            top: DVec2::ZERO,
+            along: DVec2::X,
+        };
+        let lid = |x: f32| Piece::SewerLid {
+            at: Vec3::new(x, 0.0, 0.0),
+            yaw: 0.0,
+            grate: false,
+        };
+        let flag = Piece::Flag { at: Vec3::ZERO };
+        let pieces = [lid(2.0), lid(-1.0), lid(-9.0), flag];
+        assert_eq!(Stairs::default().clear(&pieces).len(), 4);
+        let stairs = Stairs {
+            openings: vec![stair],
+            holes: vec![],
+        };
+        assert_eq!(stairs.clear(&pieces)[..], pieces[2..]);
+    }
+}

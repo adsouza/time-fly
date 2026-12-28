@@ -203,4 +203,20 @@ pub fn tree_top(p: &Plant) -> Option<TreeTop> {
 #[derive(Resource, Default)]
 pub struct LandmarkObstacles(pub Vec<Obstacle>);
 
+/// What the fly meets at and in the subway stations near it, written by `crate::subway`.
+#[derive(Resource, Default)]
+pub struct SubwayObstacles {
+    /// The street stairs with their railings: all there is to a station for a fly over ground.
+    pub street: Vec<Obstacle>,
+    /// Everything, for a fly that has gone down.
+    pub inside: Vec<Obstacle>,
+}
+
+impl SubwayObstacles {
+    /// Those for a fly that is `below` the street, or over it.
+    pub fn of(this: Option<&Self>, below: bool) -> &[Obstacle] {
+        this.map_or(&[], |s| if below { &s.inside } else { &s.street })
+    }
+}
+
 pub use crate::application::view::{LandmarkRooms, NearObstacles, ObstacleSystems, Underground};

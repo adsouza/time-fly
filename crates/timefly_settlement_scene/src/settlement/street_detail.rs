@@ -12,11 +12,13 @@ use bevy::math::DVec2;
 use bevy::prelude::*;
 
 use super::shop_paint::ShopPaint;
+use super::subway_stairs::Stairs;
 use super::survey::Paint;
 use super::tiles::{SettlementTileKey, SettlementTiles, ShownTile};
 use crate::landmarks::surface::SurfaceMaterial;
 use crate::scene::PlantView;
 use crate::scene::TERRAIN_LAYER;
+use crate::terrain::TerrainScene;
 use timefly_core::settlement::city::shopfronts::SignLanguage;
 use timefly_settlement::street_detail::{
     BUILT_PER_FRAME, CYCLE_PAVING, FADE_M, KEEP_M, Piece, SPAWN_M, model, shopfront_signs_meshes,
@@ -48,7 +50,7 @@ const PAINT_DEPTH_BIAS: f32 = super::survey::GROUND_ROAD_DEPTH_BIAS + 200.0;
 pub(super) fn draw(
     mut commands: Commands,
     tiles: Res<SettlementTiles>,
-    view: Option<Res<PlantView>>,
+    (view, terrain): (Option<Res<PlantView>>, Option<Res<TerrainScene>>),
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut tar: ResMut<Assets<SurfaceMaterial>>,
@@ -76,11 +78,13 @@ pub(super) fn draw(
     }
     queue.sort_by(|a, b| a.0.total_cmp(&b.0));
     for (_, id, origin, tile_origin, pieces) in queue.into_iter().take(BUILT_PER_FRAME) {
+        let stairs = Stairs::of_chunk(terrain.as_deref(), origin, origin + CHUNK_M / 2.);
         let parent = build(
             &mut commands,
             (&mut meshes, &mut materials, &mut tar, &mut images),
             &mut drawn,
             (id, origin, tile_origin, eye, pieces),
+            &stairs,
         );
         drawn.built.insert(id, parent);
     }
@@ -151,7 +155,9 @@ fn build(
     ),
     drawn: &mut Drawn,
     (id, origin, tile_origin, eye, pieces): (ChunkId, DVec2, DVec2, DVec2, &[Piece]),
+    stairs: &Stairs,
 ) -> Entity {
+    let pieces = &stairs.clear(pieces)[..];
     // The meshes stand at the chunk's middle: the shader fades a mesh by the camera's
     // distance to its origin, whatever its bounds (Lyon and London 1929, 2026-12-18: from
     // the chunk's corner, pavements by the camera faded out as sky-blue strips). And at its
@@ -195,10 +201,13 @@ fn build(
         if slice.is_empty() {
             continue;
         }
-        for (colour, builder) in model(slice, centre)
-            .into_iter()
-            .filter(|(_, b)| !b.is_empty())
-        {
+        for (colour, mut builder) in model(slice, centre) {
+            if depth_bias > 0.0 {
+                builder.pierce(stairs.holes());
+            }
+            if builder.is_empty() {
+                continue;
+            }
             // Of what lies on the ground, the cycle tracks are asphalt.
             let paved = depth_bias > 0.0 && CYCLE_PAVING.contains(&colour);
             let paint = shared
@@ -351,6 +360,7 @@ mod tests {
                 (&mut meshes, &mut materials, &mut tar, &mut images),
                 &mut drawn,
                 ((tile, 0, 0), DVec2::ZERO, DVec2::ZERO, DVec2::ZERO, &pieces),
+                &Stairs::default(),
             );
             queue.apply(app.world_mut());
             app.world_mut().insert_resource(meshes);
@@ -459,6 +469,7 @@ mod tests {
                 (&mut meshes, &mut materials, &mut tar, &mut images),
                 &mut drawn,
                 ((tile, 0, 0), DVec2::ZERO, DVec2::ZERO, DVec2::ZERO, &pieces),
+                &Stairs::default(),
             );
             queue.apply(app.world_mut());
             app.world_mut().insert_resource(meshes);

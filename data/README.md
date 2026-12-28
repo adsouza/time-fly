@@ -65,6 +65,7 @@ bundle check without `--remote-osm`.
 | Past climate, 0–120 ka (rivers) | Beyer, Krapp & Manica (2020), figshare 12293345; see [Past climate](#past-climate-beyer-et-al-2020) | CC BY 4.0 | Rivers and lakes Task 1 (`timefly_bake.beyer`) |
 | Present-day coastline | Natural Earth 1:10m land 5.1.1 | Public domain | `timefly_bake.coastmask` |
 | Harbour and strait shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Harbour shores](#harbour-shores) | ODbL 1.0, separate database (`hydrology/harbours.bin`) | [Harbour bake](../tools/bakers/bake_harbours.py) |
+| New York subway stations | Metropolitan Transportation Authority entrance and station lists via [data.ny.gov](https://data.ny.gov/d/i9wp-a4ja); [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org), release 2026-12-16.0; USGS 3DEP; see [New York subway stations](#new-york-subway-stations) | ODbL 1.0, separate database (`railways/nyc_subway.json`) | [Subway bake](../tools/bakers/bake_subway.py) |
 | [Golf courses](golf/) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; opening years also from [Wikidata](https://www.wikidata.org) (CC0) and by hand | ODbL 1.0, separate database (`modern-golf/` packs) | [Golf bake](../tools/bakers/bake_golf_courses.py) |
 | Small-island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Island shores](#island-shores) | ODbL 1.0, separate database (`hydrology/islands.bin`) | [Island bake](../tools/bakers/bake_islands.py) |
 | City shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [City shores](#city-shores) | ODbL 1.0, separate database (`hydrology/city_shores.bin`) | [City shore bake](../tools/bakers/bake_city_shores.py) |
@@ -2302,6 +2303,46 @@ the tracked occupancy index if the set of tiles changes. Pin the new tiles with
 and put their commit in [`revision.txt`](railways/revision.txt). Regenerate the native
 download pins with `python3 packaging/native_downloads.py ASSETS --write` on
 the staged assets.
+
+## New York subway stations
+
+[`nyc_subway.json`](railways/nyc_subway.json) holds the 280 underground stations of the
+New York City Subway and 1,138 stairs down to them from the sidewalk. It is a separate database
+under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), embedded in every build.
+
+- Where each entrance is, whether people may go in by it, and the stations' names, lines and
+  routes come from the Metropolitan Transportation Authority's
+  [Subway Entrances and Exits: 2024](https://data.ny.gov/d/i9wp-a4ja) and
+  [Subway Stations](https://data.ny.gov/d/39hk-dx4f) lists on New York State's open data site,
+  fetched December 28, 2026.
+- The platforms, their levels, the tracks and the years the stations opened are
+  [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)', via
+  [Overture Maps](https://overturemaps.org) release 2026-12-16.0, as are the streets and mapped
+  stairs that say which way an entrance faces. The buildings it keeps clear of are Overture's.
+- The ground is [USGS 3DEP](https://www.usgs.gov/3d-elevation-program)'s 1/3 arc-second
+  elevation, in the public domain.
+
+**What is real and what is not.** The place of each entrance, the length and bends of the
+platforms, how many there are, the tracks between them and which station lies over which are
+mapped. Nobody publishes the rest, so [the bake](../tools/bakers/bake_subway.py) works it out: each
+stair's direction (along its street, or as OSM draws it), the depths (as shallow as the levels
+and the other stations allow), the ticket halls, the passages and the stairs between floors. The
+median stair stands 1 m from the city's point for it. Narrow platforms are widened to 3.7 m so that a
+stair fits. Stations one level down with platforms at both sides have no ticket hall: their
+stairs lead straight to the platform, as the first subway's do.
+
+**What is left out.** Stations above the ground or in an open cut; elevators, escalators and
+entrances inside buildings (where a station has no other, stairs stand on the sidewalk by the
+door); 30 stairs with no way in past the neighbouring stations; closed stations; and the
+passages between stations. Today's entrances stand in every year from the station's opening.
+West 4th Street and 145th Street are one station each here, with two halls one over the other.
+The lower platform of 50th Street on the Eighth Avenue line has no stair of its own, and is reached
+across the tracks.
+
+A row has its lengths in metres, `x` east and `y` north of `at`, and its depths under the datum,
+the lowest ground over it. `Station` in
+[`subway.rs`](../crates/timefly_core/src/transport/subway.rs) describes the fields. To make the
+table again, run `uv run --script tools/bakers/bake_subway.py fetch CACHE`, then `bake CACHE`.
 
 ## Street cable cars and funiculars
 
