@@ -1,5 +1,5 @@
 //! Marks that show rare animals and boats from the air: penguin colonies and walrus haulouts
-//! ([`super::colonies`]), rare land animals of every era ([`super::sightings`]), the sea's animals
+//! and paddocks ([`super::colonies`]), rare land animals of every era ([`super::sightings`]), the sea's animals
 //! ([`super::aquatic`], and [`super::roamers`] under it, for the nymph too) and the boats on coasts
 //! and sea lanes ([`crate::ships`]).
 //!
@@ -76,6 +76,15 @@ pub fn haulout_look(herd: Herd) -> Look {
         dots,
         floor_m,
         ..sightings::WALRUSES
+    }
+}
+
+/// `look` for one animal at its own place: a herd whose every place is known shows as it stands.
+pub fn alone(look: Look) -> Look {
+    Look {
+        dots: 1,
+        floor_m: 0.0,
+        ..look
     }
 }
 
@@ -458,6 +467,10 @@ impl Marked<'_, '_> {
             Some(Mark::on_land(spot, haulout_look(h.herd), 0.0))
         }));
         if let Some(models) = &self.models {
+            marks.extend(self.colonies.penned.iter().map(|p| {
+                let kind = model_index(timefly_core::fauna::Creature::Fossil(p.animal));
+                Mark::on_land(p.at, alone(models.land_marks[kind]), p.yaw)
+            }));
             marks.extend(
                 self.sightings
                     .all()
@@ -1013,10 +1026,12 @@ mod tests {
     }
 
     #[test]
-    fn marked_all_collects_colonies_and_haulouts() {
+    fn marked_all_collects_colonies_haulouts_and_penned_herds() {
         use bevy::ecs::system::RunSystemOnce;
         use timefly_core::deep_time::YearsBp;
+        use timefly_core::fauna::cenozoic::Species;
         use timefly_core::fauna::haulouts::HauledOut;
+        use timefly_core::fauna::paddocks::Penned;
         use timefly_core::geo::RenderDir;
         use timefly_core::region::grid::{Field, RegionSpec};
         let field = Field::dry(4, 1000.0, vec![0.0; 16], vec![[0; 4]; 16]);
@@ -1035,7 +1050,19 @@ mod tests {
                 herd: Herd::Few,
                 groups: vec![DVec3::new(-5.0, 0.0, 8.0)],
             }],
+            penned: [30.0, 41.0]
+                .map(|x| Penned {
+                    animal: Species::Bison,
+                    at: DVec3::new(x, 0.0, 0.0),
+                    yaw: 0.5,
+                    seed: 1,
+                })
+                .to_vec(),
             looked_for: 0,
+        });
+        world.insert_resource(Models {
+            parts: Vec::new(),
+            land_marks: vec![haulout_look(Herd::Tens); drinking::BASE],
         });
         world.init_resource::<sightings::Sightings>();
         world.init_resource::<Ships>();
@@ -1043,10 +1070,16 @@ mod tests {
         let marks = world
             .run_system_once(move |marked: Marked| marked.all(&g, DVec3::new(0.0, 500.0, 0.0)))
             .unwrap();
-        assert_eq!(marks.len(), 2);
+        assert_eq!(marks.len(), 4);
         assert_eq!(marks[0].at, DVec3::new(10.0, 0.0, 20.0));
         assert_eq!(marks[0].look, COLONY);
         assert_eq!(marks[1].at, DVec3::new(-5.0, 0.0, 8.0));
         assert_eq!(marks[1].look, haulout_look(Herd::Few));
+        // Each animal of a penned herd has one mark, where it stands and as it is turned.
+        for (mark, x) in marks[2..].iter().zip([30.0, 41.0]) {
+            assert_eq!((mark.at.x, mark.yaw), (x, 0.5));
+            assert_eq!(mark.look, alone(haulout_look(Herd::Tens)));
+            assert_eq!((mark.look.dots, mark.look.floor_m), (1, 0.0));
+        }
     }
 }

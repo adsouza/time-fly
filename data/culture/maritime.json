@@ -443,6 +443,36 @@
       ]
     },
     {
+      "id": "harbour-catamaran",
+      "name": "Harbor ferry",
+      "era": ["2017 CE", "present"],
+      "hull": { "length_m": 26.0, "beam_m": 8.0, "draft_m": 1.9 },
+      "speed_mps": 12.9,
+      "look": "A white aluminium catamaran with a band of dark windows round a long cabin, a wheelhouse forward on the upper deck, open seats behind it, and blue waves along its sides.",
+      "calls": [
+        "one size: the first boats, for 150 passengers; the later ones for 350 are as long and broader"
+      ],
+      "citations": [
+        "Incat Crowther, 26 m passenger ferry for NYC Ferry. https://www.incatcrowther.com/ships/ferries/commuter/ic16019/",
+        "Wikipedia, NYC Ferry. https://en.wikipedia.org/wiki/NYC_Ferry"
+      ]
+    },
+    {
+      "id": "commuter-ferry",
+      "name": "Commuter ferry",
+      "era": ["1986 CE", "present"],
+      "hull": { "length_m": 25.0, "beam_m": 7.6, "draft_m": 1.8 },
+      "speed_mps": 10.3,
+      "look": "A blunt white boat boarded over the bow, with a dark blue hull, a glazed lower deck, a small wheelhouse forward and open benches on top.",
+      "calls": [
+        "size: a call, by the boats at Hoboken and Weehawken in aerial photographs of 2023",
+        "speed: 20 knots"
+      ],
+      "citations": [
+        "Wikipedia, NY Waterway. https://en.wikipedia.org/wiki/NY_Waterway"
+      ]
+    },
+    {
       "id": "dugout-canoe",
       "name": "Dugout canoe",
       "era": ["8000 BCE", "present"],
@@ -2665,6 +2695,28 @@
       "traffic_per_100km": 0.3,
       "calls": ["era: from the Pacific Mail's first crossing to Yokohama and Hong Kong (the Colorado, 1 January 1867) until the container ships"],
       "citations": ["Tate, E. M. (1986). Transpacific Steam: The Story of Steam Navigation from the Pacific Coast of North America to the Far East and the Antipodes, 1867-1941. New York: Cornwall Books."]
+    },
+    {
+      "id": "nyc-ferry",
+      "type": "harbour-catamaran",
+      "culture": "New Yorker",
+      "water": { "kind": "ferries", "network": "nyc-ferry" },
+      "era": ["2017 CE", "present"],
+      "citations": [
+        "The five routes since December 2025: NYC Ferry. https://ferry.nyc/blog/systemwide-route-specific-changes-now-in-effect"
+      ]
+    },
+    {
+      "id": "ny-waterway",
+      "type": "commuter-ferry",
+      "culture": "New Yorker",
+      "water": { "kind": "ferries", "network": "ny-waterway" },
+      "era": ["2009 CE", "present"],
+      "note": "Its boats have crossed the Hudson since 1986; the landings and routes in the ferry table are today's, the last of them (Brookfield Place) open since 2009.",
+      "citations": [
+        "OpenStreetMap contributors, NY Waterway's route relations. https://www.openstreetmap.org/copyright",
+        "Wikipedia, NY Waterway. https://en.wikipedia.org/wiki/NY_Waterway"
+      ]
     },
     {
       "id": "dover-calais-ferry",

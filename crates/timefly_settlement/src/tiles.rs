@@ -40,12 +40,14 @@ use timefly_core::geo::render_to_geo;
 use timefly_core::landuse::{Arrival, LandUseSteps, sample};
 
 use timefly_core::region::grid::RegionGrid;
-use timefly_core::settlement::city::civic::Ground;
+use timefly_core::settlement::city::civic::{Ground, Marks};
 use timefly_core::settlement::city::playgrounds::Playground;
 use timefly_core::settlement::city::street_rows::street_rows;
 use timefly_core::settlement::city::survey::SurveyGround;
 use timefly_core::settlement::city::{footprint, harappan, skyline};
-use timefly_core::settlement::layout::{FORM_HOUSE, FORM_MOUND, FORM_SPHERE, MATERIAL_MONUMENT};
+use timefly_core::settlement::layout::{
+    FORM_HOUSE, FORM_MOUND, FORM_SPHERE, MATERIAL_MONUMENT, OrientedRect,
+};
 use timefly_core::settlement::{
     Building, Climate, DocumentedSite, Layout, Site, SiteCarry, SiteInputs, SiteOrigin, SiteScan,
     SiteTile, Style, WaterFit, add_landing, architecture::regional_layout, climate_at,
@@ -705,6 +707,8 @@ pub struct TileLayout {
     /// Its mapped car parks, pitches and schoolyards, for the paint
     /// ([`SettlementField::with_grounds`]).
     pub mapped_grounds: Vec<Ground>,
+    /// The nets, hoops, walls and fences of its mapped courts ([`crate::courts`]).
+    pub courts: Vec<crate::courts::PlacedCourts>,
     /// Scattered onshore oilfield pads inside this tile ([`crate::oilfields`]).
     pub oil_pads: Vec<crate::oilfields::PlacedOilPad>,
 }
@@ -746,7 +750,8 @@ pub struct SettlementSource {
     /// when a tile first streams present-day buildings. Shared by the source's clones, one a
     /// tile job, so the region projects them once.
     mapped_playgrounds: Arc<std::sync::OnceLock<Vec<Playground>>>,
-    /// The region's mapped grounds ([`timefly_core::settlement::city::mapped_grounds`]), read
+    /// The region's mapped grounds and courts ([`timefly_core::settlement::city::mapped_grounds`],
+    /// [`timefly_core::settlement::city::courts`]), read
     /// with its mapped playgrounds.
     mapped_grounds: Arc<std::sync::OnceLock<Vec<Ground>>>,
     /// Active onshore oilfields projected into this region.
@@ -843,14 +848,22 @@ impl SettlementSource {
         })
     }
 
-    /// The region's mapped grounds (region-local).
+    /// The region's mapped grounds, then its mapped courts (region-local).
     fn mapped_grounds(&self) -> &[Ground] {
         self.mapped_grounds.get_or_init(|| {
-            timefly_core::settlement::city::mapped_grounds::region_grounds(
-                timefly_core::settlement::city::mapped_grounds::shipped(),
-                &self.grid.spec.frame().basis(),
+            use timefly_core::settlement::city::{courts, mapped_grounds};
+            let basis = self.grid.spec.frame().basis();
+            let mut grounds = mapped_grounds::region_grounds(
+                mapped_grounds::shipped(),
+                &basis,
                 MAPPED_PLAYGROUND_REACH_M,
-            )
+            );
+            grounds.extend(courts::region_courts(
+                courts::shipped(),
+                &basis,
+                MAPPED_PLAYGROUND_REACH_M,
+            ));
+            grounds
         })
     }
 
@@ -1032,8 +1045,10 @@ pub struct TileJob {
     playgrounds: Vec<crate::playgrounds::PlacedPlayground>,
     mapped_playgrounds: Vec<Playground>,
     mapped_grounds: Vec<Ground>,
+    courts: Vec<crate::courts::PlacedCourts>,
     oil_pads: Vec<crate::oilfields::PlacedOilPad>,
     oilfields_laid: bool,
+    paddocks_laid: bool,
     moorings: crate::marina::Moorings,
     modern_coverage: Option<Vec<[DVec2; 2]>>,
     placed_modern_ground: SurveyGround,
@@ -1656,8 +1671,10 @@ impl TileJob {
             playgrounds: Vec::new(),
             mapped_playgrounds: Vec::new(),
             mapped_grounds: Vec::new(),
+            courts: Vec::new(),
             oil_pads: Vec::new(),
             oilfields_laid: false,
+            paddocks_laid: false,
             moorings: Default::default(),
             modern_coverage: None,
             placed_modern_ground: SurveyGround::default(),
@@ -1721,6 +1738,11 @@ impl TileJob {
             self.inputs
                 .step(source, self.key, &mut self.survey, &mut self.buildings);
             return false;
+        }
+        // Before the layouts, whose houses and lanes keep off them.
+        if !self.paddocks_laid {
+            self.paddocks_laid = true;
+            crate::paddocks::lay(source, self.key, &mut self.survey);
         }
         let basis = source.grid.spec.frame().basis();
         let stage = std::mem::replace(&mut self.stage, Stage::Done);
@@ -2867,7 +2889,13 @@ impl TileJob {
             source,
             &ground,
         );
-        crate::street_trees::plant(&mut self.survey, &self.buildings, gen_edges, source, &rect);
+        crate::street_trees::plant(
+            &mut self.survey,
+            (&self.buildings, &self.courts),
+            gen_edges,
+            source,
+            &rect,
+        );
     }
 }
 
@@ -3353,8 +3381,9 @@ impl TileJob {
             };
             let axis = DVec2::new(core.yaw.cos(), -core.yaw.sin());
             let (at, half) = (DVec2::new(x, z), DVec2::from(core.half));
-            // Of a park's pitches only the ball fields are painted: the plain ones overlap them.
-            let on_lawn = g.home.is_some() && source.works.on_park_lawn(at, axis, half);
+            // Of a park's pitches only the ball fields and the courts are painted: the plain ones
+            // overlap them.
+            let on_lawn = g.marks.is_some() && source.works.on_park_lawn(at, axis, half);
             // A church stands in its own churchyard: the graves go round it.
             let churchyard = g.surface == timefly_core::settlement::city::Surface::Graves
                 && source.works.stands_in(at, axis, g.rect.half.into());
@@ -3370,6 +3399,7 @@ impl TileJob {
                 continue;
             }
             self.mapped_grounds.push(*g);
+            self.stand_courts(source, g, &core);
             // A city core's plaza (a mapped car park, `mapped_grounds::Kind::Plaza`) has its
             // trees and benches, unless a mapped building stands on it (a multi-storey car park).
             if g.surface == timefly_core::settlement::city::Surface::Plaza
@@ -3387,6 +3417,45 @@ impl TileJob {
                     }));
             }
         }
+    }
+
+    /// Stands the nets, hoops, walls and fences of `g`'s courts, if it has any, unless a mapped
+    /// building stands on their `core` (a covered court, a stadium's).
+    fn stand_courts(&mut self, source: &SettlementSource, g: &Ground, core: &OrientedRect) {
+        let Some(Marks::Courts(courts)) = g.marks else {
+            return;
+        };
+        let blocks = &self.survey.blocks;
+        if blocks.overlaps_outline(core) {
+            return;
+        }
+        let reach = |r: &OrientedRect| r.half[0].hypot(r.half[1]);
+        let near: Vec<&OrientedRect> = source
+            .mapped_grounds()
+            .iter()
+            // Two fenced blocks side by side share the ground between them, as a park's rows of
+            // tennis courts do. An unfenced one is outside the other's fence.
+            .filter(|o| matches!(o.marks, Some(Marks::Courts(c)) if c.has_fence()))
+            .filter(|o| o.rect != g.rect)
+            .map(|o| &o.rect)
+            .filter(|r| {
+                let apart = DVec2::from(r.centre).distance(g.rect.centre.into());
+                apart < reach(r) + reach(&g.rect) + 2.0
+            })
+            .collect();
+        self.courts.push(crate::courts::PlacedCourts::new(
+            g.rect,
+            courts,
+            |x, z| drawn_ground_m(&source.grid, &source.settings, x, z, 0),
+            |x, z| {
+                near.iter().any(|r| r.contains(x, z, 0.0))
+                    || blocks.overlaps_outline(&OrientedRect {
+                        centre: [x, z],
+                        half: [0.5; 2],
+                        yaw: g.rect.yaw,
+                    })
+            },
+        ));
     }
 
     fn step_modern(&mut self, source: &SettlementSource) {
@@ -3636,6 +3705,7 @@ impl TileJob {
             playgrounds: self.playgrounds,
             mapped_playgrounds: self.mapped_playgrounds,
             mapped_grounds: self.mapped_grounds,
+            courts: self.courts,
             oil_pads: self.oil_pads,
         }
     }
@@ -4722,7 +4792,7 @@ mod stream_tests {
             },
             surface: timefly_core::settlement::city::Surface::Graves,
             verge_m: 0.,
-            home: None,
+            marks: None,
         };
         assert!(source.mapped_grounds.set(vec![graves]).is_ok());
         let mut job = TileJob::new(&source, SettlementTileKey { ix: 0, iz: 0 });
@@ -4799,7 +4869,7 @@ mod stream_tests {
             },
             surface,
             verge_m: 0.,
-            home: None,
+            marks: None,
         };
         use timefly_core::settlement::city::Surface::{Asphalt, Graves};
         let painted = |g: Ground| {
@@ -4831,7 +4901,7 @@ mod stream_tests {
             },
             surface: timefly_core::settlement::city::Surface::Asphalt,
             verge_m: 0.,
-            home: None,
+            marks: None,
         };
         let (inside, near, far) = (
             ground(1_000., 1_000.),
@@ -4861,7 +4931,7 @@ mod stream_tests {
             },
             surface: timefly_core::settlement::city::Surface::Plaza,
             verge_m: 0.,
-            home: None,
+            marks: None,
         };
         assert!(source.mapped_grounds.set(vec![plaza]).is_ok());
         let mut job = TileJob::new(&source, SettlementTileKey { ix: 0, iz: 0 });
@@ -4874,6 +4944,69 @@ mod stream_tests {
             timefly_core::settlement::city::playgrounds::Era::Plaza
         );
         assert_eq!(p.park, plaza.rect);
+    }
+
+    /// Mapped courts are painted and have their nets and fences, but for a block with a mapped
+    /// building on it, which is painted alone.
+    #[test]
+    fn mapped_courts_stand_unless_a_building_does() {
+        use timefly_core::settlement::city::courts::{Courts, Layout as Game, Look};
+        let source = crate::test_support::flat_source_at(0., 0., 30.);
+        let courts = |x: f64| Ground {
+            rect: OrientedRect {
+                centre: [x, 1_000.],
+                half: [18., 17.],
+                yaw: 0.3,
+            },
+            surface: timefly_core::settlement::city::Surface::Concrete,
+            verge_m: 0.,
+            marks: Some(Marks::Courts(Courts {
+                layout: Game::Tennis,
+                look: Look::Green,
+                count: [1, 2],
+                fenced: false,
+            })),
+        };
+        let (open, covered) = (courts(1_000.), courts(1_200.));
+        assert!(source.mapped_grounds.set(vec![open, covered]).is_ok());
+        let mut job = TileJob::new(&source, SettlementTileKey { ix: 0, iz: 0 });
+        let hall = covered.rect.corners().map(DVec2::from);
+        Arc::make_mut(&mut job.survey.blocks).insert_outline(&hall);
+        job.seat_mapped_grounds(&source);
+        assert_eq!(job.mapped_grounds, [open, covered]);
+        let stood: Vec<_> = job.courts.iter().map(|c| c.rect).collect();
+        assert_eq!(stood, [open.rect]);
+    }
+
+    #[test]
+    fn a_cage_keeps_its_fence_beside_an_open_court() {
+        use timefly_core::settlement::city::courts::{Courts, Layout as Game, Look};
+        let runs = |neighbour_fenced: bool| {
+            let source = crate::test_support::flat_source_at(0., 0., 30.);
+            let court = |x: f64, fenced: bool| Ground {
+                rect: OrientedRect {
+                    centre: [x, 1_000.],
+                    half: [11., 7.],
+                    yaw: 0.,
+                },
+                surface: timefly_core::settlement::city::Surface::Concrete,
+                verge_m: 0.,
+                marks: Some(Marks::Courts(Courts {
+                    layout: Game::Basketball,
+                    look: Look::Asphalt,
+                    count: [1, 1],
+                    fenced,
+                })),
+            };
+            let cage = court(1_000., true);
+            let grounds = vec![cage, court(1_022., neighbour_fenced)];
+            assert!(source.mapped_grounds.set(grounds).is_ok());
+            let mut job = TileJob::new(&source, SettlementTileKey { ix: 0, iz: 0 });
+            job.seat_mapped_grounds(&source);
+            let cage = job.courts.iter().find(|c| c.rect == cage.rect).unwrap();
+            cage.fence_m()
+        };
+        assert!(runs(false) > runs(true) + 10.);
     }
 
     /// 1929, 1950 and 1991 draw the mapped cemeteries alone; earlier stops none (today's come
@@ -4895,13 +5028,13 @@ mod stream_tests {
             rect: rect(1_000.),
             surface: timefly_core::settlement::city::Surface::Graves,
             verge_m: 0.,
-            home: None,
+            marks: None,
         };
         let car_park = Ground {
             rect: rect(2_000.),
             surface: timefly_core::settlement::city::Surface::Asphalt,
             verge_m: 0.,
-            home: None,
+            marks: None,
         };
         assert!(source.mapped_grounds.set(vec![graves, car_park]).is_ok());
         let mut job = TileJob::new(&source, SettlementTileKey { ix: 0, iz: 0 });

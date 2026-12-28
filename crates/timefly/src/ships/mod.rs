@@ -33,10 +33,12 @@
 pub mod below;
 pub mod boating;
 pub mod craft;
+mod ferry;
 mod gondola;
 pub mod harbour;
 mod ice;
 pub mod kits;
+pub mod landing;
 pub mod meshes;
 mod rowboat;
 pub mod submarine;
@@ -108,14 +110,15 @@ pub fn sails(v: &Vessel, age: YearsBp) -> bool {
 }
 
 /// `v`'s route on an era's continental pass: its river's ([`river_route`]), its lane's
-/// ([`lane_route`]) or its lake's ([`lake_route`]). A boating place's vessels have none.
+/// ([`lane_route`]) or its lake's ([`lake_route`]). A boating place's vessels and
+/// harbour ferries have none.
 pub fn vessel_route(v: &Vessel, era: &EraHydrology) -> Result<Route, RouteError> {
     match &v.water {
         Water::River { .. } => river_route(&era.lattice, &era.rivers, &v.water, &v.hull),
         Water::Coast { .. } | Water::SeaLane { .. } => lane_route(&v.water, |d| era.ocean_tap(d)),
         Water::Lake { .. } => lake_route(&v.water, |d| era.lake_tap(d).is_some()),
         // Its boats go on rounds ([`boating`]).
-        Water::Boating { .. } => Err(RouteError::NoRiver),
+        Water::Boating { .. } | Water::Ferries { .. } => Err(RouteError::NoRiver),
     }
 }
 
@@ -360,6 +363,8 @@ pub struct ShipAssets {
     puff: Handle<Mesh>,
     smoke: Handle<StandardMaterial>,
     pub kits: Vec<Option<KitAssets>>,
+    /// Each [`craft::Finish`]'s, in [`craft::Finish::ALL`]'s order.
+    pub finishes: [Handle<StandardMaterial>; 4],
     pub wake: Handle<Mesh>,
     pub foam: Handle<StandardMaterial>,
 }
@@ -470,7 +475,7 @@ fn craft_assets(
     v: &Vessel,
     meshes: &mut Assets<Mesh>,
     paint: &Handle<StandardMaterial>,
-    finishes: &[Handle<StandardMaterial>; 3],
+    finishes: &[Handle<StandardMaterial>; 4],
 ) -> Option<KitAssets> {
     let craft = craft::craft(&v.type_id, &v.hull)?;
     let look = |finish| {
@@ -542,6 +547,7 @@ pub(crate) fn load_ship_assets(
             craft::Finish::Gloss => (0.28, 0.0, 0.05),
             craft::Finish::Matte => (0.85, 0.0, 0.16),
             craft::Finish::Metal => (0.35, 0.6, 0.3),
+            craft::Finish::White => (0.4, 0.0, 0.93),
         };
         materials.add(StandardMaterial {
             perceptual_roughness: roughness,
@@ -641,6 +647,7 @@ pub(crate) fn load_ship_assets(
             ..default()
         }),
         kits,
+        finishes,
         wake: meshes.add(wake::wake_mesh()),
         foam,
     });
@@ -689,7 +696,9 @@ pub fn add_headless_ship_systems(app: &mut App) {
                 harbour::moor_boats,
                 boating::stream_boating,
                 boating::clear_stages,
+                boating::clear_ferry_ways,
                 boating::pose_boating,
+                boating::pose_landings,
                 pose_ships,
                 ride_swell,
                 drift_smoke,

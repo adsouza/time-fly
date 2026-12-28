@@ -46,6 +46,7 @@ fn survey<'a>(view: &'a Land<'a>, plants: &'a [Plant]) -> Survey<'a> {
         marked: None,
         colony: None,
         haulout: Vec::new(),
+        penned: Vec::new(),
         survey_shores: false,
     }
 }
@@ -103,6 +104,35 @@ fn a_colony_tile_always_has_its_penguins() {
         Placement::Whole { at, .. } | Placement::Dipped { at, .. } =>
             (at.x.abs()).max(at.z.abs()) < 30.,
     }));
+}
+
+#[test]
+fn a_penned_herd_has_its_tile_to_itself() {
+    use timefly_core::fauna::cenozoic::Species;
+    let bank = ground(YearsBp(0.));
+    let v = bank.land();
+    let plants = [shrub(5., 5., 1.0, 11)];
+    let mut s = survey(&v, &plants);
+    s.survey_shores = true;
+    s.penned = [(-9., 21), (8., 22)]
+        .map(|(x, seed)| Penned {
+            animal: Species::Bison,
+            at: DVec3::new(x, 120., 3.),
+            yaw: 0.4,
+            seed,
+        })
+        .to_vec();
+    let bison = model_index(Creature::Fossil(Species::Bison));
+    let expected: Vec<_> = (s.penned.iter())
+        .map(|p| Placement::Whole {
+            kind: bison,
+            at: p.at,
+            yaw: p.yaw,
+            scale: 1.,
+            seed: p.seed,
+        })
+        .collect();
+    assert_eq!(decide(&s), expected);
 }
 
 #[test]
@@ -240,6 +270,7 @@ mod properties {
                 marked: None,
                 colony: None,
         haulout: Vec::new(),
+        penned: Vec::new(),
                 survey_shores: false,
             };
             let first = decide(&s);

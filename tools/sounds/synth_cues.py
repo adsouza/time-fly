@@ -4,7 +4,8 @@
 
 Writes animals/boom_1.ogg (a big flightless bird's low boom: ostriches, emus, terror birds),
 animals/llama_hum_1.ogg (a llama's closed-mouth hum) and ambient/wind.ogg (a seamless 16 s loop
-of gusting wind, the bed under everything). All are deterministic; ffmpeg encodes them
+of gusting wind, the bed under everything) and vehicles/subway_chime.ogg (two falling notes before
+a subway car's doors close). All are deterministic; ffmpeg encodes them
 as the other cues are (mono 44.1 kHz Vorbis q2, data/sounds/README.md). Their ledger entries in
 data/sounds/manifest.json point at this script.
 """
@@ -96,6 +97,17 @@ def wind():
     return rush + 0.35 * whistle
 
 
+def subway_chime():
+    """Two struck notes a major third apart, the lower second."""
+    out = np.zeros(int(1.5 * SR))
+    for start, pitch in [(0.0, 740.0), (0.42, 587.3)]:
+        n = len(out) - int(start * SR)
+        t = np.arange(n) / SR
+        note = tone(np.full(n, pitch), n, [1.0, 0.18, 0.1, 0.03])
+        out[-n:] += note * np.exp(-t / 0.33) * smooth_env(n, 0.006, 0.2)
+    return out
+
+
 def write(x, path):
     x = x / np.abs(x).max() * 10 ** (-1 / 20)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -109,6 +121,7 @@ def write(x, path):
 def main():
     root = sys.argv[1]
     write(boom(), os.path.join(root, "animals/boom_1.ogg"))
+    write(subway_chime(), os.path.join(root, "vehicles/subway_chime.ogg"))
     write(llama_hum(), os.path.join(root, "animals/llama_hum_1.ogg"))
     write(wind(), os.path.join(root, "ambient/wind.ogg"))
 

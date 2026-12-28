@@ -1,5 +1,6 @@
-//! The boats of boating places in region worlds (Venice's gondolas and water buses): the shell over
-//! [`timefly_core::maritime::rounds`].
+//! The boats of boating places in region worlds (Venice's gondolas and water buses) and harbour
+//! ferries (New York's): the shell over [`timefly_core::maritime::rounds`] and
+//! [`timefly_core::maritime::ferries`].
 //!
 //! - **Building** ([`stream_boating`]): once the region's boats are on its grid, each place in it
 //!   ([`timefly_core::maritime::BoatingPlace`]) whose canals hold water at that year gets the
@@ -10,10 +11,12 @@
 //! - **Pools** ([`Pool`]) belong to a landmark: their boats come with it and float at its own level.
 //! - **Berths** are [`harbour::Moored`] boats without their rowers. Those under a mapped landing
 //!   stage are cast off when its settlement tile shows ([`clear_stages`]).
+//! - **Landings** ([`landing`]) stand wherever a ferry shown calls.
 
 use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll, Waker};
 
+use bevy::camera::visibility::RenderLayers;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use timefly_core::discoveries::Find;
@@ -21,10 +24,11 @@ use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::geo::{GeoDir, geo_to_render};
 use timefly_core::landmarks::canals::{Piece, for_region, shipped_courses, shoal_m};
 use timefly_core::landmarks::{self, Placed, for_region_in, pools, table};
+use timefly_core::maritime::ferries::{self, shipped_ferries};
 use timefly_core::maritime::harbours::Berth;
 use timefly_core::maritime::motion::{slot_seed, sway};
 use timefly_core::maritime::rounds::{
-    Channel, Lake, Pose, Service, Traffic, on_pond, pool_traffic, traffic,
+    Channel, Fleet, Lake, Pose, Service, Traffic, on_pond, pool_traffic, traffic,
 };
 use timefly_core::maritime::{
     BoatingPlace, Pond, Pool, Vessel, Water, shipped_table, shipped_vessels,
@@ -37,11 +41,12 @@ use timefly_core::work::Checkpoint;
 use super::harbour::Moored;
 use super::{
     BoatPose, ShipAssets, ShipStroke, Ships, TRACE_BUDGET, WAKE_LIFT_M, craft, dropped, inside,
-    kit_heights, over_water, spawn_hull, spawn_wake, wake_placement, wake_size,
+    kit_heights, landing, over_water, range_to, spawn_hull, spawn_wake, wake_placement, wake_size,
 };
 use crate::application::flight::FlyEye;
 use crate::render_origin::RenderOrigin;
 use crate::scene::RegionCamera;
+use crate::scene::TERRAIN_LAYER;
 use crate::scene::obstacles::OBSTACLE_REACH_M;
 use crate::settlement::SettlementTiles;
 use crate::spotting::Spottable;
@@ -65,7 +70,14 @@ pub struct Shown {
     pub pond: Option<&'static Pond>,
 }
 
-type Work = std::pin::Pin<Box<dyn Future<Output = Vec<Shown>> + Send>>;
+/// A landing where the region's ferries call.
+struct Stage {
+    model: landing::Model,
+    level_m: f32,
+}
+
+type Built = (Vec<Shown>, Vec<Stage>);
+type Work = std::pin::Pin<Box<dyn Future<Output = Built> + Send>>;
 
 /// The boating places' boats of the shown region.
 #[derive(Resource, Default)]
@@ -74,6 +86,7 @@ pub struct Boating {
     built: bool,
     work: Option<Mutex<Work>>,
     shown: Vec<Shown>,
+    stages: Vec<Stage>,
     entities: Vec<Entity>,
 }
 
@@ -102,7 +115,11 @@ pub struct OnRound {
     pub wake: Option<Entity>,
 }
 
-/// The boats near enough to the fly to run into.
+/// A landing, by its index in [`Boating`]'s stages.
+#[derive(Component)]
+pub struct FerryLanding(usize);
+
+/// The boats and landings near enough to the fly to run into.
 #[derive(Resource, Default)]
 pub struct BoatingObstacles(pub Vec<Obstacle>);
 
@@ -338,9 +355,66 @@ async fn canal_traffic(
     shown.collect()
 }
 
+/// The traffic of every ferry route that lies in the region of `spec`, and the landings its boats
+/// call at.
+async fn ferries_in(
+    grid: &RegionGrid,
+    checkpoint: &mut impl Checkpoint,
+) -> (Vec<Shown>, Vec<Stage>) {
+    let spec = &grid.spec;
+    let table = shipped_ferries();
+    let mut out = Vec::new();
+    let mut called = Vec::new();
+    for route in &table.routes {
+        let sails = |v: &Vessel| {
+            matches!(&v.water, Water::Ferries { network } if *network == route.network)
+                && v.in_era(spec.snapshot)
+        };
+        let Some(vessel) = shipped_vessels().iter().position(sails) else {
+            continue;
+        };
+        let Vessel {
+            hull, speed_mps, ..
+        } = &shipped_vessels()[vessel];
+        let near = |at| local(spec, at).filter(|p| inside(*p));
+        let round = ferries::round(table, route, hull, *speed_mps, near, checkpoint).await;
+        let Some(round) = round else {
+            continue;
+        };
+        out.push(Shown {
+            vessel,
+            traffic: Traffic {
+                fleet: Fleet {
+                    hull: *hull,
+                    speed_mps: *speed_mps,
+                    headway_s: route.headway_s(),
+                },
+                rounds: vec![round],
+                berths: Vec::new(),
+            },
+            level_m: None,
+            pond: None,
+        });
+        called.extend(route.calls.iter().map(|c| c.landing.as_str()));
+    }
+    let mut stages = Vec::new();
+    for one in &table.landings {
+        if called.contains(&one.id.as_str())
+            && let Some(model) = landing::model(one, |at| local(spec, at))
+            && !model.parts.is_empty()
+        {
+            let level_m = blended_water(grid, model.at_m.x, model.at_m.y).level_m;
+            stages.push(Stage { model, level_m });
+        }
+        checkpoint.checkpoint().await;
+    }
+    (out, stages)
+}
+
 /// Builds the region's boating places and clears them as the region's boats change.
 pub fn stream_boating(
     mut commands: Commands,
+    mut meshes: ResMut<Assets<Mesh>>,
     ships: Res<Ships>,
     assets: Option<Res<ShipAssets>>,
     mut boating: ResMut<Boating>,
@@ -358,11 +432,13 @@ pub fn stream_boating(
     let (Some(grid), Some(assets), false) = (&boating.grid, assets, boating.built) else {
         return;
     };
-    let spec = grid.spec;
     let work = boating.work.get_or_insert_with(|| {
+        let grid = grid.clone();
         Mutex::new(Box::pin(async move {
             let mut slice = Slice::new(SharedBudget::new(TRACE_BUDGET));
-            let shown = traffic_in(spec, &mut slice).await;
+            let mut shown = traffic_in(grid.spec, &mut slice).await;
+            let (ferries, stages) = ferries_in(&grid, &mut slice).await;
+            shown.extend(ferries);
             slice.record();
             if !shown.is_empty() {
                 info!(
@@ -371,11 +447,12 @@ pub fn stream_boating(
                     "boating places' rounds worked out"
                 );
             }
-            shown
+            (shown, stages)
         }))
     });
     let mut cx = Context::from_waker(Waker::noop());
-    let Poll::Ready(mut shown) = work.get_mut().unwrap().as_mut().poll(&mut cx) else {
+    let Poll::Ready((mut shown, mut stages)) = work.get_mut().unwrap().as_mut().poll(&mut cx)
+    else {
         return;
     };
     for one in &mut shown {
@@ -444,8 +521,27 @@ pub fn stream_boating(
             "boats of a boating place"
         );
     }
+    for (k, stage) in stages.iter_mut().enumerate() {
+        let root = (FerryLanding(k), Transform::default(), Visibility::Hidden);
+        let root = commands.spawn(root).id();
+        for (finish, mesh) in stage.model.parts.drain(..) {
+            let look = craft::Finish::ALL.iter().position(|f| *f == finish);
+            commands.spawn((
+                ChildOf(root),
+                Mesh3d(meshes.add(mesh)),
+                MeshMaterial3d(assets.finishes[look.expect("every finish is listed")].clone()),
+                RenderLayers::layer(TERRAIN_LAYER),
+                range_to(LANDING_RANGE_M),
+            ));
+        }
+        boating.entities.push(root);
+    }
     boating.shown = shown;
+    boating.stages = stages;
 }
+
+/// Landings are drawn to this far off (m).
+const LANDING_RANGE_M: f32 = 6_000.0;
 
 fn voice(v: &Vessel) -> crate::audio::Voice {
     use crate::audio::{Cue, Voice};
@@ -486,6 +582,33 @@ pub fn clear_stages(
             yaw: -m.berth.heading.y.atan2(m.berth.heading.x),
         };
         if decks.iter().any(|deck| deck.overlaps(&bounds)) {
+            commands.entity(entity).despawn();
+        }
+    }
+}
+
+/// How far (m) a moored boat's side stays from the middle of a ferry's way.
+const FERRY_WAY_M: f64 = 12.0;
+
+type NewInHarbour = Or<(Added<Moored>, Added<FerryLanding>)>;
+
+/// Casts off the harbour's moored boats that lie in a ferry's way.
+pub fn clear_ferry_ways(
+    mut commands: Commands,
+    boating: Res<Boating>,
+    boats: Query<(Entity, &Moored), Without<Berthed>>,
+    added: Query<(), NewInHarbour>,
+) {
+    if boating.stages.is_empty() || added.is_empty() {
+        return;
+    }
+    for (entity, m) in &boats {
+        let near_m = shipped_vessels()[m.vessel].hull.length_m / 2.0 + FERRY_WAY_M;
+        let rounds = boating.shown.iter().flat_map(|s| &s.traffic.rounds);
+        if rounds
+            .filter(|r| r.is_logged())
+            .any(|r| r.passes(m.berth.at_m, near_m))
+        {
             commands.entity(entity).despawn();
         }
     }
@@ -536,6 +659,52 @@ type Wakes<'w, 's> = Query<
     (&'static mut Transform, &'static mut Visibility),
     (Without<OnRound>, Without<ShipStroke>),
 >;
+
+/// Stands the ferries' landings on the water for this frame.
+pub fn pose_landings(
+    boating: Res<Boating>,
+    origin: Option<Res<RenderOrigin>>,
+    fly: FlyEye,
+    cameras: Query<&GlobalTransform, With<RegionCamera>>,
+    mut landings: Query<(&FerryLanding, &mut Transform, &mut Visibility)>,
+    mut obstacles: ResMut<BoatingObstacles>,
+) {
+    let origin = origin.map(|o| *o).unwrap_or_default();
+    let camera = cameras.iter().next().map(GlobalTransform::translation);
+    for (FerryLanding(k), mut transform, mut visibility) in &mut landings {
+        let Some(stage) = boating.stages.get(*k) else {
+            continue;
+        };
+        let at = origin.to_render(stage.foot());
+        *transform = Transform::from_translation(camera.map_or(at, |c| dropped(at, c)));
+        *visibility = Visibility::Inherited;
+    }
+    let Some(fly) = fly.spot() else {
+        return;
+    };
+    let here = fly.pos_m.xz();
+    for stage in &boating.stages {
+        if stage.model.at_m.distance(here) > STAGE_REACH_M {
+            continue;
+        }
+        let solid = stage.model.obstacles.iter();
+        let solid = solid.map(|o| landing::moved(o, stage.foot()));
+        obstacles
+            .0
+            .extend(solid.filter(|o| o.ground_distance_m(here) <= OBSTACLE_REACH_M));
+    }
+}
+
+/// No part of a landing lies farther than this (m) from its middle, and what is near it.
+const STAGE_REACH_M: f64 = 400.0;
+
+impl Stage {
+    /// Its middle on the water.
+    fn foot(&self) -> DVec3 {
+        let at = self.model.at_m;
+        DVec3::new(at.x, f64::from(self.level_m), at.y)
+    }
+}
 
 /// Nobody sees an oar move from farther off than this (m).
 const STROKE_RANGE_M: f32 = 1_200.0;
@@ -1000,5 +1169,97 @@ mod tests {
         assert_eq!(world.query::<&OnRound>().iter(world).count(), 0);
         assert_eq!(world.query::<&Berthed>().iter(world).count(), 0);
         assert_eq!(world.query::<&ShipStroke>().iter(world).count(), 0);
+    }
+
+    /// Open sea.
+    fn harbour(lat: f64, lon: f64, year: i32) -> Arc<RegionGrid> {
+        let at = geo_to_render(latlon_to_geo(lat, lon));
+        let mut grid = level_grid(RegionSpec::new(at, YearsBp::of_year(year), 7));
+        let sea = &mut Arc::get_mut(&mut grid).unwrap().inner;
+        sea.elevation_m_mut().fill(-5.0);
+        sea.water_level_m_mut().fill(0.0);
+        grid
+    }
+
+    fn lines(grid: &RegionGrid) -> (Vec<Shown>, Vec<Stage>) {
+        bevy::tasks::block_on(ferries_in(grid, &mut ()))
+    }
+
+    /// New York has both operators' boats and a landing wherever they call; before their time and
+    /// elsewhere there are neither.
+    #[test]
+    fn new_yorks_ferries_come_with_their_landings() {
+        let (shown, stages) = lines(&harbour(40.7447, -73.9585, 2026));
+        assert_eq!(shown.len(), shipped_ferries().routes.len());
+        for kind in ["harbour-catamaran", "commuter-ferry"] {
+            assert!(shown.iter().any(|s| type_of(s) == kind), "{kind}");
+        }
+        // One stop is all on its mapped pier.
+        assert!(stages.len() >= 30, "{}", stages.len());
+        for stage in &stages {
+            assert!(!stage.model.parts.is_empty());
+            for o in &stage.model.obstacles {
+                let near_m = landing::moved(o, stage.foot()).ground_distance_m(stage.model.at_m);
+                assert!(near_m < STAGE_REACH_M - OBSTACLE_REACH_M, "{near_m} m off");
+            }
+        }
+        for (lat, lon, year) in [(40.7447, -73.9585, 1900), (45.4371, 12.3345, 2026)] {
+            let (shown, stages) = lines(&harbour(lat, lon, year));
+            assert!(shown.is_empty() && stages.is_empty(), "{lat} {lon} {year}");
+        }
+    }
+
+    /// The boats and landings stand on the water, a moored boat in their way is cast off and one
+    /// clear of it is not, and all go with the region.
+    #[test]
+    fn ferries_call_at_new_york_until_the_region_goes() {
+        use crate::ships::tests::{app, look_at};
+        let mut app = app();
+        let grid = harbour(40.7447, -73.9585, 2026);
+        look_at(&mut app, &grid);
+        for _ in 0..200_000 {
+            app.update();
+            if app.world().resource::<Boating>().built {
+                break;
+            }
+        }
+        // Rowing boats go about Central Park's lake too.
+        let shown = &app.world().resource::<Boating>().shown;
+        let is_ferry =
+            |one: &Shown| matches!(shipped_vessels()[one.vessel].water, Water::Ferries { .. });
+        let ferries: Vec<bool> = shown.iter().map(is_ferry).collect();
+        let ferry = shown.iter().find(|one| is_ferry(one)).expect("a ferry");
+        let way = ferry.traffic.rounds[0].pose(0.0, 26.0);
+        let moored = |at_m: DVec2| Moored {
+            vessel: 0,
+            berth: Berth {
+                at_m,
+                heading: DVec2::X,
+            },
+            seed: 0,
+            level_m: None,
+        };
+        let in_the_way = app.world_mut().spawn(moored(way.at_m)).id();
+        let clear = app.world_mut().spawn(moored(DVec2::splat(90_000.0))).id();
+        app.update();
+        app.update();
+        let world = app.world_mut();
+        assert!(world.get_entity(in_the_way).is_err());
+        assert!(world.get_entity(clear).is_ok());
+        let mut boats = world.query::<&OnRound>();
+        let sailing = boats.iter(world).filter(|boat| ferries[boat.shown]);
+        assert_eq!(sailing.count(), 31);
+        let mut landings = world.query::<(&FerryLanding, &Transform, &Visibility)>();
+        let landings: Vec<_> = landings.iter(world).collect();
+        assert!(landings.len() >= 30);
+        for (_, at, seen) in landings {
+            assert!(at.translation.y.abs() < 0.1, "{at:?}");
+            assert_ne!(*seen, Visibility::Hidden);
+        }
+        app.world_mut().remove_resource::<crate::scene::PlantView>();
+        app.update();
+        let world = app.world_mut();
+        assert_eq!(world.query::<&FerryLanding>().iter(world).count(), 0);
+        assert_eq!(world.query::<&OnRound>().iter(world).count(), 0);
     }
 }

@@ -8,6 +8,7 @@ pub mod escalator;
 pub mod historical;
 pub mod stock;
 pub mod subway;
+pub mod trucks;
 
 use crate::{
     deep_time::CalendarYear,

@@ -122,9 +122,13 @@ fn halved(texels: &[u8], [w, h]: [u32; 2]) -> Vec<u8> {
 
 /// The texture of `lettering`.
 pub(super) fn build_atlas(lettering: Lettering) -> Image {
-    let size = style(lettering).atlas.size();
-    let mut data = letter(lettering);
-    let mut level = data.clone();
+    with_smaller_copies(letter(lettering), style(lettering).atlas.size())
+}
+
+/// A texture of the sRGB `texels` (`size` across and down), with its smaller copies.
+pub(super) fn with_smaller_copies(texels: Vec<u8>, size: [u32; 2]) -> Image {
+    let mut level = texels.clone();
+    let mut data = texels;
     for k in 1..MIPS {
         level = halved(&level, size.map(|n| n >> (k - 1)));
         data.extend_from_slice(&level);
