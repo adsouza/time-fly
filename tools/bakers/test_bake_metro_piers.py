@@ -158,7 +158,12 @@ def test_shipped_pier_surveys_match_audit_bounds_and_caps():
     with gzip.open(root / "sources.jsonl.gz") as ledger:
         sources = [json.loads(line) for line in ledger]
     for (site, stats), src, bounds, rows in zip(
-        sites.items(), sources, index, _frames(len(index)), strict=True
+        # The frames after the sites' are other harbours' (`bake_marina_docks.py`).
+        sites.items(),
+        sources,
+        index[: len(sites)],
+        islice(_frames(len(index)), len(sites)),
+        strict=True,
     ):
         assert site == src["site"]
         areas, lines = src["polygon_ids"], src["centreline_ids"]

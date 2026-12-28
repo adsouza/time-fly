@@ -103,6 +103,10 @@
     const build = "__TIMEFLY_BUILD__";
     const tag = build.startsWith("__") ? "" : `?v=${build}`;
     globalThis.timeFlyBuildTag = tag;
+    // Asked for first, but the game never waits for it.
+    const usage = import(`./usage.js${tag}`).then(({ countUsage }) => countUsage());
+    usage.catch(error => console.warn("Not counted:", error));
+    globalThis.timeFlyCount = (...what) => usage.then(count => count(...what)).catch(() => {});
     const wasmStage = "WebAssembly download and startup";
     let wasmUrl;
     let stage;

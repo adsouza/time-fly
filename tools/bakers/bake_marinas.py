@@ -40,8 +40,8 @@ M_PER_DEG = 111_195.0
 
 
 @traced
-def fetch(cache, release):
-    """Every marina area of the release, one parquet file per part of the land use theme."""
+def fetch(cache, release, kind, wanted):
+    """Every shape of a class in the base theme's `kind`, one parquet file per part of it."""
     import fsspec
     import pyarrow as pa
     import pyarrow.compute as pc
@@ -63,17 +63,17 @@ def fetch(cache, release):
         names = [
             meta.row_group(0).column(i).path_in_schema for i in range(meta.num_columns)
         ]
-        kind = names.index("class")
+        column = names.index("class")
         for g in range(meta.num_row_groups):
-            stats = meta.row_group(g).column(kind).statistics
+            stats = meta.row_group(g).column(column).statistics
             if (
                 stats is not None
                 and stats.has_min_max
-                and not stats.min <= "marina" <= stats.max
+                and not stats.min <= wanted <= stats.max
             ):
                 continue
             keep = pc.equal(
-                file.read_row_group(g, columns=["class"]).column("class"), "marina"
+                file.read_row_group(g, columns=["class"]).column("class"), wanted
             )
             if pc.any(keep).as_py():
                 rows = file.read_row_group(g, columns=["id", "geometry"])
@@ -86,25 +86,32 @@ def fetch(cache, release):
         tmp.replace(out)
 
     with ThreadPoolExecutor(6) as pool:
-        list(pool.map(one, overture.keys(release, "base", "land_use")))
+        list(pool.map(one, overture.keys(release, "base", kind)))
 
 
-def _areas(shape):
+@traced
+def areas_of(shape):
     """The polygons of a shape, mended; none for a marina mapped as a point or a line."""
     parts = sh.get_parts(sh.make_valid(shape))
     return [p for q in parts for p in sh.get_parts(q) if p.geom_type == "Polygon"]
 
 
 @traced
-def widened(area):
-    """An outline with its margin, simplified, as the table's flat ring of coordinates."""
+def widen(area):
+    """An outline with its margin, simplified and without holes."""
     k = math.cos(math.radians(area.centroid.y))
     metres = sh.transform(area, lambda p: p * [M_PER_DEG * k, M_PER_DEG])
     grown = metres.buffer(MARGIN_M, join_style="mitre")
     degrees = sh.transform(grown, lambda p: p / [M_PER_DEG * k, M_PER_DEG])
-    outer = sh.Polygon(degrees.exterior).simplify(SIMPLIFY_DEG).exterior
+    return sh.Polygon(degrees.exterior).simplify(SIMPLIFY_DEG)
+
+
+@traced
+def widened(area):
+    """The outline with its margin as the table's flat ring of coordinates."""
     ring = [
-        (round(x * UNITS_PER_DEG), round(y * UNITS_PER_DEG)) for x, y in outer.coords
+        (round(x * UNITS_PER_DEG), round(y * UNITS_PER_DEG))
+        for x, y in widen(area).exterior.coords
     ]
     return [v for i, p in enumerate(ring[:-1]) if p != ring[i - 1] or i == 0 for v in p]
 
@@ -113,7 +120,7 @@ def widened(area):
 def bake(shapes, pier_areas):
     """The rings of the marinas that reach a pier area, in west-to-east order."""
     areas = sh.STRtree([sh.box(*(v * 1e-7 for v in b[:4])) for b in pier_areas])
-    kept = [p for s in shapes for p in _areas(s) if len(areas.query(p, "intersects"))]
+    kept = [p for s in shapes for p in areas_of(s) if len(areas.query(p, "intersects"))]
     rings = {tuple(widened(p)) for p in kept}
     return sorted(list(r) for r in rings if len(r) >= 6)
 
@@ -127,7 +134,7 @@ def main():
     parser.add_argument("--release", default=RELEASE)
     args = parser.parse_args()
     configure(args.cache)
-    fetch(args.cache, args.release)
+    fetch(args.cache, args.release, "land_use", "marina")
     shapes = [
         sh.from_wkb(g)
         for part in sorted(args.cache.glob("*.parquet"))

@@ -519,9 +519,9 @@ Source Serif 4 (Regular)
 
 Noto Sans Bold and Noto Sans CJK Bold (SC, TC, JP, KR): streetfront signboard subsets
   Copyright The Noto Project Authors (https://github.com/notofonts/noto-fonts,
-  https://github.com/notofonts/noto-cjk). Used for commercial storefront signs in Cyrillic,
-  Greek, Vietnamese, Arabic, Persian, Devanagari, Bengali, Thai, Chinese, Japanese, and
-  Korean. Licensed under the SIL Open Font License 1.1 (OFL-Noto.txt).
+  https://github.com/notofonts/noto-cjk). Used for storefront, street and highway signs in
+  Cyrillic, Greek, Vietnamese, Arabic, Persian, Devanagari, Bengali, Thai, Chinese, Japanese,
+  and Korean. Licensed under the SIL Open Font License 1.1 (OFL-Noto.txt).
   Changes: subset with OpenType layout features retained, hinting instructions removed,
   and renamed "Time Fly Sign <script>".
 
