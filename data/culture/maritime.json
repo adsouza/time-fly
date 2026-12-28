@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "about": "The vessel table (M5 plan D8, Tasks 13 and 19). Corridors reuse later waypoints and densities are estimates. Edo coastal traders use the junk model and Bengali boats use the river barge as visual approximations. Each type gives a vessel's hull, speed, look and the span it was in use; each vessel entry puts a type on one water (a river reach, a lake, a coast or a sea lane) for an era inside the type's span. A boating place is a town whose canals are its streets: its boats go on rounds through them, and a line of water buses up and down one canal, waiting at its stops. One with a pool is part of a landmark: its boats go round one course on it. Eras are years like \"2600 BCE\", \"1950 CE\" or \"present\", both ends included. Sizes the evidence doesn't give are calls, listed with their entry. A submarine's draft is the depth of its keel with its periscope up. Coasts and sea lanes are polylines of waypoints at sea; Task 20 validates the whole lane against the era's ocean and depth.",
+  "about": "The vessel table (M5 plan D8, Tasks 13 and 19). Corridors reuse later waypoints and densities are estimates. Edo coastal traders use the junk model and Bengali boats use the river barge as visual approximations. Each type gives a vessel's hull, speed, look and the span it was in use; each vessel entry puts a type on one water (a river reach, a lake, a coast or a sea lane) for an era inside the type's span. A boating place is a town whose canals are its streets, or a park's lake: its boats go on rounds through them, or about the lake, and a line of water buses up and down one canal, waiting at its stops. One with a pool is part of a landmark: its boats go round one course on it. Eras are years like \"2600 BCE\", \"1950 CE\" or \"present\", both ends included. Sizes the evidence doesn't give are calls, listed with their entry. A submarine's draft is the depth of its keel with its periscope up. Coasts and sea lanes are polylines of waypoints at sea; Task 20 validates the whole lane against the era's ocean and depth.",
   "types": [
     {
       "id": "harappan-river-boat",
@@ -1301,6 +1301,67 @@
       "citations": [
         "Wikipedia, Vaporetto. https://en.wikipedia.org/wiki/Vaporetto"
       ]
+    },
+    {
+      "id": "pleasure-skiff",
+      "name": "Pleasure skiff",
+      "era": ["1847 CE", "1954 CE"],
+      "hull": { "length_m": 4.9, "beam_m": 1.3, "draft_m": 0.2 },
+      "speed_mps": 0.8,
+      "look": "A varnished clinker-built skiff with a sharp bow and a small transom, rowed by one with a pair of oars.",
+      "calls": [
+        "size, draft and speed: calls, a small boat for four rowed at leisure",
+        "varnished wood on every lake; the Serpentine's were brightly painted"
+      ],
+      "citations": [
+        "Old and New London, vol. 4, Hyde Park (\"The boats were introduced here in 1847\"; brightly painted, let for hire from the boathouses). https://www.british-history.ac.uk/old-new-london/vol4/pp375-405",
+        "Central Park Conservancy, Central Park Boathouse (boats since the 1860s, a boathouse since the 1870s). https://www.centralparknyc.org/locations/central-park-boathouse"
+      ]
+    },
+    {
+      "id": "central-park-rowing-boat",
+      "name": "Central Park rowing boat",
+      "era": ["1954 CE", "present"],
+      "hull": { "length_m": 4.3, "beam_m": 1.45, "draft_m": 0.18 },
+      "speed_mps": 0.8,
+      "look": "A broad grey metal rowing boat with a green gunwale and three thwarts.",
+      "calls": [
+        "size, draft and speed: calls, a small boat for four rowed at leisure",
+        "colours: a call"
+      ],
+      "citations": [
+        "NYC Parks, The Loeb Boathouse (the first concession in the early 1860s, over 125,000 patrons a year by 1869, the new boathouse of 1954; boat rentals and gondolas). https://www.nycgovparks.org/parks/M010/highlights/12360"
+      ]
+    },
+    {
+      "id": "retiro-rowing-boat",
+      "name": "Retiro rowing boat",
+      "era": ["1950 CE", "present"],
+      "hull": { "length_m": 4.0, "beam_m": 1.45, "draft_m": 0.18 },
+      "speed_mps": 0.8,
+      "look": "A broad blue rowing boat, white inside.",
+      "calls": [
+        "size, draft and speed: calls, a small boat for four rowed at leisure",
+        "its first year and its colours: calls"
+      ],
+      "citations": [
+        "Diario de Madrid, El Madrid más marinero se encuentra en El Retiro (the public's boats since 1867, about a hundred of them). https://diario.madrid.es/retiro/2018/09/10/el-madrid-mas-marinero-se-encuentra-en-el-retiro/"
+      ]
+    },
+    {
+      "id": "serpentine-rowing-boat",
+      "name": "Serpentine rowing boat",
+      "era": ["1950 CE", "present"],
+      "hull": { "length_m": 4.3, "beam_m": 1.45, "draft_m": 0.18 },
+      "speed_mps": 0.8,
+      "look": "A broad green rowing boat with a white gunwale and wooden thwarts.",
+      "calls": [
+        "size, draft and speed: calls, a small boat for four rowed at leisure",
+        "its first year and its colours: calls"
+      ],
+      "citations": [
+        "Waymarking, The Boat House, Hyde Park (rowing boats and pedal boats for hire). https://www.waymarking.com/waymarks/WMMM5G_The_Boat_House_in_Hyde_Park_London_UK"
+      ]
     }
   ],
   "places": [
@@ -1349,6 +1410,48 @@
       "citations": [
         "OpenStreetMap contributors (ODbL), read through Overture Maps release 2026-11-18.0: the shores, piers and ferry terminals"
       ]
+    },
+    {
+      "id": "central-park-lake",
+      "name": "The Lake, Central Park",
+      "at": [40.7766, -73.9716],
+      "on_globe": false,
+      "reaches": [],
+      "pond": {
+        "landmark": "central-park",
+        "water": "The Lake",
+        "rows": [{ "from": [40.775298, -73.969011], "to": [40.775058, -73.968942], "boats": 14, "heading_deg": 77.7 }]
+      },
+      "calls": ["rows: the boats waiting for hire, drawn up by the landing stage that OpenStreetMap maps, their number a call"],
+      "citations": ["OpenStreetMap contributors (ODbL), read 2026-12-28: the shores and the landing stages"]
+    },
+    {
+      "id": "el-retiro",
+      "name": "El Retiro's Estanque Grande",
+      "at": [40.41715, -3.68393],
+      "on_globe": false,
+      "reaches": [],
+      "pond": {
+        "landmark": "el-retiro",
+        "water": "Estanque Grande",
+        "rows": [{ "from": [40.418399, -3.684086], "to": [40.418482, -3.68373], "boats": 16, "heading_deg": 343.1 }]
+      },
+      "calls": ["rows: the boats waiting for hire, drawn up by the landing stage that OpenStreetMap maps, their number a call"],
+      "citations": ["OpenStreetMap contributors (ODbL), read 2026-12-28: the shores and the landing stages"]
+    },
+    {
+      "id": "serpentine",
+      "name": "The Serpentine, Hyde Park",
+      "at": [51.5052, -0.165],
+      "on_globe": false,
+      "reaches": [],
+      "pond": {
+        "landmark": "hyde-park",
+        "water": "The Serpentine",
+        "rows": [{ "from": [51.505787, -0.163454], "to": [51.505823, -0.163966], "boats": 18, "heading_deg": 6.3 }]
+      },
+      "calls": ["rows: the boats waiting for hire, drawn up by the landing stage that OpenStreetMap maps, their number a call"],
+      "citations": ["OpenStreetMap contributors (ODbL), read 2026-12-28: the shores and the landing stages"]
     },
     {
       "id": "las-vegas-venetian",
@@ -8885,6 +8988,84 @@
       "traffic_per_100km": 139.0,
       "citations": [
         "Lines 1 and 2 along the Grand Canal: Wikipedia, Vaporetto. https://en.wikipedia.org/wiki/Vaporetto"
+      ]
+    },
+    {
+      "id": "central-park-skiffs",
+      "type": "pleasure-skiff",
+      "culture": "American",
+      "water": { "kind": "boating", "place": "central-park-lake" },
+      "era": ["1862 CE", "1953 CE"],
+      "traffic_per_100km": 900.0,
+      "citations": [
+        "Central Park Conservancy, Central Park Boathouse (boats since the 1860s, a boathouse since the 1870s). https://www.centralparknyc.org/locations/central-park-boathouse",
+        "NYC Parks, The Loeb Boathouse (the first concession in the early 1860s, over 125,000 patrons a year by 1869, the new boathouse of 1954; boat rentals and gondolas). https://www.nycgovparks.org/parks/M010/highlights/12360"
+      ]
+    },
+    {
+      "id": "central-park-rowing-boats",
+      "type": "central-park-rowing-boat",
+      "culture": "American",
+      "water": { "kind": "boating", "place": "central-park-lake" },
+      "era": ["1954 CE", "present"],
+      "traffic_per_100km": 900.0,
+      "citations": [
+        "NYC Parks, The Loeb Boathouse (the first concession in the early 1860s, over 125,000 patrons a year by 1869, the new boathouse of 1954; boat rentals and gondolas). https://www.nycgovparks.org/parks/M010/highlights/12360"
+      ]
+    },
+    {
+      "id": "central-park-gondola",
+      "type": "gondola",
+      "culture": "American",
+      "water": { "kind": "boating", "place": "central-park-lake" },
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 30.0,
+      "citations": [
+        "NYC Parks, The Loeb Boathouse (the first concession in the early 1860s, over 125,000 patrons a year by 1869, the new boathouse of 1954; boat rentals and gondolas). https://www.nycgovparks.org/parks/M010/highlights/12360 (one is a call, and so is its first year)"
+      ]
+    },
+    {
+      "id": "retiro-skiffs",
+      "type": "pleasure-skiff",
+      "culture": "Spanish",
+      "water": { "kind": "boating", "place": "el-retiro" },
+      "era": ["1867 CE", "1949 CE"],
+      "traffic_per_100km": 2500.0,
+      "citations": [
+        "Diario de Madrid, El Madrid más marinero se encuentra en El Retiro (the public's boats since 1867, about a hundred of them). https://diario.madrid.es/retiro/2018/09/10/el-madrid-mas-marinero-se-encuentra-en-el-retiro/"
+      ]
+    },
+    {
+      "id": "retiro-rowing-boats",
+      "type": "retiro-rowing-boat",
+      "culture": "Spanish",
+      "water": { "kind": "boating", "place": "el-retiro" },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 2500.0,
+      "citations": [
+        "Diario de Madrid, El Madrid más marinero se encuentra en El Retiro (the public's boats since 1867, about a hundred of them). https://diario.madrid.es/retiro/2018/09/10/el-madrid-mas-marinero-se-encuentra-en-el-retiro/"
+      ]
+    },
+    {
+      "id": "serpentine-skiffs",
+      "type": "pleasure-skiff",
+      "culture": "British",
+      "water": { "kind": "boating", "place": "serpentine" },
+      "era": ["1847 CE", "1949 CE"],
+      "traffic_per_100km": 1000.0,
+      "citations": [
+        "Old and New London, vol. 4, Hyde Park (\"The boats were introduced here in 1847\"; brightly painted, let for hire from the boathouses). https://www.british-history.ac.uk/old-new-london/vol4/pp375-405"
+      ]
+    },
+    {
+      "id": "serpentine-rowing-boats",
+      "type": "serpentine-rowing-boat",
+      "culture": "British",
+      "water": { "kind": "boating", "place": "serpentine" },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 1000.0,
+      "citations": [
+        "Waymarking, The Boat House, Hyde Park (rowing boats and pedal boats for hire). https://www.waymarking.com/waymarks/WMMM5G_The_Boat_House_in_Hyde_Park_London_UK"
       ]
     }
   ]

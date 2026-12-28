@@ -1,7 +1,8 @@
 //! Native tile fallback and shared verified download cache. Local files always win. Only
 //! paths from compiled pins or their authenticated terrain manifest can trigger
-//! a download. OSM, OpenHistoricalMap and modern packs come from separately
-//! pinned commits of the survey repository.
+//! a download. OSM, OpenHistoricalMap and modern packs and railway tiles come from
+//! separately pinned commits of the data repository, which keeps them for as long as an installed
+//! game asks: Pages has only the files of the newest build.
 use crate::region::tiles::{FileEntry, OVERVIEW_PATH, TILE_MANIFEST_PATH, TileManifest, tile_path};
 use bevy::{
     app::App,
@@ -47,6 +48,14 @@ static OSM_PACKS: LazyLock<Index> = LazyLock::new(|| {
         .expect("compiled OSM survey pins")
 });
 
+/// The tiles as they were baked. Pages has them compressed, for the browser.
+static RAILWAY_TILES: LazyLock<Index> = LazyLock::new(|| {
+    let tiles: Index = serde_json::from_str(include_str!("../../../data/railways/packs.json"))
+        .expect("compiled railway pins");
+    let named = |(name, pin)| (Path::new("railways").join(name), pin);
+    tiles.into_iter().map(named).collect()
+});
+
 fn asset_url(name: &str) -> String {
     let base = match name.split_once('/').map(|(layer, _)| layer) {
         Some("osm-roads" | "osm-buildings") => crate::osm_assets(),
@@ -57,6 +66,9 @@ fn asset_url(name: &str) -> String {
             "historical-roads" | "ohm-buildings" | "ohm-industry" | "ohm-political"
             | "today-districts",
         ) => crate::ohm_assets(),
+        Some("railways") => {
+            crate::survey_assets(include_str!("../../../data/railways/revision.txt"))
+        }
         _ => return format!("{PAGES}{name}"),
     };
     format!("{base}/{name}")
@@ -83,7 +95,7 @@ pub(crate) fn table_agent() -> ureq::Agent {
 /// How long a table's download may stand still.
 const STALL_LIMIT: Duration = Duration::from_secs(25);
 
-fn agent_config() -> ureq::config::ConfigBuilder<ureq::typestate::AgentScope> {
+pub(crate) fn agent_config() -> ureq::config::ConfigBuilder<ureq::typestate::AgentScope> {
     ureq::Agent::config_builder()
         .https_only(true)
         .max_redirects(0)
@@ -288,6 +300,7 @@ impl TileReader {
             .or_else(|| OHM_PACKS.get_key_value(path))
             .or_else(|| MODERN_PACKS.get_key_value(path))
             .or_else(|| OSM_PACKS.get_key_value(path))
+            .or_else(|| RAILWAY_TILES.get_key_value(path))
         else {
             return Err(AssetReaderError::NotFound(path.into()));
         };

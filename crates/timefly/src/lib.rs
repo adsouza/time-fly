@@ -15,7 +15,7 @@ pub use timefly_shell::{
     escalators, flight_input, fly_camera, geolocation, globe, globe_flight, gpu, gpu_table,
     grid_load, hydro, idle_views, landmarks, landuse, navigation, night, railways, region,
     render_origin, resume, scatter, scene, session, settings, sky, spotting, storage, subway,
-    tables, terrain, textures, time, volcano, warplanes, water, webgl, work,
+    swings, tables, terrain, textures, time, volcano, warplanes, water, webgl, work,
 };
 #[cfg(not(target_arch = "wasm32"))]
 pub use timefly_shell::{check_data, downloads, ridged_bake, task_pools, window_memory};
@@ -411,7 +411,7 @@ pub fn app(
                 balloons::BalloonsPlugin,
                 warplanes::WarplanesPlugin,
             ),
-            landmarks::LandmarksPlugin,
+            (landmarks::LandmarksPlugin, swings::SwingsPlugin),
             volcano::VolcanoPlugin,
             plants::PlantPlugin,
             voxel::VoxelRockPlugin,
@@ -568,6 +568,22 @@ pub fn app(
     }
     #[cfg(target_arch = "wasm32")]
     app.add_plugins(timefly_shell::usage::UsagePlugin);
+    // A choice that can't be kept would have to be asked for at every launch.
+    #[cfg(not(target_arch = "wasm32"))]
+    if play
+        && timefly_shell::usage::native::counts()
+        && app.world().contains_resource::<settings::SettingsStore>()
+    {
+        let choice =
+            timefly_shell::usage::native::Choice::of(app.world().resource::<settings::Settings>());
+        if choice != Some(timefly_shell::usage::native::Choice::Off) {
+            app.add_plugins((
+                timefly_shell::usage::UsagePlugin,
+                timefly_shell::usage::native::NativeUsagePlugin { choice },
+                ui::count_question::CountQuestionPlugin,
+            ));
+        }
+    }
     // The key strip (`ui::key_strip`) is for players: the benches hide it.
     if bench.is_some() {
         app.insert_resource(ui::key_strip::NoKeyStrip);

@@ -6211,6 +6211,48 @@ fn governors_island_stands_above_harbour_swash() {
     }
 }
 
+/// Every court of New York and round it is level as drawn (Tony, 2026-12-28, of Riverside Park's
+/// tennis courts), those on the shore apart.
+#[test]
+#[ignore = "reads the real bake; run in release"]
+fn new_yorks_courts_are_level() {
+    use timefly_core::region::level_ground::LevelGround;
+    use timefly_core::settlement::city::{courts, level_courts};
+    use timefly_core::terrain::{LodSettings, drawn_ground_m};
+    let (mut grid, frame) =
+        region_today(geo_to_render(latlon_to_geo(40.7961, -73.9776)).0.to_array());
+    let settings = LodSettings::region();
+    let courts = courts::region_courts(courts::shipped(), &frame.basis(), 140_000.0);
+    // How far (m) the ground drawn under each court climbs.
+    let climbs = |grid: &timefly_core::region::grid::RegionGrid| -> Vec<f32> {
+        courts
+            .iter()
+            .map(|g| {
+                let at = g.rect.corners().into_iter().chain([g.rect.centre]);
+                let (lo, hi) = at
+                    .map(|[x, z]| drawn_ground_m(grid, &settings, x, z, 0))
+                    .fold((f32::MAX, f32::MIN), |(a, b), h| (a.min(h), b.max(h)));
+                hi - lo
+            })
+            .collect()
+    };
+    let level = climbs(&grid);
+    grid.inner.set_level_ground(LevelGround::default());
+    let land = climbs(&grid);
+    let start = std::time::Instant::now();
+    level_courts::lay(&mut grid);
+    let laid = start.elapsed();
+    let over = |climbs: &[f32], m: f32| climbs.iter().filter(|&&c| c > m).count();
+    println!(
+        "{} blocks of courts, laid in {laid:?}: over 0.05, 0.5 and 2 m on the land {:?}, level {:?}",
+        courts.len(),
+        [0.05, 0.5, 2.0].map(|m| over(&land, m)),
+        [0.05, 0.5, 2.0].map(|m| over(&level, m)),
+    );
+    assert!(courts.len() > 2_000 && over(&land, 0.5) > 200);
+    assert!(over(&level, 0.05) * 50 < courts.len());
+}
+
 /// The ground under each surveyed hill (`data/landmarks/hills.json`) without its knobs, as
 /// `tools/bakers/fit_hills.py` fits them to: a Present region centred on the hill's anchor,
 /// finalised, its hill knobs taken out, read with `blended_height_m` every 30 m over 273 x 273
