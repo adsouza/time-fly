@@ -2,12 +2,13 @@
 //! A grade travels along shared map vertices, never across intersecting lines.
 use super::openings::Carriageway;
 use super::*;
-use crate::street_detail;
+use crate::{street_detail, street_signs};
 use timefly_core::cell_map::{CellMap, CellSet};
 use timefly_core::deep_time::{CalendarYear, YearCe};
 use timefly_core::settlement::architecture::{Design, brownstone_share, rowhouse_at};
 mod approaches;
 mod gaps;
+mod mouths;
 use bevy_math::I64Vec2;
 use std::collections::VecDeque;
 
@@ -39,6 +40,8 @@ pub struct Network {
     /// The present-day streets meeting at each node, which cut back each other's kerbs and
     /// carry the mapped street furniture ([`crate::street_detail`]).
     streets: CellMap<I64Vec2, Vec<StreetEnd>>,
+    /// The same streets by where their carriageways lie.
+    mouths: mouths::Mouths,
     furnished: bool,
     /// The mapped street detail of the tile's street pack frames.
     detail: StreetDetail,
@@ -263,6 +266,16 @@ impl Network {
         })
     }
 
+    /// Files the kerbed streets on the ground by where they lie, for [`mouths::Mouths::kept`].
+    fn file_mouths(&mut self) {
+        let is_raised = |p: DVec2| self.nodes.get(&node(p)).is_some_and(|n| n.lift > 0.3);
+        for e in &self.edges {
+            if e.kerbs.is_some() && e.crossing == 0 && !is_raised(e.a) && !is_raised(e.b) {
+                self.mouths.add(e.a, e.b, e.width * 0.5);
+            }
+        }
+    }
+
     fn furnish_streets(
         &self,
         lo: DVec2,
@@ -368,6 +381,8 @@ impl Network {
             return;
         }
         let junctions = self.furnish_junctions(lo, hi);
+        survey.crossings =
+            street_signs::corners::of_network(&streets, &junctions, &inside, key.checker());
         let furniture = if present {
             mapped
         } else {
@@ -548,7 +563,13 @@ impl Network {
         self.draw_landings(source, key, survey);
         if !self.furnished {
             self.furnished = true;
+            if survey.detail.street() {
+                survey.highway_spots = street_signs::highways::spots(&self.profiles, &|p| {
+                    key.rect().contains(p.x, p.y)
+                });
+            }
             if survey.detail.street() && !self.streets.is_empty() {
+                self.file_mouths();
                 self.furnish(source, key, survey);
             }
         }
@@ -562,7 +583,7 @@ impl Network {
             let ends = edge
                 .kerbs
                 .map(|_| [(edge.a, edge.b), (edge.b, edge.a)].map(|(p, q)| self.arms(p, Some(q))));
-            edge.draw(source, key, survey, &self.nodes, ends);
+            edge.draw(source, key, survey, (&self.nodes, &self.mouths), ends);
         }
         if self.edges.is_empty() && self.profiles.is_empty() {
             *self = Self::default();
@@ -623,7 +644,7 @@ impl Edge {
         source: &SettlementSource,
         key: SettlementTileKey,
         survey: &mut Survey,
-        nodes: &CellMap<I64Vec2, Node>,
+        (nodes, mouths): (&CellMap<I64Vec2, Node>, &mouths::Mouths),
         ends: Option<[Vec<street_detail::Arm>; 2]>,
     ) {
         let rect = key.rect();
@@ -700,7 +721,7 @@ impl Edge {
                     }
                 }
             }
-            drawn.kerbs(survey, (a, b), &kerbs, ends);
+            drawn.kerbs(survey, (a, b), &kerbs, ends, mouths);
         }
     }
 }
@@ -727,13 +748,15 @@ impl Drawn<'_> {
     }
 
     /// Lays the kerbs of the clipped stretch `a`–`b` of a present-day street: cut back at
-    /// junctions (`ends`: the other streets at its start and end), mitred at plain bends.
+    /// junctions (`ends`: the other streets at its start and end), open where another street's
+    /// carriageway runs (`mouths`), mitred at plain bends.
     fn kerbs(
         &self,
         survey: &mut Survey,
         (a, b): (DVec2, DVec2),
         kerbs: &street_detail::Kerbs,
         ends: [Vec<street_detail::Arm>; 2],
+        mouths: &mouths::Mouths,
     ) {
         let arm = |dir: DVec2| street_detail::Arm {
             dir,
@@ -762,24 +785,34 @@ impl Drawn<'_> {
         if tb - ta < 0.5 {
             return;
         }
-        // Strips of at most 8 m, so the kerbs follow the ground.
-        let steps = ((tb - ta) / 8.).ceil().max(1.) as usize;
         let at = |t: f64| self.edge.a + self.axis * t;
         let normal = |t: f64| normals[0].lerp(normals[1], t / self.length);
         let mut pieces = Vec::new();
         let ground = StreetGround::new(self, &survey.shore);
-        for j in 0..steps {
-            let t0 = ta + (tb - ta) * j as f64 / steps as f64;
-            let t1 = ta + (tb - ta) * (j + 1) as f64 / steps as f64;
-            street_detail::lay_strip(
-                &mut pieces,
-                &ground,
-                (at(t0), at(t1)),
-                [normal(t0), normal(t1)],
-                self.half,
-                kerbs,
-                (t0, t1),
-            );
+        let bends = [0, 1].map(|k| ends[k].len() == 1);
+        for (k, sign) in [(0, -1.), (1, 1.)] {
+            let side = kerbs.side(k);
+            if !side.any() {
+                continue;
+            }
+            let reach = [self.half, self.half + side.width_m()].map(|m| m * sign);
+            for (from, to) in mouths.kept([self.edge.a, self.edge.b], bends, reach, (ta, tb)) {
+                // Strips of at most 8 m, so the kerbs follow the ground.
+                let steps = ((to - from) / 8.).ceil().max(1.) as usize;
+                for j in 0..steps {
+                    let t0 = from + (to - from) * j as f64 / steps as f64;
+                    let t1 = from + (to - from) * (j + 1) as f64 / steps as f64;
+                    street_detail::lay_strip(
+                        &mut pieces,
+                        &ground,
+                        (at(t0), at(t1)),
+                        [normal(t0), normal(t1)],
+                        self.half,
+                        &side,
+                        (t0, t1),
+                    );
+                }
+            }
         }
         for piece in pieces {
             survey.lay_street_piece(piece);
@@ -1239,7 +1272,8 @@ fn valley_trails_follow_the_slopes_without_subdividing_distant_roads() {
             one_way: None,
         };
         let mut survey = Survey::default();
-        edge.draw(&source, key, &mut survey, &CellMap::default(), None);
+        let network = (&CellMap::default(), &mouths::Mouths::default());
+        edge.draw(&source, key, &mut survey, network, None);
         survey.chunks.values().map(|c| c.roads.len()).sum::<usize>()
     };
     assert_eq!(strips(0), 40);
@@ -1274,7 +1308,8 @@ fn level_ways_end_on_the_ground_not_on_a_deck() {
                 one_way: None,
             };
             let mut survey = Survey::default();
-            edge.draw(&source, key, &mut survey, &CellMap::default(), None);
+            let network = (&CellMap::default(), &mouths::Mouths::default());
+            edge.draw(&source, key, &mut survey, network, None);
             for chunk in survey.chunks.values() {
                 decks += chunk.freeways.len();
                 strips += chunk.roads.len();

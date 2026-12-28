@@ -175,6 +175,8 @@ test("the game draws beside the canvas, which shows finished frames only", async
 
     // It stays until the first picture is out.
     let stopped = 0;
+    const counted = [];
+    safari.timeFlyCount = step => counted.push(step);
     safari.timeFlyStartup.stop = () => {
         stopped += 1;
         delete safari.timeFlyStartup;
@@ -185,8 +187,10 @@ test("the game draws beside the canvas, which shows finished frames only", async
     });
     draw();
     assert.equal(stopped, 0);
+    assert.deepEqual(counted, []);
     await goOn();
     assert.equal(stopped, 1);
+    assert.deepEqual(counted, ["loaded"]);
     shown.length = 0;
 
     draw();

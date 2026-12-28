@@ -1,7 +1,7 @@
 //! Which layout [`Style`] a culture builds in (the styles the owner approved on 2026-12-03).
 //!
 //! Each civilization in the shipped chronology that the archaeology ties to a style names it
-//! here; the rest, and places no civilization covers, fall to [`Style::Grid`], which the
+//! here; the rest, and places no civilization covers, fall to [`Style::Plain`], which the
 //! coverage tests refuse for any listed city. Camps take their own shapes whatever the culture.
 //! The references:
 //!
@@ -1377,9 +1377,9 @@ pub fn place_style(lat: f64, lon: f64, year: YearCe) -> Option<Style> {
 /// ([`super::contact`]) the area's style if it names one; else a [`REGION_ERA_STYLES`] rule's
 /// if one holds, else that of the
 /// culture of the smallest region with a covering span ([`culture_at`] in the shipped
-/// chronology), else [`Style::Grid`].
+/// chronology), else [`Style::Plain`].
 pub fn style_at(geo: GeoDir, age: YearsBp, tier: Tier) -> Style {
-    style_rule_at(geo, age, tier).unwrap_or(Style::Grid)
+    style_rule_at(geo, age, tier).unwrap_or(Style::Plain)
 }
 
 /// The style by the cell, the age's bits and whether it is a town.

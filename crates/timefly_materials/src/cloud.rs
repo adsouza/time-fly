@@ -32,7 +32,7 @@ pub struct CloudParams {
     pub motion: Vec4,
     /// xyz: world direction toward active world's sun; w: 1 to draw froth.
     pub sun: Vec4,
-    /// The sun's linear colour.
+    /// The sun's linear colour; w: how much of the night there is (0..1).
     pub sun_color: Vec4,
     /// The era's sky overhead and at the horizon, linear; in froth, the water's colour.
     pub zenith: Vec4,

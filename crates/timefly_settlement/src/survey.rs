@@ -629,6 +629,10 @@ pub struct Survey {
     pub viaduct_levels: Arc<SurveyGround<f32>>,
     // The road surfaces that raised roads' walls and edge lines keep off, released before streaming meshes.
     pub carriageways: Arc<Vec<crate::roads::openings::Carriageway>>,
+    /// The named streets' crossings and the places for signs over highways, until the signs
+    /// go up ([`crate::street_signs`]).
+    pub crossings: Vec<crate::street_signs::corners::Crossing>,
+    pub highway_spots: Vec<crate::street_signs::highways::Spot>,
     pub blocks: Arc<MappedBlocks>,
     pub factory_zones: crate::industry::FactoryZones,
     pub decks: Arc<SurveyGround>,

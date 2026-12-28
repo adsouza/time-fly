@@ -701,6 +701,14 @@ pub fn shop_region(geo: GeoDir) -> ShopRegions {
         .map_or(ShopRegions::FRANGISTAN, |&(_, region)| region)
 }
 
+/// Whose signs stand at a place: their language, and the present-day country of the
+/// nearest recorded city.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub struct SignPlace {
+    pub lang: SignLanguage,
+    pub country: &'static str,
+}
+
 fn ancient_east_asia(country: &str, year: YearCe) -> Option<ShopfrontSign> {
     use SignLanguage::{ChineseTraditional, Japanese};
     match country {
@@ -867,6 +875,23 @@ pub fn sign_language(geo: GeoDir, year: YearCe) -> Option<SignLanguage> {
     match shopfront_sign(geo, year) {
         ShopfrontSign::Text(lang) => Some(lang),
         ShopfrontSign::Disabled | ShopfrontSign::EmblemOnly => None,
+    }
+}
+
+/// [`sign_language`] at `geo` in `year`, with the country it is spoken in.
+pub fn sign_place(geo: GeoDir, year: YearCe) -> Option<SignPlace> {
+    let lang = sign_language(geo, year)?;
+    let city = nearest_recorded_city(geo, year)?;
+    let country = todays_country(&city.name).unwrap_or(&city.country);
+    Some(SignPlace { lang, country })
+}
+
+/// The country of the cities the table lists under an older one's name.
+fn todays_country(city: &str) -> Option<&'static str> {
+    match city {
+        "Prague" | "Brunn" => Some("Czech Republic"),
+        "Lvov" => Some("Ukraine"),
+        _ => None,
     }
 }
 

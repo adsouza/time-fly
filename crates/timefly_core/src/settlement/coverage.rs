@@ -2901,16 +2901,16 @@ mod tests {
             at(30.9, 31.0, -2025.0, Tier::Village, Style::Grid),
             "egyptian-mud-brick"
         );
-        // South Asia keeps the Indus family's mud until 1000 BCE, builds its villages of mud,
+        // South Asia keeps the Indus family's mud until 1300 BCE, builds its villages of mud,
         // thatch and country tile until 1858, then the Raj's brick, tile and iron (the owner's
         // Sindh bug shot, 1929), and still does today.
         for (lat, lon) in [(23.94, 68.22), (25.6, 85.1)] {
             assert_eq!(
-                at(lat, lon, 1100.0, Tier::Village, Style::Grid),
+                at(lat, lon, 1400.0, Tier::Village, Style::Grid),
                 "indus",
                 "{lat},{lon}"
             );
-            for year in [1000.0, -320.0, -1000.0, -1526.0, -1776.0] {
+            for year in [1100.0, 1000.0, -320.0, -1000.0, -1526.0, -1776.0] {
                 assert_eq!(
                     at(lat, lon, year, Tier::Village, Style::Grid),
                     "south-asian-village",

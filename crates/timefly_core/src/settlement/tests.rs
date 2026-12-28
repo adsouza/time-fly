@@ -3625,8 +3625,8 @@ fn colonial_and_modern_towns() {
     }
 }
 
-/// A present-day town off the recorded cities has low blocks of shops and flats at its centre
-/// and detached houses round them, and no tower however large it is (Tony, 2026-12-24: Bagan's
+/// A present-day town off the recorded cities has a main street of shops and flats at its centre
+/// (no courtyard blocks: Tony, 2026-12-28, in Maryland) and detached houses round them, and no tower however large it is (Tony, 2026-12-24: Bagan's
 /// towers beside the temples).
 #[test]
 fn metro_towns_are_low_with_suburbs_round_their_centre() {
@@ -3642,13 +3642,27 @@ fn metro_towns_are_low_with_suburbs_round_their_centre() {
                 ..a_site(tier, seed, n, false)
             });
             assert_eq!(l.buildings.len(), n as usize);
-            let of = |form| l.buildings.iter().filter(move |b| b.form == form);
-            let (blocks, houses) = (of(FORM_COURTYARD_HOUSE), of(FORM_HOUSE));
-            assert_eq!(blocks.clone().count() + houses.clone().count(), n as usize);
+            // The main street's shops: town houses, and plain blocks taller than any house.
+            let suburban = |b: &&super::layout::Building| b.form == FORM_HOUSE && b.height_m <= 8.5;
+            let houses = l.buildings.iter().filter(suburban);
+            let blocks = l.buildings.iter().filter(|b| !suburban(b));
+            assert!(blocks.clone().count() >= n as usize / 4, "{n}");
             assert!(houses.clone().count() > blocks.clone().count(), "{n}");
             let [lo, hi] = METRO_CENTRE_M;
             assert!(hi < 15.0 && blocks.clone().all(|b| (lo..=hi).contains(&b.height_m)));
-            assert!(houses.clone().all(|b| b.height_m <= 8.5));
+            assert!(blocks.clone().all(|b| b.form != FORM_COURTYARD_HOUSE));
+            let looks: std::collections::BTreeSet<_> =
+                blocks.clone().map(|b| (b.form.0, b.material.0)).collect();
+            assert!(looks.len() >= 3, "{looks:?}");
+            // Every front (+z) looks onto the street its path runs to.
+            for (b, path) in l
+                .buildings
+                .iter()
+                .zip(&l.paths[l.paths.len() - n as usize..])
+            {
+                let [x, z] = path.points[1];
+                assert!(b.footprint.to_local(x, z)[1] > b.footprint.half[1]);
+            }
             // The blocks stand nearer the centre than the houses, on average.
             let mean = |bs: Vec<&super::Building>| {
                 bs.iter()
@@ -3893,7 +3907,13 @@ fn architecture_regional_examples() {
         for (a, b) in base.buildings.iter().zip(&styled.buildings) {
             assert_eq!(a.footprint, b.footprint);
         }
-        assert_eq!(regional_layout(&site, YearsBp(6000.)), base);
+        // Before its people's monuments the same lots hold houses alone.
+        let early = regional_layout(&site, YearsBp(6000.));
+        assert_eq!(base.buildings.len(), early.buildings.len());
+        for (a, b) in base.buildings.iter().zip(&early.buildings) {
+            assert_eq!(a.footprint, b.footprint);
+            assert_eq!(Design::from_form(b.form), None, "{lat},{lon}");
+        }
     }
 }
 
@@ -4974,8 +4994,8 @@ fn a_raj_village_mixes_brick_tile_and_iron_among_its_mud_houses() {
             .filter(|b| b.form == form && b.material == material)
             .count()
     };
-    // Before 1000 BCE (the Harappans' successors) the Indus family's flat mud.
-    let before = regional_layout(&site, YearsBp::of_year(-1100));
+    // Before 1300 BCE (the Harappans' successors) the Indus family's flat mud.
+    let before = regional_layout(&site, YearsBp::of_year(-1400));
     assert_eq!(before, layout(&site));
     assert_eq!(
         count(&before, FORM_HOUSE, MATERIAL_MUD_BRICK),

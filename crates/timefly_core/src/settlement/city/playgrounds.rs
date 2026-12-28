@@ -42,12 +42,13 @@ pub const EARLY_SHARE: f64 = 0.22;
 pub const MODERN_SHARE: f64 = 0.7;
 /// The city styles with playgrounds before [`COMMON_FROM_CE`]: Europe's and the Americas'
 /// industrial cities and their colonial grids.
-pub const EARLY_STYLES: [Style; 5] = [
+pub const EARLY_STYLES: [Style; 6] = [
     Style::Medieval,
     Style::Modern,
     Style::Metro,
     Style::Colonial,
     Style::Grid,
+    Style::Plain,
 ];
 /// The lawn's width (m) round the play area, at most and at least.
 pub const LAWN_M: f64 = 9.0;
