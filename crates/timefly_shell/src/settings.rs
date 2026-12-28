@@ -10,7 +10,8 @@
 //!   bool, "ambient": bool}` (`crate::audio`, changed in play with `M`, `-`, `=` and `N`;
 //!   `--ambient=on|off` overrides `"ambient"` for one launch), `"hints": false` once the player
 //!   put the control hints away (`crate::ui`), and `"hud_scale"` (0.75–2.5, changed in play with
-//!   `Cmd`/`Ctrl` + `+`/`-`/`0`). Keys this build does not
+//!   `Cmd`/`Ctrl` + `+`/`-`/`0`), and `"count": "off" | "anonymous" | "named"` once the player of a
+//!   desktop package said what it may count (`crate::usage::native`). Keys this build does not
 //!   know are kept as they are, so an older build saving the file never drops a newer one's
 //!   settings.
 //! - **First launch:** a play launch with no file writes one with the defaults, so the player
@@ -76,6 +77,10 @@ pub struct Settings {
     pub hud_scale: f32,
     /// The sound's volume and mute.
     pub sound: SoundLevel,
+    /// What the desktop packages may count of the play (`crate::usage::native::Choice`), kept as
+    /// written. Without it the game asks.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub count: Option<String>,
     /// Keys this build does not know, kept as they are.
     #[serde(flatten)]
     pub other: serde_json::Map<String, serde_json::Value>,
@@ -104,6 +109,7 @@ impl Default for Settings {
             hints: true,
             hud_scale: DEFAULT_HUD_SCALE,
             sound: SoundLevel::default(),
+            count: None,
             other: serde_json::Map::new(),
         }
     }
