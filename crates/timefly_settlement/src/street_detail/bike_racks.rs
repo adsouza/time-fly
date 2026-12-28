@@ -423,6 +423,8 @@ fn bicycle(bike: Bike, paint: [u8; 3], basket: bool, old: bool) -> Parts {
         Vec3::new(0.27, 0.06, if shape.everyday { 0.19 } else { 0.13 }),
         Quat::IDENTITY,
     );
+    let post = [shape.cranks().lerp(saddle, 0.78), saddle];
+    tube(parts.of(CHROME), &post, 0.012);
     cranks(&mut parts, &shape);
     if shape.everyday {
         everyday(&mut parts, &shape, paint);
@@ -432,6 +434,11 @@ fn bicycle(bike: Bike, paint: [u8; 3], basket: bool, old: bool) -> Parts {
         parts
             .of(WICKER)
             .cuboid(at, Vec3::new(0.26, 0.24, 0.34), Quat::IDENTITY);
+        // Its open top.
+        let top = Vec3::new(0.22, 0.01, 0.30);
+        parts
+            .of(LEATHER)
+            .cuboid(at + Vec3::Y * 0.12, top, Quat::IDENTITY);
     }
     parts
 }
