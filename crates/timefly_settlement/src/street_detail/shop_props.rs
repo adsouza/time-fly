@@ -1858,6 +1858,15 @@ fn restaurant_prop_b(
     }
 }
 
+/// How far (m) a patio's railing stands out from its shop's wall.
+pub(crate) const PATIO_OUT_M: f32 = 1.92;
+
+/// The ends of the patio of a shop `width` m wide, along its wall from the shop's middle.
+pub(crate) fn patio_ends(width: f32) -> [f32; 2] {
+    let lo = -width * 0.5 + 0.18;
+    [lo, (width * 0.5 - 1.26).max(lo + 1.2)]
+}
+
 /// Builds sidewalk patio seating (perimeter railing, corner planters, bistro tables, chairs, and
 /// optional parasols) in front of the display window, leaving the doorway on `+z` clear.
 pub(super) fn patio_model(
@@ -1873,9 +1882,8 @@ pub(super) fn patio_model(
         rot: turn(facing),
     };
     let x_in = 0.28_f32;
-    let x_out = 1.92_f32;
-    let z_lo = -width * 0.5 + 0.18;
-    let z_hi = (width * 0.5 - 1.26).max(z_lo + 1.2);
+    let x_out = PATIO_OUT_M;
+    let [z_lo, z_hi] = patio_ends(width);
     patio_railing(out, &rig, x_in, x_out, z_lo, z_hi);
 
     let z_mid = (z_lo + z_hi) * 0.5;

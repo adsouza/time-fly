@@ -25,16 +25,20 @@ struct Hung(Swing);
 #[derive(Component)]
 struct Shins(Swing);
 
-/// The meshes of the designs seen so far, with where the knees are, and the one material.
+/// One design's meshes: the seat with its child, and the lower legs with where the knees are.
+type Meshes = (Handle<Mesh>, Option<(Handle<Mesh>, Vec3)>);
+
+/// The meshes of the designs seen so far, and the one material.
 #[derive(Default)]
 struct Drawn {
-    designs: HashMap<Design, (Handle<Mesh>, Option<(Handle<Mesh>, Vec3)>)>,
+    designs: HashMap<Design, Meshes>,
     paint: Option<Handle<StandardMaterial>>,
 }
 
 pub struct SwingsPlugin;
 
 impl Plugin for SwingsPlugin {
+    #[tracing::instrument(name = "SwingsPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.add_systems(Update, hang).add_systems(
             PostUpdate,

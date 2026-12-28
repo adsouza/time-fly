@@ -168,7 +168,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.oval(GLASS, [0., 0., 98., 32.], 11., 14.);
             s.oculus();
         }
-        _ => return None,
+        _ => return gantry_plaza::build(s, name),
     }
     Some(())
 }
