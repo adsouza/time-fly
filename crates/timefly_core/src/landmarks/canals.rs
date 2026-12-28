@@ -700,6 +700,12 @@ const QUAY_SLAB_M: f64 = 8.0;
 /// How finely (m) a quay is cut where another canal opens into its own.
 const QUAY_CUT_M: f64 = 0.5;
 
+/// How far (m) in from its edge a dug canal's bank comes up to the water, or near enough to it to
+/// ground a boat: nothing where it runs between quays.
+pub fn shoal_m(piece: &Piece) -> f64 {
+    if is_walled(piece) { 0.0 } else { 2.6 }
+}
+
 /// Whether `piece` runs between quay walls ([`Reach::walled`]).
 fn is_walled(piece: &Piece) -> bool {
     table().reach(&piece.reach).is_some_and(|(_, r)| r.walled)

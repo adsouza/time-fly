@@ -4,6 +4,7 @@ hydrology/rivers_hybrid.json
 hydrology/rivers_today.json
 hydrology/made_land.json
 hydrology/harbours.bin
+hydrology/city_shores.bin
 hydrology/islands.bin
 hydrology/lake_shores.bin
 hydrology/lake_outlines.bin
@@ -42,6 +43,7 @@ buildings/modern/cemeteries.bin
 buildings/modern/building_uses.bin
 buildings/modern/index.json
 buildings/modern/playgrounds.bin
+buildings/modern/shop_streets.bin
 streetcars/lines.bin
 roads/historical/index.json
 roads/modern/index.json

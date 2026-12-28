@@ -9,16 +9,17 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use bevy_math::DVec3;
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 use timefly_core::maritime::drawn::DrawnWater;
 use timefly_core::maritime::harbours::drawn_water_depth;
-use timefly_core::settlement::marinas::{self, Basin, Berth, Craft, unit};
+use timefly_core::settlement::marinas::{self, Berth, Craft, unit};
 use timefly_core::terrain::blended_water;
 use timefly_geom::Builder;
 
 use crate::prelude::*;
-use crate::survey::{CHUNK_M, Survey};
+use crate::survey::{CHUNK_M, Inputs, Survey};
 use crate::tiles::{SettlementSource, SettlementTileKey};
 
 /// Boats are drawn in full within this distance (m) of a chunk's middle, and plainly out to the
@@ -71,15 +72,16 @@ pub struct Moorings {
 }
 
 impl Moorings {
-    /// One step of mooring the boats of tile `key` along the docks in `basin`, once all else in
+    /// One step of mooring the boats of tile `key` along the docks in `inputs`, once all else in
     /// the tile stands; `true` when they lie in `survey`.
     pub fn step(
         &mut self,
         source: &SettlementSource,
         key: SettlementTileKey,
-        basin: &Basin,
+        inputs: &Inputs,
         survey: &mut Survey,
     ) -> bool {
+        let basin = &inputs.docks;
         if self.done || basin.sides() == 0 {
             return true;
         }
@@ -94,7 +96,7 @@ impl Moorings {
             let berths = basin.berths(side).into_iter().filter(|b| {
                 b.at.cmpge(lo - SEAM_M).all()
                     && b.at.cmple(hi + SEAM_M).all()
-                    && in_marina(source, outlines, b)
+                    && in_marina(source, outlines.iter().chain(&inputs.marinas), b)
                     && afloat(source, survey, b)
             });
             self.found.extend(berths);
@@ -132,8 +134,12 @@ fn outlines_near(source: &SettlementSource, key: SettlementTileKey) -> Vec<Vec<D
 
 /// Whether a berth is a marina's: a mapped one's, or on a comb of finger piers. In a city of
 /// canals such combs are the stages of water buses and gondolas.
-fn in_marina(source: &SettlementSource, outlines: &[Vec<DVec2>], berth: &Berth) -> bool {
-    outlines.iter().any(|ring| marinas::inside(ring, berth.at))
+fn in_marina<'a>(
+    source: &SettlementSource,
+    mut outlines: impl Iterator<Item = &'a Vec<DVec2>>,
+    berth: &Berth,
+) -> bool {
+    outlines.any(|ring| marinas::inside(ring, berth.at))
         || berth.comb && !crate::survey::in_canal_city(source, berth.at)
 }
 
@@ -176,7 +182,7 @@ fn moor(source: &SettlementSource, survey: &mut Survey, berth: &Berth) {
 type Parts = HashMap<Colour, Builder>;
 
 /// The boats' meshes about `centre` (region-local), one per colour; plainer without `full`.
-pub fn model(boats: &[Moored], centre: DVec2, full: bool) -> Parts {
+pub fn model(boats: &[Moored], centre: DVec3, full: bool) -> Parts {
     let mut parts = Parts::new();
     for boat in boats {
         let mut own = Parts::new();
@@ -188,11 +194,7 @@ pub fn model(boats: &[Moored], centre: DVec2, full: bool) -> Parts {
             Craft::Runabout => runabout(&mut own, size, &paint, full),
         }
         let turn = Quat::from_rotation_y(boat.yaw);
-        let at = Vec3::new(
-            (f64::from(boat.at.x) - centre.x) as f32,
-            boat.at.y,
-            (f64::from(boat.at.z) - centre.y) as f32,
-        );
+        let at = (boat.at.as_dvec3() - centre).as_vec3();
         for (colour, builder) in own {
             let shared = parts.entry(colour).or_default();
             shared.append_with(&builder, |p| at + turn * p);
@@ -607,7 +609,7 @@ mod tests {
             for seed in 0..12 {
                 for full in [true, false] {
                     let boat = moored(craft, seed);
-                    let parts = model(&[boat], DVec2::new(30.0, -20.0), full);
+                    let parts = model(&[boat], DVec3::new(30.0, 0.0, -20.0), full);
                     let turn = Quat::from_rotation_y(-boat.yaw);
                     let at = Vec3::new(10.0, 2.0, -10.0);
                     let points = || parts.values().flat_map(|b| b.positions());
@@ -655,7 +657,7 @@ mod tests {
     fn far_boats_are_much_lighter() {
         let boats: Vec<_> = (0..60).map(|i| moored(CRAFT[i % 3], i as u32)).collect();
         let faces = |full| -> usize {
-            let parts = model(&boats, DVec2::ZERO, full);
+            let parts = model(&boats, DVec3::ZERO, full);
             parts.values().map(|b| b.faces().count()).sum()
         };
         let (full, plain) = (faces(true) / 60, faces(false) / 60);

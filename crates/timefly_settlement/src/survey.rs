@@ -602,6 +602,8 @@ pub struct Inputs {
     pier_levels: CellMap<u64, Pier>,
     /// The mapped docks near the tile, whose marinas [`crate::marina`] fills with boats.
     pub docks: timefly_core::settlement::marinas::Basin,
+    /// The marinas' outlines that come with their docks ([`MARINA`]).
+    pub marinas: Vec<Vec<DVec2>>,
 }
 
 #[derive(Default, Clone, Debug, serde::Serialize, serde::Deserialize)]
@@ -627,6 +629,10 @@ pub struct Survey {
     pub viaduct_levels: Arc<SurveyGround<f32>>,
     // The road surfaces that raised roads' walls and edge lines keep off, released before streaming meshes.
     pub carriageways: Arc<Vec<crate::roads::openings::Carriageway>>,
+    /// The named streets' crossings and the places for signs over highways, until the signs
+    /// go up ([`crate::street_signs`]).
+    pub crossings: Vec<crate::street_signs::corners::Crossing>,
+    pub highway_spots: Vec<crate::street_signs::highways::Spot>,
     pub blocks: Arc<MappedBlocks>,
     pub factory_zones: crate::industry::FactoryZones,
     pub decks: Arc<SurveyGround>,
@@ -1001,6 +1007,20 @@ impl Inputs {
         // Its low surface excludes boats but leaves dry buildings in place.
         // Only full building outlines covered by measured decks are in
         // this layer. Old houses still pass the water test below ([`afloat`]).
+        if batch.layer == Layer::ModernPiers && row.form == MARINA {
+            self.marinas.extend(outline.rings.into_iter().next());
+            return;
+        }
+        if batch.layer == Layer::ModernPiers && row.form == DOCK_GROUP {
+            let wet = |p: DVec2| {
+                timefly_core::maritime::drawn::drawn_water_at(&batch.source.grid, p)
+                    != timefly_core::maritime::drawn::DrawnWater::Dry
+            };
+            if let Some(ring) = crate::quays::gangway_ashore(&outline.rings[0], wet) {
+                self.place_pier(batch, row, site, Outline::quad(ring), survey);
+            }
+            return;
+        }
         if batch.layer == Layer::ModernPiers && row.form != PIER_SHORE {
             self.place_pier(batch, row, site, outline, survey);
             return;
@@ -1141,7 +1161,7 @@ impl Inputs {
         outline: Outline,
         survey: &mut Survey,
     ) {
-        let deck = row.form == 15;
+        let deck = matches!(row.form, 15 | DOCK_GROUP | BREAKWATER);
         let pier = if deck {
             let samples = outline.flat.iter().copied().chain(outline.centroids());
             let water = samples.map(|p| blended_water(&batch.source.grid, p.x, p.y));
@@ -1150,6 +1170,7 @@ impl Inputs {
                 return;
             };
             let kind = match in_canal_city(batch.source, site.anchor) {
+                _ if row.form == BREAKWATER => PierKind::Breakwater,
                 true if outline.area_m2() < STAGE_AREA_M2 => PierKind::Stage,
                 true => PierKind::Quay,
                 false => PierKind::Deck,
@@ -1171,9 +1192,11 @@ impl Inputs {
                 Arc::make_mut(&mut survey.pier_decks).insert_with(face, top);
             }
         }
-        if deck && survey.detail.chunks() {
-            // A row's pieces are told apart, so that no two docks' boats rank alike.
-            let id = row.id.wrapping_mul(64) + (outline.part % 64) as u64;
+        if row.form == 15 && survey.detail.chunks() {
+            // Named by its corner, so that no two docks' boats rank alike: a row's number is only
+            // its place in its frame.
+            let corner = u64::from(row.lon.cast_unsigned()) << 32;
+            let id = (corner | u64::from(row.lat.cast_unsigned())) + outline.part as u64;
             self.docks.add(id, &outline.rings);
         }
         if site.owns {
@@ -1190,6 +1213,16 @@ impl Inputs {
     }
 }
 
+/// The form of a marina's outline among the docks of the world's other harbours
+/// (`tools/bakers/bake_marina_docks.py`): nothing is drawn of it.
+const MARINA: u8 = 19;
+/// The form of the corners of docks joined by walkways there, from which a gangway runs to the
+/// drawn shore ([`crate::quays::gangway_ashore`]).
+const DOCK_GROUP: u8 = 20;
+/// The form of a harbour's breakwaters and moles there: the land too narrow for the shore tables.
+const BREAKWATER: u8 = 21;
+/// How high (m) a breakwater stands over the sea.
+const BREAKWATER_M: f32 = 4.;
 /// The largest (m²) mapped pier of a city of canals that is a boats' landing stage.
 const STAGE_AREA_M2: f64 = 600.;
 /// How high (m) a landing stage floats over the still water of a canal: a step up from a boat.
@@ -1208,6 +1241,8 @@ enum PierKind {
     Deck,
     /// A canal's quay of pale stone (Venice's fondamente).
     Quay,
+    /// A harbour's breakwater or mole of stone, higher than its docks.
+    Breakwater,
     /// A wooden landing stage afloat on a canal (Venice's for its water buses and gondolas).
     Stage,
 }
@@ -1215,10 +1250,10 @@ enum PierKind {
 impl Pier {
     /// How far (m) its deck stands over the water.
     fn freeboard_m(self) -> f32 {
-        if self.kind == PierKind::Stage {
-            STAGE_FREEBOARD_M
-        } else {
-            crate::quays::DECK_M
+        match self.kind {
+            PierKind::Stage => STAGE_FREEBOARD_M,
+            PierKind::Breakwater => BREAKWATER_M,
+            PierKind::Deck | PierKind::Quay => crate::quays::DECK_M,
         }
     }
 
@@ -1226,7 +1261,7 @@ impl Pier {
     fn colours(self) -> ([u8; 3], [u8; 3]) {
         match self.kind {
             PierKind::Deck => ([84, 79, 73], [157, 149, 134]),
-            PierKind::Quay => (crate::industry::QUAY_STONE, [157, 149, 134]),
+            PierKind::Quay | PierKind::Breakwater => (crate::industry::QUAY_STONE, [157, 149, 134]),
             PierKind::Stage => ([74, 57, 41], [134, 109, 80]),
         }
     }
@@ -1332,6 +1367,18 @@ struct Outline {
 }
 
 impl Outline {
+    /// A deck with four corners, in order round it.
+    fn quad(ring: [DVec2; 4]) -> Self {
+        Self {
+            part: 0,
+            triangles: vec![[0, 1, 2], [0, 2, 3]],
+            flat: ring.to_vec(),
+            min: ring.into_iter().fold(DVec2::INFINITY, DVec2::min),
+            max: ring.into_iter().fold(DVec2::NEG_INFINITY, DVec2::max),
+            rings: vec![ring.to_vec()],
+        }
+    }
+
     fn centroids(&self) -> impl Iterator<Item = DVec2> + '_ {
         self.triangles
             .iter()
@@ -2616,9 +2663,10 @@ mod tests {
             (3, -36.84, 174.765, 216, 13),
             (4, 29.39, 47.98, 21, 0),
         ] {
-            assert_eq!(nearby_pier_frames(lat, lon, 0.001, YearCe(2026.)), vec![i]);
+            // A frame with the harbour's breakwaters may lie there too.
+            assert_eq!(nearby_pier_frames(lat, lon, 0.001, YearCe(2026.))[0], i);
             for year in [1900., 2025., 2027.] {
-                assert!(nearby_pier_frames(lat, lon, 0.001, YearCe(year)).is_empty());
+                assert!(!nearby_pier_frames(lat, lon, 0.001, YearCe(year)).contains(&i));
             }
             let rows = pack.0[i].rows().unwrap();
             let shores = rows.iter().filter(|r| r.form == PIER_SHORE).count();
@@ -2647,7 +2695,7 @@ mod tests {
             (45.432, 12.338),
             (35.458, 139.643),
         ] {
-            assert!(nearby_pier_frames(lat, lon, 0.001, YearCe(2025.)).is_empty());
+            assert!(nearby_pier_frames(lat, lon, 0.001, YearCe(1973.)).is_empty());
             let nearby = nearby_pier_frames(lat, lon, 0.001, YearCe(2026.));
             assert!(!nearby.is_empty(), "{lat}, {lon}");
             for i in nearby {
@@ -2656,7 +2704,7 @@ mod tests {
                 let bytes = std::fs::read(assets.join(format!("{id}.ohb"))).unwrap();
                 let pack = Pack::parse(&bytes).unwrap();
                 let rows = pack.0[i % FRAMES_PER_PACK].rows().unwrap();
-                assert!(rows.iter().any(|r| r.form == 15));
+                assert!(rows.iter().any(|r| matches!(r.form, 15 | BREAKWATER)));
                 for building in rows.iter().filter(|r| r.form == 0) {
                     let deck = &rows[building.group as usize];
                     assert_eq!(deck.form, 15);
@@ -2665,6 +2713,21 @@ mod tests {
             }
         }
         assert!(packs.len() > 1);
+    }
+
+    #[test]
+    fn some_countries_marinas_come_before_the_present() {
+        use timefly_core::settlement::city::survey::nearby_pier_frames;
+        let stands = |lat, lon| {
+            [1929., 1974., 1991., 2026.]
+                .map(|year| !nearby_pier_frames(lat, lon, 0.02, YearCe(year)).is_empty())
+        };
+        // Sausalito, Antibes; Lymington; San Francisco, a surveyed city; and Dubai.
+        assert_eq!(stands(37.860, -122.482), [false, true, true, true]);
+        assert_eq!(stands(43.588, 7.132), [false, true, true, true]);
+        assert_eq!(stands(50.753, -1.529), [false, false, true, true]);
+        assert_eq!(stands(37.807, -122.435), [false, true, true, true]);
+        assert_eq!(stands(25.078, 55.138), [false, false, false, true]);
     }
 
     #[test]

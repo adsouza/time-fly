@@ -66,10 +66,14 @@ pub struct BedObstacles(pub Vec<Obstacle>);
 #[derive(Resource, Default)]
 pub struct LandmarkRooms(pub Vec<Obstacle>);
 
-/// The rooms under the region's ground that the fly may enter: its landmarks' mines, published
-/// with their boxes.
+/// The rooms under the region's ground that the fly may enter, each kind written by what draws it.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
-pub struct Underground(pub Cavity);
+pub struct Underground {
+    /// The landmarks' mines, published with their boxes.
+    pub mines: Cavity,
+    /// The subway stations near the fly.
+    pub stations: Cavity,
+}
 
 impl Underground {
     /// [`Cavity::floor_from`] for a system whose region may have no landmarks.
@@ -79,12 +83,19 @@ impl Underground {
         surface: impl Fn(f64, f64) -> f64 + 'a,
     ) -> impl Fn(f64, f64) -> f64 + 'a {
         static SOLID: Cavity = Cavity(Vec::new());
-        this.map_or(&SOLID, |u| &u.0).floor_from(from, surface)
+        let hollow = this.map_or(&SOLID, |u| {
+            if u.stations.contains(from) {
+                &u.stations
+            } else {
+                &u.mines
+            }
+        });
+        hollow.floor_from(from, surface)
     }
 
     /// Whether the fly at `p` is in one of them.
     pub fn holds(this: Option<&Self>, p: DVec3) -> bool {
-        this.is_some_and(|u| u.0.contains(p))
+        this.is_some_and(|u| u.mines.contains(p) || u.stations.contains(p))
     }
 }
 

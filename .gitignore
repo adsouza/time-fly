@@ -35,11 +35,13 @@ crates/timefly/assets/tables/
 /data/buildings/modern/cemeteries.bin
 /data/buildings/modern/grounds.bin
 /data/buildings/modern/playgrounds.bin
+/data/buildings/modern/shop_streets.bin
 /data/culture/cities/ghsl_E1975.bin
 /data/culture/cities/ghsl_E1990.bin
 /data/culture/cities/ghsl_E2020.bin
 /data/culture/sites/ohm.json.zst
 /data/culture/sites/pleiades.json
+/data/hydrology/city_shores.bin
 /data/hydrology/coast_mask.bin
 /data/hydrology/harbours.bin
 /data/hydrology/islands.bin

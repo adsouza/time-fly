@@ -602,6 +602,43 @@ fn piers_stand_at_the_water_their_deck_resolved() {
     assert!(placed.is_empty());
 }
 
+/// The marina of Antibes lay in the open sea without its breakwater (the owner, 2026-12-27). A
+/// breakwater stands over the docks behind it, in Venice too, and only in the water.
+#[test]
+fn a_breakwater_stands_higher_than_the_docks() {
+    let tops = |[lat, lon]: [f64; 2], height_m: f32| {
+        let source = flat_source_at(lat, lon, height_m);
+        let place = |id, form, north| {
+            let at = Row {
+                lat: e7(lat) - lat_units(north),
+                lon: e7(lon) + lon_units(100.),
+                form,
+                ..row(id, 0., 0.)
+            };
+            mapped(at, 80., 10.)
+        };
+        let rows = vec![place(1, BREAKWATER, 100.), place(2, 15, 150.)];
+        let inputs = Inputs {
+            frames: vec![(Layer::ModernPiers, frame(rows))],
+            ..Default::default()
+        };
+        let mut survey = Survey::default();
+        run(
+            &source,
+            SettlementTileKey { ix: 0, iz: 0 },
+            inputs,
+            &mut survey,
+        );
+        let mut tops: Vec<f32> = solids(&survey).iter().map(|s| s.top).collect();
+        tops.sort_by(f32::total_cmp);
+        tops
+    };
+    let quays = [crate::quays::DECK_M, BREAKWATER_M];
+    assert_eq!(tops([43., 5.], -5.), quays);
+    assert_eq!(tops([45.4371, 12.3349], -5.), quays);
+    assert!(tops([43., 5.], 5.).is_empty());
+}
+
 /// Venice's landing stages for its water buses and gondolas are low wooden pontoons (they stood
 /// in the Grand Canal as blocks of stone 2.5 m tall, 2026-12-23); its port's quays, and piers
 /// elsewhere, are stone decks.
@@ -915,12 +952,27 @@ fn a_street_detail_frame_feeds_the_tiles_streets() {
 
 /// The boats a comb of six finger piers gets, 100 m south-east of the middle of a flat region.
 fn boats_at_a_comb(lat: f64, lon: f64, height: f32) -> Vec<crate::marina::Moored> {
+    let mut boats = boats_at(lat, lon, height, true, false);
+    boats.sort_by(|a, b| a.at.x.total_cmp(&b.at.x));
+    boats
+}
+
+/// The boats at a comb of finger piers or a plain dock, with a marina's outline round it or not.
+fn boats_at(
+    lat: f64,
+    lon: f64,
+    height: f32,
+    fingers: bool,
+    outlined: bool,
+) -> Vec<crate::marina::Moored> {
     let source = flat_source_at(lat, lon, height);
     let (x, z) = (|m: f64| lon_units(m), |m: f64| lat_units(m));
     let end = 6. * 13.;
     let mut ring = vec![[0, 0], [x(end), 0], [x(end), z(3.)]];
     let mut caps = vec![[0, 1, 2], [0, 2, 27]];
-    for k in (0..6).rev() {
+    let count = if fingers { 6 } else { 0 };
+    caps[1][2] = 3 + 4 * count as usize;
+    for k in (0..count).rev() {
         let at = f64::from(k) * 13. + 6.5;
         let first = ring.len() as u32;
         caps.extend([[0, 1, 2], [0, 2, 3]].map(|t: [u32; 3]| t.map(|i| (first + i) as usize)));
@@ -941,10 +993,20 @@ fn boats_at_a_comb(lat: f64, lon: f64, height: f32) -> Vec<crate::marina::Moored
         height: 3.,
         ..row(900, 0., 0.)
     };
+    let mut rows = vec![comb];
+    if outlined {
+        let around = Row {
+            lat: e7(lat) - z(140.),
+            lon: e7(lon) + x(60.),
+            form: MARINA,
+            ..row(901, 0., 0.)
+        };
+        rows.push(mapped(around, 160., 80.));
+    }
     let key = SettlementTileKey { ix: 0, iz: 0 };
     let mut survey = Survey::default();
     let mut inputs = Inputs {
-        frames: vec![(Layer::ModernPiers, frame(vec![comb]))],
+        frames: vec![(Layer::ModernPiers, frame(rows))],
         ..Default::default()
     };
     let mut placed = Vec::new();
@@ -953,7 +1015,7 @@ fn boats_at_a_comb(lat: f64, lon: f64, height: f32) -> Vec<crate::marina::Moored
     }
     let mut moorings = crate::marina::Moorings::default();
     let mut steps = 0;
-    while !moorings.step(&source, key, &inputs.docks, &mut survey) {
+    while !moorings.step(&source, key, &inputs, &mut survey) {
         steps += 1;
         assert!(steps < 100, "the moorings never finish");
     }
@@ -981,4 +1043,13 @@ fn a_comb_of_finger_piers_is_full_of_boats() {
     let [lat, lon] = [45.4335, 12.3400];
     let stages = boats_at_a_comb(lat, lon, -5.);
     assert!(stages.len() < boats.len(), "{}", stages.len());
+}
+
+/// Harbours outside the surveyed cities come with their marinas' outlines (Tony, 2026-12-27:
+/// "Other harbours should also have boats").
+#[test]
+fn a_plain_dock_has_boats_inside_a_marinas_outline_alone() {
+    assert!(boats_at(30.0, -40.0, -5., false, false).is_empty());
+    let boats = boats_at(30.0, -40.0, -5., false, true);
+    assert!(boats.len() > 10, "{}", boats.len());
 }

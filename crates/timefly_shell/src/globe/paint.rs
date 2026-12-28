@@ -30,6 +30,7 @@ use crate::scene::REGION_SUN_DIRECTION;
 use crate::scene::{GlobeCamera, GlobeSun, SUN_DIRECTION};
 use crate::terrain::material::canopy_cover;
 use crate::time::{GlobeTime, nearest_stop};
+use timefly_core::heavens::polar::globe_night_share;
 
 /// Texels per face side of the paint cube: about 39 km natively, finer than the 1° climate
 /// grids and the zonal rule, coarser than the 5′ overview's Köppen codes (whose edges a region
@@ -246,11 +247,15 @@ pub fn handoff_share(altitude_km: f64) -> f32 {
 /// draws stair-stepped streaks and dark rims along the coast steps (fix round 1 renders), and
 /// darkens the land under the fly against the hazy, bright region below the cloud.
 pub const DIVE_SUN_ELEVATION_DEG: f32 = 45.0;
+/// The same over a fly in a polar night: well under the horizon, so the ground about it is dark
+/// and the auroras over it are bright.
+pub const DIVE_NIGHT_ELEVATION_DEG: f32 = -28.0;
 
 /// The globe's sun over the unit ground direction `ground` near the dive: from the region's
 /// sun's compass direction (`REGION_SUN_DIRECTION`, x east and z south in a region's frame:
 /// west-south-west), [`DIVE_SUN_ELEVATION_DEG`] up, in the frame a region there would take
-/// (`RegionFrame::north_east`: north toward +Y, or +Z at the poles).
+/// (`RegionFrame::north_east`: north toward +Y, or +Z at the poles). Beyond the polar circles it
+/// has set ([`DIVE_NIGHT_ELEVATION_DEG`]), sinking over the last degrees before them.
 pub fn region_sun_over(ground: Vec3) -> Vec3 {
     let up = ground.normalize_or(Vec3::Y);
     let east = Vec3::Y.cross(up);
@@ -262,14 +267,16 @@ pub fn region_sun_over(ground: Vec3) -> Vec3 {
     let north = up.cross(east).normalize();
     let s = REGION_SUN_DIRECTION;
     let toward = (east * s.x - north * s.z).normalize();
-    let (sin, cos) = DIVE_SUN_ELEVATION_DEG.to_radians().sin_cos();
+    let night = globe_night_share(f64::from(up.y.clamp(-1.0, 1.0).asin().to_degrees()));
+    let elevation = DIVE_SUN_ELEVATION_DEG.lerp(DIVE_NIGHT_ELEVATION_DEG, night);
+    let (sin, cos) = elevation.to_radians().sin_cos();
     (toward * cos + up * sin).normalize()
 }
 
 /// The globe's sun at camera `altitude_km` with the fly over `ground`: the globe's own fixed
 /// sun ([`SUN_DIRECTION`]) from orbit, turning by [`handoff_share`] to a sun from the region's
 /// sun's direction over the fly ([`region_sun_over`]), so the land above the cloud is lit as
-/// the region below it is (the handoff, Plan B step 5; a region is always in daylight).
+/// the region below it is (the handoff, Plan B step 5; a region is in daylight, or in a polar night).
 /// Turned along the arc between them, so a sun on the far side swings round rather than
 /// through the planet.
 pub fn dive_sun(ground: Vec3, altitude_km: f64) -> Vec3 {
@@ -552,7 +559,15 @@ mod tests {
         }
         // At the pole the frame falls back to +Z for north, as a region's does.
         let pole = region_sun_over(Vec3::Y);
-        assert!((pole.length() - 1.0).abs() < 1e-5 && pole.y > 0.69);
+        assert!((pole.length() - 1.0).abs() < 1e-5);
+        // It is night there, and wherever the regions have it: the sun is under the horizon.
+        for lat in [90.0f32, 69.65, 66.6, -66.6, -77.85] {
+            let ground = Quat::from_rotation_x(-lat.to_radians()) * Vec3::Z;
+            let up = region_sun_over(ground).dot(ground).asin().to_degrees();
+            assert!((up - DIVE_NIGHT_ELEVATION_DEG).abs() < 0.01, "{lat}: {up}");
+        }
+        let iceland = Quat::from_rotation_x(-63.0f32.to_radians()) * Vec3::Z;
+        assert!(region_sun_over(iceland).dot(iceland) > 0.7);
     }
 
     #[test]

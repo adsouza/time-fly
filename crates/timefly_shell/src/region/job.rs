@@ -22,6 +22,7 @@ use timefly_core::surface::Timeline;
 use timefly_core::work::{Doing, Step};
 use tracing::instrument;
 
+use super::early::{KeptRegion, KeptRegions};
 use super::frames::{CpuGrid, FrameCache, FrameLoads, take_grid};
 use super::generate::{self, BudgetedRun, GenInputs};
 #[cfg(not(target_arch = "wasm32"))]
@@ -30,13 +31,12 @@ use super::job_events::{
     RegionDataFallback, RegionGenerationMetrics, RegionJobProgress, TilesReady,
 };
 use super::tiles::{OVERVIEW_PATH, TILE_MANIFEST_PATH, TileCache, TileManifest, tile_path};
-#[cfg(target_arch = "wasm32")]
-use super::web_budget;
+use super::worker::{self, WorkerPoll, WorkerRun};
 use super::{
     ActiveRegion, GenMode, GenPace, PendingRegion, REGION_SEED, RegionEntered, RegionGenerated,
     RegionJobError, RegionLeaveRequested, RegionPreloadCancelRequested, RegionPreloadFailed,
     RegionRequested, RegionSettings, RegionSnapshotChanged, RegionState, RegionSwapRequested,
-    RequestPurpose, ShownBiomes,
+    RequestPurpose, ShownBiomes, web_budget,
 };
 use super::{
     RegionOutcome, RegionProvenance, RegionResult, RequestId, TileFallback, TileFallbacks,
@@ -52,7 +52,7 @@ use crate::hydro::climate::{ClimateGate, ClimateWait};
 use crate::hydro::job::HydroJob;
 use crate::hydro::{HydroGate, HydroSettings, HydroWait};
 use crate::landuse::{LandUseGate, LandUseWait};
-use timefly_flow::navigate::{EXPECTED_GEN_S, HOLD_MAX_S};
+use timefly_flow::navigate::{EXPECTED_GEN_S, HOLD_MAX_S, same_region};
 use timefly_flow::replay::Event as ReplayEvent;
 use timefly_flow::{ClimateStep, Fallback, Input, climate_step};
 
@@ -176,8 +176,7 @@ enum Running {
     },
     Budgeted(BudgetedRun),
     /// In the web's region worker ([`super::worker`]); back to `Budgeted` if it can't.
-    #[cfg(target_arch = "wasm32")]
-    Worker(super::worker::WorkerRun),
+    Worker(Box<WorkerRun>),
 }
 
 impl Running {
@@ -186,7 +185,6 @@ impl Running {
             #[cfg(not(target_arch = "wasm32"))]
             Running::Task { watch, .. } => watch.get(),
             Running::Budgeted(run) => run.doing(),
-            #[cfg(target_arch = "wasm32")]
             Running::Worker(run) => run.doing(),
         }
     }
@@ -211,6 +209,8 @@ struct EarlyFillTask {
 }
 
 enum Stage {
+    /// To be made from the beginning: it could not be read back from disk.
+    Restart,
     Frames {
         loads: FrameLoads,
         /// The wait for the era's continental pass, carried into `Tiles`.
@@ -282,7 +282,8 @@ enum Stage {
 /// its loads and its run.
 #[derive(Resource)]
 pub struct RegionJob {
-    id: RequestId,
+    /// The request it answers; `None` for a neighbour made early ([`super::early`]).
+    id: Option<RequestId>,
     spec: RegionSpec,
     purpose: RequestPurpose,
     started: Instant,
@@ -298,6 +299,104 @@ impl RegionJob {
     /// screen still flown.
     pub(crate) fn is_background(&self) -> bool {
         self.purpose.is_background()
+    }
+
+    /// The worker's id for its region, once it is there.
+    pub(super) fn worker_id(&self) -> Option<u32> {
+        match &self.stage {
+            Stage::Running {
+                run: Running::Worker(run),
+                ..
+            } => Some(run.id()),
+            _ => None,
+        }
+    }
+
+    /// A job at its first stage.
+    fn new(
+        id: Option<RequestId>,
+        spec: RegionSpec,
+        purpose: RequestPurpose,
+        replaces: Option<YearsBp>,
+        loads: FrameLoads,
+    ) -> RegionJob {
+        RegionJob {
+            id,
+            spec,
+            purpose,
+            started: Instant::now(),
+            replaces,
+            frames_fetched: loads.fetched(),
+            stage: Stage::loading(loads),
+        }
+    }
+
+    /// The neighbour with this `spec`, made before any request for it.
+    pub(super) fn early(spec: RegionSpec, loads: FrameLoads) -> RegionJob {
+        RegionJob::new(None, spec, RequestPurpose::Neighbour, None, loads)
+    }
+
+    /// The request `id` for a neighbour the worker keeps on disk; `None` if it has lost it.
+    fn recalled(id: RequestId, kept: &KeptRegion) -> Option<RegionJob> {
+        let spec = kept.spec();
+        Some(RegionJob {
+            id: Some(id),
+            spec,
+            purpose: RequestPurpose::Neighbour,
+            started: Instant::now(),
+            replaces: None,
+            frames_fetched: 0,
+            stage: Stage::Running {
+                run: Running::Worker(Box::new(WorkerRun::recall(kept.id, spec)?)),
+                tiles_fetched: 0,
+                bytes_fetched: 0,
+                fallback: false,
+                hydro_wait: Duration::ZERO,
+                hydrology: matches!(kept.provenance.hydrology, Input::Used(_)),
+                apron_uses_overview: kept.provenance.overview,
+                historical_biomes: kept.historical_biomes,
+                provenance: kept.provenance.clone(),
+            },
+        })
+    }
+
+    /// Whether the worker is to send the region when it is made, not just keep it.
+    fn is_wanted(&self) -> bool {
+        self.id.is_some()
+    }
+
+    /// Whether it can go on with no request waiting for it: only the worker keeps such a region.
+    fn can_be_early(&self) -> bool {
+        let there = match &self.stage {
+            Stage::Restart => false,
+            Stage::Running { run, .. } => matches!(run, Running::Worker(_)),
+            _ => true,
+        };
+        there && self.purpose == RequestPurpose::Neighbour && worker::shelf_slots() > 0
+    }
+
+    /// The hop's request `id` takes over the neighbour being made early.
+    fn take_over(&mut self, id: RequestId) {
+        self.id = Some(id);
+        if let Stage::Running {
+            run: Running::Worker(run),
+            ..
+        } = &self.stage
+        {
+            // One that can't be sent any more fails when polled.
+            run.want();
+        }
+    }
+}
+
+impl Stage {
+    fn loading(loads: FrameLoads) -> Stage {
+        Stage::Frames {
+            loads,
+            hydro: HydroWait::default(),
+            climate: ClimateWait::default(),
+            landuse: LandUseWait::default(),
+        }
     }
 }
 
@@ -324,8 +423,9 @@ pub fn region_job_progress(world: &World) -> Option<(YearsBp, &'static str)> {
 
 impl RegionJob {
     fn cancel(&self, commands: &mut Commands) {
+        let Some(id) = self.id else { return };
         commands.write_message(RegionOutcome {
-            id: self.id,
+            id,
             purpose: self.purpose,
             result: RegionResult::Cancelled,
         });
@@ -334,7 +434,11 @@ impl RegionJob {
     /// Its purpose and stage, for diagnostics: `neighbour/frames`, `enter/running`,
     /// `snapshot/hydro` (waiting for the era's continental pass) and so on.
     pub fn describe(&self) -> &'static str {
-        JOB_STAGE_NAMES[self.purpose as usize][self.stage_column()]
+        let row = match self.id {
+            Some(_) => self.purpose as usize,
+            None => EARLY_ROW,
+        };
+        JOB_STAGE_NAMES[row][self.stage_column()]
     }
 
     /// What the job does now, for the player waiting on its region: its own loads and run, or
@@ -348,7 +452,7 @@ impl RegionJob {
                 lake_tiles_asked: true,
                 ..
             } => Step::LakeBeds.into(),
-            Stage::Frames { .. } | Stage::Tiles { .. } => Step::Maps.into(),
+            Stage::Restart | Stage::Frames { .. } | Stage::Tiles { .. } => Step::Maps.into(),
             Stage::Climate { .. } => Step::Climate.into(),
             Stage::Running { run, .. } => run.doing().unwrap_or(Step::Hills.into()),
         }
@@ -357,7 +461,7 @@ impl RegionJob {
     /// The column of [`JOB_STAGE_NAMES`] for the job's stage.
     fn stage_column(&self) -> usize {
         match &self.stage {
-            Stage::Frames { .. } => 0,
+            Stage::Restart | Stage::Frames { .. } => 0,
             Stage::Tiles { pending, .. } if !pending.is_empty() => 2,
             Stage::Tiles { hydro, .. } if hydro.waiting() => 1,
             Stage::Tiles { .. } => 2,
@@ -368,8 +472,9 @@ impl RegionJob {
 }
 
 /// [`RegionJob::describe`]'s names, by purpose (in [`RequestPurpose`]'s order) and stage
-/// (`hydro` is the tiles stage waiting for the era's continental pass).
-const JOB_STAGE_NAMES: [[&str; 5]; 4] = [
+/// (`hydro` is the tiles stage waiting for the era's continental pass), and last those of a
+/// neighbour made early.
+const JOB_STAGE_NAMES: [[&str; 5]; 5] = [
     [
         "enter/frames",
         "enter/hydro",
@@ -398,7 +503,15 @@ const JOB_STAGE_NAMES: [[&str; 5]; 4] = [
         "approach/climate",
         "approach/running",
     ],
+    [
+        "early/frames",
+        "early/hydro",
+        "early/tiles",
+        "early/climate",
+        "early/running",
+    ],
 ];
+const EARLY_ROW: usize = 4;
 
 /// The spec a request asks for, or `None` for a direction that is not one. Its sea-level
 /// anomaly (for the glacial snowline, ruling R18) is the one its heights carry
@@ -431,7 +544,7 @@ pub(super) fn cancel_request(
         cancellations.clear();
         return;
     };
-    if cancellations.read().any(|c| c.0 == job.id) {
+    if cancellations.read().any(|c| Some(c.0) == job.id) {
         job.cancel(&mut commands);
         commands.remove_resource::<RegionJob>();
         next.set_if_different(if active.is_some() {
@@ -447,12 +560,14 @@ pub(super) fn leave_region(
     job: Option<Res<RegionJob>>,
     mut commands: Commands,
     mut pending: ResMut<PendingRegion>,
+    mut kept: ResMut<KeptRegions>,
     cached_fill: Option<ResMut<CachedLatticeFill>>,
     mut next: ResMut<NextState<RegionState>>,
 ) {
     if left.read().count() == 0 {
         return;
     }
+    kept.clear();
     commands.remove_resource::<ActiveRegion>();
     commands.remove_resource::<RegionProvenance>();
     if let Some(job) = job {
@@ -473,20 +588,27 @@ pub(super) fn leave_region(
 }
 
 /// [`RegionPreloadCancelRequested`]: drops the background job in flight (a neighbour's or an
-/// approach's; never an enter or snapshot job) and a ready [`PendingRegion`]. The active region
-/// and the state are untouched.
+/// approach's; never an enter or snapshot job) and a ready [`PendingRegion`]. A neighbour the
+/// worker can keep on disk is made to the end all the same: the fly may head for it again. The
+/// active region and the state are untouched.
 pub(super) fn cancel_preload(
     mut cancelled: MessageReader<RegionPreloadCancelRequested>,
-    job: Option<Res<RegionJob>>,
+    job: Option<ResMut<RegionJob>>,
     mut pending: ResMut<PendingRegion>,
+    mut kept: ResMut<KeptRegions>,
     mut commands: Commands,
 ) {
     if cancelled.read().count() == 0 {
         return;
     }
-    if let Some(job) = job.filter(|j| j.purpose.is_background()) {
+    if let Some(mut job) = job.filter(|j| j.purpose.is_background()) {
         job.cancel(&mut commands);
-        commands.remove_resource::<RegionJob>();
+        if job.can_be_early() {
+            job.id = None;
+            kept.started(job.spec.center);
+        } else {
+            commands.remove_resource::<RegionJob>();
+        }
     }
     pending.region = None;
     pending.provenance = None;
@@ -553,13 +675,55 @@ fn adopt_approach(
 /// The approach's job carries on as the dive's request `id`: its own request ends superseded,
 /// and from now on it is a foreground job (tile timeouts fall back, the region is shown).
 fn adopt_job(job: &mut RegionJob, id: RequestId, commands: &mut Commands) {
-    commands.write_message(RegionOutcome {
-        id: job.id,
-        purpose: job.purpose,
-        result: RegionResult::Rejected(RegionJobError::Superseded),
-    });
-    job.id = id;
+    if let Some(old) = job.id {
+        commands.write_message(RegionOutcome {
+            id: old,
+            purpose: job.purpose,
+            result: RegionResult::Rejected(RegionJobError::Superseded),
+        });
+    }
+    job.id = Some(id);
     job.purpose = RequestPurpose::Enter;
+}
+
+/// How a hop's request gets a neighbour made, or being made, before it asked.
+enum Early {
+    /// The job making it answers the request now.
+    TakenOver,
+    /// It is read back from disk.
+    Recalled(Box<RegionJob>),
+}
+
+/// The neighbour with this `spec` for the request `id`, if it was started early. `keeps_today` is
+/// whether it must have today's biomes, as the region shown has.
+fn started_early(
+    id: RequestId,
+    spec: &RegionSpec,
+    job: Option<&mut RegionJob>,
+    kept: &KeptRegions,
+    keeps_today: bool,
+    commands: &mut Commands,
+) -> Option<Early> {
+    if let Some(job) = job
+        && job.id.is_none()
+        && same_region(
+            job.spec.center,
+            job.spec.snapshot,
+            spec.center,
+            spec.snapshot,
+        )
+    {
+        let stage = Some(job.describe());
+        commands.write_message(RegionJobProgress::EarlyAdopted { stage });
+        job.take_over(id);
+        return Some(Early::TakenOver);
+    }
+    let region = kept
+        .find(spec.center, spec.snapshot)
+        .filter(|k| !(keeps_today && k.historical_biomes))?;
+    let job = RegionJob::recalled(id, region)?;
+    commands.write_message(RegionJobProgress::EarlyAdopted { stage: None });
+    Some(Early::Recalled(Box::new(job)))
 }
 
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -572,8 +736,9 @@ pub(super) fn start_region_request(
     settings: Res<RegionSettings>,
     mut frame_cache: ResMut<FrameCache>,
     active: Option<Res<ActiveRegion>>,
-    job: Option<ResMut<RegionJob>>,
+    mut job: Option<ResMut<RegionJob>>,
     mut pending: ResMut<PendingRegion>,
+    (mut kept, shown): (ResMut<KeptRegions>, Res<ShownBiomes>),
     mut failed: MessageWriter<RegionPreloadFailed>,
     mut next: ResMut<NextState<RegionState>>,
     clock: Res<LoadClock>,
@@ -673,12 +838,38 @@ pub(super) fn start_region_request(
             None => {}
         }
     }
-    if let Some(job) = job {
+    kept.interrupted();
+    let early = match purpose {
+        RequestPurpose::Neighbour => started_early(
+            id,
+            &spec,
+            job.as_deref_mut(),
+            &kept,
+            shown.neighbour_keeps_today(active.as_deref(), spec.snapshot),
+            &mut commands,
+        ),
+        // Another place or time.
+        _ => {
+            kept.clear();
+            None
+        }
+    };
+    if !matches!(early, Some(Early::TakenOver))
+        && let Some(job) = job
+    {
         job.cancel(&mut commands);
     }
     // A new job supersedes any ready neighbour, which may be at another snapshot.
     pending.region = None;
     pending.provenance = None;
+    match early {
+        Some(Early::TakenOver) => return,
+        Some(Early::Recalled(job)) => {
+            commands.insert_resource(*job);
+            return;
+        }
+        None => {}
+    }
     let loads = FrameLoads::start(
         &globe,
         spec.snapshot.myr(),
@@ -690,20 +881,7 @@ pub(super) fn start_region_request(
         .filter(|_| !preload)
         .map(|a| a.grid.spec.snapshot)
         .filter(|&s| s != spec.snapshot);
-    commands.insert_resource(RegionJob {
-        id,
-        spec,
-        purpose,
-        started: Instant::now(),
-        replaces,
-        frames_fetched: loads.fetched(),
-        stage: Stage::Frames {
-            loads,
-            hydro: HydroWait::default(),
-            climate: ClimateWait::default(),
-            landuse: LandUseWait::default(),
-        },
-    });
+    commands.insert_resource(RegionJob::new(Some(id), spec, purpose, replaces, loads));
     if !preload {
         next.set_if_different(RegionState::Generating);
     }
@@ -839,11 +1017,16 @@ fn fail(
     commands: &mut Commands,
     next: &mut NextState<RegionState>,
     preload_failed: &mut MessageWriter<RegionPreloadFailed>,
-    id: RequestId,
+    id: Option<RequestId>,
     purpose: RequestPurpose,
     why: RegionJobError,
 ) {
     commands.remove_resource::<RegionJob>();
+    let Some(id) = id else {
+        // No one waits for a neighbour made early.
+        debug!(error = %why, "a neighbour could not be made early");
+        return;
+    };
     commands.write_message(RegionOutcome {
         id,
         purpose,
@@ -935,6 +1118,12 @@ pub(super) fn advance_frames(
     let spec = job.spec;
     let id = job.id;
     let purpose = job.purpose;
+    if matches!(job.stage, Stage::Restart)
+        && let Some(globe) = &globe
+    {
+        let loads = FrameLoads::start(globe, spec.snapshot.myr(), &server, &mut frame_cache, now_s);
+        job.stage = Stage::loading(loads);
+    }
     let Stage::Frames {
         loads,
         hydro: hydro_wait,
@@ -1387,10 +1576,11 @@ pub(super) fn advance_climate(
     mut grids: ResMut<Assets<CpuGrid>>,
     mut gate: ClimateGate,
     mut landuse_gate: LandUseGate,
-    #[cfg(target_arch = "wasm32")] hydro_cache: Option<Res<crate::hydro::HydroCache>>,
+    hydro_cache: Option<Res<crate::hydro::HydroCache>>,
 ) {
     let Some(mut job) = job else { return };
     let spec = job.spec;
+    let wanted = job.is_wanted();
     let keeps_today = keep_shown_biomes(
         job.purpose,
         shown.neighbour_keeps_today(active.as_deref(), spec.snapshot),
@@ -1520,14 +1710,16 @@ pub(super) fn advance_climate(
         },
         land_use: landuse.source(spec.snapshot),
     };
+    #[cfg(not(target_arch = "wasm32"))]
+    let early = early.take();
     let run = start_generation(
         settings.mode,
         inputs,
         probe,
         #[cfg(not(target_arch = "wasm32"))]
-        early.take(),
-        #[cfg(target_arch = "wasm32")]
+        early,
         hydro_cache.as_deref(),
+        wanted,
     );
     job.stage = Stage::Running {
         provenance,
@@ -1542,13 +1734,36 @@ pub(super) fn advance_climate(
     };
 }
 
+/// Hands a region to the worker, if there is one; `wanted` is whether it is sent when made. The
+/// inputs come back if not.
+fn send_to_worker(
+    inputs: GenInputs,
+    probe: Duration,
+    hydro_cache: Option<&crate::hydro::HydroCache>,
+    wanted: bool,
+) -> Result<Running, Box<GenInputs>> {
+    // The era's pass inputs, for the worker to run its own pass on.
+    let pass = inputs.hydro.as_ref().and_then(|h| {
+        let (kept, pass) = hydro_cache?.with_inputs(h.age)?;
+        Arc::ptr_eq(&kept, h).then_some(pass)
+    });
+    worker::submit(inputs, pass.as_deref(), probe, wanted).map(|run| Running::Worker(Box::new(run)))
+}
+
+// Native builds have no worker outside tests.
 #[cfg(not(target_arch = "wasm32"))]
 fn start_generation(
     mode: GenMode,
     inputs: GenInputs,
     probe: Duration,
     early: Option<EarlyFillTask>,
+    hydro_cache: Option<&crate::hydro::HydroCache>,
+    wanted: bool,
 ) -> Running {
+    let inputs = match send_to_worker(inputs, probe, hydro_cache, wanted) {
+        Ok(run) => return run,
+        Err(inputs) => *inputs,
+    };
     match mode {
         GenMode::Parallel => {
             // The run takes up the lattice fill started with the tiles, waiting for it if need
@@ -1591,20 +1806,50 @@ fn start_generation(
     inputs: GenInputs,
     probe: Duration,
     hydro_cache: Option<&crate::hydro::HydroCache>,
+    wanted: bool,
 ) -> Running {
     let budget = match mode {
         GenMode::Budgeted { budget } => budget,
         GenMode::Parallel => web_budget(),
     };
-    // The era's pass inputs, for the worker to run its own pass on.
-    let pass = inputs.hydro.as_ref().and_then(|h| {
-        let (kept, pass) = hydro_cache?.with_inputs(h.age)?;
-        Arc::ptr_eq(&kept, h).then_some(pass)
-    });
-    match super::worker::submit(inputs, pass.as_deref(), probe) {
-        Ok(run) => Running::Worker(run),
+    match send_to_worker(inputs, probe, hydro_cache, wanted) {
+        Ok(run) => run,
         Err(inputs) => Running::Budgeted(BudgetedRun::new(*inputs, budget, probe)),
     }
+}
+
+/// Takes in a neighbour made early once the worker has it on disk. One it could not make is left
+/// for a hop to ask for.
+pub(super) fn poll_early(
+    job: Option<ResMut<RegionJob>>,
+    mut commands: Commands,
+    mut kept: ResMut<KeptRegions>,
+) {
+    let Some(mut job) = job.filter(|j| j.id.is_none()) else {
+        return;
+    };
+    let Stage::Running {
+        run,
+        provenance,
+        historical_biomes,
+        ..
+    } = &mut job.stage
+    else {
+        return;
+    };
+    if let Running::Worker(run) = run {
+        match run.poll() {
+            WorkerPoll::Pending => return,
+            // Done: a hop asked for it and turned back.
+            WorkerPoll::Kept | WorkerPoll::Done(_) => kept.note(KeptRegion {
+                id: run.id(),
+                provenance: provenance.clone(),
+                historical_biomes: *historical_biomes,
+            }),
+            WorkerPoll::Lost | WorkerPoll::Fallback(..) => {}
+        }
+    }
+    commands.remove_resource::<RegionJob>();
 }
 
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -1620,10 +1865,11 @@ pub(super) fn poll_generation(
     mut next: ResMut<NextState<RegionState>>,
     pace: GenPace,
     mut cached_fill: Option<ResMut<CachedLatticeFill>>,
+    mut kept: ResMut<KeptRegions>,
 ) {
     let Some(mut job) = job else { return };
     let job = &mut *job;
-    let id = job.id;
+    let Some(id) = job.id else { return };
     let purpose = job.purpose;
     let Stage::Running {
         provenance,
@@ -1668,13 +1914,23 @@ pub(super) fn poll_generation(
             run.poll_slice()
                 .map(|r| r.map(|grid| (grid, run.prep_times())))
         }
-        #[cfg(target_arch = "wasm32")]
         Running::Worker(remote) => match remote.poll() {
-            super::worker::WorkerPoll::Pending => None,
-            super::worker::WorkerPoll::Done(done) => Some(Ok(*done)),
-            super::worker::WorkerPoll::Fallback(inputs, probe) => {
+            WorkerPoll::Pending | WorkerPoll::Kept => None,
+            WorkerPoll::Done(done) => {
+                kept.note(KeptRegion {
+                    id: remote.id(),
+                    provenance: provenance.clone(),
+                    historical_biomes: *historical_biomes,
+                });
+                Some(Ok(*done))
+            }
+            WorkerPoll::Fallback(inputs, probe) => {
                 *run = Running::Budgeted(BudgetedRun::new(*inputs, web_budget(), probe));
                 None
+            }
+            WorkerPoll::Lost => {
+                job.stage = Stage::Restart;
+                return;
             }
         },
     };
@@ -1686,7 +1942,7 @@ pub(super) fn poll_generation(
                 &mut commands,
                 &mut next,
                 &mut preload_failed,
-                id,
+                Some(id),
                 purpose,
                 e.into(),
             );

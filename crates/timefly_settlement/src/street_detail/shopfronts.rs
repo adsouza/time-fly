@@ -3,9 +3,8 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use bevy_asset::RenderAssetUsages;
 use bevy_math::{DVec2, Vec3};
-use bevy_mesh::{Indices, Mesh, PrimitiveTopology};
+use bevy_mesh::Mesh;
 use timefly_core::deep_time::YearCe;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::region::frame::FrameBasis;
@@ -20,6 +19,7 @@ use timefly_geom::Builder;
 use super::generic::{hash_at, wire_model};
 use super::shop_props::prop_model;
 use super::{CANAL_CLEAR_M, Ground, Piece, turn, v3, yaw};
+use crate::street_signs::faces::Faces;
 
 const FRAME: [u8; 3] = [44, 46, 50];
 const STALL: [u8; 3] = [78, 74, 70];
@@ -448,19 +448,11 @@ fn modern_shopfront_model(
     }
 }
 
-#[derive(Default)]
-struct SignMeshBatch {
-    positions: Vec<[f32; 3]>,
-    normals: Vec<[f32; 3]>,
-    uvs: Vec<[f32; 2]>,
-    indices: Vec<u32>,
-}
-
 /// Builds one outward-facing UV-mapped fascia signboard mesh per [`SignLanguage`] present in
 /// `pieces`, in deterministic language order.
 pub fn shopfront_signs_meshes(pieces: &[Piece], origin: DVec2) -> Vec<(SignLanguage, Mesh)> {
     let o = Vec3::new(origin.x as f32, 0.0, origin.y as f32);
-    let mut batches = BTreeMap::<SignLanguage, SignMeshBatch>::new();
+    let mut batches = BTreeMap::<SignLanguage, Faces>::new();
     for piece in pieces {
         let Piece::Shopfront {
             at,
@@ -478,8 +470,7 @@ pub fn shopfront_signs_meshes(pieces: &[Piece], origin: DVec2) -> Vec<(SignLangu
         let batch = batches.entry(*lang).or_default();
         let rot = turn(*facing);
         let base_pt = *at - o;
-        let pt = |x: f32, y: f32, z: f32| (base_pt + rot * Vec3::new(x, y, z)).to_array();
-        let n = (rot * Vec3::X).to_array();
+        let pt = |x: f32, y: f32, z: f32| base_pt + rot * Vec3::new(x, y, z);
         let (x_front, hw, y_top, y_bot) = if era.is_ancient() {
             let y_mid = *height - 0.34;
             (
@@ -497,38 +488,17 @@ pub fn shopfront_signs_meshes(pieces: &[Piece], origin: DVec2) -> Vec<(SignLangu
                 y_mid - 0.28,
             )
         };
-        let (uv0, uv1) = shop_uv(*shop_id);
-        let base = batch.positions.len() as u32;
-        batch.positions.extend([
+        let corners = [
             pt(x_front, y_top, hw),
             pt(x_front, y_top, -hw),
             pt(x_front, y_bot, -hw),
             pt(x_front, y_bot, hw),
-        ]);
-        batch.normals.extend([n, n, n, n]);
-        batch.uvs.extend([
-            [uv0[0], uv0[1]],
-            [uv1[0], uv0[1]],
-            [uv1[0], uv1[1]],
-            [uv0[0], uv1[1]],
-        ]);
-        batch
-            .indices
-            .extend([base, base + 3, base + 2, base, base + 2, base + 1]);
+        ];
+        batch.quad(corners, rot * Vec3::X, shop_uv(*shop_id));
     }
     batches
         .into_iter()
-        .map(|(lang, batch)| {
-            let mesh = Mesh::new(
-                PrimitiveTopology::TriangleList,
-                RenderAssetUsages::RENDER_WORLD,
-            )
-            .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, batch.positions)
-            .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, batch.normals)
-            .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, batch.uvs)
-            .with_inserted_indices(Indices::U32(batch.indices));
-            (lang, mesh)
-        })
+        .map(|(lang, faces)| (lang, faces.mesh()))
         .collect()
 }
 

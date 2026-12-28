@@ -16,6 +16,8 @@ use std::f64::consts::PI;
 
 use crate::frontages::StreetFrontages;
 use crate::prelude::*;
+use crate::street_signs::canopies::{self, Canopy};
+use crate::street_signs::{HighwaySign, StreetSign, faces};
 use bevy_math::DVec2;
 use timefly_core::settlement::OrientedRect;
 use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, ShopEra, SignLanguage};
@@ -24,11 +26,18 @@ use timefly_core::settlement::city::street_detail::{
     Sidewalk, Style, sidewalk_m,
 };
 use timefly_core::settlement::city::survey::MappedBlocks;
+use timefly_core::settlement::troughs::{Holds, Make, Size};
 use timefly_geom::Builder;
 
+pub mod bike_racks;
 mod generic;
+pub mod mailboxes;
 mod shop_props;
 mod shopfronts;
+pub mod signals;
+pub mod street_bins;
+mod trough_model;
+pub(crate) use generic::hash_at;
 pub use generic::{CrossingSpot, GenericSpec, collect_crossings, furnish_block, furnish_generic};
 pub use shopfronts::{ShopWall, place_shopfronts, shopfront_signs_meshes};
 
@@ -84,14 +93,7 @@ const GREEN_TRACK: [u8; 3] = [64, 146, 84];
 pub const CYCLE_PAVING: [[u8; 3]; 3] = [TRACK, RED_TRACK, GREEN_TRACK];
 const PAINT: [u8; 3] = [228, 226, 218];
 const POLE: [u8; 3] = [72, 76, 78];
-const MAST_POLE: [u8; 3] = [118, 122, 120];
-const HEAD: [u8; 3] = [24, 24, 24];
-const NA_HEAD: [u8; 3] = [196, 160, 40];
 const RED: [u8; 3] = [210, 40, 30];
-const GREEN: [u8; 3] = [40, 190, 90];
-const UNLIT_RED: [u8; 3] = [44, 22, 22];
-const UNLIT_AMBER: [u8; 3] = [44, 36, 20];
-const UNLIT_GREEN: [u8; 3] = [20, 38, 26];
 const SHELTER_FRAME: [u8; 3] = [70, 74, 78];
 const GLASS: [u8; 3] = [150, 176, 182];
 const SIGN: [u8; 3] = [210, 214, 216];
@@ -186,8 +188,35 @@ pub enum Piece {
         wire_to: Option<Vec3>,
         patio: bool,
     },
+    /// A bicycle rack and the bicycles in it, its ends on the pavement at `ends`
+    /// ([`bike_racks`]). The shell draws it from its kind's shared mesh, not in [`model`].
+    BikeRack {
+        ends: [Vec3; 2],
+        kind: bike_racks::RackKind,
+    },
+    /// A litter or recycling bin at a corner ([`street_bins`]).
+    StreetBin(street_bins::StreetBin),
+    /// A mailbox at the kerb ([`mailboxes`]).
+    Mailbox(mailboxes::Mailbox),
+    /// Street names at a corner ([`crate::street_signs`]).
+    StreetSign(StreetSign),
+    /// A sign on a beam over a highway.
+    HighwaySign(HighwaySign),
+    /// An awning over a tall building's door.
+    Canopy(Canopy),
     /// A golf green's flag, standing in its hole at `at` ([`crate::golf`]).
     Flag { at: Vec3 },
+    /// A trough ([`crate::troughs`]) standing on the ground at `at`, its long side turned by `yaw`,
+    /// with the animals on its local `+z` side: each of `horses` stands there on its own ground,
+    /// facing the trough, its head down in it.
+    Trough {
+        at: Vec3,
+        yaw: f32,
+        size: Size,
+        make: Make,
+        holds: Holds,
+        horses: Vec<Vec3>,
+    },
 }
 
 impl Piece {
@@ -199,13 +228,20 @@ impl Piece {
             | Piece::Bumpout { edge, .. } => (edge[0] + edge[1]) * 0.5,
             Piece::Paint { corners, .. } => (corners[0] + corners[2]) * 0.5,
             Piece::Wire { a, b, .. } => (*a + *b) * 0.5,
+            Piece::BikeRack { ends, .. } => (ends[0] + ends[1]) * 0.5,
             Piece::Signal { at, .. }
             | Piece::BusStop { at, .. }
             | Piece::StreetLamp { at, .. }
             | Piece::UtilityPole { at, .. }
             | Piece::SewerLid { at, .. }
             | Piece::Shopfront { at, .. }
-            | Piece::Flag { at } => *at,
+            | Piece::Trough { at, .. }
+            | Piece::Flag { at }
+            | Piece::StreetBin(street_bins::StreetBin { at, .. })
+            | Piece::Mailbox(mailboxes::Mailbox { at, .. })
+            | Piece::StreetSign(StreetSign { at, .. })
+            | Piece::HighwaySign(HighwaySign { at, .. })
+            | Piece::Canopy(Canopy { at, .. }) => *at,
         }
     }
 }
@@ -225,6 +261,8 @@ pub struct Arm {
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Kerbs {
     pub sidewalk_m: [f64; 2],
+    /// Whether people walk along it: on its own sidewalks or on ones mapped as paths beside it.
+    pub walked: bool,
     pub cycle: [Cycle; 2],
     /// The colour its cycle lanes and tracks are surfaced in, where they are (red in the
     /// Netherlands and Belgium, green in North America).
@@ -246,6 +284,9 @@ pub fn kerbs(width: f64, sides: Sides, urban: bool, style: Style) -> Kerbs {
     };
     Kerbs {
         sidewalk_m: [side(true), side(false)],
+        walked: [true, false]
+            .into_iter()
+            .any(|left| side(left) > 0.0 || sides.sidewalk(left) == Sidewalk::Separate),
         cycle: [cycle(true), cycle(false)],
         surface: if style.red_lanes() {
             Some(RED_TRACK)
@@ -258,6 +299,28 @@ pub fn kerbs(width: f64, sides: Sides, urban: bool, style: Style) -> Kerbs {
 }
 
 impl Kerbs {
+    /// These kerbs on the left (0) or right (1) side alone.
+    pub fn side(&self, k: usize) -> Self {
+        let mut one = *self;
+        one.sidewalk_m[1 - k] = 0.0;
+        one.cycle[1 - k] = Cycle::None;
+        one
+    }
+
+    /// How far (m) out from the carriageway's edge the wider side reaches.
+    pub fn width_m(&self) -> f64 {
+        let track = |c| {
+            if c == Cycle::Track {
+                CYCLE_TRACK_M
+            } else {
+                0.0
+            }
+        };
+        (0..2)
+            .map(|k| self.sidewalk_m[k] + track(self.cycle[k]))
+            .fold(0.0, f64::max)
+    }
+
     pub fn any(&self) -> bool {
         self.sidewalk_m.iter().any(|&w| w > 0.0) || self.cycle.iter().any(|&c| c != Cycle::None)
     }
@@ -497,7 +560,7 @@ pub fn crossing(
 }
 
 /// The yaw (local, [`Piece::Signal`]) of a horizontal direction `d`.
-fn yaw(d: DVec2) -> f32 {
+pub(crate) fn yaw(d: DVec2) -> f32 {
     (-d.y).atan2(d.x) as f32
 }
 
@@ -533,7 +596,7 @@ pub struct Junction {
 
 /// The kerb corners round `junction`: between each street and the next counter-clockwise, the
 /// point where their kerb lines meet, and the yaw pointing out into the corner.
-fn corners(junction: &Junction) -> Vec<(DVec2, DVec2, usize, usize)> {
+pub(crate) fn corners(junction: &Junction) -> Vec<(DVec2, DVec2, usize, usize)> {
     let mut order: Vec<usize> = (0..junction.arms.len()).collect();
     let angle = |a: &Arm| a.dir.y.atan2(a.dir.x);
     order.sort_by(|&i, &j| angle(&junction.arms[i]).total_cmp(&angle(&junction.arms[j])));
@@ -1070,7 +1133,8 @@ fn lay_block_side(
     }
 }
 
-/// The meshes of `pieces`, relative to `origin` (region-local, metres), one per colour.
+/// The meshes of `pieces`, relative to `origin` (region-local, metres), one per colour. The
+/// signals' lamps, which change, are apart ([`signals::lamps`]).
 pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
     let mut out: HashMap<[u8; 3], Builder> = HashMap::new();
     let o = Vec3::new(origin.x as f32, 0.0, origin.y as f32);
@@ -1117,7 +1181,7 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
                 pedestrian,
                 style,
             } => {
-                signal_model(&mut out, *at - o, *arm, *reach, faces, pedestrian, *style);
+                signals::poles(&mut out, *at - o, *arm, *reach, faces, pedestrian, *style);
             }
             Piece::BusStop {
                 at,
@@ -1203,7 +1267,21 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
                     *patio,
                 );
             }
+            Piece::StreetSign(sign) => faces::street_model(&mut out, sign, o),
+            Piece::HighwaySign(sign) => faces::highway_model(&mut out, sign, o),
+            Piece::Canopy(canopy) => canopies::canopy_model(&mut out, canopy, o),
             Piece::Flag { at } => flag_model(&mut out, *at - o),
+            Piece::StreetBin(bin) => street_bins::bin_model(&mut out, bin, bin.at - o),
+            Piece::Mailbox(mailbox) => mailboxes::mailbox_model(&mut out, mailbox, mailbox.at - o),
+            Piece::BikeRack { .. } => {}
+            Piece::Trough {
+                at,
+                yaw,
+                size,
+                make,
+                holds,
+                horses: _,
+            } => trough_model::lay(&mut out, (*at - o, *yaw), *size, *make, *holds),
         }
     }
     out
@@ -1226,7 +1304,7 @@ fn wall(b: &mut Builder, [p, q]: [Vec3; 2], height: f32) {
     b.add(&pts, &[[0, 1, 2], [0, 2, 3], [0, 2, 1], [0, 3, 2]]);
 }
 
-fn turn(yaw: f32) -> Quat {
+pub(crate) fn turn(yaw: f32) -> Quat {
     Quat::from_rotation_y(yaw)
 }
 
@@ -1250,147 +1328,6 @@ fn flag_model(out: &mut HashMap<[u8; 3], Builder>, at: Vec3) {
     out.entry(RED)
         .or_default()
         .add(&points, &[[0, 1, 2], [0, 2, 1]]);
-}
-
-fn signal_model(
-    out: &mut HashMap<[u8; 3], Builder>,
-    at: Vec3,
-    arm: f32,
-    reach: f32,
-    faces: &[f32],
-    pedestrian: &[f32],
-    style: Style,
-) {
-    let mounting = style.mounting();
-    let pole_colour = if mounting == Mounting::MastArms {
-        MAST_POLE
-    } else {
-        POLE
-    };
-    let tall = if reach > 0.0 { 6.0 } else { 3.6 };
-    out.entry(pole_colour).or_default().prism(
-        at - Vec3::Y * 0.3,
-        at + Vec3::Y * tall,
-        if reach > 0.0 { 0.12 } else { 0.06 },
-    );
-    if reach > 0.0 {
-        let tip = at + Vec3::Y * (tall - 0.3) + heading(arm) * reach;
-        out.entry(pole_colour)
-            .or_default()
-            .prism(at + Vec3::Y * (tall - 0.3), tip, 0.07);
-    }
-    let horizontal = mounting == Mounting::Horizontal;
-    let housing = if mounting == Mounting::MastArms {
-        NA_HEAD
-    } else {
-        HEAD
-    };
-    let count = faces.len().max(1);
-    for (k, &face) in faces.iter().enumerate() {
-        signal_head(
-            out,
-            at,
-            tall,
-            (arm, reach),
-            (k, count, face),
-            (horizontal, housing),
-        );
-    }
-    for &face in pedestrian {
-        pedestrian_head(out, at, face);
-    }
-}
-
-/// Deterministic signal phase for a head at `at` facing `face`: one axis shows green while the
-/// perpendicular axis shows red, keyed to the surrounding junction cell.
-fn signal_is_green(at: Vec3, face: f32) -> bool {
-    let cell_x = (at.x / 24.0).floor() as i32;
-    let cell_z = (at.z / 24.0).floor() as i32;
-    let hash =
-        cell_x.wrapping_mul(0x9E37_79B9_u32 as i32) ^ cell_z.wrapping_mul(0x85EB_CA6B_u32 as i32);
-    let ew_green = (hash & 1) == 0;
-    let facing_ew = face.cos().abs() >= face.sin().abs();
-    facing_ew == ew_green
-}
-
-/// One vehicle signal head and its single active lens, hanging along the arm or mounted on the post.
-fn signal_head(
-    out: &mut HashMap<[u8; 3], Builder>,
-    at: Vec3,
-    tall: f32,
-    (arm, reach): (f32, f32),
-    (k, count, face): (usize, usize, f32),
-    (horizontal, housing): (bool, [u8; 3]),
-) {
-    let base = if reach > 0.0 {
-        let along = reach * (0.45 + 0.4 * k as f32 / count as f32);
-        at + Vec3::Y * (tall - 0.3) + heading(arm) * along
-            - Vec3::Y * if horizontal { 0.3 } else { 0.55 }
-    } else {
-        at + Vec3::Y * 2.6
-    };
-    let dir = heading(face);
-    let centre = base + dir * 0.15;
-    let rot = turn(face);
-    let size = if horizontal {
-        Vec3::new(0.25, 0.35, 1.1)
-    } else {
-        Vec3::new(0.25, 1.0, 0.35)
-    };
-    if housing == NA_HEAD {
-        // Split North American yellow housings so the rear half (-dir) reads as a matte dark
-        // backplate rather than a solid yellow slab when viewed from behind.
-        let half_depth = size.x * 0.5;
-        let front_size = Vec3::new(half_depth, size.y, size.z);
-        out.entry(housing)
-            .or_default()
-            .cuboid(centre + dir * (half_depth * 0.5), front_size, rot);
-        out.entry(HEAD)
-            .or_default()
-            .cuboid(centre - dir * (half_depth * 0.5), front_size, rot);
-    } else {
-        out.entry(housing).or_default().cuboid(centre, size, rot);
-    }
-    let green = signal_is_green(at, face);
-    let lamps = [
-        if green { UNLIT_RED } else { RED },
-        UNLIT_AMBER,
-        if green { GREEN } else { UNLIT_GREEN },
-    ];
-    for (i, colour) in lamps.into_iter().enumerate() {
-        let offset = (1.0 - i as f32) * 0.32;
-        let lamp = centre
-            + dir * 0.14
-            + if horizontal {
-                rot * Vec3::new(0.0, 0.0, -offset)
-            } else {
-                Vec3::Y * offset
-            };
-        out.entry(colour)
-            .or_default()
-            .cuboid(lamp, Vec3::new(0.03, 0.2, 0.2), rot);
-    }
-}
-
-/// One pedestrian signal head showing either walk (green) or don't walk (red), never both.
-fn pedestrian_head(out: &mut HashMap<[u8; 3], Builder>, at: Vec3, face: f32) {
-    let dir = heading(face);
-    let centre = at + Vec3::Y * 2.3 + dir * 0.14;
-    let rot = turn(face);
-    out.entry(HEAD)
-        .or_default()
-        .cuboid(centre, Vec3::new(0.2, 0.55, 0.3), rot);
-    let walk = signal_is_green(at, face);
-    let lamps = [
-        if walk { UNLIT_RED } else { RED },
-        if walk { GREEN } else { UNLIT_GREEN },
-    ];
-    for (i, colour) in lamps.into_iter().enumerate() {
-        let lamp = centre + dir * 0.11 + Vec3::Y * (0.12 - 0.24 * i as f32);
-        out.entry(colour)
-            .or_default()
-            .cuboid(lamp, Vec3::new(0.03, 0.18, 0.18), rot);
-    }
 }
 
 fn stop_model(
@@ -1474,6 +1411,7 @@ pub fn mitre(axis: DVec2, at: DVec2, other: Option<DVec2>, start: bool) -> DVec2
 
 #[cfg(test)]
 mod tests {
+    use super::signals::{HEAD, MAST_POLE, NA_HEAD};
     use super::*;
     use timefly_core::deep_time::YearCe;
 
@@ -1510,6 +1448,9 @@ mod tests {
         // sidewalk:left=no, right mapped separately.
         let k = kerbs(8.0, Sides(2 | 3 << 2), true, Style::default());
         assert_eq!(k.sidewalk_m, [0.0, 0.0]);
+        assert!(k.walked, "on the path mapped beside it");
+        let none = kerbs(8.0, Sides(2 | 2 << 2), true, Style::default());
+        assert!(!none.walked);
     }
 
     #[test]
@@ -1883,6 +1824,7 @@ mod tests {
         let mut pieces = Vec::new();
         let k = Kerbs {
             sidewalk_m: [0.0, 0.0],
+            walked: true,
             cycle: [Cycle::Lane, Cycle::SharedLane],
             surface: Some(RED_TRACK),
         };
@@ -1904,6 +1846,7 @@ mod tests {
         let mut plain = Vec::new();
         let plain_k = Kerbs {
             sidewalk_m: [0.0, 0.0],
+            walked: true,
             cycle: [Cycle::Lane, Cycle::None],
             surface: None,
         };
@@ -1928,6 +1871,7 @@ mod tests {
             let mut pieces = Vec::new();
             let k = Kerbs {
                 sidewalk_m: [2.0, 0.0],
+                walked: true,
                 cycle: [Cycle::Track, Cycle::Track],
                 surface,
             };
@@ -2009,10 +1953,9 @@ mod tests {
             style: Style(0),
         };
         let post_m = model(&[post], DVec2::ZERO);
-        for c in [POLE, HEAD, UNLIT_AMBER] {
+        for c in [POLE, HEAD] {
             assert!(!post_m[&c].is_empty(), "{c:?}");
         }
-        assert!(post_m.contains_key(&RED) || post_m.contains_key(&GREEN));
         assert!(!post_m.contains_key(&MAST_POLE));
         assert!(!post_m.contains_key(&NA_HEAD));
 
@@ -2025,10 +1968,9 @@ mod tests {
             style: Style(2),
         };
         let mast_m = model(&[mast], DVec2::ZERO);
-        for c in [MAST_POLE, NA_HEAD, UNLIT_AMBER] {
+        for c in [MAST_POLE, NA_HEAD] {
             assert!(!mast_m[&c].is_empty(), "{c:?}");
         }
-        assert!(mast_m.contains_key(&RED) && mast_m.contains_key(&GREEN));
 
         let horiz = Piece::Signal {
             at: Vec3::new(20.0, 0.0, 0.0),
@@ -2039,10 +1981,9 @@ mod tests {
             style: Style(4),
         };
         let horiz_m = model(&[horiz], DVec2::ZERO);
-        for c in [POLE, HEAD, UNLIT_AMBER] {
+        for c in [POLE, HEAD] {
             assert!(!horiz_m[&c].is_empty(), "{c:?}");
         }
-        assert!(horiz_m.contains_key(&RED) || horiz_m.contains_key(&GREEN));
 
         // Bus stops: pole-only, shelter without bench, shelter with bench.
         let pole_stop = model(
@@ -2244,14 +2185,7 @@ mod tests {
         }
 
         let mut out = HashMap::new();
-        signal_head(
-            &mut out,
-            Vec3::ZERO,
-            5.5,
-            (0.0, 0.0),
-            (0, 1, 0.0),
-            (false, NA_HEAD),
-        );
+        signals::poles(&mut out, Vec3::ZERO, 0.0, 0.0, &[0.0], &[], Style(2));
         assert!(out.contains_key(&NA_HEAD));
         assert!(out.contains_key(&HEAD));
         let front_x = out[&NA_HEAD].positions().iter().map(|p| p[0]).sum::<f32>()

@@ -706,7 +706,10 @@ fn place_town_worship(
 /// Restyles eligible buildings into a fire station (and, in larger towns, a police station).
 fn place_town_stations(site: &Site, year: YearCe, out: &mut Layout, used: &mut Vec<usize>) {
     if year < super::city::STATIONS_FROM_CE
-        || !matches!(site.style, Style::Modern | Style::Metro | Style::Grid)
+        || !matches!(
+            site.style,
+            Style::Modern | Style::Metro | Style::Grid | Style::Plain
+        )
         || site.tier < Tier::MarketTown
         || site.buildings < 40
     {
@@ -748,7 +751,10 @@ fn place_town_water_tower(
     used: &[usize],
 ) {
     if year < super::city::WATER_TOWERS_FROM_CE
-        || !matches!(site.style, Style::Modern | Style::Metro | Style::Grid)
+        || !matches!(
+            site.style,
+            Style::Modern | Style::Metro | Style::Grid | Style::Plain
+        )
         || site.tier < Tier::MarketTown
         || !super::city::water_tower_region(lat, lon, year)
         || super::sites::seed_unit_at(site.seed, 72, 0) >= 0.4
@@ -776,7 +782,7 @@ fn modern_town_civic(site: &Site, age: YearsBp, out: &mut Layout) {
         super::SiteOrigin::Lattice(_) | super::SiteOrigin::Documented(_)
     ) || !matches!(
         site.style,
-        Style::Modern | Style::Metro | Style::Colonial | Style::Grid
+        Style::Modern | Style::Metro | Style::Colonial | Style::Grid | Style::Plain
     ) || site.tier == Tier::Camp
         || out.buildings.is_empty()
         || year < super::city::WORSHIP_FROM_CE

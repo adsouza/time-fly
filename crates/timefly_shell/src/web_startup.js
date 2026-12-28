@@ -347,7 +347,7 @@ function drawBesideCanvas(scope, canvas) {
         const encoder = device.createCommandEncoder();
         encoder.copyTextureToTexture({ texture: beside }, { texture }, [beside.width, beside.height]);
         device.queue.submit([encoder.finish()]);
-        if (startupOver) scope.timeFlyStartup?.stop();
+        if (startupOver) globeIsUp(scope);
         startupOver = false;
     };
 }
@@ -421,6 +421,11 @@ export function updateGlobeStartup(message, loaded, total) {
     globalThis.timeFlyStartup?.globeStatus?.(message, loaded, total);
 }
 
+// Counts `name`, which GoatCounter lists as `title`, once a visit (packaging/web/usage.js).
+export function countUsage(name, title) {
+    globalThis.timeFlyCount?.(name, title);
+}
+
 // Ends the loading screen at once, for a message that the page shows.
 export function stopStartup() {
     globalThis.timeFlyStartup?.stop();
@@ -429,7 +434,12 @@ export function stopStartup() {
 // Ends it for the globe: when its picture is out, where that comes later.
 export function showGlobe(scope = globalThis) {
     if (unwaitedPipelinesInstalled) startupOver = true;
-    else scope.timeFlyStartup?.stop();
+    else globeIsUp(scope);
+}
+
+function globeIsUp(scope) {
+    scope.timeFlyStartup?.stop();
+    scope.timeFlyCount?.("loaded", "The globe is up");
 }
 
 // Fades out the loading screen's music (packaging/web/loading-music.js), if it is playing.

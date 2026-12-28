@@ -742,6 +742,7 @@ struct NavWriters<'w> {
     events: MessageWriter<'w, events::NavigationEvent>,
     terrain: ResMut<'w, TerrainSettings>,
     large_budget: Option<ResMut<'w, LargeGenBudget>>,
+    outlook: Option<ResMut<'w, crate::region::early::FlightOutlook>>,
     cloud: ResMut<'w, CloudDensity>,
 }
 
@@ -773,6 +774,8 @@ struct NavWorld<'w> {
     scene: Option<Res<'w, DrawnRegion>>,
     /// A neighbour ready for a hop.
     pending: Option<Res<'w, PendingRegion>>,
+    /// The regions the worker keeps made around the one shown.
+    kept: Option<Res<'w, crate::region::early::KeptRegions>>,
     /// What the region in flight is at.
     doing: Option<Res<'w, crate::region::RegionDoing>>,
 }
@@ -843,6 +846,16 @@ fn measured_velocity(last: Option<Vec2>, xz: Vec2, dt_s: f32) -> Vec2 {
     }
     .filter(|v| v.length() <= PLACEMENT_MPS)
     .unwrap_or(Vec2::ZERO)
+}
+
+/// Where the fly heads: along its flight, or where it faces if it hardly moves.
+fn heading(velocity_mps: Vec2, yaw: f32) -> Vec2 {
+    const HOVERS_MPS: f32 = 1.0;
+    if velocity_mps.length() > HOVERS_MPS {
+        return velocity_mps;
+    }
+    let (s, c) = yaw.sin_cos();
+    Vec2::new(-s, -c)
 }
 
 /// When generation started, while the region is generating.
@@ -1016,6 +1029,11 @@ fn navigate(
         region_pos_m: xz,
         region_vel_mps: velocity,
         neighbour: pending.map(|r| (r.frame.center, r.grid.spec.snapshot)),
+        made: world
+            .kept
+            .as_deref()
+            .map(|k| k.centres())
+            .unwrap_or_default(),
         preload_failed: events.3.read().any(|event| {
             Some(event.id) == out.hop.0 && !matches!(event.result, RegionResult::Preloaded(_))
         }),
@@ -1106,6 +1124,10 @@ fn navigate(
         && budget.0 != large
     {
         budget.0 = large;
+    }
+    if let Some(mut outlook) = out.outlook.take() {
+        let free = phase == NavPhase::Flying && !world.diving();
+        outlook.0 = free.then(|| (xz, heading(velocity, flies.placer.fly().yaw)));
     }
     let climbing = matches!(phase, NavPhase::Climbing { .. });
     // A region generating, or a hop held at full cover for its neighbour (design §6 "Holding":

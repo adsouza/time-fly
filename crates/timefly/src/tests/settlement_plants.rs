@@ -430,7 +430,9 @@ fn install_with_region() -> Arc<RegionGrid> {
     };
     let state = Rc::new(RefCell::new((timefly_worker::Engine::new(), Vec::new())));
     let mut link = crate::region::worker::Link::new(Box::new(EnginePort(state)), setup);
-    let id = link.submit(&inputs, None).expect("the worker takes it");
+    let id = link
+        .submit(&inputs, None, true)
+        .expect("the worker takes it");
     let made = link.poll(id).expect("finished in-process").unwrap();
     crate::region::worker::install(link);
     Arc::new(made.run.grid)

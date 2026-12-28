@@ -982,7 +982,8 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
                 let year = self.spec.snapshot.year();
                 builder.end_in_harbours(|d| {
                     (timefly_core::hydrology::coastmask::harbour_water(d, year)
-                        || timefly_core::hydrology::coastmask::delta_water(d, year))
+                        || timefly_core::hydrology::coastmask::delta_water(d, year)
+                        || timefly_core::hydrology::coastmask::city_water(d, year))
                         && field.coast_shift_m(d, anomaly).is_none_or(|shift| {
                             shift <= timefly_core::hydrology::coastmask::SURVEYED_WATER_DEPTH_M
                         })

@@ -49,3 +49,11 @@ def test_shops_stand_on_their_side_of_the_street():
     assert (a[1], b[1]) == pytest.approx((32.38, 47.62))
     assert (c[1], d[1]) == pytest.approx((85, 75))
     assert math.isclose(a[0], 0, abs_tol=1e-6)
+
+
+def test_manhattan_ends_at_its_rivers():
+    for place in ((40.7580, -73.9855), (40.8680, -73.9200), (40.7050, -74.0130)):
+        assert bake.in_manhattan(*place)
+    # Brooklyn, Long Island City, Hoboken and the Bronx.
+    for place in ((40.6930, -73.9900), (40.7470, -73.9450), (40.7440, -74.0300), (40.8280, -73.9250)):
+        assert not bake.in_manhattan(*place)

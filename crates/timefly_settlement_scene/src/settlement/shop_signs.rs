@@ -64,7 +64,7 @@ struct CachedGlyph {
 
 type GlyphKey = (u64, u32, u16, u32);
 
-struct SignRenderer {
+pub(super) struct SignRenderer {
     font_cx: FontContext,
     layout_cx: LayoutContext<()>,
     scale_cx: ScaleContext,
@@ -129,7 +129,7 @@ fn locale_for(lang: SignLanguage) -> Option<&'static str> {
 }
 
 impl SignRenderer {
-    fn new(lang: SignLanguage) -> Self {
+    pub(super) fn new(lang: SignLanguage) -> Self {
         let mut collection = Collection::new(CollectionOptions {
             shared: false,
             system_fonts: false,
@@ -161,12 +161,15 @@ impl SignRenderer {
         }
     }
 
+    /// `text` at `font_size`, in one line or broken to `wrap_width`: inside a word too, where
+    /// `overflow` lets it.
     fn build_layout(
         &mut self,
         text: &str,
         lang: SignLanguage,
         font_size: f32,
         wrap_width: Option<f32>,
+        overflow: OverflowWrap,
     ) -> Layout<()> {
         let mut builder = self
             .layout_cx
@@ -184,7 +187,7 @@ impl SignRenderer {
             builder.push_default(StyleProperty::Locale(Some(locale)));
         }
         if wrap_width.is_some() {
-            builder.push_default(StyleProperty::OverflowWrap(OverflowWrap::Anywhere));
+            builder.push_default(StyleProperty::OverflowWrap(overflow));
         } else {
             builder.push_default(StyleProperty::TextWrapMode(TextWrapMode::NoWrap));
         }
@@ -196,7 +199,7 @@ impl SignRenderer {
     fn fit_layout(&mut self, text: &str, lang: SignLanguage, avail: (f32, f32)) -> Layout<()> {
         let (avail_w, avail_h) = avail;
         for size in SINGLE_LINE_SIZES {
-            let mut layout = self.build_layout(text, lang, size, None);
+            let mut layout = self.build_layout(text, lang, size, None, OverflowWrap::Anywhere);
             if layout.width() <= avail_w && layout.height() <= avail_h {
                 layout.break_all_lines(Some(avail_w));
                 layout.align(Alignment::Center, AlignmentOptions::default());
@@ -204,14 +207,45 @@ impl SignRenderer {
             }
         }
         for size in MULTI_LINE_SIZES {
-            let mut layout = self.build_layout(text, lang, size, Some(avail_w));
+            let mut layout =
+                self.build_layout(text, lang, size, Some(avail_w), OverflowWrap::Anywhere);
             if layout.width() <= avail_w && layout.height() <= avail_h {
                 layout.align(Alignment::Center, AlignmentOptions::default());
                 return layout;
             }
         }
-        let mut layout =
-            self.build_layout(text, lang, *MULTI_LINE_SIZES.last().unwrap(), Some(avail_w));
+        let mut layout = self.build_layout(
+            text,
+            lang,
+            *MULTI_LINE_SIZES.last().unwrap(),
+            Some(avail_w),
+            OverflowWrap::Anywhere,
+        );
+        layout.align(Alignment::Center, AlignmentOptions::default());
+        layout
+    }
+
+    /// `text` in the largest of `sizes` (from large to small) that fits `avail` with no word
+    /// broken; in the smallest, broken anywhere, if none does.
+    pub(super) fn fit_words(
+        &mut self,
+        text: &str,
+        lang: SignLanguage,
+        avail: (f32, f32),
+        sizes: &[f32],
+    ) -> Layout<()> {
+        let mut found = None;
+        for &size in sizes {
+            let layout = self.build_layout(text, lang, size, Some(avail.0), OverflowWrap::Normal);
+            if layout.width() <= avail.0 && layout.height() <= avail.1 {
+                found = Some(layout);
+                break;
+            }
+        }
+        let smallest = sizes.last().copied().unwrap_or(12.0);
+        let mut layout = found.unwrap_or_else(|| {
+            self.build_layout(text, lang, smallest, Some(avail.0), OverflowWrap::Anywhere)
+        });
         layout.align(Alignment::Center, AlignmentOptions::default());
         layout
     }
@@ -274,7 +308,7 @@ impl SignRenderer {
         self.blit_layout(buf, &layout, (text_x0 as f32, y_off), clip, entry.sign_fg);
     }
 
-    fn blit_layout(
+    pub(super) fn blit_layout(
         &mut self,
         buf: &mut [u8],
         layout: &Layout<()>,
@@ -356,7 +390,7 @@ fn badge_bitmap(badge: SignBadge) -> Option<(&'static [u16], [u8; 3])> {
     }
 }
 
-fn put_px(buf: &mut [u8], x: u32, y: u32, rgb: [u8; 3]) {
+pub(super) fn put_px(buf: &mut [u8], x: u32, y: u32, rgb: [u8; 3]) {
     if x >= SHOP_ATLAS_W || y >= SHOP_ATLAS_H {
         return;
     }
