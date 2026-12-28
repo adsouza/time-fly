@@ -22,6 +22,7 @@ pub use timefly_settlement::finishes;
 pub mod buses;
 mod courts;
 mod crowds;
+pub mod farm_work;
 mod golf;
 pub mod homes;
 mod kites;
@@ -137,9 +138,10 @@ impl Plugin for SettlementPlugin {
             .add_plugins(homes::HomesPlugin)
             .init_resource::<buses::Buses>()
             .init_resource::<trucks::Trucks>()
+            .init_resource::<farm_work::FarmWork>()
             .add_systems(
                 Update,
-                (buses::drive, trucks::drive)
+                (buses::drive, trucks::drive, farm_work::drive)
                     .after(crate::terrain::TerrainSceneSystems)
                     .before(crate::scene::obstacles::ObstacleSystems),
             )

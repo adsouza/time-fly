@@ -70,3 +70,24 @@ fn an_era_before_grasses_paints_its_own_biomes() {
         assert_eq!(e, want);
     }
 }
+
+/// Each land texel is retaken by its own direction and biome; the sea is left alone.
+#[test]
+fn a_retake_sees_each_land_texel_once_in_its_place() {
+    let (old, mut new) = (biomes(0.0), biomes(0.0));
+    new.retake(|dir, biome| {
+        if dir.0.y > 0.5 {
+            assert_eq!(biome, biome_from_koppen(1).unwrap());
+            BiomeClass::Tundra
+        } else {
+            biome
+        }
+    });
+    let n = 32;
+    for (i, (&o, &p)) in old.biomes.iter().zip(&new.biomes).enumerate() {
+        let i = i as u32;
+        let dir = texel_center_dir(CubeFace::ALL[(i / (n * n)) as usize], i % n, i / n % n, n);
+        let taken = o != NO_BIOME && dir.0.y > 0.5;
+        assert_eq!(p, if taken { BiomeClass::Tundra as u8 } else { o });
+    }
+}

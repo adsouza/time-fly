@@ -66,7 +66,8 @@ pub fn district(site: &Site) -> Option<District> {
 // See tools/bakers/bake_suburban_streets.py. Never use downtown streets to
 // extrapolate a grid past a differently aligned fringe.
 static FRINGE: LazyLock<Vec<[u16; 5]>> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../../data/roads/modern/fringe.json")).unwrap()
+    serde_json::from_str(timefly_core::settlement::city::survey::modern_street_fringe())
+        .expect("suburban street grids")
 });
 
 #[derive(Clone, Copy)]
