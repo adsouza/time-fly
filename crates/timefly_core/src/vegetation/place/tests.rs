@@ -1159,6 +1159,52 @@ fn no_wild_conifers_south_of_the_sahara() {
     assert_eq!(conifers(&before), 0);
 }
 
+/// Skagafjörður at Present (the horses' renders of 2026-12-28 stood in a spruce forest): in the
+/// giant conifers' climate an open texel grows nothing, a wood is low birch in the bright green,
+/// a plantation conifers of a few decades' height, and no river is lined with trees.
+#[test]
+fn iceland_grows_birch_and_only_where_its_woods_are() {
+    use crate::vegetation::forests::{FOREST_COVER, FOREST_KIND};
+    let flags = FOREST_COVER | FOREST_KIND;
+    let trees = |lat: f64, year: i32, forest: [u8; 4], clearing: u8| {
+        let mut g = grid_with(
+            dir(lat, -19.45),
+            crate::deep_time::CalendarYear(year).age(),
+            BiomeClass::TemperateRainforest,
+            Continent::Eurasia,
+            0,
+            |_, _| 20.0,
+        );
+        for f in [&mut g.inner, &mut g.apron] {
+            f.forest_mut().fill(forest);
+            f.landuse_mut().fill([0, 0, 0, clearing]);
+        }
+        let tile = TileRect {
+            min_m: [-128.0, -128.0],
+            size_m: 256.0,
+        };
+        place_tile(&field_of(&g), SizeClass::Tree, tile)
+    };
+    assert!(trees(65.65, 2026, [0, 0, 255, flags], 254).is_empty());
+    let birch = trees(65.65, 2026, [153, 0, 255, flags], 0);
+    assert!(birch.len() > 50, "{}", birch.len());
+    for p in &birch {
+        assert_eq!((p.kind, p.biome), (PlantKind::BroadleafTree, GALLERY_BIOME));
+        assert!((1.0..12.0).contains(&p.height_m), "{}", p.height_m);
+    }
+    let planted = trees(65.65, 2026, [153, 255, 102, flags], 0);
+    let larches = planted.iter().filter(|p| p.kind == PlantKind::Larch);
+    let share = larches.count() as f64 / planted.len() as f64;
+    assert!((0.25..0.55).contains(&share), "{share}");
+    for p in &planted {
+        assert!(matches!(p.kind, PlantKind::Larch | PlantKind::ConiferTree));
+        assert!((7.0..13.0).contains(&p.height_m), "{}", p.height_m);
+    }
+    // The same climate off the island keeps its giants.
+    let elsewhere = trees(57.0, 2026, [0; 4], 0);
+    assert!(elsewhere.iter().any(|p| p.height_m > 25.0));
+}
+
 /// What lies on sand asks for a shore mostly of sand, pebbles for one mostly of shingle, and a
 /// rocky shore is strewn with boulders.
 #[test]

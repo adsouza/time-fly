@@ -934,6 +934,35 @@ forest field (`timefly_core::vegetation::forests`):
   falls short of the biome's own. Older stops keep the climate and HYDE for how much forest
   stands; a kind of forest follows its climate and soil more than its clearing.
 
+### Iceland's woods
+
+Iceland's coast has the mild wet climate that grows giant conifers elsewhere, and the forest map
+calls 64% of its woods needleleaved, native birch such as Þórsmörk's among them. So the island
+keeps its own history instead (`timefly_core::vegetation::iceland`), at every stop of the last
+115,000 years. Its rivers get no strip of trees either, and no conifer grows wild there since the
+last pines died out about 1.1 million years ago.
+
+| Year | Woods (km²) | Source |
+| --- | --- | --- |
+| to 7550 BCE | 0 | the birch family's first DNA in lake Torfdalsvatn, 9,500 years ago ([Harning et al. 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10642962/)) |
+| 5050 BCE to 870 CE | 25,000 | [20,000 to 30,000 km² at the settlement](https://timarit.is/page/6780251) (Náttúrufræðingurinn 2016); [25 to 40% of the land](https://www.skogur.is/en/forestry/forestry-in-a-treeless-land/history-of-forests-in-iceland) (Icelandic Forest Service) |
+| 1077, 1300, 1700 | 9,000, 4,000, 2,000 | our estimates: Reykholtsdalur was mostly cleared by 1077 and Mývatn's birch went slowly until about 1300, by their pollen; by then the Church was buying up what woods were left |
+| 1900 to 1950 | 1,200 | the least: under 1% of the land (Forest Service); 1,250 km² of birch in the 1977 survey ([PMC4242221](https://pmc.ncbi.nlm.nih.gov/articles/PMC4242221/)) |
+| 1990 | 1,450 | the 2016 survey's birch less the 130 km² it had gained since 1987 to 1991, and early plantations |
+| 2016 | 1,900 | 1,506 km² of birch and 400 km² planted (Forest Service) |
+| Present | 2,000 | 2016 and ten years' planting at 10 to 15 km² a year |
+
+- **Where.** The last 1,200 km² and today's woods stand where the forest map's latest view has
+  trees, its cover scaled to the year's area. The rest is ours: patches a few kilometres across, by
+  noise, over the ground below about 350 m, which is about the climate's limit for birch woods
+  (28,000 km², PMC4242221). As the area falls the patches shrink toward their hearts.
+- **Conifers.** Only plantations, none before the 1950s, when planting took off; 14% of today's
+  woods (spruce, pine and larch are about 60% of what is planted, birch most of the rest). Where
+  they stand is noise, not a map.
+- **Heights.** Four fifths of the birch is under 2 m and under 2% passes 8 m (PMC4242221): a stand
+  is 1.8 m at its lowest and 11 m at its best, by the map's cover. Before the settlers' sheep the
+  best places stood taller (our estimate). Planted conifers reach 12 m today.
+
 ## Stars
 
 [`sky/stars.json`](sky/stars.json) holds the 2,893 stars that a polar night shows: those of the Yale
