@@ -3976,7 +3976,9 @@ fn main() -> AppExit {
     let mut argv: Vec<String> = std::env::args().skip(1).collect();
     #[cfg(not(target_arch = "wasm32"))]
     if argv.iter().any(|a| a == GAME_CACHE_FLAG)
-        && let Err(e) = timefly::tables::native::prepare_for_tool()
+        && let Err(e) = timefly::tables::native::prepare_for_tool(
+            &bevy::asset::io::file::FileAssetReader::get_base_path().join("assets"),
+        )
     {
         eprintln!("the world tables did not load: {}", e.detail());
         return AppExit::error();

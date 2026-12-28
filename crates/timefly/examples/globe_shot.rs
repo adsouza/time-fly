@@ -39,8 +39,9 @@ fn main() -> Result<(), String> {
                 .into(),
         );
     }
+    let root = PathBuf::from(&args[0]);
     if game_cache {
-        timefly::tables::native::prepare_for_tool().map_err(|e| e.detail())?;
+        timefly::tables::native::prepare_for_tool(&root).map_err(|e| e.detail())?;
     }
     let number = |i: usize| {
         args[i]
@@ -52,7 +53,6 @@ fn main() -> Result<(), String> {
         .map_or(Ok(640), |s| s.parse::<u32>().map_err(|e| e.to_string()))?;
     let (lat, lon) = (number(2)?, number(3)?);
     let _capture = capture_lock::acquire()?;
-    let root = PathBuf::from(&args[0]);
     let age = YearsBp(number(1)?);
     let assets = if game_cache {
         AssetFolder::with_game_cache(&root)

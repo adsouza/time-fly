@@ -17,7 +17,7 @@ use bevy::{
 };
 use std::{
     io::{self, Read},
-    path::PathBuf,
+    path::{Path, PathBuf},
     sync::atomic::{AtomicBool, AtomicUsize, Ordering},
     time::Duration,
 };
@@ -74,14 +74,13 @@ pub fn prepare(session: &Session) -> Result<&'static InstalledTables, TablesErro
 }
 
 /// [`prepare`] for a picture tool that may use the game's cache and downloads, before it reads its
-/// arguments: they are checked against the tables. The checkout that holds the assets folder is
+/// arguments: they are checked against the tables. The checkout that holds the `assets` folder is
 /// looked in first. Without this an example reads the `data/` folder it was built beside, which
 /// another machine doesn't have.
 #[tracing::instrument(level = "info", err)]
-pub fn prepare_for_tool() -> Result<&'static InstalledTables, TablesError> {
-    let base = FileAssetReader::get_base_path();
+pub fn prepare_for_tool(assets: &Path) -> Result<&'static InstalledTables, TablesError> {
     let sources = Sources {
-        roots: vec![base.join("../../data"), base.join("assets/tables")],
+        roots: tool_roots(assets),
         cache: cache_dir(),
         agent: (!downloads::offline()).then(downloads::table_agent),
         progress: Progress::default(),
@@ -91,6 +90,12 @@ pub fn prepare_for_tool() -> Result<&'static InstalledTables, TablesError> {
         eprintln!("downloading {megabytes} MB of world tables");
     }
     sources.load()
+}
+
+/// Where a tool given `assets` finds tables on disk: the `data/` of its checkout, then its own.
+fn tool_roots(assets: &Path) -> Vec<PathBuf> {
+    let app = assets.parent().unwrap_or(assets);
+    vec![app.join("../../data"), assets.join("tables")]
 }
 
 fn cache_dir() -> Option<PathBuf> {
@@ -363,7 +368,19 @@ pub fn stop(session: Session, error: &TablesError) -> AppExit {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::{fs, path::Path};
+    use std::fs;
+
+    #[test]
+    fn a_tool_finds_the_tables_of_the_checkout_its_assets_are_in() {
+        let app = Path::new(env!("CARGO_MANIFEST_DIR")).join("../timefly");
+        let sources = Sources {
+            roots: tool_roots(&app.join("assets")),
+            cache: None,
+            agent: None,
+            progress: Progress::default(),
+        };
+        assert_eq!(sources.bytes_to_download(), 0);
+    }
 
     #[test]
     fn full_install_loads_without_a_cache_and_rejects_an_incomplete_or_wrong_set() {
