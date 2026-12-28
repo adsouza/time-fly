@@ -159,7 +159,7 @@ mod tests {
     fn every_nozzle_bellagio_has_stands_in_the_lake() {
         let lake = Plan::of("bellagio").ring("lake");
         let all = jets();
-        for kind in Nozzle::ALL {
+        for kind in Nozzle::BELLAGIO {
             let n = all.iter().filter(|j| j.nozzle == kind).count();
             assert_eq!(n, kind.count(), "{kind:?}");
         }

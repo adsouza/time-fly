@@ -1,0 +1,681 @@
+//! Every kind of building the fly can enter, over the sizes and years it is drawn at: there are
+//! always two ways in or more, each is reached from each of the others by a fly that never
+//! passes through anything, and what is drawn and what it meets agree.
+
+use std::collections::VecDeque;
+
+use bevy_math::{Vec2, Vec3};
+use bevy_mesh::{Mesh, VertexAttributeValues};
+use timefly_core::deep_time::YearCe;
+use timefly_core::settlement::world_parts::WorldPart;
+use timefly_settlement::kits::Facade;
+use timefly_settlement::meshes::{MESHES, SurveyWalls, form_meshes};
+
+use crate::build::{Hour, Inside, habits, inside};
+use crate::facade::pcg;
+use crate::patch::Solid;
+use crate::plan::{Site, house};
+use crate::shell::shell;
+use crate::style::Place;
+
+const HOUR: Hour = Hour {
+    night: 0.0,
+    gain: 1.0,
+};
+const FLY_M: f32 = 0.1;
+
+/// A building to test: its form, size (m), facade, and where and when.
+type Case = (&'static str, [f32; 3], Facade, Place<'static>);
+
+fn place(kit: &'static str, form: &'static str, part: WorldPart, date: f64) -> Place<'static> {
+    Place {
+        kit,
+        form,
+        part,
+        year: YearCe(date),
+    }
+}
+
+/// Each form at sizes it is drawn at.
+fn cases() -> Vec<Case> {
+    use Facade::{House, Plain, Windows};
+    use WorldPart as P;
+    let mut out: Vec<Case> = Vec::new();
+    let mut add = |form, sizes: &[[f32; 3]], facade, kit, part, year| {
+        for &size in sizes {
+            out.push((form, size, facade, place(kit, form, part, year)));
+        }
+    };
+    add(
+        "courtyard_house",
+        &[[14.0, 3.6, 14.0], [18.0, 6.2, 16.0]],
+        Plain,
+        "near-east-mud-brick",
+        P::MiddleEast,
+        -2000.0,
+    );
+    add(
+        "courtyard_house",
+        &[[24.0, 15.0, 24.0]],
+        Windows,
+        "metro",
+        P::NorthernEurope,
+        1991.0,
+    );
+    add(
+        "house",
+        &[[7.0, 3.4, 6.0], [9.0, 5.8, 8.0]],
+        Plain,
+        "indus",
+        P::NorthIndia,
+        -2000.0,
+    );
+    add(
+        "house",
+        &[[10.0, 9.5, 9.0]],
+        Windows,
+        "metro-dense",
+        P::SouthIndia,
+        2026.0,
+    );
+    add(
+        "low_rise",
+        &[[26.0, 18.0, 14.0]],
+        Windows,
+        "metro",
+        P::NorthAmerica,
+        2026.0,
+    );
+    add(
+        "tower",
+        &[[24.0, 60.0, 24.0]],
+        Facade::Glazed,
+        "metro",
+        P::China,
+        2026.0,
+    );
+    add(
+        "hipped_house",
+        &[[10.0, 9.0, 9.0]],
+        Windows,
+        "venetian-plaster",
+        P::Mediterranean,
+        1776.0,
+    );
+    add(
+        "gabled_house",
+        &[[8.0, 6.0, 7.0], [11.0, 8.0, 9.0]],
+        House,
+        "modern",
+        P::NorthernEurope,
+        1974.0,
+    );
+    add(
+        "thatched_house",
+        &[[9.0, 6.0, 6.0], [20.0, 7.0, 7.0]],
+        Plain,
+        "european-timber",
+        P::NorthernEurope,
+        1066.0,
+    );
+    add(
+        "porch_house",
+        &[[11.0, 7.0, 10.0]],
+        House,
+        "metro",
+        P::NorthAmerica,
+        1991.0,
+    );
+    add(
+        "veranda_house",
+        &[[11.0, 6.0, 11.0]],
+        Plain,
+        "pacific-colonial",
+        P::Australia,
+        1929.0,
+    );
+    add(
+        "stilt_house",
+        &[[8.0, 7.0, 6.5]],
+        Plain,
+        "asian-stilts",
+        P::SoutheastAsia,
+        1200.0,
+    );
+    add(
+        "plank_house",
+        &[[14.0, 6.0, 12.0]],
+        Plain,
+        "northwest-plank",
+        P::NorthAmericaFirst,
+        1500.0,
+    );
+    add(
+        "round_house",
+        &[[6.0, 4.6, 6.0], [4.8, 3.8, 4.8]],
+        Plain,
+        "african-round-house",
+        P::WestAfrica,
+        1400.0,
+    );
+    add(
+        "yurt",
+        &[[6.0, 3.2, 6.0]],
+        Plain,
+        "steppe-yurt",
+        P::Steppe,
+        1250.0,
+    );
+    add(
+        "hide_tent",
+        &[[5.5, 4.2, 5.5]],
+        Plain,
+        "camps",
+        P::FirstPeople,
+        -20_000.0,
+    );
+    add(
+        "TerraceHouse",
+        &[[6.0, 12.0, 11.0]],
+        Plain,
+        "georgian-brick",
+        P::NorthernEurope,
+        1857.0,
+    );
+    add(
+        "ParapetHouse",
+        &[[6.0, 12.0, 10.0]],
+        Plain,
+        "georgian-brick",
+        P::NorthernEurope,
+        1776.0,
+    );
+    add(
+        "MansardHouse",
+        &[[12.0, 17.0, 11.0]],
+        Plain,
+        "european-town",
+        P::NorthernEurope,
+        1857.0,
+    );
+    add(
+        "GableHouse",
+        &[[6.5, 13.0, 12.0]],
+        Plain,
+        "canal-brick",
+        P::NorthernEurope,
+        1657.0,
+    );
+    add(
+        "TileHouse",
+        &[[10.0, 9.0, 10.0]],
+        Plain,
+        "european-town",
+        P::Mediterranean,
+        1776.0,
+    );
+    add(
+        "JettyHouse",
+        &[[7.0, 10.0, 10.0]],
+        Plain,
+        "european-town",
+        P::NorthernEurope,
+        1526.0,
+    );
+    add(
+        "Brownstone",
+        &[[6.0, 15.0, 22.0]],
+        Plain,
+        "georgian-brick",
+        P::NorthAmerica,
+        1929.0,
+    );
+    add(
+        "MarbleRowhouse",
+        &[[5.0, 9.0, 15.0]],
+        Plain,
+        "georgian-brick",
+        P::NorthAmerica,
+        1929.0,
+    );
+    add(
+        "ChineseHouse",
+        &[[12.0, 6.0, 8.0]],
+        Plain,
+        "chinese-earth-timber",
+        P::China,
+        1526.0,
+    );
+    add(
+        "Hanok",
+        &[[12.0, 5.5, 8.0]],
+        Plain,
+        "chinese-earth-timber",
+        P::JapanKorea,
+        1776.0,
+    );
+    add(
+        "Minka",
+        &[[14.0, 9.0, 11.0]],
+        Plain,
+        "japanese-timber",
+        P::JapanKorea,
+        1776.0,
+    );
+    add(
+        "TimberFrame",
+        &[[8.0, 6.5, 11.0]],
+        Plain,
+        "european-timber",
+        P::NorthernEurope,
+        1300.0,
+    );
+    add(
+        "Longhouse",
+        &[[7.0, 6.0, 22.0]],
+        Plain,
+        "european-timber",
+        P::NorthernEurope,
+        800.0,
+    );
+    add(
+        "WoodlandHouse",
+        &[[7.0, 6.0, 24.0]],
+        Plain,
+        "eastern-woodlands",
+        P::NorthAmericaFirst,
+        1500.0,
+    );
+    add(
+        "WindTower",
+        &[[11.0, 9.0, 11.0]],
+        Plain,
+        "near-east-mud-brick",
+        P::MiddleEast,
+        1526.0,
+    );
+    add(
+        "SahelHouse",
+        &[[13.0, 6.0, 12.0]],
+        Plain,
+        "african-round-house",
+        P::WestAfrica,
+        1526.0,
+    );
+    add(
+        "MayaHouse",
+        &[[8.0, 5.5, 7.0]],
+        Plain,
+        "american-adobe-stone",
+        P::MesoamericaFirst,
+        700.0,
+    );
+    add(
+        "ShopHouse",
+        &[[7.0, 8.0, 12.0]],
+        Plain,
+        "southeast-asian-town",
+        P::SoutheastAsia,
+        1857.0,
+    );
+    out
+}
+
+fn made(case: &Case, seed: u32) -> Option<Inside> {
+    let (form, size, facade, place) = case;
+    let index = MESHES.iter().position(|m| m == form).unwrap();
+    let (modern, bath) = habits(place, seed);
+    let site = Site {
+        shell: shell(index as u16, Vec3::from(*size))?,
+        mesh: &form_meshes()[index],
+        scale: Vec3::from(*size),
+        seed,
+        facade: *facade,
+        rise_m: 0.1,
+        modern,
+        bath,
+        clear: &|_| true,
+    };
+    inside(&site, place, HOUR)
+}
+
+/// The air round and in a building, in cells: whether a fly's middle can be in each.
+struct Air {
+    lo: Vec3,
+    n: [usize; 3],
+    free: Vec<bool>,
+}
+
+const CELL_M: f32 = 0.11;
+
+impl Air {
+    fn new(lo: Vec3, hi: Vec3, solids: &[&Solid]) -> Self {
+        let n = ((hi - lo) / CELL_M)
+            .ceil()
+            .to_array()
+            .map(|c| c as usize + 1);
+        let mut air = Self {
+            lo,
+            n,
+            free: vec![true; n[0] * n[1] * n[2]],
+        };
+        for s in solids {
+            let across = s.along.abs() * s.half.x + s.along.perp().abs() * s.half.z;
+            let reach = Vec3::new(across.x, s.half.y, across.y) + FLY_M;
+            let from = air.cell(s.centre - reach);
+            let to = air.cell(s.centre + reach);
+            for x in from[0]..=to[0] {
+                for y in from[1]..=to[1] {
+                    for z in from[2]..=to[2] {
+                        let k = air.at([x, y, z]);
+                        air.free[k] &= !s.touches(air.middle([x, y, z]), FLY_M);
+                    }
+                }
+            }
+        }
+        air
+    }
+
+    fn cell(&self, p: Vec3) -> [usize; 3] {
+        let c = ((p - self.lo) / CELL_M).round().to_array();
+        [0, 1, 2].map(|k| (c[k].max(0.0) as usize).min(self.n[k] - 1))
+    }
+
+    fn middle(&self, c: [usize; 3]) -> Vec3 {
+        self.lo + Vec3::from(c.map(|v| v as f32)) * CELL_M
+    }
+
+    fn at(&self, c: [usize; 3]) -> usize {
+        (c[0] * self.n[1] + c[1]) * self.n[2] + c[2]
+    }
+
+    /// Every cell a fly gets to from `from` without leaving the building by another way.
+    fn reached(&self, from: Vec3, inside: impl Fn(Vec3) -> bool) -> Vec<bool> {
+        let mut seen = vec![false; self.free.len()];
+        let start = self.cell(from);
+        let mut queue = VecDeque::from([start]);
+        seen[self.at(start)] = true;
+        while let Some(c) = queue.pop_front() {
+            for k in 0..3 {
+                for up in [false, true] {
+                    let mut d = c;
+                    if (up && d[k] + 1 >= self.n[k]) || (!up && d[k] == 0) {
+                        continue;
+                    }
+                    d[k] = if up { d[k] + 1 } else { d[k] - 1 };
+                    let i = self.at(d);
+                    if !seen[i] && self.free[i] && inside(self.middle(d)) {
+                        seen[i] = true;
+                        queue.push_back(d);
+                    }
+                }
+            }
+        }
+        seen
+    }
+}
+
+/// The fly goes in by one open window and gets to every other of the same home, and to none of
+/// the outside but by them.
+fn check(case: &Case, seed: u32, home: &Inside) -> Result<(), String> {
+    let half = Vec2::new(case.1[0], case.1[2]) / 2.0;
+    let top = case.1[1];
+    let solids: Vec<&Solid> = home.outer.iter().chain(&home.inner).collect();
+    let lo = Vec3::new(-half.x - 0.8, -0.3, -half.y - 0.8);
+    let hi = Vec3::new(half.x + 0.8, top + 0.5, half.y + 0.8);
+    let air = Air::new(lo, hi, &solids);
+    let what = format!("{} {:?} seed {seed}", case.0, case.1);
+    // Out through the wall: past its outer face the search stops.
+    // A round house's walls stand within its eaves.
+    let round = match case.0 {
+        "round_house" => 0.8,
+        "yurt" | "hide_tent" => 0.98,
+        _ => f32::INFINITY,
+    };
+    // Before a tent's door the slope has already fallen away, so out is past the slope there.
+    let doorstep = |p: Vec3| {
+        let leans =
+            case.0 == "hide_tent" && (Vec2::new(p.x, p.z) / half).length() > 1.0 - p.y / top;
+        leans
+            && home.ways.iter().any(|w| {
+                let (a, b) = (
+                    w.side.at(w.rect.lo.x, w.rect.lo.y, 0.2),
+                    w.side.at(w.rect.hi.x, w.rect.hi.y, w.out + 1.0),
+                );
+                p.cmpgt(a.min(b) - 0.5).all() && p.cmplt(a.max(b) + 0.5).all()
+            })
+    };
+    let indoors = |p: Vec3| {
+        (Vec2::new(p.x, p.z) / half).length() < round
+            && !doorstep(p)
+            && home.hollow.iter().any(|(r, y)| {
+                r.grown(0.001).holds(Vec2::new(p.x, p.z)) && p.y > y[0] && p.y < y[1].min(top + 0.4)
+            })
+    };
+    // A tent's slope stands far within its foot at a door's height.
+    let within = if case.0 == "hide_tent" { -1.0 } else { -0.12 };
+    let from: Vec<Vec3> = home.ways.iter().map(|w| w.middle(within)).collect();
+
+    let mut groups = 0;
+    let mut found = vec![false; from.len()];
+    for k in 0..from.len() {
+        if !air.free[air.at(air.cell(from[k]))] {
+            return Err(format!("{what}: way {k} {:?} is stopped up", home.ways[k]));
+        }
+        if found[k] {
+            continue;
+        }
+        groups += 1;
+        let seen = air.reached(from[k], indoors);
+        let mut joined = 0;
+        for (j, p) in from.iter().enumerate() {
+            if seen[air.at(air.cell(*p))] {
+                found[j] = true;
+                joined += 1;
+            }
+        }
+        if joined < 2 {
+            return Err(format!(
+                "{what}: way {k} {:?} leads to no other",
+                home.ways[k]
+            ));
+        }
+        if seen[air.at(air.cell(Vec3::new(0.0, top + 0.35, 0.0)))] {
+            return Err(format!("{what}: out through the roof"));
+        }
+    }
+    if groups <= 6 {
+        Ok(())
+    } else {
+        Err(format!("{what}: {groups} homes"))
+    }
+}
+
+#[test]
+fn every_open_window_leads_to_every_other() {
+    let cases = cases();
+    let seeds = 6;
+    let threads: Vec<_> = (0..4)
+        .map(|t| {
+            let cases = cases.clone();
+            std::thread::spawn(move || {
+                let mut missing = Vec::new();
+                for (n, case) in cases.iter().enumerate().filter(|(n, _)| n % 4 == t) {
+                    for k in 0..seeds {
+                        let seed = pcg(n as u32 * 977 + k);
+                        match made(case, seed) {
+                            Some(home) => missing.extend(check(case, seed, &home).err()),
+                            None => missing.push(format!("{} {:?} {k}: no way in", case.0, case.1)),
+                        }
+                    }
+                }
+                missing
+            })
+        })
+        .collect();
+    let missing: Vec<String> = threads
+        .into_iter()
+        .flat_map(|t| t.join().unwrap())
+        .collect();
+    assert!(missing.is_empty(), "{missing:#?}");
+}
+
+#[test]
+fn a_home_is_the_same_each_time() {
+    for case in cases().iter().step_by(5) {
+        let (a, b) = (made(case, 11).unwrap(), made(case, 11).unwrap());
+        assert_eq!((a.inner, a.outer, a.ways), (b.inner, b.outer, b.ways));
+    }
+}
+
+#[test]
+fn a_new_house_has_a_bathroom_and_a_glass_in_it() {
+    use crate::layout::Role;
+    let case = cases().into_iter().find(|c| c.0 == "porch_house").unwrap();
+    for seed in 0..20 {
+        let home = made(&case, pcg(seed)).unwrap();
+        assert!(!home.mirrors.is_empty(), "seed {seed}");
+        let index = MESHES.iter().position(|m| *m == case.0).unwrap();
+        let site = Site {
+            shell: shell(index as u16, Vec3::from(case.1)).unwrap(),
+            mesh: &form_meshes()[index],
+            scale: Vec3::from(case.1),
+            seed: pcg(seed),
+            facade: case.2,
+            rise_m: 0.1,
+            modern: true,
+            bath: true,
+            clear: &|_| true,
+        };
+        let rooms = house(&site).unwrap().homes.remove(0).rooms;
+        assert!(rooms.iter().any(|r| r.role == Role::Bath), "seed {seed}");
+    }
+}
+
+/// The homes in a mapped building of outline `ring`, drawn as the survey draws it.
+fn mapped(ring: &[[f32; 2]], case: &Case, seed: u32) -> Option<Inside> {
+    let height = case.1[1];
+    let ring: Vec<Vec2> = ring.iter().map(|p| Vec2::from(*p)).collect();
+    let fit = crate::footprint::fit(std::slice::from_ref(&ring), height)?;
+    let own: Vec<Vec2> = ring.iter().map(|&p| fit.own(p)).collect();
+    let mut walls = SurveyWalls::default();
+    for (i, a) in own.iter().enumerate() {
+        let b = own[(i + 1) % own.len()];
+        // Wound outward, as `Solid::draw` winds them.
+        let [a, b] = [b, *a];
+        let at = |p: Vec2, y: f32| Vec3::new(p.x, y, p.y);
+        walls.push(
+            [at(a, -0.4), at(a, height), at(b, height), at(b, -0.4)],
+            0.0,
+            seed,
+            0,
+        );
+    }
+    let (modern, bath) = habits(&case.3, seed);
+    let site = Site {
+        shell: fit.shell,
+        mesh: &walls.finish()?,
+        scale: Vec3::ONE,
+        seed,
+        facade: case.2,
+        rise_m: 0.1,
+        modern,
+        bath,
+        clear: &|_| true,
+    };
+    inside(&site, &case.3, HOUR)
+}
+
+#[test]
+fn a_mapped_buildings_open_windows_lead_to_each_other() {
+    let place = |kit, year| Place {
+        kit,
+        form: "low_rise",
+        part: WorldPart::NorthAmerica,
+        year: YearCe(year),
+    };
+    let house = [[0.0, 0.0], [0.0, 9.0], [12.0, 9.0], [12.0, 0.0]];
+    let ell = [
+        [0.0, 0.0],
+        [0.0, 14.0],
+        [7.0, 14.0],
+        [7.0, 11.0],
+        [22.0, 11.0],
+        [22.0, 0.0],
+    ];
+    let cases = [
+        (
+            &house[..],
+            [12.0, 6.5, 9.0],
+            Facade::Windows,
+            "metro",
+            2026.0,
+        ),
+        (
+            &house[..],
+            [12.0, 9.5, 9.0],
+            Facade::Plain,
+            "european-town",
+            1857.0,
+        ),
+        (
+            &ell[..],
+            [22.0, 19.0, 11.0],
+            Facade::Windows,
+            "metro",
+            1974.0,
+        ),
+    ];
+    for (ring, size, facade, kit, year) in cases {
+        let case: Case = ("mapped", size, facade, place(kit, year));
+        for k in 0..6 {
+            let seed = pcg(k);
+            let home = mapped(ring, &case, seed).expect("a way in");
+            check(&case, seed, &home).unwrap();
+            // Every open window is where one is painted, so its hole takes wall away.
+            let whole = 4 * ring.len();
+            assert!(home.cut.count_vertices() >= whole + 12, "seed {seed}");
+        }
+    }
+}
+
+/// A town house's chimneys stand on its roof, not in its top rooms.
+#[test]
+fn nothing_of_the_building_hangs_in_its_rooms() {
+    // Over a room open to the rafters there is the roof.
+    let ceiled = |c: &Case| {
+        let index = MESHES.iter().position(|m| *m == c.0).unwrap();
+        !shell(index as u16, Vec3::from(c.1)).unwrap().open
+    };
+    for case in cases().into_iter().filter(ceiled) {
+        let home = made(&case, 3).unwrap();
+        let Some(VertexAttributeValues::Float32x3(at)) =
+            home.cut.attribute(Mesh::ATTRIBUTE_POSITION)
+        else {
+            panic!("no mesh");
+        };
+        let at: Vec<Vec3> = at
+            .iter()
+            .map(|p| Vec3::from(*p) * Vec3::from(case.1))
+            .collect();
+        let indices: Vec<usize> = home.cut.indices().unwrap().iter().collect();
+        for t in indices.as_chunks::<3>().0 {
+            let [a, b, c] = t.map(|i| at[i]);
+            if (b - a).cross(c - a).length() < 1e-4 {
+                continue;
+            }
+            let mid = (a + b + c) / 3.0;
+            let hangs = home.spaces.iter().find(|s| {
+                let y = [s.y[0] + 0.02, s.y[1].min(case.1[1]) - 0.15];
+                // The spaces end 0.3 short of the walls.
+                s.plan.grown(0.29).holds(Vec2::new(mid.x, mid.z)) && y[0] < mid.y && mid.y < y[1]
+            });
+            assert!(
+                hangs.is_none(),
+                "{} {:?}: {mid} in {hangs:?}",
+                case.0,
+                case.1
+            );
+        }
+    }
+}
