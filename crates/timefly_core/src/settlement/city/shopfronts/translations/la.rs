@@ -1,5 +1,5 @@
 //! Classical Latin inscriptions for ancient and early-medieval streetfront stalls
-//! (indices `ANCIENT_SHOP_START..SHOP_COUNT`).
+//! (indices `ANCIENT_SHOP_START..ANCIENT_SHOP_END`).
 
 use crate::settlement::city::shopfronts::ANCIENT_SHOP_COUNT;
 

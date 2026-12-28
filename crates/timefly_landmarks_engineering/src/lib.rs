@@ -24,12 +24,14 @@ pub mod channel_terminals;
 pub mod dams;
 pub mod engineering;
 pub mod gorges;
+mod high_roller;
 pub mod lattice;
 pub mod lighthouses;
 pub mod locks;
-pub mod london_eye;
+mod london_eye;
 pub mod modern_spans;
 pub mod oil_rigs;
+pub mod wheels;
 pub mod world;
 
 pub use timefly_core::landmarks::oresund_road;

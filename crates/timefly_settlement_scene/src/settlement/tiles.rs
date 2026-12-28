@@ -578,11 +578,11 @@ pub(super) fn paint_clearings(
     // Landmarks first: their footprints and shoulders carry no field or painted canopy either.
     // Their wide edges wander, where a village's stays near its houses. A wild precinct is no
     // clearing: the works grade took its fields out of the land use, and its forest stays.
-    // Those that are mown lawn come before the rest, as the paint is told only how many.
-    let landmark_rects = |lawn: bool| {
+    // Those that are mown lawn come first, then the paved, as the paint is told only how many.
+    let landmark_rects = |lawn: bool, paved: bool| {
         let landmarks = tiles.source.iter().flat_map(|s| s.works.landmarks());
         landmarks
-            .filter(move |l| l.entry.ground.lawn == lawn)
+            .filter(move |l| [l.entry.ground.lawn, l.entry.ground.paved] == [lawn, paved])
             .flat_map(|l| {
                 let open = l.open_ground();
                 landmark_clearings(l)
@@ -590,10 +590,12 @@ pub(super) fn paint_clearings(
                     .chain(open.iter().map(area_clearing).collect::<Vec<_>>())
             })
     };
-    let mut rects: Vec<_> = landmark_rects(true).collect();
+    let mut rects: Vec<_> = landmark_rects(true, false).collect();
     let lawns = rects.len();
+    rects.extend(landmark_rects(false, true));
+    let grounds = [lawns, rects.len() - lawns];
     rects.extend(
-        landmark_rects(false).chain(
+        landmark_rects(false, false).chain(
             tiles
                 .source
                 .iter()
@@ -665,7 +667,7 @@ pub(super) fn paint_clearings(
         rects,
         outlines,
         wandering,
-        lawns,
+        grounds,
         verges,
         paved,
         [ring_count, bazaar_count],

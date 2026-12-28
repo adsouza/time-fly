@@ -1,5 +1,5 @@
 //! Classical Sanskrit (Devanagari) bazaar signboards for early-medieval South Asian streetfront
-//! stalls (indices `ANCIENT_SHOP_START..SHOP_COUNT`).
+//! stalls (indices `ANCIENT_SHOP_START..ANCIENT_SHOP_END`).
 
 use crate::settlement::city::shopfronts::ANCIENT_SHOP_COUNT;
 

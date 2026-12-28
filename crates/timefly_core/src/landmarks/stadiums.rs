@@ -253,6 +253,7 @@ pub fn entry(r: &Row) -> Entry {
             height_m: None,
             walled: false,
             lawn: false,
+            paved: false,
             inland_until: None,
             halls_m: 0.0,
             cut_m: 0.0,
