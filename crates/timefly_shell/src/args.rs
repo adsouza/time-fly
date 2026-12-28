@@ -534,9 +534,9 @@ fn valid_language_tag(v: &str) -> bool {
 
 /// Builds [`LaunchArgs`] from a web URL query string (`location.search`, with or without the
 /// leading `?`). `key=value` becomes `--key=value` and a bare `key` becomes `--key`; keys and
-/// values are percent-decoded (`+` is a space). Two are the page's own: `graphics`, by which it has
-/// picked this build (`packaging/web/index.html`), and `edges` (`smoothsEdgesAfter` in
-/// `web_startup.js`).
+/// values are percent-decoded (`+` is a space). Three are the page's own: `graphics`, by which it
+/// has picked this build (`packaging/web/index.html`), `count` (`packaging/web/usage.js`) and
+/// `edges` (`smoothsEdgesAfter` in `web_startup.js`).
 pub fn parse_query_args(query: &str) -> LaunchArgs {
     let query = query.strip_prefix('?').unwrap_or(query);
     parse_launch_args(
@@ -544,7 +544,7 @@ pub fn parse_query_args(query: &str) -> LaunchArgs {
             .split('&')
             .filter(|pair| !pair.is_empty())
             .filter(|pair| {
-                !["graphics=", "edges="]
+                !["graphics=", "edges=", "count="]
                     .iter()
                     .any(|own| pair.starts_with(own))
             })
@@ -980,7 +980,7 @@ mod tests {
         );
         assert_eq!(parse_query_args(""), LaunchArgs::default());
         assert_eq!(
-            parse_query_args("?graphics=webgl&edges=4x"),
+            parse_query_args("?graphics=webgl&edges=4x&count=off"),
             LaunchArgs::default()
         );
         assert_eq!(parse_query_args("?"), LaunchArgs::default());
