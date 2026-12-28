@@ -989,6 +989,12 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   and stops do; bins go out last, a few steps from a corner's signs. A rack and its bicycles are
   one of a few shared meshes a kind, drawn as entities of their own near the camera; bins join
   their chunk's shops.
+- **Postal mailboxes** (`street_detail::mailboxes`): the maps the game carries record none
+  either. The core's `city::mailboxes` tells which design and paint a country's have in a year,
+  from 1850 on, and whether a second box for other mail stands beside them. The Earth is ruled in
+  squares of 220 m; a square has one mailbox at most, at the corner nearest a spot fixed in it, so
+  a city's are still there on the way back. Where lanes have no kerbs it stands against a corner
+  house. They go out before the bins and join their chunk's shops too.
 - **Marine wildlife** uses the maritime core's seeded ocean encounters and virtual-clock
   poses. The ship plugin supplies the active grid and draws the animals, spray and wakes
   from a fixed pool. [Habitat rules and checks](docs/testing/m5/marine-wildlife.md).
