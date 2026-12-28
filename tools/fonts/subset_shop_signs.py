@@ -59,7 +59,7 @@ FACES = [
         "Devanagari.ttf",
         f"{NOTO_BASE}/NotoSansDevanagari/NotoSansDevanagari-Bold.ttf",
         "046ae364827052d146898fa1cdd95d4557af7b3d9a724598a550063f1548f136",
-        ("hi",),
+        ("hi", "sa"),
     ),
     (
         "Bengali",
@@ -119,7 +119,7 @@ VOICES = {
 }
 VOICE_RE = re.compile(r"const (\w+): Voice = Voice \{(.*?)\n\};", re.S)
 
-LATIN_LANGS = ("es", "fr", "pt", "de", "it", "nl", "pl", "tr", "id", "sw")
+LATIN_LANGS = ("es", "fr", "pt", "de", "it", "nl", "pl", "tr", "id", "sw", "la")
 
 
 def codepoints(text: str, non_ascii_only: bool) -> set[int]:

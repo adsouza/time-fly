@@ -7,7 +7,9 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use bevy::asset::RenderAssetUsages;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
-use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, SHOPS, SignLanguage, shop_badge};
+use timefly_core::settlement::city::shopfronts::{
+    PharmacyEmblem, SHOPS, ShopEra, SignLanguage, shop_badge,
+};
 use timefly_landmarks::geometry::Builder;
 use timefly_settlement::street_detail::{Piece, model};
 
@@ -30,7 +32,7 @@ fn colours() -> BTreeSet<[u8; 3]> {
         PharmacyEmblem::MortarPestle,
     ];
     let mut found = BTreeSet::new();
-    for shop_id in 0..SHOPS.len() as u16 {
+    for (shop_id, era) in every_shop() {
         // A shop is built alike in every language that gives it the same sign.
         let mut badges = Vec::new();
         for lang in SignLanguage::ALL {
@@ -46,7 +48,8 @@ fn colours() -> BTreeSet<[u8; 3]> {
                     width: 5.0,
                     height: 3.4,
                     shop_id,
-                    lang,
+                    lang: Some(lang),
+                    era,
                     emblem,
                     wire_to: Some(Vec3::new(8.0, 8.0, 0.0)),
                 };
@@ -58,6 +61,12 @@ fn colours() -> BTreeSet<[u8; 3]> {
         found.extend(model(&[piece], default()).into_keys());
     }
     found
+}
+
+/// Every shop, as each era builds it.
+fn every_shop() -> impl Iterator<Item = (u16, ShopEra)> {
+    let eras = [ShopEra::Ancient, ShopEra::Historic, ShopEra::Modern];
+    (0..SHOPS.len() as u16).flat_map(move |shop_id| eras.map(|era| (shop_id, era)))
 }
 
 impl ShopPaint {
@@ -124,14 +133,15 @@ mod tests {
         assert_eq!(paint.texels.len(), colours().len(), "the texture is full");
         let street: Vec<Piece> = SignLanguage::ALL
             .into_iter()
-            .flat_map(|lang| (0..SHOPS.len() as u16).map(move |shop_id| (lang, shop_id)))
-            .map(|(lang, shop_id)| Piece::Shopfront {
+            .flat_map(|lang| every_shop().map(move |(shop_id, era)| (lang, shop_id, era)))
+            .map(|(lang, shop_id, era)| Piece::Shopfront {
                 at: Vec3::Z * f32::from(shop_id) * 5.0,
                 facing: 0.0,
                 width: 5.0,
                 height: 3.4,
                 shop_id,
-                lang,
+                lang: Some(lang),
+                era,
                 emblem: PharmacyEmblem::RxBadge,
                 wire_to: None,
             })
