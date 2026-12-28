@@ -514,7 +514,10 @@ tables and answers that depend only on the place and the age.
 - **Crops and farms** (`landuse::crops`, `settlement::farms`): which crop a field grows
   (`data/ecology/crops.json`, with wheat standing in for the small grains), livestock by region
   (`livestock.json`), and the fields and tracks a farming settlement cultivates on its
-  accessible side, laid out in site metres after water fitting.
+  accessible side, laid out in site metres after water fitting. Troughs (`settlement::troughs`,
+  `troughs.json`) stand in every stockyard and, before 1900, outside some buildings where horses
+  carried people; `timefly_settlement::troughs` places both as street detail, and the shell stands
+  animals at them.
 - **Aviation** (`timefly_core::aviation`, `data/aviation/`): dated landing areas from 1919 on,
   keyed to the year (each site opens, closes and changes layout between the 1929, 1991 and
   present tables; `years.json`), their strips, the real aircraft types and fleets that use them, and a representative
@@ -872,6 +875,13 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   Nearby tram cells load independently of network tiles. Their street rails use
   the same clipping and clearance pass with a narrower strip, lower waterfront
   decks and direction-aware routing. Articulated sections follow the bends separately.
+- **Buses** (`settlement/buses.rs` in the settlement scene) drive about the fly over London at the
+  Present. `timefly_core::transport::buses` holds the [street network](data/buses/README.md), the
+  lights and the motion: each bus picks its turns, asks the lights ahead to let it through, and
+  minds the others. The scene gives it the height of the drawn roads
+  (`timefly_settlement::roads::surface`) and places the models. The street detail draws the lamps
+  of the traffic signals apart from their poles, and draws a chunk's lamps anew when a light in it
+  changes.
 - **Sky** (`sky.rs`): a gradient dome and distance fog, tinted by vegetation era and biome.
 - **Polar night** (`night/`): the world has no day and night but this: a region is always in
   daylight, except beyond the polar circles, where it is always night (`heavens::polar`, by the
@@ -969,6 +979,18 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   between them, and say what suits their number of lanes (`highways`). Tall buildings have
   awnings over their doors, which take the place of a shop there (`canopies`). The lettering is
   drawn once for each language into an atlas (`settlement::street_signs` in the scene crate).
+- **Bicycle racks and corner bins** (`street_detail::bike_racks`, `street_detail::street_bins`):
+  the maps record neither, so the core's `city::bike_racks` and `city::street_bins` tell how many
+  a country has in a year and of which designs. Racks stand along the kerbs once the lamps, poles
+  and stops do; bins go out last, a few steps from a corner's signs. A rack and its bicycles are
+  one of a few shared meshes a kind, drawn as entities of their own near the camera; bins join
+  their chunk's shops.
+- **Postal mailboxes** (`street_detail::mailboxes`): the maps the game carries record none
+  either. The core's `city::mailboxes` tells which design and paint a country's have in a year,
+  from 1850 on, and whether a second box for other mail stands beside them. The Earth is ruled in
+  squares of 220 m; a square has one mailbox at most, at the corner nearest a spot fixed in it, so
+  a city's are still there on the way back. Where lanes have no kerbs it stands against a corner
+  house. They go out before the bins and join their chunk's shops too.
 - **Marine wildlife** uses the maritime core's seeded ocean encounters and virtual-clock
   poses. The ship plugin supplies the active grid and draws the animals, spray and wakes
   from a fixed pool. [Habitat rules and checks](docs/testing/m5/marine-wildlife.md).

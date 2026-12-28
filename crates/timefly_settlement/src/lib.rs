@@ -5,7 +5,9 @@
 //! the surveyed buildings and roads it reads
 //! ([`survey`], [`roads`]), the street frontages, suburban infill and factories it fits
 //! ([`frontages`], [`suburbs`], [`industry`]), its playgrounds ([`playgrounds`]) and the
-//! mapped roofs it paints ([`mapped_roofs`]), its street and highway signs ([`street_signs`]), its golf courses ([`golf`]); the decks that join piers and waterside buildings to
+//! mapped roofs it paints ([`mapped_roofs`]), its street and highway signs ([`street_signs`]),
+//! its golf courses ([`golf`]), its farm and street troughs ([`troughs`]); the decks that join
+//! piers and waterside buildings to
 //! the drawn shore ([`quays`]); how far all of it reaches ([`reach`]); and how the
 //! web's worker places tiles for the page ([`remote`]).
 //!
@@ -13,6 +15,7 @@
 //! entities. The shell's `settlement` module streams the tiles, loads the survey packs and
 //! draws what these build.
 
+pub mod buses;
 pub mod finishes;
 pub mod frontages;
 pub mod golf;
@@ -39,6 +42,7 @@ pub mod surveyed_city;
 pub mod test_support;
 pub mod textures;
 pub mod tiles;
+pub mod troughs;
 
 /// What the layout modules took from Bevy's prelude: its maths and transforms, and `default()`.
 mod prelude {
