@@ -1,10 +1,10 @@
 //! An animal's body on the move: how its kind is built ([`Build`]), and where it is, which way it
 //! faces and how fast it goes and turns ([`Mover`]).
 
-use super::gait::{Figure, Gait, Ground};
+use super::gait::{Figure, Gait, Ground, Neck, Step};
 use super::{Range, toward, way, wrapped};
 use crate::limbs::Limb;
-use crate::{BROWSER, HORNED, PLATED, clearance_ends, early, footprint, theropods};
+use crate::{BROWSER, HORNED, PLATED, clearance_ends, early, footprint, horses, theropods};
 use bevy_math::DVec2;
 
 /// How a kind is built for walking, at its size (m, s).
@@ -24,6 +24,9 @@ pub struct Build {
     pub turn_rps: f64,
     /// How far one step of all its legs takes it.
     pub stride_m: f64,
+    pub(super) step: Step,
+    /// The joints it lowers its head by, if it grazes.
+    pub(super) neck: Option<Neck>,
 }
 
 /// How fast (m/s) `kind` walks and how fast it turns (radians/s) at its model's own size, and
@@ -41,6 +44,7 @@ fn pace(kind: usize) -> Option<(f64, f64)> {
         early::PROTERO => (0.5, 0.55),
         early::PROCOLOPHONID => (0.16, 1.1),
         early::SAIL => (0.22, 0.8),
+        horses::HORSE => (1.2, 0.8),
         _ => return None,
     })
 }
@@ -53,17 +57,17 @@ impl Build {
         // A bigger animal goes faster, but takes longer over each step and turn.
         let slower = size.sqrt();
         let biped = limbs.len() == 2;
+        let step = match kind {
+            horses::HORSE => Step::HORSE,
+            _ if biped => Step::TWO_LEGS,
+            _ => Step::FOUR_LEGS,
+        };
         let tall = f64::from(limbs.iter().map(|l| l.hip.y).fold(0., f32::max));
         let reach = limbs
             .iter()
-            .map(|l| f64::from(l.reach(gait_sink(l))))
+            .map(|l| f64::from(l.reach(step.sink * l.hip.y)))
             .fold(f64::MAX, f64::min);
-        let duty = if biped {
-            super::gait::DUTY_TWO
-        } else {
-            super::gait::DUTY_FOUR
-        };
-        let stride = (1.8 * reach / duty).min(if biped { 1.5 } else { 1.1 } * tall);
+        let stride = (step.span * reach / step.duty).min(if biped { 1.5 } else { 1.1 } * tall);
         let (tail, nose) = clearance_ends(kind);
         Some(Self {
             kind,
@@ -73,11 +77,14 @@ impl Build {
             girth: match kind {
                 BROWSER => 0.95,
                 HORNED | PLATED => 0.9,
+                horses::HORSE => 0.32,
                 _ => 0.8 * f64::from(footprint(kind).2),
             } * size,
             walk_mps: walk * slower,
             turn_rps: turn / slower,
             stride_m: stride * size,
+            step,
+            neck: (kind == horses::HORSE).then_some(horses::NECK),
             limbs,
         })
     }
@@ -99,11 +106,6 @@ impl Build {
     pub fn sweep(&self) -> f64 {
         self.nose.max(-self.tail)
     }
-}
-
-/// How far (model m) the hips sink as it walks.
-fn gait_sink(limb: &Limb) -> f32 {
-    super::gait::SINK * limb.hip.y
 }
 
 /// What an animal is about to do.
@@ -244,6 +246,11 @@ impl Mover {
         self.gait
             .advance(build, self.at, self.heading, moved, spin, dt);
         free
+    }
+
+    /// Where it is in its stride, 0 to 1, and how much it is on the move.
+    pub(super) fn beat(&self) -> (f64, f64) {
+        self.gait.beat()
     }
 
     #[cfg(test)]

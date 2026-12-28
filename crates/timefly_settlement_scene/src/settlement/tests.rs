@@ -2190,6 +2190,7 @@ struct BusRoads {
 impl BusRoads {
     const WEST_END: [f64; 2] = [51.5155, -0.1417];
     const SADDAR: [f64; 2] = [24.861, 67.018];
+    const MIDTOWN: [f64; 2] = [40.757, -73.985];
     /// The tile laid, from the region's middle.
     const SIZE_M: f64 = 1_500.0;
 
@@ -2240,14 +2241,13 @@ impl BusRoads {
                     ends[0].distance(ends[1]),
                 );
                 for k in 0..(length / 2.0) as usize {
-                    // Its lane is on the left.
-                    let at = ends[0] + way * (2.0 * k as f64) - way.perp() * 1.7;
+                    let at = ends[0] + way * (2.0 * k as f64) - way.perp() * 1.7 * net.side();
                     if at.min_element() < 30.0 || at.max_element() > Self::SIZE_M {
                         from = None;
                         continue;
                     }
-                    let found = aside_m(at, way, self)
-                        .and_then(|m| self.height_m(at - way.perp() * m, way, from));
+                    let found = aside_m(at, way, net.side(), self)
+                        .and_then(|m| self.height_m(at - way.perp() * m * net.side(), way, from));
                     if let (Some(a), Some(b)) = (from, found) {
                         steps += usize::from((a - b).abs() > 0.5);
                     }
@@ -2258,6 +2258,40 @@ impl BusRoads {
             }
         }
         (drawn, missing, steps)
+    }
+
+    /// Drives the vehicles of `year` for three minutes. They keep to the roads drawn and turn no
+    /// quicker than a bus can. Gives how many times one was looked at.
+    fn driven(&self, year: i32) -> f64 {
+        use timefly_core::transport::buses::drive::{Fleet, Pose, Roads, World};
+        let world = World {
+            net: self.town.streets(),
+            basis: &self.basis,
+            roads: self,
+        };
+        let mix = self.town.buses(timefly_core::deep_time::CalendarYear(year));
+        let mut fleet = Fleet::new(7, mix, self.town.most());
+        let mut before = std::collections::HashMap::<u32, Pose>::new();
+        let (mut on, mut off, mut quickest) = (0.0, 0.0, 0.0_f64);
+        const DT: f64 = 0.05;
+        for _ in 0..(180.0 / DT) as usize {
+            fleet.step(DT, DVec2::splat(Self::SIZE_M / 2.0), &world);
+            for bus in &fleet.buses {
+                let pose = bus.pose();
+                let way = pose.ahead.xz().normalize();
+                if self.height_m(pose.at.xz(), way, None).is_some() {
+                    on += 1.0;
+                } else {
+                    off += 1.0;
+                }
+                if let Some(old) = before.insert(bus.id, pose) {
+                    quickest = quickest.max(old.ahead.angle_between(pose.ahead) / DT);
+                }
+            }
+        }
+        assert!(off < on * 0.03, "{on} on, {off} off");
+        assert!(quickest < 0.9, "{quickest} radians a second");
+        on
     }
 }
 
@@ -2295,50 +2329,32 @@ fn karachis_bus_streets_are_drawn_where_the_minibuses_drive() {
     }
 }
 
+/// So do New York's ambulances, on the right. In 1991 a fifth of the streets have no road.
+#[test]
+fn new_yorks_streets_are_drawn_where_the_ambulances_drive() {
+    for year in [1991, timefly_core::deep_time::PRESENT_YEAR_CE] {
+        let roads = BusRoads::of(year, BusRoads::MIDTOWN);
+        let (drawn, missing, steps) = roads.lanes();
+        println!("{year}: {drawn} {missing} {steps}");
+        assert!(drawn > 5_000, "{year}: {drawn}");
+        assert!(missing * 3 < drawn, "{year}: {missing} of {drawn}");
+        assert!(steps * 500 < drawn, "{year}: {steps} of {drawn}");
+        let on = roads.driven(year);
+        assert!(on > 4_000.0, "{year}: {on}");
+    }
+}
+
 /// So do those of London's older stops, whose streets ran a few metres aside of today's before they
 /// were split in two: a third of the lanes had none under them. The buses keep to them.
 #[test]
 fn older_buses_keep_to_londons_streets_as_they_ran() {
-    use timefly_core::transport::buses::Town;
-    use timefly_core::transport::buses::drive::{Fleet, Pose, Roads, World};
     let roads = BusRoads::of(1974, BusRoads::WEST_END);
     let (drawn, missing, steps) = roads.lanes();
     assert!(drawn > 5_000, "{drawn}");
     assert!(missing * 10 < drawn, "{missing} of {drawn}");
     assert!(steps * 500 < drawn, "{steps} of {drawn}");
-
-    let world = World {
-        net: Town::London.streets(),
-        basis: &roads.basis,
-        roads: &roads,
-    };
-    let mut fleet = Fleet::new(
-        7,
-        Town::London.buses(timefly_core::deep_time::CalendarYear(1974)),
-    );
-    let mut before = std::collections::HashMap::<u32, Pose>::new();
-    let (mut on, mut off, mut quickest) = (0.0, 0.0, 0.0_f64);
-    const DT: f64 = 0.05;
-    for _ in 0..(180.0 / DT) as usize {
-        fleet.step(DT, DVec2::splat(BusRoads::SIZE_M / 2.0), &world);
-        for bus in &fleet.buses {
-            let pose = bus.pose();
-            if roads
-                .height_m(pose.at.xz(), pose.ahead.xz().normalize(), None)
-                .is_some()
-            {
-                on += 1.0;
-            } else {
-                off += 1.0;
-            }
-            if let Some(old) = before.insert(bus.id, pose) {
-                quickest = quickest.max(old.ahead.angle_between(pose.ahead) / DT);
-            }
-        }
-    }
-    println!("{on} {off} {quickest}");
-    assert!(on > 20_000.0 && off < on * 0.03, "{on} on, {off} off");
-    assert!(quickest < 0.9, "{quickest} radians a second");
+    let on = roads.driven(1974);
+    assert!(on > 20_000.0, "{on}");
 }
 
 /// The Upper West Side's shops stand along its avenues, as the city records them, and hardly any
@@ -2436,4 +2452,32 @@ fn subway_stairs_stay_clear_of_houses() {
         }
     }
     assert!(near > 20, "{near} houses by the stairs");
+}
+
+/// Harlem's blocks are built up at every stop of the last century. Today's streets lie a few
+/// metres off the plan's uptown, and three blocks in four fell on one and stood bare in 1950
+/// (Tony's report, 2026-12-28).
+#[test]
+fn harlems_blocks_are_built_up_between_todays_streets() {
+    use timefly_settlement::tiles::TileJob;
+    for (year, least) in [(1950, 0.25), (1991, 0.2)] {
+        // The first kilometre of the tile: central Harlem.
+        let (_, source) = flat_in(year, 40.8160, -73.9480);
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let mut job = TileJob::new(&source, key);
+        job.inputs = shipped_inputs(&source, key);
+        while !job.step(&source) {}
+        let layout = job.finish();
+        let side = 1_000.0;
+        let roofs: f64 = layout
+            .buildings
+            .iter()
+            .map(|b| &b.building.footprint)
+            .filter(|f| f.centre.iter().all(|&c| (0.0..side).contains(&c)))
+            .map(|f| 4.0 * f.half[0] * f.half[1])
+            .sum();
+        let share = roofs / (side * side);
+        println!("Harlem {year}: {share:.2} under roofs");
+        assert!(share > least, "{year}: {share:.2} under roofs");
+    }
 }

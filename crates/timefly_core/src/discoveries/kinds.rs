@@ -204,7 +204,7 @@ impl Find {
         Find::known(ESCALATOR.0)
     }
 
-    /// A bus of London or Karachi.
+    /// A bus of London or Karachi, or an ambulance of New York.
     pub fn bus(kind: Bus) -> Find {
         Find::known(bus(kind).0)
     }
@@ -345,6 +345,8 @@ fn bus(kind: Bus) -> (&'static str, &'static str) {
     match kind {
         Bus::LowFloor => ("bus/double-decker", "Double-decker bus"),
         Bus::Minibus => ("bus/w-11", "W-11 minibus"),
+        Bus::NycEms => ("bus/nyc-ems", "NYC EMS ambulance"),
+        Bus::Fdny => ("bus/fdny", "FDNY ambulance"),
         Bus::Metrobus => ("bus/metrobus", "Metrobus"),
         Bus::Routemaster => ("bus/routemaster", "Routemaster bus"),
         Bus::Rt => ("bus/rt", "RT bus"),
@@ -355,7 +357,7 @@ fn bus(kind: Bus) -> (&'static str, &'static str) {
 }
 
 /// The animals of the last ages, all but one alive today.
-const ANIMALS: [(Animal, &str, Section); 32] = {
+const ANIMALS: [(Animal, &str, Section); 33] = {
     use Animal::*;
     [
         (Dragon, "Komodo dragon", Living),
@@ -390,6 +392,7 @@ const ANIMALS: [(Animal, &str, Section); 32] = {
         (GiantAnteater, "Giant anteater", Living),
         (SnowLeopard, "Snow leopard", Living),
         (Emu, "Emu", Living),
+        (IcelandicHorse, "Icelandic horse", Living),
     ]
 };
 

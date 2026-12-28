@@ -622,6 +622,11 @@ pub struct MappedCoverage {
 }
 
 impl MappedBlocks {
+    /// The share of the ground within `reach_m` of `rect` that mapped buildings stand on.
+    pub fn share_round(&self, rect: &OrientedRect, reach_m: f64) -> f64 {
+        self.coverage.share_round(rect, reach_m)
+    }
+
     /// Call only for an active, located building polygon, before its tile ownership test.
     pub fn insert_outline(&mut self, ring: &[DVec2]) {
         if ring.len() < 3 {
@@ -693,6 +698,25 @@ impl MappedCoverage {
                     .or_default() |= 1 << i;
             }
         }
+    }
+
+    /// The share of the ground within `reach_m` of `rect` that mapped buildings stand on.
+    pub fn share_round(&self, rect: &OrientedRect, reach_m: f64) -> f64 {
+        let span = rect.half.map(|h| h + reach_m);
+        let steps = span.map(|h| (h / MAPPED_CELL_M).ceil() as i32);
+        let (s, c) = rect.yaw.sin_cos();
+        let (mut covered, mut all) = (0_u32, 0_u32);
+        for (i, j) in
+            (-steps[0]..=steps[0]).flat_map(|i| (-steps[1]..=steps[1]).map(move |j| (i, j)))
+        {
+            let u = span[0] * f64::from(i) / f64::from(steps[0]);
+            let v = span[1] * f64::from(j) / f64::from(steps[1]);
+            let at = DVec2::from(rect.centre) + DVec2::new(u * c + v * s, v * c - u * s);
+            let mask = self.support.get(&mapped_cell(at)).copied().unwrap_or(0);
+            covered += u32::from(mask & OBSERVED != 0);
+            all += 1;
+        }
+        f64::from(covered) / f64::from(all)
     }
 
     pub fn covered_cells(&self) -> impl Iterator<Item = (i32, i32)> + '_ {
@@ -830,6 +854,25 @@ mod tests {
 
     fn outline(x: f64, z: f64) -> [DVec2; 4] {
         lot(x, z, [3., 3.], 0.).corners().map(DVec2::from)
+    }
+
+    #[test]
+    fn the_share_round_a_lot_counts_the_mapped_buildings_there() {
+        let mut blocks = MappedBlocks::default();
+        let lot = OrientedRect {
+            centre: [0.0, 0.0],
+            half: [60.0, 36.0],
+            yaw: 0.0,
+        };
+        assert_eq!(blocks.share_round(&lot, 24.0), 0.0);
+        let square = |x: f64, z: f64, h: f64| {
+            [(-h, -h), (h, -h), (h, h), (-h, h)].map(|(a, b)| DVec2::new(x + a, z + b))
+        };
+        blocks.insert_outline(&square(30.0, 0.0, 6.0));
+        let lone = blocks.share_round(&lot, 24.0);
+        assert!(lone > 0.0 && lone < 0.06, "{lone}");
+        blocks.insert_outline(&square(0.0, 0.0, 200.0));
+        assert_eq!(blocks.share_round(&lot, 24.0), 1.0);
     }
 
     #[test]

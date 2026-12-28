@@ -299,6 +299,8 @@ fn drawn() -> Vec<Drawn> {
     for text in [
         share_link::COPIED_TEXT,
         share_link::REFUSED_TEXT,
+        share_link::NOT_COPIED_TEXT,
+        share_link::NOTHING_TO_SHARE_TEXT,
         share_link::UPDATED_TEXT,
         share_link::CHANGED_TEXT,
         share_link::FAILED_TEXT,

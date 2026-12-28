@@ -413,6 +413,20 @@
       "areas": [{"lat": [-39, -12], "lon": [113, 154]}]
     },
     {
+      "animals": ["IcelandicHorse"],
+      "biomes": ["TemperateBroadleaf", "TemperateRainforest", "Boreal", "Steppe", "Tundra", "Alpine"],
+      "elevation_m": [0, 650],
+      "areas": [
+        {
+          "lat": [63.35, 66.6],
+          "lon": [-24.6, -13.4],
+          "since_ce": 870,
+          "except": [{"lat": [63.2, 63.48], "lon": [-20.9, -20.1], "note": "the Westman Islands"}],
+          "note": "Brought by the Norse settlers. Herds graze free, on the hill pastures in summer; the interior above is bare desert"
+        }
+      ]
+    },
+    {
       "animals": ["Emu"],
       "continents": ["Australia"],
       "biomes": ["MonsoonSavanna", "Steppe", "Mediterranean", "TemperateBroadleaf"],

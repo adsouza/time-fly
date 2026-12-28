@@ -954,6 +954,57 @@ fn wildlife_dinosaurs_walk_and_hunt_on_the_drawn_ground() {
 }
 
 #[test]
+fn wildlife_horses_roam_iceland_as_a_marked_herd() {
+    use crate::wildlife;
+    use timefly_core::fauna::modern::Animal;
+    use timefly_core::fauna::{Creature, sightings::Sight};
+    let mut app = plant_app(GenMode::Parallel);
+    app.init_asset::<StandardMaterial>()
+        .init_asset::<wildlife::coat::CoatMaterial>();
+    wildlife::install(&mut app);
+    let skagafjordur = geo_to_render(latlon_to_geo(65.6, -19.4));
+    let grid = region_with(skagafjordur, YearsBp(0.), BiomeClass::Tundra, 60);
+    enter(&mut app, &grid);
+    place_camera(&mut app, 1000., 2000., 200., DVec2::Y);
+    for _ in 0..60 {
+        app.update();
+    }
+    let horse = Sight::Land(Creature::Living(Animal::IcelandicHorse));
+    let eye = DVec2::new(1000., 2000.);
+    let sightings = app.world().resource::<wildlife::sightings::Sightings>();
+    let spot = (sightings.all().filter(|s| s.sight == horse))
+        .map(|s| s.at.xz())
+        .min_by(|a, b| a.distance(eye).total_cmp(&b.distance(eye)))
+        .expect("a herd is marked");
+    place_camera(&mut app, spot.x, spot.y, 10., DVec2::Y);
+    settle_plants(&mut app, 400);
+    app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+        std::time::Duration::from_millis(200),
+    ));
+    let mut herds = app.world_mut().query::<&wildlife::roaming::Roaming>();
+    let mut stand = |app: &App| -> Vec<(usize, DVec3, f32)> {
+        let mut found = herds.iter(app.world()).filter_map(|r| r.herd_at(spot));
+        found.next().expect("the herd is at its mark")
+    };
+    let before = stand(&app);
+    assert!(before.len() >= 9, "{} horses", before.len());
+    let coats: HashSet<_> = before.iter().map(|(kind, ..)| *kind).collect();
+    assert!(coats.len() > 2, "all alike");
+    for _ in 0..1000 {
+        app.update();
+    }
+    let after = stand(&app);
+    let moved = before.iter().zip(&after);
+    let moved = moved.filter(|((_, a, _), (_, b, _))| a.distance(*b) > 6.);
+    assert!(2 * moved.count() > before.len(), "the herd stays put");
+    let view = app.world().resource::<PlantView>();
+    for (_, at, _) in &after {
+        let ground = drawn_ground_m(&view.grid, &view.settings, at.x, at.z, 0);
+        assert!((at.y - f64::from(ground)).abs() < 0.4, "{at} over {ground}");
+    }
+}
+
+#[test]
 fn wildlife_snapshot_21ka() {
     check_wildlife_snapshot(0.021);
 }

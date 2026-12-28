@@ -10,7 +10,7 @@ use crate::transport::buses::Run;
 /// middle of the street.
 const OFF_KERB_M: f64 = 1.8;
 const OFF_MIDDLE_M: f64 = 1.3;
-/// Before a left turn it swings out this far (m), and leaves it this far out: its back wheels
+/// Before a turn to its own side it swings out this far (m), and leaves it this far out: its back wheels
 /// would cut across the pavement.
 const SWING_M: [f64; 2] = [2.8, 1.9];
 /// It swings from this far (m) before the corner to as far after it.
@@ -59,6 +59,8 @@ struct Sample {
 pub(super) struct Track {
     /// The bus's size.
     build: Build,
+    /// Which side of the street it keeps to ([`crate::transport::buses::Network::side`]).
+    side: f64,
     /// The lane's own line, a point for each sample and [`ROUND_REACH`] more.
     lane: Vec<DVec2>,
     samples: Vec<Sample>,
@@ -66,14 +68,15 @@ pub(super) struct Track {
     /// The street the lane's end is on: laid up to its start.
     run: Run,
     path: Vec<DVec2>,
-    /// Whether the last corner was a left turn it swung out for.
+    /// Whether the last corner was a turn to its own side that it swung out for.
     swung: bool,
-    /// How far (m) to the left of its lane it keeps, for the road as it is drawn.
+    /// How much nearer (m) the kerb than its lane it keeps, for the road as it is drawn.
     aside: f64,
 }
 
-fn left(way: DVec2) -> DVec2 {
-    -way.perp()
+/// The way to the kerb from a lane along `way`, on the side `side`.
+fn kerb(way: DVec2, side: f64) -> DVec2 {
+    way.perp() * -side
 }
 
 /// How far (m) from the middle of a street a bus drives.
@@ -81,22 +84,23 @@ fn lane_m(half_m: f64) -> f64 {
     (half_m - OFF_KERB_M).max(OFF_MIDDLE_M)
 }
 
-/// Where lanes `off[0]` and `off[1]` m to the left of the ways `into` and `out` through `at`
+/// Where lanes `off[0]` and `off[1]` m to the `side` of the ways `into` and `out` through `at`
 /// meet.
-fn corner(at: DVec2, [into, out]: [DVec2; 2], off: [f64; 2]) -> DVec2 {
+fn corner(at: DVec2, [into, out]: [DVec2; 2], side: f64, off: [f64; 2]) -> DVec2 {
     let across = into.perp_dot(out);
     if across.abs() < 0.17 {
         let way = (into + out).normalize_or(into);
-        return at + left(way) * ((off[0] + off[1]) / 2.0);
+        return at + kerb(way, side) * ((off[0] + off[1]) / 2.0);
     }
-    let on = (off[1] - off[0] * into.dot(out)) / into.dot(left(out));
-    at + left(into) * off[0] + into * on.clamp(-12.0, 12.0)
+    let on = (off[1] - off[0] * into.dot(out)) / into.dot(kerb(out, side));
+    at + kerb(into, side) * off[0] + into * on.clamp(-12.0, 12.0)
 }
 
-/// How far (m) to the left of `at` a bus on its way along `way` keeps to the road that is drawn:
-/// 0 where one is under it, and less than 0 to the right. `None` where none is near.
-pub fn aside_m(at: DVec2, way: DVec2, roads: &impl Roads) -> Option<f64> {
-    let on = |m: f64| roads.runs(at + left(way) * m, way);
+/// How far (m) from `at` toward its kerb, on the side `side`, a bus on its way along `way` keeps
+/// to the road that is drawn: 0 where one is under it, and less than 0 toward the middle. `None`
+/// where none is near.
+pub fn aside_m(at: DVec2, way: DVec2, side: f64, roads: &impl Roads) -> Option<f64> {
+    let on = |m: f64| roads.runs(at + kerb(way, side) * m, way);
     let fits = |m: &f64| on(*m) && on(m + KERB_SIDE_M);
     if fits(&0.0) {
         return Some(0.0);
@@ -107,7 +111,7 @@ pub fn aside_m(at: DVec2, way: DVec2, roads: &impl Roads) -> Option<f64> {
         if fits(&-m) {
             return Some(-m);
         }
-        // Over to the road's own left side.
+        // Over to the road's own kerb.
         fits(&m).then(|| {
             let further = (0..=steps).map(|k| m + near(k));
             further.take_while(fits).last().unwrap_or(m)
@@ -115,21 +119,21 @@ pub fn aside_m(at: DVec2, way: DVec2, roads: &impl Roads) -> Option<f64> {
     })
 }
 
-/// [`aside_m`] about halfway in order of what it is along the lane `off` m to the left of a
+/// [`aside_m`] about halfway in order of what it is along the lane `off` m to the `side` of a
 /// street from `ends[0]` to `ends[1]`. `None` where no road is near it anywhere.
-fn aside_along(ends: [DVec2; 2], off: f64, roads: &impl Roads) -> Option<f64> {
+fn aside_along(ends: [DVec2; 2], side: f64, off: f64, roads: &impl Roads) -> Option<f64> {
     let (way, length) = (ends[1] - ends[0]).normalize_and_length();
     let n = (length / LOOK_EVERY_M).ceil().max(1.0) as usize;
     let mut found: Vec<f64> = (0..n)
-        .map(|k| ends[0].lerp(ends[1], (k as f64 + 0.5) / n as f64) + left(way) * off)
-        .filter_map(|at| aside_m(at, way, roads))
+        .map(|k| ends[0].lerp(ends[1], (k as f64 + 0.5) / n as f64) + kerb(way, side) * off)
+        .filter_map(|at| aside_m(at, way, side, roads))
         .collect();
     found.sort_by(f64::total_cmp);
     found.get(found.len() / 2).copied()
 }
 
 /// Whether the road along `path` is drawn all the way.
-fn drawn(path: &[DVec2], roads: &impl Roads) -> bool {
+fn drawn(path: &[DVec2], side: f64, roads: &impl Roads) -> bool {
     let mut height = None;
     let mut missing = 0;
     for p in path.windows(2) {
@@ -138,8 +142,8 @@ fn drawn(path: &[DVec2], roads: &impl Roads) -> bool {
         for k in 0..n {
             let at = p[0].lerp(p[1], (k as f64 + 0.5) / n as f64);
             let here = roads.height_m(at, way, height).or_else(|| {
-                let aside = aside_m(at, way, roads)?;
-                roads.height_m(at + left(way) * aside, way, height)
+                let aside = aside_m(at, way, side, roads)?;
+                roads.height_m(at + kerb(way, side) * aside, way, height)
             });
             missing = if here.is_some() { 0 } else { missing + 1 };
             if missing > MISSING {
@@ -154,16 +158,18 @@ fn drawn(path: &[DVec2], roads: &impl Roads) -> bool {
 impl Track {
     /// A track for a bus of size `build` from the start of `run`, if that is drawn.
     pub(super) fn new<R: Roads>(run: Run, build: Build, world: &World<R>) -> Option<Track> {
+        let side = world.net.side();
         let path = world.net.path(run, world.basis)?;
-        if !drawn(&path, world.roads) {
+        if !drawn(&path, side, world.roads) {
             return None;
         }
         let way = (path[1] - path[0]).normalize_or_zero();
         let off = lane_m(world.net.half_m(run));
-        let aside = aside_along([path[0], path[1]], off, world.roads).unwrap_or(0.0);
-        let start = path[0] + left(way) * (off + aside);
+        let aside = aside_along([path[0], path[1]], side, off, world.roads).unwrap_or(0.0);
+        let start = path[0] + kerb(way, side) * (off + aside);
         Some(Track {
             build,
+            side,
             lane: vec![start],
             samples: Vec::new(),
             forgotten: 0,
@@ -263,7 +269,7 @@ impl Track {
         while let Some(k) = dice.pick(ways.iter().map(|w| w.1)) {
             let (next, _) = ways.swap_remove(k);
             let path = world.net.path(next, world.basis)?;
-            if drawn(&path, world.roads) {
+            if drawn(&path, self.side, world.roads) {
                 return Some((next, path));
             }
         }
@@ -285,8 +291,8 @@ impl Track {
         let mut start_m = 0.0;
         for (k, p) in path.windows(2).enumerate() {
             let (way, length) = (ways[k], p[0].distance(p[1]));
-            let turn = way.perp_dot(ways[k + 1]);
-            let swings = k == last && turn < -0.5;
+            let turn = kerb(way, self.side).dot(ways[k + 1]);
+            let swings = k == last && turn > 0.5;
             let beyond = if k == last {
                 lane_m(world.net.half_m(next))
             } else {
@@ -296,19 +302,20 @@ impl Track {
             let ahead = path
                 .get(k + 2)
                 .map_or([after[0], after[1]], |&to| [p[1], to]);
-            self.aside = aside_along(ahead, beyond, world.roads).unwrap_or(aside);
+            self.aside = aside_along(ahead, self.side, beyond, world.roads).unwrap_or(aside);
             let mut points = Vec::new();
             if self.swung && length > SWING_OVER_M + 6.0 {
-                points.push(p[0] + left(way) * (off + aside) + way * SWING_OVER_M);
+                points.push(p[0] + kerb(way, self.side) * (off + aside) + way * SWING_OVER_M);
             }
             if swings && length > 2.0 * SWING_OVER_M + 6.0 {
-                points.push(p[1] + left(way) * (off + aside) - way * SWING_OVER_M);
+                points.push(p[1] + kerb(way, self.side) * (off + aside) - way * SWING_OVER_M);
             }
             self.swung = swings;
             let out = if swings { SWING_M } else { [0.0; 2] };
             points.push(corner(
                 p[1],
                 [way, ways[k + 1]],
+                self.side,
                 [
                     (off - out[0]).max(0.0) + aside,
                     (beyond - out[1]).max(0.0) + self.aside,
@@ -353,7 +360,10 @@ impl Track {
         let spot = |mark: usize| {
             let k = (mark - self.forgotten).clamp(1, self.lane.len() - 1);
             let way = (self.lane[k] - self.lane[k - 1]).normalize_or_zero();
-            (self.lane[k] - left(way) * lane_m(net.half_m(run)), way)
+            (
+                self.lane[k] - kerb(way, self.side) * lane_m(net.half_m(run)),
+                way,
+            )
         };
         let mut found: Vec<Halt> = Vec::new();
         for m in net.lights(run) {
@@ -372,7 +382,7 @@ impl Track {
             }
         }
         for m in net.stops(run) {
-            if dice.roll() < STOPS {
+            if self.build.on_call == 0.0 && dice.roll() < STOPS {
                 found.push(Halt::Stop {
                     mark: mark(m + 2.0),
                     wait: dice.between(AT_STOP_S),

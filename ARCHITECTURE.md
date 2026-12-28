@@ -54,8 +54,9 @@ The main components are listed below.
    crates with no ECS; the shell's `wildlife` module spawns, animates and sounds them, and gives it
    the plant meshes' leaf cards (`Land::leaves`). Its `roam` module walks the animals of the older
    stops: `Party` is a dinosaur going from plant to plant (`Wander`) or hunters round prey that
-   keeps turning to face them (`Hunt`), played forward from a seed in short steps. Each foot stays
-   where it is set down (`Gait`) and `limbs` bends the leg to reach it.
+   keeps turning to face them (`Hunt`), played forward from a seed in short steps. Today a
+   `Herd` of Iceland's horses (`horses`) grazes, looks up and follows its lead mare to fresh grass.
+   Each foot stays where it is set down (`Gait`) and `limbs` bends the leg to reach it.
 9. **`timefly_settlement`** (Rust) builds the settlements' buildings from the core's layouts
    (the form meshes, the kit families with their materials and finishes, the kit textures'
    texels) and lays out a settlement tile a step at a time (`tiles::TileJob`): its sites, the
@@ -951,7 +952,8 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   as the animals draw (`colonies`, `sightings`, `marks`); the survey puts the animal on its
   spot. The dinosaurs and the reptiles before them walk about their tiles, clear of trunks, rocks,
   water and steep ground, and hunt there (`roaming`); parties farther off than they are drawn
-  stand still. Sea animals are sought the same way in 2 km tiles out to 12 km (`aquatic`), and boats
+  stand still. Iceland's horses roam the same way, as herds of a dozen that are met only where they
+  are marked and range past their tile, but not into a village. Sea animals are sought the same way in 2 km tiles out to 12 km (`aquatic`), and boats
   on coasts and sea lanes are marked too, as dashes in their sails' or decks' colour.
 - **Plants** (`plants/`): every plant kind's meshes are generated in code. Tiles of plants stream
   around the fly, placed by the pure `timefly_core::vegetation::place`, with distance thinning
@@ -1070,9 +1072,9 @@ naming the culture or geologic epoch below the fly, chosen by the core's `captio
 back while a transition line or the cloud shows), loading and failure status, credits (`Esc`), altitude, position and
 compass readouts, the regional minimap (`?`: the land and water of the 7 × 7 regions round the
 current one, read from the region's apron and turned heading-up), frame-rate and polygon
-counters, and bug shots (`F12` or the desktop's camera button saves a screenshot plus a JSON pose that
-`--from-shot` can restore). On the web a shot downloads its picture and copies a shared link in
-place of the JSON (`ui::share_link`): the same pose packed into the page's `?view=` by `session::snapshot::link`,
+counters, and bug shots (`F12` or the camera button saves a screenshot plus a JSON pose that
+`--from-shot` can restore; on the web, a download without the JSON). The link button beside it copies a
+shared link (`ui::share_link`): the same pose packed into the web game's `?view=` by `session::snapshot::link`,
 which `--from-shot` also reads. The link holds the region's spec and the fly and camera to the bit,
 and a checksum of the ground's generation inputs, so a build that makes it from others says so; the camera
 is held all the same, unless the new ground is over it.
