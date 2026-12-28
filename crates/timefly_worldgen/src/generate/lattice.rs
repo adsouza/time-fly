@@ -252,6 +252,14 @@ impl Lattice {
         geographic * timefly_core::region::fine_relief::shipped().residual_at_in(&self.relief, dir)
     }
 
+    /// How much of the detail noise is left out at `dir`, over a surveyed lake bed (0 to 1).
+    pub(super) fn levelled(&self, dir: RenderDir) -> f64 {
+        if self.relief.is_empty() {
+            return 0.0;
+        }
+        timefly_core::region::fine_relief::shipped().levelled_at_in(&self.relief, dir)
+    }
+
     /// The distance between nodes at a face centre (m): `2R / n`.
     pub(super) fn spacing_m(&self) -> f64 {
         2.0 * EARTH_RADIUS_M / f64::from(self.n)

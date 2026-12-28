@@ -246,7 +246,7 @@ pub fn natural_landmarks(dir: RenderDir, age: YearsBp) -> impl Iterator<Item = F
 }
 
 /// The canyons of [`fine_relief`], by box id.
-const CANYONS: [(&str, &str); 14] = [
+const CANYONS: [(&str, &str); 15] = [
     ("grand-canyon", "Grand Canyon"),
     ("colca", "Colca Canyon"),
     ("cotahuasi", "Cotahuasi Canyon"),
@@ -260,12 +260,13 @@ const CANYONS: [(&str, &str); 14] = [
     ("fish-river", "Fish River Canyon"),
     ("blyde-river", "Blyde River Canyon"),
     ("verdon", "Gorges du Verdon"),
+    ("takachiho", "Takachiho Gorge"),
     ("canyonlands", "Canyonlands"),
 ];
 
 /// The boxes of [`fine_relief`] that sharpen a mountain, a bay, a city's valley or the hills round a
 /// town, no canyon to count.
-const NOT_CANYONS: [&str; 23] = [
+const NOT_CANYONS: [&str; 24] = [
     "mount-olympus",
     "la-paz-rim",
     "bay-of-kotor",
@@ -289,6 +290,7 @@ const NOT_CANYONS: [&str; 23] = [
     "meintjieskop",
     "fonserannes",
     "queribus",
+    "xochimilco",
 ];
 
 /// `family/variant`, the variant in lower case.

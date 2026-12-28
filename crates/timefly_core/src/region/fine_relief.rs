@@ -39,6 +39,10 @@ pub const FINE_RELIEF_MAX_YEARS: f64 = 26_000.0;
 /// How far (m) the relief lowers the ground where a canyon's floor is.
 const IN_CANYON_M: f64 = 60.0;
 
+/// The boxes over an old lake bed: level ground high in the mountains, where the detail noise that
+/// the region generator gives every mountain drew hills 20 m high.
+const LAKE_BEDS: [&str; 1] = ["xochimilco"];
+
 const MAGIC: &[u8; 8] = b"TFRELIEF";
 const M_PER_DEG: f64 = 111_195.0;
 
@@ -103,13 +107,17 @@ impl ReliefBox {
         let (fu, fv) = (u - i as f64, v - j as f64);
         let a = self.at(i, j) * (1.0 - fv) + self.at(i, j + 1) * fv;
         let b = self.at(i + 1, j) * (1.0 - fv) + self.at(i + 1, j + 1) * fv;
-        let r = a * (1.0 - fu) + b * fu;
+        (a * (1.0 - fu) + b * fu) * self.weight(lat, lon)
+    }
+
+    /// How much of the survey a point the box holds takes: from 0 on the box's edge to 1.
+    fn weight(&self, lat: f64, lon: f64) -> f64 {
         let east_m = M_PER_DEG * lat.to_radians().cos();
         let edge_m = ((lat - self.south) * M_PER_DEG)
             .min((self.north() - lat) * M_PER_DEG)
             .min((lon - self.west) * east_m)
             .min((self.east() - lon) * east_m);
-        r * smoothstep(0.0, self.feather_m, edge_m)
+        smoothstep(0.0, self.feather_m, edge_m)
     }
 }
 
@@ -311,18 +319,32 @@ impl FineRelief {
     /// [`residual_at`](Self::residual_at) over the boxes `only` (indices, from
     /// [`near`](Self::near)).
     pub fn residual_at_in(&self, only: &[usize], dir: RenderDir) -> f64 {
+        self.holding(only, dir)
+            .map_or(0.0, |(b, lat, lon)| b.residual_m(lat, lon))
+    }
+
+    /// How level the survey leaves the ground at `dir` ([`LAKE_BEDS`]), over the boxes `only`: 1
+    /// where it is all there is to it, 0 where the detail noise is added whole.
+    pub fn levelled_at_in(&self, only: &[usize], dir: RenderDir) -> f64 {
+        self.holding(only, dir)
+            .filter(|(b, ..)| LAKE_BEDS.contains(&b.id.as_str()))
+            .map_or(0.0, |(b, lat, lon)| b.weight(lat, lon))
+    }
+
+    /// The first of the boxes `only` that holds `dir`, and where it lies (degrees).
+    fn holding(&self, only: &[usize], dir: RenderDir) -> Option<(&ReliefBox, f64, f64)> {
         let d = dir.0;
         if !only
             .iter()
             .any(|&i| self.boxes[i].centre.dot(d) >= self.boxes[i].reach_cos)
         {
-            return 0.0;
+            return None;
         }
         let (lat, lon) = geo_to_latlon(render_to_geo(RenderDir(d.normalize())));
         only.iter()
             .map(|&i| &self.boxes[i])
             .find(|b| b.holds(lat, lon))
-            .map_or(0.0, |b| b.residual_m(lat, lon))
+            .map(|b| (b, lat, lon))
     }
 }
 
