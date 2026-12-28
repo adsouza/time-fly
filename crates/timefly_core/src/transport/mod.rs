@@ -1,7 +1,8 @@
-//! Dated lines people ride: railways, streetcars, cable railways and aerial ropeways. When a
+//! Lines people ride: railways, streetcars, cable railways, aerial ropeways and buses. When a
 //! line runs at a date, what runs on it, and the tables that say so. How a line is drawn (its
 //! bed, supports and the poses of its cars) stays with the shell.
 pub mod aerial;
+pub mod buses;
 pub mod cable;
 pub mod historical;
 pub mod stock;

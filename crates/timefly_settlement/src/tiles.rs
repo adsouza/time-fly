@@ -1066,7 +1066,19 @@ enum Stage {
         next: usize,
     },
     Seat(Seating),
+    /// Laying shopfronts on the walls left in the list, once every site is seated.
+    Shops(ShopFit),
     Done,
+}
+
+/// The walls of a tile's buildings that shops may stand on, the tops of its utility poles, the
+/// ground under its troughs, and the doors of its tall buildings under their awnings.
+#[derive(Clone)]
+struct ShopFit {
+    walls: Vec<crate::street_detail::ShopWall>,
+    poles: Vec<Vec3>,
+    troughs: SurveyGround,
+    doors: Vec<crate::street_signs::canopies::Canopy>,
 }
 
 /// A historical plan's lots being fitted round the surveyed houses that stand on them
@@ -1656,6 +1668,7 @@ impl TileJob {
             Stage::Fit(..) => "water",
             Stage::Field { .. } => "field",
             Stage::Seat(_) => "seat",
+            Stage::Shops(_) => "shops",
             Stage::Rows(..) => "rows",
             Stage::Done => "done",
         }
@@ -1704,6 +1717,7 @@ impl TileJob {
             Stage::Rows(fit) => self.step_rows(source, &basis, fit),
             Stage::Field { next } => self.step_field(source, &basis, next),
             Stage::Seat(seat) => self.step_seat(source, &basis, seat),
+            Stage::Shops(fit) => self.step_shops(source, &basis, fit),
             Stage::Done => Stage::Done,
         };
         if matches!(self.stage, Stage::Done) && !self.oilfields_laid {
@@ -1962,11 +1976,12 @@ impl TileJob {
         next: usize,
     ) -> Stage {
         let Some(pair) = self.sites.get(next) else {
-            if self.survey.detail.street() {
+            return if self.survey.detail.street() {
                 self.seat_troughs(source, basis);
-                self.seat_fronts_and_signs(source, basis);
-            }
-            return Stage::Done;
+                self.find_fronts(source, basis)
+            } else {
+                Stage::Done
+            };
         };
         let Some(carry) = SiteCarry::new(basis, &pair.0) else {
             return Stage::Field { next: next + 1 };
@@ -2687,83 +2702,6 @@ impl TileJob {
         }
     }
 
-    /// Lays what hangs on the walls and stands by them once every building does: the awnings
-    /// over tall buildings' doors, the shops round them, the street and highway signs
-    /// ([`crate::street_signs`]), and the bins at the corners.
-    fn seat_fronts_and_signs(
-        &mut self,
-        source: &SettlementSource,
-        basis: &timefly_core::region::frame::FrameBasis,
-    ) {
-        use crate::street_signs::seat;
-        let ground = PaintedGround(source);
-        let gen_edges = collect_gen_block_edges(&self.sites, &self.survey, basis);
-        let doors = seat::canopies(&self.survey, &self.buildings, &gen_edges, source, &ground);
-        self.seat_shopfronts(source, basis, &gen_edges, &doors);
-        let rails = source.rails.as_deref();
-        crate::street_detail::bike_racks::clear(&mut self.survey, rails, &ground, &doors);
-        for door in doors {
-            self.survey
-                .lay_street_piece(crate::street_detail::Piece::Canopy(door));
-        }
-        let crossings = self.survey.crossings.clone();
-        seat::put_up(&mut self.survey, &self.buildings, source, &ground);
-        crate::street_detail::street_bins::put_out(&mut self.survey, &crossings, source, &ground);
-    }
-
-    /// Lays procedural ground-floor commercial storefronts on the street-facing walls of this
-    /// tile's mapped and generated urban buildings, some of which stand over its edge, but for
-    /// where tall buildings have their `doors`.
-    fn seat_shopfronts(
-        &mut self,
-        source: &SettlementSource,
-        basis: &timefly_core::region::frame::FrameBasis,
-        gen_edges: &[crate::street_signs::seat::BlockEdge],
-        doors: &[crate::street_signs::canopies::Canopy],
-    ) {
-        let year = source.grid.spec.snapshot.date();
-        if year < timefly_core::settlement::city::shopfronts::SHOPFRONTS_FROM_CE {
-            return;
-        }
-        let rect = self.key.rect();
-        let poles = collect_pole_tops(&self.survey.chunks);
-        let runs = crate::shop_runs::ShopRuns::round(basis, &self.survey.blocks, &rect, year);
-        let mut walls = Vec::new();
-        collect_mapped_shop_walls(
-            &self.survey.chunks,
-            &self.survey.streets,
-            gen_edges,
-            &runs,
-            &mut walls,
-        );
-        collect_placed_shop_walls(
-            &self.buildings,
-            &self.survey.streets,
-            gen_edges,
-            &runs,
-            &mut walls,
-        );
-        if walls.is_empty() {
-            return;
-        }
-        let mut pieces = Vec::new();
-        crate::street_detail::place_shopfronts(
-            &mut pieces,
-            &PaintedGround(source),
-            basis,
-            &walls,
-            &poles,
-            year,
-        );
-        crate::street_signs::canopies::clear_doors(&mut pieces, doors);
-        let streets = self.survey.chunks.values().flat_map(|c| &c.street);
-        let troughs = crate::troughs::stood(streets);
-        pieces.retain(|front| !crate::troughs::hides(&troughs, front));
-        for piece in pieces {
-            self.survey.lay_street_piece(piece);
-        }
-    }
-
     /// Stands the tile's troughs ([`crate::troughs`]), clear of all that is placed by now.
     fn seat_troughs(
         &mut self,
@@ -2781,6 +2719,116 @@ impl TileJob {
         for piece in pieces {
             self.survey.lay_street_piece(piece);
         }
+    }
+
+    /// Finds where what hangs on the walls and stands by them goes, once every building stands:
+    /// the awnings over tall buildings' doors, and the walls for the shops round them.
+    fn find_fronts(
+        &mut self,
+        source: &SettlementSource,
+        basis: &timefly_core::region::frame::FrameBasis,
+    ) -> Stage {
+        let gen_edges = collect_gen_block_edges(&self.sites, &self.survey, basis);
+        let doors = crate::street_signs::seat::canopies(
+            &self.survey,
+            &self.buildings,
+            &gen_edges,
+            source,
+            &PaintedGround(source),
+        );
+        let walls = self.shop_walls(source, basis, &gen_edges);
+        if walls.is_empty() {
+            self.seat_signs(source, doors);
+            return Stage::Done;
+        }
+        Stage::Shops(ShopFit {
+            walls,
+            poles: collect_pole_tops(&self.survey.chunks),
+            troughs: crate::troughs::stood(self.survey.chunks.values().flat_map(|c| &c.street)),
+            doors,
+        })
+    }
+
+    /// The street-facing walls of this tile's mapped and generated urban buildings, some of
+    /// which stand over its edge, that ground-floor shops may stand on.
+    fn shop_walls(
+        &self,
+        source: &SettlementSource,
+        basis: &timefly_core::region::frame::FrameBasis,
+        gen_edges: &[crate::street_signs::seat::BlockEdge],
+    ) -> Vec<crate::street_detail::ShopWall> {
+        let mut walls = Vec::new();
+        let year = source.grid.spec.snapshot.date();
+        if year < timefly_core::settlement::city::shopfronts::SHOPFRONTS_FROM_CE {
+            return walls;
+        }
+        let rect = self.key.rect();
+        let runs = crate::shop_runs::ShopRuns::round(basis, &self.survey.blocks, &rect, year);
+        collect_mapped_shop_walls(
+            &self.survey.chunks,
+            &self.survey.streets,
+            gen_edges,
+            &runs,
+            &mut walls,
+        );
+        collect_placed_shop_walls(
+            &self.buildings,
+            &self.survey.streets,
+            gen_edges,
+            &runs,
+            &mut walls,
+        );
+        walls
+    }
+
+    /// Lays the shopfronts of one batch of walls, but for where tall buildings have their doors,
+    /// and the awnings and signs after the last.
+    fn step_shops(
+        &mut self,
+        source: &SettlementSource,
+        basis: &timefly_core::region::frame::FrameBasis,
+        mut fit: ShopFit,
+    ) -> Stage {
+        let rest = fit.walls.len().saturating_sub(BUILDINGS_PER_STEP);
+        let mut pieces = Vec::new();
+        crate::street_detail::place_shopfronts(
+            &mut pieces,
+            &PaintedGround(source),
+            basis,
+            &fit.walls.split_off(rest),
+            &fit.poles,
+            source.grid.spec.snapshot.date(),
+        );
+        crate::street_signs::canopies::clear_doors(&mut pieces, &fit.doors);
+        pieces.retain(|front| !crate::troughs::hides(&fit.troughs, front));
+        for piece in pieces {
+            self.survey.lay_street_piece(piece);
+        }
+        if fit.walls.is_empty() {
+            self.seat_signs(source, fit.doors);
+            Stage::Done
+        } else {
+            Stage::Shops(fit)
+        }
+    }
+
+    /// Lays the awnings over tall buildings' `doors`, the street and highway signs
+    /// ([`crate::street_signs`]), and the bins at the corners.
+    fn seat_signs(
+        &mut self,
+        source: &SettlementSource,
+        doors: Vec<crate::street_signs::canopies::Canopy>,
+    ) {
+        use crate::street_detail::{bike_racks, street_bins};
+        let ground = PaintedGround(source);
+        bike_racks::clear(&mut self.survey, source.rails.as_deref(), &ground, &doors);
+        for door in doors {
+            self.survey
+                .lay_street_piece(crate::street_detail::Piece::Canopy(door));
+        }
+        let crossings = self.survey.crossings.clone();
+        crate::street_signs::seat::put_up(&mut self.survey, &self.buildings, source, &ground);
+        street_bins::put_out(&mut self.survey, &crossings, source, &ground);
     }
 }
 
@@ -2994,7 +3042,7 @@ fn collect_placed_shop_walls(
             && !city_landmark(&placed.building)
             && !timefly_core::settlement::architecture::Design::from_form(placed.building.form)
                 .is_some_and(timefly_core::settlement::architecture::Design::is_rowhouse);
-        // A surveyed tower's foot has shops only where they are recorded.
+        // A surveyed tower's foot has shops only where they are mapped.
         let tower = placed.band == Band::Mapped
             && placed.building.form == timefly_core::settlement::layout::FORM_STEPPED;
         if !eligible && !tower {
@@ -3028,14 +3076,14 @@ fn collect_placed_shop_walls(
     }
 }
 
-/// The parts of `wall` where shops may stand: where the city's records tell, those along its
-/// shopping streets; elsewhere, unless `recorded_only`, the whole of a wall that faces a street.
+/// The parts of `wall` where shops may stand: where the city's shops are mapped, those along its
+/// shopping streets; elsewhere, unless `mapped_only`, the whole of a wall that faces a street.
 fn shop_parts(
     wall: crate::street_detail::ShopWall,
     streets: &crate::frontages::StreetFrontages,
     gen_edges: &[(DVec2, DVec2, DVec2, f64)],
     runs: &crate::shop_runs::ShopRuns,
-    recorded_only: bool,
+    mapped_only: bool,
 ) -> Vec<crate::street_detail::ShopWall> {
     use crate::street_detail::ShopWall;
     if let Some(parts) = runs.on(wall.a, wall.b, wall.out) {
@@ -3049,7 +3097,7 @@ fn shop_parts(
         let mid = (wall.a + wall.b) * 0.5;
         match_shop_edge(mid, axis, wall.out, streets, gen_edges)
     };
-    let chance = if recorded_only { None } else { guess() };
+    let chance = if mapped_only { None } else { guess() };
     chance
         .map(|commercial_chance| ShopWall {
             commercial_chance,

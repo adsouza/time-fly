@@ -33,6 +33,7 @@ pub mod bike_racks;
 mod generic;
 mod shop_props;
 mod shopfronts;
+pub mod signals;
 pub mod street_bins;
 mod trough_model;
 pub(crate) use generic::hash_at;
@@ -91,14 +92,7 @@ const GREEN_TRACK: [u8; 3] = [64, 146, 84];
 pub const CYCLE_PAVING: [[u8; 3]; 3] = [TRACK, RED_TRACK, GREEN_TRACK];
 const PAINT: [u8; 3] = [228, 226, 218];
 const POLE: [u8; 3] = [72, 76, 78];
-const MAST_POLE: [u8; 3] = [118, 122, 120];
-const HEAD: [u8; 3] = [24, 24, 24];
-const NA_HEAD: [u8; 3] = [196, 160, 40];
 const RED: [u8; 3] = [210, 40, 30];
-const GREEN: [u8; 3] = [40, 190, 90];
-const UNLIT_RED: [u8; 3] = [44, 22, 22];
-const UNLIT_AMBER: [u8; 3] = [44, 36, 20];
-const UNLIT_GREEN: [u8; 3] = [20, 38, 26];
 const SHELTER_FRAME: [u8; 3] = [70, 74, 78];
 const GLASS: [u8; 3] = [150, 176, 182];
 const SIGN: [u8; 3] = [210, 214, 216];
@@ -1133,7 +1127,8 @@ fn lay_block_side(
     }
 }
 
-/// The meshes of `pieces`, relative to `origin` (region-local, metres), one per colour.
+/// The meshes of `pieces`, relative to `origin` (region-local, metres), one per colour. The
+/// signals' lamps, which change, are apart ([`signals::lamps`]).
 pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
     let mut out: HashMap<[u8; 3], Builder> = HashMap::new();
     let o = Vec3::new(origin.x as f32, 0.0, origin.y as f32);
@@ -1180,7 +1175,7 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
                 pedestrian,
                 style,
             } => {
-                signal_model(&mut out, *at - o, *arm, *reach, faces, pedestrian, *style);
+                signals::poles(&mut out, *at - o, *arm, *reach, faces, pedestrian, *style);
             }
             Piece::BusStop {
                 at,
@@ -1326,147 +1321,6 @@ fn flag_model(out: &mut HashMap<[u8; 3], Builder>, at: Vec3) {
         .add(&points, &[[0, 1, 2], [0, 2, 1]]);
 }
 
-fn signal_model(
-    out: &mut HashMap<[u8; 3], Builder>,
-    at: Vec3,
-    arm: f32,
-    reach: f32,
-    faces: &[f32],
-    pedestrian: &[f32],
-    style: Style,
-) {
-    let mounting = style.mounting();
-    let pole_colour = if mounting == Mounting::MastArms {
-        MAST_POLE
-    } else {
-        POLE
-    };
-    let tall = if reach > 0.0 { 6.0 } else { 3.6 };
-    out.entry(pole_colour).or_default().prism(
-        at - Vec3::Y * 0.3,
-        at + Vec3::Y * tall,
-        if reach > 0.0 { 0.12 } else { 0.06 },
-    );
-    if reach > 0.0 {
-        let tip = at + Vec3::Y * (tall - 0.3) + heading(arm) * reach;
-        out.entry(pole_colour)
-            .or_default()
-            .prism(at + Vec3::Y * (tall - 0.3), tip, 0.07);
-    }
-    let horizontal = mounting == Mounting::Horizontal;
-    let housing = if mounting == Mounting::MastArms {
-        NA_HEAD
-    } else {
-        HEAD
-    };
-    let count = faces.len().max(1);
-    for (k, &face) in faces.iter().enumerate() {
-        signal_head(
-            out,
-            at,
-            tall,
-            (arm, reach),
-            (k, count, face),
-            (horizontal, housing),
-        );
-    }
-    for &face in pedestrian {
-        pedestrian_head(out, at, face);
-    }
-}
-
-/// Deterministic signal phase for a head at `at` facing `face`: one axis shows green while the
-/// perpendicular axis shows red, keyed to the surrounding junction cell.
-fn signal_is_green(at: Vec3, face: f32) -> bool {
-    let cell_x = (at.x / 24.0).floor() as i32;
-    let cell_z = (at.z / 24.0).floor() as i32;
-    let hash =
-        cell_x.wrapping_mul(0x9E37_79B9_u32 as i32) ^ cell_z.wrapping_mul(0x85EB_CA6B_u32 as i32);
-    let ew_green = (hash & 1) == 0;
-    let facing_ew = face.cos().abs() >= face.sin().abs();
-    facing_ew == ew_green
-}
-
-/// One vehicle signal head and its single active lens, hanging along the arm or mounted on the post.
-fn signal_head(
-    out: &mut HashMap<[u8; 3], Builder>,
-    at: Vec3,
-    tall: f32,
-    (arm, reach): (f32, f32),
-    (k, count, face): (usize, usize, f32),
-    (horizontal, housing): (bool, [u8; 3]),
-) {
-    let base = if reach > 0.0 {
-        let along = reach * (0.45 + 0.4 * k as f32 / count as f32);
-        at + Vec3::Y * (tall - 0.3) + heading(arm) * along
-            - Vec3::Y * if horizontal { 0.3 } else { 0.55 }
-    } else {
-        at + Vec3::Y * 2.6
-    };
-    let dir = heading(face);
-    let centre = base + dir * 0.15;
-    let rot = turn(face);
-    let size = if horizontal {
-        Vec3::new(0.25, 0.35, 1.1)
-    } else {
-        Vec3::new(0.25, 1.0, 0.35)
-    };
-    if housing == NA_HEAD {
-        // Split North American yellow housings so the rear half (-dir) reads as a matte dark
-        // backplate rather than a solid yellow slab when viewed from behind.
-        let half_depth = size.x * 0.5;
-        let front_size = Vec3::new(half_depth, size.y, size.z);
-        out.entry(housing)
-            .or_default()
-            .cuboid(centre + dir * (half_depth * 0.5), front_size, rot);
-        out.entry(HEAD)
-            .or_default()
-            .cuboid(centre - dir * (half_depth * 0.5), front_size, rot);
-    } else {
-        out.entry(housing).or_default().cuboid(centre, size, rot);
-    }
-    let green = signal_is_green(at, face);
-    let lamps = [
-        if green { UNLIT_RED } else { RED },
-        UNLIT_AMBER,
-        if green { GREEN } else { UNLIT_GREEN },
-    ];
-    for (i, colour) in lamps.into_iter().enumerate() {
-        let offset = (1.0 - i as f32) * 0.32;
-        let lamp = centre
-            + dir * 0.14
-            + if horizontal {
-                rot * Vec3::new(0.0, 0.0, -offset)
-            } else {
-                Vec3::Y * offset
-            };
-        out.entry(colour)
-            .or_default()
-            .cuboid(lamp, Vec3::new(0.03, 0.2, 0.2), rot);
-    }
-}
-
-/// One pedestrian signal head showing either walk (green) or don't walk (red), never both.
-fn pedestrian_head(out: &mut HashMap<[u8; 3], Builder>, at: Vec3, face: f32) {
-    let dir = heading(face);
-    let centre = at + Vec3::Y * 2.3 + dir * 0.14;
-    let rot = turn(face);
-    out.entry(HEAD)
-        .or_default()
-        .cuboid(centre, Vec3::new(0.2, 0.55, 0.3), rot);
-    let walk = signal_is_green(at, face);
-    let lamps = [
-        if walk { UNLIT_RED } else { RED },
-        if walk { GREEN } else { UNLIT_GREEN },
-    ];
-    for (i, colour) in lamps.into_iter().enumerate() {
-        let lamp = centre + dir * 0.11 + Vec3::Y * (0.12 - 0.24 * i as f32);
-        out.entry(colour)
-            .or_default()
-            .cuboid(lamp, Vec3::new(0.03, 0.18, 0.18), rot);
-    }
-}
-
 fn stop_model(
     out: &mut HashMap<[u8; 3], Builder>,
     at: Vec3,
@@ -1548,6 +1402,7 @@ pub fn mitre(axis: DVec2, at: DVec2, other: Option<DVec2>, start: bool) -> DVec2
 
 #[cfg(test)]
 mod tests {
+    use super::signals::{HEAD, MAST_POLE, NA_HEAD};
     use super::*;
     use timefly_core::deep_time::YearCe;
 
@@ -2089,10 +1944,9 @@ mod tests {
             style: Style(0),
         };
         let post_m = model(&[post], DVec2::ZERO);
-        for c in [POLE, HEAD, UNLIT_AMBER] {
+        for c in [POLE, HEAD] {
             assert!(!post_m[&c].is_empty(), "{c:?}");
         }
-        assert!(post_m.contains_key(&RED) || post_m.contains_key(&GREEN));
         assert!(!post_m.contains_key(&MAST_POLE));
         assert!(!post_m.contains_key(&NA_HEAD));
 
@@ -2105,10 +1959,9 @@ mod tests {
             style: Style(2),
         };
         let mast_m = model(&[mast], DVec2::ZERO);
-        for c in [MAST_POLE, NA_HEAD, UNLIT_AMBER] {
+        for c in [MAST_POLE, NA_HEAD] {
             assert!(!mast_m[&c].is_empty(), "{c:?}");
         }
-        assert!(mast_m.contains_key(&RED) && mast_m.contains_key(&GREEN));
 
         let horiz = Piece::Signal {
             at: Vec3::new(20.0, 0.0, 0.0),
@@ -2119,10 +1972,9 @@ mod tests {
             style: Style(4),
         };
         let horiz_m = model(&[horiz], DVec2::ZERO);
-        for c in [POLE, HEAD, UNLIT_AMBER] {
+        for c in [POLE, HEAD] {
             assert!(!horiz_m[&c].is_empty(), "{c:?}");
         }
-        assert!(horiz_m.contains_key(&RED) || horiz_m.contains_key(&GREEN));
 
         // Bus stops: pole-only, shelter without bench, shelter with bench.
         let pole_stop = model(
@@ -2324,14 +2176,7 @@ mod tests {
         }
 
         let mut out = HashMap::new();
-        signal_head(
-            &mut out,
-            Vec3::ZERO,
-            5.5,
-            (0.0, 0.0),
-            (0, 1, 0.0),
-            (false, NA_HEAD),
-        );
+        signals::poles(&mut out, Vec3::ZERO, 0.0, 0.0, &[0.0], &[], Style(2));
         assert!(out.contains_key(&NA_HEAD));
         assert!(out.contains_key(&HEAD));
         let front_x = out[&NA_HEAD].positions().iter().map(|p| p[0]).sum::<f32>()
