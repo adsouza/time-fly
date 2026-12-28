@@ -11,9 +11,11 @@
 //! An entrance is drawn from [`STREET_M`]. What is under it is only drawn from [`INSIDE_M`]:
 //! nothing of it can be seen from farther off, and the ground is whole there.
 //!
-//! The stations of the elevated lines are [`raised`]'s.
+//! The stations of the elevated lines are [`raised`]'s, and the fly's rides on the trains
+//! [`ride`]'s.
 
 mod raised;
+mod ride;
 mod trains;
 
 use std::collections::BTreeMap;
@@ -38,13 +40,15 @@ use timefly_railways::subway::{
 };
 
 use self::raised::Elevated;
+use self::ride::{Lines, Ride};
 use self::trains::{CarPaints, Frame, Trains, Yard};
-use crate::application::flight::FlyEye;
+use crate::application::flight::{Carry, FlyCarry, FlyEye};
+use crate::application::schedule::CarrySystems;
 use crate::application::view::Underground;
 use crate::railways::ElevatedLines;
 use crate::scatter::ScatterAnchor;
-use crate::scene::TERRAIN_LAYER;
 use crate::scene::obstacles::SubwayObstacles;
+use crate::scene::{TERRAIN_LAYER, TUNNEL_LAYER};
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
 
 /// How far (m) from the fly the entrances on the street are drawn.
@@ -65,7 +69,8 @@ impl Plugin for SubwayPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Underground>()
             .init_resource::<SubwayObstacles>()
-            .add_systems(Update, sync.after(TerrainSceneSystems));
+            .init_resource::<FlyCarry>()
+            .add_systems(Update, sync.in_set(CarrySystems).after(TerrainSceneSystems));
     }
 }
 
@@ -86,6 +91,10 @@ struct Near {
     /// Its inside on its way, and drawn.
     building: Option<Task<Interior>>,
     inside: Option<Entity>,
+    /// The fly's train goes by it unseen.
+    passed: bool,
+    /// What shuts its tunnels off, and whether that is hidden.
+    ends: Option<(Entity, bool)>,
     /// Its trains, which run while its inside is drawn.
     trains: Option<Trains>,
 }
@@ -109,6 +118,9 @@ struct Network {
     elevated: Elevated,
     paints: Option<Paints>,
     yard: Yard,
+    ride: Ride,
+    /// The station that is laid out for the fly's train.
+    wanted: Option<usize>,
 }
 
 impl Network {
@@ -118,6 +130,8 @@ impl Network {
         for (_, near) in std::mem::take(&mut self.near) {
             near.take_down(commands);
         }
+        self.ride.clear(commands);
+        self.wanted = None;
         self.grid = Weak::new();
         self.looked_from = None;
         any
@@ -146,7 +160,11 @@ fn sync(
     fly: FlyEye,
     mut assets: Drawing,
     (time, lines): (Option<Res<Time>>, Query<&ElevatedLines>),
-    (mut underground, mut obstacles): (ResMut<Underground>, ResMut<SubwayObstacles>),
+    (mut underground, mut obstacles, mut carry): (
+        ResMut<Underground>,
+        ResMut<SubwayObstacles>,
+        ResMut<FlyCarry>,
+    ),
     mut network: Local<Network>,
 ) {
     let net = &mut *network;
@@ -155,9 +173,14 @@ fn sync(
         .as_ref()
         .is_some_and(|(s, _)| net.grid.ptr_eq(&Arc::downgrade(&s.grid)));
     let mut changed = !same && net.clear(&mut commands);
+    let mut cars = (Vec::new(), Vec::new(), false);
     if let Some((scene, fly)) = current {
         net.grid = Arc::downgrade(&scene.grid);
         let eye = fly.pos_m.xz();
+        let wanted = net.ride.wanted();
+        if std::mem::replace(&mut net.wanted, wanted) != wanted {
+            net.looked_from = None;
+        }
         if net
             .looked_from
             .is_none_or(|p| p.distance(eye) > LOOK_AGAIN_M)
@@ -179,7 +202,7 @@ fn sync(
             .elevated
             .build(&mut commands, meshes, paints, scene, eye);
         if let Some(time) = time {
-            run_trains(
+            carry.0 = run_trains(
                 net,
                 &mut commands,
                 &mut assets,
@@ -187,10 +210,32 @@ fn sync(
                 time.elapsed_secs_f64(),
                 fly.pos_m,
             );
+            let lines = Lines {
+                near: &mut net.near,
+                elevated: &mut net.elevated,
+            };
+            let at = carry.0.map_or(fly.pos_m, |c| c.pos_m);
+            cars = (
+                net.ride.room(&lines).into_iter().collect(),
+                net.ride.walls(&lines, at),
+                net.ride.is_shut_in(&lines),
+            );
         }
     }
     if changed {
         publish(net, &mut underground, &mut obstacles);
+    }
+    let dark = net.ride.is_dark();
+    if underground.dark != dark {
+        underground.dark = dark;
+    }
+    if underground.car.0 != cars.0 {
+        underground.car.0 = cars.0;
+    }
+    if obstacles.cars != cars.1 || obstacles.shut_in != cars.2 {
+        // They are read every frame, unlike the rest.
+        let obstacles = obstacles.bypass_change_detection();
+        (obstacles.cars, obstacles.shut_in) = (cars.1, cars.2);
     }
 }
 
@@ -210,8 +255,18 @@ fn look_round(
         stairs.fold(f64::INFINITY, f64::min)
     };
     let mut old = std::mem::take(&mut net.near);
-    for (station, site) in stations::near_by(&basis, year, eye, STREET_M + KEEP_M) {
-        let away = reach(station, &site);
+    // The next station of the fly's train may be far off.
+    let wanted = net.wanted.map(|i| &stations::stations()[i]);
+    let is_wanted = |station: &Station| wanted.is_some_and(|w| w.stop == station.stop);
+    let next = wanted.and_then(|s| Some((s, s.site(&basis)?)));
+    let round = stations::near_by(&basis, year, eye, STREET_M + KEEP_M);
+    let round = round.into_iter().filter(|(s, _)| !is_wanted(s));
+    for (station, site) in round.chain(next) {
+        let away = if is_wanted(station) {
+            0.0
+        } else {
+            reach(station, &site)
+        };
         if let Some(near) = old.remove(station.stop.as_str()) {
             if away < STREET_M + KEEP_M {
                 net.near.insert(&station.stop, near);
@@ -240,6 +295,8 @@ fn look_round(
                     root: None,
                     building: None,
                     inside: None,
+                    passed: false,
+                    ends: None,
                     trains: None,
                 },
             );
@@ -267,6 +324,7 @@ fn build(
         images,
     } = assets;
     let mut more = false;
+    let wanted = net.wanted.map(|i| stations::stations()[i].stop.as_str());
     for near in net.near.values_mut() {
         let paints = net
             .paints
@@ -280,11 +338,17 @@ fn build(
         let (Some(laid), Some(root)) = (&near.laid, near.root) else {
             continue;
         };
-        let away = laid.plan.distance_to_street_m(eye);
+        let away = if wanted == Some(near.station.stop.as_str()) {
+            0.0
+        } else {
+            laid.plan.distance_to_street_m(eye)
+        };
         if away > INSIDE_M + KEEP_M {
             near.building = None;
             if let Some(inside) = near.inside.take() {
                 commands.entity(inside).despawn();
+                near.ends = None;
+                near.passed = false;
                 near.trains = None;
             }
         } else if away < INSIDE_M && near.inside.is_none() && near.building.is_none() {
@@ -293,14 +357,17 @@ fn build(
             near.building = Some(AsyncComputeTaskPool::get().spawn(task));
         }
         if let Some(built) = finished(&mut near.building) {
-            near.inside = Some(spawn_inside(commands, meshes, paints, root, built));
+            let (inside, ends) = spawn_inside(commands, meshes, paints, root, built);
+            near.inside = Some(inside);
+            near.ends = Some((ends, false));
             near.trains = Some(Trains::new(near.station, &laid.plan, era));
         }
     }
     more
 }
 
-/// Moves the trains of every station whose inside is drawn.
+/// Moves the trains of every station whose inside is drawn, and the one the fly is on: how that
+/// has moved the fly.
 fn run_trains(
     net: &mut Network,
     commands: &mut Commands,
@@ -308,10 +375,8 @@ fn run_trains(
     era: Era,
     clock_s: f64,
     eye: DVec3,
-) {
-    let Some(paints) = &net.paints else {
-        return;
-    };
+) -> Option<Carry> {
+    let paints = net.paints.as_ref()?;
     let mut frame = Frame {
         commands,
         meshes: &mut assets.meshes,
@@ -322,14 +387,44 @@ fn run_trains(
         clock_s,
         eye,
     };
-    for near in net.near.values_mut() {
+    let mut lines = Lines {
+        near: &mut net.near,
+        elevated: &mut net.elevated,
+    };
+    net.ride.hand_on(&mut frame, &mut lines);
+    for near in lines.near.values_mut() {
         if let (Some(trains), Some(laid), Some(inside)) =
             (&mut near.trains, &near.laid, near.inside)
         {
             trains.run(&mut frame, &laid.plan, inside);
         }
     }
-    net.elevated.run_trains(&mut frame);
+    lines.elevated.run_trains(&mut frame, net.ride.line_train());
+    net.ride.draw(&mut frame, &lines);
+    let carry = net.ride.follow(&frame, &lines);
+    for (stop, near) in lines.near.iter_mut() {
+        let through = net.ride.goes_through(stop);
+        if let Some((ends, hidden)) = &mut near.ends
+            && std::mem::replace(hidden, through) != through
+        {
+            frame.commands.entity(*ends).insert(seen(!through));
+        }
+        let passed = net.ride.passes(stop);
+        if let Some(inside) = near.inside
+            && std::mem::replace(&mut near.passed, passed) != passed
+        {
+            frame.commands.entity(inside).insert(seen(!passed));
+        }
+    }
+    carry
+}
+
+fn seen(yes: bool) -> Visibility {
+    if yes {
+        Visibility::Inherited
+    } else {
+        Visibility::Hidden
+    }
 }
 
 /// The task's result once it has one; the task is then gone.
@@ -345,6 +440,15 @@ fn part(mesh: Handle<Mesh>, material: &Handle<StandardMaterial>) -> impl Bundle 
         Mesh3d(mesh),
         MeshMaterial3d(material.clone()),
         RenderLayers::layer(TERRAIN_LAYER),
+    )
+}
+
+/// A part of what is drawn in the dark between stations too.
+fn tunnel_part(mesh: Handle<Mesh>, material: &Handle<StandardMaterial>) -> impl Bundle {
+    (
+        Mesh3d(mesh),
+        MeshMaterial3d(material.clone()),
+        RenderLayers::from_layers(&[TERRAIN_LAYER, TUNNEL_LAYER]),
     )
 }
 
@@ -375,7 +479,7 @@ fn spawn_inside(
     paints: &Paints,
     root: Entity,
     built: Interior,
-) -> Entity {
+) -> (Entity, Entity) {
     let inside = commands
         .spawn((
             part(meshes.add(built.tiled), &paints.tiled),
@@ -391,6 +495,14 @@ fn spawn_inside(
             NotShadowCaster,
         ))
         .id();
+    let ends = commands
+        .spawn((
+            part(meshes.add(built.ends), &paints.plain),
+            NotShadowCaster,
+            Visibility::Inherited,
+            ChildOf(inside),
+        ))
+        .id();
     if let Some(woven) = built.woven {
         commands.spawn((
             part(meshes.add(woven), &paints.woven),
@@ -398,7 +510,7 @@ fn spawn_inside(
             ChildOf(inside),
         ));
     }
-    inside
+    (inside, ends)
 }
 
 /// Puts the laid stations' rooms and obstacles where the flight reads them.
@@ -487,6 +599,7 @@ mod tests {
         let mut app = scene_app(&grid);
         app.init_resource::<Underground>()
             .init_resource::<SubwayObstacles>()
+            .init_resource::<FlyCarry>()
             .init_resource::<FlyState>()
             .add_systems(Update, sync);
         app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(0., 60., 0.);
@@ -521,6 +634,7 @@ mod tests {
         let mut app = scene_app(&grid);
         app.init_resource::<Underground>()
             .init_resource::<SubwayObstacles>()
+            .init_resource::<FlyCarry>()
             .init_resource::<FlyState>()
             .insert_resource(Time::<()>::default())
             .add_systems(Update, sync);
@@ -556,6 +670,7 @@ mod tests {
         let mut app = scene_app(&grid);
         app.init_resource::<Underground>()
             .init_resource::<SubwayObstacles>()
+            .init_resource::<FlyCarry>()
             .init_resource::<FlyState>()
             .add_systems(Update, sync);
         app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(0., 60., 0.);

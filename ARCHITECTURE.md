@@ -55,7 +55,8 @@ The main components are listed below.
    the plant meshes' leaf cards (`Land::leaves`). Its `roam` module walks the animals of the older
    stops: `Party` is a dinosaur going from plant to plant (`Wander`) or hunters round prey that
    keeps turning to face them (`Hunt`), played forward from a seed in short steps. Today a
-   `Herd` of Iceland's horses (`horses`) grazes, looks up and follows its lead mare to fresh grass.
+   `Herd` grazes, looks up and follows its leader to fresh grass: Iceland's horses (`horses`), and
+   the zebras (`zebras`) that a survey stands together (`Party::group`).
    Each foot stays where it is set down (`Gait`) and `limbs` bends the leg to reach it.
 9. **`timefly_settlement`** (Rust) builds the settlements' buildings from the core's layouts
    (the form meshes, the kit families with their materials and finishes, the kit textures'
@@ -931,6 +932,13 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   stretches of all tiles near the fly into one network and drives the trucks over it: they keep
   their lanes and distance, and come and go where the player can't see it. They stay off the
   landmarks' own bridges, whose decks the settlement doesn't draw.
+- **Container docks** (`settlement/docks.rs` in the settlement scene): cranes lift containers off a
+  ship and onto trucks, which take them to a yard crane and come back for more, from the year
+  [each dock](data/ports/README.md) opened. `timefly_core::transport::docks` cuts the quays into
+  berths; its `cycle` says where everything at a berth is at any time, with no state of its own,
+  so nothing has to be simulated for the docks out of sight. The region's ground is levelled under
+  the yard and dredged before the quay (`works::grade`). Models: `timefly_settlement::docks`; the
+  trucks and their companies are the highways'.
 - **Sky** (`sky.rs`): a gradient dome and distance fog, tinted by vegetation era and biome.
 - **Polar night** (`night/`): the world has no day and night but this: a region is always in
   daylight, except beyond the polar circles, where it is always night (`heavens::polar`, by the
@@ -958,7 +966,8 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   spot. The dinosaurs and the reptiles before them walk about their tiles, clear of trunks, rocks,
   water and steep ground, and hunt there (`roaming`); parties farther off than they are drawn
   stand still. Iceland's horses roam the same way, as herds of a dozen that are met only where they
-  are marked and range past their tile, but not into a village. Sea animals are sought the same way in 2 km tiles out to 12 km (`aquatic`), and boats
+  are marked and range past their tile, but not into a village.
+  Zebras roam within the tile they stand in; one that drinks stays at the water. Sea animals are sought the same way in 2 km tiles out to 12 km (`aquatic`), and boats
   on coasts and sea lanes are marked too, as dashes in their sails' or decks' colour.
 - **Plants** (`plants/`): every plant kind's meshes are generated in code. Tiles of plants stream
   around the fly, placed by the pure `timefly_core::vegetation::place`, with distance thinning

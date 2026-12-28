@@ -428,7 +428,9 @@ impl Skyline {
             "gabled_house" | "thatched_house" | "porch_house" | "veranda_house" | "shelter"
             | "hipped_house" | "stilt_house" => Self::Pitched,
             "ChineseHouse" | "Hanok" | "Minka" | "TimberFrame" | "Turf" | "Kancha"
-            | "MayaHouse" | "ShopHouse" => Self::Pitched,
+            | "MayaHouse" | "ShopHouse" | "FalseFront" | "FrontierHotel" | "Saloon" | "Livery" => {
+                Self::Pitched
+            }
             "house" | "courtyard_house" | "low_rise" | "flats" | "small_court" | "lime_terrace"
             | "SahelHouse" | "WindTower" | "MayaRange" | "EarthHouse" => Self::Flat,
             _ => return None,

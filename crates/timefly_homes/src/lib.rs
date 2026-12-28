@@ -4,7 +4,8 @@
 //! ([`shell`]) or its mapped outline ([`footprint`]), the windows its walls are painted with ([`facade`]) and the stock of room layouts
 //! ([`layout`]); [`style`] and [`stock`] furnish them for their place and year ([`furnish`]); and
 //! [`cut`] opens the windows in the building's own mesh; and [`build`] makes it all: the lit
-//! meshes ([`rooms`], [`light`]) and what the fly meets there ([`solids`]).
+//! meshes ([`rooms`], [`light`]) and what the fly meets there ([`solids`]). [`saloon`] is the one
+//! place of business among them.
 
 pub mod build;
 pub mod cut;
@@ -16,6 +17,7 @@ pub mod light;
 pub mod patch;
 pub mod plan;
 pub mod rooms;
+pub mod saloon;
 pub mod shell;
 pub mod solids;
 pub mod stock;

@@ -191,6 +191,7 @@ pub const KIT_FAMILIES: &[(&str, &str)] = &[
     ("pacific-islands", "Pacific islands"),
     ("pacific-villages", "Pacific island villages after 1900"),
     ("pacific-colonial", "Pacific colonial weatherboard and iron"),
+    ("frontier-timber", "American West boards and false fronts"),
     ("caribbean-timber", "Caribbean timber, thatch and iron"),
     ("northern-arctic", "Northern and Arctic forms"),
     ("modern", "Modern towns"),
@@ -402,6 +403,9 @@ pub fn family_at(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'stati
 
 /// [`family_at`] before Europe's towns take their own houses' ([`super::europe`]).
 fn regional_family(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'static str {
+    if style == Style::Frontier {
+        return super::frontier_town::FAMILY;
+    }
     if tier == Tier::Camp {
         let row = row_family(geo, age);
         if MODERN_VILLAGE_ROWS.contains(&row) && age.0 <= MODERN_VILLAGES_FROM {

@@ -31692,17 +31692,37 @@
         "fitted": 90,
         "wings": 408
       }
+    },
+    "model-new-york-betsy-head-pool": {
+      "first_pack": 4725,
+      "packs": 7,
+      "buildings": 108381,
+      "heights": {
+        "reported": 108227,
+        "floors": 27,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 229,
+        "default": 0,
+        "part_height": 484,
+        "podium": 15
+      },
+      "street_fits": {
+        "large": 351,
+        "conflicts": 91,
+        "fitted": 79,
+        "wings": 346
+      }
     }
   },
-  "buildings": 60641160,
-  "records": 61688840,
-  "bytes": 533719188,
+  "buildings": 60749541,
+  "records": 61797822,
+  "bytes": 534577524,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 355533,
-    "conflicts": 126058,
-    "fitted": 95699,
-    "wings": 447307
+    "large": 355884,
+    "conflicts": 126149,
+    "fitted": 95778,
+    "wings": 447653
   }
 }

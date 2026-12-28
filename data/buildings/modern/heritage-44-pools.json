@@ -1,0 +1,13 @@
+[
+  {
+    "id": "new-york-betsy-head-pool",
+    "center": [
+      40.66,
+      -73.89
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "newyorkcity-betsy-head-pool"
+    ]
+  }
+]

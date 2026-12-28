@@ -90,13 +90,17 @@ struct Spell {
 enum Does {
     /// It stands with its front here.
     Stand { nose_m: f64, call: Call },
-    /// It runs from here to there, from a stand and to a stand or not.
-    Run {
-        from_m: f64,
-        to_m: f64,
-        from_stand: bool,
-        to_stand: bool,
-    },
+    /// It runs on from here.
+    Run { from_m: f64, hop: Hop },
+}
+
+/// A run from one place to another: at full speed, but where it sets off from a stand or comes
+/// to one.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Hop {
+    pub way_m: f64,
+    pub from_stand: bool,
+    pub to_stand: bool,
 }
 
 /// A trip's trains in a year.
@@ -165,15 +169,48 @@ pub fn runs(year: CalendarYear) -> Vec<Run> {
     found
 }
 
-/// How long (s) a run of `way_m` takes that sets off from a stand, or comes to one.
-fn takes_s(way_m: f64, stands: usize) -> f64 {
-    let full = SPEED_MPS / BRAKING;
-    let ramp = SPEED_MPS * full / 2.0;
-    if stands < 2 || way_m >= ramp * 2.0 {
-        way_m / SPEED_MPS + full / 2.0 * stands as f64
-    } else {
-        // Too short to come to full speed: half of it starting and half stopping.
-        2.0 * (way_m / BRAKING).sqrt()
+impl Hop {
+    /// How long (s) it takes.
+    pub fn takes_s(&self) -> f64 {
+        let stands = usize::from(self.from_stand) + usize::from(self.to_stand);
+        let full = SPEED_MPS / BRAKING;
+        let ramp = SPEED_MPS * full / 2.0;
+        if stands < 2 || self.way_m >= ramp * 2.0 {
+            self.way_m / SPEED_MPS + full / 2.0 * stands as f64
+        } else {
+            // Too short to come to full speed: half of it starting and half stopping.
+            2.0 * (self.way_m / BRAKING).sqrt()
+        }
+    }
+
+    /// How far (m) along it a train is `s` seconds after it began, its speed (m/s), and what it
+    /// is doing.
+    pub fn at(&self, s: f64) -> (f64, f64, Stage) {
+        let whole = self.takes_s();
+        let left = whole - s;
+        let (from_stand, to_stand) = (self.from_stand, self.to_stand);
+        let braking = to_stand && left < SPEED_MPS / BRAKING && (!from_stand || left < whole / 2.0);
+        let share = if from_stand && to_stand {
+            self.way_m
+        } else {
+            f64::MAX
+        };
+        let (gone, speed) = if braking {
+            let (short, speed) = past_start(left, share);
+            (self.way_m - short, speed)
+        } else if from_stand {
+            past_start(s, share)
+        } else {
+            (SPEED_MPS * s, SPEED_MPS)
+        };
+        let stage = if from_stand && s < LEAVING_S.min(whole / 2.0) {
+            Stage::Leaving(s)
+        } else if to_stand && left < COMING_S {
+            Stage::Coming(left)
+        } else {
+            Stage::Between
+        };
+        (gone, speed, stage)
     }
 }
 
@@ -235,14 +272,12 @@ impl Run {
             _ => (0.0, false, calls),
         };
         let run_to = |run: &mut Self, nose: f64, to_m: f64, from_stand, to_stand| {
-            let stands = usize::from(from_stand) + usize::from(to_stand);
-            let does = Does::Run {
-                from_m: nose,
-                to_m,
+            let hop = Hop {
+                way_m: to_m - nose,
                 from_stand,
                 to_stand,
             };
-            run.add(leg, takes_s(to_m - nose, stands), does);
+            run.add(leg, hop.takes_s(), Does::Run { from_m: nose, hop });
         };
         for (i, call) in rest.iter().enumerate() {
             let stop = call.at_m + half;
@@ -271,6 +306,34 @@ impl Run {
             leg,
             does,
         });
+    }
+
+    /// The station its trains come to first, by its index; `None` if it isn't one of the table's.
+    pub fn comes_to(&self) -> Option<usize> {
+        self.stands().next().and_then(|(_, call)| call.station)
+    }
+
+    /// The last station its trains come to.
+    pub fn ends_at(&self) -> Option<usize> {
+        self.stands().filter_map(|(_, call)| call.station).last()
+    }
+
+    /// Where its trains' fronts stand, one after another.
+    fn stands(&self) -> impl Iterator<Item = (f64, Call)> + '_ {
+        self.spells.iter().filter_map(|s| match s.does {
+            Does::Stand { nose_m, call } => Some((nose_m, call)),
+            Does::Run { .. } => None,
+        })
+    }
+
+    /// Which train comes to its first stand at `clock_s`, if the lines' clock is put on by so much
+    /// (s, not less than 0).
+    pub fn joining(&self, clock_s: f64) -> (u64, f64) {
+        let mut spells = self.spells.iter();
+        let first = spells.find(|s| matches!(s.does, Does::Stand { .. }));
+        let began = clock_s + self.first_s - first.map_or(0.0, |s| s.from_s);
+        let number = (began / EVERY_S).ceil().max(0.0);
+        (number as u64, number * EVERY_S - began)
     }
 
     /// A whole train's length (m).
@@ -305,7 +368,6 @@ impl Run {
         let i = self.spells.partition_point(|s| s.until_s <= into);
         let spell = self.spells.get(i)?;
         let s = into - spell.from_s;
-        let left = spell.until_s - into;
         Some(match spell.does {
             Does::Stand { nose_m, call } => {
                 let takes = spell.until_s - spell.from_s;
@@ -321,38 +383,9 @@ impl Run {
                     number,
                 }
             }
-            Does::Run {
-                from_m,
-                to_m,
-                from_stand,
-                to_stand,
-            } => {
-                let way = to_m - from_m;
-                let whole = spell.until_s - spell.from_s;
-                let braking =
-                    to_stand && left < SPEED_MPS / BRAKING && (!from_stand || left < whole / 2.0);
-                // A run between two stands is the same from either end.
-                let share = if from_stand && to_stand {
-                    way
-                } else {
-                    f64::MAX
-                };
-                let (nose_m, speed_mps) = if braking {
-                    let (short, speed) = past_start(left, share);
-                    (to_m - short, speed)
-                } else if from_stand {
-                    let (gone, speed) = past_start(s, share);
-                    (from_m + gone, speed)
-                } else {
-                    (from_m + SPEED_MPS * s, SPEED_MPS)
-                };
-                let stage = if from_stand && s < LEAVING_S.min(whole / 2.0) {
-                    Stage::Leaving(s)
-                } else if to_stand && left < COMING_S {
-                    Stage::Coming(left)
-                } else {
-                    Stage::Between
-                };
+            Does::Run { from_m, hop } => {
+                let (gone, speed_mps, stage) = hop.at(s);
+                let nose_m = from_m + gone;
                 let next = self.spells.get(i + 1).and_then(|n| match n.does {
                     Does::Stand { call, .. } => Some(call),
                     Does::Run { .. } => None,
@@ -464,6 +497,19 @@ mod tests {
                 run.trip.line,
                 run.cars
             );
+        }
+    }
+
+    #[test]
+    fn a_train_that_joins_a_line_stands_at_its_first_station() {
+        for run in runs(CalendarYear::PRESENT) {
+            for clock in [2_000.0, 5_000.5] {
+                let (number, ahead) = run.joining(clock);
+                assert!((0.0..EVERY_S).contains(&ahead));
+                let moment = run.one(number, clock + ahead + 0.01).expect("a train");
+                assert!(matches!(moment.stage, Stage::Standing(s) if s < 0.02));
+                assert_eq!(moment.call.expect("a stop").station, run.comes_to());
+            }
         }
     }
 

@@ -46,7 +46,7 @@ pub struct Station {
     pub routes: Vec<String>,
     opened: u16,
     /// Latitude and longitude (degrees).
-    at: [f64; 2],
+    pub(super) at: [f64; 2],
     /// The platforms and tracks, the lower deck's first where there are two.
     pub halls: Vec<Hall>,
     /// The station houses under the tracks: from where to where they lie along the first hall's
@@ -104,6 +104,11 @@ static TABLE: LazyLock<Table> = LazyLock::new(|| {
         .expect("the elevated lines")
 });
 
+/// A place in metres east and north of the tracks' origin.
+pub(super) fn metres(lat: f64, lon: f64) -> DVec2 {
+    DVec2::new((lon - ORIGIN[1]) * *EAST_M, (lat - ORIGIN[0]) * NORTH_M)
+}
+
 /// Every station of the table, which is compiled in and checked by its tests.
 pub fn stations() -> &'static [Station] {
     &TABLE.stations
@@ -132,7 +137,7 @@ impl Station {
     /// A point of its frame, from the tracks' origin.
     fn measured(&self, p: DVec2) -> DVec2 {
         let [lat, lon] = self.at;
-        DVec2::new((lon - ORIGIN[1]) * *EAST_M, (lat - ORIGIN[0]) * NORTH_M) + p
+        metres(lat, lon) + p
     }
 }
 

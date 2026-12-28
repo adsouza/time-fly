@@ -18,6 +18,8 @@ pub enum Role {
     Store,
     Study,
     Bath,
+    /// A saloon's one room ([`crate::saloon`]), which no layout has.
+    Saloon,
 }
 
 /// A floor cut in two, and in two again, down to its rooms.

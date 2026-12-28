@@ -60,7 +60,7 @@ pub struct Station {
     pub routes: Vec<String>,
     opened: u16,
     /// Latitude and longitude (degrees).
-    at: [f64; 2],
+    pub(super) at: [f64; 2],
     /// How far (m) under the datum the street stairs arrive.
     pub floor: f64,
     /// The street stairs arrive on the platforms of the first hall; else in ticket halls over it.
