@@ -4,6 +4,13 @@
   "skylines": [
     {
       "id": "manhattan",
+      "lidar": {
+        "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/NY_NewYorkCity",
+        "depth": 8,
+        "ground_classes": [2, 18],
+        "noise_classes": [7],
+        "note": "USGS 3DEP lidar of New York City, flown August 2013 to April 2014 (public domain): the roofs of each mapped building's sections."
+      },
       "name": "Manhattan",
       "from_year": 2000,
       "eras": [
@@ -196,6 +203,13 @@
     },
     {
       "id": "san-francisco",
+      "lidar": {
+        "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_SanFrancisco_1_B23",
+        "depth": 8,
+        "ground_classes": [2],
+        "noise_classes": [7, 18],
+        "note": "USGS 3DEP lidar of San Francisco, 2023 (public domain): the roofs of each mapped building's sections."
+      },
       "name": "San Francisco",
       "from_year": 2000,
       "bbox": [
@@ -309,6 +323,13 @@
     },
     {
       "id": "san-francisco-soma",
+      "lidar": {
+        "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_SanFrancisco_1_B23",
+        "depth": 8,
+        "ground_classes": [2],
+        "noise_classes": [7, 18],
+        "note": "USGS 3DEP lidar of San Francisco, 2023 (public domain): the roofs of each mapped building's sections."
+      },
       "name": "San Francisco",
       "from_year": 2000,
       "bbox": [

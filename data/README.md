@@ -77,7 +77,7 @@ bundle check without `--remote-osm`.
 | Gorges cut at dams (Black Canyon at the Hoover Dam; the reservoir table's canyon dams) | Water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; Copernicus GLO-30 and GLO-90 DEMs; Bureau of Reclamation river levels; Global Dam Watch v1.0; see [Gorges at dams](#gorges-at-dams) | ODbL 1.0, separate database (`hydrology/gorges.json`); GLO-30/GLO-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the EU and ESA; Global Dam Watch CC BY 4.0 | Hand-run survey (Black Canyon), [dam gorges](../tools/bakers/bake_dam_gorges.py) |
 | Simple dam walls (the reservoir table's canyon dams) | Global Dam Watch v1.0 (dam names, barrier points, lengths); Copernicus GLO-90 DEM (the wall's line, the gorge's floor); GRanD v1.3 fill years; see [Gorges at dams](#gorges-at-dams) | CC BY 4.0; GLO-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the EU and ESA (`landmarks/dam_walls.json`) | [Dam gorges](../tools/bakers/bake_dam_gorges.py) |
 | Lighthouses, harbour lights and lightships of England and Wales | Buxton-Dunn, Alvarez-Palau, Bogart & Shaw-Taylor (2020), [Historical light aids to navigation 1514–1911](https://doi.org/10.5255/UKDA-SN-854172), UK Data Service; those standing today from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), and which stand off the shore via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Lights of England and Wales](landmarks/lighthouses/) | CC BY-NC-SA 4.0, separate database (`landmarks/lighthouses/lights.json`), **non-commercial**; ODbL 1.0, separate database (`landmarks/lighthouses/standing.json`, `landmarks/lighthouses/moved.json`) | [Lighthouse bake](../tools/bakers/bake_lighthouses.py) |
-| Building heights (chosen skylines) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Microsoft ML Buildings and USGS lidar heights via [Overture Maps](https://overturemaps.org) buildings theme, release 2026-11-18.0; plans in [`culture/skylines.json`](culture/skylines.json); Manhattan's 1929 and 1991 heights scaled by [NYC Open Data](https://opendata.cityofnewyork.us)'s Building Footprints; see [Skylines](#skylines) | ODbL 1.0, separate database (`culture/skylines/`) | [Skyline bake](../tools/bakers/bake_skylines.py), [eras](../tools/bakers/bake_skyline_eras.py) |
+| Building heights (chosen skylines) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Microsoft ML Buildings and USGS lidar heights via [Overture Maps](https://overturemaps.org) buildings theme, release 2026-11-18.0; plans in [`culture/skylines.json`](culture/skylines.json); sections of Manhattan's and San Francisco's buildings from [USGS 3DEP lidar](https://registry.opendata.aws/usgs-lidar/); Manhattan's 1929 and 1991 heights scaled by [NYC Open Data](https://opendata.cityofnewyork.us)'s Building Footprints; see [Skylines](#skylines) | ODbL 1.0, separate database (`culture/skylines/`) | [Skyline bake](../tools/bakers/bake_skylines.py), [eras](../tools/bakers/bake_skyline_eras.py) |
 | [Present-day metro buildings](#present-day-metro-buildings) | [Overture Maps buildings](https://docs.overturemaps.org/attribution/#buildings) 2026-11-18.0, Google's [Open Buildings 2.5D Temporal](https://sites.research.google/gr/open-buildings/temporal) (2023) and [GHS-BUILT-H R2023A](https://doi.org/10.2905/85005901-3A49-48DD-9D19-6261354F56FE) | ODbL 1.0, separate database (Google's heights are offered under CC BY 4.0 or ODbL 1.0) | [Metro bake](../tools/bakers/bake_metro_buildings.py) |
 | Present-day lakes (rivers, recent eras) | Natural Earth 1:10m lakes 5.0.0 and HydroLAKES v1.0; see [Present-day lake map](#present-day-lake-map-natural-earth) | Public domain and CC BY 4.0 | Rivers and lakes Task 8b (`timefly_bake.lakemap`) |
 | Present-day estuary rendering | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via OpenFreeMap and OpenMapTiles, reviewed against ESA WorldCover 2021, HydroRIVERS v1 discharge | ODbL 1.0, separate asset | [Estuary bake](../tools/bakers/hybrid/estuaries.py) |
@@ -533,7 +533,8 @@ ML Buildings (ODbL) and USGS 3DEP lidar (public domain) where OSM has none, insi
 division (New York County's largest piece, so Liberty and Ellis Islands stay out) and its clip
 (San Francisco's grid north of Market Street and the South of Market grid each keep to their own
 side). The game draws its own generic blocks and towers on the plan's street grid from these
-numbers, not the buildings themselves. Run from the repository root:
+numbers. At the Present stop it draws the mapped buildings themselves, from `footprints`: each
+outline cut into rectangles. Run from the repository root:
 
 ```sh
 uv run --script tools/bakers/bake_skylines.py data/culture/skylines.json data/culture/skylines
@@ -546,6 +547,32 @@ Market held 4,081 buildings (3,772 bytes, SHA-256
 `2c0cbc277409c7dd707ab4f55057671c33ac96caf1f6df4409856c45a82b09e0`) and South of Market 2,264
 (2,896 bytes, SHA-256 `245913525393531569cbc548f8f006b6284e0c9cd8491db90a7e41b5fc78ff02`); a
 list of plan ids after the cache directory bakes only those.
+
+The maps give a building one height, so a tower's lower wings stood as tall as the tower, as
+separate blocks that looked nothing like it. Where a plan names a `lidar` survey,
+[`skyline_sections.py`](../tools/bakers/skyline_sections.py) reads the survey's highest returns on
+a 1 m grid and cuts each building where its roof steps. The surveys are the US Geological Survey's
+[3DEP lidar](https://registry.opendata.aws/usgs-lidar/) (public domain): New York City's of August
+2013 to April 2014 and San Francisco's of 2023. The tallest section keeps the recorded height and
+the others take the survey's. A building keeps its old pieces where
+
+- the new ones don't fit the surveyed roof clearly better,
+- the survey's tallest roof is over 25% off the recorded height, as with a building newer than the
+  survey,
+- a new piece would cross the plan's edge (`clip_m`), or
+- it is mapped with parts, which the [present-day survey](#present-day-metro-buildings) draws.
+
+That measured 7,161 of Manhattan's buildings and 641 of San Francisco's two grids'. In 1,907 and
+117 of them the sections differ by 10 m or more. In every plan with `footprints`, the high bit of
+a rectangle's bearing joins it to the building of the rectangle before it, and the game gives a
+building's pieces one wall and one roof. `measured` counts the buildings the survey changed.
+
+The bake does all this for a new plan. To add it to shipped footprints, with the source buildings
+in the cache directory (about 3 minutes for Manhattan, most of it reading 245 million points):
+
+```sh
+uv run --script tools/bakers/bake_skylines.py data/culture/skylines.json data/culture/skylines CACHE_DIR manhattan --sections-only
+```
 
 Manhattan's earlier eras (`eras` in the plan: `manhattan-1900.json`, standing 1900–1909,
 `manhattan-1929.json`, 1910–1939,

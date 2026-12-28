@@ -293,8 +293,10 @@ Skyline and metro footprints and heights for buildings and building parts
   and its index in data/buildings/modern) are separate from the game and available under ODbL 1.0.
   https://opendatacommons.org/licenses/odbl/1-0/
   Overture also draws on Microsoft's Global ML Building Footprints (ODbL) and USGS 3DEP
-  lidar (public domain). Its CC BY 4.0 sources include Esri Community Maps contributors,
-  Google Open Buildings, Qian Shi et al.'s East Asian buildings (2023) and Spain's
+  lidar (public domain). We measure the sections of Manhattan's and San Francisco's
+  buildings from 3DEP lidar (New York City 2013-14, San Francisco 2023). Overture's
+  CC BY 4.0 sources include Esri Community Maps contributors, Google Open Buildings,
+  Qian Shi et al.'s East Asian buildings (2023) and Spain's
   Instituto Geografico Nacional (derived from BTN 2024).
   https://creativecommons.org/licenses/by/4.0/
   https://doi.org/10.5281/zenodo.8174931
