@@ -90,7 +90,7 @@ use crate::terrain::{
     LodSettings, WaterSample, blend_weight, blended_height_m, blended_surface_m, blended_water,
     drawn_ground_m, river_taps_near, taps,
 };
-use crate::vegetation::continent::{Continent, conifers_native, flora};
+use crate::vegetation::continent::{Continent, conifers_native, flora, fly_agaric_native};
 use crate::vegetation::forests::{self, FOREST_COVER, FOREST_KIND};
 use crate::vegetation::iceland;
 use crate::vegetation::kinds::plant_variant;
@@ -859,12 +859,19 @@ impl<'a> Stand<'a> {
         };
         let native =
             !self.iceland && tree_conifers_native(tree, self.era, self.cell.dir, ground.height);
-        let entry = &pick_entry(
+        let mut entry = pick_entry(
             entries,
             seed_unit(seed, STREAM_KIND) as f32,
             self.mapped,
             native,
         );
+        if entry.kind == PlantKind::FlyAgaric {
+            let (lat, lon) = crate::geo::geo_to_latlon(crate::geo::render_to_geo(self.cell.dir));
+            if !fly_agaric_native(lat, lon) {
+                entry.kind = PlantKind::Mushroom;
+            }
+        }
+        let entry = &entry;
         d.kind = Some(entry.kind);
         // Water. Mangroves stand in the shallows on their stilt roots.
         let water = ground

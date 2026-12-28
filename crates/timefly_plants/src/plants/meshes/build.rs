@@ -129,6 +129,8 @@ pub(super) struct PlantBuilder {
     thin: Option<Thin>,
     /// Leaf cards offered so far (the middle LOD keeps one in [`Thin::cards`]).
     cards: usize,
+    /// The colour (linear) of the [`PlantPart::Fungus`] vertices that follow.
+    paint: [f32; 3],
     /// Its leaves' colour alpha ([`LEAF_CANOPY`] unless [`PlantBuilder::larch_needles`]).
     leaf_tone: f32,
 }
@@ -178,6 +180,7 @@ impl PlantBuilder {
             normals,
             thin: None,
             cards: 0,
+            paint: [1.0; 3],
             leaf_tone: LEAF_CANOPY,
         }
     }
@@ -221,6 +224,11 @@ impl PlantBuilder {
         uv: Vec2,
         sway: f32,
     ) -> Vx {
+        if part == PlantPart::Fungus {
+            // Its own colour, in the UV and the alpha.
+            let [r, g, blue] = self.paint;
+            return self.vertex_with(part, card, p, n, Vec2::new(r, g), sway, blue);
+        }
         let tone = if part == PlantPart::Leaf {
             self.leaf_tone
         } else {
@@ -485,6 +493,58 @@ impl PlantBuilder {
                     self.triangle(last[j], last[after(j, last.len())], apex);
                 }
             }
+        }
+    }
+
+    /// Paints the [`PlantPart::Fungus`] shapes that follow in `colour` (linear, each 0 to 1).
+    pub fn paint(&mut self, colour: [f32; 3]) {
+        self.paint = colour;
+    }
+
+    /// The inside of a cup or funnel over `at`, seen from above: from its bottom to its rim, each
+    /// `(radius, height)`, `sides` round, the rim's radius times `shape(side)`.
+    pub fn hollow(
+        &mut self,
+        at: Vec3,
+        [bottom, rim]: [(f32, f32); 2],
+        sides: usize,
+        sway: impl Fn(Vec3) -> f32,
+        shape: impl Fn(usize) -> f32,
+    ) {
+        let steep = (rim.1 - bottom.1) / (rim.0 - bottom.0).max(1e-3);
+        let foot = at + Vec3::Y * bottom.1;
+        let middle = self.vertex(
+            PlantPart::Fungus,
+            false,
+            foot,
+            Vec3::Y,
+            Vec2::ZERO,
+            sway(foot),
+        );
+        let ring: Vec<Vx> = (0..sides)
+            .map(|k| {
+                let out = heading(std::f32::consts::TAU * k as f32 / sides as f32);
+                let p = at + out * (rim.0 * shape(k)) + Vec3::Y * rim.1;
+                let n = Vec3::Y - out * steep;
+                self.vertex(PlantPart::Fungus, false, p, n, Vec2::ZERO, sway(p))
+            })
+            .collect();
+        for k in 0..sides {
+            self.triangle(middle, ring[k], ring[(k + 1) % sides]);
+        }
+    }
+
+    /// A flat cord of [`PlantPart::Fungus`] from `a` to `b`, `half` to either side, lying against
+    /// the plant's sides and seen from inside and out.
+    pub fn strap(&mut self, a: Vec3, b: Vec3, half: f32, sway: impl Fn(Vec3) -> f32) {
+        let along = (b - a).normalize_or(Vec3::Y);
+        let mid = (a + b) / 2.0;
+        let out = out_of_axis(mid).unwrap_or(Vec3::X);
+        let across = along.cross(out).normalize_or(Vec3::X) * half;
+        for n in [out, -out] {
+            let [p, q, r, s] = [a - across, a + across, b + across, b - across]
+                .map(|p| self.vertex(PlantPart::Fungus, false, p, n, Vec2::ZERO, sway(p)));
+            self.quad(p, q, r, s);
         }
     }
 

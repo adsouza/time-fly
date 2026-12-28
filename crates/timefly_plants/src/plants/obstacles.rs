@@ -410,7 +410,14 @@ mod tests {
             }
         }
         // The ground class never collides, whatever its size.
-        for kind in [GrassTuft, Moss, Mushroom, EarlyStalk, MicrobialMat] {
+        for kind in [
+            GrassTuft,
+            Moss,
+            Mushroom,
+            FlyAgaric,
+            EarlyStalk,
+            MicrobialMat,
+        ] {
             assert_eq!(kind.class(), SizeClass::Ground);
             assert!(plant_obstacle(&plant(kind, 0.0, 0.0, 2.0)).is_none());
         }

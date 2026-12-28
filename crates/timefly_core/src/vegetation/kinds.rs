@@ -52,6 +52,15 @@ pub enum PlantKind {
     /// The rainforest's giants on their buttress roots (kapok, tualang, fig): a tall bare trunk
     /// under a broad flat crown, plank-like fins round its foot ([`buttress`](super::buttress)).
     ButtressTree,
+    /// *Amanita muscaria*, the red cap with white warts, under the north's birches and conifers
+    /// ([`fly_agaric_native`](super::continent::fly_agaric_native)).
+    FlyAgaric,
+    /// Chanterelles, shaggy ink caps and puffballs, a variant each: woods and glades of the cool
+    /// and temperate belts.
+    WoodlandMushroom,
+    /// Veiled stinkhorns, pink cup fungi and wine-red pinwheels, a variant each: the rainforests
+    /// of every tropical continent.
+    TropicalMushroom,
 }
 
 /// Mesh variants per kind (the shell's `PLANT_VARIANTS`): a plant draws variant
@@ -144,7 +153,7 @@ impl SizeClass {
 
 impl PlantKind {
     /// Every kind, in discriminant order (`ALL[i] as usize == i`).
-    pub const ALL: [PlantKind; 28] = [
+    pub const ALL: [PlantKind; 31] = [
         PlantKind::BroadleafTree,
         PlantKind::ConiferTree,
         PlantKind::Palm,
@@ -173,11 +182,23 @@ impl PlantKind {
         PlantKind::Mangrove,
         PlantKind::Larch,
         PlantKind::ButtressTree,
+        PlantKind::FlyAgaric,
+        PlantKind::WoodlandMushroom,
+        PlantKind::TropicalMushroom,
     ];
 
     /// The kind a stored byte holds (`None` past the last).
     pub fn from_u8(code: u8) -> Option<PlantKind> {
         PlantKind::ALL.get(usize::from(code)).copied()
+    }
+
+    /// Whether it is a mushroom of any kind (the Palaeozoic's tree-sized *Prototaxites* aside).
+    pub fn is_fungus(self) -> bool {
+        use PlantKind::*;
+        matches!(
+            self,
+            Mushroom | FlyAgaric | WoodlandMushroom | TropicalMushroom
+        )
     }
 
     /// The kind's size class.
@@ -188,7 +209,8 @@ impl PlantKind {
             | TreeFern | Ginkgo | GiantClubmoss | GiantHorsetail | Prototaxites | Mangrove
             | Larch | ButtressTree => SizeClass::Tree,
             Cycad | SeedFern | Fern | Shrub | Cactus | Succulent => SizeClass::Shrub,
-            GrassTuft | Bulrush | Mushroom | Moss | EarlyStalk | MicrobialMat => SizeClass::Ground,
+            GrassTuft | Bulrush | Mushroom | FlyAgaric | WoodlandMushroom | TropicalMushroom
+            | Moss | EarlyStalk | MicrobialMat => SizeClass::Ground,
             Boulder => SizeClass::Boulder,
         }
     }
@@ -249,6 +271,8 @@ pub fn kind_allowed(
         Palm => matches!(era, E::FloweringPlants | E::Modern) && ma < params::PALM_MAX_MA,
         Mushroom => matches!(era, E::FloweringPlants | E::Modern),
         GrassTuft | Bulrush => era == E::Modern,
+        // Living species: earlier forests' floors keep to the plain kind.
+        FlyAgaric | WoodlandMushroom | TropicalMushroom => era == E::Modern,
         // The map is today's, read only in the Holocene.
         Mangrove | Larch => era == E::Modern,
         Cactus => era == E::Modern && continent == Continent::Americas,
@@ -292,7 +316,17 @@ mod tests {
             ButtressTree,
         ];
         let shrub = [Cycad, SeedFern, Fern, Shrub, Cactus, Succulent];
-        let ground = [GrassTuft, Bulrush, Mushroom, Moss, EarlyStalk, MicrobialMat];
+        let ground = [
+            GrassTuft,
+            Bulrush,
+            Mushroom,
+            FlyAgaric,
+            WoodlandMushroom,
+            TropicalMushroom,
+            Moss,
+            EarlyStalk,
+            MicrobialMat,
+        ];
         for k in PlantKind::ALL {
             let want = if tree.contains(&k) {
                 SizeClass::Tree
