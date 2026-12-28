@@ -122,17 +122,9 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
     let (mut gloss, mut matte, mut metal) =
         (Layers::default(), Layers::default(), Layers::default());
     l.skin(gloss.of(look.hull));
-    // The band: a second skin low on the first.
-    for side in [1.0f32, -1.0] {
-        gloss.of(look.band).sheet(1, 20, |s, t| {
-            let u = 0.98 * side * (2.0 * s - 1.0);
-            let low = l.at(u, side, 0.45, -0.035);
-            let high = l.at(u, side, 0.78, -0.035);
-            high.lerp(low, t)
-        });
-    }
+    l.band(gloss.of(look.band), [0.45, 0.78], 0.035);
     l.deck(matte.of(DECK), -1.0, 1.0, 0.03);
-    l.rail(matte.of(RUBBER), -0.985, 0.985, 0.1, 0.05);
+    l.rail(matte.of(RUBBER), -1.0, 1.0, 0.1, 0.05);
     let deck = l.side_m;
     let half = l.half_beam_m;
     let (long, inner) = (l.half_length_m, half - 0.42);
@@ -199,7 +191,7 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
             height,
             windows,
         };
-        cabin(-0.76, -0.06, deck - 0.1, 1.62, 8).build(&mut gloss, &look);
+        cabin(-0.72, -0.06, deck - 0.1, 1.62, 8).build(&mut gloss, &look);
         cabin(0.24, 0.68, deck - 0.1, 1.62, 5).build(&mut gloss, &look);
         let eaves = deck + 1.98;
         // The raised wheelhouse at the front of the boarding deck.
@@ -214,7 +206,7 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
         .build(&mut gloss, &look);
         roof(
             gloss.of(look.roof),
-            -0.79 * long,
+            -0.75 * long,
             0.2 * long,
             inner + 0.24,
             deck + 1.57,
@@ -248,7 +240,7 @@ pub fn craft(type_id: &str, hull: &Hull) -> Option<Craft> {
             }
         }
         let rings = matte.of(ORANGE);
-        for x in [-0.7, -0.3, 0.45] {
+        for x in [-0.66, -0.3, 0.45] {
             for side in [-1.0, 1.0] {
                 let at = Vec3::new(x * long, deck + 1.72, side * (inner + 0.05));
                 rings.cuboid(at, Vec3::new(0.62, 0.16, 0.3), Quat::IDENTITY);

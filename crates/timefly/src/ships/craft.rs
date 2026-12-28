@@ -111,6 +111,15 @@ pub struct Lines {
 /// Stations along a hull.
 const STATIONS: usize = 24;
 
+/// The station `s` of the way from station `from` to station `to`. They come closer together
+/// toward the ends, where a full hull's sides turn in. What lies along the whole hull in
+/// [`STATIONS`] steps has its corners where the skin has its own, so neither pokes through the
+/// other.
+fn station(from: f32, to: f32, s: f32) -> f32 {
+    let (a, b) = (from.asin(), to.asin());
+    (a + (b - a) * s).sin()
+}
+
 impl Lines {
     pub fn x(&self, u: f32) -> f32 {
         u * self.half_length_m
@@ -146,17 +155,29 @@ impl Lines {
 
     /// The skin: both sides and the bottom.
     pub fn skin(&self, b: &mut Builder) {
-        let u = |s: f32| s * 2.0 - 1.0;
+        let u = |s: f32| station(-1.0, 1.0, s);
         b.sheet(3, STATIONS, |s, t| self.at(u(s), 1.0, 1.0 - t, 0.0));
         b.sheet(3, STATIONS, |s, t| self.at(u(s), -1.0, t, 0.0));
         b.sheet(1, STATIONS, |s, t| self.at(u(s), 1.0 - 2.0 * t, 0.0, 0.0));
     }
 
+    /// A band along the whole hull, a second skin over the first, between two shares of the way up.
+    pub fn band(&self, b: &mut Builder, [low, high]: [f32; 2], proud_m: f32) {
+        for side in [1.0f32, -1.0] {
+            b.sheet(1, STATIONS, |s, t| {
+                let u = side * station(-1.0, 1.0, s);
+                let top = self.at(u, side, high, -proud_m);
+                top.lerp(self.at(u, side, low, -proud_m), t)
+            });
+        }
+    }
+
     /// A deck between stations `from` and `to`, `crown` higher along its middle.
     pub fn deck(&self, b: &mut Builder, from: f32, to: f32, crown: f32) {
-        b.sheet(4, 8, |s, t| {
+        let rows = if to - from > 1.0 { STATIONS } else { 8 };
+        b.sheet(4, rows, |s, t| {
             let side = 2.0 * t - 1.0;
-            let p = self.at(from + (to - from) * s, side, 1.0, 0.0);
+            let p = self.at(station(from, to, s), side, 1.0, 0.0);
             p + Vec3::Y * (crown * (1.0 - side * side) - 0.01)
         });
         // Its bulkhead, down to the floor of the well.
@@ -188,7 +209,7 @@ impl Lines {
     pub fn rail(&self, b: &mut Builder, from: f32, to: f32, wide_m: f32, high_m: f32) {
         for side in [-1.0, 1.0] {
             let corner = |s: f32, k: usize| {
-                let p = self.at(from + (to - from) * s, side, 1.0, 0.0);
+                let p = self.at(station(from, to, s), side, 1.0, 0.0);
                 let [z, y] = [
                     [-wide_m, -0.01],
                     [-wide_m, high_m],
@@ -198,7 +219,7 @@ impl Lines {
                 p + Vec3::new(0.0, y, side * z)
             };
             for k in 0..3 {
-                b.sheet(1, 14, |s, t| corner(s, k).lerp(corner(s, k + 1), t));
+                b.sheet(1, STATIONS, |s, t| corner(s, k).lerp(corner(s, k + 1), t));
             }
         }
     }
