@@ -508,6 +508,18 @@ impl Plan {
         }
     }
 
+    /// Whether a wall of a tunnel stands across it, not along it.
+    fn is_across_a_track(&self, wall: &Wall) -> bool {
+        let middle = (wall.from + wall.to) / 2.0;
+        let tracks = self.halls.iter().flat_map(|h| &h.tracks);
+        let ends = tracks.flat_map(|t| {
+            let n = t.len();
+            [(t[0], t[0] - t[1]), (t[n - 1], t[n - 1] - t[n - 2])]
+        });
+        let near = ends.min_by(|a, b| a.0.distance(middle).total_cmp(&b.0.distance(middle)));
+        near.is_some_and(|(_, out)| wall.inward.dot(out.normalize_or_zero()).abs() > 0.7)
+    }
+
     /// Whether two rooms are on one level, so that they open into each other where they meet.
     fn meet(a: &Space, b: &Space) -> bool {
         (a.floor - b.floor).abs() < BED_M as f32 + 0.1
