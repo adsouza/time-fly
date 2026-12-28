@@ -419,6 +419,7 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 | `table_read` | reading a shipped table: its fields, its packed rows and why it was refused | – |
 | `work` | cooperative checkpoints for budgeted computation | – |
 | `cube` | the cube-map convention | geo |
+| `heavens` | the polar nights: where they fall, the auroras' ovals, the stars and constellations of a date | deep_time, geo |
 | `packed` | the large data tables: verified and published together before play | sha256 |
 | `ranges` | hand-kept geographic ranges from `data/ecology` | deep_time, table_read |
 | `geodynamics` | plates, rotations, footprints, crust positions, the resolver | cube, geo |
