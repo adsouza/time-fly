@@ -148,9 +148,6 @@ pub(crate) struct Placed<'a> {
     /// Where each site's buildings begin among `buildings`, in order.
     pub starts: &'a [usize],
     pub sites: &'a [(Site, Layout)],
-    /// The tile's corners, within which it stands the troughs of surveyed buildings, which it
-    /// shares with its neighbours.
-    pub bounds: [DVec2; 2],
 }
 
 /// One stretch of a building's wall: its ends and the way out from it.
@@ -285,11 +282,7 @@ impl Placed<'_> {
     /// is laid out round another middle, and its walls a little to one side.
     fn walls_by_cell(&self) -> BTreeMap<Cell, Option<Square>> {
         let mut cells: BTreeMap<Cell, Option<Square>> = BTreeMap::new();
-        let [lo, hi] = self.bounds;
-        let mapped = self.mapped_walls().map(|w| (0, w)).filter(|(_, w)| {
-            let mid = (w.ends[0] + w.ends[1]) / 2.0;
-            mid.cmpge(lo).all() && mid.cmplt(hi).all()
-        });
+        let mapped = self.mapped_walls().map(|w| (0, w));
         for (site, wall) in self.placed_walls().chain(mapped) {
             let mid = (wall.ends[0] + wall.ends[1]) / 2.0;
             let (lat, lon) = lat_lon(self.basis, mid);
@@ -695,7 +688,6 @@ mod tests {
             buildings,
             starts: &[],
             sites: &[],
-            bounds: [DVec2::splat(-2_000.0), DVec2::splat(2_000.0)],
         })
     }
 
@@ -794,7 +786,6 @@ mod tests {
             buildings: &[],
             starts: &[],
             sites: &[],
-            bounds: [DVec2::splat(-2_000.0), DVec2::splat(2_000.0)],
         };
         let kerb = |x: f32| [Vec3::new(x, 30.02, 0.0), Vec3::new(x + 20.0, 30.02, 0.0)];
         tile.keep_off(
@@ -973,7 +964,6 @@ mod tests {
             buildings: &moved,
             starts: &[],
             sites: &[],
-            bounds: [DVec2::splat(-2_000.0), DVec2::splat(2_000.0)],
         });
         assert!(here.len() >= 2 && here.len() == there.len());
         for piece in &here {

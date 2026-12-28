@@ -29,6 +29,7 @@ pub mod ranking;
 pub mod reach;
 pub mod remote;
 pub mod roads;
+mod shop_runs;
 pub mod street_detail;
 pub mod street_fronts;
 pub mod suburbs;
