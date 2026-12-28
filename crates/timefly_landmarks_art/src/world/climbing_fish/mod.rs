@@ -86,7 +86,7 @@ impl Paints {
 }
 
 /// A number from 0 to 1 fixed by where it is asked for.
-fn chance(a: usize, b: usize) -> f32 {
+pub(super) fn chance(a: usize, b: usize) -> f32 {
     let mut h = (a as u32).wrapping_mul(0x9E37_79B1) ^ (b as u32).wrapping_mul(0x85EB_CA77);
     h = (h ^ (h >> 15)).wrapping_mul(0x2C1B_3C6D);
     h = (h ^ (h >> 12)).wrapping_mul(0x297A_2D39);
@@ -100,7 +100,7 @@ fn dash(row: usize, col: usize, run: usize) -> f32 {
 }
 
 /// A closed line drawn round through `through`, with so many points from one to the next.
-fn curved(through: &[Vec2], points: usize) -> Vec<Vec2> {
+pub(super) fn curved(through: &[Vec2], points: usize) -> Vec<Vec2> {
     let n = through.len();
     (0..n * points)
         .map(|k| {

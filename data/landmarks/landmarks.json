@@ -190926,6 +190926,42 @@
           "top_m": 7.6
         }
       ]
+    },
+    {
+      "id": "newyorkcity-river-run",
+      "rank": 2096,
+      "group": "newyorkcity-river-run",
+      "name": "River Run Playground",
+      "category": "parks & attractions",
+      "anchor": [40.787001, -73.982224],
+      "yaw_deg": 17.5,
+      "footprint": {
+        "rect": [68, 49]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1999,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-river-run"
+          },
+          "caption": "New York City, 1999",
+          "sources": [
+            "https://council.nyc.gov/gale-brewer/wp-content/uploads/sites/90/2025/08/DPR-River-Run-Playground-Proposed-Design-Sept-2025smaller.pdf (NYC Parks and Abel Bainnson Butz, 2025: the plan of what stands there today gives the river, the fountain in its basin named for the Adirondack Mountains, the round of New York Harbor, the sand pit, the swings, the climbers, benches, trees and lamps; photographs 8 to 10 give the look of the river, the fountain and the sand pit)",
+            "https://sandsong.com/concr.html (G. Augustine Lynas on his sand pit of 1999: 35 by 17 feet, concrete coloured and textured as sand; photographs of the river god, the dragon and the model he first showed)",
+            "https://www.westsiderag.com/2026/02/24/uws-river-run-playground-keeps-river-and-other-historic-elements-in-plans-approved-by-city (the river, the sand pit and the gate stay when the playground is rebuilt)",
+            "Builder's estimates: every height, where each figure of the sand pit lies along its rim, the climbers' shapes and colours, and which swings have buckets"
+          ],
+          "top_m": 10.4
+        }
+      ]
     }
   ]
 }

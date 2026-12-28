@@ -13,7 +13,8 @@
 //! The pieces stand in the play area's cells (its quarters at the generated sizes; a mapped play
 //! area holds one to eight, by its size), which the seed deals out and turns, each on the ground
 //! under it (sampled when the tile is placed, [`PlacedPlayground`]); their posts reach [`SINK_M`]
-//! under it. Benches stand on the lawn and trees in its corners where it is wide enough.
+//! under it. Benches stand on the lawn and trees in its corners where it is wide enough. The seats
+//! of the swings move, with children on most of them ([`crate::swings`]).
 //!
 //! A playground's parts are built only while the camera is within [`SPAWN_M`] of it, one
 //! mesh per colour under one entity, and dropped past [`KEEP_M`]: a city of today holds
@@ -128,6 +129,10 @@ fn build(
     let parent = commands
         .spawn((p.transform(anchor), Visibility::Inherited, ChildOf(tile)))
         .id();
+    let seats = seats(p);
+    if !seats.is_empty() {
+        commands.entity(parent).insert(crate::swings::Swings(seats));
+    }
     let mut paint = |colour| {
         shared
             .materials

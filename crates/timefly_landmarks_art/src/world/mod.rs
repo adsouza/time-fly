@@ -18,6 +18,7 @@ use std::ops::{Deref, DerefMut};
 mod architecture;
 mod climbing_fish;
 mod parks;
+mod river_run;
 mod rock_art;
 mod theme_parks;
 mod vessel;
@@ -408,6 +409,7 @@ fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
     vessel::build(s, id)
         .or_else(|| rock_art::build(s, id))
         .or_else(|| climbing_fish::build(s, id))
+        .or_else(|| river_run::build(s, id))
 }
 
 pub fn build_direct(

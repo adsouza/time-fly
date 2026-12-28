@@ -2893,3 +2893,10 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The page says 35 m for the fish and its drawing 60 feet. The plan's scale gives about 26 m, which the game uses.
 * The heights of the fish and the hill are guesses. The water maze at the play area's north end isn't modelled.
+
+### River Run Playground (rank 2096)
+
+* The plan gives every place. Heights are guesses, as are the climbers' shapes and colours and which swings have buckets.
+* The plan shows the sand pit's outline but not its figures. The dragon, the fish, the turtle and the river god lie where one photograph seems to have them, and the hidden caves are only hinted at.
+* 1999 is the sand pit's date. When the river was laid isn't published: the flagpole is of 1997.
+* The words cut into the paving, "Adirondack Mountains" round the fountain and "New York Harbor" at the river's mouth, aren't drawn. The comfort station is the city's mapped building.
