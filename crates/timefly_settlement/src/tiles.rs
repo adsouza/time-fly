@@ -1073,14 +1073,15 @@ enum Stage {
 }
 
 /// The walls of a tile's buildings that shops may stand on, the tops of its utility poles, the
-/// ground under its troughs, the doors of its tall buildings under their awnings, and the `bare`
-/// sides of its blocks, which have no pavement.
+/// ground under its troughs, the doors of its tall buildings under their awnings, the sides of its
+/// blocks, and the `bare` ones among those, which have no pavement.
 #[derive(Clone)]
 struct ShopFit {
     walls: Vec<crate::street_detail::ShopWall>,
     poles: Vec<Vec3>,
     troughs: SurveyGround,
     doors: Vec<crate::street_signs::canopies::Canopy>,
+    gen_edges: Vec<BlockEdge>,
     bare: Vec<BlockEdge>,
 }
 
@@ -1286,7 +1287,7 @@ impl Placement {
 
 /// The ground under a generated city's streets, whose carriageway is the terrain's paint
 /// ([`crate::street_detail::Ground`]).
-struct PaintedGround<'a>(&'a SettlementSource);
+pub(crate) struct PaintedGround<'a>(pub(crate) &'a SettlementSource);
 
 impl crate::street_detail::Ground for PaintedGround<'_> {
     fn ground(&self, p: DVec2) -> f32 {
@@ -1307,7 +1308,7 @@ impl crate::street_detail::Ground for PaintedGround<'_> {
 impl SettlementSource {
     /// Whether a canal's water lies within `reach_m` of `p`.
     pub(crate) fn canal_within(&self, p: DVec2, reach_m: f64) -> bool {
-        self.works.within_canal(p, DVec2::X, DVec2::ZERO, reach_m)
+        self.works.canal_near(p, reach_m)
     }
 }
 
@@ -1417,7 +1418,7 @@ fn blocked(
     let factory = b.form == timefly_core::settlement::architecture::Design::Factory.form();
     let point_blocked = |[x, z]: [f64; 2]| {
         (if mapped {
-            source.works.reserved_ashore(x, z)
+            source.works.reserved_ashore(x, z, 0.0)
         } else {
             source.works.reserved(x, z)
         }) || (!mapped
@@ -2700,6 +2701,12 @@ impl TileJob {
         }
         let crossings = crate::street_signs::corners::of_blocks(&paved, self.key.checker());
         self.survey.crossings.extend(crossings);
+        let mut kerbs = Vec::new();
+        for (corners, walk_m) in &paved {
+            push_outlined_block(*corners, *walk_m, &mut kerbs);
+        }
+        let rows = crate::street_trees::rows_of_blocks(&kerbs, year);
+        self.survey.tree_rows.extend(rows);
         for piece in pieces {
             self.survey.lay_street_piece(piece);
         }
@@ -2742,7 +2749,7 @@ impl TileJob {
         );
         let walls = self.shop_walls(source, basis, &gen_edges);
         if walls.is_empty() {
-            self.seat_signs(source, doors, &bare);
+            self.seat_signs(source, doors, &gen_edges, &bare);
             return Stage::Done;
         }
         Stage::Shops(ShopFit {
@@ -2750,6 +2757,7 @@ impl TileJob {
             poles: collect_pole_tops(&self.survey.chunks),
             troughs: crate::troughs::stood(self.survey.chunks.values().flat_map(|c| &c.street)),
             doors,
+            gen_edges,
             bare,
         })
     }
@@ -2810,7 +2818,7 @@ impl TileJob {
             self.survey.lay_street_piece(piece);
         }
         if fit.walls.is_empty() {
-            self.seat_signs(source, fit.doors, &fit.bare);
+            self.seat_signs(source, fit.doors, &fit.gen_edges, &fit.bare);
             Stage::Done
         } else {
             Stage::Shops(fit)
@@ -2818,12 +2826,13 @@ impl TileJob {
     }
 
     /// Lays the awnings over tall buildings' `doors`, the street and highway signs
-    /// ([`crate::street_signs`]), and the mailboxes and bins near the corners, those of blocks
-    /// with a `bare` side too.
+    /// ([`crate::street_signs`]), the mailboxes and bins near the corners, those of blocks with a
+    /// `bare` side too, and the street trees between them all.
     fn seat_signs(
         &mut self,
         source: &SettlementSource,
         doors: Vec<crate::street_signs::canopies::Canopy>,
+        gen_edges: &[BlockEdge],
         bare: &[BlockEdge],
     ) {
         use crate::street_detail::{bike_racks, street_bins};
@@ -2845,6 +2854,7 @@ impl TileJob {
             source,
             &ground,
         );
+        crate::street_trees::plant(&mut self.survey, &self.buildings, gen_edges, source, &rect);
     }
 }
 
@@ -2982,12 +2992,15 @@ fn push_block_edges(
         .rect
         .corners()
         .map(|q| carry.point(basis, q).map(|(x, z)| DVec2::new(x, z)));
-    let [Some(c0), Some(c1), Some(c2), Some(c3)] = corners else {
-        return;
-    };
-    let pts = [c0, c1, c2, c3];
-    let centre = (c0 + c1 + c2 + c3) * 0.25;
-    for (k, &sw) in block.sidewalk_m.iter().enumerate() {
+    if let [Some(c0), Some(c1), Some(c2), Some(c3)] = corners {
+        push_outlined_block([c0, c1, c2, c3], block.sidewalk_m, out_edges);
+    }
+}
+
+/// The sides of the block with corners `pts` that have a pavement.
+fn push_outlined_block(pts: [DVec2; 4], sidewalk_m: [f32; 4], out_edges: &mut Vec<BlockEdge>) {
+    let centre = pts.iter().sum::<DVec2>() * 0.25;
+    for (k, &sw) in sidewalk_m.iter().enumerate() {
         if sw <= 0.0 {
             continue;
         }

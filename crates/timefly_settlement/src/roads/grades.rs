@@ -351,6 +351,39 @@ impl Network {
         }
     }
 
+    /// The sides of an older stop's city streets that are drawn without kerbs, for its street
+    /// trees.
+    fn old_tree_rows(
+        &self,
+        source: &SettlementSource,
+        key: SettlementTileKey,
+    ) -> Vec<crate::street_trees::Row> {
+        use timefly_core::settlement::city::{footprint, street_trees};
+        /// The narrowest street (m) with trees: a lane has no room beside its carts.
+        const LEAST_M: f64 = 5.0;
+        let snapshot = source.grid.spec.snapshot;
+        if snapshot.year() == CalendarYear::PRESENT || !street_trees::any_in(snapshot.date()) {
+            return Vec::new();
+        }
+        let rect = key.rect();
+        let basis = source.grid.spec.frame().basis();
+        let in_city =
+            |p: DVec2| footprint::built_over(&source.city_footprints, basis.local_to_dir(p.x, p.y));
+        let level = |p: DVec2| self.nodes.get(&node(p)).is_none_or(|n| n.lift <= 0.3);
+        let streets = self.edges.iter().filter(|e| {
+            let middle = (e.a + e.b) * 0.5;
+            !e.path
+                && e.kerbs.is_none()
+                && e.crossing == 0
+                && e.width >= LEAST_M
+                && rect.contains(middle.x, middle.y)
+                && level(e.a)
+                && level(e.b)
+                && in_city(middle)
+        });
+        crate::street_trees::rows_of_roads(streets.map(|e| (e.a, e.b, e.width * 0.5)))
+    }
+
     /// Lays the tile's street furniture on its streets and junctions: the mapped furniture at
     /// the Present stop, an older stop's era signals ([`era_signals`]) before it.
     fn furnish(&self, source: &SettlementSource, key: SettlementTileKey, survey: &mut Survey) {
@@ -380,6 +413,7 @@ impl Network {
         if streets.is_empty() {
             return;
         }
+        survey.tree_rows = crate::street_trees::rows_of_streets(&streets);
         let junctions = self.furnish_junctions(lo, hi);
         survey.crossings =
             street_signs::corners::of_network(&streets, &junctions, &inside, key.checker());
@@ -571,6 +605,9 @@ impl Network {
             if survey.detail.street() && !self.streets.is_empty() {
                 self.file_mouths();
                 self.furnish(source, key, survey);
+            }
+            if survey.detail.street() {
+                survey.tree_rows.extend(self.old_tree_rows(source, key));
             }
         }
         for _ in 0..128 {
@@ -1145,7 +1182,7 @@ fn clamp_coarse_clearance(h: f32, coarse4: f32, coarse5: f32) -> f32 {
 }
 
 /// The drawn ground of a source, for the street pieces.
-struct SourceGround<'a>(&'a SettlementSource);
+pub(crate) struct SourceGround<'a>(pub(crate) &'a SettlementSource);
 
 /// A drawn street's ground for its kerbs: the terrain beside it, and its carriageway at the
 /// height the road strip is drawn at (on a bank by the shore, in a valley, on a ramp).

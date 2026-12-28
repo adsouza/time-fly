@@ -990,12 +990,19 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   between them, and say what suits their number of lanes (`highways`). Tall buildings have
   awnings over their doors, which take the place of a shop there (`canopies`). The lettering is
   drawn once for each language into an atlas (`settlement::street_signs` in the scene crate).
+- **Street trees**: `timefly_core`'s `settlement::city::street_trees` tells which cities planted
+  their streets in a year, how many of them, with what and behind which railing: a few recorded
+  ones before 1850, all of them after. `timefly_settlement::street_trees` notes the sides of the
+  streets as they are laid (`Row`) and plants them once the lamps, signs, awnings, racks,
+  mailboxes and bins are out, evenly from corner to corner. The railings are drawn with the
+  street detail. The trees join the plant tiles over them (`plants::street_trees`), so they
+  thin, sway and stand in the fly's way like any other.
 - **Bicycle racks and corner bins** (`street_detail::bike_racks`, `street_detail::street_bins`):
   the maps record neither, so the core's `city::bike_racks` and `city::street_bins` tell how many
   a country has in a year and of which designs. Racks stand along the kerbs once the lamps, poles
-  and stops do; bins go out last, a few steps from a corner's signs. A rack and its bicycles are
-  one of a few shared meshes a kind, drawn as entities of their own near the camera; bins join
-  their chunk's shops.
+  and stops do; bins go out after the signs, a few steps from a corner's. A rack and its
+  bicycles are one of a few shared meshes a kind, drawn as entities of their own near the
+  camera; bins join their chunk's shops.
 - **Postal mailboxes** (`street_detail::mailboxes`): the maps the game carries record none
   either. The core's `city::mailboxes` tells which design and paint a country's have in a year,
   from 1850 on, and whether a second box for other mail stands beside them. The Earth is ruled in
