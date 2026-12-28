@@ -28,6 +28,7 @@ use crate::street_signs::corners::{Corner, Crossing};
 use crate::street_signs::seat::{BlockEdge, by_square, corner_houses, stands};
 use crate::survey::{Chunk, Survey};
 use crate::tiles::{PlacedBuilding, SettlementSource};
+use crate::troughs::HORSE_REACH_M;
 
 /// How far (m) from the corner of the kerbs a bin may stand, tried in turn: past the signs and
 /// the curb ramps there.
@@ -82,6 +83,24 @@ impl Obstacle {
             }
             Piece::BikeRack { ends, kind } => Some(Self(ends.map(flat), kind.lay.depth_m() * 0.5)),
             Piece::Mailbox(mailbox) => round(mailbox.at, 0.3),
+            Piece::Trough {
+                at,
+                yaw,
+                size,
+                horses,
+                ..
+            } => {
+                let side = if horses.is_empty() {
+                    0.0
+                } else {
+                    HORSE_REACH_M as f32
+                };
+                let horses = *at + turn(*yaw) * Vec3::Z * side;
+                Some(Self(
+                    [flat(*at), flat(horses)],
+                    f64::from(size.length) * 0.5,
+                ))
+            }
             Piece::CurbRamp { lip, .. } => Some(Self(lip.map(flat), 0.7)),
             _ => None,
         }
@@ -775,6 +794,25 @@ pub(super) mod tests {
         for bin in put(street, BINS, &|_| true) {
             assert!(mailboxes.iter().all(|m| m.clear_of(flat(bin.at))));
         }
+    }
+
+    #[test]
+    fn a_troughs_horses_have_room_too() {
+        use timefly_core::settlement::troughs::{Holds, Make, STREET_SIZE};
+        let trough = |horses| Piece::Trough {
+            at: Vec3::ZERO,
+            yaw: 0.0,
+            size: STREET_SIZE,
+            make: Make::Stone,
+            holds: Holds::Water,
+            horses,
+        };
+        let clear = |horses, p| Obstacle::of(&trough(horses)).unwrap().clear_of(p);
+        let behind_it = DVec2::new(0.0, 2.8);
+        assert!(clear(Vec::new(), behind_it));
+        assert!(!clear(vec![Vec3::Z], behind_it));
+        assert!(clear(vec![Vec3::Z], -behind_it));
+        assert!(!clear(Vec::new(), DVec2::new(1.1, 0.0)));
     }
 
     #[test]
