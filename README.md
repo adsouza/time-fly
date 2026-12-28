@@ -29,7 +29,7 @@ On a Mac with Apple silicon (M1 or later) and macOS 13 or later, paste this into
 )
 ```
 
-Then start Time Fly from Spotlight or Finder like any other app. To update, quit the game and paste the command again. Your settings and saved flight are kept elsewhere, so they stay. Get the game this way rather than from the [release page](https://github.com/adsouza/time-fly/releases): the program isn't notarized by Apple, so macOS blocks a copy that a browser downloaded. Like the slim Linux packages [below](#desktop-data-and-desktop-packages), it downloads the world tables (several dozen MB) at first launch, and more as you explore.
+Then start Time Fly from Spotlight or Finder like any other app. When there is a newer version, the game says so in its top-left corner: click it to download the update and restart where you were, or `Later` to be asked again at the next launch. You can also quit the game and paste the command again. Your settings and saved flight are kept elsewhere, so they stay. Get the game this way rather than from the [release page](https://github.com/adsouza/time-fly/releases): the program isn't notarized by Apple, so macOS blocks a copy that a browser downloaded. Like the slim Linux packages [below](#desktop-data-and-desktop-packages), it downloads the world tables (several dozen MB) at first launch, and more as you explore.
 
 ## Keyboard and mouse controls
 
@@ -53,8 +53,8 @@ Then start Time Fly from Spotlight or Finder like any other app. To update, quit
 - `T` shows or hides a tally of what you have seen: the animals, vehicles in motion, natural phenomena and landmarks, with how many of each there are left to find. Something counts once you are close enough to recognise it. For landmarks it also says which ones you went inside, and in how many different years you have visited. When it is wider than the window, the arrows below it (or `←` and `→`) slide it one column at a time.
 - `C` switches between these controls and the [Minecraft-style ones](#minecraft-style-controls), and back. The dragonfly stops, and the game remembers your choice.
 - `Esc` shows or hides the dataset credits.
-- On the desktop, `F12` or the camera button in the top-right corner saves a screenshot with a record of where you are, for bug reports.
-- In the browser, the link button in the same corner downloads a screenshot and copies a link to exactly what you are looking at. Anyone who opens the link starts at the same place, height, heading, camera angle and date. Use it to share a view you like, or to report something that looks wrong.
+- `F12` or the camera button in the top-right corner saves a screenshot, for bug reports. On the desktop a record of where you are goes beside it; in the browser the screenshot is a download, whose name says where you are.
+- The link button in the same corner copies a link to exactly what you are looking at. Anyone who opens the link starts in the browser at the same place, height, heading, camera angle and date. Use it to share a view you like, or to report something that looks wrong.
 
 In the browser, the target button in the top-left corner flies you to where you really are, at whatever date the slider shows. The browser asks for your permission first, and the game uses your location only to fly you there. If your device only knows roughly where you are, as many computers do, the dragonfly stops higher up. The button shows over the globe only, and only back to 5 million years ago, while the continents were still close to where they are today. A link you share after landing shows the spot, like any other shared view.
 

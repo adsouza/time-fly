@@ -27,10 +27,12 @@ pub enum Surface {
     /// Woven cloth, and a carpet's figures.
     Cloth,
     Carpet,
+    /// Frosted glass, which light comes through but no shapes.
+    Frosted,
 }
 
 impl Surface {
-    pub const ALL: [Surface; 12] = [
+    pub const ALL: [Surface; 13] = [
         Surface::Plain,
         Surface::Plaster,
         Surface::Boards,
@@ -43,6 +45,7 @@ impl Surface {
         Surface::Flowers,
         Surface::Cloth,
         Surface::Carpet,
+        Surface::Frosted,
     ];
 
     /// How much of a wall or floor (m) one repeat of its texture covers.
@@ -57,7 +60,13 @@ impl Surface {
             Surface::Stripes | Surface::Flowers => 0.6,
             Surface::Cloth => 0.35,
             Surface::Carpet => 1.4,
+            Surface::Frosted => 0.4,
         }
+    }
+
+    /// How much of what is behind it a surface hides (0 to 1).
+    pub fn opacity(self) -> f32 {
+        if self == Surface::Frosted { 0.86 } else { 1.0 }
     }
 }
 
@@ -248,6 +257,54 @@ pub fn turned(
     }
 }
 
+/// A smooth skin over `rings`, each as many points round the same upright axis, from x towards z,
+/// from its foot up. A ring drawn together into a line or a point closes it.
+pub fn skin(surface: Surface, colour: Tint, rings: &[Vec<Vec3>], out: &mut Vec<Patch>) {
+    let Some(sides) = rings.first().map(Vec::len) else {
+        return;
+    };
+    // The corners of the patch from ring `r` up and from point `k` on, and which way it faces.
+    let corners = |r: usize, k: usize| {
+        [
+            (r, (k + 1) % sides),
+            (r, k),
+            (r + 1, k),
+            (r + 1, (k + 1) % sides),
+        ]
+    };
+    let mut normals = vec![Vec3::ZERO; rings.len() * sides];
+    for (r, k) in (1..rings.len()).flat_map(|r| (0..sides).map(move |k| (r - 1, k))) {
+        let [a, b, c, d] = corners(r, k).map(|(r, k)| rings[r][k]);
+        let facing = (c - a).cross(d - b);
+        for (r, k) in corners(r, k) {
+            normals[r * sides + k] += facing;
+        }
+    }
+    let mut run = 0.0;
+    for r in 1..rings.len() {
+        let long = rings[r][0].distance(rings[r - 1][0]);
+        let mut round = 0.0;
+        for k in 0..sides {
+            let at = corners(r - 1, k).map(|(r, k)| rings[r][k]);
+            let wide = at[0].distance(at[1]).max(at[2].distance(at[3]));
+            if (at[2] - at[0]).cross(at[3] - at[1]).length() > 1e-9 {
+                let uv = [(wide, 0.0), (0.0, 0.0), (0.0, long), (wide, long)];
+                out.push(Patch {
+                    surface,
+                    colour,
+                    glows: false,
+                    at,
+                    normal: corners(r - 1, k)
+                        .map(|(r, k)| normals[r * sides + k].normalize_or(Vec3::Y)),
+                    uv: uv.map(|(u, v)| Vec2::new(round + u, run + v) / surface.repeat_m()),
+                });
+            }
+            round += wide;
+        }
+        run += long;
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -270,9 +327,20 @@ mod tests {
             8,
             &mut patches,
         );
+        let ring = |r: f32, y: f32| {
+            let way = |k: u8| Vec2::from_angle(f32::from(k) / 8.0 * std::f32::consts::TAU) * r;
+            (0..8).map(way).map(|p| Vec3::new(p.x, y, p.y)).collect()
+        };
+        let rings = [
+            ring(0.0, -0.5),
+            ring(0.4, -0.4),
+            ring(0.5, 0.3),
+            ring(0.0, 0.5),
+        ];
+        skin(Surface::Plain, [1.0; 3], &rings, &mut patches);
         for p in patches {
             let mid = p.at.iter().sum::<Vec3>() / 4.0;
-            let wound = (p.at[1] - p.at[0]).cross(p.at[2] - p.at[0]);
+            let wound = (p.at[2] - p.at[0]).cross(p.at[3] - p.at[1]);
             assert!(wound.dot(mid) > 0.0, "{p:?}");
             assert!(p.normal.iter().all(|n| n.dot(mid) > 0.0), "{p:?}");
         }

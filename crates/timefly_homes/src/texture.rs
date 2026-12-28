@@ -26,6 +26,7 @@ pub fn texture(surface: Surface) -> Option<Texture> {
         Surface::Flowers => flowers,
         Surface::Cloth => cloth,
         Surface::Carpet => carpet,
+        Surface::Frosted => frosted,
     };
     let side = timefly_texgen::TEXTURE_PX;
     let at = |k: u32| (k as f32 + 0.5) / side as f32;
@@ -174,6 +175,10 @@ fn carpet(u: f32, v: f32) -> f32 {
         1.0
     };
     ring * hook * (0.93 + 0.1 * periodic_noise(u, v, 96, 96, 111))
+}
+
+fn frosted(u: f32, v: f32) -> f32 {
+    0.82 + 0.1 * fbm(u, v, 24, 24, 2, 121) + 0.1 * (periodic_noise(u, v, 100, 100, 122) - 0.5)
 }
 
 #[cfg(test)]

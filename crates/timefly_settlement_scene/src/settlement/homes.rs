@@ -40,7 +40,7 @@ use timefly_homes::facade::{Rect, pcg};
 pub use timefly_homes::layout::Role;
 use timefly_homes::patch::Surface;
 use timefly_homes::plan::Site;
-use timefly_homes::shell::shell;
+use timefly_homes::shell::{balconied, shell};
 use timefly_homes::style::Place;
 use timefly_homes::texture::{Texture, texture};
 use timefly_settlement::street_detail::Piece;
@@ -147,6 +147,10 @@ pub struct HomeRooms {
     pub rooms: Vec<(Role, Room)>,
     /// The middle of each looking glass and the way it faces, in the region.
     pub glasses: Vec<(DVec3, Vec3)>,
+    /// A place before each bathtub, and what to look at from there.
+    pub tubs: Vec<(DVec3, DVec3)>,
+    /// A place in the open air before each open window, and the window.
+    pub windows: Vec<(DVec3, DVec3)>,
 }
 
 /// A building standing open.
@@ -288,9 +292,14 @@ fn open_homes(
 /// Whether the people of the building `b` have their windows open: only buildings drawn as their
 /// own forms can.
 fn airs(b: &PlacedBuilding) -> bool {
-    b.band != Band::CityBlock
-        && pcg(b.seed ^ 0x51a7_33c5).is_multiple_of(ONE_IN)
-        && balconies::variant(b.mesh, &b.building, false).is_none()
+    b.band != Band::CityBlock && pcg(b.seed ^ 0x51a7_33c5).is_multiple_of(ONE_IN)
+}
+
+/// The mesh the building `b` is drawn with near by, its windows shut.
+fn whole<'a>(kit: &'a SettlementAssets, b: &PlacedBuilding) -> &'a Handle<Mesh> {
+    let balconies = balconies::variant(b.mesh, &b.building, false);
+    let balconies = balconies.and_then(|k| kit.balconies.get(k));
+    balconies.unwrap_or(&kit.forms[usize::from(b.mesh)])
 }
 
 fn away(b: &PlacedBuilding, p: DVec3) -> f64 {
@@ -428,7 +437,7 @@ impl Homes {
         let ordered = match key.1 {
             Slot::Built(k) => {
                 let b = tile.layout.buildings[k];
-                let form = meshes.get(&kit.forms[usize::from(b.mesh)]);
+                let form = meshes.get(whole(kit, &b));
                 form.map(|form| Building::Built(b, form.clone()))
             }
             Slot::Mapped(..) => mapped::solid(tiles, key).and_then(|(s, origin)| {
@@ -539,7 +548,7 @@ impl Homes {
         let drawn = match key.1 {
             Slot::Built(k) => Some(Drawn::Built {
                 cut: cut.clone(),
-                whole: kit.forms[usize::from(shown.layout.buildings[k].mesh)].clone(),
+                whole: whole(kit, &shown.layout.buildings[k]).clone(),
             }),
             Slot::Mapped(..) => {
                 mapped::hide(tiles, chunks, &mut assets.meshes, key, &own).map(Drawn::Mapped)
@@ -569,7 +578,7 @@ impl Homes {
             root,
             rooms: inside.spaces.iter().map(|s| room(&stand, s)).collect(),
             outer: match made.taken {
-                None => solid::outer(&stand, &own, &inside.hollow, &inside.outer),
+                None => solid::outer(&stand, &own, inside),
                 Some(taken) => solid::mapped_outer(&stand, &own, taken, &inside.outer),
             },
             inner: solid::placed(&stand, &inside.inner),
@@ -726,7 +735,7 @@ impl Order {
     }
 
     fn built(&self, b: &PlacedBuilding, form: &Mesh) -> Option<Made> {
-        let stand = Stand::of(b);
+        let mut stand = Stand::of(b);
         let family = shipped_kits().family(b.kit);
         let place = Place {
             kit: &family.id,
@@ -740,12 +749,21 @@ impl Order {
             Some(_) => Facade::Plain,
             None => family.material(b.building.material).facade,
         };
-        let half = DVec2::from(b.building.footprint.half);
+        let mut half = DVec2::from(b.building.footprint.half);
+        let balconies = balconies::variant(b.mesh, &b.building, false);
+        if balconies.is_some() && half.y > half.x {
+            // The balconies are drawn along the longer walls (`spawn_building`).
+            half = half.yx();
+            stand.yaw += std::f64::consts::FRAC_PI_2;
+        }
         let (across, height) = (half.as_vec2(), b.building.height_m);
         let (modern, bath) = habits(&place, b.seed);
         let scale = Vec3::new(2.0 * across.x, height, 2.0 * across.y);
         let site = Site {
-            shell: shell(b.mesh, scale)?,
+            shell: match balconies {
+                Some(variant) => balconied(variant, scale)?,
+                None => shell(b.mesh, scale)?,
+            },
             mesh: form,
             scale,
             seed: b.seed,
@@ -823,6 +841,12 @@ fn spawn(
     commands.entity(root).insert(HomeRooms {
         rooms: rooms.collect(),
         glasses: hung.iter().map(mirror::Hung::place).collect(),
+        tubs: (inside.tubs.iter())
+            .map(|[eye, tub]| (stand.region(*eye), stand.region(*tub)))
+            .collect(),
+        windows: (inside.ways.iter())
+            .map(|w| (stand.region(w.middle(4.5)), stand.region(w.middle(0.0))))
+            .collect(),
     });
     (root, hung)
 }
@@ -837,6 +861,12 @@ impl Paints {
         let mut paint = |(surface, texture): (Surface, Option<Texture>)| {
             let texture = texture.map(|t| images.add(pattern(t)));
             let material = StandardMaterial {
+                base_color: Color::WHITE.with_alpha(surface.opacity()),
+                alpha_mode: if surface.opacity() < 1.0 {
+                    AlphaMode::Blend
+                } else {
+                    AlphaMode::Opaque
+                },
                 base_color_texture: texture,
                 unlit: true,
                 ..default()

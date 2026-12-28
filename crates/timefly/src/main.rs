@@ -1,6 +1,8 @@
 use bevy::app::AppExit;
 use timefly::args::LaunchArgs;
 use timefly::diagnostics;
+#[cfg(not(target_arch = "wasm32"))]
+use timefly::updates::AppUpdate;
 
 fn launch_args() -> LaunchArgs {
     #[cfg(not(target_arch = "wasm32"))]
@@ -45,8 +47,15 @@ fn main() -> AppExit {
     if !gpu.can_start() {
         return timefly::gpu::stop_without_gpu(session, &gpu);
     }
-    let exit = timefly::app(&session).run();
+    let mut app = timefly::app(&session);
+    let update = app.world().get_resource::<AppUpdate>().cloned();
+    let exit = app.run();
+    let new_version = update.and_then(|update| update.install());
     session.finish(&exit);
+    // Only now: the next launch looks at how this one ended.
+    if let Some(app) = new_version {
+        app.open();
+    }
     exit
 }
 
