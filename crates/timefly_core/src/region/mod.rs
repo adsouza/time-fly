@@ -12,6 +12,7 @@ pub mod biome;
 pub mod clip;
 pub mod coarse;
 pub mod fine_relief;
+pub mod fine_shore;
 pub mod frame;
 pub mod geyser;
 pub mod grid;

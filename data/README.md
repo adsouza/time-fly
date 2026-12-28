@@ -674,8 +674,7 @@ in the made-land table.
 The metro skyline survey adds 19 harbour boxes around coastal districts where the coarse
 shoreline placed buildings in the water. These include West Bay in Doha, central Auckland,
 Biscayne Bay in Miami, Manama and the Qiantang in Hangzhou. Hangzhou uses a seed in the
-river because its mouth lies outside the box. Miami and Manama keep narrow channels at their
-surveyed widths (`widen_channels` set to false) to retain waterfront buildings. The Manama
+river because its mouth lies outside the box. The Manama
 box excludes the broad bay polygon that covers mapped land in Bahrain Bay. The coastline
 and channel outlines still supply the surrounding water. As elsewhere,
 the shore approximates earlier dates wherever the made-land table lacks a dated outline.
@@ -685,23 +684,22 @@ peninsula. The present shoreline approximates the ancient coast here. It
 does not reconstruct the outlines of the Punic ports.
 
 The pier survey adds eight boxes for Yokohama, Cape Town, Rio de Janeiro,
-Los Angeles and Long Beach, Durban, Vancouver, Honolulu and Barcelona. These
-retain surveyed channel widths. A coarse shoreline can otherwise put a harbour
+Los Angeles and Long Beach, Durban, Vancouver, Honolulu and Barcelona. A coarse shoreline can otherwise put a harbour
 on dry ground, hiding even large mapped decks. These boxes also apply to
 earlier years, subject to the dated made-land corrections.
 
 The Accra and Kochi boxes follow the mapped shores at Jamestown and Ernakulam
 where the coarse coast mask placed waterfront buildings in the sea. The Yangon
 box uses a seed in the tidal river to reach the downtown docks. All three
-retain mapped channel widths and approximate earlier shores outside dated edits.
+approximate earlier shores outside dated edits.
 
 Lisbon's box reaches down the Tagus to Belém, whose tower the coarse mask left several hundred
 metres out in the river, and a box at Zanzibar puts the House of Wonders back on Stone Town's sea
 front.
 
 Baltimore's box takes in the Inner Harbor, Fells Point, Canton, the Middle Branch and the Patapsco
-past Fort McHenry, all of which the coarse mask left as land. Its channels aren't widened, but
-[an outline](hydrology/baltimore-inner-harbor.json) adds the water between the Inner Harbor's piers
+past Fort McHenry, all of which the coarse mask left as land.
+[An outline](hydrology/baltimore-inner-harbor.json) adds the water between the Inner Harbor's piers
 and goes about 50 m past its west and north quays, whose corner the region's texels round off: the
 ships there lay at the edge of the land. Today's
 shore stands in for every earlier year, so the piers and wharves filled in since the 1700s are
@@ -719,9 +717,11 @@ At Nuuk the one-arcminute mask and ETOPO tile placed the downtown peninsula in t
 
 Water is OSM's sea outside the coastline's land and every river, canal, dock or other water
 area joined to it inside the box; lakes, reservoirs and ponds that touch no sea stay land, as
-in Natural Earth's land, unless one of the box's `seeds` lies in the lake (the IJsselmeer's). Water and land narrower than 60 m are left out, and channels narrower
-than 350 m are widened toward it by up to 100 m, so the region's texels (293 m apart) draw them
-unbroken. A box's `min_water_m` leaves out more of its narrow water: in Venice's box, water
+in Natural Earth's land, unless one of the box's `seeds` lies in the lake (the IJsselmeer's). Water and land narrower than 60 m are left out, and the
+rest keeps its surveyed width: a region draws these shores on ground 37 m apart, finer than its
+texels (293 m). Until 2026-12-27 the bake widened channels narrower than 350 m by up to 100 m so
+that the texels drew them unbroken, which put 16 km² of New York's waterfront and 1.8 km² of San
+Francisco's under water. A box's `min_water_m` leaves out more of its narrow water: in Venice's box, water
 narrower than 200 m, so the Grand Canal (30 to 90 m) is drawn at its true width as a canal
 ([Canal courses](#canal-courses)) instead of a string of round pools over the islands. A box's `painted_canals` (a reach id prefix)
 leaves out its water within 40 m of those canal reaches' banks where it is narrower than 150 m:
@@ -1309,8 +1309,8 @@ including on lakes and rivers. A deck with no resolved water stays hidden.
 Both width and freeboard are rendering assumptions. Decks exclude moorings
 and other buildings without changing the terrain.
 
-The harbour bake can widen narrow channels, and a single terrain cell can
-span an entire headland. To keep landings attached, the renderer adds low
+The harbour bake leaves out land narrower than 60 m, and a terrain cell away from
+its shores can span an entire headland. To keep landings attached, the renderer adds low
 surfaces 2 m above the water. It skips triangles beyond the reach of
 waves and subdivides the join with dry terrain to edges of at most 5 m.
 These surfaces follow Overture land minus mapped water within 220 m of
