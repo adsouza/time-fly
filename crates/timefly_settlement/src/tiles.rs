@@ -2148,6 +2148,7 @@ impl TileJob {
         self.stand_rooftop_water_towers(source, basis, seat.first);
         self.stand_rooftop_badgirs(source, basis, seat.first);
         self.seat_playgrounds(source, basis, &seat, &placement, &skyline.roofs);
+        self.seat_main_streets(source, basis, &seat);
         self.seat_street_detail(source, basis, &seat);
         self.seat_grounds(source, basis, &seat);
         Stage::Field {
@@ -2650,6 +2651,54 @@ impl TileJob {
             }
         }
         self.buildings.extend(added);
+    }
+
+    /// Notes the main streets round a city district that no map shows, for the carts of the year
+    /// ([`crate::roads::ways`]): those clear of what stands there.
+    fn seat_main_streets(
+        &mut self,
+        source: &SettlementSource,
+        basis: &timefly_core::region::frame::FrameBasis,
+        seat: &Seating,
+    ) {
+        use crate::roads::ways;
+        let (site, _) = &self.sites[seat.index];
+        let year = source.grid.spec.snapshot.date();
+        if !self.survey.detail.street()
+            || !ways::made_up(site, year)
+            || !ways::carts_in(source, self.key)
+        {
+            return;
+        }
+        let survey = &self.survey;
+        let clear = |[a, b]: [DVec2; 2]| {
+            const LOOK_EVERY_M: f64 = 10.0;
+            let (way, length) = (b - a).normalize_and_length();
+            let (middle, half) = ((a + b) * 0.5, DVec2::new(length * 0.5, 1.5));
+            let strip = timefly_core::settlement::layout::OrientedRect {
+                centre: middle.into(),
+                half: half.into(),
+                yaw: -way.y.atan2(way.x),
+            };
+            let n = (length / LOOK_EVERY_M).ceil() as usize;
+            let taken = |k| {
+                let p = a.lerp(b, k as f64 / n as f64);
+                source.works.reserved(p.x, p.y)
+                    || source.works.in_precinct(p.x, p.y)
+                    || timefly_core::settlement::sites::drawn_water(&source.grid, p.x, p.y)
+                        .is_some()
+            };
+            !survey.blocks.overlaps(&strip)
+                && !source.works.overlaps_landmark(middle, way, half)
+                && !source.works.within_canal(middle, way, half, 0.0)
+                && !(0..=n).any(taken)
+        };
+        let carry = |p| seat.carry.point(basis, p).map(DVec2::from);
+        let ways: Vec<_> = ways::main_streets(site, year, carry)
+            .into_iter()
+            .filter(|w| clear(w.ends))
+            .collect();
+        Arc::make_mut(&mut self.survey.ways).extend(ways);
     }
 
     /// Lays a paved city district's era street detail

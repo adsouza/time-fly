@@ -575,6 +575,21 @@ impl Network {
         }
     }
 
+    /// Notes the streets that carts drive, if there were any here then: each in the tile that holds
+    /// its middle.
+    fn note_ways(&self, source: &SettlementSource, key: SettlementTileKey, survey: &mut Survey) {
+        if !survey.detail.street() || self.edges.is_empty() || !super::ways::carts_in(source, key) {
+            return;
+        }
+        let rect = key.rect();
+        let streets = self.edges.iter().filter(|e| {
+            let middle = (e.a + e.b) * 0.5;
+            !e.path && e.crossing != 3 && rect.contains(middle.x, middle.y)
+        });
+        let ways = streets.filter_map(|e| super::ways::way([e.a, e.b], e.width * 0.5, e.one_way));
+        Arc::make_mut(&mut survey.ways).extend(ways);
+    }
+
     // Keep both the graph walk and tessellation incremental on the browser.
     pub fn step(&mut self, source: &SettlementSource, key: SettlementTileKey, survey: &mut Survey) {
         if !self.checked_gaps {
@@ -584,6 +599,7 @@ impl Network {
             if !self.queue.is_empty() {
                 self.close_gaps(source, survey);
             }
+            self.note_ways(source, key, survey);
         }
         for _ in 0..256 {
             let Some(p) = self.queue.pop_front() else {

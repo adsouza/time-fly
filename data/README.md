@@ -1677,7 +1677,7 @@ Karachi, Baku, Sarajevo, Jodhpur, Algiers and Grenoble stood 3 to 13 km from the
 map keeps its ground: its grid is counted from the new point.
 The bake replaces London's pre-Roman outlier with the occupations and population estimates in
 [early_london.json](culture/cities/early_london.json). Each phase has its own centre and an
-exclusive end year. The 1,823 records contain 10,729 population figures. The game draws districts
+exclusive end year. The 1,825 records contain 10,738 population figures. The game draws districts
 for recorded cities of at least 5,000 people before 1000 CE and 20,000 from 1000 CE onward.
 Documented occupations can also draw at smaller sizes, including declining Roman London, the Qutb Shahi
 capital at Golconda and the founding settlement of Byzantion.
@@ -2151,7 +2151,8 @@ tracks, travel direction and regional rolling stock. Desktop and web builds embe
 ## Buses
 
 The [bus street database](buses/README.md) supplies the streets London's double-deckers drive
-on, their stops and their traffic lights. Desktop and web builds embed it.
+on, their stops and their traffic lights, and those of Karachi's minibuses and New York's
+ambulances. Desktop and web builds embed it.
 
 ## Harbor ferries
 

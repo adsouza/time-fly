@@ -1,18 +1,27 @@
 use std::sync::Arc;
 use std::time::Duration;
 
+use bevy::math::DVec2;
 use bevy::time::TimeUpdateStrategy;
+use timefly_core::deep_time::PRESENT_YEAR_CE;
+use timefly_core::discoveries::Find;
 use timefly_core::terrain::LodSettings;
+use timefly_core::transport::buses::Town;
+use timefly_core::transport::buses::carts::Cart;
+use timefly_core::transport::buses::laid::Way;
 use timefly_settlement::ranking::Ranking;
 use timefly_settlement::roads::freeway::Span;
 use timefly_settlement::street_detail::Piece;
-use timefly_settlement::survey::Chunk;
+use timefly_settlement::survey::{CHUNK_M, Chunk};
 
 use super::*;
 use crate::application::flight::FlyState;
+use crate::scatter::ScatterAnchor;
+use crate::scene::obstacles::mobile::{Body, TrackOrigin};
 use crate::settlement::scene_tests;
 use crate::settlement::street_detail;
-use crate::settlement::tiles::{ShownTile, TileLayout};
+use crate::settlement::tiles::{SettlementTileKey, ShownTile, TileLayout};
+use crate::spotting::Spottable;
 
 const ROAD_M: f32 = 3.0;
 /// How far out the made-up town goes, in chunks.
@@ -69,6 +78,10 @@ fn town(app: &mut App, basis: &FrameBasis, lat: f64, lon: f64) {
             Arc::make_mut(&mut layout.survey.chunks).insert((cx, cz), chunk);
         }
     }
+    show(app, layouts);
+}
+
+fn show(app: &mut App, layouts: HashMap<SettlementTileKey, TileLayout>) {
     for (key, layout) in layouts {
         let entity = app
             .world_mut()
@@ -99,7 +112,64 @@ fn london_app(year: i32) -> App {
 }
 
 fn app_at(lat: f64, lon: f64, year: i32) -> App {
-    let grid = scene_tests::region(lat, lon, year, |_, _| ROAD_M);
+    let (mut app, basis) = bare_app(lat, lon, year);
+    town(&mut app, &basis, lat, lon);
+    app
+}
+
+/// A town with no table of its streets: blocks 100 m a side, whose streets are drawn, or are only
+/// painted on the ground.
+fn blocks_app((lat, lon): (f64, f64), year: i32, painted: bool) -> App {
+    let (mut app, _) = bare_app(lat, lon, year);
+    lay_blocks(&mut app, painted);
+    app
+}
+
+fn lay_blocks(app: &mut App, painted: bool) {
+    const BLOCK_M: f64 = 100.0;
+    const BLOCKS: i32 = 9;
+    let mut layouts: HashMap<SettlementTileKey, TileLayout> = HashMap::new();
+    let mut lay = |a: IVec2, b: IVec2| {
+        let ends = [a, b].map(|p| p.as_dvec2() * BLOCK_M);
+        let key = SettlementTileKey::containing((ends[0] + ends[1]) / 2.0);
+        let survey = &mut layouts.entry(key).or_default().survey;
+        Arc::make_mut(&mut survey.ways).push(Way {
+            ends,
+            half_m: 4.0,
+            one_way: false,
+            painted,
+        });
+        if painted {
+            return;
+        }
+        let (middle, half) = ((ends[0] + ends[1]) / 2.0, (ends[1] - ends[0]) / 2.0);
+        let (long, wide) = (half + half.normalize() * 4.0, half.perp().normalize() * 4.0);
+        let corners = [-long - wide, long - wide, long + wide, -long + wide];
+        let paved = corners.map(|c| (middle + c).as_vec2().extend(ROAD_M).xzy());
+        let cell = (middle / CHUNK_M).floor().as_ivec2();
+        let chunks = Arc::make_mut(&mut survey.chunks);
+        let chunk = chunks.entry((cell.x, cell.y)).or_default();
+        chunk.freeways.push(Span::ordinary(paved, [50; 3], None));
+    };
+    for x in -BLOCKS..=BLOCKS {
+        for z in -BLOCKS..=BLOCKS {
+            let here = IVec2::new(x, z);
+            for next in [here + IVec2::X, here + IVec2::Y] {
+                if next.max_element() <= BLOCKS {
+                    lay(here, next);
+                }
+            }
+        }
+    }
+    show(app, layouts);
+}
+
+fn bare_app(lat: f64, lon: f64, year: i32) -> (App, FrameBasis) {
+    app_on_ground(lat, lon, year, ROAD_M)
+}
+
+fn app_on_ground(lat: f64, lon: f64, year: i32, ground_m: f32) -> (App, FrameBasis) {
+    let grid = scene_tests::region(lat, lon, year, |_, _| ground_m);
     let mut app = scene_tests::scene_app(&grid);
     app.init_resource::<SettlementTiles>()
         .init_resource::<Buses>()
@@ -112,14 +182,14 @@ fn app_at(lat: f64, lon: f64, year: i32) -> App {
         })
         .add_systems(Update, drive)
         .add_systems(Update, street_detail::draw.after(drive));
-    town(&mut app, &grid.spec.frame().basis(), lat, lon);
+    let basis = grid.spec.frame().basis();
     app.world_mut().insert_resource(crate::scene::PlantView {
         grid,
         settings: LodSettings::region(),
         camera_local_m: DVec3::Y * 30.0,
         heading: DVec2::X,
     });
-    app
+    (app, basis)
 }
 
 fn count<C: Component>(app: &mut App) -> usize {
@@ -132,7 +202,7 @@ fn fly_to(app: &mut App, pos_m: DVec3) {
 }
 
 fn present() -> i32 {
-    timefly_core::deep_time::PRESENT_YEAR_CE
+    PRESENT_YEAR_CE
 }
 
 #[test]
@@ -160,7 +230,7 @@ fn buses_drive_the_drawn_roads_and_leave_when_the_fly_climbs_away() {
     assert_eq!(count::<SoundLoop>(&mut app), HEARD);
     assert!(far > 100.0, "{far}");
 
-    fly_to(&mut app, DVec3::Y * (CEILING_M + 1.0));
+    fly_to(&mut app, DVec3::Y * (CEILING_M + 10.0));
     app.update();
     assert_eq!(count::<Body>(&mut app), 0);
     assert_eq!(count::<ScatterAnchor>(&mut app), 0);
@@ -173,13 +243,7 @@ fn buses_drive_the_drawn_roads_and_leave_when_the_fly_climbs_away() {
 }
 
 #[test]
-fn no_bus_drives_before_there_were_any_or_off_the_roads() {
-    let mut app = london_app(1820);
-    for _ in 0..40 {
-        app.update();
-    }
-    assert_eq!(count::<Body>(&mut app), 0);
-
+fn no_bus_drives_off_the_roads() {
     let mut app = london_app(present());
     app.world_mut()
         .resource_mut::<SettlementTiles>()
@@ -305,7 +369,7 @@ fn horses_step_and_wheels_roll_as_a_horse_bus_goes() {
             continue;
         };
         gaits.insert(team.gait);
-        let wheel = app.world().get::<Transform>(team.wheels[1]).unwrap();
+        let wheel = app.world().get::<Transform>(team.back).unwrap();
         turns.insert((wheel.rotation.to_axis_angle().1 * 10.0) as i32);
         let mut sounds = app.world_mut().query::<&SoundLoop>();
         heard |= sounds
@@ -315,20 +379,117 @@ fn horses_step_and_wheels_roll_as_a_horse_bus_goes() {
     }
     assert!(gaits.len() > 7 && turns.len() > 15, "{gaits:?} {turns:?}");
     assert!(heard);
+    // Cabs and drays go among the buses.
     let found = found(&mut app);
-    let buses = found[&Find::bus(Kind::GardenSeat)];
-    assert_eq!(found.len(), 1);
-    assert!(buses > 8);
-    // The horses are solid as well as the bus.
-    assert_eq!(count::<Body>(&mut app), 2 * buses);
+    let all: usize = found.values().sum();
+    assert!(found[&Find::bus(Kind::GardenSeat)] > 4, "{found:?}");
+    assert!(found.contains_key(&Find::bus(Kind::Cart(Cart::Hansom))));
+    // The horses are solid as well as what they draw.
+    assert_eq!(count::<Body>(&mut app), 2 * all);
+}
+
+/// Has a town's carts drive for a minute, and gives how many of each there are.
+fn carts(app: &mut App) -> HashMap<Find, usize> {
+    let mut before = HashMap::new();
+    let mut far = 0.0_f32;
+    for _ in 0..1_200 {
+        app.update();
+        let mut bodies = app.world_mut().query::<(Entity, &Transform, &Body)>();
+        for (e, at, _) in bodies.iter(app.world()) {
+            assert!(at.translation.y.abs() < 0.01, "{at:?}");
+            let start = *before.entry(e).or_insert(at.translation);
+            far = far.max(at.translation.distance(start));
+        }
+    }
+    assert!(far > 40.0, "{far}");
+    found(app)
+}
+
+#[test]
+fn carts_drive_the_streets_that_the_tiles_lay_out() {
+    const PARIS: (f64, f64) = (48.86, 2.35);
+    for (year, painted, kind) in [(1857, false, Cart::Cab), (1728, true, Cart::FarmWagon)] {
+        let mut app = blocks_app(PARIS, year, painted);
+        let found = carts(&mut app);
+        let all: usize = found.values().sum();
+        assert!(all > 6, "{year}: {found:?}");
+        assert!(found.contains_key(&Find::bus(Kind::Cart(kind))), "{year}");
+        // They stay on the way as other tiles come, and leave with the streets.
+        let ids = |app: &App| -> std::collections::HashSet<u32> {
+            let buses = app.world().resource::<Buses>();
+            buses.poses().map(|(id, _)| id).collect()
+        };
+        let before = ids(&app);
+        let mut tiles = app.world_mut().resource_mut::<SettlementTiles>();
+        tiles.shown_revision += 1;
+        app.update();
+        assert!(ids(&app).intersection(&before).count() + 1 >= before.len());
+        let mut tiles = app.world_mut().resource_mut::<SettlementTiles>();
+        tiles.shown.clear();
+        tiles.shown_revision += 1;
+        app.update();
+        assert_eq!(count::<Body>(&mut app), 0);
+    }
+    // Paris had none before the horse collar, and has none today.
+    for year in [500, 1991] {
+        let mut app = blocks_app(PARIS, year, false);
+        for _ in 0..100 {
+            app.update();
+        }
+        assert_eq!(count::<Body>(&mut app), 0, "{year}");
+    }
+}
+
+/// San José's ox carts were missing: the town lies higher than the fly may be over the ground.
+#[test]
+fn carts_drive_in_a_town_high_in_the_mountains() {
+    const GROUND_M: f32 = 1_140.0;
+    let (mut app, _) = app_on_ground(9.9333, -84.0833, 1929, GROUND_M);
+    lay_blocks(&mut app, true);
+    let mut on = |over_m: f64| {
+        fly_to(&mut app, DVec3::Y * (f64::from(GROUND_M) + over_m));
+        for _ in 0..100 {
+            app.update();
+        }
+        count::<Body>(&mut app)
+    };
+    assert!(on(30.0) > 2);
+    assert_eq!(on(CEILING_M + 10.0), 0);
+}
+
+#[test]
+fn the_rows_of_a_long_team_follow_one_another() {
+    let mut app = blocks_app((39.95, -75.16), 1776, false);
+    let found = carts(&mut app);
+    assert!(found.contains_key(&Find::bus(Kind::Cart(Cart::Conestoga))));
+    let buses = app.world().resource::<Buses>();
+    let local = buses.local.as_ref().unwrap();
+    let mut longest = 0;
+    for bus in &local.fleet.buses {
+        let team = local.drawn[&bus.id].team.as_ref().unwrap();
+        let rows = usize::from(bus.kind.team().unwrap().rows);
+        assert_eq!(team.rows.len(), rows);
+        longest = longest.max(rows);
+        let at = |row: usize| {
+            let row = app.world().get::<Transform>(team.rows[row].root);
+            row.unwrap().translation
+        };
+        for k in 1..rows {
+            // No row overtakes the next, though they bend round a corner.
+            let apart = at(k).distance(at(k - 1));
+            assert!((2.0..3.0).contains(&apart), "{apart}");
+        }
+    }
+    assert!(longest > 1);
 }
 
 #[test]
 fn an_engine_never_stops_and_hooves_do() {
-    for kind in Kind::ALL {
-        assert_eq!(voice(kind, 0.0).is_none(), kind.has_horses());
+    for kind in Kind::every() {
+        assert_eq!(voice(kind, 0.0).is_none(), kind.is_drawn());
         let going = voice(kind, 3.0).unwrap();
-        assert_eq!(going.cue == Cue::HorseTeam, kind.has_horses());
+        let hooves = matches!(going.cue, Cue::HorseTeam | Cue::OxCart);
+        assert_eq!(hooves, kind.is_drawn());
         assert!(voice(kind, 3.5).unwrap().rate > going.rate);
     }
 }

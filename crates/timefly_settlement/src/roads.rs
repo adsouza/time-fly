@@ -28,6 +28,7 @@ pub(crate) mod grades;
 pub mod historical;
 pub mod openings;
 pub mod surface;
+pub mod ways;
 pub use grades::{Network, paved_m, sidewalks_to_walls};
 pub(crate) mod escalators;
 pub mod freeway;
