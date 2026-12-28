@@ -289,6 +289,7 @@ impl Site<'_> {
     }
 }
 mod amsterdam;
+mod apollo;
 mod atlanta;
 mod austin;
 mod baltimore;

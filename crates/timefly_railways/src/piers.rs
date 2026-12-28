@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use bevy_math::{DVec2, IVec2, Rect, Vec3, Vec3Swizzles};
 use bevy_mesh::Mesh;
 use timefly_core::terrain::curvature_drop_m;
+use timefly_core::transport::subway::on_ground;
 
 use super::{bridge::Structure, urban, urban::Support};
 
@@ -23,7 +24,8 @@ pub fn group(groups: &mut HashMap<IVec2, Group>, center: DVec2, support: Support
     } else {
         a
     };
-    let bounds = Rect::from_corners(a, b).inflate(span.footprint());
+    let reach = span.straddles().map_or(span.footprint(), |_| span.reach());
+    let bounds = Rect::from_corners(a, b).inflate(reach);
     let group = groups
         .entry((a / 400.).floor().as_ivec2())
         .or_insert_with(|| Group {
@@ -69,6 +71,18 @@ impl Group {
         let mut mesh = Structure::default();
         for support in &self.supports {
             let span = support.span;
+            // The faces that any of its columns could meet.
+            let own = |v: Vec3| self.in_region(v).xz();
+            let around = Rect::from_corners(own(span.a), own(span.b)).inflate(span.reach());
+            let faces: Vec<&[Vec3; 4]> = road_faces
+                .iter()
+                .flat_map(|faces| faces.iter())
+                .filter(|[a, b, c, d]| {
+                    let [a, b, c, d] = [a, b, c, d].map(|v| v.xz());
+                    let face = Rect::from_corners(a.min(b).min(c).min(d), a.max(b).max(c).max(d));
+                    face.min.cmple(around.max).all() && face.max.cmpge(around.min).all()
+                })
+                .collect();
             let clear = |top: Vec3, rise: f32, reach: f32| {
                 // Compare in the roads' region frame, with the same vertical
                 // reach as the track check, including the space for vehicles.
@@ -76,21 +90,24 @@ impl Group {
                 let [low, high] = urban::clearance_heights(y, rise);
                 let center = Vec3::new(x, (low + high) * 0.5, z);
                 let half = Vec3::new(reach, (high - low) * 0.5, reach);
-                !road_faces.iter().any(|faces| {
-                    faces.iter().any(|face| {
-                        if span.street(y, rise, face) {
-                            return false;
-                        }
-                        let [a, b, c, d] = face.map(|v| v - center);
-                        intersects([a, b, c], half) || intersects([a, c, d], half)
-                    })
+                !faces.iter().any(|face| {
+                    let [a, b, c, d] = face.map(|v| v - center);
+                    intersects([a, b, c], half) || intersects([a, c, d], half)
                 })
             };
-            let mut feet = span.feet();
-            if feet.all(|(aside, reach)| clear(span.a + span.side * aside, span.rise[0], reach)) {
-                let foot = span.foot(self.in_region(span.a), span.rise[0], road_faces);
+            let stands = match span.straddles() {
+                Some(reach) => span.stands(|aside| {
+                    let top = span.a + span.side * aside;
+                    let at = self.in_region(top).xz().as_dvec2();
+                    let kept = |ground: &[DVec2; 3]| on_ground(*ground, at, reach.into());
+                    clear(top, span.rise[0], reach) && !support.keep_off.iter().any(kept)
+                }),
+                None if clear(span.a, span.rise[0], span.footprint()) => span.stands(|_| true),
+                None => continue,
+            };
+            if !stands.is_empty() {
                 let arch = support.arch && clear(span.b, span.rise[1], span.footprint());
-                mesh.urban_support(support, arch, foot);
+                mesh.urban_support(support, arch, &stands);
             }
         }
         mesh.mesh()
