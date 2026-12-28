@@ -10,16 +10,21 @@
 
 use std::collections::HashMap;
 use std::f32::consts::{FRAC_PI_2, FRAC_PI_4, TAU};
+use std::sync::Arc;
 
 use bevy_math::{DVec2, Quat, Vec2, Vec3};
 use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::city::bike_racks::{
     Bike, Cycling, KERB_GAP_M, Lay, Rack, TRY_EVERY_M, bike_in, filled, rack_chance, rack_in,
 };
+use timefly_core::settlement::city::street_detail::sidewalk_m;
+use timefly_core::works::RailClearance;
 use timefly_geom::Builder;
 
 use super::generic::{CrossingSpot, GenericSpec, clear_of, hash_at, on_any_road};
 use crate::street_signs::canopies::Canopy;
+use crate::street_signs::seat::stands;
+use crate::survey::Survey;
 
 use super::{CANAL_CLEAR_M, CYCLE_TRACK_M, Cycle, Ground, KERB_M, Piece, Street, v3};
 
@@ -34,6 +39,10 @@ const POST_CLEAR_M: f64 = 1.0;
 const STOP_CLEAR_M: f64 = 4.0;
 const CROSSING_CLEAR_M: f64 = 4.0;
 const CORNER_CLEAR_M: f64 = 6.0;
+/// How far (m) a rack keeps from the middle of a track in the street, and of one beside it, whose
+/// bank spreads that far.
+const TRAM_M: f64 = 1.7;
+const BANK_M: f64 = 6.0;
 /// The steepest street (rise over run) racks stand on.
 const STEEPEST: f32 = 0.08;
 
@@ -99,7 +108,8 @@ impl RackKind {
 }
 
 /// One pavement a rack may stand on: its kerb line from `from` along `axis` (unit), `len` m long,
-/// `out` (unit) from the kerb to the walls, `width` m wide; `main`: beside a main street.
+/// `out` (unit) from the kerb to the walls, `width` m wide; `main`: beside a main street; `raised`:
+/// a kerb's height over the carriageway, not paving at the ground's own height.
 struct Pavement {
     from: DVec2,
     axis: DVec2,
@@ -107,6 +117,7 @@ struct Pavement {
     len: f64,
     width: f64,
     main: bool,
+    raised: bool,
 }
 
 /// Stands racks along `pavement` where `free` lets a rack's middle, `half` m to its ends, be, and
@@ -169,7 +180,10 @@ fn stand(ground: &impl Ground, at: DVec2, pavement: &Pavement, kind: RackKind) -
     if ends.iter().any(|&p| ground.canal_within(p, CANAL_CLEAR_M)) {
         return None;
     }
-    let ends = ends.map(|p| v3(p, ground.road(p) + KERB_M as f32));
+    let ends = ends.map(|p| match pavement.raised {
+        true => v3(p, ground.road(p) + KERB_M as f32),
+        false => v3(p, ground.ground(p)),
+    });
     let run = ends[1] - ends[0];
     (run.y.abs() <= STEEPEST * run.length()).then_some(Piece::BikeRack { ends, kind })
 }
@@ -201,13 +215,21 @@ pub(super) fn place(
                 _ => 0.0,
             };
             let out = axis.perp() * sign;
+            // A sidewalk mapped as a path of its own is drawn apart from the kerb, on paving that
+            // runs up to it (most of Manhattan's).
+            let apart = s.kerbs.walked && s.kerbs.sidewalk_m == [0.0; 2];
+            let width = match apart {
+                true => sidewalk_m(s.half * 2.0, true).unwrap_or(0.0),
+                false => s.kerbs.sidewalk_m[k],
+            };
             let pavement = Pavement {
                 from: s.a + axis * ta + out * (s.half + track),
                 axis,
                 out,
                 len: s.a.distance(s.b) - ta - tb,
-                width: s.kerbs.sidewalk_m[k],
+                width,
                 main: s.half >= 3.5,
+                raised: !apart,
             };
             let free = |p: DVec2, half: f64| {
                 inside(p)
@@ -238,6 +260,7 @@ pub(super) fn place_on_block(
         len,
         width: w,
         main: w >= 3.0,
+        raised: true,
     };
     along(pieces, ground, &pavement, spec, occupied, &|_, _| true);
 }
@@ -744,20 +767,70 @@ pub fn colours() -> impl Iterator<Item = [u8; 3]> {
     parts.into_iter().chain(OLD_PAINT).chain(PAINT)
 }
 
-/// Takes the racks away that stand before the `doors` with an awning.
-pub(crate) fn clear_doors(pieces: &mut Vec<Piece>, doors: &[Canopy]) {
-    pieces.retain(|piece| {
-        let Piece::BikeRack { ends, kind } = piece else {
-            return true;
-        };
-        let depth = kind.lay.depth_m() as f32 * 0.5;
-        !doors.iter().any(|door| {
-            let [a, b] = ends.map(|p| super::turn(door.facing).inverse() * (p - door.at));
-            let (low, high) = (a.min(b), a.max(b));
-            let half = door.half_m() + depth;
-            low.z < half && high.z > -half && low.x < door.depth + depth && high.x > 0.0
-        })
-    });
+/// Takes the racks away that turn out to be in the way once the tile's buildings stand: before the
+/// `doors` with an awning, in a house or on a road, or by a railway.
+pub(crate) fn clear(
+    survey: &mut Survey,
+    rails: Option<&RailClearance>,
+    ground: &impl Ground,
+    doors: &[Canopy],
+) {
+    let rack = |piece: &Piece| matches!(piece, Piece::BikeRack { .. });
+    if !survey.chunks.values().any(|c| c.street.iter().any(rack)) {
+        return;
+    }
+    let mut chunks = std::mem::take(&mut survey.chunks);
+    for chunk in Arc::make_mut(&mut chunks).values_mut() {
+        chunk.street.retain(|piece| {
+            let Piece::BikeRack { ends, kind } = piece else {
+                return true;
+            };
+            let depth = kind.lay.depth_m() * 0.5;
+            let [a, b] = ends.map(|p| DVec2::new(f64::from(p.x), f64::from(p.z)));
+            !doors
+                .iter()
+                .any(|door| before_door(*ends, depth as f32, door))
+                && [a, (a + b) * 0.5, b]
+                    .into_iter()
+                    .all(|p| stands(survey, ground, p) && !by_railway(survey, rails, p, depth))
+        });
+    }
+    survey.chunks = chunks;
+}
+
+/// Whether a rack between `ends`, `depth` m deep to either side, is before `door`.
+fn before_door(ends: [Vec3; 2], depth: f32, door: &Canopy) -> bool {
+    let [a, b] = ends.map(|p| super::turn(door.facing).inverse() * (p - door.at));
+    let (low, high) = (a.min(b), a.max(b));
+    let half = door.half_m() + depth;
+    low.z < half && high.z > -half && low.x < door.depth + depth && high.x > 0.0
+}
+
+/// Whether something reaching `reach` m round `p` is in the way of a train, or in the bank a
+/// railway beside the street runs on. Tracks in the street itself are level with it.
+pub(super) fn by_railway(
+    survey: &Survey,
+    rails: Option<&RailClearance>,
+    p: DVec2,
+    reach: f64,
+) -> bool {
+    let far = DVec2::splat(reach + BANK_M);
+    let near = rails.map(|rails| rails.surveyed_in(p - far, p + far));
+    near.into_iter().flatten().any(|[a, b]| {
+        let on_track = nearest_on(a, b, p);
+        let in_street = survey
+            .streets
+            .beside(on_track, 0.0)
+            .any(|(a, b, half)| nearest_on(a, b, on_track).distance(on_track) < half);
+        let clear = if in_street { TRAM_M } else { BANK_M };
+        on_track.distance(p) < reach + clear
+    })
+}
+
+/// The point of the line from `a` to `b` nearest `p`.
+fn nearest_on(a: DVec2, b: DVec2, p: DVec2) -> DVec2 {
+    let d = b - a;
+    a + d * ((p - a).dot(d) / d.length_squared().max(1e-9)).clamp(0.0, 1.0)
 }
 
 /// Where a rack standing between `ends` ([`Piece::BikeRack`]) is, and its turn.
@@ -1023,8 +1096,50 @@ mod tests {
             depth: 3.0,
             make: Make::Marquee,
         };
-        let mut pieces = vec![rack(1.0), rack(12.0)];
-        clear_doors(&mut pieces, &[door]);
-        assert_eq!(pieces, vec![rack(12.0)]);
+        assert_eq!(left(&[rack(1.0), rack(12.0)], None, &[door]), [rack(12.0)]);
+    }
+
+    /// What [`clear`] leaves of `pieces` beside a street 10 m wide along x.
+    fn left(pieces: &[Piece], rails: Option<&RailClearance>, doors: &[Canopy]) -> Vec<Piece> {
+        let mut survey = Survey::default();
+        let (a, b) = (DVec2::new(-60.0, -5.0), DVec2::new(60.0, -5.0));
+        Arc::make_mut(&mut survey.streets).insert(1, a, b, 5.0);
+        for piece in pieces {
+            survey.lay_street_piece(piece.clone());
+        }
+        clear(&mut survey, rails, &Flat, doors);
+        let mut left: Vec<Piece> = survey
+            .chunks
+            .values()
+            .flat_map(|c| c.street.clone())
+            .collect();
+        left.sort_by(|a, b| a.anchor().x.total_cmp(&b.anchor().x));
+        left
+    }
+
+    #[test]
+    fn racks_keep_off_roads_and_out_of_railway_banks_but_line_tram_streets() {
+        let kind = every_kind()[0];
+        let rack = |x: f32, z: f32| Piece::BikeRack {
+            ends: [Vec3::new(x - 1.5, 0.0, z), Vec3::new(x + 1.5, 0.0, z)],
+            kind,
+        };
+        let pieces = [rack(0.0, 1.3), rack(10.0, -0.5)];
+        assert_eq!(left(&pieces, None, &[]), pieces[..1], "on the road");
+        let track = |z: f64| {
+            let ends = [DVec2::new(-60.0, z), DVec2::new(60.0, z)];
+            RailClearance::of_surveyed(&[ends])
+        };
+        assert_eq!(left(&pieces[..1], Some(&track(-2.5)), &[]), pieces[..1]);
+        assert!(left(&pieces[..1], Some(&track(-1.0)), &[]).is_empty());
+        assert!(left(&pieces[..1], Some(&track(6.0)), &[]).is_empty());
+        assert_eq!(left(&pieces[..1], Some(&track(9.0)), &[]), pieces[..1]);
+    }
+
+    #[test]
+    fn racks_stand_at_the_kerb_where_the_sidewalk_is_mapped_apart() {
+        let racks = racks(&furnished(&Flat, amsterdam(2026.0), 0.0));
+        assert!(racks.len() >= 10, "{}", racks.len());
+        assert!(racks.iter().all(|(ends, _)| ends[0].y == 0.0));
     }
 }

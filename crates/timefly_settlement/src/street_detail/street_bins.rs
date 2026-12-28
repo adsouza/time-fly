@@ -14,7 +14,7 @@ use timefly_core::cell_map::CellMap;
 use timefly_core::settlement::city::street_bins::{Bin, BinPaint, StreetBins, street_bins};
 use timefly_geom::{Builder, taper};
 
-use super::bike_racks::tube;
+use super::bike_racks::{by_railway, tube};
 use super::generic::hash_at;
 use super::{CYCLE_TRACK_M, Ground, Piece, SIDEWALK, turn, yaw};
 use crate::street_signs::Stand;
@@ -304,7 +304,9 @@ pub(crate) fn put_out(
     let site = Site {
         ground,
         around: &around,
-        clear: &|p| stands(survey, ground, p),
+        clear: &|p| {
+            stands(survey, ground, p) && !by_railway(survey, source.rails.as_deref(), p, 0.3)
+        },
     };
     let mut look = by_square(&basis, |at| street_bins(at, year));
     for bin in place(&site, crossings, &mut look) {

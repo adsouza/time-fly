@@ -2621,11 +2621,8 @@ impl TileJob {
         let gen_edges = collect_gen_block_edges(&self.sites, &self.survey, basis);
         let doors = seat::canopies(&self.survey, &self.buildings, &gen_edges, source, &ground);
         self.seat_shopfronts(source, basis, &gen_edges, &doors);
-        if !doors.is_empty() {
-            for chunk in std::sync::Arc::make_mut(&mut self.survey.chunks).values_mut() {
-                crate::street_detail::bike_racks::clear_doors(&mut chunk.street, &doors);
-            }
-        }
+        let rails = source.rails.as_deref();
+        crate::street_detail::bike_racks::clear(&mut self.survey, rails, &ground, &doors);
         for door in doors {
             self.survey
                 .lay_street_piece(crate::street_detail::Piece::Canopy(door));
