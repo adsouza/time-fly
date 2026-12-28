@@ -59,6 +59,7 @@ pub mod southeast_asia;
 pub mod steppe;
 pub mod styles;
 pub mod temple_town;
+pub mod troughs;
 pub mod variety;
 pub mod world_parts;
 
