@@ -112,6 +112,7 @@ use std::sync::LazyLock;
 /// French forts and memorials: 1681–1688.
 /// Baltimore: 2040–2054.
 /// Six more kinds of mine: 2070–2075.
+/// Parks round a boating lake: 2096 and 2097.
 pub const MAX_RANK: u32 = 2100;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
