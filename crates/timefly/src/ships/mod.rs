@@ -548,6 +548,7 @@ pub(crate) fn load_ship_assets(
             perceptual_roughness: roughness,
             metallic,
             emissive: shade_floor_emissive(Color::srgb(floor, floor, floor)),
+            alpha_mode: crate::scene::FADES,
             ..bottom(None)
         })
     });
