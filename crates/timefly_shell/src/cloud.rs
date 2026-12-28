@@ -45,6 +45,7 @@ pub use timefly_materials::cloud::{CLOUD_SHADER, CloudMaterial, CloudParams};
 
 use crate::application::dive::DiveState;
 use crate::creature::FlyPose;
+use crate::night::Night;
 use crate::render_origin::RenderOrigin;
 use crate::scene::CLOUD_LAYER;
 use crate::scene::sky_tint;
@@ -295,6 +296,8 @@ struct CloudWorld<'w, 's> {
     globe_suns: Query<'w, 's, &'static GlobalTransform, With<GlobeSun>>,
     sky: Option<Res<'w, RegionSky>>,
     time: Option<Res<'w, GlobeTime>>,
+    /// The cloud is as dark as the place it hides, in both worlds.
+    night: Option<Res<'w, Night>>,
     status: Option<Res<'w, GlobeRenderStatus>>,
     /// The region's render origin: its camera's travel is measured in region-local space, so
     /// a recentre (`crate::render_origin`) is not motion.
@@ -420,12 +423,13 @@ fn update_cloud(
         ),
     };
     let (zenith, horizon, _) = sky_tint(era, biome);
+    let night = world.night.as_ref().map_or(0.0, |n| n.0);
     let params = CloudParams {
         state: Vec4::new(d, depth, tilt_shift(d), aspect),
         fly: hole,
         motion: motion.offset.extend(0.0),
         sun: sun.normalize_or(Vec3::Y).extend(0.0),
-        sun_color: linear(REGION_SUN_COLOR),
+        sun_color: linear(REGION_SUN_COLOR).truncate().extend(night),
         zenith: linear(zenith),
         horizon: linear(horizon),
     };

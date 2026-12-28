@@ -56,6 +56,8 @@ const OVER_FRONT_M: f64 = 0.6;
 /// The heights (m) street trees grow to, and the most under overhead wires.
 const HEIGHT_M: [f64; 2] = [5.0, 10.0];
 const UNDER_WIRES_M: f64 = 6.8;
+/// How far (m) a trunk keeps from the middle of a horse at a trough: half its length and the bed's.
+const BY_HORSE_M: f64 = 2.2;
 /// The side (m) of the squares things in a tree's way are filed under.
 const CELL_M: f64 = 8.0;
 /// A railing's style is one neighbourhood's, this wide (m).
@@ -436,6 +438,17 @@ impl Taken {
             Piece::HighwaySign(sign) => (sign.at, 6.0),
             Piece::CurbRamp { back, .. } => ((back[0] + back[1]) * 0.5, 2.2),
             Piece::Bumpout { base, .. } => ((base[0] + base[1]) * 0.5, 4.0),
+            Piece::Trough {
+                at, size, horses, ..
+            } => {
+                for horse in horses {
+                    self.file(Obstacle::Round {
+                        at: flat(*horse),
+                        reach: BY_HORSE_M,
+                    });
+                }
+                (*at, f64::from(size.length) * 0.5 + 1.2)
+            }
             Piece::Canopy(door) => {
                 let out = turn(door.facing) * Vec3::X;
                 self.file(Obstacle::Way {
@@ -882,6 +895,28 @@ mod tests {
         };
         assert!(door.blocks(DVec2::new(2.0, 4.0)));
         assert!(!door.blocks(DVec2::new(4.0, 4.0)) && !door.blocks(DVec2::new(0.0, -4.0)));
+    }
+
+    #[test]
+    fn trees_make_way_for_a_trough_and_its_horses() {
+        use timefly_core::settlement::troughs::{Holds, Make, STREET_SIZE};
+        let mut taken = Taken::default();
+        taken.piece(&Piece::Trough {
+            at: Vec3::ZERO,
+            yaw: 0.0,
+            size: STREET_SIZE,
+            make: Make::Stone,
+            holds: Holds::Water,
+            horses: vec![Vec3::Z * 1.5],
+        });
+        for (x, z, free) in [
+            (0.0, -2.0, false),
+            (0.0, 3.6, false),
+            (0.0, 3.8, true),
+            (-2.5, 0.0, true),
+        ] {
+            assert_eq!(taken.free(DVec2::new(x, z)), free, "{x} {z}");
+        }
     }
 
     #[test]

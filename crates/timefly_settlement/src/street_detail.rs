@@ -27,11 +27,14 @@ use timefly_core::settlement::city::street_detail::{
     Sidewalk, Style, sidewalk_m,
 };
 use timefly_core::settlement::city::survey::MappedBlocks;
+use timefly_core::settlement::troughs::{Holds, Make, Size};
 use timefly_geom::Builder;
 
 mod generic;
 mod shop_props;
 mod shopfronts;
+mod trough_model;
+pub(crate) use generic::hash_at;
 pub use generic::{CrossingSpot, GenericSpec, collect_crossings, furnish_block, furnish_generic};
 pub use shopfronts::{ShopWall, place_shopfronts, shopfront_signs_meshes};
 
@@ -198,6 +201,17 @@ pub enum Piece {
     StreetTree(StreetTree),
     /// A golf green's flag, standing in its hole at `at` ([`crate::golf`]).
     Flag { at: Vec3 },
+    /// A trough ([`crate::troughs`]) standing on the ground at `at`, its long side turned by `yaw`,
+    /// with the animals on its local `+z` side: each of `horses` stands there on its own ground,
+    /// facing the trough, its head down in it.
+    Trough {
+        at: Vec3,
+        yaw: f32,
+        size: Size,
+        make: Make,
+        holds: Holds,
+        horses: Vec<Vec3>,
+    },
 }
 
 impl Piece {
@@ -215,6 +229,7 @@ impl Piece {
             | Piece::UtilityPole { at, .. }
             | Piece::SewerLid { at, .. }
             | Piece::Shopfront { at, .. }
+            | Piece::Trough { at, .. }
             | Piece::Flag { at }
             | Piece::StreetSign(StreetSign { at, .. })
             | Piece::HighwaySign(HighwaySign { at, .. })
@@ -1225,6 +1240,14 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
             Piece::Canopy(canopy) => canopies::canopy_model(&mut out, canopy, o),
             Piece::StreetTree(tree) => street_trees::railing(&mut out, tree, o),
             Piece::Flag { at } => flag_model(&mut out, *at - o),
+            Piece::Trough {
+                at,
+                yaw,
+                size,
+                make,
+                holds,
+                horses: _,
+            } => trough_model::lay(&mut out, (*at - o, *yaw), *size, *make, *holds),
         }
     }
     out
