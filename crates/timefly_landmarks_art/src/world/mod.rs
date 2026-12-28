@@ -16,6 +16,7 @@ pub use timefly_landmarks_kit::world::{
 use std::ops::{Deref, DerefMut};
 
 mod architecture;
+mod climbing_fish;
 mod parks;
 mod rock_art;
 mod theme_parks;
@@ -404,7 +405,9 @@ fn build_direct_2(s: &mut Site, id: &str) -> bool {
 
 fn build_fallback_0(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
     let _ = ends;
-    vessel::build(s, id).or_else(|| rock_art::build(s, id))
+    vessel::build(s, id)
+        .or_else(|| rock_art::build(s, id))
+        .or_else(|| climbing_fish::build(s, id))
 }
 
 pub fn build_direct(

@@ -121,7 +121,7 @@ impl Plugin for SettlementPlugin {
                 (
                     kites::fly,
                     playgrounds::draw,
-                    playgrounds::spray_fountains,
+                    playgrounds::spray_water,
                     oilfields::draw,
                     marina::draw,
                     street_detail::draw,

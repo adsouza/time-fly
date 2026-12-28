@@ -7,6 +7,7 @@ use bevy_math::prelude::*;
 use bevy_mesh::{Mesh, PrimitiveTopology};
 
 mod pierce;
+pub mod sculpt;
 mod scutes;
 mod textured;
 pub use pierce::Hole;

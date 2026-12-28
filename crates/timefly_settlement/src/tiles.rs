@@ -2401,10 +2401,11 @@ impl TileJob {
             {
                 continue;
             }
-            self.playgrounds
-                .push(crate::playgrounds::PlacedPlayground::new(region, |x, z| {
-                    drawn_ground_m(&source.grid, &source.settings, x, z, 0)
-                }));
+            let placed = crate::playgrounds::PlacedPlayground::new(region, |x, z| {
+                drawn_ground_m(&source.grid, &source.settings, x, z, 0)
+            });
+            let (statues, sprinkler) = extras(source, basis, &region);
+            self.playgrounds.push(placed.with(statues, sprinkler));
             kept.push(p);
         }
         self.sites[seat.index].1.playgrounds = kept;
@@ -3242,6 +3243,22 @@ fn match_shop_edge(
     None
 }
 
+/// The animals to climb on in playground `p` (region-local), and its sprinkler.
+fn extras(
+    source: &SettlementSource,
+    basis: &timefly_core::region::frame::FrameBasis,
+    p: &Playground,
+) -> (
+    Vec<timefly_core::settlement::city::play_statues::Animal>,
+    Option<timefly_core::settlement::city::spray_showers::Sprinkler>,
+) {
+    use timefly_core::settlement::city::{play_statues::statues, spray_showers::sprinkler};
+    let [x, z] = p.park.centre;
+    let geo = render_to_geo(basis.local_to_dir(x, z));
+    let year = source.grid.spec.snapshot.year().into();
+    (statues(geo, year, p.seed), sprinkler(basis, p, year))
+}
+
 impl TileJob {
     /// Stands the region's mapped playgrounds whose centres lie in this tile, where the
     /// middle of each is clear of the mapped buildings, railways, landmarks and water, and keeps
@@ -3251,6 +3268,7 @@ impl TileJob {
         let tile = self.key.rect();
         let [x0, z0] = tile.min_m;
         let (x1, z1) = (x0 + SETTLEMENT_TILE_M, z0 + SETTLEMENT_TILE_M);
+        let basis = source.grid.spec.frame().basis();
         for p in source.mapped_playgrounds() {
             let [x, z] = p.park.centre;
             let reach = MAPPED_PLAYGROUND_KEEP_OFF_M + p.park.half[0].hypot(p.park.half[1]);
@@ -3286,9 +3304,11 @@ impl TileJob {
                 continue;
             };
             let blocks = &self.survey.blocks;
+            let (statues, sprinkler) = extras(source, &basis, &p);
             let placed = crate::playgrounds::PlacedPlayground::new(p, |x, z| {
                 drawn_ground_m(&source.grid, &source.settings, x, z, 0)
             })
+            .with(statues, sprinkler)
             .with_tree_clearance(|tx, tz| {
                 !blocks.overlaps(&timefly_core::settlement::layout::OrientedRect {
                     centre: [tx, tz],

@@ -190855,6 +190855,77 @@
           ]
         }
       ]
+    },
+    {
+      "id": "newyorkcity-pier-26-sturgeons",
+      "rank": 2094,
+      "group": "newyorkcity-pier-26-sturgeons",
+      "name": "The Sturgeons at Pier 26",
+      "category": "parks & attractions",
+      "anchor": [40.7204, -74.01269],
+      "yaw_deg": 98,
+      "footprint": {
+        "rect": [33, 25]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 1.8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2024,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-pier-26-sturgeons"
+          },
+          "caption": "New York City, 2024",
+          "sources": [
+            "https://www.monstrum.dk/en/playground/sturgeons-pier-26 (opened January 2024; a 24 m Atlantic sturgeon and a 14.8 m shortnose sturgeon at thirty times life size; the plan drawing gives where both lie, the slides, nets, posts, shrimps, rubber balls and seats; photographs give the colours)",
+            "OpenStreetMap contributors (ODbL): the play area's outline, way 837626649",
+            "Builder's estimates: heights not given in the text, the lean and height of each post, and the pattern of the planks"
+          ],
+          "top_m": 9.3
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-chelsea-pipefish",
+      "rank": 2095,
+      "group": "newyorkcity-chelsea-pipefish",
+      "name": "The Pipefish at Chelsea Waterside",
+      "category": "parks & attractions",
+      "anchor": [40.749281, -74.007121],
+      "yaw_deg": 28,
+      "footprint": {
+        "rect": [25, 26]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2018,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-chelsea-pipefish"
+          },
+          "caption": "New York City, 2018",
+          "sources": [
+            "https://www.monstrum.dk/en/playground/pipefish (a hollow planked pipefish winding round a 7 m tower of three wooden bollards; the plan by Michael Van Valkenburgh Associates gives where the fish, the bollards, both slides, the sand and the oysters stand; photographs give the colours)",
+            "OpenStreetMap contributors (ODbL): the play area's place and bearing, way 491483504",
+            "Builder's estimates: the fish's height above the ground, the hill's height, and the sizes of the oysters; the water maze to the north is not drawn"
+          ],
+          "top_m": 7.6
+        }
+      ]
     }
   ]
 }

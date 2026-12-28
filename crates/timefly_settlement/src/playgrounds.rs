@@ -13,7 +13,9 @@
 //! The pieces stand in the play area's cells (its quarters at the generated sizes; a mapped play
 //! area holds one to eight, by its size), which the seed deals out and turns, each on the ground
 //! under it (sampled when the tile is placed, [`PlacedPlayground`]); their posts reach [`SINK_M`]
-//! under it. Benches stand on the lawn and trees in its corners where it is wide enough.
+//! under it. Benches stand on the lawn and trees in its corners where it is wide enough. New York
+//! City's have animals to climb on too ([`animals()`]), and some a sprinkler in one of the cells
+//! ([`sprinklers`]).
 //!
 //! A playground's parts are built only while the camera is within [`SPAWN_M`] of it, one
 //! mesh per colour under one entity, and dropped past [`KEEP_M`]: a city of today holds
@@ -23,11 +25,17 @@ use std::collections::HashMap;
 
 use crate::prelude::*;
 use bevy_math::DVec2;
+use timefly_core::settlement::city::play_statues::Animal;
 use timefly_core::settlement::city::playgrounds::{Era, Playground};
 use timefly_core::settlement::layout::OrientedRect;
 use timefly_core::settlement::sites::seed_unit_at;
 
 use timefly_geom::Builder;
+
+mod animals;
+pub use animals::{Standing, animal_mesh, animals};
+pub mod sprinklers;
+use timefly_core::settlement::city::spray_showers::Sprinkler;
 
 /// A playground's parts are built within this distance (m) of the camera, and dropped past
 /// [`KEEP_M`]; they fade out over [`FADE_M`] before it.
@@ -48,6 +56,10 @@ pub struct PlacedPlayground {
     pub play: Playground,
     pub ground: [f32; 9],
     pub corner_trees_clear: [bool; 4],
+    /// Its animals to climb on ([`animals()`]).
+    pub statues: Vec<Animal>,
+    /// Its sprinkler ([`sprinklers`]).
+    pub sprinkler: Option<Sprinkler>,
 }
 
 impl PlacedPlayground {
@@ -64,6 +76,17 @@ impl PlacedPlayground {
             play,
             ground,
             corner_trees_clear: [true; 4],
+            statues: Vec::new(),
+            sprinkler: None,
+        }
+    }
+
+    /// The same playground with these animals and this sprinkler in it.
+    pub fn with(self, statues: Vec<Animal>, sprinkler: Option<Sprinkler>) -> Self {
+        Self {
+            statues,
+            sprinkler,
+            ..self
         }
     }
 
@@ -620,11 +643,74 @@ fn bench(p: &mut Parts, l: &Look) {
 /// A piece's room (m, along and across the play area): the generated playgrounds' play areas
 /// hold two by two.
 const CELL_M: [f32; 2] = [12.0, 8.0];
+/// The most a piece takes along the play area (m), but for the slide.
+const PIECE_M: f32 = 5.8;
 /// The narrowest lawn (m) with benches on it.
 const MIN_BENCH_LAWN_M: f32 = 1.5;
 
 /// The pieces dealt out to the play area's cells.
 const PIECES: [Piece; 4] = [swings, slide, climber, seesaw];
+const SLIDE: usize = 1;
+const CLIMBER: usize = 2;
+
+/// The play area's cells (its quarters at the generated playgrounds' sizes), the longer way along
+/// its length: as many pieces as it holds room for, up to two rows of four.
+struct Cells {
+    /// The play area's half extents (m).
+    half: [f32; 2],
+    long_x: bool,
+    cols: usize,
+    rows: usize,
+    /// Whether one cell was halved to give a piece and a sprinkler their places.
+    shared: bool,
+}
+
+impl Cells {
+    fn of(p: &PlacedPlayground) -> Cells {
+        let pad = p.play.pad();
+        let long_x = pad.half[0] >= pad.half[1];
+        let half = pad.half.map(|h| h as f32);
+        let [a, b] = half;
+        let (along, across) = if long_x { (a, b) } else { (b, a) };
+        let cols = ((2.0 * along / CELL_M[0]).round() as usize).clamp(1, 4);
+        let rows = ((2.0 * across / CELL_M[1]).round() as usize).clamp(1, 2);
+        // A small one keeps its piece beside the sprinkler where both fit.
+        let shared = p.sprinkler.is_some() && cols * rows == 1 && along >= PIECE_M;
+        Cells {
+            half,
+            long_x,
+            cols: if shared { 2 } else { cols },
+            rows,
+            shared,
+        }
+    }
+
+    fn count(&self) -> usize {
+        self.cols * self.rows
+    }
+
+    /// The turn that lays a piece along the play area.
+    fn turn(&self) -> f32 {
+        if self.long_x {
+            0.0
+        } else {
+            std::f32::consts::FRAC_PI_2
+        }
+    }
+
+    /// The middle of cell `q`.
+    fn middle(&self, q: usize) -> Vec2 {
+        let [a, b] = self.half;
+        let (i, j) = ((q % self.cols) as f32, (q / self.cols) as f32);
+        let u = (2.0 * i + 1.0) / self.cols as f32 - 1.0;
+        let v = (2.0 * j + 1.0) / self.rows as f32 - 1.0;
+        if self.long_x {
+            Vec2::new(u * a, v * b)
+        } else {
+            Vec2::new(v * a, u * b)
+        }
+    }
+}
 
 /// The playground's parts (module docs), one builder per colour, in park-local metres over
 /// the ground at its centre.
@@ -636,30 +722,10 @@ pub fn model(p: &PlacedPlayground) -> Vec<(Colour, Builder)> {
         plaza(&mut parts, &look, p);
         return by_colour(parts);
     }
-    let pad = play.pad();
     let unit = |stream: u32, k: u64| seed_unit_at(play.seed, stream, k);
-    // The play area's cells (its quarters at the generated playgrounds' sizes), the longer way
-    // along its length: as many pieces as it holds room for, up to two rows of four.
-    let long_x = pad.half[0] >= pad.half[1];
-    let [a, b] = pad.half.map(|h| h as f32);
-    let (along, across) = if long_x { (a, b) } else { (b, a) };
-    let cols = ((2.0 * along / CELL_M[0]).round() as usize).clamp(1, 4);
-    let rows = ((2.0 * across / CELL_M[1]).round() as usize).clamp(1, 2);
-    let turn = if long_x {
-        0.0
-    } else {
-        std::f32::consts::FRAC_PI_2
-    };
-    let cell = |q: usize| -> Vec2 {
-        let (i, j) = ((q % cols) as f32, (q / cols) as f32);
-        let u = (2.0 * i + 1.0) / cols as f32 - 1.0;
-        let v = (2.0 * j + 1.0) / rows as f32 - 1.0;
-        if long_x {
-            Vec2::new(u * a, v * b)
-        } else {
-            Vec2::new(v * a, u * b)
-        }
-    };
+    let cells = Cells::of(p);
+    let [a, b] = cells.half;
+    let wet = sprinklers::cell(p);
     let ground = |x: f32, z: f32| p.ground_at([f64::from(x), f64::from(z)]) - p.ground[4];
     // Deal the pieces out, all four before any repeats.
     let mut order = [0usize, 1, 2, 3];
@@ -667,16 +733,19 @@ pub fn model(p: &PlacedPlayground) -> Vec<(Colour, Builder)> {
         let j = (unit(70, k as u64) * (k + 1) as f64) as usize % (k + 1);
         order.swap(k, j);
     }
-    for q in 0..cols * rows {
-        let piece = order[q % 4];
-        let centre = cell(q);
+    for q in (0..cells.count()).filter(|q| Some(*q) != wet) {
+        let piece = match order[q % 4] {
+            SLIDE if cells.shared => CLIMBER,
+            piece => piece,
+        };
+        let centre = cells.middle(q);
         // Each piece turned a half turn now and then, and on its own ground.
         let flip = if unit(71, q as u64) < 0.5 {
             0.0
         } else {
             std::f32::consts::PI
         };
-        let rotation = Quat::from_rotation_y(turn + flip);
+        let rotation = Quat::from_rotation_y(cells.turn() + flip);
         let lift = Vec3::new(centre.x, ground(centre.x, centre.y), centre.y);
         let mut one = Parts::default();
         PIECES[piece](&mut one, &look);
@@ -684,6 +753,7 @@ pub fn model(p: &PlacedPlayground) -> Vec<(Colour, Builder)> {
             parts.of(c).append_with(&b, |v| rotation * v + lift);
         }
     }
+    sprinklers::fittings(&mut parts, &look, p);
     // The fence round the play area, with a gate in the middle of each long side.
     fence(&mut parts, &look, [a, b], &ground);
     // Benches on the lawn, facing the play area, and trees in its corners.
@@ -978,6 +1048,21 @@ mod tests {
         PlacedPlayground::new(play, |x, _| 40.0 + tilt * (x - 300.0) as f32)
     }
 
+    /// A painted play area with no lawn, on level ground.
+    pub(super) fn play_area(half: [f64; 2], seed: u32) -> PlacedPlayground {
+        let play = Playground {
+            park: OrientedRect {
+                centre: [0.0, 0.0],
+                half,
+                yaw: 0.7,
+            },
+            lawn_m: 0.0,
+            era: Era::Painted,
+            seed,
+        };
+        PlacedPlayground::new(play, |_, _| 3.0)
+    }
+
     #[test]
     fn the_ground_is_sampled_over_the_park_and_interpolated_between() {
         let p = placed(Era::Painted, 9.0, 0.05);
@@ -1045,6 +1130,28 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    /// No piece but the slide is longer than [`PIECE_M`], and a small playground with a sprinkler
+    /// keeps one.
+    #[test]
+    fn a_small_playground_keeps_a_piece_beside_its_sprinkler() {
+        for seed in 0..8 {
+            let look = Look::new(Era::Painted, seed);
+            for piece in (0..PIECES.len()).filter(|&k| k != SLIDE) {
+                let mut one = Parts::default();
+                PIECES[piece](&mut one, &look);
+                let points = one.by_colour.values().flat_map(|b| b.faces()).flatten();
+                let long = points.map(|p| p.x.abs()).fold(0.0, f32::max) * 2.0;
+                assert!(long <= PIECE_M, "{long}");
+            }
+            let towards = [5.0, 0.0];
+            let spray = timefly_core::settlement::city::spray_showers::Spray::Post;
+            let p =
+                play_area([8.2, 4.4], seed).with(Vec::new(), Some(Sprinkler { spray, towards }));
+            let wet = sprinklers::cell(&p);
+            assert_eq!((Cells::of(&p).count(), wet), (2, Some(1)));
         }
     }
 

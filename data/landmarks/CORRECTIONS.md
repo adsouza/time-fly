@@ -2883,3 +2883,13 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The real mine has 16 floors and 25 miles of tunnels. Here a few chambers lie beside one incline at the real slope of 1 in 1.8.
 * The chambers' sizes, the lights and the nets' heights are guesses.
+
+### The Sturgeons at Pier 26 (rank 2094)
+
+* The plan gives where everything stands. Of the sizes only the fishes' lengths are published, so their heights, and each post's height and lean, are guesses.
+* The game's shore ends the pier's deck short of the real one, so the playground's east half stands on footings.
+
+### The Pipefish at Chelsea Waterside (rank 2095)
+
+* The page says 35 m for the fish and its drawing 60 feet. The plan's scale gives about 26 m, which the game uses.
+* The heights of the fish and the hill are guesses. The water maze at the play area's north end isn't modelled.
