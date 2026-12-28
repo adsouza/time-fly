@@ -272,7 +272,7 @@ WRITERS = {
     # Diagnostics context receives status snapshots from the session, data, globe and time systems.
     "DiagnosticsContext": {"data.rs", "diagnostics/mod.rs", "globe/mod.rs", "globe_flight.rs", "time.rs"},
     # Shared loader caches owned by the region and hydro jobs (and hydro's climate/cache cleanup).
-    "FrameCache": {"hydro/job.rs", "region/job.rs"},
+    "FrameCache": {"hydro/job.rs", "region/early.rs", "region/job.rs"},
     "HydroCache": {"hydro/job.rs", "hydro/mod.rs"},
     "ClimateGridCache": {"hydro/climate.rs", "hydro/job.rs"},
     # Each world updates throttle bounds while it flies the creature.

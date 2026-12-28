@@ -673,6 +673,7 @@ fn inputs() -> NavInputs {
         region_pos_m: Vec2::ZERO,
         region_vel_mps: Vec2::ZERO,
         neighbour: None,
+        made: Default::default(),
         preload_failed: false,
         vertical_held: false,
         descending: false,
