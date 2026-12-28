@@ -21,6 +21,7 @@ pub mod solids;
 pub mod stock;
 pub mod style;
 pub mod texture;
+mod tilework;
 
 #[cfg(test)]
 mod build_tests;

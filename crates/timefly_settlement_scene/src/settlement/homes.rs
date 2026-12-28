@@ -30,7 +30,7 @@ use bevy::tasks::{AsyncComputeTaskPool, Task, block_on, poll_once};
 use timefly_core::deep_time::YearCe;
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::flight::underground::Room;
-use timefly_core::geo::render_to_geo;
+use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::architecture::Design;
 use timefly_core::settlement::city::street_detail::{KERB_M, SIDEWALKS_FROM_CE};
@@ -463,6 +463,7 @@ impl Homes {
         let order = Order {
             building,
             part: world_part(render_to_geo(spec.center), spec.snapshot),
+            lat_lon: geo_to_latlon(render_to_geo(spec.center)).into(),
             year: spec.snapshot.date(),
             grid: Arc::clone(&view.grid),
             settings: view.settings,
@@ -698,6 +699,8 @@ impl Building {
 struct Order {
     building: Building,
     part: WorldPart,
+    /// Where the region is (degrees north and east).
+    lat_lon: [f64; 2],
     year: YearCe,
     grid: Arc<RegionGrid>,
     settings: LodSettings,
@@ -756,6 +759,7 @@ impl Order {
             kit: &family.id,
             form: MESHES[usize::from(b.mesh)],
             part: self.part,
+            lat_lon: self.lat_lon,
             year: self.year,
         };
         // A finish of its own has no windows painted on (`settlement.wesl`).

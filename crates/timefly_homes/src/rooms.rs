@@ -80,12 +80,11 @@ fn finish(style: &Style, room: &Room, seed: u32) -> Finish {
     let hard =
         room.role == Role::Bath || (room.role == Role::Kitchen && style.year.0 >= 1910.0 && new);
     if hard && (piped || new) {
-        let tiles = [0xe9ece8, 0xbfd5d2, 0xd9c9b4, 0xa9bfcf, 0xe4d9a8];
-        let pale = tint(tiles[(seed >> 5) as usize % tiles.len()]);
-        f.floor = (S::Tiles, shade(mix(pale, tint(0x6f7472), 0.35), 0.9));
+        let tiling = &style.tiling;
+        f.floor = tiling.floor;
         f.wall = (S::Plaster, mix(f.wall.1, [0.8, 0.8, 0.78], 0.5));
         if room.role == Role::Bath {
-            f.dado = Some(((S::Tiles, pale), 1.35));
+            f.dado = Some((tiling.wall, tiling.high));
         }
     } else if room.role == Role::Bath {
         f.floor = (S::Tiles, tint(0x9c8f7a));
@@ -331,8 +330,12 @@ fn wall(r: &Room, run: &Run, face: &Finish, out: &mut Vec<Patch>) {
             ];
             let mut patch = flat(s, c, quad, Vec2::ZERO);
             patch.normal = [run.inward().extend(0.0).xzy(); 4];
-            patch.uv = [(0, 0), (1, 0), (1, 1), (0, 1)]
-                .map(|(a, b)| Vec2::new(u[a], -y[b].min(tops[a])) / s.repeat_m());
+            // Whole tiles end at the rail.
+            let top = rail.filter(|_| Some((s, c)) == face.dado.map(|d| d.0));
+            patch.uv = [(0, 0), (1, 0), (1, 1), (0, 1)].map(|(a, b)| {
+                let down = top.unwrap_or(0.0) - y[b].min(tops[a]);
+                Vec2::new(u[a], down) / s.repeat_m()
+            });
             out.push(patch);
         }
     }

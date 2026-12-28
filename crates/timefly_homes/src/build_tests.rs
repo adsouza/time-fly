@@ -33,6 +33,7 @@ fn place(kit: &'static str, form: &'static str, part: WorldPart, date: f64) -> P
         kit,
         form,
         part,
+        lat_lon: [48.0, 2.0],
         year: YearCe(date),
     }
 }
@@ -650,6 +651,7 @@ fn a_mapped_buildings_open_windows_lead_to_each_other() {
         kit,
         form: "low_rise",
         part: WorldPart::NorthAmerica,
+        lat_lon: [48.0, 2.0],
         year: YearCe(year),
     };
     let house = [[0.0, 0.0], [0.0, 9.0], [12.0, 9.0], [12.0, 0.0]];
@@ -704,6 +706,7 @@ fn balcony_doors_lead_into_flats() {
         kit: "metro",
         form: "low_rise",
         part: WorldPart::Mediterranean,
+        lat_lon: [48.0, 2.0],
         year: YearCe(2026.0),
     };
     for (variant, mesh) in balconies::variants().enumerate().skip(2) {

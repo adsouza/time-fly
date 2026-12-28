@@ -7,6 +7,7 @@ use timefly_core::settlement::world_parts::WorldPart;
 
 use crate::facade::{pcg, unit};
 use crate::patch::{Surface, Tint, mix, shade, tint};
+use crate::tilework::{Tiling, parlour, tiling};
 
 /// A way of furnishing a home.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
@@ -52,6 +53,8 @@ pub struct Place<'a> {
     /// Its form's name in [`timefly_settlement::meshes::MESHES`].
     pub form: &'a str,
     pub part: WorldPart,
+    /// Where it stands (degrees north and east).
+    pub lat_lon: [f64; 2],
     pub year: YearCe,
 }
 
@@ -155,6 +158,8 @@ pub struct Style {
     pub pot: Tint,
     /// Whether the lamps are electric.
     pub electric: bool,
+    /// What is tiled, is tiled with this.
+    pub tiling: Tiling,
 }
 
 /// A stream of choices from a seed.
@@ -573,6 +578,18 @@ pub fn style(place: &Place, seed: u32) -> Style {
         .dado
         .filter(|d| dice.chance(d.0) && !papered)
         .map(|d| (d.1, varied(&mut dice, d.2)));
+    let trim = tint(dice.pick(r.trims));
+    let pot = tint(dice.pick(r.pots));
+    let year = place.year.0;
+    let tiling = tiling(place.lat_lon, place.part, year, &mut dice);
+    // Where they are made, tiles go round the parlour too.
+    let tiled = match t {
+        T::Medina => dado.is_some(),
+        T::EarlyModern | T::Victorian => dado.is_some() && dice.chance(0.6),
+        _ => false,
+    };
+    let painted = tiled.then(|| parlour(place.lat_lon, place.part, year, &mut dice));
+    let dado = painted.flatten().map(|s| (s, [0.96; 3])).or(dado);
     Style {
         tradition: t,
         part: place.part,
@@ -582,12 +599,13 @@ pub fn style(place: &Place, seed: u32) -> Style {
         floor,
         ceiling,
         beams: r.beams.map(tint),
-        trim: tint(dice.pick(r.trims)),
+        trim,
         wood,
         cloth,
         metal: tint(r.metal),
-        pot: tint(dice.pick(r.pots)),
+        pot,
         electric: electric(t, place.part, place.year),
+        tiling,
     }
 }
 
@@ -600,6 +618,7 @@ mod tests {
             kit,
             form,
             part,
+            lat_lon: [0.0; 2],
             year: YearCe(date),
         })
     }
@@ -655,6 +674,7 @@ mod tests {
             kit: "metro",
             form: "house",
             part: WorldPart::NorthAmerica,
+            lat_lon: [48.0, 2.0],
             year: YearCe(2026.0),
         };
         let walls: std::collections::BTreeSet<String> = (0..50)

@@ -1,5 +1,5 @@
-//! The textures of a home's surfaces, generated: greys that the patches' colours tint, each
-//! repeating without a seam.
+//! The textures of a home's surfaces, generated: greys that the patches' colours tint, and the
+//! patterned tiles in their own colours, each repeating without a seam.
 
 use timefly_texgen::{
     Layer, colour_mip, fbm, hash3, linear_to_srgb, mip_chain, mip_levels, periodic_noise, ramp,
@@ -7,6 +7,7 @@ use timefly_texgen::{
 };
 
 use crate::patch::Surface;
+use crate::tilework;
 
 /// A texture as its side, its number of sizes, and all their texels (sRGB).
 pub type Texture = (u32, u32, Vec<u8>);
@@ -28,12 +29,16 @@ pub fn texture(surface: Surface) -> Option<Texture> {
         Surface::Carpet => carpet,
         Surface::Frosted => frosted,
         Surface::Towelling => towelling,
+        // The patterned tiles draw their own colours.
+        _ => |_, _| 1.0,
     };
     let side = timefly_texgen::TEXTURE_PX;
     let at = |k: u32| (k as f32 + 0.5) / side as f32;
     let layer: Layer = rgba_layer(|x, y| {
-        let v = linear_to_srgb(shade(at(x), at(y)).clamp(0.0, 1.0));
-        [v, v, v, 255]
+        let (u, v) = (at(x), at(y));
+        let c = tilework::paint(surface, u, v).unwrap_or_else(|| [shade(u, v); 3]);
+        let [r, g, b] = c.map(|c| linear_to_srgb(c.clamp(0.0, 1.0)));
+        [r, g, b, 255]
     });
     let levels = mip_chain(&layer, colour_mip);
     let bytes = levels.into_iter().flatten().flatten().collect();
@@ -208,7 +213,7 @@ mod tests {
             let greys = || first.iter().step_by(4).copied();
             let mean = greys().map(f64::from).sum::<f64>() / f64::from(side * side);
             let spread = greys().max().unwrap() - greys().min().unwrap();
-            assert!((165.0..=250.0).contains(&mean), "{s:?}: {mean}");
+            assert!((105.0..=250.0).contains(&mean), "{s:?}: {mean}");
             assert!(spread > 15, "{s:?}: {spread}");
             assert!(levels > 6 && bytes.len() < 400_000);
         }

@@ -1514,7 +1514,8 @@ fn vessels(piece: Piece, m: &mut Maker) {
             m.block(S::Plain, metal, [0.36, 1.13, 0.05], [0.39, 1.16, 0.26]);
             // Under a window there are no cupboards over it.
             if after(m, 1935.0) && m.dice.chance(0.85) {
-                m.mid(S::Tiles, tint(0xe6e8e4), w, [0.9, 0.5], [0.0, 0.012]);
+                let (tiles, c) = m.style.tiling.wall;
+                m.mid(tiles, c, w, [0.9, 0.5], [0.0, 0.012]);
                 m.cabinet(tint(front), w, [1.4, 2.0], 0.32, 4, 1);
             }
             m.solid(w, [0.0, 1.0], [0.0, 0.62]);
@@ -2580,7 +2581,8 @@ fn baths(piece: Piece, m: &mut Maker) {
             if claws {
                 claw_foot_tub(m, w, full);
             } else {
-                m.mid(S::Tiles, shade(china, 0.95), w, [0.0, 0.52], [0.68, 0.04]);
+                let (tiles, c) = m.style.tiling.wall;
+                m.mid(tiles, c, w, [0.0, 0.52], [0.68, 0.04]);
                 m.mid(S::Plain, china, w, [0.0, 0.1], [0.04, 0.64]);
                 for (lo, hi) in [
                     ([-w / 2.0, 0.04], [w / 2.0, 0.1]),
@@ -2663,7 +2665,8 @@ fn baths(piece: Piece, m: &mut Maker) {
         }
         Piece::Shower => {
             m.mid(S::Plain, china, 0.86, [0.0, 0.1], [0.0, 0.86]);
-            m.mid(S::Tiles, shade(water, 1.5), 0.86, [0.1, 1.95], [0.0, 0.012]);
+            let (tiles, c) = m.style.tiling.wall;
+            m.mid(tiles, c, 0.86, [0.1, 1.95], [0.0, 0.012]);
             for x in [-0.43, 0.41] {
                 m.block(S::Plain, chrome, [x, 0.1, 0.84], [x + 0.02, 2.0, 0.86]);
                 m.block(S::Plain, chrome, [x, 1.98, 0.0], [x + 0.02, 2.0, 0.86]);
@@ -2797,15 +2800,17 @@ mod tests {
     use crate::style::{Place, style};
     use timefly_core::deep_time::YearCe;
 
-    /// The tub `seed` makes in a North American home of `year`.
-    fn tub(year: f64, seed: u32) -> Model {
+    /// The tub `seed` makes in a North American home of `year`, and what is tiled there.
+    fn tub(year: f64, seed: u32) -> (Model, S) {
         let place = Place {
             kit: "metro",
             form: "porch_house",
             part: WorldPart::NorthAmerica,
+            lat_lon: [40.7, -74.0],
             year: YearCe(year),
         };
-        make(Piece::Bathtub, &style(&place, seed), seed)
+        let style = style(&place, seed);
+        (make(Piece::Bathtub, &style, seed), style.tiling.wall.0)
     }
 
     /// Every tub before 1955, and a few kept since, stands on claw feet clear of the floor, with
@@ -2817,8 +2822,8 @@ mod tests {
             .into_iter()
             .flat_map(|y| (0..60).map(move |s| (y, s)))
         {
-            let model = tub(year, seed);
-            if model.patches.iter().any(|p| p.surface == S::Tiles) {
+            let (model, tiles) = tub(year, seed);
+            if model.patches.iter().any(|p| p.surface == tiles) {
                 assert!(year > 1955.0, "{year} {seed}");
                 continue;
             }
@@ -2853,6 +2858,7 @@ mod tests {
             kit: "metro",
             form: "porch_house",
             part: WorldPart::NorthAmerica,
+            lat_lon: [40.7, -74.0],
             year: YearCe(1991.0),
         };
         for seed in 0..60 {
@@ -2893,7 +2899,7 @@ mod tests {
             .into_iter()
             .flat_map(|y| (0..60).map(move |s| (y, s)))
         {
-            let model = tub(year, seed);
+            let (model, _) = tub(year, seed);
             let high = |s: S| {
                 let of = model.patches.iter().filter(|p| p.surface == s);
                 of.flat_map(|p| p.at).any(|p| p.y > 1.8)

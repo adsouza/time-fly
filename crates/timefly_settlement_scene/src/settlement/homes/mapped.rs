@@ -121,6 +121,7 @@ impl Order {
             kit: &family.id,
             form: "low_rise",
             part: self.part,
+            lat_lon: self.lat_lon,
             year: self.year,
         };
         let to_foot = DVec3::new(m.origin.x, 0.0, m.origin.y) - stand.foot;
