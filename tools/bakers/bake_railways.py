@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["duckdb==2.0.1", "ijson==3.6.0", "shapely==2.2.0", "zstandard==0.25.0"]
+# dependencies = ["duckdb==2.0.1", "ijson==3.6.0", "numpy==2.5.3", "shapely==2.2.0", "zstandard==0.25.0"]
 # ///
 """Bake the pinned global railway snapshot outside Git. See data/README.md."""
 
@@ -17,7 +17,7 @@ import sys
 import tempfile
 import time
 import zlib
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,15 +27,45 @@ if _BAKE not in sys.path:
 _PKG = str(ROOT / "packaging")
 if _PKG not in sys.path:
     sys.path.insert(0, _PKG)
+import itertools
+
+import numpy as np
 from check_railways import check
 from ohm_testbeds import is_test_feature
-from timefly_bake.log import configure, traced  # noqa: E402
+from rail_joins import CLASS, MOUTH, START, WORD, U, V, X, Y, join, mark, smooth, unique
+from timefly_bake.log import configure, traced
 
 TRAFFIC = ROOT / "data/railways/traffic.bin"
 # Dated ways of early raised railways, by what they stood on, city and line.
 ELEVATED_WAYS = ROOT / "data/railways/elevated.json"
 # Match timefly_core::transport::stock::{ELEVATED, ARCHES}, on top of the traffic class.
 RAISED = {"columns": 16, "arches": 32}
+# Where today's tracks run into tunnels: see bake_rail_mouths.py.
+MOUTHS = ROOT / "data/railways/mouths.bin"
+LANDMARKS = ROOT / "data/landmarks/landmarks.json"
+# Landmark models fit their own tracks to the source's exact points: leave the tracks alone near
+# those that timefly_railways::carries_tracks lists, and at these (longitude, latitude, metres).
+CARRIERS = [
+    "williamsburg-bridge",
+    "manhattan-bridge",
+    "hell-gate-bridge",
+    "sydney-harbour-bridge",
+    "forth-bridge",
+    "paris-pont-de-bir-hakeim",
+    "crossing-landwasser",
+    "crossing-victoria-falls",
+    "crossing-oresund",
+    "crossing-erasmus",
+    "crossing-dom-luis",
+    "long-bien-bridge",
+    "crossing-old-yamuna",
+    "veresk-bridge",
+]
+TERMINALS = [
+    (1.129, 51.094, 4000),  # Channel Tunnel, Folkestone
+    (1.8, 50.924, 5000),  # Channel Tunnel, Coquelles
+    (77.117, 30.992, 1000),  # Kalka-Shimla Railway, Barog
+]
 ASSETS = ROOT / "crates/timefly/assets/railways"
 MODERN = "https://raw.githubusercontent.com/cartobaldrica/RailGlobe/03113874fdd15e89bf1588860d6f485b0e7a3f67/data/processing/railroads.parquet"
 MODERN_SHA = "47b8e72964d320a85e8965a959ec6abee4aeb0312aa4139be2ea40149f1f1e34"
@@ -52,12 +82,14 @@ def _year(value):
     return int(match[1]) if match else None
 
 
+def _underground(tags):
+    return tags.get("tunnel", "no") != "no" or tags.get("location") == "underground"
+
+
 def _interval(tags):
     if tags.get("license", "CC0") not in ("CC0", "ODbL", "public domain"):
         return None
     if tags["railway"] in ("construction", "razed", "abandoned"):
-        return None
-    if tags.get("tunnel", "no") != "no" or tags.get("location") == "underground":
         return None
     start = _year(tags["start_date"])
     end = _year(tags.get("end_date", "9999"))
@@ -72,6 +104,8 @@ _FAST = re.compile(
     r"alta velocid|alta velocit|Yüksek Hızlı|\bHSL[- ]",
     re.IGNORECASE,
 )
+# Ordinary track named after the high-speed line that is to use it one day.
+_PLANNED = re.compile(r"high[- ]speed.*\bproject\b", re.IGNORECASE)
 
 
 def _inactive(tags):
@@ -89,7 +123,9 @@ def _traffic(kind, name, tags=None):
         return 0
     if "新幹線" in name:
         return 5
-    if tags.get("highspeed") == "yes" or _FAST.search(name):
+    if tags.get("highspeed") == "yes" or (
+        _FAST.search(name) and not _PLANNED.search(name)
+    ):
         return 2
     if (
         tags.get("usage") == "industrial"
@@ -125,7 +161,7 @@ def tracks(modern, survey):
                 if line.geom_type == "LineString":
                     coords = list(line.coords)
                     service = _traffic(kind, name or "")
-                    for a, b in zip(coords, coords[1:]):
+                    for a, b in itertools.pairwise(coords):
                         yield a, b, service, kind
 
 
@@ -170,90 +206,174 @@ def _raised(tags):
     return tags.get("bridge", "no") != "no" or float(tags.get("layer", 0)) > 0
 
 
+def _grid(degrees):
+    """Hundred-thousandths of a degree, the tiles' unit."""
+    return round(degrees * 100000)
+
+
+def _edges(points, start, end, traffic):
+    """The edges along a line of (longitude, latitude), as rail_joins takes them."""
+    points = [(_grid(x), _grid(y)) for x, y in points]
+    for (x, y), (u, v) in itertools.pairwise(points):
+        u = x + (u - x + 18000000) % 36000000 - 18000000
+        if (x, y) != (u, v):
+            yield x, y, u, v, start, end, traffic
+
+
+def _array(rows, width):
+    flat = np.fromiter((v for row in rows for v in row), np.int64)
+    return flat.reshape(-1, width)
+
+
 @traced
-def bake(modern, history, out):
-    import ijson
-    import zstandard
-
-    cells = defaultdict(bytearray)
-    stats = Counter()
-
-    def add(points, start, end, traffic):
-        # Split long edges before indexing by midpoint. Both ends lie within
-        # 0.05 degrees of the midpoint, including across the antimeridian.
-        for (x, y), (u, v) in zip(points, points[1:]):
-            dx, dy = (u - x + 180) % 360 - 180, v - y
-            n = max(1, math.ceil(max(abs(dx), abs(dy)) * 10))
-            for i in range(n):
-                a, b = x + dx * i / n, y + dy * i / n
-                c, d = x + dx * (i + 1) / n, y + dy * (i + 1) / n
-                col, row = math.floor((a + c) * 5) + 1800, math.floor((b + d) * 5) + 900
-                ox, oy = (col - 1800) / 10, (row - 900) / 10
-                coords = tuple(
-                    round(t * 100000) for t in (a - ox, b - oy, c - ox, d - oy)
-                )
-                if coords[:2] == coords[2:]:
-                    continue
-                tile = row // 50 * 72 + col % 3600 // 50
-                cells[tile, row % 50 * 50 + col % 50] += struct.pack(
-                    "<hhhhHHB", *coords, start, end, traffic
-                )
-                stats["dated_edges" if start else "modern_edges"] += 1
-
-    survey = ROOT / "data/railways"
-    for a, b, code, service in graded_tracks(modern, survey):
-        add([a, b], 0, code, service)
-    # Only modern records (start == 0) reuse the end year for the deck
-    # style and endpoint heights. Old modern records have a zero here.
+def modern_edges(modern, survey):
+    """Today's tracks. Without a start year the end year holds the deck style and the
+    heights of both ends instead: zero in the oldest records."""
+    rows = [
+        edge
+        for a, b, code, service in graded_tracks(modern, survey)
+        for edge in _edges([a, b], 0, code, service)
+    ]
     raw = zlib.decompress((survey / "survey.zlib").read_bytes())
-    for x, y, u, v, code, service in struct.iter_unpack("<iiiiHB", raw):
-        add([(x / 1e5, y / 1e5), (u / 1e5, v / 1e5)], 0, code, service)
+    rows += (
+        r
+        for r in ((*p[:4], 0, *p[4:]) for p in struct.iter_unpack("<iiiiHB", raw))
+        if r[:2] != r[2:4]
+    )
+    return _array(rows, 7)
+
+
+def _mouths(line, years):
+    """Both ends of a tunnel, as rail_joins.mark takes them."""
+    line = np.asarray(line, float) * 1e5
+    for at, on in (line[:2], line[:-3:-1]):
+        way = (on - at) * [math.cos(math.radians(at[1] * 1e-5)), 1]
+        if way.any():
+            yield *at, *(way / math.hypot(*way)), *years
+
+
+@traced
+def modern_mouths(path=MOUTHS):
+    at = np.frombuffer(
+        zlib.decompress(path.read_bytes()), [("x", "<i4"), ("y", "<i4"), ("way", "u1")]
+    )
+    way = at["way"] * (2 * np.pi / 256)
+    today = np.zeros(len(at)), np.ones(len(at))
+    return np.stack([at["x"], at["y"], np.cos(way), np.sin(way), *today], 1)
+
+
+@traced
+def dated_edges(history, stats):
+    """The tracks of the past, and the mouths of their tunnels."""
+    import ijson
+
+    rows, mouths = [], []
     elevated = elevated_ways()
     with history.open("rb") as f:
         for way in ijson.items(f, "elements.item", use_float=True):
-            if is_test_feature(f"w{way['id']}", way["tags"]):
+            tags = way["tags"]
+            if is_test_feature(f"w{way['id']}", tags):
                 continue
-            dates = _interval(way["tags"])
-            if dates:
-                stats["dated_ways"] += 1
-                tags = way["tags"]
-                service = _traffic(tags["railway"], tags.get("name", ""), tags)
-                if way["id"] in elevated:
-                    if not _raised(tags):
-                        raise ValueError(f"elevated way {way['id']} is not on a bridge")
-                    service |= elevated.pop(way["id"])
-                add([(p["lon"], p["lat"]) for p in way["geometry"]], *dates, service)
+            dates = _interval(tags)
+            if not dates:
+                continue
+            line = [(p["lon"], p["lat"]) for p in way["geometry"]]
+            if _underground(tags):
+                mouths += _mouths(line, dates)
+                continue
+            stats["dated_ways"] += 1
+            service = _traffic(tags["railway"], tags.get("name", ""), tags)
+            if way["id"] in elevated:
+                if not _raised(tags):
+                    raise ValueError(f"elevated way {way['id']} is not on a bridge")
+                service |= elevated.pop(way["id"])
+            rows += _edges(line, *dates, service)
     if elevated:
         raise ValueError(f"no dated track for elevated ways {sorted(elevated)}")
-    if not stats["dated_edges"] or not stats["modern_edges"]:
+    return _array(rows, 7), np.array(mouths)
+
+
+@traced
+def exact_sites(path=LANDMARKS):
+    """The places whose tracks keep the source's exact points."""
+    entries = {e["id"]: e for e in json.loads(path.read_text())["entries"]}
+    sites = list(TERMINALS)
+    for name in CARRIERS:
+        lat, lon = entries[name]["anchor"]
+        # The tracks also line up with its approaches.
+        sites.append((lon, lat, entries[name]["footprint"]["rect"][0] / 2 + 2500))
+    return sites
+
+
+@traced
+def connect(edges, mouths, sites):
+    """`edges` with their tunnel mouths marked, their breaks joined and their corners rounded."""
+    return smooth(join(mark(unique(edges), mouths), sites), sites)
+
+
+@traced
+def cells(edges):
+    """Each edge's tile and cell, and its record in the tile with its traffic class last, in
+    the order of the tiles."""
+    size = np.abs(edges[:, [U, V]] - edges[:, [X, Y]]).max(1)
+    pieces = np.maximum(1, -(-size // 10000))
+    edge = np.repeat(np.arange(len(edges)), pieces)
+    i = np.arange(len(edge)) - np.repeat(np.cumsum(pieces) - pieces, pieces)
+    e, n = edges[edge], pieces[edge]
+    from_, by = e[:, [X, Y]], e[:, [U, V]] - e[:, [X, Y]]
+    a = from_ + np.rint(by * (i / n)[:, None]).astype(np.int64)
+    b = from_ + np.rint(by * ((i + 1) / n)[:, None]).astype(np.int64)
+    # Only the outer pieces of a cut edge reach a tunnel.
+    kind = e[:, CLASS]
+    kind = np.where(i > 0, kind & ~MOUTH[0], kind)
+    kind = np.where(i + 1 < n, kind & ~MOUTH[1], kind)
+    corner = (a + b) // 20000
+    col, row = (corner + [1800, 900]).T
+    # The last byte of the key is the class. Sorting it last keeps the .rail files apart from it.
+    records = np.zeros(
+        len(e), [("at", "<i2", 4), ("start", "<u2"), ("end", "<u2"), ("kind", "u1")]
+    )
+    records["at"] = np.concatenate([a - corner * 10000, b - corner * 10000], 1)
+    records["start"], records["end"], records["kind"] = e[:, START], e[:, WORD], kind
+    raw = records.view("u1").reshape(len(e), 13)
+    whole = raw[:, :12].copy().view(">u4").astype(np.int64)
+    tile = row // 50 * 72 + col % 3600 // 50
+    cell = row % 50 * 50 + col % 50
+    order = np.lexsort((raw[:, 12], *whole.T[::-1], cell, tile))
+    return tile[order], cell[order], raw[order]
+
+
+@traced
+def bake(modern, history, out):
+    import zstandard
+
+    stats = Counter()
+    sites = exact_sites()
+    today = modern_edges(modern, ROOT / "data/railways")
+    past, mouths = dated_edges(history, stats)
+    if not len(today) or not len(past):
         raise ValueError("missing railway data")
+    today = connect(today, modern_mouths(), sites)
+    past = connect(past, mouths, sites)
+    stats["modern_edges"], stats["dated_edges"] = len(today), len(past)
+    tiles, spots, records = cells(np.concatenate([today, past]))
     out.mkdir(parents=True, exist_ok=True)
     index = bytearray(72 * 36)
     traffic = bytearray()
     compressor = zstandard.ZstdCompressor(level=9)
-    for tile in sorted({key[0] for key in cells}):
+    names, first = np.unique(tiles, return_index=True)
+    for tile, lo, hi in zip(names, first, np.append(first[1:], len(tiles))):
         index[tile] = 1
-        offsets = [0]
-        body = bytearray()
-        kinds = bytearray()
-        for cell in range(2500):
-            # Overpass can return identical ways in different orders.
-            records = cells.get((tile, cell), b"")
-            # Sort the original 12-byte key first. Splitting off the last
-            # byte leaves all existing .rail files and download pins intact.
-            for record in sorted(
-                records[i : i + 13] for i in range(0, len(records), 13)
-            ):
-                body += record[:12]
-                kinds.append(record[12])
-            offsets.append(len(body))
-        raw = struct.pack("<2501I", *offsets) + body
+        offsets = np.searchsorted(spots[lo:hi], np.arange(2501)) * 12
+        body, kinds = records[lo:hi, :12], records[lo:hi, 12].tobytes()
+        raw = offsets.astype("<u4").tobytes() + body.tobytes()
         (out / f"{tile}.rail").write_bytes(raw)
         packed = compressor.compress(kinds)
         traffic += (
             hashlib.sha256(raw).digest() + struct.pack("<I", len(packed)) + packed
         )
         stats.update(kinds)
+        stats["largest"] = max(stats["largest"], len(raw))
     (out / "index.bin").write_bytes(index)
     print(stats, sum(index), "tiles")
     return traffic
