@@ -2,8 +2,10 @@
 //! ([`timefly_core::settlement::city::bike_racks`] has the rules).
 //!
 //! [`place`] and [`place_on_block`] stand the racks once the lamps, poles, signals and stops have
-//! their places. A rack and its bicycles come in [`VARIANTS`] arrangements a kind ([`RackKind`]),
-//! so the shell draws every rack in view from a few shared meshes with one material. They are small and thin: it draws them only within [`SEEN_M`].
+//! their places, and [`clear`] takes those away that the tile's buildings and railways leave no room
+//! for. A rack and its bicycles come in [`VARIANTS`] arrangements a kind ([`RackKind`]), so the
+//! shell draws every rack in view from a few shared meshes with one material. They are small and
+//! thin: it draws them only within [`SEEN_M`].
 //!
 //! In a rack's own frame the kerb runs along x, the walls are on the +z side, and the origin is on
 //! the pavement at the rack's middle.
