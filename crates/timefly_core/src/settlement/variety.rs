@@ -1,4 +1,5 @@
-//! The mix of houses in every recorded city (Tony, 2026-12-23, after London and Berlin came out
+//! The mix of houses in every recorded city, and in the small towns between them that would
+//! otherwise repeat one courtyard house (Tony, 2026-12-23, after London and Berlin came out
 //! as one house repeated: "Could there be a general fix for this class of problem so we don't
 //! need to address it individually for each city?").
 //!
@@ -118,6 +119,47 @@ pub fn mapped_wall(lat: f64, lon: f64) -> MaterialId {
     Walls::at(lat, lon).pick(roll)
 }
 
+/// Whether a town's shops at (`lat`, `lon`) in degrees since 1970 stand under pitched roofs or
+/// behind parapets, as Europe's, Anglo-America's and Australasia's do; elsewhere most are plain
+/// flat-roofed blocks of concrete and block.
+fn roofed_shops(lat: f64, lon: f64) -> bool {
+    let within = |la: [f64; 2], lo: [f64; 2]| {
+        (la[0]..=la[1]).contains(&lat) && (lo[0]..=lo[1]).contains(&lon)
+    };
+    within([37.5, 72.0], [-25.0, 60.0])
+        || within([30.0, 72.0], [-170.0, -50.0])
+        || within([-48.0, -10.0], [112.0, 180.0])
+}
+
+/// The ways the main street of a small present-day town at (`lat`, `lon`) in degrees is built:
+/// two- and three-storey shops with flats over them, in the country's own walls ([`Walls`]), and
+/// a few plain flat-roofed blocks among them. No courtyards: every small town's centre was the
+/// Harappan courtyard house in glass (Tony, 2026-12-28, near Baltimore).
+pub(super) fn main_street(lat: f64, lon: f64) -> [Way; 6] {
+    use Design::*;
+    let w = Walls::at(lat, lon);
+    // How many stand under a roof of their own, and how many of those rendered are tiled.
+    let (roofed, tiled) = match (roofed_shops(lat, lon), lon < -50.0 || lon > 110.0) {
+        (true, true) => (0.8, 0.1),
+        (true, false) => (0.8, 0.75),
+        (false, _) => (0.35, 0.3),
+    };
+    let flat = 1.0 - roofed;
+    [
+        way(roofed * w.brick, ParapetHouse.form(), BRICK, 1.0),
+        way(roofed * w.render * tiled, TileHouse.form(), MUD, 1.0),
+        way(
+            roofed * (w.render * (1.0 - tiled) + w.stone),
+            ParapetHouse.form(),
+            FINE,
+            1.0,
+        ),
+        way(flat * w.brick, HOUSE, BRICK, 1.0),
+        way(flat * w.render, HOUSE, MUD, 1.0),
+        way(flat * w.stone, HOUSE, FINE, 1.0),
+    ]
+}
+
 /// The ways the cities of `family` in `style` build at (`lat`, `lon`) in degrees and `year`,
 /// empty where another module has mixed them. `dense` is a crowded modern district's
 /// ([`super::city::fabric::District::dense`]).
@@ -221,6 +263,9 @@ fn regional(family: &str, style: Style, year: YearCe) -> Vec<Way> {
             way(0.22, SHED, REED, 0.9),
         ],
         "near-east-mud-brick" | "egyptian-mud-brick" => earthen(),
+        // The Indus towns before their planned streets, and the Sahara's walled towns.
+        "indus" if style == Style::Tell => earthen(),
+        "african-round-house" if style == Style::Medina => earthen(),
         "south-asian-village" => vec![
             way(0.26, COURT, MUD, 1.0),
             way(0.16, COURT, FINE, 1.15),
@@ -383,7 +428,7 @@ fn earthen() -> Vec<Way> {
 }
 
 /// The way of `ways` on which `roll` (in 0..1) falls, by their shares.
-fn pick(ways: &[Way], roll: f64) -> Way {
+pub(super) fn pick(ways: &[Way], roll: f64) -> Way {
     let total: f64 = ways.iter().map(|w| w.share).sum();
     let mut left = roll * total;
     for w in ways {
@@ -474,28 +519,46 @@ const STREAM_STANDS_FOR: u32 = 105;
 /// The share of runs built unlike their block.
 const ODD: f64 = 0.55;
 
-/// Gives the houses of a recorded city's district `site` their mix at `age` (module docs).
+/// The share of a tradition's courtyard houses that its small towns keep: the court was the
+/// better-off family's, and most of a small town lived in plain houses under one roof.
+const SMALL_TOWN_COURTS: f64 = 0.35;
+
+/// Whether `site` is a small town off the recorded cities whose plan makes every house a
+/// courtyard house, as its grid does before its people's own mix. Nineteen houses in twenty
+/// of them were that one block (2026-12-28).
+fn all_courtyards(site: &Site, out: &Layout) -> bool {
+    let houses = || out.buildings.iter().filter(|b| plain(b));
+    let courts = houses().filter(|b| b.form == COURT).count();
+    matches!(
+        site.origin,
+        SiteOrigin::Lattice(_) | SiteOrigin::Documented(_)
+    ) && !site.city
+        && site.tier >= Tier::MarketTown
+        && courts as f64 > ALIKE * houses().count() as f64
+}
+
+/// Gives the houses of `site`, a recorded city's district or a small town of one kind of
+/// courtyard house, their mix at `age` (module docs).
 pub fn mix(site: &Site, age: YearsBp, out: &mut Layout) {
-    let SiteOrigin::Fabric(d) = site.origin else {
-        return;
+    let small = !matches!(site.origin, SiteOrigin::Fabric(_));
+    let (dense, landmarks) = match site.origin {
+        // Europe's town houses and the Maya's patio groups have mixed their own.
+        SiteOrigin::Fabric(d) if d.town.is_some() || super::maya::patios(site) => return,
+        SiteOrigin::Fabric(d) => (d.dense(site.style), 0),
+        _ if all_courtyards(site, out) => (false, super::layout::landmarks_first(site)),
+        _ => return,
     };
-    // Europe's town houses and the Maya's patio groups have mixed their own.
-    if d.town.is_some() || super::maya::patios(site) {
-        return;
-    }
     let geo = render_to_geo(site.centre);
     let (lat, lon) = geo_to_latlon(geo);
     let family = super::coverage::family_at(geo, age, Tier::Town, site.style);
-    let mut ways = ways(
-        family,
-        site.style,
-        d.dense(site.style),
-        age.date(),
-        lat,
-        lon,
-    );
+    let mut ways = ways(family, site.style, dense, age.date(), lat, lon);
     if MIXED_BY_DATE.contains(&family) && alike(out) <= ALIKE {
         ways.clear();
+    }
+    if small {
+        for way in ways.iter_mut().filter(|w| w.form == COURT) {
+            way.share *= SMALL_TOWN_COURTS;
+        }
     }
     let houses = || out.buildings.iter().filter(|b| plain(b));
     let own = houses()
@@ -504,10 +567,15 @@ pub fn mix(site: &Site, age: YearsBp, out: &mut Layout) {
     if let Some(plot) = houses().next().map(|b| b.form)
         && !ways.is_empty()
     {
+        let plot = if small { HOUSE } else { plot };
         with_own(&mut ways, own, plot);
     }
     let unit = |stream: u32, k: usize| seed_unit_at(site.seed, stream, k as u64);
-    let places = places(out, plain, |k| unit(STREAM_RUN, k) < 1.0 / RUN_HOUSES);
+    let mut places = places(out, plain, |k| unit(STREAM_RUN, k) < 1.0 / RUN_HOUSES);
+    // A small town's great mosque or palace keeps its courts.
+    for at in places.iter_mut().take(landmarks) {
+        *at = None;
+    }
     if !ways.is_empty() {
         let (houses, masses) = (&mut out.buildings, &out.masses);
         for (b, at) in houses.iter_mut().zip(&places) {
