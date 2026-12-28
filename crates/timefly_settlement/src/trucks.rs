@@ -69,15 +69,15 @@ const PAIR_M: f32 = 1.3;
 /// A colour's part of a model. A tractor's paint has none: every truck has its own.
 pub type Part = (Option<[u8; 3]>, Mesh);
 
-fn block(b: &mut Builder, centre: [f32; 3], size: [f32; 3]) {
+pub(crate) fn block(b: &mut Builder, centre: [f32; 3], size: [f32; 3]) {
     b.cuboid(centre.into(), size.into(), Quat::IDENTITY);
 }
 
 /// A slice across a body: how far ahead it is, its bottom and top, and half its width.
-type Slice = [f32; 4];
+pub(crate) type Slice = [f32; 4];
 
 /// A closed body through `slices`, from the front back, its long edges cut by `cut`.
-fn loft(b: &mut Builder, slices: &[Slice], cut: f32) {
+pub(crate) fn loft(b: &mut Builder, slices: &[Slice], cut: f32) {
     let ring = |&[x, low, high, half]: &Slice| {
         [
             (low + cut, half),

@@ -56,6 +56,9 @@ pub static CROPS: LazyLock<CropTable> = LazyLock::new(|| {
         .unwrap_or_else(|e| panic!("data/ecology/crops.json: {e}"))
 });
 
+/// The seed of a field's `roll` for [`choose`], hashed with the field's key.
+pub const SEED_CROP: u32 = 0xa7cc91;
+
 /// The crop a field at `lat`, `lon` grows at `age`, with `roll` in `[0, 1)` picking within the
 /// regional mix; `None` where nobody farmed yet. Stylised regional mixes on land already
 /// cultivated at that age.

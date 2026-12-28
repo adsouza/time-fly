@@ -7,7 +7,7 @@
 //! ([`frontages`], [`suburbs`], [`industry`]), its playgrounds ([`playgrounds`]) and the
 //! mapped roofs it paints ([`mapped_roofs`]), its street and highway signs ([`street_signs`]),
 //! its street trees ([`street_trees`]), its golf courses ([`golf`]), its farm and street troughs
-//! ([`troughs`]); the decks that join piers and waterside buildings to
+//! ([`troughs`]), the machines and bales on its fields ([`farm_machines`]); the decks that join piers and waterside buildings to
 //! the drawn shore ([`quays`]); how far all of it reaches ([`reach`]); and how the
 //! web's worker places tiles for the page ([`remote`]).
 //!
@@ -18,6 +18,7 @@
 pub mod buses;
 pub mod courts;
 pub mod docks;
+pub mod farm_machines;
 pub mod finishes;
 pub mod frontages;
 pub mod golf;

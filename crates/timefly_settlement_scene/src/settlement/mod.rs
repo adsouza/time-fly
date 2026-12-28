@@ -23,6 +23,7 @@ pub mod buses;
 mod courts;
 mod crowds;
 pub mod docks;
+pub mod farm_work;
 mod golf;
 pub mod homes;
 mod kites;
@@ -139,9 +140,10 @@ impl Plugin for SettlementPlugin {
             .init_resource::<trucks::Trucks>()
             .init_resource::<trucks::look::Looks>()
             .init_resource::<docks::Docks>()
+            .init_resource::<farm_work::FarmWork>()
             .add_systems(
                 Update,
-                (buses::drive, trucks::drive, docks::work)
+                (buses::drive, trucks::drive, docks::work, farm_work::drive)
                     .after(crate::terrain::TerrainSceneSystems)
                     .before(crate::scene::obstacles::ObstacleSystems),
             )

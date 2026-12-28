@@ -94,6 +94,8 @@ fn everything_the_game_draws_has_a_kind() {
     }
     Find::container_truck();
     Find::container_crane();
+    Find::tractor();
+    Find::combine_harvester();
     Find::scorpion();
     Find::camel(Camel::Bactrian);
     Find::cable_car(cable::Kind::Hyde);

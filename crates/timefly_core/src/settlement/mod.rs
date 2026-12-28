@@ -39,6 +39,7 @@ pub mod contact;
 pub mod coverage;
 pub mod documented;
 pub mod europe;
+pub mod farm_work;
 pub mod farms;
 pub mod field;
 pub mod friaries;
