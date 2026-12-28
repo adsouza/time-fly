@@ -67,6 +67,7 @@ pub fn models() -> [Model; 11] {
         marsupial_lion(),
         dyed(modern::on_foot(Grizzly, false), [79, 57, 42]),
     ]
+    .map(bitten::with_morsel)
 }
 
 /// `model` with its coat dyed `colour`.

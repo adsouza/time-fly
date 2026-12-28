@@ -909,7 +909,7 @@ fn wildlife_descent_to_a_dinosaur_mark_streams_the_full_sized_browser() {
 }
 
 #[test]
-fn wildlife_dinosaurs_walk_and_hunt_on_the_drawn_ground() {
+fn wildlife_dinosaurs_walk_hunt_and_feed_on_the_drawn_ground() {
     use crate::wildlife;
     let mut app = plant_app(GenMode::Parallel);
     app.init_asset::<StandardMaterial>()
@@ -937,6 +937,13 @@ fn wildlife_dinosaurs_walk_and_hunt_on_the_drawn_ground() {
     let before = places(&app);
     assert!(before.iter().any(|(_, hunt, _)| *hunt), "a hunt");
     assert!(before.iter().any(|(_, hunt, _)| !hunt), "one on its own");
+    let feasts = app.world_mut().query::<&Name>();
+    assert!(
+        { feasts }
+            .iter(app.world())
+            .any(|n| n.as_str() == "Allosaur feast"),
+        "a kill"
+    );
     for _ in 0..200 {
         app.update();
     }

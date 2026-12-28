@@ -4,7 +4,7 @@
 use super::gait::Step;
 use crate::cenozoic::{self, Species};
 use crate::modern::{self, Animal};
-use crate::{herds, on_foot};
+use crate::{herds, on_foot, theropods};
 use std::ops::Range;
 
 /// How fast (m/s) `kind` walks, how fast it turns (radians/s) and how it steps; `None` for one
@@ -26,6 +26,14 @@ pub(super) fn eats_meat(kind: usize) -> bool {
     let bear = |k| k == modern::BASE + Animal::Grizzly as usize || k == FOSSIL_BEAR;
     let rests = on_foot::RESTING.contains(&kind) && !bear(kind);
     rests || kind == cenozoic::BASE + Species::TerrorBird as usize
+}
+
+/// Whether `kind` feeds at big kills: the hunters of the older stops, the cats, and the bears but
+/// for the cave bear, which lived on plants (Bocherens et al. 1994).
+pub(super) fn eats_kills(kind: usize) -> bool {
+    let rests = on_foot::resting(kind);
+    theropods::ALL.contains(&kind)
+        || on_foot::RESTING.contains(&rests) && rests != kind && rests != FOSSIL_BEAR
 }
 
 const FOSSIL_BEAR: usize = cenozoic::BASE + Species::CaveBear as usize;

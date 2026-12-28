@@ -1,9 +1,10 @@
 //! The animals on the move: each one that the survey places sets out from there as a [`Party`]
 //! ([`timefly_wildlife::roam`]) if its model can walk: a dinosaur alone or as a hunt, a cat, a
 //! bear, an ape or another big animal of later times alone, or with those the survey stands it
-//! together with ([`gather`]), and Iceland's horse with its herd; and so do the python and the boa.
-//! [`advance`] plays the parties near the fly forward and [`super::animate`] draws their animals as
-//! they then stand; [`bend`] lays a snake's body along its joints.
+//! together with ([`gather`]), some of them at a kill, and Iceland's horse with its herd; and so do
+//! the python and the boa. [`advance`] plays the parties near the fly forward and
+//! [`super::animate`] draws their animals as they then stand; [`bend`] lays a snake's body along
+//! its joints.
 
 use super::*;
 use crate::audio::SoundAt;
@@ -135,6 +136,22 @@ impl Setting<'_> {
     fn limbs(&self, kind: usize) -> Vec<limbs::Limb> {
         limbs::limbs(self.models.parts[kind].iter().map(|p| p.motion))
     }
+
+    /// The tile as those that set out on `range` find it; `None` where nothing grows.
+    fn stage<'s>(
+        &'s self,
+        range: Range,
+        limbs: &'s dyn Fn(usize) -> Vec<limbs::Limb>,
+    ) -> Option<Stage<'s>> {
+        let first = self.plants.first()?;
+        Some(Stage {
+            age: self.view.grid.spec.snapshot,
+            realm: timefly_wildlife::realm(&land(self.view), first),
+            range,
+            plants: self.plants,
+            limbs,
+        })
+    }
 }
 
 fn height(view: &PlantView, p: DVec2) -> f64 {
@@ -150,18 +167,11 @@ fn party(setting: &Setting, start: Start) -> Option<Party> {
     if snakes::of(start.kind).is_some() {
         return Party::slither(setting.range(), start);
     }
-    let first = setting.plants.first()?;
     if setting.limbs(start.kind).is_empty() {
         return None;
     }
-    let stage = Stage {
-        age: setting.view.grid.spec.snapshot,
-        realm: timefly_wildlife::realm(&land(setting.view), first),
-        range: setting.range(),
-        plants: setting.plants,
-        limbs: &|kind| setting.limbs(kind),
-    };
-    Party::new(stage, start)
+    let limbs = |kind| setting.limbs(kind);
+    Party::new(setting.stage(setting.range(), &limbs)?, start)
 }
 
 /// What the picture tool calls an animal of `kind`.
@@ -254,7 +264,11 @@ pub(super) fn gather(
     let mut solids = crate::plants::solids(setting.tiles, setting.centre, setting.half);
     solids.extend(&fixed);
     range.stand(solids);
-    let Some(party) = Party::group(range, &|kind| setting.limbs(kind), &stood, seed) else {
+    let limbs = |kind| setting.limbs(kind);
+    let at_kill = setting
+        .stage(range.clone(), &limbs)
+        .and_then(|stage| Party::at_kill(&stage, &stood, seed));
+    let Some(party) = at_kill.or_else(|| Party::group(range, &limbs, &stood, seed)) else {
         return;
     };
     send(commands, setting, party, fixed, seed);
@@ -295,6 +309,9 @@ fn send(
     let kind = on_foot::resting(party.beasts()[0].kind);
     let name = if party.is_hunt() {
         "Hunt".to_owned()
+    } else if party.is_feast() {
+        let hunter = party.beasts().get(1).map_or(kind, |b| b.kind);
+        format!("{} feast", name(on_foot::resting(hunter)))
     } else if party.is_herd() && horses::is_horse(kind) {
         "Horse herd".to_owned()
     } else if party.is_herd() {

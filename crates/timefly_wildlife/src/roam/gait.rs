@@ -4,6 +4,7 @@
 
 use super::mover::Build;
 use super::{toward, way, wrapped};
+use crate::bitten::SITES;
 use crate::limbs::{Bone, Footing, Limb, Swing};
 use bevy_math::{DVec2, DVec3, Quat, Vec3};
 use std::f64::consts::{PI, TAU};
@@ -55,6 +56,75 @@ pub(super) struct Hop {
     /// How far (radians) its tail pumps up and down, and its body against it.
     pub pump: f64,
     pub nod: f64,
+}
+
+/// How a hunter gets its mouth down to what it feeds on: it leans on about its hips, its forelegs
+/// folding if it has any, and turns its head down. Lengths are over the height of its hips.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct Stoop {
+    /// How far (radians) it leans on and turns its head down, and how far its hips sink.
+    pub lean: f64,
+    pub dip: f64,
+    pub crouch: f64,
+    /// Where its head turns and where its front teeth meet on what they hold
+    /// ([`crate::bitten::grip`]), ahead of its middle and up.
+    pub pivot: DVec2,
+    pub mouth: DVec2,
+    /// How far (radians) its snout points down as it bites, and how far it lifts its head between
+    /// bites.
+    pub pitch: f64,
+    pub lifts: f64,
+}
+
+impl Stoop {
+    /// A cat's: down on its elbows, nearly.
+    pub const CAT: Stoop = Stoop {
+        lean: 0.4,
+        dip: 0.75,
+        crouch: 0.14,
+        pivot: DVec2::new(1.01, 1.23),
+        mouth: DVec2::new(1.48, 0.92),
+        pitch: 0.75,
+        lifts: 0.2,
+    };
+    pub const BEAR: Stoop = Stoop {
+        lean: 0.36,
+        dip: 0.7,
+        crouch: 0.08,
+        pivot: DVec2::new(1., 1.06),
+        mouth: DVec2::new(1.71, 0.73),
+        pitch: 0.75,
+        lifts: 0.22,
+    };
+    /// A big hunting dinosaur's: it tips up over its hips, tail in the air.
+    pub const TWO_LEGS: Stoop = Stoop {
+        lean: 0.72,
+        dip: 0.5,
+        crouch: 0.12,
+        pivot: DVec2::new(0.88, 1.17),
+        mouth: DVec2::new(1.87, 1.23),
+        pitch: 0.6,
+        lifts: 0.52,
+    };
+
+    /// How far (radians) it turns its head down, besides its stoop, to bite when it is `bow` of the
+    /// way down.
+    pub fn nod(&self, bow: f64) -> f64 {
+        self.pitch - smooth(bow) * (self.lean + self.dip)
+    }
+
+    /// How far ahead of its middle, and how high, its mouth is as it bites, `bow` of the way down,
+    /// for one whose hips are `hip` behind its middle.
+    pub fn reach(&self, bow: f64, hip: f64) -> DVec2 {
+        let nod = self.nod(bow);
+        let bow = smooth(bow);
+        let hips = DVec2::new(hip, 1.);
+        let turned = |v: DVec2, down: f64| DVec2::from_angle(-down).rotate(v);
+        let lean = bow * self.lean;
+        hips - DVec2::Y * bow * self.crouch
+            + turned(self.pivot - hips, lean)
+            + turned(self.mouth - self.pivot, lean + bow * self.dip + nod)
+    }
 }
 
 impl Step {
@@ -250,6 +320,10 @@ pub(super) struct Gait {
     /// How high (m) it hops now, and how much of that its head at the grass leaves, 0 to 1.
     leap: f64,
     bow: f64,
+    /// How far (radians) its head is turned down besides, and how hard it pulls at what its jaws
+    /// hold, 0 to 1.
+    nod: f64,
+    pull: f64,
 }
 
 /// How an animal is drawn at one moment.
@@ -270,6 +344,12 @@ pub struct Figure {
     /// Where its head looks (radians about +y) and how wide its jaw gapes, 0 to 1.
     pub gaze: f32,
     pub gape: f32,
+    /// How much of a piece of meat its jaws hold, 0 to 1.
+    pub holds: f32,
+    /// How many bites are gone from each site of a carcass ([`crate::bitten`]).
+    pub eaten: [u8; SITES],
+    /// How far (radians) it turns its head down to what it feeds on.
+    pub dip: f32,
     /// How far its mouth is down at the grass, 0 to 1, for a kind with a [`Neck`].
     pub bow: f32,
     pub neck: Option<Neck>,
@@ -322,9 +402,16 @@ impl Figure {
             at,
             turn,
             legs: [None; 4],
+            going: 0.,
             tail: 0.,
+            tail_up: 0.,
+            arms: 0.,
+            level: 0.,
             gaze: 0.,
             gape: 0.,
+            holds: 0.,
+            eaten: [0; SITES],
+            dip: 0.,
             bow: 0.,
             neck: None,
         }
@@ -385,6 +472,8 @@ struct Carriage {
     tail_up: f64,
     arms: f64,
     level: f64,
+    /// How far (radians) its head is turned down.
+    dip: f64,
 }
 
 impl Gait {
@@ -410,12 +499,20 @@ impl Gait {
             clock: 0.,
             leap: 0.,
             bow: 0.,
+            nod: 0.,
+            pull: 0.,
         }
     }
 
     /// Its head is `bow` of the way down to the grass, 0 to 1.
     pub(super) fn stoop(&mut self, bow: f64) {
         self.bow = smooth(bow);
+    }
+
+    /// It turns its head down by `nod` (radians) besides, and pulls this hard at what its jaws
+    /// hold, 0 to 1.
+    pub(super) fn bite(&mut self, nod: f64, pull: f64) {
+        (self.nod, self.pull) = (nod, pull);
     }
 
     /// Which part of its step the `i`th leg is in.
@@ -576,7 +673,7 @@ impl Gait {
         let step = build.step;
         let carried = self.carriage(build);
         let down = match step.hop {
-            None => self.moving * tall * (f64::from(step.sink) + bob),
+            None => self.moving * tall * (f64::from(step.sink) + bob) - carried.up * tall,
             Some(_) => -carried.up * tall - carried.leap,
         };
         let rock = self.moving * step.rock * beat.sin();
@@ -624,6 +721,9 @@ impl Gait {
             level: carried.level as f32,
             gaze: 0.,
             gape: 0.,
+            holds: 0.,
+            eaten: [0; SITES],
+            dip: carried.dip as f32,
             bow: 0.,
             going: self.moving as f32,
             neck: build.neck,
@@ -632,11 +732,22 @@ impl Gait {
 
     /// How it carries its body over its legs.
     fn carriage(&self, build: &Build) -> Carriage {
+        let upright = Carriage {
+            lift: 1.,
+            ..Carriage::default()
+        };
         let Some(hop) = build.step.hop else {
-            return Carriage {
-                lift: 1.,
-                ..Carriage::default()
-            };
+            return build.stoop.map_or(upright, |stoop| {
+                let lean = self.bow * stoop.lean - 0.09 * self.pull;
+                Carriage {
+                    up: -self.bow * stoop.crouch,
+                    lean,
+                    dip: self.bow * stoop.dip + self.nod - 0.1 * self.pull,
+                    // A cat's tail lies as it did; a dinosaur's goes up with its back.
+                    tail_up: if build.limbs.len() == 2 { -0.35 } else { -0.9 } * lean,
+                    ..upright
+                }
+            });
         };
         let (part, aloft) = (self.part(build, 0), 1. - build.step.duty);
         // Off the ground it rises and falls as a ball thrown up, and lands and springs off again
@@ -663,6 +774,7 @@ impl Gait {
             tail_up: hopping * hop.pump * swing - 0.93 * stooped,
             arms: 0.55 * self.bow + 0.25 * hopping,
             level: 0.85 * lean,
+            dip: 0.,
         }
     }
 

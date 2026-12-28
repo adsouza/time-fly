@@ -1,7 +1,7 @@
 //! An animal's body on the move: how its kind is built ([`Build`]), and where it is, which way it
 //! faces and how fast it goes and turns ([`Mover`]).
 
-use super::gait::{Figure, Gait, Ground, Neck, Step};
+use super::gait::{Figure, Gait, Ground, Neck, Step, Stoop};
 use super::{Range, paces, toward, way, wrapped};
 use crate::limbs::Limb;
 use crate::{
@@ -29,6 +29,8 @@ pub struct Build {
     pub(super) step: Step,
     /// The joints it lowers its head by, if it grazes.
     pub(super) neck: Option<Neck>,
+    /// How it stoops to feed, if it eats meat.
+    pub(super) stoop: Option<Stoop>,
 }
 
 /// How fast (m/s) `kind` walks and how fast it turns (radians/s) at its model's own size, and
@@ -105,8 +107,18 @@ impl Build {
                 horses::HORSE | zebras::ZEBRA => Some(horses::NECK),
                 _ => step.hop.map(|_| kangaroo::NECK),
             },
+            stoop: stoop(kind, step),
             limbs,
         })
+    }
+
+    /// How far (m) ahead of its middle, and how high, its mouth is as it bites, `bow` of the way
+    /// down to feed.
+    pub(super) fn mouth(&self, bow: f64) -> Option<DVec2> {
+        let stoop = self.stoop?;
+        let tall = f64::from(self.limbs.iter().map(|l| l.hip.y).fold(0., f32::max));
+        let hip = f64::from(self.limbs[0].hip.x) / tall;
+        Some(stoop.reach(bow, hip) * tall * f64::from(self.scale))
     }
 
     /// Whether it hops.
@@ -133,6 +145,24 @@ impl Build {
     }
 }
 
+/// How `kind`, which goes in steps like `step`, stoops to feed; `None` if it eats no meat.
+fn stoop(kind: usize, step: Step) -> Option<Stoop> {
+    let reaching = |stoop: Stoop, x, y| Stoop {
+        mouth: DVec2::new(x, y),
+        ..stoop
+    };
+    const POLAR: usize = crate::modern::BASE + crate::modern::Animal::Polar as usize;
+    match (kind, step) {
+        // Their skulls are longer or shorter than the others'.
+        (theropods::TYRANNOSAUR, _) => Some(reaching(Stoop::TWO_LEGS, 1.95, 1.18)),
+        (theropods::ABELISAUR, _) => Some(reaching(Stoop::TWO_LEGS, 1.73, 1.22)),
+        (_, Step::CAT) => Some(Stoop::CAT),
+        _ if crate::on_foot::resting(kind) == POLAR => Some(reaching(Stoop::BEAR, 1.88, 0.75)),
+        (_, Step::BEAR) if paces::eats_kills(kind) => Some(Stoop::BEAR),
+        _ => theropods::ALL.contains(&kind).then_some(Stoop::TWO_LEGS),
+    }
+}
+
 /// What an animal is about to do.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) struct Want {
@@ -156,8 +186,12 @@ pub struct Mover {
     /// Where its head looks, from straight ahead (radians), and how wide its jaw gapes, 0 to 1.
     pub(super) gaze: f64,
     pub(super) gape: f64,
+    /// How much of a piece of meat its jaws hold, 0 to 1.
+    pub(super) holds: f64,
     /// How far its mouth is down at the grass, 0 to 1.
     bow: f64,
+    /// How far (radians) it turns its head down besides.
+    nod: f64,
     gait: Gait,
 }
 
@@ -173,7 +207,9 @@ impl Mover {
             spin: 0.,
             gaze: 0.,
             gape: 0.,
+            holds: 0.,
             bow: 0.,
+            nod: 0.,
             gait: Gait::new(build, at, heading),
         }
     }
@@ -305,6 +341,13 @@ impl Mover {
         self.gait.stoop(bow);
     }
 
+    /// It turns its head toward `nod` (radians) farther down than its stoop does, by `most` at
+    /// most, and pulls this hard at what its jaws hold, 0 to 1.
+    pub(super) fn bite(&mut self, nod: f64, most: f64, pull: f64) {
+        self.nod = toward(self.nod, nod, most);
+        self.gait.bite(self.nod, pull);
+    }
+
     /// Where it is in its stride, 0 to 1, and how much it is on the move.
     pub(super) fn beat(&self) -> (f64, f64) {
         self.gait.beat()
@@ -320,6 +363,7 @@ impl Mover {
         let mut figure = self.gait.figure(build, self.at, self.heading, ground);
         figure.gaze = -self.gaze as f32;
         figure.gape = self.gape as f32;
+        figure.holds = self.holds as f32;
         figure
     }
 }

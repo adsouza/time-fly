@@ -43,8 +43,8 @@ use timefly_core::vegetation::{kinds::SizeClass, place::class_tile_m};
 use timefly_wildlife::limbs::Swing;
 use timefly_wildlife::*;
 use timefly_wildlife::{
-    bamboo, boughs, cenozoic, drinking, early, grazers, herds, horses, modern, on_foot, survey,
-    theropods, zebras,
+    bamboo, boughs, carcass, cenozoic, drinking, early, grazers, herds, horses, modern, on_foot,
+    survey, theropods, zebras,
 };
 
 /// The animals as they stand on the plant view's ground, browsing the plant meshes' leaves.
@@ -170,6 +170,7 @@ pub fn sheet() -> Vec<(String, Vec<(Mesh, coat::CoatMaterial)>)> {
             };
             let parts = model
                 .into_iter()
+                .filter(|(_, motion)| motion.shows_at_rest())
                 .map(|(Painted(mesh, colour, coat), _)| {
                     (mesh, coat::material(colour, coat, height))
                 })
@@ -335,6 +336,18 @@ fn setup(
             &mut colours,
             &mut meshes,
             &mut materials,
+            None,
+        ));
+    }
+    assert_eq!(parts.len(), carcass::BASE);
+    for model in carcass::models() {
+        parts.push(build_parts(
+            model,
+            None,
+            &mut colours,
+            &mut meshes,
+            &mut materials,
+            None,
         ));
     }
     let mut land_marks = Vec::with_capacity(parts.len());
@@ -644,14 +657,16 @@ fn spawn_parts(
         .map(|a| commands.spawn((ChildOf(parent), a)).id());
     let size = parts.first().map_or(Size::Body(0.), |p| p.size);
     let (fade, end) = size.fade(scale);
-    // The first part drawn stands for the whole in the tally.
-    let mut spottable = Some(Spottable::new(
-        find_of(kind),
-        match size {
-            Size::Body(m) => m * scale,
-            Size::Plant => GROVE_M,
-        },
-    ));
+    // The first part drawn stands for the whole in the tally, but for what lies dead.
+    let mut spottable = carcass::kill(kind).is_none().then(|| {
+        Spottable::new(
+            find_of(kind),
+            match size {
+                Size::Body(m) => m * scale,
+                Size::Plant => GROVE_M,
+            },
+        )
+    });
     let breathes = parts.iter().any(|p| matches!(p.motion, Motion::Breathe));
     for part in parts {
         if matches!(part.motion, Motion::Spit) {
@@ -701,6 +716,7 @@ fn spawn_parts(
                         | Motion::Leg(..)
                         | Motion::Sway(_)
                         | Motion::Spine(_)
+                        | Motion::Bitten(..)
                 ) {
                     None
                 } else {
@@ -734,6 +750,24 @@ fn spawn_parts(
         }
     }
     watcher
+}
+/// Shrinks a part, placed as `t`, that shows only at times: eyes that open, the skin and the holes
+/// of a carcass, and the meat in a hunter's jaws.
+fn hide(t: &mut Transform, pose: &Pose, figure: Option<&roam::Figure>, alert: f32) {
+    let (middle, left) = match pose.motion {
+        // The eyes retract into the skull.
+        Motion::Wake(eye) => (eye, alert),
+        Motion::Bitten(site, level, inside) => {
+            let gone = figure.map_or(0, |f| f.eaten[usize::from(site)]);
+            (inside, f32::from(gone == level))
+        }
+        Motion::Morsel(at) => (at, figure.map_or(0., |f| f.holds) * (1. - alert)),
+        _ => return,
+    };
+    // Never to nothing, which would leave its matrix singular.
+    let left = left.max(0.01);
+    t.scale *= left;
+    t.translation += t.rotation * (middle * pose.scale * (1. - left));
 }
 /// How much a breathing body stretches up at `clock` (s), as a share of its height.
 fn breath(clock: f32, phase: f32) -> f32 {
@@ -797,11 +831,8 @@ fn animate(
                 t.translation += t.rotation * (root - turn * root) * pose.scale;
                 t.rotation *= turn;
             }
-            Motion::Wake(eye) => {
-                // Retract into the skull without a singular model matrix.
-                let open = alert.max(0.01);
-                t.scale *= open;
-                t.translation += t.rotation * (eye * pose.scale * (1. - open));
+            Motion::Wake(_) | Motion::Bitten(..) | Motion::Morsel(_) => {
+                hide(&mut t, pose, figure, alert);
             }
             Motion::Claw(shoulder, offset) => {
                 let turn = Quat::from_rotation_z(-0.3 * modern::rake(clock, pose.phase, offset));

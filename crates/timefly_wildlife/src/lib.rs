@@ -8,7 +8,9 @@
 
 pub mod bamboo;
 pub mod bears;
+pub mod bitten;
 pub mod boughs;
+pub mod carcass;
 pub mod cenozoic;
 pub mod coat;
 pub mod colonies;
@@ -105,6 +107,18 @@ pub enum Motion {
     Sway(Vec3),
     /// A snake's body, which bends at the joints it is bound to.
     Spine(snakes::Snake),
+    /// The skin round one of a carcass's sites ([`bitten::Site`]), or the hole that so many bites
+    /// have left there; one that isn't drawn shrinks to the given point inside the body.
+    Bitten(u8, u8, Vec3),
+    /// Meat in a hunter's jaws, about its middle, drawn while it holds some.
+    Morsel(Vec3),
+}
+
+impl Motion {
+    /// Whether a part with this motion shows on an animal that does nothing.
+    pub fn shows_at_rest(self) -> bool {
+        !matches!(self, Motion::Morsel(_) | Motion::Bitten(_, 1.., _))
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -589,6 +603,9 @@ pub fn named_models() -> Vec<(String, Model)> {
             k => format!("cenozoic_{:?}", cenozoic::ALL[k - cenozoic::BASE]),
         };
         all.push((format!("{name}_on_foot"), model));
+    }
+    for (kill, model) in carcass::Kill::ALL.into_iter().zip(carcass::models()) {
+        all.push((format!("carcass_{kill:?}"), model));
     }
     all.push(("x_bamboo_panda_grove".into(), bamboo::grove()));
     all
