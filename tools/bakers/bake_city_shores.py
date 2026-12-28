@@ -22,7 +22,8 @@ sea or the mask's water: a dock is water, a pond behind the quay is not, and a r
 fills in stays land, for the game's rivers to draw. The named seas, straits and oceans are left
 out of the areas, as in `bake_islands.py`: their outlines have no holes for the islands.
 Water narrower than MIN_WATER_M and land narrower than MIN_LAND_M are left out, as in the
-harbours.
+harbours. In a box with `"entrances": true` (the marinas', `pick_marina_shores.py`) a short narrow
+way between two wide waters is widened instead: a yacht basin's entrance is often 30 m across.
 
     uv run --script tools/bakers/bake_city_shores.py data/hydrology/city_shores.json data/hydrology/city_shores.bin [CACHE_DIR]
 
@@ -57,6 +58,9 @@ MIN_LAND_M = 60.0
 # How far (m) from the coast mask's water OSM's river and dock areas still count: the two surveys
 # draw one river up to two kilometres apart (the Babahoyo at Guayaquil).
 MASK_SLACK_M = 2_500.0
+# An entrance is a narrow way at most this long (m), and is widened to this (m): enough for some
+# point of the grid to lie in it at every step.
+ENTRANCE_M, ENTRANCE_WIDTH_M = 250.0, 140.0
 # Inshore waters OSM calls lakes: Lac Saint-Louis is part of the St
 # Lawrence.
 LAKES = {"lake", "reservoir"}
@@ -157,6 +161,28 @@ def dry_land(land, areas, in_mask, near_mask):
 
 
 @traced
+def widen_entrances(dry, wide_dry, dx, dy):
+    """`wide_dry`, the land of `dry` with its narrow water filled in, less the entrances."""
+    wide, _ = ndimage.label(~wide_dry, structure=np.ones((3, 3)))
+    ways, _ = ndimage.label(~dry & wide_dry, structure=np.ones((3, 3)))
+    out = wide_dry.copy()
+    for number, (rows, cols) in enumerate(ndimage.find_objects(ways), 1):
+        if math.hypot((rows.stop - rows.start) * dy, (cols.stop - cols.start) * dx) > ENTRANCE_M:
+            continue
+        reach_y, reach_x = (math.ceil(ENTRANCE_WIDTH_M / 2 / d) for d in (dy, dx))
+        near = (
+            slice(max(rows.start - reach_y, 0), rows.stop + reach_y),
+            slice(max(cols.start - reach_x, 0), cols.stop + reach_x),
+        )
+        way = ways[near] == number
+        beside = wide[near][ndimage.binary_dilation(way, structure=np.ones((3, 3)))]
+        if len(np.unique(beside[beside > 0])) > 1:
+            off = ndimage.distance_transform_edt(~way, sampling=(dy, dx))
+            out[near] &= off > ENTRANCE_WIDTH_M / 2
+    return out
+
+
+@traced
 def bake_box(box, cell, land, areas, coast):
     from rasterio import features as raster
     from rasterio.transform import Affine
@@ -177,7 +203,9 @@ def bake_box(box, cell, land, areas, coast):
     dy = r * math.pi / 180 * EARTH_RADIUS_M
     dx = dy * math.cos(math.radians((s + n) / 2))
     dry = dry_land(burn(land), burn(areas), *near_mask_water(coast, w0, s0, r, nx, ny, dx, dy))
-    dry = open_narrow(dry, dx, dy, MIN_LAND_M, MIN_WATER_M)
+    narrow, dry = dry, open_narrow(dry, dx, dy, MIN_LAND_M, MIN_WATER_M)
+    if box.get("entrances"):
+        dry = widen_entrances(narrow, dry, dx, dy)
     half = 0.5 * min(dx, dy)
     to_water = ndimage.distance_transform_edt(dry, sampling=(dy, dx)) if not dry.all() else np.full(dry.shape, 1e6)
     to_land = ndimage.distance_transform_edt(~dry, sampling=(dy, dx)) if dry.any() else np.full(dry.shape, 1e6)

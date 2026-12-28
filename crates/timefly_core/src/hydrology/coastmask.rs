@@ -776,6 +776,12 @@ pub const SURVEYED_CHANNEL_GROUND_M: f64 = 25.0;
 /// slopes into cells of 54 to 78 m (ETOPO 2022), which left the harbour speckled with land.
 pub(crate) const HARBOUR_CHANNEL_GROUND_M: f64 = 80.0;
 
+/// The highest ground a region floods where a city box's shore ([`cities`]) holds water: under
+/// Nice's and Wellington's hills the DEM's cells read the water beside them as 25 to 80 m high, and
+/// over a marina up a steep inlet as 200 to 300 m (Dubrovnik, Flekkefjord). A city box's water
+/// joins the sea, so none of it is a lake up a hill.
+const CITY_CHANNEL_GROUND_M: f64 = 300.0;
+
 /// Whether a harbour box's shore ([`harbours`]) holds water at `dir`, with the box's weight past
 /// a half (inside its edge band's middle), at least the box's river mouth depth from its shore
 /// ([`harbours::river_mouth_m`]): where a region's rivers end (the river builder's
@@ -881,20 +887,19 @@ pub fn harbour_bridge(
 }
 
 /// The highest ground a region floods where the survey holds water at `dir`:
-/// [`SURVEYED_CHANNEL_GROUND_M`], rising to the box's own limit ([`harbours::channel_ground_m`])
-/// inside a harbour box (across its edge band, with its weight), and to
-/// [`HARBOUR_CHANNEL_GROUND_M`] inside a city box: under Nice's and Wellington's hills the DEM's
-/// cells read the water beside them as 25 to 80 m high.
+/// [`SURVEYED_CHANNEL_GROUND_M`], rising to [`CITY_CHANNEL_GROUND_M`] inside a city box, and from
+/// there to the box's own limit ([`harbours::channel_ground_m`]) inside a harbour box, each across
+/// the box's edge band with its weight, as their shores are laid over each other. Mergellina's
+/// marina lies under Posillipo's hill in Naples's city box, 500 m inside its harbour box's edge.
 pub fn channel_ground_m(dir: RenderDir) -> f64 {
     let (lat, lon) = geo_to_latlon(render_to_geo(dir));
-    let (weight, limit_m) = match harbours::shore_m(lat, lon) {
-        Some((_, weight)) => (weight, harbours::channel_ground_m(lat, lon)),
-        None => (
-            cities::shore_m(lat, lon).map_or(0.0, |(_, weight)| weight),
-            HARBOUR_CHANNEL_GROUND_M,
-        ),
-    };
-    SURVEYED_CHANNEL_GROUND_M + (limit_m - SURVEYED_CHANNEL_GROUND_M) * weight
+    let over = |below_m: f64, limit_m: f64, weight: f64| below_m + (limit_m - below_m) * weight;
+    let city = cities::shore_m(lat, lon).map_or(SURVEYED_CHANNEL_GROUND_M, |(_, weight)| {
+        over(SURVEYED_CHANNEL_GROUND_M, CITY_CHANNEL_GROUND_M, weight)
+    });
+    harbours::shore_m(lat, lon).map_or(city, |(_, weight)| {
+        over(city, harbours::channel_ground_m(lat, lon), weight)
+    })
 }
 
 /// How far the sea must stand above today's before surveyed land the DEM reads as sea floor
@@ -1580,6 +1585,14 @@ mod harbour_tests {
         assert!(!surveyed_water(node, TODAY_CE) && surveyed_node_water(node, TODAY_CE));
         let manhattan = at(40.7500, -74.0150);
         assert_eq!(channel_ground_m(manhattan), HARBOUR_CHANNEL_GROUND_M);
+    }
+
+    #[test]
+    fn a_harbour_boxs_edge_floods_the_ground_its_city_box_does() {
+        // Mergellina's marina at Naples, then the middle of the same harbour box.
+        let limit = |lat, lon| channel_ground_m(geo_to_render(latlon_to_geo(lat, lon)));
+        assert!(limit(40.8275, 14.2225) > 200.0);
+        assert_eq!(limit(40.83, 14.25), HARBOUR_CHANNEL_GROUND_M);
     }
 
     #[test]

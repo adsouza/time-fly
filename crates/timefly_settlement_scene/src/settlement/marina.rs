@@ -192,9 +192,108 @@ fn build(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::Arc;
+
     use bevy::asset::AssetPlugin;
     use bevy::camera::primitives::MeshAabb;
+    use bevy::math::DVec3;
     use timefly_core::settlement::marinas::Craft;
+    use timefly_core::terrain::{LodSettings, curvature_drop_m};
+    use timefly_settlement::ranking::Ranking;
+    use timefly_settlement::survey::Chunk;
+    use timefly_settlement::tiles::TileLayout;
+
+    use crate::settlement::scene_tests::region;
+
+    fn boat(at: Vec3) -> Moored {
+        Moored {
+            at,
+            yaw: 0.0,
+            length_m: 10.0,
+            beam_m: 3.2,
+            craft: Craft::Sloop,
+            seed: 3,
+        }
+    }
+
+    /// A tile with a boat in each of the chunks `(x, 0)`, and one without boats.
+    fn tile(world: &mut World, key: SettlementTileKey, boats: &[i32]) -> ShownTile {
+        let mut layout = TileLayout::default();
+        let chunks = Arc::make_mut(&mut layout.survey.chunks);
+        chunks.insert((0, 1), Chunk::default());
+        for &x in boats {
+            let at = Vec3::new((x as f32 + 0.5) * CHUNK_M as f32, 0.0, 200.0);
+            let boats = vec![boat(at)];
+            chunks.insert((x, 0), Chunk { boats, ..default() });
+        }
+        ShownTile {
+            key,
+            max_height_m: 0.0,
+            kite_roofs: default(),
+            pens: default(),
+            layout: Arc::new(layout),
+            field: default(),
+            ranking: Ranking::of(&[], DVec3::ZERO),
+            obstacles: Arc::from([]),
+            entity: world.spawn_empty().id(),
+            full: Vec::new(),
+            block: Vec::new(),
+            block_hidden: Vec::new(),
+            occupied_slots: 0,
+        }
+    }
+
+    /// The heights of the chunks of boats drawn after a frame.
+    fn heights(app: &mut App) -> Vec<f32> {
+        app.update();
+        let world = app.world_mut();
+        let mut query = world.query_filtered::<&Transform, With<Marina>>();
+        query.iter(world).map(|t| t.translation.y).collect()
+    }
+
+    #[test]
+    fn the_boats_in_range_are_built_a_few_a_frame_and_those_left_behind_dropped() {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()));
+        app.init_asset::<Mesh>()
+            .init_asset::<StandardMaterial>()
+            .init_resource::<SettlementTiles>()
+            .add_systems(Update, draw);
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let tile = tile(app.world_mut(), key, &[0, 1, 20]);
+        let mut tiles = app.world_mut().resource_mut::<SettlementTiles>();
+        tiles.shown.insert(key, tile);
+        assert!(heights(&mut app).is_empty(), "no camera is in the region");
+
+        let grid = region(40.7, -74.0, 2026, |_, _| 5.0);
+        let look_from = |app: &mut App, x: f64| {
+            app.insert_resource(PlantView {
+                grid: grid.clone(),
+                settings: LodSettings::region(),
+                camera_local_m: DVec3::new(x, 50.0, 200.0),
+                heading: DVec2::X,
+            });
+        };
+        // Two chunks are near, in full and plain each, and the third is out of range.
+        look_from(&mut app, 200.0);
+        assert_eq!(heights(&mut app).len(), BUILT_PER_FRAME);
+        for _ in 0..3 {
+            app.update();
+        }
+        assert_eq!(heights(&mut app).len(), 4);
+        // Full boats stay a while past the distance they are built at, and sink with the
+        // Earth's curve.
+        let kept = f64::from(FULL_M) + 1.5 * AHEAD_M;
+        look_from(&mut app, 200.0 + kept);
+        let drawn = heights(&mut app);
+        assert_eq!(drawn.len(), 4);
+        let drop = -curvature_drop_m(kept) as f32;
+        assert_eq!(drawn.iter().filter(|&&y| y == drop).count(), 2);
+        look_from(&mut app, 200.0 + 2_000.0);
+        assert_eq!(heights(&mut app).len(), 2, "plain ones alone");
+        look_from(&mut app, -50_000.0);
+        assert!(heights(&mut app).is_empty());
+    }
 
     /// Lake Titicaca's height, more than the boats are drawn from.
     const LAKE_M: f32 = 3812.0;
@@ -206,14 +305,7 @@ mod tests {
         app.init_asset::<Mesh>();
         app.init_asset::<StandardMaterial>();
         let tile = app.world_mut().spawn_empty().id();
-        let boats = [Moored {
-            at: Vec3::new(200.0, LAKE_M, 200.0),
-            yaw: 0.0,
-            length_m: 10.0,
-            beam_m: 3.2,
-            craft: Craft::Sloop,
-            seed: 3,
-        }];
+        let boats = [boat(Vec3::new(200.0, LAKE_M, 200.0))];
         let mut cache = HashMap::new();
         for full in [false, true] {
             let mut queue = bevy::ecs::world::CommandQueue::default();
