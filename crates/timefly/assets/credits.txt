@@ -226,6 +226,18 @@ Manhattan's shopping streets
   Innovation), read on 2026-12-27. https://opendata.cityofnewyork.us
   The lots' fronts are joined into runs along each side of a street.
 
+Other cities' shopping streets
+  Shops: Overture Maps Foundation places theme (release 2026-11-18.0), from Meta, Microsoft and
+  others under CDLA Permissive 2.0, Foursquare (Copyright 2024 Foursquare Labs, Inc., Apache
+  License 2.0, transformed to the Overture schema) and AllThePlaces (CC0 1.0).
+  https://docs.overturemaps.org/attribution
+  https://cdla.dev/permissive-2-0/
+  https://www.apache.org/licenses/LICENSE-2.0
+  Streets: (c) OpenStreetMap contributors. https://www.openstreetmap.org/copyright
+  The separate data/buildings/modern/shop_streets.bin database is available under ODbL 1.0.
+  https://opendatacommons.org/licenses/odbl/1-0/
+  Each shop is put on the nearest street, and near ones are joined into runs along its side.
+
 Aerial tramways and gondolas
   (c) OpenStreetMap contributors. https://www.openstreetmap.org/copyright
   The separate data/aerialways/lines.bin database is available under ODbL 1.0.
