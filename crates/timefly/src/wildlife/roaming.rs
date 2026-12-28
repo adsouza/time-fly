@@ -1,13 +1,13 @@
 //! The dinosaurs, and the reptiles before them, on the move: each animal of the older stops that
 //! the survey places sets out from there as a [`Party`] ([`timefly_wildlife::roam`]), alone or as
-//! a hunt. [`advance`] plays the parties near the fly forward and [`super::animate`] draws their
+//! a hunt. So does Iceland's horse, with its herd. [`advance`] plays the parties near the fly forward and [`super::animate`] draws their
 //! animals as they then stand.
 
 use super::*;
 use crate::audio::SoundAt;
 use timefly_core::vegetation::place::near_drawn_water;
 use timefly_wildlife::limbs;
-use timefly_wildlife::roam::{Figure, Party, Range, Stage, Start};
+use timefly_wildlife::roam::{Beast, Figure, HOME_M, Party, Range, Stage, Start};
 
 /// How far off (m) a party goes on moving: a little farther than its animals are drawn.
 const NEAR_M: f64 = 300.0;
@@ -21,8 +21,8 @@ pub(crate) struct Roaming {
     /// How each stands now, and its size and [`Attention`].
     figures: Vec<Figure>,
     beasts: Vec<(f32, Option<Entity>)>,
-    /// Whether the rocks round it are known yet: they come in after the trees.
-    rocks: bool,
+    /// How many of the tiles with trunks and rocks round it are known: they come in one by one.
+    known: usize,
 }
 
 impl Roaming {
@@ -30,16 +30,41 @@ impl Roaming {
         self.figures.get(i)
     }
 
-    /// Has it go round the rocks once they are known.
-    fn look_for_rocks(&mut self, tiles: &PlantTiles) {
+    /// If it is the herd met at `spot`: each animal's model, where it stands and its heading.
+    pub(crate) fn herd_at(&self, spot: DVec2) -> Option<Vec<(usize, DVec3, f32)>> {
+        let here = self.party.is_herd() && self.party.range().centre().distance(spot) < 1.;
+        here.then(|| {
+            let beasts = self.party.beasts().into_iter().zip(&self.figures);
+            let mark = |(beast, f): (Beast, &Figure)| {
+                let ahead = f.turn * Vec3::X;
+                (beast.kind, f.at, (-ahead.z).atan2(ahead.x))
+            };
+            beasts.map(mark).collect()
+        })
+    }
+
+    /// Has it go round the trunks and rocks as they become known.
+    fn look_for_solids(&mut self, tiles: &PlantTiles) {
         let range = self.party.range();
         let (centre, half) = (range.centre(), range.half());
-        if !self.rocks && tiles.tile_at(SizeClass::Boulder, centre).is_some() {
+        let known = known(tiles, centre, half);
+        if known > self.known {
             let solids = crate::plants::solids(tiles, centre, half);
             self.party.range_mut().stand(solids);
-            self.rocks = true;
+            self.known = known;
         }
     }
+}
+
+/// How many of the tiles with trunks and rocks within `half` of `centre`, a tile's side at most,
+/// are there: looked for in the middle and the corners.
+fn known(tiles: &PlantTiles, centre: DVec2, half: f64) -> usize {
+    let corners = [(0., 0.), (-1., -1.), (1., -1.), (-1., 1.), (1., 1.)];
+    [SizeClass::Tree, SizeClass::Boulder]
+        .into_iter()
+        .flat_map(|class| corners.map(|(x, z)| (class, centre + DVec2::new(x, z) * half)))
+        .filter(|(class, p)| tiles.tile_at(*class, *p).is_some())
+        .count()
 }
 
 /// The tile a party sets out in.
@@ -51,6 +76,8 @@ pub(super) struct Setting<'a> {
     pub centre: DVec2,
     pub half: f64,
     pub plants: &'a [timefly_core::vegetation::place::Plant],
+    /// Where a settlement has cleared the ground.
+    pub cleared: &'a dyn Fn(f64, f64) -> bool,
 }
 
 impl Setting<'_> {
@@ -69,6 +96,17 @@ impl Setting<'_> {
         )
     }
 
+    /// Where the herd met at `spot` may go: past its tile, but not into a village.
+    fn home(&self, spot: DVec2) -> Range {
+        Range::new(
+            spot,
+            HOME_M,
+            crate::plants::solids(self.tiles, spot, HOME_M),
+            |p| self.ground(p),
+            |p| near_drawn_water(&self.view.grid, p.x, p.y) || (self.cleared)(p.x, p.y),
+        )
+    }
+
     fn limbs(&self, kind: usize) -> Vec<limbs::Limb> {
         limbs::limbs(self.models.parts[kind].iter().map(|p| p.motion))
     }
@@ -78,8 +116,28 @@ fn height(view: &PlantView, p: DVec2) -> f64 {
     f64::from(drawn_ground_m(&view.grid, &view.settings, p.x, p.y, 0))
 }
 
-/// Sends the animal of `placement` on its way, with those it hunts with and their prey. False
-/// for one that stays where it is.
+/// What sets out from `start`, if it doesn't stay where it is.
+fn party(setting: &Setting, start: Start) -> Option<Party> {
+    if start.kind == horses::HORSE {
+        let limbs = setting.limbs(start.kind);
+        return Party::herd(setting.home(start.at), &limbs, start);
+    }
+    let first = setting.plants.first()?;
+    if start.kind >= cenozoic::BASE || setting.limbs(start.kind).is_empty() {
+        return None;
+    }
+    let stage = Stage {
+        age: setting.view.grid.spec.snapshot,
+        realm: timefly_wildlife::realm(&land(setting.view), first),
+        range: setting.range(),
+        plants: setting.plants,
+        limbs: &|kind| setting.limbs(kind),
+    };
+    Party::new(stage, start)
+}
+
+/// Sends the animal of `placement` on its way, with those it hunts with and their prey, or with
+/// its herd. False for one that stays where it is.
 pub(super) fn set_out(
     commands: &mut Commands,
     setting: &Setting,
@@ -96,19 +154,6 @@ pub(super) fn set_out(
     else {
         return false;
     };
-    let Some(first) = setting.plants.first() else {
-        return false;
-    };
-    if kind >= cenozoic::BASE || setting.limbs(kind).is_empty() {
-        return false;
-    }
-    let stage = Stage {
-        age: setting.view.grid.spec.snapshot,
-        realm: timefly_wildlife::realm(&land(setting.view), first),
-        range: setting.range(),
-        plants: setting.plants,
-        limbs: &|kind| setting.limbs(kind),
-    };
     let start = Start {
         kind,
         at: at.xz(),
@@ -116,7 +161,7 @@ pub(super) fn set_out(
         seed,
         marked,
     };
-    let Some(party) = Party::new(stage, start) else {
+    let Some(party) = party(setting, start) else {
         return false;
     };
     let id = commands.spawn(ChildOf(setting.tile)).id();
@@ -140,6 +185,8 @@ pub(super) fn set_out(
     // The name the picture tool finds it by.
     let name = if party.is_hunt() {
         "Hunt".to_owned()
+    } else if party.is_herd() {
+        "Horse herd".to_owned()
     } else {
         format!("{:?} roaming", Ancient::ALL[kind])
     };
@@ -151,7 +198,7 @@ pub(super) fn set_out(
             party,
             figures,
             beasts,
-            rocks: false,
+            known: 0,
         },
     ));
     true
@@ -175,7 +222,7 @@ pub(super) fn advance(
     for (mut roaming, mut place) in &mut parties {
         let centre = roaming.party.range().centre();
         if centre.distance(view.camera_local_m.xz()) <= NEAR_M {
-            roaming.look_for_rocks(&tiles);
+            roaming.look_for_solids(&tiles);
             let bellows = if dt > 0. {
                 roaming.party.advance(dt)
             } else {

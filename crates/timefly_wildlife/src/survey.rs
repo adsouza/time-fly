@@ -6,7 +6,7 @@
 
 use super::{
     animal_scale, bamboo, bears, boughs, cenozoic, clearance, desert, drinking, encounter, fauna,
-    feeding_site, herds, modern, near_drawn_water, sightings::Sighting,
+    feeding_site, herds, horses, modern, near_drawn_water, sightings::Sighting,
 };
 use bevy_math::{DVec3, Quat, Vec3, Vec3Swizzles};
 use timefly_core::fauna::Creature;
@@ -153,7 +153,8 @@ fn survey(plan: &mut Plan) {
     let Some(kind) = kind else {
         return;
     };
-    if kind >= modern::BASE && posed(plan, kind, first) {
+    // Herds that roam wider than a tile stand only where they are marked.
+    if horses::is_horse(kind) || kind >= modern::BASE && posed(plan, kind, first) {
         return;
     }
     let scale = animal_scale(kind);

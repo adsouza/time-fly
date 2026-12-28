@@ -6,7 +6,7 @@
 // Every part takes soft gradients: darker toward the feet and along the back, and a paler belly
 // (`look.under`). The striped and spotted species add their markings: zebra stripes across the
 // body and rings round the legs, broken tiger stripes, leopard rosettes (solid spots on the
-// legs), and giraffe patches parted by pale lines. Markings finer than a pixel fade to their
+// legs), giraffe patches parted by pale lines, and a pinto's big white patches. Markings finer than a pixel fade to their
 // average tint, so a far-off zebra greys instead of shimmering.
 //
 // Under it all lies the skin (`look.skin`): fur streaks running back along the body and down
@@ -25,6 +25,7 @@ const ZEBRA: f32 = 1.0;
 const TIGER: f32 = 2.0;
 const LEOPARD: f32 = 3.0;
 const GIRAFFE: f32 = 4.0;
+const PIED: f32 = 5.0;
 
 // The skin codes (coat.rs `Skin::code`).
 const FUR: f32 = 1.0;
@@ -149,6 +150,11 @@ fn markings(kind: f32, p: vec3<f32>) -> f32 {
         let fill = 1.0 - cover(e, 0.14, fwidth(e), 0.2);
         let legs = smoothstep(look.shape.y * 0.35, look.shape.y, p.y);
         return fill * legs;
+    }
+    if kind == PIED {
+        // Big patches with ragged edges, one or two to a flank and different on either side.
+        let v = noise(p * freq + 5.3) + 0.16 * noise(p * 9.0);
+        return 1.0 - cover(v, 0.04, fwidth(v), 0.5);
     }
     return 0.0;
 }
