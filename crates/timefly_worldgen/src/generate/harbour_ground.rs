@@ -1,6 +1,7 @@
-//! Lays the fine ground along harbour shores ([`FineShore`]) once the works are graded.
+//! Lays the fine ground along the shores of harbours and coastal cities ([`FineShore`]) once the
+//! works are graded.
 //!
-//! The harbour survey ([`coastmask::harbours`]) places a shore to within some 10 m, but the
+//! Their survey ([`coastmask::fine_land_m`]) places a shore to within some 10 m, but the
 //! region's texels lie 293 m apart, so all they keep of it is which side each one is on. A cell
 //! near the shore gets a page of heights from the survey's distance itself: the ground meets the
 //! sea where the survey says, as a quay or a steep bank does, and takes on the texels' own height
@@ -13,7 +14,7 @@
 use std::collections::BTreeMap;
 
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
-use timefly_core::hydrology::coastmask::harbours;
+use timefly_core::hydrology::coastmask::{self, harbours};
 use timefly_core::region::BLEND_APRON_TEXELS;
 use timefly_core::region::fine_shore::{FineShore, SHORE_CELLS, SHORE_NODES, SHORE_PAGE};
 use timefly_core::region::frame::FrameBasis;
@@ -93,9 +94,12 @@ impl Window {
         (row - self.first[1]) * self.size[0] + col - self.first[0]
     }
 
-    /// Whether the era's sea stands where the survey's does, by the texels far from the shore.
+    /// Whether the era's sea stands where the survey's does, by the texels far from the shore:
+    /// nearly all of them, and most of those in the survey's water. The survey has the St
+    /// Lawrence at Montreal as sea, and the region a river 15 m up.
     fn agrees(&self, field: &Field) -> bool {
-        let (mut agree, mut open) = (0u32, 0u32);
+        // Of the land and of the water: how many agree, and how many there are.
+        let mut sides = [[0u32; 2]; 2];
         for (k, land) in self.land_m.iter().enumerate() {
             let Some(m) = land.filter(|m| m.abs() > OPEN_M) else {
                 continue;
@@ -103,10 +107,14 @@ impl Window {
             let i = (self.first[1] + k / self.size[0]) * field.res() as usize
                 + self.first[0]
                 + k % self.size[0];
-            open += 1;
-            agree += u32::from(sea(field, i) == (m < 0.0));
+            let wet = m < 0.0;
+            let [agree, open] = &mut sides[usize::from(wet)];
+            *open += 1;
+            *agree += u32::from(sea(field, i) == wet);
         }
-        f64::from(agree) >= AGREEING * f64::from(open)
+        let share = |of: [u32; 2], least: f64| f64::from(of[0]) >= least * f64::from(of[1]);
+        let [land, water] = sides;
+        share([land[0] + water[0], land[1] + water[1]], AGREEING) && share(water, 0.5)
     }
 }
 
@@ -197,13 +205,13 @@ fn page(
     })
 }
 
-/// Lays the fine shores of every harbour box the region draws, and keeps the relief off them.
+/// Lays the fine shores of every harbour and city box the region draws, and keeps the relief off them.
 pub(super) async fn lay(grid: &mut RegionGrid, checkpoint: &mut impl Checkpoint) {
     let basis = grid.spec.frame().basis();
     let year = grid.spec.snapshot.year();
-    let survey = |x: f64, z: f64| harbours::land_m(basis.local_to_dir(x, z), year);
+    let survey = |x: f64, z: f64| coastmask::fine_land_m(basis.local_to_dir(x, z), year);
     let mut cells = BTreeMap::new();
-    for bbox in harbours::boxes() {
+    for bbox in coastmask::fine_boxes() {
         let Some(mut window) = Window::of(grid, &basis, bbox) else {
             continue;
         };
