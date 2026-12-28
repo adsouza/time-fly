@@ -366,6 +366,11 @@ def test_model_windows_cover_every_catalog_anchor():
     assert [site["id"] for site in natural] == [
         "semuc-champey", "millpu", "rotomahana", "huanglong", "pamukkale", "plitvice"
     ]
+    arctic = json.loads((ROOT / "data/buildings/modern/arctic.json").read_bytes())
+    assert [site["id"] for site in arctic] == ["murmansk", "norilsk", "talnakh", "tromso"]
+    for site in arctic:
+        boxes = routes["arctic-" + site["id"]]
+        assert all(covers(boxes, (lat, lon)) for _, lat, lon in site["sites"])
     neighbourhoods = json.loads(
         (ROOT / "data/buildings/modern/neighbourhoods.json").read_bytes()
     )
@@ -577,12 +582,12 @@ def test_shipped_approaches():
         key
         for key, _, _ in routes
         if not key.startswith(
-            ("district-", "model-", "travel-", "natural-", "neighbourhood-", "gap-", "historic-")
+            ("district-", "model-", "travel-", "natural-", "neighbourhood-", "gap-", "historic-", "arctic-")
         )
     ]
     assert len({key.rsplit("-", 1)[0] for key in original}) == 104
     assert len(original) == 109
-    assert len(routes) == len(audit["approaches"]) == 1613
+    assert len(routes) == len(audit["approaches"]) == 1617
     assert len({key for key, _, _ in routes}) == len(routes)
     assert audit["district_margins_m"] == [5000, 7000]
     cursor = total = size = 0
@@ -640,6 +645,8 @@ def test_shipped_approaches():
             )
         if key.startswith(("model-", "travel-", "natural-", "neighbourhood-", "gap-", "historic-")):
             assert centre["half_width_m"] == (7000 if key == "travel-t118" else 5000)
+        elif key.startswith("arctic-"):
+            assert 3000 <= centre["half_width_m"] <= 7500
         elif key.startswith("district-"):
             assert centre["half_width_m"] == 5000
             _check_district(key, centre["target"], boxes, assets, index)

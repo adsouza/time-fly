@@ -1628,6 +1628,8 @@ year, and from then on from `culture/cities/world_cities.json`, made from this f
   These smaller sizes are estimates, good enough to rank names by and nothing else.
 - [`world_names.json`](culture/cities/world_names.json) holds names checked by hand: spellings,
   names given up since 1950 (Rangoon, Stanleyville) and the years planned cities began (Brasília).
+  It also corrects the people of villages that took a big namesake's: Nakhodka on the Taz (2,676,
+  not the Pacific port's 159,551) and the station of Boyarka on the Kheta (10, a guess).
 - A city takes the OpenHistoricalMap survey's name for the year wherever the survey has a record of
   it. The survey has none of Delhi, Bangkok, Jakarta, Lahore, Wuhan and several thousand smaller
   places at Present, which show under this table's names. So does a city whose survey name was given
@@ -1803,7 +1805,10 @@ epoch's grid is one 9 GB file in the [same bucket](https://registry.opendata.aws
 uv run --script tools/bakers/bake_ghsl_people.py data/culture/cities data/culture/cities/ghsl_people.json
 ```
 
-[Regional city centres](culture/cities/regional_centres.json) also participate in the nearest-city allocation. These identify contemporary towns independently of their ancient settlements and population series, and Kitchener, a city under the anchors' cutoff that surrounds a landmark (the University of Waterloo). Their occupied cells come from each satellite epoch. At Siem Reap the 1990 survey splits the town into small built clusters. The bake keeps those clusters within the documented two-kilometre urban core and applies the usual built-share cutoff to every pixel.
+To add a few cities without reading every block again, name them in `GHSL_ONLY` (comma-separated): both
+bakes then keep every row of the file that is there and add or redo only those, so fetch the pinned files first.
+
+[Regional city centres](culture/cities/regional_centres.json) also participate in the nearest-city allocation. These identify contemporary towns independently of their ancient settlements and population series, and Kitchener, a city under the anchors' cutoff that surrounds a landmark (the University of Waterloo), and the cities beyond the Arctic circle under it: Norilsk, its northern district Talnakh, and Tromsø. (Murmansk is a [recorded city](culture/cities/historical_towns.json), from its founding in 1916.) The population grid undercounts Norilsk, at 28,008 people in 2025 and Talnakh at 26,900. Their occupied cells come from each satellite epoch. At Siem Reap the 1990 survey splits the town into small built clusters. The bake keeps those clusters within the documented two-kilometre urban core and applies the usual built-share cutoff to every pixel.
 
 The anchors cover the big cities the population tables miss or that outgrew their historic
 city's 25 km: every urban centre of 500,000 people or more in 2025 in the Joint Research Centre's

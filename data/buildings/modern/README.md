@@ -36,6 +36,10 @@ The 11 [neighbourhood surveys](neighbourhoods.json) fill gaps inside US metros t
 
 The 31 [city gap surveys](city-gaps.json) cover well-known places that fell outside the existing squares in 18 surveyed cities outside the US. Each spans 10 km × 10 km and lists the places it must reach, with a 1 km margin. They add Makati, BGC, Ortigas and the Mall of Asia in Manila, HITEC City, Golconda Fort and Hussain Sagar in Hyderabad, Gurgaon and Noida near Delhi, Powai and Haji Ali in Mumbai, Koregaon Park in Pune, Koramangala, Whitefield and Electronic City in Bengaluru, and Kalighat, Dakshineswar, Belur Math and New Town in Kolkata. Others reach the Jeddah Corniche and its Formula One circuit, Lekki, Ikoyi and Ikeja in Lagos, VDNKh, Ostankino, Kolomenskoye and Tsaritsyno in Moscow, Barra da Tijuca in Rio, El Poblado and Comuna 13 in Medellín, Castelão and Praia do Futuro in Fortaleza, Tlaquepaque and Zapopan near Guadalajara, San Pedro Garza García near Monterrey, Clifton in Karachi, Tajrish and Darband in Tehran, and Robben Island and Muizenberg near Cape Town. They come after the neighbourhood surveys in the bake order.
 
+## Arctic cities
+
+The four [Arctic surveys](arctic.json) cover the cities beyond the polar circle, whose windows are lit in the [polar night](../../../ARCHITECTURE.md): Murmansk (15 km × 15 km), Norilsk (10 km × 10 km) with its northern district Talnakh (6 km × 6 km), and Tromsø (12 km × 12 km). They hold 7,949, 2,976, 1,032 and 19,260 buildings, with their sheds. They come last in every bake.
+
 ## Geometry and heights
 
 The bake selects the largest polygon of each parent footprint with an area of at least 36 m². It joins [building parts](https://docs.overturemaps.org/schema/reference/buildings/building_part/) to that parent by Overture ID. Parts must intersect the parent and have a plausible top above their base. Each polygon down to 0.1 m² can supply a separate volume, including a narrow mast. A reported parent height takes precedence if the parts provide only floor counts or describe a lower annex.
