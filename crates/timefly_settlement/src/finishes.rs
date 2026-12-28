@@ -27,10 +27,12 @@ pub enum Finish {
     CarvedStone,
     /// Limewash under the plain clay tiles of the houses around.
     Friary,
+    /// North China's walls and flat roofs of plastered loess, yellow-buff.
+    Loess,
 }
 
 impl Finish {
-    pub const ALL: [Self; 18] = [
+    pub const ALL: [Self; 19] = [
         Self::Cedar,
         Self::Vermilion,
         Self::WhiteTile,
@@ -49,6 +51,7 @@ impl Finish {
         Self::Limestone,
         Self::CarvedStone,
         Self::Friary,
+        Self::Loess,
     ];
 
     /// The finish `d` is drawn in, or `None` where it takes its kit's own materials (the town
@@ -59,7 +62,7 @@ impl Finish {
         use Design::*;
         Some(match d {
             TerraceHouse | ParapetHouse | GableHouse | JettyHouse | MansardHouse | TileHouse
-            | ParishChurch | MayaHouse | MayaRange => return None,
+            | ParishChurch | MayaHouse | MayaRange | ShopHouse => return None,
             Hayrick | Barn | Granary | Stockyard | Minka | Longhouse | WoodlandHouse | Stave
             | Turf => Self::Timber,
             Hanok | CastleKeep | ChineseHouse | TimberFrame => Self::WhiteTile,
@@ -85,6 +88,7 @@ impl Finish {
             Factory => Self::FactoryBrick,
             Silo | Maya | Aztec | BallCourt | RoundChurch => Self::Lime,
             Friary => Self::Friary,
+            EarthHouse => Self::Loess,
             Bagan | Basilica | Aqueduct | Byzantine | RockChurch => Self::Brick,
             StonePagoda | SplitGate | Borobudur | Kancha | Terrace | Theatre | Arena | Gothic
             | Romanesque | Castle | Enclosure | ConicalTower | Greyfriars => Self::Granite,
@@ -125,6 +129,7 @@ impl Finish {
             Self::Limestone => (Whitewash, [0.92, 0.90, 0.85], RoofTile, slate),
             Self::CarvedStone => (Stone, [1.9, 1.7, 1.36], Stone, [1.8, 1.62, 1.3]),
             Self::Friary => (Whitewash, neutral, RoofTile, neutral),
+            Self::Loess => (MudPlaster, [1.02, 1., 0.94], MudPlaster, [0.88, 0.9, 0.9]),
         };
         let mut family = base.clone();
         for material in &mut family.materials {

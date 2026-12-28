@@ -153,6 +153,54 @@ fn maya_range(b: &mut Builder) {
     b.block([0., 0.95, 0.], [0.96, 0.05, 0.84], Roof);
 }
 
+/// The solids of north China's earth house ([`earth_house`]): its rooms and their roof, the ell and
+/// its roof, and the yard's two walls.
+const EARTH_HOUSE: [Solid; 6] = [
+    Solid::new([0., -0.2], [0.48, 0.28], [0., 0.94]),
+    Solid::new([0., -0.2], [0.5, 0.3], [0.92, 1.]),
+    Solid::new([0.32, 0.27], [0.16, 0.2], [0., 0.74]),
+    Solid::new([0.32, 0.27], [0.18, 0.22], [0.73, 0.8]),
+    Solid::new([-0.17, 0.46], [0.31, 0.025], [0., 0.5]),
+    Solid::new([-0.455, 0.27], [0.025, 0.2], [0., 0.5]),
+];
+
+/// North China's earth house: a low range of rooms under a flat roof of beaten earth, a lower ell
+/// beside the yard, and the yard's wall.
+fn earth_house(b: &mut Builder) {
+    let openings = [
+        Openings::Windows,
+        Openings::None,
+        Openings::Windows,
+        Openings::None,
+        Openings::None,
+        Openings::None,
+    ];
+    for (k, (s, holes)) in EARTH_HOUSE.iter().zip(openings).enumerate() {
+        b.openings = holes;
+        let part = if matches!(k, 1 | 3) { Roof } else { Wall };
+        b.block([s.centre[0], s.y[0], s.centre[1]], s.size(), part);
+    }
+    b.openings = Openings::None;
+}
+
+/// A shop of a south Chinese market town: an open front behind posts under a skirt of tiles, a
+/// storey of timber and plaster over it, and a gabled roof along the street (the front is +z).
+fn shop_house(b: &mut Builder) {
+    b.openings = Openings::Door;
+    b.block([0., 0., -0.07], [0.94, 0.5, 0.8], Wall);
+    b.openings = Openings::None;
+    for x in [-0.44, -0.15, 0.15, 0.44] {
+        b.block([x, 0., 0.43], [0.045, 0.46, 0.045], Roof);
+    }
+    b.hip([1., 1.], [0.92, 0.72], 0.43, 0.54, Roof);
+    b.openings = Openings::TimberWall;
+    b.block([0., 0.5, -0.05], [0.94, 0.3, 0.74], Wall);
+    b.openings = Openings::None;
+    let mut roof = Builder::default();
+    roof.hip([1., 0.88], [0.98, 0.035], 0.78, 1., Roof);
+    b.append(roof, 0., -0.05);
+}
+
 /// A pueblo's set-back storeys, a terraced hill, or a mound with a house on top.
 fn stepped(b: &mut Builder, design: Design) {
     b.steps(
@@ -231,6 +279,7 @@ pub fn open_solids(design: Design) -> Option<Vec<Solid>> {
             s.push(Solid::new([0.; 2], [0.5; 2], [0.69, 1.]));
             s
         }
+        EarthHouse => EARTH_HOUSE.to_vec(),
         // The platform, the walls and the thatch over them.
         MayaHouse => {
             let wall = (0.5 - super::ROOF_OVERHANG) * MAYA_HOUSE;
@@ -946,6 +995,8 @@ pub fn mesh(design: Design) -> Mesh {
         }
         MayaHouse => maya_house(&mut b),
         MayaRange => maya_range(&mut b),
+        EarthHouse => earth_house(&mut b),
+        ShopHouse => shop_house(&mut b),
         BallCourt | Kancha | Enclosure => {
             b.wings(if design == Enclosure { 0.12 } else { 0.24 }, 1.);
             if design != BallCourt {
