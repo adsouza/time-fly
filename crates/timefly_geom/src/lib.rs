@@ -383,7 +383,7 @@ pub fn shaded_mesh_in(layers: &[(Builder, [u8; 3])], height: f32) -> Mesh {
 }
 
 /// Bake small multi-colour details into one draw using vertex colours.
-pub fn coloured_mesh<const N: usize>(parts: [(Builder, [u8; 3]); N]) -> Mesh {
+pub fn coloured_mesh(parts: impl IntoIterator<Item = (Builder, [u8; 3])>) -> Mesh {
     let mut layers = parts.into_iter().map(|(b, [r, g, blue])| {
         let mut m = b.mesh();
         let value = Color::srgb_u8(r, g, blue).to_linear().to_f32_array();

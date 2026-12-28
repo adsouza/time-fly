@@ -26,6 +26,7 @@ use timefly_core::settlement::city::street_detail::{
 use timefly_core::settlement::city::survey::MappedBlocks;
 use timefly_geom::Builder;
 
+pub mod bike_racks;
 mod generic;
 mod shop_props;
 mod shopfronts;
@@ -182,6 +183,12 @@ pub enum Piece {
         emblem: PharmacyEmblem,
         wire_to: Option<Vec3>,
     },
+    /// A bicycle rack and the bicycles in it, its ends on the pavement at `ends`
+    /// ([`bike_racks`]). The shell draws it from its kind's shared mesh, not in [`model`].
+    BikeRack {
+        ends: [Vec3; 2],
+        kind: bike_racks::RackKind,
+    },
     /// A golf green's flag, standing in its hole at `at` ([`crate::golf`]).
     Flag { at: Vec3 },
 }
@@ -195,6 +202,7 @@ impl Piece {
             | Piece::Bumpout { edge, .. } => (edge[0] + edge[1]) * 0.5,
             Piece::Paint { corners, .. } => (corners[0] + corners[2]) * 0.5,
             Piece::Wire { a, b, .. } => (*a + *b) * 0.5,
+            Piece::BikeRack { ends, .. } => (ends[0] + ends[1]) * 0.5,
             Piece::Signal { at, .. }
             | Piece::BusStop { at, .. }
             | Piece::StreetLamp { at, .. }
@@ -1198,6 +1206,7 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
                 );
             }
             Piece::Flag { at } => flag_model(&mut out, *at - o),
+            Piece::BikeRack { .. } => {}
         }
     }
     out
