@@ -17,7 +17,7 @@ use bevy::prelude::*;
 use timefly_core::discoveries::Find;
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::geo::{GeoDir, geo_to_render};
-use timefly_core::landmarks::canals::{Piece, for_region, shipped_courses};
+use timefly_core::landmarks::canals::{Piece, for_region, shipped_courses, shoal_m};
 use timefly_core::maritime::harbours::Berth;
 use timefly_core::maritime::motion::{slot_seed, sway};
 use timefly_core::maritime::rounds::{Channel, Service, Traffic, traffic};
@@ -106,7 +106,10 @@ fn local(spec: &RegionSpec, at: GeoDir) -> Option<DVec2> {
 /// lead into; with the reach each canal is of.
 fn channels(place: &BoatingPlace, pieces: &[Piece], spec: &RegionSpec) -> Vec<(String, Channel)> {
     let canals = pieces.iter().filter(|p| place.holds(&p.reach)).map(|p| {
-        let half_m = (0..p.points.len()).map(|i| p.half_width(i)).collect();
+        // Clear of a sloping bank's foot.
+        let half_m = (0..p.points.len())
+            .map(|i| (p.half_width(i) - shoal_m(p)).max(0.5))
+            .collect();
         let canal = Channel {
             points: p.points.clone(),
             half_m,
@@ -524,14 +527,38 @@ mod tests {
         out
     }
 
-    /// The hull's middle line and its sides amidships.
+    /// The hull's outline, sixteen points round it.
     fn marks((p, h): &(Pose, Hull)) -> Vec<DVec2> {
-        let across = DVec2::new(-p.heading.y, p.heading.x) * h.beam_m * 0.45;
-        let along = p.heading * h.length_m * 0.46;
-        (-4..=4)
-            .map(|k| p.at_m + along * (f64::from(k) / 4.0))
-            .chain([p.at_m + across, p.at_m - across])
+        const N: usize = 8;
+        let across = DVec2::new(-p.heading.y, p.heading.x) * h.beam_m * 0.5;
+        let along = p.heading * h.length_m * 0.5;
+        // Narrowing to both ends, a water bus only close to them.
+        let fullness = if h.length_m > 15.0 { 7.0 } else { 2.3 };
+        let edge = |k: usize, side: f64| {
+            let u = (k as f64 / N as f64 * 2.0 - 1.0) * side;
+            p.at_m + along * u + across * side * (1.0 - u.abs().powf(fullness))
+        };
+        (0..N)
+            .map(|k| edge(k, 1.0))
+            .chain((0..N).map(|k| edge(k, -1.0)))
             .collect()
+    }
+
+    /// How far (m) apart two outlines are, 0 where one is in the other.
+    fn between(a: &[DVec2], b: &[DVec2]) -> f64 {
+        let outside = |ring: &[DVec2], p: DVec2| {
+            let (mut near, mut inside) = (f64::MAX, true);
+            for (k, &from) in ring.iter().enumerate() {
+                let edge = ring[(k + 1) % ring.len()] - from;
+                let t = ((p - from).dot(edge) / edge.length_squared()).clamp(0.0, 1.0);
+                near = near.min(p.distance(from + edge * t));
+                inside &= edge.perp_dot(p - from) <= 0.0;
+            }
+            if inside { 0.0 } else { near }
+        };
+        let one = a.iter().map(|&p| outside(b, p));
+        one.chain(b.iter().map(|&p| outside(a, p)))
+            .fold(f64::MAX, f64::min)
     }
 
     /// Each era has its own boats, all of them on the water of its canals and never in one another.
@@ -597,10 +624,8 @@ mod tests {
                     if one.0.at_m.distance(other.0.at_m) > 40.0 {
                         continue;
                     }
-                    let apart = (one.1.beam_m + other.1.beam_m) * 0.3;
-                    let near = a.iter().flat_map(|p| b.iter().map(|q| p.distance(*q)));
-                    let near = near.fold(f64::MAX, f64::min);
-                    assert!(near > apart, "{year}: two boats {near} m apart");
+                    let near = between(a, b);
+                    assert!(near > 0.1, "{year}: two boats {near} m apart");
                 }
             }
         }

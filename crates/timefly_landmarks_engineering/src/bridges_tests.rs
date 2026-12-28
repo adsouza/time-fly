@@ -205,14 +205,16 @@ fn bad_parameters_build_nothing() {
     assert!(suspension_bridge(&p, Lod::Full).is_none());
 }
 
-/// The shipped Golden Gate Bridge stage.
+/// The Golden Gate Bridge as it is now.
 fn golden_gate() -> Map<String, Value> {
     timefly_core::landmarks::table::shipped()
         .entries
         .iter()
         .find(|e| e.id == "golden-gate-bridge")
         .expect("the Golden Gate Bridge entry")
-        .stages[0]
+        .stages
+        .last()
+        .expect("a stage")
         .json()
 }
 
@@ -229,7 +231,7 @@ fn a_steel_bridge_stands_on_painted_legs_and_struts() {
         assert!(!colours.contains(&MASONRY) && !colours.contains(&promenade::BOARDS));
         let top = m.triangles().flatten().map(|p| p.y).fold(0.0, f32::max);
         assert!((top - 227.4).abs() < 0.01, "{lod:?} {top}");
-        assert!(m.colliders.len() < 450, "{} colliders", m.colliders.len());
+        assert!(m.colliders.len() < 650, "{} colliders", m.colliders.len());
     }
     // The road passes between the legs, under the lowest strut over it, and the fly bounces
     // off the legs and the struts.
@@ -563,4 +565,156 @@ fn brooklyns_approaches_are_paved_and_have_no_steps() {
             "{lod:?} {lo} {hi}"
         );
     }
+}
+
+/// The Golden Gate Bridge's stage `i`, and its measures.
+fn golden_gate_stage(i: usize) -> (Map<String, Value>, Bridge) {
+    let table = timefly_core::landmarks::table::shipped();
+    let entry = table
+        .entries
+        .iter()
+        .find(|e| e.id == "golden-gate-bridge")
+        .expect("the Golden Gate Bridge entry");
+    let p = entry.stages[i].json();
+    let br = crate::models::from_json(&p)
+        .and_then(|(t, seat)| Bridge::from_params(&t, &seat))
+        .expect("the shipped parameters make a bridge");
+    (p, br)
+}
+
+/// The points of the meshes of one colour.
+fn points_of(m: &Model, colour: [u8; 3]) -> Vec<Vec3> {
+    m.meshes()
+        .iter()
+        .filter(|(c, _)| *c == colour)
+        .flat_map(|(_, mesh)| {
+            mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+                .and_then(|a| a.as_float3())
+                .expect("positions")
+                .iter()
+                .map(|p| Vec3::from(*p))
+                .collect::<Vec<_>>()
+        })
+        .collect()
+}
+
+/// Tony, 2026-12-27: the Golden Gate Bridge has a walkway along one side and a bicycle path along
+/// the other. Both run from end to end, and round the outside of the towers' legs.
+#[test]
+fn a_path_runs_along_each_side_of_the_golden_gate_bridge() {
+    let (p, br) = golden_gate_stage(1);
+    let [kerb, edge] = br.path_edges().unwrap();
+    let pass = br.pass().unwrap();
+    let [e0, e1] = br.ends_x();
+    for lod in [Lod::Full, Lod::Mid, Lod::Far] {
+        let m = suspension_bridge(&p, lod).unwrap();
+        let path = points_of(&m, side_paths::PATH);
+        for side in [-1.0f32, 1.0] {
+            let xs = path
+                .iter()
+                .filter(|q| q.z * side > 0.0)
+                .map(|q| q.x - br.shift);
+            let (lo, hi) = xs.fold((f32::MAX, f32::MIN), |(a, b), x| (a.min(x), b.max(x)));
+            assert!((lo - e0).abs() < 0.1 && (hi - e1).abs() < 0.1, "{lod:?}");
+        }
+        // No asphalt lies under them.
+        let road = points_of(&m, ROAD);
+        assert!(road.iter().all(|q| q.z.abs() <= kerb + 0.01), "{lod:?}");
+    }
+    let [a0, a1] = br.anchors_x();
+    // The fly stands on a path all along it, and walks round each leg without meeting it.
+    let m = suspension_bridge(&p, Lod::Full).unwrap();
+    let stands = |x: f32, z: f32| {
+        let q = Vec3::new(x + br.shift, br.path_top(x), z);
+        let on = |up: f32| m.colliders.iter().any(|c| inside(c, q + Vec3::Y * up));
+        // On the sloping approaches the deck's boxes carry it, in steps of a metre.
+        let (under, over) = if (a0..=a1).contains(&x) {
+            (0.1, 1.0)
+        } else {
+            (0.3, 1.2)
+        };
+        assert!(on(-under), "nothing to stand on at {q}");
+        assert!(!on(over), "something in the way at {q}");
+    };
+    let legs: Vec<f32> = br.towers_x().to_vec();
+    for side in [-1.0f32, 1.0] {
+        for x in samples(e0 + 1.0, e1 - 1.0, 5.0) {
+            if legs.iter().all(|t| (x - t).abs() > pass.near) {
+                stands(x, side * (kerb + edge) / 2.0);
+            }
+        }
+        for t in &legs {
+            for along in [-1.0f32, 1.0] {
+                stands(t + along * (pass.near + 1.0), side * (edge + 2.0));
+            }
+            for x in [-6.0, 0.0, 6.0] {
+                stands(t + x, side * (pass.inner + 1.0));
+            }
+        }
+    }
+}
+
+/// The suspenders hang outside the paths, and none comes down where a path turns out round a
+/// tower.
+#[test]
+fn no_suspender_stands_in_a_path() {
+    let (_, br) = golden_gate_stage(1);
+    let [_, edge] = br.path_edges().unwrap();
+    let pass = br.pass().unwrap();
+    assert!(br.cables.iter().all(|z| z.abs() > edge));
+    for x in br.suspender_xs() {
+        for t in br.towers_x() {
+            assert!((x - t).abs() > pass.far, "a suspender at {x}, tower {t}");
+        }
+    }
+}
+
+/// The railings between the paths and the traffic came in 2003; the outer ones were always there.
+#[test]
+fn the_golden_gate_paths_gain_a_railing_beside_the_traffic() {
+    let rails = |stage: usize, inner: bool| {
+        let (p, br) = golden_gate_stage(stage);
+        let [kerb, edge] = br.path_edges().unwrap();
+        let z = if inner { kerb } else { edge };
+        points_of(
+            &suspension_bridge(&p, Lod::Full).unwrap(),
+            INTERNATIONAL_ORANGE,
+        )
+        .into_iter()
+        .filter(|q| {
+            let up = q.y - br.path_top(q.x - br.shift);
+            q.x.abs() < 300.0 && (q.z.abs() - z).abs() < 0.2 && (1.2..1.5).contains(&up)
+        })
+        .count()
+    };
+    assert_eq!(rails(0, true), 0);
+    assert!(rails(0, false) > 200 && rails(1, false) > 200 && rails(1, true) > 200);
+}
+
+/// The bicycle symbols lie on the west path alone.
+#[test]
+fn the_bicycle_path_is_the_west_one() {
+    let (p, br) = golden_gate_stage(1);
+    let [kerb, edge] = br.path_edges().unwrap();
+    let paint = points_of(
+        &suspension_bridge(&p, Lod::Full).unwrap(),
+        side_paths::PAINT,
+    );
+    // The model's +x is north, so west is -z.
+    assert!(paint.len() > 1000);
+    assert!(paint.iter().all(|q| q.z < -kerb && q.z > -edge));
+}
+
+/// A masonry bridge, or a roadway as wide as the deck, has no room for the paths.
+#[test]
+fn paths_that_do_not_fit_make_no_bridge() {
+    let (mut p, _) = golden_gate_stage(1);
+    p["side_paths"]["roadway_m"] = 27.0.into();
+    assert!(suspension_bridge(&p, Lod::Far).is_none());
+    let mut p = brooklyn();
+    p.insert(
+        "side_paths".into(),
+        serde_json::json!({"roadway_m": 15.0, "at_towers_m": 2.3}),
+    );
+    assert!(suspension_bridge(&p, Lod::Far).is_none());
 }

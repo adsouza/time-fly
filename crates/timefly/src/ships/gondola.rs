@@ -13,7 +13,8 @@ use timefly_geom::{Builder, taper};
 use super::KitHeights;
 use super::below::painted;
 use super::craft::{
-    Craft, Dress, Finish, Hat, Layers, Lines, Rower, RowerAt, linear, oar_mesh, person_mesh,
+    Craft, Dress, FLOOR_M, Finish, Hat, Layers, Lines, Rower, RowerAt, linear, oar_mesh,
+    person_mesh,
 };
 
 /// What stands amidships.
@@ -135,7 +136,8 @@ fn lines(look: &Look, hull: &Hull) -> Lines {
             [0.5, 0.42]
         },
         rise_power: 3.0,
-        rocker_m: if look.ferro { 1.05 } else { 0.75 },
+        // The iron runs down a stem that reaches lower than the stern does.
+        rocker_m: if look.ferro { [1.05, 0.72] } else { [0.75; 2] },
         fullness: 2.3,
         floor: 0.66,
         lopsided_m: if look.shelter == Shelter::Seats {
@@ -170,7 +172,7 @@ fn ferro(b: &mut Builder, l: &Lines) {
         }
     };
     // The neck up the stem.
-    plate(b, &[[-0.03, -0.35], [0.08, -0.3], [0.1, 0.62], [0.0, 0.62]]);
+    plate(b, &[[-0.03, -0.05], [0.08, 0.0], [0.1, 0.62], [0.0, 0.62]]);
     // The cap: an axe head, broad ahead.
     plate(
         b,
@@ -295,7 +297,7 @@ fn awning(matte: &mut Layers, l: &Lines) {
 /// The open boat's furniture: an armchair for two with a tall carved back, a stool on each side,
 /// and a carpet.
 fn seats(gloss: &mut Layers, matte: &mut Layers, metal: &mut Layers, l: &Lines) {
-    let floor = l.at(0.0, 0.0, 0.2, 0.0).y;
+    let floor = FLOOR_M;
     let z0 = l.middle_m(0.0);
     let put = |b: &mut Builder, at: [f32; 3], size: [f32; 3]| {
         let at = Vec3::from_array(at) + Vec3::new(0.0, floor, z0);
