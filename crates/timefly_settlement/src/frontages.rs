@@ -42,6 +42,8 @@ fn cells(a: DVec2, b: DVec2) -> impl Iterator<Item = (i32, i32)> {
 
 /// The widest strip (m) between a divided street's two carriageways: narrower than a lot.
 const MEDIAN_M: f64 = 10.0;
+/// The least share of a street's width that its other carriageway has: a drive beside it has less.
+const CARRIAGEWAY_SHARE: f64 = 0.75;
 /// The sine of the most (about 15°) two carriageways of one street turn from each other.
 const PARALLEL_SIN: f64 = 0.26;
 
@@ -96,8 +98,8 @@ impl StreetFrontages {
     }
 
     /// Whether the way at `p`, running along `axis` and `half` m wide to its edge, has its other
-    /// carriageway on the side `out` points to (unit, across it): a street alongside, the ground
-    /// between them under [`MEDIAN_M`] wide.
+    /// carriageway on the side `out` points to (unit, across it): a street alongside, not much
+    /// narrower, the ground between them under [`MEDIAN_M`] wide.
     pub fn divided(&self, p: DVec2, axis: DVec2, half: f64, out: DVec2) -> bool {
         self.beside(p, half + MEDIAN_M).any(|(a, b, other)| {
             let d = b - a;
@@ -105,6 +107,7 @@ impl StreetFrontages {
             let gap = (a + d * along - p).dot(out) - half - other;
             // Its own line lies half a road away on both sides.
             (0.0..=1.0).contains(&along)
+                && other >= half * CARRIAGEWAY_SHARE
                 && d.normalize().perp_dot(axis).abs() < PARALLEL_SIN
                 && (-half..MEDIAN_M).contains(&gap)
         })
@@ -1254,6 +1257,8 @@ mod tests {
         streets.insert(2, DVec2::new(-50., 0.), DVec2::new(50., 0.), 5.);
         line(&mut streets, 3, -14., 60.);
         line(&mut streets, 4, 10. + MEDIAN_M + 0.5, 0.);
+        // A drive alongside.
+        streets.insert(6, DVec2::new(-9., -50.), DVec2::new(-9., 50.), 2.);
         assert_eq!(divided(&streets), [false, false]);
         line(&mut streets, 5, 14., 0.);
         assert_eq!(divided(&streets), [false, true]);

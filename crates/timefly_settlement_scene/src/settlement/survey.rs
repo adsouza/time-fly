@@ -19,6 +19,7 @@ use crate::scene::RoadDecks;
 use timefly_core::deep_time::YearCe;
 use timefly_landmarks::geometry::Builder;
 use timefly_settlement::meshes::SurveyWalls;
+use timefly_settlement::paving::{Laid, Look};
 use timefly_settlement::roads::tarred;
 pub(super) use timefly_settlement::survey::*;
 
@@ -223,11 +224,13 @@ fn take_covering(
 /// follow their settlement tile on recentres, and disappear with it on a snapshot change.
 pub(super) const GROUND_ROAD_DEPTH_BIAS: f32 = 200.0;
 
-/// The handle to a survey mesh's material: stone in tar for the paved roads, matte paint for the
-/// rest (earth, cobbles, paths, lane lines, piers).
+/// The handle to a survey mesh's material: stone in tar for the paved roads, a pattern for old
+/// streets and pavements ([`timefly_settlement::paving`]), matte paint for the rest (earth, paths,
+/// lane lines, piers).
 pub(super) enum Paint {
     Matte(Handle<StandardMaterial>),
     Tar(Handle<SurfaceMaterial>),
+    Pattern(Handle<SurfaceMaterial>),
 }
 
 impl Paint {
@@ -249,17 +252,37 @@ impl Paint {
         }
     }
 
+    /// A road's or a pavement's paint: in its pattern if it has one, else as [`Self::new`].
+    pub(super) fn ground(
+        colour: [u8; 3],
+        depth_bias: f32,
+        matte: &mut Assets<StandardMaterial>,
+        tar: &mut Assets<SurfaceMaterial>,
+    ) -> Paint {
+        match Look::of(colour) {
+            Some(look) => Paint::Pattern(tar.add(surface::paving(colour, look, depth_bias))),
+            None => Paint::new(colour, tarred(colour), depth_bias, matte, tar),
+        }
+    }
+
     /// `mesh` drawn in it.
     pub(super) fn dress(&self, child: &mut EntityCommands, mesh: Mesh, meshes: &mut Assets<Mesh>) {
         match self {
             Paint::Matte(material) => {
                 child.insert((Mesh3d(meshes.add(mesh)), MeshMaterial3d(material.clone())))
             }
-            Paint::Tar(material) => child.insert((
+            Paint::Tar(material) | Paint::Pattern(material) => child.insert((
                 Mesh3d(meshes.add(surface::road_mesh(mesh))),
                 MeshMaterial3d(material.clone()),
             )),
         };
+    }
+
+    /// The mesh of [`Laid`] `strips` drawn in their pattern: for a paint that has one.
+    pub(super) fn lay(&self, child: &mut EntityCommands, strips: Mesh, meshes: &mut Assets<Mesh>) {
+        if let Paint::Pattern(material) = self {
+            child.insert((Mesh3d(meshes.add(strips)), MeshMaterial3d(material.clone())));
+        }
     }
 }
 
@@ -392,8 +415,15 @@ pub fn draw(
     queue.sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
     for (dist, id, origin, tile_origin, solids) in queue.into_iter().take(3) {
         let mut road_colours = HashMap::new();
+        let mut patterns: HashMap<[u8; 3], Laid> = HashMap::new();
+        let stairs = Stairs::of_chunk(terrain.as_deref(), origin, origin);
         for road in &solids.roads {
-            road.draw(origin, &mut road_colours);
+            if Look::of(road.colour).is_some() {
+                let strips = patterns.entry(road.colour).or_default();
+                strips.strip(road.corners_from(origin), origin, stairs.holes());
+            } else {
+                road.draw(origin, &mut road_colours);
+            }
         }
         let mut colours = HashMap::new();
         let mut obstacles = Vec::new();
@@ -407,7 +437,6 @@ pub fn draw(
         for face in &solids.surfaces {
             face.draw(origin, &mut colours, &mut shore);
         }
-        let stairs = Stairs::of_chunk(terrain.as_deref(), origin, origin);
         for paving in road_colours.values_mut().chain(colours.values_mut()) {
             paving.pierce(stairs.holes());
         }
@@ -483,13 +512,7 @@ pub fn draw(
         });
         for (colour, builder) in road_colours {
             let paint = drawn.road_materials.entry(colour).or_insert_with(|| {
-                Paint::new(
-                    colour,
-                    tarred(colour),
-                    GROUND_ROAD_DEPTH_BIAS,
-                    &mut materials,
-                    &mut tar,
-                )
+                Paint::ground(colour, GROUND_ROAD_DEPTH_BIAS, &mut materials, &mut tar)
             });
             let mut road = commands.spawn((
                 bevy::camera::visibility::RenderLayers::layer(crate::scene::TERRAIN_LAYER),
@@ -497,10 +520,21 @@ pub fn draw(
             ));
             paint.dress(&mut road, builder.mesh(), &mut meshes);
         }
-        for (colour, builder) in colours {
-            let paint = drawn.materials.entry(colour).or_insert_with(|| {
-                Paint::new(colour, tarred(colour), 0., &mut materials, &mut tar)
+        for (colour, strips) in patterns {
+            let paint = drawn.road_materials.entry(colour).or_insert_with(|| {
+                Paint::ground(colour, GROUND_ROAD_DEPTH_BIAS, &mut materials, &mut tar)
             });
+            let mut road = commands.spawn((
+                bevy::camera::visibility::RenderLayers::layer(crate::scene::TERRAIN_LAYER),
+                ChildOf(chunk),
+            ));
+            paint.lay(&mut road, strips.mesh(), &mut meshes);
+        }
+        for (colour, builder) in colours {
+            let paint = drawn
+                .materials
+                .entry(colour)
+                .or_insert_with(|| Paint::ground(colour, 0., &mut materials, &mut tar));
             let mut part = commands.spawn((
                 bevy::camera::visibility::RenderLayers::layer(crate::scene::TERRAIN_LAYER),
                 ChildOf(chunk),
@@ -561,16 +595,11 @@ mod tests {
         use timefly_settlement::roads::{ASPHALT, FREEWAY, STREET};
         let (mut matte, mut tar) = (Assets::default(), Assets::default());
         let mut bias = |colour| {
-            let paint = Paint::new(
-                colour,
-                tarred(colour),
-                GROUND_ROAD_DEPTH_BIAS,
-                &mut matte,
-                &mut tar,
-            );
+            let paint = Paint::ground(colour, GROUND_ROAD_DEPTH_BIAS, &mut matte, &mut tar);
             match paint {
                 Paint::Matte(m) => (false, matte.get(&m).unwrap().depth_bias),
                 Paint::Tar(m) => (true, tar.get(&m).unwrap().base.depth_bias),
+                Paint::Pattern(_) => unreachable!("asked below"),
             }
         };
         let earth = [157, 136, 111];
@@ -581,6 +610,14 @@ mod tests {
             (earth, false),
         ] {
             assert_eq!(bias(colour), (paved, GROUND_ROAD_DEPTH_BIAS), "{colour:?}");
+        }
+        let setts = timefly_settlement::paving::SETTS;
+        match Paint::ground(setts, GROUND_ROAD_DEPTH_BIAS, &mut matte, &mut tar) {
+            Paint::Pattern(m) => {
+                let base = &tar.get(&m).unwrap().base;
+                assert_eq!(base.depth_bias, GROUND_ROAD_DEPTH_BIAS);
+            }
+            _ => panic!("setts are drawn plain"),
         }
         assert!(GROUND_ROAD_DEPTH_BIAS >= 1.0 && GROUND_ROAD_DEPTH_BIAS.fract() == 0.0);
     }

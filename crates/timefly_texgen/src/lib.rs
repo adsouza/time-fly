@@ -18,7 +18,7 @@
 //! - **Ship's timber** ([`wood`]): planks, lapped strakes and bare grain for the wooden boats.
 //! - **A crocodile's skin** ([`scales`]): its scutes, flank scales and belly plates.
 //! - **Budget.** Every generated texture, the kit's included, fits [`GENERATED_TEXTURE_BUDGET_BYTES`]
-//!   (21 MB) with mips.
+//!   (27 MB) with mips.
 
 pub mod scales;
 pub mod wood;
@@ -31,9 +31,9 @@ pub const LAYER_TEXELS: usize = (TEXTURE_PX * TEXTURE_PX) as usize;
 pub type Layer = Box<[[u8; 4]; LAYER_TEXELS]>;
 /// Every generated texture together (the kit's, the natural surfaces', the ships' timber, the
 /// crocodiles' skin and the homes' surfaces), mips included, stays within this many bytes. The
-/// plan's 12 MB rose to 15 for the timber, 16 for the skin and 21 for the homes, whose 4 MB are made
-/// once the fly first comes near one: the owner allows the cap to grow as needed.
-pub const GENERATED_TEXTURE_BUDGET_BYTES: usize = 21 * 1024 * 1024;
+/// plan's 12 MB rose to 15 for the timber, 16 for the skin, 21 for the homes, whose 4 MB are made
+/// once the fly first comes near one, and 27 for the old streets' paving: the owner allows the cap to grow as needed.
+pub const GENERATED_TEXTURE_BUDGET_BYTES: usize = 27 * 1024 * 1024;
 
 /// Converts a row-major vector of texels into a fixed-size [`Layer`].
 pub fn layer_from_vec(pixels: Vec<[u8; 4]>) -> Layer {
