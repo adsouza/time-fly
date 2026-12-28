@@ -25,6 +25,7 @@
 //! one district of fifty (one for every twelve square kilometres or so). A district takes at
 //! most [`MAX_LOTS`] of them, so it stays mostly houses.
 
+use super::courts::Courts;
 use super::fabric::{STREET_OVER, Surface};
 use super::worship::{Faith, design_for};
 use crate::settlement::architecture::Design;
@@ -90,13 +91,22 @@ pub const BALL_FULL_SIZE: u32 = 1 << 20;
 pub const FULL_SIZE_FIELD_M: f64 = 70.0;
 
 /// A lot's painted ground: its rect, the surface inside it, and a band of lawn (m) along its
-/// edge, a verge or the field's surround. A [`Surface::Pitch`] with a home plate is a ball field.
+/// edge, a verge or the field's surround, and what is marked out on it.
 #[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Ground {
     pub rect: OrientedRect,
     pub surface: Surface,
     pub verge_m: f64,
-    pub home: Option<HomePlate>,
+    pub marks: Option<Marks>,
+}
+
+/// What a [`Ground`] is marked out for.
+#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum Marks {
+    /// A ball field, on a [`Surface::Pitch`].
+    Ball(HomePlate),
+    /// Courts, over a [`Surface::Concrete`].
+    Courts(Courts),
 }
 
 impl Ground {
@@ -104,18 +114,29 @@ impl Ground {
     /// edge (the paint lays it within half the main street's width), the surface within, laid
     /// over the district ([`STREET_OVER`]).
     pub fn code(&self) -> u32 {
-        let ball = self.home.map_or(0, |home| {
-            let short_m = 2.0 * (self.rect.half[0].min(self.rect.half[1]) - self.verge_m);
-            BALL_FIELD
-                | if home.far_end { BALL_FAR_END } else { 0 }
-                | if home.right { BALL_RIGHT } else { 0 }
-                | if short_m >= FULL_SIZE_FIELD_M {
-                    BALL_FULL_SIZE
-                } else {
-                    0
-                }
-        });
-        Surface::code(Surface::Lawn, self.surface, 2.0 * self.verge_m) | STREET_OVER | ball
+        let marks = match self.marks {
+            None => 0,
+            Some(Marks::Ball(home)) => self.ball_code(home),
+            Some(Marks::Courts(courts)) => courts.code(),
+        };
+        Surface::code(Surface::Lawn, self.surface, 2.0 * self.verge_m) | STREET_OVER | marks
+    }
+
+    fn ball_code(&self, home: HomePlate) -> u32 {
+        let short_m = 2.0 * (self.rect.half[0].min(self.rect.half[1]) - self.verge_m);
+        BALL_FIELD
+            | if home.far_end { BALL_FAR_END } else { 0 }
+            | if home.right { BALL_RIGHT } else { 0 }
+            | if short_m >= FULL_SIZE_FIELD_M {
+                BALL_FULL_SIZE
+            } else {
+                0
+            }
+    }
+
+    /// Whether it is a ball field.
+    pub fn is_ball_field(&self) -> bool {
+        matches!(self.marks, Some(Marks::Ball(_)))
     }
 
     /// The same ground carried to another frame: its centre at `centre`, turned by `turn` more.
@@ -257,7 +278,7 @@ pub fn lay(
                 rect: at(0.0, 9.5, [half[0], half[1] - 9.5]),
                 surface: Surface::Asphalt,
                 verge_m: 2.5,
-                home: None,
+                marks: None,
             });
         }
         Kind::Shops => {
@@ -272,7 +293,7 @@ pub fn lay(
                 rect: at(0.0, -7.0, [half[0], half[1] - 7.0]),
                 surface: Surface::Asphalt,
                 verge_m: 1.0,
-                home: None,
+                marks: None,
             });
         }
         Kind::School => {
@@ -293,7 +314,7 @@ pub fn lay(
                 rect: at(yard[0], half[1] - 24.0, [yard[1], 22.0]),
                 surface: Surface::Concrete,
                 verge_m: 1.0,
-                home: None,
+                marks: None,
             });
             if deep {
                 let ball = plays_baseball(lat, lon) && unit(4) < BALL_FIELD_SHARE;
@@ -301,9 +322,11 @@ pub fn lay(
                     rect: at(0.0, -half[1] + 46.0, [half[0], 46.0]),
                     surface: Surface::Pitch,
                     verge_m: 5.0,
-                    home: ball.then(|| HomePlate {
-                        far_end: unit(5) < 0.5,
-                        right: unit(6) < 0.5,
+                    marks: ball.then(|| {
+                        Marks::Ball(HomePlate {
+                            far_end: unit(5) < 0.5,
+                            right: unit(6) < 0.5,
+                        })
                     }),
                 });
             }
@@ -331,14 +354,14 @@ pub fn lay(
                 rect: at(0.0, 19.5, [16.0, 4.0]),
                 surface: Surface::Concrete,
                 verge_m: 1.0,
-                home: None,
+                marks: None,
             });
             if design != Design::Chapel {
                 grounds.push(Ground {
                     rect: at(0.0, -21.0, [22.0, 2.5]),
                     surface: Surface::Lawn,
                     verge_m: 1.0,
-                    home: None,
+                    marks: None,
                 });
             }
         }
@@ -354,7 +377,7 @@ pub fn lay(
                 rect: at(0.0, 12.0, [19.0, 7.0]),
                 surface: Surface::Concrete,
                 verge_m: 1.0,
-                home: None,
+                marks: None,
             });
         }
         Kind::PoliceStation => {
@@ -369,7 +392,7 @@ pub fn lay(
                 rect: at(0.0, 11.5, [17.0, 5.5]),
                 surface: Surface::Concrete,
                 verge_m: 1.0,
-                home: None,
+                marks: None,
             });
         }
         Kind::WaterTower => {
@@ -384,7 +407,7 @@ pub fn lay(
                 rect: at(0.0, 0.0, [12.0, 12.0]),
                 surface: Surface::Lawn,
                 verge_m: 1.0,
-                home: None,
+                marks: None,
             });
         }
         Kind::Fuel => {
@@ -399,7 +422,7 @@ pub fn lay(
                 rect: at(0.0, 0.0, half),
                 surface: Surface::Concrete,
                 verge_m: 1.5,
-                home: None,
+                marks: None,
             });
         }
         Kind::Hospital => {
@@ -410,7 +433,7 @@ pub fn lay(
                 rect: at(0.0, front, [24.0, 6.0]),
                 surface: Surface::Concrete,
                 verge_m: 1.5,
-                home: None,
+                marks: None,
             });
             let depth = if deep { 23.0 } else { 20.0 };
             let centre = front - 8.0 - depth;
@@ -428,7 +451,7 @@ pub fn lay(
                     rect: at(0.0, garden_at, [half[0] - 2.0, garden_half]),
                     surface: Surface::Lawn,
                     verge_m: 2.0,
-                    home: None,
+                    marks: None,
                 });
                 if unit(3) < HELIPAD_SHARE {
                     buildings.push(building(
@@ -513,13 +536,16 @@ mod tests {
                     )
                     .grounds
                 })
-                .filter(|g| g.home.is_some())
+                .filter(Ground::is_ball_field)
                 .collect()
         };
         let ohio = fields(40.0, -83.0);
         assert!((60..140).contains(&ohio.len()), "{}", ohio.len());
         for g in &ohio {
-            let (home, code) = (g.home.unwrap(), g.code());
+            let Some(Marks::Ball(home)) = g.marks else {
+                unreachable!("only ball fields are kept")
+            };
+            let code = g.code();
             assert_eq!(g.surface, Surface::Pitch);
             assert_ne!(code & BALL_FIELD, 0);
             assert_eq!(code & BALL_FAR_END != 0, home.far_end);
