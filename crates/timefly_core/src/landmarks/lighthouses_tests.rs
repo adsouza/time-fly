@@ -208,8 +208,8 @@ fn a_moved_light_is_drawn_where_the_table_puts_it() {
     let known = |id: &String| rows.iter().any(|r| r.id == *id);
     assert!(moves.keys().all(known));
     assert!(shipped_standing().at_sea.iter().all(known));
-    let r = rows.iter().find(|r| r.id == "north-foreland").unwrap();
-    let [east, north] = moves["north-foreland"];
-    let off = distance_m(station("north-foreland").anchor, r.anchor);
+    let r = rows.iter().find(|r| r.id == "berry-head").unwrap();
+    let [east, north] = moves["berry-head"];
+    let off = distance_m(station("berry-head").anchor, r.anchor);
     assert!((off - east.hypot(north)).abs() < 1.0, "{off}");
 }

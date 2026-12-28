@@ -220,6 +220,12 @@ Modern coastline
   Natural Earth, 1:10m land (version 5.1.1), public domain.
   Sampled on parallels spaced one arcminute apart. Made with Natural Earth.
 
+Manhattan's shopping streets
+  NYC Open Data: Storefronts Reported Vacant or Not (Department of Finance), Primary Land Use
+  Tax Lot Output (Department of City Planning) and Centerline (Office of Technology and
+  Innovation), read on 2026-12-27. https://opendata.cityofnewyork.us
+  The lots' fronts are joined into runs along each side of a street.
+
 Aerial tramways and gondolas
   (c) OpenStreetMap contributors. https://www.openstreetmap.org/copyright
   The separate data/aerialways/lines.bin database is available under ODbL 1.0.
@@ -268,6 +274,15 @@ Harbour and strait shores
   https://opendatacommons.org/licenses/odbl/1-0/
   Changes include joining water areas to the sea, leaving out water and land narrower than
   60 m, and a signed distance to the shore on a 2-arcsecond grid.
+
+City shores
+  (c) OpenStreetMap contributors. https://www.openstreetmap.org/copyright
+  Read from the Overture Maps Foundation base theme (release 2026-11-18.0).
+  https://overturemaps.org
+  The separate data/hydrology/city_shores.bin database is available under ODbL 1.0.
+  https://opendatacommons.org/licenses/odbl/1-0/
+  Changes include joining water areas to the sea near Natural Earth's water, leaving out water
+  and land narrower than 60 m, and a signed distance to the shore on a 3-arcsecond grid.
 
 Surveyed river centrelines
   (c) OpenStreetMap contributors. https://www.openstreetmap.org/copyright
