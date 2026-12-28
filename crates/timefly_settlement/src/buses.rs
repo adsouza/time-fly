@@ -1,4 +1,4 @@
-//! London's double-deckers of every age ([`Kind`]). Each model looks along +X with y = 0 the
+//! London's double-deckers of every age and Karachi's minibus ([`Kind`]). Each model looks along +X with y = 0 the
 //! road and its middle at the origin; the pavement is on its left (−Z). A horse bus is modelled
 //! in parts, for its horses and wheels move ([`horses`]).
 use crate::prelude::*;
@@ -11,6 +11,7 @@ mod half_cab;
 pub mod horses;
 mod low_floor;
 mod metrobus;
+mod minibus;
 mod ns;
 
 pub use display::routes;
@@ -32,8 +33,9 @@ pub enum Paint {
     Fixed([u8; 3]),
     /// Lit from within.
     Lit([u8; 3]),
-    /// The colour of the bus's line ([`livery`]).
+    /// The bus's own two colours ([`livery`]).
     Livery,
+    Trim,
     /// Its horses' coats, and their manes and tails ([`horses::coat`]).
     Coat,
     Mane,
@@ -200,6 +202,7 @@ pub fn model(kind: Kind) -> Parts {
         Kind::Rt | Kind::Routemaster => half_cab::build(kind, &mut shapes),
         Kind::Metrobus => metrobus::build(&mut shapes),
         Kind::LowFloor => low_floor::build(&mut shapes),
+        Kind::Minibus => minibus::build(&mut shapes),
     }
     shapes.parts()
 }
@@ -209,13 +212,13 @@ pub fn displays(kind: Kind, route: usize) -> (Paint, Mesh) {
     display::signs(kind, route)
 }
 
-/// The colour of a bus of `kind` on `routes(kind)[route]`: the horse buses of a line were known
-/// by it.
-pub fn livery(kind: Kind, route: usize) -> [u8; 3] {
-    if kind.has_horses() {
-        horses::livery(route)
-    } else {
-        RED
+/// The two colours of the bus `id` of `kind`, which runs on `routes(kind)[id % routes.len()]`:
+/// the horse buses of a line were known by theirs, and no two of Karachi's minibuses are alike.
+pub fn livery(kind: Kind, id: usize) -> [[u8; 3]; 2] {
+    match kind {
+        Kind::Minibus => minibus::colours(id),
+        _ if kind.has_horses() => [horses::livery(id % routes(kind).len()); 2],
+        _ => [RED; 2],
     }
 }
 
@@ -229,6 +232,7 @@ pub fn height_m(kind: Kind) -> f32 {
         Kind::Routemaster => half_cab::ROUTEMASTER.height,
         Kind::Metrobus => metrobus::HEIGHT_M,
         Kind::LowFloor => low_floor::HEIGHT_M,
+        Kind::Minibus => minibus::HEIGHT_M,
     }
 }
 
@@ -242,6 +246,7 @@ fn half_width_m(kind: Kind) -> f32 {
         Kind::Routemaster => half_cab::ROUTEMASTER.side,
         Kind::Metrobus => metrobus::SIDE,
         Kind::LowFloor => low_floor::SIDE,
+        Kind::Minibus => minibus::SIDE,
     }
 }
 
@@ -328,13 +333,13 @@ mod tests {
     }
 
     #[test]
-    fn only_the_horse_buses_take_their_lines_colour() {
+    fn only_the_horse_buses_and_the_minibuses_differ_in_colour() {
         for kind in Kind::ALL {
             let painted = model(kind).iter().any(|(p, _)| *p == Paint::Livery);
-            assert_eq!(painted, kind.has_horses(), "{kind:?}");
-            let colours: std::collections::HashSet<_> =
-                (0..routes(kind).len()).map(|r| livery(kind, r)).collect();
-            assert_eq!(colours.len() > 1, kind.has_horses(), "{kind:?}");
+            let differ = kind.has_horses() || kind == Kind::Minibus;
+            assert_eq!(painted, differ, "{kind:?}");
+            let colours: std::collections::HashSet<_> = (0..5).map(|id| livery(kind, id)).collect();
+            assert_eq!(colours.len() > 1, differ, "{kind:?}");
         }
     }
 }

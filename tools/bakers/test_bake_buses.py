@@ -7,6 +7,8 @@ import zstandard
 
 import bake_buses as buses
 
+buses.bake_city("london")
+
 # A corner of the bake's grid, in 1e-7 degree, and steps of about a metre.
 WEST, SOUTH = -1_000_000, 515_000_000
 EAST_M, NORTH_M = 1 / buses.SCALE[0], 1 / buses.SCALE[1]
@@ -81,13 +83,17 @@ def test_a_two_way_ring_is_driven_both_ways():
     assert all(len(ways) == 1 for ways in kept.values())
 
 
-def test_the_shipped_streets_read_back_whole():
-    raw = buses.OUTPUT.read_bytes()
+@pytest.mark.parametrize(
+    "city, least", [("london", (5_000, 3_000, 5_000)), ("karachi", (4_000, 40, 400))]
+)
+def test_the_shipped_streets_read_back_whole(city, least, monkeypatch):
+    monkeypatch.setattr(buses, "BOX", buses.CITIES[city])
+    raw = (buses.ROOT / f"data/buses/{city}.bin").read_bytes()
     assert raw[:4] == b"BUS1"
     data = zstandard.ZstdDecompressor().decompress(raw[4:])
     chains, points, stops, lights = struct.unpack_from("<4I", data)
     assert len(data) == 16 + 10 * chains + points + 7 * (stops + lights)
-    assert chains > 5_000 and stops > 3_000 and lights > 5_000
+    assert all(n > low for n, low in zip((chains, stops, lights), least, strict=True))
     offset, first = 16 + 10 * chains, []
     for _ in range(chains):
         count, lon, lat = struct.unpack_from("<Hii", data, offset)
@@ -105,3 +111,8 @@ def test_the_shipped_streets_read_back_whole():
 def test_the_box_ends_where_it_says(inside):
     west = buses.BOX[0] + (0.001 if inside else -0.001)
     assert buses.inside((west * 1e7, 51.5e7)) == inside
+
+
+def test_every_city_has_a_box_of_its_own():
+    for west, south, east, north in buses.CITIES.values():
+        assert west < east and south < north

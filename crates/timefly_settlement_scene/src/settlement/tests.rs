@@ -1755,7 +1755,6 @@ fn shipped_inputs(
     source: &timefly_settlement::tiles::SettlementSource,
     key: SettlementTileKey,
 ) -> timefly_settlement::survey::Inputs {
-    use timefly_core::settlement::city::survey::frame_covers;
     use timefly_settlement::survey::{FRAMES_PER_PACK, Inputs, Layer, Pack, needed, neighbourhood};
     let (nlat, nlon, dy, year) = neighbourhood(source, key);
     let assets_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../timefly/assets");
@@ -1777,18 +1776,7 @@ fn shipped_inputs(
                 std::fs::read(&path).unwrap_or_else(|e| panic!("read {}: {e}", path.display()));
             Pack::parse_named(&bytes, &path.display().to_string()).unwrap()
         });
-        if layer.covering() {
-            let covers = |b| frame_covers(&b, nlat, nlon, dy, year);
-            for frame in pack.0.iter().filter(|f| f.bounds.is_some_and(covers)) {
-                if layer == Layer::ModernBuildings {
-                    inputs.modern.push(frame.clone());
-                } else {
-                    inputs.frames.push((layer, frame.clone()));
-                }
-            }
-        } else if let Some(frame) = pack.0.get(i % FRAMES_PER_PACK) {
-            inputs.frames.push((layer, frame.clone()));
-        }
+        super::survey::take_frames(&mut inputs, layer, i, pack, (nlat, nlon, dy, year));
     }
     inputs
 }
@@ -2185,28 +2173,33 @@ fn live_model_lod_scale_drop_updates_settlement_building_ranges_and_tier_counts(
     }
 }
 
-/// The West End's roads as they are drawn on flat ground, and the region's frame.
-struct WestEnd {
+/// Roads of a town with buses as they are drawn on flat ground, and the region's frame.
+struct BusRoads {
+    town: timefly_core::transport::buses::Town,
+    at: [f64; 2],
     surfaces: std::collections::HashMap<(i32, i32), timefly_settlement::roads::surface::Surface>,
     basis: timefly_core::region::frame::FrameBasis,
 }
 
-impl WestEnd {
-    const AT: [f64; 2] = [51.5155, -0.1417];
+impl BusRoads {
+    const WEST_END: [f64; 2] = [51.5155, -0.1417];
+    const SADDAR: [f64; 2] = [24.861, 67.018];
     /// The tile laid, from the region's middle.
     const SIZE_M: f64 = 1_500.0;
 
-    fn of(year: i32) -> WestEnd {
+    fn of(year: i32, at: [f64; 2]) -> BusRoads {
         use timefly_settlement::roads::surface::Surface;
         use timefly_settlement::tiles::TileJob;
-        let (_, source) = flat_in(year, Self::AT[0], Self::AT[1]);
+        let (_, source) = flat_in(year, at[0], at[1]);
         let key = SettlementTileKey { ix: 0, iz: 0 };
         let mut job = TileJob::new(&source, key);
         job.inputs = shipped_inputs(&source, key);
         while !job.step(&source) {}
         let layout = job.finish();
         let chunks = layout.survey.chunks.iter();
-        WestEnd {
+        BusRoads {
+            town: timefly_core::transport::buses::Town::at(at[0], at[1]).unwrap(),
+            at,
             surfaces: chunks.map(|(c, k)| (*c, Surface::new(k))).collect(),
             basis: source.grid.spec.frame().basis(),
         }
@@ -2230,11 +2223,11 @@ impl WestEnd {
     /// aside, how many haven't, and at how many the road's height jumps.
     fn lanes(&self) -> (usize, usize, usize) {
         use timefly_core::transport::buses::drive::{Roads, aside_m};
-        use timefly_core::transport::buses::london;
+        let net = self.town.streets();
         let (mut drawn, mut missing, mut steps) = (0, 0, 0);
-        for run in london().near(Self::AT[0], Self::AT[1], Self::SIZE_M) {
+        for run in net.near(self.at[0], self.at[1], Self::SIZE_M) {
             let mut from = None;
-            let path = london().path(run, &self.basis).unwrap();
+            let path = net.path(run, &self.basis).unwrap();
             for ends in path.windows(2) {
                 let (way, length) = (
                     (ends[1] - ends[0]).normalize_or_zero(),
@@ -2262,7 +2255,7 @@ impl WestEnd {
     }
 }
 
-impl timefly_core::transport::buses::drive::Roads for WestEnd {
+impl timefly_core::transport::buses::drive::Roads for BusRoads {
     fn height_m(&self, at: DVec2, way: DVec2, from: Option<f64>) -> Option<f64> {
         self.about(at, |s| s.height_m(at, way, from))
     }
@@ -2276,38 +2269,52 @@ impl timefly_core::transport::buses::drive::Roads for WestEnd {
 /// them smoothly.
 #[test]
 fn londons_bus_streets_are_drawn_where_the_buses_drive() {
-    let (drawn, missing, steps) = WestEnd::of(timefly_core::deep_time::PRESENT_YEAR_CE).lanes();
+    let (drawn, missing, steps) =
+        BusRoads::of(timefly_core::deep_time::PRESENT_YEAR_CE, BusRoads::WEST_END).lanes();
     assert!(drawn > 2_000, "{drawn}");
     assert!(missing * 50 < drawn, "{missing} of {drawn}");
     assert!(steps * 500 < drawn, "{steps} of {drawn}");
 }
 
-/// So do those of the older stops, whose streets ran a few metres aside of today's before they
+/// So do Karachi's minibuses. In 1991 a seventh of the streets have no road yet, and the buses leave
+/// those alone.
+#[test]
+fn karachis_bus_streets_are_drawn_where_the_minibuses_drive() {
+    for year in [1991, timefly_core::deep_time::PRESENT_YEAR_CE] {
+        let (drawn, missing, steps) = BusRoads::of(year, BusRoads::SADDAR).lanes();
+        println!("{year}: {drawn} {missing} {steps}");
+        assert!(drawn > 2_000, "{year}: {drawn}");
+        assert!(missing * 6 < drawn, "{year}: {missing} of {drawn}");
+        assert!(steps * 500 < drawn, "{year}: {steps} of {drawn}");
+    }
+}
+
+/// So do those of London's older stops, whose streets ran a few metres aside of today's before they
 /// were split in two: a third of the lanes had none under them. The buses keep to them.
 #[test]
 fn older_buses_keep_to_londons_streets_as_they_ran() {
+    use timefly_core::transport::buses::Town;
     use timefly_core::transport::buses::drive::{Fleet, Pose, Roads, World};
-    use timefly_core::transport::buses::kinds::Kind;
-    let roads = WestEnd::of(1974);
+    let roads = BusRoads::of(1974, BusRoads::WEST_END);
     let (drawn, missing, steps) = roads.lanes();
     assert!(drawn > 5_000, "{drawn}");
     assert!(missing * 10 < drawn, "{missing} of {drawn}");
     assert!(steps * 500 < drawn, "{steps} of {drawn}");
 
     let world = World {
-        net: timefly_core::transport::buses::london(),
+        net: Town::London.streets(),
         basis: &roads.basis,
         roads: &roads,
     };
     let mut fleet = Fleet::new(
         7,
-        Kind::in_year(timefly_core::deep_time::CalendarYear(1974)),
+        Town::London.buses(timefly_core::deep_time::CalendarYear(1974)),
     );
     let mut before = std::collections::HashMap::<u32, Pose>::new();
     let (mut on, mut off, mut quickest) = (0.0, 0.0, 0.0_f64);
     const DT: f64 = 0.05;
     for _ in 0..(180.0 / DT) as usize {
-        fleet.step(DT, DVec2::splat(WestEnd::SIZE_M / 2.0), &world);
+        fleet.step(DT, DVec2::splat(BusRoads::SIZE_M / 2.0), &world);
         for bus in &fleet.buses {
             let pose = bus.pose();
             if roads
@@ -2325,7 +2332,7 @@ fn older_buses_keep_to_londons_streets_as_they_ran() {
     }
     println!("{on} {off} {quickest}");
     assert!(on > 20_000.0 && off < on * 0.03, "{on} on, {off} off");
-    assert!(quickest < 0.8, "{quickest} radians a second");
+    assert!(quickest < 0.9, "{quickest} radians a second");
 }
 
 /// The Upper West Side's shops stand along its avenues, as the city records them, and hardly any

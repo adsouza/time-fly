@@ -66,6 +66,8 @@ pub enum Cue {
     TramBell,
     /// A pair of horses trotting in harness (a loop).
     HorseTeam,
+    /// A film song out of a minibus's loud speakers (a loop).
+    FilmSong,
     /// A cable car's or aerial ropeway's hum and clatter (a loop).
     CableCar,
     /// A propeller aircraft's engines (a loop).
@@ -109,7 +111,7 @@ pub enum Cue {
 
 impl Cue {
     /// Every cue, for preloading and the tests.
-    pub const ALL: [Cue; 51] = [
+    pub const ALL: [Cue; 52] = [
         Cue::Songbird,
         Cue::Raptor,
         Cue::Parrot,
@@ -140,6 +142,7 @@ impl Cue {
         Cue::TrainHorn,
         Cue::TramBell,
         Cue::HorseTeam,
+        Cue::FilmSong,
         Cue::CableCar,
         Cue::PropPlane,
         Cue::JetEngine,
@@ -235,6 +238,7 @@ impl Cue {
             TrainHorn => &["vehicles/train_horn_1.ogg", "vehicles/train_horn_2.ogg"],
             TramBell => &["vehicles/tram_bell_1.ogg"],
             HorseTeam => &["ambient/hooves.ogg"],
+            FilmSong => &["vehicles/minibus_song_1.ogg", "vehicles/minibus_song_2.ogg"],
             CableCar => &["vehicles/cable_car.ogg"],
             PropPlane => &["vehicles/prop_plane.ogg"],
             JetEngine => &["vehicles/jet_engine.ogg"],
@@ -278,7 +282,7 @@ impl Cue {
             VolcanoRumble => 4000.0,
             VolcanoBlast => 8000.0,
             CableCar | TramBell | HorseTeam => 150.0,
-            Tram | BoatMotor => 250.0,
+            Tram | BoatMotor | FilmSong => 250.0,
             DieselTrain | ElectricTrain | ShipEngine => 500.0,
             SteamTrain => 700.0,
             PropPlane | SteamWhistle | TrainHorn => 1500.0,
@@ -299,6 +303,7 @@ impl Cue {
                 | ElectricTrain
                 | Tram
                 | HorseTeam
+                | FilmSong
                 | CableCar
                 | PropPlane
                 | JetEngine

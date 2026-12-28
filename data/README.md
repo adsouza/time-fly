@@ -66,6 +66,7 @@ bundle check without `--remote-osm`.
 | Present-day coastline | Natural Earth 1:10m land 5.1.1 | Public domain | `timefly_bake.coastmask` |
 | Harbour and strait shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Harbour shores](#harbour-shores) | ODbL 1.0, separate database (`hydrology/harbours.bin`) | [Harbour bake](../tools/bakers/bake_harbours.py) |
 | New York subway stations | Metropolitan Transportation Authority entrance and station lists via [data.ny.gov](https://data.ny.gov/d/i9wp-a4ja); [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org), release 2026-12-16.0; USGS 3DEP; see [New York subway stations](#new-york-subway-stations) | ODbL 1.0, separate database (`railways/nyc_subway.json`) | [Subway bake](../tools/bakers/bake_subway.py) |
+| New York elevated lines | Metropolitan Transportation Authority entrance and station lists via [data.ny.gov](https://data.ny.gov/d/i9wp-a4ja); [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org), release 2026-12-16.0; see [New York elevated lines](#new-york-elevated-lines) | ODbL 1.0, separate database (`railways/nyc_elevated.json`) | [Elevated bake](../tools/bakers/bake_elevated.py) |
 | [Golf courses](golf/) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; opening years also from [Wikidata](https://www.wikidata.org) (CC0) and by hand | ODbL 1.0, separate database (`modern-golf/` packs) | [Golf bake](../tools/bakers/bake_golf_courses.py) |
 | [Animal paddocks](ecology/README.md#paddocks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via the Overpass API, 2026-12-28; dates and counts by hand | ODbL 1.0, separate database (`ecology/paddocks.json`) | Kept by hand |
 | Small-island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Island shores](#island-shores) | ODbL 1.0, separate database (`hydrology/islands.bin`) | [Island bake](../tools/bakers/bake_islands.py) |
@@ -2432,6 +2433,37 @@ their riders and the names painted on them in the 1970s are our own.
 
 [`subway.rs`](../crates/timefly_core/src/transport/subway.rs) describes the fields. To make the
 table again, run `uv run --script tools/bakers/bake_subway.py fetch CACHE`, then `bake CACHE`.
+
+## New York elevated lines
+
+[`nyc_elevated.json`](railways/nyc_elevated.json) holds the 152 stations of the New York City
+Subway's elevated lines with 439 stairs up to them, every track in the open that their trains
+use (378 km), and the trips of the trains. It is a separate database under
+[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), embedded in every build. Its sources are
+those of the [underground stations](#new-york-subway-stations): the MTA's lists of
+entrances and stations, and OpenStreetMap's platforms, tracks, streets and buildings through
+Overture.
+
+**What is real and what is not.** The platforms, the tracks with their switches, the levels they
+run at and the year each line ran through are mapped or known. The map only has levels: the first
+two are drawn 8 m over the street, the next 14.5 m and the highest, over the Gowanus Canal, 22 m.
+[`decks.rs`](../crates/timefly_core/src/transport/elevated/decks.rs) then has a line stride over dips
+and ramp down to the ground and the tunnels. Each street stair stands on the sidewalk nearest to
+the city's point for it where there is room. The station houses, the stairs from them to the
+platforms, the canopies and the colours follow the usual pattern of these lines, not each
+station's own. Trains go every four minutes from end to end;
+[`trips.rs`](../crates/timefly_core/src/transport/elevated/trips.rs) times them so that no two
+meet on a track. Where a line has a middle track that a route uses today, expresses run on it both
+ways.
+
+**What is left out.** The lines before 1920 and those torn down since (the first elevated railways
+are the dated survey's), stations on the ground or in an open cut, which the trains run through,
+elevators, and transfer passages. Every station stands from the year its line ran through in its
+present form, under its present name.
+
+`Station`, `Track` and `Trip` in [`elevated.rs`](../crates/timefly_core/src/transport/elevated.rs)
+describe the fields. To make the table again, run `bake_subway.py fetch CACHE` as above, then
+`uv run --script tools/bakers/bake_elevated.py CACHE`.
 
 ## Street cable cars and funiculars
 

@@ -6,6 +6,7 @@ use std::time::Duration;
 use bevy::platform::time::Instant;
 use timefly_core::deep_time::CalendarYear;
 use timefly_core::landmarks;
+use timefly_core::transport::elevated::decks::Decks;
 use timefly_railways::Cell;
 
 use super::*;
@@ -74,6 +75,7 @@ impl Gathering {
         eye: DVec2,
         mut cells: Vec<Cell>,
         complete: bool,
+        decks: Option<&Decks>,
     ) -> Self {
         let spec = &scene.grid.spec;
         let crossings = landmarks::for_region_in(landmarks::table::shipped(), spec)
@@ -91,6 +93,9 @@ impl Gathering {
             .into_iter()
             .filter(|r| r.distance(eye) < BUILDING_RADIUS + 500.)
             .collect();
+        if let Some(decks) = decks {
+            elevated::collect(&mut build, &spec.frame().basis(), eye, decks, &config());
+        }
         cable::collect(
             &mut build,
             &scene.grid,
