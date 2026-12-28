@@ -101,24 +101,110 @@ fn build(style: Openings, floors: usize, court: bool) -> Mesh {
     b.mesh()
 }
 
+/// How far back from the middle the set back bays stand, and the others.
+const BACK: f32 = 0.42;
+const EDGE: f32 = 0.5;
+
+/// Whether the second and the sixth of the seven bays, which have glazed doors onto balconies.
+fn has_balcony(bay: usize) -> bool {
+    bay == 1 || bay == 5
+}
+
+/// How far from the middle a bay stands over the ground floor.
+fn stands(style: Openings, bay: usize) -> f32 {
+    let recessed = style == Openings::Recessed;
+    if has_balcony(bay) || (!recessed && (1..=5).contains(&bay)) {
+        BACK
+    } else {
+        EDGE
+    }
+}
+
+fn bay_span(bay: usize) -> [f32; 2] {
+    [bay, bay + 1].map(|k| k as f32 / 7. - 0.5)
+}
+
+/// A box from `lo` to `hi` before the front of `sign`.
+fn before([x0, x1]: [f32; 2], [y0, y1]: [f32; 2], [z0, z1]: [f32; 2], sign: f32) -> [Vec3; 2] {
+    let lo = Vec3::new(x0 * sign, y0, z0 * sign);
+    let hi = Vec3::new(x1 * sign, y1, z1 * sign);
+    [lo.min(hi), lo.max(hi)]
+}
+
+/// The balconies' slabs and rails on the front of `sign`, and what each is.
+fn slabs(style: Openings, floors: usize, sign: f32) -> Vec<(Openings, [Vec3; 2])> {
+    let step = 1. / floors as f32;
+    let mut out = Vec::new();
+    for bay in (0..7).filter(|&bay| stands(style, bay) < EDGE) {
+        let across = bay_span(bay);
+        let balcony = has_balcony(bay);
+        for level in 1..if balcony { floors } else { 2 } {
+            let y = level as f32 * step;
+            let slab = before(across, [y - step * 0.06, y], [BACK, EDGE], sign);
+            out.push((Openings::BalconySlab, slab));
+            if !balcony {
+                continue;
+            }
+            let up = [y, y + step * 0.35];
+            let rail = before(across, up, [EDGE - 0.005, EDGE], sign);
+            out.push((Openings::BalconyRail, rail));
+            if style != Openings::Recessed {
+                let end = if bay == 1 {
+                    [across[1] - 0.003, across[1]]
+                } else {
+                    [across[0], across[0] + 0.003]
+                };
+                let rail = before(end, up, [BACK, EDGE - 0.005], sign);
+                out.push((Openings::BalconyRail, rail));
+            }
+        }
+    }
+    out
+}
+
+/// The open air within the footprint of a near mesh of [`variants`], in the unit form.
+pub struct Air {
+    /// Whether its wings stand round a court.
+    pub court: bool,
+    /// How far from the middle its set back bays stand along z.
+    pub back: f32,
+    /// The space before those bays, from the ground floor's top to the roof.
+    pub recesses: Vec<[Vec3; 2]>,
+    /// The slabs, the rails and the roof there.
+    pub solid: Vec<[Vec3; 2]>,
+}
+
+/// The [`Air`] of the mesh `variant` ([`variant`]), or `None` for a distant one.
+pub fn air(variant: usize) -> Option<Air> {
+    let near = variant.checked_sub(STYLES.len())?;
+    let style = STYLES[near % 2];
+    let floors = FIRST + near / 4;
+    let mut out = Air {
+        court: near % 4 >= 2,
+        back: BACK,
+        recesses: Vec::new(),
+        solid: Vec::new(),
+    };
+    for sign in [-1., 1.] {
+        for bay in (0..7).filter(|&bay| stands(style, bay) < EDGE) {
+            let over = |y| before(bay_span(bay), y, [BACK, EDGE], sign);
+            out.recesses.push(over([1. / floors as f32, 1.]));
+            out.solid.push(over([0.995, 1.]));
+        }
+        let slabs = slabs(style, floors, sign);
+        out.solid.extend(slabs.into_iter().map(|s| s.1));
+    }
+    Some(out)
+}
+
 fn frontage(b: &mut Builder, style: Openings, floors: usize, sign: f32) {
     let step = 1. / floors as f32;
-    let back = 0.42;
-    let edge = 0.5;
     let point = |x: f32, y: f32, z: f32| Vec3::new(x * sign, y, z * sign);
-    // Seven window bays. The second and sixth have glazed doors onto
-    // balconies. Continuous upper storey setbacks leave the sides open.
-    let recessed = style == Openings::Recessed;
-    let mut last = edge;
+    // Seven window bays. Continuous upper storey setbacks leave the sides open.
+    let mut last = EDGE;
     for bay in 0..7 {
-        let left = bay as f32 / 7. - 0.5;
-        let right = (bay + 1) as f32 / 7. - 0.5;
-        let balcony = bay == 1 || bay == 5;
-        let z = if balcony || (!recessed && (1..=5).contains(&bay)) {
-            back
-        } else {
-            edge
-        };
+        let [left, right] = bay_span(bay);
+        let z = stands(style, bay);
         if last != z {
             b.openings = Openings::None;
             b.polygon(
@@ -134,8 +220,9 @@ fn frontage(b: &mut Builder, style: Openings, floors: usize, sign: f32) {
         }
         last = z;
         b.openings = style;
-        let plinth = if z == edge { step } else { step * 0.94 };
-        for (y0, y1, depth) in [(0., plinth, edge), (step, 1., z)] {
+        // A continuous sill closes the top of the ground floor.
+        let plinth = if z == EDGE { step } else { step * 0.94 };
+        for (y0, y1, depth) in [(0., plinth, EDGE), (step, 1., z)] {
             b.polygon(
                 &[
                     point(left, y0, depth),
@@ -147,51 +234,10 @@ fn frontage(b: &mut Builder, style: Openings, floors: usize, sign: f32) {
                 false,
             );
         }
-        // A continuous sill closes the top of the ground floor.
-        if z == edge {
-            continue;
-        }
-        let mut slab = |x0: f32, x1: f32, y0: f32, y1: f32, z0: f32, z1: f32, code| {
-            let lo = point(x0, y0, z0);
-            let hi = point(x1, y1, z1);
-            b.openings = code;
-            b.cuboid(lo.min(hi), lo.max(hi), Part::Wall, Part::Wall, false);
-        };
-        for level in 1..floors {
-            if !balcony && level > 1 {
-                break;
-            }
-            let y = level as f32 * step;
-            slab(
-                left,
-                right,
-                y - step * 0.06,
-                y,
-                back,
-                edge,
-                Openings::BalconySlab,
-            );
-            if balcony {
-                let top = y + step * 0.35;
-                slab(
-                    left,
-                    right,
-                    y,
-                    top,
-                    edge - 0.005,
-                    edge,
-                    Openings::BalconyRail,
-                );
-                if !recessed {
-                    let (x0, x1) = if bay == 1 {
-                        (right - 0.003, right)
-                    } else {
-                        (left, left + 0.003)
-                    };
-                    slab(x0, x1, y, top, back, edge - 0.005, Openings::BalconyRail);
-                }
-            }
-        }
+    }
+    for (code, [lo, hi]) in slabs(style, floors, sign) {
+        b.openings = code;
+        b.cuboid(lo, hi, Part::Wall, Part::Wall, false);
     }
 }
 
@@ -232,6 +278,38 @@ mod tests {
             wing(60.2, 12.2, 20.),
         ] {
             assert_eq!(variant(LOW_RISE_MESH, &unsuitable, false), None);
+        }
+    }
+
+    /// Every slab and rail drawn stands in a recess, and nothing else does.
+    #[test]
+    fn the_air_before_the_balcony_doors_is_open_but_for_their_slabs_and_rails() {
+        assert!(air(0).is_none() && air(1).is_none());
+        for (index, mesh) in variants().enumerate().skip(2) {
+            let air = air(index).unwrap();
+            let Some(VertexAttributeValues::Float32x3(pos)) =
+                mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+            else {
+                panic!()
+            };
+            let holds = |[lo, hi]: &[Vec3; 2], p: Vec3, by: f32| {
+                p.cmpge(*lo - by).all() && p.cmple(*hi + by).all()
+            };
+            for p in pos.iter().map(|p| Vec3::from(*p)) {
+                let within = air.recesses.iter().any(|r| holds(r, p, -1e-4));
+                assert!(
+                    !within || air.solid.iter().any(|s| holds(s, p, 1e-4)),
+                    "{p}"
+                );
+            }
+            let floors = FIRST + (index - 2) / 4;
+            let decks = air
+                .solid
+                .iter()
+                .filter(|[lo, hi]| hi.z - lo.z > 0.07 && hi.x - lo.x > 0.1 && hi.y < 0.99);
+            let ledge = if index % 2 == 0 { 0 } else { 2 * 3 };
+            assert_eq!(decks.count(), 4 * (floors - 1) + ledge);
+            assert_eq!(air.court, (index - 2) % 4 >= 2);
         }
     }
 

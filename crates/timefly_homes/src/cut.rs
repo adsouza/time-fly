@@ -230,8 +230,15 @@ fn wall_of(corner: &Corner, scale: Vec3, seed: u32, facade: Facade) -> Wall {
             seed,
         };
     }
+    let code = (b * 255.0).round() as u8;
+    // A front with balconies has its bays set out over the whole of it, whatever part this is.
+    let a = if crate::facade::balconied(code) {
+        0.5
+    } else {
+        a
+    };
     Wall {
-        code: (b * 255.0).round() as u8,
+        code,
         half: a * scale[crate::facade::along(corner.normal)],
         height: scale.y,
         head: g.fract() / HEAD_CODE * scale.y,

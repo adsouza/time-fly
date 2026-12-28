@@ -108,8 +108,9 @@
 //! `--home=ROOM[,K]`, anywhere among the arguments, takes the fly into the home that opens nearest
 //! the region's centre with such a room (`living`, `kitchen`, `bed`, `bath`, `hall`, `one` for a
 //! house of one room), or into the `K`th nearest (from 0), and holds it there, looking across the
-//! room. `mirror` holds it before a looking glass, `saloon` in a saloon looking out at the street,
-//! and `half-doors` pushing in through a saloon's doors. Hover low (an `AGL_M` of 12 or so) over a town.
+//! room. `mirror` holds it before a looking glass, `tub` before a bathtub, `window` in the air
+//! outside of an open window, `saloon` in a saloon looking out at the street, and `half-doors`
+//! pushing in through a saloon's doors. Hover low (an `AGL_M` of 12 or so) over a town.
 //! Nothing of the UI is drawn over these shots. A `region tour home` line logs where.
 //!
 //! `--stream=AGL[,HALF_WIDTH[,rapids]]`, anywhere among the arguments, holds the fly `AGL` metres
@@ -2841,14 +2842,24 @@ fn follow_camp(
     }
 }
 
-/// `--home=ROOM[,K]`: the fly held in a room of an open home, or before its looking glass.
+/// What `--home` shows.
+#[derive(Copy, Clone, Debug, PartialEq)]
+enum HomeSight {
+    Room(Role),
+    Mirror,
+    Tub,
+    /// An open window, from outside.
+    Window,
+    /// A saloon's half doors, from between them.
+    HalfDoors,
+}
+
+/// `--home=ROOM[,K]`: the fly held in a room of an open home, or before its looking glass, its
+/// bathtub or one of its open windows.
 #[derive(Resource, Clone, Debug, PartialEq)]
 struct HomeView {
-    /// `None` for a looking glass.
-    role: Option<Role>,
-    /// Whether it comes in at the end of the room from outside.
-    enters: bool,
-    /// Whether it is outside this frame.
+    what: HomeSight,
+    /// Whether it is outside this frame, on its way in and out through half doors.
     out: bool,
     /// Which of them, by nearness to the region's centre.
     nth: usize,
@@ -2873,18 +2884,24 @@ impl HomeView {
 
     /// Where the fly is held in `home`, and what it faces.
     fn poses(&self, home: &HomeRooms) -> Vec<(DVec3, DVec3)> {
-        let Some(role) = self.role else {
-            return (home.glasses.iter())
-                .map(|(middle, front)| {
-                    let front = front.as_dvec3();
-                    let aside = front.cross(DVec3::Y) * 0.12;
-                    let at = *middle + front * Self::BEFORE_GLASS_M + aside;
-                    (at - DVec3::Y * 0.05, *middle)
-                })
-                .collect();
+        let role = match self.what {
+            HomeSight::Room(role) => role,
+            HomeSight::HalfDoors => Role::Saloon,
+            HomeSight::Tub => return home.tubs.clone(),
+            HomeSight::Window => return home.windows.clone(),
+            HomeSight::Mirror => {
+                return (home.glasses.iter())
+                    .map(|(middle, front)| {
+                        let front = front.as_dvec3();
+                        let aside = front.cross(DVec3::Y) * 0.12;
+                        let at = *middle + front * Self::BEFORE_GLASS_M + aside;
+                        (at - DVec3::Y * 0.05, *middle)
+                    })
+                    .collect();
+            }
         };
         let rooms = home.rooms.iter().filter(|(r, _)| *r == role);
-        if self.enters {
+        if self.what == HomeSight::HalfDoors {
             return rooms
                 .map(|(_, r)| {
                     // Just past the hinges, so that it holds the doors open before it.
@@ -2915,21 +2932,22 @@ fn take_home_flag(argv: &mut Vec<String>) -> Result<Option<HomeView>, String> {
     let bad = || format!("bad {flag:?}: want --home=<room>[,<which>]");
     let raw = &flag["--home=".len()..];
     let (room, nth) = raw.split_once(',').unwrap_or((raw, "0"));
-    let role = match room {
-        "mirror" => None,
-        "half-doors" => Some(Role::Saloon),
-        "living" => Some(Role::Living),
-        "kitchen" => Some(Role::Kitchen),
-        "bed" => Some(Role::Bed),
-        "bath" => Some(Role::Bath),
-        "hall" => Some(Role::Hall),
-        "one" => Some(Role::One),
-        "saloon" => Some(Role::Saloon),
+    let what = match room {
+        "mirror" => HomeSight::Mirror,
+        "tub" => HomeSight::Tub,
+        "window" => HomeSight::Window,
+        "living" => HomeSight::Room(Role::Living),
+        "kitchen" => HomeSight::Room(Role::Kitchen),
+        "bed" => HomeSight::Room(Role::Bed),
+        "bath" => HomeSight::Room(Role::Bath),
+        "hall" => HomeSight::Room(Role::Hall),
+        "one" => HomeSight::Room(Role::One),
+        "saloon" => HomeSight::Room(Role::Saloon),
+        "half-doors" => HomeSight::HalfDoors,
         _ => return Err(bad()),
     };
     Ok(Some(HomeView {
-        role,
-        enters: room == "half-doors",
+        what,
         out: false,
         nth: nth.parse().map_err(|_| bad())?,
         pose: None,
@@ -2972,7 +2990,7 @@ fn stay_at_home(
         let settling = view
             .posed_at
             .is_some_and(|t| now - t < BOAT_SETTLE_SECS / 2.0);
-        view.out = view.enters && settling && !view.out;
+        view.out = view.what == HomeSight::HalfDoors && settling && !view.out;
         let from = DVec3::new(f64::from(yaw).sin(), 0.0, f64::from(yaw).cos());
         fly.pos_m = at
             + if view.out {
@@ -4861,15 +4879,11 @@ mod tests {
         let spec = |flag: &str| parse_batch(&format!("out 800x600 48,2,0 a shaded {flag}"), &[]);
         let home = |flag: &str| spec(flag).unwrap()[0].1.home.clone().unwrap();
         let bath = home("--home=bath");
-        assert_eq!((bath.role, bath.nth), (Some(Role::Bath), 0));
+        assert_eq!((bath.what, bath.nth), (HomeSight::Room(Role::Bath), 0));
         let doors = home("--home=half-doors,1");
-        assert_eq!(
-            (doors.role, doors.nth, doors.enters),
-            (Some(Role::Saloon), 1, true)
-        );
-        assert!(!home("--home=saloon").enters);
+        assert_eq!((doors.what, doors.nth), (HomeSight::HalfDoors, 1));
         let glass = home("--home=mirror,2");
-        assert_eq!((glass.role, glass.nth), (None, 2));
+        assert_eq!((glass.what, glass.nth), (HomeSight::Mirror, 2));
         for bad in ["--home=", "--home=attic", "--home=bed,x"] {
             assert!(spec(bad).is_err(), "{bad}");
         }

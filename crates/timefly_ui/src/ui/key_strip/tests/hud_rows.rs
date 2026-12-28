@@ -75,14 +75,15 @@ fn over(place: Named, width: u32, height: u32) -> Fixture {
     } else {
         100.0
     };
-    let readouts = [(75.0, button.x + 6.0), (size_px, 0.0), (polygons_px, 0.0)];
-    for (i, (wide, right)) in readouts.into_iter().enumerate() {
+    let under = crate::ui::fps::goes_under_the_buttons(width as f32, width > height);
+    for (row, wide) in [(0, 75.0), (1, size_px), (2, polygons_px)] {
+        let at = crate::ui::fps::readout_place(row, under);
         world.spawn((
             CornerReadout,
             Node {
                 position_type: PositionType::Absolute,
-                top: px(16.0 + 24.0 * i as f32),
-                right: px(16.0 + right),
+                top: px(at.y),
+                right: px(at.x),
                 width: px(wide),
                 height: px(button.y),
                 ..default()
@@ -184,7 +185,7 @@ fn misplaced(place: Named, w: u32, h: u32) -> Vec<String> {
         let tilt = f.rect_of::<TiltButton>().inflate(-8.0);
         // Beside it (owner, 2026-12-25), but where the readouts are in the way.
         let beside = sound.min.x > tilt.max.x && sound.min.y == tilt.min.y;
-        assert_eq!(beside, w > 610, "{w}x{h}: {sound:?} {tilt:?}");
+        assert_eq!(beside, w >= 610, "{w}x{h}: {sound:?} {tilt:?}");
         all_of_it.push(("tilt button".to_string(), tilt));
     }
     let caption = f.rect_of::<CaptionLine>();
@@ -215,6 +216,10 @@ fn misplaced(place: Named, w: u32, h: u32) -> Vec<String> {
     all_of_it.push(("hints tab".to_string(), tab_rect(&mut f)));
     let corner = all::<CornerReadout>(&mut f);
     all_of_it.extend(corner.iter().map(|r| ("corner".to_string(), *r)));
+    // The link and camera buttons.
+    let links = Vec2::new(w as f32 - crate::ui::left_of_corner_buttons(2) + 6.0, 16.0);
+    let links = Rect::from_corners(links, Vec2::new(w as f32 - 16.0, 36.0));
+    all_of_it.push(("corner buttons".to_string(), links));
     for (i, (name, rect)) in all_of_it.iter().enumerate() {
         for (other, another) in &all_of_it[..i] {
             if !rect.intersect(*another).is_empty() {
@@ -250,6 +255,7 @@ fn nothing_lies_over_the_sound_button_or_anything_else() {
         (317, 600),
         (360, 640),
         (412, 780),
+        (568, 320),
         (610, 220),
         (640, 320),
         (704, 255),

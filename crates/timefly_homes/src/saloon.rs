@@ -758,8 +758,10 @@ pub fn inside(form: &Mesh, place: &Place, seed: u32, hour: Hour) -> Inside {
         outer: Vec::new(),
         inner: furniture.solids,
         hollow: Vec::new(),
+        before: Vec::new(),
         ways: Vec::new(),
         leaves: leaves.into(),
+        tubs: Vec::new(),
     }
 }
 
