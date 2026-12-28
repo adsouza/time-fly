@@ -730,6 +730,8 @@ pub struct SettlementSource {
     // Only these local slopes need the finer road mesh. Cache them once
     // per region rather than searching all landmarks for every road.
     pub terrace_slopes: Arc<[(DVec2, f64)]>,
+    /// The outdoor escalators' flights, which stand in place of their mapped footpaths.
+    pub escalators: Arc<[timefly_core::transport::aerial::Footprint]>,
     pub rails: Option<Arc<timefly_core::works::RailClearance>>,
     pub grid: Arc<RegionGrid>,
     pub settings: LodSettings,
@@ -770,13 +772,15 @@ impl SettlementSource {
             walls.into_iter().chain([&*city_walls]).collect();
         // Painted canals (Amsterdam's) and every other canal keep houses and plants off
         // their water and banks.
-        let supports = timefly_core::transport::aerial::supports(&grid.spec)
-            .into_iter()
-            .map(|f| timefly_core::landmarks::Area {
-                centre: f.centre,
-                axis: f.axis,
-                half: f.half,
-            });
+        let supports = timefly_core::transport::supports(
+            &grid.spec,
+            timefly_core::settlement::city::in_building_window,
+        )
+        .map(|f| timefly_core::landmarks::Area {
+            centre: f.centre,
+            axis: f.axis,
+            half: f.half,
+        });
         let works = timefly_core::works::Works::for_region_with(&grid.spec, &walls)
             .with_canals(
                 timefly_core::landmarks::canals::shipped_courses(),
@@ -796,6 +800,7 @@ impl SettlementSource {
             works: Arc::new(works),
             loaded_walls,
             terrace_slopes,
+            escalators: crate::roads::escalators::standing(&grid, &settings).into(),
             rails: None,
             landuse,
             first_farming: first_farming(Chronology::shipped(), Regions::shipped(), centre),
@@ -4514,6 +4519,29 @@ mod stream_tests {
             before.snapshot = timefly_core::deep_time::YearsBp::of_year(year);
             assert!(supports(&before).is_empty(), "{year}");
         }
+    }
+
+    /// No house or plant stands on Hong Kong's hillside escalators once they opened. Santander
+    /// has none until its streets are surveyed.
+    #[test]
+    fn outdoor_escalators_run_over_kept_ground() {
+        use timefly_core::{settlement::city::in_building_window, transport::escalator::supports};
+        let source = crate::test_support::flat_source_at(22.2805, 114.1517, 3_600.);
+        let runs = supports(&source.grid.spec, in_building_window);
+        assert!(runs.len() > 50, "{}", runs.len());
+        for r in &runs {
+            assert!(source.works.reserved(r.centre.x, r.centre.y), "{r:?}");
+        }
+        let mut before = source.grid.spec;
+        before.snapshot = timefly_core::deep_time::YearsBp::of_year(1991);
+        assert!(supports(&before, in_building_window).is_empty());
+        let santander = crate::test_support::flat_source_at(43.4602, -3.8220, 3_600.);
+        let near = |surveyed| {
+            let all = supports(&santander.grid.spec, surveyed);
+            all.iter().filter(|r| r.centre.length() < 3_000.).count()
+        };
+        assert_eq!(near(in_building_window), 0);
+        assert!(near(|_, _| true) > 5);
     }
 
     /// The Sedlec Ossuary stands among its graves; a cemetery it is only at the edge of, or a

@@ -24,6 +24,7 @@ pub mod diagnostics;
 pub mod discoveries;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod downloads;
+pub mod escalators;
 pub mod flight_input;
 pub mod fly_camera;
 pub mod geolocation;

@@ -12,10 +12,10 @@ pub use timefly_shell::web_startup;
 pub use timefly_shell::{
     aerialways, airports, airships, application, args, art, asset_retry, audio, balloons, boulders,
     build_features, clock, cloud, clusters, creature, data, device_tilt, diagnostics, discoveries,
-    flight_input, fly_camera, geolocation, globe, globe_flight, gpu, gpu_table, grid_load, hydro,
-    idle_views, landmarks, landuse, navigation, railways, region, render_origin, resume, scatter,
-    scene, session, settings, sky, spotting, storage, tables, terrain, textures, time, volcano,
-    warplanes, water, webgl, work,
+    escalators, flight_input, fly_camera, geolocation, globe, globe_flight, gpu, gpu_table,
+    grid_load, hydro, idle_views, landmarks, landuse, navigation, railways, region, render_origin,
+    resume, scatter, scene, session, settings, sky, spotting, storage, tables, terrain, textures,
+    time, volcano, warplanes, water, webgl, work,
 };
 #[cfg(not(target_arch = "wasm32"))]
 pub use timefly_shell::{check_data, downloads, ridged_bake, task_pools, window_memory};
@@ -378,6 +378,7 @@ pub fn app(
             boulders::BoulderPlugin,
             railways::RailwayPlugin,
             aerialways::AerialwaysPlugin,
+            escalators::EscalatorsPlugin,
             airports::AirportsPlugin,
             (
                 airships::AirshipsPlugin,

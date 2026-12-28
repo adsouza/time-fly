@@ -55,13 +55,11 @@ const WHOLE_REGION: [&str; 5] = ["is_empty", "works", "walls", "open_areas", "la
 fn turin() -> Works {
     let centre = geo_to_render(latlon_to_geo(45.07, 7.69));
     let spec = RegionSpec::new(centre, YearsBp(0.0), 1);
-    let supports = crate::transport::aerial::supports(&spec)
-        .into_iter()
-        .map(|f| landmarks::Area {
-            centre: f.centre,
-            axis: f.axis,
-            half: f.half,
-        });
+    let supports = crate::transport::supports(&spec, |_, _| true).map(|f| landmarks::Area {
+        centre: f.centre,
+        axis: f.axis,
+        half: f.half,
+    });
     Works::for_region(&spec)
         .with_canals(canals::shipped_courses(), &spec)
         .with_supports(supports)

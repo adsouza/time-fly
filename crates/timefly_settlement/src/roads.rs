@@ -28,6 +28,7 @@ mod grades;
 pub mod historical;
 pub mod openings;
 pub use grades::{Network, sidewalks_to_walls};
+pub(crate) mod escalators;
 pub mod freeway;
 
 #[derive(Clone, Deserialize)]
@@ -679,7 +680,7 @@ impl Road {
                 && let Some(axis) = (b - a).try_normalize()
                 && let Some(colour) = self.stands(source, early, [start, end], year)
             {
-                let segments = if mask_modern {
+                let mut segments = if mask_modern {
                     outside_modern(a, b, &|p| {
                         let (lat, lon) = geo_to_latlon(render_to_geo(basis.local_to_dir(p.x, p.y)));
                         tile_position(lat, lon)
@@ -687,6 +688,15 @@ impl Road {
                 } else {
                     vec![(a, b)]
                 };
+                if self.path != 0 && !source.escalators.is_empty() {
+                    segments = segments
+                        .into_iter()
+                        .flat_map(|(a, b)| {
+                            escalators::path_beside(a, b, &source.escalators)
+                                .unwrap_or_else(|| vec![(a, b)])
+                        })
+                        .collect();
+                }
                 for (a, b) in segments {
                     if duplicates(prior, a, b) {
                         continue;
