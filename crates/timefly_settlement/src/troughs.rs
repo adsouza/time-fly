@@ -38,6 +38,8 @@ const CELL_SHARE: f64 = 0.6;
 /// How far in from its square's sides a trough is aimed, as a share of the square's width, so that
 /// neighbouring squares' troughs stand well apart.
 const CELL_MARGIN: f64 = 0.2;
+/// How far (m) from there the front it stands before may be.
+const AIM_REACH_M: f64 = 40.0;
 /// How many of a square's fronts are tried before it goes without.
 const TRIES: usize = 12;
 /// The gap (m) between a trough and the wall behind it, or the carriageway before it.
@@ -126,6 +128,11 @@ struct Aim {
 /// A square's [`Aim`], and the walls near it, by how far (m) they stand from there.
 type Square = (Aim, Vec<(f64, Wall)>);
 
+/// A square, and which of the tile's sites has its buildings there. Each site stands its own: a
+/// tile has whole sites, whichever tiles their buildings lie in, so what stands in a square that
+/// several share would otherwise go by where the tiles' edges fall.
+type Cell = ((i64, i64), usize);
+
 /// A direction (region-local) `yaw` turns `+x` to, and the one it turns `+z` to.
 fn axes(yaw: f64) -> (DVec2, DVec2) {
     let (s, c) = yaw.sin_cos();
@@ -138,8 +145,11 @@ pub(crate) struct Placed<'a> {
     pub basis: &'a FrameBasis,
     pub survey: &'a Survey,
     pub buildings: &'a [PlacedBuilding],
+    /// Where each site's buildings begin among `buildings`, in order.
+    pub starts: &'a [usize],
     pub sites: &'a [(Site, Layout)],
-    /// The tile's corners.
+    /// The tile's corners, within which it stands the troughs of surveyed buildings, which it
+    /// shares with its neighbours.
     pub bounds: [DVec2; 2],
 }
 
@@ -172,10 +182,40 @@ struct Ways<'a> {
 struct Taken {
     /// The placed buildings, the street's posts, and the troughs stood so far.
     standing: SurveyGround,
-    /// The shops' fronts, which a trough against the wall would hide.
-    shops: SurveyGround,
     /// The pavements, with their rise over the ground.
     pavements: SurveyGround<f32>,
+}
+
+/// The ground under those of `street` that are troughs.
+pub(crate) fn stood<'a>(street: impl Iterator<Item = &'a Piece>) -> SurveyGround {
+    let mut ground = SurveyGround::default();
+    for piece in street {
+        if let Piece::Trough { at, yaw, size, .. } = piece {
+            let rect = OrientedRect {
+                centre: [at.x.into(), at.z.into()],
+                half: [f64::from(size.length) / 2.0, f64::from(size.width) / 2.0],
+                yaw: f64::from(*yaw),
+            };
+            reserve(&mut ground, &rect);
+        }
+    }
+    ground
+}
+
+/// Whether one of the `troughs` stands against the wall before the shop `front`. Shops are dealt
+/// out afresh round each region's middle, so they make way for the troughs, which are not.
+pub(crate) fn hides(troughs: &SurveyGround, front: &Piece) -> bool {
+    let Piece::Shopfront {
+        at, facing, width, ..
+    } = front
+    else {
+        return false;
+    };
+    troughs.overlaps(&OrientedRect {
+        centre: [at.x.into(), at.z.into()],
+        half: [WALK_M - 0.1, f64::from(*width) / 2.0],
+        yaw: f64::from(*facing),
+    })
 }
 
 /// The troughs of a tile.
@@ -233,6 +273,7 @@ impl Placed<'_> {
                 .find_map(|(w, front)| self.stand(aim, w, front, &taken));
             if let Some((piece, rect)) = stood {
                 reserve(&mut taken.standing, &rect);
+                reserve(&mut taken.standing, &before(&rect, HORSE_REACH_M));
                 out.push(piece);
             }
         }
@@ -242,50 +283,59 @@ impl Placed<'_> {
     /// The walls a trough might stand outside, by square, where the square has one. The nearest
     /// to a spot fixed on Earth is best, so a trough is found again where it was when the region
     /// is laid out round another middle, and its walls a little to one side.
-    fn walls_by_cell(&self) -> BTreeMap<(i64, i64), Option<Square>> {
+    fn walls_by_cell(&self) -> BTreeMap<Cell, Option<Square>> {
+        let mut cells: BTreeMap<Cell, Option<Square>> = BTreeMap::new();
         let [lo, hi] = self.bounds;
-        let mut cells: BTreeMap<_, Option<Square>> = BTreeMap::new();
-        for wall in self.placed_walls().chain(self.mapped_walls()) {
+        let mapped = self.mapped_walls().map(|w| (0, w)).filter(|(_, w)| {
+            let mid = (w.ends[0] + w.ends[1]) / 2.0;
+            mid.cmpge(lo).all() && mid.cmplt(hi).all()
+        });
+        for (site, wall) in self.placed_walls().chain(mapped) {
             let mid = (wall.ends[0] + wall.ends[1]) / 2.0;
-            if mid.cmplt(lo).any() || mid.cmpge(hi).any() {
-                continue;
-            }
             let (lat, lon) = lat_lon(self.basis, mid);
             let (cell, _) = square(lat, lon);
-            let square = cells.entry(cell).or_insert_with(|| {
+            let square = cells.entry((cell, site)).or_insert_with(|| {
                 let aim = self.aim(cell)?;
                 Some((aim, Vec::new()))
             });
             if let Some((aim, walls)) = square {
-                walls.push((mid.distance(aim.at), wall));
+                let far = mid.distance(aim.at);
+                if far <= AIM_REACH_M {
+                    walls.push((far, wall));
+                }
             }
         }
         cells
     }
 
-    /// Where the trough of `cell` goes, if it has one and this is the tile to stand it.
+    /// Where the trough of `cell` goes, if it has one.
     fn aim(&self, cell: (i64, i64)) -> Option<Aim> {
-        let [lo, hi] = self.bounds;
         let within = |salt| CELL_MARGIN + (1.0 - 2.0 * CELL_MARGIN) * roll(cell, salt);
         let lat = (cell.0 as f64 + within(0x7208)) * CELL_M / DEGREE_M;
         let lon = (cell.1 as f64 + within(0x7209)) * CELL_M / row_degree_m(cell.0);
         let dir = geo_to_render(latlon_to_geo(lat, lon));
         let at = self.basis.dir_to_local(dir).map(DVec2::from)?;
-        let here = at.cmpge(lo).all() && at.cmplt(hi).all();
         let served = roll(cell, 0x7206) < CELL_SHARE
             && horses_carry(lat, lon, self.source.grid.spec.snapshot);
-        (here && served).then(|| Aim {
+        served.then(|| Aim {
             at,
             roll: roll(cell, 0x7207),
         })
     }
 
-    fn placed_walls(&self) -> impl Iterator<Item = Wall> + '_ {
-        self.buildings.iter().filter(|b| hosts(b)).flat_map(|b| {
+    /// The walls of the placed buildings, each with its site's number from 1, or 0 for a mapped
+    /// building's.
+    fn placed_walls(&self) -> impl Iterator<Item = (usize, Wall)> + '_ {
+        let hosts = self.buildings.iter().enumerate().filter(|(_, b)| hosts(b));
+        hosts.flat_map(|(i, b)| {
             let f = b.building.footprint;
             let c = f.corners().map(DVec2::from);
             let steps = Design::from_form(b.building.form).is_some_and(Design::is_rowhouse);
-            (0..4).filter_map(move |k| Wall::new([c[k], c[(k + 1) % 4]], f.centre.into(), steps))
+            let site = self.starts.partition_point(|&start| start <= i);
+            (0..4).filter_map(move |k| {
+                let wall = Wall::new([c[k], c[(k + 1) % 4]], f.centre.into(), steps)?;
+                Some((site, wall))
+            })
         })
     }
 
@@ -339,7 +389,6 @@ impl Placed<'_> {
     fn taken(&self) -> Taken {
         let mut taken = Taken {
             standing: SurveyGround::default(),
-            shops: SurveyGround::default(),
             pavements: SurveyGround::default(),
         };
         for b in self.buildings.iter().filter(|b| b.band != Band::CityBlock) {
@@ -376,16 +425,6 @@ impl Placed<'_> {
                 };
                 reserve(&mut taken.standing, &post);
             }
-            Piece::Shopfront {
-                at, facing, width, ..
-            } => {
-                let front = OrientedRect {
-                    centre: flat(*at).into(),
-                    half: [1.0, f64::from(*width) / 2.0],
-                    yaw: f64::from(*facing),
-                };
-                reserve(&mut taken.shops, &front);
-            }
             _ => {}
         }
     }
@@ -409,12 +448,8 @@ impl Placed<'_> {
         let side = quarter.copysign((aim.at - (a + b) / 2.0).dot(along));
         // Its long side runs along the wall, its own +z out to the street.
         let yaw = wall.out.x.atan2(wall.out.y);
-        let spots = [
-            (kerb, true),
-            ((!wall.steps).then_some(GAP_M + half_width), false),
-        ];
-        for (out, at_kerb) in spots {
-            let Some(out) = out else { continue };
+        let by_wall = (!wall.steps).then_some(GAP_M + half_width);
+        for out in [kerb, by_wall].into_iter().flatten() {
             for side in [side, -side] {
                 let at = (a + b) / 2.0 + along * side + wall.out * out;
                 let rect = OrientedRect {
@@ -422,9 +457,7 @@ impl Placed<'_> {
                     half: [length / 2.0, half_width],
                     yaw,
                 };
-                if (at_kerb || !taken.shops.overlaps(&rect))
-                    && let Some(piece) = self.trough(aim.roll, &rect, front, taken)
-                {
+                if let Some(piece) = self.trough(aim.roll, &rect, front, taken) {
                     return Some((piece, rect));
                 }
             }
@@ -438,11 +471,7 @@ impl Placed<'_> {
         let (along, out) = axes(rect.yaw);
         let at = DVec2::from(rect.centre);
         let free = |reach: f64| {
-            let before = OrientedRect {
-                centre: (at + out * reach / 2.0).into(),
-                half: [rect.half[0], reach / 2.0],
-                yaw: rect.yaw,
-            };
+            let before = before(rect, reach);
             !taken.standing.overlaps(&before)
                 && !self.survey.blocks.overlaps_outline(&before)
                 && !timefly_core::settlement::sites::water_crosses(&self.source.grid, &before)
@@ -587,6 +616,16 @@ fn hosts(b: &PlacedBuilding) -> bool {
         })
 }
 
+/// The ground from the middle of a trough on `rect` out to `reach` m before it.
+fn before(rect: &OrientedRect, reach: f64) -> OrientedRect {
+    let (_, out) = axes(rect.yaw);
+    OrientedRect {
+        centre: (DVec2::from(rect.centre) + out * reach / 2.0).into(),
+        half: [rect.half[0], reach / 2.0],
+        yaw: rect.yaw,
+    }
+}
+
 fn reserve(ground: &mut SurveyGround, rect: &OrientedRect) {
     let [a, b, c, d] = rect.corners().map(DVec2::from);
     ground.insert([a, b, c]);
@@ -610,10 +649,12 @@ mod tests {
     use std::sync::Arc;
     use timefly_core::deep_time::CalendarYear;
     use timefly_core::settlement::Building;
+    use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, ShopEra};
     use timefly_core::settlement::layout::{FORM_HOUSE, FormId, MATERIAL_REED};
     use timefly_core::settlement::troughs::Make;
 
-    const COTSWOLDS: (f64, f64) = (51.83, -1.8);
+    /// In the Cotswolds, half way up a row of squares.
+    const COTSWOLDS: (f64, f64) = (51.8296, -1.8);
 
     fn rect(at: [f64; 2], half: [f64; 2], yaw: f64) -> OrientedRect {
         OrientedRect {
@@ -652,6 +693,7 @@ mod tests {
             basis: &basis,
             survey,
             buildings,
+            starts: &[],
             sites: &[],
             bounds: [DVec2::splat(-2_000.0), DVec2::splat(2_000.0)],
         })
@@ -737,10 +779,9 @@ mod tests {
     }
 
     #[test]
-    fn troughs_stand_on_the_pavement_clear_of_poles_and_shops() {
+    fn troughs_stand_on_the_pavement_clear_of_poles_and_shops_make_way() {
         let mut taken = Taken {
             standing: SurveyGround::default(),
-            shops: SurveyGround::default(),
             pavements: SurveyGround::default(),
         };
         let source = flat_source_in(COTSWOLDS.0, COTSWOLDS.1, 30.0, CalendarYear(1857));
@@ -751,8 +792,9 @@ mod tests {
             basis: &basis,
             survey: &survey,
             buildings: &[],
+            starts: &[],
             sites: &[],
-            bounds: [DVec2::ZERO; 2],
+            bounds: [DVec2::splat(-2_000.0), DVec2::splat(2_000.0)],
         };
         let kerb = |x: f32| [Vec3::new(x, 30.02, 0.0), Vec3::new(x + 20.0, 30.02, 0.0)];
         tile.keep_off(
@@ -803,8 +845,30 @@ mod tests {
         // With the kerb taken it moves back to the wall, and past that goes without.
         reserve(&mut taken.standing, &rect([15.0, 0.0], [1.0, 1.0], 0.0));
         assert_eq!(stood(&taken).unwrap().map(f64::round), [15.0, -3.0]);
-        reserve(&mut taken.shops, &rect([15.0, -3.0], [4.0, 1.0], 0.0));
-        assert!(stood(&taken).is_none(), "before a shop's window");
+        // A shop's window behind it goes, and one behind a trough at the kerb stays.
+        let shop = Piece::Shopfront {
+            at: Vec3::new(14.0, 30.0, -3.0),
+            facing: -FRAC_PI_2 as f32,
+            width: 5.0,
+            height: 3.0,
+            shop_id: 0,
+            lang: None,
+            era: ShopEra::of_year(timefly_core::deep_time::YearCe(1857.0)),
+            emblem: PharmacyEmblem::GreenCross,
+            wire_to: None,
+        };
+        let hidden = |z: f32| {
+            let trough = Piece::Trough {
+                at: Vec3::new(15.0, 30.0, z),
+                yaw: 0.0,
+                size: STREET_SIZE,
+                make: Make::Log,
+                holds: Holds::Water,
+                horses: Vec::new(),
+            };
+            hides(&super::stood([trough, shop.clone()].iter()), &shop)
+        };
+        assert!(hidden(-2.55) && !hidden(-1.65));
     }
 
     #[test]
@@ -907,6 +971,7 @@ mod tests {
             basis: &source.grid.spec.frame().basis(),
             survey: &survey,
             buildings: &moved,
+            starts: &[],
             sites: &[],
             bounds: [DVec2::splat(-2_000.0), DVec2::splat(2_000.0)],
         });
@@ -928,6 +993,51 @@ mod tests {
             panic!("{piece:?} is no trough");
         };
         *make
+    }
+
+    /// Flying to a street trough lays the region out round it, where four tiles meet, and it has
+    /// to be there still: of eleven aimed at in London, New York and two villages, ten had gone
+    /// (renders, 2026-12-28).
+    #[test]
+    fn a_towns_troughs_are_all_there_from_the_middle_of_one() {
+        let year = 117;
+        let on_earth = |(lat, lon): (f64, f64), [ix, iz]: [i64; 2]| -> Vec<(DVec2, usize, Make)> {
+            let source = flat_source_in(lat, lon, 30.0, CalendarYear(year));
+            let basis = source.grid.spec.frame().basis();
+            let (_, troughs) = laid(lat, lon, year, [ix, iz]);
+            (troughs.iter())
+                .map(|p| {
+                    let (r, horses, _) = parts(p);
+                    let (lat, lon) = lat_lon(&basis, r.centre.into());
+                    (DVec2::new(lat, lon), horses.len(), make(p))
+                })
+                .collect()
+        };
+        let apart_m = |a: DVec2, b: DVec2| {
+            let d = a - b;
+            DVec2::new(d.x, d.y * a.x.to_radians().cos()).length() * DEGREE_M
+        };
+        let first = on_earth((41.9, 12.49), [0, 0]);
+        let (middle, ..) = *(first.iter())
+            .min_by(|a, b| {
+                let from = |p: DVec2| apart_m(p, DVec2::new(41.892, 12.50));
+                from(a.0).total_cmp(&from(b.0))
+            })
+            .unwrap();
+        let again: Vec<_> = [[0, 0], [0, -1], [-1, 0], [-1, -1]]
+            .into_iter()
+            .flat_map(|key| on_earth((middle.x, middle.y), key))
+            .collect();
+        let near: Vec<_> = (first.iter())
+            .filter(|p| apart_m(p.0, middle) < 600.0)
+            .collect();
+        assert!(near.len() >= 10, "{}", near.len());
+        for (at, horses, make) in near {
+            let same = again
+                .iter()
+                .any(|(p, h, m)| apart_m(*p, *at) < 1.0 && h == horses && m == make);
+            assert!(same, "the trough {:.0} m off is gone", apart_m(*at, middle));
+        }
     }
 
     #[test]
