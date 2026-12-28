@@ -10,7 +10,8 @@ use timefly_core::region::frame::FrameBasis;
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::{LodSettings, blended_water};
 use timefly_core::transport::elevated::decks::{Bent, Decks, Piece, Step};
-use timefly_core::transport::elevated::near_by;
+use timefly_core::transport::elevated::{near_by, stairs_near};
+use timefly_core::transport::subway::openings;
 
 use super::urban::{Deck, Span, Style, Support, Survey};
 use super::{
@@ -39,6 +40,8 @@ pub struct Lines {
     /// build's centre and below it as the Earth curves.
     pub laid: HashMap<u32, Vec<Vec3>>,
     bents: Vec<Bent>,
+    /// The ground that the streets' stairs take: no column stands there.
+    stairs: Vec<[DVec2; 3]>,
 }
 
 impl Lines {
@@ -140,6 +143,12 @@ pub fn collect(
     }
     let near = |p: DVec2| p.distance(center) < RADIUS;
     build.elevated.bents = decks.bents().filter(|b| near(b.at)).collect();
+    build.elevated.stairs = stairs_near(basis, decks.year, center, RADIUS);
+    let down = openings(basis, decks.year, center, RADIUS);
+    build
+        .elevated
+        .stairs
+        .extend(down.iter().map(|o| o.ground()));
     let mouths = decks.mouths();
     let mouths = mouths.into_iter().filter(|m| near(m.0));
     let into = mouths.map(|(at, way)| Mouth::new(at - center, way));
@@ -178,22 +187,43 @@ impl Build {
         if f64::from(rise) < BANK_M || on_landmark {
             return Some(None);
         }
-        let p = bent.at - center;
-        let height = bent.height - curvature_drop_m(p.length());
-        let a = Vec3::new(p.x as f32, height as f32, p.y as f32);
-        let way = Vec3::new(bent.way.x as f32, 0.0, bent.way.y as f32);
-        let span = Span {
-            a,
-            b: a + way,
-            side: Vec3::new(-way.z, 0.0, way.x),
-            style: Style::Steel,
-            rise: [rise; 2],
-            pier: true,
-            rails: [false; 2],
-            bent: Some(bent.reach.map(|r| r as f32)),
-        };
+        let span = over(&bent, center, rise);
+        let a = span.a;
         let clear = self.beds.clear(a, rise, span.footprint());
-        Some(clear.then_some(Support { span, arch: false }))
+        if !clear {
+            return Some(None);
+        }
+        let reach = f64::from(span.reach());
+        let mut keep_off = self.beds.below(a, rise, span.reach());
+        for ground in &mut keep_off {
+            ground[0] += center;
+        }
+        let stairs = self.elevated.stairs.iter();
+        let near = stairs.filter(|s| s[0].distance(bent.at) < reach + s[2].length());
+        keep_off.extend(near);
+        Some(Some(Support {
+            span,
+            arch: false,
+            keep_off,
+        }))
+    }
+}
+
+/// The part of a deck that stands on `bent`, `rise` over the ground (m), from the region's `center`.
+pub fn over(bent: &Bent, center: DVec2, rise: f32) -> Span {
+    let p = bent.at - center;
+    let height = bent.height - curvature_drop_m(p.length());
+    let a = Vec3::new(p.x as f32, height as f32, p.y as f32);
+    let way = Vec3::new(bent.way.x as f32, 0.0, bent.way.y as f32);
+    Span {
+        a,
+        b: a + way,
+        side: Vec3::new(-way.z, 0.0, way.x),
+        style: Style::Steel,
+        rise: [rise; 2],
+        pier: true,
+        rails: [false; 2],
+        bent: Some(bent.reach.map(|r| r as f32)),
     }
 }
 
