@@ -279,7 +279,7 @@ job. `flight_input` turns the devices into intent, `fly_camera` and `globe_fligh
 |---|---|
 | State and use cases | `clock`, `time`, `render_origin`, `application`, `region`, `flight_input`, `fly_camera`, `globe_flight`, `navigation`, `session` |
 | Adapters | `asset_retry`, `data`, `device_tilt`, `discoveries`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `usage`, `web_startup`, `window_memory`, `work` |
-| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `boulders`, `cloud`, `clusters`, `creature`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `night`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `webgl`, `wildlife`, `wildlife_bridge` |
+| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `boulders`, `cloud`, `clusters`, `creature`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `night`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `subway`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `webgl`, `wildlife`, `wildlife_bridge` |
 | Support & tools | `args`, `bench`, `build_features`, `check_data`, `diagnostics`, `gpu`, `hydro_check`, `ridged_bake`, `tables`, `task_pools`, `world_consistency` |
 <!-- /layers -->
 
@@ -614,6 +614,7 @@ tally (`discoveries`) says they saw. It never sends the page's address, which ca
 | `ScatterPlugin`, `BoulderPlugin`, `PlantPlugin` | `scatter`, `boulders`, `plants` | Instanced rocks and plants around the fly, and the obstacles the fly collides with near it. |
 | `SettlementPlugin` | `settlement` | Settlement tiles streamed around the camera, drawn with each culture's kit. |
 | `AerialwaysPlugin` | `aerialways` | Fits nearby passenger cables to the terrain and animates trams and gondolas. |
+| `SubwayPlugin` | `subway` | Lays out New York's subway stations near the fly, draws their entrances and insides, and publishes their rooms and obstacles. |
 | `RailwayPlugin` | `railways` | Streams dated track, reserves space for railways, builds bridges and viaducts and animates nearby trains. |
 | `ShipsPlugin` | `ships` | Vessel routes for the shown era, boats sailing on the region's drawn water, and boats moored at harbours. Marine wildlife shares its pool. |
 | `WildlifePlugin` | `wildlife` | Land, air and sea animals over the plant tiles and beside the boats, and their coat material. |
@@ -831,6 +832,13 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
 - **Aerialways** (`aerialways/`) project the [embedded line database](data/aerialways/README.md)
   into the current terrain grid. A line owns its structures and cabins under one floating-origin
   anchor. Cabins follow the same sampled spans as the cables, driven by virtual time.
+- **Subway** (`subway.rs`) draws New York's underground stations. The table of stations and the
+  rules for where the street is open are `timefly_core::transport::subway`; the plans, collision
+  shapes and models `timefly_railways::subway`. Whatever stands on a sidewalk asks
+  `subway::openings` and `Opening::in_the_way` to keep clear of a stair. The street is opened by
+  what draws it: the ground by `railways` through `TerrainRailCuts`, the roads and sidewalks by
+  the settlements' meshes (`Builder::pierce`). Under the street the fly's floor is
+  `Underground::stations`, as a mine's is `Underground::mines`.
 - **Railways** (`railways.rs`, `railways/bridge.rs`) load [5-degree tiles](data/README.md#railway-tracks)
   for the current region. A rebuild reads the tracks round the fly for 3 ms a frame
   (`railways/gather.rs`), then lays them in slices of its own. The tree and canopy streams

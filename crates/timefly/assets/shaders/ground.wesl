@@ -343,8 +343,13 @@ fn use_fog_only(fog_world: vec3<f32>) -> bool {
         && dot(scaled_ray, scaled_ray) >= 8.0;
 }
 
+// How far (m) from the camera the ground opens over a subway stair: as far as the stairs under it
+// are drawn (`subway::INSIDE_M`). An opening has an aperture no ground reaches.
+const STAIR_RANGE_M: f32 = 300.0;
+const OPEN_TO_THE_SKY_M: f32 = 1.0e4;
+
 // Match railways/mountain.rs. Preserve the hillside above a lined bore.
-fn in_rail_cut(xz: vec2<f32>, height: f32) -> bool {
+fn in_rail_cut(xz: vec2<f32>, height: f32, away: f32) -> bool {
     let header = rail_cut(0);
     if header.z == 0.0 { return false; }
     let p = xz - header.xy;
@@ -355,6 +360,7 @@ fn in_rail_cut(xz: vec2<f32>, height: f32) -> bool {
         let k = u32(bin.x) + 2u*i;
         let a = rail_cut(k);
         let b = rail_cut(k+1u);
+        if b.w > OPEN_TO_THE_SKY_M && away > STAIR_RANGE_M { continue; }
         let axis = b.xz - a.xz;
         let t = dot(p-a.xz, axis) / max(dot(axis, axis), 0.0001);
         if t < 0.0 || t > 1.0 { continue; }
@@ -506,7 +512,8 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     // patches a hole touches have one (terrain/holes.rs). Discard before fog, tile sampling, and PBR.
     @if(!SOLID_GROUND) {
         let xz = to_local(params, in.world_position.xz);
-        if in_rail_cut(xz, in.world_position.y) || in_mouth(xz, in.world_position.y) { discard; }
+        let away = distance(in.world_position.xz, params.camera.xz);
+        if in_rail_cut(xz, in.world_position.y, away) || in_mouth(xz, in.world_position.y) { discard; }
     }
     @if(DISTANCE_FOG)
     if !wireframe && use_fog_only(fog_world) {

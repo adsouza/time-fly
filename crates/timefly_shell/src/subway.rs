@@ -1,0 +1,468 @@
+//! New York's subway: the entrances on its sidewalks and the stations under them. The table and
+//! the rules are [`timefly_core::transport::subway`]'s, the plans and models
+//! [`timefly_railways::subway`]'s. This module lays out the stations near the fly on the region's
+//! ground, draws them, and publishes their rooms ([`Underground::stations`]) and what the fly
+//! meets there ([`SubwayObstacles`]).
+//!
+//! The street itself is opened over the stairs where it is drawn: the ground by
+//! [`crate::railways`], which owns the terrain's cuts, and the roads and sidewalks by the
+//! settlements' meshes.
+//!
+//! An entrance is drawn from [`STREET_M`]. What is under it is only drawn from [`INSIDE_M`]:
+//! nothing of it can be seen from farther off, and the ground is whole there.
+
+use std::collections::BTreeMap;
+use std::sync::{Arc, Weak};
+
+use bevy::asset::RenderAssetUsages;
+use bevy::camera::visibility::RenderLayers;
+use bevy::ecs::system::SystemParam;
+use bevy::image::{ImageAddressMode, ImageFilterMode, ImageSampler, ImageSamplerDescriptor};
+use bevy::light::NotShadowCaster;
+use bevy::math::DVec2;
+use bevy::prelude::*;
+use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
+use bevy::tasks::{AsyncComputeTaskPool, Task, block_on, poll_once};
+use timefly_core::flight::obstacles::Obstacle;
+use timefly_core::flight::underground::Room;
+use timefly_core::region::grid::RegionGrid;
+use timefly_core::terrain::drawn_ground_m;
+use timefly_core::transport::subway::{self as stations, Station};
+use timefly_railways::subway::{Era, Interior, Plan, Street, interior, street, tile_texture};
+
+use crate::application::flight::FlyEye;
+use crate::application::view::Underground;
+use crate::scatter::ScatterAnchor;
+use crate::scene::TERRAIN_LAYER;
+use crate::scene::obstacles::SubwayObstacles;
+use crate::terrain::{TerrainScene, TerrainSceneSystems};
+
+/// How far (m) from the fly the entrances on the street are drawn.
+const STREET_M: f64 = 700.0;
+/// How far (m) from the nearest of its entrances a station's inside is drawn: a little past
+/// where the ground opens over a stair (`STAIR_RANGE_M` in `ground.wesl`).
+const INSIDE_M: f64 = 330.0;
+/// Past those, what is drawn stays this much longer (m), so that a fly on the line does not have
+/// it come and go.
+const KEEP_M: f64 = 60.0;
+/// The stations near the fly are looked up again once it has moved this far (m).
+const LOOK_AGAIN_M: f64 = 25.0;
+
+pub struct SubwayPlugin;
+
+impl Plugin for SubwayPlugin {
+    #[tracing::instrument(name = "SubwayPlugin::build", level = "debug", skip_all)]
+    fn build(&self, app: &mut App) {
+        app.init_resource::<Underground>()
+            .init_resource::<SubwayObstacles>()
+            .add_systems(Update, sync.after(TerrainSceneSystems));
+    }
+}
+
+/// A station laid out on the region's ground, with its street models.
+struct Laid {
+    plan: Plan,
+    rooms: Vec<Room>,
+    obstacles: Vec<Obstacle>,
+    street: Option<Street>,
+}
+
+/// A station near the fly.
+struct Near {
+    station: &'static Station,
+    laying: Option<Task<Laid>>,
+    laid: Option<Arc<Laid>>,
+    root: Option<Entity>,
+    /// Its inside on its way, and drawn.
+    building: Option<Task<Interior>>,
+    inside: Option<Entity>,
+}
+
+/// What the stations are drawn in.
+struct Paints {
+    iron: Handle<StandardMaterial>,
+    globes: Handle<StandardMaterial>,
+    tiled: Handle<StandardMaterial>,
+    plain: Handle<StandardMaterial>,
+}
+
+#[derive(Default)]
+struct Network {
+    grid: Weak<RegionGrid>,
+    looked_from: Option<DVec2>,
+    near: BTreeMap<&'static str, Near>,
+    paints: Option<Paints>,
+}
+
+impl Network {
+    /// Takes down every station; whether there were any.
+    fn clear(&mut self, commands: &mut Commands) -> bool {
+        let any = !self.near.is_empty();
+        for (_, near) in std::mem::take(&mut self.near) {
+            near.take_down(commands);
+        }
+        self.grid = Weak::new();
+        self.looked_from = None;
+        any
+    }
+}
+
+impl Near {
+    fn take_down(self, commands: &mut Commands) {
+        if let Some(root) = self.root {
+            commands.entity(root).despawn();
+        }
+    }
+}
+
+/// What the stations are drawn with.
+#[derive(SystemParam)]
+struct Drawing<'w> {
+    meshes: ResMut<'w, Assets<Mesh>>,
+    materials: ResMut<'w, Assets<StandardMaterial>>,
+    images: ResMut<'w, Assets<Image>>,
+}
+
+fn sync(
+    mut commands: Commands,
+    scene: Option<Res<TerrainScene>>,
+    fly: FlyEye,
+    mut assets: Drawing,
+    (mut underground, mut obstacles): (ResMut<Underground>, ResMut<SubwayObstacles>),
+    mut network: Local<Network>,
+) {
+    let net = &mut *network;
+    let current = scene.as_deref().zip(fly.spot());
+    let same = current
+        .as_ref()
+        .is_some_and(|(s, _)| net.grid.ptr_eq(&Arc::downgrade(&s.grid)));
+    let mut changed = !same && net.clear(&mut commands);
+    if let Some((scene, fly)) = current {
+        net.grid = Arc::downgrade(&scene.grid);
+        let eye = fly.pos_m.xz();
+        if net
+            .looked_from
+            .is_none_or(|p| p.distance(eye) > LOOK_AGAIN_M)
+        {
+            net.looked_from = Some(eye);
+            changed |= look_round(net, &mut commands, scene, eye);
+        }
+        let era = Era {
+            year: scene.grid.spec.snapshot.year(),
+        };
+        changed |= build(net, &mut commands, &mut assets, era, eye);
+    }
+    if changed {
+        publish(net, &mut underground, &mut obstacles);
+    }
+}
+
+/// Starts laying out the stations the fly has come near and takes down those it has left. Whether
+/// it took any down.
+fn look_round(
+    net: &mut Network,
+    commands: &mut Commands,
+    scene: &TerrainScene,
+    eye: DVec2,
+) -> bool {
+    let spec = &scene.grid.spec;
+    let year = spec.snapshot.year();
+    let basis = spec.frame().basis();
+    let reach = |station: &Station, site: &stations::Site| {
+        let stairs = station.stairs.iter().map(|s| site.at(s.at).distance(eye));
+        stairs.fold(f64::INFINITY, f64::min)
+    };
+    let mut old = std::mem::take(&mut net.near);
+    for (station, site) in stations::near_by(&basis, year, eye, STREET_M + KEEP_M) {
+        let away = reach(station, &site);
+        if let Some(near) = old.remove(station.stop.as_str()) {
+            if away < STREET_M + KEEP_M {
+                net.near.insert(&station.stop, near);
+            } else {
+                old.insert(&station.stop, near);
+            }
+        } else if away < STREET_M {
+            let (grid, settings) = (Arc::clone(&scene.grid), scene.settings);
+            let laying = AsyncComputeTaskPool::get().spawn(async move {
+                let ground = |p: DVec2| f64::from(drawn_ground_m(&grid, &settings, p.x, p.y, 0));
+                let plan = Plan::new(station, &site, ground);
+                Laid {
+                    rooms: plan.rooms(),
+                    obstacles: plan.obstacles(),
+                    street: Some(street(&plan, station, Era { year })),
+                    plan,
+                }
+            });
+            net.near.insert(
+                &station.stop,
+                Near {
+                    station,
+                    laying: Some(laying),
+                    laid: None,
+                    root: None,
+                    building: None,
+                    inside: None,
+                },
+            );
+        }
+    }
+    let left = !old.is_empty();
+    for (_, near) in old {
+        near.take_down(commands);
+    }
+    left
+}
+
+/// Draws what has been built since the last frame, and starts or takes down the insides as the
+/// fly comes and goes. Whether another station has been laid out.
+fn build(
+    net: &mut Network,
+    commands: &mut Commands,
+    assets: &mut Drawing,
+    era: Era,
+    eye: DVec2,
+) -> bool {
+    let Drawing {
+        meshes,
+        materials,
+        images,
+    } = assets;
+    let mut more = false;
+    for near in net.near.values_mut() {
+        let paints = net
+            .paints
+            .get_or_insert_with(|| Paints::new(materials, images));
+        if let Some(mut laid) = finished(&mut near.laying) {
+            let street = laid.street.take().expect("a station's street, drawn once");
+            near.root = Some(spawn_street(commands, meshes, paints, &laid.plan, street));
+            near.laid = Some(Arc::new(laid));
+            more = true;
+        }
+        let (Some(laid), Some(root)) = (&near.laid, near.root) else {
+            continue;
+        };
+        let away = laid.plan.distance_to_street_m(eye);
+        if away > INSIDE_M + KEEP_M {
+            near.building = None;
+            if let Some(inside) = near.inside.take() {
+                commands.entity(inside).despawn();
+            }
+        } else if away < INSIDE_M && near.inside.is_none() && near.building.is_none() {
+            let (laid, station) = (Arc::clone(laid), near.station);
+            let task = async move { interior(&laid.plan, station, era) };
+            near.building = Some(AsyncComputeTaskPool::get().spawn(task));
+        }
+        if let Some(built) = finished(&mut near.building) {
+            near.inside = Some(spawn_inside(commands, meshes, paints, root, built));
+        }
+    }
+    more
+}
+
+/// The task's result once it has one; the task is then gone.
+fn finished<T>(task: &mut Option<Task<T>>) -> Option<T> {
+    let done = block_on(poll_once(task.as_mut()?))?;
+    *task = None;
+    Some(done)
+}
+
+/// A mesh of a station, in the metres of its parent.
+fn part(mesh: Handle<Mesh>, material: &Handle<StandardMaterial>) -> impl Bundle {
+    (
+        Mesh3d(mesh),
+        MeshMaterial3d(material.clone()),
+        RenderLayers::layer(TERRAIN_LAYER),
+    )
+}
+
+fn spawn_street(
+    commands: &mut Commands,
+    meshes: &mut Assets<Mesh>,
+    paints: &Paints,
+    plan: &Plan,
+    street: Street,
+) -> Entity {
+    commands
+        .spawn((
+            ScatterAnchor {
+                local_m: plan.origin,
+            },
+            part(meshes.add(street.iron), &paints.iron),
+        ))
+        .with_child((
+            part(meshes.add(street.globes), &paints.globes),
+            NotShadowCaster,
+        ))
+        .id()
+}
+
+fn spawn_inside(
+    commands: &mut Commands,
+    meshes: &mut Assets<Mesh>,
+    paints: &Paints,
+    root: Entity,
+    built: Interior,
+) -> Entity {
+    commands
+        .spawn((
+            part(meshes.add(built.tiled), &paints.tiled),
+            NotShadowCaster,
+            ChildOf(root),
+        ))
+        .with_child((
+            part(meshes.add(built.plain), &paints.plain),
+            NotShadowCaster,
+        ))
+        .with_child((
+            part(meshes.add(built.glow), &paints.globes),
+            NotShadowCaster,
+        ))
+        .id()
+}
+
+/// Puts the laid stations' rooms and obstacles where the flight reads them.
+fn publish(net: &Network, underground: &mut Underground, obstacles: &mut SubwayObstacles) {
+    let laid = || net.near.values().filter_map(|n| n.laid.as_deref());
+    underground.stations.0 = laid().flat_map(|l| l.rooms.iter().cloned()).collect();
+    obstacles.street = laid()
+        .flat_map(|l| l.plan.over_street(&l.obstacles).copied())
+        .collect();
+    obstacles.inside = laid().flat_map(|l| l.obstacles.iter().copied()).collect();
+}
+
+impl Paints {
+    fn new(materials: &mut Assets<StandardMaterial>, images: &mut Assets<Image>) -> Self {
+        // Under the street there is no sun: the colours are as bright as the lamps leave them.
+        let unlit = StandardMaterial {
+            unlit: true,
+            ..default()
+        };
+        Self {
+            iron: materials.add(StandardMaterial {
+                perceptual_roughness: 0.55,
+                reflectance: 0.3,
+                ..default()
+            }),
+            globes: materials.add(unlit.clone()),
+            tiled: materials.add(StandardMaterial {
+                base_color_texture: Some(images.add(tiles())),
+                ..unlit.clone()
+            }),
+            plain: materials.add(unlit),
+        }
+    }
+}
+
+/// The wall tiles' texture.
+fn tiles() -> Image {
+    let (side, levels, data) = tile_texture();
+    let mut image = Image::new_uninit(
+        Extent3d {
+            width: side,
+            height: side,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        TextureFormat::Rgba8UnormSrgb,
+        RenderAssetUsages::RENDER_WORLD,
+    );
+    image.data = Some(data);
+    image.texture_descriptor.mip_level_count = levels;
+    image.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
+        address_mode_u: ImageAddressMode::Repeat,
+        address_mode_v: ImageAddressMode::Repeat,
+        mag_filter: ImageFilterMode::Linear,
+        min_filter: ImageFilterMode::Linear,
+        mipmap_filter: ImageFilterMode::Linear,
+        anisotropy_clamp: 8,
+        ..default()
+    });
+    image
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::fly_camera::FlyState;
+    use crate::terrain::tests::scene::{region, scene_app};
+    use bevy::math::DVec3;
+
+    fn run_until(app: &mut App, done: impl Fn(&World) -> bool) -> bool {
+        (0..600).any(|_| {
+            app.update();
+            std::thread::sleep(std::time::Duration::from_millis(5));
+            done(app.world())
+        })
+    }
+
+    #[test]
+    fn a_station_opens_by_the_fly_and_goes_with_its_region() {
+        // Over Canal Street, whose stations opened from 1904 to 1932.
+        let grid = region(40.7188, -74.0005, 1950, |_, _| 5.);
+        let mut app = scene_app(&grid);
+        app.init_resource::<Underground>()
+            .init_resource::<SubwayObstacles>()
+            .init_resource::<FlyState>()
+            .add_systems(Update, sync);
+        app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(0., 60., 0.);
+        let rooms = |w: &World| w.resource::<Underground>().stations.0.len();
+        assert!(run_until(&mut app, |w| rooms(w) > 50), "the rooms");
+        let met = app.world().resource::<SubwayObstacles>();
+        assert!(!met.street.is_empty() && met.street.len() < met.inside.len() / 4);
+        // The street is dropped with the ground, and the inside hangs below it.
+        let mut drawn = app.world_mut().query_filtered::<(), With<Mesh3d>>();
+        let count =
+            |app: &mut App, q: &mut QueryState<(), With<Mesh3d>>| q.iter(app.world()).count();
+        assert!(count(&mut app, &mut drawn) >= 5);
+
+        // Far from every station nothing is left.
+        app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(30_000., 60., 30_000.);
+        assert!(run_until(&mut app, |w| rooms(w) == 0), "the fly left");
+        assert!(app.world().resource::<SubwayObstacles>().inside.is_empty());
+
+        app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(0., 60., 0.);
+        assert!(run_until(&mut app, |w| rooms(w) > 50), "and came back");
+        app.world_mut()
+            .remove_resource::<crate::region::ActiveRegion>();
+        assert!(run_until(&mut app, |w| rooms(w) == 0), "the region is gone");
+    }
+
+    #[test]
+    fn there_is_no_subway_before_1904() {
+        let grid = region(40.7188, -74.0005, 1900, |_, _| 5.);
+        let mut app = scene_app(&grid);
+        app.init_resource::<Underground>()
+            .init_resource::<SubwayObstacles>()
+            .init_resource::<FlyState>()
+            .add_systems(Update, sync);
+        app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(0., 60., 0.);
+        for _ in 0..20 {
+            app.update();
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        assert_eq!(
+            *app.world().resource::<Underground>(),
+            Underground::default()
+        );
+    }
+
+    #[test]
+    fn the_ground_opens_only_where_the_stairs_are_drawn() {
+        let shader = include_str!("../../timefly/assets/shaders/ground.wesl");
+        let line = shader
+            .lines()
+            .find_map(|l| l.strip_prefix("const STAIR_RANGE_M: f32 = "))
+            .expect("the shader's range");
+        let range: f64 = line.trim_end_matches(';').parse().expect("a number");
+        assert!(range < INSIDE_M, "{range} m");
+    }
+
+    #[test]
+    fn the_tiles_have_every_mip_level() {
+        let image = tiles();
+        let levels = image.texture_descriptor.mip_level_count;
+        let texels: u32 = (0..levels).map(|l| (image.width() >> l).pow(2)).sum();
+        assert_eq!(image.width() >> (levels - 1), 1);
+        assert_eq!(image.data.map(|d| d.len()), Some(texels as usize * 4));
+    }
+}
