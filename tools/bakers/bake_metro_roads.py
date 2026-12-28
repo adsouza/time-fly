@@ -57,6 +57,8 @@ WAYS_BETWEEN_BUILDINGS = {
 }
 # The last heritage group whose packs come before the old cities'.
 OLD_CITIES_AFTER = "heritage-40.json"
+# The last heritage group whose packs come before the Arctic cities' and the escalator towns'.
+LATER_TOWNS_AFTER = "heritage-43b-mines.json"
 
 MODEL_FILES = (
     "models.json",
@@ -81,8 +83,10 @@ MODEL_FILES = (
     *(name for name in HERITAGE if name <= OLD_CITIES_AFTER),
     # An absolute path stands for itself beside the building survey's names.
     OLD_CITIES,
-    *(name for name in HERITAGE if name > OLD_CITIES_AFTER),
+    *(name for name in HERITAGE if OLD_CITIES_AFTER < name <= LATER_TOWNS_AFTER),
     "arctic.json",
+    "escalator-towns.json",
+    *(name for name in HERITAGE if name > LATER_TOWNS_AFTER),
 )
 
 
