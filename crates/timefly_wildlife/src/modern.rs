@@ -37,11 +37,11 @@ pub fn footprint(s: Animal) -> (f32, f32, f32, f64) {
         SnowLeopard => (-1.18, 0.92, 0.45, 0.1),
         Ostrich => (-0.83, 0.94, 0.49, 0.09),
         Emu => (-0.70, 0.74, 0.38, 0.08),
-        IcelandicHorse => (-0.93, 1.4, 0.3, 0.09),
+        IcelandicHorse | Zebra => (-0.93, 1.4, 0.3, 0.09),
         Elephant => (-2.5, 3.5, 1.3, 0.16),
         Giraffe => (-1.8, 2.5, 0.7, 0.13),
         Dragon | Peacock | Roo => (-2., 1., 0.45, 0.075),
-        Rhino | Moose | Zebra => (-1.85, 2.4, 0.85, 0.12),
+        Rhino | Moose => (-1.85, 2.4, 0.85, 0.12),
         _ => (-1.6, 1.6, 0.65, 0.1),
     }
 }
@@ -105,6 +105,7 @@ fn bare_model(s: Animal) -> Model {
         Python | Boa => snakes::model(s == Boa),
         Panda => bamboo::panda(),
         IcelandicHorse => horses::model(0),
+        Zebra => zebras::model(),
         _ => quadruped(s, true),
     }
 }
@@ -532,7 +533,6 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
             [234, 193, 118],
             [137, 74, 32],
         ),
-        Zebra => (1., 1.1, 0.485, 0.38, 1.17, 1.59, 0.254, WHITE, BLACK),
         Moose => (
             1.13,
             1.43,
@@ -651,7 +651,7 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
     let (mut body, mut ink, mut trim) =
         (Builder::default(), Builder::default(), Builder::default());
     let cat = matches!(s, Lion | Tiger | Leopard | SnowLeopard);
-    let neck = matches!(s, Giraffe | Moose | Zebra);
+    let neck = matches!(s, Giraffe | Moose);
     let leg = if neck {
         w * 0.234
     } else if cat {
@@ -681,7 +681,7 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
     let pivot = V::new(x - q * 0.36, y, 0.);
     let bear = matches!(s, Grizzly | Polar);
     // Heads by family: a cat's round skull over a short, broad muzzle with its eyes to the
-    // front; a bear's long, narrow muzzle; a horse's long face sloping down to the nose.
+    // front; a bear's long, narrow muzzle; a grazer's long face sloping down to the nose.
     blob(
         &mut body,
         [x, y, 0.],
@@ -691,9 +691,7 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
             [q * 1.08, q, q]
         },
     );
-    let (snout, drop, muzzle) = if s == Zebra {
-        (1.72, 0.62, [q * 0.62, q * 0.5, q * 0.5])
-    } else if neck || s == Rhino {
+    let (snout, drop, muzzle) = if neck || s == Rhino {
         (1.41, 0.34, [q * 0.78, q * 0.56, q * 0.66])
     } else if cat {
         (0.6, 0.34, [q * 0.46, q * 0.42, q * 0.58])
@@ -711,7 +709,7 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
             nose,
             muzzle,
         );
-        if matches!(s, Zebra | Giraffe | Moose) {
+        if neck {
             // The long face between the skull and the muzzle.
             line(&mut body, [x, y, 0.], nose, q * 0.8, q * 0.56);
         }
@@ -740,7 +738,7 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
     }
     let eye_y = y + q * if cat { 0.2 } else { 0.149 };
     let mut eyes = Builder::default();
-    let blink = matches!(s, Elephant | Rhino | Giraffe | Moose | Zebra | Tapir);
+    let blink = matches!(s, Elephant | Rhino | Giraffe | Moose | Tapir);
     for d in [-1., 1.] {
         let eye = if cat {
             [x + q * 0.76, eye_y, q * 0.5 * d]
@@ -753,7 +751,7 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
             [q * 0.126; 3],
         );
         if s != Elephant && s != Dragon {
-            let ear = if matches!(s, Zebra | Moose) {
+            let ear = if s == Moose {
                 &mut ears
             } else if matches!(s, Tapir | Polar) {
                 &mut trim
@@ -775,29 +773,11 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
             } else {
                 (
                     [x - q * 0.28, y + q * 0.768, q * 0.642 * d],
-                    [
-                        q * 0.257,
-                        q * if matches!(s, Zebra | Moose | Giraffe) {
-                            0.657
-                        } else {
-                            0.334
-                        },
-                        q * 0.246,
-                    ],
+                    [q * 0.257, q * if neck { 0.657 } else { 0.334 }, q * 0.246],
                 )
             };
             blob(ear, at, size);
         }
-    }
-    if s == Zebra {
-        // The upright mane along the top of the neck, striped with the coat.
-        line(
-            &mut body,
-            [l * 0.5, h + r * 0.9, 0.],
-            [x - q * 0.45, y + q * 0.75, 0.],
-            0.075,
-            0.06,
-        );
     }
     if s == Lion && mane {
         blob(&mut trim, [x - 0.159, y - 0.015, 0.], [0.362, 0.458, 0.426]);
@@ -867,7 +847,7 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
     if blink {
         face.push((painted(eyes, BLACK), Motion::Blink(eye_y)));
     }
-    if matches!(s, Zebra | Moose) {
+    if s == Moose {
         face.push((
             painted(ears, coat),
             Motion::Ear(V::new(x - q * 0.28, y + q * 0.48, 0.)),
@@ -1270,7 +1250,6 @@ fn rear(
 /// The markings painted over a species' coat.
 fn pattern(s: Animal) -> Pattern {
     match s {
-        Zebra => Pattern::Zebra,
         Tiger => Pattern::Tiger,
         Leopard | SnowLeopard => Pattern::Leopard,
         Giraffe => Pattern::Giraffe,
@@ -1463,65 +1442,6 @@ fn bough() -> Builder {
         0.01,
     );
     b
-}
-
-// Use the same planted legs, painted stripes and proportions as the grazing zebra.
-pub fn drinking_zebra(pivot: V) -> Model {
-    let (mut body, mut hooves, mut hide, mut ink) = (
-        Builder::default(),
-        Builder::default(),
-        Builder::default(),
-        Builder::default(),
-    );
-    blob(&mut body, [0., 1.1, 0.], [1., 0.485, 0.38]);
-    let mut tail = Builder::default();
-    let root = V::new(-0.82, 1.16, 0.);
-    cenozoic::curve(
-        &mut tail,
-        &[root, V::new(-1.13, 0.75, 0.), V::new(-1.56, 0.108, 0.)],
-        0.048,
-        0.018,
-    );
-    for d in [-1., 1.] {
-        for sign in [-1., 1.] {
-            blob(
-                &mut hooves,
-                [sign * 0.669, 0.039, d * 0.264],
-                [0.113, 0.052, 0.094],
-            );
-        }
-    }
-    let mut parts = finish(
-        Zebra,
-        [body, hooves, Builder::default()],
-        [WHITE, BLACK, BLACK],
-        [1., 1.1, 0.485, 0.38, 1.17, 1.59, 0.254, 0.38 * 0.234],
-        Stance::Standing,
-    );
-    for (_, motion) in &mut parts {
-        *motion = Motion::Still;
-    }
-    parts.push((painted(tail, WHITE), Motion::Swish(root, false)));
-    let head = V::new(1.34, 0.411, 0.);
-    taper(&mut hide, pivot, head, 0.38, 0.201);
-    oval(&mut hide, head, V::new(0.256, 0.269, 0.238));
-    line(&mut hide, [1.37, 0.38, 0.], [1.62, 0.154, 0.], 0.194, 0.134);
-    blob(&mut ink, [1.64, 0.122, 0.], [0.17, 0.122, 0.151]);
-    for d in [-1., 1.] {
-        blob(&mut ink, [1.47, 0.47, d * 0.19], [0.034; 3]);
-        line(
-            &mut hide,
-            [1.37, 0.54, 0.135 * d],
-            [1.48, 0.827, 0.192 * d],
-            0.073,
-            0.022,
-        );
-    }
-    for (mesh, color) in [(hide, WHITE), (ink, BLACK)] {
-        parts.push((painted(mesh, color), Motion::Drink(pivot, 0.)));
-    }
-    paint_coat(&mut parts, Zebra, WHITE, 1.1 - 0.485);
-    parts
 }
 
 pub fn drinking_trunk(pivot: V) -> Painted {
