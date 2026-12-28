@@ -12,6 +12,7 @@ use bevy::light::NotShadowCaster;
 use bevy::math::DVec2;
 use bevy::prelude::*;
 
+use super::buses::Buses;
 use super::livestock::{LivestockAssets, stand_at_trough};
 use super::shop_paint::ShopPaint;
 use super::survey::Paint;
@@ -20,9 +21,11 @@ use crate::landmarks::surface::SurfaceMaterial;
 use crate::scene::PlantView;
 use crate::scene::TERRAIN_LAYER;
 use timefly_core::settlement::city::shopfronts::SignLanguage;
+use timefly_core::transport::buses::lights::Lights;
 use timefly_settlement::street_detail::bike_racks::{self, RackKind};
 use timefly_settlement::street_detail::{
     BUILT_PER_FRAME, CYCLE_PAVING, FADE_M, KEEP_M, Piece, SPAWN_M, model, shopfront_signs_meshes,
+    signals,
 };
 use timefly_settlement::street_signs::faces::{Lettering, sign_faces};
 use timefly_settlement::survey::CHUNK_M;
@@ -30,14 +33,24 @@ use timefly_settlement::survey::CHUNK_M;
 type ChunkId = (Entity, i32, i32);
 type Queued<'a> = (f64, ChunkId, DVec2, DVec2, &'a [Piece]);
 
-/// The chunks whose pieces are built: each one's entity, by its tile's entity and chunk cell; the
-/// materials, by colour.
+/// A chunk's entity.
+struct Built {
+    parent: Entity,
+    /// What holds the lamps of its traffic signals, apart as they change with the buses.
+    lamps: Option<Entity>,
+}
+
+/// The chunks whose pieces are built, by their tile's entity and chunk cell; the materials, by
+/// colour.
 #[derive(Default)]
 pub(super) struct Drawn {
-    built: HashMap<ChunkId, Entity>,
+    built: HashMap<ChunkId, Built>,
+    /// How many changes of the traffic lights the lamps show.
+    changes: u64,
     materials: HashMap<[u8; 3], Paint>,
     slab_materials: HashMap<[u8; 3], Paint>,
     paint_materials: HashMap<[u8; 3], Paint>,
+    lamp_materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
     sign_materials: HashMap<Texture, Handle<StandardMaterial>>,
     shops: Option<ShopPaint>,
     /// The meshes of the kinds of rack in view: none is kept once its last rack is gone.
@@ -58,6 +71,7 @@ pub(super) fn draw(
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut tar: ResMut<Assets<SurfaceMaterial>>,
     mut images: ResMut<Assets<Image>>,
+    buses: Res<Buses>,
     livestock: Option<Res<LivestockAssets>>,
     mut drawn: Local<Drawn>,
 ) {
@@ -70,16 +84,18 @@ pub(super) fn draw(
     for tile in tiles.shown() {
         sort_tile(tile, eye, &drawn.built, &mut wanted, &mut queue);
     }
-    drawn.built.retain(|id, entity| {
+    drawn.built.retain(|id, built| {
         let keep = wanted.contains(id);
         if !keep {
-            commands.entity(*entity).try_despawn();
+            commands.entity(built.parent).try_despawn();
         }
         keep
     });
     if drawn.built.is_empty() && drawn.sign_materials.len() > 2 {
         drawn.sign_materials.clear();
     }
+    let lights = buses.lights();
+    drawn.change_lights(&mut commands, &tiles, lights, &mut meshes, &mut materials);
     queue.sort_by(|a, b| a.0.total_cmp(&b.0));
     for (_, id, origin, tile_origin, pieces) in queue.into_iter().take(BUILT_PER_FRAME) {
         // The horses at its troughs come with it, so it waits for them to load.
@@ -95,7 +111,92 @@ pub(super) fn draw(
         if let Some(assets) = &livestock {
             stand_horses(&mut commands, assets, parent, origin, pieces);
         }
-        drawn.built.insert(id, parent);
+        let lamps = drawn.lamps(
+            &mut commands,
+            (parent, id, pieces),
+            lights,
+            &mut meshes,
+            &mut materials,
+        );
+        drawn.built.insert(id, Built { parent, lamps });
+    }
+}
+
+fn corner(id: ChunkId) -> DVec2 {
+    DVec2::new(f64::from(id.1), f64::from(id.2)) * CHUNK_M
+}
+
+impl Drawn {
+    /// Draws anew the lamps of the chunks whose signals changed since the last frame.
+    fn change_lights(
+        &mut self,
+        commands: &mut Commands,
+        tiles: &SettlementTiles,
+        lights: Option<&Lights>,
+        meshes: &mut Assets<Mesh>,
+        materials: &mut Assets<StandardMaterial>,
+    ) {
+        let now = lights.map_or(0, |l| l.changes);
+        let before = std::mem::replace(&mut self.changes, now);
+        if now == before {
+            return;
+        }
+        // Other buses, or none: every lamp goes by them.
+        let anew = now < before;
+        let changed = |low: DVec2| lights.is_some_and(|l| l.changed(before, low, low + CHUNK_M));
+        for tile in tiles.shown().map(|(_, tile)| tile) {
+            for (&(cx, cz), chunk) in tile.layout.survey.chunks.iter() {
+                let id = (tile.entity, cx, cz);
+                let Some(built) = self.built.get(&id) else {
+                    continue;
+                };
+                if built.lamps.is_none() || !(anew || changed(corner(id))) {
+                    continue;
+                }
+                let (parent, old) = (built.parent, built.lamps);
+                if let Some(lamps) = old {
+                    commands.entity(lamps).try_despawn();
+                }
+                let of = (parent, id, &chunk.street[..]);
+                let lamps = self.lamps(commands, of, lights, meshes, materials);
+                self.built.insert(id, Built { parent, lamps });
+            }
+        }
+    }
+
+    /// Draws the lamps of a chunk's traffic signals, if it has any: as the `lights` the buses
+    /// have come to say, and the rest in colours of their own.
+    fn lamps(
+        &mut self,
+        commands: &mut Commands,
+        (parent, id, pieces): (Entity, ChunkId, &[Piece]),
+        lights: Option<&Lights>,
+        meshes: &mut Assets<Mesh>,
+        materials: &mut Assets<StandardMaterial>,
+    ) -> Option<Entity> {
+        let shown = |at, way| Some(lights?.about(at)?.light(way));
+        let lamps = signals::lamps(pieces, corner(id) + CHUNK_M / 2., shown);
+        if lamps.is_empty() {
+            return None;
+        }
+        let holder = (Transform::default(), Visibility::Inherited, ChildOf(parent));
+        let holder = commands.spawn(holder).id();
+        for (colour, builder) in lamps {
+            let material = self
+                .lamp_materials
+                .entry(colour)
+                .or_insert_with(|| materials.add(crate::landmarks::material(colour)));
+            commands.spawn((
+                Mesh3d(meshes.add(builder.mesh())),
+                MeshMaterial3d(material.clone()),
+                Transform::default(),
+                RenderLayers::layer(TERRAIN_LAYER),
+                NotShadowCaster,
+                VisibilityRange::abrupt(0.0, FADE_M.end),
+                ChildOf(holder),
+            ));
+        }
+        Some(holder)
     }
 }
 
@@ -128,7 +229,7 @@ fn stand_horses(
 fn sort_tile<'a>(
     (key, tile): (&SettlementTileKey, &'a ShownTile),
     eye: DVec2,
-    built: &HashMap<ChunkId, Entity>,
+    built: &HashMap<ChunkId, Built>,
     wanted: &mut HashSet<ChunkId>,
     queue: &mut Vec<Queued<'a>>,
 ) {
@@ -161,11 +262,11 @@ fn sort_chunk<'a>(
     tile_origin: DVec2,
     pieces: &'a [Piece],
     eye: DVec2,
-    built: &HashMap<ChunkId, Entity>,
+    built: &HashMap<ChunkId, Built>,
     wanted: &mut HashSet<ChunkId>,
     queue: &mut Vec<Queued<'a>>,
 ) {
-    let origin = DVec2::new(f64::from(id.1), f64::from(id.2)) * CHUNK_M;
+    let origin = corner(id);
     // The distance to the chunk's square, not its centre: a street at its edge is near.
     let near = eye.clamp(origin, origin + CHUNK_M);
     let dist = eye.distance(near);
