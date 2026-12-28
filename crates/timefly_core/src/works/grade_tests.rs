@@ -96,7 +96,7 @@ fn before_city_pads(work: &Work) -> bool {
     // Only remove the New York and London batches and the two parks round a boating lake (Hyde
     // Park reaches London's grids). All airport strips,
     // earlier landmarks and generic venues must still reproduce the original grades.
-    !matches!(work, Work::Landmark(site) if matches!(site.entry.rank, 341..=370 | 382..=423 | 2097..=2098))
+    !matches!(work, Work::Landmark(site) if matches!(site.entry.rank, 341..=370 | 382..=423 | 2098..=2099))
 }
 
 #[test]
