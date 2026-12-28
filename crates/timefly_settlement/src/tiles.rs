@@ -2609,7 +2609,7 @@ impl TileJob {
         let hi = lo + rect.size_m;
         let inside = |p: DVec2| p.x >= lo.x && p.y >= lo.y && p.x < hi.x && p.y < hi.y;
         let poles = collect_pole_tops(&self.survey.chunks);
-        let gen_edges = collect_gen_block_edges(&self.sites, basis);
+        let gen_edges = collect_gen_block_edges(&self.sites, &self.survey, basis);
         let mut walls = Vec::new();
         collect_mapped_shop_walls(
             &self.survey.chunks,
@@ -2659,21 +2659,109 @@ fn collect_pole_tops(
 
 fn collect_gen_block_edges(
     sites: &[(Site, Layout)],
+    survey: &crate::survey::Survey,
     basis: &timefly_core::region::frame::FrameBasis,
 ) -> Vec<(DVec2, DVec2, DVec2, f64)> {
+    use timefly_core::settlement::city::Surface;
     let mut out_edges = Vec::new();
     for (site, laid) in sites {
-        let SiteOrigin::Fabric(_) = site.origin else {
+        let SiteOrigin::Fabric(d) = site.origin else {
             continue;
         };
         let Some(carry) = SiteCarry::new(basis, site) else {
             continue;
         };
-        for block in &laid.street_blocks {
-            push_block_edges(block, &carry, basis, &mut out_edges);
+        if !laid.street_blocks.is_empty() {
+            for block in &laid.street_blocks {
+                push_block_edges(block, &carry, basis, &mut out_edges);
+            }
+            continue;
+        }
+        let urban_style = matches!(
+            site.style,
+            Style::Castrum
+                | Style::Hippodamian
+                | Style::Tell
+                | Style::Wards
+                | Style::Medina
+                | Style::Medieval
+                | Style::Lagoon
+                | Style::TempleTown
+                | Style::Machi
+                | Style::Colonial
+                | Style::Modern
+                | Style::Metro
+                | Style::Grid
+        );
+        if urban_style && !d.homesteads && d.main != Surface::Garden {
+            push_mass_block_edges(
+                d,
+                site.style,
+                &laid.masses,
+                survey,
+                &carry,
+                basis,
+                &mut out_edges,
+            );
         }
     }
     out_edges
+}
+
+fn push_mass_block_edges(
+    d: timefly_core::settlement::city::fabric::District,
+    style: Style,
+    masses: &[Building],
+    survey: &crate::survey::Survey,
+    carry: &SiteCarry,
+    basis: &timefly_core::region::frame::FrameBasis,
+    out_edges: &mut Vec<(DVec2, DVec2, DVec2, f64)>,
+) {
+    let g = timefly_core::settlement::city::fabric::grain(style);
+    let edge = d.side_m() / 2.0 - g.main_m / 2.0 - g.street_m / 2.0;
+    let (s, c) = f64::from(d.turn).sin_cos();
+    for mass in masses {
+        let Some((x, z)) = carry.point(basis, mass.footprint.centre) else {
+            continue;
+        };
+        let outer = timefly_core::settlement::layout::OrientedRect {
+            centre: [x, z],
+            half: mass.footprint.half,
+            yaw: mass.footprint.yaw + carry.turn,
+        };
+        if survey.ground.overlaps(&outer)
+            || survey.lanes.overlaps(&outer)
+            || survey.blocks.overlaps(&outer)
+        {
+            continue;
+        }
+        let site_corners = mass.footprint.corners();
+        let corners = site_corners.map(|q| carry.point(basis, q).map(|(x, z)| DVec2::new(x, z)));
+        let [Some(c0), Some(c1), Some(c2), Some(c3)] = corners else {
+            continue;
+        };
+        let pts = [c0, c1, c2, c3];
+        let centre = (c0 + c1 + c2 + c3) * 0.25;
+        for k in 0..4 {
+            let (a, b) = (pts[k], pts[(k + 1) % 4]);
+            let Some(axis) = (b - a).try_normalize() else {
+                continue;
+            };
+            let mut out = axis.perp();
+            if out.dot((a + b) * 0.5 - centre) < 0.0 {
+                out = -out;
+            }
+            let (sa, sb) = (site_corners[k], site_corners[(k + 1) % 4]);
+            let (mx, mz) = ((sa[0] + sb[0]) * 0.5, (sa[1] + sb[1]) * 0.5);
+            let (u, v) = (mx * c - mz * s, mx * s + mz * c);
+            let sw = if u.abs().max(v.abs()) >= edge {
+                2.4
+            } else {
+                1.4
+            };
+            out_edges.push((a, b, out, sw));
+        }
+    }
 }
 
 fn push_block_edges(
@@ -2762,7 +2850,7 @@ fn collect_placed_shop_walls(
         let eligible = matches!(
             placed.band,
             Band::CityHouse | Band::BesideWall | Band::StreetRow | Band::Mapped
-        ) && placed.building.height_m >= 4.0
+        ) && placed.building.height_m >= 3.4
             && !city_landmark(&placed.building)
             && !timefly_core::settlement::architecture::Design::from_form(placed.building.form)
                 .is_some_and(timefly_core::settlement::architecture::Design::is_rowhouse);
@@ -5575,5 +5663,91 @@ mod stream_tests {
         assert!((seated_edge.block_offset[0] - 26.0).abs() < 1e-3);
         assert_eq!(seated_b.band, Band::CityHouse);
         assert_eq!(seated_b.block_offset, [0.0; 3]);
+    }
+
+    #[test]
+    fn unkerbed_urban_districts_emit_shop_block_edges_from_masses() {
+        use timefly_core::settlement::city::fabric::{DISTRICT_CELLS, Surface};
+        use timefly_core::settlement::{KitId, OrientedRect, Setting, Tier};
+        let source = crate::test_support::flat_source_at(41.90, 12.50, 10.0);
+        let basis = source.grid.spec.frame().basis();
+        let centre = basis.local_to_dir(0.0, 0.0);
+        let make_site = |style: Style, homesteads: bool| {
+            let district = timefly_core::settlement::city::fabric::District {
+                mask: (1u32 << (DISTRICT_CELLS * DISTRICT_CELLS)) - 1,
+                core: 200,
+                cell_m: 100.0,
+                turn: 0.0,
+                per_ha: 100.0,
+                main: Surface::Stone,
+                lanes: Surface::Stone,
+                temple: None,
+                bazaars: 0,
+                port: false,
+                carthage: false,
+                atlas: None,
+                play: None,
+                hospital: None,
+                worship: None,
+                station: None,
+                water_tower: false,
+                homesteads,
+                compact: false,
+                town: None,
+            };
+            let site = Site {
+                origin: SiteOrigin::Fabric(district),
+                tier: Tier::MarketTown,
+                kit: KitId(0),
+                centre,
+                seed: 1,
+                buildings: 4,
+                city: true,
+                farming: false,
+                platform_top_m: None,
+                setting: Setting::OPEN,
+                style,
+                room_m: None,
+            };
+            let mass = Building {
+                footprint: OrientedRect {
+                    centre: [0.0, 0.0],
+                    half: [20.0, 20.0],
+                    yaw: 0.0,
+                },
+                height_m: 7.0,
+                form: FORM_HOUSE,
+                material: timefly_core::settlement::layout::MATERIAL_BAKED_BRICK,
+            };
+            let laid = Layout {
+                masses: vec![mass],
+                ..Layout::default()
+            };
+            (site, laid)
+        };
+
+        let empty_survey = crate::survey::Survey::default();
+        let castrum =
+            collect_gen_block_edges(&[make_site(Style::Castrum, false)], &empty_survey, &basis);
+        assert_eq!(castrum.len(), 4);
+        assert!(
+            collect_gen_block_edges(&[make_site(Style::Castrum, true)], &empty_survey, &basis,)
+                .is_empty()
+        );
+        assert!(
+            collect_gen_block_edges(&[make_site(Style::Plaza, false)], &empty_survey, &basis)
+                .is_empty()
+        );
+
+        let mut covered_survey = crate::survey::Survey::default();
+        Arc::make_mut(&mut covered_survey.ground).insert([
+            DVec2::new(-5.0, -5.0),
+            DVec2::new(5.0, -5.0),
+            DVec2::new(0.0, 5.0),
+        ]);
+        assert!(
+            collect_gen_block_edges(&[make_site(Style::Castrum, false)], &covered_survey, &basis,)
+                .is_empty()
+        );
     }
 }
