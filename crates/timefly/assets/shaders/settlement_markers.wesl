@@ -97,8 +97,10 @@ fn vertex(v: Vertex) -> Marker {
             let growth = clamp((-style.x - 2.5) / 5.5, 0.0, 1.0);
             radius = mix(SPADE_PX.x, SPADE_PX.y, growth) * min(viewport.x, viewport.y) / 720.0;
             // A spade stands on the site on its tip, a statue on its block. A ship is as wide as a spade is high, and lies
-            // over its wreck, as a rowing boat does on its water.
-            centre.y += select(2.0 * radius * clip.w / viewport.y, 0.0, is_ship || is_rowboat);
+            // over its wreck, as a rowing boat does on its water; over a region that boat stands clear of the ground, which
+            // would hide its lower half.
+            let lies = is_ship || (is_rowboat && style.w == 0.0);
+            centre.y += select(2.0 * radius * clip.w / viewport.y, 0.0, lies);
         }
     } else {
         let detailed = v.glyph.y < 0.0;

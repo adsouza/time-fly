@@ -437,7 +437,8 @@ pub fn boating_places(age: YearsBp) -> impl Iterator<Item = &'static BoatingPlac
     let table = shipped_table();
     let boats_on = move |place: &BoatingPlace| {
         table.vessels.iter().any(|v| {
-            v.in_era(age) && matches!(&v.water, Water::Boating { place: on, .. } if on.id == place.id)
+            v.in_era(age)
+                && matches!(&v.water, Water::Boating { place: on, .. } if on.id == place.id)
         })
     };
     let places = table.places.iter().map(|place| &**place);

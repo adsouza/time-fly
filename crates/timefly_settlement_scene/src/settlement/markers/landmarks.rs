@@ -413,9 +413,7 @@ mod tests {
             boats.collect::<Vec<_>>()
         };
         let venice = [45.4371, 12.3345];
-        let near = |s: &Site| {
-            (DVec2::from(s.anchor) - DVec2::from(venice)).length() < 1e-6
-        };
+        let near = |s: &Site| (DVec2::from(s.anchor) - DVec2::from(venice)).length() < 1e-6;
         assert!(!boats(960).iter().any(near), "no gondola yet");
         for year in [1200, 1776, 2026] {
             assert!(boats(year).iter().any(|s| near(s) && s.on_globe), "{year}");
