@@ -19,6 +19,7 @@ use crate::beckon::WayIn;
 use crate::doors::{Door, Lamp};
 use crate::fountains::Jet;
 use crate::paintings::Painting;
+use timefly_geom::swings::Swing;
 
 /// A level of detail (plan D5).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -193,6 +194,8 @@ pub struct Model {
     pub paintings: Vec<Painting>,
     /// Its dancing jets of water ([`crate::fountains`]), drawn apart from the parts.
     pub jets: Vec<Jet>,
+    /// The seats of its swings, which move ([`timefly_geom::swings`]), drawn apart from the parts.
+    pub swings: Vec<Swing>,
     /// Its rooms under the ground, where the fly is held over their floors and not the hill
     /// ([`timefly_core::flight::underground`]), in model space.
     pub rooms: Vec<Room>,
@@ -286,6 +289,7 @@ impl Model {
         self.ways_in.extend(other.ways_in);
         self.paintings.extend(other.paintings);
         self.jets.extend(other.jets);
+        self.swings.extend(other.swings);
         self.rooms.extend(other.rooms);
         self.dusk = self.dusk.or(other.dusk);
     }
@@ -337,6 +341,12 @@ impl Model {
             sways: Vec2::from_angle(yaw).rotate(j.sways),
             ..j
         }));
+        self.swings
+            .extend(other.swings.into_iter().map(|one| Swing {
+                pivot: place(one.pivot),
+                yaw: one.yaw - yaw,
+                ..one
+            }));
         self.rooms.extend(other.rooms.into_iter().map(|r| Room {
             ends: r.ends.map(|e| place(e.as_vec3()).as_dvec3()),
             ..r

@@ -1,0 +1,280 @@
+//! What a home's inside is drawn from: four-cornered patches, each of one surface and tint,
+//! lit once all of them are in place.
+
+use bevy_math::{Vec2, Vec3};
+
+/// What a patch is made of: a texture of its own, in greys, that the patch's colour tints.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[repr(u8)]
+pub enum Surface {
+    /// Nothing to see but the colour.
+    Plain,
+    /// Limewash, mud plaster or paint.
+    Plaster,
+    /// Boards laid side by side.
+    Boards,
+    /// Wood with its grain, for furniture.
+    Wood,
+    Earth,
+    /// Reeds, rushes or straw, woven or laid.
+    Matting,
+    /// Square tiles.
+    Tiles,
+    Brick,
+    /// Wallpaper with stripes, and with flowers.
+    Stripes,
+    Flowers,
+    /// Woven cloth, and a carpet's figures.
+    Cloth,
+    Carpet,
+}
+
+impl Surface {
+    pub const ALL: [Surface; 12] = [
+        Surface::Plain,
+        Surface::Plaster,
+        Surface::Boards,
+        Surface::Wood,
+        Surface::Earth,
+        Surface::Matting,
+        Surface::Tiles,
+        Surface::Brick,
+        Surface::Stripes,
+        Surface::Flowers,
+        Surface::Cloth,
+        Surface::Carpet,
+    ];
+
+    /// How much of a wall or floor (m) one repeat of its texture covers.
+    pub fn repeat_m(self) -> f32 {
+        match self {
+            Surface::Plain => 1.0,
+            Surface::Plaster | Surface::Earth => 2.4,
+            Surface::Boards => 1.2,
+            Surface::Wood => 0.8,
+            Surface::Matting | Surface::Brick => 0.9,
+            Surface::Tiles => 1.0,
+            Surface::Stripes | Surface::Flowers => 0.6,
+            Surface::Cloth => 0.35,
+            Surface::Carpet => 1.4,
+        }
+    }
+}
+
+/// A colour in linear light.
+pub type Tint = [f32; 3];
+
+/// The tint of an sRGB `0xRRGGBB`.
+pub fn tint(hex: u32) -> Tint {
+    [16, 8, 0].map(|s| {
+        let c = ((hex >> s) & 0xFF) as f32 / 255.0;
+        if c <= 0.040_45 {
+            c / 12.92
+        } else {
+            ((c + 0.055) / 1.055).powf(2.4)
+        }
+    })
+}
+
+/// `c` made `by` times as bright.
+pub fn shade(c: Tint, by: f32) -> Tint {
+    c.map(|x| x * by)
+}
+
+/// Part of the way from `a` to `b`.
+pub fn mix(a: Tint, b: Tint, t: f32) -> Tint {
+    [0, 1, 2].map(|k| a[k] + (b[k] - a[k]) * t)
+}
+
+/// A flat or curved patch with four corners, against the clock seen from its front. Three are
+/// enough: then the last two are one.
+#[derive(Copy, Clone, Debug)]
+pub struct Patch {
+    pub surface: Surface,
+    pub colour: Tint,
+    /// Whether it shines by itself, whatever light falls on it.
+    pub glows: bool,
+    pub at: [Vec3; 4],
+    pub normal: [Vec3; 4],
+    pub uv: [Vec2; 4],
+}
+
+/// Something the fly can't pass: an upright box, turned about its middle.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Solid {
+    pub centre: Vec3,
+    pub half: Vec3,
+    /// The way its x axis points, across the floor.
+    pub along: Vec2,
+}
+
+impl Solid {
+    pub fn between(lo: Vec3, hi: Vec3) -> Self {
+        Self {
+            centre: (lo + hi) / 2.0,
+            half: (hi - lo) / 2.0,
+            along: Vec2::X,
+        }
+    }
+
+    /// Whether a ball of `radius` at `p` touches it.
+    pub fn touches(&self, p: Vec3, radius: f32) -> bool {
+        let d = p - self.centre;
+        let flat = Vec2::new(d.x, d.z);
+        let own = Vec3::new(flat.dot(self.along), d.y, flat.dot(self.along.perp()));
+        (own.abs() - self.half).max(Vec3::ZERO).length() < radius
+    }
+}
+
+/// A light in a home: a lamp or a fire.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Lamp {
+    pub at: Vec3,
+    pub colour: Tint,
+    /// How brightly it lights a wall a metre away, against daylight in a well-lit room as 1.
+    pub power: f32,
+}
+
+/// Which way a thing stands: moved to `at`, its front (+z) turned towards `front`.
+#[derive(Copy, Clone, Debug)]
+pub struct Stand {
+    pub at: Vec3,
+    pub front: Vec2,
+}
+
+impl Stand {
+    /// Its own x axis in the room.
+    pub fn right(&self) -> Vec2 {
+        Vec2::new(self.front.y, -self.front.x)
+    }
+
+    pub fn turn(&self, v: Vec3) -> Vec3 {
+        let p = self.right() * v.x + self.front * v.z;
+        Vec3::new(p.x, v.y, p.y)
+    }
+
+    pub fn place(&self, v: Vec3) -> Vec3 {
+        self.at + self.turn(v)
+    }
+}
+
+/// A flat four-cornered patch textured by metres along its own sides.
+pub fn flat(surface: Surface, colour: Tint, at: [Vec3; 4], from: Vec2) -> Patch {
+    let normal = (at[1] - at[0])
+        .cross(at[2] - at[0])
+        .try_normalize()
+        .or_else(|| (at[2] - at[0]).cross(at[3] - at[0]).try_normalize())
+        .unwrap_or(Vec3::Y);
+    let u = (at[1] - at[0]).normalize_or(Vec3::X);
+    let v = normal.cross(u);
+    Patch {
+        surface,
+        colour,
+        glows: false,
+        at,
+        normal: [normal; 4],
+        uv: at.map(|p| {
+            let d = p - at[0];
+            (from + Vec2::new(d.dot(u), -d.dot(v))) / surface.repeat_m()
+        }),
+    }
+}
+
+/// The six sides of a box.
+pub fn block(surface: Surface, colour: Tint, lo: Vec3, hi: Vec3, out: &mut Vec<Patch>) {
+    let c = |x: u8, y: u8, z: u8| {
+        let pick = |k: u8, a: f32, b: f32| if k == 0 { a } else { b };
+        Vec3::new(
+            pick(x, lo.x, hi.x),
+            pick(y, lo.y, hi.y),
+            pick(z, lo.z, hi.z),
+        )
+    };
+    let from = Vec2::new(lo.x + lo.z, lo.y);
+    for at in [
+        [c(0, 0, 1), c(1, 0, 1), c(1, 1, 1), c(0, 1, 1)],
+        [c(1, 0, 0), c(0, 0, 0), c(0, 1, 0), c(1, 1, 0)],
+        [c(1, 0, 1), c(1, 0, 0), c(1, 1, 0), c(1, 1, 1)],
+        [c(0, 0, 0), c(0, 0, 1), c(0, 1, 1), c(0, 1, 0)],
+        [c(0, 1, 1), c(1, 1, 1), c(1, 1, 0), c(0, 1, 0)],
+        [c(0, 0, 0), c(1, 0, 0), c(1, 0, 1), c(0, 0, 1)],
+    ] {
+        out.push(flat(surface, colour, at, from));
+    }
+}
+
+/// A turned shape: `profile`'s radii and heights, from its foot up, round an upright axis.
+pub fn turned(
+    surface: Surface,
+    colour: Tint,
+    foot: Vec3,
+    profile: &[[f32; 2]],
+    sides: u32,
+    out: &mut Vec<Patch>,
+) {
+    let way = |k: u32| Vec2::from_angle(k as f32 / sides as f32 * std::f32::consts::TAU);
+    let mut run = 0.0;
+    for pair in profile.windows(2) {
+        let ([r0, y0], [r1, y1]) = (pair[0], pair[1]);
+        let slant = Vec2::new(r1 - r0, y1 - y0);
+        let long = slant.length();
+        if long < 1e-5 {
+            continue;
+        }
+        let round = r0.max(r1) * std::f32::consts::TAU;
+        for k in 0..sides {
+            // Angles run from x towards z, which is with the clock seen from above.
+            let (a, b) = (way(k + 1), way(k));
+            let at = |w: Vec2, r: f32, y: f32| foot + Vec3::new(w.x * r, y, w.y * r);
+            let normal =
+                |w: Vec2| Vec3::new(w.x * slant.y, -slant.x, w.y * slant.y).normalize_or(Vec3::Y);
+            let uv =
+                |k: u32, v: f32| Vec2::new(k as f32 / sides as f32 * round, v) / surface.repeat_m();
+            out.push(Patch {
+                surface,
+                colour,
+                glows: false,
+                at: [at(a, r0, y0), at(b, r0, y0), at(b, r1, y1), at(a, r1, y1)],
+                normal: [normal(a), normal(b), normal(b), normal(a)],
+                uv: [
+                    uv(k + 1, run),
+                    uv(k, run),
+                    uv(k, run + long),
+                    uv(k + 1, run + long),
+                ],
+            });
+        }
+        run += long;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn boxes_and_turned_shapes_face_outwards() {
+        let mut patches = Vec::new();
+        block(
+            Surface::Plain,
+            [1.0; 3],
+            Vec3::splat(-0.5),
+            Vec3::splat(0.5),
+            &mut patches,
+        );
+        turned(
+            Surface::Plain,
+            [1.0; 3],
+            Vec3::NEG_Y * 0.5,
+            &[[0.3, 0.0], [0.5, 0.5], [0.0, 1.0]],
+            8,
+            &mut patches,
+        );
+        for p in patches {
+            let mid = p.at.iter().sum::<Vec3>() / 4.0;
+            let wound = (p.at[1] - p.at[0]).cross(p.at[2] - p.at[0]);
+            assert!(wound.dot(mid) > 0.0, "{p:?}");
+            assert!(p.normal.iter().all(|n| n.dot(mid) > 0.0), "{p:?}");
+        }
+    }
+}

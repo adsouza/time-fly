@@ -1879,6 +1879,9 @@ pub fn form_meshes() -> Vec<Mesh> {
 #[derive(Default)]
 pub struct SurveyWalls(Builder);
 
+/// A wall's two triangles, by its corners.
+const WALL_INDICES: [u32; 6] = [0, 1, 2, 0, 2, 3];
+
 impl SurveyWalls {
     pub fn push(&mut self, corners: [Vec3; 4], base: f32, seed: u32, material: u16) {
         let [a, b, c, d] = corners;
@@ -1896,7 +1899,32 @@ impl SurveyWalls {
                 .colours
                 .push([(seed & 0xffffff) as f32, -height, f32::from(material), half]);
         }
-        self.0.indices.extend([0, 1, 2, 0, 2, 3].map(|i| start + i));
+        self.0.indices.extend(WALL_INDICES.map(|i| start + i));
+    }
+
+    /// How many walls there are.
+    pub fn len(&self) -> usize {
+        self.0.indices.len() / WALL_INDICES.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.0.indices.is_empty()
+    }
+
+    /// Shows the `walls` of a `mesh` made of these, or hides them.
+    pub fn show(mesh: &mut Mesh, walls: std::ops::Range<usize>, shown: bool) {
+        let Some(Indices::U32(all)) = mesh.indices_mut() else {
+            return;
+        };
+        for wall in walls {
+            let from = wall * WALL_INDICES.len();
+            let Some(own) = all.get_mut(from..from + WALL_INDICES.len()) else {
+                return;
+            };
+            for (index, k) in own.iter_mut().zip(WALL_INDICES) {
+                *index = 4 * wall as u32 + if shown { k } else { 0 };
+            }
+        }
     }
 
     pub fn finish(self) -> Option<Mesh> {

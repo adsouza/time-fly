@@ -24,6 +24,7 @@ mod courts;
 mod crowds;
 pub mod docks;
 mod golf;
+pub mod homes;
 mod kites;
 pub use timefly_settlement::kits;
 mod livestock;
@@ -124,7 +125,7 @@ impl Plugin for SettlementPlugin {
                 (
                     kites::fly,
                     playgrounds::draw,
-                    playgrounds::spray_fountains,
+                    playgrounds::spray_water,
                     oilfields::draw,
                     courts::draw,
                     marina::draw,
@@ -133,6 +134,7 @@ impl Plugin for SettlementPlugin {
                     .after(SettlementTileSystems)
                     .before(RenderOriginSystems),
             )
+            .add_plugins(homes::HomesPlugin)
             .init_resource::<buses::Buses>()
             .init_resource::<trucks::Trucks>()
             .init_resource::<trucks::look::Looks>()

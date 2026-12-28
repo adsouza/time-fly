@@ -109,13 +109,14 @@ def _length(ends):
 
 
 def _surveyed_cells():
-    found = set()
+    """Which `CELL` squares, by longitude and latitude from the south-west corner of the map, the
+    street packs' bounds reach."""
+    found = np.zeros((round(360 / CELL), round(180 / CELL)), bool)
     for row in json.loads(INDEX.read_text()):
-        w, s, e, n = (v * 1e-7 for v in row[:4])
-        for x in range(math.floor(w / CELL), math.floor(e / CELL) + 1):
-            low, high = math.floor(s / CELL), math.floor(n / CELL)
-            found.update(x * 100_000 + y for y in range(low, high + 1))
-    return np.array(sorted(found))
+        w, s, e, n = (math.floor(v * 1e-7 / CELL) for v in row[:4])
+        x, y = len(found) // 2, found.shape[1] // 2
+        found[x + w : x + e + 1, y + s : y + n + 1] = True
+    return found
 
 
 def _shops_in(key, cells, s3):
@@ -138,7 +139,8 @@ def _shops_in(key, cells, s3):
         is_open = pc.is_in(status, value_set=pa.array(["open", "operational"]))
         t = t.filter(pc.and_(pc.and_(shop, sure), pc.or_(pc.is_null(status), is_open)))
         lon, lat = (pc.struct_field(t["bbox"], k).to_numpy() for k in ("xmin", "ymin"))
-        near = np.isin(_cell(lon, lat), cells, kind="sort") if len(lon) else np.zeros(0, bool)
+        x, y = (np.floor(v / CELL).astype(int) + n // 2 for v, n in zip((lon, lat), cells.shape))
+        near = cells[np.minimum(x, cells.shape[0] - 1), np.minimum(y, cells.shape[1] - 1)]
         found.append(np.stack([lat[near], lon[near]], 1))
     return np.concatenate(found)
 

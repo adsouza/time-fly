@@ -1,9 +1,10 @@
 //! Figures carved from a solid: a shape is a function giving each point's distance to the surface
 //! (below 0 inside), built by melting simple solids into one another, and [`surface`] skins it with
 //! triangles. Cones and lofts make a figure read as a chess piece; this gives it a face, a grip and
-//! drapery. For statues on their own (the Statue of Liberty), carved once and kept.
+//! drapery. For statues on their own (the Statue of Liberty, a playground's elephant), carved once
+//! and kept.
 
-use crate::prelude::*;
+use bevy_math::prelude::*;
 
 /// A carved surface: its points, and triangles facing out.
 #[derive(Clone, Debug, Default, PartialEq)]

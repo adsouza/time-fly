@@ -49,6 +49,10 @@ pub const FLY_LAYER: usize = 6;
 /// The render layer the cloud draws on; the region and globe cameras both see it.
 pub const CLOUD_LAYER: usize = 7;
 
+/// The render layer that the insides of homes draw on besides the terrain's, for the camera that
+/// draws what a looking glass shows: the room and the dragonfly, and nothing of the town.
+pub const HOME_LAYER: usize = 10;
+
 /// Schlick's reflectance at normal incidence for water.
 pub const WATER_F0: f32 = 0.02;
 

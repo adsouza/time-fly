@@ -1,4 +1,4 @@
-//! Jets of water that dance (the Fountains of Bellagio): where each nozzle stands, and the mesh
+//! Jets of water: those that dance (the Fountains of Bellagio) and a playground's that never rest: where each nozzle stands, and the mesh
 //! that `fountain.wesl` bends into water. The show itself, what each nozzle does when, is the
 //! shader's.
 //!
@@ -10,7 +10,7 @@ use crate::prelude::*;
 use bevy_asset::RenderAssetUsages;
 use bevy_mesh::{Indices, PrimitiveTopology};
 
-/// The kinds of nozzle at Bellagio, with how many of each there are and how high they throw
+/// The kinds of nozzle: Bellagio's, with how many of each there are and how high they throw
 /// (<https://en.wikipedia.org/wiki/Fountains_of_Bellagio>).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Nozzle {
@@ -19,10 +19,14 @@ pub enum Nozzle {
     MiniShooter,
     SuperShooter,
     ExtremeShooter,
+    /// One hole of a play fountain's fan, which takes no part in a show: the further along its
+    /// row, the further it leans.
+    Fan,
 }
 
 impl Nozzle {
-    pub const ALL: [Nozzle; 4] = [
+    /// Bellagio's.
+    pub const BELLAGIO: [Nozzle; 4] = [
         Nozzle::Oarsman,
         Nozzle::MiniShooter,
         Nozzle::SuperShooter,
@@ -32,6 +36,7 @@ impl Nozzle {
     /// How many Bellagio has.
     pub const fn count(self) -> usize {
         match self {
+            Nozzle::Fan => 0,
             Nozzle::Oarsman => 208,
             Nozzle::MiniShooter => 798,
             Nozzle::SuperShooter => 192,
@@ -46,6 +51,7 @@ impl Nozzle {
             Nozzle::MiniShooter => 30.0,
             Nozzle::SuperShooter => 73.0,
             Nozzle::ExtremeShooter => 140.0,
+            Nozzle::Fan => 1.9,
         }
     }
 
@@ -56,6 +62,7 @@ impl Nozzle {
             Nozzle::Oarsman => 26,
             Nozzle::SuperShooter => 16,
             Nozzle::ExtremeShooter => 22,
+            Nozzle::Fan => 12,
         }
     }
 }
@@ -74,7 +81,7 @@ pub struct Jet {
 
 /// The jets' ribbons in one mesh. The positions span what the water can reach, so its bounds hold
 /// the show; UV_0 is the side of the ribbon (-1 or 1) and how far along the water's flight (0 to
-/// 1), UV_1 the nozzle's number in [`Nozzle::ALL`] and its order, and the normal's `x` and `z` the
+/// 1), UV_1 the nozzle's number in [`Nozzle`] and its order, and the normal's `x` and `z` the
 /// way it sways.
 pub fn mesh(jets: &[Jet]) -> Mesh {
     let (mut at, mut sways) = (Vec::new(), Vec::new());
@@ -135,7 +142,7 @@ mod tests {
 
     #[test]
     fn the_mesh_spans_the_highest_water_and_names_every_nozzle() {
-        let jets: Vec<Jet> = Nozzle::ALL
+        let jets: Vec<Jet> = Nozzle::BELLAGIO
             .into_iter()
             .flat_map(|k| row(k, 3, false, |t| Vec3::new(40.0 * t, 1.0, 0.0)))
             .collect();
@@ -147,9 +154,10 @@ mod tests {
             .iter()
             .fold(0.0_f32, |y, p| y.max(p[1]));
         assert_eq!(top, 1.0 + Nozzle::ExtremeShooter.reach_m());
-        for (i, kind) in Nozzle::ALL.into_iter().enumerate() {
+        for (i, kind) in Nozzle::BELLAGIO.into_iter().enumerate() {
             assert_eq!(kind as usize, i, "the shader's table goes by this number");
         }
+        assert_eq!(Nozzle::Fan as usize, 4);
         assert_eq!((jets[0].order, jets[2].order), (0.0, 1.0));
         assert_eq!(jets[1].sways, Vec2::X);
     }
