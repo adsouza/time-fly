@@ -125,6 +125,18 @@ fn keel_line(h: &Hull, form: &HullForm, u: f32) -> f32 {
     bottom - ROUNDING * (-bottom).max(0.0)
 }
 
+/// The station nearest `u`, toward amidships, where the hull is in the water: posts sweep up out
+/// of it well short of the ends. Without posts, `u` itself.
+fn afloat(h: &Hull, form: &HullForm, u: f32) -> f32 {
+    if form.posts_m.is_none() {
+        return u;
+    }
+    steps(u, 0.0, 200)
+        .into_iter()
+        .find(|&v| keel_line(h, form, v) <= 0.0)
+        .unwrap_or(0.0)
+}
+
 /// Half a section at station `u`, from the keel out and up to just over the waterline.
 fn section(h: &Hull, form: &HullForm, u: f32) -> [Vec2; ROUND + 1] {
     let draft = h.draft_m as f32;
@@ -191,7 +203,7 @@ fn skin(h: &Hull, form: &HullForm) -> Part {
     let ring = 2 * ROUND + 1;
     let mut points = Vec::new();
     let mut down = Vec::new();
-    for u in steps(-1.0, 1.0, STATIONS) {
+    for u in steps(afloat(h, form, -1.0), afloat(h, form, 1.0), STATIONS) {
         let half = section(h, form, u);
         let at = |p: Vec2, side: f32| Vec3::new(u * half_l, p.y, side * p.x);
         // Port waterline, down to the keel, and up to starboard.
@@ -314,16 +326,17 @@ fn fittings(h: &Hull, form: &HullForm, gear: &Gear, stern: &Stern) -> Part {
         let clear = if gear.screws == 1 {
             stern.screws[0].x + 0.4 * draft
         } else {
-            stern.post_x
+            stern.post_x.max(half_l * afloat(h, form, -1.0))
         };
         let xs = steps(clear.min(0.0), form.flat_to * half_l, 14);
         plate(&mut b, &xs, 0.0, thick, |x| {
             [foot, bottom(x).max(foot + 0.01)]
         });
-        let xs = steps(form.flat_to * half_l, 0.93 * half_l, 8);
+        let stem = afloat(h, form, 0.93);
+        let xs = steps(form.flat_to * half_l, stem * half_l, 8);
         plate(&mut b, &xs, 0.0, thick, |x| {
             // The stem sweeps up from the forefoot.
-            let t = ((x / half_l - form.flat_to) / (0.93 - form.flat_to)).clamp(0.0, 1.0);
+            let t = ((x / half_l - form.flat_to) / (stem - form.flat_to)).clamp(0.0, 1.0);
             let high = bottom(x).max(foot + 0.01);
             [foot + (high - foot) * t * t, high]
         });

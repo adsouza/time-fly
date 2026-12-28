@@ -253,6 +253,28 @@ fn texels_on_land_carry_the_forest_map() {
     // Both stops carry the stand's height (`vegetation::tree_heights`).
     let height = forests::texel_height_m(t.forest).expect("the Black Forest's trees");
     assert!((10.0..50.0).contains(&height), "{height}");
+    // Iceland's come from its woods' own history, by the ground's height: at 600 m only what
+    // the map sees there, none in the glacial.
+    let skagafjordur = dir(65.65, -19.45);
+    for ma in [1100e-6, 0.02] {
+        let g = RegionGenerator::new(spec_at(skagafjordur, ma, 129, 33), &field, None);
+        let t = g.sample_texel_in(FieldKind::Inner, skagafjordur);
+        let (forest, flags) = forests::of_texel(t.forest);
+        assert_eq!(flags, FOREST_COVER | FOREST_KIND, "{ma} Ma");
+        assert!(forest.cover < 0.05, "{ma} Ma: {forest:?}");
+        assert_eq!(forest.needle, 0.0);
+    }
+    // So do its river beds carved to the sea's level, which elsewhere read no map.
+    let bed = FnField {
+        f: |_: RenderDir| -2.0,
+        spacing_m: 1852.0,
+        koppen: Some(15),
+    };
+    for (place, flags) in [(skagafjordur, FOREST_COVER | FOREST_KIND), (centre, 0)] {
+        let g = RegionGenerator::new(spec_at(place, 0.0, 129, 33), &bed, None);
+        let t = g.sample_texel_in(FieldKind::Inner, place);
+        assert_eq!(forests::of_texel(t.forest).1, flags);
+    }
     // The grid keeps them in its forest field.
     let grid = now.finish();
     let i = (64 * 129 + 64) as usize;

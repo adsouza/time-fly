@@ -4,7 +4,7 @@
 //! have no room for a fly to turn round.
 
 use bevy_math::{Vec2, Vec3};
-use timefly_settlement::meshes::{COURTYARD_SHARE, MESHES, courtyard_share};
+use timefly_settlement::meshes::{COURTYARD_SHARE, MESHES, balconies, courtyard_share};
 
 use crate::cut::Side;
 use crate::facade::Rect;
@@ -37,6 +37,27 @@ pub enum Plan {
     Round(Vec2),
 }
 
+/// The balconies of a block of flats: the rooms end at its set back bays, and before those there
+/// is open air within the building's outline.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Balconies {
+    /// The building's outline.
+    pub outline: Rect,
+    /// The air before the set back bays, box by box.
+    pub recesses: Vec<[Vec3; 2]>,
+    /// The slabs, rails and roof in it.
+    pub solid: Vec<[Vec3; 2]>,
+}
+
+impl Balconies {
+    /// Whether `p` is outside of the building, over a balcony or past its outline.
+    pub fn open_at(&self, p: Vec3) -> bool {
+        let within = |[lo, hi]: &[Vec3; 2]| p.cmpge(*lo).all() && p.cmple(*hi).all();
+        !self.outline.holds(Vec2::new(p.x, p.z))
+            || (self.recesses.iter().any(within) && !self.solid.iter().any(within))
+    }
+}
+
 /// The space inside a form, in metres.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Shell {
@@ -52,6 +73,7 @@ pub struct Shell {
     pub open: bool,
     /// The sides another part of the building stands against.
     pub blind: Vec<Side>,
+    pub balconies: Option<Balconies>,
 }
 
 /// A shell of the unit form.
@@ -165,6 +187,8 @@ fn form(name: &str) -> Option<Unit> {
             ..hut(1.0, 0.0)
         },
         "pueblo_block" => unit(whole(), 0.0, 0.48),
+        // The row of rooms behind the kiva.
+        "pueblo_court" => unit(block([-0.5, 0.5], [-0.5, -0.12]), 0.0, 1.0),
         _ => return None,
     })
 }
@@ -216,6 +240,8 @@ fn regional_form(name: &str) -> Option<Unit> {
                 ..unit(block([-w, w], [-w, w]), 0.11, 0.92 - fall * w)
             }
         }
+        // Behind the piers of its gallery.
+        "MayaRange" => unit(block([-0.46, 0.46], [-0.4, 0.24]), 0.12, 0.58),
         "EarthHouse" => unit(block([-0.48, 0.48], [-0.48, 0.08]), 0.0, 0.92),
         "ShopHouse" => Unit {
             ground: Some(Rect::new([-0.47, -0.47], [0.47, 0.33])),
@@ -253,5 +279,35 @@ pub fn shell(mesh: u16, scale: Vec3) -> Option<Shell> {
             .collect(),
         open: u.open,
         blind: u.blind.to_vec(),
+        balconies: None,
+    })
+}
+
+/// The space inside the block of flats drawn at `scale` with the mesh `variant` of
+/// [`balconies::variants`]. Its long fronts are the ones with the balconies.
+pub fn balconied(variant: usize, scale: Vec3) -> Option<Shell> {
+    let air = balconies::air(variant)?;
+    let form = if air.court { "flats" } else { "low_rise" };
+    let mesh = MESHES.iter().position(|m| *m == form)? as u16;
+    let whole = shell(mesh, scale)?;
+    let deep = air.back * scale.z;
+    let front = |r: Rect| Rect::new([r.lo.x, -deep], [r.hi.x, deep]);
+    let (plan, outline) = match whole.plan {
+        Plan::Block(r) => (Plan::Block(front(r)), r),
+        Plan::Court(r, court) => (Plan::Court(front(r), court), r),
+        Plan::Round(_) => return None,
+    };
+    let sized = |boxes: Vec<[Vec3; 2]>| {
+        let sized = boxes.into_iter().map(|b| b.map(|p| p * scale));
+        sized.collect()
+    };
+    Some(Shell {
+        plan,
+        balconies: Some(Balconies {
+            outline,
+            recesses: sized(air.recesses),
+            solid: sized(air.solid),
+        }),
+        ..whole
     })
 }

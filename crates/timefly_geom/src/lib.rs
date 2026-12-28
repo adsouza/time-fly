@@ -454,11 +454,16 @@ pub fn shaded_mesh_in(layers: &[(Builder, [u8; 3])], height: f32) -> Mesh {
     mesh
 }
 
+/// An sRGB colour as a vertex colour: linear light, opaque.
+pub fn vertex_colour([r, g, b]: [u8; 3]) -> [f32; 4] {
+    Color::srgb_u8(r, g, b).to_linear().to_f32_array()
+}
+
 /// Bake small multi-colour details into one draw using vertex colours.
 pub fn coloured_mesh<const N: usize>(parts: [(Builder, [u8; 3]); N]) -> Mesh {
-    let mut layers = parts.into_iter().map(|(b, [r, g, blue])| {
+    let mut layers = parts.into_iter().map(|(b, colour)| {
         let mut m = b.mesh();
-        let value = Color::srgb_u8(r, g, blue).to_linear().to_f32_array();
+        let value = vertex_colour(colour);
         m.insert_attribute(Mesh::ATTRIBUTE_COLOR, vec![value; m.count_vertices()]);
         m
     });

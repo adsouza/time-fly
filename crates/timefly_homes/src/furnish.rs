@@ -28,6 +28,8 @@ pub struct Furniture {
     /// Each lamp with its room.
     pub lamps: Vec<(usize, Lamp)>,
     pub mirrors: Vec<Mirror>,
+    /// Where each bathtub stands, and its room.
+    pub tubs: Vec<(usize, Stand)>,
 }
 
 /// A rectangle on the floor turned any way.
@@ -957,8 +959,8 @@ impl Filling<'_> {
         }
         let [lo, hi] = model.bounds();
         let stand = match piece.spot() {
-            Spot::Wall => self.by_wall([lo, hi], 0.0, 0.32),
-            Spot::Hung(cm) => self.by_wall([lo, hi], f32::from(cm) / 100.0, 0.0),
+            Spot::Wall => self.by_wall(&model, 0.0, 0.32),
+            Spot::Hung(cm) => self.by_wall(&model, f32::from(cm) / 100.0, 0.0),
             Spot::Middle => self.amid([lo, hi]),
             Spot::Floor => self.underfoot([lo, hi]),
             Spot::Ceiling => self.overhead(piece, [lo, hi]),
@@ -971,8 +973,9 @@ impl Filling<'_> {
     }
 
     /// Against a wall, `up` from the floor, with `front` metres free before it.
-    fn by_wall(&mut self, [lo, hi]: [Vec3; 2], up: f32, front: f32) -> Option<Stand> {
+    fn by_wall(&mut self, model: &Model, up: f32, front: f32) -> Option<Stand> {
         const TRIES: usize = 9;
+        let [lo, hi] = model.bounds();
         let half = lo.x.abs().max(hi.x);
         let deep = hi.z.max(0.01);
         let walls = self.room.walls.len();
@@ -1003,7 +1006,20 @@ impl Filling<'_> {
             let body = spread(deep, [up + lo.y.max(0.0), up + hi.y]);
             let before = spread(deep + front, [0.02, 0.5]);
             let roomy = front == 0.0 || (self.inside(&before) && !self.blocked(&before));
-            if self.fits(&body) && roomy {
+            let part = |[a, b]: &[Vec3; 2]| Spread {
+                mid: at
+                    + run.dir() * (stand.right().dot(run.dir()) * (a.x + b.x) / 2.0)
+                    + run.inward() * (a.z + b.z) / 2.0,
+                half: Vec2::new(b.x - a.x, b.z - a.z) / 2.0,
+                along: run.dir(),
+                y: [up + a.y, up + b.y],
+            };
+            let fits = if model.parts.is_empty() {
+                self.fits(&body)
+            } else {
+                self.inside(&body) && model.parts.iter().all(|p| self.fits(&part(p)))
+            };
+            if fits && roomy {
                 self.taken.push(body);
                 return Some(stand);
             }
@@ -1116,6 +1132,9 @@ impl Filling<'_> {
             ..*p
         });
         self.out.pieces.push((self.index, piece, patches.collect()));
+        if piece == Bathtub {
+            self.out.tubs.push((self.index, stand));
+        }
         self.out
             .solids
             .extend(model.solids.iter().map(|[lo, hi]| Solid {
@@ -1173,7 +1192,11 @@ pub fn furnish(home: &Home, style: &Style) -> Furniture {
             }
             let before = fill.taken.len();
             // Fittings are tried in more places, and sizes.
-            let tries = if bath || piece == KitchenUnits { 5 } else { 1 };
+            let tries = match piece {
+                Bathtub => 12,
+                _ if bath || piece == KitchenUnits => 5,
+                _ => 1,
+            };
             let done = (0..tries).any(|_| fill.put(piece, style));
             // A tub that has no wall long enough gives way to a shower, and that to a tap.
             if !done && bath && matches!(piece, Bathtub | SoakingTub) {

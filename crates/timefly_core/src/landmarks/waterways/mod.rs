@@ -67,6 +67,11 @@ pub struct Pool {
     pub reservoir: bool,
 }
 
+/// Mapped canals that are water mains inside a bridge, and no water on the ground: New York's High
+/// Bridge carried the Croton Aqueduct's pipes over the Harlem River. The baker leaves them out too
+/// (`_reason` in `tools/bakers/bake_ohm_waterways.py`), so this list can go with the next bake.
+const BRIDGE_MAINS: [&str; 1] = ["w198423847"];
+
 const LIMIT: f64 = REGION_SIZE_M / 2.0 + 2000.;
 impl Frame {
     fn meets(&self, lat: f64, lon: f64, year: YearCe) -> bool {
@@ -127,7 +132,7 @@ fn clip(a: DVec2, b: DVec2) -> Option<(DVec2, DVec2)> {
 impl Waterways {
     fn insert(&mut self, row: Row, spec: &RegionSpec) {
         let Row(id, kind, start, end, width, form, coords, level, boat_denied) = row;
-        if !(start..end).contains(&spec.snapshot.date()) {
+        if !(start..end).contains(&spec.snapshot.date()) || BRIDGE_MAINS.contains(&id.as_str()) {
             return;
         }
         let basis = spec.frame().basis();
@@ -321,6 +326,13 @@ mod tests {
         assert!(!opposite.meets(0., 179.9, YearCe(1900.)));
         assert!(!opposite.meets(0., 120., YearCe(1890.)));
         assert!(Frame(89., 89., 91., 89.5, 0., 2000., 0, 0).meets(89.7, -90., YearCe(1900.)));
+    }
+
+    #[test]
+    fn the_water_mains_in_the_high_bridge_are_no_canal() {
+        let spec = at(40.8424, -73.9334, 2026.);
+        let near = |p: &canals::Piece| p.points.iter().any(|p| p.length() < 1000.);
+        assert!(!for_region(&spec).canals.iter().any(near));
     }
 
     #[test]

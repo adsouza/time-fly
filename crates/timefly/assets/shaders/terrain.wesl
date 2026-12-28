@@ -162,7 +162,8 @@ const FARMED_ERG_GONE: vec2<f32> = vec2<f32>(0.05, 0.3);
 // it (the plants' GALLERY_TREE_PER_HA: a riverside wood however open the land beyond), and it
 // takes the riparian green by GALLERY_TINT on its trees (the gallery's own trees wear that green,
 // `vegetation::mix::GALLERY_BIOME`), GALLERY_GROUND_TINT on its grass: poplars and willows along
-// a creek through fields or steppe, a dark wood along a savanna stream.
+// a creek through fields or steppe, a dark wood along a savanna stream. Iceland's rivers have none
+// (`look.sky_horizon.w`, `timefly_core::vegetation::iceland`).
 const GALLERY_REACH_M = vec2<f32>(15.0, 35.0);
 const GALLERY_REACH_PER_HALF_WIDTH: f32 = 1.0;
 const GALLERY_HALF_WIDTH_CAP_M: f32 = 100.0;
@@ -2914,7 +2915,7 @@ fn paint(
     // way to it by the same weight, so the ribbon reads on a carved valley side as on the flat.
     let tints = tints_at(params, xz);
     let bank = river_bank_at(river, footprint);
-    let gallery = bank.x;
+    let gallery = bank.x * (1.0 - look.sky_horizon.w);
     let riparian = max(tints.x, gallery);
     let lush = max(RIPARIAN_TINT * tints.x, GALLERY_TINT * gallery);
     // The gallery greens its grass less than its trees, so the bank's canopy stands out as dark

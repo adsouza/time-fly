@@ -18,26 +18,44 @@ PAYLOAD = b"time fly fixture payload\n" * 64
 
 
 class _CountingHandler(SimpleHTTPRequestHandler):
-    def __init__(self, *args, requests, **kwargs):
+    def __init__(self, *args, requests, errors, **kwargs):
         self._requests = requests
+        self._errors = errors
         super().__init__(*args, **kwargs)
 
     def do_GET(self):  # noqa: N802 (http.server API)
         self._requests.append(self.path)
-        super().do_GET()
+        if self._errors:
+            self.send_error(self._errors.pop(0))
+        else:
+            super().do_GET()
 
     def log_message(self, format, *args):  # keep pytest output quiet
         pass
 
 
 @pytest.fixture
-def server(tmp_path):
+def errors():
+    """HTTP statuses ``server`` answers with, one a request, before it serves files."""
+    return []
+
+
+@pytest.fixture
+def waits(monkeypatch):
+    """The waits between tries, noted instead of slept."""
+    waits: list[int] = []
+    monkeypatch.setattr(fetch, "sleep", waits.append)
+    return waits
+
+
+@pytest.fixture
+def server(tmp_path, errors):
     """Serves ``tmp_path/www`` on 127.0.0.1; yields (base URL, list of requested paths)."""
     www = tmp_path / "www"
     (www / "sub").mkdir(parents=True)
     (www / "sub" / "payload.bin").write_bytes(PAYLOAD)
     requests: list[str] = []
-    handler = partial(_CountingHandler, directory=str(www), requests=requests)
+    handler = partial(_CountingHandler, directory=str(www), requests=requests, errors=errors)
     httpd = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     thread = threading.Thread(target=httpd.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True)
     thread.start()
@@ -124,6 +142,34 @@ def test_missing_url_fails_naming_the_file(tmp_path, server, caplog):
     assert run(sources, raw) != 0
     assert leftovers(raw) == []
     assert "dir/payload.bin" in caplog.text
+
+
+def test_a_busy_server_is_tried_again_after_each_wait(tmp_path, server, errors, waits):
+    base, requests = server
+    raw = tmp_path / "raw"
+    errors += [503, 429, 503]
+    assert run(write_sources(tmp_path, [entry(base)]), raw) == 0
+    assert waits == [5, 15, 30]
+    assert len(requests) == 4
+    assert leftovers(raw) == ["dir/payload.bin"]
+
+
+def test_a_server_that_stays_busy_fails_in_the_end(tmp_path, server, errors, waits, caplog):
+    base, requests = server
+    raw = tmp_path / "raw"
+    errors += [503] * 9
+    assert run(write_sources(tmp_path, [entry(base)]), raw) != 0
+    assert waits == [5, 15, 30]
+    assert len(requests) == 4
+    assert leftovers(raw) == []
+    assert "dir/payload.bin" in caplog.text
+
+
+def test_a_missing_file_is_not_tried_again(tmp_path, server, waits):
+    base, requests = server
+    assert run(write_sources(tmp_path, [entry(base, rel="sub/absent.bin")]), tmp_path / "raw") != 0
+    assert waits == []
+    assert len(requests) == 1
 
 
 @pytest.mark.parametrize(
