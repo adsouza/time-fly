@@ -1005,6 +1005,8 @@ pub struct TileJob {
     found: Vec<Site>,
     /// The sites fitted to the water, with their layouts.
     sites: Vec<(Site, Layout)>,
+    /// Where each seated site's buildings begin among `buildings`.
+    starts: Vec<usize>,
     buildings: Vec<PlacedBuilding>,
     playgrounds: Vec<crate::playgrounds::PlacedPlayground>,
     mapped_playgrounds: Vec<Playground>,
@@ -1420,6 +1422,25 @@ fn blocked(
         || source.works.within_canal(centre, axis, half, bank_m)
 }
 
+/// Whether something `height_m` tall may stand on the open ground `rect` of a street.
+pub(crate) fn open_spot(
+    source: &SettlementSource,
+    survey: &crate::survey::Survey,
+    rect: &timefly_core::settlement::OrientedRect,
+    height_m: f32,
+) -> bool {
+    let thing = Building {
+        footprint: *rect,
+        height_m,
+        form: FORM_HOUSE,
+        material: MATERIAL_MONUMENT,
+    };
+    let skyline = source.mapped_skyline.read().unwrap();
+    // As a house of a street's row: it keeps off the mapped outlines, not the ground between.
+    !blocked(source, survey, &skyline.roofs, &thing, Band::StreetRow)
+        && !timefly_core::settlement::sites::water_crosses(&source.grid, rect)
+}
+
 /// The most of a surveyed house's side [`trim_to_quay`] takes off it.
 const QUAY_TRIM: f64 = 0.45;
 
@@ -1581,6 +1602,7 @@ impl TileJob {
             stage: Stage::Scan(Box::new(scan)),
             found: Vec::new(),
             sites: Vec::new(),
+            starts: Vec::new(),
             buildings: Vec::new(),
             playgrounds: Vec::new(),
             mapped_playgrounds: Vec::new(),
@@ -1921,6 +1943,7 @@ impl TileJob {
     ) -> Stage {
         let Some(pair) = self.sites.get(next) else {
             if self.survey.detail.street() {
+                self.seat_troughs(source, basis);
                 self.seat_fronts_and_signs(source, basis);
             }
             return Stage::Done;
@@ -1953,6 +1976,7 @@ impl TileJob {
             .map(|(j, _)| j)
             .collect();
         let seated_masses = vec![None; pair.1.masses.len()];
+        self.starts.push(self.buildings.len());
         Stage::Seat(Seating {
             index: next,
             walled,
@@ -2688,6 +2712,28 @@ impl TileJob {
             year,
         );
         crate::street_signs::canopies::clear_doors(&mut pieces, doors);
+        let streets = self.survey.chunks.values().flat_map(|c| &c.street);
+        let troughs = crate::troughs::stood(streets);
+        pieces.retain(|front| !crate::troughs::hides(&troughs, front));
+        for piece in pieces {
+            self.survey.lay_street_piece(piece);
+        }
+    }
+
+    /// Stands the tile's troughs ([`crate::troughs`]), clear of all that is placed by now.
+    fn seat_troughs(
+        &mut self,
+        source: &SettlementSource,
+        basis: &timefly_core::region::frame::FrameBasis,
+    ) {
+        let pieces = crate::troughs::pieces(&crate::troughs::Placed {
+            source,
+            basis,
+            survey: &self.survey,
+            buildings: &self.buildings,
+            starts: &self.starts,
+            sites: &self.sites,
+        });
         for piece in pieces {
             self.survey.lay_street_piece(piece);
         }
@@ -5346,7 +5392,7 @@ mod stream_tests {
         let make_part = |x: f64, z: f64, base: f32, height: f32| PendingElevated {
             building: Building {
                 form: FORM_HOUSE,
-                material: timefly_core::settlement::layout::MATERIAL_MONUMENT,
+                material: MATERIAL_MONUMENT,
                 height_m: height,
                 footprint: timefly_core::settlement::OrientedRect {
                     centre: [x, z],

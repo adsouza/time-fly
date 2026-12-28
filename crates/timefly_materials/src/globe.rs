@@ -15,6 +15,7 @@ use bevy_render::render_resource::{
 use bevy_render::storage::ShaderBuffer;
 use bevy_shader::{Shader, ShaderDefVal, ShaderRef};
 
+use crate::aurora::AuroraParams;
 use crate::gpu_table::Table;
 
 /// `globe.wesl`: plates, ocean shell, recent globe, and bridge composite.
@@ -430,11 +431,13 @@ impl Material for CompositeMaterial {
     }
 }
 
-/// The painterly atmosphere rim, drawn once over whichever globe is showing.
+/// The painterly atmosphere rim and the auroras in it, drawn once over whichever globe is showing.
 #[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
 pub struct AtmosphereMaterial {
     #[uniform(0)]
     pub params: GlobeParams,
+    #[uniform(1)]
+    pub aurora: AuroraParams,
 }
 
 impl Material for AtmosphereMaterial {
@@ -445,7 +448,8 @@ impl Material for AtmosphereMaterial {
         ATMOSPHERE_SHADER.into()
     }
     fn alpha_mode(&self) -> AlphaMode {
-        AlphaMode::Blend
+        // The rim covers what is behind it and the auroras add to it.
+        AlphaMode::Premultiplied
     }
     fn enable_prepass() -> bool {
         false
