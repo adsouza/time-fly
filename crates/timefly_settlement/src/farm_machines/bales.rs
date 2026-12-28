@@ -191,7 +191,7 @@ fn round(heap: &mut Heap, place: Transform, left: Left, colour: Colour, shade: f
     const ROLL: usize = 6;
     let mut rings = Vec::new();
     let ring = |k: usize| k as f32 / ROLL as f32 * r;
-    let tint = |k: usize| shade * if k % 2 == 0 { 0.94 } else { 0.76 };
+    let tint = |k: usize| shade * if k.is_multiple_of(2) { 0.94 } else { 0.76 };
     for k in 0..=ROLL {
         rings.push((-half, ring(k), tint(k)));
     }
