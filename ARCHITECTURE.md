@@ -1230,7 +1230,10 @@ The same code builds for both targets. The main differences are:
   that a slim install leaves out: four at a time, closest to the fly first. It stands aside while
   the game waits for a download, holds back after a failure, and carries on at the next launch.
   Set `TIMEFLY_OFFLINE=1` to disable HTTPS. Benchmarks, background captures and headless checks
-  bypass the wrapper and need local packs for surveyed scenery.
+  bypass the wrapper and need local packs for surveyed scenery. With `--game-cache` the picture
+  tools `region_tour` and `globe_shot` use it too, without the downloads ahead of need, and
+  `region_tour` waits for a shot's files before taking it. The assets folder then needs only what
+  Git holds and the baked globe and climate.
 - **Linux packages.** CI builds slim packages by default; full packages are opt-in via the
   `full` `workflow_dispatch` input. Full packages ship all runtime surveys. Slim packages retain dated
   OSM roads, industry, piers and the globe's borders. They download OpenHistoricalMap roads,
@@ -1270,7 +1273,8 @@ The same code builds for both targets. The main differences are:
   For missing files, `tables::native` checks the digest cache, then Pages, then the repository
   that keeps the table: Time Fly Data at its pinned commit, or this one at the last Git revision
   touching the tables when known. Only verified downloads
-  enter the cache. Tools and benchmarks read local files only. Offline play can use cached files.
+  enter the cache. Tools and benchmarks read local files only, but for the picture tools
+  with `--game-cache`. Offline play can use cached files.
   Run `cargo test --locked -p timefly --lib tables::native::tests::cold_start_then_offline -- --ignored`
   to exercise a fresh cache, an offline restart and repair of a corrupt entry.
 
