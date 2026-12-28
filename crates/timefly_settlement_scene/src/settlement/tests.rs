@@ -2431,3 +2431,31 @@ fn subway_stairs_stay_clear_of_houses() {
     }
     assert!(near > 20, "{near} houses by the stairs");
 }
+
+/// Harlem's blocks are built up at every stop of the last century. Today's streets lie a few
+/// metres off the plan's uptown, and three blocks in four fell on one and stood bare in 1950
+/// (Tony's report, 2026-12-28).
+#[test]
+fn harlems_blocks_are_built_up_between_todays_streets() {
+    use timefly_settlement::tiles::TileJob;
+    for (year, least) in [(1950, 0.25), (1991, 0.2)] {
+        // The first kilometre of the tile: central Harlem.
+        let (_, source) = flat_in(year, 40.8160, -73.9480);
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let mut job = TileJob::new(&source, key);
+        job.inputs = shipped_inputs(&source, key);
+        while !job.step(&source) {}
+        let layout = job.finish();
+        let side = 1_000.0;
+        let roofs: f64 = layout
+            .buildings
+            .iter()
+            .map(|b| &b.building.footprint)
+            .filter(|f| f.centre.iter().all(|&c| (0.0..side).contains(&c)))
+            .map(|f| 4.0 * f.half[0] * f.half[1])
+            .sum();
+        let share = roofs / (side * side);
+        println!("Harlem {year}: {share:.2} under roofs");
+        assert!(share > least, "{year}: {share:.2} under roofs");
+    }
+}
