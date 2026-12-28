@@ -1,6 +1,7 @@
 //! Times Square's billboards: the subway's advertisements ([`ads`]) once more, on the walls of
 //! the buildings that stand round the square and on the tower in the middle of it. From 1929 a
-//! few big signs over the shops; today whole walls of screens.
+//! few big signs over the shops; in 1991 the first video screens among them, as Sony's Jumbotron
+//! was on the tower from 1990; today whole walls of screens.
 
 use bevy_math::{DVec2, DVec3};
 use timefly_core::ads::{self, CELL};
@@ -41,6 +42,8 @@ pub struct Billboard {
     pub wide_m: f32,
     /// Its place on the sheet of ads.
     pub place: u8,
+    /// It is a screen that changes what it shows.
+    pub screen: bool,
 }
 
 impl Billboard {
@@ -53,8 +56,8 @@ fn high(wide_m: f32) -> f32 {
     wide_m * CELL[1] as f32 / CELL[0] as f32
 }
 
-/// Whether the billboards of `year` are screens that change what they show.
-pub fn screens(year: CalendarYear) -> bool {
+/// Whether every billboard of `year` is a screen.
+fn all_screens(year: CalendarYear) -> bool {
     year == CalendarYear::PRESENT
 }
 
@@ -66,34 +69,41 @@ struct Taste {
     top_m: f32,
     /// How many of ten walls have any.
     of_ten: u64,
+    /// One in this many signs is a screen, where there are any.
+    screen_every: Option<usize>,
 }
 
 impl Taste {
     fn of(year: CalendarYear) -> Option<Self> {
-        let (rows, widest_m, top_m, of_ten) = match year.get() {
+        let (rows, widest_m, top_m, of_ten, screen_every) = match year.get() {
             ..1905 => return None,
-            1905..1980 => (2, 13.0, 28.0, 6),
-            _ if !screens(year) => (3, 16.0, 38.0, 8),
-            _ => (5, 24.0, 58.0, 10),
+            1905..1980 => (2, 13.0, 28.0, 6, None),
+            _ if !all_screens(year) => (3, 16.0, 38.0, 8, Some(8)),
+            _ => (5, 24.0, 58.0, 10, Some(1)),
         };
         Some(Self {
             rows,
             widest_m,
             top_m,
             of_ten,
+            screen_every,
         })
     }
 
-    /// The tower's, which wears screens nearly to its top.
+    /// The tower's, which wears screens nearly to its top today, and had the first ones.
     fn of_tower(self, year: CalendarYear) -> Self {
-        if screens(year) {
+        let screen_every = self.screen_every.map(|_| 3);
+        if all_screens(year) {
             Self {
                 rows: 12,
                 top_m: 88.0,
                 ..self
             }
         } else {
-            self
+            Self {
+                screen_every,
+                ..self
+            }
         }
     }
 
@@ -134,6 +144,9 @@ impl Taste {
                     wide_m,
                     // Neighbours never show the same.
                     place: (hung.len() * 7 % ads::PLACES) as u8,
+                    screen: self
+                        .screen_every
+                        .is_some_and(|n| hung.len().is_multiple_of(n)),
                 });
             }
             low += high_m + GAP_M;

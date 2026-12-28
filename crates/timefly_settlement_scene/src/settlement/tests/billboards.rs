@@ -39,6 +39,18 @@ fn times_square_is_hung_with_billboards_on_both_sides() {
         println!("{year}: {} {} {}", all.len(), on(1.0), on(-1.0));
         assert!(on(1.0) >= least && on(-1.0) >= least, "{year}");
         most = most.max(all.len());
+        // The first video screens came in 1990, on the tower and a few of the buildings.
+        let screens = all.iter().filter(|(.., b)| b.screen).count();
+        let on_tower = |(at, _, b): &(DVec2, f64, Billboard)| at.length() < 30.0 && b.screen;
+        match year {
+            1929 | 1950 => assert_eq!(screens, 0),
+            1991 => {
+                assert!((6..all.len() / 2).contains(&screens), "{screens}");
+                assert!(all.iter().any(on_tower));
+            }
+            _ => assert_eq!(screens, all.len()),
+        }
+        println!("{screens} screens");
         assert!(year != 2026 || all.len() == most);
         for (i, (_, _, a)) in all.iter().enumerate() {
             assert!(a.at.y as f32 - a.high_m() / 2.0 > 10.0 + 3.9);

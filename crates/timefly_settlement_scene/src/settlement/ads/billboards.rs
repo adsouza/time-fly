@@ -1,5 +1,5 @@
 //! Draws Times Square's billboards ([`timefly_settlement::billboards`]) with the sheet of ads:
-//! today they are screens, each of which goes on to another ad every few seconds.
+//! the screens among them each go on to another ad every few seconds.
 
 use bevy::camera::visibility::RenderLayers;
 use bevy::light::NotShadowCaster;
@@ -7,7 +7,7 @@ use bevy::math::Affine2;
 use bevy::platform::collections::HashMap;
 use bevy::prelude::*;
 use timefly_core::ads::{self, SHEET};
-use timefly_settlement::billboards::{self, Billboard, DEEP_M, RIM_M};
+use timefly_settlement::billboards::{Billboard, DEEP_M, RIM_M};
 
 use super::super::SettlementTiles;
 use crate::scene::{AdSheet, TERRAIN_LAYER};
@@ -41,9 +41,12 @@ fn onward(step: u32) -> Affine2 {
     Affine2::from_translation(Vec2::new(x as f32 / sheet[0], y as f32 / sheet[1]))
 }
 
-/// The cases of `signs`, and the faces of each set.
-fn build<'a>(signs: impl Iterator<Item = &'a Billboard>, origin: Vec2) -> [Option<Mesh>; SETS + 1] {
-    let mut built = [const { None::<Mesh> }; SETS + 1];
+/// The meshes that a tile's signs are drawn as: their cases, the faces of those that stay as they
+/// are, and each set of screens.
+const PARTS: usize = SETS + 2;
+
+fn build<'a>(signs: impl Iterator<Item = &'a Billboard>, origin: Vec2) -> [Option<Mesh>; PARTS] {
+    let mut built = [const { None::<Mesh> }; PARTS];
     let mut add = |to: usize, mesh: Mesh| match &mut built[to] {
         Some(all) => all.merge(&mesh).expect("the same attributes"),
         none => *none = Some(mesh),
@@ -61,8 +64,12 @@ fn build<'a>(signs: impl Iterator<Item = &'a Billboard>, origin: Vec2) -> [Optio
         let [[left, top], [right, bottom]] = ads::uv(sign.place.into());
         let corners = [[right, top], [left, top], [left, bottom], [right, bottom]];
         face.insert_attribute(Mesh::ATTRIBUTE_UV_0, corners.to_vec());
-        let set = usize::from(sign.place) * 5 / 3 % SETS;
-        add(1 + set, face.transformed_by(place(DEEP_M + OFF_M)));
+        let part = if sign.screen {
+            2 + usize::from(sign.place) * 5 / 3 % SETS
+        } else {
+            1
+        };
+        add(part, face.transformed_by(place(DEEP_M + OFF_M)));
     }
     built
 }
@@ -102,7 +109,6 @@ pub(in crate::settlement) fn draw(
         sheet.ask(year);
     }
     let printed = sheet.bypass_change_detection().material(&mut materials);
-    let turning = billboards::screens(year);
     if drawn.screens.is_empty() {
         let screen = StandardMaterial {
             unlit: true,
@@ -110,9 +116,7 @@ pub(in crate::settlement) fn draw(
         };
         drawn.screens = (0..SETS).map(|_| materials.add(screen.clone())).collect();
     }
-    if turning {
-        change(&mut drawn, &printed, &mut materials, time.elapsed_secs());
-    }
+    change(&mut drawn, &printed, &mut materials, time.elapsed_secs());
     let case = drawn.case.get_or_insert_with(|| {
         let dark = crate::landmarks::material([38, 40, 44]);
         materials.add(dark)
@@ -128,10 +132,10 @@ pub(in crate::settlement) fn draw(
             let Some(mesh) = mesh else {
                 continue;
             };
-            let material = match i.checked_sub(1) {
-                None => &case,
-                Some(set) if turning => &drawn.screens[set],
-                Some(_) => &printed,
+            let material = match i {
+                0 => &case,
+                1 => &printed,
+                _ => &drawn.screens[i - 2],
             };
             let part = commands.spawn((
                 Mesh3d(meshes.add(mesh)),
@@ -185,6 +189,7 @@ mod tests {
             out: DVec2::X,
             wide_m: 8.0,
             place: 0,
+            screen: false,
         };
         let faces = build([sign].iter(), Vec2::ZERO);
         let face = faces[1..].iter().flatten().next().expect("a face");
