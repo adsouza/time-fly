@@ -212,8 +212,10 @@ mod tests {
             assert!(running_near(lat, lon, CalendarYear(opened)) >= least);
         }
         assert_eq!(running_near(0., 0., present), 0);
-        // Santander's streets aren't surveyed.
-        assert_eq!(running_near(43.4602, -3.8220, present), 0);
+        assert!(running_near(43.4654, -3.8033, present) >= 4, "Santander");
+        assert!(running_near(43.1840, -2.4750, present) >= 8, "Eibar");
+        // Andoain's streets aren't surveyed.
+        assert_eq!(running_near(43.2194, -2.0219, present), 0);
     }
 
     #[test]

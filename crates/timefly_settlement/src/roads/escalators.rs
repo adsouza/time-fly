@@ -17,6 +17,8 @@ const ALONG: f64 = 0.97;
 const SCRAP_M: f64 = 1.5;
 /// A footbridge comes down to the ground this near an escalator's end (m).
 const LANDING_M: f64 = 8.;
+/// Lamps and poles keep this far off an escalator (m).
+const POLE_CLEAR_M: f64 = 0.5;
 
 /// The region's flights of escalators on ground that climbs enough to carry them.
 pub(crate) fn standing(grid: &RegionGrid, settings: &LodSettings) -> Vec<Footprint> {
@@ -82,6 +84,15 @@ pub(super) fn beside(
         .collect()
 }
 
+/// Whether one of the `flights` stands at `p`, or so near that a pole there would be in the way.
+pub(crate) fn under(p: DVec2, flights: &[Footprint]) -> bool {
+    flights.iter().any(|f| {
+        let off = p - f.centre;
+        off.dot(f.axis).abs() < f.half.x + POLE_CLEAR_M
+            && off.perp_dot(f.axis).abs() < f.half.y + POLE_CLEAR_M
+    })
+}
+
 /// Whether people step on or off one of the `flights` by `p`.
 pub(super) fn landing(p: DVec2, flights: &[Footprint]) -> bool {
     flights.iter().any(|f| {
@@ -116,6 +127,36 @@ mod tests {
         // Mapped a little longer than the flight, the whole path is the escalator.
         let left = path_beside(a, b, &[flight(1., 99.4, 0.)]).unwrap();
         assert!(left.is_empty());
+    }
+
+    #[test]
+    fn poles_keep_off_an_escalator_and_stand_beside_it() {
+        let flights = [flight(20., 50., 0.)];
+        for (x, z, over) in [
+            (30., 1., true),
+            (30., -1.5, false),
+            (50.4, 0., true),
+            (52., 0., false),
+        ] {
+            assert_eq!(under(DVec2::new(x, z), &flights), over, "{x}, {z}");
+        }
+    }
+
+    /// Signs, shops and trees ask different grounds of the same region: all know its escalators.
+    #[test]
+    fn every_ground_knows_the_escalators() {
+        use crate::street_detail::Ground;
+        let mut source = crate::test_support::flat_source_at(43.463, -3.808, 100.);
+        source.escalators = [flight(20., 50., 0.)].into();
+        for (x, over) in [(30., true), (60., false)] {
+            let p = DVec2::new(x, 0.);
+            let painted = crate::tiles::PaintedGround(&source);
+            assert_eq!(painted.escalator_at(p), over);
+            assert_eq!(
+                crate::roads::grades::SourceGround(&source).escalator_at(p),
+                over
+            );
+        }
     }
 
     #[test]

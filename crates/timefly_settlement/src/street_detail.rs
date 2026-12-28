@@ -360,6 +360,10 @@ pub trait Ground {
     fn canal_within(&self, _p: DVec2, _reach_m: f64) -> bool {
         false
     }
+    /// Whether an outdoor escalator stands at `p`.
+    fn escalator_at(&self, _p: DVec2) -> bool {
+        false
+    }
 }
 
 pub(crate) fn v3(p: DVec2, y: f32) -> Vec3 {

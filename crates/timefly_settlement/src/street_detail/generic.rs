@@ -674,6 +674,7 @@ fn place_street_lamps(
                 let p = s.a + axis * t + out_n * (s.half + track_w + 0.55);
                 if inside(p)
                     && !ground.canal_within(p, CANAL_CLEAR_M)
+                    && !ground.escalator_at(p)
                     && !on_any_road(p, streets, 0.3)
                     && clear_of(p, occupied, 5.0)
                     && clear_of(p, &placed_lamps, 16.0)
@@ -781,6 +782,7 @@ fn place_utility_poles_and_wires(
         while t <= len - tb - 6.0 {
             let p = s.a + axis * t + out_n * offset;
             if !ground.canal_within(p, CANAL_CLEAR_M)
+                && !ground.escalator_at(p)
                 && !on_any_road(p, streets, 0.3)
                 && clear_of(p, occupied, 4.5)
                 && clear_of(p, &pole_pts, 22.0)

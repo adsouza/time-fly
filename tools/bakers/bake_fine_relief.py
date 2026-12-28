@@ -188,6 +188,12 @@ BOXES = [
     ("chongqing", "Chongqing", 29.49, 106.45, 29.63, 106.64, None),
     ("medellin", "Medellín", 6.19, -75.68, 6.31, -75.52, None),
     ("nagasaki", "Nagasaki", 32.68, 129.80, 32.79, 129.94, None),
+    # The flat bed of the old lake that Xochimilco's canals run through, under the Ajusco's foot.
+    ("xochimilco", "Xochimilco", 19.18, -99.18, 19.36, -98.98, None),
+    # The gorge of the Gokase at Takachiho, in the edge of Aso's lava.
+    ("takachiho", "Takachiho Gorge", 32.64, 131.23, 32.77, 131.37, None),
+    ("santander", "Santander", 43.40, -3.90, 43.53, -3.72, None),
+    ("eibar", "Eibar, Ermua and Elgoibar", 43.13, -2.56, 43.27, -2.34, None),
 ]
 
 

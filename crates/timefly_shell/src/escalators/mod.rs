@@ -20,10 +20,11 @@ use std::{
 use timefly_core::{
     discoveries::Find,
     region::grid::RegionGrid,
-    settlement::city::in_building_window,
-    terrain::{LodSettings, drawn_ground_m, water_stands_over},
+    settlement::city::{in_building_window, street_detail::KERB_M},
+    terrain::{LodSettings, water_stands_over},
     transport::escalator,
 };
+use timefly_settlement::roads::paved_m;
 
 /// How fast the steps move (m/s along the flight): the usual speed of a public escalator.
 const SPEED_M_S: f64 = 0.5;
@@ -90,13 +91,14 @@ fn finishes(materials: &mut Assets<StandardMaterial>) -> [Handle<StandardMateria
     ]
 }
 
-/// The drawn ground's height at `q`. Ground under water is as good as a cliff: nothing stands
-/// there.
+/// The height a pavement has at `q`, over the drawn ground: beside a street the escalator stands
+/// on one, or the paving would cover its steps (Santander, 2026-12-28). Ground under water is as
+/// good as a cliff: nothing stands there.
 fn footing(grid: &RegionGrid, settings: &LodSettings, q: DVec2) -> f32 {
     if water_stands_over(grid, q.x, q.y, 0.) {
         f32::INFINITY
     } else {
-        drawn_ground_m(grid, settings, q.x, q.y, 0)
+        paved_m(grid, settings, q) + KERB_M as f32
     }
 }
 
