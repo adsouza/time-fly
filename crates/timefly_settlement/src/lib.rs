@@ -25,6 +25,7 @@ pub mod mapped_roofs;
 pub mod marina;
 pub mod meshes;
 pub mod oilfields;
+pub mod paddocks;
 pub mod playgrounds;
 pub mod quays;
 pub mod ranking;

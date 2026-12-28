@@ -172,14 +172,18 @@ fn kind_at(kerb: DVec2, spec: GenericSpec, width: f64) -> Option<RackKind> {
     })
 }
 
-/// A rack of `kind` with its middle at `at`, leaning with its street; none on a steep one or by a
-/// canal.
+/// A rack of `kind` with its middle at `at`, leaning with its street; none on a steep one, by a
+/// canal or in an escalator's way.
 fn stand(ground: &impl Ground, at: DVec2, pavement: &Pavement, kind: RackKind) -> Option<Piece> {
     let half = kind.half_m();
     // Its own x runs so that +z is toward the walls, whichever way the street was drawn.
     let right = DVec2::new(pavement.out.y, -pavement.out.x);
     let ends = [at - right * half, at + right * half];
-    if ends.iter().any(|&p| ground.canal_within(p, CANAL_CLEAR_M)) {
+    if ends.iter().any(|&p| ground.canal_within(p, CANAL_CLEAR_M))
+        || [ends[0], at, ends[1]]
+            .iter()
+            .any(|&p| ground.escalator_at(p))
+    {
         return None;
     }
     let ends = ends.map(|p| match pavement.raised {
@@ -868,6 +872,17 @@ mod tests {
         }
     }
 
+    /// Escalators run along every sidewalk.
+    struct Escalators;
+    impl Ground for Escalators {
+        fn ground(&self, _: DVec2) -> f32 {
+            0.0
+        }
+        fn escalator_at(&self, _: DVec2) -> bool {
+            true
+        }
+    }
+
     struct Hill;
     impl Ground for Hill {
         fn ground(&self, p: DVec2) -> f32 {
@@ -978,6 +993,7 @@ mod tests {
         assert!(count(&|| furnished(&Flat, amsterdam(1929.0), 3.5)) > 0);
         assert_eq!(count(&|| furnished(&Flat, amsterdam(2026.0), 1.8)), 0);
         assert_eq!(count(&|| furnished(&Quay, amsterdam(2026.0), 3.5)), 0);
+        assert_eq!(count(&|| furnished(&Escalators, amsterdam(2026.0), 3.5)), 0);
         let hill = racks(&furnished(&Hill, amsterdam(2026.0), 3.5));
         assert!(!hill.is_empty(), "the level streets have theirs");
         assert!(hill.iter().all(|r| r.0[0].x.abs() < 12.0), "on the slope");
