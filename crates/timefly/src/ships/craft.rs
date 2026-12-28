@@ -22,10 +22,12 @@ pub enum Finish {
     /// Cloth, skin and bare wood.
     Matte,
     Metal,
+    /// White paint and canvas, which stay light in the shade.
+    White,
 }
 
 impl Finish {
-    pub const ALL: [Finish; 3] = [Finish::Gloss, Finish::Matte, Finish::Metal];
+    pub const ALL: [Finish; 4] = [Finish::Gloss, Finish::Matte, Finish::Metal, Finish::White];
 }
 
 /// A craft's parts.
@@ -69,6 +71,13 @@ impl Layers {
             self.0.len() - 1
         });
         &mut self.0[k].0
+    }
+
+    /// The parts of this colour, taken out for another finish.
+    pub fn split_off(&mut self, colour: [u8; 3]) -> Layers {
+        let (of, others) = self.0.drain(..).partition(|(_, c)| *c == colour);
+        self.0 = others;
+        Layers(of)
     }
 
     /// All of them as one mesh, painted by its vertices.

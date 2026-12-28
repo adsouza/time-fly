@@ -16,7 +16,7 @@ def _at(east, north):
 
 
 def _metres(line):
-    return [tuple(round(v) for v in bake.metres(HOME, p)) for p in line]
+    return [tuple(round(v) for v in bake._metres(HOME, p)) for p in line]
 
 
 def test_a_course_joins_ways_that_end_at_two_sides_of_a_stop():
@@ -25,37 +25,37 @@ def test_a_course_joins_ways_that_end_at_two_sides_of_a_stop():
         [_at(520, 10), _at(1000, 0)],
         [_at(0, 0), _at(0, 900), _at(1000, 0)],
     ]
-    course = bake.course(ways, _at(3, 0), _at(998, 0))
+    course = bake._course(ways, _at(3, 0), _at(998, 0))
     assert _metres(course) == [(0, 0), (500, 0), (520, 10), (1000, 0)]
 
 
 def test_a_course_needs_a_way():
     with pytest.raises(SystemExit, match="no way"):
-        bake.course(
+        bake._course(
             [[_at(0, 0), _at(9, 0)], [_at(900, 0), _at(990, 0)]], _at(0, 0), _at(990, 0)
         )
 
 
 def test_a_course_stops_short_of_both_landings():
-    line = bake.trimmed([_at(0, 0), _at(1000, 0)], _at(0, 0), _at(1000, 0))
+    line = bake._trimmed([_at(0, 0), _at(1000, 0)], _at(0, 0), _at(1000, 0))
     (first, _), (last, _) = _metres([line[0], line[-1]])
     assert 110 <= first <= 120 and 880 <= last <= 890
     # Landings close together leave at least one point between them.
-    short = bake.trimmed([_at(0, 0), _at(100, 0)], _at(0, 0), _at(100, 0))
+    short = bake._trimmed([_at(0, 0), _at(100, 0)], _at(0, 0), _at(100, 0))
     assert short and all(40 <= x <= 60 for x, _ in _metres(short))
 
 
 def test_a_course_keeps_the_bends_that_show():
     line = [_at(0, 0), _at(100, 1), _at(200, 60), _at(300, 0)]
-    assert _metres(bake.simplified(line)) == [(0, 0), (100, 1), (200, 60), (300, 0)]
-    assert len(bake.simplified([_at(0, 0), _at(100, 1), _at(200, 0)])) == 2
+    assert _metres(bake._simplified(line)) == [(0, 0), (100, 1), (200, 60), (300, 0)]
+    assert len(bake._simplified([_at(0, 0), _at(100, 1), _at(200, 0)])) == 2
 
 
 def test_the_file_is_what_the_tables_say():
     """The landings come from the script alone, and each route's calls from its row."""
     table = json.loads(bake.OUT.read_text())
-    assert table["landings"] == [bake.landing_row(k) for k in bake.LANDINGS]
-    assert bake.written(table) == bake.OUT.read_text()
+    assert table["landings"] == [bake._landing_row(k) for k in bake.LANDINGS]
+    assert bake._written(table) == bake.OUT.read_text()
     assert [r["id"] for r in table["routes"]] == list(bake.ROUTES)
     for route in table["routes"]:
         network, name, _, per_hour, out = bake.ROUTES[route["id"]]

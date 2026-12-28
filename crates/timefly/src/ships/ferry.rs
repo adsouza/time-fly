@@ -457,10 +457,16 @@ fn commuter(hull: &Hull) -> Craft {
 
 /// The craft of its gloss, matte and metal parts, whose collider's deck, top and the place of that
 /// top are `heights`.
-fn finished(layers: [Layers; 3], below: &Builder, heights: [f32; 3]) -> Craft {
+fn finished([mut gloss, matte, metal]: [Layers; 3], below: &Builder, heights: [f32; 3]) -> Craft {
     let [deck_m, top_m, top_x_m] = heights;
-    let finishes = [Finish::Gloss, Finish::Matte, Finish::Metal];
-    let parts = finishes.into_iter().zip(&layers);
+    let white = gloss.split_off(WHITE);
+    let parts = [
+        (Finish::Gloss, gloss),
+        (Finish::Matte, matte),
+        (Finish::Metal, metal),
+        (Finish::White, white),
+    ];
+    let parts = parts.into_iter();
     Craft {
         body: parts.filter_map(|(f, l)| Some((f, l.mesh()?))).collect(),
         below: painted(below, |_| linear(ANTIFOULING)),

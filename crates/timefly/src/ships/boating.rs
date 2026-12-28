@@ -326,6 +326,7 @@ async fn ferries_in(
     for one in &table.landings {
         if called.contains(&one.id.as_str())
             && let Some(model) = landing::model(one, |at| local(spec, at))
+            && !model.parts.is_empty()
         {
             let level_m = blended_water(grid, model.at_m.x, model.at_m.y).level_m;
             stages.push(Stage { model, level_m });
@@ -1024,9 +1025,14 @@ mod tests {
         assert_eq!(world.query::<&ShipStroke>().iter(world).count(), 0);
     }
 
+    /// Open sea.
     fn harbour(lat: f64, lon: f64, year: i32) -> Arc<RegionGrid> {
         let at = geo_to_render(latlon_to_geo(lat, lon));
-        level_grid(RegionSpec::new(at, YearsBp::of_year(year), 7))
+        let mut grid = level_grid(RegionSpec::new(at, YearsBp::of_year(year), 7));
+        let sea = &mut Arc::get_mut(&mut grid).unwrap().inner;
+        sea.elevation_m_mut().fill(-5.0);
+        sea.water_level_m_mut().fill(0.0);
+        grid
     }
 
     fn lines(grid: &RegionGrid) -> (Vec<Shown>, Vec<Stage>) {
@@ -1042,7 +1048,7 @@ mod tests {
         for kind in ["harbour-catamaran", "commuter-ferry"] {
             assert!(shown.iter().any(|s| type_of(s) == kind), "{kind}");
         }
-        // Two stops are slips in a terminal, with nothing of ours to draw.
+        // One stop is all on its mapped pier.
         assert!(stages.len() >= 30, "{}", stages.len());
         for stage in &stages {
             assert!(!stage.model.parts.is_empty());
@@ -1088,12 +1094,16 @@ mod tests {
         let world = app.world_mut();
         assert!(world.get_entity(in_the_way).is_err());
         assert!(world.get_entity(clear).is_ok());
-        assert_eq!(world.query::<&OnRound>().iter(world).count(), 29);
+        assert_eq!(world.query::<&OnRound>().iter(world).count(), 31);
         let mut landings = world.query::<(&FerryLanding, &Transform, &Visibility)>();
         let landings: Vec<_> = landings.iter(world).collect();
         assert!(landings.len() >= 30);
         for (_, at, seen) in landings {
-            assert!(at.translation.y.abs() < 1.5 && *seen != Visibility::Hidden);
+            // The Earth curves away from the camera at the middle.
+            let far_m = f64::from(at.translation.xz().length());
+            let fall_m = timefly_core::terrain::curvature_drop_m(far_m) as f32;
+            assert!((at.translation.y + fall_m).abs() < 0.1, "{at:?}");
+            assert_ne!(*seen, Visibility::Hidden);
         }
         app.world_mut().remove_resource::<crate::scene::PlantView>();
         app.update();

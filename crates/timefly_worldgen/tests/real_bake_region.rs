@@ -1982,6 +1982,13 @@ fn venices_canals_open_on_the_lagoon() {
     });
 }
 
+/// New York's ferries never run aground, and their landings stand in the water.
+#[test]
+#[ignore = "needs the real bake and tiles under assets/"]
+fn new_yorks_ferries_sail_on_drawn_water() {
+    ferry_ways::new_yorks_ferries_float();
+}
+
 /// Both a documented coastal town and the harbour district of a recorded city
 /// produce a usable landing on Beirut's drawn shoreline.
 #[test]

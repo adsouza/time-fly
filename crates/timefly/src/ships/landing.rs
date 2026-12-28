@@ -77,7 +77,7 @@ impl Axes {
 
 /// The [`Layers`] of each finish, in [`Finish::ALL`]'s order.
 #[derive(Default)]
-struct Parts([Layers; 3]);
+struct Parts([Layers; 4]);
 
 impl Parts {
     /// Adds `other`, built on `axes`.
@@ -131,7 +131,7 @@ fn piles(parts: &mut Parts, obstacles: &mut Vec<Obstacle>, at: impl Iterator<Ite
         });
     }
     parts.place(&here, Finish::Matte, PILE, &posts);
-    parts.place(&here, Finish::Gloss, WHITE, &caps);
+    parts.place(&here, Finish::White, WHITE, &caps);
 }
 
 /// The barge of `half` its size on `axes`, its rails open where `ways` lead aboard.
@@ -228,7 +228,7 @@ fn arches(parts: &mut Parts, axes: &Axes, half: Vec2) {
             }
         }
     });
-    parts.place(axes, Finish::Gloss, WHITE, &roof);
+    parts.place(axes, Finish::White, WHITE, &roof);
     let benches = built(|b| {
         for k in [-1.0, 0.0, 1.0] {
             let at = Vec3::new(k * long * 0.55, DECK_M + 0.42, 0.0);
@@ -260,7 +260,7 @@ fn tents(parts: &mut Parts, axes: &Axes, half: Vec2) {
             });
         }
     });
-    parts.place(axes, Finish::Gloss, WHITE, &sails);
+    parts.place(axes, Finish::White, WHITE, &sails);
     let masts = built(|b| {
         for k in 0..BAYS {
             let x = -long + bay * (k as f32 + 0.5);
@@ -377,7 +377,7 @@ pub fn model(landing: &Landing, local: impl Fn(GeoDir) -> Option<DVec2>) -> Opti
                 m.prism(at(1.0, 0.0), at(1.0, 1.2), 0.05);
             }
         });
-        parts.place(&axes, Finish::Metal, WHITE, &sides);
+        parts.place(&axes, Finish::White, WHITE, &sides);
         obstacles.push(axes.solid(
             Vec3::Y * (DECK_M + 0.5),
             Vec3::new(long / 2.0, 0.7, wide / 2.0),

@@ -364,7 +364,7 @@ pub struct ShipAssets {
     smoke: Handle<StandardMaterial>,
     pub kits: Vec<Option<KitAssets>>,
     /// Each [`craft::Finish`]'s, in [`craft::Finish::ALL`]'s order.
-    pub finishes: [Handle<StandardMaterial>; 3],
+    pub finishes: [Handle<StandardMaterial>; 4],
     pub wake: Handle<Mesh>,
     pub foam: Handle<StandardMaterial>,
 }
@@ -475,7 +475,7 @@ fn craft_assets(
     v: &Vessel,
     meshes: &mut Assets<Mesh>,
     paint: &Handle<StandardMaterial>,
-    finishes: &[Handle<StandardMaterial>; 3],
+    finishes: &[Handle<StandardMaterial>; 4],
 ) -> Option<KitAssets> {
     let craft = craft::craft(&v.type_id, &v.hull)?;
     let look = |finish| {
@@ -548,6 +548,7 @@ pub(crate) fn load_ship_assets(
             craft::Finish::Gloss => (0.28, 0.0, 0.05),
             craft::Finish::Matte => (0.85, 0.0, 0.16),
             craft::Finish::Metal => (0.35, 0.6, 0.3),
+            craft::Finish::White => (0.4, 0.0, 0.93),
         };
         materials.add(StandardMaterial {
             perceptual_roughness: roughness,

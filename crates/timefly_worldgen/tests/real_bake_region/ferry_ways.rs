@@ -15,9 +15,7 @@ const AFLOAT_M: f32 = 0.0;
 const UNDER_DECK_M: f32 = 0.8;
 
 /// Every route stays on drawn water, hull and all, and every landing stands in it.
-#[test]
-#[ignore = "needs the real bake and tiles under assets/"]
-fn new_yorks_ferries_sail_on_drawn_water() {
+pub fn new_yorks_ferries_float() {
     // Lower Manhattan, and Gantry Plaza State Park.
     for (lat, lon) in [(40.7080, -74.0100), (40.7447, -73.9585)] {
         ferries_float(lat, lon);
