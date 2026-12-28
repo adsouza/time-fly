@@ -86,7 +86,7 @@ pub fn field_wet(f: &Field, p: DVec2) -> bool {
 }
 
 /// The level and the depth (m) of the water drawn at local `p`; `None` where the ground is dry.
-/// The canals sound the water off their mouths with it ([`crate::landmarks::canals::grade`]).
+/// The canals sound the water off their mouths with it ([`crate::landmarks::canals::dredge`]).
 pub fn sounding(grid: &RegionGrid, p: DVec2) -> Option<[f64; 2]> {
     let w = super::blended_water(grid, p.x, p.y);
     (w.ribbon_m >= 0.0 && w.thickness_m > 0.0).then_some([w.level_m, w.thickness_m].map(f64::from))

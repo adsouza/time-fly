@@ -4,8 +4,9 @@
 //! the strip it floods ([`swash_crest_m`]), nobody dives where it drains the water
 //! ([`swash_swing_m`]) and the shell's tests can check the shader's constants against them.
 
-use super::{WaterSample, blended_height_m, blended_water};
+use super::{WaterSample, blended_height_m, blended_water, shore_height_m};
 use crate::hydrology::params::RIBBON_NONE_M;
+use crate::region::fine_shore::SHORE_CELLS;
 use crate::region::grid::RegionGrid;
 
 /// How far up and down the beach the swash's edge travels (m), whatever the slope, while the
@@ -49,10 +50,13 @@ pub fn swash_reach_factor(depth_m: f32, probe_depth_m: f32, amplitude_m: f32) ->
     t * t * (3.0 - 2.0 * t)
 }
 
-/// The step (m) of the field that dominates at local `(x, z)`: the inner field's texel inside
-/// its edge, the apron's outside (`texel_step` in `terrain_cdlod.wesl`).
-fn texel_step_m(grid: &RegionGrid, x: f64, z: f64) -> f64 {
-    if x.abs().max(z.abs()) < grid.inner.size_m / 2.0 {
+/// The step (m) of the ground at local `(x, z)`: the fine shore's nodes where it has a page
+/// ([`crate::region::fine_shore`]); else that of the field that dominates there, the inner
+/// field's texel inside its edge, the apron's outside (`floor_step` in `water.wesl`).
+fn floor_step_m(grid: &RegionGrid, x: f64, z: f64) -> f64 {
+    if shore_height_m(grid, x, z).is_some() {
+        grid.inner.spacing_m() / SHORE_CELLS as f64
+    } else if x.abs().max(z.abs()) < grid.inner.size_m / 2.0 {
         grid.inner.spacing_m()
     } else {
         grid.apron.spacing_m()
@@ -61,8 +65,8 @@ fn texel_step_m(grid: &RegionGrid, x: f64, z: f64) -> f64 {
 
 /// The floor's elevation gradient under standing water (uphill, rise over run) at local
 /// `(x, z)`: the gradient of the ground ([`blended_height_m`], which is `level − thickness`
-/// wherever [`blended_water`] is read), by a central difference over one texel of the dominant
-/// field (`floor_gradient` in `water.wesl`).
+/// wherever [`blended_water`] is read), by a central difference over one step of the ground
+/// (`floor_gradient` in `water.wesl`).
 ///
 /// Not minus the gradient of the thickness: the level is flat only over cells with a wet tap.
 /// Over a cell whose taps are all dry it is the ground less `NO_WATER_DROP_M`, so the
@@ -71,7 +75,7 @@ fn texel_step_m(grid: &RegionGrid, x: f64, z: f64) -> f64 {
 /// and the foam band to its full 4 m of water, in strips a texel wide with straight edges along
 /// the texel rows (bug shots of the Hudson at 2,000 years ago, 2026-12-03).
 pub fn floor_gradient(grid: &RegionGrid, x: f64, z: f64) -> [f32; 2] {
-    let e = texel_step_m(grid, x, z);
+    let e = floor_step_m(grid, x, z);
     let h = |px: f64, pz: f64| blended_height_m(grid, px, pz);
     let dx = h(x + e, z) - h(x - e, z);
     let dz = h(x, z + e) - h(x, z - e);

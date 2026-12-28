@@ -13,7 +13,7 @@ mod tests {
     use super::*;
 
     const N: usize = KIT_TEXTURE_PX as usize;
-    /// Both arrays, every layer and mip, fit the 6 MB budget.
+    /// Both arrays, every layer and mip, fit the kit's budget.
     #[test]
     fn all_kit_textures_fit_the_budget_with_mips() {
         let (colour, normal) = kit_texture_arrays();

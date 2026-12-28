@@ -1005,6 +1005,7 @@ pub struct TileJob {
     mapped_grounds: Vec<Ground>,
     oil_pads: Vec<crate::oilfields::PlacedOilPad>,
     oilfields_laid: bool,
+    moorings: crate::marina::Moorings,
     modern_coverage: Option<Vec<[DVec2; 2]>>,
     placed_modern_ground: SurveyGround,
     /// How densely the present-day survey builds the ground round the tile.
@@ -1580,6 +1581,7 @@ impl TileJob {
             mapped_grounds: Vec::new(),
             oil_pads: Vec::new(),
             oilfields_laid: false,
+            moorings: Default::default(),
             modern_coverage: None,
             placed_modern_ground: SurveyGround::default(),
             surveyed_roofs: crate::surveyed_city::SurveyedRoofs::default(),
@@ -1661,7 +1663,11 @@ impl TileJob {
             self.oil_pads =
                 crate::oilfields::lay(source, self.key, &mut self.survey, source.oilfields());
         }
+        // The marinas' boats last, when all they keep off stands.
         matches!(self.stage, Stage::Done)
+            && self
+                .moorings
+                .step(source, self.key, &self.inputs.docks, &mut self.survey)
     }
 
     /// One batch of a street fit's frontages; the water fit next once they are all placed.
@@ -2593,8 +2599,8 @@ impl TileJob {
         }
     }
 
-    /// Lays procedural ground-floor commercial storefronts on street-facing mapped and generated
-    /// urban building walls within this tile.
+    /// Lays procedural ground-floor commercial storefronts on the street-facing walls of this
+    /// tile's mapped and generated urban buildings, some of which stand over its edge.
     fn seat_shopfronts(
         &mut self,
         source: &SettlementSource,
@@ -2605,24 +2611,22 @@ impl TileJob {
             return;
         }
         let rect = self.key.rect();
-        let lo = DVec2::from(rect.min_m);
-        let hi = lo + rect.size_m;
-        let inside = |p: DVec2| p.x >= lo.x && p.y >= lo.y && p.x < hi.x && p.y < hi.y;
         let poles = collect_pole_tops(&self.survey.chunks);
         let gen_edges = collect_gen_block_edges(&self.sites, &self.survey, basis);
+        let runs = crate::shop_runs::ShopRuns::round(basis, &self.survey.blocks, &rect, year);
         let mut walls = Vec::new();
         collect_mapped_shop_walls(
             &self.survey.chunks,
             &self.survey.streets,
             &gen_edges,
-            &inside,
+            &runs,
             &mut walls,
         );
         collect_placed_shop_walls(
             &self.buildings,
             &self.survey.streets,
             &gen_edges,
-            &inside,
+            &runs,
             &mut walls,
         );
         if walls.is_empty() {
@@ -2799,7 +2803,7 @@ fn collect_mapped_shop_walls(
     chunks: &timefly_core::cell_map::CellMap<(i32, i32), crate::survey::Chunk>,
     streets: &crate::frontages::StreetFrontages,
     gen_edges: &[(DVec2, DVec2, DVec2, f64)],
-    inside: &dyn Fn(DVec2) -> bool,
+    runs: &crate::shop_runs::ShopRuns,
     walls: &mut Vec<crate::street_detail::ShopWall>,
 ) {
     for chunk in chunks.values() {
@@ -2816,27 +2820,23 @@ fn collect_mapped_shop_walls(
             let sign = if area >= 0.0 { 1.0 } else { -1.0 };
             for i in 0..ring.len() {
                 let (a, b) = (ring[i], ring[(i + 1) % ring.len()]);
-                let mid = (a + b) * 0.5;
-                if a.distance(b) < 4.5 || !inside(mid) {
+                if a.distance(b) < 4.5 {
                     continue;
                 }
                 let Some(axis) = (b - a).try_normalize() else {
                     continue;
                 };
                 let out = DVec2::new(axis.y * sign, -axis.x * sign);
-                if let Some((chance, sidewalk_m)) =
-                    match_shop_edge(mid, axis, out, streets, gen_edges)
-                {
-                    walls.push(crate::street_detail::ShopWall {
-                        a,
-                        b,
-                        out,
-                        base_y: ground_m,
-                        height: top,
-                        commercial_chance: chance,
-                        sidewalk_m,
-                    });
-                }
+                let wall = crate::street_detail::ShopWall {
+                    a,
+                    b,
+                    out,
+                    base_y: ground_m,
+                    height: top,
+                    commercial_chance: 1.0,
+                    sidewalk_m: 0.0,
+                };
+                walls.extend(shop_parts(wall, streets, gen_edges, runs, false));
             }
         }
     }
@@ -2846,7 +2846,7 @@ fn collect_placed_shop_walls(
     buildings: &[PlacedBuilding],
     streets: &crate::frontages::StreetFrontages,
     gen_edges: &[(DVec2, DVec2, DVec2, f64)],
-    inside: &dyn Fn(DVec2) -> bool,
+    runs: &crate::shop_runs::ShopRuns,
     walls: &mut Vec<crate::street_detail::ShopWall>,
 ) {
     for placed in buildings {
@@ -2857,7 +2857,10 @@ fn collect_placed_shop_walls(
             && !city_landmark(&placed.building)
             && !timefly_core::settlement::architecture::Design::from_form(placed.building.form)
                 .is_some_and(timefly_core::settlement::architecture::Design::is_rowhouse);
-        if !eligible {
+        // A surveyed tower's foot has shops only where they are recorded.
+        let tower = placed.band == Band::Mapped
+            && placed.building.form == timefly_core::settlement::layout::FORM_STEPPED;
+        if !eligible && !tower {
             continue;
         }
         let c = placed.building.footprint.corners().map(DVec2::from);
@@ -2865,7 +2868,7 @@ fn collect_placed_shop_walls(
         for k in 0..4 {
             let (a, b) = (c[k], c[(k + 1) % 4]);
             let mid = (a + b) * 0.5;
-            if a.distance(b) < 4.5 || !inside(mid) {
+            if a.distance(b) < 4.5 {
                 continue;
             }
             let Some(axis) = (b - a).try_normalize() else {
@@ -2875,20 +2878,88 @@ fn collect_placed_shop_walls(
             if out.dot(mid - centre) < 0.0 {
                 out = -out;
             }
-            if let Some((chance, sidewalk_m)) = match_shop_edge(mid, axis, out, streets, gen_edges)
-            {
-                walls.push(crate::street_detail::ShopWall {
-                    a,
-                    b,
-                    out,
-                    base_y: placed.ground_m + BUILDING_EMBED_M,
-                    height: placed.building.height_m,
-                    commercial_chance: chance,
-                    sidewalk_m,
-                });
-            }
+            let wall = crate::street_detail::ShopWall {
+                a,
+                b,
+                out,
+                base_y: placed.ground_m + BUILDING_EMBED_M,
+                height: placed.building.height_m,
+                commercial_chance: 1.0,
+                sidewalk_m: 0.0,
+            };
+            walls.extend(shop_parts(wall, streets, gen_edges, runs, tower));
         }
     }
+}
+
+/// Estimates available sidewalk clearance (m) in front of a recorded shopping wall segment,
+/// defaulting to `3.5 m` when the avenue centreline lies beyond `24 m`.
+fn recorded_sidewalk_m(
+    a: DVec2,
+    b: DVec2,
+    out: DVec2,
+    streets: &crate::frontages::StreetFrontages,
+) -> f32 {
+    let Some(axis) = (b - a).try_normalize() else {
+        return 3.5;
+    };
+    let mid = (a + b) * 0.5;
+    let mut best: Option<(f64, f32)> = None;
+    for (sa, sb, half) in streets.beside(mid, 24.0) {
+        let Some(saxis) = (sb - sa).try_normalize() else {
+            continue;
+        };
+        if saxis.dot(axis).abs() < 0.85 {
+            continue;
+        }
+        let len = sa.distance(sb);
+        let along = (mid - sa).dot(saxis).clamp(0.0, len);
+        let to_street = (sa + saxis * along) - mid;
+        if to_street.dot(out) <= 0.0 {
+            continue;
+        }
+        let dist = to_street.length();
+        if best.is_none_or(|(d, _)| dist < d) {
+            best = Some((dist, (dist - half).max(0.0) as f32));
+        }
+    }
+    best.map_or(3.5, |(_, sw)| sw)
+}
+
+/// The parts of `wall` where shops may stand: where the city's records tell, those along its
+/// shopping streets; elsewhere, unless `recorded_only`, the whole of a wall that faces a street.
+fn shop_parts(
+    wall: crate::street_detail::ShopWall,
+    streets: &crate::frontages::StreetFrontages,
+    gen_edges: &[(DVec2, DVec2, DVec2, f64)],
+    runs: &crate::shop_runs::ShopRuns,
+    recorded_only: bool,
+) -> Vec<crate::street_detail::ShopWall> {
+    use crate::street_detail::ShopWall;
+    if let Some(parts) = runs.on(wall.a, wall.b, wall.out) {
+        return parts
+            .into_iter()
+            .map(|(a, b)| ShopWall {
+                a,
+                b,
+                sidewalk_m: recorded_sidewalk_m(a, b, wall.out, streets),
+                ..wall
+            })
+            .collect();
+    }
+    let guess = || {
+        let axis = (wall.b - wall.a).normalize();
+        let mid = (wall.a + wall.b) * 0.5;
+        match_shop_edge(mid, axis, wall.out, streets, gen_edges)
+    };
+    let hit = if recorded_only { None } else { guess() };
+    hit.map(|(commercial_chance, sidewalk_m)| ShopWall {
+        commercial_chance,
+        sidewalk_m,
+        ..wall
+    })
+    .into_iter()
+    .collect()
 }
 
 /// Returns `(commercial_chance, sidewalk_m)` for a building wall edge if it faces a mapped
@@ -4226,10 +4297,11 @@ mod mapped_neighbour_tests {
 
     /// The pieces of one mapped building look like one: at Broadway and West 96th Street a tower,
     /// its podium and the two parts of its wing along Broadway each had their own walls
-    /// (bug shot, 2026-12-27).
+    /// (bug shot, 2026-12-27). That building has a model of its own since, so this one is
+    /// three blocks south.
     #[test]
     fn the_pieces_of_a_mapped_building_share_its_look() {
-        let source = dry_source(40.7951, -73.9722);
+        let source = dry_source(40.7927, -73.9737);
         let roof_dm = |b: &PlacedBuilding| {
             ((b.ground_m + b.building.height_m - DRY_GROUND_M) * 10.).round() as i32
         };
@@ -4239,7 +4311,7 @@ mod mapped_neighbour_tests {
                 let laid = place_settlement_tile(&source, SettlementTileKey { ix, iz });
                 let tower = laid.buildings.iter().find(|b| {
                     let [x, z] = b.building.footprint.centre;
-                    roof_dm(b) == 877 && x.hypot(z) < 30.
+                    roof_dm(b) == 643 && x.hypot(z) < 30.
                 })?;
                 let mut pieces = laid.buildings.clone();
                 pieces.retain(|b| b.seed == tower.seed);
@@ -4248,7 +4320,7 @@ mod mapped_neighbour_tests {
             .expect("the tower");
         let mut roofs: Vec<_> = pieces.iter().map(roof_dm).collect();
         roofs.sort_unstable();
-        assert_eq!(roofs, [88, 381, 382, 877]);
+        assert_eq!(roofs, [105, 105, 111, 433, 643]);
         for b in &pieces {
             assert_eq!(b.building.material, pieces[0].building.material);
             assert_eq!(b.kit, pieces[0].kit);

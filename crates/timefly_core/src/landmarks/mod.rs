@@ -6,6 +6,7 @@
 
 pub mod canals;
 pub mod channels;
+pub mod city_buildings;
 pub mod dam_walls;
 pub mod enclosure;
 pub mod hills;
@@ -330,13 +331,15 @@ pub fn sites_in(
 /// stadiums standing there then ([`stadiums`]; one pulled down or built over is left out) and
 /// the strips of land too narrow for the terrain to draw ([`narrow_land`]) and the walls of the
 /// canyon reservoirs filled by then ([`dam_walls`]), the lights burning on the coasts of England
-/// and Wales ([`lighthouses`]) and the Cistercian abbeys standing then ([`monasteries`]).
+/// and Wales ([`lighthouses`]), the Cistercian abbeys standing then ([`monasteries`]) and the city
+/// buildings with a model of their own ([`city_buildings`]).
 pub fn for_region(spec: &RegionSpec) -> Vec<Placed> {
     let mut out = for_region_in(table::shipped(), spec);
     out.extend(for_region_in(narrow_land::shipped(), spec));
     out.extend(for_region_in(dam_walls::shipped(), spec));
     out.extend(for_region_in(lighthouses::shipped(), spec));
     out.extend(for_region_in(oil_rigs::shipped(), spec));
+    out.extend(for_region_in(city_buildings::shipped(), spec));
     out.extend(
         for_region_in(stadiums::shipped(), spec)
             .into_iter()

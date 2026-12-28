@@ -54,7 +54,8 @@ pub(crate) fn scene_app(grid: &Arc<RegionGrid>) -> App {
         .init_asset::<Mesh>()
         .init_asset::<ShaderBuffer>()
         .init_asset::<TerrainMaterial>()
-        .init_asset::<StandardMaterial>();
+        .init_asset::<StandardMaterial>()
+        .init_asset::<crate::landmarks::surface::SurfaceMaterial>();
     add_terrain_systems(&mut app);
     enter(&mut app, grid);
     app

@@ -879,6 +879,42 @@ fn a_lake_shore_follows_the_ground_contour() {
     );
 }
 
+/// In a fine shore's cell the page is the ground and the sea stands at 0 m over it, whatever the
+/// texels round it hold; beside the page both are the texels' own.
+#[test]
+fn a_fine_shore_draws_its_own_ground_and_sea() {
+    use crate::region::fine_shore::test_shore;
+    let mut grid = test_grid();
+    let texels = grid.clone();
+    grid.inner.set_shore(test_shore(500, 520));
+    let spacing = grid.inner.spacing_m();
+    let at = |t: f64| t * spacing - REGION_SIZE_M / 2.0;
+    let (mut wet, mut dry) = (0, 0);
+    for (i, j) in (0..30).flat_map(|i| (0..30).map(move |j| (i, j))) {
+        let (u, v) = (f64::from(i) / 30.0 + 0.01, f64::from(j) / 30.0 + 0.01);
+        let (x, z) = (at(500.0 + u), at(520.0 + v));
+        let h = shore_height_m(&grid, x, z).expect("the page's cell");
+        assert_eq!(blended_height_m(&grid, x, z), h);
+        assert_eq!(lit_height_m(&grid, x, z), lit_height_m(&texels, x, z));
+        let water = blended_water(&grid, x, z);
+        assert_eq!((water.level_m, water.thickness_m), (0.0, -h));
+        assert!(water.ribbon_m >= RIBBON_NONE_M as f32);
+        assert_eq!(water_stands_over(&grid, x, z, 0.0), h < 0.0);
+        assert_eq!(plainly_dry(&grid, x, z, 0.0), h > DRY_ROUNDING_M);
+        assert!(nearby_height_bound_m(&grid, x, z, 5.0) >= h);
+        wet += usize::from(h < 0.0);
+        dry += usize::from(h > 0.0);
+    }
+    assert!(wet > 200 && dry > 200, "{wet} wet, {dry} dry");
+    let (x, z) = (at(501.5), at(520.5));
+    assert_eq!(shore_height_m(&grid, x, z), None);
+    assert_eq!(
+        blended_height_m(&grid, x, z),
+        blended_height_m(&texels, x, z)
+    );
+    assert_eq!(blended_water(&grid, x, z), blended_water(&texels, x, z));
+}
+
 /// The swash's crest on a lake shore sloping 1 in 100: its top raises the shallows near the
 /// shore by the swash's amplitude (the slope's 0.25 m), floods a strip of beach at least
 /// `SWASH_REACH_M` wide, and leaves the ground above the strip and deeper water alone.
