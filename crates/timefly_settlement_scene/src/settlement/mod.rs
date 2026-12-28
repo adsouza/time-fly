@@ -30,6 +30,7 @@ mod livestock;
 mod mapped_roofs;
 mod marina;
 mod oilfields;
+mod patterns;
 pub mod playgrounds;
 /// Every farm animal in each coat and pose (the `animal_sheet` example).
 pub use livestock::sheet as livestock_sheet;

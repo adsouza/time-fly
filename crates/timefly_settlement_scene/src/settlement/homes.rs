@@ -18,14 +18,11 @@ mod solid;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;
 
-use bevy::asset::RenderAssetUsages;
 use bevy::camera::visibility::RenderLayers;
 use bevy::ecs::system::SystemParam;
-use bevy::image::{ImageAddressMode, ImageFilterMode, ImageSampler, ImageSamplerDescriptor};
 use bevy::light::NotShadowCaster;
 use bevy::math::{DQuat, DVec2, DVec3};
 use bevy::prelude::*;
-use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use bevy::tasks::{AsyncComputeTaskPool, Task, block_on, poll_once};
 use timefly_core::deep_time::YearCe;
 use timefly_core::flight::obstacles::Obstacle;
@@ -44,7 +41,7 @@ use timefly_homes::plan::Site;
 use timefly_homes::shell::{balconied, shell};
 pub use timefly_homes::stock::Piece as Fitting;
 use timefly_homes::style::Place;
-use timefly_homes::texture::{Texture, texture};
+use timefly_homes::texture::{Textures, textures};
 use timefly_settlement::roads::paved_m;
 use timefly_settlement::street_detail::Piece;
 use timefly_settlement::tiles::{Band, PlacedBuilding, SettlementTileKey};
@@ -53,6 +50,7 @@ use timefly_shell::night::{Night, night_gain};
 use super::finishes::Finish;
 use super::kits::{Facade, shipped_kits};
 use super::meshes::{MESHES, balconies};
+use super::patterns::Patterns;
 use super::pools::SettlementAssets;
 use super::tiles::{SettlementTileSystems, SettlementTiles};
 use crate::application::flight::FlyEye;
@@ -86,6 +84,7 @@ impl Plugin for HomesPlugin {
         app.init_resource::<Underground>()
             .init_resource::<Homes>()
             .init_resource::<BoxObstacles>()
+            .init_resource::<Patterns>()
             .add_systems(
                 PostUpdate,
                 (open_homes, mirror::reflect)
@@ -202,7 +201,7 @@ struct Making {
     night: f32,
     /// The building's own boxes.
     own: Vec<Obstacle>,
-    task: Task<Option<Made>>,
+    task: Task<Option<(Made, Textures)>>,
 }
 
 /// A building's homes, made.
@@ -229,19 +228,15 @@ struct Homes {
     /// The buildings to open, nearest first.
     wanted: Vec<Key>,
     boxes: solid::Boxes,
-    paints: Option<Paints>,
-    /// The surfaces' textures, made once off the main thread, for `paints`.
-    textures: Option<Task<Textures>>,
+    paints: Paints,
     mirror: mirror::Mirror,
 }
 
-/// Each surface's texture, if it has one.
-type Textures = Vec<(Surface, Option<Texture>)>;
-
-/// What the homes are drawn in.
+/// What the homes are drawn in, each made for the first home that has it.
+#[derive(Default)]
 struct Paints {
     surfaces: HashMap<Surface, Handle<StandardMaterial>>,
-    outside: Handle<StandardMaterial>,
+    outside: Option<Handle<StandardMaterial>>,
 }
 
 /// What the homes are drawn with.
@@ -250,6 +245,7 @@ struct Drawing<'w> {
     meshes: ResMut<'w, Assets<Mesh>>,
     materials: ResMut<'w, Assets<StandardMaterial>>,
     images: ResMut<'w, Assets<Image>>,
+    patterns: ResMut<'w, Patterns>,
 }
 
 /// Opens the homes the fly comes near and shuts those it has left.
@@ -284,7 +280,8 @@ fn open_homes(
             );
         }
         changed |= homes.finish(&mut commands, &tiles, &kit, &mut assets, &mut chunks);
-        homes.start(&tiles, (&kit, &assets.meshes), &chunks, &view, night);
+        let from = (&*kit, &*assets.meshes, &*assets.patterns);
+        homes.start(&tiles, from, &chunks, &view, night);
         homes.swap_meshes(&tiles, &mut drawn);
         homes.publish_boxes(&tiles, &mut boxes, fly, changed);
     }
@@ -418,17 +415,13 @@ impl Homes {
     fn start(
         &mut self,
         tiles: &SettlementTiles,
-        (kit, meshes): (&SettlementAssets, &Assets<Mesh>),
+        (kit, meshes, patterns): (&SettlementAssets, &Assets<Mesh>, &Patterns),
         chunks: &mapped::Chunks,
         view: &PlantView,
         night: f32,
     ) {
         if self.making.is_some() || self.open.len() >= MOST {
             return;
-        }
-        if self.paints.is_none() && self.textures.is_none() && !self.wanted.is_empty() {
-            let all = async { Surface::ALL.map(|s| (s, texture(s))).to_vec() };
-            self.textures = Some(AsyncComputeTaskPool::get().spawn(all));
         }
         let next = self.wanted.iter().find(|key| {
             !self.open.contains_key(key)
@@ -474,12 +467,14 @@ impl Homes {
                 gain: night_gain(night),
             },
         };
+        let painted = patterns.made();
         self.making = Some(Making {
             key,
             tile: tile.entity,
             night,
             own,
-            task: AsyncComputeTaskPool::get().spawn(async move { order.make() }),
+            task: AsyncComputeTaskPool::get()
+                .spawn(async move { order.make_with_textures(&painted) }),
         });
     }
 
@@ -515,14 +510,6 @@ impl Homes {
         assets: &mut Drawing,
         chunks: &mut mapped::Chunks,
     ) -> bool {
-        if self.paints.is_none() {
-            let made = self.textures.as_mut();
-            let Some(made) = made.and_then(|t| block_on(poll_once(t))) else {
-                return false;
-            };
-            self.textures = None;
-            self.paints = Some(Paints::new(&mut assets.materials, &mut assets.images, made));
-        }
         let Some(done) = self
             .making
             .as_mut()
@@ -540,14 +527,14 @@ impl Homes {
         else {
             return false;
         };
-        let Some(made) = done else {
+        let Some((made, textures)) = done else {
             self.shut.insert(key);
             // Another may be opened in its place.
             self.looked = None;
             return false;
         };
         let shown = tiles.shown.get(&key.0).filter(|t| t.entity == tile);
-        let (Some(shown), Some(paints)) = (shown, &self.paints) else {
+        let Some(shown) = shown else {
             return false;
         };
         let cut = assets.meshes.add(made.inside.cut.clone());
@@ -564,6 +551,9 @@ impl Homes {
             return false;
         };
         let (stand, inside) = (made.stand, &made.inside);
+        assets.patterns.add(&mut assets.images, textures);
+        self.paints.mix(assets, inside);
+        let paints = &self.paints;
         let (root, glasses) = spawn(commands, assets, paints, &mut self.mirror, stand, inside);
         if let Some(own_kit) = mapped::kit(tiles, key) {
             commands.spawn((
@@ -717,6 +707,14 @@ impl Order {
         }
     }
 
+    /// Makes it, with the textures it needs besides the `painted` ones.
+    fn make_with_textures(&self, painted: &[Surface]) -> Option<(Made, Textures)> {
+        let made = self.make()?;
+        let surfaces = made.inside.meshes.iter().map(|(s, _)| *s);
+        let textures = textures(surfaces, painted);
+        Some((made, textures))
+    }
+
     fn ground(&self, p: DVec3) -> f64 {
         f64::from(drawn_ground_m(&self.grid, &self.settings, p.x, p.z, 0))
     }
@@ -845,10 +843,10 @@ fn spawn(
             ChildOf(root),
         ));
     }
-    if let Some(mesh) = &inside.outside {
+    if let (Some(mesh), Some(paint)) = (&inside.outside, &paints.outside) {
         commands.spawn((
             Mesh3d(assets.meshes.add(mesh.clone())),
-            MeshMaterial3d(paints.outside.clone()),
+            MeshMaterial3d(paint.clone()),
             RenderLayers::layer(TERRAIN_LAYER),
             NotShadowCaster,
             ChildOf(root),
@@ -874,62 +872,20 @@ fn spawn(
 }
 
 impl Paints {
-    fn new(
-        materials: &mut Assets<StandardMaterial>,
-        images: &mut Assets<Image>,
-        textures: Textures,
-    ) -> Self {
-        // The rooms' light is worked out with them, in their colours.
-        let mut paint = |(surface, texture): (Surface, Option<Texture>)| {
-            let texture = texture.map(|t| images.add(pattern(t)));
-            let material = StandardMaterial {
-                base_color: Color::WHITE.with_alpha(surface.opacity()),
-                alpha_mode: if surface.opacity() < 1.0 {
-                    AlphaMode::Blend
-                } else {
-                    AlphaMode::Opaque
-                },
-                base_color_texture: texture,
-                unlit: true,
-                ..default()
-            };
-            (surface, materials.add(material))
-        };
-        Self {
-            surfaces: textures.into_iter().map(&mut paint).collect(),
-            outside: materials.add(StandardMaterial {
+    /// Mixes what `inside` is painted with and no home before it was.
+    fn mix(&mut self, assets: &mut Drawing, inside: &Inside) {
+        for (surface, _) in &inside.meshes {
+            let mixed = || assets.materials.add(assets.patterns.lit_paint(*surface));
+            self.surfaces.entry(*surface).or_insert_with(mixed);
+        }
+        self.outside.get_or_insert_with(|| {
+            assets.materials.add(StandardMaterial {
                 perceptual_roughness: 0.8,
                 reflectance: 0.2,
                 ..default()
-            }),
-        }
+            })
+        });
     }
-}
-
-/// A surface's pattern: its side, its sizes and their texels.
-fn pattern((side, levels, data): (u32, u32, Vec<u8>)) -> Image {
-    let mut image = Image::new_uninit(
-        Extent3d {
-            width: side,
-            height: side,
-            depth_or_array_layers: 1,
-        },
-        TextureDimension::D2,
-        TextureFormat::Rgba8UnormSrgb,
-        RenderAssetUsages::RENDER_WORLD,
-    );
-    image.data = Some(data);
-    image.texture_descriptor.mip_level_count = levels;
-    image.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
-        address_mode_u: ImageAddressMode::Repeat,
-        address_mode_v: ImageAddressMode::Repeat,
-        mag_filter: ImageFilterMode::Linear,
-        min_filter: ImageFilterMode::Linear,
-        mipmap_filter: ImageFilterMode::Linear,
-        anisotropy_clamp: 8,
-        ..default()
-    });
-    image
 }
 
 #[cfg(test)]

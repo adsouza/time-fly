@@ -1,6 +1,8 @@
 //! The textures of a home's surfaces, generated: greys that the patches' colours tint, and the
 //! patterned tiles in their own colours, each repeating without a seam.
 
+use std::collections::BTreeSet;
+
 use timefly_texgen::{
     Layer, colour_mip, fbm, hash3, linear_to_srgb, mip_chain, mip_levels, periodic_noise, ramp,
     rgba_layer, unit,
@@ -11,6 +13,9 @@ use crate::tilework;
 
 /// A texture as its side, its number of sizes, and all their texels (sRGB).
 pub type Texture = (u32, u32, Vec<u8>);
+
+/// Some surfaces' textures: none for a plain one.
+pub type Textures = Vec<(Surface, Option<Texture>)>;
 
 /// The texture of `surface`; `None` for the plain one.
 pub fn texture(surface: Surface) -> Option<Texture> {
@@ -41,8 +46,17 @@ pub fn texture(surface: Surface) -> Option<Texture> {
         [r, g, b, 255]
     });
     let levels = mip_chain(&layer, colour_mip);
-    let bytes = levels.into_iter().flatten().flatten().collect();
-    Some((side, mip_levels(), bytes))
+    let finest = u32::from(tilework::coarse(surface));
+    let kept = levels.into_iter().skip(finest as usize);
+    let bytes = kept.flatten().flatten().collect();
+    Some((side >> finest, mip_levels() - finest, bytes))
+}
+
+/// The textures of `surfaces`, but for those of `made`, which are there already.
+pub fn textures(surfaces: impl IntoIterator<Item = Surface>, made: &[Surface]) -> Textures {
+    let wanted: BTreeSet<Surface> = surfaces.into_iter().collect();
+    let new = wanted.into_iter().filter(|s| !made.contains(s));
+    new.map(|s| (s, texture(s))).collect()
 }
 
 /// A number in [0, 1) for a tile or a board.

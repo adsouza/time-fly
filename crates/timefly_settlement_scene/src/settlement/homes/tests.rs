@@ -248,6 +248,7 @@ fn nothing_of_a_building_stands_before_its_open_windows() {
                 let order = Order {
                     building: Building::Built(b, form.clone()),
                     part: WorldPart::NorthernEurope,
+                    lat_lon: [48.9, 2.4],
                     year: YearCe(1776.0),
                     grid: Arc::clone(&grid),
                     settings: LodSettings::region(),

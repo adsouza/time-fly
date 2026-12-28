@@ -580,15 +580,14 @@ pub fn style(place: &Place, seed: u32) -> Style {
         .map(|d| (d.1, varied(&mut dice, d.2)));
     let trim = tint(dice.pick(r.trims));
     let pot = tint(dice.pick(r.pots));
-    let year = place.year.0;
-    let tiling = tiling(place.lat_lon, place.part, year, &mut dice);
+    let tiling = tiling(place.lat_lon, place.part, place.year, &mut dice);
     // Where they are made, tiles go round the parlour too.
     let tiled = match t {
         T::Medina => dado.is_some(),
         T::EarlyModern | T::Victorian => dado.is_some() && dice.chance(0.6),
         _ => false,
     };
-    let painted = tiled.then(|| parlour(place.lat_lon, place.part, year, &mut dice));
+    let painted = tiled.then(|| parlour(place.lat_lon, place.part, place.year, &mut dice));
     let dado = painted.flatten().map(|s| (s, [0.96; 3])).or(dado);
     Style {
         tradition: t,

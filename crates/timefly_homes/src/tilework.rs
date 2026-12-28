@@ -5,6 +5,7 @@
 
 use std::f32::consts::{FRAC_PI_4, PI, TAU};
 
+use timefly_core::deep_time::YearCe;
 use timefly_core::settlement::world_parts::WorldPart;
 use timefly_texgen::{fbm, hash3, periodic_noise, ramp, unit};
 
@@ -127,8 +128,8 @@ fn cement_share(part: WorldPart) -> f32 {
 }
 
 /// One of `from` that was laid in `year`, by its weight.
-fn choose(from: impl Iterator<Item = Laid> + Clone, year: f64, dice: &mut Dice) -> Option<S> {
-    let laid = from.filter(|(_, [since, until], _)| (*since..*until).contains(&year));
+fn choose(from: impl Iterator<Item = Laid> + Clone, year: YearCe, dice: &mut Dice) -> Option<S> {
+    let laid = from.filter(|(_, [since, until], _)| (*since..*until).contains(&year.0));
     let mut left = dice.roll() * laid.clone().map(|l| l.2).sum::<f32>();
     let mut last = None;
     for (surface, _, weight) in laid {
@@ -142,7 +143,7 @@ fn choose(from: impl Iterator<Item = Laid> + Clone, year: f64, dice: &mut Dice) 
 }
 
 /// The tiles that a home at `lat_lon` (degrees), in `part` of the world, is laid with in `year`.
-pub(crate) fn tiling(lat_lon: [f64; 2], part: WorldPart, year: f64, dice: &mut Dice) -> Tiling {
+pub(crate) fn tiling(lat_lon: [f64; 2], part: WorldPart, year: YearCe, dice: &mut Dice) -> Tiling {
     let own = local(lat_lon, part);
     let all = own.iter().chain(WALLS_ANYWHERE).copied();
     let wall = choose(all, year, dice).unwrap_or(S::Tiles);
@@ -195,7 +196,12 @@ fn local([lat, lon]: [f64; 2], part: WorldPart) -> &'static [Laid] {
 }
 
 /// The painted tiles that the lower walls of a parlour have, if any were laid there in `year`.
-pub(crate) fn parlour(lat_lon: [f64; 2], part: WorldPart, year: f64, dice: &mut Dice) -> Option<S> {
+pub(crate) fn parlour(
+    lat_lon: [f64; 2],
+    part: WorldPart,
+    year: YearCe,
+    dice: &mut Dice,
+) -> Option<S> {
     let painted = |l: &Laid| !matches!(l.0, S::Metro | S::Mosaic);
     let own = local(lat_lon, part).iter().copied().filter(painted);
     choose(own, year, dice)
@@ -210,8 +216,19 @@ const MANGANESE: u32 = 0x3a2a33;
 const TURQUOISE: u32 = 0x2a9aa0;
 const TOMATO: u32 = 0xb93a24;
 
+/// The colour of a pattern at a place in its repeat.
+type Draw = fn(f32, f32) -> Tint;
+
+/// Whether `surface` is a plain enough pattern to be drawn half as fine as the others.
+pub(crate) fn coarse(surface: Surface) -> bool {
+    matches!(
+        surface,
+        S::Hexagons | S::Metro | S::Checks | S::Mosaic | S::Seventies | S::Terrazzo
+    )
+}
+
 /// How the pattern `surface` is drawn and how many tiles its repeat is across, if it is one.
-pub(crate) fn pattern(surface: Surface) -> Option<(fn(f32, f32) -> Tint, f32)> {
+fn pattern(surface: Surface) -> Option<(Draw, f32)> {
     Some(match surface {
         Surface::Azulejo => (azulejo, 2.0),
         Surface::Tapete => (tapete, 2.0),
@@ -792,7 +809,7 @@ mod tests {
     const NEW_YORK: [f64; 2] = [40.71, -74.0];
 
     fn laid(at: [f64; 2], part: WorldPart, year: f64) -> Vec<Tiling> {
-        let one = |seed| tiling(at, part, year, &mut Dice::new(seed * 7919u32));
+        let one = |seed| tiling(at, part, YearCe(year), &mut Dice::new(seed * 7919u32));
         (0..400).map(one).collect()
     }
 
@@ -836,7 +853,7 @@ mod tests {
     #[test]
     fn parlours_are_tiled_where_tiles_are_painted() {
         let mut dice = Dice::new(5);
-        let mut at = |lat_lon, part, year| parlour(lat_lon, part, year, &mut dice);
+        let mut at = |lat_lon, part, year| parlour(lat_lon, part, YearCe(year), &mut dice);
         let (south, north) = (WorldPart::Mediterranean, WorldPart::NorthAmerica);
         assert_eq!(at(LISBON, south, 1650.0), Some(S::Tapete));
         assert_eq!(at(LISBON, south, 1400.0), None);
