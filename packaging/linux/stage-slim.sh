@@ -49,7 +49,7 @@ cat >>"$slim/share/doc/time-fly/README" <<'README'
 
 SLIM INSTALL
   First launch needs an internet connection for the required world tables
-  (about 72 MB). They come from https://tf.adsouza.net/assets/tables/ or
+  (about 156 MB). They come from https://tf.adsouza.net/assets/tables/ or
   the matching revision on raw.githubusercontent.com. Regional terrain
   and railways download as you explore. Buildings and present-day streets
   download from pinned GitHub revisions. So do OpenHistoricalMap roads and
