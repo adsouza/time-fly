@@ -50,51 +50,97 @@ fn aurora_phase(seconds: f32) -> f32 {
     return seconds * 6.2831853 / 3600.0;
 }
 
-// The light (per Earth radius of path) at `p`, at the hour's phase `t`, on a walk in steps
-// of `step`: a sheet thinner than a step is spread over it, as bright in all, so that none falls
-// between two steps and leaves grain.
-fn aurora_at(a: Aurora, p: vec3<f32>, t: f32, step: f32) -> vec3<f32> {
+// Where a point of a line of sight lies among the curtains.
+struct AuroraPlace {
+    // Its distance from each sheet (radians).
+    across: vec4<f32>,
+    // Round the oval from midnight (radians, -pi to pi), and how far the walk's step goes that way.
+    round: f32,
+    along: f32,
+    // The spread (radians, squared) that each sheet has from folds too fine for the step.
+    blur: vec4<f32>,
+    // 0 at the curtains' foot, 1 at their top.
+    height: f32,
+}
+
+// How much of a wave of `turns` round the oval a walk sees that goes `along` it in a step.
+fn aurora_kept(turns: vec4<f32>, along: f32) -> vec4<f32> {
+    let phase = turns * along;
+    return exp(-0.5 * phase * phase);
+}
+
+// `stride` is the walk's step.
+fn aurora_place(a: Aurora, p: vec3<f32>, stride: vec3<f32>, t: f32) -> AuroraPlace {
+    var place: AuroraPlace;
     let r = length(p);
-    let height = (r - AURORA_FOOT) / (AURORA_TOP - AURORA_FOOT);
-    if height <= -0.02 || height >= 1.0 {
-        return vec3<f32>(0.0);
-    }
+    place.height = (r - AURORA_FOOT) / (AURORA_TOP - AURORA_FOOT);
     let d = p / r;
     let side = select(-1.0, 1.0, dot(d, a.axis.xyz) >= 0.0);
     let centre = normalize(side * a.axis.xyz + a.midnight.xyz * a.midnight.w);
     let out = acos(clamp(dot(d, centre), -1.0, 1.0));
+    place.across = vec4<f32>(out) - a.arcs;
     // No fold carries a sheet farther than this from its arc.
     if out < a.arcs.x - AURORA_REACH || out > a.arcs.w + AURORA_REACH {
-        return vec3<f32>(0.0);
+        return place;
     }
-    // Round the oval from midnight (0).
     let u = normalize(a.midnight.xyz - centre * dot(a.midnight.xyz, centre));
     let v = cross(centre, u);
     let round = atan2(dot(d, v), dot(d, u));
+    place.round = round;
+    let ring = cross(centre, d);
+    place.along = abs(dot(stride, ring)) / (r * max(dot(ring, ring), 1e-4));
 
-    // Broad folds, then the small ones a watcher below sees.
+    // Broad folds, then the small ones a watcher below sees. A fold too fine for the step widens
+    // its sheet instead.
     let folds = 0.014 * sin(5.0 * round + 12.0 * t + side) + 0.009 * sin(11.0 * round - 19.0 * t)
         + 0.005 * sin(23.0 * round + 29.0 * t + 1.7);
-    let ripples = sin(97.0 * round + 63.0 * t) + 0.7 * sin(211.0 * round - 109.0 * t + 0.6)
-        + 0.45 * sin(467.0 * round + 178.0 * t + 2.1);
-    let across = vec4<f32>(out) - a.arcs
-        - vec4<f32>(folds) * vec4<f32>(1.0, 0.8, 0.6, 1.1)
-        - a.form.y * (ripples * vec4<f32>(1.0, -0.8, 0.9, 1.2)
-            + 1.6 * sin(vec4<f32>(61.0, 73.0, 53.0, 67.0) * round + vec4<f32>(0.4, 2.6, 4.4, 1.3)));
-    let thick = length(vec2<f32>(a.form.x, 0.55 * step));
+    let fine = vec4<f32>(1.0, 0.7, 0.45, 0.0);
+    let fine_kept = aurora_kept(vec4<f32>(97.0, 211.0, 467.0, 0.0), place.along);
+    let ripples = dot(fine * fine_kept, sin(
+        vec4<f32>(97.0, 211.0, 467.0, 0.0) * round
+            + vec4<f32>(63.0, -109.0, 178.0, 0.0) * t + vec4<f32>(0.0, 0.6, 2.1, 0.0)));
+    let own_turns = vec4<f32>(61.0, 73.0, 53.0, 67.0);
+    let own_kept = aurora_kept(own_turns, place.along);
+    let share = vec4<f32>(1.0, -0.8, 0.9, 1.2);
+    place.across -= vec4<f32>(folds) * vec4<f32>(1.0, 0.8, 0.6, 1.1)
+        + a.form.y * (ripples * share
+            + 1.6 * own_kept * sin(own_turns * round + vec4<f32>(0.4, 2.6, 4.4, 1.3)));
+    place.blur = a.form.y * a.form.y * (
+        dot(fine * fine, vec4<f32>(1.0) - fine_kept * fine_kept) * share * share
+            + 2.56 * (vec4<f32>(1.0) - own_kept * own_kept));
+    return place;
+}
+
+// The light (per Earth radius of path) at `here`, one step on from `before`. A sheet thinner than
+// the step across it is spread over the step, as bright in all, and rays finer than the step along
+// them even out: whatever falls between two steps would leave grain and rings.
+fn aurora_at(a: Aurora, here: AuroraPlace, before: AuroraPlace, t: f32) -> vec3<f32> {
+    let height = here.height;
+    let out = here.across + a.arcs;
+    if height <= -0.02 || height >= 1.0
+        || out.x < a.arcs.x - 2.0 * AURORA_REACH || out.x > a.arcs.w + 2.0 * AURORA_REACH {
+        return vec3<f32>(0.0);
+    }
+    let round = here.round;
+    let across = here.across;
+    let stride = min(abs(across - before.across), vec4<f32>(4.0 * a.form.w));
+    let thick = sqrt(vec4<f32>(a.form.x * a.form.x) + stride * stride + here.blur);
     let sheet = across / thick;
     // Each arc brightens and dies along its length, slowly.
     let life = vec4<f32>(0.62) + 0.38 * sin(
         vec4<f32>(7.0, 9.0, 13.0, 8.0) * round
             + vec4<f32>(25.0, -33.0, 22.0, 29.0) * t + vec4<f32>(0.3, 1.9, 0.9, 3.7));
-    let sheets = dot(exp(-sheet * sheet), life * vec4<f32>(0.75, 1.0, 0.85, 0.6)) * a.form.x / thick;
+    let sheets = dot(
+        exp(-sheet * sheet) * a.form.x / thick, life * vec4<f32>(0.75, 1.0, 0.85, 0.6));
     // The faint light spread between the arcs.
     let off = across.y / 0.035;
     let spread = 0.03 * exp(-off * off);
+    let phase = vec2<f32>(1150.0, 3900.0) * here.along;
+    let kept = vec2<f32>(1.0) / (vec2<f32>(1.0) + phase * phase);
 
     // Rays: how high and how bright the sheet reaches here.
-    let ray = mix(0.6, aurora_noise(round * 1150.0 + 30.0 * sin(10.0 * t)) * 0.55
-        + aurora_noise(round * 3900.0 - 50.0 * sin(11.0 * t)) * 0.45, a.form.z);
+    let ray = mix(0.6, mix(0.5, aurora_noise(round * 1150.0 + 30.0 * sin(10.0 * t)), kept.x) * 0.55
+        + mix(0.5, aurora_noise(round * 3900.0 - 50.0 * sin(11.0 * t)), kept.y) * 0.45, a.form.z);
     let h = max(height, 0.0) / (0.45 + 1.1 * ray);
     let foot = smoothstep(-0.02, 0.05, height);
     let green = foot * exp(-3.6 * h) * (0.45 + 1.1 * ray);
@@ -157,12 +203,15 @@ fn aurora_light(
     let steps = clamp(ceil((far - near) / a.form.w), 8.0, AURORA_MOST_STEPS);
     let step = (far - near) / steps;
     var light = vec3<f32>(0.0);
+    var before = aurora_place(a, eye + dir * (near + (jitter - 1.0) * step), dir * step, t);
     for (var i = 0.0; i < steps; i += 1.0) {
         let p = eye + dir * (near + (i + jitter) * step);
+        let here = aurora_place(a, p, dir * step, t);
         let night = select(polar_night(p / length(p), sun), 1.0, dot(sun, sun) == 0.0);
         if night > 0.0 {
-            light += aurora_at(a, p, t, step) * night;
+            light += aurora_at(a, here, before, t) * night;
         }
+        before = here;
     }
     return light * step * a.axis.w;
 }
