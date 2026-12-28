@@ -7,14 +7,16 @@
 // (`look.under`). The striped and spotted species add their markings: zebra stripes across the
 // body and rings round the legs, broken tiger stripes, leopard rosettes (solid spots on the
 // legs), giraffe patches parted by pale lines, a pinto's big white patches, and a Gila monster's
-// black bands and blotches, each of its beads one colour or the other. A python's blotches and a
-// boa's saddles lie along a body that is straight in model space, however it bends. Markings finer
-// than a pixel fade to their average tint, so a far-off zebra greys instead of shimmering.
+// black bands and blotches, each of its beads one colour or the other. Markings finer than a pixel
+// fade to their average tint, so a far-off zebra greys instead of shimmering.
 //
 // Under it all lies the skin (`look.skin`): fur streaks running back along the body and down
 // the legs, wavy shaggy locks, rounded scales parted by dark seams, beads side by side, or a
 // mottled, wrinkled hide.
 // The fine grain fades to the plain colour as it shrinks toward a pixel.
+//
+// A snake's body is straight in model space, however it bends, and its markings lie along that: a
+// python's blotches and a boa's saddles.
 
 import bevy_pbr::render::forward_io::{VertexOutput, FragmentOutput};
 import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
@@ -30,8 +32,6 @@ const LEOPARD: f32 = 3.0;
 const GIRAFFE: f32 = 4.0;
 const PIED: f32 = 5.0;
 const GILA: f32 = 6.0;
-const PYTHON: f32 = 7.0;
-const BOA: f32 = 8.0;
 
 // The skin codes (coat.rs `Skin::code`).
 const FUR: f32 = 1.0;
@@ -201,6 +201,10 @@ fn markings(kind: f32, p: vec3<f32>) -> f32 {
     }
     return 0.0;
 }
+
+// The snakes' patterns come last: any code from PYTHON on has a snake's small scales and belly.
+const PYTHON: f32 = 7.0;
+const BOA: f32 = 8.0;
 
 // How far round a snake's body model-space `p` lies: 0 along the back, 1 along the belly. The
 // middle of the body is at the height `look.shape.y`.

@@ -15,16 +15,16 @@ pub enum Pattern {
     Tiger,
     /// Rosettes on the body, solid spots on the legs.
     Leopard,
+    /// Dark, black-edged blotches along a python's back and flanks.
+    Python,
+    /// Dark saddles round pale ovals along a boa's back, red toward the tail.
+    Boa,
     /// Brown patches parted by pale lines, fading down the legs.
     Giraffe,
     /// A pinto's big white patches.
     Pied,
     /// Black bands and blotches, bead by bead (with [`Skin::Beads`]).
     Gila,
-    /// Dark, black-edged blotches along a python's back and flanks.
-    Python,
-    /// Dark saddles round pale ovals along a boa's back, red toward the tail.
-    Boa,
 }
 
 impl Pattern {
@@ -35,11 +35,11 @@ impl Pattern {
             Pattern::Zebra | Pattern::FineZebra => 1.,
             Pattern::Tiger => 2.,
             Pattern::Leopard => 3.,
+            Pattern::Python => 7.,
+            Pattern::Boa => 8.,
             Pattern::Giraffe => 4.,
             Pattern::Pied => 5.,
             Pattern::Gila => 6.,
-            Pattern::Python => 7.,
-            Pattern::Boa => 8.,
         }
     }
     /// The markings' colour (sRGB).
@@ -60,11 +60,11 @@ impl Pattern {
             Pattern::FineZebra => 13.,
             Pattern::Tiger => 5.4,
             Pattern::Leopard => 10.,
+            Pattern::Python => 6.2,
+            Pattern::Boa => 7.2,
             Pattern::Giraffe => 3.4,
             Pattern::Pied => 1.7,
             Pattern::Gila => 19.,
-            Pattern::Python => 6.2,
-            Pattern::Boa => 7.2,
         }
     }
     /// The belly's colour (sRGB) and how far it replaces the coat there, `None` for a coat
@@ -73,10 +73,10 @@ impl Pattern {
         match self {
             Pattern::Tiger => Some(([240, 233, 214], 0.9)),
             Pattern::Leopard => Some(([236, 222, 190], 0.75)),
-            Pattern::Giraffe => Some(([226, 204, 160], 0.55)),
-            Pattern::Gila => Some(([214, 150, 118], 0.4)),
             Pattern::Python => Some(([232, 214, 172], 0.9)),
             Pattern::Boa => Some(([226, 208, 180], 0.85)),
+            Pattern::Giraffe => Some(([226, 204, 160], 0.55)),
+            Pattern::Gila => Some(([214, 150, 118], 0.4)),
             _ => None,
         }
     }
