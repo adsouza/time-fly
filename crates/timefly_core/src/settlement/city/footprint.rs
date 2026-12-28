@@ -1524,11 +1524,11 @@ fn encloses_within(grid: &RegionGrid, fps: &[CityFootprint], dir: RenderDir, rea
     })
 }
 
-/// Whether `fp` is a homestead city ([`crate::settlement::africa::lays_compounds`]): its
-/// districts are homesteads of round houses, which the paint must not cover with a roofscape of
+/// Whether `fp` is a homestead city ([`crate::settlement::maya::lays_no_streets`]): its
+/// districts are homesteads of round houses or patio groups, which the paint must not cover with a roofscape of
 /// blocks and lanes, so it clears the city's ground of woods and leaves its built share alone.
 fn homesteads(fp: &CityFootprint, age: YearsBp) -> bool {
-    crate::settlement::africa::lays_compounds(
+    crate::settlement::maya::lays_no_streets(
         fp.style,
         render_to_geo(fp.frame.local_to_dir(0.0, 0.0)),
         age,

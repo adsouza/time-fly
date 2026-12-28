@@ -188,7 +188,7 @@ fn the_road_runs_through_the_arches_and_the_fly_bounces_off_the_rest() {
     // A cable's boxes stay thin, so the fly bounces off the cable and not the air under it.
     let under = Vec3::new(x + br.shift, br.cable(x).unwrap() - 3.5, z);
     assert!(!m.colliders.iter().any(|k| inside(k, under)));
-    assert!(m.colliders.len() < 450, "{} colliders", m.colliders.len());
+    assert!(m.colliders.len() < 800, "{} colliders", m.colliders.len());
 }
 
 #[test]
@@ -226,7 +226,7 @@ fn a_steel_bridge_stands_on_painted_legs_and_struts() {
         let m = suspension_bridge(&p, lod).unwrap();
         let colours: Vec<[u8; 3]> = m.meshes().into_iter().map(|(c, _)| c).collect();
         assert!(colours.contains(&INTERNATIONAL_ORANGE) && colours.contains(&CONCRETE));
-        assert!(!colours.contains(&MASONRY) && !colours.contains(&BOARDS));
+        assert!(!colours.contains(&MASONRY) && !colours.contains(&promenade::BOARDS));
         let top = m.triangles().flatten().map(|p| p.y).fold(0.0, f32::max);
         assert!((top - 227.4).abs() < 0.01, "{lod:?} {top}");
         assert!(m.colliders.len() < 450, "{} colliders", m.colliders.len());
@@ -368,4 +368,157 @@ fn a_street_opening_off_the_approaches_or_across_another_builds_nothing() {
     assert!(!with(serde_json::json!([[0.0, 12.0]])));
     assert!(!with(serde_json::json!([[-884.0, 12.0]])));
     assert!(!with(serde_json::json!([[-629.0, 22.0], [-620.0, 12.0]])));
+}
+
+/// Whether the fly lands on the promenade's boards at `x` (before the shift) and `z`.
+fn boards_under_foot(m: &Model, br: &Bridge, x: f32, z: f32) -> bool {
+    let on = Vec3::new(x + br.shift, br.promenade(x) - 0.05, z);
+    m.colliders.iter().any(|c| inside(c, on))
+}
+
+/// The promenade stopped in mid-air short of the anchorages and at the towers, on nothing
+/// (Tony's report, 2026-12-27).
+#[test]
+fn brooklyns_promenade_runs_from_street_to_street() {
+    let br = bridge();
+    let m = suspension_bridge(&brooklyn(), Lod::Full).unwrap();
+    let [e0, e1] = br.ends_x();
+    let [a0, a1] = br.anchors_x();
+    // Full height over the spans, down on the road at both streets, and never a step.
+    assert!((br.promenade(0.0) - br.road(0.0) - 5.5).abs() < 1e-3);
+    assert!((br.promenade(a0) - br.road(a0) - 5.5).abs() < 1e-3);
+    assert!((br.promenade(a1) - br.road(a1) - 5.5).abs() < 1e-3);
+    for e in [e0, e1] {
+        assert!((br.promenade(e) - br.road(e)).abs() < 0.3);
+    }
+    let mut x = e0;
+    while x < e1 - 1.0 {
+        let grade = br.promenade(x + 1.0) - br.promenade(x);
+        assert!(grade.abs() < 0.1, "a grade of {grade} at {x}");
+        // Boards underfoot all the way: down the middle, or either side of a tower's pier.
+        let zs = if br.in_tower(x, 0.0) {
+            let z = br.balcony_half() - 1.0;
+            [-z, z]
+        } else {
+            [-2.0, 2.0]
+        };
+        for z in zs {
+            assert!(boards_under_foot(&m, &br, x, z), "no boards at {x}, {z}");
+        }
+        x += 1.0;
+    }
+}
+
+#[test]
+fn brooklyns_promenade_stands_on_beams_and_clears_the_roadways() {
+    let br = bridge();
+    let m = suspension_bridge(&brooklyn(), Lod::Full).unwrap();
+    // Steel stands under the boards at least every 10 m wherever they are off the road.
+    let mut posts: Vec<f32> = m
+        .meshes()
+        .into_iter()
+        .filter(|(c, _)| *c == STEEL)
+        .flat_map(|(_, mesh)| {
+            mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+                .and_then(|a| a.as_float3())
+                .unwrap()
+                .to_vec()
+        })
+        .filter(|p| {
+            let x = p[0] - br.shift;
+            let under = br.promenade(x) - 0.5;
+            p[2].abs() < 4.8 && (p[1] - under).abs() < 0.05
+        })
+        .map(|p| p[0] - br.shift)
+        .collect();
+    posts.sort_by(f32::total_cmp);
+    let [a0, a1] = br.anchors_x();
+    let mut x = a0 - 100.0;
+    while x < a1 + 100.0 {
+        assert!(
+            br.in_tower(x, 5.0) || posts.iter().any(|p| (p - x).abs() <= 5.5),
+            "nothing carries the promenade at {x}"
+        );
+        x += 1.0;
+    }
+    // A bus still passes under a balcony and through the arches.
+    for t in br.towers_x() {
+        for x in [t - 14.0, t, t + 14.0] {
+            for z in [-9.0, 9.0] {
+                let bus = Vec3::new(x + br.shift, br.road(x) + 3.0, z);
+                assert!(!m.colliders.iter().any(|c| inside(c, bus)), "{bus}");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_steel_bridge_has_no_promenade() {
+    let p = golden_gate();
+    let m = suspension_bridge(&p, Lod::Full).unwrap();
+    assert!(!m.meshes().iter().any(|(c, _)| *c == promenade::BOARDS));
+}
+
+/// The fly was stopped in clear air between the two cables on one side of the deck (Tony's
+/// report, 2026-12-27): one box spanned them both.
+#[test]
+fn the_fly_passes_between_two_cables_side_by_side() {
+    let br = bridge();
+    let m = suspension_bridge(&brooklyn(), Lod::Full).unwrap();
+    // Where it was stopped, and level with the cables all along both side spans.
+    let stopped = Vec3::new(-342.6, 45.46, -8.49);
+    assert!(!m.colliders.iter().any(|c| c.hits(stopped, 0.1)));
+    let [t0, t1] = br.towers_x();
+    let [a0, a1] = br.anchors_x();
+    for x in samples(a0 + 40.0, t0 - 10.0, 2.0)
+        .into_iter()
+        .chain(samples(t0 + 10.0, t1 - 10.0, 2.0))
+        .chain(samples(t1 + 10.0, a1 - 40.0, 2.0))
+    {
+        let y = br.cable(x).unwrap();
+        for side in [-1.0, 1.0] {
+            let gap = Vec3::new(x + br.shift, y, side * 8.5);
+            assert!(!m.colliders.iter().any(|c| c.hits(gap, 0.1)), "{gap}");
+        }
+        for z in &br.cables {
+            let on = Vec3::new(x + br.shift, y, *z);
+            assert!(m.colliders.iter().any(|c| inside(c, on)), "{on}");
+        }
+    }
+}
+
+/// The approaches were bare stone, each pier's level top a step up out of the road's slope.
+#[test]
+fn brooklyns_approaches_are_paved_and_have_no_steps() {
+    let br = bridge();
+    let [e0, e1] = br.ends_x();
+    let [a0, a1] = br.anchors_x();
+    let al = br.anchorage.x;
+    for lod in [Lod::Full, Lod::Mid, Lod::Far] {
+        let m = suspension_bridge(&brooklyn(), lod).unwrap();
+        let (mut lo, mut hi) = (f32::INFINITY, f32::NEG_INFINITY);
+        for (colour, mesh) in m.meshes() {
+            let points = mesh
+                .attribute(Mesh::ATTRIBUTE_POSITION)
+                .and_then(|a| a.as_float3())
+                .unwrap();
+            for p in points {
+                let x = p[0] - br.shift;
+                if colour == ROAD {
+                    (lo, hi) = (lo.min(x), hi.max(x));
+                } else if !(a0 - al - 0.1..=a1 + al + 0.1).contains(&x)
+                    && p[2].abs() > br.deck_w / 2.0 - 0.1
+                {
+                    assert!(
+                        p[1] < br.road(x) + 0.01,
+                        "{lod:?}: stone over the road at {x}"
+                    );
+                }
+            }
+        }
+        assert!(
+            (lo - e0).abs() < 0.1 && (hi - e1).abs() < 0.1,
+            "{lod:?} {lo} {hi}"
+        );
+    }
 }

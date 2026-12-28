@@ -625,6 +625,8 @@ pub struct Survey {
     /// Retained copy of elevated road levels (`-lift`) for vertical building-viaduct checks;
     /// cleared in `TileJob::finish()` once modern buildings have been seated.
     pub viaduct_levels: Arc<SurveyGround<f32>>,
+    // The road surfaces that raised roads' walls and edge lines keep off, released before streaming meshes.
+    pub carriageways: Arc<Vec<crate::roads::openings::Carriageway>>,
     pub blocks: Arc<MappedBlocks>,
     pub factory_zones: crate::industry::FactoryZones,
     pub decks: Arc<SurveyGround>,
@@ -695,6 +697,7 @@ impl Survey {
 
     pub fn finish_roof_paint(&mut self) {
         crate::roads::freeway::check_columns(self);
+        crate::roads::openings::open_edges(self);
         self.prune_orphan_elevated_solids();
         let raster = Arc::make_mut(&mut self.roofs);
         // Reservations include unplaced modern proxies and neighbouring tiles.

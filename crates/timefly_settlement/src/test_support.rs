@@ -104,6 +104,8 @@ pub fn elevated_span() -> Span {
         two_way: false,
         deck: true,
         parapets: true,
+        openings: Vec::new(),
+        lifts: [12.8; 2],
         column: Some(Column {
             top: Vec3::Y * 13.,
             floor: 0.,

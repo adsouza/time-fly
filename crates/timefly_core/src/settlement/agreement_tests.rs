@@ -439,7 +439,8 @@ fn no_city_is_one_building_repeated() {
                     worship: None,
                     station: None,
                     water_tower: false,
-                    homesteads: false,
+                    // Africa's homesteads mix theirs by date (`africa::mix`).
+                    homesteads: super::maya::lays_patios(style, c.centre),
                     // As `sites_in` lays the thinner outskirts from the 1950s on.
                     compact: matches!(style, Style::Metro | Style::Modern)
                         && !city::fabric::builds_garden_suburbs(&c.country)

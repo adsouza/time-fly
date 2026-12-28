@@ -26,6 +26,7 @@ use timefly_geom::Builder;
 pub mod columns;
 mod grades;
 pub mod historical;
+pub mod openings;
 pub use grades::{Network, sidewalks_to_walls};
 pub mod freeway;
 

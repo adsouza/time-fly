@@ -427,9 +427,10 @@ impl Skyline {
         let own = match name {
             "gabled_house" | "thatched_house" | "porch_house" | "veranda_house" | "shelter"
             | "hipped_house" | "stilt_house" => Self::Pitched,
-            "ChineseHouse" | "Hanok" | "Minka" | "TimberFrame" | "Turf" | "Kancha" => Self::Pitched,
+            "ChineseHouse" | "Hanok" | "Minka" | "TimberFrame" | "Turf" | "Kancha"
+            | "MayaHouse" => Self::Pitched,
             "house" | "courtyard_house" | "low_rise" | "flats" | "small_court" | "lime_terrace"
-            | "SahelHouse" | "WindTower" => Self::Flat,
+            | "SahelHouse" | "WindTower" | "MayaRange" => Self::Flat,
             _ => return None,
         };
         // Pitched roofs crowd in rows too: only flat ones read as one mass of plots.
