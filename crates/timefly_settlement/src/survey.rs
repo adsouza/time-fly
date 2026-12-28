@@ -31,6 +31,8 @@ use timefly_core::flight::obstacles::{Obstacle, SlabBottom};
 use timefly_geom::Builder;
 
 mod corrections;
+mod home;
+pub use home::Alone;
 pub mod modern;
 #[cfg(test)]
 mod step_tests;
@@ -633,6 +635,8 @@ pub struct Survey {
     /// go up ([`crate::street_signs`]).
     pub crossings: Vec<crate::street_signs::corners::Crossing>,
     pub highway_spots: Vec<crate::street_signs::highways::Spot>,
+    /// The highways and slip roads drawn, for the trucks.
+    pub highways: Arc<Vec<timefly_core::transport::trucks::Stretch>>,
     /// The sides of streets with room for trees, until they are planted
     /// ([`crate::street_trees`]).
     pub tree_rows: Vec<crate::street_trees::Row>,
@@ -708,6 +712,10 @@ impl Survey {
         crate::roads::freeway::check_columns(self);
         crate::roads::openings::open_edges(self);
         self.prune_orphan_elevated_solids();
+        let highways = std::mem::take(&mut self.highways);
+        self.highways = Arc::new(timefly_core::transport::trucks::strung(
+            Arc::unwrap_or_clone(highways),
+        ));
         let raster = Arc::make_mut(&mut self.roofs);
         // Reservations include unplaced modern proxies and neighbouring tiles.
         // Only the owners of actual roofs contribute ground colour and infill.
@@ -1948,6 +1956,28 @@ impl Solid {
         }
     }
 
+    /// Whether it stands under a pitched roof.
+    fn pitched(&self) -> bool {
+        matches!(self.roof_shape, 2..=4)
+            && self.rings.len() == 1
+            && self.rings[0].len() == 4
+            && !matches!(self.form, 1 | 2)
+            && {
+                let from = self.rings[0][0];
+                let flat = self.rings[0].iter().map(|p| (*p - from).as_vec2());
+                convex_quad(&flat.collect::<Vec<_>>())
+            }
+    }
+
+    /// The height (m) of its walls' tops over its ground.
+    fn wall_top(&self) -> f32 {
+        if self.pitched() {
+            self.top - self.roof_rise
+        } else {
+            self.top
+        }
+    }
+
     pub fn draw(
         &self,
         origin: DVec2,
@@ -1967,16 +1997,7 @@ impl Solid {
         } else {
             1.
         };
-        let pitched = matches!(self.roof_shape, 2..=4)
-            && flat.len() == 4
-            && self.rings.len() == 1
-            && !matches!(self.form, 1 | 2)
-            && convex_quad(&flat);
-        let eaves = if pitched {
-            self.top - self.roof_rise
-        } else {
-            self.top
-        };
+        let (pitched, eaves) = (self.pitched(), self.wall_top());
         let d = SolidDraw {
             solid: self,
             flat,

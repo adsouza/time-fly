@@ -167,7 +167,7 @@ impl<B: Fn(f64, f64) -> bool, T: Fn(f64, f64) -> [f64; 2]> Ground<B, T> {
             rect: self.plot(group, [0.0, 0.0], [half, half]),
             surface: Surface::Plaster,
             verge_m: 0.0,
-            home: None,
+            marks: None,
         }
     }
 }

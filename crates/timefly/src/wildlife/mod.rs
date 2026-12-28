@@ -15,6 +15,7 @@ mod desert;
 mod llama;
 pub(crate) mod marks;
 pub(crate) mod roamers;
+pub(crate) mod roaming;
 mod scales;
 pub(crate) mod sightings;
 mod voices;
@@ -38,7 +39,9 @@ use timefly_core::fauna::{Camel, Creature};
 use timefly_core::terrain::drawn_ground_m;
 use timefly_core::vegetation::{kinds::SizeClass, place::class_tile_m};
 use timefly_wildlife::*;
-use timefly_wildlife::{bamboo, boughs, cenozoic, drinking, early, grazers, herds, modern, survey};
+use timefly_wildlife::{
+    bamboo, boughs, cenozoic, drinking, early, grazers, herds, modern, survey, theropods,
+};
 
 /// The animals as they stand on the plant view's ground, browsing the plant meshes' leaves.
 pub(crate) fn land(view: &PlantView) -> Land<'_> {
@@ -90,6 +93,7 @@ pub(super) fn install(app: &mut App) {
             sightings::update,
             roamers::seek,
             populate.after(PlantTileSystems),
+            roaming::advance,
             attention::update,
             llama::animate_spit.after(RenderOriginSystems),
             bears::scratch,
@@ -118,10 +122,12 @@ pub(super) struct Pose {
     phase: f32,
     motion: Motion,
     attention: Option<Entity>,
+    /// Who moves it about, and which of that one's animals it is ([`roaming`]).
+    roams: Option<(Entity, usize)>,
 }
 
 #[derive(Resource)]
-struct Models {
+pub(super) struct Models {
     parts: Vec<Vec<Part>>,
     land_marks: Vec<marks::Look>,
 }
@@ -207,6 +213,7 @@ fn setup(
     assert_eq!(parts.len(), PLATED + 1);
     assert_eq!(parts.len(), early::LYSTRO);
     parts.extend(early::models().map(|m| build(m, None)));
+    parts.extend(theropods::ALL.map(|kind| build(theropods::model(kind), None)));
     assert_eq!(parts.len(), cenozoic::BASE);
     parts.extend(
         cenozoic::ALL
@@ -347,6 +354,15 @@ fn populate(
             cleared: &cleared,
         };
         let marked = sightings.in_tile(&habitat);
+        let setting = roaming::Setting {
+            view: &view,
+            tiles: &tiles,
+            models: &models,
+            tile: tile.entity,
+            centre,
+            half,
+            plants: &tile.plants,
+        };
         let survey = survey::Survey {
             half,
             seed: survey::tile_seed(tile.key.ix, tile.key.iz),
@@ -354,6 +370,7 @@ fn populate(
             field: field.as_deref(),
             marked,
             colony: colonies.in_tile(centre, half),
+            penned: colonies.penned_in_tile(centre, half),
             haulout: colonies.hauled_out_in_tile(centre, half),
             survey_shores,
             habitat,
@@ -361,6 +378,9 @@ fn populate(
         for placement in survey::decide(&survey) {
             if let Some(walker) = nesting(&survey.habitat, &tiles, &placement) {
                 commands.spawn((ChildOf(tile.entity), walker));
+                continue;
+            }
+            if roaming::set_out(&mut commands, &setting, &placement, survey.marked.is_some()) {
                 continue;
             }
             match placement {
@@ -387,17 +407,20 @@ fn populate(
                     seed,
                     lean,
                     angle,
-                } => spawn_parts(
-                    &mut commands,
-                    tile.entity,
-                    &models.parts[kind],
-                    kind,
-                    at,
-                    yaw,
-                    1.,
-                    seed,
-                    [lean, angle],
-                ),
+                } => {
+                    spawn_parts(
+                        &mut commands,
+                        tile.entity,
+                        &models.parts[kind],
+                        kind,
+                        at,
+                        yaw,
+                        1.,
+                        seed,
+                        [lean, angle],
+                        None,
+                    );
+                }
             }
         }
     }
@@ -473,6 +496,7 @@ fn spawn(
         scale,
         seed,
         [0.; 2],
+        None,
     );
 }
 /// What seeing the model `kind` counts as.
@@ -496,6 +520,7 @@ fn find_of(kind: usize) -> Find {
     }
 }
 
+/// Puts up an animal's parts; what minds the fly for it, if it has a head that turns.
 #[allow(clippy::too_many_arguments)]
 fn spawn_parts(
     commands: &mut Commands,
@@ -507,7 +532,8 @@ fn spawn_parts(
     scale: f32,
     seed: u32,
     [lean, dip]: [f32; 2],
-) {
+    roams: Option<(Entity, usize)>,
+) -> Option<Entity> {
     let watcher = Attention::new(parts, at, yaw, scale, voices::of_kind(kind))
         .map(|a| commands.spawn((ChildOf(parent), a)).id());
     let size = parts.first().map_or(Size::Body(0.), |p| p.size);
@@ -561,11 +587,14 @@ fn spawn_parts(
                         | Motion::Forelimbs(_)
                         | Motion::Swish(..)
                         | Motion::Claw(..)
+                        | Motion::Leg(..)
+                        | Motion::Sway(_)
                 ) {
                     None
                 } else {
                     watcher
                 },
+                roams,
                 motion: match part.motion {
                     Motion::Drink(p, _) => Motion::Drink(p, dip),
                     Motion::Swish(root, _) => Motion::Swish(root, breathes),
@@ -583,6 +612,7 @@ fn spawn_parts(
             entity.insert(NotShadowCaster);
         }
     }
+    watcher
 }
 /// How much a breathing body stretches up at `clock` (s), as a share of its height.
 fn breath(clock: f32, phase: f32) -> f32 {
@@ -592,12 +622,21 @@ fn animate(
     time: Res<Time>,
     origin: Option<Res<RenderOrigin>>,
     animals: Query<&Attention>,
+    roaming: Query<&roaming::Roaming>,
     mut parts: Query<(&Pose, &mut Transform)>,
 ) {
     let origin = origin.as_deref().copied().unwrap_or_default();
     for (pose, mut transform) in &mut parts {
-        let mut t = Transform::from_translation(origin.to_render(pose.at))
-            .with_rotation(Quat::from_rotation_y(pose.yaw) * Quat::from_rotation_z(-pose.lean))
+        let figure = (pose.roams).and_then(|(id, i)| roaming.get(id).ok()?.figure(i));
+        let (at, turn) = figure.map_or_else(
+            || {
+                let lean = Quat::from_rotation_z(-pose.lean);
+                (pose.at, Quat::from_rotation_y(pose.yaw) * lean)
+            },
+            |f| (f.at, f.turn),
+        );
+        let mut t = Transform::from_translation(origin.to_render(at))
+            .with_rotation(turn)
             .with_scale(Vec3::splat(pose.scale));
         let clock = time.elapsed_secs();
         let watch = pose.attention.and_then(|id| animals.get(id).ok());
@@ -610,6 +649,19 @@ fn animate(
             | Motion::Ear(..)
             | Motion::Tongue
             | Motion::Blink(_) => {}
+            Motion::Leg(limb, bone) => {
+                if let Some(figure) = figure {
+                    let swing = figure.swing(&limb, bone);
+                    t.translation += t.rotation * swing.shift * pose.scale;
+                    t.rotation *= swing.turn;
+                }
+            }
+            Motion::Sway(root) => {
+                let aside = figure.map_or(0., |f| f.tail);
+                let turn = Quat::from_rotation_y(aside);
+                t.translation += t.rotation * (root - turn * root) * pose.scale;
+                t.rotation *= turn;
+            }
             Motion::Wake(eye) => {
                 // Retract into the skull without a singular model matrix.
                 let open = alert.max(0.01);
@@ -684,7 +736,7 @@ fn animate(
             }
         }
         if let Some(a) = watch {
-            a.apply(pose, &mut t, origin.to_render(pose.at));
+            a.apply(pose, &mut t, origin.to_render(at));
         }
         transform.set_if_neq(t);
     }

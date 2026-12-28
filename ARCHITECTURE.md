@@ -52,7 +52,10 @@ The main components are listed below.
    shrub tile shows (`survey::decide`): which animals, where they stand on the drawn ground and
    what they feed at. Like the landmarks it uses `timefly_geom` and Bevy's math, mesh and colour
    crates with no ECS; the shell's `wildlife` module spawns, animates and sounds them, and gives it
-   the plant meshes' leaf cards (`Land::leaves`).
+   the plant meshes' leaf cards (`Land::leaves`). Its `roam` module walks the animals of the older
+   stops: `Party` is a dinosaur going from plant to plant (`Wander`) or hunters round prey that
+   keeps turning to face them (`Hunt`), played forward from a seed in short steps. Each foot stays
+   where it is set down (`Gait`) and `limbs` bends the leg to reach it.
 9. **`timefly_settlement`** (Rust) builds the settlements' buildings from the core's layouts
    (the form meshes, the kit families with their materials and finishes, the kit textures'
    texels) and lays out a settlement tile a step at a time (`tiles::TileJob`): its sites, the
@@ -62,14 +65,20 @@ The main components are listed below.
    buildings and roads, packing the textures into GPU arrays. The texels come from **`timefly_texgen`**,
    plain procedural texture helpers (periodic noise, cells, mips, the natural ground textures)
    with no dependencies, which the shell's ground and plant textures share.
-10. **`timefly`** (Rust, Bevy 0.20) is the game: the imperative shell that loads the assets, runs
+10. **`timefly_homes`** (Rust) makes the insides of people's homes: it finds the windows that the
+   settlement shader paints on a building, cuts the open ones through its mesh, plans the rooms
+   and stairs behind them from a stock of layouts, and furnishes and lights them for their place
+   and year. It gives back meshes, the boxes the fly meets and the rooms it may be in. It has no
+   ECS; the settlement scene's `homes` module opens the homes near the fly, draws them and its
+   looking glasses.
+11. **`timefly`** (Rust, Bevy 0.20) is the game: the imperative shell that loads the assets, runs
    the core's functions from Bevy systems, renders with WESL shaders, and handles input, UI and
    diagnostics. It builds natively and for the web (`wasm32-unknown-unknown`, once for WebGPU and once for WebGL2).
-11. **`timefly_score`** (Rust) holds the game's music, MIDI files, and the sampler that performs
+12. **`timefly_score`** (Rust) holds the game's music, MIDI files, and the sampler that performs
    it: the score's events, the orchestra's table, voices, the hall and the player that fades,
    rests and starts over. It has no Bevy and does not allocate while playing; the shell's
    `audio::music` loads the instruments' recordings and runs it on the audio thread.
-12. **`timefly_worker`** (Rust, WebAssembly) schedules generation and water passes for the web,
+13. **`timefly_worker`** (Rust, WebAssembly) schedules generation and water passes for the web,
    and between them places the settlement tiles of the regions it made. It depends only on the
    core, worldgen, the settlements and the JavaScript bindings. The game tests its engine
    natively using the same wire messages.
@@ -95,6 +104,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
                                          timefly_railways (railway geometry, tiles, routing, stock)
                                          timefly_wildlife (animal models and survey)
                                          timefly_settlement (building kits, tile layout) + timefly_texgen
+                                         timefly_homes (the insides of homes)
                                          timefly_score (the game's music)
 ```
 
@@ -115,11 +125,12 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | `crates/timefly_railways/` | Pure railway geometry, tile decoding, bridge/approach fitting, urban beds, cuts, cable paths, and train motion math; no ECS. |
 | `crates/timefly_wildlife/` | The animal models, rosters and the shrub-tile survey; no ECS. |
 | `crates/timefly_settlement/` | The settlements' building kits and tile layout (placement, survey, roads, frontages); no ECS. |
+| `crates/timefly_homes/` | The insides of homes: room layouts, furniture by place and year, open windows and what is solid; no ECS. |
 | `crates/timefly_texgen/` | Procedural texture texels (noise, cells, mips, natural ground textures); no dependencies. |
 | `crates/timefly_score/` | The game's music (`data/deep_time.mid`, `data/ages/`, `data/clouds/`) and the sampler that plays it; no Bevy. |
 | `crates/timefly/` | The game binary and library: assembly, `warmup`, `ships`, `voxel`, `wildlife`, `hydro_check`, shaders (`assets/shaders/*.wesl`), examples and integration tests. |
 | `crates/timefly_shell/` | Core Bevy runtime shell shared by `timefly` and the plugin crates (terrain, region, globe, navigation, cameras, input, audio, diagnostics, landmarks, railways, water, sky). |
-| `crates/timefly_settlement_scene/` | Settlement streaming, pools, crowds, markers, and livestock scene plugin. |
+| `crates/timefly_settlement_scene/` | Settlement streaming, pools, crowds, markers, livestock, and the homes the fly can enter. |
 | `crates/timefly_ui/` | In-game UI plugin suite (HUD, slider, key strip, minimap, captions, tally, credits, bug shots, share links). |
 | `crates/timefly_plants/` | Region vegetation plugin (procedural plant meshes, thinning, crowds, tiles, obstacles). |
 | `crates/timefly_underwater/` | Underwater (nymph mode) plugin (bed, growth, shipwrecks, canals, submerged animals, fog). |
@@ -279,7 +290,7 @@ job. `flight_input` turns the devices into intent, `fly_camera` and `globe_fligh
 |---|---|
 | State and use cases | `clock`, `time`, `render_origin`, `application`, `region`, `flight_input`, `fly_camera`, `globe_flight`, `navigation`, `session` |
 | Adapters | `asset_retry`, `data`, `device_tilt`, `discoveries`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `usage`, `web_startup`, `window_memory`, `work` |
-| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `boulders`, `cloud`, `clusters`, `creature`, `escalators`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `night`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `subway`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `webgl`, `wildlife`, `wildlife_bridge` |
+| Presentation | `aerialways`, `airports`, `airships`, `art`, `audio`, `balloons`, `boulders`, `cloud`, `clusters`, `creature`, `escalators`, `globe`, `gpu_table`, `idle_views`, `landmarks`, `night`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `subway`, `swings`, `terrain`, `textures`, `ui`, `ui_bridge`, `underwater`, `volcano`, `voxel`, `voxel_bridge`, `warmup`, `warplanes`, `water`, `webgl`, `wildlife`, `wildlife_bridge` |
 | Support & tools | `args`, `bench`, `build_features`, `check_data`, `diagnostics`, `gpu`, `hydro_check`, `ridged_bake`, `tables`, `task_pools`, `world_consistency` |
 <!-- /layers -->
 
@@ -488,13 +499,15 @@ so a place and an age always give the same answer on every region that covers it
   footprints (`SettlementField`) keep plants out of buildings, paths and fields.
 - **Watercraft** (`timefly_core::maritime`): the cited vessel table (`maritime.json`): hull types
   with a speed and span of use, and entries putting a type on a river reach, a lake, a coast, a
-  sea lane or a boating place for an era. `routes` builds and validates a river route on the era's river graph,
+  sea lane, a boating place or a ferry network for an era. `routes` builds and validates a river route on the era's river graph,
   `lanes` coasts, sea lanes and lake loops on the era's water, `drawn` the part a region draws,
   `motion` a boat's place, bob, roll and sway at a clock, and `harbours` where a settlement at
   water moors boats. A boating place (Venice) is canals of the canal table with courses over the
   open water beside them. `rounds` works out closed rounds through them that keep right and clear
   of the walls and of every other boat, a water bus's line with its stops, and berths; a boat's
-  place on its round is a function of the clock. A submarine's draft is the depth of its keel with the periscope up, so its
+  place on its round is a function of the clock. `ferries` sails a harbour's small ferries (New
+  York's, `ferries.json`) bow first to their berths and back off them, on a timetable in which no
+  two meet. A submarine's draft is the depth of its keel with the periscope up, so its
   lanes keep to water that hides it.
 
 ### Nature, works and landforms
@@ -504,8 +517,11 @@ tables and answers that depend only on the place and the age.
 
 - **Fauna** (`timefly_core::fauna`): which land animal turns up at a place and date. Where and
   when each lived is in `data/ecology/animals.json`; the code keeps how often each turns up.
-  The stops split into the Palaeozoic and dinosaur stops (`ancient`), fossil Cenozoic
+  The stops split into the Palaeozoic and dinosaur stops (`ancient`, which also says who hunted
+  whom, by age and land), fossil Cenozoic
   assemblages from 50 Ma (`cenozoic`) and living animals in the last 21,000 years (`modern`).
+  Fenced herds (`paddocks`, `paddocks.json`: Golden Gate Park's bison) keep places fixed on
+  Earth; `timefly_settlement::paddocks` clears their meadow and builds the fence.
   Real penguin colonies (`colonies`) and the rare animals worth marking from the air
   (`sightings`) are fauna rules too. Marine wildlife (`maritime::wildlife`) seeds ocean encounters on the drawn water,
   near the camera for the pool and tile by tile ahead of it for the marks.
@@ -598,6 +614,9 @@ only and each thing once a visit: the page is opened, the globe is up (`showGlob
 `web_startup.js`), the player's first input, the minutes they have played, and, from the game
 (`usage`), their first dive, each date they fly in a region at, and each landmark and animal the
 tally (`discoveries`) says they saw. It never sends the page's address, which can hold a shared view.
+The packaged desktop game (`TIMEFLY_COUNT_USAGE` at build time) sends the same counts itself
+(`usage::native`), and only after the player has answered `ui::count_question` at the first launch;
+the player's username and hostname go along only if they said so.
 
 `lib.rs::app` assembles the plugins:
 
@@ -897,6 +916,13 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   (`timefly_settlement::roads::surface`) and places the models. The street detail draws the lamps
   of the traffic signals apart from their poles, and draws a chunk's lamps anew when a light in it
   changes.
+- **Trucks** (`settlement/trucks.rs` in the settlement scene) carry shipping containers along the
+  highways about the fly at the Present. As a settlement tile paints its highways
+  (`timefly_settlement::roads::freeway`) it keeps them as stretches, leaving out
+  [those that ban trucks](data/trucks/README.md). `timefly_core::transport::trucks` joins the
+  stretches of all tiles near the fly into one network and drives the trucks over it: they keep
+  their lanes and distance, and come and go where the player can't see it. They stay off the
+  landmarks' own bridges, whose decks the settlement doesn't draw.
 - **Sky** (`sky.rs`): a gradient dome and distance fog, tinted by vegetation era and biome.
 - **Polar night** (`night/`): the world has no day and night but this: a region is always in
   daylight, except beyond the polar circles, where it is always night (`heavens::polar`, by the
@@ -921,7 +947,9 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   animals on snow, ice and sand are picked ahead of it and marked from altitude with dots and
   dashes in each animal's colour, shadowed away from the sun, that swell into blobs and fade
   as the animals draw (`colonies`, `sightings`, `marks`); the survey puts the animal on its
-  spot. Sea animals are sought the same way in 2 km tiles out to 12 km (`aquatic`), and boats
+  spot. The dinosaurs and the reptiles before them walk about their tiles, clear of trunks, rocks,
+  water and steep ground, and hunt there (`roaming`); parties farther off than they are drawn
+  stand still. Sea animals are sought the same way in 2 km tiles out to 12 km (`aquatic`), and boats
   on coasts and sea lanes are marked too, as dashes in their sails' or decks' colour.
 - **Plants** (`plants/`): every plant kind's meshes are generated in code. Tiles of plants stream
   around the fly, placed by the pure `timefly_core::vegetation::place`, with distance thinning
@@ -1024,7 +1052,8 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   Wooden hulls carry their planks along the sheer, and spars their grain (`ships::timber`).
   Settlements at water moor the craft of the nearest route (`ships::harbour`). The boats of
   boating places (`ships::boating`) have rowers whose oars and bodies keep one stroke
-  (`ships::craft`, with a module for each kind). Submarines
+  (`ships::craft`, with a module for each kind). It also runs harbour ferries, with the floating
+  landings they call at (`ships::landing`). Submarines
   (`ships::submarine`, one row of measures a type) show only their periscope, its foam and a dim
   shape from the air, and their whole hull to the nymph under the water. A date or region
   change despawns every boat before the new world shows, and `world_consistency.rs` tests that
@@ -1233,7 +1262,8 @@ The same code builds for both targets. The main differences are:
 - **Native downloads.** During play, `downloads.rs` wraps Bevy's file reader before the asset
   plugin starts. For a missing file it checks the verified cache before trying HTTPS.
   The three survey manifests authorize downloads from the same commits as the browser.
-  `data/native_downloads.json` pins the railway files and terrain manifest on Pages.
+  `data/railways/packs.json` does so for the raw railway tiles, which the browser gets compressed
+  from Pages. `data/native_downloads.json` pins the terrain manifest on Pages.
   That terrain manifest pins the overview and regional grids.
   Six concurrent workers share a connection pool. Downloads and cache reads
   are size-limited and checked against SHA-256. Each cache entry is named by digest and published
@@ -1266,8 +1296,8 @@ The same code builds for both targets. The main differences are:
   After an intentional dataset update, verify
   the raw bake with `python3 packaging/check_railways.py crates/timefly/assets/railways`.
   Pages and full Linux builds run `packaging/stage_railways.py` to compress each tile.
-  Regenerate pins from the staged assets with
-  `python3 packaging/native_downloads.py _site/assets --write` so hashes cover the wire bytes.
+  Regenerate the terrain manifest's pin from the staged assets with
+  `python3 packaging/native_downloads.py _site/assets --write` so its hash covers the wire bytes.
   To smoke-test the deployed data with a temporary cache, run
   `cargo test --locked -p timefly --lib downloads::tests::pages_then_offline -- --ignored`.
 - **World tables.** Both targets load the tables in `data/fetched_tables.txt` before play.

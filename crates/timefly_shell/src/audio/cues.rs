@@ -62,6 +62,8 @@ pub enum Cue {
     TramBell,
     /// A pair of horses trotting in harness (a loop).
     HorseTeam,
+    /// A film song out of a minibus's loud speakers (a loop).
+    FilmSong,
     /// A cable car's or aerial ropeway's hum and clatter (a loop).
     CableCar,
     /// A propeller aircraft's engines (a loop).
@@ -88,11 +90,24 @@ pub enum Cue {
     LavaLake,
     /// A fumarole's steady hiss (a loop).
     Fumarole,
+    /// A subway train coming into a station until it stands; an older one with squealing brakes.
+    SubwayArrive,
+    SubwayArriveOld,
+    /// One setting off and away, its motors singing; an older one, its motors growling.
+    SubwayLeave,
+    SubwayLeaveOld,
+    /// An express running through without a stop.
+    SubwayPass,
+    /// Its doors.
+    SubwayDoorsOpen,
+    SubwayDoorsClose,
+    /// Two notes before they close (synthesised: `tools/sounds/synth_cues.py`).
+    SubwayChime,
 }
 
 impl Cue {
     /// Every cue, for preloading and the tests.
-    pub const ALL: [Cue; 41] = [
+    pub const ALL: [Cue; 50] = [
         Cue::Songbird,
         Cue::Raptor,
         Cue::Parrot,
@@ -121,6 +136,7 @@ impl Cue {
         Cue::TrainHorn,
         Cue::TramBell,
         Cue::HorseTeam,
+        Cue::FilmSong,
         Cue::CableCar,
         Cue::PropPlane,
         Cue::JetEngine,
@@ -134,7 +150,32 @@ impl Cue {
         Cue::VolcanoBlast,
         Cue::LavaLake,
         Cue::Fumarole,
+        Cue::SubwayArrive,
+        Cue::SubwayArriveOld,
+        Cue::SubwayLeave,
+        Cue::SubwayLeaveOld,
+        Cue::SubwayPass,
+        Cue::SubwayDoorsOpen,
+        Cue::SubwayDoorsClose,
+        Cue::SubwayChime,
     ];
+
+    /// Whether it is only heard in one city's subway, so that its file is not fetched until the
+    /// fly is there.
+    pub fn is_subway(self) -> bool {
+        use Cue::*;
+        matches!(
+            self,
+            SubwayArrive
+                | SubwayArriveOld
+                | SubwayLeave
+                | SubwayLeaveOld
+                | SubwayPass
+                | SubwayDoorsOpen
+                | SubwayDoorsClose
+                | SubwayChime
+        )
+    }
 
     /// The cue's files under `assets/sounds/`.
     pub fn files(self) -> &'static [&'static str] {
@@ -189,6 +230,7 @@ impl Cue {
             TrainHorn => &["vehicles/train_horn_1.ogg", "vehicles/train_horn_2.ogg"],
             TramBell => &["vehicles/tram_bell_1.ogg"],
             HorseTeam => &["ambient/hooves.ogg"],
+            FilmSong => &["vehicles/minibus_song_1.ogg", "vehicles/minibus_song_2.ogg"],
             CableCar => &["vehicles/cable_car.ogg"],
             PropPlane => &["vehicles/prop_plane.ogg"],
             JetEngine => &["vehicles/jet_engine.ogg"],
@@ -196,6 +238,21 @@ impl Cue {
             BoatMotor => &["vehicles/boat_motor.ogg"],
             SailCreak => &["vehicles/sail_creak.ogg"],
             Oars => &["vehicles/oars.ogg"],
+            _ => self.subway_files(),
+        }
+    }
+
+    fn subway_files(self) -> &'static [&'static str] {
+        use Cue::*;
+        match self {
+            SubwayArrive => &["vehicles/subway_arrive_1.ogg"],
+            SubwayArriveOld => &["vehicles/subway_arrive_2.ogg"],
+            SubwayLeave => &["vehicles/subway_leave_1.ogg"],
+            SubwayLeaveOld => &["vehicles/subway_leave_2.ogg"],
+            SubwayPass => &["vehicles/subway_pass.ogg"],
+            SubwayDoorsOpen => &["vehicles/subway_doors_open.ogg"],
+            SubwayDoorsClose => &["vehicles/subway_doors_close.ogg"],
+            SubwayChime => &["vehicles/subway_chime.ogg"],
             _ => &[],
         }
     }
@@ -217,11 +274,13 @@ impl Cue {
             VolcanoRumble => 4000.0,
             VolcanoBlast => 8000.0,
             CableCar | TramBell | HorseTeam => 150.0,
-            Tram | BoatMotor => 250.0,
+            Tram | BoatMotor | FilmSong => 250.0,
             DieselTrain | ElectricTrain | ShipEngine => 500.0,
             SteamTrain => 700.0,
             PropPlane | SteamWhistle | TrainHorn => 1500.0,
             JetEngine => 2500.0,
+            SubwayDoorsOpen | SubwayDoorsClose | SubwayChime => 70.0,
+            SubwayArrive | SubwayArriveOld | SubwayLeave | SubwayLeaveOld | SubwayPass => 220.0,
         }
     }
 
@@ -236,6 +295,7 @@ impl Cue {
                 | ElectricTrain
                 | Tram
                 | HorseTeam
+                | FilmSong
                 | CableCar
                 | PropPlane
                 | JetEngine

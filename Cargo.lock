@@ -5823,6 +5823,7 @@ dependencies = [
  "timefly_core",
  "timefly_flow",
  "timefly_geom",
+ "timefly_homes",
  "timefly_landmarks",
  "timefly_materials",
  "timefly_plants",
@@ -5900,6 +5901,19 @@ dependencies = [
  "bevy_math",
  "bevy_mesh",
  "proptest",
+]
+
+[[package]]
+name = "timefly_homes"
+version = "0.1.0"
+dependencies = [
+ "bevy_asset",
+ "bevy_math",
+ "bevy_mesh",
+ "proptest",
+ "timefly_core",
+ "timefly_settlement",
+ "timefly_texgen",
 ]
 
 [[package]]
@@ -6254,6 +6268,7 @@ dependencies = [
  "swash",
  "timefly_core",
  "timefly_geom",
+ "timefly_homes",
  "timefly_landmarks",
  "timefly_materials",
  "timefly_railways",
@@ -6282,6 +6297,7 @@ dependencies = [
  "directories",
  "fd-lock",
  "futures-channel",
+ "gethostname",
  "half",
  "js-sys",
  "libc",

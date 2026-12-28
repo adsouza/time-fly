@@ -1,0 +1,204 @@
+//! The homes of a town, headless.
+
+use super::*;
+use crate::fly_camera::FlyState;
+use crate::region::ActiveRegion;
+use crate::settlement::material::SettlementMaterial;
+use crate::settlement::scene_tests::region;
+use crate::settlement::{SettlementSettings, add_headless_settlement_systems};
+use bevy::asset::AssetPlugin;
+use std::time::Duration;
+
+/// Paris's outskirts in 1776, on flat ground 40 m up, with the fly at `at`.
+fn town(at: DVec3) -> App {
+    let mut app = App::new();
+    app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+        .init_asset::<Image>()
+        .init_asset::<Mesh>()
+        .init_asset::<StandardMaterial>()
+        .init_asset::<SettlementMaterial>();
+    add_headless_settlement_systems(&mut app);
+    app.insert_resource(SettlementSettings {
+        budgeted: Some(Duration::from_secs(600)),
+        block_crowds: false,
+        ..default()
+    })
+    .init_resource::<crate::render_origin::RenderOrigin>()
+    .insert_resource(FlyState {
+        pos_m: at,
+        ..default()
+    })
+    .add_plugins(HomesPlugin);
+    let grid = region(48.8566, 2.3522, 1776, |_, _| 40.0);
+    app.insert_resource(PlantView {
+        grid,
+        settings: LodSettings::region(),
+        camera_local_m: at,
+        heading: DVec2::Y,
+    });
+    app
+}
+
+fn move_to(app: &mut App, at: DVec3) {
+    app.world_mut().resource_mut::<FlyState>().pos_m = at;
+    app.world_mut().resource_mut::<PlantView>().camera_local_m = at;
+}
+
+fn run_until(app: &mut App, done: impl Fn(&World) -> bool) -> bool {
+    (0..800).any(|_| {
+        app.update();
+        std::thread::sleep(Duration::from_millis(5));
+        done(app.world())
+    })
+}
+
+fn meets(world: &World, p: DVec3) -> bool {
+    world
+        .resource::<BoxObstacles>()
+        .iter()
+        .any(|o| o.holds(p, 0.1))
+}
+
+#[test]
+fn homes_open_by_the_fly_and_shut_behind_it() {
+    let mut app = town(DVec3::new(0.0, 48.0, 0.0));
+    let open = |w: &World| w.resource::<Homes>().open.len();
+    assert!(run_until(&mut app, |w| open(w) >= 3), "no homes opened");
+    let world = app.world();
+    let homes = world.resource::<Homes>();
+    let rooms = homes.open.values().map(|h| h.rooms.len()).sum::<usize>();
+    assert_eq!(world.resource::<Underground>().homes.0.len(), rooms);
+    let tiles = world.resource::<SettlementTiles>();
+    let mut middles = Vec::new();
+    for (key, home) in &homes.open {
+        let drawn = drawn_as(tiles, *key).expect("drawn in full");
+        let Drawn::Built { cut, .. } = &home.drawn else {
+            panic!("a mapped house in 1776");
+        };
+        assert_eq!(world.get::<Mesh3d>(drawn).unwrap().0, *cut);
+        for r in &home.rooms {
+            middles.push((r.ends[0] + r.ends[1]) / 2.0 + DVec3::Y * (r.height_m - 0.4));
+        }
+    }
+    // High in a room there is air, where the building's own boxes left none.
+    let free = middles.iter().filter(|p| !meets(world, **p)).count();
+    assert!(
+        free * 10 >= middles.len() * 9,
+        "{free} of {}",
+        middles.len()
+    );
+    let at_home = |p: &DVec3| Underground::at_home(world.get_resource(), *p);
+    assert!(middles.iter().all(at_home));
+    assert!(!at_home(&DVec3::new(0.0, 90.0, 0.0)));
+
+    // Far off they are shut, and the buildings as they were.
+    move_to(&mut app, DVec3::new(0.0, 400.0, 0.0));
+    app.update();
+    app.update();
+    let world = app.world();
+    assert_eq!(open(world), 0);
+    assert!(world.resource::<Underground>().homes.0.is_empty());
+    assert!(middles.iter().all(|p| meets(world, *p)));
+}
+
+#[test]
+fn a_home_goes_with_its_region() {
+    let mut app = town(DVec3::new(0.0, 48.0, 0.0));
+    assert!(run_until(&mut app, |w| !w
+        .resource::<Homes>()
+        .open
+        .is_empty()));
+    app.world_mut().remove_resource::<PlantView>();
+    app.world_mut().remove_resource::<ActiveRegion>();
+    app.update();
+    app.update();
+    let world = app.world_mut();
+    assert!(world.resource::<Homes>().open.is_empty());
+    assert!(world.resource::<Underground>().homes.0.is_empty());
+    let mut roots = world.query::<&ScatterAnchor>();
+    assert_eq!(roots.iter(world).count(), 0);
+}
+
+/// A mapped house on empty ground, its walls and slabs drawn by the survey.
+fn mapped_house() -> (App, SettlementTileKey) {
+    use crate::settlement::{survey, tiles::SettlementTileSystems};
+    use timefly_settlement::survey::Solid;
+    let mut app = town(DVec3::new(20.0, 46.0, 20.0));
+    // Nobody settled in the ice.
+    let grid = region(-80.0, 20.0, 1991, |_, _| 40.0);
+    app.world_mut().resource_mut::<PlantView>().grid = grid;
+    app.init_asset::<crate::landmarks::surface::SurfaceMaterial>();
+    assert!(run_until(&mut app, |w| {
+        w.resource::<SettlementTiles>()
+            .shown
+            .contains_key(&SettlementTileKey { ix: 0, iz: 0 })
+    }));
+    // The first seed with its windows open.
+    let seed = (0..).find(|s| pcg(s ^ 0x51a7_33c5).is_multiple_of(ONE_IN));
+    let at = |x: f64, z: f64| DVec2::new(30.0 + x, 14.0 + z);
+    let ring = [at(0.0, 0.0), at(-2.0, 9.0), at(10.0, 12.0), at(12.0, 3.0)];
+    let house = Solid::block_of(ring, 40.0, 6.4, seed.unwrap());
+    let key = SettlementTileKey { ix: 0, iz: 0 };
+    let mut tiles = app.world_mut().resource_mut::<SettlementTiles>();
+    let tile = tiles.shown.get_mut(&key).unwrap();
+    let layout = Arc::make_mut(&mut tile.layout);
+    let chunks = Arc::make_mut(&mut layout.survey.chunks);
+    chunks.entry((0, 0)).or_default().buildings.push(house);
+    tiles.shown_revision += 1;
+    app.add_systems(PostUpdate, survey::draw.after(SettlementTileSystems));
+    (app, key)
+}
+
+#[test]
+fn a_mapped_house_opens_and_shuts() {
+    use crate::scene::obstacles::SurveyObstacles;
+    let (mut app, _) = mapped_house();
+    let open = |w: &World| w.resource::<Homes>().open.len();
+    assert!(run_until(&mut app, |w| open(w) == 1), "no home opened");
+    let slabs = |app: &mut App| {
+        let world = app.world_mut();
+        let mut all = world.query::<&SurveyObstacles>();
+        all.iter(world).map(|o| o.obstacles.len()).sum::<usize>()
+    };
+    let hidden = |app: &App| {
+        let meshes = app.world().resource::<Assets<Mesh>>();
+        let mut all = meshes.iter().filter_map(|(_, m)| m.indices());
+        // A hidden wall's six indices are one.
+        all.any(|i| {
+            let i: Vec<usize> = i.iter().collect();
+            i.as_chunks::<6>()
+                .0
+                .iter()
+                .any(|w| w.iter().all(|k| *k == w[0]))
+        })
+    };
+    assert_eq!(slabs(&mut app), 0);
+    assert!(hidden(&app));
+    let world = app.world();
+    let homes = world.resource::<Homes>();
+    let home = homes.open.values().next().unwrap();
+    let mid = |r: &Room| (r.ends[0] + r.ends[1]) / 2.0 + DVec3::Y * (r.height_m - 0.4);
+    let middles: Vec<DVec3> = home.rooms.iter().map(mid).collect();
+    assert!(!middles.is_empty());
+    let free = middles.iter().filter(|p| !meets(world, **p)).count();
+    assert!(
+        free * 10 >= middles.len() * 9,
+        "{free} of {}",
+        middles.len()
+    );
+    // Its roof and its walls are solid.
+    let over = DVec3::new(35.0, 46.35, 20.0);
+    assert!(meets(world, over), "no roof");
+    let middle = home.stand.foot + DVec3::Y * 3.0;
+    let way = home.stand.turn() * DVec3::X;
+    let out = (0..200).any(|k| meets(world, middle + way * f64::from(k) * 0.05));
+    assert!(out, "no walls");
+
+    move_to(&mut app, DVec3::new(20.0, 200.0, 20.0));
+    app.update();
+    app.update();
+    assert_eq!(open(app.world()), 0);
+    assert_eq!(slabs(&mut app), 2);
+    assert!(!hidden(&app));
+    assert!(middles.iter().all(|p| !meets(app.world(), *p)));
+}

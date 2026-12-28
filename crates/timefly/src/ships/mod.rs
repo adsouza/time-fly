@@ -33,11 +33,14 @@
 pub mod below;
 pub mod boating;
 pub mod craft;
+mod ferry;
 mod gondola;
 pub mod harbour;
 mod ice;
 pub mod kits;
+pub mod landing;
 pub mod meshes;
+mod rowboat;
 pub mod submarine;
 pub mod timber;
 mod vaporetto;
@@ -107,14 +110,15 @@ pub fn sails(v: &Vessel, age: YearsBp) -> bool {
 }
 
 /// `v`'s route on an era's continental pass: its river's ([`river_route`]), its lane's
-/// ([`lane_route`]) or its lake's ([`lake_route`]). A boating place's vessels have none.
+/// ([`lane_route`]) or its lake's ([`lake_route`]). A boating place's vessels and
+/// harbour ferries have none.
 pub fn vessel_route(v: &Vessel, era: &EraHydrology) -> Result<Route, RouteError> {
     match &v.water {
         Water::River { .. } => river_route(&era.lattice, &era.rivers, &v.water, &v.hull),
         Water::Coast { .. } | Water::SeaLane { .. } => lane_route(&v.water, |d| era.ocean_tap(d)),
         Water::Lake { .. } => lake_route(&v.water, |d| era.lake_tap(d).is_some()),
         // Its boats go on rounds ([`boating`]).
-        Water::Boating { .. } => Err(RouteError::NoRiver),
+        Water::Boating { .. } | Water::Ferries { .. } => Err(RouteError::NoRiver),
     }
 }
 
@@ -303,12 +307,11 @@ pub struct KitAssets {
     range_m: f32,
 }
 
-/// Someone rowing: where, and the meshes of the body and the oar.
+/// A part of someone rowing or of their oars, and how each of it moves.
 #[derive(Clone)]
 struct CrewAssets {
-    at: craft::RowerAt,
-    body: Handle<Mesh>,
-    oar: Handle<Mesh>,
+    mesh: Handle<Mesh>,
+    motions: Vec<craft::Motion>,
     look: Handle<StandardMaterial>,
 }
 
@@ -360,6 +363,8 @@ pub struct ShipAssets {
     puff: Handle<Mesh>,
     smoke: Handle<StandardMaterial>,
     pub kits: Vec<Option<KitAssets>>,
+    /// Each [`craft::Finish`]'s, in [`craft::Finish::ALL`]'s order.
+    pub finishes: [Handle<StandardMaterial>; 4],
     pub wake: Handle<Mesh>,
     pub foam: Handle<StandardMaterial>,
 }
@@ -470,7 +475,7 @@ fn craft_assets(
     v: &Vessel,
     meshes: &mut Assets<Mesh>,
     paint: &Handle<StandardMaterial>,
-    finishes: &[Handle<StandardMaterial>; 3],
+    finishes: &[Handle<StandardMaterial>; 4],
 ) -> Option<KitAssets> {
     let craft = craft::craft(&v.type_id, &v.hull)?;
     let look = |finish| {
@@ -497,10 +502,9 @@ fn craft_assets(
         crew: craft
             .crew
             .into_iter()
-            .map(|r| CrewAssets {
-                at: r.at,
-                body: meshes.add(r.body),
-                oar: meshes.add(r.oar),
+            .map(|limb| CrewAssets {
+                mesh: meshes.add(limb.mesh),
+                motions: limb.motions,
                 look: look(craft::Finish::Matte),
             })
             .collect(),
@@ -543,6 +547,7 @@ pub(crate) fn load_ship_assets(
             craft::Finish::Gloss => (0.28, 0.0, 0.05),
             craft::Finish::Matte => (0.85, 0.0, 0.16),
             craft::Finish::Metal => (0.35, 0.6, 0.3),
+            craft::Finish::White => (0.4, 0.0, 0.93),
         };
         materials.add(StandardMaterial {
             perceptual_roughness: roughness,
@@ -642,6 +647,7 @@ pub(crate) fn load_ship_assets(
             ..default()
         }),
         kits,
+        finishes,
         wake: meshes.add(wake::wake_mesh()),
         foam,
     });
@@ -690,7 +696,9 @@ pub fn add_headless_ship_systems(app: &mut App) {
                 harbour::moor_boats,
                 boating::stream_boating,
                 boating::clear_stages,
+                boating::clear_ferry_ways,
                 boating::pose_boating,
+                boating::pose_landings,
                 pose_ships,
                 ride_swell,
                 drift_smoke,
@@ -1106,9 +1114,8 @@ pub enum ShipStroke {
     Scope {
         foot: Vec3,
     },
-    /// Someone rowing, and the oar.
-    Rower(craft::RowerAt),
-    Sweep(craft::RowerAt),
+    /// A part of someone rowing, or of their oars.
+    Crew(craft::Motion),
 }
 
 /// One stroke of the oars (s): about 26 a minute, a cruising galley's rate.
@@ -1152,8 +1159,7 @@ impl ShipStroke {
             Self::Scope { foot } => Transform::from_translation(foot).with_rotation(
                 Quat::from_rotation_y((SCOPE_RATE * t) % std::f32::consts::TAU),
             ),
-            Self::Rower(at) => at.body_at(t),
-            Self::Sweep(at) => at.oar_at(t),
+            Self::Crew(motion) => motion.pose(t),
         }
     }
 }
@@ -1344,11 +1350,8 @@ fn spawn_hull(commands: &mut Commands, assets: &ShipAssets, index: usize, furled
             }
             for crew in kit.iter().flat_map(|k| &k.crew).filter(|_| !furled) {
                 let shown = range_to(CREW_RANGE_M.min(range.end_margin.end));
-                for (stroke, mesh) in [
-                    (ShipStroke::Rower(crew.at), &crew.body),
-                    (ShipStroke::Sweep(crew.at), &crew.oar),
-                ] {
-                    let mut one = part(mesh, &crew.look, stroke.pose(0.0));
+                for stroke in crew.motions.iter().copied().map(ShipStroke::Crew) {
+                    let mut one = part(&crew.mesh, &crew.look, stroke.pose(0.0));
                     one.5 = shown.clone();
                     b.spawn((stroke, one));
                 }

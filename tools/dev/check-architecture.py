@@ -94,6 +94,10 @@ SETTLEMENT_MEMOS = {
     "roads/grades.rs": "deterministic memo of fitted road grades",
     "tiles.rs": "cached placement lookup tables",
 }
+# The insides of homes: rooms, furniture and the holes their open windows leave in a building's
+# mesh. The settlement scene's `homes` module spawns them; the crate never touches the ECS.
+HOMES = ROOT / "timefly_homes"
+HOMES_DEPS = ("timefly_core", "timefly_settlement", "timefly_texgen", "bevy_math", "bevy_mesh", "bevy_asset")
 # Procedural texture texels shared by the shell and the feature crates: plain numbers, no Bevy.
 TEXGEN = ROOT / "timefly_texgen"
 TEXGEN_DEPS = ()
@@ -146,7 +150,7 @@ CONTEXTS = {
     "heavens": SHARED,
     "hydrology": SHARED | {"cube", "formats", "lookup", "packed", "region", "surface", "table_read", "work"},
     "terrain": {"geo", "hydrology", "region"},
-    "transport": SHARED | {"packed", "region", "sha256"},
+    "transport": SHARED | {"cell_map", "packed", "region", "sha256"},
     "spatial": {"cube", "geo", "region", "terrain"},
     "landuse": SHARED | {"culture", "formats", "packed", "ranges", "region", "table_read"},
     "discoveries": SHARED | {"aviation", "fauna", "landmarks", "maritime", "region", "settlement", "transport", "voxel"},
@@ -339,7 +343,7 @@ STATE_LAYER = ("clock", "time", "render_origin", "application", "region", "fligh
 ADAPTERS = ("asset_retry", "data", "device_tilt", "discoveries", "downloads", "geolocation", "grid_load", "hydro", "landuse", "resume", "settings",
             "storage", "usage", "web_startup", "window_memory", "work")
 PRESENTATION = ("aerialways", "airports", "airships", "art", "audio", "balloons", "boulders", "cloud", "clusters", "creature", "escalators",
-                "globe", "gpu_table", "idle_views", "landmarks", "night", "plants", "railways", "scatter", "scene", "settlement", "ships", "sky", "spotting", "subway", "terrain",
+                "globe", "gpu_table", "idle_views", "landmarks", "night", "plants", "railways", "scatter", "scene", "settlement", "ships", "sky", "spotting", "subway", "swings", "terrain",
                 "textures", "ui", "ui_bridge", "underwater", "volcano", "voxel", "voxel_bridge", "warmup", "warplanes", "water", "webgl", "wildlife", "wildlife_bridge")
 SHELL_SUPPORT = ("args", "bench", "build_features", "check_data", "diagnostics", "gpu", "hydro_check",
                  "ridged_bake", "tables", "task_pools", "world_consistency")
@@ -830,6 +834,7 @@ def violations(
         ("timefly_geom", GEOM_DEPS), ("timefly_materials", MATERIALS_DEPS),
         ("timefly_railways", RAILWAYS_DEPS),
         ("timefly_settlement", SETTLEMENT_DEPS), ("timefly_texgen", TEXGEN_DEPS),
+        ("timefly_homes", HOMES_DEPS),
         ("timefly_score", SCORE_DEPS),
         ("timefly_worldgen", WORLDGEN_DEPS),
         ("timefly_worker", {"timefly_core", "timefly_settlement", "timefly_worldgen", "wasm-bindgen", "js-sys"}),
@@ -884,7 +889,10 @@ def violations(
     settlement_roots = [settlement_root] if settlement_root and (settlement_root / "src").exists() else []
     geom_roots = [geom_root] if geom_root and (geom_root / "src").exists() else []
     railways_roots = [railways_root] if railways_root and (railways_root / "src").exists() else []
-    feature_roots = (*landmark_roots, *wildlife_roots, *settlement_roots, *geom_roots, *railways_roots)
+    homes_roots = [HOMES] if (HOMES / "src").exists() else []
+    feature_roots = (
+        *landmark_roots, *wildlife_roots, *settlement_roots, *homes_roots, *geom_roots, *railways_roots,
+    )
     context_edges_used = set()
     for crate in (*pure_roots, *shell_roots, *feature_roots):
         for path in sorted((crate / "src").rglob("*.rs")):
@@ -975,6 +983,9 @@ def violations(
             if crate in settlement_roots and not path.stem.endswith("_tests"):
                 for found in sorted(set(ECS.findall(source))):
                     yield f"timefly_settlement/{relative} uses the ECS ({found.strip()}); spawn in the shell's settlement"
+            if crate in homes_roots and not path.stem.endswith("_tests"):
+                for found in sorted(set(ECS.findall(source))):
+                    yield f"timefly_homes/{relative} uses the ECS ({found.strip()}); spawn in the settlement scene's homes"
             if crate in geom_roots and not path.stem.endswith("_tests"):
                 for found in sorted(set(ECS.findall(source))):
                     yield f"timefly_geom/{relative} uses the ECS ({found.strip()}); keep geometry pure"

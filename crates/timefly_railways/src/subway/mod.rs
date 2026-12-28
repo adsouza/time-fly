@@ -14,7 +14,9 @@ mod interior;
 mod joined;
 mod letters;
 mod paint;
+pub mod raised;
 mod street;
+pub mod trains;
 
 use bevy_math::{DVec2, DVec3, Vec2, Vec3, Vec3Swizzles};
 use timefly_core::deep_time::CalendarYear;
@@ -877,6 +879,19 @@ impl Plan {
             .filter(|r| r.street.is_some())
             .map(|r| self.world(r.top.xz(), 0.0).xz().distance(p))
             .fold(f64::INFINITY, f64::min)
+    }
+
+    /// How far (m) `p` is from the nearest of its tracks, in plan.
+    pub fn distance_to_tracks_m(&self, p: DVec2) -> f64 {
+        let p = (p - self.origin.xz()).as_vec2();
+        let tracks = self.halls.iter().flat_map(|h| &h.tracks);
+        let legs = tracks.flat_map(|t| t.windows(2));
+        let nearest = legs.map(|leg| {
+            let along = leg[1] - leg[0];
+            let share = (p - leg[0]).dot(along) / along.length_squared();
+            leg[0].lerp(leg[1], share.clamp(0.0, 1.0)).distance(p)
+        });
+        f64::from(nearest.fold(f32::INFINITY, f32::min))
     }
 }
 

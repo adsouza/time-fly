@@ -32,6 +32,8 @@ const STOPS: f64 = 0.75;
 const WAITS: f64 = 0.55;
 /// How long (s) it stands at a stop, and at a red light before it asks for green.
 const AT_STOP_S: [f64; 2] = [6.0, 14.0];
+/// How long (s) one stands for a passenger who waved it down.
+const HAILED_S: [f64; 2] = [2.0, 6.0];
 const AT_RED_S: [f64; 2] = [2.0, 9.0];
 /// The gap (m) a bus leaves to the one it halts behind.
 const GAP_M: f64 = 3.0;
@@ -72,11 +74,11 @@ pub struct World<'a, R> {
 
 /// A run of numbers that look drawn at random, the same every time from one seed.
 #[derive(Clone, Debug)]
-struct Dice(u64);
+pub(crate) struct Dice(pub(crate) u64);
 
 impl Dice {
     /// The next number, from 0 up to 1.
-    fn roll(&mut self) -> f64 {
+    pub(crate) fn roll(&mut self) -> f64 {
         self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
         let mut z = self.0;
         z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
@@ -84,12 +86,12 @@ impl Dice {
         (z >> 40) as f64 / (1u64 << 24) as f64
     }
 
-    fn between(&mut self, [low, high]: [f64; 2]) -> f64 {
+    pub(crate) fn between(&mut self, [low, high]: [f64; 2]) -> f64 {
         low + (high - low) * self.roll()
     }
 
     /// Which of `weights` comes up.
-    fn pick(&mut self, weights: impl Iterator<Item = f64> + Clone) -> Option<usize> {
+    pub(crate) fn pick(&mut self, weights: impl Iterator<Item = f64> + Clone) -> Option<usize> {
         let mut left = self.roll() * weights.clone().sum::<f64>();
         let mut last = None;
         for (k, w) in weights.enumerate() {

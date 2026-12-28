@@ -46,6 +46,8 @@ NARROW_SLENDER = 3.0
 LEAST_M2 = 36.0
 PART = 0x8000
 METRES = math.pi * 6371000 / 180
+# The last heritage group whose packs come before the Arctic cities' and the escalator towns'.
+LATER_TOWNS_AFTER = "heritage-43b-mines.json"
 
 
 @traced
@@ -68,6 +70,7 @@ def windows(*, include_models=True):
     # lies close to an older window (La Défense and central Paris).
     tables = ROOT / "data/buildings/modern"
     files = [("districts.json", "district-")]
+    heritage = sorted(p.name for p in tables.glob("heritage-*.json"))
     if include_models:
         files.extend(
             [
@@ -90,8 +93,11 @@ def windows(*, include_models=True):
                 ("sedlec.json", "model-"),
                 ("mines-2.json", "model-"),
                 ("yogini.json", "model-"),
-                *((p.name, "model-") for p in sorted(tables.glob("heritage-*.json"))),
+                *((name, "model-") for name in heritage if name <= LATER_TOWNS_AFTER),
                 ("arctic.json", "arctic-"),
+                ("escalator-towns.json", "gap-"),
+                ("metro-downtowns.json", "downtown-"),
+                *((name, "model-") for name in heritage if name > LATER_TOWNS_AFTER),
             ]
         )
     for filename, prefix in files:

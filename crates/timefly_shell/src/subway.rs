@@ -1,7 +1,7 @@
 //! New York's subway: the entrances on its sidewalks and the stations under them. The table and
 //! the rules are [`timefly_core::transport::subway`]'s, the plans and models
 //! [`timefly_railways::subway`]'s. This module lays out the stations near the fly on the region's
-//! ground, draws them, and publishes their rooms ([`Underground::stations`]) and what the fly
+//! ground, draws them, runs their trains ([`trains`]), and publishes their rooms ([`Underground::stations`]) and what the fly
 //! meets there ([`SubwayObstacles`]).
 //!
 //! The street itself is opened over the stairs where it is drawn: the ground by
@@ -10,6 +10,11 @@
 //!
 //! An entrance is drawn from [`STREET_M`]. What is under it is only drawn from [`INSIDE_M`]:
 //! nothing of it can be seen from farther off, and the ground is whole there.
+//!
+//! The stations of the elevated lines are [`raised`]'s.
+
+mod raised;
+mod trains;
 
 use std::collections::BTreeMap;
 use std::sync::{Arc, Weak};
@@ -19,7 +24,7 @@ use bevy::camera::visibility::RenderLayers;
 use bevy::ecs::system::SystemParam;
 use bevy::image::{ImageAddressMode, ImageFilterMode, ImageSampler, ImageSamplerDescriptor};
 use bevy::light::NotShadowCaster;
-use bevy::math::DVec2;
+use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use bevy::tasks::{AsyncComputeTaskPool, Task, block_on, poll_once};
@@ -32,8 +37,11 @@ use timefly_railways::subway::{
     Era, Interior, Plan, Street, herringbone_texture, interior, street, tile_texture,
 };
 
+use self::raised::Elevated;
+use self::trains::{CarPaints, Frame, Trains, Yard};
 use crate::application::flight::FlyEye;
 use crate::application::view::Underground;
+use crate::railways::ElevatedLines;
 use crate::scatter::ScatterAnchor;
 use crate::scene::TERRAIN_LAYER;
 use crate::scene::obstacles::SubwayObstacles;
@@ -78,6 +86,8 @@ struct Near {
     /// Its inside on its way, and drawn.
     building: Option<Task<Interior>>,
     inside: Option<Entity>,
+    /// Its trains, which run while its inside is drawn.
+    trains: Option<Trains>,
 }
 
 /// What the stations are drawn in.
@@ -87,6 +97,7 @@ struct Paints {
     tiled: Handle<StandardMaterial>,
     woven: Handle<StandardMaterial>,
     plain: Handle<StandardMaterial>,
+    cars: CarPaints,
 }
 
 #[derive(Default)]
@@ -94,13 +105,16 @@ struct Network {
     grid: Weak<RegionGrid>,
     looked_from: Option<DVec2>,
     near: BTreeMap<&'static str, Near>,
+    /// The stations over the streets, with their lines' trains.
+    elevated: Elevated,
     paints: Option<Paints>,
+    yard: Yard,
 }
 
 impl Network {
     /// Takes down every station; whether there were any.
     fn clear(&mut self, commands: &mut Commands) -> bool {
-        let any = !self.near.is_empty();
+        let any = self.elevated.clear(commands) || !self.near.is_empty();
         for (_, near) in std::mem::take(&mut self.near) {
             near.take_down(commands);
         }
@@ -131,6 +145,7 @@ fn sync(
     scene: Option<Res<TerrainScene>>,
     fly: FlyEye,
     mut assets: Drawing,
+    (time, lines): (Option<Res<Time>>, Query<&ElevatedLines>),
     (mut underground, mut obstacles): (ResMut<Underground>, ResMut<SubwayObstacles>),
     mut network: Local<Network>,
 ) {
@@ -154,6 +169,25 @@ fn sync(
             year: scene.grid.spec.snapshot.year(),
         };
         changed |= build(net, &mut commands, &mut assets, era, eye);
+        // Where the tracks are being laid again, both are there for a moment.
+        net.elevated.follow(&mut commands, lines.iter().last());
+        let paints = net
+            .paints
+            .get_or_insert_with(|| Paints::new(&mut assets.materials, &mut assets.images));
+        let meshes = &mut *assets.meshes;
+        changed |= net
+            .elevated
+            .build(&mut commands, meshes, paints, scene, eye);
+        if let Some(time) = time {
+            run_trains(
+                net,
+                &mut commands,
+                &mut assets,
+                era,
+                time.elapsed_secs_f64(),
+                fly.pos_m,
+            );
+        }
     }
     if changed {
         publish(net, &mut underground, &mut obstacles);
@@ -206,6 +240,7 @@ fn look_round(
                     root: None,
                     building: None,
                     inside: None,
+                    trains: None,
                 },
             );
         }
@@ -250,6 +285,7 @@ fn build(
             near.building = None;
             if let Some(inside) = near.inside.take() {
                 commands.entity(inside).despawn();
+                near.trains = None;
             }
         } else if away < INSIDE_M && near.inside.is_none() && near.building.is_none() {
             let (laid, station) = (Arc::clone(laid), near.station);
@@ -258,9 +294,42 @@ fn build(
         }
         if let Some(built) = finished(&mut near.building) {
             near.inside = Some(spawn_inside(commands, meshes, paints, root, built));
+            near.trains = Some(Trains::new(near.station, &laid.plan, era));
         }
     }
     more
+}
+
+/// Moves the trains of every station whose inside is drawn.
+fn run_trains(
+    net: &mut Network,
+    commands: &mut Commands,
+    assets: &mut Drawing,
+    era: Era,
+    clock_s: f64,
+    eye: DVec3,
+) {
+    let Some(paints) = &net.paints else {
+        return;
+    };
+    let mut frame = Frame {
+        commands,
+        meshes: &mut assets.meshes,
+        cars: &paints.cars,
+        plain: &paints.plain,
+        yard: &mut net.yard,
+        era,
+        clock_s,
+        eye,
+    };
+    for near in net.near.values_mut() {
+        if let (Some(trains), Some(laid), Some(inside)) =
+            (&mut near.trains, &near.laid, near.inside)
+        {
+            trains.run(&mut frame, &laid.plan, inside);
+        }
+    }
+    net.elevated.run_trains(&mut frame);
 }
 
 /// The task's result once it has one; the task is then gone.
@@ -338,6 +407,7 @@ fn publish(net: &Network, underground: &mut Underground, obstacles: &mut SubwayO
     underground.stations.0 = laid().flat_map(|l| l.rooms.iter().cloned()).collect();
     obstacles.street = laid()
         .flat_map(|l| l.plan.over_street(&l.obstacles).copied())
+        .chain(net.elevated.solid())
         .collect();
     obstacles.inside = laid().flat_map(|l| l.obstacles.iter().copied()).collect();
 }
@@ -365,6 +435,7 @@ impl Paints {
                 ..unlit.clone()
             }),
             plain: materials.add(unlit),
+            cars: CarPaints::new(materials),
         }
     }
 }
@@ -400,7 +471,6 @@ mod tests {
     use super::*;
     use crate::fly_camera::FlyState;
     use crate::terrain::tests::scene::{region, scene_app};
-    use bevy::math::DVec3;
 
     fn run_until(app: &mut App, done: impl Fn(&World) -> bool) -> bool {
         (0..600).any(|_| {
@@ -440,6 +510,44 @@ mod tests {
         app.world_mut()
             .remove_resource::<crate::region::ActiveRegion>();
         assert!(run_until(&mut app, |w| rooms(w) == 0), "the region is gone");
+    }
+
+    #[test]
+    fn trains_come_and_go_while_the_fly_is_near() {
+        use crate::audio::SoundTake;
+        use crate::scene::obstacles::mobile::Body;
+        // Over Canal Street's platforms.
+        let grid = region(40.7188, -74.0005, 1950, |_, _| 5.);
+        let mut app = scene_app(&grid);
+        app.init_resource::<Underground>()
+            .init_resource::<SubwayObstacles>()
+            .init_resource::<FlyState>()
+            .insert_resource(Time::<()>::default())
+            .add_systems(Update, sync);
+        app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(0., 7., 0.);
+        let mut cars = app.world_mut().query::<(&Body, &Transform, &Visibility)>();
+        let mut takes = app.world_mut().query::<&SoundTake>();
+        let mut step = |app: &mut App, by: f32| {
+            let by = std::time::Duration::from_secs_f32(by);
+            app.world_mut().resource_mut::<Time>().advance_by(by);
+            app.update();
+            let at: Vec<_> = cars.iter(app.world()).map(|(_, t, _)| *t).collect();
+            (at, takes.iter(app.world()).count())
+        };
+        let come = (0..2_000).any(|_| {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+            step(&mut app, 0.05).0.len() > 5
+        });
+        assert!(come, "no train came");
+        // Some move, and each train is heard.
+        let (before, _) = step(&mut app, 0.05);
+        let (after, heard) = step(&mut app, 0.05);
+        assert!(heard > 0 && heard <= after.len() / 3);
+        assert_ne!(before, after);
+
+        // From high over the street there is nothing to see of them.
+        app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(0., 200., 0.);
+        assert_eq!(step(&mut app, 0.05), (Vec::new(), 0));
     }
 
     #[test]

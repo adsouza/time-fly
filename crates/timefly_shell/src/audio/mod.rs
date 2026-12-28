@@ -42,6 +42,7 @@ pub mod place;
 pub mod retry;
 pub mod streets;
 pub mod synth;
+pub mod takes;
 pub mod underwater;
 
 use bevy::ecs::system::SystemParam;
@@ -55,6 +56,7 @@ use std::{sync::Arc, time::Duration};
 pub use cues::{Cue, Voice};
 pub use mix::{SoundKey, SoundKind, SoundSettings};
 pub use place::{Carried, SoundAt, SoundLoop, play_at};
+pub use takes::SoundTake;
 
 use crate::fly_camera::{BumpSurface, FlyBumped};
 use crate::scene::RegionCamera;
@@ -141,6 +143,7 @@ impl Plugin for SoundPlugin {
             .add_message::<crate::time::TimeChanged>()
             .init_resource::<place::CueBank>()
             .init_resource::<place::Loops>()
+            .init_resource::<takes::Takes>()
             .init_resource::<beds::BedBank>()
             .init_resource::<beds::BedMix>()
             .init_resource::<beds::Playing>()
@@ -156,10 +159,15 @@ impl Plugin for SoundPlugin {
                     sound_keys,
                     apply_volume.run_if(resource_exists_and_changed::<SoundSettings>),
                     play_bumps,
-                    place::preload,
-                    place::play_one_shots,
-                    place::follow_carriers,
-                    place::run_loops,
+                    (
+                        place::preload,
+                        place::play_one_shots,
+                        place::follow_carriers,
+                        place::run_loops,
+                        takes::load,
+                        takes::run,
+                    )
+                        .chain(),
                     beds::preload,
                     retry::retry_failed,
                     beds::sense,

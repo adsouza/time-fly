@@ -2898,6 +2898,23 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * 1978 stands for "the 1970s", when the last car floats ran.
 * Heights are read off photographs against the mapped outlines. The float bridges under the gantries are guesses, and the barges aren't modelled.
 
+### The Sturgeons at Pier 26 (rank 2100)
+
+* The plan gives where everything stands. Of the sizes only the fishes' lengths are published, so their heights, and each post's height and lean, are guesses.
+* The game's shore ends the pier's deck short of the real one, so the playground's east half stands on footings.
+
+### The Pipefish at Chelsea Waterside (rank 2101)
+
+* The page says 35 m for the fish and its drawing 60 feet. The plan's scale gives about 26 m, which the game uses.
+* The heights of the fish and the hill are guesses. The water maze at the play area's north end isn't modelled.
+
+### River Run Playground (rank 2102)
+
+* The plan gives every place. Heights are guesses, as are the climbers' shapes and colours and which swings have buckets.
+* The plan shows the sand pit's outline but not its figures. The dragon, the fish, the turtle and the river god lie where one photograph seems to have them, and the hidden caves are only hinted at.
+* 1999 is the sand pit's date. When the river was laid isn't published: the flagpole is of 1997.
+* The words cut into the paving, "Adirondack Mountains" round the fountain and "New York Harbor" at the river's mouth, aren't drawn. The comfort station is the city's mapped building.
+
 ### New York's outdoor pools of 1936 (rank 2097)
 
 * Eleven pools opened between 24 June and 17 August 1936. Each stage has the year of an opening, a closing, a rebuilding or a change of use, though the slider stops at only a few of them.

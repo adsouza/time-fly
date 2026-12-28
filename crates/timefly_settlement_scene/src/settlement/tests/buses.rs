@@ -20,7 +20,7 @@ const TOWN: i32 = 3;
 
 /// The traffic lights along the streets about the region's centre.
 fn lights(basis: &FrameBasis, lat: f64, lon: f64) -> Vec<DVec2> {
-    let net = london();
+    let net = Town::at(lat, lon).unwrap().streets();
     let mut out = Vec::new();
     for run in net.near(lat, lon, 900.0) {
         let path = net.path(run, basis).unwrap_or_default();
@@ -93,11 +93,12 @@ fn town(app: &mut App, basis: &FrameBasis, lat: f64, lon: f64) {
     }
 }
 
-const OXFORD_CIRCUS: (f64, f64) = (51.5155, -0.1417);
-
 /// A paved town about Oxford Circus in `year`, with the fly in its middle.
 fn london_app(year: i32) -> App {
-    let (lat, lon) = OXFORD_CIRCUS;
+    app_at(51.5155, -0.1417, year)
+}
+
+fn app_at(lat: f64, lon: f64, year: i32) -> App {
     let grid = scene_tests::region(lat, lon, year, |_, _| ROAD_M);
     let mut app = scene_tests::scene_app(&grid);
     app.init_resource::<SettlementTiles>()
@@ -223,6 +224,35 @@ fn every_age_has_its_own_buses_and_changes_the_signals_drawn() {
 }
 
 #[test]
+fn karachis_minibuses_play_their_songs_as_they_race_by() {
+    for year in [1991, present()] {
+        let mut app = app_at(24.861, 67.018, year);
+        let (mut coming, mut going) = (0, 0);
+        for _ in 0..400 {
+            app.update();
+            let mut sounds = app.world_mut().query::<(&SoundLoop, Has<Body>)>();
+            for (sound, on_body) in sounds.iter(app.world()) {
+                assert_eq!(sound.voice.cue == Cue::FilmSong, on_body);
+                coming += usize::from(on_body && sound.voice.rate > 1.01);
+                going += usize::from(on_body && sound.voice.rate < 0.99);
+            }
+        }
+        assert!(coming > 20 && going > 20, "{year}: {coming} {going}");
+        let found = found(&mut app);
+        assert_eq!(found.len(), 1, "{year}: {found:?}");
+        assert!(found[&Find::bus(Kind::Minibus)] > 8, "{year}: {found:?}");
+        // An engine and a song each, for the nearest.
+        assert_eq!(count::<SoundLoop>(&mut app), 2 * HEARD);
+    }
+    // The minibuses before them were plain vans.
+    let mut app = app_at(24.861, 67.018, 1974);
+    for _ in 0..40 {
+        app.update();
+    }
+    assert_eq!(count::<Body>(&mut app), 0);
+}
+
+#[test]
 fn horses_step_and_wheels_roll_as_a_horse_bus_goes() {
     let mut app = london_app(1900);
     let mut gaits = std::collections::HashSet::new();
@@ -231,7 +261,7 @@ fn horses_step_and_wheels_roll_as_a_horse_bus_goes() {
     for _ in 0..600 {
         app.update();
         let buses = app.world().resource::<Buses>();
-        let teams = buses.town.iter().flat_map(|t| t.drawn.values());
+        let teams = buses.local.iter().flat_map(|l| l.drawn.values());
         let Some(team) = teams.filter_map(|d| d.team.as_ref()).next() else {
             continue;
         };

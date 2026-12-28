@@ -20,8 +20,10 @@ use crate::scene::RoadMeshSystems;
 use crate::scene::{PlantTileSystems, PlantViewSystems};
 pub use timefly_settlement::finishes;
 pub mod buses;
+mod courts;
 mod crowds;
 mod golf;
+pub mod homes;
 mod kites;
 pub use timefly_settlement::kits;
 mod livestock;
@@ -45,6 +47,7 @@ mod subway_stairs;
 pub mod survey;
 pub mod textures;
 pub mod tiles;
+pub mod trucks;
 
 #[cfg(test)]
 mod layout_tests;
@@ -121,18 +124,21 @@ impl Plugin for SettlementPlugin {
                 (
                     kites::fly,
                     playgrounds::draw,
-                    playgrounds::spray_fountains,
+                    playgrounds::spray_water,
                     oilfields::draw,
+                    courts::draw,
                     marina::draw,
                     street_detail::draw,
                 )
                     .after(SettlementTileSystems)
                     .before(RenderOriginSystems),
             )
+            .add_plugins(homes::HomesPlugin)
             .init_resource::<buses::Buses>()
+            .init_resource::<trucks::Trucks>()
             .add_systems(
                 Update,
-                buses::drive
+                (buses::drive, trucks::drive)
                     .after(crate::terrain::TerrainSceneSystems)
                     .before(crate::scene::obstacles::ObstacleSystems),
             )

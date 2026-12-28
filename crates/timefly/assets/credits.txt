@@ -251,12 +251,19 @@ Streetcars and trams
   https://opendatacommons.org/licenses/odbl/1-0/
   Filtered, simplified and indexed tracks with dates, direction and vehicle styles.
 
-London's bus streets
+The bus streets of London and Karachi
   (c) OpenStreetMap contributors. https://www.openstreetmap.org/copyright
   OpenFreeMap, (c) OpenMapTiles.
-  The separate data/buses/london.bin database is available under ODbL 1.0.
+  The separate databases data/buses/london.bin and karachi.bin are available under ODbL 1.0.
   https://opendatacommons.org/licenses/odbl/1-0/
   Main streets with their direction, bus stops and traffic lights.
+
+Highways without trucks
+  (c) OpenStreetMap contributors. https://www.openstreetmap.org/copyright
+  Overture Maps Foundation. https://overturemaps.org
+  The separate data/trucks/bans.bin database is available under ODbL 1.0.
+  https://opendatacommons.org/licenses/odbl/1-0/
+  The highways and slip roads that trucks may not use.
 
 Railway tracks
   (c) OpenStreetMap contributors via Protomaps, RailGlobe, BBBike and Geofabrik.

@@ -17,8 +17,13 @@
 //!   boats touch within one (`Timetable`), none ever do. A round's start is moved until it
 //!   keeps clear of those before it, and a round that never does is left out.
 //! - **Berths** (`berths`): where boats lie along the walls out of everyone's way.
+//! - **Lakes** ([`on_pond`]): loops about open water, in no lane.
 //! - **Pools** ([`pool_traffic`]): a landmark's pool has no network, but one course and its berths,
 //!   both given.
+
+mod ponds;
+
+pub use ponds::{Lake, on_pond};
 
 use std::collections::{BinaryHeap, HashMap, HashSet};
 
@@ -410,7 +415,7 @@ impl Pose {
 
     /// Whether hulls `a` at `self` and `b` at `other` come within `clear_m` of each other, as
     /// boxes a little shorter than the pointed hulls in them.
-    fn meets(&self, a: &Hull, other: &Pose, b: &Hull, clear_m: f64) -> bool {
+    pub(super) fn meets(&self, a: &Hull, other: &Pose, b: &Hull, clear_m: f64) -> bool {
         let between = other.at_m - self.at_m;
         let far = (a.length_m + b.length_m) / 2.0 + clear_m;
         if between.length_squared() > far * far {
@@ -455,6 +460,9 @@ pub struct Round {
     pub offset_s: f64,
     /// How far round (m) a boat is each second of its lap; none at a steady speed.
     diary: Vec<f64>,
+    /// A boat's place and its heading each second of its lap, on a round that isn't one line
+    /// (a ferry's, which backs off its berths). It has no points then.
+    log: Vec<[f32; 4]>,
 }
 
 /// The spacing (m) of a round's points.
@@ -481,11 +489,59 @@ impl Round {
             lap_s: 1.0,
             offset_s: 0.0,
             diary: Vec::new(),
+            log: Vec::new(),
         }
+    }
+
+    /// A round of the poses in `log`, one a second.
+    pub(super) fn logged(log: &[Pose], offset_s: f64) -> Round {
+        let row = |p: &Pose| [p.at_m.x, p.at_m.y, p.heading.x, p.heading.y].map(|x| x as f32);
+        Round {
+            points: Vec::new(),
+            along_m: Vec::new(),
+            length_m: log.len() as f64,
+            lap_s: log.len() as f64,
+            offset_s,
+            diary: Vec::new(),
+            log: log.iter().map(row).collect(),
+        }
+    }
+
+    /// The logged pose `t` seconds into a lap, and the speed (m/s) it goes ahead at.
+    fn log_at(&self, t: f64) -> (Pose, f64) {
+        let n = self.log.len();
+        let k = (t as usize).min(n - 1);
+        let row = |k: usize| {
+            let [x, z, u, v] = self.log[k % n].map(f64::from);
+            (DVec2::new(x, z), DVec2::new(u, v))
+        };
+        let ((a, from), (b, to)) = (row(k), row(k + 1));
+        let share = t - k as f64;
+        let heading = from.lerp(to, share).normalize_or(from);
+        let pose = Pose {
+            at_m: a.lerp(b, share),
+            heading,
+        };
+        (pose, (b - a).dot(heading))
     }
 
     pub fn points(&self) -> &[DVec2] {
         &self.points
+    }
+
+    /// Whether it is a log of poses, as a ferry's is.
+    pub fn is_logged(&self) -> bool {
+        !self.log.is_empty()
+    }
+
+    /// Whether a boat's middle ever comes within `near_m` of `at`.
+    pub fn passes(&self, at: DVec2, near_m: f64) -> bool {
+        let logged = self
+            .log
+            .iter()
+            .map(|[x, z, ..]| DVec2::new(f64::from(*x), f64::from(*z)));
+        let mut all = self.points.iter().copied().chain(logged);
+        all.any(|p| p.distance_squared(at) < near_m * near_m)
     }
 
     /// How many boats are on it, a headway apart.
@@ -502,8 +558,12 @@ impl Round {
         self.points[k].lerp(self.points[(k + 1) % self.points.len()], t)
     }
 
-    /// A hull `length_m` long with its middle `s` metres round.
+    /// A hull `length_m` long at the place `s` that [`Round::travel`] gives: with its middle that
+    /// many metres round, or that many seconds into a logged lap.
     pub fn pose(&self, s: f64, length_m: f64) -> Pose {
+        if !self.log.is_empty() {
+            return self.log_at(s).0;
+        }
         let arm = length_m * RIDES_AT;
         let (bow, stern) = (self.at(s + arm), self.at(s - arm));
         Pose {
@@ -512,9 +572,13 @@ impl Round {
         }
     }
 
-    /// How far round (m) boat `k` is at `elapsed_s`, and how fast it goes (m/s).
+    /// How far round (m, or s on a logged round) boat `k` is at `elapsed_s`, and how fast it goes
+    /// (m/s; less than 0 astern).
     pub fn travel(&self, k: u32, headway_s: f64, elapsed_s: f64) -> (f64, f64) {
         let t = (elapsed_s + self.offset_s + f64::from(k) * headway_s).rem_euclid(self.lap_s);
+        if !self.log.is_empty() {
+            return (t, self.log_at(t).1);
+        }
         if self.diary.is_empty() {
             let speed = self.length_m / self.lap_s;
             return (t * speed, speed);
@@ -689,6 +753,17 @@ impl Timetable {
             }
         }
         false
+    }
+
+    /// Puts boats lying at `poses` on the water for good.
+    fn lay(&mut self, poses: &[Pose], hull: &Hull) {
+        for p in poses {
+            let c = cell(p.at_m);
+            for t in 0..self.seconds() {
+                self.at.entry((t, c)).or_default().push((*p, *hull));
+            }
+            self.ever.entry(c).or_default().push((*p, *hull));
+        }
     }
 
     fn enter(&mut self, round: &Round, fleet: &Fleet) {
@@ -901,7 +976,7 @@ pub struct Service<'a> {
     pub name: &'a str,
     pub hull: Hull,
     pub speed_mps: f64,
-    /// Boats per 100 km of canal.
+    /// Boats per 100 km of canal, or of a lake's shore.
     pub traffic_per_100km: f64,
     /// The channel (its index) it goes up and down as a water bus, and its stages.
     pub line: Option<(usize, &'a [DVec2])>,

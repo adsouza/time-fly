@@ -4,10 +4,12 @@
 pub mod aerial;
 pub mod buses;
 pub mod cable;
+pub mod elevated;
 pub mod escalator;
 pub mod historical;
 pub mod stock;
 pub mod subway;
+pub mod trucks;
 
 use crate::{
     deep_time::CalendarYear,

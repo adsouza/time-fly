@@ -69,13 +69,13 @@ impl Group {
         let mut mesh = Structure::default();
         for support in &self.supports {
             let span = support.span;
-            let clear = |top: Vec3, rise: f32| {
+            let clear = |top: Vec3, rise: f32, reach: f32| {
                 // Compare in the roads' region frame, with the same vertical
                 // reach as the track check, including the space for vehicles.
                 let Vec3 { x, y, z } = self.in_region(top);
                 let [low, high] = urban::clearance_heights(y, rise);
                 let center = Vec3::new(x, (low + high) * 0.5, z);
-                let half = Vec3::new(span.footprint(), (high - low) * 0.5, span.footprint());
+                let half = Vec3::new(reach, (high - low) * 0.5, reach);
                 !road_faces.iter().any(|faces| {
                     faces.iter().any(|face| {
                         if span.street(y, rise, face) {
@@ -86,9 +86,10 @@ impl Group {
                     })
                 })
             };
-            if clear(span.a, span.rise[0]) {
+            let mut feet = span.feet();
+            if feet.all(|(aside, reach)| clear(span.a + span.side * aside, span.rise[0], reach)) {
                 let foot = span.foot(self.in_region(span.a), span.rise[0], road_faces);
-                let arch = support.arch && clear(span.b, span.rise[1]);
+                let arch = support.arch && clear(span.b, span.rise[1], span.footprint());
                 mesh.urban_support(support, arch, foot);
             }
         }

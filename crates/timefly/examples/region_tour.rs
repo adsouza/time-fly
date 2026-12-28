@@ -96,11 +96,20 @@
 //! `--bus=D[,AZ]` does the same for the London bus nearest the region's centre when the buses
 //! first come, `AZ` degrees round from astern (default 60) and `0.25 D` above the road.
 //!
+//! `--truck=D[,AZ[,K]]` does the same for the container truck nearest the region's centre (of
+//! those with livery number `K`, if given).
+//!
 //! `--camp=D[,AZ]`, anywhere among the arguments, keeps the fly `D` metres from the foragers'
 //! camp nearest the region's centre, `AZ` degrees clockwise from north of it (default 180, so
 //! looking north) and `0.35 D` above the ground there, facing it. Camps stand about 20 km apart
 //! at random, so no place can be named for one. The shaded shot waits as for a boat, and a
 //! `region tour camp` line logs where it is.
+//!
+//! `--home=ROOM[,K]`, anywhere among the arguments, takes the fly into the home that opens nearest
+//! the region's centre with such a room (`living`, `kitchen`, `bed`, `bath`, `hall`, `one` for a
+//! house of one room), or into the `K`th nearest (from 0), and holds it there, looking across the
+//! room. `mirror` holds it before a looking glass. Hover low (an `AGL_M` of 12 or so) over a town.
+//! Nothing of the UI is drawn over these shots. A `region tour home` line logs where.
 //!
 //! `--stream=AGL[,HALF_WIDTH[,rapids]]`, anywhere among the arguments, holds the fly `AGL` metres
 //! over a briskly flowing river near the region's centre, no more than `HALF_WIDTH` metres
@@ -122,7 +131,8 @@
 //! shot waits for it as for a boat. With a `DEPTH` below 0 the fly is held in the air south of that
 //! home, half again as far as it is high, facing it. Nothing of the UI is drawn over these shots.
 //! A `region tour beside` line logs where. With a negative `DEPTH` it is seen from the air: one
-//! that walks on the shore is named as `SeaTurtle ashore`.
+//! that walks on the shore is named as `SeaTurtle ashore`, a dinosaur on its own as `Browser roaming`
+//! (what `Ancient` calls it) and hunters with their prey as `Hunt`.
 //!
 //! `--render-scale=S`, anywhere among the arguments, pins the region view's render scale at `S`
 //! (0.25 to 1) as the game's flag does (M4 Task 13d); absent, it adapts to the load. Every saved
@@ -353,6 +363,8 @@ use timefly::scene::obstacles::{NearObstacles, NearTreeTops};
 use timefly::scene::{GlobeCamera, GlobeRenderStatus};
 use timefly::settlement::SettlementTiles;
 use timefly::settlement::buses::Buses;
+use timefly::settlement::homes::{HomeRooms, Role};
+use timefly::settlement::trucks::Trucks;
 use timefly::sky::RegionSky;
 use timefly::terrain::{
     NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainPatch, TerrainScene, TerrainSettings,
@@ -376,7 +388,6 @@ use timefly_core::region::frame::RegionFrame;
 use timefly_core::region::grid::{RIBBON_NONE_M, RegionGrid, RegionSpec};
 use timefly_core::region::tidal_rivers;
 use timefly_core::terrain::{blended_surface_m, blended_water};
-use timefly_core::transport::buses::drive::Pose;
 use timefly_core::vegetation::bed_life::Habitat;
 use timefly_core::vegetation::kinds::SizeClass;
 
@@ -900,6 +911,7 @@ type Skim<'w, 's> = (
         Option<Res<'w, BoatFollow>>,
         Option<Res<'w, AloftFollow>>,
         Option<Res<'w, CampFollow>>,
+        Option<Res<'w, HomeView>>,
         Option<Res<'w, UnderView>>,
         Option<Res<'w, Beside>>,
         Option<Res<'w, BesideMet>>,
@@ -975,7 +987,7 @@ fn tour(
 ) {
     let (nav, mut fly, region, time, provenance) = flight;
     let ((near, tops), mut bumped, plants, held) = skim;
-    let (settlements, boat, aloft, camp, under, beside, met, files) = held;
+    let (settlements, boat, aloft, camp, home, under, beside, met, files) = held;
     let beside = beside.zip(met);
     let bumps: Vec<FlyBumped> = bumped.read().copied().collect();
     for b in &bumps {
@@ -1104,6 +1116,7 @@ fn tour(
                     && boat.as_deref().is_none_or(|b| b.ready(now))
                     && aloft.as_deref().is_none_or(|a| a.ready(now))
                     && camp.as_deref().is_none_or(|c| c.ready(now))
+                    && home.as_deref().is_none_or(|h| h.ready(now))
                     && beside.as_ref().is_none_or(|(_, met)| met.ready(now)))
                     || now - tour.since
                         >= SETTLE_SECS
@@ -2582,7 +2595,7 @@ fn follow_boat(
 
 /// `--airship=D[,AZ[,ID]]`, `--warplane=D[,AZ[,ID]]` or `--balloon=D[,AZ]`: the fly held `D`
 /// metres from an aircraft that flies by the clock, a little below it and facing it. Or
-/// `--bus=D[,AZ]`: from a bus, and above it.
+/// `--bus=D[,AZ]` or `--truck=D[,AZ[,K]]`: from a bus or a truck, and above it.
 #[derive(Resource, Clone, Debug, PartialEq)]
 struct AloftFollow {
     craft: Craft,
@@ -2603,13 +2616,28 @@ enum Craft {
     Warplane(Option<String>),
     /// The bus of this number, once one is chosen, its azimuth round from astern.
     Bus(Option<u32>),
+    /// The same for the truck of this number, of those with a livery.
+    Truck(Option<u32>, Option<usize>),
+}
+
+/// The one of `poses` with the number `chosen`, or the one nearest the region's centre, whose
+/// number is `chosen` from then on. Its middle, and its yaw.
+fn on_road(
+    chosen: &mut Option<u32>,
+    poses: impl Iterator<Item = (u32, DVec3, DVec3)> + Clone,
+) -> Option<(DVec3, f64)> {
+    let held = poses.clone().find(|(id, ..)| Some(*id) == *chosen);
+    let far = |p: &(u32, DVec3, DVec3)| p.1.xz().length();
+    let (id, at, ahead) = held.or_else(|| poses.min_by(|a, b| far(a).total_cmp(&far(b))))?;
+    *chosen = Some(id);
+    Some((at, (-ahead.z).atan2(ahead.x)))
 }
 
 impl AloftFollow {
     /// The argument that asks for one, if `arg` is that.
     fn parse(arg: &str) -> Option<Result<AloftFollow, String>> {
         let (kind, value) = arg.strip_prefix("--")?.split_once('=')?;
-        if !["airship", "warplane", "balloon", "bus"].contains(&kind) {
+        if !["airship", "warplane", "balloon", "bus", "truck"].contains(&kind) {
             return None;
         }
         let raw: Vec<&str> = value.split(',').collect();
@@ -2622,6 +2650,13 @@ impl AloftFollow {
             "airship" => (Craft::Airship(id), 3, 60.0),
             "warplane" => (Craft::Warplane(id), 3, 60.0),
             "bus" => (Craft::Bus(None), 2, 60.0),
+            "truck" => {
+                let livery = id.map(|k| k.parse::<usize>().map_err(|_| ()));
+                let Ok(livery) = livery.transpose() else {
+                    return Some(Err(format!("bad {arg:?}: a livery is a number")));
+                };
+                (Craft::Truck(None, livery), 3, 60.0)
+            }
             _ => (Craft::Balloon, 2, 0.0),
         };
         let distance = number(0).flatten().filter(|d| *d > 0.0);
@@ -2634,8 +2669,8 @@ impl AloftFollow {
             }),
             _ => Err(format!(
                 "bad {arg:?}: want --airship=<metres>[,<degrees>[,<id>]], \
-                     --warplane=<metres>[,<degrees>[,<id>]], --balloon=<metres>[,<degrees>] \
-                     or --bus=<metres>[,<degrees>]"
+                     --warplane=<metres>[,<degrees>[,<id>]], --balloon=<metres>[,<degrees>], \
+                     --bus=<metres>[,<degrees>] or --truck=<metres>[,<degrees>[,<livery>]]"
             )),
         })
     }
@@ -2646,7 +2681,12 @@ impl AloftFollow {
     }
 
     /// Where the craft is at `now` (s), and the level way out from it to the fly.
-    fn pose(&mut self, grid: &RegionGrid, buses: &Buses, now: f64) -> Option<(DVec3, DVec3)> {
+    fn pose(
+        &mut self,
+        grid: &RegionGrid,
+        (buses, trucks): (&Buses, &Trucks),
+        now: f64,
+    ) -> Option<(DVec3, DVec3)> {
         let ground = |p: DVec2| f64::from(blended_surface_m(grid, p.x, p.y));
         let azimuth = self.azimuth_deg.to_radians();
         let (at, turn) = match &mut self.craft {
@@ -2674,19 +2714,17 @@ impl AloftFollow {
                 (at, std::f64::consts::FRAC_PI_2 - azimuth)
             }
             Craft::Bus(chosen) => {
-                let from_centre = |p: &Pose| p.at.xz().length();
-                let (id, pose) =
-                    buses
-                        .poses()
-                        .find(|(id, _)| Some(*id) == *chosen)
-                        .or_else(|| {
-                            buses
-                                .poses()
-                                .min_by(|(_, a), (_, b)| from_centre(a).total_cmp(&from_centre(b)))
-                        })?;
-                *chosen = Some(id);
-                let yaw = (-pose.ahead.z).atan2(pose.ahead.x);
-                (pose.at, yaw + std::f64::consts::PI + azimuth)
+                let poses = buses.poses().map(|(id, p)| (id, p.at, p.ahead));
+                let (at, yaw) = on_road(chosen, poses)?;
+                (at, yaw + std::f64::consts::PI + azimuth)
+            }
+            Craft::Truck(chosen, livery) => {
+                let ours = |shown: usize| livery.is_none_or(|k| k == shown);
+                let poses = trucks.poses().filter(|(_, shown, _)| ours(*shown));
+                // Its middle is behind the pin its trailer turns on.
+                let poses = poses.map(|(id, _, p)| (id, p.at - p.ahead * 3.0, p.ahead));
+                let (at, yaw) = on_road(chosen, poses)?;
+                (at, yaw + std::f64::consts::PI + azimuth)
             }
         };
         Some((at, DVec3::new(turn.cos(), 0.0, -turn.sin())))
@@ -2698,16 +2736,17 @@ fn follow_aloft(
     real: Res<Time<Real>>,
     time: Res<Time<Virtual>>,
     scene: Option<Res<timefly::terrain::TerrainScene>>,
-    buses: Res<Buses>,
+    (buses, trucks): (Res<Buses>, Res<Trucks>),
     fly: Option<ResMut<FlyState>>,
 ) {
     let (Some(mut fly), Some(scene)) = (fly, scene) else {
         return;
     };
-    let Some((at, out)) = follow.pose(&scene.grid, &buses, time.elapsed_secs_f64()) else {
+    let Some((at, out)) = follow.pose(&scene.grid, (&buses, &trucks), time.elapsed_secs_f64())
+    else {
         return;
     };
-    let rise = if matches!(follow.craft, Craft::Bus(_)) {
+    let rise = if matches!(follow.craft, Craft::Bus(_) | Craft::Truck(..)) {
         0.25
     } else {
         -0.1
@@ -2795,6 +2834,117 @@ fn follow_camp(
         info!(lat, lon, local = ?camp, "region tour camp");
     }
     if let Some((at, yaw)) = follow.pose {
+        fly.pos_m = at;
+        fly.yaw = yaw;
+    }
+}
+
+/// `--home=ROOM[,K]`: the fly held in a room of an open home, or before its looking glass.
+#[derive(Resource, Clone, Debug, PartialEq)]
+struct HomeView {
+    /// `None` for a looking glass.
+    role: Option<Role>,
+    /// Which of them, by nearness to the region's centre.
+    nth: usize,
+    /// The fly's place and yaw once it is in.
+    pose: Option<(DVec3, f32)>,
+    /// When (real seconds) it went in.
+    posed_at: Option<f32>,
+}
+
+impl HomeView {
+    /// How long (s) the homes nearby are given to open before one is chosen.
+    const OPENING_SECS: f32 = 6.0;
+    /// How far (m) before a glass the fly is held.
+    const BEFORE_GLASS_M: f64 = 0.45;
+
+    fn ready(&self, now: f32) -> bool {
+        self.pose.is_some() && self.posed_at.is_some_and(|at| now - at >= BOAT_SETTLE_SECS)
+    }
+
+    /// Where the fly is held in `home`, and what it faces.
+    fn poses(&self, home: &HomeRooms) -> Vec<(DVec3, DVec3)> {
+        let Some(role) = self.role else {
+            return (home.glasses.iter())
+                .map(|(middle, front)| {
+                    let front = front.as_dvec3();
+                    let aside = front.cross(DVec3::Y) * 0.12;
+                    let at = *middle + front * Self::BEFORE_GLASS_M + aside;
+                    (at - DVec3::Y * 0.05, *middle)
+                })
+                .collect();
+        };
+        let rooms = home.rooms.iter().filter(|(r, _)| *r == role);
+        rooms
+            .map(|(_, r)| {
+                let [a, b] = r.ends;
+                let across = (b - a).cross(DVec3::Y).normalize_or_zero() * r.half_width_m;
+                let up = DVec3::Y * (0.62 * r.height_m).min(1.6);
+                let at = a.lerp(b, 0.36) + across * 0.3 + up;
+                (at, b - across * 0.6 + up * 0.7)
+            })
+            .collect()
+    }
+}
+
+/// `--home`'s flag, taken out of the arguments.
+fn take_home_flag(argv: &mut Vec<String>) -> Result<Option<HomeView>, String> {
+    let Some(i) = argv.iter().position(|a| a.starts_with("--home=")) else {
+        return Ok(None);
+    };
+    let flag = argv.remove(i);
+    let bad = || format!("bad {flag:?}: want --home=<room>[,<which>]");
+    let raw = &flag["--home=".len()..];
+    let (room, nth) = raw.split_once(',').unwrap_or((raw, "0"));
+    let role = match room {
+        "mirror" => None,
+        "living" => Some(Role::Living),
+        "kitchen" => Some(Role::Kitchen),
+        "bed" => Some(Role::Bed),
+        "bath" => Some(Role::Bath),
+        "hall" => Some(Role::Hall),
+        "one" => Some(Role::One),
+        _ => return Err(bad()),
+    };
+    Ok(Some(HomeView {
+        role,
+        nth: nth.parse().map_err(|_| bad())?,
+        pose: None,
+        posed_at: None,
+    }))
+}
+
+fn stay_at_home(
+    mut view: ResMut<HomeView>,
+    real: Res<Time<Real>>,
+    settlements: Option<Res<SettlementTiles>>,
+    homes: Query<&HomeRooms>,
+    fly: Option<ResMut<FlyState>>,
+) {
+    let Some(mut fly) = fly else {
+        return;
+    };
+    let now = real.elapsed_secs();
+    if view.pose.is_none() {
+        if homes.is_empty() || !settlements.is_some_and(|s| s.settled()) {
+            return;
+        }
+        let since = *view.posed_at.get_or_insert(now);
+        if now - since < HomeView::OPENING_SECS {
+            return;
+        }
+        let mut poses: Vec<(DVec3, DVec3)> = homes.iter().flat_map(|h| view.poses(h)).collect();
+        let far = |p: &(DVec3, DVec3)| p.0.xz().length();
+        poses.sort_by(|a, b| far(a).total_cmp(&far(b)));
+        let Some(&(at, to)) = poses.get(view.nth) else {
+            return;
+        };
+        let out = at - to;
+        view.pose = Some((at, out.x.atan2(out.z) as f32));
+        view.posed_at = Some(now);
+        info!(of = poses.len(), local = ?at, "region tour home");
+    }
+    if let Some((at, yaw)) = view.pose {
         fly.pos_m = at;
         fly.yaw = yaw;
     }
@@ -3250,7 +3400,7 @@ fn keep_beside(
     });
 }
 
-/// Takes the UI off the view while `--beside` shows an animal.
+/// Takes the UI off the view while `--beside` shows an animal, or `--home` a room.
 fn hide_ui(mut roots: Query<&mut Node, Without<ChildOf>>) {
     for mut root in &mut roots {
         if root.display != Display::None {
@@ -3472,6 +3622,7 @@ struct ShotSpec {
     boat_follow: Option<BoatFollow>,
     aloft_follow: Option<AloftFollow>,
     camp_follow: Option<CampFollow>,
+    home: Option<HomeView>,
     stream: Option<StreamView>,
     under: Option<UnderView>,
     beside: Option<Beside>,
@@ -3482,7 +3633,7 @@ struct ShotSpec {
 }
 
 /// The usage line.
-const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--game-cache] [--eye-agl=M] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
+const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--game-cache] [--eye-agl=M] [--home=ROOM[,K]] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
      [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|lowpath|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
      [--from-shot <json>]\n   or: region_tour --batch <shots.txt> [--show-window] [--game-cache]";
 
@@ -3596,6 +3747,7 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
             _ => return Err(format!("bad {flag:?}: want --camp=<metres>[,<degrees>]")),
         };
     }
+    let home = take_home_flag(&mut argv)?;
     let stream = take_stream_flag(&mut argv)?;
     let under = take_under_flag(&mut argv)?.map(|under| UnderView {
         look_along: heading_deg.is_none(),
@@ -3807,6 +3959,7 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
         boat_follow,
         aloft_follow,
         camp_follow,
+        home,
         stream,
         under,
         beside,
@@ -4216,6 +4369,9 @@ fn main() -> AppExit {
             follow_camp
                 .run_if(resource_exists::<CampFollow>)
                 .before(FlySystems::Step),
+            stay_at_home
+                .run_if(resource_exists::<HomeView>)
+                .before(FlySystems::Step),
             hold_over_stream
                 .run_if(resource_exists::<StreamView>)
                 .before(FlySystems::Step),
@@ -4252,6 +4408,9 @@ fn main() -> AppExit {
     if let Some(follow) = first.camp_follow.clone() {
         app.insert_resource(follow);
     }
+    if let Some(view) = first.home.clone() {
+        app.insert_resource(view);
+    }
     if let Some(view) = first.stream {
         app.insert_resource(view);
     }
@@ -4271,7 +4430,9 @@ fn main() -> AppExit {
     app.add_systems(
         PostUpdate,
         hide_ui
-            .run_if(resource_exists::<Beside>)
+            .run_if(|beside: Option<Res<Beside>>, home: Option<Res<HomeView>>| {
+                beside.is_some() || home.is_some()
+            })
             .after(bevy::ui::UiSystems::Content)
             .before(bevy::ui::UiSystems::Layout),
     );
@@ -4445,6 +4606,7 @@ fn start_shot(
     commands.remove_resource::<BoatFollow>();
     commands.remove_resource::<AloftFollow>();
     commands.remove_resource::<CampFollow>();
+    commands.remove_resource::<HomeView>();
     commands.remove_resource::<StreamView>();
     commands.remove_resource::<UnderView>();
     commands.remove_resource::<Beside>();
@@ -4459,6 +4621,9 @@ fn start_shot(
     }
     if let Some(view) = shot.macro_view {
         commands.insert_resource(view);
+    }
+    if let Some(view) = &shot.home {
+        commands.insert_resource(view.clone());
     }
     if let Some(view) = shot.stream {
         commands.insert_resource(view);
@@ -4627,7 +4792,10 @@ mod tests {
         assert_eq!(jet.craft, Craft::Warplane(Some("blue-angels".into())));
         let bus = parse("--bus=25").unwrap();
         assert_eq!((bus.azimuth_deg, bus.craft), (60.0, Craft::Bus(None)));
+        let truck = parse("--truck=30,-70,2").unwrap();
+        assert_eq!(truck.craft, Craft::Truck(None, Some(2)));
         for bad in [
+            "--truck=30,40,red",
             "--bus=25,40,11",
             "--airship=",
             "--airship=0",
@@ -4650,6 +4818,19 @@ mod tests {
         assert_eq!(near.region.snapshot, YearsBp(300_000.0));
         assert_eq!(camp("--camp=40,90").azimuth_deg, 90.0);
         for bad in ["--camp=", "--camp=0", "--camp=80,x", "--camp=80,90,1"] {
+            assert!(spec(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_home_is_entered_by_its_room() {
+        let spec = |flag: &str| parse_batch(&format!("out 800x600 48,2,0 a shaded {flag}"), &[]);
+        let home = |flag: &str| spec(flag).unwrap()[0].1.home.clone().unwrap();
+        let bath = home("--home=bath");
+        assert_eq!((bath.role, bath.nth), (Some(Role::Bath), 0));
+        let glass = home("--home=mirror,2");
+        assert_eq!((glass.role, glass.nth), (None, 2));
+        for bad in ["--home=", "--home=attic", "--home=bed,x"] {
             assert!(spec(bad).is_err(), "{bad}");
         }
     }

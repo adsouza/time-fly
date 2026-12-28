@@ -63,19 +63,22 @@ fn a_real_download_is_asked_for_again_only_when_its_failure_may_pass() {
 }
 
 #[test]
-fn pins_match_the_compiled_railway_index() {
+fn each_tile_in_the_compiled_railway_index_has_a_pin() {
+    let index = include_bytes!("../../../timefly/assets/railways/index.bin");
+    let used = index.iter().filter(|&&used| used != 0).count();
+    assert_eq!(RAILWAY_TILES.len(), used);
+    for (id, &used) in index.iter().enumerate() {
+        let tile = format!("railways/{id}.rail");
+        assert_eq!(RAILWAY_TILES.contains_key(Path::new(&tile)), used != 0);
+    }
+    // Never where only the newest build's tiles are.
+    let url = asset_url("railways/525.rail");
+    assert!(url.starts_with("https://raw.githubusercontent.com/adsouza/time-fly-data/"));
+    assert!(url.ends_with("/railways/525.rail"));
     let pins: Index =
         serde_json::from_str(include_str!("../../../../data/native_downloads.json")).unwrap();
-    let index = include_bytes!("../../../timefly/assets/railways/index.bin");
-    assert_eq!(pins.len(), 1 + index.iter().filter(|&&b| b != 0).count());
-    assert!(pins.contains_key(Path::new(TILE_MANIFEST_PATH)));
-    for (id, &used) in index.iter().enumerate() {
-        assert_eq!(
-            pins.contains_key(Path::new(&format!("railways/{id}.rail"))),
-            used != 0
-        );
-    }
-    for entry in pins.values() {
+    assert!(pins.keys().eq([Path::new(TILE_MANIFEST_PATH)]));
+    for entry in pins.values().chain(RAILWAY_TILES.values()) {
         assert!(entry.bytes > 0);
         assert_eq!(entry.sha256.len(), 64);
         assert!(entry.sha256.bytes().all(|b| b.is_ascii_hexdigit()));
@@ -253,7 +256,7 @@ fn only_the_pinned_manifest_enables_its_generation() {
 }
 
 #[test]
-#[ignore = "downloads production assets from GitHub Pages"]
+#[ignore = "downloads production assets from GitHub Pages and Time Fly Data"]
 fn pages_then_offline() {
     let tmp = tempfile::tempdir().unwrap();
     for online in [true, false] {
@@ -268,7 +271,8 @@ fn pages_then_offline() {
             timefly_core::formats::read_tfgrid(&bytes).unwrap();
         }
         let rail = read_patiently(&reader, "railways/525.rail");
-        assert_eq!(pin(&rail), reader.pins[Path::new("railways/525.rail")]);
+        assert_eq!(pin(&rail), RAILWAY_TILES[Path::new("railways/525.rail")]);
+        timefly_railways::Tile::parse(rail).unwrap();
     }
 }
 

@@ -33,11 +33,19 @@ const HORSE_LINES: [(&str, &str); 5] = [
     ("PARAGON", "BRIXTON"),
     ("TIMES", "PECKHAM"),
 ];
+/// The W-11 between New Karachi and Keamari, by way of Saddar and the Merewether Tower.
+const KARACHI: [(&str, &str); 4] = [
+    ("W-11", "KEAMARI"),
+    ("W-11", "NEW KARACHI"),
+    ("W-11", "SADDAR"),
+    ("W-11", "TOWER"),
+];
 
 /// What the buses of `kind` say: a number, or a line's name, and an end of the route.
 pub fn routes(kind: Kind) -> &'static [(&'static str, &'static str)] {
     match kind {
         Kind::LowFloor => &TODAY,
+        Kind::Minibus => &KARACHI,
         _ if kind.has_horses() => &HORSE_LINES,
         _ => &LAST_CENTURY,
     }
@@ -47,7 +55,8 @@ const AMBER: [u8; 3] = [255, 176, 40];
 const GOLD: [u8; 3] = [214, 170, 84];
 
 /// The letters' rows from the top, three dots each, the left one first.
-const LETTERS: [(char, [u8; 5]); 31] = [
+const LETTERS: [(char, [u8; 5]); 32] = [
+    ('-', [0b000, 0b000, 0b111, 0b000, 0b000]),
     ('1', [0b010, 0b110, 0b010, 0b010, 0b111]),
     ('2', [0b111, 0b001, 0b111, 0b100, 0b111]),
     ('3', [0b111, 0b001, 0b111, 0b001, 0b111]),
@@ -226,6 +235,16 @@ fn signs_of(kind: Kind) -> Signs {
                 ink: Paint::Fixed(BLACK),
             }
         }
+        // Across the crest, over the front door and over the back window.
+        Kind::Minibus => Signs {
+            boards: vec![
+                board([end + 0.02, 2.37, 0.0], FRONT, [0.86, 0.3], Name, 0.05),
+                board([-end - 0.01, 2.37, 0.0], BACK, [0.8, 0.3], Name, 0.046),
+                board([0.9, 2.42, -side - 0.01], LEFT, [1.5, 0.24], End, 0.032),
+            ],
+            board: Some(WHITE),
+            ink: Paint::Fixed(RED),
+        },
         Kind::Knifeboard | Kind::GardenSeat => {
             let body = horses::body(kind).expect("a horse bus");
             let x = (body.front + body.back) / 2.0;
