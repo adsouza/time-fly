@@ -71,6 +71,7 @@ bundle check without `--remote-osm`.
 | Mangrove forests (region vegetation, Holocene) | [ESA WorldCover](https://esa-worldcover.org) 2021 (v200) 10 m mangrove class (Zanaga et al. 2022, doi:10.5281/zenodo.7254221) via [Overture Maps](https://overturemaps.org) base theme `type=land_cover`, release 2026-11-18.0; see [Mangrove forests](#mangrove-forests) | CC BY 4.0 (`vegetation/mangroves.bin`) | [Mangrove bake](../tools/bakers/bake_mangroves.py), fetched by the web build |
 | Shore ground (sand, shingle or rock, Holocene) | [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, via [Overture Maps](https://overturemaps.org) base theme `type=land`, release 2026-11-18.0; see [Shore ground](#shore-ground) | ODbL 1.0 ([`terrain/shore_ground.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/shore_ground.bin)) | [Shore ground bake](../tools/bakers/bake_shore_ground.py), fetched by the web build |
 | Forests and their kind of trees (region vegetation, 1991 and Present; kinds through the Holocene) | ESA Climate Change Initiative Land Cover plant functional type maps v2.0.81, 1992 and 2020 (300 m; Harper et al. 2023, doi:10.5285/26a0f46c95ee4c29b5c650b129aab788) from the [CEDA Archive](https://catalogue.ceda.ac.uk/uuid/313854aedcb04a5eb56f711401a87396); see [Forests](#forests) | Free for educational and scientific use with the credit "© ESA Climate Change Initiative - Land Cover led by UCLouvain (2017)" (`vegetation/forests.bin`) | [Forest bake](../tools/bakers/bake_forests.py), fetched by the web build |
+| Stars and constellations (polar nights) | Yale Bright Star Catalogue, 5th revised edition (Hoffleit & Warren 1991), from [YaleBrightStarCatalog](https://github.com/brettonw/YaleBrightStarCatalog); constellation lines from [d3-celestial](https://github.com/ofrohn/d3-celestial); see [Stars](#stars) | MIT and BSD 3-Clause (notices in `credits.txt`; [`sky/stars.json`](sky/stars.json)) | [Star bake](../tools/bakers/bake_stars.py), compiled in |
 | Tree heights (region vegetation, Holocene) | Meta and World Resources Institute global 1 m canopy height map (Tolan et al. 2024, doi:10.1016/j.rse.2023.113888; imagery mostly 2018–2020), 10° aggregate tiles' `p95` layer from [AWS open data](https://registry.opendata.aws/dataforgood-fb-forests/); see [Tree heights](#tree-heights) | CC BY 4.0, © Meta and World Resources Institute (`vegetation/tree_heights.bin`) | [Tree height bake](../tools/bakers/bake_tree_heights.py), fetched by the web build |
 | Lake island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0, cut at the lake's level with [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA); Toronto's dates cited per piece; see [Lake shores](#lake-shores) | ODbL 1.0, separate database (`hydrology/lake_shores.bin`, `hydrology/lake_shores.json`) | [Lake shore bake](../tools/bakers/bake_lake_shores.py) |
 | Lake outlines (every lake on the lake map) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; Natural Earth 1:10m lakes 5.0.0 (public domain) where OpenStreetMap lacks a lake; see [Lake outlines](#lake-outlines) | ODbL 1.0, separate database (`hydrology/lake_outlines.bin`) | [Lake outline bake](../tools/bakers/bake_lake_outlines.py) |
@@ -920,6 +921,25 @@ forest field (`timefly_core::vegetation::forests`):
   terrain turns the canopy toward the conifers' or the broadleaf green as that share passes or
   falls short of the biome's own. Older stops keep the climate and HYDE for how much forest
   stands; a kind of forest follows its climate and soil more than its clearing.
+
+## Stars
+
+[`sky/stars.json`](sky/stars.json) holds the 2,893 stars that a polar night shows: those of the Yale
+Bright Star Catalogue down to magnitude 5.5, and every fainter one that a constellation's line
+ends on. Each row is the J2000 right ascension and declination (degrees), the drift east and north
+(arcseconds a year), the V magnitude and the B-V colour, brightest first. `figures` holds the 88
+constellations' lines from d3-celestial, each a chain of rows; every end lies within 0.05° of its
+star. The bake pins both sources by commit:
+
+```sh
+cd tools/bake && uv run --locked python ../bakers/bake_stars.py --raw-dir ../../data/raw/stars
+```
+
+The game moves the stars to each date itself (`timefly_core::heavens::stars`): the axis' 25,772-year
+swing for every star, and each star's own drift. The drift is taken as a straight line, so the
+constellations' lines are left out beyond 300,000 years, and from a million years on the sky is made
+up. How bright and where the auroras are is a painter's choice round the measured shape of the
+auroral oval, not a forecast.
 
 ## Tree heights
 

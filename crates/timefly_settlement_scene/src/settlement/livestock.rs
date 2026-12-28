@@ -1,7 +1,7 @@
 //! Livestock in farm stockyards. The pen's building owns the animals, so they
 //! stream, hide and unload with it. Which animals a farm keeps follows
 //! [`herded`]: no pen is laid out where none were herded yet.
-use super::tiles::{PlacedBuilding, PlatformFace};
+use super::tiles::PlacedBuilding;
 use crate::scene::TERRAIN_LAYER;
 use crate::scene::obstacles::mobile::Body;
 use crate::scene::obstacles::mobile::animal_body;
@@ -13,19 +13,36 @@ use bevy::{
 };
 use timefly_core::{
     discoveries::Find,
-    geo::{geo_to_latlon, render_to_geo},
     region::grid::RegionGrid,
     settlement::{
-        architecture::Design,
-        farms::{Livestock, herded},
+        farms::Livestock,
+        troughs::{Holds, pen_troughs, places, size_for},
     },
 };
 use timefly_landmarks::geometry::{Builder, oval, profile, shaded_mesh, shaded_mesh_in, taper};
+use timefly_settlement::troughs::{facing, pen_animal, pen_floor_m};
 
 /// Coats per species, mixed by each animal's seed.
 const COATS: usize = 3;
-/// Poses per coat: standing, then grazing (head down to the grass, or rooting or pecking).
-const POSES: usize = 2;
+
+/// How an animal holds its head.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Pose {
+    Standing,
+    /// Head down to the grass, or rooting or pecking.
+    Grazing,
+    /// Drinking or feeding, its muzzle just inside the rim of its kind's trough.
+    AtTrough,
+}
+
+impl Pose {
+    const ALL: [Self; 3] = [Self::Standing, Self::Grazing, Self::AtTrough];
+}
+const POSES: usize = Pose::ALL.len();
+/// How far (m) under a trough's rim the muzzle of an animal at it dips.
+const DIP_M: f32 = 0.05;
+/// How steeply (radians) a head hangs into a trough, where the neck lets it.
+const HANG: f32 = 1.0;
 
 #[derive(Resource)]
 pub(super) struct LivestockAssets {
@@ -201,8 +218,7 @@ pub(super) fn load(
         .iter()
         .map(|coats| {
             std::array::from_fn(|coat| {
-                [false, true]
-                    .map(|graze| AnimalMesh::new(coats[coat].mesh(graze, false), &mut meshes))
+                Pose::ALL.map(|pose| AnimalMesh::new(coats[coat].mesh(pose, false), &mut meshes))
             })
         })
         .collect();
@@ -296,6 +312,8 @@ struct Beast {
     bow: f32,
     /// The height the grazing muzzle reaches for (m).
     ground: f32,
+    /// The height it reaches for in a trough (m).
+    trough: f32,
 }
 
 fn layer(layers: &mut Vec<(Builder, [u8; 3])>, colour: [u8; 3]) -> &mut Builder {
@@ -325,17 +343,34 @@ impl Beast {
 
     /// The neck's and head's turns (radians, about +z: negative bows forward and down) for
     /// the pose: none standing; grazing, the neck by `bow` and the head on until the muzzle
-    /// reaches `ground`, or points straight down if it can't.
-    fn turns(&self, graze: bool) -> (f32, f32) {
-        if !graze {
-            return (0., 0.);
+    /// reaches `ground`, or points straight down if it can't; at a trough, the neck only as far
+    /// as leaves the head hanging into it.
+    fn turns(&self, pose: Pose) -> (f32, f32) {
+        match pose {
+            Pose::Standing => (0., 0.),
+            Pose::Grazing => (self.bow, self.nod(self.bow, self.ground)),
+            Pose::AtTrough => {
+                let h = self.muzzle - self.poll;
+                let hangs = |neck: f32| h.y.atan2(h.x) + self.nod(neck, self.trough);
+                let neck = (0..=20)
+                    .map(|i| self.bow * i as f32 / 20.)
+                    .min_by(|a, b| {
+                        (hangs(*a) + HANG)
+                            .abs()
+                            .total_cmp(&(hangs(*b) + HANG).abs())
+                    })
+                    .unwrap_or(self.bow);
+                (neck, self.nod(neck, self.trough))
+            }
         }
-        let neck = self.bow;
+    }
+
+    /// The head's turn that brings the muzzle to the height `to` with the neck turned by `neck`.
+    fn nod(&self, neck: f32, to: f32) -> f32 {
         let poll = self.pivot + Quat::from_rotation_z(neck) * (self.poll - self.pivot);
         let h = self.muzzle - self.poll;
-        let aim = h.y.atan2(h.x);
-        let reach = ((self.ground - poll.y) / h.length()).clamp(-1., 1.).asin();
-        (neck, reach - aim)
+        let reach = ((to - poll.y) / h.length()).clamp(-1., 1.).asin();
+        reach - h.y.atan2(h.x)
     }
 
     /// The standing animal's height (m), which its parts drawn on their own are shaded by.
@@ -365,7 +400,7 @@ impl Beast {
 
     /// How the neck and head turn to graze.
     fn rig(&self) -> Rig {
-        let (neck, head) = self.turns(true);
+        let (neck, head) = self.turns(Pose::Grazing);
         Rig {
             pivot: self.pivot,
             poll: self.poll,
@@ -376,16 +411,16 @@ impl Beast {
 
     /// The muzzle's tip in the pose.
     #[cfg(test)]
-    fn muzzle_at(&self, graze: bool) -> Vec3 {
-        let (neck, head) = self.turns(graze);
+    fn muzzle_at(&self, pose: Pose) -> Vec3 {
+        let (neck, head) = self.turns(pose);
         let poll = self.pivot + Quat::from_rotation_z(neck) * (self.poll - self.pivot);
         poll + Quat::from_rotation_z(head) * (self.muzzle - self.poll)
     }
 
     /// The animal in the pose, with its swishing tail at rest if `tail` (the tail is otherwise
     /// a mesh of its own).
-    fn mesh(&self, graze: bool, tail: bool) -> Mesh {
-        let (neck, head) = self.turns(graze);
+    fn mesh(&self, pose: Pose, tail: bool) -> Mesh {
+        let (neck, head) = self.turns(pose);
         let (bend, nod) = (Quat::from_rotation_z(neck), Quat::from_rotation_z(head));
         let poll = self.pivot + bend * (self.poll - self.pivot);
         let mut layers: Vec<(Builder, [u8; 3])> = self.body.clone();
@@ -905,7 +940,7 @@ fn llama(coat: [u8; 3]) -> Beast {
 /// `kind`'s model in its `coat`th coat.
 fn model(kind: Livestock, coat: usize) -> Beast {
     let (hide, trim) = coat_colours(kind, coat);
-    match kind {
+    let mut beast = match kind {
         Livestock::Cattle | Livestock::Zebu | Livestock::Buffalo => bovine(kind, hide, trim),
         Livestock::Sheep => sheep(hide, trim),
         Livestock::Goat => goat(hide, trim),
@@ -913,7 +948,9 @@ fn model(kind: Livestock, coat: usize) -> Beast {
         Livestock::Chicken => chicken(hide, trim),
         Livestock::Horse => horse(hide, trim),
         Livestock::Llama => llama(hide),
-    }
+    };
+    beast.trough = size_for(kind).height - DIP_M;
+    beast
 }
 
 /// The animal each stockyard among `buildings` (region-local) keeps on `grid`,
@@ -922,17 +959,10 @@ pub(super) fn pens(
     grid: &RegionGrid,
     buildings: &[PlacedBuilding],
 ) -> std::collections::BTreeMap<usize, Livestock> {
-    let frame = grid.spec.frame();
     buildings
         .iter()
         .enumerate()
-        .filter(|(_, b)| Design::from_form(b.building.form) == Some(Design::Stockyard))
-        .filter_map(|(i, b)| {
-            let [x, z] = b.building.footprint.centre;
-            let (lat, lon) = geo_to_latlon(render_to_geo(frame.local_to_dir(x, z)));
-            let kinds = herded(lat, lon, grid.spec.snapshot);
-            (!kinds.is_empty()).then(|| (i, kinds[b.seed as usize % kinds.len()]))
-        })
+        .filter_map(|(i, b)| Some((i, pen_animal(grid, b)?)))
         .collect()
 }
 
@@ -942,9 +972,18 @@ fn mix(mut n: u32) -> u32 {
     n ^ (n >> 16)
 }
 
-/// Spots (x, z in metres from the pen's centre, along its axes) and headings
-/// for a pen of half-size `half`, kept off the fence and from each other.
-fn spots(kind: Livestock, half: [f32; 2], seed: u32) -> Vec<(Vec2, f32)> {
+/// Where an animal stands in its pen: its place (x, z in metres from the pen's centre, along its
+/// axes) and heading, and whether that is at a trough.
+#[derive(Clone, Copy, Debug)]
+struct Spot {
+    at: Vec2,
+    yaw: f32,
+    trough: bool,
+}
+
+/// The spots of a pen of half-size `half`: a few of the animals at its troughs, and the others
+/// kept off the fence, the troughs and each other.
+fn spots(kind: Livestock, half: [f32; 2], seed: u32) -> Vec<Spot> {
     let (count, gap, body) = match kind {
         Livestock::Cattle | Livestock::Zebu => (3 + mix(seed) % 3, 2.6, 1.3),
         Livestock::Buffalo => (3 + mix(seed) % 3, 2.8, 1.4),
@@ -956,19 +995,67 @@ fn spots(kind: Livestock, half: [f32; 2], seed: u32) -> Vec<(Vec2, f32)> {
         Livestock::Llama => (4 + mix(seed) % 3, 1.6, 0.8),
     };
     let room = Vec2::new(half[0] - body - 0.4, half[1] - body - 0.4);
-    let mut out: Vec<(Vec2, f32)> = Vec::new();
+    if room.min_element() <= 0. {
+        return Vec::new();
+    }
+    let mut out = at_troughs(kind, half, seed);
+    // At least one is always loose in the pen.
+    out.truncate(count as usize - 1);
     for i in 0..count * 8 {
-        if out.len() as u32 >= count || room.min_element() <= 0. {
+        if out.len() as u32 >= count {
             break;
         }
         let r = mix(seed.wrapping_add(i * 7919));
         let unit = |shift: u32| ((r >> shift) % 1000) as f32 / 999. * 2. - 1.;
-        let p = Vec2::new(unit(0) * room.x, unit(10) * room.y);
-        if out.iter().all(|(q, _)| q.distance(p) > gap) {
-            out.push((p, (r % 628) as f32 * 0.01));
+        let at = Vec2::new(unit(0) * room.x, unit(10) * room.y);
+        if out.iter().all(|s| s.at.distance(at) > gap) && off_troughs(kind, half, at, body) {
+            out.push(Spot {
+                at,
+                yaw: (r % 628) as f32 * 0.01,
+                trough: false,
+            });
         }
     }
     out
+}
+
+/// The animals drinking (one or two) and feeding (up to two) at a pen's troughs.
+fn at_troughs(kind: Livestock, half: [f32; 2], seed: u32) -> Vec<Spot> {
+    let r = mix(seed ^ 0x7206);
+    pen_troughs(kind, half.map(f64::from))
+        .into_iter()
+        .flat_map(|t| {
+            let count = match t.holds {
+                Holds::Water => 1 + r % 2,
+                Holds::Feed => (r >> 8) % 3,
+            };
+            let at = Vec2::new(t.at[0] as f32, t.at[1] as f32);
+            let yaw = t.yaw as f32;
+            places(kind, t.size.length.into(), count as usize)
+                .into_iter()
+                .map(move |[along, back]| {
+                    let p = Quat::from_rotation_y(yaw) * Vec3::new(along as f32, 0., back as f32);
+                    Spot {
+                        at: at + p.xz(),
+                        yaw: facing(yaw),
+                        trough: true,
+                    }
+                })
+        })
+        .collect()
+}
+
+/// Whether an animal reaching `body` m from its middle, at `p` in the pen, is clear of its troughs.
+fn off_troughs(kind: Livestock, half: [f32; 2], p: Vec2, body: f32) -> bool {
+    pen_troughs(kind, half.map(f64::from)).iter().all(|t| {
+        let from = Vec3::new(p.x - t.at[0] as f32, 0., p.y - t.at[1] as f32);
+        let local = Quat::from_rotation_y(-t.yaw as f32) * from;
+        let beyond = Vec2::new(
+            local.x.abs() - t.size.length / 2.,
+            local.z.abs() - t.size.width / 2.,
+        );
+        beyond.max(Vec2::ZERO).length() > body
+    })
 }
 
 /// Stand the pen's animals inside `building`'s fence, under a pivot that undoes
@@ -998,64 +1085,75 @@ pub(super) fn stock(
     let half = b.building.footprint.half.map(|h| h as f32);
     let floor_m = b.ground_m + super::tiles::BUILDING_EMBED_M;
     let turn = Quat::from_rotation_y(b.building.footprint.yaw as f32);
-    for (i, (p, yaw)) in spots(kind, half, b.seed).into_iter().enumerate() {
-        let rise = rise_m(b, turn, p, ground_at, floor_m);
+    let centre = b.building.footprint.centre;
+    for (i, spot) in spots(kind, half, b.seed).into_iter().enumerate() {
+        let p = Vec3::new(spot.at.x, 0., spot.at.y);
+        let at = turn * p;
+        let ground = ground_at(centre[0] + f64::from(at.x), centre[1] + f64::from(at.z));
+        let rise = pen_floor_m(b, ground) - floor_m;
+        let r = mix(b.seed ^ i as u32);
+        let pose = if spot.trough {
+            Pose::AtTrough
+        } else {
+            loose_pose(r)
+        };
         stand(
             commands,
             assets,
             pivot,
-            kind,
-            mix(b.seed ^ i as u32),
-            Transform::from_xyz(p.x, rise, p.y).with_rotation(Quat::from_rotation_y(yaw)),
+            (kind, pose, r),
+            Transform::from_translation(p + Vec3::Y * rise)
+                .with_rotation(Quat::from_rotation_y(spot.yaw)),
         );
     }
 }
 
-/// How far above the pen's floor (`floor_m`) the ground at pen spot `p` lies (m): none on a
-/// raised site, which the animals stand on the top of.
-fn rise_m(
-    b: &PlacedBuilding,
-    turn: Quat,
-    p: Vec2,
-    ground_at: &impl Fn(f64, f64) -> f32,
-    floor_m: f32,
-) -> f32 {
-    let foundation = b.platform == PlatformFace::Foundation;
-    if b.platform_base_m.is_some() && !foundation {
-        return 0.0;
-    }
-    let [cx, cz] = b.building.footprint.centre;
-    let at = turn * Vec3::new(p.x, 0., p.y);
-    let ground = ground_at(cx + f64::from(at.x), cz + f64::from(at.z)) - floor_m;
-    // A foundation's top fills the pen where the hill falls away under it.
-    if foundation {
-        ground.max(b.ground_m - floor_m)
-    } else {
-        ground
+/// The pose of an animal loose in its pen, from its `r`.
+fn loose_pose(r: u32) -> Pose {
+    [Pose::Standing, Pose::Grazing][(r >> 8) as usize % 2]
+}
+
+/// Stands the horses at a street's trough ([`Piece::Trough`](timefly_settlement::street_detail::Piece))
+/// turned by `yaw`, each at its place in `at` (in `parent`'s own metres).
+pub(super) fn stand_at_trough(
+    commands: &mut Commands,
+    assets: &LivestockAssets,
+    parent: Entity,
+    at: impl Iterator<Item = Vec3>,
+    yaw: f32,
+) {
+    for p in at {
+        let r = mix(p.x.to_bits() ^ p.z.to_bits().rotate_left(16));
+        stand(
+            commands,
+            assets,
+            parent,
+            (Livestock::Horse, Pose::AtTrough, r),
+            Transform::from_translation(p).with_rotation(Quat::from_rotation_y(facing(yaw))),
+        );
     }
 }
 
-/// Stands one animal of `kind` under `pivot` at `pose`, its coat, pose and phases from `r`.
+/// Stands one animal of `kind` in `pose` under `pivot` at `place`, its coat and phases from `r`.
 fn stand(
     commands: &mut Commands,
     assets: &LivestockAssets,
     pivot: Entity,
-    kind: Livestock,
-    r: u32,
-    pose: Transform,
+    (kind, pose, r): (Livestock, Pose, u32),
+    place: Transform,
 ) {
-    let (coat, posture) = (r as usize % COATS, (r >> 8) as usize % POSES);
+    let coat = r as usize % COATS;
     let heads = assets.heads[kind as usize][coat].as_ref();
     let AnimalMesh(mesh, body) = match heads {
         Some(heads) => &heads.body,
-        None => &assets.meshes[kind as usize][coat][posture],
+        None => &assets.meshes[kind as usize][coat][pose as usize],
     };
     let animal = commands.spawn((
         Mesh3d(mesh.clone()),
         body.clone(),
         MeshMaterial3d(assets.hide.clone()),
         Spottable::new(Find::livestock(kind), if pecks(kind) { 0.5 } else { 1.8 }),
-        pose,
+        place,
         ChildOf(pivot),
         RenderLayers::layer(TERRAIN_LAYER),
         VisibilityRange {
@@ -1156,11 +1254,10 @@ pub fn sheet() -> Vec<(String, Mesh)> {
         .iter()
         .flat_map(|&kind| {
             (0..COATS).map(move |coat| {
-                let graze = coat == 1;
-                let pose = if graze { "grazing" } else { "standing" };
+                let pose = Pose::ALL[coat % POSES];
                 (
-                    format!("farm_{kind:?}_{coat}_{pose}"),
-                    model(kind, coat).mesh(graze, true),
+                    format!("farm_{kind:?}_{coat}_{pose:?}"),
+                    model(kind, coat).mesh(pose, true),
                 )
             })
         })
@@ -1173,8 +1270,8 @@ mod tests {
 
     #[test]
     fn standing_and_grazing_horses_leave_room_between_the_legs() {
-        for grazing in [false, true] {
-            let mut body = animal_body(&model(Livestock::Horse, 0).mesh(grazing, false));
+        for pose in Pose::ALL {
+            let mut body = animal_body(&model(Livestock::Horse, 0).mesh(pose, false));
             let mut obstacles = vec![];
             body.publish(default(), GlobalTransform::IDENTITY, 0., &mut obstacles);
             let hit = |x, y, z| {
@@ -1201,11 +1298,11 @@ mod tests {
         for kind in Livestock::ALL {
             for r in [0, 0x101, 0x9e37_79b9] {
                 let pen = world.spawn_empty().id();
-                let pose = Transform::from_xyz(2.0, 0.5, -1.0);
+                let place = Transform::from_xyz(2.0, 0.5, -1.0);
                 world
                     .run_system_once(
                         move |mut commands: Commands, assets: Res<LivestockAssets>| {
-                            stand(&mut commands, &assets, pen, kind, r, pose);
+                            stand(&mut commands, &assets, pen, (kind, loose_pose(r), r), place);
                         },
                     )
                     .unwrap();
@@ -1213,7 +1310,7 @@ mod tests {
                 let [animal] = animals[..] else {
                     panic!("{kind:?}: {animals:?}");
                 };
-                assert_eq!(world.get::<Transform>(animal), Some(&pose));
+                assert_eq!(world.get::<Transform>(animal), Some(&place));
                 assert_eq!(
                     world.get::<Spottable>(animal).unwrap().find,
                     Find::livestock(kind)
@@ -1245,15 +1342,15 @@ mod tests {
         for kind in Livestock::ALL {
             let gap = spots(kind, [9., 7.], 0)
                 .windows(2)
-                .map(|w| w[0].0.distance(w[1].0))
+                .map(|w| w[0].at.distance(w[1].at))
                 .fold(f32::INFINITY, f32::min)
                 .min(0.5);
             for seed in 0..32 {
                 let s = spots(kind, [9., 7.], seed);
                 assert!(s.len() >= 3, "{kind:?} {seed}");
-                for (i, (p, _)) in s.iter().enumerate() {
+                for (i, Spot { at: p, .. }) in s.iter().enumerate() {
                     assert!(p.x.abs() < 8.5 && p.y.abs() < 6.5);
-                    assert!(s[..i].iter().all(|(q, _)| q.distance(*p) >= gap));
+                    assert!(s[..i].iter().all(|q| q.at.distance(*p) >= gap));
                 }
             }
         }
@@ -1292,8 +1389,8 @@ mod tests {
             // The body without its tail is the whole animal less the tail.
             let count = |m: &Mesh| m.count_vertices();
             assert_eq!(
-                count(&beast.mesh(false, true)),
-                count(&beast.mesh(false, false)) + count(&tail)
+                count(&beast.mesh(Pose::Standing, true)),
+                count(&beast.mesh(Pose::Standing, false)) + count(&tail)
             );
         }
     }
@@ -1312,7 +1409,7 @@ mod tests {
         for coat in 0..COATS {
             let beast = model(Livestock::Chicken, coat);
             let parts = beast.parts();
-            let whole = beast.mesh(false, true).count_vertices();
+            let whole = beast.mesh(Pose::Standing, true).count_vertices();
             assert_eq!(parts.iter().map(Mesh::count_vertices).sum::<usize>(), whole);
             let rig = beast.rig();
             let near = |a: Vec3, b: Vec3| (a - b).length() < 1e-4;
@@ -1322,7 +1419,7 @@ mod tests {
             ));
             assert!(near(rig.neck(0.).transform_point(beast.poll), beast.poll));
             let beak = rig.head(1.).transform_point(beast.muzzle);
-            assert!(near(beak, beast.muzzle_at(true)), "{beak}");
+            assert!(near(beak, beast.muzzle_at(Pose::Grazing)), "{beak}");
             assert!(beak.y < 0.1 && beak.y > -0.01, "{beak}");
             for i in 0..=20 {
                 let down = i as f32 / 20.;
@@ -1341,22 +1438,71 @@ mod tests {
         for kind in Livestock::ALL {
             for coat in 0..COATS {
                 let beast = model(kind, coat);
-                for graze in [false, true] {
-                    let mesh = beast.mesh(graze, true);
+                for pose in Pose::ALL {
+                    let mesh = beast.mesh(pose, true);
                     let Some(bevy::mesh::VertexAttributeValues::Float32x3(p)) =
                         mesh.attribute(Mesh::ATTRIBUTE_POSITION)
                     else {
                         panic!("{kind:?} has no positions");
                     };
                     let low = p.iter().map(|q| q[1]).fold(f32::INFINITY, f32::min);
-                    assert!(low.abs() < 0.02, "{kind:?} {coat} {graze}: feet at {low}");
+                    assert!(low.abs() < 0.02, "{kind:?} {coat} {pose:?}: feet at {low}");
                     assert!(mesh.attribute(Mesh::ATTRIBUTE_COLOR).is_some());
                 }
-                let standing = beast.muzzle_at(false);
-                let grazing = beast.muzzle_at(true);
+                let standing = beast.muzzle_at(Pose::Standing);
+                let grazing = beast.muzzle_at(Pose::Grazing);
                 assert!(grazing.y < standing.y * 0.5, "{kind:?}: muzzle {grazing}");
                 assert!(grazing.y < 0.3, "{kind:?}: muzzle {grazing}");
                 assert!(grazing.y > -0.01, "{kind:?}: muzzle {grazing}");
+            }
+        }
+    }
+
+    /// Each kind that comes to a trough reaches into it from where the core stands it, its head
+    /// hanging over the rim.
+    #[test]
+    fn animals_at_a_trough_reach_into_it() {
+        use timefly_core::settlement::troughs::standing_room;
+        for kind in Livestock::ALL {
+            let Some([back, _]) = standing_room(kind) else {
+                continue;
+            };
+            let (size, beast) = (size_for(kind), model(kind, 0));
+            let muzzle = beast.muzzle_at(Pose::AtTrough);
+            assert!(
+                (muzzle.y - size.height + DIP_M).abs() < 0.02,
+                "{kind:?}: {muzzle}"
+            );
+            let off = muzzle.x - back as f32;
+            assert!(off.abs() < size.width / 2. - 0.08, "{kind:?}: {off} m off");
+            // The feet stay on the animal's side of it.
+            let hoof = (beast.body.iter().flat_map(|(b, _)| b.positions()))
+                .filter(|p| p.y < size.height)
+                .map(|p| p.x)
+                .fold(f32::MIN, f32::max);
+            assert!(hoof < back as f32 - size.width / 2., "{kind:?}: {hoof}");
+        }
+    }
+
+    #[test]
+    fn some_animals_come_to_the_troughs_and_the_rest_keep_clear() {
+        let half = [9., 7.];
+        for kind in Livestock::ALL {
+            for seed in 0..64 {
+                let all = spots(kind, half, seed);
+                let at = all.iter().filter(|s| s.trough).count();
+                let most = if pecks(kind) { 0 } else { 4 };
+                assert!(at <= most && at < all.len(), "{kind:?} {seed}: {at}");
+                assert_eq!(at == 0, pecks(kind), "{kind:?} {seed}");
+                for s in all.iter().filter(|s| !s.trough) {
+                    assert!(off_troughs(kind, half, s.at, 0.2), "{kind:?} {seed}");
+                }
+                // Each one at a trough faces it.
+                for s in all.iter().filter(|s| s.trough) {
+                    let ahead = Quat::from_rotation_y(s.yaw) * Vec3::X;
+                    let nose = s.at + ahead.xz() * model(kind, 0).muzzle_at(Pose::AtTrough).x;
+                    assert!(!off_troughs(kind, half, nose, 0.01), "{kind:?} {seed}");
+                }
             }
         }
     }

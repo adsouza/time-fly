@@ -1004,6 +1004,8 @@ pub struct TileJob {
     found: Vec<Site>,
     /// The sites fitted to the water, with their layouts.
     sites: Vec<(Site, Layout)>,
+    /// Where each seated site's buildings begin among `buildings`.
+    starts: Vec<usize>,
     buildings: Vec<PlacedBuilding>,
     playgrounds: Vec<crate::playgrounds::PlacedPlayground>,
     mapped_playgrounds: Vec<Playground>,
@@ -1053,12 +1055,13 @@ enum Stage {
     Done,
 }
 
-/// The walls of a tile's buildings that shops may stand on, the tops of its utility poles, and
-/// the doors of its tall buildings under their awnings.
+/// The walls of a tile's buildings that shops may stand on, the tops of its utility poles, the
+/// ground under its troughs, and the doors of its tall buildings under their awnings.
 #[derive(Clone)]
 struct ShopFit {
     walls: Vec<crate::street_detail::ShopWall>,
     poles: Vec<Vec3>,
+    troughs: SurveyGround,
     doors: Vec<crate::street_signs::canopies::Canopy>,
 }
 
@@ -1430,6 +1433,25 @@ fn blocked(
         || source.works.within_canal(centre, axis, half, bank_m)
 }
 
+/// Whether something `height_m` tall may stand on the open ground `rect` of a street.
+pub(crate) fn open_spot(
+    source: &SettlementSource,
+    survey: &crate::survey::Survey,
+    rect: &timefly_core::settlement::OrientedRect,
+    height_m: f32,
+) -> bool {
+    let thing = Building {
+        footprint: *rect,
+        height_m,
+        form: FORM_HOUSE,
+        material: MATERIAL_MONUMENT,
+    };
+    let skyline = source.mapped_skyline.read().unwrap();
+    // As a house of a street's row: it keeps off the mapped outlines, not the ground between.
+    !blocked(source, survey, &skyline.roofs, &thing, Band::StreetRow)
+        && !timefly_core::settlement::sites::water_crosses(&source.grid, rect)
+}
+
 /// The most of a surveyed house's side [`trim_to_quay`] takes off it.
 const QUAY_TRIM: f64 = 0.45;
 
@@ -1591,6 +1613,7 @@ impl TileJob {
             stage: Stage::Scan(Box::new(scan)),
             found: Vec::new(),
             sites: Vec::new(),
+            starts: Vec::new(),
             buildings: Vec::new(),
             playgrounds: Vec::new(),
             mapped_playgrounds: Vec::new(),
@@ -1933,6 +1956,7 @@ impl TileJob {
     ) -> Stage {
         let Some(pair) = self.sites.get(next) else {
             return if self.survey.detail.street() {
+                self.seat_troughs(source, basis);
                 self.find_fronts(source, basis)
             } else {
                 Stage::Done
@@ -1966,6 +1990,7 @@ impl TileJob {
             .map(|(j, _)| j)
             .collect();
         let seated_masses = vec![None; pair.1.masses.len()];
+        self.starts.push(self.buildings.len());
         Stage::Seat(Seating {
             index: next,
             walled,
@@ -2622,6 +2647,25 @@ impl TileJob {
         }
     }
 
+    /// Stands the tile's troughs ([`crate::troughs`]), clear of all that is placed by now.
+    fn seat_troughs(
+        &mut self,
+        source: &SettlementSource,
+        basis: &timefly_core::region::frame::FrameBasis,
+    ) {
+        let pieces = crate::troughs::pieces(&crate::troughs::Placed {
+            source,
+            basis,
+            survey: &self.survey,
+            buildings: &self.buildings,
+            starts: &self.starts,
+            sites: &self.sites,
+        });
+        for piece in pieces {
+            self.survey.lay_street_piece(piece);
+        }
+    }
+
     /// Finds where what hangs on the walls and stands by them goes, once every building stands:
     /// the awnings over tall buildings' doors, and the walls for the shops round them.
     fn find_fronts(
@@ -2645,6 +2689,7 @@ impl TileJob {
         Stage::Shops(ShopFit {
             walls,
             poles: collect_pole_tops(&self.survey.chunks),
+            troughs: crate::troughs::stood(self.survey.chunks.values().flat_map(|c| &c.street)),
             doors,
         })
     }
@@ -2700,6 +2745,7 @@ impl TileJob {
             source.grid.spec.snapshot.date(),
         );
         crate::street_signs::canopies::clear_doors(&mut pieces, &fit.doors);
+        pieces.retain(|front| !crate::troughs::hides(&fit.troughs, front));
         for piece in pieces {
             self.survey.lay_street_piece(piece);
         }
@@ -5381,7 +5427,7 @@ mod stream_tests {
         let make_part = |x: f64, z: f64, base: f32, height: f32| PendingElevated {
             building: Building {
                 form: FORM_HOUSE,
-                material: timefly_core::settlement::layout::MATERIAL_MONUMENT,
+                material: MATERIAL_MONUMENT,
                 height_m: height,
                 footprint: timefly_core::settlement::OrientedRect {
                     centre: [x, z],

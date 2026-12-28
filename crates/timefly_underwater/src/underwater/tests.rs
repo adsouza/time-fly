@@ -69,7 +69,7 @@ fn the_shade_floors_sink_with_the_daylight() {
     }
     // The air's fog has a real exponent, so nothing changes there.
     let (era, biome) = era_and_biome();
-    for night in [false, true] {
+    for night in [0.0, 1.0] {
         let (fog, _) = camera_look(era, biome, night);
         assert!(fog.directional_light_exponent > 0.0);
     }
@@ -242,7 +242,7 @@ fn app() -> App {
     world.spawn((
         RegionCamera,
         Transform::from_xyz(0.0, -4.0, 0.0),
-        camera_look(era, biome, false),
+        camera_look(era, biome, 0.0),
     ));
     world.spawn((
         TerrainSun,
@@ -258,10 +258,12 @@ fn app() -> App {
         .resource_mut::<Assets<SkyMaterial>>()
         .add(SkyMaterial {
             params: sky_params(era, biome),
+            night: default(),
         });
     let dome = world.spawn_empty().id();
     world.insert_resource(RegionSky {
         grid: grid.clone(),
+        night: 0.0,
         dome,
         material,
         era,
