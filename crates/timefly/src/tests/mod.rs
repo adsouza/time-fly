@@ -92,8 +92,16 @@ fn all_generated_textures_fit_the_budget() {
     let (colour, normal) = crate::settlement::textures::kit_texture_arrays();
     // The boats' woods and the crocodiles' skin have two layers each.
     let paint_bytes = 2 * layer_bytes() * (wood::Wood::ALL.len() + 1);
-    let total =
-        natural_bytes + paint_bytes + colour.data.unwrap().len() + normal.data.unwrap().len();
+    let home_bytes: usize = timefly_homes::patch::Surface::ALL
+        .into_iter()
+        .filter_map(timefly_homes::texture::texture)
+        .map(|(_, _, texels)| texels.len())
+        .sum();
+    let total = natural_bytes
+        + paint_bytes
+        + home_bytes
+        + colour.data.unwrap().len()
+        + normal.data.unwrap().len();
     assert!(total <= GENERATED_TEXTURE_BUDGET_BYTES, "{total}");
 }
 

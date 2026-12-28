@@ -97,6 +97,7 @@ def windows(*, include_models=True):
                 *((name, "model-") for name in heritage if name <= LATER_TOWNS_AFTER),
                 ("arctic.json", "arctic-"),
                 ("escalator-towns.json", "gap-"),
+                ("metro-downtowns.json", "downtown-"),
                 *((name, "model-") for name in heritage if name > LATER_TOWNS_AFTER),
             ]
         )

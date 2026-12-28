@@ -66,13 +66,18 @@ pub struct BedObstacles(pub Vec<Obstacle>);
 #[derive(Resource, Default)]
 pub struct LandmarkRooms(pub Vec<Obstacle>);
 
-/// The rooms under the region's ground that the fly may enter, each kind written by what draws it.
+/// The rooms under the region's ground, and in its houses, that the fly may enter, each kind
+/// written by what draws it.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub struct Underground {
     /// The landmarks' mines, published with their boxes.
     pub mines: Cavity,
     /// The subway stations near the fly.
     pub stations: Cavity,
+    /// The rooms of the homes that stand open near the fly. They are over the ground, but as in
+    /// a mine their floors are not the terrain's; the street outside is still near, so
+    /// [`Self::holds`] leaves them out.
+    pub homes: Cavity,
 }
 
 impl Underground {
@@ -84,7 +89,9 @@ impl Underground {
     ) -> impl Fn(f64, f64) -> f64 + 'a {
         static SOLID: Cavity = Cavity(Vec::new());
         let hollow = this.map_or(&SOLID, |u| {
-            if u.stations.contains(from) {
+            if Self::at_home(this, from) {
+                &u.homes
+            } else if u.stations.contains(from) {
                 &u.stations
             } else {
                 &u.mines
@@ -96,6 +103,13 @@ impl Underground {
     /// Whether the fly at `p` is in one of them.
     pub fn holds(this: Option<&Self>, p: DVec3) -> bool {
         this.is_some_and(|u| u.mines.contains(p) || u.stations.contains(p))
+    }
+
+    /// Whether the fly at `p` is in someone's home: over its floor, not in the open under a
+    /// house on stilts.
+    pub fn at_home(this: Option<&Self>, p: DVec3) -> bool {
+        let mut rooms = this.into_iter().flat_map(|u| &u.homes.0);
+        rooms.any(|r| p.y >= r.ends[0].y - 0.05 && r.contains(p))
     }
 }
 

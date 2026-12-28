@@ -191131,6 +191131,113 @@
         }
       ],
       "part_of": "newyorkcity-long-island-gantries-north"
+    },
+    {
+      "id": "newyorkcity-pier-26-sturgeons",
+      "rank": 2100,
+      "group": "newyorkcity-pier-26-sturgeons",
+      "name": "The Sturgeons at Pier 26",
+      "category": "parks & attractions",
+      "anchor": [40.7204, -74.01269],
+      "yaw_deg": 98,
+      "footprint": {
+        "rect": [33, 25]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 1.8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2024,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-pier-26-sturgeons"
+          },
+          "caption": "New York City, 2024",
+          "sources": [
+            "https://www.monstrum.dk/en/playground/sturgeons-pier-26 (opened January 2024; a 24 m Atlantic sturgeon and a 14.8 m shortnose sturgeon at thirty times life size; the plan drawing gives where both lie, the slides, nets, posts, shrimps, rubber balls and seats; photographs give the colours)",
+            "OpenStreetMap contributors (ODbL): the play area's outline, way 837626649",
+            "Builder's estimates: heights not given in the text, the lean and height of each post, and the pattern of the planks"
+          ],
+          "top_m": 9.3
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-chelsea-pipefish",
+      "rank": 2101,
+      "group": "newyorkcity-chelsea-pipefish",
+      "name": "The Pipefish at Chelsea Waterside",
+      "category": "parks & attractions",
+      "anchor": [40.749281, -74.007121],
+      "yaw_deg": 28,
+      "footprint": {
+        "rect": [25, 26]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2018,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-chelsea-pipefish"
+          },
+          "caption": "New York City, 2018",
+          "sources": [
+            "https://www.monstrum.dk/en/playground/pipefish (a hollow planked pipefish winding round a 7 m tower of three wooden bollards; the plan by Michael Van Valkenburgh Associates gives where the fish, the bollards, both slides, the sand and the oysters stand; photographs give the colours)",
+            "OpenStreetMap contributors (ODbL): the play area's place and bearing, way 491483504",
+            "Builder's estimates: the fish's height above the ground, the hill's height, and the sizes of the oysters; the water maze to the north is not drawn"
+          ],
+          "top_m": 7.6
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-river-run",
+      "rank": 2102,
+      "group": "newyorkcity-river-run",
+      "name": "River Run Playground",
+      "category": "parks & attractions",
+      "anchor": [40.787001, -73.982224],
+      "yaw_deg": 17.5,
+      "footprint": {
+        "rect": [68, 49]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1999,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-river-run"
+          },
+          "caption": "New York City, 1999",
+          "sources": [
+            "https://council.nyc.gov/gale-brewer/wp-content/uploads/sites/90/2025/08/DPR-River-Run-Playground-Proposed-Design-Sept-2025smaller.pdf (NYC Parks and Abel Bainnson Butz, 2025: the plan of what stands there today gives the river, the fountain in its basin named for the Adirondack Mountains, the round of New York Harbor, the sand pit, the swings, the climbers, benches, trees and lamps; photographs 8 to 10 give the look of the river, the fountain and the sand pit)",
+            "https://sandsong.com/concr.html (G. Augustine Lynas on his sand pit of 1999: 35 by 17 feet, concrete coloured and textured as sand; photographs of the river god, the dragon and the model he first showed)",
+            "https://www.westsiderag.com/2026/02/24/uws-river-run-playground-keeps-river-and-other-historic-elements-in-plans-approved-by-city (the river, the sand pit and the gate stay when the playground is rebuilt)",
+            "Builder's estimates: every height, where each figure of the sand pit lies along its rim, the climbers' shapes and colours, and which swings have buckets"
+          ],
+          "top_m": 10.4
+        }
+      ]
     }
   ]
 }

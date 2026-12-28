@@ -13,6 +13,7 @@ timefly_materials = { path = "../timefly_materials" }
 timefly_settlement = { path = "../timefly_settlement" }
 timefly_core = { path = "../timefly_core" }
 timefly_geom = { path = "../timefly_geom" }
+timefly_homes = { path = "../timefly_homes" }
 timefly_landmarks = { path = "../timefly_landmarks" }
 timefly_railways = { path = "../timefly_railways" }
 timefly_texgen = { path = "../timefly_texgen" }
