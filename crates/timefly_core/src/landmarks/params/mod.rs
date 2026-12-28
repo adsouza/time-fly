@@ -92,6 +92,8 @@ pub enum Params {
     KansaiTerminal(Empty),
     #[serde(rename = "khmer_temple")]
     KhmerTemple(khmer::Temple),
+    #[serde(rename = "high-roller")]
+    HighRoller(Empty),
     #[serde(rename = "kofun")]
     Kofun(sites::Kofun),
     #[serde(rename = "lattice_tower")]
@@ -256,6 +258,7 @@ impl Params {
             Params::Liberty(_) => "liberty",
             Params::Lighthouse(_) => "lighthouse",
             Params::LockFlight(_) => "lock_flight",
+            Params::HighRoller(_) => "high-roller",
             Params::LondonEye(_) => "london-eye",
             Params::LujiazuiTower(_) => "lujiazui-tower",
             Params::MarinaBaySands(_) => "marina_bay_sands",

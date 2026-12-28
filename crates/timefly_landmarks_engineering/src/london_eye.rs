@@ -6,70 +6,19 @@ use std::f32::consts::TAU;
 
 use crate::prelude::*;
 
-use super::models::{Collider, Lod, Model};
+use super::models::{Lod, Model};
+use super::wheels::{collide_beam, radial};
 
-const PODS: usize = 32;
+pub(crate) const PODS: usize = 32;
 const RIM: f32 = 60.0;
-const POD_ORBIT: f32 = 62.5;
-const HUB: Vec3 = Vec3::new(0.0, 70.35, 0.0);
-const POD_HALF: Vec3 = Vec3::new(2.5, 2.15, 4.0);
+pub(crate) const POD_ORBIT: f32 = 62.5;
+pub(crate) const HUB: Vec3 = Vec3::new(0.0, 70.35, 0.0);
+pub(crate) const POD_HALF: Vec3 = Vec3::new(2.5, 2.15, 4.0);
 const STEEL: [u8; 3] = [220, 223, 217];
 const GLASS: [u8; 3] = [109, 149, 164];
 
-/// A moving part of the Eye: the rim or one cabin.
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub enum Motion {
-    Rim,
-    Pod(usize),
-}
-
-impl Motion {
-    /// Where the part stands at `phase` ([`phase`]), in model space: its translation and
-    /// rotation.
-    pub fn pose(self, phase: f32) -> (Vec3, Quat) {
-        match self {
-            Motion::Rim => (HUB, Quat::from_rotation_z(phase)),
-            Motion::Pod(index) => (pod_position(index, phase), Quat::IDENTITY),
-        }
-    }
-}
-
-/// The wheel's turn (rad) after `seconds`: once in thirty minutes.
-pub fn phase(seconds: f64) -> f32 {
-    (seconds.rem_euclid(1800.0) / 1800.0 * std::f64::consts::TAU) as f32
-}
-
-fn radial(angle: f32, radius: f32) -> Vec3 {
-    let (sin, cos) = angle.sin_cos();
-    Vec3::new(cos * radius, sin * radius, 0.0)
-}
-
-fn pod_position(index: usize, phase: f32) -> Vec3 {
-    HUB + radial(phase + TAU * index as f32 / PODS as f32, POD_ORBIT)
-}
-
-/// The cabins' colliders at `phase`.
-pub fn pod_colliders(phase: f32) -> [Collider; PODS] {
-    std::array::from_fn(|i| Collider {
-        shell: None,
-        yaw: 0.,
-        centre: pod_position(i, phase),
-        half: POD_HALF,
-    })
-}
-
-fn collide_beam(model: &mut Model, start: Vec3, end: Vec3, radius: f32, pieces: usize) {
-    let step = (end - start) / pieces as f32;
-    for j in 0..pieces {
-        model.collide(
-            start + step * (j as f32 + 0.5),
-            step.abs() + Vec3::splat(2.0 * radius),
-        );
-    }
-}
-
 /// The standing frame: spindle and A-frame.
-pub fn frame(lod: Lod) -> Model {
+pub(crate) fn frame(lod: Lod) -> Model {
     let mut m = Model::default();
     let joint = HUB + Vec3::Z * 13.0;
     for sign in [-1.0, 1.0] {
@@ -104,7 +53,7 @@ pub fn frame(lod: Lod) -> Model {
     m
 }
 
-fn rotor(lod: Lod, centre: Vec3) -> Model {
+pub(crate) fn rotor(lod: Lod, centre: Vec3) -> Model {
     let mut m = Model::default();
     let steel = m.part(STEEL);
     let sides = if lod == Lod::Far { 32 } else { 64 };
@@ -136,7 +85,7 @@ fn rotor(lod: Lod, centre: Vec3) -> Model {
     m
 }
 
-fn pod(centre: Vec3, lod: Lod) -> Model {
+pub(crate) fn pod(centre: Vec3, lod: Lod) -> Model {
     let mut m = Model::default();
     let body = m.smooth_part(GLASS);
     // Cross sections around the long axis of the enclosed, glazed cabin.
@@ -184,44 +133,4 @@ fn pod(centre: Vec3, lod: Lod) -> Model {
         }
     }
     m
-}
-
-/// Complete initial pose used by model inspection and geospatial checks.
-pub fn build(lod: Lod) -> Model {
-    let mut m = frame(lod);
-    m.extend(rotor(lod, HUB));
-    for i in 0..PODS {
-        m.extend(pod(pod_position(i, 0.0), lod));
-    }
-    m.colliders.extend(pod_colliders(0.0));
-    m
-}
-
-/// The models of the moving parts at `lod`, about their own centres: the rim (posed by
-/// [`Motion::Rim`]) and one cabin, which every [`Motion::Pod`] draws.
-pub fn moving_parts(lod: Lod) -> (Model, Model) {
-    (rotor(lod, Vec3::ZERO), pod(Vec3::ZERO, lod))
-}
-
-/// Every cabin's motion, in order.
-pub fn cabins() -> impl Iterator<Item = Motion> {
-    (0..PODS).map(Motion::Pod)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn wheel_turns_once_in_thirty_minutes_with_level_capsules_and_matching_collision() {
-        assert_eq!(phase(1800.0), phase(0.0));
-        let quarter = phase(450.0);
-        let (_, rim) = Motion::Rim.pose(quarter);
-        let (pod, pod_turn) = Motion::Pod(0).pose(quarter);
-        assert!((pod - (HUB + Vec3::Y * POD_ORBIT)).length() < 1e-4);
-        assert_eq!(pod_turn, Quat::IDENTITY);
-        assert!((rim * Vec3::X - Vec3::Y).length() < 1e-5);
-        assert_eq!(pod_colliders(quarter)[0].centre, pod);
-        assert!((pod.y + POD_HALF.y - 135.0).abs() < 0.01);
-    }
 }

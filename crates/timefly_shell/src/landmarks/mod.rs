@@ -11,7 +11,9 @@
 //!   are, with a child per look (colour and finish) of its model ([`Model::looks`]); the
 //!   children are swapped as the tier changes. Each look's material carries the shade floor
 //!   ([`crate::scene::shade_floor_emissive`]), so faces turned from the sun are not black; glass
-//!   ([`glass`]) also mirrors the sky, and falling water ([`falls`]) runs.
+//!   ([`glass`]) also mirrors the sky, falling water ([`falls`]) runs, fountains
+//!   ([`fountain`]) dance, and the Sphere
+//!   ([`led_sphere`]) shows its pictures.
 //!
 //! Where a landmark stands on the drawn ground is the crate's [`seat`] and [`seat_of`].
 
@@ -19,8 +21,10 @@ pub use timefly_landmarks::*;
 
 pub mod eyes;
 pub mod falls;
+pub mod fountain;
 pub mod glass;
 pub mod lamps;
+pub mod led_sphere;
 pub mod paintings;
 pub mod pond;
 pub mod surface;
@@ -41,6 +45,7 @@ use timefly_core::landmarks::{self, Placed, pools};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::curvature_drop_m;
 use timefly_landmarks::models::{Finish, Lod, Look};
+use timefly_landmarks::wheels::{Motion, Wheel};
 
 use self::eyes::{Beckon, Beckons};
 use self::lamps::{Lights, Lit, animate_lights};
@@ -63,6 +68,8 @@ impl Plugin for LandmarksPlugin {
     fn build(&self, app: &mut App) {
         falls::register(app);
         pond::register(app);
+        led_sphere::register(app);
+        fountain::register(app);
         glass::register(app);
         surface::register(app);
         lamps::register(app);
@@ -231,7 +238,7 @@ type ColourMeshes = Vec<(Look, Handle<Mesh>)>;
 /// A model's meshes before upload, by colour alone (for the colour-keyed water blends).
 type ColourParts = [([u8; 3], Mesh)];
 
-/// The meshes and the six kinds of material the landmarks draw with.
+/// The meshes and the eight kinds of material the landmarks draw with.
 type ModelAssets<'w> = (
     ResMut<'w, Assets<Mesh>>,
     ResMut<'w, Assets<StandardMaterial>>,
@@ -240,6 +247,8 @@ type ModelAssets<'w> = (
     ResMut<'w, Assets<pond::PondMaterial>>,
     ResMut<'w, Assets<surface::SurfaceMaterial>>,
     ResMut<'w, Assets<lamps::LampMaterial>>,
+    ResMut<'w, Assets<led_sphere::ScreenMaterial>>,
+    ResMut<'w, Assets<fountain::FountainMaterial>>,
 );
 
 /// The depth bias of a causeway's materials (Mont-Saint-Michel's, Tenochtitlan's): a road a
@@ -260,6 +269,7 @@ struct Materials {
     glass: HashMap<[u8; 3], Handle<glass::GlassMaterial>>,
     falls: HashMap<[u8; 3], Handle<falls::FallsMaterial>>,
     pond: HashMap<[u8; 3], Handle<pond::PondMaterial>>,
+    screen: HashMap<[u8; 3], Handle<led_sphere::ScreenMaterial>>,
     /// Emissive gas flare materials, visible day and night without Bevy point lights (R28).
     flare: HashMap<[u8; 3], Handle<StandardMaterial>>,
     /// Textured looks, afloat (with [`AFLOAT_DEPTH_BIAS`]) or not.
@@ -283,11 +293,13 @@ struct Scene {
     shown: Vec<Shown>,
     meshes: HashMap<(usize, Lod), ColourMeshes>,
     materials: Materials,
-    eye_parts: HashMap<Lod, Vec<(london_eye::Motion, ColourMeshes)>>,
+    eye_parts: HashMap<(Wheel, Lod), Vec<(Motion, ColourMeshes)>>,
     /// The moving parts' meshes, by landmark, mover and tier.
     moving_parts: HashMap<(usize, usize, Lod), Vec<ColourMeshes>>,
     /// The pictures on the landmarks' walls, by landmark and tier.
     paintings: HashMap<(usize, Lod), paintings::Gallery>,
+    /// The landmarks' dancing fountains, by landmark and tier.
+    fountains: HashMap<(usize, Lod), fountain::Drawn>,
     /// Reusable scratch buffers for change-guarded obstacle/room publishing.
     obstacles_scratch: Vec<timefly_core::flight::obstacles::Obstacle>,
     rooms_scratch: Vec<timefly_core::flight::obstacles::Obstacle>,
@@ -302,6 +314,7 @@ impl Scene {
         self.meshes.clear();
         self.moving_parts.clear();
         self.paintings.clear();
+        self.fountains.clear();
         self.materials.lit.clear();
         self.grid = Weak::new();
     }
@@ -357,7 +370,7 @@ struct MovingPart {
 
 /// A moving part of the London Eye, posed each frame by [`animate_eye`].
 #[derive(Component, Copy, Clone)]
-struct EyePart(london_eye::Motion);
+struct EyePart(Wheel, Motion);
 
 /// An oscillating pumpjack walking beam, posed each frame by [`animate_pumpjacks`].
 #[derive(Component, Copy, Clone)]
@@ -423,9 +436,9 @@ fn basking_rocks(params: &Params, lod: Lod) -> Option<BaskingRocks> {
 }
 
 fn animate_eye(time: Res<Time<Virtual>>, mut moving: Query<(&EyePart, &mut Transform)>) {
-    let phase = london_eye::phase(time.elapsed_secs_f64());
+    let phase = wheels::phase(time.elapsed_secs_f64());
     for (part, mut transform) in &mut moving {
-        let (translation, rotation) = part.0.pose(phase);
+        let (translation, rotation) = part.0.pose(part.1, phase);
         *transform = Transform::from_translation(translation).with_rotation(rotation);
     }
 }
@@ -447,19 +460,19 @@ fn animate_moving(openings: Res<Openings>, mut parts: Query<(&MovingPart, &mut T
     }
 }
 
-/// The Eye's moving parts at `lod` with their meshes: the rim, then every cabin sharing one
+/// A wheel's moving parts at `lod` with their meshes: the rim, then every cabin sharing one
 /// set of meshes.
-fn eye_parts(lod: Lod, meshes: &mut Assets<Mesh>) -> Vec<(london_eye::Motion, ColourMeshes)> {
+fn eye_parts(wheel: Wheel, lod: Lod, meshes: &mut Assets<Mesh>) -> Vec<(Motion, ColourMeshes)> {
     let mut cache = |m: models::Model| {
         m.looks()
             .into_iter()
             .map(|(c, mesh)| (c, meshes.add(mesh)))
             .collect::<ColourMeshes>()
     };
-    let (rim, cabin) = london_eye::moving_parts(lod);
-    let mut parts = vec![(london_eye::Motion::Rim, cache(rim))];
+    let (rim, cabin) = wheel.moving_parts(lod);
+    let mut parts = vec![(Motion::Rim, cache(rim))];
     let capsule = cache(cabin);
-    parts.extend(london_eye::cabins().map(|motion| (motion, capsule.clone())));
+    parts.extend(wheel.cabins().map(|motion| (motion, capsule.clone())));
     parts
 }
 
@@ -485,7 +498,7 @@ fn afloat(params: &Params) -> bool {
 }
 
 /// Where the materials of each finish are kept: matte, glass, falling water, lakes, surfaces,
-/// lamplight.
+/// lamplight, the Sphere's screen.
 type Finishes<'a> = (
     &'a mut Assets<StandardMaterial>,
     &'a mut Assets<glass::GlassMaterial>,
@@ -493,6 +506,7 @@ type Finishes<'a> = (
     &'a mut Assets<pond::PondMaterial>,
     &'a mut Assets<surface::SurfaceMaterial>,
     &'a mut Assets<lamps::LampMaterial>,
+    &'a mut Assets<led_sphere::ScreenMaterial>,
 );
 
 fn spawn_meshes(
@@ -501,7 +515,7 @@ fn spawn_meshes(
     parts: &ColourMeshes,
     dress: Dress,
     looks: &mut Materials,
-    (matte, glass, falls, pond, surface, lamplit): Finishes,
+    (matte, glass, falls, pond, surface, lamplit, screen): Finishes,
 ) {
     for (look, mesh) in parts {
         let mut child = commands.spawn((
@@ -563,6 +577,13 @@ fn spawn_meshes(
                         .clone(),
                 ),
                 NotShadowCaster,
+            )),
+            (Finish::Screen, _) => child.insert(MeshMaterial3d(
+                looks
+                    .screen
+                    .entry(colour)
+                    .or_insert_with(|| screen.add(led_sphere::material(colour)))
+                    .clone(),
             )),
             (Finish::Flare, _) => child.insert((
                 MeshMaterial3d(
@@ -636,6 +657,12 @@ type Published<'w> = (
     ResMut<'w, AtLandmarks>,
 );
 
+/// Where what is drawn apart from a model's parts is kept: its paintings and its fountains.
+type Apart<'a> = (
+    &'a mut HashMap<(usize, Lod), paintings::Gallery>,
+    &'a mut HashMap<(usize, Lod), fountain::Drawn>,
+);
+
 fn cache_model_meshes(
     index: usize,
     lod: Lod,
@@ -643,10 +670,12 @@ fn cache_model_meshes(
     m: models::Model,
     meshes: &mut Assets<Mesh>,
     lamplit: &mut Assets<lamps::LampMaterial>,
-    paintings: &mut HashMap<(usize, Lod), paintings::Gallery>,
+    water: &mut Assets<fountain::FountainMaterial>,
+    (paintings, fountains): Apart<'_>,
 ) -> ColourMeshes {
     let hung = paintings::hang(&m.paintings, &shown.lamps, meshes, lamplit);
     paintings.insert((index, lod), hung);
+    fountains.insert((index, lod), fountain::upload(&m.jets, meshes, water));
     // The water's colour bands blend by colour; these sites have no glass.
     let blended = |blend: &dyn Fn(&mut ColourParts)| {
         let mut parts = m.meshes();
@@ -673,8 +702,9 @@ fn ensure_full(
     underground: &mut Underground,
     meshes: &mut Assets<Mesh>,
     lamplit: &mut Assets<lamps::LampMaterial>,
+    water: &mut Assets<fountain::FountainMaterial>,
     cache: &mut HashMap<(usize, Lod), ColourMeshes>,
-    paintings: &mut HashMap<(usize, Lod), paintings::Gallery>,
+    apart: Apart<'_>,
 ) {
     if shown.full_loaded {
         return;
@@ -687,7 +717,7 @@ fn ensure_full(
     shown.populate_full(&full);
     underground.0.0.extend(shown.rooms.0.iter().cloned());
     cache.entry((index, Lod::Full)).or_insert_with(|| {
-        cache_model_meshes(index, Lod::Full, shown, full, meshes, lamplit, paintings)
+        cache_model_meshes(index, Lod::Full, shown, full, meshes, lamplit, water, apart)
     });
 }
 
@@ -703,8 +733,8 @@ fn collect_landmark_obstacles(
     obstacles_out.extend(obstacles(p, shown.base_m, &shown.colliders));
     let rooms: Vec<_> = shown.lamps.iter().map(|l| l.room).collect();
     rooms_out.extend(obstacles(p, shown.base_m, &rooms));
-    if matches!(p.stage.params, Params::LondonEye(_)) {
-        let pods = london_eye::pod_colliders(london_eye::phase(elapsed_secs_f64));
+    if let Some(wheel) = Wheel::of(&p.stage.params) {
+        let pods = wheel.pod_colliders(wheels::phase(elapsed_secs_f64));
         obstacles_out.extend(obstacles(p, shown.base_m, &pods));
     }
     for (k, mover) in shown.movers.iter().enumerate() {
@@ -717,9 +747,9 @@ fn collect_landmark_obstacles(
 struct DrawCaches<'a> {
     meshes: &'a mut HashMap<(usize, Lod), ColourMeshes>,
     materials: &'a mut Materials,
-    eye_parts: &'a mut HashMap<Lod, Vec<(london_eye::Motion, ColourMeshes)>>,
+    eye_parts: &'a mut HashMap<(Wheel, Lod), Vec<(Motion, ColourMeshes)>>,
     moving_parts: &'a mut HashMap<(usize, usize, Lod), Vec<ColourMeshes>>,
-    paintings: &'a mut HashMap<(usize, Lod), paintings::Gallery>,
+    apart: Apart<'a>,
 }
 
 fn spawn_drawn_landmark(
@@ -731,11 +761,14 @@ fn spawn_drawn_landmark(
     caches: &mut DrawCaches<'_>,
     assets: &mut ModelAssets<'_>,
 ) -> Entity {
-    let (meshes, materials, glass, falls, pond, surface, lamplit) = assets;
+    let (meshes, materials, glass, falls, pond, surface, lamplit, screen, water) = assets;
     let p = &shown.placed;
     let parts = caches.meshes.entry((i, lod)).or_insert_with(|| {
         model_of(p, lod, &shown.seat)
-            .map(|m| cache_model_meshes(i, lod, shown, m, meshes, lamplit, caches.paintings))
+            .map(|m| {
+                let apart = (&mut *caches.apart.0, &mut *caches.apart.1);
+                cache_model_meshes(i, lod, shown, m, meshes, lamplit, water, apart)
+            })
             .unwrap_or_default()
     });
     let e = commands
@@ -774,18 +807,19 @@ fn spawn_drawn_landmark(
             )),
         },
         caches.materials,
-        (materials, glass, falls, pond, surface, lamplit),
+        (materials, glass, falls, pond, surface, lamplit, screen),
     );
-    paintings::spawn(commands, e, i, caches.paintings.get(&(i, lod)));
-    if matches!(p.stage.params, Params::LondonEye(_)) {
+    paintings::spawn(commands, e, i, caches.apart.0.get(&(i, lod)));
+    fountain::spawn(commands, e, caches.apart.1.get(&(i, lod)));
+    if let Some(wheel) = Wheel::of(&p.stage.params) {
         let moving = caches
             .eye_parts
-            .entry(lod)
-            .or_insert_with(|| eye_parts(lod, meshes));
+            .entry((wheel, lod))
+            .or_insert_with(|| eye_parts(wheel, lod, meshes));
         for (motion, parts) in moving.iter() {
             let piece = commands
                 .spawn((
-                    EyePart(*motion),
+                    EyePart(wheel, *motion),
                     Transform::default(),
                     Visibility::default(),
                     ChildOf(e),
@@ -797,7 +831,7 @@ fn spawn_drawn_landmark(
                 parts,
                 Dress::default(),
                 caches.materials,
-                (materials, glass, falls, pond, surface, lamplit),
+                (materials, glass, falls, pond, surface, lamplit, screen),
             );
         }
     }
@@ -829,7 +863,7 @@ fn spawn_drawn_landmark(
             &beam_parts,
             Dress::default(),
             caches.materials,
-            (materials, glass, falls, pond, surface, lamplit),
+            (materials, glass, falls, pond, surface, lamplit, screen),
         );
     }
     for (k, mover) in shown.movers.iter().enumerate() {
@@ -864,7 +898,7 @@ fn spawn_drawn_landmark(
                 looks,
                 Dress::default(),
                 caches.materials,
-                (materials, glass, falls, pond, surface, lamplit),
+                (materials, glass, falls, pond, surface, lamplit, screen),
             );
         }
     }
@@ -942,8 +976,9 @@ fn sync(
                     &mut underground,
                     &mut assets.0,
                     &mut assets.6,
+                    &mut assets.8,
                     &mut s.meshes,
-                    &mut s.paintings,
+                    (&mut s.paintings, &mut s.fountains),
                 );
             }
         }
@@ -965,7 +1000,7 @@ fn sync(
                     materials: &mut s.materials,
                     eye_parts: &mut s.eye_parts,
                     moving_parts: &mut s.moving_parts,
-                    paintings: &mut s.paintings,
+                    apart: (&mut s.paintings, &mut s.fountains),
                 };
                 let e = spawn_drawn_landmark(
                     &mut commands,
@@ -1067,6 +1102,8 @@ mod tests {
         app.init_asset::<glass::GlassMaterial>()
             .init_asset::<falls::FallsMaterial>()
             .init_asset::<pond::PondMaterial>()
+            .init_asset::<led_sphere::ScreenMaterial>()
+            .init_asset::<fountain::FountainMaterial>()
             .init_asset::<surface::SurfaceMaterial>()
             .init_resource::<LandmarkObstacles>()
             .init_resource::<LandmarkRooms>()

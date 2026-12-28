@@ -17,6 +17,7 @@ use crate::geometry::Builder;
 
 use crate::beckon::WayIn;
 use crate::doors::{Door, Lamp};
+use crate::fountains::Jet;
 use crate::paintings::Painting;
 
 /// A level of detail (plan D5).
@@ -41,6 +42,10 @@ pub const GROUND_TOP_M: f32 = 0.55;
 pub const FULL_RANGE_M: f64 = 900.0;
 /// Mid detail within this distance (m).
 pub const MID_RANGE_M: f64 = 4_000.0;
+
+/// The radius (m) of the ball that [`Finish::Screen`] covers: the Sphere's widest, 157 m across
+/// (<https://en.wikipedia.org/wiki/Sphere_(venue)>).
+pub const SCREEN_RADIUS_M: f32 = 78.5;
 
 /// How far (m) a landmark of longest side `size_m` draws its far tier (plan D9): to
 /// 150 times its size, at least the mid range and at most 60 km.
@@ -149,6 +154,9 @@ pub enum Finish {
     /// A lake's surface: small ripples that drift over it and mirror the sky at a low view. Its
     /// colour is the deep water's.
     Pond,
+    /// The skin of Las Vegas's Sphere: a ball that is one screen of lights, showing one picture
+    /// after another. Its colour is the dark between the lights.
+    Screen,
     /// An emissive gas flare flame that glows brightly day and night without a Bevy point light.
     Flare,
 }
@@ -183,6 +191,8 @@ pub struct Model {
     pub ways_in: Vec<WayIn>,
     /// The pictures on its walls ([`crate::paintings`]), drawn apart from the parts.
     pub paintings: Vec<Painting>,
+    /// Its dancing jets of water ([`crate::fountains`]), drawn apart from the parts.
+    pub jets: Vec<Jet>,
     /// Its rooms under the ground, where the fly is held over their floors and not the hill
     /// ([`timefly_core::flight::underground`]), in model space.
     pub rooms: Vec<Room>,
@@ -275,6 +285,7 @@ impl Model {
         self.lamps.extend(other.lamps);
         self.ways_in.extend(other.ways_in);
         self.paintings.extend(other.paintings);
+        self.jets.extend(other.jets);
         self.rooms.extend(other.rooms);
         self.dusk = self.dusk.or(other.dusk);
     }
@@ -321,6 +332,11 @@ impl Model {
             }));
         self.paintings
             .extend(other.paintings.into_iter().map(|p| p.placed(place)));
+        self.jets.extend(other.jets.into_iter().map(|j| Jet {
+            foot: place(j.foot),
+            sways: Vec2::from_angle(yaw).rotate(j.sways),
+            ..j
+        }));
         self.rooms.extend(other.rooms.into_iter().map(|r| Room {
             ends: r.ends.map(|e| place(e.as_vec3()).as_dvec3()),
             ..r
@@ -398,7 +414,10 @@ impl Model {
             if b.is_empty() {
                 continue;
             }
-            let is_surface = !matches!(look.finish, Finish::Matte | Finish::Glass | Finish::Flare);
+            let is_surface = !matches!(
+                look.finish,
+                Finish::Matte | Finish::Glass | Finish::Flare | Finish::Screen
+            );
             let m = if *smooth {
                 let mut m = b.smooth_mesh();
                 if !is_surface {
