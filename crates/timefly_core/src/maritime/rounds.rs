@@ -349,14 +349,14 @@ impl Network {
     fn heading(&self, way: usize, end: bool) -> DVec2 {
         const OVER_M: f64 = 6.0;
         let e = &self.edges[way / 2];
-        let from_start = (way % 2 == 0) != end;
+        let from_start = way.is_multiple_of(2) != end;
         let (a, b) = if from_start {
             (0.0, OVER_M.min(e.length_m))
         } else {
             ((e.length_m - OVER_M).max(0.0), e.length_m)
         };
         let d = (e.way.at(b).0 - e.way.at(a).0).normalize_or_zero();
-        if way % 2 == 0 { d } else { -d }
+        if way.is_multiple_of(2) { d } else { -d }
     }
 }
 
