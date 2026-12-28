@@ -151,6 +151,14 @@ enum FieldSource {
     Terrace,
 }
 
+/// The farms and what has been cut on them by now.
+type Farming<'w> = (
+    Option<Res<'w, crate::settlement::SettlementTiles>>,
+    Option<Res<'w, crate::terrain::clearings::TerrainClearings>>,
+    Option<Res<'w, FarmWork>>,
+    Option<Res<'w, Time<Virtual>>>,
+);
+
 fn attach(
     mut commands: Commands,
     view: Option<Res<PlantView>>,
@@ -158,12 +166,7 @@ fn attach(
     (checked, paddies): (Query<(), With<Checked>>, Query<&PaddySurface>),
     models: Option<Res<Models>>,
     art: Option<Res<PlantAssets>>,
-    (settlements, clearings, work): (
-        Option<Res<crate::settlement::SettlementTiles>>,
-        Option<Res<crate::terrain::clearings::TerrainClearings>>,
-        Option<Res<FarmWork>>,
-    ),
-    time: Option<Res<Time<Virtual>>>,
+    (settlements, clearings, work, time): Farming,
 ) {
     let (Some(v), Some(models), Some(art)) = (view, models, art) else {
         return;
