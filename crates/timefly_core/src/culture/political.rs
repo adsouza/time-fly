@@ -1146,7 +1146,10 @@ pub struct MapCity {
     #[serde(deserialize_with = "day_date::deserialize")]
     end: YearCe,
     pub city: bool,
-    pub population: u64,
+    /// The record's population: today's at every date, and 0 for fourteen cities in fifteen.
+    /// [`crate::settlement::city_names`] knows the sizes.
+    #[serde(rename = "population")]
+    _population: u64,
     names: Names,
     /// The record's date precision, which labels leave out.
     #[serde(rename = "approximate")]
@@ -1157,6 +1160,22 @@ impl MapCity {
     pub fn label(&self, lang: &str) -> Option<String> {
         Some(labelled(name(&self.names, lang)?, false))
     }
+
+    /// The record's English and local names, to match it with other tables of cities.
+    pub fn known_as(&self) -> impl Iterator<Item = &str> {
+        let local = self.names.get("").map(String::as_str);
+        name(&self.names, "en").into_iter().chain(local)
+    }
+
+    pub fn stands_in(&self, year: YearCe) -> bool {
+        self.start <= year && year < self.end
+    }
+
+    /// Whether one record's span ends where the other's starts, give or take `slack` years.
+    pub fn adjoins(&self, other: &MapCity, slack: f64) -> bool {
+        let meet = |end: YearCe, start: YearCe| (end.0 - start.0).abs() <= slack;
+        meet(self.end, other.start) || meet(other.end, self.start)
+    }
 }
 
 /// Geographic outlines use 10⁻⁵ degrees. Components and interior rings remain independent.
@@ -1165,7 +1184,6 @@ pub struct GlobeBorders {
     pub cities: Vec<MapCity>,
     areas: Vec<Area>,
     pub polygons: Vec<Vec<Ring>>,
-    changes: Vec<YearCe>,
 }
 
 #[derive(Copy, Clone, Ord, PartialOrd, Eq, PartialEq)]
@@ -1189,36 +1207,12 @@ impl GlobeBorders {
         {
             return Err(invalid());
         }
-        let mut changes: Vec<YearCe> = dates
-            .iter()
-            .flat_map(|d| [d.start, d.end])
-            .chain(cities.iter().flat_map(|p| [p.start, p.end]))
-            .collect();
-        changes.sort_by(|a, b| a.total_cmp(*b));
-        changes.dedup();
         Ok(Self {
             dates,
             areas,
             polygons,
-            changes,
             cities,
         })
-    }
-
-    /// Geometry is constant between adjacent source endpoints.
-    pub fn epoch(&self, year: YearCe) -> usize {
-        self.changes.partition_point(|&t| t <= year)
-    }
-
-    pub fn active_cities(
-        &self,
-        year: YearCe,
-        detail: bool,
-    ) -> impl Iterator<Item = (usize, &MapCity)> {
-        self.cities
-            .iter()
-            .enumerate()
-            .filter(move |(_, p)| p.start <= year && year < p.end && (p.city || detail))
     }
 
     pub fn active(
@@ -1957,8 +1951,10 @@ mod tests {
         assert!(wide > 0 && map.active(YearCe(1990.), true).count() > wide);
         for (y, expected) in [(1991.6, "Leningrad"), (1991.8, "Saint Petersburg")] {
             assert!(
-                map.active_cities(YearCe(y), false)
-                    .any(|(_, p)| (p.lon - 30.34).abs() < 0.02
+                map.cities
+                    .iter()
+                    .filter(|p| p.city && p.stands_in(YearCe(y)))
+                    .any(|p| (p.lon - 30.34).abs() < 0.02
                         && (p.lat - 59.93).abs() < 0.02
                         && p.label("en").as_deref() == Some(expected))
             );

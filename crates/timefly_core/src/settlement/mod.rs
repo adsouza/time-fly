@@ -33,6 +33,7 @@ pub mod architecture;
 mod atlas;
 pub mod caribbean;
 pub mod city;
+pub mod city_names;
 pub mod contact;
 pub mod coverage;
 pub mod documented;

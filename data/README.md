@@ -97,6 +97,7 @@ bundle check without `--remote-osm`.
 | Fine relief boxes (canyon, Olympus, La Paz, Kotor, Višegrad and Gjirokastër terrain) | [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), its 6″ cell means less the region tiles' ETOPO 2022 60″ ground, per box in [`terrain/fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin) (14 canyons, read 2026-12-11, Mount Olympus, read 2026-12-22, and La Paz's bowl, read 2026-12-24; the tiles the bake lists) | Copernicus DEM licence (free use with the attribution above) | [Fine relief bake](../tools/bakers/bake_fine_relief.py), fetched by the web build |
 | Rock layers on canyon walls (canyon terrain) | Hand-written in [`terrain/strata.json`](terrain/strata.json): the Grand Canyon's units from the USGS Bright Angel Trail section, Canyonlands' from the NPS Island in the Sky section, the other eight canyons' dominant layered rock at a typical bed thickness; colours chosen to match photographs | Project data | none (hand-written) |
 | Recorded cities and their populations (city fabric) | Chandler (1987) and Modelski (2003) as digitised by Reba, Reitsma & Seto 2016; see [Recorded cities](#recorded-cities-reba-reitsma-and-seto-2016) | Openly shared with citation (SEDAC, doi:10.7927/H4ZG6QBX); cite Reba, Reitsma & Seto 2016 (Sci Data 3:160034) | `timefly-bake cities` (`timefly_bake.cities`), compiled in |
+| City sizes from 1950 (which cities the globe names first) | Natural Earth 1:10m populated places 5.1.2, whose series from 1950 are the United Nations' World Urbanization Prospects; see [City sizes from 1950](#city-sizes-from-1950-natural-earth) | Public domain | [World city bake](../tools/bakers/bake_world_cities.py) |
 | City walls (traced) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; dates in [`culture/cities/walls.json`](culture/cities/walls.json); see [City walls](#city-walls) | ODbL 1.0, separate database (`culture/cities/walls.tfl`) | [City wall bake](../tools/bakers/bake_city_walls.py) |
 | Historical city outlines and blocks (1929) | [Atlas of Urban Expansion](https://atlasofurbanexpansion.org/historical-data), 2016. See [sources and limitations](#atlas-of-urban-expansion-1929) | Redistribution terms for derived data unconfirmed | [Atlas bake](../tools/bakers/bake_atlas_cities.py) |
 | Nanjing's extent about 1950 | US Army Map Service plan of 1955 and map of 1945 (revised from a British War Office map of 1927), scans courtesy of the [University of Texas Libraries](https://maps.lib.utexas.edu/maps/); see [Nanjing in 1950](#nanjing-in-1950) | Public domain (1955 plan); see the section for the 1945 map | Traced by hand |
@@ -675,8 +676,7 @@ in the made-land table.
 The metro skyline survey adds 19 harbour boxes around coastal districts where the coarse
 shoreline placed buildings in the water. These include West Bay in Doha, central Auckland,
 Biscayne Bay in Miami, Manama and the Qiantang in Hangzhou. Hangzhou uses a seed in the
-river because its mouth lies outside the box. Miami and Manama keep narrow channels at their
-surveyed widths (`widen_channels` set to false) to retain waterfront buildings. The Manama
+river because its mouth lies outside the box. The Manama
 box excludes the broad bay polygon that covers mapped land in Bahrain Bay. The coastline
 and channel outlines still supply the surrounding water. As elsewhere,
 the shore approximates earlier dates wherever the made-land table lacks a dated outline.
@@ -686,23 +686,22 @@ peninsula. The present shoreline approximates the ancient coast here. It
 does not reconstruct the outlines of the Punic ports.
 
 The pier survey adds eight boxes for Yokohama, Cape Town, Rio de Janeiro,
-Los Angeles and Long Beach, Durban, Vancouver, Honolulu and Barcelona. These
-retain surveyed channel widths. A coarse shoreline can otherwise put a harbour
+Los Angeles and Long Beach, Durban, Vancouver, Honolulu and Barcelona. A coarse shoreline can otherwise put a harbour
 on dry ground, hiding even large mapped decks. These boxes also apply to
 earlier years, subject to the dated made-land corrections.
 
 The Accra and Kochi boxes follow the mapped shores at Jamestown and Ernakulam
 where the coarse coast mask placed waterfront buildings in the sea. The Yangon
 box uses a seed in the tidal river to reach the downtown docks. All three
-retain mapped channel widths and approximate earlier shores outside dated edits.
+approximate earlier shores outside dated edits.
 
 Lisbon's box reaches down the Tagus to Belém, whose tower the coarse mask left several hundred
 metres out in the river, and a box at Zanzibar puts the House of Wonders back on Stone Town's sea
 front.
 
 Baltimore's box takes in the Inner Harbor, Fells Point, Canton, the Middle Branch and the Patapsco
-past Fort McHenry, all of which the coarse mask left as land. Its channels aren't widened, but
-[an outline](hydrology/baltimore-inner-harbor.json) adds the water between the Inner Harbor's piers
+past Fort McHenry, all of which the coarse mask left as land.
+[An outline](hydrology/baltimore-inner-harbor.json) adds the water between the Inner Harbor's piers
 and goes about 50 m past its west and north quays, whose corner the region's texels round off: the
 ships there lay at the edge of the land. Today's
 shore stands in for every earlier year, so the piers and wharves filled in since the 1700s are
@@ -720,9 +719,11 @@ At Nuuk the one-arcminute mask and ETOPO tile placed the downtown peninsula in t
 
 Water is OSM's sea outside the coastline's land and every river, canal, dock or other water
 area joined to it inside the box; lakes, reservoirs and ponds that touch no sea stay land, as
-in Natural Earth's land, unless one of the box's `seeds` lies in the lake (the IJsselmeer's). Water and land narrower than 60 m are left out, and channels narrower
-than 350 m are widened toward it by up to 100 m, so the region's texels (293 m apart) draw them
-unbroken. A box's `min_water_m` leaves out more of its narrow water: in Venice's box, water
+in Natural Earth's land, unless one of the box's `seeds` lies in the lake (the IJsselmeer's). Water and land narrower than 60 m are left out, and the
+rest keeps its surveyed width: a region draws these shores on ground 37 m apart, finer than its
+texels (293 m). Until 2026-12-27 the bake widened channels narrower than 350 m by up to 100 m so
+that the texels drew them unbroken, which put 16 km² of New York's waterfront and 1.8 km² of San
+Francisco's under water. A box's `min_water_m` leaves out more of its narrow water: in Venice's box, water
 narrower than 200 m, so the Grand Canal (30 to 90 m) is drawn at its true width as a canal
 ([Canal courses](#canal-courses)) instead of a string of round pools over the islands. A box's `painted_canals` (a reach id prefix)
 leaves out its water within 40 m of those canal reaches' banks where it is narrower than 150 m:
@@ -1310,8 +1311,8 @@ including on lakes and rivers. A deck with no resolved water stays hidden.
 Both width and freeboard are rendering assumptions. Decks exclude moorings
 and other buildings without changing the terrain.
 
-The harbour bake can widen narrow channels, and a single terrain cell can
-span an entire headland. To keep landings attached, the renderer adds low
+The harbour bake leaves out land narrower than 60 m, and a terrain cell away from
+its shores can span an entire headland. To keep landings attached, the renderer adds low
 surfaces 2 m above the water. It skips triangles beyond the reach of
 waves and subdivides the join with dry terrain to edges of at most 5 m.
 These surfaces follow Overture land minus mapped water within 220 m of
@@ -1504,6 +1505,30 @@ region's `simplify_deg`), splits edges longer than 4° and rounds to 0.01°. It 
 bounding cap reaches 90° and a table over 180,000 bytes. The committed
 `data/culture/regions.json` has 51 regions, 383 polygons and 11,151 vertices in 171,641 bytes; a
 fresh bake reproduces it byte for byte (`tools/bake/tests/test_regions.py`).
+
+## City sizes from 1950 (Natural Earth)
+
+Natural Earth 1:10m populated places v5.1.2, URL
+`https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_populated_places.geojson`,
+19,359,003 bytes, SHA-256 `9b8e3de09048ef00dfc70357dbb9fa324493f214b5e0ae4daf1aa79a8d10116b`, public
+domain. The globe names the biggest cities in view first. Before 1950 it takes their sizes from the
+[recorded cities](#recorded-cities-reba-reitsma-and-seto-2016) at each city's own figure for the
+year, and from then on from `culture/cities/world_cities.json`, made from this file by
+[`bake_world_cities.py`](../tools/bakers/bake_world_cities.py).
+
+- The 589 metropolises with a United Nations series keep it. The rest take their municipality's
+  figure of about 2005, at most 750,000 (the UN's floor for a series: a bigger figure is a satellite
+  of a listed metropolis, or a whole prefecture), and grow as their country's metropolises did.
+  These smaller sizes are estimates, good enough to rank names by and nothing else.
+- [`world_names.json`](culture/cities/world_names.json) holds names checked by hand: spellings,
+  names given up since 1950 (Rangoon, Stanleyville) and the years planned cities began (Brasília).
+- A city takes the OpenHistoricalMap survey's name for the year wherever the survey has a record of
+  it. The survey has none of Delhi, Bangkok, Jakarta, Lahore, Wuhan and several thousand smaller
+  places at Present, which show under this table's names. So does a city whose survey name was given
+  up by the year on show (Calcutta, 2001). A name with a letter the UI's typeface lacks is written
+  without its marks.
+- A recorded figure that follows a gap of over 300 years is grown into over the 150 years before it
+  for this ranking, so Handan's 615,000 of 1975 do not stand for the town of 1857.
 
 ## Recorded cities: Reba, Reitsma and Seto (2016)
 

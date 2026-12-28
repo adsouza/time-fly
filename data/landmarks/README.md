@@ -84,6 +84,13 @@ provided under COPERNICUS by the European Union and ESA. All rights reserved.
 
 ## Narrow land
 
+`city_buildings.json` holds ordinary city buildings whose looks are far from the mix that the
+mapped footprints (`data/culture/skylines/`) are drawn with: a brick apartment tower with balconies
+among the glass ones. Each has a `world_site` model made from its lidar survey and photographs, stands
+on a `pad` and never captions (rank 0, group `city-buildings`,
+`timefly_core::landmarks::city_buildings`). Give its footprint `spots_m` that cover every mapped
+piece of the building and none of its neighbours': the mapped pieces they touch give way.
+
 `narrow_land.json` holds land narrower than the region terrain's texels (293 m apart), which the
 terrain cannot draw: the Afsluitdijk drew as a line of dots and Roosevelt Island not at all. It
 uses the landmark table's own form, but every entry is rank 0 in group `narrow-land` on fixed
