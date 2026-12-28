@@ -4,6 +4,7 @@ mod lava;
 
 use crate::application::flight::FlyEye;
 use crate::fly_camera::FlySystems;
+use crate::night::Night;
 use crate::scatter::ScatterAnchor;
 use crate::scene::TERRAIN_LAYER;
 use crate::spotting::Spottable;
@@ -310,7 +311,7 @@ fn sync(
     fly: FlyEye,
     mut effects: Local<Effects>,
     (mut meshes, mut materials): (ResMut<Assets<Mesh>>, ResMut<Assets<StandardMaterial>>),
-    (sun, mut transforms, time): (Query<&DirectionalLight>, Query<&mut Transform>, Res<Time>),
+    (night, mut transforms, time): (Res<Night>, Query<&mut Transform>, Res<Time>),
 ) {
     let Some(scene) = scene else {
         clear(&mut effects, &mut commands);
@@ -330,7 +331,7 @@ fn sync(
         camera: transforms
             .get(scene.camera)
             .map_or(Quat::IDENTITY, |t| t.rotation),
-        dusk: sun.get(scene.sun).is_ok_and(|s| s.illuminance < 3000.),
+        dusk: night.0 > 0.5,
         now: time.elapsed_secs(),
         dt: time.delta_secs(),
         elapsed_s: time.elapsed_secs_f64(),
@@ -787,6 +788,7 @@ mod tests {
         let nyiragongo = region(-1.52, 29.25, 2026, |_, _| 3000.);
         let mut app = scene_app(&nyiragongo);
         app.init_resource::<FlyState>()
+            .init_resource::<Night>()
             .insert_resource(TimeUpdateStrategy::ManualDuration(
                 std::time::Duration::from_millis(250),
             ))
@@ -841,6 +843,7 @@ mod tests {
         let counts = [10, 30, 144].map(|fps| {
             let mut app = scene_app(&stromboli);
             app.init_resource::<FlyState>()
+                .init_resource::<Night>()
                 .init_resource::<Messages<SoundAt>>()
                 .insert_resource(TimeUpdateStrategy::ManualDuration(
                     std::time::Duration::from_secs_f64(1. / f64::from(fps)),

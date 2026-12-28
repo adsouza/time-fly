@@ -1,9 +1,11 @@
 //! Renders the globe headless to a PNG through the real shaders, for visual review.
 //!
-//! `cargo run -p timefly --example globe_shot -- <asset_root> <age_years> <lat> <lon> <out.png> [size] [altitude_km back_deg] [--water]`
+//! `cargo run -p timefly --example globe_shot -- <asset_root> <age_years> <lat> <lon> <out.png> [size] [altitude_km back_deg] [--water] [--game-sun]`
 //!
 //! `--water` first runs the era's continental water pass (as the game does once the slider
 //! settles), so the shot shows the rivers and lakes the globe draws near the fly.
+//!
+//! `--game-sun` lights the globe as the game does, so the night side is dark and shows the auroras.
 //!
 //! With `altitude_km` and `back_deg`, the camera is oblique: it sits `altitude_km` above the
 //! point `back_deg` degrees south of `(lat, lon)` and looks north at it, as the chase camera
@@ -21,10 +23,11 @@ use timefly_core::geo::{geo_to_render, latlon_to_geo};
 fn main() -> Result<(), String> {
     let mut args: Vec<String> = std::env::args().skip(1).collect();
     let water = args.iter().any(|a| a == "--water");
-    args.retain(|a| a != "--water");
+    let game_sun = args.iter().any(|a| a == "--game-sun");
+    args.retain(|a| a != "--water" && a != "--game-sun");
     if args.len() < 5 {
         return Err(
-            "usage: globe_shot <asset_root> <age_years> <lat> <lon> <out.png> [size] [altitude_km back_deg] [--water]"
+            "usage: globe_shot <asset_root> <age_years> <lat> <lon> <out.png> [size] [altitude_km back_deg] [--water] [--game-sun]"
                 .into(),
         );
     }
@@ -41,6 +44,7 @@ fn main() -> Result<(), String> {
     let root = PathBuf::from(&args[0]);
     let age = YearsBp(number(1)?);
     let mut session = CaptureSession::new(&root, (size, size), false)?;
+    session.game_sun = game_sun;
     if water {
         session.load_water(age)?;
     }
