@@ -142,6 +142,10 @@ pub struct FieldPatch {
 #[derive(Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Layout {
     pub buildings: Vec<Building>,
+    /// For each building, the centre of the tallest piece of the one it is a piece of: its own
+    /// where it stands alone. Pieces of one building look alike. Empty where every building
+    /// stands alone.
+    pub wholes: Vec<[f64; 2]>,
     pub paths: Vec<Path>,
     pub fields: Vec<FieldPatch>,
     /// Where its boats moor, for a village or town at water ([`super::sites::add_landing`]).

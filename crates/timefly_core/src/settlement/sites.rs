@@ -958,6 +958,9 @@ pub struct WaterFit {
     max_wet: usize,
     buildings: std::vec::IntoIter<Building>,
     kept: Vec<Building>,
+    /// [`Layout::wholes`] of `buildings`, and of `kept`.
+    wholes: std::vec::IntoIter<[f64; 2]>,
+    kept_wholes: Vec<[f64; 2]>,
     wet: usize,
     paths: std::vec::IntoIter<Path>,
     /// The path being probed: its next segment and the dry run so far.
@@ -989,6 +992,8 @@ impl WaterFit {
             max_wet,
             buildings: layout.buildings.into_iter(),
             kept: Vec::new(),
+            wholes: layout.wholes.into_iter(),
+            kept_wholes: Vec::new(),
             wet: 0,
             paths: layout.paths.into_iter(),
             path: None,
@@ -1017,10 +1022,12 @@ impl WaterFit {
         let wet_rect = |r: &super::OrientedRect| wet(r.centre) || r.corners().into_iter().any(wet);
         if self.buildings.len() > 0 {
             for b in self.buildings.by_ref().take(n) {
+                let whole = self.wholes.next();
                 if wet_rect(&b.footprint) {
                     self.wet += 1;
                 } else {
                     self.kept.push(b);
+                    self.kept_wholes.extend(whole);
                 }
             }
             // Past the share it can only stay past it.
@@ -1087,6 +1094,7 @@ impl WaterFit {
         street_blocks.retain(|b| !wet_rect(&b.rect));
         Some(Some(Layout {
             buildings: std::mem::take(&mut self.kept),
+            wholes: std::mem::take(&mut self.kept_wholes),
             paths: std::mem::take(&mut self.kept_paths),
             fields: std::mem::take(&mut self.kept_fields),
             landing: None,

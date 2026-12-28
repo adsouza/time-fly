@@ -1,7 +1,7 @@
 //! Livestock in farm stockyards. The pen's building owns the animals, so they
 //! stream, hide and unload with it. Which animals a farm keeps follows
 //! [`herded`]: no pen is laid out where none were herded yet.
-use super::tiles::PlacedBuilding;
+use super::tiles::{PlacedBuilding, PlatformFace};
 use crate::scene::TERRAIN_LAYER;
 use crate::scene::obstacles::mobile::Body;
 use crate::scene::obstacles::mobile::animal_body;
@@ -1020,12 +1020,19 @@ fn rise_m(
     ground_at: &impl Fn(f64, f64) -> f32,
     floor_m: f32,
 ) -> f32 {
-    if b.platform_base_m.is_some() {
+    let foundation = b.platform == PlatformFace::Foundation;
+    if b.platform_base_m.is_some() && !foundation {
         return 0.0;
     }
     let [cx, cz] = b.building.footprint.centre;
     let at = turn * Vec3::new(p.x, 0., p.y);
-    ground_at(cx + f64::from(at.x), cz + f64::from(at.z)) - floor_m
+    let ground = ground_at(cx + f64::from(at.x), cz + f64::from(at.z)) - floor_m;
+    // A foundation's top fills the pen where the hill falls away under it.
+    if foundation {
+        ground.max(b.ground_m - floor_m)
+    } else {
+        ground
+    }
 }
 
 /// Stands one animal of `kind` under `pivot` at `pose`, its coat, pose and phases from `r`.

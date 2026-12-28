@@ -3,7 +3,7 @@ use crate::deep_time::YearsBp;
 use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::region::grid::{Field, RIVER_NONE, RegionGrid};
 use crate::region::ground_feature::GroundFeature;
-use crate::works::grade::{MAX_SHOULDER_M, SHOULDER_GRADE};
+use crate::works::grade::{MAX_SHOULDER_M, SHOULDER_GRADE, raised_ground};
 use bevy_math::DVec2;
 
 const N: u32 = 129;
@@ -290,7 +290,7 @@ fn small_pads_lie_flat_among_the_ground_features() {
     let before = g.clone();
     // As `grade` does, over those works alone.
     grade_with(&mut g.inner, &works);
-    let laid = analytic_pads(&g.inner, &works, &texel_wet);
+    let laid = analytic_pads(&g.inner, &works, &[], &texel_wet);
     g.inner.ground_features_mut().extend(laid);
     assert_eq!(digest(&g.inner), digest(&before.inner));
     assert_eq!(
@@ -308,7 +308,7 @@ fn small_pads_lie_flat_among_the_ground_features() {
         let height = pad
             .height_m
             .map(|h| h as f32)
-            .or_else(|| pad.mean_ground(&before.inner))
+            .or_else(|| pad.mean_ground(&before.inner, &[]))
             .expect("on the field");
         // Inside: flat, unless a neighbouring pad's shoulder overlaps it.
         let centre = blended(&g, pad.centre);
@@ -325,8 +325,8 @@ fn analytic_pads_keep_off_water() {
     let mut f = plateau();
     f.water_level_m_mut().fill(500.0);
     let giza = RegionSpec::new(geo_to_render(latlon_to_geo(29.98, 31.13)), YearsBp(0.0), 7);
-    assert!(analytic_pads(&f, &Works::for_region(&giza), &texel_wet).is_empty());
-    assert!(!analytic_pads(&plateau(), &Works::for_region(&giza), &texel_wet).is_empty());
+    assert!(analytic_pads(&f, &Works::for_region(&giza), &[], &texel_wet).is_empty());
+    assert!(!analytic_pads(&plateau(), &Works::for_region(&giza), &[], &texel_wet).is_empty());
 }
 
 #[test]
@@ -357,7 +357,7 @@ fn submerged_pad_in_sea_emits_bank_and_sea_level_water() {
         }
     }
     g.apron = g.inner.clone();
-    let laid = analytic_pads(&g.inner, &works, &texel_wet);
+    let laid = analytic_pads(&g.inner, &works, &[], &texel_wet);
     assert!(laid.iter().any(|f| {
         matches!(
             f.shape,
@@ -390,7 +390,7 @@ fn submerged_pad_in_sea_emits_bank_and_sea_level_water() {
     lake.elevation_m_mut().fill(-3.0);
     lake.water_level_m_mut().fill(5.0);
     let only_shrine = Works::of(vec![Work::Landmark(shrine.clone())]);
-    assert!(analytic_pads(&lake, &only_shrine, &texel_wet).is_empty());
+    assert!(analytic_pads(&lake, &only_shrine, &[], &texel_wet).is_empty());
 
     // On a river texel, the submerged pad is also skipped.
     let mut river = g.inner.clone();
@@ -399,7 +399,7 @@ fn submerged_pad_in_sea_emits_bank_and_sea_level_water() {
     river.water_level_m_mut().fill(0.0);
     let ci = texel(&river, shrine.centre.x, shrine.centre.y);
     river.river_mut()[ci] = crate::region::grid::encode_river(10.0, 1.0, 0.0, 0.0);
-    assert!(analytic_pads(&river, &only_shrine, &texel_wet).is_empty());
+    assert!(analytic_pads(&river, &only_shrine, &[], &texel_wet).is_empty());
 }
 
 #[test]
@@ -547,13 +547,13 @@ fn shoulders_widen_to_meet_rising_ground_gently() {
     p.centre = DVec2::ZERO;
     let gentle = slope(0.001);
     assert_eq!(
-        p.shoulder_for(&gentle, 100.0),
+        p.shoulder_for(&gentle, &[], 100.0),
         40.0,
         "level ground keeps the table's"
     );
     let f = slope(0.04);
-    let height = f64::from(p.mean_ground(&f).expect("on the field"));
-    let shoulder = p.shoulder_for(&f, height);
+    let height = f64::from(p.mean_ground(&f, &[]).expect("on the field"));
+    let shoulder = p.shoulder_for(&f, &[], height);
     assert!(shoulder > 40.0 && shoulder < MAX_SHOULDER_M, "{shoulder}");
     let crater = GroundFeature::pad(
         [0.0, 0.0],
@@ -573,7 +573,7 @@ fn shoulders_widen_to_meet_rising_ground_gently() {
     // The land's own 0.04 adds to the bank's.
     assert!(steepest <= 1.5 * SHOULDER_GRADE + 0.04 + 0.01, "{steepest}");
     // Far ground is never the reason: a steep wall caps at MAX_SHOULDER_M.
-    assert_eq!(p.shoulder_for(&slope(0.5), 100.0), MAX_SHOULDER_M);
+    assert_eq!(p.shoulder_for(&slope(0.5), &[], 100.0), MAX_SHOULDER_M);
 }
 
 #[test]
@@ -583,7 +583,7 @@ fn a_walled_pad_keeps_its_own_shoulder() {
     let mut p = pad(230.0, 230.0, 15.0, Some(100.0), 0.0);
     p.centre = DVec2::ZERO;
     p.walled = true;
-    assert_eq!(p.shoulder_for(&slope(0.5), 100.0), 15.0);
+    assert_eq!(p.shoulder_for(&slope(0.5), &[], 100.0), 15.0);
 }
 
 /// The one test here that reads the terrain context. `works` may not import `terrain`, and the
@@ -769,8 +769,8 @@ fn pads_and_knobs_read_the_water_they_are_given() {
     let giza = RegionSpec::new(geo_to_render(latlon_to_geo(29.98, 31.13)), YearsBp(0.0), 7);
     let works = Works::for_region(&giza);
     let f = plateau();
-    assert!(!analytic_pads(&f, &works, &|_: &Field, _: DVec2| false).is_empty());
-    assert!(analytic_pads(&f, &works, &|_: &Field, _: DVec2| true).is_empty());
+    assert!(!analytic_pads(&f, &works, &[], &|_: &Field, _: DVec2| false).is_empty());
+    assert!(analytic_pads(&f, &works, &[], &|_: &Field, _: DVec2| true).is_empty());
     let rushmore = grid(2026, 43.878944, -103.458921);
     assert!(!relief_knobs(&f, &rushmore.spec, &|_: &Field, _: DVec2| false).is_empty());
     assert!(relief_knobs(&f, &rushmore.spec, &|_: &Field, _: DVec2| true).is_empty());
@@ -892,14 +892,41 @@ fn lalibela_church_floor_is_cut_below_the_original_surface() {
             .cloned(),
     );
     let pad = works.landmarks().find_map(Pad::of).unwrap();
-    let surface = pad.mean_ground(&g.inner).unwrap();
-    let cut = analytic_pads(&g.inner, &works, &texel_wet);
+    let surface = pad.mean_ground(&g.inner, &[]).unwrap();
+    let cut = analytic_pads(&g.inner, &works, &[], &texel_wet);
     assert_eq!(cut.len(), 1);
     let floor = cut[0].height(pad.centre.x as f32, pad.centre.y as f32, surface);
     assert!((surface - floor - 12.).abs() < 0.1);
     let lip = pad.centre + pad.axis * (pad.half.x + pad.shoulder_m + 0.05);
     assert!((cut[0].height(lip.x as f32, lip.y as f32, surface) - surface).abs() < 0.1);
     assert!(pad.half.x + pad.shoulder_m <= 12.91);
+}
+
+/// Sutro Tower's pad, whose height is the mean ground under it, lies on top of the hill that
+/// Twin Peaks' knobs restore, not at the bottom of a pit through it.
+#[test]
+fn a_landmark_on_a_restored_hill_stands_on_top_of_it() {
+    let mut g = grid(2026, 37.75523, -122.45284);
+    g.inner = plateau();
+    let coarse = 100.0_f32;
+    g.inner.elevation_m_mut().fill(coarse);
+    let sutro = Works::for_region(&g.spec)
+        .landmarks()
+        .filter(|l| l.entry.id == "sutro-tower")
+        .find_map(Pad::of)
+        .unwrap();
+    assert_eq!(sutro.height_m, None);
+    grade(&mut g, &nowhere_wet);
+    let ground = |p: DVec2| raised_ground(&g.inner, g.ground_features(), p).unwrap();
+    let top = ground(sutro.centre);
+    assert!(top > coarse + 80.0, "{top}");
+    // Its bank meets the hill round it: no cliff of more than one in one.
+    for out in 0..40 {
+        let at = |m: f64| ground(sutro.centre + sutro.axis * (sutro.half.x + m));
+        let out = f64::from(out) * 5.0;
+        let step = (at(out + 5.0) - at(out)).abs();
+        assert!(step < 5.0, "{step} m in 5 m, {out} m off the pad");
+    }
 }
 
 /// A pad's mean ground is over its whole footprint, turned with it.
@@ -930,7 +957,7 @@ fn a_pads_mean_ground_covers_its_footprint() {
         };
         // Five samples a side: |-1|, |-1/2|, 0, 1/2 and 1 average 0.6 of the half size.
         let want = 0.6 * (40.96 + 20.48);
-        let got = f64::from(pad.mean_ground(&f).unwrap());
+        let got = f64::from(pad.mean_ground(&f, &[]).unwrap());
         assert!((got - want).abs() < 0.01, "{got} for {want}");
     }
 }

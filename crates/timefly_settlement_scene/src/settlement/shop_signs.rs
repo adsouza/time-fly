@@ -84,10 +84,11 @@ fn font_bytes_for(lang: SignLanguage) -> &'static [&'static [u8]] {
         | SignLanguage::Polish
         | SignLanguage::Turkish
         | SignLanguage::Indonesian
-        | SignLanguage::Swahili => LATIN_FONTS,
+        | SignLanguage::Swahili
+        | SignLanguage::Latin => LATIN_FONTS,
         SignLanguage::Russian | SignLanguage::Greek | SignLanguage::Vietnamese => NOTO_LATIN_FONTS,
         SignLanguage::Arabic | SignLanguage::Persian => ARABIC_FONTS,
-        SignLanguage::Hindi => DEVANAGARI_FONTS,
+        SignLanguage::Hindi | SignLanguage::Sanskrit => DEVANAGARI_FONTS,
         SignLanguage::Bengali => BENGALI_FONTS,
         SignLanguage::Thai => THAI_FONTS,
         SignLanguage::ChineseSimplified => SC_FONTS,
@@ -122,6 +123,8 @@ fn locale_for(lang: SignLanguage) -> Option<&'static str> {
         SignLanguage::Japanese => Some("ja"),
         SignLanguage::Korean => Some("ko"),
         SignLanguage::Thai => Some("th"),
+        SignLanguage::Latin => Some("la"),
+        SignLanguage::Sanskrit => Some("sa"),
     }
 }
 
@@ -247,6 +250,10 @@ impl SignRenderer {
     }
 
     fn draw_cell(&mut self, buf: &mut [u8], id: u16, lang: SignLanguage) {
+        let text = shop_name(id, lang);
+        if text.is_empty() {
+            return;
+        }
         let entry = &SHOPS[usize::from(id) % SHOPS.len()];
         let ox = (u32::from(id) % SHOP_ATLAS_COLS) * SHOP_CELL_W;
         let oy = (u32::from(id) / SHOP_ATLAS_COLS) * SHOP_CELL_H;
@@ -255,7 +262,6 @@ impl SignRenderer {
         let text_x0 = ox + TEXT_PAD_X + if lang.is_rtl() { 0 } else { badge_pad };
         let avail_w = SHOP_CELL_W.saturating_sub(TEXT_PAD_X * 2 + badge_pad);
         let avail_h = SHOP_CELL_H - TEXT_PAD_Y * 2;
-        let text = shop_name(id, lang);
         let layout = self.fit_layout(text, lang, (avail_w as f32, avail_h as f32));
         let y_off =
             oy as f32 + TEXT_PAD_Y as f32 + ((avail_h as f32 - layout.height()) * 0.5).max(0.0);
@@ -464,6 +470,7 @@ pub fn build_sign_atlas(lang: SignLanguage) -> Image {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use timefly_core::settlement::city::shopfronts::ANCIENT_SHOP_START;
 
     #[test]
     fn sign_atlas_renders_every_language_without_notdef_and_with_badges() {
@@ -474,7 +481,12 @@ mod tests {
         for lang in SignLanguage::ALL {
             let mut renderer = SignRenderer::new(lang);
             let mut data = vec![0u8; (SHOP_ATLAS_W * SHOP_ATLAS_H * 4) as usize];
-            for id in 0..SHOPS.len() as u16 {
+            let start = if lang.is_classical() {
+                ANCIENT_SHOP_START as u16
+            } else {
+                0
+            };
+            for id in start..SHOPS.len() as u16 {
                 let text = shop_name(id, lang);
                 let layout = renderer.fit_layout(text, lang, (220.0, 48.0));
                 for line in layout.lines() {
@@ -506,6 +518,9 @@ mod tests {
                     fg_pixels > 20,
                     "shop {lang:?}[{id}] ({text:?}) rendered blank ({fg_pixels})"
                 );
+            }
+            if lang.is_classical() {
+                continue;
             }
             for &(name, id) in &badge_ids {
                 let entry = &SHOPS[id];

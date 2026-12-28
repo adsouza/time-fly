@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 
 use bevy_math::{Quat, Vec3};
-use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, ShopProp, SignBadge};
+use timefly_core::settlement::city::shopfronts::{PharmacyEmblem, ShopEra, ShopProp, SignBadge};
 use timefly_geom::Builder;
 
 use super::turn;
@@ -27,6 +27,9 @@ const SILVER: [u8; 3] = [172, 178, 184];
 const PINK: [u8; 3] = [214, 96, 134];
 const PURPLE: [u8; 3] = [132, 72, 158];
 const BLACK: [u8; 3] = [24, 24, 28];
+const TERRACOTTA: [u8; 3] = [182, 98, 66];
+const LINEN: [u8; 3] = [214, 200, 174];
+const OCHRE: [u8; 3] = [194, 146, 62];
 
 struct Rig {
     at: Vec3,
@@ -69,12 +72,14 @@ impl Rig {
 }
 
 /// Builds the exterior 3D bracket sign and pavement props for a shopfront.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn prop_model(
     out: &mut HashMap<[u8; 3], Builder>,
     at: Vec3,
     facing: f32,
     (width, height): (f32, f32),
     prop: ShopProp,
+    era: ShopEra,
     emblem: PharmacyEmblem,
     badge: SignBadge,
 ) {
@@ -98,7 +103,7 @@ pub(super) fn prop_model(
         ShopProp::ProduceCrates
         | ShopProp::ButcherCleaver
         | ShopProp::FishSign
-        | ShopProp::BootSign => essentials_prop(out, &rig, y_sign, z_side, prop),
+        | ShopProp::BootSign => essentials_prop(out, &rig, y_sign, z_side, prop, era),
         ShopProp::Scissors
         | ShopProp::BikeWheel
         | ShopProp::FlowerRack
@@ -107,9 +112,22 @@ pub(super) fn prop_model(
         | ShopProp::GiantPencil
         | ShopProp::BankVault
         | ShopProp::SmilingMolar
-        | ShopProp::ClinicPulse => services_prop(out, &rig, y_sign, width, z_side, prop, badge),
+        | ShopProp::ClinicPulse => {
+            services_prop(out, &rig, y_sign, width, z_side, prop, era, badge)
+        }
         ShopProp::LaundromatDrums | ShopProp::AwningOnly => {}
-        _ => era_prop(out, &rig, y_sign, z_side, prop),
+        ShopProp::Amphorae
+        | ShopProp::PotteryVessels
+        | ShopProp::SpiceSacks
+        | ShopProp::BoltOfCloth
+        | ShopProp::ScrollRack
+        | ShopProp::BronzeCauldron
+        | ShopProp::ThermopoliumJars => ancient_prop(out, &rig, y_sign, z_side, prop, era),
+        ShopProp::HearthLoaves
+        | ShopProp::TeaKettle
+        | ShopProp::GarmentRack
+        | ShopProp::PerfumeBottle => trade_prop(out, &rig, y_sign, z_side, prop, era),
+        _ => era_prop(out, &rig, y_sign, z_side, prop, era),
     }
 }
 
@@ -496,8 +514,34 @@ fn food_prop(
     }
 }
 
-fn essentials_prop(out: &mut HashMap<[u8; 3], Builder>, rig: &Rig, y: f32, z: f32, prop: ShopProp) {
+fn essentials_prop(
+    out: &mut HashMap<[u8; 3], Builder>,
+    rig: &Rig,
+    y: f32,
+    z: f32,
+    prop: ShopProp,
+    era: ShopEra,
+) {
     match prop {
+        ShopProp::ProduceCrates if era.is_ancient() => {
+            for (i, fill) in [OCHRE, TERRACOTTA, PATTY].into_iter().enumerate() {
+                let dz = -0.95 + i as f32 * 0.46;
+                rig.rod(
+                    out,
+                    LINEN,
+                    Vec3::new(0.32, 0.95, dz),
+                    Vec3::new(0.32, 1.12, dz),
+                    0.16,
+                );
+                rig.rod(
+                    out,
+                    fill,
+                    Vec3::new(0.32, 1.12, dz),
+                    Vec3::new(0.32, 1.20, dz),
+                    0.13,
+                );
+            }
+        }
         ShopProp::ProduceCrates => {
             for (i, c) in [ORANGE, GREEN, RED].into_iter().enumerate() {
                 let cz = -0.55 + i as f32 * 0.52;
@@ -544,19 +588,36 @@ fn essentials_prop(out: &mut HashMap<[u8; 3], Builder>, rig: &Rig, y: f32, z: f3
                 Vec3::new(0.76, y - 0.06, z),
                 Vec3::new(0.12, 0.24, 0.06),
             );
-            // Iced crate on the pavement
-            rig.box_at(
-                out,
-                WOOD,
-                Vec3::new(0.42, 0.22, -z * 0.5),
-                Vec3::new(0.44, 0.44, 0.62),
-            );
-            rig.box_at(
-                out,
-                ICE,
-                Vec3::new(0.42, 0.46, -z * 0.5),
-                Vec3::new(0.38, 0.08, 0.54),
-            );
+            if era.is_ancient() {
+                // Salted/dried fish wicker basket resting on top of the serving counter
+                rig.rod(
+                    out,
+                    LINEN,
+                    Vec3::new(0.32, 0.95, -0.55),
+                    Vec3::new(0.32, 1.11, -0.55),
+                    0.18,
+                );
+                rig.box_at(
+                    out,
+                    SILVER,
+                    Vec3::new(0.32, 1.13, -0.55),
+                    Vec3::new(0.24, 0.05, 0.12),
+                );
+            } else {
+                // Iced crate on the pavement
+                rig.box_at(
+                    out,
+                    WOOD,
+                    Vec3::new(0.42, 0.22, -z * 0.5),
+                    Vec3::new(0.44, 0.44, 0.62),
+                );
+                rig.box_at(
+                    out,
+                    ICE,
+                    Vec3::new(0.42, 0.46, -z * 0.5),
+                    Vec3::new(0.38, 0.08, 0.54),
+                );
+            }
         }
         ShopProp::BootSign => {
             rig.bracket(out, y + 0.22, z);
@@ -577,6 +638,7 @@ fn essentials_prop(out: &mut HashMap<[u8; 3], Builder>, rig: &Rig, y: f32, z: f3
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn services_prop(
     out: &mut HashMap<[u8; 3], Builder>,
     rig: &Rig,
@@ -584,6 +646,7 @@ fn services_prop(
     width: f32,
     z: f32,
     prop: ShopProp,
+    era: ShopEra,
     badge: SignBadge,
 ) {
     match prop {
@@ -750,19 +813,21 @@ fn services_prop(
                 Vec3::new(0.30, y + 0.55, 0.0),
                 0.18,
             );
-            // ATM bezel on the side
-            rig.box_at(
-                out,
-                CHROME,
-                Vec3::new(0.12, 1.35, -z * 0.65),
-                Vec3::new(0.10, 0.80, 0.56),
-            );
-            rig.box_at(
-                out,
-                BLUE,
-                Vec3::new(0.18, 1.48, -z * 0.65),
-                Vec3::new(0.02, 0.30, 0.38),
-            );
+            // ATM bezel on the side (modern banks from 1970+ only)
+            if era == ShopEra::Modern {
+                rig.box_at(
+                    out,
+                    CHROME,
+                    Vec3::new(0.12, 1.35, -z * 0.65),
+                    Vec3::new(0.10, 0.80, 0.56),
+                );
+                rig.box_at(
+                    out,
+                    BLUE,
+                    Vec3::new(0.18, 1.48, -z * 0.65),
+                    Vec3::new(0.02, 0.30, 0.38),
+                );
+            }
         }
         ShopProp::SmilingMolar => {
             rig.bracket(out, y + 0.24, z);
@@ -818,7 +883,331 @@ fn services_prop(
     }
 }
 
-fn era_prop(out: &mut HashMap<[u8; 3], Builder>, rig: &Rig, y: f32, z: f32, prop: ShopProp) {
+fn ancient_prop(
+    out: &mut HashMap<[u8; 3], Builder>,
+    rig: &Rig,
+    y: f32,
+    z: f32,
+    prop: ShopProp,
+    era: ShopEra,
+) {
+    match prop {
+        ShopProp::Amphorae => {
+            for dz in [-0.28, 0.24] {
+                rig.rod(
+                    out,
+                    TERRACOTTA,
+                    Vec3::new(0.65, 0.0, -z * 0.65 + dz),
+                    Vec3::new(0.65, 0.68, -z * 0.65 + dz),
+                    0.13,
+                );
+                rig.rod(
+                    out,
+                    TERRACOTTA,
+                    Vec3::new(0.65, 0.68, -z * 0.65 + dz),
+                    Vec3::new(0.65, 0.88, -z * 0.65 + dz),
+                    0.055,
+                );
+            }
+            rig.bracket(out, y + 0.22, z);
+            rig.rod(
+                out,
+                TERRACOTTA,
+                Vec3::new(0.54, y - 0.22, z),
+                Vec3::new(0.54, y + 0.04, z),
+                0.10,
+            );
+            rig.rod(
+                out,
+                TERRACOTTA,
+                Vec3::new(0.54, y + 0.04, z),
+                Vec3::new(0.54, y + 0.16, z),
+                0.045,
+            );
+        }
+        ShopProp::PotteryVessels => {
+            for (i, (r, h)) in [(0.11, 0.24), (0.09, 0.30), (0.12, 0.18)]
+                .into_iter()
+                .enumerate()
+            {
+                let dz = -0.95 + i as f32 * 0.42;
+                rig.rod(
+                    out,
+                    TERRACOTTA,
+                    Vec3::new(0.32, 0.96, dz),
+                    Vec3::new(0.32, 0.96 + h, dz),
+                    r,
+                );
+            }
+            rig.bracket(out, y + 0.22, z);
+            rig.rod(
+                out,
+                TERRACOTTA,
+                Vec3::new(0.54, y - 0.16, z),
+                Vec3::new(0.54, y + 0.08, z),
+                0.11,
+            );
+        }
+        ShopProp::SpiceSacks => {
+            for (i, spice) in [OCHRE, RED, YELLOW].into_iter().enumerate() {
+                let dz = -0.95 + i as f32 * 0.46;
+                rig.rod(
+                    out,
+                    LINEN,
+                    Vec3::new(0.34, 0.96, dz),
+                    Vec3::new(0.34, 1.24, dz),
+                    0.15,
+                );
+                rig.rod(
+                    out,
+                    spice,
+                    Vec3::new(0.34, 1.24, dz),
+                    Vec3::new(0.34, 1.36, dz),
+                    0.11,
+                );
+            }
+        }
+        ShopProp::BoltOfCloth => {
+            let (x_bot, x_top) = if era.is_ancient() {
+                (0.64, 0.53)
+            } else {
+                (0.36, 0.16)
+            };
+            for (i, dye) in [BLUE, RED, OCHRE].into_iter().enumerate() {
+                let dz = -0.95 + i as f32 * 0.36;
+                rig.rod(
+                    out,
+                    dye,
+                    Vec3::new(x_bot, 0.0, dz - 0.2),
+                    Vec3::new(x_top, 0.92, dz - 0.2),
+                    0.095,
+                );
+            }
+            rig.bracket(out, y + 0.22, z);
+            rig.box_at(
+                out,
+                RED,
+                Vec3::new(0.54, y - 0.14, z),
+                Vec3::new(0.22, 0.42, 0.05),
+            );
+        }
+        ShopProp::ScrollRack => {
+            rig.box_at(
+                out,
+                DARK_WOOD,
+                Vec3::new(0.32, 1.08, -0.55),
+                Vec3::new(0.28, 0.24, 0.86),
+            );
+            for i in 0..4 {
+                let dz = -0.84 + i as f32 * 0.20;
+                rig.rod(
+                    out,
+                    LINEN,
+                    Vec3::new(0.22, 1.14, dz),
+                    Vec3::new(0.48, 1.14, dz),
+                    0.045,
+                );
+            }
+            rig.bracket(out, y + 0.22, z);
+            rig.rod(
+                out,
+                LINEN,
+                Vec3::new(0.44, y - 0.06, z - 0.18),
+                Vec3::new(0.64, y - 0.06, z + 0.18),
+                0.06,
+            );
+        }
+        ShopProp::BronzeCauldron => {
+            rig.rod(
+                out,
+                BRASS,
+                Vec3::new(0.34, 0.96, -0.55),
+                Vec3::new(0.34, 1.24, -0.55),
+                0.17,
+            );
+            rig.bracket(out, y + 0.22, z);
+            rig.rod(
+                out,
+                BRASS,
+                Vec3::new(0.54, y - 0.20, z),
+                Vec3::new(0.54, y + 0.04, z),
+                0.16,
+            );
+            rig.rod(
+                out,
+                IRON,
+                Vec3::new(0.54, y + 0.04, z),
+                Vec3::new(0.54, y + 0.20, z),
+                0.025,
+            );
+        }
+        ShopProp::ThermopoliumJars => {
+            for (i, fill) in [PATTY, RED, OCHRE].into_iter().enumerate() {
+                let dz = -0.95 + i as f32 * 0.50;
+                rig.rod(
+                    out,
+                    TERRACOTTA,
+                    Vec3::new(0.32, 0.95, dz),
+                    Vec3::new(0.32, 1.03, dz),
+                    0.18,
+                );
+                rig.rod(
+                    out,
+                    fill,
+                    Vec3::new(0.32, 1.01, dz),
+                    Vec3::new(0.32, 1.05, dz),
+                    0.13,
+                );
+            }
+            rig.bracket(out, y + 0.22, z);
+            rig.rod(
+                out,
+                TERRACOTTA,
+                Vec3::new(0.54, y - 0.18, z),
+                Vec3::new(0.54, y + 0.06, z),
+                0.10,
+            );
+        }
+        _ => {}
+    }
+}
+
+fn trade_prop(
+    out: &mut HashMap<[u8; 3], Builder>,
+    rig: &Rig,
+    y: f32,
+    z: f32,
+    prop: ShopProp,
+    era: ShopEra,
+) {
+    match prop {
+        ShopProp::HearthLoaves => {
+            rig.bracket(out, y + 0.22, z);
+            rig.box_at(
+                out,
+                WOOD,
+                Vec3::new(0.54, y - 0.08, z),
+                Vec3::new(0.34, 0.05, 0.26),
+            );
+            rig.rod(
+                out,
+                BUN,
+                Vec3::new(0.54, y - 0.05, z),
+                Vec3::new(0.54, y + 0.08, z),
+                0.13,
+            );
+            if era.is_ancient() {
+                rig.box_at(
+                    out,
+                    WOOD,
+                    Vec3::new(0.32, 0.96, -0.52),
+                    Vec3::new(0.30, 0.04, 1.15),
+                );
+                for i in 0..3 {
+                    let dz = -0.92 + i as f32 * 0.40;
+                    rig.rod(
+                        out,
+                        BUN,
+                        Vec3::new(0.32, 0.98, dz),
+                        Vec3::new(0.32, 1.12, dz),
+                        0.12,
+                    );
+                }
+            }
+        }
+        ShopProp::TeaKettle => {
+            rig.bracket(out, y + 0.22, z);
+            rig.rod(
+                out,
+                TERRACOTTA,
+                Vec3::new(0.54, y - 0.16, z),
+                Vec3::new(0.54, y + 0.02, z),
+                0.13,
+            );
+            rig.rod(
+                out,
+                IRON,
+                Vec3::new(0.54, y + 0.02, z),
+                Vec3::new(0.54, y + 0.14, z),
+                0.04,
+            );
+            rig.rod(
+                out,
+                RED,
+                Vec3::new(0.28, 2.02, -z * 0.72),
+                Vec3::new(0.28, 2.34, -z * 0.72),
+                0.11,
+            );
+            if era.is_ancient() {
+                rig.rod(
+                    out,
+                    TERRACOTTA,
+                    Vec3::new(0.32, 0.95, -0.82),
+                    Vec3::new(0.32, 1.18, -0.82),
+                    0.12,
+                );
+                for dz in [-0.46, -0.22] {
+                    rig.rod(
+                        out,
+                        LINEN,
+                        Vec3::new(0.32, 0.95, dz),
+                        Vec3::new(0.32, 1.05, dz),
+                        0.08,
+                    );
+                }
+            }
+        }
+        ShopProp::GarmentRack => {
+            rig.bracket(out, y + 0.22, z);
+            rig.rod(
+                out,
+                BRASS,
+                Vec3::new(0.38, y - 0.02, z),
+                Vec3::new(0.54, y + 0.12, z),
+                0.02,
+            );
+            rig.rod(
+                out,
+                BRASS,
+                Vec3::new(0.70, y - 0.02, z),
+                Vec3::new(0.54, y + 0.12, z),
+                0.02,
+            );
+            rig.box_at(
+                out,
+                PURPLE,
+                Vec3::new(0.54, y - 0.20, z),
+                Vec3::new(0.30, 0.34, 0.06),
+            );
+        }
+        ShopProp::PerfumeBottle => {
+            rig.bracket(out, y + 0.22, z);
+            rig.box_at(
+                out,
+                PINK,
+                Vec3::new(0.54, y - 0.12, z),
+                Vec3::new(0.26, 0.24, 0.10),
+            );
+            rig.rod(
+                out,
+                BRASS,
+                Vec3::new(0.54, y, z),
+                Vec3::new(0.54, y + 0.12, z),
+                0.065,
+            );
+        }
+        _ => {}
+    }
+}
+
+fn era_prop(
+    out: &mut HashMap<[u8; 3], Builder>,
+    rig: &Rig,
+    y: f32,
+    z: f32,
+    prop: ShopProp,
+    era: ShopEra,
+) {
     match prop {
         ShopProp::HorseshoeAnvil => {
             rig.bracket(out, y + 0.22, z);
@@ -836,19 +1225,24 @@ fn era_prop(out: &mut HashMap<[u8; 3], Builder>, rig: &Rig, y: f32, z: f32, prop
             );
         }
         ShopProp::Barrels => {
+            let (x_pos, r0, r1) = if era.is_ancient() {
+                (0.72, 0.20, 0.18)
+            } else {
+                (0.42, 0.24, 0.22)
+            };
             rig.rod(
                 out,
                 DARK_WOOD,
-                Vec3::new(0.42, 0.0, -z * 0.65),
-                Vec3::new(0.42, 0.80, -z * 0.65),
-                0.24,
+                Vec3::new(x_pos, 0.0, -z * 0.65),
+                Vec3::new(x_pos, 0.80, -z * 0.65),
+                r0,
             );
             rig.rod(
                 out,
                 WOOD,
-                Vec3::new(0.42, 0.0, -z * 0.65 + 0.52),
-                Vec3::new(0.42, 0.72, -z * 0.65 + 0.52),
-                0.22,
+                Vec3::new(x_pos, 0.0, -z * 0.65 + 0.52),
+                Vec3::new(x_pos, 0.72, -z * 0.65 + 0.52),
+                r1,
             );
         }
         ShopProp::DippedCandles => {

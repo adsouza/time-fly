@@ -2604,6 +2604,7 @@ fn reservation_reaches_across_bucket_edges() {
     };
     let l = Layout {
         buildings: vec![building(63.0, 10.0), building(10.0, 1.0)],
+        wholes: vec![],
         paths: vec![
             path([10.0, 63.0], [20.0, 63.0]),
             path([64.5, 30.0], [70.0, 30.0]),
