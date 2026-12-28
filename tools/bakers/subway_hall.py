@@ -24,6 +24,8 @@ NORTH_M = 111_050.0
 # A platform's least width (m), room for a stair and to pass beside it, and a track's.
 PLATFORM_M = 3.7
 TRACK_M = 3.55
+# The sharpest bend (degrees) a car can take beside a platform.
+BEND_DEG = 9
 
 
 @traced
@@ -49,6 +51,23 @@ def _strip(p, d, start, end, half):
     n = _left(d) * half
     a, b = p + d * start, p + d * end
     return shapely.Polygon([a - n, b - n, b + n, a + n])
+
+
+def _bent(s, t):
+    """The line through the offsets t at s in as few straight legs as follow it. Where platforms
+    end one after another their middle jumps aside, and no train could follow it: it is smoothed
+    until no bend is sharper than BEND_DEG."""
+    for reach in (0, 4, 8, 12, 18, 26, 36, 50):
+        near = np.exp(-(((s[:, None] - s) / max(reach, 0.1)) ** 2) / 2)
+        # A straight line fitted to what is near each point, which keeps the ends' direction.
+        smooth = [np.polyval(np.polyfit(s - a, t, 1, w=np.sqrt(w)), 0) if reach else b
+                  for a, b, w in zip(s, t, near)]
+        for loose in (1.2, 0.6, 0.3):
+            points = np.array(shapely.LineString(np.c_[s, smooth]).simplify(loose).coords)
+            legs = np.diff(points, axis=0)
+            if np.all(np.abs(np.diff(np.degrees(np.arctan2(legs[:, 1], legs[:, 0])))) < BEND_DEG):
+                return points
+    raise ValueError("these platforms have no common line")
 
 
 @traced
@@ -84,8 +103,7 @@ def axis(platforms):
             curve = np.nanmean(mids - offsets[:, None], 0)
             offsets = np.nanmedian(mids - curve, 1)
     known = ~np.isnan(curve)
-    line = shapely.LineString(np.c_[steps[known], curve[known]]).simplify(1.2)
-    points = np.array(line.coords)
+    points = _bent(steps[known], curve[known])
 
     def carried(p, q, s):
         return [s, p[1] + (p[1] - q[1]) / (p[0] - q[0]) * (s - p[0])]
@@ -155,7 +173,7 @@ class Hall:
             lacking = max(0, PLATFORM_M - (p[1] - p[0]))
             p[0] -= lacking / 2
             p[1] += lacking / 2
-        tracks = []
+        counts = []
         for i in range(len(platforms) - 1):
             a, b = mapped[i][1], mapped[i + 1][0]
             count = sum(a < t < b for t in found) or max(1, round((b - a) / 3.75))
@@ -164,6 +182,9 @@ class Hall:
                 shift = -lacking / 2 if k <= i else lacking / 2
                 p[0] += shift
                 p[1] += shift
+            counts.append(count)
+        tracks = []
+        for i, count in enumerate(counts):
             a, b = platforms[i][1], platforms[i + 1][0]
             tracks += [a + (b - a) / count * (k + 0.5) for k in range(count)]
         low, high = platforms[0][0], platforms[-1][1]

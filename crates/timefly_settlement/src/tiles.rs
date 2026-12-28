@@ -1034,6 +1034,7 @@ pub struct TileJob {
     mapped_grounds: Vec<Ground>,
     oil_pads: Vec<crate::oilfields::PlacedOilPad>,
     oilfields_laid: bool,
+    paddocks_laid: bool,
     moorings: crate::marina::Moorings,
     modern_coverage: Option<Vec<[DVec2; 2]>>,
     placed_modern_ground: SurveyGround,
@@ -1308,12 +1309,20 @@ impl crate::street_detail::Ground for PaintedGround<'_> {
     fn canal_within(&self, p: DVec2, reach_m: f64) -> bool {
         self.0.canal_within(p, reach_m)
     }
+    fn escalator_at(&self, p: DVec2) -> bool {
+        self.0.escalator_at(p)
+    }
 }
 
 impl SettlementSource {
     /// Whether a canal's water lies within `reach_m` of `p`.
     pub(crate) fn canal_within(&self, p: DVec2, reach_m: f64) -> bool {
         self.works.canal_near(p, reach_m)
+    }
+
+    /// Whether an outdoor escalator stands at `p`, or so near that a pole would be in its way.
+    pub(crate) fn escalator_at(&self, p: DVec2) -> bool {
+        crate::roads::escalators::under(p, &self.escalators)
     }
 }
 
@@ -1650,6 +1659,7 @@ impl TileJob {
             mapped_grounds: Vec::new(),
             oil_pads: Vec::new(),
             oilfields_laid: false,
+            paddocks_laid: false,
             moorings: Default::default(),
             modern_coverage: None,
             placed_modern_ground: SurveyGround::default(),
@@ -1713,6 +1723,11 @@ impl TileJob {
             self.inputs
                 .step(source, self.key, &mut self.survey, &mut self.buildings);
             return false;
+        }
+        // Before the layouts, whose houses and lanes keep off them.
+        if !self.paddocks_laid {
+            self.paddocks_laid = true;
+            crate::paddocks::lay(source, self.key, &mut self.survey);
         }
         let basis = source.grid.spec.frame().basis();
         let stage = std::mem::replace(&mut self.stage, Stage::Done);
@@ -4750,8 +4765,8 @@ mod stream_tests {
         }
     }
 
-    /// No house or plant stands on Hong Kong's hillside escalators once they opened. Santander
-    /// has none until its streets are surveyed.
+    /// No house or plant stands on Hong Kong's hillside escalators once they opened. Andoain,
+    /// in the Basque hills, has none until its streets are surveyed.
     #[test]
     fn outdoor_escalators_run_over_kept_ground() {
         use timefly_core::{settlement::city::in_building_window, transport::escalator::supports};
@@ -4764,9 +4779,9 @@ mod stream_tests {
         let mut before = source.grid.spec;
         before.snapshot = timefly_core::deep_time::YearsBp::of_year(1991);
         assert!(supports(&before, in_building_window).is_empty());
-        let santander = crate::test_support::flat_source_at(43.4602, -3.8220, 3_600.);
+        let andoain = crate::test_support::flat_source_at(43.2194, -2.0219, 3_600.);
         let near = |surveyed| {
-            let all = supports(&santander.grid.spec, surveyed);
+            let all = supports(&andoain.grid.spec, surveyed);
             all.iter().filter(|r| r.centre.length() < 3_000.).count()
         };
         assert_eq!(near(in_building_window), 0);

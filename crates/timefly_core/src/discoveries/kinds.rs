@@ -87,7 +87,7 @@ impl Section {
             Section::LivingAnimals => "Living today",
             Section::ExtinctAnimals => "Extinct",
             Section::Boats => "Boats and ships",
-            Section::Trains => "Trains, trams, buses and cable cars",
+            Section::Trains => "Trains, trams, buses, trucks and cable cars",
             Section::Aircraft => "Aircraft",
             Section::Phenomena => Chapter::Phenomena.name(),
             Section::Volcanoes => "Volcanoes",
@@ -209,6 +209,11 @@ impl Find {
         Find::known(bus(kind).0)
     }
 
+    /// An eighteen-wheeler with a shipping container.
+    pub fn container_truck() -> Find {
+        Find::known(CONTAINER_TRUCK.0)
+    }
+
     pub fn aircraft(model: Model) -> Find {
         Find::known(&variant_id("plane", model))
     }
@@ -256,7 +261,7 @@ pub fn natural_landmarks(dir: RenderDir, age: YearsBp) -> impl Iterator<Item = F
 }
 
 /// The canyons of [`fine_relief`], by box id.
-const CANYONS: [(&str, &str); 14] = [
+const CANYONS: [(&str, &str); 15] = [
     ("grand-canyon", "Grand Canyon"),
     ("colca", "Colca Canyon"),
     ("cotahuasi", "Cotahuasi Canyon"),
@@ -270,12 +275,13 @@ const CANYONS: [(&str, &str); 14] = [
     ("fish-river", "Fish River Canyon"),
     ("blyde-river", "Blyde River Canyon"),
     ("verdon", "Gorges du Verdon"),
+    ("takachiho", "Takachiho Gorge"),
     ("canyonlands", "Canyonlands"),
 ];
 
 /// The boxes of [`fine_relief`] that sharpen a mountain, a bay, a city's valley or the hills round a
 /// town, no canyon to count.
-const NOT_CANYONS: [&str; 34] = [
+const NOT_CANYONS: [&str; 37] = [
     "mount-olympus",
     "la-paz-rim",
     "bay-of-kotor",
@@ -310,6 +316,9 @@ const NOT_CANYONS: [&str; 34] = [
     "chongqing",
     "medellin",
     "nagasaki",
+    "xochimilco",
+    "santander",
+    "eibar",
 ];
 
 /// `family/variant`, the variant in lower case.
@@ -329,6 +338,7 @@ const SCORPION: (&str, &str) = ("animal/scorpion", "Scorpion");
 const AERIAL_TRAM: (&str, &str) = ("cable/aerial-tram", "Aerial tram");
 const GONDOLA: (&str, &str) = ("cable/gondola", "Gondola lift");
 const ESCALATOR: (&str, &str) = ("cable/escalator", "Outdoor escalator");
+const CONTAINER_TRUCK: (&str, &str) = ("truck/container", "Container truck");
 
 /// Today's keeps the plain id that finds from before the older ones were saved under.
 fn bus(kind: Bus) -> (&'static str, &'static str) {
@@ -767,7 +777,7 @@ impl Catalogue {
         let cables = [cable::Kind::Funicular, cable::Kind::California].map(cable_kind);
         let buses = Bus::ALL.map(bus);
         let cables = cables.into_iter().chain([AERIAL_TRAM, GONDOLA, ESCALATOR]);
-        for (id, name) in cables.chain(buses) {
+        for (id, name) in cables.chain(buses).chain([CONTAINER_TRUCK]) {
             self.add(id.into(), name, Section::Trains);
         }
         for model in Model::ALL {

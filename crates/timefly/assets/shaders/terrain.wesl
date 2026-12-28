@@ -1603,7 +1603,9 @@ fn golf_ground(xz: vec2<f32>, footprint: f32) -> Golf {
             case 1u: { fine.x = max(fine.x, share); }
             case 2u: { fine.y = max(fine.y, share); }
             case 3u: { out.sand = max(out.sand, share); }
-            default: { out.water = max(out.water, share); }
+            case 4u: { out.water = max(out.water, share); }
+            // A paddock's meadow (golf.rs, Shape::Meadow): its rough and collar alone.
+            default: {}
         }
     }
     let seen = octave_weight(footprint, GOLF_BAND_M) * f32(head.cells.z);

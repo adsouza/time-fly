@@ -521,7 +521,8 @@ impl Taken {
             | Piece::SewerLid { .. }
             | Piece::Shopfront { .. }
             | Piece::StreetTree(_)
-            | Piece::Flag { .. } => return,
+            | Piece::Flag { .. }
+            | Piece::Fence { .. } => return,
         };
         self.file(Obstacle::Round {
             at: flat(at),

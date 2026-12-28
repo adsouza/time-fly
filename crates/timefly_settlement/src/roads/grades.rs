@@ -6,6 +6,7 @@ use crate::{street_detail, street_signs};
 use timefly_core::cell_map::{CellMap, CellSet};
 use timefly_core::deep_time::{CalendarYear, YearCe};
 use timefly_core::settlement::architecture::{Design, brownstone_share, rowhouse_at};
+use timefly_core::{region::grid::RegionGrid, terrain::LodSettings};
 mod approaches;
 mod gaps;
 mod mouths;
@@ -1199,6 +1200,12 @@ fn clamp_coarse_clearance(h: f32, coarse4: f32, coarse5: f32) -> f32 {
     h.max(coarse4).max(coarse5).min(h + 0.45)
 }
 
+/// The top of a street laid on the drawn ground at `p`, where no bank or ramp lifts it.
+pub fn paved_m(grid: &RegionGrid, settings: &LodSettings, p: DVec2) -> f32 {
+    let ground = |lod| drawn_ground_m(grid, settings, p.x, p.y, lod);
+    clamp_coarse_clearance(ground(0), ground(4), ground(5)) + ROAD_RISE
+}
+
 /// The drawn ground of a source, for the street pieces.
 pub(crate) struct SourceGround<'a>(pub(crate) &'a SettlementSource);
 
@@ -1259,6 +1266,10 @@ impl street_detail::Ground for StreetGround<'_> {
     fn canal_within(&self, p: DVec2, reach_m: f64) -> bool {
         self.drawn.source.canal_within(p, reach_m)
     }
+
+    fn escalator_at(&self, p: DVec2) -> bool {
+        self.drawn.source.escalator_at(p)
+    }
 }
 
 /// Runs the tile's sidewalks on to the houses' walls in the neighbourhoods of rowhouses whose
@@ -1297,13 +1308,15 @@ impl street_detail::Ground for SourceGround<'_> {
     }
 
     fn road(&self, p: DVec2) -> f32 {
-        let h = self.ground(p);
-        let coarse = |lod| drawn_ground_m(&self.0.grid, &self.0.settings, p.x, p.y, lod);
-        clamp_coarse_clearance(h, coarse(4), coarse(5)) + ROAD_RISE
+        paved_m(&self.0.grid, &self.0.settings, p)
     }
 
     fn canal_within(&self, p: DVec2, reach_m: f64) -> bool {
         self.0.canal_within(p, reach_m)
+    }
+
+    fn escalator_at(&self, p: DVec2) -> bool {
+        self.0.escalator_at(p)
     }
 }
 

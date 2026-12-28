@@ -177,7 +177,7 @@ impl Buses {
     }
 
     /// Each bus's number and where it is.
-    pub fn poses(&self) -> impl Iterator<Item = (u32, Pose)> {
+    pub fn poses(&self) -> impl Iterator<Item = (u32, Pose)> + Clone {
         let buses = self.local.iter().flat_map(|t| &t.fleet.buses);
         buses.map(|b| (b.id, b.pose()))
     }

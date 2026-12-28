@@ -258,6 +258,13 @@ The bus streets of London and Karachi
   https://opendatacommons.org/licenses/odbl/1-0/
   Main streets with their direction, bus stops and traffic lights.
 
+Highways without trucks
+  (c) OpenStreetMap contributors. https://www.openstreetmap.org/copyright
+  Overture Maps Foundation. https://overturemaps.org
+  The separate data/trucks/bans.bin database is available under ODbL 1.0.
+  https://opendatacommons.org/licenses/odbl/1-0/
+  The highways and slip roads that trucks may not use.
+
 Railway tracks
   (c) OpenStreetMap contributors via Protomaps, RailGlobe, BBBike and Geofabrik.
   https://download.bbbike.org/osm/bbbike/

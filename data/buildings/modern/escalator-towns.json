@@ -1,0 +1,23 @@
+[
+  {
+    "id": "barcelona-north",
+    "name": "Barcelona: Nou Barris, Santa Coloma and Badalona",
+    "center": [41.476, 2.196],
+    "half_width_m": 5000,
+    "sites": [["Ciutat Meridiana", 41.4604, 2.1741], ["Santa Coloma de Gramenet", 41.4602, 2.2002], ["Badalona", 41.4842, 2.2411]]
+  },
+  {
+    "id": "santander",
+    "name": "Santander",
+    "center": [43.463, -3.808],
+    "half_width_m": 5000,
+    "sites": [["Río de la Pila", 43.4654, -3.8033], ["La Magdalena", 43.469, -3.766]]
+  },
+  {
+    "id": "eibar",
+    "name": "Eibar, Ermua and Elgoibar",
+    "center": [43.2, -2.4535],
+    "half_width_m": 5000,
+    "sites": [["Eibar", 43.1845, -2.4732], ["Ermua", 43.1892, -2.5025], ["Elgoibar", 43.2165, -2.4136]]
+  }
+]

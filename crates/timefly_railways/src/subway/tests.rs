@@ -17,7 +17,7 @@ const NOW: Era = Era {
 };
 
 /// Every station on that ground.
-static PLANS: LazyLock<Vec<(&'static Station, Plan)>> = LazyLock::new(|| {
+pub(super) static PLANS: LazyLock<Vec<(&'static Station, Plan)>> = LazyLock::new(|| {
     let center = geo_to_render(latlon_to_geo(40.7, -74.0));
     let basis = RegionFrame { center }.basis();
     stations()
@@ -235,7 +235,7 @@ fn openings_and_stairs_agree() {
 }
 
 /// The first City Hall station in `year`.
-fn city_hall_in(year: i32) -> (&'static Station, Plan) {
+pub(super) fn city_hall_in(year: i32) -> (&'static Station, Plan) {
     let center = geo_to_render(latlon_to_geo(40.7, -74.0));
     let basis = RegionFrame { center }.basis();
     let station = stations()

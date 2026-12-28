@@ -1,5 +1,6 @@
 //! What a shrub tile's survey places: the decide step of [`super::populate`]. The system
-//! gathers the tile's plants, trunks, settlement field, marked sighting, colony spot and haulout into a
+//! gathers the tile's plants, trunks, settlement field, marked sighting, colony spot, haulout and penned
+//! animals into a
 //! [`Survey`]; [`decide`] works out every animal and prop from them alone; the system then
 //! spawns the [`Placement`]s.
 
@@ -8,6 +9,8 @@ use super::{
     feeding_site, herds, modern, near_drawn_water, sightings::Sighting,
 };
 use bevy_math::{DVec3, Quat, Vec3, Vec3Swizzles};
+use timefly_core::fauna::Creature;
+use timefly_core::fauna::paddocks::Penned;
 use timefly_core::settlement::SettlementField;
 use timefly_core::terrain::drawn_ground_m;
 use timefly_core::vegetation::place::Plant;
@@ -30,6 +33,8 @@ pub struct Survey<'a> {
     pub colony: Option<DVec3>,
     /// The leaders of the walrus haulout's groups in this tile, if any.
     pub haulout: Vec<DVec3>,
+    /// The animals of a paddock's herd in this tile, if any.
+    pub penned: Vec<Penned>,
     /// Whether the stop runs the shore and island survey.
     pub survey_shores: bool,
 }
@@ -107,6 +112,14 @@ fn survey(plan: &mut Plan) {
     let view = h.view;
     let (centre, half) = (h.centre, s.half);
     let age = view.grid.spec.snapshot;
+    // A paddock's herd has its ground to itself, though the settlement clears it.
+    if !s.penned.is_empty() {
+        for p in &s.penned {
+            let kind = super::model_index(Creature::Fossil(p.animal));
+            plan.whole(kind, p.at, p.yaw, animal_scale(kind), p.seed);
+        }
+        return;
+    }
     if (s.marked.is_some() || s.survey_shores) && shores(plan) {
         return;
     }
@@ -204,7 +217,7 @@ fn shores(plan: &mut Plan) -> bool {
     }
     // A rare animal marked from the air is always waiting at its spot.
     if let Some(m) = s.marked {
-        use timefly_core::fauna::{Creature, sightings::Sight};
+        use timefly_core::fauna::sightings::Sight;
         match m.sight {
             Sight::Land(creature) => {
                 let kind = super::model_index(creature);
