@@ -1,6 +1,7 @@
 //! Representative Early Triassic and late Carboniferous fauna. Dimensions
 //! are in metres. The older stops do not share the dinosaur encounter table.
 use super::*;
+use limbs::{Girth, Leg, Limb};
 use timefly_core::fauna::ancient::Ancient;
 
 pub const LYSTRO: usize = Ancient::Lystrosaurus as usize;
@@ -28,8 +29,7 @@ type Model = Vec<(Painted, Motion)>;
 // The squat tusked dicynodont, hooked-snouted archosauriform, small
 // procolophonid and early edaphosaurid share a sprawling limb layout.
 fn quadruped(kind: usize) -> Model {
-    let (mut skin, mut detail, mut accent) =
-        (Builder::default(), Builder::default(), Builder::default());
+    let (mut skin, mut accent) = (Builder::default(), Builder::default());
     let (rings, colour, hip, shoulder, h, w): (&[[f32; 4]], _, f32, f32, f32, f32) = match kind {
         LYSTRO => (
             &[
@@ -102,25 +102,40 @@ fn quadruped(kind: usize) -> Model {
     };
     let mut head = Builder::default();
     let mut face = Builder::default();
-    let pivot = split_neck(
-        &mut skin,
-        &mut head,
-        rings,
-        if kind == PROTERO { 5 } else { rings.len() - 3 },
-    );
+    let neck = if kind == PROTERO { 5 } else { rings.len() - 3 };
+    // The two with long tails sway them.
+    let mut tail = Builder::default();
+    let (root, pivot) = if matches!(kind, PROTERO | SAIL) {
+        let [root, pivot] = split_body([&mut tail, &mut skin, &mut head], rings, [1, neck]);
+        (Some(root), pivot)
+    } else {
+        (None, split_neck(&mut skin, &mut head, rings, neck))
+    };
+    let mut legs = Vec::new();
     let look = Motion::Head(pivot, Style::Grazer);
     for side in [-1., 1.] {
         let at = |x, y, z: f32| Vec3::new(x, y, z * side);
         for (x, bend) in [(hip, 1.), (shoulder, -1.)] {
-            let knee = at(x + bend * w * 0.41, h * 0.45, w * 1.14);
-            let foot = at(x, h * 0.08, w * 1.24);
-            taper(&mut skin, at(x, h, w * 0.45), knee, h * 0.35, h * 0.225);
-            taper(&mut skin, knee, foot, h * 0.23, h * 0.14);
+            let limb = Limb {
+                hip: at(x, h, w * 0.45),
+                knee: at(x + bend * w * 0.41, h * 0.45, w * 1.14),
+                ankle: at(x, h * 0.08, w * 1.24),
+                ball: at(x, 0., w * 1.24),
+            };
+            let mut leg = Leg::new(
+                limb,
+                Girth {
+                    hip: h * 0.35,
+                    knee: h * 0.225,
+                    ankle: h * 0.14,
+                },
+            );
             oval(
-                &mut detail,
-                foot + Vec3::X * h * 0.1,
+                &mut leg.claws,
+                limb.ankle + Vec3::X * h * 0.1,
                 Vec3::new(0.26, 0.15, 0.17) * h,
             );
+            legs.push(leg);
         }
         let (eye, r) = match kind {
             LYSTRO => {
@@ -186,16 +201,22 @@ fn quadruped(kind: usize) -> Model {
     } else {
         [231, 210, 159]
     };
-    vec![
+    let mut model = vec![
         (painted(head, colour), look),
         (painted(face, [47, 38, 31]), look),
         (painted(skin, colour), Motion::Breathe),
-        (painted(detail, [47, 38, 31]), Motion::Breathe),
         (
             painted(accent, trim),
             if kind == SAIL { Motion::Breathe } else { look },
         ),
-    ]
+    ];
+    if let Some(root) = root {
+        model.push((painted(tail, colour), Motion::Sway(root)));
+    }
+    for leg in legs {
+        leg.onto(&mut model, colour, [47, 38, 31]);
+    }
+    model
 }
 
 fn arthropleura() -> Model {
@@ -291,7 +312,7 @@ pub fn models() -> [Model; 6] {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use timefly_core::deep_time::YearsBp;
+    use timefly_core::{deep_time::YearsBp, fauna::ancient};
     #[test]
     fn ancient_stops_have_disjoint_faunas() {
         for (age, expected) in [
@@ -300,8 +321,7 @@ mod tests {
         ] {
             let mut kinds: Vec<_> = (0..10)
                 .filter_map(|s| {
-                    timefly_core::fauna::ancient::encounter(s, YearsBp(age), false)
-                        .map(|a| a as usize)
+                    ancient::encounter(s, YearsBp(age), ancient::Realm::South).map(|a| a as usize)
                 })
                 .collect();
             kinds.dedup();
