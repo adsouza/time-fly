@@ -23,7 +23,7 @@ use timefly_core::landmarks::params::bridges::{
     DamSection as Section, GravityDam, SectionKind as Kind, ShipLift,
 };
 
-use super::models::{Lod, Model};
+use super::models::{Finish, Lod, Model};
 use super::parts::{block, slab};
 
 /// Weathered dam concrete; the downstream face a little darker with seepage.
@@ -189,7 +189,12 @@ fn spillway(m: &mut Model, d: &Dam, s: &Section, lod: Lod) {
         Vec2::new(crest, h),
         Vec2::new(crest, h - 4.0),
     ];
-    slab(m.part(ROAD), s.from_m, s.to_m, &road);
+    slab(
+        m.finished_part(Finish::Asphalt, ROAD),
+        s.from_m,
+        s.to_m,
+        &road,
+    );
     collide(
         m,
         Vec3::new(s.from_m, 0.0, d.face_z(0.0)),
@@ -260,7 +265,12 @@ pub fn gravity_dam(params: &GravityDam, lod: Lod) -> Option<Model> {
                     Vec2::new(crest, h + 0.2),
                     Vec2::new(crest, h - 0.5),
                 ];
-                slab(m.part(ROAD), s.from_m, s.to_m, &road);
+                slab(
+                    m.finished_part(Finish::Asphalt, ROAD),
+                    s.from_m,
+                    s.to_m,
+                    &road,
+                );
                 collide(
                     &mut m,
                     Vec3::new(s.from_m, 0.0, d.face_z(h / 2.0)),

@@ -20,6 +20,7 @@ aviation/fields.json
 culture/sites/pleiades.json
 culture/sites/ohm.json.zst
 culture/cities/cities.json
+culture/cities/world_cities.json
 culture/cities/ghsl_E1975.bin
 culture/cities/ghsl_E1990.bin
 culture/cities/ghsl_E2020.bin
@@ -50,6 +51,7 @@ osm/history/roads/index.json
 hydrology/ohm/waterways.bin
 industry/ohm/index.json
 industry/modern/index.json
+industry/modern/marinas.json
 industry/oilfields.json
 golf/index.json
 landuse/ohm/polygons.bin

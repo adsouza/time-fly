@@ -81,6 +81,8 @@ struct EarlierCentre {
 #[derive(Clone, Debug, PartialEq)]
 pub struct RecordedCity {
     pub name: String,
+    /// The tables' other names for it.
+    other_names: Vec<String>,
     former_names: Vec<FormerName>,
     pub centre: GeoDir,
     pub lat_deg: f64,
@@ -107,6 +109,15 @@ impl RecordedCity {
             .iter()
             .find(|former| year < former.until)
             .map_or(&self.name, |former| &former.name)
+    }
+
+    /// Every name on its record, of any year.
+    pub fn names(&self) -> impl Iterator<Item = &str> {
+        let former = self.former_names.iter().map(|former| &former.name);
+        std::iter::once(&self.name)
+            .chain(&self.other_names)
+            .chain(former)
+            .map(String::as_str)
     }
 
     /// How many people lived in it in `year` (astronomical, CE), or `None` where the record is
@@ -157,6 +168,27 @@ impl RecordedCity {
         } else {
             p0 + t * (p1 - p0)
         })
+    }
+
+    /// [`Self::people_in`], but growing in over [`HOLD_YEARS`] before a record that follows a
+    /// silence, as before a first record, and not at that record's figure all the while. Handan's
+    /// 615,000 of 1975 are no measure of the town of 1857.
+    pub fn likely_people_in(&self, year: YearCe) -> Option<f64> {
+        let people = self.people_in(year)?;
+        let next = self.pop.partition_point(|&(y, _)| y <= year);
+        let (Some(&(y1, p1)), Some(&(y0, _))) = (self.pop.get(next), self.pop[..next].last())
+        else {
+            return Some(people);
+        };
+        let interpolated = self.occupation.as_ref().is_some_and(|o| o.interpolate_gaps);
+        if interpolated || y1 - y0 <= MAX_GAP_YEARS || year.0 - y0 <= HOLD_YEARS {
+            return Some(people);
+        }
+        let floor = LEAD_FLOOR_PEOPLE.min(p1);
+        if floor <= 0.0 {
+            return Some(people);
+        }
+        Some(p1 * (floor / p1).powf((y1 - year.0) / HOLD_YEARS))
     }
 
     /// How many people lived in it at `age`.
@@ -217,6 +249,7 @@ impl Entry<'_> {
         }
         Ok(RecordedCity {
             lead_years: self.lead_years(&years, pop[0].0)?,
+            other_names: self.other_names()?,
             former_names: self.former_names()?,
             years,
             occupation,
@@ -325,6 +358,15 @@ impl Entry<'_> {
         }
     }
 
+    fn other_names(&self) -> Result<Vec<String>, CitiesError> {
+        match self.c.get("other") {
+            Some(names) => {
+                serde_json::from_value(names.clone()).map_err(|_| self.refuse("other names"))
+            }
+            None => Ok(Vec::new()),
+        }
+    }
+
     fn former_names(&self) -> Result<Vec<FormerName>, CitiesError> {
         let names: Vec<FormerName> = match (self.c.get("former_name"), self.c.get("former_names")) {
             (Some(one), None) => {
@@ -420,10 +462,23 @@ pub fn cities_near(
 mod tests {
     use super::*;
 
+    #[test]
+    fn a_figure_after_a_silence_is_grown_into() {
+        let handan = city(&[(500.0, 200_000.0), (1975.0, 615_000.0)]);
+        let likely = |y| handan.likely_people_in(YearCe(y));
+        assert_eq!(handan.people_in(YearCe(1857.0)), Some(615_000.0));
+        assert!(likely(1857.0) < Some(10_000.0), "{:?}", likely(1857.0));
+        assert!((likely(1825.0).unwrap() - LEAD_FLOOR_PEOPLE).abs() < 1.0);
+        for year in [500.0, 600.0, 1000.0, 1975.0, 2000.0] {
+            assert_eq!(likely(year), handan.people_in(YearCe(year)), "{year}");
+        }
+    }
+
     fn city(pop: &[(f64, f64)]) -> RecordedCity {
         RecordedCity {
             lead_years: LEAD_YEARS,
             name: "Test".into(),
+            other_names: Vec::new(),
             former_names: Vec::new(),
             years: f64::NEG_INFINITY..f64::INFINITY,
             centre: latlon_to_geo(0.0, 0.0),

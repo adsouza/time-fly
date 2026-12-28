@@ -25,6 +25,7 @@ mod kites;
 pub use timefly_settlement::kits;
 mod livestock;
 mod mapped_roofs;
+mod marina;
 mod oilfields;
 pub mod playgrounds;
 /// Every farm animal in each coat and pose (the `animal_sheet` example).
@@ -34,6 +35,7 @@ pub mod material;
 pub use timefly_settlement::meshes;
 pub mod pools;
 pub mod roads;
+mod shop_paint;
 mod shop_signs;
 mod stepped;
 mod street_detail;
@@ -69,6 +71,8 @@ pub struct SettlementPlugin;
 impl Plugin for SettlementPlugin {
     #[tracing::instrument(name = "SettlementPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
+        // The paved roads' asphalt is the landmarks' (`landmarks::surface`).
+        crate::landmarks::surface::register(app);
         app.init_asset::<survey::Pack>()
             .init_asset_loader::<survey::Loader>()
             .add_systems(
@@ -115,6 +119,7 @@ impl Plugin for SettlementPlugin {
                     playgrounds::draw,
                     playgrounds::spray_fountains,
                     oilfields::draw,
+                    marina::draw,
                     street_detail::draw,
                 )
                     .after(SettlementTileSystems)

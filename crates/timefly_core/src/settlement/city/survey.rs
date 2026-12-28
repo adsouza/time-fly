@@ -716,22 +716,48 @@ impl MappedBlocks {
         self.intersects(rect, false)
     }
 
-    fn intersects(&self, rect: &OrientedRect, include_infill: bool) -> bool {
-        if self.outlines.is_empty() {
-            return false;
-        }
+    /// Whether an outline overlaps `rect`, which lies before a building's wall at `wall`. The
+    /// building's own outline, which may reach past the box it is drawn as, doesn't count unless
+    /// it also holds `front`.
+    pub fn hides_wall(&self, rect: &OrientedRect, wall: DVec2, front: DVec2) -> bool {
+        let holds = |ring: &[DVec2], p: DVec2| {
+            let point = OrientedRect {
+                centre: p.to_array(),
+                half: [0.0; 2],
+                yaw: 0.0,
+            };
+            outline_overlaps(&point, ring)
+        };
+        self.outlines_over(rect)
+            .any(|ring| !holds(ring, wall) || holds(ring, front))
+    }
+
+    /// The outlines that overlap `rect`; one may come more than once.
+    fn outlines_over(&self, rect: &OrientedRect) -> impl Iterator<Item = &[DVec2]> {
         let corners = rect.corners().map(DVec2::from);
         let lo = corners.into_iter().fold(corners[0], DVec2::min);
         let hi = corners.into_iter().fold(corners[0], DVec2::max);
         let ids = cells(lo, hi)
             .filter_map(|key| self.outline_cells.get(&key))
             .flatten();
-        if examined("mapped outlines", ids).any(|&i| outline_overlaps(rect, &self.outlines[i])) {
+        examined("mapped outlines", ids)
+            .map(|&i| &*self.outlines[i])
+            .filter(|ring| outline_overlaps(rect, ring))
+    }
+
+    fn intersects(&self, rect: &OrientedRect, include_infill: bool) -> bool {
+        if self.outlines.is_empty() {
+            return false;
+        }
+        if self.outlines_over(rect).next().is_some() {
             return true;
         }
         if !include_infill {
             return false;
         }
+        let corners = rect.corners().map(DVec2::from);
+        let lo = corners.into_iter().fold(corners[0], DVec2::min);
+        let hi = corners.into_iter().fold(corners[0], DVec2::max);
         let (x0, z0) = mapped_cell(lo);
         let (x1, z1) = mapped_cell(hi);
         let h = MAPPED_CELL_M / 2.;

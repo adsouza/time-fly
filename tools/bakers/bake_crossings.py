@@ -52,6 +52,8 @@ ROAD_GRADE = 0.08
 RAIL_GRADE = 0.05
 EARTH = 5
 CABLE = 8
+# The class bits that mark an end as a tunnel mouth: see rail_joins.MOUTH.
+TUNNEL = np.uint8(192)
 MAX_ROAD_LIFT = 51  # an unsigned byte in fifths of a metre
 
 
@@ -294,7 +296,7 @@ def _rail_tiles(assets):
             active = raw[:, 4] == 0
             e = raw[active].astype(np.int64)
             ids = ids[active]
-            c = c[active]
+            c = c[active] & ~TUNNEL
             word = e[:, 5] & 65535
             style = word >> 12
             hh = np.array([(word >> 6) & 63, word & 63]).T * 0.5

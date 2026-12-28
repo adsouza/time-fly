@@ -12,7 +12,7 @@ with file sizes and SHA-256 checksums. The sizes below cover each complete colle
 |---|---|---:|---|
 | [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-streets/`, `modern-piers/`, `modern-golf/` | 896 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
 | [Dated OpenStreetMap](osm/history/) | `osm-buildings/`, `osm-roads/` | 247 MB | [Revision](osm/history/revision.txt) · [Checksums](osm/history/packs.json) |
-| [Railways](#railway-tracks) | `railways/` | 112 MB | [Revision](railways/revision.txt) · [Checksums](railways/packs.json) |
+| [Railways](#railway-tracks) | `railways/` | 133 MB | [Revision](railways/revision.txt) · [Checksums](railways/packs.json) |
 | [World tables](tables/) | `tables/`, `sources/` | 178 MB | [Revision](tables/revision.txt) · [Checksums](tables/packs.json) |
 | [OpenHistoricalMap](historical/) | `ohm-buildings/`, `historical-roads/`, `ohm-industry/`, `ohm-political/`, `today-districts/` | 309 MB | [Revision](historical/revision.txt) · [Checksums](historical/packs.json) |
 
@@ -98,12 +98,14 @@ bundle check without `--remote-osm`.
 | Fine relief boxes (canyon, Olympus, La Paz, Kotor, Višegrad and Gjirokastër terrain) | [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), its 6″ cell means less the region tiles' ETOPO 2022 60″ ground, per box in [`terrain/fine_relief.bin`](https://github.com/adsouza/time-fly-data/blob/main/tables/terrain/fine_relief.bin) (14 canyons, read 2026-12-11, Mount Olympus, read 2026-12-22, and La Paz's bowl, read 2026-12-24; the tiles the bake lists) | Copernicus DEM licence (free use with the attribution above) | [Fine relief bake](../tools/bakers/bake_fine_relief.py), fetched by the web build |
 | Rock layers on canyon walls (canyon terrain) | Hand-written in [`terrain/strata.json`](terrain/strata.json): the Grand Canyon's units from the USGS Bright Angel Trail section, Canyonlands' from the NPS Island in the Sky section, the other eight canyons' dominant layered rock at a typical bed thickness; colours chosen to match photographs | Project data | none (hand-written) |
 | Recorded cities and their populations (city fabric) | Chandler (1987) and Modelski (2003) as digitised by Reba, Reitsma & Seto 2016; see [Recorded cities](#recorded-cities-reba-reitsma-and-seto-2016) | Openly shared with citation (SEDAC, doi:10.7927/H4ZG6QBX); cite Reba, Reitsma & Seto 2016 (Sci Data 3:160034) | `timefly-bake cities` (`timefly_bake.cities`), compiled in |
+| City sizes from 1950 (which cities the globe names first) | Natural Earth 1:10m populated places 5.1.2, whose series from 1950 are the United Nations' World Urbanization Prospects; see [City sizes from 1950](#city-sizes-from-1950-natural-earth) | Public domain | [World city bake](../tools/bakers/bake_world_cities.py) |
 | City walls (traced) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; dates in [`culture/cities/walls.json`](culture/cities/walls.json); see [City walls](#city-walls) | ODbL 1.0, separate database (`culture/cities/walls.tfl`) | [City wall bake](../tools/bakers/bake_city_walls.py) |
 | Historical city outlines and blocks (1929) | [Atlas of Urban Expansion](https://atlasofurbanexpansion.org/historical-data), 2016. See [sources and limitations](#atlas-of-urban-expansion-1929) | Redistribution terms for derived data unconfirmed | [Atlas bake](../tools/bakers/bake_atlas_cities.py) |
 | Nanjing's extent about 1950 | US Army Map Service plan of 1955 and map of 1945 (revised from a British War Office map of 1927), scans courtesy of the [University of Texas Libraries](https://maps.lib.utexas.edu/maps/); see [Nanjing in 1950](#nanjing-in-1950) | Public domain (1955 plan); see the section for the 1945 map | Traced by hand |
 | Modern city outlines (city fabric, 1974, 1991 and Present) | European Commission, Joint Research Centre: [GHS-BUILT-S R2023A](https://human-settlement.emergency.copernicus.eu/ghs_buS2023.php) (Pesaresi & Politis 2023), epochs 1975, 1990 and 2020, WGS84 at 3 arcseconds; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [GHSL bake](../tools/bakers/bake_ghsl_cities.py) |
 | Modern city people (city fabric density, 1974, 1991 and Present) | European Commission, Joint Research Centre: [GHS-POP R2023A](https://human-settlement.emergency.copernicus.eu/ghs_pop2023.php) (Schiavina et al. 2023), epochs 1975, 1990 and 2025, WGS84 at 3 arcseconds; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [People bake](../tools/bakers/bake_ghsl_people.py) |
 | Modern metro anchors (city fabric, 1991 and Present) | European Commission, Joint Research Centre: [GHS-UCDB R2024A](https://human-settlement.emergency.copernicus.eu/ghs_ucdb_2024.php) (Mari Rivero et al. 2024), urban centres of 500,000 people or more in 2025; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [Anchor script](../tools/bakers/bake_modern_anchors.py) |
+| Manhattan's shopping streets (1974 stop on) | [NYC Open Data](https://opendata.cityofnewyork.us), City of New York: [storefront registry 2025](https://data.cityofnewyork.us/d/92iy-9c3n), [PLUTO](https://data.cityofnewyork.us/d/64uk-42ks) and [street centrelines](https://data.cityofnewyork.us/d/inkn-q76z), read 2026-12-27; see [the file's notes](buildings/modern/README.md#manhattans-shopping-streets) | Public data of the City of New York ([terms of use](https://www.nyc.gov/main/terms-of-use)) | [Manhattan shop bake](../tools/bakers/bake_manhattan_shops.py) |
 | Recorded clearings (islands HYDE leaves unknown) | Hand-kept boxes, years and shares in [`landuse/recorded_clearings.json`](landuse/recorded_clearings.json), each with its sources; see [Recorded clearings](#recorded-clearings) | The project's own approximations from the cited facts | Compiled in; no bake |
 | Walrus haulouts | USGS [Pacific Walrus Coastal Haulout Database 1852-2016](https://doi.org/10.5066/F7RX994P) (Fischbach, Kochnev, Garlich-Miller and Jay 2016); see [Walrus haulouts](ecology/README.md#walrus-haulouts) | CC0 1.0 (`ecology/walrus_haulouts.json`) | [Haulout table](../tools/bakers/bake_walrus_haulouts.py), compiled in |
 | Animal, crop and livestock ranges | Hand-kept boxes and dates in [`ecology/`](ecology/README.md) | The project's own approximations | Compiled in; no bake |
@@ -1368,6 +1370,18 @@ water level, even when the renderer loads them in separate batches.
 These present-day records do not establish construction dates or port activity.
 Earlier years retain their dated OHM features.
 
+### Marinas
+
+[Marina outlines](industry/modern/marinas.json) say which of those docks have yachts, sailboats
+and small motor boats along them. They are the 492 OpenStreetMap `leisure=marina` areas that reach
+a pier survey area, from the land use of the same Overture release (© OpenStreetMap contributors
+and Overture Maps Foundation, ODbL 1.0), widened by 8 m. Each row is one outline: longitude and
+latitude in turn, in 1e-5 degrees. Run
+`uv run --script tools/bakers/bake_marinas.py /tmp/marina-cache` to rebuild the table. A dock with
+four or more finger piers counts as a marina without an outline too. No survey counts the boats:
+their sizes, kinds and the one berth in eight left empty are rendering assumptions
+([rules](../crates/timefly_core/src/settlement/marinas.rs)).
+
 ## Dated OpenHistoricalMap waterways
 
 The worldwide import adds dated channels, surveyed bank and reservoir outlines, dams and weirs to the regional hydrology. The import guide describes time bounds, precedence, coverage and reproduction. [Audit and source ledgers](hydrology/ohm/README.md)
@@ -1531,6 +1545,30 @@ region's `simplify_deg`), splits edges longer than 4° and rounds to 0.01°. It 
 bounding cap reaches 90° and a table over 180,000 bytes. The committed
 `data/culture/regions.json` has 51 regions, 383 polygons and 11,151 vertices in 171,641 bytes; a
 fresh bake reproduces it byte for byte (`tools/bake/tests/test_regions.py`).
+
+## City sizes from 1950 (Natural Earth)
+
+Natural Earth 1:10m populated places v5.1.2, URL
+`https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_populated_places.geojson`,
+19,359,003 bytes, SHA-256 `9b8e3de09048ef00dfc70357dbb9fa324493f214b5e0ae4daf1aa79a8d10116b`, public
+domain. The globe names the biggest cities in view first. Before 1950 it takes their sizes from the
+[recorded cities](#recorded-cities-reba-reitsma-and-seto-2016) at each city's own figure for the
+year, and from then on from `culture/cities/world_cities.json`, made from this file by
+[`bake_world_cities.py`](../tools/bakers/bake_world_cities.py).
+
+- The 589 metropolises with a United Nations series keep it. The rest take their municipality's
+  figure of about 2005, at most 750,000 (the UN's floor for a series: a bigger figure is a satellite
+  of a listed metropolis, or a whole prefecture), and grow as their country's metropolises did.
+  These smaller sizes are estimates, good enough to rank names by and nothing else.
+- [`world_names.json`](culture/cities/world_names.json) holds names checked by hand: spellings,
+  names given up since 1950 (Rangoon, Stanleyville) and the years planned cities began (Brasília).
+- A city takes the OpenHistoricalMap survey's name for the year wherever the survey has a record of
+  it. The survey has none of Delhi, Bangkok, Jakarta, Lahore, Wuhan and several thousand smaller
+  places at Present, which show under this table's names. So does a city whose survey name was given
+  up by the year on show (Calcutta, 2001). A name with a letter the UI's typeface lacks is written
+  without its marks.
+- A recorded figure that follows a gap of over 300 years is grown into over the 150 years before it
+  for this ranking, so Handan's 615,000 of 1975 do not stand for the town of 1857.
 
 ## Recorded cities: Reba, Reitsma and Seto (2016)
 
@@ -2053,6 +2091,10 @@ only nearby tiles. The original RailGlobe and OHM snapshots were fetched Decembe
   trams, and bridge geometry for conventional urban rail. The regional
   shapefiles have bridge and tunnel flags but lack some of the original tags.
   These sources do not supply a historical opening date for each span.
+- The [tunnel mouths](railways/mouths.bin) of today's detailed tracks are ODbL 1.0, from
+  [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via the transportation
+  theme of [Overture Maps](https://overturemaps.org), release 2026-12-16.0. Those of the past
+  come from the tunnels in the OpenHistoricalMap snapshot.
 - Earlier years use [OpenHistoricalMap contributors](https://www.openhistoricalmap.org/copyright),
   snapshot 2026-12-06T03:13:05Z. Include surface rail, light rail, narrow gauge,
   preserved and disused ways with exact year, month or day dates, under the default
@@ -2093,6 +2135,26 @@ Stadtbahn on arches. Each is tagged as a bridge or above the ground
 (`layer=1`) in the pinned snapshot. A dated edge holds two years and no
 height, so the bits leave every tile unchanged.
 
+Bits 6 and 7 are set where a track runs into a tunnel: 64 at the edge's first end
+and 128 at its last. The tiles hold the detailed tracks and those of the past only
+where they run in the open, so without the mark they would just stop there. The
+game leads a marked track on the ground down a walled ramp (an estimate: 6.4 m deep, 5.5%
+where there is room) and through a portal, and trains run on inside. A mark needs
+a track that ends within 12 m of a tunnel's end and points into it. A tunnel of the
+past must stand for most of the track's years. The mouths are a zlib stream of
+9,576 little-endian `<iiB` records with longitude and latitude in 0.00001 degrees and the
+way in, in 1/256 turns anticlockwise from east.
+[Their bake](../tools/bakers/bake_rail_mouths.py) reads about 8 GB of Overture's release.
+
+[The bake](../tools/bakers/rail_joins.py) also joins broken tracks, since a train follows only
+tracks that share an end. The zoom-10 lines are cut at every map tile, shift by up
+to 10 m and lack short pieces. A track that ends in the open gets a joint to one up to 90 m
+ahead that lines up with it, at a height within 1 m. Corners between two tracks on
+the ground become curves. The added track is a guess, not a survey. Tracks without trains stay as
+they were, and so do those by landmark models that fit their own rails to
+these (`exact_sites`). Where the source has a longer gap, or a line
+really ends, trains stop, stand for a while and go back.
+
 The rails on columns run 6 m above the ground, an estimate from the 14 feet
 (4.3 m) of clear height above the pavement in New York's
 [1867 charter](https://nycsubway.org/wiki/Chapter_06:_Elevated_Railroads) and
@@ -2115,7 +2177,8 @@ Only lines marked `rail` qualify for conventional trains. Exclude sidings,
 yards, spurs, crossovers, disused lines and other restricted uses when
 identified by tags. RailGlobe and regional shapefiles lack service tags,
 so some tracks are ambiguous.
-Names and explicit high-speed tags identify express routes. The train models,
+Names and explicit high-speed tags identify express routes, except ordinary track
+named after a high-speed project that is to use it. The train models,
 speeds and departure times are game scenery. They approximate eras, with
 visual references including [early steam](https://blog.railwaymuseum.org.uk/picture-of-the-week-a-dinosaur/),
 [diesel passenger trains](https://www.americanhistory.si.edu/pt/node/30178),
@@ -2137,8 +2200,8 @@ aggregate SHA-256 and compiled index before installing any tiles. Use
 update must review the new digest, index, counts and attribution together.
 
 The RailGlobe input SHA-256 was `47b8e72964d320a85e8965a959ec6abee4aeb0312aa4139be2ea40149f1f1e34`.
-The bake yielded 604 occupied 5-degree tiles, 4,214,205 modern edges and
-4,587,278 historical edges from 186,138 dated ways. Tile IDs count east from
+The bake yielded 604 occupied 5-degree tiles, 5,739,205 modern edges and
+4,802,505 historical edges from 186,138 dated ways. Tile IDs count east from
 180 W, then north from 90 S. Each decoded tile starts with 2,501 little-endian u32
 byte offsets into its body for 50 by 50 midpoint cells in the same order.
 Each edge stores two longitude/latitude pairs as signed 16-bit offsets from the

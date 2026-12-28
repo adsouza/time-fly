@@ -15,7 +15,7 @@ use timefly_core::landmarks::params::bridges::{CantileverBridge, CantileverPaint
 
 use super::Seat;
 use super::bridges::{ribbon, samples};
-use super::models::{Lod, Model};
+use super::models::{Finish, Lod, Model};
 use super::parts::{block, wire};
 
 /// The piers' and anchorages' granite.
@@ -431,7 +431,7 @@ fn decks(m: &mut Model, c: &Cantilever) {
     let [z0, z1] = c.trusses;
     let hw = c.deck_w / 2.0;
     let inner = (z1 - z0) / 2.0 - CHORD_M.x;
-    let road = m.part(ROAD);
+    let road = m.finished_part(Finish::Asphalt, ROAD);
     let main: Vec<f32> = samples(a0, a1, SEGMENT_M).iter().map(|x| x + s).collect();
     // The lower deck, the whole width, on the bottom chords; the upper deck inside the trusses.
     let lower = c.bottom + CHORD_M.y / 2.0 + DECK_THICK_M;
