@@ -10,7 +10,8 @@
 //!   2026-12-05: "let sea vessels moor in river mouths"), where a berth still has to fit the
 //!   hull. Where the nearest craft finds no berth (a deep-draught ship off a shallow river), the
 //!   harbour moors the next nearest that does (owner, 2026-12-05: "moor local river craft when
-//!   the lane's ship can't fit"). A harbour with no such route near moors nothing.
+//!   the lane's ship can't fit"). A harbour with no such route near moors nothing, and none
+//!   moors a raider's ships.
 //! - **Streaming.** Harbours follow the shown settlement tiles: a tile's boats are moored when the
 //!   tile shows and cast off when it goes, and all of them when the boats' region grid changes or
 //!   the tiles are not yet placed from it.
@@ -107,7 +108,7 @@ pub fn harbour_vessels(shown: &[ShownRoute], at: DVec2, standing: bool) -> Vec<u
         let mut found: Vec<(usize, f64)> = shown
             .iter()
             .filter(|r| river == matches!(vessels[r.vessel].water, Water::River { .. }))
-            .filter(|r| !is_submarine(&vessels[r.vessel].type_id))
+            .filter(|r| !is_submarine(&vessels[r.vessel].type_id) && !vessels[r.vessel].raids)
             .filter_map(|r| {
                 let d = r
                     .path
@@ -451,6 +452,21 @@ mod tests {
             vec![index("aegean-galley")]
         );
         assert!(harbour_vessels(&lanes, DVec2::new(0.0, -10_000.0), false).is_empty());
+        // The towns the longships raid keep to their own boats; York, which the Danes held,
+        // moors them.
+        let thames = [
+            route("thames-longship", 0.0),
+            route("lundenwic-boat", 100.0),
+        ];
+        assert_eq!(
+            harbour_vessels(&thames, DVec2::ZERO, false),
+            vec![index("lundenwic-boat")]
+        );
+        let ouse = [route("ouse-longship", 0.0)];
+        assert_eq!(
+            harbour_vessels(&ouse, DVec2::ZERO, false),
+            vec![index("ouse-longship")]
+        );
     }
 
     #[test]

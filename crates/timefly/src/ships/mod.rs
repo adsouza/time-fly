@@ -39,6 +39,7 @@ pub mod harbour;
 mod ice;
 pub mod kits;
 pub mod landing;
+mod longship;
 pub mod meshes;
 mod rowboat;
 pub mod submarine;

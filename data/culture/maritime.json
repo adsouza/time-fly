@@ -233,13 +233,19 @@
       "era": ["800 CE", "1100 CE"],
       "hull": { "length_m": 30.0, "beam_m": 3.8, "draft_m": 0.9 },
       "speed_mps": 3.0,
-      "look": "A long, low clinker-built hull with a high curved stem and stern, a row of shields along the sides, oars and a broad square sail.",
+      "look": "A long, low clinker-built hull whose stem sweeps up into a carved dragon's head and its sternpost into a curled tail, with a row of overlapping yellow and black shields along each side, oars through ports below them and a broad square sail.",
       "calls": [
         "size: 30 m by 3.8 m, as Skuldelev 2",
-        "speed: 3 m/s"
+        "speed: 3 m/s",
+        "dragon: no head survives on a warship's stem; ours follows the Ladby ship's mane, the Oseberg ship's serpent head and tail and the sagas, on every longship though the sagas give one only to great men's ships",
+        "shields: 32 a side in yellow and black, as on the Gokstad ship; hung at sea as well as in harbor"
       ],
       "citations": [
-        "Crumlin-Pedersen, O. & Olsen, O. (eds.) (2002). The Skuldelev Ships I. Ships and Boats of the North 4.1. Roskilde: Viking Ship Museum. (Skuldelev 2, a longship of about 30 m by 3.8 m, and Skuldelev 1, an ocean-going cargo ship of about 16 m by 4.8 m.)"
+        "Crumlin-Pedersen, O. & Olsen, O. (eds.) (2002). The Skuldelev Ships I. Ships and Boats of the North 4.1. Roskilde: Viking Ship Museum. (Skuldelev 2, a longship of about 30 m by 3.8 m, and Skuldelev 1, an ocean-going cargo ship of about 16 m by 4.8 m.)",
+        "Nicolaysen, N. (1882). Langskibet fra Gokstad ved Sandefjord. Kristiania: Cammermeyer. (The Gokstad ship: 16 oars and 32 shields a side, yellow and black by turns.)",
+        "Sørensen, A. C. (2001). Ladby: A Danish Ship-Grave from the Viking Age. Ships and Boats of the North 3. Roskilde: Viking Ship Museum. (The iron curls of a dragon's mane at the stem.)",
+        "Brøgger, A. W., Falk, H. & Shetelig, H. (eds.) (1917). Osebergfundet, vol. 1. Kristiania: Universitetets Oldsaksamling. (The serpent's head and tail at the ends of the Oseberg ship.)",
+        "Snorri Sturluson, Heimskringla, Saga of Olaf Tryggvason. (The Long Serpent, its head and tail gilded.)"
       ]
     },
     {
@@ -1990,6 +1996,238 @@
       "citations": [
         "The Anglo-Saxon Chronicle, entry for 793. (The raid on Lindisfarne.)",
         "Crumlin-Pedersen, O. & Olsen, O. (eds.) (2002). The Skuldelev Ships I. Ships and Boats of the North 4.1. Roskilde: Viking Ship Museum. (Skuldelev 2, a longship of about 30 m by 3.8 m, and Skuldelev 1, an ocean-going cargo ship of about 16 m by 4.8 m.)"
+      ]
+    },
+    {
+      "id": "seine-longship",
+      "type": "norse-longship",
+      "culture": "Danish",
+      "water": {
+        "kind": "river",
+        "river": "Seine",
+        "from": [48.85, 2.35],
+        "from_note": "Paris, sacked in 845 and besieged in 885-886",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["841 CE", "911 CE"],
+      "traffic_per_100km": 2.0,
+      "raids": true,
+      "calls": [
+        "range: from the burning of Rouen to the grant of the lower Seine to Rollo",
+        "traffic: two ships per 100 km of river, a sparse sign of fleets that the annals put at 120 ships and more"
+      ],
+      "citations": [
+        "The Annals of St-Bertin. Trans. J. L. Nelson (1991). Manchester: Manchester University Press. (Rouen in 841 and 120 ships at Paris in 845.)",
+        "Abbo of Saint-Germain, Bella Parisiacae Urbis. (The siege of Paris in 885-886.)"
+      ]
+    },
+    {
+      "id": "norman-seine-longship",
+      "type": "norse-longship",
+      "culture": "Norman",
+      "water": {
+        "kind": "river",
+        "river": "Seine",
+        "from": [49.44, 1.09],
+        "from_note": "Rouen, seat of the Norse settlers on the lower Seine",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["911 CE", "1066 CE"],
+      "traffic_per_100km": 1.0,
+      "calls": [
+        "range: from the grant to Rollo to William's crossing to England",
+        "traffic: one ship per 100 km of river"
+      ],
+      "citations": [
+        "Dudo of Saint-Quentin, De moribus et actis primorum Normanniae ducum. (The grant to Rollo and the Norse settlement round Rouen.)"
+      ]
+    },
+    {
+      "id": "loire-longship",
+      "type": "norse-longship",
+      "culture": "Norse",
+      "water": {
+        "kind": "river",
+        "river": "Loire",
+        "from": [47.39, 0.69],
+        "from_note": "Tours, raided in 853",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["843 CE", "937 CE"],
+      "traffic_per_100km": 1.0,
+      "raids": true,
+      "calls": [
+        "range: from the sack of Nantes to the end of the Norse hold on it",
+        "traffic: one ship per 100 km of river"
+      ],
+      "citations": [
+        "The Annals of St-Bertin. Trans. J. L. Nelson (1991). Manchester: Manchester University Press. (Nantes in 843, Tours in 853 and Angers.)",
+        "Price, N. S. (1989). The Vikings in Brittany. London: Viking Society for Northern Research. (Nantes from 843 to 937.)"
+      ]
+    },
+    {
+      "id": "garonne-longship",
+      "type": "norse-longship",
+      "culture": "Norse",
+      "water": {
+        "kind": "river",
+        "river": "Garonne",
+        "from": [43.6, 1.44],
+        "from_note": "Toulouse, reached in 844",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["844 CE", "864 CE"],
+      "traffic_per_100km": 1.0,
+      "raids": true,
+      "calls": [
+        "range: the raids on Toulouse and Bordeaux in the annals",
+        "traffic: one ship per 100 km of river"
+      ],
+      "citations": [
+        "The Annals of St-Bertin. Trans. J. L. Nelson (1991). Manchester: Manchester University Press. (Up the Garonne as far as Toulouse in 844, and Bordeaux in 848.)"
+      ]
+    },
+    {
+      "id": "thames-longship",
+      "type": "norse-longship",
+      "culture": "Danish",
+      "water": {
+        "kind": "river",
+        "river": "Thames",
+        "from": [51.46, -0.96],
+        "from_note": "Reading, the Danish army's camp in 871; the route runs down past London, raided in 842 and 851 and wintered at in 871-872",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["842 CE", "1066 CE"],
+      "traffic_per_100km": 2.0,
+      "raids": true,
+      "calls": [
+        "range: from the first raid on London to the last of the Viking wars in England",
+        "traffic: two ships per 100 km of river"
+      ],
+      "citations": [
+        "The Anglo-Saxon Chronicle, entries for 842, 851, 871, 872, 994, 1013 and 1016. (The army at Reading, and fleets in the Thames and at London.)"
+      ]
+    },
+    {
+      "id": "ouse-longship",
+      "type": "norse-longship",
+      "culture": "Danish and Norse",
+      "water": {
+        "kind": "river",
+        "river": "Ouse",
+        "from": [53.96, -1.08],
+        "from_note": "Jorvik (York)",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["866 CE", "1066 CE"],
+      "traffic_per_100km": 1.0,
+      "calls": [
+        "range: from the Danes' capture of York to Harald Hardrada's landing at Riccall",
+        "traffic: one ship per 100 km of river"
+      ],
+      "citations": [
+        "The Anglo-Saxon Chronicle, entries for 867 and 1066. (York taken by the Danish army, and the fleet up the Ouse.)"
+      ]
+    },
+    {
+      "id": "shannon-longship",
+      "type": "norse-longship",
+      "culture": "Norse",
+      "water": {
+        "kind": "river",
+        "river": "Shannon",
+        "from": [53.42, -7.94],
+        "from_note": "Athlone, below Lough Ree, where a fleet lay in 845",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["845 CE", "967 CE"],
+      "traffic_per_100km": 1.0,
+      "raids": true,
+      "calls": [
+        "range: from the fleet on Lough Ree to the sack of Norse Limerick",
+        "traffic: one ship per 100 km of river"
+      ],
+      "citations": [
+        "The Annals of Ulster, entries for 845 and 922. (The fleets of Turgéis and of Limerick on Lough Ree.)"
+      ]
+    },
+    {
+      "id": "rhine-longship",
+      "type": "norse-longship",
+      "culture": "Danish",
+      "water": {
+        "kind": "river",
+        "river": "Rhine",
+        "from": [50.94, 6.96],
+        "from_note": "Cologne, plundered in 881-882",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["834 CE", "892 CE"],
+      "traffic_per_100km": 1.0,
+      "raids": true,
+      "calls": [
+        "range: from the first raid on Dorestad to the last campaign on the Rhine",
+        "traffic: one ship per 100 km of river"
+      ],
+      "citations": [
+        "The Annals of St-Bertin. Trans. J. L. Nelson (1991). Manchester: Manchester University Press. (Dorestad from 834.)",
+        "The Annals of Fulda. Trans. T. Reuter (1992). Manchester: Manchester University Press. (Cologne, Bonn and the Rhine in 881-882.)"
+      ]
+    },
+    {
+      "id": "elbe-longship",
+      "type": "norse-longship",
+      "culture": "Danish",
+      "water": {
+        "kind": "river",
+        "river": "Elbe",
+        "from": [53.37, 10.56],
+        "from_note": "above Hamburg, burned in 845; a little upstream because the sea reaches near Hamburg",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["845 CE", "880 CE"],
+      "traffic_per_100km": 1.0,
+      "raids": true,
+      "calls": [
+        "range: from the burning of Hamburg to the Saxons' defeat by the Danes in 880",
+        "traffic: one ship per 100 km of river"
+      ],
+      "citations": [
+        "The Annals of St-Bertin. Trans. J. L. Nelson (1991). Manchester: Manchester University Press. (The fleet of King Horic up the Elbe in 845.)",
+        "The Annals of Fulda. Trans. T. Reuter (1992). Manchester: Manchester University Press. (Hamburg in 845 and the battle of 880.)"
+      ]
+    },
+    {
+      "id": "guadalquivir-longship",
+      "type": "norse-longship",
+      "culture": "Norse",
+      "water": {
+        "kind": "river",
+        "river": "Guadalquivir",
+        "from": [37.39, -5.99],
+        "from_note": "Ishbiliya (Seville), taken in 844",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["844 CE", "861 CE"],
+      "traffic_per_100km": 1.0,
+      "raids": true,
+      "calls": [
+        "range: the two raids of 844 and 859-861",
+        "traffic: one ship per 100 km of river"
+      ],
+      "citations": [
+        "Christys, A. (2015). Vikings in the South: Voyages to Iberia and the Mediterranean. London: Bloomsbury Academic."
       ]
     },
     {
