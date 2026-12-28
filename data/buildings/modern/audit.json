@@ -30515,17 +30515,77 @@
         "fitted": 38,
         "wings": 148
       }
+    },
+    "gap-barcelona-north": {
+      "first_pack": 4499,
+      "packs": 5,
+      "buildings": 39713,
+      "heights": {
+        "reported": 11816,
+        "floors": 8015,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5859,
+        "default": 29,
+        "part_floors": 38390,
+        "podium": 2576,
+        "part_height": 40
+      },
+      "street_fits": {
+        "large": 643,
+        "conflicts": 284,
+        "fitted": 235,
+        "wings": 914
+      }
+    },
+    "gap-santander": {
+      "first_pack": 4504,
+      "packs": 2,
+      "buildings": 16646,
+      "heights": {
+        "reported": 1844,
+        "floors": 8991,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1079,
+        "default": 16,
+        "part_floors": 14686,
+        "podium": 2004,
+        "part_height": 7
+      },
+      "street_fits": {
+        "large": 172,
+        "conflicts": 71,
+        "fitted": 65,
+        "wings": 309
+      }
+    },
+    "gap-eibar": {
+      "first_pack": 4506,
+      "packs": 1,
+      "buildings": 4208,
+      "heights": {
+        "reported": 3,
+        "floors": 465,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3576,
+        "default": 254
+      },
+      "street_fits": {
+        "large": 99,
+        "conflicts": 41,
+        "fitted": 30,
+        "wings": 120
+      }
     }
   },
-  "buildings": 57562020,
-  "records": 58517238,
-  "bytes": 506010362,
+  "buildings": 57622587,
+  "records": 58616888,
+  "bytes": 506883211,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 325010,
-    "conflicts": 118049,
-    "fitted": 89413,
-    "wings": 417245
+    "large": 325924,
+    "conflicts": 118445,
+    "fitted": 89743,
+    "wings": 418588
   }
 }

@@ -15,6 +15,7 @@ const GROOVE: [u8; 3] = [70, 74, 78];
 const YELLOW: [u8; 3] = [236, 190, 32];
 const GLASS: [u8; 3] = [186, 214, 218];
 const ORANGE: [u8; 3] = [232, 98, 28];
+const CONCRETE: [u8; 3] = [156, 152, 144];
 
 /// How deep a step's tread is (m).
 pub(super) const TREAD_M: f32 = 0.4;
@@ -24,13 +25,17 @@ const STEP_HALF_M: f32 = 0.5;
 const PLATE_M: f32 = 1.1;
 /// The steps slide just under the plates by this (m).
 const UNDER_M: f32 = 0.015;
-/// The plates stand this far over the ground (m).
-const OVER_GROUND_M: f32 = 0.05;
+/// The plates stand this far over the ground or pavement (m).
+const OVER_GROUND_M: f32 = 0.02;
+/// A ramp this long leads from each plate down to the bare ground, which lies this far under a
+/// pavement (m). Where there is a pavement it hides the ramp.
+const APRON_M: f32 = 1.6;
+const PAVED_M: f32 = 0.4;
 /// The handrail's height over the steps (m), and the roof's.
 const RAIL_M: f32 = 0.95;
 const ROOF_M: f32 = 2.7;
 /// The casing reaches this far into the ground (m).
-const BURIED_M: f32 = 0.4;
+const BURIED_M: f32 = 1.2;
 /// An escalator is refused where the ground between its ends would lift it higher than this (m).
 const MOST_RAISED_M: f32 = 1.2;
 
@@ -129,17 +134,42 @@ impl Course {
         self.right * side + self.way * x + Vec3::Y * y
     }
 
+    /// The ramps from the plates' outer edges down to the ground beyond, each as its two ends in
+    /// the order of the course. There is none where the ground beyond is water.
+    fn aprons(&self, foot: DVec2, ground: impl Fn(DVec2) -> f32) -> Vec<[Vec2; 2]> {
+        let [start, .., end] = self.corners;
+        let down = |edge: Vec2, x: f32| {
+            let beyond = [-1., 0., 1.].map(|side| {
+                let q = self.at(side * HALF_WIDTH_M as f32, x, 0.).as_dvec3().xz();
+                ground(foot + q)
+            });
+            let lowest = beyond.into_iter().fold(f32::INFINITY, f32::min) - PAVED_M;
+            let dry = beyond.iter().all(|y| y.is_finite());
+            dry.then_some(Vec2::new(x, lowest.min(edge.y)))
+        };
+        let before = down(start, -APRON_M).map(|p| [p, start]);
+        let after = down(end, end.x + APRON_M).map(|p| [end, p]);
+        before.into_iter().chain(after).collect()
+    }
+
     /// A band following the course between two sides, its top `up` over it and `deep` thick.
     fn band(&self, b: &mut Builder, sides: [f32; 2], up: f32, deep: f32) {
+        self.strip(b, &self.corners, sides, up, deep);
+    }
+
+    /// A band like [`Self::band`] along other `corners`.
+    fn strip(&self, b: &mut Builder, corners: &[Vec2], sides: [f32; 2], up: f32, deep: f32) {
         let mut points = Vec::new();
-        for c in self.corners {
+        for c in corners {
             for y in [c.y + up, c.y + up - deep] {
                 points.extend(sides.map(|s| self.at(s, c.x, y)));
             }
         }
         // Each corner's points: the top's left and right, then the bottom's.
-        let mut faces = vec![[0, 2, 3], [0, 3, 1], [12, 13, 15], [12, 15, 14]];
-        for i in [0, 4, 8] {
+        let last = points.len() - 4;
+        let mut faces = vec![[0, 2, 3], [0, 3, 1]];
+        faces.extend([[0, 1, 3], [0, 3, 2]].map(|f| f.map(|i| last + i)));
+        for i in (0..last).step_by(4) {
             let mut quad = |a: usize, b: usize| {
                 faces.push([i + a, i + b, i + b + 4]);
                 faces.push([i + a, i + b + 4, i + a + 4]);
@@ -154,10 +184,21 @@ impl Course {
 
     /// The same band as the fly hits it.
     fn solid(&self, foot: DVec2, sides: [f32; 2], up: f32, deep: f32) -> Vec<Obstacle> {
+        self.solid_strip(foot, &self.corners, sides, up, deep)
+    }
+
+    fn solid_strip(
+        &self,
+        foot: DVec2,
+        corners: &[Vec2],
+        sides: [f32; 2],
+        up: f32,
+        deep: f32,
+    ) -> Vec<Obstacle> {
         let origin = DVec3::new(foot.x, 0., foot.y).as_vec3();
         let at = |side: f32, c: Vec2| origin + self.at(side, c.x, c.y + up);
         let bottom = SlabBottom::Depth(deep);
-        self.corners
+        corners
             .windows(2)
             .flat_map(|c| {
                 let [a, b] = sides.map(|s| at(s, c[0]));
@@ -247,7 +288,7 @@ pub(super) fn build(
     roof: Roof,
     ground: impl Fn(DVec2) -> f32,
 ) -> Option<Built> {
-    let (course, depth) = Course::fit(foot, top, ground)?;
+    let (course, depth) = Course::fit(foot, top, &ground)?;
     let half = HALF_WIDTH_M as f32;
     let (mut steel, mut dark, mut glass, mut orange) = (
         Builder::default(),
@@ -258,6 +299,11 @@ pub(super) fn build(
     let mut solids = course.solid(foot, [-half, half], 0., depth);
     // The casing under the steps, and the skirting and glass on either side of them.
     course.band(&mut steel, [-half, half], -0.45, (depth - 0.45).max(0.1));
+    let mut concrete = Builder::default();
+    for ramp in course.aprons(foot, &ground) {
+        course.strip(&mut concrete, &ramp, [-half, half], 0., BURIED_M);
+        solids.extend(course.solid_strip(foot, &ramp, [-half, half], 0., BURIED_M));
+    }
     for side in [-1., 1.] {
         let mut skirt = [side * half, side * (STEP_HALF_M + 0.005)];
         skirt.sort_by(f32::total_cmp);
@@ -312,7 +358,12 @@ pub(super) fn build(
         }
     }
     Some(Built {
-        frame: coloured_mesh([(steel, STEEL), (dark, DARK), (orange, ORANGE)]),
+        frame: coloured_mesh([
+            (steel, STEEL),
+            (dark, DARK),
+            (orange, ORANGE),
+            (concrete, CONCRETE),
+        ]),
         glass: coloured_mesh([(glass, GLASS)]),
         solids,
         steps: course.steps(),

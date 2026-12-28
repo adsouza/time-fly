@@ -1308,12 +1308,20 @@ impl crate::street_detail::Ground for PaintedGround<'_> {
     fn canal_within(&self, p: DVec2, reach_m: f64) -> bool {
         self.0.canal_within(p, reach_m)
     }
+    fn escalator_at(&self, p: DVec2) -> bool {
+        self.0.escalator_at(p)
+    }
 }
 
 impl SettlementSource {
     /// Whether a canal's water lies within `reach_m` of `p`.
     pub(crate) fn canal_within(&self, p: DVec2, reach_m: f64) -> bool {
         self.works.canal_near(p, reach_m)
+    }
+
+    /// Whether an outdoor escalator stands at `p`, or so near that a pole would be in its way.
+    pub(crate) fn escalator_at(&self, p: DVec2) -> bool {
+        crate::roads::escalators::under(p, &self.escalators)
     }
 }
 
@@ -4750,8 +4758,8 @@ mod stream_tests {
         }
     }
 
-    /// No house or plant stands on Hong Kong's hillside escalators once they opened. Santander
-    /// has none until its streets are surveyed.
+    /// No house or plant stands on Hong Kong's hillside escalators once they opened. Andoain,
+    /// in the Basque hills, has none until its streets are surveyed.
     #[test]
     fn outdoor_escalators_run_over_kept_ground() {
         use timefly_core::{settlement::city::in_building_window, transport::escalator::supports};
@@ -4764,9 +4772,9 @@ mod stream_tests {
         let mut before = source.grid.spec;
         before.snapshot = timefly_core::deep_time::YearsBp::of_year(1991);
         assert!(supports(&before, in_building_window).is_empty());
-        let santander = crate::test_support::flat_source_at(43.4602, -3.8220, 3_600.);
+        let andoain = crate::test_support::flat_source_at(43.2194, -2.0219, 3_600.);
         let near = |surveyed| {
-            let all = supports(&santander.grid.spec, surveyed);
+            let all = supports(&andoain.grid.spec, surveyed);
             all.iter().filter(|r| r.centre.length() < 3_000.).count()
         };
         assert_eq!(near(in_building_window), 0);

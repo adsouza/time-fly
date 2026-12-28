@@ -58,6 +58,7 @@ pub(crate) fn stands(survey: &Survey, ground: &impl Ground, p: DVec2) -> bool {
     !survey.streets.beside(p, VERGE_M).any(on_street)
         && !survey.blocks.overlaps_outline(&foot)
         && !ground.canal_within(p, CANAL_CLEAR_M)
+        && !ground.escalator_at(p)
 }
 
 /// Puts up the street signs at the crossings the survey has noted and the signs over its

@@ -38,16 +38,17 @@ conveyor (1083467635) is dropped by hand.
   - Medellín's Comuna 13 escalators, [December 2011](https://abcnews.go.com/blogs/technology/2011/12/infamous-colombian-city-gets-giant-outdoor-escalator).
 
 The game draws an escalator only where it also has the town's
-[surveyed streets](../buildings/modern/README.md), about half of them, since one among made-up
+[surveyed streets](../buildings/modern/README.md), 432 of them, since one among made-up
 streets would lead nowhere. The others appear once their town is surveyed. The game's own ground
-must climb at least 5% there too. The coarse ground leaves most hill towns nearly level, so the 11
+must climb at least 5% there too. The coarse ground leaves most hill towns nearly level, so the 13
 with the most escalators on surveyed streets have a
 [fine relief box](../../tools/bakers/bake_fine_relief.py). Runs longer than 32 m are split into
 flights with landings, which is usual but not surveyed. Step speed is 0.5 m/s everywhere.
 
 The street packs draw the same ways as footpaths, often as footbridges. A path is left out where
 the escalator stands, and footbridges come down to the ground at its ends. In Hong Kong the real
-ones run on decks over the street.
+ones run on decks over the street. The plates stand at a pavement's height everywhere, since many
+run along a street's sidewalk, with a short ramp down where there is none.
 
 ## Rebuilding
 

@@ -38,7 +38,11 @@ The 31 [city gap surveys](city-gaps.json) cover well-known places that fell outs
 
 ## Arctic cities
 
-The four [Arctic surveys](arctic.json) cover the cities beyond the polar circle, whose windows are lit in the [polar night](../../../ARCHITECTURE.md): Murmansk (15 km × 15 km), Norilsk (10 km × 10 km) with its northern district Talnakh (6 km × 6 km), and Tromsø (12 km × 12 km). They hold 7,949, 2,976, 1,032 and 19,260 buildings, with their sheds. They come last in every bake.
+The four [Arctic surveys](arctic.json) cover the cities beyond the polar circle, whose windows are lit in the [polar night](../../../ARCHITECTURE.md): Murmansk (15 km × 15 km), Norilsk (10 km × 10 km) with its northern district Talnakh (6 km × 6 km), and Tromsø (12 km × 12 km). They hold 7,949, 2,976, 1,032 and 19,260 buildings, with their sheds. They come after the six mines in every bake.
+
+## Escalator towns
+
+The three [escalator towns](escalator-towns.json) are hill towns with many [outdoor escalators](../../escalators/README.md): Barcelona north of the older squares, with Santa Coloma and Badalona, then Santander, and Eibar with Ermua and Elgoibar. Tony asked for their streets on 2026-12-28. They follow the city gap surveys' rules and come after the Arctic cities in the bake order (building packs 4499–4506, 60,567 buildings, drawn as 99,650 boxes).
 
 ## Geometry and heights
 
@@ -125,7 +129,7 @@ After that 32-byte header, a Zstandard stream holds up to 512 spatially sorted r
 
 ## Shopping streets
 
-[shop_streets.bin](https://github.com/adsouza/time-fly-data/blob/main/tables/buildings/modern/shop_streets.bin) lists the sides of the surveyed cities' streets that have shops: 857,712 runs, 46,430 km in all, 4.3 MB. Outside Manhattan they come from the 4.8 million shops, restaurants, cafés, bars and banks of the Overture `2026-11-18.0` places theme that stand within 45 m of a street in the [street packs](../../roads/modern/README.md). The bake puts each on the nearest street, on the side it stands. A side counts as lined where enough shops are near, and runs that go straight on join. Its [docstring](../../../tools/bakers/bake_shop_streets.py) gives the method and the file's format.
+[shop_streets.bin](https://github.com/adsouza/time-fly-data/blob/main/tables/buildings/modern/shop_streets.bin) lists the sides of the surveyed cities' streets that have shops: 872,662 runs, 47,229 km in all, 4.3 MB. Outside Manhattan they come from the 4.8 million shops, restaurants, cafés, bars and banks of the Overture `2026-11-18.0` places theme that stand within 45 m of a street in the [street packs](../../roads/modern/README.md). The bake puts each on the nearest street, on the side it stands. A side counts as lined where enough shops are near, and runs that go straight on join. Its [docstring](../../../tools/bakers/bake_shop_streets.py) gives the method and the file's format.
 
 - **Terms:** the places are from the [Overture Maps Foundation](https://docs.overturemaps.org/attribution/) under [CDLA Permissive 2.0](https://cdla.dev/permissive-2-0/), with Foursquare's (© 2024 Foursquare Labs, Inc.) under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) and AllThePlaces' under CC0. The streets are © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, so the table is available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 - **How well it does:** held against Manhattan's own records, the method finds 64% of the length with shops, and 41% of what it finds is in them.
