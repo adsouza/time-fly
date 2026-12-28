@@ -382,6 +382,180 @@ fn commonest(houses: &[layout::Building]) -> (String, f64) {
     (format!("{name} in material {material}"), share)
 }
 
+/// Where most of the houses had a court of their own: the plan, the families that build it so,
+/// and the years (CE) between which they do. Nowhere else may a town draw them: the courtyard
+/// house was the first building in the game, the Harappan one, and any plan or kit that named no
+/// house of its own used to get it.
+const COURTYARDS: &[(Style, &[&str], [f64; 2])] = &[
+    // Harappa, Mohenjo-daro and the towns of their plan.
+    (Style::Grid, &["indus"], [-2700.0, -1850.0]),
+    // The Indus towns before the planned streets and after them.
+    (Style::Tell, &["indus"], [-3500.0, -1300.0]),
+    // Mud-brick towns from Jericho to the Nubian Nile, Iran and India (Ur, Hattusa, Ujjain).
+    (
+        Style::Tell,
+        &[
+            "near-east-mud-brick",
+            "egyptian-mud-brick",
+            "mediterranean-stone",
+            "south-asian-village",
+        ],
+        [-8000.0, 1950.0],
+    ),
+    // Greek, Punic and Hellenistic towns (Olynthus, Priene, Dura-Europos).
+    (
+        Style::Hippodamian,
+        &[
+            "near-east-mud-brick",
+            "egyptian-mud-brick",
+            "mediterranean-stone",
+        ],
+        [-850.0, 650.0],
+    ),
+    // Etruscan and Roman atrium houses and insulae, and Constantinople.
+    (
+        Style::Castrum,
+        &[
+            "near-east-mud-brick",
+            "european-timber",
+            "mediterranean-stone",
+        ],
+        [-630.0, 1450.0],
+    ),
+    // The Islamic town and the bazaar towns of India (havelis), until their modern streets.
+    (
+        Style::Medina,
+        &[
+            "near-east-mud-brick",
+            "egyptian-mud-brick",
+            "mediterranean-stone",
+            "ottoman-timber",
+            "african-round-house",
+            "south-asian-village",
+            "south-asian-brick",
+            "south-asian-brick-wet",
+        ],
+        [640.0, 1950.0],
+    ),
+    // Brahmin row houses round a court (Kumbakonam, Thanjavur).
+    (Style::TempleTown, &["south-asian-village"], [850.0, 1850.0]),
+    // China's, Korea's and Vietnam's walled compounds, and the Chinese quarters of Mongolia.
+    (
+        Style::Wards,
+        &["chinese-earth-timber", "steppe-yurt"],
+        [-8000.0, 1950.0],
+    ),
+    // Tainan under the Dutch and the Zhengs.
+    (Style::Kampong, &["chinese-earth-timber"], [1600.0, 1700.0]),
+    // The steppe's few towns: Sarai, Astrakhan, Urga's temple courts.
+    (Style::Ring, &["steppe-yurt"], [850.0, 1950.0]),
+    // Apartment compounds round patios and the Andean kancha (Teotihuacan, Cuzco).
+    (Style::Plaza, &["american-adobe-stone"], [-8000.0, 1550.0]),
+    // Spanish and Portuguese America's patio houses.
+    (Style::Colonial, &["mediterranean-stone"], [1500.0, 1950.0]),
+    // Patio houses of Italy, Catalonia and Greece.
+    (Style::Medieval, &["mediterranean-stone"], [500.0, 1500.0]),
+];
+
+/// The least share of a town's buildings that makes it a town of courtyard houses.
+const COURTYARD_TOWN: f64 = 0.05;
+/// The most of a small town's buildings that stand round courts, but for the Harappans' own.
+const COURTYARD_MOST: f64 = 0.5;
+
+/// The share of `buildings` that `family` draws round a court.
+fn courtyard_share(family: &str, buildings: &[layout::Building]) -> f64 {
+    static DRAWN: std::sync::LazyLock<BTreeSet<String>> = std::sync::LazyLock::new(|| {
+        let kits: serde_json::Value =
+            serde_json::from_str(include_str!("../../../../data/culture/kits.json")).unwrap();
+        let families = kits["families"].as_array().unwrap().iter();
+        families
+            .filter(|f| match &f["meshes"]["courtyard_house"] {
+                // Left out, the form draws its own mesh, and `flats` stand round a yard.
+                serde_json::Value::Null => true,
+                mesh => mesh == "courtyard_house" || mesh == "flats",
+            })
+            .map(|f| f["id"].as_str().unwrap().to_string())
+            .collect()
+    });
+    if !DRAWN.contains(family) {
+        return 0.0;
+    }
+    let courts = |b: &&layout::Building| b.form == layout::FORM_COURTYARD_HOUSE;
+    buildings.iter().filter(courts).count() as f64 / buildings.len().max(1) as f64
+}
+
+/// Whether [`COURTYARDS`] has a town of `family` in `style` build round courts in `year`.
+fn courtyards_belong(style: Style, family: &str, year: YearCe) -> bool {
+    COURTYARDS.iter().any(|&(s, families, [from, until])| {
+        s == style && families.contains(&family) && year >= from && year <= until
+    })
+}
+
+/// No town anywhere, at any stop, has courtyard houses unless its people built them
+/// ([`COURTYARDS`]), and none but the Harappans' has them for most of its houses: one market
+/// town for each plan and family of each region, off the recorded cities (those:
+/// `no_city_is_one_building_repeated`). The owner, 2026-12-28, on a Maryland town of them: "I
+/// thought we had changed the code so that didn't silently become the default structure for
+/// places that lacked their own one."
+#[test]
+fn courtyard_towns_stand_only_where_they_were_built() {
+    use super::{KitId, Setting, Site, SiteOrigin};
+    let regions = Regions::shipped();
+    let grid = (-54..=72).step_by(2);
+    let grid = grid.flat_map(|lat| (-180..180).step_by(2).map(move |lon| (lat, lon)));
+    let places: Vec<_> = grid
+        .map(|(lat, lon)| crate::geo::latlon_to_geo(f64::from(lat) + 0.3, f64::from(lon) + 0.3))
+        .filter_map(|geo| Some((geo, *regions.containing(geo).first()?)))
+        .collect();
+    let mut seen = BTreeSet::new();
+    let mut stray: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for stop in StopCatalog::shipped().stops() {
+        let year = stop.age.date();
+        for &(geo, region) in &places {
+            let style = styles::style_at(geo, stop.age, Tier::MarketTown);
+            let family = coverage::family_at(geo, stop.age, Tier::MarketTown, style);
+            if family == "camps"
+                || !seen.insert((region, format!("{style:?}"), family, stop.age.0.to_bits()))
+            {
+                continue;
+            }
+            let site = Site {
+                origin: SiteOrigin::Documented(0),
+                tier: Tier::MarketTown,
+                kit: KitId(0),
+                centre: crate::geo::geo_to_render(geo),
+                seed: 137,
+                buildings: 160,
+                city: false,
+                farming: false,
+                platform_top_m: None,
+                setting: Setting::OPEN,
+                style,
+                room_m: None,
+            };
+            let laid = super::architecture::regional_layout(&site, stop.age);
+            let share = courtyard_share(family, &laid.buildings);
+            if style != Style::Grid && share > COURTYARD_MOST {
+                stray
+                    .entry(format!(
+                        "mostly {family} in {style:?}, {}",
+                        regions.get(region).id
+                    ))
+                    .or_default()
+                    .insert(format!("{year:?} {share:.2}"));
+            }
+            if share > COURTYARD_TOWN && !courtyards_belong(style, family, year) {
+                stray
+                    .entry(format!("{family} in {style:?}, {}", regions.get(region).id))
+                    .or_default()
+                    .insert(format!("{year:?} {share:.2}"));
+            }
+        }
+    }
+    assert!(seen.len() > 1_000, "{}", seen.len());
+    assert!(stray.is_empty(), "{stray:#?}");
+}
+
 /// No recorded city of 20,000 people looks like one building repeated, near or far, at any stop
 /// (Tony, 2026-12-23, on London in 1820 and then on Berlin: "Could there be a general fix for
 /// this class of problem so we don't need to address it individually for each city?"). A new
@@ -465,6 +639,13 @@ fn no_city_is_one_building_repeated() {
                 };
                 let laid = super::architecture::regional_layout(&site, stop.age);
                 read += 1;
+                let courts = courtyard_share(family, &laid.buildings);
+                if courts > COURTYARD_TOWN && !courtyards_belong(style, family, year) {
+                    alike
+                        .entry(format!("{family} in {style:?}, courtyards"))
+                        .or_default()
+                        .push(format!("{} {year:?} {courts:.2}", c.name));
+                }
                 for (what, seen, most) in [
                     ("houses", &laid.buildings, HOUSES),
                     ("blocks", &laid.masses, BLOCKS),
