@@ -68,6 +68,7 @@ pub use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::terrain::LodSettings;
 
 use crate::application::dive::DiveState;
+use crate::application::flight::FlyCarry;
 pub use crate::application::flight::{
     BOUNCE_COOLDOWN_S, BOUNCE_DECAY_S, BOUNCE_MIN_MPS, BOUNCE_RESTITUTION, BumpSurface,
     CAMERA_CEILING_M, CEILING_EASE_M, CEILING_MIN_EASE, CHASE_LOOK_MARGIN_DEG, CHASE_LOOK_MAX_DEG,
@@ -82,7 +83,7 @@ pub use crate::application::flight::{
 use crate::application::navigation::{NavPhase, Navigation};
 use crate::application::position::{Altitude, FlyAltitude};
 pub use crate::application::schedule::FlySystems;
-use crate::application::schedule::NavigationSystems;
+use crate::application::schedule::{CarrySystems, NavigationSystems};
 use crate::application::view::{
     DrawnRegion, NearObstacles, REGION_FOV_DEG, RegionViewSystems, TerrainSceneSystems, Underground,
 };
@@ -107,6 +108,7 @@ impl Plugin for FlyCameraPlugin {
             .init_resource::<FlyAltitude>()
             .init_resource::<LandingSpot>()
             .init_resource::<DiveState>()
+            .init_resource::<FlyCarry>()
             .add_domain_event::<FlyBumped>()
             .configure_sets(
                 Update,
@@ -123,8 +125,49 @@ impl Plugin for FlyCameraPlugin {
                     .chain()
                     .in_set(FlySystems::Step),
             )
-            .add_systems(Update, apply_fly.in_set(FlySystems::Apply));
+            .configure_sets(
+                Update,
+                CarrySystems
+                    .after(FlySystems::Step)
+                    .before(FlySystems::Apply),
+            )
+            .add_systems(
+                Update,
+                (
+                    carry_fly.after(CarrySystems).before(FlySystems::Apply),
+                    apply_fly.in_set(FlySystems::Apply),
+                ),
+            );
     }
+}
+
+/// Takes the fly along with the vehicle it is in, and the camera behind it.
+fn carry_fly(
+    mut carry: ResMut<FlyCarry>,
+    mut fly: ResMut<FlyState>,
+    mut chase: ResMut<FlyChase>,
+    path: path::FlightPath,
+) {
+    let Some(moved) = carry.bypass_change_detection().0.take() else {
+        return;
+    };
+    let before = *fly;
+    fly.pos_m = moved.pos_m;
+    fly.yaw += moved.yaw;
+    let turn = Quat::from_rotation_y(moved.yaw);
+    fly.bounce = turn * fly.bounce;
+    // What it pushes against has moved as well.
+    fly.pushing = fly.pushing.and_then(|(wall, normal)| {
+        let Obstacle::OrientedBox {
+            centre_m, half_m, ..
+        } = wall
+        else {
+            return None;
+        };
+        let there = moved.pos_m + turn.as_dquat() * (centre_m - before.pos_m);
+        Some((path.car_wall(there, half_m)?, turn * normal))
+    });
+    chase.carry(before.pos_m, &fly, moved.yaw);
 }
 
 /// Applies flight intent while navigation gives the region fly control.

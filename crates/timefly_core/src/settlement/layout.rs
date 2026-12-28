@@ -610,6 +610,7 @@ fn grid_for(site: &Site) -> Grid {
         | Style::Ring
         | Style::Spheres
         | Style::Homesteads
+        | Style::Frontier
         | Style::TempleTown => village_grid(),
     }
 }
@@ -959,6 +960,9 @@ pub fn layout(site: &Site) -> Layout {
     }
     if matches!(site.style, Style::Ring | Style::Spheres) {
         return ring(site);
+    }
+    if site.style == Style::Frontier {
+        return super::frontier_town::layout(site);
     }
     if site.style == Style::Homesteads {
         return super::africa::homesteads(site);

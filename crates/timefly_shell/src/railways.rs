@@ -42,6 +42,7 @@ use timefly_railways::{Cell, RESERVE_RADIUS, ZSTD_MAGIC, active, crossing_track,
 
 use self::gather::{Gathering, Rebuild};
 use crate::application::flight::FlyEye;
+use crate::application::view::Underground;
 use crate::scatter::ScatterAnchor;
 use crate::scene::TERRAIN_LAYER;
 use crate::spotting::Spottable;
@@ -131,7 +132,7 @@ impl Plugin for RailwayPlugin {
             .add_systems(
                 Update,
                 (
-                    sync,
+                    (sync, hide_from_below).chain(),
                     traffic::drive::<false>,
                     traffic::drive::<true>,
                     cable::move_cars,
@@ -241,6 +242,26 @@ fn sync(
         (rail_cuts.as_deref_mut(), &mut buffers),
         (&mut meshes, &mut images, &mut materials),
     );
+}
+
+/// The tunnel behind a line's mouth ends somewhere under the streets, and may run through a subway
+/// station there: a fly in one sees nothing of the tracks.
+fn hide_from_below(
+    underground: Option<Res<Underground>>,
+    fly: FlyEye,
+    mut tracks: Query<&mut Visibility, With<RailBeds>>,
+) {
+    let below = underground
+        .zip(fly.spot())
+        .is_some_and(|(u, fly)| u.stations.contains(fly.pos_m));
+    let wanted = if below {
+        Visibility::Hidden
+    } else {
+        Visibility::Inherited
+    };
+    for mut seen in &mut tracks {
+        seen.set_if_neq(wanted);
+    }
 }
 
 /// Opens the street over the subway stairs round `center`: past where the next rebuild starts, as

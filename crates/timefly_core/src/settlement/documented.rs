@@ -221,6 +221,7 @@ fn catalogue() -> &'static Catalogue {
             include_str!("../../../../data/culture/sites/plovdiv.json"),
             include_str!("../../../../data/culture/sites/nile_centres.json"),
             include_str!("../../../../data/culture/sites/neva_estuary.json"),
+            include_str!("../../../../data/culture/sites/frontier_towns.json"),
         ]
         .into_iter()
         .flat_map(|t| sites_from_json(t).expect("the shipped site table"))
