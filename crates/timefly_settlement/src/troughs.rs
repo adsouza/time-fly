@@ -465,14 +465,17 @@ impl Placed<'_> {
         let at = DVec2::from(rect.centre);
         let free = |reach: f64| {
             let before = before(rect, reach);
-            !taken.standing.overlaps(&before)
-                && !self.survey.blocks.overlaps_outline(&before)
-                && !timefly_core::settlement::sites::water_crosses(&self.source.grid, &before)
-                && !self.source.canal_within(at + out * reach, 0.5)
+            !taken.standing.overlaps(&before) && !self.survey.blocks.overlaps_outline(&before)
         };
+        // A wall on a river or a canal has nobody coming to water a horse.
+        let wet = timefly_core::settlement::sites::water_crosses(
+            &self.source.grid,
+            &before(rect, HORSE_REACH_M),
+        ) || self.source.canal_within(at + out * HORSE_REACH_M, 0.5);
         let ends = [-1.0, 1.0].map(|s| self.ground(at + along * s * rect.half[0]));
         if (ends[0] - ends[1]).abs() > LEVEL_M
             || taken.standing.overlaps(rect)
+            || wet
             || !free(REACH_M)
             || !open_spot(self.source, self.survey, rect, STREET_SIZE.height)
         {
