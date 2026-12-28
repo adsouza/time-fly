@@ -451,9 +451,16 @@ pub fn feature_rows(grid: &timefly_core::region::grid::RegionGrid) -> Vec<[f32; 
         rows[0][3] = survey.len() as f32;
         rows.extend_from_slice(survey);
     }
-    // The trailer indexes the streamed roof atlas and the geothermal surveys.
+    let shore = grid.inner.shore();
+    let mut shore_row = 0.;
+    if !shore.is_empty() {
+        let start = rows.len();
+        shore_row = start as f32;
+        rows.extend(shore.rows(start));
+    }
+    // The trailer indexes the streamed roof atlas, the geothermal surveys and the fine shores.
     let basins = crate::scene::GeyserClearings::new(grid.spec).append(&mut rows);
-    rows.push([0., basins, 0., 0.]);
+    rows.push([0., basins, shore_row, 0.]);
     rows
 }
 

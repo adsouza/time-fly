@@ -8,15 +8,30 @@ use std::collections::{HashMap, HashSet};
 pub struct Graph<const TRAM: bool> {
     edges: Vec<Edge>,
     ends: HashMap<IVec2, Vec<(usize, bool)>>,
+    /// The ends that lie inside a tunnel.
+    buried: HashSet<IVec2>,
 }
 
 struct Edge {
     class: u8,
+    /// Another network's track: trains may run on to it, but none starts there.
+    guest: bool,
     points: Vec<Vec3>,
 }
 
+/// The centimetre a point falls in. Tracks work out the end they share separately, so
+/// [`joint`] looks for it in the next centimetre too.
 fn key(p: Vec3) -> IVec2 {
     (p.xz() * 100.).round().as_ivec2()
+}
+
+fn joint(p: Vec3, known: impl Fn(&IVec2) -> bool) -> IVec2 {
+    let here = key(p);
+    let beside = (0..9).map(|i| here + IVec2::new(i % 3 - 1, i / 3 - 1));
+    std::iter::once(here)
+        .chain(beside)
+        .find(known)
+        .unwrap_or(here)
 }
 
 impl Edge {
@@ -40,12 +55,24 @@ pub(super) fn network(class: u8) -> u8 {
     }
 }
 
+/// Whether a train can run on from one track to the other. A high-speed train carries on over
+/// ordinary track where its own line ends (only its network's graph holds both).
 fn compatible(a: u8, b: u8) -> bool {
-    network(a) == network(b)
+    let joined = |class| match network(class) {
+        super::HIGH_SPEED => 1,
+        n => n,
+    };
+    joined(a) == joined(b)
 }
 
+/// The sharpest turn (as a cosine) a train takes where tracks part or cross, and where only two
+/// meet: there it can go no other way, so a corner is a curve that lost its points. Match
+/// tools/bakers/rail_joins.py.
+const SWITCH: f32 = 0.82;
+const CORNER: f32 = 0.3;
+
 // Leave space for a full train on either side of the starting point.
-pub(super) fn margin(class: u8) -> f32 {
+pub fn margin(class: u8) -> f32 {
     match class {
         super::SUBWAY => 72.,
         super::LIGHT_RAIL | super::STRADDLE | super::SUSPENDED => 40.,
@@ -55,13 +82,39 @@ pub(super) fn margin(class: u8) -> f32 {
 
 impl<const TRAM: bool> Graph<TRAM> {
     pub fn add(&mut self, class: u8, points: Vec<Vec3>) {
-        let e = Edge { class, points };
+        self.insert(Edge {
+            class,
+            guest: false,
+            points,
+        });
+    }
+
+    /// Adds `other`'s tracks for trains to run on to.
+    pub(super) fn invite(&mut self, other: &Self) {
+        for e in &other.edges {
+            self.insert(Edge {
+                class: e.class,
+                guest: true,
+                points: e.points.clone(),
+            });
+        }
+        self.buried.extend(&other.buried);
+    }
+
+    /// Marks an end of a track as inside a tunnel: a train that reaches it is out of sight.
+    pub fn bury(&mut self, end: Vec3) {
+        let at = joint(end, |k| self.ends.contains_key(k));
+        self.buried.insert(at);
+    }
+
+    fn insert(&mut self, e: Edge) {
         if e.points.len() < 2 || e.end(true).xz().distance(e.end(false).xz()) < 0.1 {
             return;
         }
         for last in [false, true] {
+            let at = joint(e.end(last), |k| self.ends.contains_key(k));
             self.ends
-                .entry(key(e.end(last)))
+                .entry(at)
                 .or_default()
                 .push((self.edges.len(), last));
         }
@@ -77,7 +130,15 @@ impl<const TRAM: bool> Graph<TRAM> {
             let edge = &self.edges[id];
             let end = edge.end(!rev);
             let heading = edge.heading(rev);
-            let next = self.ends[&key(end)]
+            let meeting = &self.ends[&joint(end, |k| self.ends.contains_key(k))];
+            let sharpest = if TRAM {
+                0.55
+            } else if meeting.len() == 2 {
+                CORNER
+            } else {
+                SWITCH
+            };
+            let next = meeting
                 .iter()
                 .copied()
                 .filter_map(|(i, r)| {
@@ -85,7 +146,7 @@ impl<const TRAM: bool> Graph<TRAM> {
                     let turn = heading.dot(other.heading(r));
                     if seen.contains(&i)
                         || (other.class & DIRECTED != 0 && r != backwards)
-                        || turn < if TRAM { 0.55 } else { 0.82 }
+                        || turn < sharpest
                         || (end.y - other.end(r).y).abs() > 1.
                         || (!TRAM && !compatible(edge.class, other.class))
                     {
@@ -112,7 +173,10 @@ impl<const TRAM: bool> Graph<TRAM> {
         let radius = if TRAM { 300. } else { 900. };
         let mut candidates = Vec::new();
         for (id, e) in self.edges.iter().enumerate() {
-            if !TRAM && resume.is_some_and(|(_, class)| !compatible(class, e.class)) {
+            if match resume {
+                Some((_, class)) => !TRAM && !compatible(class, e.class),
+                None => e.guest,
+            } {
                 continue;
             }
             let a = e.end(false).xz();
@@ -146,7 +210,12 @@ impl<const TRAM: bool> Graph<TRAM> {
                 points.push(points[0]);
             }
             let directed = TRAM && seen.iter().any(|&i| self.edges[i].class & DIRECTED != 0);
+            let buried = [points[0], *points.last().unwrap()].map(|end| {
+                self.buried
+                    .contains(&joint(end, |k| self.buried.contains(k)))
+            });
             let mut route = Route::new(points, e.class & !DIRECTED, eye);
+            route.buried = buried;
             let offset = eye - route.at(route.nearest);
             // At grass height the fly can take minutes to cover 900 m.
             // Aim for about four seconds of approach at normal cruise.
@@ -187,6 +256,8 @@ pub struct Route {
     points: Vec<(f32, Vec3)>,
     pub class: u8,
     pub nearest: f32,
+    /// Whether it starts inside a tunnel, and whether it ends in one.
+    pub buried: [bool; 2],
 }
 
 impl Route {
@@ -212,12 +283,14 @@ impl Route {
             points: knots,
             class,
             nearest,
+            buried: [false; 2],
         }
     }
 
     fn reverse(&mut self) {
         let length = self.length();
         self.points.reverse();
+        self.buried.reverse();
         for (s, _) in &mut self.points {
             *s = length - *s;
         }
@@ -239,6 +312,8 @@ impl Route {
     }
 
     pub fn heading(&self, s: f32) -> Vec2 {
+        // Past its end the route goes on as it was.
+        let s = s.min(self.length() - 4.).max(4.);
         (self.at(s + 4.) - self.at(s - 4.)).xz().normalize_or_zero()
     }
 
@@ -276,6 +351,32 @@ mod tests {
         assert!(graph.route(Vec3::Z * 1500., None).is_none());
         assert!(graph.route(Vec3::new(160., 10., 350.), None).is_none());
         assert!(graph.route(Vec3::new(160., 150., 350.), None).is_some());
+    }
+
+    #[test]
+    fn a_corner_is_a_curve_where_only_two_tracks_meet() {
+        let mut graph = Graph::<false>::default();
+        let (a, b) = (Vec3::X * 300., Vec3::new(400., 0., 170.));
+        graph.add(1, vec![Vec3::ZERO, a]);
+        graph.add(1, vec![a, b]);
+        let length = |graph: &Graph<false>| graph.route(Vec3::X * 100., None).unwrap().length();
+        assert!(length(&graph) > 490.);
+        // With a third there it is a junction, and no train turns that sharply.
+        graph.add(1, vec![a, Vec3::new(400., 0., -170.)]);
+        assert_eq!(length(&graph), 300.);
+    }
+
+    #[test]
+    fn tracks_share_an_end_despite_rounding() {
+        let mut graph = Graph::<false>::default();
+        // Either side of a whole centimetre and a half.
+        let ends = [300.0049, 300.0051];
+        graph.add(1, vec![Vec3::ZERO, Vec3::X * ends[0]]);
+        graph.add(1, vec![Vec3::X * ends[1], Vec3::X * 600.]);
+        graph.bury(Vec3::X * 600.005);
+        let route = graph.route(Vec3::X * 200., None).unwrap();
+        assert!(route.length() > 599.);
+        assert_eq!(route.buried, [false, true]);
     }
 
     #[test]

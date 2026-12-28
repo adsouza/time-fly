@@ -586,7 +586,12 @@ fn ground(s: &mut Site, grounds: &Grounds, paths: bool) {
                 b + along + side,
                 a - along + side,
             ];
-            face(s.m.part(c), &strip.map(|p| point(p, y)), Vec3::Y);
+            let finish = if road { Finish::Asphalt } else { Finish::Matte };
+            face(
+                s.m.finished_part(finish, c),
+                &strip.map(|p| point(p, y)),
+                Vec3::Y,
+            );
         }
     }
 }

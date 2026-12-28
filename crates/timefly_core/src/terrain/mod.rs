@@ -63,6 +63,8 @@ pub const DRY_BELOW_M: f32 = -(NO_WATER_DROP_M as f32) / 2.0;
 ///   defined everywhere;
 /// - `h = hi + (ha − hi) × s` in f32.
 ///
+/// In a cell with a page of the fine shore ([`shore_height_m`]) `hi` is the page's height.
+///
 /// So `h` is the inner field exactly for `a ≤ e0` and the apron (to f32 rounding) for `a ≥ e1`;
 /// beyond the apron it holds the apron's edge value.
 pub fn blended_height_m(grid: &RegionGrid, x_m: f64, z_m: f64) -> f32 {
@@ -75,7 +77,7 @@ pub fn quad_height_m(grid: &RegionGrid, x_m: f64, z_m: f64, quad_m: f32) -> f32 
     height_with(grid, x_m, z_m, Some(quad_m), true)
 }
 
-/// [`blended_height_m`] without the landmark pads and the rivers' banks: the ground
+/// [`blended_height_m`] without the landmark pads, the rivers' banks and the fine shore: the ground
 /// [`surface_normal`] lights, so a pad's bank is lit as the land it was cut from
 /// (`terrain_cdlod.wesl`'s `lit_height`).
 pub fn lit_height_m(grid: &RegionGrid, x_m: f64, z_m: f64) -> f32 {
@@ -105,10 +107,13 @@ fn height_pair(
     let mut hi = mix_taps(at, |i| inner.elevation_m()[i]);
     if let Some(quad) = banks
         && s < 1.0
-        && at.0.iter().any(|&i| inner.is_river(i))
     {
-        let t = at.0.map(|i| BankTap::of(inner, i));
-        hi = banked_m(hi, &t, at.1, at.2, inner.spacing_m() as f32, quad);
+        if let Some(h) = taps_shore_m(inner, at) {
+            hi = h;
+        } else if at.0.iter().any(|&i| inner.is_river(i)) {
+            let t = at.0.map(|i| BankTap::of(inner, i));
+            hi = banked_m(hi, &t, at.1, at.2, inner.spacing_m() as f32, quad);
+        }
     }
     let blended = if s > 0.0 {
         hi + (sample_clamped(&grid.apron, x_m, z_m) - hi) * s
@@ -136,6 +141,27 @@ fn height_pair(
     (ground, water_ground)
 }
 
+/// The fine shore's height at a point of `field` from its [`taps`]; `None` where its cell has no
+/// page ([`crate::region::fine_shore`]).
+fn taps_shore_m(field: &Field, (idx, fu, fv): ([usize; 4], f32, f32)) -> Option<f32> {
+    if field.shore().is_empty() {
+        return None;
+    }
+    let (i, n) = (idx[0] as u32, field.res());
+    field.shore().height(i % n, i / n, fu, fv)
+}
+
+/// The fine shore's height at local `(x, z)` metres, where a harbour's shore runs near
+/// ([`crate::region::fine_shore`]): what [`blended_height_m`] draws there, before the ground
+/// features. The sea stands at 0 m wherever it is `Some`. The pages lie inside the band where the
+/// apron blends in.
+pub fn shore_height_m(grid: &RegionGrid, x_m: f64, z_m: f64) -> Option<f32> {
+    if grid.inner.shore().is_empty() || blend_weight(grid, x_m, z_m) > 0.0 {
+        return None;
+    }
+    taps_shore_m(&grid.inner, taps(&grid.inner, x_m, z_m))
+}
+
 /// Upper bound on bilinear terrain height within a square centred on (x, z).
 /// Include every interpolation tap touched, and the apron where its blend contributes.
 pub fn nearby_height_bound_m(grid: &RegionGrid, x: f64, z: f64, radius: f64) -> f32 {
@@ -152,13 +178,14 @@ pub fn nearby_height_bound_m(grid: &RegionGrid, x: f64, z: f64, radius: f64) -> 
                 h
             }
         };
+        let cell = |i: usize| [(i % n) as u32, (i / n) as u32];
         (first / n..=last / n)
             .map(|row| {
                 (row * n + first % n..=row * n + last % n)
                     .map(high)
                     .fold(f32::NEG_INFINITY, f32::max)
             })
-            .fold(f32::NEG_INFINITY, f32::max)
+            .fold(field.shore().highest(cell(first), cell(last)), f32::max)
     };
     let peak = grid
         .ground_features()
@@ -249,7 +276,11 @@ fn sample_water(
         let (t, fu, fv) = field_taps(f, x_m, z_m);
         field_water(&t, fu, fv, f.spacing_m())
     };
-    let i = read(&grid.inner);
+    // The sea of a fine shore's cell stands at 0 m, whatever its texels hold.
+    let i = match shore_height_m(grid, x_m, z_m) {
+        Some(_) => [0.0, RIBBON_NONE_M as f32, 0.0, 0.0, 0.0],
+        None => read(&grid.inner),
+    };
     // Where the apron has no weight it is not read.
     let a = if s > 0.0 { read(&grid.apron) } else { i };
     let mix = |k: usize| i[k] + (a[k] - i[k]) * s;
@@ -292,12 +323,14 @@ pub fn river_taps_near(grid: &RegionGrid, x_m: f64, z_m: f64) -> bool {
 /// where the apron blends in and the ground features' reach are left to the full reading.
 pub fn plainly_dry(grid: &RegionGrid, x_m: f64, z_m: f64, below_m: f32) -> bool {
     let inner = &grid.inner;
+    let bare = || !grid.ground_features().iter().any(|f| f.near(x_m, z_m, 1.0));
+    if let Some(h) = shore_height_m(grid, x_m, z_m) {
+        return h > below_m + DRY_ROUNDING_M && bare();
+    }
     let (levels, heights) = (inner.water_level_m(), inner.elevation_m());
     let dry =
         |&i: &usize| levels[i] - heights[i] < -(below_m + DRY_ROUNDING_M) && !inner.is_river(i);
-    blend_weight(grid, x_m, z_m) <= 0.0
-        && taps(inner, x_m, z_m).0.iter().all(dry)
-        && !grid.ground_features().iter().any(|f| f.near(x_m, z_m, 1.0))
+    blend_weight(grid, x_m, z_m) <= 0.0 && taps(inner, x_m, z_m).0.iter().all(dry) && bare()
 }
 
 /// More than the mixing of [`plainly_dry`]'s four texels can round (m): an f32 height on Earth

@@ -12,12 +12,14 @@ use bevy::math::DVec2;
 use bevy::prelude::*;
 
 use super::shop_paint::ShopPaint;
+use super::survey::Paint;
 use super::tiles::{SettlementTileKey, SettlementTiles, ShownTile};
+use crate::landmarks::surface::SurfaceMaterial;
 use crate::scene::PlantView;
 use crate::scene::TERRAIN_LAYER;
 use timefly_core::settlement::city::shopfronts::SignLanguage;
 use timefly_settlement::street_detail::{
-    BUILT_PER_FRAME, FADE_M, KEEP_M, Piece, SPAWN_M, model, shopfront_signs_meshes,
+    BUILT_PER_FRAME, CYCLE_PAVING, FADE_M, KEEP_M, Piece, SPAWN_M, model, shopfront_signs_meshes,
 };
 use timefly_settlement::survey::CHUNK_M;
 
@@ -29,9 +31,9 @@ type Queued<'a> = (f64, ChunkId, DVec2, DVec2, &'a [Piece]);
 #[derive(Default)]
 pub(super) struct Drawn {
     built: HashMap<ChunkId, Entity>,
-    materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
-    slab_materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
-    paint_materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
+    materials: HashMap<[u8; 3], Paint>,
+    slab_materials: HashMap<[u8; 3], Paint>,
+    paint_materials: HashMap<[u8; 3], Paint>,
     sign_materials: HashMap<SignLanguage, Handle<StandardMaterial>>,
     shops: Option<ShopPaint>,
 }
@@ -41,12 +43,14 @@ const PAINT_DEPTH_BIAS: f32 = super::survey::GROUND_ROAD_DEPTH_BIAS + 200.0;
 
 /// Builds the street detail of the survey chunks within [`SPAWN_M`] of the camera (at most
 /// [`BUILT_PER_FRAME`] a frame, nearest first) and drops it past [`KEEP_M`].
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn draw(
     mut commands: Commands,
     tiles: Res<SettlementTiles>,
     view: Option<Res<PlantView>>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    mut tar: ResMut<Assets<SurfaceMaterial>>,
     mut images: ResMut<Assets<Image>>,
     mut drawn: Local<Drawn>,
 ) {
@@ -73,7 +77,7 @@ pub(super) fn draw(
     for (_, id, origin, tile_origin, pieces) in queue.into_iter().take(BUILT_PER_FRAME) {
         let parent = build(
             &mut commands,
-            (&mut meshes, &mut materials, &mut images),
+            (&mut meshes, &mut materials, &mut tar, &mut images),
             &mut drawn,
             (id, origin, tile_origin, eye, pieces),
         );
@@ -138,9 +142,10 @@ fn sort_chunk<'a>(
 /// Builds one chunk's street detail meshes under its tile's entity, one mesh per colour.
 fn build(
     commands: &mut Commands,
-    (meshes, materials, images): (
+    (meshes, materials, tar, images): (
         &mut Assets<Mesh>,
         &mut Assets<StandardMaterial>,
+        &mut Assets<SurfaceMaterial>,
         &mut Assets<Image>,
     ),
     drawn: &mut Drawn,
@@ -186,18 +191,12 @@ fn build(
             .into_iter()
             .filter(|(_, b)| !b.is_empty())
         {
-            let material = shared
+            // Of what lies on the ground, the cycle tracks are asphalt.
+            let paved = depth_bias > 0.0 && CYCLE_PAVING.contains(&colour);
+            let paint = shared
                 .entry(colour)
-                .or_insert_with(|| {
-                    materials.add(StandardMaterial {
-                        depth_bias,
-                        ..crate::landmarks::material(colour)
-                    })
-                })
-                .clone();
-            commands.spawn((
-                Mesh3d(meshes.add(builder.mesh())),
-                MeshMaterial3d(material),
+                .or_insert_with(|| Paint::new(colour, paved, depth_bias, materials, tar));
+            let mut part = commands.spawn((
                 Transform::default(),
                 RenderLayers::layer(TERRAIN_LAYER),
                 // Kerbs, paint and street furniture are too low or thin for their shadows to
@@ -209,6 +208,7 @@ fn build(
                 VisibilityRange::abrupt(0.0, FADE_M.end),
                 ChildOf(parent),
             ));
+            paint.dress(&mut part, builder.mesh(), meshes);
         }
     }
     if !shops.is_empty() {
@@ -286,11 +286,12 @@ mod tests {
                 .remove_resource::<Assets<StandardMaterial>>()
                 .unwrap();
             let mut images = app.world_mut().remove_resource::<Assets<Image>>().unwrap();
+            let mut tar = Assets::default();
             let mut queue = bevy::ecs::world::CommandQueue::default();
             let mut commands = Commands::new(&mut queue, app.world());
             let entity = build(
                 &mut commands,
-                (&mut meshes, &mut materials, &mut images),
+                (&mut meshes, &mut materials, &mut tar, &mut images),
                 &mut drawn,
                 ((tile, 0, 0), DVec2::ZERO, DVec2::ZERO, DVec2::ZERO, &pieces),
             );
@@ -381,11 +382,12 @@ mod tests {
                 .remove_resource::<Assets<StandardMaterial>>()
                 .unwrap();
             let mut images = app.world_mut().remove_resource::<Assets<Image>>().unwrap();
+            let mut tar = Assets::default();
             let mut queue = bevy::ecs::world::CommandQueue::default();
             let mut commands = Commands::new(&mut queue, app.world());
             build(
                 &mut commands,
-                (&mut meshes, &mut materials, &mut images),
+                (&mut meshes, &mut materials, &mut tar, &mut images),
                 &mut drawn,
                 ((tile, 0, 0), DVec2::ZERO, DVec2::ZERO, DVec2::ZERO, &pieces),
             );

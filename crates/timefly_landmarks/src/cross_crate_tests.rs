@@ -24,6 +24,20 @@ fn every_strip_of_narrow_land_builds_with_its_street_ends() {
 }
 
 #[test]
+fn every_city_building_builds_at_all_distances() {
+    use timefly_core::landmarks::city_buildings;
+    for e in &city_buildings::shipped().entries {
+        for s in &e.stages {
+            for lod in [Lod::Full, Lod::Mid, Lod::Far] {
+                let m = build(&s.params, &Seat::default(), lod)
+                    .unwrap_or_else(|| panic!("{} {} {lod:?}", e.id, s.from));
+                assert!(m.triangles().count() > 0 && !m.colliders.is_empty());
+            }
+        }
+    }
+}
+
+#[test]
 fn completed_cultural_sites_have_finite_occupied_shapes_at_all_distances() {
     for e in shipped()
         .entries

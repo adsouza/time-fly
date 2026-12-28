@@ -15,7 +15,7 @@ use crate::prelude::*;
 use timefly_core::landmarks::params::bridges::{SuspensionBridge, SuspensionPaint, TowerStyle};
 
 use super::Seat;
-use super::models::{Lod, Model};
+use super::models::{Finish, Lod, Model};
 use super::parts::{block, face, slab, wire};
 use crate::geometry::Builder;
 
@@ -261,6 +261,14 @@ impl Bridge {
     fn ends_x(&self) -> [f32; 2] {
         let [a0, a1] = self.anchors_x();
         [a0 - self.approaches[0], a1 + self.approaches[1]]
+    }
+
+    /// How the cables and girders take the light: the steel style's as its towers do.
+    fn steel(&self) -> Finish {
+        match self.style {
+            Style::Masonry => Finish::Matte,
+            Style::Steel => Finish::PaintedSteel,
+        }
     }
 
     /// The deck's depth below the road: a thin deck under trusses that stand over it, or the
@@ -595,11 +603,11 @@ fn steel_towers(m: &mut Model, br: &Bridge) {
     for t in br.towers_x() {
         let x = t + br.shift;
         block(
-            m.part(CONCRETE),
+            m.finished_part(Finish::Plaster, CONCRETE),
             Vec3::new(x - half.x - 2.0, -FOOTING_M, -half.y - 2.0),
             Vec3::new(x + half.x + 2.0, PIER_TOP_M, half.y + 2.0),
         );
-        let b = m.part(br.paint);
+        let b = m.finished_part(br.steel(), br.paint);
         for (lo, hi) in steel_tower_boxes(br, x) {
             block(b, lo, hi);
         }
@@ -810,11 +818,6 @@ fn anchorages_and_approaches(m: &mut Model, br: &Bridge, lod: Lod) {
             Vec3::new(hi, a.z, a.y / 2.0),
         );
     }
-    // The road runs on over the anchorages and down the approaches.
-    for [end, outer, inner] in [[e0, a0 - a.x, a0], [e1, a1 + a.x, a1]] {
-        pave(m, br, &[end.min(outer), end.max(outer)]);
-        pave(m, br, &[outer.min(inner), outer.max(inner)]);
-    }
     if lod == Lod::Far {
         let b = m.part(MASONRY);
         for (from, to) in [(e0, a0 - a.x), (a1 + a.x, e1)] {
@@ -893,7 +896,7 @@ fn steel_anchorages_and_viaducts(m: &mut Model, br: &Bridge) {
     let [e0, e1] = br.ends_x();
     let a = br.anchorage;
     let hw = br.deck_w / 2.0;
-    let concrete = m.part(CONCRETE);
+    let concrete = m.finished_part(Finish::Plaster, CONCRETE);
     for (inner, dir) in [(a0, -1.0f32), (a1, 1.0)] {
         let outer = inner + dir * a.x;
         block(
@@ -907,7 +910,7 @@ fn steel_anchorages_and_viaducts(m: &mut Model, br: &Bridge) {
     }
     let depth = br.deck_depth();
     let runs = [(e0, a0 - a.x), (a1 + a.x, e1)];
-    let paint = m.part(br.paint);
+    let paint = m.finished_part(br.steel(), br.paint);
     for (from, to) in runs {
         let xs: Vec<f32> = samples(from, to, SEGMENT_M).iter().map(|x| x + s).collect();
         ribbon(
@@ -925,7 +928,7 @@ fn steel_anchorages_and_viaducts(m: &mut Model, br: &Bridge) {
 fn pave(m: &mut Model, br: &Bridge, xs: &[f32]) {
     let half = br.deck_w / 2.0 - 0.4;
     let at = |x: f32, z: f32| Vec3::new(x + br.shift, br.road(x) + 0.02, z);
-    let r = m.part(ROAD);
+    let r = m.finished_part(Finish::Asphalt, ROAD);
     for w in xs.windows(2) {
         face(
             r,
@@ -953,8 +956,21 @@ fn deck(m: &mut Model, br: &Bridge, lod: Lod) {
         Style::Steel => br.paint,
     };
     let depth = br.deck_depth();
-    ribbon(m.part(side), &shifted, 0.0, hw, road, |x| road(x) - depth);
+    ribbon(
+        m.finished_part(br.steel(), side),
+        &shifted,
+        0.0,
+        hw,
+        road,
+        |x| road(x) - depth,
+    );
     pave(m, br, &xs);
+    // The road runs on over the anchorages and down the approaches.
+    let ([e0, e1], al) = (br.ends_x(), br.anchorage.x);
+    for [end, outer, inner] in [[e0, a0 - al, a0], [e1, a1 + al, a1]] {
+        pave(m, br, &[end.min(outer), end.max(outer)]);
+        pave(m, br, &[outer.min(inner), outer.max(inner)]);
+    }
     if lod == Lod::Far || br.style == Style::Steel {
         return;
     }
@@ -1009,7 +1025,7 @@ fn cables(m: &mut Model, br: &Bridge, lod: Lod) {
         Lod::Mid => 0.5,
         Lod::Far => 1.2,
     };
-    let steel = m.part(br.paint);
+    let steel = m.finished_part(br.steel(), br.paint);
     let spans = [(e0, t0), (t0, t1), (t1, e1)];
     let planes: Vec<f32> = if lod == Lod::Far {
         // From far off the four cables read as the outer two.

@@ -21,7 +21,7 @@
 //!   scatter and plant plugins each add both ([`add_natural_textures`]), the first one building
 //!   the array.
 //! - **Budget.** Every generated texture, the kit's included, fits [`GENERATED_TEXTURE_BUDGET_BYTES`]
-//!   (16 MB) with mips.
+//!   (18 MB) with mips.
 
 use bevy::asset::{RenderAssetUsages, uuid_handle};
 use bevy::image::{ImageAddressMode, ImageFilterMode, ImageSampler, ImageSamplerDescriptor};

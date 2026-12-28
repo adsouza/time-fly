@@ -670,10 +670,38 @@ fn four_taps(v: vec4<f32>, f: vec2<f32>) -> f32 {
     return top + (bottom - top) * f.y;
 }
 
+// `SHORE_CELLS` and `SHORE_NODES` in timefly_core::region::fine_shore: a page's cells to a side,
+// and its nodes.
+const SHORE_CELLS: f32 = 8.0;
+const SHORE_NODES: u32 = 9u;
+
+// One node of the page from row `start`.
+fn shore_node(start: u32, k: u32) -> f32 {
+    return ground_feature(start + k / 4u)[k % 4u];
+}
+
+// `FineShore::height`: the fine ground along a harbour's shore in the inner field's cell at
+// `texel`, `f` of the way across it: (1, height), or (0, 0) where the cell has no page. Its
+// directory (`FineShore::rows`, found from the buffer's last row) is laid out as the roofs'.
+fn fine_shore(texel: vec2<i32>, f: vec2<f32>) -> vec2<f32> {
+    let header = u32(last_feature().z);
+    if header == 0u { return vec2<f32>(0.0); }
+    let start = u32(survey_page(header, vec4<i32>(ground_feature(header)), texel));
+    if start == 0u { return vec2<f32>(0.0); }
+    let at = f * SHORE_CELLS;
+    let low = clamp(floor(at), vec2<f32>(0.0), vec2<f32>(SHORE_CELLS - 1.0));
+    let k = u32(low.y) * SHORE_NODES + u32(low.x);
+    let nodes = vec4<f32>(
+        shore_node(start, k), shore_node(start, k + 1u),
+        shore_node(start, k + SHORE_NODES), shore_node(start, k + SHORE_NODES + 1u),
+    );
+    return vec2<f32>(1.0, four_taps(nodes, at - low));
+}
+
 // `height_with`'s blend at region-local xz, of the fields read at `inner_uv` and `apron_uv`: a
 // smoothstep on max(|x|, |z|) between e0 and e1. Each side is skipped where its weight is zero.
-// The inner field has its rivers' banks as quads `bank_quad` m wide draw them, or none where that
-// is 0.
+// The inner field has its rivers' banks as quads `bank_quad` m wide draw them and its fine shores
+// (`fine_shore`), or neither where that is 0.
 fn blend_fields(
     inner: texture_2d<f32>,
     apron: texture_2d<f32>,
@@ -689,7 +717,15 @@ fn blend_fields(
     var hi = 0.0;
     if s < 1.0 {
         if bank_quad > 0.0 {
-            hi = banked_height_at(inner, params.inner, inner_uv, bank_quad);
+            let last = params.inner.z - 1.0;
+            let uv = clamp(inner_uv, vec2<f32>(0.0), vec2<f32>(last));
+            let low = min(floor(uv), vec2<f32>(last - 1.0));
+            let shore = fine_shore(vec2<i32>(low), uv - low);
+            if shore.x > 0.0 {
+                hi = shore.y;
+            } else {
+                hi = banked_height_at(inner, params.inner, inner_uv, bank_quad);
+            }
         } else {
             hi = field_height_at(inner, params.inner, inner_uv);
         }
@@ -716,7 +752,8 @@ fn blended_height(
     );
 }
 
-// `lit_height_m`: `blended_height` without the landmark pads and the rivers' banks, the ground `terrain_normal` lights.
+// `lit_height_m`: `blended_height` without the landmark pads, the rivers' banks and the fine shores,
+// the ground `terrain_normal` lights.
 fn lit_height(
     inner: texture_2d<f32>,
     apron: texture_2d<f32>,
