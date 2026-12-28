@@ -219,7 +219,9 @@ fn farm_size(style: Style, modern: bool, year: YearCe) -> (f64, f64, f64, f64) {
         Style::Medieval => (310., 195., 13., 3.),
         Style::Wards | Style::Tell | Style::Packed => (175., 160., 20., 2.),
         Style::Ring | Style::Homesteads | Style::Spheres | Style::Terraces => (90., 76., 19., 1.4),
-        Style::Castrum | Style::Hippodamian | Style::Colonial => (240., 200., 50., 3.5),
+        Style::Castrum | Style::Hippodamian | Style::Colonial | Style::Frontier => {
+            (240., 200., 50., 3.5)
+        }
         _ if year < -1000. => (120., 96., 24., 1.5),
         _ => (200., 160., 40., 2.5),
     }
@@ -511,7 +513,11 @@ fn farmyard(
     if modern
         || matches!(
             site.style,
-            Style::Medieval | Style::Colonial | Style::Longhouses | Style::Stockade
+            Style::Medieval
+                | Style::Colonial
+                | Style::Frontier
+                | Style::Longhouses
+                | Style::Stockade
         )
     {
         add(Design::Barn, 12., -10., [8., 5.], 8.);

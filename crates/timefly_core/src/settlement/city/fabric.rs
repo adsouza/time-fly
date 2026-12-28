@@ -728,7 +728,7 @@ pub fn grain(style: Style) -> Grain {
             ..base
         },
         // The cuadra: square blocks on wide streets, houses round their sides.
-        Style::Colonial => Grain {
+        Style::Colonial | Style::Frontier => Grain {
             block_m: [100.0, 100.0],
             street_m: 10.0,
             main_m: 14.0,
@@ -1403,7 +1403,7 @@ type Blocks = (
 // Keep the region's aspect ratio, materials, lots and street widths. The Atlas
 // reports mean block area and the fraction of built-up land on a regular grid.
 // Sample the latter once per district so adjacent rows on a grid line up.
-fn district_grain(d: District, site: &Site) -> Grain {
+pub fn district_grain(d: District, site: &Site) -> Grain {
     let mut g = if d.dense(site.style) {
         dense_grain()
     } else if let Some(town) = d.town {

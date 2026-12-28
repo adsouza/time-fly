@@ -32,11 +32,11 @@ use crate::application::flight::FlyEye;
 use crate::scene::CLOUD_LAYER;
 use crate::scene::FLY_LAYER;
 use crate::scene::GlobeCamera;
-use crate::scene::TERRAIN_LAYER;
 use crate::scene::{
     REGION_AMBIENT, REGION_EV100, REGION_SUN_COLOR, REGION_SUN_DIRECTION, REGION_SUN_LUX,
     RegionCamera, TerrainSun, edges,
 };
+use crate::scene::{TERRAIN_LAYER, TUNNEL_LAYER};
 
 /// The debug camera's downward pitch.
 pub const DEBUG_PITCH_DEG: f32 = 20.0;
@@ -316,6 +316,11 @@ pub fn region_covered_layers() -> RenderLayers {
     RenderLayers::from_layers(&[FLY_LAYER, CLOUD_LAYER])
 }
 
+/// The region camera's layers on a ride through the dark: the car, its tunnel and the dragonfly.
+fn tunnel_layers() -> RenderLayers {
+    RenderLayers::from_layers(&[TUNNEL_LAYER, FLY_LAYER, CLOUD_LAYER])
+}
+
 /// The region sun's layers: the terrain's only. Bevy lists a directional light in every view
 /// whose layers meet its own and lights every mesh in that view with it, so the sun still
 /// lights the dragonfly in the region's view, but stays out of the globe's (which also sees
@@ -332,19 +337,24 @@ type RegionSunQuery<'w, 's> = Query<
 >;
 
 /// Strips [`TERRAIN_LAYER`] and disables region sun shadow maps while the transition cloud is
-/// fully opaque, keeping the dragonfly in [`FLY_LAYER`] sunlit.
+/// fully opaque, keeping the dragonfly in [`FLY_LAYER`] sunlit. In a tunnel between two stations
+/// only the train and the tunnel are left.
 pub(super) fn sync_region_cloud_cover(
     cloud: Option<Res<crate::application::view::CloudDensity>>,
+    underground: Option<Res<crate::application::view::Underground>>,
     mut cameras: Query<&mut RenderLayers, (With<RegionCamera>, Without<TerrainSun>)>,
     mut suns: RegionSunQuery,
 ) {
     let covered = cloud.is_some_and(|c| c.0 >= crate::application::view::OPAQUE_FROM);
+    let dark = underground.is_some_and(|u| u.dark);
     let cam_layers = if covered {
         region_covered_layers()
+    } else if dark {
+        tunnel_layers()
     } else {
         region_view_layers()
     };
-    let sun_layers = if covered {
+    let sun_layers = if covered || dark {
         RenderLayers::layer(FLY_LAYER)
     } else {
         region_sun_layers()
@@ -473,6 +483,27 @@ mod tests {
             assert!(globe_sun.intersects(&globe), "{layer}");
             assert!(!sun.intersects(&globe), "{layer}");
         }
+    }
+
+    #[test]
+    fn a_ride_through_the_dark_shows_its_tunnel_alone() {
+        use crate::application::view::Underground;
+        let mut app = App::new();
+        app.init_resource::<Underground>();
+        app.add_systems(Update, sync_region_cloud_cover);
+        let cam = app
+            .world_mut()
+            .spawn((RegionCamera, region_view_layers()))
+            .id();
+        let mut seen = |dark: bool| {
+            app.world_mut().resource_mut::<Underground>().dark = dark;
+            app.update();
+            let layers = app.world().get::<RenderLayers>(cam).unwrap();
+            [TUNNEL_LAYER, FLY_LAYER, TERRAIN_LAYER]
+                .map(|l| layers.intersects(&RenderLayers::layer(l)))
+        };
+        assert_eq!(seen(true), [true, true, false]);
+        assert_eq!(seen(false), [false, true, true]);
     }
 
     #[test]

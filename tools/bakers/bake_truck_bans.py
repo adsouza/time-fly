@@ -5,7 +5,7 @@
 """List the highways that trucks may not use, for the game's container trucks.
 
 Reads the restrictions of OpenStreetMap's main roads from an Overture Maps release (their public
-bucket, some 10 GB of it, about 8 minutes) and keeps the ways that the modern street packs draw
+bucket, some 10 GB of it, about 20 minutes) and keeps the ways that the modern street packs draw
 as a highway or slip road. Overture keeps a release for about two months, so another run needs a
 newer one. See data/trucks/README.md.
 

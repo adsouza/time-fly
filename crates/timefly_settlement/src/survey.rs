@@ -640,6 +640,8 @@ pub struct Survey {
     /// The sides of streets with room for trees, until they are planted
     /// ([`crate::street_trees`]).
     pub tree_rows: Vec<crate::street_trees::Row>,
+    /// The streets that carts drive, where the year had any ([`crate::roads::ways`]).
+    pub ways: Arc<Vec<timefly_core::transport::buses::laid::Way>>,
     pub blocks: Arc<MappedBlocks>,
     pub factory_zones: crate::industry::FactoryZones,
     pub decks: Arc<SurveyGround>,

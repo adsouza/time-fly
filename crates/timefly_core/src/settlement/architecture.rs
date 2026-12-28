@@ -118,6 +118,11 @@ designs!(
     MayaRange,
     EarthHouse,
     ShopHouse,
+    FalseFront,
+    FrontierHotel,
+    Saloon,
+    Livery,
+    HitchingRail,
 );
 
 impl Design {
@@ -495,7 +500,10 @@ fn medieval_europe(at: &Place) -> Option<Tradition> {
 fn tradition(site: &Site, age: YearsBp) -> Option<Tradition> {
     if site.tier == Tier::Camp
         || site.city
-        || matches!(site.style, Style::Modern | Style::Metro | Style::Colonial)
+        || matches!(
+            site.style,
+            Style::Modern | Style::Metro | Style::Colonial | Style::Frontier
+        )
         || !(76.0..=4800.0).contains(&age.0)
     {
         return None;

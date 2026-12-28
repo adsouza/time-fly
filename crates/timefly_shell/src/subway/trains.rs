@@ -3,24 +3,28 @@
 //! the fly is away; their models ([`timefly_railways::subway::trains`]) are built once for each
 //! kind of car.
 //!
-//! A train is solid, car by car: the fly watches through the doors but doesn't ride.
+//! A train is solid, car by car. While its doors are open its cars are hollow, and the fly may go
+//! in and [ride](super::ride).
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use bevy::light::NotShadowCaster;
-use bevy::math::DVec3;
+use bevy::math::{DQuat, DVec3};
 use bevy::prelude::*;
 use bevy::tasks::{AsyncComputeTaskPool, Task};
 use timefly_core::discoveries::Find;
 use timefly_core::transport::stock::Car as Engine;
 use timefly_core::transport::subway::Station;
 use timefly_core::transport::subway::trains::{Service, Sound, Stage, Stock, services};
-use timefly_railways::subway::trains::{Car, Fleet, Pose, Way, fleet, signs, slide_m};
+use timefly_railways::subway::trains::{
+    Block, Cabin, Car, Fleet, Pose, TrackEnd, Way, fleet, signs, slide_m,
+};
 use timefly_railways::subway::{Era, Plan};
 
-use super::{finished, part};
+use super::{finished, seen, tunnel_part};
 use crate::audio::{Cue, SoundAt, SoundLoop, SoundTake, Voice, play_at, takes};
+use crate::scatter::ScatterAnchor;
 use crate::scene::obstacles::mobile::{Body, Bounds};
 use crate::spotting::Spottable;
 
@@ -94,7 +98,7 @@ impl CarMeshes {
     }
 }
 
-struct FleetMeshes {
+pub(super) struct FleetMeshes {
     cab: CarMeshes,
     middles: Vec<CarMeshes>,
     head: Handle<Mesh>,
@@ -138,7 +142,7 @@ impl Yard {
     }
 
     /// The cars of a kind, once they are built.
-    fn fleet(
+    pub fn fleet(
         &mut self,
         stock: Stock,
         era: Era,
@@ -173,6 +177,30 @@ impl Yard {
     }
 }
 
+/// Where a car is in the region: the middle of its floor, and its turn.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct CarPlace {
+    pub at: DVec3,
+    pub yaw: f32,
+    pub pitch: f32,
+}
+
+impl CarPlace {
+    fn turn(&self) -> DQuat {
+        let turn = Quat::from_rotation_y(self.yaw) * Quat::from_rotation_z(self.pitch);
+        turn.as_dquat()
+    }
+
+    /// The region's point `p` in the car's own metres.
+    pub fn inside(&self, p: DVec3) -> Vec3 {
+        (self.turn().inverse() * (p - self.at)).as_vec3()
+    }
+
+    pub fn outside(&self, p: Vec3) -> DVec3 {
+        self.at + self.turn() * p.as_dvec3()
+    }
+}
+
 /// A car as it was last drawn.
 struct CarDrawn {
     entity: Entity,
@@ -188,8 +216,19 @@ struct CarDrawn {
 /// A train that is drawn.
 pub(super) struct Running {
     pub number: u64,
+    pub stock: Stock,
+    pub outdoors: bool,
     root: Entity,
+    /// What the cars' poses are round, in the region.
+    origin: DVec3,
     cars: Vec<CarDrawn>,
+    /// The lamps of the first car and of the last, and the models of a front's and a back's.
+    lamps: Vec<Entity>,
+    lamp_meshes: [Handle<Mesh>; 2],
+    /// It goes the other way than it was built for: its last car is in front.
+    about: bool,
+    /// It has not moved since it was last placed.
+    pub still: bool,
     /// How far (m) its doors stand open, and which side's they are: 1 the right's, -1 the left's.
     open: f32,
     side: f32,
@@ -203,6 +242,8 @@ pub(super) struct Consist<'a> {
     pub number: u64,
     /// In the open, where the sun lights it.
     pub outdoors: bool,
+    /// What its poses are round, in the region.
+    pub origin: DVec3,
 }
 
 /// A track with its trains.
@@ -210,6 +251,8 @@ struct Line {
     service: Service,
     way: Way,
     running: Option<Running>,
+    /// The train that the fly rides on from here, or comes on: it is not here now.
+    lent: Option<u64>,
 }
 
 /// The trains of a station near the fly.
@@ -239,6 +282,7 @@ impl Trains {
                 way: Way::new(plan, &service, axis_m),
                 service,
                 running: None,
+                lent: None,
             }
         });
         Self {
@@ -270,6 +314,88 @@ impl Trains {
     }
 }
 
+/// What a ride takes from a station, and brings to one. `line` is the track's place among them.
+impl Trains {
+    pub fn trains(&self) -> impl Iterator<Item = (usize, &Running)> {
+        let lines = self.lines.iter().enumerate();
+        lines.filter_map(|(i, line)| Some((i, line.running.as_ref()?)))
+    }
+
+    pub fn running(&self, line: usize) -> Option<&Running> {
+        self.lines[line].running.as_ref()
+    }
+
+    pub fn service(&self, line: usize) -> &Service {
+        &self.lines[line].service
+    }
+
+    pub fn services(&self) -> Vec<Service> {
+        self.lines.iter().map(|l| l.service.clone()).collect()
+    }
+
+    pub fn rails(&self, line: usize, plan: &Plan) -> TrackEnd {
+        self.lines[line].way.rails(plan.origin)
+    }
+
+    pub fn side(&self, line: usize) -> f32 {
+        self.lines[line].way.side
+    }
+
+    /// How long (s) the train on the track has stood, once its doors are shut again.
+    pub fn departing(&self, line: usize, clock_s: f64) -> Option<f64> {
+        /// Its doors have been open by then.
+        const OPENED_S: f64 = 5.0;
+        let moment = self.lines[line].service.at(clock_s)?;
+        match moment.stage {
+            Stage::Standing(s) if s > OPENED_S && moment.doors <= 0.0 => Some(s),
+            _ => None,
+        }
+    }
+
+    /// Keeps the track's trains where they are for `by_s` more.
+    pub fn hold(&mut self, line: usize, by_s: f64) {
+        self.lines[line].service.wait(by_s);
+    }
+
+    pub fn lend(&mut self, line: usize) -> Option<Running> {
+        let line = &mut self.lines[line];
+        let running = line.running.take()?;
+        line.lent = Some(running.number);
+        Some(running)
+    }
+
+    /// Has a train of `route` stand on the track at `clock_s`, which is on its way with the fly.
+    pub fn expect(&mut self, line: usize, route: &'static str, clock_s: f64) {
+        let line = &mut self.lines[line];
+        line.lent = Some(line.service.meet(route, clock_s));
+    }
+
+    /// The train that was expected is here.
+    pub fn give(
+        &mut self,
+        commands: &mut Commands,
+        line: usize,
+        mut running: Running,
+        plan: &Plan,
+        station_root: Entity,
+    ) {
+        let line = &mut self.lines[line];
+        line.clear(commands);
+        running.number = line.lent.take().unwrap_or(running.number);
+        running.origin = plan.origin;
+        commands
+            .entity(running.root)
+            .remove::<ScatterAnchor>()
+            .insert((Transform::default(), ChildOf(station_root)));
+        line.running = Some(running);
+    }
+
+    /// It will not come after all.
+    pub fn forget(&mut self, line: usize) {
+        self.lines[line].lent = None;
+    }
+}
+
 impl Line {
     fn clear(&mut self, commands: &mut Commands) {
         if let Some(running) = self.running.take() {
@@ -287,7 +413,7 @@ impl Line {
         {
             self.clear(frame.commands);
         }
-        let Some(moment) = moment else {
+        let Some(moment) = moment.filter(|m| Some(m.number) != self.lent) else {
             return;
         };
         let service = &self.service;
@@ -300,6 +426,7 @@ impl Line {
                 routes: &service.routes,
                 number: moment.number,
                 outdoors: false,
+                origin: plan.origin,
             };
             let root = (Transform::default(), ChildOf(station_root));
             let Some(running) = Running::spawn(frame, &consist, &poses, side, root) else {
@@ -388,6 +515,7 @@ impl Running {
             routes,
             number,
             outdoors,
+            origin,
         } = *consist;
         let fleet = frame.yard.fleet(stock, frame.era, frame.meshes)?;
         let route = routes.get(number as usize % routes.len().max(1)).copied();
@@ -395,15 +523,8 @@ impl Running {
         let commands = &mut *frame.commands;
         let root = commands.spawn((root, Visibility::Inherited)).id();
         let last = cars - 1;
-        let half = Vec3::new(
-            stock.length_m() as f32 / 2.0,
-            1.5,
-            stock.half_width_m() as f32,
-        );
-        let solid: Arc<[Bounds]> = Arc::from([Bounds {
-            centre: Vec3::Y * 1.0,
-            half,
-        }]);
+        let solid = solid(stock);
+        let mut own_lamps = Vec::new();
         let cars = poses.iter().enumerate().map(|(i, pose)| {
             let cab = i == 0 || i == last;
             let meshes = if cab {
@@ -419,7 +540,7 @@ impl Running {
             };
             let entity = commands
                 .spawn((
-                    part(meshes.body.clone(), outside),
+                    tunnel_part(meshes.body.clone(), outside),
                     ChildOf(root),
                     Body {
                         parts: Arc::clone(&solid),
@@ -434,7 +555,7 @@ impl Running {
             let mut hang = |mesh: &Handle<Mesh>, material, turn: Transform| {
                 commands
                     .spawn((
-                        part(mesh.clone(), material),
+                        tunnel_part(mesh.clone(), material),
                         turn,
                         NotShadowCaster,
                         ChildOf(entity),
@@ -455,7 +576,7 @@ impl Running {
             }
             if cab {
                 let lamps = if i == 0 { &fleet.head } else { &fleet.tail };
-                hang(lamps, frame.plain, straight);
+                own_lamps.push(hang(lamps, frame.plain, straight));
             }
             CarDrawn {
                 entity,
@@ -474,24 +595,115 @@ impl Running {
         }
         Some(Self {
             number,
+            stock,
+            outdoors,
             root,
+            origin,
             cars,
+            lamps: own_lamps,
+            lamp_meshes: [fleet.head.clone(), fleet.tail.clone()],
+            about: false,
+            still: false,
             open: 0.0,
             side,
         })
+    }
+
+    pub fn len(&self) -> usize {
+        self.cars.len()
+    }
+
+    /// Whether any of its doors are open wide enough to go through, and on which side of it.
+    pub fn open_side(&self) -> Option<f32> {
+        (self.open > 0.35 * slide_m(self.stock)).then_some(self.side)
+    }
+
+    /// Which car, as built, is the `place`th from its front, or the other way round.
+    pub fn turned(&self, place: usize) -> usize {
+        if self.about {
+            self.cars.len() - 1 - place
+        } else {
+            place
+        }
+    }
+
+    pub fn place_of(&self, car: usize) -> Option<CarPlace> {
+        let pose = self.cars.get(car)?.pose?;
+        Some(CarPlace {
+            at: self.origin + pose.at.as_dvec3(),
+            yaw: pose.yaw,
+            pitch: pose.pitch,
+        })
+    }
+
+    pub fn cabin(&self, car: usize) -> Cabin {
+        Cabin::of(self.stock, car == 0 || car + 1 == self.cars.len())
+    }
+
+    /// What there is to meet of a car, with its open doors open.
+    pub fn blocks(&self, car: usize) -> Vec<Block> {
+        let turned = self.cars[car].pose.is_some_and(|p| p.turned);
+        let open = self.open_side().map(|side| own_side(side, turned));
+        self.cabin(car).blocks(open)
+    }
+
+    /// Takes it from its station: it goes on by itself.
+    pub fn set_out(&mut self, commands: &mut Commands) {
+        commands
+            .entity(self.root)
+            .remove::<ChildOf>()
+            .insert((self.anchor(), Transform::default()));
+    }
+
+    fn anchor(&self) -> ScatterAnchor {
+        ScatterAnchor {
+            local_m: self.origin,
+        }
+    }
+
+    /// Measures its poses from somewhere else from now on.
+    pub fn measure_from(&mut self, commands: &mut Commands, origin: DVec3) {
+        self.origin = origin;
+        commands.entity(self.root).insert(self.anchor());
+    }
+
+    /// It goes back the way it came, its last car first.
+    pub fn go_back(&mut self, commands: &mut Commands) {
+        self.about = !self.about;
+        let [front, back] = &self.lamp_meshes;
+        let lit = if self.about {
+            [back, front]
+        } else {
+            [front, back]
+        };
+        for (lamp, mesh) in self.lamps.iter().zip(lit) {
+            commands.entity(*lamp).insert(Mesh3d(mesh.clone()));
+        }
     }
 
     /// Moves the cars to `poses`, and the doors of the `side` by the platform `open` metres wide.
     /// `eye` is where the fly is among the poses.
     pub fn place(&mut self, frame: &mut Frame, eye: Vec3, poses: &[Pose], open: f32, side: f32) {
         let turned_over = std::mem::replace(&mut self.side, side) != side;
+        let was = self.open;
         let slid = std::mem::replace(&mut self.open, open) != open || turned_over;
-        for (car, &pose) in self.cars.iter_mut().zip(poses) {
+        let count = self.cars.len();
+        let built = |i: usize| match poses.get(if self.about { count - 1 - i } else { i }) {
+            // The cars between look the way they did.
+            Some(pose) if self.about && i > 0 && i + 1 < count => Some(pose.about()),
+            pose => pose.copied(),
+        };
+        self.still = true;
+        for (i, car) in self.cars.iter_mut().enumerate() {
+            let Some(pose) = built(i) else {
+                continue;
+            };
+            self.still &= car.pose == Some(pose);
             if car.pose.replace(pose) != Some(pose) {
                 let turn = Quat::from_rotation_y(pose.yaw) * Quat::from_rotation_z(pose.pitch);
                 let at = Transform::from_translation(pose.at).with_rotation(turn);
                 let mut entity = frame.commands.entity(car.entity);
-                entity.insert((at, shown(pose.shown)));
+                entity.insert((at, seen(pose.shown)));
             }
             let step = step_of(pose.lit);
             if std::mem::replace(&mut car.step, step) != step {
@@ -502,7 +714,7 @@ impl Running {
             }
             let near = pose.at.distance(eye) < RIDERS_M;
             if std::mem::replace(&mut car.peopled, near) != near {
-                frame.commands.entity(car.riders).insert(shown(near));
+                frame.commands.entity(car.riders).insert(seen(near));
             }
             let own = own_side(side, pose.turned);
             if turned_over {
@@ -516,6 +728,31 @@ impl Running {
                     frame.commands.entity(leaf).insert(at);
                 }
             }
+        }
+        let open_wide = 0.35 * slide_m(self.stock);
+        if (was > open_wide) != (open > open_wide) || turned_over {
+            self.hollow(frame.commands);
+        }
+    }
+
+    /// The fly may go in through the open doors.
+    fn hollow(&self, commands: &mut Commands) {
+        let solid = solid(self.stock);
+        for (i, car) in self.cars.iter().enumerate() {
+            let parts = if self.open_side().is_some() {
+                let bounds = |b: Block| Bounds {
+                    centre: b.centre,
+                    half: b.half,
+                };
+                self.blocks(i).into_iter().map(bounds).collect()
+            } else {
+                Arc::clone(&solid)
+            };
+            commands.entity(car.entity).insert(Body {
+                parts,
+                occupant: None,
+                previous: None,
+            });
         }
     }
 
@@ -548,6 +785,19 @@ impl Running {
     }
 }
 
+/// A car with its doors shut.
+fn solid(stock: Stock) -> Arc<[Bounds]> {
+    let half = Vec3::new(
+        stock.length_m() as f32 / 2.0,
+        1.5,
+        stock.half_width_m() as f32,
+    );
+    Arc::from([Bounds {
+        centre: Vec3::Y * 1.0,
+        half,
+    }])
+}
+
 /// The recording of a train at this stage, and how far (s) it is into it; none between two
 /// stations, where it goes on as long as it takes.
 fn heard(stock: Stock, stage: Stage) -> Option<(Voice, f64)> {
@@ -563,14 +813,6 @@ fn heard(stock: Stock, stage: Stage) -> Option<(Voice, f64)> {
         Stage::Between => return None,
     };
     Some((Voice::of(cue), since_s))
-}
-
-fn shown(yes: bool) -> Visibility {
-    if yes {
-        Visibility::Inherited
-    } else {
-        Visibility::Hidden
-    }
 }
 
 /// Which side of a car the platform is on that is on that side of the train: a last car is turned

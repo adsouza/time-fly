@@ -427,7 +427,12 @@ pub fn decide_cell(
     let style = if tier == Tier::Camp {
         Style::Grid
     } else {
-        style_at(render_to_geo(cell.dir), age, tier)
+        let geo = render_to_geo(cell.dir);
+        if super::frontier_town::holds(geo, age, tier) {
+            Style::Frontier
+        } else {
+            style_at(geo, age, tier)
+        }
     };
     // A coarse population cell can span a bay. Don't infer a downtown and its farms
     // on a narrow spit with sea on opposite sides (Sandy Hook). Surveyed buildings,
@@ -557,6 +562,11 @@ fn documented_site(inputs: &SiteInputs, index: usize, centre: RenderDir) -> Site
                 .kits
                 .for_family(family_at(s.centre, age, tier, style)),
         )
+    } else if s.culture == super::frontier_town::CULTURE {
+        (
+            Style::Frontier,
+            inputs.kits.for_family(super::frontier_town::FAMILY),
+        )
     } else {
         let style = super::contact::native_area(s.centre, age)
             .and_then(|a| a.style)
@@ -594,8 +604,13 @@ fn documented_site(inputs: &SiteInputs, index: usize, centre: RenderDir) -> Site
             ),
         // The record places it; generated villages alone raise platforms (owner ruling).
         platform_top_m: None,
-        // Its plan is the record's (the Harappan towns' grids run near the cardinal directions).
-        setting: Setting::OPEN,
+        // Its plan is the record's (the Harappan towns' grids run near the cardinal directions),
+        // but for a frontier town's, whose main street followed its gulch or its river.
+        setting: if style == Style::Frontier {
+            setting_at(inputs, centre, tier)
+        } else {
+            Setting::OPEN
+        },
         style,
         room_m: None,
     }

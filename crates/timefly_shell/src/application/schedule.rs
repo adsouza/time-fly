@@ -18,6 +18,12 @@ pub enum FlySystems {
     Apply,
 }
 
+/// What finds out how the vehicle the fly is in has moved
+/// ([`FlyCarry`](super::flight::FlyCarry)): between [`FlySystems::Step`] and
+/// [`FlySystems::Apply`], so that the fly's own motion is over and the camera comes along.
+#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct CarrySystems;
+
 /// Globe flight's systems: [`GlobeFlightSystems::Step`] turns input into
 /// [`GlobeFlightState`] on the globe; [`GlobeFlightSystems::Apply`] moves the globe camera and
 /// writes the fly's pose. Anything else that writes the state (region navigation, the region
