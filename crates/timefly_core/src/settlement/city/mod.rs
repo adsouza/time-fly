@@ -31,6 +31,7 @@ pub mod shopfronts;
 pub mod skyline;
 pub mod street_detail;
 pub mod street_rows;
+pub mod street_signs;
 pub mod survey;
 pub mod venice;
 pub mod walls;

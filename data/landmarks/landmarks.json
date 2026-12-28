@@ -9535,7 +9535,11 @@
             "anchorage_m": [15.0, 45.0, 66.0],
             "cables_m": [-13.7, 13.7],
             "suspender_step_m": 15.24,
-            "viaduct_piers_m": [-1260.0, -1205.0, -1150.0, -1091.0, 1080.0, 1140.0, 1200.0, 1260.0, 1320.0, 1370.0]
+            "viaduct_piers_m": [-1260.0, -1205.0, -1150.0, -1091.0, 1080.0, 1140.0, 1200.0, 1260.0, 1320.0, 1370.0],
+            "side_paths": {
+              "roadway_m": 18.9,
+              "at_towers_m": 2.3
+            }
           },
           "caption": "opened 1937",
           "top_m": 227.4,
@@ -9543,7 +9547,45 @@
             "https://www.goldengate.org/bridge/history-research/statistics-data/design-construction-stats/ (main span 4,200 ft / 1,280 m; side spans 1,125 ft / 343 m; 8,981 ft / 2,737 m abutment to abutment; 90 ft / 27 m wide; towers 746 ft / 227 m above the water, each leg 33 by 54 ft / 10 by 16 m at its base; clearance 220 ft / 67 m above mean higher high water; main cables 36 3/8 in / 0.92 m; suspenders every 50 ft; built 1933-1937)",
             "https://en.wikipedia.org/wiki/Golden_Gate_Bridge (opened 27 May 1937; painted international orange; the Fort Point arch, 320 ft / 98 m, in the south approach)",
             "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the towers' legs and struts as building parts (e.g. ways 1329545860-1330831175 and 1330832664-1330832690: legs 27.4 m apart in six steps from 13 to 225 m, struts at 24-26, 50-52, 111-121, 151-161, 185-193 and 215-223 m; the towers 1,276 m apart on a bearing of 354.7 degrees), the pylons S1, S2, N1 and N2 (ways 1560010162-1560010165, 1560010150, 1495249486, 1560010159, 1560010160), the south anchorage and north anchor (ways 1560010167, 1560010149), the Fort Point arch and San Francisco approach (ways 1560010166, 1560010161) and the carriageways' ends (ways 537838948, 595194543, 1321812310)",
-            "Builder's estimates (to cite): the cables' sag (147 m), the stiffening truss's depth (7.6 m), the pylons drawn as 15 m blocks at the side spans' ends with the road at 66 m, the struts' 7 m depth, and the viaduct piers' places (none on Fort Point, which the arch spans)"
+            "https://www.goldengate.org/assets/1/14/gg_bridge_bicycle_safety_study_final_oct2020.pdf (a sidewalk each side of the roadway, 10 ft / 3 m wide and about 7.5 ft / 2.3 m where it goes round the outside of the towers; the outer railing 4 ft 6 in / 1.37 m high); the design statistics above (62 ft / 18.9 m between the curbs)",
+            "Builder's estimates (to cite): the cables' sag (147 m), the stiffening truss's depth (7.6 m), the pylons drawn as 15 m blocks at the side spans' ends with the road at 66 m, the struts' 7 m depth, the viaduct piers' places (none on Fort Point, which the arch spans), and the sidewalks' curb height, railing bars and brackets"
+          ]
+        },
+        {
+          "from": 2003,
+          "state": "altered",
+          "model": "suspension_bridge",
+          "params": {
+            "style": "steel",
+            "paint": "international_orange",
+            "main_span_m": 1280.2,
+            "side_spans_m": [342.9, 342.9],
+            "approaches_m": [329.0, 418.0],
+            "tower_height_m": 227.4,
+            "tower_m": [16.0, 37.4],
+            "leg_m": 10.0,
+            "struts_m": [116.0, 156.0, 189.0, 219.0],
+            "clearance_m": 67.1,
+            "deck_width_m": 27.4,
+            "truss_m": 7.6,
+            "cable_sag_m": 147.0,
+            "anchorage_m": [15.0, 45.0, 66.0],
+            "cables_m": [-13.7, 13.7],
+            "suspender_step_m": 15.24,
+            "viaduct_piers_m": [-1260.0, -1205.0, -1150.0, -1091.0, 1080.0, 1140.0, 1200.0, 1260.0, 1320.0, 1370.0],
+            "side_paths": {
+              "roadway_m": 18.9,
+              "at_towers_m": 2.3,
+              "barriers": true,
+              "cycles": "left"
+            }
+          },
+          "caption": "opened 1937, railings beside the traffic since 2003",
+          "top_m": 227.4,
+          "sources": [
+            "https://www.goldengate.org/bridge/bridge-projects/major-bridge-improvements/ (a 4 ft 6 in / 1.37 m railing put up between the roadway and each sidewalk, 2001-2003)",
+            "https://www.goldengate.org/bridge/visiting-the-bridge/bikes-pedestrians/ (walkers use the east sidewalk only, bicycles the west one at weekends and on weekday afternoons)",
+            "Builder's choice: the west sidewalk shown as the bicycle path at all hours, with painted bicycle symbols the real one does not have; the rest as built in 1937"
           ]
         }
       ]

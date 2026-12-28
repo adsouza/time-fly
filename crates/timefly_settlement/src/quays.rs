@@ -3,6 +3,8 @@
 //! shore filled later is drawn as water before its date), so a pier's root would hang off the land
 //! and a hall on a quay would stand in the river. A pier runs on to the drawn shore
 //! ([`landing`]), and a building over the water gets a quay under it ([`apron`]).
+use std::f64::consts::TAU;
+
 use crate::prelude::*;
 use crate::reach::SHORE_HEIGHT_M;
 
@@ -24,6 +26,15 @@ const FINGER_ASPECT: f64 = 1.5;
 
 /// Half the width of a gangway from a deck's long side to the shore (m), at most.
 const GANGWAY_HALF_M: f64 = 4.;
+
+/// How far a marina's gangway runs at most to the drawn shore, and onto the dry ground, and the
+/// steps of the search (m).
+const GANGWAY_REACH_M: f64 = 400.;
+const GANGWAY_OVERLAP_M: f64 = 12.;
+const GANGWAY_STEP_M: f64 = 8.;
+
+/// The directions tried from each corner of a marina's docks.
+const GANGWAY_WAYS: usize = 16;
 
 /// The share of a pier's half length over which its end's width is read.
 const ROOT_SHARE: f64 = 0.2;
@@ -171,6 +182,35 @@ pub fn landing(ring: &[DVec2], wet: impl Fn(DVec2) -> bool) -> Option<[DVec2; 4]
     Some([from - side, to - side, to + side, from + side])
 }
 
+/// The gangway to the nearest drawn shore from the outermost `corners` of a marina's joined docks,
+/// where they all stand in the water and dry land lies within reach.
+pub fn gangway_ashore(corners: &[DVec2], wet: impl Fn(DVec2) -> bool) -> Option<[DVec2; 4]> {
+    if corners.iter().any(|&p| !wet(p)) {
+        return None;
+    }
+    let middle = corners.iter().sum::<DVec2>() / corners.len() as f64;
+    let ways: Vec<(DVec2, DVec2)> = corners
+        .iter()
+        .flat_map(|&from| {
+            (0..GANGWAY_WAYS)
+                .map(|k| DVec2::from_angle(k as f64 * TAU / GANGWAY_WAYS as f64))
+                .filter(move |out| out.dot(from - middle) > 0.)
+                .map(move |out| (from, out))
+        })
+        .collect();
+    let ashore = |&&(from, out): &&(DVec2, DVec2), t: f64| {
+        !wet(from + out * t) && !wet(from + out * (t + GANGWAY_OVERLAP_M))
+    };
+    (1..=(GANGWAY_REACH_M / GANGWAY_STEP_M) as usize)
+        .map(|i| i as f64 * GANGWAY_STEP_M)
+        .find_map(|t| ways.iter().find(|way| ashore(way, t)).map(|way| (*way, t)))
+        .map(|((from, out), t)| {
+            let (root, end) = (from - out, from + out * (t + GANGWAY_OVERLAP_M));
+            let side = out.perp() * GANGWAY_HALF_M * 0.5;
+            [root - side, end - side, end + side, root + side]
+        })
+}
+
 fn gangway((gap, root): (f64, Root)) -> (f64, Root) {
     let half = root.half.min(GANGWAY_HALF_M);
     (gap, Root { half, ..root })
@@ -250,6 +290,21 @@ mod tests {
             - deck.iter().map(|p| p.y).fold(f64::INFINITY, f64::min);
         assert!((width - 2. * GANGWAY_HALF_M).abs() < 1e-6, "{width}");
         assert!(deck.iter().any(|&p| !sea(p)));
+    }
+
+    #[test]
+    fn a_marinas_gangway_takes_the_nearest_shore() {
+        // Docks 90 m by 70 m, `gap` from the shore.
+        let docks = |gap: f64| finger(gap, 90., 70.);
+        let deck = gangway_ashore(&docks(100.), sea).expect("a gangway");
+        let (lo, hi) = (deck[0].min(deck[2]), deck[0].max(deck[2]));
+        assert!(lo.x < -100. && hi.x > 0. && hi.x < 25., "{deck:?}");
+        assert!(hi.y - lo.y < 5., "it runs straight ashore: {deck:?}");
+        assert!(
+            gangway_ashore(&docks(-20.), sea).is_none(),
+            "ashore already"
+        );
+        assert!(gangway_ashore(&docks(900.), sea).is_none(), "too far out");
     }
 
     #[test]

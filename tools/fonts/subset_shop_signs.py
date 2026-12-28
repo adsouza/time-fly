@@ -3,7 +3,8 @@
 # dependencies = ["fonttools==4.54.1"]
 # ///
 """Build Noto Sans Bold font subsets covering every commercial streetfront shop sign across all
-supported languages (`crates/timefly_core/src/settlement/city/shopfronts/translations/`).
+supported languages (`crates/timefly_core/src/settlement/city/shopfronts/translations/`) and every
+street and highway sign (`crates/timefly_core/src/settlement/city/street_signs/voices/`).
 
 Re-running with the same pins writes byte-identical files (no timestamps; `recalcTimestamp` off):
 
@@ -27,6 +28,7 @@ from fetch_and_subset import rename_family
 
 ROOT = Path(__file__).resolve().parents[2]
 TRANS_DIR = ROOT / "crates/timefly_core/src/settlement/city/shopfronts/translations"
+VOICES_DIR = ROOT / "crates/timefly_core/src/settlement/city/street_signs/voices"
 DEST = ROOT / "crates/timefly/fonts"
 
 NOTO_COMMIT = "ffebf8c1ee449e544955a7e813c54f9b73848eac"
@@ -103,19 +105,38 @@ FACES = [
     ),
 ]
 
+# The street signs' voices in each face; every other voice is written in Latin letters.
+VOICES = {
+    "NotoSans": ("RUSSIAN", "UKRAINIAN", "BULGARIAN", "GREEK", "VIETNAMESE"),
+    "Arabic": ("ARABIC", "PERSIAN"),
+    "Devanagari": ("HINDI",),
+    "Bengali": ("BENGALI",),
+    "Thai": ("THAI",),
+    "SC": ("CHINESE_SIMPLIFIED",),
+    "TC": ("CHINESE_TRADITIONAL",),
+    "JP": ("JAPANESE",),
+    "KR": ("KOREAN",),
+}
+VOICE_RE = re.compile(r"const (\w+): Voice = Voice \{(.*?)\n\};", re.S)
+
 LATIN_LANGS = ("es", "fr", "pt", "de", "it", "nl", "pl", "tr", "id", "sw", "la")
 
 
+def codepoints(text: str, non_ascii_only: bool) -> set[int]:
+    chars = {ord(ch) for s in STRING_RE.findall(text) for ch in s}
+    return {cp for cp in chars if not non_ascii_only or cp >= 128}
+
+
 def collect_codepoints(stems: tuple[str, ...], non_ascii_only: bool) -> set[int]:
-    chars: set[int] = set()
-    for stem in stems:
-        text = (TRANS_DIR / f"{stem}.rs").read_text(encoding="utf-8")
-        for s in STRING_RE.findall(text):
-            for ch in s:
-                cp = ord(ch)
-                if not non_ascii_only or cp >= 128:
-                    chars.add(cp)
-    return chars
+    texts = [(TRANS_DIR / f"{stem}.rs").read_text(encoding="utf-8") for stem in stems]
+    return codepoints("\n".join(texts), non_ascii_only)
+
+
+def read_voices() -> dict[str, str]:
+    """The source of each street sign voice's words, by its constant's name."""
+    texts = [p.read_text(encoding="utf-8") for p in sorted(VOICES_DIR.glob("*.rs"))]
+    # A message's line break is written `\n`, which no font has to draw.
+    return dict(VOICE_RE.findall("\n".join(texts).replace("\\n", " ")))
 
 
 def with_decompositions(cps: set[int], non_ascii_only: bool) -> set[int]:
@@ -138,7 +159,15 @@ def main() -> None:
     atkinson_cmap = set(
         TTFont(DEST / "AtkinsonHyperlegibleNext-Bold.subset.ttf").getBestCmap()
     )
-    latin_extra = collect_codepoints(LATIN_LANGS, non_ascii_only=False) - atkinson_cmap
+    voices = read_voices()
+    named = {voice for face in VOICES.values() for voice in face}
+    if unknown := named - voices.keys():
+        raise ValueError(f"no such voices: {sorted(unknown)}")
+    latin_voices = "\n".join(text for name, text in voices.items() if name not in named)
+    latin_extra = (
+        collect_codepoints(LATIN_LANGS, non_ascii_only=False)
+        | codepoints(latin_voices, non_ascii_only=False)
+    ) - atkinson_cmap
     # Ensure ASCII digits, spaces, and basic punctuation are present in NotoSans alongside
     # Cyrillic/Greek/Vietnamese so spacing and punctuation remain consistent within a sign.
     ascii_basics = set(range(0x20, 0x7F))
@@ -153,20 +182,27 @@ def main() -> None:
         if actual != digest:
             raise ValueError(f"{name}: sha256 {actual} != pinned {digest}")
 
+        spoken = "\n".join(voices[voice] for voice in VOICES[name])
         if name == "NotoSans":
             keep = with_decompositions(
-                collect_codepoints(stems, non_ascii_only=False) | latin_extra | ascii_basics,
+                collect_codepoints(stems, non_ascii_only=False)
+                | codepoints(spoken, non_ascii_only=False)
+                | latin_extra | ascii_basics,
                 non_ascii_only=False,
             )
         elif name in ("SC", "TC", "JP", "KR"):
             keep = with_decompositions(
-                collect_codepoints(stems, non_ascii_only=True) | {0x20},
+                collect_codepoints(stems, non_ascii_only=True)
+                | codepoints(spoken, non_ascii_only=True)
+                | {0x20},
                 non_ascii_only=True,
             )
         else:
             # Keep ASCII space/digits/punctuation and decomposed marks used during shaping.
             keep = with_decompositions(
-                collect_codepoints(stems, non_ascii_only=False) | {0x20},
+                collect_codepoints(stems, non_ascii_only=False)
+                | codepoints(spoken, non_ascii_only=False)
+                | {0x20},
                 non_ascii_only=False,
             )
             if name == "Thai":
@@ -198,9 +234,8 @@ def main() -> None:
         total_bytes += size
 
         out_cmap = set(TTFont(out_path).getBestCmap())
-        still_missing = sorted(
-            cp for cp in collect_codepoints(stems, non_ascii_only=True) if cp not in out_cmap
-        )
+        wanted = collect_codepoints(stems, non_ascii_only=True) | codepoints(spoken, True)
+        still_missing = sorted(cp for cp in wanted if cp not in out_cmap)
         if still_missing:
             raise ValueError(f"{name}: missing subset codepoints {[hex(m) for m in still_missing]}")
         print(f"wrote {out_path.name:30s} {size:>8,} bytes  ({len(out_cmap):4d} cmap entries)")
