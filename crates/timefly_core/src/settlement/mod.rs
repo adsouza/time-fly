@@ -239,8 +239,8 @@ pub struct Site {
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, serde::Deserialize, serde::Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Style {
-    /// Streets in a grid near the cardinal directions with blocks of four plots (towns, as the
-    /// Harappan towns were), or rows of plots along lanes (villages): the default.
+    /// The Harappan plan: streets in a grid near the cardinal directions with blocks of four
+    /// courtyard houses (towns), or rows of plots along lanes (villages).
     Grid,
     /// Flat-roofed houses wall to wall in terraces two deep, narrow lanes between (the early
     /// farming villages of the Near East, Çatalhöyük, the pueblos).
@@ -315,6 +315,9 @@ pub enum Style {
     /// Japan from 1500: towns of *machiya* wall to wall along the streets on deep narrow lots,
     /// villages of *minka* each on its own plot among the paddies ([`japan`]).
     Machi,
+    /// No plan is known for the place and date ([`styles::style_rule_at`] has no rule): plain
+    /// houses each on its own plot along lanes, never another culture's town.
+    Plain,
 }
 
 /// How the ground round a site shapes its layout: read once, where the site is placed, from the
