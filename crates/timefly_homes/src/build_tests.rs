@@ -787,3 +787,59 @@ fn nothing_of_the_building_hangs_in_its_rooms() {
         }
     }
 }
+
+/// Rooms are furnished as homes are, and the fly can be put where it sees most of what is in each
+/// of them, clear of it.
+#[test]
+fn rooms_are_not_bare_and_each_has_a_view() {
+    use crate::furnish::{furnish, to_sleep_on};
+    use crate::layout::Role;
+    use crate::stock::Spot;
+    use crate::style::style;
+    let (mut large, mut bare) = (0, 0);
+    for case in cases() {
+        let inside = made(&case, 5).unwrap();
+        for (role, [eye, _]) in &inside.views {
+            let space = (inside.spaces.iter())
+                .find(|s| s.plan.grown(0.3).holds(Vec2::new(eye.x, eye.z)) && s.role == *role);
+            assert!(space.is_some(), "{}: {role:?} {eye}", case.0);
+            let blocked = inside.inner.iter().any(|s| s.touches(*eye, 0.02));
+            assert!(!blocked, "{}: {role:?} {eye}", case.0);
+        }
+        let index = MESHES.iter().position(|m| *m == case.0).unwrap();
+        let site = Site {
+            shell: shell(index as u16, Vec3::from(case.1)).unwrap(),
+            mesh: &form_meshes()[index],
+            scale: Vec3::from(case.1),
+            seed: 5,
+            facade: case.2,
+            rise_m: 0.1,
+            modern: habits(&case.3, 5).0,
+            bath: false,
+            clear: &|_| true,
+        };
+        for home in house(&site).unwrap().homes {
+            let furniture = furnish(&home, &style(&case.3, home.seed));
+            for (n, room) in home.rooms.iter().enumerate() {
+                let lived_in = !matches!(room.role, Role::Hall | Role::Store | Role::Bath);
+                if !lived_in || room.bounds().size().min_element() < 2.6 {
+                    continue;
+                }
+                let own = |p: &&(usize, _, _)| p.0 == n;
+                let pieces = furniture.pieces.iter().filter(own);
+                let stand = pieces.filter(|p| p.1.spot() != Spot::Ceiling).count();
+                large += 1;
+                bare += usize::from(stand < 3);
+                if room.role == Role::Bed {
+                    let bed = furniture
+                        .pieces
+                        .iter()
+                        .filter(own)
+                        .any(|p| to_sleep_on(p.1));
+                    assert!(bed, "{} {:?}", case.0, room.bounds());
+                }
+            }
+        }
+    }
+    assert!(bare * 12 < large, "{bare} of {large}");
+}

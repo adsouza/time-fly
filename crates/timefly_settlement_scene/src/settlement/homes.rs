@@ -33,6 +33,7 @@ use timefly_core::flight::underground::Room;
 use timefly_core::geo::render_to_geo;
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::architecture::Design;
+use timefly_core::settlement::city::street_detail::{KERB_M, SIDEWALKS_FROM_CE};
 use timefly_core::settlement::world_parts::{WorldPart, world_part};
 use timefly_core::terrain::{LodSettings, drawn_ground_m};
 use timefly_homes::build::{Hour, Inside, Space, habits, inside};
@@ -43,6 +44,7 @@ use timefly_homes::plan::Site;
 use timefly_homes::shell::{balconied, shell};
 use timefly_homes::style::Place;
 use timefly_homes::texture::{Texture, texture};
+use timefly_settlement::roads::paved_m;
 use timefly_settlement::street_detail::Piece;
 use timefly_settlement::tiles::{Band, PlacedBuilding, SettlementTileKey};
 use timefly_shell::night::{Night, night_gain};
@@ -151,6 +153,8 @@ pub struct HomeRooms {
     pub tubs: Vec<(DVec3, DVec3)>,
     /// A place in the open air before each open window, and the window.
     pub windows: Vec<(DVec3, DVec3)>,
+    /// A place in each furnished room that shows most of it, and what to look at from there.
+    pub views: Vec<(Role, DVec3, DVec3)>,
 }
 
 /// A building standing open.
@@ -713,15 +717,25 @@ impl Order {
         f64::from(drawn_ground_m(&self.grid, &self.settings, p.x, p.z, 0))
     }
 
-    /// How far (m) the ground climbs over the foot of a building here, half this size.
+    /// How far (m) the ground, and any pavement over it, climbs over the foot of a building here,
+    /// half this size.
     fn rise_m(&self, stand: &Stand, half: Vec2) -> f32 {
-        let edge = (0..16).map(|k| {
-            let (s, c) = (k as f32 * std::f32::consts::TAU / 16.0).sin_cos();
-            // Out to the footprint's edge.
-            let p = Vec2::new(s, c) / s.abs().max(c.abs()) * half;
-            self.ground(stand.region(Vec3::new(p.x, 0.0, p.y))) - stand.foot.y
+        /// Steps from its middle to its edge.
+        const STEPS: i32 = 4;
+        // A pavement is laid past a mapped building's walls in places.
+        let paved = self.year >= SIDEWALKS_FROM_CE;
+        let under = (-STEPS..=STEPS).flat_map(|x| (-STEPS..=STEPS).map(move |z| (x, z)));
+        let climb = under.map(|(x, z)| {
+            let p = Vec2::new(x as f32, z as f32) / STEPS as f32 * half;
+            let p = stand.region(Vec3::new(p.x, 0.0, p.y));
+            let top = if paved {
+                f64::from(paved_m(&self.grid, &self.settings, p.xz())) + KERB_M + 0.02
+            } else {
+                self.ground(p)
+            };
+            top - stand.foot.y
         });
-        edge.fold(0.0, f64::max) as f32
+        climb.fold(0.0, f64::max) as f32
     }
 
     /// Whether there is open air at `p`, past the building's own walls.
@@ -846,6 +860,9 @@ fn spawn(
             .collect(),
         windows: (inside.ways.iter())
             .map(|w| (stand.region(w.middle(4.5)), stand.region(w.middle(0.0))))
+            .collect(),
+        views: (inside.views.iter())
+            .map(|(role, [eye, to])| (*role, stand.region(*eye), stand.region(*to)))
             .collect(),
     });
     (root, hung)

@@ -1448,7 +1448,7 @@ fn vessels(piece: Piece, m: &mut Maker) {
             }
         }
         Piece::KitchenUnits => {
-            let w = m.dice.between(1.7, 2.6);
+            let w = m.dice.between(1.4, 2.6);
             let front = if after(m, 1960.0) {
                 m.dice
                     .pick(&[0xf1efe9, 0x7f9a94, 0xb98f5e, 0x39424a, 0xd8d2c2])

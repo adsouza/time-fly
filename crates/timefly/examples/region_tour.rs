@@ -2891,16 +2891,8 @@ impl HomeView {
                     .collect();
             }
         };
-        let rooms = home.rooms.iter().filter(|(r, _)| *r == role);
-        rooms
-            .map(|(_, r)| {
-                let [a, b] = r.ends;
-                let across = (b - a).cross(DVec3::Y).normalize_or_zero() * r.half_width_m;
-                let up = DVec3::Y * (0.62 * r.height_m).min(1.6);
-                let at = a.lerp(b, 0.36) + across * 0.3 + up;
-                (at, b - across * 0.6 + up * 0.7)
-            })
-            .collect()
+        let views = home.views.iter().filter(|(r, ..)| *r == role);
+        views.map(|(_, at, to)| (*at, *to)).collect()
     }
 }
 

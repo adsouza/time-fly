@@ -2,7 +2,7 @@
 //! the building's own axes (x and z from its middle, y from its foot, in metres).
 
 use bevy_asset::RenderAssetUsages;
-use bevy_math::{Vec2, Vec3};
+use bevy_math::{Vec2, Vec3, Vec3Swizzles};
 use bevy_mesh::{Indices, Mesh, PrimitiveTopology};
 
 use crate::cut::cut;
@@ -15,7 +15,7 @@ use crate::plan::{Home, House, PARTITION_M, Site, Way, house};
 use crate::rooms::{outside, room};
 use crate::shell::Plan;
 use crate::solids;
-use crate::stock::{Plumbing, plumbing};
+use crate::stock::{Plumbing, Spot, plumbing};
 use crate::style::{Place, Style, modern, style, tradition};
 
 /// The light the homes are made for.
@@ -57,6 +57,8 @@ pub struct Inside {
     pub ways: Vec<Way>,
     /// A place in the room before each bathtub, and the tub's middle.
     pub tubs: Vec<[Vec3; 2]>,
+    /// A place in each furnished room that shows most of what is in it, and what to look at.
+    pub views: Vec<(Role, [Vec3; 2])>,
 }
 
 /// Whether homes at `place` keep a room for each use, and whether they have a bathroom: a
@@ -65,6 +67,61 @@ pub fn habits(place: &Place, seed: u32) -> (bool, bool) {
     let style = style(place, seed);
     let bath = plumbing(&style, seed) != Plumbing::None;
     (modern(tradition(place)), bath)
+}
+
+/// Where in room `n` of `home` a fly sees most of its furniture from, with a corner at its back,
+/// and the middle of what it sees.
+fn view(home: &Home, n: usize, furniture: &Furniture) -> Option<[Vec3; 2]> {
+    /// How far (m) from its corner it hovers: the eye is that much behind it.
+    const FROM_CORNER_M: f32 = 1.7;
+    let room = &home.rooms[n];
+    let boxes: Vec<[Vec3; 2]> = (furniture.pieces.iter())
+        .filter(|(room, piece, _)| *room == n && piece.spot() != Spot::Ceiling)
+        .map(|(_, _, patches)| {
+            let points = patches.iter().flat_map(|p| p.at);
+            let ends = [Vec3::INFINITY, Vec3::NEG_INFINITY];
+            points.fold(ends, |[lo, hi], p| [lo.min(p), hi.max(p)])
+        })
+        .collect();
+    // Each piece's middle and its size, as it stands in the room.
+    let of = |[lo, hi]: &[Vec3; 2]| (((*lo + *hi) / 2.0).xz(), lo.distance(*hi));
+    let pieces: Vec<(Vec2, f32)> = boxes.iter().map(of).collect();
+    let all: f32 = pieces.iter().map(|p| p.1).sum();
+    let heart = pieces.iter().map(|p| p.0 * p.1).sum::<Vec2>() / all.max(1e-3);
+    let bounds = room.bounds().grown(-0.35);
+    let seen = |corner: Vec2| -> f32 {
+        let ahead = (heart - corner).normalize_or_zero();
+        let of = |&(at, size): &(Vec2, f32)| {
+            let way = at - corner;
+            let shown = way.normalize_or_zero().dot(ahead) > 0.8 && way.length() > 1.0;
+            if shown { size } else { 0.0 }
+        };
+        pieces.iter().map(of).sum::<f32>()
+    };
+    let corners = [
+        bounds.lo,
+        Vec2::new(bounds.hi.x, bounds.lo.y),
+        bounds.hi,
+        Vec2::new(bounds.lo.x, bounds.hi.y),
+    ];
+    let across = bounds.size().length();
+    // Where it hovers, and a place ahead of it.
+    let stand = |corner: Vec2| {
+        let ahead = (heart - corner).normalize_or_zero();
+        let at = corner + ahead * FROM_CORNER_M.min(0.42 * across);
+        let up = room.y[0] + (0.62 * (room.over(at) - room.y[0])).min(1.6);
+        let to = at + ahead;
+        let view = [Vec3::new(at.x, up, at.y), Vec3::new(to.x, up - 0.4, to.y)];
+        (seen(corner), view)
+    };
+    let clear = |(_, [eye, _]): &(f32, [Vec3; 2])| {
+        let held = |[lo, hi]: &[Vec3; 2]| eye.cmpgt(*lo - 0.1).all() && eye.cmplt(*hi + 0.1).all();
+        let mut stairs = home.stairs.iter().map(|s| s.rect.grown(0.2));
+        !boxes.iter().any(held) && !stairs.any(|s| s.holds(eye.xz())) && bounds.holds(eye.xz())
+    };
+    let views = corners.into_iter().map(stand).filter(clear);
+    let (_, view) = views.max_by(|a, b| a.0.total_cmp(&b.0))?;
+    (all > 0.0).then_some(view)
 }
 
 /// The colour attribute's and the surfaces' patches as a mesh.
@@ -151,13 +208,17 @@ pub fn inside(site: &Site, place: &Place, hour: Hour) -> Option<Inside> {
     let mut outer_patches: Vec<Patch> = Vec::new();
     let mut inner = Vec::new();
     let (mut rooms, mut mirrors, mut ways) = (Vec::new(), Vec::new(), Vec::new());
-    let mut tubs = Vec::new();
+    let (mut tubs, mut views) = (Vec::new(), Vec::new());
     for home in &house.homes {
         let style = style(place, home.seed);
         let furniture = furnish(home, &style);
         let patches = patches(home, &furniture, &style);
         let lit = light(home, &furniture, &patches, hour.night, hour.gain);
         all.extend(patches.into_iter().map(|p| p.1).zip(lit));
+        views.extend((home.rooms.iter().enumerate()).filter_map(|(n, r)| {
+            let view = view(home, n, &furniture)?;
+            Some((r.role, view))
+        }));
         inner.extend(solids::inner(home, &house.shell));
         inner.extend(furniture.solids);
         let own = spaces(home);
@@ -208,6 +269,7 @@ pub fn inside(site: &Site, place: &Place, hour: Hour) -> Option<Inside> {
         before: ways.iter().map(solids::before).collect(),
         ways,
         tubs,
+        views,
     })
 }
 
