@@ -64613,31 +64613,119 @@
       "group": "newyorkcity-apollo-theater",
       "name": "Apollo Theater",
       "category": "performance & entertainment",
-      "anchor": [40.809994, -73.9496],
+      "anchor": [40.8100011, -73.9500587],
       "yaw_deg": 119,
       "footprint": {
-        "rect": [26, 57]
+        "rect": [15.6, 41.8],
+        "spots_m": [
+          [0, -14, 5.2],
+          [0, -6, 5.2],
+          [0, 2, 5.2],
+          [0, 10, 5.2],
+          [0, 15, 5.2]
+        ]
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 3
+        "shoulder_m": 1,
+        "paved": true
       },
       "tier": 2,
-      "kind": "schematic",
+      "kind": "surveyed",
       "stages": [
         {
           "from": 1914,
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "newyorkcity-apollo-theater"
+            "site": "newyorkcity-apollo-theater",
+            "phase": "burlesque"
           },
-          "caption": "New York City, 1914",
+          "caption": "a burlesque house behind a terracotta front",
+          "top_m": 17.4,
           "sources": [
-            "https://en.wikipedia.org/wiki/Apollo_Theater",
-            "https://www.latlong.net/place/apollo-theater-harlem-ny-usa-5243.html"
-          ],
-          "top_m": 21.0
+            "https://en.wikipedia.org/wiki/Apollo_Theater (the opening of 1914, the name of 1934 and the restoration of 2005)",
+            "https://s-media.nyc.gov/agencies/lpc/lp/1299.pdf (the city's landmark report of 1983: the front, bay by bay)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline, through Overture Maps)",
+            "USGS 3DEP lidar of 2013 and 2014 (the roofs' heights)",
+            "Photographs on Wikimedia Commons, 1946 to 2023 (the heights of the front and the signs, measured against the outline)"
+          ]
+        },
+        {
+          "from": 1940,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-apollo-theater",
+            "phase": "neon"
+          },
+          "caption": "the Apollo, with its neon marquee and tall sign",
+          "top_m": 21.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Apollo_Theater (the opening of 1914, the name of 1934 and the restoration of 2005)",
+            "https://www.traditionalbuilding.com/projects/apollo-theater-restoration (the marquee and tall sign of 1940, the grey glaze, and the marquee and booth of 2005)",
+            "https://s-media.nyc.gov/agencies/lpc/lp/1299.pdf (the city's landmark report of 1983: the front, bay by bay)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline, through Overture Maps)",
+            "USGS 3DEP lidar of 2013 and 2014 (the roofs' heights)",
+            "Photographs on Wikimedia Commons, 1946 to 2023 (the heights of the front and the signs, measured against the outline)"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-apollo-theater",
+            "phase": "lights"
+          },
+          "caption": "restored, under a marquee of lights",
+          "top_m": 21.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Apollo_Theater (the opening of 1914, the name of 1934 and the restoration of 2005)",
+            "https://www.traditionalbuilding.com/projects/apollo-theater-restoration (the marquee and tall sign of 1940, the grey glaze, and the marquee and booth of 2005)",
+            "https://s-media.nyc.gov/agencies/lpc/lp/1299.pdf (the city's landmark report of 1983: the front, bay by bay)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline, through Overture Maps)",
+            "USGS 3DEP lidar of 2013 and 2014 (the roofs' heights)",
+            "Photographs on Wikimedia Commons, 1946 to 2023 (the heights of the front and the signs, measured against the outline)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-apollo-theater-auditorium",
+      "rank": 345,
+      "group": "newyorkcity-apollo-theater",
+      "part_of": "newyorkcity-apollo-theater",
+      "name": "Apollo Theater auditorium",
+      "category": "performance & entertainment",
+      "anchor": [40.8102242, -73.9497641],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [34.6, 28.4]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 1,
+        "paved": true
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1914,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-apollo-theater-auditorium"
+          },
+          "caption": "the hall behind the front, along 126th Street",
+          "top_m": 21.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Apollo_Theater (the opening of 1914, the name of 1934 and the restoration of 2005)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline, through Overture Maps)",
+            "USGS 3DEP lidar of 2013 and 2014 (the roofs' heights)",
+            "Builder's estimates: the doors, windows and stairs on 126th Street"
+          ]
         }
       ]
     },
